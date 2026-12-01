@@ -540,11 +540,14 @@ fn a_repair_is_answered_on_main_by_its_done_commit_on_main() {
         json!({"utc": "u3", "event": "moot", "repair_of": "r5", "moot": "its code is on origin/main"}),
     ];
     let main = |c: &str| c == B;
+    // one closure for "main holds every commit", asked once where it answers, so the line it stands on is reached
+    let all = |_: &str| true;
     assert!(answered_on_main(&pool, "r4", main));
-    assert!(!answered_on_main(&pool, "r4", |_: &str| false));
-    assert!(!answered_on_main(&pool, "r5", |_: &str| true));
-    assert!(!answered_on_main(&pool, "r6", |_: &str| true));
-    assert!(!answered_on_main(&pool, "", |_: &str| true));
+    assert!(answered_on_main(&pool, "r4", all));
+    assert!(!answered_on_main(&pool, "r4", |c: &str| c == A));
+    assert!(!answered_on_main(&pool, "r5", all));
+    assert!(!answered_on_main(&pool, "r6", all));
+    assert!(!answered_on_main(&pool, "", all));
 }
 
 /// 464 T129: a hand-in's `<feature>:<task>` is that feature's task, a bare id the hand-in's own; a malformed one is left as written.

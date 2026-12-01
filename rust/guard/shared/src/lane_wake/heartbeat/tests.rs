@@ -170,3 +170,34 @@ fn the_ceiling_is_its_knob_where_that_is_a_positive_number() {
     crate::env::unset(super::KNOB);
     assert!((super::bound() - super::HEARTBEAT_S).abs() < f64::EPSILON);
 }
+
+/// 464 T168: the Stop rule's block records the line it showed as this ceiling's `owed` line marked shown, stamped by `now`; once
+/// written, the ceiling is said and a second call writes nothing.
+#[test]
+fn a_shown_stall_is_recorded_once_a_ceiling() {
+    let t = TempDir::new("heartbeat-shown");
+    let s = super::Stall {
+        quiet: Quiet {
+            main: "abcdef0123456789".to_owned(),
+            quiet_s: 7200.0,
+            period: 2,
+        },
+        waits_on: vec!["the runner is not running".to_owned()],
+    };
+    let log = || crate::lane_log::lines_of(&super::super::dir(t.path()).join(super::super::FILE));
+    s.record_shown(t.path(), 0.0).unwrap();
+    let lines = log();
+    assert_eq!(lines.len(), 1);
+    let l = &lines[0];
+    assert_eq!(
+        (
+            l["event"].as_str(),
+            l["utc"].as_str(),
+            l[super::SHOWN].as_bool()
+        ),
+        (Some("owed"), Some("1970-01-01T00:00:00Z"), Some(true))
+    );
+    assert!(s.quiet.said(&lines));
+    s.record_shown(t.path(), 1e9).unwrap();
+    assert_eq!(log().len(), 1);
+}

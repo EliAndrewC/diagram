@@ -240,3 +240,43 @@ fn an_older_entry_edited_or_a_removed_file_is_left() {
         format!("{PLAN}\n{TASKS}")
     );
 }
+
+/// A path is a flat done file only under a named feature: `specs//tasks-done.md` is none.
+#[test]
+fn a_done_file_of_no_feature_is_no_record() {
+    assert_eq!(super::record_of(TASKS), Some("tasks-done.md"));
+    assert_eq!(super::record_of("specs//tasks-done.md"), None);
+}
+
+/// The merged text's joins: no shared header with no base (the incoming side's last line unended, so a newline is put before
+/// the additions); a stopped side with nothing added (the incoming side's text as it stands); additions opening with the stopped
+/// side's own separator (the incoming side's trailing blank lines dropped for it); and a twice-ticked section after a kept one,
+/// its lead-in mark cut with it.
+#[test]
+fn the_merged_text_joins_the_two_sides_each_way() {
+    let t = "tasks-done.md";
+    let (e4, e9) = (entry("T04", "main"), entry("T09", "staging"));
+    let theirs = e4.trim_end();
+    assert_eq!(
+        super::merged(t, None, &e9, theirs),
+        Some((format!("{theirs}\n{e9}"), vec![]))
+    );
+    let base = tasks(&[("T01", "base")]);
+    let main = tasks(&[("T01", "base"), ("T04", "main")]);
+    assert_eq!(
+        super::merged(t, Some(&base), &base, &main),
+        Some((main.clone(), vec![]))
+    );
+    let ours = format!("{base}\n{e9}");
+    assert_eq!(
+        super::merged(t, Some(&base), &ours, &format!("{main}\n")),
+        Some((format!("{}\n{e9}", main.trim_end()), vec![]))
+    );
+    let p = "plan-done.md";
+    let base = plan(&["T01"]);
+    let (ours, theirs) = (plan(&["T01", "T09", "T05"]), plan(&["T01", "T05"]));
+    assert_eq!(
+        super::merged(p, Some(&base), &ours, &theirs),
+        Some((theirs.clone() + &section("T09"), vec!["T05".to_owned()]))
+    );
+}
