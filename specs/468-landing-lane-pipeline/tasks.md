@@ -52,3 +52,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T40 [bugfix] lane-72 review f117: a tier review's red reply recorded AFTER the fix-up's commit arrived is not appended to the one fix-up - rust/gate/crates/lane/src/runner/run/fixup.rs reply_after returns once the commit is in (!waits), so the fix-up check bundles findings its builder never saw and ejects their change, where 464 T66 asks one fix-up for both sets; append to the same repair and owe it again with one wake before the attempt reads both (r112's report, 2026-12-01)
       research: rendering
+- [ ] T41 task-add's refusal of a title an open box holds word for word (rust/gate/crates/task/src/task_add.rs duplicate, landed inside 468 T36's e34d1e82f1 for the T31/T32 = T33/T34 incident) is a behavior lane-73's tier review (f120, scope) found no task asked for: file it for approval on its own, or take it out
+      research: rendering

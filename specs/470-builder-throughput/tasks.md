@@ -38,3 +38,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T15 (462 T616) a SendMessage carrying a BUILDER-BRIEF marker while the builder-reuse knob is fresh is refused by nothing (builder_brief_hooks.rs reads Agent dispatches only), so the knob's value is held by the doc alone (scripts/container/builder-brief.md, 462 T588); a guard of its own, two builders
       research: rendering
+- [ ] T18 [bugfix] a builder-tree pre-warm (l7r-rust prewarm --since f19ddeaa62, in diagram-backlog-t270, pid 2840383) held one of the two build slots for 5h36m on 2026-12-01, so every other tree's crate-checks waited for the one slot left (r113's report); it is meant to take a slot only when one is spare (rust/gate/crates/rustc/src/rustc/prewarm.rs, slot.rs spare) - bound a pre-warm's life and give the slot back when a builder asks; the session killed it at 22:5xZ
+      research: rendering

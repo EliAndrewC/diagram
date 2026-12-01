@@ -30,3 +30,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T12 [bugfix] 469 T10's test-parts.2.sh check 'an unreachable ssh remote fails within 10 s' depends on the network and is red in the correctness tier (check-557, check-557-p16: 3 logs in .git/l7r-hooks-failed/20261201T20*parts.sh.2*), though 192.0.2.1 fails in 5 s from a shell; give hookrun.sh's suites an ssh that fails at once (as 469 T11 did in test-sync-with-main.sh) and test that hermetically, not BatchMode/ConnectTimeout against a real host
       research: rendering
+- [ ] T13 [bugfix] the_capped_round_cause (rust/gate/crates/arbiter/src/arbiter/bundle/sections/tests.rs:129) fails under the coverage run in 2 of 3 runs and passes under the plain test run (r113, 2026-12-01); it hides arbiter home.rs:179's coverage
+      research: rendering
