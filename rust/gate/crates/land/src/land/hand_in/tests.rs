@@ -23,6 +23,7 @@ mod layout;
 mod makefile;
 mod moved;
 mod phases;
+mod record;
 mod staged;
 mod stray;
 

@@ -477,6 +477,7 @@ pub(super) fn resolve_all(
         .filter_map(|(p, t)| t.as_ref().err().map(|why| format!("{p} ({why})")))
         .collect();
     if !stops.is_empty() {
+        shown(root, &merged, &texts, &stops)?;
         return Ok(Err(stops));
     }
     let mut done: Vec<String> = archived
@@ -533,6 +534,31 @@ pub(super) fn clean_boxes(
         }
     }
     Ok(done)
+}
+
+/// A stop's review records written in the working tree as their rule merges them, each LEFT UNMERGED (468 T06, 462 T542): the pick
+/// fails the record's driver, and git keeps ours' text for a failed driver with no markers, so a record left with the rest held the
+/// base's verdicts alone and a hand that `git add`ed it dropped the commit's own without a sign (451 T531/T532's hand-in, 2026-11-27,
+/// merged by hand with `plan merge-record` on stages 1-3). Still unmerged, the resume (or the carry's `--continue` after a hand)
+/// merges it again from its stages beside the plan as then resolved. A record whose plan.md is itself a stop is left as git left it:
+/// its merge reads the merged plan, which there is none of yet.
+fn shown(
+    root: &Path,
+    merged: &[&String],
+    texts: &[Result<(String, &'static str), String>],
+    stops: &[String],
+) -> Result<(), String> {
+    for (path, text) in merged.iter().zip(texts) {
+        let Ok((text, _)) = text else { continue };
+        let plan = path
+            .strip_suffix(RECORD)
+            .map(|dir| format!("{dir}plan.md ("));
+        let plan_stopped = plan.is_some_and(|p| stops.iter().any(|s| s.starts_with(&p)));
+        if spec_file(path, RECORD) && !plan_stopped {
+            std::fs::write(root.join(path), text).map_err(super::io)?;
+        }
+    }
+    Ok(())
 }
 
 /// The carried commit's files outside `specs/` that HEAD does not hold: neither changed since `before`, nor at the commit's content,
