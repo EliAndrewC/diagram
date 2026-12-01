@@ -598,7 +598,12 @@ fn an_edit_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder() {
         &got,
         "make builder-brief T=<task> F=<feature> KIND=fix"
     ));
-    assert!(refused(&got, "a tasks.md or archive merge 464 T118/T133, a sync merge 464 T130, a stale done ref 461 T254"));
+    assert!(refused(
+        &got,
+        "A tooling gap's hand fix is its task's: a tasks.md or archive merge, a sync merge, a stale done ref."
+    ));
+    // 461 T265: the task numbers live in the constant's comment, not the message (message-check BREVITY).
+    assert!(!refused(&got, "464 T118"));
     assert!(refused(&got, "then edit within 10 minutes"));
     for other in [
         "docs/guards.md",

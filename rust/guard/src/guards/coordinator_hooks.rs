@@ -70,9 +70,10 @@ const CARRY_TOKEN: &str = "CARRY_HERE_OK";
 /// window): long enough for the few edits one reason covers, short enough that the next piece of work states its own.
 const PERMIT_SECONDS: f64 = 600.0;
 const PERMIT_FILE: &str = "l7r-coordinator-permit.json";
-/// The tasks that automate the session's hand fixes of tooling gaps (461 T255's line): a refusal names the one to wait on or raise.
-const HAND_FIXES: &str = "A tooling gap's hand fix is its task's: a tasks.md or archive merge 464 T118/T133, a sync merge 464 T130, \
-     a stale done ref 461 T254.";
+/// The hand fixes of tooling gaps that tasks automate (461 T255's line): a tasks.md or archive merge is 464 T118/T133, a sync
+/// merge 464 T130, a stale done ref 461 T254. The numbers stay here, not in the message (461 T265: message-check BREVITY).
+const HAND_FIXES: &str =
+    "A tooling gap's hand fix is its task's: a tasks.md or archive merge, a sync merge, a stale done ref.";
 
 /// Which rule holds a file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
