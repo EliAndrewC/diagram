@@ -132,3 +132,27 @@ fn the_logged_line_carries_the_writes() {
     let log = append(&p, "T", Path::new("/"), &none).unwrap();
     assert_eq!(last_line(&log)["writes"], json!([format!("{c}/rust/x.rs")]));
 }
+
+/// 468 T02: an Edit's end names the full lines it added and cut, read from the file as it left it - never its start, a
+/// `replace_all`, a file it cannot read or a text found twice.
+#[test]
+fn an_edits_end_names_the_full_lines_it_added_and_cut() {
+    use crate::speckit::touch::line_digest;
+    let d = clone("edit-lines");
+    let f = d.join("m.txt");
+    std::fs::write(&f, "a: new one\nb: same\nb: same\n").unwrap();
+    let edit = |ev: &str, old: &str, new: &str, all: bool| {
+        let p = json!({"hook_event_name": ev, "session_id": "s", "tool_name": "Edit", "tool_use_id": "u",
+            "tool_input": {"file_path": f.to_string_lossy(), "old_string": old, "new_string": new, "replace_all": all}});
+        let mut row = line(&p, "T");
+        (row.remove("adds"), row.remove("cuts"))
+    };
+    let (adds, cuts) = edit("PostToolUse", "old", "new", false);
+    assert_eq!(adds, Some(json!([line_digest("a: new one")])));
+    assert_eq!(cuts, Some(json!([line_digest("a: old one")])));
+    assert_eq!(edit("PreToolUse", "old", "new", false), (None, None));
+    assert_eq!(edit("PostToolUse", "old", "new", true), (None, None));
+    assert_eq!(edit("PostToolUse", "x", "same", false), (None, None));
+    std::fs::remove_file(&f).unwrap();
+    assert_eq!(edit("PostToolUse", "old", "new", false), (None, None));
+}

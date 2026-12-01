@@ -191,10 +191,16 @@ impl Land {
             .root
             .opt("L7R_EVENTS_DIR")
             .map_or_else(|| common.join("l7r-events"), PathBuf::from);
+        // each judged file's diff on the delta by its full lines: an edit naming its own lines holds a file only where these carry
+        // one of them (468 T02)
+        let mut diff = vec!["git"];
+        diff.extend(touch::diff_args(&base, &judged));
+        let lines = touch::diff_lines(&self.run(&diff, &[])?.1);
         let delta = touch::Delta {
             judged,
             landed,
             committed,
+            lines,
         };
         let wanted = |t: &str| !tasks.iter().any(|x| x == t) && open.contains(t);
         let found = touch::touched(&events, &name_of(d), &prefixes, &delta, &wanted);

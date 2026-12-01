@@ -1,6 +1,7 @@
 //! The edit lines read, the touched files found, and a delta with nothing to judge (451 T254: the reader moved here from
 //! `land/ready.rs`, its edges pinned by this crate's own tests).
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use super::{delta_of, edit_lines, touched, Delta};
@@ -78,4 +79,105 @@ fn a_delta_of_only_sectioned_files_judges_nothing() {
     git(&dir, &["commit", "-q", "-m", "a task"]);
     let delta = delta_of(&dir, "specs/9-x").unwrap();
     assert!(delta.judged.is_empty() && delta.committed.is_empty());
+}
+
+/// 468 T02: an Edit's full lines read from its file after the edit - the text around it on its first and last line taken in - and
+/// none where its place is not known (empty, not found, found twice).
+#[test]
+fn an_edit_names_the_full_lines_it_added_and_cut() {
+    use super::{edit_lines_of, line_digest};
+    let d = |l: &[&str]| l.iter().map(|s| line_digest(s)).collect::<BTreeSet<_>>();
+    let after = "a: one\nb: TWO and\nmore\n\nc: three\n";
+    let got = edit_lines_of(after, "two", "TWO and\nmore").unwrap();
+    assert_eq!(got.adds, d(&["b: TWO and", "more"]));
+    assert_eq!(got.cuts, d(&["b: two"]));
+    // a line the edit kept is neither, a blank line never named
+    let got = edit_lines_of(after, "a: one\nb: x", "a: one\nb: TWO and\nmore\n").unwrap();
+    assert_eq!(got.adds, d(&["b: TWO and", "more"]));
+    assert_eq!(got.cuts, d(&["b: x"]));
+    assert!(edit_lines_of(after, "x", "").is_none());
+    assert!(edit_lines_of(after, "x", "absent").is_none());
+    assert!(edit_lines_of(after, "x", "e").is_none());
+}
+
+/// `git diff -U0` read per file: its added and cut lines, a deleted file under its old path, a header's `+++` and `---` never a line.
+#[test]
+fn a_diff_is_read_per_file_by_its_changed_lines() {
+    use super::{diff_lines, line_digest};
+    let diff = "diff --git a/m b/m\nindex 1..2 100644\n--- a/m\n+++ b/m\n@@ -1 +1,2 @@\n-old\n+new\n+   \n+++ plus\n\
+                diff --git a/gone b/gone\ndeleted file mode 100644\n--- a/gone\n+++ /dev/null\n@@ -1 +0,0 @@\n-was\n\\ No newline at end of file\n";
+    let got = diff_lines(diff);
+    assert_eq!(
+        got["m"].adds,
+        [line_digest("new"), line_digest("++ plus")].into()
+    );
+    assert_eq!(got["m"].cuts, [line_digest("old")].into());
+    assert_eq!(got["gone"].cuts, [line_digest("was")].into());
+    assert!(got["gone"].adds.is_empty());
+}
+
+/// An edit naming its lines touches a file only where the delta's diff adds or cuts one; a shell write, a line naming none, and a
+/// file the diff read names nothing of are held by time as before.
+#[test]
+fn an_edit_naming_its_lines_touches_only_a_diff_carrying_one() {
+    use super::{line_digest, Lines};
+    let dir = crate::tempdir::TempDir::new("touch-named");
+    let t = r#""ev":"PostToolUse","task":"T1","t":"2026-11-25T10:00:00Z""#;
+    let a = line_digest("mine");
+    let write = |lines: &[String]| std::fs::write(dir.join("9-x.jsonl"), lines.join("\n")).unwrap();
+    let mut delta = Delta::default();
+    for f in ["a.rs", "b.rs"] {
+        delta.judged.insert(f.to_owned());
+        delta.landed.insert(f.to_owned(), 1_795_514_400);
+        delta.committed.insert(f.to_owned(), 1_795_687_200);
+    }
+    delta.lines.insert(
+        "a.rs".to_owned(),
+        Lines {
+            adds: [line_digest("theirs")].into(),
+            cuts: BTreeSet::new(),
+        },
+    );
+    let ask = || {
+        touched(&dir, "9-x", &["/t/".to_owned()], &delta, &|x: &str| {
+            x == "T1"
+        })
+    };
+    write(&[format!(
+        r#"{{{t},"cat":"edit","path":"/t/a.rs","adds":["{a}"],"cuts":[]}}"#
+    )]);
+    assert!(ask().is_empty());
+    write(&[format!(
+        r#"{{{t},"cat":"edit","path":"/t/a.rs","adds":["{}"],"cuts":[]}}"#,
+        line_digest("theirs")
+    )]);
+    assert_eq!(ask()["a.rs"].0, "T1");
+    // b.rs: the diff read named no line of it
+    write(&[format!(
+        r#"{{{t},"cat":"edit","path":"/t/b.rs","adds":["{a}"],"cuts":[]}}"#
+    )]);
+    assert_eq!(ask()["b.rs"].0, "T1");
+    for line in [
+        format!(r#"{{{t},"cat":"edit","path":"/t/a.rs","adds":[],"cuts":[]}}"#),
+        format!(r#"{{{t},"cat":"edit","path":"/t/a.rs","adds":["{a}"]}}"#),
+        format!(r#"{{{t},"cat":"other tool","writes":["/t/a.rs"],"adds":["{a}"],"cuts":[]}}"#),
+    ] {
+        write(&[line.clone()]);
+        assert_eq!(ask()["a.rs"].0, "T1", "{line}");
+    }
+}
+
+/// delta_of reads the delta's diff by lines.
+#[test]
+fn a_delta_carries_its_diff_by_lines() {
+    let dir = crate::tempdir::TempDir::new("touch-delta-lines");
+    git(&dir, &["init", "-q"]);
+    std::fs::write(dir.join("m"), "base\n").unwrap();
+    git(&dir, &["add", "-A"]);
+    git(&dir, &["commit", "-q", "-m", "base"]);
+    git(&dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    std::fs::write(dir.join("m"), "base\nmine\n").unwrap();
+    git(&dir, &["commit", "-q", "-am", "mine"]);
+    let delta = delta_of(&dir, "specs/9-x").unwrap();
+    assert_eq!(delta.lines["m"].adds, [super::line_digest("mine")].into());
 }

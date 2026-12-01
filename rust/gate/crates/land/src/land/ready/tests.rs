@@ -286,3 +286,91 @@ fn the_readings_take_what_the_ruling_needs_and_pass_over_the_rest() {
     assert_eq!(got, want);
     assert!(edit_lines(&dir.join("no-events"), "449-x").is_empty());
 }
+
+/// 468 T02, the incident's shape (449 T244's landing, 2026-11-22): the delta's commit of a file carried only the landing task's hunks,
+/// another started task's hunks of the same file left uncommitted in the clone - refused by path and time alone. An edit line that
+/// names the full lines it added and cut (`adds`, `cuts`) holds the file only where the delta's diff adds or cuts one of them; a line
+/// naming none (an older line, a Write, a shell write) holds it as before.
+#[test]
+fn a_file_whose_committed_hunks_are_the_landing_tasks_own_lands_beside_anothers_uncommitted_edit() {
+    let digest = |s: &str| l7r_shared::sha1::hex(s.as_bytes())[..12].to_owned();
+    let fx = fx("ready-own-hunks");
+    *fx.answers.holding.borrow_mut() = HELD.to_owned();
+    started(&fx, &["T1", "T2"]);
+    // T1's help line committed on the delta in place of the old one; T2's ruff line made before the commit, left in the clone uncommitted
+    put(&fx.root, "Makefile", "base\nold help\n");
+    for args in [&["add", "-A"][..], &["commit", "-qm", "base"]] {
+        assert!(std::process::Command::new("git")
+            .args(args)
+            .current_dir(&fx.root)
+            .env("GIT_COMMITTER_DATE", "2098-06-01T00:00:00Z")
+            .status()
+            .unwrap()
+            .success());
+    }
+    // the base landed: the delta's read fetches origin, so a moved remote ref alone would be put back
+    let ok = std::process::Command::new("git")
+        .args(["push", "-q", "origin", "HEAD:main"])
+        .current_dir(&fx.root)
+        .status()
+        .unwrap()
+        .success();
+    assert!(ok);
+    put(&fx.root, "Makefile", "base\nhelp: T1's line\n");
+    for args in [&["add", "-A"][..], &["commit", "-qm", "T1 help"]] {
+        assert!(std::process::Command::new("git")
+            .args(args)
+            .current_dir(&fx.root)
+            .env("GIT_COMMITTER_DATE", "2099-06-01T00:00:00Z")
+            .status()
+            .unwrap()
+            .success());
+    }
+    put(&fx.root, "Makefile", "ruff: T2's line\nhelp: T1's line\n");
+    let path = format!("{}/Makefile", fx.root.display());
+    let edit = |task: &str, adds: &[&str], cuts: &[&str]| {
+        let list = |l: &[&str]| {
+            l.iter()
+                .map(|s| format!("\"{}\"", digest(s)))
+                .collect::<Vec<_>>()
+                .join(",")
+        };
+        format!(
+            r#"{{"t":"2099-01-01T00:00:00Z","ev":"PostToolUse","tool":"Edit","cat":"edit","path":"{path}","task":"{task}","adds":[{}],"cuts":[{}]}}"#,
+            list(adds),
+            list(cuts)
+        )
+    };
+    let log = |lines: &[String]| {
+        put(
+            &fx.root,
+            ".git/l7r-events/449-x.jsonl",
+            &(lines.join("\n") + "\n"),
+        );
+    };
+    let d = fx.root.join("specs/449-x");
+    let ask = || fx.land.not_ready(&d, &["T1".to_owned()]).unwrap();
+    log(&[
+        edit("T1", &["help: T1's line"], &[]),
+        edit("T2", &["ruff: T2's line"], &["base"]),
+    ]);
+    let why = ask();
+    assert!(!why.iter().any(|w| w.contains("Makefile")), "{why:?}");
+    // T2's added line committed on the delta: it holds the file
+    log(&[edit("T2", &["help: T1's line"], &[])]);
+    assert!(ask()
+        .iter()
+        .any(|w| w.contains("Makefile in the delta holds T2's edit")));
+    // T2's cut line cut on the delta: it holds the file
+    log(&[edit("T2", &["nowhere"], &["old help"])]);
+    assert!(ask()
+        .iter()
+        .any(|w| w.contains("Makefile in the delta holds T2's edit")));
+    // a line naming no lines (older, a Write, a shell write): held as before
+    log(&[format!(
+        r#"{{"t":"2099-01-01T00:00:00Z","ev":"PostToolUse","tool":"Edit","cat":"edit","path":"{path}","task":"T2"}}"#
+    )]);
+    assert!(ask()
+        .iter()
+        .any(|w| w.contains("Makefile in the delta holds T2's edit")));
+}

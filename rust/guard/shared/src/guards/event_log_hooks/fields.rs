@@ -122,6 +122,25 @@ pub fn session_names(tool: &str, input: &Value) -> Vec<String> {
     out
 }
 
+/// THE FULL LINES AN EDIT ADDED AND CUT (468 T02), on its `PostToolUse` line: `adds` and `cuts`, each line's digest, read from the
+/// file as the edit left it (`speckit::touch::edit_lines_of`), so a landing's ruling holds a file another task edited only where the
+/// delta's diff carries one of those lines. None on a `replace_all`, an unreadable file, or a `new_string` not found once in it.
+fn edit_lines(out: &mut Map<String, Value>, ti: &Map<String, Value>, payload: &Value, new: &str) {
+    if text_of(payload.get("hook_event_name")) != "PostToolUse"
+        || ti.get("replace_all").is_some_and(truthy)
+    {
+        return;
+    }
+    let Ok(after) = std::fs::read_to_string(text_of(ti.get("file_path"))) else {
+        return;
+    };
+    let old = text_of(ti.get("old_string"));
+    if let Some(lines) = crate::speckit::touch::edit_lines_of(&after, &old, new) {
+        out.insert("adds".into(), Value::from_iter(lines.adds));
+        out.insert("cuts".into(), Value::from_iter(lines.cuts));
+    }
+}
+
 /// The fields a tool's own call adds to its line.
 pub(super) fn tool_fields(
     out: &mut Map<String, Value>,
@@ -180,6 +199,7 @@ pub(super) fn tool_fields(
             );
             let new = text_of(ti.get("new_string"));
             out.insert("new".into(), Value::from(digest(&new)));
+            edit_lines(out, ti, payload, &new);
             if heading_only(&new) {
                 out.insert("heading".into(), Value::Bool(true));
             }
