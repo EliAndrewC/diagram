@@ -767,7 +767,14 @@ fn cd_to(
     eff: Option<String>,
     main: &str,
 ) -> (Option<String>, Option<&'static str>) {
-    let arg = cdpath::word(toks).filter(|t| !t.is_empty());
+    let arg = match cdpath::word(toks) {
+        // 467 T35: a `pushd -n`, or one bash refuses, leaves the shell, `$PWD` and `$OLDPWD` where they were
+        cdpath::Arg::Stays => return (eff, None),
+        cdpath::Arg::Word(t) => Some(t),
+        cdpath::Arg::Home => None,
+        // a place of the directory stack, which the walk does not keep: unplaced, read as a `cd -` is
+        cdpath::Arg::Stack => Some("-"),
+    };
     // 467 T10: a `CDPATH` the command sets or exports, else the environment's (`env_from`), takes the word as bash takes it
     let via = arg.filter(|t| *t != "-").map(|t| {
         let word = substituted(strip_quote_chars(t), env, home);

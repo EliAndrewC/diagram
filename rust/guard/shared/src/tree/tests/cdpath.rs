@@ -125,3 +125,56 @@ fn a_cds_own_options_are_no_directory() {
         );
     }
 }
+
+/// 467 T35: a `pushd`'s own options are no directory, as bash 5.3.9 takes them (measured 2026-12-01, `t35-bash` in the builders'
+/// scratchpad): `-n` (anywhere among its leading options) moves the shell nowhere; a stack index `+N`/`-N`, or no directory at all
+/// (the stack's top two swapped), moves it to a place of the stack the walk does not keep, so it is unplaced; any other option is
+/// refused and the shell stays; `--` ends the options. Before, `pushd -n x` moved the walk to `<here>/-n` and a bare `pushd` home.
+#[test]
+fn a_pushds_own_options_are_no_directory() {
+    let (dir, main, _clone) = mirror("pushd-options");
+    let q = dir.join("q").to_string_lossy().into_owned();
+    std::fs::create_dir_all(format!("{q}/s")).unwrap();
+    for cmd in [
+        format!("pushd -n {q}/s && touch f"),
+        format!("pushd -n -- {q}/s && touch f"),
+        format!("pushd '-n' {q}/s && touch f"),
+        format!("pushd -n -n {q}/s && touch f"),
+        "pushd -n +1 && touch f".to_owned(),
+        "pushd +1 -n && touch f".to_owned(),
+        "pushd -n - && touch f".to_owned(),
+        // refused by bash: the shell stays
+        format!("pushd -x {q}/s && touch f"),
+        format!("pushd -P {q}/s && touch f"),
+        format!("pushd -nn {q}/s && touch f"),
+        "pushd + && touch f".to_owned(),
+    ] {
+        assert_eq!(
+            first_write(&cmd, &q, &main),
+            (Some(format!("{q}/f")), "elsewhere"),
+            "{cmd}"
+        );
+    }
+    for cmd in [
+        format!("pushd -- {q}/s && touch f"),
+        "pushd -- s && touch f".to_owned(),
+        format!("pushd {q}/s && touch f"),
+    ] {
+        assert_eq!(
+            first_write(&cmd, &q, &main),
+            (Some(format!("{q}/s/f")), "elsewhere"),
+            "{cmd}"
+        );
+    }
+    for cmd in [
+        "pushd +1 && touch f",
+        "pushd -1 && touch f",
+        "pushd +0 s && touch f",
+        "pushd && touch f",
+        "pushd -- && touch f",
+    ] {
+        let w = walk(cmd, Some(&q), &main, "/home/u");
+        assert_eq!(w.targets[0].path, None, "{cmd}");
+        assert_eq!(w.final_dir, None, "{cmd}");
+    }
+}

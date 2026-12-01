@@ -11,7 +11,7 @@
 
 use std::path::Path;
 
-use super::{join, normpath};
+use super::{join, normpath, strip_quote_chars};
 
 /// What a `CDPATH` makes of a `cd`'s directory word.
 #[derive(Debug, PartialEq, Eq)]
@@ -54,28 +54,71 @@ pub(super) fn through(word: &str, cdpath: Option<&str>, eff: Option<&str>) -> Vi
     }
 }
 
-/// The directory word of a `cd`'s arguments, past its own options (`-L`, `-P`, `-e`, `-@`, together as `-Pe`) and a `--`; `Some("")`
-/// where none follows, `-` the word itself. A `pushd`'s arguments are its word as they stand (467 T10: `cd -P /tmp/s` was a `cd`
-/// into `-P`, read where the shell stood).
-pub(super) fn word<'a>(toks: &[&'a str]) -> Option<&'a str> {
+/// What a `cd` or `pushd` takes from its arguments.
+#[derive(Debug, PartialEq, Eq)]
+pub(super) enum Arg<'a> {
+    /// The directory word as written; `-` is `$OLDPWD`.
+    Word(&'a str),
+    /// No directory: a `cd`'s home.
+    Home,
+    /// The shell moves nowhere: a `pushd -n`, or an option bash refuses.
+    Stays,
+    /// A place of the directory stack, which the walk does not keep: a `pushd +N`/`-N`, or a bare `pushd` (the top two swapped).
+    Stack,
+}
+
+/// The directory word of a `cd`'s arguments, past its own options (`-L`, `-P`, `-e`, `-@`, together as `-Pe`) and a `--`;
+/// [`Arg::Home`] where none follows, `-` the word itself (467 T10: `cd -P /tmp/s` was a `cd` into `-P`, read where the shell stood).
+/// A `pushd`'s as bash 5.3.9 takes them (467 T35, measured 2026-12-01, `t35-bash` in the builders' scratchpad; `pushd -n x` was a
+/// move into `<here>/-n`): its leading options, each led by `+` or by a `-` that is not the word `-`, read up to a `--` - `-n`
+/// anywhere among them [`Arg::Stays`], a stack index `+N`/`-N` [`Arg::Stack`], any other refused by bash, which stays - then its
+/// first word, none [`Arg::Stack`].
+pub(super) fn word<'a>(toks: &[&'a str]) -> Arg<'a> {
     let mut rest = toks.get(1..).unwrap_or_default();
-    if toks.first() == Some(&"cd") {
-        while let Some(t) = rest.first().and_then(|t| t.strip_prefix('-')) {
-            if t.is_empty() || !t.chars().all(|c| matches!(c, 'L' | 'P' | 'e' | '@')) {
-                break;
-            }
-            rest = &rest[1..];
+    if toks.first() == Some(&"pushd") {
+        return pushd(rest);
+    }
+    while let Some(t) = rest.first().and_then(|t| t.strip_prefix('-')) {
+        if t.is_empty() || !t.chars().all(|c| matches!(c, 'L' | 'P' | 'e' | '@')) {
+            break;
         }
-        if rest.first() == Some(&"--") {
-            return Some(rest.get(1).copied().unwrap_or_default());
+        rest = &rest[1..];
+    }
+    if rest.first() == Some(&"--") {
+        rest = &rest[1..];
+    }
+    rest.first()
+        .copied()
+        .filter(|t| !t.is_empty())
+        .map_or(Arg::Home, Arg::Word)
+}
+
+fn pushd<'a>(mut rest: &[&'a str]) -> Arg<'a> {
+    let (mut stays, mut index) = (false, false);
+    while let Some(t) = rest.first().map(|t| strip_quote_chars(t)) {
+        if !t.starts_with('+') && !(t.starts_with('-') && t != "-") {
+            break;
+        }
+        rest = &rest[1..];
+        match t {
+            "--" => break,
+            "-n" => stays = true,
+            _ if t.len() > 1 && t[1..].bytes().all(|b| b.is_ascii_digit()) => index = true,
+            _ => return Arg::Stays,
         }
     }
-    rest.first().copied()
+    if stays {
+        Arg::Stays
+    } else if index {
+        Arg::Stack
+    } else {
+        rest.first().copied().map_or(Arg::Stack, Arg::Word)
+    }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{through, word, Via};
+    use super::{through, word, Arg, Via};
 
     #[test]
     fn a_word_and_a_cdpath_read_as_bash_reads_them() {
@@ -90,10 +133,16 @@ mod tests {
             through("tmp", Some(":/"), Some("/")),
             Via::To("/tmp".to_owned())
         );
-        assert_eq!(word(&["cd"]), None);
-        assert_eq!(word(&["cd", "-P", "--"]), Some(""));
-        assert_eq!(word(&["cd", "-", "x"]), Some("-"));
-        assert_eq!(word(&["cd", "-x"]), Some("-x"));
-        assert_eq!(word(&["pushd", "-n", "x"]), Some("-n"));
+        assert_eq!(word(&["cd"]), Arg::Home);
+        assert_eq!(word(&["cd", "-P", "--"]), Arg::Home);
+        assert_eq!(word(&["cd", "-", "x"]), Arg::Word("-"));
+        assert_eq!(word(&["cd", "-x"]), Arg::Word("-x"));
+        assert_eq!(word(&["pushd", "-n", "x"]), Arg::Stays);
+        assert_eq!(word(&["pushd", "+1", "-n"]), Arg::Stays);
+        assert_eq!(word(&["pushd", "-x", "x"]), Arg::Stays);
+        assert_eq!(word(&["pushd", "-2"]), Arg::Stack);
+        assert_eq!(word(&["pushd", "--"]), Arg::Stack);
+        assert_eq!(word(&["pushd", "--", "-n"]), Arg::Word("-n"));
+        assert_eq!(word(&["pushd", "-"]), Arg::Word("-"));
     }
 }
