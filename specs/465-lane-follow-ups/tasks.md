@@ -19,3 +19,5 @@ through `make task-add F=465`.
       research: rendering
 - [ ] T14 465's plan-done.md holds the hand merge e24b28c711's interleaving: lines 88-97 stand '### T09 (why)', '### T05 (why)', T05's body, '### T09 Approach', '### T05 Approach' - T09's section has no body of its own and its Approach heading sits inside T05's section, so make plan-section T=T09 and T=T05 print a mangled section; rewrite the two sections whole from bb8f56e61c (T09) and 55ca467426 (T05), each after its own lead-in mark (found by 465 T13)
       research: rendering
+- [ ] T15 [bugfix] rebuild 462 T549 on today's code: its done ref (refs/l7r/done/462-T549, 1136054db4 'a queue whose #! order=queue header governs is handed out and started in its order') names a commit that never reached staging - found by 465 T12's new check - and it no longer carries (make carry stopped on 9 unmerged paths, rust/gate/crates/task/src/task_start.rs first); port it from the old commit, then delete the stale done ref
+      research: rendering
