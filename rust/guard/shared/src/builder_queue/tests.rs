@@ -990,3 +990,5 @@ fn in_the_new_layout_the_coordinator_s_tree_reads_the_pool_of_the_checkout() {
     let bare = dir.join("bare");
     assert_eq!(common_of(&bare), bare.join(".git"));
 }
+
+mod unlanded;

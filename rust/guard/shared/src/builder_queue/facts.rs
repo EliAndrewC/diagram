@@ -167,7 +167,43 @@ pub fn facts_in(clone: &Path, dir: &Path, trees: &[Tree], reads: &Reads) -> Fact
         filed,
         open,
         perf: BTreeSet::new(),
+        unlanded: BTreeMap::new(),
     }
+}
+
+/// A WAIT ENDS ON MAIN, NOT AT THE HAND-IN (470 T19): of `waited` (the unticked tasks some entry's `waits=` names), each whose LAST
+/// `done` line of the pool's log carrying a commit - a repair's after the change it repairs - names a commit that is not an ancestor
+/// of origin/main ([`super::policy::on_main::MAIN`]), with that commit. WHY: the done ref goes at the carry onto `staging`, so on
+/// 2026-12-01 `make builder-next` offered 469 T12 (waits=T10) while 469 T10's repair r114 (00624ffedc) still waited in the lane.
+/// Each task's feature read by [`crate::lane_log::own`] (`9 T1,451:T3` is 451's T3). A commit the clone lacks, or an origin/main it
+/// cannot read, is not on main: the line waits (the safe side), naming the commit. Read from the ranking's shared [`Reads`] (472
+/// T12): the pool's log already parsed, and every waited commit asked in one [`held_by`]; no git call where nothing is waited on.
+pub(super) fn unlanded(
+    clone: &Path,
+    reads: &Reads,
+    key: &str,
+    waited: &BTreeSet<String>,
+) -> BTreeMap<String, String> {
+    let mut last: BTreeMap<String, String> = BTreeMap::new();
+    if waited.is_empty() {
+        return last;
+    }
+    for row in reads.pool.iter().filter(|r| r["event"] == "done") {
+        let (Some(detail), Some(commit)) = (row["detail"].as_str(), row["commit"].as_str()) else {
+            continue;
+        };
+        let (feature, ids) = detail.split_once(' ').unwrap_or_default();
+        for t in list(ids) {
+            let (f, t) = crate::lane_log::own(feature, &t);
+            if f == key && waited.contains(t) {
+                last.insert(t.to_owned(), commit.to_owned());
+            }
+        }
+    }
+    let asked: Vec<&str> = last.values().map(String::as_str).collect();
+    let held = held_by(clone, &asked, super::policy::on_main::MAIN);
+    last.retain(|_, c| !held.contains(c.as_str()));
+    last
 }
 
 /// The tasks an added line of a commit's diff opens as a box (`+- [ ] T<n> ...`) that no removed line held: the boxes a change

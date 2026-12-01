@@ -30,7 +30,8 @@
 //!    TASK IS LANDED - removing a line renames the entries after it - and a task that needs another builder gets another line;
 //! 3. `waiting` on an earlier entry of one of its tasks that is not yet built (a closing half behind its build half);
 //! 4. `in flight` - a pool tree is held for one of its tasks;
-//! 5. `waiting` on a task its `waits=` names that is neither ticked nor carried, or on the GM (`waits=GM`, ended by editing the
+//! 5. `waiting` on a task its `waits=` names that is neither ticked nor carried, or whose last done commit is not yet on origin/main
+//!    (named with it; 470 T19 - the carry onto `staging` is no landing), or on the GM (`waits=GM`, ended by editing the
 //!    word out) - never on the carry of a done commit of one of its own tasks: `make builder-tree` applies that commit onto the
 //!    handout uncommitted and the entry's done supersedes its ref (461 T09, T48; 451 T398 made it wait);
 //! 6. `READY`.
@@ -341,6 +342,9 @@ pub struct Facts {
     pub filed: BTreeMap<String, String>,
     /// Each open box of `tasks.md`: its id and the rest of its line.
     pub open: BTreeMap<String, String>,
+    /// THE WAITED-ON TASKS HANDED IN, NOT LANDED (470 T19): each unticked task some entry's `waits=` names whose last done commit is
+    /// not on origin/main, with that commit - filled by [`board`] before the states ([`facts::unlanded`]).
+    pub unlanded: BTreeMap<String, String>,
     /// The open tasks of READY entries that are performance work (FR-013), filled by [`board`] before [`next`].
     pub perf: BTreeSet<String>,
 }
@@ -411,15 +415,25 @@ fn state(
     // its own tasks' uncarried done commits hold it no longer: its handout builds on them (461 T09, T48); a `waits=` task's do
     let waits = |t: &&String| {
         !f.ticked.contains(*t)
-            && (done(t) == 0 || f.uncarried.contains(*t) || f.ejected.contains_key(*t))
+            && (done(t) == 0
+                || f.uncarried.contains(*t)
+                || f.ejected.contains_key(*t)
+                || f.unlanded.contains_key(*t))
     };
-    let mut on: Vec<String> = e.waits.iter().filter(waits).cloned().collect();
+    // handed in but not on origin/main (470 T19): named with its done commit
+    let named = |t: &String| match f.unlanded.get(t) {
+        Some(c) => format!(
+            "{t} (its done commit {} not yet on origin/main)",
+            c.get(..10).unwrap_or(c)
+        ),
+        None => t.clone(),
+    };
+    let mut on: Vec<String> = e.waits.iter().filter(waits).map(named).collect();
     // a box an ejected change filed waits on the ejected task (461 T136, rule (iii)), named with why
-    let filed = e
-        .tasks
-        .iter()
-        .filter_map(|t| f.filed.get(t))
-        .filter(|x| !on.contains(x));
+    let filed = e.tasks.iter().filter_map(|t| f.filed.get(t)).filter(|x| {
+        !on.iter()
+            .any(|o| o == *x || o.starts_with(&format!("{x} (")))
+    });
     let filed: Vec<String> = filed
         .map(|x| {
             format!("{x} (ejected; its change filed this box - until its repair is on develop)")
@@ -619,6 +633,13 @@ pub fn board_in(
     let entries =
         parse(&text).map_err(|e| e.replace(&format!("{FILE} line "), &format!("{at} line ")))?;
     let mut facts = facts::facts_in(clone, dir, trees, reads);
+    let waited: BTreeSet<String> = entries
+        .iter()
+        .flat_map(|e| &e.waits)
+        .filter(|t| !facts.ticked.contains(*t))
+        .cloned()
+        .collect();
+    facts.unlanded = facts::unlanded(clone, reads, &facts.key, &waited);
     let states = states(&entries, &facts);
     facts.perf = perf_of(dir, &entries, &states, &facts);
     let next = next(&entries, &states, &facts);
