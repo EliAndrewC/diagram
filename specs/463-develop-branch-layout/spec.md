@@ -221,3 +221,4 @@ has a log, the pool has trees, the build caches are warm and builders may have h
   applied.
 - 2026-12-01, round 3 (spec-fidelity, the plan): CHANGES REQUIRED, 1 item (467 T28 paragraph made past tense), applied.
 - 2026-12-01, round 4 (spec-fidelity, the plan and this amendment): FAITHFUL.
+- 2026-12-01, round 1 (spec-fidelity, tasks.md): FAITHFUL.
