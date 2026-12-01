@@ -58,7 +58,7 @@ For each of Kuwabata's dike ponds (`converted`'s parcels of kind `pond` and `fry
 - **What closes or builds FR-006.** The toes alone, by the closing test above. The creek mouths are judged by PE2's drawn end, and do not close or build FR-006.
 - **A creek mouth whose drawn end falls short past `0.1 ft`** is recorded in R2, with its figures and its position. A difference from the claim at `ditches` is not by itself a defect (XIV, 2.36.0: "a gap no reader of the map would see" is not one). So whether it is one is read:
   - **The reading.** The `glyph-check` of each such mouth at 7x, on the drawing D4 names (today's `kuwabata.driver.svg` rendered, with the position R2 records), dispatched once R2 is committed. One check over every such mouth, at Phase 0's end, is the drafter's choice, the simpler route. A reader at fit zoom reading the gap counts the same. Its outcome, gap read or not, is recorded in R2 beside the mouth's figures.
-  - **Where the gap is read, it is a defect,** and it is fixed in this work (XIV, the GM 2026-08-17: "fix it as part of that work"): its drawn end brought to the ring's middle line, per the claim at `ditches` (the course half the creek's width short, its round cap reaching the line), the fix made where R2's figures place the cause. It is built before Phase 3's one pool run ("The creek-mouth fix", below). It is deferred only if its fix is judged an overhaul, and then with the measurement, the sketch and a named destination.
+  - **Where the gap is read, it is a defect,** and it is fixed in this work (XIV, the GM 2026-08-17: "fix it as part of that work"): its drawn end brought to the ring's middle line, per the claim at `ditches` (the course half the creek's width short, its round cap reaching the line), the fix made where R2's figures place the cause. It is built before Phase 3's one pool run ("The creek-mouth fix", below). It is deferred only if its fix is judged an overhaul, and then with the measurement, the mechanism, the sketch and a named destination.
   - **Where no reader sees it, it is not a defect:** the claim at `ditches` is restated to what is drawn, and the code is left alone. That moves no map.
 
 ### The least pond and the row on the parcel's line: plan exception PE1
@@ -185,7 +185,7 @@ A stage rising past its budget is diagnosed here in writing, with the number (fe
   - **The baseline:** before the first edit, on unmodified code in a detached worktree (`git worktree add --detach`), take `make cohort FIELD=mulberry_dike_fishpond`, `make cohort FIELD=polder_grid`, `make seeds` and `make maps TIER=hamlets SCOPE=all`. The pass counts are recorded in `research.md` R4.
   - Zero new failures at merge. A drawing that differs but passes every check and keeps every claim is not a regression (v2.35.0).
   - Where the fix moves a seed's roll, the pass rate must not drop, and each newly failing seed is diagnosed in the closing notes.
-- **XIV**: PASS. The defects are this feature's. A defect found on the way is fixed in this work, deferred with its measurement and sketch only if its fix would be an overhaul; a gap no reader sees is not a defect, and its claim is restated (2.36.0; the creek mouths, M3). A held item is never fixed here.
+- **XIV**: PASS. The defects are this feature's. A defect found on the way is fixed in this work, deferred with its measurement, mechanism and sketch only if its fix would be an overhaul; a gap no reader sees is not a defect, and its claim is restated (2.36.0; the creek mouths, M3). A held item is never fixed here.
 - **XVI**: PASS. Each fix is its sketch and nothing past it. Each choice the plan makes is named as the drafter's, or as the session's answer (Plan decisions).
 - **XIX**: PASS, owed only if something is built.
   - **FR-003:** the rule "the water is the parcel offset inward by the inset" is asked once, by the placer: `ponds::held`, the predicate `rounded` asks before it draws the water.
@@ -225,16 +225,18 @@ Steps 1 to 3 run only where an offset pond (one `held` lets through) or a mulber
 
 Runs only where M3 records a creek mouth falling short past `0.1 ft` and its `glyph-check` (or a reader at fit zoom) reads the gap (M3). It is a defect found on the way, so it is fixed in this work (XIV), not a third item of the spec.
 
-1. **The research.** The mouth is drawn as the claim at `ditches` and 0019's `#creek-mouth-on-ring-canal` already say, a GUESS, a fallback of the drawing. The fix adds no claim and makes no new decision: it brings the drawing back to the one recorded. So no `research-pass` is dispatched, the drafter's choice, and an **exception for `spec-fidelity` to rule on**: FR-012 binds a still-there item's fix and the GM's request has a research question "searched, not deferred", and this fix is neither item's but rests on that GUESS. `research: rendering`.
+1. **The research, which turns on where R2's figures place the cause** (`spec-fidelity`, round 3, ruling on the two kinds of fix apart).
+   - **A fix that only brings the drawn end to the recorded line**, changing no value or course another claim governs: no `research-pass` is dispatched, an exception ruled legitimate by `spec-fidelity` (round 3). The mouth is drawn as the claim at `ditches` and 0019's `#creek-mouth-on-ring-canal` already say, and 0019 records that question searched ("no page read says how a channel between ponds met a canal at the dike"), so nothing is deferred; FR-012 binds a still-there item's fix, and this fix is neither item's. `research: rendering`.
+   - **A fix in a value or course another claim governs** (the drain's course, the stroke or cap drawing, the ring's place or width, or any other): the exception does not cover it, as it is a new decision. Before it is built, it goes through FR-012's route: a `research-pass`, or an `UNRESEARCHED` label only where the root `CLAUDE.md` allows one.
 2. **Kuwabata (reference).**
    - The red test first: a dike-pond block whose creek mouths on the drain reach its centerline by their drawn end, within `0.1 ft`.
-   - Then the fix where R2's figures place the cause (`ditches` lays the course half the creek's width short already, `polder.rs`, the `short` it lays, so the cause may lie elsewhere, in the drain's course or the stroke drawn), so that the drawn end reaches the ring's middle line, as the claim at `ditches` says.
+   - Then the fix where R2's figures place the cause (`ditches` lays the course half the creek's width short already, `polder.rs`, the `short` it lays, so the cause may lie elsewhere, in the drain's course or the stroke drawn), so that the drawn end reaches the ring's middle line, as the claim at `ditches` says. If that cause is a value or course another claim governs, the fix waits on step 1's FR-012 route.
    - `make map MAP=pool/hamlets/kuwabata`, M3 run again ("Running M1 to M3 again"), and the `glyph-check` of each fixed mouth at 7x on the drawing D4 names.
 3. **The pool half** is Phase 3's one pool run, with whatever Phase 1 and Phase 2 built.
 
 Its own builder, apart from Phase 2's, is the drafter's choice: it runs whether or not a toe builds, and Phase 2's builder holds three jobs already.
 
-**Where the fix would be an overhaul** (the one exception XIV allows), it is not built here. It is deferred with R2's measurement, its sketch, and a named destination, and Phase 3 runs only if Phase 1 or 2 built.
+**Where the fix would be an overhaul** (the one exception XIV allows), it is not built here. It is deferred with R2's measurement, its mechanism, its sketch, and a named destination, and Phase 3 runs only if Phase 1 or 2 built.
 
 **The restated claim** (where no reader sees the gap) edits the claim's words at `ditches` only. It moves no map, so it owes no re-roll and no review of what moved; `make done` covers it.
 
@@ -266,7 +268,7 @@ If neither item nor a creek mouth was built, Phase 3 is not run: no map moved, a
 - **The spec record (D1):** a `spec-cycle` dispatch, its own task line after Phase 0's hand-in and the exceptions' task, carrying R1's and R2's outcomes beside FR-003 and FR-006.
 - **Phase 1:** a `research-pass` dispatch, then one builder of at most three jobs (`research: physical`, its five boxes); its pool half is Phase 3's run.
 - **Phase 2:** one builder of at most three jobs (`research: rendering`); its pool half is Phase 3's run.
-- **The creek-mouth fix (XIV):** only if a short mouth's gap is read, one builder of at most three jobs (red test, the fix where R2 places its cause, redraw and M3 again with the mouth's `glyph-check`; `research: rendering`), before Phase 3; its pool half is Phase 3's run. Where no reader sees the gap, the restated claim at `ditches` is one job of its own (`research: rendering`), moving no map.
+- **The creek-mouth fix (XIV):** only if a short mouth's gap is read, one builder of at most three jobs (red test, the fix where R2 places its cause, redraw and M3 again with the mouth's `glyph-check`), before Phase 3. No `research-pass` (`research: rendering`) only where the fix brings the drawn end to the recorded line and changes nothing another claim governs; where R2 places the cause in a governed value or course, a `research-pass` dispatch first, or an `UNRESEARCHED` label only where the root `CLAUDE.md` allows one (step 1 of the fix); its pool half is Phase 3's run. Where no reader sees the gap, the restated claim at `ditches` is one job of its own (`research: rendering`), moving no map.
 - **Phase 3:** owed if Phase 1, Phase 2 or the creek-mouth fix built. The one pool run and its checks, every build's pool half (`research: rendering`: a run of the pool and its checks, no decision), then SC-002's measure (`research: rendering`, R5), then the reviews of what moved (`research: rendering`), then the closing bookends (`research: rendering`; XII's re-examination reads the picture against R3 and decides nothing new), then a `spec-cycle` dispatch for the closing record, its own task line (D1).
 
 Each build task is cut so that no builder carries more than three jobs.
@@ -307,3 +309,4 @@ Empty - no Constitution Check gate is violated.
 
 - 2026-12-01, round 1: CHANGES REQUIRED, 4 items (PE1 and PE2 excepted, spec-cycled; reviewers read the driver drawing; M1-M3 restored after re-roll; one pool run per wave), applied.
 - 2026-12-01, round 2: CHANGES REQUIRED, 2 items (PE1's row half ruled round 2; a read creek-mouth gap fixed here), applied.
+- 2026-12-01, round 3: CHANGES REQUIRED, 2 items (research exception limited to end-only fix; mechanism restored to deferral wording), applied.
