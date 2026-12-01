@@ -173,22 +173,22 @@ pub(super) fn wait(l: &Lane, w: &Watch, mut child: Child) -> std::io::Result<Exi
     } else {
         Reading::Watching
     };
-    let mut held = Held::default();
+    let mut pending = Held::default();
     let mut last = Instant::now();
     loop {
         if let Some(status) = child.try_wait()? {
             // the reds written between the last reading and the gate's end (468 T20), said with any held (468 T37)
             if at == Reading::Appending {
                 if let Ok(added) = later(l, w) {
-                    held.add(added, AT_END);
+                    pending.add(added, AT_END);
                 }
             }
-            let _ = held.say(l, w);
+            let _ = pending.say(l, w);
             return Ok(status);
         }
         std::thread::sleep(TICK);
         // the held wake said once no red has joined it for `hold` seconds (468 T37)
-        if held.quiet(hold) && held.say(l, w).is_err() {
+        if pending.quiet(hold) && pending.say(l, w).is_err() {
             at = Reading::Done;
         }
         if at == Reading::Done || last.elapsed().as_secs_f64() < every {
@@ -203,7 +203,7 @@ pub(super) fn wait(l: &Lane, w: &Watch, mut child: Child) -> std::io::Result<Exi
                 Err(_) => Reading::Done,
             },
             _ => later(l, w).map_or(Reading::Done, |added| {
-                held.add(added, RUNNING);
+                pending.add(added, RUNNING);
                 Reading::Appending
             }),
         };

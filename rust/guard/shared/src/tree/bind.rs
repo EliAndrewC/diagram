@@ -489,7 +489,7 @@ const COMPOUND: [&str; 14] = [
 /// holding more than a name, its operator and a word of text and command substitutions, arithmetic inside double quotes, a brace
 /// group that assigns `name` or that the stretch starts inside, or `)` closing what opened before it. A command substitution -
 /// `$(...)` or a backtick's - runs in a subshell, and a comment runs nothing: neither changes `name`, so each is read past (467
-/// T20: `D=<mirror>/x; D=/s/y; X=\`date\`; touch $D/f` from the mirror was refused, where bash writes `/s/y/f`). A brace group
+/// T20: ``D=<mirror>/x; D=/s/y; X=`date`; touch $D/f`` from the mirror was refused, where bash writes `/s/y/f`). A brace group
 /// runs in this shell: one that assigns `name` (`D=`, `D+=`, `D[0]=`) may change it, piped or not, so the stretch is not straight.
 fn flat(text: &str, st: &[Stands], from: usize, to: usize, name: &str) -> bool {
     let b = text.as_bytes();
@@ -585,7 +585,6 @@ fn closing(text: &str, from: usize, open: u8, close: u8) -> Option<usize> {
             Some(b'\'') => {}
             _ if c == b'\\' => i += 1,
             Some(q) if c == q => quote = None,
-            Some(_) => {}
             None if c == b'\'' || c == b'"' => quote = Some(c),
             None if c == open => depth += 1,
             None if c == close => {
@@ -594,7 +593,7 @@ fn closing(text: &str, from: usize, open: u8, close: u8) -> Option<usize> {
                     return Some(i + 1);
                 }
             }
-            None => {}
+            Some(_) | None => {}
         }
         i += 1;
     }

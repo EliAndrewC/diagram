@@ -87,15 +87,20 @@ pub(super) fn of(tree: &Path, units: &[String]) -> Option<String> {
 mod tests {
     use super::*;
     use l7r_gate_core::ci::fixtures::{put, scratch};
+    use std::fmt::Write as _;
 
     /// A tree of crates, each `(dir, its path dependencies)`.
     fn tree(crates: &[(&str, &[&str])]) -> l7r_shared::tempdir::TempDir {
         let t = scratch("lane-root");
         for (dir, deps) in crates {
-            let lines: String = deps
-                .iter()
-                .map(|d| format!("x_{} = {{ path = \"{d}\" }}\n", d.replace(['.', '/'], "")))
-                .collect();
+            let lines = deps.iter().fold(String::new(), |mut out, d| {
+                let _ = writeln!(
+                    out,
+                    "x_{} = {{ path = \"{d}\" }}",
+                    d.replace(['.', '/'], "")
+                );
+                out
+            });
             put(
                 t.path(),
                 &format!("{dir}/Cargo.toml"),

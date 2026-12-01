@@ -171,10 +171,7 @@ fn name_read(body: &str, masked: &OnceCell<String>, from: usize) -> bool {
             let open = mask[..i].rfind(|c: char| c != '~').unwrap_or(0);
             // the name's text in a string is text, but not in an f-string's placeholder: a `{` with no `}` after it before the name
             let inside = &body[open + 1..i];
-            if !inside
-                .rfind('{')
-                .is_some_and(|o| !inside[o..].contains('}'))
-            {
+            if inside.rfind('{').is_none_or(|o| inside[o..].contains('}')) {
                 return true;
             }
             let close = mask[i..]

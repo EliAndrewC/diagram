@@ -65,8 +65,8 @@ fn held_by_answers_each_commit_as_is_ancestor_does_and_spec_texts_as_spec_text_d
         "no-such",
         "",
     ];
-    let held = held_by(&clone, &asked, "refs/heads/develop");
-    assert_eq!(held, set(&[&one, &two[..10]]));
+    let holding = held_by(&clone, &asked, "refs/heads/develop");
+    assert_eq!(holding, set(&[&one, &two[..10]]));
     for c in asked {
         let is = !c.is_empty()
             && std::process::Command::new("git")
@@ -77,7 +77,7 @@ fn held_by_answers_each_commit_as_is_ancestor_does_and_spec_texts_as_spec_text_d
                 .unwrap()
                 .status
                 .success();
-        assert_eq!(held.contains(c), is, "{c}");
+        assert_eq!(holding.contains(c), is, "{c}");
     }
     assert!(held_by(&clone, &asked, "refs/heads/nothing").is_empty());
     assert!(held_by(&clone, &[unknown], "refs/heads/develop").is_empty());

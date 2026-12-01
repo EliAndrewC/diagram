@@ -16,6 +16,7 @@
 //! Chosen over refusing or waiting at hand-in while a filing runs: the task line asks the stray left out and named (468 T36), and a
 //! filing's `make quick` can run minutes.
 
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
@@ -205,9 +206,7 @@ impl LeftOut {
     /// What the hand-in says of the text it left out, "" where none.
     #[must_use]
     pub fn said(&self) -> String {
-        self.aside
-            .iter()
-            .map(|a| {
+        self.aside.iter().fold(String::new(), |mut out, a| {
                 let m = &a.mark;
                 let name = Path::new(&m.spec).file_name().unwrap_or_default().to_string_lossy();
                 let mut what = Vec::new();
@@ -217,9 +216,9 @@ impl LeftOut {
                 if a.section {
                     what.push(format!("section in {}/plan.md", m.spec));
                 }
-                format!("hand-in: left out of the hand-in: {name} {}'s {} - a make task-add still running in this tree (pid {}) is writing them, no line of this task's work; put back in the tree uncommitted, for that filing's own end to keep (committed and filed onto staging from the released tree) or withdraw (468 T36)\n", m.tid, what.join(" and its "), m.pid)
+                let _ = writeln!(out, "hand-in: left out of the hand-in: {name} {}'s {} - a make task-add still running in this tree (pid {}) is writing them, no line of this task's work; put back in the tree uncommitted, for that filing's own end to keep (committed and filed onto staging from the released tree) or withdraw (468 T36)", m.tid, what.join(" and its "), m.pid);
+                out
             })
-            .collect()
     }
 }
 

@@ -302,13 +302,15 @@ fn dir_named(repo: &str, feature: &str) -> String {
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let base = Some(field(&event.input, "cwd"))
         .filter(|c| !c.is_empty())
-        .map(str::to_owned)
-        .unwrap_or_else(|| {
-            std::env::current_dir()
-                .unwrap_or_default()
-                .to_string_lossy()
-                .into_owned()
-        });
+        .map_or_else(
+            || {
+                std::env::current_dir()
+                    .unwrap_or_default()
+                    .to_string_lossy()
+                    .into_owned()
+            },
+            str::to_owned,
+        );
     judge(event, session, &base)
 }
 

@@ -134,7 +134,7 @@ pub(super) fn program_of<'a>(word: Option<&&str>, programs: &'a [Program]) -> Op
 /// the interpreter's flags it runs - a stdin `-` (`stdin_dash`) or a script file's path (`script_word`), a flag's own word (`-W x`)
 /// passed over (467 T34).
 pub(super) fn with_argv(
-    body: String,
+    body: &str,
     toks: &[&str],
     env: &Env,
     home: &str,
@@ -150,7 +150,7 @@ pub(super) fn with_argv(
         let w = py_c::argv_word(n, after, env, home, eff)?;
         super::path_write(w, env, home, eff).0
     };
-    program::argv_rooted(&body, &word).into_owned()
+    program::argv_rooted(body, &word).into_owned()
 }
 
 /// Whether the word after `python3 -c` carries a program that only reads, run in `eff` (451 T31; anything else is D5's write).
@@ -336,7 +336,7 @@ pub(super) fn heredoc_written(
     let (files, append) = if head == Some("tee") {
         tee_files(toks)
     } else {
-        let Some(target) = super::redirect::redirects(seg).into_iter().last() else {
+        let Some(target) = super::redirect::redirects(seg).into_iter().next_back() else {
             return Vec::new();
         };
         // the target is a slice of `seg`: what stands before it says `>>`

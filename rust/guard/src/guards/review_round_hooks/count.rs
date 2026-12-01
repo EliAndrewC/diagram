@@ -133,7 +133,7 @@ pub(super) fn rounds_in(doc: Option<&Value>, task: &str) -> u64 {
         .get("block_reviews")
         .and_then(Value::as_array)
         .map_or(&[][..], Vec::as_slice);
-    let names = |r: &&Value| keys(r).iter().any(|s| hit(&head, s));
+    let of_task = |r: &&Value| keys(r).iter().any(|s| hit(&head, s));
     // a round of the task's unfilled stub (its first heading `### <task> (<why: ...>)`, `make task-add`'s) is no round of a section:
     // the count stops there as at a CLEAR (451 T462: T448's stub rode in other tasks' bundles and its BLOCKED rounds tripped its cap)
     let stub = format!("### {task} {}", l7r_shared::plan_text::STUB_TITLE);
@@ -147,7 +147,7 @@ pub(super) fn rounds_in(doc: Option<&Value>, task: &str) -> u64 {
                 .is_none_or(|c| c[1].split(',').any(|t| t.trim() == task))
         })
     };
-    let named: Vec<&Value> = reviews.iter().rev().filter(names).collect();
+    let named: Vec<&Value> = reviews.iter().rev().filter(of_task).collect();
     let since_clear = named
         .iter()
         .take_while(|r| field(r, "verdict") != "CLEAR" && !unwritten(r))

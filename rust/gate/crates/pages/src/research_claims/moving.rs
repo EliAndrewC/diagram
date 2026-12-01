@@ -159,6 +159,10 @@ pub fn relocate(sheet: &Path, to: &Path, then: Option<&str>) -> Result<Moved, St
     seal.set_mode(seal.mode() & !0o222);
     std::fs::set_permissions(sheet, seal).map_err(io(sheet))?;
     drop(lock);
+    #[expect(
+        clippy::naive_bytecount,
+        reason = "one count of one sheet's lines, not worth the bytecount dependency"
+    )]
     let lines = bytes.iter().filter(|b| **b == b'\n').count();
     Ok((
         0,

@@ -503,6 +503,20 @@ fn at_cap(trees: &[Tree], cap: usize, mut notes: String) -> Reply {
     refused(notes)
 }
 
+/// The tree's store of rendered guard messages emptied, a failure said in `notes` (`take`; split out for clippy's function length).
+/// It is its last holder's (451 T486): left, `make guard-messages` named wordings this HEAD does not render (T485's two keys,
+/// 2026-11-27); emptied, the next `make hooks-test` here fills it from this HEAD's suites.
+fn empty_messages(tree: &Path, notes: &mut String) {
+    match tree_git_dir(tree) {
+        Ok(dir) => {
+            let _ = std::fs::remove_dir_all(dir.join(MESSAGES));
+        }
+        Err(e) => {
+            let _ = writeln!(notes, "builder-tree: its store of rendered guard messages was not emptied ({e}) - make hooks-test there refills it");
+        }
+    }
+}
+
 fn take(
     p: &Pool,
     tasks: &[String],
@@ -559,16 +573,7 @@ fn take(
         if !env.discard.is_empty() {
             note(p, env, "discard", &tree, &env.discard);
         }
-        // the tree's store of rendered guard messages is its last holder's (451 T486): left, `make guard-messages` named wordings this
-        // HEAD does not render (T485's two keys, 2026-11-27); emptied, the next `make hooks-test` here fills it from this HEAD's suites
-        match tree_git_dir(&tree) {
-            Ok(dir) => {
-                let _ = std::fs::remove_dir_all(dir.join(MESSAGES));
-            }
-            Err(e) => {
-                let _ = writeln!(notes, "builder-tree: its store of rendered guard messages was not emptied ({e}) - make hooks-test there refills it");
-            }
-        }
+        empty_messages(&tree, &mut notes);
         feature.clone_into(&mut trees[i].feature);
         trees[i].tasks = tasks.to_vec();
         trees[i].since.clone_from(&env.now);

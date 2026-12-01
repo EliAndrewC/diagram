@@ -757,6 +757,10 @@ fn an_apply_whose_end_did_not_verify_stops_its_carry_back_as_a_conflict_does() {
 /// written here - and a reader that would take a row as a task's state is the rule broken, not a line to add.
 const LEDGER_READERS: &[(&str, &str)] = &[
     (
+        "rust/guard/src/guards/spec_commit_hooks.rs",
+        "a spec-cycle commit's own paths: the ledger one it may carry, no row read (467 T32)",
+    ),
+    (
         "rust/guard/shared/src/speckit/touch.rs",
         "the started tasks whose edits a delta carries: the ledger a rider no task owns",
     ),

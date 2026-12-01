@@ -353,8 +353,9 @@ fn tag(title: &str, fix: bool, block: bool) -> String {
     }
 }
 
-/// [`cli`] with the environment's variables read through `env` (a closure in the tests).
-pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> Reply {
+/// The command line's words read (split out of [`cli_with`] for clippy's function length): `--physical`, `--performance`, the words
+/// left, `--section`'s file, and the title tagged by `--bugfix` and `--blocking`.
+fn flags(words: &[String], title: &str) -> (bool, bool, Vec<String>, String, String) {
     let physical = words.iter().any(|a| a == "--physical");
     let performance = words.iter().any(|a| a == "--performance");
     // 461 T81 (FR-011): BUGFIX=1 tags the box `[bugfix]`, the process-bugfix class's one mark, which the scheduling policy reads
@@ -373,7 +374,30 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
         section = args.get(i + 1).cloned().unwrap_or_default();
         args.drain(i..(i + 2).min(args.len()));
     }
-    let tagged = tag(strip(title), fix, block);
+    (
+        physical,
+        performance,
+        args,
+        section,
+        tag(strip(title), fix, block),
+    )
+}
+
+/// `QUICK_OK`'s reason, "" where none is given; a value too short to be a reason refused (feature 451 T19).
+fn quick_reason(env: Env) -> Result<String, Reply> {
+    let quick_ok = env("QUICK_OK")
+        .map(|w| strip(&w).to_owned())
+        .unwrap_or_default();
+    if !quick_ok.is_empty() && !enough(&quick_ok) {
+        record("blocked", &quick_ok, "QUICK_OK-no-reason");
+        return Err(reply(String::new(), "task-add: QUICK_OK needs a REASON, not just a value - two words and eight characters: why this line is filed although make quick's checks fail on it (feature 451 T19)\n".to_owned(), 2));
+    }
+    Ok(quick_ok)
+}
+
+/// [`cli`] with the environment's variables read through `env` (a closure in the tests).
+pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> Reply {
+    let (physical, performance, args, section, tagged) = flags(words, title);
     let title = tagged.as_str();
     if args.len() != 1 || title.is_empty() {
         return reply(
@@ -408,13 +432,10 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
             2,
         );
     }
-    let quick_ok = env("QUICK_OK")
-        .map(|w| strip(&w).to_owned())
-        .unwrap_or_default();
-    if !quick_ok.is_empty() && !enough(&quick_ok) {
-        record("blocked", &quick_ok, "QUICK_OK-no-reason");
-        return reply(String::new(), "task-add: QUICK_OK needs a REASON, not just a value - two words and eight characters: why this line is filed although make quick's checks fail on it (feature 451 T19)\n".to_owned(), 2);
-    }
+    let quick_ok = match quick_reason(env) {
+        Ok(quick_ok) => quick_ok,
+        Err(refused) => return refused,
+    };
     let lines = match quick::lines(&root) {
         Ok(lines) => lines,
         Err(why) => return reply(String::new(), format!("task-add: refused, nothing written - make quick's checks cannot be listed, so what it writes cannot be checked (feature 451 T19): {why}\nRun it from the repository, whose Makefile has `quick:`.\n"), 2),

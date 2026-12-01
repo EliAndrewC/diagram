@@ -74,3 +74,20 @@ fn a_hand_in_whose_only_change_is_a_running_filing_has_nothing_to_commit() {
         .unwrap()
         .ends_with(BOX));
 }
+
+/// The filings' lock that cannot be taken (a directory stands at its path): the hand-in refuses and does nothing.
+#[test]
+fn a_filing_lock_that_cannot_be_taken_refuses_the_hand_in() {
+    let (_dir, root, tree) = pool("hand-in-stray-lock");
+    put(&tree, "rust/held.rs", "fn held() {}\n");
+    let gitdir = std::path::PathBuf::from(git(&tree, &["rev-parse", "--absolute-git-dir"]));
+    std::fs::create_dir_all(gitdir.join("l7r-filing.lock")).unwrap();
+    let said = handed(&tree, "clone", &super::clear);
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    assert!(
+        said.stderr.contains("hand-in: refused - nothing done"),
+        "{}",
+        said.stderr
+    );
+    assert!(!super::holds(&root, super::DONE));
+}

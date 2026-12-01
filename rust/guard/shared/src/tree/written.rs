@@ -412,7 +412,7 @@ mod tests {
         assert!(wrong.is_empty(), "{} wrong: {wrong:#?}", wrong.len());
     }
 
-    /// 467 T06 (451 T110's measurement, 2026-11-21, toolu_01Lx6bv5ndC6P344KgUiTqyw): a program's root bound once at its top from its
+    /// 467 T06 (451 T110's measurement, 2026-11-21, `toolu_01Lx6bv5ndC6P344KgUiTqyw`): a program's root bound once at its top from its
     /// shell argument, `r = pathlib.Path(sys.argv[1])`, is a root as a literal is - the files its own function writes onto it are named.
     #[test]
     fn a_root_the_program_takes_from_its_argument_places_the_files_written_onto_it() {

@@ -864,13 +864,7 @@ fn walk_text(
         }
         let mut writes = writes_in(&seg, &programs, &env, home, eff.as_deref());
         // the `-c` program's write is the segment's first, as `writes_in` finds it (451 T33)
-        let mut program = python_c(&toks)
-            .filter(|_| {
-                toks.first()
-                    .is_some_and(|h| PYTHON.is_match(h.rsplit('/').next().unwrap_or(h)))
-            })
-            .and_then(|at| program_of(toks.get(at + 1), &programs))
-            .map(|(_, body)| body.clone());
+        let mut program = c_program(&toks, &programs);
         // 451 T42: a Python program run from stdin is judged by T31's reader as a `-c` program is - a writer is a write where
         // the shell stands; a read is no target, as no stdin program was before; one the walk cannot read keeps every `-c`
         // read of the command D5's write (T31's stdin rule, now for that case alone), since that write was what refused
@@ -903,15 +897,9 @@ fn walk_text(
             Stdin::None | Stdin::Program(..) => {}
         }
         let first_redirect = writes.len() - redirects(&seg).len(); // `writes_in` puts them last (451 T427)
-        let program = program.map(|b| with_argv(b, &toks, &env, home, eff.as_deref())); // a root from argv (467 T06)
-        place(
-            &mut targets,
-            writes,
-            (first_redirect, program, eff.as_deref()),
-            &showing,
-            hint,
-            main,
-        );
+        let program = program.map(|b| with_argv(&b, &toks, &env, home, eff.as_deref())); // a root from argv (467 T06)
+        let placing = (first_redirect, program, eff.as_deref());
+        place(&mut targets, writes, placing, &showing, hint, main);
     }
     for t in targets.iter_mut().filter(|t| unread && t.how == "read") {
         t.how = "shell";
@@ -922,6 +910,17 @@ fn walk_text(
         cd_into_main,
         standing: classify(start, main),
     }
+}
+
+/// The body of the `-c` program a Python segment runs, if it runs one (`walk_text`; split out for clippy's function length).
+fn c_program(toks: &[&str], programs: &[Program]) -> Option<String> {
+    python_c(toks)
+        .filter(|_| {
+            toks.first()
+                .is_some_and(|h| PYTHON.is_match(h.rsplit('/').next().unwrap_or(h)))
+        })
+        .and_then(|at| program_of(toks.get(at + 1), programs))
+        .map(|(_, body)| body.clone())
 }
 
 /// One segment's writes as the walk's targets, each classed from the hint where the shell was last known: the writes from

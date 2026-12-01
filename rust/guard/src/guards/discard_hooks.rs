@@ -132,6 +132,7 @@ fn targets(repo: &str, sub: &str, args: &[String]) -> Vec<(String, String)> {
 }
 
 /// The modified files the command's checkouts and restores would discard.
+#[cfg(test)]
 pub(crate) fn dirty(cmd: &str, base: &str) -> Vec<String> {
     discards(cmd, base).0
 }
@@ -259,10 +260,8 @@ pub(crate) fn tree_refusal(trees: &[(String, Vec<String>)]) -> String {
         })
         .collect();
     format!(
-        "BLOCKED (discard): this worktree removal would delete UNCOMMITTED work - modified and untracked files:\n{}\n\n\
-A worktree removal cannot be undone - git keeps no copy of the files it deletes.\n\n\
-If you mean it: commit them first (the command above; or copy out what you need), or put DISCARD_OK\n\
-in the command with a note saying why.",
+        "BLOCKED (discard): this worktree removal would delete UNCOMMITTED work (unrecoverable) - modified and untracked files:\n{}\n\n\
+To discard instead: put DISCARD_OK=\"<why, two words or more>\" in the command.",
         each.join("\n")
     )
 }

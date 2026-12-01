@@ -479,7 +479,7 @@ fn guard_write(cmd: &str, here: &str, depth: usize) -> bool {
     };
     // a script file's text names its guard files, not the command (467 T02): a Python command is walked for it, only when the
     // command itself names none
-    if !names(cmd) && !(cmd.contains("python") && script_names(cmd, here, &names)) {
+    if !(names(cmd) || (cmd.contains("python") && script_names(cmd, here, &names))) {
         return false;
     }
     let c = replace_suites(&strip_quotes(&strip_heredocs(cmd)));

@@ -28,7 +28,9 @@ fn module(path: &str) -> Option<&str> {
     let rest = path.strip_prefix(SHARED)?;
     let parts: Vec<&str> = rest.split('/').collect();
     let top = parts[0].strip_suffix(".rs").unwrap_or(parts[0]);
-    let kept = rest.ends_with(".rs")
+    let kept = std::path::Path::new(rest)
+        .extension()
+        .is_some_and(|e| e == "rs")
         && !is_test(&parts[1..])
         && !top.is_empty()
         && top != "lib"

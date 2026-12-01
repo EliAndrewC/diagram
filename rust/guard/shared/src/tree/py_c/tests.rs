@@ -587,6 +587,7 @@ fn a_quoted_word_is_one_word_and_a_bare_glob_splits_only_on_a_blank_name() {
 /// (`tree::program`'s reader is to call `argv_word` too, T125).
 #[test]
 fn the_binding_reads_argv_as_python_and_bash_make_it() {
+    use crate::tree::marks::{mark, split_of, SPLITS};
     let env = super::Env::new();
     let after = ["a", ">", "/tmp/log", "2>&1", "\"\"", "/tmp/q/b"];
     let got: Vec<_> = (0..5)
@@ -597,7 +598,6 @@ fn the_binding_reads_argv_as_python_and_bash_make_it() {
     // a word bash may split - a bare read `bind` marks (467 T18): a value read from input, a loop's value with a blank, a glob's
     // where the shell stands is unknown - is the word where it is the one asked for, its first piece where its start lies, and
     // shifts every index past it, so none past it is known; unmarked (quoted, or a typed `_`), it is one word
-    use crate::tree::marks::{mark, split_of, SPLITS};
     let (read, blank, glob) = (
         format!("$__unread__{SPLITS}"),
         format!("sweet_potato{SPLITS}"),
@@ -661,8 +661,8 @@ fn a_stdin_program_writes_the_word_its_argv_names() {
         format!("python3 <<'EOF'\n{bound}EOF"), // no `-`: argv[1] is past the words
         format!("python3 - <<'EOF'\n{bound}EOF"), // an index past the words
         format!("python3 - $(ls) <<'EOF'\n{bound}EOF"), // a word that may be many, or none
-        format!("python3 - /tmp/q/a <<'EOF'\nimport sys\np=sys.argv[1]\nopen(p,'w').write(p)\nEOF"), // a bound name used otherwise
-        format!("python3 - /tmp/q/a <<'EOF'\nimport sys\nopen(sys.argv[1],'w').write('x')\nopen('y','w')\nEOF"), // another write
+        "python3 - /tmp/q/a <<'EOF'\nimport sys\np=sys.argv[1]\nopen(p,'w').write(p)\nEOF".to_owned(), // a bound name used otherwise
+        "python3 - /tmp/q/a <<'EOF'\nimport sys\nopen(sys.argv[1],'w').write('x')\nopen('y','w')\nEOF".to_owned(), // another write
     ];
     for case in cases {
         let cmd = format!("cd {q}; {case}");

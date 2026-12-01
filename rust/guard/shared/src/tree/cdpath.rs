@@ -96,7 +96,7 @@ pub(super) fn word<'a>(toks: &[&'a str]) -> Arg<'a> {
 fn pushd<'a>(mut rest: &[&'a str]) -> Arg<'a> {
     let (mut stays, mut index) = (false, false);
     while let Some(t) = rest.first().map(|t| strip_quote_chars(t)) {
-        if !t.starts_with('+') && !(t.starts_with('-') && t != "-") {
+        if !(t.starts_with('+') || (t.starts_with('-') && t != "-")) {
             break;
         }
         rest = &rest[1..];

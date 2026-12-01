@@ -143,8 +143,8 @@ enum Tok {
 fn tokens(glob: &str) -> Vec<Tok> {
     let c: Vec<char> = glob.chars().collect();
     let (mut out, mut i) = (Vec::new(), 0);
-    while i < c.len() {
-        match c[i] {
+    while let Some(&ch) = c.get(i) {
+        match ch {
             '*' if out.last() == Some(&Tok::Star) => {}
             '*' => out.push(Tok::Star),
             '?' => out.push(Tok::Any),
@@ -263,7 +263,7 @@ mod tests {
         assert_eq!(globs("a\u{10FFF2}b"), Vec::<String>::new()); // a close with nothing open
     }
 
-    /// 467 T18 GUARD_EDIT_OK: the glob's blanks read where the shell stands, each way it cannot be read a split.
+    /// 467 T18 `GUARD_EDIT_OK`: the glob's blanks read where the shell stands, each way it cannot be read a split.
     #[test]
     fn a_glob_splits_where_a_match_holds_a_blank_or_nothing_is_known() {
         let d = crate::tempdir::TempDir::new("guard-t18-marks");
@@ -283,7 +283,7 @@ mod tests {
         assert!(!none("*/c.txt", Some(&at))); // a glob in its directory
         assert!(!none("c*", None)); // relative, where the shell stands unknown
         assert!(none("/nonexistent-t18/*", None)); // a directory that cannot be listed matches nothing
-        // the root's own names are listed, not where the shell stands (whatever they hold)
+                                                   // the root's own names are listed, not where the shell stands (whatever they hold)
         let root = none("/c*", None);
         assert_eq!(root, none("/c*", Some(&at)));
     }

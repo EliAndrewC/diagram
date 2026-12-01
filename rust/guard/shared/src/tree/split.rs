@@ -125,7 +125,7 @@ pub(super) fn segments(text: &str, subs: &mut Vec<String>) -> Vec<Piece> {
         }
     };
     // within an arithmetic, its `(` not yet closed; the `]` that ends a `$[ ... ]`; whether a `[[` test is open (467 T14)
-    let (mut arith, mut square, mut test) = (0_usize, None, false);
+    let (mut arith, mut square, mut in_test) = (0_usize, None, false);
     while i < chars.len() {
         let ch = chars[i];
         let next = chars.get(i + 1).copied();
@@ -134,11 +134,11 @@ pub(super) fn segments(text: &str, subs: &mut Vec<String>) -> Vec<Piece> {
             buf.push(ch);
             square = None;
             i += 1;
-        } else if test && closes_test(&chars, i) {
+        } else if in_test && closes_test(&chars, i) {
             buf.push_str("]]");
-            test = false;
+            in_test = false;
             i += 2;
-        } else if (square.is_some() || test) && !sub {
+        } else if (square.is_some() || in_test) && !sub {
             // within a `$[ ... ]` or a `[[ ... ]]`: its operators no separator, group or redirect, a `$(...)` in it still a
             // substitution (467 T14: `echo $[ 3 > 2 ]` was a write of `2`)
             buf.push(if hides(ch) { stand_in(ch) } else { ch });
@@ -149,7 +149,7 @@ pub(super) fn segments(text: &str, subs: &mut Vec<String>) -> Vec<Piece> {
             i += 2;
         } else if opens_test(&chars, i, &buf) {
             buf.push_str("[[");
-            test = true;
+            in_test = true;
             i += 2;
         } else if arith > 0 && !sub {
             // within an arithmetic: its operators no separator, group or redirect, a `$(...)` in it still a substitution
@@ -170,18 +170,7 @@ pub(super) fn segments(text: &str, subs: &mut Vec<String>) -> Vec<Piece> {
             piped = false;
             i += 2;
         } else if ch == '$' && next == Some('(') {
-            let end = closing(&chars, i + 1);
-            let inner: String = chars[i + 2..end].iter().collect();
-            pending.push(Piece::SubPush);
-            pending.extend(segments(&inner, subs));
-            pending.push(Piece::SubPop);
-            if is_pwd(&inner) && word_goes_on_as_path(&chars, end + 1) {
-                buf.push('.');
-            } else {
-                let _ = write!(buf, "$__sub_{}__", subs.len());
-            }
-            subs.push(inner);
-            i = end + 1;
+            i = substitution(&chars, i, &mut buf, &mut pending, subs);
         } else if let Some(len) = (ch == '`').then(|| tick_pwd(&chars[i..])).flatten() {
             buf.push('.');
             i += len;
@@ -222,4 +211,27 @@ pub(super) fn segments(text: &str, subs: &mut Vec<String>) -> Vec<Piece> {
     }
     flush(&mut buf, &mut out, &mut pending, piped);
     out
+}
+
+/// The `$(...)` opening at `i`: its segments pending as a subshell's, its word's stand-in on `buf`, its text the next of `subs`;
+/// the index past its `)` (`segments`; split out for clippy's function length).
+fn substitution(
+    chars: &[char],
+    i: usize,
+    buf: &mut String,
+    pending: &mut Vec<Piece>,
+    subs: &mut Vec<String>,
+) -> usize {
+    let end = closing(chars, i + 1);
+    let inner: String = chars[i + 2..end].iter().collect();
+    pending.push(Piece::SubPush);
+    pending.extend(segments(&inner, subs));
+    pending.push(Piece::SubPop);
+    if is_pwd(&inner) && word_goes_on_as_path(chars, end + 1) {
+        buf.push('.');
+    } else {
+        let _ = write!(buf, "$__sub_{}__", subs.len());
+    }
+    subs.push(inner);
+    end + 1
 }

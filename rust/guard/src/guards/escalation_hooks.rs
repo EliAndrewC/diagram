@@ -206,15 +206,19 @@ fn checklist_item(lines: &[String], at: usize) -> bool {
 }
 
 /// (the lines that ASK the reader, the lines that only OFFER): an ask wins over an offer on the same line.
+#[cfg(test)]
 pub(crate) fn classify(text: &str) -> (Vec<String>, Vec<String>) {
     let (asks, offers) = sorted(text);
     let shown = |v: Vec<(String, String)>| v.into_iter().map(|(s, _)| short(&s)).collect();
     (shown(asks), shown(offers))
 }
 
+/// Lines each with the line as written beside it (`sorted`'s halves).
+type Pairs = Vec<(String, String)>;
+
 /// `classify`'s lines in full, each with the line as written: a kept id is read from the line as written (467 T22), since the
 /// blanking takes a backquoted `451#3` out and the shown line stops at 200 characters.
-fn sorted(text: &str) -> (Vec<(String, String)>, Vec<(String, String)>) {
+fn sorted(text: &str) -> (Pairs, Pairs) {
     let (mut asks, mut offers) = (Vec::new(), Vec::new());
     let body = blank(&FENCE, text);
     let raws: Vec<String> = lines_kept(&body)
