@@ -157,11 +157,16 @@ fn record(w: &World, id: &str, reply: &str) {
 
 /// The fix-up builder's one commit on batch `id`'s ref, adding `fixed.txt`: its sha.
 fn fix_up(w: &World, id: &str) -> String {
+    fix_up_in(w, id, "fixed.txt")
+}
+
+/// The fix-up builder's one commit on batch `id`'s ref, adding `file`: its sha.
+fn fix_up_in(w: &World, id: &str, file: &str) -> String {
     let name = format!("{}{id}", fixup::REF);
-    let tree = w.dir.path().join(format!("fix-{id}"));
+    let tree = w.dir.path().join(format!("fix-{id}-{file}"));
     let at = tree.to_string_lossy().into_owned();
     git(&w.clone, &["worktree", "add", "-q", "--detach", &at, &name]);
-    put(&tree, "fixed.txt", "fixed\n");
+    put(&tree, file, "fixed\n");
     git(&tree, &["add", "-A"]);
     git(
         &tree,
@@ -576,5 +581,73 @@ fn a_red_static_step_whose_kept_log_is_gone_is_read_by_its_first_findings() {
     assert_eq!(
         text,
         "\nrust-checks: cover FAILED on lib\nlib/a.txt - lines no test reaches: 3\nx"
+    );
+}
+
+/// The pool log's `done` line of the fix-up's hand-in of `sha`, answering repair `r1` (`Found::fixed`).
+fn handed(w: &World, sha: &str) {
+    let line = json!({"utc": "2026-12-01T00:00:01Z", "event": "done", "repair_of": "r1", "detail": "461 T01", "commit": sha});
+    let log = w.common.join(l7r_shared::builder_queue::LOG);
+    let text = std::fs::read_to_string(&log).unwrap_or_default();
+    std::fs::write(&log, format!("{text}{line}\n")).unwrap();
+}
+
+#[test]
+fn a_red_reply_after_the_fix_up_s_commit_arrived_is_appended_and_owed_again_on_that_commit_then_taken_as_one(
+) {
+    let w = reviewed_streaming("lane-stream-late-reply");
+    std::fs::write(w.common.join("stream-red"), phase("lint")).unwrap();
+    let one = w.on_develop("T01", "lib/a.txt", "a\n");
+    let l = Lane {
+        env: &fast,
+        ..lane_of(&w)
+    };
+    // the gate beside the owed review owes the fix-up; its commit arrives before the reply, held for it
+    assert_eq!(step(&l), Ok(true));
+    let base = w.lane()[2]["base"].as_str().unwrap().to_owned();
+    let first = fix_up(&w, "lane-1");
+    handed(&w, &first);
+    assert_eq!(step(&l), Ok(false));
+    // the reply comes in red after that commit: its finding joins the same repair, owed again on the commit, with one wake
+    record(
+        &w,
+        "lane-1",
+        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
+    );
+    assert_eq!(step(&l), Ok(false));
+    let last = w.lane().last().cloned().unwrap();
+    assert_eq!(last["event"], "owed");
+    assert_eq!(last["appended"], json!(["review f1 edge"]));
+    let said = last["line"].as_str().unwrap();
+    assert!(said.contains("after its fix-up's commit arrived"), "{said}");
+    assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
+    let offered = l7r_shared::builder_queue::repairs::open(&w.common);
+    assert_eq!(offered.len(), 1);
+    assert_eq!(offered[0].units, ["lib lint", "review f1 edge"]);
+    assert_eq!(offered[0].base, first);
+    // the next poll says nothing again, nothing run
+    let before = w.lane().len();
+    assert_eq!(step(&l), Ok(false));
+    assert_eq!(w.lane().len(), before);
+    // the second commit, on the first, is taken as ONE commit on the batch as carried, and its check asked of both
+    let second = fix_up_in(&w, "lane-1", "found.txt");
+    handed(&w, &second);
+    assert_eq!(step(&l), Ok(true));
+    let lines = w.lane();
+    assert!(!lines.iter().any(|x| x["event"] == "eject"), "{lines:?}");
+    let check = lines
+        .iter()
+        .rev()
+        .find(|x| x["event"] == "owed" && x["fixup"].is_string())
+        .unwrap();
+    let one_commit = check["fixup"].as_str().unwrap();
+    assert_eq!(
+        git(&w.clone, &["rev-parse", &format!("{one_commit}^")]),
+        base
+    );
+    let files = git(&w.clone, &["ls-tree", "--name-only", one_commit]);
+    assert!(
+        files.contains("fixed.txt") && files.contains("found.txt"),
+        "{files}"
     );
 }

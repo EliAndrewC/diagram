@@ -291,6 +291,17 @@ pub fn resume(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
         b.id,
         std::process::id()
     );
+    // a red reply after the fix-up's commit owes it again, and the second is squashed, before any attempt (468 T40)
+    let fresh;
+    let b = if fixup::late::settle(l, b)? {
+        let Some(x) = fixup::late::reread(l, &b.id) else {
+            return Ok(());
+        };
+        fresh = x;
+        &fresh
+    } else {
+        b
+    };
     if fixup::waits(l, b) || snapshot::review::waits(l.common, b) {
         return Ok(());
     }

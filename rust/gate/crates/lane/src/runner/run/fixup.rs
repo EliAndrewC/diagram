@@ -68,6 +68,7 @@ use crate::log::{self, Batch, BatchState};
 use crate::repairs;
 
 pub(super) mod across;
+pub(super) mod late;
 mod stuck;
 
 /// Where a batch as carried is kept, its id after it (plan D22's candidate ref).
@@ -298,6 +299,17 @@ pub(super) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> {
     if b.state != BatchState::Fixing {
         return Ok(false);
     }
+    // a red reply recorded after the fix-up's commit arrived owes it again on that commit, and the second is squashed (468 T40)
+    let fresh;
+    let b = if late::settle(l, b)? {
+        let Some(x) = late::reread(l, &b.id) else {
+            return Ok(false);
+        };
+        fresh = x;
+        &fresh
+    } else {
+        b
+    };
     // a red reply recorded after a fix-up owed beside the review joins that one repair (468 T30, [`reply_after`])
     reply_after(l, b, &super::snapshot::review::reply_units(l.common, b))?;
     // still waiting: ended where main holds every change, else said again past the ceiling (464 T158, [`stuck`])

@@ -390,7 +390,7 @@ pub(in crate::runner::run) fn reform(
         .into_iter()
         .filter(|x| x["batch"] == id)
         .collect();
-    let (mut took, mut dropped) = (false, false);
+    let (mut took, mut dropped, mut picked) = (false, false, false);
     for x in &lines {
         let at = head(tree);
         if x["event"] == "revert" && x["branch"] == name.as_str() {
@@ -418,7 +418,9 @@ pub(in crate::runner::run) fn reform(
                 }
             }
             took = true;
-        } else if x["event"] == super::super::fixup::KIND {
+        } else if x["event"] == super::super::fixup::KIND && !picked {
+            // the fix-up's one commit picked once, at its first `fixup` line: a re-owed fix-up writes more (468 T40, `fixup::late`)
+            picked = true;
             let Some(c) = fix else { continue };
             if git(tree, &["cherry-pick", "--allow-empty", c]).0 == Some(0) {
                 took = true;

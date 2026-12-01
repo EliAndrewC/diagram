@@ -366,9 +366,6 @@ fn ruled(r: &mut Repair, common: &Path, lane: &[Value], feature: &str) {
 /// still at the `fixup` line's base. Its changes are the batch's as carried.
 fn fixup(common: &Path, e: &Value, lane: &[Value], dones: &[&Value]) -> Option<Repair> {
     let id = e["repair"].as_str().filter(|i| !i.is_empty())?;
-    if dones.iter().any(|d| d["repair_of"] == id) {
-        return None;
-    }
     let batch = e["batch"].as_str()?;
     let own: Vec<Value> = lane
         .iter()
@@ -381,6 +378,14 @@ fn fixup(common: &Path, e: &Value, lane: &[Value], dones: &[&Value]) -> Option<R
     let asking = |l: &&Value| l["event"] == FIXUP && l["repair"] == id;
     let ask = own.iter().rev().find(asking)?;
     let (base, at) = (ask["base"].as_str()?, ask["ref"].as_str()?);
+    // a done line answers the ask whose base its commit is not: a fix-up owed again on its own commit (468 T40, the lane's
+    // `fixup/late.rs`) stays open though that commit's done line names the entry
+    if dones
+        .iter()
+        .any(|d| d["repair_of"] == id && d["commit"] != base)
+    {
+        return None;
+    }
     let tip = std::process::Command::new("git")
         .arg("-C")
         .arg(common)
