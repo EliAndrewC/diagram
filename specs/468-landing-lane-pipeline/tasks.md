@@ -40,3 +40,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T13 [bugfix] make file-staged files a new feature's spec.md onto staging before its spec-fidelity verdict, and every lane batch then stops on the review gate's first pass ('a row naming no change of the batch'): lane-67 on 467-474's missing Affects lines, lane-68 on their missing Review history (2026-12-01, the session's own filings of drafts). file-staged holds a new or changed spec.md (and a feature directory with no spec.md) back from staging until its review history records FAITHFUL, naming the spec-cycle that owes it
       research: rendering
+- [ ] T14 the lane crate's lint is red on develop independent of any batch: clippy::needless_range_loop at rust/gate/crates/lane/src/attribute.rs:630 (seen by 468 T09's builder, 2026-12-01); every batch touching the lane crate will meet it at the gate and pay a fix-up for it. Fix the loop (behavior unchanged)
+      research: rendering
