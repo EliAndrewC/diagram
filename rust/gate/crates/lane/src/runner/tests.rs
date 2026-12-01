@@ -549,10 +549,11 @@ fn a_staged_hand_in_starts_the_correctness_tier_s_runner_and_nothing_else_does()
     assert_eq!(ask(&hand_in, refused(), true), refused());
     // no tiers' branches in this world: the start says so and starts nothing
     let said = ask(&hand_in, done(), true);
-    assert_eq!(said.code, 0);
-    assert!(said
+    assert_eq!(said.code, 0, "{said:?}");
+    let none = said
         .stdout
-        .starts_with("handed in\nlane: the correctness tier has no staging and develop branches"));
+        .starts_with("handed in\nlane: the correctness tier has no staging and develop branches");
+    assert!(none, "{said:?}");
     assert!(super::check::holder(&common_of(dir.path())).is_none());
     let nowhere = l7r_gate_core::ci::fixtures::scratch("lane-hand-in-check-norepo");
     let lost = on_hand_in_check_tier(&hand_in, done(), true, nowhere.path(), &exe);

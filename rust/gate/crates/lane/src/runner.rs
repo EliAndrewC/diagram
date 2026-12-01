@@ -53,6 +53,7 @@ use crate::log::{self, Batch};
 
 mod built;
 pub mod check;
+mod clone_of;
 pub mod run;
 mod settle;
 mod term;
@@ -943,12 +944,7 @@ pub fn on_hand_in(land: &[String], mut done: Reply, serves: bool, cwd: &Path, ex
     if land.first().map(String::as_str) != Some("--hand-in") || done.code != 0 || !serves {
         return done;
     }
-    let Some(common) = crate::lane::common_dir(cwd) else {
-        let _ = writeln!(
-            done.stderr,
-            "lane: {} is in no git repository",
-            cwd.display()
-        );
+    let Some(common) = clone_of::for_hand_in(cwd, &mut done, "the lane's runner", true) else {
         return done;
     };
     // THE HOLD (461 T152): the hand-in is committed and queued already; it starts no runner and is told so in one line
@@ -978,7 +974,9 @@ pub fn on_hand_in_check_tier(
     if land.first().map(String::as_str) != Some("--hand-in") || done.code != 0 || !staged {
         return done;
     }
-    let Some(common) = crate::lane::common_dir(cwd) else {
+    let Some(common) =
+        clone_of::for_hand_in(cwd, &mut done, "the correctness tier's runner", false)
+    else {
         return done;
     };
     let started = check::start(&common, &runner_exe(&common, exe), "setsid", START_WAIT_S);
