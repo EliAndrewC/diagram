@@ -17,7 +17,8 @@ the rows `snapshot`, `run`, `moved`, `batch` and `landed` of `/diagram/.clones/d
 ### The XIII baselines
 
 Taken in the pool tree above, a detached worktree of the clone, at `03fb2111d8` with no tracked file edited (this record, the one
-new file, untracked while they ran), 2026-12-01 15:09Z to 15:25Z, the machine at load 29 to 36 on 22 cores:
+new file, untracked while they ran), 2026-12-01 15:09Z to 15:25Z, the machine at load 29 to 36 (T001's builder's reading; its
+method is recorded neither here nor in the builder's report) on 22 cores (observed 2026-12-01, method: `nproc`):
 
 - `make rust-test`: exit 0, "test clean on 35 crate(s)"; 34 `test result` lines, 6,001 passed, 0 failed, 0 ignored
   (`rust/guard/shared` 786, `rust/mode_a` 362, ...); about 11 minutes, part of it waiting on a build slot (observed 2026-12-01,
@@ -220,9 +221,10 @@ files; each hit line read by field):
   change 97 files, +1,952 -20 lines (research archive 26, `l7r/diagram` 25, research sources 23, research questions 13, spec 454
   6) (observed 2026-12-01, method: those commands in that clone). The escalation check's "4 already on main under other ids"
   were the 4 merges, which `git cherry` does not list; **the 30 non-merge commits are found nowhere else**. Finding: work found
-  nowhere else, so by D8 it is named to the GM (Open questions, Q1) and stands until he rules. Recorded as the commits to keep on
-  a named ref: `archive/diagram-research` at `6514ef010a` (its 34 commits since `2ec64a1e48`, the merge base), pushed to
-  `origin` before that clone is parked (step 12). Not pushed by this step: records only.
+  nowhere else, so by D8 it is named to the GM (Open questions, Q1) and stands until he rules. The proposal put to him under Q1,
+  not a decision: keep them on a named ref, `archive/diagram-research` at `6514ef010a` (its 34 commits since `2ec64a1e48`, the
+  merge base), pushed to `origin` before that clone is parked (step 12), if he so rules (T37 waits on his answer). Not pushed by
+  this step: records only.
 - **`/diagram/.clones/diagram-backlog-pages`** - clean (71 ignored files, renders and caches), on `main` at `b6b6dc4a0`
   (2026-10-25 14:20), no stash, no other local ref. Its 19 commits not on its `backlog/main` (2026-10-25 12:59 to 14:20) are
   every one in the session clone's objects and an ancestor of its `origin/main` (observed 2026-12-01, method: `git cat-file -e`
