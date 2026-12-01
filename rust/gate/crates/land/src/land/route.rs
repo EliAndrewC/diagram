@@ -78,7 +78,8 @@ fn in_lane(root: &Path, lane: Option<&Path>) -> bool {
 
 /// The route of a landing of `tasks` of `feature` from `root`, recorded where it is not the lane's.
 pub(super) fn rule(root: &Rooted, feature: &str, tasks: &[String]) -> Route {
-    let lane = lane_tree(&l7r_shared::checks::common_dir(root));
+    // the common directory by the layout resolver, from the files (463 T048): a worktree's `.git` is a FILE
+    let lane = l7r_shared::layout::common_dir(root).and_then(|c| lane_tree(&c));
     if in_lane(root, lane.as_deref()) {
         return Route::Lane;
     }

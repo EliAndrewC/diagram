@@ -19,6 +19,7 @@ mod copied;
 mod fix;
 mod fixup;
 mod integrate;
+mod layout;
 mod makefile;
 mod moved;
 mod phases;
@@ -910,7 +911,7 @@ fn the_base_is_read_from_the_clone_s_record_by_every_tree_and_never_from_the_env
     assert!(err.contains("make tiers SET=hand-in-base=clone REASON="));
     // outside a repository there is no clone to read
     let err = base_of(&dir.join("nowhere"), None).unwrap_err();
-    assert!(err.contains("git rev-parse --path-format=absolute --git-common-dir failed"));
+    assert!(err.contains("is in no git repository: the hand-in's base cannot be read"));
     // the process's own reading: no variable in a test's environment, the record's value
     assert_eq!(super::base(&tree), Ok(Base::Origin));
 }

@@ -239,11 +239,7 @@ pub(super) fn base_of(cwd: &Path, var: Option<&str>) -> Result<Base, String> {
     if let Some(why) = tiers::env_refusal(var) {
         return Err(why);
     }
-    let common = must(
-        cwd,
-        &["rev-parse", "--path-format=absolute", "--git-common-dir"],
-    )?;
-    tiers::hand_in_base(Path::new(&common))
+    tiers::hand_in_base(&common_of(cwd)?)
 }
 
 /// The first pass at hand-in as the process asks it: a landing rooted at the builder's tree - never at `cwd`, since the registry
@@ -319,6 +315,16 @@ fn said(stderr: String, code: i32) -> Reply {
         stderr,
         code,
     }
+}
+
+/// The git common directory of the tree holding `cwd`, by the layout resolver from the files (463 T048) - no git asked.
+fn common_of(cwd: &Path) -> Result<PathBuf, String> {
+    l7r_shared::layout::common_dir(cwd).ok_or_else(|| {
+        format!(
+            "{} is in no git repository: the hand-in's base cannot be read",
+            cwd.display()
+        )
+    })
 }
 
 /// `git -C tree args`, a step that fails only where something is badly wrong: its stdout trimmed, or what it said.
@@ -547,11 +553,8 @@ pub(super) fn followed_base_of(
     if flag != "--hand-in" {
         return Ok(knob);
     }
-    let common = must(
-        cwd,
-        &["rev-parse", "--path-format=absolute", "--git-common-dir"],
-    )?;
-    let common = Path::new(&common);
+    let common = common_of(cwd)?;
+    let common = common.as_path();
     let (tasks, feature) = (
         builder_tree::task_list(tasks),
         builder_tree::feature_key(feature),
@@ -734,9 +737,12 @@ fn rerun(hand: &Hand) -> String {
         return hand.f.command();
     }
     let staged = hand.knob == Base::Staged;
-    let top = match hand.f.common().parent() {
-        Some(clone) if staged => clone.to_path_buf(),
-        _ => hand.tree.clone(),
+    // the coordinator's tree by the layout resolver (463 T048): the clone today, the registry's entry in the develop branch layout -
+    // never the common directory's parent, which there is the main checkout
+    let top = if staged {
+        l7r_shared::layout::Layout::from_common(hand.f.common()).coordinator()
+    } else {
+        hand.tree.clone()
     };
     format!(
         "{} (make cannot parse the Makefile while its conflict's markers stand: edit it after {} permit grant {} \"<why>\" (make guard-edit's own form))",

@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_shared::builder_pool::{write, Tree, LANE};
+use l7r_shared::builder_pool::{write, Tree, COORDINATOR, LANE};
 use l7r_shared::env::Rooted;
 
 use super::super::tests::{fx, has, NOTE};
@@ -241,4 +241,34 @@ fn a_hand_landing_places_the_hold_at_its_start_and_lifts_it_at_its_end_red_or_gr
     let none = Asked::default();
     super::HandHold::lift_stopped(&none);
     assert!(none.0.borrow().is_empty());
+}
+
+/// 463 T048: the lane's tree is found from the common directory the layout resolver reads from the files - in the develop branch
+/// layout a linked worktree (`<checkout>/.worktrees/land`), whose `.git` is a FILE, beside the coordinator's registry entry.
+#[test]
+fn in_the_layout_the_lane_s_worktree_passes_and_another_tree_is_refused_naming_it() {
+    let fx = fx("route-layout");
+    let logs = fx.dir.join("logs");
+    let add = |role: &str| {
+        let tree = fx.root.join(".worktrees").join(role);
+        let at = tree.to_string_lossy().into_owned();
+        l7r_gate_core::ci::fixtures::git(&fx.root, &["worktree", "add", "-q", "--detach", &at]);
+        tree
+    };
+    let (lane, coordinator) = (add("land"), add("coordinator"));
+    let entry = |tree: &Path, holder: &str| Tree {
+        tree: tree.to_path_buf(),
+        feature: String::new(),
+        tasks: vec![holder.to_owned()],
+        since: "2026-12-01T00:00:00Z".to_owned(),
+    };
+    let entries = [entry(&lane, LANE), entry(&coordinator, COORDINATOR)];
+    write(&fx.root.join(".git"), &entries).unwrap();
+    assert!(lane.join(".git").is_file());
+    assert_eq!(
+        rule(&rooted(&lane, &logs, &[]), "463", &tasks()),
+        Route::Lane
+    );
+    let other = refusal(rule(&rooted(&coordinator, &logs, &[]), "463", &tasks()));
+    has(&other, &format!("its tree is {}", lane.display()));
 }

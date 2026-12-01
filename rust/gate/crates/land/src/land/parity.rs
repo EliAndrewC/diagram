@@ -12,7 +12,7 @@
 //! A directory other than the landed one held is always the push's refusal: its exception is a delta of that feature's own `specs/`
 //! directory alone, and a landing's tick commit touches the landed one.
 //!
-//! The unrelated-history question is a second copy of the shell's two git questions, its words the shell's but for the mirror, named by where it is (the shell's `$MAIN`): the shell function also
+//! The unrelated-history question is a second copy of the shell's two git questions, its words the shell's, the mirror (the shell's `$MAIN`) named by the layout resolver (463 T048): the shell function also
 //! serves `sync_in`, which runs no Rust before it, and one function both could call would be a new command of the gate.
 
 use std::path::Path;
@@ -43,7 +43,13 @@ impl Land {
             return Ok(String::new());
         }
         let root = self.root.display();
-        Ok(format!("this clone's history shares no commit with main's - main's history was rewritten (feature 301's scrub, dev/history-rewrite-301.md). A pull would merge the old history back in. Re-clone it: git clone <the mirror> {root}.new (the mirror is the directory above .clones/), cherry-pick any unpushed commits (git log --oneline HEAD --not --remotes), then replace {root}"))
+        // the mirror, the shell's `$MAIN`, by the layout resolver (463 T048): the directory above `.clones/` today, the main checkout
+        // in the develop branch layout (HEAD verified above, so the root is a repository's)
+        let main = l7r_shared::layout::Layout::of(&self.root)
+            .map(|l| l.main_checkout())
+            .unwrap_or_default();
+        let main = main.display();
+        Ok(format!("this clone's history shares no commit with main's - main's history was rewritten (feature 301's scrub, dev/history-rewrite-301.md). A pull would merge the old history back in. Re-clone it: git clone {main} {root}.new, cherry-pick any unpushed commits (git log --oneline HEAD --not --remotes), then replace {root}"))
     }
 
     /// The push's in-progress rule over every other spec directory the delta touches and the feature pointer: one refusal for each

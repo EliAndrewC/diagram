@@ -29,8 +29,23 @@ fn a_clone_whose_history_shares_no_commit_with_main_s_is_refused_before_anything
         &stops[0],
         "this clone's history shares no commit with main's",
     );
-    has(&stops[0], "git clone ");
+    // the mirror named as the shell's `$MAIN` names it, by the layout resolver (463 T048): a tree in no `.clones/` is its own
+    let (main, root) = (fx.root.canonicalize().unwrap(), fx.root.display());
+    let clone = format!("git clone {} {root}.new, cherry-pick", main.display());
+    has(&stops[0], &clone);
     assert_eq!(git(&fx.root, &["rev-parse", "HEAD"]), before);
+    // the develop branch layout (the registry's coordinator, 463 D3): the main checkout, the common directory's parent - never
+    // "the directory above .clones/"
+    let coordinator = l7r_shared::builder_pool::Tree {
+        tree: fx.dir.path().join("coordinator"),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&fx.root.join(".git"), &[coordinator]).unwrap();
+    let said = fx.land.unrelated_history().unwrap();
+    has(&said, &clone);
+    assert!(!said.contains(".clones/"), "{said}");
     // no origin/main to judge against (a fresh repository's case, as the shell's first line has it): nothing refused
     git(&fx.root, &["remote", "remove", "origin"]);
     assert_eq!(fx.land.unrelated_history(), Ok(String::new()));
