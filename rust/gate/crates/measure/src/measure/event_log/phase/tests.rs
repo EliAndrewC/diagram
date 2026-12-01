@@ -200,3 +200,60 @@ fn nested_marks_each_line() {
     ];
     assert_eq!(got, want);
 }
+
+#[test]
+fn findings_ride_on_each_span_of_the_call_and_on_none_without_them() {
+    let d = crate::checks::scratch("measure-phase-findings");
+    std::fs::create_dir_all(d.join(".git")).unwrap();
+    let root = d.display().to_string();
+    let env = Rooted::with(".", &[]);
+    let words = [
+        "--root",
+        &root,
+        "--src",
+        "static",
+        "--make",
+        "done",
+        "--finding",
+        "rust-checks: lint FAILED on rust/x",
+        "--finding",
+        "--a line opening with dashes",
+        "static:10:12:1:rust lint:l7r-static-failed/a.log",
+    ];
+    let r = super::cli(&args(&words), env.reader());
+    assert_eq!((r.code, r.stderr.as_str()), (0, ""));
+    let got = lines(&d);
+    assert_eq!(got.len(), 1);
+    assert_eq!(
+        got[0]["findings"],
+        serde_json::json!([
+            "rust-checks: lint FAILED on rust/x",
+            "--a line opening with dashes"
+        ])
+    );
+    assert_eq!(got[0]["log"], "l7r-static-failed/a.log");
+    assert_eq!(got[0]["name"], "rust lint");
+    let g = crate::checks::scratch("measure-phase-no-findings");
+    std::fs::create_dir_all(g.join(".git")).unwrap();
+    let root = g.display().to_string();
+    let r = super::cli(
+        &args(&[
+            "--root",
+            &root,
+            "--src",
+            "static",
+            "--make",
+            "done",
+            "static:10:12:0:rust dead:",
+        ]),
+        env.reader(),
+    );
+    assert_eq!(r.code, 0);
+    assert!(lines(&g)[0].get("findings").is_none());
+    // a --finding with no line after it is the usage
+    let r = super::cli(
+        &args(&["--root", &root, "--src", "static", "--finding"]),
+        env.reader(),
+    );
+    assert_eq!(r.code, 2);
+}

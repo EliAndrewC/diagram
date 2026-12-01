@@ -134,11 +134,35 @@ fn owes(r: &Red, changes: &[Change]) -> bool {
         && attribute::attribute(std::slice::from_ref(r), changes) != Verdict::Unplaced
 }
 
+/// EACH `make static` STEP ITS OWN UNIT (468 T29; the GM 2026-12-01: "is it better than having them report in parallel?"): the text
+/// of every red static step so far ([`attribute::static_reds`], one line a step as it ends, `scripts/gates/static-run.sh`) - its kept
+/// log under the common git directory `common`, or where that cannot be read its first findings - read beside the attempt's output.
+/// At rust-only make done keeps static's output until the tests end, so a cover red's files reached the attempt's file only then
+/// (lane-71.beside-2.log: `== static ==` after `hooks-test` and `counters-inert`); a crate's lint and format lines were the event
+/// log's already as each crate ended.
+pub(super) fn steps(
+    common: &Path,
+    events: &[serde_json::Value],
+    span: (&str, &str),
+    tree: &Path,
+) -> String {
+    let mut text = String::new();
+    for (log, findings) in attribute::static_reds(events, span, tree) {
+        let kept = (!log.is_empty())
+            .then(|| std::fs::read_to_string(common.join(&log)).ok())
+            .flatten();
+        text.push('\n');
+        text.push_str(&kept.unwrap_or_else(|| findings.join("\n")));
+    }
+    text
+}
+
 /// The attempt's reds so far, and the changes of its set.
 fn so_far(l: &Lane, w: &Watch) -> (Vec<Red>, Vec<Change>) {
     let output = std::fs::read_to_string(w.attempt).unwrap_or_default();
     let events = log::lines_of(&log_path_in(w.tree, w.spec, l.env));
     let now = now_stamp(SystemTime::now());
+    let output = output + &steps(l.common, &events, (w.t0, &now), w.tree);
     let changes: Vec<Change> = w
         .todo
         .iter()

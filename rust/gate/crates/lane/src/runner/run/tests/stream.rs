@@ -397,3 +397,62 @@ fn a_lint_red_then_a_coverage_red_then_a_red_review_reply_end_in_one_repair_nami
         ["lib lint", "lib/a.txt cover-run", "review f1 edge"]
     );
 }
+
+/// A red `make static` step's line (468 T29, `scripts/gates/static-run.sh`): its kept log `log`, its first findings none.
+fn static_step(name: &str, log: &str) -> String {
+    format!(
+        "{{\"ev\":\"Phase\",\"src\":\"static\",\"step\":\"static\",\"name\":\"{name}\",\"t0\":\"@T@\",\"t1\":\"@T@\",\"code\":1,\"clone\":\"@TREE@\",\"log\":\"{log}\"}}\n"
+    )
+}
+
+#[test]
+fn a_cover_red_kept_by_its_static_step_owes_the_fix_up_while_the_gate_runs_though_the_attempt_shows_none_of_it(
+) {
+    // 468 T29: at rust-only make done keeps static's output until the tests end, so the attempt's file shows no cover line; the
+    // step's own line names its kept log, which names the change's file
+    let w = streaming(
+        "lane-stream-static",
+        &static_step("rust cover", "l7r-static-failed/cover.log"),
+    );
+    let kept = w.common.join("l7r-static-failed");
+    std::fs::create_dir_all(&kept).unwrap();
+    std::fs::write(
+        kept.join("cover.log"),
+        "rust-checks: cover FAILED on lib\nlib/a.txt - lines no test reaches: 3\n",
+    )
+    .unwrap();
+    let one = w.hand_in("461", "T01", "lib/a.txt", "a\n");
+    let l = Lane {
+        env: &fast,
+        ..lane_of(&w)
+    };
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(seen(&w), "early");
+    let lines = w.lane();
+    assert_eq!(lines[2]["event"], "fixup");
+    assert_eq!(lines[2]["units"], json!(["lib/a.txt cover-run"]));
+    assert_eq!(lines[2]["carried"], json!([one]));
+    assert_eq!(lines[2]["early"], true);
+}
+
+#[test]
+fn a_red_static_step_whose_kept_log_is_gone_is_read_by_its_first_findings() {
+    let d = l7r_shared::tempdir::TempDir::new("lane-stream-findings");
+    let tree = d.path().to_string_lossy().into_owned();
+    let (a, b) = ("2026-11-28T03:01:00.000Z", "2026-11-28T03:02:00.000Z");
+    let events = [
+        json!({"ev": "Phase", "step": "static", "t0": a, "t1": b, "code": 1, "clone": tree, "log": "l7r-static-failed/gone.log",
+            "findings": ["rust-checks: cover FAILED on lib", "lib/a.txt - lines no test reaches: 3"]}),
+        json!({"ev": "Phase", "step": "static", "t0": a, "t1": b, "code": 1, "clone": tree, "findings": ["x"]}),
+    ];
+    let text = super::super::stream::steps(
+        d.path(),
+        &events,
+        ("2026-11-28T03:00:00.000Z", "2026-11-28T03:10:00.000Z"),
+        d.path(),
+    );
+    assert_eq!(
+        text,
+        "\nrust-checks: cover FAILED on lib\nlib/a.txt - lines no test reaches: 3\nx"
+    );
+}

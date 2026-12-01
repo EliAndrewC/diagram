@@ -20,6 +20,17 @@
 # OUTPUT: each step's output is shown whole as the step ends (in the order they end, so a red is seen while the rest still run), under
 # a header `== static: <step> == <green|RED> <seconds> s`; the last line names every red step.
 #
+# EACH STEP'S OWN LINE THE MOMENT IT ENDS (468 T29; the GM 2026-12-01, of every red reported together at the end: "is it better than
+# having them report in parallel?"): the printed output above reaches no reader while the run goes on where make done keeps it
+# (at rust-only its statics run beside the tests into static.log, shown after them), so the lane read a coverage red's files only
+# when the whole gate ended. Each step, as it ends and from its own subshell, writes one `Phase` line to the feature's event log
+# (`l7r-gate measure event-log phase`, the one writer): step `static`, its label as `name`, its span and exit code, and for a red its
+# whole output kept in the common git directory as `log` (`l7r-static-failed/<utc>-<step index>-p<pid>.log`, the hook suites' form,
+# 451 T414) and its first STATIC_FINDINGS non-blank lines (a GUESS knob, 3) as `findings`. The lane's stream (468 T18,
+# `rust/gate/crates/lane/src/runner/run/stream.rs`) reads each red step's kept log as part of the attempt's output, each step its
+# own unit, so a cover red owes its fix-up within seconds while the tests still run. STATIC_FAILED_KEEP (a GUESS knob, 50) bounds
+# the kept logs, the oldest removed once a run before the fan-out; no reader but a person and the stream opens them.
+#
 # Seams for the suite (tests/hooks/test-static-run.sh): STATIC_GATE (the gate launcher), STATIC_LAYOUT (layout_carry.sh),
 # STATIC_ROOT (the tree). LINT_OWN=<rev> reaches `rust lint --own` (462 T581).
 set -uo pipefail
@@ -55,6 +66,28 @@ step "check guard-deps"               "$G" check guard-deps --root "$ROOT"
 step "make-docs --check"              "$G" make-docs . --check
 step "layout_carry --selftest"        bash "$LAYOUT" --selftest
 
+COMMON=$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+KEEP=${STATIC_FAILED_KEEP:-50}; case $KEEP in '' | *[!0-9]*) KEEP=50 ;; esac
+FINDINGS=${STATIC_FINDINGS:-3}; case $FINDINGS in '' | *[!0-9]*) FINDINGS=3 ;; esac
+# the kept logs bounded once a run, before any step keeps its own
+if [ -n "$COMMON" ] && [ -d "$COMMON/l7r-static-failed" ]; then
+  ls "$COMMON/l7r-static-failed" | grep -E '^[0-9]{8}T[0-9.]+Z-.+\.log$' | sort | head -n "-$KEEP" \
+    | while IFS= read -r f; do rm -f "$COMMON/l7r-static-failed/$f"; done
+fi
+# step <i>'s Phase line (the header's EACH STEP'S OWN LINE): <rc> <t0> <t1> its outcome and span, its log $W/<i>.log
+said() {
+  local i=$1 rc=$2 t0=$3 t1=$4 kept="" name f args=()
+  name=${LABELS[$i]//:/-}
+  if [ "$rc" != 0 ]; then
+    if [ -n "$COMMON" ]; then
+      f=$(date -u +%Y%m%dT%H%M%S.%NZ)-$i-p$$.log
+      mkdir -p "$COMMON/l7r-static-failed" && cp "$W/$i.log" "$COMMON/l7r-static-failed/.$f.part" \
+        && mv -f "$COMMON/l7r-static-failed/.$f.part" "$COMMON/l7r-static-failed/$f" && kept=l7r-static-failed/$f
+    fi
+    while IFS= read -r f; do args+=(--finding "$f"); done < <(sed -e 's/\x1b\[[0-9;]*m//g' "$W/$i.log" | grep -v '^[[:space:]]*$' | head -n "$FINDINGS" | cut -c1-300)
+  fi
+  "$G" measure event-log phase --root "$ROOT" --src static "${args[@]}" "static:$t0:$t1:$rc:$name:$kept" >/dev/null 2>&1 || true
+}
 W=$(mktemp -d "${TMPDIR:-/tmp}/static-run.XXXXXX") || exit 2
 declare -A AT=()
 stop() { local p; for p in "${!AT[@]}"; do kill -TERM "$p" 2>/dev/null; done; wait; rm -rf "$W"; exit 143; }
@@ -63,8 +96,9 @@ trap 'rm -rf "$W"' EXIT
 
 T0=$(date +%s%N)
 for i in "${!LABELS[@]}"; do
-  ( cd "$ROOT" && s=$(date +%s%N); eval "${CMDS[$i]}" > "$W/$i.log" 2>&1 </dev/null; rc=$?
-    printf '%s %s\n' "$rc" "$(( ($(date +%s%N) - s) / 100000000 ))" > "$W/$i.rc"; exit "$rc" ) &
+  ( cd "$ROOT" && s=$(date +%s%N); eval "${CMDS[$i]}" > "$W/$i.log" 2>&1 </dev/null; rc=$?; e=$(date +%s%N)
+    printf '%s %s\n' "$rc" "$(( (e - s) / 100000000 ))" > "$W/$i.rc"
+    said "$i" "$rc" "${s:0:-9}.${s: -9}" "${e:0:-9}.${e: -9}"; exit "$rc" ) &
   AT[$!]=$i
 done
 
