@@ -260,7 +260,7 @@ pub(super) fn counted(dir: &Path, file: &Path) -> bool {
 
 /// The listing of what a format pass made, file by file, with the fix.
 pub(super) fn listing(made: &[(String, Vec<Hit>)]) -> String {
-    let mut out = String::from("rust-checks: the format pass put an assert's message on a line of its own, a line that runs only when the assert fails, so cover would name it (451 T114):\n");
+    let mut out = String::from("rust-checks: an assert's message stands on a line of its own, a line that runs only when the assert fails, so cover would name it (451 T114, 468 T04):\n");
     for (shown, hits) in made {
         for h in hits {
             let _ = writeln!(out, "  {shown}:{}: {}! message {}", h.line, h.mac, h.text);

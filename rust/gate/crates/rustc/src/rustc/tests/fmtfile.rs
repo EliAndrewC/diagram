@@ -365,3 +365,34 @@ fn a_changed_run_is_red_on_a_file_rustfmt_cannot_read_and_refuses_other_words() 
         assert!(done.stderr.contains("--changed"));
     }
 }
+
+/// Feature 468 T04 (451 T343): the first tier names an assert's message a builder WROTE on a line of its own, though the file was
+/// already formatted - three batch gates in a row (T289, T298, T308, 2026-11-26) paid the coverage red on such a line, which T114's
+/// check, asking only what the format pass made, let through. A message the tree's HEAD already had, and a file under a `tests/`
+/// directory (which the coverage report leaves out), are not named.
+#[test]
+fn a_changed_run_names_an_assert_message_written_on_a_line_of_its_own_though_already_formatted() {
+    let (root, ..) = two_crates();
+    unformatted(&root);
+    let old = "#[test]\nfn old() {\nassert_eq!(\ngot,\nwant,\n\"old message\"\n);\n}\n";
+    std::fs::write(root.join("rust/a/src/k.rs"), old).unwrap();
+    std::fs::create_dir_all(root.join("rust/a/tests")).unwrap();
+    git(&root, &["init", "-q"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-q", "-m", "base"]);
+    let new = format!("{old}#[test]\nfn new() {{\nassert_eq!(\ngot,\nwant,\n\"new message {{got}}\"\n);\nassert_eq!(got, want, \"one line\");\n}}\n");
+    std::fs::write(root.join("rust/a/src/k.rs"), &new).unwrap();
+    std::fs::write(root.join("rust/a/tests/it.rs"), &new).unwrap();
+    let world = world_with(&root, "exit 0");
+    fake_rustfmt(&world);
+    let done = dispatch(
+        &world,
+        &words(&["format", "--changed", "--crate", "rust/a"]),
+    );
+    let want = format!(
+        "rust-checks: an assert's message stands on a line of its own, a line that runs only when the assert fails, so cover would name it (451 T114, 468 T04):\n  rust/a/src/k.rs:14: assert_eq! message \"new message {{got}}\"\n  fix: {}\n",
+        super::super::assertline::FIX
+    );
+    assert_eq!((done.code, done.stderr.as_str()), (1, want.as_str()));
+    assert_eq!(read(&root, "rust/a/src/k.rs"), new);
+}

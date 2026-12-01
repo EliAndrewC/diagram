@@ -117,8 +117,15 @@ fn rustfmt(world: &World, dir: &Path, edition: &str, text: &str) -> Result<Strin
     }
 }
 
-/// One file formatted, or checked: its line for the reply, and whether it failed.
-fn one(world: &World, named: &str, check: bool) -> Result<(String, bool), String> {
+/// One file formatted, or checked: its line for the reply, and whether it failed. `base` is the text an assert's message on a line of
+/// its own is judged new against: none for the text before the format pass (what the pass made, 451 T114), or the file at the tree's
+/// HEAD for the builder tier (what the tree made, by the pass or by hand, 468 T04).
+fn one(
+    world: &World,
+    named: &str,
+    check: bool,
+    base: Option<&str>,
+) -> Result<(String, bool), String> {
     let file = world.root.join(named);
     let shown = file
         .strip_prefix(&world.root)
@@ -137,14 +144,15 @@ fn one(world: &World, named: &str, check: bool) -> Result<(String, bool), String
     let dir = file.parent().unwrap_or(&world.root);
     let got = rustfmt(world, dir, &edition, &text);
     let changes = got.as_ref().is_ok_and(|g| *g != text);
-    // what the pass made of an assert's message on a line of its own, named where it is written (451 T114)
+    // what the pass made of an assert's message on a line of its own, named where it is written (451 T114) - or, given a base, what
+    // the tree made, though rustfmt left the file as it was (468 T04)
     let made = match &got {
         Ok(formatted)
-            if changes
+            if (changes || base.is_some())
                 && !check
                 && assertline::counted(manifest.parent().unwrap_or(&world.root), &file) =>
         {
-            assertline::created(&text, formatted)
+            assertline::created(base.unwrap_or(&text), formatted)
         }
         _ => Vec::new(),
     };
@@ -152,7 +160,8 @@ fn one(world: &World, named: &str, check: bool) -> Result<(String, bool), String
     phase::wrote(world, "format", &[&manifest], began, i32::from(failed));
     Ok(match got {
         Err(words) => (format!("rust-checks: format FAILED on {shown}\n{words}"), true),
-        Ok(_) if !changes => (format!("rust-checks: format on {shown}: already formatted\n"), false),
+        Ok(_) if !changes && made.is_empty() => (format!("rust-checks: format on {shown}: already formatted\n"), false),
+        Ok(_) if !changes => (assertline::listing(&[(shown, made)]), true),
         Ok(_) if check => (
             format!("rust-checks: format FAILED on {shown}: rustfmt would change it - run `make format FILE={shown}`\n"),
             true,
@@ -173,7 +182,7 @@ pub(super) fn format_files(world: &World, args: &[String]) -> Reply {
     };
     let (mut stdout, mut stderr, mut bad) = (String::new(), String::new(), 0);
     for named in &files {
-        match one(world, named, check) {
+        match one(world, named, check, None) {
             Err(why) => return usage(&why),
             Ok((line, false)) => stdout.push_str(&line),
             Ok((line, true)) => {
@@ -215,13 +224,28 @@ fn changed_files(root: &Path, crates: &[String]) -> Vec<String> {
     files
 }
 
+/// `named` as the tree's HEAD holds it, or empty where HEAD has no such file (or git cannot say).
+fn head_text(root: &Path, named: &str) -> String {
+    let done = Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(["show", &format!("HEAD:{named}")])
+        .output();
+    match done {
+        Ok(o) if o.status.success() => String::from_utf8_lossy(&o.stdout).into_owned(),
+        _ => String::new(),
+    }
+}
+
 /// `l7r-gate rust format --changed --crate DIR...` (feature 462 T586, the GM 2026-11-28: "twenty minutes as the floor of a tiny change
 /// is unacceptable"): THE BUILDER'S TIER FORMATS BEFORE IT CHECKS. `make builder-checks` ran `format --check`, and 3 of the six
 /// smallest tasks of 2026-11-28 paid a format-only red and the re-run it forced (`dev/measurements/2026-11-28/small-task-floor/
 /// results.md`, cut 5). So its first step is this: each Rust file the tree changed under the crates named (against HEAD, the
 /// untracked too) through the one-file format above - never the crate whole, so another's file keeps its bytes and an unchanged
 /// file's kept results stand - and ONE line naming what it rewrote. What stays red is what a format cannot mend: a file rustfmt
-/// cannot read, and an assert's message it put on a line of its own (451 T114). `format --check` stays the landing tier's.
+/// cannot read, and an assert's message on a line of its own that HEAD did not have, whether the pass put it there (451 T114) or the
+/// builder wrote it so (468 T04: T289, T298 and T308 each paid a batch gate's coverage red on one, 2026-11-26). `format --check` stays
+/// the landing tier's.
 pub(super) fn format_changed(world: &World, args: &[String]) -> Reply {
     let mut crates: Vec<String> = Vec::new();
     let mut rest = args.iter().skip(1).filter(|a| *a != CHANGED);
@@ -237,7 +261,9 @@ pub(super) fn format_changed(world: &World, args: &[String]) -> Reply {
     let files = changed_files(&world.root, &crates);
     let (mut rewrote, mut stderr) = (Vec::new(), String::new());
     for named in &files {
-        match one(world, named, false) {
+        // the file as HEAD holds it, empty where HEAD has none: a message HEAD already had is no message this tree wrote
+        let head = head_text(&world.root, named);
+        match one(world, named, false, Some(&head)) {
             Err(why) => stderr.push_str(&["rust-checks: format FAILED on ", &why, "\n"].concat()),
             Ok((line, true)) => stderr.push_str(&line),
             Ok((line, false)) if line.ends_with(": formatted\n") => rewrote.push(named.as_str()),
