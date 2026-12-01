@@ -51,6 +51,12 @@ git -C "$C" checkout -q -- scripts/a.sh
 # GUARD_EDIT_OK: feature 383 amendment 7 - a saved workflow (.claude/workflows/) is tooling, as an agent file is
 mkdir -p "$C/.claude/workflows"; printf 'export const meta = {}\n' > "$C/.claude/workflows/w.js"; git -C "$C" add -A; git -C "$C" commit -qm "a saved workflow"
 land; ok "a saved workflow is offered as tooling" 'grep -q ".claude/workflows/w.js" "$T/out"'
+# 468 T07: an ignore file is tooling - it changes no tracked file, so cannot break the engine or a gate (2026-11-28: the cargo
+# cache's ignore line waited for a normal push, refused as "not tooling")
+printf 'target/\n' > "$C/.gitignore"; mkdir -p "$C/rust"; printf 'out/\n' > "$C/rust/.gitignore"; git -C "$C" add -A; git -C "$C" commit -qm "an ignore line"
+land; ok "an ignore file is offered as tooling (468 T07)" 'grep "FILES=\".* \.gitignore .*rust/\.gitignore\|FILES=\".*\.gitignore.*rust/\.gitignore" "$T/out" >/dev/null'
+land .gitignore rust/.gitignore; rc=$?
+ok "an ignore file lands alone (468 T07)" '[ "$rc" -eq 0 ] && [ "$(on_main .gitignore)" = "target/" ] && [ "$(on_main rust/.gitignore)" = "out/" ] && [ "$(on_main l7r/e.py)" = "e = 1" ]'
 setup  # section 2 counts the clone's commits from a fresh setup
 
 echo "1b. a Makefile lands only with the clone's make-targets page current, and the page lands beside it (385 T46)"
