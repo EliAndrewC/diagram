@@ -30,7 +30,7 @@ pub use class::classify;
 use class::{class_under, TREE_DIRS};
 use python::{
     carry_heredocs, heredoc_written, program_of, program_reads, python_c, script_program,
-    stdin_program, with_argv, Judge, Program, Stdin, HEREDOC_WORD, PYTHON,
+    stdin_dash, stdin_program, with_argv, Judge, Program, Stdin, HEREDOC_WORD, PYTHON,
 };
 use quoted::{assigned_word, blanked, quotes_to_paths, strip_quote_chars, unheld};
 use redirect::{no_file_out, redirects};
@@ -922,7 +922,14 @@ fn walk_text(
         match stdin {
             Stdin::Unread => unread = true,
             Stdin::Program(q, body) if judge != Judge::Plain && !py_c::reads(&body, q, at) => {
-                writes.insert(0, (eff.clone(), "shell", Known::Shell));
+                // 467 T16: one run from stdin writing only through `sys.argv` reads where it stands and writes each word past
+                // its `-` it names, as a `-c` program does (451 T89); a script file's (no `-`) keeps the write where it stands
+                let after = |d: usize| toks.get(d + 1..).unwrap_or_default();
+                let placed = stdin_dash(&toks)
+                    .and_then(|d| py_c::stdin_argv_places(q, &body, after(d), &env, home, at));
+                let how = if placed.is_some() { "read" } else { "shell" };
+                let first = std::iter::once((eff.clone(), how, Known::Shell));
+                writes.splice(0..0, first.chain(placed.into_iter().flatten()));
                 program = Some(body);
             }
             Stdin::None | Stdin::Program(..) => {}

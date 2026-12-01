@@ -101,6 +101,27 @@ fn python_stdin(toks: &[&str]) -> bool {
     true
 }
 
+/// The index of the `-` a Python command line runs its stdin program by, past the flags before it (`python3 -I - "$F"`): the
+/// words after it are the program's `sys.argv[1..]` (467 T16); None where there is none (`python3 <<BODY`, whose argv is `['']`).
+pub(super) fn stdin_dash(toks: &[&str]) -> Option<usize> {
+    let mut i = 1;
+    while let Some(t) = toks.get(i) {
+        if *t == "-" {
+            return Some(i);
+        }
+        let flags = t.strip_prefix('-').filter(|f| !f.starts_with('-'))?;
+        let cluster = flags.trim_start_matches(|c| PY_FLAGS.contains(c));
+        match cluster {
+            "" => {}
+            "W" | "X" => i += 1, // its argument the next word
+            _ if cluster.starts_with(['W', 'X']) => {}
+            _ => return None,
+        }
+        i += 1;
+    }
+    None
+}
+
 /// The program the word after `python3 -c` carries (451 T31; T33 hands its body to the guards on the walk's target).
 pub(super) fn program_of<'a>(word: Option<&&str>, programs: &'a [Program]) -> Option<&'a Program> {
     word.and_then(|w| PROGRAM.captures(w))

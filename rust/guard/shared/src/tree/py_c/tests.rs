@@ -543,3 +543,38 @@ fn the_binding_reads_argv_as_python_and_bash_make_it() {
         assert_eq!(got, want, "{program}");
     }
 }
+
+/// 467 T16 (462 T137, 451 T137): a program run from stdin writes through `sys.argv[N]` as a `-c` program does - its words past
+/// the `-` bound by `argv_word`, a name bound once to `sys.argv[N]` read through `argv_inlined` - bx#52396's shape (`python3 -I -
+/// "$F" <<'EOF'`, a scratchpad file), refused standing in the mirror at HEAD as a write where the shell stood.
+#[test]
+fn a_stdin_program_writes_the_word_its_argv_names() {
+    let q = format!("{M}/research/questions");
+    let bound =
+        "import sys\np=sys.argv[1]\nt=open(p).read()\nt=t.replace('a','b')\nopen(p,'w').write(t)\n";
+    let scratch = placed(Some("/tmp/q/f.html"), "elsewhere", "named");
+    let heredoc = format!("cd {q}; F=/tmp/q/f.html; python3 -I - \"$F\" <<'EOF'\n{bound}EOF");
+    assert_eq!(argv_written(&heredoc), scratch, "{heredoc}");
+    let unquoted = format!("cd {q}; python3 - a /tmp/q/f.html <<EOF\nimport sys\nopen(sys.argv[2],'w').write('x')\nEOF");
+    assert_eq!(argv_written(&unquoted), scratch, "{unquoted}");
+    let mirror = format!("cd /tmp; python3 - {M}/x <<'EOF'\n{bound}EOF");
+    let mirror_want = placed(Some(&format!("{M}/x")), "main", "named");
+    assert_eq!(argv_written(&mirror), mirror_want, "{mirror}");
+    // where the binding cannot say which word it writes, or the program writes otherwise, HEAD's reading: a write where it stands
+    let head = placed(Some(&q), "main", "shell");
+    let cases = [
+        format!("python3 <<'EOF'\n{bound}EOF"), // no `-`: argv[1] is past the words
+        format!("python3 - <<'EOF'\n{bound}EOF"), // an index past the words
+        format!("python3 - $(ls) <<'EOF'\n{bound}EOF"), // a word that may be many, or none
+        format!("python3 - /tmp/q/a <<'EOF'\nimport sys\np=sys.argv[1]\nopen(p,'w').write(p)\nEOF"), // a bound name used otherwise
+        format!("python3 - /tmp/q/a <<'EOF'\nimport sys\nopen(sys.argv[1],'w').write('x')\nopen('y','w')\nEOF"), // another write
+    ];
+    for case in cases {
+        let cmd = format!("cd {q}; {case}");
+        let shell: Vec<_> = argv_written(&cmd)
+            .into_iter()
+            .filter(|w| w.2 == "shell")
+            .collect();
+        assert_eq!(shell, head, "{cmd}");
+    }
+}

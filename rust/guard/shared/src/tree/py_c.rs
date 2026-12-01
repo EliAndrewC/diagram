@@ -716,7 +716,22 @@ pub(super) fn argv_places(
 ) -> Option<Vec<Write>> {
     let (quote, body) = program_of(toks.get(at + 1), programs)?;
     let after = toks.get(at + 2..).unwrap_or_default();
-    argv_writes(body, *quote, eff)?
+    stdin_argv_places(*quote, body, after, env, home, eff)
+}
+
+/// 467 T16 (462 T137): the writes of a program that writes only through `sys.argv` (`argv_writes`, a name bound to it read
+/// through `argv_inlined`), `after` the command's words past the program - a `-c` program's word, or a stdin program's `-` - each
+/// placed as `argv_places` places it; None, HEAD's reading, where it cannot be. bx#52396's `python3 -I - "$F" <<'EOF'`, writing
+/// a scratchpad file through `p=sys.argv[1]`, was refused standing in the mirror as a write where the shell stood (2026-11-21).
+pub(super) fn stdin_argv_places(
+    quote: char,
+    body: &str,
+    after: &[&str],
+    env: &Env,
+    home: &str,
+    eff: Option<&str>,
+) -> Option<Vec<Write>> {
+    argv_writes(body, quote, eff)?
         .into_iter()
         .map(|n| {
             let w = path_write(argv_word(n, after, env, home)?, env, home, eff);
