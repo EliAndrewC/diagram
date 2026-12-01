@@ -910,6 +910,11 @@ fn read_refusal(
         if spec_taken::took(l, id, tree, rows)? {
             return Ok(Attempt::Again);
         }
+        // ... and a bisection's prefix refused on a spec row a later commit of the batch fixed is no red of it: read as a refusal
+        // naming no change, which the bisection gates alone and never pushes (465 T16, lane-53's finding f88)
+        if spec_taken::fixed_later(l, id, tree, rows) {
+            return Ok(Attempt::Refused(red, Vec::new()));
+        }
         return stopped(
             l,
             id,

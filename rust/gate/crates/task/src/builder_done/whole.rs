@@ -11,9 +11,13 @@
 //! 2. [`lane_line`]: any other build half is told, where a hand-in's `handed in to the lane` stood, that its commit is NOT on
 //!    `staging` and waits on its closing half, with that brief's command.
 //! 3. [`off_staging`]: THE CHECK - every done ref whose commit neither `staging` nor `origin/main` holds (by the carried rule,
-//!    `held_by`), each named with what it waits on: a build half's closing half, or, for any other, LOST WORK and the carry that puts
-//!    it on `staging`. Said by every `make builder-done` and by `make builder-trees`; nothing where `staging` does not exist (the
-//!    `origin` setting, where the lane lands from the done refs themselves).
+//!    `held_by`), each named with what it waits on: a build half's closing half; a lane fix-up or repair (its `done` line's
+//!    `repair_of`, its base not `staged`) its batch, which carries it onto `staging` at its end (the lane's `fixup` `ended`); for any
+//!    other, LOST WORK and the carry that puts it on `staging`. Said by every `make builder-done` and by `make builder-trees`; nothing
+//!    where `staging` does not exist (the `origin` setting, where the lane lands from the done refs themselves). WHY the repair's own
+//!    line (465 T16, lane-53's finding f90): r88's fix-up 05e00b3437 stood on neither branch while lane-50 ran (05:23-05:53Z
+//!    2026-12-01), and LOST WORK would have ordered a carry duplicating the lane's own; a repair handed in to `staging` (`base`
+//!    `staged`) that `staging` lacks is still lost work.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -55,19 +59,13 @@ pub(super) fn lane_line(base: Option<&str>, feature: &str, tasks: &[String]) -> 
     "handed in to the lane (make lane for its place)\n".to_owned()
 }
 
-/// Each hand-in commit's base, as its last `done` line on the pool's log names it.
-fn bases(clone: &Path) -> Vec<(String, String)> {
+/// Each done commit's last `done` line on the pool's log.
+fn done_lines(clone: &Path) -> Vec<Value> {
     let common = crate::common_text(clone);
     let log = Path::new(&common).join(l7r_shared::builder_queue::LOG);
     l7r_shared::lane_log::lines_of(&log)
-        .iter()
-        .filter(|l: &&Value| l["event"] == "done")
-        .filter_map(|l| {
-            Some((
-                l["commit"].as_str()?.to_owned(),
-                l["base"].as_str()?.to_owned(),
-            ))
-        })
+        .into_iter()
+        .filter(|l: &Value| l["event"] == "done")
         .collect()
 }
 
@@ -87,17 +85,15 @@ pub fn off_staging(clone: &Path) -> String {
     if off.is_empty() {
         return String::new();
     }
-    let bases = bases(clone);
+    let lines = done_lines(clone);
     let mut out = format!(
         "builder-done: {} done commit(s) {STAGING} does not hold:\n",
         off.len()
     );
     for d in off {
-        let base = bases
-            .iter()
-            .rev()
-            .find(|(c, _)| *c == d.sha)
-            .map(|(_, b)| b.as_str());
+        let last = lines.iter().rev().find(|l| l["commit"] == d.sha.as_str());
+        let field = |k: &str| last.and_then(|l| l[k].as_str());
+        let base = field("base");
         let (feature, task) = d.name.rsplit_once('-').unwrap_or((&d.name, ""));
         let short = d.sha.get(..10).unwrap_or(&d.sha);
         let _ = if base == Some("start") {
@@ -106,6 +102,12 @@ pub fn off_staging(clone: &Path) -> String {
                 "  refs/l7r/done/{} {short} (a build half) - waits on its closing half: {}",
                 d.name,
                 closing(feature, task)
+            )
+        } else if let Some(r) = field("repair_of").filter(|_| base != Some("staged")) {
+            writeln!(
+                out,
+                "  refs/l7r/done/{} {short} (the lane's repair {r}) - waits on its batch, which carries it: make lane",
+                d.name
             )
         } else {
             writeln!(out, "  refs/l7r/done/{} {short} - NEVER REACHED STAGING (lost work): make carry COMMIT={} in a tree at staging, then make file-staged", d.name, d.sha)

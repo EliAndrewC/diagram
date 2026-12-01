@@ -93,3 +93,26 @@ fn every_done_ref_staging_lacks_is_listed_with_what_it_waits_on() {
         format!("builder-done: 1 done commit(s) refs/heads/staging does not hold:\n  refs/l7r/done/9001-T02 {} - NEVER REACHED STAGING (lost work): make carry COMMIT={lost} in a tree at staging, then make file-staged\n", &lost[..10])
     );
 }
+
+#[test]
+fn a_lane_fix_up_staging_lacks_waits_on_its_batch_never_lost_work() {
+    // lane-53's finding f90: r88's fix-up 05e00b3437 (a `done` line with `repair_of` and no base) stood on neither staging nor
+    // origin/main while lane-50 ran, and the batch's end carries it onto staging itself - LOST WORK ordered a duplicate carry
+    let (_dir, root, _e, tree) = held("done-fixup-off", "T01");
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    put(&tree, "scripts/c.py", "z = 1\n");
+    git(&tree, &["add", "-A"]);
+    git(&tree, &["commit", "-qm", "9001 T03: the batch's fix-up"]);
+    let fix = git(&tree, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", "refs/l7r/done/9001-T03", &fix]);
+    let line = json!({"event": "done", "tree": tree, "detail": "9001 T03", "commit": fix, "repair_of": "r88"});
+    builder_tree::log_in(&root.join(".git"), &line);
+    assert_eq!(
+        super::super::off_staging(&root),
+        format!("builder-done: 1 done commit(s) refs/heads/staging does not hold:\n  refs/l7r/done/9001-T03 {} (the lane's repair r88) - waits on its batch, which carries it: make lane\n", &fix[..10])
+    );
+    // a repair handed in to staging (`base` `staged`) that staging lacks is lost work as before
+    let line = json!({"event": "done", "tree": tree, "detail": "9001 T03", "commit": fix, "repair_of": "r89", "handed_in": true, "base": "staged"});
+    builder_tree::log_in(&root.join(".git"), &line);
+    assert!(super::super::off_staging(&root).contains("NEVER REACHED STAGING (lost work)"));
+}

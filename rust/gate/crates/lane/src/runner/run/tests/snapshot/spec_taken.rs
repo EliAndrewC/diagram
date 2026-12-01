@@ -199,3 +199,78 @@ fn a_taking_needs_a_staging_holding_the_frozen_tip_and_takes_a_changed_tasks_md_
     let took_line = lines.iter().rfind(|x| x["event"] == TOOK).unwrap();
     assert_eq!(took_line["paths"], json!([PART, TASKS]));
 }
+
+/// lane-53's finding f89: at staging 12af4f846e, `archive/tasks-done/` added 036-T71-T71.md and 037-T130-T130.md (f2d3f96d8b) for tasks
+/// the snapshot leaves open, and the scope - the part's whole directory - took them onto the candidate. Only the parts the row names
+/// that staging dropped or rewrote are taken, never one it added, and the feature's index is made to name what the tree holds.
+#[test]
+fn a_taking_takes_only_the_row_s_parts_staging_dropped_or_rewrote_never_a_part_it_added_and_mends_the_index(
+) {
+    const INDEX: &str = "specs/461-x/archive/index.json";
+    const ADDED: &str = "specs/461-x/archive/036-T71-T71.md";
+    const OTHER: &str = "specs/461-x/archive/030-T01-T01.md";
+    let index = |parts: &[&str]| {
+        serde_json::to_string_pretty(
+            &json!({"parts": {"tasks-done.md": parts}, "tasks": {"tasks-done.md": {"T01": parts}}}),
+        )
+        .unwrap()
+            + "\n"
+    };
+    let w = world("lane-spec-taken-scope");
+    w.staged();
+    w.filing(OTHER, "- [x] T01 one\n");
+    w.filing(INDEX, &index(&["030-T01-T01.md", "refuse.md"]));
+    w.filing(PART, ROW);
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    w.removed_on_staging(PART);
+    // a tick on staging after the snapshot: a part of a task the snapshot leaves open, and the index naming it
+    let tree = w.dir.path().join("fix-on-staging");
+    put(&tree, ADDED, "- [x] T71 seventy-one\n");
+    put(&tree, INDEX, &index(&["030-T01-T01.md", "036-T71-T71.md"]));
+    git(&tree, &["add", "-A"]);
+    git(&tree, &["commit", "-qm", "461 T71 ticked"]);
+    let s = git(&tree, &["rev-parse", "HEAD"]);
+    git(&w.clone, &["update-ref", "refs/heads/staging", &s]);
+    assert_eq!(step(&lane_of(&w)), Ok(true), "{:?}", w.owed());
+    let lines = w.lane();
+    let took = lines.iter().find(|x| x["event"] == TOOK).unwrap();
+    assert_eq!(took["paths"], json!([PART, INDEX]));
+    let landed = lines.iter().rfind(|x| x["event"] == "landed").unwrap();
+    assert_eq!(landed["landed"], json!([one]));
+    assert!(!w.main_has(PART));
+    assert!(!w.main_has(ADDED));
+    assert!(w.main_has(OTHER));
+    assert_eq!(w.origin_holds(INDEX), index(&["030-T01-T01.md"]).trim_end());
+}
+
+#[test]
+fn a_row_names_its_archive_part_s_counterpart_in_the_same_directory() {
+    assert_eq!(
+        named("first-pass push-checks: /specs/464-a/archive/tasks-done/039-T168-T168.md:3: task id T168 is taken (031-T168-T168.md:3) - file a task"),
+        [
+            "specs/464-a/archive/tasks-done/039-T168-T168.md",
+            "specs/464-a/archive/tasks-done/031-T168-T168.md"
+        ]
+    );
+    // a `tasks.md` row's parenthesis names no part
+    assert_eq!(
+        named("first-pass spec-lint: specs/465-a/tasks.md:22: task id T01 is taken (line 3)"),
+        ["specs/465-a/tasks.md"]
+    );
+}
+
+#[test]
+fn a_struck_part_leaves_every_list_and_a_task_it_alone_filled() {
+    use crate::runner::run::spec_taken::strike;
+    let mut index = json!({"parts": {"tasks-done.md": ["a.md", "b.md"], "plan-done.md": []}, "tasks": {"tasks-done.md": {"T01": ["a.md"], "T02": ["a.md", "b.md"]}}, "bound": 65536});
+    let mut changed = false;
+    strike(&mut index, "a.md", &mut changed);
+    assert!(changed);
+    assert_eq!(
+        index,
+        json!({"parts": {"tasks-done.md": ["b.md"], "plan-done.md": []}, "tasks": {"tasks-done.md": {"T02": ["b.md"]}}, "bound": 65536})
+    );
+    let mut again = false;
+    strike(&mut index, "a.md", &mut again);
+    assert!(!again);
+}
