@@ -112,7 +112,7 @@ make task-add F=358 RESEARCH=physical TITLE="The creek-mouth fix on Kuwabata, it
 **Where the fix would be an overhaul** (the one exception XIV allows), neither T07 nor the filing is built. It is deferred with R2's
 measurement, its mechanism, its sketch and a named destination, and Phase 3 runs only if Phase 1 or T06 built.
 
-- [ ] T07 Bring each short creek mouth's drawn end to the ring's middle line on Kuwabata, where R2 places the cause in the drawn end alone (plan, the creek-mouth fix)
+- [x] T07 Bring each short creek mouth's drawn end to the ring's middle line on Kuwabata, where R2 places the cause in the drawn end alone (plan, the creek-mouth fix) Withdrawn 2026-12-01: T03: no gap read at creek mouths #4 or #7 (glyph-check at 7x, R2)
       owed only where T03 reads a gap, R2's figures place its cause in the drawn end alone, and the fix changes no value or course another claim governs. That fix owes no `research-pass`: an exception ruled legitimate by `spec-fidelity` (plan round 3). The mouth is drawn as the claim at `ditches` and 0019's `#creek-mouth-on-ring-canal` already say, and 0019 records that question searched.
       where R2 places the cause in a governed value or course, this task's withdrawal is two steps in one: first the `make task-add F=358 RESEARCH=physical TITLE="The creek-mouth fix on Kuwabata, ..."` command above, run whole as written there; then `make task-withdraw F=358 T=T07 WHY="<R2's cause>; filed as T<the filed id>"`. Where the fix would be an overhaul, this task is withdrawn (`make task-withdraw F=358 T=T07 WHY="<R2's cause>"`) and the deferral above takes its place. Not owed where T03 reads no gap: `make task-withdraw F=358 T=T07 WHY="T03: no gap read"`.
       one builder, three jobs:
