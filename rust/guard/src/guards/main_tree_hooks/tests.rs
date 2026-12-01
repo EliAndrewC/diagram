@@ -204,3 +204,54 @@ fn a_python_program_run_from_stdin_is_judged_by_its_body() {
         assert!(refused(write), "{write}");
     }
 }
+
+/// A tree of the develop branch layout at `tree`, of the repository whose common directory is `common`: its `.git` is a FILE naming
+/// `common/worktrees/<id>`, whose `commondir` is `../..` (as git writes them) - so no `.git` directory stands at the tree's top.
+fn worktree(common: &Path, tree: &Path, id: &str) {
+    let gd = common.join("worktrees").join(id);
+    std::fs::create_dir_all(&gd).unwrap();
+    std::fs::create_dir_all(tree).unwrap();
+    std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
+}
+
+/// 463 T011 (FR-008): in the develop branch layout the mirror is the main checkout the layout resolver names, never the tree the
+/// hook stands in - the old walk took a tree's own top (its `.git` a file) for the mirror, `/.clones/` standing in no such path.
+#[test]
+fn in_the_develop_branch_layout_the_mirror_is_the_main_checkout() {
+    crate::shared::log::quiet();
+    let dir = crate::shared::tempdir::TempDir::new("guard-mt-layout");
+    let root = std::fs::canonicalize(dir.path()).unwrap();
+    let d = root.join("diagram");
+    let common = d.join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    let coordinator = d.join(".worktrees/coordinator");
+    let b1 = d.join(".worktrees/b1");
+    worktree(&common, &coordinator, "coordinator");
+    worktree(&common, &b1, "b1");
+    std::fs::create_dir_all(b1.join("rust")).unwrap();
+    // before the registry names the coordinator (step 8) and after it: the same main checkout
+    for named in [false, true] {
+        if named {
+            let entry = crate::shared::builder_pool::Tree {
+                tree: coordinator.clone(),
+                feature: String::new(),
+                tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+                since: String::new(),
+            };
+            crate::shared::builder_pool::write(&common, &[entry]).unwrap();
+        }
+        for at in [&b1, &b1.join("rust"), &coordinator, &d] {
+            let got = mirror(at);
+            assert_eq!(got, Some(d.clone()), "{at:?} {named}");
+        }
+        // a write standing in a builder's tree is no write in the mirror: it runs as typed
+        let got = run("git commit -q", &b1, &d, "sid");
+        assert!(got.is_empty(), "{named} {got:?}");
+        // naming the mirror from that tree is still refused
+        let got = run(&format!("git -C {} commit", d.display()), &b1, &d, "sid");
+        let refused =
+            matches!(&got[..], [Answer::Refuse(w)] if w.contains("names a path inside the mirror"));
+        assert!(refused, "{named} {got:?}");
+    }
+}

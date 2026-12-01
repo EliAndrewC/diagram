@@ -4,12 +4,14 @@
 //! verdict's shape stands in the shell's comments, kept in git history.
 //!
 //! Plan T010's decisions: (a) `hm_tree.py` is `shared::tree`; (b) the clone comes from the session's facts; (c) the mirror from the
-//! work tree's top, cut at `/.clones/`; (d) the messages name this file.
+//! layout resolver's main checkout (463 T011; it was the work tree's top cut at `/.clones/`); (d) the messages name this file.
+// GUARD_EDIT_OK: feature 463 T011 - fixing a guard that would fire on correct work: the mirror taken from the layout resolver
 
 use std::path::{Path, PathBuf};
 
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::escape::{escape_or_refuse, Escape};
+use crate::shared::layout::Layout;
 use crate::shared::log;
 use crate::shared::session::Session;
 use crate::shared::state::field;
@@ -23,11 +25,11 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-/// The mirror for a hook standing in `cwd`: its work tree's top, cut at `/.clones/` (`git rev-parse --show-toplevel`).
+/// The mirror for a hook standing in `cwd`: the main checkout the layout resolver names (463 T011, FR-008) - today the common
+/// directory's parent cut at `/.clones/`, in the develop branch layout `/diagram` itself. Never the tree's own top cut at
+/// `/.clones/`: a tree under `/diagram/.worktrees/` (its `.git` a file) would be taken for the mirror.
 fn mirror(cwd: &Path) -> Option<PathBuf> {
-    let top = cwd.ancestors().find(|d| d.join(".git").exists())?;
-    let s = top.to_string_lossy();
-    Some(PathBuf::from(s.split("/.clones/").next().unwrap_or(&s)))
+    Layout::of(cwd).map(|l| l.main_checkout())
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {

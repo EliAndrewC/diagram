@@ -108,3 +108,68 @@ fn at_origin_on_the_escape_and_off_main_everything_passes() {
     assert!(!refused(&got, "make file-staged"), "{got:?}");
     assert!(Path::new(&root).is_dir());
 }
+
+/// 463 T011 (FR-008): in the develop branch layout - `/diagram/.git` the common directory, every tree a git worktree under
+/// `.worktrees/` (its `.git` a file), the switch record the coordinator's - a push to main from any tree reads the coordinator's
+/// `hand-in-base`; before the registry names the coordinator the record is the main checkout's, and it says `origin`.
+#[test]
+fn in_the_develop_branch_layout_every_tree_reads_the_coordinators_record() {
+    let dir = TempDir::new("main-push-layout");
+    let d = std::fs::canonicalize(dir.path()).unwrap().join("diagram");
+    let git = |args: &[&str]| {
+        let ran = std::process::Command::new("git")
+            .arg("-C")
+            .arg(&d)
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(ran.status.success(), "{args:?}: {ran:?}");
+    };
+    std::fs::create_dir_all(&d).unwrap();
+    git(&["init", "-q"]);
+    git(&["commit", "-q", "--allow-empty", "-m", "x"]);
+    let coordinator = d.join(".worktrees/coordinator");
+    let b1 = d.join(".worktrees/b1");
+    for t in [&coordinator, &b1] {
+        git(&["worktree", "add", "-q", "--detach", &t.to_string_lossy()]);
+        assert!(t.join(".git").is_file());
+    }
+    std::fs::create_dir_all(coordinator.join("dev")).unwrap();
+    std::fs::write(
+        coordinator.join("dev/switches.json"),
+        "{\"hand-in-base\": {\"state\": \"staged\"}}",
+    )
+    .unwrap();
+    let (c, b, m) = (
+        coordinator.to_string_lossy().into_owned(),
+        b1.to_string_lossy().into_owned(),
+        d.to_string_lossy().into_owned(),
+    );
+    let routes = [
+        ("git push origin HEAD:main".to_owned(), b.clone()),
+        (format!("git -C {b} push origin HEAD:main"), "/".to_owned()),
+        ("git push origin HEAD:main".to_owned(), m.clone()),
+        (format!("{c}/scripts/sync-with-main.sh done"), String::new()),
+        ("make land-tooling FILES=x".to_owned(), c.clone()),
+    ];
+    // no coordinator named yet: the main checkout's record, none - origin - so everything passes
+    for (cmd, cwd) in &routes {
+        assert!(run(cmd, cwd).is_empty(), "unnamed: {cmd}");
+    }
+    let entry = crate::shared::builder_pool::Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::shared::builder_pool::write(&d.join(".git"), &[entry]).unwrap();
+    for (cmd, cwd) in &routes {
+        let got = run(cmd, cwd);
+        let said = refused(&got, "make file-staged MSG=");
+        assert!(said, "{cmd}: {got:?}");
+    }
+    // a place that is no directory reads nothing, as `git -C` refused it
+    let gone = format!("git -C {b}/none push origin HEAD:main");
+    assert!(run(&gone, "/").is_empty());
+}

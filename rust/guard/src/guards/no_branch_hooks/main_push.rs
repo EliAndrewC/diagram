@@ -9,12 +9,13 @@
 //! The repository is read where the command stands - the event's `cwd`, a `cd`, a `git -C`, a `make -C`, an absolute script
 //! path - and a command whose place the hook cannot tell (no `cwd` and no literal path) passes: the knob is a clone's.
 // GUARD_EDIT_OK: feature 464 T61 - a new operation: a session's push to main refused at hand-in-base staged, naming make file-staged
+// GUARD_EDIT_OK: feature 463 T011 - fixing a guard: the staged read's common directory from the layout resolver, both layouts
 
 use std::path::Path;
 
 use super::tiers::git_sub;
 use crate::shared::builder_pool::Base;
-use crate::shared::{spelled, tiers, tool, tree};
+use crate::shared::{layout, spelled, tiers, tree};
 
 /// The escape.
 pub const TOKEN: &str = "MAIN_PUSH_OK";
@@ -79,21 +80,14 @@ fn pushes(words: &[&str], dir: &str) -> Option<String> {
     None
 }
 
-/// Whether the repository at `repo` is a tree of a clone whose `hand-in-base` is `staged`.
+/// Whether the repository at `repo` is a tree of a clone whose `hand-in-base` is `staged`: its git common directory from the layout
+/// resolver (463 T011, FR-008; it was `git rev-parse --git-common-dir`), so a builder's or the coordinator's tree under
+/// `/diagram/.worktrees/` (its `.git` a file) reads the coordinator's record, and no git is started. A place that is no directory is
+/// none, as `git -C` refused it.
 fn staged(repo: &str) -> bool {
-    let said = tool::ask(
-        Path::new("/"),
-        "git",
-        &[
-            "-C",
-            repo,
-            "rev-parse",
-            "--path-format=absolute",
-            "--git-common-dir",
-        ],
-        "",
-    );
-    said.ok() && tiers::hand_in_base(Path::new(said.out.trim())) == Ok(Base::Staged)
+    let at = Path::new(repo);
+    at.is_dir()
+        && layout::common_dir(at).is_some_and(|c| tiers::hand_in_base(&c) == Ok(Base::Staged))
 }
 
 /// The first push to main of `cmd` from a staged clone, the shell standing in `standing` ("" where the event named none).
