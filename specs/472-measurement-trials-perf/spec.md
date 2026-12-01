@@ -68,7 +68,7 @@ T645 itself; the other seven categories' tasks (features 467, 468, 469, 470, 471
 
 - **SC-003** (FR-004): this feature's `tasks.md` holds no open box, and `make speckit-todo` no longer lists 472.
 
-- **SC-004** (FR-005): each task of this category filed after 2026-12-01 has its box in this feature's `tasks.md`, and 462 is
+- **SC-004** (FR-005): each task of this category filed after 462 T645's move has its box in this feature's `tasks.md`, and 462 is
   closed once its kept tasks (the ten `[bugfix]` tasks and 462 T645) have landed.
 
 ## Review history
