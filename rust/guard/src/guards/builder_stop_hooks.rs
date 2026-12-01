@@ -31,12 +31,12 @@ use std::time::Duration;
 use serde_json::Value;
 
 use crate::guards::context_cap_hooks::CONTEXT_CAP_TOKENS;
-use crate::guards::event_log_hooks::common_git_dir;
 use crate::guards::finished_run_hooks::runs::Procs;
 use crate::guards::set_down_hooks::builder_brief;
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::context::{context, own_transcript};
 use crate::shared::escape::{escape_or_refuse, Escape};
+use crate::shared::layout;
 use crate::shared::log::fire;
 use crate::shared::session::Session;
 use crate::shared::state::field;
@@ -288,7 +288,10 @@ fn spec_dir(tree: &Path, feature: &str) -> Option<PathBuf> {
 fn started_and_open(tree: &Path, dir: &Path, task: &str) -> bool {
     let name = dir.file_name().and_then(|n| n.to_str()).unwrap_or("");
     // a start and its `make task-unstart` read as no start (451 T359)
-    let starts = crate::shared::speckit::marks::starts_text(&common_git_dir(tree));
+    // the common directory from the layout resolver (463 T015): a worktree's `.git` is a file, so none is joined onto the tree
+    let starts = layout::common_dir(tree)
+        .map(|c| crate::shared::speckit::marks::starts_text(&c))
+        .unwrap_or_default();
     let started = starts
         .lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())

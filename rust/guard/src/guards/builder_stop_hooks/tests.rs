@@ -537,3 +537,68 @@ fn the_hook_records_the_background_rule() {
         assert_eq!(!answers.is_empty(), held, "{said}");
     }
 }
+
+/// 463 T015 (FR-008): in the develop branch layout the session's tree is the coordinator's worktree `<checkout>/.worktrees/coordinator`,
+/// whose `.git` is a FILE naming its git directory, and the task's start is in the checkout's common `.git/task-starts.jsonl`, read
+/// through the layout resolver; the builder's own tree is another worktree beside it. Its stop is held as a clone's is.
+#[test]
+fn the_new_layout_s_coordinator_tree_and_common_dir_are_read() {
+    let dir = TempDir::new("guard-builder-stop-layout");
+    let main = dir.path().join("m");
+    let common = main.join(".git");
+    let coordinator = main.join(".worktrees/coordinator");
+    let builder = main.join(".worktrees/b1");
+    for (tree, name) in [(&coordinator, "coordinator"), (&builder, "b1")] {
+        put(
+            &common.join(format!("worktrees/{name}/commondir")),
+            "../..\n",
+        );
+        put(
+            &tree.join(".git"),
+            &format!(
+                "gitdir: {}\n",
+                common.join(format!("worktrees/{name}")).display()
+            ),
+        );
+    }
+    put(
+        &common.join("builder-pool.json"),
+        &json!({"trees": [{"tree": coordinator, "feature": "", "tasks": ["coordinator"], "since": ""}]}).to_string(),
+    );
+    put(
+        &common.join("task-starts.jsonl"),
+        "{\"feature\": \"451-x\", \"task\": \"T84\"}\n",
+    );
+    put(
+        &coordinator.join("specs/451-x/tasks.md"),
+        "- [ ] T84 the stop\n",
+    );
+    put(
+        &coordinator.join("dev/switches.json"),
+        "{\"review-tier\": {\"state\": \"builder\"}}\n",
+    );
+    let session = dir.path().join("p/sess.jsonl");
+    put(&session, "");
+    let own = dir.path().join("p/sess/subagents/agent-a1.jsonl");
+    put(&own, "");
+    put(
+        &own.with_extension("meta.json"),
+        &json!({"agentType": "general-purpose", "description": "451 T84: the stop", "spawnDepth": 1}).to_string(),
+    );
+    let input = json!({"hook_event_name": "SubagentStop", "agent_id": "a1", "agent_type": "general-purpose",
+                       "cwd": builder, "transcript_path": session, "last_assistant_message": "done"});
+    let held = |root: &Path, _: &[&str]| {
+        assert_eq!(root, coordinator);
+        (1, NOT_DECIDED.to_owned())
+    };
+    assert!(matches!(
+        judge(&input, &builder, Some(coordinator.clone()), &held),
+        Said::Held(..)
+    ));
+    // no start in the common directory: no stop held
+    put(&common.join("task-starts.jsonl"), "");
+    assert_eq!(
+        judge(&input, &builder, Some(coordinator.clone()), &held),
+        Said::Quiet
+    );
+}

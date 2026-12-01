@@ -42,6 +42,7 @@ use crate::protocol::{Answer, Event, Guard};
 use crate::shared::builder_brief::{self, Marker, JOBS_MAX, KINDS};
 use crate::shared::builder_pool::{self, Tree};
 use crate::shared::escape::enough;
+use crate::shared::layout;
 use crate::shared::log;
 use crate::shared::session::Session;
 use crate::shared::state::field;
@@ -234,14 +235,18 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         .input
         .get("tool_input")
         .map_or("", |t| field(t, "prompt"));
-    // no read of any registry for a dispatch that names no clone's tree and no marker
-    if !prompt.contains(".clones/")
-        && !prompt.contains(builder_brief::MARKER)
-        && !prompt.contains(builder_brief::STOP)
+    // no read of any registry for a dispatch that names no pool tree's directory and no marker: a pool tree stands under the
+    // resolver's `.clones/` today and `.worktrees/` in the develop branch layout (463 T015, FR-008: a prompt naming only
+    // `.worktrees/` passed unread before it)
+    let tree_dir = [layout::CLONES, layout::WORKTREES]
+        .iter()
+        .any(|d| prompt.contains(&format!("{d}/")));
+    if !tree_dir && !prompt.contains(builder_brief::MARKER) && !prompt.contains(builder_brief::STOP)
     {
         return Vec::new();
     }
-    let pool = builder_pool::pools(&session.main().join(".clones"));
+    // every registry from the resolver's main checkout: the checkout's own (the new layout's) first, then each clone's (463 T004)
+    let pool = builder_pool::pools(&session.main().join(layout::CLONES));
     let said = verdict(&event.input, &pool);
     if let Said::Escaped(why) = &said {
         log::fire(

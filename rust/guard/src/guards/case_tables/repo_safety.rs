@@ -53,6 +53,32 @@ pub(super) fn cases() -> Vec<Case> {
             cmd("git -C /diagram/.clones/x push origin :refs/heads/backup/x"),
             "ok",
         ),
+        // 463 T015 (FR-008): the same from a tree of the develop branch layout, `<checkout>/.worktrees/<role>`
+        (
+            "an ordinary push, the new layout",
+            cmd("git -C /diagram/.worktrees/coordinator push origin HEAD:main"),
+            "ok",
+        ),
+        (
+            "the backup push, the new layout",
+            cmd("git -C /diagram/.worktrees/b1 push origin HEAD:refs/heads/backup/x"),
+            "ok",
+        ),
+        (
+            "the backup delete, the new layout",
+            cmd("git -C /diagram/.worktrees/b1 push origin --delete backup/x"),
+            "ok",
+        ),
+        (
+            "a force push, the new layout",
+            cmd("git -C /diagram/.worktrees/coordinator push --force origin develop"),
+            "blocked",
+        ),
+        (
+            "a pull with --rebase, the new layout",
+            cmd("git -C /diagram/.worktrees/b1 pull --rebase origin develop"),
+            "blocked",
+        ),
         // the seventh mention-versus-invocation case: a message ABOUT the rule
         (
             "a commit message quoting the rule",

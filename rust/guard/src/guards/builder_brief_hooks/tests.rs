@@ -315,3 +315,74 @@ fn the_guard_reads_the_clones_pools_answers_and_logs() {
     // a dispatch naming neither is answered before any registry is read
     assert!(run("Summarize docs/usage.md").is_empty() && run("").is_empty());
 }
+
+/// 463 T015 (FR-008), RED FIRST: in the develop branch layout a pool tree is `<checkout>/.worktrees/<role>` and the registry is the
+/// checkout's own `.git/builder-pool.json`, the coordinator's tree a worktree whose `.git` is a file. A dispatch naming such a tree
+/// with no marker is held as a clone's is; the old prefilter read only a prompt naming `.clones/`, so it passed unread.
+#[test]
+fn the_new_layout_s_pool_trees_are_read_and_held() {
+    crate::shared::log::quiet();
+    let dir = crate::shared::tempdir::TempDir::new("builder-brief-layout");
+    let main = dir.join("m");
+    let common = main.join(".git");
+    let coordinator = main.join(".worktrees/coordinator");
+    let tree = main.join(".worktrees/b1");
+    std::fs::create_dir_all(common.join("worktrees/coordinator")).unwrap();
+    std::fs::create_dir_all(&coordinator).unwrap();
+    std::fs::write(
+        coordinator.join(".git"),
+        format!(
+            "gitdir: {}\n",
+            common.join("worktrees/coordinator").display()
+        ),
+    )
+    .unwrap();
+    let entry = |at: &PathBuf, holder: &str, tasks: &[&str]| Tree {
+        tree: at.clone(),
+        feature: holder.to_owned(),
+        tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
+        since: String::new(),
+    };
+    write(
+        &common,
+        &[
+            entry(
+                &coordinator,
+                "",
+                &[crate::shared::builder_pool::COORDINATOR],
+            ),
+            entry(&tree, "451", &["T334"]),
+        ],
+    )
+    .unwrap();
+    let run = |prompt: &str| {
+        let input = call("general-purpose", prompt);
+        let mut s = Session::from_input(&input);
+        s.main_seam = Some(main.to_string_lossy().into_owned());
+        decide(
+            &Event {
+                name: "PreToolUse".to_owned(),
+                input,
+            },
+            &s,
+        )
+    };
+    let named = format!("Build T334 in {}.", tree.display());
+    assert!(
+        matches!(&run(&named)[..], [Answer::Refuse(t)] if t.contains("make builder-brief T=T334 F=451 KIND="))
+    );
+    let good = Marker {
+        feature: "451".to_owned(),
+        task: "T334".to_owned(),
+        kind: "fix".to_owned(),
+        jobs: 1,
+        tree: tree.clone(),
+    };
+    assert!(run(&format!("{}\n{named}", good.line())).is_empty());
+    // the coordinator's own tree is no builder's: a dispatch naming it is no pool tree's
+    assert!(run(&format!(
+        "Read {}/docs/usage.md and report.",
+        coordinator.display()
+    ))
+    .is_empty());
+}
