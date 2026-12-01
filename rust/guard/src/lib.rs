@@ -69,6 +69,8 @@ pub fn guards() -> Vec<Guard> {
         guards::pool_idle_hooks::GUARD,
         // GUARD_EDIT_OK: feature 461 T129 - adding a guard, the thin coordinator's
         guards::coordinator_hooks::GUARD,
+        // GUARD_EDIT_OK: 467 T32 - adding a guard, the spec agents' own-paths commit
+        guards::spec_commit_hooks::GUARD,
         // last, so no guard reads its rewrite of a commit message (T035 decision (d)): a guard ported later goes before it
         guards::shell_check_hooks::GUARD,
     ]
@@ -313,6 +315,7 @@ mod tests {
         "pool-idle-hooks",
         // GUARD_EDIT_OK: feature 461 T129 - adding a guard, the thin coordinator's
         "coordinator-hooks",
+        "spec-commit-hooks",
         "shell-check-hooks",
     ];
 

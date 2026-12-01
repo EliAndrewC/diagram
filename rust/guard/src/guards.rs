@@ -163,6 +163,8 @@ pub mod scratch_sweep_hooks;
 pub use l7r_shared::guards::set_down_hooks;
 pub mod shell_check_hooks;
 pub mod source_block_hooks;
+// GUARD_EDIT_OK: 467 T32 - adding a guard, the spec agents' own-paths commit
+pub mod spec_commit_hooks;
 pub mod stall_watchdog_hooks;
 pub mod static_runs_hooks;
 pub mod wakeup_hooks;

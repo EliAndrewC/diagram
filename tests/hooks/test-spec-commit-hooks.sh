@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# test-spec-commit-hooks.sh - prove spec-commit-hooks still bites (467 T32): a spec-amend or spec-cycle commit that would carry a
+# path outside its own feature's specs directory - another cycle's staged spec, a code file - is refused, naming the stray path and
+# the commit limited to its own paths; that limited commit, the cycle's ledger, the main session, any other agent and the escape
+# with its reason pass. Red when the guard's refusal is removed: every expect_block then finds no decision.
+set -uo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"
+HOOK="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/spec-commit-hooks.sh"
+pass=0 fail=0
+W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+export GUARD_LOG_DIR="$W/log"
+C="$W/c"
+mkdir -p "$C/specs/467-guard-hook-correctness" "$C/specs/470-other" "$C/rust" "$C/dev"
+for f in specs/467-guard-hook-correctness/spec.md specs/470-other/spec.md rust/a.rs dev/review-ledger.md; do echo base > "$C/$f"; done
+git -C "$C" init -q && git -C "$C" -c user.name=t -c user.email=t@t add -A && git -C "$C" -c user.name=t -c user.email=t@t commit -qm base
+
+run() {  # run <agent type or empty> <command> -> OUT, RC
+  OUT=$(jq -nc --arg a "$1" --arg c "$2" --arg d "$C" \
+    '{hook_event_name: "PreToolUse", tool_name: "Bash", cwd: $d, tool_input: {command: $c}} + (if $a == "" then {} else {agent_type: $a, agent_id: "a1"} end)' \
+    | ( cd "$C" && "$HOOK" pretool 2>&1 )); RC=$?
+}
+expect_block() {  # <what> <agent> <command> <words>
+  run "$2" "$3"
+  if seen OUT -qF -- "$4" && [ "$RC" -ne 0 -o -n "$OUT" ] && seen OUT -q 'BLOCKED'; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected BLOCK naming '$4' ($1), got rc=$RC: $OUT"; fi
+}
+expect_allow() {  # <what> <agent> <command>
+  run "$2" "$3"
+  if [ "$RC" -eq 0 ] && ! seen OUT -q 'BLOCKED'; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected ALLOW ($1), got rc=$RC: $OUT"; fi
+}
+
+# --- two cycles' specs staged side by side
+echo changed > "$C/specs/467-guard-hook-correctness/spec.md"; echo changed > "$C/specs/470-other/spec.md"
+git -C "$C" add -A
+expect_block 'the other cycle swept in' spec-amend "git -C $C commit -m '467: the amendment'" 'specs/470-other/spec.md'
+expect_block 'the limited commit named' spec-amend "git -C $C commit -m '467: the amendment'" '-- specs/467-guard-hook-correctness/'
+expect_block 'spec-cycle too' spec-cycle "git -C $C commit -m '467 T32: aligned'" 'specs/470-other/spec.md'
+expect_block 'the escape bare' spec-amend "SPEC_COMMIT_OK= git -C $C commit -m '467: x'" 'SPEC_COMMIT_OK'
+expect_allow 'the limited commit' spec-amend "git -C $C commit -m '467: the amendment' -- specs/467-guard-hook-correctness/"
+expect_allow 'the escape' spec-amend "SPEC_COMMIT_OK=\"the GM asked\" git -C $C commit -m '467: x'"
+expect_allow 'the main session' '' "git -C $C commit -m '467: x'"
+expect_allow 'another agent' general-purpose "git -C $C commit -m '467: x'"
+expect_allow 'a read' spec-amend "git -C $C log --grep commit"
+# --- the ledger is the cycle's, a code file nobody's
+git -C "$C" restore --staged specs/470-other/spec.md
+echo changed > "$C/dev/review-ledger.md"; git -C "$C" add dev/review-ledger.md
+expect_allow 'the cycle and its ledger' spec-cycle "git -C $C commit -m '467 T32: aligned'"
+expect_block 'spec-amend has no ledger' spec-amend "git -C $C commit -m '467: x'" 'dev/review-ledger.md'
+echo changed > "$C/rust/a.rs"; git -C "$C" add rust/a.rs
+expect_block 'a code file' spec-cycle "cd $C && git commit -m '467 T32: aligned'" 'rust/a.rs'
+seen_log=$(cat "$W"/log/* 2>/dev/null)
+seen seen_log -q '"outside-own-feature"' && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a refusal is not in the guard log"; }
+
+echo "spec-commit-hooks: $pass passed, $fail failed"
+[ "$fail" -eq 0 ]

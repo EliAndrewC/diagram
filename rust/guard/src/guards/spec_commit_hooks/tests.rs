@@ -1,0 +1,255 @@
+//! The decider over a real repository (`tests/hooks/test-spec-commit-hooks.sh`, replayed through the shim, is the verdict).
+// GUARD_EDIT_OK: 467 T32 - the spec-commit guard's tests
+
+use std::path::Path;
+
+use serde_json::{json, Value};
+
+use super::{commits, feature_of, judge, strays, Commit, GUARD};
+use crate::protocol::{Answer, Event};
+use crate::shared::session::Session;
+use crate::shared::tool::ask;
+
+fn git(dir: &str, args: &[&str]) {
+    let all: Vec<&str> = [
+        "-C",
+        dir,
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@t",
+        "-c",
+        "commit.gpgsign=false",
+    ]
+    .into_iter()
+    .chain(args.iter().copied())
+    .collect();
+    assert!(ask(Path::new("/"), "git", &all, "").ok(), "git {args:?}");
+}
+
+/// A clone with two features' specs and a code file, committed clean.
+fn repo(tag: &str) -> crate::shared::tempdir::Held<String> {
+    crate::shared::log::quiet();
+    let d = crate::shared::tempdir::TempDir::new(&format!("guard-spec-commit-{tag}"));
+    for dir in [
+        "specs/467-guard-hook-correctness",
+        "specs/470-other",
+        "rust",
+        "dev",
+    ] {
+        std::fs::create_dir_all(d.join(dir)).unwrap();
+    }
+    let at = d.canonicalize().unwrap().to_string_lossy().into_owned();
+    for f in [
+        "specs/467-guard-hook-correctness/spec.md",
+        "specs/470-other/spec.md",
+        "rust/a.rs",
+        "dev/review-ledger.md",
+    ] {
+        std::fs::write(d.join(f), "base\n").unwrap();
+    }
+    git(&at, &["init", "-q", "-b", "main"]);
+    git(&at, &["add", "."]);
+    git(&at, &["commit", "-q", "-m", "one"]);
+    d.hold(at)
+}
+
+fn touch(at: &str, rel: &str) {
+    std::fs::write(Path::new(at).join(rel), "changed\n").unwrap();
+}
+
+fn run_as(agent: &str, cmd: &str, at: &str) -> Vec<Answer> {
+    let mut input = json!({"tool_input": {"command": cmd}, "cwd": at});
+    if !agent.is_empty() {
+        input["agent_type"] = Value::from(agent);
+        input["agent_id"] = Value::from("a1");
+    }
+    let e = Event {
+        name: "PreToolUse".to_owned(),
+        input,
+    };
+    judge(&e, &Session::from_input(&e.input), at)
+}
+
+fn refused(got: &[Answer], words: &str) -> bool {
+    matches!(got, [Answer::Refuse(t)] if t.contains(words))
+}
+
+#[test]
+fn a_spec_amend_commit_sweeping_another_features_staged_file_is_refused() {
+    let r = repo("sweep");
+    let at = r.as_str();
+    touch(at, "specs/467-guard-hook-correctness/spec.md");
+    touch(at, "specs/470-other/spec.md");
+    git(
+        at,
+        &[
+            "add",
+            "specs/467-guard-hook-correctness/spec.md",
+            "specs/470-other/spec.md",
+        ],
+    );
+    let cmd = format!("git -C {at} commit -m \"467: the amendment\"");
+    let got = run_as("spec-amend", &cmd, at);
+    assert!(refused(&got, "specs/470-other/spec.md"), "{got:?}");
+    let limits = refused(&got, "-- specs/467-guard-hook-correctness/");
+    assert!(limits, "{got:?}");
+    assert!(refused(&got, "restore --staged"), "{got:?}");
+    // the limited commit it names passes, and so does a commit of its own file alone
+    let limited =
+        format!("git -C {at} commit -m '467: the amendment' -- specs/467-guard-hook-correctness/");
+    assert!(run_as("spec-amend", &limited, at).is_empty());
+    git(at, &["restore", "--staged", "specs/470-other/spec.md"]);
+    assert!(run_as("spec-amend", &cmd, at).is_empty());
+}
+
+#[test]
+fn a_staged_code_file_is_refused_and_the_cycle_may_commit_the_ledger() {
+    let r = repo("code");
+    let at = r.as_str();
+    touch(at, "specs/467-guard-hook-correctness/tasks.md");
+    touch(at, "dev/review-ledger.md");
+    touch(at, "rust/a.rs");
+    git(at, &["add", "."]);
+    let cmd = format!("cd {at} && git commit -m \"467 T32: the task line aligned\"");
+    let got = run_as("spec-cycle", &cmd, at);
+    let code_only = refused(&got, "rust/a.rs") && !refused(&got, "  dev/review-ledger.md");
+    assert!(code_only, "{got:?}");
+    let names_ledger = refused(&got, "dev/review-ledger.md");
+    assert!(names_ledger, "the limited commit names the ledger: {got:?}");
+    // spec-amend has no ledger of its own
+    assert!(refused(
+        &run_as("spec-amend", &cmd, at),
+        "  dev/review-ledger.md"
+    ));
+    // a pathspec outside the feature is refused even with nothing else staged
+    let outside = format!("git -C {at} commit -m '467: x' -- rust/a.rs");
+    assert!(refused(&run_as("spec-amend", &outside, at), "rust/a.rs"));
+}
+
+#[test]
+fn other_sessions_and_agents_and_the_escape_pass() {
+    let r = repo("others");
+    let at = r.as_str();
+    touch(at, "rust/a.rs");
+    git(at, &["add", "rust/a.rs"]);
+    let cmd = format!("git -C {at} commit -m '467: x'");
+    assert!(run_as("", &cmd, at).is_empty(), "the main session");
+    assert!(run_as("general-purpose", &cmd, at).is_empty(), "a builder");
+    assert!(run_as(
+        "spec-amend",
+        &format!("SPEC_COMMIT_OK=\"the GM asked\" {cmd}"),
+        at
+    )
+    .is_empty());
+    assert!(refused(
+        &run_as("spec-amend", &format!("SPEC_COMMIT_OK= {cmd}"), at),
+        "SPEC_COMMIT_OK"
+    ));
+    // a mention of commit in a message or a read is no commit
+    assert!(run_as("spec-amend", &format!("git -C {at} log --grep commit"), at).is_empty());
+    assert!(run_as("spec-amend", "echo git commit", at).is_empty());
+}
+
+#[test]
+fn with_no_message_the_one_feature_the_paths_name_is_the_agents() {
+    let r = repo("nomsg");
+    let at = r.as_str();
+    touch(at, "specs/467-guard-hook-correctness/spec.md");
+    git(at, &["add", "-A"]);
+    assert!(run_as(
+        "spec-amend",
+        &format!("git -C {at} commit -F /dev/null"),
+        at
+    )
+    .is_empty());
+    touch(at, "specs/470-other/spec.md");
+    git(at, &["add", "-A"]);
+    let got = run_as(
+        "spec-amend",
+        &format!("git -C {at} commit -F /dev/null"),
+        at,
+    );
+    assert!(refused(&got, "No feature"), "{got:?}");
+    // -a carries the tracked changes too
+    let r2 = repo("all");
+    let at2 = r2.as_str();
+    touch(at2, "rust/a.rs");
+    assert!(run_as(
+        "spec-amend",
+        &format!("git -C {at2} commit -m '467: x'"),
+        at2
+    )
+    .is_empty());
+    assert!(refused(
+        &run_as(
+            "spec-amend",
+            &format!("git -C {at2} commit -am '467: x'"),
+            at2
+        ),
+        "rust/a.rs"
+    ));
+}
+
+#[test]
+fn the_parts_read_as_git_spells_them() {
+    assert_eq!(feature_of("467: x").as_deref(), Some("467"));
+    assert_eq!(feature_of("467 T32: x").as_deref(), Some("467"));
+    assert_eq!(feature_of("4677x"), None);
+    assert_eq!(feature_of("fix: x"), None);
+    let c = commits(
+        "cd /a && git -C b commit -m'467: y' -- specs/x; git status",
+        "/w",
+    );
+    assert_eq!(
+        c,
+        vec![Commit {
+            repo: "/a/b".to_owned(),
+            message: Some("467: y".to_owned()),
+            args: vec![
+                "-m'467: y'".replace('\'', ""),
+                "--".into(),
+                "specs/x".into()
+            ],
+        }]
+    );
+    assert_eq!(
+        commits("git commit --message=\"470: z\"", "/w")[0]
+            .message
+            .as_deref(),
+        Some("470: z")
+    );
+    assert_eq!(
+        commits("git commit -am '470: z'", "/w")[0]
+            .message
+            .as_deref(),
+        Some("470: z")
+    );
+    assert_eq!(
+        commits("timeout 9 git commit -qm 'a b'", "/w")[0]
+            .message
+            .as_deref(),
+        Some("a b")
+    );
+    assert!(
+        super::pathspecs(&["-am".into(), "470: z".into(), "--author".into(), "x".into()])
+            .is_empty()
+    );
+    assert!(
+        !super::short_flag(&["-mall".into()], "--all", 'a')
+            && super::short_flag(&["-qa".into()], "--all", 'a')
+    );
+    let paths: Vec<String> = [
+        "specs/467-a/spec.md",
+        "specs/4670-b/x",
+        "specs/467",
+        "dev/review-ledger.md",
+    ]
+    .map(str::to_owned)
+    .to_vec();
+    assert_eq!(
+        strays(&paths, Some("467"), &["dev/review-ledger.md"]),
+        vec!["specs/4670-b/x", "specs/467"]
+    );
+    assert_eq!(GUARD.name, "spec-commit-hooks");
+}

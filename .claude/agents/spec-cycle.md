@@ -92,8 +92,8 @@ already know you need in ONE message.
      spec now states otherwise - Edit the line to match, in the spec's words, its id, box and tags untouched; where nothing it names
      changed, leave it. Never tick a box.
    - Commit what you changed, your files only: `git -C <CLONE> add specs/<feature dir>/tasks.md dev/review-ledger.md` (those you
-     changed) and `git -C <CLONE> commit -m "<FEATURE> <TASK>: the task line aligned to the amendment, its ledger rows"`. Nothing
-     changed, no commit. Never push, land, rebase or amend.
+     changed) and `git -C <CLONE> commit -m "<FEATURE> <TASK>: the task line aligned to the amendment, its ledger rows" -- <the same paths>`,
+     the pathspec keeping another cycle's staged files out of it (467 T32, `spec_commit_hooks.rs`). Nothing changed, no commit. Never push, land, rebase or amend.
 6. **Return ONE line** and stop, nothing before or after it:
 
 ```

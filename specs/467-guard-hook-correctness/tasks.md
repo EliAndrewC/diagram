@@ -82,3 +82,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T41 tree/bind.rs reads no array-element or += assignment of a name as one: D=/s/y; D=/s/z; D[0]=<mirror>/x; touch $D/f from /tmp writes the mirror's x/f in bash (D[0] is D), but the walk binds D to /s/y and /s/z only (ASSIGN in tree.rs matches NAME= alone), so the mirror write passes; found by 467 T20, which reads D[0]= and D+= inside a brace group (flat's assigns_in) but not bare; red first on the bare shape
       research: rendering
+- [ ] T42 spec-cycle commits dev/review-ledger.md whole: two cycles side by side in one clone each append rows to the one working-tree ledger, so a cycle's pathspec commit of it still carries the other's uncommitted rows (rust/guard/src/guards/spec_commit_hooks.rs allows the ledger to spec-cycle; .claude/agents/spec-cycle.md step 5) - stage only its own hunks, or give each cycle its own ledger file merged at landing
+      research: rendering

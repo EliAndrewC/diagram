@@ -31,7 +31,7 @@ Everything you read, run and write is in the CLONE the dispatch names, never in 
    - A new feature's first spec carries its `**Approved**:` and `**Affects**:` lines as the dispatch gives them; without them, stop and report that they are missing.
    - House style: hyphens only, American spellings, "domain", gender-neutral office-holders.
 3. Run, in the clone (`cd <clone> && ...` in the one command), `make stale-terms F=<feature>` where a value changed, and the spec lint, `scripts/gates/l7r-gate.sh check spec-lint --delta .`; fix what they name in your own text.
-4. Commit in the clone, your files only: `git -C <clone> add specs/<feature>/spec.md` (or `plan.md`), then `git -C <clone> commit -m "<feature>: <the amendment in a line>"`. Never push, land, rebase or amend.
+4. Commit in the clone, your files only: `git -C <clone> add specs/<feature>/spec.md` (or `plan.md`), then `git -C <clone> commit -m "<feature>: <the amendment in a line>" -- specs/<feature dir>/`: the pathspec commits your own paths alone, since another spec cycle in the clone may have staged its files at the same moment (467 T32; `spec_commit_hooks.rs` refuses a commit carrying a path outside them). Never push, land, rebase or amend.
 5. Report (below) and stop.
 
 ## Apply a verdict (each later dispatch)
