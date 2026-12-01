@@ -622,7 +622,7 @@ rust/gate/crates/record/src/record/apply_edits/tests/ (1): rounds.rs
 rust/gate/crates/record/src/record/merge_answers/ (1): tests.rs
 rust/gate/crates/record/src/record/reserve/ (1): tests.rs
 rust/gate/crates/record/src/record/sources/ (1): tests.rs
-rust/gate/crates/research/src/ (1): tools.rs
+rust/gate/crates/research/src (1): tools.rs
 rust/gate/crates/reviews/src/ (1): reviews.rs
 rust/gate/crates/reviews/src/reviews/ (6): checkpoint.rs ledger_passes.rs owed.rs prereq.rs snapshot.rs tests.rs
 rust/gate/crates/reviews/src/reviews/checkpoint/ (1): tests.rs
