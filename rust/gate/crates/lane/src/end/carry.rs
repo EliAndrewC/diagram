@@ -16,6 +16,14 @@
 //! of it that stopped - carrying it would bring that back), a setting other than `staged` (no `staging` to carry onto), no
 //! `staging`, a merge that stops in conflict (its paths named), or past the tries. A decision: the easier route, no done line
 //! written - the commit reaches `staging` as `make file-staged`'s filings do, so no landing ticks the batch's tasks for it.
+//!
+//! EVERY BATCH'S END, NOT ONLY THE VERB'S (464 T175, [`at_end`]): lane-45's fix-up r84 (e0c5c5af22) arrived on its ref, the
+//! session's direct route carried `develop` - which never held it - to main, and the batch ended with every change on main (the
+//! snapshot run's ALREADY ON MAIN, 464 T77), its ref deleted: the fix-up reached neither `staging` nor main, and its two lint errors
+//! charged 464 T169/T170 at lane-47. So the runner's end of a batch (`fixup::ended`) carries the fix-up the same way, wherever
+//! `origin/main` lacks its delta ([`held`]: the delta merged onto main changes nothing) - a fix-up the batch's own push landed is held
+//! there and said nothing of. A DECISION: carry, not hold the batch open (the task line's other route) - holding waits on a fix-up
+//! whose changes main already took by a route that will never bring it, where the carry is the road `make lane-end` already runs.
 
 use std::path::Path;
 
@@ -49,6 +57,39 @@ fn short(sha: &str) -> &str {
     &sha[..sha.len().min(10)]
 }
 
+/// Whether `rev` holds the fix-up `commit`'s delta: merged onto `rev` against the commit's parent, it changes nothing.
+fn held(clone: &Path, rev: &str, commit: &str) -> bool {
+    let base = format!("--merge-base={commit}^");
+    let (rc, out) = git(clone, &["merge-tree", "--write-tree", &base, rev, commit]);
+    let tree = git(clone, &["rev-parse", &format!("{rev}^{{tree}}")]).1;
+    rc == Some(0) && out.lines().next().map(str::trim) == Some(tree.trim())
+}
+
+/// THE RUNNER'S END OF BATCH `id` (the module's doc, 464 T175), its `lines` read before its ref is deleted: where `origin/main`
+/// holds a change of the batch and lacks its fix-up's delta, the fix-up carried or kept as [`carried`] does - the words of the
+/// `owed` line to write, "" where no fix-up arrived, main holds it, or main holds none of the batch's changes. A DECISION: a batch
+/// that landed nothing (every change ejected, a hold, a stop) carries nothing - its fix-up fixed changes that are not on main,
+/// and those that come back carry their own share in their next batch, as an ejected change's fix-up always went.
+pub(crate) fn at_end(common: &Path, lines: &[serde_json::Value], id: &str) -> String {
+    let Some(fix) = of_ended(common, lines, id) else {
+        return String::new();
+    };
+    let clone = l7r_shared::tiers::clone_of(common);
+    let changes: Vec<String> = lines
+        .iter()
+        .filter(|x| x["event"] == "batch")
+        .flat_map(|x| x["changes"].as_array().cloned().unwrap_or_default())
+        .filter_map(|c| c.as_str().map(str::to_owned))
+        .collect();
+    let landed = l7r_gate_task::builder_done::held_by(&clone, "origin/main", &changes);
+    if landed.is_empty() || held(&clone, "origin/main", &fix.commit) {
+        return String::new();
+    }
+    let how = "by the lane's runner with its fix-up not on origin/main (its changes there by another route, 464 T175)";
+    let words = carry(common, &clone, &fix, id, how);
+    format!("lane: batch {id} ended{words}")
+}
+
 /// Batch `id`'s fix-up among `lines`, carried or kept, ended on the ruling `trigger`: the words the `owed` line adds, "" where no
 /// fix-up arrived. Called before the batch's ref is deleted.
 pub(super) fn carried(
@@ -61,12 +102,18 @@ pub(super) fn carried(
         return String::new();
     };
     let clone = l7r_shared::tiers::clone_of(common);
+    let how = format!("by make lane-end on the round arbiter's ruling {trigger}");
+    carry(common, &clone, &fix, id, &how)
+}
+
+/// The fix-up `fix` of batch `id`, ended `how`, carried onto `staging` or kept: the words the `owed` line adds.
+fn carry(common: &Path, clone: &Path, fix: &Ended, id: &str, how: &str) -> String {
     let why = if fix.dropped {
         "a run of the batch dropped it".to_owned()
     } else if l7r_shared::tiers::hand_in_base(common) != Ok(Base::Staged) {
         "hand-in-base is not staged".to_owned()
     } else {
-        match onto(&clone, &fix, id, trigger, &|| ()) {
+        match onto(clone, fix, id, how, &|| ()) {
             Ok(to) => {
                 return format!(
                     "; its fix-up {} ({}) carried onto staging as {}",
@@ -79,7 +126,7 @@ pub(super) fn carried(
         }
     };
     let kept = format!("{KEPT}{id}");
-    let _ = git(&clone, &["update-ref", &kept, &fix.commit]);
+    let _ = git(clone, &["update-ref", &kept, &fix.commit]);
     format!(
         "; its fix-up {} ({}) is kept at {kept}, not carried: {why} - carry it onto staging by hand, then make file-staged",
         fix.repair,
@@ -87,18 +134,18 @@ pub(super) fn carried(
     )
 }
 
-/// The fix-up's delta committed on `staging`'s tip and `staging` moved there: the new tip, or why not. `between` runs after each
-/// commit and before its swap (a test's other hand-in, a lost swap's stand-in; a no-op in use).
+/// The fix-up's delta committed on `staging`'s tip and `staging` moved there, the batch ended `how`: the new tip, or why not.
+/// `between` runs after each commit and before its swap (a test's other hand-in, a lost swap's stand-in; a no-op in use).
 fn onto(
     clone: &Path,
     fix: &Ended,
     id: &str,
-    trigger: &str,
+    how: &str,
     between: &dyn Fn(),
 ) -> Result<String, String> {
     let subject = git(clone, &["log", "-1", "--format=%s", &fix.commit]).1;
     let message = format!(
-        "lane-end: batch {id}'s fix-up {} ({}) carried onto staging - {}\n\nThe batch ended by make lane-end on the round arbiter's ruling {trigger}; its fix-up's delta alone, against the batch as carried (464 T69).\n",
+        "lane-end: batch {id}'s fix-up {} ({}) carried onto staging - {}\n\nThe batch ended {how}; its fix-up's delta alone, against the batch as carried (464 T69).\n",
         fix.repair,
         short(&fix.commit),
         subject.trim()

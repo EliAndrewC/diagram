@@ -175,7 +175,7 @@ fn write(common: &Path, b: &log::Batch, reason: &str, trigger: &str) -> Result<S
     Ok(words)
 }
 
-mod carry;
+pub(crate) mod carry;
 
 #[cfg(test)]
 mod tests;

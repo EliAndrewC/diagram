@@ -282,8 +282,18 @@ pub(super) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> {
     super::again(l, b, &left).map(|()| true)
 }
 
-/// The batch's end: its ref deleted, where it had one.
+/// The batch's end: its fix-up, where one arrived and `origin/main` lacks its delta, carried onto `staging` or kept, said on one
+/// `owed` line (464 T175, `crate::end::carry::at_end`: lane-45's r84 dropped with the ref) - then its ref deleted, where it had one.
 pub(super) fn ended(l: &Lane, id: &str) {
+    let lines = log::batches(&log::read(l.common))
+        .into_iter()
+        .rev()
+        .find(|b| b.id == id)
+        .map_or(Vec::new(), |b| b.lines);
+    let words = crate::end::carry::at_end(l.common, &lines, id);
+    if !words.is_empty() {
+        let _ = l.append("owed", &json!({"batch": id, "line": words}));
+    }
     let _ = git(l.common, &["update-ref", "-d", &format!("{REF}{id}")]);
 }
 
