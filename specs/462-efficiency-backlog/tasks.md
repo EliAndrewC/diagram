@@ -262,3 +262,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T628 [bugfix] 462 T626's file-staged leaves uncommitted the plan.md section make task-add itself writes (2026-12-01: 358 T15 and 462 T627's plan sections left behind, filed by hand with FILES=), so every filing needs a second file-staged; file-staged takes the plan sections task-add wrote this session as the session's own
       research: rendering
+- [ ] T629 [bugfix] builders hand in spec-lint reds that only push-checks finds: 358 T05 left 3 and 358 T01 left 11 unlabeled figures in specs/358-*/research.md (2026-12-01), each stalling a lane batch's first pass (462 T627). make builder-checks runs spec-lint --delta on the spec files the hand-in touches (seconds, not lint - the GM's no-lint ruling stands), its findings named before the hand-in
+      research: rendering
