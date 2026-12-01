@@ -56,3 +56,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T34 [bugfix] spec-fidelity, dispatched by tier-cycle on lane-71's fix-up check, ended its own turn on its own background work ('I'll wait for the background task's completion notification.', 306 s in), sending an interim notice with no verdict - the trigger of 468 T26's lost reply; a reviewer with nothing else to do waits on its own runs in its turn (timeout 170 tail --pid, as builders do, 464 T86) - .claude/agents/spec-fidelity.md
       research: rendering
+- [ ] T36 [bugfix] make builder-done's one commit swept a background make task-add's uncommitted write in the same tree into a task's hand-in (463 T90's hand-in 4f5877ceb4 carried a duplicate T103, 2026-12-01): builder-done commits only the paths the task changed and its own records, never a tasks.md or plan.md task line it did not write; a stray write is named in the hand-in's output and left out
+      research: rendering
