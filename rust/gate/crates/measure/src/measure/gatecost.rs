@@ -13,21 +13,19 @@ use super::{json_files, median, reply};
 
 const RECENT: usize = 25;
 
-/// What this tree's log and the mirror's hold, a run named once. A checkout under `.clones/` also reads the mirror above it.
+/// What this tree's log and the mirror's hold, a run named once. The mirror is the main checkout the layout resolver names
+/// (`record::repo::mirror_of`, 463 T055): the directory above a clone's `.clones/` today, the checkout itself in the develop branch
+/// layout, where every tree's log is the checkout's one store and so is read once.
 fn runs(root: &Path, target: &str, scope: Option<&str>, cache: Option<&str>) -> Vec<Value> {
-    let top = root.display().to_string();
-    let mirror = top.split("/.clones/").next().unwrap_or(&top).to_owned();
+    let mirror = l7r_gate_core::record::repo::mirror_of(root);
     let mut seen: BTreeMap<String, Value> = BTreeMap::new();
-    let tops = if mirror == top {
-        vec![top]
-    } else {
-        vec![top, mirror]
-    };
-    for tree in tops {
-        for path in json_files(&l7r_shared::records::log_dir(
-            Path::new(&tree),
-            l7r_shared::records::RUN,
-        )) {
+    let mut logs = vec![l7r_shared::records::log_dir(root, l7r_shared::records::RUN)];
+    let theirs = l7r_shared::records::log_dir(&mirror, l7r_shared::records::RUN);
+    if !l7r_shared::speckit::marks::same_tree(&logs[0], &theirs) {
+        logs.push(theirs);
+    }
+    for log in logs {
+        for path in json_files(&log) {
             let Ok(rec) =
                 serde_json::from_str::<Value>(&std::fs::read_to_string(&path).unwrap_or_default())
             else {

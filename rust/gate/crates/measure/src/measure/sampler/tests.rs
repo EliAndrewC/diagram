@@ -588,4 +588,74 @@ fn the_door_takes_the_first_start_and_the_real_re_run_says_why_it_failed() {
     );
 }
 
+/// A tree of the develop branch layout (463 T055): `<checkout>/.git` the common directory holding the registry, whose coordinator's tree
+/// is `<checkout>/.worktrees/coordinator`, and `<checkout>/.worktrees/<role>` a tree whose `.git` is a FILE naming its git directory,
+/// whose `commondir` is `../..`. No git repository: the files alone say where everything is.
+fn layout_world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
+    let dir = TempDir::new(&format!("sampler-layout-{tag}"));
+    let checkout = dir.join("diagram");
+    let common = checkout.join(".git");
+    for role in ["b1", builder_pool::COORDINATOR] {
+        let gitdir = common.join("worktrees").join(role);
+        put(&gitdir.join("commondir"), "../..\n");
+        put(
+            &checkout.join(".worktrees").join(role).join(".git"),
+            &format!("gitdir: {}\n", gitdir.display()),
+        );
+    }
+    builder_pool::write(
+        &common,
+        &[Tree {
+            tree: checkout.join(".worktrees").join(builder_pool::COORDINATOR),
+            feature: String::new(),
+            tasks: words(&[builder_pool::COORDINATOR]),
+            since: "2026-12-01T12:00:00Z".to_owned(),
+        }],
+    )
+    .unwrap();
+    let common = std::fs::canonicalize(&common).unwrap();
+    (dir, checkout, common)
+}
+
+/// RED FIRST (463 T055): the door asked git for the common directory, and git refuses a tree its files alone describe; it now reads them
+/// (`layout::common_dir`), so a layout tree's sampler is the checkout's one.
+#[test]
+fn a_layout_tree_s_door_finds_the_checkout_s_common_directory() {
+    let (_dir, checkout, common) = layout_world("door");
+    let found = cli(&words(&["status"]), &checkout.join(".worktrees/b1"));
+    assert_eq!(found.code, 0, "{}", found.stderr);
+    let samples = common.join(DIR).join(FILE);
+    assert!(
+        found
+            .stderr
+            .contains(&format!("{} holds 0 lines", samples.display())),
+        "{}",
+        found.stderr
+    );
+}
+
+/// The ceiling is the builders' count the coordinator's tree records (463 T055): its switch record's home, in both shapes.
+#[test]
+fn the_ceiling_is_the_count_the_switch_record_s_home_holds() {
+    let (_dir, checkout, common) = layout_world("ceiling");
+    let record = |home: &Path, count: &str| {
+        let body = json!({l7r_shared::tiers::BUILDER_COUNT: {"state": count}}).to_string();
+        put(&home.join(l7r_shared::switches::FILE), &body);
+    };
+    record(
+        &checkout.join(".worktrees").join(builder_pool::COORDINATOR),
+        "3",
+    );
+    let (_w, mut env) = world("ceiling");
+    env.ceiling = None;
+    env.common.clone_from(&common);
+    assert_eq!(env.ceiling(), 3);
+    // today's shape: the clone holding the common directory is the home
+    let repo = l7r_gate_core::ci::fixtures::repo("sampler-ceiling");
+    let root = repo.to_path_buf();
+    record(&root, "2");
+    env.common = root.join(".git");
+    assert_eq!(env.ceiling(), 2);
+}
+
 mod contention;

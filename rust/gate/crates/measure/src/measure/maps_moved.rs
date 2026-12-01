@@ -13,7 +13,8 @@
 //! HEAD'S DRAWING IS THE MIRROR'S: no tree keeps a drawing per commit, and drawing HEAD again means building HEAD's engines in a detached
 //! worktree (a cold render-sync - the engines built in a new target directory, every live map drawn, the index and the site - took
 //! 171 s, measured by T222). But `render-sync` draws every live map in the mirror
-//! (the clone's `..` of `.clones/`) at the mirror's HEAD after each landing, so its drawing of a map IS HEAD's wherever HEAD's inputs for that
+//! (the main checkout the layout resolver names, `record::repo::mirror_of`: the directory above a clone's `.clones/` today, the checkout
+//! holding `.worktrees/` in the develop branch layout, 463 T055) at the mirror's HEAD after each landing, so its drawing of a map IS HEAD's wherever HEAD's inputs for that
 //! map are the mirror's: the engines' sources (the whole of `rust/`, compared as git trees - a key broader than the engine only makes a
 //! miss), the map's spec, and each file its engine reported reading (the mirror's read table), compared as git objects; the mirror's tracked
 //! files its HEAD's; and the mirror's entry current (`is_current`, read-only, no engine built). Anything else is NOT COMPARED with its
@@ -159,7 +160,7 @@ fn whole_tree(clone: &Path, main: &Path) -> Option<String> {
     }
     let Some(theirs) = line(main, &["rev-parse", "HEAD:rust"]) else {
         return Some(format!(
-            "no mirror at {} holds HEAD's drawing (a clone's mirror is the directory above its .clones/)",
+            "no mirror at {} holds HEAD's drawing (the mirror is the main checkout: the directory above a clone's .clones/, or the one holding a tree's .worktrees/)",
             main.display()
         ));
     };

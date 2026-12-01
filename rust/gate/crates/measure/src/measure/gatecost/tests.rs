@@ -92,6 +92,48 @@ fn a_clone_reads_the_mirror_above_it_a_run_counted_once_and_only_the_last_25() {
     assert_eq!(class_count(&clone, "done", None, None), 25);
 }
 
+/// `tree` a worktree whose git directory is `<common>/worktrees/<role>`: its `.git` a FILE, never a directory (463 T055).
+fn worktree(tree: &Path, common: &Path, role: &str) {
+    let gitdir = common.join("worktrees").join(role);
+    std::fs::create_dir_all(&gitdir).unwrap();
+    std::fs::write(gitdir.join("commondir"), "../..\n").unwrap();
+    std::fs::create_dir_all(tree).unwrap();
+    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gitdir.display())).unwrap();
+}
+
+/// 463 T055: the mirror is the layout resolver's main checkout. A builder's tree beside a clone reads its clone's store and the mirror's;
+/// a tree of the develop branch layout (`<checkout>/.worktrees/<role>`) reads the checkout's one store, each run once.
+#[test]
+fn a_tree_of_either_layout_reads_its_store_and_the_main_checkout_s() {
+    let main = crate::checks::scratch("gatecost-layouts");
+    let row =
+        |s: i64, utc: &str| json!({"target": "done", "result": "green", "seconds": s, "utc": utc});
+    put(&main, "m.json", &row(10, "2026-01-01"));
+    let clone = main.join(".clones/c");
+    put(&clone, "c.json", &row(20, "2026-01-02"));
+    let beside = main.join(".clones/c-b1");
+    worktree(&beside, &clone.join(".git"), "c-b1");
+    assert_eq!(class_count(&beside, "done", None, None), 2);
+    assert_eq!(median_seconds(&beside, "done", None, None), Some(15));
+    // the develop branch layout: the coordinator's tree in the registry, every tree under `.worktrees/`
+    let common = main.join(".git");
+    let coordinator = main.join(".worktrees/coordinator");
+    worktree(&coordinator, &common, "coordinator");
+    worktree(&main.join(".worktrees/b1"), &common, "b1");
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: coordinator,
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: "2026-12-01T12:00:00Z".to_owned(),
+    };
+    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
+    assert_eq!(
+        class_count(&main.join(".worktrees/b1"), "done", None, None),
+        1
+    );
+    assert_eq!(class_count(&main, "done", None, None), 1);
+}
+
 fn ask(root: &Path, words: &[&str]) -> String {
     let owned: Vec<String> = words.iter().map(|s| (*s).to_owned()).collect();
     cli(&owned, root).stdout

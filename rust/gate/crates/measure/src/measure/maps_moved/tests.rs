@@ -204,6 +204,44 @@ fn a_drawing_the_same_as_the_mirrors_is_unchanged() {
     }
 }
 
+/// 463 T055: in the develop branch layout every tree is a worktree under the checkout's `.worktrees/` (its `.git` a FILE) and the mirror
+/// is the checkout itself, the registry naming the coordinator's tree: a tree there compares against the checkout's drawing.
+#[test]
+fn a_tree_of_the_develop_branch_layout_compares_against_the_checkout() {
+    let (_tmp, main, _clone) = trees("mm-layout");
+    for role in ["coordinator", "b1"] {
+        git(
+            &main,
+            &[
+                "worktree",
+                "add",
+                "-q",
+                "--detach",
+                &format!(".worktrees/{role}"),
+            ],
+        );
+    }
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: main.join(".worktrees/coordinator"),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: "2026-12-01T12:00:00Z".to_owned(),
+    };
+    l7r_shared::builder_pool::write(&main.join(".git"), &[entry]).unwrap();
+    let tree = main.join(".worktrees/b1");
+    hamlet(&main, "hamlets/sawada", "{\"board\": 0}");
+    hamlet(&tree, "hamlets/sawada", "{\"board\": 0}");
+    assert_eq!(
+        only(&tree, "sawada"),
+        "unchanged against HEAD: pool/hamlets/sawada\n"
+    );
+    hamlet(&tree, "hamlets/sawada", "{\"board\": 76.4}");
+    assert_eq!(
+        only(&tree, "sawada"),
+        "moved against HEAD: pool/hamlets/sawada (sawada.driver.json)\n"
+    );
+}
+
 /// Every way of not knowing says so: it never reads as unchanged.
 #[test]
 fn what_it_cannot_tell_is_not_compared_never_unchanged() {

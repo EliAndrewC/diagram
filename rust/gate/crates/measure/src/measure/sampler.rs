@@ -149,11 +149,12 @@ impl Env {
         }
     }
 
-    /// The builders' ceiling (461 T231): the count the tiers record for this clone (`make builders-set`).
+    /// The builders' ceiling (461 T231): the count the tiers record (`make builders-set`) in the switch record's home - the clone
+    /// today, the coordinator's tree in the develop branch layout (463 T055, the layout resolver's answer).
     fn ceiling(&self) -> usize {
         self.ceiling.unwrap_or_else(|| {
-            let clone = l7r_shared::tiers::clone_of(&self.common);
-            l7r_shared::builder_queue::recorded(Some(&clone), l7r_shared::builder_queue::BUILDERS)
+            let home = l7r_shared::layout::Layout::from_common(&self.common).switch_home();
+            l7r_shared::builder_queue::recorded(Some(&home), l7r_shared::builder_queue::BUILDERS)
         })
     }
 
@@ -654,8 +655,8 @@ fn verb(args: &[String], env: &Env) -> Reply {
     }
 }
 
-/// `l7r-gate measure sampler <args>` from `cwd`: the clone is `--common <dir>`'s, else the one `cwd` is in; `--first <secs>` is a
-/// re-run's first start.
+/// `l7r-gate measure sampler <args>` from `cwd`: the clone is `--common <dir>`'s, else the one `cwd` is in, read from the files by the
+/// layout resolver and no git asked (463 T055: git refused a tree its files alone describe); `--first <secs>` is a re-run's first start.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     let flag = |name: &str| {
@@ -665,7 +666,7 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
     };
     let Some(common) = flag("--common")
         .map(PathBuf::from)
-        .or_else(|| l7r_shared::speckit::marks::places(cwd).map(|(common, _)| common))
+        .or_else(|| l7r_shared::layout::common_dir(cwd))
     else {
         return reply("sampler: not in a git repository\n".to_owned(), 2);
     };
