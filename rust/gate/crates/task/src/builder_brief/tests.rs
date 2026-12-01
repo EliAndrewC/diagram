@@ -44,6 +44,8 @@ fn env(dir: &Path) -> Env {
         knobs: String::new(),
         sched: String::new(),
         tools: dir.join("tools"),
+        cgroup: dir.join("cgroup"),
+        proc: dir.join("proc"),
     }
 }
 

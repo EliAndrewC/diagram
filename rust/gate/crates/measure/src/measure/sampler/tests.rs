@@ -107,6 +107,7 @@ fn a_sample_reads_the_cgroup_and_proc_and_leaves_out_what_its_file_does_not_give
             "utc": "2026-11-26T12:00:00Z", "anon": 2_147_483_648_u64, "cur": 8_589_934_592_u64, "peak": 9_663_676_416_u64,
             "max": 10_737_418_240_u64, "mem_some_us": 4_000_000, "mem_full_us": 1_000_000, "cpu_some_us": 7_000_000,
             "load1": 15.74, "cores": 22, "oom_kill": 3, "rustc": 2, "held": ["451 T274", "451 T1,T2"],
+            "pid_top": [{"comm": "rustc", "procs": 2, "threads": 2}, {"comm": "cargo", "procs": 1, "threads": 1}],
             "host": {"cpu_some": [8.95, 9.13, 8.84]}, "own": {"mem_full": [0.0, 0.0, 0.0]}
         })
     );
@@ -119,7 +120,7 @@ fn a_sample_reads_the_cgroup_and_proc_and_leaves_out_what_its_file_does_not_give
     let keys: Vec<&String> = bare.as_object().unwrap().keys().collect();
     assert_eq!(
         keys,
-        ["utc", "anon", "cur", "peak", "load1", "cores", "oom_kill", "rustc", "held"]
+        ["utc", "anon", "cur", "peak", "load1", "cores", "oom_kill", "rustc", "held", "pid_top"]
     );
     assert_eq!(bare["held"], json!([]));
 }
@@ -659,3 +660,4 @@ fn the_ceiling_is_the_count_the_switch_record_s_home_holds() {
 }
 
 mod contention;
+mod pids;

@@ -61,6 +61,10 @@ pub(crate) struct Env {
     pub tools: PathBuf,
     /// `SCHED_OK`: the ground on which `make builder-brief` departs from the scheduling policy's pick (461 T82, FR-011).
     pub sched: String,
+    /// The container's cgroup directory (`/sys/fs/cgroup`), whose process slots a new tree's handout reads (463 T108).
+    pub cgroup: PathBuf,
+    /// `/proc`, whose command names the process slots' refusal names (463 T108).
+    pub proc: PathBuf,
 }
 
 impl Env {
@@ -110,6 +114,8 @@ impl Env {
             develop,
             knobs,
             sched: var("SCHED_OK"),
+            cgroup: PathBuf::from("/sys/fs/cgroup"),
+            proc: PathBuf::from("/proc"),
             tools: PathBuf::from(or(
                 "L7R_TOOLS_DIR",
                 &format!("{}/.cache/l7r-tools", var("HOME")),

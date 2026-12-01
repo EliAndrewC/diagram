@@ -39,6 +39,7 @@ pub mod log;
 pub mod make;
 pub mod once;
 pub mod parked;
+pub mod pids;
 pub mod plan_text;
 pub mod protocol;
 pub mod py_text;

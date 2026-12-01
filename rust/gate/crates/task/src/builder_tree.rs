@@ -528,6 +528,10 @@ fn take(
     if let Some(answer) = settled::settled(p, &trees, tasks, feature, env) {
         return answer;
     }
+    // a tree the tasks already hold is handed back above; a new one waits out a full process table (463 T108)
+    if let Some(refusal) = pids::refusal(env) {
+        return refusal;
+    }
     let mut notes = freed_landed(p, &mut trees, env);
     let mut blocked = false;
     for i in 0..trees.len() {
@@ -824,6 +828,7 @@ mod env;
 pub(crate) mod keep;
 mod large;
 mod park;
+mod pids;
 mod pushed;
 mod settled;
 mod standing;

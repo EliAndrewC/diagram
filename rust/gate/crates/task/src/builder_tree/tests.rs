@@ -37,6 +37,8 @@ pub(crate) fn env(dir: &Path) -> Env {
         knobs: String::new(),
         sched: String::new(),
         tools: dir.join("tools"),
+        cgroup: dir.join("cgroup"),
+        proc: dir.join("proc"),
     }
 }
 
@@ -731,6 +733,7 @@ mod filed;
 mod lane;
 mod layout;
 mod park;
+mod pids;
 mod repair;
 
 /// 461 T155: a batch's fix-up is handed out AT the batch's ref (`take ... at=<ref>`) - a cold tree and a warm one alike - and

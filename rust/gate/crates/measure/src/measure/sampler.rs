@@ -322,7 +322,8 @@ fn now() -> u64 {
 /// ONE SAMPLE at `secs`: anonymous memory (`anon`, the in-use figure here: shmem and unreclaimable slab are zero, the rest of
 /// `cur` is page cache, which is given back), `memory.current`, `memory.peak` and `memory.max` in bytes, the memory and CPU
 /// stall totals in microseconds, the one-minute load and the cores, the OOM kills, the `rustc` processes, who holds each
-/// held pool tree, and the largest process outside the builds (`top`, `top_rss`, `top_pid`, `top_args`: [`largest`]). A figure its file does not give is left out (`max` where the limit is `max`, `cpu_some_us` where
+/// held pool tree, the largest process outside the builds (`top`, `top_rss`, `top_pid`, `top_args`: [`largest`]), and the process
+/// slots - `pids` (`pids.current`, `pids.max`) and `pid_top`, the command names holding the most threads (463 T108). A figure its file does not give is left out (`max` where the limit is `max`, `cpu_some_us` where
 /// `/proc/pressure/cpu` is not there).
 #[must_use]
 pub fn sample(env: &Env, secs: u64) -> Value {
@@ -359,6 +360,25 @@ pub fn sample(env: &Env, secs: u64) -> Value {
         if !top.args.is_empty() {
             fields.insert("top_args".to_owned(), Value::from(top.args));
         }
+    }
+    // the process slots and the names holding them (463 T108): at 2026-12-01 17:24Z the container reached its pids.max of 2048
+    // and nothing said what filled it
+    if let (Some(slots), Some(fields)) = (l7r_shared::pids::read(&env.cgroup), row.as_object_mut())
+    {
+        let mut pids = serde_json::Map::new();
+        pids.insert("current".to_owned(), Value::from(slots.current));
+        if let Some(max) = slots.max {
+            pids.insert("max".to_owned(), Value::from(max));
+        }
+        fields.insert("pids".to_owned(), Value::Object(pids));
+    }
+    let names = l7r_shared::pids::top(&env.proc, l7r_shared::pids::TOP);
+    if let (false, Some(fields)) = (names.is_empty(), row.as_object_mut()) {
+        let names: Vec<Value> = names
+            .into_iter()
+            .map(|n| json!({"comm": n.comm, "procs": n.procs, "threads": n.threads}))
+            .collect();
+        fields.insert("pid_top".to_owned(), Value::from(names));
     }
     let (host, own) = others::psi(&env.proc, &env.cgroup);
     // the row's fields (`json!` with braces builds an object), taken without a branch no row reaches

@@ -21,6 +21,7 @@ fn calm(at: u64) -> Seen {
         held: 3,
         slot: Some(0.5),
         mem: Some((2.6, 10.0)),
+        pids: None,
     }
 }
 
@@ -131,6 +132,7 @@ fn a_row_is_read_for_its_host_and_its_busy_others() {
             held: 0,
             slot: None,
             mem: None,
+            pids: None,
         }
     );
     assert_eq!(
@@ -142,6 +144,7 @@ fn a_row_is_read_for_its_host_and_its_busy_others() {
             held: 0,
             slot: None,
             mem: None,
+            pids: None,
         }
     );
 }
@@ -555,3 +558,5 @@ fn a_row_s_shared_cap_is_read_in_gib_and_a_step_on_it_records_its_figures() {
     let rec = builder_auto::record(&common).unwrap();
     assert_eq!(rec["figures"]["shared"]["used"], 10_522_669_875_u64);
 }
+
+mod pids;
