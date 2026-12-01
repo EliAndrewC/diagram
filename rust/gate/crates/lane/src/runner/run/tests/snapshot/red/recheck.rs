@@ -64,7 +64,7 @@ fn lane55(tag: &str, phase: &str, fixed: bool) -> (World, String, String, String
 fn by_file(tag: &str, said: &str) -> (World, String) {
     let w = world(tag);
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
-    put(&w.clone, "Makefile", &format!("{makefile}{RECHECK}"));
+    put(&w.clone, "Makefile", &format!("{makefile}{RECHECK}{SAID}"));
     put(&w.clone, "rust/Cargo.toml", "[workspace]\n");
     put(
         &w.clone,
@@ -229,4 +229,44 @@ fn a_file_no_test_reaches_green_on_staging_s_tip_owes_no_fix_up() {
     assert!(repairs::read(&w.common).is_empty());
     let asked = std::fs::read_to_string(w.common.join("rechecked")).unwrap();
     assert_eq!(asked, "STEP=cover CRATE=rust/two\n");
+}
+
+/// The gate's red `cover-run` of the crate `rust/two`, a failing test under coverage (465 T22's f97).
+const COVER_RUN: &str = concat!(
+    r#"{"ev":"Phase","src":"rust","step":"cover-run","t0":"@T@","t1":"@T@","code":1,"clone":"@TREE@","crates":["rust/two"]}"#,
+    "\n"
+);
+
+/// The landing's output ahead of its checks, outside its first pass: the common directory's `said` file where there is one, printed
+/// by a prerequisite.
+const SAID: &str = concat!(
+    "ifndef L7R_LAND_FIRST_PASS\nland: said\nendif\nsaid:\n\t",
+    r#"@c=$$(git rev-parse --git-common-dir); if [ -f "$$c/said" ]; then cat "$$c/said"; fi"#,
+    "\n"
+);
+
+/// 465 T22's f97: the recorded shape of a failing test under coverage (461-13, lane-27, lane-50) - its crate's `cover-run` beside its
+/// file's `test` - is one `cover` run over the crate; green there, no repair is owed.
+#[test]
+fn a_failing_test_under_coverage_green_on_staging_s_tip_drops_its_repair() {
+    let (w, _) = by_file("lane-recheck-test-cover", "");
+    std::fs::remove_file(w.common.join("refuse-T02")).unwrap();
+    let said = "thread 'a::t' panicked at two/src/a.rs:1:1:\nred\n";
+    std::fs::write(w.common.join("said"), said).unwrap();
+    std::fs::write(w.common.join("phase-T02"), COVER_RUN).unwrap();
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let rechecks = of(&w, "recheck");
+    assert_eq!(rechecks.len(), 1, "{rechecks:?}");
+    let units = rechecks[0]["units"].as_array().unwrap().clone();
+    assert!(units.contains(&json!("rust/two cover-run")), "{units:?}");
+    assert!(
+        units.contains(&json!("rust/two/src/a.rs test")),
+        "{units:?}"
+    );
+    assert_eq!(rechecks[0]["crates"], json!(["rust/two"]));
+    let asked = std::fs::read_to_string(w.common.join("rechecked")).unwrap();
+    assert_eq!(asked, "STEP=cover CRATE=rust/two\n");
+    assert!(of(&w, "eject").is_empty(), "{:?}", of(&w, "eject"));
+    assert!(repairs::read(&w.common).is_empty());
 }

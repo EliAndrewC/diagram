@@ -12,9 +12,11 @@
 //!   several-crate unit cut short (`(+<k> more)`); `staging`'s tip is not the snapshot (else it holds nothing newer); and the
 //!   batch has not re-checked at that tip already. That is one run for each `staging` tip the batch meets, not one a batch: every
 //!   ejection's revert lands on `staging` too and moves its tip, so a batch runs at most one more re-check than it has ejections.
-//!   Any other red (a build, a hook suite, a guard message, a
-//!   first-pass row, a review finding, units of two steps) goes on as before: the label is the algorithmically easier route, the
-//!   units naming a crate being the ones a crate-scoped run answers. WHY 465 T22: lane-57's tier review (f94) found a cover or
+//!   Units of `test` beside `cover` ones are one `cover` run over all their paths (465 T22's f97: a test failing under coverage
+//!   turns its crate's cover red, so the snapshot tier records it as `<crate> cover-run` beside `<file> test`, and `cover` answers
+//!   both). Any other red (a build, a hook suite, a guard message, a first-pass row, a review finding, `lint` or `format` beside
+//!   another step) goes on as before: the label is the algorithmically easier route, the units naming a crate being the ones a
+//!   crate-scoped run answers. WHY 465 T22: lane-57's tier review (f94) found a cover or
 //!   test red `staging`'s tip had mended still filed the no-op repair T20 exists to stop (r98's candidate).
 //! - COST: one `make rust-recheck` over the failing units' crates alone; a `cover` re-check is that crate family's coverage build
 //!   and run (the heaviest step, the cost a repair's builder would pay anyway in its own gate).
@@ -46,7 +48,10 @@ const STEP_OF: [(&str, &str); 5] = [
 ];
 
 /// The one run's step and the paths of `units` - crates' directories, and the files a `<file> test` or `<file> cover-run` unit
-/// names - where every unit is `<path> ... <step>` of one run's step of [`STEP_OF`] and no unit is cut short.
+/// names - where every unit is `<path> ... <step>` of a run's step of [`STEP_OF`], no unit is cut short, and one run answers them
+/// all: every unit of one step, or `test` units beside `cover` ones, which `cover` answers too (465 T22's f97: a test that fails under
+/// coverage turns its crate's cover red, `rustc/cover.rs`'s `missed`, so the snapshot tier records a failing test as its crate's
+/// `cover-run` beside `<file> test`).
 fn checkable(units: &[String]) -> Option<(String, Vec<String>)> {
     let mut step: Option<&str> = None;
     let mut paths: Vec<String> = Vec::new();
@@ -54,13 +59,15 @@ fn checkable(units: &[String]) -> Option<(String, Vec<String>)> {
         let words: Vec<&str> = u.split_whitespace().collect();
         let (last, dirs) = words.split_last()?;
         let (_, run) = STEP_OF.iter().find(|(s, _)| s == last)?;
-        if dirs.is_empty()
-            || dirs.iter().any(|d| d.starts_with('('))
-            || step.is_some_and(|s| s != *run)
-        {
+        if dirs.is_empty() || dirs.iter().any(|d| d.starts_with('(')) {
             return None;
         }
-        step = Some(run);
+        step = match (step, *run) {
+            (None, r) => Some(r),
+            (Some(s), r) if s == r => Some(s),
+            (Some("test" | "cover"), "test" | "cover") => Some("cover"),
+            _ => return None,
+        };
         for d in dirs {
             if !paths.iter().any(|c| c == d) {
                 paths.push((*d).to_owned());

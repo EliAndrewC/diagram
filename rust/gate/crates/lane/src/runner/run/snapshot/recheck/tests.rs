@@ -46,6 +46,22 @@ fn a_failing_test_s_file_is_the_test_step() {
     assert_eq!(got, Some(("test".to_owned(), want)));
 }
 
+/// 465 T22's f97: the recorded shape of a failing test under coverage - its crate's `cover-run` beside its file's `test` - is one
+/// `cover` run over both, whichever comes first.
+#[test]
+fn a_test_beside_a_cover_run_is_one_cover_step() {
+    let got = checkable(&units(&[
+        "rust/a cover-run",
+        "rust/a/src/t.rs test",
+        "rust/a cover-run",
+    ]));
+    let want = owned(&["rust/a", "rust/a/src/t.rs"]);
+    assert_eq!(got, Some(("cover".to_owned(), want)));
+    let got = checkable(&units(&["rust/b/src/t.rs test", "rust/a cover-build"]));
+    let want = owned(&["rust/b/src/t.rs", "rust/a"]);
+    assert_eq!(got, Some(("cover".to_owned(), want)));
+}
+
 #[test]
 fn other_reds_are_not_checkable() {
     for us in [
@@ -54,7 +70,8 @@ fn other_reds_are_not_checkable() {
         &["a b c (+2 more) lint"],
         &["a b c (+2 more) cover-build"],
         &["a lint", "b test"],
-        &["a cover-run", "b test"],
+        &["a lint", "b cover-run"],
+        &["a test", "b format"],
         &["hooks agent-model-hooks.sh"],
         &["first-pass T01: refused"],
         &[],
