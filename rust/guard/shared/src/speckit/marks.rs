@@ -133,10 +133,12 @@ pub fn gone(common: &Path, mark: &Value) -> bool {
     !matches!(places(tree), Some((c, top)) if same_tree(&top, tree) && same_tree(&c, common))
 }
 
-/// The main worktree's top: the common directory's parent (`<clone>/.git`).
+/// The clone's top, the tree the legacy mark is the mark of: the coordinator's tree, by the layout resolver (463 T010) - today the
+/// common directory's parent (`<clone>/.git`), in the develop branch layout the tree the registry names, never `/diagram`. Its cost:
+/// one read of the pool's registry a call.
 #[must_use]
 pub fn main_top(common: &Path) -> PathBuf {
-    common.parent().unwrap_or(common).to_path_buf()
+    crate::layout::Layout::from_common(common).coordinator()
 }
 
 /// The tree a mark names (`""` for none).

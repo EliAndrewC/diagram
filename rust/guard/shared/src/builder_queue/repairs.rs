@@ -332,7 +332,8 @@ fn done_of(l: &Value) -> Option<(&str, Vec<String>)> {
 /// `trigger`, as `checks::arbiter::rulings_of` reads it, named by its line (the file alone where none holds it) - and the attempt
 /// files of the batch's `stop` line for that trigger (T18's `trip` writes them space-joined), set on `r`.
 fn ruled(r: &mut Repair, common: &Path, lane: &[Value], feature: &str) {
-    let clone = common.parent().unwrap_or(common);
+    // the coordinator's tree, where the ruling is recorded (463 T010): today's clone, in the new layout the registry's entry
+    let clone = crate::layout::Layout::from_common(common).coordinator();
     let file = format!("specs/{feature}/arbiter.jsonl");
     let text = std::fs::read_to_string(clone.join(&file)).unwrap_or_default();
     let trigger = Some(r.attempt.as_str());

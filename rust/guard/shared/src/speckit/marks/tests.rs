@@ -97,6 +97,31 @@ fn each_tree_keeps_its_own_mark() {
     assert!(write(&common, &at, blocked, "x").is_err());
 }
 
+/// 463 T010 (unit G8): the clone's top - the tree the legacy mark is read as, never gone - is the coordinator's tree: today the
+/// common directory's parent, in the develop branch layout the tree the registry names (not `/diagram`, the mirror).
+#[test]
+fn the_clone_s_top_is_the_coordinator_s_tree_in_either_layout() {
+    let d = TempDir::new("guard-marks-layout");
+    let at = d.canonicalize().unwrap();
+    let common = at.join("diagram/.git");
+    std::fs::create_dir_all(&common).unwrap();
+    assert_eq!(super::main_top(&common), at.join("diagram"));
+    let coord = at.join("diagram/.worktrees/coordinator");
+    let entry = crate::builder_pool::Tree {
+        tree: coord.clone(),
+        feature: String::new(),
+        tasks: vec![crate::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::builder_pool::write(&common, &[entry]).unwrap();
+    assert_eq!(super::main_top(&common), coord);
+    // the legacy mark is the coordinator's, and its tree is never gone
+    std::fs::write(common.join(LEGACY), r#"{"feature": "9-x", "task": "T01"}"#).unwrap();
+    let marks = all(&common);
+    assert_eq!(marks[0]["tree"], json!(coord.to_string_lossy()));
+    assert!(!super::gone(&common, &marks[0]));
+}
+
 /// 451 T369 (its red is the task crate's `a_task_started_in_two_trees_keeps_each_tree_s_mark`): a task started in two trees keeps a mark in each - the second start moves no other tree's, a tree's own
 /// next start replaces its own (in the layout of before T369 too), the landing's sweep removes every tree's, and a mark that cannot
 /// be replaced is the start's error.

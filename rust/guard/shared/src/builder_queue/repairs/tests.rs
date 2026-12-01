@@ -237,6 +237,43 @@ fn an_arbiter_s_repair_reads_its_ruling_s_row_and_the_stop_line_s_attempts() {
     );
 }
 
+/// 463 T010 (unit G8): in the develop branch layout the ruling is read in the coordinator's tree the registry names, never the
+/// common directory's parent (`/diagram`, the mirror); today's shape (above) still reads the clone.
+#[test]
+fn an_arbiter_s_ruling_is_read_in_the_coordinator_s_tree_in_the_new_layout() {
+    let dir = TempDir::new("builder-queue-repairs-layout");
+    let checkout = dir.join("diagram");
+    let common = checkout.join(".git");
+    let coord = checkout.join(".worktrees/coordinator");
+    put(
+        &common.join("l7r-lane/repairs.jsonl"),
+        "{\"repair\": \"r1\", \"feature\": \"461-landing-lane\", \"tasks\": [\"T13\"], \"kind\": \"fix\", \"batch\": \"461-3\", \"why\": \"arbiter\", \"units\": [], \"attempt\": \"ask:lane-T13\"}\n",
+    );
+    put(
+        &common.join("l7r-lane/lane.jsonl"),
+        "{\"event\": \"eject\", \"of_batch\": \"461-3\", \"change\": \"aaa\", \"repair\": \"r1\", \"why\": \"arbiter\"}\n",
+    );
+    let entry = Tree {
+        tree: coord.clone(),
+        feature: String::new(),
+        tasks: vec![crate::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::builder_pool::write(&common, &[entry]).unwrap();
+    // a stale copy at the checkout is not the record; the coordinator's is
+    put(
+        &checkout.join("specs/461-landing-lane/arbiter.jsonl"),
+        "{\"trigger\": \"ask:other\"}\n",
+    );
+    put(
+        &coord.join("specs/461-landing-lane/arbiter.jsonl"),
+        "{\"trigger\": \"ask:lane-T13\"}\n",
+    );
+    let r = &open(&common)[0];
+    assert_eq!(r.clone, coord.display().to_string());
+    assert_eq!(r.ruling, "specs/461-landing-lane/arbiter.jsonl line 1");
+}
+
 #[test]
 fn in_flight_is_passed_over_and_an_integrate_entry_is_briefed_as_a_fix() {
     let (dir, common) = world("offer");
