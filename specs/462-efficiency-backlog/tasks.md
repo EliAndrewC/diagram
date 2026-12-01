@@ -268,3 +268,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T638 [bugfix] flaky lane tests from a git spawn failing under load: l7r_gate_core::ci::fixtures::git (rust/gate/crates/core/src/ci/fixtures.rs:19) unwraps Command::output(), which returned Os code 14 'Bad address' (EFAULT) in snapshot::red::tests::a_revert_whose_diff_stops_falls_back_to_the_ejected_commit_s_revert_and_else_names_both, 1 of 16 whole-crate runs at 4 copies at once (2026-12-01, T635's stress loop); measure the spawn error's cause and retry a transient spawn in the fixture
       research: rendering
+- [ ] T642 make task-time books a usage soft-cap stop as its own category: the soft cap stopped every dispatch 2026-12-01 ~12:22Z to ~13:12Z (the GM raised it to 80%), and the hand-ins and the owed lane-66 fix-up check that waited across it count today as ordinary blocking. The cap hook's stop and the cap's raise are recorded as events, and the window between them is booked 'waiting on the soft cap', apart like 'Waiting on the GM'
+      research: rendering
