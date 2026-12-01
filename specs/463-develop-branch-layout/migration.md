@@ -258,3 +258,38 @@ files; each hit line read by field):
   by D8 it is parked at step 12, its role moved to `/diagram/.worktrees/pages` (S5, S6, step 7).
 - No queue clone (`<clone>-<n>`) stands (observed 2026-12-01, method: `ls -d /diagram/.clones/*/`: the session clone, its 10
   pool and role trees, the two clones above).
+
+## Owed by steps 7 and 8 - the remote and the credential every tree pushes with (463 T88)
+
+Written before either step's section, so the step that writes its tasks finds them; each is a line of that step's list.
+
+**Step 8's precondition list gains: `/diagram`'s origin is GitHub over HTTPS.** In the new layout every tree is a worktree of
+`/diagram`'s repository and reads its one config, so `sync-with-main.sh` and `land-tooling.sh` (which fetch, pull and push
+`origin` by name, and read `refs/remotes/origin/*`) work from a tree only while that remote reaches GitHub. The check, run at the
+cutover before the pause: `test "$(git -C /diagram ls-remote --get-url origin)" = https://github.com/EliAndrewC/diagram`. It
+asks the URL after the `url.<base>.insteadOf` rewrites, so the GM's SSH remote passes in the container, whose environment
+(`~/.claude/settings.json`) rewrites `ssh://git@github.com/` and `git@github.com:` to `https://github.com/`. Observed
+2026-12-01 (method: `git -C /diagram remote get-url origin`, `ls-remote --get-url origin`, `config remote.origin.url`):
+`https://github.com/EliAndrewC/diagram` all three, so the check passes today and nothing is set now. Where it fails, the cutover
+stops there: a GitHub SSH form is the GM's own remote (his ruling of 2026-10-03, recorded at `ensure_github_origin` in
+`sync-with-main.sh`: the mirror's origin is never re-pointed) and is named to him; any other URL (a local mirror path) is wrong
+for every user, and the cutover sets `git -C /diagram remote set-url origin https://github.com/EliAndrewC/diagram`, says so, and
+runs the check again. Not chosen: fetching and pushing by URL in the two scripts. Their dozen `origin` fetches, pulls and pushes (the backup's
+`--prune` and `--force-with-lease` among them) would each need a refspec writing `refs/remotes/origin/*`, which the guards, the
+lane and `refuse_unrelated_history` read; a fetch by URL with no refspec leaves those stale. The precondition is one line and changes no script.
+
+**Step 7's tree-making gains: each tree it makes gets the credential file, mode 600.** A bare `git push` - the backup push, a
+session's own - authenticates through the container's credential helper (`~/.claude/settings.json`, outside this repository), which
+reads only `$(git rev-parse --absolute-git-dir)/github-credentials`: in a worktree `/diagram/.git/worktrees/<name>`, never the
+common directory. `scripts/git-askpass-token.sh` falls back to the common directory's file (463 T86), but that serves only a push
+made through `GIT_ASKPASS`, and `builder_tree/credentials.rs` copies from the common directory, which holds no file until step 8.
+So step 7 copies it into every tree it makes (the coordinator's, the pool's, the role trees), from the one file standing then:
+
+    src=/diagram/.clones/diagram-backlog/.git/github-credentials
+    dst="$(git -C <tree> rev-parse --absolute-git-dir)/github-credentials"
+    [ -s "$src" ] && [ ! -f "$dst" ] && install -m 600 "$src" "$dst"
+
+Its text is never read, printed or logged, and a `.git` path is never `git add`ed. Tried 2026-12-01 on a scratch repository
+with a dummy file: the worktree's `git credential fill` answered from the copy, mode 600. Changing the helper to read the common
+directory too was not chosen: it is the user's own configuration, not this repository's. From step 8 on, `/diagram/.git` holds
+the file (T86's line above) and the pool's own copy covers the trees made after.
