@@ -37,6 +37,14 @@
 //!   ten under 13.0 s, the longest, `rust/mode_a`, 82.7 s; the limitation accepted and the alternatives priced in
 //!   `dev/audits/builder-prewarm.md`). Do not bring the kill back to shorten that wait: a failed link costs its builder a
 //!   from-nothing rebuild (`stale.rs` heals it once), and the wait is bounded by one crate.
+//! - BUT ITS SLOT GOES BACK, AND A HUNG BUILD IS KILLED (470 T18). One crate's build is not always bounded: on 2026-12-01 a
+//!   pre-warm's cargo of `rust/guard` (in `diagram-backlog-t270`) sat 5h36m in one build, holding one of the two build slots,
+//!   so every other tree's checks queued for the one left, until the session killed it. So the moment it would yield - a real run
+//!   in its tree, no slot spare, its ceiling - it lets its slot go and the build finishes without one (a build nobody waits on is
+//!   the one to run unslotted; most are a few seconds). And a build still running at `L7R_PREWARM_HUNG` (fifteen minutes,
+//!   eleven times the longest crate measured) is taken for hung: its process group is killed, its line says so (code 137), and
+//!   the pre-warm starts nothing more. A link that kill leaves mixed is the one case `stale.rs` heals, once, at the builder's next
+//!   build - the cost the rule above prices, paid only after fifteen minutes of a build that was not building.
 //! - IT NEVER FAILS ANYTHING: nothing waits on it, it exits 0 whatever cargo said (a crate that does not build is the builder's own
 //!   run's to report), one pre-warm a tree at a time (`prewarm.lock` in the target directory), and it stops at its ceiling.
 //!   `L7R_PREWARM=0` is no pre-warm.
@@ -68,6 +76,13 @@ const LINT: &str = "L7R_PREWARM_LINT";
 /// THE CEILING (GUESS, a knob: `L7R_PREWARM_CEILING` seconds): fifteen minutes, the build slot's own ceiling - past the 4.6 to 5.7
 /// minutes a builder reads before its first edit, so a pre-warm nobody cut short is never left running under a tree for long.
 const CEILING_S: u64 = 900;
+/// The seconds one build of a crate may run before it is taken for hung and killed (470 T18).
+const HUNG: &str = "L7R_PREWARM_HUNG";
+/// THE HUNG BOUND (GUESS, a knob: `L7R_PREWARM_HUNG` seconds): fifteen minutes, eleven times the longest crate pre-warmed on
+/// 2026-11-26 (`rust/mode_a`, 82.7 s) and the slot's own ceiling. A build still running past it is no build: on 2026-12-01 a
+/// pre-warm's cargo of `rust/guard` (in `diagram-backlog-t270`) sat 5h36m in one crate, holding a build slot and the tree's
+/// `prewarm.lock` (the next handout's pre-warm started nothing) until the session killed it.
+const HUNG_S: u64 = 900;
 /// How often it looks whether its cargo is done, and for a spare slot before it starts a crate (GUESS: the slot's and the run lock's
 /// own half second).
 const POLL: Duration = Duration::from_millis(500);
@@ -81,21 +96,26 @@ pub(super) struct Knobs {
     /// The seconds it waits its turn on the tree's `prewarm.lock`: a lock just let go can read held for a moment more (a child
     /// another thread is starting holds a copy of the open file until its exec, as `slot.rs` says of a slot).
     pub(super) lock_s: f64,
+    /// How long one build may run before it is taken for hung and killed (`L7R_PREWARM_HUNG`, 470 T18).
+    pub(super) hung: Duration,
 }
 
 impl Knobs {
     /// The knobs of a run: the ceiling from `L7R_PREWARM_CEILING` where it names whole seconds.
     pub(super) fn of(world: &World) -> Self {
-        let ceiling = world
-            .root
-            .opt(CEILING)
-            .and_then(|v| v.trim().parse().ok())
-            .unwrap_or(CEILING_S);
+        let secs = |knob: &str, default: u64| {
+            world
+                .root
+                .opt(knob)
+                .and_then(|v| v.trim().parse().ok())
+                .unwrap_or(default)
+        };
         Self {
             poll: POLL,
-            ceiling: Duration::from_secs(ceiling),
+            ceiling: Duration::from_secs(secs(CEILING, CEILING_S)),
             proc_root: PathBuf::from("/proc"),
             lock_s: 1.0,
+            hung: Duration::from_secs(secs(HUNG, HUNG_S)),
         }
     }
 }
@@ -105,6 +125,22 @@ impl Knobs {
 struct End {
     code: i32,
     past: Option<Duration>,
+    /// Its build slot was given back the moment it would yield, the build going on without it (470 T18).
+    gave: bool,
+    /// It ran past the hung bound and was killed (470 T18).
+    hung: bool,
+}
+
+/// The code a killed build's `Phase` line carries: a shell's for SIGKILL.
+const KILLED: i32 = 137;
+
+/// SIGKILL to cargo's own process group (it is its group's leader), so the rustc under it goes too.
+fn kill_group(child: &std::process::Child) {
+    let group = format!("-{}", child.id());
+    let _ = Command::new("kill")
+        .args(["-s", "KILL", "--", &group])
+        .stderr(Stdio::null())
+        .status();
 }
 
 /// One build the pre-warm asks of a crate: its test build, or one pass of its lint (its words).
@@ -172,7 +208,7 @@ fn build(
     job: Job,
     told: &Told,
     knobs: &Knobs,
-    hold: Option<slot::Hold>,
+    mut hold: Option<slot::Hold>,
     until: Instant,
 ) -> End {
     let (mut words, after) = job.words(manifest);
@@ -185,6 +221,9 @@ fn build(
     env.insert(slot::MARK.to_owned(), "1".to_owned());
     let began = SystemTime::now();
     let mut asked: Option<Instant> = None;
+    let mut gave = false;
+    let mut hung = false;
+    let start = Instant::now();
     let (code, count) = told.keeping(STEP, || {
         let started = Command::new(&world.cargo)
             .current_dir(&*world.root)
@@ -215,6 +254,14 @@ fn build(
                     && (real_run(world, knobs) || crowded(world) || Instant::now() >= until)
                 {
                     asked = Some(Instant::now());
+                    // the build goes on, but a compile somebody waits for has the slot (470 T18)
+                    gave = hold.take().is_some();
+                }
+                if start.elapsed() >= knobs.hung {
+                    kill_group(&child);
+                    let _ = child.wait();
+                    hung = true;
+                    break KILLED;
                 }
                 std::thread::sleep(knobs.poll);
             },
@@ -228,6 +275,8 @@ fn build(
     End {
         code,
         past: asked.map(|at| at.elapsed()),
+        gave,
+        hung,
     }
 }
 
@@ -251,12 +300,34 @@ fn said(stdout: String, code: i32) -> Reply {
 }
 
 /// The line a build of `name`'s crate ends with: warm, with its seconds, or the exit cargo gave.
-fn said_of(name: &str, job: Job, words: &[String], end: &End, took: Duration) -> String {
+fn said_of(
+    name: &str,
+    job: Job,
+    words: &[String],
+    end: &End,
+    took: Duration,
+    hung: Duration,
+) -> String {
     let secs = took.as_secs_f64();
+    if end.hung {
+        let what = match job {
+            Job::Test => "its test build".to_owned(),
+            Job::Lint(_) => format!("its lint pass {}", words[2..].join(" ")),
+        };
+        return format!(
+            "prewarm: {name} - {what} ran past {} s ({HUNG}) and was killed; a link it leaves mixed is healed by the builder's next build\n",
+            hung.as_secs()
+        );
+    }
+    let gave = if end.gave {
+        ", its build slot given back"
+    } else {
+        ""
+    };
     // what the loop's head then does - ends the pre-warm, or waits for a spare slot - it does after this crate, never during it
     let past = end.past.map_or_else(String::new, |p| {
         format!(
-            ", {:.1} s of it finishing after a run started, no slot was spare or the ceiling passed",
+            ", {:.1} s of it finishing after a run started, no slot was spare or the ceiling passed{gave}",
             p.as_secs_f64()
         )
     });
@@ -345,8 +416,24 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
         let told = job.told(world, &manifest, &kept);
         let end = build(world, &manifest, job, &told, knobs, hold, until);
         todo.pop_front();
-        let line = said_of(&shown(world, &manifest), job, &words, &end, began.elapsed());
+        let line = said_of(
+            &shown(world, &manifest),
+            job,
+            &words,
+            &end,
+            began.elapsed(),
+            knobs.hung,
+        );
         out.push_str(&line);
+        if end.hung {
+            // a build that hangs says the tree's build is wrong: nothing more is started on it
+            let _ = writeln!(
+                out,
+                "prewarm: a build hung - {}",
+                left(&todo, "not built", "not run")
+            );
+            break;
+        }
         if matches!(job, Job::Lint(_)) && end.code != 0 {
             // a red pass is the lint's last, as in the lint itself (`lint::linted`)
             todo.retain(|(m, j)| *m != manifest || *j == Job::Test);

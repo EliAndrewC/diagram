@@ -42,3 +42,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T19 [bugfix] a queue line's waits=T<n> is read as met once T<n> is handed in, not landed: 469 T12 (waits=T10) was offered by make builder-next on 2026-12-01 while 469 T10's repair r114 (00624ffedc) still waited in the lane, though T12's only work was that commit (rust/guard/shared/src/builder_queue.rs) - a waits= on a task whose done commit is not on origin/main keeps the line WAITING, naming the commit
       research: rendering
+- [ ] T20 [measurement] why a pre-warm's cargo test/lint of rust/guard sat 5h36m in one build on 2026-12-01 (diagram-backlog-t270, its slot-tell at 17:24:46Z, no prewarm Phase line after; its pre-warm before at 17:24:43Z rust/gate/crates/core exited 101): T18 bounds and kills such a build at L7R_PREWARM_HUNG (rust/gate/crates/rustc/src/rustc/prewarm.rs) but the cause - a lock wait, a rustc hang - was never read; on the next hung kill, read its /proc (wchan, children, cargo's lock files) before the kill
+      research: rendering

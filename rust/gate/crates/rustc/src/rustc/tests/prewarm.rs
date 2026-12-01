@@ -53,7 +53,17 @@ fn knobs(ceiling_ms: u64) -> Knobs {
         ceiling: Duration::from_millis(ceiling_ms),
         proc_root: PathBuf::from("/proc"),
         lock_s: 30.0,
+        hung: Duration::from_secs(60),
     }
+}
+
+/// A slot taken by a later compile while the pre-warm's build is in flight, waited for `secs` at most.
+fn third(slots: &Slots, secs: u64) -> Option<crate::rustc::slot::Hold> {
+    let slots = Slots {
+        ceiling: Duration::from_secs(secs),
+        ..quick(&slots.dir, slots.count)
+    };
+    take(&slots, "a third compile\n", &mut |_| {}).hold
 }
 
 fn since(commit: &str) -> Vec<String> {
@@ -228,10 +238,13 @@ fn it_starts_a_crate_only_while_a_slot_is_spare_and_never_cuts_the_one_in_flight
             signed.contains("pre-warm): cargo test --no-run"),
             "{signed}"
         );
-        // a real compile takes the last slot: the build in flight goes on, its slot held, and ends as cargo ends it
+        // a real compile takes the last slot: the build in flight goes on and ends as cargo ends it, but its slot is given back
+        // the moment none is spare (470 T18: one held a slot 5h36m), so the next compile to ask has it
         let real = take(&world.slots, "a real run\n", &mut |_| {});
         // (it may wait a moment: the pre-warm's own look for a spare slot holds the slot's lock while it looks)
         assert!(real.hold.is_some());
+        let next = third(&world.slots, 5);
+        assert!(next.is_some(), "the pre-warm kept its slot");
         still_building(&root);
         assert!(!spare(&world.slots));
         drop(slow);
@@ -243,11 +256,11 @@ fn it_starts_a_crate_only_while_a_slot_is_spare_and_never_cuts_the_one_in_flight
         // and while that compile lasts the next crate is not asked
         std::thread::sleep(Duration::from_millis(100));
         assert_eq!(builds(&world).len(), 1);
-        drop(real);
+        drop((real, next));
         going.join().unwrap()
     });
     let said = done.stdout;
-    let after = " s of it finishing after a run started, no slot was spare or the ceiling passed)\nprewarm: rust/b - its test build is warm (";
+    let after = " s of it finishing after a run started, no slot was spare or the ceiling passed, its build slot given back)\nprewarm: rust/b - its test build is warm (";
     assert!(
         said.contains(after) && !said.contains("cut short"),
         "{said}"
@@ -278,6 +291,37 @@ fn the_ceiling_passing_mid_build_ends_it_after_that_build() {
     );
     assert!(said.contains(stopped), "{said}");
     assert_eq!((builds(&world).len(), codes(&root)), (1, vec![0]));
+}
+
+#[test]
+fn a_build_past_its_hung_bound_is_killed_gives_its_slot_back_and_ends_the_pre_warm() {
+    // 470 T18: a pre-warm's cargo of `rust/guard` sat in its build 5h36m on 2026-12-01, holding one of the two slots
+    let (root, from) = moved_tree("a");
+    let mut world = world_with(&root, SLOW);
+    let slots = scratch("prewarm-hung");
+    world.slots = Slots::at(slots.to_path_buf(), 2);
+    let quick_bound = Knobs {
+        hung: Duration::from_millis(200),
+        ..knobs(60_000)
+    };
+    let done = std::thread::scope(|s| {
+        let slow = Slow::lay(&world);
+        let going = s.spawn(|| run(&world, &since(&from), &quick_bound));
+        until_calls(&world, 1);
+        // past the bound, with the stand-in still in its build: the build is killed and the slot let go
+        std::thread::sleep(Duration::from_millis(1500));
+        let free = let_go(&slots);
+        drop(slow);
+        let done = going.join().unwrap();
+        assert!(free, "the hung build's slot was never let go");
+        done
+    });
+    assert_eq!(done.code, 0);
+    let said = done.stdout;
+    let killed = "prewarm: rust/a - its test build ran past 0 s (L7R_PREWARM_HUNG) and was killed; a link it leaves mixed is healed by the builder's next build\nprewarm: a build hung - 1 crate(s) not built, and 4 lint pass(es) not run\n";
+    assert!(said.contains(killed), "{said}");
+    // the second crate was never asked, and the killed build's line carries the kill's code
+    assert_eq!((builds(&world).len(), codes(&root)), (1, vec![137]));
 }
 
 #[test]
@@ -360,6 +404,10 @@ fn it_is_off_at_the_knob_one_a_tree_and_a_crate_that_does_not_build_fails_nothin
     assert_eq!(Knobs::of(&world).ceiling, Duration::from_secs(7));
     world.root = l7r_shared::env::Rooted::with(&*root, &[]);
     assert_eq!(Knobs::of(&world).ceiling, Duration::from_secs(900));
+    // the hung bound too (470 T18)
+    assert_eq!(Knobs::of(&world).hung, Duration::from_secs(900));
+    world.root = l7r_shared::env::Rooted::with(&*root, &[("L7R_PREWARM_HUNG", "8")]);
+    assert_eq!(Knobs::of(&world).hung, Duration::from_secs(8));
     // the command line: no run lock taken, a usage error its own
     let usage = crate::rustc::cli(&[STEP.to_owned()]);
     assert_eq!(usage.code, 2);
