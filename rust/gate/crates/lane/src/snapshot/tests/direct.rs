@@ -505,3 +505,94 @@ fn a_hand_in_whose_message_cannot_be_read_keeps_its_tasks() {
     };
     assert_eq!(direct::completed(&w.root, &h), h);
 }
+
+/// 464 T161: a round arbiter's tooling fix kept pending on the blocking hand-in's task (`make builder-done ... ARBITER_FIX=`, or
+/// `make arbiter-fix-done LANDING=`) is settled by the direct route's tick: its done row rides in the tick commit, so the fix stands
+/// open on main no longer (ask:lane-43-end, pending on 464 T158, held every tick of 464 until re-recorded by hand, 2026-12-01).
+#[test]
+fn the_direct_routes_tick_settles_the_arbiter_fix_pending_on_its_hand_in() {
+    use l7r_gate_reviews::reviews::closing::{landing, open_fixes};
+    let (w, origin) = world("direct-arbiter-fix");
+    // the fix opened in 77's arbiter log, committed with the hand-in
+    let side = w.root.with_file_name("hand");
+    git(
+        &w.root,
+        &["worktree", "add", "-q", "--detach", &side.to_string_lossy()],
+    );
+    git(&side, &["checkout", "-q", "--detach", STAGING]);
+    std::fs::create_dir_all(side.join("specs/77-x")).unwrap();
+    let open = serde_json::json!({"trigger": "ask:lane-43-end", "fix": "open", "tooling_fix": "settle it on the direct route"});
+    std::fs::write(side.join("specs/77-x/arbiter.jsonl"), format!("{open}\n")).unwrap();
+    let s = handed_in(&w, "T01", &format!("- [ ] T08 still open\n{BLOCKING}"), "");
+    let entry = serde_json::json!({"trigger": "ask:lane-43-end", "feature": "77-x", "task": "T01", "home": "77-x",
+        "note": "built", "test": "tests/t.rs", "files": ["f.rs"], "utc": "2026-12-01T02:40:00Z", "commit": s});
+    landing::add(&w.root, entry).unwrap();
+    assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
+    let l = &of(&w, direct::EVENT)[0];
+    assert_eq!(l["ticked"], serde_json::json!(["77 T01"]), "{l}");
+    let log = git(
+        &origin,
+        &["show", "refs/heads/main:specs/77-x/arbiter.jsonl"],
+    );
+    assert!(
+        log.contains("\"fix_of\":\"ask:lane-43-end\"") && log.contains("landed with 77-x T01"),
+        "{log}"
+    );
+    let main_tree = w.root.with_file_name("main-view");
+    git(
+        &w.root,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            &main_tree.to_string_lossy(),
+        ],
+    );
+    git(&main_tree, &["fetch", "-q", "origin", "main"]);
+    git(&main_tree, &["checkout", "-q", "--detach", "FETCH_HEAD"]);
+    assert!(open_fixes(&main_tree.join("specs/77-x")).is_empty());
+    assert!(landing::pending(&w.root).is_empty());
+}
+
+/// 464 T161: a fix pending on a task whose tick is refused stays pending, its row put back at once - the tick that goes settles it.
+#[test]
+fn a_refused_tick_leaves_its_pending_arbiter_fix_open_and_pending() {
+    use l7r_gate_reviews::reviews::closing::landing;
+    let (w, origin) = world("direct-arbiter-fix-refused");
+    let side = w.root.with_file_name("hand");
+    git(
+        &w.root,
+        &["worktree", "add", "-q", "--detach", &side.to_string_lossy()],
+    );
+    git(&side, &["checkout", "-q", "--detach", STAGING]);
+    std::fs::create_dir_all(side.join("specs/77-x")).unwrap();
+    let open = serde_json::json!({"trigger": "ask:x", "fix": "open", "tooling_fix": "the fix"});
+    std::fs::write(side.join("specs/77-x/arbiter.jsonl"), format!("{open}\n")).unwrap();
+    // T09 has no box: its tick refuses, and T01's with it - the fix still open, carried by no tick that goes (feature 379)
+    let t09 = handed_in(&w, "T09", "- [ ] T08 still open", "");
+    handed_in(&w, "T01", BLOCKING, "");
+    let entry = serde_json::json!({"trigger": "ask:x", "feature": "77-x", "task": "T09", "home": "77-x",
+        "note": "built", "test": "tests/t.rs", "files": ["f.rs"], "utc": "2026-12-01T02:40:00Z", "commit": t09});
+    landing::add(&w.root, entry).unwrap();
+    assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
+    let l = &of(&w, direct::EVENT)[0];
+    assert_eq!(l["ticked"], serde_json::json!([]), "{l}");
+    assert!(
+        l["tick_why"][1].as_str().unwrap().starts_with("77 T01: "),
+        "{l}"
+    );
+    let log = git(
+        &origin,
+        &["show", "refs/heads/main:specs/77-x/arbiter.jsonl"],
+    );
+    assert!(!log.contains("fix_of"), "{log}");
+    let here = std::fs::read_to_string(
+        w.root
+            .with_file_name("clone-check")
+            .join("specs/77-x/arbiter.jsonl"),
+    )
+    .unwrap();
+    assert!(!here.contains("fix_of"), "{here}");
+    assert_eq!(landing::pending(&w.root).len(), 1);
+}

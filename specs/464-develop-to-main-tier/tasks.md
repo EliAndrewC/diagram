@@ -21,3 +21,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T162 [bugfix] a develop ahead of main by an integrate repair alone (snapshot::review_only, no hand-in) forms no batch: 464 T159's filings route (rust/gate/crates/lane/src/runner/run/snapshot/filings.rs) only says it once (owed why filings-held) and the runner can still idle with develop ahead - land such a snapshot through the tier review (a batch of no change but its review_only commits), or the direct route once reviewed (found by 464 T159)
       research: rendering
+- [ ] T163 [bugfix] a develop ahead of main by an integrate repair or engine code alone (no hand-in) now waits, held and re-said hourly with the runner kept up (464 T162, rust/gate/crates/lane/src/runner/run/snapshot/filings.rs), for the next hand-in's batch to review and gate it: a batch of no change that asks the tier review over its review_only commits (and make done over engine code), then fast-forwards main as the filings batch does, would land it alone - a new mechanism, not T162's fix
+      research: rendering

@@ -23,15 +23,18 @@
 //!    push did not go, `tick_why` and ONE `owed` line (`why` [`TICK_OWED`]) naming the `make tick` to run. WHY: the develop-to-main
 //!    batch drops every change `origin/main` already holds (`runner/run/snapshot.rs` step 1), so before this a hand-in the route put on
 //!    main was never ticked and its done ref stood (the hand direct routes of 2026-11-29/30 left the same gap, 464 T97).
+//!    A round arbiter's tooling fix pending on a ticked task (`make builder-done ... ARBITER_FIX=`, `make arbiter-fix-done
+//!    LANDING=`) gets its done row in the same tick commit, as `make land`'s does (464 T161, [`tick_held`]'s `settle`).
 //!
 //! WHAT MAIN TAKES where `develop` holds non-blocking work ahead of the blocking hand-in: `develop`'s whole tip. The tier ran that
 //! tip green as one snapshot; a cut at the blocking commit would put on main a commit no check ran alone, and the GM's words accept
 //! what a later run catches. The non-blocking changes it carries reach main ungated by the batch's `make done`, as the hand route did.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use l7r_gate_land::land::branches::{self, short, MAIN};
+use l7r_gate_reviews::reviews::closing::landing;
 use serde_json::{json, Value};
 
 use super::{chain, line, Tier};
@@ -207,6 +210,7 @@ pub(crate) fn tick_held(
 ) -> (Vec<String>, Vec<String>, Vec<String>) {
     let (mut done, mut why, mut dirs, mut commits) =
         (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    let (mut homes, mut triggers): (Vec<PathBuf>, Vec<String>) = (Vec::new(), Vec::new());
     let base = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
     for h in hand_ins.iter().map(|h| completed(tree, h)) {
         // each task in its own feature's tasks.md (464 T129: a repair spanning features names another's `<feature>:<task>`)
@@ -229,14 +233,40 @@ pub(crate) fn tick_held(
                 .map(|(_, t)| t.clone())
                 .collect();
             let text = l7r_shared::speckit::tasks::all_text_at(tree, "HEAD", feature);
-            for task in own
+            let open: Vec<&String> = own
                 .iter()
                 .filter(|x| !l7r_shared::speckit::tasks::archived(&text, x))
-            {
+                .collect();
+            // THE ARBITER'S FIX PENDING ON THESE TASKS SETTLED FIRST (464 T161), as `make land` does before its ticks (451 T182)
+            let fix = (!open.is_empty())
+                .then(|| settle(tree, &dir, &own, &mut homes))
+                .transpose();
+            let fix = match fix {
+                Ok(fix) => fix,
+                Err(e) => {
+                    why.push(format!("{feature}: {e}"));
+                    None
+                }
+            };
+            let mut all_ticked = true;
+            for task in open {
                 match tick_one(tree, &dir, task, &own, note) {
                     Ok(()) => done.push(format!("{feature} {task}")),
-                    Err(e) => why.push(format!("{feature} {task}: {e}")),
+                    Err(e) => {
+                        all_ticked = false;
+                        why.push(format!("{feature} {task}: {e}"));
+                    }
                 }
+            }
+            match fix {
+                // a refused tick leaves the fix pending for the tick that goes: its rows put back at once, before the next settles
+                Some(s) if !all_ticked => {
+                    if let Err(e) = s.undo() {
+                        why.push(format!("{feature}: {e}"));
+                    }
+                }
+                Some(s) => triggers.extend(s.triggers),
+                None => {}
             }
             if !dirs.contains(&dir) {
                 dirs.push(dir);
@@ -250,7 +280,11 @@ pub(crate) fn tick_held(
         return (done, why, commits);
     }
     let mut add = vec!["add".to_owned(), "-A".to_owned(), "--".to_owned()];
-    add.extend(dirs.iter().map(|d| d.to_string_lossy().into_owned()));
+    add.extend(
+        dirs.iter()
+            .chain(homes.iter())
+            .map(|d| d.to_string_lossy().into_owned()),
+    );
     let add: Vec<&str> = add.iter().map(String::as_str).collect();
     let message = format!("{} ticked ({how})", done.join(", "));
     let committed = git(tree, &add).0 && git(tree, &["commit", "-q", "-m", &message]).0;
@@ -268,7 +302,33 @@ pub(crate) fn tick_held(
         ));
         return (Vec::new(), why, Vec::new());
     }
+    // the fixes' rows are on main: pending no longer
+    if let Err(e) = landing::forget(tree, &triggers) {
+        why.push(e);
+    }
     (done, why, commits)
+}
+
+/// The done row of each round-arbiter tooling fix pending on one of `own` (feature `dir`) whose work `tree`'s HEAD holds, written
+/// into its home's `arbiter.jsonl` in `tree` (`landing::settle_landing`, `make land`'s, 451 T182); each log written added to `homes`
+/// for the tick commit. WHY (464 T161): the direct route (461 T233) and the lane's tick of a hand-in main reached by another route
+/// (461 T235) ticked such a task, the tick leaving the fix out as carried, and never wrote the done row - so the fix stood open and
+/// refused every later tick of the feature (ask:lane-43-end, pending on 464 T158, 2026-12-01).
+fn settle(
+    tree: &Path,
+    dir: &Path,
+    own: &[String],
+    homes: &mut Vec<PathBuf>,
+) -> Result<landing::Settled, String> {
+    let now = l7r_gate_core::record::repo::utc_now();
+    let held = &l7r_gate_task::builder_done::holds;
+    let s = landing::settle_landing(tree, dir, own, &now, held)?;
+    for (log, _) in &s.homes {
+        if !homes.contains(log) {
+            homes.push(log.clone());
+        }
+    }
+    Ok(s)
 }
 
 /// The done refs under `common` that name one of `commits`, deleted.
