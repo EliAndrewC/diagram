@@ -217,3 +217,5 @@ has a log, the pool has trees, the build caches are warm and builders may have h
   census's parent derivations put in units; handout priority put to the GM; rolling line keyed on preconditions; sizing relabeled,
   split put to him; research-pointer precondition dropped, 467 T28 cited; the restore named the same pause; D1's departure from
   his heard answer; pages clone's role to a worktree; step 11's test count dated), applied.
+- 2026-12-01, round 2 (spec-fidelity, the plan): CHANGES REQUIRED, 1 item (research_pointers.rs in T4; U1 re-runs all four),
+  applied.
