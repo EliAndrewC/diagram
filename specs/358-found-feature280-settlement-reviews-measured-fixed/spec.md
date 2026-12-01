@@ -120,8 +120,25 @@ FR-001, FR-002, FR-004, FR-005, FR-007 to FR-010 and FR-013 are removed at the n
   re-measured and recorded (the sketch's "re-measure the share"; no target is stated, so it is recorded, not judged). "Still runs
   thin": a side's bank more than `1 ft` (GUESS, a knob) from the inset, each corner's rounding arc excepted - EXCEPTION E2, for
   `spec-fidelity` to rule on: today's ponds round their corners (`REACH_FT`, the code's GUESS, `rust/phases/src/field/landuse.rs`),
-  where a bank is wider by construction. Only each corner's rounding arc, as drawn, is excepted. Every side's straight run, the
+  where a bank is wider by construction. Only each corner's rounding arc, as drawn, is excepted, and the least ponds and the
+  rows on the parcel's line PE1 names (the Exceptions section). Every side's straight run, the
   ends included, is measured against the inset. A side with no straight run is reported by name, not excepted.
+  - **Re-measured 2026-12-01: closed, nothing built** (358 T01, `research.md` R1, at commit `6619053eae`; method: a throwaway
+    test rolling Kuwabata's spec through `driver::roll` and reading the polder stage, the roll's `ink_classes` checked equal to
+    the record of 2026-11-28, its source pasted whole in R2, its output in `measure/t01-kuwabata-output.txt`).
+    - The bank: 230 figures, both ends of every side's straight run on all 22 ponds, each 43.884 ft against the inset of
+      43.884 ft, long sides and short alike (observed 2026-12-01, method: T01's throwaway test). None is more than `1 ft` from
+      the inset. Pond 12 side 1 (a short side, 113.5 ft, observed 2026-12-01, method: T01's throwaway test) has no straight
+      run, its two corners' arcs meeting: reported here by name (E2), and how it stands to the closing test is E3.
+    - The rows: 24,540 crowns on a side's straight run, in 7 rows at offsets 3.135 to 40.750 ft, each row's range exactly its
+      offset on long sides and short (observed 2026-12-01, method: T01's throwaway test); none is more than `1 ft` off. The
+      118 crowns whose nearest point of the parcel's line is a corner, all at reflex corners of merged pairs, each stand on
+      their row's offset from their own side's line (largest residual 0.000 ft, observed 2026-12-01, method: T01's throwaway
+      test). Measured to the corner point, 17 of them stand more than `1 ft` farther than their offset, the bank wider there,
+      never thinner: pond 8 corner 2, up to 3.962 ft, and pond 12 corner 2, up to 1.694 ft (observed 2026-12-01, method:
+      T01's throwaway test). How they stand to the closing test is E3.
+    - PE1: 0 least ponds and 0 rows on the parcel's line (observed 2026-12-01, method: T01's throwaway test, asking
+      `ponds::held` and `ponds::pushed_in` with the roll's inset and offsets). The closing rests on no PE1 exception.
 - **FR-006** (356, two ways meeting where the material changes; the polder ring's corner, live, as Today's engine
   records): its first step MUST re-measure it on today's engine, as filed - on each polder map, every joint where a pond canal or
   ring toe meets the drain trunk: the gap between their ends and between their centerlines, and their widths - the method and date recorded in this spec
@@ -129,6 +146,19 @@ FR-001, FR-002, FR-004, FR-005, FR-007 to FR-010 and FR-013 are removed at the n
   built. If a joint still ends short and off the drain's line, the toe MUST end ON the drain's centerline (the sketch's first route;
   taken over the taper as the simpler, the drafter's choice), and a `glyph-check` of the joint at 7x (the zoom the entry judged at)
   MUST NOT read it as a cap stuck on a pipe - the glyph-check as this item's judge is the drafter's choice, not the entry's.
+  A column creek's mouth on the drain is judged by its drawn end, and neither closes nor builds this item (PE2, the Exceptions
+  section).
+  - **Re-measured 2026-12-01: closed, nothing built** (358 T01, `research.md` R2; the same run, commit and throwaway test as
+    FR-003's, reading every channel whose end lies within its own half width plus the drain's of the drain's centerline: 8
+    joints). Both toes, `w_toe` and `e_toe`, end 0.000 ft from the drain's end and 0.000 ft from its centerline, each drawn
+    6.202 ft wide against the drain's 6.202 ft (observed 2026-12-01, method: T01's throwaway test): the ring's corner is one
+    continuous channel. The `outfall_join` is reported, not judged.
+  - The column creek mouths (PE2): two drawn ends stop short of the drain's centerline past `0.1 ft`, column #4 by 0.133 ft
+    and column #7 by 0.441 ft (observed 2026-12-01, method: T01's throwaway test, the drawn end as the course end plus the
+    cap's half width). One `glyph-check` read both at 7x and at fit zoom on the render of `kuwabata.driver.svg` and read no
+    gap at either (observed 2026-12-01, method: 358 T03's `glyph-check` at 7x, `research.md` R2). So neither is a defect
+    (XIV): no fix is owed, and T08 restates the claim at `field::polder::ditches` to what is drawn. They neither close nor
+    build FR-006 (PE2).
 - **FR-011** (the wave's end): after FR-003 and FR-006 are settled, if either was built, the pool hamlets MUST be re-rolled once on
   the engine with every built fix in, and what the built fixes moved reviewed: the `glyph-check` each element they redrew owes
   (detected, `docs/reviews.md`) and a `settlement-review` of each pool hamlet whose map they moved - the filed "a pool re-roll and
@@ -164,6 +194,37 @@ FR-001, FR-002, FR-004, FR-005, FR-007 to FR-010 and FR-013 are removed at the n
 
 - **E2** (FR-003): each corner's rounding arc, as drawn, excepted from the bank's measure; every side's straight run, the ends
   included, measured; a side with no straight run reported by name, not excepted (round 1).
+- **PE1** (FR-003; the plan's exception PE1, ruled legitimate by `spec-fidelity` on the plan in two rounds, each an exception
+  from the build, worded here as the plan words its rulings):
+  - **The least pond** (the plan's round 1): a pond whose parcel `ponds::held(ring, inset)` refuses (`None`), which `rounded`
+    draws as the least pond, the parcel shrunk about its middle to a tenth (`LEAST_SHARE`; 0018's drawing page,
+    `#least-pond`). The offset cannot be drawn where the bank is wider than the parcel or the water would fold over its bank,
+    and on a sliver drawing it literally would bring back the water "thinner than the page's least pond" that 449 D8 recorded
+    and fixed (`specs/449-rust-codebase/plan-done.md`).
+  - **The row on the parcel's line** (the plan's round 2, a narrowing): a row whose offset `ponds::pushed_in(ring, offset)`
+    refuses (`None`), where `landuse::shrunk` falls back to the ring. `pushed_in` refuses only where the offset ring turns
+    inside out or grows (`rust/phases/src/field/ponds.rs`), so the parcel cannot hold that row's offset, and FR-003's buffer
+    has no loop to draw either.
+  - Each is measured by M1's or M2's own measure and named with its figures, not judged: excepted from FR-003's closing test
+    and from SC-002's measure. FR-003 closes or builds on the offset ponds and the drawn rows alone; a least pond or a row on
+    the parcel's line neither closes FR-003 nor starts its build. The count is measured, not assumed.
+- **PE2** (FR-006; the plan's exception PE2, ruled legitimate by `spec-fidelity` on the plan in round 1; plan decision D3): the
+  column creeks opening on the drain trunk, and only those, are judged by their drawn end - the course end plus the round
+  cap's half width - against the drain's centerline. Their course stops half a width short of the ring's middle line on
+  purpose, so the cap reaches the line and no farther (the claim at `ditches`, `rust/phases/src/field/polder.rs`; 0019's
+  drawing page, `#creek-mouth-on-ring-canal`: "Its end is drawn to the ring canal's middle line and no farther"). A mouth
+  whose drawn end stops more than `0.1 ft` (GUESS, M3's tolerance) short is recorded by name with its figures and position
+  and read by a `glyph-check` at 7x: a gap read is a defect, fixed in this work; a gap no reader sees is not one, and the
+  claim at `ditches` is restated to what is drawn (XIV). The creek mouths neither close nor build FR-006; the toes alone do.
+- **E3** (FR-003, the drafter's reading of the 2026-12-01 re-measurement, for `spec-fidelity` to rule on): FR-003's closing
+  test is read over each side's straight run, as FR-003 words its measure ("along each side"), so two things R1 records stand
+  outside it, each reported by name with its figures beside FR-003:
+  - a side with no straight run (pond 12 side 1) gives no figure to the closing test, E2 naming it and not excepting it;
+  - a mulberry crown at a parcel's reflex corner, its nearest point of the parcel's line the corner and not a side, is judged
+    by its distance from its own side's line, where every such crown stands on its row's offset; measured to the corner point
+    the 17 R1 names stand farther than their offset, the bank wider there and never thinner, the reverse of FR-003's "thin on
+    the long sides".
+  The simpler reading, the drafter's choice and not the entry's; ruled otherwise, FR-003's outcome is carried again.
 
 The first spec's E1 (an item in a parked stage neither built nor closed) is gone: the session confirmed the GM's 2026-11-21 ruling
 holds those items (2026-12-01), and they are held (the Held section).
