@@ -74,3 +74,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T30 shared::tree::program places() reads a parenthesized name as a write's path as no name: def f(p): n = Path(p); (n).write_text(s) is not placed (nor (q).write_text where q = root + p), since name(t) sees '(n)'; rust/guard/shared/src/tree/program/parse.rs places(); met 0 times in T93's corpus or T33's fixtures (462 T49's measurement, 2026-11-21), a recorded limit, fails open
       research: rendering
+- [ ] T31 shared::tree::program constants() has 467 T30's blind spot for TOP-LEVEL writes: a parenthesized name as a write's path ('(p).write_text(s)' at module level) is read as no name, so the write is not placed; 467 T30's new unparenthesized() helper (rust/guard/shared/src/tree/) fixes it in one line. Red-first
+      research: rendering
