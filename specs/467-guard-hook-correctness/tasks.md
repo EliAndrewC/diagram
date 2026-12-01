@@ -90,3 +90,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T46 pages/src/runner.rs 211, 265, 384: the page-session runner's create_dir_all and File::create error paths are untested (r113's coverage reds, 2026-12-01)
       research: rendering
+- [ ] T47 a builder handed a tree at develop for a task whose file exists only in a staging-held done commit (467 T35 on T10's bca9d10f30, rust/guard/shared/src/tree/cdpath.rs) must carry it by hand (make carry-stacked), and the hand-in's verified end (rust/gate/crates/land/src/land/carry.rs missing()) then refuses 'the working tree does not hold the applied commit's rust/guard/src/guards/make_only_hooks.rs' because staging rewrote T10's change there (467 T11): the handout should build on the staging commits a task's file needs, or missing() read a carried predecessor's change as the base's; answered for T35 by a .resolved line, found 2026-12-01
+      research: rendering
