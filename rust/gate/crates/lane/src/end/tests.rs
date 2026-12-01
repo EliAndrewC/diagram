@@ -301,6 +301,26 @@ fn run_outside_a_work_tree_the_ruling_is_read_in_the_clone() {
     assert_eq!(s.lane().last().unwrap()["event"], "owed");
 }
 
+/// In the develop branch layout (463 T068) the arbiter's uncommitted ruling is in the coordinator's tree, not the main checkout
+/// (the common directory's parent): run from outside any tree, the verb reads it there and ends the batch.
+#[test]
+fn in_the_new_layout_the_ruling_is_read_in_the_coordinator_s_tree() {
+    let s = lane13("lane-end-layout", false);
+    let coordinator = crate::snapshot::tests::layout::coordinated(s.dir.path(), &s.common);
+    let ruled = s.dir.path().join("specs/464-x/arbiter.jsonl");
+    let text = std::fs::read_to_string(&ruled).unwrap();
+    std::fs::remove_file(&ruled).unwrap();
+    put(&coordinator, "specs/464-x/arbiter.jsonl", &text);
+    let outside = TempDir::new("lane-end-layout-cwd");
+    assert_eq!(
+        super::roots(&s.common, outside.path()),
+        vec![outside.path().to_path_buf(), coordinator]
+    );
+    let said = end(&s.common, outside.path(), Some("lane-13"), Some(REASON));
+    assert_eq!(said.code, 0, "{said:?}");
+    assert_eq!(s.lane().last().unwrap()["event"], "owed");
+}
+
 #[test]
 fn a_log_that_cannot_be_written_refuses_naming_it() {
     use std::os::unix::fs::PermissionsExt;

@@ -5,6 +5,11 @@
 //! whole-crate runs at 4 copies beside 8 busy loops, 2026-12-01), reproduced 10 of 10 by a git failing that one call (exit 128).
 //! T635's and T637's shape, a failed command read as an answer, at the hand-in's own read. Only git's own "not a git repository"
 //! (or "cannot change to" a directory gone) is no clone; anything else is asked again for up to [`WAIT_S`], then said.
+//!
+//! "THE CLONE" HERE IS THE GIT COMMON DIRECTORY, in both layouts (463 T068): the clone's `.git` today, `/diagram/.git` in the
+//! develop branch layout, the one directory every tree shares, asked from any of them - the lane's home (`l7r-lane/` under it). No
+//! parent is taken, so nothing here names a tree; a caller wanting one asks `l7r_shared::layout` with it. Git is asked, not the
+//! resolver's file read (`layout::common_dir`): the same answer, and git's own refusal words are what [`read`] tells no clone by.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};

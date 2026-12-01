@@ -152,6 +152,38 @@ fn the_tools_refresh_with_no_script_is_no_stop() {
     super::tools(&w.common);
 }
 
+/// In the develop branch layout (463 T068) the refresh is the coordinator's tree's script, given that tree - the switch home whose
+/// record `tools_check` reads - never the main checkout's.
+#[test]
+fn in_the_new_layout_the_tools_refresh_runs_the_coordinator_s_script_for_the_coordinator() {
+    let w = World::new("check-tools-layout");
+    let coordinator = layout::coordinated(&w.root, &w.common);
+    let said = w.common.join("t068-refreshed");
+    let script = coordinator.join("scripts/hooks/lib/tool-source.sh");
+    std::fs::create_dir_all(script.parent().unwrap()).unwrap();
+    std::fs::write(
+        &script,
+        format!("printf '%s %s\\n' \"$1\" \"$2\" > '{}'\n", said.display()),
+    )
+    .unwrap();
+    super::tools(&w.common);
+    let ran = std::fs::read_to_string(&said).unwrap_or_default();
+    assert_eq!(ran, format!("check {}\n", coordinator.display()));
+}
+
+/// In the develop branch layout the tier's tree is still the pool's `check` tree, asked from the coordinator's tree (463 T068).
+#[test]
+fn in_the_new_layout_the_production_tree_is_the_pool_s_check_tree() {
+    let w = World::new("check-tree-layout");
+    layout::coordinated(&w.root, &w.common);
+    let made = tree(&w.common, "").unwrap();
+    assert!(made.join(".git").is_file(), "{}", made.display());
+    assert_eq!(
+        l7r_shared::layout::common_dir(&made),
+        Some(w.common.canonicalize().unwrap())
+    );
+}
+
 fn one_step(w: &World, m: &Make, wait_s: f64, now: f64, seen: &mut Option<Seen>) -> bool {
     let checks = checks();
     let clock = move || now;
@@ -664,6 +696,7 @@ mod base_lint;
 mod develop;
 mod direct;
 mod edges;
+pub(crate) mod layout;
 mod pin;
 mod reported;
 mod taken;

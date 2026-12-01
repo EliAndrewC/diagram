@@ -334,8 +334,11 @@ pub fn make(tree: &Path, target: &str, attempt: &Path) -> i32 {
 /// tooling fix `develop` took waited on some session's next command. The clone's own copy of the script, not the tier's tree's,
 /// which the next snapshot checks out under a running bash. Waited on only for the script's own return (it detaches the build); a
 /// script missing or failing is no stop - the next gate call starts the refresh, as before.
+///
+/// "The clone" is the layout resolver's switch home (463 T068): today's clone, the coordinator's tree in the develop branch layout,
+/// the tree whose `dev/switches.json` `tools_check` reads (463 T071's `tools_clone_of`), never the main checkout.
 pub fn tools(common: &Path) {
-    let clone = common.parent().unwrap_or(common);
+    let clone = &l7r_shared::layout::Layout::from_common(common).switch_home();
     let null = std::process::Stdio::null;
     let _ = std::process::Command::new("bash")
         .arg(clone.join("scripts/hooks/lib/tool-source.sh"))
@@ -361,13 +364,15 @@ pub(crate) fn at<T>(path: &Path, r: std::io::Result<T>) -> Result<T, String> {
     r.map_err(|e| format!("lane: {}: {e}", path.display()))
 }
 
-/// The production tree (step 1, step 3): `builder-tree check [<commit>]` run in process from the clone, its path.
+/// The production tree (step 1, step 3): `builder-tree check [<commit>]` run in process from the coordinator's tree, its path.
 ///
 /// # Errors
 ///
 /// The pool's refusal, as it said it.
 pub fn tree(common: &Path, commit: &str) -> Result<PathBuf, String> {
-    let clone = common.parent().unwrap_or(common);
+    // the coordinator's tree (463 T068), as the lane runner's `clone_dir` asks the pool from (T050); the pool reads its common
+    // directory from either
+    let clone = &l7r_shared::layout::Layout::from_common(common).coordinator();
     let mut args = vec!["check".to_owned()];
     if !commit.is_empty() {
         args.push(commit.to_owned());
@@ -380,4 +385,4 @@ pub fn tree(common: &Path, commit: &str) -> Result<PathBuf, String> {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

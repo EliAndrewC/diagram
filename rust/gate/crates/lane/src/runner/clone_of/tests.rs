@@ -104,3 +104,18 @@ fn a_real_git_names_a_repository_s_clone_and_none_outside_one() {
     let told = done.stderr.ends_with("gone is in no git repository\n");
     assert!(told, "{done:?}");
 }
+
+/// In the develop branch layout (463 T068) a hand-in in the coordinator's tree - a linked worktree, its `.git` a file - starts in the
+/// one common directory every tree shares, the answer the layout resolver reads from the files; the main checkout's is the same.
+#[test]
+fn in_the_new_layout_every_tree_s_clone_is_the_shared_common_directory() {
+    let dir = l7r_gate_core::ci::fixtures::repo("clone-of-layout");
+    let common = dir.path().join(".git");
+    let coordinator = crate::snapshot::tests::layout::coordinated(dir.path(), &common);
+    let shared = l7r_shared::layout::common_dir(&coordinator).unwrap();
+    assert_eq!(shared, common.canonicalize().unwrap());
+    for tree in [coordinator.as_path(), dir.path()] {
+        let found = super::of(tree).unwrap().unwrap();
+        assert_eq!(found.canonicalize().unwrap(), shared, "{}", tree.display());
+    }
+}
