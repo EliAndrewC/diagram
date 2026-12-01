@@ -59,6 +59,8 @@ EOF
 chmod +x "$W/cargo"
 
 export L7R_GUARD_TARGET="$W/target" L7R_GUARD_CARGO="$W/cargo" CALLS="$W/cargo.calls" GUARD_LOG_DIR="$W/log"
+# the container setup's stamp (467 T27) read from the scratch tree, never this machine's ~/.cache
+export SETUP_STAMP_DIR="$W/setup"
 IN='{"session_id": "s", "cwd": "/c", "tool_name": "Bash", "tool_input": {"command": "ls"}}'
 run() { BUILD=$1 VERSION=$2 "$T/scripts/hooks/l7r-guard.sh" PreToolUse < <(printf '%s' "$IN"); }
 calls() { wc -l < "$CALLS" 2>/dev/null | tr -d ' ' || echo 0; }
@@ -358,13 +360,39 @@ touch_sources
 check "not a hook's call (a suite, a make target): waits as before" "$(SLOW_SECS=0.5 run slowok h4 2>/dev/null)" "h4 PreToolUse"
 touch_sources
 check "hook's mark on a print-fresh call: waits as before, the new build named" "$(SLOW_SECS=0.5 L7R_GUARD_PRINT_FRESH=1 hook slowok h5 2>/dev/null)" "$GOOD"
-HT="$W/hook-none"
-check "hook, none ever built: waits as before, built and run" "$(L7R_GUARD_TARGET="$HT" SLOW_SECS=0.5 hook slowok h6 2>/dev/null)" "h6 PreToolUse"
+# 6h2. A HOOK'S CALL WITH NO GOOD BINARY DOES NOT WAIT EITHER (467 T27): the only hook that meets none is a fresh container's (its
+# ~/.cache wiped; 2026-11-28 13:16Z the one on record), whose build from nothing passed the 45 s at load (451 T286: load 56) and
+# whose every other call meanwhile went through unguarded anyway - the wait bought the guards on one call at most. So it goes through
+# at once with D7's notice, saying the build runs, and the call after the build ends runs what it built
+HT="$W/hook-none"; t0=${EPOCHREALTIME/,/.}
+out=$(L7R_GUARD_TARGET="$HT" HOLD=$H hook slowok h6 2>/dev/null)
+gone=$(awk -v a="$t0" -v b="${EPOCHREALTIME/,/.}" -v n="$bound" 'BEGIN { print (b - a < n) ? "fast" : "waited" }')
+building "$HT" && held=building || held=ended
+check "hook, none ever built: through at once, its build left running (bound $bound s)" "$gone:$held" "fast:building"
+case "$out" in *"went through unguarded"*"its build is running"*) ok ;; *) bad "hook, none ever built: the notice says the build runs [$out]" ;; esac
+[ ! -e "$HT/guard.failed" ] && ok || bad "hook, none ever built: a build left running is not stamped failed"
+touch "$H"; settle; rm -f "$H"
+check "hook, none ever built: the call after the build runs what it built" "$(L7R_GUARD_TARGET="$HT" hook broken hx 2>/dev/null)" "h6 PreToolUse"
 # ...and the mark goes no further than the wrapper: the guard binary, and a suite it starts, are no hook's call
 printf '#!/usr/bin/env bash\necho "mark [${L7R_GUARD_HOOK:-}]"\n' > "$HT/l7r-guard.good"
 check "hook: the mark is not handed on to the binary" "$(L7R_GUARD_TARGET="$HT" hook ok h7)" "mark []"
 
 settle; rm -f "$W/target/guard.failed" "$W/target/guard.healed"  # (the sections above may leave a stamp or a build in flight)
+
+# 6h3. A BUILD THAT FAILED BEFORE THE CONTAINER'S SETUP FINISHED IS TRIED AGAIN AFTER IT (467 T27): a fresh container's first hook
+# builds while SessionStart's setup entry is still installing the toolchain, so the build fails for want of cargo or rust-lld and is
+# stamped failed; the sources then never move, and every call went through unguarded (2026-11-28 13:16Z to 13:19Z, 32 entries, until a
+# hand `rm guard.failed`). The setup's stamp newer than guard.failed makes the guard stale again - once: a build that fails after it stays failed
+PT="$W/provision"; rm -rf "$W/setup"
+L7R_GUARD_TARGET="$PT" run broken p0 > /dev/null 2>&1
+[ -e "$PT/guard.failed" ] && ok || bad "provision: the build before setup stamped failed"
+sleep 0.01; mkdir -p "$W/setup"; touch "$W/setup/l7r-dev-env.stamp"
+check "provision: setup finished after the failed build - built again and run (the setup stamp in l7r-guard.sh's stale)" "$(L7R_GUARD_TARGET="$PT" run ok p1 2>/dev/null)" "p1 PreToolUse"
+PT2="$W/provision2"; : > "$CALLS"
+L7R_GUARD_TARGET="$PT2" run broken p2 > /dev/null 2>&1
+L7R_GUARD_TARGET="$PT2" run ok p3 > /dev/null 2>&1
+check "provision: a build failed after setup finished is not tried again" "$(calls)" 1
+rm -rf "$W/setup"
 
 # 6i. THE TOOLS FROM DEVELOP (feature 464 T62, lib/tool-source.sh): a HOOK's call, with develop's tools on and a good guard there,
 # runs THAT guard and builds nothing here; with the tools off, or no good guard yet, its own as before; a call that asks for this

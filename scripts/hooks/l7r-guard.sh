@@ -34,6 +34,8 @@ FAILED="$TARGET/guard.failed"
 HEALED="$TARGET/guard.healed"  # a link failure's heal tried (451 T449), cleared by a good build
 LOG="$TARGET/build.log"
 SOURCES=("$TREE/rust/guard" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml")
+# the container setup's stamp (scripts/container/setup-dev-env.sh --ensure writes it when provisioning ENDS; SETUP_STAMP_DIR is its seam)
+PROVISIONED="${SETUP_STAMP_DIR:-$HOME/.cache}/l7r-dev-env.stamp"
 
 # THE TOOLS FROM DEVELOP (feature 464 T62; `lib/tool-source.sh`'s header): a HOOK's call, where develop's tools are on and their
 # good build holds a guard, runs that guard - not this tree's (the mirror's, main's) - and builds nothing here. Two stats, no
@@ -68,8 +70,13 @@ newer() {
   return 1
 }
 
-# stale: the good binary is older than the sources, and no build since the last change has failed
-stale() { newer "$GOOD" && newer "$FAILED"; }
+# stale: the good binary is older than the sources, and no build since the last change has failed - a failure that began before the
+# container's setup last ended not counted (467 T27): a fresh container's first hook builds while SessionStart's setup entry is still
+# installing the toolchain, so the build fails for want of cargo or rust-lld and was stamped failed; the sources then never moved, and
+# every call went through unguarded (2026-11-28 13:16Z to 13:19Z, 32 failed-open entries, until a hand `rm guard.failed`). One stat,
+# asked only where a failure is stamped; a build that fails after setup ended is stamped after the stamp, so it is tried once, not a call
+failed_since() { [ -e "$FAILED" ] && ! newer "$FAILED" && ! [ "$PROVISIONED" -nt "$FAILED" ]; }
+stale() { newer "$GOOD" && ! failed_since; }
 
 # BOUNDED, AND NEVER WAITED ON (T004, measured 2026-11-07): a clone's first build took 5.7 s idle and 19.1 s with every core busy,
 # past the 10 s most hook entries allow - and a hook killed by its timeout stamps nothing and logs nothing, so every call would go
@@ -103,14 +110,20 @@ stale() { newer "$GOOD" && newer "$FAILED"; }
 # (dev/measurements/2026-11-28/t573-guard-wait/results.md): a warm build after ONE comment line took 0.9 to 17.3 s, median 7.0 (12 runs,
 # load 28-37), four restored files 24.6 s; a hook's build is the mirror's after a fast-forward, a landing's files, and the one on record
 # took 67.7 s (five other trees' last builds 17.5 to 49.7 s) - no wait of a few seconds covers these. Raise it only where most of a hook's
-# builds would end inside it. Kept as it was: a call with NO
-# good binary (the 45 s, as long as the entries' 60 s allows: its only other answer is unguarded, and it covers a build from nothing on a
-# quiet machine - 36.7 s, load 2 to 10, 2026-11-28, the state of a fresh container's first call - though not one under load), a call that sets L7R_GUARD_BUILD_SECS (hooks-test's 600 s, land-tooling's
+# builds would end inside it.
+# A HOOK'S CALL WITH NO GOOD BINARY DOES NOT WAIT EITHER (467 T27): hooks run the mirror's copy (`l7r-hook`), so the one hook that meets
+# no good binary is a fresh container's - its ~/.cache, and every build in it, wiped (the guard log's one such hook entry, 2026-11-28
+# 13:16Z; the other no-binary entries, pool trees' and fixtures', were make steps and suites). It waited 45 s for a build from nothing
+# that takes 36.7 s at load 2 to 10 (2026-11-28) and passed 45 s at load 56 (451 T286), with the toolchain often still being installed
+# beside it by setup's own entry - and every other call made meanwhile went through unguarded anyway (the lock is never waited on), so
+# the wait bought the guards on one call at most, the case 462 T573 already priced at no wait. It goes through at once, with D7's
+# notice saying the build runs, and the call after it ends runs the guards; the entries' timeouts stay as they are (no hook waits).
+# Kept as it was: a call that sets L7R_GUARD_BUILD_SECS (hooks-test's 600 s, land-tooling's
 # 300 s, the handout's), a print-fresh call, and every call no hook made - a `make` target or a suite run by hand reaches this file
 # unmarked and still waits for the guard it just edited, where a short wait would hand it the old binary without a word.
 build() {
   local secs=${L7R_GUARD_BUILD_SECS:-45} lock=-n began=${EPOCHREALTIME/,/.} wait
-  if [ -n "$HOOK" ] && [ -z "${L7R_GUARD_BUILD_SECS:-}${L7R_GUARD_PRINT_FRESH:-}" ] && [ -x "$GOOD" ]; then secs=${L7R_GUARD_STALE_SECS:-0}; fi
+  if [ -n "$HOOK" ] && [ -z "${L7R_GUARD_BUILD_SECS:-}${L7R_GUARD_PRINT_FRESH:-}" ]; then secs=${L7R_GUARD_STALE_SECS:-0}; fi
   if [ -n "${L7R_GUARD_COLD_SECS:-}" ] && [ ! -x "$GOOD" ]; then
     secs=$L7R_GUARD_COLD_SECS lock="-w $L7R_GUARD_COLD_SECS"
     echo "l7r-guard: no guard binary has been built in $TREE yet; building it first (up to $secs s; its log $LOG)" >&2
@@ -226,7 +239,7 @@ elif stale; then mkdir -p "$TARGET" && build; fi
 # (a hook's own build in the clone while `make hooks-test` starts must not read as a guard that does not build)
 if [ -n "${L7R_GUARD_PRINT_FRESH:-}" ]; then
   fresh() { [ -x "$GOOD" ] && ! newer "$GOOD"; }
-  failed() { [ -e "$FAILED" ] && ! newer "$FAILED"; }
+  failed() { failed_since; }
   held=
   # (a build this call started and left running past the limit, 451 T452, is said as one past the limit, not waited for again)
   if ! fresh && ! failed && [ -z "${detached:-}" ]; then
@@ -257,6 +270,9 @@ if ! _guard_log_write l7r-guard failed-open "no good l7r-guard binary has been b
   failed_open_log "no good l7r-guard binary has been built (see $LOG)" "$TREE" >/dev/null 2>&1 || true
 fi
 note="l7r-guard: no good guard binary has ever been built from $TREE, so this $EVENT call went through unguarded. The build's output is in $LOG; fix the build and the next call builds it."
+# a build still running (this call's, left detached, or another's: the lock held) is said as one, not as a build to fix (467 T27)
+flock -n "$TARGET/guard.lock" true 2>/dev/null \
+  || note="l7r-guard: no good guard binary has been built from $TREE yet, so this $EVENT call went through unguarded; its build is running (log $LOG), and the call after it ends runs the guards."
 case "$EVENT" in
   PreToolUse|PostToolUse|UserPromptSubmit|SessionStart|SubagentStart|PostToolUseFailure)
     printf '{"hookSpecificOutput": {"hookEventName": "%s", "additionalContext": "%s"}}\n' "$EVENT" "$note" ;;
