@@ -40,3 +40,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T18 [bugfix] a builder-tree pre-warm (l7r-rust prewarm --since f19ddeaa62, in diagram-backlog-t270, pid 2840383) held one of the two build slots for 5h36m on 2026-12-01, so every other tree's crate-checks waited for the one slot left (r113's report); it is meant to take a slot only when one is spare (rust/gate/crates/rustc/src/rustc/prewarm.rs, slot.rs spare) - bound a pre-warm's life and give the slot back when a builder asks; the session killed it at 22:5xZ
       research: rendering
+- [ ] T19 [bugfix] a queue line's waits=T<n> is read as met once T<n> is handed in, not landed: 469 T12 (waits=T10) was offered by make builder-next on 2026-12-01 while 469 T10's repair r114 (00624ffedc) still waited in the lane, though T12's only work was that commit (rust/guard/shared/src/builder_queue.rs) - a waits= on a task whose done commit is not on origin/main keeps the line WAITING, naming the commit
+      research: rendering
