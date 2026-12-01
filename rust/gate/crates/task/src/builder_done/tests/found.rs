@@ -1,0 +1,152 @@
+//! The hand-in's door in (moved out of `tests.rs` with `found.rs`, 463 T101): the tree found, its commit made elsewhere kept as a
+//! hand-in (461 T07), and the kind its builder was briefed as (461 T44).
+
+use super::*;
+
+/// 461 T07: the hand-in's door in - the tree found as `make builder-done` finds it, its refusals asked, and a commit made elsewhere
+/// than the tree's HEAD kept under the done ref with `"handed_in": true` on its `done` line, the tree released.
+#[test]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one hand-in's whole path, refusals to release, in order"
+)]
+fn a_found_tree_s_commit_made_elsewhere_is_kept_as_a_hand_in() {
+    let (_dir, root, _e, b1) = held("done-found", "T01");
+    let head = git(&root, &["rev-parse", "HEAD"]);
+    let refusal = super::super::found(&words(&["T01"]), &root, "m", "")
+        .err()
+        .unwrap();
+    assert!(refusal.stderr.contains("F=<feature>"));
+    let f = super::super::found(
+        &words(&["T01", "9001"]),
+        &root,
+        " the subject ",
+        "the reason given",
+    )
+    .unwrap();
+    assert_eq!(
+        (f.tree(), f.clone_head(), f.feature()),
+        (b1.as_path(), head.as_str(), "9001")
+    );
+    assert_eq!(f.tasks(), ["T01".to_owned()]);
+    assert_eq!(
+        f.command(),
+        "make builder-done T=T01 F=9001 MSG='the subject'"
+    );
+    assert_eq!(
+        f.message(),
+        format!("the subject\nGUARD_EDIT_OK: the reason given\n\n{TRAILER}\n")
+    );
+    // MSG's body after a blank line, the Decisions list (461 T171), kept between the subject and the guard line
+    let listed = super::super::found(
+        &words(&["T01", "9001"]),
+        &root,
+        "the subject\n\nDecisions:\n- one: its why\n",
+        "",
+    )
+    .unwrap();
+    assert_eq!(
+        listed.message(),
+        format!("the subject\n\nDecisions:\n- one: its why\n\n{TRAILER}\n")
+    );
+    // 461 T176: a re-run carries MSG whole - the subject, a blank line and the body - so the Decisions list is not lost
+    assert_eq!(
+        listed.command(),
+        "make builder-done T=T01 F=9001 MSG='the subject\n\nDecisions:\n- one: its why'"
+    );
+    assert_eq!(
+        listed.script_command(Path::new("/g.sh"), false),
+        format!(
+            "cd {} && MSG='the subject\n\nDecisions:\n- one: its why' GUARD='' /g.sh land --hand-in T01 9001",
+            b1.display()
+        )
+    );
+    assert!(f.unready().unwrap().contains("nothing to commit"));
+    put(&b1, "default_3.profraw", "");
+    f.sweep();
+    assert!(!b1.join("default_3.profraw").exists());
+    put(&b1, "scripts/a.py", "x = 3\n");
+    assert_eq!(f.unready(), None);
+    git(&b1, &["add", "-A"]);
+    git(&b1, &["commit", "-qm", "the hand-in"]);
+    let sha = git(&b1, &["rev-parse", "HEAD"]);
+    // 461 T133: a stop on a conflict writes its one line, the tree, the tasks and the paths
+    f.conflicted(&["scripts/a.py (both changed it)".to_owned()]);
+    let said = f.kept(&sha, Some("staged"));
+    assert_eq!(said.code, 0);
+    // 462 T604: the keep timed its parts, in order, each its span, taken out once
+    let parts = f.parts();
+    let names: Vec<&str> = parts.iter().map(|p| p.name).collect();
+    assert_eq!(
+        names,
+        ["refs", "log", "arbiter", "release", "marks", "next"]
+    );
+    assert!(parts.iter().all(|p| p.began <= p.ended));
+    assert_eq!(f.parts(), Vec::new());
+    // 461 T08: the lane's line where the landing's stood
+    assert!(
+        said.stdout
+            .ends_with("handed in to the lane (make lane for its place)\n"),
+        "{}",
+        said.stdout
+    );
+    assert!(!said.stdout.contains("make land F="), "{}", said.stdout);
+    assert_eq!(git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]), sha);
+    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let done = log
+        .lines()
+        .map(|l| serde_json::from_str::<serde_json::Value>(l).unwrap())
+        .rfind(|l| l["event"] == "done")
+        .unwrap();
+    assert_eq!(
+        (&done["commit"], &done["handed_in"], &done["base"]),
+        (
+            &serde_json::json!(sha),
+            &serde_json::json!(true),
+            &serde_json::json!("staged")
+        )
+    );
+    let stop = log
+        .lines()
+        .map(|l| serde_json::from_str::<serde_json::Value>(l).unwrap())
+        .find(|l| l["event"] == "hand-in-conflict")
+        .unwrap();
+    assert_eq!(
+        (&stop["tasks"], &stop["paths"]),
+        (
+            &serde_json::json!(["T01"]),
+            &serde_json::json!(["scripts/a.py (both changed it)"])
+        )
+    );
+    assert!(pool_of(&root)[0].free());
+}
+
+/// 461 T44: the kind a tree's builder was briefed as is its last `brief` line's since the take, for its own holder only; none where
+/// no brief names one - the hand-in's section mode is read from it, never from the builder.
+#[test]
+fn the_kind_is_the_tree_s_last_brief_since_its_take() {
+    let (_dir, root, _e, tree) = held("done-kind", "T01");
+    let kind = || {
+        super::super::found(&words(&["T01", "9001"]), &tree, "s", "")
+            .ok()
+            .unwrap()
+            .kind()
+    };
+    assert_eq!(kind(), None);
+    let common = root.join(".git");
+    let brief = |holder: &str, kind: &str| {
+        let line =
+            serde_json::json!({"event": "brief", "tree": tree, "detail": holder, "kind": kind});
+        builder_tree::log_in(&common, &line);
+    };
+    brief("9001 T01", "fix");
+    brief("9001 T01", "build-half");
+    brief("9001 T09", "measurement");
+    assert_eq!(kind().as_deref(), Some("build-half"));
+    // a take since: the briefs before it were another hold's
+    builder_tree::log_in(
+        &common,
+        &serde_json::json!({"event": "take", "tree": tree, "detail": "9001 T01"}),
+    );
+    assert_eq!(kind(), None);
+}

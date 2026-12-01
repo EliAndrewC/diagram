@@ -1,0 +1,75 @@
+//! THE POOL'S LOG AS A HAND-IN READS IT (moved out of `builder_done.rs` by feature 463 T101, which brought that file past its scale
+//! bar): the tree a done commit was made in, and what the lines since a tree's take say of its hold - its briefs, the entry and kind
+//! they name, the done commits its handout built on.
+
+use std::path::{Path, PathBuf};
+
+use serde_json::Value;
+
+use super::{Pool, BUILDS_ON};
+
+/// The tree the pool's log says a done commit was made in; the clone where it names none (every worktree shares its objects, so
+/// the carry finds the commit from any of them).
+fn tree_of(p: &Pool, sha: &str) -> PathBuf {
+    let log = std::fs::read_to_string(p.common.join("builder-pool.log")).unwrap_or_default();
+    log.lines()
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .filter(|e| e["event"] == "done" && e["commit"] == sha)
+        .filter_map(|e| e["tree"].as_str().map(PathBuf::from))
+        .next_back()
+        .unwrap_or_else(|| p.clone.clone())
+}
+
+/// The `event` lines the pool's log holds for `tree` and `holder` since the tree was last taken, made or adopted, oldest first.
+fn since_held(p: &Pool, tree: &Path, holder: &str, event: &str) -> Vec<Value> {
+    let log = std::fs::read_to_string(p.common.join("builder-pool.log")).unwrap_or_default();
+    let ours: Vec<Value> = log
+        .lines()
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .filter(|e| e["tree"].as_str() == Some(&*tree.to_string_lossy()))
+        .collect();
+    let held = |e: &&Value| matches!(e["event"].as_str(), Some("take" | "make" | "adopt"));
+    let from = ours.iter().rposition(|e| held(&e)).unwrap_or(0);
+    ours[from..]
+        .iter()
+        .filter(|e| e["event"] == event && e["detail"] == holder)
+        .cloned()
+        .collect()
+}
+
+/// The `brief` lines of `tree`'s hold by `holder` ([`since_held`]).
+pub(super) fn briefs(p: &Pool, tree: &Path, holder: &str) -> Vec<Value> {
+    since_held(p, tree, holder, "brief")
+}
+
+/// The done commits `tree`'s handout to `holder` applied onto its base uncommitted (461 T09, a `builds-on` line each): the work
+/// this hold's commit holds, so its done supersedes their refs.
+pub(super) fn built_on(p: &Pool, tree: &Path, holder: &str) -> Vec<String> {
+    since_held(p, tree, holder, BUILDS_ON)
+        .iter()
+        .filter_map(|e| e["commit"].as_str().map(str::to_owned))
+        .collect()
+}
+
+/// THE QUEUE ENTRY THE TREE'S BUILDER SERVED (451 T313's review, round 1): the last [`briefs`] line naming an entry. A successor
+/// briefed on the tree it already held writes a `brief` line and no take, so it inherits the entry its tree was briefed for; a tree
+/// briefed for none names none, and the queue counts its done line as before.
+pub(super) fn entry_of(p: &Pool, tree: &Path, holder: &str) -> Option<u64> {
+    briefs(p, tree, holder)
+        .iter()
+        .filter_map(|e| e["entry"].as_u64())
+        .next_back()
+}
+
+/// THE KIND THE TREE'S BUILDER WAS BRIEFED AS (461 T44): the last [`briefs`] line's `kind` - `make builder-brief` writes it, the
+/// builder never names it, so no builder can choose the hand-in's milder mode for itself. None for a tree briefed by no command.
+pub(crate) fn kind_of(p: &Pool, tree: &Path, holder: &str) -> Option<String> {
+    briefs(p, tree, holder)
+        .iter()
+        .filter_map(|e| e["kind"].as_str().map(str::to_owned))
+        .next_back()
+}
+
+pub(super) fn carry_command(p: &Pool, sha: &str) -> String {
+    format!("make carry FROM={} COMMIT={sha}", tree_of(p, sha).display())
+}

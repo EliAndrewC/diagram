@@ -54,7 +54,7 @@
 //! `origin/main` from then on.
 
 use std::cell::RefCell;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -62,11 +62,10 @@ use std::time::SystemTime;
 
 use l7r_gate_core::Reply;
 use l7r_gate_reviews::reviews::closing::landing;
-use l7r_shared::builder_pool;
 use l7r_shared::guards::conflict_marker_hooks::has_conflict;
-use serde_json::{json, Value};
+use serde_json::json;
 
-use crate::builder_tree::{self, feature_key, refused, task_list, text, Env, Pool};
+use crate::builder_tree::{self, refused, text, Env, Pool};
 use crate::reply;
 
 const USAGE: &str = "usage: make builder-done T=<task(s)> F=<n> MSG=\"<the commit's subject>\" [GUARD=\"<guard-edit reason>\"]\n";
@@ -238,72 +237,6 @@ pub fn holds(tree: &Path, commit: &str) -> bool {
     !held_by(tree, "HEAD", &[commit.to_owned()]).is_empty()
 }
 
-/// The tree the pool's log says a done commit was made in; the clone where it names none (every worktree shares its objects, so
-/// the carry finds the commit from any of them).
-fn tree_of(p: &Pool, sha: &str) -> PathBuf {
-    let log = std::fs::read_to_string(p.common.join("builder-pool.log")).unwrap_or_default();
-    log.lines()
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .filter(|e| e["event"] == "done" && e["commit"] == sha)
-        .filter_map(|e| e["tree"].as_str().map(PathBuf::from))
-        .next_back()
-        .unwrap_or_else(|| p.clone.clone())
-}
-
-/// The `event` lines the pool's log holds for `tree` and `holder` since the tree was last taken, made or adopted, oldest first.
-fn since_held(p: &Pool, tree: &Path, holder: &str, event: &str) -> Vec<Value> {
-    let log = std::fs::read_to_string(p.common.join("builder-pool.log")).unwrap_or_default();
-    let ours: Vec<Value> = log
-        .lines()
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .filter(|e| e["tree"].as_str() == Some(&*tree.to_string_lossy()))
-        .collect();
-    let held = |e: &&Value| matches!(e["event"].as_str(), Some("take" | "make" | "adopt"));
-    let from = ours.iter().rposition(|e| held(&e)).unwrap_or(0);
-    ours[from..]
-        .iter()
-        .filter(|e| e["event"] == event && e["detail"] == holder)
-        .cloned()
-        .collect()
-}
-
-/// The `brief` lines of `tree`'s hold by `holder` ([`since_held`]).
-fn briefs(p: &Pool, tree: &Path, holder: &str) -> Vec<Value> {
-    since_held(p, tree, holder, "brief")
-}
-
-/// The done commits `tree`'s handout to `holder` applied onto its base uncommitted (461 T09, a `builds-on` line each): the work
-/// this hold's commit holds, so its done supersedes their refs.
-fn built_on(p: &Pool, tree: &Path, holder: &str) -> Vec<String> {
-    since_held(p, tree, holder, BUILDS_ON)
-        .iter()
-        .filter_map(|e| e["commit"].as_str().map(str::to_owned))
-        .collect()
-}
-
-/// THE QUEUE ENTRY THE TREE'S BUILDER SERVED (451 T313's review, round 1): the last [`briefs`] line naming an entry. A successor
-/// briefed on the tree it already held writes a `brief` line and no take, so it inherits the entry its tree was briefed for; a tree
-/// briefed for none names none, and the queue counts its done line as before.
-fn entry_of(p: &Pool, tree: &Path, holder: &str) -> Option<u64> {
-    briefs(p, tree, holder)
-        .iter()
-        .filter_map(|e| e["entry"].as_u64())
-        .next_back()
-}
-
-/// THE KIND THE TREE'S BUILDER WAS BRIEFED AS (461 T44): the last [`briefs`] line's `kind` - `make builder-brief` writes it, the
-/// builder never names it, so no builder can choose the hand-in's milder mode for itself. None for a tree briefed by no command.
-pub(crate) fn kind_of(p: &Pool, tree: &Path, holder: &str) -> Option<String> {
-    briefs(p, tree, holder)
-        .iter()
-        .filter_map(|e| e["kind"].as_str().map(str::to_owned))
-        .next_back()
-}
-
-fn carry_command(p: &Pool, sha: &str) -> String {
-    format!("make carry FROM={} COMMIT={sha}", tree_of(p, sha).display())
-}
-
 /// What a caller asks: the tasks, the feature's key, the commit's subject, MSG's body (the Decisions list, "" where none) and the
 /// guard-edit reason.
 struct Ask<'a> {
@@ -403,203 +336,6 @@ fn unfit(tree: &Path, a: &Ask) -> Option<String> {
         return Some(format!("builder-done: refused - nothing done: the commit changes a guard file ({}), and its message owes a GUARD_EDIT_OK: line with the reason. Run it again with GUARD=:\n  {} GUARD=\"<what the guard-file edit does, and why it is legitimate>\"\n", guards.join(", "), a.command()));
     }
     None
-}
-
-/// The done commit of one of `tasks` that is not yet carried, in a refusal's words: its ref, its commit and the carry to run first.
-fn waits(
-    p: &Pool,
-    dones: &[Done],
-    tasks: &[String],
-    feature: &str,
-    on: &[String],
-) -> Option<String> {
-    let names: Vec<String> = tasks
-        .iter()
-        .map(|t| {
-            let (f, t) = l7r_shared::lane_log::own(feature, t);
-            format!("{f}-{t}")
-        })
-        .collect();
-    let waiting = uncarried(&p.clone, dones);
-    let waits = waiting
-        .iter()
-        .find(|d| names.contains(&d.name) && !on.contains(&d.sha))?;
-    Some(format!(
-        "{REFS}{} ({}, \"{}\") is done and not yet carried - carry it first: {}",
-        waits.name,
-        waits.sha.get(..10).unwrap_or(&waits.sha),
-        waits.subject(),
-        carry_command(p, &waits.sha)
-    ))
-}
-
-/// The done commits of `feature`'s `tasks` that `tree`'s HEAD does not hold ([`uncarried`]'s test), each ONCE - two tasks built in
-/// one bundle share a commit - and OLDEST FIRST by its author's time, the sha breaking a tie: what `make land` carries before anything
-/// else (451 T397 part (c)). Each is the commit's sha with the refs it is kept under.
-#[must_use]
-pub fn to_carry(tree: &Path, feature: &str, tasks: &[String]) -> Vec<(String, Vec<String>)> {
-    let key = feature_key(feature);
-    let names: Vec<String> = tasks.iter().map(|t| format!("{key}-{t}")).collect();
-    let dones = dones(tree);
-    let mut open: BTreeMap<(u64, String), Vec<String>> = BTreeMap::new();
-    for d in uncarried(tree, &dones) {
-        let at = d.key.split('\t').next().and_then(|t| t.parse().ok());
-        if names.contains(&d.name) {
-            open.entry((at.unwrap_or_default(), d.sha.clone()))
-                .or_default()
-                .push(format!("{REFS}{}", d.name));
-        }
-    }
-    open.into_iter()
-        .map(|((_, sha), refs)| (sha, refs))
-        .collect()
-}
-
-/// Why `tasks` are handed no tree yet (`make builder-tree`, 451 T398): one of them has a done commit the clone's HEAD does not hold,
-/// and a handout brings its tree to that HEAD - so the task's next builder (a closing half) would start without the work it closes.
-/// None where nothing of theirs waits, or where an apply program is known (`env.apply`), with which the handout builds on it. The carry it names always ends the wait: it deletes the ref at its verified end, also where
-/// the pick came out empty (451 T397).
-pub(crate) fn handout_waits(
-    p: &Pool,
-    tasks: &[String],
-    feature: &str,
-    env: &Env,
-) -> Option<String> {
-    if !env.apply.is_empty() {
-        // the handout builds on it instead ([`build_on`], 461 T09)
-        return None;
-    }
-    let w = waits(p, &dones(&p.clone), tasks, feature, &[])?;
-    Some(format!("builder-tree: refused - no tree handed out: {w}\n  a handout starts at the clone's HEAD, so this task's next builder would start without that commit's work\n"))
-}
-
-/// `sha` built on by `tree`, held for `holder`: its `builds-on` line logged, which [`Found::unready`] reads so the hold's done
-/// supersedes the commit's refs, and an arbiter fix pending on it read in this tree too (461 T151), whose hand-in commits the work
-/// again.
-pub(crate) fn builds_on(p: &Pool, tree: &Path, holder: &str, sha: &str, env: &Env) {
-    builder_tree::log_line(
-        p,
-        &json!({"utc": env.now, "event": BUILDS_ON, "tree": tree, "detail": holder, "commit": sha}),
-    );
-    let _ = landing::built_on(&p.clone, tree, sha);
-}
-
-/// `sha` applied onto `tree` uncommitted by the no-commit carry's door (`env.apply`), `--stacked` over an earlier apply's staged
-/// paths: None where it ended verified, else what it said.
-pub(crate) fn apply_one(tree: &Path, sha: &str, stacked: bool, env: &Env) -> Option<String> {
-    let (program, args) = env
-        .apply
-        .split_first()
-        .map_or(("", &[][..]), |(p, a)| (p.as_str(), a));
-    let stacked: &[&str] = if stacked { &["--stacked"] } else { &[] };
-    let applied = Command::new(program)
-        .args(args)
-        .args(stacked)
-        .args(["", sha])
-        .current_dir(tree)
-        // the tree's own gate, as the pre-warm runs it: an inherited gate tree would read another tree's scripts
-        .env_remove("L7R_GATE_TREE")
-        .stdin(std::process::Stdio::null())
-        .output()
-        .map_err(|e| format!("it did not start ({program}: {e})"));
-    match applied {
-        Ok(o) if o.status.success() => None,
-        Ok(o) => Some(format!(
-            "it exited {}:\n{}{}",
-            o.status.code().unwrap_or(-1),
-            String::from_utf8_lossy(&o.stdout),
-            String::from_utf8_lossy(&o.stderr)
-        )),
-        Err(why) => Some(why),
-    }
-}
-
-/// A HANDOUT BUILDS ON ITS TASKS' OWN DONE COMMITS NOT YET CARRIED (461 T09, plan D14): each of [`to_carry`]'s commits, oldest first,
-/// applied onto `tree` - just brought to the clone's HEAD and held for `holder` - uncommitted, by the no-commit carry's door
-/// (`env.apply`, T05's `l7r-gate land --carry --no-commit "" <sha>` run in the tree), and a `builds-on` line logged for each, which
-/// [`Found::unready`] reads so the hold's done supersedes those refs. What to say of it; or, where an apply does not end verified,
-/// the refusal: the tree is put back clean at its HEAD for the caller to release, and the carry named as the way on (the record is
-/// silent on a handout's conflict; the easier route, today's wait, is taken).
-///
-/// SEVERAL COMMITS STACK (461 T96): each after the first is applied `--stacked`, over the staged paths the earlier left - a repair
-/// ejecting several changes (`make builder-brief REPAIR=r3`, six, 2026-11-28) and a bundle whose tasks each have a done commit (`T="T550
-/// T301"`, the same day) were refused at the second for them. The builder hands them in as ONE commit: its `make builder-done T=<every
-/// task>` commits the tree once, and each `builds-on` line's ref is superseded by it.
-///
-/// AN INTEGRATE REPAIR'S CONFLICT IS KEPT (`kept`, 461 T95): where a commit's apply stops with paths unmerged, they are left in the
-/// tree for its builder, whose job is that conflict, and the `builds-on` line is logged as for a clean apply; for any other
-/// handout the refusal stands. A commit before the last stops the stack there (461 T102: git picks nothing over unmerged paths, so
-/// only the last's conflict was kept and an earlier one refused): the rest are logged `builds-on` too, so the one done supersedes
-/// every ref, and named for the builder to apply stacked once it is resolved ([`rest`]).
-pub(crate) fn build_on(
-    p: &Pool,
-    tree: &Path,
-    tasks: &[String],
-    feature: &str,
-    holder: &str,
-    kept: bool,
-    env: &Env,
-) -> Result<String, String> {
-    let mut said = String::new();
-    rest::clear(tree);
-    let all = to_carry(&p.clone, feature, tasks);
-    let logged = |sha: &str| builds_on(p, tree, holder, sha, env);
-    for (i, (sha, refs)) in all.iter().enumerate() {
-        let subject = text(
-            git(&p.clone, &["log", "-1", "--format=%s", sha])
-                .1
-                .as_bytes(),
-        );
-        let named = format!(
-            "{} ({}, \"{subject}\"), not yet carried",
-            refs.join(", "),
-            sha.get(..10).unwrap_or(sha)
-        );
-        // (an empty `apply` never reaches here with a commit: [`handout_waits`] refused the handout first)
-        let failed = apply_one(tree, sha, i > 0, env);
-        let unmerged = || {
-            text(
-                git(tree, &["diff", "--name-only", "--diff-filter=U"])
-                    .1
-                    .as_bytes(),
-            )
-        };
-        let left = if kept && failed.is_some() {
-            Some(unmerged()).filter(|u| !u.is_empty())
-        } else {
-            None
-        };
-        if let (Some(why), None) = (&failed, &left) {
-            git(tree, &["reset", "-q", "--hard"]);
-            git(tree, &["clean", "-fdq"]);
-            return Err(format!("builder-tree: refused - no tree handed out: the handout could not build on {named}: its no-commit apply onto the clone's HEAD did not end verified - {}\n  the tree is put back at the clone's HEAD and free; carry it first: {}\n", why.trim_end(), carry_command(p, sha)));
-        }
-        logged(sha);
-        match left {
-            Some(paths) => {
-                let paths = paths.replace('\n', " ");
-                let _ = writeln!(said, "builder-tree: it builds on {named}: applied onto the clone's HEAD uncommitted, IN CONFLICT - left unmerged for the builder: {paths} (resolve each, `git add` it; the builder's done supersedes it)");
-                let later: Vec<String> = all[i + 1..].iter().map(|(s, _)| s.clone()).collect();
-                if !later.is_empty() {
-                    for (s, refs) in &all[i + 1..] {
-                        logged(s);
-                        let _ = writeln!(
-                            said,
-                            "builder-tree: it builds on {} ({}), not yet carried: not applied yet",
-                            refs.join(", "),
-                            s.get(..10).unwrap_or(s)
-                        );
-                    }
-                    said.push_str(&rest::write(tree, &later));
-                    break;
-                }
-            }
-            None => {
-                let _ = writeln!(said, "builder-tree: it builds on {named}: applied onto the clone's HEAD uncommitted - the builder's done supersedes it");
-            }
-        }
-    }
-    Ok(said)
 }
 
 /// The stray profile files of `tree` (`default_*.profraw`, ignored), removed.
@@ -911,89 +647,20 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env, msg: &str, guard: &str
     commit(&f, env)
 }
 
-/// `make builder-done`'s arguments checked and the pool tree its tasks hold found ([`Found`]); the refusal where either fails.
-///
-/// # Errors
-/// The command's refusal, nothing done: no tasks, feature or subject, a guard reason too short, no repository, no tree held by
-/// exactly these tasks, or that tree gone from disk.
-pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Found, Reply> {
-    let arg = |i: usize| args.get(i).map_or("", String::as_str);
-    let tasks = task_list(arg(0));
-    let feature = feature_key(arg(1));
-    if tasks.is_empty() {
-        return Err(refused(USAGE.to_owned()));
-    }
-    if feature.is_empty() {
-        return Err(refused(format!(
-            "builder-done: refused - F=<feature> (or SPECIFY_FEATURE) names the feature whose tasks hold the tree\n{USAGE}"
-        )));
-    }
-    // MSG's first line is the subject; a body after a blank line is kept - the Decisions list a review tier past the builder's asks
-    // for (461 T171, `land/hand_in/decisions.rs`)
-    let (subject, body) = match msg.trim().split_once('\n') {
-        Some((subject, rest)) => (subject.trim(), Some(rest)),
-        None => (msg.trim(), None),
-    };
-    let body = match body.map(|b| b.strip_prefix('\n').or_else(|| b.strip_prefix("\r\n"))) {
-        None => "",
-        Some(Some(body)) => body.trim(),
-        Some(None) => "\n",
-    };
-    if subject.is_empty() || body == "\n" {
-        return Err(refused(format!(
-            "builder-done: refused - MSG is the commit's subject, one line, then (a body, the Decisions list) a blank line and the body\n{USAGE}"
-        )));
-    }
-    let guard = guard.trim();
-    if !guard.is_empty() && !l7r_shared::escape::enough(guard) {
-        return Err(refused("builder-done: refused - GUARD needs a reason of two words or more: it is the commit's GUARD_EDIT_OK: line\n".to_owned()));
-    }
-    let p = builder_tree::pool(cwd).map_err(|no| refused(format!("builder-done: {no}\n")))?;
-    let trees = builder_pool::read(&p.common);
-    let Some(held) = trees
-        .iter()
-        .find(|t| builder_tree::holds(t, &tasks, &feature))
-    else {
-        return Err(refused(format!(
-            "builder-done: refused - {feature} {} holds no pool tree (make builder-trees lists them)\n",
-            tasks.join(",")
-        )));
-    };
-    let all = |a: &[String]| a.iter().cloned().collect::<BTreeSet<String>>();
-    if all(&held.tasks) != all(&tasks) {
-        return Err(refused(format!(
-            "builder-done: refused - {} is held by {}: make builder-done T={} F={feature} MSG=...\n",
-            held.tree.display(),
-            held.holder(),
-            held.tasks.join(",")
-        )));
-    }
-    if !held.tree.is_dir() {
-        return Err(refused(format!(
-            "builder-done: refused - {} is gone from disk: make builder-tree-release T={} F={feature}, then make builder-tree-drop\n",
-            held.tree.display(),
-            held.tasks.join(",")
-        )));
-    }
-    let dones = dones(&p.clone);
-    Ok(Found {
-        tree: held.tree.clone(),
-        tasks: held.tasks.clone(),
-        feature,
-        subject: subject.to_owned(),
-        body: body.to_owned(),
-        guard: guard.to_owned(),
-        dones,
-        p,
-        spans: RefCell::default(),
-    })
-}
-
 mod answered;
+mod build_on;
+mod found;
 mod listing;
 mod parts;
+mod pool_log;
 mod whole;
+pub use build_on::to_carry;
+use build_on::waits;
+pub(crate) use build_on::{apply_one, build_on, builds_on, handout_waits};
+pub use found::found;
 pub use parts::Part;
+pub(crate) use pool_log::kind_of;
+use pool_log::{briefs, built_on, carry_command, entry_of};
 pub use whole::off_staging;
 pub(crate) mod rest;
 pub(crate) use listing::listed;

@@ -1,0 +1,90 @@
+//! THE HAND-IN'S DOOR IN (moved out of `builder_done.rs` by feature 463 T101, which brought that file past its scale bar):
+//! `make builder-done`'s arguments checked and the pool tree its tasks hold found.
+
+use std::cell::RefCell;
+use std::collections::BTreeSet;
+use std::path::Path;
+
+use l7r_gate_core::Reply;
+use l7r_shared::builder_pool;
+
+use super::{dones, Found, USAGE};
+use crate::builder_tree::{self, feature_key, refused, task_list};
+
+/// `make builder-done`'s arguments checked and the pool tree its tasks hold found ([`Found`]); the refusal where either fails.
+///
+/// # Errors
+/// The command's refusal, nothing done: no tasks, feature or subject, a guard reason too short, no repository, no tree held by
+/// exactly these tasks, or that tree gone from disk.
+pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Found, Reply> {
+    let arg = |i: usize| args.get(i).map_or("", String::as_str);
+    let tasks = task_list(arg(0));
+    let feature = feature_key(arg(1));
+    if tasks.is_empty() {
+        return Err(refused(USAGE.to_owned()));
+    }
+    if feature.is_empty() {
+        return Err(refused(format!(
+            "builder-done: refused - F=<feature> (or SPECIFY_FEATURE) names the feature whose tasks hold the tree\n{USAGE}"
+        )));
+    }
+    // MSG's first line is the subject; a body after a blank line is kept - the Decisions list a review tier past the builder's asks
+    // for (461 T171, `land/hand_in/decisions.rs`)
+    let (subject, body) = match msg.trim().split_once('\n') {
+        Some((subject, rest)) => (subject.trim(), Some(rest)),
+        None => (msg.trim(), None),
+    };
+    let body = match body.map(|b| b.strip_prefix('\n').or_else(|| b.strip_prefix("\r\n"))) {
+        None => "",
+        Some(Some(body)) => body.trim(),
+        Some(None) => "\n",
+    };
+    if subject.is_empty() || body == "\n" {
+        return Err(refused(format!(
+            "builder-done: refused - MSG is the commit's subject, one line, then (a body, the Decisions list) a blank line and the body\n{USAGE}"
+        )));
+    }
+    let guard = guard.trim();
+    if !guard.is_empty() && !l7r_shared::escape::enough(guard) {
+        return Err(refused("builder-done: refused - GUARD needs a reason of two words or more: it is the commit's GUARD_EDIT_OK: line\n".to_owned()));
+    }
+    let p = builder_tree::pool(cwd).map_err(|no| refused(format!("builder-done: {no}\n")))?;
+    let trees = builder_pool::read(&p.common);
+    let Some(held) = trees
+        .iter()
+        .find(|t| builder_tree::holds(t, &tasks, &feature))
+    else {
+        return Err(refused(format!(
+            "builder-done: refused - {feature} {} holds no pool tree (make builder-trees lists them)\n",
+            tasks.join(",")
+        )));
+    };
+    let all = |a: &[String]| a.iter().cloned().collect::<BTreeSet<String>>();
+    if all(&held.tasks) != all(&tasks) {
+        return Err(refused(format!(
+            "builder-done: refused - {} is held by {}: make builder-done T={} F={feature} MSG=...\n",
+            held.tree.display(),
+            held.holder(),
+            held.tasks.join(",")
+        )));
+    }
+    if !held.tree.is_dir() {
+        return Err(refused(format!(
+            "builder-done: refused - {} is gone from disk: make builder-tree-release T={} F={feature}, then make builder-tree-drop\n",
+            held.tree.display(),
+            held.tasks.join(",")
+        )));
+    }
+    let dones = dones(&p.clone);
+    Ok(Found {
+        tree: held.tree.clone(),
+        tasks: held.tasks.clone(),
+        feature,
+        subject: subject.to_owned(),
+        body: body.to_owned(),
+        guard: guard.to_owned(),
+        dones,
+        p,
+        spans: RefCell::default(),
+    })
+}
