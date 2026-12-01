@@ -6,15 +6,12 @@
 //! 1. `origin/main` fetched (a failure is no stop) and `develop`'s tip D read against it: D holding nothing main lacks, nothing is
 //!    done; D not holding main (main moved since `staging` took it), nothing is done either - the correctness tier takes main into
 //!    `staging` and moves `develop` onto the merge, and the next step reads that tip.
-//! 2. HELD, SAID ONCE AN HOUR A TIP: an integrate repair's commit in the span ([`super::review_only`]: it owes the tier review a
-//!    batch of changes asks, and a batch of no change runs none) or an engine path in `git diff origin/main D`
-//!    (`l7r_gate_tree::delta::is_engine`, the push's own GATED rule: with no hand-in beside it, no gate would run over it) - an `owed`
-//!    line, `why` [`HELD`], keyed by D and stamped `at`, and nothing pushed. It lands with the next hand-in's batch, whose candidate
-//!    holds all of D and whose review and gate read it. Until then (464 T162: said once, the runner idled out with develop still
-//!    ahead) THE STEP ANSWERS TRUE, holding the runner's idle clock while develop stands held, and the line is written again once
-//!    [`HOLD_WAIT_S`] has passed since the last for D - loud, never each poll. A decision: held, not carried to main as filings are -
-//!    FR-012 moves main only on a green batch, the review included, and the push's GATED rule asks a gate over engine code; a batch of
-//!    no change that runs the review and the gate is a new mechanism, not this fix's.
+//! 2. LANDED ALONE (464 T163, [`super::alone`]; held before, 464 T162): an integrate repair's commit in the span
+//!    ([`super::review_only`]: it owes the tier review) or an engine path in `git diff origin/main D` (`l7r_gate_tree::delta::is_engine`,
+//!    the push's own GATED rule: it owes a gate) - a batch of develop's own commits, its tier review bundled from them and its gate
+//!    `make done`, so FR-012 holds and the runner never waits on a hand-in that may not come. A tip whose batch ended red stands
+//!    held: THE STEP ANSWERS TRUE, holding the runner's idle clock, and an `owed` line [`HELD`] keyed by D is written again once
+//!    [`HOLD_WAIT_S`] has passed since the last - loud, never each poll.
 //! 3. Else a FILINGS BATCH: a `batch` line (`mode` `snapshot`, `changes` empty, [`super::FILINGS`] the commits' count), main
 //!    fast-forwarded to D (`git push origin D:refs/heads/main`, never forced - the direct route's own push, `crate::snapshot::direct`),
 //!    the mirror refreshed as that route refreshes it, a `push` line, the `landed` line (nothing landed: no hand-in, so no tick) and
@@ -55,9 +52,9 @@ fn engine(dir: &Path, d: &str) -> Vec<String> {
 }
 
 /// The `owed` line [`HELD`] of tip `d` (the module's doc, step 2), `batch` naming the batch it ended where one did.
-fn hold(l: &Lane, d: &str, batch: Option<&str>, why: &str) -> Result<(), String> {
+pub(super) fn hold(l: &Lane, d: &str, batch: Option<&str>, why: &str) -> Result<(), String> {
     let line = format!(
-        "lane: develop {} is ahead of main with no hand-in, and is not fast-forwarded onto it: {why} - it lands with the next hand-in's batch, which reviews and gates it; the runner stays up and says this again each {} minutes while develop stands here",
+        "lane: develop {} is ahead of main with no hand-in, and is not fast-forwarded onto it: {why}; the runner stays up and says this again each {} minutes while develop stands here",
         short(d),
         (HOLD_WAIT_S / 60.0).round()
     );
@@ -84,22 +81,11 @@ pub(in crate::runner::run) fn step(l: &Lane, d: &str, lane: &[Value]) -> Result<
     if said(lane, d, (l.now)()) {
         return Ok(true);
     }
+    // ENGINE CODE OR AN INTEGRATE REPAIR WITH NO HAND-IN (464 T163, [`super::alone`]): a batch of its own, reviewed and gated
     let review = review_only(l.common, &clone, d);
-    if !review.is_empty() {
-        let shas: Vec<String> = review.iter().map(|c| short(c)).collect();
-        let why = format!(
-            "it holds the integrate repair commit(s) {} that the tier review reads, and a batch of no change asks none",
-            shas.join(", ")
-        );
-        return hold(l, d, None, &why).map(|()| true);
-    }
     let code = engine(&clone, d);
-    if !code.is_empty() {
-        let why = format!(
-            "it changes engine code ({}) that no hand-in brings, so no gate would run over it",
-            code.join(", ")
-        );
-        return hold(l, d, None, &why).map(|()| true);
+    if !review.is_empty() || !code.is_empty() {
+        return super::alone::step(l, d, lane, &review, &code);
     }
     let id = batch::next_id(lane);
     if super::outrun(l, &id)? {

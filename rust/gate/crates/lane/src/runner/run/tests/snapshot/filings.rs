@@ -8,7 +8,7 @@ use crate::runner::run::snapshot::{FILINGS, MODE};
 
 impl World {
     /// A coordinator's filing on `develop`: `file` written in one commit there, `staging` and `develop` moved to it, no hand-in.
-    fn filing(&self, file: &str, text: &str) -> String {
+    pub(super) fn filing(&self, file: &str, text: &str) -> String {
         let tree = self
             .dir
             .path()
@@ -60,23 +60,6 @@ fn a_develop_ahead_of_main_by_filings_alone_is_fast_forwarded_onto_main_as_a_fil
     let before = w.lane().len();
     assert_eq!(step(&l), Ok(false));
     assert_eq!(w.lane().len(), before);
-}
-
-#[test]
-fn a_develop_ahead_by_engine_code_with_no_hand_in_is_said_once_an_hour_and_not_pushed() {
-    let w = world("lane-snapshot-filings-engine");
-    w.staged();
-    w.filing("rust/x/src/lib.rs", "pub fn x() {}\n");
-    let main = git(&w.clone, &["rev-parse", "origin/main"]);
-    let l = lane_of(&w);
-    // held: the idle clock held too (464 T162), said once within the hour
-    assert_eq!(step(&l), Ok(true));
-    assert_eq!(step(&l), Ok(true));
-    assert_eq!(git(&w.clone, &["rev-parse", "origin/main"]), main);
-    let owed = w.owed();
-    assert_eq!(owed.len(), 1, "{owed:?}");
-    assert!(owed[0].contains("rust/x/src/lib.rs"), "{owed:?}");
-    assert!(log::batches(&w.lane()).is_empty());
 }
 
 #[test]
@@ -154,51 +137,4 @@ fn a_filings_push_that_fails_ends_its_batch_said_once_and_the_mirror_is_refreshe
     assert_eq!(landed["mirror"], true, "{landed}");
     assert_eq!(landed[FILINGS], json!(2));
     assert_eq!(git(&w.clone, &["rev-parse", "origin/main"]), next);
-}
-
-#[test]
-fn a_develop_ahead_by_an_integrate_repair_with_no_hand_in_is_said_once_an_hour_and_not_pushed() {
-    let w = world("lane-snapshot-filings-repair");
-    w.staged();
-    let sha = w.filing("a.txt", "a\n");
-    let line = json!({"utc": "2026-11-29T00:00:01Z", "event": "done", "base": "staged", "repair_of": "r1", "detail": "461 T01", "commit": sha});
-    let log = w.common.join(l7r_shared::builder_queue::LOG);
-    let mut text = std::fs::read_to_string(&log).unwrap_or_default();
-    let _ = writeln!(text, "{line}");
-    std::fs::write(&log, text).unwrap();
-    let l = lane_of(&w);
-    assert_eq!(step(&l), Ok(true));
-    assert_eq!(step(&l), Ok(true));
-    let owed = w.owed();
-    assert_eq!(owed.len(), 1, "{owed:?}");
-    assert!(owed[0].contains("integrate repair"), "{owed:?}");
-    assert!(owed[0].contains("the next hand-in's batch"), "{owed:?}");
-    assert!(log::batches(&w.lane()).is_empty());
-}
-
-/// 464 T162: a develop held ahead of main (an integrate repair, or engine code, with no hand-in) holds the runner's idle clock - the
-/// step answers true, so the runner stays up while develop stands there - and is said again once [`HOLD_WAIT_S`] has passed since
-/// its last saying, never each poll: before, it was said once and the runner idled out with develop ahead (found by 464 T159).
-#[test]
-fn a_develop_held_ahead_of_main_holds_the_idle_clock_and_is_said_again_each_hold_wait() {
-    use crate::runner::run::snapshot::HOLD_WAIT_S;
-    use std::cell::Cell;
-    let w = world("lane-snapshot-filings-again");
-    w.staged();
-    w.filing("rust/x/src/lib.rs", "pub fn x() {}\n");
-    let main = git(&w.clone, &["rev-parse", "origin/main"]);
-    let t = Cell::new(1000.0);
-    let clock = || t.get();
-    let l = lane_at(&w, &clock);
-    assert_eq!(step(&l), Ok(true));
-    t.set(1000.0 + HOLD_WAIT_S - 1.0);
-    assert_eq!(step(&l), Ok(true));
-    assert_eq!(w.owed().len(), 1, "{:?}", w.owed());
-    t.set(1000.0 + HOLD_WAIT_S);
-    assert_eq!(step(&l), Ok(true));
-    let owed = w.owed();
-    assert_eq!(owed.len(), 2, "{owed:?}");
-    assert!(owed[1].contains("rust/x/src/lib.rs"), "{owed:?}");
-    assert_eq!(git(&w.clone, &["rev-parse", "origin/main"]), main);
-    assert!(log::batches(&w.lane()).is_empty());
 }

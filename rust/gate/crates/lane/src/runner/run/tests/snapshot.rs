@@ -387,6 +387,7 @@ land: refused before the ticks - nothing ticked, nothing pushed: review passes w
     assert!(w.lane().iter().all(|x| x["event"] != "eject"));
 }
 
+mod alone;
 mod filings;
 mod red;
 mod review;

@@ -37,7 +37,8 @@
 //!
 //! A DEVELOP AHEAD OF MAIN BY FILINGS ALONE (464 T159, [`filings`]): a snapshot holding no change - only `make file-staged` commits,
 //! take-main merges and session entries - is a FILINGS batch, main fast-forwarded to it with no gate and no tier review, so the runner
-//! never idles with such a develop ahead of main; one holding engine code or an integrate repair with no change is said once.
+//! never idles with such a develop ahead of main; one holding engine code or an integrate repair with no change is a batch of its own,
+//! reviewed and gated ([`alone`], 464 T163).
 //!
 //! ORIGIN BATCHES FIRST: a hand-in whose `done` line names a base other than `staged` (or none, a hand-in from before 461 T133) is
 //! landed by the `origin` setting's batch, which the step forms first ([`at_origin`]); a build half's (`start`, kept off `staging`) is
@@ -59,6 +60,7 @@ use serde_json::{json, Value};
 
 use super::{bring, ended_batch, fixup, git, land, named, outrun, spec_of, Attempt, Lane};
 
+mod alone;
 mod filings;
 pub(in crate::runner::run) mod red;
 pub(crate) mod review;
@@ -76,6 +78,8 @@ pub const HOLD_WAIT_S: f64 = 3600.0;
 pub const HOLD_RECHECK_S: f64 = 300.0;
 /// The `batch` line's field of a filings batch: the commits it fast-forwards onto main (464 T159).
 pub const FILINGS: &str = "filings";
+/// The `batch` line's field of a batch formed from develop's own commits, with no hand-in (464 T163, [`alone`]).
+pub const ALONE: &str = "alone";
 /// The `why` of a hold's `integrate` entry.
 pub const WHY_HOLD: &str = "hold";
 
@@ -279,6 +283,14 @@ pub(super) fn step(
 ///
 /// A remaining change no hand-in of the pool's log names, or the run's own.
 pub(super) fn again(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
+    // a batch formed from develop's own commits (464 T163): its changes none, it runs its own steps over the tip it froze
+    if b.lines.first().is_some_and(|x| x[ALONE] == true) {
+        let d = b.lines[0]["snapshot"]
+            .as_str()
+            .unwrap_or_default()
+            .to_owned();
+        return alone::run(l, &b.id, &d);
+    }
     let d = b
         .lines
         .iter()

@@ -71,7 +71,7 @@ pub(in crate::runner::run) enum Ask {
 }
 
 /// Whether the clone `common` asks the review at this tier.
-fn asked_here(common: &Path) -> bool {
+pub(in crate::runner::run) fn asked_here(common: &Path) -> bool {
     tier_review_at(common) == ReviewTier::DevelopToMain
 }
 
