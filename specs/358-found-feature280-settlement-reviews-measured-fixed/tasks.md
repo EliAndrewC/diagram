@@ -37,21 +37,6 @@ Kept above the phases: `make task-add` appends a filed box at the end of this fi
 
 ## Phase 0: the re-measurement (FR-003, FR-006, SC-001)
 
-- [ ] T02 [P] `spec-cycle`: write plan exceptions PE1 and PE2 into spec.md's "Exceptions named for `spec-fidelity`", beside E2 (plan D1, Sizing)
-      PE1's least pond as `spec-fidelity` ruled it in round 1, PE1's row on the parcel's line as ruled in round 2 (a narrowing), and PE2 (the column creeks' mouths on the drain judged by their drawn end) as ruled in round 1, each as the plan words its ruling. The amendment: FR-003's "Only each corner's rounding arc, as drawn, is excepted" otherwise forbids PE1.
-      dispatched to `spec-cycle` with the clone, F=358, the amendment, and request.md's "The GM's request". It runs its own `spec-fidelity` rounds to FAITHFUL, each in spec.md's Review history.
-      runs alongside T01. FAITHFUL before T04 starts, since T04's outcome rests on PE1 and PE2 (plan D1, the drafter's order).
-      research: rendering
-      American spellings, hyphens only
-- [ ] T04 `spec-cycle`: carry R1's and R2's outcomes into spec.md beside FR-003 and FR-006, each its dated re-measurement, its method and its outcome, closed or still there (SC-001; plan D1)
-      after T01's hand-in and T02 FAITHFUL. FR-003 closes or builds on the offset ponds and the drawn rows alone, and FR-006 on the toes alone. PE1's ponds and rows and PE2's creek mouths neither close nor start a build.
-      dispatched to `spec-cycle` with the clone, F=358, the amendment and request.md's "The GM's request", run to FAITHFUL.
-      two jobs: the `spec-cycle` dispatch, and, where its outcome records FR-003 still there, the Phase 1 filing in its hand-in: the `make task-add F=358 RESEARCH=physical TITLE="FR-003 on Kuwabata (plan Phase 1): ..."` command under Phase 1, run whole as written there.
-      GATE: no task below starts before T04 is FAITHFUL. T07, T08 and the governed filing also wait on T03 where it runs.
-      research: rendering
-      American spellings, hyphens only
-      verify: spec.md carries both outcomes, FAITHFUL; where FR-003 is recorded still there, an open box whose title starts "FR-003 on Kuwabata (plan Phase 1)" is in `specs/358-found-feature280-settlement-reviews-measured-fixed/tasks.md`, with its five research boxes
-
 ## Before the first edit: the XIII baseline and the VI opening bookend (owed only if something builds)
 
 ## Phase 1: FR-003, owed only if T04 records an offset pond's bank or a drawn row failing M1's or M2's closing test
@@ -64,19 +49,6 @@ make task-add F=358 RESEARCH=physical TITLE="FR-003 on Kuwabata (plan Phase 1): 
 ```
 
 ## Phase 2: FR-006, owed only if T04 records a toe still short and off the drain's line
-
-- [x] T06 Bring the polder ring's toe ON the drain's centerline in `field::polder::ditches` (`rust/phases/src/field/polder.rs`) on Kuwabata (plan Phase 2; FR-006's first route, taken over the taper as the simpler, the spec's choice) Withdrawn 2026-12-01: R2 and T04: FR-006 closed, every toe within 0.1 ft of the drain's line or end (0.000 ft)
-      owed only where T04 records FR-006 still there. Else `make task-withdraw F=358 T=T06 WHY="R2: every toe within 0.1 ft of the drain's line or end"`.
-      FR-012: the toe on the centerline is a drawing convention (Decisions Recorded), so no search is owed.
-      one builder, three jobs:
-      1. the red test in `rust/phases/src/field/polder/tests.rs`: a dike-pond block's ring whose toes end on the drain's centerline, failing on HEAD.
-      2. the fix: `ditches` lays the toe's points to end on the drain's centerline. The rule is asked once, there (XIX). Nothing is added to `rust/phases/src/driver/polder.rs` or its `tests.rs` (974 lines); no function grows past 100 lines.
-      3. `make map MAP=pool/hamlets/kuwabata`, then M3 run again from R2's pasted source (removed before the hand-in), as this half's check. In the same step after the redraw: `resvg pool/hamlets/kuwabata/kuwabata.driver.svg pool/hamlets/kuwabata/kuwabata.png` (D4), then the `glyph-check` of each toe's joint at 7x. Its dispatch names the PNG, `kuwabata.driver.svg` and `kuwabata.driver.json` at 1 ft per px, with each joint's position from M3's run, and the snapshot's 2026-11-07 files as not to be read. FR-006: it MUST NOT read the joint as a cap stuck on a pipe.
-      if this is the first build, Kuwabata's rebuild time, printed by `make hamlet`, is recorded in research.md (plan, the single-artifact target).
-      a creek mouth is not this task's (T07, T08). Its pool half is T09.
-      research: rendering
-      American spellings, hyphens only
-      verify: `make rust-test CRATE=rust/phases`; one `make quick` after the whole diff is re-read for convention misses
 
 ## The creek-mouth fix (XIV), owed only if T03 reads a gap at a creek mouth
 

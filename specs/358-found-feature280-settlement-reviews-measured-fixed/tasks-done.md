@@ -19,6 +19,13 @@
       research: rendering (the measurement reads the drawing and asserts nothing about the world; plan, Sizing)
       American spellings, hyphens only
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+- [x] T02 [P] `spec-cycle`: write plan exceptions PE1 and PE2 into spec.md's "Exceptions named for `spec-fidelity`", beside E2 (plan D1, Sizing)
+      PE1's least pond as `spec-fidelity` ruled it in round 1, PE1's row on the parcel's line as ruled in round 2 (a narrowing), and PE2 (the column creeks' mouths on the drain judged by their drawn end) as ruled in round 1, each as the plan words its ruling. The amendment: FR-003's "Only each corner's rounding arc, as drawn, is excepted" otherwise forbids PE1.
+      dispatched to `spec-cycle` with the clone, F=358, the amendment, and request.md's "The GM's request". It runs its own `spec-fidelity` rounds to FAITHFUL, each in spec.md's Review history.
+      runs alongside T01. FAITHFUL before T04 starts, since T04's outcome rests on PE1 and PE2 (plan D1, the drafter's order).
+      research: rendering
+      American spellings, hyphens only
+      verify: DONE. spec-cycle FAITHFUL at round 5 (d75f59657f)
 - [x] T03 The creek mouths' reading (plan M3, D3), owed only if R2 records a creek mouth whose drawn end falls short of the drain's centerline past `0.1 ft`
       after T01's R2 is committed: render `resvg pool/hamlets/kuwabata/kuwabata.driver.svg pool/hamlets/kuwabata/kuwabata.png` (D4). In the same step, one `glyph-check` dispatch at 7x over every such mouth (the drafter's choice, the simpler route; a reader at fit zoom reading the gap counts the same).
       the dispatch names `pool/hamlets/kuwabata/kuwabata.png`, `kuwabata.driver.svg` and `kuwabata.driver.json` as the drawing under review, at 1 ft per px, with each mouth's position as R2 records it. It names the snapshot's `kuwabata.svg`, `kuwabata.json` and `kuwabata.html` as the 2026-11-07 drawing, not to be read (D4).
@@ -27,6 +34,14 @@
       research: rendering
       American spellings, hyphens only
       verify: DONE. landed in batch 358:T03+462:T628+462:T629: 358 T03: the creek mouths read - no gap at #4 or #7 (glyph-check at 7x), recorded in R2; R1 and R2's figures labeled; 462 T628: make file-staged files the plan sections make task-add wrote beside the boxes filed; 462 T629: builder-checks and the staged hand-in lint the spec files the work touches - landed by the lane, batch lane-64
+- [x] T04 `spec-cycle`: carry R1's and R2's outcomes into spec.md beside FR-003 and FR-006, each its dated re-measurement, its method and its outcome, closed or still there (SC-001; plan D1)
+      after T01's hand-in and T02 FAITHFUL. FR-003 closes or builds on the offset ponds and the drawn rows alone, and FR-006 on the toes alone. PE1's ponds and rows and PE2's creek mouths neither close nor start a build.
+      dispatched to `spec-cycle` with the clone, F=358, the amendment and request.md's "The GM's request", run to FAITHFUL.
+      two jobs: the `spec-cycle` dispatch, and, where its outcome records FR-003 still there, the Phase 1 filing in its hand-in: the `make task-add F=358 RESEARCH=physical TITLE="FR-003 on Kuwabata (plan Phase 1): ..."` command under Phase 1, run whole as written there.
+      GATE: no task below starts before T04 is FAITHFUL. T07, T08 and the governed filing also wait on T03 where it runs.
+      research: rendering
+      American spellings, hyphens only
+      verify: DONE. spec-cycle FAITHFUL at round 5 (d75f59657f)
 - [x] T05 Take the XIII baseline (R4) and the performance bookend's before figure on unmodified code, before the first edit of any build (Phase 1's filing, T06, T07 or the governed filing)
       owed only where T04 records FR-003 or FR-006 still there, or T03 reads a creek mouth's gap. Else `make task-withdraw F=358 T=T05 WHY="nothing builds: <T04's and T03's outcome>"`.
       in a detached worktree (`git worktree add --detach`) at the commit the builds start from: `make cohort FIELD=mulberry_dike_fishpond`, `make cohort FIELD=polder_grid`, `make seeds`, `make maps TIER=hamlets SCOPE=all`. The pass counts go in research.md as R4, with the date and the commit.
@@ -35,6 +50,18 @@
       research: rendering (a run of the checks and their counts, no decision)
       American spellings, hyphens only
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (lane-63), no gate
+- [x] T06 Bring the polder ring's toe ON the drain's centerline in `field::polder::ditches` (`rust/phases/src/field/polder.rs`) on Kuwabata (plan Phase 2; FR-006's first route, taken over the taper as the simpler, the spec's choice) Withdrawn 2026-12-01: R2 and T04: FR-006 closed, every toe within 0.1 ft of the drain's line or end (0.000 ft)
+      owed only where T04 records FR-006 still there. Else `make task-withdraw F=358 T=T06 WHY="R2: every toe within 0.1 ft of the drain's line or end"`.
+      FR-012: the toe on the centerline is a drawing convention (Decisions Recorded), so no search is owed.
+      one builder, three jobs:
+      1. the red test in `rust/phases/src/field/polder/tests.rs`: a dike-pond block's ring whose toes end on the drain's centerline, failing on HEAD.
+      2. the fix: `ditches` lays the toe's points to end on the drain's centerline. The rule is asked once, there (XIX). Nothing is added to `rust/phases/src/driver/polder.rs` or its `tests.rs` (974 lines); no function grows past 100 lines.
+      3. `make map MAP=pool/hamlets/kuwabata`, then M3 run again from R2's pasted source (removed before the hand-in), as this half's check. In the same step after the redraw: `resvg pool/hamlets/kuwabata/kuwabata.driver.svg pool/hamlets/kuwabata/kuwabata.png` (D4), then the `glyph-check` of each toe's joint at 7x. Its dispatch names the PNG, `kuwabata.driver.svg` and `kuwabata.driver.json` at 1 ft per px, with each joint's position from M3's run, and the snapshot's 2026-11-07 files as not to be read. FR-006: it MUST NOT read the joint as a cap stuck on a pipe.
+      if this is the first build, Kuwabata's rebuild time, printed by `make hamlet`, is recorded in research.md (plan, the single-artifact target).
+      a creek mouth is not this task's (T07, T08). Its pool half is T09.
+      research: rendering
+      American spellings, hyphens only
+      verify: `make rust-test CRATE=rust/phases`; one `make quick` after the whole diff is re-read for convention misses
 - [x] T07 Bring each short creek mouth's drawn end to the ring's middle line on Kuwabata, where R2 places the cause in the drawn end alone (plan, the creek-mouth fix) Withdrawn 2026-12-01: T03: no gap read at creek mouths #4 or #7 (glyph-check at 7x, R2)
       owed only where T03 reads a gap, R2's figures place its cause in the drawn end alone, and the fix changes no value or course another claim governs. That fix owes no `research-pass`: an exception ruled legitimate by `spec-fidelity` (plan round 3). The mouth is drawn as the claim at `ditches` and 0019's `#creek-mouth-on-ring-canal` already say, and 0019 records that question searched.
       where R2 places the cause in a governed value or course, this task's withdrawal is two steps in one: first the `make task-add F=358 RESEARCH=physical TITLE="The creek-mouth fix on Kuwabata, ..."` command above, run whole as written there; then `make task-withdraw F=358 T=T07 WHY="<R2's cause>; filed as T<the filed id>"`. Where the fix would be an overhaul, this task is withdrawn (`make task-withdraw F=358 T=T07 WHY="<R2's cause>"`) and the deferral above takes its place. Not owed where T03 reads no gap: `make task-withdraw F=358 T=T07 WHY="T03: no gap read"`.
