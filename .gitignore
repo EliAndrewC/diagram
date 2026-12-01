@@ -20,8 +20,6 @@ __pycache__
 # sessions"). Each is a full `git clone` of this repo, kept out of git so the two working trees
 # never cross-contaminate. Lives on the host mount, so it survives a container rebuild.
 .clones/
-# the develop branch layout's trees, /diagram/.worktrees/<role> (feature 463 D1)
-.worktrees/
 # The shared cargo target cache, mounted at ~/.cache/l7r-cargo-target by the container-mounts line of CLAUDE.md, so a
 # rebuilt container keeps its warm builds (the GM, 2026-11-28; a fresh container had cost the whole 163 GB cache).
 .cargo-cache/
