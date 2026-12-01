@@ -6,12 +6,27 @@
 //! as a `Value` map, only for the caller to drop it.
 
 use std::path::Path;
+use std::sync::LazyLock;
 
 use l7r_shared::guards::event_log_hooks::read::universal;
 use l7r_shared::py_text::strip;
 use serde_json::Value;
 
-use super::super::lean::{self, raw::Raw};
+use memchr::memmem::Finder;
+
+use super::super::lean::{
+    self,
+    raw::{Key, Raw},
+};
+
+/// Each finder [`dropped`] searches a line with, built once (472 T10): a `str::contains` or `str::find` builds its searcher on every
+/// call - 1.08 G of 29.8 G instructions under `dropped` over 2026-11-27T02:00Z-05:00Z `--back 6h` (callgrind, measured 2026-11-30).
+/// A line's `"t":`.
+static T: LazyLock<Key> = LazyLock::new(|| Key::new("t"));
+/// A set-aside kind's name, `"BgEnd"`.
+static BG_END: LazyLock<Finder<'static>> = LazyLock::new(|| Finder::new(b"\"BgEnd\""));
+/// A set-aside kind's name, `"Phase"`.
+static PHASE: LazyLock<Finder<'static>> = LazyLock::new(|| Finder::new(b"\"Phase\""));
 
 /// `read_jsonl` of an event log, a line whose top-level `t` is a text the loader drops left unparsed: empty, outside [since, until],
 /// or past `stream_until` on a line that cannot be a set-aside kind's (neither `"BgEnd"` nor `"Phase"` written in it). A line whose
@@ -45,7 +60,13 @@ fn text(bytes: Vec<u8>) -> String {
 /// Whether the loader drops `line` by its time: read raw where every `"t":` it writes is a plain text and the loader drops all of
 /// them or none, else by its top-level `t` as serde reads it.
 fn dropped(line: &str, (since, until): (&str, &str), stream_until: &str) -> bool {
-    let aside = || line.contains("\"BgEnd\"") || line.contains("\"Phase\"");
+    // searched at most once a line, however many `"t":` it writes
+    let aside = std::cell::OnceCell::new();
+    let aside = || {
+        *aside.get_or_init(|| {
+            BG_END.find(line.as_bytes()).is_some() || PHASE.find(line.as_bytes()).is_some()
+        })
+    };
     let drops = |t: &str| {
         t.is_empty()
             || (!since.is_empty() && t < since)
@@ -54,7 +75,7 @@ fn dropped(line: &str, (since, until): (&str, &str), stream_until: &str) -> bool
     };
     // each value read raw: dropped by all, by none, or neither said (a value not a plain text among them, or none written)
     let (mut all, mut none, mut any) = (true, true, false);
-    for v in lean::raw::values(line, "t") {
+    for v in lean::raw::values(line, &T) {
         any = true;
         match v {
             Raw::Text(t) if drops(t) => none = false,

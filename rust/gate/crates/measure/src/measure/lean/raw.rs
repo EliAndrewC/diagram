@@ -22,20 +22,36 @@ pub enum Raw<'a> {
     Other,
 }
 
+/// A key's `"<key>":` as a `memmem` finder, built once and kept by its reader (472 T10).
+///
+/// WHY. `make task-time` over 2026-11-27T02:00Z-05:00Z (`--back 6h`) searched each line by `str::find` on a pattern formatted afresh
+/// for it: 1.08 G of 29.8 G instructions under `events::window::dropped` (`StrSearcher::next_match`, 1,365,660 calls) and 1.09 G under
+/// `spent::usage_rows` (callgrind, measured 2026-11-30 on 462 T621's build) - each call building its searcher again.
+pub struct Key(memchr::memmem::Finder<'static>);
+
+impl Key {
+    /// The finder of `"<key>":`.
+    #[must_use]
+    pub fn new(key: &str) -> Self {
+        Self(memchr::memmem::Finder::new(format!("\"{key}\":").as_bytes()).into_owned())
+    }
+}
+
 /// Each value `line` writes after `"<key>":`, in order.
-pub fn values<'a>(line: &'a str, key: &str) -> impl Iterator<Item = Raw<'a>> {
-    let pat = format!("\"{key}\":");
+pub fn values<'a>(line: &'a str, key: &'a Key) -> impl Iterator<Item = Raw<'a>> {
+    let step = key.0.needle().len();
     let mut rest = line;
     std::iter::from_fn(move || {
-        let at = rest.find(pat.as_str())?;
-        rest = &rest[at + pat.len()..];
+        // the needle is ASCII and starts and ends at a char boundary, so the cut after it does too
+        let at = key.0.find(rest.as_bytes())?;
+        rest = &rest[at + step..];
         Some(value(rest))
     })
 }
 
 /// Whether `line` writes `"<key>":` at least once and `skip` holds for every value so written: a line the caller may pass over.
 #[must_use]
-pub fn every(line: &str, key: &str, skip: impl Fn(Raw<'_>) -> bool) -> bool {
+pub fn every(line: &str, key: &Key, skip: impl Fn(Raw<'_>) -> bool) -> bool {
     let mut any = false;
     for v in values(line, key) {
         any = true;

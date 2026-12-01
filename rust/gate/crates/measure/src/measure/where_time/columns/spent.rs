@@ -40,13 +40,17 @@
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
+use std::sync::LazyLock;
 
 use l7r_shared::guards::event_log_hooks::session_names;
 use serde_json::Value;
 
 use super::super::super::events::{fixed, get, hhmm, is, or_s, t_of, ts, Event, Raised};
 use super::super::super::feature_report::tables::round_key;
-use super::super::super::lean::{self, raw::Raw};
+use super::super::super::lean::{
+    self,
+    raw::{Key, Raw},
+};
 use super::super::task_at;
 use super::{marked, Agent};
 
@@ -217,6 +221,9 @@ struct Usage {
     content: Option<Value>,
 }
 
+/// A row's `"timestamp":`, its finder built once (472 T10).
+static TIMESTAMP: LazyLock<Key> = LazyLock::new(|| Key::new("timestamp"));
+
 /// A transcript's usage rows inside the window, each `message.content` read where `content` (a session's own transcript: its tool
 /// calls). Each row is read for those fields alone ([`lean::usage_row`], 462 T571): a subagent's content, its longest part, is
 /// scanned and never built.
@@ -231,7 +238,7 @@ fn usage_rows(lines: &[(&str, u8)], (lo, hi): (f64, f64), content: bool) -> Vec<
         Raw::Escaped => false,
     };
     for line in
-        marked::of(lines, marked::USAGE).filter(|l| !lean::raw::every(l, "timestamp", outside))
+        marked::of(lines, marked::USAGE).filter(|l| !lean::raw::every(l, &TIMESTAMP, outside))
     {
         let Some(row) = lean::usage_row(line, content) else {
             continue;
