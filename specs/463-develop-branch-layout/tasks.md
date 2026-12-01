@@ -198,3 +198,5 @@ Written 2026-12-01, once T002 (unit L0) landed: units S1 to S6, one task each, T
       research: rendering
 - [ ] T81 Fold the local mirror helpers of 463 T041 into core's repo::mirror_of once unit T6 (T046) moves it onto the layout resolver: archive store.rs mirror_of and author claim.rs main_of each ask Layout::of(root).main_checkout() where root has its own .git, else repo::mirror_of; one copy in rust/gate/crates/core/src/record/repo.rs then serves reserve.rs, maps_moved.rs and downloads add.rs too. Also claim.rs's 'is the MIRROR' refusal still says 'run this from your session clone under <m>/.clones/' - name .worktrees/ at step 11.
       research: rendering
+- [ ] T82 migration.md's state list moves claims-searched.json into /diagram/.git (the common dir), but silent.rs kept_at reads it from the tree's OWN git dir - the coordinator's is /diagram/.git/worktrees/coordinator/ - so at step 8 the clone's held searches land where the coordinator never reads them (a held silent line held again once); move it to <checkout>/.git/worktrees/coordinator/claims-searched.json instead (found by 463 T045)
+      research: rendering

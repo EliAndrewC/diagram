@@ -458,3 +458,56 @@ fn the_landing_asks_the_holding_box_in_process() {
     put(&dir, ".git/active-task", "[1]");
     assert_eq!(super::holding_reply(&at, "", &dir).code, 1);
 }
+
+/// The develop branch layout (feature 463 T045, FR-008): the session works in the coordinator's worktree
+/// (`<checkout>/.worktrees/coordinator`, its `.git` a file), and the session clones still standing are the main checkout's
+/// `.clones/`, found through the layout resolver - not a `.clones/` under the worktree. A tree beside a clone (its `.git` a file) is
+/// no session of its own, as today.
+#[test]
+fn the_coordinator_s_worktree_reads_the_main_checkout_s_clones() {
+    let world = scratch("todo-layout");
+    let checkout = world.join("diagram");
+    let common = checkout.join(".git");
+    let own = common.join("worktrees/coordinator");
+    put(&own, "commondir", "../..\n");
+    let coordinator = checkout.join(".worktrees/coordinator");
+    put(
+        &coordinator,
+        ".git",
+        &format!("gitdir: {}\n", own.display()),
+    );
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
+    tree(&coordinator);
+    let b = clone(&checkout, "b", 1);
+    put(
+        &b,
+        "specs/3-going/tasks.md",
+        "- [x] T1\n- [x] T2\n- [x] T3\n",
+    );
+    let beside = checkout.join(".clones/b-b1");
+    git(
+        &b,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            &beside.to_string_lossy(),
+        ],
+    );
+    put(&beside, "specs/3-going/tasks.md", "- [x] T1\n");
+    let r = run(&world, &["--root", &coordinator.to_string_lossy(), "--all"]);
+    assert!(
+        r.stdout
+            .contains("    3-going  Going  3/3  [town]  [in b (done there), not landed]\n"),
+        "{}",
+        r.stdout
+    );
+    assert!(!r.stdout.contains("in b-b1"), "{}", r.stdout);
+}

@@ -60,3 +60,32 @@ fn a_mark_is_live_until_cleared_or_stale() {
     );
     assert_eq!(resolved(Path::new("/")), Path::new("/"));
 }
+
+/// The develop branch layout (feature 463 T045, FR-008): the session works in the coordinator's worktree, whose `.git` is a FILE naming
+/// `<checkout>/.git/worktrees/coordinator`, whose `commondir` names the main checkout's `.git`. A mark made there lands in the common
+/// directory - where the landing's tree, another worktree of it, reads it - and never under the file.
+#[test]
+fn a_coordinator_worktree_s_marks_are_kept_in_the_common_directory() {
+    let world = crate::checks::scratch("claims-flight-layout");
+    let checkout = world.canonicalize().unwrap().join("diagram");
+    let common = checkout.join(".git");
+    let mut trees = Vec::new();
+    for role in ["coordinator", "land"] {
+        let gd = common.join("worktrees").join(role);
+        std::fs::create_dir_all(&gd).unwrap();
+        std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+        let tree = checkout.join(".worktrees").join(role);
+        std::fs::create_dir_all(&tree).unwrap();
+        std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
+        trees.push(tree);
+    }
+    let bundle = trees[0].join("b");
+    std::fs::create_dir_all(&bundle).unwrap();
+    mark(&trees[0], &bundle).unwrap();
+    assert!(common.join("claims-in-flight").is_dir());
+    let want = vec![bundle.to_string_lossy().into_owned()];
+    assert_eq!(live(&trees[1], now()).unwrap(), want);
+    assert_eq!(live(&checkout, now()).unwrap(), want);
+    clear(&trees[1], &bundle);
+    assert!(live(&trees[0], now()).unwrap().is_empty());
+}

@@ -35,24 +35,14 @@ pub fn resolved(p: &Path) -> PathBuf {
     found.unwrap_or(clean)
 }
 
+/// Where the marks are kept: `claims-in-flight/` in the git COMMON directory of `root`'s tree, from the layout resolver (feature 463
+/// T045) - read from files alone, so a coordinator's worktree, whose `.git` is a file, and the landing's tree beside it meet in one
+/// place (the git this spawned before answered the same for a whole repository, and fell back to joining onto the `.git` FILE where it
+/// could not run). Outside any repository, `root/.git`, as before.
 fn dir(root: &Path) -> PathBuf {
-    let out = std::process::Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["rev-parse", "--git-common-dir"])
-        .output();
-    let common = out
-        .ok()
-        .filter(|o| o.status.success())
-        .map(|o| l7r_shared::py_text::strip(&String::from_utf8_lossy(&o.stdout)).to_owned())
-        .filter(|s| !s.is_empty())
-        .map_or_else(|| root.join(".git"), PathBuf::from);
-    let common = if common.is_absolute() {
-        common
-    } else {
-        root.join(common)
-    };
-    common.join("claims-in-flight")
+    l7r_shared::layout::common_dir(root)
+        .unwrap_or_else(|| root.join(".git"))
+        .join("claims-in-flight")
 }
 
 fn name(bundle: &Path) -> String {

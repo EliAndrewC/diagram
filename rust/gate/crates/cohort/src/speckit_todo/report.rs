@@ -7,9 +7,10 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use l7r_shared::layout::{Layout, CLONES};
 use l7r_shared::py_text::split;
 use l7r_shared::speckit::{
-    feature, feature_dirs, features, py_name, py_parent, vocabulary, Feature, STAGES, STATES,
+    feature, feature_dirs, features, py_name, vocabulary, Feature, STAGES, STATES,
 };
 
 /// An ACTIVE clone's session wrote its event log (a line per tool call) within this many hours (feature 375 amendment 1, D22).
@@ -159,14 +160,11 @@ fn budget_under_444(out: &mut Vec<String>, root: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// The `.clones/` directory beside this tree: its parent when the tree is itself a session clone, else its own.
+/// The `.clones/` directory the session clones stand in: the main checkout's, from the layout resolver (feature 463 T045) - today the
+/// parent of a session clone or of a tree beside it, in the develop branch layout `<checkout>/.clones/` read from the coordinator's
+/// worktree (`<checkout>/.worktrees/coordinator`), whose parent is no `.clones/`. Outside any repository, the tree's own.
 fn clones_dir(root: &Path) -> PathBuf {
-    let parent = py_parent(root);
-    if py_name(&parent) == ".clones" {
-        parent
-    } else {
-        root.join(".clones")
-    }
+    Layout::of(root).map_or_else(|| root.join(CLONES), |l| l.main_checkout().join(CLONES))
 }
 
 /// `Path.resolve()`: the real path of what exists, the rest joined as given.
@@ -174,9 +172,15 @@ fn resolve(path: &Path) -> PathBuf {
     std::fs::canonicalize(path).unwrap_or_else(|_| std::path::absolute(path).unwrap_or_default())
 }
 
-/// Has the clone's session written its event log (`.git/l7r-events/`) within [`ACTIVE_HOURS`]?
+/// Has the clone's session written its event log (`l7r-events/` in its git common directory) within [`ACTIVE_HOURS`]? Only a tree that
+/// is its repository's own coordinator - a session clone - has a session: a tree beside a clone (its `.git` a file) is none, and a
+/// directory in no repository of its own (the resolver walking up past it) neither.
 fn active(clone: &Path) -> bool {
-    let newest = std::fs::read_dir(clone.join(".git/l7r-events"))
+    let Some(layout) = Layout::of(clone).filter(|l| resolve(&l.coordinator()) == resolve(clone))
+    else {
+        return false;
+    };
+    let newest = std::fs::read_dir(layout.common().join("l7r-events"))
         .into_iter()
         .flatten()
         .filter_map(Result::ok)

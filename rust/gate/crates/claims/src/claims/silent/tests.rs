@@ -149,3 +149,30 @@ fn only_a_finding_that_says_the_pages_are_silent_is_held() {
     let (kept, held) = hold(silent, &units(), &q, &b, &store).unwrap();
     assert!(kept.is_empty() && held[0].contains(KITCHENS), "{held:?}");
 }
+
+/// The develop branch layout (feature 463 T045, FR-008): the coordinator's worktree keeps its searches in its OWN git directory
+/// (`<checkout>/.git/worktrees/coordinator`, named by its `.git` file, absolute or relative as git writes it), the main checkout in
+/// `<checkout>/.git` - never one shared file in the common directory, the layout resolver's answer, which every tree would meet in.
+#[test]
+fn the_develop_branch_layout_s_trees_each_keep_their_own_searches() {
+    let world = crate::checks::scratch("claims-silent-layout");
+    let checkout = world.join("diagram");
+    let common = checkout.join(".git");
+    let own = common.join("worktrees/coordinator");
+    std::fs::create_dir_all(&own).unwrap();
+    put(&own, "commondir", "../..\n");
+    let tree = checkout.join(".worktrees/coordinator");
+    put(&tree, ".git", &format!("gitdir: {}\n", own.display()));
+    assert_eq!(kept_at(&tree), own.join(super::SEARCHED));
+    put(&tree, ".git", "gitdir: ../../.git/worktrees/coordinator\n");
+    assert_eq!(
+        kept_at(&tree),
+        tree.join("../../.git/worktrees/coordinator")
+            .join(super::SEARCHED)
+    );
+    assert_eq!(kept_at(&checkout), common.join(super::SEARCHED));
+    let layout = l7r_shared::layout::Layout::of(&tree).unwrap();
+    let dir = kept_at(&tree).parent().unwrap().canonicalize().unwrap();
+    assert_eq!(dir, own.canonicalize().unwrap());
+    assert_ne!(dir, layout.common());
+}
