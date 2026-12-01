@@ -47,7 +47,7 @@ files the levers it priced, then its own plan section (the record's figures its 
 builder's brief; its hand-in's MSG accounts for every task of `T=` on a `Completes: T<n>` or `Leaves open: T<n> -> T<m>` line,
 T<m> its rest filed open by `make task-add` (464 T69, `land/hand_in/completes.rs`: the landing ticks every task of a done line, and
 on 2026-11-29 461 T83 and T148 were ticked by measurements that completed neither); `build-half` - builds and tests a new mechanism and ends at
-a handoff file (`<git common dir>/l7r-handoffs/<task>-build.md`, the directory `scripts/gates/l7r-gate.sh layout common` prints, 463 T069) by about 200k; `closing-half` - reads that handoff first, then
+a handoff file (`<the clone's git dir>/l7r-handoffs/<task>-build.md`) by about 200k; `closing-half` - reads that handoff first, then
 the owed tests, the plan section and the review. Every kind that changes source stops at the FIRST TIER's checks (TWO TIERS, below):
 the closing half too, whose block told it to run `make crate-checks` for real coverage until 451 T308 brought it into line.
 A FIFTH, never chosen by hand: `fixup` (461 T155), a red batch's ONE fix-up builder, briefed only by the command the lane's `owed`
@@ -178,11 +178,10 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   entry is refused (`rust/guard/src/guards/pool_idle_hooks.rs`); where the tree should stay free, a line of the final message STARTS
   `POOL_IDLE_OK: <reason>` (the next entries wait on the GM; the count is held for a measurement) - at the line's start, not after
   a bullet or in backticks.
-- A builder's commit reaches the clone by `make carry FROM=<its worktree> [COMMIT=<sha>]` run in the carry's tree, the one
-  `scripts/gates/l7r-gate.sh layout carry-tree` names (the clone today, 463 T069; 451 T292), never a hand `git cherry-pick`: `make land` refuses a carry-over left unfinished.
+- A builder's commit reaches the clone by `make carry FROM=<its worktree> [COMMIT=<sha>]` run in the clone (451 T292), never a hand `git cherry-pick`: `make land` refuses a carry-over left unfinished.
 - TWO code builders at once, each in a REUSED worktree (its build cache warm); three or four at once only for batches that
   compile nothing (`docs/process-decisions.md`, "Two code builders at once"; `dev/audits/parallel-builder-count.md`).
-- The memory sampler starts with a handout: `make builder-tree` starts the repository's sampler (its log under the git common directory) where none runs, and the hand-started
+- The memory sampler starts with a handout: `make builder-tree` starts the clone's sampler where none runs, and the hand-started
   shell loop of 2026-11-26 is retired - `make sampler` says whether it runs, `make sampler-report` reads a batch's window (451 T274).
 - A builder that ABSORBS a filed task - builds its work inside its own task's section - writes, in that section, a line of its own
   `Built here: T<n> - <what was built>` (451 T307 part 2), leaves T<n>'s plan stub unfilled and names T<n> in its report's FOR THE
@@ -190,7 +189,7 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   (`make land T="<own task> T<n>"`), which ticks T<n> `built inside` it. Without the line, T<n>'s tick is refused for its stub and
   `make task-withdraw` for its carried code (T393 in T391, T398 in T394, T366 in T359, T395 in T313, T410 in T308).
 - A builder FILES what it found, from its own tree (451 T289; the block's `FILE what you find` line, and this file's last paragraph): `make task-add` allots the
-  id under the feature's lock from the reservations every worktree of the repository shares in its git common directory (451 T255), and `make carry` keeps both
+  id under the feature's lock from the reservations every worktree of the clone shares (451 T255), and `make carry` keeps both
   sides where two trees each appended a task's box and its plan stub. Measured 2026-11-26: four candidates left unfiled until the
   GM asked, and eight later plan review rounds, 23.0 minutes, rooted in a found-and-left item with no filed id - four reviews
   BLOCKED on it alone (T250, T305, T309, T285's fourth), two beside a real objection (T295, T316), and two sections edited after
