@@ -180,13 +180,24 @@ pub(super) fn ejections(
         .map(|h| (h, mine(h)))
         .filter(|(_, ts)| !ts.is_empty())
         .collect();
-    // 464 T97: a hand-in whose repair `make repair-moot` answered - its change already on origin/main - is ejected no more
+    // 464 T97: a hand-in whose repair `make repair-moot` answered - its change already on origin/main - is ejected no more; nor
+    // (465 T04) one whose repair's done commit is on origin/main, an integrate repair's, which hands nothing in to the lane
+    let on_main = |c: &str| {
+        git_ok(
+            clone,
+            &["merge-base", "--is-ancestor", c, "refs/remotes/origin/main"],
+        )
+        .is_some()
+    };
     let moot = |c: &str| {
         lane.iter()
             .rev()
             .find(|l| l["event"] == "eject" && l["change"].as_str() == Some(c))
             .and_then(|l| l["repair"].as_str())
-            .is_some_and(|r| crate::lane_log::mooted(&pool, r).is_some())
+            .is_some_and(|r| {
+                crate::lane_log::mooted(&pool, r).is_some()
+                    || crate::lane_log::answered_on_main(&pool, r, on_main)
+            })
     };
     for (_, tasks) in &ours {
         for t in tasks {

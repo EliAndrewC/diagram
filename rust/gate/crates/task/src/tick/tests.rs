@@ -859,6 +859,42 @@ fn an_ejected_task_whose_repair_is_moot_is_ticked() {
     assert_eq!(ticked.code, 0, "{}", ticked.stderr);
 }
 
+/// 465 T04: an ejected task answered by an INTEGRATE repair (464 T71 and T130, repair r75: its builder's `done` line names
+/// `repair_of` and its commit, 7a4c2848d7, reached `origin/main`, but an integrate repair hands nothing in to the lane, so no later
+/// hand-in of the task exists) is ticked once that commit is on `origin/main`; while it is not, the tick is still refused.
+#[test]
+fn an_ejected_task_whose_integrate_repair_s_commit_is_on_main_is_ticked() {
+    let dir = repo("ejected-integrate");
+    let root = root_of(&dir);
+    let d = root.join("specs/9001-x");
+    let common = root.join(".git");
+    let a = "aaaaaaaaaa1111111111111111111111111111111";
+    let pool = common.join(l7r_shared::builder_queue::LOG);
+    let hand_in = format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T03\", \"commit\": \"{a}\", \"handed_in\": true}}\n");
+    let repaired = |sha: &str| {
+        format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T03\", \"commit\": \"{sha}\", \"repair_of\": \"r75\", \"base\": \"staged\"}}\n")
+    };
+    let eject =
+        serde_json::json!({"batch": "lane-40", "change": a, "repair": "r75", "why": "revert"});
+    l7r_shared::lane_log::write::append(&common, "2026-11-30T10:11:51Z", "eject", &eject).unwrap();
+    // the repair's done line names a commit main does not hold: still refused
+    let off = "cccccccccc3333333333333333333333333333333";
+    std::fs::write(&pool, hand_in.clone() + &repaired(off)).unwrap();
+    let refused = tick(&ask(&root, &d, "T03", "n"), true, false);
+    assert_eq!(refused.code, 2, "{}", refused.stderr);
+    assert!(
+        refused.stderr.contains("its repair r75's hand-in landing"),
+        "{}",
+        refused.stderr
+    );
+    // its commit on origin/main: the tick is released
+    let main = crate::git(&root, &["rev-parse", "refs/remotes/origin/main"]).1;
+    let main = String::from_utf8_lossy(&main);
+    std::fs::write(&pool, hand_in + &repaired(main.trim())).unwrap();
+    let ticked = tick(&ask(&root, &d, "T03", "n"), true, false);
+    assert_eq!(ticked.code, 0, "{}", ticked.stderr);
+}
+
 /// 464 T69 (2): while the tiers are live (`hand-in-base` `staged`) a hand `make tick` in a tree with `main` checked out is refused,
 /// naming the filing onto `staging` - the coordinator ticked and committed on main on 2026-11-29 under the tiers, so main and
 /// `staging` diverged in tasks.md; a landing's tick (the lane's) and a tick in a tree detached at `staging`'s tip still tick.

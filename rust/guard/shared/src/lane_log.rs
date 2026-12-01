@@ -476,6 +476,20 @@ pub fn mooted<'a>(pool: &'a [Value], repair: &str) -> Option<&'a str> {
         .find_map(|l| l["moot"].as_str().filter(|m| !m.trim().is_empty()))
 }
 
+/// THE REPAIR ANSWERED ON MAIN (465 T04): whether a `done` line of `pool` answering `repair` (its `repair_of`) names a commit
+/// `on_main` holds. An `integrate` repair's builder commits its fix onto the base and hands nothing in to the lane (no
+/// `"handed_in": true`, so [`ejected_task`] finds no later hand-in of its tasks): 464 T71 and T130's repair r75, whose commit
+/// 7a4c2848d7 reached `origin/main` while the tick still refused both. The caller asks `on_main` (a git call a commit) only of the
+/// lines that answer `repair`.
+pub fn answered_on_main(pool: &[Value], repair: &str, on_main: impl Fn(&str) -> bool) -> bool {
+    !repair.is_empty()
+        && pool
+            .iter()
+            .filter(|l| l["event"] == "done" && l["repair_of"] == repair)
+            .filter_map(|l| l["commit"].as_str())
+            .any(on_main)
+}
+
 /// Whether a hand-in of `all` (the pool log's, in its order) later than `h` shares a task of its feature: [`state`]'s `superseded`,
 /// which a resumed batch asks of its own changes too (461 T77, the module's doc).
 #[must_use]
