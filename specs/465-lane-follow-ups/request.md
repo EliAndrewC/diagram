@@ -22,3 +22,9 @@ follow-up findings to a new feature". His answer:
 <!-- SOURCE: GM NOTES -->
 > yes I agree with that, but To be clear, I do want that feature, the new one where we move the non-measurement tasks to, worked immediately until it is done and then all known follow-up bugs are closed.
 <!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> any reason not to un-defer the research now?  I mean, how DO we want to do research now?  Like, deferring in the sense of filing other tasks and implemnenting but then still doing it in parallel or afterwards?
+>
+> either way, I like your suggestion so let's do that - in fact let's do both the two features you suggested, the small one and the slightly larger one.  But let's wait until this current feature is completely closed out
+<!-- END SOURCE -->
