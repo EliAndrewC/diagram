@@ -11,6 +11,7 @@ use l7r_shared::checks;
 use l7r_shared::env::Rooted;
 use l7r_shared::escape::enough;
 use l7r_shared::html_text::unescape;
+use l7r_shared::layout::{self, Layout, Shape};
 use l7r_shared::pyjson;
 use serde_json::{json, Map, Value};
 
@@ -112,9 +113,12 @@ pub fn store_in(root: &Rooted) -> PathBuf {
     store_given(root, root.opt("RECORD_CHECKS_DIR").map(Into::into))
 }
 
-/// [`store`] with `RECORD_CHECKS_DIR` given.
+/// [`store`] with `RECORD_CHECKS_DIR` given. The common directory is the layout resolver's, read from the files (463 T057): a
+/// worktree's `.git` is a FILE, so `<tree>/.git` is never a store; git is asked only where no `.git` stands above the root.
 pub(super) fn store_given(root: &Path, named: Option<std::ffi::OsString>) -> PathBuf {
-    store_named(named, &mut || Delta::new(root).git_dir())
+    store_named(named, &mut || {
+        layout::common_dir(root).unwrap_or_else(|| Delta::new(root).git_dir())
+    })
 }
 
 /// [`store_given`] with the git directory asked of a computation's reads, only where no store was named (one body, not
@@ -402,26 +406,35 @@ fn sibling_stores(root: &Path) -> Vec<PathBuf> {
     siblings_given(root, record_checks_dir())
 }
 
-/// [`sibling_stores`] with `RECORD_CHECKS_DIR` given: a test's throwaway store has no siblings.
+/// [`sibling_stores`] with `RECORD_CHECKS_DIR` given: a test's throwaway store has no siblings. Read through the layout resolver
+/// (463 T057): the session clones standing under the main checkout's `.clones`, each by its own common directory - so a tree
+/// sharing this one's (a builder's `<clone>-b1`) is no sibling - in either shape; none for a clone shape's repository standing in
+/// no `.clones` (a scratch world, the mirror itself).
 pub(super) fn siblings_given(root: &Path, named: Option<std::ffi::OsString>) -> Vec<PathBuf> {
-    let clones = root
-        .parent()
-        .filter(|p| p.file_name().is_some_and(|n| n == ".clones"));
-    let Some(parent) = clones.filter(|_| named.is_none_or(|d| d.is_empty())) else {
+    if !named.is_none_or(|d| d.is_empty()) {
+        return Vec::new();
+    }
+    let Some(here) = Layout::of(root) else {
         return Vec::new();
     };
-    let mut dirs: Vec<PathBuf> = std::fs::read_dir(parent)
+    let checkout = here.main_checkout();
+    if here.shape() == Shape::Clone && checkout == here.coordinator() {
+        return Vec::new();
+    }
+    let mut stores: Vec<PathBuf> = std::fs::read_dir(checkout.join(layout::CLONES))
         .into_iter()
         .flatten()
         .flatten()
         .map(|e| e.path())
-        .filter(|d| d != root)
-        .collect();
-    dirs.sort();
-    dirs.into_iter()
-        .map(|d| d.join(".git/record-checks"))
+        .filter(|d| d.join(".git").exists())
+        .filter_map(|d| layout::common_dir(&d))
+        .filter(|c| c != here.common())
+        .map(|c| c.join("record-checks"))
         .filter(|d| d.is_dir())
-        .collect()
+        .collect();
+    stores.sort();
+    stores.dedup();
+    stores
 }
 
 /// An answer at these exact words in another clone's store, copied into this one.

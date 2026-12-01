@@ -120,6 +120,8 @@ mod listing_tail;
 mod noted;
 // a re-run on text answered before, marked (451 T232)
 mod rerun;
+// the stores read through the layout resolver (463 T057)
+mod layout;
 
 #[test]
 fn the_store_keeps_every_answer_and_settles() {
