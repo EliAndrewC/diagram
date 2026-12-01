@@ -148,7 +148,7 @@ FR-001, FR-002, FR-004, FR-005, FR-007 to FR-010 and FR-013 are removed at the n
   the re-roll.
 - **SC-003** (FR-011): where either item was built, the pool is re-rolled once, the reviews owed for what it moved pass, and the
   pool gate is green; where neither was, no map moved.
-- **SC-004** (the Held section): every held item stands there with its entry word for word and no requirement, and no parked stage
+- **SC-004** (spec-wide) (the Held section): every held item stands there with its entry word for word and no requirement, and no parked stage
   was resumed.
 - **SC-005** (FR-012): every guess a built fix rests on carries a `research-pass` finding or an `UNRESEARCHED` label, recorded at its
   claim, before the fix lands.
