@@ -73,14 +73,6 @@ Kept above the phases: `make task-add` appends a filed box at the end of this fi
 
 ## Before the first edit: the XIII baseline and the VI opening bookend (owed only if something builds)
 
-- [ ] T05 Take the XIII baseline (R4) and the performance bookend's before figure on unmodified code, before the first edit of any build (Phase 1's filing, T06, T07 or the governed filing)
-      owed only where T04 records FR-003 or FR-006 still there, or T03 reads a creek mouth's gap. Else `make task-withdraw F=358 T=T05 WHY="nothing builds: <T04's and T03's outcome>"`.
-      in a detached worktree (`git worktree add --detach`) at the commit the builds start from: `make cohort FIELD=mulberry_dike_fishpond`, `make cohort FIELD=polder_grid`, `make seeds`, `make maps TIER=hamlets SCOPE=all`. The pass counts go in research.md as R4, with the date and the commit.
-      `make work-budget` (`field.polder` and `waterward.polder` among its stages), its figures recorded in R4 as the bookend's before.
-      three jobs: the baseline runs, the work budget, the record
-      research: rendering (a run of the checks and their counts, no decision)
-      American spellings, hyphens only
-
 ## Phase 1: FR-003, owed only if T04 records an offset pond's bank or a drawn row failing M1's or M2's closing test
 
 A least pond or a row on the parcel's line (PE1) starts nothing. Where T04 records FR-003 still there, T04's hand-in files this
