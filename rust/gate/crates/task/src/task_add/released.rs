@@ -17,6 +17,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use l7r_shared::builder_pool::{self, Base};
+use l7r_shared::layout::Layout;
 
 use crate::tick::Env;
 use crate::{git, reply, Reply};
@@ -28,7 +29,8 @@ pub(super) struct Released {
 
 /// `root` is a builder's pool tree that no task holds (the clone's own tree and a held tree are not).
 pub(super) fn of(root: &Path) -> Option<Released> {
-    let common = PathBuf::from(crate::common_text(root));
+    // the resolver, from the files (463 T065): a git ask that failed answered "", which read no registry
+    let common = l7r_shared::layout::common_dir(root)?;
     let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
     let here = canon(root);
     builder_pool::read(&common)
@@ -47,7 +49,7 @@ pub(super) fn refusal(r: &Released, root: &Path, number: &str) -> Option<Reply> 
             format!(
                 "task-add: refused - nothing written: {} is a pool tree no task holds (its hand-in done), and hand-in-base is not staged, so nothing would carry a filing made here (464 T147). File it before make builder-done, or from the clone: make task-add F={number} TITLE=\"...\" in {}\n",
                 root.display(),
-                l7r_shared::tiers::clone_of(&r.common).display()
+                Layout::from_common(&r.common).coordinator().display()
             ),
             2,
         )

@@ -16,6 +16,7 @@ use std::path::Path;
 
 use l7r_shared::builder_pool::{self, Base};
 use l7r_shared::builder_queue::repairs::FIXUP;
+use l7r_shared::layout::Layout;
 
 use crate::{reply, Reply};
 
@@ -48,7 +49,7 @@ pub(super) fn refusal(root: &Path, number: &str, title: &str) -> Option<Reply> {
             "task-add: refused - nothing written, no id taken: {} is held by {}, briefed as {kind}: {why}, so an id filed here reaches no other tree (464 T173). Put it in your report's CANDIDATES as `NOT filed: <this line>`, then its title; the session files it from the clone {}: make task-add F={number} TITLE=\"{}\"\n",
             root.display(),
             t.holder(),
-            l7r_shared::tiers::clone_of(&p.common).display(),
+            Layout::from_common(&p.common).coordinator().display(),
             title.replace('"', "'")
         ),
         2,

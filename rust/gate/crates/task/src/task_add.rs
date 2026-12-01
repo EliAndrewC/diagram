@@ -38,9 +38,9 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::codeid::common_git_dir;
 use l7r_gate_plan::plan::template::{PERFORMANCE, RED_EXIT, TEMPLATE};
 use l7r_shared::escape::enough;
+use l7r_shared::layout::common_dir;
 use l7r_shared::log::Entry;
 use l7r_shared::py_text::{strip, SPACE_CLASS};
 use l7r_shared::speckit::archive;
@@ -125,9 +125,11 @@ const FILES: [&str; 4] = [
 /// [`release`] under the lock. A tree git does not know has no other worktree to clash with, and keeps none.
 const RESERVED: &str = "task-ids.txt";
 
-/// The reservation file of the repository holding `d`, none outside git.
+/// The reservation file of the repository holding `d`, none outside git: its common directory read by the layout resolver from the
+/// files (463 T065), the one store every tree of the clone - or of the develop branch layout's main checkout - shares, a tree git
+/// cannot answer for among them.
 fn reserved_path(d: &Path) -> Option<std::path::PathBuf> {
-    common_git_dir(d).map(|c| c.join(RESERVED))
+    common_dir(d).map(|c| c.join(RESERVED))
 }
 
 /// The ids [`RESERVED`] holds for `d`'s feature, as numbers with their lines; none where it cannot be read.
@@ -464,11 +466,12 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
 const LOCK_WAIT_S: f64 = 120.0;
 
 /// The feature's filing lock (feature 451 T84), held from the id's read to quick's last run: an `flock` on
-/// `task-add-<feature>.lock` in the git common directory (`<root>/.git` where git names none), waited for up to [`LOCK_WAIT_S`];
-/// refused past it with nothing written, naming the lock file.
+/// `task-add-<feature>.lock` in the git common directory, read by the layout resolver from the files (463 T065: a worktree's `.git`
+/// is a FILE, so where git did not answer, the old fallback `<tree>/.git` raised and no id was reserved), `<root>/.git` only where no
+/// repository stands; waited for up to [`LOCK_WAIT_S`]; refused past it with nothing written, naming the lock file.
 pub(crate) fn lock(root: &Path, d: &Path, env: Env) -> Result<std::fs::File, Reply> {
     let name = d.file_name().unwrap_or_default().to_string_lossy();
-    let path = common_git_dir(root)
+    let path = common_dir(root)
         .unwrap_or(root.join(".git"))
         .join(format!("task-add-{name}.lock"));
     let wait = env("L7R_TASK_ADD_LOCK_WAIT")

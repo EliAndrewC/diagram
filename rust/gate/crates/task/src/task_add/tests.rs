@@ -757,6 +757,29 @@ fn two_worktrees_never_take_one_id() {
     assert_eq!(next_id(&other.join("specs/9001-x")).unwrap(), "T11");
 }
 
+/// 463 T065, RED FIRST: a worktree whose git ask fails (its `.git` a FILE, git not answering for it - 462 T640's git that did not
+/// start reads the same) still locks and reserves in the one shared common directory, read by the layout resolver from the files;
+/// the old fallback `<tree>/.git` was a file, so the lock raised, and no id was reserved where the other trees read it.
+#[test]
+fn a_worktree_git_cannot_answer_for_locks_and_reserves_in_the_common_directory() {
+    let (dir, root) = quick_repo("task-add-tree-unanswered");
+    put(&root, "Makefile", "quick:\n\t@true\n");
+    crate::git(&root, &["add", "-A"]);
+    crate::git(&root, &["commit", "-qm", "quick"]);
+    let other = dir.join("other");
+    let at = other.to_string_lossy();
+    let (code, _) = crate::git(&root, &["worktree", "add", "-q", "--detach", &at]);
+    assert_eq!(code, Some(0));
+    std::fs::remove_file(root.join(".git/worktrees/other/HEAD")).unwrap();
+    assert_eq!(l7r_gate_core::codeid::common_git_dir(&other), None);
+    let filed = cli(&words(&["9001"]), &other, "the unanswered tree's");
+    assert_eq!(filed.code, 0, "{}", filed.stderr);
+    assert!(filed.stdout.contains("T10 filed"), "{}", filed.stdout);
+    assert!(root.join(".git/task-add-9001-x.lock").is_file());
+    let reserved = std::fs::read_to_string(root.join(".git").join(super::RESERVED)).unwrap();
+    assert_eq!(reserved, "9001-x T10\n");
+}
+
 /// The reservation's two edges (451 T255): a tree git does not know keeps none and gives none back, and a reservation file that
 /// cannot be written refuses the filing by its path.
 #[test]

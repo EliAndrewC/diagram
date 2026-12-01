@@ -260,3 +260,99 @@ fn no_gate_named_runs_the_binary_itself_and_a_missing_root_is_no_pool_tree() {
     assert!(said.stderr.contains("NOT filed onto staging"));
     assert!(super::super::released::of(&root.join("no-such-dir")).is_none());
 }
+
+/// The develop branch layout (463 T065): the main checkout `root` holds the common directory, its trees `.worktrees/coordinator`
+/// (the registry's reserved holder, the layout's switch) and `.worktrees/b1` (held by `tasks`, none a released tree); the
+/// coordinator's tree holds the switch record at `base`. Returns the coordinator's tree and b1.
+fn layout(
+    tag: &str,
+    tasks: &[&str],
+    base: &str,
+) -> (
+    l7r_shared::tempdir::TempDir,
+    std::path::PathBuf,
+    std::path::PathBuf,
+    std::path::PathBuf,
+) {
+    let (dir, root) = pool(tag, &[], "", 0);
+    put(
+        &root,
+        ".gitignore",
+        "dev/switches.json\ngate.log\n.worktrees/\n",
+    );
+    landed(&root);
+    let tree = |role: &str| {
+        let at = root.join(".worktrees").join(role);
+        let (code, _) = crate::git(
+            &root,
+            &["worktree", "add", "-q", "--detach", &at.to_string_lossy()],
+        );
+        assert_eq!(code, Some(0));
+        at
+    };
+    let (coordinator, b1) = (tree("coordinator"), tree("b1"));
+    if !base.is_empty() {
+        put(
+            &coordinator,
+            "dev/switches.json",
+            &format!("{{\"hand-in-base\": {{\"state\": \"{base}\"}}}}"),
+        );
+    }
+    let trees = serde_json::json!({"trees": [
+        {"tree": coordinator, "feature": "", "tasks": [l7r_shared::builder_pool::COORDINATOR], "since": "t"},
+        {"tree": b1, "feature": "9001", "tasks": tasks, "since": "t"},
+    ]});
+    put(&root, ".git/builder-pool.json", &trees.to_string());
+    (dir, root, coordinator, b1)
+}
+
+/// 463 T065: in the develop branch layout a released builder tree's refusal names the coordinator's tree as where to file, and a
+/// held fix-up's names it too - never the main checkout, whose common directory it is.
+#[test]
+fn in_the_develop_branch_layout_a_refused_filing_names_the_coordinator_s_tree() {
+    let (dir, _root, coordinator, b1) = layout("layout-released", &[], "");
+    let said = filed(&dir, &b1);
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    let here = format!(
+        "make task-add F=9001 TITLE=\"...\" in {}\n",
+        coordinator.display()
+    );
+    assert!(said.stderr.ends_with(&here), "{}", said.stderr);
+    let (dir, root, coordinator, b1) = layout("layout-held", &["T01"], "staged");
+    let tree = b1.to_string_lossy();
+    let brief = serde_json::json!({"utc": "2026-12-01T00:00:01Z", "event": "brief", "tree": tree, "detail": "9001 T01", "kind": "fixup"});
+    let take = serde_json::json!({"utc": "2026-12-01T00:00:00Z", "event": "take", "tree": tree, "detail": "9001 T01"});
+    put(
+        &root,
+        ".git/builder-pool.log",
+        &format!("{take}\n{brief}\n"),
+    );
+    let said = filed(&dir, &b1);
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    let from = format!(
+        "the session files it from the clone {}: make task-add",
+        coordinator.display()
+    );
+    assert!(said.stderr.contains(&from), "{}", said.stderr);
+}
+
+/// 463 T065, RED FIRST: a released tree whose git ask fails (its `.git` a FILE, git not answering for it) is still found in the pool
+/// by the resolver and refused off `staged`, nothing written; the old ask's empty answer read no registry, so the filing went ahead
+/// and raised on a lock under `<tree>/.git`, a file.
+#[test]
+fn a_released_tree_git_cannot_answer_for_is_still_a_released_tree() {
+    let (dir, root, _coordinator, b1) = layout("layout-unanswered", &[], "");
+    std::fs::remove_file(root.join(".git/worktrees/b1/HEAD")).unwrap();
+    let before = std::fs::read(b1.join("specs/9001-x/tasks.md")).unwrap();
+    let said = filed(&dir, &b1);
+    assert_eq!(said.code, 2, "{}{}", said.stdout, said.stderr);
+    assert!(
+        said.stderr.contains("is a pool tree no task holds"),
+        "{}",
+        said.stderr
+    );
+    assert_eq!(
+        std::fs::read(b1.join("specs/9001-x/tasks.md")).unwrap(),
+        before
+    );
+}
