@@ -301,6 +301,28 @@ fn a_guard_file_is_committed_only_with_its_reason_and_the_refusal_prints_the_re_
     }
 }
 
+/// 467 T23: `guard_file` is the guard's own list, read from `l7r_shared`, not a copy of it. The copy's test-file rule (`/tests/`
+/// anywhere) freed a guard source the guard holds (its rule: `/tests/` then no space to the end), so make builder-done committed it
+/// with no `GUARD_EDIT_OK:` line while an Edit of it was refused.
+#[test]
+fn guard_file_is_the_guard_s_own_list() {
+    for rel in [
+        "rust/guard/src/tests/a b.rs",
+        "rust/guard/src/guards/a.rs",
+        "rust/guard/src/guards/a/tests.rs",
+        "tests/hooks/test-a-hooks.sh",
+        "Makefile",
+        "docs/Makefile.md",
+    ] {
+        let (got, want) = (
+            guard_file(rel),
+            l7r_shared::guard_files::named(&format!("/{rel}")),
+        );
+        assert_eq!(got, want, "{rel}");
+    }
+    assert!(guard_file("rust/guard/src/tests/a b.rs"));
+}
+
 #[test]
 fn a_bundle_is_one_commit_under_a_ref_for_each_task() {
     let (dir, root) = world("done-bundle");

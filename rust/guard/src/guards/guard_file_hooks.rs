@@ -43,15 +43,6 @@ static READ_GUARD: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 static SUITE: LazyLock<Regex> = LazyLock::new(|| re(r"/tests/hooks/test-[\w-]+-hooks\.sh$"));
-static HOOK_SCRIPT: LazyLock<Regex> = LazyLock::new(|| re(r"/scripts/.*-hooks\.sh$"));
-static HELD_SUITE: LazyLock<Regex> = LazyLock::new(|| re(r"/tests/hooks/test-.*-hooks\.sh$"));
-/// The guards' own sources (T229, ask:449-guard-sources-held): every file under `rust/guard/src/` (the `.rs` and the data files the guards read) but the test files, the crate's manifest, the dispatcher script and (451 T169) `scripts/hooks/l7r-hook`, the launcher every hook entry of the settings calls, which chooses the dispatcher the settings' commands chose before.
-static GUARD_SOURCE: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(/rust/guard/(?:shared/)?src/.+|/rust/guard/(?:shared/)?Cargo\.toml|/scripts/hooks/(?:l7r-guard\.sh|l7r-hook))$",
-    )
-});
-static GUARD_TEST: LazyLock<Regex> = LazyLock::new(|| re(r"(/tests\.rs|/tests/[^ ]*)$"));
 static RECIPE_COMMENT: LazyLock<Regex> =
     LazyLock::new(|| re(r#"^\t\s*@?\s*:\s+"((?:[^"\\]|\\.)*)""#));
 static UNESCAPED_SUBST: LazyLock<Regex> = LazyLock::new(|| re(r"(?<!\\)\$\$[({]"));
@@ -92,10 +83,8 @@ fn grantable(path: &str) -> bool {
         || context_cap
 }
 
-/// A guard's source: a file under `rust/guard/src/` (not its `tests.rs` or a `tests/` directory), the crate's `Cargo.toml`, `scripts/hooks/l7r-guard.sh`, `scripts/hooks/l7r-hook`.
-fn guard_source(file: &str) -> bool {
-    hit(&GUARD_SOURCE, file) && !hit(&GUARD_TEST, file)
-}
+// GUARD_EDIT_OK: feature 467 T23 - fixing a guard: the name rule moved to l7r_shared, which make builder-done reads too
+use crate::shared::guard_files::source as guard_source;
 
 /// `l7r-guard permit grant <file> <reason>` (`make guard-edit`, from `hm_guard_permit.py`, feature 449 T051): the reason stated once, outside the file, honored for an hour.
 #[must_use]
@@ -245,16 +234,8 @@ pub(crate) fn held(file: &str) -> bool {
     named(file) && !scratch(file)
 }
 
-/// A guard file by its name alone, wherever it stands - the whole of `held` before 451 T87.
-pub(crate) fn named(file: &str) -> bool {
-    let guarded = file.ends_with("/Makefile")
-        || hit(&HOOK_SCRIPT, file)
-        || file.ends_with("/.claude/settings.json")
-        || file.ends_with("/tests/rolls.py")
-        || file.ends_with("/dev/switches.json")
-        || file.ends_with("/dev/work-budget.json");
-    (guarded && !hit(&HELD_SUITE, file)) || guard_source(file)
-}
+/// A guard file by its name alone, wherever it stands - the whole of `held` before 451 T87; the rule is `l7r_shared`'s (467 T23).
+pub(crate) use crate::shared::guard_files::named;
 
 /// The project's trees (451 T87): the mirror with its clones and the l7r mount; `CLONE_MAIN`, the mirror's seam, adds a test's world.
 const TREES: [&str; 2] = ["/diagram", "/host-l7r-repo"];

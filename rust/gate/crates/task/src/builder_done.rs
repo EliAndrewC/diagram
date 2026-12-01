@@ -32,9 +32,8 @@
 //!    the builder that reads these lines and its report relays the next dispatch; the session runs it for a builder stopped short.
 //!
 //! THE GUARD-FILE RULE IS ASKED HERE, IN PROCESS: the guards are hooks on a tool call, and a `git commit` this command runs is none,
-//! so nothing else would hold the commit to its `GUARD_EDIT_OK:` line. [`guard_file`] is a COPY of the guard's list
-//! (`rust/guard/src/guards/guard_file_hooks.rs`, `named`), which lives in the guard's binary crate where no gate crate may read it
-//! (`check guard-deps`); moving it to `l7r_shared` is an edit of the guard's own sources and its suites, left to a task of its own.
+//! so nothing else would hold the commit to its `GUARD_EDIT_OK:` line. [`guard_file`] asks the guard's own list by name,
+//! `l7r_shared::guard_files::named`, which `guard_file_hooks` reads too (467 T23: the copy held here until then had drifted from it).
 //!
 //! THE NEXT DISPATCH IS THE QUEUE'S (451 T313, T395): step 1 is `specs/<feature>/queue.txt`'s next READY entry (performance work first, FR-013) that overlaps no task
 //! holding a tree, with its exact `make builder-brief` command ([`crate::builder_queue::dispatch`]); with none to hand out, or no
@@ -100,28 +99,9 @@ fn git(dir: &Path, args: &[&str]) -> (bool, String, String) {
     })
 }
 
-/// A guard file by its path in the tree: the guard's own list (`guard_file_hooks::named`), copied (the module's doc says why).
+/// A guard file by its path in the tree: the guard's own list, `l7r_shared::guard_files::named` (467 T23), asked of `/<rel>`.
 pub(crate) fn guard_file(rel: &str) -> bool {
-    let file = format!("/{rel}");
-    let hook_script = file.contains("/scripts/") && file.ends_with("-hooks.sh");
-    let suite = file.contains("/tests/hooks/test-") && file.ends_with("-hooks.sh");
-    let named = file.ends_with("/Makefile")
-        || hook_script
-        || [
-            "/.claude/settings.json",
-            "/tests/rolls.py",
-            "/dev/switches.json",
-            "/dev/work-budget.json",
-        ]
-        .iter()
-        .any(|n| file.ends_with(n));
-    let guard_crate = ["/rust/guard/", "/rust/guard/shared/"]
-        .iter()
-        .any(|c| file == format!("{c}Cargo.toml") || file.starts_with(&format!("{c}src/")));
-    let source =
-        guard_crate || file == "/scripts/hooks/l7r-guard.sh" || file == "/scripts/hooks/l7r-hook";
-    let test = file.ends_with("/tests.rs") || file.contains("/tests/");
-    (named && !suite) || (source && !test)
+    l7r_shared::guard_files::named(&format!("/{rel}"))
 }
 
 /// `s` as one word of a shell command.
