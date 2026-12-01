@@ -204,6 +204,11 @@ export L7R_MESSAGE_CORPUS="$WORK/$ID.messages"
 # commits (930 against 956); kept because it removes work and costs nothing (dev/measurements/2026-11-28/t568-hooks-fsync/results.md).
 GN=${GIT_CONFIG_COUNT:-0}; case $GN in '' | *[!0-9]*) GN=0 ;; esac
 UNSYNCED_GIT=("GIT_CONFIG_COUNT=$((GN + 1))" "GIT_CONFIG_KEY_$GN=core.fsync" "GIT_CONFIG_VALUE_$GN=none")
+# A SUITE'S SSH FAILS IN SECONDS (feature 469 T10): test-sync-with-main.sh's `git fetch -q origin` against a fixture's ssh remote hung
+# 15+ minutes in the correctness tier's check-555 (2026-12-01), ssh asking no BatchMode and no ConnectTimeout. Every suite's git gets
+# both, over whatever the session set (its keys and agent are no fixture's): an unreachable host fails in 5 s where plain ssh hung past
+# 12 s (192.0.2.1, measured 2026-12-01). ConnectTimeout does not bound a DNS lookup, so no fixture names a network remote at all.
+UNSYNCED_GIT+=("GIT_SSH_COMMAND=ssh -o BatchMode=yes -o ConnectTimeout=5")
 # the suite runs in the background in a session of its own (setsid, so its process group is its own and the bound's kill reaches every
 # process of it), a watchdog beside it; `wait` returns when the suite ends, or when the watchdog has killed it
 BOUND=$(suite_bound)
