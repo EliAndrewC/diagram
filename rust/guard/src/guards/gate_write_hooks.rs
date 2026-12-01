@@ -24,7 +24,7 @@ use crate::shared::log;
 use crate::shared::session::Session;
 use crate::shared::state::field;
 use crate::shared::tool::{ask, ask_gate_within};
-use crate::shared::tree::program::writes_computed;
+use crate::shared::tree::program::{bound_literals, writes_computed};
 
 /// The guard.
 pub const GUARD: Guard = Guard {
@@ -58,8 +58,12 @@ static OWN_DEF: LazyLock<Regex> = LazyLock::new(|| {
 /// is no path to `program_names`. The `def`s and calls are found, and a call's arguments read to its closing parenthesis, on
 /// `masked`'s copy, so a `def` or a parenthesis inside a string or a comment is neither (window#220's `s.index("def
 /// brook_skirt(")` named a function and opened a call that blanked every literal after it); a span that never closes is
-/// blanked to the end, failing open. Make-only, fail-closed, still counts such a literal.
+/// blanked to the end, failing open. Make-only, fail-closed, still counts such a literal. A literal the function writes - as given
+/// or onto a module-level root, the shared reader's `bound_literals` - is kept, and `program_names` names it where the function
+/// writes it (467 T01, found by 451 T33's after8 replay: window#172's `def edit(p): open(p, 'w')` and its 45 literals in T93's 16
+/// commands, 11 of them writing into a clone's tree, ran unread under a running gate).
 fn own_args(body: &str) -> String {
+    let kept = bound_literals(body);
     let mask = masked(body.as_bytes());
     // every byte replaced is a whole character's (a string's content, a comment), so the copy stays UTF-8
     let text = String::from_utf8(mask.clone()).unwrap_or_else(|e| unreachable!("{e}"));
@@ -76,11 +80,11 @@ fn own_args(body: &str) -> String {
     let mut out = body.as_bytes().to_vec();
     for m in call.find_iter(&text).map_while(Result::ok) {
         let mut depth = 1;
-        for (&b, o) in mask.iter().zip(out.iter_mut()).skip(m.end()) {
+        for (i, (&b, o)) in mask.iter().zip(out.iter_mut()).enumerate().skip(m.end()) {
             match b {
                 b'(' => depth += 1,
                 b')' => depth -= 1,
-                STRING => *o = b'$',
+                STRING if !kept.iter().any(|&(s, e)| (s..e).contains(&i)) => *o = b'$',
                 _ => {}
             }
             if depth == 0 {
@@ -469,7 +473,8 @@ fn stands_here(event: &Event, cmd: &str, c: &Gate, kind: &dyn Fn(&str, &str) -> 
 /// stands says nothing of where it writes. Only a literal that is a path where the shell stands counts (`program_names`'s
 /// `placed`): an f-string's placeholder, a glob, a URL or a literal joined onto a base the program computes is a path not
 /// resolved, which fails open (the round-3 replay's false refusals, measured 2026-11-20), and so does a literal handed to a
-/// function of the program's own (`own_args`), which make-only, fail-closed, still counts.
+/// function of the program's own (`own_args`), which make-only, fail-closed, still counts - but for one the function writes, as
+/// given or onto a root, named where it writes it (467 T01).
 fn shell_write(event: &Event, cmd: &str, c: &Gate) -> Option<String> {
     let (here, home) = standing(event, c);
     let top = realpath(&c.top).to_string_lossy().into_owned();

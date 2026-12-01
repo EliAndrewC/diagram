@@ -301,35 +301,59 @@ impl<'a> Program<'a> {
         (eol, end)
     }
 
-    /// Each place `def` writes its parameter `param` onto a root: each write in its body whose path is the parameter joined onto a
-    /// root, or a name the body binds once to that join. A parameter the body rebinds counts only as the name of its one join.
+    /// Each place `def` writes its parameter `param`: each write in its body whose path is the parameter joined onto a root, the
+    /// parameter as given (`bare`: 467 T01, window#172's `def edit(p): open(p, 'w')`), or a name the body binds once to either. A
+    /// parameter the body rebinds counts only as the name of its one join.
     pub(super) fn places(&self, def: &Def, param: &str) -> Vec<Place> {
+        let rebound = self.binds(def.body, param) > 0;
         let mut names: Vec<(&str, Place)> = Vec::new();
         for st in self.statements(def.body) {
             if let Some((n, rhs)) = self.assigned(st) {
+                let given = || self.bare(rhs, param).filter(|_| !rebound);
                 if let Some(place) = self
                     .join(rhs, Some(param), &def.params)
+                    .or_else(given)
                     .filter(|_| self.binds(def.body, n) == 1)
                 {
                     names.push((n, place));
                 }
             }
         }
-        let rebound = self.binds(def.body, param) > 0;
         let local = |n: &str| names.iter().find(|(m, _)| *m == n).map(|(_, p)| p.clone());
         let mut out = Vec::new();
         for path in self.writes(def.body) {
             let t = &self.text[path.0..path.1];
-            let place = if name(t) {
+            let place = if name(t) && (t != param || rebound) {
                 local(t)
             } else if rebound {
                 None
             } else {
                 self.join(path, Some(param), &def.params)
+                    .or_else(|| self.bare(path, param))
             };
             out.extend(place);
         }
         out
+    }
+
+    /// The parameter as given, the whole span - `P`, `(P)`, `Path(P)` or `pathlib.Path(P)`: the call's literal is the path written,
+    /// where the program stands (467 T01; T93's 45 such literals in 16 commands, `open(p, 'w')` 36 and `p.write_text(` 9, measured
+    /// 2026-11-21 by 462 T49's plan section).
+    pub(super) fn bare(&self, span: (usize, usize), param: &str) -> Option<Place> {
+        let (s, e) = trimmed(&self.mask, span);
+        if &self.text[s..e] == param {
+            return Some(Place {
+                slash: false,
+                parts: vec![Part::Param],
+            });
+        }
+        if self.mask[s..e].starts_with('(') && closing(&self.mask, s) == Some(e - 1) {
+            return self.bare((s + 1, e - 1), param);
+        }
+        match self.call((s, e), &["Path", "pathlib.Path"])?[..] {
+            [one] => self.bare(one, param),
+            _ => None,
+        }
     }
 
     /// Each write whose path joins a root and literals alone, no parameter (`open(root+'x.rs', 'w')`): where its path starts, and the

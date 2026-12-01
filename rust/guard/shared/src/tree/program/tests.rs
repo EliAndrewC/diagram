@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use super::{all_program_names, program_names, without_text, writes_computed};
+use super::{all_program_names, bound_literals, program_names, without_text, writes_computed};
 
 /// The variable naming the program a child run reads (`tree/tests/builds.rs`' form, 451 T97).
 const CHILD: &str = "L7R_PROGRAM_BUILDS_OF";
@@ -629,5 +629,31 @@ fn a_write_of_a_computed_path_is_told_from_a_literal_one() {
     ] {
         let computed = writes_computed(body);
         assert!(!computed, "{body}");
+    }
+}
+
+/// 467 T01: the literals a call hands to a function that writes its parameter - as given (`P`, `Path(P)`, a name bound once to it,
+/// by position or keyword) or joined (onto a root, or a literal: `Path(p, 'x')`) - spanned in the program's own text past a
+/// triple-quoted string before them; a parameter only read, one rebound, one the function writes as text, a write with no parameter
+/// and a literal handed to a function that writes nothing are none.
+#[test]
+fn a_literal_a_function_writes_as_given_is_spanned() {
+    let cases: [(&str, &[&str]); 9] = [
+        ("def edit(p):\n    open(p, 'w').write('x')\nedit('a.py')", &["a.py"]),
+        ("import pathlib\nx = \"\"\"a b\"\"\"\ndef edit(f, s):\n    pathlib.Path(f).write_text(s)\nedit('b.py', '/tmp/a')", &["b.py"]),
+        ("def edit(path, old):\n    n = Path(path)\n    n.write_text(old)\nedit(old='x', path='c.py')", &["c.py"]),
+        ("R = Path('l7r')\ndef put(path):\n    p = R / path\n    p.write_text('x')\nput('d.py')", &["d.py"]),
+        ("def show(p):\n    print(open(p).read())\nshow('e.py')", &[]),
+        ("def edit(p):\n    p = p.strip()\n    open(p, 'w')\nedit('f.py')", &[]),
+        ("def edit(p):\n    n = Path(p)\n    n = n.parent\n    open(n, 'w')\nedit('g.py')", &[]),
+        ("def edit(p, s):\n    open(Path(p, 'x'), 'w').write(s)\nedit('h.py', 'i.py')", &["h.py"]),
+        ("root = '/c/'\nopen(root + 'j.rs', 'w')\ndef f(p): pass\nf('k.rs')", &[]),
+    ];
+    for (body, want) in cases {
+        let got: Vec<&str> = bound_literals(body)
+            .into_iter()
+            .map(|(s, e)| &body[s..e])
+            .collect();
+        assert_eq!(got, want, "{body}");
     }
 }

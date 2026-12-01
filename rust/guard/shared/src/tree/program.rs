@@ -11,7 +11,8 @@
 //! names the other alone. It fails CLOSED as `py_c` does: a literal bound to a name, or a glob, counts whatever the name is then used
 //! for; a caller that wants fewer names takes only those its `wanted` keeps. A literal handed to a function the program defines,
 //! whose parameter that function writes joined onto a module-level literal (`root='<dir>/'; def sub(path): open(root+path, 'w')`;
-//! `sub('a.rs')`), is placed at that join too (`bound`, 451 T110).
+//! `sub('a.rs')`), is placed at that join too (`bound`, 451 T110), and one whose parameter it writes as given (`def edit(p): open(p,
+//! 'w')`), where the program stands (467 T01).
 //!
 //! Three shapes are reads, or text, not writes (451 T118, found by T51 and measured 2026-11-21): a path joined by `/` and read whole,
 //! `(root / 'scripts' / 'a.sh').read_text()` (`chain_read`); a literal in an argv list bound to a name only run, `old = ['<hook>',
@@ -313,8 +314,9 @@ fn each(
 }
 
 /// Each string literal a call hands to a function the program defines once, whose parameter that function writes joined onto a
-/// module-level literal root, and the path it writes: its start in `body` (as `literals` gives it) and the path as the program builds
-/// it, unresolved (451 T110, found at T92's landing on 2026-11-21: its builder's heredoc `root='<clone>/rust/gate/crates/'`, `def
+/// module-level literal root - or as given, `P` or `Path(P)` (467 T01, window#172's shape) - and the path it writes: its start in
+/// `body` (as `literals` gives it) and the path as the program builds it, unresolved (451 T110, found at T92's landing on
+/// 2026-11-21: its builder's heredoc `root='<clone>/rust/gate/crates/'`, `def
 /// sub(path, ...): p=root+path; ... open(p,'w')`, `sub('plan/src/plan.rs', ...)` wrote three files no event line named, so land-alone's
 /// list missed them). The forms: the root a top-level `NAME = '<literal>'` (or `Path('<literal>')`) the program binds nowhere else;
 /// the join `+` (the string's own concatenation), `/` (a path's join, as `Path` joins), `os.path.join(..)`, `Path(.., ..)`, or an
@@ -347,6 +349,21 @@ fn bound(body: &str) -> Vec<(usize, String)> {
     out.extend(p.constants(&shadow));
     out.sort_by_key(|(at, _)| *at);
     out
+}
+
+/// The span of the content of each literal a call hands to a function of the program's own that writes it - as given or joined onto
+/// a root, the literals `bound` places - read on `body` itself, not `without_text`'s copy, so a caller can keep these in its own text
+/// (467 T01: gate-write's `own_args` blanks every other literal of such a call, and kept these, which `each` names where `bound`
+/// places them). A write with no parameter (`constants`) starts at no literal of a call and is none.
+#[must_use]
+pub fn bound_literals(body: &str) -> Vec<(usize, usize)> {
+    bound(body)
+        .into_iter()
+        .filter_map(|(start, _)| {
+            let len = literal_at(body.get(start.checked_sub(1)?..)?)?;
+            Some((start, start + len - 2))
+        })
+        .collect()
 }
 
 /// Whether a line could bind a root: a name at its start, then `=` and a quote or a `Path`.
