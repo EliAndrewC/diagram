@@ -135,3 +135,4 @@ This is the entry as filed (feature 330, 2026-10-08) and measured by feature 230
 ## Review history
 
 - 2026-12-01, round 1: CHANGES REQUIRED, 3 items (weir premise restated to today; SC-002 covers every repainted class; exception counts only on-screen shares), applied.
+- 2026-12-01, round 2: FAITHFUL.
