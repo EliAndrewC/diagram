@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
+use super::runlock::Stepped;
 use super::slot::{quick, telling};
 use super::{calls, two_crates, world_with, World};
 use crate::checks::scratch;
@@ -28,6 +29,20 @@ fn held_lock(target: &Path, dir: &str) -> File {
         .unwrap();
     assert!(locked.success());
     file
+}
+
+/// Let `lock` go as a test means it: `flock -u` on the file, then the file closed. Closing alone is not enough: a child another
+/// test of this binary forks holds a copy of every descriptor open at its fork until its exec (`drain.rs` parks one there a whole
+/// second), and the lock lives while any copy does - so a closed file read as still held, `waited 0 s`, in 17 of 20 runs beside
+/// `drain` (465 T07). The unlock is of the open file itself, whatever copies of it live.
+fn let_go(lock: File) {
+    let unlocked = Command::new("flock")
+        .args(["-u", "0"])
+        .stdin(lock)
+        .stdout(Stdio::null())
+        .status()
+        .unwrap();
+    assert!(unlocked.success());
 }
 
 fn words(w: &[&str]) -> Vec<String> {
@@ -65,7 +80,7 @@ fn a_call_waits_for_its_tree_s_target_lock_holding_no_slot() {
             calls(&world).is_empty(),
             "cargo starts only once the lock is free"
         );
-        drop(lock);
+        let_go(lock);
         assert_eq!(told.recv_timeout(Duration::from_secs(30)).unwrap(), 0);
     });
     assert_eq!(calls(&world).len(), 1, "{:?}", calls(&world));
@@ -98,7 +113,7 @@ fn a_small_lane_call_waits_for_the_target_lock_first() {
         });
         waiting.recv_timeout(Duration::from_secs(30)).unwrap();
         assert!(told.try_recv().is_err(), "it waits while the lock is held");
-        drop(lock);
+        let_go(lock);
         assert!(told.recv_timeout(Duration::from_secs(30)).unwrap());
     });
 }
@@ -118,15 +133,17 @@ fn a_held_lock_past_the_ceiling_is_said_and_another_directory_s_is_no_wait() {
     wait_free(&none, &debug, &mut |l: &str| said.push(l.to_owned()));
     assert_eq!(said.len(), 1, "{said:?}");
     assert!(said[0].contains("461 T253"), "{said:?}");
-    // a minute's notice while it waits, then the ceiling
+    // a minute's notice while it waits, then the ceiling - on a clock moved only by the wait's own polls, so a slow `flock` start
+    // under load cannot carry the first look past the ceiling (465 T07)
     let mut said = Vec::new();
     let slow = Slots {
         ceiling: Duration::from_millis(60),
         notice: Duration::from_millis(20),
+        clock: Box::new(Stepped::default()),
         ..quick(&target, 1)
     };
     wait_free(&slow, &debug, &mut |l: &str| said.push(l.to_owned()));
-    assert!(said.len() >= 2, "{said:?}");
+    assert_eq!(said.len(), 3, "{said:?}");
     assert!(
         said[0].contains("waiting on this tree's target lock"),
         "{said:?}"
@@ -146,7 +163,7 @@ fn a_held_lock_past_the_ceiling_is_said_and_another_directory_s_is_no_wait() {
     wait_free(&none, &target.join("tool/.cargo-lock"), &mut |l: &str| {
         said.push(l.to_owned());
     });
-    drop(lock);
+    let_go(lock);
     wait_free(&none, &debug, &mut |l: &str| said.push(l.to_owned()));
     assert!(said.is_empty(), "{said:?}");
     // and a wide call over a lock no one holds takes its slot at once
