@@ -309,3 +309,90 @@ fn with_both_runners_running_the_switch_names_none_to_start() {
     assert!(up);
     assert!(!said.contains("not running"), "{said}");
 }
+
+/// A main checkout in the develop branch layout (463 D2, D3): the coordinator's tree a worktree under `.worktrees/`, named in
+/// the pool's registry, beside `extra` (the tool trees a test wants in the pool).
+fn layout(dir: &std::path::Path, extra: &[Tree]) -> std::path::PathBuf {
+    let coordinator = dir.join(".worktrees/coordinator");
+    git(
+        dir,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            &coordinator.to_string_lossy(),
+        ],
+    );
+    git(&coordinator, &["config", "user.name", "Tester"]);
+    let mut trees = vec![Tree {
+        tasks: vec![builder_pool::COORDINATOR.to_owned()],
+        ..reserved(dir, CHECK)
+    }];
+    trees[0].tree.clone_from(&coordinator);
+    trees.extend_from_slice(extra);
+    builder_pool::write(&dir.join(".git"), &trees).unwrap();
+    coordinator
+}
+
+#[test]
+fn the_tool_trees_a_refusal_names_are_the_layout_s_own_in_both_shapes() {
+    // today's: beside the clone, `<clone>-check` and `<clone>-land`
+    let dir = repo("switch-roles");
+    let said = super::blockers(&dir.path().join(".git")).join("\n");
+    let clone = dir.path().display();
+    let check = format!("in the clone, makes it at {clone}-check (its");
+    assert!(said.contains(&check), "{said}");
+    let land = format!("make builder-tree-adopt TREE={clone}-land");
+    assert!(said.contains(&land), "{said}");
+    // the develop branch layout: `<checkout>/.worktrees/check` and `.worktrees/land`, never beside the coordinator's tree
+    let dir = repo("switch-roles-layout");
+    let coordinator = layout(dir.path(), &[]);
+    let said = super::blockers(&dir.path().join(".git")).join("\n");
+    let check = format!(
+        "makes it at {} (its",
+        dir.path().join(".worktrees/check").display()
+    );
+    assert!(said.contains(&check), "{said}");
+    let land = format!("TREE={}", dir.path().join(".worktrees/land").display());
+    assert!(said.contains(&land), "{said}");
+    let beside = format!("{}-", coordinator.display());
+    assert!(!said.contains(&beside), "{said}");
+}
+
+#[test]
+fn in_the_develop_branch_layout_the_switch_runs_in_the_coordinator_s_tree_and_writes_its_record() {
+    let dir = repo("switch-layout");
+    for b in ["staging", "develop"] {
+        git(
+            dir.path(),
+            &["update-ref", &format!("refs/heads/{b}"), "HEAD"],
+        );
+    }
+    let common = dir.path().join(".git");
+    let tools = [reserved(dir.path(), CHECK), reserved(dir.path(), LANE)];
+    let coordinator = layout(dir.path(), &tools);
+    // the main checkout is no tree a knob is set from
+    let checkout = super::staged(&common, dir.path(), "go", NOW);
+    assert_eq!(checkout.code, 2);
+    let e = &checkout.stderr;
+    let run_there = format!(
+        "and this tree is {} - run it in {}",
+        dir.path().display(),
+        coordinator.display()
+    );
+    assert!(e.contains(&run_there), "{e}");
+    let said = super::staged(&common, &coordinator, "go", NOW);
+    let got = (said.code, said.stderr.as_str());
+    assert_eq!(got, (0, ""), "{}", said.stdout);
+    assert!(coordinator.join("dev/switches.json").is_file());
+    assert!(!dir.path().join("dev/switches.json").exists());
+    assert_eq!(tiers::start_base(&common), Ok(tiers::Start::Develop));
+    assert_eq!(
+        knobs(&common),
+        [
+            (HAND_IN_BASE.to_owned(), "staged".to_owned()),
+            (START_BASE.to_owned(), "develop".to_owned())
+        ]
+    );
+}

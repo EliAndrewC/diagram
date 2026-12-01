@@ -29,6 +29,7 @@ use std::path::Path;
 
 use l7r_gate_core::Reply;
 use l7r_shared::builder_pool;
+use l7r_shared::layout::Layout;
 use l7r_shared::tiers::{self, By, HAND_IN_BASE, START_BASE};
 
 use super::{changed, in_clone, logged, reply, user};
@@ -86,16 +87,17 @@ pub fn blockers(common: &Path) -> Vec<String> {
         }
     }
     let trees = builder_pool::read_all(common);
-    let clone = tiers::clone_of(common);
+    // where each tool's tree is made: the layout resolver's word (463 T053), `<clone>-check` and `<clone>-land` today
+    let layout = Layout::from_common(common);
     if !trees.iter().any(|t| t.check() && t.tree.is_dir()) {
-        out.push(format!("the correctness tier's tree is not in the pool - scripts/gates/l7r-gate.sh builder-tree check, in the clone, makes it at {}-check (its build cache cold that first time)", clone.display()));
+        out.push(format!("the correctness tier's tree is not in the pool - scripts/gates/l7r-gate.sh builder-tree check, in the clone, makes it at {} (its build cache cold that first time)", layout.role_tree(builder_pool::CHECK).display()));
     }
     let launcher = format!("scripts/gates/{}", runner::LAUNCHER);
     if !trees
         .iter()
         .any(|t| t.lane() && t.tree.join(&launcher).is_file())
     {
-        out.push(format!("the lane's tree is not in the pool with its launcher, so its runner cannot start - make builder-tree-adopt TREE={}-land", clone.display()));
+        out.push(format!("the lane's tree is not in the pool with its launcher, so its runner cannot start - make builder-tree-adopt TREE={}", layout.role_tree("land").display()));
     }
     if let Some(h) = crate::hold::standing(common) {
         out.push(format!(

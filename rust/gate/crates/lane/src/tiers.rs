@@ -13,6 +13,7 @@
 use std::path::Path;
 
 use l7r_gate_core::Reply;
+use l7r_shared::layout::Layout;
 use l7r_shared::tiers::{self, By};
 use serde_json::json;
 
@@ -30,7 +31,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
 /// `make tiers`: the record's knobs as the clone under `common` holds them.
 #[must_use]
 pub fn show(common: &Path) -> Reply {
-    let shown = tiers::describe(&tiers::clone_of(common));
+    let shown = tiers::describe(&Layout::from_common(common).switch_home());
     reply(format!("{shown}\n"), String::new(), 0)
 }
 
@@ -70,9 +71,10 @@ pub fn set(common: &Path, cwd: &Path, pair: &str, why: &str, now: &str) -> Reply
     }
 }
 
-/// The clone of `common`, where `cwd` is its main tree; else why a knob is not set from there.
+/// The clone of `common` - the layout resolver's switch home (463 T053): today the clone, in the develop branch layout the
+/// coordinator's tree - where `cwd` is that tree; else why a knob is not set from there. A failed git ask reads as no tree.
 pub(crate) fn in_clone(common: &Path, cwd: &Path) -> Result<std::path::PathBuf, String> {
-    let clone = tiers::clone_of(common);
+    let clone = Layout::from_common(common).switch_home();
     let top = git(cwd, &["rev-parse", "--show-toplevel"]).unwrap_or_default();
     if Path::new(top.trim()) != clone {
         return Err(format!("a knob is set in the clone, whose dev/switches.json every tree reads and where make tiers commits it, and this tree is {} - run it in {}", top.trim(), clone.display()));

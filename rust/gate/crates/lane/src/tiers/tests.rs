@@ -296,3 +296,44 @@ fn the_correctness_tier_s_default_checks_lint_the_delta_s_own_crates() {
     let called: Vec<&str> = calls.lines().filter(|l| !l.starts_with("log ")).collect();
     assert_eq!(called, ["rust lint --own develop"], "{calls}");
 }
+
+#[test]
+fn in_the_develop_branch_layout_a_knob_is_set_and_shown_in_the_coordinator_s_tree() {
+    let dir = repo("lane-tiers-layout");
+    let common = dir.path().join(".git");
+    let coordinator = dir.path().join(".worktrees/coordinator");
+    git(
+        dir.path(),
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            &coordinator.to_string_lossy(),
+        ],
+    );
+    git(&coordinator, &["config", "user.name", "Tester"]);
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: NOW.to_owned(),
+    };
+    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
+    let checkout = super::set(&common, dir.path(), "hand-in-base=clone", "w", NOW);
+    assert_eq!(checkout.code, 2);
+    assert!(
+        checkout
+            .stderr
+            .contains(&format!("- run it in {}", coordinator.display())),
+        "{}",
+        checkout.stderr
+    );
+    let set = super::set(&common, &coordinator, "hand-in-base=clone", "w", NOW);
+    assert_eq!((set.code, set.stderr.as_str()), (0, ""));
+    assert!(coordinator.join("dev/switches.json").is_file());
+    assert!(!dir.path().join("dev/switches.json").exists());
+    assert!(super::show(&common)
+        .stdout
+        .contains("  hand-in-base       clone "));
+}
