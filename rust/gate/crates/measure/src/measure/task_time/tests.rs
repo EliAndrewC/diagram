@@ -510,3 +510,63 @@ fn a_git_directory_is_read_through_one_tree_however_many_reach_it() {
         [clones.join("c-b1"), clones.join("e")]
     );
 }
+
+/// THE DEVELOP BRANCH LAYOUT (463 T056): the root is a worktree under `<checkout>/.worktrees/` (its `.git` a FILE), no `.clones/`
+/// stands, and every tree's logs are the main checkout's git directory's - read once, from the resolver's common directory.
+#[test]
+fn a_layout_tree_reads_the_checkout_s_logs_once() {
+    let d = crate::checks::scratch("task-time-layout");
+    let main = std::fs::canonicalize(d.path()).unwrap().join("diagram");
+    let common = main.join(".git");
+    let tree = |at: &Path, id: &str| {
+        let gd = common.join("worktrees").join(id);
+        std::fs::create_dir_all(&gd).unwrap();
+        std::fs::create_dir_all(at).unwrap();
+        std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+        std::fs::write(at.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
+    };
+    let coordinator = main.join(".worktrees/coordinator");
+    tree(&coordinator, "coordinator");
+    tree(&main.join(".worktrees/b1"), "b1");
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
+    put(
+        &main,
+        ".git/l7r-events/463-x.jsonl",
+        &[ev(
+            &json!({"t": "2026-12-01T10:00:00Z", "sid": "s", "ev": "Stop"}),
+        )],
+    );
+    put(
+        &main,
+        ".git/task-starts.jsonl",
+        &[ev(
+            &json!({"feature": "463-x", "task": "T56", "utc": "2026-12-01T09:00:00Z"}),
+        )],
+    );
+    let clones = main.join(".clones");
+    for root in [
+        coordinator.clone(),
+        main.join(".worktrees/b1"),
+        main.clone(),
+    ] {
+        let logs = all_logs(&root, &clones);
+        assert_eq!(
+            logs,
+            vec![("463-x".to_owned(), common.join("l7r-events/463-x.jsonl"))]
+        );
+        assert_eq!(bases(&root, &clones), vec![root.clone()]);
+        let first = starts(&root, &clones);
+        assert_eq!(
+            first.get(&("463-x".to_owned(), "T56".to_owned())).copied(),
+            ts("2026-12-01T09:00:00Z").ok()
+        );
+    }
+    // a directory in no repository is no base, and no `.git` is joined onto it to find one
+    assert!(bases(&d.join("nowhere"), &d.join("none/.clones")).is_empty());
+}

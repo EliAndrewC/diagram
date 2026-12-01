@@ -24,7 +24,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::record::args::{parse_with, Spec};
-use l7r_shared::guards::event_log_hooks::common_git_dir;
+use l7r_shared::layout;
 use serde_json::Value;
 
 use super::events::{fixed, get, hhmm, is, load_cut, names, or_s, s, t_of, ts, Event, Raised};
@@ -61,8 +61,8 @@ use gathered::{booked, gather, waited_in, Booked};
 pub fn all_logs(root: &Path, clones: &Path) -> Vec<(String, PathBuf)> {
     let mut seen: Vec<PathBuf> = Vec::new();
     let mut out = Vec::new();
-    for base in bases(root, clones) {
-        let dir = common_git_dir(&base).join("l7r-events");
+    for (_, common) in repos(root, clones) {
+        let dir = common.join("l7r-events");
         for n in names(&dir).into_iter().filter(|n| {
             Path::new(n)
                 .extension()
@@ -85,16 +85,26 @@ pub fn all_logs(root: &Path, clones: &Path) -> Vec<(String, PathBuf)> {
 /// `task-starts.jsonl` about 8, 0.90 MB for 113 KB, observed 2026-11-28, method: the T536 read-count shim). Every reader kept a
 /// row once already, so what they return is unchanged.
 fn bases(root: &Path, clones: &Path) -> Vec<PathBuf> {
+    repos(root, clones)
+        .into_iter()
+        .map(|(tree, _)| tree)
+        .collect()
+}
+
+/// [`bases`] each with its git common directory, from the layout resolver (463 T056): a tree in no repository is none, and the
+/// develop branch layout's every `.worktrees/<role>` reads the main checkout's. The resolver reads a `.git` file's `gitdir:` (a
+/// worktree's `.git` is a FILE), so no `.git` is joined onto a tree here; a directory under `clones` that is no repository of its
+/// own resolves to the one above it, the mirror's, already read.
+fn repos(root: &Path, clones: &Path) -> Vec<(PathBuf, PathBuf)> {
     let mut bases = vec![root.to_path_buf()];
     bases.extend(clones.parent().map(Path::to_path_buf));
     bases.extend(names(clones).into_iter().map(|n| clones.join(n)));
-    bases.retain(|b| b.join(".git").exists());
     let mut seen = std::collections::HashSet::new();
-    bases.retain(|b| {
-        let dir = common_git_dir(b);
-        seen.insert(std::fs::canonicalize(&dir).unwrap_or(dir))
-    });
     bases
+        .into_iter()
+        .filter_map(|b| layout::common_dir(&b).map(|c| (b, c)))
+        .filter(|(_, c)| seen.insert(c.clone()))
+        .collect()
 }
 
 /// Each task's FIRST start in any tree's `task-starts.jsonl` (`make task-start`'s record), by (feature, task).
@@ -102,8 +112,8 @@ fn bases(root: &Path, clones: &Path) -> Vec<PathBuf> {
 pub fn starts(root: &Path, clones: &Path) -> BTreeMap<Key, f64> {
     let mut out: BTreeMap<Key, f64> = BTreeMap::new();
     // a record read twice (a tree that is another's) changes no first start
-    for base in bases(root, clones) {
-        let p = common_git_dir(&base).join("task-starts.jsonl");
+    for (_, common) in repos(root, clones) {
+        let p = common.join("task-starts.jsonl");
         // a start and its `make task-unstart` read as no start (451 T359)
         let text = l7r_shared::speckit::marks::live_starts(
             &std::fs::read_to_string(&p).unwrap_or_default(),
