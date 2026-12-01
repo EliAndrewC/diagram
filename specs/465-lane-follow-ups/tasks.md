@@ -17,3 +17,5 @@ through `make task-add F=465`.
       research: rendering
 - [ ] T05 [bugfix] a task ticked on two branches archives two parts: 464 T163 was ticked by the session on staging (its hand-in d6ce453a49 on main) and by the lane's tick on main, leaving archive parts 028 and 036, so T131's duplicate-id check held develop at check-387 and check-388 (2026-12-01 ~05:10Z) until the session removed part 036 by hand - make tick refuses a task the other branch already ticked, or the archive merge rule (464 T133) folds two parts of one task into one
       research: rendering
+- [ ] T06 [bugfix] the archive merge rule (464 T133, 465 T05) still leaves a same-name part add/add conflict to the caller: two branches each adding a part of the same file name (the same next number and task range) stop the merge for a hand resolution - fold or renumber it as the rule does a numbered collision (465 T05's builder, edffe7970d)
+      research: rendering
