@@ -292,3 +292,4 @@ builder's corner, which every polder map draws.
 ## Review history
 
 - 2026-12-01, round 1: CHANGES REQUIRED, 2 items (live stages and the split's evidence; E2 bounded to rounding arcs), applied.
+- 2026-12-01, round 2: FAITHFUL.
