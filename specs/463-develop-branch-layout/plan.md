@@ -50,7 +50,7 @@ method: the units this plan's steps list, one task each; 151 before step 4's uni
 most 8, the 24 `dev/audits/` files three to a unit). The GM's "too many tasks for a single feature" (2026-12-01) was said of
 feature 466's tasks, and his remedy there was a split into features (Input); it is not answered here. `tasks.md`, written after
 this plan's review is FAITHFUL (not now), is a ROLLING plan - the session's own measure, not his: it limits how many of 463's
-tasks are open at once, not the feature's size, which stays about 151 tasks under one plan. Whether 463 is to be split as 466 was is
+tasks are open at once, not the feature's size, which stays 152 tasks under one plan (step 10's "D14 onward" not counted). Whether 463 is to be split as 466 was is
 put to him (Q2); filing a feature needs his approval (feature 377), so the session neither splits it nor reads his words as met.
 The rule: step N's tasks are written when step N's precondition stands, and every step not yet due has one task line, "write
 step N's tasks when step N's precondition stands". Written first: step 1, whose precondition stands, and - the session's
