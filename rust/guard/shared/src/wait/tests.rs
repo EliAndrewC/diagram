@@ -228,6 +228,34 @@ fn a_periodic_report_has_its_period() {
     let d = crate::tempdir::TempDir::new("guard-wait");
     std::fs::write(d.join("r.sh"), "while true; do date; sleep 120; done\n").unwrap();
     assert_eq!(periodic(&bg("bash r.sh"), &d.to_string_lossy()), Some(120));
+    // 467 T24: a loop in a script's single quotes is data, not its own; one an interpreter's -c runs, and double quotes, still count
+    std::fs::write(
+        d.join("suite.sh"),
+        "# the suite's own comment\ncase 'until [ $SECONDS -ge 1800 ]; do sleep 60; done' x\necho \"it's \\\" $#\"; echo \\'\n'unclosed",
+    )
+    .unwrap();
+    assert_eq!(
+        periodic(
+            &bg("for i in $(seq 30); do bash suite.sh > out; done"),
+            &d.to_string_lossy()
+        ),
+        None
+    );
+    std::fs::write(
+        d.join("c.sh"),
+        "bash -c 'while true; do date; sleep 300; done'\n",
+    )
+    .unwrap();
+    assert_eq!(periodic(&bg("bash c.sh"), &d.to_string_lossy()), Some(300));
+    std::fs::write(
+        d.join("w.sh"),
+        "# don't stop\nuntil [ \"$SECONDS\" -ge \"$N\" ]; do sleep 60; done # it's done\n",
+    )
+    .unwrap();
+    assert_eq!(
+        periodic(&bg("bash w.sh 900"), &d.to_string_lossy()),
+        Some(900)
+    );
     assert_eq!(periodic(&bg("./missing.sh"), ""), None);
     assert_eq!(periodic(&bg("echo once"), "."), None);
     assert_eq!(

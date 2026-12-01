@@ -486,6 +486,17 @@ bg_case "CRON_OK with a reason lets a periodic report through" pass \
 run_bg "bash $P_DIR/watch4.sh 3600 # CRON_OK" >/dev/null
 [ $? -eq 2 ] && grep -q 'CRON_OK with no reason' "$HOOK_ERR" && { echo "  ok      a bare CRON_OK is refused for its missing reason"; PASS=$((PASS+1)); } \
   || { echo "  FAIL    a bare CRON_OK was not refused for its missing reason"; FAIL=$((FAIL+1)); }
+# GUARD_EDIT_OK: 467 T24 - a bounded loop that runs this very suite 30 times is no report: it read the suite's text and took the
+# $SECONDS loops inside its single-quoted fixtures for the script's own (observed 2026-11-27, 451 T139's builder). Run from the
+# repository's root, where the script's relative path is read, as the builder ran it; the command is untouched.
+T24_CMD='for i in $(seq 30); do s=$(date +%s); bash tests/hooks/test-no-poll-hooks.sh > out 2>&1; rc=$?; echo "run $i rc=$rc ..." >> log; done'
+jq -nc --arg d "$(cd "$HERE/../.." && pwd)" '{"session_id":"t1","tool_name":"Bash","cwd":$d,"tool_input":{"command":$ARGS.positional[0],"run_in_background":true}}' \
+  --args -- "$T24_CMD" | "$HOOK" pretool >/dev/null 2>"$HOOK_ERR"
+[ $? -eq 0 ] && { echo "  ok      a bounded loop running this suite 30 times is no periodic report (467 T24)"; PASS=$((PASS+1)); } \
+  || { echo "  FAIL    a bounded loop running this suite 30 times was refused (467 T24)"; sed 's/^/          /' "$HOOK_ERR"; FAIL=$((FAIL+1)); }
+# ...while a script that IS a watcher, its loop in its own code, is still one
+printf 'while true; do date; sleep 600; done\n' > "$P_DIR/watch5.sh"
+bg_case "a script whose own loop reports every 10 minutes is still a periodic report" cron "bash $P_DIR/watch5.sh"
 rm -rf "$P_DIR"
 
 echo "--- feature 295: an inserted clause fits the quoting it lands in; a sleep outside every loop is no busy-wait ---"

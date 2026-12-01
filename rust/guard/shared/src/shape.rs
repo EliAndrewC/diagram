@@ -58,8 +58,8 @@ pub fn strip_heredocs(cmd: &str) -> String {
 }
 
 /// Whether `before` ends at an interpreter's `-c`, so the quote after it opens a string the interpreter runs; read over its last
-/// 64 bytes, which hold any such `-c`, so a long command is not rescanned a quote at a time.
-fn run_by_interpreter(before: &str) -> bool {
+/// 64 bytes, which hold any such `-c`, so a long command is not rescanned a quote at a time. `wait` asks it of a script's text (467 T24).
+pub(crate) fn run_by_interpreter(before: &str) -> bool {
     let from = (before.len().saturating_sub(64)..=before.len())
         .find(|&k| before.is_char_boundary(k))
         .unwrap_or(0);

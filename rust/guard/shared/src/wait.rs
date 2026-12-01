@@ -10,7 +10,7 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 use serde_json::Value;
 
-use super::shape::{quoted_spans, strip_quotes};
+use super::shape::{quoted_spans, run_by_interpreter, strip_quotes};
 
 fn re(pattern: &str) -> Regex {
     crate::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
@@ -541,9 +541,9 @@ pub fn periodic(tool_input: &Value, dir: &str) -> Option<u64> {
         let name = c.get(1).or_else(|| c.get(2)).map_or("", |m| m.as_str());
         let path = Path::new(dir).join(name);
         if path.is_file() && std::fs::metadata(&path).is_ok_and(|m| m.len() < 200_000) {
-            texts.push(
-                String::from_utf8_lossy(&std::fs::read(&path).unwrap_or_default()).into_owned(),
-            );
+            texts.push(script_code(&String::from_utf8_lossy(
+                &std::fs::read(&path).unwrap_or_default(),
+            )));
         }
     }
     texts.iter().find_map(|t| loop_period(t)).map(|period| {
@@ -557,6 +557,46 @@ pub fn periodic(tool_input: &Value, dir: &str) -> Option<u64> {
             args.iter().max().copied().unwrap_or(3600)
         }
     })
+}
+
+/// A script's text with each single-quoted string emptied, unless an interpreter's `-c` runs it: bash expands nothing in single
+/// quotes, so a loop there is data - an argument, a fixture, a `printf` - and never the script's own. WHY (467 T24, observed
+/// 2026-11-27, 451 T139's builder): a backgrounded loop running `bash tests/hooks/test-no-poll-hooks.sh` 30 times was refused as a
+/// periodic report, the suite's single-quoted fixtures (`'until [ $SECONDS -ge 1800 ]; do sleep 60; done'`) read as its own
+/// loops. Double quotes are kept: a watcher's own `until [ "$SECONDS" -ge "$N" ]` sits in them. Its comments go too, read in the same
+/// one pass as bash reads them: an apostrophe in a comment (`# the suite's`) opens no quote, where `quoted_spans`, blind to comments,
+/// paired it with the next quote of the code and emptied the wrong spans (measured on the suite, 2026-12-01).
+fn script_code(text: &str) -> String {
+    let b = text.as_bytes();
+    let (mut out, mut from, mut at) = (String::new(), 0, 0);
+    let mut double = false;
+    while at < b.len() {
+        match b[at] {
+            b'\\' => at += 1,
+            b'"' => double = !double,
+            b'\'' if !double => {
+                let end = text[at + 1..].find('\'').map_or(b.len(), |k| at + 1 + k);
+                if !run_by_interpreter(&text[..at]) {
+                    out.push_str(&text[from..at]);
+                    out.push_str("''");
+                    from = (end + 1).min(b.len());
+                }
+                at = end;
+            }
+            b'#' if !double
+                && (at == 0 || b[at - 1].is_ascii_whitespace() || b[at - 1] == b';') =>
+            {
+                let end = text[at..].find('\n').map_or(b.len(), |k| at + k);
+                out.push_str(&text[from..at]);
+                from = end;
+                at = end;
+                continue;
+            }
+            _ => {}
+        }
+        at += 1;
+    }
+    out + &text[from.min(b.len())..]
 }
 
 /// Python's `round`: halves to even.
