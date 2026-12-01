@@ -294,6 +294,12 @@ pub fn resolve(root: &Path, unmerged: &[String]) -> Result<Vec<(String, String)>
     let mut features: Vec<&str> = unmerged.iter().filter_map(|p| feature_of(p)).collect();
     features.dedup();
     let mut done = Vec::new();
+    // a feature's flat done files, by their own rule (465 T13): the incoming side's entries kept, the stopped side's added after
+    for p in unmerged {
+        if let Some(what) = flat::resolve(root, p)? {
+            done.push((p.clone(), what));
+        }
+    }
     for d in features {
         let at = format!("{d}/{INDEX}");
         let side = |n: u8| -> Result<Value, String> {
@@ -365,6 +371,9 @@ pub fn resolve(root: &Path, unmerged: &[String]) -> Result<Vec<(String, String)>
     }
     Ok(done)
 }
+
+// GUARD_EDIT_OK: 465 T13 the done files' merge, beside the archive's rule
+pub mod flat;
 
 #[cfg(test)]
 mod tests;

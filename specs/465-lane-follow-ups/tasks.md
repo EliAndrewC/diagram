@@ -17,3 +17,5 @@ through `make task-add F=465`.
       research: rendering
 - [ ] T13 [bugfix] the archive merge rule (464 T133, 465 T05/T06) leaves a new feature's top-level tasks-done.md and plan-done.md to the merge's own resolution: 465's two sides (the lane's ticks of T01-T03 on main, the session's tick of T09 on staging) conflicted at the sync of ~06:30Z 2026-12-01 and stopped it until the session united them by hand - union both sides' entries in the unarchived done files as the rule does archive parts
       research: rendering
+- [ ] T14 465's plan-done.md holds the hand merge e24b28c711's interleaving: lines 88-97 stand '### T09 (why)', '### T05 (why)', T05's body, '### T09 Approach', '### T05 Approach' - T09's section has no body of its own and its Approach heading sits inside T05's section, so make plan-section T=T09 and T=T05 print a mangled section; rewrite the two sections whole from bb8f56e61c (T09) and 55ca467426 (T05), each after its own lead-in mark (found by 465 T13)
+      research: rendering

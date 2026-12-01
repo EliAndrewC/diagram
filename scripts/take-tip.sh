@@ -31,8 +31,9 @@ import json, os, re, shutil, subprocess, sys, tempfile
 SECTIONED = re.compile(r'specs/[^/]+/(plan\.md|tasks\.md|plan-review\.json)$')
 # the review ledger, merged at the take by line (451 T105): the clone's `make ledger-owed` rows and the tip's beside them
 LEDGER = ('dev/review-ledger.md', 'review-ledger.md')
-# a feature's archive index and note (464 T133): a merge of commits conflicting only here is finished by the archive's rule
-ARCHIVE = re.compile(r'(specs/[^/]+)/archive/(index\.json|INDEX\.md)$')
+# a feature's archive - its index, its note (464 T133) and a part (465 T06) - and its flat done files (465 T13): a merge of commits
+# conflicting only here is finished by the archive's rule and the done files' beside it
+ARCHIVE = re.compile(r'(specs/[^/]+)/(archive/.+|tasks-done\.md|plan-done\.md)$')
 HEADING = re.compile(r'#{2,4}\s')
 # the line a tick leaves where a landed task's section was (`plan/sections.rs`'s ARCHIVE_MARK, feature 375 FR-044): a piece of its
 # own, never the tail of the section before it, which the clone may be editing (451 T105, T113's landing)
@@ -235,8 +236,8 @@ def merge_review(b, o, t):
     return dump(out), None
 
 def archive_merge(root, old, tip, msg, conflicted):
-    # THE ARCHIVE'S MERGE RULE (464 T133, here by 464 T135): where the commits conflict only in features' archive/index.json and
-    # INDEX.md - two ticks' parts numbered alike (2026-11-30, merge 2901fef6cb) - the merge is made in a scratch worktree of the
+    # THE ARCHIVE'S MERGE RULE (464 T133, here by 464 T135): where the commits conflict only in features' archives and flat done
+    # files (ARCHIVE) - two ticks' parts numbered alike (2026-11-30, merge 2901fef6cb), two ticks at a done file's end (465 T13) - the merge is made in a scratch worktree of the
     # clone, sparse to those features (the merge's drivers passed on as the take's environment holds them), and finished there by
     # `l7r-gate land --merge-archive`, the rule sync-in's pull runs after a stop: main's parts kept, the clone's renumbered after
     # them, both indexes in one. The merge's sha, or None where any other path conflicts, the clone has no gate, or the rule refuses.

@@ -131,3 +131,59 @@ fn a_merge_whose_commit_fails_is_refused_with_the_commit_named() {
         .stderr
         .contains("the merge's commit failed: no commit here"));
 }
+
+/// 465 T13's case through the door the pulls, land-tooling's merge of main and the lane run: a feature with no archive yet, the
+/// stopped side's tick of T09 and main's of T04 in both flat done files - the merge finished and committed, main's entries first.
+#[test]
+fn a_merge_stopped_on_the_unarchived_done_files_is_finished_and_committed() {
+    let (_dir, root) = repo("merge-done-files");
+    let d = "specs/465-x";
+    let done = |ts: &[&str]| {
+        let boxes: String = ts.iter().map(|t| format!("- [x] {t} ticked\n")).collect();
+        format!("# 465-x - ticked\n\n{boxes}")
+    };
+    let plan = |ts: &[&str]| {
+        let secs: String = ts
+            .iter()
+            .map(|t| {
+                format!("<!-- plan-archive: archived 2026-12-01 -->\n### {t} (why)\n\n- {t}'s.\n\n")
+            })
+            .collect();
+        format!("# 465-x - the plan's finished sections\n\n{secs}")
+    };
+    let both = |root: &Path, ts: &[&str]| {
+        put(root, &format!("{d}/tasks-done.md"), &done(ts));
+        put(root, &format!("{d}/plan-done.md"), &plan(ts));
+        git(root, &["add", "-A"]);
+        git(root, &["commit", "-qm", "a tick"]);
+    };
+    both(&root, &["T01"]);
+    git(&root, &["checkout", "-q", "-b", "ours"]);
+    both(&root, &["T01", "T09"]);
+    git(&root, &["checkout", "-q", "main"]);
+    both(&root, &["T01", "T04"]);
+    git(&root, &["checkout", "-q", "ours"]);
+    let stopped = std::process::Command::new("git")
+        .arg("-C")
+        .arg(&root)
+        .args(["merge", "-q", "--no-edit", "main"])
+        .output()
+        .unwrap();
+    assert!(!stopped.status.success());
+    let said = cli(&root);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stderr
+            .contains("specs/465-x/tasks-done.md (the done files' merge"),
+        "{}",
+        said.stderr
+    );
+    assert_eq!(
+        git(&root, &["rev-list", "--count", "--merges", "HEAD"]),
+        "1"
+    );
+    let read = |rel: &str| std::fs::read_to_string(root.join(d).join(rel)).unwrap();
+    assert_eq!(read("tasks-done.md"), done(&["T01", "T04", "T09"]));
+    assert_eq!(read("plan-done.md"), plan(&["T01", "T04", "T09"]));
+    assert!(!root.join(d).join("archive").exists());
+}
