@@ -16,6 +16,7 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use crate::protocol::{Answer, Event, Guard};
+use crate::shared::layout::{Layout, Shape};
 use crate::shared::log;
 use crate::shared::make::targets;
 use crate::shared::session::Session;
@@ -343,13 +344,8 @@ conflicts, and carry on. Not urgent, not ignorable.",
 fn pretool(cx: &Ctx) -> Vec<Answer> {
     let sid = cx.input("session_id");
     if cx.event.input.to_string().contains("make") && cx.event.tool() == "Bash" {
-        let claimed = (!sid.is_empty())
-            .then(|| std::fs::read_to_string(cx.mapdir().join(sid)).ok())
-            .flatten()
-            .unwrap_or_default();
-        let clone = PathBuf::from(&claimed);
-        // `.is_dir()` on purpose, as below (451 T441): a linked worktree (a pool tree, its `.git` a file) is no session clone
-        if !claimed.is_empty() && clone.join(".git").is_dir() && dirty(&clone) {
+        // `home`, never `.git` as a directory alone (451 T441, 463 T012): a pool tree is no session's, the coordinator's tree is
+        if let Some(clone) = claimed(cx).filter(|c| home(c) && dirty(c)) {
             return behind_main(cx, &clone)
                 .map(|n| vec![Answer::Notice(n)])
                 .unwrap_or_default();
@@ -550,21 +546,41 @@ fn tail(out: &str, n: usize) -> String {
     lines[lines.len().saturating_sub(n)..].join("\n")
 }
 
-/// The lines the prompt mode says: the unnamed-session notice, the tracked-pointer notice, and the sync's outcome.
-/// The clone this session's claim names, or None for a session with none.
+/// The session's tree: the registry's coordinator tree where the main checkout's registry names one (the develop branch layout,
+/// 463 D3), else the clone this session's claim names, or None for a session with neither.
 fn claimed(cx: &Ctx) -> Option<PathBuf> {
     let sid = cx.input("session_id");
-    (!sid.is_empty())
-        .then(|| std::fs::read_to_string(cx.mapdir().join(sid)).ok())
-        .flatten()
+    if sid.is_empty() {
+        return None;
+    }
+    if let Some(l) = Layout::of(&cx.main).filter(|l| l.shape() == Shape::Layout) {
+        return Some(l.coordinator());
+    }
+    std::fs::read_to_string(cx.mapdir().join(sid))
+        .ok()
         .map(PathBuf::from)
 }
 
-/// The session's record of what was said once (`shared::once`), in the clone's git directory beside set-down's.
-fn said(cx: &Ctx, clone: &Path) -> Option<PathBuf> {
-    crate::shared::once::file(&clone.join(".git"), &cx.event.input)
+/// Whether `tree` is a session's own tree: the coordinator's tree of its layout (463 T012, D2) - today's clone, the common
+/// directory's parent, or the registry's coordinator entry - and never a linked pool tree. WHY (451 T441): a pool tree's `.git` is a
+/// file, and it must not be claimed as the session's clone; the test was `.git` as a directory, which the new layout's coordinator
+/// tree, its `.git` a file too, fails. Do not test `.git` as a directory for a session's tree again.
+fn home(tree: &Path) -> bool {
+    let real = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
+    Layout::of(tree).is_some_and(|l| real(&l.coordinator()) == real(tree))
 }
 
+/// The git common directory of `tree` (the resolver's, never `<tree>/.git`, a file in a worktree); `<tree>/.git` where none resolves.
+fn common(tree: &Path) -> PathBuf {
+    Layout::of(tree).map_or_else(|| tree.join(".git"), |l| l.common().to_path_buf())
+}
+
+/// The session's record of what was said once (`shared::once`), in the tree's git common directory beside set-down's.
+fn said(cx: &Ctx, clone: &Path) -> Option<PathBuf> {
+    crate::shared::once::file(&common(clone), &cx.event.input)
+}
+
+/// The lines the prompt mode says: the unnamed-session notice, the tracked-pointer notice, and the sync's outcome.
 fn prompt(cx: &Ctx) -> Vec<String> {
     let sid = cx.input("session_id");
     if sid.is_empty() {
@@ -573,8 +589,8 @@ fn prompt(cx: &Ctx) -> Vec<String> {
     let Some(clone) = claimed(cx) else {
         return unnamed(cx, sid);
     };
-    // `.is_dir()` on purpose (451 T441): a claim naming a linked worktree (its `.git` a file) is no session clone to sync
-    if !clone.join(".git").is_dir() {
+    // `home`, never `.git` as a directory alone (451 T441, 463 T012): a claim naming a pool tree is no session clone to sync
+    if !home(&clone) {
         return Vec::new();
     }
     let mut lines = Vec::new();
@@ -599,13 +615,13 @@ sessions')",
     // GUARD_EDIT_OK: feature 461 T20 - adding an operation: the lane's unread owed lines (plan D9), taken once and the read mark
     // moved (`shared::lane_wake`, which `make lane-wait` reads too), before the only-session return: a coordinator whose builders
     // are subagents is the only session
-    lines.extend(crate::shared::lane_wake::take_unread(&clone.join(".git")));
+    let git_dir = common(&clone);
+    lines.extend(crate::shared::lane_wake::take_unread(&git_dir));
     // GUARD_EDIT_OK: feature 461 T152 - adding an operation: a standing hold on the lane (`make lane-hold`) named in one line at
     // EVERY prompt of the coordinator until `make lane-release`, beside the lane's own lines and by their mechanism - at the prompt
     // because a Stop hook's plain output is not read by the model (461 T143's finding); a subagent's prompt is not the session's
     if cx.input("agent_id").is_empty() {
-        let standing =
-            crate::shared::lane_hold::standing(&clone.join(".git"), crate::shared::checks::now());
+        let standing = crate::shared::lane_hold::standing(&git_dir, crate::shared::checks::now());
         lines.extend(standing.map(|s| format!("lane: {}", s.line(&clone))));
     }
     if solo::alone(

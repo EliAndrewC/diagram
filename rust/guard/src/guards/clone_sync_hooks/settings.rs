@@ -2,18 +2,29 @@
 //! inside the mirror, so a session working in one loads the root CLAUDE.md twice. Measured on a probe, 2026-09-26: excluding the mirror's copy took a session's first turn from
 //! 28,590 tokens to 21,267, and every turn carries it. Only in a clone; other keys are kept; a file that is not JSON is left alone and reported, never overwritten.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use serde_json::{Map, Value};
 
+use crate::shared::layout::Layout;
+
 const KEY: &str = "claudeMdExcludes";
 
+/// The main checkout's CLAUDE.md, for a tree inside it (463 T012, D2): the layout resolver's main checkout - the mirror above
+/// `.clones/` today, the checkout holding `.worktrees/<role>` in the new layout - and None for the checkout itself, which loads its
+/// own copy once. Where no `.git` stands above the tree, the path is cut at its `.clones` component, as before the resolver.
 fn mirror_claude_md(clone: &Path) -> Option<String> {
     let real = clone.canonicalize().unwrap_or_else(|_| clone.to_path_buf());
-    let parts: Vec<_> = real.components().collect();
-    let at = parts.iter().position(|c| c.as_os_str() == ".clones")?;
-    let mirror: PathBuf = parts[..at].iter().collect();
-    Some(mirror.join("CLAUDE.md").to_string_lossy().into_owned())
+    let mirror = match Layout::of(&real) {
+        Some(l) => l.main_checkout(),
+        None => {
+            let parts: Vec<_> = real.components().collect();
+            let at = parts.iter().position(|c| c.as_os_str() == ".clones")?;
+            parts[..at].iter().collect()
+        }
+    };
+    (real != mirror && real.starts_with(&mirror))
+        .then(|| mirror.join("CLAUDE.md").to_string_lossy().into_owned())
 }
 
 /// What was done, as one line - empty when nothing needed doing.
