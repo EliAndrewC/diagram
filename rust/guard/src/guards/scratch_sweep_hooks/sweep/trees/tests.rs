@@ -3,7 +3,7 @@
 
 use std::time::{Duration, SystemTime};
 
-use super::fixture::{age, git, worktree};
+use super::fixture::{age, git, worktree, worktree_of};
 use super::remove_clean;
 use crate::guards::scratch_sweep_hooks::Config;
 use crate::shared::tempdir::TempDir;
@@ -42,4 +42,48 @@ fn a_clean_idle_worktree_on_a_ref_goes_and_every_other_stays() {
     for kept in [&probe, &unique, &held, &landing, &fresh] {
         assert!(kept.join("f").exists(), "{}", kept.display());
     }
+}
+
+/// 463 T023 (FR-008): in the develop branch layout - the mirror's registry naming the coordinator's tree, the layout resolver's switch
+/// - the mirror's own trees under `.worktrees/` (the coordinator's, a builder's) are the pool's, never scratch, however clean and
+/// idle; a worktree of the mirror elsewhere still goes.
+#[test]
+fn in_the_develop_branch_layout_the_main_checkout_s_own_trees_are_never_scratch() {
+    let base = TempDir::new("guard-sweep-trees-layout");
+    let mut c = Config::from_env(&|_| None, 4242);
+    c.clones = base.join("diagram/.clones");
+    c.mirror = base.join("diagram");
+    let own = c.mirror.join(".worktrees");
+    let coordinator = worktree_of(&c.mirror, &own.join("coordinator"));
+    let b1 = worktree_of(&c.mirror, &own.join("b1"));
+    let scratch = worktree_of(&c.mirror, &base.join("tmp/t9/scratch"));
+    crate::shared::builder_pool::write(
+        &c.mirror.join(".git"),
+        &[crate::shared::builder_pool::Tree {
+            tree: coordinator.clone(),
+            feature: String::new(),
+            tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+            since: String::new(),
+        }],
+    )
+    .unwrap();
+    for t in [
+        &coordinator,
+        &b1,
+        &scratch,
+        &c.mirror.join(".git/worktrees"),
+    ] {
+        age(t, 9);
+    }
+    let cutoff = SystemTime::now() - Duration::from_secs(86_400);
+    assert_eq!(remove_clean(&c, cutoff, &[]), [scratch.clone()]);
+    for kept in [&coordinator, &b1] {
+        assert!(kept.join("f").exists(), "{}", kept.display());
+    }
+    // the same trees in today's shape (no coordinator's entry): `.worktrees/` is no clones directory, its idle tree scratch as before
+    std::fs::remove_file(c.mirror.join(".git/builder-pool.json")).unwrap();
+    age(&c.mirror.join(".git/worktrees"), 9);
+    let mut gone = remove_clean(&c, cutoff, &[]);
+    gone.sort();
+    assert_eq!(gone, [b1, coordinator]);
 }

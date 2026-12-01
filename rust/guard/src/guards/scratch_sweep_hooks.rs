@@ -110,6 +110,10 @@ impl Config {
         };
         let floor_gb = knob("L7R_DISK_FLOOR_GB", disk::FLOOR_GB);
         let cache_hours = knob("L7R_CACHE_IDLE_HOURS", disk::IDLE_HOURS);
+        // the main checkout, and today's clones directory under it by the layout resolver's name for it (463 T023); the develop
+        // branch layout's own trees, `<mirror>/.worktrees`, are the resolver's word on the mirror where a sweep reads them
+        let mirror =
+            set("SCRATCH_SWEEP_MIRROR").map_or_else(|| PathBuf::from("/diagram"), PathBuf::from);
         Self {
             root: set("SCRATCH_SWEEP_ROOT").map_or_else(
                 || PathBuf::from(format!("/tmp/claude-{uid}")),
@@ -119,10 +123,11 @@ impl Config {
                 .map_or_else(|| home.join(".claude/projects"), PathBuf::from),
             cargo: set("SCRATCH_SWEEP_CARGO")
                 .map_or_else(|| home.join(".cache/l7r-cargo-target"), PathBuf::from),
-            clones: set("SCRATCH_SWEEP_CLONES")
-                .map_or_else(|| PathBuf::from("/diagram/.clones"), PathBuf::from),
-            mirror: set("SCRATCH_SWEEP_MIRROR")
-                .map_or_else(|| PathBuf::from("/diagram"), PathBuf::from),
+            clones: set("SCRATCH_SWEEP_CLONES").map_or_else(
+                || PathBuf::from("/diagram").join(crate::shared::layout::CLONES),
+                PathBuf::from,
+            ),
+            mirror,
             sessions: set("SCRATCH_SWEEP_SESSIONS")
                 .map_or_else(|| home.join(".claude/sessions"), PathBuf::from),
             state: set("SCRATCH_SWEEP_STATE")

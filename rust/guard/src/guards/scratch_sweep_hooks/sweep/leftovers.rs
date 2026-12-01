@@ -24,11 +24,14 @@
 //!   taken once idle past `SCRATCH_SWEEP_DAYS`. The live cache, `.gencache/rust` (16 MB), holds its own lock and read table and is
 //!   never taken.
 //!
-//! The trees are the mirror and every directory under the clones directory; a git directory is a tree's own `.git` directory (a
+//! The trees are the mirror and every directory under the clones directory (and, in the develop branch layout, under the main
+//! checkout's `.worktrees/`, 463 T023); a git directory is a tree's own `.git` directory (a
 //! worktree's `.git` is a file, its scratch in its clone's).
 
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
+
+use crate::shared::layout::Layout;
 
 use super::{children, idle, Config};
 
@@ -48,19 +51,24 @@ pub(crate) fn credentials_kept(path: &Path) -> bool {
         || std::fs::symlink_metadata(path.join(CREDENTIALS)).is_ok()
 }
 
-/// The mirror and every directory under the clones directory.
+/// The mirror and every directory under the clones directory, and in the develop branch layout every directory under the main
+/// checkout's `.worktrees/` (463 T023, the layout resolver's word, `trees::layout_trees`).
 fn trees(c: &Config) -> Vec<PathBuf> {
     let mut out = vec![c.mirror.clone()];
-    out.extend(
-        children(&c.clones)
-            .into_iter()
-            .filter(|(_, _, m)| m.is_dir())
-            .map(|(p, _, _)| p),
-    );
+    let own = super::trees::layout_trees(c);
+    for dir in std::iter::once(&c.clones).chain(own.as_ref()) {
+        out.extend(
+            children(dir)
+                .into_iter()
+                .filter(|(_, _, m)| m.is_dir())
+                .map(|(p, _, _)| p),
+        );
+    }
     out
 }
 
-/// Each tree's own git directory.
+/// Each tree's own git directory: one whose `.git` is a directory, the common one (a worktree's `.git` is a file naming its
+/// repository's, which another tree here already gives - the mirror's in the develop branch layout).
 pub(crate) fn git_dirs(c: &Config) -> Vec<PathBuf> {
     trees(c)
         .into_iter()
@@ -182,10 +190,10 @@ pub(super) fn open_elsewhere(starts: &Path, feature: &str, numbers: &[u64]) -> V
     let text = crate::shared::speckit::marks::live_starts(
         &std::fs::read_to_string(starts).unwrap_or_default(),
     );
-    let specs = starts
-        .parent()
-        .and_then(Path::parent)
-        .unwrap_or(Path::new(""))
+    // the coordinator's tree, the layout resolver's word on the git directory holding `starts` (463 T023): today the common
+    // directory's parent, the clone; in the develop branch layout the registry's coordinator's tree, never the main checkout
+    let specs = Layout::from_common(starts.parent().unwrap_or(Path::new("")))
+        .coordinator()
         .join("specs");
     let id = |f: &str| f.split('-').next().unwrap_or_default().to_owned();
     let ours = |f: &str| id(f) == id(feature);

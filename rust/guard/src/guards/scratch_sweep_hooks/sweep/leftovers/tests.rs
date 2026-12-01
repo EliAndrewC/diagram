@@ -280,3 +280,77 @@ fn the_credential_file_and_a_directory_holding_it_are_never_swept() {
     assert_eq!(planned, vec![git.join("t31")]);
     assert!(git.join("t204").join(CREDENTIALS).exists());
 }
+
+/// The coordinator's entry in the registry of the common directory `common`: the develop branch layout's switch (463 D3).
+fn name_coordinator(common: &Path, tree: &Path) {
+    crate::shared::builder_pool::write(
+        common,
+        &[crate::shared::builder_pool::Tree {
+            tree: tree.to_path_buf(),
+            feature: String::new(),
+            tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+            since: String::new(),
+        }],
+    )
+    .unwrap();
+}
+
+/// 463 T023 (FR-008): in the develop branch layout the trees stand under the main checkout's `.worktrees/`, each `.git` a file naming
+/// the mirror's common directory: their dead stores go as a clone's do, and their scratch is the mirror's git directory's, read once.
+#[test]
+fn in_the_develop_branch_layout_the_worktrees_leftovers_are_swept() {
+    let (base, c) = world();
+    let top = &*base;
+    let own = c.mirror.join(".worktrees");
+    for role in ["coordinator", "b1"] {
+        std::fs::create_dir_all(own.join(role)).unwrap();
+        std::fs::write(
+            own.join(role).join(".git"),
+            format!("gitdir: ../../.git/worktrees/{role}\n"),
+        )
+        .unwrap();
+    }
+    name_coordinator(&c.mirror.join(".git"), &own.join("coordinator"));
+    put(top, &own.join("b1/.gencache/rolls/x"), 30);
+    put(top, &own.join("b1/.gencache/rust/x"), 30);
+    put(top, &own.join("coordinator/.gencache/h10/x"), 30);
+    put(top, &c.mirror.join(".git/review-snapshot/u--old/x"), 9);
+    assert_eq!(
+        names(&dead_stores(&c, ago(3)), top),
+        [
+            "diagram/.worktrees/b1/.gencache/rolls",
+            "diagram/.worktrees/coordinator/.gencache/h10"
+        ]
+    );
+    // the trees' `.git` files are no git directories of their own: the mirror's, once
+    assert_eq!(
+        names(&snapshots(&c, ago(7)), top),
+        ["diagram/.git/review-snapshot/u--old"]
+    );
+}
+
+/// 463 T023 (FR-008): in the develop branch layout `task-starts.jsonl` is in the main checkout's git directory, whose parent is the
+/// main checkout - not where the open boxes are read: the coordinator's tree, the layout resolver's word, holds the live `specs/`.
+#[test]
+fn in_the_develop_branch_layout_the_open_boxes_are_the_coordinator_s() {
+    let base = TempDir::new("guard-sweep-open-layout");
+    let git = base.join("diagram/.git");
+    std::fs::create_dir_all(&git).unwrap();
+    let coordinator = base.join("diagram/.worktrees/coordinator");
+    name_coordinator(&git, &coordinator);
+    // the main checkout's specs lag: 417's T163 ticked there, open in the coordinator's tree
+    for (tree, text) in [
+        (base.join("diagram"), "- [x] T163 done\n"),
+        (coordinator.clone(), "- [ ] T163 open\n"),
+    ] {
+        let dir = tree.join("specs/417-seeds");
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("tasks.md"), text).unwrap();
+    }
+    let starts = git.join("task-starts.jsonl");
+    std::fs::write(&starts, "").unwrap();
+    assert_eq!(open_elsewhere(&starts, "451", &[163]), [163]);
+    // today's shape, no coordinator's entry: the common directory's parent, as before
+    std::fs::remove_file(git.join(crate::shared::builder_pool::FILE)).unwrap();
+    assert!(open_elsewhere(&starts, "451", &[163]).is_empty());
+}

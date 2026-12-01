@@ -30,7 +30,13 @@ pub(crate) fn age(path: &Path, days: u64) {
 
 /// A detached worktree on `main` of `<clones>/git-clone` (a repository with one commit, made on the first call) at `tree`.
 pub(crate) fn worktree(clones: &Path, tree: &Path) -> PathBuf {
-    let clone = clones.join("git-clone");
+    worktree_of(&clones.join("git-clone"), tree)
+}
+
+/// A detached worktree on `main` of the repository at `clone` (one commit, made on the first call) at `tree` (463 T023: the mirror's
+/// own, the develop branch layout's one repository).
+pub(crate) fn worktree_of(clone: &Path, tree: &Path) -> PathBuf {
+    let clone = clone.to_path_buf();
     if !clone.join(".git").exists() {
         std::fs::create_dir_all(&clone).unwrap();
         git(&clone, &["init", "-q", "-b", "main"]);
