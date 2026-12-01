@@ -145,18 +145,16 @@ impl Lane<'_> {
 
 /// `git -C dir args`: its exit, stdout and stderr.
 fn git(dir: &Path, args: &[&str]) -> (Option<i32>, String, String) {
-    Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(args)
-        .output()
-        .map_or((None, String::new(), String::new()), |o| {
+    l7r_gate_core::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).map_or(
+        (None, String::new(), String::new()),
+        |o| {
             (
                 o.status.code(),
                 String::from_utf8_lossy(&o.stdout).into_owned(),
                 String::from_utf8_lossy(&o.stderr).into_owned(),
             )
-        })
+        },
+    )
 }
 
 /// The done refs' names and commits.

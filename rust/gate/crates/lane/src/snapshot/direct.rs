@@ -47,7 +47,7 @@ pub const TICK_OWED: &str = "direct-tick";
 
 /// git in `tree`: its exit 0 and its stdout and stderr joined.
 fn git(tree: &Path, args: &[&str]) -> (bool, String) {
-    let done = Command::new("git").arg("-C").arg(tree).args(args).output();
+    let done = l7r_gate_core::spawn::output(Command::new("git").arg("-C").arg(tree).args(args));
     done.map_or((false, String::new()), |o| {
         let mut said = String::from_utf8_lossy(&o.stdout).into_owned();
         said.push_str(&String::from_utf8_lossy(&o.stderr));

@@ -196,7 +196,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
 
 /// `git -C cwd args`'s stdout, where it succeeded.
 pub(crate) fn git(cwd: &Path, args: &[&str]) -> Option<String> {
-    let done = Command::new("git").arg("-C").arg(cwd).args(args).output();
+    let done = l7r_gate_core::spawn::output(Command::new("git").arg("-C").arg(cwd).args(args));
     done.ok()
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())

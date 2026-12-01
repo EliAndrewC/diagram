@@ -11,13 +11,9 @@ use std::process::Command;
     reason = "a fixture runs git for what it does; most callers drop what it printed"
 )]
 pub fn git(dir: &Path, args: &[&str]) -> String {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(args)
-        .output()
-        .unwrap();
-    assert!(done.status.success(),);
+    // a start that failed for a passing reason is made again (462 T638: EFAULT under load, 1 of 16 whole-crate runs)
+    let done = crate::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).unwrap();
+    assert!(done.status.success());
     String::from_utf8_lossy(&done.stdout).trim().to_owned()
 }
 

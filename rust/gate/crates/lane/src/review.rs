@@ -406,15 +406,16 @@ fn patch_ids(tree: &Path, names: &BTreeSet<String>) -> BTreeMap<String, String> 
 
 /// `git -C tree args` with `input` on its standard input: its stdout where it succeeded.
 fn piped(tree: &Path, args: &[&str], input: &str) -> Option<String> {
-    let mut child = Command::new("git")
-        .arg("-C")
-        .arg(tree)
-        .args(args)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .ok()?;
+    let mut child = l7r_gate_core::spawn::spawn(
+        Command::new("git")
+            .arg("-C")
+            .arg(tree)
+            .args(args)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null()),
+    )
+    .ok()?;
     let mut stdin = child.stdin.take()?;
     let text = input.to_owned();
     // written from a thread of its own, so a large list never fills the pipe while its output waits to be read
@@ -433,9 +434,15 @@ fn shown_ids(tree: &Path, args: &[&str]) -> Option<String> {
         c.arg("-C").arg(tree).stderr(Stdio::null());
         c
     };
-    let mut show = git().args(args).stdout(Stdio::piped()).spawn().ok()?;
+    let mut show = l7r_gate_core::spawn::spawn(git().args(args).stdout(Stdio::piped())).ok()?;
     let out = show.stdout.take()?;
-    let ids = git().args(["patch-id", "--stable"]).stdin(out).output();
+    let ids = l7r_gate_core::spawn::spawn(
+        git()
+            .args(["patch-id", "--stable"])
+            .stdin(out)
+            .stdout(Stdio::piped()),
+    )
+    .and_then(std::process::Child::wait_with_output);
     let _ = show.wait();
     Some(String::from_utf8_lossy(&ids.ok()?.stdout).into_owned())
 }

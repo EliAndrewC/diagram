@@ -71,15 +71,16 @@ fn refuse(stderr: String, code: i32) -> Reply {
 
 /// `git -C dir args`, its stdout where it succeeded, `input` on its standard input.
 fn git_in(dir: &Path, args: &[&str], input: Option<&str>) -> Option<String> {
-    let mut child = Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(args)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .ok()?;
+    let mut child = l7r_gate_core::spawn::spawn(
+        Command::new("git")
+            .arg("-C")
+            .arg(dir)
+            .args(args)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null()),
+    )
+    .ok()?;
     let mut stdin = child.stdin.take()?;
     let text = input.unwrap_or_default().to_owned();
     let feed = std::thread::spawn(move || stdin.write_all(text.as_bytes()));

@@ -42,17 +42,18 @@ const TRIES: usize = 3;
 
 /// `git -C dir args`: the exit code and stdout.
 fn git(dir: &Path, args: &[&str]) -> (Option<i32>, String) {
-    std::process::Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(args)
-        .output()
-        .map_or((None, String::new()), |o| {
-            (
-                o.status.code(),
-                String::from_utf8_lossy(&o.stdout).into_owned(),
-            )
-        })
+    l7r_gate_core::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(dir)
+            .args(args),
+    )
+    .map_or((None, String::new()), |o| {
+        (
+            o.status.code(),
+            String::from_utf8_lossy(&o.stdout).into_owned(),
+        )
+    })
 }
 
 fn short(sha: &str) -> &str {

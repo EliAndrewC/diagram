@@ -112,13 +112,12 @@ fn stand(
 
 /// `git rev-parse -q --verify <r>` in `common`'s clone, read by [`verified`].
 fn verify(common: &Path, r: &str) -> Result<bool, String> {
-    verified(
+    verified(l7r_gate_core::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(common)
-            .args(["rev-parse", "-q", "--verify", r])
-            .output(),
-    )
+            .args(["rev-parse", "-q", "--verify", r]),
+    ))
 }
 
 /// A `rev-parse -q --verify`'s answer: exit 0 the commit stands, exit 1 it does not; anything else - no git run, a signal, git's

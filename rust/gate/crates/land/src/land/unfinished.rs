@@ -132,11 +132,8 @@ pub(super) fn git(root: &Path, args: &[&str]) -> Result<(i32, String), String> {
             all.push(args.iter().map(|s| (*s).to_owned()).collect());
         }
     });
-    let out = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .output()
+    // a start that failed for a passing reason is made again (462 T638)
+    let out = l7r_gate_core::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
         .map_err(|e| format!("git: {e}"))?;
     Ok((
         out.status.code().unwrap_or(-1),

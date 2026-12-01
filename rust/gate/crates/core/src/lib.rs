@@ -15,6 +15,7 @@ pub mod measure;
 pub mod pending_message;
 pub mod plan;
 pub mod record;
+pub mod spawn;
 
 /// The remote path's test fixtures, shared by the cohort's and the route's tests.
 #[cfg(any(test, feature = "testkit"))]
