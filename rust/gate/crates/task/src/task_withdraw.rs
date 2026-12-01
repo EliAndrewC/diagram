@@ -141,9 +141,13 @@ fn ticked(tasks: &str, task: &str, date: &str, why: &str) -> String {
 }
 
 /// Who and why, a line a task in the feature's event log (the hooks' writer gives it its time and the session's id): where it was
-/// written, as the last line says it, "" where no log could be made.
+/// written, as the last line says it, "" where no log could be made; where git could not name the tree, nothing is written and that
+/// is said (463 T96).
 fn record(root: &Path, name: &str, tasks: &[String], why: &str, env: Env) -> String {
-    let top = crate::toplevel_or_dot(root);
+    let top = match crate::toplevel_or_dot(root) {
+        Ok(top) => top,
+        Err(e) => return format!("; not recorded in the event log - {e}"),
+    };
     let mut log = None;
     for t in tasks {
         let row = json!({"ev": "TaskWithdrawn", "src": "task-withdraw", "task": t, "why": why, "tree": top.to_string_lossy()});
@@ -192,6 +196,7 @@ fn withdraw(
         .into_owned();
     let number = name.split('-').next().unwrap_or_default().to_owned();
     let (tasks_path, plan_path) = (d.join("tasks.md"), d.join("plan.md"));
+    let common = PathBuf::from(common_text(&root)?);
     let plan = if plan_path.is_file() {
         read_strict(&plan_path)?
     } else {
@@ -204,8 +209,8 @@ fn withdraw(
             .ok()
             .and_then(|t| serde_json::from_str(&t).ok())
             .unwrap_or(Value::Null),
-        marks: started(&PathBuf::from(common_text(&root))),
-        pool: builder_pool::read(&PathBuf::from(common_text(&root))),
+        marks: started(&common),
+        pool: builder_pool::read(&common),
         subjects: code_subjects(&String::from_utf8_lossy(
             &git(
                 &root,

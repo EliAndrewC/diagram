@@ -29,7 +29,7 @@ static FREE: LazyLock<Regex> =
 
 /// The UTC of the task's last `make task-start`, from `task-starts.jsonl`; "" when it has none (a row's `utc` as Python's `str` gives it).
 pub(crate) fn started(root: &Path, feature: &str, task: &str) -> Raise<Value> {
-    let common = common_text(root);
+    let common = common_text(root)?;
     let mut last = Value::from("");
     if common.is_empty() {
         return Ok(last);

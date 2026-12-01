@@ -172,8 +172,13 @@ fn the_crate_s_helpers_read_as_python_reads() {
         .starts_with("UnicodeDecodeError"));
     assert!(crate::read_strict(&dir.join("none")).is_err());
     // outside a repository: no common directory, and the top level is `.`
-    assert_eq!(crate::common_text(&dir), "");
-    assert_eq!(crate::toplevel_or_dot(&dir), PathBuf::from("."));
+    assert_eq!(crate::common_text(&dir), Ok(String::new()));
+    assert_eq!(crate::toplevel_or_dot(&dir), Ok(PathBuf::from(".")));
+    // ...and a directory gone is no repository, as git says it (463 T96)
+    assert_eq!(
+        crate::common_text(Path::new("/nonexistent-dir")),
+        Ok(String::new())
+    );
     assert_eq!(
         crate::git(Path::new("/nonexistent-dir"), &["status"]).0,
         Some(128)
@@ -188,4 +193,29 @@ fn the_crate_s_helpers_read_as_python_reads() {
         r.stderr,
         "err\nTraceback (most recent call last):\n  l7r-gate tick\nwhy\n"
     );
+}
+
+/// 463 T96: a git that FAILED - here a repository whose config git cannot read (exit 128, "bad config line") - is no answer: never
+/// the "" or "." a relative path is built from. Only git's own "not a git repository" (or a directory gone) is no repository.
+#[test]
+fn a_git_that_fails_is_an_error_never_an_empty_or_dot_path() {
+    let dir = scratch("task-git-fails");
+    git(&dir, &["init", "-q"]);
+    std::fs::write(dir.join(".git/config"), "[[[bad\n").unwrap();
+    let common = format!("{:?}", crate::common_text(&dir));
+    let top = format!("{:?}", crate::toplevel_or_dot(&dir));
+    let at = dir.display().to_string();
+    for said in [&common, &top] {
+        let words = said.starts_with("Err(")
+            && said.contains(&at)
+            && said.contains("exit 128")
+            && said.contains("bad config");
+        assert!(words, "{said}");
+    }
+    // ...and its callers say it: the phase state's path is no answer, and a tick is refused naming it
+    let state = crate::phase_sources::state_path(&dir).unwrap_err();
+    assert!(state.contains("bad config"), "{state}");
+    let tick = crate::tick::refusal::on_main(&dir).unwrap_or_default();
+    let refused = tick.starts_with("tick: refused") && tick.contains("bad config");
+    assert!(refused, "{tick}");
 }

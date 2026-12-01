@@ -163,7 +163,7 @@ fn start(
     out: &mut String,
 ) -> Raise<Option<String>> {
     let (hold_ok, perf_later, gm_resumed) = holds;
-    let root = crate::toplevel_or_dot(cwd);
+    let root = crate::toplevel_or_dot(cwd)?;
     let Some(d) = l7r_gate_plan::plan::resolve_feature(feature, &root) else {
         return Ok(Some(format!(
             "task-start: no single specs/{feature}* directory\n"
@@ -186,7 +186,7 @@ fn start(
         .unwrap_or_default()
         .to_string_lossy()
         .into_owned();
-    let common = PathBuf::from(common_text(cwd));
+    let common = PathBuf::from(common_text(cwd)?);
     let tasks = d.join("tasks.md");
     let text = if tasks.is_file() {
         read_strict(&tasks)?
@@ -223,7 +223,12 @@ pub(crate) fn cli_with(args: &[String], cwd: &Path, env: crate::tick::Env) -> Re
         return reply(String::new(), format!("{USAGE}\n"), 2);
     }
     // the engine's modules are read in the gate's own tree, where `plan_hold.py` stood
-    let tree = env("L7R_GATE_TREE").map_or_else(|| crate::toplevel_or_dot(cwd), PathBuf::from);
+    let tree = match env("L7R_GATE_TREE")
+        .map_or_else(|| crate::toplevel_or_dot(cwd), |t| Ok(PathBuf::from(t)))
+    {
+        Ok(tree) => tree,
+        Err(why) => return raised("task-start", String::new(), "", &why),
+    };
     let hold_ok = env("HOLD_OK").unwrap_or_default();
     // FR-011's escape, SCHED_OK, else its older name (461 T104)
     let sched = env("SCHED_OK").filter(|v| !v.trim().is_empty());

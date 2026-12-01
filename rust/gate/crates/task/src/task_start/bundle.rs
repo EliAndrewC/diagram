@@ -97,7 +97,7 @@ pub(super) fn start(
 ) -> Raise<Option<String>> {
     // a parked stage (449 T244) is named by its task's `phase:` line, so its task is a phase task, refused below with the rest
     let (hold_ok, perf_later, _) = holds;
-    let root = crate::toplevel_or_dot(cwd);
+    let root = crate::toplevel_or_dot(cwd)?;
     let Some(d) = l7r_gate_plan::plan::resolve_feature(feature, &root) else {
         return Ok(Some(format!(
             "task-start: no single specs/{feature}* directory\n"
@@ -120,7 +120,7 @@ pub(super) fn start(
         .to_string_lossy()
         .into_owned();
     let number = name.split('-').next().unwrap_or(&name).to_owned();
-    let common = PathBuf::from(common_text(cwd));
+    let common = PathBuf::from(common_text(cwd)?);
     let mut why: Vec<String> = Vec::new();
     for t in tasks {
         let open = re(&format!(r"(?m)^- \[ \] {}\b", fancy_regex::escape(t)));

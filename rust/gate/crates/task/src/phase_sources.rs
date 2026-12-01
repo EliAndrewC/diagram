@@ -77,8 +77,12 @@ fn derivation_of(root: &Path, block: &str) -> String {
 }
 
 /// `Path(<common dir>) / STATE`, the common directory read from `root`.
-pub(crate) fn state_path(root: &Path) -> PathBuf {
-    PathBuf::from(common_text(root)).join(STATE)
+///
+/// # Errors
+///
+/// Git could not say the common directory (463 T96): what it said, never a path relative to the working directory.
+pub(crate) fn state_path(root: &Path) -> Raise<PathBuf> {
+    Ok(PathBuf::from(common_text(root)?).join(STATE))
 }
 
 /// The task block's `phase:` stage ('' for none) and its `old-code:` paths or globs.
@@ -132,7 +136,7 @@ fn sources(root: &Path, phase: &str, extra: &[String]) -> Raise<Vec<String>> {
 /// # Errors
 /// What the Python raised: the stage's sources unreadable, a glob refused, the state not written.
 pub(crate) fn record(root: &Path, feature: &str, task: &str, block: &str) -> Raise<String> {
-    let path = state_path(root);
+    let path = state_path(root)?;
     let (phase, extra) = phase_of(block);
     if phase.is_empty() {
         let _ = std::fs::remove_file(&path);
@@ -166,7 +170,7 @@ fn holds(files: Option<&Value>, rel: &str) -> Raise<bool> {
 
 /// `make phase-read`: one held file let through for ten minutes, the reason kept. The exit code, what it printed, and the raise if any.
 fn allow(root: &Path, cwd: &Path, file: &str, why: &str, now: u64) -> Raise<(i32, String, String)> {
-    let path = state_path(root);
+    let path = state_path(root)?;
     if !path.is_file() {
         return Ok((
             2,
@@ -253,9 +257,9 @@ fn resolved(path: &Path) -> PathBuf {
 /// none where it raised, as the Python's `__main__` recorded it.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
-    let root = crate::toplevel_or_dot(cwd);
     let done = if args.len() == 3 && args[0] == "allow" {
-        allow(&root, cwd, &args[1], &args[2], now_secs())
+        crate::toplevel_or_dot(cwd)
+            .and_then(|root| allow(&root, cwd, &args[1], &args[2], now_secs()))
     } else {
         Ok((
             2,

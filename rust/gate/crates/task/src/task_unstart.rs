@@ -32,7 +32,7 @@ const USAGE: &str = "usage: make task-unstart F=<feature> T=<task>\n";
 
 /// The start undone: what was printed, or the refusal.
 fn unstart(cwd: &Path, feature: &str, task: &str) -> Raise<Result<String, String>> {
-    let root = crate::toplevel_or_dot(cwd);
+    let root = crate::toplevel_or_dot(cwd)?;
     let Some(d) = l7r_gate_plan::plan::resolve_feature(feature, &root) else {
         return Ok(Err(format!(
             "task-unstart: no single specs/{feature}* directory\n"
@@ -45,7 +45,7 @@ fn unstart(cwd: &Path, feature: &str, task: &str) -> Raise<Result<String, String
         .to_string_lossy()
         .into_owned();
     let number = name.split('-').next().unwrap_or(&name);
-    let common = PathBuf::from(common_text(cwd));
+    let common = PathBuf::from(common_text(cwd)?);
     let all = marks::all(&common);
     let ours = |m: &&Value| m["feature"].as_str() == Some(name.as_str());
     // THIS TREE'S mark of the task first: a task started in two trees has a mark in each (451 T369)
@@ -93,7 +93,7 @@ fn unstart(cwd: &Path, feature: &str, task: &str) -> Raise<Result<String, String
         .and_then(|mut f| f.write_all(rows.as_bytes()))
         .map_err(|e| format!("{}: {e}", starts.display()))?;
     // a phase task's hold on its stage's old code goes with its start
-    let state = crate::phase_sources::state_path(&root);
+    let state = crate::phase_sources::state_path(&root)?;
     let held: Value = std::fs::read_to_string(&state)
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok())

@@ -67,9 +67,20 @@ impl Env {
     pub(crate) fn live() -> Self {
         let var = |n: &str| std::env::var(n).unwrap_or_default();
         let cwd = std::env::current_dir().unwrap_or_default();
-        let common = crate::common_text(&cwd);
-        let (origin, develop, knobs) = knobs(&common, &var(builder_pool::HAND_IN_BASE));
-        let staged = staged(&common);
+        // a git that could not name the clone's common directory hands out no tree, saying why (463 T96), never the defaults of
+        // no repository: phase 1's stricter reading, no develop start, not staged
+        let (origin, develop, knobs, staged) = match crate::common_text(&cwd) {
+            Ok(common) => {
+                let (origin, develop, knobs) = knobs(&common, &var(builder_pool::HAND_IN_BASE));
+                (origin, develop, knobs, staged(&common))
+            }
+            Err(why) => (
+                true,
+                false,
+                format!("the clone's switches cannot be read: {why}"),
+                false,
+            ),
+        };
         let or = |n: &str, d: &str| {
             Some(var(n))
                 .filter(|v| !v.is_empty())

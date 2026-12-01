@@ -139,9 +139,15 @@ fn waits(root: &Path, d: &Path) -> Raise<String> {
 /// its newest hand-in (the pool's log, `builder-pool.log` of `root`'s git common directory) the lane's log reads ejected
 /// (`l7r_shared::lane_log::ejected_task`). Under the staged setting the revert keeps the change's record, so its plan section and box
 /// reach `develop` and main while its code does not; a later hand-in of the task (its repair's) answers it. A tick with no lane or
-/// pool log refuses nothing.
+/// pool log refuses nothing; a git that could not name the clone's common directory refuses, saying so (463 T96): its logs unread,
+/// the ejection cannot be ruled out.
 fn ejected_refusal(root: &Path, d: &Path, task: &str) -> String {
-    let common = PathBuf::from(crate::common_text(root));
+    let common = match crate::common_text(root) {
+        Ok(c) => PathBuf::from(c),
+        Err(why) => {
+            return format!("{task}'s hand-in cannot be read against the lane's log, so whether the lane ejected it is unknown - run this again: {why}")
+        }
+    };
     let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
     let lane = l7r_shared::lane_log::lines_of(&l7r_shared::lane_log::write::path(&common));
     if pool.is_empty() || lane.is_empty() {
@@ -232,7 +238,15 @@ fn files_of(row: &Value) -> Raise<Vec<String>> {
 /// clone detached at `staging`'s tip. A decision: the branch checked out is what is read, not where a detached HEAD stands - a clone
 /// with its own commits beside a `staging` a hand-in moved is neither behind nor ahead of it, and is the coordinator's normal state.
 pub(crate) fn on_main(root: &Path) -> Option<String> {
-    let common = crate::common_text(root);
+    // a git that could not name the clone's common directory cannot say the tiers' setting: refused, saying so (463 T96)
+    let common = match crate::common_text(root) {
+        Ok(c) => c,
+        Err(why) => {
+            return Some(format!(
+                "tick: refused - the hand-in base cannot be read, so whether a tick here is allowed is unknown; run this again: {why}"
+            ))
+        }
+    };
     if common.is_empty()
         || l7r_shared::tiers::hand_in_base(Path::new(&common))
             != Ok(l7r_shared::builder_pool::Base::Staged)
@@ -302,7 +316,7 @@ fn landed_refusal(root: &Path, feature: &str, task: &str, note: &str) -> Raise<S
     if !LANDED.is_match(note).unwrap_or(false) {
         return Ok(String::new());
     }
-    let gd = crate::common_text(root);
+    let gd = crate::common_text(root)?;
     let log = (!gd.is_empty()).then(|| PathBuf::from(&gd).join("land-tooling.jsonl"));
     let mut every: Vec<Value> = Vec::new();
     if let Some(log) = log.filter(|l| l.is_file()) {

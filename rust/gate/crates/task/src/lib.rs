@@ -84,25 +84,61 @@ fn write_file(path: &Path, data: &[u8]) -> Result<(), String> {
     std::fs::write(path, data).map_err(|e| format!("{}: {e}", path.display()))
 }
 
-/// The git common directory as `rev-parse --path-format=absolute --git-common-dir` prints it, stripped ("" outside a repository), from
-/// `root`.
-pub(crate) fn common_text(root: &Path) -> String {
-    let (_, out) = git(
-        root,
-        &["rev-parse", "--path-format=absolute", "--git-common-dir"],
-    );
-    strip(&String::from_utf8_lossy(&out)).to_owned()
+/// `git rev-parse <args>` in `root`, its messages in git's own words (`LC_ALL=C`), its start through the shared retry ([`git_out`]'s
+/// `l7r_gate_core::spawn`): its stdout stripped, or "" where git's own word is that `root` is in no repository ("not a git
+/// repository", or "cannot change to" a directory gone; exit 128) - 462 T641's split (`lane::runner::clone_of`).
+///
+/// # Errors
+///
+/// Any other failure (463 T96): the tree, git's exit status and its stderr, or why git did not start - never the "" or "." a relative
+/// path was built from.
+fn rev_parse(root: &Path, args: &[&str]) -> Result<String, String> {
+    let asked = format!("git rev-parse {} in {}", args.join(" "), root.display());
+    let o = l7r_gate_core::spawn::output(
+        Command::new("git")
+            .env("LC_ALL", "C")
+            .arg("-C")
+            .arg(root)
+            .arg("rev-parse")
+            .args(args),
+    )
+    .map_err(|e| format!("{asked} did not start: {e}"))?;
+    let err = String::from_utf8_lossy(&o.stderr);
+    match o.status.code() {
+        Some(0) => Ok(strip(&String::from_utf8_lossy(&o.stdout)).to_owned()),
+        Some(128) if err.contains("not a git repository") || err.contains("cannot change to") => {
+            Ok(String::new())
+        }
+        code => Err(format!(
+            "{asked} failed (exit {}): {}",
+            code.map_or_else(|| "by a signal".to_owned(), |c| c.to_string()),
+            strip(&err)
+        )),
+    }
 }
 
-/// `git rev-parse --show-toplevel` in the working directory, stripped, as `Path(...)` reads it ("" is `.`).
-fn toplevel_or_dot(cwd: &Path) -> PathBuf {
-    let (_, out) = git(cwd, &["rev-parse", "--show-toplevel"]);
-    let text = strip(&String::from_utf8_lossy(&out)).to_owned();
-    if text.is_empty() {
+/// The git common directory as `rev-parse --path-format=absolute --git-common-dir` prints it, stripped ("" outside a repository), from
+/// `root`.
+///
+/// # Errors
+///
+/// A git that failed otherwise ([`rev_parse`]): what it said.
+pub(crate) fn common_text(root: &Path) -> Result<String, String> {
+    rev_parse(root, &["--path-format=absolute", "--git-common-dir"])
+}
+
+/// `git rev-parse --show-toplevel` in the working directory, stripped, as `Path(...)` reads it ("" - no repository - is `.`).
+///
+/// # Errors
+///
+/// A git that failed otherwise ([`rev_parse`]): what it said.
+fn toplevel_or_dot(cwd: &Path) -> Result<PathBuf, String> {
+    let text = rev_parse(cwd, &["--show-toplevel"])?;
+    Ok(if text.is_empty() {
         PathBuf::from(".")
     } else {
         PathBuf::from(text)
-    }
+    })
 }
 
 /// The time now, as seconds since the epoch.

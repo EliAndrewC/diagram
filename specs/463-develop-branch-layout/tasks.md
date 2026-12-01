@@ -166,3 +166,5 @@ Written 2026-12-01, once T002 (unit L0) landed: units S1 to S6, one task each, T
       research: rendering
 - [ ] T100 (waits: T030 lands) a check for step 8, from 463 T78's builder (2026-12-01): the clone-sync guard now holds edits in the new coordinator tree to main's HEAD as the stale base, not develop's tip; under the three-branch tiers the coordinator's base is develop (464), so after the cutover a coordinator edit could be judged stale against the wrong branch. Settle which base the coordinator tree tracks in the new layout (and what sync-with-main.sh does there), and make the guard's stale base match it, red-first
       research: rendering
+- [ ] T101 rust/gate/crates/task/src/builder_done.rs is 1002 lines on staging (f21057cc18), 2 past file-scale's 1,000-line bar, so make builder-checks' file-scale --delta is red for any tree based on staging that carries it in its delta: split it into a directory-module of files of about 666 lines as check-file-scale says - found in 463 T96
+      research: rendering

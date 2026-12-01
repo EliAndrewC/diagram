@@ -395,7 +395,8 @@ fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
     }
     let cleared = clear_mark(
         &git_dir(cwd).unwrap_or_default(),
-        &crate::toplevel_or_dot(cwd),
+        // the top level read above, never a second git that may fail into "." (463 T96)
+        &root,
         hit,
     )
     .map_or_else(String::new, |t| {
