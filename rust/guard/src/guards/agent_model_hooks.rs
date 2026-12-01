@@ -31,11 +31,11 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 use crate::protocol::{Answer, Event, Guard};
+use crate::shared::checks;
 use crate::shared::escape::enough;
 use crate::shared::log;
 use crate::shared::session::Session;
 use crate::shared::state::field;
-use crate::shared::tool::ask;
 
 /// The guard.
 pub const GUARD: Guard = Guard {
@@ -87,24 +87,14 @@ fn session_model(prompt: &str) -> Option<String> {
         .find(|why| decided(why))
 }
 
-/// The tree whose `.claude/agents/` says what is pinned: the session's clone, else the work tree `cwd` stands in, else `tree`'s scripts directory.
+/// The tree whose `.claude/agents/` says what is pinned: the session's clone (the layout resolver's coordinator tree first, 463 T003),
+/// else the work tree `cwd` stands in, else `tree`'s scripts directory. The work tree is read from the files - the nearest `.git`, a
+/// directory or a worktree's `.git` file, as the resolver reads it - with no git started (463 T014: `git rev-parse` asked before).
 fn root_of(event: &Event, session: &Session, tree: &Path) -> PathBuf {
     if let Some(clone) = session.clone_dir().filter(|c| c.is_dir()) {
         return clone.to_path_buf();
     }
-    let cwd = Some(field(&event.input, "cwd"))
-        .filter(|c| !c.is_empty())
-        .unwrap_or(".");
-    let said = ask(
-        Path::new("."),
-        "git",
-        &["-C", cwd, "rev-parse", "--show-toplevel"],
-        "",
-    );
-    if said.ok() {
-        return PathBuf::from(said.out.trim());
-    }
-    tree.join("scripts")
+    checks::clone_root(field(&event.input, "cwd")).unwrap_or_else(|| tree.join("scripts"))
 }
 
 pub(crate) fn judge(event: &Event, session: &Session, tree: &Path) -> Vec<Answer> {

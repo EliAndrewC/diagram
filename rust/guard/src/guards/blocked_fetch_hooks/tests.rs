@@ -306,3 +306,52 @@ fn a_url_tried_before_and_archived_says_its_attempts_then_the_archive() {
         && t.contains("\narchive: a copy of https://held.org/q is archived"));
     assert!(said, "{got:?}");
 }
+
+/// A worktree at `tree` of the repository whose common directory is `common`, as git writes one: its `.git` a FILE naming
+/// `common/worktrees/<id>`, whose `commondir` is `../..` (463 T014: in the new layout a tree's `.git` is never a directory).
+fn worktree(common: &Path, tree: &Path, id: &str) {
+    let gd = common.join("worktrees").join(id);
+    std::fs::create_dir_all(&gd).unwrap();
+    std::fs::create_dir_all(tree.join("research")).unwrap();
+    std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
+}
+
+#[test]
+fn a_tree_of_the_new_layout_is_the_clone_a_fetch_is_recorded_in() {
+    // 463 T014 (FR-008): `/diagram/.worktrees/<role>` stands in no `.clones/`; the layout resolver names it a work tree, and the
+    // main checkout, which holds the common directory, stays the mirror nothing is recorded in
+    let (d, _) = world("layout", "");
+    let main = d.join("main");
+    let common = main.join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    let (coordinator, b1) = (
+        main.join(".worktrees/coordinator"),
+        main.join(".worktrees/b1"),
+    );
+    worktree(&common, &coordinator, "coordinator");
+    worktree(&common, &b1, "b1");
+    let entry = crate::shared::builder_pool::Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::shared::builder_pool::write(&common, &[entry]).unwrap();
+    std::fs::create_dir_all(coordinator.join("rust/guard")).unwrap();
+    let at = |p: &Path| p.to_string_lossy().into_owned();
+    assert_eq!(
+        clone_of(&at(&coordinator.join("rust/guard")), &d),
+        Some(coordinator.clone())
+    );
+    assert_eq!(clone_of(&at(&b1), &d), Some(b1.clone()));
+    // the main checkout is the mirror
+    assert_eq!(clone_of(&at(&main), &d), None);
+    let log = |t: &Path| {
+        std::fs::read_to_string(t.join("research/source-attempts.jsonl")).unwrap_or_default()
+    };
+    web(&d, "https://a.org/1", &at(&coordinator));
+    assert_eq!(log(&coordinator).lines().count(), 1);
+    web(&d, "https://a.org/1", &at(&main));
+    assert!(log(&main).is_empty() && log(&b1).is_empty());
+}

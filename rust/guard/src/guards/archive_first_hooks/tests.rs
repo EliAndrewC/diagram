@@ -116,3 +116,79 @@ fn a_clone_finds_its_mirrors_store_and_the_entry_runs() {
     };
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
+
+/// A worktree at `tree` of the repository whose common directory is `common`, as git writes one: its `.git` a FILE naming
+/// `common/worktrees/<id>`, whose `commondir` is `../..` (463 T014: in the new layout a tree's `.git` is never a directory).
+fn worktree(common: &Path, tree: &Path, id: &str) {
+    let gd = common.join("worktrees").join(id);
+    std::fs::create_dir_all(&gd).unwrap();
+    std::fs::create_dir_all(tree).unwrap();
+    std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
+}
+
+#[test]
+fn a_tree_of_the_new_layout_finds_the_main_checkouts_store() {
+    // 463 T014 (FR-008): `/diagram/.worktrees/<role>` holds the archive's rows; the store is the main checkout's, found by the
+    // layout resolver from the tree's `.git` file, never by the tree's parent's name
+    let d = world("layout");
+    let repo = d.join("repo");
+    let common = repo.join(".git");
+    let coordinator = repo.join(".worktrees/coordinator");
+    worktree(&common, &coordinator, "coordinator");
+    let entry = crate::shared::builder_pool::Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::shared::builder_pool::write(&common, &[entry]).unwrap();
+    let uid: String = hex(URL.as_bytes()).chars().take(12).collect();
+    let row = coordinator.join("research/archive").join(&uid[..2]);
+    std::fs::create_dir_all(&row).unwrap();
+    std::fs::write(
+        row.join(format!("{uid}.json")),
+        json!({"path": "p", "captured": "2026-12-01T00:00:00+00:00"}).to_string(),
+    )
+    .unwrap();
+    let text = repo.join(".specify/source-archive/p");
+    std::fs::create_dir_all(&text).unwrap();
+    std::fs::write(text.join("text.txt"), "t").unwrap();
+    let found = held(URL, &coordinator, None).unwrap();
+    assert!(found.0.ends_with("repo/.specify/source-archive/p/text.txt"));
+    // the guard's own walk, from deep in the tree: the tree is the one whose `.git` is a file
+    std::fs::create_dir_all(coordinator.join("rust/guard")).unwrap();
+    let e = Event {
+        name: "PreToolUse".to_owned(),
+        input: json!({"session_id": "s", "tool_name": "WebFetch", "tool_input": {"url": URL}}),
+    };
+    let got = judge(
+        &e,
+        &Session::from_input(&e.input),
+        &coordinator.join("rust/guard"),
+        &d.join("state"),
+        None,
+    );
+    assert!(matches!(&got[..], [Answer::Refuse(t)] if t.contains("captured 2026-12-01")));
+}
+
+#[test]
+fn outside_any_repository_the_clones_directory_still_names_the_mirror() {
+    // no `.git` above it: the store is still found by the `.clones/` cut, as before the resolver
+    let d = crate::shared::tempdir::TempDir::new("guard-archive-bare");
+    let clone = d.join("m/.clones/x");
+    let uid: String = hex(URL.as_bytes()).chars().take(12).collect();
+    let row = clone.join("research/archive").join(&uid[..2]);
+    std::fs::create_dir_all(&row).unwrap();
+    std::fs::write(
+        row.join(format!("{uid}.json")),
+        json!({"path": "p"}).to_string(),
+    )
+    .unwrap();
+    let text = d.join("m/.specify/source-archive/p");
+    std::fs::create_dir_all(&text).unwrap();
+    std::fs::write(text.join("text.txt"), "t").unwrap();
+    assert!(held(URL, &clone, None).is_some());
+    // nor in a `.clones/`: the root is its own mirror, and holds no row
+    assert!(held(URL, &d.join("m"), None).is_none());
+}

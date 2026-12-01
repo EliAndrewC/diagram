@@ -17,6 +17,7 @@ use crate::shared::attempts;
 use crate::shared::blocked::{blocked, domains, refusal, Rule};
 use crate::shared::checks;
 use crate::shared::cited_url::url_id;
+use crate::shared::layout::{Layout, Shape};
 use crate::shared::listed;
 use crate::shared::log;
 use crate::shared::session::Session;
@@ -137,9 +138,19 @@ fn fetch_of(event: &Event) -> Option<Fetch> {
     })
 }
 
-/// The session clone a command runs in; None for the mirror and anything outside a clone.
+/// The session clone a command runs in; None for the mirror and anything outside a clone. In the new layout (the resolver's
+/// [`Shape::Layout`], 463 T014) the clone is the work tree `cwd` stands in - `/diagram/.worktrees/<role>`, its `.git` a file - and
+/// the main checkout, which holds the common directory, is the mirror; today's shape keeps its `.clones/` rule.
 fn clone_of(cwd: &str, here: &Path) -> Option<PathBuf> {
     let p = realpath(&here.join(cwd));
+    if let Some(layout) = Layout::of(&p).filter(|l| l.shape() == Shape::Layout) {
+        let main = layout.main_checkout();
+        return p
+            .ancestors()
+            .find(|d| d.join(".git").exists())
+            .filter(|t| *t != main)
+            .map(Path::to_path_buf);
+    }
     p.ancestors()
         .find(|d| {
             d.parent()

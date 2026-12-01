@@ -10,6 +10,7 @@ use serde_json::Value;
 
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::cited_url::url_id;
+use crate::shared::layout::Layout;
 use crate::shared::log;
 use crate::shared::session::Session;
 use crate::shared::state::field;
@@ -23,15 +24,19 @@ pub const GUARD: Guard = Guard {
 };
 
 /// The archived text's path and its capture date, where the archive holds readable text of `url`.
+/// The store's home is the main checkout, the layout resolver's (463 T014): `/diagram` for today's clone or a tree beside it and for a
+/// tree `/diagram/.worktrees/<role>` alike; where no `.git` stands above `root`, the `.clones/` cut as before.
 pub(crate) fn held(url: &str, root: &Path, store: Option<&str>) -> Option<(String, String)> {
-    let mirror = if root
-        .parent()
-        .and_then(Path::file_name)
-        .is_some_and(|n| n == ".clones")
-    {
-        root.parent()?.parent()?
-    } else {
-        root
+    let mirror = match Layout::of(root) {
+        Some(layout) => layout.main_checkout(),
+        None if root
+            .parent()
+            .and_then(Path::file_name)
+            .is_some_and(|n| n == ".clones") =>
+        {
+            root.parent()?.parent()?.to_path_buf()
+        }
+        None => root.to_path_buf(),
     };
     let store = store.map_or_else(|| mirror.join(".specify/source-archive"), PathBuf::from);
     // the archive's own id (`shared::cited_url`, feature 449 T144: this guard had restated it with six entities of `html.unescape`)
