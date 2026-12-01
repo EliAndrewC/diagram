@@ -15,3 +15,5 @@ through `make task-add F=465`.
       research: rendering
 - [ ] T04 [bugfix] a task whose hand-in was ejected and then answered by an INTEGRATE repair can never be ticked: make tick refuses 464 T71 and T130 ('ejected by the lane ... ticked only by its repair r75's hand-in landing') though r75's integrate commit 7a4c2848d7 is on origin/main and make repair-moot calls r75 answered - an integrate repair has no done ref to land; let a landed or answered repair's commit on main release its tasks' ticks, then tick 464 T71 and T130
       research: rendering
+- [ ] T05 [bugfix] a task ticked on two branches archives two parts: 464 T163 was ticked by the session on staging (its hand-in d6ce453a49 on main) and by the lane's tick on main, leaving archive parts 028 and 036, so T131's duplicate-id check held develop at check-387 and check-388 (2026-12-01 ~05:10Z) until the session removed part 036 by hand - make tick refuses a task the other branch already ticked, or the archive merge rule (464 T133) folds two parts of one task into one
+      research: rendering
