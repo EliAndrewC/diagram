@@ -189,3 +189,64 @@ fn the_audit_sizes_the_clones_leftovers_within_them_and_counts_only_this_project
     ];
     assert_eq!(tasks, [true, false, false]);
 }
+
+/// 463 T024 (FR-008): in the develop branch layout - the mirror's registry naming the coordinator's tree - the main checkout's own trees
+/// under `.worktrees/` are a place of their own, not "the mirror", and a build directory named for one is that tree's; in today's
+/// shape (no coordinator's entry) `.worktrees/` is the mirror's like any other directory, as before.
+#[test]
+fn in_the_develop_branch_layout_the_audit_sizes_the_main_checkout_s_own_trees_apart_from_the_mirror(
+) {
+    crate::shared::log::quiet();
+    let base = TempDir::new("guard-disk-audit-layout");
+    let mut c = Config::from_env(&|_| None, 4242);
+    c.cargo = base.join("home/.cache/l7r-cargo-target");
+    c.cache_home = base.join("home/.cache");
+    c.mirror = base.join("diagram");
+    c.clones = base.join("diagram/.clones");
+    c.root = base.join("tmp/claude-4242");
+    c.tmp = base.join("tmp");
+    c.projects = base.join("home/.claude/projects");
+    c.guard_log = base.join("home/.claude/guard-log");
+    c.state = base.join("state");
+    c.proc = base.join("proc");
+    std::fs::create_dir_all(c.proc.join("1")).unwrap();
+    c.space = Some((10_000_000_000, 9_000_000_000));
+    let own = c.mirror.join(".worktrees");
+    for (p, n) in [
+        ("diagram/.worktrees/b1/f", 8_000),
+        ("diagram/.worktrees/coordinator/f", 8_000),
+        ("diagram/.git/x", 8_000),
+        ("home/.cache/l7r-cargo-target/b1/debug/x", 8_000),
+    ] {
+        put(&base.join(p), n);
+    }
+    crate::shared::builder_pool::write(
+        &c.mirror.join(".git"),
+        &[crate::shared::builder_pool::Tree {
+            tree: own.join("coordinator"),
+            feature: String::new(),
+            tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+            since: String::new(),
+        }],
+    )
+    .unwrap();
+    let out = audit(&c, SystemTime::now()).stdout;
+    for want in [
+        format!(
+            "the develop branch layout's trees {} (2 entries)",
+            own.display()
+        ),
+        "/coordinator  (worktree coordinator".to_owned(),
+        format!("/b1  (the tree {}", own.join("b1").display()),
+        "/.git  (the mirror".to_owned(),
+    ] {
+        assert!(out.contains(&want), "{want:?} in\n{out}");
+    }
+    assert!(!out.contains("/.worktrees  (the mirror"), "{out}");
+    // today's shape: no place of its own, `.worktrees/` the mirror's
+    std::fs::remove_file(c.mirror.join(".git/builder-pool.json")).unwrap();
+    let today = audit(&c, SystemTime::now()).stdout;
+    assert!(today.contains("/.worktrees  (the mirror"), "{today}");
+    let own_place = today.contains("the develop branch layout's trees");
+    assert!(!own_place, "{today}");
+}

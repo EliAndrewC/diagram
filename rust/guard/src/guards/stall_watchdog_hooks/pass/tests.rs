@@ -671,3 +671,34 @@ fn a_make_lane_wait_is_its_one_target_past_flags_and_assignments() {
         assert!(!super::lane_wait_make(&argv(no)));
     }
 }
+
+/// RED FIRST (463 T024, FR-008): in the develop branch layout the coordinator's tree is a worktree of the main checkout, its `.git` a
+/// file, and the lane's runner works on the one common directory, `<main checkout>/.git` (the layout resolver's word, never
+/// `<tree>/.git`) - so the session waiting on it there is exempt as it is in today's clone.
+#[test]
+fn in_the_develop_branch_layout_the_lane_runner_of_the_main_checkout_s_common_directory_exempts_its_waiting_session(
+) {
+    let mut w = world("lane-layout");
+    let tree = w.p.mirror.join(".worktrees/coordinator");
+    git(
+        &w.p.mirror,
+        &["worktree", "add", "-q", "--detach", &tree.to_string_lossy()],
+    );
+    let proc = w.root.join("proc");
+    std::fs::create_dir_all(proc.join("self")).unwrap();
+    w.p.proc = proc;
+    let me = u64::from(std::process::id());
+    let (runner, waits) = (w.p.proc.join("4343"), w.p.proc.join("4344"));
+    std::fs::create_dir_all(&runner).unwrap();
+    std::fs::create_dir_all(&waits).unwrap();
+    let work = |common: &Path| format!("/x/l7r-gate\0lane\0--work\0{}\0", common.display());
+    std::fs::write(waits.join("cmdline"), "/x/l7r-gate\0lane\0wait\0").unwrap();
+    std::fs::write(waits.join("stat"), format!("4344 (l7r-gate) S {me} 1 1\n")).unwrap();
+    std::os::unix::fs::symlink(&tree, waits.join("cwd")).unwrap();
+    let t = tree.to_string_lossy().into_owned();
+    std::fs::write(runner.join("cmdline"), work(&w.p.mirror.join(".git"))).unwrap();
+    assert!(lane_works(&w.p, &t, Some(me)));
+    // a runner named for the tree's own `.git` (a file, no common directory) exempts nothing
+    std::fs::write(runner.join("cmdline"), work(&tree.join(".git"))).unwrap();
+    assert!(!lane_works(&w.p, &t, Some(me)));
+}

@@ -354,7 +354,10 @@ pub(crate) fn lane_works(p: &Paths, clone: &str, session: Option<u64>) -> bool {
     let Some(session) = session else {
         return false;
     };
-    let common = Path::new(clone).join(".git");
+    // the clone's git common directory, the layout resolver's word (463 T024, FR-008): `<clone>/.git` today; in the develop branch
+    // layout the coordinator's tree is a worktree whose `.git` is a file, and the lane works on the main checkout's `.git`
+    let common = crate::shared::layout::common_dir(Path::new(clone))
+        .unwrap_or_else(|| Path::new(clone).join(".git"));
     cmdlines(p).iter().any(|argv| runs_lane(argv, &common))
         && listed(&p.proc).iter().any(|d| {
             let bytes = std::fs::read(d.join("cmdline")).unwrap_or_default();

@@ -30,6 +30,7 @@ use std::time::SystemTime;
 use super::super::{sweep, Config};
 use super::{gb, hours};
 use crate::protocol::Reply;
+use crate::shared::layout::WORKTREES;
 
 const GB: u64 = 1_000_000_000;
 /// How many of a place's largest entries the audit names.
@@ -163,6 +164,7 @@ fn places(c: &Config) -> Vec<Place> {
     let slug = slug_of(&c.mirror);
     let ours = |n: &str| n == slug || n.starts_with(&format!("{slug}-"));
     let tmp_root = c.root.clone();
+    let own = super::own_trees(c);
     let mut sessions = Vec::new();
     for (slug, name, m) in sweep::entries(&c.root) {
         if m.is_dir() && name.starts_with('-') {
@@ -224,9 +226,11 @@ fn places(c: &Config) -> Vec<Place> {
         place(
             format!("the mirror {} outside the clones", c.mirror.display()),
             25 * GB,
-            dirs(&c.mirror, &|n, _| c.mirror.join(n) != c.clones, &|_| {
-                "the mirror".to_owned()
-            }),
+            dirs(
+                &c.mirror,
+                &|n, _| c.mirror.join(n) != c.clones && !(own.is_some() && n == WORKTREES),
+                &|_| "the mirror".to_owned(),
+            ),
         ),
         place(
             format!("the rest of {}", c.cache_home.display()),
@@ -239,6 +243,15 @@ fn places(c: &Config) -> Vec<Place> {
         ),
     ]
     .into_iter()
+    .chain(own.map(|o| {
+        // 463 T024 (FR-008): the develop branch layout's trees, its builders', the lane's and the coordinator's, where the session
+        // clones stood; the clones' 25 GB carried over (a GUESS knob: the same trees, moved)
+        place(
+            format!("the develop branch layout's trees {}", o.display()),
+            25 * GB,
+            dirs(&o, &|_, m| m.is_dir(), &|n| format!("worktree {n}")),
+        )
+    }))
     .chain(within_places(c))
     .collect()
 }
@@ -337,8 +350,14 @@ fn owner(c: &Config, name: &str) -> String {
     if c.mirror.file_name().is_some_and(|n| n == name) {
         return "the mirror's: the guard's kept binary".to_owned();
     }
-    if c.clones.join(name).is_dir() {
-        return format!("the tree {}", c.clones.join(name).display());
+    // the tree of that name: a clone or its tree today, a tree under the main checkout's `.worktrees/` in the develop branch layout
+    // (463 T024)
+    if let Some(tree) = std::iter::once(c.clones.clone())
+        .chain(super::own_trees(c))
+        .map(|d| d.join(name))
+        .find(|t| t.is_dir())
+    {
+        return format!("the tree {}", tree.display());
     }
     if let Some(w) = sweep::worktrees(c)
         .into_iter()

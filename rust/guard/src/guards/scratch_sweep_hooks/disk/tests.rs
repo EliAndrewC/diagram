@@ -516,3 +516,53 @@ fn a_landing_takes_its_tasks_scratch_worlds_in_the_landing_session_s_scratchpad(
     let blind = with(&args(&["landed", "451", &s, "T170"]), &mut c, now());
     assert!(blind.stdout.is_empty() && pad.join("t170").exists());
 }
+
+/// Registers `tree` as a worktree `id` of the repository at `repo`: its tree a directory, its admin directory's `gitdir` naming it.
+fn register(repo: &Path, id: &str, tree: &Path) {
+    let admin = repo.join(".git/worktrees").join(id);
+    std::fs::create_dir_all(tree).unwrap();
+    std::fs::create_dir_all(&admin).unwrap();
+    std::fs::write(admin.join("gitdir"), format!("{}/.git\n", tree.display())).unwrap();
+}
+
+/// The develop branch layout's switch (463 T024, FR-008): the mirror's registry names the coordinator's tree.
+fn coordinator_at(mirror: &Path, tree: &Path) {
+    crate::shared::builder_pool::write(
+        &mirror.join(".git"),
+        &[crate::shared::builder_pool::Tree {
+            tree: tree.to_path_buf(),
+            feature: String::new(),
+            tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+            since: String::new(),
+        }],
+    )
+    .unwrap();
+}
+
+/// 463 T024 (FR-008, after T023's `sweep/trees.rs`): in the develop branch layout the main checkout's own trees under `.worktrees/`
+/// (the coordinator's, a builder's) are the pool's, never named as scratch at the floor; a worktree of the mirror elsewhere still is.
+/// In today's shape (no coordinator's entry) `.worktrees/` is no clones directory, so its trees are named as before.
+#[test]
+fn in_the_develop_branch_layout_the_floor_names_none_of_the_main_checkout_s_own_trees() {
+    let (base, c) = world();
+    let own = c.mirror.join(".worktrees");
+    let scratch = base.join("tmp/t9/m");
+    for (id, tree) in [
+        ("coordinator", own.join("coordinator")),
+        ("b1", own.join("b1")),
+        ("m", scratch.clone()),
+    ] {
+        register(&c.mirror, id, &tree);
+    }
+    coordinator_at(&c.mirror, &own.join("coordinator"));
+    let named = trees(&c, now()).join("\n");
+    let want = format!("scratch worktree {} (", scratch.display());
+    assert!(named.contains(&want), "{named}");
+    assert!(!named.contains("/.worktrees/"), "{named}");
+    std::fs::remove_file(c.mirror.join(".git/builder-pool.json")).unwrap();
+    let today = trees(&c, now()).join("\n");
+    for t in ["coordinator", "b1"] {
+        let line = format!("scratch worktree {} (", own.join(t).display());
+        assert!(today.contains(&line), "{line} in {today}");
+    }
+}
