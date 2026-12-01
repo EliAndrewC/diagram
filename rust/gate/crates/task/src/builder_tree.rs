@@ -71,7 +71,7 @@ use l7r_gate_reviews::reviews::closing::landing;
 use crate::{git, reply};
 
 const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref> [keep=merge|revert:<sha> | keep=pick:<sha>[,<sha>...]]] | release <tasks> [feature] | landed <feature> <tasks...> | list | pushed | drop <tree> | adopt <tree> [<tasks> <feature>] | lane | check [<commit>]\n";
-const RESERVED: &str = "builder-tree: refused - `lane` and `check` are the landing lane's and the correctness tier's reserved holders (feature 461 D1, D20): no task takes, frees or adopts a tree by them; the lane's tree joins by make builder-tree-adopt TREE=<its path> with no T=, the correctness tier's is made by its runner (builder-tree check)\n";
+const RESERVED: &str = "builder-tree: refused - `lane`, `check` and `coordinator` are the landing lane's, the correctness tier's and the coordinator's reserved holders (feature 461 D1, D20; 463 D3): no task takes, frees or adopts a tree by them; the lane's tree joins by make builder-tree-adopt TREE=<its path> with no T=, the correctness tier's is made by its runner (builder-tree check)\n";
 const NO_FEATURE: &str = "builder-tree: refused - a hold names its feature (F=<feature>, or SPECIFY_FEATURE): a tree is freed when that feature's tasks.md shows its tasks ticked, and a hold naming none would never be\n";
 const LOG: &str = l7r_shared::builder_queue::LOG;
 const LOCK: &str = "builder-pool.lock";
@@ -428,11 +428,18 @@ fn builders(trees: &[Tree]) -> usize {
     trees.iter().filter(|t| !t.reserved()).count()
 }
 
-/// `tasks` names a reserved holder: the lane's or the correctness tier's (461 T135).
+/// `tasks` names a reserved holder: a word that, alone, makes a tree [`Tree::reserved`] - the lane's, the correctness tier's or the
+/// coordinator's (461 T135, 463 T40). Asked of `Tree` itself so a holder added there is refused here with no second list to drift.
 fn reserved(tasks: &[String]) -> bool {
-    tasks
-        .iter()
-        .any(|t| t == builder_pool::LANE || t == builder_pool::CHECK)
+    tasks.iter().any(|t| {
+        Tree {
+            tree: PathBuf::new(),
+            feature: String::new(),
+            tasks: vec![t.clone()],
+            since: String::new(),
+        }
+        .reserved()
+    })
 }
 
 /// Where the lane's tree is: `L7R_LANE_TREE` - a path, or a name beside the clone - else `<clone>-land`.

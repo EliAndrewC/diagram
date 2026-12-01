@@ -74,7 +74,7 @@ fn the_lane_s_tree_is_adopted_under_a_holder_no_handout_takes_and_the_cap_does_n
         let said = run(&words(asked), &root, &e);
         assert!(
             said.stderr
-                .contains("`lane` and `check` are the landing lane's and the correctness tier's reserved holders"),
+                .contains("`lane`, `check` and `coordinator` are the landing lane's, the correctness tier's and the coordinator's reserved holders"),
             "{asked:?}: {}",
             said.stderr
         );

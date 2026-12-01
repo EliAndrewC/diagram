@@ -52,7 +52,8 @@ fn the_correctness_tier_s_tree_is_made_once_held_by_check_and_outside_the_cap() 
     for asked in [&["take", "check", "9001"][..], &["release", "check"]] {
         let said = run(&words(asked), &root, &e);
         assert!(
-            said.stderr.contains("`lane` and `check` are"),
+            said.stderr
+                .contains("`lane`, `check` and `coordinator` are"),
             "{asked:?}: {}",
             said.stderr
         );
@@ -174,5 +175,40 @@ fn the_correctness_tier_s_tree_made_with_its_registry_unwritable_is_refused_nami
         !said.stderr.contains("is made, held by check"),
         "{}",
         said.stderr
+    );
+}
+
+/// 463 T40: the coordinator's holder (463 T002) is reserved as `lane` and `check` are - no take, release, landing or adoption
+/// names it, and the registry is left as it was.
+#[test]
+fn the_coordinator_s_word_is_reserved_as_the_lane_s_and_the_check_s_are() {
+    let (dir, root) = world("pool-coordinator");
+    let e = env(&dir);
+    for asked in [
+        &["take", "coordinator", "9001"][..],
+        &["release", "coordinator"],
+        &["landed", "9001", "coordinator"],
+        &[
+            "adopt",
+            &dir.join("repo-t1").to_string_lossy(),
+            "T01,coordinator",
+            "9001",
+        ],
+    ] {
+        let said = run(&words(asked), &root, &e);
+        // a landing's release never fails the landing: its refusal is in its words, its code 0
+        let code = if asked[0] == "landed" { 0 } else { 2 };
+        assert_eq!(said.code, code, "{asked:?}: {}", said.stderr);
+        assert!(
+            said.stderr
+                .contains("`lane`, `check` and `coordinator` are"),
+            "{asked:?}: {}",
+            said.stderr
+        );
+    }
+    assert!(
+        !registry(&root).contains("coordinator"),
+        "{}",
+        registry(&root)
     );
 }
