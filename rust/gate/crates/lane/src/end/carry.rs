@@ -77,7 +77,7 @@ pub(crate) fn at_end(common: &Path, lines: &[serde_json::Value], id: &str) -> St
     let Some(fix) = of_ended(common, lines, id) else {
         return String::new();
     };
-    let clone = l7r_shared::tiers::clone_of(common);
+    let clone = tree_of(common);
     let changes: Vec<String> = lines
         .iter()
         .filter(|x| x["event"] == "batch")
@@ -115,9 +115,15 @@ pub(super) fn carried(
     let Some(fix) = of_ended(common, lines, id) else {
         return String::new();
     };
-    let clone = l7r_shared::tiers::clone_of(common);
+    let clone = tree_of(common);
     let how = format!("by make lane-end on the round arbiter's ruling {trigger}");
     carry(common, &clone, &fix, id, &how)
+}
+
+/// The tree the carry runs in: the layout resolver's carry tree (463 T049), the coordinator's - today the clone; in the develop
+/// branch layout the registry's entry, never the main checkout holding `common`.
+fn tree_of(common: &Path) -> std::path::PathBuf {
+    l7r_shared::layout::Layout::from_common(common).carry_tree()
 }
 
 /// The fix-up `fix` of batch `id`, ended `how`, carried onto `staging` or kept: the words the `owed` line adds.

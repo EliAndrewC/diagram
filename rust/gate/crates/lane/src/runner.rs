@@ -398,12 +398,16 @@ fn reset_stopped(common: &Path) -> (String, String) {
         (None, Some((tree, at, Some(id)))) => format!("lane: the lane's tree {} was at {at}, open batch {id}'s carry, off origin/main: brought to origin/main before the build, as the runner's resume brings it, so the runner starts on that tree's tool (461 T153)\n", tree.display()),
         (None, None) => return (String::new(), String::new()),
     };
-    let clone = common.parent().unwrap_or(common);
-    let brought = l7r_gate_task::builder_tree::cli(&["lane".to_owned()], clone);
+    let brought = l7r_gate_task::builder_tree::cli(&["lane".to_owned()], &home(common));
     if brought.code != 0 {
         return (String::new(), brought.stderr);
     }
     (said, String::new())
+}
+
+/// The tree `builder-tree lane` runs from: the coordinator's, never the main checkout holding `common` (463 T049, the resolver).
+fn home(common: &Path) -> PathBuf {
+    l7r_shared::layout::Layout::from_common(common).coordinator()
 }
 
 /// The registry's lane tree with its HEAD's short sha, where that HEAD is a strict ancestor of `origin/main` (fetched first) and

@@ -658,3 +658,27 @@ fn an_open_finding_of_no_change_s_commit_is_filed_under_the_home_feature() {
     assert_eq!(code, 0);
     assert_eq!(asked.into_inner(), [super::HOME.to_owned()]);
 }
+
+/// 463 T049: in the develop branch layout each dispatch's `CLONE=` is the coordinator's tree (the registry's entry), where
+/// `make tier-review` runs - never the main checkout that holds the git common directory; today's shape keeps the clone.
+#[test]
+fn in_the_new_layout_each_dispatch_names_the_coordinator_s_tree() {
+    use l7r_shared::builder_pool::{self, Tree, COORDINATOR};
+    let dir = l7r_gate_core::ci::fixtures::scratch("review-layout");
+    let common = dir.path().join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    let file = bundle_path(&common, "lane-9");
+    let today = format!("CLONE={} ", dir.path().display());
+    assert!(super::review_dispatch(&common, &file, "lane-9").contains(&today));
+    let coordinator = dir.path().join(".worktrees").join(COORDINATOR);
+    let entry = Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    builder_pool::write(&common, &[entry]).unwrap();
+    let clone = format!("CLONE={} ", coordinator.display());
+    assert!(super::review_dispatch(&common, &file, "lane-9").contains(&clone));
+    assert!(super::check_dispatch(&common, &file, "lane-9", "abc").contains(&clone));
+}

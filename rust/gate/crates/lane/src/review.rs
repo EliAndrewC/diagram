@@ -461,9 +461,11 @@ fn bundle(
     ), 0))
 }
 
-/// The session's clone of the git common directory `common`: its parent (a clone's `.git`), or `common` where it has none.
-fn clone_of(common: &Path) -> &Path {
-    common.parent().unwrap_or(common)
+/// The tree `make tier-review` runs in for the git common directory `common`: the coordinator's, the layout resolver's word (463
+/// T049) - today the clone, the common directory's parent; in the develop branch layout the registry's entry, never the main
+/// checkout holding `common`.
+fn clone_of(common: &Path) -> PathBuf {
+    l7r_shared::layout::Layout::from_common(common).coordinator()
 }
 
 /// The batch review's ONE dispatch, as the command and the snapshot batch's ask both say it: the [`CYCLE`] agent on the bundle `file`.
