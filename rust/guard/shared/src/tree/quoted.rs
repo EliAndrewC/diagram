@@ -59,33 +59,56 @@ pub(super) fn pairs_within(body: &str) -> bool {
     depth == 0 && body.matches('`').count() % 2 == 0
 }
 
-/// Where the `$(...)` opening at `at` of a double-quoted body closes, where it holds no quote and no backquote: the walk reads it as
-/// the substitution it is, as it reads one outside quotes (`mkdir -p "$(dirname $F)"` makes F's directory, 451 T79's `dir_base`).
-/// A `$((` is arithmetic, no substitution: read as one, `"$((a > b))"` was a write of `b`.
+/// Where the `$(...)` opening at `at` of a double-quoted body closes, read as bash nests it (467 T13): a parenthesis inside the
+/// substitution's own quotes or backquotes, or escaped, closes nothing, and a `$(` inside its double quotes nests. The walk reads it
+/// as the substitution it is, as it reads one outside quotes (`mkdir -p "$(dirname $F)"` makes F's directory, 451 T79's
+/// `dir_base`; `echo "$(touch '/diagram/x')"` a write of `/diagram/x`, read as none before T13, which hid a substitution holding a
+/// quote and every `$(` after it). A `$((` is arithmetic, no substitution: read as one, `"$((a > b))"` was a write of `b`. None
+/// where nothing closes it.
 fn substitution_end(chars: &[char], at: usize) -> Option<usize> {
     if chars.get(at..at + 2) != Some(&['$', '('][..]) || chars.get(at + 2) == Some(&'(') {
         return None;
     }
-    let mut depth = 0_usize;
-    for (k, &c) in chars.iter().enumerate().skip(at + 1) {
-        match c {
+    let (mut depth, mut k) = (1_usize, at + 2);
+    while k < chars.len() {
+        match chars[k] {
+            '\\' => k += 1,
+            q @ ('\'' | '`') => k += chars.get(k + 1..)?.iter().position(|&c| c == q)? + 1,
+            '"' => k = double_end(chars, k)?,
             '(' => depth += 1,
             ')' if depth == 1 => return Some(k),
             ')' => depth -= 1,
-            '"' | '\'' | '`' => return None,
             _ => {}
         }
+        k += 1;
+    }
+    None
+}
+
+/// Where the double-quoted string opening at `at` inside a substitution closes (467 T13): a backslash escapes the character after
+/// it, and a `$(` opens a substitution read to its own close.
+fn double_end(chars: &[char], at: usize) -> Option<usize> {
+    let mut k = at + 1;
+    while k < chars.len() {
+        match chars[k] {
+            '\\' => k += 1,
+            '"' => return Some(k),
+            '$' => k = substitution_end(chars, k).unwrap_or(k),
+            _ => {}
+        }
+        k += 1;
     }
     None
 }
 
 /// A quoted body that is no plain word as the ONE word its quotes make (451 T83): its quotes and the characters it hides stood in,
-/// a double-quoted body's plain `$(...)` left for the walk. Blanked to an empty pair before, it left a file tool's destination read
-/// from the word before it (`cp /tmp/a "/diagram/x y"` a write of `/tmp/a`) and a redirect's place unknown (`echo x >
-/// "/diagram/a b"` where the shell stood). A `$(...)` holding a quote is hidden whole, and every `$(` after it in the body, so the
-/// scan stays one pass. A backslash in double quotes escapes the character after it: `\$(` is a dollar and a parenthesis, no
-/// substitution (bx#57058's `"... Y='\$(touch $W/out/RAN5)' ..."`, a probe's marker that the touch never runs), `\\$(` one.
-pub(super) fn held(quote: char, body: &str) -> String {
+/// a double-quoted body's `$(...)` left for the walk, its own quotes read as any command's are (`quotes_to_paths`, 467 T13; a
+/// program it runs carried out to `programs`). Blanked to an empty pair before, it left a file tool's destination read from the
+/// word before it (`cp /tmp/a "/diagram/x y"` a write of `/tmp/a`) and a redirect's place unknown (`echo x > "/diagram/a b"` where
+/// the shell stood). An unclosed `$(` is hidden, and the rest of the body with it. A backslash in double quotes escapes the
+/// character after it: `\$(` is a dollar and a parenthesis, no substitution (bx#57058's `"... Y='\$(touch $W/out/RAN5)' ..."`, a
+/// probe's marker that the touch never runs), `\\$(` one.
+pub(super) fn held(quote: char, body: &str, programs: &mut Vec<Program>) -> String {
     let chars: Vec<char> = body.chars().collect();
     let (mut word, mut at, mut reads_subs) =
         (String::with_capacity(body.len() + 8), 0, quote == '"');
@@ -104,11 +127,14 @@ pub(super) fn held(quote: char, body: &str) -> String {
             None
         };
         if let Some(end) = end {
-            word.extend(&chars[at..=end]);
+            let inner: String = chars[at + 2..end].iter().collect();
+            let (text, carried) = quotes_to_paths(&inner, std::mem::take(programs));
+            *programs = carried;
+            let _ = write!(word, "$({text})");
             at = end + 1;
             continue;
         }
-        // a `$(...)` holding a quote ends the reading of substitutions; an arithmetic `$((` is hidden and the reading goes on
+        // an unclosed `$(` ends the reading of substitutions; an arithmetic `$((` is hidden and the reading goes on
         reads_subs &=
             chars.get(at..at + 2) != Some(&['$', '('][..]) || chars.get(at + 2) == Some(&'(');
         word.push(if hides(chars[at]) {
@@ -195,7 +221,8 @@ pub(super) fn quotes_to_paths(cmd: &str, mut programs: Vec<Program>) -> (String,
         } else if plain_quote_body(body) {
             text.push_str(body);
         } else {
-            text.push_str(&held(quote.chars().next().unwrap_or('"'), body));
+            let word = held(quote.chars().next().unwrap_or('"'), body, &mut programs);
+            text.push_str(&word);
         }
         from = close + 1;
     }
@@ -228,7 +255,8 @@ pub(super) fn assigned_word(rest: &str) -> String {
             if plain_quote_body(body) {
                 word.push_str(body);
             } else {
-                word.push_str(&held(c, body));
+                // the value is read for its place alone: a program its substitution runs is the walk's, carried from the text
+                word.push_str(&held(c, body, &mut Vec::new()));
             }
             while chars.next_if(|&(i, _)| i <= at + 1 + k).is_some() {}
         } else if c == '\\' {

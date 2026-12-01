@@ -50,7 +50,7 @@ fn by_the_pattern(pattern: &fancy_regex::Regex, cmd: &str) -> (String, Vec<(char
             } else if plain_quote_body(body) {
                 body.to_owned()
             } else {
-                held(quote.chars().next().unwrap_or('"'), body)
+                held(quote.chars().next().unwrap_or('"'), body, &mut programs)
             }
         })
         .into_owned();
@@ -214,13 +214,13 @@ fn a_held_word_hides_its_text_and_shows_its_segment_as_before() {
 /// backquotes do not pair is told apart.
 #[test]
 fn a_stand_in_reads_back_and_nothing_else_does() {
-    let word = held('"', "/a b;{c}");
+    let word = held('"', "/a b;{c}", &mut Vec::new());
     let back = unheld(&word);
     assert_eq!(back, "/a b;{c}");
     // a double-quoted body's `$(...)` is left for the walk, its own parentheses nested, and an unclosed `$(` is hidden
-    let nested = held('"', "a $(b (c)) d").contains("$(b (c))");
+    let nested = held('"', "a $(b (c)) d", &mut Vec::new()).contains("$(b (c))");
     assert!(nested);
-    let unclosed = held('"', "x $(y").contains("$(");
+    let unclosed = held('"', "x $(y", &mut Vec::new()).contains("$(");
     assert!(!unclosed);
     let other = "\u{F0041}/x";
     let kept = unheld(other);
@@ -385,4 +385,41 @@ fn an_assignment_is_the_whole_word_its_quotes_make() {
         "{} of 7 read wrong: {wrong:#?}",
         wrong.len()
     );
+}
+
+/// 467 T13: a held double-quoted body's `$(...)` that holds a quote is walked as the command it is, its own quotes read as quotes,
+/// and so is every `$(` after it in the body. Found by T83's plan review (2026-11-21): `echo "$(touch '/diagram/x')"` read as no
+/// write, where `echo "$(touch /diagram/x)"` was one; 472 of bx's 59,116 commands held such a substitution.
+#[test]
+fn a_substitution_holding_a_quote_in_double_quotes_is_walked() {
+    let (_d, m, _c) = super::mirror("held-quoted-sub");
+    let cases = [
+        (
+            format!("echo \"$(touch '{m}/x')\""),
+            vec![at(&format!("{m}/x"), "main", "named")],
+        ),
+        (
+            format!("echo \"$(touch '{m}/a b')\""),
+            vec![at(&format!("{m}/a b"), "main", "named")],
+        ),
+        // every `$(` after one holding a quote is walked too
+        (
+            format!("echo \"$(cat 'a') and $(touch {m}/y)\""),
+            vec![at(&format!("{m}/y"), "main", "named")],
+        ),
+        // a `)` inside the substitution's own quotes closes nothing
+        (
+            format!("echo \"$(echo ')('; touch {m}/z)\""),
+            vec![at(&format!("{m}/z"), "main", "named")],
+        ),
+        // a quoted text inside the substitution is still no write, an escaped `\$(` still no substitution
+        (format!("echo \"$(echo 'x > {m}/f')\""), vec![]),
+        (format!("echo \"\\$(touch '{m}/r')\""), vec![]),
+        // an unclosed one stays hidden
+        (format!("echo \"$(touch '{m}/u' \""), vec![]),
+    ];
+    for (cmd, want) in cases {
+        let got = writes(&cmd, "/tmp", &m);
+        assert_eq!(got, want, "{cmd}");
+    }
 }
