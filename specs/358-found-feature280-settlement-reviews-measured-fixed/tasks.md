@@ -31,6 +31,7 @@ Kept above the phases: `make task-add` appends a filed box at the end of this fi
 
 - 2026-12-01, round 1: CHANGES REQUIRED, 4 items (filings tied to hand-ins; T00 plan review first; SC-004 marked spec-wide now; T09 the one re-roll), applied.
 - 2026-12-01, round 2: CHANGES REQUIRED, 1 item (Phase 3 withdrawal covers overhaul), applied.
+- 2026-12-01, round 3: FAITHFUL.
 
 ## Phase 0: the re-measurement (FR-003, FR-006, SC-001)
 
