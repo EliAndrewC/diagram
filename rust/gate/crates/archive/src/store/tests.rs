@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use super::{b64, first_chars, git_env, py_g, py_list, remote, token_from, Archive};
+use super::{b64, first_chars, git_env, mirror_of, py_g, py_list, remote, token_from, Archive};
 use crate::testkit::{git, World};
 
 #[test]
@@ -289,4 +289,49 @@ fn a_write_the_disk_refuses_is_an_os_error() {
     gone.dir = w.dir.path().join("no-dir/source-archive");
     std::fs::write(w.dir.path().join("no-dir"), "a file").unwrap();
     assert_eq!(gone.ensure().unwrap_err().kind, "OSError");
+}
+
+/// RED FIRST (463 T041): the launcher's mirror, asked of the layout resolver. Today a clone under `<m>/.clones/` stands in `<m>`; in
+/// the develop branch layout a tree under `<m>/.worktrees/` (its `.git` a FILE) does too, where the old derivation answered the tree
+/// itself; a directory with no `.git` of its own keeps the old derivation.
+#[test]
+fn the_mirror_is_the_main_checkout_in_either_layout() {
+    let held = l7r_shared::tempdir::TempDir::new("archive-mirror-of");
+    let top = std::fs::canonicalize(held.path()).unwrap();
+    let m = top.join("m");
+    std::fs::create_dir_all(&m).unwrap();
+    git(&m, &["init", "-q"]);
+    git(
+        &m,
+        &[
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "user.name=t",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "base",
+        ],
+    );
+    git(
+        &m,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            ".worktrees/coordinator",
+        ],
+    );
+    assert_eq!(mirror_of(&m.join(".worktrees/coordinator")), m);
+    let clone = m.join(".clones/c");
+    std::fs::create_dir_all(&clone).unwrap();
+    git(&clone, &["init", "-q"]);
+    assert_eq!(mirror_of(&clone), m);
+    assert_eq!(mirror_of(&m), m);
+    let bare = top.join("x/.clones/plain");
+    std::fs::create_dir_all(&bare).unwrap();
+    assert_eq!(mirror_of(&bare), top.join("x"));
 }

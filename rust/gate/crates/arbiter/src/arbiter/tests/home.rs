@@ -398,3 +398,73 @@ fn a_red_gate_ruling_is_filed_under_the_landing_that_tripped_it() {
     assert!(!root.join(".git/approach-owed.json").exists());
     assert!(!r.stdout.contains("owes the checklist"), "{}", r.stdout);
 }
+
+/// `git` in `at`, which must succeed.
+fn git_in(at: &Path, args: &[&str]) {
+    let ok = std::process::Command::new("git")
+        .arg("-C")
+        .arg(at)
+        .args(args)
+        .status()
+        .unwrap()
+        .success();
+    assert!(ok, "git {args:?}");
+}
+
+/// RED FIRST (463 T041): the develop branch layout - the main checkout `<tmp>/m` holds the common directory, the coordinator's tree
+/// is `<tmp>/m/.worktrees/coordinator` (its `.git` a FILE) and the registry names it. A ruling there clears the one owed file, the
+/// main checkout's, and the mirror is asked of the layout resolver in both shapes.
+#[test]
+fn in_the_develop_branch_layout_a_ruling_clears_the_one_owed_file() {
+    use super::super::home::mirror_of;
+    let base = l7r_shared::tempdir::TempDir::new("gate-arbiter-layout-pop");
+    let top = std::fs::canonicalize(&base).unwrap();
+    let m = top.join("m");
+    std::fs::create_dir_all(&m).unwrap();
+    git_in(&m, &["init", "-q"]);
+    git_in(
+        &m,
+        &[
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "user.name=t",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "base",
+        ],
+    );
+    git_in(&m, &["worktree", "add", "-q", ".worktrees/coordinator"]);
+    let coord = m.join(".worktrees/coordinator");
+    let common = m.join(".git");
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: coord.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
+    std::fs::create_dir_all(coord.join("specs/999-x")).unwrap();
+    std::fs::create_dir_all(coord.join(".specify")).unwrap();
+    std::fs::write(
+        coord.join(".specify/feature.json"),
+        r#"{"feature_directory": "specs/999-x"}"#,
+    )
+    .unwrap();
+    std::fs::write(
+        common.join("arbiter-owed.json"),
+        json!({"ask:a": {"kind": "ask", "unit": "", "feature": "999-x", "t": 1}}).to_string(),
+    )
+    .unwrap();
+    assert_eq!(mirror_of(&coord), Some(m.clone()));
+    let w = json!({"ruling": "continue", "why": "w"});
+    record_ruling(&own(&coord), "ask:a", &w, "round-arbiter", None, false).unwrap();
+    assert_eq!(owed_at(&common), json!({}));
+    assert!(coord.join("specs/999-x/arbiter.jsonl").is_file());
+    // today's shape: the clone's mirror, cut at `/.clones/`; a directory with no `.git` of its own resolves none
+    let (mirror, clone) = mirrored("mirror-of");
+    assert_eq!(mirror_of(&clone), Some(mirror.to_path_buf()));
+    assert_eq!(mirror_of(&clone.join("specs")), None);
+}

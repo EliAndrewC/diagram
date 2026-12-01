@@ -196,3 +196,5 @@ Written 2026-12-01, once T002 (unit L0) landed: units S1 to S6, one task each, T
       research: rendering
 - [ ] T80 .claude/settings.json claudeMdExcludes holds only /diagram/.clones/*/CLAUDE.md; once step 8 names the coordinator at /diagram/.worktrees/coordinator, a session there loads the root CLAUDE.md twice and one_root_claude_md.rs's real-tree test (switched to the resolver by T042) goes red - add /diagram/.worktrees/*/CLAUDE.md before or with step 8's cutover
       research: rendering
+- [ ] T81 Fold the local mirror helpers of 463 T041 into core's repo::mirror_of once unit T6 (T046) moves it onto the layout resolver: archive store.rs mirror_of and author claim.rs main_of each ask Layout::of(root).main_checkout() where root has its own .git, else repo::mirror_of; one copy in rust/gate/crates/core/src/record/repo.rs then serves reserve.rs, maps_moved.rs and downloads add.rs too. Also claim.rs's 'is the MIRROR' refusal still says 'run this from your session clone under <m>/.clones/' - name .worktrees/ at step 11.
+      research: rendering

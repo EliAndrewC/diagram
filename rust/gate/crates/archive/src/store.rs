@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 use crate::{Error, Result};
+use l7r_shared::layout::Layout;
 
 pub const WORKDIR: &str = "source-archive";
 pub const LOCK: &str = "source-archive.lock";
@@ -41,8 +42,24 @@ pub fn git_env(token: &str) -> Vec<(String, String)> {
 pub fn token(root: &Path) -> String {
     token_from(
         &l7r_gate_core::record::repo::tree_of(root).join("scripts/gates/l7r-gate.sh"),
-        &l7r_gate_core::record::repo::mirror_of(root),
+        &mirror_of(root),
     )
+}
+
+/// The main checkout (the mirror) of the tree at `root`, where [`token`] runs the launcher: asked of the layout resolver (463 T041),
+/// `/diagram` for a session clone under `/diagram/.clones/` and for a tree under `/diagram/.worktrees/` alike. A `root` with no `.git`
+/// of its own keeps today's derivation (`repo::mirror_of`): the resolver would walk up to whatever repository stands above it.
+#[must_use]
+pub fn mirror_of(root: &Path) -> PathBuf {
+    match root
+        .join(".git")
+        .exists()
+        .then(|| Layout::of(root))
+        .flatten()
+    {
+        Some(l) => l.main_checkout(),
+        None => l7r_gate_core::record::repo::mirror_of(root),
+    }
 }
 
 /// [`token`] from the launcher `gate`, run in `mirror`.

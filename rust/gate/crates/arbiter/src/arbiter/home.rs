@@ -15,6 +15,7 @@ use fancy_regex::Regex;
 use l7r_shared::checks;
 use l7r_shared::checks::arbiter as core;
 use l7r_shared::env::Rooted;
+use l7r_shared::layout::Layout;
 use serde_json::{Map, Value};
 
 use super::re;
@@ -154,11 +155,14 @@ pub(super) fn ruled_in(d: &Path) -> Map<String, Value> {
     out
 }
 
-/// The mirror a clone at `root` stands in: its path cut at `/.clones/`, as the session's mirror is derived; None outside one.
-fn mirror_of(root: &Path) -> Option<PathBuf> {
-    let text = root.to_string_lossy();
-    text.split_once("/.clones/")
-        .map(|(top, _)| PathBuf::from(top))
+/// The main checkout (the mirror) of the tree at `root`, asked of the layout resolver (463 T041): today the clone's path cut at
+/// `/.clones/`, in the develop branch layout `/diagram` (whose common directory is the tree's own, so [`pop_everywhere`] pops once).
+/// None where `root` has no `.git` of its own: the resolver would walk up to whatever repository stands above it.
+pub(super) fn mirror_of(root: &Path) -> Option<PathBuf> {
+    if !root.join(".git").exists() {
+        return None;
+    }
+    Layout::of(root).map(|l| l.main_checkout())
 }
 
 /// The trigger taken out of every owed file that holds it: the clone's, and the mirror's where its entry there is this feature's or no

@@ -240,3 +240,47 @@ fn values_read_as_python_reads_them() {
         ["NoneType", "bool", "float", "int", "str", "list", "dict"]
     );
 }
+
+/// RED FIRST (463 T041): the develop branch layout - the coordinator's tree `<m>/.worktrees/coordinator` (its `.git` a FILE, named in
+/// the registry) claims under the main checkout's lock and ledger, and a builder's tree under `<m>/.worktrees/` is a source of the
+/// next number as a sibling clone is; the session clones still under `.clones/` are read beside them.
+#[test]
+fn in_the_develop_branch_layout_a_tree_claims_under_the_main_checkout() {
+    let (_dir, m, _a) = mirror("claim-layout");
+    git(
+        &m,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            ".worktrees/coordinator",
+        ],
+    );
+    git(&m, &["worktree", "add", "-q", "--detach", ".worktrees/b1"]);
+    let coord = m.join(".worktrees/coordinator");
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: coord.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&m.join(".git"), &[entry]).unwrap();
+    put(&m, ".worktrees/b1/specs/106-unpushed/spec.md", "x\n");
+    let peek = ask(&["--dry-run", "--", "new-thing"], &coord);
+    assert_eq!(peek.stdout, "107-new-thing\n", "{}", peek.stderr);
+    assert!(peek
+        .stderr
+        .contains("(main=100  origin/main=104  clones=106  ledger=103)"));
+    let done = ask(&["new-thing"], &coord);
+    assert_eq!((done.code, done.stdout.as_str()), (0, "107-new-thing\n"));
+    assert!(coord.join("specs/107-new-thing").is_dir());
+    let ledger = std::fs::read_to_string(m.join(".specify/feature-numbers.jsonl")).unwrap();
+    assert!(ledger.contains("\"slug\": \"new-thing\""), "{ledger}");
+    // a builder's tree claims under the same main checkout, the coordinator's claim among its sources
+    assert_eq!(
+        ask(&["--dry-run", "--", "later"], &m.join(".worktrees/b1")).stdout,
+        "108-later\n"
+    );
+    assert_eq!(ask(&["unpushed"], &coord).code, 2);
+}
