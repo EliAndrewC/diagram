@@ -790,7 +790,16 @@ fn the_gm_s_words_resume_a_stage_and_are_recorded() {
 #[test]
 fn a_reader_is_read_however_it_is_spelled() {
     let at = world("spelled", &json!([]));
-    for s in ["\\", "/usr/bin/", "command ", "env -i ", "nice -n 5 "] {
+    // 467 T39: `flock <lock>` and `time -f FMT` too
+    for s in [
+        "\\",
+        "/usr/bin/",
+        "command ",
+        "env -i ",
+        "nice -n 5 ",
+        "flock /tmp/x ",
+        "time -f %e ",
+    ] {
         for cmd in [
             format!("{s}cat {OLD}"),
             format!("{s}grep -rn x l7r"),

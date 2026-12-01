@@ -91,6 +91,10 @@ fn a_running_gate_refuses_a_shell_write_into_the_tree() {
         "for F in a.md; do make append FILE=$F LINE=b; done".to_owned(),
         "if true; then touch l7r/x/a.py; fi".to_owned(),
         "timeout 60 make append LINE=x".to_owned(),
+        // 467 T39: behind `flock <lock>` and `time -f FMT`, still the make
+        "flock /tmp/heavy.lock make append LINE=x".to_owned(),
+        "flock -w 10 /tmp/x make append LINE=x".to_owned(),
+        "time -f %e make append LINE=x".to_owned(),
         // a make behind more than the segment's 120 kept characters of prefixes is still the make (451 T90: T79's
         // `L7R_FEATURE_DIRECTORY=... make rust-test` was refused as a shell write of `.`, measured 2026-11-21)
         format!("A={} B={} make append LINE=x", "a".repeat(80), "b".repeat(80)),

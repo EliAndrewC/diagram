@@ -117,3 +117,40 @@ fn xargs_runs_the_program_after_its_own_options() {
     );
     assert_eq!(program_of("xargs"), "");
 }
+
+/// 467 T39: `flock` runs the program after its own options and its lock file (`flock [-n|-s|-x|-w N|-E N] <file> <command>`, util-linux
+/// 2.39's manual), and `time`'s `-f FMT` and `-o FILE` take their value (GNU time 1.9): 155 of the sessions' commands to 2026-12-01
+/// ran make behind `flock $S/heavy.lock` (467 T03), read as the program `flock` by every reader of the command word.
+#[test]
+fn flock_runs_the_program_after_its_lock_file_and_time_reads_its_format() {
+    assert_eq!(program_of("flock /tmp/heavy.lock make rust-test"), "make");
+    assert_eq!(program_of("flock -w 10 /tmp/x make rust-test"), "make");
+    assert_eq!(
+        program_of("flock -n -E 3 /tmp/x /usr/bin/git status"),
+        "git"
+    );
+    assert_eq!(program_of("flock --timeout=5 -s /tmp/x make x"), "make");
+    assert_eq!(program_of("/usr/bin/flock --wait 5 /tmp/x make x"), "make");
+    assert_eq!(program_of("timeout 60 flock /tmp/x env A=1 make x"), "make");
+    // a descriptor's lock runs nothing; a command string is the shell's
+    assert_eq!(program_of("flock 9"), "");
+    assert_eq!(program_of("flock -u"), "");
+    assert_eq!(program_of("time -f %e make x"), "make");
+    assert_eq!(program_of("time -o /tmp/t -f %M git status"), "git");
+    assert_eq!(
+        program_of("/usr/bin/time --format=%e --output /tmp/t make x"),
+        "make"
+    );
+    assert_eq!(program_of("time -p make x"), "make");
+    let re = crate::regex::build(&format!(r"^(?:{WRAPPER_WORDS})*{}git\b", before("git"))).unwrap();
+    for cmd in [
+        "flock /tmp/x git x",
+        "flock -w 10 /tmp/x git x",
+        "time -f %e git x",
+        "/usr/bin/time -o /tmp/t git x",
+        "setsid -f git x",
+        "xargs -o git x",
+    ] {
+        assert!(re.is_match(cmd).unwrap(), "{cmd}");
+    }
+}

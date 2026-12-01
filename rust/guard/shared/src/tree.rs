@@ -55,9 +55,6 @@ const FILE_TOOLS_ALL: [&str; 12] = [
 ];
 /// The tools whose LAST argument is what they write: `rsync`'s destination as `cp`'s (T227).
 const FILE_TOOLS_LAST: [&str; 4] = ["cp", "ln", "install", "rsync"];
-const WRAPPERS: [&str; 9] = [
-    "sudo", "nohup", "setsid", "env", "command", "exec", "time", "nice", "builtin",
-];
 
 // Each pattern of the walk is built only for a text that could match it (`Lazy`, 451 T97): its gate a literal every match holds.
 /// An assignment at a command's start - a loop's, an `if`'s and a function's body's too (451 T79's second round: `do
@@ -407,11 +404,10 @@ fn words(seg: &str) -> Vec<&str> {
         if crate::spelled::lookup(name, toks.get(1).copied()) {
             break;
         }
-        // `xargs` too, past its options (451 T306: `xargs -0 git add --` was no write)
-        if WRAPPERS.contains(&name) || name == "timeout" || name == "xargs" {
+        // `xargs` too, past its options (451 T306: `xargs -0 git add --` was no write), and `flock` past its lock file (467 T39)
+        if crate::spelled::WRAPPERS.contains(&name) {
             // with its own options (`env -i git`, `sudo -u x git`), and `timeout`'s duration (451 T295)
-            let own = 1 + crate::spelled::options(name, &toks[1..]);
-            let own = own + usize::from(name == "timeout" && toks.len() > own);
+            let own = 1 + crate::spelled::own_words(name, &toks[1..]);
             toks.drain(..own);
         } else if ASSIGNMENT_WORD.is_match(t) || bind::KEYWORDS.contains(t) {
             toks.remove(0);

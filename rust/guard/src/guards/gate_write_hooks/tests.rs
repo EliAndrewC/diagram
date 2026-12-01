@@ -157,6 +157,11 @@ fn a_running_gate_refuses_a_change_it_would_see() {
         &w.bash("timeout 60 make accept X=1"),
         "make accept (it writes a tracked record)"
     ));
+    // 467 T39: behind `flock <lock>` the make is still where it stands
+    assert!(refused(
+        &w.bash("flock /tmp/heavy.lock make tick F=1 T=T1"),
+        "make tick (it writes a tracked record)"
+    ));
     assert!(w.bash("make land T=T1 NOTE=tick").is_empty());
     assert!(w.bash("tail -3 log").is_empty() && w.bash("make append LINE=x").is_empty());
     // 461 T191 (measured 2026-11-29, `--would-write` exit 1): research/to-download.md, dev/work-budget-changes.jsonl and, on its
@@ -209,6 +214,8 @@ fn a_commit_in_another_tree_is_not_held() {
         format!("cd {there} && make tick F=1 T=T1 NOTE=x"),
         // a make's own `-C` places it (451 T409)
         format!("make -C {there} accept X=1"),
+        // ...behind `flock <lock>` too (467 T39: read as the program `flock`, the make went unplaced and was held)
+        format!("flock /tmp/heavy.lock make -C {there} accept X=1"),
     ] {
         assert_eq!(w.bash(&cmd), Vec::new(), "{cmd}");
     }

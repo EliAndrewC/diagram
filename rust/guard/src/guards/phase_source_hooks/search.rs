@@ -125,8 +125,8 @@ fn command(words: &[String]) -> Vec<&str> {
         let name = spelled::name_of(w);
         let next = words.get(start + 1).map(String::as_str);
         if name != "xargs" && spelled::WRAPPERS.contains(&name) && !spelled::lookup(name, next) {
-            start +=
-                1 + spelled::options(name, &words[start + 1..]) + usize::from(name == "timeout");
+            // its options, `timeout`'s duration and `flock`'s lock file (467 T39)
+            start += 1 + spelled::own_words(name, &words[start + 1..]);
         } else if assignment(w) {
             start += 1;
         } else {

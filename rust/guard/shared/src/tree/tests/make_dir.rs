@@ -33,6 +33,10 @@ fn a_make_runs_where_its_own_directory_options_say() {
         "make --no-print-directory - -C sub x",
         "make -C a/.. -C sub x",
         "make -C \"sub\" x",
+        // 467 T39: behind `flock <lock>` and `time -f FMT` (155 of the sessions' makes ran behind `flock $S/heavy.lock`)
+        "flock /tmp/heavy.lock make -C sub x",
+        "flock -w 10 /tmp/x make -C sub x",
+        "time -f %e make -C sub x",
     ] {
         assert_eq!(at(cmd, Some(&clone)), (sub.clone(), "shell"), "{cmd}");
     }
@@ -79,6 +83,17 @@ fn a_make_runs_where_its_own_directory_options_say() {
         true,
     );
     assert_eq!((named.verdict, named.reason), ("refuse", "named-main"));
+    let locked = judge(
+        &input(
+            &format!("flock /tmp/heavy.lock make -C {main} quick"),
+            &clone,
+        ),
+        &main,
+        Some(&clone),
+        home,
+        true,
+    );
+    assert_eq!((locked.verdict, locked.reason), ("refuse", "named-main"));
     let away = judge(
         &input(&format!("make -C {clone} quick"), &main),
         &main,

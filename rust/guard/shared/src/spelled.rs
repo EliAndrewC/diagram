@@ -12,9 +12,11 @@
 /// The wrappers a command can stand behind, which a reader of its command word reads past (`tree::HEAD_WRAPPERS`, with `timeout`
 /// and its duration). `xargs` runs the program after its own options with words from its input appended (451 T306: `xargs -0 git
 /// add --`, five times in the week's commands to 2026-11-27, was a write no reader saw); what it appends is unknown to every reader.
-pub const WRAPPERS: [&str; 11] = [
+/// `flock` runs it after its options and its lock file (467 T39: 155 of the sessions' commands to 2026-12-01 ran make behind
+/// `flock $S/heavy.lock`, read as the program `flock`); `flock <fd>` and `flock <file> -c <string>` run no command word.
+pub const WRAPPERS: [&str; 12] = [
     "sudo", "nohup", "setsid", "env", "command", "exec", "time", "nice", "builtin", "timeout",
-    "xargs",
+    "xargs", "flock",
 ];
 
 /// The pattern text that stands before `program`'s name at a command position: a leading `\` or quote, the path's directories,
@@ -27,13 +29,14 @@ pub fn before(program: &str) -> String {
 
 /// The pattern text of the wrappers a command can stand behind, each with its options and the space after it, `timeout` with its
 /// duration: for a pattern's prefix group, beside its own `VAR=value` words. An option that takes a value is read with it
-/// ([`VALUED`]'s letters, for every wrapper alike: a pattern cannot ask which wrapper it follows).
-pub const WRAPPER_WORDS: &str = r"(?:\S*/)?(?:sudo|nohup|setsid|env|command|exec|time|nice|builtin|xargs)\s+(?:-[ugCDRThpnaSILPdEs]\s+\S+\s+|-\S+\s+)*|(?:\S*/)?timeout\s+(?:-[ks]\s+\S+\s+|-\S+\s+)*\S+\s+";
+/// ([`VALUED`]'s letters, for every wrapper alike: a pattern cannot ask which wrapper it follows); `time`'s `-f` and `-o`, and
+/// `flock`'s `-w` and `-E` with its lock file, have alternatives of their own (467 T39: `setsid -f` and `xargs -o` take no value).
+pub const WRAPPER_WORDS: &str = r"(?:\S*/)?(?:sudo|nohup|setsid|env|command|exec|nice|builtin|xargs)\s+(?:-[ugCDRThpnaSILPdEs]\s+\S+\s+|-\S+\s+)*|(?:\S*/)?time\s+(?:-[fo]\s+\S+\s+|--(?:format|output)\s+\S+\s+|-\S+\s+)*|(?:\S*/)?timeout\s+(?:-[ks]\s+\S+\s+|-\S+\s+)*\S+\s+|(?:\S*/)?flock\s+(?:-[wE]\s+\S+\s+|--(?:wait|timeout|conflict-exit-code)\s+\S+\s+|-\S+\s+)*\S+\s+";
 
 /// Each wrapper's options that take the next word as their value (read from each one's manual, 2026-11-26: sudo 1.9, coreutils
-/// 9 `env`, `nice` and `timeout`, bash's `exec`; findutils 4.9 `xargs`, 2026-11-27); an option written `--name=value` or `-n5` is
-/// one word.
-const VALUED: [(&str, &[&str]); 6] = [
+/// 9 `env`, `nice` and `timeout`, bash's `exec`; findutils 4.9 `xargs`, 2026-11-27; util-linux 2.39 `flock` and GNU time 1.9,
+/// 467 T39); an option written `--name=value` or `-n5` is one word. `flock`'s `-c` is no value: its string is the shell's.
+const VALUED: [(&str, &[&str]); 8] = [
     (
         "xargs",
         &[
@@ -65,7 +68,15 @@ const VALUED: [(&str, &[&str]); 6] = [
     ("nice", &["-n", "--adjustment"]),
     ("timeout", &["-k", "-s", "--kill-after", "--signal"]),
     ("exec", &["-a"]),
+    (
+        "flock",
+        &["-w", "-E", "--wait", "--timeout", "--conflict-exit-code"],
+    ),
+    ("time", &["-f", "-o", "--format", "--output"]),
 ];
+
+/// The wrappers that take one word past their options before the program they run: `timeout`'s duration, `flock`'s lock file.
+const POSITIONAL: [&str; 2] = ["timeout", "flock"];
 
 /// How many of `rest`, the words after `wrapper`, are its own options: each word opening `-`, with the next where the option
 /// takes its value there; `--` ends them and is one.
@@ -85,6 +96,15 @@ pub fn options<S: AsRef<str>>(wrapper: &str, rest: &[S]) -> usize {
             break;
         }
     }
+    at.min(rest.len())
+}
+
+/// How many of `rest`, the words after `wrapper`, are its own: its [`options`], then its duration or lock file where it takes one
+/// ([`POSITIONAL`]). Every reader past a wrapper asks this (467 T39: three readers each added `timeout`'s duration by hand, and
+/// none `flock`'s lock file).
+#[must_use]
+pub fn own_words<S: AsRef<str>>(wrapper: &str, rest: &[S]) -> usize {
+    let at = options(wrapper, rest) + usize::from(POSITIONAL.contains(&wrapper));
     at.min(rest.len())
 }
 
@@ -128,9 +148,8 @@ pub fn command_at<S: AsRef<str>>(words: &[S]) -> usize {
         }
         if WRAPPERS.contains(&name) {
             at += 1;
-            at += options(name, words.get(at..).unwrap_or_default());
-            // `timeout`'s duration
-            at += usize::from(name == "timeout");
+            // its options, `timeout`'s duration and `flock`'s lock file
+            at += own_words(name, words.get(at..).unwrap_or_default());
         } else if assignment(w) {
             at += 1;
         } else {
