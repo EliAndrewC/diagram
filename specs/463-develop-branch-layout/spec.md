@@ -219,3 +219,4 @@ has a log, the pool has trees, the build caches are warm and builders may have h
   his heard answer; pages clone's role to a worktree; step 11's test count dated), applied.
 - 2026-12-01, round 2 (spec-fidelity, the plan): CHANGES REQUIRED, 1 item (research_pointers.rs in T4; U1 re-runs all four),
   applied.
+- 2026-12-01, round 3 (spec-fidelity, the plan): CHANGES REQUIRED, 1 item (467 T28 paragraph made past tense), applied.

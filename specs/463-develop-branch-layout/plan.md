@@ -345,12 +345,9 @@ built from `develop` within minutes (464 T62).
   log): the hand-in `7409c9b13b` (358 T08 T15, on `staging`) was the correctness tier's snapshot `check-479` at 12:06:56Z, its
   run green and `develop` moved at 12:07:44Z, the lane's batch `lane-66` (mode `snapshot`) at 12:18:39Z and landed on `main` at
   13:17:15Z (`git merge-base --is-ancestor 7409c9b13b origin/main`). The unit writes that trace in `migration.md` (SC-006).
-  No precondition on the research-pointer check's fix, 467 T28 (landed at `74f7853c7d`): the check reads the gate's research crate's
-  source path (`rust/gate/crates/research/src`) as the retired research page directory when a slash follows it. Steps 1, 10
-  and 11 rebuild a list that writes that path (step 1 re-runs the census, steps 10 and 11 verify by it), and would turn the
-  check red again (467 T28's own words). The plan does not hold those steps on the fix - the session's choice, the easier route,
-  so that no step of 463 waits on another feature's task: until 467 T28 lands, each of those steps' lists, this plan and its tasks write that path
-  without its trailing slash, as here.
+  No precondition on the research-pointer check's fix, 467 T28: it landed at `74f7853c7d` and cured the check's misread of the
+  gate's research crate's source path (`rust/gate/crates/research/src`) as the retired research page directory, so the lists
+  of steps 1, 10 and 11 may write that path with or without its trailing slash.
 - **Unit U1** (three jobs): (1) the XIII baselines in a detached worktree, and all four of FR-004's commands (below) re-run, their
   counts recorded, and every hit in no unit of steps 2 to 4 given, before step 2 starts, either a unit (a new one, or a file
   added to a unit with room) or a reason named with it, as FR-004's list names the 47 git calls' (so that a file landed between
