@@ -501,6 +501,19 @@ fn every_refusing_row_of_the_push_s_table_is_said_whole() {
     );
 }
 
+/// 464 T152: a refusing row's own lines, on its line as `push-checks --every` now gives them, are said whole however much a later
+/// row printed after them - the file audit-register's item line names reaches the lane (`attribute.rs`, `touches`).
+#[test]
+fn a_refusing_row_s_own_lines_survive_a_later_row_s_output() {
+    let out = format!(
+        "dev/audits/x.md: no entry\n{}\nsync-with-main: a guard module has no audit entry - it said: dev/audits/x.md: no entry\nsync-with-main: closing refused\n",
+        "later row ".repeat(200)
+    );
+    let said = super::every_row_said(&out);
+    let kept = "- it said: dev/audits/x.md: no entry | sync-with-main: closing refused";
+    assert!(said.contains(kept), "{said}");
+}
+
 mod hand_in;
 mod push_parity;
 

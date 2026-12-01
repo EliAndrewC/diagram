@@ -21,7 +21,7 @@ pub(super) fn key_of(dir: &Path) -> String {
 pub fn facts(clone: &Path, common: &Path, dir: &Path, trees: &[Tree]) -> Facts {
     let key = key_of(dir);
     // a ticked box is in `tasks.md` until the tick archives it to `tasks-done.md` (449 T142), where nearly every landed task is
-    // at `staged`, `develop`'s copy (464 T61, [`spec_text`])
+    // at `staged`, `staging`'s copy (464 T154, [`spec_text`])
     let read = |name: &str| spec_text(dir, name);
     let tasks =
         read("tasks.md") + "\n" + &crate::speckit::tasks::done_text(dir).unwrap_or_default();
@@ -110,13 +110,15 @@ pub fn filed_in(diff: &str) -> Vec<String> {
         .collect()
 }
 
-/// Where the queue reads a feature's `tasks.md` and `plan.md` at `hand-in-base` `staged` (464 T61).
-pub const DEVELOP: &str = "refs/heads/develop";
+/// Where the queue reads a feature's `tasks.md` and `plan.md` at `hand-in-base` `staged`: where the brief reads a task's line
+/// (464 T144, T154).
+pub const STAGING: &str = super::policy::on_main::STAGING;
 
-/// THE QUEUE'S READING OF A SPEC FILE (464 T61; the GM 2026-11-29, evening: "Why not file tasks in develop?"): `name` of the
-/// feature directory `dir` (`<clone>/specs/<feature>`) - at `hand-in-base` `staged` as [`DEVELOP`] holds it, since a tree starts
-/// there and the coordinator files onto `staging`, so a task is offered once it is promoted; else the clone's own file. The knob is
-/// read from the clone's switch record (no git call); "" where the file or the rev holds nothing.
+/// THE QUEUE'S READING OF A SPEC FILE: `name` of the feature directory `dir` (`<clone>/specs/<feature>`) - at `hand-in-base`
+/// `staged` as [`STAGING`] holds it, where the coordinator files (`make file-staged`) and the brief reads (464 T144); else the
+/// clone's own file. The knob is read from the clone's switch record (no git call); "" where the file or the rev holds nothing.
+/// WHY [`STAGING`] (464 T154): 464 T61 read `develop`, so a task filed onto `staging` and not yet promoted was briefable but not
+/// offered - the brief and the policy disagreed (lane-43's tier review, f77); `staging` holds every line `develop` does.
 #[must_use]
 pub fn spec_text(dir: &Path, name: &str) -> String {
     let clone = dir.parent().and_then(Path::parent).unwrap_or(dir);
@@ -128,7 +130,7 @@ pub fn spec_text(dir: &Path, name: &str) -> String {
     let feature = dir.file_name().unwrap_or_default().to_string_lossy();
     git_ok(
         clone,
-        &["show", &format!("{DEVELOP}:specs/{feature}/{name}")],
+        &["show", &format!("{STAGING}:specs/{feature}/{name}")],
     )
     .unwrap_or_default()
 }

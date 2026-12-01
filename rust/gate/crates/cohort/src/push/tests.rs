@@ -217,7 +217,7 @@ fn tree() -> l7r_shared::tempdir::Held<PathBuf> {
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     crate::write_executable(
         &root.join("scripts/gates/l7r-gate.sh"),
-        "#!/usr/bin/env bash\necho gate \"$@\" >> gate.log\n[ \"$1\" != bad ]\n",
+        "#!/usr/bin/env bash\necho gate \"$@\" >> gate.log\n[ \"$1\" = says ] && printf '%s\\n' \"$2\" \"\" \"pre-existing: not shown\" \"$3\"\n[ \"$1\" != bad ] && [ \"$1\" != says ]\n",
     );
     std::fs::write(
         root.join("scripts/ok.sh"),
@@ -288,6 +288,52 @@ fn a_run_of_every_row_says_each_refusal_and_keeps_what_passed() {
     }
     assert_eq!(cli(&words).code, 0);
 }
+
+/// 464 T152, red first: a refusing row's own last lines ride its `sync-with-main:` line under `--every`, so a later row's output
+/// cannot cut them from the landing's one 600-character tail (`land/cheap.rs`, `every_row_said`) - lane-43 read audit-register's
+/// item line, which names its file, cut so, as a row naming no change, and stopped. A row that says nothing keeps its bare line,
+/// and the push's own run (no `--every`) its shell's line.
+#[test]
+fn under_every_each_refusing_row_s_own_last_lines_ride_its_line() {
+    let root = tree();
+    let loud = Row(
+        "loud",
+        Tool::Gate,
+        &["says", "y", LOUD],
+        "loud refused",
+        false,
+        "",
+    );
+    assert!(LOUD.len() > 300);
+    let got = run_every(&tools(&root, false), &[ITEM, BAD, loud], &root, &[], true);
+    assert_eq!(got.code, 1);
+    let lines: Vec<&str> = got.stderr.lines().collect();
+    assert_eq!(lines.len(), 3, "{}", got.stderr);
+    assert_eq!(
+        lines[0],
+        "sync-with-main: says refused - it said: the long detail of the row | dev/audits/x.md: no entry"
+    );
+    assert_eq!(lines[1], "sync-with-main: no refused");
+    // a row's own lines are its last 300 characters
+    assert!(lines[2].starts_with("sync-with-main: loud refused - it said: "));
+    assert!(lines[2].ends_with(&"z".repeat(300)) && !lines[2].contains(" | "));
+    let first = run_checks(&tools(&root, false), &[ITEM], &root, &[]);
+    assert_eq!(first.stderr, "sync-with-main: says refused\n");
+}
+
+const ITEM: Row = Row(
+    "says",
+    Tool::Gate,
+    &[
+        "says",
+        "the long detail of the row",
+        "dev/audits/x.md: no entry",
+    ],
+    "says refused",
+    false,
+    "",
+);
+const LOUD: &str = "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz";
 
 #[test]
 fn the_runner_stops_at_the_first_refusal_with_the_shell_s_line() {

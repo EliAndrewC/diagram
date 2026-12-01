@@ -688,7 +688,9 @@ pub(super) fn kept_lines(out: &str) -> String {
 
 /// What `push-checks --every` said, as the first pass shows it: the rows' own output cut to its last 600 characters, then EVERY
 /// refusing row's `sync-with-main:` line whole (451 T307 part 2: one tail of the whole output, as a gate's refusal is shown, cut the
-/// earliest rows' lines where several refused - the very list `--every` exists to give).
+/// earliest rows' lines where several refused - the very list `--every` exists to give). Under `--every` each refusing row's line
+/// carries that row's own last lines (`cohort/src/push.rs`, `own_lines`; 464 T152): the 600-character tail is of every row's output
+/// together, so a later row's lines cut an earlier refusing row's own - lane-43 lost audit-register's item line naming its file.
 fn every_row_said(out: &str) -> String {
     let (rows, rest): (Vec<&str>, Vec<&str>) = splitlines(out)
         .into_iter()

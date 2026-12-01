@@ -384,7 +384,8 @@ fn run_checks(tools: &Tools, rows: &[Row], root: &Path, skips: &[String]) -> Rep
 /// The landing's word for every refusal in one run (`push-checks <root> --every`, feature 451 T307 part 2).
 const EVERY: &str = "--every";
 
-/// [`run_checks`], and with `every` the run that does not end at its first refusal: each refusing row's line, in the table's order.
+/// [`run_checks`], and with `every` the run that does not end at its first refusal: each refusing row's line, in the table's order,
+/// its own last lines on it ([`own_lines`], 464 T152).
 /// WHY: `make land`'s first pass asks the push's own table before its gate, so no row is met only at the push, and a landing is told
 /// every refusal together (451 T307: the ledger rows of 2026-11-26 refused a landing once up front and once at the push, after its gate).
 fn run_every(tools: &Tools, rows: &[Row], root: &Path, skips: &[String], every: bool) -> Reply {
@@ -419,13 +420,22 @@ fn run_every(tools: &Tools, rows: &[Row], root: &Path, skips: &[String], every: 
         runs.into_iter().map(|r| r.join().ok().flatten()).collect()
     });
     for ((row, key), out) in owed.into_iter().zip(ran) {
-        let passed = out.is_some_and(|o| {
+        let passed = out.as_ref().is_some_and(|o| {
             let _ = std::io::Write::write_all(&mut std::io::stdout(), &o.stdout);
             let _ = std::io::Write::write_all(&mut std::io::stderr(), &o.stderr);
             o.status.success()
         });
         if !passed {
-            let _ = writeln!(failed, "sync-with-main: {}", row.3);
+            let own = out
+                .as_ref()
+                .filter(|_| every)
+                .map(own_lines)
+                .unwrap_or_default();
+            if own.is_empty() {
+                let _ = writeln!(failed, "sync-with-main: {}", row.3);
+            } else {
+                let _ = writeln!(failed, "sync-with-main: {} - it said: {own}", row.3);
+            }
             if row.0 == "closing" {
                 let _ = log_write(&Entry {
                     guard: "sync-with-main",
@@ -456,6 +466,26 @@ fn run_every(tools: &Tools, rows: &[Row], root: &Path, skips: &[String], every: 
         code: i32::from(!failed.is_empty()),
         stderr: failed,
     }
+}
+
+/// The characters of a refusing row's own output kept beside its line under `--every`.
+const OWN_TAIL: usize = 300;
+
+/// A refusing row's own last lines, as the landing shows a refusal (`land/cheap.rs`, `kept_lines`): each stripped, the empty and the
+/// "pre-existing" ones dropped, joined by " | ", their last [`OWN_TAIL`] characters. WHY (464 T152): the landing kept ONE 600-character
+/// tail over every row's output, so a later row's lines cut a refusing row's own - lane-43 lost audit-register's item line, which names
+/// its file, and read the row as naming no change; only here is each row's output still its own.
+fn own_lines(out: &std::process::Output) -> String {
+    let text =
+        String::from_utf8_lossy(&out.stdout).into_owned() + &String::from_utf8_lossy(&out.stderr);
+    let kept = text
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty() && !l.contains("pre-existing"))
+        .collect::<Vec<_>>()
+        .join(" | ");
+    let skip = kept.chars().count().saturating_sub(OWN_TAIL);
+    kept.chars().skip(skip).collect()
 }
 
 fn parse_skips(rest: &[String]) -> Result<Vec<String>, String> {

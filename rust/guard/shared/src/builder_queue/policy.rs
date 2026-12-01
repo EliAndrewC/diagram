@@ -476,7 +476,8 @@ fn dir_of(clone: &Path, key: &str) -> Option<PathBuf> {
 /// The open boxes of `dir`'s tasks.md, in order: id and the rest of the line; and its plan's checklist headings, which
 /// `set_down_hooks::performance` reads.
 ///
-/// At `hand-in-base` `staged`, `develop`'s copies (464 T61, `facts::spec_text`): a task filed onto `staging` is ranked once promoted.
+/// At `hand-in-base` `staged`, `staging`'s copies (464 T154, `facts::spec_text`): a task filed onto `staging` is ranked at once, as
+/// the brief reads it.
 fn boxes(dir: &Path) -> (Vec<(String, String)>, String) {
     let read = |n: &str| super::facts::spec_text(dir, n);
     let open = read("tasks.md")
