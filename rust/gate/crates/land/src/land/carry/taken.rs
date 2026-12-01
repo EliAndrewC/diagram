@@ -184,7 +184,9 @@ pub(super) fn picked(root: &Path, sha: &str) -> Result<Option<Vec<String>>, Stri
         }
         return Ok(None);
     }
-    let kept = again(root, sha)?;
+    let mut kept = again(root, sha)?;
+    // a bare open box given its lines back before the commit, as beside a conflict (468 T05)
+    kept.extend(super::clean_boxes(root, sha, &[])?);
     if git(root, &["diff", "--cached", "--quiet"])?.0 != 0 {
         let (rc, out) = git(root, &["commit", "-q", "--no-verify", "-C", sha])?;
         if rc != 0 {

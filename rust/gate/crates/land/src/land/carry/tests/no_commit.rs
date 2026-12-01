@@ -234,6 +234,37 @@ fn a_tasks_md_git_merged_cleanly_beside_a_conflict_takes_its_boxes_lines_from_th
 }
 
 #[test]
+fn a_tasks_md_of_an_apply_git_merged_wholly_cleanly_takes_its_boxes_lines_from_the_applied_commit()
+{
+    // RED FIRST (468 T05, 2026-12-01): with no conflict at all, `resolve_all` never ran, so the clone's bare T2 stayed bare
+    let (_dir, root, builder) = trees("apply-boxes-clean");
+    commit(
+        &root,
+        "the tasks",
+        &[(TASKS_MD, &boxes(&["1", "2", "9"], &[]))],
+    );
+    git(&builder, &["merge", "-q", "--ff-only", "main"]);
+    commit(
+        &builder,
+        "T4 filed",
+        &[(TASKS_MD, &boxes(&["1", "2", "9", "4"], &[]))],
+    );
+    commit(
+        &root,
+        "T3 filed, T2 bare",
+        &[(TASKS_MD, &boxes(&["3", "1", "2", "9"], &["2"]))],
+    );
+    let (code, out, err) = applied(&root, &builder);
+    assert_eq!((code, err.as_str()), (0, ""), "{out}");
+    has(
+        &out,
+        "; resolved specs/451-x/tasks.md (a bare box's lines restored)\n",
+    );
+    let tasks = std::fs::read_to_string(root.join(TASKS_MD)).unwrap();
+    assert_eq!(tasks, boxes(&["3", "1", "2", "9", "4"], &[]));
+}
+
+#[test]
 fn a_code_conflict_is_left_in_the_tree_named_and_verified_once_resolved_by_hand() {
     let (_dir, root, builder) = trees("apply-code");
     commit(

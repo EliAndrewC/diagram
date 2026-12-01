@@ -499,7 +499,27 @@ pub(super) fn resolve_all(
         done.push(format!("{PAGE} (regenerated)"));
     }
     // a tasks.md git merged cleanly keeps its boxes' lines too
-    for path in lines(&git(root, &["diff", "--cached", "--name-only"])?.1) {
+    done.extend(clean_boxes(root, sha, unmerged)?);
+    Ok(Ok(done))
+}
+
+/// Each `specs/*/tasks.md` the picked commit `sha` changes that git merged cleanly (not one of `unmerged`), its bare open boxes given
+/// the lines HEAD or `sha` holds under them ([`boxes`]) and staged; each file so changed. Asked beside a conflict ([`resolve_all`])
+/// and after a pick with none (468 T05: [`taken::picked`] and the no-commit form's clean apply) - WHY: a pick git merged wholly
+/// cleanly was committed before any rule ran, so a box the clone lost the line of stayed bare though the builder's tree held it.
+/// The commit's own paths (`diff-tree`), never the index's (`diff --cached`): no stat of every tracked file (462 T594's pin).
+pub(super) fn clean_boxes(
+    root: &Path,
+    sha: &str,
+    unmerged: &[String],
+) -> Result<Vec<String>, String> {
+    let mut done = Vec::new();
+    let named = git(
+        root,
+        &["diff-tree", "--no-commit-id", "--name-only", "-r", sha],
+    )?
+    .1;
+    for path in lines(&named) {
         let side = |rev: &str| git(root, &["show", &format!("{rev}:{path}")]).map(|said| said.1);
         if !spec_file(&path, "tasks.md") || unmerged.contains(&path) {
             continue;
@@ -512,7 +532,7 @@ pub(super) fn resolve_all(
             done.push(format!("{path} (a bare box's lines restored)"));
         }
     }
-    Ok(Ok(done))
+    Ok(done)
 }
 
 /// The carried commit's files outside `specs/` that HEAD does not hold: neither changed since `before`, nor at the commit's content,

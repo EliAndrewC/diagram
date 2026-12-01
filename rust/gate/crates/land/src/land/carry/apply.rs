@@ -128,6 +128,9 @@ pub(crate) fn apply(root: &Path, sha: &str, stacked: bool) -> Result<Applied, St
             Err(stops) => return Ok(Applied::Conflict(left(&unmerged, &stops))),
             Ok(paths) => kept = paths,
         }
+    } else {
+        // a clean apply's bare open boxes given their lines back, as `resolve_all` gives them beside a conflict (468 T05)
+        kept = super::clean_boxes(root, &sha, &[])?;
     }
     // a task line the base already holds is not filed again (464 T134: a repair's re-apply of an ejected change)
     kept.extend(super::taken::again(root, &sha)?);

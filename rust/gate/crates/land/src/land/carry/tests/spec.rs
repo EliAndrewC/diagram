@@ -381,6 +381,42 @@ fn a_tasks_git_merged_cleanly_beside_a_conflict_keeps_its_boxes_lines_too() {
     assert_eq!(read(&root, PLAN), stubs(&["1", "4"]));
 }
 
+#[test]
+fn a_tasks_md_of_a_pick_git_merged_wholly_cleanly_keeps_its_boxes_lines_too() {
+    // RED FIRST (468 T05, 2026-12-01): before the clean pick restored its boxes, the carry exits 0 with T2 still bare - a pick with
+    // no conflict at all was committed by `taken::picked` before any rule ran, so the restoring beside a conflict never saw it. The
+    // clone's T2 lost its research line, the builder's tree holds it, and the builder files T4 after T9: git merges it cleanly
+    let (_dir, root, builder) = trees("carry-boxes-wholly-clean");
+    commit(
+        &root,
+        "the tasks",
+        &[(TASKS_MD, &boxes(&["1", "2", "9"], &[]))],
+    );
+    git(&builder, &["merge", "-q", "--ff-only", "main"]);
+    commit(
+        &builder,
+        "T4 filed",
+        &[(TASKS_MD, &boxes(&["1", "2", "9", "4"], &[]))],
+    );
+    commit(
+        &root,
+        "T3 filed, T2 bare",
+        &[(TASKS_MD, &boxes(&["3", "1", "2", "9"], &["2"]))],
+    );
+    let (code, out, err) = carried(&root, &builder);
+    assert_eq!((code, err.as_str()), (0, ""), "{out}");
+    assert_eq!(
+        read(&root, TASKS_MD),
+        boxes(&["3", "1", "2", "9", "4"], &[])
+    );
+    has(
+        &out,
+        "; resolved specs/451-x/tasks.md (a bare box's lines restored)\n",
+    );
+    // committed, nothing left staged or changed in the tree
+    assert_eq!(git(&root, &["status", "--porcelain"]), "");
+}
+
 /// A plan of the `### ` headings named, each section's body its heading's last word.
 fn headed(heads: &[&str]) -> String {
     let mut out = "# Plan\n\n".to_owned();
