@@ -219,7 +219,7 @@ fn a_running_gate_refuses_a_write_through_the_programs_own_function() {
         (py("def edit(p):\n    open(p, 'w').write('x')\nedit('l7r/x/b.py')"), "l7r/x/b.py"),
         (py("import pathlib\ndef edit(f, s):\n    pathlib.Path(f).write_text(s)\nedit('l7r/x/c.py', '/tmp/a')"), "l7r/x/c.py"),
         (py("import pathlib\ndef edit(path, old):\n    n = pathlib.Path(path)\n    n.write_text(old)\nedit(old='x', path='l7r/x/d.py')"), "l7r/x/d.py"),
-        (py("import pathlib\nR = pathlib.Path('l7r')\ndef put(path, s):\n    p = R / path\n    p.write_text(s)\nput('x/a.py', 'x')"), "l7r"),
+        (py("import pathlib\nR = pathlib.Path('l7r')\ndef put(path, s):\n    p = R / path\n    p.write_text(s)\nput('x/a.py', 'x')"), "l7r/x/a.py"),
     ] {
         let got = w.bash(&cmd);
         if !refused(&got, &format!("a shell write of {file}")) {
@@ -277,7 +277,7 @@ fn a_running_gate_lets_through_a_read_a_run_a_test_and_a_directory() {
         // window#170 and refusals#144: a directory beside a write the program computes, which can land under it
         (
             py("import pathlib\nR = pathlib.Path('l7r')\ndef put(path):\n    p = R / path\n    p.write_text('x')\nput('x/a.py')"),
-            "l7r ",
+            "l7r/x/a.py",
         ),
         (
             py("import pathlib\nfor p in pathlib.Path('l7r').rglob('*.py'):\n    p.write_text('x')"),

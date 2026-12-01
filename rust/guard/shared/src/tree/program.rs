@@ -249,7 +249,9 @@ fn tail_could(text: &str) -> bool {
 /// `found` answers false. `wanted` is asked before a literal's uses are read, so a caller's cheap test spares the scan. `placed`
 /// (gate-write's and the event log's) takes only a literal that is a path where the shell stands: `shaped`, and not `joined_on` a base
 /// the program computes - a reader failing open on a path it cannot resolve, where make-only, fail-closed, counts any literal naming a
-/// guard file - and names a literal `bound` places only where it places it, not where the shell stands too.
+/// guard file - and names a literal `bound` places only where it places it, not where the shell stands too, those placements first:
+/// a root's own literal (`R = Path('l7r')`) is a directory beside a computed write, which a caller may take, and named first it hid
+/// the file the write reaches (467 T29: window#170's `put('x/a.py')` refused as a write of `l7r`, not `l7r/x/a.py`).
 fn each(
     body: &str,
     dir: Option<&str>,
@@ -271,6 +273,16 @@ fn each(
         tested(&body, &masked, quoted)
             && (placed || reads && !*computed.get_or_init(|| writes_computed(&body)))
     };
+    // each placement `bound` makes, while `found` answers true: whether every one was handed on
+    let placements = |found: &mut dyn FnMut(String) -> bool| {
+        bound
+            .iter()
+            .map(|(_, made)| (resolve(made, base), made))
+            .all(|(at, made)| !(path(made) && wanted(&at)) || found(at))
+    };
+    if placed && !placements(found) {
+        return;
+    }
     for (start, lit) in literals(&body) {
         let at = resolve(lit, base);
         let quoted = (start - 1, start + lit.len() + 1);
@@ -305,11 +317,8 @@ fn each(
             return;
         }
     }
-    for (_, made) in bound {
-        let at = resolve(&made, base);
-        if path(&made) && wanted(&at) && !found(at) {
-            return;
-        }
+    if !placed {
+        placements(found);
     }
 }
 
