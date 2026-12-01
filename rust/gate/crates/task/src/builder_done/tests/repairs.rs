@@ -379,7 +379,7 @@ fn an_integrate_repair_whose_earlier_change_conflicts_is_handed_out_with_the_res
         "{}",
         brief.stderr
     );
-    let rest = builder_tree::tree_git_dir(&b1).join("l7r-rest");
+    let rest = builder_tree::tree_git_dir(&b1).unwrap().join("l7r-rest");
     let cmds = std::fs::read_to_string(&rest).unwrap();
     let (first, later) = if cmds.ends_with(&format!("={two}\n")) {
         ("scripts/n.py", "scripts/m.py")

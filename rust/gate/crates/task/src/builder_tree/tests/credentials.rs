@@ -22,7 +22,7 @@ fn credentials(root: &Path) {
 
 /// The tree's own copy: its text and its mode, or None where it has none.
 fn copy_of(tree: &Path) -> Option<(String, u32)> {
-    let path = tree_git_dir(tree).join(FILE);
+    let path = tree_git_dir(tree).ok()?.join(FILE);
     let mode = std::fs::metadata(&path).ok()?.permissions().mode() & 0o777;
     Some((std::fs::read_to_string(&path).ok()?, mode))
 }
@@ -34,7 +34,7 @@ fn a_cold_builder_tree_gets_the_clone_s_credential_file_mode_600() {
     let made = run(&words(&["take", "T01", "9001"]), &root, &env(&dir));
     assert_eq!(made.code, 0, "{}", made.stderr);
     let b1 = dir.join("repo-b1");
-    assert!(tree_git_dir(&b1).ends_with("worktrees/repo-b1"));
+    assert!(tree_git_dir(&b1).unwrap().ends_with("worktrees/repo-b1"));
     assert_eq!(copy_of(&b1), Some((DUMMY.to_owned(), 0o600)));
     // the note says it was copied and never what it holds
     assert!(
@@ -100,7 +100,7 @@ fn a_tree_s_own_file_is_left_as_it_stands() {
     let tree = dir.join("repo-check");
     let e = env(&dir);
     assert_eq!(run(&words(&["check"]), &root, &e).code, 0);
-    let own = tree_git_dir(&tree).join(FILE);
+    let own = tree_git_dir(&tree).unwrap().join(FILE);
     std::fs::write(&own, "https://x-access-token:another-dummy@github.com\n").unwrap();
     assert!(!crate::builder_tree::credentials::carry(
         &root.join(".git"),

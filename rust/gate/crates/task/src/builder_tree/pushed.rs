@@ -34,7 +34,11 @@ fn landed_work(p: &Pool, tree: &Tree, target: &str) -> bool {
         return false;
     }
     let dirty = !text(&git(&tree.tree, &["status", "--porcelain", "-uall"]).1).is_empty();
-    let base = std::fs::read_to_string(tree_git_dir(&tree.tree).join(BASE)).unwrap_or_default();
+    // no git directory named: no base to read, so its work cannot be told landed
+    let Ok(dir) = tree_git_dir(&tree.tree) else {
+        return false;
+    };
+    let base = std::fs::read_to_string(dir.join(BASE)).unwrap_or_default();
     // no base kept: `..HEAD`, HEAD's own range, which holds no commit
     let range = format!("{}..HEAD", base.trim());
     let commits: Vec<String> = text(&git(&tree.tree, &["rev-list", &range]).1)

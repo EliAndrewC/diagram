@@ -340,9 +340,30 @@ fn landed(p: &Pool, tree: &Tree) -> bool {
     !tree.free() && !tree.feature.is_empty() && tree.tasks.iter().all(ticked)
 }
 
-/// Where a tree keeps the commit it was last handed out at, and its pre-warm's log: its own git directory.
-pub(crate) fn tree_git_dir(tree: &Path) -> PathBuf {
-    PathBuf::from(text(&git(tree, &["rev-parse", "--absolute-git-dir"]).1))
+/// Where a tree keeps the commit it was last handed out at, and its pre-warm's log: its own git directory, as git names it (its
+/// start retried, `l7r_shared::spawn`). A git that did not start, failed or named no absolute path is the error said, never an empty
+/// path (463 T95: the empty path put `prewarm-base`, `prewarm.log` and the message-store wipe in the process's working directory).
+///
+/// # Errors
+///
+/// What git said, or why it did not start, with the tree named.
+pub(crate) fn tree_git_dir(tree: &Path) -> Result<PathBuf, String> {
+    let asked = crate::git_out(tree, &["rev-parse", "--absolute-git-dir"]).map_err(|e| {
+        format!(
+            "git did not start to name {}'s git directory: {e}",
+            tree.display()
+        )
+    })?;
+    let named = PathBuf::from(text(&asked.stdout));
+    if asked.status.success() && named.is_absolute() {
+        return Ok(named);
+    }
+    Err(format!(
+        "git could not name {}'s git directory ({}): {}",
+        tree.display(),
+        asked.status,
+        text(&asked.stderr)
+    ))
 }
 
 pub(super) const BASE: &str = "prewarm-base";
@@ -355,7 +376,11 @@ const BUILT_FROM: [&str; 4] = ["rust", ".cargo", "rust-toolchain", "rust-toolcha
 /// The commit `tree`'s build cache was last warm for - the one it was last handed out at, else `was`, its HEAD before this handout
 /// brought it on - and this handout's, `head`, kept for the next.
 fn last_handout(tree: &Path, was: &str, head: &str) -> String {
-    let at = tree_git_dir(tree).join(BASE);
+    // no git directory named: nothing kept or read, the tree's HEAD before this handout its base
+    let Ok(dir) = tree_git_dir(tree) else {
+        return was.to_owned();
+    };
+    let at = dir.join(BASE);
     let kept = std::fs::read_to_string(&at).unwrap_or_default();
     let _ = std::fs::write(&at, format!("{head}\n"));
     Some(kept.trim().to_owned())
@@ -378,7 +403,10 @@ fn prewarm(p: &Pool, tree: &Path, base: &str, env: &Env) -> String {
             base.get(..10).unwrap_or(base)
         );
     }
-    let log = tree_git_dir(tree).join(PREWARM_LOG);
+    let log = match tree_git_dir(tree) {
+        Ok(dir) => dir.join(PREWARM_LOG),
+        Err(e) => return format!("builder-tree: its pre-warm did not start ({e}) - the handout stands, and the builder's first run compiles what moved\n"),
+    };
     let started = std::fs::File::create(&log).and_then(|out| {
         Command::new(tree.join("scripts/gates/l7r-gate.sh"))
             .args(["rust", "prewarm", "--since", base])
@@ -529,7 +557,14 @@ fn take(
         }
         // the tree's store of rendered guard messages is its last holder's (451 T486): left, `make guard-messages` named wordings this
         // HEAD does not render (T485's two keys, 2026-11-27); emptied, the next `make hooks-test` here fills it from this HEAD's suites
-        let _ = std::fs::remove_dir_all(tree_git_dir(&tree).join(MESSAGES));
+        match tree_git_dir(&tree) {
+            Ok(dir) => {
+                let _ = std::fs::remove_dir_all(dir.join(MESSAGES));
+            }
+            Err(e) => {
+                let _ = writeln!(notes, "builder-tree: its store of rendered guard messages was not emptied ({e}) - make hooks-test there refills it");
+            }
+        }
         feature.clone_into(&mut trees[i].feature);
         trees[i].tasks = tasks.to_vec();
         trees[i].since.clone_from(&env.now);

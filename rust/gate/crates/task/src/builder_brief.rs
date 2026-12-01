@@ -441,8 +441,10 @@ fn repair_line(r: &Repair, tree: &Path) -> String {
             _ => "carry failed",
         };
         // the changes after the one in conflict wait in a file, one command a change (461 T102)
-        let rest = crate::builder_done::rest::path(tree);
-        let then = if rest.is_file() {
+        let rest = crate::builder_done::rest::path(tree)
+            .ok()
+            .filter(|r| r.is_file());
+        let then = if let Some(rest) = rest {
             format!(
                 ", then run each line of {} in the tree in order, each the same way",
                 rest.display()

@@ -20,19 +20,26 @@ use crate::builder_tree;
 const REST: &str = "l7r-rest";
 
 /// Where `tree`'s rest is written.
-pub(crate) fn path(tree: &Path) -> PathBuf {
-    builder_tree::tree_git_dir(tree).join(REST)
+///
+/// # Errors
+///
+/// Git could not name the tree's git directory ([`builder_tree::tree_git_dir`]).
+pub(crate) fn path(tree: &Path) -> Result<PathBuf, String> {
+    Ok(builder_tree::tree_git_dir(tree)?.join(REST))
 }
 
 /// `tree`'s rest removed, where one stands.
 pub(super) fn clear(tree: &Path) {
-    let _ = std::fs::remove_file(path(tree));
+    if let Ok(at) = path(tree) {
+        let _ = std::fs::remove_file(at);
+    }
 }
 
 /// The refusal of a hand-in from `tree` while its rest stands and a change it names is not in the tree (the module's doc):
 /// `changed`, the tree's paths against HEAD. None where no rest stands or every change is there.
 pub(super) fn unapplied(tree: &Path, changed: &[(String, String)]) -> Option<String> {
-    let at = path(tree);
+    // no git directory named: the hand-in's own ask of it (`unfit`) has refused already
+    let at = path(tree).ok()?;
     let lines = std::fs::read_to_string(&at).ok()?;
     let held = |f: &str| changed.iter().any(|(_, p)| p == f);
     for line in lines.lines().filter(|l| !l.trim().is_empty()) {
@@ -59,10 +66,16 @@ pub(super) fn write(tree: &Path, rest: &[String]) -> String {
         let _ = writeln!(all, "{}", repairs::rest_line(sha));
         all
     });
-    let at = path(tree);
-    let _ = std::fs::write(&at, lines);
     let short: Vec<&str> = rest.iter().map(|s| s.get(..10).unwrap_or(s)).collect();
     let mut said = String::new();
+    let at = match path(tree) {
+        Ok(at) => at,
+        Err(e) => {
+            let _ = writeln!(said, "builder-tree: not applied yet, and not written ({e}) - once the conflict is resolved and added, run in the tree in order:\n{lines}", );
+            return said;
+        }
+    };
+    let _ = std::fs::write(&at, lines);
     let _ = writeln!(said, "builder-tree: not applied yet, to apply stacked once the conflict is resolved and added: {} ({}) - one line a change, run in the tree in order", at.display(), short.join(" "));
     said
 }

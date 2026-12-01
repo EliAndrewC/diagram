@@ -619,7 +619,9 @@ fn a_warm_handout_empties_the_tree_s_store_of_rendered_messages() {
     let e = env(&dir);
     let b1 = dir.join("repo-b1");
     assert_eq!(run(&words(&["take", "T01", "9001-x"]), &root, &e).code, 0);
-    let store = super::tree_git_dir(&b1).join("hooks-test/messages");
+    let store = super::tree_git_dir(&b1)
+        .unwrap()
+        .join("hooks-test/messages");
     put(
         &store,
         "escalation-hooks.sh.jsonl",
@@ -944,4 +946,29 @@ fn a_git_that_did_not_start_is_never_read_as_no_repository() {
         start.to_string(),
         "git did not start (Bad address) - run it again"
     );
+}
+
+#[test]
+fn a_git_that_cannot_name_the_tree_s_git_dir_is_an_error_never_a_relative_path() {
+    // 463 T95: a failed `git rev-parse --absolute-git-dir` was read as the empty path, so the handout's `prewarm-base`, its
+    // `prewarm.log` and its message-store wipe acted relative to the process's working directory
+    let dir = l7r_gate_core::ci::fixtures::scratch("pool-git-dir-fails");
+    for tree in [dir.path().to_path_buf(), dir.path().join("gone")] {
+        let said = super::tree_git_dir(&tree).unwrap_err();
+        let want = format!(
+            "git could not name {}'s git directory (exit status: 128): fatal: ",
+            tree.display()
+        );
+        assert_eq!(said.get(..want.len()), Some(want.as_str()));
+    }
+    // a real tree's is its own, absolute
+    let (_world, root) = world("pool-git-dir-names");
+    let named = super::tree_git_dir(&root).unwrap();
+    assert_eq!(named, root.canonicalize().unwrap().join(".git"));
+    // and the handout's readers say the failure instead of acting on a relative path: the base kept is HEAD's before the handout
+    assert_eq!(
+        super::last_handout(&dir.path().join("gone"), "was", "head"),
+        "was"
+    );
+    assert!(!Path::new(super::BASE).exists());
 }

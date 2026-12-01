@@ -367,7 +367,14 @@ fn unready(p: &Pool, tree: &Path, a: &Ask, dones: &[Done], on: &[String]) -> Opt
 /// batch's fix-up never asks, 461 T155: its tasks' done commits are the batch's own, waiting on the lane).
 fn unfit(tree: &Path, a: &Ask) -> Option<String> {
     let at = tree.display();
-    let git_dir = builder_tree::tree_git_dir(tree);
+    let git_dir = match builder_tree::tree_git_dir(tree) {
+        Ok(dir) => dir,
+        Err(e) => {
+            return Some(format!(
+                "builder-done: refused - nothing done: {e}; run this again\n"
+            ))
+        }
+    };
     if let Some((marker, name)) = OPS.iter().find(|(m, _)| git_dir.join(m).exists()) {
         return Some(format!("builder-done: refused - nothing done: {at} holds an unfinished {name} ({marker}); finish or abort it there, then run this again\n"));
     }
@@ -610,7 +617,19 @@ fn sweep(tree: &Path) {
 fn commit(f: &Found, env: &Env) -> Reply {
     let tree = &f.tree;
     f.sweep();
-    let file = builder_tree::tree_git_dir(tree).join(MESSAGE);
+    let file = match builder_tree::tree_git_dir(tree) {
+        Ok(dir) => dir.join(MESSAGE),
+        Err(e) => {
+            return reply(
+                String::new(),
+                format!(
+                    "builder-done: nothing committed in {}, the tree still held: {e}\n",
+                    tree.display()
+                ),
+                1,
+            )
+        }
+    };
     let _ = std::fs::write(&file, f.message());
     git(tree, &["add", "-A"]);
     let (ok, _, why) = git(tree, &["commit", "-q", "-F", &file.to_string_lossy()]);

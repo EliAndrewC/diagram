@@ -22,8 +22,10 @@ pub(crate) fn carry(common: &Path, tree: &Path) -> bool {
     let Ok(bytes) = std::fs::read(&from) else {
         return false;
     };
-    let dir = tree_git_dir(tree);
-    if bytes.is_empty() || dir.as_os_str().is_empty() || dir == common {
+    let Ok(dir) = tree_git_dir(tree) else {
+        return false;
+    };
+    if bytes.is_empty() || dir == common {
         return false;
     }
     // create_new: a tree's own file is left as it stands, and the copy is never readable by another user, not even for a moment
