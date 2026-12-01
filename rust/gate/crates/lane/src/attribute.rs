@@ -252,6 +252,53 @@ fn canon(p: &Path) -> std::path::PathBuf {
     std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf())
 }
 
+/// A `make static` step's Phase line's step (468 T29, `scripts/gates/static-run.sh`: one line a step, written as it ends).
+pub const STATIC: &str = "static";
+
+/// Whether the event `e` lies inside `span` and ran in the tree whose canonical form is `tree` (the readers' common test).
+fn ours(e: &Value, span: (&str, &str), tree: &Path) -> bool {
+    let (t0, t1) = (
+        e["t0"].as_str().unwrap_or_default(),
+        e["t1"].as_str().unwrap_or_default(),
+    );
+    t0 >= span.0
+        && !t1.is_empty()
+        && t1 <= span.1
+        && e["clone"]
+            .as_str()
+            .is_some_and(|c| canon(Path::new(c)) == tree)
+}
+
+/// THE RED `make static` STEPS OF AN ATTEMPT SO FAR (468 T29; the GM 2026-12-01: "is it better than having them report in
+/// parallel?"): each red `static` Phase line among `events` inside `span` and in `tree`, as its kept `log` (relative to the common git
+/// directory; empty where the step kept none) and its first `findings`, in the order written. The step's printed output reaches the
+/// attempt's file only when make done shows it (at rust-only after the tests), so a reader of the running gate reads each red step's
+/// own text from here, each step its own unit of the output - [`reds`] reads the cover files and the rest in it as in the output.
+#[must_use]
+pub fn static_reds(
+    events: &[Value],
+    span: (&str, &str),
+    tree: &Path,
+) -> Vec<(String, Vec<String>)> {
+    let tree = canon(tree);
+    events
+        .iter()
+        .filter(|e| {
+            e["ev"] == "Phase" && e["step"] == STATIC && e["code"] != 0 && ours(e, span, &tree)
+        })
+        .map(|e| {
+            let findings = e["findings"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .map(str::to_owned)
+                .collect();
+            (e["log"].as_str().unwrap_or_default().to_owned(), findings)
+        })
+        .collect()
+}
+
 /// The red units of an attempt: its red Phase lines among `events`, inside `span` (`t0` and `t1` as the event log stamps them) and in
 /// `tree`, and its red suites and first-pass rows in `output`; each unit once, in the order read.
 #[must_use]
@@ -266,15 +313,7 @@ pub fn reds(events: &[Value], span: (&str, &str), tree: &Path, output: &str) -> 
     };
     for e in events {
         let step = e["step"].as_str().unwrap_or_default();
-        let (t0, t1) = (
-            e["t0"].as_str().unwrap_or_default(),
-            e["t1"].as_str().unwrap_or_default(),
-        );
-        let inside = t0 >= span.0 && !t1.is_empty() && t1 <= span.1;
-        let here = e["clone"]
-            .as_str()
-            .is_some_and(|c| canon(Path::new(c)) == tree);
-        if e["ev"] != "Phase" || !STEPS.contains(&step) || e["code"] == 0 || !inside || !here {
+        if e["ev"] != "Phase" || !STEPS.contains(&step) || e["code"] == 0 || !ours(e, span, &tree) {
             continue;
         }
         let crates: Vec<&str> = e["crates"]

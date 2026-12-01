@@ -406,11 +406,12 @@ hooks-test:     ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each
 	"$$root/tests/hooks/hookrun.sh" --orphans "$$root/tests/hooks" $$owned || fail="$$fail shard-without-its-suite"; \
 	: "THE LONGEST SUITES START FIRST (feature 449 T125): in roster order the run ended on idle-tests, 36 s started 19.6 s in; ordered by each suite's last seconds (hookrun.sh keeps them in .git/hooks-test/<suite>.s), a suite never timed first, the full run measured 52.4 s against 59.6 s (2026-11-12)"; \
 	: "THE USER-LEVEL SELF-TEST RUNS BESIDE THE SUITES (feature 449 T122): run after the fan-out it added its 3.8 s to every full run alone, against a wall of about 35 s (2026-11-17); its pass, its failure and its stamp are read after the fan-out as before"; \
+	: "EVERY SUITE'S WALL TIME BOUNDED (feature 469 T09): hookrun.sh bounds each suite at HOOKS_SUITE_TIMEOUT_S (test-sync-with-main.sh hung 77 minutes in a fixture's git push, 2026-12-01, and held the correctness tier and main); the user-level self-test, run here rather than by hookrun.sh, takes the same bound"; \
 	uh="$$HOME/.claude/hooks/test-missing-program-hook.sh"; mph=""; \
 	uk=$$(cat "$$uh" "$$HOME/.claude/hooks/missing-program-hook.sh" 2>/dev/null | sha256sum | cut -c1-16); \
 	if [ -f "$$uh" ] && [ -z "$(HOOKS_ALL)" ] && [ "$$(cat "$$gitdir/hooks-test/missing-program-hook" 2>/dev/null)" = "$$uk" ]; then skipped=$$((skipped+1)); \
 	elif [ -n "$(HOOKS_OWN)" ] && [ -f "$$uh" ]; then unpicked=$$((unpicked+1)); \
-	elif [ -f "$$uh" ]; then { bash "$$uh" > "$$work/missing-program-hook.log" 2>&1; echo $$? > "$$work/missing-program-hook.exit"; } < /dev/null & mph=$$!; fi; \
+	elif [ -f "$$uh" ]; then bound=$$("$$root/tests/hooks/hookrun.sh" --bound); { timeout -k 5 "$$bound" bash "$$uh" > "$$work/missing-program-hook.log" 2>&1; e=$$?; [ "$$e" != 124 ] || printf '\nTIMEOUT: %s timed out after %s s (HOOKS_SUITE_TIMEOUT_S)\n  fix: rerun it alone (bash %s) and find the process that waits (ps -ef --forest)\n' "$$uh" "$$bound" "$$uh" >> "$$work/missing-program-hook.log"; echo $$e > "$$work/missing-program-hook.exit"; } < /dev/null & mph=$$!; fi; \
 	if [ -s "$$work/todo" ]; then \
 	  while read -r b t sha; do k=$${t%.sh}; k=$${k##*.}; case $$k in ''|*[!0-9]*) id=$$b ;; *) id=$$b.$$k ;; esac; printf '%s %s %s %s\n' "$$(cat "$$gitdir/hooks-test/$$id.s" 2>/dev/null || echo 9999)" "$$b" "$$t" "$$sha"; done < "$$work/todo" | sort -s -k1,1 -rn | cut -d' ' -f2- > "$$work/todo.sorted" && mv "$$work/todo.sorted" "$$work/todo"; \
 	  mkdir -p "$$gitdir/hooks-test"; \
@@ -1115,6 +1116,10 @@ research-claim: ## [project] claim research questions for this clone, refused wh
 research-claims: ## [project] the live claims on research questions, and nothing else of the sheet (feature 376)   Q="0060 0246"
 	@if [ -z "$$Q" ]; then printf 'make research-claims: Q="<question numbers>" is required - e.g. make research-claims Q="0060 0246"\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" research-claims query "$$Q"
+
+research-claims-move: ## [project] the claims sheet MOVED the one way that keeps every live claim - its lock taken waiting at most 2 s (still held: a claim mid-write, refused), copied to TO by temp and rename, compared byte for byte, THEN (the registry switch) run inside the hold, the old sealed read-only; a copy there that differs refused, an equal one reused (463 T104, step 8 of the develop branch layout)   TO=<dir> [THEN="<switch command>"]
+	@if [ -z "$(TO)" ]; then printf 'make research-claims-move: TO=<dir> is required - e.g. make research-claims-move TO=/diagram/.worktrees THEN="<the registry write>"\n' >&2; exit 2; fi
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" research-claims move --to "$(TO)" $(if $(THEN),--then "$$THEN",)
 
 reserve: ## [project] reserve the next glossary, registry-entry or question number under a host-wide lock and write the file's stub - prints its path; fill it in (feature 265 FR-010: parallel queues never collide; feature 274: a write session's 11th registry key is refused; feature 303: a question's stub carries a tags marker to fill)   KIND=glossary|registry|question KEY=<term, key or heading id> [KEY_CAP_OK='<reason>']
 	@if [ -z "$$KIND" ] || [ -z "$$KEY" ]; then printf 'make reserve: KIND=glossary|registry|question KEY=<term, key or heading id> are required\n' >&2; exit 2; fi

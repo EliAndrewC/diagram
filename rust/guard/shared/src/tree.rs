@@ -28,8 +28,8 @@ pub mod written;
 pub use class::classify;
 use class::{class_under, TREE_DIRS};
 use python::{
-    carry_heredocs, program_of, program_reads, python_c, stdin_program, Program, Stdin,
-    HEREDOC_WORD, PYTHON,
+    carry_heredocs, heredoc_written, program_of, program_reads, python_c, script_program,
+    stdin_program, Judge, Program, Stdin, HEREDOC_WORD, PYTHON,
 };
 use quoted::{blanked, quotes_to_paths, strip_quote_chars, unheld};
 use redirect::{no_file_out, redirects};
@@ -678,19 +678,27 @@ pub struct Walk {
 /// style's D11 holds a program heredoc's writes unknowable, its case table pinning that one beside a `/tmp` log is left alone.
 #[must_use]
 pub fn walk(cmd: &str, start: Option<&str>, main: &str, home: &str) -> Walk {
-    walk_in(cmd, start, main, home, false)
+    walk_in(cmd, start, main, home, Judge::Plain)
 }
 
 /// The walk as the tree guards judge it (main-tree, gm-tree; 451 T42): a Python program run from stdin whose body can write is a
 /// write where the shell stands.
 #[must_use]
 pub fn walk_judged(cmd: &str, start: Option<&str>, main: &str, home: &str) -> Walk {
-    walk_in(cmd, start, main, home, true)
+    walk_in(cmd, start, main, home, Judge::Stdin)
+}
+
+/// The judged walk with a program run from a script file (`python3 <path>.py`) read as one run from stdin is (467 T02, found by 451
+/// T33): its text the command's own `cat > <path> <<EOF` before the run, else the file at the call; make-only and gate-write's
+/// shell-write check read it, the other guards' walks unchanged.
+#[must_use]
+pub fn walk_scripts(cmd: &str, start: Option<&str>, main: &str, home: &str) -> Walk {
+    walk_in(cmd, start, main, home, Judge::Scripts)
 }
 
 /// The walk of each binding of the command's variables (`bind::bound_texts`), their writes together: a command judged by every
 /// value its names take, a write landing in several places in each (451 T79's second round).
-fn walk_in(cmd: &str, start: Option<&str>, main: &str, home: &str, stdin_writes: bool) -> Walk {
+fn walk_in(cmd: &str, start: Option<&str>, main: &str, home: &str, judge: Judge) -> Walk {
     let mut programs = Vec::new();
     let carried = carry_heredocs(cmd, &mut programs);
     let mut texts = bind::bound_texts(&carried).into_iter().peekable();
@@ -702,17 +710,7 @@ fn walk_in(cmd: &str, start: Option<&str>, main: &str, home: &str, stdin_writes:
         Vec::new()
     };
     let first = texts.next().unwrap_or_default();
-    let walk_of = |text: &str| {
-        walk_text(
-            text,
-            programs.clone(),
-            &shown,
-            start,
-            main,
-            home,
-            stdin_writes,
-        )
-    };
+    let walk_of = |text: &str| walk_text(text, programs.clone(), &shown, start, main, home, judge);
     let mut walk = walk_of(&first);
     for text in texts {
         let more = walk_of(&text);
@@ -822,7 +820,7 @@ fn walk_text(
     start: Option<&str>,
     main: &str,
     home: &str,
-    stdin_writes: bool,
+    judge: Judge,
 ) -> Walk {
     let mut env = env_from(carried, start, home);
     let (text, programs) = sanitize(carried, programs);
@@ -838,6 +836,7 @@ fn walk_text(
     let mut hint = classify(eff.as_deref(), main); // where the shell was last KNOWN to be (spec D6)
     let (mut stack, mut targets, mut cd_into_main) = (Vec::new(), Vec::new(), false);
     let (mut prev, mut unread) = (None::<String>, false);
+    let mut written: Vec<(String, Program)> = Vec::new(); // the scripts the command's own heredocs write (467 T02)
     for piece in pieces {
         let (seg, piped) = match piece {
             // a substitution's segments are no upstream of its word's command: the segment before it is (451 T79)
@@ -898,16 +897,19 @@ fn walk_text(
         // the shell stands; a read is no target, as no stdin program was before; one the walk cannot read keeps every `-c`
         // read of the command D5's write (T31's stdin rule, now for that case alone), since that write was what refused
         // parse#72's and window#61's heredoc writers before their bodies were judged
-        match stdin_program(
-            &toks,
-            upstream.as_deref(),
-            &programs,
-            &env,
-            home,
-            eff.as_deref(),
-        ) {
+        let at = eff.as_deref();
+        let stdin = stdin_program(&toks, upstream.as_deref(), &programs, &env, home, at);
+        // 467 T02: and, for make-only and gate-write, one run from a script file the same way, an unread script failing open
+        let stdin = match stdin {
+            Stdin::None if judge == Judge::Scripts => {
+                written.extend(heredoc_written(&seg, &toks, &programs, &env, (home, at)));
+                script_program(&toks, &written, &env, home, at)
+            }
+            s => s,
+        };
+        match stdin {
             Stdin::Unread => unread = true,
-            Stdin::Program(q, body) if stdin_writes && !py_c::reads(&body, q, eff.as_deref()) => {
+            Stdin::Program(q, body) if judge != Judge::Plain && !py_c::reads(&body, q, at) => {
                 writes.insert(0, (eff.clone(), "shell", Known::Shell));
                 program = Some(body);
             }

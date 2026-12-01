@@ -4,7 +4,9 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::{attribute, drop_own_review_row, reds, refusal, Change, Kind, Red, Refusal, Verdict};
+use super::{
+    attribute, drop_own_review_row, reds, refusal, static_reds, Change, Kind, Red, Refusal, Verdict,
+};
 
 const SPAN: (&str, &str) = ("2026-11-28T03:00:00.000Z", "2026-11-28T03:10:00.000Z");
 
@@ -770,4 +772,37 @@ fn a_refusal_a_filing_answers_holds_its_change_with_the_commands_named() {
         "claims-gate.sh refuses on a finding no check in flight can cure",
     );
     assert!(matches!(refusal(&read(&cure), &batch), Refusal::Named(n) if n[0].1.len() == 2));
+}
+
+#[test]
+fn a_red_static_step_s_kept_log_and_findings_are_read_in_span_and_tree_and_a_green_or_another_s_is_not(
+) {
+    let (a, b) = ("2026-11-28T03:01:00.000Z", "2026-11-28T03:02:00.000Z");
+    let line = |code: i32, t0: &str, clone: &str, log: &str| {
+        json!({"ev": "Phase", "src": "static", "step": "static", "name": "rust cover", "t0": t0, "t1": b, "code": code,
+            "clone": clone, "log": log, "findings": ["x.rs - lines no test reaches: 3"]})
+    };
+    let events = [
+        line(1, a, "/lane", "l7r-static-failed/one.log"),
+        line(0, a, "/lane", ""),
+        line(1, a, "/other", "l7r-static-failed/two.log"),
+        line(
+            1,
+            "2026-11-28T02:59:00.000Z",
+            "/lane",
+            "l7r-static-failed/three.log",
+        ),
+        phase("lint", 101, a, b, "/lane", &["lib"]),
+        json!({"ev": "Phase", "step": "static", "t0": a, "t1": b, "code": 2, "clone": "/lane"}),
+    ];
+    assert_eq!(
+        static_reds(&events, SPAN, Path::new("/lane")),
+        [
+            (
+                "l7r-static-failed/one.log".to_owned(),
+                vec!["x.rs - lines no test reaches: 3".to_owned()]
+            ),
+            (String::new(), vec![]),
+        ]
+    );
 }

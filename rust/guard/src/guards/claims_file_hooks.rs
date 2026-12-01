@@ -93,9 +93,10 @@ Ask and claim through the tool - it prints only the claims on your questions, an
 make research-claims Q=\"0060 0246\"                        who holds these questions now\n  \
 make research-claim Q=\"0060 0246\" FEATURE=<n>             claim them (refused if another session holds one)\n  \
 make research-claim Q=\"0060 0246\" FEATURE=<n> STATUS=done  release them when the work is done\n  \
-make research-claim Q=0060 FEATURE=<n> RELEASE=<owner> WHY=\"<why it is stale>\"   free a stale claim\n\n\
+make research-claim Q=0060 FEATURE=<n> RELEASE=<owner> WHY=\"<why it is stale>\"   free a stale claim\n  \
+make research-claims-move TO=<dir> THEN=\"<switch>\"    move it (a layout cutover): under its lock, compared, the old sealed\n\n\
 The GM, 2026-10-10: any time a process requires editing a potentially large file, it uses tooling to edit it.\n\
-There is no escape variable: the tool reads every old line and releases any claim, so nothing needs the file.\n"
+There is no escape variable: the tool reads every old line, releases any claim and moves the sheet, so nothing needs the file.\n"
     ))]
 }
 

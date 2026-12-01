@@ -495,7 +495,7 @@ fn every_list_growing_message_at_its_worst_case_is_within_its_budget() {
         .map(|i| format!("rust/gate/crates/crate_{i:02}"))
         .collect();
     let said = super::worst::worst(&crates, &d);
-    assert_eq!(said.len(), 9);
+    assert_eq!(said.len(), 10);
     for (m, keyed) in &said {
         let budget = if m.kind == "notice" {
             NOTICE_BUDGET
@@ -593,7 +593,7 @@ fn the_worst_cases_are_checked_in_the_tree_holding_the_record() {
     assert_eq!(first.code, 1);
     assert!(
         first.stderr.contains("make crate-checks CRATE=\"rust/x\"")
-            && first.stderr.contains("9 of 9 wordings"),
+            && first.stderr.contains("10 of 10 wordings"),
         "{}",
         first.stderr
     );

@@ -163,5 +163,29 @@ check "an owned shard is not named" 'case $out in *test-fx.1.sh*) false ;; *) tr
 run --orphans "$S" test-fx.sh test-whole.sh test-lone.sh > /dev/null; code=$?
 check "every shard owned passes" '[ "$code" = 0 ]'
 
+# feature 469 T09: A SUITE'S WALL TIME IS BOUNDED (HOOKS_SUITE_TIMEOUT_S). test-sync-with-main.sh hung 77 minutes in a fixture's git push
+# (2026-12-01, check-554) and held the correctness tier and main; a suite past the bound is failed by name, "timed out after N s", and
+# its whole process tree killed - here a fixture that sleeps forever, its child and grandchild too, the grandchild deaf to TERM
+T9="$D/bound"; mkdir -p "$T9/w" "$T9/g" "$T9/tmp"
+cp "$(dirname "$P")/hookrun.sh" "$T9/"
+printf '#!/bin/sh\nsh -c '"'"'trap "" TERM; sleep 86401 & echo $! > "%s/grand.pid"; wait'"'"' &\necho $! > "%s/child.pid"\nwhile :; do sleep 86400; done\n' "$T9" "$T9" > "$T9/hang.sh"
+chmod +x "$T9/hang.sh"
+s0=$SECONDS
+HOOKS_SUITE_TIMEOUT_S=1 env -u HOOKS_SHIM TMPDIR="$T9/tmp" timeout -k 2 30 bash "$T9/hookrun.sh" --swept "$T9/w" "$T9/g" hang hang.sh sha
+took=$((SECONDS - s0))
+check "a hung suite is stopped at its bound, not held" '[ "$took" -lt 20 ]'
+check "a hung suite fails" '[ "$(cat "$T9/w/hang.rc" 2>/dev/null)" = FAIL ]'
+check "its log names the suite and the bound" 'grep -q "TIMEOUT: hang.sh timed out after 1 s" "$T9/w/hang.log" && grep -q "fix: " "$T9/w/hang.log"'
+check "its exit in the span is the timeout's" 'read -r _ _ c < "$T9/w/hang.span" && [ "$c" = 124 ]'
+alive() { local f; for f in "$T9/child.pid" "$T9/grand.pid"; do [ -s "$f" ] && kill -0 "$(cat "$f")" 2>/dev/null && return 0; done; return 1; }
+for _ in $(seq 40); do alive || break; timeout 0.1 tail -f /dev/null; done
+check "its whole process tree is killed, a TERM-deaf grandchild too" '! alive'
+for f in "$T9/child.pid" "$T9/grand.pid"; do [ -s "$f" ] && kill -KILL "$(cat "$f")" 2>/dev/null; done
+pkill -KILL -f "sleep 8640[01]$" 2>/dev/null
+check "a bound that is no count keeps the default" 'b=$(HOOKS_SUITE_TIMEOUT_S=x bash "$T9/hookrun.sh" --bound) && case $b in "" | *[!0-9]*) false ;; esac && [ "$(HOOKS_SUITE_TIMEOUT_S=x bash "$T9/hookrun.sh" --bound)" = "$(env -u HOOKS_SUITE_TIMEOUT_S bash "$T9/hookrun.sh" --bound)" ] && [ "$(HOOKS_SUITE_TIMEOUT_S=0 bash "$T9/hookrun.sh" --bound)" != 0 ]'
+cp "$H/ok.sh" "$T9/ok.sh"; HOOKS_SUITE_TIMEOUT_S=30 env -u HOOKS_SHIM TMPDIR="$T9/tmp" bash "$T9/hookrun.sh" --swept "$T9/w" "$T9/g" ok ok.sh sha
+check "a green suite under the bound stays green" '[ "$(cat "$T9/w/ok.rc")" = ok ] && ! grep -q TIMEOUT "$T9/w/ok.log"'
+check "make hooks-test bounds its user-level self-test too" 'grep -q "timeout -k [0-9]* \"\$\$bound\" bash \"\$\$uh\"" "$(dirname "$P")/../../Makefile"'
+
 echo "parts.2: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

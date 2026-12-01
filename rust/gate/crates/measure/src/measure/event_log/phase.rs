@@ -7,7 +7,7 @@
 //! (`make task-time`, 451 T243).
 //!
 //! ```text
-//! l7r-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...
+//! l7r-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] [--finding <line>]... <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...
 //! ```
 //!
 //! `t0` and `t1` are UTC seconds since the epoch (`date +%s.%N`, bash's `$EPOCHREALTIME`); `--make` defaults to the outermost make above
@@ -18,6 +18,8 @@
 //! `--nested` marks each line `"nested": true` (461 T219): a launcher's tool build under a holder's slot mark (`build-slot.sh`), a
 //! test that ran a tree's launcher, whose span its holder's own step already holds - so a reader ties it inside that step and never
 //! counts it loose beside it (`where_time::columns::ran::tie`).
+//! `--finding` (repeated) puts its lines on each line of the call as `findings`, in order (468 T29: a red `make static` step's first
+//! findings, `scripts/gates/static-run.sh`, one call a step); a call without one writes no `findings`.
 
 use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -30,7 +32,7 @@ use super::super::reply;
 use crate::Reply;
 
 /// The usage.
-pub const USAGE: &str = "usage: l7r-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...\n";
+pub const USAGE: &str = "usage: l7r-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] [--finding <line>]... <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...\n";
 
 /// A span read: its step, start, end, exit code, name and kept log.
 type Span = (String, SystemTime, SystemTime, i32, String, String);
@@ -56,11 +58,19 @@ pub fn cli(args: &[String], env: &Reader) -> Reply {
     let (mut root, mut src, mut make, mut feature, mut task, mut spans) =
         (None, None, None, None, None, Vec::new());
     let mut nested = false;
+    let mut findings: Vec<Value> = Vec::new();
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let slot = match a.as_str() {
             "--nested" => {
                 nested = true;
+                continue;
+            }
+            "--finding" => {
+                let Some(line) = it.next() else {
+                    return reply(String::new(), USAGE.to_owned(), 2);
+                };
+                findings.push(Value::from(line.as_str()));
                 continue;
             }
             "--root" => &mut root,
@@ -102,6 +112,9 @@ pub fn cli(args: &[String], env: &Reader) -> Reply {
         }
         if nested {
             row.insert("nested".into(), Value::Bool(true));
+        }
+        if !findings.is_empty() {
+            row.insert("findings".into(), Value::Array(findings.clone()));
         }
         let _ = append_row_with(root, feature.as_deref(), row, env);
     }

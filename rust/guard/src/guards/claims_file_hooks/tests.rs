@@ -56,6 +56,10 @@ fn a_bash_command_that_touches_the_file_is_a_hit_and_a_mention_is_not() {
     assert_eq!(bash("grep -rn RESEARCH-CLAIMS.md docs"), None);
     assert_eq!(bash("grep -c"), None);
     assert_eq!(bash("make research-claims Q=1"), None);
+    assert_eq!(
+        bash("make research-claims-move TO=/diagram/.worktrees"),
+        None
+    );
     assert_eq!(bash("echo RESEARCH-CLAIMS"), None);
 }
 
@@ -65,7 +69,7 @@ fn the_refusal_names_the_tools_and_nothing_else_is_read() {
     let e = event("Read", &json!({"file_path": F}));
     let got = decide(&e, &Session::from_input(&e.input));
     assert!(
-        matches!(&got[..], [Answer::Refuse(t)] if t.contains("not opened by hand (Read)") && t.contains("make research-claim Q="))
+        matches!(&got[..], [Answer::Refuse(t)] if t.contains("not opened by hand (Read)") && t.contains("make research-claim Q=") && t.contains("make research-claims-move TO=<dir>"))
     );
     let other = event("Read", &json!({"file_path": "x"}));
     assert!(decide(&other, &Session::from_input(&other.input)).is_empty());

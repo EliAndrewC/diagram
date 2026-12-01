@@ -85,6 +85,18 @@ expect_allow 'git diff -- dirty.py'
 expect_allow 'grep -n "git checkout -- ways.py" docs/iteration-loop.md'
 expect_allow 'git checkout -- dirty.py   # DISCARD_OK reverting the experiment on purpose'
 
+# --- 467 T05: a worktree removal deletes the tree's modified AND untracked files (found 2026-11-21: a forced removal of
+# /tmp/t114/wt, holding changed and new files, ran with no DISCARD_OK asked). Real worktrees under the new layout's .worktrees/.
+printf '.worktrees/\n' > "$TMP/.git/info/exclude"
+for n in held clean; do git -C "$TMP" worktree add -q --detach ".worktrees/$n"; done
+printf 'probe\n' > "$TMP/.worktrees/held/probe.rs"
+expect_block 'git worktree remove --force .worktrees/held'
+expect_block 'git worktree remove .worktrees/held'
+expect_block "git -C $TMP worktree remove -f -f $TMP/.worktrees/held"
+expect_allow 'git worktree remove --force .worktrees/clean'
+expect_allow 'git worktree remove --force .worktrees/held   # DISCARD_OK the probe is copied out already'
+expect_allow 'git worktree list'
+
 # --- allowed: wrong mode, or no command at all
 printf '{"tool_input":{"command":"git checkout -- dirty.py"}}' | (cd "$TMP" && "$HOOK" posttool >/dev/null 2>&1)
 [ $? -eq 0 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: posttool mode should be a no-op"; }

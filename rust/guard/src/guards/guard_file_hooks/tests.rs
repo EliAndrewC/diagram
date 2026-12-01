@@ -398,3 +398,38 @@ fn a_worktree_in_scratch_of_a_project_repository_is_held() {
     let got: Vec<bool> = files.iter().map(|f| super::held(&p(&s, f))).collect();
     assert_eq!(got, [true, true, true, true, false, false], "{files:?}");
 }
+
+/// 467 T04 (found 2026-11-21, T51's builder): a guard file's name in no repository - a scratch copy, or a place no repository
+/// holds - is refused its permit with the reason, and nothing is written: the grant joined git's empty `--absolute-git-dir` onto the
+/// store's name, so the permit landed as a stray `l7r-guard-permits.jsonl` in the shell's directory, where no reader looks.
+#[test]
+fn a_guard_file_in_no_repository_is_refused_its_permit_and_nothing_is_written() {
+    let place = crate::shared::tempdir::TempDir::new("guard-gf-norepo");
+    let s = place.canonicalize().unwrap();
+    crate::shared::env::set("TMPDIR", std::env::temp_dir());
+    let copy = s.join("rust/guard/src/guards/make_only_hooks/script.rs");
+    std::fs::create_dir_all(copy.parent().unwrap()).unwrap();
+    std::fs::write(&copy, "").unwrap();
+    let stray = std::env::current_dir()
+        .unwrap()
+        .join("l7r-guard-permits.jsonl");
+    let grant = |file: &str| {
+        super::cli(&[
+            "grant".to_owned(),
+            file.to_owned(),
+            "a reason for the copy".to_owned(),
+        ])
+    };
+    let scratch = grant(copy.to_str().unwrap());
+    let nowhere = grant("/no-repository-t04/scripts/hooks/x-hooks.sh");
+    let wrote = stray.exists();
+    let _ = std::fs::remove_file(&stray);
+    assert!(!wrote, "a permit was written to {}", stray.display());
+    let (a, b) = (&scratch.stderr, &nowhere.stderr);
+    assert_eq!((scratch.code, nowhere.code), (2, 2), "{a} {b}");
+    let told = a.contains("in no repository") && a.contains("need no permit");
+    assert!(told, "{a}");
+    let told = b.contains("in no repository") && b.contains("GUARD_EDIT_OK");
+    assert!(told, "{b}");
+    assert!(!s.join("l7r-guard-permits.jsonl").exists());
+}

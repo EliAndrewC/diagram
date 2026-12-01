@@ -25,12 +25,20 @@ fixture() {
   cat > "$d/scripts/gates/l7r-gate.sh" <<'EOF'
 #!/usr/bin/env bash
 d=$(dirname "$0"); [ "$1" = log ] && { echo "$*" >> "$d/usage"; exit 0; }
+[ "$1" = measure ] && { echo "$*" >> "$d/phases"; exit 0; }
 echo "$*" >> "$d/calls"
 case "$*" in "rust lint"*) touch "$d/lint.started" ;; "rust cover"*) touch "$d/cover.started" ;; esac
 if [ -n "${STUB_PAIR:-}" ]; then
   case "$*" in
     "rust lint"*) for _ in $(seq 1 100); do [ -e "$d/cover.started" ] && break; sleep 0.05; done; [ -e "$d/cover.started" ] || { echo "lint ran alone"; exit 3; } ;;
     "rust cover"*) for _ in $(seq 1 100); do [ -e "$d/lint.started" ] && break; sleep 0.05; done; [ -e "$d/lint.started" ] || { echo "cover ran alone"; exit 3; } ;;
+  esac
+fi
+# STUB_SEE_LINT: coverage runs until lint's own Phase line is written, so a line written only at the run's end is caught
+if [ -n "${STUB_SEE_LINT:-}" ]; then
+  case "$*" in
+    "rust cover"*) for _ in $(seq 1 100); do grep -q ':rust lint:' "$d/phases" 2>/dev/null && break; sleep 0.05; done
+      grep -q ':rust lint:' "$d/phases" 2>/dev/null || { echo "rust-checks: cover saw no lint line while it ran"; exit 3; } ;;
   esac
 fi
 while IFS= read -r w; do
@@ -79,6 +87,26 @@ fixture "$T/d"
 out=$(cd "$T/d" && STUB_RED='check conflict --tracked' make --no-print-directory static LINT_OWN=origin/main 2>&1); rc=$?
 grep -qx 'rust lint --own origin/main' "$T/d/scripts/gates/calls" && ok "lint --own origin/main" || no "lint --own origin/main" "$(grep lint "$T/d/scripts/gates/calls")"
 seen out -q 'static FAILED: 1 of 17 steps red - check conflict --tracked' && ok "a non-Rust red named" || no "a non-Rust red named" "$(tail -2 <<< "$out")"
+
+echo "== 5. each step writes its own Phase line the moment it ends: a red's kept log and first findings, while coverage still runs =="
+fixture "$T/e"
+out=$(cd "$T/e" && STUB_SEE_LINT=1 STUB_RED='rust lint' make --no-print-directory static 2>&1); rc=$?
+seen out -q 'cover saw no lint line' && no "lint's line written while coverage ran" "$(grep -E 'saw no' <<< "$out")" \
+  || ok "lint's line written while coverage ran"
+seen out -q 'static FAILED: 1 of 17 steps red - rust lint' && ok "only lint red" || no "only lint red" "$(tail -2 <<< "$out")"
+P="$T/e/scripts/gates/phases"
+n=$(grep -c 'event-log phase' "$P" 2>/dev/null || echo 0)
+[ "$n" = 17 ] && ok "one Phase line a step" || no "one Phase line a step" "($n)"
+line=$(grep ':rust lint:' "$P" 2>/dev/null)
+grep -Eq -- "--root $T/e --src static .*static:[0-9.]+:[0-9.]+:1:rust lint:l7r-static-failed/[^ ]+-4-p[0-9]+\.log$" <<< "$line" \
+  && ok "the red line: step, span, code, name, kept log" || no "the red line: step, span, code, name, kept log" "$line"
+grep -q -- '--finding rust-checks: rust lint FAILED on rust/stub' <<< "$line" && ok "the red line's first finding" || no "the red line's first finding" "$line"
+kept=$(sed -n 's/.*:rust lint:\(l7r-static-failed\/[^ ]*\)$/\1/p' <<< "$line")
+[ -n "$kept" ] && grep -q 'rust lint FAILED on rust/stub' "$T/e/.git/$kept" 2>/dev/null \
+  && ok "the kept log holds the step's output, in the common git directory" || no "the kept log holds the step's output" "$kept"
+green=$(grep ':rust dead:' "$P" 2>/dev/null)
+grep -Eq ':0:rust dead:$' <<< "$green" && ! grep -q -- '--finding' <<< "$green" && ok "a green line: code 0, no log, no findings" \
+  || no "a green line: code 0, no log, no findings" "$green"
 
 echo
 echo "static-run: $PASS passed, $FAIL failed"

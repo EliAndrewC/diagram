@@ -468,6 +468,11 @@ pub(super) fn run(
         Err(refusal) => return refusal,
     };
     stepped(&f, "found", began, 0);
+    // a make task-add still running in the tree: its text set aside for the whole run, named, and put back at its end (468 T36)
+    let aside = match l7r_gate_task::task_add::in_flight::left_out(f.tree()) {
+        Ok(aside) => aside,
+        Err(why) => return said(format!("hand-in: refused - nothing done: {why}\n"), 2),
+    };
     // a batch's fix-up is no hand-in of the queue: one commit moved onto the batch's ref, the first pass asked of it (461 T155, `fixup.rs`)
     let done = if fixup::is(&f) {
         fixup::handed(&f, first)
@@ -477,7 +482,14 @@ pub(super) fn run(
     } else {
         handed(&f, base, first)
     };
-    let done = done.unwrap_or_else(|why| said(format!("hand-in: {why}\n"), 2));
+    let mut done = done.unwrap_or_else(|why| said(format!("hand-in: {why}\n"), 2));
+    let told = aside.said();
+    drop(aside);
+    if done.code == 0 {
+        done.stdout.insert_str(0, &told);
+    } else {
+        done.stderr.insert_str(0, &told);
+    }
     stepped(&f, "end", began, done.code);
     done
 }

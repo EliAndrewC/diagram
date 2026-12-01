@@ -19,7 +19,7 @@ use crate::shared::make::{POS, PY};
 use crate::shared::session::Session;
 use crate::shared::shape::{quoted_spans, strip_heredocs, strip_quotes};
 use crate::shared::state::field;
-use crate::shared::tree::{walk_judged, Target, Walk};
+use crate::shared::tree::{walk_scripts, Target, Walk};
 
 pub(crate) mod interp;
 
@@ -239,6 +239,16 @@ pub(crate) fn classify(cmd: &str) -> String {
     classify_at(cmd, "/")
 }
 
+/// Whether a Python program the command runs that writes - from a script file among them - names a guard file in its text
+/// (`names`), so a command naming none in its own text is still judged (467 T02).
+fn script_names(cmd: &str, here: &str, names: &dyn Fn(&str) -> bool) -> bool {
+    let home = std::env::var("HOME").unwrap_or_default();
+    walk_scripts(cmd, Some(here), "", &home)
+        .targets
+        .iter()
+        .any(|t| t.program.as_deref().is_some_and(names))
+}
+
 /// What the shell walk makes of a command's writes - a redirect, `sed -i`, `perl -i`, `tee`, `cp`, `mv`, `install`, through its own
 /// `cd`s - judged by THE guard file list (`guard_file_hooks::held`): (a write lands on a guard file, a write named like one lands
 /// on a file that is not one, the programs whose guard files' names all land in scratch). The walk reads a command at its head, so the
@@ -247,8 +257,9 @@ pub(crate) fn classify(cmd: &str) -> String {
 /// scratch (451 T87) - and the third what the Python patterns no longer read.
 fn walked_write(cmd: &str, here: &str) -> (bool, bool, Vec<String>) {
     let home = std::env::var("HOME").unwrap_or_default();
-    // the judged walk (451 T33): a Python program run from stdin that writes is a write where the shell stands, as a `-c` one is
-    let Walk { targets, .. } = walk_judged(cmd, Some(here), "", &home);
+    // the judged walk (451 T33): a Python program run from stdin that writes is a write where the shell stands, as a `-c` one is,
+    // and one run from a script file too (467 T02)
+    let Walk { targets, .. } = walk_scripts(cmd, Some(here), "", &home);
     let text_tool = |seg: &str| {
         let head = seg.split_whitespace().next().unwrap_or_default();
         seg.contains('>') || !NOT_TEXT.contains(&head.rsplit('/').next().unwrap_or(head))
@@ -448,11 +459,15 @@ pub(crate) fn classify_at(cmd: &str, here: &str) -> String {
 /// writes through an interpreter - a shell's body judged as a command, another's by the files it names - and a `for` loop's
 /// variable read once per word, `depth` deep.
 fn guard_write(cmd: &str, here: &str, depth: usize) -> bool {
-    if !GUARD_NAMES
-        .iter()
-        .chain(&SOURCE_NAMES)
-        .any(|n| cmd.contains(n))
-    {
+    let names = |text: &str| {
+        GUARD_NAMES
+            .iter()
+            .chain(&SOURCE_NAMES)
+            .any(|n| text.contains(n))
+    };
+    // a script file's text names its guard files, not the command (467 T02): a Python command is walked for it, only when the
+    // command itself names none
+    if !names(cmd) && !(cmd.contains("python") && script_names(cmd, here, &names)) {
         return false;
     }
     let (c, raw) = (

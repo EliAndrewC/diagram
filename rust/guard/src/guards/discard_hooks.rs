@@ -2,7 +2,9 @@
 //! UNCOMMITTED WORK DOES NOT RUN UNANNOUNCED. A session typed `git checkout -- ways.py` into a command as a NOTE, and the shell ran it:
 //! the task's working diff was gone (GM 2026-08-27). Only a checkout or restore whose target is a PATH, and only a path git says is
 //! actually modified; a clean file, a branch switch and a `--staged`-only restore pass. While `MERGE_HEAD` exists `--ours`/`--theirs` is
-//! conflict resolution, not a discard (the GM's ruling, feature 165). `DISCARD_OK` with a reason is the escape.
+//! conflict resolution, not a discard (the GM's ruling, feature 165). A `git worktree remove` of a tree holding modified or untracked
+//! files is refused too, forced or not (467 T05); a clean tree, or one holding only ignored files, passes. `DISCARD_OK` with a reason
+//! is the escape.
 
 use std::path::Path;
 use std::time::Duration;
@@ -39,13 +41,11 @@ fn in_merge(repo: &str) -> bool {
     !gitdir.is_empty() && Path::new(repo).join(gitdir).join("MERGE_HEAD").exists()
 }
 
-/// The paths this one git invocation would overwrite in the worktree, with the tree it names.
-fn targets(piece: &str, cwd: &str) -> Vec<(String, String)> {
+/// One piece's git invocation: the tree it runs in (`-C`, else `cwd`) and its subcommand with that subcommand's arguments.
+fn invocation(piece: &str, cwd: &str) -> Option<(String, Vec<String>)> {
     let toks =
         shlex(piece).unwrap_or_else(|| piece.split_whitespace().map(str::to_owned).collect());
-    let Some(g) = toks.iter().position(|t| names(t, "git")) else {
-        return Vec::new();
-    };
+    let g = toks.iter().position(|t| names(t, "git"))?;
     let mut rest = &toks[g + 1..];
     let mut repo = cwd.to_owned();
     while rest.len() >= 2 && (rest[0] == "-C" || rest[0] == "-c") {
@@ -54,9 +54,50 @@ fn targets(piece: &str, cwd: &str) -> Vec<(String, String)> {
         }
         rest = &rest[2..];
     }
-    let Some((sub, args)) = rest.split_first() else {
+    (!rest.is_empty()).then(|| (repo, rest.to_vec()))
+}
+
+/// 467 T05: the worktree a `git worktree remove [--force] <tree>` deletes, as git resolves it (against `-C` or the cwd). Forced, git
+/// deletes its modified and untracked files with it and keeps no copy; unforced, git refuses a tree that holds them, so the guard
+/// refuses both alike and the removal of an unclean tree never runs unannounced (found 2026-11-21: `/tmp/t114/wt`, removed forced).
+fn removed_tree(repo: &str, sub: &str, args: &[String]) -> Option<String> {
+    if sub != "worktree" || args.first().map(String::as_str) != Some("remove") {
+        return None;
+    }
+    let tree = args[1..].iter().find(|a| !a.starts_with('-'))?;
+    Some(Path::new(repo).join(tree).to_string_lossy().into_owned())
+}
+
+/// The uncommitted files - modified, staged or untracked; ignored ones (a build cache) are not work - of the worktree at `tree`, each
+/// named under the tree. Nothing when `tree` is no worktree's top (gone, or a plain directory git would refuse to remove).
+fn tree_dirt(tree: &str) -> Vec<String> {
+    let top = ask(
+        Path::new("."),
+        "git",
+        &["-C", tree, "rev-parse", "--show-toplevel"],
+        "",
+    )
+    .out;
+    let same = |p: &str| std::fs::canonicalize(p).ok();
+    if top.is_empty() || same(top.trim()) != same(tree) {
         return Vec::new();
-    };
+    }
+    let said = ask_within(
+        Path::new("."),
+        "git",
+        &["-C", tree, "status", "--porcelain"],
+        Duration::from_secs(5),
+    );
+    said.out
+        .lines()
+        .filter_map(|l| l.get(3..))
+        .map(|f| format!("{}/{f}", tree.trim_end_matches('/')))
+        .collect()
+}
+
+/// The paths this one git invocation would overwrite in the worktree, with the tree it names.
+fn targets(repo: &str, sub: &str, args: &[String]) -> Vec<(String, String)> {
+    let repo = repo.to_owned();
     let has = |names: &[&str]| args.iter().any(|a| names.contains(&a.as_str()));
     let checkout = sub == "checkout";
     if !(checkout || sub == "restore")
@@ -90,15 +131,32 @@ fn targets(piece: &str, cwd: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-/// The modified files the command would discard.
+/// The modified files the command's checkouts and restores would discard.
 pub(crate) fn dirty(cmd: &str, base: &str) -> Vec<String> {
+    discards(cmd, base).0
+}
+
+/// What the command would discard: the modified files its checkouts and restores overwrite, and the uncommitted files of the worktrees
+/// it removes (467 T05), each worktree with its files.
+fn discards(cmd: &str, base: &str) -> (Vec<String>, Vec<(String, Vec<String>)>) {
     let mut out: Vec<String> = Vec::new();
+    let mut trees: Vec<(String, Vec<String>)> = Vec::new();
     for piece in cmd
         .split("&&")
         .flat_map(|p| p.split("||"))
         .flat_map(|p| p.split([';', '|']))
     {
-        for (repo, path) in targets(piece, base) {
+        let Some((repo, rest)) = invocation(piece, base) else {
+            continue;
+        };
+        let (sub, args) = (&rest[0], &rest[1..]);
+        if let Some(tree) = removed_tree(&repo, sub, args) {
+            let files = tree_dirt(&tree);
+            if !files.is_empty() {
+                trees.push((tree, files));
+            }
+        }
+        for (repo, path) in targets(&repo, sub, args) {
             let said = ask_within(
                 Path::new("."),
                 "git",
@@ -117,7 +175,7 @@ pub(crate) fn dirty(cmd: &str, base: &str) -> Vec<String> {
             }
         }
     }
-    out
+    (out, trees)
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
@@ -159,14 +217,14 @@ pub(crate) fn judge(event: &Event, session: &Session, base: &str) -> Vec<Answer>
         }
         Escape::None => {}
     }
-    if !["git checkout", "git restore", "git -C"]
+    if !["git checkout", "git restore", "git -C", "worktree remove"]
         .iter()
         .any(|g| cmd.contains(g))
     {
         return Vec::new();
     }
-    let found = dirty(cmd, base);
-    if found.is_empty() {
+    let (found, trees) = discards(cmd, base);
+    if found.is_empty() && trees.is_empty() {
         return Vec::new();
     }
     log::fire(
@@ -177,7 +235,36 @@ pub(crate) fn judge(event: &Event, session: &Session, base: &str) -> Vec<Answer>
         &event.input,
         session,
     );
-    vec![Answer::Refuse(refusal(&found))]
+    let text = match (found.is_empty(), trees.is_empty()) {
+        (false, true) => refusal(&found),
+        (true, false) => tree_refusal(&trees),
+        _ => format!("{}\n\n{}", refusal(&found), tree_refusal(&trees)),
+    };
+    vec![Answer::Refuse(text)]
+}
+
+/// 467 T05: the refusal of a worktree removal - each unclean tree with its first few files, and the commit that keeps them, named.
+pub(crate) fn tree_refusal(trees: &[(String, Vec<String>)]) -> String {
+    let each: Vec<String> = trees
+        .iter()
+        .map(|(tree, files)| {
+            let listed = crate::shared::listed::capped(
+                &files.iter().map(|p| format!("  {p}")).collect::<Vec<_>>(),
+                "  ",
+                &format!("git -C {tree} status --short"),
+            );
+            format!(
+                "{listed}\n  keep it: git -C {tree} add -A && git -C {tree} commit -m \"<what it holds>\""
+            )
+        })
+        .collect();
+    format!(
+        "BLOCKED (discard): this worktree removal would delete UNCOMMITTED work - modified and untracked files:\n{}\n\n\
+A worktree removal cannot be undone - git keeps no copy of the files it deletes.\n\n\
+If you mean it: commit them first (the command above; or copy out what you need), or put DISCARD_OK\n\
+in the command with a note saying why.",
+        each.join("\n")
+    )
 }
 
 /// The refusal: the files it would discard - the first few and `git status --short` for the rest (451 T170: a `git checkout .` names

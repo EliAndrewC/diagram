@@ -5,6 +5,7 @@
 //! l7r-gate research-claims claim <questions> --feature N [--status S] [--release OWNER --why W]   make research-claim
 //! l7r-gate research-claims query <questions>                                                     make research-claims
 //! l7r-gate research-claims sweep                                 release every live claim of a closed feature, one line each
+//! l7r-gate research-claims move --to DIR [--then SWITCH]         the sheet moved under its lock, the old sealed (463 T104, [`moving`])
 //! ```
 //!
 //! WHY (the GM, 2026-10-10, specs/376-research-group-fixed-costs/request.md): *"any time we have a process that requires editing a
@@ -463,7 +464,7 @@ pub fn claim(ask: &Ask, top: &Path, sheet: &Path, today: &str) -> Result<(i32, S
     Ok((0, format!("research-claim: recorded - {line}")))
 }
 
-const USAGE: &str = "usage: l7r-gate research-claims [-h] [--feature FEATURE] [--status STATUS] [--release RELEASE] [--why WHY] {claim,query,sweep} [questions]\n";
+const USAGE: &str = "usage: l7r-gate research-claims [-h] [--feature FEATURE] [--status STATUS] [--release RELEASE] [--why WHY] [--to TO] [--then THEN] {claim,query,sweep,move} [questions]\n";
 
 /// What the command reads of its process.
 pub struct Env {
@@ -492,6 +493,8 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
         Spec::value("--status"),
         Spec::value("--release"),
         Spec::value("--why"),
+        Spec::value("--to"),
+        Spec::value("--then"),
     ];
     let p = match parse_with(args, &specs, 2) {
         Ok(p) => p,
@@ -501,10 +504,22 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
     if op.is_empty() {
         return usage("the following arguments are required: op");
     }
-    if !["claim", "query", "sweep"].contains(&op) {
+    if !["claim", "query", "sweep", "move"].contains(&op) {
         return usage(&format!(
-            "argument op: invalid choice: '{op}' (choose from claim, query, sweep)"
+            "argument op: invalid choice: '{op}' (choose from claim, query, sweep, move)"
         ));
+    }
+    if op == "move" {
+        let to = p.text("--to", "");
+        if to.is_empty() {
+            return usage("move needs --to <the directory the sheet moves into>");
+        }
+        let then = Some(p.text("--then", "")).filter(|t| !t.is_empty());
+        return match moving::relocate(&env.sheet, &py_path(to), then) {
+            Ok((0, said)) => reply(format!("{said}\n"), String::new(), 0),
+            Ok((code, said)) => reply(String::new(), format!("{said}\n"), code),
+            Err(why) => raised("research-claims", String::new(), &why),
+        };
     }
     if op == "sweep" {
         return match sweep(&root(&env.cwd), &env.sheet, &(env.today)()) {
@@ -546,6 +561,8 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
         Err(why) => raised("research-claims", String::new(), &why),
     }
 }
+
+mod moving;
 
 #[cfg(test)]
 mod tests;
