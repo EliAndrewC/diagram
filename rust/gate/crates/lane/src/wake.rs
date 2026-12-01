@@ -462,17 +462,6 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
                     (!hs.is_empty()).then(|| (json!({"unserved": shas}), unserved_line(&all, &hs)))
                 })
         };
-        // THE HEARTBEAT (464 T160): main unmoved past its ceiling while the lane has work, said once a ceiling - asked last, so a
-        // line that names the stall's cause is said first; its lane work read only past the ceiling
-        if let Some(q) = heartbeat::quiet(w.common, (w.now)(), w.heartbeat_s) {
-            if !q.said(&all) {
-                if let Some(s) = heartbeat::standing(w.common, q, (w.now)()) {
-                    let now = l7r_gate_core::record::repo::utc_now();
-                    log::append(w.common, &now, "owed", &s.fields())?;
-                    continue;
-                }
-            }
-        }
         match stranded {
             Some((mut fields, line)) => {
                 let first = *since.get_or_insert((w.now)());
@@ -488,7 +477,22 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
                     continue;
                 }
             }
-            None => since = None,
+            None => {
+                since = None;
+                // THE HEARTBEAT (464 T160): main unmoved past its ceiling while the lane has work, said once a ceiling - asked
+                // only here, with nothing stranded, so a death or unserved line that names the stall's cause is said first, after
+                // its grace, and the heartbeat fills only the silence (464 T169, lane-45's f79); its lane work read only past the
+                // ceiling
+                if let Some(q) = heartbeat::quiet(w.common, (w.now)(), w.heartbeat_s) {
+                    if !q.said(&all) {
+                        if let Some(s) = heartbeat::standing(w.common, q, (w.now)()) {
+                            let now = l7r_gate_core::record::repo::utc_now();
+                            log::append(w.common, &now, "owed", &s.fields())?;
+                            continue;
+                        }
+                    }
+                }
+            }
         }
         (w.sleep)(w.poll_s);
     }
