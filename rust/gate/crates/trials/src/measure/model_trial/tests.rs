@@ -855,3 +855,16 @@ fn in_the_develop_branch_layout_main_at_the_time_is_the_main_checkout_s_and_a_di
         format!("UNIT: {unit}\nsee {there}/.git/review-snapshot/{unit}/clone and {there}/x\nas your last act, and quote the line it prints.\n")
     );
 }
+
+/// lane-72's fix-up r112 (463 T067): a case whose clone stands in no git tree takes the clone itself as the main checkout; its
+/// snapshot then fails on the clone it cannot copy, said as an error, never a panic.
+#[test]
+fn a_snapshot_of_a_clone_in_no_git_tree_reads_the_clone_as_its_checkout() {
+    let (top, mut t) = world("mt-snapshot-lone");
+    let lone = l7r_shared::tempdir::TempDir::new("mt-snapshot-lone-clone");
+    t.clone = lone.path().to_path_buf();
+    let out = top.join("case");
+    std::fs::create_dir_all(&out).unwrap();
+    std::fs::write(out.join("meta.json"), "{}").unwrap();
+    assert!(t.snapshot(&out).is_err());
+}

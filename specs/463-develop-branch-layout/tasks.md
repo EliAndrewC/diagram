@@ -94,3 +94,7 @@ Written 2026-12-01, once T002 (unit L0) landed: units S1 to S6, one task each, T
       research: rendering
 - [ ] T108 The container's pids cgroup hit its limit (pids.max 2048, pids.events max=317, peak 2048) during check-554 (2026-12-01 17:24Z): gate-write-hooks, l7r-guard, land-tooling, state-sync and sync-with-main failed with fork EAGAIN; nothing samples the pid count, so what filled it is unknown - add pids.current to the sampler's line (mem-samples.jsonl) and find the consumer; T069's suites alone peak at about 450 pids, 8-way fan-out of its 21 owned suites peaked at 497 total (2026-12-01)
       research: rendering
+- [ ] T109 coverage left red by lane-72's fix-up r112 (d76da9541d): rust/gate/crates/task's git-not-starting and tree_git_dir-error paths (builder_done.rs 358-366, builder_done/rest.rs 73-75, builder_queue.rs 542-545, builder_tree.rs 351-355/408/564-566, builder_tree/credentials.rs 26, env.rs 77-82, pushed.rs 39, lib.rs 105/114, task_start.rs 230, task_withdraw.rs 149, tick/refusal.rs 147-148) need a seam, an injectable git program, to reach
+      research: rendering
+- [ ] T110 coverage left red by lane-72's fix-up r112 (d76da9541d): lane fixup.rs 673, snapshot/review.rs 404, stream.rs 122/177/186 (let-else early returns reached only through the runner's integration worlds) and arbiter home.rs 179 (a test asserting mirror_of(root) == None still leaves the let-else return listed, unexplained)
+      research: rendering

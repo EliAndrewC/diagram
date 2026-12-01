@@ -592,6 +592,9 @@ fn the_session_waiting_on_its_clone_s_live_lane_runner_is_exempt_and_nothing_els
     // the other session of the clone, and an entry with no pid, are judged while the coordinator waits
     assert!(judge(&w.p, &other, t).is_some());
     assert!(!lane_works(&w.p, &c, None));
+    // a clone that names no git tree: its `<clone>/.git`, which no runner works on
+    let nowhere = w.root.join("nowhere").to_string_lossy().into_owned();
+    assert!(!lane_works(&w.p, &nowhere, Some(me)));
     // a chain that reaches init, a parent with no stat, and a cycle never reach the session
     for parent in ["1", "4346", "4344"] {
         let line = format!("4345 (bash) S {parent} 1 1\n");

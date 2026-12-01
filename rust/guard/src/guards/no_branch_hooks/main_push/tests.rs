@@ -165,9 +165,9 @@ fn in_the_develop_branch_layout_every_tree_reads_the_coordinators_record() {
     };
     crate::shared::builder_pool::write(&d.join(".git"), &[entry]).unwrap();
     for (cmd, cwd) in &routes {
-        let got = run(cmd, cwd);
-        let said = refused(&got, "make file-staged MSG=");
-        assert!(said, "{cmd}: {got:?}");
+        let answers = run(cmd, cwd);
+        let said = refused(&answers, "make file-staged MSG=");
+        assert!(said, "{cmd}: {answers:?}");
     }
     // a place that is no directory reads nothing, as `git -C` refused it
     let gone = format!("git -C {b}/none push origin HEAD:main");

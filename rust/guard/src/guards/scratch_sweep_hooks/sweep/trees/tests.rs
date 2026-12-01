@@ -46,7 +46,7 @@ fn a_clean_idle_worktree_on_a_ref_goes_and_every_other_stays() {
 
 /// 463 T023 (FR-008): in the develop branch layout - the mirror's registry naming the coordinator's tree, the layout resolver's switch
 /// - the mirror's own trees under `.worktrees/` (the coordinator's, a builder's) are the pool's, never scratch, however clean and
-/// idle; a worktree of the mirror elsewhere still goes.
+///   idle; a worktree of the mirror elsewhere still goes.
 #[test]
 fn in_the_develop_branch_layout_the_main_checkout_s_own_trees_are_never_scratch() {
     let base = TempDir::new("guard-sweep-trees-layout");

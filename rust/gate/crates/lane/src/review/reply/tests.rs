@@ -52,6 +52,10 @@ fn an_interim_stop_is_no_reply_and_the_final_message_is_the_whole_reply() {
         json!({"type": "assistant", "message": {"content": [{"type": "text", "text": REPLY}]}})
             .to_string();
     assert_eq!(final_reply(&bare).as_deref(), Some(REPLY));
+    // a record that is no assistant's (the user's, a tool result) is read past
+    let user = json!({"type": "user", "message": {"content": "go"}}).to_string();
+    let after_user = format!("{bare}\n{user}");
+    assert_eq!(final_reply(&after_user).as_deref(), Some(REPLY));
 }
 
 #[test]
