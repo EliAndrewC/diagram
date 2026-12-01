@@ -75,3 +75,36 @@
       American spellings, hyphens only
       verify: `make rust-test CRATE=rust/phases`; one `make quick` after the whole diff is re-read for convention misses
       verify (the withdrawal for a governed cause): an open box whose title starts "The creek-mouth fix on Kuwabata" is in `specs/358-found-feature280-settlement-reviews-measured-fixed/tasks.md`, with its five research boxes, before T07's box is withdrawn
+- [x] T09 One re-roll of the pool hamlets with every built fix in, every build's pool half (plan Phase 3, step 1) Withdrawn 2026-12-01: Phase 3 is owed only if Phase 1, T06, T07 or the creek-mouth filing built; none did (FR-003, FR-006 closed by re-measurement, T06 and T07 withdrawn, T08 words only)
+      `make maps TIER=hamlets SCOPE=all`, the one re-roll with the fixes in (T05's run of it is the baseline, on unmodified code). Then `make maps-moved`, expected to name Kuwabata alone (plan, Scale/Scope). Any other map it names is diagnosed before the hand-in.
+      the pool gate (`make maps`, its pass) green; `make cohort FIELD=mulberry_dike_fishpond`, `make cohort FIELD=polder_grid` and `make seeds` hold R4's pass counts. Where a fix moves a seed's roll, the pass rate does not drop, and each newly failing seed is diagnosed in the closing notes (XIII).
+      three jobs: the pool run and `make maps-moved`, the cohorts and seeds, the diagnosis
+      research: rendering (a run of the pool and its checks, no decision)
+      American spellings, hyphens only
+- [x] T10 Re-measure each built item on Kuwabata after T09's re-roll (SC-002), recorded as R5 in research.md Withdrawn 2026-12-01: Phase 3 is owed only if Phase 1, T06, T07 or the creek-mouth filing built; none did (FR-003, FR-006 closed by re-measurement, T06 and T07 withdrawn, T08 words only)
+      builder: KIND=measurement, MEASURES of the built items' measures (M1, M2, M3, at most 3)
+      the throwaway test restored from R1's and R2's pasted source, its `ink_classes` check against the record T09's redraw wrote, then removed before the hand-in. M1 and M2 where Phase 1 built, M3 where T06 built. A fixed creek mouth's drawn end is recorded by PE2's test (plan, the drafter's choice). PE1's ponds and rows are excepted from the measure, named apart with their figures.
+      R5 carries the date, the commit and each figure against its requirement's measure.
+      research: rendering
+      American spellings, hyphens only
+- [x] T11 The reviews of what moved (FR-011, SC-003; plan D4): the `glyph-check` each redrawn element owes and a `settlement-review` of each pool hamlet the fixes moved Withdrawn 2026-12-01: Phase 3 is owed only if Phase 1, T06, T07 or the creek-mouth filing built; none did (FR-003, FR-006 closed by re-measurement, T06 and T07 withdrawn, T08 words only)
+      in one step after T09's re-roll, the last redraw, so the roll cache's eviction cannot take the render: `resvg pool/hamlets/kuwabata/kuwabata.driver.svg pool/hamlets/kuwabata/kuwabata.png`. For the `before` side, main's `kuwabata.driver.svg` rendered with the same `resvg` command to a PNG outside the pool, with main's driver files named as the before drawing.
+      the `glyph-check` each redrawn element owes, as `make verify`'s owed list detects it (`docs/reviews.md`), and a `settlement-review` of each moved pool hamlet (expected to be Kuwabata alone).
+      each dispatch names `pool/hamlets/kuwabata/kuwabata.png`, `kuwabata.driver.svg` and `kuwabata.driver.json` as the drawing under review, at 1 ft per px (the driver record has no `meta.ftpx`), with each joint's position as R2 records it. It names the snapshot's `kuwabata.svg`, `kuwabata.json` and `kuwabata.html` as the 2026-11-07 drawing, not to be read.
+      research: rendering
+      American spellings, hyphens only
+- [x] T12 The closing bookends and the outcome record (plan Phase 3, steps 4 and 5) Withdrawn 2026-12-01: Phase 3 is owed only if Phase 1, T06, T07 or the creek-mouth filing built; none did (FR-003, FR-006 closed by re-measurement, T06 and T07 withdrawn, T08 words only)
+      XII: the rendered Kuwabata (T11's PNG) re-examined against R3, written in research.md. XIII: T09's pool run, cohorts and seeds read against R4, with zero new failures; the pool is not run again. `make work-budget`, the bookend's after figure; a stage rising past its budget is diagnosed in writing, with the number. `make done`.
+      each item's outcome recorded in research.md beside R5.
+      three jobs: XII, XIII with the work budget, `make done` with the record
+      research: rendering (XII's re-examination reads the picture against R3 and decides nothing new)
+      American spellings, hyphens only
+- [x] T13 `spec-cycle`: carry each item's outcome and R5's figures into spec.md beside FR-003 and FR-006 (plan Phase 3, step 5; D1) Withdrawn 2026-12-01: Phase 3 is owed only if Phase 1, T06, T07 or the creek-mouth filing built; none did (FR-003, FR-006 closed by re-measurement, T06 and T07 withdrawn, T08 words only)
+      after T12. Dispatched to `spec-cycle` with the clone, F=358, the amendment and request.md's "The GM's request", run to FAITHFUL.
+      research: rendering
+      American spellings, hyphens only
+- [x] T14 Audit the bypass log (`make audit`; `docs/records/bypass-log.md`): read every entry added during this feature and state here whether each bypass of the reference gate was justified in retrospect; "no bypasses" if none
+      owed whatever builds.
+      research: rendering
+      American spellings, hyphens only
+      verify: DONE. docs/records/bypass-log.md has no entry during 358 (its last is 2026-11-28). The one gate bypass in the window was the session's direct route (MAIN_PUSH_OK, 2026-12-01 ~10:55Z, main 6619053eae..d53ebc2527, landing 358 T01, T05 and 462 T626 past lane-63's 89-minute stall, 462 T627): justified in retrospect under the GM's standing direct route; it carried T01's 11 unlabeled figures to main, cleared by T03 in lane-64
