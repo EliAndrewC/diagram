@@ -21,7 +21,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::super::{git, gitdir, py_path, reply, write_json};
+use super::super::{git, py_path, reply, write_json};
 use super::{marks, owed_discharged, read_replace, Discharged, Tree, Unit};
 use crate::record::args::{parse_with, Spec};
 use crate::record::repo::utc_now;
@@ -30,12 +30,14 @@ use crate::Reply;
 const SUFFIX: &str = ".discharge.json";
 const USAGE: &str = "usage: l7r-gate reviews discharge [--root DIR] --ruling TRIGGER UNIT...\n";
 
-/// Where unit `slug`'s discharge is recorded: the clone's common git directory's, beside the verdicts.
-fn record_of(root: &Path, slug: &str) -> PathBuf {
-    gitdir(root)
-        .unwrap_or(root.join(".git"))
-        .join("review-verdicts")
-        .join(format!("{slug}{SUFFIX}"))
+/// Where unit `slug`'s discharge is recorded: the git common directory's, beside the verdicts, as the layout resolver reads it from
+/// the files (463 T062: a worktree's `.git` is a file, so nothing joins `.git` onto a tree); None where no repository stands above.
+fn record_of(root: &Path, slug: &str) -> Option<PathBuf> {
+    Some(
+        l7r_shared::layout::common_dir(root)?
+            .join("review-verdicts")
+            .join(format!("{slug}{SUFFIX}")),
+    )
 }
 
 fn text<'a>(v: &'a Value, k: &str) -> &'a str {
@@ -95,7 +97,7 @@ impl<'t> Sheets<'t> {
 /// Whether unit `u`'s recorded discharge stands: its ruling an accept in its feature's log, its kind's marks as they were recorded.
 fn stands(root: &Path, sheets: &mut Sheets, u: &Unit) -> Option<String> {
     let rec: Value =
-        serde_json::from_str(&std::fs::read_to_string(record_of(root, &u.slug())).ok()?).ok()?;
+        serde_json::from_str(&std::fs::read_to_string(record_of(root, &u.slug())?).ok()?).ok()?;
     let trigger = text(&rec, "ruling");
     let (_, ruling) = ruling_of(root, trigger, Some(text(&rec, "feature")))?;
     (ruling == "accept" && sheets.digest(&u.on, &u.subject).as_deref() == Some(text(&rec, "marks")))
@@ -193,7 +195,7 @@ pub fn cli(args: &[String]) -> Reply {
             "{slug}: discharged by {trigger} (its marks on {} as they read now, {marks})",
             u.on
         );
-        records.push((record_of(root, slug), rec));
+        records.extend(record_of(root, slug).map(|path| (path, rec)));
     }
     if !refused.is_empty() {
         return refuse(format!("nothing recorded:\n  {}", refused.join("\n  ")));

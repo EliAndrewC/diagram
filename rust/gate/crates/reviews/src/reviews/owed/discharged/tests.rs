@@ -155,7 +155,33 @@ fn a_linked_worktree_records_its_discharge_in_the_clones_git_dir() {
     let wt = linked(&r);
     assert_eq!(
         record_of(&wt, KILN),
-        r.join(".git/review-verdicts")
-            .join(format!("{KILN}{SUFFIX}"))
+        Some(
+            r.join(".git/review-verdicts")
+                .join(format!("{KILN}{SUFFIX}"))
+        )
     );
+}
+
+/// 463 T062: in the develop branch layout a tree at `<checkout>/.worktrees/<role>` records its discharge in the checkout's common
+/// directory, found from the files (a worktree's `.git` is a file); where no repository stands above the root there is no record.
+#[test]
+fn a_develop_branch_layout_tree_records_its_discharge_in_the_common_dir() {
+    let r = repo("discharge-layout");
+    sh(&r, "git worktree add -q --detach .worktrees/b1");
+    let coordinator = r.join(".worktrees/coordinator").display().to_string();
+    put(
+        &r,
+        ".git/builder-pool.json",
+        &json!({"trees": [{"tree": coordinator, "feature": "", "tasks": ["coordinator"], "since": "x"}]}).to_string(),
+    );
+    let wt = r.join(".worktrees/b1");
+    assert_eq!(
+        record_of(&wt, KILN),
+        Some(
+            r.join(".git/review-verdicts")
+                .join(format!("{KILN}{SUFFIX}"))
+        )
+    );
+    let bare = super::super::super::tests::dir("discharge-no-repo");
+    assert_eq!(record_of(&bare, KILN), None);
 }

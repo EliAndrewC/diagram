@@ -359,6 +359,40 @@ fn an_untracked_render_is_read_from_mains_mirror() {
     assert_eq!(owed_slugs(&r).len(), 4);
 }
 
+/// RED FIRST (463 T062): in the develop branch layout a tree stands at `<checkout>/.worktrees/<role>`, under no `.clones/`, so main's
+/// mirror is the resolver's main checkout; the checkout itself reads no mirror of its own (its render is the delta, not the base).
+#[test]
+fn in_the_develop_branch_layout_an_untracked_render_is_read_from_the_main_checkout() {
+    let top = super::super::tests::dir("mirror-layout");
+    sh(
+        &top,
+        "git init -q && git config user.email t@t && git config user.name t",
+    );
+    put(&top, ".gitignore", "*.svg\n.worktrees/\n");
+    put(&top, "pool/compounds/s/s.notes.md", "notes\n");
+    sheet(&top, "pool", "s", &["gate"]);
+    commit(&top, "sheet");
+    sh(&top, "git update-ref refs/remotes/origin/main HEAD && git worktree add -q --detach .worktrees/b1");
+    let coordinator = top.join(".worktrees/coordinator").display().to_string();
+    put(
+        &top,
+        ".git/builder-pool.json",
+        &json!({"trees": [{"tree": coordinator, "feature": "", "tasks": ["coordinator"], "since": "x"}]}).to_string(),
+    );
+    let wt = top.join(".worktrees/b1");
+    sheet(&wt, "pool", "s", &["gate", "bell"]);
+    // the base has no svg; the main checkout's copy has the gate, so only the bell is new
+    assert_eq!(
+        owed_slugs(&wt),
+        ["glyph-check--bell--s", "size-audit--bell"]
+    );
+    // the checkout's own render is its delta: the gate is new to it
+    assert_eq!(
+        owed_slugs(&top),
+        ["glyph-check--gate--s", "size-audit--gate"]
+    );
+}
+
 const OCCASIONS: &str = "- [ ] T1\n\n## Occasions\n\n- glyph-redrawn: well - redrawn\n- placement-changed: well on m - moved\n- placement-changed: well on nowhere\n- glyph-redrawn: ghost\n- new-form: m\n- new-program: granary s - the stores\n- gm-fix: m\n- none: nothing\n- bogus: x\n\n## Notes\n";
 
 #[test]
