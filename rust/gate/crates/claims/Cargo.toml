@@ -5,6 +5,10 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
+# silent::tests reads migration.md's step 8 line for claims-searched.json (feature 463 T82)
+[package.metadata.l7r]
+reads = ["specs/463-develop-branch-layout/migration.md"]
+
 [dependencies]
 fancy-regex = { workspace = true }
 l7r_gate_core = { path = "../core" }

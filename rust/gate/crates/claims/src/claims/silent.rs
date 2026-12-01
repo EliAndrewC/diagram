@@ -47,20 +47,17 @@ const STOP: &str = "page pages cited claim claims code says said does this that 
     drawing question questions html also than then them they into each such what when were will these those here about gives give \
     given names name named line lines note notes cite cites record recorded records silent sheet tool";
 
-/// Where `root`'s searches are kept: [`SEARCHED`] in that tree's OWN git directory, read off `root/.git` without running git. A linked
-/// worktree's `.git` is a file naming it (`gitdir: <clone>/.git/worktrees/<name>`), and joining onto that file was the crash "File
-/// exists (os error 17)" (feature 451 T267). Per tree, never the clone's common directory: a search is kept under its claim's key,
-/// which every worktree of a clone shares, and [`hold`] forgets each search whose pages its bundle holds - so in one shared file a
-/// second tree's round would answer, overwrite or forget the first's, and the first's line would be held again or never held. (The
+/// Where `root`'s searches are kept: [`SEARCHED`] in that tree's OWN git directory, the layout resolver's
+/// [`own_git_dir`](l7r_shared::layout::own_git_dir), read off `root/.git` without running git. A linked worktree's `.git` is a file
+/// naming it (`gitdir: <clone>/.git/worktrees/<name>`), and joining onto that file was the crash "File exists (os error 17)" (feature
+/// 451 T267). Per tree, never the clone's common directory: a search is kept under its claim's key, which every worktree of a clone
+/// shares, and [`hold`] forgets each search whose pages its bundle holds - so in one shared file a second tree's round would answer,
+/// overwrite or forget the first's, and the first's line would be held again or never held. So migration.md's step 8 moves the
+/// clone's file to the coordinator's own git directory, `own_git_dir` of its tree, not into the common one (feature 463 T82). (The
 /// in-flight marks of `flight.rs` are the clone's: each is named by its bundle's own path, so no two trees meet.)
 #[must_use]
 pub fn kept_at(root: &Path) -> PathBuf {
-    let dot = root.join(".git");
-    let named = std::fs::read_to_string(&dot).ok().and_then(|text| {
-        let dir = text.trim().strip_prefix("gitdir:")?;
-        Some(root.join(dir.trim()))
-    });
-    named.unwrap_or(dot).join(SEARCHED)
+    l7r_shared::layout::own_git_dir(root).join(SEARCHED)
 }
 
 /// A text's subject words: lowercase runs of four letters or more, a plural's `s` dropped, the finding voice's own words out.

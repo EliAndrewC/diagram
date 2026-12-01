@@ -157,14 +157,30 @@ pub fn common_dir(path: &Path) -> Option<PathBuf> {
     if found.is_dir() {
         return Some(found);
     }
-    let text = std::fs::read_to_string(&found).ok()?;
-    let named = Path::new(text.trim().strip_prefix("gitdir:")?.trim());
-    let dir = found.parent()?.join(named);
+    let dir = named_by(&found)?;
     let common = match std::fs::read_to_string(dir.join("commondir")) {
         Ok(common) => dir.join(common.trim()),
         Err(_) => dir,
     };
     Some(common.canonicalize().unwrap_or(common))
+}
+
+/// The git directory of exactly the tree whose top is `tree` - its OWN, where a per-tree state file is kept: `tree/.git` where that
+/// is a directory (or stands nowhere), else the directory its `.git` file names (`gitdir:`, relative to the tree or absolute) -
+/// `<common>/worktrees/<id>` for a linked worktree, the coordinator's `/diagram/.git/worktrees/coordinator` in the new layout. Never
+/// an ancestor's and never the common directory: a scratch tree with no git of its own answers inside itself (feature 463 T82; the
+/// reader of `claims-searched.json` and migration.md's step 8 move both ask it).
+#[must_use]
+pub fn own_git_dir(tree: &Path) -> PathBuf {
+    let dot = tree.join(".git");
+    named_by(&dot).unwrap_or(dot)
+}
+
+/// The git directory a worktree's `.git` FILE names (`gitdir:`), joined onto the file's directory; None where `dot` is no such file.
+fn named_by(dot: &Path) -> Option<PathBuf> {
+    let text = std::fs::read_to_string(dot).ok()?;
+    let named = Path::new(text.trim().strip_prefix("gitdir:")?.trim());
+    Some(dot.parent()?.join(named))
 }
 
 #[cfg(test)]

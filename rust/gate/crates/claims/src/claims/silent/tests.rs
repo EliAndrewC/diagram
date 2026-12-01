@@ -176,3 +176,41 @@ fn the_develop_branch_layout_s_trees_each_keep_their_own_searches() {
     assert_eq!(dir, own.canonicalize().unwrap());
     assert_ne!(dir, layout.common());
 }
+
+/// Feature 463 T82: at step 8 migration.md moves the clone's `claims-searched.json` to where the coordinator's tree reads it - its OWN
+/// git directory (`own_git_dir` of the registry's coordinator tree), never the common directory, which every tree would share. The
+/// move's destination is read off migration.md's line naming the file, so a doc that sends it into the common dir again is red.
+#[test]
+fn step_8_moves_the_clone_s_searches_where_the_coordinator_reads_them() {
+    let world = crate::checks::scratch("claims-silent-step8");
+    let checkout = std::fs::canonicalize(&world).unwrap().join("diagram");
+    let common = checkout.join(".git");
+    let own = common.join("worktrees/coordinator");
+    put(&own, "commondir", "../..\n");
+    let tree = checkout.join(".worktrees/coordinator");
+    put(&tree, ".git", &format!("gitdir: {}\n", own.display()));
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: tree.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
+    let layout = l7r_shared::layout::Layout::of(&tree).unwrap();
+    assert_eq!(layout.shape(), l7r_shared::layout::Shape::Layout);
+
+    let doc = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../../specs/463-develop-branch-layout/migration.md");
+    let text = std::fs::read_to_string(&doc).unwrap();
+    let bucket = text
+        .split("\n- **")
+        .find(|b| b.contains(&format!("`{}`", super::SEARCHED)))
+        .expect("migration.md names claims-searched.json");
+    let into_own = bucket.contains("worktrees/coordinator");
+    assert!(into_own, "moved into the common dir: {bucket}");
+    // the move as the line says it: into the coordinator tree's own git directory
+    let moved = l7r_shared::layout::own_git_dir(&layout.coordinator()).join(super::SEARCHED);
+    put(moved.parent().unwrap(), super::SEARCHED, "{}\n");
+    assert_eq!(kept_at(&tree), moved);
+    assert_ne!(moved, layout.common().join(super::SEARCHED));
+}

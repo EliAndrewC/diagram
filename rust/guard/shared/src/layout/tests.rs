@@ -147,3 +147,41 @@ fn the_common_directory_is_read_from_the_files_alone() {
     );
     assert_eq!(top.role_tree("land"), PathBuf::from("/-land"));
 }
+
+/// Feature 463 T82: a tree's OWN git directory - `.git` itself where it is a directory or stands nowhere (never an ancestor's), the
+/// directory a `.git` file names, absolute or relative to the tree; for the new layout's coordinator, its `worktrees/coordinator`.
+#[test]
+fn a_tree_s_own_git_directory_is_never_the_common_one() {
+    let dir = TempDir::new("layout-own");
+    let root = std::fs::canonicalize(dir.path()).unwrap();
+    let checkout = root.join("diagram");
+    let common = checkout.join(".git");
+    std::fs::create_dir_all(common.join("refs")).unwrap();
+    assert_eq!(own_git_dir(&checkout), common);
+    let tree = checkout.join(".worktrees/coordinator");
+    worktree(&common, &tree, "coordinator");
+    name_coordinator(&common, &tree);
+    let l = Layout::of(&tree).unwrap();
+    assert_eq!(l.shape(), Shape::Layout);
+    assert_eq!(
+        own_git_dir(&l.coordinator()),
+        common.join("worktrees/coordinator")
+    );
+    assert_ne!(own_git_dir(&tree), l.common());
+    std::fs::write(
+        tree.join(".git"),
+        "gitdir: ../../.git/worktrees/coordinator\n",
+    )
+    .unwrap();
+    assert_eq!(
+        own_git_dir(&tree),
+        tree.join("../../.git/worktrees/coordinator")
+    );
+    // a tree with no git of its own answers inside itself, never with the checkout's above it
+    let bare = checkout.join("scratch");
+    assert_eq!(own_git_dir(&bare), bare.join(".git"));
+    // a .git file naming no gitdir is no pointer
+    std::fs::create_dir_all(&bare).unwrap();
+    std::fs::write(bare.join(".git"), "not a pointer\n").unwrap();
+    assert_eq!(own_git_dir(&bare), bare.join(".git"));
+}
