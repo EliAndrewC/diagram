@@ -28,6 +28,9 @@
 //!    meanwhile, or a commit git refuses, puts the work back uncommitted on the base;
 //! 6. kept (`Found::fixed`): the `done` line naming the entry it answers, the tree released.
 //!
+//! A BATCH THE LANE ENDED AS SUPERSEDED (468 T39, [`ended`]) is asked before step 1: its entry is closed, and its fix-up's work is
+//! committed and kept under the tasks' done refs for a carry, the tree released - never refused and left uncommitted in the tree.
+//!
 //! THE RUNNER IS STARTED by the caller, as after every hand-in that exits 0 (`l7r_gate_lane::runner::on_hand_in`, the binary's
 //! `land_or_hand_in`): `wake::dead` is quiet for a batch awaiting its fix-up, so nothing else would take the commit where no
 //! runner lives, and a start's resume runs a batch whose commit arrived (`fixup::waits`).
@@ -64,6 +67,10 @@ pub(super) fn handed(f: &Found, first: FirstPass) -> Result<Reply, String> {
     let tree = f.tree();
     let (at, again) = (tree.display(), f.command());
     let id = f.repair().unwrap_or_default();
+    // 468 T39: a batch the lane ended as superseded closed its entry, and its fix-up's work is kept for a carry, not refused
+    if let Some(batch) = ended::superseded(f.common(), &id) {
+        return ended::handed(f, &id, &batch);
+    }
     let ready = lined(f, "ready", || {
         let open = repairs::open(f.common());
         let Some(r) = open
@@ -140,3 +147,5 @@ pub(super) fn handed(f: &Found, first: FirstPass) -> Result<Reply, String> {
     );
     Ok(kept)
 }
+
+mod ended;

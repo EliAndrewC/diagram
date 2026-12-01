@@ -362,3 +362,97 @@ fn a_fix_up_s_first_pass_tells_the_gates_the_message_its_commit_will_carry() {
     assert_eq!(pass(&fx.land, &asked), Vec::<String>::new());
     assert_eq!(std::fs::read_to_string(&told).unwrap(), message);
 }
+
+/// 468 T39 (lane-72, repair r112, 2026-12-01): the lane ended the batch as superseded - its changes all on origin/main by another
+/// route, its ref deleted - while its fix-up's builder still worked in the tree (held since 468 T38). The hand-in keeps that work:
+/// ONE commit on the tree's HEAD, kept under the tasks' done refs for a carry, the tree released - no first pass (the carry's
+/// landing asks it wherever the commit goes), no `handed_in` line (no batch is left to take it), the closed entry named answered.
+#[test]
+fn a_superseded_batch_s_fix_up_hand_in_keeps_its_work_for_a_carry_and_frees_the_tree() {
+    let (_dir, root, tree, base) = awaiting("fixup-superseded");
+    let ended = "{\"event\": \"landed\", \"batch\": \"9001-1\", \"landed\": [], \"ended\": {\"by\": \"the lane's runner\", \"why\": \"superseded\", \"on_main\": [\"aaa\"]}}\n";
+    let lane = root.join(".git/l7r-lane/lane.jsonl");
+    let text = std::fs::read_to_string(&lane).unwrap();
+    put(&root, ".git/l7r-lane/lane.jsonl", &format!("{text}{ended}"));
+    git(&root, &["update-ref", "-d", AT]);
+    put(&tree, REACH, "fn reach() {}\n");
+    let asked = std::cell::Cell::new(0);
+    let said = handed(&tree, "origin", &|_: &Asked| {
+        asked.set(asked.get() + 1);
+        Vec::new()
+    });
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    assert_eq!(asked.get(), 0);
+    // the work is one commit on the batch as carried, kept at the task's done ref, its carry named
+    let sha = git(&root, &["rev-parse", DONE]);
+    assert_eq!(git(&root, &["rev-parse", &format!("{DONE}^")]), base);
+    assert_eq!(
+        git(&root, &["show", "--name-only", "--format=", DONE]),
+        REACH
+    );
+    let first = format!("hand-in: batch 9001-1 was ended by the lane as superseded (its changes all on origin/main by another route), so fix-up r1's work goes onto no batch: committed as {} on the batch as carried, {}, and kept for a carry\n", &sha[..10], &base[..10]);
+    assert!(said.stdout.starts_with(&first), "{}", said.stdout);
+    has(&said.stdout, &format!("kept at {DONE} for a carry"));
+    has(&said.stdout, &format!("make carry COMMIT={sha}"));
+    // no batch ref made again, no `handed_in` line, the tree free and clean
+    assert!(!holds(&root, AT) && !held(&root));
+    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let done = log
+        .lines()
+        .rfind(|l| l.contains("\"event\":\"done\""))
+        .unwrap();
+    let want = format!("\"commit\":\"{sha}\",\"repair_of\":\"r1\"}}");
+    assert!(
+        done.ends_with(&want) && !done.contains("handed_in"),
+        "{done}"
+    );
+    assert_eq!(git(&tree, &["status", "--porcelain"]), "");
+    assert_eq!(
+        steps(&root),
+        named(&[
+            ("found", 0),
+            ("ready", 0),
+            ("settle", 0),
+            ("commit", 0),
+            ("keep", 0),
+            ("end", 0)
+        ])
+    );
+}
+
+/// 468 T39: a superseded batch's fix-up the tree cannot commit - nothing there, or a commit git refuses - is refused as any tree is,
+/// the tree held, the way to free it named.
+#[test]
+fn a_superseded_batch_s_fix_up_the_tree_cannot_commit_is_refused_the_tree_held() {
+    let (_dir, root, tree, _base) = awaiting("fixup-superseded-empty");
+    let lane = root.join(".git/l7r-lane/lane.jsonl");
+    let text = std::fs::read_to_string(&lane).unwrap();
+    let ended =
+        "{\"event\": \"landed\", \"batch\": \"9001-1\", \"ended\": {\"why\": \"superseded\"}}\n";
+    put(&root, ".git/l7r-lane/lane.jsonl", &format!("{text}{ended}"));
+    git(&root, &["update-ref", "-d", AT]);
+    let said = handed(&tree, "origin", &clear);
+    assert_eq!((said.code, said.stdout.as_str()), (2, ""));
+    has(
+        &said.stderr,
+        "hand-in: batch 9001-1 was ended by the lane as superseded",
+    );
+    has(&said.stderr, "refused - nothing to commit in ");
+    has(
+        &said.stderr,
+        "make builder-tree-release T=T01 F=9001 frees the tree",
+    );
+    assert!(held(&root) && !holds(&root, DONE));
+    // a commit git refuses: nothing committed, nothing left staged, the tree still held
+    put(&tree, REACH, "fn reach() {}\n");
+    let hook = root.join(".git/hooks/pre-commit");
+    write_executable(&hook, "#!/bin/sh\nexit 1\n");
+    let said = handed(&tree, "origin", &clear);
+    assert_eq!((said.code, said.stdout.as_str()), (1, ""));
+    has(
+        &said.stderr,
+        "so fix-up r1's work goes onto no batch; git commit failed in ",
+    );
+    assert_eq!(git(&tree, &["diff", "--cached", "--name-only"]), "");
+    assert!(held(&root) && !holds(&root, DONE));
+}

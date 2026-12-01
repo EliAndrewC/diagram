@@ -5,7 +5,7 @@
 use l7r_gate_core::Reply;
 use serde_json::json;
 
-use super::{builder_tree, Env, Found};
+use super::{builder_tree, git, Env, Found, REFS};
 
 impl Found {
     /// A BATCH'S FIX-UP KEPT (461 T155; the land crate's `hand_in/fixup.rs`, which has moved the batch's ref onto `sha`): its `done`
@@ -35,6 +35,29 @@ impl Found {
     pub(crate) fn integrated_in(&self, sha: &str, at: &str, env: &Env) -> Reply {
         let said = format!("the integrate repair's commit: {at} moved onto it - no done ref, no hand-in for the lane to batch");
         self.answered_in(sha, Some("staged"), &said, env)
+    }
+
+    /// A SUPERSEDED BATCH'S FIX-UP KEPT FOR A CARRY (468 T39; the land crate's `hand_in/fixup/ended.rs`, which has committed `sha`
+    /// on the batch as carried): the lane ended its batch as superseded, so no ref takes it and no lane batches it - it is kept
+    /// under the tasks' done refs, which say "this commit waits on its carry" (`make builder-trees` lists it, `make carry` spends
+    /// them), its `done` line naming the closed entry (`repair_of`) with NO `handed_in`, the tree released, its starts ended.
+    #[must_use]
+    pub fn kept_for_carry(&self, sha: &str) -> Reply {
+        self.kept_for_carry_in(sha, &Env::live())
+    }
+
+    pub(crate) fn kept_for_carry_in(&self, sha: &str, env: &Env) -> Reply {
+        let a = self.ask();
+        let refs: Vec<String> = a
+            .tasks
+            .iter()
+            .map(|t| format!("{REFS}{}", a.ref_of(t)))
+            .collect();
+        for name in &refs {
+            git(&self.p.clone, &["update-ref", name, sha]);
+        }
+        let said = format!("kept at {} for a carry - no batch to take it, no hand-in for the lane to batch; where its work is still wanted: make carry COMMIT={sha}", refs.join(", "));
+        self.answered_in(sha, None, &said, env)
     }
 
     /// The `done` line of a commit that answers a repair entry outside the lane's hand-ins ([`Found::fixed`],
