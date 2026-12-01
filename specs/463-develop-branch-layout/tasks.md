@@ -210,3 +210,5 @@ Written 2026-12-01, once T002 (unit L0) landed: units S1 to S6, one task each, T
       research: rendering
 - [ ] T85 scripts/records-move.sh and scripts/pages/page-session.sh have no suite: make hooks-test runs only tests/hooks/test-<x>.sh of its roster (the Makefile's hooks-test list), so T073's two-shape cases for them were run by hand on a stub gate (both shapes, page-session's missing pages tree refused, exit 2) and not pinned; a suite for each, and the roster naming them, would pin them
       research: rendering
+- [ ] T88 before step 8: in the new layout every tree shares /diagram's one remote, so sync-in (scripts/sync-with-main.sh) works only while /diagram's origin is the GitHub HTTPS URL (463 T071's builder, 2026-12-01) - today /diagram is a mirror whose origin may be set otherwise, and a session's clone had its own. Check /diagram's origin URL now; make the cutover set it to the GitHub HTTPS URL (or fetch and push by URL, not by remote name, in sync-with-main.sh and land-tooling.sh), and add the check to step 8's precondition list
+      research: rendering
