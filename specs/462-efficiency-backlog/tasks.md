@@ -258,3 +258,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T626 [bugfix] make file-staged commits the clone's uncommitted work, including a dispatched spec-amend's half-written draft in the same clone: 346's spec was swept into 875c1b0ab6 'shakedown baseline' (2026-12-01 ~09:10Z) and fast-forwarded to main by lane-60. It should commit only the session's own paths (those it names, or a coordinator-writable set), or refuse while an agent dispatched into the clone holds uncommitted edits, naming them
       research: rendering
+- [ ] T627 [bugfix] a lane batch whose make land first pass refuses on its own change's push-check (lane-63, 2026-12-01: spec-lint on 358 T05's research.md, three unlabeled timings) beside an open tier finding stops the runner and owes no fix-up - make builder-next prints no repair, and builder-brief KIND=fixup refuses without one - so the batch stalls until the session hand-fixes it. A first-pass refusal a fix-up can fix (spec-lint, a finding) owes the batch's one fix-up, its refusal text whole in the brief
+      research: rendering

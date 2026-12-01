@@ -181,3 +181,5 @@ measurement, mechanism, sketch and named destination), or the matching filing wi
       owed whatever builds.
       research: rendering
       American spellings, hyphens only
+- [ ] T15 lane-63's tier review f99 (scope): T05 took R4 at 6619053eae ahead of T00's CLEAR and T04's gate. Before the first 358 build edit (T06 or T07), run git diff 6619053eae <the build's start commit> -- rust/phases l7r pool: if anything changed, take R4 again at the start commit; if nothing changed, say so beside R4's commit; if nothing builds, mark R4 a record no build used
+      research: rendering
