@@ -192,7 +192,7 @@ a worktree with the branch checked out on a stale index. Filing stays `make file
 session had answered between the second and third") was: "one worktree named `develop` on the `develop` branch is the
 coordinator's workspace" (the spec's Decisions quote that passage with these words cut by an ellipsis). This plan builds a tree
 named `coordinator`, detached, not that one. Why: that answer came before the three-branch decision (461 FR-012, his "let's go
-with option 3", the same evening). Under it `develop` is moved only by the correctness tier's `update-ref` swap, after a green
+with option 3", that evening). Under it `develop` is moved only by the correctness tier's `update-ref` swap, after a green
 run, and the coordinator files onto `staging`; a workspace with `develop` checked out would stand on a stale index after every
 swap, and a commit made there would put work on `develop` past the tier that guards it. A tree named `develop` on no `develop`
 branch would mislead the reader US1 serves. It is a narrowing of his approved words, for spec-fidelity to rule on and for the
@@ -284,7 +284,10 @@ put to him now (Open questions, below).
 
 The pages clone is not kept as a clone (FR-002's "no clone at all", SC-002): its role, the page sessions' workspace
 (`scripts/pages/page-session.sh` runs them in the tree it is started from), moves to a worktree, `/diagram/.worktrees/pages`
-(D1), made by step 7 and taken up at step 8; `page-session.sh` and `pull-queue.sh` are pointed at it by units S5 and S6. The
+(D1), made by step 7 and taken up at step 8; `page-session.sh` and `pull-queue.sh` are pointed at it by units S5 and S6. A page queue,
+`pull-queue.sh`'s `<clone>-<n>` clone today, is not kept a clone either: S6 makes it a worktree, `/diagram/.worktrees/queue-<n>`,
+whose commits `pull-queue.sh` merges from its HEAD in the one repository (no queue clone stands today, observed 2026-12-01,
+method: `ls -d /diagram/.clones/*/`). Label: the easier route, for the same reason. The
 clone is then read by nothing and is parked at step 12 by this section's rule: only when all its work is reachable from
 `origin` or `/diagram` (it held 19 commits not on its `backlog/main` as last fetched, observed 2026-12-01, method: `git log
 --oneline backlog/main..HEAD | wc -l` in that clone; step 1 settles where each is), else named to the GM and left standing.
@@ -297,8 +300,8 @@ Every handout path asks one ranking, `ranked` (`rust/guard/shared/src/builder_qu
 then a feature's form, then the caller's own feature, then the features' name order. The file has no line for 463 (observed
 2026-12-01, method: reading it). So, as the record stands: name order puts 463's tasks ahead of the unclassed tasks of 467 to
 474; but every open `[perf]` and `[bugfix]` task outranks every 463 task - 9 `[perf]` and 6 `[bugfix]` in 467 to 474
-(measured 2026-12-01 at `2b6fedf7c6` by spec-fidelity and again by the drafter at `05cd019b01`, method: `grep` of the `- [ ]`
-lines of each `tasks.md`), beside the ten bug fixes of 462 he asked be interleaved.
+(measured 2026-12-01 at `2b6fedf7c6` by spec-fidelity and again by the drafter at `2b6fedf7c6` and `05cd019b01`, method:
+`grep` of the `- [ ]` lines of each `tasks.md` as committed there), beside the ten bug fixes of 462 he asked be interleaved.
 
 His two sets of words stand against each other there: 2026-11-28, the `class bugfix` line's "performance fixes and
 process-based bugfixes get priority over everything else regardless of what feature they are attached to"; 2026-12-01, of 463,
@@ -449,8 +452,9 @@ built from `develop` within minutes (464 T62).
   - **S4**: `scripts/git-askpass-token.sh`, `scripts/take-tip.sh`, `scripts/state-sync.sh`
   - **S5**: `scripts/hooks/l7r-guard.sh`, `scripts/records-move.sh`, `scripts/pages/page-session.sh` (its target: the page
     sessions run in `/diagram/.worktrees/pages`, D8, named like that tree for the clone-sync hooks' routing)
-  - **S6**: `scripts/pages/pull-queue.sh` (a queue's tree read as `<clone>-<n>`, beside the clone, made a path the resolver
-    names), `scripts/gates/verify_wait.sh` (`$root/.git/` read as a directory)
+  - **S6**: `scripts/pages/pull-queue.sh` (a queue's clone read as `<clone>-<n>`, beside the clone, and its `.git` as a
+    directory; made the worktree `/diagram/.worktrees/queue-<n>`, D8), `scripts/gates/verify_wait.sh` (`$root/.git/` read as a
+    directory)
 
 - **S1** also adds `.worktrees/` to `.gitignore` (beside the `.clones/` line). **S3**'s `sync-with-main.sh` keeps the mirror
   step (fetch into `/diagram`'s `origin/main`, fast-forward, under the lock), which in the new shape updates the one
@@ -603,7 +607,7 @@ built from `develop` within minutes (464 T62).
   session clone and leaves this one standing until he rules.
 - **Q2, for the GM - is 463 to be split as 466 was?** His "I worry that that is too many tasks for a single feature" (2026-12-01)
   was said of 466's tasks, and he split 466 into 467 to 474. 463 comes to 151 tasks under one plan (The sizing). The rolling
-  `tasks.md` is the session's own measure of the tasks open at once; it does not make the feature smaller. The question to him:
+  form is the session's own measure of the tasks open at once; it does not make the feature smaller. The question to him:
   does his worry stand for 463 too, so that its steps are filed as features of their own, or does 463 stay one feature? Filing
   one needs his approval (feature 377), so the session does neither on its own. It blocks no step: step 1 is the same either way.
 - **Q3, for the GM - does 463 rank above the scheduler's class lines (D9)?** His 2026-11-28 `class bugfix` line ranks
@@ -714,8 +718,9 @@ whose answer is then turned into the clone, by a parent or a `<clone>-<n>` sibli
   `rust/guard/src/guards/static_runs_hooks.rs`, `rust/guard/src/suite_tools/messages.rs`; and `scripts/gates/plan-gate.sh`,
   `scripts/measure/inline-census.sh`.
 
-The wide census, 680 files (measured 2026-12-01 at `05cd019b01`, method: the command, `| wc -l`; 677 before the parent was
-added, the three more `lane/src/runner/clone_of.rs`, its `tests.rs` and `shared/src/builder_queue/repairs.rs`):
+The wide census, 680 files (measured 2026-12-01 at `05cd019b01`, method: the command, `| wc -l`; 679 at that commit without
+the parent, which adds one file, `shared/src/builder_queue/repairs.rs`; the listing first made held 677, and the tree has since
+added `lane/src/runner/clone_of.rs` and its `tests.rs`):
 `rust/guard/src` 114, `rust/gate/crates/lane` 73, `rust/guard/shared` 65, `tests` 61, `rust/gate/crates/land` 60, `rust/gate/crates/measure` 45, `rust/gate/crates/task` 40,
 `dev` 30, `scripts` 29, `rust/gate/crates/reviews` 25, `docs` 13, `plan` 12, `checks` 12, `.claude` 10, `core` 9, `record` 8,
 `pages` 8, `claims` 7, `ci` 6, `trials` 5, `tree` 5, `owed` 5, `rustc` 4, `cohort` 4, `arbiter` 4, `.specify` 4, the root 4,
