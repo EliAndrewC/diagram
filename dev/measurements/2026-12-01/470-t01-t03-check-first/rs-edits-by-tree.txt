@@ -1,0 +1,7 @@
+     19 (outside .clones: scratch)
+    593 diagram-backlog-b1
+    137 diagram-backlog-b2
+     34 diagram-backlog-b3
+   1010 diagram-backlog-t269
+    816 diagram-backlog-t270
+    674 diagram-backlog-t271
