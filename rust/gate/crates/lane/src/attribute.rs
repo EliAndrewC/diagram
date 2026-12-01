@@ -459,7 +459,9 @@ pub enum Refusal {
     /// no task of it owes): the runner stops, nothing ejected.
     Unnamed(Vec<String>),
     /// A HOLD (461 T109): a started task's mark holds the landing of the changes its rows name by task, until that task lands - a
-    /// wait, no change's red. The rows' units, the `make land` commands they name, and the changes held, by their indices, in order.
+    /// wait, no change's red; or a FILING's wait (462 T636, [`filing`]): a change every row naming which a filing clears, held until
+    /// the filing reaches the base. The rows' units, the commands they name (`make land`, or the filing's), and the changes held, by
+    /// their indices, in order.
     Held {
         rows: Vec<String>,
         commands: Vec<String>,
@@ -468,6 +470,49 @@ pub enum Refusal {
     /// Every row names one change or more: the changes any row names, by their indices, in order, each with the rows naming it,
     /// whole - a refusal is routed to its builder with its own command, never read as a red (461 T109).
     Named(Vec<(usize, Vec<String>)>),
+}
+
+/// A closing tick's row (`task`'s `tick.rs`, `closing_said`): its reasons follow.
+const CLOSING: &str = "tick: refused - this tick would close the feature, and:";
+/// The closing check's report reason (`reviews`' `closing.rs`, `first_reasons`): `<spec> has no report.md - `make feature-report
+/// F=<f> WRITE=1` writes it (FR-009)`, read by its command and its end.
+const REPORT: (&str, &str) = (
+    " has no report.md - `make feature-report F=",
+    " WRITE=1` writes it",
+);
+const REPORT_END: &str = "(FR-009)";
+/// The claims refusal a check's filing answers (`land`'s `claims_wait.rs`, `claims_cure`): owed, none in flight.
+const CLAIMS_OWED: &str = "claims-gate.sh: a claim is owed a check and none is in flight - ";
+
+/// Whether a first-pass row is a FILING (462 T636): what clears it is a record the session files - `make feature-report` for a
+/// closing tick whose every reason is the missing report, `make claims-checked` for a claim owed its check with none in flight -
+/// never a change to the code, so a fresh builder handed it can only hand the same commit in again (lane-65's repair r101). A
+/// closing tick owing anything else (a carried measurement, the implementation check, an arbiter fix) is no filing. A knob: another
+/// row joins it once a filing alone is shown to clear it.
+fn filing(text: &str) -> bool {
+    if text.starts_with(CLAIMS_OWED) {
+        return true;
+    }
+    let Some((_, reasons)) = text.split_once(CLOSING) else {
+        return false;
+    };
+    let parts: Vec<&str> = reasons.split(REPORT_END).map(str::trim).collect();
+    let (last, each) = parts.split_last().unwrap_or((&"x", &[]));
+    last.is_empty()
+        && !each.is_empty()
+        && each.iter().all(|p| {
+            p.split_once(REPORT.0)
+                .is_some_and(|(spec, rest)| !spec.is_empty() && rest.ends_with(REPORT.1))
+        })
+}
+
+/// The commands a filing row names in backquotes (`make feature-report F=358 WRITE=1`, `make claims-checked`), each once.
+fn filed(row: &str, out: &mut Vec<String>) {
+    for cmd in row.split('`').skip(1).step_by(2) {
+        if cmd.starts_with("make ") && !out.iter().any(|c| c == cmd) {
+            out.push(cmd.to_owned());
+        }
+    }
 }
 
 /// The tasks a hold row holds: those its ` - and <tasks> cannot land beside it` names (`land/ready.rs`'s `hold`, which names every
@@ -548,7 +593,9 @@ fn entry_head(segment: &str) -> bool {
 /// The first pass's refusal among `reds` over `changes` (the [`Refusal`] cases): a row naming no change stops the batch, though
 /// another names one - nothing lands while it stands, and its named change is ejected on the resume once it clears; else a hold
 /// naming changes by task leaves them waiting (461 T109: batch 461-5 ejected T36 and T87 on a hold that ended when T107 landed,
-/// read by the paths its text names), whatever the other rows name - the rest runs again and meets its own refusal afresh.
+/// read by the paths its text names), whatever the other rows name - the rest runs again and meets its own refusal afresh. A
+/// change every row naming which is a filing waits the same way (462 T636: lane-65 ejected 358 T15 for its feature's report and an
+/// owed claim check, both filed within minutes, and repair r101 owed a fresh builder only to hand the same commit in again).
 #[must_use]
 pub fn refusal(reds: &[Red], changes: &[Change]) -> Refusal {
     let rows: Vec<(&Red, &String)> = reds
@@ -578,6 +625,23 @@ pub fn refusal(reds: &[Red], changes: &[Change]) -> Refusal {
     }
     if !unnamed.is_empty() {
         return Refusal::Unnamed(unnamed);
+    }
+    // A FILING'S WAIT (462 T636): a change every row naming which is a filing waits, the rows' commands named, never ejected
+    for i in 0..changes.len() {
+        let naming: Vec<&(&Red, &String)> = rows
+            .iter()
+            .filter(|(r, _)| touches(r, &changes[i]))
+            .collect();
+        if naming.is_empty() || !naming.iter().all(|(_, t)| filing(t)) {
+            continue;
+        }
+        waiting.insert(i);
+        for (r, text) in naming {
+            if !held.contains(&r.unit) {
+                held.push(r.unit.clone());
+                filed(text, &mut cmds);
+            }
+        }
     }
     if !waiting.is_empty() {
         return Refusal::Held {

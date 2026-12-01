@@ -88,6 +88,12 @@ pub(super) fn say(l: &Lane, id: &str, b: &Run, hold: &Value) -> Result<(), Strin
         format!(" ({})", commands.join("; "))
     };
     let minutes = (HOLD_RECHECK_S / 60.0).round();
-    let line = format!("lane: batch {id}: {} left waiting on a hold, not ejected ({}) - the hold ends when the task holding it lands, beside them{land}; the runner goes on, forming them again once origin/main moves or after {minutes} minutes: {at}", named(&waited), rows.join("; "));
+    // a filing's wait (462 T636) names the filing, not a task's landing: its commands are no `make land`
+    let ends = if commands.iter().any(|c| !c.starts_with("make land ")) {
+        "the hold ends once the filing it names reaches main - run"
+    } else {
+        "the hold ends when the task holding it lands, beside them"
+    };
+    let line = format!("lane: batch {id}: {} left waiting on a hold, not ejected ({}) - {ends}{land}; the runner goes on, forming them again once origin/main moves or after {minutes} minutes: {at}", named(&waited), rows.join("; "));
     l.append("owed", &json!({"batch": id, "line": line}))
 }

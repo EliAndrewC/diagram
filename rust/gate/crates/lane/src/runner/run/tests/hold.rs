@@ -129,6 +129,39 @@ fn a_hold_leaves_its_change_waiting_the_rest_lands_and_the_runner_goes_on_formin
     assert!(ejects(&w).is_empty());
 }
 
+/// 462 T636, lane-65's shape at `origin`: T01's closing tick refused for the feature's report alone is a filing's wait - T01 held,
+/// not ejected, no repair filed, its line naming the filing's command - and T01 lands once the filing clears the row.
+#[test]
+fn a_closing_tick_owing_only_the_report_holds_its_change_for_the_filing_never_ejects_it() {
+    let w = world("lane-run-hold-filing");
+    let shas = hand_ins(&w, &["T01", "T02"]);
+    let row = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:
+  T01: tick: refused - this tick would close the feature, and:
+      461-x has no report.md - `make feature-report F=461 WRITE=1` writes it (FR-009)
+make: *** [Makefile:729: land] Error 2
+";
+    std::fs::write(w.common.join("refuse-T01"), row).unwrap();
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert!(ejects(&w).is_empty());
+    assert!(repairs::read(&w.common).is_empty());
+    assert!(landed_in(&w, &shas[1]));
+    let said = owed(&w);
+    let line = said.last().unwrap();
+    assert!(line.contains("461 T01 left waiting on a hold"), "{said:?}");
+    assert!(
+        line.contains(
+            "once the filing it names reaches main - run (make feature-report F=461 WRITE=1)"
+        ),
+        "{said:?}"
+    );
+    std::fs::remove_file(w.common.join("refuse-T01")).unwrap();
+    let later = || now() + HOLD_RECHECK_S + 1.0;
+    assert_eq!(step(&lane_at(&w, &later)), Ok(true));
+    assert!(landed_in(&w, &shas[0]));
+    assert!(ejects(&w).is_empty());
+}
+
 /// Batch 461-5's r8 (attempt 6): the hold met a halving's half, where a red half is never read again.
 #[test]
 fn a_hold_met_inside_a_halving_leaves_its_change_waiting_and_the_halving_runs_on_without_it() {

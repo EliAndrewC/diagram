@@ -697,3 +697,77 @@ fn a_push_checks_row_red_in_spec_lint_alone_is_one_pass() {
     };
     assert_eq!(suite.row_text(), None);
 }
+
+/// Batch lane-65's first pass (462 T636; `l7r-lane/attempts/lane-65-1.log`, 2026-12-01), its rows verbatim: 358 T15's tick would
+/// close 358 with no report.md, and its polder.rs claim was owed a check with none in flight - both answered by a filing the session
+/// made within minutes, yet the change was ejected `refusal` and repair r101 owed a fresh builder only to hand the same commit in
+/// again. The plan gate's row is the batch's own tier review's (464 T113), dropped before the refusal is read.
+const LANE_65: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:
+  358:T15: tick: refused - this tick would close the feature, and:
+      358-found-feature280-settlement-reviews-measured-fixed has no report.md - `make feature-report F=358 WRITE=1` writes it (FR-009)
+  claims-gate.sh: a claim is owed a check and none is in flight - owed (code changed): rust/phases/src/field/polder.rs::ditches#a creek's mouth on the ring canal. Run `make claims-triage` / `make claims-bundle OWED=1`, dispatch the agent on its MANIFEST, record its reply (`make claims-triaged` / `make claims-checked`) - then run make land again
+  plan-gate.sh: ATE: a feature with ticked tasks has no current CLEAR plan review.\u{1b}[0m | lane batch lane-65 (tier-review-red) | batch lane-65 has tier review findings open (review f102 prose) - the batch's one fix-up builder's (FR-004); its commit then: make tier-review DO=fixed BATCH=lane-65 COMMIT=<sha>, which bundles the fix-up's check, and its reply with REPLY= (464 T28) | The reviewer reads the whole plan against request.md and spec.md, lists its decisions and rules on | each one that narrows what was asked. If a case is genuinely exempt, set | PLAN_REVIEW_OK=\"<reason>\" so the reason ships with the push.
+make: *** [Makefile:729: land] Error 2
+";
+
+/// 462 T636: a refusal whose every row naming a change is a FILING - the feature's report owed at its closing tick, a claim owed its
+/// check with none in flight - holds that change, the rows' commands named, never ejecting it; a closing tick owing anything else
+/// beside the report, a change another row also names, and a claims refusal a check cannot cure are routed as before.
+#[test]
+fn a_refusal_a_filing_answers_holds_its_change_with_the_commands_named() {
+    let batch = [
+        change(&["rust/gate/crates/lane/src/attribute.rs"], &["462:T627"]),
+        change(
+            &[
+                "rust/phases/src/field/polder.rs",
+                "specs/358-found-feature280-settlement-reviews-measured-fixed/tasks.md",
+            ],
+            &["358:T08", "358:T15"],
+        ),
+    ];
+    let read = |out: &str| {
+        let mut r = reds(&[], SPAN, Path::new("/lane"), out);
+        assert!(drop_own_review_row(&mut r, "lane-65"));
+        r
+    };
+    let r = read(LANE_65);
+    assert_eq!(r.len(), 2);
+    assert_eq!(
+        refusal(&r, &batch),
+        Refusal::Held {
+            rows: vec![r[0].unit.clone(), r[1].unit.clone()],
+            commands: [
+                "make feature-report F=358 WRITE=1",
+                "make claims-triage",
+                "make claims-bundle OWED=1",
+                "make claims-triaged",
+                "make claims-checked",
+            ]
+            .map(str::to_owned)
+            .to_vec(),
+            waiting: vec![1],
+        }
+    );
+    // a closing tick owing a carried measurement too is no filing: the change is routed with both rows
+    let carried = LANE_65.replace(
+        "writes it (FR-009)\n",
+        "writes it (FR-009)\n      357's SC-002 is carried here and `k` is not in 358-x/measurements.json (FR-014)\n",
+    );
+    assert!(
+        matches!(refusal(&read(&carried), &batch), Refusal::Named(n) if n.len() == 1 && n[0].0 == 1 && n[0].1.len() == 2)
+    );
+    // a change another row also names is routed with every row, the filing's among them
+    let stub = LANE_65.replace(
+        "  claims-gate.sh",
+        "  358:T08: tick: refused - its plan section is a stub\n  claims-gate.sh",
+    );
+    assert!(
+        matches!(refusal(&read(&stub), &batch), Refusal::Named(n) if n.len() == 1 && n[0].0 == 1 && n[0].1.len() == 3)
+    );
+    // a claims finding no check in flight can cure is no filing
+    let cure = LANE_65.replace(
+        "claims-gate.sh: a claim is owed a check and none is in flight",
+        "claims-gate.sh refuses on a finding no check in flight can cure",
+    );
+    assert!(matches!(refusal(&read(&cure), &batch), Refusal::Named(n) if n[0].1.len() == 2));
+}
