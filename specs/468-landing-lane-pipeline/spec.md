@@ -1,0 +1,66 @@
+# Feature 468: the landing, lane and tier pipeline - feature 462's open tasks of that category
+
+**Feature Branch**: none (main, in a session clone)
+
+**Created**: 2026-12-01
+
+**Status**: Open - one of eight features splitting 462's open tasks by category (the GM 2026-12-01)
+
+**Affects**: tooling
+
+**Approved**: the GM, 2026-12-01, "So are you able to split out 466 into 8 different features, one for each of those categories that you listed, and then work all 8 of those features alongside what you are already doing?"
+
+**Input**: `request.md` (the GM's words of 2026-12-01); this feature's `tasks.md` and `plan.md`, which 462 T645 moved there from
+feature 462's.
+
+## Why
+
+Feature 462's open tasks were first drafted into one container, feature 466. The GM, 2026-12-01 (`request.md`): "Looking over the
+tasks moved to 466 I want those done as well. However, I worry that that is too many tasks for a single feature." He asked for
+"each of the categories you mentioned getting its own feature", because "That will hopefully prevent any of the features from
+growing too large until our process reviewer has a chance to measure the effect that feature size has on token consumption." So
+466 is superseded by eight features, 467 to 474, one for each category; this one is the landing, lane and tier pipeline. 462 T645
+moved 9 boxes here (observed 2026-12-01, method: counting `- [ ]` lines in this feature's `tasks.md` on the branch staging).
+
+## Requirements
+
+- **FR-001 What it holds.** The tasks open in 462 on 2026-12-01 that 462 T645 sorted into this category - the landing, lane and
+  tier pipeline: stalls, ejections, conflicts between side-by-side tasks, what each tier catches (the category's description is
+  `request.md`'s, not the GM's words). Each moved whole and was renumbered T01 onward here, naming its 462 id in its line, `(462
+  T<n>)`. The categories are the session's: the GM's "each of the categories you mentioned" took the session's list, and which
+  task falls in which category is the session's sort at 462 T645.
+
+- **FR-002 Each task carries its own plan.** Each task's plan section moved whole from 462's `plan.md` into this feature's
+  `plan.md` under its new id; the feature has no design of its own. This is a fact of the move (462 T645), not the GM's words.
+
+- **FR-003 Worked alongside feature 463, which comes first.** The GM: "work all 8 of those features alongside what you are already
+  doing", and of feature 463 (the develop branch layout): "I would expect that you might need to give priority to the develop
+  branch refactor ... And I do think that that one is a higher priority than the rest". So 463 is worked first, and this feature's
+  tasks are interleaved beside it ("You can interleave and prioritize them"), ranked "in whatever priority order the scheduler and
+  existing prioritization mechanisms indicate" (his words). Reading "first" as: a task of this feature does not take a builder
+  while a ready task of 463 waits for one - the session's reading, not his words.
+
+  **Exception, for spec-fidelity to rule on:** a task of this feature is held while the step of 463 in progress would make working
+  it unsafe. This is the session's reading of his "there might be challenges to having literally anything else worked while that
+  is in progress", which states an expectation, not an order. Which of 463's steps are unsafe for which task, and how the hold is
+  kept, this spec does not settle.
+
+- **FR-004 Done.** The GM: "I want those done as well". The feature closes when every task in its `tasks.md` is ticked or
+  withdrawn; that trigger is the session's.
+
+## Out of scope
+
+Any design of its own (FR-002). The ten `[bugfix]` tasks in flight that stay in 462 (462 T607, T630, T631 and T635-T641) and 462
+T645 itself; the other seven categories' tasks (features 467, 469, 470, 471, 472, 473, 474); feature 463's layout.
+
+## Success criteria
+
+- **SC-001** (FR-001, FR-002): each task 462 T645 moved here has its box in this feature's `tasks.md`, naming its 462 id, and its
+  plan section in this feature's `plan.md`; its 462 box is ticked with the pointer `moved to 468 T<n>`.
+
+- **SC-002** (FR-003, under the session's reading): while 463 is open, no task of this feature takes a builder while a ready task
+  of 463 waits for one, and none is started during a step of 463 held unsafe for it (the exception).
+
+- **SC-003** (FR-004): this feature's `tasks.md` holds no open box, and `make speckit-todo` no longer lists 468.
+
+## Review history
