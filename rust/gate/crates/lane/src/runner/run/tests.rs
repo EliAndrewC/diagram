@@ -973,6 +973,7 @@ mod gate_wait;
 mod halving;
 mod hold;
 mod mixed;
+mod other_route;
 mod outrun;
 mod snapshot;
 mod switch;
