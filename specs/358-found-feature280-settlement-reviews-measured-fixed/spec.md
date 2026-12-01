@@ -70,7 +70,7 @@ The GM sees the pool re-rolled once with every fix built here, and the re-rolled
 ### Edge Cases
 
 - An item partly gone (one map clear, another not): the item is still there; its fix is built and the clear map's figure recorded.
-- An item whose sketch offers two routes: the simpler is taken and named as the drafter's choice (FR-002, FR-006, FR-007, FR-009).
+- An item whose sketch offers two routes: the simpler is taken and named as the drafter's choice (FR-006, FR-007, FR-009).
 
 ## Requirements
 
@@ -87,9 +87,9 @@ The GM sees the pool re-rolled once with every fix built here, and the re-rolled
      2026-12-01 words approve the wave, his 2026-11-21 ruling forbids resuming a parked stage without talking first, and outcome 3
      is the drafter's reading of the two together; the session asks the GM if any item lands there.
 - **FR-001** (the privy's sun-side share): measured as filed - per pool hamlet, the share of privies standing in the sun-side
-  sector (bearing 112.5-202.5 from the nearest house) against the ruled 0.727. If still under, every map's realized share MUST be
-  at or above 0.727, the realized share written in the map's record beside the target, by walking the sector's bearings before its
-  radii (the sketch).
+  sector (bearing 112.5-202.5 from the nearest house) against the ruled 0.727. If still under, the realized share MUST be written in the map's record beside the target, and the
+  seating MUST walk the sector's bearings before its radii (the sketch); the pass bar, every map's realized share at or above 0.727,
+  is the drafter's choice (the entry names the shortfall as the defect, not a bar).
 - **FR-002** (the entrance board inside the last junction): measured as filed - per pool hamlet, the board's distance along the
   connector against the outermost junction's. If any board stands inside a junction, every entrance board MUST stand at or beyond
   the connector's outermost junction (the sketch), so no household joins beyond it.
@@ -111,7 +111,7 @@ The GM sees the pool re-rolled once with every fix built here, and the re-rolled
   canal or ring toe meets the drain trunk: the gap between their ends and between their centerlines, and their widths. If a joint
   still ends short and off the drain's line, the toe MUST end ON the drain's centerline (the sketch's first route; taken over the
   taper as the simpler, the drafter's choice), and a `glyph-check` of the joint at 7x (the zoom the entry judged at) MUST NOT read it
-  as a cap stuck on a pipe.
+  as a cap stuck on a pipe - the glyph-check as this item's judge is the drafter's choice, not the entry's.
 - **FR-007** (359, a far-row farm's grove and its holding strip): measured as filed - on Kashikawa's far-row farms, the open ground
   between each grove's outer edge and its holding strip. If a gap remains, the strip MUST start at the lot's back edge as drawn (the
   grove band's outer edge along the normal) - the sketch's first route, taken as the simpler (the drafter's choice); its second
@@ -132,7 +132,13 @@ The GM sees the pool re-rolled once with every fix built here, and the re-rolled
   on the engine with every built fix in, the cohort rolled, and the re-rolled pool reviewed: the `glyph-check` each redrawn element
   owes (detected, `docs/reviews.md`) and a `settlement-review` of each pool hamlet the wave moved - the filed "a pool re-roll and its
   review", read as the whole-map review (the drafter's choice). If no item was built, no re-roll is owed.
-- **FR-012** (355): not done here - feature 355 built it (2026-10-11), as its carried copy below records.
+- **FR-012** (the research a fix rests on): before a still-there item's fix is built, each rendering or physical decision it
+  rests on that the record does not settle - the Decisions Recorded rows classed guess, among them the board's place (FR-002), the
+  yard's keep-out (FR-004) and the connector's crossing of the belt (FR-010) - MUST be searched by a `research-pass` (the research
+  switch is open: `request.md`, "a research question is searched, not deferred"), or drawn as a best guess labeled `UNRESEARCHED`
+  only where the root `CLAUDE.md` allows it (a new rendering decision no other code builds on and not likely visibly wrong). The
+  `2.0` ratio (FR-005) and the `1 ft` tolerance (FR-003) are measuring knobs, not rendering decisions, and owe no search.
+- **FR-013** (355): not done here - feature 355 built it (2026-10-11), as its carried copy below records.
 
 ## Success Criteria
 
@@ -143,12 +149,14 @@ The GM sees the pool re-rolled once with every fix built here, and the re-rolled
 - **SC-003** (FR-011): where any item was built, the pool is re-rolled once, its owed reviews pass, and the pool gate is green; where
   none was, no map moved.
 - **SC-004** (FR-000 outcome 3): every item left open names its parked stage, and no parked stage was resumed.
+- **SC-005** (FR-012): every guess a built fix rests on carries a `research-pass` finding or an `UNRESEARCHED` label, recorded at its
+  claim, before the fix lands.
 
 ## Decisions Recorded
 
 | Decision | Class (accurate / deviation / guess) | Why | Recorded at |
 |---|---|---|---|
-| The privy's sun-side sector and its 0.727 share | as ruled before this feature, unchanged | the entry's "ruled 0.727" | the claim at the privy's seating, when its stage resumes |
+| The privy's sun-side sector and its 0.727 share | as ruled before this feature, unchanged | the entry's "ruled 0.727" | the claim at the privy's seating |
 | The entrance board at or beyond the outermost junction | guess - a household passes the board's face, not its back | the entry's sketch | the claim at the board's seating |
 | A dike pond's water and row loops offset by one inset | guess for the inset, geometry for the offset | `research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html`, one bank width every side | the claim at the pond's water |
 | The bath lapping the yard's corner under the eaves | guess - the yard's keep-out | the entry: "the yard's keep-out is a guess, the seat is not" | the claim at the bath's seating |
