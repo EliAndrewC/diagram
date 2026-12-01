@@ -1,6 +1,6 @@
 # Implementation Plan: guard and hook correctness - feature 462's open tasks of that category
 
-**Branch**: none (main, in a session clone) | **Date**: 2026-12-01 | **Spec**: none yet (`request.md`)
+**Branch**: none (main, in a session clone) | **Date**: 2026-12-01 | **Spec**: `spec.md`
 
 **Input**: `request.md`; feature 462's `plan.md`, whose task sections these are.
 
