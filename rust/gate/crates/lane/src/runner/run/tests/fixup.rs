@@ -213,9 +213,22 @@ fn a_red_the_fix_up_s_own_gate_shows_again_ejects_by_the_rules_before_it_and_ask
             "owed",
             "eject",
             "owed",
+            "owed",
             "landed",
             "owed"
         ]
+    );
+    // the batch landed nothing: its fix-up kept and said (465 T19)
+    let said: Vec<String> = of(&w, "owed")
+        .iter()
+        .map(|x| x["line"].as_str().unwrap_or_default().to_owned())
+        .collect();
+    let said = said.join("\n");
+    assert!(
+        said.contains(
+            "is kept at refs/l7r/fixup-ended/lane-1, not carried: the batch landed nothing"
+        ),
+        "{said}"
     );
     assert_eq!(of(&w, "fixup").len(), 1);
     let landed = &of(&w, "landed")[0];
@@ -251,9 +264,22 @@ fn a_fix_up_whose_carry_stops_is_dropped_and_the_set_runs_on_without_it() {
             "attribute",
             "eject",
             "owed",
+            "owed",
             "landed",
             "owed"
         ]
+    );
+    // the batch landed nothing, its dropped fix-up kept and said (465 T19)
+    let said: Vec<String> = of(&w, "owed")
+        .iter()
+        .map(|x| x["line"].as_str().unwrap_or_default().to_owned())
+        .collect();
+    let said = said.join("\n");
+    assert!(
+        said.contains(
+            "is kept at refs/l7r/fixup-ended/lane-1, not carried: a run of the batch dropped it"
+        ),
+        "{said}"
     );
     let dropped = &of(&w, "fixed")[0];
     assert_eq!(dropped["code"], 2);

@@ -86,3 +86,44 @@ fn a_fix_up_the_batch_s_own_push_landed_is_carried_nowhere() {
     assert!(!staging.contains("carried onto staging"), "{staging}");
     assert_eq!(w.refs(), "");
 }
+
+/// LANE-54'S SHAPE (465 T19): a batch red only in what one pass fixes, its fix-up arrived on the ref; its next attempt refused on its
+/// first change, ejected from `staging` but not revertible on the candidate, so the batch ends with nothing landed. Its fix-up is
+/// kept at `refs/l7r/fixup-ended/<id>` and the `owed` line says so - r94 (0b31645d3b) was kept nowhere and lane-55 met its reds.
+#[test]
+fn lane_54_a_batch_ended_by_an_unrevertible_ejection_keeps_its_fix_up_and_says_so() {
+    let w = bad_world("lane-snapshot-fixup-unrevertible");
+    std::fs::write(w.common.join("gap"), "x.txt - lines no test reaches: 3\n").unwrap();
+    w.on_develop("T01", "x.txt", "x\n");
+    w.on_develop("T02", "x.txt", "y\n");
+    // past the snapshot, on staging alone: a third change to the same file, which the candidate's pick cannot take
+    let develop = tip(&w, "refs/heads/develop");
+    w.on_develop("T03", "x.txt", "s\n");
+    git(&w.clone, &["update-ref", "refs/heads/develop", &develop]);
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let name = "refs/l7r/batch/lane-1";
+    let tree = w.dir.path().join("fix-lane-1");
+    let at = tree.to_string_lossy().into_owned();
+    git(&w.clone, &["worktree", "add", "-q", "--detach", &at, name]);
+    put(&tree, "fixed.txt", "fixed\n");
+    git(&tree, &["add", "-A"]);
+    git(&tree, &["commit", "-qm", "the fix-up"]);
+    let fix = git(&tree, &["rev-parse", "HEAD"]);
+    git(&w.clone, &["update-ref", name, &fix]);
+    let row = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  T01: owes its claims round\n";
+    std::fs::write(w.common.join("refuse-T01"), row).unwrap();
+    assert_eq!(step(&l), Ok(true));
+    let said = w.owed().join("\n");
+    assert!(
+        said.contains("but its revert on the candidate cannot be made"),
+        "{said}"
+    );
+    assert_eq!(of(&w, "landed")[0]["landed"], json!([]));
+    let kept = format!(
+        "its fix-up r1 ({}) is kept at refs/l7r/fixup-ended/lane-1",
+        &fix[..10]
+    );
+    assert!(said.contains(&kept), "{said}");
+    assert_eq!(tip(&w, "refs/l7r/fixup-ended/lane-1"), fix);
+}

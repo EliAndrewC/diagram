@@ -22,8 +22,10 @@
 //! snapshot run's ALREADY ON MAIN, 464 T77), its ref deleted: the fix-up reached neither `staging` nor main, and its two lint errors
 //! charged 464 T169/T170 at lane-47. So the runner's end of a batch (`fixup::ended`) carries the fix-up the same way, wherever
 //! `origin/main` lacks its delta ([`held`]: the delta merged onto main changes nothing) - a fix-up the batch's own push landed is held
-//! there and said nothing of. A DECISION: carry, not hold the batch open (the task line's other route) - holding waits on a fix-up
-//! whose changes main already took by a route that will never bring it, where the carry is the road `make lane-end` already runs.
+//! there and said nothing of; one whose batch landed nothing is kept and said (465 T19, the ejection whose revert on the candidate
+//! cannot be made among those ends: lane-54's r94 was kept nowhere). A DECISION: carry, not hold the batch open (the task line's
+//! other route) - holding waits on a fix-up whose changes main already took by a route that will never bring it, where the carry
+//! is the road `make lane-end` already runs.
 
 use std::path::Path;
 
@@ -66,10 +68,10 @@ fn held(clone: &Path, rev: &str, commit: &str) -> bool {
 }
 
 /// THE RUNNER'S END OF BATCH `id` (the module's doc, 464 T175), its `lines` read before its ref is deleted: where `origin/main`
-/// holds a change of the batch and lacks its fix-up's delta, the fix-up carried or kept as [`carried`] does - the words of the
-/// `owed` line to write, "" where no fix-up arrived, main holds it, or main holds none of the batch's changes. A DECISION: a batch
-/// that landed nothing (every change ejected, a hold, a stop) carries nothing - its fix-up fixed changes that are not on main,
-/// and those that come back carry their own share in their next batch, as an ejected change's fix-up always went.
+/// lacks its fix-up's delta, the fix-up carried or kept as [`carried`] does - the words of the `owed` line to write, "" where no
+/// fix-up arrived or main holds it. A batch that landed nothing (every change ejected, a hold, a stop, an ejection whose revert on
+/// the candidate cannot be made) carries nothing - its fix-up may fix an ejected change `staging` no longer holds - but KEEPS it
+/// and says so (465 T19: lane-54 ended so, and its fix-up r94 was kept nowhere until then, so lane-55 met the same lint reds).
 pub(crate) fn at_end(common: &Path, lines: &[serde_json::Value], id: &str) -> String {
     let Some(fix) = of_ended(common, lines, id) else {
         return String::new();
@@ -81,9 +83,20 @@ pub(crate) fn at_end(common: &Path, lines: &[serde_json::Value], id: &str) -> St
         .flat_map(|x| x["changes"].as_array().cloned().unwrap_or_default())
         .filter_map(|c| c.as_str().map(str::to_owned))
         .collect();
-    let landed = l7r_gate_task::builder_done::held_by(&clone, "origin/main", &changes);
-    if landed.is_empty() || held(&clone, "origin/main", &fix.commit) {
+    if held(&clone, "origin/main", &fix.commit) {
         return String::new();
+    }
+    // LANDED NOTHING (465 T19, lane-54's r94): kept, never carried - it may fix the ejected change too, which `staging` no
+    // longer holds - and said, so the changes left on `staging` meet its fixes in their next batch
+    let landed = l7r_gate_task::builder_done::held_by(&clone, "origin/main", &changes);
+    if landed.is_empty() {
+        let why = if fix.dropped {
+            "a run of the batch dropped it"
+        } else {
+            "the batch landed nothing"
+        };
+        let words = keep(&clone, &fix, id, why);
+        return format!("lane: batch {id} ended{words}");
     }
     let how = "by the lane's runner with its fix-up not on origin/main (its changes there by another route, 464 T175)";
     let words = carry(common, &clone, &fix, id, how);
@@ -125,6 +138,11 @@ fn carry(common: &Path, clone: &Path, fix: &Ended, id: &str, how: &str) -> Strin
             Err(why) => why,
         }
     };
+    keep(clone, fix, id, &why)
+}
+
+/// The fix-up `fix` of batch `id` kept at [`KEPT`], not carried for `why`: the words the `owed` line adds.
+fn keep(clone: &Path, fix: &Ended, id: &str, why: &str) -> String {
     let kept = format!("{KEPT}{id}");
     let _ = git(clone, &["update-ref", &kept, &fix.commit]);
     format!(
