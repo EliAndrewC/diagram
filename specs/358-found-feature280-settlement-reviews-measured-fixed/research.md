@@ -17,8 +17,9 @@ already says it was; the fix adds no claim about the world.
   (`research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html`).
 - **What determines it in reality.** The village's split of water to dike (economy: fish against mulberry). The record gives
   no figure for a single pond and is silent on whether a bank was even. The one inset is the GUESS above.
-- **Does the design match it.** An offset by one inset draws "the same bank's width on every side". A shrink toward the center,
-  the filed defect, does not.
+- **Does the design match it.** An offset by one inset draws the same bank's width on every side (the claim at `ponds::held`,
+  `rust/phases/src/field/ponds.rs`, "the same bank's width on every side of the pond", citing 0018's `#pond-set-parcel-s`). A
+  shrink toward the center, the filed defect, does not.
 - **The record's limits, kept.**
   - The corners are drawn rounded, a GUESS (`#pond-corners-rounded`), which E2 excepts from the measure.
   - The least pond is a fallback of the drawing (`#least-pond`): "Where the bank that the village's split asks for is more than
@@ -26,8 +27,9 @@ already says it was; the fix adds no claim about the world.
 
 ### The ring canal's corner and the creek mouths (FR-006)
 
-- **What the record says it was.** 0019's drawing page: a ring canal round the inside foot of the dike, on the field side; on a
-  dike-pond block, "drawn no narrower than the block's creeks" (`#ring-canal-width-dike-pond`, a GUESS); and "A creek between
+- **What the record says it was.** The ring canal round the inside foot of the dike, on the field side, is the claim at
+  `field::polder::ditches` (`rust/phases/src/field/polder.rs`), citing 0019; 0019's drawing page itself says no source read
+  names a canal at a dike's inside foot. On a dike-pond block the ring is "drawn no narrower than the block's creeks" (`#ring-canal-width-dike-pond`, a GUESS); and "A creek between
   ponds stops where it meets the ring canal. Its end is drawn to the ring canal's middle line and no farther, never across it
   onto the dike's foot. That is a GUESS, a fallback of this project's drawing" (`#creek-mouth-on-ring-canal`)
   (`research/questions/0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html`).

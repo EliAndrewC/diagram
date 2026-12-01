@@ -27,7 +27,7 @@ One measurement task, one builder. It follows 449 T427's method ("Measured 2026-
 For each of Kuwabata's dike ponds (`converted`'s parcels of kind `pond` and `fry`):
 
 - **The measure.** Measure the bank's width (parcel edge to water edge) along each side's straight run, against the village's inset (`converted`'s third field).
-  - A side's straight run is the water's segment between two corners' rounding arcs: from corner i's arc end `b` to corner i+1's arc start `a`, among `rounded`'s 13 sample points.
+  - A side's straight run is the water's segment between two corners' rounding arcs: from corner i's arc end `b` to corner i+1's arc start `a`, among the three points a corner `rounded` samples (a merged pair's ring has more corners than four).
   - The run is straight and the parcel's side is straight, so the distance at the run's two ends is its least and its most. No sampling step is needed.
   - Each corner's rounding arc is excepted, as drawn (E2). A side with no straight run (its two arcs meeting) is reported by name, not excepted (E2).
 - **Recorded:** each pond's range and median against the inset, and each side's two figures, marked long or short by its parcel side's length.
@@ -59,7 +59,7 @@ For each of Kuwabata's dike ponds (`converted`'s parcels of kind `pond` and `fry
 
 `ponds::rounded` does not offset every parcel. Where `held` refuses the offset (the bank asks more than the parcel holds, a side of the water would be under a tenth of the parcel's, or the water would fold over its bank), it draws the least pond: the parcel shrunk about its middle to a tenth (`LEAST_SHARE`; 0018's drawing page, `#least-pond`). Such a pond's bank is nowhere within `1 ft` of the inset, and the offset cannot be drawn there by construction.
 
-M1 counts and names every least pond on Kuwabata separately, with its bank's figures. The plan does not except them and does not judge them. Whether a least pond is FR-003's defect is the session's ruling, or a spec amendment (NOT SETTLED, below). 449 measured least ponds on three of 80 rolled blocks; it did not measure Kuwabata (`plan-done.md`, T420 "seeds 14, 51, 54").
+M1 counts and names every least pond on Kuwabata separately, with its bank's figures. The plan does not except them and does not judge them. Whether a least pond is FR-003's defect is the session's ruling, or a spec amendment (NOT SETTLED, below). 449 found least ponds on rolled blocks ("three of 80 blocks (seeds 14, 51, 54)", T420) and reported Kuwabata "byte for byte" under the least pond's floor (`specs/449-rust-codebase/plan-done.md`), which gives no count of Kuwabata's least ponds; M1 takes it.
 
 ### Recorded where
 
@@ -77,7 +77,7 @@ M1 counts and names every least pond on Kuwabata separately, with its bank's fig
    - (a) render `kuwabata.driver.svg` to a PNG with the engine's `resvg`, which `make picture-diff` already uses on an SVG;
    - (b) wait on 444 T42.
 
-   The plan takes (a), the simpler, as the drafter's choice. It does so only if a target saves that render; no `make` target saves one today (`make sheet-render` renders a Mode A sheet). If no target saves one, it is (b).
+   No `make` target saves that render for a hamlet today (`make sheet-render` renders a Mode A sheet; `make verify` refuses a unit whose `.svg` has no `.png`, naming `make sheet-render`: `snapshot.rs`), and this plan builds none. So today the route is (b), and the reviews wait on 444 T42 unless the session takes (a) and names the render's tool.
 
 ## Technical Context
 
@@ -109,7 +109,7 @@ Nothing under `rust/parked/`.
 - Every placement rule is asked once, by its placer (XIX).
 - A fix moves only what its item names.
 
-**Scale/Scope**: one pool hamlet draws dike ponds and the polder ring. Kuwabata's record of 2026-11-28 holds `fish pond` 3, `fry pond` 19, `pond canal` 26 and `drainage ditch` 3 (observed 2026-12-01, method: `jq .ink_classes`). The other four pool hamlets draw neither (their `stages` hold no `waterward`, and their `ink_classes` no pond kinds).
+**Scale/Scope**: one pool hamlet draws dike ponds and the polder ring. Kuwabata's record of 2026-11-28 holds `fish pond` 3, `fry pond` 19, `pond canal` 26 and `drainage ditch` 3 (observed 2026-12-01, method: `jq .ink_classes`). The other four pool hamlets draw neither: their records' `stages` hold no `waterward`, and their `ink_classes` hold no `fish pond`, `fry pond`, `mulberry dike` or `pond canal`, only `field pond` (all four) and `pond` (Inashiro, Mizuguchi), the comb's ponds (observed 2026-12-01, method: `jq '.ink_classes | keys'` on each `<name>.driver.json`). The code a fix touches is reached only from a dike-pond block or a polder: `pushed_in` and `rounded` are called outside `ponds.rs` only by `landuse.rs`, and `held` only by `field/polder/creeks.rs` (observed 2026-12-01, method: a grep of `rust/phases/src` for the three names).
 
 **Single-artifact target** (constitution VI):
 - **The reference.** Kuwabata (`make map MAP=pool/hamlets/kuwabata`, or `make hamlet SPEC=pool/hamlets/kuwabata/kuwabata.spec.json`). Its rebuild time is printed by `make hamlet` and recorded at the first build.
@@ -175,7 +175,7 @@ No gate is DEFERRED; Complexity Tracking is empty.
    - `make map MAP=pool/hamlets/kuwabata`. M1 and M2 are re-run (SC-002), and the water's share of each parcel is recorded beside them. No target is stated, so it is recorded, not judged.
    - Class: `research: physical` (how a pond sits in its parcel), at most three jobs: test, fix, redraw and re-measure.
 3. **The pool half.**
-   - `make maps TIER=hamlets SCOPE=all`. `make maps-moved` must name Kuwabata alone.
+   - `make maps TIER=hamlets SCOPE=all`. `make maps-moved` is expected to name Kuwabata alone (the callers, under Scale/Scope); any other map it names is diagnosed before the hand-in.
    - The two cohorts and `make seeds` must hold R4's pass counts.
 
 ## Phase 2: FR-006, built only if M3 finds a toe still short and off the line
@@ -186,6 +186,7 @@ No gate is DEFERRED; Complexity Tracking is empty.
    - Then `ditches` ends the toe ON the drain's centerline: the sketch's first route, taken over the taper as the simpler (the spec's choice).
    - `make map MAP=pool/hamlets/kuwabata`, and M3 is re-run (SC-002).
    - The `glyph-check` of the joint at 7x (FR-006) runs on the picture route the session takes (NOT SETTLED 4).
+   - A creek mouth that fails PE2's test is reported to the session, not built: FR-006's fix names the toe, and a fix the entries do not sketch is out of scope (the spec's Out of scope).
 3. **The pool half.** As in Phase 1's step 3.
    - If Phase 1 also built, the two halves are one pool run at the wave's end (Phase 3), not two.
 
@@ -210,9 +211,9 @@ If neither item was built, Phase 3 is not run: no map moved, and no re-roll is o
 ## Sizing (for tasks.md)
 
 - **Phase 0:** one builder, KIND measurement, three measures (M1, M2, M3), `research: rendering`. The measurement asserts nothing about the world; it reads the drawing.
-- **Phase 1:** a `research-pass` dispatch, then one builder of at most three jobs, then the pool half.
-- **Phase 2:** one builder of at most three jobs, then the pool half.
-- **Phase 3:** the re-roll and reviews, then the closing.
+- **Phase 1:** a `research-pass` dispatch, then one builder of at most three jobs (`research: physical`, its five boxes), then the pool half (`research: rendering`: a run of the pool and its checks, no decision).
+- **Phase 2:** one builder of at most three jobs (`research: rendering`), then the pool half (`research: rendering`).
+- **Phase 3:** the re-roll and its reviews (`research: rendering`), then the closing bookends (`research: rendering`; XII's re-examination reads the picture against R3 and decides nothing new).
 
 Each build task is cut so that no builder carries more than three jobs.
 
