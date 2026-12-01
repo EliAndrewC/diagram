@@ -352,23 +352,9 @@ fn pretool(cx: &Ctx) -> Vec<Answer> {
         }
         return Vec::new();
     }
-    let fp = cx.tool_input("file_path");
-    let prefix = format!("{}/.clones/", cx.main.display());
-    let Some(rest) = fp.strip_prefix(&prefix).filter(|r| {
-        r.split_once('/')
-            .is_some_and(|(_, after)| !after.is_empty())
-    }) else {
+    let Some((clone, registry)) = routed(cx, cx.tool_input("file_path")) else {
         return Vec::new(); // not a clone file - this hook has no opinion
     };
-    let clone = cx
-        .main
-        .join(".clones")
-        .join(rest.split('/').next().unwrap_or(""));
-    // `.is_dir()` on purpose (451 T441): an edit in a pool tree, a linked worktree whose `.git` is a file, must not claim that tree
-    // as the session's clone
-    if !clone.join(".git").is_dir() {
-        return Vec::new();
-    }
     let claim = || {
         if !sid.is_empty() {
             let _ = std::fs::create_dir_all(cx.mapdir());
@@ -381,11 +367,48 @@ fn pretool(cx: &Ctx) -> Vec<Answer> {
     }
     // the session's name only here, where `misrouted` judges by it (451 T384): a dirty clone's edit, let through above, read the
     // whole transcript for it where no `/rename` stood (643 ms a call on 294 MB, measured 2026-11-27)
-    if let Some(refused) = misrouted(cx, &clone, cx.session.canonical().as_deref(), sid) {
+    // the registry's coordinator tree is no name's (463 T78, D3): `Session::canonical` answers `.clones/<name>`, so it is not read there
+    let canon = if registry {
+        None
+    } else {
+        cx.session.canonical()
+    };
+    if let Some(refused) = misrouted(cx, &clone, canon.as_deref(), sid) {
         return vec![refused];
     }
     claim();
     behind(cx, &clone)
+}
+
+/// The tree an edit of `fp` lands in where this guard judges it, and whether the layout's registry named it: the registry's
+/// coordinator tree in the develop branch layout (463 T78, D3), else today's `<main>/.clones/<name>` - None for an edit in neither,
+/// or of a tree's root itself.
+///
+/// WHY (463 T78): the routing matched `<main>/.clones/<name>/` alone, so an edit in the new layout's coordinator tree
+/// (`<main>/.worktrees/coordinator`, its `.git` a file) was passed with no opinion - no claim, and no stale-base fast-forward.
+fn routed(cx: &Ctx, fp: &str) -> Option<(PathBuf, bool)> {
+    let coordinator = Layout::of(&cx.main)
+        .filter(|l| l.shape() == Shape::Layout)
+        .map(|l| l.coordinator());
+    if let Some(c) = coordinator.filter(|c| {
+        Path::new(fp)
+            .strip_prefix(c)
+            .is_ok_and(|r| !r.as_os_str().is_empty())
+    }) {
+        return Some((c, true));
+    }
+    let prefix = format!("{}/.clones/", cx.main.display());
+    let rest = fp.strip_prefix(&prefix).filter(|r| {
+        r.split_once('/')
+            .is_some_and(|(_, after)| !after.is_empty())
+    })?;
+    let clone = cx
+        .main
+        .join(".clones")
+        .join(rest.split('/').next().unwrap_or(""));
+    // `.is_dir()` on purpose (451 T441): an edit in a pool tree, a linked worktree whose `.git` is a file, must not claim that tree
+    // as the session's clone
+    clone.join(".git").is_dir().then_some((clone, false))
 }
 
 /// The edit's clone refused where it is forbidden, another session's by name, or another live session's claim.

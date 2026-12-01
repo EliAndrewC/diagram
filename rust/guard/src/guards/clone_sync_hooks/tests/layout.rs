@@ -136,3 +136,79 @@ fn a_tree_with_no_git_above_it_keeps_its_own_git_dir() {
     assert_eq!(super::super::common(&at), at.join(".git"));
     assert!(!super::super::home(&at));
 }
+
+/// Main moves on one commit the coordinator's tree does not have, `origin/main` following.
+fn advance(w: &World) {
+    std::fs::write(w.main.join("c.txt"), "x").unwrap();
+    git(&w.main, &["add", "c.txt"]);
+    git(&w.main, &["commit", "-q", "-m", "three"]);
+    git(&w.main, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+}
+
+fn refused(got: &[Answer], words: &str) -> bool {
+    matches!(got, [Answer::Refuse(w)] if w.contains(words))
+}
+
+/// 463 T78: an edit in the registry's coordinator tree is routed as today's clone is - claimed, and a clean tree behind main
+/// fast-forwarded first - where before it was passed with no opinion, its path under no `.clones/`.
+#[test]
+fn an_edit_in_the_coordinators_tree_is_claimed_and_its_stale_base_fast_forwarded() {
+    let w = World::new("layout-edit");
+    let tree = switched(&w);
+    super::script(
+        &tree.join("scripts/sync-with-main.sh"),
+        "git merge -q --ff-only refs/remotes/origin/main",
+    );
+    advance(&w);
+    let got = w.edit("s", "", &tree.join("a.txt"));
+    assert!(
+        matches!(&got[..], [Answer::Notice(n)] if n.contains(&format!("clone-sync: {} was a clean clone BEHIND main", tree.display()))),
+        "{got:?}"
+    );
+    let main = git(&w.main, &["rev-parse", "HEAD"]).out;
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]).out, main);
+    let claimed = std::fs::read_to_string(w.main.join(".clones/.session-clones/s")).unwrap();
+    assert_eq!(claimed, tree.to_string_lossy());
+    // the tree's root itself, and a pool tree of the new layout beside it, are no edit of the coordinator's tree
+    assert!(w.edit("s", "", &tree.join("")).is_empty());
+    assert!(w
+        .edit("s", "", &w.main.join(".worktrees/b1/a.txt"))
+        .is_empty());
+}
+
+/// 463 T78: a clean coordinator tree behind main that its sync cannot fast-forward is refused, as a stale clone is.
+#[test]
+fn a_stale_coordinators_tree_its_sync_cannot_move_is_refused() {
+    let w = World::new("layout-stale");
+    let tree = switched(&w);
+    advance(&w);
+    assert!(refused(
+        &w.edit("s", "", &tree.join("a.txt")),
+        &format!("BLOCKED: {} has a clean tree", tree.display())
+    ));
+}
+
+/// 463 T78: the registry names the coordinator's tree, never the session's name (D3) - so a session named for another clone, or
+/// for a repository, is not refused there by name; another live session's claim on it still is.
+#[test]
+fn the_coordinators_tree_is_routed_by_the_registry_never_the_sessions_name() {
+    let w = World::new("layout-names");
+    let tree = switched(&w);
+    let a = tree.join("a.txt");
+    assert!(w.edit("s", &w.titled("other"), &a).is_empty());
+    assert!(w.edit("s", &w.titled("gm-assistant"), &a).is_empty());
+    let mut other = super::fake(&["claude"]);
+    std::fs::write(
+        w.sessions.join(format!("{}.json", other.id())),
+        json!({"sessionId": "them"}).to_string(),
+    )
+    .unwrap();
+    w.claim("them", &tree);
+    let got = w.edit("s", "", &a);
+    let _ = other.kill();
+    let _ = other.wait();
+    assert!(
+        refused(&got, "already occupied by another live session (them)"),
+        "{got:?}"
+    );
+}
