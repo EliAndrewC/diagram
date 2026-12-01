@@ -154,3 +154,5 @@ Written 2026-12-01, once T002 (unit L0) landed: units S1 to S6, one task each, T
       research: rendering
 - [ ] T93 tree/src/state.rs second_red_gate: a builder, -land or -check tree's second red make done is owed in that tree's OWN git dir (owed_dir -> dir_of, .git/worktrees/<tree>/arbiter-owed.json), which no reader of arbiter-owed.json (checks::common_dir, the common dir) reads - so its tripwire never fires; 463 T066 kept today's rule and moved only the coordinator's to the common dir; decide whether every tree's (lane's stand-down aside) should owe in the common dir
       research: rendering
+- [ ] T97 (waits: T031 lands) for step 9's move-in (463 T91's builder, 2026-12-01): send every moved-in entry through Layout::home_of, which says per file whether it lives in a tree's own git dir (layout::own_git_dir: claims-searched.json, maps-state.json, verification-state.json, per-tree state) or the common dir (shared state); the step-9 tasks' writer names each entry's home from it, never by hand
+      research: rendering
