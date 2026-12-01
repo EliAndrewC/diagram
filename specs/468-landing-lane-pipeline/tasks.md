@@ -62,3 +62,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T37 468 T20's append wakes the coordinating session once per appended red: lane-72's lint reds woke it crate after crate (rust/gate, arbiter, checks, ci, claims ..., 2026-12-01 ~19:40Z), each a 'tell the builder at work on it' line, when one shared-crate error turned every dependent crate red. Coalesce: one wake per attempt for all reds appended within L7R_APPEND_WAKE_S of each other (a GUESS knob), and say when the reds share a likely root (every red crate depends on one red crate)
       research: rendering
+- [ ] T38 [bugfix] a batch the lane ends as superseded marks its fix-up's tree free while that fix-up's builder is still at work in it (lane-72, 2026-12-01 ~20:00Z: 'its fix-up's tree /diagram/.clones/diagram-backlog-b1 is free' while repair r112's builder was mid-commit there), so the next brief could take the tree over live work. Ending a batch keeps its fix-up's tree held until the builder hands in or is released by name (make builder-tree-release), and the end's line says the builder's work is kept for a carry
+      research: rendering
