@@ -36,14 +36,10 @@ impl State {
 /// Where the record lives for this checkout: a worktree's `.git` is a file naming its own git directory, so two worktrees of one repository never share a record.
 /// Deliberately the tree's OWN git directory and not the layout resolver's common one (463 T066): `make`'s gate files
 /// (`--absolute-git-dir`) and the pair guard's `own_git_dir` read the record there, so in the develop branch layout the
-/// coordinator's is `/diagram/.git/worktrees/coordinator/verification-state.json` (moving the clone's record at the migration: T91).
+/// coordinator's is `/diagram/.git/worktrees/coordinator/verification-state.json` (the resolver's
+/// `layout::own_git_dir`, a `TREE_RECORDS` record, where step 9's move-in puts the clone's: 463 T91).
 fn state_file(root: &Path) -> PathBuf {
-    let dotgit = root.join(".git");
-    let text = std::fs::read_to_string(&dotgit).unwrap_or_default();
-    match text.trim().strip_prefix("gitdir:") {
-        Some(rest) => root.join(rest.trim()).join(NAME),
-        None => dotgit.join(NAME),
-    }
+    layout::own_git_dir(root).join(NAME)
 }
 
 /// Where a second red gate is owed (463 T066, FR-008): the git common directory for the coordinator's tree, where every reader of

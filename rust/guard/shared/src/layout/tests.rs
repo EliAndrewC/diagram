@@ -185,3 +185,40 @@ fn a_tree_s_own_git_directory_is_never_the_common_one() {
     std::fs::write(bare.join(".git"), "not a pointer\n").unwrap();
     assert_eq!(own_git_dir(&bare), bare.join(".git"));
 }
+
+/// Feature 463 T91: step 9's move-in sends a [`TREE_RECORDS`] record where its reader looks from the coordinator's tree - its OWN git
+/// directory - and every other entry into the common one; today both are the clone's `.git`.
+#[test]
+fn a_tree_s_own_records_move_in_where_the_coordinator_s_tree_reads_them() {
+    let dir = TempDir::new("layout-records");
+    let root = std::fs::canonicalize(dir.path()).unwrap();
+    // today: the clone's `.git` is both its own git directory and the common one
+    let clone = root.join("mirror/.clones/diagram-backlog");
+    std::fs::create_dir_all(clone.join(".git")).unwrap();
+    let today = Layout::of(&clone).unwrap();
+    for name in TREE_RECORDS {
+        assert_eq!(today.home_of(name), own_git_dir(&clone), "{name}");
+    }
+    assert_eq!(today.home_of("l7r-lane"), clone.join(".git"));
+
+    // the new layout: the coordinator's records go to ITS git directory, where its readers look; the rest to the common one
+    let checkout = root.join("diagram");
+    let common = checkout.join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    let coord = checkout.join(".worktrees/coordinator");
+    worktree(&common, &coord, "coordinator");
+    let b1 = checkout.join(".worktrees/b1");
+    worktree(&common, &b1, "b1");
+    name_coordinator(&common, &coord);
+    let l = Layout::of(&b1).unwrap();
+    let builder_s = own_git_dir(&b1);
+    for name in TREE_RECORDS {
+        let home = l.home_of(name);
+        assert_eq!(home, own_git_dir(&coord), "{name}");
+        assert_eq!(home, common.join("worktrees/coordinator"));
+        assert_ne!(home, builder_s, "{name}");
+    }
+    for shared in ["l7r-lane", "builder-pool.json", "task-starts.jsonl"] {
+        assert_eq!(l.home_of(shared), common, "{shared}");
+    }
+}

@@ -131,18 +131,22 @@ the parked clone, read back by step 8's restore.
   `arbiter-owed.json`, `checkpoint-admitted`, `checks-open.json`, `escalation-state.json`, `gate-green-hooks`, `hooks-test/`,
   `l7r-agent-prompts/`, `pairing-state.json`, `semantic-id-cache-2.json`; and, written rarely but named by code,
   `finished-run.seen`, `gate-phases`, `gate-stats-start.json`, `pairing-key`.
-- **state, the clone's only - moved in** (42, 484 MB): `arbiter-fix-landing.json`, `claims-in-flight/`, `gate-green-browser`,
+- **state, the clone's only - moved in** (40, 484 MB): `arbiter-fix-landing.json`, `claims-in-flight/`, `gate-green-browser`,
   `gate-green-diagram`, `gate-green-page`, `glyph-clock.json`, `idle-listed/`, `l7r-builders-auto.json`, `l7r-census/`,
   `l7r-coordinator-permit.json`, `l7r-lists/`, `push-gates/`, `review-round/`, `review-rounds.json`, `review-snapshot/`,
-  `rust-checks/`, `sync-with-main.stamp`, `task-ids.txt`, `task-marks/`, `tooling-state.git/`, `verification-state.json`,
+  `rust-checks/`, `sync-with-main.stamp`, `task-ids.txt`, `task-marks/`, `tooling-state.git/`,
   `work-budget-review/`; and, written rarely but named by code, `approach-owed.json`, `claims-page-blobs.json`,
   `closing-checks/`, `gate-baseline/`, `gate-failures`, `gate-preflight-red`, `gate-tree.json`,
-  `last-gate`, `last-run-record`, `maps-state.json`, `modal-batches.json`, `page-sessions/`, `plan-index/`, `plan-seen/`,
+  `last-gate`, `last-run-record`, `modal-batches.json`, `page-sessions/`, `plan-index/`, `plan-seen/`,
   `quote-verbatim/`, `record-checks/`, `review-dispositions/`, `review-trees/`, `review-verdicts/`, `rust-tests/`.
 - **per-tree state, the clone's only - moved to the coordinator's OWN git directory, `/diagram/.git/worktrees/coordinator/`**
-  (1, 3 KB): `claims-searched.json` - its reader, `silent::kept_at`, asks `layout::own_git_dir` of the tree, never the common
-  directory, since its keys are claims every tree shares (463 T82). The destination is `own_git_dir` of the registry's
-  coordinator tree.
+  (3): `claims-searched.json` - its reader, `silent::kept_at`, asks `layout::own_git_dir` of the tree, never the common
+  directory, since its keys are claims every tree shares (463 T82); `maps-state.json` and `verification-state.json` - their
+  readers, `pool/src/maps.rs` and `tree/src/state.rs` `state_file`, ask the same, since each is a tree's own last run (a
+  builder's `make maps` would set the coordinator's scope, a builder's green gate vouch for the coordinator's content; moved
+  into `/diagram/.git`, the coordinator's first `make maps` would run reference-first and its last green gate be forgotten,
+  once each: 463 T91). The destination is `own_git_dir` of the registry's coordinator tree, `Layout::home_of`'s answer for
+  every `layout::TREE_RECORDS` name.
 - **a cache - not moved, rebuilt on first use** (1, 84 MB): `l7r-cache/` (a namesake in `/diagram/.git`).
 - **a credential - set per worktree by S4, never copied into a tracked file** (1): `github-credentials`. None of step 4's
   scripts writes it, and `/diagram/.git` has none today (observed 2026-12-01, method: `test -f`; the clone's and its pool trees'

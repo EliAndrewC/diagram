@@ -406,3 +406,29 @@ fn in_the_new_layout_the_lane_s_run_is_known_from_its_tree() {
     let bare = l7r_shared::tempdir::TempDir::new("gate-state-no-repository");
     assert!(!lane_run(&bare, &run));
 }
+
+/// Feature 463 T91: step 9's move-in puts the clone's record where the coordinator's tree reads it - the layout resolver's home of a
+/// [`TREE_RECORDS`](l7r_shared::layout::TREE_RECORDS) record, the coordinator's own git directory - and migration.md's step-9 line
+/// for each such record says so, so a doc that sends one into the common directory again is red.
+#[test]
+fn in_the_new_layout_the_move_in_puts_each_tree_record_where_the_coordinator_reads_it() {
+    use l7r_shared::layout::{Layout, TREE_RECORDS};
+    let dir = l7r_shared::tempdir::TempDir::new("gate-state-move-in");
+    let common = layout_world(&dir);
+    let coordinator = dir.join(".worktrees/coordinator");
+    let layout = Layout::of(&dir.join(".worktrees/b1")).unwrap();
+    assert!(TREE_RECORDS.contains(&super::NAME));
+    let home = layout.home_of(super::NAME);
+    assert_eq!(state_file(&coordinator), home.join(super::NAME));
+    assert_ne!(home, common);
+
+    let doc = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../../specs/463-develop-branch-layout/migration.md");
+    let text = std::fs::read_to_string(doc).unwrap();
+    for name in TREE_RECORDS {
+        let named = format!("`{name}`");
+        let bucket = text.split("\n- **").find(|b| b.contains(&named));
+        let into_own = bucket.is_some_and(|b| b.contains("worktrees/coordinator"));
+        assert!(into_own, "{name}: {bucket:?}");
+    }
+}

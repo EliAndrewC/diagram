@@ -331,3 +331,42 @@ fn the_real_table_names_live_maps_and_covers_every_tier() {
     assert_eq!(unrowed, Vec::<&str>::new());
     assert!(rowed.contains(&"hamlets"));
 }
+
+/// The record step 9's move-in puts where the coordinator's tree reads it (463 T91): the layout resolver's home of a tree's own
+/// record, the coordinator's own git directory, never the common one a builder's tree shares.
+#[test]
+fn in_the_new_layout_the_move_in_puts_the_record_where_the_coordinator_reads_it() {
+    use l7r_shared::builder_pool::{write as register, Tree, COORDINATOR};
+    use l7r_shared::layout::{Layout, TREE_RECORDS};
+    let dir = fixture("maps-layout");
+    let root = std::fs::canonicalize(dir.path()).unwrap();
+    let common = root.join("diagram/.git");
+    let tree = |id: &str| {
+        let gd = common.join("worktrees").join(id);
+        let t = root.join("diagram/.worktrees").join(id);
+        std::fs::create_dir_all(&gd).unwrap();
+        std::fs::create_dir_all(&t).unwrap();
+        std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+        std::fs::write(t.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
+        t
+    };
+    let (coord, b1) = (tree("coordinator"), tree("b1"));
+    let entry = Tree {
+        tree: coord.clone(),
+        feature: String::new(),
+        tasks: vec![COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    register(&common, &[entry]).unwrap();
+    let layout = Layout::of(&b1).unwrap();
+    assert!(TREE_RECORDS.contains(&super::NAME));
+    assert_eq!(
+        state_file(&coord),
+        layout.home_of(super::NAME).join(super::NAME)
+    );
+    assert_eq!(
+        state_file(&coord),
+        common.join("worktrees/coordinator/maps-state.json")
+    );
+    assert_ne!(state_file(&b1), state_file(&coord));
+}

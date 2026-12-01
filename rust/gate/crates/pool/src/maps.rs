@@ -135,15 +135,11 @@ pub struct Last {
 /// Where the record lives: a worktree's `.git` is a file naming its own git directory, so two checkouts never share one. In the
 /// develop branch layout that holds for every tree, the coordinator's too (`<checkout>/.git/worktrees/<role>`), so the record is
 /// deliberately NOT the layout resolver's common directory (`l7r_shared::layout::common_dir`), which every tree shares: a builder's
-/// run would then set the coordinator's scope (463 T059).
+/// run would then set the coordinator's scope (463 T059). The
+/// layout resolver's answer for a tree's own record (`TREE_RECORDS`), where step 9's move-in puts the coordinator's (463 T91).
 #[must_use]
 pub fn state_file(root: &Path) -> PathBuf {
-    let dotgit = root.join(".git");
-    let text = std::fs::read_to_string(&dotgit).unwrap_or_default();
-    match text.trim().strip_prefix("gitdir:") {
-        Some(rest) => root.join(rest.trim()).join(NAME),
-        None => dotgit.join(NAME),
-    }
+    l7r_shared::layout::own_git_dir(root).join(NAME)
 }
 
 /// The last run, or None where there is none or it does not read (both are taken as failed).

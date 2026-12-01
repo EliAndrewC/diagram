@@ -31,6 +31,18 @@ pub const WORKTREES: &str = ".worktrees";
 /// The directory the session clones stand in, today's shape.
 pub const CLONES: &str = ".clones";
 
+/// The records that are a TREE's own, never the repository's: each lives in the git directory of the tree that wrote it (`<root>/.git`,
+/// or the `.git/worktrees/<id>` a linked tree's `.git` file names), read there through [`own_git_dir`]. `claims-searched.json` is
+/// the claims crate's searches, keyed by claims every tree shares (463 T82); `maps-state.json` is `pool/src/maps.rs`'s last run
+/// (449 T252: two checkouts never share one, or a builder's `make maps` would set the coordinator's scope);
+/// `verification-state.json` is `tree/src/state.rs`'s last green gate, a record of THAT tree's content. The move-in (migration.md's
+/// per-tree bucket) puts each into [`Layout::home_of`]'s answer, the coordinator's own git directory, never the common one (463 T91).
+pub const TREE_RECORDS: &[&str] = &[
+    "claims-searched.json",
+    "maps-state.json",
+    "verification-state.json",
+];
+
 /// Which layout a repository stands in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Shape {
@@ -134,6 +146,18 @@ impl Layout {
                 let beside = clone.parent().unwrap_or(&clone);
                 beside.join(format!("{name}-{role}"))
             }
+        }
+    }
+
+    /// Where an entry of today's clone's git directory goes at step 9's move-in (463 T91): a [`TREE_RECORDS`] record into the
+    /// coordinator's own git directory, where its readers look from the coordinator's tree; every other entry into the common one.
+    /// Today both answers are the clone's `.git`.
+    #[must_use]
+    pub fn home_of(&self, entry: &str) -> PathBuf {
+        if TREE_RECORDS.contains(&entry) {
+            own_git_dir(&self.coordinator())
+        } else {
+            self.common.clone()
         }
     }
 
