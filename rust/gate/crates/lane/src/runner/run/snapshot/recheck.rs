@@ -6,9 +6,12 @@
 //!
 //! - WHEN: every unit of the red is a crate's red Phase line of ONE step a re-run answers alone ([`STEPS`]: `lint`, `format`,
 //!   `test`), each crate a directory of `staging`'s tip, no several-crate unit cut short (`(+<k> more)`); `staging`'s tip is not the
-//!   snapshot (else it holds nothing newer); and the batch has not re-checked at that tip already (one run a batch a tip). Any other
-//!   red (a cover, a build, a hook suite, a failing test's file, a first-pass row, a review finding) goes on as before: the label is
-//!   the algorithmically easier route, the units the record holds a crate step for being the ones a crate-scoped run answers.
+//!   snapshot (else it holds nothing newer); and the batch has not re-checked at that tip already. That is one run for each
+//!   `staging` tip the batch meets, not one a batch: every ejection's revert lands on `staging` too and moves its tip, so a batch
+//!   runs at most one more re-check than it has ejections. Any other red (a cover, a build, a hook suite, a failing test's file, a
+//!   first-pass row, a review finding) goes on as before: the label is the algorithmically easier route, not a limit of a
+//!   crate-scoped run - a `cover-run` or `cover-build` unit names its crates, and a `<file> test` unit's crate is known from its
+//!   path, so those two could be re-checked too (tier review lane-57's f94, left for a task of its own).
 //! - GREEN on `staging`'s tip: a `recheck` line (`code` 0), the repair DROPPED in the batch's one end line, nothing ejected or filed;
 //!   the batch ends with what landed and its changes wait for `develop`'s next snapshot, which holds the fix. No batch forms again on
 //!   the same snapshot ([`waits`]): the correctness tier moves `develop` on to the fix.
