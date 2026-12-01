@@ -194,3 +194,5 @@ Written 2026-12-01, once T002 (unit L0) landed: units S1 to S6, one task each, T
       research: rendering
 - [ ] T76 layout::common_dir (rust/guard/shared/src/layout.rs) leaves a dangling commondir un-normalized (<tree>/../g/nowhere where event_log_hooks::common_git_dir gives <clone>/g/nowhere, pinned by event_log_hooks/tests.rs the_edges_of_a_value_and_a_path); normalize it (canonicalize the gitdir before joining commondir), then common_git_dir delegates to it for a .git file (463 T007 measured)
       research: rendering
+- [ ] T77 (waits: T006 lands) Step 2, a G4 follow-up: builder_queue::policy::ranked reads its registry and queues at clone.join(".git"), which in the new layout's coordinator worktree is a FILE (a gitdir pointer), not a directory, so the policy would read nothing after step 8 (463 T007's builder, 2026-12-01; T006 G4 left it). Read them through the layout resolver's common dir, today's ranking unchanged (tests), the new layout ranked, red-first
+      research: rendering
