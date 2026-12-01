@@ -350,7 +350,7 @@ fn at_staged_the_hand_in_asks_no_first_pass_and_at_clone_it_still_does() {
 /// only the lane's push-checks found it.
 #[test]
 fn at_staged_a_spec_lint_finding_in_the_work_refuses_the_hand_in_with_its_fix() {
-    let lint = |tree: &Path| {
+    let lint_line = |tree: &Path| {
         format!(
             "{} check spec-lint --touched {}",
             super::tool("gates/l7r-gate.sh"),
@@ -372,7 +372,7 @@ fn at_staged_a_spec_lint_finding_in_the_work_refuses_the_hand_in_with_its_fix() 
         "specs/449-x/research.md",
         "# R\n\nThe gate ran 40 s.\n",
     );
-    let line = lint(&tree);
+    let line = lint_line(&tree);
     fx.answer(&line, "rc", "1");
     fx.answer(
         &line,
