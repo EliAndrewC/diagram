@@ -190,6 +190,53 @@ fn a_red_gate_an_old_one_and_no_record_let_the_gate_run() {
     assert!(run(&bash("make done", &late.tree), &late).is_empty());
 }
 
+/// 463 T020 (FR-008): in the develop branch layout the coordinator's tree is a worktree of `/diagram`, its `.git` a file. Its last
+/// full gate is read from the ONE store under the common directory (`/diagram/.git/l7r-records`, `records::store` by the layout
+/// resolver), and its red preflight from its OWN git directory (`/diagram/.git/worktrees/coordinator`), where the Makefile's
+/// `git rev-parse --absolute-git-dir` writes it - so the main checkout's red marker does not let the coordinator's gate through.
+#[test]
+fn in_the_develop_branch_layout_the_coordinators_gate_reads_the_common_store_and_its_own_red_marker(
+) {
+    let (d, s) = tree("layout");
+    let root = std::fs::canonicalize(d.path()).unwrap();
+    let common = root.join(".git");
+    let coordinator = root.join(".worktrees/coordinator");
+    let private = common.join("worktrees/coordinator");
+    std::fs::create_dir_all(&private).unwrap();
+    std::fs::create_dir_all(&coordinator).unwrap();
+    std::fs::write(private.join("commondir"), "../..\n").unwrap();
+    std::fs::write(
+        coordinator.join(".git"),
+        format!("gitdir: {}\n", private.display()),
+    )
+    .unwrap();
+    assert_eq!(
+        tree_of(&coordinator),
+        (coordinator.clone(), private.clone())
+    );
+    record(
+        &coordinator,
+        "g.json",
+        "done",
+        "1970-01-12T13:00:00Z",
+        &json!(60),
+        "green",
+    );
+    assert!(crate::shared::records::log_dir(&root, "run-log")
+        .join("2026-11/g.json")
+        .is_file());
+    std::fs::write(common.join("gate-preflight-red"), "").unwrap();
+    let refused = run(&bash("make done", &coordinator), &s);
+    assert!(matches!(&refused[..], [Answer::Refuse(r)] if r.contains("GREEN")));
+    std::fs::write(private.join("gate-preflight-red"), "").unwrap();
+    let (_other, fresh) = tree("layout-fresh");
+    let fresh = Seams {
+        tree: s.tree.clone(),
+        ..fresh
+    };
+    assert!(run(&bash("make done", &coordinator), &fresh).is_empty());
+}
+
 #[test]
 fn a_command_with_no_rule_is_not_a_measurement() {
     // `make perf` and `make test-full` left the Makefile (feature 449 T213, T223): the guard neither reminds nor counts them (T225)

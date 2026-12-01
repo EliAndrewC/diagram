@@ -505,6 +505,45 @@ fn the_clone_is_the_sessions_else_the_cwds_tree() {
     assert_eq!(super::tree(None, Path::new("/c")), PathBuf::from("/c"));
 }
 
+/// 463 T020 (FR-008): in the develop branch layout - the registry names the coordinator's tree under `/diagram/.worktrees/` - the
+/// main checkout is main's tree whether or not a `.clones/` stands in it, and the coordinator's tree, whose `.git` is a file, is not.
+#[test]
+fn in_the_develop_branch_layout_the_checkout_is_mains_tree_and_the_coordinators_is_not() {
+    let d = crate::shared::tempdir::TempDir::new("guard-pair-layout");
+    let root = std::fs::canonicalize(d.path()).unwrap();
+    let main = root.join("diagram");
+    let common = main.join(".git");
+    let tree = main.join(".worktrees/coordinator");
+    let private = common.join("worktrees/coordinator");
+    std::fs::create_dir_all(&private).unwrap();
+    std::fs::create_dir_all(tree.join("rust")).unwrap();
+    std::fs::write(private.join("commondir"), "../..\n").unwrap();
+    std::fs::write(
+        tree.join(".git"),
+        format!("gitdir: {}\n", private.display()),
+    )
+    .unwrap();
+    let mut none = Session::from_input(&json!({}));
+    none.main_seam = Some(main.to_string_lossy().into_owned());
+    // before step 8 writes the coordinator's entry, today's rule: no `.clones/`, not main's tree
+    assert_eq!(find_root(&none, &main), Some((main.clone(), false)));
+    let entry = crate::shared::builder_pool::Tree {
+        tree: tree.clone(),
+        feature: String::new(),
+        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::shared::builder_pool::write(&common, &[entry]).unwrap();
+    assert_eq!(find_root(&none, &main), Some((main.clone(), true)));
+    assert_eq!(
+        find_root(&none, &tree.join("rust")),
+        Some((tree.clone(), false))
+    );
+    std::fs::create_dir_all(main.join(".clones")).unwrap();
+    assert_eq!(find_root(&none, &main), Some((main.clone(), true)));
+    assert_eq!(find_root(&none, &tree), Some((tree, false)));
+}
+
 /// 451 T170: a prerequisite refusal's items reached a session at 1,870 characters; past the first few it names the file holding them all.
 #[test]
 fn many_unmet_prerequisites_name_the_first_few_and_the_file_holding_them_all() {

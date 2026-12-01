@@ -100,8 +100,18 @@ fn find_root(session: &Session, cwd: &Path) -> Option<(PathBuf, bool)> {
         .ancestors()
         .find(|d| d.join(".git").exists())?
         .to_path_buf();
-    let main = !top.to_string_lossy().contains("/.clones/") && top.join(".clones").is_dir();
+    let main = is_main(&top);
     Some((top, main))
+}
+
+/// Whether the work tree `top` is main's: in the develop branch layout (463 T020, FR-008) the layout resolver's main checkout,
+/// whether or not a `.clones/` stands in it; in today's shape a tree outside `.clones/` that holds one, as before.
+fn is_main(top: &Path) -> bool {
+    use crate::shared::layout::{Layout, Shape};
+    match Layout::of(top).filter(|l| l.shape() == Shape::Layout) {
+        Some(l) => std::fs::canonicalize(top).is_ok_and(|t| t == l.main_checkout()),
+        None => !top.to_string_lossy().contains("/.clones/") && top.join(".clones").is_dir(),
+    }
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {

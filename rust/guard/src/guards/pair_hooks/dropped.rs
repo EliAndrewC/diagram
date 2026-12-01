@@ -33,21 +33,11 @@ static BLOCKED: LazyLock<Regex> = LazyLock::new(|| re(r"BLOCKED: ([^\n]*)"));
 const REFUSED: &str = "PreToolUse:Agent hook error";
 const DROPPED: &str = "dropped-dispatches.jsonl";
 
+/// The git common directory of the tree at `root`, where the drops are kept: the layout resolver's answer from the files alone (463
+/// T020; a worktree's `.git` is a file - the coordinator's tree in the develop branch layout - so it is never `<root>/.git` there),
+/// and `<root>/.git` where no `.git` stands at or above it, as `git rev-parse --git-common-dir` answered before.
 fn gitdir(root: &Path) -> PathBuf {
-    let text = root.to_string_lossy();
-    let out = ask(
-        root,
-        "git",
-        &["-C", &text, "rev-parse", "--git-common-dir"],
-        "",
-    )
-    .out;
-    let dir = PathBuf::from(if out.trim().is_empty() {
-        ".git"
-    } else {
-        out.trim()
-    });
-    root.join(dir) // an absolute one (a linked worktree) replaces `root`
+    crate::shared::layout::common_dir(root).unwrap_or_else(|| root.join(".git"))
 }
 
 fn key_of(input: &Value) -> String {

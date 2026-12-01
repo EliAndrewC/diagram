@@ -190,3 +190,45 @@ fn many_dispatches_left_name_the_first_few_and_the_files_holding_them_all() {
         .collect();
     assert!(kept[0].contains("b9/MANIFEST.md - refused: not decided"));
 }
+
+/// 463 T020 (FR-008): in the develop branch layout the coordinator's tree is a worktree of `/diagram`, its `.git` a FILE; the
+/// drops are recorded in, and read from, the common directory the layout resolver names (`/diagram/.git`), never `<tree>/.git`,
+/// and with no git started - the world here is files alone, which a `git rev-parse` cannot read.
+#[test]
+fn in_the_develop_branch_layout_a_drop_is_kept_in_the_checkouts_common_directory() {
+    let d = crate::shared::tempdir::TempDir::new("guard-dropped-layout");
+    let root = std::fs::canonicalize(d.path()).unwrap();
+    let common = root.join("diagram/.git");
+    let tree = root.join("diagram/.worktrees/coordinator");
+    let private = common.join("worktrees/coordinator");
+    std::fs::create_dir_all(&private).unwrap();
+    std::fs::create_dir_all(&tree).unwrap();
+    std::fs::write(private.join("commondir"), "../..\n").unwrap();
+    std::fs::write(
+        tree.join(".git"),
+        format!("gitdir: {}\n", private.display()),
+    )
+    .unwrap();
+    assert_eq!(super::gitdir(&tree), common);
+    let payload = transcript(&root, &[agent("2", "a", "x", BUN), refused("a")]);
+    assert!(refusal_for(&tree, &payload).is_some());
+    let args = [
+        "drop",
+        "--root",
+        tree.to_str().unwrap(),
+        "--type",
+        "x",
+        "--bundle",
+        "/tmp/l7r-check/b/MANIFEST.md",
+        "--why",
+        "the round was folded",
+    ]
+    .map(str::to_owned);
+    assert_eq!(cli(&args).code, 0);
+    assert!(
+        std::fs::read_to_string(common.join("dropped-dispatches.jsonl"))
+            .unwrap()
+            .contains("the round was folded")
+    );
+    assert_eq!(refusal_for(&tree, &payload), None);
+}
