@@ -61,3 +61,15 @@ What the session had said between them (its words): under the design as then wri
 local branches of the session's clone, not on GitHub, and the layout was feature 463's, not started; an outside reader would not
 see the branches. It first offered to fold that in, withdrew the offer on the escalation check's ruling (his "don't actually start
 on it until I tell you to" stood), and he then said the words above.
+
+## The GM's request (2026-12-01)
+
+The GM, 2026-12-01, choosing the shakedown's next work (verbatim):
+
+> Yeah, let's definitely do the develop branch layout, with the ten open bug fixes interleaved beside it.
+
+And, the same day, on its priority and on feature size:
+
+> So for example, I would expect that you might need to give priority to the develop branch refactor just because there might be challenges to having literally anything else worked while that is in progress. And I do think that that one is a higher priority than the rest
+
+> I worry that that is too many tasks for a single feature. because I think that we can run into issues when features grow too large.
