@@ -208,8 +208,27 @@ pub(crate) fn tick_held(
     how: &str,
     push: &dyn Fn(&Path, &str) -> Result<(), String>,
 ) -> (Vec<String>, Vec<String>, Vec<String>) {
+    let (done, why, commits) = tick_held_by(tree, hand_ins, note, how, push);
+    (done, why.into_iter().map(|(w, _)| w).collect(), commits)
+}
+
+/// Each refusal with the commits of the hand-ins that gave it ([`tick_held_by`]).
+pub(crate) type Gave = Vec<(String, Vec<String>)>;
+
+/// [`tick_held`] with each refusal carrying the commits of the hand-ins that gave it: a refusal of one hand-in's ticks its commit
+/// alone, the push's or the fixes' that no tick of one hand-in gave every hand-in's (465 T18, lane-56's tier review, f92: the lane's
+/// tick of a hand-in main reached by another route keys each refusal it says on the hand-ins that gave it, not on the step's whole set).
+pub(crate) fn tick_held_by(
+    tree: &Path,
+    hand_ins: &[&log::HandIn],
+    note: &str,
+    how: &str,
+    push: &dyn Fn(&Path, &str) -> Result<(), String>,
+) -> (Vec<String>, Gave, Vec<String>) {
     let (mut done, mut why, mut dirs, mut commits) =
         (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    let mut gave: Gave = Vec::new();
+    let every: Vec<String> = hand_ins.iter().map(|h| h.commit.clone()).collect();
     let (mut homes, mut triggers): (Vec<PathBuf>, Vec<String>) = (Vec::new(), Vec::new());
     let base = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
     for h in hand_ins.iter().map(|h| completed(tree, h)) {
@@ -266,9 +285,10 @@ pub(crate) fn tick_held(
         if found {
             commits.push(h.commit.clone());
         }
+        gave.extend(why.drain(..).map(|w| (w, vec![h.commit.clone()])));
     }
     if done.is_empty() {
-        return (done, why, commits);
+        return (done, gave, commits);
     }
     let mut add = vec!["add".to_owned(), "-A".to_owned(), "--".to_owned()];
     add.extend(
@@ -287,17 +307,17 @@ pub(crate) fn tick_held(
     };
     if let Err(e) = pushed {
         let _ = git(tree, &["reset", "-q", "--hard", &base]);
-        why.push(format!(
-            "the ticks of {} did not reach main: {e}",
-            done.join(", ")
+        gave.push((
+            format!("the ticks of {} did not reach main: {e}", done.join(", ")),
+            every,
         ));
-        return (Vec::new(), why, Vec::new());
+        return (Vec::new(), gave, Vec::new());
     }
     // the fixes' rows are on main: pending no longer
     if let Err(e) = landing::forget(tree, &triggers) {
-        why.push(e);
+        gave.push((e, every));
     }
-    (done, why, commits)
+    (done, gave, commits)
 }
 
 /// The fixes [`settle`] settled for `feature`, once its ticks ran (464 T161): where `all_ticked` is false the fix stays pending for

@@ -1,6 +1,7 @@
 //! A REFUSED TICK SAID ONCE (feature 465 T18): a hand-in a batch's line names stays the lane's after its done ref goes
 //! (`lane_log::on_lane`), so each step asked its tick on main again and wrote the same `owed` line again - 465 T14's "has no
-//! report.md" three times on 2026-12-01 between 06:55Z and 07:03Z, each waking `make lane-wait` for nothing it could act on. A
+//! report.md" first at 06:52:42Z on 2026-12-01 under lane-53, then four times at the step between 06:55Z and 07:03Z and a fifth at
+//! 07:06Z (`grep '"why":"other-route-tick"' lane.jsonl`), each waking `make lane-wait` for nothing it could act on. A
 //! refusal is said once; a task `staging` already ticks (the staged setting) is not ticked on main and says nothing: the snapshot
 //! carries its tick there.
 
@@ -125,6 +126,12 @@ fn a_line_from_before_batches_keys_by_its_at() {
     assert!(said_before(&legacy, &lane_1, "465: no report.md"));
     assert!(!said_before(&legacy, &lane_2, "465: no report.md"));
     assert!(!said_before(&legacy, &lane_1, "465: another"));
+    // a line from before `keyed` (r94's form): its `refusals` and `batches`
+    let r94 = [
+        json!({"event": "owed", "why": super::super::other_route::OWED, "at": "the step", "line": "x", "refusals": ["465: no report.md"], "batches": ["lane-1"]}),
+    ];
+    assert!(said_before(&r94, &lane_1, "465: no report.md"));
+    assert!(!said_before(&r94, &lane_2, "465: no report.md"));
 }
 
 /// A hand-in of feature 463 (no `specs/463*` directory in the world, so its tick is refused by FEATURE, "463: no single specs/463*
@@ -181,4 +188,46 @@ fn a_lane_one_hand_in_on_the_lane_does_not_silence_a_lane_two_one() {
     git(&w.clone, &["update-ref", "refs/l7r/done/463-T02", &b]);
     let _ = step(&l);
     assert_eq!(owed(&w).len(), 2, "{:?}", owed(&w));
+}
+
+/// A refusal keyed on the hand-ins that GAVE it, not on every hand-in of the step (lane-56's tier review, f92): a lane-1 hand-in
+/// whose refusal was said, beside a lane-2 one that ticks cleanly, says nothing again - and the line records no lane-2, so a later
+/// lane-2 hand-in of the same feature, refused in the same words, is said. Before, the clean one's key brought the refusal back,
+/// and its line then silenced the later one for good.
+#[test]
+fn a_cleanly_ticked_hand_in_with_a_new_key_does_not_bring_back_a_refusal() {
+    let w = world("lane-other-route-clean-key");
+    let a = refused_by_feature(&w, "T01");
+    landed_batch(&w, "lane-1", &a);
+    let l = lane_of(&w);
+    let _ = step(&l);
+    assert_eq!(owed(&w).len(), 1, "{:?}", owed(&w));
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    let clean = w.hand_in("461", "T01", "c.txt", "c\n");
+    git(
+        &w.clone,
+        &["push", "-q", "origin", &format!("{clean}:main")],
+    );
+    landed_batch(&w, "lane-2", &clean);
+    git(&w.clone, &["update-ref", "refs/l7r/done/463-T01", &a]);
+    let _ = step(&l);
+    assert!(
+        super::landed::main_boxes(&w).contains("- [x] T01 one"),
+        "the clean one ticked"
+    );
+    assert_eq!(owed(&w).len(), 1, "{:?}", owed(&w));
+    let later = refused_by_feature(&w, "T02");
+    landed_batch(&w, "lane-2", &later);
+    let _ = step(&l);
+    let said = owed(&w);
+    assert_eq!(said.len(), 2, "{said:?}");
+    let keyed = &said[1]["keyed"]["463: no single specs/463* directory"];
+    assert!(
+        keyed.as_array().unwrap().contains(&json!("lane-2")),
+        "{said:?}"
+    );
+    assert!(
+        said[1]["line"].as_str().unwrap().contains("T02"),
+        "{said:?}"
+    );
 }
