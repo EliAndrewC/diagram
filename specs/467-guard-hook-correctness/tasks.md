@@ -76,3 +76,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T35 the shell walk reads a pushd's own options as its directory (rust/guard/shared/src/tree/cdpath.rs word(): pushd -n x moves the walk to <here>/-n, bash does not move; pushd +N/-N rotate the stack, unread), found by 467 T10 2026-12-01
       research: rendering
+- [ ] T36 shared::tree::program literals() (rust/guard/shared/src/tree/program.rs) starts a literal at any quote, so a single-quoted path inside a double-quoted Python string is read as a literal the program names; 467 T11 fixed make-only by handing it make_only_hooks/interp.rs code() (comments and non-plain strings blanked), but gate-write, readme and the event log's writes still read the raw body (a fail-open reader there, so a quoted mention can be named as a write: measure over the T93 corpus before moving code() into the shared reader)
+      research: rendering
