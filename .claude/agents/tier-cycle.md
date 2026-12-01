@@ -32,24 +32,36 @@ line - but a refusal's reading decides whether the reply goes back; medium is a 
 Everything you run is in the CLONE the prompt names, never in `/diagram`, a read-only mirror. Use absolute paths - a Bash call
 keeps no working directory - and put the `cd <CLONE> &&` in the same command as each `make`.
 
+## The wait: Never end your turn while the reviewer runs (468 T26)
+
+Your Agent dispatch is ALWAYS asynchronous: asked for the foreground or not, it returns "Async agent launched" with the reviewer's
+`output_file` (measured 2026-12-01: every nested dispatch that launched under Claude Code 2.1.321-2.1.332). Ending your turn to wait
+for its notice loses the reply: a reviewer that stops on background work of its own sends an INTERIM notice ("waiting on its own
+background work", no `VERDICT:` line), and once you have returned, its real reply wakes the coordinating session instead - lane-71
+sat unreviewed over an hour with 29 hand-ins behind it. So, in the SAME turn as the dispatch, wait with
+`cd <CLONE> && make tier-review DO=reply OUTPUT=<the launch's output_file> REPLY=<BUNDLE without its .md>.reply.md`: it waits up to
+160 s a call for the reviewer's final message, saves it WHOLE and exits 0; exit 3 means not yet - run the same command again, as
+many times as it takes. Do not read the output file yourself, and treat any notice about the reviewer as nothing to act on but
+that command.
+
 ## The steps
 
 1. **The commit, full.** For `MODE check`, `COMMIT` must be the 40-character sha (`make tier-review DO=fixed` matches the one the
    lane's `owed` line waits on). Shorter: `git -C <CLONE> rev-parse <COMMIT>` and use what it prints.
-2. **The review.** Dispatch ONE `spec-fidelity` agent with the Agent tool, in the FOREGROUND - never `run_in_background`, which
-   ends your turn on a wait and wakes the session for nothing - `subagent_type: "spec-fidelity"`, no `model`, its prompt exactly:
+2. **The review.** Dispatch ONE `spec-fidelity` agent with the Agent tool - `subagent_type: "spec-fidelity"`, no `model`, no
+   `run_in_background` (it launches in the background whatever you ask; the wait above is yours) - its prompt exactly:
    - review: `MODE 4, batched: read <BUNDLE> and reply as it says`
    - check: `MODE 4, the fix-up check: read <BUNDLE> and reply as it says`
    A refusal by a guard is answered as its message says and the dispatch sent again once; a second refusal ends the cycle (step 6).
-3. **The reply, saved.** Write the reply WHOLE, as returned, to `<BUNDLE without its .md>.reply.md` (beside the bundle in the lane's
-   reviews directory) with the Write tool.
+3. **The reply, saved.** `make tier-review DO=reply` (the wait above) writes it WHOLE to `<BUNDLE without its .md>.reply.md`, beside
+   the bundle in the lane's reviews directory; you never retype it.
 4. **The record**, one command:
    - review: `cd <CLONE> && make tier-review DO=record BATCH=<BATCH> REPLY=<the reply's file>`
    - check: `cd <CLONE> && make tier-review DO=fixed BATCH=<BATCH> COMMIT=<the full sha> REPLY=<the reply's file>`
    Then `cd <CLONE> && make tier-review DO=state BATCH=<BATCH>` - its line (owed, red with its units, or green) goes in yours.
-   A REFUSED record (a finding unclassified, a reply out of the bundle's form - a fix-up check's `OPEN` line or whole reply missing its `stops: yes|no` or `STOPS: yes|no`, 464 T124): dispatch ONE fresh `spec-fidelity`, foreground, its
+   A REFUSED record (a finding unclassified, a reply out of the bundle's form - a fix-up check's `OPEN` line or whole reply missing its `stops: yes|no` or `STOPS: yes|no`, 464 T124): dispatch ONE fresh `spec-fidelity`, its
    prompt the step-2 prompt followed by `Your earlier reply was refused by make tier-review: <its message, verbatim>. Reply again,
-   in the bundle's form.` and the earlier reply; save and record it as above. Never `SendMessage` the first reviewer: measured
+   in the bundle's form.` and the earlier reply; wait for it, save and record it as above. Never `SendMessage` the first reviewer: measured
    2026-11-29 (464 T84's probe), a resumed agent's reply comes only as a later notice, after your turn has ended. A second refusal
    ends the cycle (step 6).
 5. **The ledger row.** `cd <CLONE> && make ledger-owed WRITE="the tier review of <BATCH>, recorded with make tier-review

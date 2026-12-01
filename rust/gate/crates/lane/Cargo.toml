@@ -7,9 +7,10 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
-# What the tests read of the tree at run time: `make builders-set`'s end-to-end test runs the Makefile's own recipe (461 T161)
+# What the tests read of the tree at run time: `make builders-set`'s end-to-end test runs the Makefile's own recipe (461 T161);
+# `review::reply`'s test pins the tier-cycle agent file's wait rule (468 T26)
 [package.metadata.l7r]
-reads = ["Makefile"]
+reads = ["Makefile", ".claude/agents/tier-cycle.md"]
 
 [dependencies]
 l7r_gate_core = { path = "../core" }
