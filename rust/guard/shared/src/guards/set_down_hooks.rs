@@ -591,24 +591,33 @@ fn feature_of(clone: &Path, key: &str) -> (String, Vec<(String, String)>) {
     (name, boxes)
 }
 
+// GUARD_EDIT_OK: feature 463 T007 - the clone read from the layout resolver, the coordinator's tree in the new layout
+/// The tree whose specs the policy ranks, for the git common directory `git_dir`: the layout resolver's coordinator tree (463 T007,
+/// D2) - today the common directory's parent, the clone, as before; in the develop branch layout the registry's coordinator tree,
+/// where the parent is the main checkout, whose specs are main's.
+fn clone_of(git_dir: &Path) -> PathBuf {
+    crate::layout::Layout::from_common(git_dir).coordinator()
+}
+
 // GUARD_EDIT_OK: feature 461 T111 - the start-the-next's own skip dropped: the policy's unlisted walk (461 T94) makes it
-/// The ranking of the clone whose git common directory is `git_dir` - its parent, since a pool tree's top is not the clone - with
+/// The ranking of the clone whose git common directory is `git_dir` - its coordinator's tree ([`clone_of`]), since a pool tree's top
+/// is not the clone - with
 /// `prefer` the feature directory whose key it prefers, and the place of its first class work. Every piece of it can start: a queue
 /// entry or a repair by its queue's state, an unlisted task by the policy's own walk, which skips one a ruling holds, a parked stage's
 /// or one that waits (461 T94; the hook's own skip of it, 461 T104's `startable`, dropped by 461 T111). The policy's reader reads a
 /// file it cannot read as none, so the logs, tasks.md and plan.md its walk of the active features reads are read here first and an
 /// error said (the plan review of 461 T104, round 1: the enforcement is not turned off where the state is broken).
 fn first_class(git_dir: &Path, prefer: &str) -> Result<(Ranking, Option<usize>), String> {
-    let clone = git_dir.parent().unwrap_or(git_dir);
-    open_performance(clone, git_dir, prefer)?;
-    let r = policy::ranked(clone, &key_of(prefer));
+    let clone = clone_of(git_dir);
+    open_performance(&clone, git_dir, prefer)?;
+    let r = policy::ranked(&clone, &key_of(prefer));
     let at = r.work.iter().position(|w| w.class.is_some());
     Ok((r, at))
 }
 
 /// `w` as a [`Pick`], its title read from its feature's boxes.
 fn pick_of(git_dir: &Path, w: &Ranked) -> Pick {
-    let (feature, boxes) = feature_of(git_dir.parent().unwrap_or(git_dir), &w.work.key);
+    let (feature, boxes) = feature_of(&clone_of(git_dir), &w.work.key);
     let first = w.work.tasks.first().cloned().unwrap_or_default();
     let title = boxes
         .into_iter()
@@ -654,8 +663,8 @@ pub fn policy_departure(
     let Some(pick) = at.map(|i| &r.work[i]) else {
         return Ok(None);
     };
-    let clone = git_dir.parent().unwrap_or(git_dir);
-    let gone = policy::departs_from(pick, &r, clone, &key_of(prefer), tasks);
+    let clone = clone_of(git_dir);
+    let gone = policy::departs_from(pick, &r, &clone, &key_of(prefer), tasks);
     Ok(gone.map(|(p, _)| pick_of(git_dir, p)))
 }
 

@@ -407,7 +407,13 @@ pub fn own_git_dir(root: &Path) -> PathBuf {
     std::fs::canonicalize(root.join(dir.trim())).unwrap_or_else(|_| root.join(dir.trim()))
 }
 
-/// The git dir a worktree shares with its clone (`common_git_dir`).
+// GUARD_EDIT_OK: feature 463 T007 - why the common directory is not yet the layout resolver's walk
+/// The git dir a worktree shares with its clone (`common_git_dir`): `<clone>/.git` today, `/diagram/.git` from any tree under
+/// `/diagram/.worktrees/` in the new layout - both shapes already, since it follows the tree's own `.git` file and `commondir` and
+/// takes no parent (463 T007, the test `the_common_dir_and_the_log_resolve_in_either_layout`). NOT YET `crate::layout::common_dir`
+/// (463 T007, measured): that walk leaves a `commondir` naming nothing un-normalized (`<tree>/../g/nowhere` for this one's
+/// `<clone>/g/nowhere`, the case `the_edges_of_a_value_and_a_path` pins), and it walks up past a root with no `.git`, where this keeps
+/// `<root>/.git`. Filed for the resolver's unit to normalize; this then delegates for a `.git` file.
 #[must_use]
 pub fn common_git_dir(root: &Path) -> PathBuf {
     let g = root.join(".git");

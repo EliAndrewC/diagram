@@ -925,3 +925,40 @@ fn the_policy_pick_reads_a_feature_s_landings_once_for_every_wait() {
     crate::env::unset("L7R_WAITS_NOW");
     crate::env::unset("L7R_EVENTS_DIR");
 }
+
+/// 463 T007 (unit G5, FR-008): the policy's pick reads the coordinator's tree, never the common directory's parent. Today's shape: the
+/// clone's own `.git` names nothing, so the clone answers as before; the develop branch layout: `/diagram/.git`'s registry names the
+/// coordinator's tree under `/diagram/.worktrees/`, and the tasks there are ranked, not the main checkout's.
+#[test]
+fn the_policy_pick_reads_the_coordinator_s_tree_in_either_layout() {
+    let (_dir, c, _tr) = world("layout", "no");
+    let boxes = "- [ ] T02 the next thing\n- [ ] T03 [bugfix] the wrong count\n";
+    std::fs::write(c.join("specs/385-x/tasks.md"), boxes).unwrap();
+    let today = policy_pick(&c.join(".git"), "385-x").unwrap().unwrap();
+    assert_eq!(today.tasks.join(","), "T03");
+    // the new layout: the main checkout `m` holds the common directory; its own specs/ is main's, with nothing open
+    let m = c.parent().unwrap().join("m");
+    let common = m.join(".git");
+    std::fs::create_dir_all(m.join("specs/385-x")).unwrap();
+    std::fs::write(m.join("specs/385-x/tasks.md"), "- [x] T02 the next thing\n").unwrap();
+    std::fs::create_dir_all(&common).unwrap();
+    std::fs::copy(
+        c.join(".git/task-starts.jsonl"),
+        common.join("task-starts.jsonl"),
+    )
+    .unwrap();
+    let coordinator = crate::builder_pool::Tree {
+        tree: c.clone(),
+        feature: String::new(),
+        tasks: vec![crate::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::builder_pool::write(&common, &[coordinator]).unwrap();
+    let pick = policy_pick(&common, "385-x").unwrap().unwrap();
+    assert_eq!(
+        (pick.tasks.join(","), pick.title),
+        ("T03".to_owned(), "[bugfix] the wrong count".to_owned())
+    );
+    let departs = super::policy_departure(&common, "385-x", &["T02".to_owned()]).unwrap();
+    assert_eq!(departs.map(|p| p.tasks.join(",")).as_deref(), Some("T03"));
+}

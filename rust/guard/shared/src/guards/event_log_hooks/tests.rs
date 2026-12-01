@@ -797,6 +797,7 @@ fn a_line_nothing_names_is_filed_by_feature_json_and_marked() {
 mod background;
 mod booked;
 mod cost;
+mod layout;
 mod misfiled;
 mod named;
 mod pool;
