@@ -20,7 +20,8 @@ tasks moved to 466 I want those done as well. However, I worry that that is too 
 "each of the categories you mentioned getting its own feature", because "That will hopefully prevent any of the features from
 growing too large until our process reviewer has a chance to measure the effect that feature size has on token consumption." So
 466 is superseded by eight features, 467 to 474, one for each category; this one is the measurement and reporting tools. 462 T645
-moved 15 boxes here (observed 2026-12-01, method: counting `- [ ]` lines in this feature's `tasks.md` on the branch staging).
+moved 15 boxes here (observed 2026-12-01, method: counting the `- [ ]` lines that carry `(462 T` in this feature's `tasks.md` on
+the branch staging, so a task filed here after the move is not counted; 0b8524eed5's commit message gives the same count).
 
 ## Requirements
 
@@ -40,9 +41,9 @@ moved 15 boxes here (observed 2026-12-01, method: counting `- [ ]` lines in this
   scheduler and existing prioritization mechanisms indicate" (his words). Reading "first" as: a task of this feature does not take
   a builder while a ready task of 463 waits for one - the session's reading, not his words.
 
-  **Exception, for spec-fidelity to rule on:** the coordinating session holds this feature's tasks during any step of 463 that
-  463's plan marks unsafe (its cutover): none of them is started while such a step is in progress. 463's plan names those steps;
-  this spec does not. The exception rests on his "there might be challenges to having literally anything else worked while that
+  **Exception, for spec-fidelity to rule on:** the coordinating session holds this feature's tasks during the step 463's plan
+  names as its one pause (step 8, the cutover, D7): none of them is started while that step is in progress. The exception rests
+  on his "there might be challenges to having literally anything else worked while that
   is in progress" (2026-12-01), which states an expectation, not an order; the hold, and the session keeping it, are the
   coordinating session's ruling of 2026-12-01, not his words.
 
@@ -50,8 +51,14 @@ moved 15 boxes here (observed 2026-12-01, method: counting `- [ ]` lines in this
   or withdrawn; that trigger is the session's.
 
 - **FR-005 New filings, and 462's close.** A new task of one of the eight categories is filed into that category's feature (467
-  to 474), so a new task of this category is filed here. Feature 462 closes once its own kept tasks land (the ten `[bugfix]` tasks
-  and 462 T645, Out of scope). Both are the coordinating session's ruling of 2026-12-01, not the GM's words.
+  to 474), so a new task of this category is filed here. Feature 462 closes once its own kept tasks land: the ten bug fixes 462
+  T607, T630, T631 and T635-T641, and 462 T645 (Out of scope). Both are the coordinating session's ruling of 2026-12-01, not the
+  GM's words.
+
+  **462 T647.** It was filed in 462 before 462 T645's move (12ed391642), is not one of the kept tasks and was not moved. By the
+  GM's "pull those tasks into a new feature and then close out the existing one" and "the ten open bug fixes" (2026-12-01,
+  466's `request.md`), it moves whole, as 462 T645 moved the rest, to its category's feature by the session's sort, and 462
+  closes without it. Keeping it in 462 instead would be an exception, presumed NOT LEGITIMATE.
 
 ## Out of scope
 
@@ -64,11 +71,16 @@ T645 itself; the other seven categories' tasks (features 467, 468, 469, 470, 472
   plan section in this feature's `plan.md`; its 462 box is ticked with the pointer `moved to 471 T<n>`.
 
 - **SC-002** (FR-003, under the session's reading): while 463 is open, no task of this feature takes a builder while a ready task
-  of 463 waits for one, and none is started during a step of 463 that 463's plan marks unsafe (the exception).
+  of 463 waits for one, and none is started during the step 463's plan names as its one pause (step 8, the cutover, D7; the
+  exception).
 
 - **SC-003** (FR-004): this feature's `tasks.md` holds no open box, and `make speckit-todo` no longer lists 471.
 
 - **SC-004** (FR-005): each task of this category filed after 462 T645's move has its box in this feature's `tasks.md`, and 462 is
-  closed once its kept tasks (the ten `[bugfix]` tasks and 462 T645) have landed.
+  closed once its kept tasks (the ten bug fixes 462 T607, T630, T631 and T635-T641, and 462 T645) have landed and 462 T647 has
+  moved to its category's feature (FR-005).
 
 ## Review history
+
+- 2026-12-01, round 1: CHANGES REQUIRED, 4 items (462 T647 moved, ten named; FR-003 names the one pause; counts keyed on 462 ids;
+  474 header and Occasions restated), applied.
