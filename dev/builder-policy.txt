@@ -14,6 +14,9 @@
 # Within class perf, a task's expected benefit ranks it (461 T220): its line's `[benefit: <n> min/day|turns/day, <source>]`, the
 # larger first, an unestimated task after every estimated one (`make task-add` asks a [perf] filing for it, BENEFIT=). Not a line
 # of its own: the rank is the class's, so it stands under every record; the GM's words for it, read by no parser:
+# Under PERF_OVER_BUGFIX_MIN (5 min/day, a GUESS; policy/benefit.rs, 461 T248) a perf estimate ranks just after class bugfix, and a
+# [bugfix] whose line names a stopped lane, runner or landing ranks as [blocking] (policy/stopped.rs): the GM's words for both are
+# this file's bugfix line's, "process-based bugfixes get priority".
 # benefit perf note=the GM 2026-11-30: "Okay, and you are appropriately prioritizing these efficiency / performance tasks according to how important they are, i.e. how much benefit they are expected to grant?"
 class perf note=the GM 2026-11-20: "can we in general priotitize performance improvements going forward?"
 class bugfix note=the GM 2026-11-28: "performance fixes and process-based bugfixes get priority over everything else regardless of what feature they are attached to"

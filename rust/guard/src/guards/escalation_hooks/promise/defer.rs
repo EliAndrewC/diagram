@@ -232,7 +232,8 @@ pub(crate) fn rule(
         .iter()
         .map(|o| {
             let (f, id) = o.named.split_once(' ').unwrap_or_default();
-            format!("  {}: rank it - `[blocking]` after its id in {} - or brief it: make builder-brief T={id} F={f} KIND=fix", o.named, o.file)
+            // GUARD_EDIT_OK: feature 461 T236 - the rank named as make task-tag, never a hand edit of the box
+            format!("  {}: rank it - make task-tag F={f} T={id} TAG=blocking (its box in {}) - or brief it: make builder-brief T={id} F={f} KIND=fix", o.named, o.file)
         })
         .collect();
     Some(format!("A KNOWN DEFECT, DEFERRED: the final message puts off an open defect of the lane or the tools:\n{}\nA crucial one is escalated, not left to the queue (the GM 2026-11-30: \"you should be able to escalate those fixes to bypass the normal processes when necessary\"):\n{}\n[blocking] ranks it above every class and lands its hand-in by the direct route. Not blocking? A line of the final message starting `DEFER_OK: <why it is not blocking>`.", lines.join("\n"), each.join("\n")))

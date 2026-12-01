@@ -20,9 +20,11 @@ fn performance_work_ranks_by_its_benefit_and_an_unestimated_task_after_every_est
         .filter(|w| w.class == Some(Class::Perf))
         .map(|w| w.work.name())
         .collect();
+    // T551's 0.5 min/day is under the bugfix line (461 T248, `PERF_OVER_BUGFIX_MIN`): it ranks after the bugfix class, so after
+    // the unestimated tasks still in the class; above the line the order is T220's
     assert_eq!(
         perf,
-        ["462 T553", "462 T552", "462 T551", "462 T550", "462 T554"]
+        ["462 T553", "462 T552", "462 T550", "462 T554", "462 T551"]
     );
 }
 

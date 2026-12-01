@@ -55,6 +55,12 @@ fn a_deferred_open_defect_is_held() {
     let got = stop(&d, "T58 should be fixed soon.").unwrap();
     assert!(got.contains("461 T58") && got.contains("464 T58"), "{got}");
     assert!(got.contains("specs/464-tiers/tasks.md"), "{got}");
+    // 461 T236: the rank is a command, never a hand edit of the box
+    assert!(
+        got.contains("make task-tag F=461 T=T58 TAG=blocking")
+            && got.contains("make task-tag F=464 T=T58 TAG=blocking"),
+        "{got}"
+    );
 }
 
 /// A task ranked blocking, briefed (held in a pool tree), ticked, absent or of another feature is no deferral the rule holds; nor

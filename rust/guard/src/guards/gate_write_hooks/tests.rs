@@ -414,7 +414,14 @@ fn the_clone_writes_while_the_lane_trees_gate_runs() {
     assert!(refused(&own, "make task-add (it writes a tracked record)"));
     // 461 T80: every make target that writes a tracked spec file the gate sees is held there too, and passes in the clone (measured
     // 2026-11-29, `preflight --tree-check --would-write`: plan.md, queue.txt and gm-review.jsonl exit 1)
-    for t in ["task-withdraw", "queue-add", "gm-reviewed", "gm-escalated"] {
+    // 461 T236: task-tag writes the feature's tasks.md as task-add does
+    for t in [
+        "task-withdraw",
+        "task-tag",
+        "queue-add",
+        "gm-reviewed",
+        "gm-escalated",
+    ] {
         let said = format!("make {t} (it writes a tracked record)");
         let held = refused(&from(&lane, &format!("make {t} F=461")), &said);
         assert!(held, "{t}");

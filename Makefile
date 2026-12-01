@@ -895,6 +895,10 @@ task-withdraw:  ## [project] close a filed task found to be a duplicate or no de
 	@if [ -z "$(F)" ] || [ -z "$(T)" ]; then printf 'make task-withdraw: F=<feature>, T=<task id(s)> and WHY="<reason>" are required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" task-withdraw "$(F)" "$(T)"
 
+task-tag:       ## [project] rank an EXISTING open box in the scheduling policy's class: its `[blocking]` (ranked above every class, its hand-in landed by the direct route) or `[bugfix]` tag written among its leading tags, as make task-add's BLOCKING=1 and BUGFIX=1 write a new one; an already tagged box left alone; a ticked or missing box refused, naming make task-add; nothing committed (461 T236)   F=461 T=T236 TAG=blocking|bugfix
+	@if [ -z "$(F)" ] || [ -z "$(T)" ] || [ -z "$(TAG)" ]; then printf 'make task-tag: F=<feature>, T=<task id> and TAG=blocking|bugfix are required\n' >&2; exit 2; fi
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" task-tag "$(F)" "$(T)" "$(TAG)"
+
 approach-withdraw: export APPROACH_WHY = $(WHY)
 approach-withdraw: ## [project] withdraw a part B owing a misfiled round arbiter's ruling charged: the one row of the clone's .git/approach-owed.json named by feature, task and trigger removed, the reason recorded in the guard log and .git/l7r-records/bypass-log/; refused for no such row, a trigger no ruling owes, or a ruling that still stands for the task (its tasks name it, or an hour ruling of that feature) (461 T87)   F=462 T=T22 TRIGGER="red-gate@2026-11-28T03:47:58Z" WHY="<two words or more>"
 	@if [ -z "$(F)" ] || [ -z "$(T)" ] || [ -z "$(TRIGGER)" ]; then printf 'make approach-withdraw: F=<feature>, T=<task id>, TRIGGER="<trigger>" and WHY="<reason>" are required\n' >&2; exit 2; fi
@@ -1371,7 +1375,7 @@ builder-status:  ## [project] each builder of an open task the session reads as 
 	  "$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" --builder-status "$$t"
 
 .PHONY: builder-status
-.PHONY: review-yield cohort-seeds task-add task-unstart task-withdraw set-down where-time task-time measure-compare census tier-counts task-progress land-batch fix-yield
+.PHONY: review-yield cohort-seeds task-add task-tag task-unstart task-withdraw set-down where-time task-time measure-compare census tier-counts task-progress land-batch fix-yield
 review-yield:     ## [performance] each review check's passes, findings acted on / dismissed / deferred, author-missed, hours and tokens, from the ledger   [SINCE=2026-09-26]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure review-yield $(if $(SINCE),--since $(SINCE),)
 

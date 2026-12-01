@@ -25,6 +25,7 @@ mod research_boxes;
 pub mod set_down;
 pub mod task_add;
 pub mod task_start;
+pub mod task_tag;
 pub mod task_unstart;
 pub mod task_withdraw;
 pub mod tick;
@@ -36,7 +37,7 @@ use std::process::Command;
 use l7r_gate_core::Reply;
 use l7r_shared::py_text::strip;
 
-/// `l7r-gate tick|task-start|task-unstart|task-withdraw|task-add|set-down|phase-read|builder-tree|builder-brief|builder-done|queue|queue-add|builder-next|closing-split|own-split <args>` from `cwd`, as the binary dispatches them.
+/// `l7r-gate tick|task-start|task-unstart|task-withdraw|task-add|task-tag|set-down|phase-read|builder-tree|builder-brief|builder-done|queue|queue-add|builder-next|closing-split|own-split <args>` from `cwd`, as the binary dispatches them.
 #[must_use]
 pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
     match verb {
@@ -52,6 +53,7 @@ pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
         "task-withdraw" => {
             task_withdraw::cli(args, cwd, &std::env::var("TASK_WHY").unwrap_or_default())
         }
+        "task-tag" => task_tag::cli(args, cwd),
         "task-add" => task_add::cli(args, cwd, &std::env::var("TASK_TITLE").unwrap_or_default()),
         "set-down" => set_down::cli(args, cwd),
         _ => phase_sources::cli(args, cwd),

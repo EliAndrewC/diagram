@@ -31,6 +31,9 @@
 //!    regardless of what feature they are attached to" (2026-11-28), so a class outranks every feature form;
 //!    1b. A PERFORMANCE TASK'S EXPECTED BENEFIT (461 T220), within the perf class: its line's `[benefit: <n> min/day|turns/day,
 //!        <source>]` ([`benefit`]), the larger first, an unestimated task after every estimated one, then the steps below as before;
+//!    1c. A BUGFIX OVER SMALL PERFORMANCE WORK (461 T248): a perf estimate under [`benefit::PERF_OVER_BUGFIX_MIN`] ranks just after
+//!        the bugfix class (where the record puts bugfix after perf), and a `[bugfix]` whose line names a stopped lane, runner or
+//!        landing ([`stopped`]) ranks as blocking ([`ranks_blocking`]);
 //! 2. THE FEATURE'S FORM: a floor not yet met (`floor <n>` holding fewer than `<n>` trees), then `all`, then `share`, then a floor met.
 //!    A floor below `all` would let an `all` feature starve it, which the GM's "always gets 1 builder" rules out: the floor's guarantee
 //!    ranks first, a DECISION of this task (the record is silent where both forms stand at once; the guarantee is the stronger word);
@@ -58,6 +61,8 @@ use crate::builder_pool::Tree;
 pub mod on_main;
 // GUARD_EDIT_OK: feature 461 T220 - the benefit field performance work ranks by
 pub mod benefit;
+// GUARD_EDIT_OK: feature 461 T248 - a bugfix line read for a stopped lane, runner or landing
+pub mod stopped;
 // GUARD_EDIT_OK: feature 461 T225 - the handout's bundle of small related unlisted tasks
 pub mod bundle;
 
@@ -255,6 +260,14 @@ pub fn blocking(title: &str) -> bool {
     tagged(title, BLOCKING_TAG)
 }
 
+// GUARD_EDIT_OK: feature 461 T248 - a bugfix naming a stopped lane, runner or landing ranks as blocking
+/// Does a task RANK as blocking (461 T248)? Its line is tagged [`BLOCKING_TAG`], or it is a [`bugfix`] whose line names a stopped
+/// lane, runner or landing ([`stopped::names_a_stop`]). The ranking's reading; the direct route and the filing hooks read the tag.
+#[must_use]
+pub fn ranks_blocking(title: &str) -> bool {
+    blocking(title) || (bugfix(title) && stopped::names_a_stop(title))
+}
+
 /// Does `title` carry `mark` (`[word]`) among its leading bracketed tags ([`bugfix`]'s reading)?
 fn tagged(title: &str, mark: &str) -> bool {
     let mut rest = title;
@@ -375,15 +388,36 @@ pub struct Ranked {
 /// The rank of `w` under `p`, with `held` the trees each feature holds and `prefer` the caller's feature key.
 fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) -> Ranked {
     // GUARD_EDIT_OK: feature 461 T228 - blocking work ranks 0, before the record's classes, which rank from 1
+    // GUARD_EDIT_OK: feature 461 T248 - a perf estimate under the line ranks just after the bugfix class: class slots are doubled
+    // (2(i+1) for the record's i-th class) so the odd slot after bugfix's holds it, every other order unmoved
+    let small = w.perf
+        && w.benefit
+            .as_ref()
+            .is_some_and(|(m, _)| benefit::under_line(*m));
+    let at = |c: Class| p.classes.iter().position(|x| *x == c);
     let class = if w.blocking {
         Some((0, Class::Blocking))
     } else {
         p.classes
             .iter()
             // the blocking class is never the record's (its own branch above): matched by neither
-            .position(|c| (*c == Class::Perf && w.perf) || (*c == Class::Bugfix && w.bugfix))
-            .map(|i| (i + 1, p.classes[i]))
+            .position(|c| {
+                (*c == Class::Perf && w.perf && !small) || (*c == Class::Bugfix && w.bugfix)
+            })
+            .map(|i| (2 * (i + 1), p.classes[i]))
+            .or_else(|| {
+                let perf = at(Class::Perf).filter(|_| small)?;
+                Some(match at(Class::Bugfix).filter(|b| *b > perf) {
+                    Some(b) => (2 * (b + 1) + 1, Class::Perf),
+                    None => (2 * (perf + 1), Class::Perf),
+                })
+            })
     };
+    let demoted = small
+        && matches!(class, Some((_, Class::Perf)))
+        && at(Class::Bugfix)
+            .zip(at(Class::Perf))
+            .is_some_and(|(b, f)| b > f);
     let form = p.form(&w.key);
     let holds = held.get(&w.key).copied().unwrap_or(0);
     let (tier, said) = match form {
@@ -400,7 +434,15 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
         .benefit
         .as_ref()
         .filter(|_| matches!(class, Some((_, Class::Perf))));
-    let worth = benefit.map_or(String::new(), |(_, b)| format!(", benefit {b}"));
+    let line = if demoted {
+        format!(
+            " under the {} min/day line, after class bugfix",
+            benefit::PERF_OVER_BUGFIX_MIN
+        )
+    } else {
+        String::new()
+    };
+    let worth = benefit.map_or(String::new(), |(_, b)| format!(", benefit {b}{line}"));
     // GUARD_EDIT_OK: feature 461 T234 - an owed repair or fix-up of the lane ranks first of all, its task's class kept and said beside
     let owed = match &w.source {
         Source::Repair(id) => Some(id.as_str()),
@@ -428,11 +470,12 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
         class: class.map(|(_, c)| c),
         form,
         key: (
-            // 0 an owed repair; 1 blocking; 2.. the record's classes; then no class (461 T234)
+            // 0 an owed repair; 1 blocking; 3, 5.. the record's classes, the slot after bugfix's a perf task under the line (461
+            // T248); then no class (461 T234)
             if owed.is_some() {
                 0
             } else {
-                class.map_or(p.classes.len() + 1, |(i, _)| i) + 1
+                class.map_or(2 * (p.classes.len() + 1), |(i, _)| i) + 1
             },
             std::cmp::Reverse(benefit.map(|(m, _)| *m)),
             tier,
@@ -535,7 +578,7 @@ fn entries(boards: &[Board]) -> Vec<Work> {
                 command: e.command(&b.key),
                 perf: e.tasks.iter().any(|t| b.facts.perf.contains(t)),
                 bugfix: e.tasks.iter().any(|t| bugfix(title(t))),
-                blocking: e.tasks.iter().any(|t| blocking(title(t))),
+                blocking: e.tasks.iter().any(|t| ranks_blocking(title(t))),
                 benefit: benefit_of(&mut e.tasks.iter().map(title)),
                 touches: None,
             });
@@ -674,7 +717,7 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board]) -> Vec<Work> {
                 command: format!("make builder-brief T={id} F={key} KIND={kind}"),
                 perf: is_perf,
                 bugfix: bugfix(title),
-                blocking: blocking(title),
+                blocking: ranks_blocking(title),
                 benefit: benefit_of(&mut std::iter::once(title.as_str())),
                 touches: measures
                     .is_none()
@@ -707,7 +750,7 @@ fn repairs_of(g: &Ground) -> Vec<Work> {
             command: r.command(),
             perf: ours(&|t, x| crate::guards::set_down_hooks::performance(t, x, &plan)),
             bugfix: ours(&|_, x| bugfix(x)),
-            blocking: ours(&|_, x| blocking(x)),
+            blocking: ours(&|_, x| ranks_blocking(x)),
             benefit: benefit_of(&mut r.tasks.iter().filter_map(title)),
             touches: None,
         });
@@ -772,7 +815,7 @@ pub fn asked(clone: &Path, key: &str, tasks: &[String]) -> Work {
         command: String::new(),
         perf: any(&|t, x| crate::guards::set_down_hooks::performance(t, x, &plan)),
         bugfix: any(&|_, x| bugfix(x)),
-        blocking: any(&|_, x| blocking(x)),
+        blocking: any(&|_, x| ranks_blocking(x)),
         benefit: benefit_of(
             &mut tasks
                 .iter()

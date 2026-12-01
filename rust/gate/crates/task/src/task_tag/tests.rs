@@ -1,0 +1,158 @@
+//! `l7r-gate task-tag` (461 T236): a tag written into an open box, blocking first; an already tagged box left alone; a ticked, missing
+//! or unknown ask refused with nothing written.
+
+use l7r_gate_core::ci::fixtures::put;
+
+use super::{cli_with, with_tag};
+use crate::tests::{env_of, repo, root_of};
+
+fn words(a: &[&str]) -> Vec<String> {
+    a.iter().map(|s| (*s).to_owned()).collect()
+}
+
+fn ask(root: &std::path::Path, a: &[&str]) -> crate::Reply {
+    cli_with(&words(a), root, &env_of(&[]))
+}
+
+/// RED FIRST: the tag goes among the box's leading tags - `[blocking]` right after the id, `[bugfix]` after a leading `[blocking]` -
+/// so the policy's own readers take it; the rest of the line and the file are kept.
+#[test]
+fn a_tag_goes_in_after_the_id_blocking_first() {
+    let text = "# Tasks\n\n- [ ] T05 [perf] a slow thing\n      research: rendering\n- [ ] T06 plain\n- [ ] T07 [blocking] urgent\n";
+    let out = with_tag(text, "T05", "[blocking]").unwrap().unwrap();
+    assert_eq!(
+        out,
+        text.replace("- [ ] T05 [perf]", "- [ ] T05 [blocking] [perf]")
+    );
+    let out = with_tag(text, "T06", "[bugfix]").unwrap().unwrap();
+    assert!(out.contains("- [ ] T06 [bugfix] plain\n"));
+    let out = with_tag(text, "T07", "[bugfix]").unwrap().unwrap();
+    assert!(out.contains("- [ ] T07 [blocking] [bugfix] urgent\n"));
+    let line = |o: &str, id: &str| {
+        o.lines()
+            .find(|l| l.starts_with(&format!("- [ ] {id} ")))
+            .unwrap()
+            .split_once(&format!("{id} "))
+            .unwrap()
+            .1
+            .to_owned()
+    };
+    let out = with_tag(text, "T05", "[blocking]").unwrap().unwrap();
+    assert!(l7r_shared::builder_queue::policy::blocking(&line(
+        &out, "T05"
+    )));
+    let out = with_tag(text, "T07", "[bugfix]").unwrap().unwrap();
+    assert!(l7r_shared::builder_queue::policy::bugfix(&line(
+        &out, "T07"
+    )));
+    // already carrying it: nothing to write
+    assert_eq!(with_tag(text, "T07", "[blocking]").unwrap(), None);
+    // a box with no title takes the tag at its end
+    assert_eq!(
+        with_tag("- [ ] T08\n", "T08", "[bugfix]").unwrap().unwrap(),
+        "- [ ] T08 [bugfix]\n"
+    );
+    // no file ending kept as it was
+    assert_eq!(
+        with_tag("- [ ] T08 x", "T08", "[bugfix]").unwrap().unwrap(),
+        "- [ ] T08 [bugfix] x"
+    );
+}
+
+/// A ticked box and an id with no box are refused, each naming what to run; an id that only prefixes another's (T0 of T05) is none.
+#[test]
+fn a_ticked_or_missing_box_is_refused() {
+    let text = "- [x] T01 done\n- [ ] T05 open\n- [ ] T050 longer\n";
+    let why = with_tag(text, "T01", "[blocking]").unwrap_err();
+    assert!(why.contains("ticked"), "{why}");
+    let why = with_tag(text, "T09", "[blocking]").unwrap_err();
+    assert!(why.contains("no open box"), "{why}");
+    let out = with_tag(text, "T05", "[bugfix]").unwrap().unwrap();
+    assert!(out.contains("- [ ] T050 longer\n") && out.contains("- [ ] T05 [bugfix] open\n"));
+}
+
+/// The command over the fixture's feature: written and said, a second ask says nothing written, and every refusal exits 2 with the
+/// file as it was.
+#[test]
+fn the_command_tags_the_box_in_the_features_tasks() {
+    let dir = repo("tag");
+    let root = root_of(&dir);
+    let path = root.join("specs/9001-x/tasks.md");
+    let was = std::fs::read_to_string(&path).unwrap();
+    let said = ask(&root, &["9001", "T02", "blocking"]);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout
+            .starts_with("task-tag: 9001 T02 tagged [blocking] in specs/9001-x/tasks.md"),
+        "{}",
+        said.stdout
+    );
+    let now = std::fs::read_to_string(&path).unwrap();
+    assert_eq!(
+        now,
+        was.replace("- [ ] T02 the second", "- [ ] T02 [blocking] the second")
+    );
+    // a bracketed tag is taken too
+    let said = ask(&root, &["9001", "T02", "[bugfix]"]);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(std::fs::read_to_string(&path)
+        .unwrap()
+        .contains("- [ ] T02 [blocking] [bugfix] the second\n"));
+    let said = ask(&root, &["9001", "T02", "bugfix"]);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout
+            .contains("already tagged [bugfix]: nothing written"),
+        "{}",
+        said.stdout
+    );
+    let before = std::fs::read_to_string(&path).unwrap();
+    for (a, says) in [
+        (vec!["9001", "T09", "blocking"], "ticked"),
+        (
+            vec!["9001", "T44", "blocking"],
+            "make task-add F=9001 BLOCKING=1",
+        ),
+        (vec!["9001", "T02", "perf"], "TAG=blocking|bugfix"),
+        (vec!["9001", "T02"], "usage"),
+        (vec!["9001", "TX", "bugfix"], "usage"),
+        (vec!["9001", "2", "bugfix"], "no task id"),
+        (vec!["9001", "T2bc", "bugfix"], "no task id"),
+        (vec!["9999", "T02", "bugfix"], "no single specs/9999"),
+    ] {
+        let said = ask(&root, &a);
+        assert_eq!(said.code, 2, "{a:?}");
+        assert!(said.stderr.contains(says), "{a:?}: {}", said.stderr);
+    }
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), before);
+    put(&root, "specs/9001-x/tasks.md", &was);
+    assert_eq!(crate::cli("task-tag", &[], &root).code, 2);
+}
+
+/// Another filing holding the feature's lock: refused, nothing written; a tasks.md that is no UTF-8 is raised, as task-add raises it.
+#[test]
+fn a_held_lock_refuses_and_an_unreadable_file_raises() {
+    let dir = repo("tag-lock");
+    let root = root_of(&dir);
+    let path = root.join("specs/9001-x/tasks.md");
+    let was = std::fs::read_to_string(&path).unwrap();
+    let held =
+        l7r_shared::tool::flock_within(&root.join(".git/task-add-9001-x.lock"), 1.0).unwrap();
+    let said = cli_with(
+        &words(&["9001", "T02", "blocking"]),
+        &root,
+        &env_of(&[("L7R_TASK_ADD_LOCK_WAIT", "0")]),
+    );
+    assert_eq!(said.code, 2, "{}", said.stderr);
+    assert!(said.stderr.contains("still holds"), "{}", said.stderr);
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), was);
+    drop(held);
+    std::fs::write(&path, b"- [ ] T02 \xff\n").unwrap();
+    let said = ask(&root, &["9001", "T02", "blocking"]);
+    assert_eq!(said.code, 1);
+    assert!(
+        said.stderr.contains("Traceback") && said.stderr.contains("UnicodeDecodeError"),
+        "{}",
+        said.stderr
+    );
+}

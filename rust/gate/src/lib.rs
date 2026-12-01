@@ -224,8 +224,9 @@ pub fn cli(args: &[String]) -> Reply {
         Some("claims") => claims::cli(&args[1..]),
         Some(
             verb @ ("tick" | "task-start" | "task-unstart" | "task-withdraw" | "task-add"
-            | "set-down" | "phase-read" | "builder-tree" | "builder-brief" | "builder-done"
-            | "queue" | "queue-add" | "builder-next" | "closing-split" | "own-split"),
+            | "task-tag" | "set-down" | "phase-read" | "builder-tree" | "builder-brief"
+            | "builder-done" | "queue" | "queue-add" | "builder-next" | "closing-split"
+            | "own-split"),
         ) => l7r_gate_task::cli(
             verb,
             &args[1..],
@@ -471,6 +472,7 @@ mod tests {
             "task-add",
             "task-unstart",
             "task-withdraw",
+            "task-tag",
             "set-down",
         ] {
             assert_eq!(ask(&[verb]).code, 2, "{verb}");

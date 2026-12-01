@@ -19,6 +19,26 @@ pub const UNKNOWN: &str = "unknown, GUESS";
 /// the coordinating session is a notice read and a few calls). Changing it reorders only turns-estimated work against minutes.
 pub const MINUTES_PER_TURN: f64 = 1.0;
 
+// GUARD_EDIT_OK: feature 461 T248 - the line under which a perf estimate ranks after the bugfix class
+/// THE LINE A PERFORMANCE TASK MUST CLEAR TO RANK ABOVE A BUGFIX (461 T248), in minutes a day: a `[perf]` task whose estimate is
+/// under it ranks after the bugfix class, before work of no class; at or over it, and unestimated, it stays in its class. GUESS, a
+/// knob (`dev/audits/perf-over-bugfix-line.md`): on 2026-11-30 the policy ranked 462 T614 (0.5 min/day) above 464 T143, a bugfix
+/// that refused every landing; the open estimates that day were 0.5 and 0.2 min/day, and a stalled landing costs 30-60 min.
+pub const PERF_OVER_BUGFIX_MIN: f64 = 5.0;
+
+/// Is `benefit` (a [`Benefit::milli`] value) under [`PERF_OVER_BUGFIX_MIN`]?
+#[must_use]
+pub fn under_line(milli: u64) -> bool {
+    // the line is a small whole number of minutes, well inside u64's thousandths
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a positive constant of a few minutes"
+    )]
+    let line = (PERF_OVER_BUGFIX_MIN * 1000.0).round() as u64;
+    milli < line
+}
+
 /// An estimate as read.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Benefit {
