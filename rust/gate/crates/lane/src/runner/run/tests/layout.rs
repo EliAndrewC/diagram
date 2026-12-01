@@ -43,3 +43,45 @@ pub(super) fn coordinated(w: &World) -> PathBuf {
     assert_eq!(layout.coordinator(), coordinator);
     coordinator
 }
+
+/// [`coordinated`] at the staged setting (463 T052): the switch record, which the resolver reads from the coordinator's tree
+/// (`Layout::switch_home`), written there as the world's own `staged` wrote it in the checkout - `staging` and `develop` as they
+/// stand.
+pub(super) fn coordinated_staged(w: &World) -> PathBuf {
+    let coordinator = coordinated(w);
+    let record = std::fs::read_to_string(w.clone.join("dev/switches.json")).unwrap();
+    put(&coordinator, "dev/switches.json", &record);
+    assert_eq!(
+        l7r_shared::tiers::hand_in_base(&w.common),
+        Ok(builder_pool::Base::Staged)
+    );
+    coordinator
+}
+
+/// A world's mirror stand-in (463 T052), committed and on `origin/main` so every tree has it: `scripts/sync-with-main.sh` writing
+/// the tree it ran in to `<common>/mirrored-in`.
+pub(super) fn mirror_recorded(w: &World) {
+    put(
+        &w.clone,
+        "scripts/sync-with-main.sh",
+        "#!/bin/sh\npwd -P > \"$(git rev-parse --git-common-dir)/mirrored-in\"\n",
+    );
+    std::process::Command::new("chmod")
+        .arg("+x")
+        .arg(w.clone.join("scripts/sync-with-main.sh"))
+        .status()
+        .unwrap();
+    git(&w.clone, &["add", "-A", "scripts"]);
+    git(&w.clone, &["commit", "-qm", "the mirror's stand-in"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+}
+
+/// The tree the mirror stand-in last ran in.
+pub(super) fn mirrored_in(w: &World) -> PathBuf {
+    PathBuf::from(
+        std::fs::read_to_string(w.common.join("mirrored-in"))
+            .unwrap()
+            .trim(),
+    )
+}

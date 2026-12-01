@@ -160,3 +160,27 @@ fn a_runner_whose_tree_s_tool_moved_forms_no_filings_batch() {
     assert!(log::batches(&w.lane()).is_empty(), "{:?}", w.lane());
     assert!(moved.take().is_some());
 }
+
+/// 463 T052, the develop branch layout (`super::super::layout`): a develop ahead of main by filings alone is fetched, read and
+/// pushed from the coordinator's tree, a linked worktree, and the mirror refreshed by the script there - not in the main checkout.
+#[test]
+fn in_the_new_layout_a_filings_batch_is_pushed_and_its_mirror_refreshed_from_the_coordinator_s_tree(
+) {
+    let w = world("lane-snapshot-filings-layout");
+    super::super::layout::mirror_recorded(&w);
+    w.staged();
+    let coordinator = super::super::layout::coordinated_staged(&w);
+    let tip = w.filing("specs/464-z/plan.md", "# plan\n");
+    assert_eq!(step(&lane_of(&w)), Ok(true), "{:?}", w.lane());
+    assert_eq!(git(&coordinator, &["rev-parse", "origin/main"]), tip);
+    let landed = w
+        .lane()
+        .into_iter()
+        .find(|x| x["event"] == "landed")
+        .unwrap();
+    assert_eq!(landed["mirror"], true, "{landed}");
+    assert_eq!(
+        super::super::layout::mirrored_in(&w),
+        coordinator.canonicalize().unwrap()
+    );
+}

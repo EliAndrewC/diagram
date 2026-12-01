@@ -393,3 +393,26 @@ mod red;
 mod review;
 mod spec_taken;
 mod unowned;
+
+/// 463 T052, the develop branch layout (`super::layout`): `develop`'s tip read, frozen and landed with the coordinator's tree, a
+/// linked worktree, as the resolver names it and the staged setting read from its record there - today's behavior.
+#[test]
+fn in_the_new_layout_develop_is_frozen_and_landed_from_the_coordinator_s_tree() {
+    let w = world("lane-snapshot-layout");
+    w.staged();
+    let coordinator = super::layout::coordinated_staged(&w);
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true), "{:?}", w.lane());
+    let lines = w.lane();
+    assert_eq!(lines[0]["mode"], MODE);
+    assert_eq!(lines[0]["snapshot"], json!(one));
+    let landed = lines.iter().find(|x| x["event"] == "landed").unwrap();
+    assert_eq!(landed["landed"], json!([one]));
+    assert_eq!(
+        git(&coordinator, &["rev-parse", "origin/main"]),
+        git(&w.clone, &["rev-parse", "origin/main"])
+    );
+    assert_eq!(w.origin_holds("a.txt"), "a");
+    assert_eq!(step(&l), Ok(false));
+}

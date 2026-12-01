@@ -522,3 +522,25 @@ fn a_runner_whose_tree_s_tool_moved_forms_no_alone_batch() {
     assert!(moved.take().is_some());
     assert_eq!(main_at(&w), main);
 }
+
+/// 463 T052, the develop branch layout (`super::super::layout`): engine code with no hand-in is read against `origin/main` in the
+/// coordinator's tree, a linked worktree, landed alone, and the mirror refreshed by the script there - not in the main checkout.
+#[test]
+fn in_the_new_layout_engine_code_lands_alone_and_its_mirror_is_refreshed_from_the_coordinator_s_tree(
+) {
+    let w = alone_world("lane-alone-layout", false);
+    super::super::layout::mirror_recorded(&w);
+    w.staged();
+    let coordinator = super::super::layout::coordinated_staged(&w);
+    let code = w.filing("rust/x/src/lib.rs", "pub fn x() {}\n");
+    assert_eq!(step(&lane_of(&w)), Ok(true), "{:?}", w.lane());
+    assert_eq!(main_at(&w), code, "{:?}", w.lane());
+    let b = log::batches(&w.lane()).pop().unwrap();
+    assert_eq!(b.lines[0][ALONE], true, "{}", b.lines[0]);
+    let landed = b.lines.iter().find(|x| x["event"] == "landed").unwrap();
+    assert_eq!(landed["mirror"], true, "{landed}");
+    assert_eq!(
+        super::super::layout::mirrored_in(&w),
+        coordinator.canonicalize().unwrap()
+    );
+}
