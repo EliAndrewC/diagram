@@ -494,3 +494,82 @@ fn the_uncited_filters_reservation_in_process() {
     let os = reserve_uncited("b", &root, "").unwrap_err();
     assert_eq!(os.kind, "OSError");
 }
+
+/// `cmd` run in `dir`, which must succeed.
+fn run_in(dir: &Path, cmd: &[&str]) {
+    let done = std::process::Command::new(cmd[0])
+        .args(&cmd[1..])
+        .current_dir(dir)
+        .output()
+        .unwrap();
+    let (ok, err) = (done.status.success(), String::from_utf8_lossy(&done.stderr));
+    assert!(ok, "{err}");
+}
+
+/// A git checkout with one empty commit, canonical.
+fn checkout(tag: &str) -> (TempDir, PathBuf) {
+    let d = TempDir::new(tag);
+    let checkout = d.join("diagram");
+    std::fs::create_dir_all(checkout.join(".specify")).unwrap();
+    run_in(&checkout, &["git", "init", "-q"]);
+    run_in(
+        &checkout,
+        &[
+            "git",
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "user.name=t",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "c",
+        ],
+    );
+    let checkout = std::fs::canonicalize(&checkout).unwrap();
+    (d, checkout)
+}
+
+#[test]
+fn in_the_develop_branch_layout_every_tree_shares_one_ledger_and_one_sequence() {
+    // 463 T060: the develop branch layout's trees `<checkout>/.worktrees/<role>` (each `.git` a file) beside today's session clone
+    let (_d, checkout) = checkout("reserve-layout");
+    for role in ["coordinator", "b1"] {
+        let at = format!(".worktrees/{role}");
+        run_in(
+            &checkout,
+            &["git", "worktree", "add", "-q", "--detach", &at],
+        );
+    }
+    let (me, other) = (
+        checkout.join(".worktrees/coordinator"),
+        checkout.join(".worktrees/b1"),
+    );
+    let glossary = other.join("l7r/diagram/interactive/assets/glossary");
+    std::fs::create_dir_all(&glossary).unwrap();
+    std::fs::write(glossary.join("0300-held.json"), "{}").unwrap();
+    let uncited = other.join("research/sources/040-uncited-works");
+    std::fs::create_dir_all(&uncited).unwrap();
+    std::fs::write(uncited.join("0200-there.html"), "").unwrap();
+    let none = |_: &str| String::new();
+    // another tree's numbers are held, and its keys are its own
+    let got = reserve(&ask("glossary", "term", &me, &none)).unwrap();
+    assert_eq!(
+        got,
+        me.join("l7r/diagram/interactive/assets/glossary/0310-term.json")
+    );
+    let why = refusal(reserve(&ask("registry", "there", &me, &none)));
+    assert!(why.ends_with(&format!("already being defined in {} - one home per registry key; pull that work in and edit it there", other.display())), "{why}");
+    // today's session clone beside it takes the next number from the same ledger, the checkout's, under the same lock
+    run_in(&checkout, &["git", "clone", "-q", ".", ".clones/s"]);
+    let clone = checkout.join(".clones/s");
+    let next = reserve(&ask("glossary", "next", &clone, &none)).unwrap();
+    assert_eq!(
+        next,
+        clone.join("l7r/diagram/interactive/assets/glossary/0320-next.json")
+    );
+    let rows = std::fs::read_to_string(checkout.join(".specify/prefixes.jsonl")).unwrap();
+    assert_eq!(rows.lines().count(), 2, "{rows}");
+    assert!(!me.join(".specify/prefixes.jsonl").exists() && !clone.join(".specify").exists());
+}

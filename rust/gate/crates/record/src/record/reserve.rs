@@ -1,8 +1,9 @@
 //! Reserve the next glossary, registry-entry, question or uncited prefix under a host-wide lock (`scripts/record/reserve-prefix.py`,
 //! features 265, 274, 288, 303, 305, 312; ported by feature 449 T145, phase 4's S2 under `ask:449-phase4-slices`): `l7r-gate record
 //! reserve` (`make reserve`, the new-file suite), and [`reserve`] in process for `apply-edits`' glossary terms. NEXT is read under the lock:
-//! 10 past the highest prefix held by the mirror's tree, every clone under `<mirror>/.clones/` and the ledger
-//! `<mirror>/.specify/prefixes.jsonl`; the reservation is the file, a stub written before the lock is released. A write session's
+//! 10 past the highest prefix held by the mirror's tree, every tree under it - the session clones of `<mirror>/.clones/` and the develop
+//! branch layout's `<mirror>/.worktrees/` (feature 463 T060) - and the ledger `<mirror>/.specify/prefixes.jsonl`, the mirror the layout
+//! resolver's main checkout (`mirror_of`), so every tree of either layout shares one ledger and one lock; the reservation is the file, a stub written before the lock is released. A write session's
 //! registry key past its cap (`L7R_KEY_CAP`) is refused unless `KEY_CAP_OK` gives a reason, taken in process through `pages`'
 //! `escape_log` where the Python ran `l7r-gate escape take`. Since feature 449 T147 (S3b) the `uncited` crate's `install` asks [`reserve`]
 //! in process too, and `reserve-prefix.py`, whose last importer that was, is deleted.
@@ -101,6 +102,19 @@ fn names(d: &Path) -> Vec<(PathBuf, String)> {
         .collect()
 }
 
+/// Every tree under the mirror, sorted: today's session clones and their trees (`.clones/`) and the develop branch layout's trees
+/// (`.worktrees/`, feature 463 T060), both read while the move between them runs (FR-008); the resolver lists no trees, so its two
+/// directory names are the pattern 463 T046 used.
+fn trees(mirror: &Path) -> Vec<PathBuf> {
+    let mut all: Vec<PathBuf> = [l7r_shared::layout::CLONES, l7r_shared::layout::WORKTREES]
+        .iter()
+        .flat_map(|t| names(&mirror.join(t)))
+        .map(|(p, _)| p)
+        .collect();
+    all.sort();
+    all
+}
+
 /// `holding`: the files in `d` that hold exactly this key - a prefix, a hyphen, then the key's own file name.
 #[must_use]
 pub fn holding(d: &Path, kind: &str, key: &str) -> Vec<PathBuf> {
@@ -185,7 +199,7 @@ fn highest(kind: &str, root: &Path, mirror: &Path) -> Result<i64, Refused> {
                 .map(|p| i64::try_from(p).unwrap_or(i64::MAX)),
         );
     }
-    for (c, _) in names(&mirror.join(".clones")) {
+    for c in trees(mirror) {
         for k in &ks {
             held.extend(
                 prefixes_in(&c.join(dir_of(k)))
@@ -206,7 +220,7 @@ fn highest(kind: &str, root: &Path, mirror: &Path) -> Result<i64, Refused> {
     Ok(held.into_iter().max().unwrap_or(0))
 }
 
-/// `held_elsewhere`: where another clone already holds this key, else "".
+/// `held_elsewhere`: where another clone or tree already holds this key, else "".
 fn held_elsewhere(kind: &str, key: &str, root: &Path, mirror: &Path) -> Result<String, Refused> {
     let ks = kinds(kind);
     let me = resolve(root);
@@ -232,12 +246,7 @@ fn held_elsewhere(kind: &str, key: &str, root: &Path, mirror: &Path) -> Result<S
             ));
         }
     }
-    let mut clones: Vec<PathBuf> = names(&mirror.join(".clones"))
-        .into_iter()
-        .map(|(p, _)| p)
-        .collect();
-    clones.sort();
-    for c in clones {
+    for c in trees(mirror) {
         if resolve(&c) != me
             && ks
                 .iter()

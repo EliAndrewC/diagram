@@ -377,3 +377,68 @@ fn an_odd_registry_and_the_archive_switch() {
     )
     .unwrap();
 }
+
+/// `cmd` run in `dir`, which must succeed.
+fn run_in(dir: &Path, cmd: &[&str]) {
+    let done = std::process::Command::new(cmd[0])
+        .args(&cmd[1..])
+        .current_dir(dir)
+        .output()
+        .unwrap();
+    let (ok, err) = (done.status.success(), String::from_utf8_lossy(&done.stderr));
+    assert!(ok, "{err}");
+}
+
+#[test]
+fn the_seed_s_default_log_is_the_main_checkout_s_in_the_develop_branch_layout() {
+    // 463 T060: the reread's log stays under the main checkout's `.clones/.tools/` (migration.md: moved with its last reader), found
+    // from a tree `<checkout>/.worktrees/<role>` through the layout resolver rather than a fixed `/diagram`
+    let d = TempDir::new("sources-layout");
+    let checkout = d.join("diagram");
+    std::fs::create_dir_all(checkout.join(".specify")).unwrap();
+    run_in(&checkout, &["git", "init", "-q"]);
+    run_in(
+        &checkout,
+        &[
+            "git",
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "user.name=t",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "c",
+        ],
+    );
+    let checkout = std::fs::canonicalize(&checkout).unwrap();
+    run_in(
+        &checkout,
+        &["git", "worktree", "add", "-q", "--detach", ".worktrees/b1"],
+    );
+    let tree = checkout.join(".worktrees/b1");
+    std::fs::create_dir_all(tree.join("research/sources/010-works-cited")).unwrap();
+    let per = checkout.join(".clones/.tools/logs/reread-2026-09-29/per_url.json");
+    std::fs::create_dir_all(per.parent().unwrap()).unwrap();
+    std::fs::write(
+        &per,
+        json!({"a.org/a": [{"ts": "2026-09-26T10:00:00Z", "session": "s"}]}).to_string(),
+    )
+    .unwrap();
+    let got = cli(&a(&["import", "--scratch", "/no/such"]), &tree);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    assert!(
+        got.stdout.starts_with(&format!(
+            "sources-import: seeded 1 ledger line(s) from {}",
+            per.display()
+        )),
+        "{}",
+        got.stdout
+    );
+    assert!(ledger(&checkout.join(".specify")).contains("a.org/a"));
+    // where no `.git` stands above the root, the fixed path
+    let bare = d.join("no-repo");
+    std::fs::create_dir_all(&bare).unwrap();
+    assert_eq!(super::per_url_of(&bare), PathBuf::from(super::PER_URL));
+}

@@ -26,6 +26,9 @@ use crate::Reply;
 
 pub const REGISTRY: &str = "research/sources/010-works-cited";
 pub const SEED: &str = "reread-2026-09-29";
+/// The reread's log under the main checkout's `.clones/.tools/` (kept there until its last reader moves it, 463 `migration.md`).
+const PER_URL_UNDER: &str = "logs/reread-2026-09-29/per_url.json";
+/// Its path where no layout stands above the root.
 const PER_URL: &str = "/diagram/.clones/.tools/logs/reread-2026-09-29/per_url.json";
 const SCRATCH: &str = "/tmp/l7r-check";
 
@@ -579,6 +582,20 @@ fn import_saves(
     Ok(ordered)
 }
 
+/// `import`'s default log: under the layout resolver's main checkout of `root` in either layout (feature 463 T060), [`PER_URL`] where no
+/// `.git` stands above it.
+fn per_url_of(root: &Path) -> PathBuf {
+    l7r_shared::layout::Layout::of(root).map_or_else(
+        || PathBuf::from(PER_URL),
+        |l| {
+            l.main_checkout()
+                .join(l7r_shared::layout::CLONES)
+                .join(".tools")
+                .join(PER_URL_UNDER)
+        },
+    )
+}
+
 fn import(args: &[String], root: &Path, home: &Path) -> Reply {
     let p = match parse_with(
         args,
@@ -588,10 +605,11 @@ fn import(args: &[String], root: &Path, home: &Path) -> Reply {
         Ok(p) => p,
         Err(e) => return reply(String::new(), format!("sources.py import: error: {e}\n"), 2),
     };
-    let (per_url, scratch) = (
-        PathBuf::from(p.text("--per-url", PER_URL)),
-        PathBuf::from(p.text("--scratch", SCRATCH)),
-    );
+    let per_url = match p.text("--per-url", "") {
+        "" => per_url_of(root),
+        given => PathBuf::from(given),
+    };
+    let (per_url, scratch) = (per_url, PathBuf::from(p.text("--scratch", SCRATCH)));
     let seeded = if per_url.is_file() {
         match seed(&per_url, root, home) {
             Ok(n) => n,
