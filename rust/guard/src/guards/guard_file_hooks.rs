@@ -135,7 +135,17 @@ pub fn cli(args: &[String]) -> Reply {
             "make guard-edit: give a reason of two words and eight characters or more. {usage}\n"
         ));
     }
-    let store = Path::new(&git_out(&real, "--absolute-git-dir")).join("l7r-guard-permits.jsonl");
+    // 467 T04: a file in no repository has no git directory to keep its permit in (git's answer is empty, and the store joined onto
+    // it was the shell's directory, a stray file no reader opens), so it is refused with what to do instead
+    let git_dir = git_out(&real, "--absolute-git-dir");
+    if git_dir.is_empty() {
+        return refuse(if held(&real) {
+            format!("make guard-edit: {real} is in no repository, so a permit has nowhere to be kept: put GUARD_EDIT_OK and a reason in the edit itself.\n")
+        } else {
+            format!("make guard-edit: {real} is in no repository and is scratch, not a guard file, so its edits need no permit.\n")
+        });
+    }
+    let store = Path::new(&git_dir).join("l7r-guard-permits.jsonl");
     let mut rows = live_rows(&store, at);
     rows.push(serde_json::json!({"file": real, "reason": reason, "at": at}));
     let text: String = rows
