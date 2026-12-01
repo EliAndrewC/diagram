@@ -30,6 +30,7 @@ Sizing); `research.md` (R3); the GM's words in `request.md`, "The GM's request".
 Kept above the phases: `make task-add` appends a filed box at the end of this file (`task_add.rs`, `add_box`).
 
 - 2026-12-01, round 1: CHANGES REQUIRED, 4 items (filings tied to hand-ins; T00 plan review first; SC-004 marked spec-wide now; T09 the one re-roll), applied.
+- 2026-12-01, round 2: CHANGES REQUIRED, 1 item (Phase 3 withdrawal covers overhaul), applied.
 
 ## Phase 0: the re-measurement (FR-003, FR-006, SC-001)
 
@@ -145,8 +146,9 @@ measurement, its mechanism, its sketch and a named destination, and Phase 3 runs
 ## Phase 3: the wave's end (FR-011), owed only if Phase 1, T06, T07 or the governed creek-mouth filing built
 
 If none of them built, no map moved and no re-roll is owed (FR-011, SC-003). T09 to T13 are each withdrawn with
-`WHY="nothing built: <T04's and T03's outcome>"`, and only where T04 records both items closed and T03 records no gap read, or
-the matching filing has been withdrawn with its own reason.
+`WHY="nothing built: <T04's and T03's outcome>"`, and only where T04 records both items closed and no creek-mouth fix was built:
+T03 withdrawn (R2 records no short mouth) or reading no gap, or T07 withdrawn as an overhaul with its deferral recorded (R2's
+measurement, mechanism, sketch and named destination), or the matching filing withdrawn with its own reason.
 
 - [ ] T09 One re-roll of the pool hamlets with every built fix in, every build's pool half (plan Phase 3, step 1)
       `make maps TIER=hamlets SCOPE=all`, the one re-roll with the fixes in (T05's run of it is the baseline, on unmodified code). Then `make maps-moved`, expected to name Kuwabata alone (plan, Scale/Scope). Any other map it names is diagnosed before the hand-in.
