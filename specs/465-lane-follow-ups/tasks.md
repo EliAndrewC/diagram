@@ -15,3 +15,5 @@ through `make task-add F=465`.
       research: rendering
 - [ ] T12 [bugfix] a hand-in whose done ref exists but whose commit never reached staging: 461 T236 (refs/l7r/done/461-T236 1a0adc863f) and T248 (ef56e44934) were reported handed in on 2026-11-30/12-01 yet neither commit is an ancestor of staging, develop or main, so 461 stayed open with nothing in the lane - find where builder-done records the ref without moving staging (a hand-in conflict, a build-half's staged hand-in, a lost swap) and make it either land the commit on staging or refuse loudly; and a check that every done ref's commit is on staging
       research: rendering
+- [ ] T13 [bugfix] the archive merge rule (464 T133, 465 T05/T06) leaves a new feature's top-level tasks-done.md and plan-done.md to the merge's own resolution: 465's two sides (the lane's ticks of T01-T03 on main, the session's tick of T09 on staging) conflicted at the sync of ~06:30Z 2026-12-01 and stopped it until the session united them by hand - union both sides' entries in the unarchived done files as the rule does archive parts
+      research: rendering
