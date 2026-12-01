@@ -160,3 +160,5 @@ Written 2026-12-01, once T002 (unit L0) landed: units S1 to S6, one task each, T
       research: rendering
 - [ ] T97 (waits: T031 lands) for step 9's move-in (463 T91's builder, 2026-12-01): send every moved-in entry through Layout::home_of, which says per file whether it lives in a tree's own git dir (layout::own_git_dir: claims-searched.json, maps-state.json, verification-state.json, per-tree state) or the common dir (shared state); the step-9 tasks' writer names each entry's home from it, never by hand
       research: rendering
+- [ ] T98 [bugfix] scripts/state-sync.sh merge_in prints 'No such file or directory' to stderr when a restore brings a log the local store lacks: before=$(wc -l < "$target" 2>/dev/null || echo 0) - the shell's redirect error is not under the 2>/dev/null; wrap it as { wc -l < "$target"; } 2>/dev/null. Outcome correct (the log is copied), only noise; seen in tests/hooks/test-state-sync.sh case 19's red run (463 T87, 2026-12-01)
+      research: rendering
