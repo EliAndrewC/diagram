@@ -352,3 +352,126 @@ fn a_shared_part_is_cut_on_disk_and_renumbered() {
     assert_eq!(all.matches("- [x] T163").count(), 1);
     assert_eq!(all.matches("- [x] T170").count(), 1);
 }
+
+/// A repository with `main` at part 001 (T1), `ours` ticking `mine` and `main` ticking `incoming`, each tick's line worded by its
+/// branch (so two parts of one name differ), `ours` checked out with `main`'s merge stopped: the root and the unmerged paths.
+fn stopped_worded(
+    t: &TempDir,
+    mine: &[&[&str]],
+    incoming: &[&[&str]],
+) -> (std::path::PathBuf, Vec<String>) {
+    let root = t.join("repo");
+    std::fs::create_dir_all(&root).unwrap();
+    git(&root, &["init", "-q", "-b", "main"]);
+    git(&root, &["config", "user.email", "t@t"]);
+    git(&root, &["config", "user.name", "t"]);
+    tick(&root, "main", None, &["T1"]);
+    git(&root, &["branch", "ours"]);
+    let d = root.join(D);
+    for (branch, ticks) in [("ours", mine), ("main", incoming)] {
+        git(&root, &["checkout", "-q", branch]);
+        for group in ticks {
+            let lines: String = group
+                .iter()
+                .map(|t| format!("- [x] {t} ticked on {branch}\n"))
+                .collect();
+            std::fs::write(
+                d.join("tasks-done.md"),
+                format!("# 461-x - ticked\n\n{lines}"),
+            )
+            .unwrap();
+            fold(&d, true).unwrap();
+        }
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", "tick"]);
+    }
+    git(&root, &["checkout", "-q", "ours"]);
+    assert!(!sh(&root, &["merge", "-q", "--no-edit", "main"]).0);
+    let unmerged = git(&root, &["diff", "--name-only", "--diff-filter=U"]);
+    (root, unmerged.lines().map(str::to_owned).collect())
+}
+
+/// 465 T06: both branches tick T5 as their next part, so both add `002-T5-T5.md` (an add/add conflict on the part itself), and
+/// each ticks one more task as part 003. The same-name part is folded into the incoming side's, the other renumbered, nothing left
+/// unmerged for the caller.
+#[test]
+fn a_same_name_part_both_sides_added_is_folded_into_the_incoming_sides_and_resolved() {
+    let t = TempDir::new("archive-merge-same-name");
+    let (root, unmerged) = stopped_worded(&t, &[&["T5"], &["T9"]], &[&["T5"], &["T8"]]);
+    let part = format!("{D}/archive/tasks-done/002-T5-T5.md");
+    assert!(unmerged.contains(&part), "{unmerged:?}");
+    let done = resolve(&root, &unmerged).unwrap();
+    let left = git(&root, &["diff", "--name-only", "--diff-filter=U"]);
+    assert_eq!(left, "");
+    let said = &done.iter().find(|(p, _)| *p == part).unwrap().1;
+    let fold = "002-T5-T5.md (T5, ticked on both sides)";
+    assert!(said.contains(fold), "{said}");
+    git(&root, &["commit", "-q", "--no-edit"]);
+    let dir = root.join(D);
+    let index: Value =
+        serde_json::from_str(&std::fs::read_to_string(dir.join(INDEX)).unwrap()).unwrap();
+    let want: Vec<String> = ["001-T1-T1", "002-T5-T5", "003-T8-T8", "004-T9-T9"]
+        .iter()
+        .map(|p| format!("tasks-done/{p}.md"))
+        .collect();
+    assert_eq!(index["parts"]["tasks-done.md"], json!(want));
+    let kept = std::fs::read_to_string(root.join(&part)).unwrap();
+    assert!(kept.contains("- [x] T5 ticked on main"), "{kept}");
+    assert!(!kept.contains("<<<"), "{kept}");
+    let all = crate::speckit::tasks::done_text(&dir).unwrap();
+    assert_eq!(all.matches("- [x] T5").count(), 1, "{all}");
+    assert_eq!(all.matches("- [x] T9").count(), 1, "{all}");
+}
+
+/// 465 T06: the same-name part alone conflicts (both indexes alike, so neither the index nor the note is unmerged): the incoming
+/// side's copy is kept and the part reported resolved.
+#[test]
+fn a_same_name_part_alone_unmerged_keeps_the_incoming_sides_copy() {
+    let t = TempDir::new("archive-merge-same-alone");
+    let (root, unmerged) = stopped_worded(&t, &[&["T5"]], &[&["T5"]]);
+    let part = format!("{D}/archive/tasks-done/002-T5-T5.md");
+    assert_eq!(unmerged, [part.clone()]);
+    let done = resolve(&root, &unmerged).unwrap();
+    let left = git(&root, &["diff", "--name-only", "--diff-filter=U"]);
+    assert_eq!(left, "");
+    assert_eq!(done.len(), 1);
+    assert_eq!(done[0].0, part);
+    assert!(std::fs::read_to_string(root.join(&part))
+        .unwrap()
+        .contains("ticked on main"));
+}
+
+/// 465 T06: a same-name part whose stopped-side copy holds a task the incoming side's does not (T5 to T7: ours T5, T6, T7, theirs
+/// T5, T7) keeps the incoming copy at the name and the stopped side's other task, its twice-ticked pieces cut, renumbered after.
+#[test]
+fn a_same_name_part_holding_another_task_keeps_it_renumbered() {
+    let t = TempDir::new("archive-merge-same-mixed");
+    let (root, unmerged) = stopped_worded(&t, &[&["T5", "T6", "T7"]], &[&["T5", "T7"]]);
+    let part = format!("{D}/archive/tasks-done/002-T5-T7.md");
+    assert!(unmerged.contains(&part), "{unmerged:?}");
+    let done = resolve(&root, &unmerged).unwrap();
+    let left = git(&root, &["diff", "--name-only", "--diff-filter=U"]);
+    assert_eq!(left, "");
+    git(&root, &["commit", "-q", "--no-edit"]);
+    let dir = root.join(D);
+    let index: Value =
+        serde_json::from_str(&std::fs::read_to_string(dir.join(INDEX)).unwrap()).unwrap();
+    assert_eq!(
+        index["tasks"]["tasks-done.md"]["T6"],
+        json!(["tasks-done/003-T5-T7.md"])
+    );
+    assert_eq!(
+        index["tasks"]["tasks-done.md"]["T5"],
+        json!(["tasks-done/002-T5-T7.md"])
+    );
+    let moved = std::fs::read_to_string(dir.join("archive/tasks-done/003-T5-T7.md")).unwrap();
+    let head = "# 461-x - tasks-done.md, part 3 (T5 to T7)";
+    assert!(moved.starts_with(head), "{moved}");
+    assert!(moved.contains("- [x] T6 ticked on ours"), "{moved}");
+    assert!(!moved.contains("T5 ticked"), "{moved}");
+    let all = crate::speckit::tasks::done_text(&dir).unwrap();
+    for id in ["T5", "T6", "T7"] {
+        let n = all.matches(&format!("- [x] {id} ")).count();
+        assert_eq!(n, 1, "{id}");
+    }
+}

@@ -6,7 +6,9 @@
 //! stopped side (stage 2) added, in a record where the incoming side added parts too, is renamed (`git mv`) to the next sequence
 //! after every part either side holds, its header line's `part <n>` with it; the index is the incoming side's with the stopped
 //! side's parts and tasks added under their new names, and the note is written again from it. A task both sides archived (ticked on
-//! both branches) keeps the incoming side's copy alone ([`merged`], 465 T05).
+//! both branches) keeps the incoming side's copy alone ([`merged`], 465 T05). A part of the SAME NAME both sides added (the same next
+//! number and task range, an add/add conflict on the part itself, its index sometimes merged clean) keeps the incoming side's copy at
+//! the name, and any task only the stopped side's copy holds is split out to the next number ([`split`], 465 T06).
 //!
 //! WHY: on 2026-11-30 the lane's tick on main (5d4de080dd: 461 T240, T193 as tasks-done 093 and 094) and the coordinator's tick of
 //! 461 T92 on staging (093) collided, so `origin/main` would not merge onto `develop` and no builder tree was handed out until the
@@ -24,12 +26,35 @@ use super::{git, io, note_text, pieces, strings, DIR, INDEX, NOTE, RECORDS, REVI
 pub const RULE: &str =
     "the archive's merge: the incoming side's parts kept, the other's renumbered after them, both indexes";
 
-/// The feature directory (`specs/<feature>`) of an archive index or note path, none for any other path.
+/// The feature directory (`specs/<feature>`) of a path in a feature's archive (its index, its note or a part), none for any other
+/// path. A part counts since 465 T06: two branches adding a part of one name leave that part unmerged too, the index sometimes not.
 fn feature_of(path: &str) -> Option<&str> {
-    [INDEX, NOTE]
-        .iter()
-        .find_map(|tail| path.strip_suffix(&format!("/{tail}")))
-        .filter(|d| d.strip_prefix("specs/").is_some_and(|f| !f.contains('/')))
+    let rest = path.strip_prefix("specs/")?;
+    let (feature, tail) = rest.split_once('/')?;
+    tail.strip_prefix(&format!("{DIR}/"))
+        .filter(|t| !t.is_empty())
+        .map(|_| &path[..6 + feature.len()])
+}
+
+/// Whether `index` lists `part` among any record's parts: a part the merged index still names under its own name is the
+/// incoming side's (465 T06).
+fn listed(index: &Value, part: &str) -> bool {
+    index["parts"]
+        .as_object()
+        .into_iter()
+        .flatten()
+        .any(|(_, ps)| strings(ps).iter().any(|p| p == part))
+}
+
+/// The record a part's name is filed under (`tasks-done/003-T5-T5.md` -> `tasks-done.md`).
+fn record_of(part: &str) -> &'static str {
+    RECORDS
+        .into_iter()
+        .find(|r| {
+            r.strip_suffix(".md")
+                .is_some_and(|s| part.starts_with(&format!("{s}/")))
+        })
+        .unwrap_or(super::TASKS_DONE)
 }
 
 /// A part's sequence number (`tasks-done/093-T92-T92.md` -> 93), 0 for a name with none.
@@ -120,10 +145,9 @@ fn merged(
         let mine = strings(&ours["parts"][record]);
         let collide = parts.iter().any(|p| !had.contains(p));
         let mut next = parts.iter().chain(&mine).map(|p| seq(p)).max().unwrap_or(0);
-        let added: Vec<&String> = mine
-            .iter()
-            .filter(|p| !had.contains(p) && !parts.contains(p))
-            .collect();
+        // a part of the same name both sides added (465 T06: the same next number and task range) counts as the stopped side's
+        // too: its twice-ticked tasks fold into the incoming copy, which keeps the name, and any other task it holds is renumbered
+        let added: Vec<&String> = mine.iter().filter(|p| !had.contains(p)).collect();
         let theirs_new = newly(base, theirs, record);
         for part in added {
             let holds = held_in(ours, record, part);
@@ -210,22 +234,25 @@ fn fold_part(
     if whole {
         run(root, &["rm", "-q", "--", &at], false)?;
     } else {
-        let record = RECORDS
-            .into_iter()
-            .find(|r| {
-                r.strip_suffix(".md")
-                    .is_some_and(|s| part.starts_with(&format!("{s}/")))
-            })
-            .unwrap_or(super::TASKS_DONE);
         let path = root.join(&at);
         let text = io(Path::new(&at), std::fs::read_to_string(&path))?;
         io(
             Path::new(&at),
-            std::fs::write(&path, strip(record, &text, ids)),
+            std::fs::write(&path, strip(record_of(part), &text, ids)),
         )?;
         run(root, &["add", "--", &at], false)?;
     }
     Ok(format!("{part} ({}, ticked on both sides)", ids.join(", ")))
+}
+
+/// A part's `text` with its header line's `part <seq of from>` made `part <seq of to>`, none where it has no such header.
+fn renumbered(text: &str, from: &str, to: &str) -> Option<String> {
+    let was = format!(", part {} (", seq(from));
+    let (head, body) = text.split_once('\n').unwrap_or((text, ""));
+    (head.starts_with("# ") && head.contains(&was)).then(|| {
+        let head = head.replacen(&was, &format!(", part {} (", seq(to)), 1);
+        format!("{head}\n{body}")
+    })
 }
 
 /// A part renamed in feature directory `d`'s archive (`git mv`), its header line's `part <old>` made `part <new>`, and staged.
@@ -234,16 +261,26 @@ fn rename(root: &Path, d: &str, from: &str, to: &str) -> Result<(), String> {
     run(root, &["mv", "--", &a, &b], false)?;
     let path = root.join(&b);
     let text = io(Path::new(&b), std::fs::read_to_string(&path))?;
-    let was = format!(", part {} (", seq(from));
-    let (head, body) = text.split_once('\n').unwrap_or((&text, ""));
-    if head.starts_with("# ") && head.contains(&was) {
-        let head = head.replacen(&was, &format!(", part {} (", seq(to)), 1);
-        io(
-            Path::new(&b),
-            std::fs::write(&path, format!("{head}\n{body}")),
-        )?;
+    if let Some(text) = renumbered(&text, from, to) {
+        io(Path::new(&b), std::fs::write(&path, text))?;
         run(root, &["add", "--", &b], false)?;
     }
+    Ok(())
+}
+
+/// A part of the same name both sides added (465 T06), the stopped side's copy (`HEAD`'s) written to `to` with `cut`'s pieces cut
+/// from it and its header renumbered, and staged; the name itself is left to the incoming side's copy ([`resolve`]'s sweep).
+fn split(root: &Path, d: &str, from: &str, to: &str, cut: &[String]) -> Result<(), String> {
+    let (a, b) = (format!("{d}/{DIR}/{from}"), format!("{d}/{DIR}/{to}"));
+    let text = run(root, &["show", &format!("HEAD:{a}")], false)?.unwrap_or_default();
+    let text = if cut.is_empty() {
+        text
+    } else {
+        strip(record_of(from), &text, cut)
+    };
+    let text = renumbered(&text, from, to).unwrap_or(text);
+    io(Path::new(&b), std::fs::write(root.join(&b), text))?;
+    run(root, &["add", "--", &b], false)?;
     Ok(())
 }
 
@@ -271,10 +308,35 @@ pub fn resolve(root: &Path, unmerged: &[String]) -> Result<Vec<(String, String)>
         };
         let mut gone = Vec::new();
         for (part, ids, whole) in &folded {
-            gone.push(fold_part(root, d, part, ids, *whole)?);
+            if listed(&index, part) {
+                // a same-name part: the incoming copy stays at the name (the sweep below), the stopped side's split out
+                gone.push(format!("{part} ({}, ticked on both sides)", ids.join(", ")));
+            } else {
+                gone.push(fold_part(root, d, part, ids, *whole)?);
+            }
         }
         for (from, to) in &renamed {
-            rename(root, d, from, to)?;
+            if listed(&index, from) {
+                let cut = folded
+                    .iter()
+                    .find(|(f, _, _)| f == from)
+                    .map_or(&[][..], |(_, ids, _)| ids.as_slice());
+                split(root, d, from, to, cut)?;
+            } else {
+                rename(root, d, from, to)?;
+            }
+        }
+        // each part still unmerged that the merged index names is a same-name part: the incoming side's copy kept (465 T06)
+        let inside = format!("{d}/{DIR}/");
+        let mut kept = Vec::new();
+        for p in unmerged {
+            let part = p.strip_prefix(&inside).filter(|_| *p != at);
+            if let Some(part) = part.filter(|part| listed(&index, part)) {
+                run(root, &["checkout", "--theirs", "--", p], false)?;
+                run(root, &["add", "--", p], false)?;
+                kept.push(p.clone());
+                gone.push(format!("{part} (the incoming side's copy kept)"));
+            }
         }
         let dir = root.join(d);
         let pretty = serde_json::to_string_pretty(&index).unwrap_or_default() + "\n";
@@ -295,7 +357,7 @@ pub fn resolve(root: &Path, unmerged: &[String]) -> Result<Vec<(String, String)>
         if !moved.is_empty() {
             what = format!("{what}; renumbered {}", moved.join(", "));
         }
-        for p in [at, note] {
+        for p in [at, note].into_iter().chain(kept) {
             if unmerged.contains(&p) {
                 done.push((p, what.clone()));
             }
