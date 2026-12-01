@@ -337,6 +337,35 @@ fn a_straight_reassignment_reads_its_last_value() {
             "/s/y/f",
         ),
         ("D=/s/a; D=$D/b; D=/s/c; echo x > $D/f".to_owned(), "/s/c/f"),
+        // 467 T20: a substitution runs in a subshell, a comment runs nothing, and a brace group that assigns no D leaves it be
+        (format!("D={m}/x; D=/s/y; X=`date`; touch $D/f"), "/s/y/f"),
+        (
+            format!("D={m}/x; D=/s/y; X=\"$(date)\"; touch $D/f"),
+            "/s/y/f",
+        ),
+        (
+            format!("D={m}/x; D=/s/y; X=$(echo \"a)b\" {{c,d}}); touch $D/f"),
+            "/s/y/f",
+        ),
+        (
+            format!("D={m}/x; D=/s/y; {{ echo; }}; touch $D/f"),
+            "/s/y/f",
+        ),
+        (
+            format!("D={m}/x; D=/s/y; {{ echo; }} | cat; touch $D/f"),
+            "/s/y/f",
+        ),
+        (format!("D={m}/x; D=/s/y\n# a note\ntouch $D/f"), "/s/y/f"),
+        (format!("D={m}/x; D=/s/y # a note\ntouch $D/f"), "/s/y/f"),
+        (
+            format!("D={m}/x; D=/s/y; echo ${{X:-$(pwd)}}; touch $D/f"),
+            "/s/y/f",
+        ),
+        (
+            format!("D={m}/x; D=/s/y; echo \"${{X:-`pwd`}}\"; touch $D/f"),
+            "/s/y/f",
+        ),
+        (format!("D={m}/x; D=/s/y; {{ touch $D/f; }}"), "/s/y/f"),
     ] {
         let got = writes(&cmd, &m, &m);
         assert_eq!(got, [at(path, "elsewhere", "named")], "{cmd}");
@@ -377,10 +406,6 @@ fn a_mirror_value_at_either_end_is_still_read() {
         format!("D={m}/x; X=$(D=/s/y); touch $D/f"),
         format!("D={m}/x; X=\"$(D=/s/y)\"; touch $D/f"),
         format!("D={m}/x; X=$(D=/s/y; echo); touch $D/f"),
-        format!("D={m}/x; D=/s/y; X=`date`; touch $D/f"),
-        format!("D={m}/x; D=/s/y; X=\"$(date)\"; touch $D/f"),
-        format!("D={m}/x; D=/s/y; echo ${{X:-$(pwd)}}; touch $D/f"),
-        format!("D={m}/x; D=/s/y\n# a note\ntouch $D/f"),
         format!("D={m}/x; D=/s/y; . e.sh; touch $D/f"),
         format!("f() {{ D={m}/x; }}; D=/s/y; f; touch $D/f"),
         format!("function f {{ touch $D/f; }}; D=/s/y; D={m}/x; f"),
@@ -396,7 +421,12 @@ fn a_mirror_value_at_either_end_is_still_read() {
         format!("D={m}/x; D=/s/y; echo x > ${{D:=/s/z}}/f"),
         format!("D={m}/x; D=; touch ${{D:-{m}/z}}/f"),
         format!("D={m}/x; D=; touch ${{D-/s/z}}/f"),
-        format!("D={m}/x; D=/s/y; {{ touch $D/f; }}"),
+        // 467 T20: what flat now reads past still leaves a mirror value read where it may hold
+        format!("D=/s/y; D={m}/x; X=`date`; touch $D/f"),
+        format!("D=/s/y; D={m}/x; {{ echo; }}; touch $D/f"),
+        format!("D=/s/y; D={m}/x\n# a note\ntouch $D/f"),
+        format!("D={m}/x; {{ D=/s/y; }} | cat; touch $D/f"),
+        format!("D={m}/x; {{ D=/s/y; }} & touch $D/f"),
     ] {
         let from_tmp = classes(&cmd, "/tmp", &m);
         assert!(from_tmp.contains(&"main"), "{cmd}");

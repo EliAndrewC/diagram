@@ -80,3 +80,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T40 rust/guard/shared/src/tree.rs is 1,005 lines, past the 1,000-line bar (check-file-scale, measured 2026-12-01 by 467 T17's builder-checks on the hand-in base 7284a4b695; grown by 467 T19's b2efde4c48): split it into a directory-module as Principle X clause 13 prescribes
       research: rendering
+- [ ] T41 tree/bind.rs reads no array-element or += assignment of a name as one: D=/s/y; D=/s/z; D[0]=<mirror>/x; touch $D/f from /tmp writes the mirror's x/f in bash (D[0] is D), but the walk binds D to /s/y and /s/z only (ASSIGN in tree.rs matches NAME= alone), so the mirror write passes; found by 467 T20, which reads D[0]= and D+= inside a brace group (flat's assigns_in) but not bare; red first on the bare shape
+      research: rendering

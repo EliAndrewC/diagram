@@ -485,26 +485,37 @@ const COMPOUND: [&str; 14] = [
     "done", "coproc",
 ];
 
-/// Whether `text[from..to]` is one straight stretch of the shell's commands: no compound command's word, group, comment, backtick,
-/// substitution inside double quotes, `${...}` holding more than a name and its operator, or `)` closing what opened before it.
-fn flat(text: &str, st: &[Stands], from: usize, to: usize) -> bool {
+/// Whether `text[from..to]` is one straight stretch of the shell's commands for `name`: no compound command's word, `${...}`
+/// holding more than a name, its operator and a word of text and command substitutions, arithmetic inside double quotes, a brace
+/// group that assigns `name` or that the stretch starts inside, or `)` closing what opened before it. A command substitution -
+/// `$(...)` or a backtick's - runs in a subshell, and a comment runs nothing: neither changes `name`, so each is read past (467
+/// T20: `D=<mirror>/x; D=/s/y; X=\`date\`; touch $D/f` from the mirror was refused, where bash writes `/s/y/f`). A brace group
+/// runs in this shell: one that assigns `name` (`D=`, `D+=`, `D[0]=`) may change it, piped or not, so the stretch is not straight.
+fn flat(text: &str, st: &[Stands], from: usize, to: usize, name: &str) -> bool {
     let b = text.as_bytes();
-    let (mut depth, mut i) = (0usize, from);
+    let (mut depth, mut groups, mut i) = (0usize, Vec::new(), from);
     while i < to {
         let bare = st[i] == Stands::Bare;
-        match (st[i], b[i]) {
-            (Stands::Comment, _) | (Stands::Bare | Stands::Quoted(b'"'), b'`') => return false,
-            (Stands::Bare | Stands::Quoted(b'"'), b'$') if b.get(i + 1) == Some(&b'{') => {
-                let inner = text[i + 2..].split('}').next().unwrap_or_default();
-                if inner.contains(['(', '{', '`', '$', '\'', '"']) {
-                    return false;
-                }
-                i += 2 + inner.len();
+        let open = bare || st[i] == Stands::Quoted(b'"');
+        if open && matches!(b[i], b'`' | b'$') {
+            if let Some(end) = substitution(text, i) {
+                i = end;
+                continue;
             }
-            (Stands::Quoted(b'"'), b'$') if b.get(i + 1) == Some(&b'(') => return false,
-            (_, b'{' | b'}') if bare => return false,
-            (_, b'(') if bare => depth += 1,
-            (_, b')') if bare => match depth.checked_sub(1) {
+            // a bare `$((...))` is walked as before, its parentheses counted
+            let arithmetic = bare && b.get(i + 1) == Some(&b'(');
+            if !arithmetic && (b[i] == b'`' || matches!(b.get(i + 1), Some(b'(' | b'{'))) {
+                return false;
+            }
+        }
+        match b[i] {
+            b'{' if bare => groups.push(i),
+            b'}' if bare => match groups.pop() {
+                Some(g) if !assigns_in(text, st, g + 1, i, name) => {}
+                _ => return false,
+            },
+            b'(' if bare => depth += 1,
+            b')' if bare => match depth.checked_sub(1) {
                 Some(d) => depth = d,
                 None => return false,
             },
@@ -512,14 +523,87 @@ fn flat(text: &str, st: &[Stands], from: usize, to: usize) -> bool {
         }
         i += 1;
     }
+    // a group the read stands in (`{ touch $D/f; }`) runs in this shell: its text before the read was scanned as the stretch's
     !words(text, st, from, to.min(b.len()))
         .iter()
         .any(|w| COMPOUND.contains(&w.as_str()))
 }
 
+/// Whether a word of `text[from..to]` assigns `name`: `D=`, `D+=` or `D[0]=`.
+fn assigns_in(text: &str, st: &[Stands], from: usize, to: usize, name: &str) -> bool {
+    words(text, st, from, to).iter().any(|w| {
+        w.strip_prefix(name)
+            .is_some_and(|r| r.starts_with(['=', '[']) || r.starts_with("+="))
+    })
+}
+
+/// The end of what opens at `at` and leaves the shell's names as they were: a command substitution - `$(...)`, not arithmetic's
+/// `$((`, or a backtick's - or a `${...}` whose word holds only text, plain reads and command substitutions; None for anything
+/// else - a nested `${`, which may assign (`${D:=W}`), arithmetic, which may too, or an unclosed one.
+fn substitution(text: &str, at: usize) -> Option<usize> {
+    let b = text.as_bytes();
+    match (b.get(at)?, b.get(at + 1), b.get(at + 2)) {
+        (b'`', _, _) => {
+            let mut i = at + 1;
+            while i < b.len() {
+                match b[i] {
+                    b'\\' => i += 1,
+                    b'`' => return Some(i + 1),
+                    _ => {}
+                }
+                i += 1;
+            }
+            None
+        }
+        (b'$', Some(b'('), Some(b'(')) => None,
+        (b'$', Some(b'('), _) => closing(text, at + 2, b'(', b')'),
+        (b'$', Some(b'{'), _) => {
+            let end = closing(text, at + 2, b'{', b'}')?;
+            let mut i = at + 2;
+            while i + 1 < end {
+                i = match (b[i], b.get(i + 1)) {
+                    (b'\\', _) => i + 2,
+                    (b'$', Some(b'(')) | (b'`', _) => substitution(text, i)?,
+                    (b'$', Some(b'{')) => return None,
+                    _ => i + 1,
+                };
+            }
+            (i < end).then_some(end)
+        }
+        _ => None,
+    }
+}
+
+/// The end, past its `close`, of what opened just before `from`: `open` nested, quotes and `\` escapes read as bash reads them.
+fn closing(text: &str, from: usize, open: u8, close: u8) -> Option<usize> {
+    let b = text.as_bytes();
+    let (mut depth, mut quote, mut i) = (1usize, None, from);
+    while i < b.len() {
+        let c = b[i];
+        match quote {
+            Some(b'\'') if c == b'\'' => quote = None,
+            Some(b'\'') => {}
+            _ if c == b'\\' => i += 1,
+            Some(q) if c == q => quote = None,
+            Some(_) => {}
+            None if c == b'\'' || c == b'"' => quote = Some(c),
+            None if c == open => depth += 1,
+            None if c == close => {
+                depth -= 1;
+                if depth == 0 {
+                    return Some(i + 1);
+                }
+            }
+            None => {}
+        }
+        i += 1;
+    }
+    None
+}
+
 /// Whether the assignment at `s..e` holds for the commands after it: it stands bare at its command's start - after the text's
 /// start, a `;`, a newline, a `(`, a `{`, a `do`, a `then` or an `else`, an `export` between - and alone on it, only blanks and
-/// then the end, a `;`, a newline, `&&` or `||` after it. A prefix `D=a cmd` holds for its command alone; one after `&&` or `||`
+/// then the end, a `;`, a newline, a comment, `&&` or `||` after it. A prefix `D=a cmd` holds for its command alone; one after `&&` or `||`
 /// may not run; one in a pipe or a background runs in a subshell.
 fn held(text: &str, st: &[Stands], s: usize, e: usize) -> bool {
     let blank = [' ', '\t'];
@@ -532,7 +616,9 @@ fn held(text: &str, st: &[Stands], s: usize, e: usize) -> bool {
             && (before.ends_with([';', '\n', '(', '{'])
                 || ["do", "then", "else"].iter().any(|k| before.ends_with(*k))));
     let after = text[e..].trim_start_matches(blank);
+    // a comment after it runs nothing (467 T20: `D=/s/y # a note`)
     let alone = after.is_empty()
+        || st[text.len() - after.len()] == Stands::Comment
         || after.starts_with([';', '\n'])
         || after.starts_with("&&")
         || after.starts_with("||");
@@ -581,7 +667,7 @@ fn straight(
             Some(_) => return false,
             None => 0,
         };
-        !assigns && flat(text, &st, from, r.start)
+        !assigns && flat(text, &st, from, r.start, name)
     });
     each.then(|| {
         at.iter()
