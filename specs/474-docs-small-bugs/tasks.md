@@ -63,3 +63,5 @@ adds passages to 0140 and 0001. Every task's `research:` line is as it moved fro
       research: rendering
 - [ ] T22 make plan-section takes only T<n> or D<n>, so a builder briefed on a 463 step unit cannot print its plan's '### Step 2' section and reads plan.md by line range (463 T016's builder, 2026-12-01). Accept STEP=<n> (or the section's heading) too, printing that section whole
       research: rendering
+- [ ] T23 task ids of two widths collide in meaning: 463's tasks.md holds both 'T076' (step 4's unit S0, written by its spec-cycle) and 'T76' (a resolver follow-up filed by 463 T007's builder through make task-add), and 'T38'/'T038', 'T39', 'T40' sit beside 'T041'-'T074' - a reader, a brief and a tick (make tick F=463 T=T76) cannot tell them apart. Make task-add and spec-amend use one id width per feature (the feature's own), and make spec-lint's taken-id check read 'T076' and 'T76' as one id
+      research: rendering
