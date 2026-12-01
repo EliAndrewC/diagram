@@ -24,10 +24,19 @@ pub const COHORT: &str = "cohort-log";
 /// The four logs the store holds, in the order the move and the documentation name them.
 pub const LOGS: [&str; 4] = [BYPASS, RUN, PERF, COHORT];
 
-/// The store of the tree at `root`: `<its git common dir>/l7r-records` (a pool worktree's common dir is its clone's).
+/// The store of the tree at `root`: `<its git common dir>/l7r-records` (a pool worktree's common dir is its clone's today, the main
+/// checkout's in the develop branch layout). A `.git` file is read by the layout resolver ([`common_dir`](crate::layout::common_dir),
+/// 463 T008); a `.git` directory, or none, is `root/.git` as written - a root with no `.git` of its own is never resolved upward, so
+/// a scratch world inside a checkout never writes that checkout's store.
 #[must_use]
 pub fn store(root: &Path) -> PathBuf {
-    crate::checks::common_dir(root).join(STORE)
+    let own = root.join(".git");
+    let common = if own.is_file() {
+        crate::layout::common_dir(root).unwrap_or(own)
+    } else {
+        own
+    };
+    common.join(STORE)
 }
 
 /// One log's directory in the store of the tree at `root` (`log` is one of [`LOGS`]).
@@ -38,7 +47,7 @@ pub fn log_dir(root: &Path, log: &str) -> PathBuf {
 
 #[cfg(test)]
 mod tests {
-    use super::{log_dir, store, BYPASS, COHORT, LOGS, PERF, RUN};
+    use super::{log_dir, store, BYPASS, COHORT, LOGS, PERF, RUN, STORE};
 
     #[test]
     fn a_plain_clone_keeps_its_store_in_its_git_directory() {
@@ -69,5 +78,37 @@ mod tests {
             .unwrap()
             .join("l7r-records/bypass-log");
         assert_eq!(log_dir(&wt, BYPASS), expected);
+    }
+
+    /// 463 T008: in the develop branch layout every tree - the coordinator's, the lane's, a builder's, each
+    /// `<checkout>/.worktrees/<role>` with a `.git` file - writes the main checkout's one store; a directory with no `.git` of its
+    /// own is never resolved upward.
+    #[test]
+    fn every_tree_of_the_new_layout_writes_the_checkout_s_store() {
+        let d = crate::tempdir::TempDir::new("records-layout");
+        let main = std::fs::canonicalize(d.path()).unwrap().join("diagram");
+        let common = main.join(".git");
+        std::fs::create_dir_all(&common).unwrap();
+        let coordinator = crate::builder_pool::Tree {
+            tree: main.join(".worktrees/coordinator"),
+            feature: String::new(),
+            tasks: vec![crate::builder_pool::COORDINATOR.to_owned()],
+            since: String::new(),
+        };
+        crate::builder_pool::write(&common, &[coordinator]).unwrap();
+        assert_eq!(store(&main), common.join(STORE));
+        for role in ["coordinator", "land", "b1"] {
+            let gd = common.join("worktrees").join(role);
+            let tree = main.join(".worktrees").join(role);
+            std::fs::create_dir_all(&gd).unwrap();
+            std::fs::create_dir_all(&tree).unwrap();
+            std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+            std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
+            let (got, want) = (log_dir(&tree, RUN), common.join("l7r-records/run-log"));
+            assert_eq!(got, want, "{role}");
+        }
+        let stray = main.join(".worktrees/stray");
+        std::fs::create_dir_all(&stray).unwrap();
+        assert_eq!(store(&stray), stray.join(".git").join(STORE));
     }
 }

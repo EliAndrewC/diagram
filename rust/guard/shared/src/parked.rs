@@ -106,27 +106,16 @@ pub fn held_task(root: &Path, common: &Path, text: &str) -> Option<String> {
     (stages(root).contains(&stage) && !resumed(common, &stage)).then_some(stage)
 }
 
-/// The git common directory of the checkout at `root`, or `root/.git`.
+/// The git common directory of the checkout at `root`, or `root/.git` where `root` is no directory or no `.git` stands above it: the
+/// layout resolver's [`common_dir`](crate::layout::common_dir) (463 T008), read from the files alone - a worktree's `.git` file in
+/// either layout, `<clone>-<role>` today or `/diagram/.worktrees/<role>` - so the hook spawns no git (it asked `git rev-parse
+/// --git-common-dir` until then, which a directory that is no checkout also failed).
 #[must_use]
 pub fn common_of(root: &Path) -> std::path::PathBuf {
-    let said = crate::tool::ask(
-        Path::new("/"),
-        "git",
-        &[
-            "-C",
-            &root.to_string_lossy(),
-            "rev-parse",
-            "--path-format=absolute",
-            "--git-common-dir",
-        ],
-        "",
-    );
-    let out = said.out.trim();
-    if said.ok() && !out.is_empty() {
-        std::path::PathBuf::from(out)
-    } else {
-        root.join(".git")
-    }
+    root.is_dir()
+        .then(|| crate::layout::common_dir(root))
+        .flatten()
+        .unwrap_or_else(|| root.join(".git"))
 }
 
 /// A write that resumes a parked stage: the checkout it is in, the stage, and whether it declares it in `lib.rs` (else moves it in).

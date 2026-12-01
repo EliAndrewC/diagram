@@ -207,3 +207,23 @@ fn the_words_and_the_refusal() {
     assert!(text.contains("GM_RESUMED=\"<the GM's words resuming it>\""));
     assert!(text.contains("make set-down F=444"));
 }
+
+/// 463 T008: a tree of the develop branch layout (`<checkout>/.worktrees/<role>`, its `.git` a file naming the checkout's common
+/// directory) reads that common directory from the files alone, the coordinator's tree as a builder's, from its top or below it.
+#[test]
+fn a_tree_of_the_new_layout_reads_the_checkout_s_common_directory() {
+    let d = crate::tempdir::TempDir::new("parked-layout");
+    let main = d.canonicalize().unwrap().join("diagram");
+    let common = main.join(".git");
+    for role in ["coordinator", "b1"] {
+        let gd = common.join("worktrees").join(role);
+        let tree = main.join(".worktrees").join(role);
+        std::fs::create_dir_all(&gd).unwrap();
+        std::fs::create_dir_all(tree.join("rust/phases/src")).unwrap();
+        std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+        std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
+        assert_eq!(common_of(&tree), common, "{role}");
+        assert_eq!(common_of(&tree.join("rust/phases/src")), common, "{role}");
+    }
+    assert_eq!(common_of(&main), common);
+}

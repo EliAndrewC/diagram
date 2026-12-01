@@ -192,3 +192,32 @@ fn a_knob_line_on_the_lane_s_log_changes_nothing_held() {
     lane(t.path(), &[batch, landed, knob]);
     assert_eq!(holds(t.path()), None);
 }
+
+/// 463 T008: in the develop branch layout the hand-in base is the coordinator's tree's record (D2's switch home, the registry's
+/// `coordinator` entry), not the common directory's parent's: a hand-in no runner serves holds the stop where the coordinator's
+/// record serves hand-ins, whatever the checkout's own record says.
+#[test]
+fn in_the_new_layout_the_base_is_the_coordinator_s_record() {
+    let t = TempDir::new("lane-holds-layout");
+    let shas = repo(&t, &["one"]);
+    let common = t.path().join(".git");
+    git(t.path(), &["update-ref", "refs/l7r/done/461-T12", &shas[0]]);
+    std::fs::write(common.join("builder-pool.log"), done(&shas[0], "461 T12")).unwrap();
+    // the checkout's own record says phase 1: today's shape reads it, and nothing is held with no runner
+    knob(t.path(), "clone");
+    assert_eq!(holds(&common), None);
+    let coordinator = t.path().join(".worktrees/coordinator");
+    knob(&coordinator, "staged");
+    let entry = crate::builder_pool::Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![crate::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::builder_pool::write(&common, &[entry]).unwrap();
+    let want = format!("hand-in 461 T12 ({}) waiting", &shas[0][..10]);
+    assert_eq!(holds(&common), Some(want));
+    knob(&coordinator, "clone");
+    knob(t.path(), "staged");
+    assert_eq!(holds(&common), None);
+}
