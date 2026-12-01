@@ -44,6 +44,9 @@
       verify: DONE. on origin/main (lane-53)
 - [x] T15 [bugfix] rebuild 462 T549 on today's code: its done ref (refs/l7r/done/462-T549, 1136054db4 'a queue whose #! order=queue header governs is handed out and started in its order') names a commit that never reached staging - found by 465 T12's new check - and it no longer carries (make carry stopped on 9 unmerged paths, rust/gate/crates/task/src/task_start.rs first); port it from the old commit, then delete the stale done ref Withdrawn 2026-12-01: 462 T549 is superseded by 461 FR-011 (spec amended 73cdf56342; 461 T91 settled it): the '#! order=queue' rule is overruled, and the part FR-011 keeps is built as the policy's step 5 (465 T15's builder, 2026-12-01) - nothing to rebuild
       research: rendering
+- [x] T16 lane-53's tier review findings f88 (redo), f89 and f90 (edge), on the batch of 461 T236/T248 and 465 T11-T14 that reached main by the direct route at ~07:45Z 2026-12-01 before a fix-up: each finding and its suggested fix in .git/l7r-lane/reviews/lane-53.reply.md; fix each red-first or restate its claim (464 T124), naming each outcome
+      research: rendering
+      verify: DONE. its hand-in 493c6f32fd and repair r96 (16f2798152) are on origin/main
 - [x] T17 rust/guard/shared coverage red on staging's tip 12af4f846e (found by r93, not in lane-52's named crates): lines no test reaches - lane_log.rs 488-489 (answered_on_main), lane_log/tests.rs 545-547, lane_wake/heartbeat.rs 176-193 (record_shown, reached only from the guard crate's tests), speckit/archive/merge.rs 277, merge/flat.rs 34 57 117 130 133 137, merge/tests.rs 241 277; add the crate's own tests, behavior unchanged
       research: rendering
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
