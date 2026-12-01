@@ -1,7 +1,7 @@
 //! A FIX-UP NOBODY HANDS IN (feature 464 T158; the round arbiter's ruling `ask:lane-43-end`): lane-43's fix-up r80 stopped at its
 //! builder's context cap, its changes reached `origin/main` by the direct route, and the live runner waited on the batch's ref for
 //! about 12 hours, writing nothing. A waiting batch whose every change `origin/main` holds ends itself as superseded - its ref
-//! deleted, its fix-up's pool tree released - and a fix-up owed past the ceiling with no commit is said again each ceiling, never
+//! deleted, its fix-up's pool tree kept held while its builder may be at work there (468 T38) - and a fix-up owed past the ceiling with no commit is said again each ceiling, never
 //! silent.
 
 use super::*;
@@ -55,7 +55,7 @@ fn briefed(w: &World, utc: &str) -> PathBuf {
 }
 
 #[test]
-fn a_waiting_batch_whose_every_change_is_on_origin_main_ends_itself_as_superseded_and_releases_its_fix_up_s_tree(
+fn a_waiting_batch_whose_every_change_is_on_origin_main_ends_itself_as_superseded_and_keeps_its_fix_up_s_tree_held(
 ) {
     let w = gapped("lane-fixup-superseded", BOTH);
     let one = w.hand_in("461", "T01", "a.txt", "a\n");
@@ -68,7 +68,7 @@ fn a_waiting_batch_whose_every_change_is_on_origin_main_ends_itself_as_supersede
     land_by_hand(&w, &[&one]);
     assert_eq!(step(&l), Ok(false));
     assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
-    // both: the batch ends itself, nothing landed by the lane, its ref gone and its fix-up's tree free
+    // both: the batch ends itself, nothing landed by the lane, its ref gone and its fix-up's tree still held
     land_by_hand(&w, &[&two]);
     let before = w.lane().len();
     assert_eq!(step(&l), Ok(true));
@@ -87,11 +87,18 @@ fn a_waiting_batch_whose_every_change_is_on_origin_main_ends_itself_as_supersede
     assert_eq!(owed["why"], "superseded");
     let said = owed["line"].as_str().unwrap();
     assert!(said.starts_with("lane: batch lane-1 ended by the lane's runner as superseded - its 2 change(s) are all on origin/main (landed by another route), so its fix-up r1 is owed no more"), "{said}");
-    assert!(said.contains("is free (461 T01,T02 released)"), "{said}");
+    // 468 T38 (lane-72, r112): the fix-up's builder may still be at work in its tree, so the end keeps the tree held and says how
+    // its work is carried and the tree freed
+    let at = tree.display();
+    assert!(said.contains(&format!("its fix-up's tree: {at} stays held for 461 T01,T02 - its builder may still be at work there, and its work is kept for a carry (make carry COMMIT=<its commit>); free it by name once that builder has stopped: make builder-tree-release T=T01,T02 F=461")), "{said}");
     assert!(log::batches(&w.lane()).iter().all(|b| !b.open()));
     assert!(git(&w.clone, &["for-each-ref", "refs/l7r/batch/"]).is_empty());
     let held = builder_pool::read_all(&w.common);
-    assert!(held.iter().any(|t| t.tree == tree && t.free()), "{held:?}");
+    assert!(
+        held.iter()
+            .any(|t| t.tree == tree && !t.free() && t.tasks == ["T01", "T02"]),
+        "{held:?}"
+    );
     // the next step forms no batch of them: main holds both
     assert_eq!(log::batches(&w.lane()).len(), 1);
 }
@@ -186,9 +193,9 @@ fn a_superseded_batch_names_its_earlier_ejection_and_a_fix_up_never_briefed() {
 }
 
 /// 463 T051, the develop branch layout (`super::super::layout`): the superseded batch is read against `origin/main` and its fix-up's
-/// tree released from the coordinator's tree, a linked worktree, as the resolver names it - the same end as today's.
+/// tree kept held, read from the coordinator's tree, a linked worktree, as the resolver names it - the same end as today's.
 #[test]
-fn in_the_new_layout_a_superseded_batch_ends_itself_and_releases_its_fix_up_s_tree_from_the_coordinator_s_tree(
+fn in_the_new_layout_a_superseded_batch_ends_itself_and_keeps_its_fix_up_s_tree_held_from_the_coordinator_s_tree(
 ) {
     let w = gapped("lane-fixup-superseded-layout", BOTH);
     super::super::layout::coordinated(&w);
@@ -205,8 +212,27 @@ fn in_the_new_layout_a_superseded_batch_ends_itself_and_releases_its_fix_up_s_tr
     assert_eq!(lines[before]["ended"]["why"], "superseded");
     assert_eq!(lines[before]["ended"]["on_main"], json!([one, two]));
     let said = lines[before + 1]["line"].as_str().unwrap();
-    assert!(said.contains("is free (461 T01,T02 released)"), "{said}");
+    assert!(said.contains(" stays held for 461 T01,T02 - "), "{said}");
     let held = builder_pool::read_all(&w.common);
-    assert!(held.iter().any(|t| t.tree == tree && t.free()), "{held:?}");
+    assert!(held.iter().any(|t| t.tree == tree && !t.free()), "{held:?}");
     assert!(held.iter().any(builder_pool::Tree::coordinator), "{held:?}");
+}
+
+/// 468 T38: a fix-up whose tree the pool no longer holds for it (its builder released it, or the tree was taken again) is said so
+/// at the end, and the pool is left as it stands.
+#[test]
+fn a_superseded_batch_whose_fix_up_s_tree_is_no_longer_held_for_it_says_so() {
+    let w = gapped("lane-fixup-superseded-released", BOTH);
+    let one = w.hand_in("461", "T01", "a.txt", "a\n");
+    let two = w.hand_in("461", "T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let tree = briefed(&w, "2026-11-28T00:00:02Z");
+    let mut trees = builder_pool::read_all(&w.common);
+    trees.retain(|t| t.tree != tree);
+    builder_pool::write(&w.common, &trees).unwrap();
+    land_by_hand(&w, &[&one, &two]);
+    assert_eq!(step(&l), Ok(true));
+    let said = w.lane().pop().unwrap()["line"].as_str().unwrap().to_owned();
+    assert!(said.contains(&format!("its fix-up's tree: {} is no longer held for 461 T01,T02 (its builder handed in or released it) - nothing to free", tree.display())), "{said}");
 }

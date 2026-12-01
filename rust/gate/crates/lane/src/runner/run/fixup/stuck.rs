@@ -8,8 +8,8 @@
 //!    not ejected - by the lane's one rule of carried, `builder_done::held_by`, of which ancestry is the plain case and the direct
 //!    route's cherry-pick the other - the batch ends itself with no ruling: one `landed` line, `landed` empty (the lane landed
 //!    nothing) and an `ended` object (`by` the lane's runner, `why` [`SUPERSEDED`], `on_main` the changes), its ref deleted, the pool
-//!    tree its fix-up's brief took released (`builder-tree release`, the tasks and feature of the pool's `brief` line naming the
-//!    repair), and ONE `owed` line, `why` [`SUPERSEDED`]. Its repair entry closes with the batch (open only while it awaits its
+//!    tree its fix-up's brief took KEPT HELD (468 T38: its builder may still be at work there; the line names the carry and
+//!    `make builder-tree-release` for the tasks and feature of the pool's `brief` line naming the repair), and ONE `owed` line, `why` [`SUPERSEDED`]. Its repair entry closes with the batch (open only while it awaits its
 //!    fix-up), and the next step reads the changes landed - their done refs deleted, any task they leave open ticked
 //!    (`other_route`). A DECISION: the held-by rule and not bare ancestry (the ruling's words), so a change the direct route
 //!    cherry-picked ends the batch too; on lane-43 both read the same (its changes are ancestors of 94976b7fd1).
@@ -46,20 +46,26 @@ fn brief_of(common: &Path, repair: &str) -> Option<Value> {
         .find(|l| l["event"] == "brief" && l["repair"] == repair)
 }
 
-/// The words of `builder-tree release` of the tree `brief` (a pool `brief` line) took: its `detail`'s feature and tasks.
-fn release(l: &Lane, brief: Option<&Value>) -> String {
+/// The words of the fix-up's tree at the batch's end: the tree `brief` (a pool `brief` line) took, KEPT HELD (468 T38: lane-72's end
+/// freed `/diagram/.clones/diagram-backlog-b1` while repair r112's builder was mid-commit there, so the next brief could have taken
+/// the tree over live work). The builder may still be at work - nothing the lane reads says it stopped - so the tree is freed by
+/// that builder's own end or by name (`make builder-tree-release`), and its work is kept for a carry.
+fn kept(l: &Lane, brief: Option<&Value>) -> String {
     let detail = brief.and_then(|b| b["detail"].as_str()).unwrap_or_default();
     let Some((feature, tasks)) = detail.split_once(' ') else {
         return "no pool tree was briefed for it".to_owned();
     };
-    let args = ["release".to_owned(), tasks.to_owned(), feature.to_owned()];
-    let r = l7r_gate_task::builder_tree::cli(&args, &l.coordinator_tree());
-    let said = format!("{}{}", r.stdout, r.stderr);
-    said.lines()
-        .find(|x| !x.trim().is_empty())
-        .unwrap_or("builder-tree said nothing")
-        .trim_start_matches("builder-tree: ")
-        .to_owned()
+    let at = brief.and_then(|b| b["tree"].as_str()).unwrap_or_default();
+    let want: Vec<&str> = tasks.split(',').collect();
+    let held = l7r_shared::builder_pool::read_all(l.common)
+        .into_iter()
+        .any(|t| t.tree == Path::new(at) && t.feature == feature && t.tasks == want);
+    if !held {
+        return format!("{at} is no longer held for {detail} (its builder handed in or released it) - nothing to free");
+    }
+    format!(
+        "{at} stays held for {detail} - its builder may still be at work there, and its work is kept for a carry (make carry COMMIT=<its commit>); free it by name once that builder has stopped: make builder-tree-release T={tasks} F={feature}"
+    )
 }
 
 /// THE BATCH SUPERSEDED (the module's doc, 1): true where the waiting batch `b` was ended so.
@@ -85,7 +91,7 @@ pub(super) fn superseded(l: &Lane, b: &Batch) -> Result<bool, String> {
         .and_then(|x| x["repair"].as_str())
         .unwrap_or("its repair")
         .to_owned();
-    let freed = release(l, brief_of(l.common, &repair).as_ref());
+    let freed = kept(l, brief_of(l.common, &repair).as_ref());
     let out = if ejected == 0 {
         String::new()
     } else {

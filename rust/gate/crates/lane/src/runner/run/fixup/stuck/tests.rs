@@ -50,9 +50,9 @@ fn a_batch_with_no_change_left_is_not_superseded_and_a_fix_up_no_tree_was_briefe
     let l = lane_at(t.path());
     assert_eq!(superseded(&l, &batch(&[], Vec::new())), Ok(false));
     assert!(owed(t.path()).is_empty());
-    assert_eq!(release(&l, None), "no pool tree was briefed for it");
+    assert_eq!(kept(&l, None), "no pool tree was briefed for it");
     let bare = json!({"event": "brief", "detail": "461"});
-    assert_eq!(release(&l, Some(&bare)), "no pool tree was briefed for it");
+    assert_eq!(kept(&l, Some(&bare)), "no pool tree was briefed for it");
 }
 
 #[test]
