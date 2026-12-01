@@ -20,6 +20,7 @@ key	verdict	chars	guard	kind	by	over	head
 0a89672a09ec2361	PASS	423	finished-run-hooks	refuse	message-check a347177710ecb2617		A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NOTHING WILL WAKE
 0b21df0655302424	BASELINE	578	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this settlement-review asks for N units in ONE agent - one
 0b4aa801926bb9c9	PASS	177	coordinator-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: COORDINATOR_EDIT_OK with no reason given. Give one where the token is,
+0b50ae8fabfd0e8e	FAIL	708	discard-hooks	refuse	message-check a850982b42b218c79		BLOCKED (discard): this worktree removal would delete UNCOMMITTED work - modified and
 0b75de6a4e44eb40	PASS	271	clone-sync-hooks	notice	afdc1b9ba921db8dd		clone-sync: <path> has uncommitted work (mid-task) - clone merge skipped; mirror refresh
 0bf0024f8845da13	BASELINE	319	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine entry point run outside make - no make target
 0c8a046522163c6c	BASELINE	207	new-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a new registry file takes a RESERVED prefix, so parallel queues
