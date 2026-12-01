@@ -292,13 +292,32 @@ pub fn pools_all(clones: &Path) -> Vec<Tree> {
     across(clones, read_all)
 }
 
-/// `reader` over each clone's git directory under `clones`, in name order.
+/// `reader` over each git common directory once (feature 463 T004, FR-008): the main checkout's (`clones`' parent - the new
+/// layout's one registry, `/diagram/.git`; today the mirror's, which holds none), then each tree's under `clones` in name order,
+/// each resolved by [`layout::common_dir`](crate::layout::common_dir) - a worktree's `.git` is a file naming its clone's, which
+/// `d.join(".git")` read as an empty pool. A directory with no `.git` of its own is skipped, never resolved upward.
+// GUARD_EDIT_OK: feature 463 T004 - the pools' walk resolves each tree's common directory by the layout resolver
 fn across(clones: &Path, reader: fn(&Path) -> Vec<Tree>) -> Vec<Tree> {
     let mut dirs: Vec<PathBuf> = std::fs::read_dir(clones)
         .map(|d| d.filter_map(Result::ok).map(|e| e.path()).collect())
         .unwrap_or_default();
     dirs.sort();
-    dirs.iter().flat_map(|d| reader(&d.join(".git"))).collect()
+    let mut commons: Vec<PathBuf> = Vec::new();
+    for dir in clones
+        .parent()
+        .into_iter()
+        .chain(dirs.iter().map(PathBuf::as_path))
+    {
+        let common = dir
+            .join(".git")
+            .exists()
+            .then(|| crate::layout::common_dir(dir))
+            .flatten();
+        if let Some(common) = common.filter(|c| !commons.contains(c)) {
+            commons.push(common);
+        }
+    }
+    commons.iter().flat_map(|c| reader(c)).collect()
 }
 
 /// The build cache of `tree` under the cache's root: named for the tree's directory.
@@ -414,6 +433,61 @@ mod tests {
         // one that is not the registry's shape is an empty pool
         std::fs::write(common.join(FILE), "{\"trees\": 3}").unwrap();
         assert!(read(&common).is_empty());
+    }
+
+    /// A worktree's `.git` file: `gitdir:` naming its git directory under `common`, whose `commondir` names `common`.
+    fn worktree(tree: &Path, common: &Path) {
+        let git = common.join("worktrees").join(tree.file_name().unwrap());
+        std::fs::create_dir_all(&git).unwrap();
+        std::fs::write(git.join("commondir"), "../..\n").unwrap();
+        std::fs::create_dir_all(tree).unwrap();
+        std::fs::write(tree.join(".git"), format!("gitdir: {}\n", git.display())).unwrap();
+    }
+
+    // GUARD_EDIT_OK: feature 463 T004 - the pools' walk resolves each tree's common directory by the layout resolver
+    #[test]
+    fn the_pools_are_read_once_a_registry_in_either_layout() {
+        let held = |tree: PathBuf| Tree {
+            tree,
+            feature: "463".to_owned(),
+            tasks: vec!["T004".to_owned()],
+            since: "2026-12-01T00:00:00Z".to_owned(),
+        };
+        // today's: the clone's worktrees stand beside it under `.clones/`, each `.git` a file naming the clone's - one registry, once
+        let dir = crate::tempdir::TempDir::new("builder-pool-layouts");
+        let clones = dir.join("today/.clones");
+        let common = clones.join("c1/.git");
+        std::fs::create_dir_all(&common).unwrap();
+        worktree(&clones.join("c1-b1"), &common);
+        worktree(&clones.join("c1-land"), &common);
+        std::fs::create_dir_all(clones.join("stray")).unwrap();
+        let today = held(clones.join("c1-b1"));
+        write(&common, std::slice::from_ref(&today)).unwrap();
+        assert_eq!(pools(&clones), vec![today.clone()]);
+        assert_eq!(pools_all(&clones), vec![today]);
+        // the new layout: the main checkout holds the common directory, its trees under `.worktrees/`, no clone under `.clones/`
+        let main = dir.join("new");
+        let common = main.join(".git");
+        std::fs::create_dir_all(&common).unwrap();
+        worktree(&main.join(".worktrees/coordinator"), &common);
+        worktree(&main.join(".worktrees/b1"), &common);
+        let builder = held(main.join(".worktrees/b1"));
+        let coordinator = Tree {
+            tasks: vec![COORDINATOR.to_owned()],
+            ..held(main.join(".worktrees/coordinator"))
+        };
+        write(&common, &[coordinator.clone(), builder.clone()]).unwrap();
+        assert_eq!(pools(&main.join(".clones")), vec![builder.clone()]);
+        assert_eq!(
+            pools_all(&main.join(".clones")),
+            vec![coordinator, builder.clone()]
+        );
+        // a clone left under `.clones/` beside the new layout's own is still read, after the checkout's
+        let old = main.join(".clones/c1/.git");
+        std::fs::create_dir_all(&old).unwrap();
+        let left = held(main.join(".clones/c1-b1"));
+        write(&old, std::slice::from_ref(&left)).unwrap();
+        assert_eq!(pools(&main.join(".clones")), vec![builder, left]);
     }
 
     // GUARD_EDIT_OK: feature 461 T22 - a new operation, the one reading of HAND_IN_BASE, which the gate and the guard share
