@@ -46,4 +46,4 @@
       research: rendering
 - [x] T17 rust/guard/shared coverage red on staging's tip 12af4f846e (found by r93, not in lane-52's named crates): lines no test reaches - lane_log.rs 488-489 (answered_on_main), lane_log/tests.rs 545-547, lane_wake/heartbeat.rs 176-193 (record_shown, reached only from the guard crate's tests), speckit/archive/merge.rs 277, merge/flat.rs 34 57 117 130 133 137, merge/tests.rs 241 277; add the crate's own tests, behavior unchanged
       research: rendering
-      verify: DONE. its hand-in 17eb001c74 is on origin/main (the direct route)
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
