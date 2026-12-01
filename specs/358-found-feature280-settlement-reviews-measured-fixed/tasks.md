@@ -25,11 +25,17 @@ Sizing); `research.md` (R3); the GM's words in `request.md`, "The GM's request".
   T10) restores it from the source pasted whole into R1 and R2, then removes it again. Its `ink_classes` check reads the record the
   last redraw wrote (plan, "Running M1 to M3 again").
 
+## Review history
+
+Kept above the phases: `make task-add` appends a filed box at the end of this file (`task_add.rs`, `add_box`).
+
+- 2026-12-01, round 1: CHANGES REQUIRED, 4 items (filings tied to hand-ins; T00 plan review first; SC-004 marked spec-wide now; T09 the one re-roll), applied.
+
 ## Phase 0: the re-measurement (FR-003, FR-006, SC-001)
 
 - [ ] T00 The plan review the plan gate owes before any tick: `spec-fidelity` in its PLAN REVIEW mode on `request.md`, `spec.md` and `plan.md`
       `specs/358-*/` has no `plan-review.json`, and without it the plan gate (`rust/gate/crates/plan/src/plan/status.rs`, `plan-review-missing`) refuses every tick. The plan's four rounds were the general spec-review mode, which writes no such record. PE1, PE2 and the creek-mouth exception were each ruled in those rounds.
-      one job: dispatch `spec-fidelity` in PLAN REVIEW mode on the three files; the reviewer records its JSON with `make plan-verdict F=358 FILE=<json> AS=spec-fidelity` (only the `spec-fidelity` subagent passes `AS=spec-fidelity`). A verdict other than CLEAR is applied to `plan.md` and the review run again.
+      one job: dispatch `spec-fidelity` in PLAN REVIEW mode on the three files; the reviewer records its JSON with `make plan-verdict F=358 FILE=<json> AS=spec-fidelity` (only the `spec-fidelity` subagent passes `AS=spec-fidelity`).
       before T01's tick, and before any other.
       research: rendering
       American spellings, hyphens only
@@ -177,7 +183,3 @@ the matching filing has been withdrawn with its own reason.
       owed whatever builds.
       research: rendering
       American spellings, hyphens only
-
-## Review history
-
-- 2026-12-01, round 1: CHANGES REQUIRED, 4 items (filings tied to hand-ins; T00 plan review first; SC-004 marked spec-wide now; T09 the one re-roll), applied.
