@@ -464,6 +464,57 @@ fn a_builder_s_agent_call_is_held_to_the_builder_brief() {
 }
 
 #[test]
+fn the_new_layout_s_pool_trees_are_read_from_a_workflow() {
+    // 463 T025 (FR-008): in the develop branch layout a pool tree is `<checkout>/.worktrees/<role>`, its registry the checkout's own
+    // `.git`, and the coordinator's tree's `.git` a FILE; a script naming only such a tree passed unread before
+    let (d, ctx) = world("layout", "exit 0");
+    let main = d.join("m");
+    let common = main.join(".git");
+    let coordinator = main.join(".worktrees/coordinator");
+    let tree = main.join(".worktrees/b1");
+    std::fs::create_dir_all(common.join("worktrees/coordinator")).unwrap();
+    std::fs::write(common.join("worktrees/coordinator/commondir"), "../..\n").unwrap();
+    std::fs::create_dir_all(&coordinator).unwrap();
+    std::fs::write(
+        coordinator.join(".git"),
+        format!(
+            "gitdir: {}\n",
+            common.join("worktrees/coordinator").display()
+        ),
+    )
+    .unwrap();
+    let entry = |at: &PathBuf, feature: &str, task: &str| crate::shared::builder_pool::Tree {
+        tree: at.clone(),
+        feature: feature.to_owned(),
+        tasks: vec![task.to_owned()],
+        since: String::new(),
+    };
+    crate::shared::builder_pool::write(
+        &common,
+        &[
+            entry(&coordinator, "", crate::shared::builder_pool::COORDINATOR),
+            entry(&tree, "451", "T334"),
+        ],
+    )
+    .unwrap();
+    // the session sits in the coordinator's tree: its main checkout is the resolver's, no seam
+    let run = |text: &str| {
+        let e = workflow(&json!({ "script": text }), &coordinator);
+        judge(&e, &Session::from_input(&e.input), &ctx)
+    };
+    let opts = "{agentType: 'general-purpose' /* SESSION_MODEL: builds the task */}";
+    let t = tree.display();
+    let got = run(&format!("agent('Build 451 T334 in {t}.', {opts})"));
+    let held = matches!(&got[..], [Answer::Refuse(r)] if r.contains("make builder-brief T=T334 F=451 KIND="));
+    assert!(held);
+    let marker = format!("BUILDER-BRIEF 451 T334 KIND=fix JOBS=1 TREE={t}");
+    assert!(run(&format!("agent(`{marker}\nWork in {t}.`, {opts})")).is_empty());
+    // the coordinator's own tree is no builder's: naming it is no dispatch into the pool
+    let own = format!("agent('Summarize {}/x.md', {opts})", coordinator.display());
+    assert!(run(&own).is_empty());
+}
+
+#[test]
 fn inside_a_repository_the_decider_is_reached() {
     let d = crate::shared::tempdir::TempDir::new("guard-decide-wflw");
     assert!(crate::shared::tool::ask(

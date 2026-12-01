@@ -22,7 +22,7 @@ use crate::shared::session::Session;
 use crate::shared::sha256;
 use crate::shared::state::field;
 use crate::shared::tool::ask;
-use crate::shared::{builder_brief, builder_pool};
+use crate::shared::{builder_brief, builder_pool, layout};
 
 /// The guard.
 pub const GUARD: Guard = Guard {
@@ -274,8 +274,15 @@ fn prompt_of(call: &str) -> Option<String> {
 /// is held to the marker as an Agent dispatch is - a defined type is the `GUARDED` rule's. None of the pool's registries is read for
 /// a script that names no clone's tree, no marker and no STOP POINT line.
 fn briefs(script: &str, clones: &Path) -> Vec<(Said, String)> {
-    let seen = [".clones/", builder_brief::MARKER, builder_brief::STOP];
-    if !seen.iter().any(|s| script.contains(s)) {
+    // a pool tree stands under the resolver's `.clones/` today and `.worktrees/` in the develop branch layout (463 T025, FR-008: a
+    // script naming only `.worktrees/` passed unread before it)
+    let tree_dir = [layout::CLONES, layout::WORKTREES]
+        .iter()
+        .any(|d| script.contains(&format!("{d}/")));
+    let marked = [builder_brief::MARKER, builder_brief::STOP]
+        .iter()
+        .any(|s| script.contains(s));
+    if !tree_dir && !marked {
         return Vec::new();
     }
     let pool = builder_pool::pools(clones);
@@ -295,7 +302,8 @@ fn briefs(script: &str, clones: &Path) -> Vec<(Said, String)> {
 /// The builder-brief rule's answer on a script the other rules passed: its first refusal, each escape logged.
 fn brief_answers(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> {
     let script = script_of(event, ctx);
-    for (said, call) in briefs(&script, &session.main().join(".clones")) {
+    // every registry from the resolver's main checkout: the checkout's own (the new layout's) first, then each clone's (463 T004)
+    for (said, call) in briefs(&script, &session.main().join(layout::CLONES)) {
         if let Said::Escaped(why) = &said {
             log::fire(
                 "builder-brief",

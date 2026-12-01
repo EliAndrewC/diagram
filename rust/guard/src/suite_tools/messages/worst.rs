@@ -23,7 +23,7 @@ use crate::guards::{
     static_runs_hooks,
 };
 use crate::shared::checks::{self, git_stdout};
-use crate::shared::listed;
+use crate::shared::{layout, listed};
 
 /// The items each list holds at its worst case: past [`listed::SHOWN`] many times over, a GUESS (the longest list measured, 2026-11-23:
 /// 34 finding ids in one prerequisite, 25 crates, 25 candidates).
@@ -122,7 +122,9 @@ fn runs() -> Vec<String> {
 /// to the tree moves its length, which the budget holds, and not its wording, whose review would stand.
 #[must_use]
 pub fn worst(crates: &[String], root: &Path) -> Vec<(Message, String)> {
-    let git_dir = checks::common_dir(root);
+    // the git common directory from the layout resolver, never `.git` joined onto the tree (463 T025: a coordinator worktree's
+    // `.git` is a FILE in the develop branch layout); a root in no repository keeps its own `.git`, as before
+    let git_dir = layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
     let triggers = many(|i| {
         format!("reversal:/diagram/.clones/diagram-backlog/rust/guard/src/guards/context_cap_hooks/case_{i:02}.rs")
     });

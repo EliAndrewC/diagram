@@ -532,6 +532,38 @@ fn every_list_growing_message_at_its_worst_case_is_within_its_budget() {
     }
 }
 
+/// 463 T025 (FR-008): in the develop branch layout the coordinator's tree is a worktree whose `.git` is a FILE; the lists a worst
+/// case keeps go under the git common directory the resolver names, never under a `.git` joined onto the tree.
+#[test]
+fn a_worktree_s_worst_cases_keep_their_lists_in_the_common_dir() {
+    let d = TempDir::new("messages-layout");
+    let common = d.join("m/.git");
+    let coordinator = d.join("m/.worktrees/coordinator");
+    std::fs::create_dir_all(common.join("worktrees/coordinator")).unwrap();
+    std::fs::write(common.join("worktrees/coordinator/commondir"), "../..\n").unwrap();
+    std::fs::create_dir_all(&coordinator).unwrap();
+    std::fs::write(
+        coordinator.join(".git"),
+        format!(
+            "gitdir: {}\n",
+            common.join("worktrees/coordinator").display()
+        ),
+    )
+    .unwrap();
+    let said = super::worst::worst(&["rust/a".to_owned()], &coordinator);
+    let lists = common.canonicalize().unwrap().join("l7r-lists");
+    let kept: Vec<_> = said
+        .iter()
+        .filter(|(m, _)| m.guard == "pair-hooks" || m.guard == "finished-run-hooks")
+        .collect();
+    assert_eq!(kept.len(), 3);
+    for (m, _) in kept {
+        assert!(m.text.contains(&lists.display().to_string()), "{}", m.text);
+    }
+    assert!(lists.is_dir());
+    assert!(!coordinator.join(".git").is_dir());
+}
+
 /// The check holds the worst cases of the tree holding its record - static-runs' over every crate it has - and none outside a repository.
 #[test]
 fn the_worst_cases_are_checked_in_the_tree_holding_the_record() {
