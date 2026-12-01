@@ -439,8 +439,7 @@ fn a_git_that_never_answered_is_an_error_never_no_repository() {
         ran.set(true);
         super::reply(String::new(), String::new(), 0)
     };
-    let said = super::clone_or(Err("exit None: Bad address".to_owned()), cwd)
-        .map_or_else(|r| r, |c| verb(&c));
+    let said = super::clone_or(Err("exit None: Bad address".to_owned()), cwd).unwrap_err();
     let want = format!(
         "lane: git could not say which clone {} is in (exit None: Bad address) - nothing was done; run it again\n",
         cwd.display()
@@ -483,4 +482,13 @@ fn a_git_that_never_answered_is_an_error_never_no_repository() {
     );
     assert!(!ran.get());
     assert!(!cwd.join(".git/l7r-lane/hold.json").exists());
+    // the stand-ins themselves run where they are reached: what the asks above proved unreached
+    assert_eq!(
+        (
+            verb(cwd).code,
+            land(&[], cwd, &l7r_gate_land::land::NoHold).code
+        ),
+        (0, 0)
+    );
+    assert!(ran.get());
 }

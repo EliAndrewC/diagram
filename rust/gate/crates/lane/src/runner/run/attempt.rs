@@ -2,7 +2,11 @@
 //! in the lane's tree over a set - its own attempt file, its `run` line and its `push` line - the gate read as it runs (468 T18,
 //! [`super::stream`]), and a red attempt's refusal read for the road it takes.
 
-use super::*;
+use super::{
+    again, attribute, change_of, fixup, gate_lock, git, in_tree, json, log, log_path_in, now_stamp,
+    on_origin, short, spec_of, spec_taken, stream, ticked, unowned, Attempt, Change, Command,
+    HandIn, Lane, Path, PathBuf, Redden, Refusal, SystemTime, ATTEMPTS, PUSH_FAILED, TICKS,
+};
 
 /// The landing's `NOTE=`: the subjects of `shas` in `tree`, and the batch `id`.
 pub(super) fn note_of(tree: &Path, id: &str, shas: &[&str]) -> String {

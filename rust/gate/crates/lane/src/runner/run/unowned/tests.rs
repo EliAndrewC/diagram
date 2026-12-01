@@ -24,6 +24,12 @@ fn a_row_names_the_files_of_its_tree_and_every_feature_s_spec_each_once_with_its
         format!("feature 467-a's spec: specs/467-a/spec.md; the session's filing {} (\"c\"): specs/470-c/spec.md; main's own file: l7r/diagram/m.py", short(&head))
     );
     assert!(paths(&dir, "the clone's lock is held (pid 42)").is_empty());
+    // two files of one owner: one group, each named in order
+    let two = ["l7r/diagram/m.py".to_owned(), "l7r/diagram/n.py".to_owned()];
+    assert_eq!(
+        by_owner(&dir, &two),
+        "main's own file: l7r/diagram/m.py, l7r/diagram/n.py"
+    );
 }
 
 #[test]

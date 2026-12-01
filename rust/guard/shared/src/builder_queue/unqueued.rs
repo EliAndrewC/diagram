@@ -36,7 +36,7 @@ pub fn ready(spec: &str) -> bool {
     history
         .lines()
         .filter(|l| l.contains("FAITHFUL") || l.contains("CHANGES REQUIRED"))
-        .last()
+        .next_back()
         .is_some_and(|l| !l.contains("CHANGES REQUIRED"))
 }
 

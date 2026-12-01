@@ -340,10 +340,8 @@ fn under_every_a_refusing_row_keeps_its_first_line_s_path_and_its_summary() {
     );
     let got = run_every(&tools(&root, false), &[row], &root, &[], true);
     let line = got.stderr.lines().next().unwrap_or_default().to_owned();
-    assert!(
-        line.starts_with("sync-with-main: spec-lint found something - it said: specs/358-x/research.md:41: the figure"),
-        "{line}"
-    );
+    let opens = line.starts_with("sync-with-main: spec-lint found something - it said: specs/358-x/research.md:41: the figure");
+    assert!(opens, "{line}");
     assert!(line.ends_with(LANE_63_SUMMARY), "{line}");
     // bounded however many findings: the first OWN_FIRST lines, a count of the rest, the summary
     let many: Vec<&str> = std::iter::repeat_n(LANE_63_FINDING, 40)
@@ -351,10 +349,8 @@ fn under_every_a_refusing_row_keeps_its_first_line_s_path_and_its_summary() {
         .collect();
     let said = super::bounded(&many);
     assert!(said.chars().count() < 1200, "{}", said.chars().count());
-    assert!(
-        said.contains("(+37 more line(s))") && said.ends_with(LANE_63_SUMMARY),
-        "{said}"
-    );
+    let counted = said.contains("(+37 more line(s))") && said.ends_with(LANE_63_SUMMARY);
+    assert!(counted, "{said}");
 }
 
 const LANE_63_FINDING: &str = "specs/358-x/research.md:41: the figure '0.5 ft' carries no `m:<key>` - record it with the harness that measured it, or label it as a one-shot observation, `observed <YYYY-MM-DD>, method: <how it was measured>` in the same sentence or clause, e.g. `(observed 2026-11-27, method: a stopwatch)`";

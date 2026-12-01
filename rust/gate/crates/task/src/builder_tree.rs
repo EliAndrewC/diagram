@@ -121,13 +121,15 @@ impl std::fmt::Display for NoPool {
 }
 
 /// A start's error as [`NoPool`]'s.
-fn no_start(e: &std::io::Error) -> NoPool {
-    NoPool::NoStart(e.to_string())
+impl From<std::io::Error> for NoPool {
+    fn from(e: std::io::Error) -> Self {
+        NoPool::NoStart(e.to_string())
+    }
 }
 
 /// `marks::places` started through the retried start (`l7r_shared::spawn`): the common directory and the top, or why there are none.
 pub(crate) fn places(cwd: &Path) -> Result<(PathBuf, PathBuf), NoPool> {
-    let at = l7r_gate_core::spawn::output(&mut marks::places_ask(cwd)).map_err(|e| no_start(&e))?;
+    let at = l7r_gate_core::spawn::output(&mut marks::places_ask(cwd))?;
     marks::places_of(&at).ok_or(NoPool::NotARepo)
 }
 
@@ -135,11 +137,7 @@ pub(crate) fn places(cwd: &Path) -> Result<(PathBuf, PathBuf), NoPool> {
 pub(crate) fn pool(cwd: &Path) -> Result<Pool, NoPool> {
     let (common, _) = places(cwd)?;
     let clone = marks::main_top(&common);
-    let head = text(
-        &crate::git_out(&clone, &["rev-parse", "HEAD"])
-            .map_err(|e| no_start(&e))?
-            .stdout,
-    );
+    let head = text(&crate::git_out(&clone, &["rev-parse", "HEAD"])?.stdout);
     Ok(Pool {
         common,
         clone,

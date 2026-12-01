@@ -151,16 +151,17 @@ fn blobs(
     spec: &str,
     rels: &[impl AsRef<str>],
 ) -> std::collections::HashMap<String, Option<String>> {
+    use std::fmt::Write as _;
     use std::io::Write as _;
     let mut out: std::collections::HashMap<String, Option<String>> =
         rels.iter().map(|r| (r.as_ref().to_owned(), None)).collect();
     if rels.is_empty() {
         return out;
     }
-    let ask: String = rels
-        .iter()
-        .map(|r| format!("{rev}:{spec}/{}\n", r.as_ref()))
-        .collect();
+    let ask = rels.iter().fold(String::new(), |mut ask, r| {
+        let _ = writeln!(ask, "{rev}:{spec}/{}", r.as_ref());
+        ask
+    });
     let mut cmd = std::process::Command::new("git");
     cmd.arg("-C")
         .arg(dir)
@@ -168,22 +169,34 @@ fn blobs(
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::null());
-    let Ok(mut child) = crate::spawn::spawn(&mut cmd) else {
-        return out;
-    };
-    // written from its own thread: a reply larger than the pipe would otherwise stop git while the asks are still being written
-    let writer = child.stdin.take().map(|mut stdin| {
-        std::thread::spawn(move || {
-            let _ = stdin.write_all(ask.as_bytes());
+    // git that cannot be started or waited on reads as an empty reply: every file `None`
+    let stdout = crate::spawn::spawn(&mut cmd)
+        .ok()
+        .and_then(|mut child| {
+            // written from its own thread: a reply larger than the pipe would otherwise stop git while the asks are still being written
+            let writer = child.stdin.take().map(|mut stdin| {
+                std::thread::spawn(move || {
+                    let _ = stdin.write_all(ask.as_bytes());
+                })
+            });
+            let done = child.wait_with_output().ok();
+            let _ = writer.map(std::thread::JoinHandle::join);
+            done
         })
-    });
-    let Ok(done) = child.wait_with_output() else {
-        return out;
-    };
-    if let Some(w) = writer {
-        let _ = w.join();
-    }
-    let mut rest = &done.stdout[..];
+        .map(|done| done.stdout)
+        .unwrap_or_default();
+    parse_batch(&mut out, rels, &stdout);
+    out
+}
+
+/// `git cat-file --batch`'s reply `stdout` to the asks `rels`, in order, into `out`: a blob's body under its name, a missing
+/// name or another kind left as it was, and the walk stopped where the reply is cut short.
+fn parse_batch(
+    out: &mut std::collections::HashMap<String, Option<String>>,
+    rels: &[impl AsRef<str>],
+    stdout: &[u8],
+) {
+    let mut rest = stdout;
     for rel in rels {
         let Some(end) = rest.iter().position(|b| *b == b'\n') else {
             break;
@@ -210,7 +223,6 @@ fn blobs(
         }
         rest = rest.get(size + 1..).unwrap_or_default();
     }
-    out
 }
 
 /// Does the archived text hold `task` ticked?

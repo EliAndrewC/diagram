@@ -150,33 +150,33 @@ pub(super) fn own(p: &Pool) -> Option<Vec<Own>> {
             "^refs/remotes/origin/main",
         ],
     );
-    if rc != Some(0) {
-        return None;
-    }
-    text(&out)
-        .lines()
-        .filter(|l| !l.is_empty())
-        .map(|sha| {
-            let (rc, paths) = git(
-                &p.clone,
-                &[
-                    "diff-tree",
-                    "--no-commit-id",
-                    "--no-renames",
-                    "--name-only",
-                    "-r",
-                    "-z",
-                    sha,
-                ],
-            );
-            (rc == Some(0)).then(|| Own {
-                short: sha.get(..10).unwrap_or(sha).to_owned(),
-                code: String::from_utf8_lossy(&paths)
-                    .split('\0')
-                    .filter(|f| !f.is_empty() && !fileable(f))
-                    .map(str::to_owned)
-                    .collect(),
+    let listed = (rc == Some(0)).then(|| text(&out));
+    listed.and_then(|listed| {
+        listed
+            .lines()
+            .filter(|l| !l.is_empty())
+            .map(|sha| {
+                let (rc, paths) = git(
+                    &p.clone,
+                    &[
+                        "diff-tree",
+                        "--no-commit-id",
+                        "--no-renames",
+                        "--name-only",
+                        "-r",
+                        "-z",
+                        sha,
+                    ],
+                );
+                (rc == Some(0)).then(|| Own {
+                    short: sha.get(..10).unwrap_or(sha).to_owned(),
+                    code: String::from_utf8_lossy(&paths)
+                        .split('\0')
+                        .filter(|f| !f.is_empty() && !fileable(f))
+                        .map(str::to_owned)
+                        .collect(),
+                })
             })
-        })
-        .collect()
+            .collect()
+    })
 }

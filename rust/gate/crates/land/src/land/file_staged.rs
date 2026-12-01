@@ -115,11 +115,16 @@ fn refused(why: &str) -> Reply {
 
 /// A git call that must succeed, its output where it does.
 fn must(tree: &Path, args: &[&str]) -> Result<String, String> {
+    must_raw(tree, args).map(|out| out.trim().to_owned())
+}
+
+/// A git call that must succeed, its output untrimmed.
+fn must_raw(tree: &Path, args: &[&str]) -> Result<String, String> {
     let (rc, out) = git(tree, args)?;
     if rc != 0 {
         return Err(format!("git {} failed: {}", args.join(" "), out.trim()));
     }
-    Ok(out.trim().to_owned())
+    Ok(out)
 }
 
 /// Whether a staged `path` is the tick's own archive write (464 T81 stages them; 464 T95): a feature directory's `plan-done.md`,
@@ -271,10 +276,13 @@ fn filed_aside(
     let _ = git(tree, &["worktree", "remove", "--force", &place]);
     let done = done?;
     let mut note = None;
-    if let Ok(Done { to, held, .. }) = &done {
-        if !held.is_empty() {
-            return Ok((done, None));
-        }
+    // a filing that held a directory back leaves the clone where it was: staging's tip lacks the held drafts
+    if let Some(to) = done
+        .as_ref()
+        .ok()
+        .filter(|d| d.held.is_empty())
+        .map(|d| &d.to)
+    {
         let (rc, out) = git(tree, &["checkout", "-q", "--detach", to])?;
         if rc != 0 {
             note = Some(format!(

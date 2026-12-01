@@ -25,7 +25,7 @@ use l7r_shared::speckit::{feature, vocabulary, AFFECTS};
 use l7r_shared::tempdir::TempDir;
 
 use super::super::unfinished::git;
-use super::must;
+use super::{must, must_raw};
 
 /// A feature directory a filing holds back: `specs/<feature>`, and why, naming what owes it.
 #[derive(Debug, PartialEq, Eq)]
@@ -58,22 +58,17 @@ fn written(tree: &Path, at: &str, dirs: &[String], into: &Path) -> Result<(), St
     args.extend(dirs.iter().map(String::as_str));
     for rel in must(tree, &args)?.split('\0').filter(|p| !p.is_empty()) {
         let text = must_raw(tree, &["show", &format!("{at}:{rel}")])?;
-        let path = into.join(rel);
-        if let Some(parent) = path.parent() {
-            std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
-        }
-        std::fs::write(&path, text).map_err(|e| format!("{}: {e}", path.display()))?;
+        write_at(&into.join(rel), &text)?;
     }
     Ok(())
 }
 
-/// A git call that must succeed, its output untrimmed.
-fn must_raw(tree: &Path, args: &[&str]) -> Result<String, String> {
-    let (rc, out) = git(tree, args)?;
-    if rc != 0 {
-        return Err(format!("git {} failed: {}", args.join(" "), out.trim()));
-    }
-    Ok(out)
+/// `text` written at `path`, its directories made first.
+fn write_at(path: &Path, text: &str) -> Result<(), String> {
+    // no parent (the root, or an empty path) is the empty path, which `create_dir_all` takes as made
+    let parent = path.parent().unwrap_or(Path::new(""));
+    std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+    std::fs::write(path, text).map_err(|e| format!("{}: {e}", path.display()))
 }
 
 /// The feature directories `tip..to` touches that the landing's first pass would refuse on `staging`, each with why.
@@ -138,22 +133,16 @@ pub(super) fn without(
     let scratch = TempDir::new("file-staged-index");
     let index = scratch.path().join("index");
     let with_index = |args: &[&str]| -> Result<String, String> {
-        let out = l7r_gate_core::spawn::output(
-            std::process::Command::new("git")
-                .arg("-C")
-                .arg(tree)
-                .args(args)
-                .env("GIT_INDEX_FILE", &index),
+        checked(
+            args,
+            l7r_gate_core::spawn::output(
+                std::process::Command::new("git")
+                    .arg("-C")
+                    .arg(tree)
+                    .args(args)
+                    .env("GIT_INDEX_FILE", &index),
+            ),
         )
-        .map_err(|e| format!("git: {e}"))?;
-        if !out.status.success() {
-            return Err(format!(
-                "git {} failed: {}",
-                args.join(" "),
-                String::from_utf8_lossy(&out.stderr).trim()
-            ));
-        }
-        Ok(String::from_utf8_lossy(&out.stdout).trim().to_owned())
     };
     with_index(&["read-tree", to])?;
     for h in held {
@@ -182,3 +171,22 @@ pub(super) fn without(
         &["commit-tree", &filtered, "-p", tip, "-m", &msg],
     )?))
 }
+
+/// What a git call `args` gave, its stdout trimmed where it succeeded, else the failure: git that could not be started, or
+/// its status and stderr.
+fn checked(args: &[&str], out: std::io::Result<std::process::Output>) -> Result<String, String> {
+    match out {
+        Ok(out) if out.status.success() => {
+            Ok(String::from_utf8_lossy(&out.stdout).trim().to_owned())
+        }
+        Ok(out) => Err(format!(
+            "git {} failed: {}",
+            args.join(" "),
+            String::from_utf8_lossy(&out.stderr).trim()
+        )),
+        Err(e) => Err(format!("git: {e}")),
+    }
+}
+
+#[cfg(test)]
+mod tests;

@@ -628,13 +628,12 @@ pub(super) fn early(
     attempt: &str,
 ) -> Result<(), String> {
     // a ref that cannot be kept owes nothing now: the attempt's end asks as before
-    let Some((r, name, brief)) = ask(l, (id, tree), todo, (n, units, attempt), true)? else {
-        return Ok(());
-    };
-    let line = format!(
-        "lane: batch {id} red at attempt {n} in what one pass fixes ({}), its gate still running - nothing ejected, the batch open with its {} change(s) carried at {name}: ONE fix-up builder is owed now (repair {r}, kind fixup), its one commit on top of that ref the batch's next attempt, taken once this attempt ends: {attempt} - brief it: {brief}",
-        shown(units),
-        todo.len(),
-    );
-    l.append("owed", &json!({"batch": id, "line": line}))
+    ask(l, (id, tree), todo, (n, units, attempt), true)?.map_or(Ok(()), |(r, name, brief)| {
+        let line = format!(
+            "lane: batch {id} red at attempt {n} in what one pass fixes ({}), its gate still running - nothing ejected, the batch open with its {} change(s) carried at {name}: ONE fix-up builder is owed now (repair {r}, kind fixup), its one commit on top of that ref the batch's next attempt, taken once this attempt ends: {attempt} - brief it: {brief}",
+            shown(units),
+            todo.len(),
+        );
+        l.append("owed", &json!({"batch": id, "line": line}))
+    })
 }

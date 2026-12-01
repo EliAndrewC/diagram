@@ -558,16 +558,12 @@ fn the_refusing_rows_are_said_without_a_tail_of_every_row_s_output() {
         "{finding}\n\n{summary}\naudit-register: 77 entries well formed; the delta's 0 mechanism(s) each named by one\nconflict-markers: none in 22343 tracked file(s)\nrecord: builds cleanly (4426 page(s))\nglossary: in sync (2889 terms)\nsync-with-main: spec-lint found something - it said: {finding} | {summary}\n"
     );
     let said = super::every_row_said(&out);
-    assert!(
-        said.starts_with(
-            "sync-with-main: spec-lint found something - it said: specs/358-x/research.md:41:"
-        ),
-        "{said}"
+    let opens = said.starts_with(
+        "sync-with-main: spec-lint found something - it said: specs/358-x/research.md:41:",
     );
-    assert!(
-        !said.contains("conflict-markers") && !said.contains("glossary: in sync"),
-        "{said}"
-    );
+    assert!(opens, "{said}");
+    let quiet = !said.contains("conflict-markers") && !said.contains("glossary: in sync");
+    assert!(quiet, "{said}");
     // no row line at all (the command itself failed): its output's tail is still said
     assert_eq!(
         super::every_row_said("push_checks: unknown argument 'x'\n"),

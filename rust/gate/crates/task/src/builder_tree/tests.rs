@@ -937,4 +937,10 @@ fn a_git_that_did_not_start_is_never_read_as_no_repository() {
     let dir = l7r_shared::tempdir::TempDir::new("builder-tree-no-repo");
     let none = super::pool(dir.path()).err().unwrap();
     assert_eq!(none.to_string(), "not in a git repository");
+    // a start's own error reads as one that did not start
+    let start = super::NoPool::from(std::io::Error::other("Bad address"));
+    assert_eq!(
+        start.to_string(),
+        "git did not start (Bad address) - run it again"
+    );
 }

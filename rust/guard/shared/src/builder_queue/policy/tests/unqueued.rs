@@ -80,6 +80,12 @@ fn an_open_faithful_feature_with_no_queue_and_no_start_is_ranked_by_its_classes_
         "{\"feature\": \"9101-open\", \"utc\": \"2026-12-01T13:00:00Z\"}\n",
     );
     assert!(of_key(&ranked(&clone, ""), "9101").is_empty());
+    // a start after that set-down ends it: the feature is walked again
+    put(
+        &clone.join(".git/task-starts.jsonl"),
+        "{\"feature\": \"9101-open\", \"task\": \"T3\", \"utc\": \"2026-12-01T14:00:00Z\"}\n",
+    );
+    assert!(!of_key(&ranked(&clone, ""), "9101").is_empty());
 }
 
 fn of_key(r: &Ranking, key: &str) -> Vec<String> {

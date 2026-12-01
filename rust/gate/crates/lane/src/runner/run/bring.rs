@@ -33,14 +33,15 @@ pub(super) fn gate_left(l: &Lane, id: &str, wait_s: f64) -> Result<(), String> {
     .map_err(|e| {
         format!("lane: batch {id}: {e} - the tree is not brought while a gate may hold it")
     })?;
-    let mut said = false;
-    while let Some(pid) = l7r_gate_tree::lock::holder(&dir, Path::new("/proc")) {
-        if !said {
-            let tree = t.tree.to_string_lossy();
-            l.append("gate-wait", &json!({"batch": id, "pid": pid, "tree": tree}))?;
-            said = true;
-        }
-        std::thread::sleep(std::time::Duration::from_secs(GATE_POLL_S));
+    if let Some(pid) = l7r_gate_tree::lock::holder(&dir, Path::new("/proc")) {
+        let tree = t.tree.to_string_lossy();
+        l.append("gate-wait", &json!({"batch": id, "pid": pid, "tree": tree}))?;
+        // said once, then waited out: a poll every GATE_POLL_S until no gate holds the tree
+        let _ = std::iter::repeat_with(|| {
+            std::thread::sleep(std::time::Duration::from_secs(GATE_POLL_S));
+            l7r_gate_tree::lock::holder(&dir, Path::new("/proc"))
+        })
+        .find(Option::is_none);
     }
     Ok(())
 }

@@ -390,3 +390,16 @@ fn its_directories_and_its_sweep_stay_in_one_subdirectory() {
     assert!(fixture.join("l7r-t-p99999991-0").is_dir());
     assert!(!fixture.join("l7r-tmp/l7r-t-p99999991-0").exists());
 }
+
+/// The two guards' own kills: a process still running when its guard goes is killed (468 T22: reached by no test before).
+#[test]
+fn a_guard_kills_its_process_still_running_when_it_goes() {
+    let child = Command::new("sleep").arg("30").spawn().unwrap();
+    let pid = child.id();
+    drop(Reaped(child));
+    assert!(has_ended(pid));
+    let mut other = Command::new("sleep").arg("30").spawn().unwrap();
+    assert!(!has_ended(other.id()));
+    drop(KillOnDrop(other.id()));
+    assert!(!other.wait().unwrap().success());
+}

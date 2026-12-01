@@ -202,3 +202,21 @@ fn all_text_at_reads_the_revs_parts_in_order_then_its_tails() {
     assert_eq!(all_text_at(&root, "HEAD", "11"), "");
     assert_eq!(all_text_at(&root, "HEAD", "10"), "");
 }
+
+#[test]
+fn parse_batch_keeps_blobs_skips_missing_and_stops_where_the_reply_is_cut_short() {
+    let rels = ["a.md", "gone.md", "tree", "b.md", "c.md"];
+    let mut out: std::collections::HashMap<String, Option<String>> =
+        rels.iter().map(|r| ((*r).to_owned(), None)).collect();
+    let reply = b"1111 blob 2\nhi\nr:s/gone.md missing\n2222 tree 1\nx\n3333 blob 9\nshort";
+    parse_batch(&mut out, &rels, reply);
+    assert_eq!(out["a.md"].as_deref(), Some("hi"));
+    assert_eq!(out["gone.md"], None);
+    assert_eq!(out["tree"], None);
+    assert_eq!(out["b.md"], None);
+    assert_eq!(out["c.md"], None);
+    let mut none: std::collections::HashMap<String, Option<String>> =
+        std::collections::HashMap::new();
+    parse_batch(&mut none, &rels, b"");
+    assert!(none.is_empty());
+}
