@@ -500,11 +500,10 @@ fn fixup_line(r: &Repair) -> String {
         format!(" (+{more} more, in the gate's output)")
     };
     // a first-pass refusal it answers, whole (462 T627): its unit is cut, and a cut row can lose the path it names (lane-63)
-    let refused: String = r
-        .refused
-        .lines()
-        .map(|row| format!("\nREFUSED by make land's first pass, whole: {row}"))
-        .collect();
+    let refused = r.refused.lines().fold(String::new(), |mut out, row| {
+        let _ = write!(out, "\nREFUSED by make land's first pass, whole: {row}");
+        out
+    });
     format!(
         "REPAIR {} (batch {}, fixup): your tree stands AT {} ({}), the batch's {} change(s) as the lane carried them, committed. RED: {}{rest}. Read first: {}{refused}",
         r.id,

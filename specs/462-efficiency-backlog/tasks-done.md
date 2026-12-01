@@ -219,9 +219,16 @@
 - [x] T626 [bugfix] make file-staged commits the clone's uncommitted work, including a dispatched spec-amend's half-written draft in the same clone: 346's spec was swept into 875c1b0ab6 'shakedown baseline' (2026-12-01 ~09:10Z) and fast-forwarded to main by lane-60. It should commit only the session's own paths (those it names, or a coordinator-writable set), or refuse while an agent dispatched into the clone holds uncommitted edits, naming them
       research: rendering
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+- [x] T627 [bugfix] a lane batch whose make land first pass refuses on its own change's push-check (lane-63, 2026-12-01: spec-lint on 358 T05's research.md, three unlabeled timings) beside an open tier finding stops the runner and owes no fix-up - make builder-next prints no repair, and builder-brief KIND=fixup refuses without one - so the batch stalls until the session hand-fixes it. A first-pass refusal a fix-up can fix (spec-lint, a finding) owes the batch's one fix-up, its refusal text whole in the brief
+      research: rendering
+      verify: DONE. landed: 462 T627: a first-pass refusal a fix-up can fix owes the batch's one fix-up - landed by the lane, batch lane-65
 - [x] T628 [bugfix] 462 T626's file-staged leaves uncommitted the plan.md section make task-add itself writes (2026-12-01: 358 T15 and 462 T627's plan sections left behind, filed by hand with FILES=), so every filing needs a second file-staged; file-staged takes the plan sections task-add wrote this session as the session's own
       research: rendering
       verify: DONE. landed in batch 358:T03+462:T628+462:T629: 358 T03: the creek mouths read - no gap at #4 or #7 (glyph-check at 7x), recorded in R2; R1 and R2's figures labeled; 462 T628: make file-staged files the plan sections make task-add wrote beside the boxes filed; 462 T629: builder-checks and the staged hand-in lint the spec files the work touches - landed by the lane, batch lane-64
 - [x] T629 [bugfix] builders hand in spec-lint reds that only push-checks finds: 358 T05 left 3 and 358 T01 left 11 unlabeled figures in specs/358-*/research.md (2026-12-01), each stalling a lane batch's first pass (462 T627). make builder-checks runs spec-lint --delta on the spec files the hand-in touches (seconds, not lint - the GM's no-lint ruling stands), its findings named before the hand-in
       research: rendering
       verify: DONE. landed in batch 358:T03+462:T628+462:T629: 358 T03: the creek mouths read - no gap at #4 or #7 (glyph-check at 7x), recorded in R2; R1 and R2's figures labeled; 462 T628: make file-staged files the plan sections make task-add wrote beside the boxes filed; 462 T629: builder-checks and the staged hand-in lint the spec files the work touches - landed by the lane, batch lane-64
+- [x] T632 x Withdrawn 2026-12-01: a probe filed by mistake while reading task-add's refusal, no defect
+      research: rendering
+- [x] T633 [bugfix] probe Withdrawn 2026-12-01: a probe filed by mistake while reading task-add's refusal, no defect
+      research: rendering
