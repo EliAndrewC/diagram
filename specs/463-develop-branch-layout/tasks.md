@@ -200,3 +200,5 @@ Written 2026-12-01, once T002 (unit L0) landed: units S1 to S6, one task each, T
       research: rendering
 - [ ] T82 migration.md's state list moves claims-searched.json into /diagram/.git (the common dir), but silent.rs kept_at reads it from the tree's OWN git dir - the coordinator's is /diagram/.git/worktrees/coordinator/ - so at step 8 the clone's held searches land where the coordinator never reads them (a held silent line held again once); move it to <checkout>/.git/worktrees/coordinator/claims-searched.json instead (found by 463 T045)
       research: rendering
+- [ ] T98 [bugfix] scripts/state-sync.sh merge_in prints 'No such file or directory' to stderr when a restore brings a log the local store lacks: before=$(wc -l < "$target" 2>/dev/null || echo 0) - the shell's redirect error is not under the 2>/dev/null; wrap it as { wc -l < "$target"; } 2>/dev/null. Outcome correct (the log is copied), only noise; seen in tests/hooks/test-state-sync.sh case 19's red run (463 T87, 2026-12-01)
+      research: rendering
