@@ -45,8 +45,8 @@ but for the chains a step names (units of one module, which share a suite, land 
 2026-12-01, `request.md`). Steps 7, 8, 12 and 13 are operations
 the coordinator runs with the migration's command (D6), each one unit, each landing a commit (its record) through the route.
 
-**From steps to tasks: a rolling `tasks.md`, the session's own measure.** The units come to 151 tasks (counted 2026-12-01,
-method: the units this plan's steps list, one task each; step 10's "D14 onward" not counted, its number step 1's to set - at
+**From steps to tasks: a rolling `tasks.md`, the session's own measure.** The units come to 152 tasks (counted 2026-12-01,
+method: the units this plan's steps list, one task each; 151 before step 4's unit S0 was added the same day; step 10's "D14 onward" not counted, its number step 1's to set - at
 most 8, the 24 `dev/audits/` files three to a unit). The GM's "too many tasks for a single feature" (2026-12-01) was said of
 feature 466's tasks, and his remedy there was a split into features (Input); it is not answered here. `tasks.md`, written after
 this plan's review is FAITHFUL (not now), is a ROLLING plan - the session's own measure, not his: it limits how many of 463's
@@ -447,7 +447,21 @@ built from `develop` within minutes (464 T62).
 
 ### Step 4 - the scripts and the Makefile
 
-- **Precondition**: L0 landed.
+- **Precondition**: L0 landed. S0 first; S1 to S6 after S0 lands.
+- **Amendment, 2026-12-01 (the coordinating session's ruling on the tasks' draft, for spec-fidelity): unit S0, the resolver
+  through the gate binary.** Why: step 4's units are shell scripts and the Makefile, and they cannot call `layout.rs`, a Rust
+  module of `l7r_shared` (D2); without a command each would derive the layout in shell again, the derivation D2 puts in one
+  file. The ruling: "Add one unit before step 4: the resolver exposed through the gate binary (e.g. `l7r-gate.sh layout <name>`
+  printing the resolved path, for the common dir, the coordinator tree, the pool root and the other paths the resolver names),
+  with its tests. Step 4's six units wait on it and call it."
+  - **S0**: `rust/gate/src/lib.rs` (the `layout` arm), `rust/gate/src/layout.rs` (new), its tests: `l7r-gate.sh layout <name>`
+    prints, for the tree it runs in, the answer of each name L0's interface has - `common`, `main-checkout`, `coordinator`,
+    `switch-home`, `carry-tree`, `role-tree <role>`, `shape` - read through `l7r_shared::layout` alone, each in both shapes.
+    The command's form is the ruling's example, taken as written; the file names are the drafter's choice. The
+    ruling's "pool root" is no name of L0's interface (where a builder's tree is made is `role-tree b<N>`); a name for it is
+    left to the session, not added here. Verification:
+    `make rust-test CRATE=rust/gate`, red first for each name.
+  - S1 to S6 each call `l7r-gate.sh layout <name>` where they derive a path today.
 - **Units**:
 
   - **S1**: `Makefile`, `scripts/container/builder-brief.md`, `scripts/container/setup-dev-env.sh`
