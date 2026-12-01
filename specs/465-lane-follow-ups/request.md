@@ -28,3 +28,7 @@ follow-up findings to a new feature". His answer:
 >
 > either way, I like your suggestion so let's do that - in fact let's do both the two features you suggested, the small one and the slightly larger one.  But let's wait until this current feature is completely closed out
 <!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> sounds great, and we can work both features at once as a test of the orchestration
+<!-- END SOURCE -->
