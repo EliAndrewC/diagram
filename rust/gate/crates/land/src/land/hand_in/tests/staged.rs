@@ -237,6 +237,29 @@ fn a_build_half_s_hand_in_stays_off_staging_at_its_done_ref() {
     assert_eq!(line["base"], Value::from("start"));
 }
 
+/// 465 T12: a build half that says it built its whole task (461 T236 and T248: "no closing half needed") hands in as a fix does -
+/// onto `staging`, its base word `staged` - never kept off it waiting on a closing half nobody briefs.
+#[test]
+fn a_build_half_that_completes_its_task_lands_on_staging_as_a_fix_does() {
+    let (_dir, root, t01, _t02) = two("staged-build-half-whole");
+    let mut log = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(root.join(".git/builder-pool.log"))
+        .unwrap();
+    let brief = serde_json::json!({"event": "brief", "tree": t01, "detail": "9001 T01", "kind": "build-half"});
+    writeln!(log, "{brief}").unwrap();
+    put(&t01, "rust/a.rs", "fn a() {}\n");
+    let args = ["T01".to_owned(), "9001".to_owned()];
+    let msg = "9001 T01: the work\n\nCompletes: T01";
+    let said = run(&args, &t01, msg, "", &Ok(Base::Staged), &clear);
+    landed(&said);
+    has(&said.stdout, ", refs/heads/staging moved to it\n");
+    assert_eq!(tip(&root), git(&root, &["rev-parse", DONE]));
+    let line = events(&root, "done").pop().unwrap();
+    assert_eq!(line["base"], Value::from("staged"));
+}
+
 #[test]
 fn lost_swaps_past_the_bound_stop_and_the_next_run_lands() {
     let (_dir, root, t01, _t02) = two("staged-bound");

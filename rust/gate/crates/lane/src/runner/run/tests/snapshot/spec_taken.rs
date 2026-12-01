@@ -1,0 +1,146 @@
+//! A SNAPSHOT'S SPEC OR ARCHIVE DEFECT THE SESSION FIXED ON `staging` (465 T11): batch lane-50 froze develop at 3b5b56ba21, and
+//! its attempt 5's first pass refused `push-checks: .../archive/tasks-done/039-T168-T168.md:3: task id T168 is taken` - a duplicate
+//! archive part the session removed from `staging` at about 05:15Z 2026-12-01, after the snapshot was cut. A row naming no change
+//! stopped the runner, and every resume ran the same frozen snapshot, so the batch could never pass. Such a row's spec files are
+//! taken from `staging`'s tip onto the candidate and the attempt runs again; a row `staging` has not fixed still stops it.
+
+use super::*;
+use crate::runner::run::spec_taken::{named, TOOK};
+
+/// The first pass's refusal of a duplicate archive part, as lane-50's attempt 5 printed it.
+const ROW: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:
+  push-checks: /specs/461-x/archive/refuse.md:3: task id T01 is taken (030-T01-T01.md:3) - file a task with `make task-add F=<n> TITLE=...`, which takes the next free id
+";
+
+const PART: &str = "specs/461-x/archive/refuse.md";
+
+impl World {
+    /// The session's fix on `staging` alone, after the snapshot: `file` removed in one commit there, `develop` left where it stood.
+    fn removed_on_staging(&self, file: &str) -> String {
+        let tree = self.dir.path().join("fix-on-staging");
+        let tip = git(&self.clone, &["rev-parse", "refs/heads/staging"]);
+        git(
+            &self.clone,
+            &[
+                "worktree",
+                "add",
+                "-q",
+                "--detach",
+                &tree.to_string_lossy(),
+                &tip,
+            ],
+        );
+        git(&tree, &["rm", "-q", file]);
+        git(&tree, &["commit", "-qm", "the duplicate part removed"]);
+        let sha = git(&tree, &["rev-parse", "HEAD"]);
+        git(&self.clone, &["update-ref", "refs/heads/staging", &sha]);
+        sha
+    }
+
+    /// Whether `origin/main`, fetched, holds `file`.
+    fn main_has(&self, file: &str) -> bool {
+        git(&self.clone, &["fetch", "-q", "origin"]);
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(&self.clone)
+            .args(["cat-file", "-e", &format!("origin/main:{file}")])
+            .status()
+            .unwrap()
+            .success()
+    }
+}
+
+#[test]
+fn a_spec_row_staging_fixed_after_the_snapshot_is_taken_from_staging_and_the_batch_lands() {
+    let w = world("lane-spec-taken");
+    w.staged();
+    w.filing(PART, ROW);
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let fixed = w.removed_on_staging(PART);
+    assert_eq!(step(&lane_of(&w)), Ok(true));
+    let lines = w.lane();
+    let took = lines.iter().find(|x| x["event"] == TOOK).unwrap();
+    assert_eq!(
+        (&took["paths"], &took["staging"]),
+        (&json!([PART]), &json!(fixed))
+    );
+    let runs = lines.iter().filter(|x| x["event"] == "run").count();
+    assert_eq!(runs, 2);
+    let landed = lines.iter().rfind(|x| x["event"] == "landed").unwrap();
+    assert_eq!(landed["landed"], json!([one]));
+    assert!(!w.main_has(PART));
+    assert!(w.main_has("a.txt"));
+    assert!(lines.iter().all(|x| x["event"] != "eject"));
+}
+
+#[test]
+fn a_spec_row_staging_has_not_fixed_still_stops_the_runner_nothing_taken() {
+    let w = world("lane-spec-not-fixed");
+    w.staged();
+    w.filing(PART, ROW);
+    w.on_develop("T01", "a.txt", "a\n");
+    let err = step(&lane_of(&w)).unwrap_err();
+    assert!(err.contains("a row naming no change of the batch"), "{err}");
+    assert!(w.lane().iter().all(|x| x["event"] != TOOK));
+    assert!(w.lane().iter().all(|x| x["event"] != "eject"));
+}
+
+#[test]
+fn a_row_s_spec_files_are_its_tasks_md_and_archive_paths_alone() {
+    let lane_50 = "first-pass push-checks: /specs/464-develop-to-main-tier/archive/tasks-done/039-T168-T168.md:3: task id T168 is taken (031-T168-T168";
+    assert_eq!(
+        named(lane_50),
+        ["specs/464-develop-to-main-tier/archive/tasks-done/039-T168-T168.md"]
+    );
+    assert_eq!(
+        named("first-pass spec-lint: specs/465-a/tasks.md:22: a box twice; specs/465-a/tasks.md:23 too"),
+        ["specs/465-a/tasks.md"]
+    );
+    // a plan, a spec, a bare directory or a lock name no spec file the lane takes
+    for row in [
+        "first-pass plan-gate.sh: specs/465-a/plan.md: T11's stub",
+        "first-pass specs/465-a/spec.md: no Approved line",
+        "first-pass specs/465-a/archive/ is empty",
+        "first-pass the clone's lock is held (pid 42)",
+    ] {
+        assert_eq!(named(row), Vec::<String>::new(), "{row}");
+    }
+}
+
+#[test]
+fn a_taking_whose_commit_fails_an_origin_batch_or_a_tree_off_the_batch_s_ref_takes_nothing() {
+    use crate::runner::run::spec_taken::took;
+    let w = world("lane-spec-no-commit");
+    w.staged();
+    w.filing(PART, ROW);
+    w.on_develop("T01", "a.txt", "a\n");
+    w.removed_on_staging(PART);
+    // a commit the lane's tree cannot make (a hook refusing it): nothing taken, the runner stops as before
+    put(&w.common, "hooks/pre-commit", "#!/bin/sh\nexit 1\n");
+    let hook = w.common.join("hooks/pre-commit");
+    std::fs::set_permissions(&hook, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    let err = step(&lane_of(&w)).unwrap_err();
+    assert!(err.contains("a row naming no change of the batch"), "{err}");
+    assert!(w.lane().iter().all(|x| x["event"] != TOOK));
+    std::fs::remove_file(&hook).unwrap();
+    let rows = [format!(
+        "first-pass push-checks: /{PART}:3: task id T01 is taken"
+    )];
+    let l = lane_of(&w);
+    // a tree not at the batch's ref (a bisection's prefix): the clone stands at main
+    assert_eq!(took(&l, "lane-1", &w.clone, &rows), Ok(false));
+    // a batch the log has no snapshot line for (an `origin` batch, or none)
+    assert_eq!(took(&l, "lane-9", &w.clone, &rows), Ok(false));
+    let line =
+        json!({"utc": "2026-12-01T00:00:00Z", "event": "batch", "batch": "lane-8", "changes": []});
+    let log = l7r_shared::lane_log::write::path(&w.common);
+    let mut text = std::fs::read_to_string(&log).unwrap();
+    let _ = writeln!(text, "{line}");
+    std::fs::write(&log, text).unwrap();
+    assert_eq!(took(&l, "lane-8", &w.clone, &rows), Ok(false));
+    // a row naming no spec file
+    assert_eq!(
+        took(&l, "lane-1", &w.clone, &["first-pass a lock".to_owned()]),
+        Ok(false)
+    );
+}

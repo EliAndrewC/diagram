@@ -9,7 +9,13 @@ use crate::builder_tree::{Env, Pool};
 /// What `make builder-trees` says after the trees: each commit done and not yet carried, the tasks it is kept for and its carry. From
 /// phase 2's base (`env.origin`, 461 T22, plan D8) "carried" is asked of `origin/main`, where the lane lands, not of the clone's
 /// HEAD: the list is what waits on the lane, and `make lane` says where each stands (no `make carry`: the lane carries).
+/// Then the done commits `staging` lacks (465 T12, [`super::off_staging`]).
 pub(crate) fn listed(p: &Pool, env: &Env) -> String {
+    waiting(p, env) + &super::off_staging(&p.clone)
+}
+
+/// [`listed`]'s first part: what waits on its carry, or on the lane.
+fn waiting(p: &Pool, env: &Env) -> String {
     let dones = dones(&p.clone);
     let mut open: BTreeMap<&str, Vec<&Done>> = BTreeMap::new();
     let rev = if env.origin { "origin/main" } else { "HEAD" };

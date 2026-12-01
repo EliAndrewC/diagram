@@ -933,6 +933,7 @@ fn from_phase_two_s_base_builder_trees_lists_what_waits_on_the_lane() {
 
 mod marks;
 mod repairs;
+mod whole;
 
 /// 461 T136, plan D21's table: a done commit HEAD holds by its history but the lane's log reads EJECTED (reverted on a shared
 /// branch, its commit kept in the ancestry) is still uncarried - `lane_log::held_and_not_ejected`, asked before "carried".

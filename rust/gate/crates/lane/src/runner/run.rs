@@ -678,8 +678,8 @@ enum Attempt {
         commands: Vec<String>,
         attempt: String,
     },
-    /// Its gate green, refused before the ticks on the ledger row's refusal, the batch's first (461 T117, [`again`]): the same set run
-    /// again on the tree brought to `origin/main`, carried anew.
+    /// Its gate green, refused before the ticks on the ledger row's refusal, the batch's first (461 T117, [`again`]), or a spec row
+    /// `staging` fixed taken onto the candidate (465 T11, [`spec_taken`]): the same set run again on the tree brought anew.
     Again,
     /// Its `make done` refused by the tree's gate lock while another live gate held it (464 T88, [`gate_lock`]): that gate waited
     /// out, the same set run again - no red, nothing halved or ejected.
@@ -814,7 +814,7 @@ fn land(l: &Lane, id: &str, tree: &Path, todo: &[&HandIn], n: usize) -> Result<A
     };
     read_refusal(
         l,
-        id,
+        (id, tree),
         n,
         &output,
         refused,
@@ -887,7 +887,7 @@ impl LandArgs {
 /// runner stopped, a hold's wait, a refusal routed, or a red for its ejection.
 fn read_refusal(
     l: &Lane,
-    id: &str,
+    (id, tree): (&str, &Path),
     n: usize,
     output: &str,
     refused: Refusal,
@@ -906,6 +906,10 @@ fn read_refusal(
     // T24) - so the runner stops with the batch open, as at exit -1; a hold waits, and a refusal whose rows name changes routes them
     // (461 T109, below)
     if let Refusal::Unnamed(rows) = &refused {
+        // ... but a spec or archive row `staging` has fixed since the snapshot is taken from it, the attempt run again (465 T11)
+        if spec_taken::took(l, id, tree, rows)? {
+            return Ok(Attempt::Again);
+        }
         return stopped(
             l,
             id,
@@ -952,29 +956,6 @@ fn stopped<T>(l: &Lane, id: &str, line: String) -> Result<T, String> {
     Err(line)
 }
 
-/// A change as attribution reads it: the paths its commit touches against its parent, and its tasks as the landing was given them
-/// ([`tokens`]).
-fn change_of(tree: &Path, h: &HandIn, mixed: bool) -> Change {
-    let files = git(
-        tree,
-        &[
-            "diff-tree",
-            "--no-commit-id",
-            "--name-only",
-            "-r",
-            &h.commit,
-        ],
-    )
-    .1
-    .lines()
-    .map(str::to_owned)
-    .collect();
-    Change {
-        files,
-        tasks: tokens(h, mixed),
-    }
-}
-
 mod again;
 mod bring;
 mod eject;
@@ -986,13 +967,14 @@ mod landed;
 mod names;
 mod other_route;
 pub(crate) mod snapshot;
+mod spec_taken;
 pub(crate) use eject::ask_in;
 use eject::{conflicted, eject, file_groups, file_ruled, integrate, outcome, Group, REFUSAL};
 pub(crate) use fixup::holds as fixup_holds;
 pub use fixup::REF as BATCH_REF;
 use landed::ended_batch;
 pub(crate) use landed::landed_line;
-use names::{features, mixed, named, ticked, tokens};
+use names::{change_of, features, mixed, named, ticked, tokens};
 
 #[cfg(test)]
 mod tests;

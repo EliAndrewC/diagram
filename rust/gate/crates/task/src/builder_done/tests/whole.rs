@@ -1,0 +1,95 @@
+//! A BUILD HALF'S HAND-IN NEVER WAITS SILENTLY (465 T12): 461 T236 (refs/l7r/done/461-T236 1a0adc863f) and T248 (ef56e44934) were
+//! briefed `build-half`, reported the whole task built ("no closing half needed"), and were told `handed in to the lane` - but a
+//! build half's commit is kept off `staging` until its closing half hands in, and none was ever briefed, so neither reached
+//! `staging`, `develop` or main. A build half whose message says it completes its task is a fix's hand-in; any other is told, loudly,
+//! that it waits on its closing half, with that brief; and every done ref whose commit `staging` (or main) lacks is listed.
+
+use super::*;
+
+/// A `brief` line for the tree `tree` held by `holder`, of `kind`.
+fn briefed(root: &Path, tree: &Path, holder: &str, kind: &str) {
+    let line = json!({"event": "brief", "tree": tree, "detail": holder, "kind": kind});
+    builder_tree::log_in(&root.join(".git"), &line);
+}
+
+#[test]
+fn a_build_half_that_says_it_completes_its_task_is_a_fix_s_hand_in() {
+    let (_dir, root, _e, tree) = held("done-whole", "T01");
+    briefed(&root, &tree, "9001 T01", "build-half");
+    let kind = |msg: &str| {
+        super::super::found(&words(&["T01", "9001"]), &tree, msg, "")
+            .ok()
+            .unwrap()
+            .kind()
+    };
+    assert_eq!(kind("s").as_deref(), Some("build-half"));
+    assert_eq!(kind("s\n\nCompletes: T01").as_deref(), Some("fix"));
+    assert_eq!(
+        kind("s\n\nDecisions:\n- the whole command fit in this half, no closing half needed")
+            .as_deref(),
+        Some("fix")
+    );
+    assert_eq!(
+        kind("s\n\nNo Closing Half: it all fit").as_deref(),
+        Some("fix")
+    );
+    // a measurement's `Completes:` line keeps its kind
+    briefed(&root, &tree, "9001 T01", "measurement");
+    assert_eq!(kind("s\n\nCompletes: T01").as_deref(), Some("measurement"));
+}
+
+#[test]
+fn a_build_half_kept_off_staging_is_told_it_waits_on_its_closing_half_never_handed_in_to_the_lane()
+{
+    let (_dir, root, _e, tree) = held("done-half", "T01");
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    put(&tree, "scripts/a.py", "x = 3\n");
+    git(&tree, &["add", "-A"]);
+    git(&tree, &["commit", "-qm", "9001 T01: the build half"]);
+    let sha = git(&tree, &["rev-parse", "HEAD"]);
+    let f = super::super::found(&words(&["T01", "9001"]), &tree, "the build half", "").unwrap();
+    let said = f.kept(&sha, Some("start"));
+    assert_eq!(said.code, 0);
+    assert!(
+        !said.stdout.contains("handed in to the lane"),
+        "{}",
+        said.stdout
+    );
+    assert!(
+        said.stdout.contains("NOT on refs/heads/staging: a build half's commit waits on its closing half - make builder-brief T=T01 F=9001 KIND=closing-half"),
+        "{}",
+        said.stdout
+    );
+    // the check: the done ref staging lacks, named with the brief it waits on
+    assert!(
+        said.stdout.contains(&format!("builder-done: 1 done commit(s) refs/heads/staging does not hold:\n  refs/l7r/done/9001-T01 {} (a build half) - waits on its closing half: make builder-brief T=T01 F=9001 KIND=closing-half", &sha[..10])),
+        "{}",
+        said.stdout
+    );
+}
+
+#[test]
+fn every_done_ref_staging_lacks_is_listed_with_what_it_waits_on() {
+    let (_dir, root, _e, tree) = held("done-off-staging", "T01");
+    let off = || super::super::off_staging(&root);
+    // no staging (the origin setting): nothing asked
+    assert_eq!(off(), "");
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    assert_eq!(off(), "");
+    // a hand-in staging holds: nothing said
+    let on = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", "refs/l7r/done/9001-T01", &on]);
+    assert_eq!(off(), "");
+    // a staged hand-in staging lacks (a lost commit): named, and what puts it there
+    put(&tree, "scripts/b.py", "y = 1\n");
+    git(&tree, &["add", "-A"]);
+    git(&tree, &["commit", "-qm", "9001 T02: lost"]);
+    let lost = git(&tree, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", "refs/l7r/done/9001-T02", &lost]);
+    let line = json!({"event": "done", "tree": tree, "detail": "9001 T02", "commit": lost, "handed_in": true, "base": "staged"});
+    builder_tree::log_in(&root.join(".git"), &line);
+    assert_eq!(
+        off(),
+        format!("builder-done: 1 done commit(s) refs/heads/staging does not hold:\n  refs/l7r/done/9001-T02 {} - NEVER REACHED STAGING (lost work): make carry COMMIT={lost} in a tree at staging, then make file-staged\n", &lost[..10])
+    );
+}

@@ -32,8 +32,13 @@ const PHASE: &str = concat!(
 /// stamped now and in the tree the landing runs in, and the landing red; a `kill` file: `make` itself killed, so no exit code; a
 /// `refuse` file: the first pass's refusal, its text printed and the landing red (with `refuse-once`, at the first attempt alone); a
 /// `refuse-<task>` file: that refusal wherever the set holds the task; a `tick` file: the task it names ticked on `origin/main` by
-/// hand from the clone, once, as the attempt runs (461 T79: a task landed from another commit mid-batch).
+/// hand from the clone, once, as the attempt runs (461 T79: a task landed from another commit mid-batch); a tracked
+/// `specs/<feature>/archive/refuse.md` in the tree: its text the first pass's refusal, the landing red (465 T11: a spec defect the
+/// tree itself holds, so a tree that drops the file passes).
 const RED_LINES: &str = concat!(
+    "\t",
+    r#"@for f in specs/*/archive/refuse.md; do if [ -f "$$f" ]; then cat "$$f"; exit 1; fi; done"#,
+    "\n",
     "\t",
     r#"@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f "$$c/tick" ]; then t=$$(cat "$$c/tick"); rm "$$c/tick"; sed -i "s/^- \[ \] $$t /- [x] $$t /" "$$c/../specs/461-x/tasks.md"; git -C "$$c/.." commit -qam "461-x: $$t ticked by hand"; git -C "$$c/.." push -q origin HEAD:main; fi"#,
     "\n\t",

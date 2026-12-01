@@ -13,7 +13,7 @@
 
 use std::path::Path;
 
-use super::HandIn;
+use super::{git, HandIn};
 use crate::snapshot::direct;
 
 /// The features of `set`, each once, in the order their first change stands: the features the hand-ins were handed in under.
@@ -91,4 +91,27 @@ pub(super) fn ticked(tree: &Path, set: &[&HandIn]) -> (Vec<String>, bool, Vec<St
     let mixed = features.len() > 1;
     let tasks = named.iter().flat_map(|h| tokens(h, mixed)).collect();
     (features, mixed, tasks)
+}
+
+/// A change as attribution reads it: the paths its commit touches against its parent, and its tasks as the landing was given them
+/// ([`tokens`]).
+pub(super) fn change_of(tree: &Path, h: &HandIn, mixed: bool) -> crate::attribute::Change {
+    let files = git(
+        tree,
+        &[
+            "diff-tree",
+            "--no-commit-id",
+            "--name-only",
+            "-r",
+            &h.commit,
+        ],
+    )
+    .1
+    .lines()
+    .map(str::to_owned)
+    .collect();
+    crate::attribute::Change {
+        files,
+        tasks: tokens(h, mixed),
+    }
 }

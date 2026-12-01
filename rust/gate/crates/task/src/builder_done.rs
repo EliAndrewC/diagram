@@ -676,7 +676,7 @@ impl Found {
     /// ([`kind_of`], 461 T44); none where no brief names one.
     #[must_use]
     pub fn kind(&self) -> Option<String> {
-        kind_of(&self.p, &self.tree, &self.holder())
+        whole::kind(kind_of(&self.p, &self.tree, &self.holder()), &self.body)
     }
 
     /// The hold as the pool's log names it: the feature, then the tasks.
@@ -838,12 +838,14 @@ impl Found {
         // step 6, `contracts/lane-cli.md`)
         let out = if handed_in.is_some() {
             format!(
-                "builder-done: {} committed as {} (\"{}\"), kept at {}\n{}builder-done: NEXT - the next dispatch (the tree is free now; these tasks' own next builder, a closing half, too: its handout builds on this commit, 461 T09):\n  1. {next}handed in to the lane (make lane for its place)\n",
+                "builder-done: {} committed as {} (\"{}\"), kept at {}\n{}builder-done: NEXT - the next dispatch (the tree is free now; these tasks' own next builder, a closing half, too: its handout builds on this commit, 461 T09):\n  1. {next}{}{}",
                 tree.display(),
                 sha.get(..10).unwrap_or(sha),
                 a.subject,
                 kept.join(", "),
                 freed.stdout,
+                whole::lane_line(handed_in, a.feature, a.tasks),
+                off_staging(&p.clone),
             )
         } else {
             format!(
@@ -972,7 +974,9 @@ pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Foun
 mod answered;
 mod listing;
 mod parts;
+mod whole;
 pub use parts::Part;
+pub use whole::off_staging;
 pub(crate) mod rest;
 pub(crate) use listing::listed;
 
