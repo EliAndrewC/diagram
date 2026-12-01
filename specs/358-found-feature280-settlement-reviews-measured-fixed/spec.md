@@ -27,17 +27,39 @@ Merged at the GM's word, 2026-10-10: "Yes, please." Each measurement predates la
 
 The engine is Rust (features 444, 449); the Python modules the entries name are deleted. Two facts bound this wave:
 
-- The hamlet driver's record lists the stages it runs: `water_frame`, `field`, `seat`, `waterward` (every pool hamlet's
-  `<name>.driver.json`, `stages`). The stages after `waterward` - `homesteads`, `track`, `appurtenances`, and the `ways` and `law`
-  only they use - are parked (`rust/parked/`): nothing compiles or draws them.
+- The hamlet driver's record lists the stages it ran (each pool hamlet's `<name>.driver.json`, `stages`; the records dated
+  2026-11-28, read 2026-12-01): Kuwabata, the polder, ran `water_frame`, `field`, `seat`, `waterward`; Inashiro, Kashikawa,
+  Mizuguchi and Sawada ran `water_frame`, `field`, `sink`, `seat`, `hem` (`rust/phases/src/driver.rs:849-868`,
+  `rust/phases/src/sink.rs`, `rust/phases/src/hem.rs`). Those stages are the live ones, under `rust/phases/src/`. The
+  `homesteads`, `track`, `appurtenances`, `ways` and `law` stages are parked (`rust/parked/src/`): nothing compiles or draws
+  them.
 - A parked stage is not resumed without the GM. The GM, 2026-11-21 (`docs/gm-rulings.md`, "Stop before homesteads, and talk
   first"): *"When you get to the point where you have ported everything else and then we're ready to go back to homesteads, then
   don't actually proceed. Why don't you go ahead and stop, and then we can talk more after everything else is done before you get
   started on that."*
 
 So an item whose behavior lives in a parked stage cannot be re-measured or built on today's engine. The dike ponds and the polder
-ring's corners are drawn by the live `field` stage and the driver today; every other item's behavior lives in a parked stage (the
-session's reading, 2026-12-01), and those items are held (the Held section), with no requirement here.
+ring's corners are drawn by live code today: Kuwabata's record's `ink_classes` hold `fish pond`, `fry pond`, `mulberry dike`,
+`pond canal`, `drainage ditch` and `perimeter dike`, drawn by `rust/phases/src/field/landuse.rs` (the ponds) and
+`rust/phases/src/field/polder.rs` with `rust/phases/src/driver/polder.rs` and `driver/toe.rs` (the ring and its toes). Every
+other item is held (the Held section), with no requirement here, on the evidence below.
+
+**The split's search** (2026-12-01, in this clone): each pool hamlet's `<name>.driver.json`, its `ink_classes` (what the map
+drew), and `grep -rli <term> rust/phases/src rust/parked/src --include=*.rs` for the terms `privy`, `bath`, `kosatsu`,
+`notice`, `board`, `connector`, `dry_exit`, `rejoin`, `carry_on`, `carri`, `bund`, `homestead`, `grove`, `belt`, `windward`,
+`lane`. "No hit" below means no file under `rust/phases/src`; the parked files named are among the hits, not all of them. No
+record's `ink_classes` holds a house, privy, bath, notice board, lane, connector, belt or farm grove.
+
+| Held item | What it needs, not drawn today | Where its code lives |
+|---|---|---|
+| The privy's sun-side share | privies and the houses they are measured from | `privy`: no hit live; parked `rust/parked/src/homesteads/fixtures.rs` and others under `homesteads/` |
+| The bath beside the main door | bath rooms and the houses' work yards | `bath`: no hit live; parked `rust/parked/src/homesteads/fixtures.rs`, `bundle.rs`, `lots.rs` |
+| Sawada's entrance board | the board and the connector it stands on | live, only `rust/phases/src/driver/plan.rs` rolls the knob `kosatsuba_siting` (line 72) and names the board's siting in its knob table; nothing live draws a board. The route from the board's handover is parked `rust/parked/src/law/routes.rs`; `connector`: no hit live, parked `rust/parked/src/ways/track.rs` (`connector`) |
+| The walk ratio | houses and the way graph | `homestead` and `lane` hit live code only as the plan's knobs, the band's homestead ground and the seat's way-out clearances, nothing drawn as a house or a way; the houses are parked `rust/parked/src/homesteads.rs`, the ways `rust/parked/src/ways/` |
+| 359, the grove and the strip | far-row farms, which are homesteads | `grove` hits live code only as the plan's knobs and the band's ground; the farm's grove is parked `rust/parked/src/homesteads/row_seat.rs`, `wood.rs` |
+| 359, the spur's precision | lane points | `carry_on`: no hit in either tree (its port not identified by that name); `bund`, the entry's module, no hit live, parked `rust/parked/src/ways/track.rs`, `route.rs` and others |
+| 360, the tree run | the rejoin of a run across water | `rejoin`: no hit live; parked `rust/parked/src/law/tree.rs` (`rejoined`, line 75) |
+| 362, the connector | the connector's bearing search and the belt it leaves through | `connector` and `dry_exit`: no hit live; parked `rust/parked/src/ways/dry_exit.rs` (`connector_dry_exit`), `ways/through.rs` (`connector_through`), `ways/track.rs`. `belt` and `windward` hit live code only as the seat's room for a belt (`rust/phases/src/seat.rs`), no belt drawn; live `rust/phases/src/seat/exit.rs` finds the seat's dry way out and draws none |
 
 ## User Scenarios & Testing
 
@@ -94,8 +116,10 @@ FR-001, FR-002, FR-004, FR-005, FR-007 to FR-010 and FR-013 are removed at the n
   (the port may already have fixed it). If the bank still runs thin on the long sides and fat at the ends, the water and each row
   loop MUST be the parcel offset inward by the inset (a polygon buffer, the sketch), and the water's share of the parcel
   re-measured and recorded (the sketch's "re-measure the share"; no target is stated, so it is recorded, not judged). "Still runs
-  thin": a side's bank more than `1 ft` (GUESS, a knob) from the inset, the rounded corners excepted - EXCEPTION E2, for
-  `spec-fidelity` to rule on: today's ponds round their corners, where a bank is wider by construction.
+  thin": a side's bank more than `1 ft` (GUESS, a knob) from the inset, each corner's rounding arc excepted - EXCEPTION E2, for
+  `spec-fidelity` to rule on: today's ponds round their corners (`REACH_FT`, the code's GUESS, `rust/phases/src/field/landuse.rs`),
+  where a bank is wider by construction. Only each corner's rounding arc, as drawn, is excepted. Every side's straight run, the
+  ends included, is measured against the inset. A side with no straight run is reported by name, not excepted.
 - **FR-006** (356, two ways meeting where the material changes; the polder ring's corner, live, as Today's engine
   records): its first step MUST re-measure it on today's engine, as filed - on each polder map, every joint where a pond canal or
   ring toe meets the drain trunk: the gap between their ends and between their centerlines, and their widths - the method and date recorded in this spec
@@ -136,7 +160,8 @@ FR-001, FR-002, FR-004, FR-005, FR-007 to FR-010 and FR-013 are removed at the n
 
 ## Exceptions named for `spec-fidelity`
 
-- **E2** (FR-003): the rounded corners excepted from the bank's measure.
+- **E2** (FR-003): each corner's rounding arc, as drawn, excepted from the bank's measure; every side's straight run, the ends
+  included, measured; a side with no straight run reported by name, not excepted (round 1).
 
 The first spec's E1 (an item in a parked stage neither built nor closed) is gone: the session confirmed the GM's 2026-11-21 ruling
 holds those items (2026-12-01), and they are held (the Held section).
@@ -151,7 +176,8 @@ holds those items (2026-12-01), and they are held (the Held section).
 
 ## Held: needs a parked stage (the GM 2026-11-21, docs/gm-rulings.md)
 
-Moved here at the narrowing (2026-12-01): each item below needs a parked stage (the session's reading, 2026-12-01), and the
+Moved here at the narrowing (2026-12-01): each item below needs a parked stage (the evidence and its search, item by item, under
+Today's engine), and the
 GM's ruling of 2026-11-21 ("Stop before homesteads, and talk first", quoted under Today's engine) holds every parked stage until
 the GM and the session talk. Each keeps its entry word for word and has no requirement here; it is lifted only by the GM's
 words.
@@ -262,3 +288,5 @@ the toe's width where they meet, the way the feeder/lateral junctions already re
 builder's corner, which every polder map draws.
 
 ## Review history
+
+- 2026-12-01, round 1: CHANGES REQUIRED, 2 items (live stages and the split's evidence; E2 bounded to rounding arcs), applied.
