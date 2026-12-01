@@ -450,3 +450,20 @@ feature-report: written to specs/451-x/report/phases-2.md\n\
 feature-report: report.md links its 2 parts - commit them with it (make file-staged takes specs/451-x/report.md and specs/451-x/report/ as the session's own)\n"
     );
 }
+
+/// Feature 463 T054: the report asked from a tree of the develop branch layout (`<checkout>/.worktrees/<role>`, a linked worktree
+/// whose `.git` is a file) reads the feature's events from the checkout's common directory, every tree's one log.
+#[test]
+fn a_new_layout_tree_reports_from_the_checkout_s_log() {
+    let d = tree("measure-report-layout");
+    git(
+        &d,
+        "2026-11-01T12:00:00Z",
+        &["worktree", "add", "-q", ".worktrees/coordinator"],
+    );
+    let wt = d.join(".worktrees/coordinator");
+    let e = env(&wt);
+    let (text, dir) = report(&ask(&wt, "901", &e)).ok().unwrap();
+    assert_eq!(dir, wt.join("specs/901-s"));
+    assert!(text.contains("from 16 events"), "{text}");
+}

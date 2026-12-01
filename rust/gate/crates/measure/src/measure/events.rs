@@ -11,7 +11,6 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
-use l7r_shared::guards::event_log_hooks::common_git_dir;
 use l7r_shared::guards::event_log_hooks::read::{from_transcript, read_jsonl, universal};
 use l7r_shared::iso;
 use l7r_shared::log::civil;
@@ -28,7 +27,8 @@ pub type Raised = String;
 
 /// A gap past this is the session left alone, counted apart (`IDLE_CAP_S`).
 pub const IDLE_CAP_S: f64 = 3600.0;
-/// Every clone's checkout, whose event logs the report reads beside this clone's (`feature_report.CLONES`).
+/// Every clone's checkout, whose event logs the report reads beside this clone's (`feature_report.CLONES`). In the develop branch
+/// layout (feature 463) every tree shares the checkout's common directory, read through the root's; a clone still here is read beside it.
 pub const CLONES: &str = "/diagram/.clones";
 
 static NULL: Value = Value::Null;
@@ -381,12 +381,10 @@ pub fn event_logs(root: &Path, name: &str, clones: &Path) -> Vec<PathBuf> {
     let mut seen: Vec<PathBuf> = Vec::new();
     let mut real: Vec<PathBuf> = Vec::new();
     for base in bases {
-        if !base.join(".git").exists() {
+        let Some(common) = common_of(&base) else {
             continue;
-        }
-        let p = common_git_dir(&base)
-            .join("l7r-events")
-            .join(format!("{name}.jsonl"));
+        };
+        let p = common.join("l7r-events").join(format!("{name}.jsonl"));
         let r = std::fs::canonicalize(&p).unwrap_or_else(|_| p.clone());
         if p.is_file() && !real.contains(&r) {
             real.push(r);
@@ -394,6 +392,17 @@ pub fn event_logs(root: &Path, name: &str, clones: &Path) -> Vec<PathBuf> {
         }
     }
     seen
+}
+
+/// The git common directory of the tree whose top is `base`, through the layout resolver (feature 463 T054): `<clone>/.git` today,
+/// the checkout's `.git` for a tree of the develop branch layout, whose `.git` is a FILE naming its git directory. None where `base`
+/// is no tree's top - no `.git` there (an existence test alone, a file or a directory: a directory under `.clones` that is no tree is
+/// skipped, never resolved upward to the checkout's) - or its `.git` names no git directory.
+fn common_of(base: &Path) -> Option<PathBuf> {
+    if !base.join(".git").exists() {
+        return None;
+    }
+    l7r_shared::layout::common_dir(base)
 }
 
 /// The two turn lines: a turn opens at its prompt and closes at its `Stop`.
@@ -429,8 +438,8 @@ pub fn lines_of(root: &Path, clones: &Path, sids: &[String], kinds: &[&str]) -> 
     bases.extend(names(clones).into_iter().map(|n| clones.join(n)));
     let mut seen: std::collections::HashSet<PathBuf> = std::collections::HashSet::new();
     let mut out = Vec::new();
-    for base in bases.iter().filter(|b| b.join(".git").exists()) {
-        let dir = common_git_dir(base).join("l7r-events");
+    for common in bases.iter().filter_map(|b| common_of(b)) {
+        let dir = common.join("l7r-events");
         for name in names(&dir) {
             let p = dir.join(name);
             // a log two clones share (one repository) read once; a name that no longer resolves reads as nothing below

@@ -677,3 +677,58 @@ fn the_told_rows_give_a_rate_beside_unknown_once_there_are_enough() {
         .stdout
         .contains("  sync-with-main blocked=16, escaped=5   escape rate unknown; since the event logs began 25% (20 told)\n"));
 }
+
+/// Feature 463 T054: in the develop branch layout a tree stands at `<checkout>/.worktrees/<role>`, so its parent is no `.clones` and
+/// main's mirror is the checkout that holds the common directory, read through the layout resolver - from the tree's top and from
+/// a directory inside it, with the registry naming the coordinator's tree.
+#[test]
+fn in_the_new_layout_the_feature_numbers_are_main_s_checkout_s() {
+    let dir = scratch("audit-claims-layout");
+    let main = dir.join("diagram");
+    std::fs::create_dir_all(&main).unwrap();
+    git(&main, &["init", "-q"]);
+    git(
+        &main,
+        &[
+            "-c",
+            "user.name=a",
+            "-c",
+            "user.email=a@b",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "x",
+        ],
+    );
+    git(&main, &["worktree", "add", "-q", ".worktrees/coordinator"]);
+    let tree = main.join(".worktrees/coordinator");
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: tree.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&main.join(".git"), &[entry]).unwrap();
+    put(
+        &main,
+        ".specify/feature-numbers.jsonl",
+        "{\"number\": 463, \"slug\": \"develop-branch-layout\"}\n",
+    );
+    put(
+        &tree,
+        ".specify/feature-numbers.jsonl",
+        "{\"number\": 1, \"slug\": \"the-tree-s-own\"}\n",
+    );
+    put(&tree, "rust/x", "");
+    let none = dir.join("none");
+    for at in [tree.clone(), tree.join("rust")] {
+        let said = run(&["claims"], &at, &none);
+        assert!(
+            said.stdout.contains("develop-branch-layout"),
+            "{}",
+            said.stdout
+        );
+        assert!(!said.stdout.contains("the-tree-s-own"), "{}", said.stdout);
+    }
+}

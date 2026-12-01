@@ -331,3 +331,48 @@ fn the_turn_lines_come_from_every_features_log() {
     )];
     assert_eq!(with_turns(&stream, got).len(), 1);
 }
+
+/// Feature 463 T054: the develop branch layout - the root a tree at `<checkout>/.worktrees/<role>`, whose `.git` FILE names
+/// `<checkout>/.git/worktrees/<id>` and its `commondir` the checkout's `.git` - reads the checkout's log, and a session clone still
+/// under `.clones` reads its own beside it, each once; a directory there that is no tree's top is skipped, not resolved upward.
+#[test]
+fn a_new_layout_tree_reads_the_checkout_s_log_and_an_old_clone_s() {
+    let d = repo("measure-events-layout");
+    let common = d.join(".git");
+    let tree = d.join(".worktrees/coordinator");
+    let gd = common.join("worktrees/coordinator");
+    std::fs::create_dir_all(&gd).unwrap();
+    std::fs::create_dir_all(&tree).unwrap();
+    std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
+    let log = |c: &Path| c.join("l7r-events/012-a.jsonl");
+    std::fs::create_dir_all(log(&common).parent().unwrap()).unwrap();
+    std::fs::write(
+        log(&common),
+        "{\"ev\": \"Stop\", \"sid\": \"s\", \"t\": \"2026-12-01T00:00:00Z\"}\n",
+    )
+    .unwrap();
+    let clones = d.join(".clones");
+    let old = clones.join("diagram-backlog/.git");
+    std::fs::create_dir_all(log(&old).parent().unwrap()).unwrap();
+    std::fs::write(
+        log(&old),
+        "{\"ev\": \"Stop\", \"sid\": \"s\", \"t\": \"2026-12-01T00:00:01Z\"}\n",
+    )
+    .unwrap();
+    // a directory under `.clones` whose `.git` names no git directory is skipped, never resolved upward to the checkout's
+    std::fs::create_dir_all(clones.join("not-a-tree")).unwrap();
+    std::fs::write(clones.join("not-a-tree/.git"), "no gitdir line\n").unwrap();
+    assert_eq!(
+        event_logs(&tree, "012-a", &clones),
+        [log(&common), log(&old)]
+    );
+    assert_eq!(
+        event_logs(&tree.join("missing"), "012-a", &clones),
+        [log(&old)]
+    );
+    assert_eq!(
+        turn_lines(&tree, &clones, &["s".to_owned()], ("", "")).len(),
+        2
+    );
+}

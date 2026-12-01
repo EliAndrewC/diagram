@@ -533,22 +533,15 @@ fn guards(dir: &Path, cwd: &Path, clones: &Path, out: &mut Out) -> Result<(), St
     Ok(())
 }
 
-/// The feature numbers claimed, from main's mirror (a clone's grandparent).
+/// The feature numbers claimed, from main's mirror: the layout resolver's main checkout of the tree holding `cwd` (feature 463 T054) -
+/// today a clone's `/.clones/` cut, in the develop branch layout the checkout holding the common directory, where a tree's parent is
+/// `.worktrees` and no `.clones` (the old `rev-parse --show-toplevel` and parent test read the tree's own there). Read from the files,
+/// no git spawned.
 fn claims(cwd: &Path, out: &mut Out) -> Result<(), String> {
-    let top = std::process::Command::new("git")
-        .args(["rev-parse", "--show-toplevel"])
-        .current_dir(cwd)
-        .output()
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
+    // outside a repository the Python's `Path("")`, which pathlib reads as `.` and joins to a relative path under `cwd`
+    let mirror = l7r_shared::layout::Layout::of(cwd)
+        .map(|l| l.main_checkout())
         .unwrap_or_default();
-    // outside a repository git says nothing: `Path("")`, which pathlib reads as `.` and joins to a relative path
-    let root = PathBuf::from(&top);
-    let mirror = match root.parent() {
-        Some(p) if p.file_name().is_some_and(|n| n == ".clones") => {
-            p.parent().map_or(root.clone(), Path::to_path_buf)
-        }
-        _ => root.clone(),
-    };
     let p = mirror.join(".specify").join("feature-numbers.jsonl");
     let mut rows = Vec::new();
     if cwd.join(&p).is_file() {

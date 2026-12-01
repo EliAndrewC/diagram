@@ -6,8 +6,9 @@
 //! was spent actually making the spec kit feature"* - and the post-mortem should take *"a second with a make command"*, not a hand reading
 //! of a transcript. Every feature gets one, however small (FR-009), and no route closes a feature without it.
 //!
-//! THE SOURCES (plan D8). The event log every clone's hooks write (`<git dir>/l7r-events/<feature>.jsonl`, read from every clone under
-//! `/diagram/.clones/` and this one, through the guard's one reader); a session transcript converted to the same events where the hooks did
+//! THE SOURCES (plan D8). The event log every clone's hooks write (`<git common dir>/l7r-events/<feature>.jsonl`, read from every clone
+//! under `/diagram/.clones/` and this tree's, each common directory found by the layout resolver - in the develop branch layout, feature
+//! 463, the checkout's `.git` every tree shares - through the guard's one reader); a session transcript converted to the same events where the hooks did
 //! not run (`--transcript`); the run records' `run-log/` for the gates; the feature's own commits for its diff, its plan reviews and its spec rounds; the
 //! review passes, costed as `make ledger-owed` costs them (`reviews::ledger_passes::passes`, in process since T119, where the Python ran
 //! `l7r-gate reviews ledger-passes`).
@@ -66,7 +67,7 @@ pub struct Ask<'a> {
     pub since: &'a str,
     /// The ISO bounds on the events read.
     pub until: &'a str,
-    /// Every clone's checkout (`/diagram/.clones`).
+    /// Every clone's checkout (`/diagram/.clones`), read beside the root's own common directory (feature 463 T054).
     pub clones: &'a Path,
     /// What the review passes are costed from: the working directory, `$HOME` and the cache switch.
     pub env: &'a Env,
