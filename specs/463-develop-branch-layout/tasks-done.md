@@ -326,6 +326,9 @@
 - [x] T126 checks crate red at staging 257ed0ca4c, not 463's: clippy format_push_string at rust/gate/crates/checks/src/checks/audit_register/measured.rs:132 and :134 (write! in place of push_str(&format!)); cover gaps measured.rs line 25 and audit_register/detect/scripts.rs lines 62, 65, 68, 118, 119 (474 T15's and the scripts detector's code); found by 463 T125's crate-checks
       research: rendering
       verify: DONE. covered by r127, carried as 474 T34 (4801bcdb15, on main): measured.rs on main has no push_str(&format!)
+- [x] T127 The root Makefile's layout-move and layout-restore help text names STEP=trees only; STEP=cutover (463 T118) is built - name it (Makefile, HELD; found by T118)
+      research: rendering
+      verify: DONE. landed: 463 T127: make layout-check, layout-move and layout-restore help name STEP=cutover (T118, T119) and STEP=park (T120) beside STEP=trees; docs/make-targets.html regenerated - landed by the lane, batch lane-104
 - [x] T129 [bugfix] 463 T121's parked-clone refusal (rust/guard/src/guards/clone_sync_hooks.rs parked; keys 14ac47e12b2103b4, 8d5c852aba129ce9) fails message-check (2026-12-02): cut '(463 step 8 - the parked clone's refusal)' and 'so no work lands from it'; with a coordinator named, say 'Work in <tree>, not here.' in place of 'edit <tree>/<file> there'; with none named (FIDELITY), print the registry's path or the command that names the coordinator's tree, not 'the one the main checkout's registry names coordinator'
       research: rendering
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (lane-94), no gate
