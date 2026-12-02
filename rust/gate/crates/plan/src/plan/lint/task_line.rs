@@ -19,8 +19,8 @@ pub(super) const MIN_WORDS: usize = 4;
 /// `(the GM, 2026-11-26: '...')`, and a second quote follows the first after a few words.
 pub(super) const REACH: usize = 80;
 
-/// `task`'s box line of `tasks`.
-fn line_of<'t>(tasks: &'t str, task: &str) -> Option<&'t str> {
+/// `task`'s box line of `tasks` (a plan review's bundle carries it too: `bundle/task_lines.rs`, 474 T16).
+pub(in crate::plan) fn line_of<'t>(tasks: &'t str, task: &str) -> Option<&'t str> {
     tasks.lines().find(|l| {
         ["- [ ] ", "- [x] ", "- [X] "]
             .iter()

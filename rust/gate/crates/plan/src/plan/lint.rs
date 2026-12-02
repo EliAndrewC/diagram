@@ -11,7 +11,7 @@ use super::sections::re;
 
 mod deferral;
 mod perf_line;
-mod task_line;
+pub(super) mod task_line;
 use crate::checks::{figure_pattern, one_shot_pattern};
 
 // The red exit the hint quotes: the template's own (feature 449 T135, one text where this held a copy).
