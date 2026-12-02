@@ -46,3 +46,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T43 The tier runner's resident memory grows with its life: l7r-gate lane --work --tier check read 1.25 GiB RSS at a fresh start and 1.58 median / 1.68 max after hours (3,516 samples 2026-12-01..02), and under the top claude (~0.8 GiB) for the 48 min after its 08:47Z restart; memguard took it both times as the largest process. Find what it holds (rust/gate/crates/lane runner) and drop it between runs, or restart the runner while idle (dev/measurements/2026-12-02/470-t40-mem-peaks/results.md)
       research: rendering
+- [ ] T47 [bugfix] the memory line refuses a measurement's tree like a builder's though a log-reading measurement compiles nothing (2026-12-02: 470 T45's brief refused at 3.32 GiB, under T38's line of 3.31): a KIND=measurement handout whose brief runs no build should pass the line, or take a reserved small share
+      research: rendering
