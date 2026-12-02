@@ -460,10 +460,6 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
         Ok(held) => held,
         Err(refused) => return refused,
     };
-    // a title an open box of the feature already holds word for word (468 T36: 468 T31 and T32 filed again as T33 and T34)
-    if let Some(refused) = duplicate(&d, &args[0], title) {
-        return refused;
-    }
     match file(
         &root,
         &d,
@@ -681,23 +677,6 @@ impl Drop for Unmark<'_, '_> {
     fn drop(&mut self) {
         in_flight::unmark(self.0.root, self.0.d, &self.0.tid);
     }
-}
-
-/// THE SAME FILING TWICE (468 T36): 468 T26's builder filed two tasks, read the `tail -3` of a filing kept on a quick already red -
-/// the red's fix lines - as a refusal, and filed both again word for word as T33 and T34. A title an open box of `d` holds word for word
-/// is refused, nothing written and no id taken, naming that box.
-fn duplicate(d: &Path, number: &str, title: &str) -> Option<Reply> {
-    static OPEN: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[ \] (T[0-9]+[a-z]?) (.*)$"));
-    let tasks = std::fs::read_to_string(d.join("tasks.md")).ok()?;
-    let held = OPEN
-        .captures_iter(&tasks)
-        .map_while(Result::ok)
-        .find(|c| c[2].trim_end() == title)?;
-    Some(reply(
-        String::new(),
-        format!("task-add: refused - nothing written, no id taken: {} already holds this title word for word in {}/tasks.md, so it is filed (468 T36); to file another task, give it a title of its own: make task-add F={number} TITLE=\"...\"\n", &held[1], d.file_name().unwrap_or_default().to_string_lossy()),
-        2,
-    ))
 }
 
 /// The box and the section written: what was printed, the filing and where its text went, or what raised after what was printed.

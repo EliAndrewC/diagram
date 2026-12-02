@@ -1,5 +1,5 @@
 //! 468 T36, RED FIRST: a filing keeps its in-flight mark in the tree's git directory while it runs, for a hand-in to leave its text
-//! out; a title an open box already holds is refused; a filing kept on a quick already red says so last.
+//! out; a filing kept on a quick already red says so last.
 
 use l7r_gate_core::ci::fixtures::put;
 
@@ -40,23 +40,14 @@ fn a_filing_s_mark_names_its_text_while_it_runs_and_is_gone_at_its_end() {
 }
 
 #[test]
-fn a_title_an_open_box_holds_word_for_word_is_refused_naming_it() {
+fn a_title_an_open_box_holds_is_filed_again() {
+    // 468 T41 (lane-73 f120): the duplicate-title refusal T36 added, which no task asked for, is taken out
     let (_dir, root) = quick_repo("in-flight-twice");
     assert_eq!(cli(&root, "the same find").code, 0);
-    let before = std::fs::read(root.join("specs/9001-x/tasks.md")).unwrap();
-    let again = cli(&root, " the same find ");
-    assert_eq!(again.code, 2, "{}", again.stdout);
-    assert!(
-        again
-            .stderr
-            .contains("already holds this title word for word in 9001-x/tasks.md"),
-        "{}",
-        again.stderr
-    );
-    assert_eq!(
-        std::fs::read(root.join("specs/9001-x/tasks.md")).unwrap(),
-        before
-    );
+    let again = cli(&root, "the same find");
+    assert_eq!(again.code, 0, "{}", again.stderr);
+    let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    assert_eq!(tasks.matches(" the same find\n").count(), 2, "{tasks}");
 }
 
 #[test]
