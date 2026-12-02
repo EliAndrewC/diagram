@@ -352,6 +352,10 @@ mod tests {
         let common = t.path().join("clone/.git");
         std::fs::create_dir_all(&common).unwrap();
         let c = common.to_string_lossy().into_owned();
+        // another clone that exists, so the canonical paths are compared and differ
+        let other = t.path().join("other/.git");
+        std::fs::create_dir_all(&other).unwrap();
+        let o = other.to_string_lossy().into_owned();
         // no runner: both reserved whole
         std::fs::create_dir_all(&proc).unwrap();
         assert_eq!(reserve(&proc, &common), 2 * RESERVE_BYTES);
@@ -362,14 +366,7 @@ mod tests {
         process(
             &proc,
             20,
-            &[
-                "/x/l7r-gate",
-                "lane",
-                "--work",
-                "--tier",
-                "check",
-                "/other/.git",
-            ],
+            &["/x/l7r-gate", "lane", "--work", "--tier", "check", &o],
             20,
             9,
         );

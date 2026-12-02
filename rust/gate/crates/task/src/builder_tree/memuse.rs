@@ -78,9 +78,9 @@ pub(super) fn refusal(
         return None;
     }
     logged("line");
-    let lane = mine.map_or_else(String::new, |r| format!("builder-tree: this is the lane's repair {}: an ordinary handout yields to it from {} GiB in use meanwhile, so the room a running compile frees is its (470 T28)\n", r.name(), memuse::gib(yields)));
+    let repair_note = mine.map_or_else(String::new, |r| format!("builder-tree: this is the lane's repair {}: an ordinary handout yields to it from {} GiB in use meanwhile, so the room a running compile frees is its (470 T28)\n", r.name(), memuse::gib(yields)));
     Some(refused(format!(
-        "builder-tree: refused - no tree handed out: memory in use is {} of {} GiB (anon + kernel, {}), past the line of {} of the cap less {} GiB held for the lane gate's and tier's peaks ({} GiB); a builder's compile adds up to 2.54 GiB, and at 9.0 GB in use memguard killed the tier runner (2026-12-02, 470 T25, T38)\nbuilder-tree: wait for a running compile to end and ask again (make sampler shows the reading each sample, `mem_use`)\n{lane}",
+        "builder-tree: refused - no tree handed out: memory in use is {} of {} GiB (anon + kernel, {}), past the line of {} of the cap less {} GiB held for the lane gate's and tier's peaks ({} GiB); a builder's compile adds up to 2.54 GiB, and at 9.0 GB in use memguard killed the tier runner (2026-12-02, 470 T25, T38)\nbuilder-tree: wait for a running compile to end and ask again (make sampler shows the reading each sample, `mem_use`)\n{repair_note}",
         memuse::gib(at.used),
         memuse::gib(at.max),
         whose(&at),

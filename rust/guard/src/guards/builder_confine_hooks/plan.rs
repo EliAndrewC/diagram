@@ -248,10 +248,10 @@ fn operands(words: &[String]) -> Vec<String> {
             if grep && quiet(w) {
                 return Vec::new();
             }
-            let gives = given.contains(&w.as_str()) || short(w, given);
-            pattern_given |= gives;
+            let names_pattern = given.contains(&w.as_str()) || short(w, given);
+            pattern_given |= names_pattern;
             skip = valued.contains(&w.as_str()) || short(w, valued);
-            next_is_pattern = gives && skip;
+            next_is_pattern = names_pattern && skip;
             context |= ["--context", "--after", "--before"]
                 .iter()
                 .any(|o| w.starts_with(o))
