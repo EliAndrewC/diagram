@@ -29,5 +29,3 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
-- [ ] T649 the task crate's other stdout-only git readers after T647 (dones and conflict_kept done by T650, 5b585f2a98): builder_tree/standing.rs worktree list, builder_tree/large.rs config read; and l7r_shared::tool's taken/within_by (flock) and iso.rs date starts, still unretried; observed 2026-12-02, method: grep of git( callers destructuring (_, out) in rust/gate/crates/task/src
-      research: rendering
