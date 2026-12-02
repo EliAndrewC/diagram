@@ -40,3 +40,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T32 make plan-section prints a section by its heading (463's ### Step <n> units, which no task heading opens; T="Step 2" printed 'TStep: no section of its own', 463 T024): 63 of the 88 plan reads 472 T23's first cut refused on 2026-12-01 were 463 builders reading Step sections by Read, sed and grep, 362,241 of 424,430 whole-output bytes (replay, scratch 472-t23/472-t23-replay.py); T23's guard passes those reads (plan.rs served) until this lands, then can refuse them (rust/gate plan-section, Makefile plan-section). Filed by 472 T23; its earlier builder's filing as T27 was never committed
       research: rendering
+- [ ] T33 [bugfix] 472 T23's plan-read refusal (builder_confine_hooks.rs plan_refusal; keys 9dd2b8b0746863f5, fef8a9aa8634d7c9) fails message-check FIDELITY: its PLAN_READ_OK escape omits the reason rule, so a one-word reason is refused again - add 'two words or more' as the escape refusal (956b1499cd0877e5) states it; the T= and F= it prints are the builder's own task and feature, filled at run time, so they stay
+      research: rendering
