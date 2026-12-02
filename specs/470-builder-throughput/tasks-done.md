@@ -49,3 +49,6 @@
 - [x] T24 [bugfix] make builder-brief's scratch prefix names the task alone ('Prefix scratch files t01-'), so two features' same-numbered tasks share scratch files: 471 T01 and 473 T01, briefed side by side on 2026-12-02, wrote into the same t01-*.log (473 T01's builder) - the prefix carries the feature (471-t01-), as a repair's brief already does (464-t169-)
       research: rendering
       verify: DONE. covered by 473 T05 (44c8170792, on main f62f974d71): the brief's scratch prefix names the feature
+- [x] T25 [bugfix] the builder count does not see the shared 10 GB container memory cap: at six builders plus the correctness tier's runner (1.6 GB) the containers reached 9.3 GB in use and laptop memguard killed the tier runner (2026-12-01 20:40 local, 2026-12-02 ~01:40Z), halting promotion; the session set builders=3 by hand. The pool's handout reads the cgroup's anon memory (not memory.current, which counts reclaimable page cache: the session misread 10 GB of mostly cache as pressure earlier the same night) and holds a handout above a threshold, as 463 T108 does for process slots
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
