@@ -228,3 +228,59 @@ fn a_row_splits_out_the_measurements_and_books_its_hours_hand_ins_waits_and_larg
     let out = report(&env, &[]);
     assert!(out.contains("\n     2 |    2 |      13 | 0.04 | "), "{out}");
 }
+
+/// 471 T09: a row a count of pool trees AT WORK - a build, test, lint or cover span over the sample - beside the rows by trees held.
+#[test]
+fn a_row_for_each_count_of_trees_at_work() {
+    let (dir, env) = world("at-work");
+    let held = ["461 T1", "461 T2"];
+    let text: Vec<String> = (0..6_u64)
+        .map(|i| held_row(i * 10, 2.0, &held, None))
+        .collect();
+    put(&env.samples(), &(text.join("\n") + "\n"));
+    let tree = |n: &str| dir.join(n).to_string_lossy().into_owned();
+    let brief = |n: &str, d: &str| {
+        json!({"utc": "2026-11-26T11:59:00Z", "event": "brief", "tree": tree(n), "detail": d, "kind": "fix"}).to_string()
+    };
+    put(
+        &env.common.join("builder-pool.log"),
+        &format!("{}\n{}\n", brief("b1", "461 T1"), brief("b2", "461 T2")),
+    );
+    let span = |clone: &str, step: &str, (t0, t1): (&str, &str)| {
+        json!({"ev": "Phase", "src": "rust", "step": step, "t0": format!("2026-11-26T12:00:{t0}.000Z"),
+            "t1": format!("2026-11-26T12:00:{t1}.000Z"), "clone": tree(clone)})
+        .to_string()
+    };
+    // b1 builds over the samples at 10 and 20 s, b2 runs a cover pass over 20 s; the gate's own tool build, a slot wait and the
+    // clone's own build (no pool tree) are no work
+    let lines = [
+        span("b1", "build", ("05", "25")),
+        span("b2", "cover-run", ("15", "25")),
+        span("b1", "tool-build", ("28", "45")),
+        span("b2", "slot-wait", ("28", "45")),
+        span("diagram-backlog", "build", ("28", "55")),
+    ];
+    put(
+        &env.common.join("l7r-events/461-a.jsonl"),
+        &(lines.join("\n") + "\n"),
+    );
+    let out = report(&env, &[]);
+    let got: Vec<&str> = out.lines().collect();
+    let at = got
+        .iter()
+        .position(|l| l.starts_with("  work |    - | samples |"))
+        .unwrap_or_else(|| panic!("{out}"));
+    let firsts: Vec<&str> = got[at + 1..at + 4].iter().map(|l| &l[..25]).collect();
+    assert_eq!(
+        firsts,
+        [
+            "     0 |    - |       4 |",
+            "     1 |    - |       1 |",
+            "     2 |    - |       1 |"
+        ]
+    );
+    assert!(got[at - 1]
+        .starts_with("  at work = the pool trees with a build, test, lint or cover Phase span"));
+    // the held rows stand as they were: one row, six samples at two held
+    assert!(got[3].starts_with("     2 |    2 |       6 |"), "{out}");
+}

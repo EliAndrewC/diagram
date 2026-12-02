@@ -51,12 +51,14 @@ fn a_sampler_on_a_versioned_tools_build_runs_the_next_build_the_good_link_names(
 #[test]
 fn a_start_replaces_a_running_sampler_whose_program_was_deleted() {
     let (dir, mut env) = real("stale-start");
-    // a stand-in that names itself, then runs a copy of `sleep` that is deleted under it
+    // a stand-in that names itself, then runs a copy of `sleep` that is deleted under it. The copy is made by `cp` inside the
+    // stand-in, never by this test process: a file this process holds open for writing is inherited by whatever child a parallel
+    // test forks in that moment, and the stand-in's exec of it then fails `Text file busy` (ETXTBSY) - the stand-in exits, its
+    // pid file names a zombie and the first start reads not written (r134: 3 of 53 full runs of the crate under load)
     let copy = dir.join("old/sleep");
     std::fs::create_dir_all(copy.parent().unwrap()).unwrap();
-    std::fs::copy("/bin/sleep", &copy).unwrap();
     let script =
-        "p=$1; set -- $(sed 's/.*) //' /proc/$$/stat); echo \"$$ ${20}\" > \"$0\"; exec \"$p\" 60";
+        "p=$1; cp /bin/sleep \"$p\"; set -- $(sed 's/.*) //' /proc/$$/stat); echo \"$$ ${20}\" > \"$0\"; exec \"$p\" 60";
     let pidfile = env.common.join(PID).to_string_lossy().into_owned();
     let old_worker = std::mem::replace(
         &mut env.worker,
