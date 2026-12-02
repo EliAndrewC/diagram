@@ -1,0 +1,14 @@
+==854020== Callgrind, a call-graph generating cache profiler
+==854020== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==854020== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info
+==854020== Command: /home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate measure task-time --root . --since 2026-11-27T02:00Z --until 2026-11-27T05:00Z --back 6h
+==854020== 
+==854020== For interactive control, run 'callgrind_control -h'.
+==854020== brk segment overflow in thread #1: can't grow to 0x6aa8000
+==854020== (see section Limitations in user manual)
+==854020== NOTE: further instances of this message will not be shown
+==854020== 
+==854020== Events    : Ir
+==854020== Collected : 53151018376
+==854020== 
+==854020== I   refs:      53,151,018,376
