@@ -1,6 +1,6 @@
 //! The boxes a re-applied change filed again, dropped (464 T134): by id and words, the lines under each with it.
 
-use super::{added, dropped, task};
+use super::{added, dropped, task, withdrawn};
 
 #[test]
 fn a_box_s_id_and_words_are_read_and_anything_else_is_no_box() {
@@ -53,4 +53,25 @@ fn an_added_box_the_base_holds_only_in_its_archive_is_dropped() {
     // a box the change itself ticked and archived is no second line
     let (kept, ids) = dropped("- [ ] T1 one\n", "", done, &[]);
     assert_eq!((kept.as_str(), ids.len()), ("", 0));
+}
+
+#[test]
+fn a_withdrawal_and_its_open_copy_stand_once_withdrawn_whichever_side_added_which() {
+    // 468 T70: the base's withdrawal, an open copy added - the copy goes
+    let gone = "- [x] T1 one Withdrawn 2026-12-02: a duplicate\n  r\n";
+    let merged = format!("{gone}- [ ] T1 one\n  r\n");
+    assert_eq!(
+        dropped(gone, &merged, "", &[3, 4]),
+        (gone.to_owned(), vec!["T1".to_owned()])
+    );
+    // the base's open box, a withdrawal added: the open box goes with its lines, whichever of the two `  r` git called added
+    let open = "- [ ] T1 one\n  r\n";
+    let merged = format!("{open}{gone}");
+    let want = (gone.to_owned(), vec!["T1".to_owned()]);
+    for at in [[3, 4], [2, 3]] {
+        let got = dropped(open, &merged, "", &at);
+        assert_eq!(got, want, "{at:?}");
+    }
+    // another task's words with ` Withdrawn` in them are not this one's
+    assert!(!withdrawn("one Withdrawnish", "one") && withdrawn("one Withdrawn x", "one"));
 }

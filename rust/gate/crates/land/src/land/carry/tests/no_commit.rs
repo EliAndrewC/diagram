@@ -693,3 +693,88 @@ fn a_re_applied_change_revives_no_box_the_base_archived() {
     let text = git(&root, &["show", &format!("HEAD:{R105_TASKS}")]);
     assert_eq!(boxed(&text, "T641"), 0, "{text}");
 }
+
+/// 468 T70's sides, from 470 T35's hand-in (2026-12-02): the builder's tree stood at develop, before 468 T67 was filed, and built on
+/// 468 T66's diff applied uncommitted, so its commit FILES T67's open box and plan stub; staging meanwhile withdrew T67 (its box
+/// ticked `Withdrawn ...`, its stub removed) and filed T68. `withdrawn_here` says which side holds the withdrawal: staging's (the
+/// case seen), or the applied commit's (the other way round, staging's T67 open). The builder's commit's sha.
+fn withdrawn(
+    tag: &str,
+    withdrawn_here: bool,
+) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf, String) {
+    use l7r_gate_plan::plan::template::stubs;
+    let (dir, root, builder) = trees(tag);
+    let plan_md = R70_TASKS.replace("tasks.md", "plan.md");
+    let (parent, plan) = (boxes(&["66"], &[]), "# Plan\n\n".to_owned());
+    commit(
+        &root,
+        "the parent",
+        &[(R70_TASKS, &parent), (&plan_md, &plan)],
+    );
+    git(&builder, &["merge", "-q", "--ff-only", "main"]);
+    let open = format!("{parent}- [ ] T67 a task\n      research: rendering\n");
+    let gone = format!("{parent}- [x] T67 a task Withdrawn 2026-12-02: covered by r135\n      research: rendering\n");
+    let filed = format!("{plan}{}", stubs("T67")[1]);
+    let (theirs, ours) = if withdrawn_here {
+        (&open, &gone)
+    } else {
+        (&gone, &open)
+    };
+    let (their_plan, our_plan) = if withdrawn_here {
+        (&filed, &plan)
+    } else {
+        (&plan, &filed)
+    };
+    commit(
+        &builder,
+        "470 T35: built on 468 T66's diff",
+        &[
+            (R70_TASKS, theirs),
+            (&plan_md, their_plan),
+            ("rust/held.rs", "fn held() {}\n"),
+        ],
+    );
+    let ours = format!("{ours}- [ ] T68 the open units\n      research: rendering\n");
+    let our_plan = format!("{our_plan}{}", stubs("T68")[1]);
+    commit(
+        &root,
+        "staging's tip",
+        &[(R70_TASKS, &ours), (&plan_md, &our_plan)],
+    );
+    let sha = head(&builder);
+    (dir, root, sha)
+}
+
+#[test]
+fn a_withdrawn_box_is_never_revived_by_the_other_side_s_open_copy() {
+    // RED FIRST (468 T70): 470 T35's hand-in re-added 468 T67's open box and its plan stub beside staging's withdrawal - the
+    // withdrawn box's words are the open one's with ` Withdrawn ...` appended, so taken::again read them as another task
+    for (n, withdrawn_here) in [true, false].into_iter().enumerate() {
+        for form in ["apply", "carry"] {
+            let (_dir, root, sha) = withdrawn(&format!("{form}-t70-{n}"), withdrawn_here);
+            let root = &root;
+            let plan_md = R70_TASKS.replace("tasks.md", "plan.md");
+            let (text, plan) = if form == "apply" {
+                let applied = apply(root, &sha, false);
+                let verified = matches!(applied, Ok(Applied::Verified { .. }));
+                assert!(verified, "{applied:?}");
+                let read = |p: &str| std::fs::read_to_string(root.join(p)).unwrap();
+                (read(R70_TASKS), read(&plan_md))
+            } else {
+                let said = cli(&[String::new(), sha.clone()], root);
+                assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+                let show = |p: &str| git(root, &["show", &format!("HEAD:{p}")]);
+                (show(R70_TASKS), show(&plan_md))
+            };
+            let why = format!("{form} withdrawn_here={withdrawn_here}:\n{text}\n{plan}");
+            assert_eq!(boxed(&text, "T67"), 1, "{why}");
+            has(
+                &text,
+                "- [x] T67 a task Withdrawn 2026-12-02: covered by r135\n      research: rendering",
+            );
+            assert_eq!((boxed(&text, "T66"), boxed(&text, "T68")), (1, 1), "{why}");
+            assert!(!plan.contains("### T67"), "{why}");
+            assert!(plan.contains("### T68 ("), "{why}");
+        }
+    }
+}

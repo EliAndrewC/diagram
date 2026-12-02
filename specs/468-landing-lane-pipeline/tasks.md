@@ -22,3 +22,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T71 [blocking] finish the open units r136 left (lane-88 superseded mid-work, 2026-12-02; carried as 4aa75f4ea8): task builder_queue.rs coverage (not started), the measure sampler coverage at report.rs:388, beside.rs:142 and tests.rs:272 (mended, unconfirmed), and a lint and coverage re-run of land, lane, task, arbiter, core, rust/guard and rust/guard/shared, guard plan.rs's coverage among them
       research: rendering
+- [ ] T72 [bugfix] the pulls-of-main tasks driver (rust/gate/crates/land/src/land/carry/pull_tasks.rs, keep_both) keeps an open box and its withdrawal both where each side added one in one hunk - 468 T70 fixed taken::again, which the carry and hand-in run, not the driver; found 2026-12-02 reading T70's paths, no instance seen
+      research: rendering

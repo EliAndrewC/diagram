@@ -9,6 +9,12 @@
 //! (develop's snapshot 8ec3d29d88, lines 26 and 30), caught only by the landing gate's spec-lint. 461 T240's merge driver runs on
 //! the pulls of main alone, so no merge rule saw it.
 //!
+//! A WITHDRAWN BOX STAYS WITHDRAWN (468 T70): a box's words and the same words with `make task-withdraw`'s ` Withdrawn <date>: <why>`
+//! appended are one task, and of the two the withdrawal stands - an open copy the pick added beside HEAD's withdrawal is dropped, and
+//! HEAD's open box beside a withdrawal the pick added gives way to it, with the lines under it; the task's unfilled plan stub goes too
+//! wherever its box ends ticked ([`unstubbed`]). WHY: 470 T35's tree stood at develop and built on 468 T66's diff, which filed T67;
+//! its hand-in onto staging, where T67 had been withdrawn, re-added the open box and its 29-line stub, put back by hand.
+//!
 //! A box under an id HEAD holds with OTHER words is another task, not this one again: kept, for spec-lint's duplicate-id check to
 //! name (464 T131) - dropping it would lose a task silently. A box the change ticked is no second line: the id's count does not grow.
 //!
@@ -21,6 +27,7 @@
 use std::collections::HashMap;
 use std::path::Path;
 
+use l7r_gate_plan::plan::template::without_stub;
 use l7r_shared::speckit::archive;
 use l7r_shared::speckit::tasks::{done_text, joined, DONE};
 
@@ -81,26 +88,61 @@ fn dropped(base: &str, merged: &str, done: &str, added: &[usize]) -> (String, Ve
             (all.len() > was).then(|| (*id, all.len() - was))
         })
         .collect();
+    let lines: Vec<&str> = merged.split_inclusive('\n').collect();
+    let fresh = |n: usize| added.contains(&(n + 1));
+    // a withdrawal the apply added of a box the base holds open (468 T70, the other way round): the base's open box goes
+    let mut stale: Vec<(&str, &str)> = Vec::new();
+    for (n, line) in lines.iter().enumerate() {
+        let Some((id, words)) = task(line).filter(|_| fresh(n) && !line.starts_with("- [ ] "))
+        else {
+            continue;
+        };
+        let open = held
+            .get(id)
+            .and_then(|was| was.iter().find(|o| withdrawn(words, o)));
+        if let (Some(open), Some(left)) = (open, extra.get_mut(id).filter(|left| **left > 0)) {
+            *left -= 1;
+            stale.push((id, open));
+        }
+    }
     let (mut out, mut ids) = (String::new(), Vec::new());
-    let mut dropping = false;
-    for (n, line) in merged.split_inclusive('\n').enumerate() {
-        let fresh = added.contains(&(n + 1));
+    // Some(true): an added box's added lines go with it; Some(false): the base's open box's lines, whichever side git gave them
+    let mut dropping: Option<bool> = None;
+    for (n, line) in lines.iter().enumerate() {
         let under = line.starts_with([' ', '\t']) && !line.trim().is_empty();
-        dropping &= fresh && under;
-        if let Some((id, words)) = task(line).filter(|_| fresh) {
-            let left = extra.get_mut(id).filter(|left| **left > 0);
-            if let Some(left) = left.filter(|_| held[id].contains(&words)) {
+        if !under || (dropping == Some(true) && !fresh(n)) {
+            dropping = None;
+        }
+        if let Some((id, words)) = task(line) {
+            let at = stale.iter().position(|s| *s == (id, words));
+            if let Some(at) = at.filter(|_| line.starts_with("- [ ] ") && !fresh(n)) {
+                stale.remove(at);
+                dropping = Some(false);
+                ids.push(id.to_owned());
+                continue;
+            }
+            // the base holds the id with these words, or withdrawn from them (468 T70): `make task-withdraw` appends to the line
+            let same = |was: &&str| *was == words || withdrawn(was, words);
+            let left = extra.get_mut(id).filter(|left| **left > 0 && fresh(n));
+            if let Some(left) = left.filter(|_| held[id].iter().any(|was| same(&was))) {
                 *left -= 1;
-                dropping = true;
+                dropping = Some(true);
                 ids.push(id.to_owned());
                 continue;
             }
         }
-        if !dropping {
+        if dropping.is_none() {
             out.push_str(line);
         }
     }
     (out, ids)
+}
+
+/// Are `words` a box's `open` words withdrawn - `make task-withdraw`'s ` Withdrawn <date>: <why>` appended to them?
+fn withdrawn(words: &str, open: &str) -> bool {
+    words
+        .strip_prefix(open)
+        .is_some_and(|rest| rest.starts_with(" Withdrawn "))
 }
 
 /// Each `specs/*/tasks.md` `sha` changes, in `root`'s working tree, without the boxes the apply filed again (the module's doc),
@@ -154,14 +196,53 @@ pub(super) fn again(root: &Path, sha: &str) -> Result<Vec<String>, String> {
         if ids.is_empty() {
             continue;
         }
-        std::fs::write(root.join(path), kept).map_err(super::super::io)?;
+        std::fs::write(root.join(path), &kept).map_err(super::super::io)?;
         git(root, &["add", "--", path])?;
         said.push(format!(
             "{path} (a task line the base holds, dropped: {})",
             ids.join(", ")
         ));
+        said.extend(unstubbed(root, dir, &joined(&kept, &done), &ids)?);
     }
     Ok(said)
+}
+
+/// `dir`'s plan.md in `root`'s working tree without the unfilled stub of each of `ids` whose box in `boxes` (the tasks and their
+/// archive) is ticked, staged; the file so changed with the ids, or nothing (468 T70). WHY: a withdrawal removes its task's stub and a
+/// tick never leaves one unfilled, so a stub standing beside a closed box is the other side's older copy - 470 T35's hand-in re-added
+/// 468 T67's 29-line stub beside staging's withdrawal. A section filled in is a decision, left for the plan review to name.
+fn unstubbed(
+    root: &Path,
+    dir: &str,
+    boxes: &str,
+    ids: &[String],
+) -> Result<Option<String>, String> {
+    let plan_md = format!("{dir}plan.md");
+    let Ok(mut plan) = std::fs::read_to_string(root.join(&plan_md)) else {
+        return Ok(None);
+    };
+    let mut gone = Vec::new();
+    for id in ids {
+        let closed = ["- [x] ", "- [X] "]
+            .iter()
+            .any(|b| boxes.lines().any(|l| l.starts_with(&format!("{b}{id} "))));
+        if !closed || gone.contains(id) {
+            continue;
+        }
+        if let Ok(Some(left)) = without_stub(&plan, id) {
+            plan = left;
+            gone.push(id.clone());
+        }
+    }
+    if gone.is_empty() {
+        return Ok(None);
+    }
+    std::fs::write(root.join(&plan_md), plan).map_err(super::super::io)?;
+    git(root, &["add", "--", &plan_md])?;
+    Ok(Some(format!(
+        "{plan_md} (a closed task's stub, dropped: {})",
+        gone.join(", ")
+    )))
 }
 
 /// THE COMMIT FORM'S CLEAN PICK (464 T137): `sha` picked onto `root`'s HEAD uncommitted, the boxes it filed again dropped
