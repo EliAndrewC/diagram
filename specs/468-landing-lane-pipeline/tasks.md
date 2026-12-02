@@ -36,3 +36,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T62 [bugfix] a superseded batch's fix-up repair stays live after its commit is carried: r124 (lane-78, superseded; 02c17b77dc carried by 463 T125 as d843609b5f, ticked 18013cc957) still names refs/l7r/done/463-T115 and 468-T55, and make repair-moot refuses it ('a batch's fix-up - its hand-in answers it, or make lane-end ends its batch') though lane-78 already ended superseded; a carry of a fix-up commit (make carry) should close its repair, and repair-moot should accept a fix-up whose batch has ended
       research: rendering
+- [ ] T63 make builder-done's done-commit listing says a fix-up whose batch ended 'waits on its batch, which carries it': at 468 T62's hand-in it listed refs/l7r/done/463-T115 and 468-T55 at 02c17b77dc (r124) so though lane-78 ended superseded at 04:17Z - name it closable by make repair-moot R=r124 instead (rust/gate/crates/task/src/builder_done.rs, land::ended_fixup::batch_ended)
+      research: rendering
