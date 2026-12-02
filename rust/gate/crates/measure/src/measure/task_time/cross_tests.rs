@@ -141,10 +141,15 @@ fn pool() -> String {
 
 /// The fixture's clone, event log, pool log and transcripts under a scratch directory `name`, returned.
 fn fixture(name: &str) -> l7r_shared::tempdir::TempDir {
+    fixture_with(name, &[])
+}
+
+/// [`fixture`] with `extra` lines added to its event log.
+fn fixture_with(name: &str, extra: &[Value]) -> l7r_shared::tempdir::TempDir {
     let d = crate::checks::scratch(name);
     let git = d.join("root/.git");
     std::fs::create_dir_all(git.join("l7r-events")).unwrap();
-    let text = lines().iter().fold(String::new(), |mut t, v| {
+    let text = lines().iter().chain(extra).fold(String::new(), |mut t, v| {
         let _ = writeln!(t, "{v}");
         t
     });
@@ -263,6 +268,9 @@ fn a_task_s_wait_on_a_landing_names_each_source() {
             "a free pool tree not handed out while a landing ran: 3.0 min",
             // the refused handout at 02:30, to T1's next handout at 04:30
             "a handout refused while its task's done commit was not carried: 2.0 min (1 refused)",
+            // no soft-cap window in the fixture (471 T20)
+            "inside a soft-cap window (a main session's soft cap's stop to its raise - the cap held the handouts, not the landing; 471 \
+             T20): 0.0 min.",
             "Not in the records:",
         ],
     );
@@ -285,4 +293,30 @@ fn the_figure_is_read_in_process_for_each_piece() {
     assert!(super::waited(&root, &[], 48.0, (&dirs.0, &dirs.1))
         .unwrap()
         .is_empty());
+}
+
+/// 471 T20: the seconds inside a soft-cap window (471 T15, `book/capped.rs`) are cut out of both sources - the cap held the handouts,
+/// not the landing. The session's stop at 03:00 (cap 70) to its raise at 03:30 (cap 80): pa and pc free 03:00 to 03:30 during the
+/// landing, 1.0 min of tree-minutes, and the refused handout's 0.5 min there, are cut; the 3.5 min figure reads 2.5.
+#[test]
+fn the_seconds_inside_a_soft_cap_window_are_cut_out_of_both_sources() {
+    let cap = |t: &str, step: &str, n: u32| json!({"t": at(t), "sid": "s", "ev": "Phase", "src": "soft-cap", "step": step, "t0": at(t), "t1": at(t), "cap": n, "account": "u1"});
+    let dir = fixture_with(
+        "task-time-cross-capped",
+        &[cap("03:00", "stop", 70), cap("03:30", "cap", 80)],
+    );
+    let (root, dirs) = (dir.join("root"), (dir.join("home"), dir.join("clones")));
+    let stamp = |m: &str| ts(&at(m)).unwrap();
+    let got = super::waited(
+        &root,
+        &[(stamp("00:00"), stamp("05:30"))],
+        48.0,
+        (&dirs.0, &dirs.1),
+    )
+    .unwrap();
+    let c = &got[0];
+    let near = |a: f64, b: f64| (a - b).abs() < 1e-6;
+    let ok = near(c.both, 150.0) && near(c.idle, 120.0) && near(c.refused, 90.0);
+    assert!(ok && near(c.capped, 60.0), "{c:?}");
+    assert_eq!(c.n_refused, 1);
 }

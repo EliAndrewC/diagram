@@ -25,6 +25,8 @@ pub(super) struct Gathered {
     pub(super) lanes: Vec<book::lane::LaneRun>,
     /// The builder places where no handout line names a count: `L7R_BUILDERS`, else the clone's recorded count (461 T161).
     pub(super) cap: usize,
+    /// The soft cap's windows, `(from, to)`, any session's (471 T15's `book::capped::windows`): cut out of the cross-blocking (471 T20).
+    pub(super) caps: Vec<(f64, f64)>,
 }
 
 /// The reading [`Gathered`] names, over the window from `since` to `until`, `back_h` hours read before it.
@@ -63,6 +65,10 @@ pub(super) fn gather(
     let takes = tiers::takes_in(&pools);
     let carried = tiers::carries(&runs, &subs.commands, &takes);
     let batches = tiers::batches((&got.stream, &got.aside), &runs, &subs.commands, &carried)?;
+    let caps = book::capped::windows(&got.stream)?
+        .into_iter()
+        .map(|(_, a, b)| (a, b))
+        .collect();
     Ok(Gathered {
         got,
         pools,
@@ -75,6 +81,7 @@ pub(super) fn gather(
         batches,
         lanes,
         cap: cross::cap_of(std::env::var("L7R_BUILDERS").ok().as_deref(), Some(root)),
+        caps,
     })
 }
 
@@ -91,7 +98,13 @@ pub(super) fn waited_in(g: &Gathered, window: (f64, f64)) -> cross::Cross {
     };
     let refused = cross::refusals(&records, window.1);
     let logged = cross::places_in(&g.pools);
-    cross::measure_at(&g.holds, &g.batches, &refused, window, (g.cap, &logged))
+    cross::measure_at(
+        &g.holds,
+        &g.batches,
+        (&refused, &g.caps),
+        window,
+        (g.cap, &logged),
+    )
 }
 
 /// The cross-blocking figure of each of `pieces` (464 T14, for `make tier-counts`): what `make task-time SINCE=<from> UNTIL=<to>`

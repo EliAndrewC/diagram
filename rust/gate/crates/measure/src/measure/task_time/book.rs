@@ -869,7 +869,7 @@ pub fn book(w: &World) -> Result<Ledger, Raised> {
     Ok(l)
 }
 
-mod capped;
+pub(super) mod capped;
 mod cats;
 mod clue;
 mod gates;

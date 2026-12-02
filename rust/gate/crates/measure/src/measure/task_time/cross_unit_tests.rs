@@ -159,7 +159,13 @@ fn the_places_each_second_are_the_count_the_latest_handout_line_names() {
         hold("d", -10.0, 0.0),
     ];
     let at = [(10.0, 3), (50.0, 4)];
-    let c = measure_at(&holds, &[landing(0.0, 100.0)], &[], (0.0, 100.0), (4, &at));
+    let c = measure_at(
+        &holds,
+        &[landing(0.0, 100.0)],
+        (&[], &[]),
+        (0.0, 100.0),
+        (4, &at),
+    );
     assert!((c.idle - 60.0).abs() < 1e-9, "{c:?}");
     assert_eq!(
         c.ran,

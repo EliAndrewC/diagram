@@ -28,6 +28,10 @@
 //!
 //! Counted once a second, the larger of the two there (a refused closing half and the tree it would take are one wait).
 //!
+//! NOT INSIDE A SOFT-CAP WINDOW (471 T20): a second inside any main session's soft-cap window (471 T15, `book/capped.rs`, from its stop
+//! to its raise) counts in neither source - the cap held the handouts, not the landing - and what the figure would have counted
+//! there is said apart ([`Cross::capped`]). Any session's window, since the pool is the clone's and the cap the account's.
+//!
 //! NOT IN THE RECORDS, said on the report's line: whether the queue held a READY entry while a tree stood free (its states are computed
 //! when asked and never logged, so the first source is an upper bound: a free tree is taken to have had work waiting); a
 //! refusal's reason (only the transcript's tool result says it); a builder's resume held by a gate (no record ties a message's
@@ -69,6 +73,8 @@ pub struct Cross {
     pub ran: Vec<(usize, bool, f64)>,
     /// Pool trees held, each second once a tree: the window's tree-seconds (451 T532).
     pub held: f64,
+    /// What [`Cross::both`] would have counted inside a soft-cap window, cut out of it (471 T20).
+    pub capped: f64,
 }
 
 impl Cross {
@@ -79,6 +85,7 @@ impl Cross {
         self.refused += other.refused;
         self.n_refused += other.n_refused;
         self.held += other.held;
+        self.capped += other.capped;
         for &(n, logged, secs) in &other.ran {
             self.count(n, logged, secs);
         }
@@ -282,16 +289,16 @@ pub fn measure(
     window: (f64, f64),
     cap: usize,
 ) -> Cross {
-    measure_at(holds, batches, refused, window, (cap, &[]))
+    measure_at(holds, batches, (refused, &[]), window, (cap, &[]))
 }
 
 /// The figure over the window `(lo, hi)`, the builder places each second the count of the latest of `logged` ([`places_in`]) at or
-/// before it, else `cap` (461 T189).
+/// before it, else `cap` (461 T189); a second inside one of `capped`, the soft cap's windows, counted in neither source (471 T20).
 #[must_use]
 pub fn measure_at(
     holds: &[Hold],
     batches: &[Batch],
-    refused: &[(f64, f64)],
+    (refused, capped): (&[(f64, f64)], &[(f64, f64)]),
     (lo, hi): (f64, f64),
     (cap, logged): (usize, &[(f64, usize)]),
 ) -> Cross {
@@ -301,7 +308,7 @@ pub fn measure_at(
         .flat_map(|b| b.attempts.iter().map(|a| (a.t0, a.t1)))
         .collect();
     let mut cuts: Vec<f64> = vec![lo, hi];
-    for (x, y) in free.iter().chain(&landings).chain(refused) {
+    for (x, y) in free.iter().chain(&landings).chain(refused).chain(capped) {
         cuts.extend([*x, *y]);
     }
     cuts.extend(holds.iter().flat_map(|h| [h.from, h.until]));
@@ -334,9 +341,13 @@ pub fn measure_at(
         let refusing = inside(refused, mid);
         #[expect(clippy::cast_precision_loss, reason = "a count of trees or tasks")]
         let (trees, tasks, most) = (idle as f64, refusing as f64, idle.max(refusing) as f64);
-        out.idle += trees * span;
-        out.refused += tasks * span;
-        out.both += most * span;
+        if inside(capped, mid) > 0 {
+            out.capped += most * span;
+        } else {
+            out.idle += trees * span;
+            out.refused += tasks * span;
+            out.both += most * span;
+        }
         #[expect(clippy::cast_precision_loss, reason = "a count of trees")]
         let trees = held as f64;
         out.held += trees * span;
@@ -363,7 +374,8 @@ pub fn said(c: &Cross) -> String {
          {} - each second the count the pool's latest handout line names, before any names one `L7R_BUILDERS` or the pool's settled \
          count, {}, said unlogged; the pool's log `builder-pool.log` and the event log); a handout refused while its task's done commit was not \
          carried: {} min ({} refused) (a main session's failed `make builder-tree` or `make builder-brief` whose task has a `done` \
-         row in the pool's log and no carry since, to its next handout or carry). Not in the records: whether the queue held a READY \
+         row in the pool's log and no carry since, to its next handout or carry). Cut out of both, inside a soft-cap window (a main \
+         session's soft cap's stop to its raise - the cap held the handouts, not the landing; 471 T20): {} min. Not in the records: whether the queue held a READY \
          entry while a tree stood free (its states are never logged, so the first source is an upper bound: a free tree is taken to \
          have had work waiting); a refusal's reason (only the transcript's tool result says it); a builder's resume held by a \
          gate; and a builder's wait on a build slot a gate held, booked on the tasks' side already as `waiting on a build slot`, so \
@@ -373,7 +385,8 @@ pub fn said(c: &Cross) -> String {
         ran_said(&c.ran),
         c.cap,
         m(c.refused),
-        c.n_refused
+        c.n_refused,
+        m(c.capped)
     )
 }
 

@@ -15,14 +15,14 @@ use super::super::{is_gm, SOFT_CAP};
 use super::{is_tier, Seg, What};
 
 /// One session's window: `(sid, from, to)`.
-pub(super) type Window = (String, f64, f64);
+pub(in super::super) type Window = (String, f64, f64);
 
 /// Each stop's window, from the stream's soft-cap lines (the module's doc).
 ///
 /// # Errors
 ///
 /// A line's time the reader cannot read.
-pub(super) fn windows(stream: &[Event]) -> Result<Vec<Window>, Raised> {
+pub(in super::super) fn windows(stream: &[Event]) -> Result<Vec<Window>, Raised> {
     let lines: Vec<&Event> = stream
         .iter()
         .filter(|e| is(e, "ev", "Phase") && is(e, "src", "soft-cap"))
