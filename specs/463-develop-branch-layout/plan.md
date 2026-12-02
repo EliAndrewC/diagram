@@ -504,8 +504,8 @@ built from `develop` within minutes (464 T62).
 
 ### Step 6 - the migration's command, on a scratch world (D6, D7) (seven units: M1, M2 and M3, split at the session's ruling of 2026-12-02)
 
-- **Precondition**: step 5 landed. Observed 2026-12-02 (the session's check, its dispatch, and the drafter's re-check the same
-  hour, ~03:10Z; method: `git merge-base --is-ancestor` on `origin/main` as fetched, and `tasks-done.md`'s boxes): E1a's commit
+- **Precondition**: step 5 landed. Observed 2026-12-02 (the session's check, its dispatch, and the drafter's re-check at
+  ~03:10Z; method: `git merge-base --is-ancestor` on `origin/main` as fetched, and `tasks-done.md`'s boxes): E1a's commit
   `92a692d482` and E1b's `b2c82b2282` are ancestors of `origin/main` - of `f62f974d71` at the session's check, and of
   `881d3f4b73`, which holds `f62f974d71`, at the drafter's. Both boxes, T112 and T113, are ticked in `tasks-done.md` by
   `881d3f4b73`, each annotated "landed on main by another route (a hand push or the direct route) - ticked by the lane (the
@@ -525,7 +525,9 @@ built from `develop` within minutes (464 T62).
   move's inverse on the same world, tested by one round trip (trees, park); the cutover's restore is a job of its own, since it
   carries what happened after the move and M2 names its own case for it. The order, the drafter's choice too: M1a first (the
   command's module); M1b and M1c at once after it, sharing only the root `Makefile`; M2a after M1b, M2b after M2a and M3a after
-  M2b (the four share `builder_tree/layout.rs`); M3b after M2a, whose marker it reads.
+  M2b (the four share `builder_tree/layout.rs`); M3b after M2a, whose marker it reads, by the path M2a puts in the resolver (`rust/guard/shared/src/layout.rs`, HELD). The
+  pause ends by `make layout-unpause`: D7's "or the cutover's end" is read as step 8's job (2), "handouts unpaused" - the
+  drafter's reading, for spec-fidelity to rule on.
 - **Verification**: `make rust-test CRATE=rust/gate/crates/task`; the parked-clone refusal's guard suite.
 - **Pipeline after**: unchanged (the command is unused until step 7).
 
