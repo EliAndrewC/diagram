@@ -354,6 +354,10 @@ pub(super) fn verdict_key_with(
             .cloned()
     };
     let mut hash: Vec<u8> = format!("{cmd}\n{compiler}\n").into_bytes();
+    // WHAT THE LINT RUNS (feature 470 T11): its passes, so a pass changed in `lint.rs` moves the key; no other check's key moves
+    if cmd == "lint" {
+        hash.extend(super::lint::words(manifest).into_bytes());
+    }
     for (path, id) in key_inputs(root, manifest, cmd, reads, all, ids, views) {
         let read = declared.iter().any(|d| under(path, d));
         // THE DEPENDENCIES' INTERFACE (T113): a lint key reads a file of a crate this one builds from by its interface

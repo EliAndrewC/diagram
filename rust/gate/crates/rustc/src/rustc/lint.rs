@@ -99,6 +99,17 @@ pub(super) fn passes(manifest: &Path) -> Vec<&'static [&'static str]> {
     passes
 }
 
+/// What the lint of `manifest`'s crate runs, one line a pass with what every pass denies: held in its kept key (`verdict_key_with`,
+/// feature 470 T11), so a pass added, dropped or changed here runs every lint it reaches again. Before T11 the key held the crate's
+/// inputs alone, and after 451 T325 gave six crates a third pass `make builder-checks` answered 'lint unchanged' for each.
+pub(super) fn words(manifest: &Path) -> String {
+    passes(manifest)
+        .iter()
+        .map(|p| format!("{} -- {}\n", p.join(" "), DENY.join(" ")))
+        .collect::<Vec<_>>()
+        .concat()
+}
+
 /// The telling of one pass by its own key: named by its words, holding them with `-D warnings`. The pre-warm tells its passes by
 /// this too (`prewarm.rs`, feature 451 T411), so the key its passing pass keeps is the one the builder's lint is told by.
 pub(super) fn told(world: &World, words: &[&str], manifest: &Path, kept: &Kept) -> Told {

@@ -5,6 +5,36 @@ use std::process::Command;
 
 use super::*;
 
+/// A lint key moves with the lint's own passes (feature 470 T11): the inputs' ids held still, the crate made to name itself in its
+/// `[dev-dependencies]` - so `lint::passes` gives it the third, `--lib` pass - moves its lint key and no other check's. Before T11 a
+/// kept lint green stood over a pass added to `rustc.rs` (found by 451 T325, 2026-11-26).
+#[test]
+fn a_lint_key_moves_with_the_lint_s_own_passes() {
+    let (root, a, b) = two_crates();
+    let both = [a.clone(), b];
+    let map = ids(&BASE);
+    let keys = || {
+        ["lint", "format", "test"].map(|cmd| {
+            let reads = kept_reads(cmd).unwrap();
+            verdict_key(&root, &a, cmd, reads, &both, &map, "c")
+        })
+    };
+    let two = keys();
+    std::fs::write(
+        &a,
+        "[package]\n\n[dev-dependencies]\na = { path = \".\", features = [\"t\"] }\n",
+    )
+    .unwrap();
+    assert_eq!(
+        super::super::lint::passes(&a).len(),
+        3,
+        "the fixture gives a third pass"
+    );
+    let three = keys();
+    assert_ne!(two[0], three[0], "lint: its passes moved");
+    assert_eq!(two[1..], three[1..], "format and test run no clippy pass");
+}
+
 /// A file's ids, code ids and interface ids, one version of it (T112, T113).
 type Version = (
     BTreeMap<String, String>,
