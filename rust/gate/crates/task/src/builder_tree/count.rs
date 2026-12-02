@@ -28,8 +28,9 @@ use serde_json::json;
 use super::{log_in, refused, Env};
 use crate::Reply;
 
-/// The builders' trees held in `trees`: not free, not reserved.
-fn held(trees: &[Tree]) -> Vec<&Tree> {
+/// The builders' trees held in `trees`: not free, not reserved - the trees the handout's bound counts (and `make builder-next`'s
+/// at-the-count line, 470 T67).
+pub(crate) fn held(trees: &[Tree]) -> Vec<&Tree> {
     trees
         .iter()
         .filter(|t| !t.free() && !t.reserved())

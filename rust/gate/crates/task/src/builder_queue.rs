@@ -674,6 +674,12 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
         let trees = builder_pool::read(&p.common);
         let free = trees.iter().filter(|t| t.free()).count();
         let _ = writeln!(out, "builder-next: {} of {builders} builders in flight (L7R_BUILDERS), {free} pool tree(s) free", trees.len() - free);
+        // 470 T67: at the count the handout refuses a tree to tasks holding none (470 T66's count-refused) - said here, so a session
+        // sees it before it briefs
+        let held = builder_tree::count::held(&trees).len();
+        if held >= builders {
+            let _ = writeln!(out, "builder-next: at the count - {held} builders' tree(s) held, the count {builders}: the next handout to tasks holding no tree is refused until a builder hands in (make builder-done), a repair or fix-up the lane owes excepted (470 T66)");
+        }
         // 470 T61: a stepped count holding the pool under the recorded one is said, with its reading and age
         let recorded = queue::recorded(Some(cwd), queue::BUILDERS);
         let now = std::time::SystemTime::now()

@@ -76,11 +76,15 @@ fn the_next_entry_is_named_with_its_command_and_what_it_passed_over() {
         said.stdout,
         "builder-next: 9001 T01, line 2 of specs/9001-x/queue.txt, the scheduling policy's pick (feature 9001 (share)), overlapping no task in flight:\n  make builder-brief T=T01 F=9001 KIND=fix CRATE=\"rust/guard\" ENTRY=1\n  not checked: 9001 T07 holds a tree and the queue lists no entry in flight for it - its files are unknown\nbuilder-next: 1 of 3 builders in flight (L7R_BUILDERS), 0 pool tree(s) free\n"
     );
-    // the count reached is said
+    // the count reached is said, and (470 T67) that the next handout to tasks holding no tree is refused at it
     let full = run("builder-next", &words(&["9001"]), &root, "", 1);
     assert!(full.stdout.ends_with(
-        "builder-next: 1 of 1 builders in flight (L7R_BUILDERS), 0 pool tree(s) free\n"
-    ));
+        "builder-next: 1 of 1 builders in flight (L7R_BUILDERS), 0 pool tree(s) free\nbuilder-next: at the count - 1 builders' tree(s) held, the count 1: the next handout to tasks holding no tree is refused until a builder hands in (make builder-done), a repair or fix-up the lane owes excepted (470 T66)\n"
+    ), "{}", full.stdout);
+    // under the count: nothing said
+    assert!(!ask("builder-next", &["9001"], &root)
+        .stdout
+        .contains("at the count"));
     // 470 T61: the living sampler's stepped count holding the pool under the recorded one is said, with its reading and age
     let common = root.join(".git");
     let pid = std::process::id();
