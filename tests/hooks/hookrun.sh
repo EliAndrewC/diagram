@@ -285,15 +285,40 @@ UNSYNCED_GIT=("GIT_CONFIG_COUNT=$((GN + 1))" "GIT_CONFIG_KEY_$GN=core.fsync" "GI
 # so every suite's git gets an ssh that fails at once and names the fix, over whatever the session set (its keys and agent are no
 # fixture's); test-sync-with-main.sh sets the same for a run outside this runner (469 T11). Pinned hermetically in test-parts.2.sh.
 UNSYNCED_GIT+=('GIT_SSH_COMMAND=hookrun_no_ssh() { echo "hookrun: a suite ran ssh ($1) - no fixture may reach the network; name a missing local remote, file://<dir>/<name>.git (469 T12)" >&2; return 255; }; hookrun_no_ssh')
+# A SUITE'S TMPDIR IS A TMPFS (feature 473 T08), as the Rust test runners' is (462 T565, rust/gate/crates/rustc/src/rustc/tmpfs.rs,
+# its WHY and measurements there): the suite runs in a user and mount namespace of its own (`unshare -Urm`) with a tmpfs mounted OVER
+# its own directory - the same path, so a guard that knows a fixture by its /tmp/ path still does - and inside that a nested namespace
+# mapping the caller's uid and gid back, so it runs as itself (a read-only file refuses a write; exec, git and kill from outside work).
+# The tmpfs lives only in the namespace, so from outside its directory reads empty: the wrap, still inside, writes the leak pin's
+# listing to `$WORK/$ID.left` (the work directory, never the TMPDIR, so nothing is left beside it), and it goes with the namespace's
+# last process - a SIGKILLed or timed-out suite's scratch too. One probe a job (about 35 ms, 2026-12-01): where it fails (unprivileged
+# user namespaces off, no unshare) the log says why and the suite runs on the disk, as before; L7R_TESTS_TMPFS=0 (the Rust runners'
+# knob) keeps the disk. The tmpfs's cap (2g, as the Rust runners', a GUESS: pages cost memory only as written, against the
+# containers' shared cap) - a full run's peak 193 MB, once entry-gate's and sync-with-main's fixtures stopped copying git objects
+# (858 MB before): dev/measurements/2026-12-01/473-t08-hooks-tmpfs/results.md.
+WRAP=()
+rm -f "$WORK/$ID.left"; : > "$WORK/$ID.log"
+if [ "${L7R_TESTS_TMPFS:-1}" != 0 ]; then
+  if why=$(unshare -Urm sh -c 'mount -t tmpfs -o size=1m tmpfs "$1" && unshare --map-user="$2" --map-group="$3" -U true' sh "$SUITE_TMP" "$(id -u)" "$(id -g)" 2>&1 < /dev/null); then
+    WRAP=(unshare -Urm sh -c 'at=$1 left=$2 u=$3 g=$4; shift 4
+mount -t tmpfs -o size=2g,mode=1777 tmpfs "$at" || echo "hookrun: the suite'"'"'s tmpfs did not mount at $at - its TMPDIR is on the disk" >&2
+unshare --map-user="$u" --map-group="$g" -U -- "$@"
+rc=$?
+{ ls -A "$at"; ls -A "$at/l7r-tmp" 2>/dev/null | sed "s|^|l7r-tmp/|"; } > "$left"
+exit $rc' sh "$SUITE_TMP" "$WORK/$ID.left" "$(id -u)" "$(id -g)")
+  else
+    printf 'hookrun: the suite'"'"'s TMPDIR stays on the disk this run: `unshare -Urm` and a nested `unshare -U` failed: %s\n  fix: it goes on a tmpfs where unprivileged user namespaces are on; L7R_TESTS_TMPFS=0 turns it off and this line with it\n' "${why:-unshare not found}" >> "$WORK/$ID.log"
+  fi
+fi
 # the suite runs in the background in a session of its own (setsid, so its process group is its own and the bound's kill reaches every
 # process of it), a watchdog beside it; `wait` returns when the suite ends, or when the watchdog has killed it
 BOUND=$(suite_bound)
 if [ -n "${HOOKS_SHIM:-}" ] && [ -n "${HOOKS_ROOT:-}" ]; then
   rm -f "$WORK/$ID.reads"
-  setsid -w env TMPDIR="$SUITE_TMP" "${UNSYNCED_GIT[@]}" LD_PRELOAD="$HOOKS_SHIM${LD_PRELOAD:+ $LD_PRELOAD}" UV_USE_IO_URING=0 L7R_TEST_DEP_LOG="$WORK/$ID.reads" L7R_TEST_DEP_ROOT="$HOOKS_ROOT" \
-    L7R_TEST_DEP_FILE="$GUARD" L7R_TEST_DEP_SKIP="cp" L7R_TEST_DEP_MAP=scripts "$HERE/$SUITE" < /dev/null > "$WORK/$ID.log" 2>&1 &
+  setsid -w "${WRAP[@]}" env TMPDIR="$SUITE_TMP" "${UNSYNCED_GIT[@]}" LD_PRELOAD="$HOOKS_SHIM${LD_PRELOAD:+ $LD_PRELOAD}" UV_USE_IO_URING=0 L7R_TEST_DEP_LOG="$WORK/$ID.reads" L7R_TEST_DEP_ROOT="$HOOKS_ROOT" \
+    L7R_TEST_DEP_FILE="$GUARD" L7R_TEST_DEP_SKIP="cp" L7R_TEST_DEP_MAP=scripts "$HERE/$SUITE" < /dev/null >> "$WORK/$ID.log" 2>&1 &
 else
-  setsid -w env TMPDIR="$SUITE_TMP" "${UNSYNCED_GIT[@]}" "$HERE/$SUITE" < /dev/null > "$WORK/$ID.log" 2>&1 &
+  setsid -w "${WRAP[@]}" env TMPDIR="$SUITE_TMP" "${UNSYNCED_GIT[@]}" "$HERE/$SUITE" < /dev/null >> "$WORK/$ID.log" 2>&1 &
 fi
 SUITE_PID=$!
 rm -f "$WORK/$ID.timedout"; TIMED_OUT=""
@@ -310,7 +335,10 @@ fi
 # l7r-test-scratch is what a whole Rust test process shares (`beside_binary`), which nothing in it outlives to remove: it goes with
 # SUITE_TMP on this runner's exit, as it goes with `make rust-test`'s own run directory; l7r-tmp is the TempDirs' own subdirectory
 # (462 T371), which every guard process making one leaves: passed over, and what is inside it named
-left=$( { ls -A "$SUITE_TMP" 2>/dev/null | grep -vx -e 'l7r-test-scratch' -e 'l7r-tmp'; ls -A "$SUITE_TMP/l7r-tmp" 2>/dev/null | sed 's|^|l7r-tmp/|'; } | tr '\n' ' ')
+# (on the tmpfs, read from the listing the wrap wrote inside it, 473 T08)
+if [ -f "$WORK/$ID.left" ]; then listed() { cat "$WORK/$ID.left"; }; else listed() { ls -A "$SUITE_TMP" 2>/dev/null; ls -A "$SUITE_TMP/l7r-tmp" 2>/dev/null | sed 's|^|l7r-tmp/|'; }; fi
+left=$(listed | grep -vx -e 'l7r-test-scratch' -e 'l7r-tmp' | tr '\n' ' ')
+rm -f "$WORK/$ID.left"
 if [ -n "$left" ] && [ -z "$TIMED_OUT" ]; then   # a killed suite's scratch is expected; the directory goes whole below
   printf '\nLEAK: the suite left %s in its TMPDIR, which it must remove\n  fix: make each mktemp with a trap that removes it on EXIT (`d=$(mktemp -d); trap '"'"'rm -rf "$d"'"'"' EXIT`), or remove it before the case returns; a Rust test holds an l7r_guard::shared::tempdir::TempDir\n' "$left" >> "$WORK/$ID.log"
   rc=1

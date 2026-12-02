@@ -57,8 +57,13 @@ template_build() { # $1 = dir; builds $1/{github.git,seed,main,main/.clones/c}
   rm -f "$d/main/.clones/c/.git/gate-green-"* "$d/main/.clones/c/.git/tool-usage.jsonl"
 }
 topology() { # $1 = name; copies the template to $T/$1/{github.git,seed,main,main/.clones/c}
-  local d=$T/$1; rm -rf "$d"
-  cp -a "$TEMPLATE" "$d"
+  local d=$T/$1 r; rm -rf "$d"
+  # THE OBJECTS HARDLINKED, THE REST COPIED (473 T08): the 51 copies are kept to the suite's end, and on the suites' tmpfs whole copies
+  # held 172 MB at its peak (2026-12-01); a git object file is never written again once made (a repack unlinks, never rewrites), so
+  # the copies share the template's, while each keeps its own refs, index, config and working files
+  mkdir -p "$d" && tar -C "$TEMPLATE" --exclude=./github.git/objects --exclude=./seed/.git/objects --exclude=./main/.git/objects \
+    --exclude=./main/.clones/c/.git/objects -cf - . | tar -C "$d" -xf -
+  for r in github.git seed/.git main/.git main/.clones/c/.git; do cp -al "$TEMPLATE/$r/objects" "$d/$r/objects"; done
   git -C "$d/main" remote set-url origin "$d/github.git"
   git -C "$d/main/.clones/c" remote set-url origin "$d/github.git"
   echo "$d"

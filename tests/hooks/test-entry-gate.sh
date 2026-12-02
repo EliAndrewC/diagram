@@ -34,7 +34,10 @@ fixture() {
   # index of them all, and the gate's output at every state this suite drives was the full clone's line for line, measured
   # 2026-11-20 (both clones driven through the eight states, the gate's output, exit code and `record-owed` listing diffed; the
   # T40 plan section). A gate that comes to read a path outside SPARSE reads it as absent here: widen SPARSE with it.
-  git clone -q --no-checkout "$REAL" "$ROOT" && git -C "$ROOT" sparse-checkout set --cone $SPARSE && git -C "$ROOT" checkout -q ||
+  # SHARED, NOT COPIED (473 T08): on the disk a local clone hardlinks the objects, on the suites' tmpfs it cannot and copied about
+  # 315 MB a clone (757 MB of shared memory at the suite's peak, 2026-12-01); `--shared` reads the real clone's objects through
+  # alternates and writes the fixture's own beside them, never into it
+  git clone -q --shared --no-checkout "$REAL" "$ROOT" && git -C "$ROOT" sparse-checkout set --cone $SPARSE && git -C "$ROOT" checkout -q ||
     { echo "test-entry-gate: could not clone $REAL"; exit 1; }
   # ITS origin/main IS ITS HEAD, set rather than assumed (449 T341, 2026-11-23): a tree at a detached commit - `make verify`'s review
   # tree, a bundle's files committed on main (451 T164) - is cloned at that commit while the clone's origin/main is the source's main,

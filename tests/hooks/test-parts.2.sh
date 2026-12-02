@@ -123,6 +123,35 @@ check "a suite's git runs no ssh, over the session's own GIT_SSH_COMMAND" '[ -f 
 check "an ssh remote fails at once, not timed out" 'read -r rc secs < "$H/ssh.out"; [ "$rc" != rc=0 ] && [ "$rc" != rc=124 ] && [ "$secs" -le 2 ]'
 check "the failure names the fix" 'grep -q "no fixture may reach the network" "$H/ssh.err"'
 
+# feature 473 T08: A SUITE'S TMPDIR IS A TMPFS, as the Rust test runners' is (462 T565, rust/gate/crates/rustc/src/rustc/tmpfs.rs): the
+# runner mounts one over the suite's own directory in a namespace of its own and runs the suite as the caller in a nested one, so a
+# read-only file still refuses a write; the leak pin reads the tmpfs's listing, written from inside; L7R_TESTS_TMPFS=0 keeps the disk.
+# Where unprivileged user namespaces are off, the probe says so in the log and the suite runs on the disk, as before. "On the disk"
+# is read as no mount of its own: under make hooks-test this shard's own TMPDIR is already a tmpfs.
+F8="$D/tmpfs"; mkdir -p "$F8/w" "$F8/g" "$F8/tmp"
+cp "$(dirname "$P")/hookrun.sh" "$F8/"
+printf '#!/bin/sh\n{ stat -f -c %%T "$TMPDIR"; echo "$TMPDIR"; id -u; id -g; : > "$TMPDIR/ro"; chmod 444 "$TMPDIR/ro"; if (echo x > "$TMPDIR/ro") 2>/dev/null; then echo writable; else echo refused; fi; rm -f "$TMPDIR/ro"; [ "$(stat -c %%d "$TMPDIR")" = "$(stat -c %%d "$TMPDIR/..")" ] && echo shared || echo own; } > "%s/fs.out"\n' "$F8" > "$F8/fs.sh"
+printf '#!/bin/sh\nmkdir -p "$TMPDIR/l7r-tmp/kept-inside" "$TMPDIR/l7r-test-scratch"; : > "$TMPDIR/leaked-file"\n' > "$F8/leak.sh"
+chmod +x "$F8/fs.sh" "$F8/leak.sh"
+f8run() { env -u HOOKS_SHIM -u L7R_TESTS_TMPFS TMPDIR="$F8/tmp" "$@" bash "$F8/hookrun.sh" --swept "$F8/w" "$F8/g" "${J:-fs}" "${J:-fs}.sh" sha; }
+if unshare -Urm sh -c 'mount -t tmpfs -o size=1m tmpfs "$1" && unshare --map-user="$2" --map-group="$3" -U true' sh "$F8/tmp" "$(id -u)" "$(id -g)" 2>/dev/null; then
+  rm -f "$F8/fs.out"; f8run
+  { read -r fstype; read -r tdir; read -r u; read -r g; read -r wr; read -r mnt; } < "$F8/fs.out" 2>/dev/null
+  check "a suite's TMPDIR is a tmpfs of its own" '[ "${fstype:-}" = tmpfs ] && [ "${mnt:-}" = own ] && [ "$(cat "$F8/w/fs.rc")" = ok ]'
+  check "at the same path it had on the disk" 'case ${tdir:-} in "$F8/tmp/l7r-hooks-suite-fs-p"*) true ;; *) false ;; esac'
+  check "the suite runs as the caller, a read-only file refusing its write" '[ "${u:-}" = "$(id -u)" ] && [ "${g:-}" = "$(id -g)" ] && [ "${wr:-}" = refused ]'
+  check "nothing of it is left on the disk, nor a listing beside the work files" '[ -z "$(ls -A "$F8/tmp")" ] && [ -z "$(ls -A "$F8/w" | grep -v "^fs\.\(rc\|log\|s\|span\)$")" ]'
+  J=leak f8run
+  check "the leak pin sees inside the tmpfs: a leaked file and l7r-tmp's entry named, the passed-over directory not" '[ "$(cat "$F8/w/leak.rc")" = FAIL ] && grep -q "^LEAK: the suite left leaked-file l7r-tmp/kept-inside  *in its TMPDIR" "$F8/w/leak.log"'
+  rm -f "$F8/fs.out"; f8run L7R_TESTS_TMPFS=0
+  check "L7R_TESTS_TMPFS=0 keeps the suite's TMPDIR on the disk" '[ "$(tail -1 "$F8/fs.out")" = shared ] && [ "$(cat "$F8/w/fs.rc")" = ok ]'
+else
+  echo "parts.2: unprivileged user namespaces are off here - the tmpfs cases are the fallback's"
+fi
+mkdir -p "$F8/nobin"; for b in bash sh env setsid stat id chmod rm mkdir ls grep sed tr awk cat cp mv date mktemp find ps pkill sleep tail timeout sha256sum cut head sort wc dirname basename seq tee; do p=$(command -v "$b") && ln -sf "$p" "$F8/nobin/$b"; done
+rm -f "$F8/fs.out"; f8run PATH="$F8/nobin"
+check "where no namespace can be made, the suite runs on the disk and its log says why" '[ "$(cat "$F8/w/fs.rc")" = ok ] && [ "$(tail -1 "$F8/fs.out")" = shared ] && grep -q "TMPDIR stays on the disk" "$F8/w/fs.log"'
+
 # THE SHARD FORM (feature 451 T20): two shards of a fixture suite `fx.sh`, the second red until its flag file exists; each run
 # outside make hooks-test's read recorder (HOOKS_SHIM unset), whose trace stamp is not what these cases pin
 S="$D/sh"; mkdir -p "$S/w" "$S/g" "$S/tmp"
