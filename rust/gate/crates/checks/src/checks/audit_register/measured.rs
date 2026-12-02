@@ -4,9 +4,10 @@
 //! `dev/measurements/<date>/`: a directory there (`<date>/<name>/`, every file in it one measurement) or a loose file (`<date>/<file>`).
 //! It is NAMED where `docs/process-decisions.md` or a file of `dev/audits/` holds its path - the directory, a file in it, or the loose
 //! file - followed by no further path character, so `levers` is not named by `levers-two`. Only what the delta adds is judged: the
-//! measurements saved before this check (counted by `--list`'s backfill line) are not refused at a push that does not touch them.
+//! measurements saved before this check (counted by `--list`'s backfill line) are not refused at a push that adds no file to them.
 
 use std::collections::BTreeSet;
+use std::fmt::Write as _;
 use std::path::Path;
 
 use super::detect::Head;
@@ -44,7 +45,8 @@ pub(super) fn names(text: &str, unit: &str) -> bool {
     })
 }
 
-/// The measurements `head` adds against `base` (a file added to a measurement the base already holds adds none).
+/// The measurements `head` adds a file to against `base` - a new one, or one the base already holds (a results file saved into it
+/// later is judged too, 474 T15's tier review f128).
 fn added(root: &Path, base: &str, head: &Head<'_>) -> BTreeSet<String> {
     let mut args = vec!["diff", "--no-renames", "--name-status", base];
     if let Head::Rev(rev) = head {
@@ -63,15 +65,7 @@ fn added(root: &Path, base: &str, head: &Head<'_>) -> BTreeSet<String> {
         );
         paths.extend(others.lines().map(str::to_owned));
     }
-    let before: BTreeSet<String> = git(root, &["ls-tree", "-r", "--name-only", base, "--", DIR])
-        .lines()
-        .filter_map(unit)
-        .collect();
-    paths
-        .iter()
-        .filter_map(|p| unit(p))
-        .filter(|u| !before.contains(u))
-        .collect()
+    paths.iter().filter_map(|p| unit(p)).collect()
 }
 
 /// The texts an entry may stand in: the decisions record and every file of the register, at `head`.
@@ -129,9 +123,9 @@ pub(super) fn refusal(unnamed: &[String]) -> String {
     }
     let mut err = String::new();
     for unit in unnamed {
-        err.push_str(&format!("audit-register: REFUSED - this delta saves the measurement `{unit}` that no entry names (451 T320: a measurement does not sit without its decision)\n"));
+        let _ = writeln!(err, "audit-register: REFUSED - this delta saves the measurement `{unit}` that no entry names (451 T320: a measurement does not sit without its decision)");
     }
-    err.push_str(&format!("audit-register: write its decision - adopted, declined or left for more data - naming its path, in {DECISIONS} (the question, the GM's words if he decided it, the measurement with its date and command, the alternatives weighed, the falsifier) or in {}/<slug>.md (`kind: adopted` or `declined`, the skeleton above)\n", super::DIR));
+    let _ = writeln!(err, "audit-register: write its decision - adopted, declined or left for more data - naming its path, in {DECISIONS} (the question, the GM's words if he decided it, the measurement with its date and command, the alternatives weighed, the falsifier) or in {}/<slug>.md (`kind: adopted` or `declined`, the skeleton above)", super::DIR);
     err
 }
 
@@ -150,6 +144,7 @@ mod tests {
             Some("dev/measurements/2026-12-01/run.md")
         );
         assert_eq!(unit("dev/measurements/top.md"), None);
+        assert_eq!(unit("dev/measurements/2026-12-01/"), None);
         assert_eq!(unit("dev/measurementsx/2026-12-01/a.md"), None);
         assert_eq!(unit("docs/x.md"), None);
         let dir = "dev/measurements/d/levers/";

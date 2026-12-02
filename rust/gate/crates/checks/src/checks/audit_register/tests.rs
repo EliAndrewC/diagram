@@ -769,6 +769,30 @@ fn a_measurement_saved_without_its_decision_is_refused_until_an_entry_names_it()
     assert!(said.stdout.contains("2 measurement(s)"), "{}", said.stdout);
 }
 
+/// 474 T15's tier review (f128): a results file saved into a measurement directory the base already holds is judged too - refused
+/// while no entry names that directory (as 451 T435 did to `2026-11-27/test-selection/`), passed once one does.
+#[test]
+fn a_file_added_to_an_unnamed_existing_measurement_is_refused() {
+    let dir = base("measured-later");
+    put(&dir, "dev/measurements/2026-12-01/old/results.md", "old\n");
+    commit(&dir);
+    put(&dir, "dev/measurements/2026-12-01/old/later.txt", "later\n");
+    let said = judged(&dir);
+    assert_eq!(said.code, 1, "{said:?}");
+    assert!(
+        said.stderr
+            .contains("measurement `dev/measurements/2026-12-01/old/`"),
+        "{}",
+        said.stderr
+    );
+    put(
+        &dir,
+        "docs/process-decisions.md",
+        "declined: dev/measurements/2026-12-01/old/\n",
+    );
+    assert_eq!(judged(&dir).code, 0);
+}
+
 /// The replay over a past delta reads the decisions record and the register at its head, and with no register refuses every
 /// measurement it saves (451 T320).
 #[test]
