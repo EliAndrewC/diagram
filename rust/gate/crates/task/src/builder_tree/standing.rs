@@ -185,6 +185,27 @@ pub(super) fn listed_of(
     })
 }
 
+/// The worktree `arg` names in `listed` ([`listed_of`]'s read) that is none of `not_builders`: its path, or the refusal that says
+/// why not - the listing's own where git did not start (462 T649), else that `arg` is no builder's worktree of `clone`.
+pub(super) fn builder_tree_of(
+    listed: Result<String, String>,
+    arg: &str,
+    not_builders: &[PathBuf],
+    clone: &Path,
+) -> Result<PathBuf, String> {
+    listed?
+        .lines()
+        .filter_map(|l| l.strip_prefix("worktree "))
+        .find(|w| {
+            marks::same_tree(Path::new(w), Path::new(arg))
+                && !not_builders
+                    .iter()
+                    .any(|n| marks::same_tree(Path::new(w), n))
+        })
+        .map(PathBuf::from)
+        .ok_or_else(|| format!("builder-tree-adopt: {arg} is not a builder's worktree of {} (a worktree beside its main tree, not the landing's or the review's)\n", clone.display()))
+}
+
 pub(super) fn adopt(p: &Pool, arg: &str, tasks: &[String], feature: &str, env: &Env) -> Reply {
     if reserved(tasks) {
         return refused(RESERVED.to_owned());
@@ -192,13 +213,10 @@ pub(super) fn adopt(p: &Pool, arg: &str, tasks: &[String], feature: &str, env: &
     let _turn = lock(&p.common, env.lock_tries);
     let mut trees = builder_pool::read_all(&p.common);
     let lane = marks::same_tree(Path::new(arg), &lane_path(p, env));
-    let listed = match listed_of(
+    let listed = listed_of(
         crate::git_out(&p.clone, &["worktree", "list", "--porcelain"]),
         &p.clone,
-    ) {
-        Ok(listed) => listed,
-        Err(why) => return refused(why),
-    };
+    );
     // the landings' and the review's trees are their tools' (`land-tooling.sh`, `review-tree.sh`; `land` was the retired
     // `land-alone.sh`'s), but the lane's, which joins as its own (feature 461 D1); each where the resolver makes its role (463 T063);
     // and the coordinator's tree and the main checkout are nobody's to adopt
@@ -208,17 +226,9 @@ pub(super) fn adopt(p: &Pool, arg: &str, tasks: &[String], feature: &str, env: &
         .map(|r| p.layout.role_tree(r))
         .chain([p.clone.clone(), p.layout.main_checkout()])
         .collect();
-    let known = listed
-        .lines()
-        .filter_map(|l| l.strip_prefix("worktree "))
-        .find(|w| {
-            marks::same_tree(Path::new(w), Path::new(arg))
-                && !not_builders
-                    .iter()
-                    .any(|n| marks::same_tree(Path::new(w), n))
-        });
-    let Some(tree) = known.map(PathBuf::from) else {
-        return refused(format!("builder-tree-adopt: {arg} is not a builder's worktree of {} (a worktree beside its main tree, not the landing's or the review's)\n", p.clone.display()));
+    let tree = match builder_tree_of(listed, arg, &not_builders, &p.clone) {
+        Ok(tree) => tree,
+        Err(why) => return refused(why),
     };
     if find(&trees, arg).is_some() || (!lane && builders(&trees) >= env.cap) {
         return refused(format!("builder-tree-adopt: {arg} is already in the pool, or the pool is at its cap of {} (make builders-set N= REASON= in the clone raises it; L7R_BUILDER_POOL over it)\n", env.cap));

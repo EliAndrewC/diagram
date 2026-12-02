@@ -105,7 +105,7 @@ fn unmerged_paths_git_could_not_read_refuse_never_read_as_resolved() {
 
 #[test]
 fn a_worktree_list_git_could_not_read_refuses_the_adopt_never_reads_as_no_worktree() {
-    use super::super::standing::listed_of;
+    use super::super::standing::{builder_tree_of, listed_of};
     // RED FIRST: the old read took a git that did not start as no worktree listed, so an adopt of a real builder's tree was refused as
     // "not a builder's worktree" (462 T649)
     assert_eq!(
@@ -115,6 +115,12 @@ fn a_worktree_list_git_could_not_read_refuses_the_adopt_never_reads_as_no_worktr
     assert_eq!(
         listed_of(ran(0, "worktree /c/t\n"), Path::new("/c")),
         Ok("worktree /c/t".to_owned())
+    );
+    // the adopt's own read of it: the listing's refusal stands as the adopt's, never "not a builder's worktree"
+    let why = "builder-tree-adopt: refused - the worktrees of /c could not be listed\n".to_owned();
+    assert_eq!(
+        builder_tree_of(Err(why.clone()), "/c/t", &[], Path::new("/c")),
+        Err(why)
     );
 }
 
