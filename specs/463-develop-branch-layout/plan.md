@@ -45,12 +45,12 @@ but for the chains a step names (units of one module, which share a suite, land 
 2026-12-01, `request.md`). Steps 7, 8, 12 and 13 are operations
 the coordinator runs with the migration's command (D6), each one unit, each landing a commit (its record) through the route.
 
-**From steps to tasks: a rolling `tasks.md`, the session's own measure.** The units come to 152 tasks (counted 2026-12-01,
-method: the units this plan's steps list, one task each; 151 before step 4's unit S0 was added the same day; step 10's "D14 onward" not counted, its number step 1's to set - at
+**From steps to tasks: a rolling `tasks.md`, the session's own measure.** The units come to 153 tasks (counted 2026-12-01 and 2026-12-02,
+method: the units this plan's steps list, one task each; 151 before step 4's unit S0 was added on 2026-12-01, 152 before step 5's unit E1 was split into E1a and E1b on 2026-12-02; step 10's "D14 onward" not counted, its number step 1's to set - at
 most 8, the 24 `dev/audits/` files three to a unit). The GM's "too many tasks for a single feature" (2026-12-01) was said of
 feature 466's tasks, and his remedy there was a split into features (Input); it is not answered here. `tasks.md`, written after
 this plan's review is FAITHFUL (not now), is a ROLLING plan - the session's own measure, not his: it limits how many of 463's
-tasks are open at once, not the feature's size, which stays 152 tasks under one plan (step 10's "D14 onward" not counted). Whether 463 is to be split as 466 was is
+tasks are open at once, not the feature's size, which stays 153 tasks under one plan (step 10's "D14 onward" not counted). Whether 463 is to be split as 466 was is
 put to him (Q2); filing a feature needs his approval (feature 377), so the session neither splits it nor reads his words as met.
 The rule: step N's tasks are written when step N's precondition stands, and every step not yet due has one task line, "write
 step N's tasks when step N's precondition stands". Written first: step 1, whose precondition stands, and - the session's
@@ -482,17 +482,23 @@ built from `develop` within minutes (464 T62).
   `test-l7r-gate.*.sh`) in both shapes; `make static`.
 - **Pipeline after**: unchanged.
 
-### Step 5 - the new shape end to end, on a scratch world (one unit)
+### Step 5 - the new shape end to end, on a scratch world (two units: E1, split at the session's ruling of 2026-12-02)
 
 - **Precondition**: every unit of steps 2 to 4 landed. Observed 2026-12-02 (the session's check, ~02:10Z, and the drafter's
   re-check the same hour; method: `git merge-base --is-ancestor` on `origin/main` `0cf8d81c4a`, a grep for `.worktrees` in
   T3's files there, and `tasks-done.md`'s boxes): `0cf8d81c4a` holds every unit, S1 as repair r116 (`54639992bf`) and T3 as
   r115 (`5c3b19f4d1`), which 467 T52 (`2aab143338`) carried back after its revert. T3's box (T043) is still open only because
-  its moot lane repair r117 cannot be handed in (468 T52, a tooling gap); step 5 does not wait on it, the session's ruling of
-  2026-12-02 and not this plan's, for spec-fidelity to rule on. E1's task: T112.
+  the lane's repair r117 cannot be handed in (`make repair-moot R=r117` refused it, r117 carrying the round arbiter's ruling;
+  468 T52 is filed for that gap); step 5 does not wait on it, the session's ruling of 2026-12-02 and not this plan's, for
+  spec-fidelity to rule on. T76, beside the units, is a later follow-up filed under 463, not a unit of steps 2 to 4. E1a's and
+  E1b's tasks: T112 and T113.
 - **Unit E1** (two jobs): (1) a scratch world of the new shape (a checkout, `.worktrees/{coordinator,b1,check,land}` off it, a
   bare `origin`): a handout, a hand-in onto `staging`, the correctness tier moving `develop`, the lane landing `main`, a red
   hand-in kept off `develop`, the checkout's stand-in left clean; (2) the guards' suites run with that world's trees as their cwd.
+  **Split at the session's ruling of 2026-12-02, not this plan's** (E1's files came to four, past The sizing's three, and job
+  (2) had no route): **Unit E1a**, job (1); **Unit E1b**, job (2), its suite building its own world of the same shape in place
+  of E1a's (an exception to "that world's trees", for spec-fidelity to rule on). Each is within three files and one job; the
+  two run at once.
 - **Verification**: the new test fails at the commit before step 2's first unit and passes after step 4's last.
 - **Pipeline after**: unchanged.
 
@@ -552,8 +558,8 @@ built from `develop` within minutes (464 T62).
 - **Order**: B2, then B3, then B1, each landing alone; B1 adds `hand-in-ref` at `done-ref`, so no task branch is made until
   `make tiers SET=hand-in-ref=branch REASON="<why>"` after all three have landed - the guard's rule (B3) and the layout it
   guards (the branches) in force from the one switch.
-- **Verification**: the task, land and lane crates' tests red first; `tests/hooks/test-no-branch-hooks.sh`; E1's world run with
-  branches; the next real hand-in lands from a task branch.
+- **Verification**: the task, land and lane crates' tests red first; `tests/hooks/test-no-branch-hooks.sh`; E1a's world (the world of
+  E1's job (1)) run with branches; the next real hand-in lands from a task branch.
 - **Pipeline after**: builders on task branches. **Rollback**: `make tiers SET=hand-in-ref=done-ref REASON="<why>"`, then a revert
   if wanted; a branch in flight still lands, its reader kept.
 
@@ -629,7 +635,7 @@ built from `develop` within minutes (464 T62).
   The session puts it to him. It blocks no step: step 1 settles which of the 34 are found elsewhere, and step 12 parks the
   session clone and leaves this one standing until he rules.
 - **Q2, for the GM - is 463 to be split as 466 was?** His "I worry that that is too many tasks for a single feature" (2026-12-01)
-  was said of 466's tasks, and he split 466 into 467 to 474. 463 comes to 152 tasks under one plan (The sizing). The rolling
+  was said of 466's tasks, and he split 466 into 467 to 474. 463 comes to 153 tasks under one plan (The sizing). The rolling
   form is the session's own measure of the tasks open at once; it does not make the feature smaller. The question to him:
   does his worry stand for 463 too, so that its steps are filed as features of their own, or does 463 stay one feature? Filing
   one needs his approval (feature 377), so the session does neither on its own. It blocks no step: step 1 is the same either way.
