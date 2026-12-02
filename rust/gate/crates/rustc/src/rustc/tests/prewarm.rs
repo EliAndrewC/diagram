@@ -324,6 +324,90 @@ fn a_build_past_its_hung_bound_is_killed_gives_its_slot_back_and_ends_the_pre_wa
     assert_eq!((builds(&world).len(), codes(&root)), (1, vec![137]));
 }
 
+/// `SLOW` for a lint pass: the test builds end at once, each clippy call stays in its build while `slow` lies beside it (30 s at most).
+const SLOW_LINT: &str =
+    "i=0\n[ \"$1\" = clippy ] && while [ -f \"$(dirname \"$0\")/slow\" ] && [ $i -lt 600 ]; do sleep 0.05; i=$((i+1)); done\nexit 0";
+
+/// The clippy calls of the fake cargo so far.
+fn lint_calls(world: &World) -> usize {
+    calls(world)
+        .iter()
+        .filter(|c| c.starts_with("clippy"))
+        .count()
+}
+
+/// Waits, a minute at most, for the pre-warm's first lint pass to be asked.
+fn until_lint(world: &World) {
+    let began = Instant::now();
+    while lint_calls(world) == 0 {
+        assert!(began.elapsed().as_secs() < 60);
+        std::thread::sleep(Duration::from_millis(5));
+    }
+}
+
+#[test]
+fn a_lint_pass_in_flight_gives_its_slot_back_as_a_test_build_does() {
+    // 470 T07: the lint's warm is asked in the same slot as a test build and keeps 470 T18's rules
+    let (root, from) = moved_tree("a");
+    let mut world = world_with(&root, SLOW_LINT);
+    let slots = scratch("prewarm-lint-slots");
+    world.slots = Slots::at(slots.to_path_buf(), 2);
+    let done = std::thread::scope(|s| {
+        let slow = Slow::lay(&world);
+        let going = s.spawn(|| run(&world, &since(&from), &knobs(60_000)));
+        until_lint(&world);
+        let signed = std::fs::read_to_string(slots.join("slot-0")).unwrap()
+            + &std::fs::read_to_string(slots.join("slot-1")).unwrap_or_default();
+        assert!(signed.contains("pre-warm): cargo clippy"), "{signed}");
+        // a real compile takes the last slot, and the next one to ask has the pass's slot while the pass goes on
+        let real = take(&world.slots, "a real run\n", &mut |_| {});
+        assert!(real.hold.is_some());
+        let next = third(&world.slots, 5);
+        assert!(next.is_some(), "the lint pass kept its slot");
+        drop(slow);
+        drop((real, next));
+        going.join().unwrap()
+    });
+    let said = done.stdout;
+    let gave = " s of it finishing after a run started, no slot was spare or the ceiling passed, its build slot given back)";
+    let first = said
+        .lines()
+        .find(|l| l.contains("its lint pass --all-targets is warm ("))
+        .unwrap_or_default();
+    assert!(first.ends_with(gave), "{said}");
+    // both test builds, then the four passes, the one in flight never cut
+    assert_eq!(codes(&root), [0; 6]);
+}
+
+#[test]
+fn a_lint_pass_past_its_hung_bound_is_killed_and_ends_the_pre_warm() {
+    let (root, from) = moved_tree("a");
+    let mut world = world_with(&root, SLOW_LINT);
+    let slots = scratch("prewarm-lint-hung");
+    world.slots = Slots::at(slots.to_path_buf(), 2);
+    // a bound the instant test builds stay well under, even at a batch gate's load
+    let bound = Knobs {
+        hung: Duration::from_millis(1000),
+        ..knobs(60_000)
+    };
+    let done = std::thread::scope(|s| {
+        let slow = Slow::lay(&world);
+        let going = s.spawn(|| run(&world, &since(&from), &bound));
+        until_lint(&world);
+        std::thread::sleep(Duration::from_millis(2500));
+        let free = let_go(&slots);
+        drop(slow);
+        let done = going.join().unwrap();
+        assert!(free, "the hung lint pass's slot was never let go");
+        done
+    });
+    assert_eq!(done.code, 0);
+    let said = done.stdout;
+    let killed = "prewarm: rust/a - its lint pass --all-targets ran past 1 s (L7R_PREWARM_HUNG) and was killed; a link it leaves mixed is healed by the builder's next build\nprewarm: a build hung - 0 crate(s) not built, and 3 lint pass(es) not run\n";
+    assert!(said.contains(killed), "{said}");
+    assert_eq!((lint_calls(&world), codes(&root)), (1, vec![0, 0, 137]));
+}
+
 #[test]
 fn it_never_waits_in_the_slots_queue_and_stops_at_its_ceiling() {
     let (root, from) = moved_tree("b");

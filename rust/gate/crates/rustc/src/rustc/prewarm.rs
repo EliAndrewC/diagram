@@ -44,7 +44,11 @@
 //!   the one to run unslotted; most are a few seconds). And a build still running at `L7R_PREWARM_HUNG` (fifteen minutes,
 //!   eleven times the longest crate measured) is taken for hung: its process group is killed, its line says so (code 137), and
 //!   the pre-warm starts nothing more. A link that kill leaves mixed is the one case `stale.rs` heals, once, at the builder's next
-//!   build - the cost the rule above prices, paid only after fifteen minutes of a build that was not building.
+//!   build - the cost the rule above prices, paid only after fifteen minutes of a build that was not building. A lint pass is one
+//!   such build: it takes, gives back and is killed by the same rules (470 T07, pinned by its own two tests). Measured 2026-12-01
+//!   from the clone's event log: of the three handouts that day that moved a deep crate (`rust/guard/shared`, `core`), the
+//!   pre-warm built 9 to 29 crates' tests in 63 to 110 s and reached no lint pass - the builder's own run, or the tree's next,
+//!   started first and ended it - so for such a handout the lint's warm is the pre-warm's tail, never what holds a slot.
 //! - IT NEVER FAILS ANYTHING: nothing waits on it, it exits 0 whatever cargo said (a crate that does not build is the builder's own
 //!   run's to report), one pre-warm a tree at a time (`prewarm.lock` in the target directory), and it stops at its ceiling.
 //!   `L7R_PREWARM=0` is no pre-warm.
