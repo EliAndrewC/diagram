@@ -611,3 +611,37 @@ fn a_repair_spanning_features_names_another_feature_s_task_with_its_feature() {
     );
     assert!(open(&common).is_empty());
 }
+
+/// 468 T54 (r121, 2026-12-02): a repair whose ejected change no done line names and whose entry names no task - a session's hand
+/// carry - is held as a `why` `main` entry is, its id its task and `main` its feature, so its command can run; the hand-in that
+/// answers it closes it as any repair's does.
+#[test]
+fn a_taskless_repair_is_held_under_main_with_its_id_its_task() {
+    let (_dir, common) = world("taskless");
+    let entry = r#"{"utc": "2026-12-02T03:20:36Z", "repair": "r7", "feature": "", "tasks": [], "kind": "fix", "ejected": ["fff"], "batch": "check-589", "why": "red", "units": ["hooks-changed"], "attempt": "/a7.log"}"#;
+    let eject = r#"{"utc": "2026-12-02T03:20:36Z", "event": "eject", "batch": "check-589", "change": "fff", "repair": "r7", "why": "red"}"#;
+    put(
+        &common.join("l7r-lane/repairs.jsonl"),
+        &format!("{entry}\n"),
+    );
+    put(&common.join("l7r-lane/lane.jsonl"), &format!("{eject}\n"));
+    let all = open(&common);
+    assert_eq!(ids(&all), ["r7"]);
+    let r = &all[0];
+    assert_eq!(
+        (r.key.as_str(), r.tasks.clone()),
+        ("main", vec!["r7".to_owned()])
+    );
+    assert_eq!(r.changes, ["fff"]);
+    assert_eq!(
+        r.command(),
+        "make builder-brief T=r7 F=main KIND=fix REPAIR=r7"
+    );
+    assert_eq!(r.name(), "main r7 (repair r7)");
+    let done = r#"{"utc": "2026-12-02T04:00:00Z", "event": "done", "detail": "main r7", "commit": "ggg", "repair_of": "r7", "base": "staged"}"#;
+    put(
+        &common.join("builder-pool.log"),
+        &format!("{DONES}{done}\n"),
+    );
+    assert!(open(&common).is_empty());
+}

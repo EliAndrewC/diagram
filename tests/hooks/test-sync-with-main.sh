@@ -951,7 +951,9 @@ echo "40. a backup push the remote never answers is cut at its bound and changes
 # container ran out of processes (its pids cgroup at its limit); a push GitHub never answers held a stop the same way. red before the fix:
 # the push had no bound, so the stop waited on the hook below until the outer timeout cut it (rc=124)
 D=$(topology bx)
-printf '#!/bin/sh\nwhile read o n r; do case "$r" in refs/heads/backup/*) sleep 600 ;; esac; done\n' > "$D/github.git/hooks/pre-receive"; chmod +x "$D/github.git/hooks/pre-receive"
+# the hook says a line before it hangs: what git printed before the bound cut it is not the reason (check-601: a killed push's own
+# 'send-pack: unexpected disconnect' leaked into the line in 2 of 6 runs alone, a race this line makes certain; red before the fix)
+printf '#!/bin/sh\nwhile read o n r; do case "$r" in refs/heads/backup/*) echo "hook: holding the push" >&2; sleep 600 ;; esac; done\n' > "$D/github.git/hooks/pre-receive"; chmod +x "$D/github.git/hooks/pre-receive"
 in_progress "$D"
 s0=$(date +%s)
 OUT=$(cd "$D/main/.clones/c" && SYNC_BACKUP_SECS=2 CI_ROUTE=DIRECT CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused timeout 60 "$SYNC" done 2>&1); check "a refused done whose backup push never returns ends as it would anyway" 1 $?

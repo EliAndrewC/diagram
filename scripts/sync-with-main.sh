@@ -612,10 +612,14 @@ backup_last() { # git's reason in one line: what the remote said and the rejecti
 # with fork's EAGAIN); a GitHub that never answers held a stop the same way, since none of these calls had a bound. SYNC_BACKUP_SECS
 # is a GUESS knob (UNRESEARCHED, not measured against a slow GitHub): a backup push takes seconds, and 120 s is far past that while
 # still ending a stuck stop; `timeout` signals its whole process group, so a hook the push started is ended with it.
-backup_git() { # <git args...>: git under the bound; exit 124 on no answer
-  local rc
-  timeout -k 5 "${SYNC_BACKUP_SECS:-120}" git "$@"; rc=$?
-  [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ] && { echo "no answer in ${SYNC_BACKUP_SECS:-120} s (SYNC_BACKUP_SECS)"; return 124; }
+# On no answer the reason is the bound ALONE: git's words up to the cut (a remote's message, or the killed push's own 'send-pack:
+# unexpected disconnect', which raced into the line in check-601 and 2 of 6 runs of the suite's case 40 alone) are not why it failed,
+# so its output is held until git ends (stdout and stderr together, as every caller reads them) and dropped on the bound's exit.
+backup_git() { # <git args...>: git under the bound, its output on stdout; exit 124 and the bound's line alone on no answer
+  local rc out
+  out=$(timeout -k 5 "${SYNC_BACKUP_SECS:-120}" git "$@" 2>&1); rc=$?
+  if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then echo "no answer in ${SYNC_BACKUP_SECS:-120} s (SYNC_BACKUP_SECS)"; return 124; fi
+  [ -z "$out" ] || printf '%s\n' "$out"
   return "$rc"
 }
 
