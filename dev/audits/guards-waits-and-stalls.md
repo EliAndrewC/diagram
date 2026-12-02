@@ -1,0 +1,23 @@
+---
+kind: adopted
+title: the guards on waits, stalls and stopping
+for: no wait the harness can track is polled, no stalled agent or session goes unseen, no finished run is reported as running, no timed wakeup outlives its loop, and no session or builder stops with its work half done
+measured: 2026-12-02
+measurement: use, not yet benefit: make audit's guard firings, ~/.claude/guard-log/ from 2026-08-30 to 2026-12-02 (153,688 rows, the test fixtures' 4,446 left out) - no-poll rewrote 3,000, blocked 778, escaped 1,534 (66%); agent-stall reminded 42; stall-watchdog started 10; wakeup blocked 86; finished-run reminded 4,060, blocked 460; set-down blocked 393; builder-stop blocked 295, passed 400, escaped 42 (12%); idle-tests none (arming off since the GM's 2026-09-06 switch). The minutes each call costs are not booked by make task-time (a hook's latency has no category of its own), so the time side is unmeasured
+command: make audit (the Guard firings section); make guard-log GUARD=<name> for each; bash tests/hooks/test-<name>-hooks.sh
+falsifier: it refuses correct work (a firing a reader of the guard log judges wrong), or its escape is taken as routine instead of the work it asks for
+threshold: an escape rate past 50% over the thirty days before the audit, or one firing on correct work a month that a test does not already pin as fixed (GUESS)
+cost: one hook call on each tool call its matcher names (scripts/hooks/l7r-guard.sh, one process); a refusal costs the session a turn; unbooked by make task-time
+last-audited: never
+cadence-days: 30
+covers: rust/guard/src/guards/no_poll_hooks.rs
+covers: rust/guard/src/guards/agent_stall_hooks.rs
+covers: rust/guard/src/guards/stall_watchdog_hooks.rs
+covers: rust/guard/src/guards/wakeup_hooks.rs
+covers: rust/guard/src/guards/finished_run_hooks.rs
+covers: rust/guard/shared/src/guards/set_down_hooks.rs
+covers: rust/guard/src/guards/builder_stop_hooks.rs
+covers: rust/guard/src/guards/idle_tests_hooks.rs
+---
+
+474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. A polled wait costs a model turn a check; a missed stall cost hours (a check session sat two and a half hours done, stall-watchdog's header). FIRST AUDIT OWED: no-poll (66%) is past the threshold, 1,328 of its escapes POLL_OK (one standing user is the detached page-session queue the harness cannot track, rust/gate/crates/pages/src/runner.rs WAIT); idle-tests is dormant and the audit asks whether it should be retired.

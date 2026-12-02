@@ -1,0 +1,33 @@
+---
+kind: adopted
+title: make land's phases, first-pass refusals and called scripts
+for: a landing runs its cheap refusals first and together, then the gate, the claims round, the push and the after-push steps, and stops at the first that fails
+measured: unmeasured
+first-audit: each phase's Phase-line minutes and each refusal's firings over thirty days of landings
+measurement: the landing's phases are timed into its Phase lines; in make task-time SINCE=24h, 2026-12-01T01:52Z to 2026-12-02T01:52Z, 196 tasks landed (the make-target rows of every task section summed) the lane's batch runs took 158.2 min and the correctness tier 781.9 min on the landings' side, with 11.9 min of it blocking; no phase or refusal is measured apart
+command: make land F= T= NOTE= (in the lane's tree); make task-time SINCE=24h (the second tier's table)
+falsifier: a refusal that never fires in ninety days, or a phase whose time grows past the gate's own
+threshold: zero firings in ninety days for a refusal, or the cheap phase past 10% of a landing's time (GUESS)
+cost: the landings' side of make task-time: `landing` 1.8 min, `the lane's batch runs` 158.2 min, in make task-time SINCE=24h, 2026-12-01T01:52Z to 2026-12-02T01:52Z, 196 tasks landed (the make-target rows of every task section summed)
+last-audited: never
+cadence-days: 60
+covers: landing phase cheap
+covers: landing phase gate
+covers: landing phase claims
+covers: landing phase push
+covers: landing phase after-push
+covers: landing refusal land/cheap.rs #1
+covers: landing refusal land/cheap.rs #2
+covers: landing refusal land/cheap.rs #3
+covers: landing refusal land/cheap.rs #4
+covers: landing refusal land/cheap.rs #5
+covers: landing refusal land/cheap.rs #6
+covers: landing script scripts/gates/l7r-gate.sh
+covers: landing script scripts/git-askpass-token.sh
+covers: landing script scripts/hooks/l7r-guard.sh
+covers: landing script scripts/hooks/lib/guardlog.sh
+covers: landing script scripts/land-tooling.sh
+covers: landing script scripts/sync-with-main.sh
+---
+
+474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. The refusals are counted by `stops.push(` in rust/gate/crates/land/src/land/cheap.rs (detect.rs's REFUSALS), so #1 to #6 are, in file order: the stale coverage-exempt and the push refusal of the early path, then the first pass's coverage-exempt, writer, ledger and held refusals (#7 to #9 are other entries'). A number moves when a refusal is added above it; the entry follows the count, not the line.
