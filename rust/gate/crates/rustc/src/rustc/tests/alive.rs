@@ -18,6 +18,11 @@ exit 0"#;
 /// The knob a test shortens the bound with (`alive.rs`).
 const KNOB: &str = "L7R_RUST_ALIVE_MS";
 
+/// The shortened bound, in ms: long enough that the stand-in has started its child before the record is read. At 100 ms the record
+/// held the stand-in's shell alone (age 0.1 s, its `sleep 46.3` not yet forked) in 1 of 40 crate runs under make under-load (468 T79,
+/// load peak 181), where a bare `sh` took 2.2 s to start and exit; the stand-in waits for the record, so the test passes at any bound.
+const SHORT: &str = "5000";
+
 /// Where a tree's records go: beside its event logs.
 fn alive_dir(root: &Path) -> PathBuf {
     root.join(".git/l7r-events/alive")
@@ -67,7 +72,7 @@ fn caught(root: &Path, line: &Value, crate_dir: &Path) {
 fn a_built_binary_past_its_bound_is_caught_once_and_named_on_its_test_line() {
     // one binary for the crate, so no quick binary beside it can pass the short bound on a loaded machine and be caught too
     let (root, _, _) = kept_crates();
-    let world = bounded(world_with(&root, ONE_BINARY), &root, "100");
+    let world = bounded(world_with(&root, ONE_BINARY), &root, SHORT);
     let exe = world.target.join("a-lib");
     crate::write_executable(
         &exe,
@@ -85,7 +90,7 @@ fn a_built_binary_past_its_bound_is_caught_once_and_named_on_its_test_line() {
 #[test]
 fn a_caught_binary_s_per_test_times_end_its_record_slowest_first() {
     let (root, _, _) = kept_crates();
-    let world = bounded(world_with(&root, ONE_BINARY), &root, "100");
+    let world = bounded(world_with(&root, ONE_BINARY), &root, SHORT);
     let exe = world.target.join("a-lib");
     let pretty = "case \"$RUSTC_BOOTSTRAP $*\" in \"1 -Z unstable-options --report-time\") \
                   printf '\\nrunning 3 tests\\ntest t::fast ... ok <0.001s>\\ntest t::off ... ignored\\ntest t::slow ... ok <31.250s>\\n\\n';; esac";
@@ -127,7 +132,7 @@ fn a_record_written_keeps_only_the_newest_records() {
             .set_modified(at)
             .unwrap();
     }
-    let world = bounded(world_with(&root, ONE_BINARY), &root, "100");
+    let world = bounded(world_with(&root, ONE_BINARY), &root, SHORT);
     let exe = world.target.join("a-lib");
     crate::write_executable(&exe, &format!("#!/bin/sh\n{}\n", lingering(&dir)));
     let done = answer(&world, "test", &["rust/a".to_owned()], false);
@@ -156,7 +161,7 @@ fn a_cargo_test_run_past_its_bound_is_caught_through_cargo() {
         "case \"$*\" in *--no-run*) exit 0;; esac\n{}",
         lingering(&alive_dir(&root))
     );
-    let world = bounded(world_with(&root, &body), &root, "100");
+    let world = bounded(world_with(&root, &body), &root, SHORT);
     let fresh = world.map(|w| World {
         no_reuse: true,
         ..w

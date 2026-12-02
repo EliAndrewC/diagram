@@ -49,6 +49,20 @@ fn sleeper_left(secs: &str) -> bool {
         })
 }
 
+/// Whether a `sleep <secs>` is gone within 5 s. A SIGKILL is sent, not waited: the killed child runs on until the kernel schedules its
+/// exit, so under load it can still be listed the instant the run is read red (468 T79: 2 of 39 crate runs under load red at the first
+/// test's look, 1 of 39 at the second's). One the ceiling missed lives its 46 s, far past the 5 s.
+fn sleeper_gone(secs: &str) -> bool {
+    let until = Instant::now() + Duration::from_secs(5);
+    while sleeper_left(secs) {
+        if Instant::now() > until {
+            return false;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    true
+}
+
 #[test]
 fn a_built_binary_past_its_ceiling_is_killed_and_read_red_naming_what_still_ran() {
     let (root, _, _) = kept_crates();
@@ -63,7 +77,7 @@ fn a_built_binary_past_its_ceiling_is_killed_and_read_red_naming_what_still_ran(
     let said = "ran past its ceiling of 0.4 s (L7R_RUST_CEILING_MS) and was killed";
     assert!(err.contains(said), "{err}");
     assert!(err.contains("sleep 46.71"), "{err}");
-    assert!(!sleeper_left("46.71"));
+    assert!(sleeper_gone("46.71"));
     assert!(err.contains("/alive/"), "{err}");
     assert!(!err.contains("left 1 process"), "{err}");
 }
@@ -79,5 +93,5 @@ fn the_coverage_run_s_binary_past_its_ceiling_is_killed_and_its_crate_failed() {
     assert!(took < Duration::from_secs(15), "{took:?}");
     let dir = root.join("rust/a").display().to_string();
     assert_eq!(got[&a], BTreeMap::from([(dir, vec![0])]));
-    assert!(!sleeper_left("46.72"));
+    assert!(sleeper_gone("46.72"));
 }

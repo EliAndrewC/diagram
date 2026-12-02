@@ -412,20 +412,25 @@ fn a_workspace_coverage_build_holds_every_wide_slot_at_its_own_jobs() {
     use super::super::cover::{JOBS, WIDE_CRATES};
     use super::slot::quick;
     let (root, g, mid, low) = nested_crates();
-    let dir = super::scratch("rustc-cover-wide");
-    // the fake cargo notes, at the coverage build, which slots stand free (a look that waits a moment: a slot just let go may read
-    // held while another thread's child starts)
-    let body = format!(
-        "d=$(dirname \"$0\")\nif [ \"$2\" = --no-run ]; then for i in 0 1; do flock -w 1 \"{}/slot-$i\" true && echo \"free-$i\" >> \"$d/free\"; done; echo end >> \"$d/free\"; fi\nexit 0",
-        dir.display()
-    );
-    let with = |vars: &[(&str, &str)]| {
+    // each world's slot files are its own, never opened before: a slot this test binary just let go can read held a moment (a fork
+    // elsewhere in it holds a copy of the file until it execs), so on shared files the narrow build, which takes the FIRST free slot,
+    // signed slot 1 under load (468 T79: 2 of 39 crate runs red at the narrow look; 468 T73 r146 the same in tests/slot.rs)
+    let dirs: Vec<_> = (0..5)
+        .map(|i| super::scratch(&format!("rustc-cover-wide-{i}")))
+        .collect();
+    let with = |dir: &std::path::Path, vars: &[(&str, &str)]| {
+        // the fake cargo notes, at the coverage build, which slots stand free (a look that waits a moment, as a slot just let go may
+        // read held while another thread's child starts)
+        let body = format!(
+            "d=$(dirname \"$0\")\nif [ \"$2\" = --no-run ]; then for i in 0 1; do flock -w 1 \"{}/slot-$i\" true && echo \"free-$i\" >> \"$d/free\"; done; echo end >> \"$d/free\"; fi\nexit 0",
+            dir.display()
+        );
         let root = root.to_path_buf();
         let vars: Vec<(String, String)> = vars
             .iter()
             .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
             .collect();
-        let slots = quick(&dir, 2);
+        let slots = quick(dir, 2);
         world_with(&root, &body).map(move |w| super::World {
             root: l7r_shared::env::Rooted::with(
                 &root,
@@ -448,18 +453,18 @@ fn a_workspace_coverage_build_holds_every_wide_slot_at_its_own_jobs() {
             .unwrap_or_default()
     };
     // three crates at a threshold of three: both slots held, -j 10
-    let wide = with(&[(WIDE_CRATES, "3")]);
+    let wide = with(&dirs[0], &[(WIDE_CRATES, "3")]);
     let _ = uncovered_each(&wide, &[&g, &mid, &low]);
     assert_eq!(free(&wide), "end\n", "both wide slots held");
     assert!(build(&wide).ends_with("-p g_low -j 10"), "{}", build(&wide));
-    let jobs = with(&[(WIDE_CRATES, "3"), (JOBS, "4")]);
+    let jobs = with(&dirs[1], &[(WIDE_CRATES, "3"), (JOBS, "4")]);
     let _ = uncovered_each(&jobs, &[&g, &mid, &low]);
     assert!(build(&jobs).ends_with("-p g_low -j 4"), "{}", build(&jobs));
-    let no_jobs = with(&[(WIDE_CRATES, "3"), (JOBS, "0")]);
+    let no_jobs = with(&dirs[2], &[(WIDE_CRATES, "3"), (JOBS, "0")]);
     let _ = uncovered_each(&no_jobs, &[&g, &mid, &low]);
     assert!(build(&no_jobs).ends_with("-p g_low"), "{}", build(&no_jobs));
     // at the default threshold (ten) three crates are no workspace build: one slot held, cargo's own -j
-    for narrow in [with(&[]), with(&[(WIDE_CRATES, "0")])] {
+    for narrow in [with(&dirs[3], &[]), with(&dirs[4], &[(WIDE_CRATES, "0")])] {
         let _ = uncovered_each(&narrow, &[&g, &mid, &low]);
         assert_eq!(free(&narrow), "free-1\nend\n", "one slot held");
         assert!(!build(&narrow).contains(" -j "), "{}", build(&narrow));

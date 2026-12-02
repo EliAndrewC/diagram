@@ -293,19 +293,34 @@ fn a_copy_deaf_to_term_is_killed_after_the_grace() {
     assert!(!alive(group_of(&reply.stdout)));
 }
 
+/// How many processes run with exactly these `cmdline` bytes.
+fn running(cmdline: &[u8]) -> usize {
+    std::fs::read_dir("/proc")
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|e| std::fs::read(e.path().join("cmdline")).unwrap_or_default() == cmdline)
+        .count()
+}
+
 #[test]
 fn the_caller_s_going_ends_the_run_at_once_and_its_line_is_still_written() {
     let (root, _, _) = kept_crates();
     let world = world_with(&root, "");
     let (caller, w) = pipe();
     let began = Instant::now();
+    // the caller goes once both copies run (at most 20 s): a fixed 300 ms saw the second copy unstarted under load, "ran 1 of 4: 1 cut"
+    // (468 T79: 1 of 40 crate runs under make under-load, load peak 254); `sleep 30.31` is this test's own, no other test's child
     let goes = std::thread::spawn(move || {
-        std::thread::sleep(Duration::from_millis(300));
+        let until = Instant::now() + Duration::from_secs(20);
+        while running(b"sleep\x0030.31\x00") < 2 && Instant::now() < until {
+            std::thread::sleep(Duration::from_millis(20));
+        }
         drop(w);
     });
     let reply = entry(
         &world,
-        &words("sleep 30", "2", "2", "1", "1"),
+        &words("sleep 30.31", "2", "2", "1", "1"),
         &knobs(&root),
         true,
         caller,
