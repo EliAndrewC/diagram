@@ -1,0 +1,66 @@
+rows 10594 2026-12-01T02:37:46Z .. 2026-12-02T09:35:49Z; tier runs 322, lane gate runs 96
+IDLE FLOOR: 888 samples, median 2.48 GiB (p10 2.18, p90 2.54)
+tier runner's own RSS when it is the top process: 3516 samples, median 1.58, max 1.68 GiB
+
+ONE BUILDER (held 1, no run, tier runner not resident): 605 samples; over the floor median 0.18 p90 0.75 p99 2.07 max 4.56 GiB (at 2026-12-02T01:58:40Z: shared 7.05, rustc 26, cargo None, held 1, tier None, lane None)
+
+2 BUILDERS HELD (no run, tier runner not resident): 514 samples; over the floor median 0.65 p90 1.30 p99 3.61 max 5.19 GiB (at 2026-12-02T01:59:12Z: shared 7.67, rustc 24, cargo None, held 2, tier None, lane None)
+
+3 BUILDERS HELD (no run, tier runner not resident): 235 samples; over the floor median 0.84 p90 1.86 p99 2.72 max 2.81 GiB (at 2026-12-01T05:25:12Z: shared 5.29, rustc 16, cargo None, held 3, tier None, lane None)
+
+4 BUILDERS HELD (no run, tier runner not resident): 336 samples; over the floor median 0.66 p90 1.96 p99 2.91 max 3.12 GiB (at 2026-12-02T02:33:56Z: shared 5.60, rustc 14, cargo 3, held 4, tier None, lane None)
+
+5 BUILDERS HELD (no run, tier runner not resident): 77 samples; over the floor median 0.91 p90 2.07 p99 5.15 max 5.15 GiB (at 2026-12-02T01:40:59Z: shared 7.63, rustc 23, cargo None, held 5, tier None, lane None)
+
+6 BUILDERS HELD (no run, tier runner not resident): 167 samples; over the floor median 1.77 p90 4.31 p99 5.75 max 6.21 GiB (at 2026-12-01T16:19:14Z: shared 8.70, rustc 26, cargo None, held 6, tier None, lane None)
+
+TIER RUN ALONE (held 0, no lane gate run): 102 samples; over the floor median 0.12 p90 1.06 p99 2.93 max 3.29 GiB (at 2026-12-02T08:00:48Z: shared 5.77, rustc 3, cargo 3, held 0, tier check-635, lane None)
+
+TIER RUN, at most one tree held (no lane gate run): 487 samples; over the floor median 0.60 p90 2.71 p99 3.46 max 4.40 GiB (at 2026-12-01T22:47:19Z: shared 6.88, rustc 22, cargo None, held 1, tier check-559, lane None)
+
+TIER RUNNER RESIDENT, no tier run (idle between runs): 3 samples; over the floor median 0.42 p90 0.88 p99 0.88 max 0.88 GiB (at 2026-12-01T14:01:35Z: shared 3.36, rustc 2, cargo None, held 0, tier None, lane None)
+
+LANE GATE RUN ALONE (held 0, no tier run, tier runner not resident): 447 samples; over the floor median 0.35 p90 1.65 p99 3.79 max 4.28 GiB (at 2026-12-01T05:37:01Z: shared 6.76, rustc 18, cargo None, held 0, tier None, lane lane-50 beside)
+
+LANE GATE RUN, at most one tree held, no tier run: 662 samples; over the floor median 0.42 p90 1.81 p99 4.00 max 4.28 GiB (at 2026-12-01T05:37:01Z: shared 6.76, rustc 18, cargo None, held 0, tier None, lane lane-50 beside)
+
+TIER RUN AND LANE GATE RUN, no tree held: 102 samples; over the floor median 0.75 p90 1.93 p99 4.14 max 4.18 GiB (at 2026-12-01T06:30:40Z: shared 6.66, rustc 19, cargo None, held 0, tier check-420, lane lane-52 beside)
+
+WORST COINCIDENT: the ten highest samples
+  2026-12-02T08:42:21Z shared 9.78 GiB, stall avg10 2.57%, held 5, rustc 20, cargo 4, tier run killed 08:43:19, lane run lane-87 beside, tier runner resident True
+  2026-12-02T08:42:33Z shared 9.76 GiB, stall avg10 10.93%, held 5, rustc 20, cargo 4, tier run killed 08:43:19, lane run lane-87 beside, tier runner resident True
+  2026-12-01T19:27:29Z shared 9.74 GiB, stall avg10 1.15%, held 3, rustc 17, cargo None, tier run check-556, lane run lane-72 beside, tier runner resident True
+  2026-12-02T08:42:48Z shared 9.69 GiB, stall avg10 14.48%, held 5, rustc 21, cargo 4, tier run killed 08:43:19, lane run lane-87 beside, tier runner resident True
+  2026-12-02T08:43:02Z shared 9.68 GiB, stall avg10 16.53%, held 5, rustc 22, cargo 4, tier run killed 08:43:19, lane run lane-87 beside, tier runner resident True
+  2026-12-02T01:40:18Z shared 9.53 GiB, stall avg10 21.41%, held 5, rustc 22, cargo None, tier run killed 01:40:20, lane run None, tier runner resident True
+  2026-12-01T22:16:51Z shared 9.33 GiB, stall avg10 0.00%, held 3, rustc 20, cargo None, tier run check-558, lane run None, tier runner resident True
+  2026-12-01T22:17:02Z shared 9.31 GiB, stall avg10 0.00%, held 3, rustc 18, cargo None, tier run check-558, lane run None, tier runner resident True
+  2026-12-01T22:17:12Z shared 9.04 GiB, stall avg10 0.00%, held 3, rustc 16, cargo None, tier run check-558, lane run None, tier runner resident True
+  2026-12-02T02:11:00Z shared 8.97 GiB, stall avg10 0.20%, held 2, rustc 18, cargo 4, tier run None, lane run lane-74 beside, tier runner resident False
+
+STALL ONSET: the lowest shared figure at which the host's full memory stall avg10 passed 1%, 5%, 20%
+  >1%: 125 samples, lowest shared 2.12 GiB
+  >5%: 9 samples, lowest shared 2.65 GiB
+  >20%: 2 samples, lowest shared 7.11 GiB
+
+HIGHEST SHARED WITHOUT A STALL (avg10 under 1%): 9.33 GiB
+
+BY TREES HELD AND RUNS IN PROGRESS: samples | shared p50 / p99 / max GiB | samples over 8.6 GiB
+held | neither run | tier run only | lane gate run only | both runs
+0 | 936: 2.48 / 3.50 / 4.55 (0) | 102: 2.60 / 5.41 / 5.77 (0) | 448: 2.83 / 6.27 / 6.76 (0) | 102: 3.23 / 6.62 / 6.66 (0)
+1 | 610: 2.67 / 4.55 / 7.05 (0) | 385: 3.22 / 5.98 / 6.88 (0) | 214: 2.99 / 6.50 / 6.61 (0) | 94: 3.53 / 7.52 / 7.52 (0)
+2 | 539: 3.13 / 6.17 / 7.67 (0) | 492: 4.48 / 6.95 / 7.95 (0) | 155: 3.25 / 8.56 / 8.97 (1) | 248: 4.57 / 7.27 / 7.55 (0)
+3 | 259: 3.40 / 6.27 / 7.61 (0) | 1302: 4.74 / 7.77 / 9.33 (4) | 104: 3.39 / 5.74 / 6.37 (0) | 343: 4.81 / 8.72 / 9.74 (5)
+4 | 344: 3.15 / 5.59 / 6.80 (0) | 1360: 4.69 / 6.96 / 8.33 (0) | 35: 3.45 / 4.93 / 4.93 (0) | 331: 4.89 / 7.39 / 8.32 (0)
+5 | 79: 3.41 / 7.63 / 7.63 (0) | 926: 4.49 / 8.09 / 9.53 (1) | 55: 4.97 / 8.58 / 8.58 (0) | 232: 4.51 / 9.69 / 9.78 (5)
+6 | 169: 4.25 / 8.23 / 8.70 (1) | 609: 3.68 / 6.87 / 7.33 (0) | 2: 4.17 / 4.17 / 4.17 (0) | 119: 3.97 / 7.46 / 7.67 (0)
+7 | - | - | - | -
+
+THE STEP DOWN PRICED: share of samples (by trees held) whose trailing 180 s all read past the line, per reserve R
+R GiB each | line both idle | held 2 | held 3 | held 4 | held 5
+1.49 | 3.02 | 25.6% | 30.6% | 22.8% | 32.8%
+1.20 | 3.60 | 6.0% | 8.8% | 10.4% | 12.4%
+0.90 | 4.20 | 0.9% | 2.1% | 2.8% | 2.7%
+0.60 | 4.80 | 0.2% | 1.1% | 1.1% | 0.8%
+0.30 | 5.40 | 0.0% | 0.3% | 0.0% | 0.5%
+0.00 | 6.00 | 0.0% | 0.3% | 0.0% | 0.5%

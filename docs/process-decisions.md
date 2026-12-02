@@ -620,3 +620,48 @@ when untagged; lines neither rule classifies are listed as unclassified, never d
 rule separates a regression from a pre-existing defect found nearby); the tag alone (lowered by leaving it off, the gaming the GM
 warned of). Reopens if the untagged sha-named count runs above the tagged count for a week, or the unclassified list exceeds a fifth
 of the filed.
+
+## The memory line reserves less than the runners' whole peaks; the count is not the peak's lever (470 T40, decided by the measuring session, 2026-12-02)
+
+Memguard killed the correctness tier's runner twice on 2026-12-02. The first kill came at 01:40Z, at 9.53 GiB shared on the
+sampler. The second came at 08:43Z, at 9.78 GiB, with 5 trees, the tier's run and lane-87's gate. 470 T38 then reserved 1.6e9
+bytes under the 6.00 GiB handout line for each runner. That puts the line at 3.02 GiB with both idle.
+
+The samples from 2026-12-01 to 12-02 were measured in `dev/measurements/2026-12-02/470-t40-mem-peaks/results.md` (its
+`peaks.py`, `out.txt`). Each figure is over an idle floor of 2.48 GiB:
+
+| party | p99 | max |
+|---|---|---|
+| one builder | 2.07 | 4.56 (unattributed) |
+| the tier's run alone | 2.93 | 3.29 (1.68 of it the runner process) |
+| the lane gate alone | 3.79 | 4.28 |
+| both runs together | 4.14 | 4.18 |
+
+The worst coincident sum was 9.78 GiB. The highest sample without a memory stall was 9.33 GiB.
+
+**N.** No builder count fits under 9.3 GiB on the strict sum of peaks: 2.48 + 3.29 + 4.28 is 10.05 with no builder at all. The
+runners as measured together leave room for 1 builder. The observed maxima allow 2: counts 0 to 2 never passed 9.3, while 3
+reached 9.74.
+
+**The count is a weak lever.** A held tree adds a 0.2 to 0.3 GiB median, and the peaks are not monotone in the count: 4 trees
+reached 8.32 GiB and 6 reached 7.67. Both kill bursts were 20-22 rustc with 4 cargo at once, past the 2 wide and 1 small build
+slots, and rose from about 6 GiB to the kill within 86 to 96 s. That is faster than any step-down window.
+
+**DECIDED.**
+
+- **The reserve.** `RESERVE_BYTES` goes to about 0.97e9 bytes (0.9 GiB) each, which puts the line at 4.20 GiB with both runners
+  idle. The trailing 180 s then read past the line on 0.9% / 2.1% of samples at 2 / 3 trees, against T38's 25.6% / 30.6%, which
+  steps the count toward 1. The runners' compile peaks share the builders' slots, so reserving them whole on top counts them
+  twice. Filed as 470 T41, since this measurement changes no source.
+- **The other knobs.** `REFUSE_FRAC` stays at 0.6 and `MEM_LINE_DOWN_S` at 180 s.
+- **The peak's own levers.** These are filed as 470 T42 (the compiles that run outside the slots at the bursts) and 470 T43 (the
+  tier runner's resident growth, 1.25 to 1.68 GiB over its life).
+
+**Declined.**
+
+- **The literal sum of peaks as the rule.** It allows no builder at all.
+- **Raising `REFUSE_FRAC` instead of lowering R.** It is shared with the handout's refusal.
+- **A shorter `MEM_LINE_DOWN_S`.** The bursts are under 100 s, and a window short enough to catch them would chase every compile.
+
+**Reopens** if a kill comes with 2 or fewer trees held and the reserve at 0.97e9, or if 470 T42 lands and a burst past the slots
+still reaches 9.3 GiB.
