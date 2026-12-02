@@ -86,3 +86,5 @@ Written 2026-12-02 (UTC), once step 5 landed (step 6's precondition): the plan's
       research: rendering
 - [ ] T131 the root Makefile's help lines for layout-check, layout-move and layout-restore still read STEP=trees only (layout-check: 'cutover and park added by 463 T118 and T120'): name STEP=cutover and STEP=park, built by 463 T118-T120 (rust/gate/crates/task/src/builder_tree/layout/park.rs), in the HELD Makefile (lines 775-787 on 2026-12-02)
       research: rendering
+- [ ] T134 [bugfix] coverage of rust/gate/crates/task/src/builder_tree/layout/park.rs (463 T120's park move) and the tree crate's lint are red on staging (lane-96, 2026-12-02; r147 superseded before mending them): cover park.rs's uncovered lines and mend the tree crate's lint, red first
+      research: rendering
