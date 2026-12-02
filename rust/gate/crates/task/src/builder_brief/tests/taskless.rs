@@ -119,3 +119,47 @@ fn a_brief_s_crates_are_kept_on_its_tree_s_entry() {
     );
     drop(dir);
 }
+
+/// 470 T70 (2026-12-02): r152, the bisection's red merge that took main (`why` `main`, `batch` `main-<the merge>`, no feature, no
+/// tasks), was asked as `make builder-brief T=r152 F=main KIND=fix` - `make builder-next`'s command with its `REPAIR=r152` cut off -
+/// and refused `no specs/main-* in <clone>`, naming no command that runs. Under `F=main` the task IS the entry, so a brief that
+/// names no `REPAIR=` is briefed for the entry its task names; one whose task is no entry's id is told the command to run.
+#[test]
+fn f_main_without_repair_is_briefed_for_the_entry_its_task_names() {
+    let (dir, root) = world("brief-main-bare");
+    let tree_of = git(&root, &["rev-parse", "HEAD^{tree}"]);
+    let merge = git(
+        &root,
+        &["commit-tree", &tree_of, "-p", "HEAD", "-m", "took main"],
+    );
+    git(&root, &["update-ref", "refs/heads/staging", &merge]);
+    // r152's line of the lane's repairs, 2026-12-02, its merge the fixture's
+    put(
+        &root,
+        ".git/l7r-lane/repairs.jsonl",
+        &format!("{{\"utc\":\"2026-12-02T16:54:46Z\",\"repair\":\"r152\",\"feature\":\"\",\"tasks\":[],\"kind\":\"integrate\",\"ejected\":[],\"batch\":\"main-{merge}\",\"why\":\"main\",\"units\":[\"rust-changed\"],\"attempt\":\"/l/check-718.log\"}}\n"),
+    );
+    let e = env(&dir);
+    // a task under F=main that is no repair entry's id: the command to run, never a missing specs/main-* directory
+    let stray = run(&words(&["T01", "main", "fix"]), &root, &e, "");
+    assert_eq!(stray.code, 2, "{}", stray.stdout);
+    assert!(
+        !stray.stderr.contains("no specs/main-*"),
+        "{}",
+        stray.stderr
+    );
+    assert!(stray.stderr.contains("builder-brief: refused - F=main holds a lane repair with no feature of its own: T is its entry's id, T=r<n> F=main KIND=fix REPAIR=r<n> as make builder-next prints it"), "{}", stray.stderr);
+    assert!(pool_of(&root).is_empty());
+    let r = run(&words(&["r152", "main", "fix"]), &root, &e, "");
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(
+        r.stdout.contains("REPAIR r152 (batch main-"),
+        "{}",
+        r.stdout
+    );
+    assert_eq!(pool_of(&root)[0].holder(), "main r152");
+    // the brief's line of the pool's log names the entry, as REPAIR= would, for make builder-done's repair_of
+    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    assert!(log.contains("\"repair\":\"r152\""), "{log}");
+    drop(dir);
+}

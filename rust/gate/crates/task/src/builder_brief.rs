@@ -709,6 +709,21 @@ pub(crate) fn hinted(
     if a.task.is_empty() || key.is_empty() || a.kind.is_empty() {
         return refused(USAGE.to_owned());
     }
+    // 470 T70: under `F=main` the task IS the entry (a taskless repair's holder, 464 T03), so a brief naming no `REPAIR=` is briefed
+    // for the entry its task names - on 2026-12-02 r152 was asked with builder-next's `REPAIR=r152` cut off and refused
+    // `no specs/main-*`, a directory no `main` entry has
+    let a = if key == MAIN_KEY && a.repair.is_empty() {
+        let id = a.task.strip_prefix('r').unwrap_or_default();
+        if id.is_empty() || !id.bytes().all(|b| b.is_ascii_digit()) {
+            return refused("builder-brief: refused - F=main holds a lane repair with no feature of its own: T is its entry's id, T=r<n> F=main KIND=fix REPAIR=r<n> as make builder-next prints it\n".to_owned());
+        }
+        Ask {
+            repair: a.task,
+            ..a
+        }
+    } else {
+        a
+    };
     if let Some(why) = sizing(&a, &key) {
         return refused(why);
     }
