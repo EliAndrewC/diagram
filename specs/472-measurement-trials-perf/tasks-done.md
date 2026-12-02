@@ -60,3 +60,6 @@
 - [x] T29 [perf] [benefit: unknown, GUESS] make task-time after 472 T26 (make callgrind 2026-12-02, same window, 38.06 G instructions): book::tier::Batch::listed 3.74 G inclusive (9.8%) under Ix::tiered 3.92 G, and held::retask 2.90 G (7.6%) - check each for the per-item scan of every line that T26 removed from book::lane::book (rust/gate/crates/measure/src/measure/task_time/book/tier.rs, held.rs; profile dev/measurements/2026-12-02/callgrind-472-t26-task-time/4270dd7143/)
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-634): develop 6e4421c8fc fast-forwarded onto main, its checks green
+- [x] T33 [blocking] [bugfix] 472 T23's plan-read refusal (builder_confine_hooks.rs plan_refusal; keys 9dd2b8b0746863f5, fef8a9aa8634d7c9) fails message-check FIDELITY: its PLAN_READ_OK escape omits the reason rule, so a one-word reason is refused again - add 'two words or more' as the escape refusal (956b1499cd0877e5) states it; the T= and F= it prints are the builder's own task and feature, filled at run time, so they stay
+      research: rendering
+      verify: DONE. landed on main by the correctness tier's direct route (check-655): develop cbde6096a3 fast-forwarded onto main, its checks green
