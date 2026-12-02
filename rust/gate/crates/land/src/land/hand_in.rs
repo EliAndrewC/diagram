@@ -817,6 +817,8 @@ fn committed(hand: &mut Hand, first: FirstPass, began: SystemTime) -> Result<Rep
         return Ok(settled(hand.f, began, said(format!("hand-in: refused - nothing committed: a conflict's markers stand in {path} of {tree}; resolve them, then run it again: {again}\n"), 2)));
     }
     stepped(hand.f, "settle", began, 0);
+    // 474 T39: a delta changing the Makefile carries its page, regenerated before the first pass reads it
+    let page = page::regenerated(&hand.tree, &staged);
     let (message, kind) = (hand.f.message(), hand.f.kind().unwrap_or_default());
     let began = SystemTime::now();
     // a carried commit's first pass was answered before its swap was lost: its rows are the builder's own files (D17 step 4)
@@ -889,7 +891,7 @@ fn committed(hand: &mut Hand, first: FirstPass, began: SystemTime) -> Result<Rep
     }
     let moved = staged::said_moved(onto, hand.tries);
     kept.stdout = format!(
-        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{flagged}{}{}",
+        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{page}{flagged}{}{}",
         direct.unwrap_or_default(),
         kept.stdout
     );
@@ -903,6 +905,7 @@ mod decisions;
 mod direct;
 mod fixup;
 mod integrate;
+mod page;
 mod review_again;
 mod spec_lint;
 mod staged;
