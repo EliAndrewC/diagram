@@ -73,6 +73,14 @@ check "a green log: exit 0" 0 "$rc"; [ "$rc" = 0 ] || echo "$o" | sed 's/^/     
 echo "GATE NOT GREEN" > "$T/d/.git/verify-gate-2.log" && ln -sfn "$T/d/.git/verify-gate-2.log" "$T/d/.git/verify-gate.log"
 (cd "$T/d/.worktrees/coord" && "$WAIT" >/dev/null 2>&1); check "a red log: exit 1" 1 "$?"
 
+echo "5. one-gate.sh, the new layout: a second gate refused, its message naming the log link where review-tree.sh writes it (475 T03)"
+( cd "$T/d/.worktrees/coord" && exec -a "make done" sleep 30 ) & held=$!
+for _ in $(seq 1 50); do tr '\0' ' ' < "/proc/$held/cmdline" 2>/dev/null | grep -q '^make done' && break; sleep 0.05; done
+o=$(cd "$T/d/.worktrees/coord" && "$REPO/scripts/gates/one-gate.sh" 2>&1); rc=$?
+kill "$held" 2>/dev/null; wait "$held" 2>/dev/null
+check "a gate running in the tree: exit 1" 1 "$rc"
+check "...naming the common directory's link, not the worktree's .git file" yes "$(grep -qF "($T/d/.git/verify-gate.log links to it)" <<<"$o" && echo yes || echo no)"
+
 echo
 echo "test-queue-and-wait-layout: $PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]
