@@ -440,6 +440,35 @@ mod tests {
         assert!(coordinator.coordinator() && coordinator.reserved() && !coordinator.lane());
         assert!(!coordinator.check() && !lane.coordinator() && !held.coordinator());
         assert_eq!(coordinator.holder(), "coordinator");
+        assert_eq!(
+            base_ref("461", &["T1".to_owned(), "T2".to_owned()]),
+            "refs/l7r/base/461-T1-T2"
+        );
+        // a registry that cannot be written says where
+        let err = write(&dir.join("gone"), &[]).unwrap_err();
+        assert!(err.contains("builder-pool.json"), "{err}");
+        // one that is not the registry's shape is an empty pool
+        std::fs::write(common.join(FILE), "{\"trees\": 3}").unwrap();
+        assert!(read(&common).is_empty());
+    }
+
+    #[test]
+    fn a_held_tree_s_start_and_crates_last_while_its_hold_does() {
+        let dir = crate::tempdir::TempDir::new("builder-pool-start");
+        let common = dir.join("c1/.git");
+        std::fs::create_dir_all(&common).unwrap();
+        let held = Tree {
+            tree: dir.join("c1-b1"),
+            feature: "451".to_owned(),
+            tasks: vec!["T285".to_owned(), "T286".to_owned()],
+            since: "2026-11-26T00:00:00Z".to_owned(),
+        };
+        let free = Tree {
+            tree: dir.join("c1-b2"),
+            feature: String::new(),
+            tasks: Vec::new(),
+            since: String::new(),
+        };
         // 461 T134: a held tree's start, kept while the hold is the same, dropped once it is another's or free
         write(&common, &[held.clone(), free.clone()]).unwrap();
         let at = Started {
@@ -466,16 +495,6 @@ mod tests {
         write(&common, &[other, free.clone()]).unwrap();
         assert_eq!(started(&common, &held.tree), None);
         assert!(crates_of(&common, &held.tree).is_empty());
-        assert_eq!(
-            base_ref("461", &["T1".to_owned(), "T2".to_owned()]),
-            "refs/l7r/base/461-T1-T2"
-        );
-        // a registry that cannot be written says where
-        let err = write(&dir.join("gone"), &[]).unwrap_err();
-        assert!(err.contains("builder-pool.json"), "{err}");
-        // one that is not the registry's shape is an empty pool
-        std::fs::write(common.join(FILE), "{\"trees\": 3}").unwrap();
-        assert!(read(&common).is_empty());
     }
 
     /// A worktree's `.git` file: `gitdir:` naming its git directory under `common`, whose `commondir` names `common`.

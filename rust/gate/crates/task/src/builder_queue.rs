@@ -477,16 +477,15 @@ pub(crate) fn overlapping(p: &Pool, tasks: &[String], feature: &str, staged: boo
                     .find(ours)
                     .map(|(e, _)| e.clone())
             });
-        let (theirs, name) = match flying {
-            Some(e) => (e.clone(), e.name()),
-            // ...else its brief's crates where its lines name nothing, as the ranking reads it (470 T35)
-            None => {
-                let mut e = lined(&t.feature, &t.tasks);
-                if e.files.is_empty() {
-                    e.files = builder_pool::crates_of(&p.common, &t.tree);
-                }
-                (e, t.tasks.join(","))
+        // ...else its brief's crates where its lines name nothing, as the ranking reads it (470 T35)
+        let (theirs, name) = if let Some(e) = flying {
+            (e.clone(), e.name())
+        } else {
+            let mut e = lined(&t.feature, &t.tasks);
+            if e.files.is_empty() {
+                e.files = builder_pool::crates_of(&p.common, &t.tree);
             }
+            (e, t.tasks.join(","))
         };
         let Some(path) = queue::overlap(&mine, &theirs) else {
             continue;

@@ -121,6 +121,24 @@ fn a_queue_that_is_missing_or_malformed_is_an_error_naming_the_line() {
 }
 
 #[test]
+fn a_wait_on_an_archived_task_is_no_refusal() {
+    // 470 T37: a waited-on task ticked and archived in tasks-done.md is the feature's
+    let (_dir, root) = world("queue-add-archived");
+    put(
+        &root,
+        "specs/9001-x/tasks-done.md",
+        "# done\n- [x] T26 archived\n",
+    );
+    let said = ask(
+        "queue-add",
+        &["T01", "9001", "fix", "", "", "", "", "T26"],
+        &root,
+    );
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(said.stdout.ends_with(" waits=T26\n"), "{}", said.stdout);
+}
+
+#[test]
 fn an_entry_is_appended_as_one_line_or_refused() {
     let (dir, root) = world("queue-add");
     // the first entry starts the file under its header
