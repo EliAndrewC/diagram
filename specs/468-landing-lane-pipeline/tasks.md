@@ -28,5 +28,3 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T54 [bugfix] make builder-brief cannot hand out an integrate repair: the lane filed r122 (kind integrate, 2026-12-02, check-593 red at the merge that took main into staging) and builder-next names it, but builder-brief refuses REPAIR=r122 under KIND=fix ('of kind integrate, not this brief's') and refuses KIND=integrate ('none of fix, measurement, build-half, closing-half, fixup'); also a lane repair with no task (r121, from a session's hand carry) prints T= F= and cannot be briefed or closed - builder-brief takes KIND=integrate (its tree at staging's tip, its task the merge's red) and a taskless repair
       research: rendering
-- [ ] T55 [bugfix] rustc warns 'value assigned to kept is never read' at rust/gate/crates/land/src/land/carry/apply.rs:140 (let mut kept = Vec::new()) on develop 788d61dd40, a lint red waiting for the correctness tier: drop the dead initial value (463 T115's builder, 2026-12-02)
-      research: rendering
