@@ -135,7 +135,18 @@ fn the_four_places_are_shown_as_they_stand() {
     let lane = root.join(".git/l7r-lane");
     put(&lane, "lane.jsonl", "{\"a\":1}\n{\"b\":2}\n{\"c\":3}\n");
     put(&lane, "repairs.jsonl", "");
+    put(&lane, "read-mark", "1234\n");
+    put(
+        &lane.join("attempts"),
+        "lane-1.beside-1.log",
+        "red\ngreen\n",
+    );
+    put(&lane.join("attempts"), "lane-2.beside-1.log", "");
+    std::fs::create_dir_all(lane.join("attempts/not-a-file")).unwrap();
+    put(&lane, "other.jsonl", "{}\n");
     let sum = l7r_shared::sha256::hex(b"{\"a\":1}\n{\"b\":2}\n{\"c\":3}\n");
+    let mark = l7r_shared::sha256::hex(b"1234\n");
+    let attempt = l7r_shared::sha256::hex(b"red\ngreen\n");
     let held = dir.join("repo-b1");
     let path = held.to_string_lossy();
     git(&root, &["worktree", "add", "-q", "--detach", &path, "HEAD"]);
@@ -162,15 +173,18 @@ fn the_four_places_are_shown_as_they_stand() {
     }
     let r = run(&words(&["layout", "check"]), &root, &e);
     let short = &tip.trim()[..10];
-    let (sum, lane) = (&sum[..16], lane.display());
-    let log =
-        format!("1 the lane's log, {lane}: lane.jsonl 3 rows sha256 {sum}; repairs.jsonl 0 rows");
+    let (sum, mark, attempt, lane) = (&sum[..16], &mark[..16], &attempt[..16], lane.display());
+    // the table's files in its order, `attempts/` file by file, a missing one `absent`, a file the table does not name left out
+    let log = format!(
+        "1 the lane's log, {lane}:\n    lane.jsonl 3 rows sha256 {sum}\n    repairs.jsonl 0 rows\n    findings.jsonl absent\n    attempts/ 2 files\n    attempts/lane-1.beside-1.log 2 rows sha256 {attempt}\n    attempts/lane-2.beside-1.log 0 rows\n    read-mark 1 rows sha256 {mark}\n    backup-push.json absent\n"
+    );
     let stands = format!("{}: 9001 T01, stands", held.display());
     let gone_said = format!("{}: 9001 T02, GONE from disk", gone.display());
     let warm = format!("{}: present", e.cache.join("repo-b1").display());
     let cold = format!("{}: none", e.cache.join("repo-b2").display());
     let refs = format!("4 the hand-ins in flight: refs/l7r base 1, done 2; staging none, develop {short}, main {short}");
     has(&r.stdout, &[&log, &stands, &gone_said, &warm, &cold, &refs]);
+    assert!(!r.stdout.contains("other.jsonl"), "{}", r.stdout);
 }
 
 #[test]
@@ -222,6 +236,44 @@ fn a_record_line_names_a_tree_only_where_the_role_ends_there() {
 }
 
 #[test]
+fn a_record_line_states_d4_only_with_the_word_cold_its_minutes_and_its_disk() {
+    use super::stated;
+    assert!(stated(
+        "- `.worktrees/b1`: cold builds 1.1 min, cache 16 GB"
+    ));
+    assert!(stated("`.worktrees/b1` cold: 2 minutes and 3.5GiB"));
+    // the reviewer's case (lane-78 f126): minutes alone, no disk figure
+    assert!(!stated("- `.worktrees/b1`: cold builds 1.1 min"));
+    assert!(!stated("- `.worktrees/b1`: cold, cache 16 GB"));
+    assert!(!stated("- `.worktrees/b1`: builds 1.1 min, cache 16 GB"));
+}
+
+#[test]
+fn a_record_line_with_no_disk_figure_holds_the_step() {
+    let (dir, root) = world("layout-check-no-disk");
+    ready(&root);
+    let lines: String = ROLES
+        .iter()
+        .map(|r| format!("- `.worktrees/{r}`: cold builds 1.1 min"))
+        .fold(String::new(), |all, l| all + &l + "\n");
+    commit(
+        &root,
+        "specs/463-develop-branch-layout/migration.md",
+        &lines,
+    );
+    git(&root, &["push", "-q", "origin", "main"]);
+    let r = check(&root, &dir, "trees");
+    assert_eq!(r.code, 1, "{}{}", r.stdout, r.stderr);
+    has(
+        &r.stdout,
+        &[
+            "NOT  the migration record on origin/main states no expected cold builds and disk (D4) for 11 of the 11 trees",
+            "its cache's disk (`<n> GB`",
+        ],
+    );
+}
+
+#[test]
 fn from_a_session_clone_the_mirror_is_the_checkout_and_the_clone_s_registry_is_only_read() {
     let (dir, root) = world("layout-check-clone");
     ready(&root);
@@ -248,7 +300,8 @@ fn from_a_session_clone_the_mirror_is_the_checkout_and_the_clone_s_registry_is_o
                 main.trim()
             ),
             &format!("name the trees in {mirror}/.git/builder-pool.json"),
-            &format!("1 the lane's log, {lane}: lane.jsonl 1 rows"),
+            &format!("1 the lane's log, {lane}:\n    lane.jsonl 1 rows"),
+            "\n    attempts/ absent\n",
             "2 the pool's trees (0 in the registry): none",
         ],
     );
@@ -262,4 +315,10 @@ fn from_a_session_clone_the_mirror_is_the_checkout_and_the_clone_s_registry_is_o
     assert_eq!(files(&dir), before);
     assert!(!root.join(".git/builder-pool.json").exists());
     assert!(!clone.join(".git/builder-pool.json").exists());
+}
+
+#[test]
+fn a_path_that_cannot_be_resolved_is_kept_as_given() {
+    let gone = Path::new("/nonexistent-463-layout/.worktrees/b1");
+    assert_eq!(super::canonical(gone), gone.to_path_buf());
 }

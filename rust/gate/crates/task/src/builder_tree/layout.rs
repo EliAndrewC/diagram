@@ -10,7 +10,7 @@
 //! preconditions, step 7's in the task line: S1's `.gitignore` line on `main`; H3's sweep rule on `main` (463 T013 ticked there -
 //! the drafter's evidence, the box the process ticks at a landing, not a reading of the sweep's code); the record's line for each
 //! tree's expected cold builds and disk (D4) on `main`'s `migration.md` - read as a line naming `.worktrees/<role>` with the word
-//! `cold`, a form this check fixes and its fix states; and nothing but the layout's own trees standing at those paths, so the move
+//! `cold`, a figure in minutes and a figure of disk (a number with a size unit), a form this check fixes and its fix states; and nothing but the layout's own trees standing at those paths, so the move
 //! makes each at a free path or leaves one it made before. Everything is read from `origin/main` of the main checkout, where step
 //! 7's trees start. The cutover's and the park's lists are T118's and T120's: `cutover` and `park` are refused naming them.
 //!
@@ -212,14 +212,14 @@ fn trees_grounds(w: &World) -> Vec<Ground> {
     let missing: Vec<&str> = ROLES
         .iter()
         .copied()
-        .filter(|r| !record.lines().any(|l| names(l, r) && l.contains("cold")))
+        .filter(|r| !record.lines().any(|l| names(l, r) && stated(l)))
         .collect();
     out.push(if missing.is_empty() {
         Ground::ok(format!("the migration record on {MAIN} states every tree's expected cold builds and disk (D4)"))
     } else {
         Ground::not(
             format!("the migration record on {MAIN} states no expected cold builds and disk (D4) for {} of the {} trees", missing.len(), ROLES.len()),
-            format!("add to {FEATURE_DIR}/migration.md, on main, a line a tree naming `.worktrees/<role>` with its expected cold builds' minutes and its cache's disk (the word `cold` on it) - missing: {}", missing.join(", ")),
+            format!("add to {FEATURE_DIR}/migration.md, on main, a line a tree naming `.worktrees/<role>` with the word `cold`, its expected cold builds' minutes (`<n> min`) and its cache's disk (`<n> GB`, or another size unit) - missing: {}", missing.join(", ")),
         )
     });
     let trees = w.worktrees();
@@ -257,6 +257,27 @@ fn names(line: &str, role: &str) -> bool {
             .is_some_and(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
     })
 }
+
+/// `line` states D4's figures: the word `cold`, a number in minutes (`1.1 min`) and a number with a size unit (`16 GB`).
+fn stated(line: &str) -> bool {
+    let (mut minutes, mut disk) = (false, false);
+    let mut rest = line;
+    while let Some(i) = rest.find(|c: char| c.is_ascii_digit()) {
+        let after = rest[i..].trim_start_matches(|c: char| c.is_ascii_digit() || c == '.');
+        let unit: String = after
+            .trim_start()
+            .chars()
+            .take_while(char::is_ascii_alphabetic)
+            .collect();
+        minutes |= unit.starts_with("min");
+        disk |= SIZE_UNITS.iter().any(|u| unit.eq_ignore_ascii_case(u));
+        rest = after;
+    }
+    line.contains("cold") && minutes && disk
+}
+
+/// The size units a disk figure takes.
+const SIZE_UNITS: &[&str] = &["KB", "MB", "GB", "TB", "KiB", "MiB", "GiB", "TiB"];
 
 /// EVERY ACTION `make layout-move STEP=<step>` would take, in order.
 pub(crate) fn actions(step: Step, w: &World) -> Vec<String> {
@@ -307,38 +328,57 @@ pub(crate) fn places(w: &World) -> Vec<String> {
     vec![lane_log(w), pool(w), caches(w), hand_ins(w)]
 }
 
-/// Place 1: each `*.jsonl` of the lane's log, its rows and its SHA-256's first 16 characters - what the cutover's copy is checked by.
+/// The lane's log as plan.md's table "FR-007's four places" names it, in its order; `attempts/` is walked file by file.
+const LANE_FILES: &[&str] = &[
+    "lane.jsonl",
+    "repairs.jsonl",
+    "findings.jsonl",
+    "attempts/",
+    "read-mark",
+    "backup-push.json",
+];
+
+/// Place 1: each file of the lane's log the table names, a line each, its rows and its SHA-256's first 16 characters - what the
+/// cutover's copy is checked by; a file not there is `absent`.
 fn lane_log(w: &World) -> String {
     let dir = lane_dir(w);
-    let mut logs: Vec<PathBuf> = std::fs::read_dir(&dir)
-        .map(|d| d.flatten().map(|e| e.path()).collect())
-        .unwrap_or_default();
-    logs.retain(|p| p.extension().is_some_and(|x| x == "jsonl") && p.is_file());
-    logs.sort();
-    let each: Vec<String> = logs
-        .iter()
-        .map(|p| {
-            let body = std::fs::read(p).unwrap_or_default();
-            #[expect(
-                clippy::naive_bytecount,
-                reason = "a lane log of a few hundred rows; no bytecount dependency for it"
-            )]
-            let rows = body.iter().filter(|b| **b == b'\n').count();
-            let name = p.file_name().unwrap_or_default().to_string_lossy();
-            if body.is_empty() {
-                format!("{name} 0 rows")
-            } else {
-                let sum = l7r_shared::sha256::hex(&body);
-                format!("{name} {rows} rows sha256 {}", &sum[..16])
+    let mut out = format!("1 the lane's log, {}:", dir.display());
+    for name in LANE_FILES {
+        let path = dir.join(name);
+        if let Some(sub) = name.strip_suffix('/') {
+            let Ok(entries) = std::fs::read_dir(&path) else {
+                let _ = write!(out, "\n    {name} absent");
+                continue;
+            };
+            let mut files: Vec<PathBuf> = entries
+                .flatten()
+                .map(|e| e.path())
+                .filter(|p| p.is_file())
+                .collect();
+            files.sort();
+            let _ = write!(out, "\n    {name} {} files", files.len());
+            for f in files {
+                let each = f.file_name().unwrap_or_default().to_string_lossy();
+                let _ = write!(out, "\n    {}", summed(&format!("{sub}/{each}"), &f));
             }
-        })
-        .collect();
-    let said = if each.is_empty() {
-        "none".to_owned()
-    } else {
-        each.join("; ")
-    };
-    format!("1 the lane's log, {}: {said}", dir.display())
+        } else if path.is_file() {
+            let _ = write!(out, "\n    {}", summed(name, &path));
+        } else {
+            let _ = write!(out, "\n    {name} absent");
+        }
+    }
+    out
+}
+
+/// `<name> <n> rows sha256 <first 16>` of the file at `path`; an empty file `<name> 0 rows`.
+fn summed(name: &str, path: &Path) -> String {
+    let body = std::fs::read(path).unwrap_or_default();
+    if body.is_empty() {
+        return format!("{name} 0 rows");
+    }
+    let rows = body.split(|b| *b == b'\n').count() - 1;
+    let sum = l7r_shared::sha256::hex(&body);
+    format!("{name} {rows} rows sha256 {}", &sum[..16])
 }
 
 /// Place 2: each tree of the clone's registry, its holder, and whether it stands.

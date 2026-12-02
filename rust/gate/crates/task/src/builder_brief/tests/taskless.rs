@@ -68,7 +68,9 @@ fn kind_integrate_briefs_an_integrate_repair_as_its_fix() {
         "{}",
         bare.stderr
     );
-    assert!(pool_of(&root).iter().all(|t| t.free()));
+    assert!(pool_of(&root)
+        .iter()
+        .all(l7r_shared::builder_pool::Tree::free));
     let r = run(
         &words(&["r2", "main", "integrate", "", "", "", "", "", "", "r2"]),
         &root,
