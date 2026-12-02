@@ -250,7 +250,8 @@ fn sorted(text: &str) -> (Pairs, Pairs) {
 }
 
 /// The transcript's records, last first, read from the end (a main transcript runs to hundreds of MB), until `visit` says stop.
-fn backward(path: &str, visit: &mut dyn FnMut(&Value) -> bool) -> io::Result<()> {
+// GUARD_EDIT_OK: feature 470 T60 - shared with wake-calls-hooks, unchanged
+pub(crate) fn backward(path: &str, visit: &mut dyn FnMut(&Value) -> bool) -> io::Result<()> {
     let mut file = File::open(path)?;
     let mut pos = file.seek(SeekFrom::End(0))?;
     let mut tail: Vec<u8> = Vec::new();

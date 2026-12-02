@@ -169,5 +169,7 @@ pub mod source_block_hooks;
 pub mod spec_commit_hooks;
 pub mod stall_watchdog_hooks;
 pub mod static_runs_hooks;
+// GUARD_EDIT_OK: feature 470 T60 - adding a guard, the coordinator's calls per wake
+pub mod wake_calls_hooks;
 pub mod wakeup_hooks;
 pub mod workflow_hooks;

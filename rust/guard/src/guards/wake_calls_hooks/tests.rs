@@ -1,0 +1,231 @@
+//! `wake-calls-hooks` (470 T60) on a fixture clone with a pool and a transcript: a wake's tool-calling turns counted from its last
+//! wake, the notice past the bar on a turn's first call alone, the Stop's one log line, and everyone but the coordinator passing.
+// GUARD_EDIT_OK: feature 470 T60 - the new guard's tests
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{json, Value};
+
+use super::{judge, notice, read, Wake, SRC};
+use crate::protocol::{Answer, Event};
+use crate::shared::session::Session;
+use crate::shared::tempdir::TempDir;
+
+fn put(path: &Path, text: &str) {
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(path, text).unwrap();
+}
+
+/// A clone `c` with a pool of one tree, and its events directory.
+fn world(tag: &str) -> (TempDir, PathBuf) {
+    let dir = TempDir::new(&format!("guard-wake-calls-{tag}"));
+    let base = dir.path().canonicalize().unwrap();
+    let clone = base.join("c");
+    let pool = json!({"trees": [{"tree": base.join("c-t1"), "feature": "470", "tasks": ["T1"], "since": ""}]});
+    put(&clone.join(".git/builder-pool.json"), &pool.to_string());
+    (dir, clone)
+}
+
+fn user(content: &str, t: &str) -> Value {
+    json!({"type": "user", "timestamp": t, "message": {"role": "user", "content": content}})
+}
+
+fn result(id: &str) -> Value {
+    json!({"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": id}]}})
+}
+
+/// One assistant record of message `msg`: a tool call `id`, or words where `id` is "".
+fn said(msg: &str, id: &str) -> Value {
+    let block = if id.is_empty() {
+        json!({"type": "text", "text": "done"})
+    } else {
+        json!({"type": "tool_use", "id": id, "name": "Bash", "input": {}})
+    };
+    json!({"type": "assistant", "message": {"id": msg, "role": "assistant", "content": [block]}})
+}
+
+/// A transcript: an old wake and its turn, then `wake`, then `turns` turns of one call each (`m<i>`, `u<i>`), the last one's second
+/// parallel call `u<n>b` written beside it.
+fn transcript(clone: &Path, wake: &str, turns: usize) -> String {
+    let mut rows = vec![
+        user(
+            "<task-notification>\n<task-id>old</task-id>",
+            "2026-12-02T10:00:00.000Z",
+        ),
+        said("m-old", "u-old"),
+        result("u-old"),
+        user(wake, "2026-12-02T11:22:33.000Z"),
+    ];
+    for i in 1..=turns {
+        rows.push(said(&format!("m{i}"), ""));
+        rows.push(said(&format!("m{i}"), &format!("u{i}")));
+        if i == turns {
+            rows.push(said(&format!("m{i}"), &format!("u{i}b")));
+        } else {
+            rows.push(result(&format!("u{i}")));
+        }
+    }
+    let path = clone.join("s.jsonl");
+    let text: Vec<String> = rows.iter().map(Value::to_string).collect();
+    put(&path, &(text.join("\n") + "\n"));
+    path.to_string_lossy().into_owned()
+}
+
+fn ask(clone: &Path, name: &str, input: &Value) -> Vec<Answer> {
+    crate::shared::log::quiet();
+    crate::shared::env::set("L7R_EVENTS_DIR", clone.join("events"));
+    let e = Event {
+        name: name.to_owned(),
+        input: input.clone(),
+    };
+    judge(
+        &e,
+        &Session::from_input(&e.input),
+        Some(clone),
+        &crate::shared::env::opt,
+    )
+}
+
+fn pre(clone: &Path, path: &str, id: &str) -> Vec<Answer> {
+    let input = json!({"tool_name": "Bash", "tool_input": {"command": "true"}, "tool_use_id": id, "transcript_path": path, "session_id": "s1", "cwd": clone});
+    ask(clone, "PreToolUse", &input)
+}
+
+fn lines(clone: &Path) -> Vec<Value> {
+    let Ok(dir) = std::fs::read_dir(clone.join("events")) else {
+        return Vec::new();
+    };
+    dir.flatten()
+        .flat_map(|f| {
+            let text = std::fs::read_to_string(f.path()).unwrap_or_default();
+            text.lines()
+                .filter_map(|l| serde_json::from_str(l).ok())
+                .collect::<Vec<Value>>()
+        })
+        .collect()
+}
+
+#[test]
+fn a_wakes_turns_are_its_tool_calling_messages_since_its_last_wake() {
+    let (_dir, clone) = world("read");
+    let path = transcript(&clone, "<task-notification>\n<task-id>b1</task-id>", 3);
+    let w = read(&path, "u3");
+    let want = Wake {
+        kind: "task-notification".into(),
+        at: "2026-12-02T11:22:33.000Z".into(),
+        turns: 3,
+        calls: 3,
+        found: true,
+        first: true,
+    };
+    assert_eq!(w, want);
+    // the turn's parallel call is no first; a call not yet written is one turn more
+    assert!(!read(&path, "u3b").first);
+    let unseen = read(&path, "u9");
+    assert_eq!((unseen.turns, unseen.found, unseen.first), (4, false, true));
+}
+
+#[test]
+fn each_wake_kind_is_told_by_its_record() {
+    let (_dir, clone) = world("kinds");
+    for (text, kind) in [
+        ("Stop hook feedback:\npool-idle: a tree is free", "stop"),
+        ("please look at the map", "gm"),
+        (
+            "<task-notification>\n<task-id>x</task-id>",
+            "task-notification",
+        ),
+    ] {
+        let got = read(&transcript(&clone, text, 1), "u1").kind;
+        assert_eq!(got, kind, "{text}");
+    }
+    let path = clone.join("c.jsonl");
+    let rec = json!({"type": "user", "isCompactSummary": true, "timestamp": "t", "message": {"content": "summary"}});
+    put(&path, &(rec.to_string() + "\n"));
+    assert_eq!(read(&path.to_string_lossy(), "").kind, "compact");
+}
+
+#[test]
+fn the_notice_speaks_past_the_bar_on_a_turns_first_call_alone() {
+    let (_dir, clone) = world("notice");
+    let at_bar = transcript(&clone, "<task-notification>", 4);
+    assert!(pre(&clone, &at_bar, "u4").is_empty());
+    let past = transcript(&clone, "<task-notification>", 5);
+    let got = pre(&clone, &past, "u5");
+    let said = match &got[..] {
+        [Answer::Notice(t)] => t.clone(),
+        _ => String::new(),
+    };
+    let head = "WAKE NOTICE: turn 5 since the 11:22Z task-notification woke you";
+    assert!(said.starts_with(head), "{said}");
+    assert!(said.ends_with("ONE message."), "{said}");
+    assert!(pre(&clone, &past, "u5b").is_empty());
+    crate::shared::env::set("WAKE_CALLS_BAR", "8");
+    assert!(pre(&clone, &past, "u5").is_empty());
+}
+
+#[test]
+fn the_notice_names_the_count_the_wake_and_the_batch() {
+    let w = Wake {
+        kind: "gm".into(),
+        at: "2026-12-02T09:05:00Z".into(),
+        turns: 7,
+        ..Wake::default()
+    };
+    assert_eq!(
+        notice(&w, 4),
+        "WAKE NOTICE: turn 7 since the 09:05Z gm woke you (bar 4). Batch what you already know you need (reads, brief, dispatch) as \
+parallel calls in ONE message."
+    );
+}
+
+#[test]
+fn a_stop_logs_the_wakes_turns_and_calls_as_a_phase_line() {
+    let (_dir, clone) = world("stop");
+    let path = transcript(&clone, "Stop hook feedback:\nx", 2);
+    let mut rows: Vec<String> = std::fs::read_to_string(&path)
+        .unwrap()
+        .lines()
+        .map(str::to_owned)
+        .collect();
+    rows.push(result("u2").to_string());
+    rows.push(result("u2b").to_string());
+    rows.push(said("m-end", "").to_string());
+    put(Path::new(&path), &(rows.join("\n") + "\n"));
+    let input = json!({"transcript_path": path, "session_id": "s1", "cwd": clone});
+    assert!(ask(&clone, "Stop", &input).is_empty());
+    let got = lines(&clone);
+    assert_eq!(got.len(), 1, "{got:?}");
+    let l = &got[0];
+    assert_eq!(
+        (l["ev"].as_str(), l["src"].as_str(), l["step"].as_str()),
+        (Some("Phase"), Some(SRC), Some("stop"))
+    );
+    assert_eq!(
+        (l["turns"].as_u64(), l["calls"].as_u64()),
+        (Some(2), Some(3))
+    );
+    assert_eq!(l["t0"], "2026-12-02T11:22:33Z");
+    assert_eq!(l["sid"], "s1");
+}
+
+#[test]
+fn a_subagent_a_clone_with_no_pool_and_no_transcript_pass() {
+    let (_dir, clone) = world("pass");
+    let path = transcript(&clone, "<task-notification>", 6);
+    let sub = json!({"tool_name": "Bash", "tool_use_id": "u6", "transcript_path": path, "agent_id": "a1"});
+    assert!(ask(&clone, "PreToolUse", &sub).is_empty());
+    assert!(ask(&clone, "Stop", &sub).is_empty());
+    assert!(lines(&clone).is_empty());
+    let none = json!({"tool_name": "Bash", "tool_use_id": "u6"});
+    assert!(ask(&clone, "PreToolUse", &none).is_empty());
+    let (_d2, bare) = world("bare");
+    std::fs::remove_file(bare.join(".git/builder-pool.json")).unwrap();
+    let path = transcript(&bare, "<task-notification>", 6);
+    assert!(pre(&bare, &path, "u6").is_empty());
+    // the coordinator's own registry entry is no pool
+    let own =
+        json!({"trees": [{"tree": bare, "feature": "", "tasks": ["coordinator"], "since": ""}]});
+    put(&bare.join(".git/builder-pool.json"), &own.to_string());
+    assert!(pre(&bare, &path, "u6").is_empty());
+}

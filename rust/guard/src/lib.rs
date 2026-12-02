@@ -73,6 +73,8 @@ pub fn guards() -> Vec<Guard> {
         guards::spec_commit_hooks::GUARD,
         // GUARD_EDIT_OK: feature 470 T06 - adding a guard, the builder confinement
         guards::builder_confine_hooks::GUARD,
+        // GUARD_EDIT_OK: feature 470 T60 - adding a guard, the coordinator's calls per wake
+        guards::wake_calls_hooks::GUARD,
         // last, so no guard reads its rewrite of a commit message (T035 decision (d)): a guard ported later goes before it
         guards::shell_check_hooks::GUARD,
     ]
@@ -320,6 +322,7 @@ mod tests {
         "spec-commit-hooks",
         // GUARD_EDIT_OK: feature 470 T06 - adding a guard, the builder confinement
         "builder-confine-hooks",
+        "wake-calls-hooks",
         "shell-check-hooks",
     ];
 

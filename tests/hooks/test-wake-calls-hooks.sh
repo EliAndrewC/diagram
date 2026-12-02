@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# test-wake-calls-hooks.sh - prove wake-calls-hooks still bites (feature 470 T60): the coordinating session's fifth tool-calling turn
+# since a task-notification is noticed, naming the count and the one-call batch; its fourth turn, a turn's second parallel call, a
+# subagent and a clone with no pool pass; a Stop writes the wake's Phase line. Red when the guard is deleted: no notice, no line.
+set -u
+HOOK="$(cd "$(dirname "$0")" && pwd)/wake-calls-hooks.sh"
+pass=0 fail=0
+W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+export GUARD_LOG_DIR="$W/log" HOME="$W/h" L7R_EVENTS_DIR="$W/events"
+mkdir -p "$W/h"
+C="$W/c"
+git init -q "$C"
+C=$(cd "$C" && pwd -P)
+export COORDINATOR_ROOT="$C"
+printf '{"trees": [{"tree": "%s-t1", "feature": "470", "tasks": ["T1"], "since": ""}]}\n' "$C" > "$C/.git/builder-pool.json"
+
+transcript() {  # transcript <turns>: a task-notification, then <turns> turns of one call each, the last with a parallel second call
+  local n=$1 i
+  {
+    jq -nc '{type:"user",timestamp:"2026-12-02T11:22:33.000Z",message:{role:"user",content:"<task-notification>\n<task-id>b1</task-id>"}}'
+    for i in $(seq 1 "$n"); do
+      jq -nc --arg m "m$i" --arg u "u$i" '{type:"assistant",message:{id:$m,role:"assistant",content:[{type:"tool_use",id:$u,name:"Bash",input:{}}]}}'
+      if [ "$i" -eq "$n" ]; then
+        jq -nc --arg m "m$i" --arg u "u${i}b" '{type:"assistant",message:{id:$m,role:"assistant",content:[{type:"tool_use",id:$u,name:"Bash",input:{}}]}}'
+      else
+        jq -nc --arg u "u$i" '{type:"user",message:{role:"user",content:[{type:"tool_result",tool_use_id:$u}]}}'
+      fi
+    done
+  } > "$W/s.jsonl"
+}
+run() {  # run <agent or ""> <event> <tool_use_id>
+  OUT=$(jq -nc --arg a "$1" --arg e "$2" --arg id "$3" --arg tp "$W/s.jsonl" --arg cwd "$C" \
+    '{hook_event_name:$e,tool_name:"Bash",tool_input:{command:"true"},tool_use_id:$id,transcript_path:$tp,session_id:"s1",cwd:$cwd} + (if $a == "" then {} else {agent_id:$a} end)' \
+    | "$HOOK" "$2" 2>&1)
+  RC=$?
+}
+expect_notice() {  # <agent> <id> <words>
+  run "$1" PreToolUse "$2"
+  if [ "$RC" -eq 0 ] && grep -qF -- "$3" <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected a notice naming '$3', got rc=$RC: $OUT"; fi
+}
+expect_quiet() {  # <agent> <id>
+  run "$1" PreToolUse "$2"
+  if [ "$RC" -eq 0 ] && ! grep -qF 'WAKE NOTICE' <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected no notice for $2, got rc=$RC: $OUT"; fi
+}
+
+transcript 4
+expect_quiet "" u4
+transcript 5
+expect_notice "" u5 'WAKE NOTICE: turn 5 since the 11:22Z task-notification woke you (bar 4)'
+expect_notice "" u5 '(reads, brief, dispatch) as parallel calls in ONE message'
+expect_quiet "" u5b
+expect_quiet a1 u5
+WAKE_CALLS_BAR=9 expect_quiet "" u5
+
+# the Stop's line
+run "" Stop ""
+if grep -qs '"src":"coordinator-wake"' "$W"/events/*.jsonl && grep -qs '"turns":5' "$W"/events/*.jsonl; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the wake's Phase line, got: $(cat "$W"/events/*.jsonl 2>&1)"; fi
+
+# a clone with no pool passes
+rm "$C/.git/builder-pool.json"
+expect_quiet "" u5
+
+printf '{}' | "$HOOK" PreToolUse >/dev/null 2>&1
+[ $? -eq 0 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }
+
+echo "test-wake-calls-hooks: $pass passed, $fail failed"
+[ "$fail" -eq 0 ]
