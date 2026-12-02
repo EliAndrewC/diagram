@@ -203,6 +203,9 @@ fn a_step_with_nothing_to_act_on_and_a_bad_word_are_refused() {
     let odd = check(&root, &dir, "sideways");
     assert_eq!(odd.code, 2);
     has(&odd.stderr, &["STEP is trees, cutover or park"]);
+    let moved = run(&words(&["layout", "move", "sideways"]), &root, &env(&dir));
+    assert_eq!(moved.code, 2);
+    has(&moved.stderr, &["STEP is trees, cutover or park"]);
     let verb = run(&words(&["layout", "sideways", "trees"]), &root, &env(&dir));
     assert_eq!(verb.code, 2);
     has(&verb.stderr, &["usage: l7r-gate builder-tree layout check"]);

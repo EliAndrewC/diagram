@@ -671,7 +671,7 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
             })
             .flatten()
         {
-            out += &format!("builder-next: {held}");
+            let _ = write!(out, "builder-next: {held}");
         }
     }
     reply(

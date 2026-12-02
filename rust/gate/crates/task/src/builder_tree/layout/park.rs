@@ -401,17 +401,21 @@ fn write(path: &Path, text: &str) -> Result<(), String> {
         .map_err(|e| format!("{}: {e}", path.display()))
 }
 
-/// `git -C <dir> <args>`, its stderr the error where it did not exit 0.
+/// `git -C <dir> <args>`, its stderr the error where it did not exit 0; a git that did not start said by the crate's one
+/// [`crate::unstarted`] (no test can fail a start - lane-96's coverage, 463 T134).
 fn git_ok(dir: &Path, args: &[&str]) -> Result<(), String> {
-    match crate::git_out(dir, args) {
-        Ok(o) if o.status.success() => Ok(()),
-        Ok(o) => Err(format!(
-            "git {}: {}",
-            args.join(" "),
-            String::from_utf8_lossy(&o.stderr).trim()
-        )),
-        Err(e) => Err(format!("git {}: git did not start ({e})", args.join(" "))),
+    let o = crate::unstarted(
+        crate::git_out(dir, args),
+        &format!("git {}: git did not start: ", args.join(" ")),
+    )?;
+    if o.status.success() {
+        return Ok(());
     }
+    Err(format!(
+        "git {}: {}",
+        args.join(" "),
+        String::from_utf8_lossy(&o.stderr).trim()
+    ))
 }
 
 /// The move's steps, each said in `done` (the module's doc).

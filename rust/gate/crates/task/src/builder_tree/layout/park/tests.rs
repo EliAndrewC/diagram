@@ -364,3 +364,136 @@ fn a_restore_onto_an_occupied_path_is_refused_and_writes_nothing() {
     assert_eq!(lost.code, 2, "{}{}", lost.stdout, lost.stderr);
     has(&lost.stderr, &["neither", "sess.git"]);
 }
+
+/// `path` given the Unix mode `mode` (a test's way to make one step of the move or the restore fail: the tests run unprivileged).
+fn mode(path: &Path, mode: u32) {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode)).unwrap();
+}
+
+#[test]
+fn a_ref_to_no_commit_is_no_tip_and_a_tree_git_cannot_read_is_named() {
+    let (dir, root) = world("park-unreadable");
+    let (clone, b1) = after_cutover(&root);
+    put(&clone.join(".git"), "blob.txt", "a blob a ref names\n");
+    let sha = git(&clone, &["hash-object", "-w", ".git/blob.txt"]);
+    git(&clone, &["update-ref", "refs/blobs/one", sha.trim()]);
+    put(&b1, ".git", "gitdir: /nowhere/at/all\n");
+    let check = layout(&root, &dir, "check");
+    assert_eq!(check.code, 1, "{}{}", check.stdout, check.stderr);
+    let unread = format!("NOT  git status could not read {}", b1.display());
+    has(
+        &check.stdout,
+        &[
+            &unread,
+            "the park removes only a tree it can read clean",
+            "every commit of the clone and its old trees is reachable",
+        ],
+    );
+}
+
+#[test]
+fn a_lane_log_that_cannot_be_written_is_said_and_the_move_stands() {
+    let (dir, root) = world("park-log-locked");
+    let (clone, _) = after_cutover(&root);
+    let log = lane_log::write::path(&root.join(".git"));
+    mode(&log, 0o444);
+    let r = layout(&root, &dir, "move");
+    mode(&log, 0o644);
+    assert_eq!(r.code, 0, "{}{}", r.stdout, r.stderr);
+    has(&r.stdout, &["the `layout` line could NOT be written"]);
+    assert!(!clone.exists());
+}
+
+#[test]
+fn a_record_that_cannot_be_written_stops_the_move_before_anything_is_removed() {
+    let (dir, root) = world("park-no-record");
+    let (clone, b1) = after_cutover(&root);
+    put(
+        &root.join(".worktrees"),
+        ".parked",
+        "a file where the directory goes\n",
+    );
+    let r = layout(&root, &dir, "move");
+    assert_eq!(r.code, 1, "{}{}", r.stdout, r.stderr);
+    has(&r.stderr, &["layout-move: STOPPED", "sess.json"]);
+    assert!(clone.join(".git").is_dir() && b1.is_dir());
+}
+
+#[test]
+fn a_git_dir_that_cannot_move_stops_the_move_and_the_restore_finishes_it() {
+    let (dir, root) = world("park-no-rename");
+    let (clone, b1) = after_cutover(&root);
+    mode(&clone, 0o555);
+    let r = layout(&root, &dir, "move");
+    mode(&clone, 0o755);
+    assert_eq!(r.code, 1, "{}{}", r.stdout, r.stderr);
+    let said = format!("{} to ", clone.join(".git").display());
+    has(&r.stdout, &["removed the old tree"]);
+    has(&r.stderr, &["layout-move: STOPPED", &said]);
+    let back = layout(&root, &dir, "restore");
+    assert_eq!(back.code, 0, "{}{}", back.stdout, back.stderr);
+    has(
+        &back.stdout,
+        &["stands - left as it is", "1 old tree made again"],
+    );
+    assert!(b1.join("b1.txt").is_file());
+}
+
+#[test]
+fn a_clone_that_cannot_be_removed_stops_the_move_after_its_git_dir_is_parked() {
+    let (dir, root) = world("park-no-remove");
+    let (clone, _) = after_cutover(&root);
+    put(&clone.join(".git/info"), "exclude", "kept/\n");
+    let kept = clone.join("kept");
+    put(&kept, "ignored.txt", "ignored, so the tree reads clean\n");
+    mode(&kept, 0o555);
+    let r = layout(&root, &dir, "move");
+    mode(&kept, 0o755);
+    assert_eq!(r.code, 1, "{}{}", r.stdout, r.stderr);
+    has(&r.stdout, &["layout-move: moved"]);
+    has(
+        &r.stderr,
+        &["layout-move: STOPPED", "make layout-restore STEP=park"],
+    );
+    assert!(root.join(".worktrees/.parked/sess.git/HEAD").is_file());
+}
+
+#[test]
+fn a_clone_path_the_restore_cannot_make_or_fill_stops_it() {
+    let (dir, root) = world("park-restore-blocked");
+    let (clone, _) = after_cutover(&root);
+    assert_eq!(layout(&root, &dir, "move").code, 0);
+    // a file where the clone's directory goes: no directory made
+    put(clone.parent().unwrap(), "sess", "a file\n");
+    let r = layout(&root, &dir, "restore");
+    assert_eq!(r.code, 1, "{}{}", r.stdout, r.stderr);
+    let said = format!("layout-restore: STOPPED - {}", clone.display());
+    has(&r.stderr, &[&said]);
+    // an empty directory nobody may write to: the parked .git not put back
+    std::fs::remove_file(&clone).unwrap();
+    std::fs::create_dir(&clone).unwrap();
+    mode(&clone, 0o555);
+    let r = layout(&root, &dir, "restore");
+    mode(&clone, 0o755);
+    assert_eq!(r.code, 1, "{}{}", r.stdout, r.stderr);
+    let said = format!("sess.git to {}", clone.join(".git").display());
+    has(&r.stderr, &["layout-restore: STOPPED", &said]);
+    let again = layout(&root, &dir, "restore");
+    assert_eq!(again.code, 0, "{}{}", again.stdout, again.stderr);
+}
+
+#[test]
+fn a_record_the_restore_cannot_remove_stops_it() {
+    let (dir, root) = world("park-record-stays");
+    let (clone, b1) = after_cutover(&root);
+    git(&clone, &["worktree", "lock", &b1.to_string_lossy()]);
+    assert_eq!(layout(&root, &dir, "move").code, 1);
+    let parked = root.join(".worktrees/.parked");
+    mode(&parked, 0o555);
+    let r = layout(&root, &dir, "restore");
+    mode(&parked, 0o755);
+    assert_eq!(r.code, 1, "{}{}", r.stdout, r.stderr);
+    has(&r.stderr, &["layout-restore: STOPPED", "sess.json"]);
+    assert!(parked.join("sess.json").is_file());
+}

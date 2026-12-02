@@ -180,6 +180,15 @@ fn a_hand_in_s_done_line_names_the_commits_its_base_held_beyond_main() {
         super::super::pool_log::base_held(&p, &b1),
         Vec::<String>::new()
     );
+    // no entry of the pool for the path, or a base git cannot read: none named
+    let stranger = root.join("not-a-pool-tree");
+    assert!(super::super::pool_log::base_held(&p, &stranger).is_empty());
+    let bad = l7r_shared::builder_pool::Started {
+        start: "staging".to_owned(),
+        base: "no-such-commit".to_owned(),
+    };
+    l7r_shared::builder_pool::set_started(&root.join(".git"), &b1, &bad).unwrap();
+    assert!(super::super::pool_log::base_held(&p, &b1).is_empty());
     let mut made = Vec::new();
     for f in ["one.txt", "two.txt"] {
         put(&b1, f, "x\n");
