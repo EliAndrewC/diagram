@@ -31,3 +31,5 @@ adds passages to 0140 and 0001. Every task's `research:` line is as it moved fro
       research: rendering
 - [ ] T43 [bugfix] rust/gate/crates/plan/src/plan/show.rs lint is red on staging (round arbiter on ask:tier-475-T02-stuck, 2026-12-02; check-668 and check-669 lint-changed): doc_markdown at line 8 and too_many_lines on show (102 of 100) - split show and mark the doc's code names, red first
       research: rendering
+- [ ] T46 the Makefile's builder-done help says a staged hand-in asks only the Decisions list and a measurement's record; it also asks spec-lint (462 T629) and check audit-register --delta (474 T40) - Makefile builder-done's ## line
+      research: rendering
