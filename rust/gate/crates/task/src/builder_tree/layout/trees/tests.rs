@@ -232,9 +232,12 @@ fn a_restore_of_a_world_never_moved_removes_nothing_and_leaves_a_stranger() {
 #[test]
 fn a_step_not_built_is_refused_by_the_move_and_the_restore() {
     let (dir, root) = world("layout-move-words");
-    let cutover = layout(&root, &dir, "move", "cutover");
+    let cutover = layout(&root, &dir, "restore", "cutover");
     assert_eq!(cutover.code, 2);
-    has(&cutover.stderr, &["layout-move STEP=cutover", "463 T118"]);
+    has(
+        &cutover.stderr,
+        &["layout-restore STEP=cutover", "463 T119"],
+    );
     let park = layout(&root, &dir, "restore", "park");
     assert_eq!(park.code, 2);
     has(&park.stderr, &["layout-restore STEP=park", "463 T120"]);

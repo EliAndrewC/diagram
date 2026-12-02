@@ -190,9 +190,6 @@ fn the_four_places_are_shown_as_they_stand() {
 #[test]
 fn a_step_not_built_yet_and_a_bad_word_are_refused() {
     let (dir, root) = world("layout-check-words");
-    let cutover = check(&root, &dir, "cutover");
-    assert_eq!(cutover.code, 2);
-    has(&cutover.stderr, &["463 T118"]);
     let park = check(&root, &dir, "park");
     assert_eq!(park.code, 2);
     has(&park.stderr, &["463 T120"]);

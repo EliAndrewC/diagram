@@ -1,0 +1,489 @@
+//! `make layout-move STEP=cutover` and `make layout-check STEP=cutover` on a world shaped like today's (463 T118, the plan's M2): a
+//! mirror with its `origin`, a session clone under its `.clones/` with pool trees, a lane log with rows, done refs and the two
+//! branches, a pages clone, step 7's trees made, and a state file under each of step 1's rules, a namesake in the mirror where the
+//! rule has one. Every ground of D7 refused, nothing written; FR-007's four places checked after the move; a move stopped part way
+//! resumed.
+
+use std::os::unix::fs::PermissionsExt as _;
+use std::path::{Path, PathBuf};
+
+use l7r_gate_core::ci::fixtures::{commit, git, put};
+use l7r_shared::builder_pool::{self, Tree, LANE};
+use l7r_shared::lane_hold::{self, Hold};
+use l7r_shared::layout::{Layout, Shape, PARKED_PENDING};
+
+use super::super::tests::{files, has, ready};
+use super::PAGES_REF;
+use crate::builder_tree::run;
+use crate::builder_tree::tests::{env, words, world};
+
+fn layout(at: &Path, dir: &Path, verb: &str, step: &str) -> l7r_gate_core::Reply {
+    run(&words(&["layout", verb, step]), at, &env(dir))
+}
+
+/// Today's world: the mirror `root` ready for step 7, the clone `<root>/.clones/sess` a commit ahead of it, its pool tree `sess-b1`
+/// free and its lane's tree reserved, step 7's trees made from the clone; the lane held, its one batch landed. Returns the clone.
+fn today(root: &Path, dir: &Path) -> PathBuf {
+    ready(root);
+    let clone = root.join(".clones").join("sess");
+    git(
+        root,
+        &[
+            "clone",
+            "-q",
+            &root.to_string_lossy(),
+            &clone.to_string_lossy(),
+        ],
+    );
+    git(&clone, &["config", "user.email", "t@t"]);
+    git(&clone, &["config", "user.name", "t"]);
+    commit(&clone, "work.txt", "the clone's own commit\n");
+    let tip = git(&clone, &["rev-parse", "HEAD"]);
+    for r in [
+        "refs/l7r/done/9001-T01",
+        "refs/heads/staging",
+        "refs/heads/develop",
+    ] {
+        git(&clone, &["update-ref", r, tip.trim()]);
+    }
+    let b1 = root.join(".clones").join("sess-b1");
+    git(
+        &clone,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            &b1.to_string_lossy(),
+            "HEAD",
+        ],
+    );
+    let common = clone.join(".git");
+    let entry = |tree: PathBuf, tasks: Vec<String>| Tree {
+        tree,
+        feature: String::new(),
+        tasks,
+        since: String::new(),
+    };
+    let pool = [
+        entry(b1, Vec::new()),
+        entry(root.join(".clones/sess-land"), vec![LANE.to_owned()]),
+    ];
+    builder_pool::write(&common, &pool).unwrap();
+    let lane = common.join("l7r-lane");
+    put(&lane, "lane.jsonl", "{\"event\":\"batch\",\"batch\":\"lane-1\",\"changes\":[\"abc\"]}\n{\"event\":\"landed\",\"batch\":\"lane-1\"}\n");
+    put(&lane.join("attempts"), "lane-1-1.log", "green\n");
+    let hold = Hold {
+        utc: "2026-11-26T11:00:00Z".to_owned(),
+        reason: "the cutover".to_owned(),
+        who: "the coordinator".to_owned(),
+    };
+    lane_hold::write(&common, &hold).unwrap();
+    let made = layout(&clone, dir, "move", "trees");
+    assert_eq!(made.code, 0, "{}{}", made.stdout, made.stderr);
+    clone
+}
+
+/// A state file under each of step 1's rules in the clone's git directory, with the mirror's namesakes.
+fn state(root: &Path, clone: &Path) {
+    let (c, m) = (clone.join(".git"), root.join(".git"));
+    // append-only, both written: merged (the mirror's file with no last newline, so the merge puts one between)
+    put(&m, "l7r-events/e.jsonl", "{\"m\":1}");
+    put(&c, "l7r-events/e.jsonl", "{\"c\":1}\n{\"c\":2}\n");
+    put(&c, "l7r-events/samples/s.jsonl", "{\"s\":1}\n");
+    put(&m, "tool-usage.jsonl", "{\"m\":1}\n");
+    put(&c, "tool-usage.jsonl", "{\"c\":1}\n");
+    // append-only, the clone's only; state with a namesake; state the clone's only; a tree's own record; T117's pause
+    put(&c, "builder-pool.log", "{\"event\":\"take\"}\n");
+    put(&m, "arbiter-owed.json", "{\"mirror\":true}\n");
+    put(&c, "arbiter-owed.json", "{\"clone\":true}\n");
+    put(&c, "glyph-clock.json", "{}\n");
+    put(&c, "tooling-state.git/HEAD", "ref: refs/heads/sess\n");
+    std::os::unix::fs::symlink("HEAD", c.join("tooling-state.git/LINK")).unwrap();
+    put(&c, "claims-searched.json", "{\"k\":1}\n");
+    put(&c, "layout-pause", "2026-11-26T10:00:00Z\n");
+    // a cache and a dead log: not moved
+    put(&c, "l7r-cache/x", "cached\n");
+    put(&c, "verify-gate-1.log", "old\n");
+}
+
+fn read(p: &Path) -> String {
+    std::fs::read_to_string(p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
+}
+
+fn read_only(p: &Path) -> bool {
+    std::fs::metadata(p).unwrap().permissions().mode() & 0o222 == 0
+}
+
+#[test]
+fn every_ground_of_d7_not_standing_is_named_and_the_move_writes_nothing() {
+    let (dir, root) = world("cutover-grounds");
+    let clone = today(&root, &dir);
+    let common = clone.join(".git");
+    // the lane not held, a batch open, the tier's runner alive, a tree held, the clone dirty, a step 7 tree gone, a ref that clashes
+    lane_hold::remove(&common).unwrap();
+    put(
+        &common,
+        "l7r-lane/lane.jsonl",
+        "{\"event\":\"batch\",\"batch\":\"lane-2\",\"changes\":[\"def\"]}\n",
+    );
+    let tier = l7r_shared::tool::flock_within(&common.join("l7r-lane/check.lock"), 1.0)
+        .unwrap()
+        .unwrap();
+    let mut pool = builder_pool::read_all(&common);
+    pool[0].feature = "9001".to_owned();
+    pool[0].tasks = vec!["T02".to_owned()];
+    builder_pool::write(&common, &pool).unwrap();
+    put(&clone, "stray.txt", "uncommitted\n");
+    git(
+        &root,
+        &[
+            "worktree",
+            "remove",
+            &root.join(".worktrees/b6").to_string_lossy(),
+        ],
+    );
+    git(&root, &["update-ref", "refs/heads/develop", "HEAD"]);
+    let before = files(&dir);
+    let check = layout(&clone, &dir, "check", "cutover");
+    assert_eq!(check.code, 1, "{}{}", check.stdout, check.stderr);
+    has(
+        &check.stdout,
+        &[
+            "layout-check: step cutover (463 step 8) - 2 of 9 preconditions stand",
+            "ok   the checkout's registry",
+            "ok   run from the session clone",
+            "NOT  the lane is not held - make lane-hold",
+            "NOT  the lane's batch lane-2 (carrying) is open",
+            "NOT  the correctness tier's runner holds its lock",
+            "NOT  1 tree of the clone's registry held",
+            "(9001 T02) - make layout-pause",
+            "uncommitted path (git status --porcelain)",
+            "NOT  step 7's trees do not all stand: missing b6 - make layout-move STEP=trees",
+            "NOT  1 ref of the same name points elsewhere",
+            "refs/heads/develop (",
+            "actions make layout-move STEP=cutover would take:",
+            "FR-007's four places as they stand:",
+        ],
+    );
+    has(
+        &check.stderr,
+        &["7 preconditions of step cutover do not stand"],
+    );
+    let moved = layout(&clone, &dir, "move", "cutover");
+    assert_eq!(moved.code, 2, "{}{}", moved.stdout, moved.stderr);
+    has(&moved.stderr, &["layout-move: refused - nothing written: step cutover (463 step 8) waits on 7 preconditions", "  - the lane is not held"]);
+    assert!(moved.stdout.is_empty(), "{}", moved.stdout);
+    assert_eq!(files(&dir), before);
+    drop(tier);
+}
+
+#[test]
+fn from_the_main_checkout_and_after_the_cutover_the_move_is_refused() {
+    let (dir, root) = world("cutover-where");
+    let clone = today(&root, &dir);
+    let here = layout(&root, &dir, "check", "cutover");
+    has(
+        &here.stdout,
+        &[
+            "NOT  this tree's common directory is the main checkout's",
+            "run it from the session clone",
+        ],
+    );
+    state(&root, &clone);
+    let first = layout(&clone, &dir, "move", "cutover");
+    assert_eq!(first.code, 0, "{}{}", first.stdout, first.stderr);
+    let again = layout(&clone, &dir, "move", "cutover");
+    assert_eq!(again.code, 2);
+    has(
+        &again.stderr,
+        &[
+            "names the coordinator's tree",
+            "the cutover has run",
+            "463 T119",
+        ],
+    );
+}
+
+#[test]
+fn the_cutover_carries_fr_007_s_four_places_and_switches_the_layout() {
+    let (dir, root) = world("cutover-move");
+    let e = env(&dir);
+    let clone = today(&root, &dir);
+    state(&root, &clone);
+    let (c, m) = (clone.join(".git"), root.join(".git"));
+    let pages = root.join(".clones").join("sess-pages");
+    git(
+        &root,
+        &[
+            "clone",
+            "-q",
+            &root.to_string_lossy(),
+            &pages.to_string_lossy(),
+        ],
+    );
+    let pages_head = git(&pages, &["rev-parse", "HEAD"]);
+    std::fs::create_dir_all(e.cache.join("sess-b1")).unwrap();
+    let lane_before = std::fs::read(c.join("l7r-lane/lane.jsonl")).unwrap();
+    let head = git(&clone, &["rev-parse", "HEAD"]);
+    let refs = git(
+        &clone,
+        &[
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/l7r",
+            "refs/heads/staging",
+            "refs/heads/develop",
+        ],
+    );
+
+    let check = layout(&clone, &dir, "check", "cutover");
+    assert_eq!(check.code, 0, "{}{}", check.stdout, check.stderr);
+    has(
+        &check.stdout,
+        &[
+            "9 of 9 preconditions stand",
+            "ok   the lane is held (by the coordinator: the cutover)",
+            "and 3 refs: refs/heads/develop",
+            "merge the clone's rows onto",
+            "move in (its namesake renamed `.pre-463`)",
+            "detached at the clone's HEAD",
+            "fetch the pages clone",
+            "held by `coordinator`",
+            "mark the clone parked-pending",
+        ],
+    );
+    assert!(!check.stdout.contains("l7r-cache"), "{}", check.stdout);
+
+    let r = layout(&clone, &dir, "move", "cutover");
+    assert_eq!(r.code, 0, "{}{}", r.stdout, r.stderr);
+    has(
+        &r.stdout,
+        &[
+            "carried the clone's HEAD and 3 refs",
+            "each checked by rows and SHA-256",
+            "a `layout` line written on the lane's log",
+        ],
+    );
+    // place 4: every ref carried at its commit
+    for l in refs.lines() {
+        let (name, sha) = l.split_once(' ').unwrap();
+        assert_eq!(git(&root, &["rev-parse", name]).trim(), sha, "{name}");
+    }
+    // place 1: the lane's log moved first, its bytes equal; the old copy renamed and read-only
+    let moved = m.join("l7r-lane/lane.jsonl");
+    assert!(std::fs::read(&moved).unwrap().starts_with(&lane_before));
+    assert_eq!(read(&m.join("l7r-lane/attempts/lane-1-1.log")), "green\n");
+    assert!(lane_hold::read(&m).is_some());
+    let old = c.join("l7r-lane.moved-463/lane.jsonl");
+    assert_eq!(std::fs::read(&old).unwrap(), lane_before);
+    assert!(read_only(&old) && !c.join("l7r-lane").exists());
+    // the state by its rules
+    assert_eq!(
+        read(&m.join("l7r-events/e.jsonl")),
+        "{\"m\":1}\n{\"c\":1}\n{\"c\":2}\n"
+    );
+    assert_eq!(read(&m.join("l7r-events/samples/s.jsonl")), "{\"s\":1}\n");
+    assert_eq!(read(&m.join("tool-usage.jsonl")), "{\"m\":1}\n{\"c\":1}\n");
+    assert_eq!(read(&m.join("builder-pool.log")), "{\"event\":\"take\"}\n");
+    assert_eq!(read(&m.join("arbiter-owed.json")), "{\"clone\":true}\n");
+    assert_eq!(
+        read(&m.join("arbiter-owed.json.pre-463")),
+        "{\"mirror\":true}\n"
+    );
+    assert_eq!(read(&m.join("glyph-clock.json")), "{}\n");
+    assert_eq!(
+        std::fs::read_link(m.join("tooling-state.git/LINK")).unwrap(),
+        Path::new("HEAD")
+    );
+    assert_eq!(read(&m.join("layout-pause")), "2026-11-26T10:00:00Z\n");
+    assert_eq!(
+        read(&m.join("worktrees/coordinator/claims-searched.json")),
+        "{\"k\":1}\n"
+    );
+    assert!(!m.join("claims-searched.json").exists());
+    assert!(read_only(&c.join("arbiter-owed.json.moved-463")));
+    // not moved: the cache and the dead log
+    assert!(c.join("l7r-cache/x").exists() && !m.join("l7r-cache").exists());
+    assert!(c.join("verify-gate-1.log").exists() && !m.join("verify-gate-1.log").exists());
+    // the coordinator's tree at the clone's HEAD; the pages clone's HEAD kept
+    let coordinator = root.join(".worktrees/coordinator");
+    assert_eq!(git(&coordinator, &["rev-parse", "HEAD"]), head);
+    assert_eq!(git(&root, &["rev-parse", PAGES_REF]), pages_head);
+    // the registry: the three reserved, the rest free; the resolver reads the new layout
+    let trees = builder_pool::read_all(&m);
+    let holder = |role: &str| {
+        let at = root.join(".worktrees").join(role);
+        trees.iter().find(|t| t.tree == at).unwrap().holder()
+    };
+    assert_eq!(
+        (
+            holder("coordinator").as_str(),
+            holder("land").as_str(),
+            holder("check").as_str(),
+            holder("b1").as_str()
+        ),
+        ("coordinator", "lane", "check", "free")
+    );
+    let new = Layout::of(&root).unwrap();
+    assert_eq!(new.shape(), Shape::Layout);
+    assert_eq!(new.coordinator(), coordinator);
+    // place 2 and 3: the clone's pool tree stands and keeps its cache; its registry kept
+    assert!(root.join(".clones/sess-b1/work.txt").exists());
+    assert!(e.cache.join("sess-b1").exists());
+    assert_eq!(builder_pool::read_all(&c).len(), 2);
+    // the marker T121 reads, and the `layout` line on the moved log
+    let marker: serde_json::Value = serde_json::from_str(&read(&c.join(PARKED_PENDING))).unwrap();
+    assert_eq!(
+        marker["coordinator"],
+        coordinator.to_string_lossy().as_ref()
+    );
+    let last = read(&moved).lines().last().unwrap().to_owned();
+    let last: serde_json::Value = serde_json::from_str(&last).unwrap();
+    assert_eq!(
+        (last["event"].as_str(), last["step"].as_str()),
+        (Some("layout"), Some("cutover"))
+    );
+    assert!(last["failed"].is_null());
+}
+
+#[test]
+fn a_move_stopped_part_way_names_the_restore_and_a_second_run_finishes_it() {
+    let (dir, root) = world("cutover-stop");
+    let clone = today(&root, &dir);
+    state(&root, &clone);
+    let m = root.join(".git");
+    put(&m, "arbiter-owed.json.pre-463", "{\"older\":true}\n");
+    let r = layout(&clone, &dir, "move", "cutover");
+    assert_eq!(r.code, 1, "{}{}", r.stdout, r.stderr);
+    has(
+        &r.stderr,
+        &[
+            "layout-move: STOPPED - ",
+            "arbiter-owed.json.pre-463 stands already",
+            "463 T119",
+        ],
+    );
+    // the lane's log is moved, the layout not switched, the stop on the moved log
+    assert!(m.join("l7r-lane/lane.jsonl").exists());
+    assert_eq!(Layout::of(&root).unwrap().shape(), Shape::Clone);
+    let log = read(&m.join("l7r-lane/lane.jsonl"));
+    let stop = log
+        .lines()
+        .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
+        .find(|v| v["step"] == "cutover")
+        .unwrap();
+    let failed = stop["failed"].as_str().unwrap();
+    let clash = failed.contains("arbiter-owed.json.pre-463 stands already");
+    assert!(clash, "{failed}");
+    assert!(stop["done"].as_array().unwrap().len() >= 2, "{stop}");
+    std::fs::remove_file(m.join("arbiter-owed.json.pre-463")).unwrap();
+    // the second run reads the moved lane's log for its hold and its batches
+    let again = layout(&clone, &dir, "move", "cutover");
+    assert_eq!(again.code, 0, "{}{}", again.stdout, again.stderr);
+    assert_eq!(Layout::of(&root).unwrap().shape(), Shape::Layout);
+    assert_eq!(read(&m.join("arbiter-owed.json")), "{\"clone\":true}\n");
+}
+
+#[test]
+fn a_fetch_git_refuses_stops_the_move_before_anything_is_moved() {
+    let (dir, root) = world("cutover-fetch");
+    let clone = today(&root, &dir);
+    // a ref of the checkout where the carried refs need a directory: the fetch fails (no ref of the same name, so no ground), nothing
+    // else is done
+    git(&root, &["update-ref", "refs/l7r/done", "HEAD"]);
+    // and the checkout's lane directory a file, so the stop's `layout` line cannot be written
+    std::fs::write(root.join(".git/l7r-lane"), "not a directory\n").unwrap();
+    let r = layout(&clone, &dir, "move", "cutover");
+    assert_eq!(r.code, 1, "{}{}", r.stdout, r.stderr);
+    has(&r.stderr, &["layout-move: STOPPED - git fetch"]);
+    has(&r.stdout, &["the `layout` line could NOT be written"]);
+    assert!(clone.join(".git/l7r-lane/lane.jsonl").exists());
+    assert_eq!(Layout::of(&root).unwrap().shape(), Shape::Clone);
+}
+
+#[test]
+fn the_read_back_names_a_file_or_a_ref_that_does_not_read_back_equal() {
+    let d = Path::new("/w/l7r-events/e.jsonl");
+    assert_eq!(super::checked(d, b"a\n", b"a\n"), Ok(()));
+    let said = super::checked(d, b"a\n", b"a\nb\n").unwrap_err();
+    let head = said.starts_with("/w/l7r-events/e.jsonl: read back 1 rows sha256 ");
+    assert!(head, "{said}");
+    assert!(said.contains(", wanted 2 rows sha256 "), "{said}");
+    let refs = vec![("refs/heads/develop".to_owned(), "a".repeat(40))];
+    assert_eq!(super::read_back(&refs, |_| Some("a".repeat(40))), Ok(()));
+    let none = super::read_back(&refs, |_| None).unwrap_err();
+    assert_eq!(
+        none,
+        "refs/heads/develop reads nothing in the checkout after the fetch, not aaaaaaaaaa"
+    );
+    let other = super::read_back(&refs, |_| Some("b".repeat(40))).unwrap_err();
+    assert_eq!(
+        other,
+        "refs/heads/develop reads bbbbbbbbbb in the checkout after the fetch, not aaaaaaaaaa"
+    );
+}
+
+#[test]
+fn an_unreadable_clone_a_dirty_coordinator_and_a_kept_pages_ref_are_named() {
+    let (dir, root) = world("cutover-grounds-2");
+    let clone = today(&root, &dir);
+    // the clone's index unreadable, so git status fails; an untracked path in the coordinator's tree; a pages clone whose ref the
+    // checkout holds already
+    std::fs::write(clone.join(".git/index"), "not an index").unwrap();
+    put(&root.join(".worktrees/coordinator"), "stray.txt", "left\n");
+    let pages = root.join(".clones").join("sess-pages");
+    git(
+        &root,
+        &[
+            "clone",
+            "-q",
+            &root.to_string_lossy(),
+            &pages.to_string_lossy(),
+        ],
+    );
+    git(&root, &["update-ref", PAGES_REF, "HEAD"]);
+    let check = layout(&clone, &dir, "check", "cutover");
+    assert_eq!(check.code, 1, "{}{}", check.stdout, check.stderr);
+    has(
+        &check.stdout,
+        &[
+            "NOT  git status could not read the clone's own tree",
+            "is not clean - it is checked out at the clone's HEAD",
+            "refs/parked/pages-clone (",
+        ],
+    );
+}
+
+#[test]
+fn a_coordinator_checkout_git_refuses_stops_the_move_before_the_registry() {
+    let (dir, root) = world("cutover-checkout");
+    let clone = today(&root, &dir);
+    // the coordinator's index locked: its status still reads clean, its checkout cannot write
+    std::fs::write(root.join(".git/worktrees/coordinator/index.lock"), "").unwrap();
+    let r = layout(&clone, &dir, "move", "cutover");
+    assert_eq!(r.code, 1, "{}{}", r.stdout, r.stderr);
+    has(
+        &r.stderr,
+        &["layout-move: STOPPED - git checkout -q --detach"],
+    );
+    assert_eq!(Layout::of(&root).unwrap().shape(), Shape::Clone);
+}
+
+#[test]
+fn a_pages_clone_git_cannot_fetch_from_stops_the_move_before_the_registry() {
+    let (dir, root) = world("cutover-pages");
+    let clone = today(&root, &dir);
+    // a pages clone that is no repository: it stands (its `.git` is there), its HEAD cannot be fetched
+    std::fs::create_dir_all(root.join(".clones/sess-pages/.git")).unwrap();
+    let r = layout(&clone, &dir, "move", "cutover");
+    assert_eq!(r.code, 1, "{}{}", r.stdout, r.stderr);
+    has(
+        &r.stderr,
+        &[
+            "layout-move: STOPPED - git fetch",
+            "HEAD:refs/parked/pages-clone",
+        ],
+    );
+    assert_eq!(Layout::of(&root).unwrap().shape(), Shape::Clone);
+}

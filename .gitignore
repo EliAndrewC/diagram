@@ -152,6 +152,11 @@ dev/perf-raw/
 # its count of bytes committed and not yet pushed
 .specify/source-archive/
 .specify/source-archive.unpushed
+# feature 313: the download list's number ledger (its lock covered by `*.lock`), and feature 447: the research search's
+# sources already shown, a day each - host state under the MIRROR's .specify/, shared by every clone, never committed
+# (463 T118: left untracked they read as a dirty /diagram tree)
+.specify/download-ids.jsonl
+.specify/search-seen/
 
 # The project's own caches and staging (from the old skill directory's .gitignore, feature 329): each matches at any depth.
 .gencache/

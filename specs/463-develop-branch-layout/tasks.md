@@ -89,3 +89,5 @@ Written 2026-12-02 (UTC), once step 5 landed (step 6's precondition): the plan's
       research: rendering
 - [ ] T107 (waits: T030 lands) step 8's claims-sheet move: run 'make research-claims-move TO=/diagram/.worktrees THEN="<the registry write>"' from the clone (463 T104's command; its report .git/l7r-reports/463-T104.md), with THEN the place-2 registry write that makes the new layout live, so the sheet moves and the switch happens under one lock; T99's checklist names it at its place in the order
       research: rendering
+- [ ] T127 The root Makefile's layout-move and layout-restore help text names STEP=trees only; STEP=cutover (463 T118) is built - name it (Makefile, HELD; found by T118)
+      research: rendering

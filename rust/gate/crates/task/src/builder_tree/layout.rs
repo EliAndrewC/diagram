@@ -12,7 +12,7 @@
 //! tree's expected cold builds and disk (D4) on `main`'s `migration.md` - read as a line naming `.worktrees/<role>` with the word
 //! `cold`, a figure in minutes and a figure of disk (a number with a size unit), a form this check fixes and its fix states; and nothing but the layout's own trees standing at those paths, so the move
 //! makes each at a free path or leaves one it made before. Everything is read from `origin/main` of the main checkout, where step
-//! 7's trees start. The cutover's and the park's lists are T118's and T120's: `cutover` and `park` are refused naming them.
+//! 7's trees start. The cutover's list is `cutover.rs`'s (T118, step 8); the park's is T120's, and `park` is refused naming it.
 //!
 //! [`grounds`] and [`actions`] are the move's own reading (T116): its refusal is the grounds that do not stand, in this form.
 
@@ -53,17 +53,34 @@ const USAGE: &str = "builder-tree: usage: l7r-gate builder-tree layout check|mov
 pub(crate) enum Step {
     /// Step 7: the new trees made, additive.
     Trees,
+    /// Step 8: the cutover (463 T118, `cutover.rs`).
+    Cutover,
 }
 
 impl Step {
-    /// The step a word names; the refusal's text where it names none built, or none at all. No word is the next step: `trees`
-    /// until T118 adds the cutover's list.
+    /// The step a word names; the refusal's text where it names none built, or none at all. No word is `trees`, the first step.
     pub(crate) fn of(word: &str) -> Result<Self, String> {
         match word {
             "" | "trees" => Ok(Step::Trees),
-            "cutover" => Err("builder-tree: refused - layout STEP=cutover is not built yet: 463 T118 adds the cutover's list (D7)\n".to_owned()),
+            "cutover" => Ok(Step::Cutover),
             "park" => Err("builder-tree: refused - layout STEP=park is not built yet: 463 T120 adds the park's list\n".to_owned()),
             _ => Err(USAGE.to_owned()),
+        }
+    }
+
+    /// The step's word, as `STEP=` takes it.
+    pub(crate) fn word(self) -> &'static str {
+        match self {
+            Step::Trees => "trees",
+            Step::Cutover => "cutover",
+        }
+    }
+
+    /// The migration's step it is (plan.md, "The steps").
+    pub(crate) fn label(self) -> &'static str {
+        match self {
+            Step::Trees => "463 step 7",
+            Step::Cutover => "463 step 8",
         }
     }
 }
@@ -154,6 +171,7 @@ fn short(sha: &str) -> &str {
 pub(crate) fn grounds(step: Step, w: &World) -> Vec<Ground> {
     match step {
         Step::Trees => trees_grounds(w),
+        Step::Cutover => cutover::grounds(w),
     }
 }
 
@@ -283,6 +301,7 @@ const SIZE_UNITS: &[&str] = &["KB", "MB", "GB", "TB", "KiB", "MiB", "GiB", "TiB"
 pub(crate) fn actions(step: Step, w: &World) -> Vec<String> {
     match step {
         Step::Trees => trees_actions(w),
+        Step::Cutover => cutover::actions(w),
     }
 }
 
@@ -476,7 +495,9 @@ pub(crate) fn check(p: &Pool, word: &str, env: &Env) -> Reply {
     let gs = grounds(step, &w);
     let not = gs.iter().filter(|g| g.fix.is_some()).count();
     let mut out = format!(
-        "layout-check: step trees (463 step 7) - {} of {} preconditions stand; nothing written (D6)\npreconditions:\n",
+        "layout-check: step {} ({}) - {} of {} preconditions stand; nothing written (D6)\npreconditions:\n",
+        step.word(),
+        step.label(),
         gs.len() - not,
         gs.len()
     );
@@ -490,7 +511,11 @@ pub(crate) fn check(p: &Pool, word: &str, env: &Env) -> Reply {
             }
         }
     }
-    out.push_str("actions make layout-move STEP=trees would take:\n");
+    let _ = writeln!(
+        out,
+        "actions make layout-move STEP={} would take:",
+        step.word()
+    );
     for a in actions(step, &w) {
         let _ = writeln!(out, "  - {a}");
     }
@@ -502,25 +527,32 @@ pub(crate) fn check(p: &Pool, word: &str, env: &Env) -> Reply {
         String::new()
     } else {
         format!(
-            "layout-check: {not} precondition{} of step trees do{} not stand - each line marked NOT names its fix\n",
+            "layout-check: {not} precondition{} of step {} do{} not stand - each line marked NOT names its fix\n",
             if not == 1 { "" } else { "s" },
+            step.word(),
             if not == 1 { "es" } else { "" }
         )
     };
     reply(out, err, i32::from(not != 0))
 }
 
-/// `layout <verb> ...` (the module's doc): `check`, and the move and its restore (463 T116, `trees.rs`).
+/// `layout <verb> ...` (the module's doc): `check`; the move and its restore for `trees` (463 T116, `trees.rs`); the move for
+/// `cutover` (463 T118, `cutover.rs`), whose restore is T119's.
 pub(crate) fn run(p: &Pool, args: &[String], env: &Env) -> Reply {
     let arg = |i: usize| args.get(i).map_or("", String::as_str);
     match arg(0) {
         "check" => check(p, arg(1), env),
+        "move" if Step::of(arg(1)) == Ok(Step::Cutover) => cutover::r#move(p, env),
         "move" => trees::r#move(p, arg(1), env),
+        "restore" if Step::of(arg(1)) == Ok(Step::Cutover) => refused(
+            "builder-tree: refused - layout-restore STEP=cutover is not built yet: 463 T119 adds the cutover's restore (step 8's rollback)\n".to_owned(),
+        ),
         "restore" => trees::restore(p, arg(1), env),
         _ => refused(USAGE.to_owned()),
     }
 }
 
+mod cutover;
 mod trees;
 
 #[cfg(test)]

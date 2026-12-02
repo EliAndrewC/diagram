@@ -44,6 +44,13 @@ pub const TREE_RECORDS: &[&str] = &[
     "verification-state.json",
 ];
 
+/// THE PARKED-PENDING MARKER (feature 463 T118, plan D2): the file the cutover (`make layout-move STEP=cutover`, step 8) writes in
+/// the OLD clone's git common directory (`<clone>/.git/<PARKED_PENDING>`), its text a JSON object naming the coordinator's tree
+/// (`coordinator`) and the time (`since`). Its standing is the clone's parking pending: 463 T121's guard refuses an edit there,
+/// naming that tree; step 12 parks the clone. One name both crates read, so neither spells the path.
+// GUARD_EDIT_OK: feature 463 T118 - adding an operation, the parked clone's marker path both crates read
+pub const PARKED_PENDING: &str = "layout-parked-pending";
+
 /// The research claims sheet's name (feature 376): ONE sheet every session and tree shares, the main checkout's (463 T92, D1).
 pub const CLAIMS_SHEET: &str = "RESEARCH-CLAIMS.md";
 

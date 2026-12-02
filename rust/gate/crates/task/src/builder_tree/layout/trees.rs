@@ -33,12 +33,12 @@ use super::{grounds, Step, World, MAIN, ROLES};
 use crate::reply;
 
 /// The checkout's git common directory, where its registry is: `<checkout>/.git` for the main checkout.
-fn common_of(w: &World) -> PathBuf {
+pub(super) fn common_of(w: &World) -> PathBuf {
     l7r_shared::layout::common_dir(&w.checkout).unwrap_or_else(|| w.checkout.join(".git"))
 }
 
 /// The registry's entry for `tree`, compared by path as written or canonical.
-fn entry_of<'a>(trees: &'a [Tree], tree: &Path) -> Option<&'a Tree> {
+pub(super) fn entry_of<'a>(trees: &'a [Tree], tree: &Path) -> Option<&'a Tree> {
     let want = super::canonical(tree);
     trees
         .iter()
