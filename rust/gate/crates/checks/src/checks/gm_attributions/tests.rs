@@ -264,14 +264,19 @@ fn a_procedure_docs_prose_line_is_read_and_a_disclaimer_is_not_an_attribution() 
     put(&root, PAGE, "");
     put(&root, RUST, "");
     let doc = "docs/buildings.md";
-    put(&root, doc, "# Sheets\n\nNorth at top (GM 2026-07).\n");
+    put(
+        &root,
+        doc,
+        "# Sheets\n\nNorth at top (GM 2026-07).\nsheet - CANON (GM 2026-08)\n",
+    );
     let out = run(&root, &[]);
     assert_eq!(out.code, 1);
     assert!(out.stderr.contains(&format!(
         "{doc}:3: a prose line names a ruling of the GM's (\"GM 2026-07\")"
     )));
-    assert_eq!(out.stderr.lines().count(), 1);
-    // a CANON line of a procedure doc is read as a claim
+    // a CANON line of a procedure doc is read as the claim it is
+    assert!(out.stderr.contains(&format!("{doc}:4: a claim")));
+    assert_eq!(out.stderr.lines().count(), 2);
     let programs = "docs/building-programs.md";
     put(&root, programs, "    tub - CANON: GM 2026-07\n");
     let out = run(&root, &[]);
