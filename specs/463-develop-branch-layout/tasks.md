@@ -100,3 +100,5 @@ Written 2026-12-02 (UTC), once every unit of steps 2 to 4 landed (step 5's preco
       research: rendering
 - [ ] T111 layout-resolver fallback closures are reached by tests only depending on where the scratch directory sits (r113's coverage reds, 2026-12-01): guard stall_watchdog_hooks/pass.rs 360, checks one_root_claude_md.rs 136, measure tool_yield/records.rs 88, reviews owed.rs 286, trials model_trial/case.rs 492 - give each a test whose tree is outside any layout
       research: rendering
+- [ ] T114 tests/hooks/test-queue-and-wait-layout.sh (463 T074) is on neither hooks-test roster list, so make hooks-test never runs it (found by T028's spec-cycle, 2026-12-02): add it to the roster the Makefile's hooks-test reads, red first by a case the roster's own check names
+      research: rendering
