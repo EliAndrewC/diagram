@@ -25,3 +25,14 @@ fn a_stretch_is_flat_until_something_may_assign() {
     assert!(!flat_at("{ D=x; } y"));
     assert!(flat_at("{ E=x; } y"));
 }
+
+/// 467 T41's element reader: a `do`, `then` or `else` that ends a longer word (`undo`) opens no command, so the match it starts is
+/// tried again a character on, and finds nothing there; one that stands alone does.
+#[test]
+fn an_element_after_a_word_ending_in_do_is_no_assignment() {
+    assert!(super::elements("echo undo D[0]=/x").is_empty());
+    assert_eq!(
+        super::elements("for i in a; do D[0]=/x"),
+        vec![("D".to_owned(), 15)]
+    );
+}

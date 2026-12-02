@@ -295,4 +295,7 @@ fn the_readers_remaining_branches() {
     let bad: Vec<String> = (0..11).map(|i| format!("p{i}")).collect();
     let text = super::refusal(&c, "spec-amend", Some("467"), &[], &bad);
     assert!(text.contains("... and 1 more") && text.contains("467: <the amendment in a line>"));
+    // a held agent's extra paths are named beside its spec directory in the commit it is shown
+    let text = super::refusal(&c, "spec-amend", Some("467"), &["dev/extra.md"], &bad);
+    assert!(text.contains("-- specs/467-*/ dev/extra.md\n"), "{text}");
 }

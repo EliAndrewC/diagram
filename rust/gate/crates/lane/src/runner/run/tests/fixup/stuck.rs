@@ -238,12 +238,14 @@ fn a_superseded_batch_whose_fix_up_s_tree_is_no_longer_held_for_it_says_so() {
 }
 
 /// A superseded batch whose fix-up r1 ended `parked`, then the next batch red: `(w, three, the folded line, lane-2's owed line)`.
-/// `review` names a tier review's finding r1's entry also owed (no later gate shows one again, 468 T84).
+/// `review` names a tier review's finding r1's entry also owed (no later gate shows one again, 468 T84); `only`, r1's entry owes it
+/// alone, no red a gate measures.
 fn folded_world(
     tag: &str,
     kept: bool,
     carried: bool,
     review: Option<&str>,
+    only: bool,
 ) -> (World, Option<String>, Value, String) {
     let w = gapped(tag, BOTH);
     let one = w.hand_in("461", "T01", "a.txt", "a\n");
@@ -253,6 +255,21 @@ fn folded_world(
     briefed(&w, "2026-11-28T00:00:02Z");
     if let Some(unit) = review {
         repairs::amend(&w.common, "r1", &[unit.to_owned()]).unwrap();
+        if only {
+            let path = repairs::path(&w.common);
+            let text: String = std::fs::read_to_string(&path)
+                .unwrap()
+                .lines()
+                .map(|l| {
+                    let mut e: Value = serde_json::from_str(l).unwrap();
+                    if e["repair"] == "r1" {
+                        e["units"] = json!([unit]);
+                    }
+                    format!("{e}\n")
+                })
+                .collect();
+            std::fs::write(&path, text).unwrap();
+        }
     }
     land_by_hand(&w, &[&one, &two]);
     assert_eq!(step(&l), Ok(true));
@@ -292,7 +309,7 @@ fn folded_world(
 /// a superseded batch's fix-up's reds, and its kept commit is parked off the done refs - the new builder's head start, no carry.
 #[test]
 fn the_next_fix_up_takes_a_superseded_one_s_reds_and_parks_its_kept_commit_as_the_head_start() {
-    let (w, sha, folded, line) = folded_world("lane-fixup-folded-kept", true, false, None);
+    let (w, sha, folded, line) = folded_world("lane-fixup-folded-kept", true, false, None, false);
     let sha = sha.unwrap();
     let entry = repairs::read(&w.common)
         .into_iter()
@@ -320,14 +337,15 @@ fn the_next_fix_up_takes_a_superseded_one_s_reds_and_parks_its_kept_commit_as_th
 /// is named so.
 #[test]
 fn a_superseded_fix_up_still_building_is_folded_and_its_builder_told_to_stop() {
-    let (_w, sha, folded, line) = folded_world("lane-fixup-folded-building", false, false, None);
+    let (_w, sha, folded, line) =
+        folded_world("lane-fixup-folded-building", false, false, None, false);
     assert!(sha.is_none());
     assert_eq!(
         (folded["commit"].clone(), folded["parked"].clone()),
         (Value::Null, json!([]))
     );
     assert!(line.ends_with("fix-up r1 of batch lane-1, ended superseded, folded in (0 red(s) added; 2 a gate measures left to this batch's gate at develop's tip, which shows again each still red): its builder, where still at work, stops now - tell it: a hand-in of its work is parked at refs/l7r/fixup-ended/lane-1 for this fix-up, never carried"), "{line}");
-    let (w, sha, folded, line) = folded_world("lane-fixup-folded-carried", true, true, None);
+    let (w, sha, folded, line) = folded_world("lane-fixup-folded-carried", true, true, None, false);
     let sha = sha.unwrap();
     assert_eq!(folded["parked"], json!([]));
     assert!(
@@ -352,6 +370,7 @@ fn a_superseded_fix_up_s_measured_reds_are_left_to_the_next_gate_and_only_its_re
         true,
         false,
         Some("review f1 edge"),
+        false,
     );
     let entry = repairs::read(&w.common)
         .into_iter()
@@ -364,4 +383,21 @@ fn a_superseded_fix_up_s_measured_reds_are_left_to_the_next_gate_and_only_its_re
         json!(["a.txt cover-run", "b.txt cover-run"])
     );
     assert!(line.contains("REPAIR=r2; fix-up r1 of batch lane-1, ended superseded, folded in (1 red(s) added; 2 a gate measures left to this batch's gate at develop's tip, which shows again each still red): its commit "), "{line}");
+}
+
+/// 468 T84: a superseded fix-up that owed only a tier review's finding leaves nothing to the next gate, and its words say none left.
+#[test]
+fn a_superseded_fix_up_owing_only_a_review_finding_folds_it_and_leaves_nothing_to_the_gate() {
+    let (_w, _, folded, line) = folded_world(
+        "lane-fixup-folded-review-only",
+        true,
+        false,
+        Some("review f1 edge"),
+        true,
+    );
+    assert_eq!(
+        (folded["units"].clone(), folded["left"].clone()),
+        (json!(["review f1 edge"]), json!([]))
+    );
+    assert!(line.contains("REPAIR=r2; fix-up r1 of batch lane-1, ended superseded, folded in (1 red(s) added): its commit "), "{line}");
 }

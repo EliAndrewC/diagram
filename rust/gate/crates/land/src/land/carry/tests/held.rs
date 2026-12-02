@@ -8,7 +8,7 @@ use l7r_shared::tempdir::TempDir;
 
 use super::super::super::tests::has;
 use super::super::super::unfinished::tests::repo;
-use super::super::{holds_change, missing, Form};
+use super::super::{change_held, holds_change, missing, Form};
 use super::{carried, commit, git};
 
 const LEDGER: &str = "dev/review-ledger.md";
@@ -89,4 +89,17 @@ fn a_change_is_held_by_its_lines_counted_never_by_a_reorder_or_a_common_line_alo
     assert!(holds_change(parent, "a\n}\nb\n}\n", "}\na\n}\nb\n"));
     // a reorder changes no count: held by no count
     assert!(!holds_change(parent, "b\n}\na\n", parent));
+}
+
+/// 467 T47's predecessor walk asks nothing of a root commit (`sha^` unknown): a file the root commit left otherwise than HEAD holds
+/// it is not held.
+#[test]
+fn a_root_commit_s_file_head_rewrote_is_not_held_and_no_predecessor_is_asked() {
+    let (_dir, root) = repo("carry-held-root");
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    commit(&root, "rewritten", &[("rust/lib.rs", "fn b() {}\n")]);
+    assert_eq!(
+        change_held(&root, &base, "rust/lib.rs", Form::Commit),
+        Ok(false)
+    );
 }
