@@ -16,9 +16,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
-- [ ] T62 [bugfix] a superseded batch's fix-up repair stays live after its commit is carried: r124 (lane-78, superseded; 02c17b77dc carried by 463 T125 as d843609b5f, ticked 18013cc957) still names refs/l7r/done/463-T115 and 468-T55, and make repair-moot refuses it ('a batch's fix-up - its hand-in answers it, or make lane-end ends its batch') though lane-78 already ended superseded; a carry of a fix-up commit (make carry) should close its repair, and repair-moot should accept a fix-up whose batch has ended
-      research: rendering
-- [ ] T65 [blocking] carry lane-85's fix-up r131 (f09a605966, kept at refs/l7r/fixup-ended/lane-85) onto staging: lane-85 ended unlanded (a claims row on main's docs/building-programs.md, not the batch's), and make carry stopped on conflicts in rust/gate/crates/lane/src/moot.rs, moot/tests.rs (468 T62's repair-moot changes on staging) and docs/process-decisions.md; it carries the lane/gate/guard lint, arbiter/land/lane coverage and f134-f136; take r129's arbiter hunks as already on staging (468 T64)
-      research: rendering
 - [ ] T66 [blocking] carry lane-86's fix-up r132 (5b00837c6b, refs/l7r/done/472-T26) onto staging and finish it: lane-86 ended superseded at 2026-12-02 ~08:0xZ (the tier's direct route), its builder stopped before lint, format and coverage ran; r131's part is already on staging (468 T65, 35192be005) - keep staging's side there; the commit's own work is the task crate's lint, f137's Rust-name half (a line naming a crate by module path or .rs file counts toward overlap), f138 (strip 's and :<line> suffixes) and f139 (policy.rs comments); re-run lint and coverage on rust/gate, land, lane, task, arbiter, rust/guard and rust/guard/shared (f137/f138 changed shared)
       research: rendering
