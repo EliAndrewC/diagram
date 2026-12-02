@@ -1,0 +1,13 @@
+# The closing half's own rules
+
+Load this file when: your brief's marker says `KIND=closing-half`; read `common.md` beside it.
+
+`closing-half` - reads the build half's handoff first (`<git common dir>/l7r-handoffs/<task>-build.md`, the path its STOP POINT
+names), then the owed tests, the plan section and the review (at review-tier `builder`; past it, the `Decisions:` list of
+`common.md`'s REVIEW TIER in their place). It stops at the FIRST TIER's checks like every kind that changes source: its block told
+it to run `make crate-checks` for real coverage until 451 T308 brought it into line. It hands itself in once its review is CLEAR
+(`common.md`).
+
+Its tree needs no carry of the build half's commit first (461 T09, plan D14; 451 T398 made it wait): its handout applies the
+task's done commit onto the clone's HEAD uncommitted (the no-commit carry, `make builder-tree` saying `it builds on`), and its
+`make builder-done` supersedes that ref - one ref, one commit of both halves.

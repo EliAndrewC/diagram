@@ -623,7 +623,7 @@ fn block(
         ),
     };
     let mut out = format!(
-        "{}\nBlocks: {}\nTree (held for {}): {} - `cd` into it in every command, work ONLY there, make or remove no worktree.{}\nRead scripts/container/builder-brief.md first: the block's why. Prefix scratch files `{}-`.\n{}",
+        "{}\nBlocks: {}\nTree (held for {}): {} - `cd` into it in every command, work ONLY there, make or remove no worktree.{}\nRead first: scripts/container/builder/common.md, {}.md. Prefix scratch files `{}-`.\n{}",
         marker.line(),
         if a.blocks.is_empty() { "none" } else { a.blocks },
         a.task,
@@ -634,6 +634,10 @@ fn block(
         } else {
             format!(" `export SPECIFY_FEATURE={name} SPECIFY_FEATURE_DIRECTORY=specs/{name}`")
         },
+        // 472 T22: the rules every builder holds and its own kind's part, never the session's whole rules file (on 2026-12-01 247
+        // of 249 builders read its 29,736 bytes; dev/measurements/2026-12-01/472-t05-plan-reads/results.md). Worded no longer than the
+        // line it replaced: the closing half's block stood at 1,994 of its 2,000 characters
+        a.kind,
         scratch.to_lowercase().replace(':', "-"),
         // a fix-up writes no plan section, nor does a `why` `main` repair: none to read
         if a.kind == repairs::FIXUP || key == MAIN_KEY { String::new() } else { plan_read(a.task) }

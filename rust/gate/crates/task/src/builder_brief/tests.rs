@@ -177,6 +177,12 @@ fn checked(dir: &Path, root: &Path, e: &Env, a: &[&str]) -> l7r_gate_core::Reply
     // shorter than the block `agent-prefix-hooks` refuses a repeat of (its `SHARED`, 2,000 characters), counted as a real brief
     let n = real_length(&r.stdout, dir);
     assert!(n < 2000, "{n}");
+    // 472 T22: a builder reads the rules every builder holds and its own kind's part, not the session's whole rules file
+    let read = format!(
+        "\nRead first: scripts/container/builder/common.md, {}.md.",
+        a[2]
+    );
+    assert!(r.stdout.contains(&read), "{}", r.stdout);
     // `context_cap_hooks/split.rs` knows a code builder by this line
     assert!(r.stdout.lines().any(|l| l.starts_with("STOP POINT (")),);
     // 462 T589: no consult, and no coverage-as-you-go line (coverage is the landing tier's)
@@ -225,7 +231,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     for words in [
         "\nBlocks: none\n".to_owned(),
         format!("Tree (held for T01): {t} - `cd` into it in every command, work ONLY there, make or remove no worktree. `export SPECIFY_FEATURE=9001-x SPECIFY_FEATURE_DIRECTORY=specs/9001-x`\n"),
-        "Read scripts/container/builder-brief.md first: the block's why. Prefix scratch files `9001-t01-`.\n".to_owned(),
+        "Read first: scripts/container/builder/common.md, fix.md. Prefix scratch files `9001-t01-`.\n".to_owned(),
         // 451 T502: the block names the plan read (T501), so a builder takes it without opening the rules file
         "Read plan sections by `make plan-section T=T01` only, never grep, sed or Read plan.md or plan-done.md.\n".to_owned(),
         "STOP POINT (fix): the work as SHAPE says - red-first for a bug or behavior, the old code's failing counts reported - then the plan section, `make decide`, the plan review (`make plan-delta F=9001`) and `make claims-triage`; you dispatch no claims-triage or impl-drift agent.\n".to_owned(),
@@ -536,7 +542,7 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     ));
     let hand = format!("\nHAND IN last, every check clean: `make builder-done T={tasks} F=9001 MSG=\"<subject>\"` [GUARD=\"<why>\"] makes your ONE commit, its parent the batch's base, and moves {at} onto it");
     assert!(r.stdout.contains(&hand), "{}", r.stdout);
-    assert!(r.stdout.contains("Prefix scratch files `9001-t01-`."));
+    assert!(r.stdout.contains("Read first: scripts/container/builder/common.md, fixup.md. Prefix scratch files `9001-t01-`."));
     assert!(!r.stdout.contains("plan-section"), "{}", r.stdout);
     assert!(r.stdout.contains("\nMake no advisor (consult) call.\n"));
     assert!(!r.stdout.contains("as if coverage ran"));
