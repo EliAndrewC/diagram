@@ -20,3 +20,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T79 rustc crate tests red under load, not slot.rs: ceiling.rs:66 (2 of 39 crate runs under make under-load COPIES=4 BURNERS=8, load peak 111-115), ceiling.rs:82 (1 of 39), cover.rs:464 (2 of 39) - rust/gate/crates/rustc/src/rustc/tests/{ceiling,cover}.rs; logs /tmp/l7r-under-load-2026-12-02T132515670Z-2595165 and -133225611Z-3077822 (found by 468 T73 r146)
       research: rendering
+- [ ] T80 468 T79's fix of rust/gate/crates/rustc alive.rs:58 only widens its timing margin (100 ms to 5 s) and leaves the race: remove it (wait on the event the test means, not a clock), as T79 did for ceiling.rs, cover.rs, drain.rs and under_load.rs
+      research: rendering
