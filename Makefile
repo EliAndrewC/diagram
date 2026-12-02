@@ -357,7 +357,7 @@ hooks-changed: HOOKS_OWN = develop
 hooks-changed: hooks-test
 
 hooks-test:     ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each guard still has a companion; HOOKS_OWN=<rev> runs only the suites whose hook's own sources changed since its merge base with HEAD (l7r-guard deps --own, 461 T182), writing the hooks stamp only where every suite is green or unchanged at its key and the messages check green (464 T65)   [HOOKS_ALL=1] [HOOKS_OWN=<rev>]
-	@root=$$(git rev-parse --show-toplevel); gitdir=$$(git rev-parse --path-format=absolute --git-common-dir); fail=""; n=0; skipped=0; unpicked=0; \
+	@root=$$(git rev-parse --show-toplevel); gitdir=$$(git rev-parse --path-format=absolute --git-common-dir); fail=""; n=0; skipped=0; unpicked=0; across=0; \
 	work=$$(mktemp -d); trap 'rm -rf "$$work"' EXIT; \
 	roster=$$(for h in $$root/scripts/hooks/*-hooks.sh $$root/scripts/gates/review-gate.sh $$root/scripts/gates/entry-gate.sh $$root/scripts/gates/claims-gate.sh $$root/scripts/gates/cohort-gate.sh $$root/scripts/gates/plan-gate.sh $$root/scripts/gates/closing-checks.sh $$root/scripts/gates/static-run.sh $$root/scripts/gates/review-tree.sh $$root/scripts/gates/l7r-gate.sh $$root/scripts/sync-with-main.sh $$root/scripts/land-tooling.sh $$root/scripts/state-sync.sh $$root/scripts/hooks/l7r-guard.sh $$root/tests/hooks/parts.sh $$(find $$root/tests/hooks -maxdepth 1 -lname guard-shim.sh | sort); do basename $$h; done | sort -u); \
 	: "A SUITE'S STAMP IS A SET OF KEYS (feature 451 T304): one key a suite in the common git directory let each tree's green run replace the key another tree's content went green at, so trees run in turn reran each other's suites; its stamp is one line a kept key, newest first (hookrun.sh, HOOKS_STAMP_KEEP), a fresh trace names the key it was kept at, and a suite is skipped at any kept key with its rendering"; \
@@ -392,11 +392,13 @@ hooks-test:     ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each
 	  : "A SUITE IS SKIPPED ONLY WITH ITS MESSAGES KEPT (feature 451 T170): the budget check reads each suite's last green renderings, so a suite with none reruns"; \
 	  : "... AND KEPT AT THE KEY ITS STAMP HOLDS (feature 451 T281): the stamps are every worktree's, the store of renderings each tree's own (one store in the common git directory let a tree's run replace another's renderings, and judged a tree on a guard only another holds), so a skipped suite's renderings are the ones a green job left beside the stamp, named by its key (hookrun.sh), which messages gather copies into this tree's store after the fan-out"; \
 	  stf="$$gitdir/hooks-test/$$b"; st=$$(printf '%s\n' "$$traced" | awk -v b="$$b" '$$1 == b { print $$2; exit }'); \
-	  if [ -n "$$st" ] && kept_at "$$st" && { [ "$$jobs" = "$$t" ] || [ "$$(awk -v k="$$st" '$$1 == k { $$1 = ""; print substr($$0, 2); exit }' "$$stf" 2>/dev/null)" = "$$jobs" ]; }; then skipped=$$((skipped+1)); printf '%s %s\n' "$$b" "$$st" >> "$$work/held"; continue; fi; \
+	  if [ -n "$$st" ] && kept_at "$$st" && { [ "$$jobs" = "$$t" ] || [ "$$(awk -v k="$$st" '$$1 == k { $$1 = ""; print substr($$0, 2); exit }' "$$stf" 2>/dev/null)" = "$$jobs" ]; }; then skipped=$$((skipped+1)); printf '%s %s\n' "$$b" "$$st" | tee -a "$$work/marks" >> "$$work/held"; continue; fi; \
 	  sha=$$(printf '%s\n' "$$keys" | awk -v b="$$b" '$$1 == b { print $$2 }'); mkdir -p "$$gitdir/hooks-test"; \
 	  [ -n "$$sha" ] || sha=unkeyed-$$RANDOM; \
 	  if [ "$$jobs" != "$$t" ]; then sha=$$( { echo "$$sha"; for j in $$jobs; do printf '%s\n' "$$keys" | awk -v b="$$j" '$$1 == b { print $$2 }'; done; } | sha256sum | cut -c1-16); fi; \
-	  if [ -z "$(HOOKS_ALL)" ] && kept_at "$$sha" && awk -v k="$$sha" '$$1 == k { f = 1 } END { exit !f }' "$$stf" 2>/dev/null; then skipped=$$((skipped+1)); printf '%s %s\n' "$$b" "$$sha" >> "$$work/held"; continue; fi; \
+	  if [ -z "$(HOOKS_ALL)" ] && kept_at "$$sha" && awk -v k="$$sha" '$$1 == k { f = 1 } END { exit !f }' "$$stf" 2>/dev/null; then skipped=$$((skipped+1)); printf '%s %s\n' "$$b" "$$sha" | tee -a "$$work/marks" >> "$$work/held"; continue; fi; \
+	  : "A SUITE PASSED STAYS PASSED ACROSS A LINT OR FORMAT FIX-UP (468 T24; the GM 2026-12-01: \"if all of our unit tests have passed, but there were linting errors, and then we fix the linting errors, then I don't think it's necessary to rerun the unit tests\"): a fix-up's attempt the lane tells to keep hooks (L7R_KEPT_ACROSS, its class table KEEPS) holds a suite green at its red attempt (hookrun.sh --across) at the key it was marked at, its rendering read for the messages check; no stamp is written for the fixed code, so the next landing's gate runs it; HOOKS_ALL stands on nothing"; \
+	  if [ -z "$(HOOKS_ALL)" ] && [ -n "$${L7R_KEPT_ACROSS:-}" ] && ak=$$("$$root/tests/hooks/hookrun.sh" --across "$$gitdir" "$$b") && kept_at "$${ak%% *}"; then across=$$((across+1)); set -- $$ak; printf 'hooks-test: %s kept across fix-up %s - green at attempt %s (key %s), not run again; no stamp kept for the fixed code, so the next landing gate runs it\n' "$$b" "$$2" "$$3" "$$1"; printf '%s %s\n' "$$b" "$$1" >> "$$work/held"; continue; fi; \
 	  : "A HELD SUITE ASKED AT ITS KEY FIRST (464 T65 part 2): with HOOKS_OWN a suite whose hook did not change is not run, but one unchanged at its own key is counted as the full run counts it, so the run can tell whether every suite is green or unchanged - the one case it writes the hooks stamp"; \
 	  if [ -n "$(HOOKS_OWN)" ]; then case "$$picked " in *" $$b "*) ;; *) unpicked=$$((unpicked+1)); printf '%s\n' "$$b" >> "$$work/held"; continue ;; esac; fi; \
 	  printf '%s\n' "$$b" >> "$$work/held"; \
@@ -432,6 +434,8 @@ hooks-test:     ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each
 	    fi; \
 	  done; \
 	fi; \
+	: "EVERY SUITE HELD AT A KEPT KEY IS MARKED GREEN AT THE LANE'S ATTEMPT (468 T24), as a suite run green marks itself (hookrun.sh), so a fix-up's attempt can stand on it; nothing outside a lane attempt"; \
+	[ -z "$${L7R_LANE_ATTEMPT:-}" ] || [ ! -s "$$work/marks" ] || "$$root/tests/hooks/hookrun.sh" --mark "$$gitdir" < "$$work/marks"; \
 	if [ -n "$$mph" ]; then wait "$$mph"; \
 	  if [ "$$(cat "$$work/missing-program-hook.exit" 2>/dev/null)" = 0 ]; then n=$$((n+1)); printf '%s' "$$uk" > "$$gitdir/hooks-test/missing-program-hook"; \
 	  else kl=$$("$$root/tests/hooks/hookrun.sh" --keep "$$gitdir" missing-program-hook "$$work/missing-program-hook.log" 2>/dev/null); printf '\n\033[1mHOOK TESTS FAILED: missing-program-hook (user-level, %s)%s\033[0m\n' "$$uh" "$${kl:+ (whole log kept: $$gitdir/$$kl)}"; sed 's/^/  /' "$$work/missing-program-hook.log"; fail="$$fail missing-program-hook"; fi; \
@@ -450,11 +454,12 @@ hooks-test:     ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each
 	: "THE CORRECTNESS TIER'S STAMP (464 T65 part 2; the session's ruling, the record silent: the algorithmically safe route): a HOOKS_OWN run writes the hooks stamp only where every suite ran green here or is unchanged at its own key, never with a changed suite unrun, and only where the guard-messages check is green too, asked without failing the run (462 T603 keeps that red to the full run); the stamp skips the full run at make done and the batch gate, the area's key naming each file by its path in the tree so the lane's tree reads the stamp the tier's tree wrote"; \
 	if [ -n "$(HOOKS_OWN)" ]; then why=""; \
 	  [ "$$unpicked" = 0 ] || why="$$unpicked suite(s) whose key moved but whose hook did not change since $(HOOKS_OWN) not run"; \
+	  [ "$$across" = 0 ] || why="$$across suite(s) kept across a fix-up, not run on the fixed code"; \
 	  if [ -z "$$why" ]; then { "$$root/scripts/hooks/l7r-guard.sh" messages gather "$$gitdir/hooks-test/rendered" "$$HOOKS_MESSAGES" "$$work/held" && "$$root/scripts/hooks/l7r-guard.sh" messages check "$$HOOKS_MESSAGES" "$$root/dev/guard-messages.tsv"; } > "$$work/messages.log" 2>&1 || why="the guard-messages check is red here - the full make hooks-test names it"; fi; \
 	  if [ -z "$$why" ]; then "$$root/scripts/gates/l7r-gate.sh" stamp --write hooks; said="hooks area stamped: every suite green here or unchanged at its key, the guard-messages check green"; else said="no hooks stamp written: $$why"; fi; \
 	  printf 'hooks-test: %s guard suites green, %s unchanged since they last went green, %s not run (%s); a red guard-messages check fails only the full make hooks-test, at make done and the develop-to-main promotion\n' "$$n" "$$skipped" "$$unpicked" "$$said"; else \
-	"$$root/scripts/gates/l7r-gate.sh" stamp --write hooks; \
-	printf 'hooks-test: %s guard suites green, %s unchanged since they last went green (hooks area stamped)\n' "$$n" "$$skipped"; fi; \
+	if [ "$$across" = 0 ]; then "$$root/scripts/gates/l7r-gate.sh" stamp --write hooks; said="hooks area stamped"; else said="$$across kept across a fix-up, not run on the fixed code; no hooks stamp written"; fi; \
+	printf 'hooks-test: %s guard suites green, %s unchanged since they last went green (%s)\n' "$$n" "$$skipped" "$$said"; fi; \
 	ran=$$(for s in "$$work"/*.s; do [ -f "$$s" ] && printf '%s %s\n' "$$(cat "$$s")" "$$(basename "$$s" .s)"; done | sort -rn | awk '{printf "%s%s %ss", (NR>1?", ":""), $$2, $$1}'); \
 	[ -z "$$ran" ] || printf 'hooks-test: ran %s\n' "$$ran"
 

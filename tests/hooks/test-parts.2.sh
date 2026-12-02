@@ -198,5 +198,39 @@ cp "$H/ok.sh" "$T9/ok.sh"; HOOKS_SUITE_TIMEOUT_S=30 env -u HOOKS_SHIM TMPDIR="$T
 check "a green suite under the bound stays green" '[ "$(cat "$T9/w/ok.rc")" = ok ] && ! grep -q TIMEOUT "$T9/w/ok.log"'
 check "make hooks-test bounds its user-level self-test too" 'grep -q "timeout -k [0-9]* \"\$\$bound\" bash \"\$\$uh\"" "$(dirname "$P")/../../Makefile"'
 
+# feature 468 T24: A SUITE PASSED STAYS PASSED ACROSS A LINT OR FORMAT FIX-UP. A suite green at a lane attempt (L7R_LANE_ATTEMPT) - run
+# green, or held at a kept key - is marked `<attempt> <key>` in `hooks-test/<guard>.attempts`; a fix-up's attempt told to keep `hooks`
+# (L7R_KEPT_ACROSS=<sha> <red attempt> <checks>) stands on that mark (`--across`), and a run told nothing, or of no lane, marks nothing
+A="$D/across"; mkdir -p "$A/w" "$A/g" "$A/tmp"
+cp "$(dirname "$P")/hookrun.sh" "$A/"
+printf '#!/bin/sh\nexit 0\n' > "$A/test-ac.sh"; printf '#!/bin/sh\nexit 0\n' > "$A/test-sp.1.sh"; chmod +x "$A/test-ac.sh" "$A/test-sp.1.sh"
+arun() { env -u HOOKS_SHIM -u L7R_KEPT_ACROSS TMPDIR="$A/tmp" "$@"; }
+arun env -u L7R_LANE_ATTEMPT bash "$A/hookrun.sh" --swept "$A/w" "$A/g" ac.sh test-ac.sh k0
+check "a run of no lane attempt marks nothing" '[ ! -e "$A/g/hooks-test/ac.sh.attempts" ]'
+arun L7R_LANE_ATTEMPT=lane-1-1 bash "$A/hookrun.sh" --swept "$A/w" "$A/g" ac.sh test-ac.sh k1
+check "a green suite is marked at its attempt, with its key" '[ "$(cat "$A/g/hooks-test/ac.sh.attempts" 2>/dev/null)" = "lane-1-1 k1" ]'
+printf '#!/bin/sh\nexit 1\n' > "$A/test-ac.sh"
+arun L7R_LANE_ATTEMPT=lane-1-2 bash "$A/hookrun.sh" --swept "$A/w" "$A/g" ac.sh test-ac.sh k2
+check "a red suite is not marked" '[ "$(cat "$A/g/hooks-test/ac.sh.attempts" 2>/dev/null)" = "lane-1-1 k1" ]'
+arun L7R_LANE_ATTEMPT=lane-2-1 bash "$A/hookrun.sh" --swept "$A/w" "$A/g" sp.sh test-sp.1.sh k3
+check "a shard's job marks nothing" '[ ! -e "$A/g/hooks-test/sp.sh.attempts" ]'
+arun L7R_LANE_ATTEMPT=lane-2-1 bash "$A/hookrun.sh" --close "$A/w" "$A/g" sp.sh k3 test-sp.1.sh
+check "a split suite is marked when --close stamps it" '[ "$(cat "$A/g/hooks-test/sp.sh.attempts" 2>/dev/null)" = "lane-2-1 k3" ]'
+printf 'ac.sh k1b\nheld.sh k9\nrunning.sh\n' | arun L7R_LANE_ATTEMPT=lane-1-1 bash "$A/hookrun.sh" --mark "$A/g"
+check "suites held at a kept key are marked from make hooks-test's held list, an attempt marked again replaced" '[ "$(cat "$A/g/hooks-test/ac.sh.attempts")" = "lane-1-1 k1b" ] && [ "$(cat "$A/g/hooks-test/held.sh.attempts")" = "lane-1-1 k9" ] && [ ! -e "$A/g/hooks-test/running.sh.attempts" ]'
+printf 'ac.sh k1c\n' | arun env -u L7R_LANE_ATTEMPT bash "$A/hookrun.sh" --mark "$A/g"
+check "--mark of no lane attempt marks nothing" '[ "$(cat "$A/g/hooks-test/ac.sh.attempts")" = "lane-1-1 k1b" ]'
+for n in 1 2 3 4 5 6 7 8 9; do printf 'bd.sh k%s\n' "$n" | arun L7R_LANE_ATTEMPT="lane-9-$n" bash "$A/hookrun.sh" --mark "$A/g"; done
+check "a suite keeps its last eight attempts marked" '[ "$(wc -l < "$A/g/hooks-test/bd.sh.attempts")" = 8 ] && [ "$(head -1 "$A/g/hooks-test/bd.sh.attempts")" = "lane-9-2 k2" ]'
+across() { env -u L7R_LANE_ATTEMPT L7R_KEPT_ACROSS="$1" bash "$A/hookrun.sh" --across "$A/g" "$2"; }
+check "a fix-up told to keep hooks stands on the red attempt's mark: its key, sha and attempt" '[ "$(across "abc1234 lane-1-1 test,cover,hooks" ac.sh)" = "k1b abc1234 lane-1-1" ]'
+check "a fix-up told to keep no hooks stands on nothing" '! across "abc1234 lane-1-1 test,cover" ac.sh > /dev/null'
+check "a suite not marked at the red attempt stands on nothing" '! across "abc1234 lane-1-2 hooks" ac.sh > /dev/null && ! across "abc1234 lane-1-1 hooks" none.sh > /dev/null'
+check "a run told nothing stands on nothing" '! env -u L7R_KEPT_ACROSS bash "$A/hookrun.sh" --across "$A/g" ac.sh > /dev/null && ! across "abc1234" ac.sh > /dev/null'
+MK="$(dirname "$P")/../../Makefile"
+check "make hooks-test asks --across for a suite that would run, outside HOOKS_ALL, and holds it at the kept key" 'grep -q "\[ -z \"\$(HOOKS_ALL)\" \] && \[ -n \"\$\${L7R_KEPT_ACROSS:-}\" \] && ak=\$\$(\"\$\$root/tests/hooks/hookrun.sh\" --across \"\$\$gitdir\" \"\$\$b\") && kept_at \"\$\${ak%% \*}\"" "$MK"'
+check "make hooks-test marks its held suites at the attempt" 'grep -q "hookrun.sh\" --mark \"\$\$gitdir\" < \"\$\$work/marks\"" "$MK"'
+check "a run that kept a suite across a fix-up writes no hooks stamp" '[ "$(grep -c "\[ \"\$\$across\" = 0 \]" "$MK")" -ge 2 ]'
+
 echo "parts.2: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

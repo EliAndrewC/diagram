@@ -1,7 +1,7 @@
 ---
 kind: adopted
 title: a check passed at a batch's red attempt stays passed across a lint or format fix-up
-for: a batch red only in lint and format reds has its fix-up's attempt keep the crate checks' tests and coverage that passed at the red attempt, not run again, each said "kept across fix-up <sha>" and no green kept for the fixed code, so the next landing's gate runs them (468 T19)
+for: a batch red only in lint and format reds has its fix-up's attempt keep the crate checks' tests and coverage, and the guard suites (468 T24), that passed at the red attempt, not run again, each said "kept across fix-up <sha>" and no green kept for the fixed code, so the next landing's gate runs them (468 T19)
 measured: unmeasured
 first-audit: the first ten fix-ups whose reds were all lint or format - for each, the fix-up attempt's wall seconds beside the fix-up attempts before 468 T19 (median 49 s, the forty-sixth entry's measurement, lane-54 to lane-69), the crates kept across it, and whether the next landing's gate went red in a kept crate's test or coverage
 measurement: none of the keep itself: none has run. What prices it (2026-12-01, a read agent over the run log and the lane-54 to lane-69 attempt logs, specs/449-rust-codebase/port-talk-gm-goal.md's forty-sixth entry): 8 of the 12 batches landed 06:20-14:20Z needed a fix-up, mostly for lint; a fix-up's attempt already reuses every crate the fix did not touch by its kept key (lane-69-2: 32 crates' lint kept, 3 re-linted), so what this saves is the touched crates' test and coverage runs alone
@@ -12,6 +12,7 @@ cost: a lint fix that breaks a test or leaves a line no test reaches lands on ma
 last-audited: never
 cadence-days: 30
 covers: KEEPS
+covers: HOOKS_ATTEMPT_KEEP
 covers: KEEP
 ---
 
@@ -24,8 +25,8 @@ THE CLASS TABLE, `KEEPS` (a GUESS table; nothing measured stands behind any row 
 
 | red the fix-up answers | passed checks it keeps | re-run as before (by their kept keys) |
 |---|---|---|
-| a crate's `lint` | `test`, `test-counters`, `cover` | lint, format, dead, hooks-test, the rest of `make done` |
-| a crate's `format` | `test`, `test-counters`, `cover` | the same |
+| a crate's `lint` | `test`, `test-counters`, `cover`, `hooks` (each guard suite green at the red attempt, 468 T24) | lint, format, dead, the suites not green there, the rest of `make done` |
+| a crate's `format` | `test`, `test-counters`, `cover`, `hooks` | the same |
 | a test red (`<dir> test`, `<file> test`) | `test`, `test-counters`, `cover` in the crates the fix-up's commit does not touch (468 T23, `untouched`) | the touched crates' checks, and the rest as for lint |
 | a coverage red (a gap `<file> cover-run`, a failed run `<dir> cover-run`) | the same (468 T23) | the same |
 | a build red, a first-pass row, a guard message | nothing | everything |
@@ -38,8 +39,11 @@ code to answer a test or coverage red re-runs those units in its crates" - in it
 2026-12-01): a coverage fix adds tests to the crates of the files the gap named, so what it saves is the test and coverage runs of
 every other crate whose kept key moved with the batch - at a fix-up attempt, the crates built on the touched ones (33 of 35 build on
 `rust/guard/shared`, `rustc/changed.rs`'s head); what it costs is a dependent's test that the touched crate's change breaks, red on
-main until the next landing's gate re-runs it, as for lint. Not built here: `hooks-test` kept across a
-lint fix-up (468 T24) - its stamps are the suites' own (`tests/hooks/hookrun.sh`), outside the crate checks.
+main until the next landing's gate re-runs it, as for lint. `hooks` (468 T24): a guard suite green at
+an attempt - run green, or held at a kept key - is marked `<attempt> <key>` in `.git/hooks-test/<guard>.attempts`
+(`tests/hooks/hookrun.sh`, the last 8, HOOKS_ATTEMPT_KEEP); a fix-up's attempt told to keep `hooks` holds the suite at that key, its
+rendering read for the messages check, says `kept across fix-up <sha>`, and writes no hooks stamp, so the next landing's gate runs it.
+A suite is no crate's, so a test or coverage red among the reds (kept only in untouched crates) keeps no suite.
 
 WHEN it applies (the lane): only the attempt that is the fix-up's own - its commit not dropped, the set it was asked over, and the
 same main beneath (the merge base of the batch as carried with `origin/main`, against the tree's). A halving's set, a cut, a

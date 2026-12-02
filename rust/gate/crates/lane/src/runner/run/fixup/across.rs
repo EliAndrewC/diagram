@@ -34,6 +34,10 @@ pub(in crate::runner::run) const ACROSS: &str = "L7R_KEPT_ACROSS";
 
 /// The crate checks a fix-up's class keeps.
 const CRATE_CHECKS: &[&str] = &["test", "test-counters", "cover"];
+/// The checks a lint or a format fix-up keeps: the crate checks and the guard suites (`hooks`, 468 T24: `make hooks-test` stands a
+/// suite green at the red attempt on its mark, `tests/hooks/hookrun.sh`). A suite is no crate's, so no class kept only in untouched
+/// crates keeps it, and one test or coverage red among a fix-up's reds runs every suite again.
+const LINT_CHECKS: &[&str] = &["test", "test-counters", "cover", "hooks"];
 
 /// The fourth word of [`ACROSS`]: the keep holds only in the crates the fix-up's commit does not touch (`rustc/across.rs` reads it).
 pub(in crate::runner::run) const UNTOUCHED: &str = "untouched";
@@ -41,14 +45,14 @@ pub(in crate::runner::run) const UNTOUCHED: &str = "untouched";
 /// THE CLASS TABLE (GUESS; `dev/audits/fixup-kept-results.md`): a red's class - its unit's step - the passed checks a fix-up
 /// answering it keeps, and whether only in the crates its commit does not touch. A lint or a format fix moves code a test or a
 /// coverage run almost never judges differently (the GM: "the risk of a test failing because of a lint error is very small"), so
-/// neither re-runs the crate checks' tests or coverage anywhere. A test or a coverage red (`<dir> test`, `<file> test`, a coverage gap
+/// neither re-runs the crate checks' tests or coverage anywhere, nor the guard suites that passed. A test or a coverage red (`<dir> test`, `<file> test`, a coverage gap
 /// `<file> cover-run`, a failed cover run `<dir> cover-run`) is answered by a fix that changes what those checks judge in the crates it
 /// touches - 468 T19's task line, "a fix-up that changes code to answer a test or coverage red re-runs those units in its crates" -
 /// so those crates run again and the rest keep (468 T23). Not in the table, so keeping nothing: a build red, a first-pass row and a
 /// guard message.
 pub(in crate::runner::run) const KEEPS: [(&str, &[&str], bool); 4] = [
-    ("lint", CRATE_CHECKS, false),
-    ("format", CRATE_CHECKS, false),
+    ("lint", LINT_CHECKS, false),
+    ("format", LINT_CHECKS, false),
     ("test", CRATE_CHECKS, true),
     ("cover-run", CRATE_CHECKS, true),
 ];

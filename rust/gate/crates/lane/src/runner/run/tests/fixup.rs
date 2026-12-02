@@ -476,17 +476,18 @@ fn an_owed_guard_message_a_change_carries_asks_the_fix_up_too() {
     assert_eq!(w.events(), ["batch", "carry", "run", "fixup", "owed"]);
 }
 
-/// THE CLASS TABLE (468 T19, T23, `fixup/across.rs`): a fix-up answering only lint and format reds keeps the crate checks' tests and
-/// coverage in every crate; one answering a test or coverage red keeps them only in the crates its commit does not touch; any red of
+/// THE CLASS TABLE (468 T19, T23, T24, `fixup/across.rs`): a fix-up answering only lint and format reds keeps the crate checks' tests
+/// and coverage in every crate, and the guard suites; one answering a test or coverage red keeps them only in the crates its commit does not touch; any red of
 /// no class - a build, a first-pass row - keeps nothing, and so does no red at all.
 #[test]
 fn a_fix_up_keeps_the_checks_its_reds_classes_share() {
     let units = |u: &[&str]| u.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
     let all = ["test", "test-counters", "cover"];
-    assert_eq!(fixup::across::keeps(&units(&["lib/two lint"])), all);
+    let with_hooks = ["test", "test-counters", "cover", "hooks"];
+    assert_eq!(fixup::across::keeps(&units(&["lib/two lint"])), with_hooks);
     assert_eq!(
         fixup::across::keeps(&units(&["lib/two lint", "lib/one format"])),
-        all
+        with_hooks
     );
     let lint = units(&["lib/two lint", "lib/one format"]);
     assert!(!fixup::across::untouched(&lint));
@@ -539,7 +540,7 @@ fn a_lint_only_fix_up_s_attempt_is_told_to_keep_the_red_attempt_s_tests() {
     std::fs::remove_file(w.common.join("phase-T02")).unwrap();
     assert_eq!(step(&l), Ok(true));
     let kept = format!(
-        "lane-1-2|{} lane-1-1 test,test-counters,cover",
+        "lane-1-2|{} lane-1-1 test,test-counters,cover,hooks",
         &fixed[..10]
     );
     assert_eq!(told(&w), ["lane-1-1|".to_owned(), kept]);

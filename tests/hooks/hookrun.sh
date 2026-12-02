@@ -9,6 +9,8 @@
 #        hookrun.sh --keep <gitdir> <job> <log>                          keep a failed log no job wrote; print its name
 #        hookrun.sh --swept <work-dir> <gitdir> <guard> <suite> <sha>   a job of a run that has swept: it lists no temp directory
 #        hookrun.sh --bound                                              the seconds a suite may run (HOOKS_SUITE_TIMEOUT_S, validated)
+#        hookrun.sh --mark <gitdir>                                      mark each `<guard> <key>` line of stdin green at L7R_LANE_ATTEMPT
+#        hookrun.sh --across <gitdir> <guard>                            the key, sha and red attempt a fix-up's attempt stands on (exit 1: none)
 #
 # WHY THIS EXISTS: `hooks-test` ran its 21 suites one after another - 94 s, against 17 s for the
 # entire 2,286-test Python suite, which pytest runs in parallel. When a shared helper changes, the
@@ -80,6 +82,29 @@ stamp_key() { # <gitdir> <guard> <key> [<shard>...]: the key first with its shar
   line=$key; [ "$#" -eq 0 ] || line="$key $*"
   mkdir -p "${f%/*}" && { printf '%s\n' "$line"; if [ -f "$f" ]; then cat "$f"; echo; fi; } | awk -v k="$key" -v n="$(stamp_keep)" 'NF && (NR == 1 || $1 != k) && ++c <= n' > "$f.$$.part" && mv -f "$f.$$.part" "$f" && rm -f "$f.jobs"   # the one shard list before T304
 }
+# A SUITE PASSED STAYS PASSED ACROSS A LINT OR FORMAT FIX-UP (feature 468 T24, after 468 T19 did it for the crate checks; the GM
+# 2026-12-01: "if all of our unit tests have passed, but there were linting errors, and then we fix the linting errors, then I don't
+# think it's necessary to rerun the unit tests ... that will be caught during the next landing"). The lane tells each attempt's
+# `make land` its attempt (L7R_LANE_ATTEMPT=<batch>-<n>) and a fix-up's attempt what its fix keeps (L7R_KEPT_ACROSS=<sha>
+# <batch>-<red attempt> <check,check>, the lane's class table `KEEPS`, rust/gate/crates/lane/src/runner/run/fixup/across.rs). A suite
+# green at an attempt - run green here, or held at a kept key by `make hooks-test` (`--mark`) - is MARKED `<attempt> <key>` in
+# `hooks-test/<guard>.attempts`, the last HOOKS_ATTEMPT_KEEP (8, a GUESS, as the crate checks' KEEP: a batch's attempts before its one
+# fix-up are few). A fix-up's attempt told to keep `hooks` stands on its red attempt's mark (`--across`): not run, held at the marked
+# key (its rendering read for the messages check), and no stamp written for the fixed code - so the next landing's gate runs it.
+mark_attempt() { # <gitdir> <guard> <key>: the suite green at L7R_LANE_ATTEMPT, where the lane names one
+  local a=${L7R_LANE_ATTEMPT:-} f=$1/hooks-test/$2.attempts k=${HOOKS_ATTEMPT_KEEP:-8}
+  case $a in '' | *[[:space:]]*) return 0 ;; esac
+  case $k in '' | *[!0-9]* | 0) k=8 ;; esac
+  mkdir -p "${f%/*}" && { if [ -f "$f" ]; then awk -v a="$a" '$1 != a' "$f"; fi; printf '%s %s\n' "$a" "$3"; } | tail -n "$k" > "$f.$$.part" && mv -f "$f.$$.part" "$f"
+}
+across_of() { # <gitdir> <guard>: `<key> <sha> <attempt>` where the fix-up keeps hooks and the suite is marked at its red attempt
+  local sha at checks key
+  read -r sha at checks _ <<< "${L7R_KEPT_ACROSS:-}"
+  [ -n "${checks:-}" ] || return 1
+  case ",$checks," in *,hooks,*) ;; *) return 1 ;; esac
+  key=$(awk -v a="$at" '$1 == a && NF >= 2 { k = $2 } END { if (k != "") print k; else exit 1 }' "$1/hooks-test/$2.attempts" 2>/dev/null) || return 1
+  printf '%s %s %s\n' "$key" "$sha" "$at"
+}
 # THE WALL-TIME BOUND (feature 469 T09; HOOKS_SUITE_TIMEOUT_S, a GUESS knob: 1200 s): test-sync-with-main.sh hung 77 minutes in
 # the correctness tier's check-554 (2026-12-01 17:24-18:41Z), a fixture's git push blocked in git-receive-pack, and held the tier and
 # main until the session killed it. A suite past the bound is failed, its name and "timed out after N s" in its log, and its whole
@@ -147,6 +172,7 @@ case ${1:-} in
   [ "$#" -gt 0 ] || exit 1
   for s in "$@"; do shard_k "$s" && [ "$(cat "$WORK/$GUARD.$SK.rc" 2>/dev/null)" = ok ] || exit 1; done
   stamp_key "$GITDIR" "$GUARD" "$SHA" "$@" || exit 1
+  mark_attempt "$GITDIR" "$GUARD" "$SHA"
   if [ -n "${HOOKS_SHIM:-}" ]; then
     for s in "$@"; do shard_k "$s" && cat "$WORK/$GUARD.$SK.reads" 2>/dev/null; done > "$WORK/$GUARD.reads"
     "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../scripts/hooks/l7r-guard.sh" trace stamp "$GITDIR" "$GUARD" "$SHA" "$(stamp_keep)" "$WORK/$GUARD.reads" "$HOOKS_ROOT" >/dev/null 2>&1
@@ -155,6 +181,8 @@ case ${1:-} in
 --sweep) sweep_gone; [ -z "${2:-}" ] || bound_failed "$2"; exit 0 ;;
 --keep) keep_failed "${2:?gitdir}" "${3:?job}" "${4:?log}"; exit $? ;;
 --bound) suite_bound; echo; exit 0 ;;
+--mark) g=${2:?gitdir}; while read -r b k _; do [ -n "${k:-}" ] && mark_attempt "$g" "$b" "$k"; done; exit 0 ;;
+--across) across_of "${2:?gitdir}" "${3:?guard}"; exit $? ;;
 esac
 SWEPT=""; if [ "${1:-}" = --swept ]; then SWEPT=1; shift; fi
 
@@ -269,7 +297,7 @@ if [ "$rc" -eq 0 ]; then
   # a rendering a kept key (451 T304), the oldest past the bound removed
   ls -t -- "$R/$ID@"*.jsonl | awk -v n="$(stamp_keep)" 'NR > n' | while IFS= read -r f; do rm -f "$f"; done
   # a shard stamps nothing: its suite is stamped by --close once every shard is green
-  [ -n "$K" ] || stamp_key "$GITDIR" "$GUARD" "$SHA"
+  [ -n "$K" ] || { stamp_key "$GITDIR" "$GUARD" "$SHA"; mark_attempt "$GITDIR" "$GUARD" "$SHA"; }
   [ -z "$K" ] && [ -n "${HOOKS_SHIM:-}" ] && "$HERE/../../scripts/hooks/l7r-guard.sh" trace stamp "$GITDIR" "$GUARD" "$SHA" "$(stamp_keep)" "$WORK/$ID.reads" "$HOOKS_ROOT" >/dev/null 2>&1
   printf 'ok' > "$WORK/$ID.rc"
 else
