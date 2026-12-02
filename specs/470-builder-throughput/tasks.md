@@ -54,3 +54,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T58 463 T119's restore.rs lint reds on staging 5d79909889 (found by 470 T55, BUILDER_LINT=1 make builder-checks CRATE=rust/gate/crates/task, 2026-12-02): rust/gate/crates/task/src/builder_tree/layout/cutover/restore.rs 268 many_single_char_names, 291 single_match_else, 376 format_collect, 400 too_many_lines, 553/554 similar_names, and restore/tests.rs:60 too_many_lines - the task crate's only lint red after 470 T55
       research: rendering
+- [ ] T59 the coordinating session's context grows past 400k-590k tokens re-read on every call (2026-12-02: cache reads 87-93% of its input-equivalent cost; reviewer notes' fiftieth entry): a handover at a context threshold - make coordinator-handover writes the state a fresh session needs (open owed items, builders in flight with their briefs, lane batches and repairs, the GM's standing directions) and the session restarts from it; the threshold a GUESS knob (start 200k), measured by cost per closed task before and after
+      research: rendering
