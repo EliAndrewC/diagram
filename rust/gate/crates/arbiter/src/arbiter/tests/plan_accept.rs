@@ -86,7 +86,8 @@ fn a_batch_s_plan_accept_stands_as_that_review_s_verdict() {
         said.stdout
     );
     assert!(
-        said.stdout.contains("has no section in plan.md"),
+        said.stdout
+            .contains("has its section archived to plan-done.md, none in plan.md"),
         "{}",
         said.stdout
     );

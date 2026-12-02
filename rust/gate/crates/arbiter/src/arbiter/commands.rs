@@ -68,8 +68,10 @@ fn accepted_line(got: &crate::plan::Accepted) -> String {
         let blank = got.unwritten.join(" and ");
         return format!("arbiter-ruled: no verdict recorded - {blank}'s section is still the `make task-add` template, which decides nothing; it owes its first plan review once written (451 T462)\n");
     }
+    // only an archived section reaches here: the filing refuses a trigger naming a task of no feature or of another (451 T179,
+    // `home::named`), so "or not this feature's" was a case no ruling meets (474 T01)
     if got.tasks.is_empty() {
-        return "arbiter-ruled: 0 plan block(s) recorded CLEAR - the task the question names has no section in plan.md (archived to plan-done.md, or not this feature's), so nothing is the accept's to record\n".to_owned();
+        return "arbiter-ruled: 0 plan block(s) recorded CLEAR - the task the question names has its section archived to plan-done.md, none in plan.md, so nothing is the accept's to record\n".to_owned();
     }
     let tasks = got.tasks.join(" and ");
     format!("arbiter-ruled: {n} plan block(s) of {tasks}'s section recorded CLEAR{listed}; and {tasks}'s task verdict CLEAR, declared round-arbiter - the accept is {tasks}'s plan-review verdict, the one the tick, the push and `plan decided` read\n")

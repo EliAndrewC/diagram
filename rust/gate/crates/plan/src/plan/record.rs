@@ -499,7 +499,7 @@ pub struct Accepted {
 
 /// The tasks a plan round's question names (feature 451 T92), read from its trigger alone and never from its prose (T33's ask names T49
 /// to T51, filed, not asked about): a round trigger's `#<task>`, the task whose rounds the review-round guard counts
-/// (`review_round_hooks`), or the task ids of an ask's subject (`ask:451-T79-third-plan-round`, `ask:427-plan-T07-T11`).
+/// (`review_round_hooks`), or the task ids of an ask's subject (`ask:451-T79-third-plan-round`; `ask:427-plan-T07-T11`, T07 to T11).
 fn named_tasks(trigger: &str) -> Vec<String> {
     let words = trigger
         .strip_prefix("round:spec-fidelity|plan:")
@@ -516,16 +516,48 @@ fn named_tasks(trigger: &str) -> Vec<String> {
 /// The task ids `words` name, in either case and each once, written as tasks.md writes them: "t383" is T383 (feature 451 T179). WHY:
 /// `ask:449-t383-plan-round3`'s accept read no task in "t383" and was read as the whole plan's, marking 39 other tasks' blocks CLEAR and
 /// dropping 264 archived rows of 449's plan-review.json (observed 2026-11-23, the round arbiter's fix). The ask's filing reads it too.
+/// A range, two plain ids joined by one hyphen (`T07-T11`), names every task from the first to the last, each padded as the first is
+/// (474 T01: `ask:427-plan-T07-T11` was read as T07 and T11 alone, found by 451 T92's builder, 2026-11-21); one of more than
+/// [`RANGE_MAX`] tasks, or running backward, is read as its two ends.
 #[must_use]
 pub fn task_ids(words: &str) -> Vec<String> {
     let mut named: Vec<String> = Vec::new();
-    for id in ANY_CASE_ID.find_iter(words).map_while(Result::ok) {
-        let id = format!("T{}", id.as_str()[1..].to_ascii_lowercase());
+    let mut push = |id: String| {
         if !named.contains(&id) {
             named.push(id);
         }
+    };
+    let mut last: Option<(usize, &str)> = None;
+    for m in ANY_CASE_ID.find_iter(words).map_while(Result::ok) {
+        let digits = &m.as_str()[1..];
+        if let Some((_, lo)) = last.filter(|(end, _)| &words[*end..m.start()] == "-") {
+            for id in range_between(lo, digits) {
+                push(id);
+            }
+        }
+        push(format!("T{}", digits.to_ascii_lowercase()));
+        last = digits
+            .bytes()
+            .all(|b| b.is_ascii_digit())
+            .then_some((m.end(), digits));
     }
     named
+}
+
+/// The most tasks a range names (474 T01): a wider one is likelier a typo than a question.
+const RANGE_MAX: u32 = 100;
+
+/// The ids strictly between the plain ids `lo` and `hi`, padded as `lo` is, or none where `hi` is no plain id past `lo` within reach.
+fn range_between(lo: &str, hi: &str) -> Vec<String> {
+    let (Ok(a), Ok(b)) = (lo.parse::<u32>(), hi.parse::<u32>()) else {
+        return Vec::new();
+    };
+    if b <= a || b - a > RANGE_MAX {
+        return Vec::new();
+    }
+    ((a + 1)..b)
+        .map(|n| format!("T{n:0w$}", w = lo.len()))
+        .collect()
 }
 
 static ANY_CASE_ID: std::sync::LazyLock<fancy_regex::Regex> =

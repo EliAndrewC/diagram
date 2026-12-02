@@ -286,3 +286,37 @@ fn a_task_only_a_heading_names_is_read_as_its_section_and_a_second_accept_keeps_
     assert_eq!(entry["decisions"][0]["id"], again);
     assert_eq!(entry["accepted_over"]["declared"], "spec-fidelity");
 }
+
+#[test]
+fn a_range_of_tasks_is_every_task_in_it() {
+    // RED FIRST (474 T01, found by 451 T92's builder 2026-11-21): `ask:427-plan-T07-T11` was read as T07 and T11 alone, so its accept
+    // left T08 to T10's sections owed. A range `T<a>-T<b>` names every task from a to b.
+    assert_eq!(
+        super::super::task_ids("427-plan-T07-T11"),
+        ["T07", "T08", "T09", "T10", "T11"]
+    );
+    assert_eq!(
+        super::super::task_ids("t9-t11-and-T10"),
+        ["T9", "T10", "T11"]
+    );
+    // backward, past RANGE_MAX or ending on a lettered id: its two ends alone
+    assert_eq!(super::super::task_ids("T11-T07"), ["T11", "T07"]);
+    assert_eq!(super::super::task_ids("T1-T500"), ["T1", "T500"]);
+    assert_eq!(super::super::task_ids("T07-T09a"), ["T07", "T09a"]);
+    assert_eq!(super::super::task_ids("T07a-T09"), ["T07a", "T09"]);
+    let plan =
+        "# plan\n\n## T01 a\n\n- a\n\n## T02 b\n\n- b\n\n## T03 c\n\n- c\n\n## T04 d\n\n- d\n";
+    let dir = feature(Some(plan), None);
+    let trigger = "ask:243-plan-T01-T03";
+    std::fs::write(
+        dir.join("arbiter.jsonl"),
+        format!(
+            "{}\n",
+            json!({"trigger": trigger, "ruling": "accept", "review": "plan"})
+        ),
+    )
+    .unwrap();
+    let got = arbiter_accept(&dir, trigger, None).unwrap();
+    assert_eq!(got.tasks, ["T01", "T02", "T03"]);
+    assert_eq!(got.blocks, ["## T01 a", "## T02 b", "## T03 c"]);
+}
