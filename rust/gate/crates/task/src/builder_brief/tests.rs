@@ -227,7 +227,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
         // 451 T502: the block names the plan read (T501), so a builder takes it without opening the rules file
         "Read plan sections by `make plan-section T=T01` only, never grep, sed or Read plan.md or plan-done.md.\n".to_owned(),
         "STOP POINT (fix): the work as SHAPE says - red-first for a bug or behavior, the old code's failing counts reported - then the plan section, `make decide`, the plan review (`make plan-delta F=9001`) and `make claims-triage`; you dispatch no claims-triage or impl-drift agent.\n".to_owned(),
-        "CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"` and a changed guard's suite; closing-checks, static, hooks-test and coverage are the landing tier's (a batch gate's coverage repair: `make crate-checks`). Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.\n".to_owned(),
+        "CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's (a batch gate's coverage repair: `make crate-checks`). Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.\n".to_owned(),
         format!("{SHAPE}Make no advisor (consult) call.\n"),
         "FILE what you find and leave: `make task-add F=9001 TITLE=\"<title, paths, figures>\"`.\n".to_owned(),
         // 464 T104: the full report to a file, the final message its three-line headline
@@ -274,7 +274,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     assert!(closing.stdout.contains(hand_in), "{}", closing.stdout);
     // TWO TIERS (451 T308): the closing half runs the first tier like every kind, and no coverage - the second tier's alone
     // ...its exception, a batch gate's coverage repair, a fix's alone (461 T44)
-    assert!(closing.stdout.contains("CHECKS, first tier only: `make builder-checks CRATE=\"rust/guard\"` and a changed guard's suite; closing-checks, static, hooks-test and coverage are the landing tier's. Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.\n"), "{}", closing.stdout);
+    assert!(closing.stdout.contains("CHECKS, first tier only: `make builder-checks CRATE=\"rust/guard\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's. Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.\n"), "{}", closing.stdout);
     let was = ["real coverage", "(tests, lint, format, coverage)"];
     assert!(!was.iter().any(|w| closing.stdout.contains(w)));
     // a measurement changes no source and is told of no test; its section reviewed before it hands in, as the tick asks (461 T75)

@@ -131,5 +131,37 @@ out=$(mk "$B" hooks-test)
 check "no fresh guard: the run stops on the build's first error" 'case $out in *"hooks-test: the guard does not build - error: linking with \`cc\` failed: exit status: 1"*) true ;; *) echo "$out"; false ;; esac'
 check "... and runs no suite" '[ "$(runs "$B" state-sync)" = "$s0" ]'
 
+# feature 470 T09: ONE GUARD'S SUITE, ITS WORDINGS JUDGED ALONE - the first tier's message check. Only `make hooks-test` filled the
+# store, a run the first tier forbids, so a builder's changed wording met its review at the landing tier (467 T21, T22, T32, T51 on
+# 2026-12-01). `make guard-messages SUITE=<guard>` runs that suite through hookrun.sh into the tree's store and judges its wordings
+# alone: a stale or another guard's rendering in the store is not this builder's. A (the main tree; B's launcher was broken above).
+suite "$A" fx-hooks "a wording only the one suite run renders"
+printf '{"guard":"state-sync","event":"PreToolUse","kind":"refuse","text":"an unreviewed wording another guard left in the store"}\n' > "$A/.git/hooks-test/messages/state-sync.sh.jsonl"
+f0=$(runs "$A" fx-hooks); s0=$(runs "$A" state-sync)
+out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
+check "SUITE= runs that guard's suite once, and no other" '[ "$(runs "$A" fx-hooks)" = $((f0 + 1)) ] && [ "$(runs "$A" state-sync)" = "$s0" ]'
+check "... its new wording is owed, and the run says so by its exit" '[ "$(owed "$out" fx-hooks)" = 1 ] && [ "$rc" != 0 ] && case $out in *"| a wording only the one suite run renders"*) true ;; *) false ;; esac'
+check "... and names the suite's own bundle" 'case $out in *"make guard-messages SUITE=fx-hooks BUNDLE=1"*) true ;; *) echo "$out"; false ;; esac'
+check "... in the tree's store, where a verdict is recorded from" 'grep -q "a wording only the one suite run renders" "$A/.git/hooks-test/messages/fx-hooks.sh.jsonl"'
+check "... judged alone: another guard's stored wording is not its" '[ "$(owed "$out" state-sync)" = 0 ]'
+k=$(printf '%s\n' "$out" | sed -n 's/^GUARD MESSAGE .*, key \([0-9a-f]\{16\}\),.*/\1/p' | head -1)
+mk "$A" guard-messages KEY="$k" VERDICT=PASS BY=fixture > /dev/null
+out=$(mk "$A" guard-messages SUITE=test-fx-hooks.sh); rc=$?
+check "reviewed, the suite's run is green (its file name taken as well as its guard's)" '[ "$rc" = 0 ] && case $out in *"1 wordings, each reviewed"*) true ;; *) echo "$out"; false ;; esac'
+f1=$(runs "$A" fx-hooks); mk "$A" hooks-test > /dev/null
+check "... and stamped at its real key: the full run skips it" '[ "$(runs "$A" fx-hooks)" = "$f1" ]'
+# a split suite: every shard runs, each shard's wording judged
+stub "$A/scripts/hooks/sx-hooks.sh"; suite "$A" sx-hooks.1 "the wording of the first shard"; suite "$A" sx-hooks.2 "the wording of the second shard"
+out=$(mk "$A" guard-messages SUITE=sx-hooks.sh)
+check "a split suite's every shard runs and is judged" '[ "$(runs "$A" sx-hooks.1)" = 1 ] && [ "$(runs "$A" sx-hooks.2)" = 1 ] && [ "$(printf "%s\n" "$out" | grep -c "NOT REVIEWED: sx-hooks\.[12] ")" = 2 ]'
+stub "$A/scripts/hooks/nr-hooks.sh"; suite "$A" nr-hooks "a wording never run here"
+out=$(mk "$A" guard-messages SUITE=nr-hooks BUNDLE=1); rc=$?
+check "a bundle of a suite not yet run here is refused with the run to make first" '[ "$rc" != 0 ] && [ "$(runs "$A" nr-hooks)" = 0 ] && case $out in *"fix: make guard-messages SUITE=nr-hooks (BUNDLE=1 after it)"*) true ;; *) echo "$out"; false ;; esac'
+out=$(mk "$A" guard-messages SUITE=no-such-hooks); rc=$?
+check "a guard with no suite is refused with its fix" '[ "$rc" != 0 ] && case $out in *"no tests/hooks/test-no-such-hooks.sh"*"fix:"*) true ;; *) echo "$out"; false ;; esac'
+printf '#!/bin/sh\necho "case 3: FAILED"\nexit 1\n' > "$A/tests/hooks/test-fx-hooks.sh"
+out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
+check "a red suite fails the run with its log, nothing judged" '[ "$rc" != 0 ] && case $out in *"case 3: FAILED"*) true ;; *) echo "$out"; false ;; esac'
+
 echo "parts.3: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

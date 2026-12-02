@@ -666,3 +666,47 @@ fn a_stored_head_masks_a_relative_path_and_its_key_does_not_move() {
     };
     assert_eq!(cut(&now), cut(&old));
 }
+
+/// 470 T09: `make guard-messages SUITE=<guard>` judges one suite's renderings alone, so the worst cases rendered beside them are
+/// that guard's only (`--only=<guard>`): another guard's unreviewed worst case - discard's of 467 T05 on 2026-12-01 - is not the
+/// builder's who changed this one. Without the flag every worst case is held, as before.
+#[test]
+fn a_check_of_one_guard_holds_that_guard_s_worst_cases_alone() {
+    let d = TempDir::new("messages-only");
+    assert!(std::process::Command::new("git")
+        .arg("-C")
+        .arg(&*d)
+        .args(["init", "-q"])
+        .status()
+        .unwrap()
+        .success());
+    std::fs::create_dir_all(d.join("dev")).unwrap();
+    let (c, r) = (d.join("c"), d.join("dev/guard-messages.tsv"));
+    put(
+        &c,
+        "fx-hooks.sh.jsonl",
+        &[("fx-hooks", "refuse", "the wording of fx".to_owned())],
+    );
+    let (c, r) = (
+        c.to_string_lossy().into_owned(),
+        r.to_string_lossy().into_owned(),
+    );
+    let all = run(&["check", &c, &r]);
+    assert!(all.stderr.contains("discard-hooks"), "{}", all.stderr);
+    let one = run(&["check", &c, &r, "--only=fx-hooks"]);
+    assert_eq!(one.code, 1);
+    assert!(
+        one.stderr.contains("1 of 1 wordings") && !one.stderr.contains("discard-hooks"),
+        "{}",
+        one.stderr
+    );
+    let held = run(&["check", &c, &r, "--only=discard-hooks"]);
+    assert!(
+        held.stderr.contains("discard-hooks refuse"),
+        "{}",
+        held.stderr
+    );
+    let b = d.join("bundle.md").to_string_lossy().into_owned();
+    let owed = run(&["owed", &c, &r, &b, "--only=fx-hooks"]);
+    assert!(owed.stdout.contains("1 unit(s)"), "{}", owed.stdout);
+}

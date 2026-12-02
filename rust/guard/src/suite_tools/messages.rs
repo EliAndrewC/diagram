@@ -11,6 +11,7 @@
 //! ```text
 //! l7r-guard messages check <corpus dir> <record>            exit 1 naming each message unreviewed or over its budget, with the fix
 //! l7r-guard messages owed <corpus dir> <record> <bundle>    the unreviewed messages, one unit each, written for message-check
+//!                                         (check and owed take `--only=<guard>` last: that guard's worst cases alone, 470 T09)
 //! l7r-guard messages verdict <corpus dir> <record> <key> <PASS|FAIL|BREVITY:<failed key>> <by> [<over>]   a review's verdict by its key
 //!                                         (BREVITY:<failed key>: a second review failing on brevity alone, <failed key> the failed wording
 //!                                         this text replaced - the text stands, 451 T177)
@@ -424,12 +425,24 @@ pub fn cli(args: &[String]) -> Reply {
         ["store" | "gather", ..] => return usage(),
         _ => {}
     }
+    // 470 T09: `--only=<guard>` last, on check and owed - one suite's renderings judged alone (`make guard-messages SUITE=`), the
+    // worst cases held beside them that guard's only, so another guard's unreviewed one is not the builder's who ran this suite
+    let (a, only) = match a.split_last() {
+        Some((last, rest)) if matches!(a.first(), Some(&("check" | "owed"))) => last
+            .strip_prefix("--only=")
+            .map_or((a.clone(), None), |g| (rest.to_vec(), Some(g))),
+        _ => (a.clone(), None),
+    };
     let (Some(verb), Some(dir), Some(path)) = (a.first(), a.get(1), a.get(2)) else {
         return usage();
     };
     let path = Path::new(path);
     let mut found = corpus(Path::new(dir));
-    found.extend(worst_cases(path));
+    found.extend(
+        worst_cases(path)
+            .into_iter()
+            .filter(|(_, m)| only.is_none_or(|g| m.guard == g)),
+    );
     let mut rows = record(path);
     match (*verb, &a[3..]) {
         ("check", []) => check(&found, &rows),

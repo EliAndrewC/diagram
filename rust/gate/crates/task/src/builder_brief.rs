@@ -580,7 +580,7 @@ fn block(
     // long run is waited on in 170 s blocks repeated, as builder_stop_hooks's background rule (464 T83) tells a held builder
     let wait =
         " Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.";
-    let first_tier = format!("CHECKS, first tier only: `{lint}make builder-checks CRATE=\"{crates}\"` and a changed guard's suite; closing-checks, static, hooks-test and coverage are the landing tier's{repair}.{wait}");
+    let first_tier = format!("CHECKS, first tier only: `{lint}make builder-checks CRATE=\"{crates}\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's{repair}.{wait}");
     let (stop, checks) = match a.kind {
         // 461 T75: the tick at the landing asks every task's section, a measurement's too (462 T278's batch stopped there on its stub,
         // 2026-11-28), so the measurement writes it and has it reviewed, as 461 T10's builder did - one rule for every kind's landing

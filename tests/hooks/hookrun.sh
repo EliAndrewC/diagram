@@ -11,6 +11,8 @@
 #        hookrun.sh --bound                                              the seconds a suite may run (HOOKS_SUITE_TIMEOUT_S, validated)
 #        hookrun.sh --mark <gitdir>                                      mark each `<guard> <key>` line of stdin green at L7R_LANE_ATTEMPT
 #        hookrun.sh --across <gitdir> <guard>                            the key, sha and red attempt a fix-up's attempt stands on (exit 1: none)
+#        hookrun.sh --suite <gitdir> <tree store> <guard>                run one guard's suite (every shard) into the tree's store, stamped
+#        hookrun.sh --stored <tree store> <guard> <out-dir>              copy that guard's stored renderings into <out-dir> (exit 2: none)
 #
 # WHY THIS EXISTS: `hooks-test` ran its 21 suites one after another - 94 s, against 17 s for the
 # entire 2,286-test Python suite, which pytest runs in parallel. When a shared helper changes, the
@@ -137,6 +139,9 @@ kill_tree() { # <pid>: TERM the tree, then KILL what outlives the grace, found a
 }
 shard_k() { SK=${1%.sh}; SK=${SK##*.}; case $SK in '' | *[!0-9]*) return 1 ;; esac; }
 shards_of() { local f; local -a by=(); for f in "$1/${2%.sh}".*.sh; do [ -f "$f" ] && shard_k "$f" && by[10#$SK]=${f##*/}; done; SH="${by[*]}"; }
+# a guard as `make guard-messages SUITE=` names it - `static-runs-hooks`, `static-runs-hooks.sh` or `test-static-runs-hooks.sh`, a
+# path before any - as the guard's file name B and its suite's T
+one_names() { local n=${1##*/}; n=${n#test-}; n=${n%.sh}; B=$n.sh; T=test-$n.sh; }
 case ${1:-} in
 --jobs)
   # one line a suite: `<suite> <job>...`, the suite alone where it has no job; a suite beside its shards is `<suite> !`
@@ -183,6 +188,48 @@ case ${1:-} in
 --bound) suite_bound; echo; exit 0 ;;
 --mark) g=${2:?gitdir}; while read -r b k _; do [ -n "${k:-}" ] && mark_attempt "$g" "$b" "$k"; done; exit 0 ;;
 --across) across_of "${2:?gitdir}" "${3:?guard}"; exit $? ;;
+--suite)
+  # ONE GUARD'S SUITE INTO THE TREE'S STORE (feature 470 T09): only `make hooks-test` filled the store, a run a pool builder's first
+  # tier forbids, so a builder's changed wording met its message-check at the landing tier (467 T21, T22, T32, T51, 2026-12-01: the
+  # session reviewed 23 and 15 keys while hooks-test stayed red on staging). Each job runs as the full run's does, at the key the full
+  # run computes (`deps --keys`, a split suite's hashed with its shards'), so a green suite is stamped there and the full run skips it.
+  GITDIR=${2:?gitdir}; HOOKS_MESSAGES=${3:?tree store}; export HOOKS_MESSAGES; one_names "${4:?guard}"
+  # make exports its command line's SUITE= (and BUNDLE=) to the recipe: a suite that runs `make guard-messages` in a fixture
+  # (test-parts.3.sh) took its SUITE branch and failed 2 cases, as HOOKS_OWN did there (464 T116)
+  unset SUITE BUNDLE
+  ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; G="$ROOT/scripts/hooks/l7r-guard.sh"
+  jobs=$("$0" --jobs "$ROOT/tests/hooks" "$T" | awk '{ $1 = ""; print substr($0, 2) }')
+  case $jobs in
+  '') printf 'guard-messages: no tests/hooks/%s, nor its shards tests/hooks/%s.<k>.sh\n  fix: SUITE=<a guard on the roster, as scripts/hooks/<name>-hooks.sh names it, e.g. SUITE=static-runs-hooks>\n' "$T" "${T%.sh}" >&2; exit 1 ;;
+  '!') exit 1 ;;
+  esac
+  W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+  # the guard built first, outside any hook's 45 s, as the full run builds it (451 T449)
+  gfresh=$(L7R_GUARD_BUILD_SECS=600 L7R_GUARD_PRINT_FRESH=1 "$G" 2> "$W/guard-fresh" < /dev/null) || { printf 'guard-messages: the guard does not build - %s\n' "$(head -1 "$W/guard-fresh")" >&2; exit 1; }
+  export L7R_GUARD_FRESH=$gfresh
+  keys=$("$G" deps --keys "$B" $([ "$jobs" = "$T" ] || echo "$jobs"))
+  sha=$(printf '%s\n' "$keys" | awk -v b="$B" '$1 == b { print $2 }'); [ -n "$sha" ] || sha=unkeyed-$RANDOM
+  if [ "$jobs" != "$T" ]; then sha=$( { echo "$sha"; for j in $jobs; do printf '%s\n' "$keys" | awk -v b="$j" '$1 == b { print $2 }'; done; } | sha256sum | cut -c1-16); fi
+  for j in $jobs; do "$0" "$W" "$GITDIR" "$B" "$j" "$sha"; done
+  [ "$jobs" = "$T" ] || "$0" --close "$W" "$GITDIR" "$B" "$sha" $jobs
+  red=""
+  for rc in "$W"/*.rc; do
+    [ "$(cat "$rc")" = ok ] && continue
+    id=$(basename "$rc" .rc); red=1
+    printf 'HOOK TESTS FAILED: %s%s\n' "$id" "$(f=$(cat "$W/$id.kept" 2>/dev/null) && printf ' (whole log kept: %s/%s)' "$GITDIR" "$f")"; sed 's/^/  /' "$W/$id.log"
+  done
+  [ -z "$red" ] || { printf 'guard-messages: %s is red, so none of its wordings is judged - fix the suite first\n' "$T"; exit 1; }
+  printf 'guard-messages: %s green (%s s)\n' "$T" "$(awk '{ s += $1 } END { printf "%.1f", s }' "$W"/*.s)"
+  exit 0 ;;
+--stored)
+  # that guard's renderings in the store, copied into <out> for `l7r-guard messages check|owed` to judge alone: a stale rendering of
+  # another guard left in a reused pool tree's store is not this builder's (feature 470 T09)
+  S=${2:?tree store}; O=${4:?out dir}; one_names "${3:?guard}"
+  mkdir -p "$O"; for f in "$S/$B.jsonl" "$S/$B".[0-9]*.jsonl; do [ -f "$f" ] && cp "$f" "$O/"; done
+  [ -n "$(cat "$O"/*.jsonl 2>/dev/null | grep -v '^$')" ] && exit 0
+  ls "$O"/*.jsonl > /dev/null 2>&1 || { printf 'guard-messages: %s has not run green in this tree, so its store holds nothing of it\n  fix: make guard-messages SUITE=%s (BUNDLE=1 after it)\n' "$T" "${B%.sh}" >&2; exit 1; }
+  printf 'guard-messages: %s renders no message in this tree'"'"'s store - a wording no case of it renders is owed no review, so give a new or changed one a case that renders it\n' "$T"
+  exit 2 ;;
 esac
 SWEPT=""; if [ "${1:-}" = --swept ]; then SWEPT=1; shift; fi
 

@@ -463,9 +463,16 @@ hooks-test:     ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each
 	ran=$$(for s in "$$work"/*.s; do [ -f "$$s" ] && printf '%s %s\n' "$$(cat "$$s")" "$$(basename "$$s" .s)"; done | sort -rn | awk '{printf "%s%s %ss", (NR>1?", ":""), $$2, $$1}'); \
 	[ -z "$$ran" ] || printf 'hooks-test: ran %s\n' "$$ran"
 
-guard-messages: ## [tests] the guard messages the suites rendered that owe a review or a cut (451 T170); BUNDLE=1 writes message-check's units; KEY= VERDICT=PASS|FAIL BY="<agent id>" [OVER="<why>"] records a verdict, VERDICT=BASELINE BY="<its measured characters a session>" leaves a newly rendered wording unreviewed under T177's break-even (451 T174); REHEAD=1 writes every stored head again with its paths masked, no other column moved   [BUNDLE=1] [KEY= VERDICT= BY= OVER=] [REHEAD=1]
+guard-messages: ## [tests] the guard messages the suites rendered that owe a review or a cut (451 T170); BUNDLE=1 writes message-check's units; KEY= VERDICT=PASS|FAIL BY="<agent id>" [OVER="<why>"] records a verdict, VERDICT=BASELINE BY="<its measured characters a session>" leaves a newly rendered wording unreviewed under T177's break-even (451 T174); REHEAD=1 writes every stored head again with its paths masked, no other column moved; SUITE=<guard> runs that one guard's suite into the tree's store and judges its wordings alone - a builder's first tier (470 T09) - and with BUNDLE=1 bundles them without a run   [BUNDLE=1] [KEY= VERDICT= BY= OVER=] [REHEAD=1] [SUITE=<guard>]
 	@root=$$(git rev-parse --show-toplevel); g="$$root/scripts/hooks/l7r-guard.sh"; c=$$("$$g" messages store "$$root") || exit 1; r="$$root/dev/guard-messages.tsv"; \
-	if [ -n "$$KEY" ]; then "$$g" messages verdict "$$c" "$$r" "$$KEY" "$(VERDICT)" "$$BY" $${OVER:+"$$OVER"}; \
+	: "ONE GUARD'S SUITE, ITS WORDINGS JUDGED ALONE (470 T09): only make hooks-test filled the store, a run the first tier forbids, so a builder's changed wording met its review at the landing tier (467 T21, T22, T32, T51 on 2026-12-01); a wording no case renders is owed nothing, so a new one gets a case"; \
+	if [ -n "$(SUITE)" ] && [ -z "$$KEY" ] && [ -z "$(REHEAD)" ]; then h="$$root/tests/hooks/hookrun.sh"; one=$$(mktemp -d); trap 'rm -rf "$$one"' EXIT; \
+	  [ -n "$(BUNDLE)" ] || "$$h" --suite "$$(git rev-parse --path-format=absolute --git-common-dir)" "$$c" "$(SUITE)" || exit 1; \
+	  "$$h" --stored "$$c" "$(SUITE)" "$$one"; s=$$?; [ "$$s" = 2 ] && exit 0; [ "$$s" = 0 ] || exit 1; \
+	  o=$(SUITE); o=$${o##*/}; o=$${o#test-}; o=--only=$${o%.sh}; \
+	  if [ -n "$(BUNDLE)" ]; then mkdir -p /tmp/l7r-check/guard-messages && "$$g" messages owed "$$one" "$$r" /tmp/l7r-check/guard-messages/MANIFEST.md "$$o"; \
+	  else "$$g" messages check "$$one" "$$r" "$$o" || { printf '  its bundle alone: make guard-messages SUITE=$(SUITE) BUNDLE=1\n' >&2; exit 1; }; fi; \
+	elif [ -n "$$KEY" ]; then "$$g" messages verdict "$$c" "$$r" "$$KEY" "$(VERDICT)" "$$BY" $${OVER:+"$$OVER"}; \
 	elif [ -n "$(BUNDLE)" ]; then mkdir -p /tmp/l7r-check/guard-messages && "$$g" messages owed "$$c" "$$r" /tmp/l7r-check/guard-messages/MANIFEST.md; \
 	elif [ -n "$(REHEAD)" ]; then "$$g" messages rehead "$$c" "$$r"; \
 	else "$$g" messages check "$$c" "$$r"; fi

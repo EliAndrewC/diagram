@@ -109,6 +109,16 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   In the session clone the
   check of a repair is the batch gate itself: the order notice at `make decide` says the lane runs the staged batch there (`make lane-start`),
   and says nothing while a landing runs (451 T308).
+- A CHANGED GUARD'S MESSAGES ARE CHECKED IN THE FIRST TIER (470 T09): `make guard-messages SUITE=<guard>` runs that guard's suite
+  (every shard) through `tests/hooks/hookrun.sh` into the tree's store, stamped at the key the full run computes, and judges its
+  wordings alone - with that guard's list-growing worst cases (`suite_tools/messages/worst.rs`, `--only=`), no other guard's; red on a
+  new or changed wording, `make guard-messages SUITE=<guard> BUNDLE=1` bundles it for one `message-check` dispatch and
+  `make guard-messages KEY= VERDICT= BY=` records the verdict in the builder's own commit. WHY: only `make hooks-test` filled the
+  store, a run this tier forbids, so on 2026-12-01 467 T21, T22, T32 and T51's changed messages were reviewed by the session later,
+  in rounds of 23 and 15 keys, while `make hooks-test` stayed red on staging. A WORDING NO CASE RENDERS is owed nothing - the store
+  holds only what a suite rendered (451 T308's order notice, pinned by its crate's tests alone) - so a builder that adds or changes a
+  message gives it a suite case that renders it; the rule was chosen over a census of `protocol::keep` call sites against the store,
+  which would be a new check of its own (a guard's text is built from parts no call site shows whole).
 - A builder ENDS at its report and is not kept for follow-up (the GM 2026-11-26): what a successor needs is in its plan
   section, its commit and its report, and a later fix - a gate failure, even a design that proved wrong - goes to a fresh
   agent briefed from those. A message to a builder is for a question it asked before it reported. THE ONE EXCEPTION is the
