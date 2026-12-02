@@ -111,13 +111,36 @@ pub(crate) fn apply(root: &Path, sha: &str, stacked: bool) -> Result<Applied, St
         )));
     }
     let sha = out.trim().to_owned();
+    let (base, began) = (
+        git(root, &["rev-parse", "HEAD"])?.1.trim().to_owned(),
+        std::time::SystemTime::now(),
+    );
+    let owner = super::overlap::owner(root, &sha)?;
+    // the carry-over's line, its conflicted files by class (468 T42)
+    let logged = |applied: Applied, unmerged: &[String]| -> Result<Applied, String> {
+        let code = match &applied {
+            Applied::Verified { .. } => 0,
+            Applied::NotVerified { .. } => 1,
+            _ => 2,
+        };
+        super::overlap::carried(
+            root,
+            (Form::NoCommit, owner.as_ref()),
+            (&sha, &base),
+            unmerged,
+            code,
+            began,
+        )?;
+        Ok(applied)
+    };
     let (rc, out) = git(
         root,
         &["-c", NO_DRIVER, "-c", NO_UNION, "cherry-pick", "-n", &sha],
     )?;
     let mut kept = Vec::new();
+    let mut unmerged = Vec::new();
     if rc != 0 {
-        let unmerged = index_paths(root)?.0;
+        unmerged = index_paths(root)?.0;
         if unmerged.is_empty() {
             return Ok(Applied::Refused(format!(
                 "git cherry-pick -n said: {}",
@@ -125,7 +148,7 @@ pub(crate) fn apply(root: &Path, sha: &str, stacked: bool) -> Result<Applied, St
             )));
         }
         match resolve_all(root, &unmerged, &sha, Form::NoCommit)? {
-            Err(stops) => return Ok(Applied::Conflict(left(&unmerged, &stops))),
+            Err(stops) => return logged(Applied::Conflict(left(&unmerged, &stops)), &unmerged),
             Ok(paths) => kept = paths,
         }
     } else {
@@ -134,7 +157,7 @@ pub(crate) fn apply(root: &Path, sha: &str, stacked: bool) -> Result<Applied, St
     }
     // a task line the base already holds is not filed again (464 T134: a repair's re-apply of an ejected change)
     kept.extend(super::taken::again(root, &sha)?);
-    Ok(ended(verified(root, &sha, &kept)?, kept))
+    logged(ended(verified(root, &sha, &kept)?, kept), &unmerged)
 }
 
 /// Every path a stopped apply leaves unmerged, each with why: the rules resolve all of a pick's conflicts or none, so a path its rule

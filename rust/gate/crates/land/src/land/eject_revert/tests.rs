@@ -829,6 +829,10 @@ const LEDGER_READERS: &[(&str, &str)] = &[
         "the carry's row merge: rows as lines",
     ),
     (
+        "rust/gate/crates/land/src/land/carry/overlap.rs",
+        "a conflicted path's class (468 T42): its name only, no row read",
+    ),
+    (
         "rust/gate/crates/measure/src/preflight.rs",
         "the preflight's list of files a run reads",
     ),

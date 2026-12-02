@@ -109,7 +109,10 @@ impl Land {
                 why.push(strip(&out).to_owned());
             }
         }
-        for (file, (task, at)) in self.others_in_delta(d, tasks, &common)? {
+        let others = self.others_in_delta(d, tasks, &common)?;
+        // the landing's held files on the event log (468 T42)
+        super::carry::overlap::held(&self.root, (&name, tasks), &others);
+        for (file, (task, at)) in others {
             why.push(format!(
                 "{file} in the delta holds {task}'s edit of {at}, not theirs - land them together (make land F={number} T=\"{} {task}\")",
                 tasks.join(" ")

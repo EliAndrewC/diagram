@@ -694,6 +694,7 @@ fn the_arguments_are_checked() {
 mod files;
 mod held;
 mod no_commit;
+mod overlap;
 mod record;
 mod spec;
 mod union;

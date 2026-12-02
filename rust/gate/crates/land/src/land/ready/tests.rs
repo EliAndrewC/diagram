@@ -137,6 +137,27 @@ fn a_task_not_ready_stays_held_and_says_why() {
     );
     assert!(err.contains("src/t2.rs in the delta holds T2's edit of 2099-01-01T00:00:00Z, not theirs - land them together (make land F=449 T=\"T1 T2\")"), "{err}");
     has(&err, "src/t2b.rs in the delta holds T2's edit");
+    // the held files on the event log, each with the task and time of the edit that holds it (468 T42)
+    let held: Vec<serde_json::Value> = std::fs::read_to_string(&log)
+        .unwrap()
+        .lines()
+        .filter_map(|l| serde_json::from_str(l).ok())
+        .filter(|v: &serde_json::Value| v["src"] == "overlap")
+        .collect();
+    assert_eq!(held.len(), 1, "{held:?}");
+    assert_eq!(
+        (&held[0]["step"], &held[0]["task"], &held[0]["tasks"]),
+        (
+            &serde_json::json!("held"),
+            &serde_json::json!("T1"),
+            &serde_json::json!(["T1"])
+        )
+    );
+    assert_eq!(
+        held[0]["held"]["src/t2.rs"],
+        serde_json::json!({"task": "T2", "at": "2099-01-01T00:00:00Z"})
+    );
+    assert_eq!(held[0]["held"]["src/t2b.rs"]["task"], "T2");
     // no hold, no ruling: the push is told nothing
     let quiet = super::super::tests::fx("ready-quiet");
     started(&quiet, &["T1"]);

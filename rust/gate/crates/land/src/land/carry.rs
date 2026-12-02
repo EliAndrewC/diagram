@@ -76,6 +76,7 @@ mod added;
 pub(super) mod apply;
 mod boxes;
 pub(super) mod ledger;
+pub(super) mod overlap;
 pub(super) mod pull_tasks;
 mod records;
 mod sections;
@@ -801,9 +802,22 @@ fn carry(root: &Path, from: &Path, commit: &str, said: &mut Said) -> Result<i32,
         return Ok(0);
     }
     let before = git(root, &["rev-parse", "HEAD"])?.1.trim().to_owned();
+    let (began, owner) = (std::time::SystemTime::now(), overlap::owner(root, &sha)?);
+    // each carry-over's line, its conflicted files by class (468 T42, [`overlap`])
+    let logged = |code: i32, conflicted: &[String]| -> Result<i32, String> {
+        overlap::carried(
+            root,
+            (Form::Commit, owner.as_ref()),
+            (&sha, &before),
+            conflicted,
+            code,
+            began,
+        )?;
+        Ok(code)
+    };
     // a clean pick dropped of the task lines the base holds before it commits (464 T137); a conflict picked below, as it always was
     if let Some(kept) = taken::picked(root, &sha)? {
-        return end(root, &sha, &before, &kept, said);
+        return logged(end(root, &sha, &before, &kept, said)?, &[]);
     }
     let (rc, out) = git(
         root,
@@ -836,13 +850,14 @@ fn carry(root: &Path, from: &Path, commit: &str, said: &mut Said) -> Result<i32,
         }
         match resolve_all(root, &unmerged, &sha, Form::Commit)? {
             Err(stops) => {
-                return stopped(
+                let code = stopped(
                     said,
                     &format!(
                         "a conflict this command does not resolve, in {} - nothing was resolved",
                         stops.join(", ")
                     ),
-                )
+                )?;
+                return logged(code, &unmerged);
             }
             Ok(paths) => kept = paths,
         }
@@ -851,10 +866,12 @@ fn carry(root: &Path, from: &Path, commit: &str, said: &mut Said) -> Result<i32,
         let (rc, out) = git(root, &CONTINUE.split(' ').collect::<Vec<_>>())?;
         if rc != 0 && !skipped_empty(root)? {
             let why = lines(&out).join(" | ");
-            return stopped(said, &format!("its continue failed: {why}"));
+            let code = stopped(said, &format!("its continue failed: {why}"))?;
+            return logged(code, &unmerged);
         }
+        return logged(end(root, &sha, &before, &kept, said)?, &unmerged);
     }
-    end(root, &sha, &before, &kept, said)
+    logged(end(root, &sha, &before, &kept, said)?, &[])
 }
 
 /// THE END, verified, never assumed: nothing in progress, unmerged or staged, and the carried commit's non-spec files in HEAD.
