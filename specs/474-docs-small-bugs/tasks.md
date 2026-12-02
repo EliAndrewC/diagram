@@ -37,3 +37,5 @@ adds passages to 0140 and 0001. Every task's `research:` line is as it moved fro
       research: rendering
 - [ ] T43 [bugfix] rust/gate/crates/plan/src/plan/show.rs lint is red on staging (round arbiter on ask:tier-475-T02-stuck, 2026-12-02; check-668 and check-669 lint-changed): doc_markdown at line 8 and too_many_lines on show (102 of 100) - split show and mark the doc's code names, red first
       research: rendering
+- [ ] T44 [blocking] carry lane-92's fix-up r140 (483bb5ccf3, refs/l7r/done/474-T39) onto staging: lane-92 superseded mid-pass (2026-12-02); make carry conflicted in rust/gate/crates/task/src/builder_tree/layout/cutover/tests.rs (463 T119/T121 since changed it on staging - keep staging's side where both pass); r140 mended plan/show.rs (doc_markdown, too_many_lines - the arbiter's third red), slot.rs coverage, the plan and task crates' compile errors and f144-f146; run its lint and coverage to green; not mended: f147 (filed apart) and 470 T55's lint reds
+      research: rendering
