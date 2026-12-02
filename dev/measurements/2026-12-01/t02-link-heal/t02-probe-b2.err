@@ -1,0 +1,131 @@
+warning: function `dirty` is never used
+   --> guard/src/guards/discard_hooks.rs:135:15
+    |
+135 | pub(crate) fn dirty(cmd: &str, base: &str) -> Vec<String> {
+    |               ^^^^^
+    |
+    = note: `#[warn(dead_code)]` on by default
+
+error: linking with `cc` failed: exit status: 1
+  |
+  = note:  "cc" "-m64" "/tmp/rustcwwQSJc/symbols.o" "<257 object files omitted>" "-Wl,--as-needed" "-Wl,-Bstatic" "<sysroot>/lib/rustlib/x86_64-unknown-linux-gnu/lib/{libtest-*,libgetopts-*,libunicode_width-*,librustc_std_workspace_std-*}.rlib" "/home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/{libl7r_shared-8e75d4ec4c8a0b4e.rlib,libunicode_normalization-fcf394a2eca853b9.rlib,libtinyvec-a79c368843083522.rlib,libserde-bc7fc6e06f3a9862.rlib,libserde_json-e04b817816345870.rlib,libfoldhash-2dc6a969be0b1c60.rlib,libzmij-29354573ac811fb7.rlib,libitoa-4eae8820353b1234.rlib,libindexmap-3e47dca815fcaa12.rlib,libequivalent-54a0d6bfacc66941.rlib,libhashbrown-f8c30ae7a0aef9ba.rlib,libserde_core-317fa8661e3b04b8.rlib,libfancy_regex-8f220e4fbae40e3f.rlib,libbit_set-a3d4b508d5c69f08.rlib,libbit_vec-eb80ea2978140d18.rlib,libregex_automata-4bd3042570138037.rlib,libaho_corasick-e01fe24012256b1e.rlib,libmemchr-2cc5bb83a62fed30.rlib,libregex_syntax-4e0f7793de93fb4f.rlib}.rlib" "<sysroot>/lib/rustlib/x86_64-unknown-linux-gnu/lib/{libstd-*,libpanic_unwind-*,libobject-*,libmemchr-*,libaddr2line-*,libgimli-*,librustc_demangle-*,libstd_detect-*,libhashbrown-*,librustc_std_workspace_alloc-*,libminiz_oxide-*,libadler2-*,libunwind-*,libcfg_if-*,liblibc-*,liballoc-*,librustc_std_workspace_core-*,libcore-*,libcompiler_builtins-*}.rlib" "-Wl,-Bdynamic" "-lgcc_s" "-lutil" "-lrt" "-lpthread" "-lm" "-ldl" "-lc" "-L" "/tmp/rustcwwQSJc/raw-dylibs" "-Wl,--eh-frame-hdr" "-Wl,-z,noexecstack" "-L" "<sysroot>/lib/rustlib/x86_64-unknown-linux-gnu/lib" "-o" "/home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557" "-Wl,--gc-sections" "-pie" "-Wl,-z,relro,-z,now" "-Wl,-O1" "-Wl,--strip-debug" "-nodefaultlibs" "-fuse-ld=lld" "-B<sysroot>/lib/rustlib/x86_64-unknown-linux-gnu/bin/gcc-ld" "-fuse-ld=lld" "-B<sysroot>/lib/rustlib/x86_64-unknown-linux-gnu/bin/gcc-ld"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: rust-lld: error: undefined hidden symbol: l7r_guard::guards::escalation_hooks::re::_$u7b$$u7b$closure$u7d$$u7d$::h48b6fef285dcf858 (.llvm.5887341329131283157)
+          >>> referenced by 0olci9kdv7d9vvokx97u2ink4
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.0olci9kdv7d9vvokx97u2ink4.rcgu.o:(core::ops::function::FnOnce::call_once::h13782ecccb9aef34)
+          >>> referenced by 0olci9kdv7d9vvokx97u2ink4
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.0olci9kdv7d9vvokx97u2ink4.rcgu.o:(core::ops::function::FnOnce::call_once::h463414dd1c52bc10)
+          >>> referenced by 0olci9kdv7d9vvokx97u2ink4
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.0olci9kdv7d9vvokx97u2ink4.rcgu.o:(core::ops::function::FnOnce::call_once::h4850dd4157983ba9)
+          >>> referenced 12 more times
+          
+          rust-lld: error: undefined hidden symbol: anon.00be868796cefe0ce3cc3a4bcd1aa39b.6.llvm.4013564782364787659
+          >>> referenced by 0td4l2t96t302uy2mphju76al
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.0td4l2t96t302uy2mphju76al.rcgu.o:(l7r_guard::guards::finished_run_hooks::runs::Procs::runner_of::hb41a197af32ff67b)
+          >>> referenced by 21558eyy6qxmiurd5rc9k75un
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.21558eyy6qxmiurd5rc9k75un.rcgu.o:(l7r_guard::guards::agent_stall_hooks::cli::h444d8dbcb1d6d2e6)
+          >>> referenced by bo34dic683zklpq4hv2jb15nm
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.bo34dic683zklpq4hv2jb15nm.rcgu.o:(l7r_guard::suite_tools::bench::window_commands::hd88cdcce89a334f6)
+          >>> referenced 4 more times
+          
+          rust-lld: error: undefined hidden symbol: anon.338d023306d15a400fa64a8c4433b489.79.llvm.15877483182126235114
+          >>> referenced by 2js3mhyy0iwgnxmo0bibxwxto
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.2js3mhyy0iwgnxmo0bibxwxto.rcgu.o:(l7r_guard::guards::make_only_hooks::tests::each_verdict_has_its_shape::hc5f8c2d19217616a)
+          >>> referenced by 2js3mhyy0iwgnxmo0bibxwxto
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.2js3mhyy0iwgnxmo0bibxwxto.rcgu.o:(l7r_guard::guards::make_only_hooks::tests::a_pytest_command_or_mention_is_left_alone::he5662366b1ae0ebd)
+          >>> referenced by 2js3mhyy0iwgnxmo0bibxwxto
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.2js3mhyy0iwgnxmo0bibxwxto.rcgu.o:(l7r_guard::guards::make_only_hooks::tests::a_pytest_command_or_mention_is_left_alone::he5662366b1ae0ebd)
+          >>> referenced 72 more times
+          
+          rust-lld: error: undefined hidden symbol: anon.a8d34a60396ab81e2b6a26c613043aa2.25.llvm.15554874978749788282
+          >>> referenced by 3uysffum3yd2ly8j6nvmmxtob
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.3uysffum3yd2ly8j6nvmmxtob.rcgu.o:(_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$::try_fold::h4b61ec6ff63bc66d)
+          
+          rust-lld: error: undefined hidden symbol: anon.a8d34a60396ab81e2b6a26c613043aa2.15.llvm.15554874978749788282
+          >>> referenced by 3uysffum3yd2ly8j6nvmmxtob
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.3uysffum3yd2ly8j6nvmmxtob.rcgu.o:(_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$::try_fold::h4b61ec6ff63bc66d)
+          >>> referenced by 7oa8m9c1jje5gz62wgtcbnf3p
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.7oa8m9c1jje5gz62wgtcbnf3p.rcgu.o:(_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$::from_iter::h370d4ec80176b047)
+          >>> referenced by 7oa8m9c1jje5gz62wgtcbnf3p
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.7oa8m9c1jje5gz62wgtcbnf3p.rcgu.o:(_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$::from_iter::ha4a98401d4d51828)
+          
+          rust-lld: error: undefined hidden symbol: anon.835acf91700e9a30ac7a9512b9517e7c.63.llvm.18316351563850378434
+          >>> referenced by 3uysffum3yd2ly8j6nvmmxtob
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.3uysffum3yd2ly8j6nvmmxtob.rcgu.o:(_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$::try_fold::h89343ad5aba93d36)
+          
+          rust-lld: error: undefined hidden symbol: anon.835acf91700e9a30ac7a9512b9517e7c.64.llvm.18316351563850378434
+          >>> referenced by 3uysffum3yd2ly8j6nvmmxtob
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.3uysffum3yd2ly8j6nvmmxtob.rcgu.o:(_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$::try_fold::h89343ad5aba93d36)
+          
+          rust-lld: error: undefined hidden symbol: anon.835acf91700e9a30ac7a9512b9517e7c.65.llvm.18316351563850378434
+          >>> referenced by 3uysffum3yd2ly8j6nvmmxtob
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.3uysffum3yd2ly8j6nvmmxtob.rcgu.o:(_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$::try_fold::h89343ad5aba93d36)
+          
+          rust-lld: error: undefined hidden symbol: core::ptr::drop_in_place$LT$$LP$std..path..PathBuf$C$alloc..string..String$C$std..fs..Metadata$RP$$GT$::h709ca09420890814 (.llvm.6994225704070022328)
+          >>> referenced by dtja53ywe1pqm8ln7cq7m6fnl
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.dtja53ywe1pqm8ln7cq7m6fnl.rcgu.o:(_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$::try_fold::h0c6ca150fd0b7f67)
+          >>> referenced by dtja53ywe1pqm8ln7cq7m6fnl
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.dtja53ywe1pqm8ln7cq7m6fnl.rcgu.o:(_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$::try_fold::h439fea25454b9a57)
+          >>> referenced by dtja53ywe1pqm8ln7cq7m6fnl
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.dtja53ywe1pqm8ln7cq7m6fnl.rcgu.o:(_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$::try_fold::h67afdedcd5226f67)
+          
+          rust-lld: error: undefined hidden symbol: anon.8ca09ac48352a735e69b19a7cf68c653.88.llvm.7112625507137032837
+          >>> referenced by am3pgp28bnu8g7db2yuke15u7
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.am3pgp28bnu8g7db2yuke15u7.rcgu.o:(l7r_guard::guards::idle_tests_hooks::tests::the_hash_is_posix_cksum_and_the_stagger_stays_in_its_band::h8beea8adafc49d83)
+          
+          rust-lld: error: undefined hidden symbol: anon.8ca09ac48352a735e69b19a7cf68c653.87.llvm.7112625507137032837
+          >>> referenced by am3pgp28bnu8g7db2yuke15u7
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.am3pgp28bnu8g7db2yuke15u7.rcgu.o:(l7r_guard::guards::idle_tests_hooks::tests::the_hash_is_posix_cksum_and_the_stagger_stays_in_its_band::h8beea8adafc49d83)
+          
+          rust-lld: error: undefined hidden symbol: anon.8ca09ac48352a735e69b19a7cf68c653.89.llvm.7112625507137032837
+          >>> referenced by am3pgp28bnu8g7db2yuke15u7
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.am3pgp28bnu8g7db2yuke15u7.rcgu.o:(l7r_guard::guards::idle_tests_hooks::tests::the_hash_is_posix_cksum_and_the_stagger_stays_in_its_band::h8beea8adafc49d83)
+          
+          rust-lld: error: undefined hidden symbol: anon.8ca09ac48352a735e69b19a7cf68c653.90.llvm.7112625507137032837
+          >>> referenced by am3pgp28bnu8g7db2yuke15u7
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.am3pgp28bnu8g7db2yuke15u7.rcgu.o:(l7r_guard::guards::idle_tests_hooks::tests::the_hash_is_posix_cksum_and_the_stagger_stays_in_its_band::h8beea8adafc49d83)
+          
+          rust-lld: error: undefined hidden symbol: l7r_guard::guards::no_poll_hooks::re::_$u7b$$u7b$closure$u7d$$u7d$::h86f806bd6168ed69 (.llvm.5730882916572244042)
+          >>> referenced by 8i41zw77osgahb02swl6imo8f
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.8i41zw77osgahb02swl6imo8f.rcgu.o:(core::ops::function::FnOnce::call_once::h30cb19434fb4b028)
+          >>> referenced by 8i41zw77osgahb02swl6imo8f
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.8i41zw77osgahb02swl6imo8f.rcgu.o:(core::ops::function::FnOnce::call_once::h391e3ef397fa3e0d)
+          >>> referenced by 8i41zw77osgahb02swl6imo8f
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.8i41zw77osgahb02swl6imo8f.rcgu.o:(core::ops::function::FnOnce::call_once::h5aa84662b97fce5d)
+          >>> referenced 3 more times
+          
+          rust-lld: error: undefined hidden symbol: anon.a8d34a60396ab81e2b6a26c613043aa2.23.llvm.15554874978749788282
+          >>> referenced by 7oa8m9c1jje5gz62wgtcbnf3p
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.7oa8m9c1jje5gz62wgtcbnf3p.rcgu.o:(_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$::next::hde2d35bab23132cf (.llvm.6459667741547179674))
+          >>> referenced by 7oa8m9c1jje5gz62wgtcbnf3p
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.7oa8m9c1jje5gz62wgtcbnf3p.rcgu.o:(_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$::next::hde2d35bab23132cf (.llvm.6459667741547179674))
+          
+          rust-lld: error: undefined hidden symbol: anon.a8d34a60396ab81e2b6a26c613043aa2.24.llvm.15554874978749788282
+          >>> referenced by 7oa8m9c1jje5gz62wgtcbnf3p
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.7oa8m9c1jje5gz62wgtcbnf3p.rcgu.o:(_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$::next::hde2d35bab23132cf (.llvm.6459667741547179674))
+          >>> referenced by 7oa8m9c1jje5gz62wgtcbnf3p
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.7oa8m9c1jje5gz62wgtcbnf3p.rcgu.o:(_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$::next::hde2d35bab23132cf (.llvm.6459667741547179674))
+          
+          rust-lld: error: undefined hidden symbol: anon.27388689d136618bbac239774ddcc311.118.llvm.2224010654677757838
+          >>> referenced by 7h39n6n92b0dcbbf67c6vu5e8
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.7h39n6n92b0dcbbf67c6vu5e8.rcgu.o:(l7r_guard::suite_tools::messages::worst::worst::h4ea197719e64cc92)
+          
+          rust-lld: error: undefined hidden symbol: anon.27388689d136618bbac239774ddcc311.123.llvm.2224010654677757838
+          >>> referenced by 7h39n6n92b0dcbbf67c6vu5e8
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.7h39n6n92b0dcbbf67c6vu5e8.rcgu.o:(l7r_guard::suite_tools::messages::worst::worst::h4ea197719e64cc92)
+          
+          rust-lld: error: undefined hidden symbol: alloc::fmt::format::h67997f2beed42fff (.llvm.2224010654677757838)
+          >>> referenced by 7h39n6n92b0dcbbf67c6vu5e8
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.7h39n6n92b0dcbbf67c6vu5e8.rcgu.o:(l7r_guard::suite_tools::messages::worst::worst::h4ea197719e64cc92)
+          
+          rust-lld: error: undefined hidden symbol: anon.00be868796cefe0ce3cc3a4bcd1aa39b.23.llvm.4013564782364787659
+          >>> referenced by 7oa8m9c1jje5gz62wgtcbnf3p
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.7oa8m9c1jje5gz62wgtcbnf3p.rcgu.o:(_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$::from_iter::h1c71910e83f82c6d)
+          >>> referenced by 7oa8m9c1jje5gz62wgtcbnf3p
+          >>>               /home/agent/.cache/l7r-cargo-target/diagram-backlog-b2/debug/deps/l7r_guard-dbd1296ef60d6557.7oa8m9c1jje5gz62wgtcbnf3p.rcgu.o:(_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$::from_iter::h1c71910e83f82c6d)
+          
+          rust-lld: error: too many errors emitted, stopping now (use --error-limit=0 to see all errors)
+          collect2: error: ld returned 1 exit status
+          
+
+error: could not compile `l7r_guard` (lib test) due to 1 previous error

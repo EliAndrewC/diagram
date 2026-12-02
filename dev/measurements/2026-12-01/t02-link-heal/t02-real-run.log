@@ -1,0 +1,21 @@
+warning: unused import: `codeid`
+  --> gate/crates/trials/src/lib.rs:26:29
+   |
+26 | use l7r_gate_core::{checks, codeid, cohort, logs, plan, Reply};
+   |                             ^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` on by default
+
+"$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" rust test --crate "rust/guard"  
+l7r-tools: waiting on a build slot, 60 s so far (feature 461 T207); held by: diagram-backlog-t271 (pid 2913621): cargo build --profile tool -p l7r_guard; diagram-backlog-b3 (pid 2915296, make rust-test): cargo test --no-run
+l7r-gate rust: the link failed on a mixed incremental session (rust-lld: undefined hidden symbol) - a build of this crate was killed while rustc compiled it (feature 451 T336); dropped incremental/l7r_guard-07ntft4ylyf4n, incremental/l7r_guard-1m0n6s2kw70pd, incremental/l7r_guard-265iq7m3slw2t, incremental/l7r_guard-2d9okteqns4qc, incremental/l7r_guard-2rpoi4b00egba, incremental/l7r_guard-2vlfq9n9hv6vk, incremental/l7r_guard-3s3ag4mvfw5l8, .fingerprint/l7r_guard-dbd1296ef60d6557 and built again: linked
+warning: function `dirty` is never used
+   --> guard/src/guards/discard_hooks.rs:135:15
+    |
+135 | pub(crate) fn dirty(cmd: &str, base: &str) -> Vec<String> {
+    |               ^^^^^
+    |
+    = note: `#[warn(dead_code)]` on by default
+
+rust-checks: test on rust/guard: test result: ok. 798 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.97s
+rust-checks: test clean on 1 crate(s)
