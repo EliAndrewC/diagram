@@ -35,8 +35,10 @@
 //! - THE TAKING of main (a `take-main` line names the entry): its batch is main's own tip - refused, answered by its hand-in;
 //! - THE LANE'S `unmerged` (its `snapshot` and `main` ends, else its batch's two full shas): moot where `origin/main` holds both and
 //!   the snapshot end is not under the main end - a snapshot main lacked at the filing and holds now was merged;
-//! - THE BISECTION'S red merge (`main-<the merge>`): moot where `origin/main` holds it and a green full run of the correctness tier
-//!   (a `run` line, tier `check`, code 0, no red) of a snapshot holding it came after the filing - its red has passed.
+//! - THE BISECTION'S red merge (`main-<the merge>`): moot where a green full run of the correctness tier (a `run` line, tier
+//!   `check`, code 0, no red) of a snapshot holding it came after the filing - its red has passed. `origin/main` need not hold it
+//!   (470 T71): r152's merge 49457fe2da, its red answered by a tasks.md fix on `staging` and the tier green after it, stayed open
+//!   until develop reached main, holding a builder tree in reserve (462 T650 refused at 3.87 of 10 GiB on it alone).
 //!
 //! REFUSED, nothing written: no id or a reason of under two words (exit 2); an id no entry has, an entry not open (answered,
 //! superseded, landed or not yet ejected), a batch's fix-up while its batch runs (answered by its fix-up or `make lane-end`; one whose batch ended is moot on that alone, 468 T62, [`fixup_ended`]) or an arbiter's repair whose
@@ -428,17 +430,19 @@ fn main_evidence(
         missing.push("it names no commit to find on origin/main".to_owned());
     }
     for s in shas {
-        if !ancestor(dir, &s) {
-            missing.push(format!("{}: not an ancestor of origin/main", short(&s)));
-        } else if !r.snapshot.is_empty() {
+        if r.snapshot.is_empty() {
+            if let Some(g) = green_since(dir, &lane, filed, &s) {
+                found.push(json!({"change": s, "copy": s, "green": g}));
+            } else {
+                missing.push(format!(
+                    "{}: no green correctness run holds it since its filing at {filed} - {BY_HAND_IN}, or by such a run",
+                    short(&s)
+                ));
+            }
+        } else if ancestor(dir, &s) {
             found.push(json!({"change": s, "copy": s}));
-        } else if let Some(g) = green_since(dir, &lane, filed, &s) {
-            found.push(json!({"change": s, "copy": s, "green": g}));
         } else {
-            missing.push(format!(
-                "{}: on origin/main since it took main, but no green correctness run holds it since its filing at {filed} - {BY_HAND_IN}, or by such a run",
-                short(&s)
-            ));
+            missing.push(format!("{}: not an ancestor of origin/main", short(&s)));
         }
     }
 }
@@ -687,6 +691,105 @@ pub fn moot(common: &Path, id: Option<&str>, reason: Option<&str>, now: &str) ->
         stdout: format!(
             "repair-moot: {id} answered moot ({}), a moot line of {}{ticks}\n",
             where_found(&found),
+            file.display()
+        ),
+        stderr: String::new(),
+        code: 0,
+    }
+}
+
+/// The key of a moot line BY CHANGE ([`moot_change`]): the change it names, in place of `repair_of`.
+pub const CHANGE_OF: &str = "change_of";
+
+const USAGE_C: &str = "repair-moot: make repair-moot C=<the ejected change's sha> REASON=\"<why the wait on it is moot, two words or more>\"\n";
+
+/// Whether a moot line BY CHANGE of `pool` names `x` ([`moot_change`]).
+#[must_use]
+pub fn change_mooted(pool: &[Value], x: &str) -> bool {
+    pool.iter().any(|l| {
+        l["event"] == l7r_shared::lane_log::MOOT
+            && l[CHANGE_OF]
+                .as_str()
+                .is_some_and(|c| l7r_shared::lane_log::names(x, c))
+            && l["moot"].as_str().is_some_and(|m| !m.trim().is_empty())
+    })
+}
+
+/// A MOOT BY CHANGE (470 T64): `make repair-moot C=<change> REASON=` answers the correctness tier's wait on an ejected change
+/// (`crate::snapshot::waits`, 470 T36) by the change itself. WHY: a change the tripwire HELD has an `eject` line naming no repair
+/// (`repair` null, the round arbiter asked), so a hand-in built on it waited for a later hand-in of its tasks alone - `make
+/// repair-moot R=` cannot name an empty repair - and an arbiter's `accept` whose repair is filed later leaves the change reverted,
+/// so `R=`'s evidence (its code on main or staging) refuses it too: develop stood short of the dependent with no lever. A DECISION
+/// (the task's "moot by change", over lifting on a ruling that files no repair: every ruling files one, `runner::run::eject`'s
+/// `file_ruled`): any change the lane's log reads ejected may be mooted so, the reason the session's evidence; it closes no repair
+/// entry (the queue reads `repair_of` alone), so an open repair of the change is still `R=`'s or its hand-in's. Refused, nothing
+/// written: no change or a reason under two words (exit 2); a sha the clone does not hold, a change the lane has not ejected, or one
+/// already mooted so (exit 1).
+#[must_use]
+pub fn moot_change(common: &Path, change: Option<&str>, reason: Option<&str>, now: &str) -> Reply {
+    let change = change.map(str::trim).unwrap_or_default();
+    let reason = reason.map(str::trim).unwrap_or_default();
+    if change.is_empty() || !l7r_shared::escape::enough(reason) {
+        return refuse(USAGE_C.to_owned(), 2);
+    }
+    let spec = format!("{change}^{{commit}}");
+    let Some(full) = git(common, &["rev-parse", "-q", "--verify", &spec]) else {
+        return refuse(
+            format!("repair-moot: {change}: no commit this clone holds\n"),
+            1,
+        );
+    };
+    let full = full.trim().to_owned();
+    let lane = l7r_shared::lane_log::lines_of(
+        &common
+            .join(l7r_shared::lane_wake::DIR)
+            .join(l7r_shared::lane_wake::FILE),
+    );
+    if !l7r_shared::lane_log::ejected(&full, &lane) {
+        return refuse(
+            format!(
+                "repair-moot: {} is not ejected by the lane - nothing waits on it\n",
+                short(&full)
+            ),
+            1,
+        );
+    }
+    let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    if change_mooted(&pool, &full) {
+        return refuse(
+            format!(
+                "repair-moot: {} is answered moot by change already - nothing to do\n",
+                short(&full)
+            ),
+            1,
+        );
+    }
+    let repair = lane
+        .iter()
+        .rev()
+        .find(|l| {
+            l["event"] == "eject"
+                && l["change"]
+                    .as_str()
+                    .is_some_and(|c| l7r_shared::lane_log::names(&full, c))
+        })
+        .and_then(|l| l["repair"].as_str())
+        .unwrap_or_default()
+        .to_owned();
+    let line = json!({"utc": now, "event": l7r_shared::lane_log::MOOT, CHANGE_OF: full, "moot": reason, "repair": repair});
+    let file = match append(common, &line) {
+        Ok(f) => f,
+        Err(e) => return refuse(e, 1),
+    };
+    let rest = if repair.is_empty() {
+        "it names no repair (held for the round arbiter)".to_owned()
+    } else {
+        format!("its repair {repair} stays as it stands - make repair-moot R={repair} or its hand-in closes it")
+    };
+    Reply {
+        stdout: format!(
+            "repair-moot: {} answered moot by change - a hand-in built on it no longer waits for it; {rest}; a moot line of {}\n",
+            short(&full),
             file.display()
         ),
         stderr: String::new(),

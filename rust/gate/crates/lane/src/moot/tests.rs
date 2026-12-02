@@ -337,6 +337,36 @@ fn a_red_merge_s_entry_is_moot_only_on_a_later_green_run_holding_it() {
     assert!(!open(&w.common).iter().any(|r| r.id == "r60"));
 }
 
+/// 470 T71 (r152, 2026-12-02): a red merge that has not reached origin/main - develop short of main, the merge on staging alone - is
+/// moot on a later green run of a snapshot holding it, without waiting on main; before that run it is refused naming the run.
+#[test]
+fn a_red_merge_not_yet_on_main_is_moot_on_a_later_green_run() {
+    let w = world("moot-main-red-staging", true);
+    let base = head(w.dir.path());
+    commit(w.dir.path(), "rust/m.rs", "fn m() {}\n");
+    let merge = head(w.dir.path());
+    commit(
+        w.dir.path(),
+        "specs/464-x/tasks.md",
+        "- [ ] T01 a task, fixed\n",
+    );
+    let fixed = head(w.dir.path());
+    main_at(w.dir.path(), &base);
+    w.add_entry(&main_entry(
+        "r152",
+        "2026-12-02T02:00:00Z",
+        &format!("main-{merge}"),
+        &json!({}),
+    ));
+    w.refused("r152", REASON, 1, "no green correctness run holds it since");
+    w.add_lane(&check_run("2026-12-02T03:00:00Z", &fixed, true));
+    let r = moot(&w.common, Some("r152"), Some(REASON), NOW);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let line = w.pool().last().unwrap().clone();
+    assert_eq!(line["on_main"][0]["green"], fixed.as_str());
+    assert!(!open(&w.common).iter().any(|r| r.id == "r152"));
+}
+
 /// 464 T114 (f53): the taking of main names main's own tip, an ancestor of every later main - refused whatever runs say.
 #[test]
 fn a_taking_s_entry_is_refused_as_answered_by_its_hand_in() {
@@ -697,4 +727,74 @@ fn where_found_counts_each_base() {
         super::where_found(&[at("origin/main"), at("staging"), at("staging")]),
         "1 on origin/main, 2 on staging"
     );
+}
+
+/// 470 T64: a moot BY CHANGE - refused without a change or a reason, for a sha the clone lacks, a change never ejected and one
+/// already mooted so, nothing written; written once for an ejected change, naming its repair, and read by `change_mooted`.
+#[test]
+fn a_moot_by_change_answers_an_ejected_change_once() {
+    let w = world("moot-change", false);
+    let before = w.pool();
+    let no = |change: Option<&str>, reason: Option<&str>, code: i32, says: &str| {
+        let r = super::moot_change(&w.common, change, reason, NOW);
+        assert_eq!(r.code, code, "{}", r.stderr);
+        assert!(r.stderr.contains(says), "{}", r.stderr);
+        assert_eq!(w.pool(), before);
+    };
+    no(None, Some(REASON), 2, "C=<the ejected change's sha>");
+    no(Some(&w.change), Some("short"), 2, "two words or more");
+    no(
+        Some("0123456789"),
+        Some(REASON),
+        1,
+        "no commit this clone holds",
+    );
+    let tasks = git(w.dir.path(), &["rev-parse", "HEAD~2"]);
+    no(Some(&tasks), Some(REASON), 1, "is not ejected by the lane");
+    assert!(!super::change_mooted(&before, &w.change));
+    let r = super::moot_change(&w.common, Some(&w.change[..10]), Some(REASON), NOW);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(r.stdout.contains("its repair r51 stays"), "{}", r.stdout);
+    let line = w.pool().last().unwrap().clone();
+    assert_eq!(line[super::CHANGE_OF], w.change.as_str());
+    assert_eq!(line["repair"], "r51");
+    assert!(super::change_mooted(&w.pool(), &w.change));
+    // it closes no repair entry: r51 is still open
+    assert!(open(&w.common).iter().any(|r| r.id == "r51"));
+    let after = w.pool();
+    let again = super::moot_change(&w.common, Some(&w.change), Some(REASON), NOW);
+    assert_eq!(again.code, 1);
+    assert!(
+        again.stderr.contains("answered moot by change already"),
+        "{}",
+        again.stderr
+    );
+    assert_eq!(w.pool(), after);
+}
+
+/// 470 T64: a held change names no repair, and the verb routes `C=` with no `R=` to the moot by change.
+#[test]
+fn the_verb_routes_c_to_a_moot_by_change_of_a_held_change() {
+    let w = world("moot-cli-change", false);
+    let lane = w.common.join("l7r-lane/lane.jsonl");
+    let held = std::fs::read_to_string(&lane)
+        .unwrap()
+        .replace("\"repair\":\"r51\"", "\"repair\":null");
+    std::fs::write(&lane, held).unwrap();
+    let vars = [("C", w.change.as_str()), ("REASON", REASON)];
+    let env = |k: &str| vars.iter().find(|v| v.0 == k).map(|v| v.1.to_owned());
+    let said = crate::lane::cli(
+        &["moot".to_owned()],
+        w.dir.path(),
+        Path::new("/nonexistent"),
+        &env,
+    );
+    assert_eq!(said.code, 0, "{said:?}");
+    assert!(
+        said.stdout
+            .contains("it names no repair (held for the round arbiter)"),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(w.pool().last().unwrap()["repair"], "");
 }

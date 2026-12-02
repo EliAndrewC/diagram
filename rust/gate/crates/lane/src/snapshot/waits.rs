@@ -4,7 +4,7 @@
 //! that supersedes it) is on `staging` up to the snapshot's tip, the dependent WAITS: the tier's snapshot is cut short of it - and
 //! short of X and of X's revert where the chain holds them, since a prefix through X holds X's red and one through the revert
 //! lacks what the dependent was built on - so `develop` moves only to the commit before. Once the repair reaches `staging` (or
-//! `make repair-moot` answers X's repair) the wait lifts and the whole chain runs as before. One `waits` line a dependent and
+//! `make repair-moot` answers X's repair, or X itself by `C=`, 470 T64) the wait lifts and the whole chain runs as before. One `waits` line a dependent and
 //! dependency, written once.
 //!
 //! WHY: r133 - 468 T62 (987ad24ce3) was built on a tree whose base held 468 T58 (14923e0a7f); check-631 ejected T58 at 06:11Z, T62
@@ -65,12 +65,13 @@ fn repair_of(lane: &[Value], x: &str) -> String {
         .to_owned()
 }
 
-/// Whether `x`'s ejection is answered up to `at`: a later hand-in of its tasks that `at` holds and its revert does not, or its
-/// repair answered moot. A later hand-in ejected itself (a red repair reverted on `staging`) answers nothing, so the dependent goes
+/// Whether `x`'s ejection is answered up to `at`: a later hand-in of its tasks that `at` holds and its revert does not, its
+/// repair answered moot, or `x` itself answered moot by change (470 T64, `make repair-moot C=`: a change the tripwire held names
+/// no repair to moot). A later hand-in ejected itself (a red repair reverted on `staging`) answers nothing, so the dependent goes
 /// on waiting until a hand-in of the same tasks stands (lane-97's tier review, finding f148: 14 of the 98 `eject` lines named a
 /// repair, r111 and r115 each ejected twice; a second ejection of a task goes to the round arbiter with no repair of its own).
 fn answered(t: &Ask, x: &str, revert: &str, repair: &str, at: &str) -> bool {
-    if mooted(t.pool, repair).is_some() {
+    if mooted(t.pool, repair).is_some() || crate::moot::change_mooted(t.pool, x) {
         return true;
     }
     let Some(hx) = t.all.iter().find(|h| names(&h.commit, x)) else {

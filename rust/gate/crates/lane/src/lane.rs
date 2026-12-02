@@ -83,6 +83,15 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
         // 464 T97: a repair whose change is already on origin/main answered moot, `make repair-moot R= REASON=` exporting both
         ["moot"] => in_clone(&|c| {
             let (id, reason) = (env("R"), env("REASON"));
+            // 470 T64: `C=<change>` with no `R=`, the correctness tier's wait on an ejected change answered by the change itself
+            if let Some(change) = env("C").filter(|_| id.as_deref().is_none_or(str::is_empty)) {
+                return crate::moot::moot_change(
+                    c,
+                    Some(&change),
+                    reason.as_deref(),
+                    &l7r_gate_core::record::repo::utc_now(),
+                );
+            }
             crate::moot::moot(
                 c,
                 id.as_deref(),

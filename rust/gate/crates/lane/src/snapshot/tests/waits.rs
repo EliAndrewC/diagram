@@ -141,6 +141,37 @@ fn a_dependent_whose_base_held_the_revert_or_whose_repair_was_mooted_does_not_wa
     assert_eq!(ejected(&w), [x, d]);
 }
 
+/// 470 T64: a dependency the tripwire HELD (its `eject` line naming no repair, the round arbiter asked) left the dependent no lever
+/// but a later hand-in of its tasks - `make repair-moot R=` cannot name an empty repair. `make repair-moot C=<the change>` answers
+/// the wait by the change itself: the dependent runs (red here, so ejected as before).
+#[test]
+fn a_dependency_held_for_the_arbiter_is_answered_by_a_moot_of_its_change() {
+    let w = world("waits-held");
+    let x = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
+    assert!(step_once(&w));
+    // the tripwire's hold: the eject line names no repair, the trigger it waits on instead
+    let lane = w.common.join("l7r-lane/lane.jsonl");
+    let text = std::fs::read_to_string(&lane).unwrap().replace(
+        "\"repair\":\"r1\"",
+        "\"repair\":null,\"arbiter\":\"ask:lane-77-T58\"",
+    );
+    std::fs::write(&lane, text).unwrap();
+    let d = hand(&w, "T62", &[("uses.txt", "u\n")], &[x.clone()]);
+    assert!(!step_once(&w));
+    let waits = of(&w, "waits");
+    assert_eq!(waits.len(), 1, "{waits:?}");
+    assert_eq!(waits[0]["repair"], "");
+    let r = crate::moot::moot_change(
+        &w.common,
+        Some(&x),
+        Some("the arbiter accepted its ejection"),
+        "2026-12-02T09:00:00Z",
+    );
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(step_once(&w));
+    assert_eq!(ejected(&w), [x, d]);
+}
+
 #[test]
 fn a_repair_handed_in_red_and_ejected_answers_nothing_and_the_dependent_waits_on() {
     let w = world("waits-red-repair");
