@@ -15,7 +15,7 @@
 //!   2026-11-30 12:45Z character-sheet's 8.3 GB took the 10.0 GB cap to 9.8 and memguard killed this container's l7r-guard - a
 //!   limit the disk-pressure and slot-wait readings never see. Unread (no `shared` on the row) is no reading, never short.
 //! - DOWN ONE, too, while the handout's memory reading (470 T38; the sample's `mem_use`, `l7r_shared::memuse`) has stayed past its
-//!   line - 0.6 of the cap less the lane gate's and the tier's unheld peaks - for [`MEM_LINE_DOWN_S`]: the line gates only a new
+//!   line - `REFUSE_FRAC` of the cap less the lane gate's and the tier's unheld peaks - for [`MEM_LINE_DOWN_S`]: the line gates only a new
 //!   tree, and at 2026-12-02 about 09:43 laptop time running builders' compiles grew past it until memguard killed the tier runner
 //!   at 9.0 GB in use. Unread (no `mem_use`) is no reading, never past.
 //! - DOWN ONE, too, at once, while the container's process slots (463 T108; the sample's `pids`) are past
@@ -420,11 +420,12 @@ pub fn decide_owed(
         if let (true, Some((used, line))) = (past_line, now.line) {
             let _ = write!(
                 why,
-                "{}the handout's memory reading past its line for {} min: {} of a {} GiB line (0.6 of the cap less the lane gate's and tier's unheld peaks, 470 T38)",
+                "{}the handout's memory reading past its line for {} min: {} of a {} GiB line ({} of the cap less the lane gate's and tier's unheld peaks, 470 T38)",
                 if why.is_empty() { "" } else { "; " },
                 MEM_LINE_DOWN_S / 60,
                 l7r_shared::memuse::gib(used),
-                l7r_shared::memuse::gib(line)
+                l7r_shared::memuse::gib(line),
+                l7r_shared::memuse::REFUSE_FRAC
             );
         }
         if let (true, Some(s)) = (pids_short, now.slots()) {

@@ -31,11 +31,13 @@ use std::path::Path;
 
 use serde_json::Value;
 
-/// The share of the cap past which a new tree is not handed out. GUESS (470 T25): at the 10 GiB cap, 6.0 GiB - a wide compile's
-/// measured peak (2.54 GiB, 461 T249) and half a GiB of margin still land under the 9.3 GB at which memguard killed the tier
-/// runner (2026-12-02 about 01:40Z). This container's anon read 2 to 4 GB while the gate was quiet and peaked at 6.95 GB with four
-/// to five builders compiling, so a handout waits out a compile peak and goes ahead between them.
-pub const REFUSE_FRAC: f64 = 0.6;
+/// The share of the cap past which a new tree is not handed out. GUESS, recalibrated on samples (470 T69): 0.7 - at the 10 GiB
+/// cap 7.0 GiB less [`reserve`]'s, 5.19 GiB with both runners idle. On the 3,539 samples after 470 T48 held the workspace coverage
+/// build to the wide slots (2026-12-02 10:45-21:13Z; `dev/measurements/2026-12-02/470-t69-refuse-frac/`), no reading passed 7.82 GiB
+/// at any count of trees held (1 to 6), and from every reading band up to 7.0 GiB the next 15 minutes' peak plus one more tree's
+/// 0.30 GiB stayed at or under 8.61, under memguard's 9.3; at 0.75 the line would reach bands of 7 samples or fewer. Was 0.6
+/// (470 T25, set on samples that held T48's bursts), which refused a third builder at 4.76 GiB.
+pub const REFUSE_FRAC: f64 = 0.7;
 /// The seconds since the samples file was written within which its newest row is the reading. GUESS (470 T25): six of the
 /// sampler's ten-second samples, so one slow `host-diag` call does not drop the shared figure, while a stopped sampler's last
 /// reading is not taken for long.
@@ -292,7 +294,7 @@ mod tests {
         );
         assert_eq!(
             (u.json(0)["line"].clone(), u.json(500)["line"].clone()),
-            (6000.into(), 5500.into())
+            (7000.into(), 6500.into())
         );
         assert_eq!(
             (
@@ -300,7 +302,7 @@ mod tests {
                 u.handout_line(9000),
                 u.json(500)["reserve"].clone()
             ),
-            (5500, 0, 500.into())
+            (6500, 0, 500.into())
         );
         assert_eq!(gib(3 << 29), "1.50");
     }

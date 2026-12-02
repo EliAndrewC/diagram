@@ -13,7 +13,7 @@ fn put(path: &std::path::Path, text: &str) {
 const GIB: u64 = 1 << 30;
 
 /// The clone `root`'s lane and tier runners under `proc`, each session at its peak's anon (470 T38): nothing reserved, so the
-/// line is 0.6 of the cap as these tests' figures read it.
+/// line is 0.7 of the cap as these tests' figures read it.
 fn at_peak(proc: &std::path::Path, root: &std::path::Path) {
     let common = root.join(".git").to_string_lossy().into_owned();
     let kb = l7r_shared::memuse::RESERVE_BYTES / 1024 + 1;
@@ -41,7 +41,7 @@ fn a_new_tree_is_refused_past_the_memory_line_and_a_held_one_handed_back() {
     at_peak(&e.proc, &root);
     // room for three tasks' trees
     e.cap = 3;
-    // 5.5 GiB of anon + kernel (the page cache's 4 GiB not counted) under 0.6 of 10 GiB: handed out
+    // 5.5 GiB of anon + kernel (the page cache's 4 GiB not counted) under 0.7 of 10 GiB: handed out
     put(
         &e.cgroup.join("memory.stat"),
         &format!("anon {}\nfile {}\nkernel {}\n", 5 * GIB, 4 * GIB, GIB / 2),
@@ -51,7 +51,7 @@ fn a_new_tree_is_refused_past_the_memory_line_and_a_held_one_handed_back() {
     assert_eq!(first.code, 0, "{}", first.stderr);
     put(
         &e.cgroup.join("memory.stat"),
-        &format!("anon {}\nkernel {}\n", 6 * GIB, GIB),
+        &format!("anon {}\nkernel {}\n", 7 * GIB, GIB),
     );
     // the tree T01 holds comes back whatever the reading
     let again = run(&words(&["take", "T01", "9001-x"]), &root, &e);
@@ -59,7 +59,7 @@ fn a_new_tree_is_refused_past_the_memory_line_and_a_held_one_handed_back() {
     // a task holding none is refused, the figures and the wait said
     let none = run(&words(&["take", "T02", "9001-x"]), &root, &e);
     assert_eq!(none.code, 2);
-    assert_eq!(none.stderr, "builder-tree: refused - no tree handed out: memory in use is 7.00 of 10.00 GiB (anon + kernel, this container's own - no fresh sample of the containers' shared cap), past the line of 0.6 of the cap less 0.00 GiB held for the lane gate's and tier's peaks (6.00 GiB); a builder's compile adds up to 2.54 GiB, and at 9.0 GB in use memguard killed the tier runner (2026-12-02, 470 T25, T38)\nbuilder-tree: wait for a running compile to end and ask again (make sampler shows the reading each sample, `mem_use`)\n");
+    assert_eq!(none.stderr, "builder-tree: refused - no tree handed out: memory in use is 8.00 of 10.00 GiB (anon + kernel, this container's own - no fresh sample of the containers' shared cap), past the line of 0.7 of the cap less 0.00 GiB held for the lane gate's and tier's peaks (7.00 GiB); a builder's compile adds up to 2.54 GiB, and at 9.0 GB in use memguard killed the tier runner (2026-12-02, 470 T25, T38)\nbuilder-tree: wait for a running compile to end and ask again (make sampler shows the reading each sample, `mem_use`)\n");
     // a fresh sample's shared figure is read over the own one: under the line, handed out
     let samples = root.join(".git/l7r-events/samples/mem-samples.jsonl");
     put(
@@ -77,14 +77,14 @@ fn a_new_tree_is_refused_past_the_memory_line_and_a_held_one_handed_back() {
         &samples,
         &format!(
             "{{\"shared\":{{\"used\":{},\"max\":{}}}}}\n",
-            8 * GIB,
+            9 * GIB,
             10 * GIB
         ),
     );
     let over = run(&words(&["take", "T03", "9001-x"]), &root, &e);
     assert_eq!(over.code, 2);
     assert!(
-        over.stderr.starts_with("builder-tree: refused - no tree handed out: memory in use is 8.00 of 10.00 GiB (anon + kernel, the containers' shared cap as the sampler read it), past the line of 0.6"),
+        over.stderr.starts_with("builder-tree: refused - no tree handed out: memory in use is 9.00 of 10.00 GiB (anon + kernel, the containers' shared cap as the sampler read it), past the line of 0.7"),
         "{}",
         over.stderr
     );
@@ -116,10 +116,10 @@ fn a_lane_repair_owed_gets_the_next_tree_and_an_ordinary_handout_yields_to_it() 
     at_peak(&e.proc, &root);
     e.cap = 4;
     put(&e.cgroup.join("memory.max"), &format!("{}\n", 10 * GIB));
-    // 4 GiB in use: under the 6.00 GiB line, but less than a compile's 2.54 GiB below it
+    // 5 GiB in use: under the 7.00 GiB line, but less than a compile's 2.54 GiB below it
     put(
         &e.cgroup.join("memory.stat"),
-        &format!("anon {}\nkernel 0\n", 4 * GIB),
+        &format!("anon {}\nkernel 0\n", 5 * GIB),
     );
     // no repair owed: handed out as ever
     let plain = run(&words(&["take", "T01", "9001-x"]), &root, &e);
@@ -128,7 +128,7 @@ fn a_lane_repair_owed_gets_the_next_tree_and_an_ordinary_handout_yields_to_it() 
     owe(&root, "r1", "T02");
     let ordinary = run(&words(&["take", "T03", "9001-x"]), &root, &e);
     assert_eq!(ordinary.code, 2);
-    assert_eq!(ordinary.stderr, "builder-tree: refused - no tree handed out: the lane's owed repair 9001 T02 (repair r1) holds no tree yet, and memory in use is 4.00 of 10.00 GiB (anon + kernel, this container's own - no fresh sample of the containers' shared cap), less than a compile's 2.54 GiB under the line of 0.6 of the cap less 0.00 GiB held for the lane gate's and tier's peaks (6.00 GiB): the next tree is the lane's (470 T28: r129 waited past the line on 2026-12-02 while five ordinary builders held the memory)\nbuilder-tree: brief the repair first (make builder-next prints its command), or ask again once it holds its tree or a running compile ends\n");
+    assert_eq!(ordinary.stderr, "builder-tree: refused - no tree handed out: the lane's owed repair 9001 T02 (repair r1) holds no tree yet, and memory in use is 5.00 of 10.00 GiB (anon + kernel, this container's own - no fresh sample of the containers' shared cap), less than a compile's 2.54 GiB under the line of 0.7 of the cap less 0.00 GiB held for the lane gate's and tier's peaks (7.00 GiB): the next tree is the lane's (470 T28: r129 waited past the line on 2026-12-02 while five ordinary builders held the memory)\nbuilder-tree: brief the repair first (make builder-next prints its command), or ask again once it holds its tree or a running compile ends\n");
     // the repair's own handout goes ahead
     let repair = run(&words(&["take", "T02", "9001-x"]), &root, &e);
     assert_eq!(repair.code, 0, "{}", repair.stderr);
@@ -139,13 +139,13 @@ fn a_lane_repair_owed_gets_the_next_tree_and_an_ordinary_handout_yields_to_it() 
     owe(&root, "r2", "T04");
     put(
         &e.cgroup.join("memory.stat"),
-        &format!("anon {}\nkernel 0\n", 7 * GIB),
+        &format!("anon {}\nkernel 0\n", 8 * GIB),
     );
     let waits = run(&words(&["take", "T04", "9001-x"]), &root, &e);
     assert_eq!(waits.code, 2);
     assert!(
-        waits.stderr.starts_with("builder-tree: refused - no tree handed out: memory in use is 7.00 of 10.00 GiB")
-            && waits.stderr.ends_with("builder-tree: this is the lane's repair 9001 T04 (repair r2): an ordinary handout yields to it from 3.46 GiB in use meanwhile, so the room a running compile frees is its (470 T28)\n"),
+        waits.stderr.starts_with("builder-tree: refused - no tree handed out: memory in use is 8.00 of 10.00 GiB")
+            && waits.stderr.ends_with("builder-tree: this is the lane's repair 9001 T04 (repair r2): an ordinary handout yields to it from 4.46 GiB in use meanwhile, so the room a running compile frees is its (470 T28)\n"),
         "{}",
         waits.stderr
     );
@@ -175,7 +175,7 @@ fn a_memory_refusal_is_a_line_of_the_pool_s_log_with_its_reading() {
     at_peak(&e.proc, &root);
     put(
         &e.cgroup.join("memory.stat"),
-        &format!("anon {}\nkernel {}\n", 6 * GIB, GIB),
+        &format!("anon {}\nkernel {}\n", 7 * GIB, GIB),
     );
     put(&e.cgroup.join("memory.max"), &format!("{}\n", 10 * GIB));
     let none = run(&words(&["take", "T02,T03", "9001-x"]), &root, &e);
@@ -190,7 +190,7 @@ fn a_memory_refusal_is_a_line_of_the_pool_s_log_with_its_reading() {
         lines,
         [serde_json::json!({
             "utc": "2026-11-26T12:00:00Z", "event": "memory-refused", "detail": "9001 T02,T03", "why": "line", "builders": 3,
-            "mem_use": {"used": 7 * GIB, "max": 10 * GIB, "from": "own", "line": 6 * GIB, "reserve": 0}
+            "mem_use": {"used": 8 * GIB, "max": 10 * GIB, "from": "own", "line": 7 * GIB, "reserve": 0}
         })]
     );
     // under the line: handed out, no further refusal logged
@@ -202,30 +202,55 @@ fn a_memory_refusal_is_a_line_of_the_pool_s_log_with_its_reading() {
 }
 
 /// THE TIER'S AND THE LANE GATE'S PEAK RESERVED (470 T38): at 2026-12-02 about 09:43 laptop time memguard killed the tier runner at
-/// 9.0 GB in use with five builders, the gate and the tier running, the 0.6 line held - trees handed out while the two sat idle.
+/// 9.0 GB in use with five builders, the gate and the tier running, the 0.6 line held - trees handed out while the two sat idle (the
+/// figures here at 470 T69's 0.7).
 #[test]
 fn the_idle_tier_s_and_gate_s_peaks_are_held_under_the_line() {
-    // RED FIRST: 5 GiB in use, under 0.6 of 10 GiB, was handed out with neither runner holding its peak
+    // RED FIRST: 6 GiB in use, under 0.7 of 10 GiB, was handed out with neither runner holding its peak
     let (dir, root) = world("pool-memuse-reserve");
     let e = env(&dir);
     std::fs::create_dir_all(&e.proc).unwrap();
     put(
         &e.cgroup.join("memory.stat"),
-        &format!("anon {}\nkernel 0\n", 5 * GIB),
+        &format!("anon {}\nkernel 0\n", 6 * GIB),
     );
     put(&e.cgroup.join("memory.max"), &format!("{}\n", 10 * GIB));
     let idle = run(&words(&["take", "T01", "9001-x"]), &root, &e);
     assert_eq!(idle.code, 2, "{}", idle.stderr);
     assert!(
-        idle.stderr.contains("memory in use is 5.00 of 10.00 GiB")
-            && idle.stderr.contains("past the line of 0.6 of the cap less 1.81 GiB held for the lane gate's and tier's peaks (4.19 GiB)"),
+        idle.stderr.contains("memory in use is 6.00 of 10.00 GiB")
+            && idle.stderr.contains("past the line of 0.7 of the cap less 1.81 GiB held for the lane gate's and tier's peaks (5.19 GiB)"),
         "{}",
         idle.stderr
     );
-    // the two runners at their peaks, their use already in the reading: the line is 0.6 of the cap again, handed out
+    // the two runners at their peaks, their use already in the reading: the line is 0.7 of the cap again, handed out
     at_peak(&e.proc, &root);
     let busy = run(&words(&["take", "T01", "9001-x"]), &root, &e);
     assert_eq!(busy.code, 0, "{}", busy.stderr);
+}
+
+/// THE LINE RECALIBRATED AFTER 470 T48 (470 T69): with both runners idle the 0.6 line, 4.19 GiB, refused a third builder at 4.76 GiB
+/// in use (2026-12-02), while no post-T48 sample read 8 GiB; at 0.7 the line is 5.19 GiB, and a reading past it is still refused.
+#[test]
+fn a_third_builder_at_4_76_gib_with_both_runners_idle_is_handed_out() {
+    // RED FIRST: at REFUSE_FRAC 0.6 this handout was refused, past the line of 4.19 GiB
+    let (dir, root) = world("pool-memuse-t69");
+    let e = env(&dir);
+    std::fs::create_dir_all(&e.proc).unwrap();
+    put(&e.cgroup.join("memory.max"), &format!("{}\n", 10 * GIB));
+    let stat = |mib: u64| {
+        put(
+            &e.cgroup.join("memory.stat"),
+            &format!("anon {}\nkernel 0\n", mib << 20),
+        );
+    };
+    stat(4874); // 4.76 GiB
+    let third = run(&words(&["take", "T01", "9001-x"]), &root, &e);
+    assert_eq!(third.code, 0, "{}", third.stderr);
+    stat(5376); // 5.25 GiB
+    let past = run(&words(&["take", "T02", "9001-x"]), &root, &e);
+    assert_eq!(past.code, 2, "{}", past.stderr);
+    assert!(past.stderr.contains("past the line of 0.7 of the cap less 1.81 GiB held for the lane gate's and tier's peaks (5.19 GiB)"), "{}", past.stderr);
 }
 
 /// A MEASUREMENT'S SMALL SHARE PAST THE LINE (470 T47): 470 T45's brief was refused at 3.32 GiB in use, under T38's line of 3.31, as
@@ -258,15 +283,15 @@ fn a_measurement_takes_a_warm_tree_a_small_share_past_the_line_unwarmed() {
         run(&words(&["release", "T01", "9001-x"]), &root, &e).code,
         0
     );
-    // RED FIRST: 0.32 GiB past the 6.00 line, a builder's handout refused, the measurement's handed out unwarmed, a repair owed
-    stat(6.32);
+    // RED FIRST: 0.32 GiB past the 7.00 line, a builder's handout refused, the measurement's handed out unwarmed, a repair owed
+    stat(7.32);
     owe(&root, "r1", "T09");
     let ordinary = run(&words(&["take", "T02", "9001-x"]), &root, &e);
     assert_eq!(ordinary.code, 2, "{}", ordinary.stderr);
     let measure = run(&words(&["take", "T03", "9001-x", "measurement"]), &root, &e);
     assert_eq!(measure.code, 0, "{}", measure.stderr);
     assert!(
-        measure.stderr.contains("builder-tree: a measurement's handout stands on its share by the memory line: 6.32 GiB in use, the line 6.00 GiB, a measurement's share up to 1.00 GiB past it (470 T47) - it compiles nothing at its handout, so its tree is not pre-warmed\n")
+        measure.stderr.contains("builder-tree: a measurement's handout stands on its share by the memory line: 7.32 GiB in use, the line 7.00 GiB, a measurement's share up to 1.00 GiB past it (470 T47) - it compiles nothing at its handout, so its tree is not pre-warmed\n")
             && !measure.stderr.contains("pre-warming"),
         "{}",
         measure.stderr
@@ -274,18 +299,18 @@ fn a_measurement_takes_a_warm_tree_a_small_share_past_the_line_unwarmed() {
     // no free tree: a cold one would build its guard, refused as any handout past the line
     let cold = run(&words(&["take", "T04", "9001-x", "measurement"]), &root, &e);
     assert_eq!(cold.code, 2, "{}", cold.stderr);
-    assert!(cold.stderr.starts_with("builder-tree: refused - no tree handed out: memory in use is 6.32 of 10.00 GiB") && cold.stderr.ends_with("builder-tree: a measurement takes only a warm tree past the line: a cold one builds its guard (470 T47)\n"), "{}", cold.stderr);
+    assert!(cold.stderr.starts_with("builder-tree: refused - no tree handed out: memory in use is 7.32 of 10.00 GiB") && cold.stderr.ends_with("builder-tree: a measurement takes only a warm tree past the line: a cold one builds its guard (470 T47)\n"), "{}", cold.stderr);
     // past the share, refused too
     assert_eq!(
         run(&words(&["release", "T03", "9001-x"]), &root, &e).code,
         0
     );
-    stat(7.01);
+    stat(8.01);
     let past = run(&words(&["take", "T05", "9001-x", "measurement"]), &root, &e);
     assert_eq!(past.code, 2, "{}", past.stderr);
     assert!(
         past.stderr.starts_with(
-            "builder-tree: refused - no tree handed out: memory in use is 7.01 of 10.00 GiB"
+            "builder-tree: refused - no tree handed out: memory in use is 8.01 of 10.00 GiB"
         ),
         "{}",
         past.stderr
@@ -316,8 +341,8 @@ fn a_measurement_s_cold_tree_yields_to_an_owed_repair_under_the_line() {
         run(&words(&["release", "T01", "9001-x"]), &root, &e).code,
         0
     );
-    // 4 GiB in use: past the 3.46 yield point, under the 6.00 line, the lane's repair of T02 owed (not T09, which the fixture's tasks.md ticks: a landed repair is owed nothing)
-    stat(4);
+    // 5 GiB in use: past the 4.46 yield point, under the 7.00 line, the lane's repair of T02 owed (not T09, which the fixture's tasks.md ticks: a landed repair is owed nothing)
+    stat(5);
     // no repair owed yet: the measurement stands on its share, with nothing to yield to
     let alone = run(&words(&["take", "T03", "9001-x", "measurement"]), &root, &e);
     assert_eq!(alone.code, 0, "{}", alone.stderr);
@@ -330,7 +355,7 @@ fn a_measurement_s_cold_tree_yields_to_an_owed_repair_under_the_line() {
     // RED FIRST: no free tree - a cold one would build its guard, so it yields as any handout
     let cold = run(&words(&["take", "T04", "9001-x", "measurement"]), &root, &e);
     assert_eq!(cold.code, 2, "{}", cold.stderr);
-    assert!(cold.stderr.starts_with("builder-tree: refused - no tree handed out: the lane's owed repair 9001 T02 (repair r1) holds no tree yet, and memory in use is 4.00 of 10.00 GiB"), "{}", cold.stderr);
+    assert!(cold.stderr.starts_with("builder-tree: refused - no tree handed out: the lane's owed repair 9001 T02 (repair r1) holds no tree yet, and memory in use is 5.00 of 10.00 GiB"), "{}", cold.stderr);
     let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
     assert!(
         log.lines().any(|l| l.contains("\"memory-refused\"")
@@ -351,7 +376,7 @@ fn a_measurement_s_cold_tree_is_made_under_the_line_with_no_repair_owed() {
     put(&e.cgroup.join("memory.max"), &format!("{}\n", 10 * GIB));
     put(
         &e.cgroup.join("memory.stat"),
-        &format!("anon {}\nkernel 0\n", 4 * GIB),
+        &format!("anon {}\nkernel 0\n", 5 * GIB),
     );
     let cold = run(&words(&["take", "T01", "9001-x", "measurement"]), &root, &e);
     assert_eq!(cold.code, 0, "{}", cold.stderr);

@@ -593,7 +593,7 @@ fn a_reading_past_the_handout_line_for_its_window_steps_down_one_and_holds_the_c
     assert_eq!(step.to, 3);
     assert_eq!(
         step.why,
-        "the handout's memory reading past its line for 3 min: 5.00 of a 4.19 GiB line (0.6 of the cap less the lane gate's and tier's unheld peaks, 470 T38)"
+        "the handout's memory reading past its line for 3 min: 5.00 of a 4.19 GiB line (0.7 of the cap less the lane gate's and tier's unheld peaks, 470 T38)"
     );
     // a passing peak: one sample under it inside the window steps nothing
     let mut brief = past.clone();
