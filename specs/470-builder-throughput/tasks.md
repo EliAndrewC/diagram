@@ -52,3 +52,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T46 Two smaller paths: Makefile HAMLET_RUN (cargo run --release of the hamlet, make seeds/cohort/spec) compiles with no build slot; and the develop tools refresh's slotted build writes no tool-build Phase line (l7r-tools of dc7abca978 at 2026-12-02T08:35:01Z, named holding a slot in check-639's log, absent from the event log), so a census of slot holders misses it - scripts/hooks/lib/tool-source.sh build_slot_phase (470 T42)
       research: rendering
+- [ ] T47 [bugfix] the memory line refuses a measurement's tree like a builder's though a log-reading measurement compiles nothing (2026-12-02: 470 T45's brief refused at 3.32 GiB, under T38's line of 3.31): a KIND=measurement handout whose brief runs no build should pass the line, or take a reserved small share
+      research: rendering
