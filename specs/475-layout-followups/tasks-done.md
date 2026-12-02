@@ -1,5 +1,8 @@
 # 475-layout-followups - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
 
+- [x] T02 (463 T83) scripts/container/setup-dev-env.sh has no test suite: its git-config section's main checkout, now read from l7r-gate.sh layout main-checkout with a fallback to its own tree (463 T069), runs untested in either shape; a seam to run that section alone (no apt, no sudo) and a case for each shape
+      research: rendering
+      verify: DONE. on origin/main (builder-next named its done commit there)
 - [x] T03 (463 T84) verify-gate.log's writers read where verify_wait.sh now does: scripts/gates/review-tree.sh (ln -sfn at $ROOT/.git/verify-gate.log, line 219; T070's file) and one-gate.sh's message write the link in `l7r-gate.sh layout common`, the dir T074's verify_wait.sh reads - same place in the clone, but a worktree's .git is a file in the develop branch layout; check at T070's landing, else file the writer's switch
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-672): develop 1fa8ce6501 fast-forwarded onto main, its checks green
