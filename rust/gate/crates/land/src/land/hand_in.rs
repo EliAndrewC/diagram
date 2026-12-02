@@ -606,12 +606,19 @@ fn handed(f: &Found, base: Base, first: FirstPass) -> Result<Reply, String> {
         stepped(f, "ready", began, 0);
         return resume(&mut hand, &scratch, first);
     }
+    // 468 T83: the commits since the tree's base (a carry by hand) are the hand-in's too, put back on a refusal
+    let folded = since_base::fold(f, &hand.tree, base)?;
     let unready = f.unready();
     stepped(f, "ready", began, if unready.is_some() { 2 } else { 0 });
     if let Some(why) = unready {
+        since_base::unfold(&hand.tree, folded.as_deref())?;
         return Ok(said(why, 2));
     }
-    hand.base = match base_now(f, &hand.tree, base)? {
+    let now = base_now(f, &hand.tree, base);
+    if !matches!(now, Ok(Ok(_))) {
+        since_base::unfold(&hand.tree, folded.as_deref())?;
+    }
+    hand.base = match now? {
         Ok(now) => now,
         Err(refusal) => return Ok(refusal),
     };
@@ -911,6 +918,7 @@ mod fixup;
 mod integrate;
 mod page;
 mod review_again;
+mod since_base;
 mod spec_lint;
 mod staged;
 
