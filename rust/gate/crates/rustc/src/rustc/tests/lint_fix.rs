@@ -85,3 +85,24 @@ fn a_lint_held_back_is_allowed_in_every_fix_pass() {
         words(&["-A", "clippy::similar_names"])
     );
 }
+
+#[test]
+fn a_crate_whose_format_fails_after_its_fix_is_red_and_named() {
+    let (root, ..) = two_crates();
+    let body =
+        "case \"$*\" in fmt*/rust/a/*) echo 'error: cannot parse' >&2; exit 1;; esac\nexit 0";
+    let world = world_with(&root, body);
+    let done = dispatch(
+        &world,
+        &words(&["lint", "--fix", "--crate", "rust/a rust/b"]),
+    );
+    assert_eq!(done.code, 1);
+    assert!(
+        done.stderr.contains(
+            "rust-checks: lint --fix FAILED on rust/a (format exit 1)\nerror: cannot parse"
+        ),
+        "{}",
+        done.stderr
+    );
+    assert!(done.stdout.contains("rust-checks: lint --fix on rust/b:"));
+}

@@ -85,8 +85,29 @@ pub fn send(
     if !l7r_shared::tiers::runner_dispatches(common) {
         return None;
     }
-    let program = env(PROGRAM).unwrap_or_else(|| "claude".to_owned());
-    start(common, batch, &command(&program, prompt))
+    let program = env(PROGRAM);
+    start(
+        common,
+        batch,
+        &command(program.as_deref().unwrap_or("claude"), prompt),
+    )
+}
+
+/// THE OWED LINE'S DISPATCH (the runner's `snapshot/review.rs`, `moved`): [`send`], and the agent's fields added to `fields`, the
+/// `owed` line, where one started.
+#[must_use]
+pub fn moved(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    batch: &str,
+    prompt: &str,
+    fields: &mut Value,
+) -> Option<Sent> {
+    let sent = send(common, env, batch, prompt)?;
+    if let Some(m) = fields.as_object_mut() {
+        m.extend(sent.fields());
+    }
+    Some(sent)
 }
 
 /// `cmd` started for batch `batch` in the clone of `common`, detached (its own process group, no input), the marker in its
@@ -115,12 +136,13 @@ pub fn start(common: &Path, batch: &str, cmd: &[String]) -> Option<Sent> {
     Some(Sent { pid, log: file })
 }
 
-/// The `move` line of a dispatch made: its batch, process, output file and the bundle it reads.
+/// The `move` line of a dispatch made: its batch, process, output file and the bundle it reads; none made, nothing written.
 ///
 /// # Errors
 ///
 /// The log that cannot be written.
-pub fn logged(common: &Path, batch: &str, sent: &Sent, bundle: &str) -> Result<(), String> {
+pub fn logged(common: &Path, batch: &str, sent: Option<&Sent>, bundle: &str) -> Result<(), String> {
+    let Some(sent) = sent else { return Ok(()) };
     let fields = json!({"move": DISPATCH, "batch": batch, "pid": sent.pid, "agent_log": sent.log.to_string_lossy(), "bundle": bundle});
     log::append(
         common,
@@ -135,11 +157,16 @@ pub fn logged(common: &Path, batch: &str, sent: &Sent, bundle: &str) -> Result<(
 #[must_use]
 pub fn wake(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
     let mut made = Vec::new();
-    for mut line in agent::stranded(common, proc) {
-        let out = line[LOG].as_str().unwrap_or_default().to_owned();
-        let Some(m) = line.as_object_mut() else {
-            continue;
-        };
+    // a stranded line is an `owed` event's, an object
+    let objects = agent::stranded(common, proc)
+        .into_iter()
+        .filter_map(|l| l.as_object().cloned());
+    for mut m in objects {
+        let out = m
+            .get(LOG)
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_owned();
         for k in ["utc", "event", MOVED, PID, LOG] {
             m.remove(k);
         }
@@ -150,12 +177,11 @@ pub fn wake(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
         );
         m.insert("line".to_owned(), json!(woke));
         let batch = m.get("batch").cloned().unwrap_or_default();
-        let fields = Value::Object(m.clone());
-        if log::append(common, now, "owed", &fields).is_err() {
-            continue;
-        }
+        let fields = Value::Object(m);
         let mv = json!({"move": WOKE, "batch": batch, "agent_log": out});
-        if log::append(common, now, moves::MOVE, &mv).is_ok() {
+        let written = log::append(common, now, "owed", &fields)
+            .and_then(|()| log::append(common, now, moves::MOVE, &mv));
+        if written.is_ok() {
             made.extend(log::read(common).pop());
         }
     }

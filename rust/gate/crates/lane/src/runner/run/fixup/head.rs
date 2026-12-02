@@ -16,6 +16,7 @@
 //! mixed into the head start), or where the fixes changed nothing; each call's output is kept beside the attempt's file
 //! (`<attempt>.lint-fix`). A failing call is named on the [`EVENT`] line and the rest still run.
 
+use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
@@ -126,9 +127,7 @@ pub(in crate::runner::run) fn start(
             .map(|o| [o.stdout, o.stderr].concat())
             .unwrap_or_default();
         let text = String::from_utf8_lossy(&both);
-        said.push_str(&format!(
-            "== make lint-fix {crate_arg}: exit {code}\n{text}\n"
-        ));
+        let _ = writeln!(said, "== make lint-fix {crate_arg}: exit {code}\n{text}");
         if code != 0 {
             failed.push(c.clone());
         }

@@ -110,16 +110,13 @@ pub fn look(ask: &Ask, watch: &mut Watch) -> Option<Value> {
         ("held", format!("the correctness tier's runner (pid {pid}) was killed (no stop line); its restart waits for memory under the handout's line ({reading})"))
     } else {
         let started = (ask.start)();
-        match super::holder(common) {
-            Some(new) => {
-                fields["pid"] = json!(new);
-                ("restarted", format!("the correctness tier's runner (pid {pid}) was killed (no stop line); restarted as pid {new} under the handout's line ({reading})"))
-            }
-            None => {
-                watch.seen = Some((pid, ask.now));
-                let said = format!("{}{}", started.stdout, started.stderr);
-                ("failed", format!("the correctness tier's runner (pid {pid}) was killed (no stop line); its restart failed ({reading}): {}", said.trim()))
-            }
+        if let Some(new) = super::holder(common) {
+            fields["pid"] = json!(new);
+            ("restarted", format!("the correctness tier's runner (pid {pid}) was killed (no stop line); restarted as pid {new} under the handout's line ({reading})"))
+        } else {
+            watch.seen = Some((pid, ask.now));
+            let said = format!("{}{}", started.stdout, started.stderr);
+            ("failed", format!("the correctness tier's runner (pid {pid}) was killed (no stop line); its restart failed ({reading}): {}", said.trim()))
         }
     };
     if outcome != "restarted" && watch.said == Some((pid, outcome)) {
@@ -148,7 +145,7 @@ pub fn with<'a>(
     move || {
         let staged =
             l7r_shared::tiers::hand_in_base(common) == Ok(l7r_shared::builder_pool::Base::Staged);
-        let start = || live_start(common, &exe);
+        let start = live_start(common, &exe);
         let ask = Ask {
             common,
             proc: Path::new("/proc"),
@@ -165,10 +162,13 @@ pub fn with<'a>(
     }
 }
 
-/// The tier's start as a hand-in makes it: through the lane tree's launcher (`runner_exe`, else `exe`) under `setsid`.
-fn live_start(common: &Path, exe: &Path) -> Reply {
-    let launcher = super::super::runner_exe(common, exe);
-    super::start(common, &launcher, "setsid", super::super::START_WAIT_S)
+/// The tier's start as a hand-in makes it: through the lane tree's launcher (`runner_exe`, else `exe`) under `setsid`. A closure the
+/// look calls, made here so the test that calls it reaches every line (a closure written in [`with`] was a line no test reached).
+fn live_start<'a>(common: &'a Path, exe: &'a Path) -> impl Fn() -> Reply + 'a {
+    move || {
+        let launcher = super::super::runner_exe(common, exe);
+        super::start(common, &launcher, "setsid", super::super::START_WAIT_S)
+    }
 }
 
 #[cfg(test)]

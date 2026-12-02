@@ -283,14 +283,9 @@ pub(in crate::runner::run) fn check_owed(l: &Lane, s: &Snap, commit: &str) -> Re
 /// `lane-dispatch` knob is `runner`, its line `fields` written moved and the dispatch logged as a move; else the line as it stood,
 /// the session's wake.
 fn moved(l: &Lane, id: &str, prompt: &str, mut fields: Value, at: &str) -> Result<(), String> {
-    let sent = crate::dispatch::send(l.common, l.env, id, prompt);
-    if let (Some(sent), Some(m)) = (&sent, fields.as_object_mut()) {
-        m.extend(sent.fields());
-    }
+    let sent = crate::dispatch::moved(l.common, l.env, id, prompt, &mut fields);
     l.append("owed", &fields)?;
-    sent.map_or(Ok(()), |sent| {
-        crate::dispatch::logged(l.common, id, &sent, at)
-    })
+    crate::dispatch::logged(l.common, id, sent.as_ref(), at)
 }
 
 /// RED WITH THE FIX-UP SPENT (the module's doc): the `open` findings on a change of `todo` gated and placed, to be ejected; none

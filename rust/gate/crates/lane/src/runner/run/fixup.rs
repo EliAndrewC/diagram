@@ -513,14 +513,13 @@ pub(super) fn owed(
         l.append(KIND, &line)?;
         fix.spent = true;
         fix.waiting = true;
-        // the attempt has ended, so the lane's lint head start is made now (468 T73, `head`)
-        if let Some(r) = line["repair"].as_str() {
-            let words = head::start(l, (id, r), tree, &out.lint, &out.attempt)?;
-            if let Some(words) = words.strip_prefix("; ") {
-                let said =
-                    format!("lane: batch {id}'s fix-up (repair {r}), its gate ended: {words}");
-                l.append("owed", &json!({"batch": id, "line": said}))?;
-            }
+        // the attempt has ended, so the lane's lint head start is made now (468 T73, `head`); an early line names its repair
+        // (`early_at` takes no other)
+        let r = line["repair"].as_str().unwrap_or_default();
+        let words = head::start(l, (id, r), tree, &out.lint, &out.attempt)?;
+        if let Some(words) = words.strip_prefix("; ") {
+            let said = format!("lane: batch {id}'s fix-up (repair {r}), its gate ended: {words}");
+            l.append("owed", &json!({"batch": id, "line": said}))?;
         }
         return Ok(true);
     }
@@ -579,13 +578,14 @@ pub(super) const EARLY: &str = "early";
 
 /// Batch `id`'s `fixup` line owed while its attempt `n`'s gate ran, among the log of the clone's `common` directory: the line's
 /// `attempt`, where it names one, that attempt's file `attempt` (468 T25: the gate beside a tier review shares its number with the
-/// next attempt, which a fix-up owed beside it must not answer).
+/// next attempt, which a fix-up owed beside it must not answer). The line names its repair, as [`ask`] writes every one.
 pub(super) fn early_at(common: &Path, id: &str, n: usize, attempt: &str) -> Option<Value> {
     let own = |x: &&Value| {
         x["event"] == KIND
             && x["batch"] == id
             && x["n"] == n
             && x[EARLY] == true
+            && x["repair"].is_string()
             && (x["attempt"].is_null() || x["attempt"] == attempt)
     };
     log::read(common).iter().rev().find(own).cloned()

@@ -148,7 +148,12 @@ fn a_killed_tier_is_restarted_past_the_grace_under_the_line_and_says_so() {
     assert_eq!(line["from"], "own");
     assert_eq!(line["used"], 2_000_000_000_u64);
     // the line reserves both runners whole, neither found under the empty /proc
-    let want = (MAX as f64 * l7r_shared::memuse::REFUSE_FRAC) as u64 - 2 * RESERVE_BYTES;
+    let cap = l7r_shared::memuse::Use {
+        used: 0,
+        max: MAX,
+        from: "own",
+    };
+    let want = cap.line(l7r_shared::memuse::REFUSE_FRAC) - 2 * RESERVE_BYTES;
     assert_eq!(line["line"], want);
     assert!(line["why"]
         .as_str()
@@ -246,6 +251,9 @@ fn nothing_is_restarted_off_staged_while_held_or_after_a_stop() {
     }
     assert_eq!(calls.get(), 0);
     assert!(w.restarts().is_empty());
+    // the stand-in counts its calls, so the zero above is no start asked
+    start();
+    assert_eq!(calls.get(), 1);
 }
 
 #[test]
@@ -283,7 +291,7 @@ fn the_live_step_runs_its_step_and_looks_first() {
 fn the_live_start_is_the_tier_s_start() {
     let dir = l7r_shared::tempdir::TempDir::new("revive-live-start");
     l7r_gate_core::ci::fixtures::git(&dir, &["init", "-q", "-b", "main"]);
-    let r = live_start(&dir.join(".git"), Path::new("/nonexistent/l7r-gate"));
+    let r = live_start(&dir.join(".git"), Path::new("/nonexistent/l7r-gate"))();
     let said = r.stdout;
     let none = said.contains("has no staging and develop branches");
     assert!(none, "{said}");

@@ -10,7 +10,7 @@ use l7r_shared::tempdir::TempDir;
 use l7r_shared::tiers::{set, By, LANE_DISPATCH};
 use serde_json::json;
 
-use super::{command, send, start, wake, PROGRAM};
+use super::{command, logged, moved, send, start, wake, PROGRAM};
 use crate::log;
 
 const BY: By = By {
@@ -27,28 +27,22 @@ fn clone(tag: &str) -> (TempDir, PathBuf) {
     (t, common)
 }
 
-/// Waits up to five seconds for `pid` to read as ended.
-fn ended(pid: u32, batch: &str) -> bool {
+/// Whether `done` holds within `limit`, asked every 20 ms.
+fn within(limit: Duration, done: impl Fn() -> bool) -> bool {
     let start = Instant::now();
-    while start.elapsed() < Duration::from_secs(5) {
-        if !lives(Path::new("/proc"), u64::from(pid), batch) {
-            return true;
-        }
+    let mut held = done();
+    while !held && start.elapsed() < limit {
         std::thread::sleep(Duration::from_millis(20));
+        held = done();
     }
-    false
+    held
 }
 
-/// Waits up to five seconds for the file at `log` to hold `words`.
-fn said_within(log: &Path, words: &str) -> bool {
-    let start = Instant::now();
-    while start.elapsed() < Duration::from_secs(5) {
-        if std::fs::read_to_string(log).is_ok_and(|t| t.contains(words)) {
-            return true;
-        }
-        std::thread::sleep(Duration::from_millis(20));
-    }
-    false
+const FIVE_S: Duration = Duration::from_secs(5);
+
+#[test]
+fn the_wait_gives_up_at_its_limit() {
+    assert!(!within(Duration::from_millis(30), || false));
 }
 
 #[test]
@@ -79,19 +73,41 @@ fn nothing_is_started_at_the_knob_s_default_and_the_agent_is_at_runner() {
     let program = stub.to_string_lossy().into_owned();
     let env = |k: &str| (k == PROGRAM).then(|| program.clone());
     assert_eq!(send(&common, &env, "lane-9", "MODE review: x"), None);
+    // the owed line left as it stood, and no move logged
+    let mut fields = json!({"batch": "lane-9"});
+    assert_eq!(
+        moved(&common, &env, "lane-9", "MODE review: x", &mut fields),
+        None
+    );
+    assert_eq!(fields, json!({"batch": "lane-9"}));
+    logged(&common, "lane-9", None, "/b.md").unwrap();
+    assert!(log::read(&common).is_empty());
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
-    let sent = send(&common, &env, "lane-9", "MODE review: x").unwrap();
+    let sent = moved(&common, &env, "lane-9", "MODE review: x", &mut fields).unwrap();
     assert!(sent.log.starts_with(common.join("l7r-lane/agents")));
+    // the owed line carries the agent, and the dispatch is a move of the lane's log
+    assert_eq!(fields["moved"], true);
+    assert_eq!(fields["pid"], sent.pid);
+    logged(&common, "lane-9", Some(&sent), "/b.md").unwrap();
+    let last = log::read(&common).pop().unwrap();
+    assert_eq!(last["move"], "dispatch");
+    assert_eq!(last["pid"], sent.pid);
+    assert_eq!(last["bundle"], "/b.md");
     // the program started with the batch's marker, as it says itself (its liveness is read on a scratch `/proc` by the shared crate's
     // tests: on 2026-12-02 one whole-crate run under load read the stand-in already gone, `kill` finding no process, cause not found)
-    assert!(said_within(&sent.log, "started lane-9"));
+    assert!(within(FIVE_S, || std::fs::read_to_string(&sent.log)
+        .is_ok_and(|t| t.contains("started lane-9"))));
     let fields = sent.fields();
     assert_eq!(fields["moved"], true);
     assert_eq!(fields["pid"], sent.pid);
     let _ = std::process::Command::new("kill")
         .arg(sent.pid.to_string())
         .status();
-    assert!(ended(sent.pid, "lane-9"));
+    assert!(within(FIVE_S, || !lives(
+        Path::new("/proc"),
+        u64::from(sent.pid),
+        "lane-9"
+    )));
     // a program that cannot start: no agent, the line the session's
     let none = |k: &str| (k == PROGRAM).then(|| "/no/such/program".to_owned());
     assert_eq!(send(&common, &none, "lane-9", "p"), None);
