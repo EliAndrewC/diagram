@@ -444,3 +444,55 @@ fn the_day_s_sweep_removes_a_clean_idle_scratch_worktree_and_a_live_session_s_id
     c.proc = base.join("no-proc");
     assert!(super::sweep::clean_trees(&c, now()).is_empty() && kept.exists());
 }
+
+#[test]
+fn a_moved_home_sweeps_its_own_fixture_never_the_machine_s_tmp() {
+    // 473 T07: a suite's part moves HOME (tests/hooks/parts.sh) and sets no SCRATCH_SWEEP_ROOT or SCRATCH_SWEEP_TMP; its sweep judged
+    // the real /tmp, the real session root and the real clones with the fixture's empty session registry. The account's home, from
+    // the password database, is the real one; any other HOME is a fixture's, and the machine-wide paths go under it.
+    let me = super::uid();
+    let passwd = std::fs::read_to_string("/etc/passwd").unwrap();
+    let real = passwd
+        .lines()
+        .map(|l| l.split(':').collect::<Vec<_>>())
+        .find(|f| f.get(2) == Some(&me.to_string().as_str()))
+        .and_then(|f| f.get(5).map(PathBuf::from))
+        .expect("this account's row in /etc/passwd");
+    let home = |h: &str| {
+        let h = h.to_owned();
+        move |k: &str| (k == "HOME").then(|| h.clone())
+    };
+    // a moved HOME's sweep reads its own fixture
+    let moved = Config::from_env(&home("/h"), me);
+    let got = [moved.root, moved.tmp, moved.clones, moved.mirror];
+    let want = [
+        format!("/h/tmp/claude-{me}"),
+        "/h/tmp".into(),
+        "/h/diagram/.clones".into(),
+        "/h/diagram".into(),
+    ];
+    assert_eq!(got, want.map(PathBuf::from));
+    // the knobs still win under a moved HOME (test-disk-floor.sh sets them)
+    let set = Config::from_env(
+        &|k| match k {
+            "HOME" => Some("/h".to_owned()),
+            "SCRATCH_SWEEP_TMP" => Some("/t".to_owned()),
+            "SCRATCH_SWEEP_ROOT" => Some("/r".to_owned()),
+            _ => None,
+        },
+        me,
+    );
+    assert!(set.tmp == Path::new("/t") && set.root == Path::new("/r"));
+    // the account's own home, with a trailing slash or not, is the real one: the machine's paths
+    for h in [real.clone(), real.join("")] {
+        let c = Config::from_env(&home(&h.to_string_lossy()), me);
+        assert_eq!(
+            (c.root, c.tmp, c.mirror),
+            (
+                PathBuf::from(format!("/tmp/claude-{me}")),
+                PathBuf::from("/tmp"),
+                PathBuf::from("/diagram")
+            )
+        );
+    }
+}

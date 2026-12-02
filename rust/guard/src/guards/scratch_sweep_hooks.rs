@@ -98,6 +98,19 @@ impl Config {
     pub(crate) fn from_env(env: &dyn Fn(&str) -> Option<String>, uid: u32) -> Self {
         let set = |k: &str| env(k).filter(|v| !v.is_empty());
         let home = PathBuf::from(set("HOME").unwrap_or_default());
+        // A MOVED HOME IS A FIXTURE'S (473 T07): a suite's part moves HOME (`tests/hooks/parts.sh`) and sets none of the knobs below,
+        // so a prompt through every guard would start a real sweep judging the machine's `/tmp`, session root and clones beside the
+        // fixture's empty session registry. A HOME that is not the account's own (`/etc/passwd`) takes those paths under it; an
+        // empty HOME, or an account the database holds no row for, keeps the machine's, as before.
+        let machine = account_home(uid)
+            .is_none_or(|real| home.as_os_str().is_empty() || same_dir(&home, &real));
+        let base = |p: &str| {
+            if machine {
+                PathBuf::from(p)
+            } else {
+                home.join(p.trim_start_matches('/'))
+            }
+        };
         let days: f64 = set("SCRATCH_SWEEP_DAYS")
             .and_then(|v| v.parse().ok())
             .filter(|d: &f64| d.is_finite() && *d >= 0.0)
@@ -112,19 +125,16 @@ impl Config {
         let cache_hours = knob("L7R_CACHE_IDLE_HOURS", disk::IDLE_HOURS);
         // the main checkout, and today's clones directory under it by the layout resolver's name for it (463 T023); the develop
         // branch layout's own trees, `<mirror>/.worktrees`, are the resolver's word on the mirror where a sweep reads them
-        let mirror =
-            set("SCRATCH_SWEEP_MIRROR").map_or_else(|| PathBuf::from("/diagram"), PathBuf::from);
+        let mirror = set("SCRATCH_SWEEP_MIRROR").map_or_else(|| base("/diagram"), PathBuf::from);
         Self {
-            root: set("SCRATCH_SWEEP_ROOT").map_or_else(
-                || PathBuf::from(format!("/tmp/claude-{uid}")),
-                PathBuf::from,
-            ),
+            root: set("SCRATCH_SWEEP_ROOT")
+                .map_or_else(|| base(&format!("/tmp/claude-{uid}")), PathBuf::from),
             projects: set("SCRATCH_SWEEP_PROJECTS")
                 .map_or_else(|| home.join(".claude/projects"), PathBuf::from),
             cargo: set("SCRATCH_SWEEP_CARGO")
                 .map_or_else(|| home.join(".cache/l7r-cargo-target"), PathBuf::from),
             clones: set("SCRATCH_SWEEP_CLONES").map_or_else(
-                || PathBuf::from("/diagram").join(crate::shared::layout::CLONES),
+                || base("/diagram").join(crate::shared::layout::CLONES),
                 PathBuf::from,
             ),
             mirror,
@@ -156,7 +166,7 @@ impl Config {
                 reason = "a finite, non-negative knob"
             )]
             budget: (knob("L7R_CACHE_BUDGET_GB", disk::BUDGET_GB) * 1e9) as u64,
-            tmp: set("SCRATCH_SWEEP_TMP").map_or_else(|| PathBuf::from("/tmp"), PathBuf::from),
+            tmp: set("SCRATCH_SWEEP_TMP").map_or_else(|| base("/tmp"), PathBuf::from),
             tmp_age: Duration::from_secs_f64(
                 knob("SCRATCH_SWEEP_TMP_HOURS", disk::TMP_HOURS) * 3600.0,
             ),
@@ -201,6 +211,23 @@ impl Config {
             Err(_) => true,
         }
     }
+}
+
+/// The home `/etc/passwd` holds for `uid`; None where it holds no row for it (473 T07).
+fn account_home(uid: u32) -> Option<PathBuf> {
+    let uid = uid.to_string();
+    std::fs::read_to_string("/etc/passwd")
+        .ok()?
+        .lines()
+        .map(|l| l.split(':').collect::<Vec<_>>())
+        .find(|f| f.get(2) == Some(&uid.as_str()))
+        .and_then(|f| f.get(5).map(PathBuf::from))
+}
+
+/// One directory: equal as written (a trailing slash aside), or as resolved.
+fn same_dir(a: &std::path::Path, b: &std::path::Path) -> bool {
+    a.components().eq(b.components())
+        || matches!((std::fs::canonicalize(a), std::fs::canonicalize(b)), (Ok(x), Ok(y)) if x == y)
 }
 
 /// This process's uid, from its own `/proc` entry - never a hard-coded 1000.
