@@ -30,9 +30,9 @@
     "utc": "2026-11-29T08:46:52Z"
   },
   "builders": {
-    "state": "3",
-    "why": "memguard killed the correctness tier's runner (1.6 GB) at 20:40 local with the containers at the 10 GB cap under six builders; halved so the tier can run",
+    "state": "4",
+    "why": "463 step 5 (the GM's first priority) starts two units at once; anon 2.4 GB with a gate running",
     "who": "Eli Courtwright",
-    "utc": "2026-12-02T01:41:16Z"
+    "utc": "2026-12-02T02:23:30Z"
   }
 }
