@@ -52,5 +52,3 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T67 Promote the pool log's take-by-count replay (dev/measurements/2026-12-02/470-t66-held-vs-count/replay.py: each take against the count it read, classed by its brief, and the deferral replay) to a measure subcommand with a make target, as the hand-in's 461 T211 notice asked; and say in make builder-next when the trees held are at the count, so a session sees the next handout will be refused (470 T66's count-refused)
       research: rendering
-- [ ] T68 [blocking] make builder-next names no pick while open, briefable tasks exist (2026-12-02 ~14:30Z: '1 of 2 builders in flight, 5 pool trees free', the stepped-count line, then only queue-file and 'on staging' lines - no policy pick and no reason, while 467 T25 and some 80 other open tasks exist and make builder-brief T=T25 F=467 briefs at once): name the policy's pick whenever a slot is free, or say for each candidate class why none is offered; this, with the stepped count, is what left the GM seeing 'nothing to schedule' with about 100 tasks open
-      research: rendering
