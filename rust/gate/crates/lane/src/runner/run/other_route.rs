@@ -4,9 +4,9 @@
 //! ALREADY ON MAIN path (`snapshot.rs`, 464 T77; `run_batch`'s step 1) lands it with no run. So its tasks stood open on main for
 //! good; T233 ticked only what `snapshot/direct.rs` itself pushed. Here, each such hand-in whose commit the lane's tree (brought to
 //! `origin/main`) holds and whose tasks main leaves open is ticked there by the landing's tick, no gate - main already holds the
-//! work, its checks the route's - in ONE commit pushed to main (`direct::tick_held`, T233's ticks, the model). A tick or a push that
-//! does not go is ONE `owed` line naming the `make tick` to run; it is not retried (the caller drops the hand-in either way, as
-//! before: main holds its work). A hand-in a later one of its task superseded is never ticked here: the newer is the task's. Only
+//! work, its checks the route's - in ONE commit pushed to main (`direct::tick_held`, T233's ticks, the model). A push that loses a
+//! race is made again on the new main (`direct::tick_held_by`, 468 T69, bounded); a tick, or a push that still does not go, is ONE
+//! `owed` line naming the `make tick` to run (the caller drops the hand-in either way, as before: main holds its work). A hand-in a later one of its task superseded is never ticked here: the newer is the task's. Only
 //! the tasks its commit's message completes are ticked (461 T247: 22a0b96ac6's done line ticked 461 T198 and T202, which its
 //! `Leaves open:` line kept open, 336b688000).
 //!

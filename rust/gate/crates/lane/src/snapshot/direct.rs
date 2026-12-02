@@ -223,6 +223,12 @@ pub(crate) type Gave = Vec<(String, Vec<String>)>;
 /// [`tick_held`] with each refusal carrying the commits of the hand-ins that gave it: a refusal of one hand-in's ticks its commit
 /// alone, the push's or the fixes' that no tick of one hand-in gave every hand-in's (465 T18, lane-56's tier review, f92: the lane's
 /// tick of a hand-in main reached by another route keys each refusal it says on the hand-ins that gave it, not on the step's whole set).
+///
+/// A PUSH THAT LOSES A RACE (468 T69) is not handed on: where the push is refused and `origin`'s main has moved on from the tree's
+/// base, the tree is reset to that new main and the ticks made again there (a task main now ticks is ticked no more), up to
+/// [`RACE_TRIES`] pushes in all; only where every one is refused is the refusal said, naming the race. WHY: on 2026-12-02, after the
+/// direct push 4e986e34b5, one lost race handed 470 T34 T37, 471 T07 T08 T09 T20 T22 and 472 T23 to the session as eight `make tick`
+/// calls (git's "Note about fast-forwards" hint), work the lane could redo in one fetch.
 pub(crate) fn tick_held_by(
     tree: &Path,
     hand_ins: &[&log::HandIn],
@@ -230,12 +236,62 @@ pub(crate) fn tick_held_by(
     how: &str,
     push: &dyn Fn(&Path, &str) -> Result<(), String>,
 ) -> (Vec<String>, Gave, Vec<String>) {
+    let every: Vec<String> = hand_ins.iter().map(|h| h.commit.clone()).collect();
+    let mut tries = 0;
+    loop {
+        let base = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
+        let (done, mut gave, commits, lost) =
+            tick_attempt(tree, hand_ins, (note, how), push, &every);
+        let Some(e) = lost else {
+            return (done, gave, commits);
+        };
+        tries += 1;
+        let _ = git(tree, &["reset", "-q", "--hard", &base]);
+        if tries < RACE_TRIES && main_moved(tree, &base) {
+            let _ = git(tree, &["reset", "-q", "--hard", "FETCH_HEAD"]);
+            continue;
+        }
+        let race = if tries > 1 {
+            format!(" (main moved under them: {tries} pushes, each lost a race)")
+        } else {
+            String::new()
+        };
+        gave.push((
+            format!(
+                "the ticks of {} did not reach main: {e}{race}",
+                done.join(", ")
+            ),
+            every,
+        ));
+        return (Vec::new(), gave, Vec::new());
+    }
+}
+
+/// How many pushes [`tick_held_by`] makes of its ticks, each after main moved under the last (468 T69): a race lost twice in a row
+/// is rare (the 2026-12-02 one was one lost race), and a third try bounds the step's time where main moves without rest.
+pub(crate) const RACE_TRIES: usize = 3;
+
+/// Whether `origin`'s main, fetched into `FETCH_HEAD` in `tree`, moved on from `base` (a descendant of it): a race lost, worth a
+/// try on the new tip. A fetch that fails, or a main that did not move, is no race: the refusal is said as it came.
+fn main_moved(tree: &Path, base: &str) -> bool {
+    git(tree, &["fetch", "-q", "origin", "main"]).0
+        && git(tree, &["merge-base", "--is-ancestor", base, "FETCH_HEAD"]).0
+        && git(tree, &["rev-parse", "FETCH_HEAD"]).1.trim() != base
+}
+
+/// One try of [`tick_held_by`] at `tree`'s HEAD: what was ticked, each refusal with its hand-ins, the commits whose ticks reached
+/// main, and the push's refusal where the tick commit was made but its push did not go (the tree left for the caller to reset).
+fn tick_attempt(
+    tree: &Path,
+    hand_ins: &[&log::HandIn],
+    (note, how): (&str, &str),
+    push: &dyn Fn(&Path, &str) -> Result<(), String>,
+    every: &[String],
+) -> (Vec<String>, Gave, Vec<String>, Option<String>) {
     let (mut done, mut why, mut dirs, mut commits) =
         (Vec::new(), Vec::new(), Vec::new(), Vec::new());
     let mut gave: Gave = Vec::new();
-    let every: Vec<String> = hand_ins.iter().map(|h| h.commit.clone()).collect();
     let (mut homes, mut triggers): (Vec<PathBuf>, Vec<String>) = (Vec::new(), Vec::new());
-    let base = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
     for h in hand_ins.iter().map(|h| completed(tree, h)) {
         // each task in its own feature's tasks.md (464 T129: a repair spanning features names another's `<feature>:<task>`)
         let owned = h.owned();
@@ -293,7 +349,7 @@ pub(crate) fn tick_held_by(
         gave.extend(why.drain(..).map(|w| (w, vec![h.commit.clone()])));
     }
     if done.is_empty() {
-        return (done, gave, commits);
+        return (done, gave, commits, None);
     }
     let mut add = vec!["add".to_owned(), "-A".to_owned(), "--".to_owned()];
     add.extend(
@@ -305,24 +361,26 @@ pub(crate) fn tick_held_by(
     let message = format!("{} ticked ({how})", done.join(", "));
     let committed = git(tree, &add).0 && git(tree, &["commit", "-q", "-m", &message]).0;
     let head = git(tree, &["rev-parse", "HEAD"]).1;
-    let pushed = if committed {
-        push(tree, head.trim())
-    } else {
-        Err("the tick commit could not be made".to_owned())
-    };
-    if let Err(e) = pushed {
-        let _ = git(tree, &["reset", "-q", "--hard", &base]);
+    if !committed {
+        let base = git(tree, &["rev-parse", "HEAD"]).1;
+        let _ = git(tree, &["reset", "-q", "--hard", base.trim()]);
         gave.push((
-            format!("the ticks of {} did not reach main: {e}", done.join(", ")),
-            every,
+            format!(
+                "the ticks of {} did not reach main: the tick commit could not be made",
+                done.join(", ")
+            ),
+            every.to_vec(),
         ));
-        return (Vec::new(), gave, Vec::new());
+        return (Vec::new(), gave, Vec::new(), None);
+    }
+    if let Err(e) = push(tree, head.trim()) {
+        return (done, gave, commits, Some(e));
     }
     // the fixes' rows are on main: pending no longer
     if let Err(e) = landing::forget(tree, &triggers) {
-        gave.push((e, every));
+        gave.push((e, every.to_vec()));
     }
-    (done, gave, commits)
+    (done, gave, commits, None)
 }
 
 /// The fixes [`settle`] settled for `feature`, once its ticks ran (464 T161): where `all_ticked` is false the fix stays pending for

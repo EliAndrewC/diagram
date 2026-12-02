@@ -455,6 +455,92 @@ fn the_ticks_push_refused_leaves_main_at_the_tip_and_the_done_ref_standing() {
     assert!(!done_refs_left(&w).is_empty());
 }
 
+/// 468 T69: the ticks' push that LOSES A RACE (main moved by another push between the route's push and the ticks') is not handed
+/// to the session: the tree fetches main, ticks again on the new tip and pushes, so main holds both the racing commit and the ticks,
+/// the done ref is dropped and no `owed` line is written (2026-12-02, after 4e986e34b5: eight ticks handed over as `make tick` calls).
+#[test]
+fn the_ticks_push_that_loses_a_race_is_ticked_again_on_the_new_main_and_pushed() {
+    let (w, origin) = world("direct-tick-race");
+    let line = format!("- [ ] T08 still open\n{BLOCKING}");
+    let s = handed_in(&w, "T01", &line, "");
+    done_ref(&w, "T01", &s);
+    let race = w.root.with_file_name("race");
+    let raced = Cell::new(false);
+    // the route's push goes; before the ticks' first push another push moves main (a racing commit on the route's tip)
+    let push = |tree: &Path, to: &str| {
+        if to != s && !raced.replace(true) {
+            git(
+                &w.root,
+                &[
+                    "worktree",
+                    "add",
+                    "-q",
+                    "--detach",
+                    &race.to_string_lossy(),
+                    &s,
+                ],
+            );
+            commit(&race, "race.txt", "raced\n");
+            git(&race, &["push", "-q", "origin", "HEAD:refs/heads/main"]);
+        }
+        direct::push(tree, to)
+    };
+    assert!(stepped(&w, &|_, _| 0, &push, &|_| Ok(())));
+    assert!(raced.get());
+    let main = bare_main(&origin);
+    let racing = git(&race, &["rev-parse", "HEAD"]);
+    assert_eq!(git(&origin, &["rev-parse", &format!("{main}^")]), racing);
+    let l = &of(&w, direct::EVENT)[0];
+    assert_eq!(l["ticked"], serde_json::json!(["77 T01"]), "{l}");
+    assert!(l["tick_why"].is_null(), "{l}");
+    assert!(main_boxes(&origin).contains("- [x] T01 [blocking]"));
+    assert!(tick_owed(&w).is_empty());
+    assert_eq!(done_refs_left(&w), "");
+}
+
+/// 468 T69: a race lost on every try - main moved before each of the ticks' pushes - is said once the tries run out, naming the
+/// race, and owed as before; the tries are bounded.
+#[test]
+fn the_ticks_push_that_loses_every_race_is_said_naming_the_race() {
+    let (w, origin) = world("direct-tick-races");
+    let line = format!("- [ ] T08 still open\n{BLOCKING}");
+    let s = handed_in(&w, "T01", &line, "");
+    done_ref(&w, "T01", &s);
+    let race = w.root.with_file_name("race");
+    git(
+        &w.root,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            &race.to_string_lossy(),
+            &s,
+        ],
+    );
+    let raced = Cell::new(0);
+    let push = |tree: &Path, to: &str| {
+        if to != s {
+            raced.set(raced.get() + 1);
+            commit(&race, "race.txt", &format!("raced {}\n", raced.get()));
+            git(&race, &["push", "-q", "origin", "HEAD:refs/heads/main"]);
+        }
+        direct::push(tree, to)
+    };
+    assert!(stepped(&w, &|_, _| 0, &push, &|_| Ok(())));
+    assert_eq!(raced.get(), direct::RACE_TRIES);
+    assert_eq!(bare_main(&origin), git(&race, &["rev-parse", "HEAD"]));
+    let l = &of(&w, direct::EVENT)[0];
+    assert_eq!(l["ticked"], serde_json::json!([]));
+    let why = l["tick_why"][0].as_str().unwrap();
+    assert!(
+        why.contains("did not reach main: ") && why.contains("3 pushes, each lost a race"),
+        "{why}"
+    );
+    assert_eq!(tick_owed(&w).len(), 1);
+    assert!(!done_refs_left(&w).is_empty());
+}
+
 #[test]
 fn a_hand_in_of_no_feature_and_a_tick_commit_refused_are_each_said() {
     let (w, origin) = world("direct-tick-commit");
