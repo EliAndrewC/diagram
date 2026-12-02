@@ -125,4 +125,53 @@ fn a_lane_repair_owed_gets_the_next_tree_and_an_ordinary_handout_yields_to_it() 
         "{}",
         waits.stderr
     );
+    // each refusal a line of the pool's log, its why said (470 T32): the ordinary handout's yield, then the repair's past the line
+    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let whys: Vec<String> = log
+        .lines()
+        .map(|l| serde_json::from_str::<serde_json::Value>(l).unwrap())
+        .filter(|l| l["event"] == "memory-refused")
+        .map(|l| {
+            format!(
+                "{} {}",
+                l["detail"].as_str().unwrap(),
+                l["why"].as_str().unwrap()
+            )
+        })
+        .collect();
+    assert_eq!(whys, ["9001 T03 yield", "9001 T04 line"]);
+}
+
+/// A memory refusal on the pool's log with its reading (470 T32): r129's two refusals at 6.33 and 6.05 GiB (2026-12-02 about 05:35Z)
+/// left no line there nor in `l7r-events`, so no tool could count the handouts held; a handout the reading lets through writes none.
+#[test]
+fn a_memory_refusal_is_a_line_of_the_pool_s_log_with_its_reading() {
+    let (dir, root) = world("pool-memuse-log");
+    let e = env(&dir);
+    put(
+        &e.cgroup.join("memory.stat"),
+        &format!("anon {}\nkernel {}\n", 6 * GIB, GIB),
+    );
+    put(&e.cgroup.join("memory.max"), &format!("{}\n", 10 * GIB));
+    let none = run(&words(&["take", "T02,T03", "9001-x"]), &root, &e);
+    assert_eq!(none.code, 2);
+    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap_or_default();
+    let lines: Vec<serde_json::Value> = log
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .filter(|l: &serde_json::Value| l["event"] == "memory-refused")
+        .collect();
+    assert_eq!(
+        lines,
+        [serde_json::json!({
+            "utc": "2026-11-26T12:00:00Z", "event": "memory-refused", "detail": "9001 T02,T03", "why": "line", "builders": 3,
+            "mem_use": {"used": 7 * GIB, "max": 10 * GIB, "from": "own", "line": 6 * GIB}
+        })]
+    );
+    // under the line: handed out, no further refusal logged
+    put(&e.cgroup.join("memory.stat"), &format!("anon {}\n", GIB));
+    let took = run(&words(&["take", "T02,T03", "9001-x"]), &root, &e);
+    assert_eq!(took.code, 0, "{}", took.stderr);
+    let after = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    assert_eq!(after.matches("memory-refused").count(), 1);
 }

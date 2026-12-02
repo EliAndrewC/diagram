@@ -12,14 +12,20 @@
 //! ordinary builders held the memory, and the lane waited on work any of them could have yielded to. The task line offered a
 //! reserved headroom too; raising the repair's line was declined, since 6.33 GiB plus a compile's peak passes the 9.3 GB kill.
 //! The lane's files are read only near the line, where a refusal is possible.
+//!
+//! EACH REFUSAL A LINE OF THE POOL'S LOG (470 T32): `memory-refused`, its `detail` the tasks refused as a holder reads, its `why`
+//! `line` (past the line) or `yield` (an ordinary handout yielding to a lane repair), with the reading that refused them as
+//! `mem_use` (the sample's own field). r129's two refusals at 6.33 and 6.05 GiB (2026-12-02 about 05:35Z) left no line anywhere,
+//! so the handouts held were read from the session's transcript.
 
 use std::path::Path;
 
 use l7r_shared::builder_pool::Tree;
 use l7r_shared::builder_queue::repairs::{self, Repair};
 use l7r_shared::memuse::{self, Use};
+use serde_json::json;
 
-use super::{refused, Env};
+use super::{log_in, refused, Env};
 use crate::Reply;
 
 /// A wide compile's measured peak, GiB (461 T249): the room an ordinary handout leaves under the line while a lane repair waits.
@@ -52,12 +58,21 @@ pub(super) fn refusal(
     let mine = owed
         .iter()
         .find(|r| r.key == feature && tasks.iter().any(|t| r.tasks.contains(t)));
+    let logged = |why: &str| {
+        let holder = format!("{feature} {}", tasks.join(","));
+        log_in(
+            common,
+            &json!({"utc": env.now, "event": "memory-refused", "detail": holder.trim(), "why": why, "builders": env.builders, "mem_use": at.json()}),
+        );
+    };
     if mine.is_none() && !owed.is_empty() {
+        logged("yield");
         return Some(yielded(&at, &owed));
     }
     if !at.over(memuse::REFUSE_FRAC) {
         return None;
     }
+    logged("line");
     let lane = mine.map_or_else(String::new, |r| format!("builder-tree: this is the lane's repair {}: an ordinary handout yields to it from {} GiB in use meanwhile, so the room a running compile frees is its (470 T28)\n", r.name(), memuse::gib(yields)));
     Some(refused(format!(
         "builder-tree: refused - no tree handed out: memory in use is {} of {} GiB (anon + kernel, {}), past {} of the cap ({} GiB); a builder's compile adds up to 2.54 GiB, and at 9.3 GB in use memguard killed the tier runner (2026-12-02 about 01:40Z, 470 T25)\nbuilder-tree: wait for a running compile to end and ask again (make sampler shows the reading each sample, `mem_use`)\n{lane}",

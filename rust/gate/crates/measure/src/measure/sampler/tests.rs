@@ -94,7 +94,7 @@ pub(super) fn world(tag: &str) -> (TempDir, Env) {
     (dir, env)
 }
 
-fn lines(path: &Path) -> Vec<String> {
+pub(super) fn lines(path: &Path) -> Vec<String> {
     super::read(path).lines().map(str::to_owned).collect()
 }
 
@@ -141,7 +141,7 @@ fn a_process_s_start_time_is_read_past_its_name_and_a_zombie_is_gone() {
 }
 
 /// The loop on a clock that moves ten seconds a reading and a nap that counts.
-fn looped(env: &Env, nap: &mut dyn FnMut(u64)) -> &'static str {
+pub(super) fn looped(env: &Env, nap: &mut dyn FnMut(u64)) -> &'static str {
     let mut at = 1_795_694_390;
     let mut clock = || {
         at += 10;
@@ -209,7 +209,7 @@ fn stand_in(common: &Path) -> Vec<String> {
     words(&["sh", "-c", script, &common.join(PID).to_string_lossy()])
 }
 
-fn real(tag: &str) -> (TempDir, Env) {
+pub(super) fn real(tag: &str) -> (TempDir, Env) {
     let (dir, mut env) = world(tag);
     env.proc = PathBuf::from("/proc");
     env.worker = stand_in(&env.common);
@@ -662,3 +662,4 @@ fn the_ceiling_is_the_count_the_switch_record_s_home_holds() {
 mod contention;
 mod mem_use;
 mod pids;
+mod stale;

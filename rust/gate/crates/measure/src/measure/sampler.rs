@@ -14,7 +14,9 @@
 //!   deleted), after `L7R_SAMPLE_MAX_H` hours (12), and when the file passes [`MAX_BYTES`]; each end is a line of `sampler.log`
 //!   beside the samples. Where a build replaces its binary it `exec`s the new one (`run --common <dir> --first <its first
 //!   start>`, the same pid, its hours counted from the first start), so a sample reads with the built code within one interval
-//!   (461 T61); a re-run that fails samples on and asks again at the next sample.
+//!   (461 T61); a re-run that fails samples on and asks again at the next sample. The path watched is the shared tools' `good`
+//!   link's where the program is a versioned build under it ([`stable`], 470 T32), and a start that finds the running sampler's
+//!   program deleted stops it and starts a new one.
 //! - `stop` (`make sampler-stop`): the pid file removed and the sampler sent `TERM`.
 //! - `status` (`make sampler`): running or not, the file's lines and size, the last line of `sampler.log`.
 //! - `report` (`make sampler-report`): [`report`].
@@ -435,13 +437,28 @@ fn size(path: &Path) -> u64 {
 /// 3387947 ran the code it started with for its twelve hours, listing the lane's tree in 215 samples after 461 T13 left it out).
 /// Two `stat`s, the cheap stand-in for a content id: `<proc>/self/exe` follows the kernel's link to the file this process runs,
 /// even once unlinked, and its device and inode are the path's until a build puts a new file there. A path not there (a build
-/// mid-link) is no rebuild.
-fn rebuilt(env: &Env) -> Option<&Path> {
+/// mid-link) is no rebuild. The path is [`stable`]'s, the `good` link's where the program is a versioned tools' build.
+fn rebuilt(env: &Env) -> Option<PathBuf> {
     use std::os::unix::fs::MetadataExt as _;
-    let exe = env.exe.as_deref()?;
+    // the tools' `good` link where the program is a versioned build under it (470 T32, [`stable`])
+    let exe = stable(env.exe.as_deref()?);
     let id = |p: &Path| p.metadata().ok().map(|m| (m.dev(), m.ino()));
-    let (running, there) = (id(&env.proc.join("self/exe"))?, id(exe)?);
+    let (running, there) = (id(&env.proc.join("self/exe"))?, id(&exe)?);
     (running != there).then_some(exe)
+}
+
+/// THE PATH A SAMPLER WATCHES for its next build (470 T32): the shared tools' `good` link's where `exe` sits in a versioned build
+/// beside it (`<tools>/good.<commit>/l7r-gate`, the `good` link naming the newest), else `exe` itself. `current_exe` resolves the
+/// link, and a versioned file is never written again - so pid 19106, started 2026-12-02T02:02:57Z from `good.93f514a8c3`, watched a
+/// path no build moved and ran without 470 T25's `mem_use` for four hours.
+pub(super) fn stable(exe: &Path) -> PathBuf {
+    let linked = || {
+        let dir = exe.parent()?;
+        dir.file_name()?.to_str()?.strip_prefix("good.")?;
+        let path = dir.parent()?.join("good").join(exe.file_name()?);
+        path.exists().then_some(path)
+    };
+    linked().unwrap_or_else(|| exe.to_path_buf())
 }
 
 /// The re-run's words: the sampler's own `run`, its first start carried so its hours count from there.
@@ -508,7 +525,7 @@ pub fn work(
         }
         if let Some(exe) = rebuilt(env) {
             // returns only where the re-run failed (a build mid-write): sample on in this code, and ask again at the next sample
-            let _ = (env.exec)(&rerun(env, exe, first));
+            let _ = (env.exec)(&rerun(env, &exe, first));
         }
         let mut row = sample(env, at);
         let got = host_reading(env);
@@ -556,14 +573,37 @@ fn close_inherited() {
     }
 }
 
+/// Whether process `pid`'s program is deleted - the kernel's link to it reads ` (deleted)` - as a versioned tools' build is once pruned
+/// (470 T32: pid 19106 ran `good.93f514a8c3/l7r-gate (deleted)`, and every handout's start said one was running).
+fn deleted(env: &Env, pid: u32) -> bool {
+    std::fs::read_link(env.proc.join(pid.to_string()).join("exe"))
+        .is_ok_and(|p| p.to_string_lossy().ends_with(" (deleted)"))
+}
+
 /// `start`: the running sampler named, or a new one started detached - a dead one's pid file replaced, a samples file past its
 /// bound moved aside first.
 fn start(env: &Env) -> Reply {
     let file = env.samples();
+    let mut said = String::new();
+    // a sampler whose program is deleted runs code a build has replaced: stopped here, a new one started (470 T32)
+    if let Some(pid) = running(env).filter(|pid| deleted(env, *pid)) {
+        let _ = std::fs::remove_file(env.common.join(PID));
+        let _ = Command::new("kill")
+            .arg(pid.to_string())
+            .stderr(Stdio::null())
+            .status();
+        append(
+            &env.common.join(DIR).join(LOG),
+            &format!(
+                "{} pid {pid} stopped: its program was deleted (a build replaced it; 470 T32)",
+                utc(now())
+            ),
+        );
+        let _ = writeln!(said, "sampler: the one running (pid {pid}) runs a program since deleted - a build replaced it: stopped, a new one started");
+    }
     if let Some(pid) = running(env) {
         return reply(format!("sampler: one is running (pid {pid}), a sample every {} s to {} - make sampler-stop ends it\n", env.every_s, file.display()), 0);
     }
-    let mut said = String::new();
     if let Some((pid, _)) = named(env) {
         said = format!("sampler: the one the pid file named (pid {pid}) is gone - replaced\n");
     }

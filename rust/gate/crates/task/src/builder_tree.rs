@@ -575,7 +575,8 @@ fn take(
     if let Some(refusal) = pids::refusal(env) {
         return refusal;
     }
-    // and the containers' memory past its line (470 T25), an ordinary handout yielding to a lane repair owed (470 T28)
+    // and the containers' memory past its line (470 T25), an ordinary handout yielding to a lane repair owed (470 T28), each
+    // refusal on the pool's log (470 T32)
     if let Some(refusal) = memuse::refusal(env, &p.common, &trees, tasks, feature) {
         return refusal;
     }
