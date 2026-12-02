@@ -18,7 +18,8 @@
 //! claims: `FROM | <f> | Q=<qs> | released by FROM: reowned to TO at the claims sheet's move | <date>`, then `TO | <f> | Q=<qs> |
 //! <status> | <date>`. Chosen over an owner alias in [`super::claim`] (a read-time map `diagram-backlog -> coordinator`) because the
 //! sheet then records the change itself, every later reader needs no rule, and the alias would outlive the parked clone. A rerun
-//! finds no live claim of FROM and writes nothing; a copy a failed switch left equal to the sheet before the lines is replaced.
+//! after a successful move stops at the seal (`already moved`, nothing written); a rerun after a failed switch reowns again and replaces
+//! the equal copy it left.
 //! A switch that fails after a reown gives the claims back under the same hold - the inverse pair, released by TO and reclaimed by
 //! FROM, on the sheet and the copy alike - so the sheet left live leaves them its live tree's (f155, lane-108's tier review); so does
 //! any error after the reown's lines are written - the copy's placement or read-back, the new lock, the switch's spawn (f157).
