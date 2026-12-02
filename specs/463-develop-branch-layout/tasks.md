@@ -111,3 +111,5 @@ Written 2026-12-02 (UTC), once step 5 landed (step 6's precondition): the plan's
       research: rendering
 - [x] T123 rustc warning 'value assigned to kept is never read' at rust/gate/crates/land/src/land/carry/apply.rs:140: the Vec::new() is overwritten on both arms of the if; declare kept by the if expression - a lint red waiting for the correctness tier (seen on develop 788d61dd40 by 463 T115's build half) Withdrawn 2026-12-02: a duplicate of 468 T55 (the same unused-assignment warning at land/carry/apply.rs:140), briefed 2026-12-02
       research: rendering
+- [ ] T124 clippy naive_bytecount red in rust/gate/crates/task/src/builder_tree/layout.rs:322 (body.iter().filter(|b| **b == b'\n').count(), 463 T115's 60ffca6a2b) fails make crate-checks CRATE=rust/gate/crates/lane at lint (seen by main r123), so its cover step never reports; use bytecount or an #[expect] with reason
+      research: rendering

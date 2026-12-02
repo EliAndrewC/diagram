@@ -113,8 +113,8 @@ fn put(l: &Lane, fields: &Value) -> Result<(), String> {
     l.append(KIND, &fields)
 }
 
-/// Batch `id` as the lane's log now has it - read once [`settle`] wrote a line of it, so the log holds it (a caller keeps the batch
-/// it had where not).
+/// Batch `id` as the lane's log now has it - read once [`settle`] wrote a line of it; none where the log reads as nothing (a read
+/// that fails gives no line), and the caller then stops: the batch it had lacks the lines `settle` wrote (lane-77's finding f125).
 pub(in crate::runner::run) fn reread(l: &Lane, id: &str) -> Option<Batch> {
     log::batches(&log::read(l.common))
         .into_iter()

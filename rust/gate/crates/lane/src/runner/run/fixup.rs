@@ -300,11 +300,15 @@ pub(super) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> {
         return Ok(false);
     }
     // a red reply recorded after the fix-up's commit arrived owes it again on that commit, and the second is squashed (468 T40)
-    // a batch `settle` has just written is read again; were none read (never seen: settle just wrote it), the batch as it was
+    // a batch `settle` has just written is read again; were none read (a log `lane_log::lines_of` cannot read gives no line), stop:
+    // the batch as it was lacks the lines settle wrote, and would run the attempt the re-owed fix-up must wait for (lane-77 f125)
     let fresh;
     let b = if late::settle(l, b)? {
-        fresh = late::reread(l, &b.id);
-        fresh.as_ref().unwrap_or(b)
+        let Some(x) = late::reread(l, &b.id) else {
+            return Ok(false);
+        };
+        fresh = x;
+        &fresh
     } else {
         b
     };

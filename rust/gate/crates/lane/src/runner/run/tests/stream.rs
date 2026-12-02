@@ -700,3 +700,79 @@ fn a_resume_owes_the_late_reply_again_and_a_squash_onto_no_commit_is_refused() {
         "{err}"
     );
 }
+
+/// The batch of a late red reply (468 T40) whose lane log reads as nothing once `settle` has written to it: a byte no UTF-8 holds
+/// put on the log's end, so `lane_log::lines_of`'s read fails and gives no line, as a log it cannot read does. Its lane, the batch
+/// before `settle`, the log's length then and the log's path.
+fn unreadable_after_settle(tag: &str) -> (World, Batch, usize, std::path::PathBuf) {
+    let w = reviewed_streaming(tag);
+    std::fs::write(w.common.join("stream-red"), phase("lint")).unwrap();
+    let one = w.on_develop("T01", "lib/a.txt", "a\n");
+    let l = Lane {
+        env: &fast,
+        ..lane_of(&w)
+    };
+    assert_eq!(step(&l), Ok(true));
+    let first = fix_up(&w, "lane-1");
+    handed(&w, &first);
+    assert_eq!(step(&l), Ok(false));
+    record(
+        &w,
+        "lane-1",
+        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
+    );
+    let b = open(&w);
+    let before = w.lane().len();
+    let file = w.common.join("l7r-lane/lane.jsonl");
+    let mut bytes = std::fs::read(&file).unwrap();
+    bytes.extend_from_slice(b"\xff\n");
+    std::fs::write(&file, bytes).unwrap();
+    (w, b, before, file)
+}
+
+/// The log read again with the unreadable byte taken out: the lines `settle` and anything after it wrote.
+fn after_settle(w: &World, file: &std::path::Path, before: usize) -> Vec<Value> {
+    let bytes: Vec<u8> = std::fs::read(file)
+        .unwrap()
+        .into_iter()
+        .filter(|&c| c != 0xff)
+        .collect();
+    std::fs::write(file, bytes).unwrap();
+    w.lane()[before..].to_vec()
+}
+
+/// lane-77's tier review finding f125: where the batch cannot be read again after `settle` owed its fix-up again, a resume STOPS -
+/// it never runs the attempt from the batch as it was before `settle`, which lacks the re-owed line and reads the first fix-up
+/// commit as arrived.
+#[test]
+fn a_resume_whose_log_reads_as_nothing_after_settle_stops_and_runs_no_attempt() {
+    let (w, b, before, file) = unreadable_after_settle("lane-stream-late-unread-resume");
+    let l = Lane {
+        env: &fast,
+        ..lane_of(&w)
+    };
+    assert_eq!(resume(&l, &b, &b.changes), Ok(()));
+    let events: Vec<Value> = after_settle(&w, &file, before)
+        .iter()
+        .map(|x| x["event"].clone())
+        .collect();
+    assert_eq!(events, [json!("fixup"), json!("owed")]);
+    assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
+}
+
+/// f125 on the step's poll: the batch unread after `settle` owed its fix-up again is passed by, nothing taken or run.
+#[test]
+fn a_poll_whose_log_reads_as_nothing_after_settle_stops_and_takes_nothing() {
+    let (w, b, before, file) = unreadable_after_settle("lane-stream-late-unread-poll");
+    let l = Lane {
+        env: &fast,
+        ..lane_of(&w)
+    };
+    assert_eq!(fixup::poll(&l, &b), Ok(false));
+    let events: Vec<Value> = after_settle(&w, &file, before)
+        .iter()
+        .map(|x| x["event"].clone())
+        .collect();
+    assert_eq!(events, [json!("fixup"), json!("owed")]);
+    assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
+}
