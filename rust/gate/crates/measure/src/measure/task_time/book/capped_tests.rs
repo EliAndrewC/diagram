@@ -116,3 +116,32 @@ fn a_stops_window_ends_at_its_raise_else_its_weeks_end() {
         ]
     );
 }
+
+/// A wait and a second tier's piece inside a window: the wait booked to the cap, the tier's piece too and under no task; the session's
+/// own run kept, and another actor's segments untouched.
+#[test]
+fn a_wait_and_a_tier_piece_inside_the_window_are_booked_to_the_cap_under_no_task() {
+    use super::super::{Seg, What};
+    let seg = |t0: f64, t1: f64, task: &str, what: What| Seg {
+        t0,
+        t1,
+        key: ("471".to_owned(), task.to_owned()),
+        who: "s:s".to_owned(),
+        what,
+    };
+    let windows = vec![("s".to_owned(), 10.0, 20.0)];
+    let segs = vec![
+        seg(0.0, 15.0, "T1", What::Wait(Vec::new(), "x".to_owned())),
+        seg(12.0, 18.0, "second tier: T2", What::Own("idle".to_owned())),
+        seg(12.0, 18.0, "T3", What::Run(0)),
+    ];
+    let got = super::split(segs.clone(), "s:s", &windows);
+    let soft = |s: &Seg| matches!(&s.what, What::Wait(_, c) if c == SOFT_CAP);
+    assert_eq!(got.len(), 4, "{got:?}");
+    assert!(!soft(&got[0]) && got[0].t1 <= 10.0, "{got:?}");
+    assert!(soft(&got[1]) && got[1].key.1 == "T1");
+    assert!(soft(&got[2]) && got[2].key.1 == "-");
+    assert_eq!(got[3], segs[2]);
+    assert_eq!(super::split(segs.clone(), "a:x", &windows), segs);
+    assert_eq!(super::split(segs.clone(), "s:other", &windows), segs);
+}

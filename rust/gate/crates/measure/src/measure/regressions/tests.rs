@@ -134,6 +134,12 @@ fn a_prefix_two_commits_share_is_nowhere_and_none_landed_is_said() {
         id: "T1".to_owned(),
         title: "[bugfix] ".to_owned() + &"y".repeat(130) + " abc1234aa",
     };
-    let r = classify(&[long], &|_| Where::Inside, &|_, _| Where::Inside);
+    let tagged = Filed {
+        feature: "471-x".to_owned(),
+        id: "T2".to_owned(),
+        title: "[regresses: T1] again".to_owned(),
+    };
+    let r = classify(&[long, tagged], &|_| Where::Inside, &|_, _| Where::Inside);
     assert!(r.named[0].ends_with("yyy..."), "{:?}", r.named);
+    assert_eq!(r.filed, 2);
 }

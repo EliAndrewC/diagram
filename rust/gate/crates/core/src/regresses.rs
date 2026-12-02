@@ -167,6 +167,17 @@ mod tests {
     }
 
     #[test]
+    fn each_target_is_written_in_its_form() {
+        assert_eq!(Target::Commit("abc1234".to_owned()).written(), "abc1234");
+        assert_eq!(task(None, "T15").written(), "T15");
+        assert_eq!(task(Some("471"), "T15").written(), "471 T15");
+        assert_eq!(
+            tagged("x", &task(Some("471"), "T15")),
+            "[regresses: 471 T15] x"
+        );
+    }
+
+    #[test]
     fn a_sha_is_a_hex_word_with_a_digit_and_a_letter() {
         assert_eq!(
             shas("since c44d9a14dc (and 0B31311A8C), not defaced, not 1000000, not abc12"),
