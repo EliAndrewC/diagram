@@ -38,3 +38,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T28 Re-run make reads for 2026-11-29 with the UTC-midnight history bound (472 T24 fix-up r128, f130) and restate T24's comparison with T05 (280,757): the tier review measured 281,655 at the old bound, 313,500 at 2026-11-29T00:00Z, 321,375 at 2026-11-20 - the 0.1% agreement was the bug's; state the line-matched sum as a lower bound (rust/gate/crates/measure/src/measure/reads.rs)
       research: rendering
+- [ ] T29 [perf] [benefit: unknown, GUESS] make task-time after 472 T26 (make callgrind 2026-12-02, same window, 38.06 G instructions): book::tier::Batch::listed 3.74 G inclusive (9.8%) under Ix::tiered 3.92 G, and held::retask 2.90 G (7.6%) - check each for the per-item scan of every line that T26 removed from book::lane::book (rust/gate/crates/measure/src/measure/task_time/book/tier.rs, held.rs; profile dev/measurements/2026-12-02/callgrind-472-t26-task-time/4270dd7143/)
+      research: rendering
