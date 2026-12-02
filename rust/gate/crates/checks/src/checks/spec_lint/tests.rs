@@ -148,6 +148,7 @@ fn check_2_reaches_the_whole_tree_and_leaves_a_verbatim_record_alone() {
         ("dev/run-log/a.json", "the 22 ft clearance\n"),
         ("a.png", "the 22 ft clearance\n"),
         (".clones/x/y.md", "the 22 ft clearance\n"),
+        (".worktrees/b1/y.md", "the 22 ft clearance\n"),
         ("bin.dat", "\0 the 22 ft clearance\n"),
     ] {
         put(&root, rel, body);

@@ -17,6 +17,7 @@ mod class;
 mod git;
 mod make_dir;
 mod marks;
+mod posix;
 pub mod program;
 mod py_c;
 mod python;
@@ -29,6 +30,8 @@ pub mod written;
 
 pub use class::classify;
 use class::{class_under, TREE_DIRS};
+pub use posix::normpath;
+use posix::{join, relpath};
 use python::{
     carry_heredocs, heredoc_written, program_of, program_reads, python_c, script_program,
     stdin_dash, stdin_program, with_argv, Judge, Program, Stdin, HEREDOC_WORD, PYTHON,
@@ -146,63 +149,6 @@ static CHMOD_MODE: Lazy = Lazy::new(
     |_| true,
     || re(r"^(?:[0-7]{1,4}|[ugoa]*[-+=][rwxXstugo]*(?:,[ugoa]*[-+=][rwxXstugo]*)*)$"),
 );
-/// Python's `posixpath.normpath`.
-#[must_use]
-pub fn normpath(path: &str) -> String {
-    if path.is_empty() {
-        return ".".to_owned();
-    }
-    let slashes = if path.starts_with("//") && !path.starts_with("///") {
-        2
-    } else {
-        usize::from(path.starts_with('/'))
-    };
-    let mut out: Vec<&str> = Vec::new();
-    for comp in path.split('/') {
-        if comp.is_empty() || comp == "." {
-            continue;
-        }
-        if comp != ".." || (slashes == 0 && out.is_empty()) || out.last() == Some(&"..") {
-            out.push(comp);
-        } else if !out.is_empty() {
-            out.pop();
-        }
-    }
-    let joined = format!("{}{}", "/".repeat(slashes), out.join("/"));
-    if joined.is_empty() {
-        ".".to_owned()
-    } else {
-        joined
-    }
-}
-
-/// Python's `posixpath.join` of two parts.
-fn join(a: &str, b: &str) -> String {
-    if b.starts_with('/') || a.is_empty() {
-        b.to_owned()
-    } else if a.ends_with('/') {
-        format!("{a}{b}")
-    } else {
-        format!("{a}/{b}")
-    }
-}
-
-/// Python's `os.path.relpath` of two absolute paths.
-fn relpath(path: &str, start: &str) -> String {
-    let (p, s) = (normpath(path), normpath(start));
-    let pc: Vec<&str> = p.split('/').filter(|c| !c.is_empty()).collect();
-    let sc: Vec<&str> = s.split('/').filter(|c| !c.is_empty()).collect();
-    let common = pc.iter().zip(&sc).take_while(|(a, b)| a == b).count();
-    let parts: Vec<&str> = std::iter::repeat_n("..", sc.len() - common)
-        .chain(pc[common..].iter().copied())
-        .collect();
-    if parts.is_empty() {
-        ".".to_owned()
-    } else {
-        parts.join("/")
-    }
-}
-
 /// A command whose heredoc bodies are carried out (`carry_heredocs`) as the walk splits it.
 fn sanitize(carried: &str, programs: Vec<Program>) -> (String, Vec<Program>) {
     let (text, programs) = quotes_to_paths(carried, programs);

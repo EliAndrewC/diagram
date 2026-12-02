@@ -12,8 +12,6 @@
 
 use std::path::Path;
 
-use fancy_regex::Regex;
-
 /// The shared crate's sources.
 const SHARED: &str = "rust/guard/shared/src/";
 
@@ -91,5 +89,5 @@ pub(super) fn read_by(root: &Path, entries: &[String], names: &[String]) -> bool
         .collect();
     let alt = alt.join("|");
     let pattern = format!(r"\b(?:crate|shared|l7r_shared)::(?:\{{[^}}]*\b(?:{alt})\b|(?:{alt})\b)");
-    Regex::new(&pattern).is_ok_and(|re| re.is_match(&text).unwrap_or(false))
+    crate::shared::regex::build(&pattern).is_ok_and(|re| re.is_match(&text).unwrap_or(false))
 }
