@@ -38,5 +38,3 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T56 test-gate-write-hooks.sh reads 13 cases let through when the guard binary rebuilds inside its fake gate's 30 s sleep: twice red (passed 34, failed 13, every refusal case) on a first run after an edit of rust/guard, green on a warm rerun (24.1 s); tests/hooks/test-gate-write-hooks.sh, make guard-messages SUITE=gate-write-hooks (467 T25, 2026-12-02)
       research: rendering
-- [ ] T57 [blocking] finish the open units r149 left (lane-99 superseded mid-pass, 2026-12-02; carried as 08998bddfa): measure lint (sampler/adjust.rs decide_owed 138/100 lines, mirror.rs:142 format! appended), coverage of rustc lint/fix.rs:51-54, land pull_tasks.rs:66 and bundle helpers.rs:196, and two lane fixup::halved tests failing (2 fixup lines where 1 is wanted); r149's unchecked fixes for all but the lane tests are in the session scratchpad's r149-unverified.patch - take them as a head start and run each to green
-      research: rendering
