@@ -544,13 +544,80 @@ fn a_carry_is_the_task_s_that_held_the_tree_when_it_began() {
         .map(|(id, tree)| (id.to_owned(), format!("make carry FROM={tree}")))
         .into();
     assert_eq!(
-        super::tiers::carries(&runs, &commands, &takes),
+        super::tiers::carries(&runs, &commands, (&takes, &[])),
         [(
             "cy".to_owned(),
             ts(&at("01:50")).unwrap(),
             "451 T1".to_owned()
         )]
     );
+}
+
+/// A carry is the task of the hand-in it carried (471 T11): since 451 T394 a tree is handed to the next task at `make builder-done`,
+/// before its carry, so a `FROM=` carry read by the holder at its start was the NEXT task's, and a `COMMIT=` carry with no `FROM`
+/// was no carry. Here T1's done commit is carried from its tree after T8 took it, T5's by its commit alone, T7's by its done ref;
+/// a done row after the run's start is not read (T9's tree keeps its holder), and a commit no done row names is no carry.
+#[test]
+fn a_carry_is_the_task_whose_done_row_it_names() {
+    use super::super::where_time::columns::{Run, Runs, Split};
+    let log = [
+        json!({"utc": at("00:05"), "event": "take", "tree": "/x/pool-t1", "detail": "451 T1"}),
+        json!({"utc": at("00:10"), "event": "take", "tree": "/x/pool-t3", "detail": "451 T9"}),
+        json!({"utc": at("01:20"), "event": "done", "tree": "/x/pool-t2", "detail": "451 T5", "commit": "cccc2222dddd"}),
+        json!({"utc": at("01:30"), "event": "done", "tree": "/x/pool-t1", "detail": "451 T1", "commit": "aaaa1111bbbb"}),
+        json!({"utc": at("01:30"), "event": "release", "tree": "/x/pool-t1", "detail": "451 T1"}),
+        json!({"utc": at("01:31"), "event": "take", "tree": "/x/pool-t1", "detail": "451 T8"}),
+        json!({"utc": at("01:45"), "event": "done", "tree": "/x/pool-t3", "detail": "451 T9", "commit": "eeee3333ffff"}),
+        json!({"utc": at("01:46"), "event": "done", "tree": "/x/pool-t3", "detail": "451 T6"}),
+    ]
+    .map(|v| v.to_string() + "\n")
+    .concat();
+    let pools = [log];
+    let (takes, handed) = (
+        super::tiers::takes_in(&pools),
+        super::tiers::hand_ins_in(&pools),
+    );
+    let commands: std::collections::HashMap<String, String> = [
+        ("from", "make carry FROM=/x/pool-t1"),
+        ("sha", "make carry COMMIT=CCCC2222"),
+        ("ref", "make carry COMMIT=refs/l7r/done/451-T7"),
+        ("late", "make carry FROM=/x/pool-t3/"),
+        ("none", "make carry COMMIT=99998888"),
+        ("short", "make carry COMMIT=cccc"),
+    ]
+    .map(|(id, c)| (id.to_owned(), c.to_owned()))
+    .into();
+    let run = |id: &str| Run {
+        id: id.to_owned(),
+        t0: ts(&at("01:40")).unwrap(),
+        t1: ts(&at("01:50")).unwrap(),
+        sid: "s".to_owned(),
+        by: String::new(),
+        bg_id: String::new(),
+        makes: vec!["carry".to_owned()],
+        bucket: "other",
+        task: "T8".to_owned(),
+        bg: false,
+        open: false,
+        split: Split::default(),
+    };
+    let runs = Runs {
+        runs: ["from", "sha", "ref", "late", "none", "short"]
+            .map(run)
+            .to_vec(),
+        ..Runs::default()
+    };
+    let got: Vec<(String, String)> = super::tiers::carries(&runs, &commands, (&takes, &handed))
+        .into_iter()
+        .map(|(id, _, detail)| (id, detail))
+        .collect();
+    let want = [
+        ("from", "451 T1"),
+        ("sha", "451 T5"),
+        ("ref", "451 T7"),
+        ("late", "451 T9"),
+    ];
+    assert_eq!(got, want.map(|(a, b)| (a.to_owned(), b.to_owned())));
 }
 
 /// The session stopped waiting on the GM inside a batch's span is the GM's row, never the batch's blocking (451 T403): over

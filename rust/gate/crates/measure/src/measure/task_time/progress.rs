@@ -389,7 +389,7 @@ fn block(
 fn landings(
     read: &Read,
     scene: &Scene,
-    takes: &[tiers::Take],
+    pool: (&[tiers::Take], &[tiers::HandIn]),
     view: &mut View,
 ) -> Result<(), Raised> {
     let now = read.span.1;
@@ -409,7 +409,7 @@ fn landings(
         })
         .collect();
     let (runs, _) = read.booked(&lines, read.aside)?;
-    let carried = tiers::carries(&runs, &read.subs.commands, takes);
+    let carried = tiers::carries(&runs, &read.subs.commands, pool);
     let batches = tiers::batches((&lines, read.aside), &runs, &read.subs.commands, &carried)?;
     let mut flying: Vec<String> = Vec::new();
     for r in runs.runs.iter().filter(|r| {
@@ -535,7 +535,8 @@ pub fn view(
         })
         .collect();
     let mut got = load(&logs, &iso_of(lo), &iso_of(now.ceil()))?;
-    let takes = tiers::takes(&bases(root, clones));
+    let pools = held::logs(&bases(root, clones));
+    let (takes, handed) = (tiers::takes_in(&pools), tiers::hand_ins_in(&pools));
     // the set-aside lines are not cut at the window's end by the reader: a view as of a past moment reads none after it
     got.aside.retain(|e| t_of(e).is_ok_and(|t| t <= now));
     held::retask(&mut got.aside, &held::of(root, clones), "");
@@ -624,7 +625,7 @@ pub fn view(
             ));
         }
     }
-    landings(&read, &scene, &takes, &mut view)?;
+    landings(&read, &scene, (&takes, &handed), &mut view)?;
     for r in runners {
         view.pages.push(paged::book(&read, &scene, r, projects)?);
     }

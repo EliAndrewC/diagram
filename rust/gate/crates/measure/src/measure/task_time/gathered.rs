@@ -63,7 +63,7 @@ pub(super) fn gather(
     };
     let runs = columns::runs(&got.stream, &got.aside, &[], &w)?;
     let takes = tiers::takes_in(&pools);
-    let carried = tiers::carries(&runs, &subs.commands, &takes);
+    let carried = tiers::carries(&runs, &subs.commands, (&takes, &tiers::hand_ins_in(&pools)));
     let batches = tiers::batches((&got.stream, &got.aside), &runs, &subs.commands, &carried)?;
     let caps = book::capped::windows(&got.stream)?
         .into_iter()

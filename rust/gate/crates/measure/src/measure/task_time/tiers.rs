@@ -11,6 +11,14 @@
 //! the next task's wherever a landing's release and the next handout retook the tree in the run's last second: on 2026-11-26 the carry
 //! from diagram-backlog-t271 that ended 19:40:54Z was booked to T308, which took the tree at 19:40:54Z, where T301 had held it until
 //! then (451 T346).
+//!
+//! WHICH DONE IT CARRIED (471 T11). Since 451 T394's dispatch-first order a tree is released at `make builder-done` and handed to
+//! the next task BEFORE its carry, so the holder at the run's start was the NEXT task's for a `make carry FROM=<tree>`, and a
+//! `make carry COMMIT=<sha>` (no `FROM`) was no carry at all (72 main-session carries over 2026-11-27T02:00Z to 14:29Z; found by
+//! 451 T510's builder). The pool's `done` rows name the commit and the tree each hand-in kept, so a carry is read from them first:
+//! `COMMIT=` names the done row whose commit it opens (or the done ref `refs/l7r/done/<feature>-<task>` names its task), and a
+//! `FROM=` alone the tree's last done row at or before the run's start. The holder at the run's start stands only where neither
+//! is found (a tree with no done row yet: the log before 2026-11-27T01:59Z).
 
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -23,6 +31,8 @@ use super::super::where_time::columns::Runs;
 use super::book::{ran, Attempt, Batch};
 
 static FROM: LazyLock<Regex> = LazyLock::new(|| re(r#"\bFROM=["']?([^\s"']+)"#));
+static COMMIT: LazyLock<Regex> = LazyLock::new(|| re(r#"\bCOMMIT=["']?([^\s"']+)"#));
+static DONE_REF: LazyLock<Regex> = LazyLock::new(|| re(r"(?:^|/)done/(\d+)-(T\d+)$"));
 static TASKS: LazyLock<Regex> =
     LazyLock::new(|| re(r#"\bland\b[^\n;&|]*?\sT=(?:"([^"]*)"|'([^']*)'|(\S+))"#));
 
@@ -70,29 +80,82 @@ pub fn takes_in(texts: &[String]) -> Vec<Take> {
     out
 }
 
+/// One hand-in's `done` row: (when, the tree's directory name, the commit kept, `<feature number> <task> ...`).
+pub type HandIn = (f64, String, String, String);
+
+/// Every `done` row of the pool logs `texts` ([`super::held::logs`]) that names a commit, in time order.
+#[must_use]
+pub fn hand_ins_in(texts: &[String]) -> Vec<HandIn> {
+    let mut out: Vec<HandIn> = Vec::new();
+    for text in texts {
+        for v in text
+            .lines()
+            .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        {
+            let field = |k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_owned();
+            let (at, commit) = (ts(&field("utc")), field("commit"));
+            if let (true, false, Ok(at)) = (field("event") == "done", commit.is_empty(), at) {
+                out.push((at, dir_name(&field("tree")), commit, field("detail")));
+            }
+        }
+    }
+    out.sort_by(|a, b| a.0.total_cmp(&b.0));
+    out
+}
+
+/// The task a carry's command carried, from the hand-ins `handed` before `t0` (the module's doc): its `COMMIT=`'s done row (or
+/// done ref), else its `FROM=` tree's last done row; `None` where neither names one.
+fn carried_by(command: &str, t0: f64, handed: &[HandIn]) -> Option<String> {
+    let arg = |re: &Regex| re.captures(command).ok().flatten().map(|m| m[1].to_owned());
+    if let Some(commit) = arg(&COMMIT) {
+        if let Ok(Some(m)) = DONE_REF.captures(&commit) {
+            return Some(format!("{} {}", &m[1], &m[2]));
+        }
+        let commit = commit.to_ascii_lowercase();
+        return handed
+            .iter()
+            .rfind(|(at, _, sha, _)| *at <= t0 && commit.len() >= 7 && sha.starts_with(&commit))
+            .map(|h| h.3.clone());
+    }
+    let tree = dir_name(&arg(&FROM)?);
+    handed
+        .iter()
+        .rfind(|(at, name, _, _)| *at <= t0 && *name == tree)
+        .map(|h| h.3.clone())
+}
+
 /// A carry found: its run's id, when it ended, and the pool's detail of what it carried (`451 T309`).
 pub type Carry = (String, f64, String);
 
-/// Each main session's `make carry` whose tree the pool's log names a holder for, the holder when the run began (the module's doc).
+/// Each main session's `make carry` whose task a hand-in's `done` row names, else the holder of its tree when the run began (the
+/// module's doc).
 #[must_use]
 #[expect(clippy::implicit_hasher, reason = "the map `read_subagents` makes")]
-pub fn carries(runs: &Runs, commands: &HashMap<String, String>, takes: &[Take]) -> Vec<Carry> {
+pub fn carries(
+    runs: &Runs,
+    commands: &HashMap<String, String>,
+    (takes, handed): (&[Take], &[HandIn]),
+) -> Vec<Carry> {
     let mut out = Vec::new();
     for r in runs
         .runs
         .iter()
         .filter(|r| r.by.is_empty() && ran(r, commands).iter().any(|m| m == "carry"))
     {
-        let tree = commands
-            .get(&r.id)
-            .and_then(|c| FROM.captures(c).ok().flatten().map(|m| dir_name(&m[1])));
-        let held = tree.and_then(|tree| {
+        let command = commands.get(&r.id).map_or("", String::as_str);
+        let held = || {
+            let tree = FROM
+                .captures(command)
+                .ok()
+                .flatten()
+                .map(|m| dir_name(&m[1]))?;
             takes
                 .iter()
                 .rfind(|(at, name, _)| *name == tree && *at <= r.t0)
-        });
-        if let Some((_, _, detail)) = held {
-            out.push((r.id.clone(), r.t1, detail.clone()));
+                .map(|t| t.2.clone())
+        };
+        if let Some(detail) = carried_by(command, r.t0, handed).or_else(held) {
+            out.push((r.id.clone(), r.t1, detail));
         }
     }
     out
