@@ -14,6 +14,7 @@ set -uo pipefail
 unset SYNC_BACKUP L7R_LAND_ALONE
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SYNC="$HERE/../../scripts/sync-with-main.sh"
+source "$HERE/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
 PASS=0; FAIL=0
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 # GUARD_EDIT_OK: feature 170 - sync-with-main.sh RECORDS now (its GATE_STAMP_OK escape was the third
@@ -989,7 +990,7 @@ grep -q 'T67' "$c/specs/468-x/plan.md" && no_ "sync-in's pull kept T67's stale s
 ( cd "$D/seed" && git pull -q "$D/github.git" main && printf -- '- [x] T68 eight Withdrawn 2026-12-02: a duplicate\n' >> specs/468-x/tasks-done.md \
   && git commit -qam "withdraw T68" && git push -q "$D/github.git" HEAD:main )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "the push over the clone's stub (3: it merged into a file it touched)" 3 $?
-git -C "$D/github.git" show main:specs/468-x/plan.md | grep -q 'T68' && no_ "the push's pull kept T68's stale stub on GitHub main" || yes_
+p=$(git -C "$D/github.git" show main:specs/468-x/plan.md) && seen p -q 'T68' && no_ "the push's pull kept T68's stale stub on GitHub main" || yes_
 }
 
 # GUARD_EDIT_OK: feature 375 amendment 4 (FR-022) - THE CASES RUN IN PARALLEL PARTS. This suite is held to the whole scripts
