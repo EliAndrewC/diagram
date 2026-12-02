@@ -212,8 +212,8 @@ fn git(clone: &Path, args: &[&str], commits: &[&String]) -> Option<String> {
 /// THE ONE READER: the tasks of the clone at `clone` (its git common directory `common`) owed their tick, the hand-ins read from the
 /// pool's log and each key's open boxes by `open_of` (in `tasks.md`'s order, none for a key with no directory).
 pub fn read(clone: &Path, common: &Path, open_of: &dyn Fn(&str) -> Vec<String>) -> Vec<Owed> {
-    let all =
-        crate::lane_log::hand_ins(&crate::lane_log::lines_of(&common.join(super::super::LOG)));
+    let pool = crate::lane_log::lines_of(&common.join(super::super::LOG));
+    let all = crate::lane_log::hand_ins(&pool);
     let keys: BTreeSet<&str> = all.iter().map(|h| h.feature.as_str()).collect();
     let open: BTreeMap<String, Vec<String>> = keys
         .into_iter()
@@ -248,7 +248,25 @@ pub fn read(clone: &Path, common: &Path, open_of: &dyn Fn(&str) -> Vec<String>) 
             .join(crate::lane_wake::DIR)
             .join(crate::lane_wake::FILE),
     );
+    // GUARD_EDIT_OK: feature 470 T56 - a moot answers its repair's eject: the mooted hand-in on staging is owed its landing
+    let lane = unmooted(lane, &pool);
     owed(&ours, &open, &messages, &placed(clone, &messages, &lane))
+}
+
+/// THE LANE'S LOG LESS EACH `eject` LINE WHOSE REPAIR THE POOL'S LOG `pool` ANSWERS MOOT (470 T56, the 2026-12-02 case): 475 T02's
+/// hand-in 7207d05bfe stood on staging, check-668's eject of it could not make its revert (integrate repair r142), and
+/// `make repair-moot R=r142` answered the repair - its change stands (a moot needs the change's added lines standing on the
+/// branch, the lane crate's `moot.rs`). Read as ejected still, the hand-in was placed on no branch and `make builder-next`
+/// re-picked the built task. Only `eject` lines are dropped: a `landed` line's `ejected` list is that landing's own word.
+fn unmooted(lane: Vec<serde_json::Value>, pool: &[serde_json::Value]) -> Vec<serde_json::Value> {
+    lane.into_iter()
+        .filter(|l| {
+            l["event"] != "eject"
+                || !l["repair"]
+                    .as_str()
+                    .is_some_and(|r| crate::lane_log::mooted(pool, r).is_some())
+        })
+        .collect()
 }
 
 /// WHERE EACH HAND-IN STANDS (464 T80): the commits of `messages` (those the clone holds) on [`MAIN`], else [`STAGING`], else

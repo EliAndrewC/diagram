@@ -313,3 +313,42 @@ fn a_spanning_repair_on_main_owes_the_other_feature_s_task_its_tick() {
     let owed = super::super::on_main::owed(&hand_ins, &open, &messages, &at);
     assert!(owed.iter().all(|o| o.inside.is_none()), "{owed:?}");
 }
+
+/// 470 T56, the 2026-12-02 case: 475 T02's hand-in 7207d05bfe stood on staging, the lane's check-668 wrote an `eject` line for it
+/// whose revert could not be made (integrate repair r142), and `make repair-moot R=r142` answered the repair moot - the change
+/// stands. The eject line still read it as ejected, so `make builder-next` re-picked the built task. A moot answers its eject.
+#[test]
+fn the_2026_12_02_case_a_hand_in_whose_eject_was_answered_moot_is_owed_its_landing() {
+    let (_dir, clone) = world("mooted", &format!("462 all{WORDS}\n"));
+    put(
+        &clone.join("specs/462-efficiency-backlog/tasks.md"),
+        "- [ ] T702 [bugfix] on staging, its eject answered moot\n- [ ] T703 [bugfix] on staging, ejected, not moot\n",
+    );
+    git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    let mooted = commit(&clone, "462 T702: on staging");
+    let ejected = commit(&clone, "462 T703: on staging");
+    git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
+    let moot = format!("{{\"utc\": \"2026-12-02T11:48:47Z\", \"event\": \"moot\", \"repair_of\": \"r142\", \"moot\": \"its reds were fixed in r141\", \"detail\": \"462 T702\", \"changes\": [\"{mooted}\"], \"handed\": [\"462 T702\"]}}\n");
+    put(
+        &clone.join(".git/builder-pool.log"),
+        &[done("462 T702", &mooted), done("462 T703", &ejected), moot].concat(),
+    );
+    let lane = clone.join(".git/l7r-lane/lane.jsonl");
+    let log = [
+        std::fs::read_to_string(&lane).unwrap(),
+        format!("{{\"event\": \"eject\", \"batch\": \"check-668\", \"change\": \"{mooted}\", \"repair\": \"r142\", \"why\": \"revert\"}}\n"),
+        format!("{{\"event\": \"eject\", \"batch\": \"check-668\", \"change\": \"{ejected}\", \"repair\": \"r143\", \"why\": \"revert\"}}\n"),
+    ]
+    .concat();
+    put(&lane, &log);
+    let r = ranked(&clone, "");
+    let offered = names(&r.work);
+    assert!(!offered.contains(&"462 T702".to_owned()), "{offered:?}");
+    assert!(offered.contains(&"462 T703".to_owned()), "{offered:?}");
+    let owed: Vec<String> = r
+        .owed
+        .iter()
+        .map(|o| format!("{} {:?}", o.name(), o.at))
+        .collect();
+    assert_eq!(owed, ["462 T702 Staging"]);
+}
