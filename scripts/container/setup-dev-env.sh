@@ -4,6 +4,7 @@
 #   scripts/container/setup-dev-env.sh          install anything missing, then verify
 #   scripts/container/setup-dev-env.sh --check  verify only (fast, no network), exit 1 if anything is missing
 #   scripts/container/setup-dev-env.sh --ensure install once per container, then a no-op (the SessionStart hook)
+#   scripts/container/setup-dev-env.sh --git-config  the main checkout's git config alone (no install; the test seam, 475 T02)
 #
 # Run this on a fresh container, and any time something that used to work stops working with a
 # "command not found" / "No module named" / "resvg not found" error. A container rebuild does NOT
@@ -24,6 +25,54 @@ ENSURE=0
 SUDO=sudo; [ "$(id -u)" = 0 ] && SUDO=""
 
 in_container() { [ -f /run/.containerenv ] || [ -f /.dockerenv ]; }
+
+# ---- main's repo-local git config ---------------------------------------------------------------
+# A function so `--git-config` runs this section alone (feature 475 T02, from 463 T83): no apt, no sudo, no download and no
+# ~/.bashrc, and no container check, since it installs nothing - the seam tests/hooks/test-setup-dev-env.sh drives, in a scratch
+# HOME and repository, in both shapes of the main checkout below. The full run calls it where the section always ran.
+main_git_config() {
+    # A fresh checkout has neither setting and the procedure's first push is refused for both (measured
+    # 2026-08-25, the split repository's first session). scripts/sync-with-main.sh also establishes
+    # them on every run; doing it here too means a brand-new container is ready before any clone exists.
+    echo "==> main's repo-local git config"
+    # THE MAIN CHECKOUT FROM THE LAYOUT RESOLVER (feature 463 T069, plan D2): `l7r-gate.sh layout main-checkout`, asked in this tree
+    # unbuilt - develop's shared tools build where on (L7R_GATE_TOOLS), else this tree's binary (a fresh container has none yet,
+    # and this runs before any build); no answer - no binary, or one built before
+    # T076 - leaves today's answer, this script's own tree, which the SessionStart hook runs from the mirror (step 11 deletes that arm).
+    MAIN=$(cd "$REPO" && L7R_GATE_TOOLS=1 L7R_GATE_STALE_OK=1 L7R_GATE_NO_BUILD=1 "$REPO/scripts/gates/l7r-gate.sh" layout main-checkout 2>/dev/null) || MAIN=$REPO
+    [ -n "$MAIN" ] || MAIN=$REPO
+    if [ "$(git -C "$MAIN" config --get receive.denyCurrentBranch || true)" != updateInstead ]; then
+        git -C "$MAIN" config receive.denyCurrentBranch updateInstead && echo "    set receive.denyCurrentBranch=updateInstead"
+    fi
+    # THE COMMITTER IDENTITY IS THE GM'S SHARED ONE (GM 2026-08-27, feature 133 T51): ~/.claude is the
+    # one home directory mounted into every working container, so ~/.claude/gitconfig holds the name
+    # and address once, and each container's ~/.gitconfig includes it. Deriving from main's tip author
+    # (the previous rule) was a loop - the last commit's address became the next one's forever.
+    if [ -f "$HOME/.claude/gitconfig" ]; then
+        if ! grep -qs 'claude/gitconfig' "$HOME/.gitconfig" 2>/dev/null; then
+            printf '[include]\n\tpath = ~/.claude/gitconfig\n' >> "$HOME/.gitconfig" && echo "    ~/.gitconfig includes ~/.claude/gitconfig"
+        fi
+        git -C "$MAIN" config user.name "$(git config --file "$HOME/.claude/gitconfig" --get user.name)"
+        git -C "$MAIN" config user.email "$(git config --file "$HOME/.claude/gitconfig" --get user.email)"
+        echo "    committer identity from ~/.claude/gitconfig: $(git -C "$MAIN" config user.name) <$(git -C "$MAIN" config user.email)>"
+    elif [ -z "$(git -C "$MAIN" config --get user.email || true)" ] && [ -n "$(git -C "$MAIN" log -1 --format=%ae 2>/dev/null)" ]; then
+        git -C "$MAIN" config user.name "$(git -C "$MAIN" log -1 --format=%an)"
+        git -C "$MAIN" config user.email "$(git -C "$MAIN" log -1 --format=%ae)"
+        echo "    set committer identity from main's tip author (no ~/.claude/gitconfig): $(git -C "$MAIN" config user.name) <$(git -C "$MAIN" config user.email)>"
+    fi
+
+    # A FILE ADDED UNDER A RENAMED DIRECTORY FOLLOWS THE RENAME (feature 329, research.md R5). Feature 329 moved the
+    # project out of the old skill directory; a clone holding a commit that added a file there merges main with
+    # `CONFLICT (file location)` under git's default, and the clone that syncs in runs its OWN, pre-move sync script -
+    # so the setting lives where every git in the container reads it, not only in the new script.
+    if [ "$(git config --global --get merge.directoryRenames || true)" != true ]; then
+        git config --global merge.directoryRenames true && echo "    set merge.directoryRenames=true (global)"
+    fi
+}
+if [ "${1:-}" = "--git-config" ]; then
+    main_git_config
+    exit 0
+fi
 
 # ---- --ensure: provision once per container, a no-op every time after --------------------------
 # WHY (2026-10-04): a fresh container ran `make _reference` red with "No module named 'shapely'"
@@ -205,44 +254,7 @@ claude() {
 BASHRC_BLOCK
 echo "    installed - takes effect in NEW shells (or run: source ~/.bashrc)"
 
-# ---- main's repo-local git config ---------------------------------------------------------------
-# A fresh checkout has neither setting and the procedure's first push is refused for both (measured
-# 2026-08-25, the split repository's first session). scripts/sync-with-main.sh also establishes
-# them on every run; doing it here too means a brand-new container is ready before any clone exists.
-echo "==> main's repo-local git config"
-# THE MAIN CHECKOUT FROM THE LAYOUT RESOLVER (feature 463 T069, plan D2): `l7r-gate.sh layout main-checkout`, asked in this tree
-# unbuilt - develop's shared tools build where on (L7R_GATE_TOOLS), else this tree's binary (a fresh container has none yet,
-# and this runs before any build); no answer - no binary, or one built before
-# T076 - leaves today's answer, this script's own tree, which the SessionStart hook runs from the mirror (step 11 deletes that arm).
-MAIN=$(cd "$REPO" && L7R_GATE_TOOLS=1 L7R_GATE_STALE_OK=1 L7R_GATE_NO_BUILD=1 "$REPO/scripts/gates/l7r-gate.sh" layout main-checkout 2>/dev/null) || MAIN=$REPO
-[ -n "$MAIN" ] || MAIN=$REPO
-if [ "$(git -C "$MAIN" config --get receive.denyCurrentBranch || true)" != updateInstead ]; then
-    git -C "$MAIN" config receive.denyCurrentBranch updateInstead && echo "    set receive.denyCurrentBranch=updateInstead"
-fi
-# THE COMMITTER IDENTITY IS THE GM'S SHARED ONE (GM 2026-08-27, feature 133 T51): ~/.claude is the
-# one home directory mounted into every working container, so ~/.claude/gitconfig holds the name
-# and address once, and each container's ~/.gitconfig includes it. Deriving from main's tip author
-# (the previous rule) was a loop - the last commit's address became the next one's forever.
-if [ -f "$HOME/.claude/gitconfig" ]; then
-    if ! grep -qs 'claude/gitconfig' "$HOME/.gitconfig" 2>/dev/null; then
-        printf '[include]\n\tpath = ~/.claude/gitconfig\n' >> "$HOME/.gitconfig" && echo "    ~/.gitconfig includes ~/.claude/gitconfig"
-    fi
-    git -C "$MAIN" config user.name "$(git config --file "$HOME/.claude/gitconfig" --get user.name)"
-    git -C "$MAIN" config user.email "$(git config --file "$HOME/.claude/gitconfig" --get user.email)"
-    echo "    committer identity from ~/.claude/gitconfig: $(git -C "$MAIN" config user.name) <$(git -C "$MAIN" config user.email)>"
-elif [ -z "$(git -C "$MAIN" config --get user.email || true)" ] && [ -n "$(git -C "$MAIN" log -1 --format=%ae 2>/dev/null)" ]; then
-    git -C "$MAIN" config user.name "$(git -C "$MAIN" log -1 --format=%an)"
-    git -C "$MAIN" config user.email "$(git -C "$MAIN" log -1 --format=%ae)"
-    echo "    set committer identity from main's tip author (no ~/.claude/gitconfig): $(git -C "$MAIN" config user.name) <$(git -C "$MAIN" config user.email)>"
-fi
-
-# A FILE ADDED UNDER A RENAMED DIRECTORY FOLLOWS THE RENAME (feature 329, research.md R5). Feature 329 moved the
-# project out of the old skill directory; a clone holding a commit that added a file there merges main with
-# `CONFLICT (file location)` under git's default, and the clone that syncs in runs its OWN, pre-move sync script -
-# so the setting lives where every git in the container reads it, not only in the new script.
-if [ "$(git config --global --get merge.directoryRenames || true)" != true ]; then
-    git config --global merge.directoryRenames true && echo "    set merge.directoryRenames=true (global)"
-fi
+main_git_config
 
 echo "==> verifying"
 if check_all; then
