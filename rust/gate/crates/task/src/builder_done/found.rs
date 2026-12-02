@@ -8,7 +8,7 @@ use std::path::Path;
 use l7r_gate_core::Reply;
 use l7r_shared::builder_pool;
 
-use super::{dones, Found, USAGE};
+use super::{dones, Done, Found, USAGE};
 use crate::builder_tree::{self, feature_key, refused, task_list};
 
 /// `make builder-done`'s arguments checked and the pool tree its tasks hold found ([`Found`]); the refusal where either fails.
@@ -75,8 +75,7 @@ pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Foun
             held.tasks.join(",")
         )));
     }
-    let dones =
-        dones(&p.clone).map_err(|why| refused(format!("builder-done: refused - {why}\n")))?;
+    let dones = dones_or_refused(dones(&p.clone))?;
     Ok(Found {
         tree: held.tree.clone(),
         tasks: held.tasks.clone(),
@@ -88,4 +87,9 @@ pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Foun
         p,
         spans: RefCell::default(),
     })
+}
+
+/// The done refs' read for [`found`], a failed one the hand-in's refusal (462 T650: never read as no done commit).
+pub(super) fn dones_or_refused(read: Result<Vec<Done>, String>) -> Result<Vec<Done>, Reply> {
+    read.map_err(|why| refused(format!("builder-done: refused - {why}\n")))
 }

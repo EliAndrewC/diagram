@@ -26,7 +26,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use super::{dones, held_by};
+use super::{dones, held_by, Done};
 
 /// The branch a staged hand-in moves (the land crate's `branches::STAGING`, which this crate cannot name: land builds on it).
 const STAGING: &str = "refs/heads/staging";
@@ -97,7 +97,12 @@ pub fn off_staging(clone: &Path) -> String {
     if at.trim().is_empty() {
         return String::new();
     }
-    let all = match dones(clone) {
+    off_staging_of(clone, dones(clone))
+}
+
+/// [`off_staging`] past its `staging` read, from the done refs' read (`dones`, whose failed start 462 T650 says, never as none).
+pub(super) fn off_staging_of(clone: &Path, read: Result<Vec<Done>, String>) -> String {
+    let all = match read {
         Ok(d) => d,
         Err(why) => return format!("builder-done: {why}\n"),
     };
