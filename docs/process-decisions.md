@@ -607,3 +607,15 @@ and the batch's non-blocking changes reach main ungated by its `make done`, as t
 waiting for an open fix-up's arrival (the delay above); landing only up to the blocking commit (a commit no check ran alone,
 `snapshot/direct.rs`'s doc). Reopens if a superseded fix-up's reds are not answered by the next fix-up (the fold missing them), or
 if a fix-up builder's head start is lost twice in ten supersessions.
+
+## What counts as a regression in the regression rate (471 T18, decided by the coordinating session, 2026-12-02)
+
+The GM asked for the ratio of new defects filed to tasks landed as a process metric, warning that "like all metrics it can be
+misleading and gamed in unhealthy ways if we're not careful" (2026-12-02). Measured by hand for 2026-12-01 19:00Z to 12-02 05:00Z:
+8 regressions among 94 filed, against 175 closed (about 1 in 22). 471 T15's builder found no reliable text rule telling a regression
+apart in a task title. DECIDED: a `REGRESSES=<commit or task>` tag at `make task-add`, and beside it a cross-check against
+under-tagging - the `[bugfix]` lines filed in the window that name a commit sha landed in the same window, counted apart and listed
+when untagged; lines neither rule classifies are listed as unclassified, never dropped. Declined: a title-text heuristic alone (no
+rule separates a regression from a pre-existing defect found nearby); the tag alone (lowered by leaving it off, the gaming the GM
+warned of). Reopens if the untagged sha-named count runs above the tagged count for a week, or the unclassified list exceeds a fifth
+of the filed.
