@@ -36,3 +36,6 @@
 - [x] T14 rust/guard's test build warns dead_code: discard_hooks::dirty (rust/guard/src/guards/discard_hooks.rs:135) is never used, seen on every cargo test --no-run of rust/guard in diagram-backlog-b2 on 2026-12-01 (472 T02's base build); delete it or use it
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-562): develop 93f514a8c3 fast-forwarded onto main, its checks green
+- [x] T21 [benefit: unknown, GUESS] a make target that runs a gate tool under valgrind --tool=callgrind (e.g. make callgrind CMD="measure task-time ..." REF=<commit>, building the tool at REF in a scratch worktree and writing callgrind.out plus callgrind_annotate's top functions under dev/measurements/) - none exists (make help names no callgrind/valgrind/profile target; scripts/gates/l7r-gate.sh has no wrapper channel; make-only-hooks refuses a direct run of the gate binary; perf_event_paranoid=4 blocks perf), so 472 T20 could not measure 472 T10's saving (7c3b9bea20 against its line's 1.08 G of 29.8 G instructions, make task-time 2026-11-27T02:00Z-05:00Z --back 6h); then rerun T20's before/after through it
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
