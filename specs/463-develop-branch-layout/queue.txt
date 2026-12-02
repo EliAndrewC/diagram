@@ -6,3 +6,7 @@
 T37 fix crates=- files=- waits=T035 note=the step-12 push of archive/diagram-research, after step 11 (463 T001's builder)
 T030 fix crates=- files=- waits=T135 note=step 7's tasks wait on the D4 lines (463 T135), its last missing precondition
 T031 fix crates=- files=- note=write step 8's tasks now that step 7 (T136) landed; D7's precondition per make layout-check
+T100 fix crates=- files=- note=before step 8's pause (T139 waits on it)
+T105 fix crates=- files=- note=before step 8's pause (T139 waits on it)
+T128 fix crates=- files=- note=before step 8's pause (T139 waits on it)
+T130 fix crates=- files=- note=before step 8's pause (T139 waits on it)
