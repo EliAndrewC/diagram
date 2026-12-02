@@ -16,8 +16,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
-- [ ] T25 (462 T541) the gate-write guard frees more held heredoc commits by expanding a variable assigned a literal earlier in the same command (S=/tmp/x; cat > $S/f <<EOF ... git commit ... EOF): 18 of the 149 commands still held, left by 451 T531; rust/guard/src/guards/gate_write_hooks/inert.rs
-      research: rendering
 - [ ] T26 (462 T576) make-only refuses a command that only NAMES a guard binary's path: a shell loop doing `b=$d/tool/l7r-guard; [ -e $b ] && stat -c %.Y $b` over ~/.cache/l7r-cargo-target/*/ was BLOCKED as 'a Rust binary run directly rather than through make' (rust/guard/src/guards/make_only_hooks.rs; observed 2026-11-28 by 462 T573's builder reading the targets' file times, one refusal, worked around by a script file) - a mention read as an invocation: the path is an argument of stat and of a test, never a command word
       research: rendering
 - [ ] T41 tree/bind.rs reads no array-element or += assignment of a name as one: D=/s/y; D=/s/z; D[0]=<mirror>/x; touch $D/f from /tmp writes the mirror's x/f in bash (D[0] is D), but the walk binds D to /s/y and /s/z only (ASSIGN in tree.rs matches NAME= alone), so the mirror write passes; found by 467 T20, which reads D[0]= and D+= inside a brace group (flat's assigns_in) but not bare; red first on the bare shape
