@@ -105,12 +105,18 @@
 - [x] T39 [bugfix] docs/make-targets.html goes stale on main whenever a hand-in changes the Makefile (2026-12-02, twice: after the direct route at ~08:00Z, and after 463 T116/T117's layout targets), so every session's make quick turns red until one runs make docs; builder-done (or the correctness tier's snapshot) should regenerate it when the Makefile is in the delta, so no landing carries a Makefile without its reference page
       research: rendering
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+- [x] T40 the audit register's BACKFILL grew back to 9 after 474 T04 left it at 0 (make audits, 2026-12-02 at develop 28ddc42f4a): guard modules builder_confine_hooks.rs (470 T06) and spec_commit_hooks.rs (467 T44), constants GLOB_LIMIT (467 T18), HUNG_S (470 T18), MEM_LINE_DOWN_S and RESERVE_BYTES (470 T38), RACE_TRIES (468 T69), RANGE_MAX (474 T01), REPAIRS_LOCK_S (lane-72 fix-up r112) - all reached develop through hand-ins and the lane with no entry and no AUDIT_ENTRY_OK row (guard-log audit-register: escaped 2 in all), so the delta check does not run on the staged route; write their entries and make the hand-in's first pass or the correctness tier run check audit-register --delta
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
 - [x] T41 [bugfix] page 0001's drawing sentence 'A provincial city draws about 600 households and no farmers' cites l7r-budgets-4 for 'roughly 40% laborer, 25% merchant, 20% servant, 10% samurai and 5% burakumin', but the note quotes only budgets.md's Total row (quote-check PARTIAL, 2026-12-02): quote budgets.md's caste rows, joined with '; ', each ending in the percentage column the sentence uses
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-672): develop 1fa8ce6501 fast-forwarded onto main, its checks green
 - [x] T42 [bugfix] make quote-verbatim marks every l7r-* footnote NOT-READABLE ('the link is this project's own page') though the GM's campaign notes are canon and never NOT-READABLE (quote-check 2026-12-02 on 0001's l7r-budgets-4 and l7r-median-domain, the same misfire as 449 T187): exempt l7r-* registry keys and check them against the registry entry's GitHub section of the GM's notes
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-672): develop 1fa8ce6501 fast-forwarded onto main, its checks green
+- [x] T43 [bugfix] rust/gate/crates/plan/src/plan/show.rs lint is red on staging (round arbiter on ask:tier-475-T02-stuck, 2026-12-02; check-668 and check-669 lint-changed): doc_markdown at line 8 and too_many_lines on show (102 of 100) - split show and mark the doc's code names, red first
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
 - [x] T44 [blocking] carry lane-92's fix-up r140 (483bb5ccf3, refs/l7r/done/474-T39) onto staging: lane-92 superseded mid-pass (2026-12-02); make carry conflicted in rust/gate/crates/task/src/builder_tree/layout/cutover/tests.rs (463 T119/T121 since changed it on staging - keep staging's side where both pass); r140 mended plan/show.rs (doc_markdown, too_many_lines - the arbiter's third red), slot.rs coverage, the plan and task crates' compile errors and f144-f146; run its lint and coverage to green; not mended: f147 (filed apart) and 470 T55's lint reds
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-682): develop 998670dd4e fast-forwarded onto main, its checks green
