@@ -17,6 +17,8 @@
 //! Bytes are UTF-8 bytes of the tool result's text; tokens an ESTIMATE at about 4 bytes a token.
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::fmt::Write as _;
+use std::hash::BuildHasher;
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -149,9 +151,10 @@ fn text_of(c: &Value) -> String {
 
 /// The bytes of `text` that are the named files' text (the module's LINE-MATCHED).
 #[must_use]
-pub fn matched(text: &str, lines: &HashSet<String>, ask: &Ask) -> usize {
+pub fn matched<S: BuildHasher>(text: &str, lines: &HashSet<String, S>, ask: &Ask) -> usize {
     let (mut total, mut prev) = (0, false);
-    for ln in text.split('\n') {
+    let mut segs = text.split('\n').peekable();
+    while let Some(ln) = segs.next() {
         let body = PREFIX.replace(ln, "");
         let ok = if ln.starts_with("==> ") && ask.named(ln) {
             true
@@ -161,12 +164,12 @@ pub fn matched(text: &str, lines: &HashSet<String>, ask: &Ask) -> usize {
             prev && (body.trim().is_empty() || lines.contains(body.as_ref()))
         };
         if ok {
-            total += ln.len() + 1;
+            // a newline only where one follows: the last segment has none (472 T05's script counted one byte over; 472 T24 f131)
+            total += ln.len() + usize::from(segs.peek().is_some());
         }
         prev = ok;
     }
-    // the last line has no newline of its own: never more than the text (472 T05's script counted one byte over)
-    total.min(text.len())
+    total
 }
 
 /// `git -C root <args>`'s output, read lossily; empty where it fails.
@@ -182,7 +185,9 @@ fn git(root: &Path, args: &[&str]) -> String {
         .unwrap_or_default()
 }
 
-/// Every line of the named files at `root` now, and every line added or removed in them since `since`.
+/// Every line of the named files at `root` now, and every line added or removed in them since `since` (a `YYYY-MM-DD` day), from
+/// that day's UTC midnight: a bare date is read by git as that day at the current local time, so the bound moved with the hour and
+/// zone of the run (472 T24 f130; 469 T13 fixed the same class in the arbiter and measure crates).
 #[must_use]
 pub fn known_lines(root: &Path, ask: &Ask, since: &str) -> HashSet<String> {
     let mut out = HashSet::new();
@@ -191,7 +196,7 @@ pub fn known_lines(root: &Path, ask: &Ask, since: &str) -> HashSet<String> {
             .into_owned();
         out.extend(text.lines().map(str::to_owned));
     }
-    let since = format!("--since={since}");
+    let since = format!("--since={since}T00:00:00+0000");
     let touched: BTreeSet<String> =
         git(root, &["log", "--all", &since, "--format=", "--name-only"])
             .lines()
@@ -241,7 +246,11 @@ pub fn transcripts(projects: &Path) -> Vec<PathBuf> {
 
 /// The builder of `path`, counted, where it is one in the asked window.
 #[must_use]
-pub fn builder(path: &Path, ask: &Ask, lines: &HashSet<String>) -> Option<Builder> {
+pub fn builder<S: BuildHasher>(
+    path: &Path,
+    ask: &Ask,
+    lines: &HashSet<String, S>,
+) -> Option<Builder> {
     let file = std::fs::File::open(path).ok()?;
     let mut uses: BTreeMap<String, (String, Value)> = BTreeMap::new();
     let mut b: Option<Builder> = None;
@@ -327,7 +336,7 @@ fn median(sorted: &[usize]) -> usize {
     match sorted.len() {
         0 => 0,
         n if n % 2 == 1 => sorted[n / 2],
-        n => (sorted[n / 2 - 1] + sorted[n / 2]) / 2,
+        n => sorted[n / 2 - 1].midpoint(sorted[n / 2]),
     }
 }
 
@@ -376,8 +385,9 @@ pub fn report(builders: &[Builder], ask: &Ask, known: usize, top: usize) -> Stri
         thousands(known),
     );
     out += "| builders | reading any | whole-output mean | whole-output median | line-matched mean | line-matched median | line-matched p90 | line-matched sum | share of tool results (line-matched) |\n|---|---|---|---|---|---|---|---|---|\n";
-    out += &format!(
-        "| {n} | {} | {} | {} | {} | {} | {} | {} | {} |\n",
+    let _ = writeln!(
+        out,
+        "| {n} | {} | {} | {} | {} | {} | {} | {} | {} |",
         lm.iter().filter(|x| **x > 0).count(),
         thousands(ws / n.max(1)),
         thousands(median(&whole)),
@@ -387,8 +397,9 @@ pub fn report(builders: &[Builder], ask: &Ask, known: usize, top: usize) -> Stri
         thousands(ms),
         pct(ms, total),
     );
-    out += &format!(
-        "\nestimate only (about 4 bytes a token): {} line-matched tokens, {} a builder mean\n",
+    let _ = writeln!(
+        out,
+        "\nestimate only (about 4 bytes a token): {} line-matched tokens, {} a builder mean",
         thousands(ms / 4),
         thousands(ms / 4 / n.max(1)),
     );
@@ -403,8 +414,9 @@ pub fn report(builders: &[Builder], ask: &Ask, known: usize, top: usize) -> Stri
     shapes.sort_by(|a, b| b.1[2].cmp(&a.1[2]).then(a.0.cmp(b.0)));
     out += "\n| shape | calls | whole-output bytes | line-matched bytes | share of line-matched |\n|---|---|---|---|---|\n";
     for (s, [calls, w, m]) in shapes {
-        out += &format!(
-            "| {s} | {calls} | {} | {} | {} |\n",
+        let _ = writeln!(
+            out,
+            "| {s} | {calls} | {} | {} | {} |",
             thousands(w),
             thousands(m),
             pct(m, ms)
@@ -412,10 +424,11 @@ pub fn report(builders: &[Builder], ask: &Ask, known: usize, top: usize) -> Stri
     }
     let mut by: Vec<&Builder> = builders.iter().collect();
     by.sort_by(|a, b| b.matched().cmp(&a.matched()).then(a.ts.cmp(&b.ts)));
-    out += &format!("\nthe {top} largest builders, line-matched:\n\n| task | start | whole-output | line-matched | tool-result bytes | calls |\n|---|---|---|---|---|---|\n");
+    let _ = writeln!(out, "\nthe {top} largest builders, line-matched:\n\n| task | start | whole-output | line-matched | tool-result bytes | calls |\n|---|---|---|---|---|---|");
     for b in by.iter().take(top) {
-        out += &format!(
-            "| {} | {} | {} | {} | {} | {} |\n",
+        let _ = writeln!(
+            out,
+            "| {} | {} | {} | {} | {} | {} |",
             b.task,
             b.ts.get(5..16).unwrap_or(&b.ts),
             thousands(b.whole()),
@@ -426,10 +439,11 @@ pub fn report(builders: &[Builder], ask: &Ask, known: usize, top: usize) -> Stri
     }
     let mut calls: Vec<&Call> = builders.iter().flat_map(|b| &b.calls).collect();
     calls.sort_by(|a, b| b.matched.cmp(&a.matched).then(b.whole.cmp(&a.whole)));
-    out += &format!("\nthe {top} largest calls, line-matched:\n");
+    let _ = writeln!(out, "\nthe {top} largest calls, line-matched:");
     for c in calls.iter().take(top) {
-        out += &format!(
-            "- {} (whole {}) {}: {}\n",
+        let _ = writeln!(
+            out,
+            "- {} (whole {}) {}: {}",
             thousands(c.matched),
             thousands(c.whole),
             c.shape,

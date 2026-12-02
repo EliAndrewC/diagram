@@ -53,15 +53,15 @@ fn lines() -> HashSet<String> {
     PLAN.lines().chain([GONE]).map(str::to_owned).collect()
 }
 
-fn row(kind: &str, ts: &str, content: Value) -> String {
+fn row(kind: &str, ts: &str, content: &Value) -> String {
     json!({"type": kind, "timestamp": ts, "message": {"content": content}}).to_string()
 }
 
-fn use_(id: &str, name: &str, input: Value) -> Value {
+fn use_(id: &str, name: &str, input: &Value) -> Value {
     json!({"type": "tool_use", "id": id, "name": name, "input": input})
 }
 
-fn result(id: &str, content: Value) -> Value {
+fn result(id: &str, content: &Value) -> Value {
     json!({"type": "tool_result", "tool_use_id": id, "content": content})
 }
 
@@ -70,32 +70,32 @@ fn transcript(task: &str, ts: &str) -> String {
     [
         "not json".to_owned(),
         json!({"type": "summary"}).to_string(),
-        row("assistant", ts, json!([{"type": "text", "text": "hi"}])),
-        row("user", ts, json!(format!("BUILDER-BRIEF {task} KIND=fix"))),
+        row("assistant", ts, &json!([{"type": "text", "text": "hi"}])),
+        row("user", ts, &json!(format!("BUILDER-BRIEF {task} KIND=fix"))),
         row(
             "assistant",
             ts,
-            json!([
-                use_("a", "Read", json!({"file_path": "/t/specs/1-x/plan.md", "offset": 3})),
-                use_("b", "Bash", json!({"command": "make plan-section T=T1"})),
-                use_("c", "Bash", json!({"command": "ls"})),
+            &json!([
+                use_("a", "Read", &json!({"file_path": "/t/specs/1-x/plan.md", "offset": 3})),
+                use_("b", "Bash", &json!({"command": "make plan-section T=T1"})),
+                use_("c", "Bash", &json!({"command": "ls"})),
                 {"type": "text", "text": "x"},
             ]),
         ),
         row(
             "user",
             ts,
-            json!([
+            &json!([
                 result(
                     "a",
-                    json!([{"type": "text", "text": format!("     1\t{GONE}")}, {"type": "image"}])
+                    &json!([{"type": "text", "text": format!("     1\t{GONE}")}, {"type": "image"}])
                 ),
-                result("b", json!(format!("==> T1 (plan.md)\n{PLAN}"))),
-                result("c", json!("plain")),
-                result("zz", json!(5)),
+                result("b", &json!(format!("==> T1 (plan.md)\n{PLAN}"))),
+                result("c", &json!("plain")),
+                result("zz", &json!(5)),
             ]),
         ),
-        row("user", ts, json!("a later prompt")),
+        row("user", ts, &json!("a later prompt")),
     ]
     .join("\n")
 }
@@ -119,6 +119,16 @@ fn a_line_counts_when_found_or_inside_a_run() {
         long.len() + 21 + 4 + 1
     );
     assert_eq!(matched("---\nshort", &known, &a), 0);
+    // an unmatched line, then a matched last one: no newline follows it, so none is counted (472 T24 f131)
+    assert_eq!(
+        matched(&format!("unmatched\n{long}"), &known, &a),
+        long.len()
+    );
+    // with a trailing newline: the matched line's own newline counts, the empty segment after it adds nothing
+    assert_eq!(
+        matched(&format!("unmatched\n{long}\n"), &known, &a),
+        long.len() + 1
+    );
     assert_eq!(matched("==> T1 (plan.md)", &known, &a), 16);
     assert_eq!(matched("==> T1 (tasks.md)", &known, &a), 0);
     assert_eq!(
@@ -203,6 +213,39 @@ fn the_lines_known_are_the_files_now_and_their_history() {
     assert!(known_lines(&root.join("nowhere"), &ask(false), "2000-01-01").is_empty());
 }
 
+/// A commit of `root` at the fixed `date` (author and committer both).
+fn commit_at(root: &Path, date: &str, msg: &str) {
+    let done = std::process::Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(["commit", "-qam", msg])
+        .env("GIT_AUTHOR_DATE", date)
+        .env("GIT_COMMITTER_DATE", date)
+        .output()
+        .unwrap();
+    let err = String::from_utf8_lossy(&done.stderr);
+    assert!(done.status.success(), "{err}");
+}
+
+#[test]
+fn the_history_bound_is_the_days_utc_midnight_whatever_the_hour_or_zone() {
+    // 472 T24 f130: a bare `--since=<day>` is that day at the run's local time, so a commit early in the day was dropped
+    // (and one late the day before kept, east of UTC); the bound is the day's 00:00 UTC
+    let root = repo("reads-since");
+    let plan = root.join("specs/1-x/plan.md");
+    let before = "A line dropped at half past eleven the night before, long enough.";
+    let early = "A line dropped at half past midnight on the first day, long enough.";
+    std::fs::write(&plan, format!("{PLAN}{before}\n{early}\n")).unwrap();
+    commit_at(&root, "1999-12-31T22:00:00+0000", "add");
+    std::fs::write(&plan, format!("{PLAN}{early}\n")).unwrap();
+    commit_at(&root, "1999-12-31T23:30:00+0000", "drop the one");
+    std::fs::write(&plan, PLAN).unwrap();
+    commit_at(&root, "2000-01-01T00:30:00+0000", "drop the other");
+    let known = known_lines(&root, &ask(false), "2000-01-01");
+    assert!(known.contains(early) && !known.contains(before));
+    assert!(!known_lines(&root, &ask(false), "2000-01-02").contains(early));
+}
+
 #[test]
 fn a_builder_in_the_window_is_counted() {
     let dir = crate::checks::scratch("reads-builders");
@@ -257,7 +300,7 @@ fn a_builder_in_the_window_is_counted() {
     // a first prompt that is no brief, and one with no timestamp before it
     std::fs::write(
         sub.join("agent-d.jsonl"),
-        row("user", "2026-12-01T10:00:00Z", json!("hello")),
+        row("user", "2026-12-01T10:00:00Z", &json!("hello")),
     )
     .unwrap();
     std::fs::write(
