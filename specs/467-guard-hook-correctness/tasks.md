@@ -16,5 +16,3 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
-- [ ] T56 test-gate-write-hooks.sh reads 13 cases let through when the guard binary rebuilds inside its fake gate's 30 s sleep: twice red (passed 34, failed 13, every refusal case) on a first run after an edit of rust/guard, green on a warm rerun (24.1 s); tests/hooks/test-gate-write-hooks.sh, make guard-messages SUITE=gate-write-hooks (467 T25, 2026-12-02)
-      research: rendering
