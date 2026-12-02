@@ -8,13 +8,23 @@
 //!
 //! So when the lane asks a fix-up ([`super::ask`]), every fix-up ended superseded since the last one it asked ([`pending`]) is
 //! FOLDED into it ([`fold`]): its units amended into the new entry (`repairs::amend`), so the one builder mends them all, a review
-//! finding of the superseded batch's too (no later gate shows that one again); a commit it already handed in PARKED off the done
+//! finding of the superseded batch's too (no later gate shows that one again) - those a gate measures left to it (468 T84, below); a commit it already handed in PARKED off the done
 //! refs a carry spends (`l7r_gate_land::land::folded::park`) and named in the `owed` line as that builder's head start; and one
 //! [`folded::EVENT`] line, which a hand-in of the superseded fix-up made after it reads to park its commit the same way (the land
 //! crate's `hand_in/fixup/ended.rs`). A DECISION: fold into the next fix-up, not hand the superseded commit to the next batch's
 //! ref, because its parent is the superseded batch as carried, not the new one, and the one-fix-up rule would spend the batch's
 //! fix-up on a commit nobody built for its own reds. The cost: a builder still at work when the fold is made is told by the `owed` line, not
 //! stopped by the lane; its later hand-in is parked, never carried.
+//!
+//! ONLY WHAT NO LATER GATE SHOWS AGAIN IS FOLDED (468 T84; lane-73's r113, 2026-12-01: its units were measured at its own base,
+//! which lacked lane-72's fix-up r112 (6edb180b7a), so `pages/src/runner.rs`'s coverage reds r112 had already mended were filed as
+//! 467 T46 and a builder spent a handout finding them done; 463 T137 and 469 T06 went the same way that day). A red a gate measures -
+//! a lint, a format, a test or a coverage unit (`across::KEEPS`' steps) and a guard message - is LEFT ([`remeasured`]): the next
+//! batch's own gate runs every crate and every suite at develop's tip, so what is still red there it shows and files into this same
+//! entry (at the attempt's end, or streamed while it runs, `super::append`), and what was mended since is never asked again. A tier
+//! review's finding, a first-pass row and a unit of no known form are folded as before. The `folded` line names the left ones
+//! (`left`). A DECISION: the next gate as the re-measurement, not a run of its own at the fold - the same tip, every crate, already
+//! paid for; the cost, a builder briefed while the gate still runs hears of a still-red one only when the gate reaches it.
 
 use serde_json::{json, Value};
 
@@ -81,14 +91,24 @@ pub(super) fn fold(l: &Lane, r: &str, batch: &str) -> Result<String, String> {
             .filter_map(Value::as_str)
             .map(str::to_owned)
             .collect();
-        let added = repairs::amend(l.common, r, &units)?;
+        let (left, owed): (Vec<String>, Vec<String>) =
+            units.into_iter().partition(|u| remeasured(u));
+        let added = repairs::amend(l.common, r, &owed)?;
         let commit = answered(l, &was);
         let parked = commit
             .as_deref()
             .map(|c| folded::park(l.common, c, &of))
             .unwrap_or_default();
+        let gate = if left.is_empty() {
+            String::new()
+        } else {
+            format!(
+                "; {} a gate measures left to this batch's gate at develop's tip, which shows again each still red",
+                left.len()
+            )
+        };
         let head = format!(
-            "fix-up {was} of batch {of}, ended superseded, folded in ({} red(s) added)",
+            "fix-up {was} of batch {of}, ended superseded, folded in ({} red(s) added{gate})",
             added.len()
         );
         let tail = match &commit {
@@ -103,7 +123,7 @@ pub(super) fn fold(l: &Lane, r: &str, batch: &str) -> Result<String, String> {
         said.push(format!("{head}: {tail}"));
         l.append(
             folded::EVENT,
-            &json!({"repair": was, "batch": of, "into": r, "into_batch": batch, "units": added, "commit": commit, "parked": parked}),
+            &json!({"repair": was, "batch": of, "into": r, "into_batch": batch, "units": added, "left": left, "commit": commit, "parked": parked}),
         )?;
     }
     Ok(if said.is_empty() {
@@ -111,6 +131,18 @@ pub(super) fn fold(l: &Lane, r: &str, batch: &str) -> Result<String, String> {
     } else {
         format!("; {}", said.join("; "))
     })
+}
+
+/// Whether `unit` is a red a gate measures (the module's doc, 468 T84): a guard message, or a crate's or a file's step of
+/// `across::KEEPS` (lint, format, test, cover-run) - never a first-pass row, whose text may end in a step's word.
+fn remeasured(unit: &str) -> bool {
+    if unit.starts_with(crate::attribute::MESSAGE_UNIT) {
+        return true;
+    }
+    !unit.starts_with(crate::attribute::ROW_UNIT)
+        && super::across::KEEPS
+            .iter()
+            .any(|(step, ..)| unit.strip_suffix(step).is_some_and(|d| d.ends_with(' ')))
 }
 
 #[cfg(test)]

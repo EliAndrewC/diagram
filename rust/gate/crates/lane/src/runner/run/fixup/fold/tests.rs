@@ -2,7 +2,7 @@
 
 use serde_json::{json, Value};
 
-use super::pending;
+use super::{pending, remeasured};
 
 fn fixup(batch: &str, repair: &str) -> Value {
     json!({"event": "fixup", "batch": batch, "repair": repair})
@@ -51,4 +51,27 @@ fn the_fix_ups_ended_superseded_since_the_last_one_asked_are_pending_until_folde
     let mut folded = lines.clone();
     folded.push(json!({"event": "folded", "repair": "r1", "into": "r3"}));
     assert_eq!(pending(&folded), own(&[("r2", "lane-2")]));
+}
+
+/// 468 T84: the reds a gate measures again - a crate's or a file's lint, format, test or cover-run, a guard message - are left to the
+/// next batch's gate; a tier review's finding, a first-pass row (though its text ends in a step's word) and an unknown form are not.
+#[test]
+fn a_red_a_gate_measures_is_left_and_a_finding_or_a_row_is_folded() {
+    for unit in [
+        "rust/gate lint",
+        "rust/gate format",
+        "rust/gate/crates/lane test",
+        "rust/gate/crates/pages/src/runner.rs cover-run",
+        "guard-message 0b50ae8fabfd0e8e discard-hooks refuse: NEW OR CHANGED, NOT REVIEWED",
+    ] {
+        assert!(remeasured(unit), "{unit}");
+    }
+    for unit in [
+        "review f119 edge",
+        "first-pass push-checks: the coverage of x lint",
+        "lint",
+        "rust/gate build",
+    ] {
+        assert!(!remeasured(unit), "{unit}");
+    }
 }
