@@ -8,9 +8,11 @@ use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::{commit, git, put};
+use l7r_gate_reviews::reviews::ledger_passes::{settled, unanswered, Pass, SETTLED};
 use l7r_shared::builder_pool::{self, Tree, LANE};
 use l7r_shared::lane_hold::{self, Hold};
 use l7r_shared::layout::{Layout, Shape, PARKED_PENDING};
+use l7r_shared::ledger::MEASURED_HEADING;
 
 use super::super::tests::{files, has, ready};
 use super::PAGES_REF;
@@ -118,6 +120,45 @@ pub(super) fn before_the_inventory(path: &Path) {
         .unwrap()
         .set_modified(old)
         .unwrap();
+}
+
+/// The pass the settled ledger costs answer though its transcript is gone, and the key both copies hold (463 T144's ruling).
+const GONE: &str = "agone#0#perf-audit#9 s";
+const BOTH: &str = "aboth#0#perf-audit#5 s";
+
+/// `l7r-cache/ledger-settled.json` in the clone, a pass costed there whose transcript is gone, and the mirror's own, a key of both.
+fn settled_costs(c: &Path, m: &Path) {
+    let kept = |wall: &str| {
+        format!("{{\"path\": \"/gone/agent.jsonl\", \"stat\": [1, 2.0], \"cells\": {{\"wall\": \"{wall}\", \"tokens\": \"3k in / 1k out\", \"logged\": \"9 s | 2k in / 1k out\"}}}}")
+    };
+    put(
+        c,
+        SETTLED,
+        &format!(
+            "{{\"{GONE}\": {}, \"{BOTH}\": {}}}",
+            kept("12 s"),
+            kept("the clone's")
+        ),
+    );
+    put(
+        m,
+        SETTLED,
+        &format!("{{\"{BOTH}\": {}}}", kept("the mirror's")),
+    );
+}
+
+/// After the move the cache stays with the clone; the mirror's settled costs hold the clone's pass, its own key kept, the clone's copy left; and the ledger's reading
+/// of a pass costed in the clone, its transcript gone, takes a row of those cells as its answer.
+fn a_settled_pass_whose_transcript_is_gone_still_reads_as_answered(dir: &Path, c: &Path, m: &Path) {
+    assert!(c.join("l7r-cache/x").exists() && !m.join("l7r-cache/x").exists());
+    let merged: serde_json::Value = serde_json::from_str(&read(&m.join(SETTLED))).unwrap();
+    assert_eq!(merged[BOTH]["cells"]["wall"], "the mirror's", "{merged}");
+    assert!(read(&c.join(SETTLED)).contains(GONE));
+    let pass: Pass = serde_json::from_str(r#"{"agent": "agone", "segment": "0", "check": "perf-audit", "wall": "9 s", "tokens": "2k in / 1k out"}"#).unwrap();
+    let got = settled(&[pass], dir, Some(&m.join(SETTLED))).unwrap();
+    assert_eq!(got[0]["wall"], "12 s", "{got:?}");
+    let ledger = format!("{MEASURED_HEADING}\n| 2026-10-11 | perf-audit | s | v | f | judgment | - | accepted | 12 s | 3k in / 1k out |\n");
+    assert!(unanswered(&got, &ledger).unwrap().is_empty());
 }
 
 pub(super) fn read(p: &Path) -> String {
@@ -278,6 +319,7 @@ fn the_cutover_carries_fr_007_s_four_places_and_switches_the_layout() {
     let clone = today(&root, &dir);
     state(&root, &clone);
     let (c, m) = (clone.join(".git"), root.join(".git"));
+    settled_costs(&c, &m);
     let pages = root.join(".clones").join("sess-pages");
     git(
         &root,
@@ -319,7 +361,11 @@ fn the_cutover_carries_fr_007_s_four_places_and_switches_the_layout() {
             "mark the clone parked-pending",
         ],
     );
-    assert!(!check.stdout.contains("l7r-cache"), "{}", check.stdout);
+    assert!(!check.stdout.contains("l7r-cache/x"), "{}", check.stdout);
+    has(
+        &check.stdout,
+        &["merge the clone's settled ledger costs into"],
+    );
     // the check tree's entry gone from the checkout's registry: the move adds it, as it replaces the others
     let check_tree = root.join(".worktrees").join("check");
     let kept: Vec<Tree> = builder_pool::read_all(&m)
@@ -352,8 +398,8 @@ fn the_cutover_carries_fr_007_s_four_places_and_switches_the_layout() {
     assert_eq!(std::fs::read(&old).unwrap(), lane_before);
     assert!(read_only(&old) && !c.join("l7r-lane").exists());
     the_state_moved_by_its_rules(&m, &c);
-    // not moved: the cache and the dead log
-    assert!(c.join("l7r-cache/x").exists() && !m.join("l7r-cache").exists());
+    // not moved: the cache and the dead log; the cache's settled ledger costs merged in (the round arbiter, ask:463-t144-land-ledger)
+    a_settled_pass_whose_transcript_is_gone_still_reads_as_answered(&dir, &c, &m);
     assert!(c.join("verify-gate-1.log").exists() && !m.join("verify-gate-1.log").exists());
     // the coordinator's tree at the clone's HEAD; the pages clone's HEAD kept
     let coordinator = root.join(".worktrees/coordinator");
@@ -654,4 +700,22 @@ fn an_entry_of_the_clone_s_git_directory_in_no_class_and_written_since_the_inven
     assert_eq!(read(&m.join("l7r-static-failed/x.log")), "red\n");
     assert!(!m.join("l7r-filing").exists());
     assert!(c.join("stray-old.jsonl").exists());
+}
+
+#[test]
+fn the_settled_costs_merge_copies_into_an_absent_file_adds_nothing_twice_and_names_a_non_object() {
+    let (dir, _root) = world("cutover-settle-in");
+    let (src, dst) = (
+        dir.join("c/ledger-settled.json"),
+        dir.join("m/l7r-cache/ledger-settled.json"),
+    );
+    put(&dir, "c/ledger-settled.json", "{\"a\": 1, \"b\": 2}");
+    let line = super::settle_in(&src, &dst).unwrap().unwrap();
+    let said = line.contains("2 keys it lacked added, none overwritten");
+    assert!(said, "{line}");
+    assert_eq!(super::settle_in(&src, &dst), Ok(None));
+    assert_eq!(super::settle_in(&dir.join("c/none.json"), &dst), Ok(None));
+    put(&dir, "c/ledger-settled.json", "[1]");
+    let err = super::settle_in(&src, &dst).unwrap_err();
+    assert!(err.contains("not a JSON object"), "{err}");
 }

@@ -16,7 +16,9 @@
 //!    written (a hook's later row is not the check's), and rows a re-run finds there already left as they stand - its old copy's
 //!    name checked free first, then the clone's copy renamed `<name>.moved-463` and its files made read-only (D6); a namesake
 //!    the checkout holds of a moved-in entry renamed `<name>.pre-463` and kept. A tree's own records go into the coordinator's own
-//!    git directory (463 T91). A cache, a lock and a dead entry are not named, so they stay with the clone. The tooling-state branch, the credential and the
+//!    git directory (463 T91). A cache, a lock and a dead entry are not named, so they stay with the clone - but the cache's
+//!    settled ledger costs ([`SETTLED`]) are a record, not a cache: merged into the checkout's ([`settle_in`], the round arbiter,
+//!    ask:463-t144-land-ledger). The tooling-state branch, the credential and the
 //!    claims sheet are the carry list's (463 T99), not this unit's.
 //! 3. THE COORDINATOR'S TREE checked out, detached, at the clone's HEAD.
 //! 4. THE PAGES CLONE'S HEAD (`<clone>-pages`, D8) fetched without `+` under [`PAGES_REF`], the record's name for it; the page
@@ -35,10 +37,11 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::Reply;
+use l7r_gate_reviews::reviews::ledger_passes::SETTLED;
 use l7r_shared::builder_pool::{self, Tree, CHECK, COORDINATOR, LANE};
 use l7r_shared::layout::{own_git_dir, Layout, PARKED_PENDING, TREE_RECORDS};
 use l7r_shared::{lane_hold, lane_log, lane_wake};
-use serde_json::json;
+use serde_json::{json, Map, Value};
 
 use super::super::{lock, refused, Env, Pool};
 use super::trees::{common_of, entry_of};
@@ -460,6 +463,12 @@ pub(crate) fn actions(w: &World) -> Vec<String> {
         };
         out.push(format!("{how} {} - checked by rows and SHA-256, the clone's renamed `{name}{MOVED}`, read-only", to.display()));
     }
+    if w.common.join(SETTLED).is_file() {
+        out.push(format!(
+            "merge the clone's settled ledger costs into {}, adding only the keys it lacks",
+            cut.dest.join(SETTLED).display()
+        ));
+    }
     out.push(format!(
         "check out {} detached at the clone's HEAD ({head})",
         cut.coordinator.display()
@@ -690,6 +699,49 @@ fn carry(src: &Path, dst: &Path, rule: Rule) -> Result<String, String> {
     ))
 }
 
+/// A JSON object read from `path`, else why not.
+fn object(path: &Path) -> Result<Map<String, Value>, String> {
+    let text = std::fs::read_to_string(path).map_err(io(&path.display()))?;
+    match serde_json::from_str(&text) {
+        Ok(Value::Object(m)) => Ok(m),
+        _ => Err(format!("{}: not a JSON object", path.display())),
+    }
+}
+
+/// THE SETTLED LEDGER COSTS MERGED (the round arbiter, ask:463-t144-land-ledger): `l7r-cache` stays with the clone as a cache, but its
+/// `ledger-settled.json` keeps the costs of passes whose transcripts are since pruned - left behind, 460 answered passes read as owed
+/// and refused every landing. Each key of the clone's `src` the checkout's `dst` lacks is added, none overwritten, the whole written
+/// to a temporary name and renamed over `dst` (live sessions write it); the clone's copy is left. A line, or none where there is
+/// nothing to add.
+fn settle_in(src: &Path, dst: &Path) -> Result<Option<String>, String> {
+    if !src.is_file() {
+        return Ok(None);
+    }
+    let theirs = object(src)?;
+    let mut ours = if dst.exists() {
+        object(dst)?
+    } else {
+        Map::new()
+    };
+    let before = ours.len();
+    for (k, v) in theirs {
+        ours.entry(k).or_insert(v);
+    }
+    let added = ours.len() - before;
+    if added == 0 {
+        return Ok(None);
+    }
+    std::fs::create_dir_all(dst.parent().unwrap_or(dst)).map_err(io(&dst.display()))?;
+    let tmp = free(dst, ".cutover-tmp")?;
+    std::fs::write(&tmp, Value::Object(ours).to_string()).map_err(io(&tmp.display()))?;
+    std::fs::rename(&tmp, dst).map_err(io(&dst.display()))?;
+    Ok(Some(format!(
+        "merged the clone's settled ledger costs into {}: {added} key{} it lacked added, none overwritten",
+        dst.display(),
+        if added == 1 { "" } else { "s" }
+    )))
+}
+
 /// `git -C <dir> <args>` run to exit 0, else its error: git's stderr, or why it did not start (said through `crate::unstarted`,
 /// one line a test reaches).
 fn git_ok(dir: &Path, args: &[&str]) -> Result<(), String> {
@@ -749,6 +801,9 @@ fn steps(w: &World, cut: &Cut, env: &Env, done: &mut Vec<String>) -> Result<(), 
         if std::fs::symlink_metadata(&src).is_ok() {
             done.push(carry(&src, &cut.home(rule).join(name), rule)?);
         }
+    }
+    if let Some(line) = settle_in(&w.common.join(SETTLED), &cut.dest.join(SETTLED))? {
+        done.push(line);
     }
     let coordinator = cut.coordinator.to_string_lossy().into_owned();
     git_ok(&cut.coordinator, &["checkout", "-q", "--detach", &head])?;
