@@ -515,3 +515,45 @@ fn a_take_of_every_slot_waits_for_each_in_order_and_holds_them_all() {
     let none = take_every(&Slots::off(), "wide\n", &mut quiet);
     assert!(none.hold.is_none() && none.waited.is_none());
 }
+
+/// EVERY SLOT, ITS WAIT SAID AND A SLOT IT CANNOT ASK (feature 470 T48, 470 T55): waiting on slot 1 it says so each minute, with what
+/// it holds, and runs at the ceiling holding slot 0; a slot file that cannot be opened is said and the call runs with what it holds.
+#[test]
+fn a_take_of_every_slot_says_its_wait_and_runs_with_what_it_holds_where_one_cannot_be_asked() {
+    let dir = scratch("slot-every-said");
+    let zero = take(&quick(&dir, 2), "zero\n", &mut quiet);
+    let other = take(&quick(&dir, 2), "other\n", &mut quiet);
+    drop(zero);
+    // a stepped clock: a look every 30 s, a line each minute, the ceiling at 90 s
+    let slots = Slots {
+        ceiling: Duration::from_secs(90),
+        poll: Duration::from_secs(30),
+        clock: Box::new(Stepped::default()),
+        ..quick(&dir, 2)
+    };
+    let mut said = Vec::new();
+    let part = take_every(&slots, "wide\n", &mut |l| said.push(l.to_owned()));
+    assert!(part.hold.is_some() && part.waited == Some(Duration::from_secs(90)));
+    assert_eq!(said.len(), 2, "{said:?}");
+    assert_eq!(said[0], "rust-checks: waiting for every build slot, 60 s so far, 1 of the 2 held - a workspace coverage build holds them all (feature 470 T48); held by: wide; other\n");
+    assert!(
+        said[1].starts_with("rust-checks: waited 90 s for every build slot"),
+        "{said:?}"
+    );
+    drop((other, part));
+    // slot 1 a directory: slot 0 taken, slot 1 cannot be opened
+    let broken = scratch("slot-every-broken");
+    std::fs::create_dir_all(broken.join("slot-1")).unwrap();
+    let mut said = Vec::new();
+    let part = take_every(&quick(&broken, 2), "wide\n", &mut |l| {
+        said.push(l.to_owned());
+    });
+    assert!(part.hold.is_some() && part.waited.is_none());
+    assert_eq!(said.len(), 1, "{said:?}");
+    let line = &said[0];
+    assert!(
+        line.starts_with("rust-checks: no build slot to take (cannot open ")
+            && line.ends_with(" - this cargo call runs holding 1 of the 2 (feature 470 T48)\n"),
+        "{line}"
+    );
+}

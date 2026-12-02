@@ -217,7 +217,7 @@ fn a_decision_id_prints_its_section_from_the_plan_or_its_archive() {
 
 /// 474 T22 (472 T32): a heading's text prints that heading's section - to the next heading of its level or above, from plan.md, else
 /// plan-done.md - so a builder of a plan's `### Step <n>` unit, which no task heading opens, reads it here: `T="Step 2"` had printed
-/// "TStep: no section of its own" (463 T016, T024, 2026-12-01). Its first words match, case aside, and never a longer number.
+/// "`TStep`: no section of its own" (463 T016, T024, 2026-12-01). Its first words match, case aside, and never a longer number.
 #[test]
 fn a_heading_s_text_prints_its_section() {
     let plan = "# plan\n\n## The steps\n\nin order\n\n### Step 1 - the baseline\n\n- one, by T05\n\n### Step 2 - the resolver (D3)\n\n- two\n\n#### Step 2's detail\n\n- deep\n\n### Step 20 - not two\n\n- twenty\n\n## Tasks\n\n### T05 (five)\n\n- five\n";

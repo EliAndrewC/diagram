@@ -334,3 +334,26 @@ fn a_measurement_s_cold_tree_yields_to_an_owed_repair_under_the_line() {
         "{log}"
     );
 }
+
+/// THE BAND WITH NO REPAIR OWED (470 T55): past the yield point and under the line, a measurement with no free tree is given a cold
+/// one - nothing to yield to: the share refuses no cold tree there.
+#[test]
+fn a_measurement_s_cold_tree_is_made_under_the_line_with_no_repair_owed() {
+    let (dir, root) = world("pool-memuse-measure-cold");
+    let mut e = env(&dir);
+    at_peak(&e.proc, &root);
+    e.cap = 3;
+    put(&e.cgroup.join("memory.max"), &format!("{}\n", 10 * GIB));
+    put(
+        &e.cgroup.join("memory.stat"),
+        &format!("anon {}\nkernel 0\n", 4 * GIB),
+    );
+    let cold = run(&words(&["take", "T01", "9001-x", "measurement"]), &root, &e);
+    assert_eq!(cold.code, 0, "{}", cold.stderr);
+    assert!(
+        cold.stderr.contains("is NEW and held by 9001 T01: COLD")
+            && !cold.stderr.contains("refused"),
+        "{}",
+        cold.stderr
+    );
+}

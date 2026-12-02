@@ -124,7 +124,7 @@ fn dropped(base: &str, merged: &str, done: &str, added: &[usize]) -> (String, Ve
             // the base holds the id with these words, or withdrawn from them (468 T70): `make task-withdraw` appends to the line
             let same = |was: &&str| *was == words || withdrawn(was, words);
             let left = extra.get_mut(id).filter(|left| **left > 0 && fresh(n));
-            if let Some(left) = left.filter(|_| held[id].iter().any(|was| same(&was))) {
+            if let Some(left) = left.filter(|_| held[id].iter().any(&same)) {
                 *left -= 1;
                 dropping = Some(true);
                 ids.push(id.to_owned());

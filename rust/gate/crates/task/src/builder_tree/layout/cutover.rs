@@ -258,6 +258,15 @@ pub(crate) fn grounds(w: &World) -> Vec<Ground> {
             cut.clone.display()
         ))
     });
+    out.extend(lane_grounds(w, &cut));
+    out.extend(tree_grounds(w, &cut));
+    out.push(clash_ground(w));
+    out
+}
+
+/// The lane's grounds: held, no batch open, the correctness tier idle - its log read where it stands.
+fn lane_grounds(w: &World, cut: &Cut) -> Vec<Ground> {
+    let mut out = Vec::new();
     // the lane's log is read where it stands: the clone's, or - a move stopped after carrying it - the checkout's
     let lane = if w.common.join(lane_wake::DIR).exists() {
         w.common.clone()
@@ -292,6 +301,12 @@ pub(crate) fn grounds(w: &World) -> Vec<Ground> {
     } else {
         Ground::ok("the correctness tier has no run in flight".to_owned())
     });
+    out
+}
+
+/// The trees' grounds: the clone's registry free, the clone's own tree clean, step 7's trees standing and the coordinator's clean.
+fn tree_grounds(w: &World, cut: &Cut) -> Vec<Ground> {
+    let mut out = Vec::new();
     let held: Vec<String> = builder_pool::read_all(&w.common)
         .iter()
         .filter(|t| !t.free() && !t.reserved())
@@ -364,6 +379,11 @@ pub(crate) fn grounds(w: &World) -> Vec<Ground> {
             w.checkout.join(super::WORKTREES).display()
         ))
     });
+    out
+}
+
+/// The refs' ground: none the cutover carries points elsewhere in the main checkout.
+fn clash_ground(w: &World) -> Ground {
     let mut clash: Vec<String> = carried(w)
         .iter()
         .filter_map(|(r, sha)| {
@@ -375,7 +395,7 @@ pub(crate) fn grounds(w: &World) -> Vec<Ground> {
     if let Some(have) = pages_clone(w).and_then(|_| at_checkout(w, PAGES_REF)) {
         clash.push(format!("{PAGES_REF} ({} here)", short(&have)));
     }
-    out.push(if clash.is_empty() {
+    if clash.is_empty() {
         Ground::ok(format!(
             "no ref the cutover carries points elsewhere in {}",
             w.checkout.display()
@@ -393,8 +413,7 @@ pub(crate) fn grounds(w: &World) -> Vec<Ground> {
             "find why and settle each by hand - the cutover fetches without `+` and never forces"
                 .to_owned(),
         )
-    });
-    out
+    }
 }
 
 /// EVERY ACTION the cutover would take, in order (the module's doc).
@@ -402,7 +421,7 @@ pub(crate) fn actions(w: &World) -> Vec<String> {
     let cut = Cut::of(w);
     let refs = carried(w);
     let head = git_in(&cut.clone, &["rev-parse", "HEAD"])
-        .map_or_else(|| "no commit".to_owned(), |s| short(s.trim()).to_owned());
+        .map_or("no commit".to_owned(), |s| short(s.trim()).to_owned());
     let mut out = vec![format!(
         "fetch into {}, without `+`, the clone's HEAD ({head}) and {} ref{}: {}",
         w.checkout.display(),
@@ -457,7 +476,7 @@ pub(crate) fn actions(w: &World) -> Vec<String> {
 /// A file's rows (its newlines) and its SHA-256.
 fn summed(body: &[u8]) -> (usize, String) {
     (
-        body.iter().filter(|b| **b == b'\n').count(),
+        body.split(|b| *b == b'\n').count() - 1,
         l7r_shared::sha256::hex(body),
     )
 }
@@ -523,6 +542,12 @@ fn at(base: &Path, rel: &Path) -> PathBuf {
     }
 }
 
+/// An I/O error said after `what` (a path, or the step that failed) - one place for every I/O error of the move, so the errors no
+/// test can cause are said by a line a test reaches (the marker's, `a_marker_it_cannot_write_fails_the_move_naming_it`).
+fn io(what: &dyn std::fmt::Display) -> impl Fn(std::io::Error) -> String + '_ {
+    move |e| format!("{what}: {e}")
+}
+
 /// `path` renamed `<path><suffix>`, refused where that name is taken.
 fn aside(path: &Path, suffix: &str) -> Result<PathBuf, String> {
     let mut to = path.as_os_str().to_owned();
@@ -534,21 +559,24 @@ fn aside(path: &Path, suffix: &str) -> Result<PathBuf, String> {
             to.display()
         ));
     }
-    std::fs::rename(path, &to)
-        .map_err(|e| format!("rename {} to {}: {e}", path.display(), to.display()))?;
+    std::fs::rename(path, &to).map_err(io(&format!(
+        "rename {} to {}",
+        path.display(),
+        to.display()
+    )))?;
     Ok(to)
 }
 
 /// Every file under `path` made read-only (its links and directories left).
 fn read_only(path: &Path) -> Result<(), String> {
     use std::os::unix::fs::PermissionsExt as _;
-    for rel in under(path).map_err(|e| format!("{}: {e}", path.display()))? {
+    for rel in under(path).map_err(io(&path.display()))? {
         let f = at(path, &rel);
-        let meta = std::fs::symlink_metadata(&f).map_err(|e| format!("{}: {e}", f.display()))?;
+        let meta = std::fs::symlink_metadata(&f).map_err(io(&f.display()))?;
         if meta.is_file() {
             let mode = meta.permissions().mode() & !0o222;
             std::fs::set_permissions(&f, std::fs::Permissions::from_mode(mode))
-                .map_err(|e| format!("{}: {e}", f.display()))?;
+                .map_err(io(&f.display()))?;
         }
     }
     Ok(())
@@ -556,27 +584,24 @@ fn read_only(path: &Path) -> Result<(), String> {
 
 /// One entry carried from `src` to `dst` by `rule` and checked; its old copy renamed and made read-only. Its line, or the error.
 fn carry(src: &Path, dst: &Path, rule: Rule) -> Result<String, String> {
-    fn io(p: &Path) -> impl Fn(std::io::Error) -> String + '_ {
-        move |e| format!("{}: {e}", p.display())
-    }
     let mut pre = None;
     if rule != Rule::Merge && std::fs::symlink_metadata(dst).is_ok() {
         pre = Some(aside(dst, PRE)?);
     }
     let (mut files, mut rows) = (0, 0);
-    for rel in under(src).map_err(io(src))? {
+    for rel in under(src).map_err(io(&src.display()))? {
         let (s, d) = (at(src, &rel), at(dst, &rel));
-        std::fs::create_dir_all(d.parent().unwrap_or(dst)).map_err(io(&d))?;
-        let meta = std::fs::symlink_metadata(&s).map_err(io(&s))?;
+        std::fs::create_dir_all(d.parent().unwrap_or(dst)).map_err(io(&d.display()))?;
+        let meta = std::fs::symlink_metadata(&s).map_err(io(&s.display()))?;
         files += 1;
         if meta.file_type().is_symlink() {
-            let link = std::fs::read_link(&s).map_err(io(&s))?;
-            std::os::unix::fs::symlink(&link, &d).map_err(io(&d))?;
+            let link = std::fs::read_link(&s).map_err(io(&s.display()))?;
+            std::os::unix::fs::symlink(&link, &d).map_err(io(&d.display()))?;
             continue;
         }
-        let body = std::fs::read(&s).map_err(io(&s))?;
+        let body = std::fs::read(&s).map_err(io(&s.display()))?;
         let want = if rule == Rule::Merge && d.exists() {
-            let mut before = std::fs::read(&d).map_err(io(&d))?;
+            let mut before = std::fs::read(&d).map_err(io(&d.display()))?;
             let mut tail = Vec::new();
             if !before.is_empty() && !before.ends_with(b"\n") {
                 tail.push(b'\n');
@@ -585,15 +610,15 @@ fn carry(src: &Path, dst: &Path, rule: Rule) -> Result<String, String> {
             let mut f = std::fs::OpenOptions::new()
                 .append(true)
                 .open(&d)
-                .map_err(io(&d))?;
-            std::io::Write::write_all(&mut f, &tail).map_err(io(&d))?;
+                .map_err(io(&d.display()))?;
+            std::io::Write::write_all(&mut f, &tail).map_err(io(&d.display()))?;
             before.extend_from_slice(&tail);
             before
         } else {
-            std::fs::copy(&s, &d).map_err(io(&d))?;
+            std::fs::copy(&s, &d).map_err(io(&d.display()))?;
             body.clone()
         };
-        checked(&d, &std::fs::read(&d).map_err(io(&d))?, &want)?;
+        checked(&d, &std::fs::read(&d).map_err(io(&d.display()))?, &want)?;
         rows += summed(&body).0;
     }
     let old = aside(src, MOVED)?;
@@ -704,7 +729,7 @@ fn steps(w: &World, cut: &Cut, env: &Env, done: &mut Vec<String>) -> Result<(), 
     ));
     let marker = w.common.join(PARKED_PENDING);
     let text = json!({"since": env.now, "coordinator": cut.coordinator}).to_string() + "\n";
-    std::fs::write(&marker, text).map_err(|e| format!("{}: {e}", marker.display()))?;
+    std::fs::write(&marker, text).map_err(io(&marker.display()))?;
     done.push(format!(
         "marked the clone parked-pending: {}",
         marker.display()

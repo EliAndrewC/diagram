@@ -5,7 +5,7 @@
 //! each result is paid again as cached input every later turn (the GM 2026-11-27: token cost is as important as task throughput).
 //! A plan decision's id (`D21`) prints that decision's section the same way (461 T181: it was read as the task `TD21` and refused).
 //! Any other words are a heading's opening text (`Step 2`, `The steps`), printing each heading so opening to the next heading of its
-//! level or above (474 T22, 472 T32: a 463 step unit, which no task heading opens, printed "TStep: no section of its own", 2026-12-01).
+//! level or above (474 T22, 472 T32: a 463 step unit, which no task heading opens, printed "`TStep`: no section of its own", 2026-12-01).
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -201,27 +201,28 @@ pub(super) fn cli(words: &[String], root: &Path) -> crate::Reply {
     }
 }
 
+/// The ids `words` names, a bare number read as a task's id, a decision's id as itself.
+fn ids(words: &str) -> Vec<String> {
+    words
+        .split([',', ' '])
+        .filter(|w| !w.is_empty())
+        .map(|w| {
+            if w.starts_with('T') || is_decision(w) {
+                w.to_owned()
+            } else {
+                format!("T{w}")
+            }
+        })
+        .collect()
+}
+
 /// The output for `words` (`<task[,task]>`, a bare number read as its id, a decision's id as itself) of the feature at `dir`.
 pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
     let feature = dir.file_name().unwrap_or_default().to_string_lossy();
     let feature = feature.split('-').next().unwrap_or("");
     let query = words.trim();
     let by_heading = query.split([',', ' ']).any(|w| !w.is_empty() && !is_id(w));
-    let tasks: Vec<String> = if by_heading {
-        Vec::new()
-    } else {
-        words
-            .split([',', ' '])
-            .filter(|w| !w.is_empty())
-            .map(|w| {
-                if w.starts_with('T') || is_decision(w) {
-                    w.to_owned()
-                } else {
-                    format!("T{w}")
-                }
-            })
-            .collect()
-    };
+    let tasks: Vec<String> = if by_heading { Vec::new() } else { ids(words) };
     let mut plans = Plans {
         dir,
         parsed: [None, None],

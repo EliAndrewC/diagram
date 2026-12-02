@@ -388,6 +388,10 @@ mod tests {
         assert_eq!(executing_backticks("a `b` c", true), ["`b`"]);
         assert!(executing_backticks("an ` unclosed", false).is_empty());
         assert_eq!(executing_backticks("ls # `x`\necho `y`", false), ["`y`"]);
+        // a $'...' string runs none, its \' closing nothing; inside double quotes `$'` is no ANSI-C string (474 T37)
+        assert!(executing_backticks("printf $'it\\'s `x`'", false).is_empty());
+        assert_eq!(executing_backticks("printf $'a' `y`", false), ["`y`"]);
+        assert_eq!(executing_backticks("echo \"$'`z`'\"", false), ["`z`"]);
     }
 
     #[test]

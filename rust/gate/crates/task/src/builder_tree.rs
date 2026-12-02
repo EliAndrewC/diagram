@@ -591,6 +591,12 @@ struct How {
     measurement: bool,
 }
 
+/// What holds a new handout back before the memory line: the cutover's handout pause (463 T117, D7), then a full process table
+/// (463 T108).
+fn held_back(p: &Pool, env: &Env) -> Option<Reply> {
+    pause::refusal(&p.common).or_else(|| pids::refusal(env))
+}
+
 fn take(
     p: &Pool,
     tasks: &[String],
@@ -616,12 +622,8 @@ fn take(
     if let Some(answer) = settled::settled(p, &trees, tasks, feature, env) {
         return answer;
     }
-    // a tree the tasks already hold is handed back above; a new one waits out the cutover's handout pause (463 T117, D7)
-    if let Some(refusal) = pause::refusal(&p.common) {
-        return refusal;
-    }
-    // and a full process table (463 T108)
-    if let Some(refusal) = pids::refusal(env) {
+    // a tree the tasks already hold is handed back above; a new one waits out the cutover's pause and a full process table
+    if let Some(refusal) = held_back(p, env) {
         return refusal;
     }
     // and the containers' memory past its line (470 T25), an ordinary handout yielding to a lane repair owed (470 T28), each

@@ -297,3 +297,79 @@ fn a_tree_git_cannot_make_stops_the_move_naming_the_restore() {
     let line = &layout_lines(&root)[0];
     assert!(line["failed"].is_string(), "{line}");
 }
+
+#[test]
+fn a_move_whose_registry_and_log_cannot_be_written_says_so_and_fails() {
+    let (dir, root) = world("layout-move-unwritten");
+    ready(&root);
+    let common = root.join(".git");
+    // a directory where the registry's temporary file goes, and the lane's directory a file: neither written, as root too
+    std::fs::create_dir_all(common.join(format!("{}.tmp", builder_pool::FILE))).unwrap();
+    std::fs::write(common.join("l7r-lane"), "not a directory\n").unwrap();
+    let r = layout(&root, &dir, "move", "trees");
+    assert_eq!(r.code, 1, "{}{}", r.stdout, r.stderr);
+    has(
+        &r.stderr,
+        &["layout-move: the registry could NOT be written"],
+    );
+    has(&r.stdout, &["the `layout` line could NOT be written"]);
+    let unbuilt = layout(&root, &dir, "move", "park");
+    assert_eq!(unbuilt.code, 2);
+    has(&unbuilt.stderr, &["layout-move STEP=park", "463 T120"]);
+}
+
+#[test]
+fn a_restore_is_refused_over_a_tree_git_cannot_read() {
+    let (dir, root) = world("layout-restore-unread");
+    ready(&root);
+    assert_eq!(layout(&root, &dir, "move", "trees").code, 0);
+    let b2 = root.join(".worktrees/b2");
+    std::fs::write(b2.join(".git"), "gitdir: /nowhere/at/all\n").unwrap();
+    let r = layout(&root, &dir, "restore", "trees");
+    assert_eq!(r.code, 2, "{}{}", r.stdout, r.stderr);
+    let unread = format!("{}: git status could not read it", b2.display());
+    has(
+        &r.stderr,
+        &["layout-restore: refused - nothing removed", &unread],
+    );
+}
+
+#[test]
+fn a_restore_git_cannot_finish_says_each_failure_and_removes_the_rest() {
+    use std::os::unix::fs::PermissionsExt as _;
+    let (dir, root) = world("layout-restore-fails");
+    ready(&root);
+    let e = env(&dir);
+    let common = root.join(".git");
+    assert_eq!(layout(&root, &dir, "move", "trees").code, 0);
+    // b1 locked: git worktree remove, unforced, refuses it
+    let b1 = root.join(".worktrees/b1");
+    git(&root, &["worktree", "lock", &b1.to_string_lossy()]);
+    // b2's cache holds a directory it may not empty (a permission: root would remove it)
+    let sealed = e.cache.join("b2/sealed");
+    put(&sealed, "x", "cached\n");
+    std::fs::set_permissions(&sealed, std::fs::Permissions::from_mode(0o555)).unwrap();
+    std::fs::create_dir_all(common.join(format!("{}.tmp", builder_pool::FILE))).unwrap();
+    let r = layout(&root, &dir, "restore", "trees");
+    std::fs::set_permissions(&sealed, std::fs::Permissions::from_mode(0o755)).unwrap();
+    assert_eq!(r.code, 1, "{}{}", r.stdout, r.stderr);
+    let locked = format!(
+        "layout-restore: git worktree remove {} failed: ",
+        b1.display()
+    );
+    has(
+        &r.stderr,
+        &[&locked, "layout-restore: the registry could NOT be written"],
+    );
+    assert!(b1.exists() && !root.join(".worktrees/b2").exists());
+    let root_uid = std::fs::metadata("/proc/self")
+        .map(|m| std::os::unix::fs::MetadataExt::uid(&m) == 0)
+        .unwrap_or(false);
+    if !root_uid {
+        let cache = format!(
+            "layout-restore: its build cache {}: ",
+            e.cache.join("b2").display()
+        );
+        has(&r.stderr, &[&cache]);
+    }
+}

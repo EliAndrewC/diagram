@@ -108,7 +108,9 @@ pub(super) fn state(root: &Path, clone: &Path) {
 }
 
 pub(super) fn read(p: &Path) -> String {
-    std::fs::read_to_string(p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
+    let text = std::fs::read_to_string(p);
+    assert!(text.is_ok(), "{}: {text:?}", p.display());
+    text.unwrap_or_default()
 }
 
 pub(super) fn read_only(p: &Path) -> bool {
@@ -205,6 +207,57 @@ fn from_the_main_checkout_and_after_the_cutover_the_move_is_refused() {
     );
 }
 
+/// The cutover's state moved by step 1's rules (the move test's checks of it): merged, moved in beside its namesake, the tree's
+/// own record in the coordinator's git directory, and the clone's copy read-only.
+fn the_state_moved_by_its_rules(m: &Path, c: &Path) {
+    assert_eq!(
+        read(&m.join("l7r-events/e.jsonl")),
+        "{\"m\":1}\n{\"c\":1}\n{\"c\":2}\n"
+    );
+    assert_eq!(read(&m.join("l7r-events/samples/s.jsonl")), "{\"s\":1}\n");
+    assert_eq!(read(&m.join("tool-usage.jsonl")), "{\"m\":1}\n{\"c\":1}\n");
+    assert_eq!(read(&m.join("builder-pool.log")), "{\"event\":\"take\"}\n");
+    assert_eq!(read(&m.join("arbiter-owed.json")), "{\"clone\":true}\n");
+    assert_eq!(
+        read(&m.join("arbiter-owed.json.pre-463")),
+        "{\"mirror\":true}\n"
+    );
+    assert_eq!(read(&m.join("glyph-clock.json")), "{}\n");
+    assert_eq!(
+        std::fs::read_link(m.join("tooling-state.git/LINK")).unwrap(),
+        Path::new("HEAD")
+    );
+    assert_eq!(read(&m.join("layout-pause")), "2026-11-26T10:00:00Z\n");
+    assert_eq!(
+        read(&m.join("worktrees/coordinator/claims-searched.json")),
+        "{\"k\":1}\n"
+    );
+    assert!(!m.join("claims-searched.json").exists());
+    assert!(read_only(&c.join("arbiter-owed.json.moved-463")));
+}
+
+/// The registry after the cutover: the three reserved, the rest free; the resolver reads the new layout (the move test's checks).
+fn the_registry_reserves_three_and_the_layout_reads(root: &Path, m: &Path) {
+    let coordinator = root.join(".worktrees/coordinator");
+    let trees = builder_pool::read_all(m);
+    let holder = |role: &str| {
+        let at = root.join(".worktrees").join(role);
+        trees.iter().find(|t| t.tree == at).unwrap().holder()
+    };
+    assert_eq!(
+        (
+            holder("coordinator").as_str(),
+            holder("land").as_str(),
+            holder("check").as_str(),
+            holder("b1").as_str()
+        ),
+        ("coordinator", "lane", "check", "free")
+    );
+    let new = Layout::of(root).unwrap();
+    assert_eq!(new.shape(), Shape::Layout);
+    assert_eq!(new.coordinator(), coordinator);
+}
+
 #[test]
 fn the_cutover_carries_fr_007_s_four_places_and_switches_the_layout() {
     let (dir, root) = world("cutover-move");
@@ -278,31 +331,7 @@ fn the_cutover_carries_fr_007_s_four_places_and_switches_the_layout() {
     let old = c.join("l7r-lane.moved-463/lane.jsonl");
     assert_eq!(std::fs::read(&old).unwrap(), lane_before);
     assert!(read_only(&old) && !c.join("l7r-lane").exists());
-    // the state by its rules
-    assert_eq!(
-        read(&m.join("l7r-events/e.jsonl")),
-        "{\"m\":1}\n{\"c\":1}\n{\"c\":2}\n"
-    );
-    assert_eq!(read(&m.join("l7r-events/samples/s.jsonl")), "{\"s\":1}\n");
-    assert_eq!(read(&m.join("tool-usage.jsonl")), "{\"m\":1}\n{\"c\":1}\n");
-    assert_eq!(read(&m.join("builder-pool.log")), "{\"event\":\"take\"}\n");
-    assert_eq!(read(&m.join("arbiter-owed.json")), "{\"clone\":true}\n");
-    assert_eq!(
-        read(&m.join("arbiter-owed.json.pre-463")),
-        "{\"mirror\":true}\n"
-    );
-    assert_eq!(read(&m.join("glyph-clock.json")), "{}\n");
-    assert_eq!(
-        std::fs::read_link(m.join("tooling-state.git/LINK")).unwrap(),
-        Path::new("HEAD")
-    );
-    assert_eq!(read(&m.join("layout-pause")), "2026-11-26T10:00:00Z\n");
-    assert_eq!(
-        read(&m.join("worktrees/coordinator/claims-searched.json")),
-        "{\"k\":1}\n"
-    );
-    assert!(!m.join("claims-searched.json").exists());
-    assert!(read_only(&c.join("arbiter-owed.json.moved-463")));
+    the_state_moved_by_its_rules(&m, &c);
     // not moved: the cache and the dead log
     assert!(c.join("l7r-cache/x").exists() && !m.join("l7r-cache").exists());
     assert!(c.join("verify-gate-1.log").exists() && !m.join("verify-gate-1.log").exists());
@@ -310,24 +339,7 @@ fn the_cutover_carries_fr_007_s_four_places_and_switches_the_layout() {
     let coordinator = root.join(".worktrees/coordinator");
     assert_eq!(git(&coordinator, &["rev-parse", "HEAD"]), head);
     assert_eq!(git(&root, &["rev-parse", PAGES_REF]), pages_head);
-    // the registry: the three reserved, the rest free; the resolver reads the new layout
-    let trees = builder_pool::read_all(&m);
-    let holder = |role: &str| {
-        let at = root.join(".worktrees").join(role);
-        trees.iter().find(|t| t.tree == at).unwrap().holder()
-    };
-    assert_eq!(
-        (
-            holder("coordinator").as_str(),
-            holder("land").as_str(),
-            holder("check").as_str(),
-            holder("b1").as_str()
-        ),
-        ("coordinator", "lane", "check", "free")
-    );
-    let new = Layout::of(&root).unwrap();
-    assert_eq!(new.shape(), Shape::Layout);
-    assert_eq!(new.coordinator(), coordinator);
+    the_registry_reserves_three_and_the_layout_reads(&root, &m);
     // place 2 and 3: the clone's pool tree stands and keeps its cache; its registry kept
     assert!(root.join(".clones/sess-b1/work.txt").exists());
     assert!(e.cache.join("sess-b1").exists());
@@ -400,6 +412,29 @@ fn a_fetch_git_refuses_stops_the_move_before_anything_is_moved() {
     has(&r.stdout, &["the `layout` line could NOT be written"]);
     assert!(clone.join(".git/l7r-lane/lane.jsonl").exists());
     assert_eq!(Layout::of(&root).unwrap().shape(), Shape::Clone);
+}
+
+/// The marker the move writes last with a directory in its place: the move stops naming it (every I/O error of the move is said by
+/// `io`, which this reaches); and the checkout's registry with no entry for the correctness tier's tree is given one, reserved.
+#[test]
+fn a_marker_it_cannot_write_fails_the_move_naming_it() {
+    let (dir, root) = world("cutover-marker");
+    let clone = today(&root, &dir);
+    let (c, m) = (clone.join(".git"), root.join(".git"));
+    std::fs::create_dir_all(c.join(PARKED_PENDING)).unwrap();
+    let check = root.join(".worktrees/check");
+    let trees: Vec<Tree> = builder_pool::read_all(&m)
+        .into_iter()
+        .filter(|t| t.tree != check)
+        .collect();
+    builder_pool::write(&m, &trees).unwrap();
+    let r = layout(&clone, &dir, "move", "cutover");
+    assert_eq!(r.code, 1, "{}{}", r.stdout, r.stderr);
+    let named = format!("{}: ", c.join(PARKED_PENDING).display());
+    has(&r.stderr, &["layout-move: STOPPED", &named]);
+    let held = builder_pool::read_all(&m);
+    let entry = held.iter().find(|t| t.tree == check).unwrap();
+    assert_eq!(entry.holder(), "check");
 }
 
 #[test]

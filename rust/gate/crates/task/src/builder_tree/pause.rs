@@ -88,8 +88,8 @@ pub(super) fn unpause(p: &Pool, env: &Env) -> Reply {
             p.common.join(MARKER).display()
         ));
     }
-    let (start, end) = (epoch(&was), epoch(&env.now));
-    let minutes = (start > 0.0 && end >= start).then(|| ((end - start) / 60.0).floor());
+    let (start, stop) = (epoch(&was), epoch(&env.now));
+    let minutes = (start > 0.0 && stop >= start).then(|| ((stop - start) / 60.0).floor());
     let detail = minutes.map_or_else(|| "unknown".to_owned(), |m| format!("{m} minutes"));
     log_in(
         &p.common,

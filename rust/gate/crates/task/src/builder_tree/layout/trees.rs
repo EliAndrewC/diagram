@@ -34,7 +34,7 @@ use crate::reply;
 
 /// The checkout's git common directory, where its registry is: `<checkout>/.git` for the main checkout.
 pub(super) fn common_of(w: &World) -> PathBuf {
-    l7r_shared::layout::common_dir(&w.checkout).unwrap_or_else(|| w.checkout.join(".git"))
+    l7r_shared::layout::common_dir(&w.checkout).unwrap_or(w.checkout.join(".git"))
 }
 
 /// The registry's entry for `tree`, compared by path as written or canonical.
@@ -43,6 +43,16 @@ pub(super) fn entry_of<'a>(trees: &'a [Tree], tree: &Path) -> Option<&'a Tree> {
     trees
         .iter()
         .find(|t| t.tree == tree || super::canonical(&t.tree) == want)
+}
+
+/// `git <args>` in `dir`: done, or git's stderr where it failed and why where it did not start - one arm for both, so the start no
+/// test can fail is said by a line a test reaches (`crate::unstarted`, lane-74's fix-up r118).
+fn ran(dir: &Path, args: &[&str]) -> Result<(), String> {
+    let o = crate::unstarted(crate::git_out(dir, args), "git did not start: ")?;
+    o.status
+        .success()
+        .then_some(())
+        .ok_or_else(|| String::from_utf8_lossy(&o.stderr).trim().to_owned())
 }
 
 /// The `layout` line on the lane's log; the line saying it could not be written where it could not.
@@ -56,37 +66,31 @@ fn logged(w: &World, env: &Env, fields: &serde_json::Value) -> String {
     }
 }
 
-/// `layout move <step>` (the module's doc).
-pub(crate) fn r#move(p: &Pool, word: &str, env: &Env) -> Reply {
-    let step = match Step::of(word) {
-        Ok(s) => s,
-        Err(why) => return refused(why.replace("layout STEP", "layout-move STEP")),
-    };
-    let w = World::of(p, env);
-    let not: Vec<_> = grounds(step, &w)
+/// The move's refusal while any precondition does not stand, every one that does not named with its fix; `None` where all stand.
+fn unmet(step: Step, w: &World) -> Option<Reply> {
+    let not: Vec<_> = grounds(step, w)
         .into_iter()
         .filter_map(|g| g.fix.map(|f| (g.said, f)))
         .collect();
-    if !not.is_empty() {
-        let mut said = format!(
-            "layout-move: refused - nothing written: step trees (463 step 7) waits on {} precondition{} (make layout-check STEP=trees lists them all):\n",
-            not.len(),
-            if not.len() == 1 { "" } else { "s" }
-        );
-        for (g, fix) in &not {
-            let _ = writeln!(said, "  - {g} - {fix}");
-        }
-        return refused(said);
+    if not.is_empty() {
+        return None;
     }
-    let main = w
-        .git(&["rev-parse", MAIN])
-        .map(|s| s.trim().to_owned())
-        .unwrap_or_default();
-    let common = common_of(&w);
-    let turn = lock(&common, env.lock_tries);
+    let mut said = format!(
+        "layout-move: refused - nothing written: step trees (463 step 7) waits on {} precondition{} (make layout-check STEP=trees lists them all):\n",
+        not.len(),
+        if not.len() == 1 { "" } else { "s" }
+    );
+    for (g, fix) in &not {
+        let _ = writeln!(said, "  - {g} - {fix}");
+    }
+    Some(refused(said))
+}
+
+/// Each role's tree made at `main` (`git worktree add --detach`), one standing already left: the trees made, those left, and the
+/// first git could not make (the move stops there).
+fn make_trees(w: &World, main: &str) -> (Vec<PathBuf>, Vec<PathBuf>, Option<String>) {
     let standing = w.worktrees();
     let (mut made, mut left) = (Vec::new(), Vec::new());
-    let mut failed = None;
     for role in ROLES {
         let at = w.tree(role);
         if w.made(role, &standing) {
@@ -94,27 +98,23 @@ pub(crate) fn r#move(p: &Pool, word: &str, env: &Env) -> Reply {
             continue;
         }
         let text = at.to_string_lossy().into_owned();
-        match crate::git_out(
+        match ran(
             &w.checkout,
-            &["worktree", "add", "-q", "--detach", &text, &main],
+            &["worktree", "add", "-q", "--detach", &text, main],
         ) {
-            Ok(out) if out.status.success() => made.push(at),
-            Ok(out) => {
-                failed = Some(format!(
-                    "{text}: {}",
-                    String::from_utf8_lossy(&out.stderr).trim()
-                ));
-                break;
-            }
-            Err(e) => {
-                failed = Some(format!("{text}: git did not start ({e})"));
-                break;
-            }
+            Ok(()) => made.push(at),
+            Err(why) => return (made, left, Some(format!("{text}: {why}"))),
         }
     }
-    let mut trees = builder_pool::read_all(&common);
+    (made, left, None)
+}
+
+/// Each tree made or left named FREE in the checkout's registry where it has no entry yet: how many were named, and the line
+/// saying the registry could not be written where it could not.
+fn name_free(common: &Path, made: &[PathBuf], left: &[PathBuf], env: &Env) -> (usize, String) {
+    let mut trees = builder_pool::read_all(common);
     let mut named = 0;
-    for at in made.iter().chain(&left) {
+    for at in made.iter().chain(left) {
         if entry_of(&trees, at).is_none() {
             trees.push(Tree {
                 tree: at.clone(),
@@ -127,10 +127,31 @@ pub(crate) fn r#move(p: &Pool, word: &str, env: &Env) -> Reply {
     }
     let mut err = String::new();
     if named > 0 {
-        if let Err(e) = builder_pool::write(&common, &trees) {
+        if let Err(e) = builder_pool::write(common, &trees) {
             let _ = writeln!(err, "layout-move: the registry could NOT be written: {e}");
         }
     }
+    (named, err)
+}
+
+/// `layout move <step>` (the module's doc).
+pub(crate) fn r#move(p: &Pool, word: &str, env: &Env) -> Reply {
+    let step = match Step::of(word) {
+        Ok(s) => s,
+        Err(why) => return refused(why.replace("layout STEP", "layout-move STEP")),
+    };
+    let w = World::of(p, env);
+    if let Some(refusal) = unmet(step, &w) {
+        return refusal;
+    }
+    let main = w
+        .git(&["rev-parse", MAIN])
+        .map(|s| s.trim().to_owned())
+        .unwrap_or_default();
+    let common = common_of(&w);
+    let turn = lock(&common, env.lock_tries);
+    let (made, left, failed) = make_trees(&w, &main);
+    let (named, mut err) = name_free(&common, &made, &left, env);
     drop(turn);
     let mut out = String::new();
     for at in &made {
@@ -176,16 +197,18 @@ pub(crate) fn r#move(p: &Pool, word: &str, env: &Env) -> Reply {
     reply(out, err, code)
 }
 
-/// `layout restore <step>` (the module's doc).
-pub(crate) fn restore(p: &Pool, word: &str, env: &Env) -> Reply {
-    if let Err(why) = Step::of(word) {
-        return refused(why.replace("layout STEP", "layout-restore STEP"));
-    }
-    let w = World::of(p, env);
-    let common = common_of(&w);
-    let turn = lock(&common, env.lock_tries);
-    let trees = builder_pool::read_all(&common);
-    let standing = w.worktrees();
+/// What the restore's output, errors and log line gather: the trees removed and the paths left.
+#[derive(Default)]
+struct Undone {
+    out: String,
+    err: String,
+    removed: Vec<String>,
+    left: Vec<String>,
+}
+
+/// The grounds that hold the restore: the coordinator's entry (the cutover has run), a role's entry held, a role's tree not empty
+/// or unreadable.
+fn held(w: &World, trees: &[Tree], standing: &[PathBuf]) -> Vec<String> {
     let mut held = Vec::new();
     if let Some(c) = trees.iter().find(|t| t.coordinator()) {
         held.push(format!(
@@ -195,14 +218,14 @@ pub(crate) fn restore(p: &Pool, word: &str, env: &Env) -> Reply {
     }
     for role in ROLES {
         let at = w.tree(role);
-        if let Some(t) = entry_of(&trees, &at).filter(|t| !t.free()) {
+        if let Some(t) = entry_of(trees, &at).filter(|t| !t.free()) {
             held.push(format!(
                 "{} is held by {} in the checkout's registry",
                 at.display(),
                 t.holder()
             ));
         }
-        if w.made(role, &standing) {
+        if w.made(role, standing) {
             let dirty = super::git_in(&at, &["status", "--porcelain"]);
             match dirty {
                 Some(s) if s.trim().is_empty() => {}
@@ -216,6 +239,80 @@ pub(crate) fn restore(p: &Pool, word: &str, env: &Env) -> Reply {
             }
         }
     }
+    held
+}
+
+/// A role's tree removed (`git worktree remove`, unforced) where it is the checkout's worktree, a stranger's path left and said:
+/// whether its path is gone, so its cache may go.
+fn remove_tree(w: &World, role: &str, standing: &[PathBuf], u: &mut Undone) -> bool {
+    let at = w.tree(role);
+    let text = at.to_string_lossy().into_owned();
+    // its cache goes only with its tree: removed here, or gone already (no path at all, a link either); never a stranger's
+    let gone = std::fs::symlink_metadata(&at).is_err();
+    if w.made(role, standing) {
+        match ran(&w.checkout, &["worktree", "remove", &text]) {
+            Ok(()) => {
+                let _ = writeln!(u.out, "layout-restore: removed {text}");
+                u.removed.push(text);
+                return true;
+            }
+            Err(why) => {
+                let _ = writeln!(
+                    u.err,
+                    "layout-restore: git worktree remove {text} failed: {why}"
+                );
+            }
+        }
+    } else if at.exists() {
+        let _ = writeln!(
+            u.out,
+            "layout-restore: {text} is no worktree of {} - no tree of the move's, left as it is",
+            w.checkout.display()
+        );
+        u.left.push(text);
+    }
+    gone
+}
+
+/// A removed tree's build cache removed, never one a kept entry's tree shares (a cache is named by its tree's last component) nor
+/// the cache root itself.
+fn remove_cache(at: &Path, gone: bool, kept: &[Tree], env: &Env, u: &mut Undone) {
+    let cache = builder_pool::cache(&env.cache, at);
+    let shared = kept
+        .iter()
+        .any(|t| builder_pool::cache(&env.cache, &t.tree) == cache);
+    if !gone || shared || cache == env.cache || !cache.is_dir() {
+        return;
+    }
+    match std::fs::remove_dir_all(&cache) {
+        Ok(()) => {
+            let _ = writeln!(
+                u.out,
+                "layout-restore: removed its build cache {}",
+                cache.display()
+            );
+        }
+        Err(e) => {
+            let _ = writeln!(
+                u.err,
+                "layout-restore: its build cache {}: {e}",
+                cache.display()
+            );
+        }
+    }
+}
+
+/// `layout restore <step>` (the module's doc).
+pub(crate) fn restore(p: &Pool, word: &str, env: &Env) -> Reply {
+    if let Err(why) = Step::of(word) {
+        return refused(why.replace("layout STEP", "layout-restore STEP"));
+    }
+    let w = World::of(p, env);
+    let common = common_of(&w);
+    let turn = lock(&common, env.lock_tries);
+    let trees = builder_pool::read_all(&common);
+    let standing = w.worktrees();
+    let held = held(&w, &trees, &standing);
     if !held.is_empty() {
         drop(turn);
         let mut said = format!(
@@ -239,65 +336,18 @@ pub(crate) fn restore(p: &Pool, word: &str, env: &Env) -> Reply {
         })
         .cloned()
         .collect();
-    let (mut removed, mut left, mut err) = (Vec::new(), Vec::new(), String::new());
-    let mut out = String::new();
+    let mut u = Undone::default();
     for role in ROLES {
         let at = w.tree(role);
-        let text = at.to_string_lossy().into_owned();
-        // its cache goes only with its tree: removed here, or gone already (no path at all, a link either); never a stranger's
-        let mut gone = std::fs::symlink_metadata(&at).is_err();
-        if w.made(role, &standing) {
-            match crate::git_out(&w.checkout, &["worktree", "remove", &text]) {
-                Ok(o) if o.status.success() => {
-                    let _ = writeln!(out, "layout-restore: removed {text}");
-                    removed.push(text.clone());
-                    gone = true;
-                }
-                Ok(o) => {
-                    let _ = writeln!(
-                        err,
-                        "layout-restore: git worktree remove {text} failed: {}",
-                        String::from_utf8_lossy(&o.stderr).trim()
-                    );
-                }
-                Err(e) => {
-                    let _ = writeln!(
-                        err,
-                        "layout-restore: git worktree remove {text}: git did not start ({e})"
-                    );
-                }
-            }
-        } else if at.exists() {
-            let _ = writeln!(out, "layout-restore: {text} is no worktree of {} - no tree of the move's, left as it is", w.checkout.display());
-            left.push(text.clone());
-        }
-        let cache = builder_pool::cache(&env.cache, &at);
-        // a cache is named by its tree's last component, so one a kept entry's tree shares is that tree's
-        let shared = kept
-            .iter()
-            .any(|t| builder_pool::cache(&env.cache, &t.tree) == cache);
-        if !gone || shared || cache == env.cache {
-            continue;
-        }
-        if cache.is_dir() {
-            match std::fs::remove_dir_all(&cache) {
-                Ok(()) => {
-                    let _ = writeln!(
-                        out,
-                        "layout-restore: removed its build cache {}",
-                        cache.display()
-                    );
-                }
-                Err(e) => {
-                    let _ = writeln!(
-                        err,
-                        "layout-restore: its build cache {}: {e}",
-                        cache.display()
-                    );
-                }
-            }
-        }
+        let gone = remove_tree(&w, role, &standing, &mut u);
+        remove_cache(&at, gone, &kept, env, &mut u);
     }
+    let Undone {
+        mut out,
+        mut err,
+        removed,
+        left,
+    } = u;
     let dropped = trees.len() - kept.len();
     if dropped > 0 {
         if let Err(e) = builder_pool::write(&common, &kept) {

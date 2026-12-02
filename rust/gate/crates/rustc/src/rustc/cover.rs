@@ -128,8 +128,10 @@ pub(super) fn cover_dir(world: &World, manifest: &Path) -> PathBuf {
 pub(super) const WIDE_CRATES: &str = "L7R_COVER_WIDE_CRATES";
 const WIDE_CRATES_DEFAULT: usize = 10;
 /// THE JOBS (GUESS, a knob: `L7R_COVER_JOBS`): ten rustc at once, 2.9 GiB at the measured 0.29 a rustc. What it costs the build's
-/// wall time is unmeasured: at -j 22 the workspace builds took 22-309 s, median about 145 (470 T45); the lane gate's `cover-build`
-/// lines after this lands are the measure, and `L7R_COVER_JOBS=0` gives cargo's own -j back.
+/// wall time is unmeasured. The -j 22 baseline (470 T51): the l7r-events `cover-build` Phase lines of 10+ crates compiling 20+ to
+/// 2026-12-02T10:19Z, 89 lines, median 78.2 s, range 9.3-515.1 s under load (T45's smaller sample of 28 builds, 22-309 s, median
+/// about 145, is its own population). The lane gate's `cover-build` lines after this lands are the measure, and
+/// `L7R_COVER_JOBS=0` gives cargo's own -j back.
 pub(super) const JOBS: &str = "L7R_COVER_JOBS";
 const JOBS_DEFAULT: usize = 10;
 

@@ -161,7 +161,10 @@ pub fn note_links(entries: &[(String, Entry)]) -> HashMap<String, Vec<String>> {
 }
 
 /// Each citation of a key in `links` pointed at the sections of the GM's notes its registry entry names, in place of its own links.
-pub fn point_at_notes(notes: &mut [Map<String, Value>], links: &HashMap<String, Vec<String>>) {
+pub fn point_at_notes<S: std::hash::BuildHasher>(
+    notes: &mut [Map<String, Value>],
+    links: &HashMap<String, Vec<String>, S>,
+) {
     for note in notes {
         let urls = note
             .get("key")
