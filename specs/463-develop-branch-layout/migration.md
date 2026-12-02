@@ -56,8 +56,8 @@ step 2 to 4 bullets, each file compared with the list). The one in no unit:
   home (`l7r-lane/` under it); it takes no `.parent()` (observed 2026-12-01, method: `grep -n 'parent()'` over the file, no
   hit, and its lines 32, 187 to 197 and 247 read). In both shapes the answer is the shared common directory, the clone's `.git`
   today and `/diagram/.git` after step 8. So no unit of steps 2 to 4 gains a file, and the plan's step lists stand unedited; its
-  "FR-004's list" still counts `lane.rs` among the 47 git calls, a count this record supersedes (84 git calls, 46 with a reason,
-  37 in a unit, 1 a document).
+  "FR-004's list" counted `lane.rs` among the 47 git calls, restated by T39 to this record's counts (84 git calls, 46 with a
+  reason, 37 in a unit, 1 a document; 148 code files, `lane.rs` the one in no unit, its reason kept).
 
 Of the 84 git-call files, 37 are a unit's file, `scripts/container/builder-report-format.md` is step 10's (D11), and the other
 46 are each named in the plan's two reasons, all found (observed 2026-12-01, method: each git-call file not in a unit matched

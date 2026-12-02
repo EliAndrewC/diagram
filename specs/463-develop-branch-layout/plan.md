@@ -730,9 +730,10 @@ git grep -l -E '\.clones|session[ _-]clones?|clone_dir|clone_of|clones_dir|no_br
 ```
 
 **The narrow census** - the old shape only, without the names that stay (`hand_in_base`, `no_branch`, `sync-with-main`, ...):
-the target steps 10 and 11 bring to "history only". 437 files (measured 2026-12-01 at `1f2cc74959`, method: the command,
-`| wc -l`; 436 at `05cd019b01`, the one added `research_pointers.rs`, by `diff` of the two lists); the code
-files among them are the units of steps 2 to 4, by the third command below:
+the target steps 10 and 11 bring to "history only". 438 files (measured 2026-12-01 at `03fb2111d8`, step 1, method: the
+command, `| wc -l`; 437 at `1f2cc74959`, the one added `lane/src/lane.rs`, by 468 T09 at `c21c8157f3`; 436 at `05cd019b01`,
+the one added `research_pointers.rs`; each by `diff` of the two lists); the code files among them are the units of steps 2 to 4
+and `lane/src/lane.rs`, by the third command below:
 
 ```sh
 git grep -l -E '\.clones|clone_dir|clone_of|diagram-backlog|refs/l7r/done|DONE_REFS|<clone>-|session-clones|join\("\.git"\)|"-(land|check|review|tooling|pages)"|\{name\}-b|ONLY IN THE CLONE' -- . ':!specs' ':!research' ':!**/archive/**' ':!dev/measurements' ':!dev/session-records' ':!dev/idle-log' ':!dev/rust-gate'
@@ -740,8 +741,11 @@ git grep -l -E '\.clones|clone_dir|clone_of|diagram-backlog|refs/l7r/done|DONE_R
 
 **The code files** - the narrow pattern, with the common directory's parent taken for the clone (spec-fidelity's round 1,
 2026-12-01, which found it in five files no unit held), over the Rust, the scripts and the Makefile, test files and comment
-lines left out: 147 files (measured 2026-12-01 at `1f2cc74959`, method: the command, `| wc -l`; 142 without the parent),
-every one a unit's file above. It was 146 at `2b6fedf7c6` and again at `05cd019b01` (141 without the parent); the one added,
+lines left out: 148 files (measured 2026-12-01 at `03fb2111d8`, step 1, method: the command, `| wc -l`; 147 at
+`1f2cc74959`, 142 there without the parent), every one a unit's file above but `rust/gate/crates/lane/src/lane.rs`, which needs
+no unit for the git calls' first reason below (it reads the common directory, no parent): 468 T09 (`c21c8157f3`) moved its
+`git rev-parse --git-common-dir` into `runner::clone_of::of`, so it left the git calls and, by the name `clone_of`, came here.
+It was 146 at `2b6fedf7c6` and again at `05cd019b01` (141 without the parent); the one added,
 by `diff` of the two lists, is `checks/src/checks/research_pointers.rs`, from 467 T28 (`74f7853c7d`), now in T4. The test files that hold the old shape, about 230 (observed 2026-12-01, the
 narrow pattern over the test paths alone), are step 1's to recount by unit:
 
@@ -750,15 +754,16 @@ git grep -n -E '\.clones|clone_dir|clone_of|diagram-backlog|refs/l7r/done|DONE_R
 ```
 
 **The git calls** - the code that asks git for the common directory or the tree's top, test files and comment lines left out
-(the narrow census has neither; added after spec-fidelity's round 1 of the plan, 2026-12-01): 85 files (measured 2026-12-01 at
-`05cd019b01` and again at `1f2cc74959`, method: the command, `| wc -l`), 37 of them a unit's file above, and one a document of step 10 (D11,
+(the narrow census has neither; added after spec-fidelity's round 1 of the plan, 2026-12-01): 84 files (measured 2026-12-01 at
+`03fb2111d8`, step 1, method: the command, `| wc -l`; 85 at `05cd019b01` and again at `1f2cc74959`, `lane/src/lane.rs` the one
+gone, above), 37 of them a unit's file above, and one a document of step 10 (D11,
 `scripts/container/builder-report-format.md`):
 
 ```sh
 git grep -n -E 'git-common-dir|show-toplevel' -- 'rust/**/*.rs' 'scripts/**' Makefile | grep -vE '^[^:]*((^|/)tests?(/|\.rs:)|_tests\.rs:|/tests/|/fixtures/|testkit)' | grep -vE '^[^:]+:[0-9]+:\s*(//|#)' | cut -d: -f1 | sort -u
 ```
 
-The other 47 need no unit, each for the reason named with it (read 2026-12-01 at each hit line and the lines after it; a file
+The other 46 need no unit, each for the reason named with it (read 2026-12-01 at each hit line and the lines after it; a file
 whose answer is then turned into the clone, by a parent or a `<clone>-<n>` sibling, is in a unit instead, as `clone_of.rs`
 (T28), `pull-queue.sh` and `verify_wait.sh` (S6) are):
 
@@ -766,13 +771,13 @@ whose answer is then turned into the clone, by a parent or a `<clone>-<n>` sibli
   that directory, so a tree's answer is the clone's `.git` today and `/diagram/.git` after step 8, whose rules (step 1's
   inventory) move the entry; the answer stays right in both shapes. `claims/src/claims/triage/kept.rs`, `cohort/src/push.rs`,
   `core/src/codeid.rs`, `land/src/land/backup.rs`, `land/src/land/inproc.rs`, `land/src/land/ready.rs`,
-  `land/src/land/take_main.rs`, `land/src/land/writers.rs`, `lane/src/lane.rs`, `measure/src/measure/feature_report/sources.rs`,
+  `land/src/land/take_main.rs`, `land/src/land/writers.rs`, `measure/src/measure/feature_report/sources.rs`,
   `measure/src/measure/tier_findings.rs`, `measure/src/measure/where_time.rs` (also its tree's top, as below),
   `owed/src/record/delta.rs`, `reviews/src/reviews.rs`, `reviews/src/reviews/ledger_passes.rs`, `task/src/lib.rs` (also its
   tree's top), all under `rust/gate/crates/`; `rust/guard/shared/src/checks/handle.rs`, `rust/guard/shared/src/checks/rounds/cap.rs`,
   `rust/guard/shared/src/guards/set_down_hooks/idle.rs`, `rust/guard/src/guards/agent_prefix_hooks.rs`; and
   `scripts/gates/claims-gate.sh`, `cohort-gate.sh`, `entry-gate.sh`, `review-gate.sh`, `closing-checks.sh` (each also its tree's
-  top).
+  top). The same reason, kept, holds `rust/gate/crates/lane/src/lane.rs`, now among the code files above and no longer here.
 - **It reads the top of the tree it runs in, for that tree's own files or name.** A clone's top and a worktree's are each the
   tree itself, so the answer is the same kind of path in both shapes. `checks/src/checks/documents/derived_quick.rs` (a message's
   text), `claims/src/claims.rs`, `lane/src/hold.rs` (the tree named in a message), `measure/src/measure/spec/hamlets.rs`,
