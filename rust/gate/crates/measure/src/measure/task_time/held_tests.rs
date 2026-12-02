@@ -163,3 +163,31 @@ fn a_phase_line_takes_its_tree_s_holder_s_first_task_and_keeps_its_own_elsewhere
         .collect();
     assert_eq!(got, [("T2".to_owned(), true), (String::new(), false)]);
 }
+
+#[test]
+fn each_tree_s_lines_take_that_tree_s_latest_hold_among_others_interleaved() {
+    // 472 T29: the holds read by tree once - another tree's holds between, and two holds of one tree open at once (a second take
+    // with no release), the later written wins
+    let d = crate::checks::scratch("task-time-retask-trees");
+    let rows = [
+        row("10:00", "take", "/c/a", "451 T1"),
+        row("10:01", "take", "/c/b", "451 T5"),
+        row("10:02", "take", "/c/a", "452 T7"),
+        row("10:03", "release", "/c/b", "451 T5"),
+    ];
+    let mut held = holds(&[clone_with(&d, "one", &rows)]);
+    // a hold of `a` for 451 still open beside 452's (a log of two clones read together), written after it
+    held.push(held[0].clone());
+    held[3].from = secs("10:02");
+    held[3].until = f64::INFINITY;
+    let mut lines = vec![
+        phase("a", "10:04", "T9", "451-x"),
+        phase("a", "10:04", "T9", "452-y"),
+        phase("b", "10:02", "T9", "451-x"),
+        phase("b", "10:04", "T9", "451-x"),
+        phase("a", "10:04", "T9", "45"),
+    ];
+    retask(&mut lines, &held, "");
+    let tasks: Vec<String> = lines.iter().map(|e| or_s(e, "task")).collect();
+    assert_eq!(tasks, ["T1", "T7", "T5", "T9", "T9"]);
+}

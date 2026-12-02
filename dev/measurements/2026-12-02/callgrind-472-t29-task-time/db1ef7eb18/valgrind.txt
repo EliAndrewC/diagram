@@ -1,0 +1,14 @@
+==3716901== Callgrind, a call-graph generating cache profiler
+==3716901== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==3716901== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info
+==3716901== Command: /home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate measure task-time --root . --since 2026-11-27T02:00Z --until 2026-11-27T05:00Z --back 6h
+==3716901== 
+==3716901== For interactive control, run 'callgrind_control -h'.
+==3716901== brk segment overflow in thread #1: can't grow to 0x6b36000
+==3716901== (see section Limitations in user manual)
+==3716901== NOTE: further instances of this message will not be shown
+==3716901== 
+==3716901== Events    : Ir
+==3716901== Collected : 32536909175
+==3716901== 
+==3716901== I   refs:      32,536,909,175

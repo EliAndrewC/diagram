@@ -19,6 +19,7 @@
 //! holder was not held for keeps its own task. A held line also carries `held_for`, the holder's tasks, and is tied only to a run of
 //! one of them (451 T522 (d): two builders' runs of one target, one holding the other's lines, `where_time::columns::ran::tie`).
 
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use l7r_shared::guards::event_log_hooks::common_git_dir;
@@ -140,6 +141,12 @@ const UNFILED: &str = "_unassigned";
 /// Each `Phase` line of a pool tree given the task its tree's holder had when the phase began (the module's doc). `home` is the
 /// feature of a line that carries none (one feature's log read untagged).
 pub fn retask(aside: &mut [Event], holds: &[Hold], home: &str) {
+    // each tree's holds, in the order written, read once (472 T29): a scan of every hold for each line, with a `format!` a hold of
+    // the line's tree, was 2.90 G of make task-time's 38.06 G instructions under callgrind on 2026-12-02 (472 T26's profile)
+    let mut by_tree: HashMap<&str, Vec<&Hold>> = HashMap::new();
+    for h in holds {
+        by_tree.entry(h.tree.as_str()).or_default().push(h);
+    }
     for e in aside.iter_mut().filter(|e| is(e, "ev", "Phase")) {
         let (tree, t0) = (
             dir_name(&or_s(e, "clone")),
@@ -147,14 +154,16 @@ pub fn retask(aside: &mut [Event], holds: &[Hold], home: &str) {
         );
         let (tagged, own) = (or_s(e, "feature"), or_s(e, "task"));
         let feature = if tagged.is_empty() { home } else { &tagged };
-        let held = holds.iter().rfind(|h| {
-            h.tree == tree
-                && h.from <= t0
-                && t0 < h.until
-                // a line the writer filed under no feature is the holder's (451 T522 (d): 647 of b1's lines on 2026-11-27, T529)
-                && (feature == UNFILED
-                    || feature == h.feature
-                    || feature.starts_with(&format!("{}-", h.feature)))
+        let held = by_tree.get(tree.as_str()).and_then(|hs| {
+            hs.iter().rfind(|h| {
+                h.from <= t0
+                    && t0 < h.until
+                    // a line the writer filed under no feature is the holder's (451 T522 (d): 647 of b1's lines on 2026-11-27, T529)
+                    && (feature == UNFILED
+                        || feature
+                            .strip_prefix(h.feature.as_str())
+                            .is_some_and(|rest| rest.is_empty() || rest.starts_with('-')))
+            })
         });
         let Some(h) = held else {
             continue;

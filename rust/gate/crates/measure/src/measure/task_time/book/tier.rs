@@ -115,6 +115,33 @@ impl Batch {
     }
 }
 
+/// Every batch's listings by (feature number, task), read once (472 T29): each key's batches in their order, each with the name it
+/// lists the task by - [`Batch::listed`] for every key at once. A scan of every batch's tasks for each run and agent was 3.74 G of
+/// `make task-time`'s 38.06 G instructions under callgrind on 2026-12-02 (`dev/measurements/2026-12-02/callgrind-472-t26-task-time/`).
+pub type Listings<'a> = HashMap<(&'a str, &'a str), Vec<(usize, &'a str)>>;
+
+/// [`Listings`] of `batches`: a task `t` of a batch of feature number `n` is listed under `(n, t)` and, named `<m>:T<k>`, under
+/// `(m, T<k>)` - [`Batch::listed`]'s two matches - each batch once a key, by its first such task.
+#[must_use]
+pub fn listings(batches: &[Batch]) -> Listings<'_> {
+    let mut out: Listings<'_> = HashMap::new();
+    for (b, batch) in batches.iter().enumerate() {
+        let own = batch.feature.split('-').next().unwrap_or_default();
+        for t in &batch.tasks {
+            for k in [Some((own, t.as_str())), split_own(t)]
+                .into_iter()
+                .flatten()
+            {
+                let v = out.entry(k).or_default();
+                if v.last().is_none_or(|&(at, _)| at != b) {
+                    v.push((b, t.as_str()));
+                }
+            }
+        }
+    }
+    out
+}
+
 /// A task a landing lists by its own feature, `<number>:T<n>` (461 T196): (number, `T<n>`), none for a plain id.
 #[must_use]
 pub fn split_own(task: &str) -> Option<(&str, &str)> {
@@ -291,12 +318,9 @@ impl Ix<'_> {
     pub(super) fn tiered(&self, key: Key, t: f64, fallback: bool) -> Key {
         let (mut landed_before, mut named) = (false, false);
         let number = key.0.split('-').next().unwrap_or_default();
-        for (b, listed) in self
-            .w
-            .batches
-            .iter()
-            .filter_map(|b| Some((b, b.listed(number, &key.1)?)))
-        {
+        let found = self.listings.get(&(number, key.1.as_str()));
+        for &(b, listed) in found.into_iter().flatten() {
+            let b = &self.w.batches[b];
             named = true;
             let until = b.landed().unwrap_or(f64::MAX);
             if b.from(listed) <= t && t <= until {
