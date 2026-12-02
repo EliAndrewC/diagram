@@ -1,0 +1,245 @@
+//! `make holder-peaks` over a small event log and sampler file (470 T50), each figure worked by hand below.
+//!
+//! The window 09:59Z to 11:00Z on 2026-12-01; `shared.used` 2.00 GiB but where said, a sample every 10 s from 09:59:00 to 10:42:00.
+//! - A: the lane gate's workspace coverage build (12 crates, `make done`) 10:00:00-10:05:00 in the clone, its own `slot-wait` to
+//!   10:00:30, so it holds from 10:00:30; 4.00 inside, 9.50 at 10:02:00 with 3 rustc. Its base is 2.00: added 7.50.
+//! - B: a builder's test build 10:10:00-10:11:00 in `-b2`, its `slot-small` code 0 to 10:10:10 - the small lane; 3.00 inside: 1.00.
+//!   Its line is copied into a second log, read once.
+//! - C: a tool build of `l7r-gate` 10:03:00-10:04:00 in `/c/x`, inside A: in neither ALONE nor NO-WIDE, A being wide; 0.00 added
+//!   (A's 4.00 the base too).
+//! - D: a test run of 10 s and a coverage run of 5 s, left out of the readings; E: a tier's lint 10:30:00-10:31:00, no wait so wide, 8.20 at 10:30:30: 6.20,
+//!   the highest sample with no coverage build live; a hooks suite 10:40:00-10:41:00, none, 0.00.
+//! - Skipped: a scratch run, a step ending past the window, a line not JSON, a wait no step holds, a sample with no `shared`; a pre-warm between two samples, its group's coefficient 0.
+
+use std::fmt::Write as _;
+use std::path::Path;
+
+use super::cli;
+use l7r_shared::checks::arbiter::epoch_iso;
+
+const LOG: &str = r#"{"ev":"Phase","step":"cover-build","t0":"2026-12-01T10:00:00.000Z","t1":"2026-12-01T10:05:00.000Z","make":"done","clone":"/c/diagram-backlog","crates":["rust/gate","rust/gate/crates/arbiter","c3","c4","c5","c6","c7","c8","c9","c10","c11","c12"]}
+{"ev":"Phase","step":"slot-wait","t0":"2026-12-01T10:00:00.000Z","t1":"2026-12-01T10:00:30.000Z","make":"done","clone":"/c/diagram-backlog"}
+{"ev":"Phase","step":"build","t0":"2026-12-01T10:10:00.000Z","t1":"2026-12-01T10:11:00.000Z","make":"builder-checks","clone":"/c/diagram-backlog-b2","crates":["rust/gate/crates/measure"]}
+{"ev":"Phase","step":"slot-small","t0":"2026-12-01T10:10:00.000Z","t1":"2026-12-01T10:10:10.000Z","code":0,"make":"builder-checks","clone":"/c/diagram-backlog-b2"}
+{"ev":"Phase","step":"tool-build","t0":"2026-12-01T10:03:00.000Z","t1":"2026-12-01T10:04:00.000Z","clone":"/c/x","name":"l7r-gate"}
+{"ev":"Phase","step":"test","t0":"2026-12-01T10:20:00.000Z","t1":"2026-12-01T10:20:10.000Z","make":"quick","clone":"/c/x","crates":["rust/gate/crates/lane"]}
+{"ev":"Phase","step":"cover-run","t0":"2026-12-01T10:20:00.000Z","t1":"2026-12-01T10:20:05.000Z","make":"quick","clone":"/c/x"}
+{"ev":"Phase","step":"prewarm","t0":"2026-12-01T10:41:31.000Z","t1":"2026-12-01T10:41:35.000Z","clone":""}
+{"ev":"Phase","step":"lint","t0":"2026-12-01T10:30:00.000Z","t1":"2026-12-01T10:31:00.000Z","make":"check-tier","clone":"/c/diagram-backlog-check","crates":["rust/gate/crates/checks"]}
+{"ev":"Phase","step":"suite","t0":"2026-12-01T10:40:00.000Z","t1":"2026-12-01T10:41:00.000Z","make":"check-tier","clone":"/c/diagram-backlog-check","name":"l7r-guard.sh"}
+{"ev":"Phase","step":"build","t0":"2026-12-01T10:12:00.000Z","t1":"2026-12-01T10:13:00.000Z","clone":"/c/x","scratch":true}
+{"ev":"Phase","step":"build","t0":"2026-12-01T11:00:00.000Z","t1":"2026-12-01T11:30:00.000Z","clone":"/c/x"}
+{"ev":"Phase","step":"slot-wait","t0":"2026-12-01T10:50:00.000Z","t1":"2026-12-01T10:50:30.000Z","clone":"/c/none"}
+{"ev":"Run","step":"Phase"}
+{"ev":"Phase" not json
+"#;
+
+/// The GiB at a sample, by the account above.
+fn used(t: f64) -> f64 {
+    let at = |u: &str| epoch_iso(&format!("2026-12-01T{u}Z"));
+    if (t - at("10:02:00")).abs() < 1.0 {
+        9.5
+    } else if (t - at("10:30:30")).abs() < 1.0 {
+        8.2
+    } else if at("10:00:30") <= t && t <= at("10:05:00") {
+        4.0
+    } else if at("10:10:10") <= t && t <= at("10:11:00") {
+        3.0
+    } else {
+        2.0
+    }
+}
+
+fn samples() -> String {
+    let mut out = String::new();
+    for i in 0..=258_u32 {
+        let t = epoch_iso("2026-12-01T09:59:00Z") + f64::from(i * 10);
+        let (_, _, _, h, m, s) =
+            l7r_shared::log::civil(epoch_iso("2026-12-01T09:59:00Z") as u64 + u64::from(i * 10));
+        let key = if i == 258 { "t" } else { "utc" };
+        let rustc = if (t - epoch_iso("2026-12-01T10:02:00Z")).abs() < 1.0 {
+            3
+        } else {
+            0
+        };
+        let _ = writeln!(
+            out,
+            r#"{{"{key}":"2026-12-01T{h:02}:{m:02}:{s:02}Z","rustc":{rustc},"shared":{{"max":10737418240,"used":{}}}}}"#,
+            used(t) * 1_073_741_824.0
+        );
+    }
+    out + "{\"utc\":\"2026-12-01T10:50:00Z\"}\nnot json\n{\"utc\":\"2026-12-01T12:00:00Z\",\"shared\":{\"used\":1}}\n"
+}
+
+/// A common directory holding the log twice (B's line in the second copy too) and the samples.
+fn common() -> crate::checks::TempDir {
+    let dir = crate::checks::scratch("holders");
+    std::fs::create_dir_all(dir.join("l7r-events/samples")).unwrap();
+    std::fs::write(dir.join("l7r-events/470-x.jsonl"), LOG).unwrap();
+    std::fs::write(
+        dir.join("l7r-events/451-y.jsonl"),
+        LOG.lines().nth(2).unwrap(),
+    )
+    .unwrap();
+    std::fs::write(dir.join("l7r-events/notes.txt"), "").unwrap();
+    std::fs::write(dir.join("l7r-events/samples/mem-samples.jsonl"), samples()).unwrap();
+    dir
+}
+
+fn has(hay: &str, needle: &str) {
+    assert!(hay.contains(needle), "{hay}");
+}
+
+fn opens(hay: &str, needle: &str) {
+    assert!(hay.starts_with(needle), "{hay}");
+}
+
+fn ends(hay: &str, needle: &str) {
+    assert!(hay.ends_with(needle), "{hay}");
+}
+
+fn run(words: &[&str], dir: &Path) -> crate::Reply {
+    let mut args = vec!["--common".to_owned(), dir.display().to_string()];
+    args.extend(words.iter().map(|w| (*w).to_owned()));
+    cli(&args, epoch_iso("2026-12-01T11:00:00Z"))
+}
+
+#[test]
+fn the_readings_tables_name_each_kind_by_what_it_added_alone_beside_others_and_any() {
+    let dir = common();
+    let got = run(&["--from", "2026-12-01T09:59"], &dir);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    let out = got.stdout;
+    opens(&out, "window 2026-12-01T09:59:00Z .. 2026-12-01T11:00:00Z; 259 samples; 5 spans of 20 s or more\n");
+    let section = |name: &str| {
+        out.split(&format!("\n{name}: "))
+            .nth(1)
+            .unwrap()
+            .split("\n\n")
+            .next()
+            .unwrap()
+            .to_owned()
+    };
+    let alone = section("ALONE");
+    // A beside C, C beside A: in neither ALONE nor NO-WIDE; E first by what it added
+    let rows: Vec<&str> = alone.lines().skip(2).collect();
+    assert_eq!(rows[0], "lint                             1 wide 1                 1    6.20    6.20    6.20     0  2.00  8.20  2026-12-01T10:30:30 60s wide [checks]", "{alone}");
+    assert_eq!(rows[1], "test build (builder)             1 small 1                1    1.00    1.00    1.00     0  2.00  3.00  2026-12-01T10:10:10 50s small [measure]", "{alone}");
+    has(
+        &alone,
+        "\ncoverage build workspace (lane gate)     1 wide 1                 0\n",
+    );
+    has(
+        &alone,
+        "\ntool build (l7r-gate)            1 wide 1                 0",
+    );
+    has(
+        &alone,
+        "\nhooks suite (tier)               1 none 1                 1    0.00",
+    );
+    has(&alone, "\ncoverage build workspace (lane gate)     1 wide 1                 0\ntool build (l7r-gate)            1 wide 1                 0");
+    let no_wide = section("NO-WIDE");
+    assert!(!no_wide.contains("tool build (l7r-gate)            1 wide 1                 1"));
+    let any = section("ANY");
+    opens(any.lines().nth(2).unwrap(), "coverage build workspace (lane gate)     1 wide 1                 1    7.50    7.50    7.50     3  2.00  9.50  2026-12-01T10:02:00 270s wide [gate,arbiter,c3,c4,c5,c6,c7,c8,c9,c10,c1]");
+    has(&any, "\ntool build (l7r-gate)            1 wide 1                 1    0.00    0.00    0.00     0  4.00  4.00");
+    // D is under 20 s: in no table, only in the regression
+    assert!(!any.contains("test run"));
+    // the high samples: 9.50 with A live, 8.20 without
+    has(
+        &out,
+        "  >= 8.0 GiB:    2 samples,    1 with a coverage build live (50%)\n",
+    );
+    has(
+        &out,
+        "  >= 9.3 GiB:    1 samples,    1 with a coverage build live (100%)\n",
+    );
+    has(&out, "the highest with none live:\n    2026-12-01T10:30:30  8.20 rustc  0  lint wide -check\n    2026-12-01T10:10:10  3.00 rustc  0  test build (builder) small -b2\n");
+    ends(
+        &out,
+        "  coverage builds by size: coverage build workspace (lane gate) 12 crates 1\n",
+    );
+}
+
+#[test]
+fn the_regression_reads_a_floor_and_each_group_by_its_live_spans() {
+    let got = run(
+        &["--from", "2026-12-01T09:59", "--to", "2026-12-01T11:00"],
+        &common(),
+    );
+    let out = got.stdout;
+    let reg = out.split("\nREGRESSION over 259 samples (residual sd 0.49 GiB): GiB a live span adds, on the mean\n").nth(1).unwrap();
+    // the floor the 2.00 most samples read; A's 4.00 and its one 9.50 over 27 samples, C's beside it taken out
+    opens(&reg, "  floor              2.00   (live on the mean 1.00, at most 1)\n  coverage build workspace   2.26   (live on the mean 0.11, at most 1)\n");
+    has(
+        &reg,
+        "\n  test build         1.00   (live on the mean 0.02, at most 1)\n",
+    );
+    has(
+        &reg,
+        "\n  pre-warm           0.00   (live on the mean 0.00, at most 0)\n",
+    );
+    // no sample in the window: said, no solve
+    let none = run(
+        &["--from", "2026-12-02T00:00", "--to", "2026-12-02T01:00"],
+        &common(),
+    )
+    .stdout;
+    has(&none, "\nREGRESSION: no samples in the window\n");
+    has(
+        &none,
+        "  >= 8.0 GiB:    0 samples,    0 with a coverage build live (0%)",
+    );
+}
+
+#[test]
+fn a_burst_lists_each_sample_with_every_span_live_at_it() {
+    let got = run(
+        &[
+            "--from",
+            "2026-12-01T09:59",
+            "--at",
+            "2026-12-01T10:03:30",
+            "2026-12-01T10:03:40",
+        ],
+        &common(),
+    );
+    assert_eq!(
+        got.stdout,
+        "10:03:30  4.00 rustc  0  coverage build workspace (lane gate) wide clone [gate,arbiter,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12] +180s; tool build (l7r-gate) wide /c/x [l7r-gate] +30s\n\
+         10:03:40  4.00 rustc  0  coverage build workspace (lane gate) wide clone [gate,arbiter,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12] +190s; tool build (l7r-gate) wide /c/x [l7r-gate] +40s\n"
+    );
+}
+
+#[test]
+fn a_window_the_wrong_way_round_no_logs_or_an_unreadable_file_is_a_usage_error() {
+    let dir = common();
+    let bad = run(
+        &["--from", "2026-12-02T00:00", "--to", "2026-12-01T00:00"],
+        &dir,
+    );
+    assert_eq!(bad.code, 2);
+    has(&bad.stderr, "--from the earlier");
+    assert_eq!(run(&["--nonsense"], &dir).code, 2);
+    let empty = crate::checks::scratch("holders-empty");
+    let none = run(&[], &empty);
+    assert_eq!(none.code, 2);
+    has(&none.stderr, "no event logs or no samples under");
+    // --events and --samples given: a directory as a samples file is unreadable, named
+    let events = dir.join("l7r-events").display().to_string();
+    let unread = run(&["--events", &events, "--samples", &events], &dir);
+    assert_eq!(unread.code, 2);
+    has(&unread.stderr, &format!("{events}: "));
+    let given = dir
+        .join("l7r-events/samples/mem-samples.jsonl")
+        .display()
+        .to_string();
+    let ok = run(&["--events", &events, "--samples", &given], &dir);
+    has(&ok.stdout, "; 259 samples; 5 spans");
+    // the default window: the two days before now
+    let default = run(&[], &dir).stdout;
+    opens(
+        &default,
+        "window 2026-11-29T11:00:00Z .. 2026-12-01T11:00:00Z; 259 samples",
+    );
+}

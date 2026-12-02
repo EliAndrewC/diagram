@@ -15,6 +15,12 @@ source).
 
 ## Method
 
+Since 470 T50 the same analysis is `make holder-peaks [FROM= TO=] [AT="FROM TO"]` (`l7r-gate measure holders`), about 3 s where
+`holders.py` took a minute. It finds every span beside a holder, where the script looked only 600 spans either side (and, for
+the regression, 4,000 s back): rerun over this window on 2026-12-02, the builders' test build's ALONE maximum is 1.57 GiB, not
+the 3.33 below - that span had a neighbor past the 600; its NO-WIDE reading, the one the answer reads, is 3.33 either way. The
+script stays as the record of what was run.
+
 ```
 cd /diagram/.clones/diagram-backlog/.git && python3 -I <tree>/dev/measurements/2026-12-02/470-t45-holder-peaks/holders.py \
   l7r-events l7r-events/samples/mem-samples.1.jsonl l7r-events/samples/mem-samples.jsonl 2026-12-01T02:37 2026-12-03 > out.txt
