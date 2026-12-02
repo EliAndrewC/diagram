@@ -484,7 +484,12 @@ built from `develop` within minutes (464 T62).
 
 ### Step 5 - the new shape end to end, on a scratch world (one unit)
 
-- **Precondition**: every unit of steps 2 to 4 landed.
+- **Precondition**: every unit of steps 2 to 4 landed. Observed 2026-12-02 (the session's check, ~02:10Z, and the drafter's
+  re-check the same hour; method: `git merge-base --is-ancestor` on `origin/main` `0cf8d81c4a`, a grep for `.worktrees` in
+  T3's files there, and `tasks-done.md`'s boxes): `0cf8d81c4a` holds every unit, S1 as repair r116 (`54639992bf`) and T3 as
+  r115 (`5c3b19f4d1`), which 467 T52 (`2aab143338`) carried back after its revert. T3's box (T043) is still open only because
+  its moot lane repair r117 cannot be handed in (468 T52, a tooling gap); step 5 does not wait on it, the session's ruling of
+  2026-12-02 and not this plan's, for spec-fidelity to rule on. E1's task: T112.
 - **Unit E1** (two jobs): (1) a scratch world of the new shape (a checkout, `.worktrees/{coordinator,b1,check,land}` off it, a
   bare `origin`): a handout, a hand-in onto `staging`, the correctness tier moving `develop`, the lane landing `main`, a red
   hand-in kept off `develop`, the checkout's stand-in left clean; (2) the guards' suites run with that world's trees as their cwd.
