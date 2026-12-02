@@ -189,15 +189,15 @@ pub(crate) fn judge_lane(input: &Value, clone: Option<&Path>, proc: &Path) -> La
             lane_wake::heartbeat::bound(),
         )
     };
+    // GUARD_EDIT_OK: feature 470 T33 - a lane-wait the transcript says still runs counts: `/proc` read after it exited, its notice on its way
+    let waiting = || waits(proc, clone) || launched::launched(transcript, clone);
     if let Some(why) = reason(&LANE_ESCAPE, field(input, "last_assistant_message")) {
         return match owed {
             _ if !enough(&why) => Lane::NoReason,
             Some(o) if !excuses(&why) => Lane::Owed(o.line),
             // while the stall stands, a claim that the runners will wake the session is refused: no line of theirs has for an hour -
             // unless a lane-wait of the clone runs, which wakes it each ceiling (464 T170, lane-45's f80)
-            None if !excuses(&why) && !waits(proc, clone) => {
-                stall().map_or(Lane::Escaped(why), stalled)
-            }
+            None if !excuses(&why) && !waiting() => stall().map_or(Lane::Escaped(why), stalled),
             _ => Lane::Escaped(why),
         };
     }
@@ -208,7 +208,7 @@ pub(crate) fn judge_lane(input: &Value, clone: Option<&Path>, proc: &Path) -> La
     // (one match, r93: a `let ... else` after the checks above was a branch no input reaches)
     match (stall(), lane_wake::holds(&common)) {
         (None, None) => Lane::Quiet,
-        _ if waits(proc, clone) => Lane::Quiet,
+        _ if waiting() => Lane::Quiet,
         (Some(s), _) => stalled(s),
         (None, Some(why)) => Lane::Held {
             why,
@@ -504,6 +504,9 @@ fn held(i: &Idle) -> String {
         "Or start a line of your final message with: {TOKEN}: <why not, two words or more>\nOr, where the pick cannot be worked yet for a reason the tool cannot see, with: {SCHED}: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n"
     )
 }
+
+// GUARD_EDIT_OK: feature 470 T33 - the transcript's reading of a background lane-wait, its own module
+mod launched;
 
 #[cfg(test)]
 mod tests;
