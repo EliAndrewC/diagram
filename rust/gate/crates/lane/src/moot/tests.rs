@@ -147,8 +147,13 @@ fn the_usage_an_unknown_entry_a_fixup_and_an_arbiter_s_are_refused() {
     w.refused("r99", REASON, 1, "no repair entry r99");
     w.add_entry(&json!({"repair": "r52", "kind": "fixup", "tasks": ["T01"], "batch": "lane-26", "why": "fixup"}));
     w.refused("r52", REASON, 1, "a batch's fix-up");
+    // an arbiter's repair with no ruling to read, and one ruled a process fault: the process may be owed a repair no commit answers
     w.add_entry(&json!({"repair": "r53", "kind": "fix", "tasks": ["T01"], "batch": "lane-26", "why": "arbiter", "feature": "464-x"}));
     w.refused("r53", REASON, 1, "the round arbiter's ruling");
+    w.add_entry(&json!({"repair": "r56", "kind": "fix", "tasks": ["T01"], "batch": "lane-26", "why": "arbiter", "feature": "464-x",
+        "ejected": [w.change], "units": ["process-fault: build the tooling fix below with its test"], "attempt": "ask:lane-464-T01"}));
+    w.add_lane(&json!({"utc": "2026-11-30T01:00:00Z", "event": "eject", "of_batch": "lane-26", "change": w.change, "repair": "r56", "why": "arbiter"}));
+    w.refused("r56", REASON, 1, "process-fault");
     // filed and never ejected: not open
     w.add_entry(&json!({"repair": "r54", "kind": "fix", "tasks": ["T01"], "batch": "lane-26", "why": "red", "feature": "464-x", "ejected": [w.change]}));
     w.refused("r54", REASON, 1, "r54 is not open");
@@ -529,4 +534,26 @@ fn the_verb_reads_r_and_reason_from_the_environment() {
     );
     assert_eq!(said.code, 0, "{said:?}");
     assert_eq!(w.pool().last().unwrap()["event"], "moot");
+}
+
+/// r117's shape (468 T52): an arbiter's repair ruled `continue` - resubmit the change as it stands - whose change a later task put
+/// back on main. Its ruling asks nothing of the process, so it closes moot like any other; a ruling naming a process fault does not.
+#[test]
+fn an_arbiter_s_continue_repair_whose_change_stands_on_main_is_moot() {
+    let w = world("moot-arbiter-continue", true);
+    w.add_entry(&json!({"utc": "2026-11-30T01:00:06Z", "repair": "r117", "feature": "464-x", "tasks": ["T01"], "kind": "fix",
+        "ejected": [w.change], "batch": "lane-26", "why": "arbiter", "attempt": "ask:lane-464-T01",
+        "units": ["continue: Resubmit 464 T01 with no repair, on a develop that already holds the fix."]}));
+    w.add_lane(&json!({"utc": "2026-11-30T01:00:06Z", "event": "eject", "of_batch": "lane-26", "change": w.change, "repair": "r117", "why": "arbiter"}));
+    assert!(open(&w.common).iter().any(|r| r.id == "r117"));
+    let r = moot(&w.common, Some("r117"), Some(REASON), NOW);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(
+        r.stdout.contains("r117 answered moot (1 on origin/main)"),
+        "{}",
+        r.stdout
+    );
+    let pool = w.pool();
+    assert_eq!(mooted(&pool, "r117"), Some(REASON));
+    assert!(!open(&w.common).iter().any(|r| r.id == "r117"));
 }
