@@ -73,7 +73,7 @@ fn each_reason_s_step_comes_back_on_its_own_reading_and_none_while_a_down_readin
     // the all-calm up does not hold (the host's io at 4%): nothing owed, nothing given back
     assert_eq!(decide(&h, 2, 4, None, 10), None);
     for (r, said) in [
-        (Reason::Slot, "a build-slot step given back (470 T62): build-slot waits under 3 min a tree-hour for 10 min (0.5 now), no step-down reading held (1 owed)"),
+        (Reason::Slot, "a build-slot step given back (470 T62): build-slot waits under 6 min a tree-hour for 10 min (0.5 now), no step-down reading held (1 owed)"),
         (Reason::Busy, "a busy-container step given back (470 T62): no other container busy for 10 min, no step-down reading held (1 owed)"),
         (Reason::Pids, "a process-slot step given back (470 T62): process slots under 0.5 of pids.max for 10 min (100 of 2048 now), no step-down reading held (1 owed)"),
     ] {
@@ -216,4 +216,22 @@ fn a_record_s_owed_is_read_from_its_owed_its_mem_owed_or_its_why() {
         Owed::default()
     );
     assert_eq!(of(json!({})), Owed::default());
+}
+
+/// THE FLOOR'S OWN READING IS UNDER THE LINE (470 T65): on 2026-12-02 00:00-13:38Z the slot reading with 2 pool trees held had a
+/// median of 3.9 min a tree-hour (615 samples) and with 3 a median of 5.2 (1,360), so a line of 3.0 held the count at the floor of
+/// two on waits a step cannot remove. At those readings no slot step is taken, and a slot step owed is given back.
+#[test]
+fn the_floor_s_own_slot_reading_takes_no_step_and_gives_a_slot_step_back() {
+    for floor in [3.9, 5.2] {
+        let calm = hist(10_000, HOST_UP_S, |at| Seen {
+            host300: Some(1.0),
+            slot: Some(floor),
+            ..between(at)
+        });
+        // RED FIRST (the line at 3.0): the slot down held, and no up (0 passed, 1 failed on the old line)
+        assert_eq!(decide(&calm, 4, 4, None, 10).map(|s| s.to), None, "{floor}");
+        let back = decide_owed(&calm, 2, 4, None, 10, Owed::of(Reason::Slot, 1)).unwrap();
+        assert_eq!(back.to, 3, "{floor}");
+    }
 }

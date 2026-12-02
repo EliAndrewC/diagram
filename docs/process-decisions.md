@@ -706,6 +706,58 @@ build. The 01:40Z kill (9.53) had no coverage build, and 12 to 19 of its rustc h
 **Reopens** if, after the lever lands, a rerun of `holders.py` shows the workspace build past 3.0 GiB, or a sample past 9.3 GiB
 with none live.
 
+## The build-slot line moves to 6.0; reading only builder-caused waits waits on a live holder census (470 T65, decided by its builder, 2026-12-02)
+
+470 T62 gave each step down back on its own reading, but it barely moved the mean builder count (2.24 to 2.34). The reason is that
+`SLOT_LINE` (3.0 wait minutes a tree-hour, a GUESS from 461 T244) sits under the floor's own reading. With 2 pool trees held, the
+median reading was 3.9, over the line in 54% of 615 samples; with 3 trees it was 5.2. The record is
+`dev/measurements/2026-12-02/470-t65-slot-line/results.md` (its `replay.py`, `bycount.py`, `mem.py` and their `.out` files). It
+replays 470 T62's rules over 2026-12-02 00:00-13:38Z (4,628 samples) for each option.
+
+While builders waited, 37% of the waiting was on slots held by the correctness tier (20%), the lane (13%) and the coordinator's
+clone (5%). No step down frees those.
+
+The mean stepped count for each option, from the recorded readings (in brackets, with the readings scaled to the replayed count):
+
+| option | mean count |
+|---|---|
+| the line at 3.0 | 2.34 (2.33) |
+| 3.9 | 2.42 (2.35) |
+| builder-caused waits at 3.0 | 2.58 (2.58) |
+| 5.2 | 2.69 (2.63) |
+| an hour's falsifier | 2.71 (2.71) |
+| **6.0** | **2.94 (2.80)** |
+| builder-caused at 3.9 | 3.00 (2.78) |
+| 6.7 | 3.07 (2.93) |
+| no slot down | 3.46 (3.34) |
+
+**DECIDED.**
+
+- **`SLOT_LINE` goes to 6.0**: a builder waiting 10% of its time, where 3.0 meant 5%. It is still a GUESS knob. It sits just
+  above the 3-tree median (5.2), so the slot reading no longer holds the count at the floor on waits a step cannot remove.
+- **It is about the builder-caused line restated on all waits.** At 2 to 4 trees, other builders caused 0.49 to 0.59 of the
+  reading, so 3.0 builder-caused is about 5 to 6 overall.
+- **The down and the mirrored up both read the new line.** No other knob moves.
+- **Memory is unchanged.** The compiles are bounded by the slots (2 wide, 1 small), priced at 8.8 GiB worst after 470 T48. A
+  tree adds 0.2 to 0.3 GiB (470 T40). The memory downs are first in `Reason::ALL` and step the count whatever the slot line
+  says; in the replay at 6.0 they fired 5 times (7 modeled), against 2.
+- **Every sample past 9.3 GiB on 12-01..02 had the workspace coverage build live.** That is T48's lever.
+- **Found: the count does not hold the trees.** At a stepped count of 2, the pool held 3.9 trees on the mean (6,793 samples,
+  12-01..02), the most of any count. Filed as 470 T66.
+
+**Declined.**
+
+- **Builder-caused waits only, at 3.0 (2.58), or at 3.9 (3.00 static, 2.78 modeled).** The sampler would have to know who held
+  the slots during each wait. A hold's `Phase` line is written at its end, so a hold still running at the sample is unseen (470
+  T49's gap). A live `/proc/locks` census of the slot files would be a new reader of its own, and 6.0 prices as well.
+- **The hour's falsifier as a rule (2.71).** It hunts: 39 steps in 13.6 h. And the step down held up on the record: the reading
+  an hour after was lower for 8 of 11 slot steps (12-01..02).
+- **No slot down (3.46).** It drops the one guard against the 12-01 21:27-21:57Z saturation, when the readings ran 24 to 48.
+- **3.9 (2.42).** It is the floor's median, so the floor is still over it half the time.
+
+**Reopens** if the falsifier's slot clause fires at 6.0 (a slot step whose reading an hour later is no lower), or if hand-ins a
+clock hour at 3 or 4 builders are no better than at 2. Builder-caused waits come back when 470 T49's start marks land.
+
 ## The measurements saved before the push's measurement check, each with its decision (474 T30, backfilled 2026-12-02)
 
 474 T15 made the push refuse a measurement under `dev/measurements/` that no entry here or in `dev/audits/` names (451 T320's rule).

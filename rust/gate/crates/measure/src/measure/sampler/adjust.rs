@@ -80,10 +80,13 @@ pub const HOST_UP_S: u64 = 1200;
 pub const QUIET_S: u64 = 600;
 /// The fewest seconds between two steps. GUESS: an avg300 needs about five minutes to show a step, so ten lets it settle.
 pub const STEP_GAP_S: u64 = 600;
-/// The pool trees' build-slot wait minutes a tree-hour over which the count steps down, under which it may step up. GUESS (461
-/// T244): between the night's 0.4 (14.3 builder minutes in 10 h at about 3.5 trees) and the 9.7 after the switch (429 in 14.8 h
-/// at about 3 trees, 461 T242) - a builder waiting 5% of its time.
-pub const SLOT_LINE: f64 = 3.0;
+/// The pool trees' build-slot wait minutes a tree-hour over which the count steps down, under which it may step up. GUESS: a
+/// builder waiting 10% of its time (470 T65; 461 T244 first set 3.0, 5%). At 3.0 the floor's own reading was over the line: on
+/// 2026-12-02 00:00-13:38Z the reading's median was 3.9 with 2 pool trees held (over 3.0 in 54% of 615 samples) and 5.2 with 3,
+/// and 37% of a builder's waiting was on slots the correctness tier, the lane and the clone held (20%, 13%, 5%), which no step
+/// removes; replayed under 470 T62's ups, 6.0 takes the day's mean count from 2.34 to 2.94 (2.80 with the readings scaled to
+/// the count), and the memory downs, first in [`Reason::ALL`], still step it (`docs/process-decisions.md`, 470 T65).
+pub const SLOT_LINE: f64 = 6.0;
 /// The seconds of waits and samples one reading spans. GUESS: as long as the hold, so one wait of a few minutes cannot hold it.
 pub const SLOT_RATE_S: u64 = 600;
 /// The seconds the reading must stay over [`SLOT_LINE`]. GUESS (461 T244's line: "for 10 min").

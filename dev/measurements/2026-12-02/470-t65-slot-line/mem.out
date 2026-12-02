@@ -1,0 +1,8 @@
+shared used GiB by pool trees held, 2026-12-01..02 (memguard kills at about 9.3):
+  0 trees:  1588 samples, p50 2.50, p99 5.58, max 6.76 at 2026-12-01T05:37:01Z, past 9.3: 0
+  1 trees:  1313 samples, p50 2.88, p99 6.14, max 7.52 at 2026-12-02T02:11:23Z, past 9.3: 0
+  2 trees:  1643 samples, p50 3.49, p99 7.23, max 8.97 at 2026-12-02T02:11:00Z, past 9.3: 0
+  3 trees:  2409 samples, p50 4.43, p99 7.66, max 9.74 at 2026-12-01T19:27:29Z, past 9.3: 3
+  4 trees:  2731 samples, p50 4.26, p99 6.92, max 8.33 at 2026-12-02T07:49:03Z, past 9.3: 0
+  5 trees:  1422 samples, p50 4.29, p99 8.20, max 9.78 at 2026-12-02T08:42:21Z, past 9.3: 5
+  6 trees:   952 samples, p50 3.90, p99 7.55, max 8.70 at 2026-12-01T16:19:14Z, past 9.3: 0
