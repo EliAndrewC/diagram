@@ -187,4 +187,21 @@ flock -w 30 "$T12/lock" true
 has "a move during a refresh: the first tip's build held the lock" "building develop's ${first13:0:10}" "$(cat "$T12/build.log")"
 is "a move during a refresh: the newer tip is the tools' build" "$second13" "$(cat "$T12/good/commit" 2>/dev/null)"
 
+# 14. THE GUARD CRATE'S CASE SUITES TAKE A SLOT (470 T44): tests/hooks/guard-cases.sh (the house-style, source-block, repo-safety and
+# shell-check suites) ran a bare `cargo test -p l7r_guard --lib`, no slot taken - 12-15 runs of 30 s or more from 2026-12-01T12Z to
+# 12-02T10Z, up to 175 s, 73.5 min together (470 T42). Now its cargo runs under the mark in a wide slot, and waits while every one is held
+mkdir -p "$C/tests/hooks"; cp "$ROOT/tests/hooks/guard-cases.sh" "$C/tests/hooks/"
+cases() { L7R_GUARD_TARGET="$TMP/ctarget" L7R_GUARD_CARGO="$TMP/cargo" "$C/tests/hooks/guard-cases.sh" some_cases 2> "$TMP/err"; }
+fresh
+cases
+is "guard cases: their cargo under the mark, in a wide slot" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
+fresh; hold small-0 slot-0 slot-1
+( sleep 0.6; kill "$HELD_slot_0" ) &
+cases
+is "guard cases, every slot held: waited, the freed one taken" "mark=1 small-0:held slot-0:held slot-1:held" "$(last "$CALLS")"
+release
+fresh
+L7R_BUILD_SLOT_HELD=1 cases
+is "guard cases under a holder's mark: no slot of their own" "mark=1 small-0:free slot-0:free slot-1:free" "$(last "$CALLS")"
+
 exit $FAILED

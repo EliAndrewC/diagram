@@ -512,7 +512,10 @@ if [ -n "$CARGO_BIN" ]; then
   # the build's own limit (45 s) is case 1's subject; here a cold target on a loaded machine outran it (2026-11-10 54.9 s, 2026-11-11
   # 60.0 s, both landings), so this case gives the real build room and judges only what it answers
   # (env -u L7R_GUARD_FRESH, T205: make hooks-test names this binary fresh, and this case walks and builds as a session's hook does)
-  out=$(env -u L7R_GUARD_FRESH L7R_GUARD_BUILD_SECS=600 L7R_GUARD_TARGET="$RT" L7R_GUARD_CARGO="$CARGO_BIN" "$R/scripts/hooks/l7r-guard.sh" --version < /dev/null 2>&1)
+  # THE MACHINE'S SLOTS NAMED (470 T44): the wrapper's seam (L7R_GUARD_TARGET/CARGO) takes no build slot unless L7R_BUILD_SLOT_DIR names
+  # a directory, so this real build ran unslotted - 55 runs of 30 s or more, 47.8 min together, up to 141 s (2026-12-01T12Z to 12-02T10Z,
+  # 470 T42); named, it waits in the wide queue as every other build does
+  out=$(env -u L7R_GUARD_FRESH L7R_BUILD_SLOT_DIR="${L7R_BUILD_SLOT_DIR:-$HOME/.cache/l7r-build-slots}" L7R_GUARD_BUILD_SECS=600 L7R_GUARD_TARGET="$RT" L7R_GUARD_CARGO="$CARGO_BIN" "$R/scripts/hooks/l7r-guard.sh" --version < /dev/null 2>&1)
   case "$out" in "l7r-guard "*) ok ;; *) bad "real build: --version [$out]" ;; esac
   [ -x "$RT/l7r-guard.good" ] && ok || bad "real build: the self-checked binary kept"
   # the self-check touches nothing: run in a clone with a feature, it writes no event log there (T012)
