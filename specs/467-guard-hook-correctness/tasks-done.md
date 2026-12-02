@@ -126,3 +126,6 @@
 - [x] T53 [blocking] lint red at staging's tip (2aab143338) in rust/guard/shared/src/tree/quoted/cases.rs (467 T37, 608a79cc40): line 5 a doc comment missing backticks, line 23 a struct with too many bools (clippy struct_excessive_bools) - the round arbiter's ruling on ask:lane-463-T043 (2026-12-02) holds 463 T043's resubmission until this is gone, and every snapshot carrying it is lint-red
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-562): develop 93f514a8c3 fast-forwarded onto main, its checks green
+- [x] T54 [blocking] coverage red on rust/guard/shared at staging's tip (855a2aad0f), seen by 467 T53's crate-checks: lines no test reaches in builder_queue.rs:435, builder_queue/facts.rs:193, checks/rounds/freeze.rs:94, tree.rs:253, tree/bind.rs (12 lines, 508-600), tree/program.rs:174, tree/program/parse.rs:77-80, tree/program/uses.rs:108,143,155, tree/py_c/tests.rs:566, tree/python.rs:118,295-300, tree/quoted.rs:130,171,191,198,359-363, tree/written.rs:404,410 - test each from the crate's tests (make crate-checks CRATE=rust/guard/shared)
+      research: rendering
+      verify: DONE. nothing to build: make crate-checks on rust/guard/shared at staging bf36f58c15 is cover clean; T54's lines were closed by r118 (3e2139e0be) and 468 T57 (641d220208)
