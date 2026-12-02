@@ -172,8 +172,10 @@ impl Facts {
         }
     }
 
-    /// Does `feature` have task `task`, open or archived?
+    /// Does `feature` have task `task`, open or archived? A `<number>:T<n>` of its own number is its `T<n>` (471 T22, `held::plain`,
+    /// which `make task-time` reads it by).
     fn has(&mut self, feature: &str, task: &str) -> bool {
+        let task = held::plain(task, feature);
         if !self.ids.contains_key(feature) {
             let d = self.root.join("specs").join(feature);
             let all = l7r_shared::speckit::tasks::all_text(&d).unwrap_or_default();
@@ -368,7 +370,8 @@ struct Tally {
     moved: BTreeMap<(String, String), [usize; 4]>,
     /// by log: the lines re-booked within it to their builder's task (471 T01, [`by_builder`])
     retasked: BTreeMap<String, usize>,
-    left: usize,
+    /// by log, then task id: the lines no rule places (471 T22: named, so their source is seen, not only their sum)
+    left: BTreeMap<String, BTreeMap<String, usize>>,
 }
 
 /// One source log (in `from`) re-filed: its moves appended to their targets (in `dir`), its kept lines written back.
@@ -412,7 +415,12 @@ fn refile_log(
                 .map(|e| text(&e, "task"))
                 .unwrap_or_default();
             if !task.is_empty() && !facts.has(feature, &task) {
-                tally.left += 1;
+                *tally
+                    .left
+                    .entry(feature.to_owned())
+                    .or_default()
+                    .entry(task)
+                    .or_default() += 1;
             }
             kept.push_str(raw);
         }
@@ -528,9 +536,41 @@ pub fn cli_in(args: &[String], env: &Reader) -> Reply {
     let _ = writeln!(
         out,
         "refile: {} lines left whose task is no task of their log's feature and no rule places",
-        tally.left
+        tally
+            .left
+            .values()
+            .flat_map(BTreeMap::values)
+            .sum::<usize>()
     );
+    for (log, tasks) in &tally.left {
+        let _ = writeln!(out, "{}", left_line(log, tasks));
+    }
     reply(out, String::new(), 0)
+}
+
+/// How many task ids a log's left line names before it sums the rest. CONVENTION: 8, a line a terminal shows whole.
+const LEFT_NAMED: usize = 8;
+
+/// One log's left lines by task id (471 T22), the most first (ties by id), the ids past [`LEFT_NAMED`] summed.
+fn left_line(log: &str, tasks: &BTreeMap<String, usize>) -> String {
+    let mut by: Vec<(&String, &usize)> = tasks.iter().collect();
+    by.sort_by(|a, b| b.1.cmp(a.1).then_with(|| a.0.cmp(b.0)));
+    let all: usize = tasks.values().sum();
+    let named: Vec<String> = by
+        .iter()
+        .take(LEFT_NAMED)
+        .map(|(t, n)| format!("{t} {n}"))
+        .collect();
+    let rest: usize = by.iter().skip(LEFT_NAMED).map(|(_, n)| **n).sum();
+    let more = if by.len() > LEFT_NAMED {
+        format!(", {} more tasks {rest}", by.len() - LEFT_NAMED)
+    } else {
+        String::new()
+    };
+    format!(
+        "refile: left in {log}: {all} lines by task - {}{more}",
+        named.join(", ")
+    )
 }
 
 mod by_builder;

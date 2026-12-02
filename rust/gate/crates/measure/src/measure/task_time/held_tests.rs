@@ -191,3 +191,34 @@ fn each_tree_s_lines_take_that_tree_s_latest_hold_among_others_interleaved() {
     let tasks: Vec<String> = lines.iter().map(|e| or_s(e, "task")).collect();
     assert_eq!(tasks, ["T1", "T7", "T5", "T9", "T9"]);
 }
+
+#[test]
+fn a_task_qualified_by_its_own_feature_s_number_is_read_as_its_plain_id() {
+    // 471 T22: a fix-up batch's tree is held as `464 464:T48,464:T18,461:T189`, and its lines (and the writer's from the holder's
+    // first task) carry `464:T48`, a key no landed task has; read as `T48` under 464, another number's kept as it is
+    let d = crate::checks::scratch("task-time-retask-own");
+    let rows = [row("10:00", "take", "/c/f", "464 464:T48,464:T18,461:T189")];
+    let held = holds(&[clone_with(&d, "one", &rows)]);
+    let mut lines = vec![
+        phase("f", "10:01", "T1", "464-x"),
+        phase("f", "10:01", "464:T18", "464-x"),
+        phase("f", "10:01", "T18", "464-x"),
+        phase("g", "10:01", "464:T51", "464-x"),
+        phase("g", "10:01", "461:T189", "464-x"),
+        phase("g", "10:01", "4x:T1", "464-x"),
+        phase("g", "10:01", "464:T51", ""),
+    ];
+    lines.push(
+        json!({"ev": "PreToolUse", "task": "473:T03", "feature": "473-y"})
+            .as_object()
+            .unwrap()
+            .clone(),
+    );
+    retask(&mut lines, &held, "_unassigned");
+    let tasks: Vec<String> = lines.iter().map(|e| or_s(e, "task")).collect();
+    assert_eq!(
+        tasks,
+        ["T48", "T18", "T18", "T51", "461:T189", "4x:T1", "464:T51", "T03"]
+    );
+    assert_eq!(lines[0]["held_for"], json!(["T48", "T18", "461:T189"]));
+}

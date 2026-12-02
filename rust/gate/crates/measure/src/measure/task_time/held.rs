@@ -147,13 +147,20 @@ pub fn retask(aside: &mut [Event], holds: &[Hold], home: &str) {
     for h in holds {
         by_tree.entry(h.tree.as_str()).or_default().push(h);
     }
-    for e in aside.iter_mut().filter(|e| is(e, "ev", "Phase")) {
+    for e in aside.iter_mut() {
+        let (tagged, written) = (or_s(e, "feature"), or_s(e, "task"));
+        let feature = if tagged.is_empty() { home } else { &tagged };
+        let own = plain(&written, feature).to_owned();
+        if own != written {
+            e.insert("task".to_owned(), Value::String(own.clone()));
+        }
+        if !is(e, "ev", "Phase") {
+            continue;
+        }
         let (tree, t0) = (
             dir_name(&or_s(e, "clone")),
             ts(&or_s(e, "t0")).unwrap_or(0.0),
         );
-        let (tagged, own) = (or_s(e, "feature"), or_s(e, "task"));
-        let feature = if tagged.is_empty() { home } else { &tagged };
         let held = by_tree.get(tree.as_str()).and_then(|hs| {
             hs.iter().rfind(|h| {
                 h.from <= t0
@@ -169,11 +176,32 @@ pub fn retask(aside: &mut [Event], holds: &[Hold], home: &str) {
             continue;
         };
         // the holder's tasks, so the tie gives the line to no other builder's run of the same target (451 T522 (d), `ran::tie`)
-        let tasks = h.tasks.iter().cloned().map(Value::String).collect();
-        e.insert("held_for".to_owned(), Value::Array(tasks));
-        if !h.tasks.contains(&own) {
-            e.insert("task".to_owned(), Value::String(h.tasks[0].clone()));
+        // the holder's tasks read as plain ids of its own number (471 T22, [`plain`]), so its own `T18` is one of `464:T18`'s
+        let tasks: Vec<String> = h
+            .tasks
+            .iter()
+            .map(|t| plain(t, &h.feature).to_owned())
+            .collect();
+        if !tasks.contains(&own) {
+            e.insert("task".to_owned(), Value::String(tasks[0].clone()));
         }
+        let tasks = tasks.into_iter().map(Value::String).collect();
+        e.insert("held_for".to_owned(), Value::Array(tasks));
+    }
+}
+
+/// A task written `<number>:T<n>` under its own feature's number - `feature` a log's name (`464-develop-to-main-tier`) or a
+/// holder's number (`464`) - read as its plain `T<n>` (471 T22), any other kept as written. WHY: a fix-up batch's tree is held as
+/// `464 464:T48,...,461:T189` (`make builder-tree`'s detail), so its tools' lines, and the writer's lines given the holder's first
+/// task (`event_log_hooks::filed`'s `pool_task`), carry `464:T48`, a key no landed task has (a landing's own `<number>:T<n>` is
+/// split by `own_key`): 2,715 of the 3,938 lines `make events-refile DRY=1` left on 2026-12-02 were such, in seven logs (464 1,164
+/// of its 1,623, 473 933, 467 463, 472 285, 463 159, 358 116, 468 45), their minutes in no task's breakdown. Another number's
+/// (`461:T189` in 464's log) is the batch's other feature's task, kept as written.
+#[must_use]
+pub fn plain<'a>(task: &'a str, feature: &str) -> &'a str {
+    match super::book::tier::split_own(task) {
+        Some((number, id)) if feature.split('-').next() == Some(number) => id,
+        _ => task,
     }
 }
 

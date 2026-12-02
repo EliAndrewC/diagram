@@ -176,6 +176,13 @@ fn each_misfiled_line_moves_to_the_feature_of_its_task_once() {
         "{}",
         dry.stdout
     );
+    // where the left lines come from, by log and task id (471 T22)
+    assert!(
+        dry.stdout
+            .contains("refile: left in 449-b: 4 lines by task - T03 1, T50 1, T88 1, T99 1\n"),
+        "{}",
+        dry.stdout
+    );
     assert_eq!(
         std::fs::read_to_string(ev.join("449-b.jsonl")).unwrap(),
         LOG449
@@ -444,4 +451,48 @@ fn a_line_a_hook_appends_during_the_rewrite_is_kept() {
     put(&log, "a\nb\nlate\n");
     write_back(&log, b"a\n".to_vec(), 4).unwrap();
     assert_eq!(std::fs::read_to_string(&log).unwrap(), "a\nlate\n");
+}
+
+/// A log's left line names its eight largest task ids, the most first, ties by id, and sums the rest (471 T22).
+#[test]
+fn a_left_line_names_the_largest_tasks_and_sums_the_rest() {
+    let tasks: std::collections::BTreeMap<String, usize> =
+        (1..=10).map(|n| (format!("T{n:02}"), n % 4 + 1)).collect();
+    assert_eq!(
+        super::left_line("464-x", &tasks),
+        "refile: left in 464-x: 25 lines by task - T03 4, T07 4, T02 3, T06 3, T10 3, T01 2, T05 2, T09 2, 2 more tasks 2"
+    );
+}
+
+/// A task written `<number>:T<n>` by its log's own number is that log's `T<n>`, neither moved nor left; one the feature lacks is left
+/// under its written name (471 T22).
+#[test]
+fn a_task_qualified_by_its_log_s_own_number_is_its_own() {
+    let d = crate::checks::scratch("measure-refile-own");
+    put(&d.join("specs/464-x/tasks.md"), "- [ ] T5 x\n");
+    let ev = d.join("events");
+    let log = concat!(
+        "{\"t\":\"2026-11-20T08:00:00Z\",\"sid\":\"m\",\"ev\":\"Phase\",\"id\":\"q1\",\"task\":\"464:T5\"}\n",
+        "{\"t\":\"2026-11-20T08:00:00Z\",\"sid\":\"m\",\"ev\":\"Phase\",\"id\":\"q2\",\"task\":\"464:T9\"}\n",
+    );
+    put(&ev.join("464-x.jsonl"), log);
+    let (root, dir) = (d.display().to_string(), ev.display().to_string());
+    let projects = d.join("projects").display().to_string();
+    let r = cli(&args(&[
+        "--root",
+        &root,
+        "--dir",
+        &dir,
+        "--projects",
+        &projects,
+        "--dry-run",
+    ]));
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(r.stdout.contains("refile: 0 lines moved"), "{}", r.stdout);
+    assert!(
+        r.stdout
+            .contains("refile: left in 464-x: 1 lines by task - 464:T9 1\n"),
+        "{}",
+        r.stdout
+    );
 }

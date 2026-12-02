@@ -20,7 +20,7 @@ use serde_json::{Map, Value};
 
 use super::{text_m, Facts};
 use crate::measure::events::ts;
-use crate::measure::task_time::held::Hold;
+use crate::measure::task_time::held::{self, Hold};
 
 /// What the rule says of a line: nothing (not a held pool tree's `Phase` line, or its holder's feature has no spec directory), it
 /// stays (`Home`), or it moves to a feature with its task.
@@ -54,11 +54,10 @@ pub(super) fn place(facts: &Facts, feature: &str, e: &Map<String, Value>) -> Pla
     if to == feature {
         return Placed::Home;
     }
+    // the holder's tasks as plain ids of its own number (471 T22, `held::plain`)
+    let tasks: Vec<&str> = h.tasks.iter().map(|t| held::plain(t, &h.feature)).collect();
     let own = text_m(e, "task");
-    let task = if h.tasks.contains(&own) {
-        own
-    } else {
-        h.tasks[0].clone()
-    };
+    let own = held::plain(&own, &h.feature);
+    let task = if tasks.contains(&own) { own } else { tasks[0] }.to_owned();
     Placed::To(to, task)
 }
