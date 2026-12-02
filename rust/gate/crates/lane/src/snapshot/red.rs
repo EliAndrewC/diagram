@@ -144,8 +144,12 @@ fn hand_in<'a>(hand_ins: &'a [log::HandIn], sha: &str) -> Option<&'a log::HandIn
     hand_ins.iter().rev().find(|h| log::names(&h.commit, sha))
 }
 
-/// Every line of the clone's event logs (the module's doc, step 1): the reds are those of the run's span and tree.
-fn events(common: &Path) -> Vec<Value> {
+/// The red Phase lines of the clone's event logs inside `span` (the module's doc, step 1), the only lines [`attribute::reds`] reads
+/// of them: the reds are those of the run's span and tree. Read a line at a time, each other line dropped as it is read (470 T43:
+/// every line of the logs, 246 MB on 2026-12-02, parsed and held at once took the tier's runner from 37 MB to 1.3-1.7 GiB resident
+/// after each red snapshot's `attribute`, and the allocator kept it until the runner's next exec; 3,516 samples 2026-12-01..02,
+/// `dev/measurements/2026-12-02/470-t40-mem-peaks/results.md`).
+fn events(common: &Path, span: (&str, &str)) -> Vec<Value> {
     let Ok(dir) = std::fs::read_dir(common.join(EVENTS_DIR)) else {
         return Vec::new();
     };
@@ -155,7 +159,25 @@ fn events(common: &Path) -> Vec<Value> {
         .filter(|p| p.extension().is_some_and(|x| x == "jsonl"))
         .collect();
     files.sort();
-    files.iter().flat_map(|f| log::lines_of(f)).collect()
+    files
+        .iter()
+        .filter_map(|f| std::fs::File::open(f).ok())
+        .flat_map(|f| std::io::BufRead::lines(std::io::BufReader::new(f)).map_while(Result::ok))
+        // a cheap test first: most lines are no Phase line, and are never parsed
+        .filter(|l| l.contains("Phase"))
+        .filter_map(|l| serde_json::from_str::<Value>(&l).ok())
+        .filter(|e| red_in(e, span))
+        .collect()
+}
+
+/// A red Phase line whose `t0` and `t1` lie inside `span` (`attribute`'s own test of a span, its tree's left to it).
+fn red_in(e: &Value, span: (&str, &str)) -> bool {
+    let t1 = e["t1"].as_str().unwrap_or_default();
+    e["ev"] == "Phase"
+        && e["code"] != 0
+        && e["t0"].as_str().unwrap_or_default() >= span.0
+        && !t1.is_empty()
+        && t1 <= span.1
 }
 
 /// The red snapshot `snap` read, placed or bisected, and its change ejected (the module's doc): true where `staging` moved by an
@@ -172,7 +194,7 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     ));
     let changes = changes(snap.tree, snap.chain, &lane, &hand_ins);
     let output = std::fs::read_to_string(snap.attempt).unwrap_or_default();
-    let mut reds = attribute::reds(&events(t.common), snap.span, snap.tree, &output);
+    let mut reds = attribute::reds(&events(t.common, snap.span), snap.span, snap.tree, &output);
     // a reported check's red is placed on no change (464 T150)
     reds.retain(|r| !REPORTED_STEPS.iter().any(|s| r.of_step(s)));
     let verdict = attribute::attribute(&reds, &changes);

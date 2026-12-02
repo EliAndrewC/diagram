@@ -3,7 +3,7 @@
 
 use l7r_gate_core::ci::fixtures::{commit, git};
 
-use super::apply_revert;
+use super::{apply_revert, events};
 
 /// `f.txt` written `x` by `e`, then `y`, then `z`; each of `r1` (made at `y`) and `r2` (made at `z`) its deletion, the revert's
 /// stand-in: (the tree, e, the commit at y, r1, r2).
@@ -48,4 +48,37 @@ fn a_revert_whose_diff_stops_falls_back_to_the_ejected_commit_s_revert_and_else_
     let said = apply_revert(&root, &e, &r2).unwrap_err();
     assert!(said.starts_with("neither the revert "), "{said}");
     assert!(said.contains(&e[..10]), "{said}");
+}
+
+/// 470 T43: the event logs are read a line at a time and only the red Phase lines inside the span kept - every line of the clone's
+/// 246 MB of logs parsed and held at once took the tier's runner to 1.6 GiB resident until its next exec (2026-12-02).
+#[test]
+fn only_the_red_phase_lines_inside_the_span_are_kept_from_the_event_logs() {
+    let dir = l7r_shared::tempdir::TempDir::new("check-red-events");
+    let logs = dir.join("l7r-events");
+    std::fs::create_dir_all(&logs).unwrap();
+    let phase = |code: i32, t0: &str, t1: &str| {
+        format!(
+            r#"{{"ev":"Phase","step":"test","code":{code},"t0":"{t0}","t1":"{t1}","clone":"/c"}}"#
+        )
+    };
+    let a = [
+        phase(2, "T10", "T20"),
+        phase(0, "T10", "T20"),
+        phase(2, "T01", "T20"),
+        phase(2, "T10", "T99"),
+        phase(2, "T10", ""),
+        r#"{"ev":"Tool","code":2,"t0":"T10","t1":"T20"}"#.to_owned(),
+        r#"{"ev":"Phase","code":2,"t0":"T1"#.to_owned(),
+    ];
+    std::fs::write(logs.join("a.jsonl"), a.join("\n")).unwrap();
+    std::fs::write(logs.join("b.jsonl"), phase(1, "T15", "T15")).unwrap();
+    std::fs::write(logs.join("c.txt"), phase(2, "T10", "T20")).unwrap();
+    let got = events(&dir, ("T05", "T50"));
+    let codes: Vec<_> = got
+        .iter()
+        .map(|e| (e["code"].clone(), e["t0"].clone()))
+        .collect();
+    assert_eq!(codes, [(2.into(), "T10".into()), (1.into(), "T15".into())]);
+    assert!(events(&dir.join("none"), ("T05", "T50")).is_empty());
 }
