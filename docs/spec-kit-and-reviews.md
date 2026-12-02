@@ -296,3 +296,14 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/spec-ki
   `check-wave`, amendment 7), `make agent-sync` writes a shared source
   into its agents' files, and `make subagent-cache` measures what each type writes fresh. The review agents are pre-authorized through
   `scripts/container/append-system-prompt.md`; if one is skipped, check `type claude` first.
+- **A decision is recorded where it is made** (feature 451 T320; the GM 2026-11-26: *"the stuff that we have decided not to do ...
+  is getting captured somewhere that we are able to look it up later, right? ... I want to make sure it's actually happening"* -
+  that day three declined options had a saved measurement and no entry until he asked). Whichever way a decision went - adopted,
+  declined, or left for more data - its entry goes in `docs/process-decisions.md` (the question, the GM's words if he decided it,
+  the measurement with its date and command, the alternatives weighed, its falsifier) or `dev/audits/<slug>.md` (`kind: adopted`
+  or `declined`). A measurement saved under `dev/measurements/` (a `<date>/<name>/` directory or a loose `<date>/<file>`) is
+  named by that entry in the landing that saves it: the push's `audit-register` row refuses one no entry names
+  (`rust/gate/crates/checks/src/checks/audit_register/measured.rs`, escape `AUDIT_ENTRY_OK="<reason>"`, recorded). A decision
+  made in conversation with no measurement is written the same way in the turn it is made - no check reads that one. Every plan
+  section asks it (`**Decided by a measurement?**`), and a `[perf]` task's checklist as its question 7
+  (`docs/performance-checklist.md`).

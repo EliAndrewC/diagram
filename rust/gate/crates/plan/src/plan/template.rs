@@ -35,7 +35,14 @@ pub const TEMPLATE: &str = concat!(r#"### {T} (<why: the finding or measurement 
 **Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 "#);
+
+/// The line [`TEMPLATE`] gained with 451 T320 (the GM 2026-11-26: "we should incorporate this step into that checklist-based process"):
+/// checklist question 7 asked of every task, so a tooling or process tweak a measurement decided records the decision as a `[perf]` task
+/// does. Kept so [`stubs`] still knows a stub written before it.
+const DECIDED: &str = "\n**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>\n";
 
 /// What the template's "Performance work?" prompt said of a `[perf]` task until feature 451 T410, and what it says since: FR-013's
 /// measurement clause named. WHY: the prompt defined performance work only as what makes something faster, and on 2026-11-26/27
@@ -58,21 +65,33 @@ pub const PERFORMANCE: &str = r"
 5. **What did the before and after show, and under what conditions?** <the counted operations before and after, and any wall
    time with the host's load - evidence, not a pass>
 6. **Did any map move, and does it still keep the research?** <`make maps-moved`, the cohort>
+7. **What was decided, and where is it recorded?** <adopted, declined, or left for more data: its entry in docs/process-decisions.md
+   or dev/audits/<slug>.md, naming each results file under dev/measurements/ - the push refuses one no entry names (451 T320)>
+";
+
+/// Question 7 of [`PERFORMANCE`], added by 451 T320 (docs/performance-checklist.md's question 7, written 2026-11-26); a stub written
+/// before it is the checklist without it.
+const QUESTION_7: &str = "7. **What was decided, and where is it recorded?** <adopted, declined, or left for more data: its entry in docs/process-decisions.md
+   or dev/audits/<slug>.md, naming each results file under dev/measurements/ - the push refuses one no entry names (451 T320)>
 ";
 
 /// The unfilled section `make task-add` writes for `task`, in its two forms: with the performance checklist (`PERF=1`), the longer
-/// and so the first, and without - then the same two as they were written before feature 451 T410 changed the "Performance work?"
-/// prompt ([`FASTER_WAS`]), which the plans still hold (a stub is matched byte for byte, so a changed template would orphan every
+/// and so the first, and without - then the same two as they were written before 451 T320 added [`DECIDED`] and [`QUESTION_7`], and
+/// before that as before feature 451 T410 changed the "Performance work?" prompt ([`FASTER_WAS`]), which the plans still hold (a stub is matched byte for byte, so a changed template would orphan every
 /// stub filed before it). THE ONE STUB TEST (feature 451 T359): `make task-withdraw` removes a section only where it is one
 /// of these byte for byte, and the plan gate owes nothing for a withdrawn task's removed block only where it was a block of one
 /// ([`stub_block`]) - a section somebody filled in is a decision, whatever form its task's box takes.
 #[must_use]
-pub fn stubs(task: &str) -> [String; 4] {
-    let was = TEMPLATE.replace(FASTER, FASTER_WAS);
+pub fn stubs(task: &str) -> [String; 6] {
+    let before = TEMPLATE.replace(DECIDED, "");
+    let checklist_before = PERFORMANCE.replace(QUESTION_7, "");
+    let was = before.replace(FASTER, FASTER_WAS);
     [
         format!("{TEMPLATE}{PERFORMANCE}"),
         TEMPLATE.to_owned(),
-        format!("{was}{PERFORMANCE}"),
+        format!("{before}{checklist_before}"),
+        before,
+        format!("{was}{checklist_before}"),
         was,
     ]
     .map(|t| t.replace("{T}", task))
@@ -136,17 +155,26 @@ mod tests {
 
     #[test]
     fn a_stub_s_blocks_are_the_template_s_with_the_id_filled() {
-        let [perf, plain, was_perf, was_plain] = stubs("T07");
+        let [perf, plain, before_perf, before, was_perf, was_plain] = stubs("T07");
+        // 451 T320: the decision's line and checklist question 7, and the stubs written before them stubs still
+        assert!(plain.contains("**Decided by a measurement?**") && !before.contains("Decided by"));
+        assert!(perf.contains("7. **What was decided") && !before_perf.contains("7. **What"));
+        assert_eq!(before.replace(super::FASTER, super::FASTER_WAS), was_plain);
         // the prompt names FR-013's measurement clause (451 T410), and a stub written before it did is a stub still
         let prompt = "(a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task";
         assert!(plain.contains(prompt), "{plain}");
         let was = "the builders' loop faster), and for an engine-speed task";
         assert!(was_plain.contains(was) && !plain.contains(was));
-        assert_eq!(was_plain.replace(super::FASTER_WAS, super::FASTER), plain);
-        assert_eq!(
-            was_perf,
-            format!("{was_plain}{}", PERFORMANCE.replace("{T}", "T07"))
-        );
+        assert_eq!(was_plain.replace(super::FASTER_WAS, super::FASTER), before);
+        assert_eq!(before.clone() + super::DECIDED, plain);
+        let checklist_before = PERFORMANCE
+            .replace(super::QUESTION_7, "")
+            .replace("{T}", "T07");
+        assert_eq!(was_perf, format!("{was_plain}{checklist_before}"));
+        assert_eq!(before_perf, format!("{before}{checklist_before}"));
+        // a section filled before T320 and its unfilled checklist without question 7 are stubs still
+        let old_checklist = &before_perf[before_perf.find("### T07 Performance").unwrap()..];
+        assert!(stub_block("T07", old_checklist));
         let approach = "### T07 Approach (checklist part A)";
         let old_block = &was_plain[was_plain.find(approach).unwrap()..];
         assert!(

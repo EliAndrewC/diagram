@@ -11,7 +11,8 @@
 //! - `--delta ROOT` (`make static` and the push): every entry well formed, and each guard module, numeric threshold, gate-chain make
 //!   target, landing step (a script newly called from a landing recipe among them, 451 T269) and agent file the delta adds
 //!   (`detect.rs`) named by an entry's `covers:` line; else refused with the entry to write.
-//!   `AUDIT_ENTRY_OK="<reason>"` passes it, recorded in the guard log;
+//!   and each measurement it saves under `dev/measurements/` named by an entry of `docs/process-decisions.md` or `dev/audits/`
+//!   (`measured.rs`, 451 T320); `AUDIT_ENTRY_OK="<reason>"` passes it, recorded in the guard log;
 //! - `--range BASE HEAD [--root R] [--empty-register]`: the same over a past delta, the register read from HEAD (or none) - the replay
 //!   that measures whether it fires on correct work;
 //! - `--list [--root R] [--today YYYY-MM-DD]` (`make audits`): every entry, the overdue first by its cadence, each with its falsifier
@@ -25,6 +26,7 @@ use std::process::Command;
 use super::Outcome;
 
 mod detect;
+mod measured;
 
 use detect::{Head, Item};
 
@@ -216,7 +218,7 @@ fn uncovered(items: Vec<Item>, entries: &[Entry]) -> Vec<Item> {
 /// The refusal: each malformed entry, the entry to write, and each item with no entry LAST, with the file adding it (464 T146: the
 /// landing's first pass shows a refusal's last 600 characters, and lane-42's showed only the skeleton's tail, `covers: TRIES` and no
 /// path, so the lane placed the row on no change and stopped; the lane routes a row by a path of a change it names).
-fn refusal(bad: &[String], missing: &[Item]) -> String {
+fn refusal(bad: &[String], missing: &[Item], unnamed: &[String]) -> String {
     let mut err = String::new();
     for line in bad {
         let _ = writeln!(err, "audit-register: {line}");
@@ -241,6 +243,7 @@ fn refusal(bad: &[String], missing: &[Item]) -> String {
         };
         let _ = writeln!(err, "audit-register: REFUSED - this delta adds a {} `{}`{at} that no entry under {DIR}/ names in a `covers:` line", item.kind, item.name);
     }
+    err.push_str(&measured::refusal(unnamed));
     err
 }
 
@@ -324,15 +327,15 @@ fn list(entries: &[Entry], today: &str, backfill: &[Item]) -> String {
     out
 }
 
-/// The judgment over a delta's items and a register.
-fn judge(items: Vec<Item>, entries: &[Entry]) -> Result<usize, String> {
+/// The judgment over a delta's items, the measurements no entry names (`measured::judge`'s) and a register.
+fn judge(items: Vec<Item>, entries: &[Entry], unnamed: &[String]) -> Result<usize, String> {
     let bad: Vec<String> = entries.iter().flat_map(problems).collect();
     let count = items.len();
     let missing = uncovered(items, entries);
-    if bad.is_empty() && missing.is_empty() {
+    if bad.is_empty() && missing.is_empty() && unnamed.is_empty() {
         Ok(count)
     } else {
-        Err(refusal(&bad, &missing))
+        Err(refusal(&bad, &missing, unnamed))
     }
 }
 
@@ -352,8 +355,10 @@ fn base(root: &Path) -> String {
 /// `--delta ROOT`, the escape read from `escape`.
 fn delta(root: &Path, escape: Option<&str>, log: &Path) -> Outcome {
     let entries = read_tree(root);
-    match judge(detect::items(root, &base(root), &Head::Tree), &entries) {
-        Ok(n) => Outcome::out(format!("audit-register: {} entries well formed; the delta's {n} mechanism(s) each named by one\n", entries.len())),
+    let base = base(root);
+    let (saved, unnamed) = measured::judge(root, &base, &Head::Tree, true);
+    match judge(detect::items(root, &base, &Head::Tree), &entries, &unnamed) {
+        Ok(n) => Outcome::out(format!("audit-register: {} entries well formed; the delta's {n} mechanism(s) each named by one, its {saved} measurement(s) each named by an entry\n", entries.len())),
         Err(why) => match escape {
             Some(reason) if l7r_shared::escape::enough(reason) => {
                 record(log, "escaped", reason);
@@ -400,7 +405,11 @@ fn range(root: &Path, base: &str, head: &str, empty: bool) -> Outcome {
     for item in &items {
         let _ = writeln!(out, "  {}: {}", item.kind, item.name);
     }
-    match judge(items, &entries) {
+    let unnamed = measured::judge(root, base, &Head::Rev(head), !empty).1;
+    for unit in &unnamed {
+        let _ = writeln!(out, "  measurement: {unit}");
+    }
+    match judge(items, &entries, &unnamed) {
         Ok(_) => Outcome::out(out),
         Err(why) => Outcome {
             stdout: out,

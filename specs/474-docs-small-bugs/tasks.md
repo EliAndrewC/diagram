@@ -51,3 +51,5 @@ adds passages to 0140 and 0001. Every task's `research:` line is as it moved fro
       research: rendering
 - [ ] T29 0001's drawing page, two rows the 474 T11 rounds left outside the change (round arbiter, 2026-12-02): its l7r-budgets-4 note quotes 'counts ONLY ... within the city walls' without the gloss of the GM's 2026-11-24 ruling that a provincial city's figure takes in the samurai country estates; and 0001.drawing.html's block 'A city's population excludes farmers altogether' still calls the figure 'the urban dwellings drawn' - fix both under this row, research record rules apply
       research: rendering
+- [ ] T30 the measurements saved before T15's push check with no decision entry: 84 of the 110 under dev/measurements/ at develop 19a3a873e4 are named by no entry of docs/process-decisions.md or dev/audits/ (counted 2026-12-01 by T15's naming rule over the tree; list in T15's report) - write each its entry (adopted, declined or left for more data) or name it in an existing one; the push refuses only new ones, so these sit until written
+      research: rendering

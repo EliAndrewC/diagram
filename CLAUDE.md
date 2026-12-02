@@ -108,6 +108,9 @@ Spec-driven under `.specify/memory/constitution.md`. One line each here; the ful
   `Done`, `Superseded by NNN` or `Withdrawn` with the evidence beside it.
 - A question a measurement answers, before any decision to build, is a TRIAL (`make trial SLUG=`): measured first, reviewed
   once when Done, no engine code on net while it runs (`docs/spec-kit-and-reviews.md`, "The trial form", feature 438).
+- **A decision is recorded where it is made** (451 T320, the GM 2026-11-26): a measurement saved under `dev/measurements/` is named by its
+  entry in `docs/process-decisions.md` or `dev/audits/` in the same landing (the push refuses one no entry names); a decision made in
+  conversation with no measurement - adopted or declined - is written there in the turn it is made.
 - Every task is `research: rendering` or `research: physical` (the physical one carries its five boxes).
 - A feature ends with `make feature-report F=NNN WRITE=1`; a row the GM agreed in the session is
   `make gm-reviewed F=NNN WORDS="<his words>"`.

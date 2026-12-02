@@ -724,3 +724,99 @@ fn a_script_a_called_script_calls_is_a_landing_script() {
     let read = out.stdout.contains("landing script scripts/deepest.sh");
     assert!(read, "{out:?}");
 }
+
+/// 451 T320 (the GM 2026-11-26: "I want to make sure it's actually happening"): a measurement this delta saves under `dev/measurements/`
+/// is refused until an entry of `docs/process-decisions.md` or `dev/audits/` names it - its directory, a file in it, or a loose file.
+#[test]
+fn a_measurement_saved_without_its_decision_is_refused_until_an_entry_names_it() {
+    let dir = base("measured");
+    put(&dir, "dev/measurements/2026-12-01/old/results.md", "old\n");
+    commit(&dir);
+    // a measurement already in the base owes nothing here; a new one is refused with both places an entry goes
+    put(&dir, "dev/measurements/2026-12-01/levers/results.md", "r\n");
+    put(&dir, "dev/measurements/2026-12-01/levers/run.py", "p\n");
+    put(&dir, "dev/measurements/2026-12-01/loose-run.md", "l\n");
+    let said = judged(&dir);
+    assert_eq!(said.code, 1, "{said:?}");
+    for want in [
+        "measurement `dev/measurements/2026-12-01/levers/`",
+        "measurement `dev/measurements/2026-12-01/loose-run.md`",
+        "docs/process-decisions.md",
+        "dev/audits/<slug>.md",
+    ] {
+        assert!(said.stderr.contains(want), "{want}: {}", said.stderr);
+    }
+    assert!(!said.stderr.contains("/old/"), "{}", said.stderr);
+    // a name that only starts like it is not its name; the directory named, and a file in the other, pass
+    put(
+        &dir,
+        "docs/process-decisions.md",
+        "## x\n\nmeasured: dev/measurements/2026-12-01/levers-two/ and dev/measurements/2026-12-01/loose-run.md.\n",
+    );
+    let said = judged(&dir);
+    assert!(
+        said.stderr.contains("2026-12-01/levers/`") && !said.stderr.contains("loose-run"),
+        "{}",
+        said.stderr
+    );
+    put(
+        &dir,
+        "dev/audits/m.md",
+        &ENTRY.replace("why\n", "why: dev/measurements/2026-12-01/levers/run.py\n"),
+    );
+    let said = judged(&dir);
+    assert_eq!(said.code, 0, "{said:?}");
+    assert!(said.stdout.contains("2 measurement(s)"), "{}", said.stdout);
+}
+
+/// The replay over a past delta reads the decisions record and the register at its head, and with no register refuses every
+/// measurement it saves (451 T320).
+#[test]
+fn the_replay_reads_a_measurements_entry_at_its_head() {
+    let dir = base("measured-replay");
+    let root = dir.display().to_string();
+    put(&dir, "dev/measurements/2026-12-01/a/results.md", "a\n");
+    put(&dir, "dev/measurements/2026-12-01/b.md", "b\n");
+    put(
+        &dir,
+        "docs/process-decisions.md",
+        "declined: dev/measurements/2026-12-01/a/results.md\n",
+    );
+    commit(&dir);
+    let replay = |extra: &[&str]| {
+        let mut args = vec!["--range", "HEAD~1", "HEAD", "--root", &root];
+        args.extend(extra);
+        cli(&owned(&args), Path::new("/"))
+    };
+    let said = replay(&[]);
+    assert_eq!(said.code, 1, "{said:?}");
+    assert!(
+        said.stdout
+            .contains("measurement: dev/measurements/2026-12-01/b.md")
+            && !said.stdout.contains("2026-12-01/a/"),
+        "{}",
+        said.stdout
+    );
+    let raw = replay(&["--empty-register"]);
+    assert!(
+        raw.stdout.contains("2026-12-01/a/") && raw.stdout.contains("b.md"),
+        "{}",
+        raw.stdout
+    );
+    put(
+        &dir,
+        "dev/audits/b.md",
+        &ENTRY.replace("why\n", "dev/measurements/2026-12-01/b.md\n"),
+    );
+    put(&dir, "dev/audits/x.md", ENTRY);
+    put(&dir, "rust/guard/src/guards/new_hooks.rs", "//! new\n");
+    commit(&dir);
+    assert_eq!(
+        cli(
+            &owned(&["--range", "HEAD~2", "HEAD", "--root", &root]),
+            Path::new("/")
+        )
+        .code,
+        0
+    );
+}
