@@ -243,7 +243,13 @@ fn a_step_not_built_is_refused_by_the_move_and_the_restore() {
     );
     let park = layout(&root, &dir, "restore", "park");
     assert_eq!(park.code, 2);
-    has(&park.stderr, &["layout-restore STEP=park", "463 T120"]);
+    has(
+        &park.stderr,
+        &[
+            "layout-restore: refused - nothing written",
+            "names no cutover's clone",
+        ],
+    );
     let odd = layout(&root, &dir, "restore", "sideways");
     assert_eq!(odd.code, 2);
     has(
