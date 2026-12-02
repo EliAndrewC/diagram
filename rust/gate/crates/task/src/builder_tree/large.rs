@@ -23,9 +23,17 @@ pub(super) const SETTINGS: [(&str, &str); 2] = [
 /// never fails on a speed setting), the next handout trying again.
 pub(super) fn set(clone: &Path) {
     for (key, value) in SETTINGS {
-        let (_, now) = git(clone, &["config", "--local", "--get", key]);
-        if String::from_utf8_lossy(&now).trim() != value {
+        if owed(
+            crate::git_out(clone, &["config", "--local", "--get", key]),
+            value,
+        ) {
             let _ = git(clone, &["config", "--local", key, value]);
         }
     }
+}
+
+/// Is `value` owed a write, by the `git config --get` run that read the setting: where git did not start (its tries spent,
+/// `l7r_shared::spawn`) it is left to the next handout, as a failed write is - 462 T649: it read as unset and was written again.
+pub(super) fn owed(read: std::io::Result<std::process::Output>, value: &str) -> bool {
+    read.is_ok_and(|o| String::from_utf8_lossy(&o.stdout).trim() != value)
 }

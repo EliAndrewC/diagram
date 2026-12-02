@@ -191,46 +191,53 @@ fn time_part(bytes: &[u8]) -> Option<(i64, Option<i64>)> {
     (!zone.stray && size < 86_400 * 1_000_000).then_some((local, Some(sign * size)))
 }
 
-/// The machine's offset from UTC, in seconds, at a moment.
-fn offset_at(moment: i64) -> i64 {
-    let done = Command::new("date")
-        .args(["-d", &format!("@{moment}"), "+%::z"])
-        .output();
-    let text = done
-        .ok()
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
-        .unwrap_or_default();
+/// The machine's offset from UTC, in seconds, at a moment, `date` started through the retried spawn ([`crate::spawn`]); none where it
+/// did not start ([`offset_of`]).
+fn offset_at(moment: i64) -> Option<i64> {
+    offset_of(
+        moment,
+        crate::spawn::output(Command::new("date").args(["-d", &format!("@{moment}"), "+%::z"])),
+    )
+}
+
+/// [`offset_at`]'s answer from its `date` run: none where `date` did not start (its tries spent) - 462 T649: it read as offset 0, so
+/// a naive time was taken as UTC, hours off.
+fn offset_of(moment: i64, read: std::io::Result<std::process::Output>) -> Option<i64> {
+    let text = String::from_utf8_lossy(&read.ok()?.stdout)
+        .trim()
+        .to_owned();
     // `date` reads no moment past about the year 9999, and the calendar and the zone's rules repeat every 400 years
     if text.is_empty() && moment > 200_000_000_000 {
         return offset_at(moment - 12_622_780_800);
     }
     let cell = |r: std::ops::Range<usize>| text.get(r).and_then(digits).unwrap_or(0);
     let sign = if text.starts_with('-') { -1 } else { 1 };
-    sign * (cell(1..3) * 3600 + cell(4..6) * 60 + cell(7..9))
+    Some(sign * (cell(1..3) * 3600 + cell(4..6) * 60 + cell(7..9)))
 }
 
-/// The UTC moment of a local time, `CPython`'s `local_to_seconds` at `fold=0`: the earlier of a repeated hour, and past a skipped one.
-fn local_to_utc(local: i64, offset_at: &dyn Fn(i64) -> i64) -> i64 {
-    let a = offset_at(local);
+/// The UTC moment of a local time, `CPython`'s `local_to_seconds` at `fold=0`: the earlier of a repeated hour, and past a skipped one;
+/// none where an offset could not be read.
+fn local_to_utc(local: i64, offset_at: &dyn Fn(i64) -> Option<i64>) -> Option<i64> {
+    let a = offset_at(local)?;
     let u1 = local - a;
-    let t1 = u1 + offset_at(u1);
+    let t1 = u1 + offset_at(u1)?;
     let b = if t1 == local {
-        let other = offset_at(u1 - 86_400);
+        let other = offset_at(u1 - 86_400)?;
         if other == a {
-            return u1;
+            return Some(u1);
         }
         other
     } else {
         t1 - u1
     };
     let u2 = local - b;
-    if u2 + offset_at(u2) == local {
+    Some(if u2 + offset_at(u2)? == local {
         u2
     } else if t1 == local {
         u1
     } else {
         u1.max(u2)
-    }
+    })
 }
 
 const MICROS: i64 = 1_000_000;
@@ -256,7 +263,8 @@ pub fn moment(text: &str) -> Option<(i64, Option<i64>)> {
     Some((day * 86_400 * MICROS + local, zone))
 }
 
-/// The epoch seconds of `text`, none when Python's parser or its `.timestamp()` would refuse it.
+/// The epoch seconds of `text`, none when Python's parser or its `.timestamp()` would refuse it, or where a naive time's local offset
+/// could not be read (`date` did not start, 462 T649).
 #[must_use]
 pub fn parse(text: &str) -> Option<f64> {
     let (moment, zone) = moment(text)?;
@@ -277,7 +285,9 @@ pub fn parse(text: &str) -> Option<f64> {
         ),
         // the local-time conversion probes a day earlier, and a day before year 1 is out of range
         None => (whole - 86_400 >= epoch_days(1, 1, 1) * 86_400)
-            .then(|| local_to_utc(whole, &offset_at) as f64 + fine),
+            .then(|| local_to_utc(whole, &offset_at))
+            .flatten()
+            .map(|u| u as f64 + fine),
     }
 }
 

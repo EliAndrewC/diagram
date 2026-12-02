@@ -102,3 +102,29 @@ fn unmerged_paths_git_could_not_read_refuse_never_read_as_resolved() {
         )
     );
 }
+
+#[test]
+fn a_worktree_list_git_could_not_read_refuses_the_adopt_never_reads_as_no_worktree() {
+    use super::super::standing::listed_of;
+    // RED FIRST: the old read took a git that did not start as no worktree listed, so an adopt of a real builder's tree was refused as
+    // "not a builder's worktree" (462 T649)
+    assert_eq!(
+        listed_of(unstarted(), Path::new("/c")),
+        Err("builder-tree-adopt: refused - the worktrees of /c could not be listed: git did not start (Bad address (os error 14)) - run it again\n".to_owned())
+    );
+    assert_eq!(
+        listed_of(ran(0, "worktree /c/t\n"), Path::new("/c")),
+        Ok("worktree /c/t".to_owned())
+    );
+}
+
+#[test]
+fn a_config_setting_git_could_not_read_is_left_never_rewritten() {
+    use super::super::large::owed;
+    // RED FIRST: the old read took a git that did not start as the setting unset, so it wrote it again under the same load (462 T649);
+    // now it is left to the next handout, as a failed write is
+    assert!(!owed(unstarted(), "true"));
+    assert!(!owed(ran(0, "true\n"), "true"));
+    assert!(owed(ran(1, ""), "true"));
+    assert!(owed(ran(0, "false\n"), "true"));
+}

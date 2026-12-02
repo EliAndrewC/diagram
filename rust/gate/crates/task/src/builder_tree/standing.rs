@@ -171,6 +171,20 @@ fn lane_busy(common: &Path) -> Option<String> {
     (!open.is_empty()).then(|| format!("its batch {} is open in l7r-lane/lane.jsonl - make lane-start runs it to its landing or its stop", open.join(", ")))
 }
 
+/// [`adopt`]'s `git worktree list --porcelain` in `clone` as text, or, where git did not start (its tries spent,
+/// `l7r_shared::spawn`), the refusal that says so - 462 T649: it read as no worktree, so a builder's tree was refused as none.
+pub(super) fn listed_of(
+    read: std::io::Result<std::process::Output>,
+    clone: &Path,
+) -> Result<String, String> {
+    read.map(|o| text(&o.stdout)).map_err(|e| {
+        format!(
+            "builder-tree-adopt: refused - the worktrees of {} could not be listed: git did not start ({e}) - run it again\n",
+            clone.display()
+        )
+    })
+}
+
 pub(super) fn adopt(p: &Pool, arg: &str, tasks: &[String], feature: &str, env: &Env) -> Reply {
     if reserved(tasks) {
         return refused(RESERVED.to_owned());
@@ -178,7 +192,13 @@ pub(super) fn adopt(p: &Pool, arg: &str, tasks: &[String], feature: &str, env: &
     let _turn = lock(&p.common, env.lock_tries);
     let mut trees = builder_pool::read_all(&p.common);
     let lane = marks::same_tree(Path::new(arg), &lane_path(p, env));
-    let listed = text(&git(&p.clone, &["worktree", "list", "--porcelain"]).1);
+    let listed = match listed_of(
+        crate::git_out(&p.clone, &["worktree", "list", "--porcelain"]),
+        &p.clone,
+    ) {
+        Ok(listed) => listed,
+        Err(why) => return refused(why),
+    };
     // the landings' and the review's trees are their tools' (`land-tooling.sh`, `review-tree.sh`; `land` was the retired
     // `land-alone.sh`'s), but the lane's, which joins as its own (feature 461 D1); each where the resolver makes its role (463 T063);
     // and the coordinator's tree and the main checkout are nobody's to adopt

@@ -332,13 +332,17 @@ pub fn flock(lock: &File, mode: &str) -> bool {
 /// `program <mode> 0` on `lock`: whether it was taken (`flock(1)` exits 1 where another holds it), or the error where no answer came -
 /// the descriptor not cloned or the child not started (EAGAIN, EMFILE under load: 464 T26, behind T22's check-40 Busy), or the child
 /// ending by a signal or a code other than 0 or 1 (`flock(1)`'s usage and OS errors).
+/// Its start goes through the retried spawn ([`crate::spawn`], 462 T649): a start that failed for a passing reason is made again
+/// before it is the error.
 fn taken(program: &str, lock: &File, mode: &str) -> std::io::Result<bool> {
-    let status = Command::new(program)
-        .args([mode, "0"])
-        .stdin(lock.try_clone()?)
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status()?;
+    let status = crate::spawn::spawn(
+        Command::new(program)
+            .args([mode, "0"])
+            .stdin(lock.try_clone()?)
+            .stdout(Stdio::null())
+            .stderr(Stdio::null()),
+    )?
+    .wait()?;
     match status.code() {
         Some(0) => Ok(true),
         Some(1) => Ok(false),

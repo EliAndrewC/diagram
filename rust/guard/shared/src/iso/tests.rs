@@ -20,7 +20,7 @@ fn every_date_form_is_the_same_day() {
 
 #[test]
 fn a_date_alone_and_a_naive_time_are_local() {
-    let offset = f64::from(i32::try_from(super::offset_at(1_791_676_800)).unwrap());
+    let offset = f64::from(i32::try_from(super::offset_at(1_791_676_800).unwrap()).unwrap());
     same("2026-10-11", MIDNIGHT - offset);
     same("2026-10-11T01:00:00", MIDNIGHT + 3600.0 - offset);
 }
@@ -129,13 +129,13 @@ fn the_parsers_odd_corners_are_kept() {
 #[test]
 fn a_repeated_hour_is_its_first_and_a_skipped_one_moves_on() {
     let at = 1_000_000;
-    let west = |t: i64| if t < at { -14_400 } else { -18_000 };
-    assert_eq!(super::local_to_utc(at - 16_000, &west), at - 1_600);
-    assert_eq!(super::local_to_utc(at + 1_000, &west), at + 19_000);
-    let east = |t: i64| if t < at { 3_600 } else { 0 };
-    assert_eq!(super::local_to_utc(at + 1_000, &east), at - 2_600);
-    let forward = |t: i64| if t < at { 0 } else { 3_600 };
-    assert_eq!(super::local_to_utc(at + 1_000, &forward), at + 1_000);
+    let west = |t: i64| Some(if t < at { -14_400 } else { -18_000 });
+    assert_eq!(super::local_to_utc(at - 16_000, &west), Some(at - 1_600));
+    assert_eq!(super::local_to_utc(at + 1_000, &west), Some(at + 19_000));
+    let east = |t: i64| Some(if t < at { 3_600 } else { 0 });
+    assert_eq!(super::local_to_utc(at + 1_000, &east), Some(at - 2_600));
+    let forward = |t: i64| Some(if t < at { 0 } else { 3_600 });
+    assert_eq!(super::local_to_utc(at + 1_000, &forward), Some(at + 1_000));
 }
 
 #[test]
@@ -152,4 +152,20 @@ fn a_long_digit_run_after_a_week_date_is_told_by_its_parity() {
     assert!(parse("2026W41700").is_some());
     assert!(parse("2026W417000").is_some());
     assert!(parse("2026-10-11T21:08x34Z").is_none());
+}
+
+#[test]
+fn a_date_that_could_not_start_is_no_offset_and_no_moment_never_utc() {
+    // RED FIRST: the old read took a `date` that did not start as offset 0, so a naive time read as UTC, hours off (462 T649)
+    let unstarted = Err(std::io::Error::from_raw_os_error(14));
+    assert_eq!(super::offset_of(1_791_676_800, unstarted), None);
+    let none = |_: i64| None;
+    assert_eq!(super::local_to_utc(1_000, &none), None);
+    // a run that answered: its offset
+    let ran = Ok(std::process::Output {
+        status: std::os::unix::process::ExitStatusExt::from_raw(0),
+        stdout: b"-04:00:00\n".to_vec(),
+        stderr: Vec::new(),
+    });
+    assert_eq!(super::offset_of(1_791_676_800, ran), Some(-14_400));
 }
