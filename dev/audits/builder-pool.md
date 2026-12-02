@@ -13,6 +13,7 @@ cadence-days: 30
 covers: rust/guard/src/guards/builder_pool_hooks.rs
 covers: CAP
 covers: rule of scripts/container/builder-brief.md: a builder's tree comes from make builder-tree alone, a hand git worktree add refused
+covers: rust/guard/src/guards/builder_confine_hooks.rs
 ---
 
 451 T285 (`rust/gate/crates/task/src/builder_tree.rs`, `rust/guard/shared/src/builder_pool.rs`,
@@ -29,3 +30,12 @@ tree is idle by its ranking and would be emptied first - since 451 T526 only the
 the registry on disk), a held tree and the landing lane's tree (feature 461 D1), a free tree past the count evicted like any idle tree; a tree whose holding tasks are all ticked is freed at the next handout.
 
 474 T24 read scripts/container/builder-brief.md whole on 2026-12-02: its rule this entry holds is the `rule of scripts/container/builder-brief.md` covers line.
+
+**The builder's confinement to its tree (470 T06, `rust/guard/src/guards/builder_confine_hooks.rs`).** A subagent whose brief holds the
+`BUILDER-BRIEF` marker has its Edit, Write and Bash writes refused outside the tree the pool's registry holds for its task (its
+scratch, `/tmp/l7r-check`, `/dev` and its handoff and report directories excepted), the escape `BUILDER_CONFINE_OK`, recorded. Why: a
+builder's shell is reset to the session's clone between calls, so a relative write lands in the clone, uncommitted and nobody's -
+2026-11-26's mistaken T270 landing. Falsifier: a refusal of a write the builder's job needed, or more than one in ten firings escaped
+(`make guard-log GUARD=builder-confine`); threshold one false fire in thirty days (GUESS). Its cost is one read of the brief's first
+row and of the pool's registry on a builder's tool call. Covered here by 474 T40 (2026-12-02), after it reached main with no entry by
+the staged route.

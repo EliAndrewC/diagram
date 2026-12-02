@@ -15,6 +15,7 @@ covers: FIXUP_STALL_S
 covers: FIXUP_UNBUILT_S
 covers: landing refusal land/cheap.rs #8
 covers: landing refusal land/cheap.rs #9
+covers: REPAIRS_LOCK_S
 ---
 
 461 T120's build half (`rust/gate/crates/lane/src/runner/run/fixup.rs`, `rust/gate/crates/lane/src/wake.rs`,
@@ -42,3 +43,10 @@ runner waited on its ref about 12 hours, writing nothing (the round arbiter's ru
 unbuilt line written for a fix-up whose builder was at work and whose commit then came inside its usual time, more than once in the
 next ten fix-ups (raise the knob). In the same file, a batch whose every change `origin/main` holds ends itself as superseded, its
 ref deleted and its fix-up's pool tree released - no knob.
+
+**The repairs log's lock wait (lane-72 fix-up r112, review f116).** `REPAIRS_LOCK_S` (30 s, `rust/guard/shared/src/lane_log/write.rs`,
+a GUESS knob): how long a writer of `l7r-lane/repairs.jsonl` waits for `repairs.lock` before refusing - far past one read and write
+of the file. Why the lock: the lane is not the file's one writer (`take_main.rs` files `integrate` entries from a handout's process
+too), and an entry appended between `amend`'s read and its rename was lost. Falsifier: a refused repair write (its error names the
+lock) while no writer was hung; threshold one in thirty days. Covered here by 474 T40 (2026-12-02), after it reached main with no
+entry by the staged route.

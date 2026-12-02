@@ -25,6 +25,16 @@ covers: REFUSE_BUDGET
 covers: MIN_WORDS
 covers: WORDS
 covers: ASK_MIN
+covers: GLOB_LIMIT
+covers: RANGE_MAX
 ---
 
 474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. `covers: WORDS` also names three non-numeric WORDS (house_style_delta.rs's word list, marked.rs's table, semantic search's number words); the detector reads names. Files: rust/guard/shared/src/tree/{bind,python}.rs, rust/guard/src/guards/{shell_check,readme,blocked_fetch,finished_run}_hooks*, shared/src/{context,escape,once}.rs, src/suite_tools/messages.rs, shared/src/guards/feature_approval_hooks.rs, rust/gate/crates/plan/src/plan/lint/task_line.rs, shared/src/builder_queue/policy/bundle.rs.
+
+**Two readers' bounds added since (474 T40, 2026-12-02).** `GLOB_LIMIT` (0xFFF0, `rust/guard/shared/src/tree/marks.rs`, 467 T18):
+the first character a glob's mark cannot carry, the marks living `GLOB_BASE` past each character in the Unicode private planes; a
+glob holding one is read as one that may split, the safe reading. An encoding's edge, not a tuned number: no cost, and its falsifier
+a command whose quoting the guard's tree walk misreads because of it. `RANGE_MAX` (100, `rust/gate/crates/plan/src/plan/record.rs`,
+474 T01): the most tasks a range in an arbiter ask (`T10-T20`) is read as naming; a wider one is likelier a typo and is read as its
+two ends alone. A GUESS: its falsifier an ask whose real range was wider and lost its middle tasks, threshold one. Both reached main
+with no entry by the staged route, the gap 474 T40 closed.

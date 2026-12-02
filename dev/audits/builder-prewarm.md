@@ -16,6 +16,7 @@ covers: POLL
 covers: rust/gate/crates/rustc/src/rustc/stale.rs
 covers: LOCK_S
 covers: rule of scripts/container/builder-brief.md: trees are handed out with the pre-warm on (no L7R_PREWARM=0)
+covers: HUNG_S
 ---
 
 451 T316 (`rust/gate/crates/rustc/src/rustc/prewarm.rs`, started by `rust/gate/crates/task/src/builder_tree.rs`; the spare
@@ -69,3 +70,11 @@ crate with no kept result warmed (a builder's tree keeps results only for the cr
 workspace).
 
 474 T24 read scripts/container/builder-brief.md whole on 2026-12-02: its rule this entry holds is the `rule of scripts/container/builder-brief.md` covers line.
+
+**The hung bound (470 T18).** `HUNG_S` (900 s, `L7R_PREWARM_HUNG`, a GUESS knob): a pre-warm's build of one crate running past it is
+taken for hung and killed, its slot given back. Why: on 2026-12-01 a pre-warm's cargo of `rust/guard` in `diagram-backlog-t270` sat
+5h36m in one crate, holding a build slot and the tree's `prewarm.lock` until the session killed it. Fifteen minutes is eleven times
+the longest crate pre-warmed on 2026-11-26 (82.7 s) and the slot's own ceiling. A kill can leave the crate's incremental session
+written into, which the link heal answers (above). Falsifier: a kill whose crate would have finished (a hung line in `prewarm.log`
+for a crate whose next build took under the bound); threshold one in thirty days. Covered here by 474 T40 (2026-12-02), after it
+reached main with no entry by the staged route.

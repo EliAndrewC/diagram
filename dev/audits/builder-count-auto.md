@@ -38,6 +38,8 @@ covers: REFUSE_FRAC
 covers: PIDS_UP_S
 covers: FRESH_S
 covers: TOP
+covers: MEM_LINE_DOWN_S
+covers: RESERVE_BYTES
 ---
 
 461 T231 (the GM 2026-11-30, as T230). After each sample the clone's sampler asks the rule over its last twenty minutes of
@@ -101,3 +103,13 @@ the host's pressure, which holds theirs, still steps the count down, and nothing
 Weighed and not taken: setting the tiers' `builders` knob itself (a commit in the clone a step, and the ceiling lost); lowering
 the pool's cap (the sweep would evict warm trees); holding the count low on an unknown reading (a broken door would hold the pool
 at two for good).
+
+**The memory line's reserve and its step down (470 T38, T41).** The handout's memory line reserves `RESERVE_BYTES` (0.97e9, 0.90 GiB,
+`rust/guard/shared/src/memuse.rs`) for each of the lane's gate and the correctness tier's runner - MEASURED by 470 T40
+(`dev/measurements/2026-12-02/470-t40-mem-peaks/results.md`; `docs/process-decisions.md`, "The memory line reserves less than the
+runners' whole peaks; the count is not the peak's lever": the sampler's trailing 180 s read past the line on 0.9% / 2.1% of
+2026-12-01..02's samples at 2 / 3 trees, against 25.6% / 30.6% at 470 T38's first 1.6e9). The count steps down once the reading has
+stayed past that line for `MEM_LINE_DOWN_S` (180 s, `rust/gate/crates/measure/src/measure/sampler/adjust.rs`, a GUESS: eighteen
+samples, longer than one crate's compile peak). Their falsifier and threshold are this entry's memory lines (a memguard kill with no
+step or refused handout in the hour before it, the reserve too small; a step down on a passing peak, the wait too short). Covered
+here by 474 T40 (2026-12-02), after both reached main with no entry by the staged route.

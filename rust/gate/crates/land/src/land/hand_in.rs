@@ -51,7 +51,8 @@
 //!    feature-close check with them (461 T60); a measurement owes its section as a fix does, and its record under
 //!    `dev/measurements/` beside it (461 T75). A hand-in given `ARBITER_FIX=` (with `NOTE=` and `TEST=`) first keeps that
 //!    round-arbiter tooling fix pending on its task ([`pass_with`], 461 T144), so the pass does not hold on it. AT `staged` NO
-//!    FIRST PASS IS ASKED (462 T592, the GM 2026-11-29): only the Decisions list and a measurement's record ([`pass`]); its
+//!    FIRST PASS IS ASKED (462 T592, the GM 2026-11-29): only the Decisions list, a measurement's record, the spec files' lint and
+//!    the audit register's delta check (474 T40, `audit_register.rs`) ([`pass`]); its
 //!    checks are the develop-to-main promotion's, the landing's own first pass;
 //! 7. EVERYTHING staged again (`git add -A`: the verified end reads the working tree, not the index, T05; and the records a clear
 //!    first pass writes into the tree go into the commit with the work, D4) and committed with the scratch
@@ -286,6 +287,8 @@ pub(super) fn pass(land: &Land, asked: &Asked) -> Vec<String> {
     // ...but the spec files' own lint over the work's delta, seconds, which the lane's push-checks would refuse it on (462 T629)
     if asked.staged {
         reasons.extend(spec_lint::refusal(land, asked));
+        // ...and the audit register's delta check, seconds, which no tier ran on the staged route (474 T40)
+        reasons.extend(audit_register::refusal(land, asked));
     }
     reasons.extend(record_refusal(asked));
     // ...and its message accounts for each task it names, completed or left open to a filed task (464 T69 (3))
@@ -898,6 +901,7 @@ fn committed(hand: &mut Hand, first: FirstPass, began: SystemTime) -> Result<Rep
     Ok(kept)
 }
 
+mod audit_register;
 mod completes;
 pub use completes::ticked as completed;
 mod copied;
