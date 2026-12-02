@@ -107,3 +107,6 @@
 - [x] T42 [bugfix] make quote-verbatim marks every l7r-* footnote NOT-READABLE ('the link is this project's own page') though the GM's campaign notes are canon and never NOT-READABLE (quote-check 2026-12-02 on 0001's l7r-budgets-4 and l7r-median-domain, the same misfire as 449 T187): exempt l7r-* registry keys and check them against the registry entry's GitHub section of the GM's notes
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-672): develop 1fa8ce6501 fast-forwarded onto main, its checks green
+- [x] T44 [blocking] carry lane-92's fix-up r140 (483bb5ccf3, refs/l7r/done/474-T39) onto staging: lane-92 superseded mid-pass (2026-12-02); make carry conflicted in rust/gate/crates/task/src/builder_tree/layout/cutover/tests.rs (463 T119/T121 since changed it on staging - keep staging's side where both pass); r140 mended plan/show.rs (doc_markdown, too_many_lines - the arbiter's third red), slot.rs coverage, the plan and task crates' compile errors and f144-f146; run its lint and coverage to green; not mended: f147 (filed apart) and 470 T55's lint reds
+      research: rendering
+      verify: DONE. landed on main by the correctness tier's direct route (check-682): develop 998670dd4e fast-forwarded onto main, its checks green
