@@ -2,6 +2,7 @@
 //! main checkout (no `.clones/` above it). Each precondition of step 7 is shown standing or not with its fix, every action the move
 //! would take is listed, FR-007's four places are shown as they stand, and nothing is written (D6).
 
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::{commit, git, put};
@@ -36,10 +37,10 @@ fn ready(root: &Path) {
         "specs/463-develop-branch-layout/tasks-done.md",
         "- [x] T013 (waits: T002 lands) Step 2, unit H3\n",
     );
-    let lines: String = ROLES
-        .iter()
-        .map(|r| format!("- `.worktrees/{r}`: cold builds 1.1 min, cache 16 GB\n"))
-        .collect();
+    let lines = ROLES.iter().fold(String::new(), |mut out, r| {
+        let _ = writeln!(out, "- `.worktrees/{r}`: cold builds 1.1 min, cache 16 GB");
+        out
+    });
     commit(root, "specs/463-develop-branch-layout/migration.md", &lines);
     git(root, &["push", "-q", "origin", "main"]);
 }
@@ -124,8 +125,8 @@ fn a_stranger_at_a_tree_s_path_holds_the_step_and_a_made_tree_is_left() {
     );
     let left = format!("{} stands already - left as it is", made.display());
     has(&r.stdout, &[&stranger, "move it aside", &left]);
-    let make = format!("make {}:", made.display());
-    assert!(!r.stdout.contains(&make), "{}", r.stdout);
+    let target = format!("make {}:", made.display());
+    assert!(!r.stdout.contains(&target), "{}", r.stdout);
 }
 
 #[test]
@@ -149,7 +150,7 @@ fn the_four_places_are_shown_as_they_stand() {
     };
     let entries = [entry(&held, "T01"), entry(&gone, "T02")];
     builder_pool::write(&root.join(".git"), &entries).unwrap();
-    let head = git(&root, &["rev-parse", "HEAD"]);
+    let tip = git(&root, &["rev-parse", "HEAD"]);
     let refs = [
         "refs/l7r/done/9001-T01",
         "refs/l7r/done/9001-T02",
@@ -157,10 +158,10 @@ fn the_four_places_are_shown_as_they_stand() {
         "refs/heads/develop",
     ];
     for r in refs {
-        git(&root, &["update-ref", r, head.trim()]);
+        git(&root, &["update-ref", r, tip.trim()]);
     }
     let r = run(&words(&["layout", "check"]), &root, &e);
-    let short = &head.trim()[..10];
+    let short = &tip.trim()[..10];
     let (sum, lane) = (&sum[..16], lane.display());
     let log =
         format!("1 the lane's log, {lane}: lane.jsonl 3 rows sha256 {sum}; repairs.jsonl 0 rows");

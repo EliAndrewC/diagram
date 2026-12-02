@@ -138,9 +138,9 @@ fn checked(w: &World, red_file: &str) -> bool {
     check::step(&tier, &mut seen).unwrap()
 }
 
-/// Whether `rel` stands in the tree of `rev`.
-fn holds(w: &World, rev: &str, rel: &str) -> bool {
-    !git(&w.clone, &["ls-tree", "--name-only", rev, rel]).is_empty()
+/// Whether `path` stands in the tree of `rev`.
+fn holds(w: &World, rev: &str, path: &str) -> bool {
+    !git(&w.clone, &["ls-tree", "--name-only", rev, path]).is_empty()
 }
 
 #[test]
@@ -192,10 +192,10 @@ fn the_new_shape_hands_out_hands_in_checks_and_lands_with_the_checkout_left_clea
     let boxes = w.origin_holds("specs/461-x/tasks.md");
     assert!(boxes.contains("- [x] T01 "), "{boxes}");
     assert!(boxes.contains("- [ ] T02 "), "{boxes}");
-    let land = w.clone.join(WORKTREES).join("land");
+    let lane_tree = w.clone.join(WORKTREES).join("land");
     // the landing pushed from the lane's tree, which then took main into staging: it holds origin/main
     let main = git(&w.clone, &["rev-parse", "origin/main"]);
-    assert_eq!(git(&land, &["merge-base", "HEAD", &main]), main);
+    assert_eq!(git(&lane_tree, &["merge-base", "HEAD", &main]), main);
     assert!(holds_main(&w, "refs/heads/staging"));
     // the main checkout, the stand-in for /diagram: no tool ran in it - clean, on the commit it stood at, its trees under .worktrees/
     assert_eq!(git(&w.clone, &["status", "--porcelain"]), "");

@@ -352,6 +352,22 @@ fn said_of(
     }
 }
 
+/// The jobs of a pre-warm over `crates`, in order: each crate's test build, then each crate's lint passes unless `LINT` is 0.
+fn jobs(world: &World, crates: &[PathBuf]) -> VecDeque<(PathBuf, Job)> {
+    let mut todo: VecDeque<(PathBuf, Job)> =
+        crates.iter().map(|m| (m.clone(), Job::Test)).collect();
+    if world.root.opt(LINT).as_deref() != Some("0") {
+        for m in crates {
+            todo.extend(
+                lint::passes(m)
+                    .into_iter()
+                    .map(|p| (m.clone(), Job::Lint(p))),
+            );
+        }
+    }
+    todo
+}
+
 /// `l7r-gate rust prewarm --since <commit>`: what it did, a line a crate, exit 0 but for a usage error.
 pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
     let since = match args {
@@ -372,17 +388,7 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
     // the commit it builds for, named once: a commit the builder makes meanwhile is not one it built
     let head = crate::plan::git_line(&world.root, &["rev-parse", "HEAD"]);
     let (crates, kept) = moved(world, since, &head);
-    let mut todo: VecDeque<(PathBuf, Job)> =
-        crates.iter().map(|m| (m.clone(), Job::Test)).collect();
-    if world.root.opt(LINT).as_deref() != Some("0") {
-        for m in &crates {
-            todo.extend(
-                lint::passes(m)
-                    .into_iter()
-                    .map(|p| (m.clone(), Job::Lint(p))),
-            );
-        }
-    }
+    let mut todo = jobs(world, &crates);
     let mut green = true;
     let mut out = format!(
         "prewarm: {} crate(s) whose build moved since {since}\n",

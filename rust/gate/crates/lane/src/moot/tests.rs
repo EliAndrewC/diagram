@@ -154,6 +154,17 @@ fn the_usage_an_unknown_entry_a_fixup_and_an_arbiter_s_are_refused() {
         "ejected": [w.change], "units": ["process-fault: build the tooling fix below with its test"], "attempt": "ask:lane-464-T01"}));
     w.add_lane(&json!({"utc": "2026-11-30T01:00:00Z", "event": "eject", "of_batch": "lane-26", "change": w.change, "repair": "r56", "why": "arbiter"}));
     w.refused("r56", REASON, 1, "process-fault");
+    // r116's shape (lane-75's tier review, f123): a continue that asks work of the change - its unfixed lines on main do not answer
+    // it - alone, and beside an accept
+    let r116 = "continue: File T069's second repair and do this: (1) run the suite alone. (2) If it blocks only with T069, fix the hang and resubmit.";
+    w.add_entry(&json!({"repair": "r57", "kind": "fix", "tasks": ["T01"], "batch": "lane-26", "why": "arbiter", "feature": "464-x",
+        "ejected": [w.change], "units": [r116], "attempt": "ask:lane-464-T01"}));
+    w.add_lane(&json!({"utc": "2026-11-30T01:00:00Z", "event": "eject", "of_batch": "lane-26", "change": w.change, "repair": "r57", "why": "arbiter"}));
+    w.refused("r57", REASON, 1, "a continue asking work of the change");
+    w.add_entry(&json!({"repair": "r58", "kind": "fix", "tasks": ["T01"], "batch": "lane-26", "why": "arbiter", "feature": "464-x",
+        "ejected": [w.change], "units": ["accept: the red is the host's", r116], "attempt": "ask:lane-464-T01"}));
+    w.add_lane(&json!({"utc": "2026-11-30T01:00:00Z", "event": "eject", "of_batch": "lane-26", "change": w.change, "repair": "r58", "why": "arbiter"}));
+    w.refused("r58", REASON, 1, "the round arbiter's ruling");
     // filed and never ejected: not open
     w.add_entry(&json!({"repair": "r54", "kind": "fix", "tasks": ["T01"], "batch": "lane-26", "why": "red", "feature": "464-x", "ejected": [w.change]}));
     w.refused("r54", REASON, 1, "r54 is not open");
@@ -556,4 +567,17 @@ fn an_arbiter_s_continue_repair_whose_change_stands_on_main_is_moot() {
     let pool = w.pool();
     assert_eq!(mooted(&pool, "r117"), Some(REASON));
     assert!(!open(&w.common).iter().any(|r| r.id == "r117"));
+}
+
+/// An arbiter's repair ruled `accept:` asks nothing of the change or the process: it closes moot once its change stands on main.
+#[test]
+fn an_arbiter_s_accept_repair_whose_change_stands_on_main_is_moot() {
+    let w = world("moot-arbiter-accept", true);
+    w.add_entry(&json!({"utc": "2026-11-30T01:00:06Z", "repair": "r118", "feature": "464-x", "tasks": ["T01"], "kind": "fix",
+        "ejected": [w.change], "batch": "lane-26", "why": "arbiter", "attempt": "ask:lane-464-T01",
+        "units": ["accept: the red was the host's load, not the change's."]}));
+    w.add_lane(&json!({"utc": "2026-11-30T01:00:06Z", "event": "eject", "of_batch": "lane-26", "change": w.change, "repair": "r118", "why": "arbiter"}));
+    let r = moot(&w.common, Some("r118"), Some(REASON), NOW);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert_eq!(mooted(&w.pool(), "r118"), Some(REASON));
 }

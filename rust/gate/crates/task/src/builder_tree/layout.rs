@@ -319,6 +319,10 @@ fn lane_log(w: &World) -> String {
         .iter()
         .map(|p| {
             let body = std::fs::read(p).unwrap_or_default();
+            #[expect(
+                clippy::naive_bytecount,
+                reason = "a lane log of a few hundred rows; no bytecount dependency for it"
+            )]
             let rows = body.iter().filter(|b| **b == b'\n').count();
             let name = p.file_name().unwrap_or_default().to_string_lossy();
             if body.is_empty() {

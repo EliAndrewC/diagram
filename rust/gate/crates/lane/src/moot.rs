@@ -38,8 +38,9 @@
 //!
 //! REFUSED, nothing written: no id or a reason of under two words (exit 2); an id no entry has, an entry not open (answered,
 //! superseded, landed or not yet ejected), a batch's fix-up (answered by its fix-up or `make lane-end`) or an arbiter's repair whose
-//! ruling may ask the process, which no commit answers (a unit not `continue:` or `accept:`, or none; 468 T52 passes the rest on to
-//! the evidence), or any change not on main - naming each, and what is missing (exit 1).
+//! ruling may ask what no commit answers (a unit not `accept:`, nor a `continue:` saying "no repair" or "no code change" - r116's
+//! "fix the hang and resubmit" stays refused - or none; 468 T52 passes the rest on to the evidence), or any change not on main -
+//! naming each, and what is missing (exit 1).
 //! `origin/main` as the clone last fetched it: no fetch.
 
 use std::collections::BTreeSet;
@@ -449,22 +450,34 @@ fn handed(common: &Path, r: &Repair) -> Vec<String> {
     out
 }
 
-/// The verdicts of the round arbiter that ask nothing of the process (its agent file: `continue`, `accept`, `process-fault`, the last
-/// naming its `tooling_fix`).
-const NO_PROCESS: [&str; 2] = ["continue:", "accept:"];
+/// A `continue:` ruling asks nothing beyond the resubmit only where it says so in these words (lower-cased): r117's "Resubmit 463
+/// T043 as r115 with no repair", r19's "make NO code change". A `continue:` that asks work of the change - r116's "fix the hang and
+/// resubmit" - says neither, and stays refused: the change standing on main shows its unfixed lines, not the fix (lane-75's tier
+/// review, f123). The phrases are a CONVENTION read from the arbiter's rulings to date, a knob.
+const RESUBMIT_ONLY: [&str; 2] = ["no repair", "no code change"];
 
-/// Whether an arbiter's repair `entry` asks nothing of the process (468 T52): it holds a ruling, and every unit of it opens
-/// `continue:` or `accept:` - what the ruling asks of the CHANGE is then answered by the change standing on main, which the evidence
-/// still has to show. r117 (463 T043), ruled "continue: Resubmit 463 T043 ... with no repair", had its change put back on main by
-/// 467 T52 (2aab143338), and the blanket refusal of every arbiter's repair left it open, its handout empty, offered first by
-/// `make builder-next` all the same. A `process-fault` unit, or no unit to read, is still refused.
+/// Whether one unit of an arbiter's ruling is answered by its change standing on main: an `accept:`, or a `continue:` that asks no
+/// more than the resubmit ([`RESUBMIT_ONLY`]).
+fn answered_on_main(unit: &str) -> bool {
+    let t = unit.trim_start();
+    t.starts_with("accept:")
+        || (t.starts_with("continue:") && {
+            let low = t.to_lowercase();
+            RESUBMIT_ONLY.iter().any(|p| low.contains(p))
+        })
+}
+
+/// Whether an arbiter's repair `entry` asks nothing a commit on main does not answer (468 T52): it holds a ruling, and every unit of
+/// it is [`answered_on_main`] - the change standing on main, which the evidence still has to show. r117 (463 T043), ruled
+/// "continue: Resubmit 463 T043 ... with no repair", had its change put back on main by 467 T52 (2aab143338), and the blanket
+/// refusal of every arbiter's repair left it open, its handout empty, offered first by `make builder-next` all the same. A
+/// `process-fault` unit, a `continue:` asking work of the change, or no unit to read, is still refused.
 fn asks_no_process(entry: &Value) -> bool {
     entry["units"].as_array().is_some_and(|units| {
         !units.is_empty()
-            && units.iter().all(|u| {
-                u.as_str()
-                    .is_some_and(|t| NO_PROCESS.iter().any(|v| t.trim_start().starts_with(v)))
-            })
+            && units
+                .iter()
+                .all(|u| u.as_str().is_some_and(answered_on_main))
     })
 }
 
@@ -493,7 +506,7 @@ pub fn moot(common: &Path, id: Option<&str>, reason: Option<&str>, now: &str) ->
         return refuse(format!("repair-moot: {id} is a batch's fix-up - its fix-up's hand-in answers it, or make lane-end ends its batch\n"), 1);
     }
     if entry["why"] == "arbiter" && !asks_no_process(&entry) {
-        return refuse(format!("repair-moot: {id} carries the round arbiter's ruling, which may ask a repair of the process that no commit on main answers (a ruling not every unit `continue:` or `accept:` - a process-fault, or none to read) - hand it out as make builder-next names it\n"), 1);
+        return refuse(format!("repair-moot: {id} carries the round arbiter's ruling, which may ask what no commit on main answers (a unit not `accept:` nor a `continue:` saying no repair or no code change - a process-fault, a continue asking work of the change, or none to read) - hand it out as make builder-next names it\n"), 1);
     }
     let Some(r) = repairs::open(common).into_iter().find(|r| r.id == id) else {
         return refuse(format!("repair-moot: {id} is not open (answered, superseded, landed, or not yet ejected) - nothing to close\n"), 1);
