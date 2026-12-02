@@ -40,3 +40,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T20 make task-time's cross-blocking (task_time/cross.rs: a free pool tree not handed out while a landing ran, a refused handout) still counts the seconds inside a soft-cap window (471 T15's book/capped.rs windows) as a task waiting on a landing - the cap held the handouts, not the landing; cut the cap windows out of both sources
       research: rendering
+- [ ] T22 make events-refile leaves 3,920 phase lines whose task is no task of their log's feature and no rule places (2026-12-02, after 471 T13's refile moved 3,278): name where they come from (by log and task id), and either a rule that places them or a line in make task-time that counts them as unplaced, so their minutes are not silently out of every feature's breakdown
+      research: rendering
