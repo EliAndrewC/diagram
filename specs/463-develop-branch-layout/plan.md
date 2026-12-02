@@ -279,8 +279,10 @@ before it is run (GUESS: under one task's length, about an hour, a figure to be 
 log --oneline origin/main..HEAD | wc -l`; its remote-tracking ref may be stale), and `/diagram/.clones/diagram-backlog-pages` is a
 clone whose remote `backlog` is the session clone. Step 1 settles, for each, whether its work is reachable from `origin`. A clone
 whose work all is is parked with the session clone (step 12); one that holds work found nowhere else is named to the GM in step
-1's record and left standing until he rules - parked, never deleted, by this feature. For `diagram-research` the question is
-put to him now (Open questions, below).
+1's record and left standing until he rules - parked, never deleted, by this feature. For `diagram-research`, whose 30
+non-merge commits step 1 found nowhere else, the question drafted for him was cut by the escalation check of 2026-12-01 as not
+his, and the session's route stands in its place: those commits pushed to a ref of `origin`, then the clone parked by this
+rule (Open questions, Q1).
 
 The pages clone is not kept as a clone (FR-002's "no clone at all", SC-002): its role, the page sessions' workspace
 (`scripts/pages/page-session.sh` runs them in the tree it is started from), moves to a worktree, `/diagram/.worktrees/pages`
@@ -619,9 +621,10 @@ built from `develop` within minutes (464 T62).
 
 ### Step 12 - the clone and the old trees parked (one unit)
 
-- **Precondition**: step 11 landed (a clone the GM has not ruled on, `diagram-research` among them until he answers Open
-  questions' Q1, is left standing and does not hold the step); for each old tree and each clone D8 parks, `make layout-check`
-  shows its tree clean and its every commit reachable from a ref of `/diagram` or `origin`.
+- **Precondition**: step 11 landed (a clone the GM has not ruled on is left standing and does not hold the step; nor does
+  `diagram-research`, parked within the step only once task T37 has pushed its commits to `origin` by the session's route,
+  Open questions' Q1); for each old tree and each clone D8 parks, `make layout-check` shows its tree clean and its every
+  commit reachable from a ref of `/diagram` or `origin`.
 - **Unit V3** (three jobs): (1) `make layout-move STEP=park`: each old worktree removed from the clone (`git worktree remove`, its
   work everywhere else by the precondition), the clone's `.git` moved to `/diagram/.worktrees/.parked/diagram-backlog.git`, the
   clone's directory removed; (2) the old caches left to the sweep's dead-tree rule, the host state of `/diagram/.clones/` moved to
@@ -644,13 +647,22 @@ built from `develop` within minutes (464 T62).
 
 ## Open questions
 
-- **Q1, for the GM - `diagram-research`'s 34 commits (SC-002).** `/diagram/.clones/diagram-research` holds 34 commits not on
-  its `origin/main` (observed 2026-12-01, method: `git log --oneline origin/main..HEAD | wc -l` in that clone; its `origin/main`
-  last fetched 2026-11-24, so some may since have reached `main`). SC-002's "no session clone exists" is met only once that clone
-  is gone, and D8 parks it only when its work is found elsewhere. The question to him: what becomes of the commits that are found
-  nowhere else, and so of that clone - parked once they are kept somewhere, or left standing with SC-002 read as met without it?
-  The session puts it to him. It blocks no step: step 1 settles which of the 34 are found elsewhere, and step 12 parks the
-  session clone and leaves this one standing until he rules.
+- **Q1, not the GM's - `diagram-research`'s 34 commits (SC-002); the session's route.** `/diagram/.clones/diagram-research`
+  holds 34 commits since its merge base `2ec64a1e48`: 4 sync-in merges and 30 non-merge commits that step 1 found nowhere else
+  (migration.md, The other clones; observed 2026-12-01, method: `git rev-list --count` and `git cherry` in that clone).
+  SC-002's "no session clone exists" is met only once that clone is gone, and D8 parks it only when its work is found
+  elsewhere. Drafted as a question for the GM (what becomes of those commits, and so of that clone), it was cut by the
+  escalation check of 2026-12-01 as not his: the record is silent on where such work is kept, and a choice the record is
+  silent on between two ways to build it is the session's, which takes a knob or the algorithmically easier route and says
+  which (the escalation check's rule 5, on the GM's words of 2026-10-25: *"if our research findings do not indicate that
+  things were any particular way, then we can either make it a tunable knob, or we can just do whatever is algorithmically
+  easier"*, `specs/417-all-seeds-pass/request.md`). **The session's route, the algorithmically easier one**: keep the 34
+  commits on a named ref, `archive/diagram-research` at `6514ef010a`, pushed to `origin` before that clone is parked (task
+  T37, in step 12, waiting on T035), so that its work is reachable from `origin` and D8 parks it with the session clone. Its
+  cost: one more branch on `origin`, carrying 97 files' changes no tree checks out. Priced against it: parking the clone
+  unpushed loses the 30 commits with it; carrying them onto `main` is an engine-code landing (25 files of `l7r/diagram`)
+  through the gate, a feature of its own, which the push leaves open to a later choice. It blocks no step and waits on no
+  ruling.
 - **Q2, for the GM - is 463 to be split as 466 was?** His "I worry that that is too many tasks for a single feature" (2026-12-01)
   was said of 466's tasks, and he split 466 into 467 to 474. 463 comes to 157 tasks under one plan (The sizing). The rolling
   form is the session's own measure of the tasks open at once; it does not make the feature smaller. The question to him:
