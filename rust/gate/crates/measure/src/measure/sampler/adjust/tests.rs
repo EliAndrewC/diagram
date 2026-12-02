@@ -3,8 +3,9 @@
 use serde_json::{json, Value};
 
 use super::{
-    decide, seen, Adjuster, Seen, Step, COMPILE_PEAK_GIB, HOST_DOWN_S, HOST_UP_S, MEM_LINE_DOWN_S,
-    MEM_MARGIN_GIB, MEM_UP_S, QUIET_S, SLOT_DOWN_S, SLOT_LINE, SLOT_RATE_S, SLOT_UP_S, STEP_GAP_S,
+    decide, seen, Adjuster, Owed, Reason, Seen, Step, COMPILE_PEAK_GIB, HOST_DOWN_S, HOST_UP_S,
+    MEM_LINE_DOWN_S, MEM_MARGIN_GIB, MEM_UP_S, QUIET_S, SLOT_DOWN_S, SLOT_LINE, SLOT_RATE_S,
+    SLOT_UP_S, STEP_GAP_S,
 };
 use l7r_shared::builder_auto;
 
@@ -65,7 +66,7 @@ fn the_host_s_io_steps_down_only_once_it_has_stayed_over_for_its_window() {
         Some(Step {
             to: 3,
             why: "host io full avg300 over 5% for 10 min (6.0% now)".to_owned(),
-            owed: 0
+            owed: Owed::of(Reason::Host, 1)
         })
     );
     // a history short of the window (a sampler just started), or one calm sample inside it: no step
@@ -228,7 +229,7 @@ fn build_slot_waits_over_the_line_for_their_window_step_down_one() {
             why: format!(
                 "build-slot waits over {SLOT_LINE} min a tree-hour for 10 min ({over:.1} now)"
             ),
-            owed: 0
+            owed: Owed::of(Reason::Slot, 1)
         })
     );
     // never under two, nor within the gap
@@ -566,6 +567,7 @@ fn a_row_s_shared_cap_is_read_in_gib_and_a_step_on_it_records_its_figures() {
 
 mod mirror;
 mod pids;
+mod reasons;
 
 /// A calm sample whose handout reading is `used` GiB against a 4.19 GiB line (0.6 of 10 GiB less both runners' 0.97e9 bytes reserved, 470 T41).
 fn lined(at: u64, used: f64) -> Seen {

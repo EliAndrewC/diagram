@@ -4,7 +4,9 @@
 
 use serde_json::json;
 
-use super::super::{decide, decide_owed, Adjuster, Seen, HOST_UP_S, MEM_UP_S, SLOT_LINE};
+use super::super::{
+    decide, decide_owed, Adjuster, Owed, Reason, Seen, HOST_UP_S, MEM_UP_S, SLOT_LINE,
+};
 use l7r_shared::builder_auto;
 
 /// A sample with room in the shared cap (2.6 of 10 GiB) and build-slot waits over their line but for one sample in ten (the
@@ -32,42 +34,69 @@ fn a_memory_step_is_given_back_once_its_room_has_held_whatever_the_all_calm_up_s
     // RED FIRST (the old rule): the all-calm up never holds here, so the count stays at the floor
     assert_eq!(decide(&h, 2, 4, None, 10), None);
     // one memory step owed: given back, and owed no more
-    let up = decide_owed(&h, 2, 4, None, 10, 1).unwrap();
-    assert_eq!((up.to, up.owed), (3, 0));
+    let up = decide_owed(&h, 2, 4, None, 10, Owed::of(Reason::Mem, 1)).unwrap();
+    assert_eq!((up.to, up.owed), (3, Owed::default()));
     assert!(up.why.starts_with("a memory step given back (470 T61): shared memory room over 3.04 GiB and the handout's reading under its line for 10 min (7.40 GiB now), no step-down reading held"), "{}", up.why);
     // never past the ceiling, never within the gap
-    assert_eq!(decide_owed(&h, 4, 4, None, 10, 1), None);
-    assert_eq!(decide_owed(&h, 2, 4, Some(10_000 - 10), 10, 1), None);
+    assert_eq!(
+        decide_owed(&h, 4, 4, None, 10, Owed::of(Reason::Mem, 1)),
+        None
+    );
+    assert_eq!(
+        decide_owed(&h, 2, 4, Some(10_000 - 10), 10, Owed::of(Reason::Mem, 1)),
+        None
+    );
     // room short inside the window, or a down reading now (another container busy): none
     let mut tight = h.clone();
     tight[3].mem = Some((9.0, 10.0));
-    assert_eq!(decide_owed(&tight, 2, 4, None, 10, 1), None);
+    assert_eq!(
+        decide_owed(&tight, 2, 4, None, 10, Owed::of(Reason::Mem, 1)),
+        None
+    );
     let mut busy = h.clone();
     let n = busy.len();
     busy[n - 1].busy = vec![("442119b53894".to_owned(), 11.0, 0.1)];
-    assert_eq!(decide_owed(&busy, 2, 4, None, 10, 1), None);
+    assert_eq!(
+        decide_owed(&busy, 2, 4, None, 10, Owed::of(Reason::Mem, 1)),
+        None
+    );
     // the slot waits held over their line for their window: that rule's own down reading, so no up
     let hot = hist(10_000, HOST_UP_S, |at| Seen {
         slot: Some(SLOT_LINE + 9.0),
         ..roomy(at)
     });
-    assert_eq!(decide_owed(&hot, 2, 4, None, 10, 1), None);
+    assert_eq!(
+        decide_owed(&hot, 2, 4, None, 10, Owed::of(Reason::Mem, 1)),
+        None
+    );
     // a history short of the memory window: none
-    assert_eq!(decide_owed(&h[3..], 2, 4, None, 10, 1), None);
+    assert_eq!(
+        decide_owed(&h[3..], 2, 4, None, 10, Owed::of(Reason::Mem, 1)),
+        None
+    );
 }
 
 #[test]
-fn a_step_down_on_memory_owes_one_back_and_another_reading_s_owes_none() {
+fn a_step_down_on_memory_owes_one_back_and_another_reading_s_owes_its_own() {
     let full = hist(10_000, 30, |at| Seen {
         mem: Some((9.8, 10.0)),
         ..roomy(at)
     });
-    assert_eq!(decide_owed(&full, 4, 4, None, 10, 1).unwrap().owed, 2);
+    assert_eq!(
+        decide_owed(&full, 4, 4, None, 10, Owed::of(Reason::Mem, 1))
+            .unwrap()
+            .owed,
+        Owed::of(Reason::Mem, 2)
+    );
     let busy = hist(10_000, 30, |at| Seen {
         busy: vec![("442119b53894".to_owned(), 11.0, 0.1)],
         ..roomy(at)
     });
-    assert_eq!(decide_owed(&busy, 4, 4, None, 10, 1).unwrap().owed, 1);
+    // 470 T62: another reading's step is owed to that reading
+    let owed = decide_owed(&busy, 4, 4, None, 10, Owed::of(Reason::Mem, 1))
+        .unwrap()
+        .owed;
+    assert_eq!((owed.get(Reason::Mem), owed.get(Reason::Busy)), (1, 1));
 }
 
 #[test]

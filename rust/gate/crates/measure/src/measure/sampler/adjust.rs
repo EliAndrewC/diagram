@@ -32,7 +32,17 @@
 //!   on 2026-12-02 the sampler stepped 3 to 2 at 03:58:35Z on the shared cap (7.38 of 10.00 GiB) and held 2 for nine hours while
 //!   memory had room in 1,193 of 2,977 samples: the all-calm up above never held (the build-slot waits under their line for ten
 //!   minutes in 31 of them), so a step taken for memory waited on readings that had not stepped it. A step another reading took
-//!   is still given back only by the all-calm up.
+//!   was given back only by the all-calm up until 470 T62, below.
+//! - UP ONE, too, where a step down on any other reading is owed back (470 T62): each step down owes one to the first of its
+//!   reasons in [`Reason::ALL`]'s order - memory, the process slots, the host's io, another container busy, the build-slot waits:
+//!   the readings whose excess kills a process first, so a step memory took with another is never given back on the other's
+//!   calm - kept in the record's `owed`; while one is owed to a reason, the count steps back up once that reason's own
+//!   up reading - the mirror of its down - has held for its window and no step-down reading holds now: no other container busy for
+//!   [`QUIET_S`], the host's io full avg300 under [`HOST_UP_PCT`] for [`HOST_UP_S`], the slot waits not over [`SLOT_LINE`] for
+//!   [`SLOT_UP_S`], the process slots under their line for [`PIDS_UP_S`]. WHY: replayed over 2026-12-02's 4,571 samples, the
+//!   all-calm up held in 201, so the slot step of 03:44:43Z was never given back; on its own reading it comes back at 10:11:51Z,
+//!   the process-slot step of 03:06:52Z at 03:19:07Z (all-calm: 03:26:35Z). A step owed to a reason is given back by the all-calm
+//!   up too, the first reason owed in [`Reason::ALL`]'s order.
 //! - BETWEEN: never past the tiers' builders setting (`make builders-set`, the ceiling, read each sample) nor under
 //!   `builder_auto::FLOOR` (two), and no step within [`STEP_GAP_S`] of the last, so a pressure average sees a step before the next.
 //! - AN UNKNOWN READING of the others (`others_unknown`) is no other container seen: the host's own pressure, which includes
@@ -198,12 +208,127 @@ pub fn seen(row: &Value, at: u64) -> Seen {
     }
 }
 
-/// A step: the count to, why, and the memory steps owed back after it (470 T61).
+/// A reading that steps the count down, to which the step is owed back (470 T62).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Reason {
+    /// Another container busy.
+    Busy,
+    /// The host's io full avg300.
+    Host,
+    /// The pool trees' build-slot waits.
+    Slot,
+    /// The shared cap's room or the handout's memory reading (470 T61).
+    Mem,
+    /// The container's process slots.
+    Pids,
+}
+
+impl Reason {
+    /// Every reason, in the order a step is owed to and given back by (the module's note).
+    pub const ALL: [Self; 5] = [Self::Mem, Self::Pids, Self::Host, Self::Busy, Self::Slot];
+
+    /// Its key in the record's `owed`.
+    #[must_use]
+    pub const fn key(self) -> &'static str {
+        match self {
+            Self::Busy => "busy",
+            Self::Host => "host",
+            Self::Slot => "slot",
+            Self::Mem => "mem",
+            Self::Pids => "pids",
+        }
+    }
+
+    /// The words of an older record's `why` that name it (a record before 470 T62 owes one to the first of [`Self::ALL`] named).
+    const fn words(self) -> &'static [&'static str] {
+        match self {
+            Self::Busy => &["another container ("],
+            Self::Host => &["host io full avg300 over"],
+            Self::Slot => &["build-slot waits over"],
+            Self::Mem => &["shared memory cap", "handout's memory reading"],
+            Self::Pids => &["the container's process slots"],
+        }
+    }
+
+    const fn at(self) -> usize {
+        match self {
+            Self::Mem => 0,
+            Self::Pids => 1,
+            Self::Host => 2,
+            Self::Busy => 3,
+            Self::Slot => 4,
+        }
+    }
+}
+
+/// The steps down owed back, by [`Reason`] (470 T61 for memory, 470 T62 for the rest).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Owed(pub [usize; 5]);
+
+impl Owed {
+    /// `n` owed to `reason` alone.
+    #[must_use]
+    pub fn of(reason: Reason, n: usize) -> Self {
+        let mut o = Self::default();
+        o.0[reason.at()] = n;
+        o
+    }
+
+    /// The steps owed to `reason`.
+    #[must_use]
+    pub const fn get(&self, reason: Reason) -> usize {
+        self.0[reason.at()]
+    }
+
+    /// Every step owed.
+    #[must_use]
+    pub fn total(&self) -> usize {
+        self.0.iter().sum()
+    }
+
+    /// Kept to `most` in all, the last reasons in [`Reason::ALL`]'s order given up first.
+    #[must_use]
+    pub fn capped(mut self, most: usize) -> Self {
+        for r in Reason::ALL.iter().rev() {
+            let over = self.total().saturating_sub(most);
+            let cut = over.min(self.0[r.at()]);
+            self.0[r.at()] -= cut;
+        }
+        self
+    }
+
+    /// One more owed to `reason`.
+    #[must_use]
+    fn plus(mut self, reason: Reason) -> Self {
+        self.0[reason.at()] += 1;
+        self
+    }
+
+    /// One less owed to `reason` (none owed: as it was).
+    #[must_use]
+    fn less(mut self, reason: Reason) -> Self {
+        self.0[reason.at()] = self.0[reason.at()].saturating_sub(1);
+        self
+    }
+
+    /// The record's `owed` object.
+    #[must_use]
+    pub fn json(&self) -> Value {
+        Value::Object(
+            Reason::ALL
+                .iter()
+                .map(|r| (r.key().to_owned(), json!(self.get(*r))))
+                .collect(),
+        )
+    }
+}
+
+/// A step: the count to, why, and the steps owed back after it (470 T61, T62).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Step {
     pub to: usize,
     pub why: String,
-    pub owed: usize,
+    pub owed: Owed,
 }
 
 /// Whether every sample of `hist` in the `window` seconds before `now` holds `ok`, and the history reaches back that far (its
@@ -214,7 +339,7 @@ fn held(hist: &[Seen], now: u64, window: u64, every: u64, ok: impl Fn(&Seen) -> 
     reaches && hist.iter().filter(|s| s.at >= from).all(ok)
 }
 
-/// [`decide_owed`] with no memory step owed.
+/// [`decide_owed`] with no step owed.
 #[must_use]
 pub fn decide(
     hist: &[Seen],
@@ -223,12 +348,12 @@ pub fn decide(
     last_step: Option<u64>,
     every: u64,
 ) -> Option<Step> {
-    decide_owed(hist, count, ceiling, last_step, every, 0)
+    decide_owed(hist, count, ceiling, last_step, every, Owed::default())
 }
 
 /// THE RULE (the module's note): `hist` the samples in time order, the last one now; `count` the count now, `ceiling` the tiers'
-/// setting, `last_step` when the last step was (none: never), `every` the interval, `owed` the steps down on memory not yet given
-/// back.
+/// setting, `last_step` when the last step was (none: never), `every` the interval, `owed` the steps down not yet given back, by
+/// reason.
 #[must_use]
 pub fn decide_owed(
     hist: &[Seen],
@@ -236,7 +361,7 @@ pub fn decide_owed(
     ceiling: usize,
     last_step: Option<u64>,
     every: u64,
-    owed: usize,
+    owed: Owed,
 ) -> Option<Step> {
     let now = hist.last()?;
     if last_step.is_some_and(|t| now.at < t + STEP_GAP_S) {
@@ -306,7 +431,17 @@ pub fn decide_owed(
                 s.line(pids::DOWN_FRAC).unwrap_or(0)
             );
         }
-        let owed = owed + usize::from(mem_short || past_line);
+        let first = [
+            mem_short || past_line,
+            pids_short,
+            host_hot,
+            !now.busy.is_empty(),
+            slot_hot,
+        ]
+        .iter()
+        .position(|held| *held)
+        .map_or(Reason::Mem, |i| Reason::ALL[i]);
+        let owed = owed.plus(first);
         return Some(Step {
             to: count - 1,
             why,
@@ -338,16 +473,34 @@ pub fn decide_owed(
         return None;
     }
     if !(quiet && host_calm && slot_calm && mem_roomy && pids_roomy) {
-        return (owed > 0 && mem_roomy && !down_now).then(|| Step {
-            to: count + 1,
-            why: format!("a memory step given back (470 T61): shared memory room over {:.2} GiB and the handout's reading under its line for {} min ({room_now} now), no step-down reading held ({owed} owed)", COMPILE_PEAK_GIB + MEM_MARGIN_GIB, MEM_UP_S / 60),
-            owed: owed - 1,
-        });
+        if down_now {
+            return None;
+        }
+        // 470 T62: each reason's own up reading, the mirror of its down, in Reason::ALL's order (memory's 470 T61's)
+        let own = [
+            (Reason::Mem, mem_roomy, format!("a memory step given back (470 T61): shared memory room over {:.2} GiB and the handout's reading under its line for {} min ({room_now} now)", COMPILE_PEAK_GIB + MEM_MARGIN_GIB, MEM_UP_S / 60)),
+            (Reason::Pids, pids_roomy, format!("a process-slot step given back (470 T62): process slots under {} of pids.max for {} min ({pids_now} now)", pids::DOWN_FRAC, PIDS_UP_S / 60)),
+            (Reason::Host, host_calm, format!("a host-io step given back (470 T62): host io full avg300 under {HOST_UP_PCT}% for {} min ({:.1}% now)", HOST_UP_S / 60, now.host300.unwrap_or(0.0))),
+            (Reason::Busy, quiet, format!("a busy-container step given back (470 T62): no other container busy for {} min", QUIET_S / 60)),
+            (Reason::Slot, slot_calm, format!("a build-slot step given back (470 T62): build-slot waits under {SLOT_LINE} min a tree-hour for {} min ({slot_now} now)", SLOT_UP_S / 60)),
+        ];
+        return own
+            .into_iter()
+            .find(|(r, calm, _)| *calm && owed.get(*r) > 0)
+            .map(|(r, _, said)| Step {
+                to: count + 1,
+                why: format!("{said}, no step-down reading held ({} owed)", owed.get(r)),
+                owed: owed.less(r),
+            });
     }
+    let first = Reason::ALL
+        .into_iter()
+        .find(|r| owed.get(*r) > 0)
+        .unwrap_or(Reason::Mem);
     Some(Step {
         to: count + 1,
         why: format!("no other container busy for {} min, host io full avg300 under {HOST_UP_PCT}% for {} min ({:.1}% now), build-slot waits under {SLOT_LINE} min a tree-hour for {} min ({slot_now} now) and shared memory room over {:.2} GiB for {} min ({room_now} now), the handout's memory reading under its line as long (470 T38), process slots under {} of pids.max for {} min ({pids_now} now)", QUIET_S / 60, HOST_UP_S / 60, now.host300.unwrap_or(0.0), SLOT_UP_S / 60, COMPILE_PEAK_GIB + MEM_MARGIN_GIB, MEM_UP_S / 60, pids::DOWN_FRAC, PIDS_UP_S / 60),
-        owed: owed.saturating_sub(1),
+        owed: owed.less(first),
     })
 }
 
@@ -454,25 +607,32 @@ impl Adjuster {
             .and_then(|n| usize::try_from(n).ok());
         let count = stepped.unwrap_or(ceiling).min(ceiling);
         let last_step = record.as_ref().and_then(|r| r["at"].as_u64());
-        let owed = record.as_ref().map_or(0, owed_of).min(ceiling - count);
+        let owed = record
+            .as_ref()
+            .map_or_else(Owed::default, owed_of)
+            .capped(ceiling - count);
         let step = decide_owed(&self.hist, count, ceiling, last_step, every, owed)?;
         Some(write(common, row, at, count, ceiling, &step))
     }
 }
 
-/// The memory steps a record owes back: its `mem_owed`, else (a record before 470 T61) one where its `why` names a memory reading.
-fn owed_of(record: &Value) -> usize {
-    record["mem_owed"].as_u64().map_or_else(
-        || {
-            let why = record["why"].as_str().unwrap_or("");
-            usize::from(
-                record["from"].as_u64() > record["count"].as_u64()
-                    && (why.contains("shared memory cap")
-                        || why.contains("handout's memory reading")),
-            )
-        },
-        |n| usize::try_from(n).unwrap_or(usize::MAX),
-    )
+/// The steps a record owes back, by reason: its `owed` (470 T62); else its `mem_owed` (470 T61) as memory's; else (an older record)
+/// one, where it was a step down, to the first reason its `why` names.
+fn owed_of(record: &Value) -> Owed {
+    let n = |v: &Value| v.as_u64().map(|n| usize::try_from(n).unwrap_or(usize::MAX));
+    if record["owed"].is_object() {
+        return Owed(Reason::ALL.map(|r| n(&record["owed"][r.key()]).unwrap_or(0)));
+    }
+    if let Some(mem) = n(&record["mem_owed"]) {
+        return Owed::of(Reason::Mem, mem);
+    }
+    let why = record["why"].as_str().unwrap_or("");
+    let down = record["from"].as_u64() > record["count"].as_u64();
+    Reason::ALL
+        .into_iter()
+        .filter(|_| down)
+        .find(|r| r.words().iter().any(|w| why.contains(w)))
+        .map_or_else(Owed::default, |r| Owed::of(r, 1))
 }
 
 /// A step recorded (the module's note); the line it says.
@@ -480,7 +640,7 @@ fn write(common: &Path, row: &Value, at: u64, from: usize, ceiling: usize, step:
     let utc = super::utc(at);
     let figures = json!({"host": row.get("host"), "own": row.get("own"), "others": row.get("others"),
         "others_unknown": row.get("others_unknown"), "slot_wait": row.get("slot_wait"), "shared": row.get("shared"), "pids": row.get("pids")});
-    let rec = json!({"count": step.to, "ceiling": ceiling, "at": at, "utc": utc, "from": from, "why": step.why, "mem_owed": step.owed, "figures": figures});
+    let rec = json!({"count": step.to, "ceiling": ceiling, "at": at, "utc": utc, "from": from, "why": step.why, "owed": step.owed.json(), "mem_owed": step.owed.get(Reason::Mem), "figures": figures});
     let _ = std::fs::write(builder_auto::path(common), format!("{rec}\n"));
     let line = json!({"knob": "builders-auto", "from": from.to_string(), "to": step.to.to_string(), "why": step.why,
         "who": "the sampler (461 T231)", "ceiling": ceiling, "figures": figures});
