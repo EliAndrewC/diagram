@@ -104,6 +104,30 @@ fn a_replacements_binary_is_refused_and_its_wrapper_is_not() {
     assert_eq!(v("make hamlet SPEC=x"), "ok");
 }
 
+/// 467 T26 (462 T576): a binary's path only NAMED - bound to a variable, tested, read by `stat` - runs nothing; the loop 462 T573's
+/// builder ran over the targets' file times was `bare-binary`. A bound name run at a command position is the binary run.
+#[test]
+fn a_binary_s_path_named_and_not_run_is_let_through() {
+    for cmd in [
+        "for d in ~/.cache/l7r-cargo-target/*/; do b=$d/tool/l7r-guard; [ -e $b ] && stat -c %.Y $b; done",
+        "b=~/.cache/x/tool/l7r-gate",
+        "export B=/x/release/hamlet; ls -l $B",
+        "[ -x ~/.cache/x/tool/l7r-rust ] && stat ~/.cache/x/tool/l7r-rust",
+        "b=~/.cache/x/tool/l7r-guard; echo $bx",
+    ] {
+        assert_eq!(v(cmd), "ok", "{cmd}");
+    }
+    for cmd in [
+        "b=~/.cache/x/tool/l7r-guard; $b --only y PreToolUse",
+        "for d in a b; do b=$d/tool/l7r-gate; \"$b\" --version; done",
+        "B=/x/release/hamlet; ${B} pool/x.spec.json",
+        "b=~/x/l7r-embed; [ -e $b ] && $b serve",
+        "X=1 ~/.cache/x/tool/l7r-guard --version",
+    ] {
+        assert_eq!(v(cmd), "bare-binary", "{cmd}");
+    }
+}
+
 /// Batch lane-23's review: each line an integrate repair's rest file holds (the task crate's `builder_done/rest.rs` writes
 /// `repairs::rest_line`) runs as its brief says - "run each line ... in the tree" - so it is make-only's `ok`, where the gate
 /// binary's own line, the file's first form, was `bare-binary`.

@@ -801,6 +801,25 @@ count briefs nothing new rather than queueing.
 
 **Reopens** if hand-ins a clock hour fall at the count against 470 T65's 2-builder figure, or if a lane repair waits on the count.
 
+## make hooks-changed keeps a shared module's direct readers; the closure is declined (467 T49, decided by its builder, 2026-12-02)
+
+467 T38 made a changed shared module (`rust/guard/shared/src/<m>`) select the guards whose own module reads `m` directly
+(`rust/guard/src/suite_tools/deps/own/readers.rs`), leaving a guard that reaches `m` only through another shared module to the crates'
+tests and the develop-to-main promotion's full `make hooks-test`. T49 asked whether a regression ever slipped through such an indirect
+reader before widening. MEASURED 2026-12-02 over the lane's `l7r-lane/lane.jsonl` (every batch `run` event, its `red` list) and
+`l7r-hooks-failed/`: of 115 promotion runs since 461 T182 started the tier (2026-11-29 05:09Z), 9 of them since T38 landed
+(2026-12-01 23:38Z), five were red in a hook suite and none of those was a guard module's suite: `l7r-gate.sh` (lane-25, 28, 29: the
+gate binary's freshness), `l7r-guard.sh` (lane-30: the detached build's 0.3 s timing) and `sync-with-main.sh` (lane-31: a lock). The
+correctness tier's own `hooks-changed` was red 39 times, each caught before develop. Over the 16 shared modules changed on develop
+since T38 (`git diff --name-only aeea20dc6b develop -- rust/guard/shared/src`), the closure over the shared modules' own reads makes
+40 to 57 of the 57 modules under the guards' directories indirect-only readers for 12 of them (`builder_auto` and `lane_log` 57, `tree`
+and `shape` 40; `tool` 31, `layout` 29; method: `readers.rs`'s pattern over each guard's module and each shared module, closed over),
+reproducing T38's 55 of 60: widening is the full run. DECIDED: no change, direct readers only; zero slips in 115 promotions against
+a selection that would run every suite. Declined: the closure (the full run this tier exists to avoid); depth 1 without `protocol`,
+`log` and `session` (23 to 44 guards, T38's figure, and no slip to answer). **Reopens** when a promotion's full run is red in a guard
+module's suite whose own module and direct reads the change left alone, while it changed a shared module the guard reaches
+indirectly. The check is the same: the batch `run` events' `red` lists, then that batch's delta against the guard's reads.
+
 ## The measurements saved before the push's measurement check, each with its decision (474 T30, backfilled 2026-12-02)
 
 474 T15 made the push refuse a measurement under `dev/measurements/` that no entry here or in `dev/audits/` names (451 T320's rule).

@@ -103,11 +103,15 @@ lazy!(
     RUSTFMT_INFO,
     r"(?:\S*/)?rustfmt\s+(?:--version|-V|--help|-h)(?=\s*(?:$|[;&|\n)]))"
 );
+/// The replacement binaries, by name.
+const BINARIES: &str =
+    r"(?:l7r-guard|l7r-gate|l7r-rust|l7r-browser|l7r-embed|l7r-mode-a|hamlet)(?![\w.-])";
+// a path's directories hold no `=`: `b=$d/tool/l7r-guard` binds the path and runs nothing (467 T26)
+lazy!(BINARY, format!(r"{POS}(?:[^\s=;&|()]*/)?{BINARIES}"));
+// a name bound to a binary's path, which `bound_run` asks is run at a command position (467 T26)
 lazy!(
-    BINARY,
-    format!(
-        r"{POS}(?:\S*/)?(l7r-guard|l7r-gate|l7r-rust|l7r-browser|l7r-embed|l7r-mode-a|hamlet)(?![\w.-])"
-    )
+    BOUND,
+    format!(r"(?<![\w$])([A-Za-z_]\w*)=(?:[^\s;&|()]*/)?{BINARIES}")
 );
 lazy!(MAKE_ARGS, format!(r"{POS}(?:\$\(MAKE\)|make)\b([^\n;|&]*)"));
 lazy!(ASSIGN, r"(?<!\S)([A-Za-z_][A-Za-z0-9_]*)=");
@@ -417,6 +421,21 @@ fn holds(segment: &[String], said: &[String]) -> bool {
     segment.first() == said.first() && said.iter().all(|w| rest.any(|s| s == w))
 }
 
+/// Whether a name `clean` binds to a binary's path is run at a command position of `text` (its quotes kept, so `"$b"` is read):
+/// `b=~/x/l7r-guard; $b --version` runs the binary its path only names (467 T26).
+fn bound_run(clean: &str, text: &str) -> bool {
+    BOUND
+        .captures_iter(clean)
+        .map_while(Result::ok)
+        .filter_map(|c| c.get(1).map(|n| n.as_str().to_owned()))
+        .any(|name| {
+            hit(
+                &re(&format!(r#"{POS}"?\$(?:{name}|\{{{name}\}})(?![\w])"#)),
+                text,
+            )
+        })
+}
+
 /// The verdict: `ok`, the rule broken, or `make-dup-var:<name>`; `here` is where the command starts.
 pub(crate) fn classify_at(cmd: &str, here: &str) -> String {
     if cmd.is_empty() {
@@ -446,7 +465,9 @@ pub(crate) fn classify_at(cmd: &str, here: &str) -> String {
     }
     // every replacement binary (FR-005): `l7r-rust` (T93), `l7r-browser` (T146), `l7r-embed` (T138) and `l7r-mode-a` (T168) too, which
     // `l7r-gate.sh rust`, `browser`, `embed` and `mode-a` run
-    if (cmd.contains("l7r-") || cmd.contains("hamlet")) && hit(&BINARY, &clean) {
+    if (cmd.contains("l7r-") || cmd.contains("hamlet"))
+        && (hit(&BINARY, &clean) || bound_run(&clean, &strip_heredocs(cmd)))
+    {
         return "bare-binary".to_owned();
     }
     if cmd.contains("make") && cmd.matches('=').count() >= 2 {
