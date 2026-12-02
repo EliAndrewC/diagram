@@ -13,6 +13,10 @@
 //! live span of each group adds; the high samples by whether a coverage build was live; and, with `--at FROM TO`, each sample of a
 //! burst with every span live at it. Where the script bounded its neighbor searches (600 spans either side, starts 4,000 s back),
 //! this searches by the longest span, so a span of any length is found.
+//!
+//! `--slots <dir>` (470 T75, `holders/marks.rs`): the slot directory's start marks (470 T49) joined to the `Phase` lines, a mark
+//! none closes read as a holder killed - a span from its mark to the kill - where a kill-high sample falls in its reach; the marks'
+//! tally the report's second line. `make holder-peaks` passes the machine's slot directory.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -24,6 +28,7 @@ use serde_json::Value;
 use super::reply;
 use crate::Reply;
 
+mod marks;
 mod regression;
 mod report;
 
@@ -45,7 +50,7 @@ const WORK: [&str; 8] = [
 /// A wait's slack: a wait owned by a step may start or end this many seconds past it (the logs' stamps are to the millisecond).
 const SLACK: f64 = 0.05;
 
-const USAGE: &str = "usage: l7r-gate measure holders (--common <git common dir> | --events <dir> --samples <file>...) [--from ISO] [--to ISO] [--at FROM TO]\n";
+const USAGE: &str = "usage: l7r-gate measure holders (--common <git common dir> | --events <dir> --samples <file>...) [--slots <dir>] [--from ISO] [--to ISO] [--at FROM TO]\n";
 
 /// One holder's span, its start past its own waits.
 #[derive(Clone, Debug)]
@@ -53,6 +58,8 @@ pub(super) struct Span {
     a: f64,
     b: f64,
     kind: String,
+    /// Its step, one of `WORK`.
+    step: &'static str,
     /// `wide`, `small` or `none`.
     slot: &'static str,
     clone: String,
@@ -226,6 +233,11 @@ fn spans(work: &[Value], mut waits: HashMap<(String, String), Vec<Wait>>) -> Vec
                 a,
                 b,
                 kind: kind(r),
+                step: WORK
+                    .iter()
+                    .find(|s| **s == text(r, "step"))
+                    .copied()
+                    .unwrap_or(""),
                 slot,
                 clone: text(r, "clone").to_owned(),
                 crates,
@@ -314,6 +326,7 @@ pub fn cli(args: &[String], now: f64) -> Reply {
             Spec::value("--samples"),
             Spec::value("--from"),
             Spec::value("--to"),
+            Spec::value("--slots"),
             Spec::pair("--at"),
         ],
     ) {
@@ -351,11 +364,30 @@ pub fn cli(args: &[String], now: f64) -> Reply {
         (Err(e), _) | (_, Err(e)) => return usage(&e),
     };
     let (work, waits) = phases(&logs, (from, to));
-    let spans = spans(&work, waits);
+    let mut spans = spans(&work, waits);
     let rows = rows(&samples, (from, to));
+    // the slot directory's start marks (470 T75), the older file first; a file not there is none
+    let holds = p.has("--slots").then(|| {
+        let dir = Path::new(p.text("--slots", ""));
+        let holds: Vec<String> = ["holds.1.jsonl", "holds.jsonl"]
+            .iter()
+            .filter_map(|f| std::fs::read(dir.join(f)).ok())
+            .map(|b| String::from_utf8_lossy(&b).into_owned())
+            .collect();
+        let joined = marks::join(&holds, &logs, &spans, &rows, (from, to));
+        spans.extend(joined.spans);
+        spans.sort_by(|x, y| x.a.total_cmp(&y.a));
+        joined.line
+    });
     let out = match p.pair("--at") {
         Some((a, b)) => report::at(&spans, &rows, (epoch_iso(a), epoch_iso(b))),
-        None => report::report(&spans, &rows, (&stamp(from), &stamp(to))),
+        None => {
+            let out = report::report(&spans, &rows, (&stamp(from), &stamp(to)));
+            match (holds, out.split_once('\n')) {
+                (Some(line), Some((window, rest))) => format!("{window}\n{line}{rest}"),
+                _ => out,
+            }
+        }
     };
     reply(out, String::new(), 0)
 }

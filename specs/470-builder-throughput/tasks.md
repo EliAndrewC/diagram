@@ -42,3 +42,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T77 make task-time and the fiftieth entry's measure do not yet READ the coordinator's calls-per-wake lines 470 T60 writes (event log Phase lines src coordinator-wake, step = wake kind, turns, calls, t0 and the writer's t (no t1), sid): a per-window line of wakes by kind with median and mean turns and calls per wake belongs in rust/gate/crates/measure/src/measure/task_time.rs beside the soft-cap reader, so the reviewer sees calls per wake fall or not without a hand script
       research: rendering
+- [ ] T78 A guard-cases build holds a wide slot and writes a start mark but no Phase line ever closes it (scripts/hooks/lib/build-slot.sh), so make holder-peaks cannot span it: 24 of 1,271 marks 2026-12-02 19:00Z-23:15Z (470 T75's tally); write a Phase line at its end so the census reads its span and a kill
+      research: rendering

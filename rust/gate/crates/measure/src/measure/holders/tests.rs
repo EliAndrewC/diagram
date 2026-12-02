@@ -243,3 +243,82 @@ fn a_window_the_wrong_way_round_no_logs_or_an_unreadable_file_is_a_usage_error()
         "window 2026-11-29T11:00:00Z .. 2026-12-01T11:00:00Z; 259 samples",
     );
 }
+
+/// The slot directory's marks (470 T75), beside the log above, the window from 09:59Z.
+/// - M1 a builder's test build in `-b3` at 10:01:20, no Phase line: killed at the first sample at or past 9.3 GiB in its reach (the
+///   longest closed build, B's 50 s), 10:02:00's 9.50 - a span of 40 s, beside A: in ANY only, its base A's 4.00, added 5.50.
+/// - M2 B's own mark, closed by B's line; M3 (in `holds.1.jsonl`) C's, its mark's make `guard-edit` where C's line has none: closed.
+/// - M4 a `guard-cases` mark, a step no Phase line closes; M5 a lint at 10:35:00 and M7 a build at 10:00:30 in `/c/y`, the 9.50
+///   90 s past it, out of its 50 s reach: both open, no span. M6 at 09:00, before the window; a line not JSON; a line not a mark.
+fn slots(dir: &Path) -> String {
+    let slots = dir.join("slots");
+    std::fs::create_dir_all(&slots).unwrap();
+    let mark = |t0: &str, rest: &str| {
+        format!(
+            r#"{{"ev":"Hold","src":"rust","t0":"2026-12-01T{t0}Z",{rest},"pid":1,"slot":"wide"}}"#
+        )
+    };
+    let now = [
+        mark("10:01:20.000", r#""clone":"/c/diagram-backlog-b3","make":"builder-checks","step":"build","crates":["rust/guard"]"#),
+        mark("10:10:10.000", r#""clone":"/c/diagram-backlog-b2","make":"builder-checks","step":"build","crates":["rust/gate/crates/measure"]"#).replace("wide", "small"),
+        mark("10:20:00.000", r#""clone":"/c/diagram-backlog-check","make":"check-tier","step":"guard-cases","name":"l7r_guard""#),
+        mark("10:35:00.000", r#""clone":"/c/diagram-backlog-check","make":"check-tier","step":"lint","crates":["rust/gate/crates/checks"]"#),
+        mark("09:00:00.000", r#""clone":"/c/x","make":"quick","step":"build","crates":["rust/guard"]"#),
+        mark("10:00:30.000", r#""clone":"/c/y","make":"quick","step":"build","crates":["rust/guard"]"#),
+        "not json".to_owned(),
+        r#"{"ev":"Other","t0":"2026-12-01T10:01:00Z"}"#.to_owned(),
+    ];
+    std::fs::write(slots.join("holds.jsonl"), now.join("\n") + "\n").unwrap();
+    let old = mark(
+        "10:03:00.000",
+        r#""clone":"/c/x","make":"guard-edit","step":"tool-build","name":"l7r-gate""#,
+    );
+    std::fs::write(slots.join("holds.1.jsonl"), old + "\n").unwrap();
+    slots.display().to_string()
+}
+
+#[test]
+fn a_mark_no_phase_line_closes_is_a_span_from_its_take_to_the_kill() {
+    let dir = common();
+    let slots = slots(&dir);
+    let got = run(&["--from", "2026-12-01T09:59", "--slots", &slots], &dir);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    let out = got.stdout;
+    opens(&out, "window 2026-12-01T09:59:00Z .. 2026-12-01T11:00:00Z; 259 samples; 6 spans of 20 s or more\nholds: 6 marks; 2 closed by a Phase line, 1 killed (a span from its mark to the kill), 2 open (no Phase line, no kill in reach), 1 of a step no Phase line closes\n");
+    has(&out, "\ntest build (builder) (killed)     1 wide 1                 1    5.50    5.50    5.50     3  4.00  9.50  2026-12-01T10:02:00 40s wide [guard]\n");
+    // in ANY alone: A is wide beside it
+    let alone = out.split("\nNO-WIDE: ").next().unwrap();
+    let in_alone = alone.contains("(killed)     1 wide 1                 1");
+    assert!(!in_alone, "{alone}");
+    // the regression counts it in its group, `test build`
+    has(&out, "\n  test build ");
+    let burst = run(
+        &[
+            "--from",
+            "2026-12-01T09:59",
+            "--slots",
+            &slots,
+            "--at",
+            "2026-12-01T10:02:00",
+            "2026-12-01T10:02:00",
+        ],
+        &dir,
+    );
+    assert_eq!(
+        burst.stdout,
+        "10:02:00  9.50 rustc  3  coverage build workspace (lane gate) wide clone [gate,arbiter,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12] +90s; test build (builder) (killed) wide -b3 [guard] +40s\n"
+    );
+    // no slot directory's marks: the line says so, no span added
+    let empty = crate::checks::scratch("holders-slots");
+    let none = run(
+        &[
+            "--from",
+            "2026-12-01T09:59",
+            "--slots",
+            &empty.display().to_string(),
+        ],
+        &dir,
+    )
+    .stdout;
+    has(&none, "; 5 spans of 20 s or more\nholds: 0 marks;");
+}
