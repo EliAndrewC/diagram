@@ -86,5 +86,3 @@ Written 2026-12-02 (UTC), once step 5 landed (step 6's precondition): the plan's
       research: rendering
 - [ ] T131 the root Makefile's help lines for layout-check, layout-move and layout-restore still read STEP=trees only (layout-check: 'cutover and park added by 463 T118 and T120'): name STEP=cutover and STEP=park, built by 463 T118-T120 (rust/gate/crates/task/src/builder_tree/layout/park.rs), in the HELD Makefile (lines 775-787 on 2026-12-02)
       research: rendering
-- [ ] T135 [blocking] write migration.md's D4 lines, step 7's last missing precondition (463 T030 stopped on it, 2026-12-02; make layout-check STEP=trees 4 of 5, its one red): one line per tree - coordinator, b1 to b6, check, land, review, pages - naming .worktrees/<role>, the word cold, its expected cold-build minutes (<n> min) and its build cache's disk (<n> GB), each figure measured from the pool's build records and the trees' caches (a measurement, its numbers cited), or a GUESS label where none is measured; T030 waits on it
-      research: rendering
