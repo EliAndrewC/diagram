@@ -98,3 +98,66 @@ fn done_refs_git_could_not_read_are_said_never_read_as_none() {
         ("9001-T01", "abc", "m")
     );
 }
+
+/// The fixture's pool with its clone named by a path no git can start in (a NUL byte, refused at the start, as no fixture's git
+/// can be made to fail): each reader of the done refs.
+fn unreadable(
+    tag: &str,
+) -> (
+    l7r_shared::tempdir::TempDir,
+    crate::builder_tree::Pool,
+    crate::builder_tree::Env,
+) {
+    let (dir, root, e, _b1) = held(tag, "T01");
+    let mut p = crate::builder_tree::pool(&root).unwrap();
+    p.clone = std::path::PathBuf::from("/r155\0clone");
+    (dir, p, e)
+}
+
+/// What every reader says of the refs it could not read.
+const UNREAD: &str = "the done commits (refs/l7r/done/) could not be read in /r155";
+
+#[test]
+fn every_reader_of_unread_done_refs_says_so_never_none() {
+    // the readers 462 T650 made refuse or say a failed read, each reached (fix-up r155): none takes it as no done commit
+    let (dir, p, mut e) = unreadable("done-unread-readers");
+    let tasks = vec!["T01".to_owned()];
+    // the handout with no apply program: refused, no tree handed out
+    e.apply = Vec::new();
+    let waits = super::super::handout_waits(&p, &tasks, "9001", &e).unwrap();
+    assert!(
+        waits.starts_with(&format!(
+            "builder-tree: refused - no tree handed out: {UNREAD}"
+        )) && waits.ends_with(" - run it again\n")
+    );
+    // the handout with one: refused at the read, before any apply
+    let tree = dir.path().join("r155-tree");
+    std::fs::create_dir_all(&tree).unwrap();
+    let built =
+        super::super::build_on(&p, &tree, &tasks, "9001", "9001 T01", false, &e).unwrap_err();
+    assert!(built.starts_with(&format!(
+        "builder-tree: refused - no tree handed out: {UNREAD}"
+    )));
+    // make builder-trees' listing says it as its line
+    let listed = super::super::listed(&p, &e);
+    assert!(listed.starts_with(&format!("builder-trees: {UNREAD}")));
+}
+
+#[test]
+fn a_hand_in_and_the_staging_check_say_unread_done_refs() {
+    let why = || Err("the refs could not be read".to_owned());
+    let refused = super::super::found::dones_or_refused(why())
+        .map(|d| d.len())
+        .unwrap_err();
+    assert_eq!(
+        (refused.code, refused.stderr.as_str()),
+        (2, "builder-done: refused - the refs could not be read\n")
+    );
+    assert!(super::super::found::dones_or_refused(Ok(Vec::new()))
+        .unwrap()
+        .is_empty());
+    assert_eq!(
+        super::super::whole::off_staging_of(std::path::Path::new("/c"), why()),
+        "builder-done: the refs could not be read\n"
+    );
+}

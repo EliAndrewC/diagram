@@ -222,3 +222,21 @@ fn a_batch_no_line_names_carries_as_before() {
     assert_eq!(done.subjects(), "notes/two.txt\nnotes/one.txt");
     assert!(!done.said().0.contains("lane batch"));
 }
+
+/// 462 T650: done refs git could not read stop the landing with the reason, never read as no done commit to carry (a git given a
+/// path with a NUL byte fails to start, as no fixture's git can be made to).
+#[test]
+fn done_refs_git_could_not_read_stop_the_landing() {
+    let root = PathBuf::from("/r155\0root");
+    let land = super::super::Land::new_in(
+        &l7r_shared::env::Rooted::with(root, &[]),
+        Path::new("/r155-scripts"),
+    );
+    let said = land.carry_done(Path::new("specs/449-x"), &["T1".to_owned()]);
+    let why = said.unwrap_err();
+    assert!(
+        why.starts_with("land: the done commits (refs/l7r/done/) could not be read in /r155")
+            && why.contains("git did not start (")
+            && why.ends_with(") - run it again")
+    );
+}
