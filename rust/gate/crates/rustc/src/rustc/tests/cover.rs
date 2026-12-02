@@ -403,3 +403,65 @@ fn an_instrumented_binary_that_passed_coverage_clean_runs_no_test() {
         8
     );
 }
+
+/// A WORKSPACE COVERAGE BUILD HOLDS EVERY WIDE SLOT AT ITS OWN -j (feature 470 T48; 470 T45: the one holder past the wide slot's
+/// 2.0 GiB, 4.85-5.23 GiB at its peak at cargo's -j 22): a group of `L7R_COVER_WIDE_CRATES` crates or more holds both wide slots for
+/// its build, which runs at `-j L7R_COVER_JOBS`; a smaller group holds one and gets cargo's own -j; `0` turns either off.
+#[test]
+fn a_workspace_coverage_build_holds_every_wide_slot_at_its_own_jobs() {
+    use super::super::cover::{JOBS, WIDE_CRATES};
+    use super::slot::quick;
+    let (root, g, mid, low) = nested_crates();
+    let dir = super::scratch("rustc-cover-wide");
+    // the fake cargo notes, at the coverage build, which slots stand free (a look that waits a moment: a slot just let go may read
+    // held while another thread's child starts)
+    let body = format!(
+        "d=$(dirname \"$0\")\nif [ \"$2\" = --no-run ]; then for i in 0 1; do flock -w 1 \"{}/slot-$i\" true && echo \"free-$i\" >> \"$d/free\"; done; echo end >> \"$d/free\"; fi\nexit 0",
+        dir.display()
+    );
+    let with = |vars: &[(&str, &str)]| {
+        let root = root.to_path_buf();
+        let vars: Vec<(String, String)> = vars
+            .iter()
+            .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
+            .collect();
+        let slots = quick(&dir, 2);
+        world_with(&root, &body).map(move |w| super::World {
+            root: l7r_shared::env::Rooted::with(
+                &root,
+                &vars
+                    .iter()
+                    .map(|(k, v)| (k.as_str(), v.as_str()))
+                    .collect::<Vec<_>>(),
+            ),
+            slots,
+            ..w
+        })
+    };
+    let free = |world: &super::World| {
+        std::fs::read_to_string(world.target.join("free")).unwrap_or_default()
+    };
+    let build = |world: &super::World| {
+        calls(world)
+            .into_iter()
+            .find(|c| c.starts_with("test --no-run --lib"))
+            .unwrap_or_default()
+    };
+    // three crates at a threshold of three: both slots held, -j 10
+    let wide = with(&[(WIDE_CRATES, "3")]);
+    let _ = uncovered_each(&wide, &[&g, &mid, &low]);
+    assert_eq!(free(&wide), "end\n", "both wide slots held");
+    assert!(build(&wide).ends_with("-p g_low -j 10"), "{}", build(&wide));
+    let jobs = with(&[(WIDE_CRATES, "3"), (JOBS, "4")]);
+    let _ = uncovered_each(&jobs, &[&g, &mid, &low]);
+    assert!(build(&jobs).ends_with("-p g_low -j 4"), "{}", build(&jobs));
+    let no_jobs = with(&[(WIDE_CRATES, "3"), (JOBS, "0")]);
+    let _ = uncovered_each(&no_jobs, &[&g, &mid, &low]);
+    assert!(build(&no_jobs).ends_with("-p g_low"), "{}", build(&no_jobs));
+    // at the default threshold (ten) three crates are no workspace build: one slot held, cargo's own -j
+    for narrow in [with(&[]), with(&[(WIDE_CRATES, "0")])] {
+        let _ = uncovered_each(&narrow, &[&g, &mid, &low]);
+        assert_eq!(free(&narrow), "free-1\nend\n", "one slot held");
+        assert!(!build(&narrow).contains(" -j "), "{}", build(&narrow));
+    }
+}

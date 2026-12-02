@@ -50,3 +50,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T50 470 T45's holders.py (dev/measurements/2026-12-02/470-t45-holder-peaks/) made a measure subcommand (rust/gate/crates/measure/): each slot holder kind's memory added over its base, read ALONE / NO-WIDE / ANY, the OLS mean, the high samples by what ran, and --at FROM TO for a burst - T48's check reruns it, so it is a repeat analysis (470 T45)
       research: rendering
+- [ ] T51 The workspace coverage build's wall time at T48's -j 10 is unmeasured (rust/gate/crates/rustc/src/rustc/cover.rs JOBS, a GUESS): at -j 22 the 90 recorded cover-build lines of 10+ crates compiling 20+ ran median 80.2 s (22-309 s under load, l7r-events Phase lines to 2026-12-02T10:19Z); a controlled -j 22 rerun was not made because it is the 4.85-5.23 GiB hazard itself (4.5 + 5.23 + 1.42 = 11.2 GiB past the 9.3 kill even holding both slots). Read the lane gate's cover-build lines after T48 lands against that baseline, beside T48's holders.py rerun, and retune L7R_COVER_JOBS (470 T48)
+      research: rendering

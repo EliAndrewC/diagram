@@ -12,7 +12,8 @@
 //! (A slot just let go may read held for a moment more: a child another thread is starting holds a copy of the open file until its
 //! exec. A waiter's next look finds it free; seen 2026-11-26 in the slot's own tests under three builders' load.)
 //!
-//! NEVER A DEADLOCK, NEVER A REFUSAL: a call holds one slot and waits for no second; the cargo it starts carries `L7R_BUILD_SLOT_HELD`,
+//! NEVER A DEADLOCK, NEVER A REFUSAL: a call holds one slot and waits for no second (but a workspace coverage build, which takes
+//! every slot in one order, so no two callers each hold one the other waits for: `take_every`, 470 T48); the cargo it starts carries `L7R_BUILD_SLOT_HELD`,
 //! so a gate run inside it (a crate's tests that run the checks) takes none; and the slot is throughput, not correctness, so a
 //! directory that cannot be made, a `flock` that cannot start and a wait past the ceiling each let the call run without one, said on
 //! stderr. `L7R_BUILD_SLOTS=0` is no slot at all.
@@ -27,8 +28,11 @@
 //! four runs of `rust/gate/crates/reviews` waited 57.3, 18.2, 2.5 and 34.9 s for a slot for compiles of 2.3 to 4.0 s. Measured
 //! 2026-11-26 (`dev/measurements/2026-11-26/small-build-memory/results.md`): a test build that compiles ONE crate alone, its
 //! dependencies fresh, is 0.19-0.64 GiB anonymous after a body edit and 1.42 GiB at the most (every source of the largest crate),
-//! two rustc at once, where a slot's own kind of build is 2.0 GiB a tree and 12 rustc. The budget - 1.4 GiB of sessions and two
-//! wide builds at 2.0 against a 7 GiB margin (GUESS) - leaves 1.6: room for one such build, not two at the ceiling. So a build
+//! two rustc at once, where a slot's own kind of build is 2.0 GiB a tree and 12 rustc. The budget - restated on 470 T45's measured
+//! base (2026-12-01..02, `dev/measurements/2026-12-02/470-t45-holder-peaks/results.md`): 4.5 GiB under the bursts, not the 1.4 GiB
+//! of sessions first assumed, against memguard's kill at about 9.3 GiB, so 4.8 GiB of room; two wide builds at their measured
+//! p90s (1.18-1.90 GiB) leave about 1.0 - room for one such build after a body edit (0.64), not two, and at every holder's ceiling
+//! (2.0 + 2.0 + 1.42 = 5.4) the room is passed by 0.6, which T45 measured and left (the slot count stays). So a build
 //! the tool can tell is of that class before it starts (`kept/alone.rs`) takes a lane of its own, `L7R_BUILD_SLOTS_SMALL` wide
 //! (files `small-<i>` beside the `slot-<i>`), and never a place in the wide queue: it waits only behind another of its kind (and,
 //! since T425, below, takes a wide slot only where one is free). A lane, not a skip:
@@ -52,7 +56,11 @@
 //! the lane first and then the wide slots at each look (`take_or`), the lane's ceiling, notice and poll, no thread and no blocking
 //! lock - and takes whichever frees first. Its `slot-small` line says which: code 0 the lane, 2 a wide slot (`OVERFLOW`), 1 none;
 //! the readers book the line to no category, as before, and its wait is a `slot-wait` line like any other. A lane two wide was
-//! priced and left: 1.4 + 4.0 + 2 x 1.42 = 8.2 GiB of the 7 GiB margin.
+//! priced and left: 4.5 + 4.0 + 2 x 1.42 = 11.3 GiB against the 9.3 kill (restated on 470 T45's base; first priced at 8.2 of 7).
+//!
+//! THE WORKSPACE COVERAGE BUILD HOLDS EVERY WIDE SLOT (feature 470 T48, `cover.rs`): the one holder past a wide slot's 2.0 GiB,
+//! 4.85-5.23 GiB at cargo's -j 22 (470 T45), takes them all in order (`take_every`, `around_every`) and runs at a -j of its own,
+//! priced at 4.5 + 2.9 + 1.42 = 8.8 GiB with the small lane beside it.
 //!
 //! THE TARGET LOCK FIRST (feature 461 T253, `target_lock.rs`). A call whose tree's build directory another cargo of the tree holds -
 //! its pre-warm finishing a crate - held a wide slot with no thread running while its cargo waited (24 s of 63 in 461 T249's run A),
@@ -89,8 +97,9 @@ pub(super) const USE: &str = "slot-small";
 /// (peak 6.3 GiB only where a landing's gate made a third). One would also hold memory, and queue every tree behind every other;
 /// unmeasured. Retuned from `make task-time`'s `waiting on a build slot` minutes against the compile minutes beside them.
 const DEFAULT: usize = 2;
-/// THE LANE'S WIDTH (GUESS, a knob: `L7R_BUILD_SLOTS_SMALL`): one. The room beside two wide builds is 1.6 GiB (the module's words),
-/// a build of one crate alone 1.42 GiB at the most measured and 0.64 after a body edit: one at its ceiling fits, two do not (2.8).
+/// THE LANE'S WIDTH (GUESS, a knob: `L7R_BUILD_SLOTS_SMALL`): one. The room beside two wide builds at their p90s is about 1.0 GiB
+/// on 470 T45's measured base (the module's words), a build of one crate alone 1.42 GiB at the most measured and 0.64 after a body
+/// edit: one after a body edit fits, two do not.
 /// What would widen it: the wide slots' holders measured under 2.0 GiB each with the slot on, or a lane wait showing in `make
 /// task-time`.
 const SMALL_DEFAULT: usize = 1;
@@ -187,9 +196,16 @@ impl Slots {
     }
 }
 
-/// A slot held: its open file, whose `flock` lasts as long as it does.
+/// A slot held: its open file, whose `flock` lasts as long as it does - or every wide slot, a workspace coverage build's
+/// (`take_every`, feature 470 T48).
 pub(super) struct Hold {
-    _file: File,
+    _files: Vec<File>,
+}
+
+impl Hold {
+    fn of(file: File) -> Self {
+        Self { _files: vec![file] }
+    }
 }
 
 /// What a take came to: the slot, where one was taken, and how long the call waited, where it waited at all.
@@ -228,28 +244,35 @@ fn slot_file(slots: &Slots, i: usize) -> PathBuf {
 
 /// The first free slot, taken and signed with `who`; none where every one is held; an error where there are no slots to ask.
 fn first_free(slots: &Slots, who: &str) -> Result<Option<File>, String> {
-    std::fs::create_dir_all(&slots.dir)
-        .map_err(|e| format!("cannot make {}: {e}", slots.dir.display()))?;
     for i in 0..slots.count {
-        let path = slot_file(slots, i);
-        let file = std::fs::OpenOptions::new()
-            .read(true)
-            .write(true)
-            .create(true)
-            .truncate(false)
-            .open(&path)
-            .map_err(|e| format!("cannot open {}: {e}", path.display()))?;
-        match try_lock(&slots.flock, &file) {
-            Try::Got => {
-                let _ = file.set_len(0);
-                let _ = (&file).write_all(who.as_bytes());
-                return Ok(Some(file));
-            }
-            Try::Busy => {}
-            Try::Broken(reason) => return Err(reason),
+        if let Some(file) = lock_at(slots, i, who)? {
+            return Ok(Some(file));
         }
     }
     Ok(None)
+}
+
+/// Slot `i`, taken and signed with `who` where it is free; none where it is held; an error where there are no slots to ask.
+fn lock_at(slots: &Slots, i: usize, who: &str) -> Result<Option<File>, String> {
+    std::fs::create_dir_all(&slots.dir)
+        .map_err(|e| format!("cannot make {}: {e}", slots.dir.display()))?;
+    let path = slot_file(slots, i);
+    let file = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(&path)
+        .map_err(|e| format!("cannot open {}: {e}", path.display()))?;
+    match try_lock(&slots.flock, &file) {
+        Try::Got => {
+            let _ = file.set_len(0);
+            let _ = (&file).write_all(who.as_bytes());
+            Ok(Some(file))
+        }
+        Try::Busy => Ok(None),
+        Try::Broken(reason) => Err(reason),
+    }
 }
 
 /// Who signed each slot, for a waiter's line.
@@ -282,10 +305,7 @@ pub(super) fn spare(slots: &Slots) -> bool {
 /// A slot where one is free at this instant, never a wait (feature 451 T316, the pre-warm's take): none where every
 /// one is held or there is none to ask.
 pub(super) fn free_now(slots: &Slots, who: &str) -> Option<Hold> {
-    first_free(slots, who)
-        .ok()
-        .flatten()
-        .map(|file| Hold { _file: file })
+    first_free(slots, who).ok().flatten().map(Hold::of)
 }
 
 /// Take a slot for `who`, waiting while every one is held (said through `say` each `notice`); without one where there are none to
@@ -337,7 +357,7 @@ pub(super) fn take_or(
         };
         if let Some((file, wide)) = got {
             let taken = Taken {
-                hold: Some(Hold { _file: file }),
+                hold: Some(Hold::of(file)),
                 waited: waited.map(|_| so_far),
             };
             return (taken, wide);
@@ -365,6 +385,72 @@ pub(super) fn take_or(
     }
 }
 
+/// EVERY SLOT, IN ORDER (feature 470 T48): slot 0, then slot 1 and on, each waited for while those before it are held, all signed
+/// with `who` - the take of a workspace coverage build (`around_every`). Takers of every slot take them in one order and a one-slot
+/// call never waits holding one, so no two calls ever hold one each and wait on the other's: the module's "never a deadlock" holds.
+/// One wait over them all, by the set's knobs; past the ceiling, or where a slot cannot be asked, the call runs with what it holds,
+/// said - a throughput rule, as every slot is, never a refusal.
+pub(super) fn take_every(slots: &Slots, who: &str, say: &mut dyn FnMut(&str)) -> Taken {
+    let mut files = Vec::new();
+    let mut waited = None;
+    let began = slots.clock.now();
+    let mut next = slots.notice;
+    let held = |files: Vec<File>| (!files.is_empty()).then_some(Hold { _files: files });
+    for i in 0..slots.count {
+        loop {
+            let so_far = slots.clock.now().saturating_sub(began);
+            match lock_at(slots, i, who) {
+                Ok(Some(file)) => {
+                    files.push(file);
+                    break;
+                }
+                Ok(None) => {}
+                Err(reason) => {
+                    say(&format!(
+                        "rust-checks: no build slot to take ({reason}) - this cargo call runs holding {} of the {} (feature 470 T48)\n",
+                        files.len(),
+                        slots.count
+                    ));
+                    return Taken {
+                        hold: held(files),
+                        waited,
+                    };
+                }
+            }
+            waited = Some(so_far);
+            if so_far >= slots.ceiling {
+                say(&format!(
+                    "rust-checks: waited {} s for every build slot, the ceiling ({CEILING} seconds) - this cargo call runs holding {} of the {}; held by: {}\n",
+                    so_far.as_secs(),
+                    files.len(),
+                    slots.count,
+                    holders(slots)
+                ));
+                return Taken {
+                    hold: held(files),
+                    waited,
+                };
+            }
+            if so_far >= next {
+                say(&format!(
+                    "rust-checks: waiting for every build slot, {} s so far, {} of the {} held - a workspace coverage build holds them all (feature 470 T48); held by: {}\n",
+                    so_far.as_secs(),
+                    files.len(),
+                    slots.count,
+                    holders(slots)
+                ));
+                next += slots.notice;
+            }
+            slots.clock.sleep(slots.poll);
+        }
+    }
+    let waited = waited.map(|_| slots.clock.now().saturating_sub(began));
+    Taken {
+        hold: held(files),
+        waited,
+    }
+}
+
 /// A slot around the cargo call `args` that `env` is about to start: taken (its wait, where there was one, written as a `slot-wait`
 /// `Phase` line and said on stderr), and the holder's mark put in `env` so nothing under the call takes a second. The slot is held
 /// until what this returns is dropped.
@@ -374,7 +460,24 @@ pub(super) fn around(
     env: &mut BTreeMap<String, String>,
 ) -> Option<Hold> {
     target_first(world, args, env);
-    around_of(world, &world.slots, None, args, env).0
+    around_of(world, args, env, &mut |who, say| {
+        take_or(&world.slots, None, who, say)
+    })
+    .0
+}
+
+/// `around` with EVERY wide slot (`take_every`, feature 470 T48): a workspace coverage build's, 4.85-5.23 GiB at cargo's -j 22
+/// where a wide slot is budgeted 2.0 (470 T45).
+pub(super) fn around_every(
+    world: &World,
+    args: &[String],
+    env: &mut BTreeMap<String, String>,
+) -> Option<Hold> {
+    target_first(world, args, env);
+    around_of(world, args, env, &mut |who, say| {
+        (take_every(&world.slots, who, say), false)
+    })
+    .0
 }
 
 /// The tree's target lock waited out before any slot is asked (feature 461 T253, `target_lock.rs`): a cargo that would block on its
@@ -404,7 +507,9 @@ pub(super) fn around_small(
     target_first(world, args, env);
     let began = SystemTime::now();
     let wide = (world.slots.count > 0).then_some(&world.slots);
-    let (hold, overflowed) = around_of(world, &world.small, wide, args, env);
+    let (hold, overflowed) = around_of(world, args, env, &mut |who, say| {
+        take_or(&world.small, wide, who, say)
+    });
     let code = match (&hold, overflowed) {
         (None, _) => 1,
         (Some(_), true) => OVERFLOW,
@@ -414,12 +519,14 @@ pub(super) fn around_small(
     hold
 }
 
+/// The taking of `around_of`: given the holder's signature and where to say a wait, the take and whether it overflowed.
+type Taker<'a> = dyn FnMut(&str, &mut dyn FnMut(&str)) -> (Taken, bool) + 'a;
+
 fn around_of(
     world: &World,
-    slots: &Slots,
-    also: Option<&Slots>,
     args: &[String],
     env: &mut BTreeMap<String, String>,
+    take: &mut Taker<'_>,
 ) -> (Option<Hold>, bool) {
     let began = SystemTime::now();
     let tree = world.root.file_name().unwrap_or_default().to_string_lossy();
@@ -430,7 +537,7 @@ fn around_of(
         world.make,
         what.join(" ")
     );
-    let (taken, overflowed) = take_or(slots, also, &who, &mut |line| eprint!("{line}"));
+    let (taken, overflowed) = take(&who, &mut |line| eprint!("{line}"));
     if taken.waited.is_some() {
         let none: [&Path; 0] = [];
         let code = i32::from(taken.hold.is_none());

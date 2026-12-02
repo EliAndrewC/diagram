@@ -115,6 +115,33 @@ pub(super) fn cover_dir(world: &World, manifest: &Path) -> PathBuf {
         .unwrap_or_else(|| world.target.join(format!("cover-{name}")))
 }
 
+/// THE WORKSPACE COVERAGE BUILD'S WEIGHT (feature 470 T48; measured by 470 T45, 2026-12-01..02, `dev/measurements/2026-12-02/
+/// 470-t45-holder-peaks/results.md`): a group of ten or more crates - the lane gate's 29-30, a coverage-repair builder's - is the one
+/// slot holder past a wide slot's 2.0 GiB, adding 3.3-4.7 GiB at the median and 4.85-5.23 at its peak at cargo's default -j 22
+/// (18-20 rustc, 0.24-0.29 GiB each), live in 7 of the 8 samples at or past memguard's 9.3 GiB; every other wide kind's p90 is
+/// 1.18-1.90 GiB and a group of 1-9 crates peaked at 1.86. So such a group holds EVERY wide slot for its build (`slot::around_every`)
+/// and runs at `-j` [`JOBS`]: priced at the 4.5 GiB base under the bursts + 10 rustc at 0.29 (2.9) + the small lane's 1.42 = 8.8 GiB.
+/// Declined there: both slots at -j 22 (11.2 GiB), -j 6 in one slot (10.3 at maxima). `0` is off for either knob.
+///
+/// THE THRESHOLD (GUESS, a knob: `L7R_COVER_WIDE_CRATES`): ten. The measured groups split at it - 1-9 crates under 2.0 GiB, the
+/// workspace's 29-30 over it, nothing between measured; ten is the task's line.
+pub(super) const WIDE_CRATES: &str = "L7R_COVER_WIDE_CRATES";
+const WIDE_CRATES_DEFAULT: usize = 10;
+/// THE JOBS (GUESS, a knob: `L7R_COVER_JOBS`): ten rustc at once, 2.9 GiB at the measured 0.29 a rustc. What it costs the build's
+/// wall time is unmeasured: at -j 22 the workspace builds took 22-309 s, median about 145 (470 T45); the lane gate's `cover-build`
+/// lines after this lands are the measure, and `L7R_COVER_JOBS=0` gives cargo's own -j back.
+pub(super) const JOBS: &str = "L7R_COVER_JOBS";
+const JOBS_DEFAULT: usize = 10;
+
+/// A count knob of the run's environment: its default where unset or no number.
+fn knob(world: &World, name: &str, default: usize) -> usize {
+    world
+        .root
+        .opt(name)
+        .and_then(|v| v.trim().parse().ok())
+        .unwrap_or(default)
+}
+
 /// A step's time, on the line the logs read.
 fn took(step: &str, began: Instant) -> String {
     format!(
@@ -177,10 +204,21 @@ fn build(
     for name in group.iter().filter_map(|m| package_name(m)) {
         args.extend(["-p".to_owned(), name]);
     }
+    let at_least = knob(world, WIDE_CRATES, WIDE_CRATES_DEFAULT);
+    let workspace = at_least > 0 && group.len() >= at_least;
+    let jobs = knob(world, JOBS, JOBS_DEFAULT);
+    if workspace && jobs > 0 {
+        args.extend(["-j".to_owned(), jobs.to_string()]);
+    }
     // the coverage build is the compile the build slot was made for (feature 451 T284, `slot.rs`): taken before the phase's clock
-    // starts, so a wait is its own line, and let go before a failed group is asked again a crate at a time
+    // starts, so a wait is its own line, and let go before a failed group is asked again a crate at a time; a workspace's holds
+    // every wide slot (470 T48, above)
     let mut env = env.clone();
-    let slot = super::slot::around(world, &args, &mut env);
+    let slot = if workspace {
+        super::slot::around_every(world, &args, &mut env)
+    } else {
+        super::slot::around(world, &args, &mut env)
+    };
     let at = std::time::SystemTime::now();
     let mut ask = || run_in(Some(&world.root), &world.cargo, &args, &env);
     let mut built = ask();

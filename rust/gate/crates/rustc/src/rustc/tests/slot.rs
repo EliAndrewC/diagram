@@ -14,7 +14,9 @@ use super::runlock::Stepped;
 use super::{calls, two_crates, world_with, World};
 use crate::checks::scratch;
 use crate::rustc::runlock::{Clock, Wall};
-use crate::rustc::slot::{around, around_small, take, Slots, CEILING, COUNT, DIR, MARK, STEP};
+use crate::rustc::slot::{
+    around, around_small, take, take_every, Slots, CEILING, COUNT, DIR, MARK, STEP,
+};
 use crate::rustc::{cargo, cargo_in, check, stepped, Told};
 
 pub(super) fn quiet(_: &str) {}
@@ -449,4 +451,67 @@ fn a_test_run_holds_no_build_slot_while_its_binaries_run() {
     assert_eq!(check(&world, "test", &a, false).code, 0);
     let unbuilt = seen();
     assert_eq!(unbuilt, ["run held"]);
+}
+
+/// EVERY SLOT, IN ORDER (feature 470 T48, a workspace coverage build's take): with slot 1 held it takes slot 0 and waits for slot 1
+/// holding it - so a one-slot call meanwhile finds none free, and two such takers never hold one each - and holds both once the
+/// other holder lets go; past the ceiling it runs with what it holds, said.
+#[test]
+fn a_take_of_every_slot_waits_for_each_in_order_and_holds_them_all() {
+    let dir = scratch("slot-every");
+    let slots = quick(&dir, 2);
+    // the other holder on slot 1, slot 0 free
+    let zero = take(&slots, "zero\n", &mut quiet);
+    let first = take(&slots, "one\n", &mut quiet);
+    assert!(first.hold.is_some());
+    drop(zero);
+    let (patient, waiting) = telling(&dir, 2);
+    let (tell, told) = channel();
+    std::thread::scope(|s| {
+        s.spawn(|| {
+            let _ = tell.send(take_every(&patient, "wide\n", &mut quiet));
+        });
+        // until it has signed slot 0 (a slot just let go may read held a moment, so its first looks may be at slot 0)
+        while std::fs::read_to_string(dir.join("slot-0")).unwrap_or_default() != "wide\n" {
+            waiting.recv_timeout(Duration::from_secs(30)).unwrap();
+        }
+        waiting.recv_timeout(Duration::from_secs(30)).unwrap();
+        assert!(told.try_recv().is_err(), "it waits while one is held");
+        // the other slot is the wide taker's already: a one-slot call finds none
+        let squeezed = Slots {
+            ceiling: Duration::ZERO,
+            ..quick(&dir, 2)
+        };
+        assert!(take(&squeezed, "two\n", &mut quiet).hold.is_none());
+        drop(first);
+        let every = told.recv_timeout(Duration::from_secs(30)).unwrap();
+        assert!(every.hold.is_some() && every.waited.is_some());
+        let signed: Vec<String> = (0..2)
+            .map(|i| std::fs::read_to_string(dir.join(format!("slot-{i}"))).unwrap())
+            .collect();
+        assert_eq!(signed, ["wide\n", "wide\n"]);
+        assert!(
+            take(&squeezed, "three\n", &mut quiet).hold.is_none(),
+            "both held"
+        );
+        drop(every);
+    });
+    // past the ceiling with one held elsewhere: it runs holding the one it took, said; no slots at all, nothing
+    let zero = take(&slots, "zero\n", &mut quiet);
+    let other = take(&slots, "other\n", &mut quiet);
+    drop(zero);
+    let short = Slots {
+        ceiling: Duration::from_secs(1),
+        ..quick(&dir, 2)
+    };
+    let mut said = Vec::new();
+    let part = take_every(&short, "wide\n", &mut |l| said.push(l.to_owned()));
+    assert!(part.hold.is_some() && part.waited.is_some());
+    assert!(
+        said.iter().any(|l| l.contains("runs holding 1 of the 2")),
+        "{said:?}"
+    );
+    drop((other, part));
+    let none = take_every(&Slots::off(), "wide\n", &mut quiet);
+    assert!(none.hold.is_none() && none.waited.is_none());
 }
