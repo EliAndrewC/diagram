@@ -232,6 +232,9 @@
 - [x] T80 468 T79's fix of rust/gate/crates/rustc alive.rs:58 only widens its timing margin (100 ms to 5 s) and leaves the race: remove it (wait on the event the test means, not a clock), as T79 did for ceiling.rs, cover.rs, drain.rs and under_load.rs
       research: rendering
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+- [x] T81 the lane's runner still wakes the coordinator for a red batch's fix-up brief (with its head start), and its runner-started tier-cycle agent is unmeasured live (468 T78's gap): T78 built the tier-cycle dispatch behind the lane-dispatch knob, default session; to do - one batch's trial at make tiers SET=lane-dispatch=runner, reading whether make ledger-owed SUBJECT= finds the headless agent's spec-fidelity dispatch in its own transcript and whether any hook beyond clone-sync's prompt and pool-idle's Stop (coordinator_hooks, builder_brief_hooks, agent guards) reads an L7R_LANE_AGENT session as the coordinator; then the fix-up's builder brief from the runner (runner/run/fixup.rs owed, a headless builder on a pool tree, its report read by no session); rust/gate/crates/lane/src/dispatch.rs, rust/guard/shared/src/lane_wake/agent.rs
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
 - [x] T82 [blocking] carry lane-100's fix-up r150 (bf072f65f5, refs/l7r/done/468-T79) onto staging and finish it: lane-100 superseded mid-run (2026-12-02), nothing tested; make carry conflicted in rust/gate/crates/rustc tests (468 T79's load fixes on staging - keep staging's side); r150 mended f150, f151, f152 (narrowed T78's line, the fix-up brief left to T81) and rust/gate's two clippy errors in the task crate; not run: lint over the other 32 crates, coverage; run all to green
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-716): develop 2ed76534f9 fast-forwarded onto main, its checks green
@@ -247,3 +250,6 @@
 - [x] T86 [blocking] Carry lane-110's fix-up r158 (21eb81e731, kept at refs/l7r/fixup-ended/lane-110, dropped when a run of the batch held its base out) onto staging: its standing.rs line-200 coverage helper and test; its BINARY change is superseded by 467 T58 (8865fd3fc7, on develop), so keep T58's pattern and drop r158's duplicate f159 test lines
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-772): develop 4e997ac53c fast-forwarded onto main, its checks green
+- [x] T88 set_down_hooks' test the_status_probe_says_each_builder_working_or_stalled fails on this host (stalls.rs:676, 'no Stop list kept yet' for 'no clone'): its cwd-/ input still resolves a clone, Session::from_input reading the real process environment and ~/.claude/sessions (the develop layout's coordinator tree), not the test's thread-local env; failed alone in /diagram/.worktrees/b3 at 754dc45abc, 2026-12-02 - give status's session a seam or the test a CLONE_SESSIONS_DIR; rust/guard/shared/src/guards/set_down_hooks/tests/stalls.rs, rust/guard/shared/src/session.rs
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
