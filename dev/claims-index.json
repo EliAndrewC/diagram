@@ -1,13 +1,6 @@
 {
  "docs/building-programs.md::Country shrine (a village district's shrine)#Bishamon tigers": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "Bishamon tigers - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing: tigers at a Bishamon shrine - attested at named Bishamon temples, a village shrine's a guess",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "51f66038f61ecae7",
@@ -15,22 +8,15 @@
   "date": "2026-11-24",
   "note": "carried at its last recorded verdict (as the page records it) under the arbiter's accept",
   "pages": {
-   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "4be0c2e319683333"
+   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "3ba6fad4260f9553"
   },
-  "research": "7c7d2c44acad1a45",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "research": "86cc11eea19d7b67",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#a hill shrine's village keeps its burial ground apart": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "a hill shrine's village keeps its burial ground apart - where-a-village-buries-its-dead-its-own-ground-the-temple-yard-the-fields-or-the-home-plot.drawing: a village whose shrine stands on a hill takes a ground apart; no source says so outright. On a sheet on no map, a hall at the top of its slope or on a rise (knob 8's grounds) is a shrine on a hill and draws its ground apart, not rolled - which grounds count as a hill a GUESS, the record saying only 'on a hill' (449 T285)",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "943ba3bfff1a1545",
@@ -41,19 +27,12 @@
    "0236-where-a-village-buries-its-dead-its-own-ground-the-temple-yard-the-fields-or-the-home-plot.drawing.html": "f0ce7ea86365edda"
   },
   "research": "2f2c99f3c8a5eac3",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#a village shrine's office dated": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "a village shrine's office dated - village-shrines-where-they-stand-and-how-big-their-grounds-are: Rokusha's office of 30 tsubo, a village shrine from 1872",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "a33e40f2feef0191",
@@ -64,19 +43,12 @@
    "0215-village-shrines-where-they-stand-and-how-big-their-grounds-are.html": "0584c762fce56b9b"
   },
   "research": "9f116c43ca47a3c7",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#approach width about 10 ft": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "approach width about 10 ft - GUESS: about 10 ft; the record measures only a great shrine's ~23 ft approach (0220)",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "8cdb7834911c9379",
@@ -85,19 +57,12 @@
   "note": "carried at its last recorded verdict (the only measured width is Nagao's ~23 ft; nothing measures a village approach) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#arch count": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "arch count - DEVIATION shrine-gateways-and-the-approach-to-the-hall-torii-sando",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "ce538368e134ee50",
@@ -108,19 +73,12 @@
    "0220-shrine-gateways-and-the-approach-to-the-hall-torii-sando.html": "642d0145b0a9b4c3"
   },
   "research": "328d2761f7ca3db3",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#arch count off a map": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "arch count off a map - shrine-gateways-and-the-approach-to-the-hall-torii-sando.drawing: a sheet on no map rolls one, three or seven at the village's 60/30/10 from the plan's seed, the count's roll by tier a knob; the one country-shrine sheet, Hoshigaoka, stands on a map (2026-11-22)",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "a13d7f2e341324f2",
@@ -131,19 +89,12 @@
    "0220-shrine-gateways-and-the-approach-to-the-hall-torii-sando.drawing.html": "deab3886ec9c5e8f"
   },
   "research": "432f9b73c97ed0b4",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#arch pitch": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "arch pitch - shrine-gateways-and-the-approach-to-the-hall-torii-sando.drawing: 12 ft",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "a1f7e30b204da2da",
@@ -154,19 +105,12 @@
    "0220-shrine-gateways-and-the-approach-to-the-hall-torii-sando.drawing.html": "deab3886ec9c5e8f"
   },
   "research": "432f9b73c97ed0b4",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#basin at the innermost arch": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "basin at the innermost arch - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing: the basin stands beside the approach at the innermost torii; the check holds it beside the approach and off every arch, and the procedure sets it by the innermost",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "75e79306b6d72a25",
@@ -174,22 +118,15 @@
   "date": "2026-11-24",
   "note": "carried at its last recorded verdict (beside the approach at the innermost torii, as the drawing page sets it) under the arbiter's accept",
   "pages": {
-   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "4be0c2e319683333"
+   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "3ba6fad4260f9553"
   },
-  "research": "7c7d2c44acad1a45",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "research": "86cc11eea19d7b67",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#basin beside the approach": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "basin beside the approach - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai: plain stone basin, never on the way or under an arch; a parish's basin attested before 1868 (Nagao 1828; the page does not call Nagao a village shrine), the one pre-1868 pavilion Yakyu Inari's (1836)",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "e65917703074340e",
@@ -200,19 +137,12 @@
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.html": "ff6b4a286ea09930"
   },
   "research": "4c10f681698402b0",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#basin drawn with no roof": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "basin drawn with no roof - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing: neither the open basin nor the roofed one is attested at a village shrine before 1868, so its roof is a guess",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "98e87aa7d39c6e18",
@@ -220,22 +150,15 @@
   "date": "2026-11-24",
   "note": "carried at its last recorded verdict (as the page records it) under the arbiter's accept",
   "pages": {
-   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "4be0c2e319683333"
+   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "3ba6fad4260f9553"
   },
-  "research": "7c7d2c44acad1a45",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "research": "86cc11eea19d7b67",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#basin plan size about 3 ft square": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "basin plan size about 3 ft square - GUESS: no basin's size was found (the program table's basin row)",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "714e42152e93878e",
@@ -244,19 +167,12 @@
   "note": "carried at its last recorded verdict (no basin is sized in the cited material) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#bell tower band 6-16 by 6-16 ft": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "bell tower band 6-16 by 6-16 ft - GUESS: searched, the record silent (feature 417 T36 pass P4, 2026-10-25); no account says whether a village shrine kept by a monk had its bell",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "7961914a7c17294a",
@@ -265,19 +181,12 @@
   "note": "carried at its last recorded verdict (the record is silent on a village bell and on its size) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#bell tower knob": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "bell tower knob - GUESS inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing: absent by default",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "1a68b54e9fd677ed",
@@ -285,22 +194,15 @@
   "date": "2026-11-24",
   "note": "carried at its last recorded verdict (a knob, absent by default, as the drawing page sets it) under the arbiter's accept",
   "pages": {
-   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "4be0c2e319683333"
+   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "3ba6fad4260f9553"
   },
-  "research": "7c7d2c44acad1a45",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "research": "86cc11eea19d7b67",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#building size anchors": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "building size anchors - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai, village-shrines-where-they-stand-and-how-big-their-grounds-are, the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri: sanctuary 1 or 3 ken (one bay ~6 ft square measured; Hie's 2 bays about 12 x 6 ft), worship hall from about 18 ft (Hie about 18 x 12, Rokusha 9 tsubo) to about 35 ft (the band about 18-35 by 12-35 ft), one-roof 200-330 sq m",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "8305e25f5472a4dc",
@@ -313,19 +215,12 @@
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.html": "ff6b4a286ea09930"
   },
   "research": "3afc966ff8f012ab",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#burial ground apart drawn off the sheet": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "burial ground apart drawn off the sheet - where-a-village-buries-its-dead-its-own-ground-the-temple-yard-the-fields-or-the-home-plot.drawing: a ground apart lies downstream, beyond the last houses, so a sheet framed on the precinct draws none",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "7a0af8bdac3f4049",
@@ -336,19 +231,12 @@
    "0236-where-a-village-buries-its-dead-its-own-ground-the-temple-yard-the-fields-or-the-home-plot.drawing.html": "f0ce7ea86365edda"
   },
   "research": "2f2c99f3c8a5eac3",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#burial ground beside the precinct": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "burial ground beside the precinct - shrines-temples-and-graves-in-each-size-of-settlement.drawing: in the shrine's yard or apart from it, a knob rolled from the seed where neither a map nor a hill site settles it (the hill site per 0236's drawing page)",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "958c3c38e816a9c0",
@@ -359,19 +247,12 @@
    "0226-shrines-temples-and-graves-in-each-size-of-settlement.drawing.html": "57917dbe10aef8d5"
   },
   "research": "66dcc8ae512a5c22",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#burial ground off a map": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "burial ground off a map - shrines-temples-and-graves-in-each-size-of-settlement.drawing: rolls in the yard or apart, save on a hill (the hill shrine's claim, 0236)",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "fa543396b5fbf882",
@@ -382,19 +263,12 @@
    "0226-shrines-temples-and-graves-in-each-size-of-settlement.drawing.html": "57917dbe10aef8d5"
   },
   "research": "66dcc8ae512a5c22",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#burial ground placed outside the grove": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "burial ground placed outside the grove - GUESS: searched, the record silent (feature 417 T36 pass P4, 2026-10-25) - 0226 allows the ground in the shrine's yard or apart from it; the burial ground lies outside the grove",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "5026821ba009649e",
@@ -403,19 +277,12 @@
   "note": "carried at its last recorded verdict (no cited block places the yard ground against the grove) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#burial ground rolled at even odds": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "burial ground rolled at even odds - where-a-village-buries-its-dead-its-own-ground-the-temple-yard-the-fields-or-the-home-plot.drawing: on no map and on no hill, yard or apart rolled with equal weights; both forms are recorded, not how many villages took each",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "5612f619ce867554",
@@ -426,8 +293,8 @@
    "0236-where-a-village-buries-its-dead-its-own-ground-the-temple-yard-the-fields-or-the-home-plot.drawing.html": "f0ce7ea86365edda"
   },
   "research": "2f2c99f3c8a5eac3",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#dedication knob": {
@@ -439,18 +306,12 @@
   "note": "Inari is the default unless a plan says otherwise, as knob 3 says. No finding in the bundle says which dedication was ordinary for a village shrine. 0222's drawing page records the Inari default only as what \"this project takes as the ordinary dedication\", with no source, so UNRESEARCHED is the right label. Dropping the GM's credit fits what the cited material holds.",
   "pages": {},
   "research": "",
-  "section": "ab21262557357806",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#donated stonework": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "donated stonework - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai: guardian figures, lanterns, strength stones as gifts a parish gave its shrine",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "a53b4c7eceb52f1f",
@@ -461,19 +322,12 @@
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.html": "ff6b4a286ea09930"
   },
   "research": "4c10f681698402b0",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#donated stonework none at average": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "donated stonework none at average - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing: on the wealth knob, none drawn at average; no count of village shrines keeping them",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "07b512436918c584",
@@ -481,22 +335,15 @@
   "date": "2026-11-24",
   "note": "carried at its last recorded verdict (as the page records it) under the arbiter's accept",
   "pages": {
-   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "4be0c2e319683333"
+   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "3ba6fad4260f9553"
   },
-  "research": "7c7d2c44acad1a45",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "research": "86cc11eea19d7b67",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#dwelling band 34-60 by 18-38 ft": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "dwelling band 34-60 by 18-38 ft - GUESS the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.drawing: the band round the map's 46 x 28 ft farmhouse, the size the page records as a guess; no village parish temple's kuri measured, the one small kuri found (a Koshin hall) about 12 x 15 ft",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "b99535660015b56d",
@@ -507,19 +354,12 @@
    "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.drawing.html": "525956dbcdd62ed8"
   },
   "research": "e8e28d68ac15f9c6",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#dwelling entry not a genkan": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "dwelling entry not a genkan - the-formal-entrance-and-a-guests-arrival-genkan: in the Edo period a genkan was an entrance with a shikidai, kept for the head of the house and honored guests, so the dwelling's plain earth-floored entry vestibule is drawn as part of the monk's rooms it enters, never tagged genkan (449 T287); Hoshigaoka's sheet tags its vestibule inside the south door the monk's rooms",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "aaae91175bcb44f4",
@@ -530,19 +370,12 @@
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "17fc301f61dfc5af"
   },
   "research": "04a348a3fa4d7b9e",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#dwelling kitchen floor": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "dwelling kitchen floor - the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.drawing: the dwelling's kitchen end is drawn as an earth floor (doma), accurate - a minka joined a floored part and an earth-floored part, and Kaie-ji's kuri has a wide earth floor beside its matted rooms; the floored part is the monk's rooms. The kamado on the doma is a carry-over from the town row-houses (nagaya), where it stood on the doma as a rule, and its place in the doma is not recorded. 0107's board-floored kitchen with a small doma is a samurai house's daidokoro, which does not bear on a farmhouse-form kuri (449 T287); Hoshigaoka's sheet stipples the kitchen end as earth floor with the kamado in its middle",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "782b03d0d56ca261",
@@ -553,19 +386,12 @@
    "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.drawing.html": "525956dbcdd62ed8"
   },
   "research": "e8e28d68ac15f9c6",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#dwelling privy": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "dwelling privy - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing: the dwelling end's privy, behind with the dwelling; no page names one at a village shrine",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "cfae5dc6b9295416",
@@ -573,22 +399,15 @@
   "date": "2026-11-24",
   "note": "carried at its last recorded verdict (as the page records it) under the arbiter's accept",
   "pages": {
-   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "4be0c2e319683333"
+   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "3ba6fad4260f9553"
   },
-  "research": "7c7d2c44acad1a45",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "research": "86cc11eea19d7b67",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#farmers' stage knob": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "farmers' stage knob - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai: absent or present, regional: 1,777 stages nationwide (lost, noh and puppet stages included), over 200 in each of three prefectures",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "16e40c602286feb2",
@@ -599,19 +418,12 @@
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.html": "ff6b4a286ea09930"
   },
   "research": "4c10f681698402b0",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#fire-water": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "fire-water - fire-and-the-fireproof-storehouses-dozo.drawing: each tub beside a door of the hall and dwelling, the kitchen's two one either side of its yard door, or side by side where one side is taken (feature 372 wave 106)",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "4a7b249ba68cfe3a",
@@ -622,19 +434,12 @@
    "0100-fire-and-the-fireproof-storehouses-dozo.drawing.html": "0d235f26a98929bc"
   },
   "research": "9fd73eb86394c59a",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#fire-water tub size about 2.5 ft across": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "fire-water tub size about 2.5 ft across - GUESS: no page sizes a fire-water tub",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "9a9e4e1537c897b6",
@@ -643,19 +448,12 @@
   "note": "carried at its last recorded verdict (0100's drawing page records 2.5 ft as a GUESS) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#fire-water tubs at a village shrine": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "fire-water tubs at a village shrine - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing: no page names tubs at a village shrine; drawn as at the magistracy",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "c8f3a799eda00d83",
@@ -663,11 +461,11 @@
   "date": "2026-11-24",
   "note": "carried at its last recorded verdict (as the page records it) under the arbiter's accept",
   "pages": {
-   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "4be0c2e319683333"
+   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "3ba6fad4260f9553"
   },
-  "research": "7c7d2c44acad1a45",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "research": "86cc11eea19d7b67",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#grove and burial side knob": {
@@ -680,18 +478,12 @@
   "pages": {},
   "research": "",
   "rests": [],
-  "section": "ab21262557357806",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#grove form knob": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "grove form knob - shrine-woods-and-fences-chinju-no-mori-tamagaki: candidates by the ground, rolled with equal weights, foot field line or ragged",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "3d85c5bbd3ba6a9e",
@@ -702,19 +494,12 @@
    "0223-shrine-woods-and-fences-chinju-no-mori-tamagaki.html": "81663f30960fa262"
   },
   "research": "3377b10b4014ee4c",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#hall at one end of the one roof": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "hall at one end of the one roof - the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.drawing: under one roof the hall is one end of the building and the dwelling the other (\"the monk's dwelling is one end of the worship hall's own building\"); Hoshigaoka's hall at the east end on the approach, the monk's rooms and the kitchen west of it; `hall_at_an_end` holds it",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "6f61c9904546c659",
@@ -725,19 +510,12 @@
    "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.drawing.html": "525956dbcdd62ed8"
   },
   "research": "e8e28d68ac15f9c6",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#hall largest and monk's home": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "hall largest and monk's home - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai, the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri: under one roof the hall-and-dwelling building the largest; under two buildings the hall larger than its sanctuary, the farmhouse-class dwelling possibly larger than the hall (the hall alone farmhouse-sized or smaller)",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "2a13d2d1afbfed62",
@@ -749,8 +527,8 @@
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.html": "ff6b4a286ea09930"
   },
   "research": "63955bceaa50bbb8",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#hall-and-dwelling form knob": {
@@ -773,13 +551,6 @@
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#innermost arch one pitch off the hall": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "innermost arch one pitch off the hall - shrine-gateways-and-the-approach-to-the-hall-torii-sando.drawing: the innermost arch 12 ft off the hall's face",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "be15457260f172bf",
@@ -790,19 +561,12 @@
    "0220-shrine-gateways-and-the-approach-to-the-hall-torii-sando.drawing.html": "deab3886ec9c5e8f"
   },
   "research": "432f9b73c97ed0b4",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#kitchen garden by the sun": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "kitchen garden by the sun - vegetable-gardens-at-a-samurai-residence-saien.drawing: near the dwelling where it gets six hours; the keeper's plot's place and size are its guess, the six-hour reading 0038 drawing's guess",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "51afbec8aa7d9cd0",
@@ -813,19 +577,12 @@
    "0109-vegetable-gardens-at-a-samurai-residence-saien.drawing.html": "ca73ceae3ed6631a"
   },
   "research": "933e5e3c0c4e3d95",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#no fence along the approach": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "no fence along the approach - shrine-woods-and-fences-chinju-no-mori-tamagaki.drawing: the one fence from before 1868 found at an ordinary shrine, Yasuda Hachiman's late-Edo stone fence, lines its approach, and no count says how many village shrines had one, so the procedure draws none and no check judges one",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "4bb05ef2bacf7de9",
@@ -836,19 +593,12 @@
    "0223-shrine-woods-and-fences-chinju-no-mori-tamagaki.drawing.html": "5e325d3d66472b8c"
   },
   "research": "aedf2202e6392adb",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#no office building": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "no office building - the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri: registers in the monk's writing room",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "5ad63a0dc7a62c63",
@@ -859,19 +609,12 @@
    "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.html": "53e6b30a3e84d65c"
   },
   "research": "f7696f7745e7b6c1",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#no subsidiary buildings": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "no subsidiary buildings - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing: subsidiary shrines, an office, a plaque hall and a portable-shrine store not drawn",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "7ba881bc099be913",
@@ -879,22 +622,15 @@
   "date": "2026-11-24",
   "note": "carried at its last recorded verdict (the drawing page leaves all four undrawn; no page puts any of them at a village shrine) under the arbiter's accept",
   "pages": {
-   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "4be0c2e319683333"
+   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "3ba6fad4260f9553"
   },
-  "research": "7c7d2c44acad1a45",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "research": "86cc11eea19d7b67",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#no well at a hilltop shrine": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "no well at a hilltop shrine - communal-wells-ido.drawing: a hilltop shrine draws no well, a drawing rule resting on the page's guess that its water came from a spring or a cistern",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "01b68640a788dda3",
@@ -905,19 +641,12 @@
    "0196-communal-wells-ido.drawing.html": "56e6f8c5c702f586"
   },
   "research": "f166979de9325ea9",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#one-roof dwelling end size": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "one-roof dwelling end size - GUESS the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.drawing: the one-roof building's dwelling end drawn at 46 x 28 ft, the two-building dwelling's guess (the map's farmhouse size) carried over; no page records a size for the one-roof end, and no village kuri was measured",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "52a372cde80e31ad",
@@ -928,19 +657,12 @@
    "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.drawing.html": "525956dbcdd62ed8"
   },
   "research": "e8e28d68ac15f9c6",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#one-roof ends' order": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "one-roof ends' order - GUESS: villagers' end toward the arch, dwelling end behind",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "ce4b95f3167ab965",
@@ -949,19 +671,12 @@
   "note": "carried at its last recorded verdict (the record has the dwelling at one end but says nothing on which end faces the arch) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#outermost arch at the precinct edge": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "outermost arch at the precinct edge - shrine-gateways-and-the-approach-to-the-hall-torii-sando: the outermost at the ground's edge",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "48265ab8eb5dfef3",
@@ -972,19 +687,12 @@
    "0220-shrine-gateways-and-the-approach-to-the-hall-torii-sando.html": "642d0145b0a9b4c3"
   },
   "research": "328d2761f7ca3db3",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#precinct holds the grove": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "precinct holds the grove - shrine-woods-and-fences-chinju-no-mori-tamagaki: buildings in a small clearing, the wood on the sides knob 8 gives",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "4ea579840bc4ef83",
@@ -995,19 +703,12 @@
    "0223-shrine-woods-and-fences-chinju-no-mori-tamagaki.html": "81663f30960fa262"
   },
   "research": "3377b10b4014ee4c",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#precinct size": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "precinct size - village-shrines-where-they-stand-and-how-big-their-grounds-are: register figures 50-2,700 tsubo, buildings 2-14%; Edo returns: Saga 45-540 tsubo (the lower part of 150-650), Kami-Nerima 1821 about 10 to about 3,350; a register can also overstate",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "4731a4bfcc78d075",
@@ -1018,19 +719,12 @@
    "0215-village-shrines-where-they-stand-and-how-big-their-grounds-are.html": "0584c762fce56b9b"
   },
   "research": "9f116c43ca47a3c7",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#privy clear of any well": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "privy clear of any well - privies-setchin.drawing: the dwelling's privy at least 15 ft from any well",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "396ae300916a509e",
@@ -1041,19 +735,12 @@
    "0101-privies-setchin.drawing.html": "04a38d8141c2999f"
   },
   "research": "a80d518ac4d6ccb0",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#privy size 5 ft square": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "privy size 5 ft square - GUESS: no page sizes a shrine dwelling's privy",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "b6712c79c95a5872",
@@ -1062,19 +749,12 @@
   "note": "GUESS; no page sizes a privy, a shrine dwelling's included",
   "pages": {},
   "research": "",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#resident monk": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "resident monk - DEVIATION the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri: the monk lives at the shrine, under the hall's roof by default",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "259d3b390700120a",
@@ -1085,19 +765,12 @@
    "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.html": "53e6b30a3e84d65c"
   },
   "research": "f7696f7745e7b6c1",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#sacred tree": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "sacred tree - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai, shrine-woods-and-fences-chinju-no-mori-tamagaki: roped, beside the approach",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "5719309e37e6b967",
@@ -1109,19 +782,12 @@
    "0223-shrine-woods-and-fences-chinju-no-mori-tamagaki.html": "81663f30960fa262"
   },
   "research": "f8b2b54c8bd967dc",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#sacred tree drawn as the biggest crown in the precinct": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "sacred tree drawn as the biggest crown in the precinct - GUESS: searched, the record silent (feature 417 T36 pass P4, 2026-10-25); no sacred tree's size was found",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "be6c23b087afe711",
@@ -1130,19 +796,12 @@
   "note": "carried at its last recorded verdict (no cited page sizes a sacred tree) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#sanctuary band 4-20 by 4-12 ft": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "sanctuary band 4-20 by 4-12 ft - GUESS inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing: the band is a tolerance of ours that no measured sanctuary sets, round the sizes the plan draws; the page gives only the one-bay ~6 ft square and Hie's two bays at 12 x 6 ft, the three-bay 18 x 6 ft is reckoned, and the 4 ft floor and the 20 by 12 ft ceiling are ours",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "fced36e5259901e3",
@@ -1150,22 +809,15 @@
   "date": "2026-11-24",
   "note": "carried at its last recorded verdict (the band rounds the drawn 6x6, 12x6 and 18x6 ft sizes; its floor and ceiling are a tolerance no page sets, and the claim) under the arbiter's accept",
   "pages": {
-   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "4be0c2e319683333"
+   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "3ba6fad4260f9553"
   },
-  "research": "7c7d2c44acad1a45",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "research": "86cc11eea19d7b67",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#sanctuary on a stone plinth": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "sanctuary on a stone plinth - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing: every sanctuary set on a stone plinth, its front the gray strip; one village sanctuary's base is attested (Shibasaki's Hachiman shrine, 1841, what-did-a-shrines-stonework-cost), not enough to say what most stood on",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "154959d679238891",
@@ -1173,23 +825,16 @@
   "date": "2026-11-24",
   "note": "carried at its last recorded verdict (as the page records it) under the arbiter's accept",
   "pages": {
-   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "4be0c2e319683333",
+   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "3ba6fad4260f9553",
    "0269-what-did-a-shrines-stonework-cost.html": "449729234fda3459"
   },
-  "research": "194f0cb0fe71d154",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "research": "1b316111f648a353",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#sanctuary on the axis": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "sanctuary on the axis - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai: arch, hall, then sanctuary behind",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "750279a71578df6f",
@@ -1200,19 +845,12 @@
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.html": "ff6b4a286ea09930"
   },
   "research": "4c10f681698402b0",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#sanctuary the smallest building of the shrine proper": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "sanctuary the smallest building of the shrine proper - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai: a sanctuary of one to three bays, about 6 to 18 ft wide, under every worship hall the page measures",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "275799bb512dbb1a",
@@ -1223,19 +861,12 @@
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.html": "ff6b4a286ea09930"
   },
   "research": "4c10f681698402b0",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#sanctuary width knob": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "sanctuary width knob - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai, village-shrines-where-they-stand-and-how-big-their-grounds-are: most often one bay or three, Hie's two bays about 12 x 6 ft; rolled per sheet from its seed among the three",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "f671e6e964a015c9",
@@ -1247,19 +878,12 @@
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.html": "ff6b4a286ea09930"
   },
   "research": "3d58fbe9f631971c",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#staffing and income": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "staffing and income - CANON: the GM's campaign notes",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "1e3dc7e47f9c9357",
@@ -1268,19 +892,12 @@
   "note": "carried at its last recorded verdict (it names the GM's campaign notes, and the cited pages agree with it without settling it) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#stage and ring absent by default": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "stage and ring absent by default - GUESS inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing: absent unless the plan turns them on; how many village shrines kept a stage or a ring is not recorded",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "b47ddabaf6be8ed7",
@@ -1288,22 +905,15 @@
   "date": "2026-11-24",
   "note": "carried at its last recorded verdict (the drawing page leaves both off unless the plan turns them on; neither is counted) under the arbiter's accept",
   "pages": {
-   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "4be0c2e319683333"
+   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "3ba6fad4260f9553"
   },
-  "research": "7c7d2c44acad1a45",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "research": "86cc11eea19d7b67",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#stone lanterns beside the approach": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "stone lanterns beside the approach - GUESS: lanterns are among the gifts a parish gave its shrine (the donated stonework claim, 0222); setting them beside the approach is a guess",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "c8117dd5c7ab0d00",
@@ -1312,19 +922,12 @@
   "note": "carried at its last recorded verdict (lanterns were parish gifts; no page places them) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#strength stones set beside the approach": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "strength stones set beside the approach - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai: strength stones beside the approach, gifts of the parish",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "18d62a57690eab00",
@@ -1335,19 +938,12 @@
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.html": "ff6b4a286ea09930"
   },
   "research": "4c10f681698402b0",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#subsidiary shrines sometimes in a precinct": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "subsidiary shrines sometimes in a precinct - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai: sometimes seen in a precinct",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "736a33941b44c4b9",
@@ -1358,19 +954,12 @@
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.html": "ff6b4a286ea09930"
   },
   "research": "4c10f681698402b0",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#sumo ring knob": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "sumo ring knob - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai: absent or present, sumo offered at shrines across the country",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "d806e701e3cc8b28",
@@ -1381,19 +970,12 @@
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.html": "ff6b4a286ea09930"
   },
   "research": "4c10f681698402b0",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#tax-free fields exist": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "tax-free fields exist - the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri: the shrine's fields were exempt",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "881e5727eb7931f6",
@@ -1404,19 +986,12 @@
    "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.html": "53e6b30a3e84d65c"
   },
   "research": "f7696f7745e7b6c1",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#tax-free fields off the sheet": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "tax-free fields off the sheet - the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.drawing: nothing of the shrine's land or income is drawn",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "2093de69a14273f6",
@@ -1427,19 +1002,12 @@
    "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.drawing.html": "525956dbcdd62ed8"
   },
   "research": "e8e28d68ac15f9c6",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#the basin as the purification stop beside the approach (the required item is `basin`)": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "the basin as the purification stop beside the approach (the required item is `basin`) - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing: a plain stone basin for rinsing the hands and mouth stands beside the approach at every village shrine, so the program requires the basin (feature 449 T182, ending the drift ask:417-T36 accepted, which required a well in its place)",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "65ccfdf39dd1de31",
@@ -1447,26 +1015,19 @@
   "date": "2026-11-24",
   "note": "a plain stone basin beside the approach at the innermost torii",
   "pages": {
-   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "4be0c2e319683333"
+   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "3ba6fad4260f9553"
   },
-  "research": "7c7d2c44acad1a45",
+  "research": "86cc11eea19d7b67",
   "rests": [
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html:89ab2d0898e14201",
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html:90ba06c9955940ce"
   ],
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#the outermost arch moved for the innermost": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "the outermost arch moved for the innermost - DEVIATION shrine-gateways-and-the-approach-to-the-hall-torii-sando.drawing: where the first arch and the innermost cannot both keep their places, the innermost holds its 12 ft off the hall and the first arch moves inward with the run, off the ground's edge",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "7b09eb8d25047f84",
@@ -1477,19 +1038,12 @@
    "0220-shrine-gateways-and-the-approach-to-the-hall-torii-sando.drawing.html": "deab3886ec9c5e8f"
   },
   "research": "432f9b73c97ed0b4",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#the shrine's own well beside the hall": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "the shrine's own well beside the hall - communal-wells-ido.drawing: a shrine set apart from the houses keeps its own ablution well, beside the hall, in addition to the basin and never in its place",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "ce64d5d1bce9f682",
@@ -1500,19 +1054,12 @@
    "0196-communal-wells-ido.drawing.html": "56e6f8c5c702f586"
   },
   "research": "f166979de9325ea9",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#two-building dwelling size": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "two-building dwelling size - GUESS the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.drawing: drawn at the map's farmhouse size, 46 x 28 ft",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "42cc9e004f8b2c3b",
@@ -1523,19 +1070,12 @@
    "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.drawing.html": "525956dbcdd62ed8"
   },
   "research": "e8e28d68ac15f9c6",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#two-building form": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "two-building form - the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri: a farmhouse-class kuri beside the hall",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "613eaeab141ea2c9",
@@ -1546,19 +1086,12 @@
    "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.html": "53e6b30a3e84d65c"
   },
   "research": "f7696f7745e7b6c1",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#unenclosed precinct": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "unenclosed precinct - shrine-woods-and-fences-chinju-no-mori-tamagaki: no fence, wall or hedge round the precinct or the sanctuary; the dated fences found at ordinary shrines ring the sanctuary alone (from 1918) or line the approach",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "5efcd9ea4a925f5d",
@@ -1569,19 +1102,12 @@
    "0223-shrine-woods-and-fences-chinju-no-mori-tamagaki.html": "81663f30960fa262"
   },
   "research": "3377b10b4014ee4c",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#unswept precinct ground": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "unswept precinct ground - ground-swept-clear-around-shrines-and-graves: plain fill, not claimed swept",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "6b44f8105ea315a6",
@@ -1592,19 +1118,12 @@
    "0224-ground-swept-clear-around-shrines-and-graves.html": "ac45206dd1b05fe0"
   },
   "research": "6466d41a1eb45257",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#wealth knob": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "wealth knob - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai: donated stonework",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "a6c5c56a03785731",
@@ -1615,19 +1134,12 @@
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.html": "ff6b4a286ea09930"
   },
   "research": "4c10f681698402b0",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#wealth knob roofing": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "wealth knob roofing - GUESS: searched, the record silent (feature 417 T36 pass P4, 2026-10-25); thatch against tile by wealth",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "88ef80e20131e597",
@@ -1636,19 +1148,12 @@
   "note": "carried at its last recorded verdict (the cited pages do not tie thatch or tile to wealth; one thatched hall of 1778 is only an example) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#well and basin both drawn": {
   "body": "ac6bdec997dbc2ce",
-  "build": {
-   "commit": "d045e5a36915a664606fc5cd641d72b087e5c482",
-   "dirty": {
-    "rust/gate/crates/checks/src/checks/gm_attributions.rs": "e3af2db8620296759bd5ce4d4eb4da3a09698f04",
-    "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs": "e7c50ceeca52fdc3adac5e36251f07dc69de5102"
-   }
-  },
   "claim": "well and basin both drawn - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing, communal-wells-ido.drawing: the basin stands at every village shrine (0222) and a shrine set apart keeps its own ablution well beside the hall in addition (0196), so where a map sites the shrine's well, the well and the basin are both drawn",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "9c1bf9d46531fd13",
@@ -1657,11 +1162,11 @@
   "note": "carried at its last recorded verdict (the basin at every shrine (0222) and the set-apart shrine's well beside the hall (0196) are both drawn) under the arbiter's accept",
   "pages": {
    "0196-communal-wells-ido.drawing.html": "56e6f8c5c702f586",
-   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "4be0c2e319683333"
+   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "3ba6fad4260f9553"
   },
-  "research": "72f8e134390c0c4c",
-  "section": "ab21262557357806",
-  "triaged": "2026-11-26",
+  "research": "abcaea0716c28adb",
+  "section": "9176fe3a89efcc6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#a bounty board outside the gate": {
@@ -1676,8 +1181,8 @@
    "0190-notice-boards-kosatsuba.drawing.html": "7f788948aecb610a"
   },
   "research": "fb8b0a3984859671",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#a detached guest house at a rich posting (0091's drawing page records it as a GUESS)": {
@@ -1695,8 +1200,8 @@
   "rests": [
    "0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html:be635f0990c5e3da"
   ],
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#a roof over about one well in three": {
@@ -1711,8 +1216,8 @@
    "0196-communal-wells-ido.drawing.html": "56e6f8c5c702f586"
   },
   "research": "f166979de9325ea9",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#alley behind the office hall": {
@@ -1725,8 +1230,8 @@
   "note": "carried at its last recorded verdict (no cited page places the alley) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#an indoor well hangs its pulley from the beams": {
@@ -1741,8 +1246,8 @@
    "0196-communal-wells-ido.drawing.html": "56e6f8c5c702f586"
   },
   "research": "f166979de9325ea9",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#border court as a garden": {
@@ -1758,8 +1263,8 @@
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.drawing.html": "cfeda035702c9f99"
   },
   "research": "e363f4772adf74ca",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#cart route to granary and stables": {
@@ -1777,8 +1282,8 @@
   "rests": [
    "0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html:cae772605b4340ee"
   ],
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#clerk positions flanking the dais": {
@@ -1793,8 +1298,8 @@
    "0099-the-hearing-court-shirasu.drawing.html": "dd0862ad66c3d9b5"
   },
   "research": "c4cd106ab182559c",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#commuting clerks": {
@@ -1809,8 +1314,8 @@
    "0113-the-office-hall-and-its-clerks-goyakusho.drawing.html": "cc2f304bbcabd328"
   },
   "research": "c7eb22872469753e",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#dais band on the office hall's south face": {
@@ -1825,8 +1330,8 @@
    "0123-the-magistrates-manor-in-a-town-where-it-stands-and-which-way-it-faces-jinya-and-yamen.html": "0c02e855b599232a"
   },
   "research": "8704c82f4702d7f1",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#divider gate": {
@@ -1841,8 +1346,8 @@
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
   },
   "research": "61e8f7ae35b7e908",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#divider gate on the axis": {
@@ -1857,8 +1362,8 @@
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
   },
   "research": "61e8f7ae35b7e908",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#divider gate width": {
@@ -1871,8 +1376,8 @@
   "note": "carried at its last recorded verdict (6 ft fits a passage that is the frontage less a ~1 ft pillar; the record is silent) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#envelope moved in for a record-sized house": {
@@ -1887,8 +1392,8 @@
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html": "ad3a24813bc8cf44"
   },
   "research": "be56f0f2dddd8a88",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#fire-water tubs": {
@@ -1903,8 +1408,8 @@
    "0100-fire-and-the-fireproof-storehouses-dozo.drawing.html": "0d235f26a98929bc"
   },
   "research": "9fd73eb86394c59a",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#formal visitors and the privacy baffle": {
@@ -1919,8 +1424,8 @@
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.drawing.html": "cfeda035702c9f99"
   },
   "research": "459a0af193c015b8",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#garden and stables wells": {
@@ -1933,8 +1438,8 @@
   "note": "no page places them; 0091 records the rear well as a guess",
   "pages": {},
   "research": "",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#garrison emphasis knob": {
@@ -1951,8 +1456,8 @@
    "0123-the-magistrates-manor-in-a-town-where-it-stands-and-which-way-it-faces-jinya-and-yamen.html": "0c02e855b599232a"
   },
   "research": "d8d948d3bf1a67dd",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#granary on the offices' side": {
@@ -1967,8 +1472,8 @@
    "0123-the-magistrates-manor-in-a-town-where-it-stands-and-which-way-it-faces-jinya-and-yamen.html": "0c02e855b599232a"
   },
   "research": "8704c82f4702d7f1",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#granary weight knob": {
@@ -1983,8 +1488,8 @@
    "0098-storehouses-for-the-tax-rice.drawing.html": "e896fcb23a277618"
   },
   "research": "f5bdb48cfc27fd6a",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#guest doors feed courts": {
@@ -2001,8 +1506,8 @@
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "17fc301f61dfc5af"
   },
   "research": "7fde9e5bfb38e20b",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#inner-court postern": {
@@ -2017,8 +1522,8 @@
    "0101-privies-setchin.drawing.html": "04a38d8141c2999f"
   },
   "research": "a80d518ac4d6ccb0",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#justice-front furniture knob": {
@@ -2033,8 +1538,8 @@
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html": "cbc63bec8d863f2d"
   },
   "research": "3a5eabb628c03628",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#latrines by zone": {
@@ -2049,8 +1554,8 @@
    "0101-privies-setchin.drawing.html": "04a38d8141c2999f"
   },
   "research": "a80d518ac4d6ccb0",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#manor kitchen garden by the sun": {
@@ -2066,8 +1571,8 @@
    "0109-vegetable-gardens-at-a-samurai-residence-saien.drawing.html": "ca73ceae3ed6631a"
   },
   "research": "bfb53909d39525ac",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#mostly open compound": {
@@ -2082,8 +1587,8 @@
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html": "ad3a24813bc8cf44"
   },
   "research": "be56f0f2dddd8a88",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#notice board at the gate": {
@@ -2098,8 +1603,8 @@
    "0190-notice-boards-kosatsuba.drawing.html": "7f788948aecb610a"
   },
   "research": "fb8b0a3984859671",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#office hall dais band": {
@@ -2114,8 +1619,8 @@
    "0099-the-hearing-court-shirasu.drawing.html": "dd0862ad66c3d9b5"
   },
   "research": "c4cd106ab182559c",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#office hall rooms": {
@@ -2128,8 +1633,8 @@
   "note": "carried at its last recorded verdict (0113's drawing page records the day office and study behind the dais as a GUESS, no page placing them) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#outer service gate": {
@@ -2144,8 +1649,8 @@
    "0101-privies-setchin.drawing.html": "04a38d8141c2999f"
   },
   "research": "a80d518ac4d6ccb0",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#posting wealth knob": {
@@ -2160,8 +1665,8 @@
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
   },
   "research": "61e8f7ae35b7e908",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#posting wealth's rich end": {
@@ -2174,8 +1679,8 @@
   "note": "carried at its last recorded verdict (the range is qualitative, the rich look a guess) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#practice ground": {
@@ -2190,8 +1695,8 @@
    "0165-martial-training-grounds-and-dojo.drawing.html": "931bfd2e0737c1a3"
   },
   "research": "8b27404bc31588ce",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#practice ground placement and gear": {
@@ -2206,8 +1711,8 @@
    "0165-martial-training-grounds-and-dojo.drawing.html": "931bfd2e0737c1a3"
   },
   "research": "8b27404bc31588ce",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#prisoners by the formal gate": {
@@ -2223,8 +1728,8 @@
    "0096-holding-cells-agariya-and-roya.html": "4fc28379c7ed7e0c"
   },
   "research": "0eb5550c1dea7e58",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#privy clear of any well": {
@@ -2239,8 +1744,8 @@
    "0101-privies-setchin.drawing.html": "04a38d8141c2999f"
   },
   "research": "a80d518ac4d6ccb0",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#privy hatch through the wall": {
@@ -2255,8 +1760,8 @@
    "0101-privies-setchin.drawing.html": "04a38d8141c2999f"
   },
   "research": "a80d518ac4d6ccb0",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#privy size 5 ft square": {
@@ -2274,8 +1779,8 @@
   "rests": [
    "0101-privies-setchin.drawing.html:fc9cf897ba09ad11"
   ],
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#rear service strip": {
@@ -2291,8 +1796,8 @@
    "0115-servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin.drawing.html": "48271e1f50314e63"
   },
   "research": "ef5e3dbce92d5375",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#residence entrances": {
@@ -2307,8 +1812,8 @@
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "17fc301f61dfc5af"
   },
   "research": "04a348a3fa4d7b9e",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#residence size": {
@@ -2340,8 +1845,8 @@
    "0165-martial-training-grounds-and-dojo.drawing.html": "931bfd2e0737c1a3"
   },
   "research": "8b27404bc31588ce",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#resident particulars other than the dojo": {
@@ -2354,8 +1859,8 @@
   "note": "carried at its last recorded verdict (no cited page speaks to it) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#road checkpoint tier": {
@@ -2374,8 +1879,8 @@
    "0110-border-posts-and-their-crossing-court-kuchidome-bansho.html:ae79afce1ebb08ba",
    "0110-border-posts-and-their-crossing-court-kuchidome-bansho.html:b24bcf640dc2cb0f"
   ],
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#sand hearing court": {
@@ -2390,8 +1895,8 @@
    "0099-the-hearing-court-shirasu.drawing.html": "dd0862ad66c3d9b5"
   },
   "research": "c4cd106ab182559c",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#service buildings in the outer court": {
@@ -2412,8 +1917,8 @@
    "0096-holding-cells-agariya-and-roya.html:5f4b550c07fe660d",
    "0115-servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin.html:90f6ef1941297876"
   ],
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#shrine smaller than the residence": {
@@ -2428,8 +1933,8 @@
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html": "ad3a24813bc8cf44"
   },
   "research": "be56f0f2dddd8a88",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#staff housing knob": {
@@ -2457,8 +1962,8 @@
    "0331-where-an-offices-staff-lived.html:d46a73a8e74c4732",
    "0331-where-an-offices-staff-lived.html:f20bf8b0955845c9"
   ],
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#staff in town at a wealthy or long-settled magistracy": {
@@ -2471,8 +1976,8 @@
   "note": "No page in the bundle ties wealth or tenure to where an office's staff lived. 0331's cases where staff lived in town are a domain's distant office (Sano) and one official's house at Omori, and neither is given as a matter of wealth or tenure, so GUESS is the right label.",
   "pages": {},
   "research": "",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#staffing anchors": {
@@ -2485,8 +1990,8 @@
   "note": "carried at its last recorded verdict (the barracks row's \"about fifteen, within ten to twenty\" matches the GM's ~15 samurai, so the CANON claim holds. The rew) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#tenure character knob": {
@@ -2499,8 +2004,8 @@
   "note": "carried at its last recorded verdict (no cited page speaks to it) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#the armory's share of the office hall": {
@@ -2513,8 +2018,8 @@
   "note": "carried at its last recorded verdict (end bay rolled west/east over the attested varied side; depth, 14 ft length (under Neixiang's ~18 ft mean bay) and doors) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#the armory's size band": {
@@ -2530,8 +2035,8 @@
    "0123-the-magistrates-manor-in-a-town-where-it-stands-and-which-way-it-faces-jinya-and-yamen.html": "0c02e855b599232a"
   },
   "research": "b9bae60d6fbc61f5",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#the clerks' room's size": {
@@ -2544,8 +2049,8 @@
   "note": "carried at its last recorded verdict (no page sizes a clerks' room) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#the family's privy apart": {
@@ -2560,8 +2065,8 @@
    "0101-privies-setchin.drawing.html": "04a38d8141c2999f"
   },
   "research": "a80d518ac4d6ccb0",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#the gate drum not drawn": {
@@ -2574,8 +2079,8 @@
   "note": "carried at its last recorded verdict (the page records not drawing it as a map drawing convention) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#the granary at the head of an office-court column": {
@@ -2590,8 +2095,8 @@
    "0123-the-magistrates-manor-in-a-town-where-it-stands-and-which-way-it-faces-jinya-and-yamen.drawing.html": "e6af4547032e86b0"
   },
   "research": "fec546b26ae12ab1",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#the granary's cart gate": {
@@ -2606,8 +2111,8 @@
    "0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html": "d54a93efb4435822"
   },
   "research": "939e46d831a50452",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#the magistrate's dais band": {
@@ -2622,8 +2127,8 @@
    "0099-the-hearing-court-shirasu.drawing.html": "dd0862ad66c3d9b5"
   },
   "research": "c4cd106ab182559c",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#the official study and day office bands": {
@@ -2638,8 +2143,8 @@
    "0113-the-office-hall-and-its-clerks-goyakusho.drawing.html": "cc2f304bbcabd328"
   },
   "research": "c7eb22872469753e",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#the official study's seat": {
@@ -2654,8 +2159,8 @@
    "0113-the-office-hall-and-its-clerks-goyakusho.drawing.html": "cc2f304bbcabd328"
   },
   "research": "c7eb22872469753e",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#the shrine in a corner beside a tree": {
@@ -2670,8 +2175,8 @@
    "0218-the-compounds-own-shrine-yashikigami.drawing.html": "b136590cd5b120ce"
   },
   "research": "1e43591f0e846358",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#the writing and binding rooms": {
@@ -2687,8 +2192,8 @@
    "0113-the-office-hall-and-its-clerks-goyakusho.html": "7e7fa9a284c3b972"
   },
   "research": "354ec594634549e9",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#the writing rooms' band": {
@@ -2701,8 +2206,8 @@
   "note": "carried at its last recorded verdict (no page sizes the rooms; optional matches the silence at small offices) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#tier knob": {
@@ -2718,8 +2223,8 @@
    "0114-the-imperial-magistrates-compound-in-a-capital.html": "07bcb4912ab6fa24"
   },
   "research": "66eba31c9c4f213a",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#two-court zoning": {
@@ -2734,8 +2239,8 @@
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
   },
   "research": "61e8f7ae35b7e908",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#universal shrine": {
@@ -2751,8 +2256,8 @@
    "0218-the-compounds-own-shrine-yashikigami.html": "9599070ed9639df8"
   },
   "research": "b26493d61c663040",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#upland granary contents": {
@@ -2767,8 +2272,8 @@
    "0098-storehouses-for-the-tax-rice.drawing.html": "e896fcb23a277618"
   },
   "research": "f5bdb48cfc27fd6a",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#wall display": {
@@ -2781,8 +2286,8 @@
   "note": "carried at its last recorded verdict (no cited page speaks to it) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#walled enclosure": {
@@ -2798,8 +2303,8 @@
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html": "82dcfee6ce744e88"
   },
   "research": "357df7087a43c50c",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#well curb size about 4 ft": {
@@ -2814,8 +2319,8 @@
    "0196-communal-wells-ido.drawing.html": "56e6f8c5c702f586"
   },
   "research": "f166979de9325ea9",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#well depth by the ground": {
@@ -2830,8 +2335,8 @@
    "0196-communal-wells-ido.drawing.html": "56e6f8c5c702f586"
   },
   "research": "f166979de9325ea9",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#well gear about three in four by the water's depth": {
@@ -2846,8 +2351,8 @@
    "0196-communal-wells-ido.drawing.html": "56e6f8c5c702f586"
   },
   "research": "f166979de9325ea9",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#wells by use": {
@@ -2863,8 +2368,8 @@
    "0105-baths-furo.drawing.html": "de13b621fc93a424"
   },
   "research": "32037ca7eda993b8",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "section": "4fb4ec3d2856129b",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Adding a building type#type workflow": {
@@ -2882,8 +2387,9 @@
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Approaches and surroundings#boundary pillars": {
-  "code": "9c417037b04eeeb9",
-  "core": "98c24242ed8d6f1b",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
+  "code": "e06359580fb89982",
+  "core": "b8d9491bd9efc7cf",
   "date": "2026-10-10",
   "note": "the drawing page records the 1-1.5 ft shaft, up to about 3 ft with a plinth, as a GUESS; a 3 ft square fits that range",
   "pages": {
@@ -2893,11 +2399,12 @@
   "rests": [
    "0083-clan-borders-and-their-markers.drawing.html:7c44442ea95237dd"
   ],
-  "section": "97e8e96ab63205cf",
-  "triaged": "2026-11-22",
+  "section": "b8d9491bd9efc7cf",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Approaches and surroundings#canopy glyph": {
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "3c215bc05902d5f8",
   "core": "98c24242ed8d6f1b",
   "date": "2026-10-10",
@@ -2905,15 +2412,16 @@
   "pages": {},
   "research": "",
   "rests": [],
-  "section": "97e8e96ab63205cf",
-  "triaged": "2026-11-22",
+  "section": "b8d9491bd9efc7cf",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Approaches and surroundings#cart lane to a side gate": {
   "body": "7964ed3ef2c0bab6",
   "claim": "cart lane to a side gate - GUESS moving-goods-carts-packhorses-and-river-landings-kashi.drawing: about 6 ft where carts use it; Ubame's and Hayakawa's cart lanes drawn 6 ft",
-  "code": "4e6282b2dc3919a5",
-  "core": "97e8e96ab63205cf",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
+  "code": "24a5f2708b5395dc",
+  "core": "b8d9491bd9efc7cf",
   "date": "2026-11-23",
   "note": "about 6 ft, the page's GUESS over the hand cart's 2.5 ft bed",
   "pages": {
@@ -2924,10 +2432,12 @@
    "0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html:0358140771a70ed0",
    "0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html:cae772605b4340ee"
   ],
-  "section": "97e8e96ab63205cf",
+  "section": "b8d9491bd9efc7cf",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Approaches and surroundings#empty surroundings": {
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "b7e2921ca2f26caf",
   "core": "98c24242ed8d6f1b",
   "date": "2026-10-10",
@@ -2935,13 +2445,14 @@
   "pages": {},
   "research": "",
   "rests": [],
-  "section": "97e8e96ab63205cf",
-  "triaged": "2026-11-22",
+  "section": "b8d9491bd9efc7cf",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Approaches and surroundings#notice board size": {
   "body": "7964ed3ef2c0bab6",
   "claim": "notice board size - notice-boards-kosatsuba.drawing: a roofed frame 16 x 6 ft, its long side to the road, on a stone footing 2 ft wider all round inside a fence; every gate board and Ubame's bounty board so drawn",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "aa8faf64a4c4e4de",
   "core": "97e8e96ab63205cf",
   "date": "2026-11-23",
@@ -2955,11 +2466,12 @@
    "0190-notice-boards-kosatsuba.drawing.html:41cdd2b70938fdba",
    "0190-notice-boards-kosatsuba.drawing.html:6dcfe220d227ec56"
   ],
-  "section": "97e8e96ab63205cf",
+  "section": "b8d9491bd9efc7cf",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Approaches and surroundings#road at the gate": {
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "c355ebdb01deea91",
   "core": "98c24242ed8d6f1b",
   "date": "2026-10-10",
@@ -2974,13 +2486,14 @@
    "0088-highways-and-what-lines-them-kaido.drawing.html:7b5b5f842665a66e",
    "0088-highways-and-what-lines-them-kaido.drawing.html:f0fd502c959cebfe"
   ],
-  "section": "97e8e96ab63205cf",
-  "triaged": "2026-11-22",
+  "section": "b8d9491bd9efc7cf",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Approaches and surroundings#road to gate": {
   "body": "7964ed3ef2c0bab6",
   "claim": "road to gate - CONVENTION: one flat earth-tone path running off the viewBox, no direction caption; highways-and-what-lines-them-kaido.drawing: period plans drew a road a flat color, the one period cross-line on a road (the Hagi road map of 1742) marking a slope, so no bands across a level road (449 T328)",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "2727fe5f170507d8",
   "core": "97e8e96ab63205cf",
   "date": "2026-11-22",
@@ -2994,7 +2507,8 @@
    "0088-highways-and-what-lines-them-kaido.drawing.html:7336b6f855fd2b4c",
    "0088-highways-and-what-lines-them-kaido.drawing.html:b725a88e460a3bd2"
   ],
-  "section": "97e8e96ab63205cf",
+  "section": "b8d9491bd9efc7cf",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Approaches and surroundings#sheet follows its map": {
@@ -3007,13 +2521,14 @@
   "pages": {},
   "research": "",
   "rests": [],
-  "section": "97e8e96ab63205cf",
+  "section": "b8d9491bd9efc7cf",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Approaches and surroundings#subject sized from the record": {
   "body": "111b362b54015d14",
   "claim": "subject sized from the record - the-size-of-a-compound-and-the-rank-of-its-buildings: the record's bands, not the map glyph",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "b24e685a608f9792",
   "core": "4903fb0187c999e0",
   "date": "2026-11-22",
@@ -3026,8 +2541,8 @@
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.html:69620b1e79461ecf",
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.html:8f475d6fee9c99bf"
   ],
-  "section": "97e8e96ab63205cf",
-  "triaged": "2026-11-22",
+  "section": "b8d9491bd9efc7cf",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Building vocabulary#vocabulary index": {
@@ -3044,31 +2559,33 @@
  "docs/buildings.md::Checklist for a new diagram#an entrance on every lodging": {
   "body": "949313df578ae991",
   "claim": "an entrance on every lodging - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P4, 2026-10-25); each lodging block drawn with its own entrance so the plan shows how it is entered",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "e5a19df1b309a419",
   "core": "47a44f581d23ce32",
   "date": "2026-10-25",
   "note": "a completeness rule; the family's own inner entrance is consistent",
   "pages": {},
   "research": "",
-  "section": "8bf9a192eaaa2d47",
-  "triaged": "2026-11-22",
+  "section": "c5f5150c19ec9458",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Checklist for a new diagram#cell below the barracks": {
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "a89001be196f6721",
   "core": "8becb0440852b395",
   "date": "2026-10-10",
   "note": "no page ranks a cell against the barracks",
   "pages": {},
   "research": "",
-  "section": "8bf9a192eaaa2d47",
-  "triaged": "2026-11-22",
+  "section": "c5f5150c19ec9458",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Checklist for a new diagram#checklist house size": {
   "body": "694385b64d0a6f22",
   "claim": "checklist house size - samurai-residences-and-their-rooms-buke-yashiki.drawing, samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing: the magistrate's house about 49 tsubo with its kitchen, bath and corridor (samurai-residences-and-their-rooms-buke-yashiki.drawing: the 150-koku district magistrate's house the plan is measured against), up to about 2,400 sq ft (~67 tsubo) for a richer posting (samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing: a senior lot's house covers about 1,200 to 2,400 sq ft; that a rich posting's magistrate keeps a senior house is a GUESS, recorded on samurai-residences-and-their-rooms-buke-yashiki.drawing); a larger house a DEVIATION with its reason",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "604ed7903882268c",
   "core": "9912a0803f6f6bde",
   "date": "2026-10-26",
@@ -3084,11 +2601,12 @@
    "0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html:f7b4c512f3d44a49",
    "0118-samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing.html:954095005dac4440"
   ],
-  "section": "8bf9a192eaaa2d47",
-  "triaged": "2026-11-23",
+  "section": "c5f5150c19ec9458",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Checklist for a new diagram#checklist tub seat": {
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "c4b34d1f69563d3e",
   "core": "8becb0440852b395",
   "date": "2026-10-10",
@@ -3100,13 +2618,14 @@
   "rests": [
    "0100-fire-and-the-fireproof-storehouses-dozo.drawing.html:3bdb4664ace5320c"
   ],
-  "section": "8bf9a192eaaa2d47",
-  "triaged": "2026-11-22",
+  "section": "c5f5150c19ec9458",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Checklist for a new diagram#clear gateways": {
   "body": "949313df578ae991",
   "claim": "clear gateways - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P4, 2026-10-25); nothing stands in a passage",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "7f7141e86f316fd9",
   "core": "47a44f581d23ce32",
   "date": "2026-10-25",
@@ -3114,11 +2633,12 @@
   "pages": {},
   "research": "",
   "rests": [],
-  "section": "8bf9a192eaaa2d47",
-  "triaged": "2026-11-22",
+  "section": "c5f5150c19ec9458",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Checklist for a new diagram#crop and scale bar": {
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "6b13f8721fcf9bc8",
   "core": "8becb0440852b395",
   "date": "2026-10-10",
@@ -3126,11 +2646,12 @@
   "pages": {},
   "research": "",
   "rests": [],
-  "section": "8bf9a192eaaa2d47",
-  "triaged": "2026-11-22",
+  "section": "c5f5150c19ec9458",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Checklist for a new diagram#fire-water tubs": {
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "43c0e8344146345c",
   "core": "8becb0440852b395",
   "date": "2026-10-10",
@@ -3144,14 +2665,14 @@
    "0100-fire-and-the-fireproof-storehouses-dozo.drawing.html:81eec727dd4e93f2",
    "0100-fire-and-the-fireproof-storehouses-dozo.drawing.html:a8ace44152bf8182"
   ],
-  "section": "8bf9a192eaaa2d47",
-  "triaged": "2026-11-22",
+  "section": "c5f5150c19ec9458",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Checklist for a new diagram#gate hierarchy": {
   "body": "a36bd940db769ac7",
   "claim": "gate hierarchy - the-main-gate-and-its-gatekeepers-nagaya-mon: the Joge drawing of 1869 labels a main gate and a small gate side by side; the lesser gate's width is a GUESS",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "8fdb9d8a2e07b53c",
   "core": "02e1964ba0da4714",
   "date": "2026-11-22",
@@ -3163,12 +2684,12 @@
   "rests": [
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html:74c4edddb44a6e24"
   ],
-  "section": "8bf9a192eaaa2d47",
-  "triaged": "2026-11-23",
+  "section": "c5f5150c19ec9458",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Checklist for a new diagram#guest and service doors": {
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "70b07f42cac6c0f8",
   "core": "8becb0440852b395",
   "date": "2026-10-11",
@@ -3183,11 +2704,12 @@
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.html:ad71105579b890e5",
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.html:fc0610901368c3d8"
   ],
-  "section": "8bf9a192eaaa2d47",
-  "triaged": "2026-11-22",
+  "section": "c5f5150c19ec9458",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Checklist for a new diagram#labels and title block": {
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "66ea9ba34976310c",
   "core": "8becb0440852b395",
   "date": "2026-10-10",
@@ -3195,26 +2717,28 @@
   "pages": {},
   "research": "",
   "rests": [],
-  "section": "8bf9a192eaaa2d47",
-  "triaged": "2026-11-22",
+  "section": "c5f5150c19ec9458",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Checklist for a new diagram#maids' room": {
-  "code": "2d6362157666091a",
-  "core": "47a44f581d23ce32",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
+  "code": "d0aabaf9c7f853a5",
+  "core": "c5f5150c19ec9458",
   "date": "2026-10-12",
   "note": "the maids' room under the main roof at the kitchen end, as the drawing page draws it, a GUESS on the Aizu house",
   "pages": {
    "0115-servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin.drawing.html": "48271e1f50314e63"
   },
   "research": "6348ca5486897f20",
-  "section": "8bf9a192eaaa2d47",
-  "triaged": "2026-11-22",
+  "section": "c5f5150c19ec9458",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Checklist for a new diagram#packing coverage": {
   "body": "3c966bcce9457971",
   "claim": "packing coverage - the-size-of-a-compound-and-the-rank-of-its-buildings.drawing: ~30-42%, fire gaps ~6-8 ft, kura ~6-10 ft, apron ~15-20 ft",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "91c6394bf8852df9",
   "core": "8bf9a192eaaa2d47",
   "date": "2026-11-23",
@@ -3229,10 +2753,12 @@
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html:d5771190473dcae4",
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html:fa6b53e2166eb519"
   ],
-  "section": "8bf9a192eaaa2d47",
+  "section": "c5f5150c19ec9458",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Checklist for a new diagram#practice ground beside the watch, no dojo": {
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "500b4831664f8bbf",
   "core": "8becb0440852b395",
   "date": "2026-10-10",
@@ -3247,13 +2773,14 @@
    "0165-martial-training-grounds-and-dojo.drawing.html:de4325f24196505d",
    "0165-martial-training-grounds-and-dojo.drawing.html:eaaa0e49753241f1"
   ],
-  "section": "8bf9a192eaaa2d47",
-  "triaged": "2026-11-22",
+  "section": "c5f5150c19ec9458",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Checklist for a new diagram#practice ground sizing": {
-  "code": "5944875bb2ea5fdc",
-  "core": "8becb0440852b395",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
+  "code": "02239977f3d6d1fd",
+  "core": "c5f5150c19ec9458",
   "date": "2026-10-10",
   "note": "~90-135 sq ft, recorded as a guess",
   "pages": {
@@ -3263,14 +2790,14 @@
   "rests": [
    "0165-martial-training-grounds-and-dojo.drawing.html:e5d173fb8d7dcb4a"
   ],
-  "section": "8bf9a192eaaa2d47",
-  "triaged": "2026-11-22",
+  "section": "c5f5150c19ec9458",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Checklist for a new diagram#privies and rear strip": {
   "body": "f7e831be295abf57",
   "claim": "privies and rear strip - privies-setchin.drawing: the house's two privies built into it (the family's place a GUESS), ~3-4 a compound (a GUESS); the rear strip filled or narrowed to an alley, both a GUESS on samurai-residences-and-their-rooms-buke-yashiki.drawing",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "4d1b70d86c031f61",
   "core": "02e1964ba0da4714",
   "date": "2026-11-22",
@@ -3290,14 +2817,14 @@
    "0101-privies-setchin.drawing.html:8299420f832f4bd1",
    "0101-privies-setchin.drawing.html:f2dbc20c5097bdd3"
   ],
-  "section": "8bf9a192eaaa2d47",
-  "triaged": "2026-11-23",
+  "section": "c5f5150c19ec9458",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Checklist for a new diagram#size hierarchy": {
   "body": "3c966bcce9457971",
   "claim": "size hierarchy - the-size-of-a-compound-and-the-rank-of-its-buildings.drawing: office hall, residence, rowhouse; the residence the largest domestic building, kitchen, bath and shrine hall below it; stable below the barracks; small storehouses below the rowhouse, the order only (the fraction a DEVIATION); the grain storehouse by the rice held",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "3e0cff1965ba4b6d",
   "core": "8bf9a192eaaa2d47",
   "date": "2026-11-22",
@@ -3313,11 +2840,12 @@
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html:8e60bf46e6b04c4a",
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html:f6266a6b5f45273e"
   ],
-  "section": "8bf9a192eaaa2d47",
-  "triaged": "2026-11-23",
+  "section": "c5f5150c19ec9458",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Checklist for a new diagram#structures clear of wall ink": {
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "baa0aed5a0330cfb",
   "core": "8becb0440852b395",
   "date": "2026-10-10",
@@ -3330,21 +2858,12 @@
    "0092-compound-walls-neribei-and-tsuijibei.drawing.html:02ce4c097038a77e",
    "0092-compound-walls-neribei-and-tsuijibei.drawing.html:f335f68a1e164a0e"
   ],
-  "section": "8bf9a192eaaa2d47",
-  "triaged": "2026-11-22",
+  "section": "c5f5150c19ec9458",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Composition: perimeter buildings + a named court-spine#buildings ring the edges": {
   "body": "1201833b791b7add",
-  "build": {
-   "commit": "384efc7636a72f79a56fdbf99a4ed2bc199ffcfb",
-   "dirty": {
-    "rust/gate/crates/registry/src/items.rs": "3a5aa0352ba7c46bdc062184f7b2eff7c85f2d37",
-    "rust/gate/crates/registry/src/items/tests.rs": "31e54f533a8af5b8e51d53f547cb2f3b1ff7cade",
-    "rust/gate/crates/research/src/record/items.rs": "ab6a5d2d8ffd2c2135c4b6038b342b9d0cac0b81",
-    "rust/gate/crates/research/src/record/items/tests.rs": "3d5e0fa5c78e61075bfe80ffb99ee3338fe74da9"
-   }
-  },
   "claim": "buildings ring the edges - the-size-of-a-compound-and-the-rank-of-its-buildings.drawing: court centers held open, ~60% open",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "5ba41a19efe6418e",
@@ -3360,21 +2879,12 @@
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html:e672b523bf8222b2",
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html:f6879c35848621fc"
   ],
-  "section": "520e1ca684ab7522",
-  "triaged": "2026-11-23",
+  "section": "e50354f773379f7f",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Composition: perimeter buildings + a named court-spine#coverage band": {
   "body": "1201833b791b7add",
-  "build": {
-   "commit": "384efc7636a72f79a56fdbf99a4ed2bc199ffcfb",
-   "dirty": {
-    "rust/gate/crates/registry/src/items.rs": "3a5aa0352ba7c46bdc062184f7b2eff7c85f2d37",
-    "rust/gate/crates/registry/src/items/tests.rs": "31e54f533a8af5b8e51d53f547cb2f3b1ff7cade",
-    "rust/gate/crates/research/src/record/items.rs": "ab6a5d2d8ffd2c2135c4b6038b342b9d0cac0b81",
-    "rust/gate/crates/research/src/record/items/tests.rs": "3d5e0fa5c78e61075bfe80ffb99ee3338fe74da9"
-   }
-  },
   "claim": "coverage band - the-size-of-a-compound-and-the-rank-of-its-buildings.drawing: ~30-42%",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "77902585aaa81504",
@@ -3389,21 +2899,12 @@
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html:5b274ef99f301ef1",
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html:7275c3eabc9e3eda"
   ],
-  "section": "520e1ca684ab7522",
-  "triaged": "2026-11-23",
+  "section": "e50354f773379f7f",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Composition: perimeter buildings + a named court-spine#few large masses": {
   "body": "e517e08f42bda600",
-  "build": {
-   "commit": "384efc7636a72f79a56fdbf99a4ed2bc199ffcfb",
-   "dirty": {
-    "rust/gate/crates/registry/src/items.rs": "3a5aa0352ba7c46bdc062184f7b2eff7c85f2d37",
-    "rust/gate/crates/registry/src/items/tests.rs": "31e54f533a8af5b8e51d53f547cb2f3b1ff7cade",
-    "rust/gate/crates/research/src/record/items.rs": "ab6a5d2d8ffd2c2135c4b6038b342b9d0cac0b81",
-    "rust/gate/crates/research/src/record/items/tests.rs": "3d5e0fa5c78e61075bfe80ffb99ee3338fe74da9"
-   }
-  },
   "claim": "few large masses - the-size-of-a-compound-and-the-rank-of-its-buildings.drawing: rooms gathered into a few connected buildings",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "60b3bc6ced3af089",
@@ -3417,21 +2918,12 @@
   "rests": [
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html:abfa4167a65e6fbb"
   ],
-  "section": "520e1ca684ab7522",
-  "triaged": "2026-11-23",
+  "section": "e50354f773379f7f",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Composition: perimeter buildings + a named court-spine#named court spine": {
   "body": "1201833b791b7add",
-  "build": {
-   "commit": "384efc7636a72f79a56fdbf99a4ed2bc199ffcfb",
-   "dirty": {
-    "rust/gate/crates/registry/src/items.rs": "3a5aa0352ba7c46bdc062184f7b2eff7c85f2d37",
-    "rust/gate/crates/registry/src/items/tests.rs": "31e54f533a8af5b8e51d53f547cb2f3b1ff7cade",
-    "rust/gate/crates/research/src/record/items.rs": "ab6a5d2d8ffd2c2135c4b6038b342b9d0cac0b81",
-    "rust/gate/crates/research/src/record/items/tests.rs": "3d5e0fa5c78e61075bfe80ffb99ee3338fe74da9"
-   }
-  },
   "claim": "named court spine - the-size-of-a-compound-and-the-rank-of-its-buildings.drawing: forecourt, hearing court (oshirasu), garden and the ground between the courts stay open",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "cfa9b210762b1952",
@@ -3445,13 +2937,14 @@
   "rests": [
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html:f6879c35848621fc"
   ],
-  "section": "520e1ca684ab7522",
-  "triaged": "2026-11-23",
+  "section": "e50354f773379f7f",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Composition: perimeter buildings + a named court-spine#office front, residence rear": {
   "body": "5458e11a24902024",
   "claim": "office front, residence rear - magistrates-compounds-jinya-and-yamen.drawing: outer office court, inner residence court behind a divider - the yamen's order, and in a Japanese compound Takayama's, whose residence stood at the back of the office (one case)",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "13af392addc8d341",
   "core": "520e1ca684ab7522",
   "date": "2026-11-23",
@@ -3464,20 +2957,12 @@
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:321267106ac110d8",
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b92fdf4980d4aceb"
   ],
-  "section": "520e1ca684ab7522",
+  "section": "e50354f773379f7f",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Composition: perimeter buildings + a named court-spine#perimeter-first placement order": {
   "body": "1201833b791b7add",
-  "build": {
-   "commit": "384efc7636a72f79a56fdbf99a4ed2bc199ffcfb",
-   "dirty": {
-    "rust/gate/crates/registry/src/items.rs": "3a5aa0352ba7c46bdc062184f7b2eff7c85f2d37",
-    "rust/gate/crates/registry/src/items/tests.rs": "31e54f533a8af5b8e51d53f547cb2f3b1ff7cade",
-    "rust/gate/crates/research/src/record/items.rs": "ab6a5d2d8ffd2c2135c4b6038b342b9d0cac0b81",
-    "rust/gate/crates/research/src/record/items/tests.rs": "3d5e0fa5c78e61075bfe80ffb99ee3338fe74da9"
-   }
-  },
   "claim": "perimeter-first placement order - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P4, 2026-10-25); N/S rows own the corners, then E/W, then the divider hall",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "b8fc6aab2da2f596",
@@ -3487,21 +2972,12 @@
   "pages": {},
   "research": "",
   "rests": [],
-  "section": "520e1ca684ab7522",
-  "triaged": "2026-11-23",
+  "section": "e50354f773379f7f",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Composition: perimeter buildings + a named court-spine#second rank": {
   "body": "1201833b791b7add",
-  "build": {
-   "commit": "384efc7636a72f79a56fdbf99a4ed2bc199ffcfb",
-   "dirty": {
-    "rust/gate/crates/registry/src/items.rs": "3a5aa0352ba7c46bdc062184f7b2eff7c85f2d37",
-    "rust/gate/crates/registry/src/items/tests.rs": "31e54f533a8af5b8e51d53f547cb2f3b1ff7cade",
-    "rust/gate/crates/research/src/record/items.rs": "ab6a5d2d8ffd2c2135c4b6038b342b9d0cac0b81",
-    "rust/gate/crates/research/src/record/items/tests.rs": "3d5e0fa5c78e61075bfe80ffb99ee3338fe74da9"
-   }
-  },
   "claim": "second rank - servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin.drawing, samurai-residences-and-their-rooms-buke-yashiki.drawing: the rear rank holds stores (the Higuchi house's storehouse behind the main house); servants lodge on the street edge, never in a rear rank",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "7863381a46ebeba2",
@@ -3519,8 +2995,8 @@
    "0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html:49cd9dd3d26f1477",
    "0115-servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin.drawing.html:65a5b482f4ad0634"
   ],
-  "section": "520e1ca684ab7522",
-  "triaged": "2026-11-23",
+  "section": "e50354f773379f7f",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Compound programs#catalog pointer": {
@@ -5891,18 +5367,6 @@
  },
  "docs/buildings.md::Sacred features#approach width": {
   "body": "8a835d732aff8441",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "approach width - GUESS: searched, the record silent (feature 417 T36 pass P4, 2026-10-25); gravel strip ~10 ft wide",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "c64fe8fe8c811233",
@@ -5911,13 +5375,14 @@
   "note": "as the page records it",
   "pages": {},
   "research": "",
-  "section": "2eff7ebebbd3387b",
-  "triaged": "2026-11-24",
+  "section": "96e142e3b134753a",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sacred features#arch dimensions": {
   "body": "7f129c5399842c50",
   "claim": "arch dimensions - shrine-gateways-and-the-approach-to-the-hall-torii-sando: from about 8 ft between the posts at a country shrine to about 18 ft at a shrine of the city of Sendai, on the three stone arches found measured; one stands 2.5 m between its posts and 2.8 m high (Kawataka); the one post found measured, 0.47 m (~1.5 ft) thick, is the Kokura arch's - the posts are drawn 1.2 ft, a GUESS beside it (0.3 ft thinner, a difference no reader of a sheet sees), and the beam's 1.5 ft depth in plan and its overhang past the posts (11.5 ft between centers under 15 ft, where Kokura's posts stand at 0.615 of the beam) are GUESSES, the page giving no beam depth and one arch's ratio; 15 ft beam, 1.2 ft posts, 10.3 ft clear",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "dda7da8d92375389",
   "core": "2eff7ebebbd3387b",
   "date": "2026-11-24",
@@ -5931,23 +5396,12 @@
    "0220-shrine-gateways-and-the-approach-to-the-hall-torii-sando.html:9e1165ad179ba2d4",
    "0220-shrine-gateways-and-the-approach-to-the-hall-torii-sando.html:e1613d56e908d1d3"
   ],
-  "section": "2eff7ebebbd3387b",
+  "section": "96e142e3b134753a",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sacred features#arch in plan": {
   "body": "8a835d732aff8441",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "arch in plan - shrine-gateways-and-the-approach-to-the-hall-torii-sando.drawing: 12 ft pitch",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "18de9b7f6648213e",
@@ -5958,24 +5412,12 @@
    "0220-shrine-gateways-and-the-approach-to-the-hall-torii-sando.drawing.html": "deab3886ec9c5e8f"
   },
   "research": "432f9b73c97ed0b4",
-  "section": "2eff7ebebbd3387b",
-  "triaged": "2026-11-24",
+  "section": "96e142e3b134753a",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sacred features#bare precinct earth": {
   "body": "8a835d732aff8441",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "bare precinct earth - ground-swept-clear-around-shrines-and-graves: plain fill, no rake lines",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "62f33bed86114119",
@@ -5986,24 +5428,12 @@
    "0224-ground-swept-clear-around-shrines-and-graves.html": "ac45206dd1b05fe0"
   },
   "research": "6466d41a1eb45257",
-  "section": "2eff7ebebbd3387b",
-  "triaged": "2026-11-24",
+  "section": "96e142e3b134753a",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sacred features#burial ground beside the precinct": {
   "body": "8a835d732aff8441",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "burial ground beside the precinct - shrines-temples-and-graves-in-each-size-of-settlement.drawing: placed by a knob, in the shrine's yard or apart from it, following the map, else apart at a hill shrine (a hall at the top of its slope or on a rise - where-a-village-buries-its-dead-its-own-ground-the-temple-yard-the-fields-or-the-home-plot.drawing, which grounds count as a hill a GUESS), else rolled from the seed",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "3a7ee86d62c0bf7c",
@@ -6015,24 +5445,12 @@
    "0236-where-a-village-buries-its-dead-its-own-ground-the-temple-yard-the-fields-or-the-home-plot.drawing.html": "f0ce7ea86365edda"
   },
   "research": "1105e5cc67357ffc",
-  "section": "2eff7ebebbd3387b",
-  "triaged": "2026-11-24",
+  "section": "96e142e3b134753a",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sacred features#compound shrine arch": {
   "body": "8a835d732aff8441",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "compound shrine arch - shrine-gateways-and-the-approach-to-the-hall-torii-sando.drawing: the arch optional, a compound shrine may have none; two shrines on one ground share one arch or have one each, a knob rolled per map; each sheet's notes record its form",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "665a59bcd0dd128e",
@@ -6043,25 +5461,14 @@
    "0220-shrine-gateways-and-the-approach-to-the-hall-torii-sando.drawing.html": "deab3886ec9c5e8f"
   },
   "research": "432f9b73c97ed0b4",
-  "section": "2eff7ebebbd3387b",
-  "triaged": "2026-11-24",
+  "section": "96e142e3b134753a",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sacred features#compound shrine tree": {
   "body": "8a835d732aff8441",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "compound shrine tree - the-compounds-own-shrine-yashikigami.drawing: every compound shrine in a corner of its grounds (the page's finding) beside one tree (the page's GUESS); no grove or garden drawn round it, the plans' choice where 0218's drawing page lets a map plant one as a GUESS; the county draft's placer holds the tree's ground and seats it, and the three hand sheets draw theirs (feature 374 wave 130)",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "07f15f4c24ddf3dc",
   "core": "a3c4fa6af962c863",
   "date": "2026-11-23",
@@ -6070,13 +5477,14 @@
    "0218-the-compounds-own-shrine-yashikigami.drawing.html": "b136590cd5b120ce"
   },
   "research": "1e43591f0e846358",
-  "section": "2eff7ebebbd3387b",
-  "triaged": "2026-11-24",
+  "section": "96e142e3b134753a",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sacred features#grave markers": {
   "body": "7ba7f73613a7d502",
   "claim": "grave markers - village-burial-grounds-bochi.drawing: rows of low markers at about 9 ft spacing, a map drawing convention for the graves, with a taller memorial stone or two among them; the markers' ~2 by 1 ft a GUESS, the page giving no marker's size",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "a92121cc64e64c9a",
   "core": "2eff7ebebbd3387b",
   "date": "2026-11-24",
@@ -6090,23 +5498,12 @@
    "0235-village-burial-grounds-bochi.drawing.html:3cdcbc4280308cb8",
    "0235-village-burial-grounds-bochi.drawing.html:a2b15867d4cd7350"
   ],
-  "section": "2eff7ebebbd3387b",
+  "section": "96e142e3b134753a",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sacred features#grove": {
   "body": "8a835d732aff8441",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "grove - shrine-woods-and-fences-chinju-no-mori-tamagaki: the wood on the sides of the hall the grove-form knob gives (behind, sides, behind and sides, all around), the rest of the precinct open ground, a small clearing at the hall not claimed swept, roped sacred tree by the approach",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "4f675c8cc18e5c84",
@@ -6117,24 +5514,12 @@
    "0223-shrine-woods-and-fences-chinju-no-mori-tamagaki.html": "81663f30960fa262"
   },
   "research": "3377b10b4014ee4c",
-  "section": "2eff7ebebbd3387b",
-  "triaged": "2026-11-24",
+  "section": "96e142e3b134753a",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sacred features#grove crown size": {
   "body": "8a835d732aff8441",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "grove crown size - GUESS how-thickly-trees-stood-in-a-wood-and-how-wide-their-crowns.drawing: crowns 0.75-1.4 x 17 ft (~13-24 ft), overlapping, sized from a guessed band",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "b63317105cdc95eb",
@@ -6145,24 +5530,12 @@
    "0080-how-thickly-trees-stood-in-a-wood-and-how-wide-their-crowns.drawing.html": "646f4508385c9db1"
   },
   "research": "050eb194338f2925",
-  "section": "2eff7ebebbd3387b",
-  "triaged": "2026-11-24",
+  "section": "96e142e3b134753a",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sacred features#hall and dwelling": {
   "body": "8a835d732aff8441",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "hall and dwelling - the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri, the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.drawing: one roof, the dwelling with its kitchen and writing room",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "e9d052a2a77b560b",
@@ -6174,24 +5547,12 @@
    "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.html": "53e6b30a3e84d65c"
   },
   "research": "bb32b66c5ded21bf",
-  "section": "2eff7ebebbd3387b",
-  "triaged": "2026-11-24",
+  "section": "96e142e3b134753a",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sacred features#hall and dwelling order": {
   "body": "8a835d732aff8441",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "hall and dwelling order - GUESS: the hall end toward the arch, the dwelling end behind",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "3313b63c564295fb",
@@ -6200,24 +5561,12 @@
   "note": "as the page records it",
   "pages": {},
   "research": "",
-  "section": "2eff7ebebbd3387b",
-  "triaged": "2026-11-24",
+  "section": "96e142e3b134753a",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sacred features#hall shrine ceiling": {
   "body": "8a835d732aff8441",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "hall shrine ceiling - GUESS: the-size-of-a-compound-and-the-rank-of-its-buildings takes a provincial shrine's worship hall as 3 to 5 ken across, itself a guess with no figure found, so a hall shrine is drawn at most ~30 ft",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "b9b20d52409b6cb6",
@@ -6228,24 +5577,12 @@
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.html": "cabe03303ad641cc"
   },
   "research": "7effcb6ab942d400",
-  "section": "2eff7ebebbd3387b",
-  "triaged": "2026-11-24",
+  "section": "96e142e3b134753a",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sacred features#hall shrine under half a residence": {
   "body": "8a835d732aff8441",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "hall shrine under half a residence - GUESS: 0116's drawing page ranks a compound's shrine hall below its residence; how far below is a further guess",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "728bdf42f01d409f",
@@ -6254,13 +5591,14 @@
   "note": "as the page records it",
   "pages": {},
   "research": "",
-  "section": "2eff7ebebbd3387b",
-  "triaged": "2026-11-24",
+  "section": "96e142e3b134753a",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sacred features#jizo at the burial ground's entrance": {
   "body": "7ba7f73613a7d502",
   "claim": "jizo at the burial ground's entrance - village-burial-grounds-bochi.drawing: six small stone jizo in a row at the entrance of a village's burial ground; a jizo about 2 ft tall the page's GUESS, each drawn at least large enough to be seen, a drawing convention",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "22b3709a22820f81",
   "core": "2eff7ebebbd3387b",
   "date": "2026-11-24",
@@ -6274,12 +5612,14 @@
    "0235-village-burial-grounds-bochi.drawing.html:7a977de34ea42248",
    "0235-village-burial-grounds-bochi.drawing.html:a2b15867d4cd7350"
   ],
-  "section": "2eff7ebebbd3387b",
+  "section": "96e142e3b134753a",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sacred features#kitchen garden at the dwelling": {
   "body": "7ba7f73613a7d502",
   "claim": "kitchen garden at the dwelling - GUESS vegetable-gardens-at-a-samurai-residence-saien.drawing: the keeper's plot stands near the hall, on open ground that gets its sun, its place and size the page's GUESS; Hoshigaoka's bed stands on the open ground below the forecourt, west of the approach, since feature 283 moved it from the kitchen door for its sun, and the sheet audit's garden_sun holds the six hours",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "6babd907833cd5b1",
   "core": "2eff7ebebbd3387b",
   "date": "2026-11-24",
@@ -6294,12 +5634,14 @@
    "0109-vegetable-gardens-at-a-samurai-residence-saien.drawing.html:e5e747ae6a1e52b8",
    "0109-vegetable-gardens-at-a-samurai-residence-saien.drawing.html:f5da2738899ad807"
   ],
-  "section": "2eff7ebebbd3387b",
+  "section": "96e142e3b134753a",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sacred features#modest compound shrine": {
   "body": "7f129c5399842c50",
   "claim": "modest compound shrine - the-compounds-own-shrine-yashikigami.drawing, shrine-gateways-and-the-approach-to-the-hall-torii-sando: every compound draws one modest shrine, however many a real office kept (0218's drawing page, a deliberate deviation), always drawn as a small hall, the form 0220 gives a carefully kept household shrine and the rarer of its two (most were small shrines of stone or wood) - that an office's shrine was the kept kind is a GUESS, the small-shrine form never drawn (feature 452 T24 rules whether it applies); that the hall is wooden is a GUESS - 0218 gives an office's shrine no material, and 0220's 'of stone or wood' is the small household shrine's, not the hall's",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "9fafeb4ccebbdfac",
   "core": "2eff7ebebbd3387b",
   "date": "2026-11-25",
@@ -6315,23 +5657,12 @@
    "0218-the-compounds-own-shrine-yashikigami.drawing.html:d462ca0a1a370798",
    "0220-shrine-gateways-and-the-approach-to-the-hall-torii-sando.html:e462caf5af2d0d0d"
   ],
-  "section": "2eff7ebebbd3387b",
+  "section": "96e142e3b134753a",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sacred features#more than one kami in a hall": {
   "body": "8a835d732aff8441",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "more than one kami in a hall - the-compounds-own-shrine-yashikigami.drawing: a second kami's form, one hall or a shrine of its own, a knob rolled per sheet; Hayakawa's river kami and Ubame's wood kami roll one hall, and Hayakawa's hall keeps an Ebisu altar besides",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "3a78d027fa70a5e7",
@@ -6342,24 +5673,12 @@
    "0218-the-compounds-own-shrine-yashikigami.drawing.html": "b136590cd5b120ce"
   },
   "research": "1e43591f0e846358",
-  "section": "2eff7ebebbd3387b",
-  "triaged": "2026-11-24",
+  "section": "96e142e3b134753a",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sacred features#precinct unenclosed": {
   "body": "8a835d732aff8441",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "precinct unenclosed - shrine-woods-and-fences-chinju-no-mori-tamagaki: no fence or hedge round the precinct",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "11c996674b605ca4",
@@ -6370,13 +5689,14 @@
    "0223-shrine-woods-and-fences-chinju-no-mori-tamagaki.html": "81663f30960fa262"
   },
   "research": "3377b10b4014ee4c",
-  "section": "2eff7ebebbd3387b",
-  "triaged": "2026-11-24",
+  "section": "96e142e3b134753a",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sacred features#privy at the dwelling": {
   "body": "7f129c5399842c50",
   "claim": "privy at the dwelling - GUESS: the privy at the dwelling's back corner, following the farmhouse",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "dfc752189878ce98",
   "core": "2eff7ebebbd3387b",
   "date": "2026-11-24",
@@ -6384,23 +5704,12 @@
   "pages": {},
   "research": "",
   "rests": [],
-  "section": "2eff7ebebbd3387b",
+  "section": "96e142e3b134753a",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sacred features#sanctuary": {
   "body": "8a835d732aff8441",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "sanctuary - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai, village-shrines-where-they-stand-and-how-big-their-grounds-are: honden of 1 or 3 bays (one bay ~6 ft square, Hie's 2 bays ~12 x 6 ft) at the back on the approach axis; its width a knob rolled per sheet among the three",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "e330bc88c536b36c",
@@ -6412,24 +5721,12 @@
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.html": "ff6b4a286ea09930"
   },
   "research": "3d58fbe9f631971c",
-  "section": "2eff7ebebbd3387b",
-  "triaged": "2026-11-24",
+  "section": "96e142e3b134753a",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sacred features#shrine tree's crown and seat": {
   "body": "8a835d732aff8441",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "shrine tree's crown and seat - GUESS: one 20 ft crown, its trunk within 15 ft of the hall; no source sizes a household god's tree or says how near it stood",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "ea1530a390cb5d76",
@@ -6438,24 +5735,12 @@
   "note": "as the page records it",
   "pages": {},
   "research": "",
-  "section": "2eff7ebebbd3387b",
-  "triaged": "2026-11-24",
+  "section": "96e142e3b134753a",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sacred features#shrine vermilion edging": {
   "body": "8a835d732aff8441",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "shrine vermilion edging - CONVENTION: the compound shrine and the hall shrine edged vermilion, the shrine color 0219's drawing page records as a drawing convention",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "f5d459b5fb384ef1",
@@ -6464,24 +5749,12 @@
   "note": "as the page records it",
   "pages": {},
   "research": "",
-  "section": "2eff7ebebbd3387b",
-  "triaged": "2026-11-24",
+  "section": "96e142e3b134753a",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sacred features#the whole sacred complex held to at most ~2/3 of the residence": {
   "body": "8a835d732aff8441",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "the whole sacred complex held to at most ~2/3 of the residence - GUESS: 0116's drawing page ranks a compound's shrine hall below its residence, itself a guess; the hall plus any workshop at most ~2/3 of the residence is a further guess; the hall's own ceiling is the claim above",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "fa8c3565633a6486",
@@ -6490,24 +5763,12 @@
   "note": "as the page records it",
   "pages": {},
   "research": "",
-  "section": "2eff7ebebbd3387b",
-  "triaged": "2026-11-24",
+  "section": "96e142e3b134753a",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sacred features#workshop colonnade": {
   "body": "8a835d732aff8441",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "workshop colonnade - GUESS: searched, the record silent (feature 417 T36 pass P4, 2026-10-25); open hatched craft area attached to a shrine",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "db99202ff1b8f9e6",
@@ -6516,8 +5777,8 @@
   "note": "as the page records it",
   "pages": {},
   "research": "",
-  "section": "2eff7ebebbd3387b",
-  "triaged": "2026-11-24",
+  "section": "96e142e3b134753a",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Scale#buildings at true size": {
@@ -6534,13 +5795,14 @@
   "rests": [
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.html:d89c58633b72e2d1"
   ],
-  "section": "576af448bf1e8cac",
+  "section": "243193541682fea4",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Scale#caption placement": {
   "body": "6f126ab33eff825d",
   "claim": "caption placement - labels-on-maps-cartographic-label-placement.drawing: captions declared, placed by the one placer",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "b856a31e89c19693",
   "core": "093b7dddd828784b",
   "date": "2026-11-19",
@@ -6554,13 +5816,14 @@
    "0242-labels-on-maps-cartographic-label-placement.drawing.html:49f52467f1959b2a",
    "0242-labels-on-maps-cartographic-label-placement.drawing.html:617590a40c176bed"
   ],
-  "section": "576af448bf1e8cac",
-  "triaged": "2026-11-19",
+  "section": "243193541682fea4",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Scale#main gate passage width": {
   "body": "790b96362bb8bc8d",
   "claim": "main gate passage width - the-main-gate-and-its-gatekeepers-nagaya-mon: the yakuimon's ~6-8.5 ft is its frontage (間口), read as the span between its pillar centers, the passage that frontage less one pillar; the nagaya-mon's ~12 ft (~36 px) is a passage; not ~10-13 ft or ~40 px",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "b068ed1e684f469d",
   "core": "576af448bf1e8cac",
   "date": "2026-11-23",
@@ -6573,13 +5836,14 @@
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html:04ac23f9653e01fb",
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html:ba58f3e359358d5e"
   ],
-  "section": "576af448bf1e8cac",
+  "section": "243193541682fea4",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Scale#plan scale": {
   "body": "790b96362bb8bc8d",
   "claim": "plan scale - magistrates-compounds-jinya-and-yamen.drawing: 3 px = 1 ft, set so drawn compounds fall between Joge and Takayama",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "93bbf1d4f75fa52d",
   "core": "576af448bf1e8cac",
   "date": "2026-11-22",
@@ -6593,8 +5857,8 @@
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b92fdf4980d4aceb",
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:c859cd34a60be9c0"
   ],
-  "section": "576af448bf1e8cac",
-  "triaged": "2026-11-23",
+  "section": "243193541682fea4",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Scale#residence size": {
@@ -6621,6 +5885,7 @@
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Scale#scale bar": {
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "4f9bc798cf4f416e",
   "core": "d28e8161b6f37cbb",
   "date": "2026-10-09",
@@ -6628,11 +5893,12 @@
   "pages": {},
   "research": "",
   "rests": [],
-  "section": "576af448bf1e8cac",
-  "triaged": "2026-11-19",
+  "section": "243193541682fea4",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Scale#true size for every footprint": {
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "d5d0faa748568d63",
   "core": "d28e8161b6f37cbb",
   "date": "2026-10-10",
@@ -6640,11 +5906,12 @@
   "pages": {},
   "research": "",
   "rests": [],
-  "section": "576af448bf1e8cac",
-  "triaged": "2026-11-19",
+  "section": "243193541682fea4",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Scale#well location marker": {
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "1cbe0604b4ab3645",
   "core": "d28e8161b6f37cbb",
   "date": "2026-10-12",
@@ -6658,14 +5925,14 @@
    "0196-communal-wells-ido.drawing.html:6ae8258e9425fcd7",
    "0196-communal-wells-ido.drawing.html:ff48898c682cc774"
   ],
-  "section": "576af448bf1e8cac",
-  "triaged": "2026-11-19",
+  "section": "243193541682fea4",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Scale#yakuimon pillar": {
   "body": "790b96362bb8bc8d",
   "claim": "yakuimon pillar - GUESS the-main-gate-and-its-gatekeepers-nagaya-mon.drawing: ~1 ft; no yakuimon pillar was found measured",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "184f0899facf4b8c",
   "core": "576af448bf1e8cac",
   "date": "2026-11-23",
@@ -6677,14 +5944,14 @@
   "rests": [
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html:8e987c0a197b11d5"
   ],
-  "section": "576af448bf1e8cac",
-  "triaged": "2026-11-23",
+  "section": "243193541682fea4",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sheet conventions#main gate on the south wall": {
   "body": "aca60493f09a15e0",
   "claim": "main gate on the south wall - the-magistrates-manor-in-a-town-where-it-stands-and-which-way-it-faces-jinya-and-yamen.drawing: where nothing else decides it the gate faces south, the Qing office's formal orientation used on both models; a sheet has no town to front, so its main gate is in the south wall (the Joge post's gate stood at its east wall, the-main-gate-and-its-gatekeepers-nagaya-mon)",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "1d017934dfc07a8b",
   "core": "c31b35e716fa6c13",
   "date": "2026-11-22",
@@ -6699,11 +5966,12 @@
    "0123-the-magistrates-manor-in-a-town-where-it-stands-and-which-way-it-faces-jinya-and-yamen.drawing.html:298b9fa8aca26da7",
    "0123-the-magistrates-manor-in-a-town-where-it-stands-and-which-way-it-faces-jinya-and-yamen.drawing.html:e116904d37e71942"
   ],
-  "section": "c31b35e716fa6c13",
-  "triaged": "2026-11-23",
+  "section": "1a7a411636e44a6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Sheet conventions#sheet conventions": {
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "58783da0858c42dd",
   "core": "c31b35e716fa6c13",
   "date": "2026-10-08",
@@ -6711,7 +5979,8 @@
   "pages": {},
   "research": "",
   "rests": [],
-  "section": "c31b35e716fa6c13",
+  "section": "1a7a411636e44a6c",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Walls and gates#cart gate in the side gate's band": {
@@ -10171,14 +9440,14 @@
   "date": "2026-11-22",
   "note": "a sanctuary of one to three bays of about 6 ft (at most about 108 sq ft) is far below the one-roof building's 2,100 to 3,600 sq ft, so ranking it under the hall and dwelling matches the page",
   "pages": {
-   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "4be0c2e319683333"
+   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "3ba6fad4260f9553"
   },
-  "research": "7c7d2c44acad1a45",
+  "research": "86cc11eea19d7b67",
   "rests": [
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html:80edc348718177ff",
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html:a5d29f9ebf4c3c88"
   ],
-  "triaged": "2026-11-22",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/program_rules.rs::HIERARCHY#the stables under the barracks": {
@@ -12085,15 +11354,15 @@
   "note": "every arch straddles the approach, and the farthest stands at the edge",
   "pages": {
    "0220-shrine-gateways-and-the-approach-to-the-hall-torii-sando.drawing.html": "deab3886ec9c5e8f",
-   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "4be0c2e319683333"
+   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "3ba6fad4260f9553"
   },
   "reads": "adf2379529f8c333",
-  "research": "bcdefdd451fb39d2",
+  "research": "a0b69a40313f763e",
   "rests": [
    "0220-shrine-gateways-and-the-approach-to-the-hall-torii-sando.drawing.html:150b6599eb0096ca",
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html:99ac4e6302c92be7"
   ],
-  "triaged": "2026-11-22",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/shared/grounds.rs::arch_on_approach#the first arch moved for the innermost": {
@@ -12262,14 +11531,14 @@
   "date": "2026-11-22",
   "note": "the page records the approach on the same axis as a map drawing convention, \"neither source names the approach\"",
   "pages": {
-   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "4be0c2e319683333"
+   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "3ba6fad4260f9553"
   },
   "reads": "7fb9c300fd0245ef",
-  "research": "7c7d2c44acad1a45",
+  "research": "86cc11eea19d7b67",
   "rests": [
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html:80edc348718177ff"
   ],
-  "triaged": "2026-11-22",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/shared/grounds.rs::sanctuary_on_axis#the sanctuary behind the hall": {
@@ -12281,15 +11550,15 @@
   "date": "2026-11-22",
   "note": "the check requires the sanctuary on the approach's axis and farther from the torii than the hall, which matches \"drawn behind the hall on the approach's axis\"",
   "pages": {
-   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "4be0c2e319683333"
+   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "3ba6fad4260f9553"
   },
   "reads": "7fb9c300fd0245ef",
-  "research": "7c7d2c44acad1a45",
+  "research": "86cc11eea19d7b67",
   "rests": [
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html:80edc348718177ff",
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html:89ab2d0898e14201"
   ],
-  "triaged": "2026-11-22",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/shared/grounds.rs::shrine_tree#a tree beside the compound shrine": {
@@ -12353,16 +11622,16 @@
   "note": "refused without a basin",
   "pages": {
    "0196-communal-wells-ido.drawing.html": "56e6f8c5c702f586",
-   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "4be0c2e319683333"
+   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "3ba6fad4260f9553"
   },
   "reads": "695b57c45630223a",
-  "research": "72f8e134390c0c4c",
+  "research": "abcaea0716c28adb",
   "rests": [
    "0196-communal-wells-ido.drawing.html:d92f7adacbc0e88a",
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html:89ab2d0898e14201",
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html:90ba06c9955940ce"
   ],
-  "triaged": "2026-11-22",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/shared/grounds.rs::well_clear_of_arch#the basin beside the approach": {
@@ -12374,14 +11643,14 @@
   "date": "2026-11-18",
   "note": "the basin never on the approach or an arch",
   "pages": {
-   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "4be0c2e319683333"
+   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "3ba6fad4260f9553"
   },
   "reads": "695b57c45630223a",
-  "research": "7c7d2c44acad1a45",
+  "research": "86cc11eea19d7b67",
   "rests": [
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html:90ba06c9955940ce"
   ],
-  "triaged": "2026-11-22",
+  "triaged": "2026-12-02",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/shared/grounds.rs::well_clear_of_arch#the well off the way": {
