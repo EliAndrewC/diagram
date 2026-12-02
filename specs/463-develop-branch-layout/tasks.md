@@ -87,5 +87,3 @@ Written 2026-12-02 (UTC), once step 6 landed (step 7's precondition): the plan's
       research: rendering
 - [ ] T130 463 T118's cutover leaves unclassed clone git-dir entries without a word (lane-92 tier review f147, edge, not occurred): rust/gate/crates/task/src/builder_tree/layout/cutover.rs ENTRIES is migration.md's inventory of 2026-12-01 fixed; 4 entries on 2026-12-02 fall in no class (l7r-spec-cycle/ 9 files, l7r-static-failed/ 32 files, l7r-filing/, stray-l7r-guard-permits.jsonl). Two fixes: a cutover ground naming every entry no class covers (refusing until each is classed), or step 1's two-day and named-by-code rule applied at the cutover; where the record is silent take the algorithmically easier route and say which, with its cost
       research: rendering
-- [ ] T131 the root Makefile's help lines for layout-check, layout-move and layout-restore still read STEP=trees only (layout-check: 'cutover and park added by 463 T118 and T120'): name STEP=cutover and STEP=park, built by 463 T118-T120 (rust/gate/crates/task/src/builder_tree/layout/park.rs), in the HELD Makefile (lines 775-787 on 2026-12-02)
-      research: rendering
