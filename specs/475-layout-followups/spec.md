@@ -85,3 +85,5 @@ not this feature's record.
 - **SC-006** (FR-007): this feature's `tasks.md` holds no open box, and `make speckit-todo` no longer lists 475.
 
 ## Review history
+
+- 2026-12-01, round 1: FAITHFUL.
