@@ -621,9 +621,10 @@ built from `develop` within minutes (464 T62).
 
 ### Step 12 - the clone and the old trees parked (one unit)
 
-- **Precondition**: step 11 landed (a clone the GM has not ruled on is left standing and does not hold the step;
-  `diagram-research`'s commits are first pushed to `origin` by the session's route, Open questions' Q1, task T37); for each
-  old tree and each clone D8 parks, `make layout-check` shows its tree clean and its every commit reachable from a ref of `/diagram` or `origin`.
+- **Precondition**: step 11 landed (a clone the GM has not ruled on is left standing and does not hold the step; nor does
+  `diagram-research`, parked within the step only once task T37 has pushed its commits to `origin` by the session's route,
+  Open questions' Q1); for each old tree and each clone D8 parks, `make layout-check` shows its tree clean and its every
+  commit reachable from a ref of `/diagram` or `origin`.
 - **Unit V3** (three jobs): (1) `make layout-move STEP=park`: each old worktree removed from the clone (`git worktree remove`, its
   work everywhere else by the precondition), the clone's `.git` moved to `/diagram/.worktrees/.parked/diagram-backlog.git`, the
   clone's directory removed; (2) the old caches left to the sweep's dead-tree rule, the host state of `/diagram/.clones/` moved to
