@@ -27,6 +27,12 @@
 - [x] T09 (462 T277) (451 T277) 0222's drawing page states Inari as a village shrine's ordinary dedication in a visible sentence with no label item (451 T265; the knob is UNRESEARCHED): run the search pass on a village shrine's usual dedication and label the sentence in a page session
       research: rendering
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+- [x] T12 (462 T287) (451 T287) the plan gate's tick escape record does not carry the asked task id, so make audit cannot count held blocks by owning task (451 T270): write the task into the record
+      research: rendering
+      verify: DONE. landed on main by the correctness tier's direct route (check-602): develop 7f2683e32d fast-forwarded onto main, its checks green
+- [x] T13 (462 T290) (451 T290) the audit-register check does not see a gate added to the push's gates=(...) array in scripts/sync-with-main.sh (a path with a variable in it is skipped), a script called by a path not written scripts/... ($(dirname ...)/state-sync.sh), or a script that a called script calls in turn (451 T269's candidates): cover each, red-first; and T260's line says 254 of 267 where BACKFILL is now 260 with six landing scripts - restate it
+      research: rendering
+      verify: DONE. landed on main by the correctness tier's direct route (check-602): develop 7f2683e32d fast-forwarded onto main, its checks green
 - [x] T28 [blocking] docs/building-programs.md is STALE against its generator on staging (make building-programs; the l7r-gate.sh.1 suite's 'mode-a building-programs --check: the real page' fails, check-589 2026-12-02): 474 T08 (a6ca271ad3) edited the generated page's GM-tag pointers by hand, so the tier ejected the innocent 473 T08 carry (8f6b57b35b, as repair r121 with no task); move T08's pointer edits into the generator's source (l7r/diagram/buildings/types.json or the generator's text) so make building-programs reproduces the page, then the check passes
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-592): develop 1b8b2a029b fast-forwarded onto main, its checks green
