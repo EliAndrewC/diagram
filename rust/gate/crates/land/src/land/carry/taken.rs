@@ -145,6 +145,31 @@ fn withdrawn(words: &str, open: &str) -> bool {
         .is_some_and(|rest| rest.starts_with(" Withdrawn "))
 }
 
+/// `merged` (the pulls' driver's, [`super::pull_tasks`]) without each open box it holds beside the same task withdrawn, and the lines
+/// under that box, where neither side alone held both - the pair is the merge's (468 T72). WHY: [`again`] keeps a withdrawal withdrawn
+/// on a carry and a hand-in (468 T70), but the pulls of main run no `again`: a side filing a task open and the other holding it filed
+/// and withdrawn were both kept by [`super::keep_both`]. A pair a side already held is that side's own, left for spec-lint to name.
+pub(super) fn withdrawn_once(ours: &str, theirs: &str, merged: &str) -> String {
+    let pair = |text: &str, id: &str, open: &str| {
+        let boxes = boxes(text);
+        let words = boxes.get(id).map_or(&[][..], Vec::as_slice);
+        words.contains(&open) && words.iter().any(|w| withdrawn(w, open))
+    };
+    let held = boxes(merged);
+    let (mut out, mut dropping) = (String::new(), false);
+    for line in merged.split_inclusive('\n') {
+        dropping &= line.starts_with([' ', '\t']) && !line.trim().is_empty();
+        if let Some((id, open)) = task(line).filter(|_| line.starts_with("- [ ] ")) {
+            let gone = held[id].iter().any(|w| withdrawn(w, open));
+            dropping = gone && !pair(ours, id, open) && !pair(theirs, id, open);
+        }
+        if !dropping {
+            out.push_str(line);
+        }
+    }
+    out
+}
+
 /// Each `specs/*/tasks.md` `sha` changes, in `root`'s working tree, without the boxes the apply filed again (the module's doc),
 /// staged; each file so changed with the ids dropped.
 pub(super) fn again(root: &Path, sha: &str) -> Result<Vec<String>, String> {

@@ -2,7 +2,8 @@
 //! merge driver `.gitattributes` names `tasks` for every feature's tasks.md and `scripts/sync-with-main.sh` defines on its pulls
 //! alone (sync-in's, take-tip's and the push's locked pull) - `git merge-file --diff3` of the three sides, each conflict settled by
 //! the carry's tasks.md rules ([`super::keep_both`]: both sides' added task blocks kept, a block one side removed or ticked over the
-//! other's untouched or edited one taken from the removal, [`super::settled`]); where a rule does not settle a hunk, nothing is
+//! other's untouched or edited one taken from the removal, [`super::settled`]; an open box beside the other side's withdrawal of it
+//! dropped, [`super::taken::withdrawn_once`], 468 T72); where a rule does not settle a hunk, nothing is
 //! written and exit 1, so the pull's fallback (`git merge-file`) leaves git's ordinary conflict, as before. Any other merge of the
 //! clone (a carry's pick, a hand-in, take-main) names no `tasks` driver and git merges the file as text, as before.
 //!
@@ -16,7 +17,7 @@ use std::path::Path;
 
 use l7r_gate_core::Reply;
 
-use super::{git, keep_both, Kind};
+use super::{git, keep_both, taken, Kind};
 
 /// The driver's usage, as `scripts/sync-with-main.sh` names it.
 pub(in crate::land) const USAGE: &str = "usage: l7r-gate land --merge-tasks <base> <ours> <theirs> <path>   (git's tasks driver for the pulls of main: merge.tasks.driver, 461 T240)";
@@ -42,7 +43,14 @@ pub(in crate::land) fn driver(args: &[String]) -> Reply {
                 Err(format!("git merge-file exited {rc}"))
             }
         })
-        .and_then(|m| keep_both(&m, Kind::Tasks));
+        .and_then(|m| keep_both(&m, Kind::Tasks))
+        .and_then(|m| {
+            // a withdrawn box stays withdrawn (468 T72): the other side's open copy goes
+            let side = |f: &String| {
+                std::fs::read_to_string(f).map_err(|e| format!("cannot read {f}: {e}"))
+            };
+            Ok(taken::withdrawn_once(&side(ours)?, &side(theirs)?, &m))
+        });
     match merged {
         Ok(text) => match std::fs::write(ours, text) {
             Ok(()) => reply(String::new(), 0),

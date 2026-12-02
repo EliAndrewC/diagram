@@ -90,3 +90,28 @@ fn a_wrong_call_and_an_unreadable_side_are_refused() {
     assert_eq!(got.code, 1);
     assert!(got.stderr.contains("cannot write"), "{}", got.stderr);
 }
+
+#[test]
+fn a_withdrawn_box_and_the_other_side_s_open_copy_stand_once_withdrawn() {
+    // 468 T72 (T70's pair, on a pull): each side filed T67 after the base, ours open, theirs withdrawn with T68 filed after it
+    let base = "# T\n- [ ] T66 six\n";
+    let open = "- [ ] T67 seven\n  research: rendering\n";
+    let gone = "- [x] T67 seven Withdrawn 2026-12-02: a duplicate\n  research: rendering\n";
+    let ours = format!("{base}{open}");
+    let theirs = format!("{base}{gone}- [ ] T68 eight\n");
+    for (o, t) in [(&ours, &theirs), (&theirs, &ours)] {
+        let (_dir, files) = sides("t72-pull", [base, o, t]);
+        let got = drive(&files);
+        assert_eq!((got.code, got.stderr.as_str()), (0, ""));
+        let merged = std::fs::read_to_string(&files[1]).unwrap();
+        assert_eq!(merged.matches(" T67 ").count(), 1, "{merged}");
+        let kept = merged.contains(gone) && merged.contains("- [ ] T68 eight\n");
+        assert!(kept, "{merged}");
+        assert_eq!(merged.matches("research: rendering").count(), 1, "{merged}");
+    }
+    // a pair one side already held is that side's, not the merge's: left for spec-lint
+    let both = format!("{base}{open}{gone}");
+    let (_dir, files) = sides("t72-held", [base, &both, base]);
+    assert_eq!(drive(&files).code, 0);
+    assert_eq!(std::fs::read_to_string(&files[1]).unwrap(), both);
+}
