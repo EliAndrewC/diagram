@@ -51,3 +51,5 @@ adds passages to 0140 and 0001. Every task's `research:` line is as it moved fro
       research: rendering
 - [ ] T31 after 474 T15 (257ed0ca4c) a hand-in that saves a measurement with no decision entry in docs/process-decisions.md or dev/audits/ is refused (replayed: 95 of 143 past landings would have been) - make builder-brief KIND=measurement (and any brief whose task line names a measurement) prints the rule in its block: write the decision entry beside the measurement, naming where; after 472 T22's split of scripts/container/builder-brief.md, the line goes in the measurement kind's part
       research: rendering
+- [ ] T32 guard-messages red on every lane batch (lanes 75, 78, 79, 80): new-file-hooks refuse 8ec2a05412ee3d7e (a new question file's RESERVED-prefix message, KEY="other") and no-branch-hooks refuse d2d76b9037ed3ce5 (464 T61's main_push.rs, its rendering carries an unmasked /tmp/l7r-hooks-suite-layout-world.sh-p*/ path) owe a message-check verdict or a masking fix; no task held them, so each batch's fix-up was named them
+      research: rendering
