@@ -56,3 +56,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T70 [bugfix] builder-next names an integrate repair (kind integrate, feature empty, batch main-<sha>) as 'make builder-brief T=r152 F=main KIND=fix REPAIR=r152', which builder-brief refuses ('no specs/main-*'); print a brief command builder-brief accepts for an integrate repair, or name the next pick past it, with a test on r152's repair line of 2026-12-02
       research: rendering
+- [ ] T71 [bugfix] An integrate repair whose red passed (r152, 2026-12-02: the bisection's red merge 49457fe2da, answered by a tasks.md fix on staging, the tier green after it) holds a builder tree in reserve and stays the scheduler's pick until develop reaches main, since make repair-moot asks origin/main to hold the merge; builder-tree refused 462 T650 at 3.87 of 10 GiB on that reservation alone. Moot a main-<merge> entry once a green correctness-tier run of a snapshot holding the merge follows the filing, without waiting on main, with a test
+      research: rendering
