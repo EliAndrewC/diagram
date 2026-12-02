@@ -105,7 +105,5 @@ Written 2026-12-02 (UTC), once step 5 landed (step 6's precondition): the plan's
       research: rendering
 - [ ] T111 layout-resolver fallback closures are reached by tests only depending on where the scratch directory sits (r113's coverage reds, 2026-12-01): guard stall_watchdog_hooks/pass.rs 360, checks one_root_claude_md.rs 136, measure tool_yield/records.rs 88, reviews owed.rs 286, trials model_trial/case.rs 492 - give each a test whose tree is outside any layout
       research: rendering
-- [ ] T122 [blocking] before T116: writing a coordinator entry into /diagram/.git/builder-pool.json switches l7r_shared::layout::Layout::from_common(/diagram/.git) to Shape::Layout at once, so tools run in /diagram (render-sync, sync-with-main's mirror step) would resolve the new layout before step 8 - T116's line calls the registry entry one 'no tool reads yet'; write it at the cutover (T118), or under a key the resolver does not read until then (463 T115's builder, 2026-12-02)
-      research: rendering
 - [ ] T124 clippy naive_bytecount red in rust/gate/crates/task/src/builder_tree/layout.rs:322 (body.iter().filter(|b| **b == b'\n').count(), 463 T115's 60ffca6a2b) fails make crate-checks CRATE=rust/gate/crates/lane at lint (seen by main r123), so its cover step never reports; use bytecount or an #[expect] with reason
       research: rendering
