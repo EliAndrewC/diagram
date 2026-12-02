@@ -255,3 +255,32 @@ fn a_bad_command_line_and_an_unwritable_baseline_are_told() {
     assert!(!none.join(BASELINE).exists());
     assert_eq!(run(&root, &["--prune"]).code, 0);
 }
+
+/// 474 T08: a procedure doc's prose line is read, not only its CANON claim lines (`docs/buildings.md` and
+/// `docs/building-programs.md` carried 22 such lines no check read); a line that says no record of his words backs it is not his.
+#[test]
+fn a_procedure_docs_prose_line_is_read_and_a_disclaimer_is_not_an_attribution() {
+    let root = tree("gma-prose");
+    put(&root, PAGE, "");
+    put(&root, RUST, "");
+    let doc = "docs/buildings.md";
+    put(&root, doc, "# Sheets\n\nNorth at top (GM 2026-07).\n");
+    let out = run(&root, &[]);
+    assert_eq!(out.code, 1);
+    assert!(out.stderr.contains(&format!(
+        "{doc}:3: a prose line names a ruling of the GM's (\"GM 2026-07\")"
+    )));
+    assert_eq!(out.stderr.lines().count(), 1);
+    put(
+        &root,
+        doc,
+        "North at top (this project's rule of 2026-07, which no record of the GM's words backs).\n",
+    );
+    put(
+        &root,
+        "docs/building-programs.md",
+        "a tub (the GM's words, specs/003-c/request.md)\n",
+    );
+    put(&root, "specs/003-c/request.md", "his words");
+    assert_eq!(run(&root, &[]).code, 0);
+}

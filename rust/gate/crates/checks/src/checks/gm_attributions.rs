@@ -8,8 +8,9 @@
 //! file's "(GM date)" tag reworded into a ruling.
 //!
 //! What is checked: an HTML comment of a research page (`research/questions/*.html`) and a CANON claim line (`<label> - CANON...`, in
-//! the Rust under `rust/` the claims walk reads, `rust/parked` included, and in the two procedure docs) that names a ruling of the
-//! GM's ([`NAMES`]) must name, in the same comment or line, a record that holds his words and exists: `specs/<NNN-slug>/request.md`
+//! the Rust under `rust/` the claims walk reads, `rust/parked` included), and every line of the two procedure docs (474 T08: their
+//! prose carried 22 attributions with no pointer while only their CANON lines were read), that names a ruling of the GM's
+//! ([`NAMES`]) must name, in the same comment or line, a record that holds his words and exists: `specs/<NNN-slug>/request.md`
 //! (or the `gm-request.md` gm-assistant opens for him), `docs/gm-rulings.md`, `specs/<NNN-slug>/gm-review.jsonl` (a
 //! `make gm-reviewed` row, which carries `gm_words`), or a feature's dated rulings file, `specs/<NNN-slug>/rulings-YYYY-MM-DD.md`
 //! (451 T265: the two there are, 269's and 280's, are headed "verbatim" and hold his rulings as block quotations, the form of a
@@ -18,6 +19,8 @@
 //! not checked (below) a pointer at one would pass on a session's sentence, the failure this check was built on. 451 T251's brook
 //! claim is the instance: his words of 2026-08-26, quoted in feature 133's `tasks.md`, were of a marsh edge and never of a brook.
 //! A comment whose words stand only in such a file names the file in plain words, without calling them a ruling, as 451 T250's do.
+//! A text that says no record of his words backs it ([`DISCLAIMS`], the relabel 451 T265 wrote on the procedure docs: "this
+//! project's rule of 2026-07-25, which no record of the GM's words backs") names no ruling of his, and is not refused.
 //! Whether the record named really holds those words is not checked: the
 //! comments paraphrase rather than quote, so a mechanical match of words would refuse most correct pointers; a pointer to the wrong
 //! record passes, and is the reviewers' to catch (an accepted limitation, the builder's choice under the record's "where the record
@@ -65,6 +68,9 @@ static POINTER: LazyLock<Regex> = LazyLock::new(|| {
         r"specs/[A-Za-z0-9._-]+/(?:gm-)?request\.md|docs/gm-rulings\.md|specs/[A-Za-z0-9._-]+/gm-review\.jsonl|specs/[A-Za-z0-9._-]+/rulings-\d{4}-\d{2}-\d{2}\.md",
     )
 });
+/// The relabel's own words: a text saying no record of the GM's words backs it.
+static DISCLAIMS: LazyLock<Regex> =
+    LazyLock::new(|| compiled(r"(?i)\bno record of (?:the GM's|his) words\b"));
 static COMMENT: LazyLock<Regex> = LazyLock::new(|| compiled(r"(?s)<!--.*?-->"));
 static CANON: LazyLock<Regex> = LazyLock::new(|| compiled(r"\s-\s+CANON\b"));
 
@@ -89,6 +95,9 @@ fn normalized(text: &str) -> String {
 /// that does not resolve, if any.
 fn unbacked(root: &Path, text: &str) -> Option<(String, Option<String>)> {
     let says = NAMES.find(text).ok().flatten()?.as_str().to_owned();
+    if DISCLAIMS.is_match(text).unwrap_or(false) {
+        return None;
+    }
     let pointers: Vec<String> = POINTER
         .find_iter(text)
         .map_while(Result::ok)
@@ -168,13 +177,23 @@ fn claim_findings(root: &Path, out: &mut Vec<Found>) {
             rust_files(root, &tree, &mut files);
         }
     }
-    files.extend(PROCEDURES.iter().map(|d| (*d).to_owned()));
     for file in files {
         let text = std::fs::read_to_string(root.join(&file)).unwrap_or_default();
         for (at, line) in text.lines().enumerate() {
             if CANON.is_match(line).unwrap_or(false) {
                 out.extend(found(root, &file, at + 1, "claim", line));
             }
+        }
+    }
+    for file in PROCEDURES {
+        let text = std::fs::read_to_string(root.join(file)).unwrap_or_default();
+        for (at, line) in text.lines().enumerate() {
+            let kind = if CANON.is_match(line).unwrap_or(false) {
+                "claim"
+            } else {
+                "prose line"
+            };
+            out.extend(found(root, file, at + 1, kind, line));
         }
     }
 }
