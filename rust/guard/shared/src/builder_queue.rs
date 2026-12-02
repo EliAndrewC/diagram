@@ -45,7 +45,8 @@
 //! (a measurement) overlaps nothing. The next entry is, among the READY ones that overlap no entry in flight, an open performance
 //! task's first (FR-013 under SC-006: its `[perf]` tag or its `PERF=1` checklist, [`perf_of`]), then the queue's order; `waits=alone` is
 //! skipped while any pool tree is held, and while an `alone` entry is in flight nothing else is offered. A held tree whose task
-//! the queue does not list has files nobody wrote down: it is named (`unchecked`) and holds nothing back.
+//! the queue does not list is named here (`unchecked`); the ranking checks every piece of work against every held tree by the paths
+//! its entry or box line names (470 T27, [`policy::held`]).
 //!
 //! FIRST OF ALL (451 T313's round-3 ruling, T421): an open performance task of an active feature that no queue line names
 //! ([`unlisted`]) is named before any entry, with the `make queue-add` that writes its line. Across queues the pick is the

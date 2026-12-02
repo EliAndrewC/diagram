@@ -65,6 +65,8 @@ pub mod benefit;
 pub mod stopped;
 // GUARD_EDIT_OK: feature 461 T225 - the handout's bundle of small related unlisted tasks
 pub mod bundle;
+// GUARD_EDIT_OK: feature 470 T27 - work checked against every held tree by the paths its line names
+pub mod held;
 
 /// The record, relative to the clone's top.
 pub const FILE: &str = "dev/builder-policy.txt";
@@ -773,9 +775,10 @@ pub fn gather(p: &Policy, g: &Ground, boards: &[Board]) -> Vec<Work> {
     let mut out = repairs_of(g);
     out.extend(entries(boards));
     out.extend(unlisted_of(p, g, boards));
-    // GUARD_EDIT_OK: feature 464 T37 - an entry or unlisted task whose every task is on origin/main is owed its tick, not a builder;
-    // a repair stays: the lane's own entry, answered by its own hand-in
-    // GUARD_EDIT_OK: feature 464 T80 - and one whose every task is handed in onto staging or develop is owed its landing
+    held::unclash(&mut out, g.clone, g.held, boards); // GUARD_EDIT_OK: feature 470 T27 - every held tree's paths
+                                                      // GUARD_EDIT_OK: feature 464 T37 - an entry or unlisted task whose every task is on origin/main is owed its tick, not a builder;
+                                                      // a repair stays: the lane's own entry, answered by its own hand-in
+                                                      // GUARD_EDIT_OK: feature 464 T80 - and one whose every task is handed in onto staging or develop is owed its landing
     let done = |w: &Work| {
         w.tasks
             .iter()

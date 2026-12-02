@@ -38,3 +38,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T29 [bugfix] the Stop hook's pool-idle check misses a running 'make -C <clone> -s lane-wait' (2026-12-02, bdiqxf6em, pid 2370469): its finished-run line names the run as 'make /diagram/.clones/diagram-backlog', so the -s after -C <dir> throws its parse, and pool-idle then blocks the turn saying no lane-wait runs while one does; match lane-wait anywhere among make's arguments, with -s, -C and their values in any order
       research: rendering
+- [ ] T30 [bugfix] make builder-tree's overlap notice (rust/gate/crates/task/src/builder_tree.rs:829, builder_queue::overlapping) reads queue entries only, so a brief for an unlisted task that overlaps a held tree says nothing; 470 T27 fixed the ranking (rust/guard/shared/src/builder_queue/policy/held.rs) but a session briefing such a task by hand gets no notice - say it from policy::held's paths
+      research: rendering
