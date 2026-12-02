@@ -53,3 +53,5 @@ adds passages to 0140 and 0001. Every task's `research:` line is as it moved fro
       research: rendering
 - [ ] T30 the measurements saved before T15's push check with no decision entry: 84 of the 110 under dev/measurements/ at develop 19a3a873e4 are named by no entry of docs/process-decisions.md or dev/audits/ (counted 2026-12-01 by T15's naming rule over the tree; list in T15's report) - write each its entry (adopted, declined or left for more data) or name it in an existing one; the push refuses only new ones, so these sit until written
       research: rendering
+- [ ] T31 after 474 T15 (257ed0ca4c) a hand-in that saves a measurement with no decision entry in docs/process-decisions.md or dev/audits/ is refused (replayed: 95 of 143 past landings would have been) - make builder-brief KIND=measurement (and any brief whose task line names a measurement) prints the rule in its block: write the decision entry beside the measurement, naming where; after 472 T22's split of scripts/container/builder-brief.md, the line goes in the measurement kind's part
+      research: rendering
