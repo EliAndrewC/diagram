@@ -28,6 +28,16 @@ covers: landing script scripts/hooks/l7r-guard.sh
 covers: landing script scripts/hooks/lib/guardlog.sh
 covers: landing script scripts/land-tooling.sh
 covers: landing script scripts/sync-with-main.sh
+covers: landing script scripts/gates/claims-gate.sh
+covers: landing script scripts/gates/cohort-gate.sh
+covers: landing script scripts/gates/entry-gate.sh
+covers: landing script scripts/gates/plan-gate.sh
+covers: landing script scripts/gates/review-gate.sh
+covers: landing script scripts/hooks/lib/lld-path.sh
+covers: landing script scripts/reviews/layout_carry.sh
+covers: landing script scripts/take-tip.sh
 ---
 
 474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. The refusals are counted by `stops.push(` in rust/gate/crates/land/src/land/cheap.rs (detect.rs's REFUSALS), so #1 to #6 are, in file order: the stale coverage-exempt and the push refusal of the early path, then the first pass's coverage-exempt, writer, ledger and held refusals (#7 to #9 are other entries'). A number moves when a refusal is added above it; the entry follows the count, not the line.
+
+474 T13 (451 T290), 2026-12-02: the eight scripts the push reaches through its `gates=(...)` loop, its own directory (`$(dirname ...)`) or another called script - read by the check since T13 - are covered here with the six above; `make audits` BACKFILL stayed at 6.

@@ -19,8 +19,10 @@
 //!   `scripts/<path>.<ext>` newly written in a landing recipe (`LANDING_TARGETS`' recipes in the Makefile, the Makefile variables they
 //!   expand, and the push's own scripts, `LANDING_SCRIPTS`) - a new callee is a landing step (451 T269: T258's `scripts/state-sync.sh`,
 //!   called from `make land`'s recipe, landed with no entry asked). New is by name over all of them together, so a call moved from a
-//!   recipe into the push script adds nothing. Known misses: a script a called script calls in its turn, a script reached by a path
-//!   not written `scripts/...` (`"$(dirname "$0")/x.sh"`), and what `l7r-gate land` runs (its gates are `STEPS`'). Known false fire: a
+//!   recipe into the push script adds nothing. Since 451 T290 (`detect/scripts.rs`) a script a called shell script calls in its turn,
+//!   a script reached by its caller's own directory (`"$(dirname "$0")/x.sh"`) and a gate named through a loop over an array
+//!   (`scripts/gates/$g.sh`, `gates=(...)`) are read too. Known misses: a variable bound any other way (`$1`, a command's output),
+//!   and what `l7r-gate land` runs (its gates are `STEPS`'). Known false fire: a
 //!   script the landing's scripts newly NAME without calling it (a message's `run scripts/x.sh`) reads as called, where nothing of
 //!   them named it before - none in the replay over the last 40 landings (2026-11-26).
 
@@ -540,34 +542,9 @@ pub(super) fn landing_recipes(makefile: &str) -> String {
     text
 }
 
-/// The scripts `text` names: each `scripts/<path>` that ends in a file's extension, a `#` line's not read (a glob, a directory and
-/// a path with a variable in it, `scripts/gates/$g.sh`, name no one script).
-pub(super) fn script_names(text: &str) -> BTreeSet<String> {
-    let mut out = BTreeSet::new();
-    for line in text.lines().filter(|l| !l.trim_start().starts_with('#')) {
-        for (at, _) in line.match_indices("scripts/") {
-            let path = &line[at..];
-            let end = path
-                .find(|c: char| !(c.is_ascii_alphanumeric() || "_./-".contains(c)))
-                .unwrap_or(path.len());
-            let path = path[..end].trim_end_matches('.');
-            if !path.ends_with('/') && Path::new(path).extension().is_some() {
-                out.insert(path.to_owned());
-            }
-        }
-    }
-    out
-}
+mod scripts;
 
-/// The scripts the landing's recipes and the push's scripts name at `rev` (None: the working tree).
-fn landing_scripts(root: &Path, rev: Option<&str>) -> BTreeSet<String> {
-    let mut text = landing_recipes(&file_at(root, rev, "Makefile"));
-    for path in LANDING_SCRIPTS {
-        text.push_str(&file_at(root, rev, path));
-        text.push('\n');
-    }
-    script_names(&text)
-}
+use scripts::landing_scripts;
 
 /// Everything `head` adds against `base` that owes an entry, in order.
 pub(super) fn items(root: &Path, base: &str, head: &Head<'_>) -> Vec<Item> {

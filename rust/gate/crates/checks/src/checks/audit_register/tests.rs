@@ -615,3 +615,112 @@ fn a_constants_file_is_read_from_git_greps_lines() {
         super::detect::const_files("rust/gate/d.rs:pub const MAX_WAIT_SECS: u64 = 9;\n", None);
     assert_eq!(tree["MAX_WAIT_SECS"], "rust/gate/d.rs");
 }
+
+/// The landing scripts a refusal asks an entry for, in its order.
+fn scripts_asked(said: &Outcome) -> String {
+    said.stderr
+        .lines()
+        .filter_map(|l| l.strip_prefix("covers: landing script "))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+const GATES: &str = "  local gates=(entry-gate claims-gate) gdir g failed=()\n  [ \"$route\" = GATED ] && gates+=(cohort-gate)\n  for g in \"${gates[@]}\"; do ( \"$ROOT/scripts/gates/$g.sh\" > \"$gdir/$g.log\" ) & done\n";
+
+#[test]
+fn a_gate_added_to_the_pushs_gates_array_is_a_landing_script() {
+    // 451 T290: `scripts/gates/$g.sh` named no one script, so a gate added to `gates=(...)` or `gates+=(...)` landed unseen
+    let dir = base("gates-array");
+    put(&dir, "scripts/sync-with-main.sh", GATES);
+    commit(&dir);
+    assert_eq!(judged(&dir).code, 0);
+    put(
+        &dir,
+        "scripts/sync-with-main.sh",
+        &GATES
+            .replace("claims-gate)", "claims-gate \"new-gate\")")
+            .replace("gates+=(cohort-gate)", "gates+=(cohort-gate later-gate)"),
+    );
+    let said = judged(&dir);
+    assert_eq!(said.code, 1, "{said:?}");
+    let (got, why) = (scripts_asked(&said), said.stderr);
+    let want = "scripts/gates/later-gate.sh scripts/gates/new-gate.sh";
+    assert_eq!(got, want, "{why}");
+    // a loop over plain words binds them too; a loop over `$@` binds nothing
+    put(
+        &dir,
+        "scripts/sync-with-main.sh",
+        &format!("{GATES}for s in one \"two\"; do scripts/each/$s.sh; done\nfor f in \"$@\"; do scripts/x/${{f}}.sh; done\n"),
+    );
+    assert_eq!(
+        scripts_asked(&judged(&dir)),
+        "scripts/each/one.sh scripts/each/two.sh",
+    );
+}
+
+#[test]
+fn a_script_called_by_its_callers_own_directory_is_a_landing_script() {
+    // 451 T290: `"$(dirname "${BASH_SOURCE[0]}")/state-sync.sh"` is no path written `scripts/...`
+    let dir = base("own-dir");
+    put(&dir, "scripts/sync-with-main.sh", "true\n");
+    commit(&dir);
+    put(
+        &dir,
+        "scripts/sync-with-main.sh",
+        concat!(
+            "\"$(dirname \"${BASH_SOURCE[0]}\")/state-sync.sh\" restore\n",
+            "\"$(dirname \"$0\")/gates/review-gate.sh\" || exit 1\n",
+            "G=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")\" && pwd)/gates/l7r-gate.sh\"\n",
+            "R=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")/..\" && pwd)/scripts/up.sh\"\n",
+        ),
+    );
+    assert_eq!(
+        scripts_asked(&judged(&dir)),
+        "scripts/gates/l7r-gate.sh scripts/gates/review-gate.sh scripts/state-sync.sh scripts/up.sh",
+    );
+    // in the Makefile's recipes `$0` is no script's: nothing resolves
+    put(&dir, "scripts/sync-with-main.sh", "true\n");
+    put(
+        &dir,
+        "Makefile",
+        &format!("{MAKE}{LAND}\t  \"$$(dirname \"$$0\")/nowhere.sh\"; \\\n{LAND_END}"),
+    );
+    assert_eq!(scripts_asked(&judged(&dir)), "scripts/gates/l7r-gate.sh");
+}
+
+#[test]
+fn a_script_a_called_script_calls_is_a_landing_script() {
+    // 451 T290: what a landing script calls in its turn, to any depth, a cycle read once
+    let dir = base("transitive");
+    put(
+        &dir,
+        "scripts/sync-with-main.sh",
+        "\"$ROOT/scripts/helper.sh\" go\n",
+    );
+    put(&dir, "scripts/helper.sh", "scripts/sync-with-main.sh\n");
+    commit(&dir);
+    assert_eq!(judged(&dir).code, 0);
+    put(
+        &dir,
+        "scripts/helper.sh",
+        "scripts/sync-with-main.sh\n\"$(dirname \"$0\")/lib/deeper.sh\"\n",
+    );
+    // a data file a script names is no landing script
+    put(
+        &dir,
+        "scripts/lib/deeper.sh",
+        "scripts/deepest.sh\nSOURCES=(\"$TREE\"/scripts/container/x.pin)\n",
+    );
+    let said = judged(&dir);
+    assert_eq!(said.code, 1, "{said:?}");
+    let (got, why) = (scripts_asked(&said), said.stderr);
+    assert_eq!(got, "scripts/deepest.sh scripts/lib/deeper.sh", "{why}");
+    // the replay reads the callees at the commit, not the tree
+    commit(&dir);
+    let out = cli(
+        &owned(&["--range", "HEAD~1", "HEAD", "--empty-register"]),
+        &dir,
+    );
+    let read = out.stdout.contains("landing script scripts/deepest.sh");
+    assert!(read, "{out:?}");
+}
