@@ -51,11 +51,13 @@ before the move.
 - **FR-005 463 stays open.** 463 keeps the migration's step chain (steps 6 to 13) and the tasks tied to it, T39, T79 and T125
   among them (`request.md`, the session's words). Moving these tasks closes nothing.
 
-- **FR-006 Scheduling.** The GM said nothing about when these tasks are worked. They carry no tag, no `[benefit: ...]` and no
-  `(waits: ...)`, as they did in 463, and the scheduling policy (`dev/builder-policy.txt`) ranks them as any open feature's tasks.
-  This feature asks for no rank and no hold of its own. **This is the drafter's choice, the simpler route.** It means the move may
-  rank them differently from 463's D9 ("handout priority: 463 first, as far as the record ranks it"). Whether D9's rank should
-  follow them here is for the session or the GM to rule, not settled here.
+- **FR-006 Scheduling: ordinary tasks.** The GM said nothing about when these tasks are worked. The nine rank as ordinary tasks,
+  the same as features 467 to 474's: no tag, no `[benefit: ...]` and no `(waits: ...)`, as they had none in 463, and no rank or
+  hold of their own; the scheduling policy (`dev/builder-policy.txt`) ranks them as any open feature's tasks. They do not inherit
+  463's D9 rank ("handout priority: 463 first, as far as the record ranks it"). D9 rests on the GM's "And I do think that that one
+  is a higher priority than the rest" (463's `request.md`, 2026-12-01), said of the develop branch layout, so its rank is for the
+  layout's migration; these nine are follow-ups not tied to a migration step, which is why they moved. **This is the session's
+  ruling (2026-12-01, on round 1's open point), not the GM's words.**
 
 - **FR-007 Done.** The feature closes when every task in its `tasks.md` is ticked or withdrawn. That trigger is the session's.
 
