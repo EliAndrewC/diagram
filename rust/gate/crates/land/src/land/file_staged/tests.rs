@@ -21,7 +21,7 @@ const STAGED: &str = "{\"hand-in-base\": {\"state\": \"staged\"}}\n";
 
 /// A clone at `hand-in-base` `staged` (or `knob`), `staging` at its HEAD, a tool tree detached beside it for a hand-in's stand-in.
 struct World {
-    _dir: TempDir,
+    dir: TempDir,
     root: PathBuf,
     tool: PathBuf,
 }
@@ -41,11 +41,7 @@ impl World {
             &root,
             &["worktree", "add", "-q", "--detach", &tool.to_string_lossy()],
         );
-        Self {
-            _dir: dir,
-            root,
-            tool,
-        }
+        Self { dir, root, tool }
     }
 
     /// A hand-in's stand-in: `files` committed on `staging`'s tip in the tool's tree, `staging` moved to it.
@@ -106,6 +102,37 @@ fn off_staged_on_each_ground_nothing_is_done() {
         "{}",
         said.stderr
     );
+    // the registry's coordinator tree is a linked tree that files (463 T144, the round arbiter's ask:463-coordinator-filing-deadlock);
+    // every other linked tree is still refused
+    let other = w.dir.join("other");
+    git(
+        &w.root,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            &other.to_string_lossy(),
+        ],
+    );
+    let coordinator = l7r_shared::builder_pool::Tree {
+        tree: w.tool.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&w.root.join(".git"), &[coordinator]).unwrap();
+    let said = file(&w.tool, "file it", &[], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let said = file(&other, "file it", &[], None);
+    assert!(
+        said.stderr.contains(
+            "is a linked tree, not the clone - a builder's tree hands in by make builder-done"
+        ),
+        "{}",
+        said.stderr
+    );
+    let w = World::new("file-staged-linked-unfinished", STAGED);
     // unfinished work: a staged change
     put(&w.root, TASKS_MD, &with_task("T10"));
     git(&w.root, &["add", TASKS_MD]);

@@ -1,7 +1,7 @@
 //! A CARRIED PREDECESSOR'S FILE THE BASE REWROTE (467 T47): a builder handed a tree at `develop` for a task whose file existed only in
 //! a done commit `staging` held (467 T35 on T10's bca9d10f30, 2026-12-01) carried that commit by hand, so its scratch commit held
 //! T10's change to `make_only_hooks.rs` beside its own work; applied onto `staging`, where 467 T11 had since rewritten T10's lines,
-//! the no-commit end refused "the working tree does not hold the applied commit's rust/guard/src/guards/make_only_hooks.rs". The
+//! the no-commit end refused "the working tree does not hold the applied commit's `rust/guard/src/guards/make_only_hooks.rs`". The
 //! change measured from a state of the file the base's own history passed through - a predecessor the commit's parent lacks - is the
 //! commit's own, so a file the commit holds exactly as that predecessor left it is held, and a further change is held by its lines.
 

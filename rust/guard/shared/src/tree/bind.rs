@@ -289,6 +289,10 @@ fn from_env(name: &str) -> (String, Split) {
 }
 
 /// How each name `text` reads is bound.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one pass over the text's assignment forms; 467 T41's array-element form took it to 102 lines"
+)]
 fn bindings(text: &str, read: &[Read]) -> HashMap<String, Bound> {
     let names = |p: &Lazy| -> Vec<(String, usize)> {
         p.captures_iter(text)
