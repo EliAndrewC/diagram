@@ -241,3 +241,40 @@ fn a_placeholder_quote_is_no_citation() {
     assert!(cited.contains("<!-- data-model.md, \"Recovery\" -->\n## Recovery\n\nRECOVER.\n"));
     assert!(!cited.contains("<words>"));
 }
+
+/// Another task's labeled decision, `T259-D1` (or `451 T274-D2`), is that task's section's, read as `T259's D1` is; the block's own
+/// task's label, `T269-D1`, is the block's and carries nothing (474 T14: 451 T269's blocks cited T259-D1 and T259-D3, and its
+/// bundle's spec-cited.md came out empty - the label was dropped whole before the ids were read, 451 T257's fix for the own label).
+#[test]
+fn another_task_s_labeled_decision_is_that_task_s() {
+    let root = repo();
+    let (dir, other) = (root.join("specs/461-x"), root.join("specs/451-y"));
+    for d in [&dir, &other] {
+        std::fs::create_dir_all(d).unwrap();
+    }
+    let plan = "# Plan\n\n### D1 - PLAN ONE\n\nx\n\n### D3 - PLAN THREE\n\nx\n\n## Tasks\n\n### T259 (detectors)\n\n- **Decisions**:\n  - **T259-D1. Paths and names.** Never prose.\n  - **T259-D3. New by name.** Base against head.\n\n### T269 (the callee)\n\n- **T269-D1. OWN ONE.** x\n";
+    std::fs::write(dir.join("plan.md"), plan).unwrap();
+    std::fs::write(dir.join("spec.md"), "- **FR-001**: Ours.\n").unwrap();
+    std::fs::write(dir.join("request.md"), "> words\n").unwrap();
+    std::fs::write(
+        other.join("plan.md"),
+        "### T274 (x)\n\n  - **T274-D2. THEIRS TWO.** x\n",
+    )
+    .unwrap();
+    let out = scratch("out");
+    let body = "### T269 Approach (checklist part A)\n\n2. **The constraints.** T259-D1: detectors read paths and names. The shape of T259-D3; T269-D1 holds; 451 T274-D2; T259-D9.\n";
+    let key = "### T269 Approach (checklist part A)";
+    let m = build(&dir, &out, "T269", &under(&[(key, body)]), &[], "h").unwrap();
+    let cited = read(m.parent().unwrap(), "spec-cited.md");
+    for want in [
+        "<!-- feature 461 T259 -->\n  - **T259-D1. Paths and names.** Never prose.",
+        "<!-- feature 461 T259 -->\n  - **T259-D3. New by name.**",
+        "<!-- feature 451 T274 -->\n  - **T274-D2. THEIRS TWO.**",
+        "<!-- feature 461 T259 -->\n- **D9**: NOT FOUND - T259's section in specs/461-x holds no D9",
+    ] {
+        assert!(cited.contains(want), "{want}\n---\n{cited}");
+    }
+    for wrong in ["PLAN ONE", "PLAN THREE", "OWN ONE"] {
+        assert!(!cited.contains(wrong), "{wrong}\n---\n{cited}");
+    }
+}

@@ -13,6 +13,9 @@ use super::{named, read, ID, NAMED, QUALIFIED, RUN_ON};
 
 /// A heading line of a block, its title group 1: the task a block stands in is the one its heading leads with (451 T438).
 static BLOCK_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{2,4}\s+(.*)$"));
+/// A decision a block defines with its task's label, `- **T306-D2. ...**` or `### T306-D2 - ...`, the task group 1 (474 T14).
+static LABEL_DEFINED: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?m)^[ \t]*(?:#{2,4} |- \*\*|\*\*)(T\d+[a-z]?)-D\d+[a-z]?\b"));
 /// A bare decision id, which `section_ids_out` takes out of a labeled task section's text (451 T438).
 static BARE_DECISION: LazyLock<Regex> = LazyLock::new(|| re(r"\bD\d+[a-z]?\b"));
 /// A run of decisions named as the spec's in so many words, `spec D5`, `plan D5, D6`, `plan.md D7` (451 T438): kept in a labeled task
@@ -49,6 +52,28 @@ pub(super) fn labeled_owners(sections: &BTreeMap<String, String>, body: &str) ->
         }
     }
     owners
+}
+
+/// The tasks whose section `body` is a block of: each task a heading of it leads with, and each task a decision it defines is labeled
+/// with (`- **T306-D2. ...**`). A `T<n>-D<k>` label of one of these is the block's own; another task's is that task's (474 T14).
+pub(super) fn own_tasks(body: &str) -> BTreeSet<String> {
+    let mut own: BTreeSet<String> = BLOCK_HEAD
+        .captures_iter(body)
+        .map_while(Result::ok)
+        .flat_map(|h| {
+            leading_tasks(h[1].trim())
+                .into_iter()
+                .map(str::to_owned)
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    own.extend(
+        LABEL_DEFINED
+            .captures_iter(body)
+            .map_while(Result::ok)
+            .map(|c| c[1].to_owned()),
+    );
+    own
 }
 
 /// Each block of `under`: the labeled task sections it stands in, by the feature's plan.md (`labeled_owners`, 451 T438), and the

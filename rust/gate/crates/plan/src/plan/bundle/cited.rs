@@ -9,7 +9,7 @@ use fancy_regex::{Captures, Regex};
 use serde_json::{Map, Value};
 
 use super::super::sections::{leading_tasks, re, task_sections};
-use super::section::{is_task, section_ids_out};
+use super::section::{is_task, own_tasks, section_ids_out};
 use super::{
     expand_ranges, paragraphs, plans_of, read, requirements, DECISION, IDS, NAMED, QUALIFIED,
 };
@@ -47,6 +47,9 @@ pub(super) static SECTION_DECISION: LazyLock<Regex> = LazyLock::new(|| {
         r"(?m)^[ \t]*(?:#{2,4} |- \*\*|\*\*|- (?=D\d+[a-z]? - ))(?:T\d+[a-z]?-)?(D\d+[a-z]?)(?: - |\*\*|\.|,| |$)",
     )
 });
+/// A task's labeled decision, `T259-D1` or `451 T259-D1`: the feature group 1, the task group 2, the decision group 3 (474 T14).
+static LABEL: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?<![-\w])(?:(\d{3})\s+)?(T\d+[a-z]?)-(D\d+[a-z]?)\b"));
 /// The task a qualified run names before it, `451 T274's D3` (461 T68).
 static RUN_TASK: LazyLock<Regex> = LazyLock::new(|| re(r"\b(T\d+[a-z]?)'s\s"));
 
@@ -251,6 +254,19 @@ pub(super) fn named(body: &str, own_no: &str, owners: &[String]) -> Named {
         own: BTreeSet::new(),
         bare: String::new(),
     };
+    // another task's labeled decision is that task's section's, as `T259's D1` is; the block's own task's label is the block's, and
+    // `expand_ranges` drops every label (474 T14: 451 T269's `T259-D1` and `T259-D3` carried nothing, the label dropped whole)
+    let own = own_tasks(body);
+    for c in LABEL.captures_iter(body).map_while(Result::ok) {
+        let no = c.get(1).map_or(own_no, |m| m.as_str());
+        if no == own_no && own.contains(&c[2]) {
+            continue;
+        }
+        let pair = (format!("{no} {}", &c[2]), c[3].to_owned());
+        if !n.others.contains(&pair) {
+            n.others.push(pair);
+        }
+    }
     let expanded = expand_ranges(body);
     let expanded = if owners.is_empty() {
         expanded
