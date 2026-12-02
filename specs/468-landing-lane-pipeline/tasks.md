@@ -18,3 +18,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 - [ ] T72 [bugfix] the pulls-of-main tasks driver (rust/gate/crates/land/src/land/carry/pull_tasks.rs, keep_both) keeps an open box and its withdrawal both where each side added one in one hunk - 468 T70 fixed taken::again, which the carry and hand-in run, not the driver; found 2026-12-02 reading T70's paths, no instance seen
       research: rendering
+- [ ] T73 the lane applies cargo clippy --fix's machine fixes before it asks a fix-up builder for lint (proposed in 464 T145; escalation-check 2026-12-02 against the GM's 462 request.md lines 93 and 108): every develop-to-main batch from lane-84 to lane-91 went red on lint at attempt 1 (rust/gate and its crates), each costing one fix-up builder of 30 to 75 minutes, the window five of them were superseded in; the lane already reports lint first, so the remaining cost is the builder - let the tier or the batch's gate run clippy --fix (and cargo fmt) on the batch's crates, commit the result as the fix-up's head start, and ask a builder only for what is left
+      research: rendering
