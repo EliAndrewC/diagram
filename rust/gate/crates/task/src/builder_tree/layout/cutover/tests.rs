@@ -307,6 +307,13 @@ fn the_cutover_carries_fr_007_s_four_places_and_switches_the_layout() {
         ],
     );
     assert!(!check.stdout.contains("l7r-cache"), "{}", check.stdout);
+    // the check tree's entry gone from the checkout's registry: the move adds it, as it replaces the others
+    let check_tree = root.join(".worktrees").join("check");
+    let kept: Vec<Tree> = builder_pool::read_all(&m)
+        .into_iter()
+        .filter(|t| t.tree != check_tree)
+        .collect();
+    builder_pool::write(&m, &kept).unwrap();
 
     let r = layout(&clone, &dir, "move", "cutover");
     assert_eq!(r.code, 0, "{}{}", r.stdout, r.stderr);
@@ -477,7 +484,19 @@ fn an_unreadable_clone_a_dirty_coordinator_and_a_kept_pages_ref_are_named() {
             &pages.to_string_lossy(),
         ],
     );
+    // the ref at the pages clone's HEAD stands (a move stopped after its fetch is run again); one elsewhere is named
     git(&root, &["update-ref", PAGES_REF, "HEAD"]);
+    let equal = layout(&clone, &dir, "check", "cutover");
+    has(
+        &equal.stdout,
+        &["no ref the cutover carries points elsewhere"],
+    );
+    assert!(
+        !equal.stdout.contains("refs/parked/pages-clone ("),
+        "{}",
+        equal.stdout
+    );
+    commit(&pages, "pages.txt", "the pages clone's own commit\n");
     let check = layout(&clone, &dir, "check", "cutover");
     assert_eq!(check.code, 1, "{}{}", check.stdout, check.stderr);
     has(
@@ -521,4 +540,40 @@ fn a_pages_clone_git_cannot_fetch_from_stops_the_move_before_the_registry() {
         ],
     );
     assert_eq!(Layout::of(&root).unwrap().shape(), Shape::Clone);
+}
+
+#[test]
+fn a_rename_or_a_read_only_pass_that_fails_names_its_path() {
+    let (dir, _root) = world("cutover-io");
+    let gone = dir.join("gone");
+    let err = super::aside(&gone, ".moved-463").unwrap_err();
+    let renamed = err.starts_with("rename ") && err.contains("gone.moved-463");
+    assert!(renamed, "{err}");
+    let err = super::read_only(&gone).unwrap_err();
+    let named = err.starts_with(&format!("{}: ", gone.display()));
+    assert!(named, "{err}");
+}
+
+/// 463 T118's tier review (lane-92, f146): a merge whose old copy's name is taken stops before any row is written, and a re-run of
+/// a move stopped after its append leaves the rows already there as they stand, so each is counted once (FR-007).
+#[test]
+fn a_merge_writes_nothing_where_its_old_copy_s_name_is_taken_and_counts_a_row_once_on_a_re_run() {
+    let (dir, _root) = world("cutover-merge");
+    let (src, dst) = (dir.join("clone/l7r-said"), dir.join("checkout/l7r-said"));
+    put(&src, "s.jsonl", "{\"c\":1}\n");
+    put(&dst, "s.jsonl", "{\"m\":1}\n");
+    put(&dir.join("clone"), "l7r-said.moved-463", "");
+    let err = super::carry(&src, &dst, super::Rule::Merge).unwrap_err();
+    assert!(err.contains("l7r-said.moved-463 stands already"), "{err}");
+    assert_eq!(read(&dst.join("s.jsonl")), "{\"m\":1}\n");
+    std::fs::remove_file(dir.join("clone/l7r-said.moved-463")).unwrap();
+    // the first run's append stood before it stopped: the re-run leaves it, a hook's later row beside it
+    put(&dst, "s.jsonl", "{\"m\":1}\n{\"c\":1}\n{\"hook\":1}\n");
+    let line = super::carry(&src, &dst, super::Rule::Merge).unwrap();
+    let said = line.contains("1 of the rows there already from an earlier run");
+    assert!(said, "{line}");
+    assert_eq!(
+        read(&dst.join("s.jsonl")),
+        "{\"m\":1}\n{\"c\":1}\n{\"hook\":1}\n"
+    );
 }

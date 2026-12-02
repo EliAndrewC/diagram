@@ -11,10 +11,11 @@
 //!    into the main checkout at their own names, with the clone's HEAD, by one `git fetch` WITHOUT `+` (a non-fast-forward is
 //!    refused, never forced), then each read back equal. `main` is not carried: the checkout's is `origin`'s.
 //! 2. THE COMMON DIRECTORY'S STATE moved by step 1's rules ([`ENTRIES`], migration.md's "The inventory"), the lane's log first:
-//!    each file copied and checked by rows and SHA-256 - a merged one by its bytes, the checkout's old rows then the clone's -
-//!    before the clone's copy is renamed `<name>.moved-463` and its files made read-only (D6); a namesake the checkout holds of a
-//!    moved-in entry renamed `<name>.pre-463` and kept. A tree's own records go into the coordinator's own git directory (463 T91).
-//!    A cache, a lock and a dead entry are not named, so they stay with the clone. The tooling-state branch, the credential and the
+//!    each file copied and checked by rows and SHA-256 - a merged one by the clone's rows it appended, read back where they were
+//!    written (a hook's later row is not the check's), and rows a re-run finds there already left as they stand - its old copy's
+//!    name checked free first, then the clone's copy renamed `<name>.moved-463` and its files made read-only (D6); a namesake
+//!    the checkout holds of a moved-in entry renamed `<name>.pre-463` and kept. A tree's own records go into the coordinator's own
+//!    git directory (463 T91). A cache, a lock and a dead entry are not named, so they stay with the clone. The tooling-state branch, the credential and the
 //!    claims sheet are the carry list's (463 T99), not this unit's.
 //! 3. THE COORDINATOR'S TREE checked out, detached, at the clone's HEAD.
 //! 4. THE PAGES CLONE'S HEAD (`<clone>-pages`, D8) fetched without `+` under [`PAGES_REF`], the record's name for it; the page
@@ -392,8 +393,14 @@ fn clash_ground(w: &World) -> Ground {
                 .map(|have| format!("{r} ({} here, {} in the clone)", short(&have), short(sha)))
         })
         .collect();
-    if let Some(have) = pages_clone(w).and_then(|_| at_checkout(w, PAGES_REF)) {
-        clash.push(format!("{PAGES_REF} ({} here)", short(&have)));
+    if let Some(pages) = pages_clone(w) {
+        let head = git_in(&pages, &["rev-parse", "HEAD"]).map(|h| h.trim().to_owned());
+        if let Some(have) = at_checkout(w, PAGES_REF).filter(|have| head.as_ref() != Some(have)) {
+            clash.push(format!(
+                "{PAGES_REF} ({} here, not the pages clone's HEAD)",
+                short(&have)
+            ));
+        }
     }
     if clash.is_empty() {
         Ground::ok(format!(
@@ -548,8 +555,8 @@ fn io(what: &dyn std::fmt::Display) -> impl Fn(std::io::Error) -> String + '_ {
     move |e| format!("{what}: {e}")
 }
 
-/// `path` renamed `<path><suffix>`, refused where that name is taken.
-fn aside(path: &Path, suffix: &str) -> Result<PathBuf, String> {
+/// The name `<path><suffix>`, refused where it is taken.
+fn free(path: &Path, suffix: &str) -> Result<PathBuf, String> {
     let mut to = path.as_os_str().to_owned();
     to.push(suffix);
     let to = PathBuf::from(to);
@@ -559,6 +566,46 @@ fn aside(path: &Path, suffix: &str) -> Result<PathBuf, String> {
             to.display()
         ));
     }
+    Ok(to)
+}
+
+/// Whether `hay` holds `needle` (not empty) from the start of one of its lines.
+fn at_line(hay: &[u8], needle: &[u8]) -> bool {
+    hay.windows(needle.len())
+        .enumerate()
+        .any(|(i, w)| w == needle && (i == 0 || hay[i - 1] == b'\n'))
+}
+
+/// The clone's rows `body` appended to the checkout's file `d` and read back where they were written - a row a hook run from the
+/// checkout appends after them is not this check's - true; or, where `d` holds them already from a line's start (a re-run of a move
+/// stopped after its append), left as they stand so each row is counted once (FR-007), false.
+fn merge(d: &Path, body: &[u8]) -> Result<bool, String> {
+    let before = std::fs::read(d).map_err(io(&d.display()))?;
+    if !body.is_empty() && at_line(&before, body) {
+        return Ok(false);
+    }
+    let mut tail = Vec::new();
+    if !before.is_empty() && !before.ends_with(b"\n") {
+        tail.push(b'\n');
+    }
+    tail.extend_from_slice(body);
+    let mut f = std::fs::OpenOptions::new()
+        .append(true)
+        .open(d)
+        .map_err(io(&d.display()))?;
+    std::io::Write::write_all(&mut f, &tail).map_err(io(&d.display()))?;
+    // an appending write leaves the offset at its own end, wherever another writer's rows fell
+    let end = usize::try_from(std::io::Seek::stream_position(&mut f).map_err(io(&d.display()))?)
+        .unwrap_or(usize::MAX);
+    let got = std::fs::read(d).map_err(io(&d.display()))?;
+    let start = end.saturating_sub(tail.len());
+    checked(d, got.get(start..end).unwrap_or_default(), &tail)?;
+    Ok(true)
+}
+
+/// `path` renamed `<path><suffix>`, refused where that name is taken.
+fn aside(path: &Path, suffix: &str) -> Result<PathBuf, String> {
+    let to = free(path, suffix)?;
     std::fs::rename(path, &to).map_err(io(&format!(
         "rename {} to {}",
         path.display(),
@@ -584,11 +631,13 @@ fn read_only(path: &Path) -> Result<(), String> {
 
 /// One entry carried from `src` to `dst` by `rule` and checked; its old copy renamed and made read-only. Its line, or the error.
 fn carry(src: &Path, dst: &Path, rule: Rule) -> Result<String, String> {
+    // the old copy's name free before anything is written, so a move never stops with rows appended and its source in place
+    free(src, MOVED)?;
     let mut pre = None;
     if rule != Rule::Merge && std::fs::symlink_metadata(dst).is_ok() {
         pre = Some(aside(dst, PRE)?);
     }
-    let (mut files, mut rows) = (0, 0);
+    let (mut files, mut rows, mut kept_rows) = (0, 0, 0);
     for rel in under(src).map_err(io(&src.display()))? {
         let (s, d) = (at(src, &rel), at(dst, &rel));
         std::fs::create_dir_all(d.parent().unwrap_or(dst)).map_err(io(&d.display()))?;
@@ -600,25 +649,14 @@ fn carry(src: &Path, dst: &Path, rule: Rule) -> Result<String, String> {
             continue;
         }
         let body = std::fs::read(&s).map_err(io(&s.display()))?;
-        let want = if rule == Rule::Merge && d.exists() {
-            let mut before = std::fs::read(&d).map_err(io(&d.display()))?;
-            let mut tail = Vec::new();
-            if !before.is_empty() && !before.ends_with(b"\n") {
-                tail.push(b'\n');
+        if rule == Rule::Merge && d.exists() {
+            if !merge(&d, &body)? {
+                kept_rows += summed(&body).0;
             }
-            tail.extend_from_slice(&body);
-            let mut f = std::fs::OpenOptions::new()
-                .append(true)
-                .open(&d)
-                .map_err(io(&d.display()))?;
-            std::io::Write::write_all(&mut f, &tail).map_err(io(&d.display()))?;
-            before.extend_from_slice(&tail);
-            before
         } else {
             std::fs::copy(&s, &d).map_err(io(&d.display()))?;
-            body.clone()
-        };
-        checked(&d, &std::fs::read(&d).map_err(io(&d.display()))?, &want)?;
+            checked(&d, &std::fs::read(&d).map_err(io(&d.display()))?, &body)?;
+        }
         rows += summed(&body).0;
     }
     let old = aside(src, MOVED)?;
@@ -628,9 +666,15 @@ fn carry(src: &Path, dst: &Path, rule: Rule) -> Result<String, String> {
     } else {
         "moved to"
     };
-    let kept = pre
+    let mut kept = pre
         .map(|p| format!(", its namesake kept as {}", p.display()))
         .unwrap_or_default();
+    if kept_rows > 0 {
+        _ = write!(
+            kept,
+            ", {kept_rows} of the rows there already from an earlier run and left as they stood"
+        );
+    }
     Ok(format!(
         "{} {how} {}: {files} file{}, {rows} rows, each checked by rows and SHA-256; the old copy {}, read-only{kept}",
         src.display(),

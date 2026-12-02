@@ -318,6 +318,11 @@ fn a_measurement_s_cold_tree_yields_to_an_owed_repair_under_the_line() {
     );
     // 4 GiB in use: past the 3.46 yield point, under the 6.00 line, the lane's repair of T02 owed (not T09, which the fixture's tasks.md ticks: a landed repair is owed nothing)
     stat(4);
+    // no repair owed yet: the measurement stands on its share, with nothing to yield to
+    let alone = run(&words(&["take", "T03", "9001-x", "measurement"]), &root, &e);
+    assert_eq!(alone.code, 0, "{}", alone.stderr);
+    let freed = run(&words(&["release", "T03", "9001-x"]), &root, &e);
+    assert_eq!(freed.code, 0, "{}", freed.stderr);
     owe(&root, "r1", "T02");
     // the warm tree passes on the share, yielding to no repair
     let warm = run(&words(&["take", "T03", "9001-x", "measurement"]), &root, &e);
