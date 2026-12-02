@@ -61,11 +61,8 @@ const OPS: [(&str, &str); 3] = [
 
 /// Whether `r` is an entry this hand-in serves: an integrate repair `why` `main` or `revert`, or a red alone batch's (465 T03,
 /// held under `main` as a red merge's is, and handed in as ONE ordinary commit on `staging` as that one is).
-/// ... and a TASKLESS repair (468 T54, r121: a hand carry's change, no task named), which the queue holds under `main` too: its
-/// change and its fix ONE ordinary commit on `staging`, as a red merge's.
 fn serves(r: &Repair) -> bool {
-    (r.kind == repairs::INTEGRATE && (r.why == "main" || r.why == "revert" || r.alone()))
-        || r.key == MAIN_KEY
+    r.kind == repairs::INTEGRATE && (r.why == "main" || r.why == "revert" || r.alone())
 }
 
 /// Whether the tree's builder was briefed for an integrate repair this module hands in: held under [`MAIN_KEY`] (a `why` `main`

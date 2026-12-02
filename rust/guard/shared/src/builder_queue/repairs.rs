@@ -548,14 +548,6 @@ pub fn open(common: &Path) -> Vec<Repair> {
                 continue;
             }
         }
-        // 468 T54 (r121, 2026-12-02): a TASKLESS entry - its change a session's hand carry, no done line naming it, the entry naming
-        // no task - is held as a `why` `main` entry is (`staged.rs`), its id its task and `main` its feature: its command printed
-        // `T= F=`, which cannot run, so every handout passed it on SCHED_OK
-        let (key, tasks) = if tasks.is_empty() && key.is_empty() {
-            (staged::MAIN_KEY.to_owned(), vec![id.to_owned()])
-        } else {
-            (key, tasks)
-        };
         let text = |k: &str| e[k].as_str().unwrap_or_default().to_owned();
         let mut r = Repair {
             id: id.to_owned(),

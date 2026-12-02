@@ -248,34 +248,6 @@ fn a_red_alone_batch_s_repair_is_one_plain_commit_on_staging_s_tip() {
     answered(&root, "r1");
 }
 
-/// 468 T54 (r121, 2026-12-02): a taskless fix repair - its ejected change a session's hand carry, no task named - is held under
-/// `main` as a red merge's is (the queue's reader) and handed in the same way: the change and its fix one plain commit on `staging`'s
-/// tip, the entry answered.
-#[test]
-fn a_taskless_repair_is_one_plain_commit_on_staging_s_tip() {
-    let (_dir, root, tree, staging, _main) = main_world("integrate-taskless", false);
-    let change = "8".repeat(40);
-    let entry = format!("{{\"utc\": \"2026-12-02T03:20:36Z\", \"repair\": \"r1\", \"feature\": \"\", \"tasks\": [], \"kind\": \"fix\", \"ejected\": [\"{change}\"], \"batch\": \"check-589\", \"why\": \"red\", \"units\": [\"hooks-changed\"], \"attempt\": \"a\"}}\n");
-    put(&root, ".git/l7r-lane/repairs.jsonl", &entry);
-    let eject = format!("{{\"utc\": \"2026-12-02T03:20:36Z\", \"event\": \"eject\", \"batch\": \"check-589\", \"change\": \"{change}\", \"repair\": \"r1\", \"why\": \"red\"}}\n");
-    put(&root, ".git/l7r-lane/lane.jsonl", &eject);
-    put(&tree, "rust/fix.rs", "fn fix() {}\n");
-    let said = handed(&tree, "r1", "main");
-    assert_eq!(
-        (said.code, said.stderr.as_str()),
-        (0, ""),
-        "{}",
-        said.stdout
-    );
-    let now = tip(&root);
-    assert_eq!(parents(&root, &now), [staging]);
-    assert_eq!(
-        git(&root, &["show", "--name-only", "--format=", &now]),
-        "rust/fix.rs"
-    );
-    answered(&root, "r1");
-}
-
 #[test]
 fn a_revert_s_repair_is_not_held_by_the_failing_change_s_uncarried_done_ref() {
     let (_dir, root, tree) = pool("integrate-revert");
