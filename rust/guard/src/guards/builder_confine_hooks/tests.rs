@@ -256,6 +256,9 @@ fn a_builder_s_read_of_a_plan_file_is_refused_naming_make_plan_section() {
     let text = refusal(&said).expect("refused");
     assert!(text.contains("make plan-section T=T06 F=470"), "{text}");
     assert!(text.contains(&plan.display().to_string()), "{text}");
+    // 472 T33: the escape states its reason rule, as the escape's own refusal does
+    let rule = "<reason>`, the reason two words or more and eight characters.";
+    assert!(text.contains(rule), "{text}");
     let grep = json!({"pattern": "T06", "path": plan, "output_mode": "content"});
     assert!(refusal(&w.ask("a1", "Grep", &grep, &w.tree)).is_some());
     assert!(refusal(&w.bash(&format!("sed -n 1,40p {}", plan.display()))).is_some());

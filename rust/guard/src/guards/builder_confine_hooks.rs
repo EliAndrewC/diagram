@@ -146,11 +146,12 @@ impl Builder {
         Some(tree.join(inner))
     }
 
-    /// The refusal of its reads of the plan files `read`.
+    /// The refusal of its reads of the plan files `read`. It states the escape's reason rule (`enough`, both forms) as the
+    /// escape's own refusal does, or a one-word reason is refused a second time (472 T33, message-check FIDELITY).
     fn plan_refusal(&self, read: &[String]) -> String {
         let first = self.task.split(',').next().unwrap_or_default();
         format!(
-            "BLOCKED (builder-confine): read your plan sections with `make plan-section T={first} F={}` (T=D<n> for a decision, CITED=1 for the sections it names), not by reading {}. A section it cannot print: {}=\"<reason>\" in the command, or the brief line `{}: <reason>`.",
+            "BLOCKED (builder-confine): read your plan sections with `make plan-section T={first} F={}` (T=D<n> for a decision, CITED=1 for the sections it names), not by reading {}. A section it cannot print: {}=\"<reason>\" in the command, or the brief line `{}: <reason>`, the reason two words or more and eight characters.",
             self.feature,
             read.join(" "),
             plan::TOKEN,
