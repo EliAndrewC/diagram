@@ -218,7 +218,7 @@ fn the_idle_tier_s_and_gate_s_peaks_are_held_under_the_line() {
     assert_eq!(idle.code, 2, "{}", idle.stderr);
     assert!(
         idle.stderr.contains("memory in use is 5.00 of 10.00 GiB")
-            && idle.stderr.contains("past the line of 0.6 of the cap less 2.98 GiB held for the lane gate's and tier's peaks (3.02 GiB)"),
+            && idle.stderr.contains("past the line of 0.6 of the cap less 1.81 GiB held for the lane gate's and tier's peaks (4.19 GiB)"),
         "{}",
         idle.stderr
     );

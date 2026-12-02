@@ -45,10 +45,14 @@ pub const FRESH_S: u64 = 60;
 const TAIL: u64 = 64 << 10;
 /// Bytes in a GiB.
 pub const GIB: f64 = 1_073_741_824.0;
-/// The peak, bytes, reserved for each of the lane's gate and the correctness tier's runner. MEASURED, roughly (470 T38's line:
-/// "about 1.6 GB each"): memguard named the tier runner at 1.6 GB when it killed it (2026-12-02 about 09:43 laptop time), the
-/// lane gate's taken as the same (UNRESEARCHED: no gate peak recorded).
-pub const RESERVE_BYTES: u64 = 1_600_000_000;
+/// The peak, bytes, reserved for each of the lane's gate and the correctness tier's runner. MEASURED (470 T40, set by 470 T41;
+/// `dev/measurements/2026-12-02/470-t40-mem-peaks/results.md`, `docs/process-decisions.md` "The memory line reserves less than
+/// the runners' whole peaks; the count is not the peak's lever"): 0.97e9 (0.90 GiB) each puts the line at 4.19 GiB with both
+/// runners idle, where the sampler's trailing 180 s read past it on 0.9% / 2.1% of 2026-12-01..02's samples at 2 / 3 trees held -
+/// against 25.6% / 30.6% at 470 T38's 1.6e9 (line 3.02), which stepped the count toward 1. The runners' compile peaks share the
+/// builders' build slots, so reserving their whole peaks (the tier's 3.29, the gate's 4.28 GiB over the idle floor) on top of the
+/// builders' counted them twice.
+pub const RESERVE_BYTES: u64 = 970_000_000;
 
 /// Memory in use against a cap, in bytes, and whose it is: `shared` (the containers' slice, sampled) or `own` (this container).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -351,10 +355,10 @@ mod tests {
         // no runner: both reserved whole
         std::fs::create_dir_all(&proc).unwrap();
         assert_eq!(reserve(&proc, &common), 2 * RESERVE_BYTES);
-        // the lane's runner, its session holding a gate's 1,000,000 kB beside its own 1,000 kB; another clone's tier runner and a
+        // the lane's runner, its session holding a gate's 500,000 kB beside its own 1,000 kB; another clone's tier runner and a
         // stray process with no stat are not this clone's
         process(&proc, 10, &["/x/l7r-gate", "lane", "--work", &c], 10, 1000);
-        process(&proc, 11, &["make", "land"], 10, 1_000_000);
+        process(&proc, 11, &["make", "land"], 10, 500_000);
         process(
             &proc,
             20,
@@ -370,10 +374,7 @@ mod tests {
             9,
         );
         put(&proc.join("30/cmdline"), "cargo\0");
-        assert_eq!(
-            reserve(&proc, &common),
-            2 * RESERVE_BYTES - 1_001_000 * 1024
-        );
+        assert_eq!(reserve(&proc, &common), 2 * RESERVE_BYTES - 501_000 * 1024);
         // the tier's runner past its peak: nothing reserved for it
         process(
             &proc,
@@ -382,6 +383,6 @@ mod tests {
             21,
             2_000_000,
         );
-        assert_eq!(reserve(&proc, &common), RESERVE_BYTES - 1_001_000 * 1024);
+        assert_eq!(reserve(&proc, &common), RESERVE_BYTES - 501_000 * 1024);
     }
 }

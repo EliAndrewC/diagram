@@ -564,7 +564,7 @@ fn a_row_s_shared_cap_is_read_in_gib_and_a_step_on_it_records_its_figures() {
 
 mod pids;
 
-/// A calm sample whose handout reading is `used` GiB against a 3.02 GiB line (0.6 of 10 GiB less both runners' 1.6 GB reserved).
+/// A calm sample whose handout reading is `used` GiB against a 4.19 GiB line (0.6 of 10 GiB less both runners' 0.97e9 bytes reserved, 470 T41).
 fn lined(at: u64, used: f64) -> Seen {
     #[expect(
         clippy::cast_possible_truncation,
@@ -573,7 +573,7 @@ fn lined(at: u64, used: f64) -> Seen {
     )]
     let used = (used * 1_073_741_824.0) as u64;
     Seen {
-        line: Some((used, 3_242_450_944)),
+        line: Some((used, 4_502_450_944)),
         ..calm(at)
     }
 }
@@ -583,12 +583,12 @@ fn lined(at: u64, used: f64) -> Seen {
 #[test]
 fn a_reading_past_the_handout_line_for_its_window_steps_down_one_and_holds_the_count_up() {
     // RED FIRST: past the line for its window, no step - the shared cap's room (2.6 of 10 GiB) is wide
-    let past = hist(10_000, MEM_LINE_DOWN_S, |at| lined(at, 4.0));
+    let past = hist(10_000, MEM_LINE_DOWN_S, |at| lined(at, 5.0));
     let step = decide(&past, 4, 4, None, 10).unwrap();
     assert_eq!(step.to, 3);
     assert_eq!(
         step.why,
-        "the handout's memory reading past its line for 3 min: 4.00 of a 3.02 GiB line (0.6 of the cap less the lane gate's and tier's unheld peaks, 470 T38)"
+        "the handout's memory reading past its line for 3 min: 5.00 of a 4.19 GiB line (0.6 of the cap less the lane gate's and tier's unheld peaks, 470 T38)"
     );
     // a passing peak: one sample under it inside the window steps nothing
     let mut brief = past.clone();
@@ -597,7 +597,7 @@ fn a_reading_past_the_handout_line_for_its_window_steps_down_one_and_holds_the_c
     // a history short of the window steps nothing
     assert_eq!(
         decide(
-            &hist(10_000, MEM_LINE_DOWN_S - 30, |at| lined(at, 4.0)),
+            &hist(10_000, MEM_LINE_DOWN_S - 30, |at| lined(at, 5.0)),
             4,
             4,
             None,
@@ -610,7 +610,7 @@ fn a_reading_past_the_handout_line_for_its_window_steps_down_one_and_holds_the_c
     assert_eq!(decide(&calm_h, 3, 4, None, 10).unwrap().to, 4);
     let mut once = calm_h.clone();
     let n = once.len();
-    once[n - 3] = lined(once[n - 3].at, 4.0);
+    once[n - 3] = lined(once[n - 3].at, 5.0);
     assert_eq!(decide(&once, 3, 4, None, 10), None);
     // the row's mem_use read as the reading and its line
     let row = json!({"mem_use": {"used": 5, "max": 10, "from": "own", "line": 4, "reserve": 2}});
