@@ -496,3 +496,54 @@ fn a_task_qualified_by_its_log_s_own_number_is_its_own() {
         r.stdout
     );
 }
+
+/// 471 T16: the task-id and fallback rules re-file only lines written before 451 T56's writer landed (2026-11-21T08:32:51Z); a later
+/// line was filed by the writer's own chain (and since 451 T161 and T529 by its own words), so it is left where it is, counted apart.
+/// On 2026-12-01 the unbounded rules, run DRY over the clone's 49 logs, would have moved 5,977 such lines by the fallback alone.
+#[test]
+fn a_line_the_writer_filed_is_not_moved_by_task_id_or_the_fallback() {
+    let d = crate::checks::scratch("measure-refile-bound");
+    put(&d.join("specs/385-c/tasks.md"), "- [ ] T03 old\n");
+    put(&d.join("specs/449-b/tasks.md"), "- [ ] T236 y\n");
+    put(&d.join("specs/451-a/tasks-done.md"), "- [x] T47 flake\n");
+    put(
+        &d.join(".git/task-starts.jsonl"),
+        concat!(
+            "{\"feature\": \"451-a\", \"task\": \"T45\", \"utc\": \"2026-11-21T07:00:00Z\"}\n",
+            "{\"feature\": \"449-b\", \"task\": \"T236\", \"utc\": \"2026-11-22T10:00:00Z\"}\n",
+            "{\"feature\": \"451-a\", \"task\": \"T45\", \"utc\": \"2026-11-22T11:00:00Z\"}\n",
+        ),
+    );
+    let ev = d.join("events");
+    put(
+        &ev.join("385-c.jsonl"),
+        concat!(
+            // before the bound: moved by the fallback (451-a's T45 the clone's last start)
+            "{\"t\":\"2026-11-21T08:00:00Z\",\"sid\":\"m\",\"ev\":\"Stop\",\"id\":\"o1\",\"task\":\"T47\"}\n",
+            // after it: a task-id move (449-b's fresh T236 start) and a fallback move, both left
+            "{\"t\":\"2026-11-22T12:00:00Z\",\"sid\":\"m\",\"ev\":\"Stop\",\"id\":\"n1\",\"task\":\"T236\"}\n",
+            "{\"t\":\"2026-11-22T12:00:00Z\",\"sid\":\"m\",\"ev\":\"Stop\",\"id\":\"n2\",\"task\":\"T47\"}\n",
+        ),
+    );
+    let (root, dir) = (d.display().to_string(), ev.display().to_string());
+    let projects = d.join("projects").display().to_string();
+    let r = cli(&args(&[
+        "--root",
+        &root,
+        "--dir",
+        &dir,
+        "--projects",
+        &projects,
+    ]));
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    for want in [
+        "refile: 385-c -> 451-a: 1 lines (0 by brief, 0 by task id, 1 by the fallback)\n",
+        "refile: 1 lines moved\n",
+        "refile: 2 lines left whose task",
+        "refile: 2 of them written since 451 T56's writer (2026-11-21T08:32:51Z), which the task-id and fallback rules leave where the writer filed them (471 T16)\n",
+    ] {
+        assert!(r.stdout.contains(want), "{want:?} in {}", r.stdout);
+    }
+    assert_eq!(ids(&ev.join("385-c.jsonl")), ["n1:T236", "n2:T47"]);
+    assert_eq!(ids(&ev.join("451-a.jsonl")), ["o1:T47"]);
+}

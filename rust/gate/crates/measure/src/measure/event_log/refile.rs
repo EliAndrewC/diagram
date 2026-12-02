@@ -13,6 +13,8 @@
 //!   collide across features (`T03` is a task of 16 features), so the clone's own starts say which one this line meant. The rule is the
 //!   writer's own `started`, called with the starts made by the line's time (451 T56: one reader, not a copy), so a start more than
 //!   72 h before the line names none (451 T53's `STALE_START_S`).
+//! - BOUNDED (471 T16): the task-id and fallback rules take only a line written before 451 T56's writer landed ([`WRITER_SINCE`]); a
+//!   later line was filed by the writer's own chain, is left where it is and counted apart.
 //! - BY THE FALLBACK (451 T56): where no start names the task, the writer's next link - feature.json at the line's time, which
 //!   `make task-start` rewrites to the feature it starts, so the feature of the clone's last start by then - when that feature has the
 //!   id, the line marked `"fallback": true` as the writer marks it. WHY: 451 T47's three spec-fidelity rounds, briefed `T47 plan review`,
@@ -63,6 +65,12 @@ const CARRYING: [&str; 4] = ["tick", "task-start", "decide", "land"];
 /// GUESS knob: 60 s. 322 of 335 `task-start` calls took 60 s or less, p90 9.4 s, measured 2026-11-20 (the `ms` of every log's
 /// `task-start` `PostToolUse` line); a longer call's `PreToolUse` finds no start of its own and is left, counted.
 const START_SLACK: f64 = 60.0;
+/// The writer of 451 T56 (61edde981d, landed 2026-11-21T03:32:51-05:00) runs the task-id and fallback rules itself as it files a line,
+/// and since 451 T161 and T529 files a line by its own words first, so those two rules re-file only a line written before it (471 T16).
+/// WHY: on 2026-12-01, run DRY over the clone's 49 logs without this bound, they would have moved 7,018 lines, 5,977 by the fallback
+/// (467 -> 461 2,577, 468 -> 461 1,556, 462 -> 451 617), lines feature.json's guess would misfile. CONVENTION: the commit's time, the
+/// clones' hooks rebuilt from main within minutes of it; the 451 T47 lines that motivated T56 (2026-11-20T23:56Z) fall before it.
+const WRITER_SINCE: &str = "2026-11-21T08:32:51Z";
 
 fn re(p: &str) -> Regex {
     l7r_shared::regex::build(p).unwrap_or_else(|e| unreachable!("a fixed pattern: {e}"))
@@ -137,6 +145,8 @@ struct Facts {
     subagents: HashMap<String, Option<PathBuf>>,
     /// the pool's holds of its trees (471 T13, [`by_hold`])
     holds: Vec<Hold>,
+    /// [`WRITER_SINCE`] in UTC seconds: a line at or after it is not moved by task id or the fallback (471 T16)
+    since: f64,
     task_box: Regex,
     task_named: Regex,
 }
@@ -156,6 +166,7 @@ impl Facts {
             briefs: HashMap::new(),
             subagents: HashMap::new(),
             holds: held::holds(&[root.to_path_buf()]),
+            since: ts(WRITER_SINCE).unwrap_or_else(|e| unreachable!("a fixed time: {e:?}")),
             task_box: re(r"^- \[[ xX]\] (T\d+[a-z]?)\b"),
             task_named: re(r"\b(T\d+[a-z]?)\b"),
         }
@@ -345,7 +356,7 @@ fn verdict(facts: &mut Facts, feature: &str, raw: &str) -> Option<(String, Rule,
         };
         return Some((to, Rule::Brief, Value::Object(e).to_string()));
     }
-    if task.is_empty() || facts.has(feature, &task) {
+    if task.is_empty() || facts.has(feature, &task) || at >= facts.since {
         return None;
     }
     let (to, rule) = match facts.started(&task, at) {
@@ -372,6 +383,8 @@ struct Tally {
     retasked: BTreeMap<String, usize>,
     /// by log, then task id: the lines no rule places (471 T22: named, so their source is seen, not only their sum)
     left: BTreeMap<String, BTreeMap<String, usize>>,
+    /// of the left lines, those written at or after [`WRITER_SINCE`], which the task-id and fallback rules leave (471 T16)
+    newer: usize,
 }
 
 /// One source log (in `from`) re-filed: its moves appended to their targets (in `dir`), its kept lines written back.
@@ -410,11 +423,12 @@ fn refile_log(
             kept.push_str(&written);
             kept.push('\n');
         } else {
-            let task = serde_json::from_str::<Value>(line)
-                .ok()
-                .map(|e| text(&e, "task"))
-                .unwrap_or_default();
+            let e = serde_json::from_str::<Value>(line).unwrap_or_default();
+            let task = text(&e, "task");
             if !task.is_empty() && !facts.has(feature, &task) {
+                if ts(&text(&e, "t")).is_ok_and(|at| at >= facts.since) {
+                    tally.newer += 1;
+                }
                 *tally
                     .left
                     .entry(feature.to_owned())
@@ -542,6 +556,13 @@ pub fn cli_in(args: &[String], env: &Reader) -> Reply {
             .flat_map(BTreeMap::values)
             .sum::<usize>()
     );
+    if tally.newer > 0 {
+        let _ = writeln!(
+            out,
+            "refile: {} of them written since 451 T56's writer ({WRITER_SINCE}), which the task-id and fallback rules leave where the writer filed them (471 T16)",
+            tally.newer
+        );
+    }
     for (log, tasks) in &tally.left {
         let _ = writeln!(out, "{}", left_line(log, tasks));
     }

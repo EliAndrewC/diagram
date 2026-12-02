@@ -72,7 +72,7 @@ fn lines() -> Vec<Value> {
             &json!({"aid": "B1", "agent": "general-purpose", "named": 1}),
         ),
     ]);
-    // the memory sampler: a wait loop in the background, under the mark alone
+    // the memory sampler: a wait loop in the background, under the mark alone, named by every stop line after it (its session's list, 471 T21)
     all.extend(bash("00:12", "00:13", "w1", &json!({"bg_id": "xs"})));
     all.push(line(
         "00:15",
@@ -141,7 +141,7 @@ fn landings() -> Vec<Value> {
         line(
             "02:42",
             "Stop",
-            &json!({"inflight": [{"id": "xl1", "type": "shell"}]}),
+            &json!({"inflight": [{"id": "xl1", "type": "shell"}, {"id": "xs", "type": "shell"}]}),
         ),
         phase("land", "gate", "02:50", "03:20", &json!({"code": 1})),
         phase(
@@ -218,7 +218,7 @@ fn landings() -> Vec<Value> {
         line(
             "05:20",
             "Stop",
-            &json!({"inflight": [{"id": "xl3", "type": "shell"}, {"id": "B2", "type": "subagent"}]}),
+            &json!({"inflight": [{"id": "xl3", "type": "shell"}, {"id": "B2", "type": "subagent"}, {"id": "xs", "type": "shell"}]}),
         ),
     ]);
     all
@@ -382,11 +382,11 @@ fn a_gate_waited_on_beside_a_builder_s_wait_loop_is_the_gate_s_blocking() {
     let (d, root) = world_with("task-time-tier-loop", &more);
     let mut text = std::fs::read_to_string(d.join("root/.git/l7r-events/451-x.jsonl")).unwrap();
     // the session's stop during the first gate lists the loop before the landing, as the real log did
-    let listed = r#""inflight":[{"id":"xl1","type":"shell"}]"#;
+    let listed = r#""inflight":[{"id":"xl1","type":"shell"},{"id":"xs","type":"shell"}]"#;
     assert!(text.contains(listed), "{text}");
     text = text.replace(
         listed,
-        r#""inflight":[{"id":"xw9","type":"shell"},{"id":"xl1","type":"shell"}]"#,
+        r#""inflight":[{"id":"xw9","type":"shell"},{"id":"xl1","type":"shell"},{"id":"xs","type":"shell"}]"#,
     );
     std::fs::write(d.join("root/.git/l7r-events/451-x.jsonl"), text).unwrap();
     let out = report(&d, &root, &at("00:00")).stdout;

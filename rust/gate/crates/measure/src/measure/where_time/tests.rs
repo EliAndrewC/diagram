@@ -803,3 +803,48 @@ fn a_pool_tree_s_phase_is_tied_to_its_holder_s_run() {
         assert!(out.contains(want), "{want}\n{out}");
     }
 }
+
+/// 471 T21: a background run that died with no notice ends at its session's first `Stop` or `SubagentStop` after its launch whose
+/// `inflight` list leaves it out (471 T07's bound on the listing, given to the booking), never at the window's end; one every such line
+/// names, or one no such line follows, stays open to the window's end; a line before the launch's `PostToolUse` bounds nothing.
+#[test]
+fn a_dead_background_run_ends_at_the_first_stop_that_leaves_it_out() {
+    let bash = |t: &str, ev: &str, id: &str, bg: &str| json!({"t": at(t), "sid": "s", "ev": ev, "tool": "Bash", "id": id, "bg": bg, "make": "map"});
+    let lines = evs(&[
+        bash("08:00:00", "PreToolUse", "d", ""),
+        json!({"t": at("08:00:00.500"), "sid": "s", "ev": "SubagentStop", "aid": "a0", "inflight": []}),
+        bash("08:00:01", "PostToolUse", "d", "bd"),
+        bash("08:00:02", "PreToolUse", "k", ""),
+        bash("08:00:03", "PostToolUse", "k", "bk"),
+        json!({"t": at("08:01:00"), "sid": "s", "ev": "SubagentStop", "aid": "a1", "inflight": [{"id": "bd", "type": "shell"}, {"id": "bk", "type": "shell"}]}),
+        json!({"t": at("08:02:00"), "sid": "o", "ev": "Stop", "inflight": []}),
+        json!({"t": at("08:03:00"), "sid": "s", "ev": "Stop", "inflight": [{"id": "bk", "type": "shell"}]}),
+        json!({"t": at("08:04:00"), "sid": "s", "ev": "Stop"}),
+        json!({"t": at("08:05:00"), "sid": "s", "ev": "Stop", "inflight": []}),
+        bash("08:06:00", "PreToolUse", "l", ""),
+        bash("08:06:01", "PostToolUse", "l", "bl"),
+    ]);
+    let none = HashMap::new();
+    let window = columns::Window {
+        stopped: &HashMap::new(),
+        queued: &none,
+        end: ts(&at("09:00:00")).unwrap(),
+        enqueued: &none,
+        goal: "",
+    };
+    let ran = columns::runs(&lines, &[], &[], &window).unwrap();
+    let got: Vec<(&str, f64, bool)> = ran
+        .runs
+        .iter()
+        .map(|r| (r.id.as_str(), r.t1 - r.t0, r.open))
+        .collect();
+    // `d` ends at 08:03 (the first of its session's lists to leave it out), `k` at 08:05, `l` open to 09:00
+    assert_eq!(
+        got,
+        [
+            ("d", 180.0, false),
+            ("k", 298.0, false),
+            ("l", 3240.0, true)
+        ]
+    );
+}

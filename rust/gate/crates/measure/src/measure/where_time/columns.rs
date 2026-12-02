@@ -11,7 +11,7 @@
 //! A BACKGROUND RUN ENDS at the main transcript's `queue-operation` `enqueue` row naming its `<tool-use-id>` - when its notice was queued,
 //! seconds after the run ended - never at the `BgEnd` line's `t`, which is when the notice reached the session, minutes late while the
 //! session is mid-turn: one enqueued 11:44:08, delivered 11:47:41 (T04's plan review, 2026-11-20). No enqueue row: the `BgEnd`'s `t`; no
-//! `BgEnd`: the `TaskStop` call that stopped it ([`stopped`]); none of these: open to the window's end (data-model's edge case: never zero). A subagent's background run ends at its transcript's
+//! `BgEnd`: the `TaskStop` call that stopped it ([`stopped`]); none: the first stop line listing the session's background tasks that leaves it out ([`dropped`], 471 T21); none of these: open to the window's end (data-model's edge case: never zero). A subagent's background run ends at its transcript's
 //! `queued_command` attachment, T09's.
 //!
 //! COMPILE (D4) is the union of the `build` and `cover-build` phase spans a run holds; the rest of the run stays its own bucket. D4 says
@@ -602,6 +602,23 @@ pub fn runs(
             stops.entry(task.as_str()).or_insert(t_of(e)?);
         }
     }
+    // session -> its `Stop` and `SubagentStop` lines that list its background tasks, in time order: when, and the ids they name (471 T21)
+    let mut lists: HashMap<String, Vec<(f64, Vec<&str>)>> = HashMap::new();
+    for e in stream
+        .iter()
+        .filter(|e| is(e, "ev", "Stop") || is(e, "ev", "SubagentStop"))
+    {
+        if let Some(list) = e.get("inflight").and_then(serde_json::Value::as_array) {
+            let named = list
+                .iter()
+                .filter_map(|x| x.get("id").and_then(serde_json::Value::as_str))
+                .collect();
+            lists
+                .entry(or_s(e, "sid"))
+                .or_default()
+                .push((t_of(e)?, named));
+        }
+    }
     let mut out = Runs::default();
     for e in stream {
         if !(is(e, "ev", "PreToolUse") && is(e, "tool", "Bash")) {
@@ -623,6 +640,7 @@ pub fn runs(
                 .or_else(|| w.queued.get(&id))
                 .or_else(|| stops.get(bg_id.as_str()))
                 .copied()
+                .or_else(|| dropped(&lists, &or_s(e, "sid"), bg_id, *post))
         } else {
             Some(*post)
         };
@@ -648,6 +666,25 @@ pub fn runs(
     }
     tie(&mut out, aside, starts, w.end)?;
     Ok(out)
+}
+
+/// When background run `bg_id` of session `sid`, its launch returned at `launched`, is known gone: the first of its session's stop
+/// lines listing the background tasks, at or after `launched`, that leaves it out (471 T21). WHY: a shell that died with no notice has
+/// no enqueue row, `BgEnd`, `queued_command` or `TaskStop`, so it was booked open to the window's end; 471 T07 dropped it from
+/// `make task-progress`'s listing at such a line (`task_time::progress::scene::Scene::shell_in_flight`), and the
+/// booking now ends it there too. Counted from the launch's `PostToolUse`, not its `PreToolUse`: the task id exists only once the
+/// call returns, so a list written between the two cannot name it.
+fn dropped(
+    lists: &HashMap<String, Vec<(f64, Vec<&str>)>>,
+    sid: &str,
+    bg_id: &str,
+    launched: f64,
+) -> Option<f64> {
+    lists
+        .get(sid)?
+        .iter()
+        .find(|(t, named)| *t >= launched && !named.contains(&bg_id))
+        .map(|(t, _)| *t)
 }
 
 /// `spans` less `cut`, both disjoint and in order.
