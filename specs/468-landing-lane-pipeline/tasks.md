@@ -22,3 +22,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T83 [bugfix] make builder-done's hand-in takes only HEAD's own diff, so a carry done in a pool tree (make carry's cherry-pick commit, then the builder's own commit on top) loses the carried commit; hand in every commit since the tree's base ref, with a test of a two-commit tree (468 T82's report, 2026-12-02)
       research: rendering
+- [ ] T84 [bugfix] A fix-up's leftover coverage reds are filed against its own base, not develop's tip: lane-73's r113 (base without r112's 6edb180b7a) filed 467 T46 for runner.rs lines r112 had already covered, and a builder spent a handout finding that (2026-12-02; 463 T137 and 469 T06 went the same way the same day). Before filing a leftover, re-measure its red at develop's tip (the units the lane names) and file only those still red, with a test of the r112/r113 shape
+      research: rendering
