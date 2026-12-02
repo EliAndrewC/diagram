@@ -67,6 +67,10 @@ pub mod stopped;
 pub mod bundle;
 // GUARD_EDIT_OK: feature 470 T27 - work checked against every held tree by the paths its line names
 pub mod held;
+// GUARD_EDIT_OK: feature 470 T68 - the work passed over with why, and the sizing's set-aside beside it
+pub mod passed;
+use passed::refusal;
+pub use passed::{set_aside, Passed, Unsized};
 
 mod spec_reads;
 use spec_reads::{boxes, boxes_by};
@@ -522,31 +526,6 @@ fn dir_of(clone: &Path, key: &str) -> Option<PathBuf> {
 }
 
 // GUARD_EDIT_OK: feature 461 T200 - a READY entry whose own command the brief's sizing refuses is set aside, never ranked
-/// A READY entry the ranking sets aside (461 T200): its own command is one `make builder-brief`'s sizing refuses, so naming it the
-/// pick would only send every brief past it on `SCHED_OK`.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Unsized {
-    /// As a reader names it: `462 T533`.
-    pub name: String,
-    /// The command its queue line gives, which the brief refuses.
-    pub command: String,
-    /// The sizing refusal's reason, in one clause.
-    pub why: String,
-}
-
-/// The sizing refusal `e`'s own command earns of the brief (461 T200): [`crate::builder_brief::oversize`] of its kind, jobs and
-/// measures; none where the brief takes it. NOT a `fix` whose line names a new mechanism: that test misreads lines (a quoted phrase,
-/// `make -C`), so such an entry stays READY and named, FLAGGED with its build-half command and its `SIZING_OK` escape (451 T412).
-fn refusal(e: &super::Entry) -> Option<String> {
-    let jobs = if e.jobs.is_empty() {
-        1
-    } else {
-        e.jobs.parse().unwrap_or(0)
-    };
-    crate::builder_brief::oversize(&e.kind, jobs, &e.measures)
-        .map(crate::builder_brief::Oversize::said)
-}
-
 /// Each board's READY entries that overlap nothing in flight ([`super::Next::free`]) as work, less those whose brief the sizing
 /// refuses ([`set_aside`]).
 fn entries(boards: &[Board]) -> Vec<Work> {
@@ -569,26 +548,6 @@ fn entries(boards: &[Board]) -> Vec<Work> {
                 benefit: benefit_of(&mut e.tasks.iter().map(title)),
                 touches: None,
             });
-        }
-    }
-    out
-}
-
-/// THE READY ENTRIES SET ASIDE (461 T200): each board's free entry whose own command the brief's sizing refuses, with why, in the
-/// boards' order - named by every reader beside the ranking, so the session mends the line (`make queue-add`) or splits it.
-#[must_use]
-pub fn set_aside(boards: &[Board]) -> Vec<Unsized> {
-    let mut out = Vec::new();
-    for b in boards {
-        for &i in &b.next.free {
-            let e = &b.entries[i];
-            if let Some(why) = refusal(e) {
-                out.push(Unsized {
-                    name: format!("{} {}", b.key, e.name()),
-                    command: e.command(&b.key),
-                    why,
-                });
-            }
         }
     }
     out
@@ -634,7 +593,7 @@ pub struct Ground<'a> {
 
 /// The unlisted open tasks of a feature the policy puts forward (an `all` feature or a floor not met), and a class's unlisted ones:
 /// open boxes no queue line names, no tree holds and no done ref keeps, each named by the `make builder-brief` that hands it out.
-fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board]) -> Vec<Work> {
+fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed>) -> Vec<Work> {
     let names = listed(boards);
     let mut count: BTreeMap<&str, usize> = BTreeMap::new();
     for t in g.held.iter().filter(|t| !t.free()) {
@@ -691,7 +650,23 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board]) -> Vec<Work> {
                     .iter()
                     .any(|t| t.feature == key && t.tasks.contains(id))
                 || g.uncarried.contains(&format!("{key}-{id}"));
-            if quiet || !(forward(&key) || classed(&format!("{key} {id}"))) || blocked(id, title) {
+            // GUARD_EDIT_OK: feature 470 T68 - an open task dropped here is said, with why
+            let why = if quiet {
+                None
+            } else if !(forward(&key) || classed(&format!("{key} {id}"))) {
+                Some("its feature is not put forward (not open and FAITHFUL, or set down), only its class work offered")
+            } else if blocked(id, title) {
+                Some("a ruling, a parked stage or a wait holds it")
+            } else {
+                None
+            };
+            if let Some(why) = why {
+                passed.push(Passed {
+                    name: format!("{key} {id}"),
+                    why: why.to_owned(),
+                });
+            }
+            if quiet || why.is_some() {
                 continue;
             }
             let line = format!("- [ ] {id} {title}");
@@ -762,11 +737,18 @@ fn repairs_of(g: &Ground) -> Vec<Work> {
 /// repairs, and the unlisted tasks the policy or a class puts forward.
 #[must_use]
 pub fn gather(p: &Policy, g: &Ground, boards: &[Board]) -> Vec<Work> {
+    gather_passed(p, g, boards).0
+}
+
+/// [`gather`], with the open tasks it dropped and why (470 T68, [`passed`]).
+#[must_use]
+pub fn gather_passed(p: &Policy, g: &Ground, boards: &[Board]) -> (Vec<Work>, Vec<Passed>) {
+    let mut passed = Vec::new();
     let mut out = repairs_of(g);
     out.extend(entries(boards));
-    out.extend(unlisted_of(p, g, boards));
+    out.extend(unlisted_of(p, g, boards, &mut passed));
     // GUARD_EDIT_OK: feature 470 T27 - every held tree's paths
-    held::unclash(&mut out, g.clone, g.reads, g.held, boards);
+    held::unclash(&mut out, g.clone, g.reads, g.held, boards, &mut passed);
     // GUARD_EDIT_OK: feature 464 T37 - an entry or unlisted task whose every task is on origin/main is owed its tick, not a builder;
     // a repair stays: the lane's own entry, answered by its own hand-in
     // GUARD_EDIT_OK: feature 464 T80 - and one whose every task is handed in onto staging or develop is owed its landing
@@ -776,7 +758,7 @@ pub fn gather(p: &Policy, g: &Ground, boards: &[Board]) -> Vec<Work> {
             .all(|t| g.on_main.contains(&format!("{} {t}", w.key)))
     };
     out.retain(|w| matches!(w.source, Source::Repair(_)) || !done(w));
-    out
+    (out, passed)
 }
 
 /// What [`ranked`] finds.
@@ -799,6 +781,8 @@ pub struct Ranking {
     pub owed: Vec<on_main::Owed>,
     /// The READY entries set aside, their own brief refused by the sizing rule (461 T200, [`set_aside`]).
     pub oversized: Vec<Unsized>,
+    /// The open tasks the ranking would offer but for one reason, with why (470 T68, [`passed`]).
+    pub passed: Vec<Passed>,
 }
 
 /// THE WORK A BRIEF OR A START ASKS FOR (461 T82), as the ranking would hold it: `tasks` of the feature keyed `key` in the clone at
@@ -981,11 +965,12 @@ pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
     };
     // 472 T13: and the features the ground puts forward, read in one more before the gather asks them
     reads.preload(&spec_reads::ground(&ground));
-    let work = gather(&read.policy, &ground, &boards);
+    let (work, passed) = gather_passed(&read.policy, &ground, &boards);
     let oversized = set_aside(&boards);
     Ranking {
         work: rank(&read.policy, work, &held, prefer),
         oversized,
+        passed,
         read,
         unread,
         boards,

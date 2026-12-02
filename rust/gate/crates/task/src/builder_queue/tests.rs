@@ -66,7 +66,7 @@ fn the_next_entry_is_named_with_its_command_and_what_it_passed_over() {
     assert_eq!(said.code, 0);
     assert_eq!(
         said.stdout,
-        "builder-next: no entry of specs/9001-x/queue.txt to hand out - every READY entry is held back by a task in flight\n  passed over: T02 (line 3) - it overlaps T01 in flight at rust/guard\n  (two entries overlap where a crate or path of one is the other's, or lies under it by whole path components)\nbuilder-next: 1 of 3 builders in flight (L7R_BUILDERS), 0 pool tree(s) free\n"
+        "builder-next: no entry of specs/9001-x/queue.txt to hand out - every READY entry is held back by a task in flight\n  passed over: T02 (line 3) - it overlaps T01 in flight at rust/guard\n  (two entries overlap where a crate or path of one is the other's, or lies under it by whole path components)\nbuilder-next: no pick - no queue has a READY entry free (each queue's line above), no lane repair is ready, and no open task of an open FAITHFUL feature stands outside a queue line, a held tree, a hand-in or its tick\nbuilder-next: 1 of 3 builders in flight (L7R_BUILDERS), 0 pool tree(s) free\n"
     );
     // T01's tree released, a tree held for a task the queue does not list: T01 is next, the other tree named
     builder_tree::run(&words(&["release", "T01", "9001"]), &root, &e);
@@ -100,6 +100,25 @@ fn the_next_entry_is_named_with_its_command_and_what_it_passed_over() {
     // the count the caller was given at the recorded one (L7R_BUILDERS over both): nothing said
     let given = run("builder-next", &words(&["9001"]), &root, "", 4).stdout;
     assert!(!given.contains("stepped count"), "{given}");
+}
+
+/// 470 T68: with no pick, each open task the ranking passed over is said by reason - on 2026-12-02 `make builder-next` named only
+/// its queues' lines while some 80 open tasks stood.
+#[test]
+fn with_no_pick_the_open_tasks_passed_over_are_said_by_reason() {
+    let (_dir, root, _e, _tree) = queued("queue-no-pick");
+    put(
+        &root,
+        "specs/9002-y/spec.md",
+        "# Y\n\n**Status**: Open\n\n## Review history\n\n- round 1: FAITHFUL.\n",
+    );
+    put(
+        &root,
+        "specs/9002-y/tasks.md",
+        "- [ ] T1 the guard's lib, rust/guard/src/lib.rs\n",
+    );
+    let said = ask("builder-next", &["9001"], &root).stdout;
+    assert!(said.contains("builder-next: no pick - no queue has a READY entry free (each queue's line above), no lane repair is ready, and 1 open task(s) passed over, by reason:\n  1 passed over - overlaps 9001 T01's held tree at rust/guard: 9002 T1\n"), "{said}");
 }
 
 #[test]

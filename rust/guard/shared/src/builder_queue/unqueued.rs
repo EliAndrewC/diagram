@@ -5,8 +5,13 @@
 //! its class work ranks in its class, and its other open boxes at its form, each briefed as an unlisted task is. Under the builder
 //! tier (FR-012) nothing is queued, so its boxes are its list, as a queue's READY lines are a queued feature's.
 //!
-//! WHICH FEATURE: a directory under `specs/` with a `tasks.md`, no `queue.txt` (of any form: a queued feature is ranked by its queue,
-//! and a page session's queue is no builder's), a spec whose `**Status**:` opens with none of Done, Superseded, Withdrawn, Deferred or
+//! A BUILDERS' QUEUE NAMES ONLY ITS LINES (470 T68, found 2026-12-02): until T68 any `queue.txt` walked its feature out, so features
+//! 467, 469, 470, 472 and 473 - 50 open tasks, 473's queue only its header - offered none but their class work once their queues'
+//! lines were landed or in flight, and `make builder-next` named no pick and no reason with a slot free. A builders' queue now quiets
+//! only the tasks its lines name (the unlisted walk's `listed`); its feature's other open boxes are offered at its form.
+//!
+//! WHICH FEATURE: a directory under `specs/` with a `tasks.md`, no `queue.txt` of another form than the builders' (a page session's
+//! queue is no builder's), a spec whose `**Status**:` opens with none of Done, Superseded, Withdrawn, Deferred or
 //! Draft, and whose `## Review history`'s last verdict - its last line naming FAITHFUL or CHANGES REQUIRED - is FAITHFUL (an
 //! amendment's round under review hands out none until it is faithful again). Its open boxes, set-downs and holds are the walks' own.
 // GUARD_EDIT_OK: feature 470 T16 - a new reading, the open FAITHFUL features no queue or start names
@@ -40,6 +45,11 @@ pub fn ready(spec: &str) -> bool {
         .is_some_and(|l| !l.contains("CHANGES REQUIRED"))
 }
 
+/// Does the feature directory `dir` hold a `queue.txt` of another form than the builders' (a page session's), which walks it out?
+fn foreign_queue(dir: &Path) -> bool {
+    std::fs::read_to_string(dir.join(super::FILE)).is_ok_and(|t| super::parse(&t).is_err())
+}
+
 /// The feature directories' names under `clone/specs` this module names, in name order (the module's doc).
 #[must_use]
 pub fn features(clone: &Path) -> Vec<String> {
@@ -51,7 +61,7 @@ pub fn features(clone: &Path) -> Vec<String> {
         })
         .unwrap_or_default()
         .into_iter()
-        .filter(|d| d.join("tasks.md").is_file() && !d.join(super::FILE).exists())
+        .filter(|d| d.join("tasks.md").is_file() && !foreign_queue(d))
         .collect();
     // every spec in one read (472 T12, `facts::spec_texts`), not a `git show` each
     let specs = super::facts::spec_texts(&dirs, "spec.md");

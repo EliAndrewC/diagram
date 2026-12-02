@@ -95,3 +95,73 @@ fn of_key(r: &Ranking, key: &str) -> Vec<String> {
         .map(|w| w.work.name())
         .collect()
 }
+
+/// 470 T68: a builders' queue with no READY line held its feature's every other open box back unnamed. On 2026-12-02 features 467,
+/// 469, 470, 472 and 473 (50 open tasks; 473's queue only its header) each had a `queue.txt`, so the walk above passed them over at
+/// form `share`, and `make builder-next` named no pick and no reason with a slot free while `make builder-brief T=T25 F=467` briefed at
+/// once. A builders' queue now quiets only the tasks its lines name; a queue of another form (a page session's) still walks nothing.
+#[test]
+fn a_feature_whose_builders_queue_names_no_open_task_still_offers_its_open_boxes() {
+    let (_dir, clone) = world("queued-empty", "");
+    answered(&clone);
+    feature(&clone, "9111-queued", "Open", FAITHFUL);
+    put(
+        &clone.join("specs/9111-queued/queue.txt"),
+        "# the builders' queue\nT1 fix crates=- files=-\n",
+    );
+    feature(&clone, "9112-header", "Open", FAITHFUL);
+    put(
+        &clone.join("specs/9112-header/queue.txt"),
+        "# only the header\n",
+    );
+    feature(&clone, "9113-named", "Open", FAITHFUL);
+    put(
+        &clone.join("specs/9113-named/queue.txt"),
+        "T3 fix crates=- files=- waits=GM\n",
+    );
+    feature(&clone, "9114-page", "Open", FAITHFUL);
+    put(
+        &clone.join("specs/9114-page/queue.txt"),
+        "a page session's queue: no builder's line\n",
+    );
+    let r = ranked(&clone, "");
+    assert_eq!(of_key(&r, "9111"), ["9111 T2", "9111 T3"]);
+    assert_eq!(of_key(&r, "9112"), ["9112 T2", "9112 T3"]);
+    // a task its queue names is the queue's, waiting there - never offered beside its line
+    assert_eq!(of_key(&r, "9113"), ["9113 T2"]);
+    assert!(of_key(&r, "9114").is_empty(), "{:?}", of_key(&r, "9114"));
+}
+
+/// 470 T68: an open task the walk drops is said with why - its feature not put forward (a class task's feature not open and
+/// FAITHFUL), a ruling, a parked stage or a wait - and [`passed::summary`] lists them by reason, counting past its first few.
+#[test]
+fn an_open_task_the_walk_drops_is_said_with_why() {
+    let (_dir, clone) = world("passed", "");
+    answered(&clone);
+    // a Draft feature with a builders' queue: its bugfix T2 is walked by its class, its plain T3 is not put forward
+    feature(&clone, "9121-draft", "Draft", FAITHFUL);
+    put(
+        &clone.join("specs/9121-draft/queue.txt"),
+        "T1 fix crates=- files=-\n",
+    );
+    let r = ranked(&clone, "");
+    assert_eq!(of_key(&r, "9121"), ["9121 T2"]);
+    let of = |n: &str| r.passed.iter().find(|p| p.name == n).map(|p| p.why.clone());
+    assert_eq!(
+        of("9121 T3").as_deref(),
+        Some("its feature is not put forward (not open and FAITHFUL, or set down), only its class work offered")
+    );
+    assert!(of("9121 T2").is_none(), "{:?}", r.passed);
+    let p = |n: &str, why: &str| Passed {
+        name: n.to_owned(),
+        why: why.to_owned(),
+    };
+    let many: Vec<Passed> = (1..=10)
+        .map(|i| p(&format!("9 T{i}"), "b"))
+        .chain([p("8 T1", "a")])
+        .collect();
+    assert_eq!(
+        passed::summary(&many, "  "),
+        "  1 passed over - a: 8 T1\n  10 passed over - b: 9 T1, 9 T2, 9 T3, 9 T4, 9 T5, 9 T6, 9 T7, 9 T8 and 2 more\n"
+    );
+}

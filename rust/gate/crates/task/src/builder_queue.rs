@@ -598,6 +598,17 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
     }
 }
 
+/// WHY NO PICK (470 T68), each class of work in one clause: the queues' READY entries (each queue's own line says why above), the
+/// lane's ready repairs, and the open tasks no queue line names - those the ranking passed over counted, listed by reason after it.
+fn no_pick(r: &policy::Ranking) -> String {
+    let unlisted = if r.passed.is_empty() {
+        "no open task of an open FAITHFUL feature stands outside a queue line, a held tree, a hand-in or its tick".to_owned()
+    } else {
+        format!("{} open task(s) passed over, by reason:", r.passed.len())
+    };
+    format!("no queue has a READY entry free (each queue's line above), no lane repair is ready, and {unlisted}")
+}
+
 /// `l7r-gate queue|queue-add|builder-next <args>` from `cwd`, the entry's note read from `NOTE`.
 #[must_use]
 pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
@@ -654,6 +665,9 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
             );
             out += &asides(b, "  ");
         }
+        // 470 T68: and each other class's reason - on 2026-12-02 the queues' lines were all it said, with some 80 open tasks standing
+        let _ = writeln!(out, "builder-next: no pick - {}", no_pick(&r));
+        out += &policy::passed::summary(&r.passed, "  ");
     }
     out += &s.rest;
     if verb == "builder-next" {

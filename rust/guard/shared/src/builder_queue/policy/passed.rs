@@ -1,0 +1,99 @@
+//! THE WORK PASSED OVER (470 T68, found 2026-12-02): `make builder-next` printed a free slot, the stepped count and its queues'
+//! lines, and named no pick and no reason, while 467 T25 and some 80 other open tasks stood. Every place the ranking drops an open
+//! task it would else offer now says so here, one [`Passed`] each - its feature not put forward, a ruling, a parked stage or a wait
+//! holding it, a held tree it overlaps - and a reader that names no pick lists them by reason ([`summary`]). Beside them the READY
+//! entries set aside by the sizing rule (461 T200), moved here from `policy.rs` for its size.
+// GUARD_EDIT_OK: feature 470 T68 - the work passed over, with why
+
+use std::collections::BTreeMap;
+use std::fmt::Write as _;
+
+use super::super::Entry;
+use super::Board;
+
+/// An open task the ranking would offer but for one reason (the module's doc).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Passed {
+    /// As a reader names it: `467 T25`.
+    pub name: String,
+    /// Why, in one clause.
+    pub why: String,
+}
+
+/// The most tasks [`summary`] names under one reason before it counts the rest (a CONVENTION: a line a reader takes in at once).
+pub const NAMED: usize = 8;
+
+/// `passed` grouped by reason, a line each under `pad`: its count, its first [`NAMED`] tasks and how many more.
+#[must_use]
+pub fn summary(passed: &[Passed], pad: &str) -> String {
+    let mut by: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for p in passed {
+        by.entry(&p.why).or_default().push(&p.name);
+    }
+    let mut out = String::new();
+    for (why, names) in by {
+        let more = names.len().saturating_sub(NAMED);
+        let tail = if more > 0 {
+            format!(" and {more} more")
+        } else {
+            String::new()
+        };
+        let shown = names
+            .iter()
+            .take(NAMED)
+            .copied()
+            .collect::<Vec<_>>()
+            .join(", ");
+        let _ = writeln!(
+            out,
+            "{pad}{} passed over - {why}: {shown}{tail}",
+            names.len()
+        );
+    }
+    out
+}
+
+/// A READY entry the ranking sets aside (461 T200): its own command is one `make builder-brief`'s sizing refuses, so naming it the
+/// pick would only send every brief past it on `SCHED_OK`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Unsized {
+    /// As a reader names it: `462 T533`.
+    pub name: String,
+    /// The command its queue line gives, which the brief refuses.
+    pub command: String,
+    /// The sizing refusal's reason, in one clause.
+    pub why: String,
+}
+
+/// The sizing refusal `e`'s own command earns of the brief (461 T200): [`crate::builder_brief::oversize`] of its kind, jobs and
+/// measures; none where the brief takes it. NOT a `fix` whose line names a new mechanism: that test misreads lines (a quoted phrase,
+/// `make -C`), so such an entry stays READY and named, FLAGGED with its build-half command and its `SIZING_OK` escape (451 T412).
+pub(super) fn refusal(e: &Entry) -> Option<String> {
+    let jobs = if e.jobs.is_empty() {
+        1
+    } else {
+        e.jobs.parse().unwrap_or(0)
+    };
+    crate::builder_brief::oversize(&e.kind, jobs, &e.measures)
+        .map(crate::builder_brief::Oversize::said)
+}
+
+/// THE READY ENTRIES SET ASIDE (461 T200): each board's free entry whose own command the brief's sizing refuses, with why, in the
+/// boards' order - named by every reader beside the ranking, so the session mends the line (`make queue-add`) or splits it.
+#[must_use]
+pub fn set_aside(boards: &[Board]) -> Vec<Unsized> {
+    let mut out = Vec::new();
+    for b in boards {
+        for &i in &b.next.free {
+            let e = &b.entries[i];
+            if let Some(why) = refusal(e) {
+                out.push(Unsized {
+                    name: format!("{} {}", b.key, e.name()),
+                    command: e.command(&b.key),
+                    why,
+                });
+            }
+        }
+    }
+    out
+}

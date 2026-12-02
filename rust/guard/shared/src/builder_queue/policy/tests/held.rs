@@ -47,6 +47,21 @@ fn an_unlisted_task_whose_paths_a_held_tree_touches_is_held_back() {
     }
     // the READY entry T301 (crates=rust/guard/shared) is held back by 9101 T12's tree, which no queue line names
     assert!(!all.contains(&"462 T301".to_owned()), "{all:?}");
+    // 470 T68: each held back is said, with the tree it overlaps
+    let why = |n: &str| r.passed.iter().find(|p| p.name == n).map(|p| p.why.clone());
+    assert_eq!(
+        why("9101 T13").as_deref(),
+        Some("overlaps 9101 T12's held tree at rust/guard/shared")
+    );
+    assert_eq!(
+        why("462 T301").as_deref(),
+        Some("overlaps 9101 T12's held tree at rust/guard/shared")
+    );
+    assert!(
+        why("9101 T14").is_none() && why("9101 T12").is_none(),
+        "{:?}",
+        r.passed
+    );
     // T12's tree released: T13 and T301 are offered again
     crate::builder_pool::write(
         &clone.join(".git"),

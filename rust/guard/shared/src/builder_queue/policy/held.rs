@@ -307,6 +307,7 @@ pub fn unclash(
     reads: &super::super::Reads,
     held: &[Tree],
     boards: &[Board],
+    passed: &mut Vec<super::Passed>,
 ) {
     let mut lines = Lines {
         clone,
@@ -354,9 +355,25 @@ pub fn unclash(
         let other = |t: &&(&Tree, Entry)| {
             !(t.0.feature == w.key && t.0.tasks.iter().any(|x| w.tasks.contains(x)))
         };
-        !trees
+        // GUARD_EDIT_OK: feature 470 T68 - the tree it overlaps named, so a pool with no pick says why
+        let Some((t, at)) = trees
             .iter()
             .filter(other)
-            .any(|(_, e)| overlap(&mine, e).is_some())
+            .find_map(|(t, e)| overlap(&mine, e).map(|at| (t, at)))
+        else {
+            return true;
+        };
+        let why = format!(
+            "overlaps {} {}'s held tree at {at}",
+            t.feature,
+            t.tasks.join(",")
+        );
+        for task in &w.tasks {
+            passed.push(super::Passed {
+                name: format!("{} {task}", w.key),
+                why: why.clone(),
+            });
+        }
+        false
     });
 }
