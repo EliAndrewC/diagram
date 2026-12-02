@@ -696,6 +696,7 @@ mod files;
 mod held;
 mod no_commit;
 mod overlap;
+mod predecessor;
 mod record;
 mod spec;
 mod union;

@@ -537,7 +537,25 @@ fn change_held(root: &Path, sha: &str, path: &str, form: Form) -> Result<bool, S
         }
     };
     let parent = text_at(root, &format!("{sha}^"), path)?;
-    Ok(holds_change(&parent, &text_at(root, sha, path)?, &held))
+    let text = text_at(root, sha, path)?;
+    if holds_change(&parent, &text, &held) {
+        return Ok(true);
+    }
+    // A CARRIED PREDECESSOR (467 T47): a state of `path` HEAD's own history passed through and the commit's parent lacks - a
+    // done commit a builder at `develop` carried by hand that `staging` holds and has since rewritten (467 T35 on T10's
+    // bca9d10f30, T11 rewriting it, 2026-12-01) - is the base's, not the commit's: held where the commit leaves the file as that
+    // state left it, or where HEAD holds the change past it. Asked only of a file otherwise lacking; `sha^` unknown asks nothing.
+    let (rc, states) = git(root, &["rev-list", &format!("{sha}^..HEAD"), "--", path])?;
+    if rc != 0 {
+        return Ok(false);
+    }
+    for state in lines(&states) {
+        let was = text_at(root, &state, path)?;
+        if was == text || holds_change(&was, &text, &held) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 /// THE CHANGE ALREADY HELD (461 T73), by its lines counted: every line the commit made more frequent than its parent had it is in

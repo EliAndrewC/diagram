@@ -801,6 +801,10 @@ const LEDGER_READERS: &[(&str, &str)] = &[
         "each pass's row owed or written: passes, not tasks",
     ),
     (
+        "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs",
+        "the rows a cycle wrote committed alone onto HEAD's ledger: passes, not tasks (467 T42)",
+    ),
+    (
         "rust/gate/crates/arbiter/src/arbiter/bundle/reviews.rs",
         "the arbiter's bundle: the rows of a review's rounds, as history",
     ),
