@@ -58,3 +58,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T71 [bugfix] An integrate repair whose red passed (r152, 2026-12-02: the bisection's red merge 49457fe2da, answered by a tasks.md fix on staging, the tier green after it) holds a builder tree in reserve and stays the scheduler's pick until develop reaches main, since make repair-moot asks origin/main to hold the merge; builder-tree refused 462 T650 at 3.87 of 10 GiB on that reservation alone. Moot a main-<merge> entry once a green correctness-tier run of a snapshot holding the merge follows the filing, without waiting on main, with a test
       research: rendering
+- [ ] T72 A queue line has no hold for a task the coordinating session runs itself (463 T139's pause and drain and T140's cutover, D7: every pool tree free): once their waits land the scheduler names them to a builder; add waits=session (never READY to builder-next, listed by make queue as the session's), with a test
+      research: rendering
