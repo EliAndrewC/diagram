@@ -143,6 +143,13 @@ pub fn batches(
             .map(|(_, a, b)| b - a)
             .sum()
     };
+    let gates_in = |feature: &str, t0: f64, t1: f64| -> Vec<(f64, f64)> {
+        gates
+            .iter()
+            .filter(|(f, a, b)| f == feature && t0 <= *a && *b <= t1)
+            .map(|(_, a, b)| (*a, *b))
+            .collect()
+    };
     let mut found: Vec<(String, Vec<String>, Attempt)> = Vec::new();
     for e in land("end") {
         let (feature, t1) = (or_s(e, "feature"), t_of(e)?);
@@ -160,6 +167,7 @@ pub fn batches(
             landed: get(e, "landed").as_bool() == Some(true),
             gate: gate_in(&feature, t0, t1),
             open: false,
+            gates: gates_in(&feature, t0, t1),
         };
         found.push((feature, tasks, attempt));
     }
@@ -185,12 +193,18 @@ pub fn batches(
         if tasks.is_empty() {
             tasks.push(r.task.clone());
         }
+        // in flight with no gate line yet (a line is written at its step's end): its whole span, a GUESS (471 T02)
+        let mut held = gates_in(&feature, r.t0, r.t1);
+        if held.is_empty() {
+            held.push((r.t0, r.t1));
+        }
         let attempt = Attempt {
             t0: r.t0,
             t1: r.t1,
             landed: false,
             gate: gate_in(&feature, r.t0, r.t1),
             open: true,
+            gates: held,
         };
         found.push((feature, tasks, attempt));
     }

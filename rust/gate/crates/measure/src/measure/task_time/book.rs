@@ -33,7 +33,7 @@ use std::collections::{HashMap, HashSet};
 
 use super::super::events::{get, is, or_s, t_of, Event, Raised, IDLE_CAP_S};
 
-use super::super::where_time::columns::{Agent, Ran, Runs};
+use super::super::where_time::columns::{Agent, Ran, Runs, SLOT_WAIT};
 use super::program;
 
 /// (feature, task): task ids collide across features.
@@ -126,6 +126,8 @@ pub struct World<'a> {
     pub batches: &'a [Batch],
     /// A `make carry` run's tool-use id -> the task it carried, as a clue reads (`451 T309`).
     pub carried: &'a HashMap<String, String>,
+    /// The lane's batch runs: a gate in flight, as a landing's own `gate` step is (471 T02, [`gates`]).
+    pub lanes: &'a [lane::LaneRun],
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -571,11 +573,32 @@ impl<'a> Ix<'a> {
                 },
             ),
         };
+        // a slot wait while a gate is in flight is that batch's (471 T02, `gates`)
+        let gated = self.slot_gated(i, (x, y));
+        let moved: f64 = gated.iter().map(|g| g.1).sum();
         for (col, s) in r.split.booked(x, y) {
-            put(phase_cat(col), s);
+            let own = if col == SLOT_WAIT { s - moved } else { s };
+            if own > 0.0 {
+                put(phase_cat(col), own);
+            }
             split += s;
         }
         put(cat, y - x - split);
+        for (k, s) in &gated {
+            match how {
+                // blocking the batch where the run blocked a task, else waited on as before
+                As::Blocking(b) => block(l, b.map(|_| k), (SLOT_WAIT, target), *s, fg),
+                As::Minutes => l.add(
+                    k,
+                    SLOT_WAIT,
+                    target,
+                    Cell {
+                        min: *s,
+                        ..Cell::default()
+                    },
+                ),
+            }
+        }
     }
 
     /// The blocking of `[x, y]`, a wait on `cands` by a waiter blocking `blocked`: each instant, for each task, to its work in flight that blocks it
@@ -952,6 +975,7 @@ pub fn book(w: &World) -> Result<Ledger, Raised> {
 
 mod cats;
 mod clue;
+mod gates;
 pub mod loops;
 pub use loops::Loop;
 pub mod lane;
@@ -964,6 +988,8 @@ use window::{at_once, builder_minutes, own_path, span_minutes};
 
 #[cfg(test)]
 mod check_tier_tests;
+#[cfg(test)]
+mod gates_tests;
 #[cfg(test)]
 mod lane_tests;
 #[cfg(test)]

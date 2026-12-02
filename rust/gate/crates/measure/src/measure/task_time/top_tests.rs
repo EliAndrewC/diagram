@@ -21,6 +21,7 @@ fn batch(tasks: &[&str], t0: &str, t1: &str) -> Batch {
             landed: true,
             gate: 60.0,
             open: false,
+            gates: Vec::new(),
         }],
         carried: Vec::new(),
     }

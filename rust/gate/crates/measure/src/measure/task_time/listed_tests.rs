@@ -40,6 +40,7 @@ fn a_tasks_counted_lines_are_listed_by_start() {
         window: (0.0, 20.0),
         batches: &[],
         carried: &HashMap::new(),
+        lanes: &[],
     };
     let mut l = book(&world).unwrap();
     let key = ("451-x".to_owned(), "T1".to_owned());

@@ -22,7 +22,8 @@
 //! task's leftover background loop is not what the session waited on. The session stopped waiting on the GM inside a batch's span
 //! is the GM's row, booked to the session's own (`-`), never the batch's (451 T403: 27.6 of the 146.9 blocking minutes the second
 //! tier booked over 2026-11-26T17:00Z to 2026-11-27T01:00Z). A carry held behind a
-//! running gate and a build slot the gate holds are not told apart here: 451 T319.
+//! running gate and a build slot the gate holds are the batch's too, and a task carried that no landing names yet is the second
+//! tier's from its carry: `gates.rs` (471 T02, from 451 T319).
 //!
 //! AFTER ITS LANDING a task is done: a main session's line that still carries it only because the mark was never moved (`fallback`)
 //! is the session's, under no task (`-`). On 2026-11-26 T305 landed at 17:37 and its mark stood to 18:20, taking the session's
@@ -48,6 +49,9 @@ pub struct Attempt {
     pub gate: f64,
     /// Whether it wrote no end line: in flight at the window's end, or killed.
     pub open: bool,
+    /// Its gate in flight: each `gate` step's span, or, an attempt in flight with no gate line yet, its own span (471 T02,
+    /// [`super::gates`]).
+    pub gates: Vec<(f64, f64)>,
 }
 
 /// A batch: the tasks one `make land` named, and each attempt at landing them.
@@ -225,6 +229,10 @@ impl Ix<'_> {
             let k = self.w.batches[b].key();
             return (k.clone(), Some(b), Blocks::Task(k));
         }
+        // a carry held behind a running gate, or refused by it, is that batch's (471 T02, `gates`)
+        if let Some(k) = self.held_carry(i, &makes) {
+            return (k.clone(), None, Blocks::Task(k));
+        }
         if let Some(k) = self
             .w
             .carried
@@ -281,7 +289,7 @@ impl Ix<'_> {
     /// The key a line naming `key` at `t` is booked to (the module's doc): its batch's from the task's carry to the landing; the
     /// session's own (`-`) for a `fallback` line after the landing; else its own.
     pub(super) fn tiered(&self, key: Key, t: f64, fallback: bool) -> Key {
-        let mut landed_before = false;
+        let (mut landed_before, mut named) = (false, false);
         let number = key.0.split('-').next().unwrap_or_default();
         for (b, listed) in self
             .w
@@ -289,6 +297,7 @@ impl Ix<'_> {
             .iter()
             .filter_map(|b| Some((b, b.listed(number, &key.1)?)))
         {
+            named = true;
             let until = b.landed().unwrap_or(f64::MAX);
             if b.from(listed) <= t && t <= until {
                 return b.key();
@@ -297,8 +306,11 @@ impl Ix<'_> {
         }
         if fallback && landed_before {
             (key.0, "-".to_owned())
-        } else {
+        } else if named {
             key
+        } else {
+            // carried and named by no landing yet: the second tier's from its carry (471 T02, `gates`)
+            self.pending(&key, number, t).unwrap_or(key)
         }
     }
 

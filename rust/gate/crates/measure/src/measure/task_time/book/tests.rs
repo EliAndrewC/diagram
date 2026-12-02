@@ -165,6 +165,7 @@ pub(super) fn booked_beside(
         window: (ts(from).unwrap(), end),
         batches: &[],
         carried: &HashMap::new(),
+        lanes: &[],
     };
     book(&world).unwrap()
 }
@@ -587,6 +588,7 @@ fn a_wait_past_the_depth_bound_is_booked_to_its_fallback() {
         window: (0.0, 10.0),
         batches: &[],
         carried: &HashMap::new(),
+        lanes: &[],
     };
     let ix = Ix::new(&world);
     let key = ("451-x".to_owned(), "T1".to_owned());
@@ -649,6 +651,7 @@ fn a_wait_with_nothing_in_flight_is_classed_by_what_came_before_and_after_it() {
         window: (0.0, 10.0),
         batches: &[],
         carried: &HashMap::new(),
+        lanes: &[],
     };
     let ix = Ix::new(&world);
     let stop =
@@ -725,6 +728,7 @@ fn a_page_session_blocks_only_the_task_its_brief_names() {
             window: (0.0, 10.0),
             batches: &[],
             carried: &HashMap::new(),
+            lanes: &[],
         };
         let ix = Ix::new(&world);
         let mut l = Ledger::default();
@@ -819,6 +823,7 @@ fn blocking_follows_each_default_and_each_clue() {
         window: (0.0, 10.0),
         batches: &[],
         carried: &HashMap::new(),
+        lanes: &[],
     };
     let ix = Ix::new(&world);
     let waiter = ("451-x".to_owned(), "T1".to_owned());
@@ -901,6 +906,7 @@ fn each_task_with_blocking_work_in_flight_gets_its_own_piece() {
         window: (0.0, 10.0),
         batches: &[],
         carried: &HashMap::new(),
+        lanes: &[],
     };
     let ix = Ix::new(&world);
     let t5 = ("451-x".to_owned(), "T5".to_owned());

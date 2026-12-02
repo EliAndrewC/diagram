@@ -1,0 +1,186 @@
+//! Feature 471 T02 (451 T319): two of the three signals of second-tier blocking T298's task line names - a carry behind a running
+//! gate and a build slot the gate holds - booked to the batch whose gate was in flight; and a task carried into the clone that no
+//! landing has yet named booked from its carry under a key of its own on the second tier.
+
+use std::collections::HashMap;
+
+use serde_json::json;
+
+use super::super::super::events::{ts, Event};
+use super::super::super::where_time::columns::{self, Window};
+use super::lane::LaneRun;
+use super::tests::{at, line, post, pre};
+use super::tier::{Attempt, Batch, TIER};
+use super::{book, Ledger, World, CARRY};
+
+/// A batch of `tasks`, landed, its one attempt `t0` to `t1` with its gate in flight over `gate`.
+fn batch(tasks: &[&str], (t0, t1): (&str, &str), gate: (&str, &str)) -> Batch {
+    Batch {
+        feature: "451-x".to_owned(),
+        tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
+        attempts: vec![Attempt {
+            t0: ts(&at(t0)).unwrap(),
+            t1: ts(&at(t1)).unwrap(),
+            landed: true,
+            gate: ts(&at(gate.1)).unwrap() - ts(&at(gate.0)).unwrap(),
+            open: false,
+            gates: vec![(ts(&at(gate.0)).unwrap(), ts(&at(gate.1)).unwrap())],
+        }],
+        carried: Vec::new(),
+    }
+}
+
+/// The ledger of `stream` and `aside`, with `batches`, the carries `carried` and the lane's runs `lanes`, over 00:00 to 06:00.
+fn booked(
+    stream: &[Event],
+    aside: &[Event],
+    batches: &[Batch],
+    carried: &HashMap<String, String>,
+    lanes: &[LaneRun],
+) -> Ledger {
+    let end = ts(&at("06:00")).unwrap();
+    let (times, ids) = (HashMap::new(), HashMap::new());
+    let w = Window {
+        end,
+        enqueued: &times,
+        stopped: &ids,
+        queued: &times,
+        goal: "help",
+    };
+    let runs = columns::runs(stream, aside, &[], &w).unwrap();
+    let world = World {
+        stream,
+        runs: &runs,
+        commands: &HashMap::new(),
+        agents: &[],
+        pages: &[],
+        window: (ts(&at("00:00")).unwrap(), end),
+        batches,
+        carried,
+        lanes,
+    };
+    book(&world).unwrap()
+}
+
+/// The (minutes, blocking) of `cat` under `task` (a task id, or a batch's or a pending carry's whole task name).
+fn cell(l: &Ledger, task: &str, cat: &str) -> (f64, f64) {
+    l.cells
+        .iter()
+        .filter(|((k, c, _), _)| k.1 == task && c == cat)
+        .fold((0.0, 0.0), |(m, b), (_, c)| (m + c.min, b + c.block))
+}
+
+fn none() -> serde_json::Value {
+    json!({})
+}
+
+/// A session that carries T5 from 01:00 to 01:30 while the T1 batch's gate runs from 00:50 to 02:00: the carry is held behind the
+/// gate (or refused by it: nothing merges into a tree while its gate runs), so it is the batch's, minutes and blocking - never T5's.
+#[test]
+fn a_carry_held_behind_a_running_gate_is_the_batch_s() {
+    let carry = json!({"make": "carry", "task": "T5"});
+    let stream = vec![
+        line(&json!({"t": at("00:00"), "sid": "s", "ev": "UserPromptSubmit", "task": "T5"})),
+        pre("01:00", "Bash", "cy", "", &carry),
+        post("01:30", "Bash", "cy", "", &carry),
+        line(&json!({"t": at("01:40"), "sid": "s", "ev": "Stop", "task": "T5"})),
+    ];
+    let carried = HashMap::from([("cy".to_owned(), "451 T5".to_owned())]);
+    let batches = [batch(&["T1"], ("00:45", "02:10"), ("00:50", "02:00"))];
+    let l = booked(&stream, &[], &batches, &carried, &[]);
+    assert_eq!(cell(&l, &format!("{TIER}T1"), CARRY), (30.0, 30.0));
+    assert_eq!(cell(&l, "T5", CARRY), (0.0, 0.0));
+    // a carry with no gate in flight stays the task's it carried
+    let free = [batch(&["T1"], ("02:45", "04:10"), ("02:50", "04:00"))];
+    let l = booked(&stream, &[], &free, &carried, &[]);
+    assert_eq!(cell(&l, "T5", CARRY), (30.0, 30.0));
+}
+
+/// A test run of T1's from 01:00 to 02:00 waits for a build slot from 01:10 to 01:40 while the T7 batch's gate - here a lane run,
+/// 01:20 to 03:00 - holds one: the 20 s of the wait under the gate are the batch's, the 10 s before it T1's.
+#[test]
+fn a_slot_wait_while_a_gate_holds_a_build_slot_is_the_batch_s() {
+    let test = json!({"make": "rust-test", "named": 1});
+    let stream = vec![
+        line(&json!({"t": at("00:00"), "sid": "s", "ev": "UserPromptSubmit"})),
+        pre("01:00", "Bash", "b1", "", &test),
+        post("02:00", "Bash", "b1", "", &test),
+        line(&json!({"t": at("02:10"), "sid": "s", "ev": "Stop"})),
+    ];
+    let aside = vec![line(
+        &json!({"t": at("01:40"), "ev": "Phase", "src": "rust", "step": "slot-wait",
+        "t0": at("01:10"), "t1": at("01:40"), "make": "rust-test", "sid": "s"}),
+    )];
+    // the lane's run attempted the T7 batch: its landing's attempt starts inside the run
+    let lanes = [LaneRun {
+        tree: "c-land".to_owned(),
+        batch: "lane-1".to_owned(),
+        n: 1,
+        t0: ts(&at("01:20")).unwrap(),
+        t1: ts(&at("03:00")).unwrap(),
+    }];
+    let mut t7 = batch(&["T7"], ("01:25", "03:00"), ("05:00", "05:01"));
+    t7.attempts[0].gates.clear();
+    let l = booked(&stream, &aside, &[t7], &HashMap::new(), &lanes);
+    assert_eq!(
+        cell(&l, &format!("{TIER}T7"), columns::SLOT_WAIT),
+        (20.0, 20.0)
+    );
+    assert_eq!(cell(&l, "T1", columns::SLOT_WAIT), (10.0, 10.0));
+    // the run's other seconds stay T1's
+    assert_eq!(cell(&l, "T1", "tests"), (30.0, 30.0));
+}
+
+/// T5 carried at 01:10 and named by no landing yet (its landing after the window): its time from the carry on is a key of its own
+/// on the second tier, never its own table's; before the carry, its own.
+#[test]
+fn a_task_carried_that_no_landing_names_yet_is_the_second_tier_s_from_its_carry() {
+    let carry = json!({"make": "carry", "task": "T5"});
+    let t5 = json!({"task": "T5"});
+    let stream = vec![
+        line(&json!({"t": at("00:00"), "sid": "s", "ev": "UserPromptSubmit", "task": "T5"})),
+        pre("00:30", "Read", "r0", "", &t5),
+        post("00:31", "Read", "r0", "", &t5),
+        pre("01:00", "Bash", "cy", "", &carry),
+        post("01:10", "Bash", "cy", "", &carry),
+        pre("01:20", "Read", "r1", "", &t5),
+        post("01:30", "Read", "r1", "", &t5),
+        line(&json!({"t": at("01:40"), "sid": "s", "ev": "Stop", "task": "T5"})),
+    ];
+    let carried = HashMap::from([("cy".to_owned(), "451 T5".to_owned())]);
+    let l = booked(&stream, &[], &[], &carried, &[]);
+    let pending = format!("{TIER}T5 (carried, no landing yet)");
+    // the turn from the carry's end to the Read and the Read's own second
+    assert_eq!(
+        cell(&l, &pending, "main session: reading code"),
+        (20.0, 20.0)
+    );
+    assert_eq!(cell(&l, "T5", "main session: reading code"), (31.0, 31.0));
+    // the carry itself is the task's: its own table ends at it
+    assert_eq!(cell(&l, "T5", CARRY), (10.0, 10.0));
+}
+
+/// The landing's gate lines are each attempt's gates in flight; an attempt in flight with no gate line yet is its whole span.
+#[test]
+fn an_attempt_keeps_its_gate_spans() {
+    let phase = |step: &str, t0: &str, t1: &str, more: &serde_json::Value| {
+        let mut v = json!({"t": at(t1), "ev": "Phase", "src": "land", "step": step, "t0": at(t0), "t1": at(t1), "feature": "451-x"});
+        for (k, x) in more.as_object().unwrap() {
+            v[k] = x.clone();
+        }
+        v.as_object().unwrap().clone()
+    };
+    let aside = vec![
+        phase("gate", "00:50", "01:20", &none()),
+        phase(
+            "end",
+            "00:45",
+            "01:30",
+            &json!({"tasks": ["T1"], "landed": true}),
+        ),
+    ];
+    let runs = columns::Runs::default();
+    let got = super::super::tiers::batches((&[], &aside), &runs, &HashMap::new(), &[]).unwrap();
+    let span = |a: &str, b: &str| (ts(&at(a)).unwrap(), ts(&at(b)).unwrap());
+    assert_eq!(got[0].attempts[0].gates, vec![span("00:50", "01:20")]);
+}

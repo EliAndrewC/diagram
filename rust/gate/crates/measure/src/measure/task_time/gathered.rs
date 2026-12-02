@@ -153,6 +153,7 @@ pub(super) fn booked(g: &Gathered) -> Result<Booked, Raised> {
         window,
         batches,
         carried: &carry_of,
+        lanes: &g.lanes,
     };
     let mut whole = book::book(&world(&flight.agents, got.window))?;
     let mut l = book::book(&world(&inside, window))?;

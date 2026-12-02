@@ -170,6 +170,7 @@ impl Read<'_> {
             window: self.span,
             batches: &[],
             carried: &HashMap::new(),
+            lanes: &[],
         })?;
         let mut rows: Vec<(String, f64)> = sums(&ledger, &|_| true)
             .0
