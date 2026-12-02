@@ -30,9 +30,6 @@ The rollback of every code unit, unless its step names another, is the plan's ru
 
 Written 2026-12-01, once T002 (unit L0) landed: units T1 to T28, one task each, T041 to T068 (unit T<n> is T0(40+n)). The resolver as T002 built it (its report): `l7r_shared::layout::Layout::of(path)` or `Layout::from_common(common)`, then `.common()`, `.main_checkout()`, `.coordinator()`, `.switch_home()`, `.carry_tree()`, `.role_tree(role)`, `.shape()`, and the free `layout::common_dir(path)`; it reads files only and starts no git, and callers keep `CLONE_MAIN` and `L7R_LANE_TREE` as overrides of their own. Every crate of step 3 already depends on `l7r_shared` (D2). No file of step 3 is HELD.
 
-- [ ] T043 (waits: T002 lands) Step 3, unit T3, files (none HELD): `rust/gate/crates/checks/src/checks/house_style_delta.rs`, `rust/gate/crates/checks/src/checks/spec_lint.rs`, `rust/gate/crates/checks/src/checks/stale_dirs.rs`, their derivations switched to the resolver, their tests' new-shape cases red first. Verify: `make rust-test CRATE="rust/gate/crates/checks"`, red first for each new-shape case; the lane crate's `switch.rs` world unchanged and green. Pipeline after: unchanged. Rollback: the steps' rule.
-      research: rendering
-
 ### Step 4 - the scripts and the Makefile
 
 Written 2026-12-01, once T002 (unit L0) landed: units S1 to S6, one task each, T069 to T074; and unit S0, added to the plan's step 4 at the session's ruling of 2026-12-01 (a shell script cannot call the Rust resolver), T076, which the six wait on. HELD here, by `guard_file_hooks.rs`'s `named`: the root `Makefile` (S1) and `scripts/hooks/l7r-guard.sh` (S5).
