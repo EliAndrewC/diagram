@@ -1,0 +1,1 @@
+usage: l7r-gate layout common|main-checkout|coordinator|switch-home|carry-tree|shape|role-tree <role> - one path (shape: clone or layout) for the tree the working directory stands in

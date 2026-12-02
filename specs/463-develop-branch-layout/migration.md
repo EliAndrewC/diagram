@@ -364,3 +364,29 @@ a GUESS with its reason. One line a tree:
 All eleven grown in full: about 133 GB, against 193 GB free on `/diagram`'s volume (`df`, 2026-12-02) while the old caches, 127 GB
 in all, stand until the sweep's dead-tree rule takes them; step 7 warms only the two builds a tree, each only where the sweep's
 disk floor still stands after it (D4).
+
+**Measured at step 7 (463 T136, 2026-12-02 16:36Z to 17:36Z).** `make layout-move STEP=trees` made the eleven trees at
+`origin/main` `454d97c622`, each FREE in `/diagram/.git/builder-pool.json`, and each got the credential file, mode 600 (11 of 11,
+checked by `test -f` alone). Each was then warmed in turn, one build at a time, under load 20 to 61 on 22 cores: the tool build
+(`l7r-gate` and `l7r-rust`) and the guard's test build (`make rust-test CRATE=rust/guard` with a name filter no test matches). The
+disk floor stood for every build (171 GB free at the last), so no tree was left cold; four builds waited 15 s on the handout line.
+The record, its commands and its outputs: `dev/measurements/2026-12-02/463-t136-step7-warm/results.md`. One line a tree, measured
+against the expected line above:
+
+- `.worktrees/coordinator` - the two builds 5.8 min (tool 3.3, guard 2.5) against 6; disk 1,752 MB against 4 GB.
+- `.worktrees/b1` - 5.2 min (3.1, 2.1) against 6; 1,752 MB against 16 GB.
+- `.worktrees/b2` - 6.0 min (3.3, 2.7) against 6; 1,752 MB against 16 GB.
+- `.worktrees/b3` - 6.9 min (4.0, 2.8) against 6; 1,752 MB against 16 GB.
+- `.worktrees/b4` - 5.4 min (2.8, 2.6) against 6; 1,752 MB against 16 GB.
+- `.worktrees/b5` - 5.0 min (2.4, 2.6) against 6; 1,752 MB against 16 GB.
+- `.worktrees/b6` - 4.1 min (2.7, 1.4) against 6; 1,752 MB against 16 GB.
+- `.worktrees/check` - 4.3 min (2.4, 1.9) against 13; 1,752 MB against 13 GB. The 13 counts the correctness tier's first build of
+  all 35 crates, which step 7 does not warm: paid at the role's first use.
+- `.worktrees/land` - 5.1 min (2.5, 2.5) against 12; 1,752 MB against 14 GB. The 12 counts the landing's first lint and coverage
+  builds, likewise paid at first use.
+- `.worktrees/review` - 5.0 min (3.4, 1.6) against 4 (GUESS); 1,752 MB against 3 GB (GUESS).
+- `.worktrees/pages` - 4.3 min (2.4, 1.9) against 4 (GUESS); 1,752 MB against 3 GB (GUESS).
+
+All eleven: 57.0 minutes of builds and 19,272 MB of cache (`tool` 1,206 and `debug` 547 a tree). The minutes bear D4's lines out;
+the disk is a tenth of them because D4's lines are the old caches grown over days of use (coverage, every crate's debug build),
+while a tree warmed by the two builds holds only those: each grows toward its D4 figure as it is used, under the sweep's floor.

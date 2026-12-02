@@ -1,0 +1,6 @@
+usage: l7r-gate rust {lint,format,test,test-counters,test-no-counters,hamlet,cover,dead,uncovered} [--crate DIR]... [--check]
+       l7r-gate rust lint --fix --crate DIR...
+       l7r-gate rust test --crate DIR... --only "FILTER ..."
+       l7r-gate rust test [--crate DIR]... --own REV
+       l7r-gate rust format --file PATH... [--check]
+       l7r-gate rust test-times --crate DIR...

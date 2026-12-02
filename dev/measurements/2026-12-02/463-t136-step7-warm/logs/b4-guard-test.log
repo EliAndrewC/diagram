@@ -1,0 +1,16 @@
+"$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" rust test --crate "rust/guard" --only "$ONLY" 
+rust-checks: test FAILED on rust/guard
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 854 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+rust-checks: test ONLY "t136_warm_builds_no_test" ran no test of rust/guard - name a module path its tests hold (e.g. land::carry), or drop ONLY= to run the whole crate
+
+rust-checks: 1 crate(s) failed test - fix the failing test cargo names
+make: *** [Makefile:1465: rust-test] Error 1

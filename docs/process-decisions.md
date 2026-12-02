@@ -993,3 +993,7 @@ A later session reopening one starts from its task's record and its results file
 - `dev/measurements/2026-12-02/463-t135-d4-cold-trees/` - 463 T135: step 7's eleven trees, their expected cold builds (the tool
   and guard builds 6 min a pool tree, check 13, land 12) and disk (16 GB a pool tree, about 133 GB in all against 193 free). **Adopted**
   as migration.md's D4 lines; review's and pages' lines are a GUESS (no cache standing).
+- `dev/measurements/2026-12-02/463-t136-step7-warm/` - 463 T136: step 7's eleven trees made and warmed in turn, the two builds
+  4.1 to 6.9 min a tree (57.0 min in all) and 1,752 MB a tree (19.3 GB in all), no tree left cold by the disk floor. **Adopted**
+  as migration.md's measured lines under D4's expected ones: the trees stand warm for step 8's cutover; D4's minutes held, its
+  disk lines are a grown cache's, not a warmed one's.
