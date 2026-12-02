@@ -670,15 +670,15 @@ still reaches 9.3 GiB.
 
 470 T42 found that at the 08:42Z kill every recorded compile held a slot, so T45 measured each build-slot holder kind's memory
 against `slot.rs`'s 2.0 GiB a wide build before any further slot or builder-count change. The record is
-`dev/measurements/2026-12-02/470-t45-holder-peaks/results.md` (its `holders.py`, `out.txt`). It covers 3,869 holds of 20 s or
+`dev/measurements/2026-12-02/470-t45-holder-peaks/results.md` (its `holders.py`, `out.txt`). It covers 3,939 holds of 20 s or
 more, 2026-12-01T02:37Z to 12-02T10:2xZ, from the `Phase` lines against the sampler's `shared.used`. Each figure is the GiB a
 hold added over the 30 s before it, with no other wide holder beside it:
 
 | holder | p90 | max |
 |---|---|---|
-| the workspace coverage build (`cover.rs` `build()`, 10 to 30 crates at `-j` 22) | 4.85-5.23 | 4.85-5.23 (median 3.3-4.7; a 2 s census caught one at 2.3) |
+| the workspace coverage build (`cover.rs` `build()`, 10 to 30 crates at `-j` 22) | 4.85-5.23 | 4.85-5.23 (median 3.3-4.7; a build of 10 or more crates adds 0.5 to 5.2) |
 | every other wide kind (tool, test, small coverage builds, pre-warm) | 1.18-1.90 | 1.53-2.69 |
-| unslotted test runs, coverage runs, hooks suites (mean, OLS) | - | -0.01 to 0.10 |
+| unslotted test runs, coverage runs, hooks suites (mean, OLS) | - | -0.01 to 0.09 |
 
 The workspace coverage build is live in 3% of the samples, but in 7 of the 8 at or past 9.3 GiB and 16 of the 17 at or past 8.6.
 It was the only wide holder at 19:27Z on 12-01 (9.74 GiB). It held a wide slot through the 08:42Z kill (9.78), beside t269's test

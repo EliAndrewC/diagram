@@ -24,7 +24,7 @@ python3 -I holders.py --at 2026-12-02T08:40:40 2026-12-02T08:43:30 l7r-events <s
 
 `holders.py` reads every `Phase` line of the event logs (`l7r-events/*.jsonl`) whose step compiles or runs tests - `build`,
 `cover-build`, `tool-build`, `prewarm`, `lint`, `test`, `cover-run`, `suite` - and the sampler's rows, one every 10 s, from
-2026-12-01T02:37Z to 2026-12-02T10:2xZ: 10,835 samples and 3,869 spans of 20 s or more. The figure read is `shared.used`, the
+2026-12-01T02:37Z to 2026-12-02T10:2xZ: 10,894 samples and 3,939 spans of 20 s or more. The figure read is `shared.used`, the
 shared slice's anon plus kernel in GiB, as memguard and the handout line read it (470 T40). Each span is a HOLD:
 
 - **Its start** moves past its own `slot-wait` / `slot-small` wait. A wait's owner is the step of its tree and make that holds it
@@ -50,34 +50,34 @@ GiB added over the span's base. `n` is the spans with no other wide holder besid
 
 | kind | spans | slot | n | p50 | p90 | max | the max's sample (shared GiB, rustc) | mean (OLS) |
 |---|---|---|---|---|---|---|---|---|
-| **coverage build, workspace (lane gate)** | 21 | wide | 6 | **3.26** | **5.23** | **5.23** | 12-01 19:27:29Z, 9.74, 18 | **2.54** |
+| **coverage build, workspace (lane gate)** | 22 | wide | 6 | **3.26** | **5.23** | **5.23** | 12-01 19:27:29Z, 9.74, 18 | **2.49** |
 | **coverage build, workspace (builder)** | 6 | wide | 4 | **4.68** | **4.85** | **4.85** | 12-01 22:16:51Z, 9.33, 20 | (with the above) |
-| tool build, l7r-gate | 213 | wide | 57 | 0.97 | 1.90 | 2.69 | 12-02 01:06:44Z, 6.97, 15 | 0.76 (all tools) |
-| tool build, l7r-mode-a | 144 | wide | 33 | 0.59 | 1.32 | 2.46 | 12-01 05:54:02Z, 4.60, 18 | |
+| tool build, l7r-gate | 214 | wide | 57 | 0.97 | 1.90 | 2.69 | 12-02 01:06:44Z, 6.97, 15 | 0.76 (all tools) |
+| tool build, l7r-mode-a | 147 | wide | 33 | 0.59 | 1.32 | 2.46 | 12-01 05:54:02Z, 4.60, 18 | |
 | test build (the tier) | 269 | wide 202 / small 67 | 51 | 0.78 | 1.81 | 2.40 | 12-02 08:00:05Z, 7.00, 15 | 0.69 (all test builds) |
-| tool build, l7r-guard | 135 | wide | 21 | 0.64 | 1.59 | 2.29 | 12-01 20:09:36Z, 5.92, 3 | |
+| tool build, l7r-guard | 136 | wide | 21 | 0.64 | 1.59 | 2.29 | 12-01 20:09:36Z, 5.92, 3 | |
 | pre-warm | 212 | wide | 33 | 0.69 | 1.18 | 1.93 | 12-01 14:09:27Z, 3.63, 1 | 0.20 |
 | tool build, l7r-tools (the develop refresh) | 58 | wide | 8 | 0.98 | 1.87 | 1.87 | 12-01 11:15:07Z, 4.82, 17 | |
-| coverage build, 1-9 crates (builder) | 128 | wide | 21 | 1.11 | 1.32 | 1.86 | 12-01 11:49:14Z, 4.55, 12 | 0.73 |
+| coverage build, 1-9 crates (builder) | 130 | wide | 21 | 1.11 | 1.32 | 1.86 | 12-01 11:49:14Z, 4.55, 12 | 0.73 |
 | tool build, l7r-rust | 214 | wide | 42 | 0.50 | 1.18 | 1.67 | 12-01 21:24:59Z, 6.29, 3 | |
-| coverage build, 1-9 crates (lane gate) | 66 | wide | 14 | 0.61 | 1.46 | 1.53 | 12-01 19:33:04Z, 5.83, 2 | |
-| test build (builder) | 893 | wide 614 / small 279 | 155 | 0.74 | 1.44 | 3.33 | 12-01 18:42:11Z, 5.51, 2 | |
-| test build (lane gate) | 32 | wide 21 / small 11 | 5 | 0.80 | 1.24 | 1.24 | | |
-| test run (unslotted) | 225 | none | 11 | 0.72 | 2.50 | 2.74 | 12-02 01:37:33Z, 6.99, **19** | -0.01 |
-| coverage run (unslotted) | 211 | none | 20 | 0.59 | 0.82 | 0.82 | | 0.10 |
-| hooks suite (unslotted) | 762 | none | 6 | - | - | 0.87 | | 0.01 |
+| coverage build, 1-9 crates (lane gate) | 70 | wide | 15 | 0.49 | 1.46 | 1.53 | 12-01 19:33:04Z, 5.83, 2 | |
+| test build (builder) | 898 | wide 617 / small 281 | 155 | 0.74 | 1.44 | 3.33 | 12-01 18:42:11Z, 5.51, 2 | |
+| test build (lane gate) | 34 | wide 21 / small 13 | 5 | 0.80 | 1.24 | 1.24 | | |
+| test run (unslotted) | 227 | none | 11 | 0.72 | 2.50 | 2.74 | 12-02 01:37:33Z, 6.99, **19** | -0.01 |
+| coverage run (unslotted) | 217 | none | 20 | 0.59 | 0.82 | 0.82 | | 0.09 |
+| hooks suite (unslotted) | 794 | none | 6 | - | - | 0.87 | | 0.01 |
 
 Notes on the table:
 
 - **The workspace coverage build is the one holder past 2.0 GiB at its median.** ALONE, with nothing else live, the builder's
   reached 4.85 GiB (2026-12-01T22:16:51Z, 261 s, 20 rustc, 9.33 GiB shared) and the lane gate's 4.49 (05:37:01Z, 18 rustc). At
-  18 to 20 rustc that is 0.24 to 0.29 GiB a concurrent rustc. 27 ran in the window (19 the lane gate's whole workspace, 4 a
-  repair builder's), taking 22 to 309 s, median about 145 s, about 63 min together.
+  18 to 20 rustc that is 0.24 to 0.29 GiB a concurrent rustc. 28 ran in the window (22 the lane gate's, 20 of them the whole workspace;
+  6 a repair builder's, 4 the whole workspace), taking 22 to 309 s, median about 145 s, about 63 min together.
 - **The other wide kinds sit at the budget.** Their 90th percentiles are 1.18 to 1.90 GiB. Their maxima of 2.29 to 2.69 come
   with rustc counts the span cannot account for alone (15 to 18), so a neighbor's growth is in them. One `test build (builder)`
   span reached 3.33 with 2 rustc, which is the base falling under it, not its own build. The 2.0 GiB is right for these kinds.
 - **The unslotted test runs add little on the mean.** The OLS coefficient is -0.01 GiB, and coverage runs and hooks suites 0.01 to
-  0.10. The test run's 2.74 maximum (01:37:33Z) came with 19 rustc and only that run live: an unrecorded compile beside it, the
+  0.09. The test run's 2.74 maximum (01:37:33Z) came with 19 rustc and only that run live: an unrecorded compile beside it, the
   killed tier's (below), not the run.
 
 ## The kill bursts, attributed (`holders.py --at`)
@@ -137,8 +137,9 @@ No source is changed here: the brief's STOP POINT forbids it. The levers are fil
 lane gate's, 29 crates, 10:19:29Z-10:21:43Z, 30 compiled. It peaked at 21 rustc at 10:20:30Z, for under 20 s:
 
 - **The census reading.** The cgroup's anon went from 2.2 to 4.51 GiB, and the sampler's `shared.used` from 4.27 to 6.42.
-- **What the build added.** About 2.2-2.3 GiB: again over 2.0, but under the 4.5-5.2 of the window's worst. A workspace build's
-  peak varies run to run, from 2.3 to 5.2 GiB. The rerun `out.txt`, which takes this build in, leaves the table's figures unchanged.
+- **What the build added.** About 2.2-2.3 GiB: again over 2.0, but under the 4.5-5.2 of the window's worst. A build of 10 or more
+  crates adds 0.5 to 5.2 GiB; only these builds pass 2.0, and every smaller one stayed under 1.86. The table and the Method's
+  counts are read from the committed `out.txt`, the rerun that takes this build in.
 - **The RSS sum overcounts.** The census's per-process RSS summed to 5.21 GiB over the 21 rustc at that same look, more than the
   container's whole anon (4.51). RSS counts each rustc's shared mappings again, so it is an upper bound and is not used as a
   holder's figure here.

@@ -291,3 +291,46 @@ fn a_measurement_takes_a_warm_tree_a_small_share_past_the_line_unwarmed() {
         past.stderr
     );
 }
+
+/// A MEASUREMENT'S COLD TREE YIELDS IN THE BAND (lane-90's f140, 470 T52): between a compile's room under the line and the line,
+/// with a lane repair owed, a measurement with no free tree was given a cold one - its guard built, a compile - where 470 T28's
+/// code refused it; a warm tree still passes, yielding to no repair (470 T47).
+#[test]
+fn a_measurement_s_cold_tree_yields_to_an_owed_repair_under_the_line() {
+    let (dir, root) = world("pool-memuse-measure-band");
+    let mut e = env(&dir);
+    at_peak(&e.proc, &root);
+    e.cap = 3;
+    put(&e.cgroup.join("memory.max"), &format!("{}\n", 10 * GIB));
+    let stat = |gib: u64| {
+        put(
+            &e.cgroup.join("memory.stat"),
+            &format!("anon {}\nkernel 0\n", gib * GIB),
+        );
+    };
+    // a tree made and freed under the yield point: warm and free
+    stat(1);
+    let first = run(&words(&["take", "T01", "9001-x"]), &root, &e);
+    assert_eq!(first.code, 0, "{}", first.stderr);
+    assert_eq!(
+        run(&words(&["release", "T01", "9001-x"]), &root, &e).code,
+        0
+    );
+    // 4 GiB in use: past the 3.46 yield point, under the 6.00 line, the lane's repair of T02 owed (not T09, which the fixture's tasks.md ticks: a landed repair is owed nothing)
+    stat(4);
+    owe(&root, "r1", "T02");
+    // the warm tree passes on the share, yielding to no repair
+    let warm = run(&words(&["take", "T03", "9001-x", "measurement"]), &root, &e);
+    assert_eq!(warm.code, 0, "{}", warm.stderr);
+    // RED FIRST: no free tree - a cold one would build its guard, so it yields as any handout
+    let cold = run(&words(&["take", "T04", "9001-x", "measurement"]), &root, &e);
+    assert_eq!(cold.code, 2, "{}", cold.stderr);
+    assert!(cold.stderr.starts_with("builder-tree: refused - no tree handed out: the lane's owed repair 9001 T02 (repair r1) holds no tree yet, and memory in use is 4.00 of 10.00 GiB"), "{}", cold.stderr);
+    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    assert!(
+        log.lines().any(|l| l.contains("\"memory-refused\"")
+            && l.contains("9001 T04")
+            && l.contains("\"yield\"")),
+        "{log}"
+    );
+}

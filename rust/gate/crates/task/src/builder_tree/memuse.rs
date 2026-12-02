@@ -25,7 +25,8 @@
 //!
 //! A MEASUREMENT'S SMALL SHARE PAST THE LINE (470 T47): a `measurement` handout (`make builder-brief KIND=measurement`'s word)
 //! compiles nothing at the handout, so from one compile under the line it takes a WARM tree up to [`MEASURE_SHARE_GIB`] past it,
-//! unwarmed (no pre-warm) and yielding to no lane repair; a cold tree, whose guard is built, is refused as any. A build the
+//! unwarmed (no pre-warm) and yielding to no lane repair; a cold tree, whose guard is built, is refused as any - past the line, and
+//! under it yielding to an owed repair (lane-90's f140, 470 T52: the share's early return had let a cold handout in that band compile). A build the
 //! measurement runs later takes its build slot as any builder's. 470 T45's brief was refused at 3.32 GiB in use under T38's line of
 //! 3.31 on 2026-12-02, a log-reading measurement held back as a compiling builder. Passing the line whole was declined: a
 //! measurement may still run a build, and the share keeps its pass under memguard's kill.
@@ -113,10 +114,16 @@ pub(super) fn refusal(
             memuse::gib(at.used),
             memuse::gib(line),
         );
-        let cold = (at.used > line).then(|| {
+        // a cold tree builds its guard, a compile: refused past the line, and under it yielding to an owed repair as any handout
+        // (lane-90's f140, 470 T52)
+        let cold = if at.used > line {
             let then = "builder-tree: a measurement takes only a warm tree past the line: a cold one builds its guard (470 T47)\n";
-            (past(&at, line, reserve, then), line_log("line"))
-        });
+            Some((past(&at, line, reserve, then), line_log("line")))
+        } else if mine.is_none() && !owed.is_empty() {
+            Some((yielded(&at, line, reserve, &owed), line_log("yield")))
+        } else {
+            None
+        };
         return Ok(Some(Share { said, cold }));
     }
     if !measurement && mine.is_none() && !owed.is_empty() {
