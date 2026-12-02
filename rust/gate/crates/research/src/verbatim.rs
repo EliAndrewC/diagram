@@ -16,6 +16,7 @@ use unicode_normalization::UnicodeNormalization as _;
 
 use crate::re;
 
+pub mod canon;
 pub mod codecs;
 pub mod fetch;
 pub mod html;

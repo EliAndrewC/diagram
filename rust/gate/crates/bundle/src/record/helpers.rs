@@ -15,7 +15,7 @@ use l7r_gate_research::source_pages::{self, Ledger};
 use l7r_gate_research::sources::Reader;
 use l7r_gate_research::style;
 use l7r_gate_research::verbatim::{
-    self,
+    self, canon,
     fetch::{Curl, Got, Pages},
     judge,
 };
@@ -157,6 +157,7 @@ pub fn quote_verbatim(args: &[String], cwd: &Path) -> Reply {
         Spec::value("--root"),
         Spec::value("--json"),
         Spec::value("--offline"),
+        Spec::value("--gm-notes"),
     ];
     let parsed = match parse_with(args, &specs, 1) {
         Ok(p) => p,
@@ -189,21 +190,31 @@ pub fn quote_verbatim(args: &[String], cwd: &Path) -> Reply {
     let mut source = source_for(parsed.text("--offline", ""), cwd);
     let only = verbatim::wanted(parsed.text("--notes", ""));
     let reader = Reader::new(&research);
+    // the GM's campaign notes are canon, read from their mount, never a link into this project (474 T42)
+    let canon_links = match reader.registry_entries() {
+        Ok(e) => canon::note_links(&e),
+        Err(e) => return raised(String::new(), &e),
+    };
+    let gm_notes = PathBuf::from(parsed.text("--gm-notes", canon::NOTES_ROOT));
     let (mut said, mut entries) = (String::new(), Vec::new());
     for file in &files {
         let (page, cites) = match numbered(&reader, &research, file) {
             Ok(n) => n,
             Err(e) => return raised(said, &e),
         };
-        let notes: Vec<Map<String, Value>> = verbatim::footnotes(&cites)
+        let mut notes: Vec<Map<String, Value>> = verbatim::footnotes(&cites)
             .into_iter()
             .filter(|n| verbatim::is_wanted(n, only.as_ref()))
             .collect();
+        canon::point_at_notes(&mut notes, &canon_links);
         let mut failed = None;
         // a refusal stops the run where the Python's exception did: nothing after it is fetched or stored
         let mut get = |u: &str| {
             if failed.is_some() {
                 return Got::state("UNFETCHABLE", "");
+            }
+            if let Some(g) = canon::read(&gm_notes, u) {
+                return g;
             }
             match source.get(u) {
                 Ok(g) => g,

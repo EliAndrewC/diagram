@@ -460,3 +460,53 @@ fn quote_verbatim_writes_its_json_from_a_linked_worktree() {
     assert_eq!(got.code, 0, "{}", got.stderr);
     assert!(root.join(".git/quote-verbatim/0001.json").is_file());
 }
+
+/// RED FIRST (474 T42): a footnote citing the GM's campaign notes (an `l7r-*` key, linked to its registry entry) was read as a link
+/// into this project and marked NOT-READABLE; it is checked against the section of the GM's notes its registry entry names, read from
+/// the mounted checkout (`--gm-notes`), and is never NOT-READABLE for being canon.
+#[test]
+fn quote_verbatim_checks_a_canon_note_against_the_gms_notes() {
+    let (d, root) = world("helpers-quote-canon");
+    let research = root.join("research");
+    std::fs::write(
+        research.join("sources/010-works-cited/0020-l7r-notes.html"),
+        "<h3 id=\"l7r-notes\"><code>l7r-notes</code></h3>\n<p>The GM's campaign notes, <code>l7r.md</code>, \"Paddies\" (https://github.com/EliAndrewC/l7r/blob/master/setting/l7r.md#paddies)</p>\n",
+    )
+    .unwrap();
+    std::fs::write(
+        research.join("questions/0001-paddies.notes.html"),
+        "<ol>\n<li data-note=\"k\"><a href=\"../SOURCES.html#l7r-notes\"><code>l7r-notes</code></a> - \"one\" ; \"the **two** of them\"</li>\n<li data-note=\"n\">no publicly readable source<!-- searched 2026-09-28 --> nothing</li>\n</ol>\n",
+    )
+    .unwrap();
+    let notes = d.join("gm");
+    put(&notes, "setting/l7r.md", "# Top\n\none\n\n## Paddies\n\nPaddies *one* and the **two** of them.\n\n## Other\n\nmore\n");
+    let out = d.join("canon.json");
+    let run = |dir: &Path| {
+        let got = quote_verbatim(
+            &a(&[
+                "--root",
+                &s(&root),
+                "0001",
+                "--json",
+                &s(&out),
+                "--gm-notes",
+                &s(dir),
+            ]),
+            &root,
+        );
+        assert_eq!(got.code, 0, "{}", got.stderr);
+        let report: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&out).unwrap()).unwrap();
+        report["footnotes"][0].clone()
+    };
+    let read = run(&notes);
+    assert_eq!(read["readability"], "READABLE", "{read}");
+    assert_eq!(
+        read["links"],
+        serde_json::json!(["https://github.com/EliAndrewC/l7r/blob/master/setting/l7r.md#paddies"])
+    );
+    let away = run(&d.join("nowhere"));
+    assert_eq!(away["readability"], "-", "{away}");
+    let why = away["passages"][0]["why"].as_str().unwrap_or_default();
+    assert!(why.contains("the GM's notes are not mounted"), "{away}");
+}
