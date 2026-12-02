@@ -33,6 +33,17 @@ pub fn store(dir: &Path) -> Option<PathBuf> {
     (!own.is_empty()).then(|| Path::new(&own).join("hooks-test/messages"))
 }
 
+/// The clone's keyed renderings seen from `dir` (a tree's store): `hooks-test/rendered` under the COMMON git directory, every
+/// tree's green suites at their keys; none outside a repository (474 T33).
+#[must_use]
+pub fn rendered(dir: &Path) -> Option<PathBuf> {
+    let common = crate::shared::checks::git_stdout(
+        dir,
+        &["rev-parse", "--path-format=absolute", "--git-common-dir"],
+    );
+    (!common.is_empty()).then(|| Path::new(&common).join("hooks-test/rendered"))
+}
+
 /// `messages store <dir>`: the path, a line.
 pub(super) fn store_cli(dir: &str) -> Reply {
     match store(Path::new(dir)) {

@@ -14,7 +14,8 @@
 //!                                         (check and owed take `--only=<guard>` last: that guard's worst cases alone, 470 T09)
 //! l7r-guard messages verdict <corpus dir> <record> <key> <PASS|FAIL|BREVITY:<failed key>> <by> [<over>]   a review's verdict by its key
 //!                                         (BREVITY:<failed key>: a second review failing on brevity alone, <failed key> the failed wording
-//!                                         this text replaced - the text stands, 451 T177)
+//!                                         this text replaced - the text stands, 451 T177); a key the store lacks is
+//!                                         looked up in the clone's keyed renderings too (474 T33)
 //! l7r-guard messages verdict <corpus dir> <record> <key> BASELINE <why>   a wording newly rendered left unreviewed, <why> its measured
 //!                                         characters a session under T177's break-even (451 T174)
 //! l7r-guard messages baseline <corpus dir> <record> <why>   the first record: every message rendered, BASELINE, unreviewed
@@ -443,6 +444,16 @@ pub fn cli(args: &[String]) -> Reply {
             .into_iter()
             .filter(|(_, m)| only.is_none_or(|g| m.guard == g)),
     );
+    // 474 T33: a key this tree's store lacks - a suite rostered after the store was last filled, rendered only in other trees - is
+    // found in the clone's keyed renderings, so the tree whose bundle reviewed it can record the verdict every tree's gate is owed
+    if *verb == "verdict" && a.get(3).is_some_and(|k| !found.contains_key(*k)) {
+        for (k, m) in store::rendered(Path::new(dir))
+            .map(|r| corpus(&r))
+            .unwrap_or_default()
+        {
+            found.entry(k).or_insert(m);
+        }
+    }
     let mut rows = record(path);
     match (*verb, &a[3..]) {
         ("check", []) => check(&found, &rows),
