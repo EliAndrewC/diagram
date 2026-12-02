@@ -96,6 +96,28 @@ LEDGER_ROWS_OK="a fixture's waiver" LAND_TOOLING_LEDGER="false" land scripts/a.s
 ok "LEDGER_ROWS_OK waives it, as it waives the push's" '[ "$rc" -eq 0 ]'
 setup
 
+echo "1e. LAND_TOOLING_COMMIT lands ONE commit's change, not the clone's HEAD - a [blocking] hand-in's on staging (468 T46)"
+setup
+git -C "$C" branch -q staging HEAD~2
+git -C "$C" worktree add -q "$T/st" staging
+printf 'x fixed\n' > "$T/st/scripts/b.sh"; git -C "$T/st" commit -qam "468 T99: the blocking fix"
+fix=$(git -C "$T/st" rev-parse HEAD); head=$(git -C "$C" rev-parse HEAD)
+LAND_TOOLING_COMMIT=$fix land scripts/b.sh; rc=$?
+ok "the commit's change lands on main, the clone's HEAD never holding it" '[ "$rc" -eq 0 ] && [ "$(on_main scripts/b.sh)" = "x fixed" ] && [ "$(on_main scripts/a.sh | tail -1)" = "two" ] && [ "$(on_main l7r/e.py)" = "e = 1" ]'
+ok "...main's commit names the commit's subject" 'git -C "$T/o.git" log -1 --format=%B main | grep "468 T99: the blocking fix" >/dev/null'
+ok "...and the clone is left as it was: no merge back, no commit" '[ "$(git -C "$C" rev-parse HEAD)" = "$head" ] && ! grep "merged main back" "$T/out" >/dev/null'
+printf 'e = 3\n' > "$T/st/l7r/e.py"; printf 'x again\n' > "$T/st/scripts/b.sh"; git -C "$T/st" commit -qam "engine and tooling"
+LAND_TOOLING_COMMIT=$(git -C "$T/st" rev-parse HEAD) land scripts/b.sh l7r/e.py; rc=$?
+ok "an engine path in the commit's FILES is refused, as at every landing" '[ "$rc" -ne 0 ] && grep "l7r/e.py is not tooling" "$T/out" >/dev/null && [ "$(on_main scripts/b.sh)" = "x fixed" ]'
+printf 'clash\n' > "$T/st/scripts/a.sh"; git -C "$T/st" commit -qam "a fix main cannot take"
+git -C "$T/seed" pull -q --no-rebase "$T/o.git" main; printf 'main moved\n' > "$T/seed/scripts/a.sh"; git -C "$T/seed" commit -qam "main moved"; git -C "$T/seed" push -q "$T/o.git" main
+LAND_TOOLING_COMMIT=$(git -C "$T/st" rev-parse HEAD) land scripts/a.sh; rc=$?
+ok "a commit that does not apply onto main is refused, the clone never merged" '[ "$rc" -ne 0 ] && grep "do not apply onto the latest main - nothing landed, the clone untouched" "$T/out" >/dev/null && [ "$(git -C "$C" rev-parse HEAD)" = "$head" ]'
+LAND_TOOLING_COMMIT=nosuchcommit land scripts/a.sh; rc=$?
+ok "a commit that does not exist is refused" '[ "$rc" -ne 0 ] && grep "nosuchcommit" "$T/out" >/dev/null'
+git -C "$C" worktree remove --force "$T/st"
+setup
+
 echo "2. the tooling lands alone, on top of main, and the clone merges main cleanly (SC-003)"
 land scripts/a.sh; rc=$?
 ok "landed" '[ "$rc" -eq 0 ] && grep -q "landed scripts/a.sh" "$T/out"'

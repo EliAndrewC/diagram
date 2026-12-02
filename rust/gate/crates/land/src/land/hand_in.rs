@@ -871,9 +871,25 @@ fn committed(hand: &mut Hand, first: FirstPass, began: SystemTime) -> Result<Rep
     let mut kept = hand.f.kept(&sha, Some(staged::word(hand.f, hand.knob)));
     hand.spent()?;
     stepped(hand.f, "keep", began, kept.code);
+    // a [blocking] hand-in of tooling only, on `staging` now, landed on main at once by land-tooling's route (468 T46, `direct.rs`)
+    let began = SystemTime::now();
+    let direct = if onto && kept.code == 0 {
+        direct::at_hand_in(hand.f, &hand.tree, &sha)?
+    } else {
+        None
+    };
+    if let Some(line) = &direct {
+        stepped(
+            hand.f,
+            "direct",
+            began,
+            i32::from(!line.contains("landed on main at once")),
+        );
+    }
     let moved = staged::said_moved(onto, hand.tries);
     kept.stdout = format!(
-        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{flagged}{}",
+        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{flagged}{}{}",
+        direct.unwrap_or_default(),
         kept.stdout
     );
     Ok(kept)
@@ -883,6 +899,7 @@ mod completes;
 pub use completes::ticked as completed;
 mod copied;
 mod decisions;
+mod direct;
 mod fixup;
 mod integrate;
 mod review_again;

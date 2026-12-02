@@ -15,6 +15,8 @@
 #
 # Test seams (tests/hooks/test-land-tooling.sh): LAND_TOOLING_CHECKS, LAND_TOOLING_LEDGER, LAND_TOOLING_LINT, LAND_TOOLING_TEST (how one landed test file runs) and
 # LAND_TOOLING_PUSH replace the checks, the landed tests' runner and the push.
+# LAND_TOOLING_COMMIT=<sha> is no seam but a mode (468 T46): it lands that one commit's change to FILES, not the clone's, and leaves
+# the clone untouched - a [blocking] tooling hand-in's route (`rust/gate/crates/land/src/land/hand_in/direct.rs`).
 set -uo pipefail
 
 die() { LT_OUTCOME="failed: ${1:0:160}"; printf 'land-tooling: %s\n' "$*" >&2; exit "${2:-1}"; }
@@ -72,9 +74,21 @@ git -C "$ROOT" fetch -q origin 2>/dev/null || true
 # feature 385 T91's lint first, in the clone (`python3 -m ruff check` on the .py files given), deleted by 449 T247
 # (`ask:449-T247-python-starts`): no Python is started for a landing, and no tracked .py file is left outside specs/ to land
 base=$(git -C "$ROOT" merge-base HEAD origin/main) || die "no merge base with origin/main"
+# GUARD_EDIT_OK: feature 468 T46 - ONE COMMIT LANDED, NOT THE CLONE (the GM 2026-12-02, port-talk's forty-seventh entry: "Why did you
+# not fix it directly through the bypass overide the frist time"): LAND_TOOLING_COMMIT=<sha> lands that commit's own change to FILES
+# (its parent to it) - a [blocking] hand-in's on staging, which the clone's HEAD does not hold (`make builder-done` asks it,
+# `rust/gate/crates/land/src/land/hand_in/direct.rs`). Every check below runs as before; what reads or writes the CLONE is left out:
+# its plan rows' commit, the uncommitted check, the merge of main on a failed apply (a commit that does not apply onto main is
+# refused - the correctness tier lands it) and the merge back. Its message never opens "Tooling from <clone>,", so merge_main
+# never takes the clone's side of a file this landing changed.
+SRC=HEAD
+if [ -n "${LAND_TOOLING_COMMIT:-}" ]; then
+  SRC=$(git -C "$ROOT" rev-parse -q --verify "${LAND_TOOLING_COMMIT}^{commit}") || die "LAND_TOOLING_COMMIT=$LAND_TOOLING_COMMIT names no commit in $ROOT" 2
+  base=$(git -C "$ROOT" rev-parse -q --verify "$SRC^") || die "LAND_TOOLING_COMMIT=$LAND_TOOLING_COMMIT has no parent to take its change from" 2
+fi
 
 if [ "$#" -eq 0 ]; then
-  eligible=$(git -C "$ROOT" diff --name-only "$base" HEAD | while read -r f; do tooling "$f" && printf '%s ' "$f"; done)
+  eligible=$(git -C "$ROOT" diff --name-only "$base" "$SRC" | while read -r f; do tooling "$f" && printf '%s ' "$f"; done)
   [ -n "$eligible" ] || die "this clone's commits change no tooling path - nothing to land" 2
   printf 'land-tooling: name the files to land - each lands WHOLE, so leave out any that describe work not yet landed.\n' >&2
   printf 'The tooling this clone changed:\n  make land-tooling FILES="%s"\n' "${eligible% }" >&2
@@ -83,14 +97,14 @@ fi
 # GUARD_EDIT_OK: feature 385 T72 (plan D92) - A PLAN REVIEW'S ROW IS WRITTEN HERE: its agent recorded the verdict with `make
 # plan-verdict`, so where it was recorded is known; 81 such rows were written by hand on 2026-10-18 and two landings refused for one.
 # Any other owed pass still refuses below, as before.
-( cd "$ROOT" && eval "${LAND_TOOLING_PLAN_ROWS:-scripts/gates/l7r-gate.sh reviews ledger-owed --write-plan-reviews --ledger dev/review-ledger.md}" ) >&2 || :
-if git -C "$ROOT" rev-parse -q --verify HEAD >/dev/null && [ -n "$(git -C "$ROOT" status --porcelain -- dev/review-ledger.md 2>/dev/null)" ]; then  # T72: a fresh repo has no HEAD to diff
+[ "$SRC" != HEAD ] || ( cd "$ROOT" && eval "${LAND_TOOLING_PLAN_ROWS:-scripts/gates/l7r-gate.sh reviews ledger-owed --write-plan-reviews --ledger dev/review-ledger.md}" ) >&2 || :
+if [ "$SRC" = HEAD ] && git -C "$ROOT" rev-parse -q --verify HEAD >/dev/null && [ -n "$(git -C "$ROOT" status --porcelain -- dev/review-ledger.md 2>/dev/null)" ]; then  # T72: a fresh repo has no HEAD to diff
   git -C "$ROOT" commit -q -m "the plan reviews' ledger rows, written at landing (feature 385 T72)" -- dev/review-ledger.md || die "the plan reviews' ledger rows could not be committed"
 fi
 # GUARD_EDIT_OK: feature 383, the GM 2026-10-13 ("those are on disk, so it definitely can see them, right?") - THE LEDGER COMES
 # WITH ITS PASSES, unasked: a session that named only its scripts had the push refuse its own review passes against main's
 # ledger, and then escaped it with LEDGER_ROWS_OK. When the clone's commits change the ledger, it lands beside FILES.
-if ! grep -qx 'dev/review-ledger.md' <<< "$(printf '%s\n' "$@")" && ! git -C "$ROOT" diff --quiet "$base" HEAD -- dev/review-ledger.md 2>/dev/null; then
+if ! grep -qx 'dev/review-ledger.md' <<< "$(printf '%s\n' "$@")" && ! git -C "$ROOT" diff --quiet "$base" "$SRC" -- dev/review-ledger.md 2>/dev/null; then
   set -- "$@" dev/review-ledger.md
   printf 'land-tooling: dev/review-ledger.md lands too - the push answers this clone'"'"'s check passes from it\n' >&2
 fi
@@ -100,7 +114,7 @@ fi
 if grep -qx 'Makefile' <<< "$(printf '%s\n' "$@")"; then
   ( cd "$ROOT" && eval "${LAND_TOOLING_DOCS_CHECK:-scripts/gates/l7r-gate.sh make-docs . --check}" ) >/dev/null 2>&1 \
     || die "docs/make-targets.html is stale against the clone's Makefile - run \`make docs\`, commit the page, and land again"
-  if ! grep -qx 'docs/make-targets.html' <<< "$(printf '%s\n' "$@")" && ! git -C "$ROOT" diff --quiet "$base" HEAD -- docs/make-targets.html 2>/dev/null; then
+  if ! grep -qx 'docs/make-targets.html' <<< "$(printf '%s\n' "$@")" && ! git -C "$ROOT" diff --quiet "$base" "$SRC" -- docs/make-targets.html 2>/dev/null; then
     set -- "$@" docs/make-targets.html
     printf 'land-tooling: docs/make-targets.html lands too - the page generated from the Makefile\n' >&2
   "$(dirname "${BASH_SOURCE[0]}")/gates/l7r-gate.sh" log usage --tool land-tooling-docs --kind step --outcome changed 2>/dev/null || true  # feature 406 T03 (D162); 449 T129
@@ -109,13 +123,13 @@ fi
 for f in "$@"; do
   tooling "$f" || die "$f is not tooling (scripts/, tests/, .claude/agents/, .claude/skills/, .claude/workflows/, a CLAUDE.md, the Makefile, .claude/settings.json, docs/make-targets.html, docs/guards.md, docs/research-doctrine.md, a .gitignore) - it lands with its feature"
 done
-git -C "$ROOT" diff --quiet HEAD -- "$@" || die "uncommitted changes in FILES - commit them first; only committed work lands"
+[ "$SRC" != HEAD ] || git -C "$ROOT" diff --quiet HEAD -- "$@" || die "uncommitted changes in FILES - commit them first; only committed work lands"
 # GUARD_EDIT_OK: feature 385 T53 (the round arbiter's fix on hour:385-approach-checklist@19) - OWED LEDGER ROWS ARE REFUSED FIRST: the
 # push refused them only after about 35 s of checks, three times in one hour. Asked of the ledger as committed - what lands - and
 # waived by LEDGER_ROWS_OK, as the push's own check is
 if [ -z "${LEDGER_ROWS_OK:-}" ]; then
   committed=$(mktemp)
-  git -C "$ROOT" show HEAD:dev/review-ledger.md > "$committed" 2>/dev/null || :
+  git -C "$ROOT" show "$SRC":dev/review-ledger.md > "$committed" 2>/dev/null || :
   if ! ( cd "$ROOT" && eval "${LAND_TOOLING_LEDGER:-scripts/gates/l7r-gate.sh reviews ledger-owed --refuse --ledger}" "$committed" ) >&2; then
     rm -f "$committed"
     die "check passes owe ledger rows (above) - write them (make ledger-owed WRITE=\"<where you recorded what you did>\"), commit, and land again"
@@ -123,7 +137,7 @@ if [ -z "${LEDGER_ROWS_OK:-}" ]; then
   rm -f "$committed"
 fi
 patch=$(mktemp)
-git -C "$ROOT" diff --binary "$base" HEAD -- "$@" > "$patch"
+git -C "$ROOT" diff --binary "$base" "$SRC" -- "$@" > "$patch"
 [ -s "$patch" ] || { rm -f "$patch"; die "FILES carry no change since main - nothing to land"; }
 
 [ -e "$WT" ] && die "$WT exists (a run that did not finish?) - remove it: git -C $ROOT worktree remove --force $WT"
@@ -166,6 +180,7 @@ if ! git -C "$WT" apply --index "$patch" 2>/dev/null; then
   if [ -x "$ROOT/scripts/gates/l7r-gate.sh" ] && "$ROOT/scripts/gates/l7r-gate.sh" lock held "$(git -C "$ROOT" rev-parse --absolute-git-dir)"; then
     die "FILES do not apply onto the latest main, and a gate is running in this clone - nothing is merged under it; run this again when it ends"
   fi
+  [ "$SRC" = HEAD ] || die "the commit's FILES do not apply onto the latest main - nothing landed, the clone untouched; the correctness tier lands it"
   if ! merge_main; then
     die "FILES do not apply cleanly onto the latest main, and merging main into the clone conflicts with another session's change - run scripts/sync-with-main.sh sync-in, resolve the conflict, commit, then run this again"
   fi
@@ -179,8 +194,9 @@ if ! git -C "$WT" apply --index "$patch" 2>/dev/null; then
   [ "${PIPESTATUS[0]}" -eq 0 ] || die "FILES do not apply cleanly onto the latest main even after merging it - run scripts/sync-with-main.sh sync-in, then run this again"
 fi
 case " $* " in *" Makefile "*) ( cd "$WT" && make -s docs >/dev/null 2>&1 ) && git -C "$WT" add docs/make-targets.html 2>/dev/null ;; esac
-subjects=$(git -C "$ROOT" log --format='- %s' "$base"..HEAD -- "$@" | head -20)
+subjects=$(git -C "$ROOT" log --format='- %s' "$base".."$SRC" -- "$@" | head -20)
 msg=$(printf 'Tooling from %s, landed alone mid-feature (make land-tooling, feature 379)\n\n%s\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n' "$(basename "$ROOT")" "$subjects")
+[ "$SRC" = HEAD ] || msg=$(printf 'Tooling from a [blocking] hand-in, landed at once by land-tooling'"'"'s route (make builder-done, feature 468 T46)\n\n%s\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n' "$subjects")
 git -C "$WT" commit -q -m "$msg" || die "nothing to commit in the worktree"
 step patch
 # every test it lands runs here: one needing work not yet landed fails in the worktree, never on main (FR-005)
@@ -254,7 +270,9 @@ LT_OUTCOME="landed"
 # ...AND MAIN MERGED BACK AT ONCE (the GM, 2026-10-30): the landing is fresh, so main's copy of each landed file and the clone's are
 # the same change and merge cleanly now - a later edit then builds on main's copy and never conflicts with it
 git -C "$ROOT" fetch -q origin main 2>/dev/null
-if merge_main; then
+if [ "$SRC" != HEAD ]; then
+  printf 'land-tooling: landed %s on main from %s; the clone is left as it was.\n' "$*" "$(git -C "$ROOT" rev-parse --short "$SRC")"
+elif merge_main; then
   printf 'land-tooling: landed %s on main, and merged main back into the clone.\n' "$*"
 else
   printf 'land-tooling: landed %s on main. Merging main back conflicts with another session'"'"'s change - run scripts/sync-with-main.sh sync-in.\n' "$*"
