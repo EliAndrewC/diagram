@@ -31,5 +31,3 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 - [ ] T649 the task crate's other stdout-only git readers after T647 (dones and conflict_kept done by T650, 5b585f2a98): builder_tree/standing.rs worktree list, builder_tree/large.rs config read; and l7r_shared::tool's taken/within_by (flock) and iso.rs date starts, still unretried; observed 2026-12-02, method: grep of git( callers destructuring (_, out) in rust/gate/crates/task/src
       research: rendering
-- [ ] T650 [bugfix] Finish 462 T647's git-did-not-start reads (lane-103's tier review, red on scope, 2026-12-02; the fix-up went with the batch superseded): builder_done::dones reads git's output alone, so a git that never starts gives handout_waits no done commits and the handout goes ahead without that commit's work; keep.rs conflict_kept returns Ok when the resolve step exits 0 and the second unmerged read returns nothing, so an unstarted read reports an unresolved conflict resolved. Both go through crate::spawn and report a git that did not start, each with a test
-      research: rendering
