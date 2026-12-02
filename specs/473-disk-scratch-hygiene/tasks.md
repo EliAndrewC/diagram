@@ -16,7 +16,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
-- [ ] T08 (462 T569) the hooks suites' TMPDIR on the tmpfs too: tests/hooks/hookrun.sh sets each suite's TMPDIR and runs its own leak pin from outside, so it was left on the disk by 462 T565 (which wrapped the Rust runners only, rust/gate/crates/rustc/src/rustc/tmpfs.rs); wrap it the same way (unshare -Urm, a tmpfs, a nested --map-user/--map-group, the listing read by its leak pin), untrialled by T563 - measure the hooks suites before and after
-      research: rendering
 - [ ] T09 (462 T593) the clone's .git holds 1.8 GB of which 33 MB is checked in (measured 2026-11-29, du over the clone's git directory): reclaim what no reader needs - the 100 MB of loose objects by git gc (3,247 loose, 215 MB packed); .git/review-snapshot's 805 MB (about 90 review units' frozen pages and drawings, 2026-11-23 to 26, up to 60 MB each - drop only units whose verdicts no reader of the review tree still carries: rust/gate/crates/reviews prereq/tree.rs and checkpoint.rs say which are read); .git/l7r-events/449-rust-codebase.jsonl.pre-t168 (27 MB, a pre-migration copy); and keep them reclaimed (a prune step where each is written). Paths: rust/gate/crates/reviews/src/reviews/snapshot.rs, rust/gate/crates/reviews/src/reviews/prereq/tree.rs
       research: rendering
