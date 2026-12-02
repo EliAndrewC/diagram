@@ -85,6 +85,10 @@ pub(super) fn tree_after(
 /// # Errors
 ///
 /// Where the ledger is in no repository, git refuses a step, or HEAD kept moving through every try.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one compare-and-swap commit through a private index, its steps in order; 467 T42 landed it at 102 lines"
+)]
 pub(super) fn commit(ledger: &Path, rows: &[String], message: &str) -> Result<String, String> {
     let dir = ledger.parent().unwrap_or_else(|| Path::new("."));
     let name = ledger

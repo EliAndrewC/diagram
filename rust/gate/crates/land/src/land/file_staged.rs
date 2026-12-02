@@ -156,7 +156,7 @@ fn ground(tree: &Path) -> Result<Option<String>, String> {
         Err(why) => return Ok(Some(format!("the knob hand-in-base cannot be read ({why}) - make tiers"))),
     }
     let own = must(tree, &["rev-parse", "--path-format=absolute", "--git-dir"])?;
-    if Path::new(&own) != common {
+    if Path::new(&own) != common && !registry_coordinator(tree, &common)? {
         return Ok(Some(format!("{} is a linked tree, not the clone - a builder's tree hands in by make builder-done; file from the clone", tree.display())));
     }
     let open = refusals_sparing(tree, &the_tick_s)?;
@@ -172,6 +172,19 @@ fn ground(tree: &Path) -> Result<Option<String>, String> {
         )));
     }
     Ok(None)
+}
+
+/// Whether the linked tree at `tree` is the coordinator's tree the layout registry names (463 T144, the round arbiter's
+/// `ask:463-coordinator-filing-deadlock`): the cutover's coordinator files from `/diagram/.worktrees/coordinator`, a linked tree of
+/// the main checkout, and before this every filing from it was refused. Any other linked tree - a builder's - is still refused.
+fn registry_coordinator(tree: &Path, common: &Path) -> Result<bool, String> {
+    let layout = l7r_shared::layout::Layout::from_common(common);
+    if layout.shape() != l7r_shared::layout::Shape::Layout {
+        return Ok(false);
+    }
+    let top = must(tree, &["rev-parse", "--show-toplevel"])?;
+    let real = |p: &Path| std::fs::canonicalize(p).ok();
+    Ok(real(&layout.coordinator()).is_some_and(|c| real(Path::new(&top)) == Some(c)))
 }
 
 /// Whether `rel` is a feature's report (462 T630): its `report.md` or a file under its `report/`, which `make feature-report

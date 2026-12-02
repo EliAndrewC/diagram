@@ -482,6 +482,10 @@ fn outcome(nothing: bool) -> &'static str {
 
 /// `--write`: each owed pass of the session (or, for a feature's specs directory, each traced to that feature) appended as a row
 /// filled from its agent's reply; `at` is the ledger, its repository and the transcripts' directory.
+#[expect(
+    clippy::too_many_lines,
+    reason = "the owed rows written and, under 467 T42's COMMIT=, committed alone; 111 lines since"
+)]
 fn write_owed(
     o: &Opts,
     env: &Env,
