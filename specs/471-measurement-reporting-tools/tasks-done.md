@@ -45,12 +45,18 @@
 - [x] T15 (462 T642) make task-time books a usage soft-cap stop as its own category: the soft cap stopped every dispatch 2026-12-01 ~12:22Z to ~13:12Z (the GM raised it to 80%), and the hand-ins and the owed lane-66 fix-up check that waited across it count today as ordinary blocking. The cap hook's stop and the cap's raise are recorded as events, and the window between them is booked 'waiting on the soft cap', apart like 'Waiting on the GM'
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-636): develop a7eaf9f836 fast-forwarded onto main, its checks green
+- [x] T16 the plain make events-refile (no BY_BUILDER) would misfile current lines: run DRY on 2026-12-01 over the clone's 49 logs it moves 7,018 lines, 5,977 by the fallback (467 -> 461 2,577, 468 -> 461 1,556, 462 -> 451 617), lines the writer since 451 T161 and T529 filed by their own words; rust/gate/crates/measure/src/measure/event_log/refile.rs's fallback and task-id rules should take only lines written before 451 T26/T56 (a time bound) or refuse a wet run that moves lines newer than them
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
 - [x] T18 a regression rate in make task-time and the feature report: tasks filed whose line ties a defect to a change landed in the window (a regression), per task landed in it, measured by hand on 2026-12-01 19:00Z to 12-02 05:00Z as 8 regressions of 94 filed against 175 closed (about 1 in 22), with the rest of the 94 classed (21 pre-existing defects found, 20 process gaps, 31 follow-ups, 10 planned step units, 4 duplicates) - so brittleness is a figure we track, not a guess
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-636): develop a7eaf9f836 fast-forwarded onto main, its checks green
 - [x] T20 make task-time's cross-blocking (task_time/cross.rs: a free pool tree not handed out while a landing ran, a refused handout) still counts the seconds inside a soft-cap window (471 T15's book/capped.rs windows) as a task waiting on a landing - the cap held the handouts, not the landing; cut the cap windows out of both sources
       research: rendering
       verify: DONE. on main by the direct route (4e986e34b5); the lane's tick lost a push race
+- [x] T21 a background run that died with no notice is still booked open to the window's end in its minutes: where_time::columns::runs ends a run only at an enqueue row, BgEnd, queued_command or TaskStop, so make task-progress's block rows and make task-time book a dead shell's span to the window end; 471 T07 bounds only its listing (Scene::shell_in_flight, the session's latest Stop or SubagentStop with inflight) - give the booking the same bound (rust/gate/crates/measure/src/measure/where_time/columns.rs, task_time/progress.rs)
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
 - [x] T22 make events-refile leaves 3,920 phase lines whose task is no task of their log's feature and no rule places (2026-12-02, after 471 T13's refile moved 3,278): name where they come from (by log and task id), and either a rule that places them or a line in make task-time that counts them as unplaced, so their minutes are not silently out of every feature's breakdown
       research: rendering
       verify: DONE. on main by the direct route (4e986e34b5); the lane's tick lost a push race
