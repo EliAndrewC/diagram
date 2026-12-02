@@ -806,3 +806,113 @@ fn a_red_static_step_s_kept_log_and_findings_are_read_in_span_and_tree_and_a_gre
         ]
     );
 }
+
+/// check-558's failing test (`l7r-lane/attempts/check-558.log`, 2026-12-01), its panic message whole.
+const FILE_SCALE: &str = "\
+---- checks::file_scale::tests::the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_paths stdout ----
+
+thread 'checks::file_scale::tests::the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_paths' panicked at gate/crates/checks/src/checks/file_scale/tests.rs:208:5:
+assertion `left == right` failed
+  left: [(\"rust/guard/shared/src/tree.rs\", 1005)]
+ right: []
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    checks::file_scale::tests::the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_paths
+";
+
+/// check-560's failing test (`l7r-lane/attempts/check-560.log`, 2026-12-01), its panic message whole.
+const REGEX_SCANS: &str = "\
+---- checks::documents::regex_scans::every_regex_is_built_unlimited_and_every_scan_ends_on_its_error stdout ----
+
+thread 'checks::documents::regex_scans::every_regex_is_built_unlimited_and_every_scan_ends_on_its_error' panicked at gate/crates/checks/src/checks/documents/regex_scans.rs:129:5:
+assertion `left == right` failed
+  left: [\"rust/guard/src/suite_tools/deps/own/readers.rs:94: `Regex::new` keeps fancy_regex's 1,000,000-step limit, past which a search errs (a scan spins, a single search reads as no match) - build it with `l7r_shared::regex::build(pattern)` (in the guard crate `crate::shared::regex::build`), or `regex::builder(pattern)` to set another option first\"]
+ right: []
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+";
+
+/// The correctness tier's snapshot of 2026-12-01 as these two reds met it: 463 T043 touched only the checks crate the repo-wide
+/// tests live in, 467 T06 grew `tree.rs` past the bar, 467 T38 wrote `readers.rs`'s `Regex::new`.
+fn snapshot_558_560() -> [Change; 3] {
+    [
+        change(
+            &["rust/gate/crates/checks/src/checks/claims_pointers.rs"],
+            &["463:T043"],
+        ),
+        change(&["rust/guard/shared/src/tree.rs"], &["467:T06"]),
+        change(
+            &["rust/guard/src/suite_tools/deps/own/readers.rs"],
+            &["467:T38"],
+        ),
+    ]
+}
+
+/// A REPO-WIDE CHECK'S RED NAMES THE PATHS ITS FAILURE NAMES (468 T48): check-558 (`file_scale` naming `tree.rs` at 1005 lines) and
+/// check-560 (`regex_scans` naming `readers.rs:94`) both ejected 463 T043, whose one link was the checks crate the tests live in;
+/// a path the panic's message names that a change holds is placed on that change before the test's crate.
+#[test]
+fn a_repo_wide_check_s_red_names_the_change_holding_a_path_its_failure_names_over_the_test_s_crate()
+{
+    let (a, b) = ("2026-11-28T03:01:00.000Z", "2026-11-28T03:02:00.000Z");
+    let events = [phase(
+        "test",
+        101,
+        a,
+        b,
+        "/lane",
+        &["rust/gate/crates/checks"],
+    )];
+    let batch = snapshot_558_560();
+    let test = "rust/gate/crates/checks/src/checks/file_scale/tests.rs";
+    let r = reds(&events, SPAN, Path::new("/lane"), FILE_SCALE);
+    assert_eq!(
+        attribute(&r, &batch),
+        Verdict::Placed(vec![(
+            1,
+            vec![format!(
+                "rust/guard/shared/src/tree.rs named by {test} test"
+            )]
+        )])
+    );
+    let test = "rust/gate/crates/checks/src/checks/documents/regex_scans.rs";
+    let r = reds(&events, SPAN, Path::new("/lane"), REGEX_SCANS);
+    assert_eq!(
+        attribute(&r, &batch),
+        Verdict::Placed(vec![(
+            2,
+            vec![format!(
+                "rust/guard/src/suite_tools/deps/own/readers.rs named by {test} test"
+            )]
+        )])
+    );
+    // a named path no change holds is dropped, and the test's crate names its change as before
+    let r = reds(&events, SPAN, Path::new("/lane"), FILE_SCALE);
+    assert_eq!(
+        attribute(&r, &batch[..1]),
+        Verdict::Placed(vec![(0, vec!["rust/gate/crates/checks test".to_owned()])])
+    );
+    // an absolute path under the tree is read from its root; a URL, a bare word and a module path are no path
+    let other = FILE_SCALE.replace(
+        "\"rust/guard/shared/src/tree.rs\"",
+        "\"/lane/rust/guard/shared/src/tree.rs\", https://example.org/a.rs crate::shared::regex",
+    );
+    let r = reds(&events, SPAN, Path::new("/lane"), &other);
+    assert_eq!(
+        attribute(&r, &batch),
+        Verdict::Placed(vec![(
+            1,
+            vec![format!(
+                "rust/guard/shared/src/tree.rs named by {} test",
+                "rust/gate/crates/checks/src/checks/file_scale/tests.rs"
+            )]
+        )])
+    );
+    let named: Vec<String> = r
+        .into_iter()
+        .map(|u| u.unit)
+        .filter(|u| u.contains(" named by "))
+        .collect();
+    assert_eq!(named.len(), 1);
+}

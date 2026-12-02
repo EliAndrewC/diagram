@@ -20,6 +20,15 @@
 //!   the workspace's root (`rust/`), one unit a file, `<file> test` (461 T109, the round arbiter's ruling on `ask:lane-T301`): where a
 //!   change's delta holds that file it stands in for its crate's `test` unit, which would name every change under the crate (batch
 //!   461-4's bundle test, `l7r-lane/attempts/461-4-1.log`); one no change holds is dropped and the crate's unit stands;
+//! - a path a failing test's MESSAGE names - the lines after its `panicked at` line, to the first blank or `note:` line - one unit
+//!   a path, `<path> named by <test file> test` (468 T48): a repo-wide check (`file_scale`, `regex_scans`) lives in one crate and
+//!   names the file it found wrong anywhere, so its crate's `test` unit named the change touching that crate and not the one that
+//!   broke the named file - check-558 (`file_scale` naming `rust/guard/shared/src/tree.rs` at 1005 lines) and check-560
+//!   (`regex_scans` naming `rust/guard/src/suite_tools/deps/own/readers.rs:94`) both ejected 463 T043, whose one link was
+//!   `rust/gate/crates/checks` (`l7r-lane/attempts/check-558.log`, `check-560.log`, 2026-12-01). Where a change's delta holds the
+//!   path, it stands in for the test's crate's `test` unit as a failing test's file does; one no change holds is dropped. A path is
+//!   a word of path characters holding a `/` and a dotted last part, its `:<line>` cut off, an absolute one read from the tree's
+//!   root; it is matched by file, not by line (the algorithmically easier route: a change is its paths, `Change::files`);
 //! - a red hook suite, named in the attempt's output by `make hooks-test`'s `HOOK TESTS FAILED: <job>` line, the job its guard's file
 //!   name (`agent-model-hooks.sh`) or a shard of it (`agent-model-hooks.sh.3`; `tests/hooks/hookrun.sh`'s id); D6's spelling
 //!   `test-<name>-hooks.sh` read too; one unit `hooks <guard file>`;
@@ -206,6 +215,8 @@ enum Kind {
     File(String),
     /// A failing test's file, from the tree's root (461 T109).
     Test(String),
+    /// A path a failing test's message names, and that test's file, each from the tree's root (468 T48).
+    Named { file: String, test: String },
     /// A guard's file name.
     Suite(String),
     /// A guard message's guard (`no-branch-hooks`), and whether no review has ruled on its wording yet (464 T142).
@@ -350,8 +361,11 @@ pub fn reds(events: &[Value], span: (&str, &str), tree: &Path, output: &str) -> 
         ),
         kind: Kind::Row(text),
     };
+    // the failing test whose message is being read, its file (468 T48)
+    let mut panic: Option<String> = None;
     for line in text.lines() {
         line_units(line, &roots, &mut add);
+        panic = named_units(line, panic, &roots, &mut add);
         if line.contains(ROWS) {
             in_rows = true;
             continue;
@@ -410,6 +424,46 @@ fn line_units(line: &str, roots: &[std::path::PathBuf], add: &mut impl FnMut(Red
     }
 }
 
+/// The paths a failing test's message names (468 T48, the module's doc), read on the lines after its `panicked at` line: `panic` the
+/// test's file while its message is read; returns it for the next line, none once the message ends.
+fn named_units(
+    line: &str,
+    panic: Option<String>,
+    roots: &[std::path::PathBuf],
+    add: &mut impl FnMut(Red),
+) -> Option<String> {
+    if let Some((_, at)) = line.split_once(PANICKED) {
+        let path = at.split(':').next().unwrap_or_default().trim();
+        return Some(format!("{WORKSPACE}{path}"));
+    }
+    let test = panic?;
+    if line.trim().is_empty() || line.starts_with("note:") {
+        return None;
+    }
+    let is_path = |c: char| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.' | '/');
+    for word in line.split(|c: char| !is_path(c)) {
+        let word = word.trim_end_matches('.');
+        let dotted = word
+            .rsplit('/')
+            .next()
+            .and_then(|last| last.rsplit_once('.'))
+            .is_some_and(|(stem, ext)| !stem.is_empty() && !ext.is_empty());
+        if !word.contains('/') || word.starts_with("//") || !dotted {
+            continue;
+        }
+        let file = under(word, roots);
+        let file = file.strip_prefix("./").unwrap_or(&file).to_owned();
+        add(Red {
+            unit: format!("{file} named by {test} test"),
+            kind: Kind::Named {
+                file,
+                test: test.clone(),
+            },
+        });
+    }
+    Some(test)
+}
+
 /// A guard message's unit from its `GUARD MESSAGE <why>: <guard> <kind>, key <key>, ...` line (the module's doc); none for another.
 fn message(line: &str) -> Option<Red> {
     let (why, rest) = line.strip_prefix(MESSAGE)?.split_once(": ")?;
@@ -452,7 +506,9 @@ fn touches(red: &Red, change: &Change) -> bool {
             let dir = format!("{d}/");
             change.files.iter().any(|f| f.starts_with(&dir))
         }),
-        Kind::File(file) | Kind::Test(file) => change.files.iter().any(|f| f == file),
+        Kind::File(file) | Kind::Test(file) | Kind::Named { file, .. } => {
+            change.files.iter().any(|f| f == file)
+        }
         Kind::Suite(guard) | Kind::Message { guard, .. } => {
             let stem = guard.strip_suffix(".sh").unwrap_or(guard);
             let test = format!("tests/hooks/test-{stem}.");
@@ -706,16 +762,18 @@ pub fn refusal(reds: &[Red], changes: &[Change]) -> Refusal {
 pub fn attribute(reds: &[Red], changes: &[Change]) -> Verdict {
     let mut placed: Vec<(usize, Vec<String>)> = Vec::new();
     let mut several: BTreeSet<usize> = BTreeSet::new();
-    // a failing test's file a change holds stands for its crate's `test` red; one no change holds is dropped, its crate's standing
+    // a failing test's file, or a path its message names (468 T48), a change holds stands for its crate's `test` red; one no change
+    // holds is dropped, its crate's standing
+    let held = |r: &Red| changes.iter().any(|c| touches(r, c));
     let tests: Vec<&String> = reds
         .iter()
         .filter_map(|r| match &r.kind {
-            Kind::Test(f) if changes.iter().any(|c| touches(r, c)) => Some(f),
+            Kind::Test(f) | Kind::Named { test: f, .. } if held(r) => Some(f),
             _ => None,
         })
         .collect();
     let stands = |r: &&Red| match &r.kind {
-        Kind::Test(f) => tests.contains(&f),
+        Kind::Test(_) | Kind::Named { .. } => held(r),
         Kind::Crates(dirs) if r.unit.ends_with(" test") => !tests
             .iter()
             .any(|f| dirs.iter().any(|d| f.starts_with(&format!("{d}/")))),
