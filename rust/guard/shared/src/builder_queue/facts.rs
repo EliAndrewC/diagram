@@ -179,8 +179,14 @@ pub fn facts_in(clone: &Path, dir: &Path, trees: &[Tree], reads: &Reads) -> Fact
     for row in &reads.pool {
         let detail = row["detail"].as_str().unwrap_or_default();
         let (feature, ids) = detail.split_once(' ').unwrap_or_default();
-        let tasks = list(ids);
-        if row["event"] != "done" || feature != key || tasks.is_empty() {
+        // each task read by its own feature (470 T37): `472 472:T26,470:T27` is 472's T26 and 470's T27, never a T27 of 472's
+        let tasks: Vec<String> = list(ids)
+            .iter()
+            .map(|t| crate::lane_log::own(feature, t))
+            .filter(|(f, _)| *f == key)
+            .map(|(_, t)| t.to_owned())
+            .collect();
+        if row["event"] != "done" || tasks.is_empty() {
             continue;
         }
         let entry = row["entry"].as_u64().and_then(|k| usize::try_from(k).ok());
@@ -213,6 +219,7 @@ pub fn facts_in(clone: &Path, dir: &Path, trees: &[Tree], reads: &Reads) -> Fact
         open,
         perf: BTreeSet::new(),
         unlanded: BTreeMap::new(),
+        unboxed: BTreeSet::new(),
     }
 }
 

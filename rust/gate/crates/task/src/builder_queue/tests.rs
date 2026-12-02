@@ -187,6 +187,11 @@ fn an_entry_is_appended_as_one_line_or_refused() {
             vec!["T01,T777", "9001", "fix"],
             "T777 has no box in specs/9001-x/tasks.md",
         ),
+        // 470 T37: a waited-on task the feature lacks (T01 has its box, so a wait on it is no refusal)
+        (
+            vec!["T01", "9001", "fix", "", "", "", "", "T01,T27"],
+            "waits=T27: T27 has no box in specs/9001-x/tasks.md or tasks-done.md - a waits= task is its own feature's: file it first (make task-add F=9001)",
+        ),
         (vec!["T01", "77", "fix"], "no specs/77-* directory"),
         (vec!["T01", "", "fix"], "F=<feature> (or SPECIFY_FEATURE)"),
     ];

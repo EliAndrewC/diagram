@@ -540,6 +540,18 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
             at.replace(queue::FILE, "tasks.md")
         ));
     }
+    // a waited-on task is the line's own feature's (470 T37): 472 T23's `waits=T27` named a T27 472 never filed, read as 470's
+    let done = l7r_shared::speckit::tasks::done_text(&dir).unwrap_or_default();
+    let archived = |t: &String| {
+        done.lines()
+            .any(|l| format!("{} ", l.trim_start()).starts_with(&format!("- [x] {t} ")))
+    };
+    if let Some(t) = entry.waits.iter().find(|t| !boxed(t) && !archived(t)) {
+        return no(format!(
+            "waits={t}: {t} has no box in {} or tasks-done.md - a waits= task is its own feature's: file it first (make task-add F={key}), or name the task meant",
+            at.replace(queue::FILE, "tasks.md")
+        ));
+    }
     let path = dir.join(queue::FILE);
     let mut text = std::fs::read_to_string(&path).unwrap_or_else(|_| HEADER.to_owned());
     if !text.ends_with('\n') {

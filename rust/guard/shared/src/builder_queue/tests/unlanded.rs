@@ -100,3 +100,31 @@ fn a_filed_box_that_also_waits_on_its_ejected_task_names_it_once() {
     };
     assert_eq!(states(&[e], &f), [State::Waiting("T3".to_owned())]);
 }
+
+/// 470 T37: a `waits=` task is its own feature's, and one that feature has no box for waits, saying so - never read as another
+/// feature's task of the same number. Found 2026-12-02: 472 T23's `waits=T27` meant 472's own T27, never filed, and T23 was resumed
+/// once 470 T27 landed. A done line's `<feature>:<task>` is read by its own feature: `451 451:T3,470:T27` ends 451's T3, not a T27.
+#[test]
+fn a_wait_on_a_task_its_feature_lacks_waits_naming_it_and_a_done_line_reads_each_task_by_its_feature(
+) {
+    let (_dir, clone) = world(
+        "unboxed",
+        "T3 fix files=a\nT8 fix files=c waits=T27,T3\n",
+        POOL,
+    );
+    let common = clone.join(".git");
+    let done = "{\"event\":\"done\",\"detail\":\"451 451:T3,470:T27\",\"repair_of\":\"r1\"}\n";
+    put(&common.join(LOG), done);
+    let trees = crate::builder_pool::read(&common);
+    let b = board(&clone, &common, &clone.join("specs/451-x"), &trees).unwrap();
+    assert_eq!(b.facts.dones, [("T3".to_owned(), 1)].into());
+    assert!(matches!(b.states[0], State::Built(_)), "{:?}", b.states);
+    let why = "T27 (no box of 451's: a waits= task is its own feature's - file it with make task-add F=451, or name the task meant)";
+    assert_eq!(
+        b.states[1],
+        State::Waiting(why.to_owned()),
+        "{:?}",
+        b.states
+    );
+    assert_eq!(b.facts.unboxed, ["T27".to_owned()].into());
+}
