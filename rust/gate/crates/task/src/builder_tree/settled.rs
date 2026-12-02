@@ -79,7 +79,7 @@ pub(super) fn settled(
 /// (2026-11-30: three times, ~07:40Z, ~09:00Z, ~09:35Z). So at a `develop` start the count is of the clone's OWN commits - those
 /// neither `staging` nor `origin/main` holds, merges left out ([`own`]) - and a clone ahead of `staging` by merges alone is handed a
 /// tree, the handout filing its HEAD onto `staging` from the held tree right after it takes main (`base.rs`, `land
-/// --file-onto-staging`). Off a `develop` start nothing files it, so every commit counts, as before.
+/// --file-onto-staging`). Off a `develop` start nothing files it, so every commit counts but a held spec draft ([`drafts`], 468 T43).
 ///
 /// NOR ARE THE CLONE'S SPEC-CYCLE COMMITS (468 T10): a spec-amend's or plan round's own commit (358's spec 126bd04cc7, 463's plan
 /// 1269da7fd6 and 4f73097c8c, 2026-12-01) sat in the clone unfiled and refused every brief, a brief round each. An own commit
@@ -105,7 +105,7 @@ fn unfiled(p: &Pool, env: &Env) -> Option<String> {
                 .join("; ");
             (kept.len().to_string(), named)
         }
-        None => (n, String::new()),
+        None => (drafts(p).map_or(n, |left| left.to_string()), String::new()),
     };
     let named = if named.is_empty() {
         String::new()
@@ -113,6 +113,54 @@ fn unfiled(p: &Pool, env: &Env) -> Option<String> {
         format!(" (each changes a file no handout files, only spec and coordinator files being filed for it: {named})")
     };
     (n != "0").then(|| format!("builder-tree: refused - no tree handed out: the clone's HEAD holds {n} commit(s) refs/heads/staging lacks{named}, and at hand-in-base staged the coordinator's commits reach a builder only through staging and develop - file them: make file-staged MSG=\"<subject>\" in {}, then make builder-tree again\n", p.clone.display()))
+}
+
+/// OFF A `develop` START, the count with HELD SPEC DRAFTS LEFT OUT (468 T43): at `hand-in-base` `staged` with `start-base` `origin`
+/// - reachable: `make tiers` refuses only `develop` with `origin`, the clone ran so from 2026-11-29T00:07Z to 08:46Z, and `make
+/// tiers-origin` passes through it - nothing files the clone's HEAD at a handout, so every commit `staging` lacks counted, and a spec
+/// draft 468 T13 holds back (which `make file-staged` cannot file until its spec-cycle records FAITHFUL) refused every handout. A
+/// non-merge commit whose every path lies in a spec directory (`specs/<feature>/...`) is left out: no build reads it, the brief reads
+/// the task's line from `staging`, and the builder's hand-in carries its own delta, never the draft. A merge (the sync's of main)
+/// and any other commit still count, as before. None where the commits cannot be read: every commit counts.
+fn drafts(p: &Pool) -> Option<usize> {
+    let (rc, out) = git(
+        &p.clone,
+        &["rev-list", "--parents", "refs/heads/staging..HEAD"],
+    );
+    (rc == Some(0)).then_some(())?;
+    text(&out)
+        .lines()
+        .filter(|l| !l.is_empty())
+        .map(|line| {
+            let mut words = line.split(' ');
+            let sha = words.next().unwrap_or_default();
+            if words.count() != 1 {
+                return Some(true);
+            }
+            let (rc, paths) = git(
+                &p.clone,
+                &[
+                    "diff-tree",
+                    "--no-commit-id",
+                    "--no-renames",
+                    "--name-only",
+                    "-r",
+                    "-z",
+                    sha,
+                ],
+            );
+            (rc == Some(0)).then(|| {
+                let paths = String::from_utf8_lossy(&paths);
+                let mut paths = paths.split('\0').filter(|f| !f.is_empty()).peekable();
+                paths.peek().is_none() || !paths.all(spec_dir)
+            })
+        })
+        .try_fold(0, |n, counts| counts.map(|c| n + usize::from(c)))
+}
+
+/// Whether `rel` lies in a spec directory: `specs/<feature>/...`.
+fn spec_dir(rel: &str) -> bool {
+    rel.strip_prefix("specs/").is_some_and(|r| r.contains('/'))
 }
 
 /// A commit of the clone's own that `staging` lacks: its short sha and the paths it changes that are not [`fileable`].
@@ -133,7 +181,7 @@ impl Own {
 /// spec-cycle's spec.md, plan.md and checklists, a feature's report. Engine code, tooling and every other path stay the session's
 /// to file by hand.
 fn fileable(rel: &str) -> bool {
-    coordinator::kept_path(rel) || rel.strip_prefix("specs/").is_some_and(|r| r.contains('/'))
+    coordinator::kept_path(rel) || spec_dir(rel)
 }
 
 /// The clone's own commits `staging` lacks: neither it nor `origin/main` holds them, the sync's merges of main left out

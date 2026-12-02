@@ -276,3 +276,47 @@ fn at_staged_a_held_spec_draft_refuses_no_brief_for_what_staging_already_holds()
         said.stderr
     );
 }
+
+/// 468 T43, RED FIRST: at `hand-in-base` `staged` with `start-base` `origin` - reachable: `make tiers` refuses only `develop` with
+/// `origin`, the clone ran so from 2026-11-29T00:07Z to 08:46Z, and `make tiers-origin` passes through it - every commit
+/// `staging..HEAD` counted, so a spec draft 468 T13 holds back (which `make file-staged` cannot file) refused every handout until
+/// FAITHFUL. A commit wholly inside spec directories is left out; a merge and any other commit still count.
+#[test]
+fn at_staged_from_origin_a_held_spec_draft_refuses_no_handout() {
+    let (dir, root) = world("pool-held-origin");
+    let mut e = env(&dir);
+    e.origin = true;
+    e.staged = true;
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    let filed = git(&root, &["rev-parse", "HEAD"]);
+    // the held draft alone: handed out
+    commit(&root, "specs/467-held/spec.md", "# 467 draft\n");
+    let said = run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    // a second draft on a side line merged in: the merge counts, both drafts do not
+    let draft = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["reset", "-q", "--hard", &filed]);
+    commit(&root, "specs/468-held/spec.md", "# 468 draft\n");
+    let side = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["reset", "-q", "--hard", &draft]);
+    git(&root, &["merge", "-q", "--no-edit", &side]);
+    let said = run(&words(&["take", "T02", "9001"]), &root, &e);
+    assert_eq!(said.code, 2, "{}", said.stderr);
+    assert!(
+        said.stderr
+            .contains("the clone's HEAD holds 1 commit(s) refs/heads/staging lacks"),
+        "{}",
+        said.stderr
+    );
+    // a tooling commit beside the draft counts, the draft still left out
+    git(&root, &["reset", "-q", "--hard", &draft]);
+    commit(&root, "scripts/tool.py", "tool = 1\n");
+    let said = run(&words(&["take", "T02", "9001"]), &root, &e);
+    assert_eq!(said.code, 2, "{}", said.stderr);
+    assert!(
+        said.stderr
+            .contains("the clone's HEAD holds 1 commit(s) refs/heads/staging lacks"),
+        "{}",
+        said.stderr
+    );
+}
