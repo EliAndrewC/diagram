@@ -243,6 +243,12 @@ mod tests {
         std::fs::write(d.join("tr.jsonl"), "").unwrap();
         crate::shared::env::set("SET_DOWN_ROOT", &c);
         crate::shared::env::set("L7R_IDLE_CHECK_SECS", "0");
+        // the real process table's stale waiters are asked of this tree's stand-in, never the mirror's `writer-alive.sh`, whose
+        // wrapper detached a build of a stale guard that outlived the run (463 T145's repair r163, batch check-783)
+        let lib = d.join("tree/scripts/hooks/lib");
+        std::fs::create_dir_all(&lib).unwrap();
+        std::fs::write(lib.join("writer-alive.sh"), "exit 0\n").unwrap();
+        crate::shared::env::set("L7R_GUARD_TREE", d.join("tree"));
         let idle = serde_json::json!({"transcript_path": d.join("tr.jsonl"), "background_tasks": [], "session_id": "tr"});
         let said = cli(&args(&["--idle-check"]), &idle.to_string(), &g);
         // the status probe reads the list that Stop kept (451 T193)
@@ -260,6 +266,7 @@ mod tests {
         );
         crate::shared::env::unset("L7R_IDLE_CHECK_SECS");
         crate::shared::env::unset("SET_DOWN_ROOT");
+        crate::shared::env::unset("L7R_GUARD_TREE");
         assert_eq!(said.code, 2, "{}", said.stderr);
     }
 

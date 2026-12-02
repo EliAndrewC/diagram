@@ -46,8 +46,10 @@ impl Ctx {
                 root: PathBuf::from("/proc"),
                 mine: std::process::id(),
             },
-            tree: std::env::var("L7R_GUARD_TREE")
-                .map_or_else(|_| PathBuf::from("/diagram"), PathBuf::from),
+            // `shared::env`: a test's own (feature 451 T32), so a test of the real table runs its own tree's `writer-alive.sh`, never
+            // the mirror's - whose wrapper, its guard stale, detached a build that outlived the test run (463 T145's repair r163)
+            tree: crate::shared::env::opt("L7R_GUARD_TREE")
+                .map_or_else(|| PathBuf::from("/diagram"), PathBuf::from),
             now: std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(0)),

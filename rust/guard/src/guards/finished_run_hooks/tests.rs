@@ -863,3 +863,15 @@ fn in_the_develop_branch_layout_a_run_is_its_own_tree_s_and_the_common_dir_the_c
     std::fs::write(odd.join(".git"), "not a pointer\n").unwrap();
     assert_eq!(super::common_of(&odd), odd.join(".git"));
 }
+
+/// THE REAL TABLE'S TREE IS THE TEST'S OWN (463 T145's repair r163, batch check-783): `Ctx::real` read `L7R_GUARD_TREE` from the
+/// process, so `lib.rs`'s idle-check test asked the mirror's `writer-alive.sh` of every real stale waiter on the host, and where the
+/// mirror's guard was stale its wrapper detached a build that outlived the run - the leak pin's red on rust/guard.
+#[test]
+fn the_real_context_reads_its_tree_from_the_test_s_own_environment() {
+    crate::shared::env::set("L7R_GUARD_TREE", "/t145-tree");
+    let tree = Ctx::real().tree;
+    crate::shared::env::unset("L7R_GUARD_TREE");
+    assert_eq!(tree, Path::new("/t145-tree"));
+    assert_eq!(Ctx::real().tree, Path::new("/diagram"));
+}
