@@ -423,3 +423,30 @@ stated in full in the entry above that it cites. The order is the drafter's, set
 
 The first push from the new layout is T140's job (2) at the earliest (`make lane-start` from the coordinator's tree), so items 3
 and 4 stand before it.
+
+## Step 8's cutover - what was moved and what it broke (463 T139, T140; 2026-12-02)
+
+**The drain.** Handouts were paused 2026-12-02T19:42:44Z and unpaused 8 minutes later: 8 minutes with no new tree handed out. The
+lane held ("the develop branch layout's cutover") from about 19:39Z to its release from the coordinator's tree, about 19:50Z.
+
+**The check (T139).** `make layout-check STEP=cutover` found 10 of 10 preconditions standing: the registry named no coordinator's
+tree, the run was from the session clone, the lane held, no batch open, no correctness-tier run in flight, every unreserved
+tree free, the clone clean, step 7's 11 trees standing, no carried ref pointing elsewhere in `/diagram`, and every entry of the clone's
+git directory written since the inventory in one of its classes. Output: scratchpad `t139-layout-check-cutover.txt`.
+
+**The move (T140).** Output: scratchpad `t140-move.txt`.
+
+- The claims sheet moved: 1,482 lines, compared equal, 3 claim lines reowned from diagram-backlog to coordinator.
+- The state directories moved, each checked by rows and SHA-256.
+- The coordinator's tree was checked out at `754dc45abc`.
+- The pages clone was fetched under `refs/parked/pages-clone`.
+- The registry names the trees, with coordinator, lane and check reserved; the clone is marked parked-pending.
+- The credential was installed into `/diagram/.git` (mode 600), and the tooling-state branch `coordinator` was carried from
+  `diagram-backlog`.
+
+**After.** FR-007's four places all stand (`make layout-check`: 5 of 5, 11 trees). `git -C /diagram status --porcelain` is empty, on
+`main`. The first hand-in from a new tree, 468 T86 (`4e997ac53c`, from `/diagram/.worktrees/b1`), reached main.
+
+**What the cutover broke, and how it was settled.** `make file-staged` refused the coordinator's tree; the round arbiter ruled
+`ask:463-coordinator-filing-deadlock` a process fault, fixed as 463 T144 (`f6b9c2e73e`). The scheduler offered T139 and T140 to
+builders; queue holds were set with waits=GM.
