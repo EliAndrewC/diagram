@@ -69,8 +69,8 @@ Constitution XII. One line each here; the full text of every rule, with its feat
   `EliAndrewC/diagram-research`; never link or copy it anywhere public.
 - Geography resolves China first, Japan as tiebreaker; the GM's canon overrides both.
 - Several attested forms are a KNOB rolled from the map's seed, never a choice.
-- **Room before packing** (GM 2026-10-12): when features will not fit, more room first; an unresearched number is a knob to
-  move, never a target to defend.
+- **Room before packing** (GM 2026-10-12; recorded 2026-10-21, `specs/405-engine-findings-from-385/request.md`, Amendment 8):
+  when features will not fit, more room first; an unresearched number is a knob to move, never a target to defend.
 - Every rendering decision is labeled - historically accurate, deliberate deviation, map drawing convention, guess (searched,
   silent), unresearched (not yet searched) - in `research/`, the operative doc, the point of change and the spec. An unlabeled
   guess is the one failure.

@@ -401,7 +401,10 @@ auto-loads when a session edits the record; the archive and the download list ar
   choice between distinct forms is a knob.
 - **Room before packing** (GM 2026-10-12): when features will not fit, the FIRST route is more room - a larger homestead,
   wider spacing - while the map stays within the research, never hours of packing (*"the far easier thing is to make the
-  homesteads slightly bigger. Things were pretty spread out in premodern times!"*). A number set only to implement against
+  homesteads slightly bigger. Things were pretty spread out in premodern times!"*; that quote stands only here and in
+  `.claude/agents/round-arbiter.md`, no request.md holds it; his recorded words for the rule are 2026-10-21's, in
+  `specs/405-engine-findings-from-385/request.md`, Amendment 8: *"adding more space between farms is fine as long as it's in
+  line with our research"*). A number set only to implement against
   (an UNRESEARCHED or convenience size, reach or band) is a knob to move, never a target to defend; the round arbiter asks this
   of every ruling. So is a `GUESS` (searched, the record silent) and a `CONVENTION`, and a number no claim states at all: `make
   tunables` lists the first three, `make tunables INLINE=1` the last (feature 417 T28; the GM, 2026-10-25: *"we need to avoid
