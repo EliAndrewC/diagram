@@ -16,8 +16,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
-- [ ] T69 [bugfix] the lane's 'on main by another route' tick step drops its ticks when its push loses a race (2026-12-02, after the direct push 4e986e34b5: 470 T34 T37, 471 T07 T08 T09 T20 T22 and 472 T23 untickked, git's 'Note about fast-forwards' hint) and hands them to the session as 8 make tick calls; on a rejected push it should fetch, re-apply the ticks on the new main and push again (bounded retries), naming the race only if they all fail
-      research: rendering
 - [ ] T70 [bugfix] a carry re-adds a withdrawn task's box and plan stub (2026-12-02: 468 T67, withdrawn in the clone after r135's report, came back on staging when a carry's tasks.md side was taken; 470 T35's builder restored the withdrawal by hand): make carry and builder-done should keep a box withdrawn on either side withdrawn, never resurrect it from the other side's older copy
       research: rendering
 - [ ] T71 [blocking] finish the open units r136 left (lane-88 superseded mid-work, 2026-12-02; carried as 4aa75f4ea8): task builder_queue.rs coverage (not started), the measure sampler coverage at report.rs:388, beside.rs:142 and tests.rs:272 (mended, unconfirmed), and a lint and coverage re-run of land, lane, task, arbiter, core, rust/guard and rust/guard/shared, guard plan.rs's coverage among them

@@ -196,3 +196,6 @@
 - [x] T68 [blocking] finish the open units r135 left (lane-87 superseded mid-work, 2026-12-02; carried as 13281d02d2): re-run lint, coverage and format on rust/gate/crates/land, rust/gate/crates/arbiter, rust/gate, rust/guard/shared, rust/guard and rust/gate/crates/core, which r135 never re-ran after it switched to 468 T66's hunks, and mend what is red - they are the reds every batch's gate will hit next
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-650): develop 8579202a26 fast-forwarded onto main, its checks green
+- [x] T69 [bugfix] the lane's 'on main by another route' tick step drops its ticks when its push loses a race (2026-12-02, after the direct push 4e986e34b5: 470 T34 T37, 471 T07 T08 T09 T20 T22 and 472 T23 untickked, git's 'Note about fast-forwards' hint) and hands them to the session as 8 make tick calls; on a rejected push it should fetch, re-apply the ticks on the new main and push again (bounded retries), naming the race only if they all fail
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
