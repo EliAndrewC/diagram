@@ -595,6 +595,13 @@ checks that judge prose (`record-style`, `entry-drift`) are not handed the notes
 carry the notes their findings need. On 2026-09-29, with the notes uncounted, no question in the record was over the
 cap; the prose-only number is to be tuned from what the restyle produces.
 
+**Its HTML comments count** (474 T06, after 0068, 0072, 0241 and 0242 sat within 20 bytes of the cap and a fix touching only
+comments could trip it). The cap conserves a check's tokens, and a check's bundle copies the page whole, comments and all:
+its agent reads them (`record-format` judges what belongs in one, `modal-research` reads the `Evidence:` line, a removed
+claim's history stays in one). On 2026-12-01 they were 1,211,916 of the 6,338,224 bytes of the record's question and drawing
+pages, 19% (every `<!--...-->` summed), so a cap on the visible words alone would leave a fifth of that read unbounded. A
+comment-only change that trips the cap is split like any other; the refusal says so.
+
 **Applied to what a change touches** at `make quick`, and to every question at `make static` (`l7r-gate check
 question-size --all`, 449 T385: 0059 at 20,065 bytes and 0009 at 20,044 stood over the cap while no change touched them,
 measured 2026-11-23 by `make question-sizes`): a question over the cap is split by the session working its page, which has

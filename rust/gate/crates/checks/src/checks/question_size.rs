@@ -1,5 +1,10 @@
 //! A research question's prose stays under a size cap, on the questions a change touches (feature 250 D14; prose only since feature 292; feature 449 T065, from `check-question-size.py`). The cap is the record's 90th percentile of
 //! question plus notes; each question over it is split along its topics by the session that works its page. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
+//! Its HTML comments count (474 T06): what the cap bounds is a check agent's read, and a check's bundle copies the page whole,
+//! comments and all, which its agent reads (`record-format` and `modal-research` read the `Evidence:` and `Grounds:` lines, a
+//! removed claim's history). They were 1,211,916 of the record's 6,338,224 question-page bytes, 19% (2026-12-01, method: every
+//! `<!--...-->` of every question and drawing page summed), so a cap on the visible words alone would leave a fifth of that read
+//! unbounded.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -41,7 +46,7 @@ fn question_of(rel: &str) -> String {
         .unwrap_or_else(|| rel.to_owned())
 }
 
-/// The question's prose in bytes: a money mark is markup around words already counted (feature 413), and an item tag is data no
+/// The question's prose in bytes, its HTML comments with it (see the module's head): a money mark is markup around words already counted (feature 413), and an item tag is data no
 /// reader of the page reads, its label and its pop-up bullet (feature 451 T192: tagging 0196 put it over the cap by 1,838 bytes).
 /// The one measure: the cap, `make question-sizes` and the size-edit rule all read it (451 T238: the rule read the file's
 /// bytes, item tags and all, and took P12's correction to 0006 at 19,513 bytes of prose for a size edit at 21,792).
@@ -124,7 +129,7 @@ fn report(root: &Path) -> Outcome {
     Outcome::out(out)
 }
 
-const SPLIT: &str = "split it along its topics (a finding stays with its decision; each part its own question and heading; the joins point, they do not restate). Why and how: docs/research-record-rules.md, 'A question has a size'";
+const SPLIT: &str = "HTML comments count: a check's bundle copies the page whole, so its agent reads them; split it along its topics (a finding stays with its decision; each part its own question and heading; the joins point, they do not restate). Why and how: docs/research-record-rules.md, 'A question has a size'";
 
 /// 451 T184: a size edit of `q` (the page over its limit at `base`, or the words it removed putting it back over) that
 /// drops a claim-bearing token the page and the pages its split pointers (`<a class="moved">`) name no longer hold.

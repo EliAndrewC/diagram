@@ -293,3 +293,26 @@ fn an_edit_under_the_cap_by_its_prose_is_no_size_edit_though_its_item_tags_put_t
         .stdout
         .starts_with("0 question(s)"));
 }
+
+/// 474 T06: an HTML comment counts toward the cap, since a check's bundle copies the page whole and its agent reads the comments
+/// (an `Evidence:` or `Grounds:` line, a removed claim's history), and the refusal says so, so a comment-only fix that trips it
+/// is split, not puzzled over.
+#[test]
+fn an_html_comment_counts_and_the_refusal_says_why() {
+    let dir = repo("size-comment");
+    put(&dir, Q, "<p>A gate.</p><!-- Evidence: guess -->");
+    assert_eq!(
+        size(&dir.join(Q)),
+        "<p>A gate.</p><!-- Evidence: guess -->".len()
+    );
+    put(
+        &dir,
+        Q,
+        &format!("{}<!-- {} -->", "x".repeat(CAP - 10), "y".repeat(10)),
+    );
+    let refused = cli(&["--all".to_owned()], &dir);
+    assert_eq!(refused.code, 1);
+    assert!(refused
+        .stderr
+        .contains("HTML comments count: a check's bundle copies the page whole"));
+}

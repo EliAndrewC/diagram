@@ -80,7 +80,7 @@ wages were like."*
 ## A question has a size (feature 250 D14, GM 2026-09-26)
 
 A question's PROSE stays under 20,000 bytes (`l7r-gate check question-size`; `make quick` fails on one a
-change touched; `make question-sizes` lists all). Its notes and originals are not counted: they are bounded where they
+change touched; `make question-sizes` lists all). Its HTML comments count, since a check's bundle reads them (474 T06); its notes and originals do not: they are bounded where they
 are read (`make check-bundle ... FOR=quote-check` splits them into bundles of at most 12,000 bytes, one agent each). One
 over it is split along its topics: a finding stays with the decision it drove; each part is its own question with its
 heading and notes; the joins POINT at each other, never restate each other's evidence; the source page keeps a sentence
