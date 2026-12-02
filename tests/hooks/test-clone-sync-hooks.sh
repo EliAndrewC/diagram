@@ -170,6 +170,22 @@ echo dirt > "$FMAIN/.clones/miscellaneous/dirt"
 run pretool sid-me miscellaneous a.txt;        check "dirty canonical clone -> sacred, allowed" 0 "$RC"
 rm -f "$FMAIN/.clones/miscellaneous/dirt"
 
+# GUARD_EDIT_OK: feature 463 T121 - adding cases: a clone the cutover marked parked-pending refuses every edit, naming the
+# coordinator's tree (the marker's JSON), dirty or not, and still refuses on a marker that does not parse
+mkclone parked
+PARKED_MARK=$FMAIN/.clones/parked/.git/layout-parked-pending
+printf '{"since":"2026-12-02T07:00:00Z","coordinator":"%s/.worktrees/coordinator"}\n' "$FMAIN" > "$PARKED_MARK"
+echo dirt > "$FMAIN/.clones/parked/dirt"
+run pretool sid-me parked docs/a.md;           check "a parked clone's edit, dirty -> blocked" 2 "$RC"
+case $OUT in *"is PARKED"*"Work in the coordinator's tree, $FMAIN/.worktrees/coordinator: edit $FMAIN/.worktrees/coordinator/docs/a.md there."*) : ;; *) echo "FAIL  the parked refusal must name the coordinator's tree and the file there: $OUT"; FAILED=1 ;; esac
+echo 'not json' > "$PARKED_MARK"
+run pretool sid-me parked docs/a.md;           check "a parked clone's edit, its marker unreadable as JSON -> still blocked" 2 "$RC"
+case $OUT in *"the one the main checkout's registry names \`coordinator\`."*) : ;; *) echo "FAIL  an unparsed marker's refusal must name the registry's coordinator entry: $OUT"; FAILED=1 ;; esac
+# the cutover's restore runs FROM the parked clone (463 T119), so its make run there is refused nothing
+OUT=$(printf '{"session_id":"sid-me","tool_name":"Bash","tool_input":{"command":"cd %s && make layout-restore STEP=cutover"}}' "$FMAIN/.clones/parked" \
+      | CLONE_MAIN="$FMAIN" CLONE_SESSIONS_DIR="$SESS" "$HOOK" pretool 2>&1); check "make layout-restore STEP=cutover in a parked clone -> allowed" 0 $?
+rm -rf "$FMAIN/.clones/parked"
+
 # stale-base: a dedicated main advanced one commit past its clone
 FMAIN2=$TMP/main2; git init -q "$FMAIN2"; git -C "$FMAIN2" config user.email t@t; git -C "$FMAIN2" config user.name t
 echo a > "$FMAIN2/f"; git -C "$FMAIN2" add f; git -C "$FMAIN2" commit -qm a

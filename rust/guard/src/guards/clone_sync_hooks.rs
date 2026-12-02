@@ -355,6 +355,12 @@ fn pretool(cx: &Ctx) -> Vec<Answer> {
     let Some((clone, registry)) = routed(cx, cx.tool_input("file_path")) else {
         return Vec::new(); // not a clone file - this hook has no opinion
     };
+    if let Some(refused) = (!registry)
+        .then(|| parked(cx, &clone, cx.tool_input("file_path")))
+        .flatten()
+    {
+        return vec![refused];
+    }
     let claim = || {
         if !sid.is_empty() {
             let _ = std::fs::create_dir_all(cx.mapdir());
@@ -409,6 +415,39 @@ fn routed(cx: &Ctx, fp: &str) -> Option<(PathBuf, bool)> {
     // `.is_dir()` on purpose (451 T441): an edit in a pool tree, a linked worktree whose `.git` is a file, must not claim that tree
     // as the session's clone
     clone.join(".git").is_dir().then_some((clone, false))
+}
+
+/// The edit refused where the cutover marked its clone parked-pending (463 T121, the plan's unit M3b): the marker
+/// [`crate::shared::layout::PARKED_PENDING`] in the clone's `.git` (463 T118), its JSON naming the coordinator's tree and the time.
+/// Before the dirty test and every other: a parked clone's work, dirty or clean and whoever's, belongs in the coordinator's tree now,
+/// and the restore (`make layout-restore STEP=cutover`, 463 T119) removes the marker. A marker that does not parse still refuses,
+/// naming the tree by the registry's entry.
+// GUARD_EDIT_OK: feature 463 T121 - adding an operation: an edit in a clone the cutover marked parked-pending is refused
+fn parked(cx: &Ctx, clone: &Path, fp: &str) -> Option<Answer> {
+    let marker = clone
+        .join(".git")
+        .join(crate::shared::layout::PARKED_PENDING);
+    let mark: Value =
+        serde_json::from_str(&std::fs::read_to_string(marker).ok()?).unwrap_or_default();
+    let (coord, since) = (text(&mark, "coordinator"), text(&mark, "since"));
+    cx.block("parked-clone", clone);
+    let rel = Path::new(fp).strip_prefix(clone).unwrap_or(Path::new(""));
+    let at = Some(since)
+        .filter(|s| !s.is_empty())
+        .map(|s| format!(" at {s}"))
+        .unwrap_or_default();
+    let work = if coord.is_empty() {
+        "the one the main checkout's registry names `coordinator`.".to_owned()
+    } else {
+        let there = Path::new(&coord).join(rel);
+        format!("{coord}: edit {} there.", there.display())
+    };
+    Some(Answer::Refuse(format!(
+        "BLOCKED: {} is PARKED - the cutover to the develop branch layout (`make layout-move STEP=cutover`) marked it parked-pending{at}, \
+so no work lands from it. Work in the coordinator's tree, {work} `make layout-restore STEP=cutover` unparks it.   (463 step 8 - the \
+parked clone's refusal)",
+        clone.display()
+    )))
 }
 
 /// The edit's clone refused where it is forbidden, another session's by name, or another live session's claim.
