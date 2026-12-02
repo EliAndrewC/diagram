@@ -575,6 +575,7 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
         review: rides,
         own,
         stray,
+        lint: super::super::fixup::head::crates(&reds),
     };
     // the gate lock's refusal is no red (464 T88, `gate_lock`): its holder waited out, the attempt run again
     if let Some(line) = (code != 0)

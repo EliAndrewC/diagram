@@ -155,6 +155,16 @@ impl Red {
         }
     }
 
+    /// The crates' directories of a red `lint` or `format` Phase line (468 T73): what the lane's lint fix runs over before it asks
+    /// the fix-up builder; none for any other unit.
+    #[must_use]
+    pub fn lint_crates(&self) -> &[String] {
+        match &self.kind {
+            Kind::Crates(dirs) if ONE_PASS.iter().any(|s| self.of_step(s)) => dirs,
+            _ => &[],
+        }
+    }
+
     /// Whether one pass of a fix-up builder fixes it (461 T120; US4, FR-004 as amended 2026-11-28: "lines no test reaches, a lint,
     /// a format"): a file the cover step lists, or a crate's red `lint` or `format` line. Read from the KIND, not the unit's words:
     /// a crate's red `cover-run` line is a failed run - a failing test under coverage - and no such red. And a first-pass row a

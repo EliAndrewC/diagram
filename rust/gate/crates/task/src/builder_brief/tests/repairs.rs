@@ -147,7 +147,19 @@ fn a_fix_up_s_red_line_names_few_reds_whole_and_each_folded_pick() {
         ..few
     };
     let said = super::super::repair_line(&head, std::path::Path::new("/nowhere"));
-    assert!(said.ends_with("\nHEAD START, first: `git cherry-pick -n aaa` - fix-up r124 of batch lane-78, ended superseded and folded into this one; its work on the same reds\nHEAD START, first: `git cherry-pick -n bbb` - fix-up r126 of batch lane-80, ended superseded and folded into this one; its work on the same reds"), "{said}");
+    let picks = "\nHEAD START, first: `git cherry-pick -n aaa` - fix-up r124 of batch lane-78, ended superseded and folded into this one; its work on the same reds\nHEAD START, first: `git cherry-pick -n bbb` - fix-up r126 of batch lane-80, ended superseded and folded into this one; its work on the same reds";
+    assert!(said.ends_with(picks), "{said}");
+    // 468 T73: the lane's lint head start is named first, before any folded pick
+    let linted = Repair {
+        linted: Some(l7r_shared::builder_queue::repairs::linted::Linted {
+            commit: "ccc".to_owned(),
+            crates: vec!["rust/x".to_owned(), "rust/y".to_owned()],
+        }),
+        ..head
+    };
+    let said = super::super::repair_line(&linted, std::path::Path::new("/nowhere"));
+    let lint = "\nHEAD START, first: `git cherry-pick -n ccc` - the lane's clippy --fix and format of rust/x rust/y; mend only what is still red after it";
+    assert!(said.ends_with(&format!("{lint}{picks}")), "{said}");
 }
 
 /// 464 T03: a `why` `main` repair (the taking of main could not finish its merge) is briefed as filed - `T=r<n> F=main`, its id
