@@ -33,3 +33,5 @@ adds passages to 0140 and 0001. Every task's `research:` line is as it moved fro
       research: rendering
 - [ ] T46 the Makefile's builder-done help says a staged hand-in asks only the Decisions list and a measurement's record; it also asks spec-lint (462 T629) and check audit-register --delta (474 T40) - Makefile builder-done's ## line
       research: rendering
+- [ ] T47 l7r_shared lint red: rust/guard/shared/src/builder_queue/policy/on_main.rs:265 clippy::nonminimal_bool (unmooted's filter, from 470 T56 652d826d71, on staging too) - '!x.is_some_and(|r| mooted(..).is_some())' to 'x.is_none_or(|r| mooted(..).is_none())'; it fails the lint of every crate built on l7r_shared (found by 474 T43, verified the one-line fix makes the plan crate's lint clean)
+      research: rendering
