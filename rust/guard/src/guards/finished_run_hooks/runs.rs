@@ -8,6 +8,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
 
+use crate::guards::stall_watchdog_hooks::pass::make_targets;
 use crate::shared::tool::ask;
 pub(crate) use crate::shared::tree::realpath;
 
@@ -241,13 +242,19 @@ impl Procs {
                 matches!(self.comm(*p).as_str(), "make" | "gmake") && self.belongs(*p, &clone)
             })
             .map(|p| {
-                let argv = self.read(p, "cmdline");
-                let target = argv
+                // its first target past its flags and a valued flag's value (470 T29: `make -C <clone> -s lane-wait` read as `<clone>`)
+                let argv: Vec<String> = self
+                    .read(p, "cmdline")
                     .split('\0')
                     .skip(1)
-                    .find(|a| !a.is_empty() && !a.starts_with('-') && !a.contains('='))
-                    .unwrap_or("make");
-                (p, target.to_owned())
+                    .map(str::to_owned)
+                    .collect();
+                let target = make_targets(&argv)
+                    .first()
+                    .copied()
+                    .unwrap_or("make")
+                    .to_owned();
+                (p, target)
             })
             .collect()
     }

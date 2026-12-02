@@ -661,6 +661,10 @@ fn a_make_lane_wait_is_its_one_target_past_flags_and_assignments() {
         &["make", "lane-wait", ""][..],
         &["/usr/bin/make", "-s", "LANE_WAIT_POLL_S=2", "lane-wait"],
         &["make", "-C", "/c", "lane-wait"],
+        // 470 T29: the flags and their values in any order, a long valued flag's too
+        &["make", "-C", "/c", "-s", "lane-wait", ""],
+        &["make", "-s", "-C", "/c", "lane-wait"],
+        &["make", "--directory", "/c", "-s", "lane-wait"],
     ] {
         assert!(super::lane_wait_make(&argv(yes)));
     }

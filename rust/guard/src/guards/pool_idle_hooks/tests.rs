@@ -275,7 +275,13 @@ fn a_stop_over_an_open_batch_with_no_lane_wait_is_held_with_the_command() {
         Lane::Held { .. }
     ));
     // the wait's make, or the wait itself, in the clone
-    for argv in ["make\0-C\0/c\0lane-wait\0", "/x/l7r-gate\0lane\0wait\0"] {
+    // 470 T29: `-s` beside `-C` and its value, in either order (the coordinator's `make -C <clone> -s lane-wait`)
+    for argv in [
+        "make\0-C\0/c\0lane-wait\0",
+        "make\0-C\0/c\0-s\0lane-wait\0",
+        "make\0-s\0--directory\0/c\0lane-wait\0",
+        "/x/l7r-gate\0lane\0wait\0",
+    ] {
         process(&proc, "12", argv, &clone.join("sub"));
         assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
     }

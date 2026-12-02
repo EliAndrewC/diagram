@@ -333,16 +333,36 @@ pub(crate) fn lane_wait_make(argv: &[String]) -> bool {
     let Some((exe, rest)) = argv.split_first() else {
         return false;
     };
-    // a flag that takes the next word as its value (`make -C <clone> lane-wait`, the Stop rule's command)
-    let valued = ["-C", "-f", "-I", "-o", "-W"];
-    let targets: Vec<&String> = rest
-        .iter()
+    exe.rsplit('/').next() == Some("make") && make_targets(rest) == ["lane-wait"]
+}
+
+/// A make's targets from its arguments (`argv` past the binary): each word that is no flag, no `VAR=` assignment and no valued flag's
+/// value, in any order (`make -C <clone> -s lane-wait`, `make -s -C <clone> lane-wait`). 470 T29: the finished-run line took the first
+/// word past the flags, so the coordinator's `make -C <clone> -s lane-wait` was named `make <clone>` (2026-12-02, pid 2370469).
+pub(crate) fn make_targets(rest: &[String]) -> Vec<&str> {
+    // a flag that takes the next word as its value (`make -C <clone> lane-wait`, the Stop rule's command), its long forms too
+    let valued = [
+        "-C",
+        "-f",
+        "-I",
+        "-o",
+        "-W",
+        "--directory",
+        "--file",
+        "--makefile",
+        "--include-dir",
+        "--old-file",
+        "--assume-old",
+        "--what-if",
+        "--new-file",
+        "--assume-new",
+    ];
+    rest.iter()
         .enumerate()
         .filter(|(i, _)| *i == 0 || !valued.contains(&rest[i - 1].as_str()))
-        .map(|(_, a)| a)
+        .map(|(_, a)| a.as_str())
         .filter(|a| !a.is_empty() && !a.starts_with('-') && !a.contains('='))
-        .collect();
-    exe.rsplit('/').next() == Some("make") && targets == ["lane-wait"]
+        .collect()
 }
 
 /// Does the session whose process is `session` wait on `clone`'s landing lane by design (461 T12, narrowed at its plan review)?

@@ -114,6 +114,34 @@ fn a_phase_child_speaks_through_its_root_and_each_status_has_its_line() {
     assert_eq!(session.line(), "1 t session o");
 }
 
+/// RED FIRST (470 T29): a run's target is its first bare word past its flags and a valued flag's value - `make -C <clone> -s
+/// lane-wait` (2026-12-02, the coordinator's wait, pid 2370469) was named `make <clone>` on its finished-run line, the flag `-C`
+/// skipped and its value taken for the target.
+#[test]
+fn a_run_s_target_skips_a_valued_flag_s_value_in_any_order() {
+    let w = world("target");
+    let dir = w.clone.display().to_string();
+    let runs: [&[&str]; 4] = [
+        &["make", "-C", &dir, "-s", "lane-wait"],
+        &["make", "-s", "-C", &dir, "lane-wait"],
+        &[
+            "make",
+            "-C",
+            &dir,
+            "LANE_WAIT_POLL_S=2",
+            "-f",
+            "Makefile",
+            "lane-wait",
+        ],
+        &["/usr/bin/make", "--directory", &dir, "-s", "lane-wait"],
+    ];
+    for (pid, argv) in (200..).zip(runs) {
+        w.add(pid, "make", 1, &w.clone, argv, None);
+    }
+    let live = w.procs().live_runs(&w.clone);
+    assert_eq!(live.values().collect::<Vec<_>>(), ["lane-wait"; 4]);
+}
+
 #[test]
 fn a_run_with_no_output_file_and_a_chain_named_on_an_ancestor() {
     let w = world("chain");
