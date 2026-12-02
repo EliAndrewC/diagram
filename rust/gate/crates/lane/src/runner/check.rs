@@ -16,6 +16,9 @@
 //! lane's wake therefore never reads as the lane runner's ([`crate::wake`]).
 //!
 //! `NOW=1` ends its process group at once (TERM, then KILL past the wait), and the STOPPER writes its `stop` line.
+//!
+//! A KILLED RUNNER (no lock, no `stop` line - memguard's, 2026-12-02) is restarted by the lane's runner before each of its steps,
+//! once memory is under the handout's line, with a `restart` line saying so ([`revive`], 470 T39).
 
 use std::fmt::Write as _;
 use std::io::{Seek as _, Write as _};
@@ -527,6 +530,7 @@ pub fn status(common: &Path) -> String {
 }
 
 mod moved;
+pub mod revive;
 
 #[cfg(test)]
 mod tests;
