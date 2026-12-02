@@ -310,6 +310,10 @@ fn a_build_past_its_hung_bound_is_killed_gives_its_slot_back_and_ends_the_pre_wa
         hung: Duration::from_millis(200),
         ..knobs(60_000)
     };
+    // the build directory's lock, as cargo leaves it (470 T20: the record names it and who holds it)
+    let lock = world.target.join("debug/.cargo-lock");
+    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
+    std::fs::write(&lock, "").unwrap();
     let done = std::thread::scope(|s| {
         let slow = Slow::lay(&world);
         let going = s.spawn(|| run(&world, &since(&from), &quick_bound));
@@ -324,10 +328,35 @@ fn a_build_past_its_hung_bound_is_killed_gives_its_slot_back_and_ends_the_pre_wa
     });
     assert_eq!(done.code, 0);
     let said = done.stdout;
-    let killed = "prewarm: rust/a - its test build ran past 0 s (L7R_PREWARM_HUNG) and was killed; a link it leaves mixed is healed by the builder's next build\nprewarm: a build hung - 1 crate(s) not built, and 4 lint pass(es) not run\n";
-    assert!(said.contains(killed), "{said}");
+    let record = read_first(
+        &said,
+        "its test build ran past 0 s",
+        "1 crate(s) not built, and 4 lint pass(es) not run",
+    );
+    // 470 T20: what it waited on, read before the kill - the stand-in cargo's process, its wait channel, the build directory's lock
+    let head = "=== prewarm: rust/a - its test build hung, read before its kill: pid ";
+    assert!(record.starts_with(head), "{record}");
+    assert!(record.contains(" wchan "), "{record}");
+    assert!(
+        record.contains(&format!("=== cargo's locks\n{}: inode ", lock.display())),
+        "{record}"
+    );
     // the second crate was never asked, and the killed build's line carries the kill's code
     assert_eq!((builds(&world).len(), codes(&root)), (1, vec![137]));
+}
+
+/// The record a hung build's line names (470 T20), read; the line's other words held to `ran` and the next line's to `left`.
+fn read_first(said: &str, ran: &str, left: &str) -> String {
+    let before = format!("prewarm: rust/a - {ran} (L7R_PREWARM_HUNG) and was killed; its processes and cargo's locks read before the kill: ");
+    let after = "; a link it leaves mixed is healed by the builder's next build\n";
+    let at = said.find(&before).unwrap_or_else(|| panic!("{said}")) + before.len();
+    let end = at + said[at..].find(after).unwrap_or_else(|| panic!("{said}"));
+    assert!(
+        said[end..].starts_with(&format!("{after}prewarm: a build hung - {left}\n")),
+        "{said}"
+    );
+    std::fs::read_to_string(&said[at..end])
+        .unwrap_or_else(|_| panic!("no record at {}", &said[at..end]))
 }
 
 /// `SLOW` for a lint pass: the test builds end at once, each clippy call stays in its build while `slow` lies beside it (30 s at most).
@@ -409,8 +438,17 @@ fn a_lint_pass_past_its_hung_bound_is_killed_and_ends_the_pre_warm() {
     });
     assert_eq!(done.code, 0);
     let said = done.stdout;
-    let killed = "prewarm: rust/a - its lint pass --all-targets ran past 1 s (L7R_PREWARM_HUNG) and was killed; a link it leaves mixed is healed by the builder's next build\nprewarm: a build hung - 0 crate(s) not built, and 3 lint pass(es) not run\n";
-    assert!(said.contains(killed), "{said}");
+    let record = read_first(
+        &said,
+        "its lint pass --all-targets ran past 1 s",
+        "0 crate(s) not built, and 3 lint pass(es) not run",
+    );
+    assert!(
+        record.starts_with(
+            "=== prewarm: rust/a - its lint pass --all-targets hung, read before its kill: pid "
+        ),
+        "{record}"
+    );
     assert_eq!((lint_calls(&world), codes(&root)), (1, vec![0, 0, 137]));
 }
 
@@ -702,4 +740,38 @@ fn it_advances_the_tree_s_warm_commit_only_where_it_built_everything_it_was_aske
     short = run(&world, &since(&from), &knobs(60_000));
     assert!(short.stdout.contains("exited 1"), "{}", short.stdout);
     assert_eq!(built(&root), "");
+}
+
+#[test]
+fn the_locks_section_names_each_cargo_lock_and_who_holds_or_waits_on_it() {
+    // 470 T20: a lock wait shows as a holder in `/proc/locks` beside the waiter's `->` line, matched by the file's inode
+    use crate::rustc::prewarm::hung::locks;
+    use std::os::unix::fs::MetadataExt as _;
+    let dir = scratch("prewarm-locks");
+    let (held, free) = (
+        dir.join("debug/.cargo-lock"),
+        dir.join("release/.cargo-lock"),
+    );
+    for f in [&held, &free] {
+        std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+        std::fs::write(f, "").unwrap();
+    }
+    let ino = std::fs::metadata(&held).unwrap().ino();
+    let proc = dir.join("proc");
+    std::fs::create_dir_all(proc.join("41")).unwrap();
+    std::fs::write(proc.join("41/cmdline"), "cargo\0test\0").unwrap();
+    let table = format!("1: FLOCK  ADVISORY  WRITE 41 08:01:{ino} 0 EOF\n1: -> FLOCK  ADVISORY  WRITE 42 08:01:{ino} 0 EOF\n2: POSIX  ADVISORY  WRITE 7 08:01:999999999 0 EOF\n");
+    std::fs::write(proc.join("locks"), table).unwrap();
+    let said = locks(&proc, &[held.clone(), free.clone(), dir.join("gone")]);
+    let want = format!(
+        "=== cargo's locks\n{}: inode {ino}\n    held: FLOCK WRITE by pid 41 cargo test\n    waits: FLOCK WRITE by pid 42 \n{}: inode {}\n    no lock on it\n",
+        held.display(),
+        free.display(),
+        std::fs::metadata(&free).unwrap().ino()
+    );
+    assert_eq!(said, want);
+    assert_eq!(
+        locks(&proc, &[]),
+        "=== cargo's locks\n    no lock file found\n"
+    );
 }

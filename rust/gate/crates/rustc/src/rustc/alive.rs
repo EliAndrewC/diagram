@@ -89,8 +89,7 @@ impl Bound {
                 .and_then(|v| v.parse().ok())
                 .map_or(or, Duration::from_millis)
         };
-        let log = log_path_in(&world.root, "", world.root.reader());
-        let dir = log.parent().unwrap_or(Path::new(".")).join("alive");
+        let dir = dir(world);
         let name = shown(world, manifest).replace('/', "-");
         Bound {
             after: ms(KNOB, AFTER),
@@ -229,13 +228,25 @@ pub(super) fn running(proc: &Path, pids: &[u32]) -> (Vec<String>, Vec<String>) {
     (threads, procs)
 }
 
+/// The directory the records go to: `alive/` beside the event logs.
+pub(super) fn dir(world: &World) -> PathBuf {
+    let log = log_path_in(&world.root, "", world.root.reader());
+    log.parent().unwrap_or(Path::new(".")).join("alive")
+}
+
 /// The record written, its path; none where it could not be.
 fn write(dir: &Path, name: &str, pid: u32, head: &str) -> Option<PathBuf> {
+    keep(dir, name, pid, record(Path::new("/proc"), pid, head))
+}
+
+/// `text` written as a record of `pid` - cut at `CAP`, the directory pruned to `KEEP` - its path; none where it could not be (a
+/// hung pre-warm build's record, 470 T20, goes here too).
+pub(super) fn keep(dir: &Path, name: &str, pid: u32, text: String) -> Option<PathBuf> {
     let secs = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
     let path = dir.join(format!("{secs}-{name}-{pid}.txt"));
-    let text = bounded(record(Path::new("/proc"), pid, head), CAP);
+    let text = bounded(text, CAP);
     std::fs::create_dir_all(dir).ok()?;
     std::fs::write(&path, text).ok()?;
     prune(dir, &path, KEEP);

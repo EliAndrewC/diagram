@@ -55,7 +55,8 @@
 //!   such build: it takes, keeps and is killed by the same rules (470 T07, pinned by its own two tests). Measured 2026-12-01
 //!   from the clone's event log: of the three handouts that day that moved a deep crate (`rust/guard/shared`, `core`), the
 //!   pre-warm built 9 to 29 crates' tests in 63 to 110 s and reached no lint pass - the builder's own run, or the tree's next,
-//!   started first and ended it - so for such a handout the lint's warm is the pre-warm's tail, never what holds a slot.
+//!   started first and ended it - so for such a handout the lint's warm is the pre-warm's tail, never what holds a slot. The
+//!   cause of the 2026-12-01 hang was never read, so a hung build is read from `/proc` BEFORE its kill (470 T20, `hung.rs`).
 //! - IT NEVER FAILS ANYTHING: nothing waits on it, it exits 0 whatever cargo said (a crate that does not build is the builder's own
 //!   run's to report), one pre-warm a tree at a time (`prewarm.lock` in the target directory), and it stops at its ceiling.
 //!   `L7R_PREWARM=0` is no pre-warm.
@@ -77,6 +78,8 @@ use std::time::{Duration, Instant, SystemTime};
 use super::kept::{binary_args, git_z, Kept, Reads, Told};
 use super::{cargo_call, crates, lint, phase, runlock, shown, slot, test_args, World};
 use crate::Reply;
+
+pub(super) mod hung;
 
 /// The command's name, its `Phase` step and its make target.
 pub(super) const STEP: &str = "prewarm";
@@ -146,6 +149,8 @@ struct End {
     past: Option<Duration>,
     /// It ran past the hung bound and was killed (470 T18).
     hung: bool,
+    /// What it was doing, read from `/proc` before the kill (470 T20, `hung.rs`): the record's path, none where it was not written.
+    record: Option<PathBuf>,
 }
 
 /// The code a killed build's `Phase` line carries: a shell's for SIGKILL.
@@ -168,6 +173,14 @@ enum Job {
 }
 
 impl Job {
+    /// What it is, as a line says it: its test build, or its lint pass and the pass's words.
+    fn what(self, words: &[String]) -> String {
+        match self {
+            Self::Test => "its test build".to_owned(),
+            Self::Lint(_) => format!("its lint pass {}", words[2..].join(" ")),
+        }
+    }
+
     /// Its words to cargo, and the words handed on to what cargo runs.
     fn words(self, manifest: &Path) -> (Vec<String>, &'static [&'static str]) {
         match self {
@@ -239,6 +252,7 @@ fn build(
     let began = SystemTime::now();
     let mut asked: Option<Instant> = None;
     let mut hung = false;
+    let mut record = None;
     let start = Instant::now();
     let (code, count) = told.keeping(STEP, || {
         let started = Command::new(&world.cargo)
@@ -273,6 +287,8 @@ fn build(
                     asked = Some(Instant::now());
                 }
                 if start.elapsed() >= knobs.hung {
+                    // read before the kill, which ends what it shows (470 T20)
+                    record = hung::read(world, &knobs.proc_root, manifest, job, child.id());
                     kill_group(&child);
                     let _ = child.wait();
                     hung = true;
@@ -291,6 +307,7 @@ fn build(
         code,
         past: asked.map(|at| at.elapsed()),
         hung,
+        record,
     }
 }
 
@@ -324,12 +341,14 @@ fn said_of(
 ) -> String {
     let secs = took.as_secs_f64();
     if end.hung {
-        let what = match job {
-            Job::Test => "its test build".to_owned(),
-            Job::Lint(_) => format!("its lint pass {}", words[2..].join(" ")),
-        };
+        let record = end
+            .record
+            .as_ref()
+            .map_or_else(|| "none written".to_owned(), |p| p.display().to_string());
         return format!(
-            "prewarm: {name} - {what} ran past {} s ({HUNG}) and was killed; a link it leaves mixed is healed by the builder's next build\n",
+            "prewarm: {name} - {} ran past {} s ({HUNG}) and was killed; its processes and cargo's locks read before the kill: \
+             {record}; a link it leaves mixed is healed by the builder's next build\n",
+            job.what(words),
             hung.as_secs()
         );
     }
