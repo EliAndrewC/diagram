@@ -33,3 +33,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T13 [benefit: 0.05 min/day, GUESS: about 50 git starts of 5-10 ms under load a keep:next (472 T12's shim count)] keep:next after T12: repairs::offer's staged::holds asks git merge-base --is-ancestor per held change (22 of the 96 git starts a make builder-next, observed 2026-12-01, git shim on PATH), rust/guard/shared/src/builder_queue/repairs/staged.rs - facts::held_by (472 T12) answers a set in two calls; and the boards' tasks.md, plan.md and archive reads are still a git show each at staged (about 30 a ranking)
       research: rendering
+- [ ] T20 [benefit: unknown, GUESS] measure 472 T10's saving (7c3b9bea20, on main since 0cf8d81c4a) with callgrind on make task-time against its line's 1.08 G of 29.8 G instructions - its builder could not (perf events blocked, the make-only guard refuses direct callgrind); run it through make's own profiling target, record before (the commit before 7c3b9bea20) and after, both on one quiet window
+      research: rendering
