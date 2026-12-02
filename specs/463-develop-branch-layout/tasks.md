@@ -81,3 +81,5 @@ Written 2026-12-02 (UTC), once step 7 landed (T136, batch lane-106): two tasks, 
       research: rendering
 - [ ] T144 [blocking] make file-staged refuses the coordinator's tree after the cutover ('/diagram/.worktrees/coordinator is a linked tree, not the clone - file from the clone', 2026-12-02 20:00Z), yet T140 (3) files its record through it from that tree and the old clone is parked; let file-staged run from the registry's coordinator tree (a linked tree of /diagram), with a test, so the coordinator's commits (queue lines, ticks, task-adds) reach staging
       research: rendering
+- [ ] T145 [bugfix] Step 8's cutover left /diagram/.worktrees/land's .specify/model-cache without the bge-m3 model, so hooks suite l7r-gate.sh.3 goes red in every lane gate (r159's builder, 2026-12-02); copy the model cache into each new tree that runs gates (land, check, review) from the mirror or the old clone, add it to step 7's warm or step 8's carry list, and make layout-check name a tree whose model cache is missing
+      research: rendering
