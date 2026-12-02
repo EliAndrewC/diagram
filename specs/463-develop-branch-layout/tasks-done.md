@@ -329,3 +329,6 @@
 - [x] T134 [bugfix] coverage of rust/gate/crates/task/src/builder_tree/layout/park.rs (463 T120's park move) and the tree crate's lint are red on staging (lane-96, 2026-12-02; r147 superseded before mending them): cover park.rs's uncovered lines and mend the tree crate's lint, red first
       research: rendering
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+- [x] T135 [blocking] write migration.md's D4 lines, step 7's last missing precondition (463 T030 stopped on it, 2026-12-02; make layout-check STEP=trees 4 of 5, its one red): one line per tree - coordinator, b1 to b6, check, land, review, pages - naming .worktrees/<role>, the word cold, its expected cold-build minutes (<n> min) and its build cache's disk (<n> GB), each figure measured from the pool's build records and the trees' caches (a measurement, its numbers cited), or a GUESS label where none is measured; T030 waits on it
+      research: rendering
+      verify: DONE. landed on main by the correctness tier's direct route (check-707): develop 8590ba9de8 fast-forwarded onto main, its checks green
