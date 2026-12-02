@@ -277,10 +277,15 @@ files; each hit line read by field):
   change 97 files, +1,952 -20 lines (research archive 26, `l7r/diagram` 25, research sources 23, research questions 13, spec 454
   6) (observed 2026-12-01, method: those commands in that clone). The escalation check's "4 already on main under other ids"
   were the 4 merges, which `git cherry` does not list; **the 30 non-merge commits are found nowhere else**. Finding: work found
-  nowhere else, so by D8 it is named to the GM (Open questions, Q1) and stands until he rules. The proposal put to him under Q1,
-  not a decision: keep them on a named ref, `archive/diagram-research` at `6514ef010a` (its 34 commits since `2ec64a1e48`, the
-  merge base), pushed to `origin` before that clone is parked (step 12), if he so rules (T37 waits on his answer). Not pushed by
-  this step: records only.
+  nowhere else. It was drafted as a question for the GM (Open questions, Q1); the escalation check of 2026-12-01 cut it as not
+  his (the record silent on where such work is kept, and a route that loses nothing open), and the session told him so. **The
+  session's route, the algorithmically easier one** (the rule of the GM 2026-10-25: where the record is silent, take the easier
+  route and say which): keep them on a named ref, `archive/diagram-research` at `6514ef010a` (its 34 commits since `2ec64a1e48`,
+  the merge base), pushed to `origin` before that clone is parked (step 12; T37, held by its queue line until T035, step 11,
+  lands). Its cost: one more branch on `origin`, carrying 97 files' changes no tree checks out. Priced against it: parking the
+  clone unpushed loses the 30 commits with the clone; carrying them onto `main` is an engine-code landing (25 files of
+  `l7r/diagram`) through the gate, a feature of its own, which the push leaves open to a later choice. Not pushed by this step:
+  records only.
 - **`/diagram/.clones/diagram-backlog-pages`** - clean (71 ignored files, renders and caches), on `main` at `b6b6dc4a0`
   (2026-10-25 14:20), no stash, no other local ref. Its 19 commits not on its `backlog/main` (2026-10-25 12:59 to 14:20) are
   every one in the session clone's objects and an ancestor of its `origin/main` (observed 2026-12-01, method: `git cat-file -e`
