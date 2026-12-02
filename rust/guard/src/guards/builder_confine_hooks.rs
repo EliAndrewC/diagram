@@ -4,8 +4,8 @@
 //! nobody's - on 2026-11-26, of the eleven landings after builders moved to worktrees, the one that took the dirty-clone path was the
 //! mistaken T270 landing, whose "uncommitted, nobody's" work was the task's own code.
 //!
-//! WHO IS CONFINED: a subagent (a payload with `agent_id`) whose brief - the first row of its own transcript, `shared::context::brief`
-//! - holds the `BUILDER-BRIEF` marker `make builder-brief` prints (`shared::builder_brief::parse`). Its tree is the one the pool's
+//! WHO IS CONFINED: a subagent (a payload with `agent_id`) whose brief - the first row of its own transcript, `shared::context::brief` -
+//! holds the `BUILDER-BRIEF` marker `make builder-brief` prints (`shared::builder_brief::parse`). Its tree is the one the pool's
 //! registry (`shared::builder_pool`, the common git directory of the marker's tree) holds for the marker's feature and any of its
 //! tasks - never the marker's word alone: a tree released at the hand-in and handed to another task is no longer this builder's. The
 //! main session, a defined agent and an ad-hoc agent with no marker pass before anything else is read; a brief that will not read, a
@@ -24,6 +24,7 @@
 //! session's grant, since only it can say a builder's job lies outside its tree.
 // GUARD_EDIT_OK: feature 470 T06 - adding a guard, the builder confinement
 
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
@@ -76,10 +77,7 @@ struct Builder {
 
 /// The builder behind `input`, or None where the call is no pool builder's or its pool cannot be read.
 fn builder(input: &Value) -> Option<Builder> {
-    let agent = field(input, "agent_id");
-    if agent.is_empty() {
-        return None;
-    }
+    let agent = Some(field(input, "agent_id")).filter(|a| !a.is_empty())?;
     let own = own_transcript(field(input, "transcript_path"), agent)?;
     let text = brief(&own);
     let marker = builder_brief::parse(&text)?;
@@ -129,12 +127,12 @@ impl Builder {
         let tree = self.tree.as_ref()?;
         let real = realpath(Path::new(path));
         let top = real.ancestors().skip(1).find(|a| a.join(".git").exists())?;
-        let rel = real.strip_prefix(top).ok()?;
+        let inner = real.strip_prefix(top).ok()?;
         // the clone's git directory has no counterpart in a linked tree, whose `.git` is a file: the scratchpad is its place
-        if rel.starts_with(".git") {
+        if inner.starts_with(".git") {
             return None;
         }
-        Some(tree.join(rel))
+        Some(tree.join(inner))
     }
 
     /// The refusal of the writes `outside`.
@@ -149,22 +147,25 @@ impl Builder {
                 "BLOCKED (builder-confine): no pool tree is held for {who} (released at its hand-in?), so its builder writes only the scratchpad and its handoff and report directories. Outside them:\n"
             ),
         };
+        // a write to a String cannot fail
         for p in outside {
-            text.push_str(&format!("  {p}"));
+            let _ = write!(text, "  {p}");
             if let Some(own) = self.in_own(p) {
-                text.push_str(&format!("  -> write {}", own.display()));
+                let _ = write!(text, "  -> write {}", own.display());
             }
             text.push('\n');
         }
         if let (true, Some(t)) = (shell, &self.tree) {
-            text.push_str(&format!(
-                "A builder's shell is reset to the session's clone each call: run `cd {} && <command>` in the same command.\n",
+            let _ = writeln!(
+                text,
+                "A builder's shell is reset to the session's clone each call: run `cd {} && <command>` in the same command.",
                 t.display()
-            ));
+            );
         }
-        text.push_str(&format!(
+        let _ = write!(
+            text,
             "Only where the job truly lies outside: {TOKEN}=\"<reason>\" in the command, or the dispatching session's brief line `{TOKEN}: <reason>` for the Edit and Write tools."
-        ));
+        );
         text
     }
 }

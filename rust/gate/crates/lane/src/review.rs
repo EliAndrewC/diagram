@@ -335,16 +335,12 @@ fn await_verdict(transcript: &Path, file: &Path) -> Result<(String, i32), String
         wait_reply::WAIT,
         wait_reply::STEP,
     )?;
-    if code != 0 {
-        return Ok((said, code));
-    }
-    Ok((
-        format!(
-            "{said}tier review: record it: make tier-review DO=record (a review) or DO=fixed COMMIT= (a fix-up check) with REPLY={}\n",
-            file.display()
-        ),
-        0,
-    ))
+    // the record's line follows a saved reply only (a wait that ended without one says so alone)
+    let next = (code == 0).then(|| format!(
+        "tier review: record it: make tier-review DO=record (a review) or DO=fixed COMMIT= (a fix-up check) with REPLY={}\n",
+        file.display()
+    ));
+    Ok((said + &next.unwrap_or_default(), code))
 }
 
 /// The bundle of `batch` written (the module's doc): its file, its changes, those with a Decisions list and those carried by reference

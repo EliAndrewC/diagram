@@ -151,4 +151,19 @@ mod tests {
         let red = units(&["lib, a, b lint", "gone lint", "a, b, c (+2 more) lint"]);
         assert_eq!(of(t.path(), &red), Some("lib".to_owned()));
     }
+
+    /// A unit named from `./`, a `path` word no `=` follows and a path value not in double quotes (lane-74's fix-up r118): the
+    /// directory's `.` dropped, the word and the value passed over.
+    #[test]
+    fn a_dotted_crate_a_bare_path_word_and_an_unquoted_path_are_read_as_they_stand() {
+        let t = tree(&[("lib", &[]), ("a", &["../lib"])]);
+        put(
+            t.path(),
+            "b/Cargo.toml",
+            "[package]\nname = \"xpath\"\n\n[dependencies]\nx_lib = { path = \"../lib\" }\nx_a = { path = '../a' }\n",
+        );
+        let red = units(&["./a lint", "lib lint", "b lint"]);
+        assert_eq!(of(t.path(), &red), Some("lib".to_owned()));
+        assert_eq!(depends(t.path(), "b"), BTreeSet::from(["lib".to_owned()]));
+    }
 }

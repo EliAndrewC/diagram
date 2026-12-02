@@ -392,24 +392,21 @@ mod tests {
         }
         let py = |body: &str| written(&format!("python3 - <<'PY'\n{body}\nPY"), &d, "");
         let out = vec![format!("{d}/out.md")];
-        let mut wrong: Vec<String> = [
+        // each body and what it was read to write, kept where that is not `out` (no line runs only on a failure: r118)
+        let wrong: Vec<(&str, Vec<String>)> = [
             "open('out.md','w').write(\"see open('a.md','w') and open('Makefile','w')\")",
             "msg = \"x='Makefile'\"\nopen('out.md','w').write(msg)",
             "open('out.md','w').write('x')  # not open('Makefile','w')",
             "# open('a.md','w')\nopen('out.md','w').write('it\\'s \"Makefile\"')",
         ]
         .into_iter()
-        .filter_map(|body| {
-            let got = py(body);
-            (got != out).then(|| format!("{body}: {got:?}"))
-        })
+        .map(|body| (body, py(body)))
+        .filter(|(_, got)| *got != out)
         .collect();
+        assert!(wrong.is_empty(), "{} wrong: {wrong:#?}", wrong.len());
         // the path written stays named, whatever the strings beside it hold
         let body = "open('a.md','w').write(\"see 'Makefile'\")";
-        if py(body) != [format!("{d}/a.md")] {
-            wrong.push(body.to_owned());
-        }
-        assert!(wrong.is_empty(), "{} wrong: {wrong:#?}", wrong.len());
+        assert_eq!(py(body), [format!("{d}/a.md")], "{body}");
     }
 
     /// 467 T06 (451 T110's measurement, 2026-11-21, `toolu_01Lx6bv5ndC6P344KgUiTqyw`): a program's root bound once at its top from its

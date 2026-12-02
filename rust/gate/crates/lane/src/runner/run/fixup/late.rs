@@ -33,19 +33,15 @@ pub const AGAIN: &str = "again";
 ///
 /// A line, the entry or the ref that could not be written.
 pub(in crate::runner::run) fn settle(l: &Lane, b: &Batch) -> Result<bool, String> {
-    if b.state != BatchState::Fixing {
-        return Ok(false);
-    }
-    let Some(line) = asked(&b.lines, &b.id) else {
+    let fixing = |_: &&Value| b.state == BatchState::Fixing;
+    let Some(line) = asked(&b.lines, &b.id).filter(fixing) else {
         return Ok(false);
     };
     if line[AGAIN].is_string() {
         return squash(l, &b.id, line);
     }
-    if line[EARLY] != true || waits(l, b) {
-        return Ok(false);
-    }
-    let Some(commit) = arrived(l.common, line) else {
+    let early = line[EARLY] == true && !waits(l, b);
+    let Some(commit) = early.then(|| arrived(l.common, line)).flatten() else {
         return Ok(false);
     };
     let units = super::super::snapshot::review::reply_units(l.common, b);
@@ -117,7 +113,8 @@ fn put(l: &Lane, fields: &Value) -> Result<(), String> {
     l.append(KIND, &fields)
 }
 
-/// Batch `id` as the lane's log now has it.
+/// Batch `id` as the lane's log now has it - read once [`settle`] wrote a line of it, so the log holds it (a caller keeps the batch
+/// it had where not).
 pub(in crate::runner::run) fn reread(l: &Lane, id: &str) -> Option<Batch> {
     log::batches(&log::read(l.common))
         .into_iter()

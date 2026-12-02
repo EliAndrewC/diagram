@@ -197,8 +197,14 @@ fn a_tree_the_registry_no_longer_holds_for_the_task_is_not_its_own() {
 fn who_is_not_a_builder_passes() {
     let w = world("who", &["T06"], "");
     let input = json!({"file_path": w.clone.join("x.txt"), "content": "x"});
-    // the main session
+    // the main session, through the guard's own entry too (lane-74's fix-up r118)
     assert!(w.ask("", "Write", &input, &w.clone).is_empty());
+    let e = Event {
+        name: "PreToolUse".to_owned(),
+        input: json!({"tool_name": "Write", "tool_input": input, "cwd": w.clone}),
+    };
+    assert!((GUARD.decide)(&e, &Session::from_input(&e.input)).is_empty());
+    assert_eq!(refusal(&[Answer::Notice("n".to_owned())]), None);
     // an agent whose brief holds no marker, or whose transcript will not read
     let row = json!({"message": {"content": "Review the plan section of T06"}});
     put(

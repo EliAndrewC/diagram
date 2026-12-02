@@ -43,7 +43,7 @@ fn strings(v: &Value) -> Vec<String> {
 fn running(common: &Path, r: &Repair, lines: &[&Value]) -> Option<String> {
     let early =
         |l: &&Value| l["event"] == "fixup" && l["repair"] == r.id.as_str() && l["early"] == true;
-    let i = lines.iter().rposition(|l| early(&l))?;
+    let i = lines.iter().rposition(early)?;
     let at = lines[i]["attempt"].as_str()?;
     let ends = |l: &&&Value| {
         matches!(l["event"].as_str(), Some("run" | "beside" | "fixup")) && l["attempt"] == at
@@ -117,3 +117,6 @@ pub(super) fn held(
         .map_err(|e| format!("{}: {e}", file.display()))?;
     Ok(Some(why))
 }
+
+#[cfg(test)]
+mod tests;

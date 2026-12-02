@@ -117,8 +117,12 @@ pub(super) fn at_hand_in(f: &Found, tree: &Path, sha: &str) -> Result<Option<Str
     landed(f, tree, sha, &route)
 }
 
+/// A route a hand-in runs: the tree, the script's arguments and the sha, to what the route said.
+#[cfg(test)]
+pub(super) type Seamed = std::rc::Rc<dyn Fn(&Path, &[String], &str) -> Said>;
+
 // The test seam: the route a hand-in runs, in place of the script.
 #[cfg(test)]
 thread_local! {
-    pub(super) static SEAM: std::cell::RefCell<Option<std::rc::Rc<dyn Fn(&Path, &[String], &str) -> Said>>> = const { std::cell::RefCell::new(None) };
+    pub(super) static SEAM: std::cell::RefCell<Option<Seamed>> = const { std::cell::RefCell::new(None) };
 }

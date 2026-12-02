@@ -736,18 +736,18 @@ fn a_sync_script_that_cannot_start_is_said_with_the_reason() {
     std::fs::remove_file(w.clone.join(".making")).unwrap();
     // a script that ran, failed and said nothing says its exit, and one a signal ended that it gave none
     let resolve = "resolve before modifying the repo: scripts/sync-with-main.sh";
-    const BY_HAND: &str = " - run scripts/sync-with-main.sh by hand to see why";
+    let by_hand = " - run scripts/sync-with-main.sh by hand to see why";
     std::fs::remove_file(&script).unwrap();
     self::script(&script, "exit 7");
     assert_eq!(
         after(),
-        format!("{resolve} exited 7 and said nothing{BY_HAND}")
+        format!("{resolve} exited 7 and said nothing{by_hand}")
     );
     std::fs::remove_file(&script).unwrap();
     self::script(&script, "kill -9 $$");
     assert_eq!(
         after(),
-        format!("{resolve} said nothing and gave no exit code (a signal ended it?){BY_HAND}")
+        format!("{resolve} said nothing and gave no exit code (a signal ended it?){by_hand}")
     );
     std::fs::remove_file(&script).unwrap();
     let said = w.prompt("s", "");

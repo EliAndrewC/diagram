@@ -224,6 +224,11 @@ fn a_shared_module_selects_the_guards_whose_modules_read_it() {
             "rust/guard/src/guards/pool_idle_hooks/tests.rs",
             "use crate::shared::usage;\n",
         ),
+        // a file of a guard's directory that is no Rust is not read (lane-74's fix-up r118)
+        (
+            "rust/guard/src/guards/pool_idle_hooks/notes.md",
+            "use crate::shared::spelled;\n",
+        ),
     ] {
         put(&root, file, text);
     }

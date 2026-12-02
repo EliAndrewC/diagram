@@ -188,8 +188,8 @@ pub(super) fn wait(l: &Lane, w: &Watch, mut child: Child) -> std::io::Result<Exi
         }
         std::thread::sleep(TICK);
         // the held wake said once no red has joined it for `hold` seconds (468 T37)
-        if pending.quiet(hold) && pending.say(l, w).is_err() {
-            at = Reading::Done;
+        if pending.quiet(hold) {
+            at = pending.say(l, w).map_or(Reading::Done, |()| at);
         }
         if at == Reading::Done || last.elapsed().as_secs_f64() < every {
             continue;
@@ -197,11 +197,13 @@ pub(super) fn wait(l: &Lane, w: &Watch, mut child: Child) -> std::io::Result<Exi
         last = Instant::now();
         // a line the lane could not write stops the reading, never the gate: the attempt's end asks as before
         at = match at {
-            Reading::Watching => match early(l, w) {
-                Ok(true) => Reading::Appending,
-                Ok(false) => Reading::Watching,
-                Err(_) => Reading::Done,
-            },
+            Reading::Watching => early(l, w).map_or(Reading::Done, |owed| {
+                if owed {
+                    Reading::Appending
+                } else {
+                    Reading::Watching
+                }
+            }),
             _ => later(l, w).map_or(Reading::Done, |added| {
                 pending.add(added, RUNNING);
                 Reading::Appending
@@ -282,18 +284,16 @@ fn early(l: &Lane, w: &Watch) -> Result<bool, String> {
 /// (`read_refusal`).
 fn later(l: &Lane, w: &Watch) -> Result<(String, Vec<String>), String> {
     let at = w.attempt.to_string_lossy();
-    let Some(asked) = fixup::early_at(l.common, w.id, w.n, &at) else {
-        return Ok((String::new(), Vec::new()));
-    };
     let (reds, _) = so_far(l, w);
     let units: Vec<String> = reds
         .into_iter()
         .filter(|r| r.one_pass() && !r.is_row())
         .map(|r| r.unit)
         .collect();
-    if units.is_empty() {
-        return Ok((String::new(), Vec::new()));
-    }
-    let r = asked["repair"].as_str().unwrap_or_default().to_owned();
-    fixup::amend(l, &asked, &units).map(|added| (r, added))
+    // asked only while this attempt's fix-up is owed, an early one (`early` wrote it) and with a red to add
+    let asked = fixup::early_at(l.common, w.id, w.n, &at).filter(|_| !units.is_empty());
+    asked.map_or(Ok((String::new(), Vec::new())), |asked| {
+        let r = asked["repair"].as_str().unwrap_or_default().to_owned();
+        fixup::amend(l, &asked, &units).map(|added| (r, added))
+    })
 }

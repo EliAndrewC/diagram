@@ -139,10 +139,16 @@ fn name_read(body: &str, masked: &OnceCell<String>, from: usize) -> bool {
         return false;
     }
     let mask = masked.get_or_init(|| mask(body));
-    let Some(to) = mask[from + 1..].find(['\'', '"']).map(|i| from + 2 + i) else {
-        return false;
-    };
-    if !mask[to..].lines().next().unwrap_or("").trim().is_empty() {
+    // nothing after the literal's close on its line; a literal the mask never closes fails closed
+    let alone = mask[from + 1..].find(['\'', '"']).is_some_and(|i| {
+        mask[from + 2 + i..]
+            .lines()
+            .next()
+            .unwrap_or("")
+            .trim()
+            .is_empty()
+    });
+    if !alone {
         return false;
     }
     let bind = line_at + lhs.len() - lhs.trim_start().len();

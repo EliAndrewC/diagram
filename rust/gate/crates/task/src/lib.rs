@@ -94,15 +94,17 @@ fn write_file(path: &Path, data: &[u8]) -> Result<(), String> {
 /// path was built from.
 fn rev_parse(root: &Path, args: &[&str]) -> Result<String, String> {
     let asked = format!("git rev-parse {} in {}", args.join(" "), root.display());
-    let o = l7r_gate_core::spawn::output(
-        Command::new("git")
-            .env("LC_ALL", "C")
-            .arg("-C")
-            .arg(root)
-            .arg("rev-parse")
-            .args(args),
-    )
-    .map_err(|e| format!("{asked} did not start: {e}"))?;
+    let o = unstarted(
+        l7r_gate_core::spawn::output(
+            Command::new("git")
+                .env("LC_ALL", "C")
+                .arg("-C")
+                .arg(root)
+                .arg("rev-parse")
+                .args(args),
+        ),
+        &format!("{asked} did not start: "),
+    )?;
     let err = String::from_utf8_lossy(&o.stderr);
     match o.status.code() {
         Some(0) => Ok(strip(&String::from_utf8_lossy(&o.stdout)).to_owned()),
@@ -111,10 +113,24 @@ fn rev_parse(root: &Path, args: &[&str]) -> Result<String, String> {
         }
         code => Err(format!(
             "{asked} failed (exit {}): {}",
-            code.map_or_else(|| "by a signal".to_owned(), |c| c.to_string()),
+            exit_words(code),
             strip(&err)
         )),
     }
+}
+
+/// `r`, a program's start, its error said after `before` (`<what> did not start: `) - one place, so the start no test can fail
+/// is said by a line a test reaches (lane-74's fix-up r118).
+fn unstarted(
+    r: std::io::Result<std::process::Output>,
+    before: &str,
+) -> Result<std::process::Output, String> {
+    r.map_err(|e| format!("{before}{e}"))
+}
+
+/// An exit code's words: the code, or "by a signal" where a signal ended the program.
+fn exit_words(code: Option<i32>) -> String {
+    code.map_or_else(|| "by a signal".to_owned(), |c| c.to_string())
 }
 
 /// The git common directory as `rev-parse --path-format=absolute --git-common-dir` prints it, stripped ("" outside a repository), from

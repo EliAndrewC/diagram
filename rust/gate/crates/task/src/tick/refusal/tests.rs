@@ -279,3 +279,16 @@ fn python_s_reading_of_a_row() {
     assert_eq!(files_of(&json!({})).unwrap(), Vec::<String>::new());
     assert!(files_of(&json!({"files": true})).is_err());
 }
+
+/// A clone whose git fails (lane-74's fix-up r118): whether the lane ejected the task cannot be ruled out, so it is refused naming
+/// git's words.
+#[test]
+fn an_ejection_unreadable_where_git_fails_refuses() {
+    let dir = repo("tick-ejected-git-fails");
+    let root = root_of(&dir);
+    std::fs::write(root.join(".git/config"), "[[[bad\n").unwrap();
+    let said = super::ejected_refusal(&root, &root.join("specs/9001-x"), "T01");
+    let words =
+        said.contains("cannot be read against the lane's log") && said.contains("bad config");
+    assert!(words, "{said}");
+}

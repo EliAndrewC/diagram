@@ -376,7 +376,7 @@ fn a_file_whose_committed_hunks_are_the_landing_tasks_own_lands_beside_anothers_
         edit("T2", &["ruff: T2's line"], &["base"]),
     ]);
     let why = ask();
-    assert!(!why.iter().any(|w| w.contains("Makefile")), "{why:?}");
+    assert!(!why.join("\n").contains("Makefile"), "{why:?}");
     // T2's added line committed on the delta: it holds the file
     log(&[edit("T2", &["help: T1's line"], &[])]);
     assert!(ask()

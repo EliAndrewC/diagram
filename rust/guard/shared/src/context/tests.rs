@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use serde_json::json;
 
-use super::{call_of, context, own_transcript, usage_of, Call, TAIL_BYTES};
+use super::{brief, call_of, context, own_transcript, usage_of, Call, TAIL_BYTES};
 use crate::tempdir::TempDir;
 
 /// An assistant row of one model call whose context is `tokens`.
@@ -121,4 +121,23 @@ fn a_call_is_its_ids_and_its_four_counts() {
         None
     );
     assert_eq!(call_of(b"no usage here"), None);
+}
+
+/// A builder's brief is its transcript's first row's text, a string or the first text block of a list; empty where the file will not
+/// read (470 T06's reader; lane-74's fix-up r118: no test of this crate reached it).
+#[test]
+fn a_brief_is_the_first_rows_text() {
+    let d = TempDir::new("context-brief");
+    let own = d.path().join("t.jsonl");
+    assert_eq!(brief(&own), "");
+    let text = json!({"message": {"content": "STOP POINT here"}}).to_string();
+    std::fs::write(&own, format!("{text}\n{}\n", call(1_000))).unwrap();
+    assert_eq!(brief(&own), "STOP POINT here");
+    let blocks =
+        json!({"message": {"content": [{"type": "image"}, {"type": "text", "text": "the brief"}]}})
+            .to_string();
+    std::fs::write(&own, format!("{blocks}\n")).unwrap();
+    assert_eq!(brief(&own), "the brief");
+    std::fs::write(&own, "not json\n").unwrap();
+    assert_eq!(brief(&own), "");
 }

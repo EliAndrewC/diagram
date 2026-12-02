@@ -117,12 +117,8 @@ pub(crate) fn apply(root: &Path, sha: &str, stacked: bool) -> Result<Applied, St
     );
     let owner = super::overlap::owner(root, &sha)?;
     // the carry-over's line, its conflicted files by class (468 T42)
-    let logged = |applied: Applied, unmerged: &[String]| -> Result<Applied, String> {
-        let code = match &applied {
-            Applied::Verified { .. } => 0,
-            Applied::NotVerified { .. } => 1,
-            _ => 2,
-        };
+    // `code` its exit as `told` gives it: 0 verified, 1 not verified, 2 stopped on a conflict
+    let logged = |applied: Applied, unmerged: &[String], code: i32| -> Result<Applied, String> {
         super::overlap::carried(
             root,
             (Form::NoCommit, owner.as_ref()),
@@ -137,9 +133,8 @@ pub(crate) fn apply(root: &Path, sha: &str, stacked: bool) -> Result<Applied, St
         root,
         &["-c", NO_DRIVER, "-c", NO_UNION, "cherry-pick", "-n", &sha],
     )?;
-    let mut kept = Vec::new();
     let mut unmerged = Vec::new();
-    if rc != 0 {
+    let mut kept = if rc != 0 {
         unmerged = index_paths(root)?.0;
         if unmerged.is_empty() {
             return Ok(Applied::Refused(format!(
@@ -148,16 +143,18 @@ pub(crate) fn apply(root: &Path, sha: &str, stacked: bool) -> Result<Applied, St
             )));
         }
         match resolve_all(root, &unmerged, &sha, Form::NoCommit)? {
-            Err(stops) => return logged(Applied::Conflict(left(&unmerged, &stops)), &unmerged),
-            Ok(paths) => kept = paths,
+            Err(stops) => return logged(Applied::Conflict(left(&unmerged, &stops)), &unmerged, 2),
+            Ok(paths) => paths,
         }
     } else {
         // a clean apply's bare open boxes given their lines back, as `resolve_all` gives them beside a conflict (468 T05)
-        kept = super::clean_boxes(root, &sha, &[])?;
-    }
+        super::clean_boxes(root, &sha, &[])?
+    };
     // a task line the base already holds is not filed again (464 T134: a repair's re-apply of an ejected change)
     kept.extend(super::taken::again(root, &sha)?);
-    logged(ended(verified(root, &sha, &kept)?, kept), &unmerged)
+    let end = ended(verified(root, &sha, &kept)?, kept);
+    let code = i32::from(matches!(end, Applied::NotVerified { .. }));
+    logged(end, &unmerged, code)
 }
 
 /// Every path a stopped apply leaves unmerged, each with why: the rules resolve all of a pick's conflicts or none, so a path its rule

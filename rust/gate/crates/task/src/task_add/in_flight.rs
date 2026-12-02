@@ -42,11 +42,11 @@ pub(crate) fn hold(tree: &Path) -> Result<Option<std::fs::File>, String> {
         return Ok(None);
     };
     let path = dir.join(LOCK);
-    match l7r_shared::tool::flock_within(&path, WAIT_S) {
-        Ok(Some(held)) => Ok(Some(held)),
-        Ok(None) => Err(format!("{} is still held after {WAIT_S} s: a make task-add or a make builder-done in this tree has not ended (its process: fuser -v {})", path.display(), path.display())),
-        Err(e) => Err(format!("{}: {e}", path.display())),
-    }
+    let held = l7r_shared::tool::flock_within(&path, WAIT_S)
+        .map_err(|e| format!("{}: {e}", path.display()))?;
+    // still held past the wait (900 s, so no test waits it out): said with its holder's command
+    let still = format!("{} is still held after {WAIT_S} s: a make task-add or a make builder-done in this tree has not ended (its process: fuser -v {})", path.display(), path.display());
+    held.map(Some).ok_or(still)
 }
 
 /// One filing's mark: where its text goes and what it is.
@@ -236,3 +236,6 @@ impl Drop for LeftOut {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

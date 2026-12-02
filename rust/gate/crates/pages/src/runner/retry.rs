@@ -15,7 +15,7 @@
 //! 15 min) - the cap shortens each wait, not how long a queue holds on.
 //!
 //! A RESET PAST [`RESET_BOUND`] STOPS THE QUEUE (474 T03, observed 2026-11-24 00:12): the weekly limit names its reset with a date
-//! ("You've hit your weekly limit · resets Nov 25, 10pm (America/New_York)"), which the hour-only reading missed, so the runner logged
+//! ("You've hit your weekly limit · resets Nov 25, 10pm (`America/New_York`)"), which the hour-only reading missed, so the runner logged
 //! "waiting 15 min (reset in 15)" and would have resumed a session that could not run for about 46 hours, 44 times, while its waiting
 //! builder and the stall check read it as live work. A reset named with its date or epoch is now read, and one more than the bound away
 //! is reported ([`far_reset`]) and resumed never. An hour-only reset is within a day and read in UTC without its zone, so it is waited

@@ -292,13 +292,11 @@ pub fn resume(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
         std::process::id()
     );
     // a red reply after the fix-up's commit owes it again, and the second is squashed, before any attempt (468 T40)
+    // a batch `settle` has just written is read again; were none read (never seen: settle just wrote it), the batch as it was
     let fresh;
     let b = if fixup::late::settle(l, b)? {
-        let Some(x) = fixup::late::reread(l, &b.id) else {
-            return Ok(());
-        };
-        fresh = x;
-        &fresh
+        fresh = fixup::late::reread(l, &b.id);
+        fresh.as_ref().unwrap_or(b)
     } else {
         b
     };

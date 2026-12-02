@@ -117,10 +117,8 @@ pub(super) fn name_rounds(manifest: &Path, review: &Value, tasks: &[String]) {
             (!rounds.is_empty()).then(|| format!("### {t}\n\n{rounds}\n"))
         })
         .collect();
-    if shown.is_empty() {
-        return;
-    }
-    let Some(file) = manifest.parent().map(|d| d.join("earlier.md")) else {
+    let to = manifest.parent().filter(|_| !shown.is_empty());
+    let Some(file) = to.map(|d| d.join("earlier.md")) else {
         return;
     };
     let was = std::fs::read_to_string(&file).unwrap_or_default();

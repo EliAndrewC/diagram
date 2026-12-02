@@ -69,11 +69,15 @@ pub(crate) struct Env {
 
 impl Env {
     pub(crate) fn live() -> Self {
+        Self::at(&std::env::current_dir().unwrap_or_default())
+    }
+
+    /// [`Env::live`] read from the clone at `cwd` (a test's directory, lane-74's fix-up r118).
+    pub(crate) fn at(cwd: &std::path::Path) -> Self {
         let var = |n: &str| std::env::var(n).unwrap_or_default();
-        let cwd = std::env::current_dir().unwrap_or_default();
         // a git that could not name the clone's common directory hands out no tree, saying why (463 T96), never the defaults of
         // no repository: phase 1's stricter reading, no develop start, not staged
-        let (origin, develop, knobs, staged) = match crate::common_text(&cwd) {
+        let (origin, develop, knobs, staged) = match crate::common_text(cwd) {
             Ok(common) => {
                 let (origin, develop, knobs) = knobs(&common, &var(builder_pool::HAND_IN_BASE));
                 (origin, develop, knobs, staged(&common))
@@ -96,8 +100,8 @@ impl Env {
                 &format!("{}/.cache/l7r-cargo-target", var("HOME")),
             )),
             // the clone's recorded count (make builders-set, 461 T161) under both, the environment over it
-            cap: builder_pool::cap(&var("L7R_BUILDER_POOL"), Some(&cwd)),
-            builders: l7r_shared::builder_queue::builders(Some(&cwd)),
+            cap: builder_pool::cap(&var("L7R_BUILDER_POOL"), Some(cwd)),
+            builders: l7r_shared::builder_queue::builders(Some(cwd)),
             now: crate::utc_text(crate::now_secs()),
             lock_tries: 100,
             discard: var("DISCARD"),

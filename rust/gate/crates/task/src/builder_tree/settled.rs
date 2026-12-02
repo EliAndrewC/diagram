@@ -115,8 +115,8 @@ fn unfiled(p: &Pool, env: &Env) -> Option<String> {
     (n != "0").then(|| format!("builder-tree: refused - no tree handed out: the clone's HEAD holds {n} commit(s) refs/heads/staging lacks{named}, and at hand-in-base staged the coordinator's commits reach a builder only through staging and develop - file them: make file-staged MSG=\"<subject>\" in {}, then make builder-tree again\n", p.clone.display()))
 }
 
-/// OFF A `develop` START, the count with HELD SPEC DRAFTS LEFT OUT (468 T43): at `hand-in-base` `staged` with `start-base` `origin`
-/// - reachable: `make tiers` refuses only `develop` with `origin`, the clone ran so from 2026-11-29T00:07Z to 08:46Z, and `make
+/// OFF A `develop` START, the count with HELD SPEC DRAFTS LEFT OUT (468 T43): at `hand-in-base` `staged` with `start-base` `origin` -
+/// reachable: `make tiers` refuses only `develop` with `origin`, the clone ran so from 2026-11-29T00:07Z to 08:46Z, and `make
 /// tiers-origin` passes through it - nothing files the clone's HEAD at a handout, so every commit `staging` lacks counted, and a spec
 /// draft 468 T13 holds back (which `make file-staged` cannot file until its spec-cycle records FAITHFUL) refused every handout. A
 /// non-merge commit whose every path lies in a spec directory (`specs/<feature>/...`) is left out: no build reads it, the brief reads

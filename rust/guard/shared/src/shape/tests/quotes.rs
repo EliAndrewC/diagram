@@ -77,3 +77,31 @@ fn the_scan_finds_the_quoted_strings_the_pattern_found() {
         assert_eq!(super::super::quoted_spans(text), found, "{text:?}");
     }
 }
+
+/// `shell_quoted_spans` (470 T06) finds the spans of the shell's pattern its doc names, read leftmost-first - an escape no span, an
+/// ANSI-C string from its quote - on every text to 6 pieces over a double and a single quote, a backslash, a dollar, a letter, a
+/// newline and a character of two bytes, and on the empty text (lane-74's fix-up r118: no test of this crate reached it).
+#[test]
+fn the_shell_scan_finds_the_spans_the_shells_pattern_found() {
+    let pattern =
+        crate::regex::build(r#"(?s)\\.|\$('(?:\\.|[^'\\])*')|('[^']*')|("(?:\\.|[^"\\])*")"#)
+            .unwrap();
+    let mut texts = vec![String::new()];
+    let mut longest = vec![String::new()];
+    for _ in 0..6 {
+        longest = longest
+            .iter()
+            .flat_map(|t| ['"', '\'', '\\', '$', 'a', '\n', 'é'].map(|c| format!("{t}{c}")))
+            .collect();
+        texts.extend(longest.iter().cloned());
+    }
+    for text in &texts {
+        let found: Vec<(usize, usize)> = pattern
+            .captures_iter(text)
+            .map_while(Result::ok)
+            .filter_map(|c| (1..=3).find_map(|g| c.get(g)))
+            .map(|m| (m.start(), m.end() - 1))
+            .collect();
+        assert_eq!(super::super::shell_quoted_spans(text), found, "{text:?}");
+    }
+}

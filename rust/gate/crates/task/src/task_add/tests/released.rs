@@ -380,3 +380,22 @@ fn a_filing_whose_tree_was_released_while_it_ran_files_onto_staging_at_its_end()
         "nothing was filed onto staging"
     );
 }
+
+/// The same filing at `hand-in-base` `origin` (lane-74's fix-up r118): nothing would carry a filing from the released tree, so it is
+/// kept there uncommitted and said, exit 1.
+#[test]
+fn a_filing_whose_tree_was_released_while_it_ran_at_origin_is_kept_uncommitted_and_said() {
+    let (dir, root) = pool("held-then-released-origin", &["T01"], "origin", 0);
+    let freed = serde_json::json!({"trees": [{"tree": root, "feature": "9001", "tasks": [], "since": "t"}]});
+    put(
+        &root,
+        "early.sh",
+        &format!("printf '%s' '{freed}' > .git/builder-pool.json\nexit 0\n"),
+    );
+    let said = filed(&dir, &root);
+    assert_eq!(said.code, 1, "{}", said.stderr);
+    let kept =
+        said.stderr.contains("is kept in") && said.stderr.contains("hand-in-base is not staged");
+    assert!(kept, "{}", said.stderr);
+    assert!(!dir.join("gate.log").exists());
+}

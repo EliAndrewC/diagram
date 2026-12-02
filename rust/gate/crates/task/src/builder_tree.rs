@@ -98,6 +98,8 @@ pub(crate) struct Pool {
     pub(crate) layout: Layout,
     pub(crate) clone: PathBuf,
     pub(crate) head: String,
+    /// The top of the tree the command ran in, as [`places`] read it.
+    pub(crate) top: PathBuf,
 }
 
 pub(crate) fn text(out: &[u8]) -> String {
@@ -143,7 +145,7 @@ pub(crate) fn places(cwd: &Path) -> Result<(PathBuf, PathBuf), NoPool> {
 
 /// The pool `cwd` is in: its common directory ([`places`]), its layout, the coordinator's tree and its HEAD.
 pub(crate) fn pool(cwd: &Path) -> Result<Pool, NoPool> {
-    let (common, _) = places(cwd)?;
+    let (common, top) = places(cwd)?;
     let layout = Layout::from_common(&common);
     let clone = layout.coordinator();
     let head = text(&crate::git_out(&clone, &["rev-parse", "HEAD"])?.stdout);
@@ -152,6 +154,7 @@ pub(crate) fn pool(cwd: &Path) -> Result<Pool, NoPool> {
         layout,
         clone,
         head,
+        top,
     })
 }
 
@@ -351,12 +354,13 @@ fn landed(p: &Pool, tree: &Tree) -> bool {
 ///
 /// What git said, or why it did not start, with the tree named.
 pub(crate) fn tree_git_dir(tree: &Path) -> Result<PathBuf, String> {
-    let asked = crate::git_out(tree, &["rev-parse", "--absolute-git-dir"]).map_err(|e| {
-        format!(
-            "git did not start to name {}'s git directory: {e}",
+    let asked = crate::unstarted(
+        crate::git_out(tree, &["rev-parse", "--absolute-git-dir"]),
+        &format!(
+            "git did not start to name {}'s git directory: ",
             tree.display()
-        )
-    })?;
+        ),
+    )?;
     let named = PathBuf::from(text(&asked.stdout));
     if asked.status.success() && named.is_absolute() {
         return Ok(named);
@@ -426,11 +430,11 @@ fn prewarm(p: &Pool, tree: &Path, base: &str, head: &str, env: &Env) -> String {
             base.get(..10).unwrap_or(base)
         );
     }
-    let log = match tree_git_dir(tree) {
-        Ok(dir) => dir.join(PREWARM_LOG),
-        Err(e) => return format!("builder-tree: its pre-warm did not start ({e}) - the handout stands, and the builder's first run compiles what moved\n"),
-    };
-    let started = std::fs::File::create(&log).and_then(|out| {
+    // a git directory git cannot name is said as the start's own error, the same words (git named it for the diff above, so this is
+    // the one failure no test can make)
+    let log = tree_git_dir(tree).map(|dir| dir.join(PREWARM_LOG));
+    let started = log.clone().map_err(std::io::Error::other).and_then(|log| {
+        let out = std::fs::File::create(log)?;
         Command::new(tree.join("scripts/gates/l7r-gate.sh"))
             .args(["rust", "prewarm", "--since", base])
             .current_dir(tree)
@@ -453,7 +457,7 @@ fn prewarm(p: &Pool, tree: &Path, base: &str, head: &str, env: &Env) -> String {
             format!(
                 "builder-tree: pre-warming it in the background - the test builds of the crates moved since its cache was last warm ({}); log {} (L7R_PREWARM=0 for none)\n",
                 base.get(..10).unwrap_or(base),
-                log.display()
+                log.unwrap_or_default().display()
             )
         }
         Err(e) => format!("builder-tree: its pre-warm did not start ({e}) - the handout stands, and the builder's first run compiles what moved\n"),

@@ -118,6 +118,10 @@ pub struct Unbooked {
 /// is where a landed task's own table ends.
 #[must_use]
 #[expect(clippy::implicit_hasher, reason = "the report's own maps, one hasher")]
+#[expect(
+    clippy::too_many_lines,
+    reason = "the turn table's one pass over the stream, its steps in order (lane-74's fix-up r118)"
+)]
 pub fn of(
     stream: &[Event],
     agents: &[Agent],

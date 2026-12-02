@@ -273,3 +273,21 @@ fn a_subject_names_its_task_and_a_stub_is_the_template_alone() {
         Err(())
     );
 }
+
+/// A tree whose git fails (lane-74's fix-up r118): nothing is recorded in the event log, and that is said with git's words.
+#[test]
+fn a_withdrawal_where_git_fails_is_not_recorded_and_says_so() {
+    let dir = repo("withdraw-git-fails");
+    let root = root_of(&dir);
+    std::fs::write(root.join(".git/config"), "[[[bad\n").unwrap();
+    let said = super::record(
+        &root,
+        "9001-x",
+        &["T01".to_owned()],
+        "a duplicate",
+        &env_of(&[]),
+    );
+    let words =
+        said.starts_with("; not recorded in the event log - ") && said.contains("bad config");
+    assert!(words, "{said}");
+}

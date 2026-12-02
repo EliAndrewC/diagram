@@ -175,12 +175,15 @@ pub(super) fn mirror_of(root: &Path) -> Option<PathBuf> {
 pub(super) fn pop_everywhere(root: &Path, trigger: &str, feature: &str) -> Result<(), String> {
     let own = checks::common_dir(root);
     core::pop_owed(&own, trigger)?;
-    let Some(theirs) = mirror_of(root).map(|m| checks::common_dir(&m)) else {
+    let apart = |t: &PathBuf| {
+        checks::resolved(t) != checks::resolved(&own) && t.join(checks::OWED).is_file()
+    };
+    let Some(theirs) = mirror_of(root)
+        .map(|m| checks::common_dir(&m))
+        .filter(apart)
+    else {
         return Ok(());
     };
-    if checks::resolved(&theirs) == checks::resolved(&own) || !theirs.join(checks::OWED).is_file() {
-        return Ok(());
-    }
     checks::with_owed(&theirs, &mut |state| {
         let ours = state.get(trigger).is_some_and(|v| {
             let f = v.get("feature").and_then(Value::as_str).unwrap_or("");

@@ -223,3 +223,21 @@ fn a_builder_with_no_first_brief_is_never_given_a_warm_one() {
     );
     assert_eq!(segs.len(), 1);
 }
+
+/// A warm brief whose detail names no task is booked under its feature's number and `-` (lane-74's fix-up r118).
+#[test]
+fn a_warm_brief_naming_no_task_is_booked_under_a_dash() {
+    let pool = r#"{"utc":"2026-11-29T01:00:00Z","event":"brief","tree":"/c/a","detail":"471 T1","reuse":"fresh"}
+{"utc":"2026-11-29T01:20:00Z","event":"done","tree":"/c/a","detail":"471 T1","commit":"a","handed_in":true}
+{"utc":"2026-11-29T01:30:00Z","event":"brief","tree":"/c/a","detail":"473","reuse":"warm"}
+"#;
+    let pools = [pool.to_owned()];
+    let t = timed();
+    let w = Warm {
+        pools: &pools,
+        timed: &t,
+        landed: &[],
+    };
+    let segs = segments(&w, &agents(), &feature());
+    assert_eq!(segs["A"], vec![(at("01:30:00"), key("473", "-"))]);
+}

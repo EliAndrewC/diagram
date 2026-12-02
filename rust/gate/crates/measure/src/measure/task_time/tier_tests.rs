@@ -393,12 +393,11 @@ fn a_gate_waited_on_beside_a_builder_s_wait_loop_is_the_gate_s_blocking() {
     let tier =
         &out[out.find("## The second tier").unwrap()..out.find("## The biggest blocking").unwrap()];
     // blocking is the fifth column of a category's row: the loop's is the 2 s it outlasted the landing's run by, never the 44 s wait
-    let loops = tier
+    let row = tier
         .lines()
         .find(|l| l.starts_with("| wait loops (held open, no work) |"))
-        .map_or(0.0, |l| {
-            l.split('|').nth(5).unwrap().trim().parse::<f64>().unwrap()
-        });
+        .unwrap_or("| | | | | 0 |");
+    let loops: f64 = row.split('|').nth(5).unwrap().trim().parse().unwrap();
     assert!(loops < 0.1, "{tier}");
     has(tier, &["| 451-x T1 T2 | 10:04 | 2 | 1 | 1.0 | "]);
     has(

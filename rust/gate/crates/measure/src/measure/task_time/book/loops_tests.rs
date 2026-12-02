@@ -89,14 +89,14 @@ fn a_reported_builders_wait_loop_blocks_nothing_and_is_listed_leftover() {
         &[],
         (&at("00:00"), &at("02:10")),
     );
-    assert_eq!(wait_block(&l, &key("T1")), 0.0);
+    assert!(wait_block(&l, &key("T1")).abs() < 1e-9);
     let any_wait: f64 = l
         .cells
         .iter()
         .filter(|((_, cat, _), _)| cat == program::WAIT)
         .map(|(_, c)| c.block)
         .sum();
-    assert_eq!(any_wait, 0.0);
+    assert!(any_wait.abs() < 1e-9);
     let d: f64 = l
         .cells
         .iter()
@@ -138,7 +138,7 @@ fn a_working_builders_wait_loop_blocks_its_waiters_task_and_is_listed_held() {
     assert!(held >= 65.0, "{held}");
     let row = &l.loops["b1"];
     assert_eq!(row.blocked, vec![(key("T1"), held)]);
-    assert_eq!(row.leftover, 0.0);
+    assert!(row.leftover.abs() < 1e-9);
     let mut out = String::new();
     table(&mut out, &l);
     let row = format!("| 451-x T1 {} | 0.0 | held |\n", fixed(held / 60.0, 1));
@@ -164,9 +164,18 @@ fn the_section_reads_none_and_both() {
         },
     );
     l.loops.insert("b8".to_owned(), Loop::default());
+    // a second listed loop, started first, sorts before it (lane-74's fix-up r118)
+    let first = Loop {
+        by: "s:s".to_owned(),
+        leftover: 60.0,
+        ..Loop::default()
+    };
+    l.loops.insert("b7".to_owned(), first);
     let mut out = String::new();
     table(&mut out, &l);
     let row = "| 451-x T4 0.5 | 0.1 | held, then leftover |\n";
     assert!(out.contains(row), "{out}");
     assert!(!out.contains("| b8 |"));
+    let order = out.find("| b7 |") < out.find("| b9 |");
+    assert!(order, "{out}");
 }

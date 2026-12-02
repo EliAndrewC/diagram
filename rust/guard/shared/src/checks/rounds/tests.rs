@@ -752,6 +752,8 @@ fn make_apply_edits_is_read_from_its_reply() {
     let quoted = format!("make apply-edits FROM=\"{}\"", reply.display());
     let mut state = json!({});
     assert_eq!(apply_refusal(&state, "make quick", 1000.0), "");
+    // a call that names no reply has none to read (lane-74's fix-up r118)
+    assert_eq!(apply_refusal(&state, "make apply-edits", 1000.0), "");
     assert_eq!(apply_refusal(&state, &cmd, 1000.0), "");
     state = json!({"dispatches": {"a": {"check": "quote-check", "subjects": ["q:0105"], "state": "running", "t": 1000.0}}});
     assert!(apply_refusal(&state, &cmd, 1000.0).contains("frozen"));

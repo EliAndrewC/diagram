@@ -354,12 +354,10 @@ fn said_of(
 
 /// `l7r-gate rust prewarm --since <commit>`: what it did, a line a crate, exit 0 but for a usage error.
 pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
-    let [flag, since] = args else {
-        return said(USAGE.to_owned(), 2);
+    let since = match args {
+        [flag, since] if flag == "--since" => since,
+        _ => return said(USAGE.to_owned(), 2),
     };
-    if flag != "--since" {
-        return said(USAGE.to_owned(), 2);
-    }
     if world.root.opt(OFF).as_deref() == Some("0") {
         return said(format!("prewarm: off ({OFF}=0)\n"), 0);
     }

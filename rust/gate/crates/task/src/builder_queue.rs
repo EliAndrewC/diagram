@@ -537,15 +537,7 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
     };
     if verb == "queue-add" {
         // the queue is the clone's: every reader reads it there, and a pool tree's builder writes only its own tree
-        let top = match crate::toplevel_or_dot(cwd) {
-            Ok(top) => top,
-            Err(why) => {
-                return refused(format!(
-                    "queue-add: refused - which tree this is cannot be read: {why}\n"
-                ))
-            }
-        };
-        if top != p.clone {
+        if p.top != p.clone {
             return refused(format!("queue-add: refused - run it in the clone, {}: the queue every command reads is the clone's, and this tree is not it\n", p.clone.display()));
         }
         return add(&p, args, note);

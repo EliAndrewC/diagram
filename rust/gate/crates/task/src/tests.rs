@@ -219,3 +219,13 @@ fn a_git_that_fails_is_an_error_never_an_empty_or_dot_path() {
     let refused = tick.starts_with("tick: refused") && tick.contains("bad config");
     assert!(refused, "{tick}");
 }
+
+/// The start no test can fail, and a signal's exit, in their words (lane-74's fix-up r118).
+#[test]
+fn a_start_that_failed_and_a_signal_s_exit_are_said() {
+    let failed: std::io::Result<std::process::Output> = Err(std::io::Error::other("no git"));
+    let said = crate::unstarted(failed, "git did not start: ").unwrap_err();
+    assert_eq!(said, "git did not start: no git");
+    assert_eq!(crate::exit_words(None), "by a signal");
+    assert_eq!(crate::exit_words(Some(3)), "3");
+}

@@ -63,7 +63,9 @@ fn a_wait_on_a_task_handed_in_but_not_on_origin_main_is_not_met() {
     .trim()
     .to_owned();
     let again = done.replace(&change, &repair);
-    put(&common.join(LOG), &(done.clone() + &again));
+    // a done line carrying no commit names none (lane-74's fix-up r118)
+    let bare = "{\"event\":\"done\",\"detail\":\"451 T3\"}\n";
+    put(&common.join(LOG), &(done.clone() + bare + &again));
     git(&clone, &["update-ref", "refs/remotes/origin/main", &change]);
     let b = board(&clone, &common, &dir, &trees).unwrap();
     assert_eq!(b.facts.unlanded, [("T3".to_owned(), repair.clone())].into());
@@ -83,4 +85,18 @@ fn a_wait_on_a_task_handed_in_but_not_on_origin_main_is_not_met() {
     );
     let b = board(&clone, &common, &dir, &trees).unwrap();
     assert_eq!(b.states[1], State::Ready, "{:?}", b.states);
+}
+
+/// A box an ejected change filed whose line also says `waits=` on that task names the task once (lane-74's fix-up r118).
+#[test]
+fn a_filed_box_that_also_waits_on_its_ejected_task_names_it_once() {
+    let mut f = Facts::default();
+    f.ejected.insert("T3".to_owned(), "r2".to_owned());
+    f.filed.insert("T7".to_owned(), "T3".to_owned());
+    let e = Entry {
+        tasks: vec!["T7".to_owned()],
+        waits: vec!["T3".to_owned()],
+        ..Entry::default()
+    };
+    assert_eq!(states(&[e], &f), [State::Waiting("T3".to_owned())]);
 }

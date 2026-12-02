@@ -132,7 +132,7 @@ fn targets(repo: &str, sub: &str, args: &[String]) -> Vec<(String, String)> {
 }
 
 /// The modified files the command's checkouts and restores would discard. Test-only: the guard itself reads `discards` whole
-/// (472 T14: the non-test build warned it dead_code).
+/// (472 T14: the non-test build warned it `dead_code`).
 #[cfg(test)]
 pub(crate) fn dirty(cmd: &str, base: &str) -> Vec<String> {
     discards(cmd, base).0

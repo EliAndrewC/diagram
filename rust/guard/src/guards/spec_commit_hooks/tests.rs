@@ -253,3 +253,38 @@ fn the_parts_read_as_git_spells_them() {
     );
     assert_eq!(GUARD.name, "spec-commit-hooks");
 }
+
+/// The readers' remaining branches (lane-74's fix-up r118: no test reached them): a piece shlex cannot split, a `git` with no
+/// subcommand, an option before `-m` and a `--` before it, a pathspec after `--`, a directory named outside any repository, the
+/// guard's entry, a held agent's command that commits nothing, and a refusal past ten paths with no message given.
+#[test]
+fn the_readers_remaining_branches() {
+    assert!(commits("echo 'unclosed", "/w").is_empty());
+    assert!(commits("git -C sub", "/w").is_empty());
+    assert_eq!(
+        commits("git commit -a -m '467: x'", "/w")[0]
+            .message
+            .as_deref(),
+        Some("467: x")
+    );
+    assert_eq!(commits("git commit -- -m x", "/w")[0].message, None);
+    assert_eq!(
+        super::pathspecs(&["a".into(), "--".into(), "-b".into()]),
+        ["a", "-b"]
+    );
+    assert_eq!(super::dir_named("/nonexistent-r118", "999"), "specs/999-*/");
+    let e = Event {
+        name: "PreToolUse".to_owned(),
+        input: json!({"tool_input": {"command": "git commit -m x"}}),
+    };
+    assert!((GUARD.decide)(&e, &Session::from_input(&e.input)).is_empty());
+    assert!(run_as("spec-amend", "ls", "/w").is_empty());
+    let c = Commit {
+        repo: "/nonexistent-r118".to_owned(),
+        message: None,
+        args: Vec::new(),
+    };
+    let bad: Vec<String> = (0..11).map(|i| format!("p{i}")).collect();
+    let text = super::refusal(&c, "spec-amend", Some("467"), &[], &bad);
+    assert!(text.contains("... and 1 more") && text.contains("467: <the amendment in a line>"));
+}

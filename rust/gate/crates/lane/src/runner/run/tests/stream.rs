@@ -651,3 +651,52 @@ fn a_red_reply_after_the_fix_up_s_commit_arrived_is_appended_and_owed_again_on_t
         "{files}"
     );
 }
+
+/// 468 T40 on a start's resume, and a squash that cannot be made (lane-74's fix-up r118): the red reply after the fix-up's commit is
+/// owed again by the resume as by the step, which then passes the batch by; a second commit whose batch as carried names no commit
+/// is refused, the batch left open.
+#[test]
+fn a_resume_owes_the_late_reply_again_and_a_squash_onto_no_commit_is_refused() {
+    let w = reviewed_streaming("lane-stream-late-resume");
+    std::fs::write(w.common.join("stream-red"), phase("lint")).unwrap();
+    let one = w.on_develop("T01", "lib/a.txt", "a\n");
+    let l = Lane {
+        env: &fast,
+        ..lane_of(&w)
+    };
+    assert_eq!(step(&l), Ok(true));
+    let first = fix_up(&w, "lane-1");
+    handed(&w, &first);
+    assert_eq!(step(&l), Ok(false));
+    record(
+        &w,
+        "lane-1",
+        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
+    );
+    let b = open(&w);
+    let before = w.lane().len();
+    assert_eq!(resume(&l, &b, &b.changes), Ok(()));
+    let lines = w.lane();
+    assert_eq!(lines.len(), before + 2);
+    assert_eq!(lines[before]["event"], "fixup");
+    assert_eq!(lines[before]["base"].as_str(), Some(first.as_str()));
+    assert_eq!(lines[before + 1]["event"], "owed");
+    // the second commit arrives, but the re-owed line's batch as carried is no commit: the two cannot be made one
+    let second = fix_up_in(&w, "lane-1", "found.txt");
+    handed(&w, &second);
+    let file = w.common.join("l7r-lane/lane.jsonl");
+    let carried = lines[before][fixup::late::AGAIN]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let text = std::fs::read_to_string(&file).unwrap();
+    let bad = format!(r#""{}":"{carried}""#, fixup::late::AGAIN);
+    assert!(text.contains(&bad), "{text}");
+    let none = format!(r#""{}":"{}""#, fixup::late::AGAIN, "0".repeat(40));
+    std::fs::write(&file, text.replace(&bad, &none)).unwrap();
+    let err = step(&l).unwrap_err();
+    assert!(
+        err.contains("could not be made one on the batch as carried"),
+        "{err}"
+    );
+}

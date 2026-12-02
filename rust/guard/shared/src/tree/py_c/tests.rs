@@ -559,20 +559,14 @@ fn a_quoted_word_is_one_word_and_a_bare_glob_splits_only_on_a_blank_name() {
             &head,
         ));
     }
-    let misread: Vec<String> = cases
+    // each command with what it was read as and what it should be, kept where they differ (no line runs only on a failure: r118)
+    let misread: Vec<_> = cases
         .iter()
-        .filter_map(|(cmd, want)| {
-            let got = walked(cmd);
-            (got != **want).then(|| format!("{cmd}\n  got {got:?}\n  want {want:?}"))
-        })
+        .map(|(cmd, want)| (cmd, walked(cmd), want))
+        .filter(|t| t.1 != **t.2)
         .collect();
-    let report = format!(
-        "{} of {} misread:\n{}",
-        misread.len(),
-        cases.len(),
-        misread.join("\n")
-    );
-    assert!(misread.is_empty(), "{report}");
+    let (n, of) = (misread.len(), cases.len());
+    assert!(misread.is_empty(), "{n} of {of} misread: {misread:#?}");
     // where the shell stands is unknown: no glob is expanded, HEAD's reading
     let unknown =
         format!("cd $(pwd)/b; for f in 0005*; do python3 -I -c {p} $f /tmp/q/txt/$f.txt; done");

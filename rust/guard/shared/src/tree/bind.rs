@@ -856,3 +856,6 @@ pub(super) fn dir_base(inner: &str, env: &Env, home: &str) -> Option<String> {
             .to_owned(),
     )
 }
+
+#[cfg(test)]
+mod tests;

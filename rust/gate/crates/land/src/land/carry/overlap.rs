@@ -119,11 +119,8 @@ pub(super) fn owner(root: &Path, sha: &str) -> Result<Option<(String, String)>, 
 /// A sha `root` resolves `rev` to, "" where it resolves none (a root commit's parent).
 fn sha_of(root: &Path, rev: &str) -> Result<String, String> {
     let (rc, out) = git(root, &["rev-parse", "-q", "--verify", rev])?;
-    Ok(if rc == 0 {
-        out.trim().to_owned()
-    } else {
-        String::new()
-    })
+    let sha = if rc == 0 { out.trim() } else { "" };
+    Ok(sha.to_owned())
 }
 
 /// One carry-over's line: `sha` carried onto `base` in `root` from `began` to now, `conflicted` its conflicted paths, `code` its exit,

@@ -100,3 +100,17 @@ fn an_uncommitted_section_s_judged_text_is_shown_next_round() {
     assert!(shown, "{text}");
     assert!(text.contains("- round 1, 2026-11-22, CLEAR"), "{text}");
 }
+
+/// A row naming a task by its `tasks` list alone, past the stub, given by the round arbiter (lane-74's fix-up r118).
+#[test]
+fn a_row_naming_the_task_by_its_tasks_list_is_a_round() {
+    let accept = json!({"verdict": "CLEAR", "declared": "round-arbiter", "tasks": ["T86", "T87"]});
+    assert!(super::names(&accept, "T87"));
+    assert!(!super::names(&accept, "T88"));
+    let review = json!({"block_reviews": [accept]});
+    let rounds = super::of_task(&review, "T87");
+    assert_eq!(
+        rounds,
+        "- round 1, undated, CLEAR (the round arbiter's accept): 0 decision(s), every one within\n"
+    );
+}

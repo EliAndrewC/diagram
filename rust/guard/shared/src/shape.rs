@@ -153,10 +153,9 @@ pub fn escaped_close(b: &[u8], from: usize, quote: u8) -> Option<usize> {
     let mut p = from;
     loop {
         match b.get(p) {
-            None => return None,
             Some(&c) if c == quote => return Some(p),
             Some(b'\\') if p + 1 < b.len() => p += 2,
-            Some(b'\\') => return None,
+            Some(b'\\') | None => return None,
             Some(_) => p += 1,
         }
     }

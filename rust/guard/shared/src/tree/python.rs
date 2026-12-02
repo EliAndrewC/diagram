@@ -395,3 +395,6 @@ pub(super) fn script_program(
     let stdin = file_text(&path).map_or(Stdin::None, |text| Stdin::Program('\'', text));
     (stdin, Some(at))
 }
+
+#[cfg(test)]
+mod tests;

@@ -686,6 +686,8 @@ fn t79s_three_names_are_reads() {
         "shutil.copytree('scripts', d)\nshutil.copy('a.py', dst)",
         "t = tempfile.mkdtemp(prefix=\"run.\", dir=d)\nu = tempfile.mkstemp(suffix = '.json')",
         "git = lambda *a: subprocess.run(['git', *a], check=True)\ngit('-C', M, 'add', '.gitignore')",
+        // a use read whole past its 300 characters of context (lane-74's fix-up r118)
+        &format!("FX = 'fx'\n{}d = open(f'{{FX}}/x.json').read()", "x = 1\n".repeat(60)),
     ] {
         for placed in [false, true] {
             let got = all_program_names(body, Some("/w"), true, placed, &any);
@@ -713,8 +715,18 @@ fn t79s_three_names_are_reads() {
             "/w/a.py",
         ),
         ("t = mkdtemp(dir='run.d')", "/w/run.d"),
+        // a lambda beside a literal in no call: no wrapper reads it (lane-74's fix-up r118)
+        ("f = lambda: 0\nx = 'a.py'", "/w/a.py"),
     ] {
         let got = all_program_names(body, Some("/w"), true, true, &any);
         assert!(got.contains(&want.to_owned()), "{body}: {got:?}");
     }
+}
+
+/// A single-quoted string the line ends before it closes is code again from the next line, in both readers; a comment is blanked by
+/// the mask (lane-74's fix-up r118: no test reached either).
+#[test]
+fn an_unclosed_string_ends_at_its_line_and_a_comment_is_blank() {
+    assert!(super::code("x = 'a b\ny = (1)").ends_with("\ny = (1)"));
+    assert_eq!(super::parse::mask("x = 1 # (a)\ny"), "x = 1      \ny");
 }

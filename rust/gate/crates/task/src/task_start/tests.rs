@@ -418,3 +418,15 @@ fn a_start_below_the_scheduling_policy_s_class_pick_is_refused_naming_it() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(census_with(&why), 1);
 }
+
+/// A tree whose git fails (lane-74's fix-up r118, as 463 T96's test breaks one): where the gate's tree is not given, the start is
+/// raised naming git's words.
+#[test]
+fn a_start_where_git_fails_is_raised_naming_it() {
+    let dir = repo("start-git-fails");
+    let root = root_of(&dir);
+    std::fs::write(root.join(".git/config"), "[[[bad\n").unwrap();
+    let said = cli_with(&words(&["9001", "T01"]), &root, &env_of(&[]));
+    assert_eq!(said.code, 1, "{}", said.stderr);
+    assert!(said.stderr.contains("bad config"), "{}", said.stderr);
+}

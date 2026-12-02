@@ -6,6 +6,8 @@ use std::fmt::Write as _;
 use super::python::{Program, PYTHON_C_BEFORE};
 
 mod cases;
+#[cfg(test)]
+mod tests;
 use cases::Cases;
 
 /// A quoted body that is one plain word - no whitespace and none of `;|&()<>` or a backquote - read without the pattern it was
@@ -60,7 +62,7 @@ fn stood_for(c: char) -> Option<char> {
 pub(super) fn nested_spans(cmd: &str) -> Vec<(usize, usize)> {
     use crate::shape::escaped_close;
     let b = cmd.as_bytes();
-    let mut scan = Nest {
+    let mut nest = Nest {
         b,
         left: 4 * b.len() + 1024,
     };
@@ -79,7 +81,7 @@ pub(super) fn nested_spans(cmd: &str) -> Vec<(usize, usize)> {
                 .iter()
                 .position(|&c| c == b'\'')
                 .map(|k| (at, at + 1 + k)),
-            b'"' => scan
+            b'"' => nest
                 .double(at + 1, 32)
                 .and_then(|(close, nests)| nests.then_some(close))
                 .or_else(|| escaped_close(b, at + 1, b'"'))

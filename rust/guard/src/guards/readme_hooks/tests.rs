@@ -217,20 +217,21 @@ fn a_readme_quoted_in_a_programs_comment_or_string_is_no_write() {
             "python3 - <<'EOF'\nimport pathlib, sys, os\n{body}\nEOF"
         ))
     };
-    let mut wrong: Vec<String> = [
+    // each body and what it was refused as, kept where it was refused (no line runs only on a failure: lane-74's fix-up r118)
+    let wrong: Vec<(&str, Option<String>)> = [
         "open('out.txt', 'w').write('x')  # not open('README.md','w')",
         "open('out.txt', 'w').write('x')  # README.md",
         "open('out.txt', 'w').write(\"x\") ; # open('docs/README.md', 'w')",
         "open('out.txt', 'w').write(\"a 'README.md' b\")",
     ]
     .into_iter()
-    .filter_map(|body| py(body).map(|got| format!("{body}: {got}")))
+    .map(|body| (body, py(body)))
+    .filter(|(_, got)| got.is_some())
     .collect();
-    let written = "open('README.md', 'w').write('x')  # not open('out.txt','w')";
-    if py(written).as_deref() != Some("/repo/.clones/c/README.md") {
-        wrong.push(written.to_owned());
-    }
     assert!(wrong.is_empty(), "{} wrong: {wrong:#?}", wrong.len());
+    let written = "open('README.md', 'w').write('x')  # not open('out.txt','w')";
+    let got = py(written);
+    assert_eq!(got.as_deref(), Some("/repo/.clones/c/README.md"));
 }
 
 /// The `.git` files and configs, by path under the fixture's root, as git writes them: a mirror whose origin is a neutral URL (the

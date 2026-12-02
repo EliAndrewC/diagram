@@ -400,14 +400,12 @@ pub fn waits(common: &Path, b: &Batch) -> bool {
 /// those on a change the batch ejected ([`unejected`]), as units (`review <id> <class>`); none otherwise.
 #[must_use]
 pub(in crate::runner::run) fn reply_units(common: &Path, b: &Batch) -> Vec<String> {
-    if b.state != log::BatchState::Fixing {
-        return Vec::new();
-    }
     let review = b
         .lines
         .iter()
         .rev()
-        .find(|x| x["event"] == "owed" && x[FIELD].is_string());
+        .find(|x| x["event"] == "owed" && x[FIELD].is_string())
+        .filter(|_| b.state == log::BatchState::Fixing);
     if !review.is_some_and(|x| x[FIXUP].is_null()) {
         return Vec::new();
     }

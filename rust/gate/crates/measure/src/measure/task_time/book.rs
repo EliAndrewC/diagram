@@ -382,7 +382,7 @@ impl<'a> Ix<'a> {
                 out.extend(self.loop_reported(i));
                 out
             }
-            other => <[f64; 2]>::from(self.span(other)).to_vec(),
+            Cand::Pages => <[f64; 2]>::from(self.span(c)).to_vec(),
         }
     }
 

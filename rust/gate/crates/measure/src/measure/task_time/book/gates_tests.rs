@@ -129,6 +129,13 @@ fn a_slot_wait_while_a_gate_holds_a_build_slot_is_the_batch_s() {
     assert_eq!(cell(&l, "T1", columns::SLOT_WAIT), (10.0, 10.0));
     // the run's other seconds stay T1's
     assert_eq!(cell(&l, "T1", "tests"), (30.0, 30.0));
+    // a gate starting after the wait ends cuts the run's window there: the piece holding no wait books nothing (lane-74's fix-up r118)
+    let t7 = batch(&["T7"], ("01:25", "03:00"), ("01:50", "01:55"));
+    let l = booked(&stream, &aside, &[t7], &HashMap::new(), &lanes);
+    assert_eq!(
+        cell(&l, &format!("{TIER}T7"), columns::SLOT_WAIT),
+        (20.0, 20.0)
+    );
 }
 
 /// T5 carried at 01:10 and named by no landing yet (its landing after the window): its time from the carry on is a key of its own

@@ -65,6 +65,10 @@ fn field(v: &Value, k: &str) -> String {
 /// The builders' segments: `feature` is each agent's feature (its lines'), `agents` every agent (a review agent never split).
 #[must_use]
 #[expect(clippy::implicit_hasher, reason = "the report's own maps, one hasher")]
+#[expect(
+    clippy::too_many_lines,
+    reason = "the segments' one walk, its cases in order (lane-74's fix-up r118)"
+)]
 pub fn segments(w: &Warm, agents: &[Agent], feature: &HashMap<String, String>) -> Segments {
     let lines: Vec<Value> = w
         .pools

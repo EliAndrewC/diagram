@@ -249,10 +249,9 @@ fn substituted(token: &str, env: &Env, home: &str) -> String {
         token = VAR
             .replace_all(&token, |c: &Captures| {
                 let read = c.get(0).map_or("", |m| m.as_str());
-                let Some(name) = c.get(1).or_else(|| c.get(2)).or_else(|| c.get(3)) else {
-                    return read.to_owned();
-                };
-                let Some(value) = env.get(name.as_str()) else {
+                // every reading of VAR names its variable in group 1, 2 or 3
+                let name = c.get(1).or_else(|| c.get(2)).or_else(|| c.get(3));
+                let Some(value) = name.and_then(|n| env.get(n.as_str())) else {
                     return read.to_owned();
                 };
                 // a default (467 T19): `:-` and `:=` take it for an empty value, `-` and `=` only for an unset one, as bash does

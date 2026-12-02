@@ -596,6 +596,7 @@ fn from_phase_two_s_base_builder_trees_lists_what_waits_on_the_lane() {
 
 mod build_on;
 mod found;
+mod gone;
 mod layout;
 mod marks;
 mod repairs;

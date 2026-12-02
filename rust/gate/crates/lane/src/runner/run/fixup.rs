@@ -300,13 +300,11 @@ pub(super) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> {
         return Ok(false);
     }
     // a red reply recorded after the fix-up's commit arrived owes it again on that commit, and the second is squashed (468 T40)
+    // a batch `settle` has just written is read again; were none read (never seen: settle just wrote it), the batch as it was
     let fresh;
     let b = if late::settle(l, b)? {
-        let Some(x) = late::reread(l, &b.id) else {
-            return Ok(false);
-        };
-        fresh = x;
-        &fresh
+        fresh = late::reread(l, &b.id);
+        fresh.as_ref().unwrap_or(b)
     } else {
         b
     };
