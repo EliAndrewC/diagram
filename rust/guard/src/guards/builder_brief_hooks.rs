@@ -37,8 +37,17 @@
 //! the file's job lines (470 T10: it caught 0 of the week's 31 measurement briefs written inline, so nothing it did is lost).
 // GUARD_EDIT_OK: feature 470 T10 - comments only, the gap a brief in a file opens recorded
 //!
+//! A BRIEF SENT TO A BUILDER THAT HAS REPORTED (470 T15, from 462 T616): a `SendMessage` whose `message` carries a marker line is a
+//! builder kept warm, which the knob `builder-reuse` of `make tiers` allows at `warm` alone (462 T588; `shared::tiers`). At `fresh`,
+//! the default, it is refused, naming a fresh dispatch of the block; at `warm` its marker is held as a dispatch's is (kind, jobs,
+//! the pool's tree, a measurement's edit). Before this the knob was held by `scripts/container/builder-brief.md` alone, as this
+//! guard read `Agent` calls only. The knob is read from the call's `cwd` - the coordinating session's tree - as `make builder-brief`
+//! reads it from its tree; a `cwd` in no git directory reads `fresh`. A message with no marker line passes (a question to a builder,
+//! or 451 T13's resume, which `context_cap_hooks` judges).
+//!
 //! The escape, checked before any refusal: a prompt line `BUILDER_BRIEF_OK: <reason of two words or more>` (or `="..."`), recorded.
-//! A line of its own, as `SESSION_MODEL` is: a brief that quotes the escape in a sentence has not taken it.
+//! A line of its own, as `SESSION_MODEL` is: a brief that quotes the escape in a sentence has not taken it. A `SendMessage` takes it
+//! on a line of its `message`.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -54,12 +63,13 @@ use crate::shared::layout;
 use crate::shared::log;
 use crate::shared::session::Session;
 use crate::shared::state::field;
+use crate::shared::tiers::{self, Reuse};
 
 /// The guard.
 pub const GUARD: Guard = Guard {
     name: "builder-brief-hooks",
     events: &["PreToolUse"],
-    matcher: "Agent",
+    matcher: "Agent|SendMessage",
     decide,
 };
 
@@ -105,6 +115,8 @@ pub(crate) enum Said {
     Tree(Marker, String),
     /// A measurement brief that orders a source edit: the line.
     Edits(Marker, String),
+    /// A brief sent by `SendMessage` to a builder that has reported while the knob `builder-reuse` is `fresh` (470 T15).
+    Fresh(Marker),
 }
 
 /// Does `prompt` name `tree` - its path, ended there?
@@ -164,6 +176,34 @@ pub(crate) fn verdict(input: &Value, pool: &[Tree]) -> Said {
         let held = named.iter().find(|t| !t.free()).unwrap_or(&named[0]);
         return Said::NoMarker(held.tasks.join(","), held.feature.clone());
     };
+    judge(m, prompt, pool)
+}
+
+/// The verdict on a `SendMessage` (470 T15) under the builder reuse `reuse`: a message with no marker line passes; with one, the
+/// escape first, then `fresh` refused and `warm` held to the marker as a dispatch is.
+pub(crate) fn resumed(input: &Value, pool: &[Tree], reuse: Reuse) -> Said {
+    let null = Value::Null;
+    let ti = input.get("tool_input").unwrap_or(&null);
+    let message = field(ti, "message");
+    if field(input, "tool_name") != "SendMessage" {
+        return Said::Pass;
+    }
+    let Some(m) = builder_brief::parse(message) else {
+        return Said::Pass;
+    };
+    match escape(message) {
+        Some(why) if enough(&why) && !why.starts_with('<') => return Said::Escaped(why),
+        Some(_) => return Said::NoReason,
+        None => {}
+    }
+    match reuse {
+        Reuse::Fresh => Said::Fresh(m),
+        Reuse::Warm => judge(m, message, pool),
+    }
+}
+
+/// A marker held to its kind, its jobs, the pool's tree and, for a measurement, `text`'s edit lines.
+fn judge(m: Marker, text: &str, pool: &[Tree]) -> Said {
     if !KINDS.contains(&m.kind.as_str()) {
         return Said::Kind(m);
     }
@@ -173,7 +213,7 @@ pub(crate) fn verdict(input: &Value, pool: &[Tree]) -> Said {
     if let Some(holder) = not_held(&m, pool) {
         return Said::Tree(m, holder);
     }
-    let edit = EDITS.find(prompt).ok().flatten();
+    let edit = EDITS.find(text).ok().flatten();
     match edit {
         Some(line) if m.kind == "measurement" => {
             Said::Edits(m, line.as_str().trim().chars().take(120).collect())
@@ -235,14 +275,23 @@ pub(crate) fn refusal(said: &Said) -> Option<(String, &'static str)> {
             format!("BLOCKED (builder-brief): a KIND=measurement brief orders a source edit: `{line}`. A measurement changes no source; its report is the next builder's brief.\n\nSend the measurement alone, then: {}\n{OUT}", made(&m.task, &m.feature, "fix")),
             "measurement-edits",
         ),
+        Said::Fresh(m) => (
+            format!("BLOCKED (builder-brief): this SendMessage sends {} {}'s brief to a builder that has reported, and builder-reuse is\nfresh (make tiers): each task goes to a new builder.\n\nDispatch the block as a new Agent call's prompt ({} printed it).\nNot a brief for that builder? A message line: {TOKEN}: <reason, two words or more>", m.feature, m.task, made(&m.task, &m.feature, &m.kind)),
+            "fresh-reuse",
+        ),
     })
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
+    // a SendMessage's text is its message (470 T15), an Agent call's its prompt
+    let send = field(&event.input, "tool_name") == "SendMessage";
     let prompt = event
         .input
         .get("tool_input")
-        .map_or("", |t| field(t, "prompt"));
+        .map_or("", |t| field(t, if send { "message" } else { "prompt" }));
+    if send && !prompt.contains(builder_brief::MARKER) {
+        return Vec::new();
+    }
     // no read of any registry for a dispatch that names no pool tree's directory and no marker: a pool tree stands under the
     // resolver's `.clones/` today and `.worktrees/` in the develop branch layout (463 T015, FR-008: a prompt naming only
     // `.worktrees/` passed unread before it)
@@ -255,7 +304,13 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     }
     // every registry from the resolver's main checkout: the checkout's own (the new layout's) first, then each clone's (463 T004)
     let pool = builder_pool::pools(&session.main().join(layout::CLONES));
-    let said = verdict(&event.input, &pool);
+    let said = if send {
+        // the knob read from the session's own tree, as `make builder-brief` reads it from its tree
+        let reuse = tiers::builder_reuse_at(Path::new(field(&event.input, "cwd")));
+        resumed(&event.input, &pool, reuse)
+    } else {
+        verdict(&event.input, &pool)
+    };
     if let Said::Escaped(why) = &said {
         log::fire(
             "builder-brief",

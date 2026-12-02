@@ -72,6 +72,28 @@ expect_allow '' "Read $C/c and report: a builder's STOP POINT is its plan review
 expect_allow impl-drift "Fix it in $C/c."$'\n'"STOP POINT (fix): red-first."
 expect_allow '' "Fix it in $C/c."$'\n'"STOP POINT (fix): red-first."$'\n'"BUILDER_BRIEF_OK: a repair staged in the clone"
 expect_allow '' "Read the pre-warm log under $T and report its last line."$'\n'"BUILDER_BRIEF_OK: a reader of one log"
+# --- 470 T15: a brief sent by SendMessage to a builder that has reported - refused while builder-reuse is fresh (the default, no
+# record), held to its marker when warm; a message with no marker passes either way
+send() {  # send <message> -> sets RC and OUT
+  OUT=$(jq -nc '{cwd: $ARGS.positional[0], tool_name: "SendMessage", tool_input: {to: "a1", summary: "next", message: $ARGS.positional[1]}}' --args -- "$C/c" "$1" \
+    | "$HOOK" pretool 2>&1)
+  RC=$?
+}
+expect_send() {  # <rc> <message> [<words the refusal holds>]
+  send "$2"
+  if [ "$RC" -eq "$1" ] && grep -qF -- "${3:-}" <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected rc=$1 '${3:-}', got rc=$RC for SendMessage: $2"; fi
+}
+SENT="$M KIND=fix JOBS=1 TREE=$T"$'\n'"Work in $T only."
+expect_send 2 "$SENT" "builder-reuse is"$'\n'"fresh (make tiers)"
+expect_send 2 "$SENT" 'make builder-brief T=T334 F=451 KIND=fix printed it'
+expect_send 0 "What did the gate print?"
+expect_send 0 "$SENT"$'\n'"BUILDER_BRIEF_OK: the brief quoted back"
+mkdir -p "$C/c/dev"
+printf '{"builder-reuse": {"state": "warm", "why": "a suite case", "who": "t", "utc": ""}}\n' > "$C/c/dev/switches.json"
+expect_send 0 "$SENT"
+expect_send 2 "$M KIND=fix JOBS=1 TREE=/elsewhere/tree" 'not a pool tree'
+rm -f "$C/c/dev/switches.json"
+
 printf '{}' | "$HOOK" pretool >/dev/null 2>&1
 [ $? -eq 0 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }
 
