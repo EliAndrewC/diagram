@@ -18,8 +18,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 - [ ] T01 (463 T76) layout::common_dir (rust/guard/shared/src/layout.rs) leaves a dangling commondir un-normalized (<tree>/../g/nowhere where event_log_hooks::common_git_dir gives <clone>/g/nowhere, pinned by event_log_hooks/tests.rs the_edges_of_a_value_and_a_path); normalize it (canonicalize the gitdir before joining commondir), then common_git_dir delegates to it for a .git file (463 T007 measured)
       research: rendering
-- [ ] T02 (463 T83) scripts/container/setup-dev-env.sh has no test suite: its git-config section's main checkout, now read from l7r-gate.sh layout main-checkout with a fallback to its own tree (463 T069), runs untested in either shape; a seam to run that section alone (no apt, no sudo) and a case for each shape
-      research: rendering
 - [ ] T05 (463 T106) the claims-file guard (rust/guard/src/guards/claims_file_hooks.rs) fires on a mention: a make task-add whose quoted TITLE named the sheet's file and the word cp was refused (463 T102's builder, 2026-12-01), against the root CLAUDE.md's match invocations, not mentions; a red test of that command first, then read the sheet's path only outside a quoted argument
       research: rendering
 - [ ] T06 (463 T109) coverage left red by lane-72's fix-up r112 (d76da9541d): rust/gate/crates/task's git-not-starting and tree_git_dir-error paths (builder_done.rs 358-366, builder_done/rest.rs 73-75, builder_queue.rs 542-545, builder_tree.rs 351-355/408/564-566, builder_tree/credentials.rs 26, env.rs 77-82, pushed.rs 39, lib.rs 105/114, task_start.rs 230, task_withdraw.rs 149, tick/refusal.rs 147-148) need a seam, an injectable git program, to reach
