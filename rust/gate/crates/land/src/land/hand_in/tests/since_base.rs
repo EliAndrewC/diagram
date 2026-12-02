@@ -99,3 +99,26 @@ fn a_recorded_base_the_tree_does_not_descend_from_folds_nothing() {
     landed(&said);
     assert_eq!(done(&root), (head, "rust/held.rs".to_owned()));
 }
+
+#[test]
+fn a_build_half_at_staged_folds_nothing_its_base_its_own_head() {
+    use std::io::Write as _;
+    let (_dir, root, tree) = pool("hand-in-since-base-build-half");
+    let head = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    started_at(&root, &tree, &head);
+    let mut log = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(root.join(".git/builder-pool.log"))
+        .unwrap();
+    let brief = serde_json::json!({"event": "brief", "tree": tree, "detail": "9001 T01", "kind": "build-half"});
+    writeln!(log, "{brief}").unwrap();
+    // the commit is the build half's start, not folded: only the uncommitted work is the hand-in's
+    commit(&tree, "kept", &[("rust/kept.rs", "fn kept() {}\n")]);
+    let kept = git(&tree, &["rev-parse", "HEAD"]);
+    put(&tree, "rust/held.rs", "fn held() {}\n");
+    let said = handed(&tree, "staged", &clear);
+    landed(&said);
+    assert_eq!(done(&root), (kept, "rust/held.rs".to_owned()));
+}

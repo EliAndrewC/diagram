@@ -740,12 +740,12 @@ pub fn moot_change(common: &Path, change: Option<&str>, reason: Option<&str>, no
         );
     };
     let full = full.trim().to_owned();
-    let lane = l7r_shared::lane_log::lines_of(
+    let lane_lines = l7r_shared::lane_log::lines_of(
         &common
             .join(l7r_shared::lane_wake::DIR)
             .join(l7r_shared::lane_wake::FILE),
     );
-    if !l7r_shared::lane_log::ejected(&full, &lane) {
+    if !l7r_shared::lane_log::ejected(&full, &lane_lines) {
         return refuse(
             format!(
                 "repair-moot: {} is not ejected by the lane - nothing waits on it\n",
@@ -764,7 +764,7 @@ pub fn moot_change(common: &Path, change: Option<&str>, reason: Option<&str>, no
             1,
         );
     }
-    let repair = lane
+    let repair = lane_lines
         .iter()
         .rev()
         .find(|l| {

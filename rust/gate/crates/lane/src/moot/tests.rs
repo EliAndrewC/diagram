@@ -798,3 +798,15 @@ fn the_verb_routes_c_to_a_moot_by_change_of_a_held_change() {
     );
     assert_eq!(w.pool().last().unwrap()["repair"], "");
 }
+
+/// 470 T64: a moot by change whose pool log cannot be written refuses, naming the log, and writes nothing.
+#[test]
+fn a_moot_by_change_with_an_unwritable_log_refuses() {
+    use std::os::unix::fs::PermissionsExt;
+    let w = world("moot-change-unwritable", false);
+    let log = w.common.join(l7r_shared::builder_queue::LOG);
+    std::fs::set_permissions(&log, std::fs::Permissions::from_mode(0o444)).unwrap();
+    let r = super::moot_change(&w.common, Some(&w.change), Some(REASON), NOW);
+    assert_eq!((r.code, r.stdout.as_str()), (1, ""));
+    assert!(r.stderr.contains("builder-pool.log"), "{}", r.stderr);
+}
