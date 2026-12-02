@@ -182,3 +182,18 @@ fn own_rows_sum_a_batchs_cells_and_leave_a_landings_key_and_other_keys_alone() {
     assert!((rows[1].1.block - 2.0).abs() < 1e-6);
     assert!((union(vec![(5.0, 1.0), (0.0, 2.0), (1.0, 3.0), (4.0, 5.0)]) - 4.0).abs() < 1e-6);
 }
+
+#[test]
+fn a_run_no_line_is_tagged_for_and_a_line_of_another_tree_book_nothing() {
+    // 472 T26: the lines are indexed by tag once; a run whose tag no line carries is passed over, and a line carrying a run's tag
+    // from another tree is still not that run's
+    let runs = [
+        run("lane-21", 1, "10:00:00", "10:05:00"),
+        run("lane-22", 1, "11:00:00", "11:05:00"),
+    ];
+    let mut stray = phase("c-t269", "10:00:00", "10:04:00");
+    stray.insert(TAG.to_owned(), json!("lane-21 1"));
+    let mut l = Ledger::default();
+    book(&mut l, &[stray], &runs, &[], (t("09:00:00"), t("12:00:00")));
+    assert!(l.cells.is_empty());
+}

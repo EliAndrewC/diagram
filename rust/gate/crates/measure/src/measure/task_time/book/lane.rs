@@ -13,6 +13,7 @@
 //! another run of the same lane batch (a snapshot's `make done` first attempt writes no landing line; its re-runs do), else the lane
 //! batch's own key (`second tier: lane-21`), a row the second tier's table names apart.
 
+use std::collections::HashMap;
 use std::path::PathBuf;
 
 use serde_json::Value;
@@ -139,13 +140,21 @@ pub fn book(
     batches: &[Batch],
     (lo, hi): (f64, f64),
 ) {
+    // the tagged lines by their tag, read once (472 T26): a scan of every line for each run was 14.2 G of make task-time's 50.5 G
+    // instructions under callgrind on 2026-12-02 (472 T10), 52.5 M of its SipHash lookups
+    let mut tagged: HashMap<&str, Vec<&Event>> = HashMap::new();
+    for p in aside {
+        if let Some(t) = get(p, TAG).as_str() {
+            tagged.entry(t).or_default().push(p);
+        }
+    }
     for r in runs {
-        let id = r.id();
-        let spans: Vec<(f64, f64)> = aside
+        let Some(lines) = tagged.get(r.id().as_str()) else {
+            continue;
+        };
+        let spans: Vec<(f64, f64)> = lines
             .iter()
-            .filter(|p| {
-                get(p, TAG).as_str() == Some(id.as_str()) && r.tree == dir_name(&or_s(p, "clone"))
-            })
+            .filter(|p| r.tree == dir_name(&or_s(p, "clone")))
             .filter_map(|p| {
                 let at = |k: &str| get(p, k).as_str().and_then(|t| ts(t).ok());
                 Some((at("t0")?.max(lo), at("t1")?.min(hi)))

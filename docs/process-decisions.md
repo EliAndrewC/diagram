@@ -562,3 +562,16 @@ named at a handout made by hand (451 T408).
 trees idle more than 15%; or `POOL_IDLE_OK` written on more than 1 in 5 of the coordinating session's Stops of a day
 (`make guard-log GUARD=pool-idle` against the day's Stops) - the sign that the block is being answered and not acted on,
 which is what retired T88's. A decision that the primary session only orchestrates reopens where the rule lives, not the queue.
+
+### make task-time's lane booking reads its tagged lines once (adopted 2026-12-02, 472 T26)
+
+472 T10's callgrind profile of `make task-time` put 14.2 G of its 50.5 G instructions in one collect: `book::lane::book` scanned
+every line of the read-back for each lane run, twice a report (366 calls, 52.5 M SipHash lookups). Indexing the tagged lines by
+their tag once (`rust/gate/crates/measure/src/measure/task_time/book/lane.rs`) cut the whole run from 52,352,442,951 to
+38,061,343,508 instructions (-27.3%), `hash_one` from 12.20 G to 2.51 G and `gathered::booked` from 23.35 G to 8.94 G, with
+`lane::book` gone from the top 40 (`make callgrind CMD="measure task-time --root . --since 2026-11-27T02:00Z --until
+2026-11-27T05:00Z --back 6h"`, REF 20d3dbf69d then the change, back to back, 2026-12-02;
+dev/measurements/2026-12-02/callgrind-472-t26-task-time/). The two reports differ only in the pool's settled builder count (4,
+then 5), a live setting another session changed between the runs. The other levers T26's line named - a cheaper hasher (FxHash) on
+the events' maps - were not taken: with this scan gone, `hash_one` is 6.6% of the run, and the largest share left is the
+transcripts' reading (`read_subagents`, about 10.6 G). Reopens if a later profile shows the hashing back above a fifth of the run.

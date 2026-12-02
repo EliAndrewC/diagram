@@ -1,0 +1,14 @@
+==1730298== Callgrind, a call-graph generating cache profiler
+==1730298== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==1730298== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info
+==1730298== Command: /home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate measure task-time --root . --since 2026-11-27T02:00Z --until 2026-11-27T05:00Z --back 6h
+==1730298== 
+==1730298== For interactive control, run 'callgrind_control -h'.
+==1730298== brk segment overflow in thread #1: can't grow to 0x6b2f000
+==1730298== (see section Limitations in user manual)
+==1730298== NOTE: further instances of this message will not be shown
+==1730298== 
+==1730298== Events    : Ir
+==1730298== Collected : 52352442951
+==1730298== 
+==1730298== I   refs:      52,352,442,951

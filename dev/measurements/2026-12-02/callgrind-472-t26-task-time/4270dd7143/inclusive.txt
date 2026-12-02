@@ -1,0 +1,65 @@
+--------------------------------------------------------------------------------
+Profile data file '/diagram/.clones/diagram-backlog-t270/dev/measurements/2026-12-02/callgrind-472-t26-task-time/4270dd7143/callgrind.out' (creator: callgrind-3.26.0)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 8200561432
+Trigger: Program termination
+Profiled target:  /home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate measure task-time --root . --since 2026-11-27T02:00Z --until 2026-11-27T05:00Z --back 6h (PID 2143987, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                      
+--------------------------------------------------------------------------------
+38,061,343,508 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                       file:function
+--------------------------------------------------------------------------------
+38,061,343,508 (100.0%)  ???:0x00000000000232c0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+38,060,372,317 (100.0%)  ???:(below main) [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+38,060,372,305 (100.0%)  ./csu/../csu/libc-start.c:__libc_start_main@@GLIBC_2.34 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+38,060,372,121 (100.0%)  ./csu/../sysdeps/nptl/libc_start_call_main.h:(below main) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+38,060,372,066 (100.0%)  ???:main [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+38,060,372,057 (100.0%)  ???:std::rt::lang_start_internal [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+38,060,263,218 (100.0%)  ???:std::rt::lang_start::{{closure}} [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+38,060,263,215 (100.0%)  ???:std::sys::backtrace::__rust_begin_short_backtrace [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+38,060,263,213 (100.0%)  ???:l7r_gate::main [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+38,060,256,398 (100.0%)  ???:l7r_gate::cli_os [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+38,060,249,448 (100.0%)  ???:l7r_gate::cli [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+38,060,239,672 (100.0%)  ???:l7r_gate_measure::measure::cli [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+38,060,237,854 (100.0%)  ???:l7r_gate_measure::measure::task_time::cli [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+38,059,716,130 (100.0%)  ???:l7r_gate_measure::measure::task_time::run [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+27,225,575,244 (71.53%)  ???:l7r_gate_measure::measure::task_time::gathered::gather [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+12,087,416,703 (31.76%)  ???:<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+10,971,743,566 (28.83%)  ???:l7r_gate_measure::measure::where_time::columns::read_subagents [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+ 8,989,020,247 (23.62%)  ???:l7r_gate_measure::measure::task_time::load [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+ 8,938,008,483 (23.48%)  ???:l7r_gate_measure::measure::task_time::gathered::booked [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+ 8,806,130,044 (23.14%)  ???:l7r_gate_measure::measure::events::load_cut [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+ 8,087,594,562 (21.25%)  ???:l7r_gate_measure::measure::task_time::book::book [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+ 6,921,452,558 (18.18%)  ???:serde_json::de::from_str [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+ 4,729,145,899 (12.43%)  ???:memchr::memmem::searcher::searcher_kind_avx2 [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+ 4,670,846,665 (12.27%)  ???:memchr::arch::x86_64::avx2::packedpair::Finder::find_impl [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+ 4,469,551,697 (11.74%)  ???:l7r_gate_measure::measure::where_time::columns::marked::lines [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+ 4,402,938,176 (11.57%)  ???:l7r_gate_measure::measure::events::window::read [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+ 4,333,194,498 (11.38%)  ???:core::ops::function::impls::<impl core::ops::function::FnMut<A> for &mut F>::call_mut [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+ 4,095,830,509 (10.76%)  ???:<core::iter::adapters::map::Map<I,F> as core::iter::traits::iterator::Iterator>::try_fold [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+ 3,917,795,837 (10.29%)  ???:l7r_gate_measure::measure::task_time::book::tier::<impl l7r_gate_measure::measure::task_time::book::Ix>::tiered [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+ 3,742,990,278 ( 9.83%)  ???:l7r_gate_measure::measure::task_time::book::tier::Batch::listed [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+ 3,707,052,848 ( 9.74%)  ???:serde_json::value::de::<impl serde_core::de::Deserialize for serde_json::value::Value>::deserialize [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+ 3,688,724,589 ( 9.69%)  ???:<serde_json::value::de::<impl serde_core::de::Deserialize for serde_json::value::Value>::deserialize::ValueVisitor as serde_core::de::Visitor>::visit_map [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+ 3,478,660,318 ( 9.14%)  ???:<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_any [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+ 3,345,246,793 ( 8.79%)  ???:fancy_regex::vm::run [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+ 3,203,039,414 ( 8.42%)  ???:fancy_regex::Regex::captures_from_pos [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+ 2,899,025,752 ( 7.62%)  ???:l7r_gate_measure::measure::task_time::held::retask [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+ 2,828,179,869 ( 7.43%)  ???:<core::str::pattern::CharSearcher as core::str::pattern::Searcher>::next_match [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+ 2,826,478,303 ( 7.43%)  ./string/../sysdeps/x86_64/multiarch/memcmp-avx2-movbe.S:__memcmp_avx2_movbe [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 2,512,195,922 ( 6.60%)  ???:core::hash::BuildHasher::hash_one [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
+ 2,494,835,466 ( 6.55%)  ???:l7r_gate_measure::measure::where_time::columns::runs [/home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate]
