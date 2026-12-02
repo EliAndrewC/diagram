@@ -29,6 +29,9 @@ pub const STOPPED: &str = "builders: stopped, waiting to be resumed";
 pub const MONITOR: &str = "waiting: a monitor alone";
 /// A detached page session's phases and the research-pass agents.
 pub const PAGES: &str = "research and page sessions";
+/// A pool tree's pre-warm builds (451 T316, `rustc/prewarm.rs`), under the task that held the tree (471 T05): no call's compile, so
+/// booked minutes beside it as a page session's phases are, never blocking - nobody waits on a pre-warm.
+pub const PREWARM: &str = "builder pool: pre-warm builds";
 /// The record and pop-up checks' agents.
 pub const RECORD: &str = "record and pop-up checks: agents";
 /// A builder's time inside its span that no line of its accounts for.

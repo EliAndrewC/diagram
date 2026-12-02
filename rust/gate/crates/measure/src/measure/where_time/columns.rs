@@ -447,8 +447,8 @@ pub fn category(p: &Event) -> Option<&'static str> {
         ("record", _) | ("page-session", "write") => "docs",
         ("page-session", _) => "review",
         // A POOL TREE'S PRE-WARM IS NO CALL'S COMPILE (feature 451 T316, `rustc/prewarm.rs`): its step is `prewarm`, never `build`, so
-        // a pre-warm whose span falls inside a builder's own call is not booked to that call. Its seconds are the `Phase` lines' own
-        // until a category shows them (T317).
+        // a pre-warm whose span falls inside a builder's own call is not booked to that call. `make task-time` books its seconds to a
+        // category of their own under the tree's holder (471 T05, `task_time::book::window::span_minutes`).
         _ => return None,
     })
 }

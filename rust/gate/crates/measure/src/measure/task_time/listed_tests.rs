@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use super::super::super::where_time::columns::ran::{Kind, Ran};
 use super::super::super::where_time::columns::Runs;
-use super::super::book::{book, World};
+use super::super::book::{book, World, PREWARM};
 use super::listing;
 
 fn ran(kind: Kind, step: &str, (t0, t1): (f64, f64), task: &str) -> Ran {
@@ -70,4 +70,43 @@ fn a_tasks_counted_lines_are_listed_by_start() {
     let mut none = String::new();
     listing(&mut none, &l, &("451-x".to_owned(), "T2".to_owned()));
     assert_eq!(none, "");
+}
+
+/// 471 T05: a pool tree's pre-warm seconds are a category of their own under the task that held the tree (its line's task, which
+/// `held::retask` set from the pool's log), clipped to the window, as a page session's phases are - minutes, never blocking.
+#[test]
+fn a_pre_warm_is_booked_minutes_under_its_holder() {
+    let runs = Runs {
+        prewarm: vec![
+            ran(Kind::Compile, "prewarm", (5.0, 7.5), "T1"),
+            ran(Kind::Compile, "prewarm", (8.0, 30.0), "T1"),
+            ran(Kind::Compile, "prewarm", (2.0, 4.0), "T2"),
+            ran(Kind::Compile, "prewarm", (40.0, 50.0), "T3"),
+        ],
+        ..Runs::default()
+    };
+    let world = World {
+        stream: &[],
+        runs: &runs,
+        commands: &HashMap::new(),
+        agents: &[],
+        pages: &[],
+        window: (3.0, 20.0),
+        batches: &[],
+        carried: &HashMap::new(),
+        lanes: &[],
+    };
+    let l = book(&world).unwrap();
+    let cell = |task: &str| {
+        let key = (
+            ("451-x".to_owned(), task.to_owned()),
+            PREWARM.to_owned(),
+            String::new(),
+        );
+        l.cells.get(&key).map(|c| (c.min, c.block, c.fg))
+    };
+    // T1: 2.5 s and 12 s of its second clipped at 20; T2: 1 s inside the window; T3: none, after it
+    assert_eq!(cell("T1"), Some((14.5, 0.0, 0.0)));
+    assert_eq!(cell("T2"), Some((1.0, 0.0, 0.0)));
+    assert_eq!(cell("T3"), None);
 }

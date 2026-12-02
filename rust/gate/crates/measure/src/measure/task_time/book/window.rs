@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use super::{review_cat, Cell, Ix, Key, Ledger, What, World, PAGES};
+use super::{review_cat, Cell, Ix, Key, Ledger, What, World, PAGES, PREWARM};
 
 /// The window's seconds by how many actors worked at once: a main session in its own turn or run (never a wait, the GM's or idle),
 /// an agent inside one of its spans, a page session in one of its phases.
@@ -50,7 +50,12 @@ pub(super) fn at_once(w: &World, ix: &Ix, order: &[String], paged: &HashSet<Stri
     out
 }
 
-/// The minutes of every review agent's span and every page-session phase, clipped to the window.
+/// The minutes of every review agent's span, every page-session phase and every pool tree's pre-warm build, clipped to the window.
+///
+/// A PRE-WARM'S SECONDS ARE A CATEGORY OF THEIR OWN (471 T05): its `Phase` lines (step `prewarm`, 451 T316) are no call's compile
+/// (`columns::category`), so until this they were counted (`ran`) and booked nowhere - readable only from the raw event log. Each
+/// is booked here as a page session's phase is: minutes under its line's task, which `held::retask` set to the holder of the tree from
+/// the pool's log, never blocking - nobody waits on a pre-warm.
 pub(super) fn span_minutes(w: &World, ix: &Ix, l: &mut Ledger) {
     let (lo, hi) = w.window;
     for (i, a) in w.agents.iter().enumerate() {
@@ -78,6 +83,17 @@ pub(super) fn span_minutes(w: &World, ix: &Ix, l: &mut Ledger) {
             "",
             Cell {
                 min: (p.t1.min(hi) - p.t0.max(lo)).max(0.0),
+                ..Cell::default()
+            },
+        );
+    }
+    for p in w.runs.prewarm.iter().filter(|p| p.t1 > lo && p.t0 < hi) {
+        l.add(
+            &p.key,
+            PREWARM,
+            "",
+            Cell {
+                min: p.t1.min(hi) - p.t0.max(lo),
                 ..Cell::default()
             },
         );
