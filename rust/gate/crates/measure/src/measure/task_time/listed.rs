@@ -16,6 +16,7 @@ fn counted(r: &Ran) -> String {
         Kind::UnitTest => "unit-test run".to_owned(),
         Kind::Coverage => "coverage run".to_owned(),
         Kind::Compile if r.worked() => "compile".to_owned(),
+        Kind::Compile if r.said.is_some() => "compile, nothing compiled (cargo's count)".to_owned(),
         Kind::Compile => format!("compile, under {} s", fixed(NOOP_BELOW_S, 1)),
     }
 }

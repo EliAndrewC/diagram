@@ -48,6 +48,13 @@ fn a_tasks_counted_lines_are_listed_by_start() {
     assert_eq!(booked.len(), 1);
     booked.push(ran(Kind::Coverage, "cover-run", (2.0, 3.0), "T1"));
     booked.push(ran(Kind::UnitTest, "test", (1.0, 2.0), "T1"));
+    // cargo's word stands over the span (471 T12): a slow build that compiled nothing, a fast one that compiled
+    let said = |t0: f64, t1: f64, n: bool| Ran {
+        said: Some(n),
+        ..ran(Kind::Compile, "build", (t0, t1), "T1")
+    };
+    booked.push(said(6.0, 15.0, false));
+    booked.push(said(7.0, 7.2, true));
     let mut out = String::new();
     listing(&mut out, &l, &key);
     let rows: Vec<&str> = out.lines().filter(|r| r.starts_with("| 01-01")).collect();
@@ -55,6 +62,8 @@ fn a_tasks_counted_lines_are_listed_by_start() {
         "| 01-01T00:00:01 | pool-a | builder-checks | test | rust/guard | 1.0 | unit-test run |",
         "| 01-01T00:00:02 | pool-a | builder-checks | cover-run | rust/guard | 1.0 | coverage run |",
         "| 01-01T00:00:05 | pool-a | builder-checks | prewarm | rust/guard | 0.5 | compile, under 1.0 s |",
+        "| 01-01T00:00:06 | pool-a | builder-checks | build | rust/guard | 9.0 | compile, nothing compiled (cargo's count) |",
+        "| 01-01T00:00:07 | pool-a | builder-checks | build | rust/guard | 0.2 | compile |",
     ];
     assert_eq!(rows, want);
     // a task with none lists nothing

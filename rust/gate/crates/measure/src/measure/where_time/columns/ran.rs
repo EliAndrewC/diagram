@@ -13,15 +13,17 @@
 //! no other line: a `make quick` or preflight line holds the test lines of its own cargo calls, so counting it too counted twice.
 //! The MINUTES are untouched: a lint's and a pre-warm's seconds stay where they were booked (T316: a pre-warm is no call's compile).
 //!
-//! WHICH COMPILED SOMETHING. A `Phase` line says nothing of what cargo did, so a cargo call that found every crate fresh (a no-op
-//! check) is told by its span alone: one under [`NOOP_BELOW_S`] is counted a compile and not one that did work. Why that line: a
+//! WHICH COMPILED SOMETHING. Since 451 T528 a `build`, `cover-build`, `lint` or `prewarm` line carries cargo's own count of the
+//! crates it built (`compiled`), and that word is taken first ([`Ran::worked`]; the report's cell reads `N that compiled`, 471 T12).
+//! A line without it (one written before T528) is told by its span alone: one under [`NOOP_BELOW_S`] is counted a compile and not
+//! one that did work. Why that line: a
 //! crate's no-op floor in the 451 log is 0.03 to 0.15 s for `build`, `cover-build` and `lint` (each crate's fastest line), and 0.5 s
 //! for `prewarm`, whose span is polled in 0.5 s steps; a single crate's real rebuild is past 1 s (the p10 of `rust/guard/shared`'s
 //! builds 1.51 s, of `rust/gate/crates/measure`'s 1.27 s), observed 2026-11-27, method: each (step, crates) pair's fastest, p10 and
 //! median span over the 451 log's lines, pairs with 10 or more lines. A GUESS knob (`dev/audits/compile-noop-threshold.md`): a
 //! cargo call that rebuilt one tiny crate in under a second is miscounted a no-op. The exact answer is the writer's: `kept.rs`'s
 //! builds already read cargo's `--message-format=json`, whose `compiler-artifact` messages carry `fresh`, and a lint's clippy output
-//! names each `Checking` crate - filed as its own task, the field this reader takes first where a line carries it.
+//! names each `Checking` crate - built by 451 T528 as the `compiled` field above.
 
 use std::collections::HashMap;
 

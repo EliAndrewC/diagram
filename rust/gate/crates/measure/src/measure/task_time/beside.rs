@@ -183,13 +183,13 @@ fn runs_each((n, secs): (usize, f64)) -> String {
     format!("{n}{}", each(n, secs))
 }
 
-/// A task's compiles: how many, how many did work, the minutes each (451 T522).
+/// A task's compiles: how many, how many compiled (cargo's word, else the span: [`ran::Ran::worked`]), the minutes each (451 T522,
+/// 471 T12).
 fn compiles(c: &Counts) -> String {
     format!(
-        "{} ({} of {} s or more){}",
+        "{} ({} that compiled){}",
         c.compile.0,
         c.worked,
-        super::super::events::fixed(ran::NOOP_BELOW_S, 1),
         each(c.compile.0, c.compile.1)
     )
 }
@@ -282,8 +282,9 @@ pub const SOURCES: &str = "Sources: LINES from git, each commit whose subject na
      and COMPILES are the `Phase` lines its runs held, tied as its minutes are, and its pool tree's pre-warm builds by their own task \
      (451 T522, each listed under the task's tables): a unit-test run a `test` line, a coverage run a `cover-run` line, a compile \
      every compiler invocation - a `build` or `cover-build` line (written only where the binary's key moved, so a kept result is \
-     none), each `lint` pass and each `prewarm` - and one that ran 1.0 s or more counted as having done work, a shorter one likely \
-     cargo finding every crate fresh (a GUESS from its span: the line does not say); a `make quick` or preflight line, which holds \
+     none), each `lint` pass and each `prewarm` - and one counted as having compiled by cargo's own count where its line carries one \
+     (`compiled`, a count of crates built, since 451 T528: a `build`, `cover-build`, `lint` or `prewarm` line), else where it ran 1.0 s \
+     or more, a shorter one likely cargo finding every crate fresh (a GUESS from its span); a `make quick` or preflight line, which holds \
      its own cargo calls' lines, is counted in none. A pool tree's line goes only to a run of its holder's tasks. MAKE RUNS are its `make` targets' runs. TURNS \
      are model calls, each message id once: a builder's and a review agent's from its transcript over the read-back (the agent under \
      the task its lines name), the main session's from its transcript, each call booked to the first task its own tool calls name \
@@ -500,7 +501,7 @@ pub fn line(whole: &Ledger, key: &Key, cats: &[(String, Cell)], x: &Extra) -> St
     let inline = x.sizes.get(key).map_or(0, |s| s.inline);
     format!(
         "Beside its minutes (451 T512){}: `tests` {} min, `compile` {} min; its counted lines (451 T522, listed under its tables): {} \
-         unit-test runs{}, {} coverage runs{}, {} compiles ({} of {} s or more){} - {} builds, {} coverage builds, {} lint passes, {} pre-warm builds; {} make \
+         unit-test runs{}, {} coverage runs{}, {} compiles ({} that compiled){} - {} builds, {} coverage builds, {} lint passes, {} pre-warm builds; {} make \
          runs (each target's in the runs column below, with its minutes per run); {} commits: test {}, non-test {}, prose {}, \
          {inline} of its non-test `.rs` files holding an inline test block; turns: builders {}, review agents {}, session {}; tokens: \
          output {}, fresh input {}, cache read {}, cache write {}; by actor (builders / review agents / session) {}.\n",
@@ -513,7 +514,6 @@ pub fn line(whole: &Ledger, key: &Key, cats: &[(String, Cell)], x: &Extra) -> St
         each(n.cover.0, n.cover.1),
         n.compile.0,
         n.worked,
-        super::super::events::fixed(ran::NOOP_BELOW_S, 1),
         each(n.compile.0, n.compile.1),
         step("build"),
         step("cover-build"),
