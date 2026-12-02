@@ -44,3 +44,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T20 [measurement] why a pre-warm's cargo test/lint of rust/guard sat 5h36m in one build on 2026-12-01 (diagram-backlog-t270, its slot-tell at 17:24:46Z, no prewarm Phase line after; its pre-warm before at 17:24:43Z rust/gate/crates/core exited 101): T18 bounds and kills such a build at L7R_PREWARM_HUNG (rust/gate/crates/rustc/src/rustc/prewarm.rs) but the cause - a lock wait, a rustc hang - was never read; on the next hung kill, read its /proc (wchan, children, cargo's lock files) before the kill
       research: rendering
+- [ ] T24 [bugfix] make builder-brief's scratch prefix names the task alone ('Prefix scratch files t01-'), so two features' same-numbered tasks share scratch files: 471 T01 and 473 T01, briefed side by side on 2026-12-02, wrote into the same t01-*.log (473 T01's builder) - the prefix carries the feature (471-t01-), as a repair's brief already does (464-t169-)
+      research: rendering
