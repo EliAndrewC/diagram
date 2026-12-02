@@ -1,0 +1,21 @@
+window 2026-11-25T21:19:00Z to 2026-11-26T21:19:00Z
+  2026-11-26T16:12:57.287Z    3.03s wide    diagram-backlog-t269         make=rust-test       task=T285   sid=c6fd72d1 log=451-time-retro-and-efficiency.jsonl
+  2026-11-26T16:13:06.075Z    3.02s wide    diagram-backlog-t269         make=rust-test       task=T285   sid=c6fd72d1 log=451-time-retro-and-efficiency.jsonl
+  2026-11-26T19:10:18.091Z   20.29s wide    diagram-backlog-t269         make=builder-checks  task=T285   sid=c6fd72d1 log=451-time-retro-and-efficiency.jsonl
+  2026-11-26T19:13:23.582Z    8.71s wide    diagram-backlog-t270         make=builder-checks  task=T292   sid=c6fd72d1 log=451-time-retro-and-efficiency.jsonl
+  2026-11-26T19:15:05.569Z   39.28s wide    diagram-backlog-t270         make=rust-test       task=T292   sid=c6fd72d1 log=451-time-retro-and-efficiency.jsonl
+  2026-11-26T19:15:44.882Z   25.17s wide    diagram-backlog-land         make=land            task=T256   sid=c6fd72d1 log=451-time-retro-and-efficiency.jsonl
+  2026-11-26T20:45:18.629Z   57.31s wide    diagram-backlog-t269         make=rust-test       task=T285   sid=c6fd72d1 log=451-time-retro-and-efficiency.jsonl
+  2026-11-26T20:46:16.181Z    2.52s wide    diagram-backlog-b1           make=builder-checks  task=T256   sid=c6fd72d1 log=451-time-retro-and-efficiency.jsonl
+  2026-11-26T20:46:20.546Z   18.25s wide    diagram-backlog-t269         make=rust-test       task=T285   sid=c6fd72d1 log=451-time-retro-and-efficiency.jsonl
+  2026-11-26T20:46:41.877Z    0.51s wide    diagram-backlog-b1           make=builder-checks  task=T256   sid=c6fd72d1 log=451-time-retro-and-efficiency.jsonl
+  2026-11-26T20:46:46.852Z    2.52s wide    diagram-backlog-t269         make=rust-test       task=T285   sid=c6fd72d1 log=451-time-retro-and-efficiency.jsonl
+  2026-11-26T20:46:55.382Z   34.94s wide    diagram-backlog-t269         make=rust-test       task=T285   sid=c6fd72d1 log=451-time-retro-and-efficiency.jsonl
+  2026-11-26T20:50:08.481Z    5.57s wide    diagram-backlog-b1           make=rust-test       task=T256   sid=c6fd72d1 log=451-time-retro-and-efficiency.jsonl
+slot-wait lines 13, 221.1 s (3.69 min)
+  wide: 13 lines, 221.1 s (3.69 min)
+  lane: 0 lines, 0.0 s (0.00 min)
+  scratch: 0 lines, 0.0 s (0.00 min)
+  no task field: 0 lines, 0.0 s
+slot-tell by code: {}
+slot-small by code: {} lane wait spans 0.00 s

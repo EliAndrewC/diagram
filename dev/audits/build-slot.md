@@ -176,10 +176,37 @@ GiB anonymous (the falsifier above), answered by a job limit on a pass told wide
 **Owed:** `make task-time`'s `waiting on a build slot` minutes and the wide-held minutes by step over a window like 461 T249's,
 with lint's lane waits (the `slot-small` lines inside `lint` lines) beside the 257 wide waits lint owned there.
 
-**Owed, 451 T380:** `make task-time`'s `waiting on a build slot` minutes over the first 24 h with the lane live, against
-the 1.0 minutes (0.7 blocking) of the 24 h to 2026-11-26 21:19 UTC, with the day's `slot-tell` and `slot-small` counts; and
-why that minute is under the sum of the day's twelve `slot-wait` lines. Also not measured: two compiling small builds of two
-trees queued on the lane (one tree's two runs take turns on the run lock first; `lane-results.md`).
+**The lane's first day, read (451 T380 as 472 T03, 2026-12-01).** Read-only from the clone's event logs (every feature's, a
+line in two logs counted once) by `python3 -I dev/measurements/2026-12-01/slot-lane-day/day.py <since> <until> -v` (its output
+`before.txt` and `after.txt` beside it), and `make task-time SINCE= UNTIL=` at develop 839d9f42bc. The day after is the 24 h from
+451 T347's landing, 2026-11-26T23:30:25Z.
+
+| | 24 h to 2026-11-26 21:19Z | 24 h from 2026-11-26 23:30:25Z |
+|---|---|---|
+| tasks landed | 45 | 189 |
+| `slot-wait` lines, wide | 13, 221.1 s (12 in pool trees, 195.9 s; one a landing's, 25.2 s) | 85, 888.1 s |
+| `slot-wait` lines, the lane's (a `slot-small` line of the same tree and start follows) | 0 | 38, 379.8 s (`rust-test` 191.9, `builder-checks` 186.9, `land` 1.0) |
+| `slot-wait` lines, scratch (451 T355's holds, booked to no category) | 0 | 4, 221.9 s |
+| `make task-time`, waiting on a build slot, minutes (blocking) | tasks' 3.3 (0.8) + landings' 0.4 (0.0) = 3.7 | tasks' 15.9 (0.3) + landings' 5.2 (3.5) = 21.1 |
+| `slot-tell`, code 0 (told alone) / code 1 (wide) | none (the lane not yet built) | 2,386 / 6,914 |
+| `slot-small`, code 0 / 1 (ran without) / 2 (overflow to a free wide slot, 451 T425) | none | 1,938 / 0 / 172 |
+
+**Why the 1.0 minutes was under the day's waits: no reader drops one now.** Today's `make task-time` books every real wait: both
+days' categories sum to their lines' seconds (3.7 min = 221.1 s; 21.1 min = 888.1 + 379.8 s), the scratch ones in its footnote. The
+1.0 was the tool as it stood at 2026-11-26 21:19Z (29d115e5fd, rebuilt from `git archive` and run on the same window: 1.0 (0.7) in
+its landed tasks' table, the second tier 0.4, the rest of the window 0.1 - 1.5 of 3.7 min). What it left out, about 133 s, were
+the waits of pool trees whose `Phase` lines named the tree's LAST `task-start` row instead of the task that held it: t269's five
+lines tagged T285 at 19:10Z (20.3 s, the tree held by T316) and 20:45-20:47Z (113.0 s, T315's four, the 112.9 s of the task line),
+after T285 had landed at 15:40Z, so they fell outside every span of the task they named. Fixed before this reading by 451 T332/T344
+(e8e9ab809a: the writer names the holder from the pool's registry) and 451 T391 (023f3639ef: the readers book a pool tree's lines
+by the pool's log); 451 T426 (274e0b0945) added the runs table's column. Nothing is owed in `where_time/columns.rs`.
+
+**The width's threshold FIRED.** The lane's waits, 379.8 s, passed the before-day's 221.1 s (195.9 s in the twelve pool-tree lines):
+the frontmatter's threshold reopens the width. The day is not like for like (189 tasks landed against 45: per task, 2.0 s of lane
+wait against 4.9 s of wide wait before), and since then every lint pass takes the lane (461 T258) and an overflow sends a build to a
+free wide slot (451 T425). Filed as 472 T15: read a current window per task and rule the width against the memory budget above,
+a measurement first. Still not measured: two compiling small builds of two trees queued on the lane (one tree's two runs take
+turns on the run lock first; `lane-results.md`).
 
 Weighed and not taken: no slot at all for the class (no ceiling on a wrong telling); cargo's `--unit-graph` or build plan
 (unstable flags the pinned toolchain refuses); reading cargo's fingerprints (an internal format); the verdict key itself (one
