@@ -109,3 +109,5 @@ Written 2026-12-02 (UTC), once step 5 landed (step 6's precondition): the plan's
       research: rendering
 - [ ] T122 [blocking] before T116: writing a coordinator entry into /diagram/.git/builder-pool.json switches l7r_shared::layout::Layout::from_common(/diagram/.git) to Shape::Layout at once, so tools run in /diagram (render-sync, sync-with-main's mirror step) would resolve the new layout before step 8 - T116's line calls the registry entry one 'no tool reads yet'; write it at the cutover (T118), or under a key the resolver does not read until then (463 T115's builder, 2026-12-02)
       research: rendering
+- [ ] T123 rustc warning 'value assigned to kept is never read' at rust/gate/crates/land/src/land/carry/apply.rs:140: the Vec::new() is overwritten on both arms of the if; declare kept by the if expression - a lint red waiting for the correctness tier (seen on develop 788d61dd40 by 463 T115's build half)
+      research: rendering

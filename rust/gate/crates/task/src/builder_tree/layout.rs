@@ -1,0 +1,479 @@
+//! `l7r-gate builder-tree layout check [<step>]` (`make layout-check [STEP=]`; feature 463 T115, step 6's unit M1a, plan D6): THE
+//! MIGRATION'S CHECK, which WRITES NOTHING. For the next step it prints every precondition with its state and, where it does not
+//! stand, its fix; every action `make layout-move STEP=<step>` would take; and FR-007's four places as they stand (the lane's log,
+//! the pool's trees, the build caches keyed by a tree's name, the hand-ins in flight - migration.md's "The inventory"). Exit 0
+//! where every precondition stands ("clean", step 7's precondition reads it so), 1 where one does not, 2 for a word it does not
+//! take.
+//!
+//! Built here for `trees` (step 7, unit V1): the trees `.worktrees/{coordinator,b1..b6,check,land,review,pages}` off the main
+//! checkout the resolver names (`l7r_shared::layout`, `/diagram` from the clone), detached at the checkout's `origin/main`. Its
+//! preconditions, step 7's in the task line: S1's `.gitignore` line on `main`; H3's sweep rule on `main` (463 T013 ticked there -
+//! the drafter's evidence, the box the process ticks at a landing, not a reading of the sweep's code); the record's line for each
+//! tree's expected cold builds and disk (D4) on `main`'s `migration.md` - read as a line naming `.worktrees/<role>` with the word
+//! `cold`, a form this check fixes and its fix states; and nothing but the layout's own trees standing at those paths, so the move
+//! makes each at a free path or leaves one it made before. Everything is read from `origin/main` of the main checkout, where step
+//! 7's trees start. The cutover's and the park's lists are T118's and T120's: `cutover` and `park` are refused naming them.
+//!
+//! [`grounds`] and [`actions`] are the move's own reading (T116): its refusal is the grounds that do not stand, in this form.
+
+use std::fmt::Write as _;
+use std::path::{Path, PathBuf};
+
+use l7r_gate_core::Reply;
+use l7r_shared::builder_pool;
+use l7r_shared::layout::WORKTREES;
+
+use super::{refused, Env, Pool};
+use crate::{git_out, reply};
+
+/// The feature whose migration this is: its record and its task boxes, read on `origin/main`.
+pub(crate) const FEATURE_DIR: &str = "specs/463-develop-branch-layout";
+/// The trees step 7 makes, by role (the task line of 463 T116, step 7's unit V1 job (1)).
+pub(crate) const ROLES: &[&str] = &[
+    "coordinator",
+    "b1",
+    "b2",
+    "b3",
+    "b4",
+    "b5",
+    "b6",
+    "check",
+    "land",
+    "review",
+    "pages",
+];
+/// Where the trees start and the preconditions are read: the main checkout's remote-tracking `main`.
+const MAIN: &str = "origin/main";
+/// Unit H3's task, the sweep keeping the trees the checkout's registry names.
+const H3: &str = "T013";
+const USAGE: &str = "builder-tree: usage: l7r-gate builder-tree layout check [trees|cutover|park] (make layout-check [STEP=<step>]) - STEP is trees, cutover or park (463 D6)\n";
+
+/// The migration's steps this command knows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Step {
+    /// Step 7: the new trees made, additive.
+    Trees,
+}
+
+impl Step {
+    /// The step a word names; the refusal's text where it names none built, or none at all. No word is the next step: `trees`
+    /// until T118 adds the cutover's list.
+    pub(crate) fn of(word: &str) -> Result<Self, String> {
+        match word {
+            "" | "trees" => Ok(Step::Trees),
+            "cutover" => Err("builder-tree: refused - layout STEP=cutover is not built yet: 463 T118 adds the cutover's list (D7)\n".to_owned()),
+            "park" => Err("builder-tree: refused - layout STEP=park is not built yet: 463 T120 adds the park's list\n".to_owned()),
+            _ => Err(USAGE.to_owned()),
+        }
+    }
+}
+
+/// A precondition: what it is (or, standing, what was found) and, where it does not stand, its fix.
+pub(crate) struct Ground {
+    pub(crate) said: String,
+    pub(crate) fix: Option<String>,
+}
+
+impl Ground {
+    fn ok(said: String) -> Self {
+        Self { said, fix: None }
+    }
+    fn not(said: String, fix: String) -> Self {
+        Self {
+            said,
+            fix: Some(fix),
+        }
+    }
+}
+
+/// What a step reads: the main checkout the trees are made off, the clone's common directory, the build caches' root.
+pub(crate) struct World {
+    pub(crate) checkout: PathBuf,
+    pub(crate) common: PathBuf,
+    pub(crate) cache: PathBuf,
+}
+
+impl World {
+    pub(crate) fn of(p: &Pool, env: &Env) -> Self {
+        Self {
+            checkout: p.layout.main_checkout(),
+            common: p.common.clone(),
+            cache: env.cache.clone(),
+        }
+    }
+
+    /// Where the tree of `role` is made in the new layout: `<checkout>/.worktrees/<role>`.
+    pub(crate) fn tree(&self, role: &str) -> PathBuf {
+        self.checkout.join(WORKTREES).join(role)
+    }
+
+    /// `git -C <checkout> <args>`'s stdout where it exited 0.
+    fn git(&self, args: &[&str]) -> Option<String> {
+        git_in(&self.checkout, args)
+    }
+
+    /// A file's text at `origin/main` of the checkout; None where it is not there.
+    fn on_main(&self, path: &str) -> Option<String> {
+        self.git(&["show", &format!("{MAIN}:{path}")])
+    }
+
+    /// The checkout's worktrees, each path canonical.
+    fn worktrees(&self) -> Vec<PathBuf> {
+        self.git(&["worktree", "list", "--porcelain"])
+            .unwrap_or_default()
+            .lines()
+            .filter_map(|l| l.strip_prefix("worktree "))
+            .map(|p| canonical(Path::new(p)))
+            .collect()
+    }
+
+    /// The tree of `role` stands as a worktree of the checkout.
+    fn made(&self, role: &str, trees: &[PathBuf]) -> bool {
+        let at = self.tree(role);
+        at.exists() && trees.contains(&canonical(&at))
+    }
+}
+
+fn git_in(dir: &Path, args: &[&str]) -> Option<String> {
+    let out = git_out(dir, args).ok()?;
+    out.status
+        .success()
+        .then(|| String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+fn canonical(p: &Path) -> PathBuf {
+    p.canonicalize().unwrap_or_else(|_| p.to_path_buf())
+}
+
+/// `sha`'s first ten characters.
+fn short(sha: &str) -> &str {
+    sha.get(..10).unwrap_or(sha)
+}
+
+/// EVERY PRECONDITION of `step` with its state, in order.
+pub(crate) fn grounds(step: Step, w: &World) -> Vec<Ground> {
+    match step {
+        Step::Trees => trees_grounds(w),
+    }
+}
+
+fn trees_grounds(w: &World) -> Vec<Ground> {
+    let mut out = Vec::new();
+    let main = w.git(&["rev-parse", "--verify", "-q", &format!("{MAIN}^{{commit}}")]);
+    match &main {
+        Some(sha) => out.push(Ground::ok(format!(
+            "{MAIN} of {} is {}",
+            w.checkout.display(),
+            short(sha.trim())
+        ))),
+        None => out.push(Ground::not(
+            format!("{MAIN} names no commit in {}", w.checkout.display()),
+            format!(
+                "git -C {} fetch origin (scripts/sync-with-main.sh sync-in mirrors it)",
+                w.checkout.display()
+            ),
+        )),
+    }
+    let ignored = w.on_main(".gitignore").is_some_and(|t| {
+        t.lines().any(|l| {
+            matches!(
+                l.trim(),
+                ".worktrees/" | "/.worktrees/" | ".worktrees" | "/.worktrees"
+            )
+        })
+    });
+    out.push(if ignored {
+        Ground::ok(format!(
+            "{MAIN}'s .gitignore ignores `.worktrees/` (463 T069, unit S1)"
+        ))
+    } else {
+        Ground::not(
+            format!("{MAIN}'s .gitignore has no `.worktrees/` line"),
+            "463 T069 (unit S1) adds it beside the `.clones/` line - land it on main, then fetch"
+                .to_owned(),
+        )
+    });
+    let tick = format!("- [x] {H3} ");
+    let ticked = ["tasks-done.md", "tasks.md"].iter().any(|f| {
+        w.on_main(&format!("{FEATURE_DIR}/{f}"))
+            .is_some_and(|t| t.lines().any(|l| l.starts_with(&tick)))
+    });
+    out.push(if ticked {
+        Ground::ok(format!("463 {H3} (unit H3, the sweep's rule) is ticked on {MAIN}"))
+    } else {
+        Ground::not(
+            format!("463 {H3} (unit H3, the sweep keeping the trees the checkout's registry names) is not ticked on {MAIN}"),
+            "it lands on main first, so the sweep takes no warm cache of step 7's trees before step 8".to_owned(),
+        )
+    });
+    let record = w
+        .on_main(&format!("{FEATURE_DIR}/migration.md"))
+        .unwrap_or_default();
+    let missing: Vec<&str> = ROLES
+        .iter()
+        .copied()
+        .filter(|r| !record.lines().any(|l| names(l, r) && l.contains("cold")))
+        .collect();
+    out.push(if missing.is_empty() {
+        Ground::ok(format!("the migration record on {MAIN} states every tree's expected cold builds and disk (D4)"))
+    } else {
+        Ground::not(
+            format!("the migration record on {MAIN} states no expected cold builds and disk (D4) for {} of the {} trees", missing.len(), ROLES.len()),
+            format!("add to {FEATURE_DIR}/migration.md, on main, a line a tree naming `.worktrees/<role>` with its expected cold builds' minutes and its cache's disk (the word `cold` on it) - missing: {}", missing.join(", ")),
+        )
+    });
+    let trees = w.worktrees();
+    let strangers: Vec<PathBuf> = ROLES
+        .iter()
+        .map(|r| w.tree(r))
+        .filter(|t| t.exists() && !trees.contains(&canonical(t)))
+        .collect();
+    if strangers.is_empty() {
+        out.push(Ground::ok(format!(
+            "nothing but the layout's own trees stands under {}",
+            w.checkout.join(WORKTREES).display()
+        )));
+    }
+    for t in strangers {
+        out.push(Ground::not(
+            format!(
+                "{} stands and is no worktree of {}",
+                t.display(),
+                w.checkout.display()
+            ),
+            "move it aside - the step makes its trees only at free paths".to_owned(),
+        ));
+    }
+    out
+}
+
+/// `line` names `.worktrees/<role>`, the role's name ending there.
+fn names(line: &str, role: &str) -> bool {
+    let key = format!("{WORKTREES}/{role}");
+    line.match_indices(&key).any(|(i, _)| {
+        !line[i + key.len()..]
+            .chars()
+            .next()
+            .is_some_and(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+    })
+}
+
+/// EVERY ACTION `make layout-move STEP=<step>` would take, in order.
+pub(crate) fn actions(step: Step, w: &World) -> Vec<String> {
+    match step {
+        Step::Trees => trees_actions(w),
+    }
+}
+
+fn trees_actions(w: &World) -> Vec<String> {
+    let main = w
+        .git(&["rev-parse", "--short=10", MAIN])
+        .map_or_else(|| "no commit".to_owned(), |s| s.trim().to_owned());
+    let trees = w.worktrees();
+    let mut out: Vec<String> = ROLES
+        .iter()
+        .map(|r| {
+            let at = w.tree(r);
+            if w.made(r, &trees) {
+                format!("{} stands already - left as it is", at.display())
+            } else {
+                format!(
+                    "make {}: git -C {} worktree add --detach {} {MAIN} ({main}); its build cache {} cold until step 7 warms it",
+                    at.display(),
+                    w.checkout.display(),
+                    at.display(),
+                    w.cache.join(r).display()
+                )
+            }
+        })
+        .collect();
+    out.push(format!(
+        "name the trees in {}, the checkout's registry",
+        w.checkout.join(".git").join("builder-pool.json").display()
+    ));
+    out.push(format!(
+        "write a `layout` line on the lane's log, {}",
+        lane_dir(w).join("lane.jsonl").display()
+    ));
+    out
+}
+
+fn lane_dir(w: &World) -> PathBuf {
+    w.common.join(l7r_shared::lane_wake::DIR)
+}
+
+/// FR-007'S FOUR PLACES as they stand, a line each (migration.md, "The inventory").
+pub(crate) fn places(w: &World) -> Vec<String> {
+    vec![lane_log(w), pool(w), caches(w), hand_ins(w)]
+}
+
+/// Place 1: each `*.jsonl` of the lane's log, its rows and its SHA-256's first 16 characters - what the cutover's copy is checked by.
+fn lane_log(w: &World) -> String {
+    let dir = lane_dir(w);
+    let mut logs: Vec<PathBuf> = std::fs::read_dir(&dir)
+        .map(|d| d.flatten().map(|e| e.path()).collect())
+        .unwrap_or_default();
+    logs.retain(|p| p.extension().is_some_and(|x| x == "jsonl") && p.is_file());
+    logs.sort();
+    let each: Vec<String> = logs
+        .iter()
+        .map(|p| {
+            let body = std::fs::read(p).unwrap_or_default();
+            let rows = body.iter().filter(|b| **b == b'\n').count();
+            let name = p.file_name().unwrap_or_default().to_string_lossy();
+            if body.is_empty() {
+                format!("{name} 0 rows")
+            } else {
+                let sum = l7r_shared::sha256::hex(&body);
+                format!("{name} {rows} rows sha256 {}", &sum[..16])
+            }
+        })
+        .collect();
+    let said = if each.is_empty() {
+        "none".to_owned()
+    } else {
+        each.join("; ")
+    };
+    format!("1 the lane's log, {}: {said}", dir.display())
+}
+
+/// Place 2: each tree of the clone's registry, its holder, and whether it stands.
+fn pool(w: &World) -> String {
+    let trees = builder_pool::read_all(&w.common);
+    let each: Vec<String> = trees
+        .iter()
+        .map(|t| {
+            let at = if t.tree.is_dir() {
+                "stands"
+            } else {
+                "GONE from disk"
+            };
+            format!("{}: {}, {at}", t.tree.display(), t.holder())
+        })
+        .collect();
+    format!(
+        "2 the pool's trees ({} in the registry): {}",
+        trees.len(),
+        if each.is_empty() {
+            "none".to_owned()
+        } else {
+            each.join("; ")
+        }
+    )
+}
+
+/// Place 3: each registry tree's build cache, keyed by the tree's directory name - present or none (its size is `make
+/// builder-trees`').
+fn caches(w: &World) -> String {
+    let each: Vec<String> = builder_pool::read_all(&w.common)
+        .iter()
+        .map(|t| {
+            let cache = w.cache.join(t.tree.file_name().unwrap_or_default());
+            let state = if cache.is_dir() { "present" } else { "none" };
+            format!("{}: {state}", cache.display())
+        })
+        .collect();
+    format!(
+        "3 the build caches: {}",
+        if each.is_empty() {
+            "none".to_owned()
+        } else {
+            each.join("; ")
+        }
+    )
+}
+
+/// Place 4: the refs under `refs/l7r` counted by kind, and the three branches' tips.
+fn hand_ins(w: &World) -> String {
+    let refs = git_in(
+        &w.common,
+        &["for-each-ref", "--format=%(refname)", "refs/l7r"],
+    )
+    .unwrap_or_default();
+    let mut kinds: std::collections::BTreeMap<String, usize> = std::collections::BTreeMap::new();
+    for r in refs.lines() {
+        let kind = r
+            .trim_start_matches("refs/l7r/")
+            .split('/')
+            .next()
+            .unwrap_or_default();
+        *kinds.entry(kind.to_owned()).or_default() += 1;
+    }
+    let counted: Vec<String> = kinds.iter().map(|(k, n)| format!("{k} {n}")).collect();
+    let branches: Vec<String> = ["staging", "develop", "main"]
+        .iter()
+        .map(|b| {
+            let tip = git_in(
+                &w.common,
+                &["rev-parse", "--verify", "-q", &format!("refs/heads/{b}")],
+            )
+            .map_or_else(|| "none".to_owned(), |s| short(s.trim()).to_owned());
+            format!("{b} {tip}")
+        })
+        .collect();
+    format!(
+        "4 the hand-ins in flight: refs/l7r {}; {}",
+        if counted.is_empty() {
+            "none".to_owned()
+        } else {
+            counted.join(", ")
+        },
+        branches.join(", ")
+    )
+}
+
+/// `layout check [<step>]` for the pool `p` (the module's doc).
+pub(crate) fn check(p: &Pool, word: &str, env: &Env) -> Reply {
+    let step = match Step::of(word) {
+        Ok(s) => s,
+        Err(why) => return refused(why),
+    };
+    let w = World::of(p, env);
+    let gs = grounds(step, &w);
+    let not = gs.iter().filter(|g| g.fix.is_some()).count();
+    let mut out = format!(
+        "layout-check: step trees (463 step 7) - {} of {} preconditions stand; nothing written (D6)\npreconditions:\n",
+        gs.len() - not,
+        gs.len()
+    );
+    for g in &gs {
+        match &g.fix {
+            None => {
+                let _ = writeln!(out, "  ok   {}", g.said);
+            }
+            Some(fix) => {
+                let _ = writeln!(out, "  NOT  {} - {fix}", g.said);
+            }
+        }
+    }
+    out.push_str("actions make layout-move STEP=trees would take:\n");
+    for a in actions(step, &w) {
+        let _ = writeln!(out, "  - {a}");
+    }
+    out.push_str("FR-007's four places as they stand:\n");
+    for pl in places(&w) {
+        let _ = writeln!(out, "  {pl}");
+    }
+    let err = if not == 0 {
+        String::new()
+    } else {
+        format!(
+            "layout-check: {not} precondition{} of step trees do{} not stand - each line marked NOT names its fix\n",
+            if not == 1 { "" } else { "s" },
+            if not == 1 { "es" } else { "" }
+        )
+    };
+    reply(out, err, i32::from(not != 0))
+}
+
+/// `layout <verb> ...` (the module's doc): `check` alone today; T116 adds `move` and `restore`.
+pub(crate) fn run(p: &Pool, args: &[String], env: &Env) -> Reply {
+    let arg = |i: usize| args.get(i).map_or("", String::as_str);
+    match arg(0) {
+        "check" => check(p, arg(1), env),
+        _ => refused(USAGE.to_owned()),
+    }
+}
+
+#[cfg(test)]
+mod tests;
