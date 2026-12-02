@@ -363,12 +363,16 @@ check "hook's mark on a print-fresh call: waits as before, the new build named" 
 # 6h2. A HOOK'S CALL WITH NO GOOD BINARY DOES NOT WAIT EITHER (467 T27): the only hook that meets none is a fresh container's (its
 # ~/.cache wiped; 2026-11-28 13:16Z the one on record), whose build from nothing passed the 45 s at load (451 T286: load 56) and
 # whose every other call meanwhile went through unguarded anyway - the wait bought the guards on one call at most. So it goes through
-# at once with D7's notice, saying the build runs, and the call after the build ends runs what it built
-HT="$W/hook-none"; t0=${EPOCHREALTIME/,/.}
+# at once with D7's notice, saying the build runs, and the call after the build ends runs what it built.
+# NO CLOCK IN THIS CASE (474 T48, 469 T14's pattern): "at once" is read from the limit the call itself wrote to build.log - the hook's
+# L7R_GUARD_STALE_SECS, not the 45 s - and "its build left running" from the held build still holding the lock when the call returned.
+# Its calibrated bound (3x the slowest of three unlocked calls, floor 1 s) went red in lane-97's gate, 2026-12-02 ("got
+# [waited:building]"): this call also starts a detached bash and writes the gate's guard-log entry, which a loaded host outran
+HT="$W/hook-none"
 out=$(L7R_GUARD_TARGET="$HT" HOLD=$H hook slowok h6 2>/dev/null)
-gone=$(awk -v a="$t0" -v b="${EPOCHREALTIME/,/.}" -v n="$bound" 'BEGIN { print (b - a < n) ? "fast" : "waited" }')
 building "$HT" && held=building || held=ended
-check "hook, none ever built: through at once, its build left running (bound $bound s)" "$gone:$held" "fast:building"
+waited=$(grep -o "passed this call's [0-9.]* s limit" "$HT/build.log" 2>/dev/null | head -1)
+check "hook, none ever built: through at once (the hook's ${stale_secs:-?} s limit), its build left running" "$waited:$held" "passed this call's ${stale_secs:-?} s limit:building"
 case "$out" in *"went through unguarded"*"its build is running"*) ok ;; *) bad "hook, none ever built: the notice says the build runs [$out]" ;; esac
 [ ! -e "$HT/guard.failed" ] && ok || bad "hook, none ever built: a build left running is not stamped failed"
 touch "$H"; settle; rm -f "$H"
