@@ -24,3 +24,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [x] T12 [bugfix] 469 T10's test-parts.2.sh check 'an unreachable ssh remote fails within 10 s' depends on the network and is red in the correctness tier (check-557, check-557-p16: 3 logs in .git/l7r-hooks-failed/20261201T20*parts.sh.2*), though 192.0.2.1 fails in 5 s from a shell; give hookrun.sh's suites an ssh that fails at once (as 469 T11 did in test-sync-with-main.sh) and test that hermetically, not BatchMode/ConnectTimeout against a real host Withdrawn 2026-12-02: covered by 469 T10's repair r114 (00624ffedc, on main since 0cf8d81c4a): the network-dependent ssh check became fake-ssh checks
       research: rendering
+- [ ] T14 [bugfix] tests/hooks/test-sync-with-main.sh's 'sync-in waited 10s behind a held lock' case went red again under load (lane-96's gate, 2026-12-02), after 468 T58's repair r130 made the lock test independent of host load: find whether the wait bound or the holder's timing is the load-sensitive part, and make the case hold under a busy host
+      research: rendering
