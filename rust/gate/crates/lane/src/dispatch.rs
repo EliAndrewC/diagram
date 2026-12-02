@@ -12,11 +12,12 @@
 //! lane's log (`dispatch`, `woke`), which `make task-time` counts with the runner's other moves.
 //!
 //! THE KNOB'S DEFAULT IS `session`, the rule before it (a decision, labeled): a runner-started session is a new kind of session no
-//! live run has measured - its hooks beyond the two this task taught (clone-sync's prompt, pool-idle's Stop), and whether `make
+//! live run has measured - its hooks beyond the six taught to pass it (clone-sync's prompt and pool-idle's Stop here; the coordinator's
+//! rules, the calls-per-wake count, the GM's filter and the idle check by 468 T81, read from the code, not run), and whether `make
 //! ledger-owed` finds its dispatches in its own transcript - so the session switches it on with `make tiers SET=lane-dispatch=runner
 //! REASON=` for a measured trial. NOT BUILT HERE: the fix-up's builder brief (`runner/run/fixup.rs`'s `owed` line, with its head
 //! start): a builder is a pool tree's agent the coordinator briefs and reads the report of - a headless one is a further step,
-//! filed with the knob's live trial as 468 T81.
+//! filed with the knob's live trial as 468 T81, whose rest is 468 T87.
 
 use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};

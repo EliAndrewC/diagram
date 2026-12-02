@@ -132,7 +132,9 @@ pub fn idle_check(input: &Value) -> Option<String> {
 /// [`idle_check`], the process table read through `procs`.
 #[must_use]
 pub fn idle_check_with(input: &Value, procs: &dyn Procs) -> Option<String> {
-    if !field(input, "agent_id").is_empty() {
+    // GUARD_EDIT_OK: feature 468 T81 - a subagent, or a session the lane's runner started (its environment marker,
+    // `crate::lane_wake::agent`), is no coordinator: its Stop wakes nobody
+    if !field(input, "agent_id").is_empty() || crate::lane_wake::agent::started() {
         return None;
     }
     let listed: Option<Vec<Value>> = input
