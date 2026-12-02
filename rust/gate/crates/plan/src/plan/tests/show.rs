@@ -214,3 +214,45 @@ fn a_decision_id_prints_its_section_from_the_plan_or_its_archive() {
     assert_eq!(run(&root, &["split", "461"]).code, 0);
     assert!(show("D21").starts_with("==> D21 (plan-done.md)\n### D21 - an archived decision\n"));
 }
+
+/// 474 T22 (472 T32): a heading's text prints that heading's section - to the next heading of its level or above, from plan.md, else
+/// plan-done.md - so a builder of a plan's `### Step <n>` unit, which no task heading opens, reads it here: `T="Step 2"` had printed
+/// "TStep: no section of its own" (463 T016, T024, 2026-12-01). Its first words match, case aside, and never a longer number.
+#[test]
+fn a_heading_s_text_prints_its_section() {
+    let plan = "# plan\n\n## The steps\n\nin order\n\n### Step 1 - the baseline\n\n- one, by T05\n\n### Step 2 - the resolver (D3)\n\n- two\n\n#### Step 2's detail\n\n- deep\n\n### Step 20 - not two\n\n- twenty\n\n## Tasks\n\n### T05 (five)\n\n- five\n";
+    let done = "# the plan's finished sections\n\n<!-- plan-archive: archived 2026-11-20 -->\n### Step 0 - archived\n\n- zero\n<!-- plan-archive: archived 2026-11-21 -->\n";
+    let root = repo();
+    let dir = feature_at(&root, Some(plan), None, "463-x");
+    std::fs::write(dir.join("plan-done.md"), done).unwrap();
+    let show = |t: &str| run(&root, &["section", "463", t]).stdout;
+    assert_eq!(
+        show("Step 2"),
+        "==> Step 2 (plan.md)\n### Step 2 - the resolver (D3)\n\n- two\n\n#### Step 2's detail\n\n- deep\n\n"
+    );
+    assert_eq!(
+        show("step 2 - the resolver"),
+        show("Step 2").replace("==> Step 2", "==> step 2 - the resolver")
+    );
+    assert_eq!(
+        show("Step 20"),
+        "==> Step 20 (plan.md)\n### Step 20 - not two\n\n- twenty\n\n"
+    );
+    assert!(show("The steps")
+        .starts_with("==> The steps (plan.md)\n## The steps\n\nin order\n\n### Step 1"));
+    assert!(!show("The steps").contains("## Tasks"));
+    assert_eq!(
+        show("Step 0"),
+        "==> Step 0 (plan-done.md)\n### Step 0 - archived\n\n- zero\n"
+    );
+    assert_eq!(
+        show("Step 3"),
+        "Step 3: no heading that opens so in plan.md or plan-done.md\n"
+    );
+    // --cited adds the sections it names by task id
+    let cited = run(&root, &["section", "463", "Step 1", "--cited"]).stdout;
+    assert!(
+        cited.contains("==> T05 (plan.md, cited by Step 1)\n### T05 (five)"),
+        "{cited}"
+    );
+}

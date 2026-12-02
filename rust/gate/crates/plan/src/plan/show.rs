@@ -4,6 +4,8 @@
 //! text in their tool results over 2026-11-26/27, 14.7% of them (451 T499, `dev/measurements/2026-11-27/plan-reads/results.md`), and
 //! each result is paid again as cached input every later turn (the GM 2026-11-27: token cost is as important as task throughput).
 //! A plan decision's id (`D21`) prints that decision's section the same way (461 T181: it was read as the task `TD21` and refused).
+//! Any other words are a heading's opening text (`Step 2`, `The steps`), printing each heading so opening to the next heading of its
+//! level or above (474 T22, 472 T32: a 463 step unit, which no task heading opens, printed "TStep: no section of its own", 2026-12-01).
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -95,6 +97,53 @@ fn decision_in(text: &str, id: &str) -> Option<String> {
     (!out.is_empty()).then_some(out)
 }
 
+/// Whether `w` is an id a task's or a decision's section is looked up by: `T<n>...`, a bare number, or a decision's.
+fn is_id(w: &str) -> bool {
+    let task = w.strip_prefix('T').unwrap_or(w);
+    task.starts_with(|c: char| c.is_ascii_digit()) || is_decision(w)
+}
+
+/// The sections of `text` whose heading opens with `query`, case aside, the next character no letter or digit (`Step 2` is never
+/// `Step 20`): each its heading to the next heading of its level or above.
+fn headings_in(text: &str, query: &str) -> Vec<String> {
+    let opens = |title: &str| {
+        title.len() >= query.len()
+            && title.is_char_boundary(query.len())
+            && title[..query.len()].eq_ignore_ascii_case(query)
+            && !title[query.len()..].starts_with(|c: char| c.is_alphanumeric())
+    };
+    let mut found: Vec<String> = Vec::new();
+    let mut level = None;
+    for line in text.split_inclusive('\n') {
+        let hashes = line.len() - line.trim_start_matches('#').len();
+        let heading = hashes > 0 && line[hashes..].starts_with(' ');
+        if heading && level.is_some_and(|n| hashes <= n) {
+            level = None;
+        }
+        if level.is_none() && heading && opens(line[hashes + 1..].trim()) {
+            level = Some(hashes);
+            found.push(String::new());
+        }
+        if let (Some(_), Some(out)) = (level, found.last_mut()) {
+            *out += line;
+        }
+    }
+    found
+}
+
+/// (the file, the sections of each heading opening with `query`) from plan.md, else plan-done.md, read whole as a decision's is.
+fn heading(dir: &Path, query: &str) -> Option<(&'static str, String)> {
+    FILES.into_iter().find_map(|name| {
+        let text = if name == "plan.md" {
+            std::fs::read_to_string(dir.join(name)).unwrap_or_default()
+        } else {
+            l7r_shared::speckit::archive::text(&l7r_shared::speckit::archive::files(dir), name)
+        };
+        let found = headings_in(&text, query);
+        (!found.is_empty()).then(|| (name, found.concat()))
+    })
+}
+
 /// (the file, decision `id`'s section) from plan.md, else plan-done.md. A split archive's index names tasks alone - a decision rides in
 /// the part of the task before it - so the archive is read whole, only for a decision plan.md does not hold.
 fn decision(dir: &Path, id: &str) -> Option<(&'static str, String)> {
@@ -156,17 +205,23 @@ pub(super) fn cli(words: &[String], root: &Path) -> crate::Reply {
 pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
     let feature = dir.file_name().unwrap_or_default().to_string_lossy();
     let feature = feature.split('-').next().unwrap_or("");
-    let tasks: Vec<String> = words
-        .split([',', ' '])
-        .filter(|w| !w.is_empty())
-        .map(|w| {
-            if w.starts_with('T') || is_decision(w) {
-                w.to_owned()
-            } else {
-                format!("T{w}")
-            }
-        })
-        .collect();
+    let query = words.trim();
+    let by_heading = query.split([',', ' ']).any(|w| !w.is_empty() && !is_id(w));
+    let tasks: Vec<String> = if by_heading {
+        Vec::new()
+    } else {
+        words
+            .split([',', ' '])
+            .filter(|w| !w.is_empty())
+            .map(|w| {
+                if w.starts_with('T') || is_decision(w) {
+                    w.to_owned()
+                } else {
+                    format!("T{w}")
+                }
+            })
+            .collect()
+    };
     let mut plans = Plans {
         dir,
         parsed: [None, None],
@@ -174,6 +229,20 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
     let mut printed: Vec<String> = Vec::new();
     let mut out = String::new();
     let mut found: Vec<(&str, Vec<String>)> = Vec::new();
+    if by_heading {
+        match heading(dir, query) {
+            Some((file, text)) => {
+                out += &section(&format!("{query} ({file})"), &text, &mut printed);
+                found.push((query, cited(&text, feature, &[])));
+            }
+            None => {
+                _ = writeln!(
+                    out,
+                    "{query}: no heading that opens so in plan.md or plan-done.md"
+                );
+            }
+        }
+    }
     for task in &tasks {
         if is_decision(task) {
             match decision(dir, task) {
