@@ -31,3 +31,5 @@ adds passages to 0140 and 0001. Every task's `research:` line is as it moved fro
       research: rendering
 - [ ] T47 l7r_shared lint red: rust/guard/shared/src/builder_queue/policy/on_main.rs:265 clippy::nonminimal_bool (unmooted's filter, from 470 T56 652d826d71, on staging too) - '!x.is_some_and(|r| mooted(..).is_some())' to 'x.is_none_or(|r| mooted(..).is_none())'; it fails the lint of every crate built on l7r_shared (found by 474 T43, verified the one-line fix makes the plan crate's lint clean)
       research: rendering
+- [ ] T48 [bugfix] tests/hooks/test-l7r-guard.sh case 'hook, none ever built: through at once (bound 1 s)' flaked red in lane-97's gate (got waited:building, 151 passed 1 failed; log .git/l7r-hooks-failed/20261202T135959.638795996Z-l7r-guard.sh-p4010484.log): its calibrated bound (3x the slowest of three unlocked calls, floor 1 s) still too tight under the lane gate's load - widen the calibration or measure the load
+      research: rendering
