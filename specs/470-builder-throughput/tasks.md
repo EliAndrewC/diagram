@@ -32,3 +32,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T34 [blocking] [bugfix] a task filed against another task's code still only on staging gets its tree at develop's tip without that code: 470 T30 (filed by T27's builder, no blocks) was handed /diagram/.clones/diagram-backlog-b3 at develop while T27 (0f4218b702) sat on staging, so its builder had to bring T27 in by hand and its hand-in dc20898bc0 compiles only after T27 (2026-12-02); when a task's line names a task whose done commit is on staging and not develop, builder-tree should start it at staging's tip (or carry that commit in first) and say so in the brief
       research: rendering
+- [ ] T35 [bugfix] the overlap rule's last fallback (tier review f137 on 470 T27, lane-86, 2026-12-02): a task line naming no path and no Rust name the crate index resolves still overlaps nothing; T27's line asks 'or, naming none, its crate's paths from its brief' - keep a held tree's brief CRATE= in the pool registry (rust/guard/shared/src/builder_pool.rs) and have the overlap rule fall back to it
+      research: rendering
