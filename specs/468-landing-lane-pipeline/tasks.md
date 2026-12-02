@@ -30,3 +30,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T55 [bugfix] rustc warns 'value assigned to kept is never read' at rust/gate/crates/land/src/land/carry/apply.rs:140 (let mut kept = Vec::new()) on develop 788d61dd40, a lint red waiting for the correctness tier: drop the dead initial value (463 T115's builder, 2026-12-02)
       research: rendering
+- [ ] T56 [bugfix] clippy pedantic red in l7r_shared at develop 6c69cc034a, masking every dependent crate's lint (seen by 468 T55's BUILDER_LINT=1 builder-checks on rust/gate/crates/land): similar_names at rust/guard/shared/src/tree/quoted.rs:69 (span beside scan, :63) and match_same_arms at rust/guard/shared/src/shape.rs:159 (Some(b'\\') => return None beside the None arm) - rename the binding and merge the arms
+      research: rendering
