@@ -47,6 +47,10 @@ const CEILING: Duration = Duration::from_secs(15 * 60);
 /// The variable that moves `CEILING`, in milliseconds (a test's short ceiling).
 const CEILING_KNOB: &str = "L7R_RUST_CEILING_MS";
 
+/// The variable a test names a file with that holds a watch's record until it exists (468 T80; test builds only, see `opened`).
+#[cfg(test)]
+pub(super) const GATE_KNOB: &str = "L7R_RUST_ALIVE_GATE";
+
 /// SIGKILL: a run past its ceiling is ended outright.
 const SIGKILL: i32 = 9;
 
@@ -71,6 +75,8 @@ pub(super) struct Bound {
     ceiling: Duration,
     dir: PathBuf,
     name: String,
+    #[cfg(test)]
+    gate: Option<PathBuf>,
 }
 
 impl Bound {
@@ -91,6 +97,8 @@ impl Bound {
             ceiling: ms(CEILING_KNOB, CEILING),
             dir,
             name,
+            #[cfg(test)]
+            gate: world.root.opt(GATE_KNOB).map(PathBuf::from),
         }
     }
 
@@ -99,10 +107,16 @@ impl Bound {
         let (stop, stopped) = mpsc::channel::<()>();
         let (after, ceiling) = (self.after.min(self.ceiling), self.ceiling);
         let (dir, name, program) = (self.dir.clone(), self.name.clone(), program.to_owned());
+        #[cfg(test)]
+        let gate = self.gate.clone();
         let caught = std::thread::spawn(move || {
             let waited =
                 |d: Duration| stopped.recv_timeout(d) == Err(mpsc::RecvTimeoutError::Timeout);
             if !waited(after) {
+                return Caught::default();
+            }
+            #[cfg(test)]
+            if !opened(gate.as_deref(), &stopped) {
                 return Caught::default();
             }
             let head = format!("{program} past {} ms", after.as_millis());
@@ -126,6 +140,21 @@ impl Bound {
         });
         Watch { stop, caught }
     }
+}
+
+/// Whether a test's gate file is there before its run ends (468 T80), looked for every 10 ms: no gate is open. WHY: a test that means
+/// "the record holds the program's child" cannot get it from a clock - the record is written once at its bound, and under load the
+/// stand-in had not forked its child by a 100 ms bound (468 T79), nor is any bound sure to be long enough - so the stand-in makes the
+/// gate once its child runs, and the record is read only then. Test builds only: a real run's record is never held.
+#[cfg(test)]
+fn opened(gate: Option<&Path>, stopped: &mpsc::Receiver<()>) -> bool {
+    let Some(gate) = gate else { return true };
+    while !gate.exists() {
+        if stopped.recv_timeout(Duration::from_millis(10)) != Err(mpsc::RecvTimeoutError::Timeout) {
+            return false;
+        }
+    }
+    true
 }
 
 /// What a watch caught: the record of a run past its bound, and the red line of one killed at its ceiling.

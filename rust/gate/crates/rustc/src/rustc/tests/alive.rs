@@ -3,6 +3,7 @@
 
 use serde_json::Value;
 
+use super::super::alive::GATE_KNOB;
 use super::phases::phases;
 use super::side::built;
 use super::*;
@@ -18,22 +19,37 @@ exit 0"#;
 /// The knob a test shortens the bound with (`alive.rs`).
 const KNOB: &str = "L7R_RUST_ALIVE_MS";
 
-/// The shortened bound, in ms: long enough that the stand-in has started its child before the record is read. At 100 ms the record
-/// held the stand-in's shell alone (age 0.1 s, its `sleep 46.3` not yet forked) in 1 of 40 crate runs under make under-load (468 T79,
-/// load peak 181), where a bare `sh` took 2.2 s to start and exit; the stand-in waits for the record, so the test passes at any bound.
-const SHORT: &str = "5000";
+/// The shortened bound, in ms: any bound will do, as the record is held until the stand-in's child runs (`gate`, 468 T80). It was
+/// 100 ms, then 5000 ms (468 T79): at 100 ms the record held the stand-in's shell alone (age 0.1 s, its `sleep 46.3` not yet forked) in
+/// 1 of 40 crate runs under make under-load, and no clock rules that race out; at 1 ms without the gate 1 of 5 unloaded runs was red.
+const SHORT: &str = "1";
 
 /// Where a tree's records go: beside its event logs.
 fn alive_dir(root: &Path) -> PathBuf {
     root.join(".git/l7r-events/alive")
 }
 
-/// A stand-in test that starts `sleep 46.3` and waits until crate `rust/a`'s record is in `dir` (at most about 10 s; records seeded
-/// there are not its), then ends its child and passes on its own.
+/// The file a test's watch waits for before it reads its record (`alive.rs`'s `GATE_KNOB`).
+fn gate(root: &Path) -> PathBuf {
+    root.join("alive-gate")
+}
+
+/// A stand-in test that starts `sleep 46.3`, makes the `gate` beside `dir`'s tree once that child runs as `sleep`, waits until crate
+/// `rust/a`'s record is in `dir` (records seeded there are not its), then ends its child and passes on its own. Each wait is an event's;
+/// the 60 s caps only end a broken run before the ceiling would.
 fn lingering(dir: &Path) -> String {
+    let root = dir
+        .parent()
+        .and_then(Path::parent)
+        .and_then(Path::parent)
+        .unwrap();
     format!(
-        "sleep 46.3 &\ns=$!\ni=0\nwhile [ $i -lt 200 ] && ! ls \"{}\" 2>/dev/null | grep -q -- -rust-a-; do sleep 0.05; i=$((i+1)); done\n\
+        "sleep 46.3 &\ns=$!\ni=0\n\
+         while [ $i -lt 1200 ] && ! tr '\\0' ' ' < /proc/$s/cmdline 2>/dev/null | grep -qF 'sleep 46.3'; do sleep 0.05; i=$((i+1)); done\n\
+         : > \"{}\"\ni=0\n\
+         while [ $i -lt 1200 ] && ! ls \"{}\" 2>/dev/null | grep -q -- -rust-a-; do sleep 0.05; i=$((i+1)); done\n\
          kill $s\nwait $s 2>/dev/null\necho 'test result: ok. 1 passed'",
+        gate(root).display(),
         dir.display()
     )
 }
@@ -41,7 +57,10 @@ fn lingering(dir: &Path) -> String {
 /// The world with its bound shortened to `ms`.
 fn bounded(world: Held<World>, root: &Path, ms: &str) -> Held<World> {
     world.map(|w| World {
-        root: l7r_shared::env::Rooted::with(root, &[(KNOB, ms)]),
+        root: l7r_shared::env::Rooted::with(
+            root,
+            &[(KNOB, ms), (GATE_KNOB, &gate(root).display().to_string())],
+        ),
         ..w
     })
 }
@@ -157,8 +176,10 @@ fn a_record_written_keeps_only_the_newest_records() {
 #[test]
 fn a_cargo_test_run_past_its_bound_is_caught_through_cargo() {
     let (root, _, _) = kept_crates();
+    // the stand-in is the crate's test run alone: cargo is asked `--version` too, unwatched, where a stand-in would make the gate
+    // before the watched run starts and wait out its cap for a record never written (468 T80: 1 of 6 runs red, 98 s)
     let body = format!(
-        "case \"$*\" in *--no-run*) exit 0;; esac\n{}",
+        "case \"$*\" in *--no-run*) exit 0;; \"test \"*) ;; *) exit 0;; esac\n{}",
         lingering(&alive_dir(&root))
     );
     let world = bounded(world_with(&root, &body), &root, SHORT);
@@ -171,6 +192,22 @@ fn a_cargo_test_run_past_its_bound_is_caught_through_cargo() {
     let lines = phases(&root);
     // cargo runs from the tree's root, and the record holds cargo's whole tree: the stand-in's child among it
     caught(&root, test_line(&lines, "rust/a"), &root);
+}
+
+/// 468 T80: a run that ends before its gate is made records nothing, though past its bound.
+#[test]
+fn a_run_ended_before_its_gate_records_nothing() {
+    let (root, _, _) = kept_crates();
+    let world = bounded(world_with(&root, ONE_BINARY), &root, SHORT);
+    let exe = world.target.join("a-lib");
+    crate::write_executable(
+        &exe,
+        "#!/bin/sh\nsleep 0.2\necho 'test result: ok. 1 passed'\n",
+    );
+    let done = answer(&world, "test", &["rust/a".to_owned()], false);
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    assert!(test_line(&phases(&root), "rust/a").get("alive").is_none());
+    assert!(!alive_dir(&root).exists());
 }
 
 #[test]
