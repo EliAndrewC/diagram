@@ -94,10 +94,10 @@ fn the_soft_caps_stop_and_raise_are_lines_of_the_log_each_once() {
         (&set["t"], &set["account"]),
         (&json!("2025-12-01T11:53:20.000Z"), &json!("u1"))
     );
-    // the GM raises it
+    // the GM raises it; an account's cap with no time it was set is no line
     std::fs::write(
         caps.join("caps.json"),
-        r#"{"u1": {"cap": 80, "set_at": 1764594720.0}}"#,
+        r#"{"u1": {"cap": 80, "set_at": 1764594720.0}, "u2": {"cap": 90}}"#,
     )
     .unwrap();
     append(

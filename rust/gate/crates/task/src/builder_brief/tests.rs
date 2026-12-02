@@ -579,32 +579,8 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     assert!(!r.stdout.contains("as if coverage ran"));
     let n = real_length(&r.stdout, &dir);
     assert!(n < 2000, "{n}");
-    // few reds: every one named, none counted
-    let few = Repair {
-        kind: "fixup".to_owned(),
-        units: vec!["rust/x lint".to_owned()],
-        ..Repair::default()
-    };
-    assert!(super::repair_line(&few, std::path::Path::new("/nowhere"))
-        .contains("RED: rust/x lint. Read first: "));
-    // 468 T60: no fold, no head start; a superseded fix-up folded in names its pick, each on a line of its own
+    // 468 T60: no fold, no head start
     assert!(!r.stdout.contains("HEAD START"), "{}", r.stdout);
-    let folded = |repair: &str, batch: &str, commit: &str| {
-        l7r_shared::builder_queue::repairs::folded::Folded {
-            repair: repair.to_owned(),
-            batch: batch.to_owned(),
-            commit: commit.to_owned(),
-        }
-    };
-    let head = Repair {
-        folded: vec![
-            folded("r124", "lane-78", "aaa"),
-            folded("r126", "lane-80", "bbb"),
-        ],
-        ..few.clone()
-    };
-    let said = super::repair_line(&head, std::path::Path::new("/nowhere"));
-    assert!(said.ends_with("\nHEAD START, first: `git cherry-pick -n aaa` - fix-up r124 of batch lane-78, ended superseded and folded into this one; its work on the same reds\nHEAD START, first: `git cherry-pick -n bbb` - fix-up r126 of batch lane-80, ended superseded and folded into this one; its work on the same reds"), "{said}");
     // the hold is the entry's tasks, and the brief's line names the entry
     assert_eq!(pool_of(&root)[0].tasks, ["9001:T01", "9002:T07"]);
     let log = || std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
@@ -638,6 +614,37 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
         ""
     );
     assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
+}
+
+/// 461 T155, 468 T60: a fix-up's RED line names every red where they are few, and each superseded fix-up folded into it names
+/// its pick on a line of its own.
+#[test]
+fn a_fix_up_s_red_line_names_few_reds_whole_and_each_folded_pick() {
+    // few reds: every one named, none counted
+    let few = Repair {
+        kind: "fixup".to_owned(),
+        units: vec!["rust/x lint".to_owned()],
+        ..Repair::default()
+    };
+    assert!(super::repair_line(&few, std::path::Path::new("/nowhere"))
+        .contains("RED: rust/x lint. Read first: "));
+    // 468 T60: a superseded fix-up folded in names its pick, each on a line of its own
+    let folded = |repair: &str, batch: &str, commit: &str| {
+        l7r_shared::builder_queue::repairs::folded::Folded {
+            repair: repair.to_owned(),
+            batch: batch.to_owned(),
+            commit: commit.to_owned(),
+        }
+    };
+    let head = Repair {
+        folded: vec![
+            folded("r124", "lane-78", "aaa"),
+            folded("r126", "lane-80", "bbb"),
+        ],
+        ..few
+    };
+    let said = super::repair_line(&head, std::path::Path::new("/nowhere"));
+    assert!(said.ends_with("\nHEAD START, first: `git cherry-pick -n aaa` - fix-up r124 of batch lane-78, ended superseded and folded into this one; its work on the same reds\nHEAD START, first: `git cherry-pick -n bbb` - fix-up r126 of batch lane-80, ended superseded and folded into this one; its work on the same reds"), "{said}");
 }
 
 /// THE REVIEW TIER (461 T173): past the builder's, a fix's and a measurement's steps are the first tier and the commit's Decisions

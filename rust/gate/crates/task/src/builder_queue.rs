@@ -403,9 +403,10 @@ pub(crate) fn dispatch(p: &Pool, feature: &str) -> String {
 /// carry. Nothing where the task's paths overlap no held tree's.
 ///
 /// WHOSE PATHS (470 T30): `policy::held`'s (470 T27), the ranking's own - the task's open queue entry's, else the paths its box line
-/// names ([`policy::held::named`]); a held builder tree's, its entry in flight's, else its tasks' box lines'. Until T30 only queue
-/// entries were read, so a task no queue line names - every task of features 467 to 474 - briefed by hand beside a held tree on its
-/// crate said nothing. `staged` reads the lines as the brief does, at `staging` under `hand-in-base` `staged`.
+/// names ([`policy::held::named_in`], its Rust names read as their crates, r132); a held builder tree's, its entry in flight's,
+/// else its tasks' box lines'. Until T30 only queue entries were read, so a task no queue line names - every task of features 467
+/// to 474 - briefed by hand beside a held tree on its crate said nothing. `staged` reads the lines as the brief does, at `staging`
+/// under `hand-in-base` `staged`.
 pub(crate) fn overlapping(p: &Pool, tasks: &[String], feature: &str, staged: bool) -> String {
     let trees = builder_pool::read(&p.common);
     let all: Vec<(Board, String)> = queue::queues(&p.clone)
@@ -415,6 +416,7 @@ pub(crate) fn overlapping(p: &Pool, tasks: &[String], feature: &str, staged: boo
             Some((b, under(p, dir)))
         })
         .collect();
+    let crates = policy::held::Crates::read(&p.clone);
     let lined = |key: &str, ids: &[String]| -> queue::Entry {
         let all = crate::builder_brief::spec_of(&p.clone, key, false, staged)
             .map(|(_, all)| all)
@@ -422,7 +424,10 @@ pub(crate) fn overlapping(p: &Pool, tasks: &[String], feature: &str, staged: boo
         let mut files: Vec<String> = Vec::new();
         for line in ids.iter().filter_map(|t| task_line(&all, t)) {
             let open = line.trim_start().starts_with("- [ ]");
-            for path in policy::held::named(&line).into_iter().filter(|_| open) {
+            for path in policy::held::named_in(&line, &crates)
+                .into_iter()
+                .filter(|_| open)
+            {
                 if !files.contains(&path) {
                     files.push(path);
                 }

@@ -169,7 +169,7 @@ fn a_memory_refusal_is_a_line_of_the_pool_s_log_with_its_reading() {
         })]
     );
     // under the line: handed out, no further refusal logged
-    put(&e.cgroup.join("memory.stat"), &format!("anon {}\n", GIB));
+    put(&e.cgroup.join("memory.stat"), &format!("anon {GIB}\n"));
     let took = run(&words(&["take", "T02,T03", "9001-x"]), &root, &e);
     assert_eq!(took.code, 0, "{}", took.stderr);
     let after = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();

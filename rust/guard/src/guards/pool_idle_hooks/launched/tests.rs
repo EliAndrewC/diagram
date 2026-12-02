@@ -113,6 +113,8 @@ fn only_a_running_background_wait_of_this_clone_counts() {
         (one("make -C sub lane-wait", true, &clone), true),
         (one("make -C /other lane-wait", true, &here), false),
         (one("make lane-wait", true, there), false),
+        // a command its quotes leave unparsed runs no wait it can name
+        (one("make lane-wait 'unclosed", true, &here), false),
         (one(&format!("make -C {c} lane-wait"), false, there), false),
         (one(&format!("make -C {c} static"), true, there), false),
         (

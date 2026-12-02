@@ -49,7 +49,7 @@ fn the_time_from_the_soft_caps_stop_to_its_raise_is_waiting_on_the_soft_cap() {
         &[],
         (&window.0, &window.1),
     ));
-    assert_eq!(plain["the GM"].1, 240.0);
+    assert!((plain["the GM"].1 - 240.0).abs() < 1e-9);
     assert!(!plain.contains_key(SOFT_CAP));
     stream.extend([
         cap("00:20", "s", "cap", 70, &u),
@@ -72,7 +72,7 @@ fn the_time_from_the_soft_caps_stop_to_its_raise_is_waiting_on_the_soft_cap() {
         (&window.0, &window.1),
     ));
     assert_eq!(capped[SOFT_CAP], (0.0, 120.0, 0.0));
-    assert_eq!(capped["the GM"].1, 120.0);
+    assert!((capped["the GM"].1 - 120.0).abs() < 1e-9);
     for (cat, c) in &plain {
         if cat != "the GM" {
             assert_eq!(capped.get(cat), Some(c), "{cat}");

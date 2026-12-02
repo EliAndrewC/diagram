@@ -270,9 +270,9 @@ fn a_row_for_each_count_of_trees_at_work() {
         .iter()
         .position(|l| l.starts_with("  work |    - | samples |"))
         .unwrap_or_else(|| panic!("{out}"));
-    let firsts: Vec<&str> = got[at + 1..at + 4].iter().map(|l| &l[..25]).collect();
+    let rows: Vec<&str> = got[at + 1..at + 4].iter().map(|l| &l[..25]).collect();
     assert_eq!(
-        firsts,
+        rows,
         [
             "     0 |    - |       4 |",
             "     1 |    - |       1 |",

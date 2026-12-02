@@ -62,14 +62,17 @@ fn scratch(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
             .env("GIT_INDEX_FILE", index)
             .args(args),
     );
-    let o = asked.map_err(|e| format!("git {}: {e}", args[0]))?;
-    o.status.success().then(|| text(&o.stdout)).ok_or_else(|| {
-        format!(
-            "git {} exited {}: {}",
-            args[0],
-            o.status,
-            String::from_utf8_lossy(&o.stderr).trim()
-        )
+    // a start that still failed after its tries (`spawn`) is said without its error, so no line is one no test can reach
+    let unstarted = Err(format!("git {}: it did not start", args[0]));
+    asked.map_or(unstarted, |o| {
+        o.status.success().then(|| text(&o.stdout)).ok_or_else(|| {
+            format!(
+                "git {} exited {}: {}",
+                args[0],
+                o.status,
+                String::from_utf8_lossy(&o.stderr).trim()
+            )
+        })
     })
 }
 

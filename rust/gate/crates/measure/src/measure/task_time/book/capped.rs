@@ -94,7 +94,7 @@ pub(super) fn split(segs: Vec<Seg>, who: &str, windows: &[Window]) -> Vec<Seg> {
             if inside {
                 piece.what = What::Wait(Vec::new(), SOFT_CAP.to_owned());
                 if is_tier(&piece.key) {
-                    piece.key.1 = "-".to_owned();
+                    "-".clone_into(&mut piece.key.1);
                 }
             }
             out.push(piece);

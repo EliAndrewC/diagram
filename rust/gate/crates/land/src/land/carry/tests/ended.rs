@@ -57,8 +57,16 @@ fn an_ended_batch_s_fix_up_carried_from_a_pool_tree_is_parked_off_its_done_refs(
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     has(&said.stdout, "refs/l7r/done/9001-T01 kept\n");
     assert_eq!(waiting(&root), "refs/l7r/done/9001-T01");
-    // ended: the carry closes it, the commit kept off the refs a carry spends
+    // ended, but its parking ref cannot be written (a ref stands below it): nothing parked, the ref kept for the clone's carry
     lane(&common, &sha, true);
+    let blocker = format!("{KEPT}lane-78/x");
+    git(&root, &["update-ref", &blocker, &sha]);
+    let said = cli(&[String::new(), sha.clone()], &scratch);
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    has(&said.stdout, "refs/l7r/done/9001-T01 kept\n");
+    assert_eq!(waiting(&root), "refs/l7r/done/9001-T01");
+    git(&root, &["update-ref", "-d", &blocker]);
+    // ended: the carry closes it, the commit kept off the refs a carry spends
     let said = cli(&[String::new(), sha.clone()], &scratch);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     has(

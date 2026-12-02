@@ -4,7 +4,7 @@
 //! night's 8 regressions came from that crate (467 T40, T45, T50, T52, T53).
 
 use super::*;
-use crate::builder_queue::policy::held::named;
+use crate::builder_queue::policy::held::{named, named_in, Crates};
 
 const FAITHFUL: &str = "## Review history\n\n- 2026-12-01, round 1: FAITHFUL.\n";
 
@@ -78,4 +78,113 @@ fn a_line_s_paths_are_its_crates_and_its_other_repository_paths() {
         named("- [ ] T3 dev/measurements/*/x.md"),
         ["dev/measurements"]
     );
+    // f138: a possessive and a line number are no part of a path
+    assert_eq!(
+        named("- [ ] T4 docs/container.md's rule, `dev/performance.md`'s table, tests/gate/test_map_vocabulary.py:44 and scripts/gates/codeid.py\u{2019}s"),
+        [
+            "docs/container.md",
+            "dev/performance.md",
+            "tests/gate/test_map_vocabulary.py",
+            "scripts/gates/codeid.py"
+        ]
+    );
+    // a `rust/` path above any crate's `src/` or `tests/` stands as written
+    assert_eq!(
+        named("- [ ] T6 rust/Cargo.toml and rust/guard/shared"),
+        ["rust/Cargo.toml", "rust/guard/shared"]
+    );
+    // without the clone's crates read, a Rust name names nothing
+    assert!(named("- [ ] T5 shared::tree's walk, tree/quoted.rs").is_empty());
+}
+
+/// A clone whose `rust/` holds the shared crate, the task crate, a workspace, four crates each called `c`, a build's `target/`
+/// and a hidden directory.
+fn crates_world(tag: &str) -> (TempDir, PathBuf) {
+    let dir = TempDir::new(&format!("held-{tag}"));
+    let clone = dir.join("c");
+    put(
+        &clone.join("rust/guard/shared/Cargo.toml"),
+        "[package]\nname = \"l7r_shared\"\n\n[dependencies]\nname = \"not this\"\n",
+    );
+    for f in ["tree.rs", "tree/quoted.rs", "tree/bind.rs", "lib.rs"] {
+        put(&clone.join("rust/guard/shared/src").join(f), "");
+    }
+    put(
+        &clone.join("rust/gate/crates/task/Cargo.toml"),
+        "[package]\nname = \"l7r-gate-task\"\n",
+    );
+    put(&clone.join("rust/gate/crates/task/src/builder_tree.rs"), "");
+    put(&clone.join("rust/gate/crates/task/src/tree.rs"), "");
+    put(
+        &clone.join("rust/Cargo.toml"),
+        "[workspace]\nmembers = []\n",
+    );
+    for n in ["p1", "p2", "p3", "p4"] {
+        put(&clone.join(format!("rust/{n}/c/Cargo.toml")), "");
+        put(&clone.join(format!("rust/{n}/c/src/lib.rs")), "");
+    }
+    put(&clone.join("rust/target/debug/x/src/quoted.rs"), "");
+    put(&clone.join("rust/.hidden/src/quoted.rs"), "");
+    (dir, clone)
+}
+
+#[test]
+fn a_line_s_rust_names_are_the_crates_they_name() {
+    let (_dir, clone) = crates_world("names");
+    let crates = Crates::read(&clone);
+    let shared = ["rust/guard/shared"];
+    let both = ["rust/gate/crates/task", "rust/guard/shared"];
+    // 467 T14's, T37's and T19's own shapes (f137): a module path, a relative file, a bare file
+    let t14 =
+        "- [ ] T14 (462 T134) shared::tree's walk reads the `<` and `>` of a `[[ ... ]]` test";
+    assert_eq!(named_in(t14, &crates), shared);
+    let t37 =
+        "- [ ] T37 shared::tree's nesting quote scan (tree/quoted.rs nested_spans, Nest::sub)";
+    assert_eq!(named_in(t37, &crates), shared);
+    assert_eq!(
+        named_in("- [ ] T19 bind.rs replaced() drops it", &crates),
+        shared
+    );
+    // a build's target and a hidden directory are never read
+    assert_eq!(named_in("- [ ] T9 quoted.rs", &crates), shared);
+    // a crate by its package's name, with or without its prefix, or by its directory's
+    assert_eq!(
+        named_in("- [ ] T1 crate::gate_task::x and l7r_shared::tree", &crates),
+        both
+    );
+    assert_eq!(
+        named_in("- [ ] T2 task::builder_tree, tree/bind.rs", &crates),
+        both
+    );
+    // a module path no crate is called by, read as its file
+    assert_eq!(named_in("- [ ] T3 tree::quoted", &crates), shared);
+    assert_eq!(named_in("- [ ] T3 src::tree and tree.rs", &crates), both);
+    // a name too common, or naming nothing, names no crate
+    let none =
+        "- [ ] T6 lib.rs, c::lib, c::crate, c::, crate::self, std::fs, /abs/x.rs, a.rs, debug::x";
+    assert!(named_in(none, &crates).is_empty());
+    // a clone with no rust/ reads no crates
+    assert!(named_in(t14, &Crates::read(&clone.join("none"))).is_empty());
+}
+
+#[test]
+fn an_unlisted_task_naming_its_crate_by_a_rust_name_is_held_back() {
+    let (dir, clone) = world("held-rust", "");
+    answered(&clone);
+    let (_crates, built) = crates_world("ranked");
+    std::fs::rename(built.join("rust"), clone.join("rust")).unwrap();
+    put(
+        &clone.join("specs/9101-open/spec.md"),
+        &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
+    );
+    put(
+        &clone.join("specs/9101-open/tasks.md"),
+        "- [ ] T14 (462 T134) shared::tree's walk reads the `<` and `>` of a test\n- [ ] T37 shared::tree's nesting quote scan (tree/quoted.rs nested_spans)\n- [ ] T15 plain work naming no path\n",
+    );
+    let at = |b: &str| dir.join(b).to_string_lossy().into_owned();
+    crate::builder_pool::write(&clone.join(".git"), &[tree(&at("b1"), "9101", &["T14"])]).unwrap();
+    let all = names(&ranked(&clone, "").work);
+    // red on 0f4218b702's rule: neither line names a repository path, so T37 was offered beside T14's tree on the same crate
+    assert!(!all.contains(&"9101 T37".to_owned()), "{all:?}");
+    assert!(all.contains(&"9101 T15".to_owned()), "{all:?}");
 }

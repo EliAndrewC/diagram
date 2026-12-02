@@ -128,3 +128,26 @@ fn a_blocking_hand_in_red_itself_is_charged_not_the_change_before_it() {
         .unwrap()
         .ends_with("check-1-p1-alone.log"));
 }
+
+/// 468 T47: a cure that does not apply onto a shorter prefix - it changes a file a change after that prefix added - is left out
+/// there: the prefix run without it, its tree put back at the prefix with the cures that did apply, and the cure named on no run
+/// it was not applied to.
+#[test]
+fn a_cure_that_does_not_apply_onto_a_prefix_is_left_out_of_its_run() {
+    let (w, _origin) = world("first-cure-unapplied");
+    let a = handed_in(&w, "T02", "- [ ] T02 an ordinary task", "a.txt");
+    handed_in(&w, "T03", "- [ ] T03 a change red on its own", "bad.txt");
+    // an earlier blocking hand-in that does apply: picked, and picked again once the later cure is backed out
+    let c = handed_in(&w, "T05", "- [ ] T05 [blocking] another fix", "fix2.txt");
+    handed_in(&w, "T04", "- [ ] T04 a change adding a file", "y.txt");
+    // the blocking hand-in changes y.txt as well, so it conflicts on every prefix before T04
+    std::fs::write(w.root.with_file_name("hand").join("y.txt"), "changed\n").unwrap();
+    let b = handed_in(&w, "T01", BLOCKING, "fix.txt");
+    handed_in(&w, "T07", "- [ ] T07 another ordinary task", "z.txt");
+    assert!(stepped(&w, &cured_only_by_the_fix, &direct::push, &|_| Ok(
+        ()
+    )));
+    let runs = prefix_runs(&w, "check-1");
+    let at_a = runs.iter().find(|r| r["prefix"] == a.as_str()).unwrap();
+    assert_eq!(at_a["cured"], serde_json::json!([c]), "{runs:?} {b}");
+}

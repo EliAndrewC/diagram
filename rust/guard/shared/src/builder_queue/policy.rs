@@ -765,10 +765,11 @@ pub fn gather(p: &Policy, g: &Ground, boards: &[Board]) -> Vec<Work> {
     let mut out = repairs_of(g);
     out.extend(entries(boards));
     out.extend(unlisted_of(p, g, boards));
-    held::unclash(&mut out, g.clone, g.reads, g.held, boards); // GUARD_EDIT_OK: feature 470 T27 - every held tree's paths
-                                                               // GUARD_EDIT_OK: feature 464 T37 - an entry or unlisted task whose every task is on origin/main is owed its tick, not a builder;
-                                                               // a repair stays: the lane's own entry, answered by its own hand-in
-                                                               // GUARD_EDIT_OK: feature 464 T80 - and one whose every task is handed in onto staging or develop is owed its landing
+    // GUARD_EDIT_OK: feature 470 T27 - every held tree's paths
+    held::unclash(&mut out, g.clone, g.reads, g.held, boards);
+    // GUARD_EDIT_OK: feature 464 T37 - an entry or unlisted task whose every task is on origin/main is owed its tick, not a builder;
+    // a repair stays: the lane's own entry, answered by its own hand-in
+    // GUARD_EDIT_OK: feature 464 T80 - and one whose every task is handed in onto staging or develop is owed its landing
     let done = |w: &Work| {
         w.tasks
             .iter()

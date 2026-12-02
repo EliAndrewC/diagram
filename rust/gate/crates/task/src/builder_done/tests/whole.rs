@@ -131,8 +131,8 @@ fn a_fix_up_whose_batch_the_lane_ended_is_named_closable_by_repair_moot_not_wait
     );
     let fix = git(&tree, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", "refs/l7r/done/9001-T04", &fix]);
-    let line = json!({"event": "done", "tree": tree, "detail": "9001 T04", "commit": fix, "repair_of": "r124"});
-    builder_tree::log_in(&root.join(".git"), &line);
+    let done = json!({"event": "done", "tree": tree, "detail": "9001 T04", "commit": fix, "repair_of": "r124"});
+    builder_tree::log_in(&root.join(".git"), &done);
     let lane = root.join(".git").join("l7r-lane");
     std::fs::create_dir_all(&lane).unwrap();
     let entry =
@@ -150,7 +150,7 @@ fn a_fix_up_whose_batch_the_lane_ended_is_named_closable_by_repair_moot_not_wait
         .contains("(the lane's repair r124) - waits on its batch, which carries it: make lane"));
     // its batch ended: no batch carries it, and the command that closes it is named
     let ended = json!({"event": "landed", "batch": "lane-78", "landed": [], "ended": {"why": "superseded"}});
-    log.push_str(&format!("{ended}\n"));
+    log = format!("{log}{ended}\n");
     std::fs::write(lane.join("lane.jsonl"), &log).unwrap();
     assert_eq!(
         super::super::off_staging(&root),
