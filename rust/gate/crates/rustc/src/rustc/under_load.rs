@@ -17,8 +17,10 @@
 //!   pre-warm's cargo) leaves the group, and that part is ended only by its own parent; a sweep of `/proc` by an environment mark was
 //!   priced and not built. A kill at the bound can cut a rustc mid-write (`prewarm.rs`: 29 of 54 cut builds failed to link after), so
 //!   build first, then load: the help says so, and `stale.rs` heals such a link once.
-//! - WHAT RE-RUNS: a plain `make rust-test` keeps its crate's green after the first loop and runs nothing after it; give it `ONLY=`
-//!   (never kept) or run the test binary itself.
+//! - WHAT RE-RUNS: a plain `make rust-test` keeps its crate's green after the first loop and runs nothing after it, and `ONLY=` keeps
+//!   no green but READS a standing one (`only.rs`), so with the crate's green standing every loop ran nothing and counted green
+//!   (469 T02, 2026-12-02: 12 of 12 "green" in 9 s, against 21 to 68 s for one real run of the land suite); give it `FRESH=1
+//!   REASON=` or run the test binary itself.
 //! - THE COUNTS: a run's exit other than 0 is red, but a run ended by the bound or by the caller's going is CUT, counted apart. Each
 //!   run's output goes to `c<copy>-l<loop>.log` in a directory of its own under the temporary directory; the green runs' logs are
 //!   removed at the end. The exit is 1 where any run was red, else 0.
@@ -48,7 +50,7 @@ const PER_CORE: usize = 3;
 const GRACE_S: f64 = 10.0;
 /// A burner: a shell's busy loop, one core.
 const BURNER: &str = "while :; do :; done";
-const USAGE: &str = "usage: make under-load CMD=\"<command>\" COPIES=<n> LOOPS=<n> MAX_MINUTES=<m> [BURNERS=<n>] - runs CMD in COPIES copies at once, each LOOPS times, beside BURNERS busy loops, all ended at MAX_MINUTES whatever the caller does; build first (a kill at the bound can cut a rustc), and give a make rust-test ONLY= so each loop runs again\n";
+const USAGE: &str = "usage: make under-load CMD=\"<command>\" COPIES=<n> LOOPS=<n> MAX_MINUTES=<m> [BURNERS=<n>] - runs CMD in COPIES copies at once, each LOOPS times, beside BURNERS busy loops, all ended at MAX_MINUTES whatever the caller does; build first (a kill at the bound can cut a rustc), and give a make rust-test FRESH=1 REASON= so each loop runs again (ONLY= reads a standing green and runs nothing)\n";
 
 /// What was asked.
 #[derive(Debug, Clone, PartialEq)]
