@@ -322,11 +322,13 @@ else
 fi
 SUITE_PID=$!
 rm -f "$WORK/$ID.timedout"; TIMED_OUT=""
-( trap 'exit 0' TERM; sleep "$BOUND" & wait $!; : > "$WORK/$ID.timedout"; kill_tree "$SUITE_PID" ) < /dev/null > /dev/null 2>&1 &
+# the watchdog's TERM trap kills its own sleep (470 T31): a trap of `exit 0` alone left the sleep reparented to init before the
+# runner's `pkill -P` could find it, one `sleep 1200` a suite run for 20 minutes - 558 to 625 of them at once, past half of pids.max
+( trap 'kill "$nap" 2>/dev/null; exit 0' TERM; sleep "$BOUND" & nap=$!; wait "$nap"; : > "$WORK/$ID.timedout"; kill_tree "$SUITE_PID" ) < /dev/null > /dev/null 2>&1 &
 WATCH=$!
 wait "$SUITE_PID"; rc=$?
-# a watchdog that fired is left to finish its kill (at most the grace and two ps calls); one that did not is stopped with its sleep
-if [ -e "$WORK/$ID.timedout" ]; then wait "$WATCH" 2>/dev/null; else kill -TERM "$WATCH" 2>/dev/null; pkill -P "$WATCH" 2>/dev/null; wait "$WATCH" 2>/dev/null; fi
+# a watchdog that fired is left to finish its kill (at most the grace and two ps calls); one that did not is stopped, its trap ending its sleep
+if [ -e "$WORK/$ID.timedout" ]; then wait "$WATCH" 2>/dev/null; else kill -TERM "$WATCH" 2>/dev/null; wait "$WATCH" 2>/dev/null; fi
 SUITE_PID=""
 if [ -e "$WORK/$ID.timedout" ]; then
   rm -f "$WORK/$ID.timedout"; rc=124; TIMED_OUT=1

@@ -225,6 +225,13 @@ pkill -KILL -f "sleep 8640[01]$" 2>/dev/null
 check "a bound that is no count keeps the default" 'b=$(HOOKS_SUITE_TIMEOUT_S=x bash "$T9/hookrun.sh" --bound) && case $b in "" | *[!0-9]*) false ;; esac && [ "$(HOOKS_SUITE_TIMEOUT_S=x bash "$T9/hookrun.sh" --bound)" = "$(env -u HOOKS_SUITE_TIMEOUT_S bash "$T9/hookrun.sh" --bound)" ] && [ "$(HOOKS_SUITE_TIMEOUT_S=0 bash "$T9/hookrun.sh" --bound)" != 0 ]'
 cp "$H/ok.sh" "$T9/ok.sh"; HOOKS_SUITE_TIMEOUT_S=30 env -u HOOKS_SHIM TMPDIR="$T9/tmp" bash "$T9/hookrun.sh" --swept "$T9/w" "$T9/g" ok ok.sh sha
 check "a green suite under the bound stays green" '[ "$(cat "$T9/w/ok.rc")" = ok ] && ! grep -q TIMEOUT "$T9/w/ok.log"'
+# 470 T31: the watchdog's sleep ends with its suite. Its TERM trap exited the watchdog and left the sleep running, reparented to init
+# before `pkill -P` could find it, so every suite run left a `sleep 1200` for 20 minutes - 558 to 625 sleeps at once in the sampler's
+# pid_top, 2026-12-02 03:06-03:09Z, past half of pids.max; reproduced 5 of 5 runs on the code before the fix
+for _ in 1 2 3; do HOOKS_SUITE_TIMEOUT_S=86397 env -u HOOKS_SHIM TMPDIR="$T9/tmp" bash "$T9/hookrun.sh" --swept "$T9/w" "$T9/g" ok ok.sh sha; done
+for _ in $(seq 20); do pgrep -fx "sleep 86397" > /dev/null || break; timeout 0.1 tail -f /dev/null; done
+check "a suite that ends under its bound leaves no watchdog sleep behind" '! pgrep -fx "sleep 86397" > /dev/null'
+pkill -KILL -fx "sleep 86397" 2>/dev/null
 check "make hooks-test bounds its user-level self-test too" 'grep -q "timeout -k [0-9]* \"\$\$bound\" bash \"\$\$uh\"" "$(dirname "$P")/../../Makefile"'
 
 # feature 468 T24: A SUITE PASSED STAYS PASSED ACROSS A LINT OR FORMAT FIX-UP. A suite green at a lane attempt (L7R_LANE_ATTEMPT) - run
