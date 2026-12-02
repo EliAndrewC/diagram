@@ -292,13 +292,16 @@ pub fn measure(
     measure_at(holds, batches, (refused, &[]), window, (cap, &[]))
 }
 
+/// Spans of time `(from, until)`, seconds.
+type Spans<'a> = &'a [(f64, f64)];
+
 /// The figure over the window `(lo, hi)`, the builder places each second the count of the latest of `logged` ([`places_in`]) at or
 /// before it, else `cap` (461 T189); a second inside one of `capped`, the soft cap's windows, counted in neither source (471 T20).
 #[must_use]
 pub fn measure_at(
     holds: &[Hold],
     batches: &[Batch],
-    (refused, capped): (&[(f64, f64)], &[(f64, f64)]),
+    (refused, capped): (Spans<'_>, Spans<'_>),
     (lo, hi): (f64, f64),
     (cap, logged): (usize, &[(f64, usize)]),
 ) -> Cross {

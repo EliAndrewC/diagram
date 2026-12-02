@@ -290,9 +290,7 @@ fn plan_verdict(
     cmd: &str,
     read: &[String],
 ) -> Option<Vec<Answer>> {
-    let Some(b) = builder(&event.input) else {
-        return None;
-    };
+    let b = builder(&event.input)?;
     // only where plan-section prints one of its sections from that file
     let tasks: Vec<&str> = b.task.split(',').collect();
     let read: Vec<String> = read

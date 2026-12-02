@@ -70,6 +70,8 @@ fn a_shell_reader_s_file_operand_is_a_read() {
         format!("grep -n -A 20 '^### T23' {p}"),
         format!("grep -n '^### T23' {p} | head; grep -n T23 {p}"),
         format!("L=1 grep -in x \"{p}\""),
+        // a count with a suffix is not small
+        format!("head -n 2K {p}"),
     ] {
         assert_eq!(bash(&cmd), vec![p], "{cmd}");
     }
@@ -93,6 +95,7 @@ fn naming_a_plan_file_without_reading_it_is_no_read() {
         "tail -3 specs/1-x/plan.md | cut -c1-80",
         "tail -n 5 specs/1-x/plan.md",
         "head --bytes=1000 specs/1-x/plan.md",
+        "tail --lines=3 specs/1-x/plan.md",
         // its headings alone, no line under them
         "grep -nE '^### T(326|327|329) ' specs/1-x/plan.md",
         "grep -n -e '^## ' -e '^### T1' specs/1-x/plan.md",
@@ -105,6 +108,8 @@ fn naming_a_plan_file_without_reading_it_is_no_read() {
         "ls specs/472-x/plan.md",
         "echo plan",
         "VAR=1",
+        // an assignment alone, no program, though it names a plan
+        "VAR=plan",
         "",
     ] {
         assert!(bash(cmd).is_empty(), "{cmd}");

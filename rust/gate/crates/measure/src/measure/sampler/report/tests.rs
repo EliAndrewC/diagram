@@ -252,8 +252,10 @@ fn a_row_for_each_count_of_trees_at_work() {
         .to_string()
     };
     // b1 builds over the samples at 10 and 20 s, b2 runs a cover pass over 20 s; the gate's own tool build, a slot wait and the
-    // clone's own build (no pool tree) are no work
+    // clone's own build (no pool tree) are no work, nor a work span with no end
+    let open = json!({"ev": "Phase", "src": "rust", "step": "build", "t0": "2026-11-26T12:00:05.000Z", "clone": tree("b2")});
     let lines = [
+        open.to_string(),
         span("b1", "build", ("05", "25")),
         span("b2", "cover-run", ("15", "25")),
         span("b1", "tool-build", ("28", "45")),
@@ -269,7 +271,7 @@ fn a_row_for_each_count_of_trees_at_work() {
     let at = got
         .iter()
         .position(|l| l.starts_with("  work |    - | samples |"))
-        .unwrap_or_else(|| panic!("{out}"));
+        .expect("the at-work rows' header");
     let rows: Vec<&str> = got[at + 1..at + 4].iter().map(|l| &l[..25]).collect();
     assert_eq!(
         rows,
