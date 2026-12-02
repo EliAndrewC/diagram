@@ -390,3 +390,25 @@ against the expected line above:
 All eleven: 57.0 minutes of builds and 19,272 MB of cache (`tool` 1,206 and `debug` 547 a tree). The minutes bear D4's lines out;
 the disk is a tenth of them because D4's lines are the old caches grown over days of use (coverage, every crate's debug build),
 while a tree warmed by the two builds holds only those: each grows toward its D4 figure as it is used, under the sweep's floor.
+
+## Step 8's carry list, in its order (463 T99; written by 463 T031)
+
+T99 asked for its items as one checklist here; each is carried into its task line, T139 or T140 (`tasks.md`, "Step 8"), and
+stated in full in the entry above that it cites. The order is the drafter's, set by when each must stand:
+
+1. **The origin check** (T88; "Owed by steps 7 and 8"), before the pause: T139's step (1). Observed 2026-12-02 ~17:50Z (method:
+   `git -C /diagram ls-remote --get-url origin`): `https://github.com/EliAndrewC/diagram`, so it passes today.
+2. **The claims sheet moved** (T104, T107; `.clones/`'s `RESEARCH-CLAIMS.md` entry), with the registry switch under one hold:
+   T140's job (1)(a), `make research-claims-move TO=/diagram/.worktrees THEN="make layout-move STEP=cutover"` from the clone. THEN
+   is the whole cutover, not its registry write alone: `layout-move STEP=cutover` writes the registry as its own step 5, after the
+   refs, the state and the coordinator's tree, and offers no command that writes only that entry - the drafter's choice, the
+   route that needs no code (the other, a cutover step that moves the sheet itself, is a change to `cutover.rs`). Its cost: every
+   claim write waits on the old sheet's lock for the cutover's length, inside the pause, where no builder runs. A cutover that
+   fails refuses the switch: the old sheet stays live and unsealed, the copy left equal. The live claims' owner as T105 decides.
+3. **The credential installed into `/diagram/.git`** (T86; the common directory's `github-credentials` entry), before the first
+   push from the new layout: T140's job (1)(b).
+4. **The tooling-state branch carried** (T87; the tooling-state branch entry), after the move and before the first push: T140's
+   job (1)(c), `git --git-dir=/diagram/.git/tooling-state.git branch coordinator diagram-backlog`.
+
+The first push from the new layout is T140's job (2) at the earliest (`make lane-start` from the coordinator's tree), so items 3
+and 4 stand before it.
