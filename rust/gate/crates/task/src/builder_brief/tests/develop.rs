@@ -78,3 +78,43 @@ fn a_filing_made_while_develop_is_red_is_briefed_from_staging_at_once() {
     );
     assert_eq!(pool_of(&root).len(), 1);
 }
+
+/// 468 T49: a `[blocking]` filing's tree starts at `staging`'s tip, which holds its line, so the block does not send its builder to
+/// `git show` it.
+#[test]
+fn a_blocking_filing_is_briefed_at_staging_s_tip_with_no_line_saying_where_to_read_it() {
+    let (dir, root) = world("brief-develop-blocking");
+    let mut e = env(&dir);
+    e.staged = true;
+    e.develop = true;
+    // the land doors: main already in staging, nothing else asked of a staging start
+    let doors = dir.join("land-doors");
+    l7r_gate_core::write_executable(
+        &doors,
+        "#!/bin/sh\n[ \"$2\" = --take-main ] && exit 0\nexit 2\n",
+    );
+    e.land = vec![doors.to_string_lossy().into_owned(), "land".to_owned()];
+    git(&root, &["update-ref", DEVELOP, "HEAD"]);
+    let filed = format!("{TASKS}- [ ] T50 [blocking] staging is red\n      research: rendering\n");
+    put(&root, "specs/9001-x/tasks.md", &filed);
+    git(&root, &["commit", "-qam", "T50 filed"]);
+    let tip = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", STAGING, &tip]);
+    let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let at = format!(
+        "the tree stands at staging's tip {} (T50's line is [blocking], 468 T49)",
+        &tip[..10]
+    );
+    assert!(
+        format!("{}{}", said.stdout, said.stderr).contains(&at),
+        "{}{}",
+        said.stdout,
+        said.stderr
+    );
+    assert!(
+        !said.stdout.contains("show refs/heads/staging:"),
+        "{}",
+        said.stdout
+    );
+}

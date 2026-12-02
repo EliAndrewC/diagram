@@ -504,6 +504,10 @@ fn the_runner_start_reads_the_base_a_tree_started_at_develop_hands_in_onto() {
     }
     let args = words(&["--hand-in", "T01", "9001"]);
     assert_eq!(followed_base(&args, &root), Ok(Base::Staged));
+    // a tree started at staging's tip (468 T49) rests on staging itself: onto it too
+    at(&t01, "staging");
+    assert_eq!(followed_base(&args, &root), Ok(Base::Staged));
+    at(&t01, "develop");
     // the knob's own reading wherever the start is not develop
     for args in [
         words(&["--hand-in", "T02", "9001"]),

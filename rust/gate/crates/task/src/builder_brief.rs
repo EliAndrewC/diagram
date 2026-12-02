@@ -84,7 +84,7 @@ struct Ask<'a> {
 }
 
 /// The line of `task` in a feature's tasks, open or archived.
-fn task_line(all: &str, task: &str) -> Option<String> {
+pub(crate) fn task_line(all: &str, task: &str) -> Option<String> {
     all.lines()
         .find(|l| {
             let rest = l.trim_start().strip_prefix("- [");
@@ -845,8 +845,10 @@ pub(crate) fn hinted(
     } else {
         String::new()
     };
-    // 464 T144: a line read from `staging` that the tree's start, `develop`, lacks yet - the builder told where to read it
-    if env.staged && !main {
+    // 464 T144: a line read from `staging` that the tree's start, `develop`, lacks yet - the builder told where to read it; none
+    // where the tree starts at `staging`'s tip, which holds it (468 T49)
+    let at_staging = env.develop && builder_tree::staging_start(&clone, &key, &bundle).is_some();
+    if env.staged && !main && !at_staging {
         tools.push_str(&unpromoted(&clone, &key, &name, &lines));
     }
     let known = targets(&std::fs::read_to_string(clone.join("Makefile")).unwrap_or_default());

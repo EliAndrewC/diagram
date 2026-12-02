@@ -523,7 +523,8 @@ fn base_now(f: &Found, tree: &Path, base: Base) -> Result<Result<String, Reply>,
 
 /// THE BASE THE TREE'S START NAMES (461 plan D18, D24's way-back row; 464's tier review f5): a tree the registry records started at
 /// `develop` rests on work develop holds and `origin/main` may lack, so it hands in onto `staging` whatever the knob `hand-in-base`
-/// says; any other tree, or one the registry records no start for, hands in where the knob names.
+/// says - and one started at `staging`'s tip (468 T49) rests on `staging` itself, so it does too; any other tree, or one the
+/// registry records no start for, hands in where the knob names.
 fn followed(f: &Found, knob: Base) -> Base {
     from_start(builder_pool::started(f.common(), f.tree()), knob)
 }
@@ -531,7 +532,7 @@ fn followed(f: &Found, knob: Base) -> Base {
 /// [`followed`]'s rule over the start the registry records.
 fn from_start(started: Option<builder_pool::Started>, knob: Base) -> Base {
     match started {
-        Some(at) if at.start == "develop" => Base::Staged,
+        Some(at) if at.start == "develop" || at.start == "staging" => Base::Staged,
         _ => knob,
     }
 }

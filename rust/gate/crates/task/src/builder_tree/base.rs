@@ -18,7 +18,7 @@ use l7r_gate_core::Reply;
 
 use l7r_shared::builder_pool::{self, Started};
 
-use super::start::Start;
+use super::start::{Start, STAGING};
 use super::{git, lock, refused, text, Env, Pool};
 
 /// `develop`'s branch, which the correctness tier alone moves.
@@ -58,7 +58,8 @@ pub(super) fn door(env: &Env, tree: &Path, args: &[&str]) -> (i32, String, Strin
     }
 }
 
-/// The held tree `tree` brought to its own base at `develop` (the module's doc): what was said and the base's sha, or why the
+/// The held tree `tree` brought to its own base at `develop` (the module's doc) - or, where `staging` gives why (468 T49,
+/// `start.rs`), to `staging`'s tip once main is taken in and the clone's HEAD filed: what was said and the base's sha, or why the
 /// handout is refused. A conflict taking main into `staging` is said, not refused: its repair is filed (`take_main`), and the
 /// tree's own base is merged apart.
 pub(super) fn develop(
@@ -66,6 +67,7 @@ pub(super) fn develop(
     tree: &Path,
     tasks: &[String],
     feature: &str,
+    staging: Option<&str>,
     env: &Env,
 ) -> Result<(String, String), String> {
     let refused = |what: &str, said: &str| {
@@ -97,19 +99,32 @@ pub(super) fn develop(
             let _ = write!(said, "builder-tree: {out}{err}");
         }
     }
-    let (code, out, err) = door(env, tree, &["--merge-main", DEVELOP]);
-    if code != 0 {
-        return Err(refused(
-            "origin/main could not be merged onto develop's tip as the tree's own base",
-            &err,
-        ));
-    }
-    let base = out.trim().to_owned();
+    let base = if let Some(why) = staging {
+        // the tip as it stands once main is taken in and the HEAD filed, which moved it
+        let tip = text(&git(&p.clone, &["rev-parse", STAGING]).1);
+        git(tree, &["checkout", "-q", "-f", "--detach", &tip]);
+        let _ = writeln!(
+            said,
+            "builder-tree: the tree stands at staging's tip {} ({why}, 468 T49)",
+            tip.get(..10).unwrap_or(&tip)
+        );
+        tip
+    } else {
+        let (code, out, err) = door(env, tree, &["--merge-main", DEVELOP]);
+        if code != 0 {
+            return Err(refused(
+                "origin/main could not be merged onto develop's tip as the tree's own base",
+                &err,
+            ));
+        }
+        let _ = write!(said, "builder-tree: {err}");
+        out.trim().to_owned()
+    };
     let at = builder_pool::base_ref(feature, tasks);
     git(&p.clone, &["update-ref", &at, &base]);
     let _ = writeln!(
         said,
-        "builder-tree: {err}builder-tree: the tree's own base {} kept at {at} until its release (develop is not moved)",
+        "builder-tree: the tree's own base {} kept at {at} until its release (develop is not moved)",
         base.get(..10).unwrap_or(&base)
     );
     Ok((said, base))
@@ -120,10 +135,7 @@ fn unfiled_head(p: &Pool) -> Option<String> {
     let (code, out) = git(&p.clone, &["rev-parse", "-q", "--verify", "HEAD^{commit}"]);
     // (one line, so no branch of its own stands unreached: the clone's HEAD always resolves where a tree is handed out)
     let head = Some(text(&out)).filter(|h| code == Some(0) && !h.is_empty())?;
-    let (code, _) = git(
-        &p.clone,
-        &["merge-base", "--is-ancestor", &head, "refs/heads/staging"],
-    );
+    let (code, _) = git(&p.clone, &["merge-base", "--is-ancestor", &head, STAGING]);
     (code == Some(1)).then_some(head)
 }
 
@@ -159,8 +171,17 @@ pub(super) fn based(
     env: &Env,
 ) -> Result<(String, String), String> {
     let (mut said, sha, word) = if start.develop {
-        match develop(p, tree, tasks, feature, env) {
-            Ok((said, sha)) => (said, sha, "develop"),
+        let staging = start.staging.as_deref();
+        match develop(p, tree, tasks, feature, staging, env) {
+            Ok((said, sha)) => (
+                said,
+                sha,
+                if staging.is_some() {
+                    "staging"
+                } else {
+                    "develop"
+                },
+            ),
             Err(why) => {
                 let _ = super::release(p, tasks, feature, env);
                 return Err(why);

@@ -552,7 +552,7 @@ fn take(
     if reserved(tasks) {
         return refused(RESERVED.to_owned());
     }
-    let start = match start_of(p, at, env) {
+    let start = match start_of(p, at, tasks, feature, env) {
         Ok(s) => s,
         Err(refusal) => return refusal,
     };
@@ -863,6 +863,7 @@ mod standing;
 mod start;
 
 use standing::{adopt, drop_tree, lane_start, list};
+pub(crate) use start::staging_start;
 use start::{cold_at, freed_landed, start_of};
 
 pub(crate) use env::Env;
