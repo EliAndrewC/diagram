@@ -30,9 +30,9 @@
     "utc": "2026-11-29T08:46:52Z"
   },
   "builders": {
-    "state": "5",
-    "why": "470 T25 memory-aware handout on main (ec8fed5f34); anon 2.2 GB plus kernel 0.9 GB of 10 GB with 4 builders; step toward 6 per owed 82",
+    "state": "3",
+    "why": "memguard killed the tier runner (l7r-gate lane --tier check, 1.6 GB) at 9.0 GB in use with 5 builders, the lane gate and the tier running; the 0.6 handout line holds new trees only, so running builders' compiles still filled the cap - halve the builders' share",
     "who": "Eli Courtwright",
-    "utc": "2026-12-02T05:23:29Z"
+    "utc": "2026-12-02T08:43:41Z"
   }
 }
