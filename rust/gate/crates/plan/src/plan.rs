@@ -108,7 +108,9 @@ fn held_row(feature: &str, rule: &str, blocks: &[String]) -> Value {
 /// listed where `PLAN_REVIEW_OK` was honored ([`held_row`]). WHY (feature 451 T262, measured 2026-11-26 by 451 T261's builder,
 /// replaying 12 escape records at their commits): the reason is the session's wording, a standing one carried from push to push,
 /// and 155 of the 160 records of 2026-11-25/26 named a cause the gate never had - so a reader classifies an escape by `held`.
-fn bypass_record(root: &Path, place: &str, why: &str, held: Option<Value>) {
+/// `task` is the task a tick asked for (none at a push, which asks no one task): WHY (474 T12, from 451 T270) the place names only
+/// the feature, so `make audit` could not count a tick's escapes by the task that owned what was held.
+fn bypass_record(root: &Path, place: &str, why: &str, held: Option<Value>, task: Option<&str>) {
     if !l7r_shared::checks::common_dir(root).is_dir() {
         return;
     }
@@ -120,6 +122,9 @@ fn bypass_record(root: &Path, place: &str, why: &str, held: Option<Value>) {
     let mut entry = json!({"utc": now_utc(), "target": format!("plan-gate {place}"), "commit": commit, "why": why});
     if let Some(held) = held {
         entry["held"] = held;
+    }
+    if let Some(task) = task {
+        entry["task"] = json!(task);
     }
     let mut out = Vec::new();
     let mut writer = serde_json::Serializer::with_formatter(
@@ -182,7 +187,7 @@ pub fn tick_gate_in(
     }
     guard_log("escaped", &format!("{name}: {why}"), "plan-review-ok");
     let held = json!([held_row(&format!("specs/{name}"), rule, &blocks)]);
-    bypass_record(root, &format!("tick {name}"), why, Some(held));
+    bypass_record(root, &format!("tick {name}"), why, Some(held), Some(task));
     (
         true,
         format!("tick: plan gate BYPASSED - {why} (recorded in the bypass records - `make audit` lists them)"),
@@ -560,7 +565,7 @@ fn door(words: &[String]) -> crate::Reply {
                     .map(|(feature, rule, _, blocks)| held_row(feature, rule, blocks))
                     .collect()
             });
-            bypass_record(root, word(2), word(3), held);
+            bypass_record(root, word(2), word(3), held, None);
             said("")
         }
         "active-task" => {

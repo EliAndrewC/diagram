@@ -6,9 +6,12 @@
 //! reading reasons, counted 60% of the escapes as unstarted tasks' template stubs; replayed at their commits (2026-11-26, 12
 //! records) the gate held no such stub in any and nothing at all in 7, and T261 was withdrawn on it.
 //!
-//! The classes are the shapes the record has. It names the place (`plan-gate push`, `plan-gate tick <feature>`), not the task
-//! asked for, so which task owns a held block is not in it: the place says what the gate judged there (451 T84) - at a push the
-//! ticked tasks' sections, at a tick the asked task's and those ticked before it, at both the blocks outside every task's section.
+//! The classes are the shapes the record has. It names the place (`plan-gate push`, `plan-gate tick <feature>`): the place says
+//! what the gate judged there (451 T84) - at a push the ticked tasks' sections, at a tick the asked task's and those ticked before
+//! it, at both the blocks outside every task's section. A tick's record also names the task asked for (`task`, 474 T12), and the
+//! tick escapes are counted by it; a record written before 474 T12 has none and is counted apart.
+
+use std::collections::BTreeMap;
 
 use serde_json::Value;
 
@@ -74,7 +77,23 @@ pub(super) fn class(record: &Value) -> Option<Class> {
     })
 }
 
-/// The count's lines over every bypass record: none where no record is a plan-gate escape, else a heading and each class's count.
+/// The task a tick's escape record asked for, as `<feature> <task>` (the feature from its place); None for a record of no tick, and
+/// `Some(None)` for a tick's record with no `task` (written before 474 T12).
+fn tick_task(record: &Value) -> Option<Option<String>> {
+    let feature = record
+        .get("target")
+        .and_then(Value::as_str)?
+        .strip_prefix("plan-gate tick ")?;
+    Some(
+        record
+            .get("task")
+            .and_then(Value::as_str)
+            .map(|task| format!("{feature} {task}")),
+    )
+}
+
+/// The count's lines over every bypass record: none where no record is a plan-gate escape, else a heading and each class's count,
+/// then the tick escapes by the task asked (474 T12), most first.
 pub(super) fn lines(records: &[Value]) -> Vec<String> {
     let classes: Vec<Class> = records.iter().filter_map(class).collect();
     if classes.is_empty() {
@@ -87,6 +106,27 @@ pub(super) fn lines(records: &[Value]) -> Vec<String> {
     for c in ALL {
         let n = classes.iter().filter(|k| **k == c).count();
         out.push(format!("  {n:>6}  {}", c.label()));
+    }
+    let ticks: Vec<Option<String>> = records.iter().filter_map(tick_task).collect();
+    if ticks.is_empty() {
+        return out;
+    }
+    out.push(format!(
+        "  PLAN_REVIEW_OK escapes at a tick by the task asked (each record's `task`, 474 T12) - {} records",
+        ticks.len()
+    ));
+    let mut by: BTreeMap<&str, usize> = BTreeMap::new();
+    for task in ticks.iter().flatten() {
+        *by.entry(task).or_default() += 1;
+    }
+    let mut rows: Vec<(&str, usize)> = by.into_iter().collect();
+    rows.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
+    out.extend(rows.iter().map(|(task, n)| format!("  {n:>6}  {task}")));
+    let none = ticks.iter().filter(|t| t.is_none()).count();
+    if none > 0 {
+        out.push(format!(
+            "  {none:>6}  no task recorded (a record before 474 T12)"
+        ));
     }
     out
 }

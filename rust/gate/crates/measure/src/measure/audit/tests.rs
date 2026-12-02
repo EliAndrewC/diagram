@@ -295,7 +295,13 @@ fn a_plan_gate_escape_is_classed_by_what_its_record_says_was_held() {
     let dir = scratch("audit-held");
     let none = dir.join("none");
     let record = |name: &str, target: &str, held: Option<&str>| {
-        let held = held.map_or_else(String::new, |h| format!(r#", "held": {h}"#));
+        // 474 T12: a tick's record names the task asked for - here T1 of every tick but record 2 and 9 (one written before it)
+        let task = if target.starts_with("plan-gate tick") && !["2", "9"].contains(&name) {
+            r#", "task": "T1""#
+        } else {
+            ""
+        };
+        let held = held.map_or_else(String::new, |h| format!(r#", "held": {h}"#)) + task;
         put(
             &dir,
             &format!(".git/l7r-records/bypass-log/2026-11/{name}.json"),
@@ -347,6 +353,9 @@ fn a_plan_gate_escape_is_classed_by_what_its_record_says_was_held() {
             "       1  a plan or its review record missing, no block listed\n",
             "       2  at a push: blocks held, of ticked tasks or outside every task\n",
             "       3  at a tick: blocks held, of the asked task, of tasks ticked before it or outside every task\n",
+            "  PLAN_REVIEW_OK escapes at a tick by the task asked (each record's `task`, 474 T12) - 5 records\n",
+            "       3  451-x T1\n",
+            "       2  no task recorded (a record before 474 T12)\n",
             "\n"
         )
     );

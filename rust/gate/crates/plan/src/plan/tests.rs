@@ -699,6 +699,11 @@ fn an_escape_is_dropped_where_the_gate_owes_nothing_and_its_record_carries_what_
     for record in &records {
         assert_eq!(record["held"], held, "{record}");
     }
+    // 474 T12: the tick's record names the task asked for, so `make audit` can count its escapes by task; a push asks none
+    for record in &records {
+        let task = (record["target"] == "plan-gate tick 375-x").then(|| json!("T05"));
+        assert_eq!(record.get("task"), task.as_ref(), "{record}");
+    }
     // a feature held on no block of its own (no record of a review) lists none
     std::fs::remove_file(dir.join("plan-review.json")).unwrap();
     assert!(ask("the record is rebuilt next").1.contains("BYPASSED"));
@@ -778,7 +783,7 @@ fn the_records_are_written_with_one_space_and_a_newline() {
 #[test]
 fn a_tree_with_no_dev_directory_records_no_bypass_and_triage_is_named_when_owed() {
     let root = scratch("nodev");
-    super::bypass_record(&root, "push", "a reason given", None);
+    super::bypass_record(&root, "push", "a reason given", None, None);
     assert!(!root.join("dev").exists() && !root.join(".git").exists());
     assert!(super::hint_of("x\n3\n").contains("claims owed a triage: 3"));
     assert_eq!(super::hint_of("0\n"), "");

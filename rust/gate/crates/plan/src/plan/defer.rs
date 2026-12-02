@@ -41,7 +41,7 @@ pub(super) fn record_as(root: &Path, dir: &Path, what: &str, why: &str, rule: &s
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
     guard_log("escaped", &format!("{name} {what}: {why}"), rule);
     let place = if rule == RULE { "decide-defer" } else { rule };
-    bypass_record(root, &format!("{place} {name} {what}"), why, None);
+    bypass_record(root, &format!("{place} {name} {what}"), why, None, None);
 }
 
 /// The tasks of `dir`'s feature decided under the escape, from the guard log: each entry of the plan gate's rule whose detail names
