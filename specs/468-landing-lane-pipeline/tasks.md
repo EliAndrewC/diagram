@@ -16,7 +16,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
-- [ ] T70 [bugfix] a carry re-adds a withdrawn task's box and plan stub (2026-12-02: 468 T67, withdrawn in the clone after r135's report, came back on staging when a carry's tasks.md side was taken; 470 T35's builder restored the withdrawal by hand): make carry and builder-done should keep a box withdrawn on either side withdrawn, never resurrect it from the other side's older copy
-      research: rendering
 - [ ] T72 [bugfix] the pulls-of-main tasks driver (rust/gate/crates/land/src/land/carry/pull_tasks.rs, keep_both) keeps an open box and its withdrawal both where each side added one in one hunk - 468 T70 fixed taken::again, which the carry and hand-in run, not the driver; found 2026-12-02 reading T70's paths, no instance seen
       research: rendering
