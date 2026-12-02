@@ -408,7 +408,8 @@ fn a_handout_by_hand_names_the_tasks_in_flight_its_entry_overlaps() {
 #[test]
 fn a_handout_by_hand_names_the_held_trees_its_task_line_overlaps() {
     let (dir, root, mut e, held) = queued("queue-take-unlisted");
-    e.cap = 5;
+    // five builders: the count bounds the trees held (470 T66)
+    (e.cap, e.builders) = (5, 5);
     let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
     put(
         &root,

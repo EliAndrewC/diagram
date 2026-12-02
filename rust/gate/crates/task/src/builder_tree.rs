@@ -635,6 +635,14 @@ fn take(
     };
     let kept = how.kept;
     let mut notes = freed_landed(p, &mut trees, env);
+    // and the builders' trees held at the stepped count, a lane repair owed taking one past it (470 T66)
+    if let Some(mut refusal) = count::refusal(env, &p.common, &trees, tasks, feature) {
+        if !notes.is_empty() {
+            notes.push_str(&save(p, &trees));
+        }
+        refusal.stderr = format!("{notes}{}", refusal.stderr);
+        return refusal;
+    }
     let mut blocked = false;
     for i in 0..trees.len() {
         let tree = trees[i].tree.clone();
@@ -923,6 +931,7 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
 
 mod base;
 mod check;
+mod count;
 pub(crate) mod credentials;
 mod env;
 pub(crate) mod keep;

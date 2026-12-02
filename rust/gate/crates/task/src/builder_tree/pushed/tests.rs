@@ -10,7 +10,8 @@ use crate::builder_tree::tests::{env, pool_of, words, world};
 fn a_push_that_lands_a_held_tree_s_work_releases_it_and_the_list_names_it_first() {
     let (dir, root) = world("pool-pushed");
     let mut e = env(&dir);
-    e.cap = 4;
+    // four builders: the count bounds the trees held (470 T66)
+    (e.cap, e.builders) = (4, 4);
     git(&root, &["push", "-q", "origin", "main"]);
     let carried = run(&words(&["take", "T01", "9001"]), &root, &e);
     let committed = run(&words(&["take", "T02", "9001"]), &root, &e);

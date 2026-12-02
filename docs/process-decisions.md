@@ -758,6 +758,49 @@ The mean stepped count for each option, from the recorded readings (in brackets,
 **Reopens** if the falsifier's slot clause fires at 6.0 (a slot step whose reading an hour later is no lower), or if hand-ins a
 clock hour at 3 or 4 builders are no better than at 2. Builder-caused waits come back when 470 T49's start marks land.
 
+## The stepped builder count bounds the trees held, at the handout (470 T66, decided by its builder, 2026-12-02)
+
+At a stepped count of 2 the pool held 3.9 trees (470 T65). The cause was not the three paths the brief named. The handout never
+read the count: `make builder-tree` refused only a NEW tree past the pool's cap (the recorded count, never lowered), so a free
+warm tree went out whatever the step. `make builder-next`'s "N of M builders in flight" and the Stop guard's idle rule read the
+count; nothing held a handout to it. The record is `dev/measurements/2026-12-02/470-t66-held-vs-count/results.md` (`replay.py`
+over the pool's log, `replay.out`): 2026-12-01..02, 478 takes.
+
+- 325 takes (68%) found the builders' trees held at or past the count the handout read: 150 ordinary, 137 on `SCHED_OK`, 34
+  repairs or fix-ups, 2 measurements, 2 with no brief. 311 of them read a count of 2.
+- No tree stayed held past its hand-in: 1,016 `done` lines, each released the same second.
+- Trees held, time-weighted, at a count of 2: 3.90 (19.7 h); at 3: 3.80 (12.1 h).
+
+**DECIDED.**
+
+- **The count bounds trees held, not builds running.** Every reading that steps it (memory, process slots, host io, another
+  container, build-slot waits) is caused by builders at work, and a builder at work is a tree held. Builds running are already
+  bounded where they start, by the build slots and the memory line (470 T25, T38). The handout is the one place to say no
+  without stopping work.
+- **A new tree is refused while the builders' trees held are at or past the count** (`builder_tree/count.rs`), a free warm one
+  too, with a `count-refused` line on the pool's log. A tree the tasks hold is handed back. A builder in flight keeps its tree:
+  a step down is a builder fewer from the next handout, never a builder stopped.
+- **A repair or fix-up the lane owes takes a tree past the count**, read as 470 T28's yield reads it (`repairs::offer`).
+- **`SCHED_OK` and measurements are counted.** `SCHED_OK` departs from the policy's pick, not from the count; a measurement
+  holds a tree and may build.
+- **No escape.** The count steps back up by itself, a hand-in frees a tree, and `make builders-set` is the recorded count's
+  door.
+
+Replayed under the rule, each deferred take keeping its hold's length: trees held at count 2 go from 3.90 to 2.13, at 3 from
+3.80 to 2.96, all hours from 3.01 to 2.11. The 369 deferred takes wait a median 600 minutes in that replay. This is an upper
+bound and not a forecast: it keeps every hold's length, but a hold at fewer builders waits less on slots, and a session at the
+count briefs nothing new rather than queueing.
+
+**Declined.**
+
+- **Bounding builds running** (a per-builder build gate on the stepped count). The slots already bound concurrent compiles at
+  2 wide and 1 small, and a gate inside a builder's run would hold a builder mid-task, which is the waiting a step down exists
+  to remove.
+- **Lowering the pool's cap with the step.** It would drop no warm tree, but it would refuse only cold trees, which is the bug.
+- **Exempting `SCHED_OK` briefs.** They were 137 of the 325 takes past the count.
+
+**Reopens** if hand-ins a clock hour fall at the count against 470 T65's 2-builder figure, or if a lane repair waits on the count.
+
 ## The measurements saved before the push's measurement check, each with its decision (474 T30, backfilled 2026-12-02)
 
 474 T15 made the push refuse a measurement under `dev/measurements/` that no entry here or in `dev/audits/` names (451 T320's rule).
