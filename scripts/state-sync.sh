@@ -169,7 +169,12 @@ commit() { # the state as it stands, committed on the clone's branch over its ti
 if [ "$ACTION" = restore ]; then
   fetch "$FROM"; rc=$?
   [ "$rc" = 2 ] && finish "failed: $REMOTE was not reached: $(why)" 1
-  [ "$rc" = 1 ] && finish "the repository holds no branch $FROM - nothing to restore"
+  # a clone of another name (a replacement container's) asks its own branch: the message names the ones there are, with the form
+  # that restores one (474 T10; rehearsed 2026-11-26, it said only 'no branch <name>')
+  if [ "$rc" = 1 ]; then
+    held=$(g ls-remote --heads "$REMOTE" 2>/dev/null | sed 's|.*refs/heads/||' | paste -sd ' ' -)
+    finish "the repository holds no branch $FROM - nothing to restore; it holds: ${held:-no branch at all}${held:+ - restore one with make state-restore FROM=<name>, e.g. make state-restore FROM=${held%% *}}"
+  fi
   merge_in "refs/remotes/state/$FROM" || finish "failed: the merge of $FROM stopped: $(why)" 1
   finish "restored $FROM: $ANSWERS answers new here, $LINES log lines new here, $RECORDS records new here; every answer both hold keeps the newer record"
 fi

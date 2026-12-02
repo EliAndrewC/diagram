@@ -139,6 +139,7 @@ echo "9. another clone's state, by name; a name the repository does not hold"
 D="$T/a/.clones/beta"; clone "$D"
 OUT=$(run "$D" restore); RC=$?
 [ "$RC" = 0 ] && seen "$OUT" 'holds no branch beta' && ok "no branch for this clone: said, exit 0" || no "no branch for this clone" "rc=$RC $OUT"
+seen "$OUT" 'it holds: alpha' && seen "$OUT" 'make state-restore FROM=alpha' && ok "and it lists the branches the repository holds, with the FROM= form (474 T10)" || no "the no-branch message lists the branches and the FROM= form" "$OUT"
 OUT=$(run "$D" restore alpha)
 [ -f "$D/.git/record-checks/source-reader%3A0004.json" ] && [ -f "$D/.git/l7r-events/451-x.jsonl" ] && ok "restore <clone> brings another clone's state" || no "restore <clone> brings another clone's state" "$OUT"
 OUT=$(run "$D" push)
