@@ -255,3 +255,6 @@
 - [x] T108 The container's pids cgroup hit its limit (pids.max 2048, pids.events max=317, peak 2048) during check-554 (2026-12-01 17:24Z): gate-write-hooks, l7r-guard, land-tooling, state-sync and sync-with-main failed with fork EAGAIN; nothing samples the pid count, so what filled it is unknown - add pids.current to the sampler's line (mem-samples.jsonl) and find the consumer; T069's suites alone peak at about 450 pids, 8-way fan-out of its 21 owned suites peaked at 497 total (2026-12-01)
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-562): develop 93f514a8c3 fast-forwarded onto main, its checks green
+- [x] T114 tests/hooks/test-queue-and-wait-layout.sh (463 T074) is on neither hooks-test roster list, so make hooks-test never runs it (found by T028's spec-cycle, 2026-12-02): add it to the roster the Makefile's hooks-test reads, red first by a case the roster's own check names
+      research: rendering
+      verify: DONE. covered by 463 T113 (b2c82b2282, on main f62f974d71): both hooks-test roster lists name test-queue-and-wait-layout.sh
