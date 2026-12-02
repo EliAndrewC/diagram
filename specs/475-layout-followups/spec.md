@@ -21,7 +21,7 @@ Feature 463 (the develop branch layout) had grown large: 33 open tasks and a 138
 (`request.md`'s figures, the session's measure). The GM, 2026-12-01: "Okay, so what is still open, and do we need to close out any
 of these overly large features for token management as we do?  Moving to followup tasks?" The session answered by naming nine of
 463's open tasks, and he replied: "yes please file the followup feature for those 9 tasks." Moving them takes their plan sections
-out of the `plan.md` that plan reviews and spec-fidelity read whole: 463's `plan.md` went from 136,446 to 117,499 bytes, 18,947
+out of the `plan.md` that plan reviews and spec-fidelity read whole: 463's `plan.md` went from 136,446 to 117,500 bytes, 18,946
 bytes or about 14% (observed 2026-12-01, method: `wc -c` before and after the move). `request.md` estimated 12-13 KB, about 9%,
 before the move.
 
@@ -35,7 +35,8 @@ before the move.
   `### T<n> Approach` in 463's `plan.md`) move into this feature's `tasks.md` and `plan.md`. They are renumbered T01 to T09 in 463's
   order, and each line names its 463 id first, `(463 T<n>)`. A bare `T<n>` in a moved line or section means 463's task of that
   number. The line's text is otherwise unchanged except for T09's note (FR-003). Each plan section moves whole with only its
-  headings renumbered (all nine were unfilled stubs at the move). These are the session's rules, after 462 T645's move into 467 to
+  headings renumbered (at the move every section was an unfilled stub but
+  463 T85's, now T04, whose heading names its finding). These are the session's rules, after 462 T645's move into 467 to
   474, not the GM's words.
 
 - **FR-003 T09 may already be done.** 463 T124 (here T09) is the clippy `naive_bytecount` red at

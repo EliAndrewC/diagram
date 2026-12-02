@@ -6,7 +6,7 @@
 
 ## Summary
 
-A container (`spec.md`): nine of feature 463's open tasks, those not tied to a migration step, moved here on 2026-12-01. It has no design of its own: each task's plan is the section it carried from 463, moved whole, its headings renumbered to this feature's id and nothing else changed. All nine moved as unfilled stubs. A bare `T<n>` in a section means 463's task of that number; a D-number, FR or SC such a section names is 463's.
+A container (`spec.md`): nine of feature 463's open tasks, those not tied to a migration step, moved here on 2026-12-01. It has no design of its own: each task's plan is the section it carried from 463, moved whole, its headings renumbered to this feature's id and nothing else changed. At the move every section was an unfilled stub but T04's (463 T85's), whose heading names its finding. A bare `T<n>` in a section means 463's task of that number; a D-number, FR or SC such a section names is 463's.
 
 ## Task sections
 
