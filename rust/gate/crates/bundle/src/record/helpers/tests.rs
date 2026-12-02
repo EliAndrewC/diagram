@@ -114,6 +114,17 @@ fn quote_verbatim_reports_each_question_and_writes_its_json() {
     assert_eq!(quote_verbatim(&a(&["--root", &r, "0001"]), &root).code, 1);
 }
 
+/// The registry the canon links are read from refused (a file in `sources/` no fragment name allows): said, exit 1 (474 T42's read).
+#[test]
+fn quote_verbatim_stops_where_the_registry_is_refused() {
+    let (_d, root) = world("helpers-quote-registry");
+    put(&root.join("research"), "sources/not-a-fragment.txt", "x\n");
+    let got = quote_verbatim(&a(&["--root", &s(&root), "0001"]), &root);
+    assert_eq!(got.code, 1, "{}", got.stdout);
+    assert!(got.stderr.starts_with("RecordError: "), "{}", got.stderr);
+    assert!(got.stderr.contains("not-a-fragment.txt"), "{}", got.stderr);
+}
+
 #[test]
 fn quote_verbatim_stops_where_a_fetch_or_a_write_fails() {
     let (d, root) = world("helpers-quote-fail");

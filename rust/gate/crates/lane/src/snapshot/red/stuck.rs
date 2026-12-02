@@ -17,6 +17,7 @@
 //! snapshot is green - a bisection there charges the first change after it with the stuck change's own red wherever that red
 //! outlives it, an innocent change ejected.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_land::land::branches::short;
@@ -90,11 +91,16 @@ pub(crate) fn sources(
         )
         .filter(|c| !c.trim().is_empty());
         let whose = match last {
-            Some(c) => {
-                let c = c.trim();
-                match hand_in(hand_ins, c) {
-                    Some(h) => format!("{} {} {}", short(c), h.feature, h.tasks.join(" ")),
-                    None => short(c).to_owned(),
+            Some(commit) => {
+                let commit = commit.trim();
+                match hand_in(hand_ins, commit) {
+                    Some(hand) => format!(
+                        "{} {} {}",
+                        short(commit),
+                        hand.feature,
+                        hand.tasks.join(" ")
+                    ),
+                    None => short(commit),
                 }
             }
             None => "develop's own".to_owned(),
@@ -117,7 +123,7 @@ fn said(sources: &[String]) -> String {
         .collect::<Vec<_>>()
         .join(", ");
     if more > 0 {
-        text.push_str(&format!(" and {more} more"));
+        let _ = write!(text, " and {more} more");
     }
     text
 }
@@ -144,7 +150,7 @@ pub(super) fn first(
         .and_then(|p| Some(p.file_name()?.to_string_lossy().into_owned()))
         .unwrap_or_default();
     let whose = h.map_or_else(
-        || short(bad).to_owned(),
+        || short(bad),
         |h| format!("{} {} ({})", h.feature, h.tasks.join(" "), short(bad)),
     );
     let attempt = snap.attempt.to_string_lossy();

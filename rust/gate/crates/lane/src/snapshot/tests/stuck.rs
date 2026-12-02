@@ -5,6 +5,8 @@
 //! chain still holds the change is run whole, never bisected again nor asked again, and moves `develop` once it is green (the
 //! arbiter's ruling on ask:tier-475-T02-stuck: test a snapshot that runs through the fix, never re-blame or eject T02).
 
+use std::fmt::Write as _;
+
 use super::pin::ASK;
 use super::*;
 
@@ -38,7 +40,7 @@ fn hand_in_as(w: &World, feature: &str, task: &str, file: &str) -> String {
 fn run(tree: &Path, target: &str, attempt: &Path) -> i32 {
     let has = |f: &str| tree.join(f).exists();
     let mut text = std::fs::read_to_string(attempt).unwrap_or_default();
-    text.push_str(&format!("ran {target}\n"));
+    let _ = writeln!(text, "ran {target}");
     let code = match target {
         "rust-test" if has("t02.txt") && !has("t02-fix.txt") => {
             text.push_str("HOOK TESTS FAILED: make-only-hooks.sh\n");

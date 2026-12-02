@@ -358,6 +358,10 @@ pub fn decide(
 /// setting, `last_step` when the last step was (none: never), `every` the interval, `owed` the steps down not yet given back, by
 /// reason.
 #[must_use]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one rule read top to bottom: the down's readings and words, then the up's (470 T61)"
+)]
 pub fn decide_owed(
     hist: &[Seen],
     count: usize,

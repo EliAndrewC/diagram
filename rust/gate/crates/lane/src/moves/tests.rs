@@ -101,15 +101,15 @@ fn an_ended_batch_s_carried_fix_up_is_closed_moot_by_the_runner_and_logged() {
         git(w.root(), &["rev-parse", "refs/l7r/fixup-ended/lane-78"]),
         w.fix
     );
-    let line = w.lane().last().unwrap().clone();
-    assert_eq!(line["event"], "move");
-    assert_eq!(line["move"], "moot");
-    assert_eq!(line["repair"], "r124");
-    assert_eq!(line["batch"], "lane-78");
-    assert_eq!(line["utc"], NOW);
-    assert_eq!(line["carried"][0]["on"], "origin/main");
-    assert_eq!(line["carried"][0]["change"], w.fix.as_str());
-    assert_eq!(made[0], line);
+    let moved = w.lane().last().unwrap().clone();
+    assert_eq!(moved["event"], "move");
+    assert_eq!(moved["move"], "moot");
+    assert_eq!(moved["repair"], "r124");
+    assert_eq!(moved["batch"], "lane-78");
+    assert_eq!(moved["utc"], NOW);
+    assert_eq!(moved["carried"][0]["on"], "origin/main");
+    assert_eq!(moved["carried"][0]["change"], w.fix.as_str());
+    assert_eq!(made[0], moved);
     // made once: the next poll finds nothing to close
     let lane = w.lane();
     assert!(sweep(&w.common, NOW).is_empty());
@@ -138,6 +138,15 @@ fn a_fix_up_with_no_done_ref_standing_is_history() {
     let (pool, lane) = (w.pool(), w.lane());
     assert!(sweep(&w.common, NOW).is_empty());
     assert_eq!((w.pool(), w.lane()), (pool, lane));
+}
+
+/// Only a fix-up's entry is the runner's to close: an entry of another kind, its done refs standing, is left to the session.
+#[test]
+fn an_entry_of_another_kind_is_left() {
+    let w = world("move-kind", true, true);
+    let entry = json!({"utc": "2026-12-02T04:00:00Z", "repair": "r124", "kind": "integrate", "feature": "463-x", "tasks": ["463:T115", "468:T55"], "batch": "lane-78", "why": "integrate"});
+    put(w.root(), ".git/l7r-lane/repairs.jsonl", &lines(&[entry]));
+    w.untouched();
 }
 
 /// The runner's step keeps its own result, the moves made after it whatever it was.

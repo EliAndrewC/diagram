@@ -29,7 +29,7 @@ pub const EVENT: &str = "waits";
 
 /// A dependent that waits: its commit, the dependency, that dependency's revert and repair, and the chain index the cut stands at.
 #[derive(Debug)]
-struct Wait {
+pub(super) struct Wait {
     change: String,
     on: String,
     revert: String,
@@ -42,7 +42,7 @@ fn holds(tree: &Path, sha: &str, tip: &str) -> bool {
 }
 
 /// The revert on `staging` of `x` (as the reverted change or one reverted with it): the last `revert` line naming it, its `to`.
-fn revert_of(lane: &[Value], x: &str) -> Option<String> {
+pub(super) fn revert_of(lane: &[Value], x: &str) -> Option<String> {
     let named = |l: &Value| {
         l["reverted"].as_str().is_some_and(|c| names(x, c))
             || l["with"]
@@ -66,30 +66,45 @@ fn repair_of(lane: &[Value], x: &str) -> String {
 }
 
 /// Whether `x`'s ejection is answered up to `at`: a later hand-in of its tasks that `at` holds and its revert does not, or its
-/// repair answered moot.
-fn answered(
-    tree: &Path,
-    all: &[HandIn],
-    pool: &[Value],
-    x: &str,
-    revert: &str,
-    repair: &str,
-    at: &str,
-) -> bool {
-    if mooted(pool, repair).is_some() {
+/// repair answered moot. A later hand-in ejected itself (a red repair reverted on `staging`) answers nothing, so the dependent goes
+/// on waiting until a hand-in of the same tasks stands (lane-97's tier review, finding f148: 14 of the 98 `eject` lines named a
+/// repair, r111 and r115 each ejected twice; a second ejection of a task goes to the round arbiter with no repair of its own).
+fn answered(t: &Ask, x: &str, revert: &str, repair: &str, at: &str) -> bool {
+    if mooted(t.pool, repair).is_some() {
         return true;
     }
-    let Some(hx) = all.iter().find(|h| names(&h.commit, x)) else {
+    let Some(hx) = t.all.iter().find(|h| names(&h.commit, x)) else {
         return false;
     };
-    all.iter()
-        .filter(|o| o.commit != hx.commit && o.shares(hx))
-        .any(|o| holds(tree, &o.commit, at) && !holds(tree, &o.commit, revert))
+    t.all
+        .iter()
+        .filter(|o| o.commit != hx.commit && o.shares(hx) && !ejected(&o.commit, t.lane))
+        .any(|o| holds(t.tree, &o.commit, at) && !holds(t.tree, &o.commit, revert))
+}
+
+/// What [`answered`] reads: the tree, every hand-in, the pool's log and the lane's.
+struct Ask<'a> {
+    tree: &'a Path,
+    all: &'a [HandIn],
+    pool: &'a [Value],
+    lane: &'a [Value],
 }
 
 /// The first wait of the chain `develop`..`at` (the module's doc): the one whose cut stands earliest.
-fn first(tree: &Path, at: &str, chain: &[String], pool: &[Value], lane: &[Value]) -> Option<Wait> {
+pub(super) fn first(
+    tree: &Path,
+    at: &str,
+    chain: &[String],
+    pool: &[Value],
+    lane: &[Value],
+) -> Option<Wait> {
     let all = log::hand_ins(pool);
+    let ask = Ask {
+        tree,
+        all: &all,
+        pool,
+        lane,
+    };
     let at_of = |sha: &str| chain.iter().position(|c| names(c, sha));
     let mut found: Option<Wait> = None;
     for (i, change) in chain.iter().enumerate() {
@@ -117,7 +132,7 @@ fn first(tree: &Path, at: &str, chain: &[String], pool: &[Value], lane: &[Value]
                 continue;
             }
             let repair = repair_of(lane, x);
-            if answered(tree, &all, pool, x, &revert, &repair, at) {
+            if answered(&ask, x, &revert, &repair, at) {
                 continue;
             }
             let cut = [Some(i), at_of(x), at_of(&revert)]

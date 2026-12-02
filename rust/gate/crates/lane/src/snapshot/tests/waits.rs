@@ -2,7 +2,8 @@
 //! base held 468 T58 (14923e0a7f); T58 was ejected from `staging` at check-631, T62 handed in onto the revert at 06:17Z, and
 //! check-633 ran T62 without T58 and ejected it, its line naming no T58 to wait on. Here the dependent's `done` line names the
 //! commits its base held (`built_on`), and the tier holds its snapshot short of the dependent until the dependency's repair is on
-//! `staging` - in both orders: the dependent handed in after the ejection, and one already on `staging` when it came.
+//! `staging` - in both orders: the dependent handed in after the ejection, and one already on `staging` when it came - and a
+//! repair handed in red and ejected in its turn answers nothing (lane-97's tier review, finding f148).
 
 use super::direct::handed_in;
 use super::*;
@@ -138,4 +139,80 @@ fn a_dependent_whose_base_held_the_revert_or_whose_repair_was_mooted_does_not_wa
     assert!(step_once(&w));
     assert!(of(&w, "waits").is_empty());
     assert_eq!(ejected(&w), [x, d]);
+}
+
+#[test]
+fn a_repair_handed_in_red_and_ejected_answers_nothing_and_the_dependent_waits_on() {
+    let w = world("waits-red-repair");
+    let x = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
+    assert!(step_once(&w));
+    let repair = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
+    assert!(step_once(&w));
+    assert_eq!(ejected(&w), [x.clone(), repair.clone()]);
+    // T62, built on a base holding T58, is handed in after both ejections
+    let d = hand(&w, "T62", &[("uses.txt", "u\n")], &[x.clone()]);
+    let held = w.tip(DEVELOP);
+    assert!(!step_once(&w));
+    assert_eq!(w.tip(DEVELOP), held);
+    assert_eq!(ejected(&w), [x.clone(), repair.clone()]);
+    let waits = of(&w, "waits");
+    assert_eq!(waits.len(), 1, "{waits:?}");
+    assert_eq!(waits[0]["change"], d.as_str());
+    assert_eq!(waits[0]["on"], x.as_str());
+    // the repair's own repair reaches staging green: the hold lifts and T62 was never charged
+    let green = hand(&w, "T58", &[("mod.txt", "m\n")], &[]);
+    assert!(step_once(&w));
+    assert_eq!(w.tip(DEVELOP), green);
+    assert_eq!(ejected(&w), [x, repair]);
+}
+
+#[test]
+fn two_dependents_wait_at_the_first_and_the_green_work_before_them_moves_develop() {
+    let w = world("waits-two");
+    let x = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
+    assert!(step_once(&w));
+    let e = hand(&w, "T63", &[("e.txt", "e\n")], &[]);
+    let d = hand(&w, "T62", &[("uses.txt", "u\n")], &[x.clone()]);
+    hand(&w, "T64", &[("also.txt", "a\n")], &[x.clone()]);
+    step_once(&w);
+    assert_eq!(w.tip(DEVELOP), e);
+    assert_eq!(ejected(&w), [x.clone()]);
+    let waits = of(&w, "waits");
+    assert_eq!(waits.len(), 1, "{waits:?}");
+    assert_eq!(waits[0]["change"], d.as_str());
+    assert_eq!(waits[0]["on"], x.as_str());
+    assert_eq!(waits[0]["cut"], e.as_str());
+}
+
+#[test]
+fn a_dependency_s_revert_and_hand_in_are_read_as_the_logs_have_them() {
+    use crate::snapshot::waits::{first, revert_of};
+    // a change reverted with another (the revert line's `with`) has that revert
+    let lane = vec![
+        serde_json::json!({"event": "revert", "branch": STAGING, "reverted": "aaaaaaa", "with": ["bbbbbbb"], "to": "rev1"}),
+    ];
+    assert_eq!(revert_of(&lane, "bbbbbbb").as_deref(), Some("rev1"));
+    // ejected with no revert on staging: nothing to wait on
+    let pool = vec![
+        serde_json::json!({"event": "done", "handed_in": true, "commit": "ccccccc", "built_on": ["bbbbbbb"]}),
+    ];
+    let ejects = vec![serde_json::json!({"event": "eject", "change": "bbbbbbb", "repair": "r9"})];
+    assert!(first(
+        Path::new("/nonexistent"),
+        "tip",
+        &["ccccccc".to_owned()],
+        &pool,
+        &ejects
+    )
+    .is_none());
+    // a dependency the pool's log holds no hand-in of is never answered by one: the dependent waits
+    let w = world("waits-unknown");
+    let x = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
+    assert!(step_once(&w));
+    let revert = w.tip(STAGING);
+    let pool = vec![
+        serde_json::json!({"event": "done", "handed_in": true, "commit": "ccccccc", "built_on": [x]}),
+    ];
+    let lane = crate::log::read(&w.common);
+    assert!(first(&w.root, &revert, &["ccccccc".to_owned()], &pool, &lane).is_some());
 }

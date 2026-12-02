@@ -115,3 +115,12 @@ fn a_withdrawn_box_and_the_other_side_s_open_copy_stand_once_withdrawn() {
     assert_eq!(drive(&files).code, 0);
     assert_eq!(std::fs::read_to_string(&files[1]).unwrap(), both);
 }
+
+/// A side the driver cannot read (a race once `git merge-file` has read it): said, naming the file.
+#[test]
+fn a_side_that_cannot_be_read_is_said() {
+    let dir = l7r_shared::tempdir::TempDir::new("t240-side");
+    let gone = dir.path().join("gone").to_string_lossy().into_owned();
+    let why = super::side(&gone).unwrap_err();
+    assert!(why.starts_with(&format!("cannot read {gone}: ")), "{why}");
+}

@@ -130,6 +130,29 @@ fn the_record_carries_what_memory_is_owed_and_an_older_record_reads_it_from_its_
     );
 }
 
+/// An older record whose step down was on the handout's memory reading (no `mem_owed`) owes that step back too, as one on the
+/// shared cap does.
+#[test]
+fn an_older_record_stepped_on_the_handout_s_reading_is_given_its_step_back() {
+    let dir = l7r_shared::tempdir::TempDir::new("adjust-mirror-line");
+    let common = dir.join("git");
+    std::fs::create_dir_all(&common).unwrap();
+    let at0: u64 = 1_796_183_915;
+    std::fs::write(
+        builder_auto::path(&common),
+        json!({"count": 2, "ceiling": 4, "at": at0, "from": 3, "why": "the handout's memory reading past its line for 5 min: 6.1 of a 5.6 GiB line"}).to_string(),
+    )
+    .unwrap();
+    let mut a = Adjuster::new();
+    let end = at0 + 3600;
+    for at in (end - MEM_UP_S..=end).step_by(10) {
+        let mut row = json!({"host": {"io_full": [0.0, 0.0, 0.5]}, "others": [], "shared": {"max": 10_737_418_240_u64, "used": 2_791_728_742_u64}});
+        let _ = a.after(&common, &mut row, at, 4, 10);
+    }
+    let rec = builder_auto::record(&common).unwrap();
+    assert_eq!(rec["count"].as_u64(), Some(3));
+}
+
 #[test]
 fn a_sampler_re_run_takes_its_history_back_from_its_own_samples_file() {
     let dir = l7r_shared::tempdir::TempDir::new("adjust-seed");
@@ -139,10 +162,10 @@ fn a_sampler_re_run_takes_its_history_back_from_its_own_samples_file() {
     // a row older than the longest window is left; a row without a time is skipped
     for at in (end - HOST_UP_S - 600..end).step_by(10) {
         let utc = super::super::super::utc(at);
-        text += &format!(
-            "{}\n",
-            json!({"utc": utc, "host": {"io_full": [0.0, 0.0, 0.5]}, "others": [], "held": ["a"]})
-        );
+        text +=
+            &json!({"utc": utc, "host": {"io_full": [0.0, 0.0, 0.5]}, "others": [], "held": ["a"]})
+                .to_string();
+        text.push('\n');
     }
     text += "{\"host\": {}}\nnot json\n";
     std::fs::write(&file, text).unwrap();
