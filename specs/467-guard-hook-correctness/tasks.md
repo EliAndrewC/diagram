@@ -24,7 +24,7 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T45 lane-73 review f119 (97d600c159, 467 T02): T02 landed before 467 T17 (2d82aac1b2, handed in) that it waits on, so walk_scripts carried T17's known false refusals into gate-write's and make-only's script-file route; once T17 lands, replay T33's window corpora (#68, #69) and the T93/T51/T118 shapes through both guards and pin #305 and #309 in their tests
       research: rendering
-- [ ] T46 pages/src/runner.rs 211, 265, 384: the page-session runner's create_dir_all and File::create error paths are untested (r113's coverage reds, 2026-12-01)
+- [x] T46 pages/src/runner.rs 211, 265, 384: the page-session runner's create_dir_all and File::create error paths are untested (r113's coverage reds, 2026-12-01) Withdrawn 2026-12-02: already done by lane-72's fix-up r112 (6edb180b7a); r113's base lacked it
       research: rendering
 - [ ] T47 a builder handed a tree at develop for a task whose file exists only in a staging-held done commit (467 T35 on T10's bca9d10f30, rust/guard/shared/src/tree/cdpath.rs) must carry it by hand (make carry-stacked), and the hand-in's verified end (rust/gate/crates/land/src/land/carry.rs missing()) then refuses 'the working tree does not hold the applied commit's rust/guard/src/guards/make_only_hooks.rs' because staging rewrote T10's change there (467 T11): the handout should build on the staging commits a task's file needs, or missing() read a carried predecessor's change as the base's; answered for T35 by a .resolved line, found 2026-12-01
       research: rendering
