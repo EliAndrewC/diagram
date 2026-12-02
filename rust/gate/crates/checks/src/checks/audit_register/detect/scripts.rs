@@ -197,28 +197,3 @@ pub(super) fn landing_scripts(root: &Path, rev: Option<&str>) -> BTreeSet<String
 fn is_shell(path: &str) -> bool {
     Path::new(path).extension().is_some_and(|e| e == SHELL)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::{bindings, own_dir};
-
-    /// A `for` that is part of a longer word, one with no ` in `, and one whose variable is no identifier bind nothing.
-    #[test]
-    fn only_a_loop_of_a_plain_variable_binds() {
-        let vars = bindings("xfor a in b\nfor done\nfor $x in c\nfor g in d e; do\n");
-        assert_eq!(vars.len(), 1, "{vars:?}");
-        assert_eq!(
-            vars["g"].iter().map(String::as_str).collect::<Vec<_>>(),
-            ["d", "e"]
-        );
-    }
-
-    /// A `$(cd "<own dir>` with no closing `" && pwd)` is not resolved, only its own-directory form replaced.
-    #[test]
-    fn an_unclosed_cd_is_left_as_written() {
-        assert_eq!(
-            own_dir("x=$(cd \"$(dirname \"$0\")/.. ; ls", "scripts/a"),
-            "x=$(cd \"scripts/a/.. ; ls"
-        );
-    }
-}

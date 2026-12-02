@@ -53,7 +53,7 @@ the time, and it costs readability. Combining functions to lower the count is po
    getting captured somewhere that we are able to look it up later, right? ... we should incorporate this step into that
    checklist-based process"*.) Whichever way it went - adopted, declined, or left for more data - the decision has its entry
    in `docs/process-decisions.md` (the question, the GM's words if he decided it, the measurement with its date and command,
-   the alternatives weighed, and its falsifier: what would reopen it) or a `dev/audits/` entry (`kind: adopted` or
+   the alternatives weighed, and its falsifier: what would reopen it) and its `dev/audits/` entry (`kind: adopted` or
    `declined`), written in the same landing as the measurement. An option DECLINED is recorded the same way as one adopted;
    a measurement saved under `dev/measurements/` with no entry naming it is unfinished work, and the push refuses it
    (451 T320: the `audit-register` row). The plan template asks it of every task (`**Decided by a measurement?**`), and of a
