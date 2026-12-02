@@ -238,13 +238,13 @@ fn it_starts_a_crate_only_while_a_slot_is_spare_and_never_cuts_the_one_in_flight
             signed.contains("pre-warm): cargo test --no-run"),
             "{signed}"
         );
-        // a real compile takes the last slot: the build in flight goes on and ends as cargo ends it, but its slot is given back
-        // the moment none is spare (470 T18: one held a slot 5h36m), so the next compile to ask has it
+        // a real compile takes the last slot: the build in flight goes on, ends as cargo ends it and keeps its slot to that end
+        // (470 T42: a slot given back let a third compile start beside the build, unbounded by any slot), so a third waits
         let real = take(&world.slots, "a real run\n", &mut |_| {});
         // (it may wait a moment: the pre-warm's own look for a spare slot holds the slot's lock while it looks)
         assert!(real.hold.is_some());
-        let next = third(&world.slots, 5);
-        assert!(next.is_some(), "the pre-warm kept its slot");
+        let next = third(&world.slots, 1);
+        assert!(next.is_none(), "the pre-warm gave its slot back mid-build");
         still_building(&root);
         assert!(!spare(&world.slots));
         drop(slow);
@@ -260,7 +260,7 @@ fn it_starts_a_crate_only_while_a_slot_is_spare_and_never_cuts_the_one_in_flight
         going.join().unwrap()
     });
     let said = done.stdout;
-    let after = " s of it finishing after a run started, no slot was spare or the ceiling passed, its build slot given back)\nprewarm: rust/b - its test build is warm (";
+    let after = " s of it finishing after a run started, no slot was spare or the ceiling passed)\nprewarm: rust/b - its test build is warm (";
     assert!(
         said.contains(after) && !said.contains("cut short"),
         "{said}"
@@ -346,8 +346,8 @@ fn until_lint(world: &World) {
 }
 
 #[test]
-fn a_lint_pass_in_flight_gives_its_slot_back_as_a_test_build_does() {
-    // 470 T07: the lint's warm is asked in the same slot as a test build and keeps 470 T18's rules
+fn a_lint_pass_in_flight_keeps_its_slot_as_a_test_build_does() {
+    // 470 T07: the lint's warm is asked in the same slot as a test build and keeps its rules (470 T42: its slot to its end)
     let (root, from) = moved_tree("a");
     let mut world = world_with(&root, SLOW_LINT);
     let slots = scratch("prewarm-lint-slots");
@@ -359,17 +359,17 @@ fn a_lint_pass_in_flight_gives_its_slot_back_as_a_test_build_does() {
         let signed = std::fs::read_to_string(slots.join("slot-0")).unwrap()
             + &std::fs::read_to_string(slots.join("slot-1")).unwrap_or_default();
         assert!(signed.contains("pre-warm): cargo clippy"), "{signed}");
-        // a real compile takes the last slot, and the next one to ask has the pass's slot while the pass goes on
+        // a real compile takes the last slot, and the next one to ask waits: the pass keeps its slot while it goes on
         let real = take(&world.slots, "a real run\n", &mut |_| {});
         assert!(real.hold.is_some());
-        let next = third(&world.slots, 5);
-        assert!(next.is_some(), "the lint pass kept its slot");
+        let next = third(&world.slots, 1);
+        assert!(next.is_none(), "the lint pass gave its slot back mid-pass");
         drop(slow);
         drop((real, next));
         going.join().unwrap()
     });
     let said = done.stdout;
-    let gave = " s of it finishing after a run started, no slot was spare or the ceiling passed, its build slot given back)";
+    let gave = " s of it finishing after a run started, no slot was spare or the ceiling passed)";
     let first = said
         .lines()
         .find(|l| l.contains("its lint pass --all-targets is warm ("))

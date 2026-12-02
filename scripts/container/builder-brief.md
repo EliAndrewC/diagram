@@ -118,7 +118,7 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
 - A builder FILES what it found, from its own tree (451 T289; `builder/common.md`, with the measurement). Do not write
   "do not file tasks" into a brief. A builder reads its plan sections by `make plan-section` alone (451 T499, T501; the same file).
 - A builder's tree comes from `make builder-tree T=<task> [F=<feature>]` and nothing else: it prints the tree's path for the brief, `make land` releases it, and a hand `git worktree add` is refused (451 T285).
-- A warm handout's pre-warm no longer cuts a build (451 T336): it finishes the crate in flight, giving its build slot back the moment it would yield, and yields between crates (a build past `L7R_PREWARM_HUNG`, fifteen minutes, is killed as hung, 470 T18), so hand trees out with it on (no `L7R_PREWARM=0`); what that costs a builder's first run is in `builder/common.md`.
+- A warm handout's pre-warm no longer cuts a build (451 T336): it finishes the crate in flight in its build slot (never given back mid-build: a slot let go became a compile beside the slots' count, 470 T42), and yields between crates (a build past `L7R_PREWARM_HUNG`, fifteen minutes, is killed as hung, 470 T18), so hand trees out with it on (no `L7R_PREWARM=0`); what that costs a builder's first run is in `builder/common.md`.
 
 Why: of 97 builders briefed since 2026-11-24, a brief of 4 or more jobs handed off 52% of the time against 16-22% at 1-3 jobs;
 4 or more files edited, 39-45% against 22% at three or fewer; a brief that began with a measurement, 46% against 25%. A one-turn edit by the

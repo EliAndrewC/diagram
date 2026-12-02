@@ -37,15 +37,22 @@
 //!   ten under 13.0 s, the longest, `rust/mode_a`, 82.7 s; the limitation accepted and the alternatives priced in
 //!   `dev/audits/builder-prewarm.md`). Do not bring the kill back to shorten that wait: a failed link costs its builder a
 //!   from-nothing rebuild (`stale.rs` heals it once), and the wait is bounded by one crate.
-//! - BUT ITS SLOT GOES BACK, AND A HUNG BUILD IS KILLED (470 T18). One crate's build is not always bounded: on 2026-12-01 a
-//!   pre-warm's cargo of `rust/guard` (in `diagram-backlog-t270`) sat 5h36m in one build, holding one of the two build slots,
-//!   so every other tree's checks queued for the one left, until the session killed it. So the moment it would yield - a real run
-//!   in its tree, no slot spare, its ceiling - it lets its slot go and the build finishes without one (a build nobody waits on is
-//!   the one to run unslotted; most are a few seconds). And a build still running at `L7R_PREWARM_HUNG` (fifteen minutes,
+//! - A HUNG BUILD IS KILLED (470 T18), AND ITS SLOT IS KEPT TO ITS END (470 T42). One crate's build is not always bounded: on
+//!   2026-12-01 a pre-warm's cargo of `rust/guard` (in `diagram-backlog-t270`) sat 5h36m in one build, holding one of the two
+//!   build slots, so every other tree's checks queued for the one left, until the session killed it. T18 then let the slot go the
+//!   moment the pre-warm would yield - a real run in its tree, no slot spare, its ceiling - the build finishing without one. DO NOT
+//!   BRING THAT BACK: a slot given back is taken at once by a waiter, so the build in flight became a compile beside the slots'
+//!   count, started exactly when the machine was crowded ("no slot spare"). Measured 2026-12-01T12Z..12-02T10Z from the clone's
+//!   event log: 117 pre-warm builds of 30 s or more, 123.3 minutes, most of them `rust/guard/shared` at 90 to 150 s a handout,
+//!   with lines such as "116.2 s, 115.6 s of it finishing after a run started ... its build slot given back" - the largest
+//!   compile the slots did not bound, while the two memguard kills of 2026-12-02 came at 4 cargo and 20 to 22 rustc against 2 wide
+//!   slots and 1 small (470 T40, `dev/measurements/2026-12-02/470-t40-mem-peaks/results.md`). The hung bound is what ends a build
+//!   that holds its slot too long, and a real run in its own tree loses nothing to the kept slot: it waits on cargo's lock of the
+//!   build directory, holding no slot, until this build ends (461 T253). A build still running at `L7R_PREWARM_HUNG` (fifteen minutes,
 //!   eleven times the longest crate measured) is taken for hung: its process group is killed, its line says so (code 137), and
 //!   the pre-warm starts nothing more. A link that kill leaves mixed is the one case `stale.rs` heals, once, at the builder's next
 //!   build - the cost the rule above prices, paid only after fifteen minutes of a build that was not building. A lint pass is one
-//!   such build: it takes, gives back and is killed by the same rules (470 T07, pinned by its own two tests). Measured 2026-12-01
+//!   such build: it takes, keeps and is killed by the same rules (470 T07, pinned by its own two tests). Measured 2026-12-01
 //!   from the clone's event log: of the three handouts that day that moved a deep crate (`rust/guard/shared`, `core`), the
 //!   pre-warm built 9 to 29 crates' tests in 63 to 110 s and reached no lint pass - the builder's own run, or the tree's next,
 //!   started first and ended it - so for such a handout the lint's warm is the pre-warm's tail, never what holds a slot.
@@ -137,8 +144,6 @@ impl Knobs {
 struct End {
     code: i32,
     past: Option<Duration>,
-    /// Its build slot was given back the moment it would yield, the build going on without it (470 T18).
-    gave: bool,
     /// It ran past the hung bound and was killed (470 T18).
     hung: bool,
 }
@@ -220,7 +225,7 @@ fn build(
     job: Job,
     told: &Told,
     knobs: &Knobs,
-    mut hold: Option<slot::Hold>,
+    hold: Option<slot::Hold>,
     until: Instant,
 ) -> End {
     let (mut words, after) = job.words(manifest);
@@ -233,7 +238,6 @@ fn build(
     env.insert(slot::MARK.to_owned(), "1".to_owned());
     let began = SystemTime::now();
     let mut asked: Option<Instant> = None;
-    let mut gave = false;
     let mut hung = false;
     let start = Instant::now();
     let (code, count) = told.keeping(STEP, || {
@@ -262,12 +266,11 @@ fn build(
                 if let Some(status) = child.try_wait().ok().flatten() {
                     break status.code().unwrap_or(1);
                 }
+                // noted, never acted on mid-build: the build goes on and keeps its slot to its end (470 T42, the module's words)
                 if asked.is_none()
                     && (real_run(world, knobs) || crowded(world) || Instant::now() >= until)
                 {
                     asked = Some(Instant::now());
-                    // the build goes on, but a compile somebody waits for has the slot (470 T18)
-                    gave = hold.take().is_some();
                 }
                 if start.elapsed() >= knobs.hung {
                     kill_group(&child);
@@ -287,7 +290,6 @@ fn build(
     End {
         code,
         past: asked.map(|at| at.elapsed()),
-        gave,
         hung,
     }
 }
@@ -331,15 +333,10 @@ fn said_of(
             hung.as_secs()
         );
     }
-    let gave = if end.gave {
-        ", its build slot given back"
-    } else {
-        ""
-    };
     // what the loop's head then does - ends the pre-warm, or waits for a spare slot - it does after this crate, never during it
     let past = end.past.map_or_else(String::new, |p| {
         format!(
-            ", {:.1} s of it finishing after a run started, no slot was spare or the ceiling passed{gave}",
+            ", {:.1} s of it finishing after a run started, no slot was spare or the ceiling passed",
             p.as_secs_f64()
         )
     });
