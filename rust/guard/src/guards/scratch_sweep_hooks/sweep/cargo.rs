@@ -89,10 +89,7 @@ pub(super) fn plan(
         // no idle wait (451 T245: a removed worktree's build directory goes with it, at the next sweep, where the day's trials left
         // 13-14 GB each until removed by hand): proven dead, nothing builds into it again, and a build running in it is `in_use`
         if dead(&target, &name, live.as_deref()) {
-            out.push((
-                target,
-                "a build directory proven dead (no code path builds into its name, every tree it was built from gone)",
-            ));
+            out.push((target, DEAD));
         } else {
             kept.push(target);
         }
@@ -111,6 +108,40 @@ pub(super) fn plan(
     }
     out.extend(profiles);
     out
+}
+
+/// Why a dead build directory goes; `take` lets it go while a build runs elsewhere, asking `still_dead` again (473 T03).
+pub(super) const DEAD: &str =
+    "a build directory proven dead (no code path builds into its name, every tree it was built from gone)";
+/// Why a removed scratch worktree's build directory goes (451 T245), taken as a `DEAD` one is.
+pub(super) const WITH_TREE: &str = "the build directory of the scratch worktree removed with it";
+
+/// A REMOVED TREE'S CACHE, WHILE A BUILD RUNS ELSEWHERE (473 T03, 462 T301 part 2; the GM 2026-11-26: "we definitely don't want to
+/// clean things up if it is going to cost us time later", restated as: evict only what no later run can reuse, a removed tree's cache
+/// first). A build directory proven dead is what no later run reuses, yet it went only from the share that waits for no build to run
+/// anywhere, which waited on 28 of 30 samples 2 s apart (462 T301 part 4, 2026-11-28): `wt` and `wt64`, a scratchpad worktree's tool
+/// and test builds of 2026-12-01 02:56 and 06:27 local, 3.3 GB, still stood at 20:30 that day (observed 2026-12-01, method: `du` of the
+/// cache and `make cache-clean DRY=1`, "a build runs"). So it is planned here too, a build elsewhere or not: one INTO it holds a path
+/// under it (`in_use`, its `.cargo-lock` open), and `take` asks `still_dead` just before removal, so a tree of its name made since
+/// the plan keeps it. A shell of cargo's markers stays in the build-gated plan (a build may start into one; 12 KB).
+pub(super) fn gone(c: &Config, held: &[PathBuf]) -> Vec<(PathBuf, &'static str)> {
+    let live = trees(c);
+    children(&c.cargo)
+        .into_iter()
+        .filter(|(t, n, m)| m.is_dir() && !in_use(t, held, &c.proc) && dead(t, n, live.as_deref()))
+        .map(|(t, _, _)| (t, DEAD))
+        .collect()
+}
+
+/// At removal (473 T03): the build directory still proven dead and held by no live process; false where `/proc` could not be read.
+pub(super) fn still_dead(c: &Config, target: &Path, held: Option<&[PathBuf]>) -> bool {
+    let name = target.file_name().map(|n| n.to_string_lossy().into_owned());
+    match (held, name) {
+        (Some(held), Some(name)) => {
+            !in_use(target, held, &c.proc) && dead(target, &name, trees(c).as_deref())
+        }
+        _ => false,
+    }
 }
 
 /// Why a loose file goes (462 T301 part 4): `take` lets it go while a build runs.

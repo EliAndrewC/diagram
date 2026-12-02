@@ -41,10 +41,11 @@ pub(crate) fn plan(c: &Config, now: SystemTime) -> Vec<Item> {
     items(merge(out, beside(c, &live, cutoff)), &live)
 }
 
-/// What the cache's share plans whether or not a build runs: the prune's stale builds (451 T515) and the loose files (462 T301 part 4,
-/// `cargo::loose`, idle since `cutoff`).
+/// What the cache's share plans whether or not a build runs: the dead build directories (473 T03, `cargo::gone`), the prune's stale
+/// builds (451 T515) and the loose files (462 T301 part 4, `cargo::loose`, idle since `cutoff`).
 fn beside(c: &Config, live: &[PathBuf], cutoff: SystemTime) -> Vec<(PathBuf, &'static str)> {
-    let mut out = prune::plan(c, live);
+    // a dead build directory whole (473 T03, `cargo::gone`), the prune's entries under one left out
+    let mut out = merge(cargo::gone(c, live), prune::plan(c, live));
     out.extend(cargo::loose(c, cutoff));
     out
 }
@@ -240,12 +241,15 @@ pub(crate) fn cache_plan(
 
 /// Remove one entry of the plan unless a build has started since it was made (451 T245: an eviction walks for seconds, and a build
 /// begun meanwhile holds its profile from the moment it starts); the prune's entry (451 T515) unless a build read or wrote it since;
-/// a loose file (462 T301 part 4) whatever runs, no build reading or writing one; whether it went.
+/// a loose file (462 T301 part 4) whatever runs, no build reading or writing one; a dead build directory (473 T03) whatever runs
+/// elsewhere, once proven dead and unheld again; whether it went.
 pub(crate) fn take(c: &Config, item: &Item) -> bool {
     let free = if item.why == prune::WHY {
         prune::still_stale(c, &item.path, SystemTime::now())
     } else if item.why == cargo::STRAY {
         true
+    } else if item.why == cargo::DEAD || item.why == cargo::WITH_TREE {
+        cargo::still_dead(c, &item.path, live_paths(&c.proc).as_deref())
     } else {
         !item.path.starts_with(&c.cargo) || building(&c.proc).is_none()
     };
@@ -310,12 +314,13 @@ pub(crate) fn clean_trees(c: &Config, now: SystemTime) -> Vec<PathBuf> {
 }
 
 /// The build directories of the trees just removed (451 T245), each named for its tree's basename and taken once proven dead (another
-/// tree of that name keeps it), none in use, none while a build runs.
+/// tree of that name keeps it), none in use, a build elsewhere or not (473 T03).
 pub(crate) fn gone_targets(c: &Config, removed: &[PathBuf]) -> Vec<Item> {
     let Some(live) = live_paths(&c.proc) else {
         return Vec::new();
     };
-    if removed.is_empty() || building(&c.proc).is_some() {
+    // a build elsewhere holds none of them (473 T03): one into it is `in_use`, and `take` asks again
+    if removed.is_empty() {
         return Vec::new();
     }
     let names = cargo::trees(c);
@@ -327,12 +332,7 @@ pub(crate) fn gone_targets(c: &Config, removed: &[PathBuf]) -> Vec<Item> {
         .filter(|(t, n)| {
             t.is_dir() && !cargo::in_use(t, &live, &c.proc) && cargo::dead(t, n, names.as_deref())
         })
-        .map(|(t, _)| {
-            (
-                t,
-                "the build directory of the scratch worktree removed with it",
-            )
-        })
+        .map(|(t, _)| (t, cargo::WITH_TREE))
         .collect();
     items(found, &live)
 }

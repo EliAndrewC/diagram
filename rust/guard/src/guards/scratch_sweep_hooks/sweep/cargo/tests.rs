@@ -456,3 +456,37 @@ fn in_the_develop_branch_layout_the_main_checkout_names_the_live_trees() {
     crate::shared::builder_pool::write(&c.mirror.join(".git"), &[coordinator]).unwrap();
     assert_eq!(names(&plan(&c, cutoff(), &[], within()), &c), ["dead"]);
 }
+
+/// 473 T03: a dead build directory is planned while a build runs elsewhere, and at removal asked again - a clone of its name made
+/// since the plan, a process holding a path under it, or a process table that cannot be read keeps it.
+#[test]
+fn a_dead_build_directory_goes_while_a_build_runs_elsewhere_once_still_proven_dead() {
+    let (base, mut c) = world();
+    let k = c.cargo.clone();
+    c.proc = base.join("proc");
+    put(&c.proc, &c.proc.join("7/comm"), 0);
+    std::fs::write(c.proc.join("7/comm"), "cargo\n").unwrap();
+    let gone = base.join("nowhere");
+    for name in ["wt", "wt64", "held", "live-clone"] {
+        built_from(&k, &k.join(name), &gone.join(name), 0);
+    }
+    std::os::unix::fs::symlink(k.join("held/tool/l7r-gate.d"), c.proc.join("7/cwd")).unwrap();
+    let held = vec![k.join("held/tool/l7r-gate.d")];
+    assert_eq!(names(&super::gone(&c, &held), &c), ["wt", "wt64"]);
+    let (items, build) =
+        crate::guards::scratch_sweep_hooks::sweep::cache_plan(&c, cutoff(), SystemTime::now(), 0);
+    assert_eq!(build.as_deref(), Some("7 cargo"));
+    let mut got: Vec<PathBuf> = items.iter().map(|i| i.path.clone()).collect();
+    got.sort();
+    assert_eq!(got, [k.join("wt"), k.join("wt64")]);
+    // wt64's name made live since the plan (a clone of that name): kept
+    std::fs::create_dir_all(c.clones.join("wt64")).unwrap();
+    let take = |p: &Path| {
+        let i = items.iter().find(|i| i.path == p).unwrap();
+        crate::guards::scratch_sweep_hooks::sweep::take(&c, i)
+    };
+    assert!(take(&k.join("wt")) && !k.join("wt").exists());
+    assert!(!take(&k.join("wt64")) && k.join("wt64").exists());
+    assert!(!super::still_dead(&c, &k.join("held"), Some(&held)));
+    assert!(!super::still_dead(&c, &k.join("wt64"), None));
+}

@@ -121,7 +121,7 @@ fn below_the_floor_the_gate_is_refused_naming_the_space_the_targets_the_cleanup_
 }
 
 #[test]
-fn the_cleanup_takes_the_idle_dead_targets_alone_and_never_while_a_build_runs_or_another_sweep_holds_the_lock(
+fn the_cleanup_takes_the_idle_dead_targets_alone_a_build_elsewhere_or_not_and_never_while_another_sweep_holds_the_lock(
 ) {
     let (_base, mut c) = world();
     let dry = cache(&c, now(), true);
@@ -145,13 +145,20 @@ fn the_cleanup_takes_the_idle_dead_targets_alone_and_never_while_a_build_runs_or
     assert!(ran.stdout.contains("removed ") && removed(&c, "t42-scratch"));
     // the fresh dead target goes too, with no idle wait (451 T245: a removed worktree's build directory with it); the live one stays
     assert!(!removed(&c, "live-clone") && removed(&c, "fresh"));
-    // but not while a build runs
+    // and while a build runs elsewhere too (473 T03: no later run can reuse a removed tree's cache, and the share that waited for no
+    // build waited on 28 of 30 samples - `wt` and `wt64`, 3.3 GB, stood 14 hours on 2026-12-01); the rest of the share still waits
     dead(&c.cargo, "fresh", 0);
     std::fs::create_dir_all(c.proc.join("9")).unwrap();
     std::fs::write(c.proc.join("9/comm"), "cargo\n").unwrap();
     let building = cache(&c, now(), false);
     let held_by = building.stderr.contains("a build runs (9 cargo)");
     assert!(building.code == 1 && held_by, "{}", building.stderr);
+    assert!(removed(&c, "fresh") && !removed(&c, "live-clone"));
+    // a build INTO a dead-looking directory holds it (its lock open under it)
+    dead(&c.cargo, "fresh", 0);
+    std::fs::create_dir_all(c.proc.join("9/fd")).unwrap();
+    std::os::unix::fs::symlink(c.cargo.join("fresh/debug/x.d"), c.proc.join("9/fd/3")).unwrap();
+    let _ = cache(&c, now(), false);
     assert!(!removed(&c, "fresh"));
     std::fs::remove_dir_all(c.proc.join("9")).unwrap();
     let again = cache(&c, now(), false);

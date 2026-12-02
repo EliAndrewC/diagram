@@ -206,12 +206,13 @@ pub(super) fn cache(c: &Config, now: SystemTime, dry: bool) -> Reply {
             stderr: String::new(),
             code: 0,
         },
-        // the prune inside live profiles runs beside a build elsewhere (451 T515); the rest waits for it
+        // the prune inside live profiles, the dead build directories and the loose files run beside a build elsewhere (451 T515,
+        // 473 T03, 462 T301 part 4); the rest waits for it
         Some((text, Some(build))) => Reply {
             stdout: text + &tail,
             stderr: format!(
-                "cache-clean: a build runs ({build}), so only the stale builds in live profiles were taken: run it again once \
-                 that build ends\n"
+                "cache-clean: a build runs ({build}), so only the stale builds in live profiles, the dead build directories and \
+                 the loose files were taken: run it again once that build ends\n"
             ),
             code: 1,
         },

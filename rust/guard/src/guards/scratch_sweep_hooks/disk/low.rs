@@ -144,7 +144,8 @@ pub(in super::super) fn evict(c: &Config, now: SystemTime, dry: bool) -> Reply {
             (super::super::report(&items, &verb) + &line + "\n", 0)
         }
         Some((items, Err(build))) => {
-            // a build held the rest of the cache's share, but the prune inside live profiles ran (451 T515): tried again in an hour,
+            // a build held the rest of the cache's share, but the prune inside live profiles, the dead build directories and the loose
+            // files went (451 T515, 473 T03): tried again in an hour,
             // as any eviction - retried at every prompt, each would walk the whole cache again (`EVERY`)
             let aged = if items.is_empty() {
                 String::new()
@@ -153,7 +154,8 @@ pub(in super::super) fn evict(c: &Config, now: SystemTime, dry: bool) -> Reply {
             };
             (
                 format!(
-                    "{aged}evict: a build runs ({build}); of the build cache only the stale builds in live profiles {}\n",
+                    "{aged}evict: a build runs ({build}); of the build cache only the stale builds in live profiles, the dead \
+                     build directories and the loose files {}\n",
                     if dry { "would go" } else { "taken" }
                 ),
                 1,
