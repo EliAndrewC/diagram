@@ -6,7 +6,7 @@
 use super::*;
 
 /// The round arbiter's ask as the tier runs it in its tree: its words kept in the common directory's `asked` file, a bundle named.
-const ASK: &str = concat!(
+pub(super) const ASK: &str = concat!(
     "arbiter-ask:\n\t",
     r#"@c=$$(git rev-parse --git-common-dir); printf '%s\n' "SUBJECT=$(SUBJECT) FILES=$(FILES) spec=$$SPECIFY_FEATURE dir=$$SPECIFY_FEATURE_DIRECTORY" >> "$$c/asked"; echo "bundle: /tmp/arbiter-$(SUBJECT)/MANIFEST.md""#,
     "\n"

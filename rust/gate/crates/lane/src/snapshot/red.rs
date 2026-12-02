@@ -25,8 +25,8 @@
 //!    filed before its `eject` line - a pin, `crate::tripwire`'s count by task, the `eject` line's `batch` the snapshot's id), and
 //!    ONE `owed` line an ejection. A merge that took main found red by the bisection is no change to eject: ONE `integrate` entry
 //!    `why` `main` (its `batch` `main-<the merge>`) and its owed line, `develop` left at the last green prefix. A red the bisection
-//!    lands on a change it cannot eject (an earlier ejected commit or a tier's revert, a flaky red's reading) owes its one line and
-//!    ejects nothing.
+//!    lands on a change it cannot eject (an earlier ejected commit or a tier's revert) ejects nothing: its reds' own sources are named,
+//!    the round arbiter asked once, and no later snapshot whose chain holds that change is bisected again (468 T76, `stuck.rs`).
 //!
 //! 4. A RED THAT IS DEVELOP'S OWN (464 T103; the GM 2026-11-30: "a single builder tasked with \"do everything necessary to reconcile
 //!    these issues and land everything\""): before a placed change is ejected, each crate its red `test` units name is run again on
@@ -207,6 +207,10 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
         }
         return Ok(moved);
     }
+    // a chain that holds a change an earlier bisection was stuck on is not bisected again (468 T76, `stuck.rs`)
+    if let Some(stuck) = stuck::standing(&lane, snap.chain) {
+        return stuck::again(t, snap, &hand_ins, &stuck).map(|()| false);
+    }
     bisect(t, snap, &lane, &hand_ins)
 }
 
@@ -307,21 +311,7 @@ fn bisect(t: &Tier, snap: &Snap, lane: &[Value], hand_ins: &[log::HandIn]) -> Re
         return main_red(t, snap, bad, &d).map(|()| false);
     }
     if !ejectable(snap.tree, bad, lane) {
-        let said = format!(
-            "lane: the correctness tier's snapshot {} ({}) is red in {}; its bisection ends on {}, which it cannot eject (an earlier ejection or its revert: a flaky red?) - develop stays at {}; its output {}",
-            snap.id,
-            short(snap.s),
-            snap.red.join(", "),
-            short(bad),
-            short(&d),
-            snap.attempt.display()
-        );
-        line(
-            t.common,
-            "owed",
-            &json!({"id": snap.id, "snapshot": snap.s, "why": RED, "line": said}),
-        )?;
-        return Ok(false);
+        return stuck::first(t, snap, hand_ins, bad, &d).map(|()| false);
     }
     one(t, snap, hand_ins, bad, snap.red, &d, None)
 }
@@ -623,6 +613,8 @@ fn held(t: &Tier, snap: &Snap, tree: &Path, h: &Held) -> Result<String, String> 
         short(h.d)
     ))
 }
+
+pub(crate) mod stuck;
 
 #[cfg(test)]
 mod tests;
