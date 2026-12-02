@@ -47,3 +47,5 @@ adds passages to 0140 and 0001. Every task's `research:` line is as it moved fro
       research: rendering
 - [ ] T42 [bugfix] make quote-verbatim marks every l7r-* footnote NOT-READABLE ('the link is this project's own page') though the GM's campaign notes are canon and never NOT-READABLE (quote-check 2026-12-02 on 0001's l7r-budgets-4 and l7r-median-domain, the same misfire as 449 T187): exempt l7r-* registry keys and check them against the registry entry's GitHub section of the GM's notes
       research: rendering
+- [ ] T43 [bugfix] rust/gate/crates/plan/src/plan/show.rs lint is red on staging (round arbiter on ask:tier-475-T02-stuck, 2026-12-02; check-668 and check-669 lint-changed): doc_markdown at line 8 and too_many_lines on show (102 of 100) - split show and mark the doc's code names, red first
+      research: rendering
