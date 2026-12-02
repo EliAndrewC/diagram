@@ -123,3 +123,9 @@
 - [x] T45 [blocking] carry lane-93's fix-up r143 (a1e52b87a2, refs/l7r/done/474-T31) onto staging: lane-93 superseded mid-pass (2026-12-02); make carry conflicted in 5 files, rust/gate/crates/research/src/verbatim/canon.rs among them (474 T42 changed it on staging since); r143 mended research canon.rs implicit_hasher - the real root of the wide lint every crate built on research inherits - bundle helpers.rs too_many_lines and cutover/restore.rs lint and coverage (470 T58 whole, 470 T57's restore.rs and bundle items); keep 474 T42's canon.rs work and apply r143's implicit_hasher fix to it; not mended: land.rs and pull_tasks.rs coverage (470 T57's remainder)
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-688): develop 8e77d62e7c fast-forwarded onto main, its checks green
+- [x] T46 the Makefile's builder-done help says a staged hand-in asks only the Decisions list and a measurement's record; it also asks spec-lint (462 T629) and check audit-register --delta (474 T40) - Makefile builder-done's ## line
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+- [x] T47 l7r_shared lint red: rust/guard/shared/src/builder_queue/policy/on_main.rs:265 clippy::nonminimal_bool (unmooted's filter, from 470 T56 652d826d71, on staging too) - '!x.is_some_and(|r| mooted(..).is_some())' to 'x.is_none_or(|r| mooted(..).is_none())'; it fails the lint of every crate built on l7r_shared (found by 474 T43, verified the one-line fix makes the plan crate's lint clean)
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
