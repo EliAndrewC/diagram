@@ -208,6 +208,17 @@ diagram-backlog | 378 | Q=0072 | checking | 2026-12-01\n\
 diagram-backlog | 378 | Q=0073 | released by diagram-backlog: gone | 2026-12-01\n\
 other | 378 | Q=0080 | in progress | 2026-12-01\n";
 
+/// A claim of `qs` on feature 463, in progress.
+fn ask(qs: &[String]) -> super::super::Ask<'_> {
+    super::super::Ask {
+        qs,
+        feature: "463",
+        status: "in progress",
+        release: "",
+        why: "",
+    }
+}
+
 #[test]
 fn a_reown_moves_the_live_claims_to_the_new_owner_under_the_hold() {
     let (d, env) = world("claims-move-reown", OWNED);
@@ -262,15 +273,6 @@ fn a_reown_moves_the_live_claims_to_the_new_owner_under_the_hold() {
     let top = d.join("coordinator");
     std::fs::create_dir_all(&top).unwrap();
     let sheet = to.join("s.md");
-    fn ask(qs: &[String]) -> super::super::Ask<'_> {
-        super::super::Ask {
-            qs,
-            feature: "463",
-            status: "in progress",
-            release: "",
-            why: "",
-        }
-    }
     let mine = ["0070".to_owned(), "0072".to_owned()];
     assert_eq!(
         super::super::claim(&ask(&mine), &top, &sheet, "2026-12-02")
@@ -328,4 +330,75 @@ fn a_reown_after_a_failed_switch_replaces_the_copy_it_left_and_a_bad_reown_is_re
         assert!(r.stderr.contains("--reown FROM=TO"), "{bad}: {}", r.stderr);
         assert!(!d2.join("new").exists(), "{bad}");
     }
+}
+
+#[test]
+fn a_switch_failed_after_a_reown_gives_the_claims_back_and_the_live_tree_still_claims() {
+    let (d, env) = world("claims-move-reown-fails", OWNED);
+    let to = d.join("new");
+    let r = run(
+        &env,
+        &[
+            "move",
+            "--to",
+            &to.to_string_lossy(),
+            "--then",
+            "exit 3",
+            "--reown",
+            "diagram-backlog=coordinator",
+        ],
+    );
+    assert_eq!(r.code, 1, "{}", r.stderr);
+    assert!(
+        r.stderr.contains("2 reowned claim line(s) given back"),
+        "{}",
+        r.stderr
+    );
+    assert!(writable(&env.sheet), "not sealed");
+    let sheet = std::fs::read_to_string(&env.sheet).unwrap();
+    assert_eq!(std::fs::read_to_string(to.join("s.md")).unwrap(), sheet);
+    let day = (env.today)();
+    let back: Vec<String> = [
+        "coordinator | 378 | Q=0072 | released by coordinator: reowned back to diagram-backlog - the claims sheet's move failed its switch",
+        "coordinator | 463 | Q=0070,0071 | released by coordinator: reowned back to diagram-backlog - the claims sheet's move failed its switch",
+        "diagram-backlog | 378 | Q=0072 | checking",
+        "diagram-backlog | 463 | Q=0070,0071 | in progress",
+    ]
+    .iter()
+    .map(|l| format!("{l} | {day}"))
+    .collect();
+    let added: Vec<&str> = sheet[OWNED.len()..].lines().skip(4).collect();
+    assert_eq!(added, back);
+    // the clone, still the live tree, claims its own questions on the old sheet
+    let top = d.join("diagram-backlog");
+    std::fs::create_dir_all(&top).unwrap();
+    let mine = ["0070".to_owned()];
+    assert_eq!(
+        super::super::claim(&ask(&mine), &top, &env.sheet, "2026-12-02")
+            .unwrap()
+            .0,
+        0
+    );
+}
+
+#[test]
+fn a_reown_with_no_live_claim_of_its_owner_writes_nothing_and_reuses_an_equal_copy() {
+    let (d, env) = world("claims-move-reown-none", LINES);
+    let to = d.join("new");
+    std::fs::create_dir_all(&to).unwrap();
+    std::fs::write(to.join("s.md"), LINES).unwrap();
+    let r = run(
+        &env,
+        &[
+            "move",
+            "--to",
+            &to.to_string_lossy(),
+            "--reown",
+            "diagram-backlog=coordinator",
+        ],
+    );
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(r.stdout.contains("0 claim line(s) reowned"), "{}", r.stdout);
+    assert_eq!(std::fs::read_to_string(&env.sheet).unwrap(), LINES);
+    assert!(!writable(&env.sheet));
 }

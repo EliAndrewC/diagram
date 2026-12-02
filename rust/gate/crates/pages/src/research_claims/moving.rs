@@ -19,6 +19,8 @@
 //! <status> | <date>`. Chosen over an owner alias in [`super::claim`] (a read-time map `diagram-backlog -> coordinator`) because the
 //! sheet then records the change itself, every later reader needs no rule, and the alias would outlive the parked clone. A rerun
 //! finds no live claim of FROM and writes nothing; a copy a failed switch left equal to the sheet before the lines is replaced.
+//! A switch that fails after a reown gives the claims back under the same hold - the inverse pair, released by TO and reclaimed by
+//! FROM, on the sheet and the copy alike - so the sheet left live leaves them its live tree's (f155, lane-108's tier review).
 
 use std::io::Write as _;
 use std::os::unix::fs::PermissionsExt as _;
@@ -99,11 +101,12 @@ pub fn owners(spec: &str) -> Result<(&str, &str), String> {
     }
 }
 
-/// The release and reclaim lines of `reown.from`'s live claims in `text`, one pair per (feature, status).
-fn reowned(text: &str, reown: &Reown) -> Vec<String> {
+/// `reown.from`'s live claims in `text`, their questions grouped by (feature, status).
+type Held = std::collections::BTreeMap<(String, String), Vec<String>>;
+
+fn held_by(text: &str, reown: &Reown) -> Held {
     let held = super::live(&l7r_shared::speckit::splitlines(text), reown.top);
-    let mut groups: std::collections::BTreeMap<(String, String), Vec<String>> =
-        std::collections::BTreeMap::new();
+    let mut groups = Held::new();
     for (q, rows) in &held {
         for r in rows.iter().filter(|r| r.owner == reown.from) {
             groups
@@ -112,10 +115,14 @@ fn reowned(text: &str, reown: &Reown) -> Vec<String> {
                 .push(q.clone());
         }
     }
-    let (from, to, today) = (reown.from, reown.to, reown.today);
+    groups
+}
+
+/// One release line by `from` (`released by <from>: <why>`) and one reclaim line by `to` for each group of `groups`.
+fn handed(groups: &Held, from: &str, to: &str, why: &str, today: &str) -> Vec<String> {
     let released = groups.iter().map(|((f, _), qs)| {
         format!(
-            "{from} | {f} | Q={} | released by {from}: reowned to {to} at the claims sheet's move | {today}",
+            "{from} | {f} | Q={} | released by {from}: {why} | {today}",
             qs.join(",")
         )
     });
@@ -123,6 +130,70 @@ fn reowned(text: &str, reown: &Reown) -> Vec<String> {
         .iter()
         .map(|((f, status), qs)| format!("{to} | {f} | Q={} | {status} | {today}", qs.join(",")));
     released.chain(reclaimed).collect()
+}
+
+/// The reown's lines written to `sheet` (re-read into `bytes`), and the lines that give them back should the switch fail (f155: a
+/// failed switch leaves the old sheet live, so its claims must stay FROM's, the live tree's).
+fn reown_at(
+    sheet: &Path,
+    bytes: &mut Vec<u8>,
+    reown: &Reown,
+) -> Result<(usize, Vec<String>), String> {
+    let groups = held_by(&String::from_utf8_lossy(bytes), reown);
+    let (from, to, today) = (reown.from, reown.to, reown.today);
+    let lines = handed(
+        &groups,
+        from,
+        to,
+        &format!("reowned to {to} at the claims sheet's move"),
+        today,
+    );
+    if lines.is_empty() {
+        return Ok((0, Vec::new()));
+    }
+    super::append(sheet, &lines)?;
+    *bytes = std::fs::read(sheet).map_err(io(sheet))?;
+    let undo = handed(
+        &groups,
+        to,
+        from,
+        &format!("reowned back to {from} - the claims sheet's move failed its switch"),
+        today,
+    );
+    Ok((lines.len() / 2, undo))
+}
+
+/// The switch `then` run inside the hold: `Ok(Ok(what))` it ran or none was given, `Ok(Err(refusal))` it failed - `undo` (a
+/// reown's give-back) then appended to the still-live `sheet` and the copy at `dest` placed again equal to it.
+fn switch(
+    then: Option<&str>,
+    sheet: &Path,
+    dest: &Path,
+    undo: &[String],
+) -> Result<Result<&'static str, Moved>, String> {
+    let Some(cmd) = then else {
+        return Ok(Ok("no switch given"));
+    };
+    let ran = std::process::Command::new("sh")
+        .args(["-c", cmd])
+        .status()
+        .map_err(io(Path::new("sh")))?;
+    if ran.success() {
+        return Ok(Ok("the switch run inside the hold"));
+    }
+    let mut back = String::new();
+    if !undo.is_empty() {
+        super::append(sheet, undo)?;
+        let bytes = std::fs::read(sheet).map_err(io(sheet))?;
+        place(&bytes, dest)?;
+        verify(&bytes, dest)?;
+        back = format!("; its {} reowned claim line(s) given back", undo.len() / 2);
+    }
+    Ok(Err(refused(&format!(
+        "the switch failed ({ran}): {} is still live and unsealed, the equal copy stays at {}{back} - fix the switch and rerun",
+        sheet.display(),
+        dest.display()
+    ))))
 }
 
 /// The sheet at `sheet` moved into `to` as this module's header says, `then` the switch run inside the hold, `reown` the live claims'
@@ -193,18 +264,14 @@ pub fn relocate(
         )));
     }
     let mut reowned_said = String::new();
+    let mut undo = Vec::new();
     if let Some(reown) = reown {
-        let lines = reowned(&String::from_utf8_lossy(&bytes), reown);
-        if !lines.is_empty() {
-            super::append(sheet, &lines)?;
-            bytes = std::fs::read(sheet).map_err(io(sheet))?;
-            equal = false;
-        }
+        let (pairs, back) = reown_at(sheet, &mut bytes, reown)?;
+        equal &= pairs == 0;
+        undo = back;
         reowned_said = format!(
-            "; {} claim line(s) reowned from {} to {}",
-            lines.len() / 2,
-            reown.from,
-            reown.to
+            "; {pairs} claim line(s) reowned from {} to {}",
+            reown.from, reown.to
         );
     }
     if !equal {
@@ -217,22 +284,9 @@ pub fn relocate(
         .create(true)
         .open(&new_lock)
         .map_err(io(&new_lock))?;
-    let switched = match then {
-        Some(cmd) => {
-            let ran = std::process::Command::new("sh")
-                .args(["-c", cmd])
-                .status()
-                .map_err(io(Path::new("sh")))?;
-            if !ran.success() {
-                return Ok(refused(&format!(
-                    "the switch failed ({ran}): {} is still live and unsealed, the equal copy stays at {} - fix the switch and rerun",
-                    sheet.display(),
-                    dest.display()
-                )));
-            }
-            "the switch run inside the hold"
-        }
-        None => "no switch given",
+    let switched = match switch(then, sheet, &dest, &undo)? {
+        Ok(what) => what,
+        Err(refusal) => return Ok(refusal),
     };
     let mut seal = sealed;
     seal.set_mode(seal.mode() & !0o222);
