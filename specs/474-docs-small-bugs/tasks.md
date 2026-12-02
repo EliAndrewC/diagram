@@ -57,3 +57,5 @@ adds passages to 0140 and 0001. Every task's `research:` line is as it moved fro
       research: rendering
 - [ ] T38 [bugfix] .claude/agents/round-arbiter.md:93-95 quotes the GM's 2026-10-12 'room before packing' words with no pointer to a record, and no request.md or gm-rulings.md holds them (seen by 474 T26, b5b5e58b10, which pointed the other three docs at Amendment 8): add the same Amendment 8 pointer there
       research: rendering
+- [ ] T39 [bugfix] docs/make-targets.html goes stale on main whenever a hand-in changes the Makefile (2026-12-02, twice: after the direct route at ~08:00Z, and after 463 T116/T117's layout targets), so every session's make quick turns red until one runs make docs; builder-done (or the correctness tier's snapshot) should regenerate it when the Makefile is in the delta, so no landing carries a Makefile without its reference page
+      research: rendering
