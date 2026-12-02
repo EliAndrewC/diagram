@@ -705,6 +705,14 @@ fn a_variable_assigned_a_literal_earlier_is_read_as_that_literal() {
         "S=/tmp/x; S=/dev; cat > $S/n.md <<'EOF'\ngit add\nEOF",
         "(S=/tmp/x); cat > $S/n.md <<'EOF'\ngit add\nEOF",
         "true && S=/tmp/x; cat > $S/n.md <<'EOF'\ngit add\nEOF",
+        // a newline after `&&`, `||` or `|` carries the command on: the assignment is not sure (lane-99 f149)
+        "ls /nope &&\nS=/tmp/x\ncat > $S/n.md <<'EOF'\ngit add\nEOF",
+        "grep -q x f || \nS=/tmp/x\ncat > $S/n.md <<'EOF'\ngit add\nEOF",
+        "echo a |\nS=/tmp/x\ncat > $S/n.md <<'EOF'\ngit add\nEOF",
+        "ls /nope && # on\nS=/tmp/x\ncat > $S/n.md <<'EOF'\ngit add\nEOF",
+        "S=/tmp/x & cat > $S/n.md <<'EOF'\ngit add\nEOF",
+        // an escaped `$` is no variable: kept as written, and a `$` the method does not read holds the command
+        "S=/tmp/x; cat > $S/n.md <<'EOF'\ngit add\nEOF\necho \\$S",
         "S=/tmp/x | true; cat > $S/n.md <<'EOF'\ngit add\nEOF",
         "S=/tmp/x cat > $S/n.md <<'EOF'\ngit add\nEOF",
         "cat > $S/n.md <<'EOF'\ngit add\nEOF\nS=/tmp/x",

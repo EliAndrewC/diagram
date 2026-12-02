@@ -597,6 +597,43 @@ fn held_back(p: &Pool, env: &Env) -> Option<Reply> {
     pause::refusal(&p.common).or_else(|| pids::refusal(env))
 }
 
+/// The start a handout brings its tree to, or its refusal: a reserved task, a start not found, a discard with no reason.
+fn starting(
+    p: &Pool,
+    at: Option<&str>,
+    tasks: &[String],
+    feature: &str,
+    env: &Env,
+) -> Result<start::Start, Reply> {
+    if reserved(tasks) {
+        return Err(refused(RESERVED.to_owned()));
+    }
+    let start = start_of(p, at, tasks, feature, env)?;
+    if !env.discard.is_empty() && !l7r_shared::escape::enough(&env.discard) {
+        return Err(refused("builder-tree: DISCARD needs a reason of two words or more: it throws away a free tree's uncommitted work\n".to_owned()));
+    }
+    Ok(start)
+}
+
+/// The refusal at the stepped builder count (470 T66), the trees freed as landed before it saved and named first.
+fn counted(
+    p: &Pool,
+    env: &Env,
+    trees: &[Tree],
+    tasks: &[String],
+    feature: &str,
+    notes: &str,
+) -> Option<Reply> {
+    let mut refusal = count::refusal(env, &p.common, trees, tasks, feature)?;
+    let saved = if notes.is_empty() {
+        String::new()
+    } else {
+        save(p, trees)
+    };
+    refusal.stderr = format!("{notes}{saved}{}", refusal.stderr);
+    Some(refusal)
+}
+
 fn take(
     p: &Pool,
     tasks: &[String],
@@ -606,16 +643,10 @@ fn take(
     keep: Option<&str>,
     env: &Env,
 ) -> Reply {
-    if reserved(tasks) {
-        return refused(RESERVED.to_owned());
-    }
-    let start = match start_of(p, at, tasks, feature, env) {
+    let start = match starting(p, at, tasks, feature, env) {
         Ok(s) => s,
         Err(refusal) => return refusal,
     };
-    if !env.discard.is_empty() && !l7r_shared::escape::enough(&env.discard) {
-        return refused("builder-tree: DISCARD needs a reason of two words or more: it throws away a free tree's uncommitted work\n".to_owned());
-    }
     let turn = lock(&p.common, env.lock_tries);
     let mut trees = builder_pool::read_all(&p.common);
     large::set(&p.clone);
@@ -636,11 +667,7 @@ fn take(
     let kept = how.kept;
     let mut notes = freed_landed(p, &mut trees, env);
     // and the builders' trees held at the stepped count, a lane repair owed taking one past it (470 T66)
-    if let Some(mut refusal) = count::refusal(env, &p.common, &trees, tasks, feature) {
-        if !notes.is_empty() {
-            notes.push_str(&save(p, &trees));
-        }
-        refusal.stderr = format!("{notes}{}", refusal.stderr);
+    if let Some(refusal) = counted(p, env, &trees, tasks, feature, &notes) {
         return refusal;
     }
     let mut blocked = false;

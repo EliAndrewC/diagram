@@ -79,11 +79,9 @@ pub(super) fn text_read(cmd: &str) -> String {
     if known == cmd {
         return blank(cmd, &docs);
     }
-    // the bodies and terminators are copied whole, so the expanded command parses to the same heredocs
-    let Some(known_docs) = parse(&known) else {
-        return cmd.to_owned();
-    };
-    let out = blank(&known, &known_docs);
+    // the bodies and terminators are copied whole and a value holds no `<`, quote or backslash, so the expanded command parses to
+    // the same heredocs; were it not to parse, no heredoc is blanked and `cmd` is returned
+    let out = blank(&known, &parse(&known).unwrap_or_default());
     if out == known {
         cmd.to_owned()
     } else {
@@ -366,7 +364,7 @@ struct Seg {
 }
 
 /// The segments of `text`, cut at each separator outside quotes (`;`, a newline, `&&`, `||`, `|`, `&` but in `>&`, a parenthesis
-/// or a brace); a `${...}` and a quoted or escaped character cut nothing.
+/// or a brace); a `${...}`, a quoted or escaped character and a newline that only continues an `&&`, `||` or `|` cut nothing.
 fn segments(text: &str) -> Vec<Seg> {
     let b = text.as_bytes();
     let mut segs = Vec::new();
@@ -384,7 +382,7 @@ fn segments(text: &str) -> Vec<Seg> {
             continue;
         }
         let next = b.get(i + 1).copied();
-        let (sep, width, step): (&'static str, usize, i32) = match c {
+        let (sep, width, inward): (&'static str, usize, i32) = match c {
             b'\\' => {
                 i += 2;
                 continue;
@@ -399,6 +397,14 @@ fn segments(text: &str) -> Vec<Seg> {
                 continue;
             }
             b';' => (";", 1, 0),
+            // a newline after `&&`, `||` or `|` (blanks or a comment between) only carries the command on: no new start
+            b'\n'
+                if matches!(before, "&&" | "||" | "|")
+                    && text[start..i].trim_start().split('#').next() == Some("") =>
+            {
+                i += 1;
+                continue;
+            }
             b'\n' => ("\n", 1, 0),
             b'&' if i > 0 && matches!(b[i - 1], b'>' | b'<') => {
                 i += 1;
@@ -422,7 +428,7 @@ fn segments(text: &str) -> Vec<Seg> {
             after: sep,
             depth,
         });
-        depth += step;
+        depth += inward;
         before = sep;
         i += width;
         start = i;
