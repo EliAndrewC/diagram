@@ -20,9 +20,9 @@ Guesses:
 
 Depiction: The plan draws the sanctuary one, two or three bays wide - about 6 ft square for one bay, the size of the one built in 1789, 12 by 6 ft for two, 18 by 6 ft for three - which of them picked at random for each plan, behind
 the hall on the approach's line, in a small clearing where the shrine's wood stands behind the hall (which sides of the hall the wood takes differs by settlement; the title card says which), with no fence round it, and names the Fortune it
-serves beside it. It fills the sanctuary vermilion, with a gray strip along its front. Four of these are drawing conventions. The vermilion marks the kami's house apart from the hall and the dwelling; the one built in 1789 had pillars of plain squared timber with almost no ornament. The gray strip is the front of the plinth the plan sets it on. The approach runs on the same line as the hall and the sanctuary: a
-sanctuary stood behind its hall on the hall's line, and the plan lays the approach on that line as well. And the
-clearing keeps the building clear of the trees so it shows, where a real shrine's buildings stood under the trees of its wood. The plan never draws a
+serves beside it. It fills the sanctuary vermilion, with a gray strip along its front. Five of these are drawing conventions. The vermilion marks the kami's house apart from the hall and the dwelling; the one built in 1789 had pillars of plain squared timber with almost no ornament. The gray strip is the front of the plinth the plan sets it on. The approach runs on the same line as the hall and the sanctuary: a
+sanctuary stood behind its hall on the hall's line, and the plan lays the approach on that line as well. The
+clearing keeps the building clear of the trees so it shows, where a real shrine's buildings stood under the trees of its wood. And the Fortune's name beside it is a label for the reader, the hall itself carrying none: which kami a village's own shrine served varied from village to village, so each plan names its shrine's. The plan never draws a
 sanctuary under a covering building with no worship hall before it, because the worship hall's roof also houses the country
 monk who keeps the shrine.
 
