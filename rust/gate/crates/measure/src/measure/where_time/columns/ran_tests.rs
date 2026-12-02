@@ -36,6 +36,8 @@ fn every_compiler_invocation_is_a_compile_and_a_coverage_run_is_apart() {
         ("cover-run", ("03:00:00", "03:00:01")),
         ("format", ("03:00:00", "03:00:01")),
         ("slot-wait", ("03:00:00", "03:00:01")),
+        // 471 T10: a link heal is counted apart, never a compile
+        ("link-heal", ("03:00:01", "03:00:04")),
     ];
     let rans: Vec<Ran> = lines
         .iter()
@@ -50,6 +52,7 @@ fn every_compiler_invocation_is_a_compile_and_a_coverage_run_is_apart() {
     let c = counts(&rans);
     assert_eq!((c.compile.0, c.worked, c.unit.0, c.cover.0), (5, 2, 1, 1));
     assert!((c.unit.1 - 3.0).abs() < 1e-6 && (c.cover.1 - 1.0).abs() < 1e-6);
+    assert!(c.heal.0 == 1 && (c.heal.1 - 3.0).abs() < 1e-6, "{c:?}");
     let r = &rans[0];
     assert_eq!(
         (r.tree.as_str(), r.make.as_str(), r.crates.as_str(), &r.key),

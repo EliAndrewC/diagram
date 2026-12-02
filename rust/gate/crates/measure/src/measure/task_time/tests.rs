@@ -570,3 +570,43 @@ fn a_layout_tree_reads_the_checkout_s_logs_once() {
     // a directory in no repository is no base, and no `.git` is joined onto it to find one
     assert!(bases(&d.join("nowhere"), &d.join("none/.clones")).is_empty());
 }
+
+/// Feature 471 T10: a test build's link heal (451 T336's `link-heal` line, inside its `build` line's span) is counted by task with
+/// its seconds - in the landed tasks' table, the task's line and its listing - and booked to no category, so the compile minutes
+/// stay the build's.
+#[test]
+fn a_link_heal_is_counted_by_task_with_its_seconds() {
+    let (d, root) = world();
+    let (projects, clones) = (d.join("home"), d.join("clones"));
+    let log = d.join("root/.git/l7r-events/451-x.jsonl");
+    let heal = json!({"t": "2026-11-25T10:01:00Z", "ev": "Phase", "src": "rust", "step": "link-heal",
+        "t0": "2026-11-25T10:00:50Z", "t1": "2026-11-25T10:01:00Z", "make": "static", "sid": "s", "task": "T1",
+        "clone": "/c/pool-a", "crates": ["rust/guard"]});
+    let mut text = std::fs::read_to_string(&log).unwrap();
+    let _ = writeln!(text, "{heal}");
+    std::fs::write(&log, text).unwrap();
+    let r = cli(
+        &args(&[
+            "--root",
+            &root,
+            "--since",
+            "2026-11-25T10:00:00Z",
+            "--until",
+            "2026-11-25T10:06:50Z",
+        ]),
+        &projects,
+        &clones,
+        ts("2026-11-25T10:30:00Z").unwrap(),
+    );
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let out = r.stdout;
+    for want in [
+        "| compiles | link heals | make runs |",
+        "| 1 (1 that compiled), 0.3 min each | 1 (10.0 s) | ",
+        "1 link heals (10.0 s, inside their builds' spans)",
+        "| pool-a | static | link-heal | rust/guard | 10.0 | link heal, inside its build |",
+        "| make static | tests | 1 | 1.0 | ",
+    ] {
+        assert!(out.contains(want), "{want}\n---\n{out}");
+    }
+}

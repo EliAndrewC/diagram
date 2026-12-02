@@ -194,6 +194,15 @@ fn compiles(c: &Counts) -> String {
     )
 }
 
+/// A task's link heals (471 T10): how many and their seconds, inside their builds' spans and so inside its compile minutes.
+fn heals((n, secs): (usize, f64)) -> String {
+    if n == 0 {
+        "0".to_owned()
+    } else {
+        format!("{n} ({} s)", super::super::events::fixed(secs, 1))
+    }
+}
+
 /// The size, count, turn and token cells of one task, in the summary table's order.
 fn cells(whole: &Ledger, k: &Key, x: &Extra) -> Vec<String> {
     let s = x.sizes.get(k).cloned().unwrap_or_default();
@@ -218,6 +227,7 @@ fn cells(whole: &Ledger, k: &Key, x: &Extra) -> Vec<String> {
         runs_each(counted.unit),
         runs_each(counted.cover),
         compiles(&counted),
+        heals(counted.heal),
         makes.to_string(),
         t.builders.to_string(),
         t.agents.to_string(),
@@ -240,10 +250,10 @@ pub fn table(out: &mut String, whole: &Ledger, landed: &[(f64, Key)], x: &Extra)
     out.push_str(
         "## The landed tasks' size, counts, turns and tokens (451 T512: raw figures, a share only of tokens, for \
          the process review to read beside the minutes, never a target)\n\n\
-         | task | commits | test lines | non-test lines | prose lines | unit-test runs | coverage runs | compiles | make runs | \
+         | task | commits | test lines | non-test lines | prose lines | unit-test runs | coverage runs | compiles | link heals | make runs | \
          builder turns | review-agent turns | session turns | output | fresh input | cache read | cache write | tokens: builders / \
          review agents / session |\n\
-         |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n",
+         |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n",
     );
     for (_, k) in landed {
         let _ = writeln!(
@@ -285,7 +295,9 @@ pub const SOURCES: &str = "Sources: LINES from git, each commit whose subject na
      none), each `lint` pass and each `prewarm` - and one counted as having compiled by cargo's own count where its line carries one \
      (`compiled`, a count of crates built, since 451 T528: a `build`, `cover-build`, `lint` or `prewarm` line), else where it ran 1.0 s \
      or more, a shorter one likely cargo finding every crate fresh (a GUESS from its span); a `make quick` or preflight line, which holds \
-     its own cargo calls' lines, is counted in none. A pool tree's line goes only to a run of its holder's tasks. MAKE RUNS are its `make` targets' runs. TURNS \
+     its own cargo calls' lines, is counted in none. LINK HEALS are its test builds' `link-heal` lines (471 T10: a link failure healed \
+     by dropping the crate's incremental directories and building once more, 451 T336), with their seconds, which sit inside their \
+     build's span and so inside the compile minutes, counted as no compile of their own. A pool tree's line goes only to a run of its holder's tasks. MAKE RUNS are its `make` targets' runs. TURNS \
      are model calls, each message id once: a builder's and a review agent's from its transcript over the read-back (the agent under \
      the task its lines name), the main session's from its transcript, each call booked to the first task its own tool calls name \
      (451 T513: its line's `names` - a command's `T=`, a done ref, a dispatch's description, marker or `Blocks:` line - else the same \
@@ -501,7 +513,8 @@ pub fn line(whole: &Ledger, key: &Key, cats: &[(String, Cell)], x: &Extra) -> St
     let inline = x.sizes.get(key).map_or(0, |s| s.inline);
     format!(
         "Beside its minutes (451 T512){}: `tests` {} min, `compile` {} min; its counted lines (451 T522, listed under its tables): {} \
-         unit-test runs{}, {} coverage runs{}, {} compiles ({} that compiled){} - {} builds, {} coverage builds, {} lint passes, {} pre-warm builds; {} make \
+         unit-test runs{}, {} coverage runs{}, {} compiles ({} that compiled){} - {} builds, {} coverage builds, {} lint passes, {} pre-warm builds; \
+         {} link heals ({} s, inside their builds' spans); {} make \
          runs (each target's in the runs column below, with its minutes per run); {} commits: test {}, non-test {}, prose {}, \
          {inline} of its non-test `.rs` files holding an inline test block; turns: builders {}, review agents {}, session {}; tokens: \
          output {}, fresh input {}, cache read {}, cache write {}; by actor (builders / review agents / session) {}.\n",
@@ -519,18 +532,20 @@ pub fn line(whole: &Ledger, key: &Key, cats: &[(String, Cell)], x: &Extra) -> St
         step("cover-build"),
         step("lint"),
         step(ran::PREWARM),
-        c[7],
+        n.heal.0,
+        super::super::events::fixed(n.heal.1, 1),
+        c[8],
         c[0],
         c[1],
         c[2],
         c[3],
-        c[8],
         c[9],
         c[10],
         c[11],
         c[12],
         c[13],
         c[14],
-        c[15]
+        c[15],
+        c[16]
     )
 }

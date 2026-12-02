@@ -462,7 +462,7 @@ pub type Parts = Vec<(&'static str, Vec<(f64, f64)>)>;
 pub struct Split {
     /// (category, its spans), first first.
     pub parts: Parts,
-    /// Its counted lines ([`ran::kind`]: every compile, unit-test run and coverage run), a `make task-time` count and listing
+    /// Its counted lines ([`ran::kind`]: every compile, unit-test run, coverage run and link heal), a `make task-time` count and listing
     /// beside its minutes (451 T512, T522).
     pub ran: Vec<Ran>,
 }

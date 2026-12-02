@@ -184,14 +184,14 @@ fn a_bundles_tasks_each_read_the_bundles_counts_turns_and_tokens_whole() {
     let mut out = String::new();
     beside::table(&mut out, &whole, &landed, &x);
     let row = |t: &str, mark: &str| {
-        format!("| 451-x {t}{mark} | 0 | +0 -0 | +0 -0 | +0 -0 | 2, 1.0 min each | 0 | 0 (0 that compiled) | 2 | 89 | 0 | 0 | 0.1k (100.0%) |")
+        format!("| 451-x {t}{mark} | 0 | +0 -0 | +0 -0 | +0 -0 | 2, 1.0 min each | 0 | 0 (0 that compiled) | 0 | 2 | 89 | 0 | 0 | 0.1k (100.0%) |")
     };
     let mark = " (bundle T1 T2: its counts, turns and tokens the bundle's, whole)";
     assert!(out.contains(&row("T1", mark)), "{out}");
     assert!(out.contains(&row("T2", &mark.replace("T1 T2:", "T2 T1 T4:"))));
     assert!(
         out.contains(
-            "| 451-x T6 | 0 (shared with T7) | +0 -0 | +0 -0 | +0 -0 | 0 | 0 | 0 (0 that compiled) | 0 | 89 |"
+            "| 451-x T6 | 0 (shared with T7) | +0 -0 | +0 -0 | +0 -0 | 0 | 0 | 0 (0 that compiled) | 0 | 0 | 89 |"
         )
     );
     let line = beside::line(&whole, &key("T2"), &[], &x);

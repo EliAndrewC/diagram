@@ -15,6 +15,7 @@ fn counted(r: &Ran) -> String {
     match r.kind {
         Kind::UnitTest => "unit-test run".to_owned(),
         Kind::Coverage => "coverage run".to_owned(),
+        Kind::LinkHeal => "link heal, inside its build".to_owned(),
         Kind::Compile if r.worked() => "compile".to_owned(),
         Kind::Compile if r.said.is_some() => "compile, nothing compiled (cargo's count)".to_owned(),
         Kind::Compile => format!("compile, under {} s", fixed(NOOP_BELOW_S, 1)),
@@ -30,7 +31,7 @@ pub fn listing(out: &mut String, whole: &Ledger, key: &Key) {
     rows.sort_by(|a, b| a.t0.total_cmp(&b.t0).then(a.tree.cmp(&b.tree)));
     let _ = write!(
         out,
-        "Its counted lines (451 T522), the runs behind its unit-test runs, coverage runs and compiles, by start:\n\n\
+        "Its counted lines (451 T522), the runs behind its unit-test runs, coverage runs, compiles and link heals, by start:\n\n\
          | start (UTC) | tree | make target | step | crates | seconds | counted as |\n|---|---|---|---|---|---|---|\n"
     );
     for r in rows {

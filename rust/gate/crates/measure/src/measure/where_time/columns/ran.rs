@@ -24,6 +24,12 @@
 //! cargo call that rebuilt one tiny crate in under a second is miscounted a no-op. The exact answer is the writer's: `kept.rs`'s
 //! builds already read cargo's `--message-format=json`, whose `compiler-artifact` messages carry `fresh`, and a lint's clippy output
 //! names each `Checking` crate - built by 451 T528 as the `compiled` field above.
+//!
+//! A LINK HEAL IS COUNTED APART (feature 471 T10): a test build whose link was healed (451 T336, `rustc/stale.rs`) writes a `link-heal`
+//! line inside its `build` line's span, spanning the dropped incremental directories and the second build (`rust/guard` 22 to 44 s from
+//! nothing against 11 s incremental, measured 2026-11-26). It is no compile of its own - its build's line is counted already, and its
+//! seconds stay the build's minutes (`columns::category` books it to none) - so it is its own [`Kind::LinkHeal`], each task's count and
+//! seconds beside its compiles, so the report shows how often a heal ran and what it cost.
 
 use std::collections::HashMap;
 
@@ -48,7 +54,12 @@ pub enum Kind {
     UnitTest,
     /// A coverage run: `cover-run`.
     Coverage,
+    /// A test build's link heal, inside its `build` line's span: `link-heal` (471 T10, the module's doc).
+    LinkHeal,
 }
+
+/// A test build's link heal step (feature 451 T336, `rustc/stale.rs`'s `STEP`).
+pub const LINK_HEAL: &str = "link-heal";
 
 /// The kind of a `Phase` line counted beside a task's minutes, None for one not counted (the module's doc).
 #[must_use]
@@ -60,6 +71,7 @@ pub fn kind(p: &Event) -> Option<Kind> {
         "build" | "cover-build" | "lint" | PREWARM => Some(Kind::Compile),
         "test" => Some(Kind::UnitTest),
         "cover-run" => Some(Kind::Coverage),
+        LINK_HEAL => Some(Kind::LinkHeal),
         _ => None,
     }
 }
@@ -138,6 +150,8 @@ pub struct Counts {
     pub cover: (usize, f64),
     /// Compiles and their seconds.
     pub compile: (usize, f64),
+    /// Link heals and their seconds, inside their builds' spans (471 T10).
+    pub heal: (usize, f64),
     /// Of the compiles, those that did work ([`Ran::worked`]).
     pub worked: usize,
 }
@@ -151,6 +165,7 @@ pub fn counts<'a>(rans: impl IntoIterator<Item = &'a Ran>) -> Counts {
             Kind::Compile => &mut c.compile,
             Kind::UnitTest => &mut c.unit,
             Kind::Coverage => &mut c.cover,
+            Kind::LinkHeal => &mut c.heal,
         };
         slot.0 += 1;
         slot.1 += r.t1 - r.t0;
