@@ -234,3 +234,5 @@ has a log, the pool has trees, the build caches are warm and builders may have h
 - 2026-12-01, the tasks.md amendment's round 3 (spec-fidelity, on 1348959585): FAITHFUL.
 - 2026-12-01, the step 6 tasks amendment's round 1 (T115 to T121 answering T029, plan.md and tasks.md, spec-fidelity, on
   86ce855dc6): FAITHFUL.
+- 2026-12-02, the plan.md Q1 amendment's round 1 (Q1 restated to T79, D8's diagram-research exception, T37's step-12 clause,
+  spec-fidelity, on 6e0c2150af): FAITHFUL.
