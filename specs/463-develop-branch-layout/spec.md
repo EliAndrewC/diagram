@@ -232,3 +232,5 @@ has a log, the pool has trees, the build caches are warm and builders may have h
 - 2026-12-01, the tasks.md amendment's round 2 (spec-fidelity, on 9890cfe093): CHANGES REQUIRED, 1 item (the sizing's 151 made 152),
   applied.
 - 2026-12-01, the tasks.md amendment's round 3 (spec-fidelity, on 1348959585): FAITHFUL.
+- 2026-12-01, the step 6 tasks amendment's round 1 (T115 to T121 answering T029, plan.md and tasks.md, spec-fidelity, on
+  86ce855dc6): FAITHFUL.
