@@ -55,3 +55,5 @@ adds passages to 0140 and 0001. Every task's `research:` line is as it moved fro
       research: rendering
 - [ ] T35 the no-branch main-push message (main_push.rs, key d2d76b9037ed3ce5) fails message-check BREVITY: drop the path-and-task parenthetical, drop 'The correctness tier promotes them to develop, and the lane lands them on main.', shorten 'Under the tiers only the lane moves main (it lands develop's snapshot).' to 'Only the lane moves main.'
       research: rendering
+- [ ] T36 [bugfix] rust/guard's lint is red on staging outside any task in flight (seen by 468 T64's carry, 2026-12-02): suite_tools/messages.rs too_many_lines 102/100 and messages/tests.rs:719 many_single_char_names - from 474 T33's code (d8e0ee6d27); split the function and name the bindings
+      research: rendering
