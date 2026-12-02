@@ -627,12 +627,16 @@ OUT=$(syncmain "$D" push); check "STAYS QUIET: rust-only, no landing cohort -> t
 case_28() {  # 3 s
 echo "X. sync-in with the mirror lock held: no lock taken when the mirror is at the tip; the bounded wait when main moved (feature 442)"
 D=$(topology bh)
-mkdir -p "$D/main/.clones"; flock "$D/main/.clones/.sync.lock" sleep 20 & holder=$!; lock_held "$D/main/.clones/.sync.lock"
-start=$(date +%s); OUT=$(SYNC_LOCK_WAIT=15 syncmain "$D" sync-in); rc=$?; took=$(( $(date +%s) - start ))
+# NO CLOCK IN THIS CASE (469 T14): the holder keeps the lock until $LREL exists (120 s at most), so "gave up" is read from the holder
+# still holding when sync-in returns, as case_17's lock check (468 T58 r130). Its wall-clock bounds (12 s, then 10 s, on the whole
+# sync-in) went red under load - lane-96's gate, 2026-12-02, "waited 10s" - while flock -w 1 had given up: the time was sync-in's own
+# git work, and the `sleep 20` holder could let go before the third sync-in on a slow enough host (34 s runs pinned to one busy cpu)
+mkdir -p "$D/main/.clones"; LREL="$D/lock-release"
+flock "$D/main/.clones/.sync.lock" sh -c 'i=0; while [ ! -f "$1" ] && [ $i -lt 2400 ]; do sleep 0.05; i=$((i+1)); done' _ "$LREL" & holder=$!
+lock_held "$D/main/.clones/.sync.lock"
+OUT=$(SYNC_LOCK_WAIT=15 syncmain "$D" sync-in); rc=$?
 check "sync-in, the mirror at the tip, the lock held" 0 $rc
-# bounded below the 15 s wait it detects, not at 5 s (464 T99): a loaded host (load 19-27) took an honest 4-5 s sync-in in whole
-# seconds and read it as a lock wait (check-213); the "mirror lock stayed busy" line below carries the behavior
-[ "$took" -lt 12 ] && PASS=$((PASS+1)) || { echo "FAIL  sync-in waited ${took}s for a lock it did not need (the mirror at the tip; SYNC_LOCK_WAIT=15)"; FAIL=$((FAIL+1)); }
+# the "mirror lock stayed busy" line carries "no lock asked": the lock is held throughout, so an ask would give up and say so
 case "$OUT" in *"mirror lock stayed busy"*) echo "FAIL  sync-in asked for the lock with the mirror at the tip"; FAIL=$((FAIL+1)) ;; *) PASS=$((PASS+1)) ;; esac
 ( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main )
 # the prompt hook's mid-task refresh says a skipped refresh by its exit (464 T106: the mirror stood at 3488704400 ~8 h, the hook
@@ -641,10 +645,10 @@ OUT=$(SYNC_LOCK_WAIT=1 syncmain "$D" sync-in --mirror-only); rc=$?
 check "sync-in --mirror-only, the lock held: exit 75" 75 $rc
 case "$OUT" in *"mirror refreshed from GitHub main"*) echo "FAIL  a skipped mirror refresh said it refreshed: $OUT"; FAIL=$((FAIL+1)) ;; *) PASS=$((PASS+1)) ;; esac
 [ "$(printf '%s\n' "$OUT" | tail -1 | cut -c1-21)" = "sync-with-main: NOTE " ] && PASS=$((PASS+1)) || { echo "FAIL  the NOTE is not the last line: $OUT"; FAIL=$((FAIL+1)); }
-start=$(date +%s); OUT=$(SYNC_LOCK_WAIT=1 syncmain "$D" sync-in); rc=$?; took=$(( $(date +%s) - start ))
-pkill -P "$holder" 2>/dev/null; kill "$holder" 2>/dev/null; wait "$holder" 2>/dev/null  # T205: and its `sleep 20`, which outlived the case
+OUT=$(SYNC_LOCK_WAIT=1 syncmain "$D" sync-in); rc=$?
+kill -0 "$holder" 2>/dev/null && PASS=$((PASS+1)) || { echo "FAIL  sync-in waited behind a held lock (bounded at 1 s; it returned only once the holder let go)"; FAIL=$((FAIL+1)); }
+: > "$LREL"; pkill -P "$holder" 2>/dev/null; kill "$holder" 2>/dev/null; wait "$holder" 2>/dev/null  # T205: and its child, which outlived the case
 check "sync-in, main moved, the lock held" 0 $rc
-[ "$took" -lt 10 ] && PASS=$((PASS+1)) || { echo "FAIL  sync-in waited ${took}s behind a held lock (bounded at 1 s)"; FAIL=$((FAIL+1)); }
 expect_out "mirror lock stayed busy"
 [ "$(git -C "$D/main/.clones/c" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && PASS=$((PASS+1)) || { echo "FAIL  the clone did not merge GitHub main past a busy mirror"; FAIL=$((FAIL+1)); }
 }
