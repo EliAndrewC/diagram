@@ -114,6 +114,65 @@ fn the_new_layout_answers_from_the_checkout_once_the_registry_names_the_coordina
     }
 }
 
+/// Feature 463 T122: step 7's `make layout-move STEP=trees` (T116) writes the new trees into the main checkout's registry FREE, the
+/// coordinator's among them, and the cutover (T118) writes the reserved holders; the resolver must stay on today's shape until then,
+/// so `render-sync` and the mirror's sync in `/diagram` resolve today's clone. Only the [`COORDINATOR`] holder switches it.
+#[test]
+fn the_new_trees_written_free_leave_today_s_shape_until_the_cutover_holds_the_coordinator_s() {
+    let dir = TempDir::new("layout-free");
+    let root = std::fs::canonicalize(dir.path()).unwrap();
+    let checkout = root.join("diagram");
+    let common = checkout.join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    let roles = [
+        "coordinator",
+        "b1",
+        "b2",
+        "check",
+        "land",
+        "review",
+        "pages",
+    ];
+    let free: Vec<Tree> = roles
+        .iter()
+        .map(|role| {
+            let tree = checkout.join(".worktrees").join(role);
+            worktree(&common, &tree, role);
+            Tree {
+                tree,
+                feature: String::new(),
+                tasks: Vec::new(),
+                since: String::new(),
+            }
+        })
+        .collect();
+    crate::builder_pool::write(&common, &free).unwrap();
+    let coord = checkout.join(".worktrees/coordinator");
+    for at in [checkout.clone(), coord.clone()] {
+        let l = Layout::of(&at).unwrap();
+        let got = (
+            l.shape(),
+            l.coordinator(),
+            l.switch_home(),
+            l.role_tree("land"),
+        );
+        let want = (
+            Shape::Clone,
+            checkout.clone(),
+            checkout.clone(),
+            root.join("diagram-land"),
+        );
+        assert_eq!(got, want, "{at:?}");
+    }
+
+    // the cutover holds the coordinator's entry: the switch
+    let mut held = free;
+    held[0].tasks = vec![COORDINATOR.to_owned()];
+    crate::builder_pool::write(&common, &held).unwrap();
+    let l = Layout::from_common(&common);
+    assert_eq!((l.shape(), l.coordinator()), (Shape::Layout, coord));
+}
+
 #[test]
 fn the_common_directory_is_read_from_the_files_alone() {
     let dir = TempDir::new("layout-common");

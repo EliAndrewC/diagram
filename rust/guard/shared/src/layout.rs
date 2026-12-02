@@ -13,9 +13,10 @@
 //!   `/diagram/.worktrees/<role>`, the coordinator's among them.
 //!
 //! WHICH SHAPE IS THE REGISTRY'S WORD, never a name (D3): the shape is [`Shape::Layout`] exactly where the pool's registry
-//! (`<common>/builder-pool.json`) holds a tree under the reserved holder [`COORDINATOR`](crate::builder_pool::COORDINATOR). No entry
-//! is written before step 8, so until then every answer is today's: the coordinator's tree falls back to the common directory's
-//! parent - the clone. Label: the algorithmically easier route (the record is silent; one read of a file every reader already reads).
+//! (`<common>/builder-pool.json`) holds a tree under the reserved holder [`COORDINATOR`](crate::builder_pool::COORDINATOR). No such
+//! hold is written before step 8 - step 7 (`make layout-move STEP=trees`) registers the new trees free, the coordinator's among them,
+//! and the cutover writes the holders (463 T122) - so until then every answer is today's: the coordinator's tree falls back to the
+//! common directory's parent - the clone. Label: the algorithmically easier route (the record is silent; one read of a file every reader already reads).
 //!
 //! Everything here is read from files alone - `.git` a directory, or a worktree's `.git` file naming its git directory, whose
 //! `commondir` names the common one - so a hook or a gate's path spawns no git (as `Session::main` and `tiers::common_of` walk today).
