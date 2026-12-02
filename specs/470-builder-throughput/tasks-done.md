@@ -116,6 +116,6 @@
       verify: DONE. landed on main by the correctness tier's direct route (check-679): develop b044b00401 fast-forwarded onto main, its checks green
 - [x] T56 [bugfix] make builder-next keeps picking 475 T02 (2026-12-02) though its work is on staging (7207d05bfe) and its integrate repair r142 was answered moot (r141 fixed its reds): the moot dropped the done ref the scheduler reads to know a task is built, so the task looks unbuilt until it lands on main; a task whose commit is on staging should rank as built (done, awaiting landing) whatever its done ref, or repair-moot should keep the ref
       research: rendering
-      verify: DONE. on origin/main (builder-next named its done commit there)
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
 - [x] T58 463 T119's restore.rs lint reds on staging 5d79909889 (found by 470 T55, BUILDER_LINT=1 make builder-checks CRATE=rust/gate/crates/task, 2026-12-02): rust/gate/crates/task/src/builder_tree/layout/cutover/restore.rs 268 many_single_char_names, 291 single_match_else, 376 format_collect, 400 too_many_lines, 553/554 similar_names, and restore/tests.rs:60 too_many_lines - the task crate's only lint red after 470 T55 Withdrawn 2026-12-02: mended: T53 by r139 (carried by 470 T55 971771be96, on main); T58 by r143's restore.rs and bundle fixes (carried by 474 T45 8e77d62e7c)
       research: rendering

@@ -325,4 +325,4 @@
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (lane-94), no gate
 - [x] T133 [bugfix] 463 T129's parked-clone refusal (clone_sync_hooks.rs parked; keys 6bbbc5767d91db5a, 41efb2dc8d9a6f01) passes FIDELITY but fails BREVITY on one clause (message-check round 2, 2026-12-02): replace 'the cutover to the develop branch layout (`make layout-move STEP=cutover`) marked it parked-pending<at>' with 'parked by `make layout-move STEP=cutover`<at>' in both forms; keep the rest (the coordinator entry of builder-pool.json is needed). A third round on this message owes the round arbiter
       research: rendering
-      verify: DONE. on origin/main (builder-next named its done commit there)
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
