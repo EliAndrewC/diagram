@@ -428,6 +428,11 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
             std::thread::sleep(knobs.poll);
             continue;
         }
+        // its start mark (470 T49, `slot/mark.rs`), closed by its `prewarm` line
+        if hold.is_some() {
+            let crates = [shown(world, &manifest)];
+            slot::mark::held(world, &world.slots.dir, "wide", "prewarm", &crates);
+        }
         let began = Instant::now();
         let told = job.told(world, &manifest, &kept);
         let end = build(world, &manifest, job, &told, knobs, hold, until);

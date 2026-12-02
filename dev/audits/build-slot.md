@@ -17,6 +17,7 @@ covers: POLL
 covers: SMALL_DEFAULT
 covers: rust/gate/crates/rustc/src/rustc/kept/alone.rs
 covers: rust/gate/crates/rustc/src/rustc/lint.rs
+covers: ROTATE_BYTES
 ---
 
 451 T284 (`rust/gate/crates/rustc/src/rustc/slot.rs`; the readers' category in
@@ -211,3 +212,12 @@ turns on the run lock first; `lane-results.md`).
 Weighed and not taken: no slot at all for the class (no ceiling on a wrong telling); cargo's `--unit-graph` or build plan
 (unstable flags the pinned toolchain refuses); reading cargo's fingerprints (an internal format); the verdict key itself (one
 hash, which also holds what the tests read at run time).
+
+## The hold's start mark (470 T49)
+
+Each slot taken writes one line to `holds.jsonl` beside the slot files at its take (`rust/gate/crates/rustc/src/rustc/slot/mark.rs`,
+`scripts/hooks/lib/build-slot.sh`), so a holder the memguard kills, which writes no `Phase` line, is still there to join: at the
+2026-12-02 01:40:20Z kill, 12 to 19 rustc and 7.33-8.00 GiB had only a one-crate lint recorded
+(`dev/measurements/2026-12-02/470-t45-holder-peaks/results.md`). `ROTATE_BYTES` (GUESS, 4 MiB): about 20,000 marks of about 200 bytes,
+five days at 2026-12-01's 4,000 holds, moved aside once to `holds.1.jsonl`; it costs disk, not time - one append a hold. What would
+move it: a census wanting a longer window than the two files hold.

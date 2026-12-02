@@ -56,6 +56,12 @@ is "gate build: the tool it runs holds no slot" "ran small-0:free slot-0:free sl
 has "gate build: its Phase line, src rust, step tool-build, named l7r-gate" "measure event-log phase --root $C --src rust tool-build:" "$(last "$PHASES")"
 has "gate build: the line's code and name" ":0:l7r-gate" "$(last "$PHASES")"
 case $(last "$PHASES") in *slot-wait*) is "gate build: no wait, no slot-wait line" none waited ;; *) is "gate build: no wait, no slot-wait line" 1 1 ;; esac
+# its hold's start mark beside the slots, written at the take (470 T49): a killed build writes no Phase line, the mark stays
+m=$(last "$SLOTS/holds.jsonl")
+has "gate build: its start mark, a Hold of step tool-build" '"ev":"Hold","src":"rust","t0":"' "$m"
+has "gate build: the mark's tree" "\"clone\":\"$C\",\"make\":\"" "$m"
+has "gate build: the mark's step and name" '"step":"tool-build","name":"l7r-gate","pid":' "$m"
+has "gate build: the mark's slot" '"slot":"wide","who":"tree (pid ' "$m"
 
 # 2. the rust verb builds l7r-rust the same way
 rm -f "$TMP/target/tool/l7r-rust"
@@ -84,10 +90,11 @@ w=$(last "$PHASES"); w=${w#*slot-wait:}; w=${w%% *}
 is "all held: the slot-wait span's code" 0 "${w##*:}"
 release
 
-# 5. past the ceiling it runs without one, said, its slot-wait code 1
-fresh; hold small-0 slot-0 slot-1
+# 5. past the ceiling it runs without one, said, its slot-wait code 1, and writes no start mark
+fresh; rm -f "$SLOTS/holds.jsonl"; hold small-0 slot-0 slot-1
 L7R_BUILD_SLOT_CEILING=0 gate x > /dev/null
 is "ceiling: built without the mark" "mark= small-0:held slot-0:held slot-1:held" "$(last "$CALLS")"
+is "ceiling: no hold, no start mark" 0 "$(grep -c . "$SLOTS/holds.jsonl" 2>/dev/null || echo 0)"
 has "ceiling: said on stderr" "runs without one" "$(cat "$TMP/err")"
 w=$(last "$PHASES"); w=${w#*slot-wait:}; w=${w%% *}
 is "ceiling: the slot-wait span's code" 1 "${w##*:}"
@@ -121,6 +128,7 @@ fresh; rm -rf "$G"
 echo '{}' | L7R_GUARD_BUILD_SECS=20 guard Stop > /dev/null 2>&1
 is "guard build: under the mark, in a wide slot" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
 has "guard build: its Phase line names l7r-guard" ":0:l7r-guard" "$(last "$PHASES")"
+has "guard build: its start mark, rooted at the tree and named l7r-guard" '"step":"tool-build","name":"l7r-guard"' "$(last "$SLOTS/holds.jsonl")"
 # every slot held: a call with a good binary waits its own limit (1 s), not the slot's, and the build carries on detached
 touch "$C/rust/guard/lib.rs"; sleep 1.1; touch "$C/rust/guard/lib.rs"
 hold small-0 slot-0 slot-1
@@ -138,6 +146,7 @@ out10=$(L7R_TOOLS_DIR="$TMP/tools" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts
 is "tools refresh: under the mark, in a wide slot" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
 has "tools refresh: its Phase line, rooted at the clone" "--root $R --src rust tool-build:" "$(last "$PHASES")"
 has "tools refresh: named for the tools" ":0:l7r-tools" "$(last "$PHASES")"
+has "tools refresh: its start mark, rooted at the clone and named for the tools" "\"clone\":\"$R\"" "$(grep '"name":"l7r-tools"' "$SLOTS/holds.jsonl" | tail -n 1)"
 has "tools refresh: build.log names the cargo that ran" "with cargo $TMP/cargo" "$out10"
 
 # 11. a refresh started from a process whose HOME is not the account's and whose PATH has no cargo (464 T105: 'env: cargo: No such
@@ -195,6 +204,7 @@ cases() { L7R_GUARD_TARGET="$TMP/ctarget" L7R_GUARD_CARGO="$TMP/cargo" "$C/tests
 fresh
 cases
 is "guard cases: their cargo under the mark, in a wide slot" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
+has "guard cases: their start mark names its own step" '"step":"guard-cases","name":"l7r_guard"' "$(last "$SLOTS/holds.jsonl")"
 fresh; hold small-0 slot-0 slot-1
 ( sleep 0.6; kill "$HELD_slot_0" ) &
 cases

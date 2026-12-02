@@ -62,6 +62,9 @@
 //! 4.85-5.23 GiB at cargo's -j 22 (470 T45), takes them all in order (`take_every`, `around_every`) and runs at a -j of its own,
 //! priced at 4.5 + 2.9 + 1.42 = 8.8 GiB with the small lane beside it.
 //!
+//! THE HOLD'S START MARK (feature 470 T49, `slot/mark.rs`): each slot taken writes one line to `holds.jsonl` beside the slot files
+//! at its take, since a holder the memguard kills writes no `Phase` line; the line names the step and crates its `Phase` line will.
+//!
 //! THE TARGET LOCK FIRST (feature 461 T253, `target_lock.rs`). A call whose tree's build directory another cargo of the tree holds -
 //! its pre-warm finishing a crate - held a wide slot with no thread running while its cargo waited (24 s of 63 in 461 T249's run A),
 //! so `around` and `around_small` wait out that lock first, holding nothing, by these knobs, and only then take a slot.
@@ -75,6 +78,8 @@ use std::time::{Duration, Instant, SystemTime};
 
 use super::runlock::{Clock, Wall};
 use super::World;
+
+pub(super) mod mark;
 
 /// How many compiling cargo calls run at once on the machine; `0` is no slot.
 pub(super) const COUNT: &str = "L7R_BUILD_SLOTS";
@@ -453,31 +458,71 @@ pub(super) fn take_every(slots: &Slots, who: &str, say: &mut dyn FnMut(&str)) ->
 
 /// A slot around the cargo call `args` that `env` is about to start: taken (its wait, where there was one, written as a `slot-wait`
 /// `Phase` line and said on stderr), and the holder's mark put in `env` so nothing under the call takes a second. The slot is held
-/// until what this returns is dropped.
+/// until what this returns is dropped. Its start mark (`mark.rs`, 470 T49) names the step and crate the call's words say.
 pub(super) fn around(
     world: &World,
     args: &[String],
     env: &mut BTreeMap<String, String>,
 ) -> Option<Hold> {
-    target_first(world, args, env);
-    around_of(world, args, env, &mut |who, say| {
-        take_or(&world.slots, None, who, say)
-    })
-    .0
+    let crates = mark::crates_of(world, args);
+    around_marked(world, &mark::step_of(args), &crates, args, env)
 }
 
-/// `around` with EVERY wide slot (`take_every`, feature 470 T48): a workspace coverage build's, 4.85-5.23 GiB at cargo's -j 22
-/// where a wide slot is budgeted 2.0 (470 T45).
-pub(super) fn around_every(
+/// `around`, its start mark naming `step` and `manifests`' crates (a coverage build's `cover-build`, 470 T49).
+pub(super) fn around_as<P: AsRef<Path>>(
     world: &World,
+    step: &str,
+    manifests: &[P],
+    args: &[String],
+    env: &mut BTreeMap<String, String>,
+) -> Option<Hold> {
+    let crates: Vec<String> = manifests
+        .iter()
+        .map(|m| super::shown(world, m.as_ref()))
+        .collect();
+    around_marked(world, step, &crates, args, env)
+}
+
+fn around_marked(
+    world: &World,
+    step: &str,
+    crates: &[String],
     args: &[String],
     env: &mut BTreeMap<String, String>,
 ) -> Option<Hold> {
     target_first(world, args, env);
-    around_of(world, args, env, &mut |who, say| {
+    let hold = around_of(world, args, env, &mut |who, say| {
+        take_or(&world.slots, None, who, say)
+    })
+    .0;
+    if hold.is_some() {
+        mark::held(world, &world.slots.dir, "wide", step, crates);
+    }
+    hold
+}
+
+/// `around` with EVERY wide slot (`take_every`, feature 470 T48): a workspace coverage build's, 4.85-5.23 GiB at cargo's -j 22
+/// where a wide slot is budgeted 2.0 (470 T45); its start mark `every`, naming `step` and `manifests`' crates (470 T49).
+pub(super) fn around_every<P: AsRef<Path>>(
+    world: &World,
+    step: &str,
+    manifests: &[P],
+    args: &[String],
+    env: &mut BTreeMap<String, String>,
+) -> Option<Hold> {
+    target_first(world, args, env);
+    let hold = around_of(world, args, env, &mut |who, say| {
         (take_every(&world.slots, who, say), false)
     })
-    .0
+    .0;
+    if hold.is_some() {
+        let crates: Vec<String> = manifests
+            .iter()
+            .map(|m| super::shown(world, m.as_ref()))
+            .collect();
+        mark::held(world, &world.slots.dir, "every", step, &crates);
+    }
+    hold
 }
 
 /// The tree's target lock waited out before any slot is asked (feature 461 T253, `target_lock.rs`): a cargo that would block on its
@@ -515,6 +560,16 @@ pub(super) fn around_small(
         (Some(_), true) => OVERFLOW,
         (Some(_), false) => 0,
     };
+    // its start mark (470 T49): the lane's directory and `small`, or the wide slot's and `overflow`
+    if hold.is_some() {
+        let (dir, slot) = if overflowed {
+            (&world.slots.dir, "overflow")
+        } else {
+            (&world.small.dir, "small")
+        };
+        let crates = [super::shown(world, manifest)];
+        mark::held(world, dir, slot, &mark::step_of(args), &crates);
+    }
     super::phase::wrote(world, USE, &[manifest], began, code);
     hold
 }

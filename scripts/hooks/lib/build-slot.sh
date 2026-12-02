@@ -22,11 +22,12 @@
 # launcher) takes none, and writes its line marked nested, its holder's step already spanning it (461 T219). The lock is the open file's, so a launcher that dies
 # frees its slot; the caller closes it (`build_slot_drop`) before it execs the tool, or the tool would hold the slot for its whole run.
 
-# build_slot_take <who> [ceiling seconds]: a slot taken for the build about to start, waiting while every one is held (said each minute
-# on stderr). Sets BUILD_SLOT_FD (the held file's descriptor, empty for none), BUILD_SLOT_KIND (wide, small or none), BUILD_SLOT_T0 and
+# build_slot_take <who> [ceiling seconds] [tree] [name] [step]: a slot taken for the build about to start, waiting while every one is held (said
+# each minute on stderr), and its START MARK written beside the slots (`_build_slot_mark`, 470 T49) - <tree>, <name> and <step> (default
+# `tool-build`) the ones its Phase line will name, so a reader joins the two. Sets BUILD_SLOT_FD (the held file's descriptor, empty for none), BUILD_SLOT_KIND (wide, small or none), BUILD_SLOT_T0 and
 # BUILD_SLOT_T1 (the wait's span in epoch seconds, empty where it never waited), BUILD_SLOT_UNDER (1 under a holder's mark) and exports L7R_BUILD_SLOT_HELD where one was taken.
 build_slot_take() {
-  local who=$1 ceiling=${2:-${L7R_BUILD_SLOT_CEILING:-900}} wide=${L7R_BUILD_SLOTS:-2} small=${L7R_BUILD_SLOTS_SMALL:-1}
+  local who=$1 ceiling=${2:-${L7R_BUILD_SLOT_CEILING:-900}} tree=${3:-} name=${4:-} step=${5:-tool-build} wide=${L7R_BUILD_SLOTS:-2} small=${L7R_BUILD_SLOTS_SMALL:-1}
   local dir=${L7R_BUILD_SLOT_DIR:-$HOME/.cache/l7r-build-slots} began now next=60000000 f fd i
   BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_T1= BUILD_SLOT_UNDER=
   [ -n "${L7R_BUILD_SLOT_HELD:-}" ] && { BUILD_SLOT_UNDER=1; return 0; }
@@ -52,6 +53,7 @@ build_slot_take() {
         printf '%s\n' "$who" > "$dir/$f"
         BUILD_SLOT_FD=$fd BUILD_SLOT_KIND=wide; [ "${f%%-*}" = small ] && BUILD_SLOT_KIND=small
         export L7R_BUILD_SLOT_HELD=1
+        _build_slot_mark "$dir" "${f%%-*}" "$who" "$tree" "$name" "$step"
         [ -n "$BUILD_SLOT_T0" ] && BUILD_SLOT_T1=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
         return 0
       fi
@@ -93,6 +95,47 @@ build_slot_phase() {
   [ -n "$BUILD_SLOT_T0" ] && spans+=("slot-wait:$BUILD_SLOT_T0:${BUILD_SLOT_T1:-$BUILD_SLOT_T0}:$([ "$BUILD_SLOT_KIND" = none ] && echo 1 || echo 0)")
   spans+=("tool-build:$t0:$(_build_slot_s "${EPOCHREALTIME/[.,]/}"):$code:$name")
   "$gate" measure event-log phase --root "$root" --src rust "${nested[@]}" "${spans[@]}" < /dev/null > /dev/null 2>&1 || true
+}
+
+# _build_slot_mark <dir> <file stem> <who> <tree> <name> <step>: THE HOLD'S START MARK (feature 470 T49) - one JSON line appended to
+# <dir>/holds.jsonl at the take, the line `rust/gate/crates/rustc/src/rustc/slot/mark.rs` writes for a check's cargo (its header says
+# why and how a reader joins it to the Phase line that closes it), here its step (`tool-build`; `guard-cases`, whose cargo test
+# writes no Phase line, so no line ever closes its mark), `name` the binary and `who` the slot's signature. WHY: a step's Phase line is written at its end, so a build the memguard killed wrote none and no census saw it (the
+# 2026-12-02 01:40:20Z kill, `dev/measurements/2026-12-02/470-t45-holder-peaks/results.md`). The file is moved aside to holds.1.jsonl
+# past 4 MiB, as mark.rs moves it; a mark that cannot be written is skipped. Its `make` is the outermost make's first goal
+# (`_build_slot_make`), as the Phase writer reads it.
+_build_slot_mark() {
+  local dir=$1 slot=wide file=$1/holds.jsonl size t0 us=${EPOCHREALTIME/[.,]/} make
+  [ "$2" = small ] && slot=small
+  size=$(stat -c %s "$file" 2>/dev/null || echo 0)
+  [ "$size" -ge 4194304 ] && mv -f "$file" "$dir/holds.1.jsonl" 2>/dev/null
+  TZ=UTC printf -v t0 '%(%Y-%m-%dT%H:%M:%S)T.%03dZ' "$((us / 1000000))" "$(((us % 1000000) / 1000))"
+  make=$(_build_slot_make)
+  printf '{"ev":"Hold","src":"rust","t0":"%s","clone":"%s","make":"%s","step":"%s","name":"%s","pid":%s,"slot":"%s","who":"%s"}\n' \
+    "$t0" "$(_build_slot_json "$4")" "$(_build_slot_json "$make")" "$(_build_slot_json "$6")" "$(_build_slot_json "$5")" "$$" "$slot" "$(_build_slot_json "$3")" \
+    >> "$file" 2>/dev/null || true
+}
+
+# _build_slot_json <text>: the text as a JSON string's inside (its backslashes, quotes and line ends escaped)
+_build_slot_json() { local s=${1//\\/\\\\}; s=${s//\"/\\\"}; s=${s//$'\n'/\\n}; printf '%s' "$s"; }
+
+# _build_slot_make: the outermost make above this shell's first goal - its first word neither a flag nor an assignment, a flag's
+# argument (-C, -f, -I, -o, -W) skipped - or nothing where no make is above it
+_build_slot_make() {
+  local pid=$PPID goal= stat args a skip fields
+  while [ "${pid:-0}" -gt 1 ] && [ -r "/proc/$pid/cmdline" ]; do
+    mapfile -d '' -t args < "/proc/$pid/cmdline" 2>/dev/null
+    if [ "${args[0]##*/}" = make ]; then
+      goal= skip=
+      for a in "${args[@]:1}"; do
+        if [ -n "$skip" ]; then skip=; continue; fi
+        case $a in -C|-f|-I|-o|-W) skip=1 ;; -*|*=*) ;; *) goal=$a; break ;; esac
+      done
+    fi
+    read -r stat < "/proc/$pid/stat" 2>/dev/null || break
+    read -ra fields <<< "${stat##*) }"; pid=${fields[1]:-0}
+  done
+  printf '%s' "$goal"
 }
 
 # _build_slot_s <microseconds>: the same instant in seconds, as the phase writer reads it

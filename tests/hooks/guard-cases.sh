@@ -17,5 +17,5 @@ cargo=${L7R_GUARD_CARGO:-cargo}; [ -z "${L7R_GUARD_CARGO:-}" ] && [ -x "$real/.c
 # so the test run holds it to its end; under a holder's mark (a check's cargo ran this suite) none is taken. The slots are the
 # account's (`HOME=$real`), whatever HOME the suite moved to.
 . "$tree/scripts/hooks/lib/build-slot.sh"
-HOME=$real build_slot_take "${tree##*/} (pid $$): cargo test -p l7r_guard --lib $*"
+HOME=$real build_slot_take "${tree##*/} (pid $$): cargo test -p l7r_guard --lib $*" "" "$tree" l7r_guard guard-cases
 exec "$cargo" test -q --manifest-path "$tree/rust/Cargo.toml" -p l7r_guard --lib -- "$@"

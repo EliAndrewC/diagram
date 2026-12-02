@@ -217,7 +217,7 @@ tools_refresh() {
     local seam=${L7R_TOOLS_CARGO:-} gate=${L7R_TOOL_PHASE_GATE:-} t0
     . "${BASH_SOURCE[0]%/*}/build-slot.sh"
     if [ -z "$seam" ] || [ -n "${L7R_BUILD_SLOT_DIR:-}" ]; then
-      build_slot_take "l7r-tools (pid $$): cargo build --profile tool of develop's ${sha:0:10}"
+      build_slot_take "l7r-tools (pid $$): cargo build --profile tool of develop's ${sha:0:10}" "" "$clone" l7r-tools
     else BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; fi
     t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
     # the gate's build environment (l7r-gate.sh's `plain`, 451 T247): no coverage flag or wrapper a caller's cover run set reaches it

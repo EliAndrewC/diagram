@@ -217,9 +217,9 @@ fn build(
     // every wide slot (470 T48, above)
     let mut env = env.clone();
     let slot = if workspace {
-        super::slot::around_every(world, &args, &mut env)
+        super::slot::around_every(world, "cover-build", group, &args, &mut env)
     } else {
-        super::slot::around(world, &args, &mut env)
+        super::slot::around_as(world, "cover-build", group, &args, &mut env)
     };
     let at = std::time::SystemTime::now();
     let mut ask = || run_in(Some(&world.root), &world.cargo, &args, &env);

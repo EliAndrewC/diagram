@@ -238,6 +238,12 @@ fn it_starts_a_crate_only_while_a_slot_is_spare_and_never_cuts_the_one_in_flight
             signed.contains("pre-warm): cargo test --no-run"),
             "{signed}"
         );
+        // and its hold's start mark, step `prewarm`, written before its build (470 T49)
+        let marks = std::fs::read_to_string(slots.join(crate::rustc::slot::mark::FILE)).unwrap();
+        assert!(
+            marks.contains(r#""step":"prewarm""#) && marks.contains(r#""slot":"wide""#),
+            "{marks}"
+        );
         // a real compile takes the last slot: the build in flight goes on, ends as cargo ends it and keeps its slot to that end
         // (470 T42: a slot given back let a third compile start beside the build, unbounded by any slot), so a third waits
         let real = take(&world.slots, "a real run\n", &mut |_| {});

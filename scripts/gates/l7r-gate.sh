@@ -195,7 +195,7 @@ elif stale; then
   . "$HERE/../hooks/lib/build-slot.sh"
   seam=${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}
   if [ -z "$seam" ] || [ -n "${L7R_BUILD_SLOT_DIR:-}" ]; then
-    HOME=$real build_slot_take "${TREE##*/} (pid $$): cargo build --profile tool ${PKG[*]}"
+    HOME=$real build_slot_take "${TREE##*/} (pid $$): cargo build --profile tool ${PKG[*]}" "" "$TREE" "${BIN##*/}"
   else BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; fi
   t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
   err=$(mktemp); build; rc=$?

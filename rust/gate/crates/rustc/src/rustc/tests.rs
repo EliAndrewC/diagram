@@ -24,6 +24,7 @@ mod compiled;
 mod cover;
 mod drain;
 mod fmtfile;
+mod hold_mark;
 mod kept;
 mod left;
 mod lint;
