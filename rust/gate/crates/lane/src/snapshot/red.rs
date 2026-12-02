@@ -63,7 +63,7 @@ pub(super) struct Snap<'a> {
 }
 
 /// A span of the chain: the indexes of an ejected commit and of its revert.
-type Span = (usize, String, usize, String);
+pub(super) type Span = (usize, String, usize, String);
 
 fn git(tree: &Path, args: &[&str]) -> Option<String> {
     crate::lane::git(tree, args)
@@ -74,7 +74,7 @@ fn is_merge(tree: &Path, sha: &str) -> bool {
 }
 
 /// The spans of `chain` (the module's doc, step 2): each `revert` line on `staging` whose reverted commit and revert both lie on it.
-fn spans(chain: &[String], lane: &[Value]) -> Vec<Span> {
+pub(super) fn spans(chain: &[String], lane: &[Value]) -> Vec<Span> {
     let at = |sha: &str| chain.iter().position(|c| log::names(c, sha));
     lane.iter()
         .filter(|l| l["event"] == "revert" && l["branch"] == STAGING)
@@ -87,7 +87,7 @@ fn spans(chain: &[String], lane: &[Value]) -> Vec<Span> {
 }
 
 /// The spans the prefix ending at chain index `last` lies inside.
-fn inside(spans: &[Span], last: usize) -> Vec<&Span> {
+pub(super) fn inside(spans: &[Span], last: usize) -> Vec<&Span> {
     spans
         .iter()
         .filter(|(i, _, j, _)| *i <= last && last < *j)

@@ -71,7 +71,7 @@ fn title<'a>(text: &'a str, id: &str) -> &'a str {
 }
 
 /// Step 1: each hand-in of `chain` whose tasks, as `to` holds them, tag one `[blocking]` - `<feature> <tasks>` and its commit.
-fn blocking(
+pub(super) fn blocking(
     tree: &Path,
     to: &str,
     chain: &[String],

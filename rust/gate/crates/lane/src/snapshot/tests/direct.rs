@@ -9,7 +9,7 @@ use super::super::direct;
 use super::*;
 
 /// The clone with a bare `origin` holding its `main`, fetched into `origin/main`.
-fn world(tag: &str) -> (World, PathBuf) {
+pub(super) fn world(tag: &str) -> (World, PathBuf) {
     let w = World::new(tag);
     let origin = w.root.with_file_name("origin.git");
     git(
@@ -34,7 +34,7 @@ fn world(tag: &str) -> (World, PathBuf) {
 
 /// A hand-in of feature 77's `task`: a commit on `staging` holding the feature's tasks.md with `box_line`, its `done` line on the
 /// pool's log.
-fn handed_in(w: &World, task: &str, box_line: &str, extra: &str) -> String {
+pub(super) fn handed_in(w: &World, task: &str, box_line: &str, extra: &str) -> String {
     let side = w.root.with_file_name("hand");
     if !side.is_dir() {
         git(
@@ -64,12 +64,12 @@ fn handed_in(w: &World, task: &str, box_line: &str, extra: &str) -> String {
     sha
 }
 
-fn bare_main(origin: &Path) -> String {
+pub(super) fn bare_main(origin: &Path) -> String {
     git(origin, &["rev-parse", "refs/heads/main"])
 }
 
 /// One step: `make` each check's exit (and its side effect), `push` the route's push, the mirror's calls counted.
-fn stepped(
+pub(super) fn stepped(
     w: &World,
     make: &dyn Fn(&Path, &str) -> i32,
     push: &dyn Fn(&Path, &str) -> Result<(), String>,
@@ -97,7 +97,7 @@ fn stepped(
     step(&tier, &mut None).unwrap()
 }
 
-const BLOCKING: &str = "- [ ] T01 [blocking] the lane is broken";
+pub(super) const BLOCKING: &str = "- [ ] T01 [blocking] the lane is broken";
 
 #[test]
 fn a_green_move_over_a_blocking_hand_in_fast_forwards_main_and_refreshes_the_mirror() {

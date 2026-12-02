@@ -28,6 +28,10 @@
 //!    unit [`TAKEN`] on the `run` line) with ONE `owed` line naming each id, `develop` unmoved and nothing ejected - an ejection's
 //!    revert keeps `specs/`, so it could not take the line out; the snapshot is not run again until `staging` moves (the fix filed).
 //!
+//! 2a. A `[blocking]` hand-in behind other changes is TAKEN FIRST (468 T44, `first.rs`): the prefix through it is run as the
+//!    snapshot before the whole tip (its `snapshot` line's `first` naming it), so `develop` and main take the fix before any prefix
+//!    lacking it is bisected; the whole tip is run after it, in the same step.
+//!
 //! 5. A move over a `[blocking]` task's hand-in fast-forwards main to `develop`'s new tip at once (461 T232, `direct.rs`), one
 //!    `direct` line; where main is not an ancestor of it, the line says why and the batch lands it as before.
 //!
@@ -45,6 +49,7 @@ use serde_json::{json, Value};
 use crate::log;
 
 pub mod direct;
+mod first;
 mod red;
 
 /// Every line of the correctness tier carries this as its `tier`.
@@ -176,9 +181,12 @@ pub fn step(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
         return Ok(false);
     }
     let (mut own, mut s, mut d) = (own, s, d);
-    // each run again follows an ejection, which takes a change of the chain out: the chain's length bounds them
-    for _ in 0..=chain(&tree, &d, &s).len() {
-        if !run(t, &own, &s, &d)? {
+    // each run again follows an ejection, which takes a change of the chain out, or a blocking hand-in's prefix taken first (468
+    // T44), at most once a change: twice the chain's length bounds them
+    for _ in 0..=2 * chain(&tree, &d, &s).len() {
+        let first = first::blocking(t.common, &tree, &own, &d, &s);
+        let at = first.as_ref().map_or(s.as_str(), |(c, _)| c.as_str());
+        if !run(t, &own, at, &d, first.as_ref().map(|(_, x)| x.as_str()))? && first.is_none() {
             return Ok(true);
         }
         let tree = (t.tree)("")?;
@@ -199,17 +207,18 @@ fn tip_of(tree: &Path, name: &str) -> Result<String, String> {
 }
 
 /// Steps 2 to 4 over the snapshot `s` of `develop` `d`: true where a red's ejection moved `staging`, to be run again.
-fn run(t: &Tier, own: &[Value], s: &str, d: &str) -> Result<bool, String> {
+/// `first`: the blocking hand-in whose prefix `s` is, taken first (468 T44), named on the `snapshot` line as `first`.
+fn run(t: &Tier, own: &[Value], s: &str, d: &str, first: Option<&str>) -> Result<bool, String> {
     let began = (t.now)();
     let nth = own.iter().filter(|l| l["event"] == "snapshot").count() + 1;
     let id = format!("check-{nth}");
     let tree = (t.tree)(s)?;
     let changes = chain(&tree, d, s);
-    line(
-        t.common,
-        "snapshot",
-        &json!({"id": id, "snapshot": s, "develop": d, "changes": changes}),
-    )?;
+    let mut said = json!({"id": id, "snapshot": s, "develop": d, "changes": changes});
+    if let Some(f) = first {
+        said["first"] = Value::from(f);
+    }
+    line(t.common, "snapshot", &said)?;
     let attempt = t
         .common
         .join(log::DIR)
