@@ -4,7 +4,8 @@
 //!
 //! [`grounds`] are D7's preconditions, in its order, and two of the step's own: the cutover not run already (the checkout's
 //! registry holds no coordinator's entry) and the command run from the session clone (a common directory that is not the main
-//! checkout's). [`actions`] are what the move would do. THE MOVE refuses, nothing written, while any ground does not stand (the
+//! checkout's); and, last, every entry of the clone's git directory written since migration.md's inventory in a class of it
+//! ([`unclassed`], 463 T130). [`actions`] are what the move would do. THE MOVE refuses, nothing written, while any ground does not stand (the
 //! form of `make tiers-staged`'s refusals, as step 7's); else, under the pool's lock of both common directories, in this order:
 //!
 //! 1. THE REFS CARRIED (FR-007's place 4): every ref under `refs/l7r` and the branches `staging` and `develop` of the clone fetched
@@ -159,6 +160,10 @@ const ENTRIES: &[(&str, Rule)] = &[
     ("review-verdicts", Rule::MoveIn),
     ("rust-tests", Rule::MoveIn),
     ("layout-pause", Rule::MoveIn),
+    // classed since the inventory (463 T130): the spec-cycle agent's replies (`.claude/agents/spec-cycle.md`, a cycle in flight
+    // reads them back) and `static-run.sh`'s kept failure logs, each the clone's only - moved in
+    ("l7r-spec-cycle", Rule::MoveIn),
+    ("l7r-static-failed", Rule::MoveIn),
 ];
 
 /// Every entry the move carries, in order: [`ENTRIES`], then each of [`TREE_RECORDS`] by [`Rule::Tree`].
@@ -262,6 +267,7 @@ pub(crate) fn grounds(w: &World) -> Vec<Ground> {
     out.extend(lane_grounds(w, &cut));
     out.extend(tree_grounds(w, &cut));
     out.push(clash_ground(w));
+    out.push(unclassed::ground(&w.common));
     out
 }
 
@@ -838,6 +844,7 @@ pub(crate) fn r#move(p: &Pool, env: &Env) -> Reply {
 }
 
 pub(super) mod restore;
+mod unclassed;
 
 #[cfg(test)]
 mod tests;

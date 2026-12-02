@@ -175,6 +175,11 @@ the parked clone, read back by step 8's restore.
   `ci-verdict`, `lost-found/`, `perf-ab/`, `probe-baselines/`, `quick-pool-stamp`, `semantic-dumps/`, `semantic-id-cache.json`
   (a namesake, 44 days old there), `t241-parked-note.patch`, `t241-parked.patch`, `t259-bundle.patch`, `t31-parked/`,
   `t31-parked2/` (the last two, and `t122-land.log`, named only as examples in the disk audit's code).
+- **classed since, and the cutover's ground** (463 T130, 2026-12-02): `l7r-spec-cycle/` (the spec-cycle agent's replies) and
+  `l7r-static-failed/` (`static-run.sh`'s kept failure logs) moved in; `l7r-filing/` (`task_add/in_flight.rs`'s marks of a filing
+  in flight) left, as a lock is; any other `.log` left as the dead bucket's dated session logs. The cutover refuses while an entry
+  in no class was written since this inventory (2026-12-01T15:10Z), naming it (`builder_tree/layout/cutover/unclassed.rs`); one
+  in no class and unwritten since is this inventory's dead (`stray-l7r-guard-permits.jsonl`, 2026-11-21, read by nothing).
 
 **The hand-ins in flight** (place 4): 23 refs under `refs/l7r` - 12 `done`, 5 `base`, 2 `fixup-ended`, 1 each `batch`,
 `hand-in`, `held`, `kept` - and the branches `staging` `691d6d7d45`, `develop` `456b4ef356`, `main` `c5e9c576da` (observed

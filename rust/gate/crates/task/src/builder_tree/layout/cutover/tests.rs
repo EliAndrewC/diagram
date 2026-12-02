@@ -105,6 +105,19 @@ pub(super) fn state(root: &Path, clone: &Path) {
     // a cache and a dead log: not moved
     put(&c, "l7r-cache/x", "cached\n");
     put(&c, "verify-gate-1.log", "old\n");
+    before_the_inventory(&c.join("verify-gate-1.log"));
+}
+
+/// `path`'s mtime set before migration.md's inventory, so the unclassed ground reads it as the inventory's dead (463 T130).
+pub(super) fn before_the_inventory(path: &Path) {
+    let old = std::time::UNIX_EPOCH
+        + std::time::Duration::from_secs(super::unclassed::INVENTORY - 86_400);
+    std::fs::File::options()
+        .write(true)
+        .open(path)
+        .unwrap()
+        .set_modified(old)
+        .unwrap();
 }
 
 pub(super) fn read(p: &Path) -> String {
@@ -152,7 +165,7 @@ fn every_ground_of_d7_not_standing_is_named_and_the_move_writes_nothing() {
     has(
         &check.stdout,
         &[
-            "layout-check: step cutover (463 step 8) - 2 of 9 preconditions stand",
+            "layout-check: step cutover (463 step 8) - 3 of 10 preconditions stand",
             "ok   the checkout's registry",
             "ok   run from the session clone",
             "NOT  the lane is not held - make lane-hold",
@@ -295,7 +308,7 @@ fn the_cutover_carries_fr_007_s_four_places_and_switches_the_layout() {
     has(
         &check.stdout,
         &[
-            "9 of 9 preconditions stand",
+            "10 of 10 preconditions stand",
             "ok   the lane is held (by the coordinator: the cutover)",
             "and 3 refs: refs/heads/develop",
             "merge the clone's rows onto",
@@ -576,4 +589,69 @@ fn a_merge_writes_nothing_where_its_old_copy_s_name_is_taken_and_counts_a_row_on
         read(&dst.join("s.jsonl")),
         "{\"m\":1}\n{\"c\":1}\n{\"hook\":1}\n"
     );
+}
+
+/// 463 T130 (lane-92's tier review, f147): an entry of the clone's git directory in no class of the inventory, written since it, is
+/// a ground that does not stand, named; one unwritten since the inventory is its dead, left; a lock, git's own and the entries
+/// classed since the inventory are not named.
+#[test]
+fn an_entry_of_the_clone_s_git_directory_in_no_class_and_written_since_the_inventory_is_named() {
+    let (dir, root) = world("cutover-unclassed");
+    let clone = today(&root, &dir);
+    state(&root, &clone);
+    let c = clone.join(".git");
+    put(&c, "l7r-novel/a.json", "{}\n");
+    put(&c, "novel-state.json", "{}\n");
+    put(&c, "stray-old.jsonl", "{}\n");
+    before_the_inventory(&c.join("stray-old.jsonl"));
+    put(&c, "task-add-9001-x.lock", "");
+    put(&c, "t9001-land.log", "a session's run\n");
+    put(&c, "l7r-spec-cycle/9001-r1-amend.md", "drafted\n");
+    put(&c, "l7r-static-failed/x.log", "red\n");
+    put(&c, "l7r-filing/9001-T03.json", "{}\n");
+    let before = files(&dir);
+    let check = layout(&clone, &dir, "check", "cutover");
+    assert_eq!(check.code, 1, "{}{}", check.stdout, check.stderr);
+    has(
+        &check.stdout,
+        &[
+            "9 of 10 preconditions stand",
+            "NOT  2 entries of the clone's git directory",
+            "in no class of migration.md's inventory and written since it (2026-12-01T15:10Z): l7r-novel/, novel-state.json - class each",
+        ],
+    );
+    let line = check
+        .stdout
+        .lines()
+        .find(|l| l.contains("of the clone's git directory"))
+        .unwrap_or_default();
+    for left in [
+        "stray-old",
+        "task-add-9001",
+        "t9001-land",
+        "l7r-spec-cycle",
+        "l7r-static-failed",
+        "l7r-filing",
+    ] {
+        assert!(!line.contains(left), "{line}");
+    }
+    let moved = layout(&clone, &dir, "move", "cutover");
+    assert_eq!(moved.code, 2, "{}{}", moved.stdout, moved.stderr);
+    has(
+        &moved.stderr,
+        &["waits on 1 precondition", "l7r-novel/, novel-state.json"],
+    );
+    assert_eq!(files(&dir), before);
+    std::fs::remove_dir_all(c.join("l7r-novel")).unwrap();
+    std::fs::remove_file(c.join("novel-state.json")).unwrap();
+    let ok = layout(&clone, &dir, "move", "cutover");
+    assert_eq!(ok.code, 0, "{}{}", ok.stdout, ok.stderr);
+    let m = root.join(".git");
+    assert_eq!(
+        read(&m.join("l7r-spec-cycle/9001-r1-amend.md")),
+        "drafted\n"
+    );
+    assert_eq!(read(&m.join("l7r-static-failed/x.log")), "red\n");
+    assert!(!m.join("l7r-filing").exists());
+    assert!(c.join("stray-old.jsonl").exists());
 }
