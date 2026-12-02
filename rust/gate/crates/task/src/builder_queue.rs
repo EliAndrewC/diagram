@@ -402,7 +402,7 @@ pub(crate) fn dispatch(p: &Pool, feature: &str) -> String {
 /// builder-next` passes an entry over by). A notice, never a refusal: the second of the two to land meets the first's edits at its
 /// carry. Nothing where the task's paths overlap no held tree's.
 ///
-/// WHOSE PATHS (470 T30): policy::held's (470 T27), the ranking's own - the task's open queue entry's, else the paths its box line
+/// WHOSE PATHS (470 T30): `policy::held`'s (470 T27), the ranking's own - the task's open queue entry's, else the paths its box line
 /// names ([`policy::held::named`]); a held builder tree's, its entry in flight's, else its tasks' box lines'. Until T30 only queue
 /// entries were read, so a task no queue line names - every task of features 467 to 474 - briefed by hand beside a held tree on its
 /// crate said nothing. `staged` reads the lines as the brief does, at `staging` under `hand-in-base` `staged`.

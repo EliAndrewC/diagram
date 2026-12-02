@@ -414,18 +414,21 @@ expect_out "last background render-sync FAILED"
 for _ in $(seq 1 300); do grep -q '^ok' "$D/main/.clones/.render-sync.status" 2>/dev/null && break; sleep 0.05; done
 # a busy lock: the mirror is skipped this turn, the clone still merges, and the call returns inside the wait
 ( cd "$D/seed" && echo again > h && git add -A && git commit -qm upstream2 && git push -q "$D/github.git" HEAD:main )
-flock "$D/main/.clones/.sync.lock" sleep 6 & HOLDER=$!
+# the holder keeps the lock until $LREL exists (60 s at most), so "gave up" is read from the holder still holding when sync-in
+# returns, never from a clock: a 5 s bound on the whole sync-in failed under host load four times (2026-11-30, three on 2026-12-02,
+# before 468 T58 and with it) while sync-in had given up after its 1 s wait (468 T58 repair r130)
+LREL="$D/lock-release"
+flock "$D/main/.clones/.sync.lock" sh -c 'i=0; while [ ! -f "$1" ] && [ $i -lt 1200 ]; do sleep 0.05; i=$((i+1)); done' _ "$LREL" & HOLDER=$!
 lock_held "$D/main/.clones/.sync.lock"
 mirror_before=$(git -C "$D/main" rev-parse HEAD)
-start=$(date +%s)
 OUT=$(cd "$D/main/.clones/c" && SYNC_LOCK_WAIT=1 CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in --background-render 2>&1); check "sync-in with the lock held" 0 $?
-[ $(( $(date +%s) - start )) -lt 5 ] && PASS=$((PASS+1)) || { echo "FAIL  sync-in did not give up on the lock"; FAIL=$((FAIL+1)); }
+kill -0 "$HOLDER" 2>/dev/null && PASS=$((PASS+1)) || { echo "FAIL  sync-in did not give up on the lock (it returned only once the holder let go)"; FAIL=$((FAIL+1)); }
 expect_out "mirror lock stayed busy"
 [ "$(git -C "$D/main" rev-parse HEAD)" = "$mirror_before" ] && PASS=$((PASS+1)) || { echo "FAIL  the mirror moved without the lock"; FAIL=$((FAIL+1)); }
 [ "$(git -C "$D/main/.clones/c" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && PASS=$((PASS+1)) || { echo "FAIL  the clone did not merge while the mirror was busy"; FAIL=$((FAIL+1)); }
 # GUARD_EDIT_OK: feature 449 T205 - the holder's `sleep` goes with it - killed alone, `flock` left its child holding the lock, and the case below
 # waited out the rest of the 6 s for it (4.9 s of this case's 7.4 s, measured 2026-11-19)
-pkill -P "$HOLDER" 2>/dev/null; kill "$HOLDER" 2>/dev/null; wait "$HOLDER" 2>/dev/null
+: > "$LREL"; pkill -P "$HOLDER" 2>/dev/null; kill "$HOLDER" 2>/dev/null; wait "$HOLDER" 2>/dev/null
 # a hand commit in the mirror still stops the hook's path, as it stops the synchronous one
 ( cd "$D/main" && echo rogue > rogue && git add -A && git commit -qm "committed in main by hand" )
 OUT=$(syncmain "$D" sync-in --background-render); check "a mirror commit -> refused on the hook's path" 1 $?

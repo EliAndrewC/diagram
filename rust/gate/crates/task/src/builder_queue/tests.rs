@@ -361,7 +361,7 @@ fn a_handout_by_hand_names_the_tasks_in_flight_its_entry_overlaps() {
     drop(dir);
 }
 
-/// 470 T30: the notice reads every held tree by the paths policy::held reads (470 T27) - a task no queue line names by its box line's
+/// 470 T30: the notice reads every held tree by the paths `policy::held` reads (470 T27) - a task no queue line names by its box line's
 /// paths, a held tree no entry in flight names by its tasks' lines' - so an unlisted task briefed by hand beside a held tree says so.
 #[test]
 fn a_handout_by_hand_names_the_held_trees_its_task_line_overlaps() {

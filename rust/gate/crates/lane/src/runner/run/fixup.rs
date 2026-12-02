@@ -68,6 +68,7 @@ use crate::log::{self, Batch, BatchState};
 use crate::repairs;
 
 pub(super) mod across;
+mod fold;
 pub(super) mod late;
 mod stuck;
 
@@ -578,7 +579,8 @@ pub(super) fn early_at(common: &Path, id: &str, n: usize, attempt: &str) -> Opti
 
 /// THE FIX-UP ASKED (the module's doc, its filing): the batch as carried - `tree`'s HEAD - kept at its ref, the one entry filed over
 /// `todo` with the red `units` of attempt `n` (its file `attempt`) and the `fixup` line written (`early`: owed while the gate ran,
-/// 468 T18). The entry's id, the ref's name and its builder's brief; none where the ref cannot be kept.
+/// 468 T18), every fix-up ended superseded since the last one asked folded into it (468 T58, [`fold`]). The entry's id, the ref's
+/// name and its builder's brief, the fold's words after it; none where the ref cannot be kept.
 ///
 /// # Errors
 ///
@@ -616,6 +618,15 @@ fn ask(
         .collect();
     let now = l7r_gate_core::record::repo::utc_now();
     let r = repairs::file_with(l.common, &now, &entry, &keys)?;
+    // 468 T58: every fix-up ended superseded since the last one asked is folded into this one, before its `fixup` line
+    let folded = fold::fold(l, &r, id)?;
+    let all: Vec<String> = entry_of(l, &r)["units"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .map(str::to_owned)
+        .collect();
     // the brief of its builder, as the queue offers the entry (461 T155: `l7r_shared`'s reader, one wording for both)
     let brief = l7r_shared::builder_queue::repairs::Repair {
         id: r.clone(),
@@ -626,10 +637,11 @@ fn ask(
             .collect(),
         tasks: entry.tasks.clone(),
         kind: KIND.to_owned(),
-        units: entry.units.clone(),
+        units: all,
         ..Default::default()
     }
     .command();
+    let brief = format!("{brief}{folded}");
     let carried: Vec<&str> = todo.iter().map(|h| h.commit.as_str()).collect();
     let mut fields = json!({"batch": id, "n": n, "repair": r, "base": base, "ref": name, "units": units, "carried": carried});
     if early {

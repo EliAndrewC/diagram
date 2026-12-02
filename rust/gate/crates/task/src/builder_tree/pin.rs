@@ -18,7 +18,7 @@ const KEEP: &str = "refs/l7r/keep/";
 pub(super) fn pin(p: &Pool, tree: &Path, lost: &[String], env: &Env) -> Result<String, String> {
     let whose = parked_by(&p.common, tree);
     let base = format!("{KEEP}{}-parked", whose.replace([' ', ','], "-"));
-    let name = (1..)
+    let name = (1..=u32::MAX)
         .map(|n| {
             if n == 1 {
                 base.clone()

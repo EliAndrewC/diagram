@@ -546,6 +546,38 @@ fn empty_messages(tree: &Path, notes: &mut String) {
     }
 }
 
+/// A parked task's work, `lost`, pinned to a keep ref and the tree taken over it (470 T28): false where it could not be pinned, the
+/// tree left held by that work as before and the note saying why.
+fn pinned_over(
+    p: &Pool,
+    tree: &Path,
+    lost: &[String],
+    start: &start::Start,
+    env: &Env,
+    notes: &mut String,
+) -> bool {
+    if lost.is_empty() {
+        return true;
+    }
+    match pin::pin(p, tree, lost, env) {
+        Ok(said) => {
+            notes.push_str(&said);
+            bring(tree, &start.sha, true);
+            true
+        }
+        Err(why) => {
+            let _ = writeln!(
+                notes,
+                "builder-tree: {} is free and held by uncommitted work that is not in {}: {} (not pinned: {why})",
+                tree.display(),
+                start.name,
+                some(lost)
+            );
+            false
+        }
+    }
+}
+
 fn take(
     p: &Pool,
     tasks: &[String],
@@ -593,22 +625,9 @@ fn take(
         }
         let was = text(&git(&tree, &["rev-parse", "HEAD"]).1);
         let lost = bring(&tree, &start.sha, !env.discard.is_empty());
-        // a parked task's work pinned to a keep ref and the tree taken over it (470 T28), else it holds the tree as before
-        let pinned = (!lost.is_empty()).then(|| pin::pin(p, &tree, &lost, env));
-        if let Some(Err(why)) = pinned {
+        if !pinned_over(p, &tree, &lost, &start, env, &mut notes) {
             blocked = true;
-            let _ = writeln!(
-                notes,
-                "builder-tree: {} is free and held by uncommitted work that is not in {}: {} (not pinned: {why})",
-                tree.display(),
-                start.name,
-                some(&lost)
-            );
             continue;
-        }
-        if let Some(Ok(said)) = pinned {
-            notes.push_str(&said);
-            bring(&tree, &start.sha, true);
         }
         if !env.discard.is_empty() {
             note(p, env, "discard", &tree, &env.discard);

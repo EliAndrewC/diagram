@@ -1,5 +1,5 @@
 //! `make repair-moot R=<id> REASON=` (feature 464 T97): a lane repair whose change is ALREADY ON `origin/main` closed, nothing built
-//! - or on `staging` alone (468 T53, below).
+//! (or on `staging` alone, 468 T53, below).
 //! Why it exists: the stale lane-25 eject (2026-11-29 ~23:50Z) filed repairs r48, r49 and r51-r55 for changes whose code the session
 //! then restored onto staging by hand (66103ae43e, on main by 08ad203da2); `make tick` refused their tasks "ejected by the lane ...
 //! ticked only by its repair's hand-in landing", and no hand-in had anything to bring.

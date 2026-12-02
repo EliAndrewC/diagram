@@ -38,6 +38,7 @@ mod claims_wait;
 pub mod eject_revert;
 pub mod ended_fixup;
 pub mod file_staged;
+pub mod folded;
 mod groups;
 mod hand_in;
 pub use hand_in::completed as hand_in_completed;
