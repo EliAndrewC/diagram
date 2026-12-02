@@ -682,3 +682,78 @@ fn in_the_new_layout_each_dispatch_names_the_coordinator_s_tree() {
     assert!(super::review_dispatch(&common, &file, "lane-9").contains(&clone));
     assert!(super::check_dispatch(&common, &file, "lane-9", "abc").contains(&clone));
 }
+
+/// `make tier-review DO=reply` is the general `make wait-reply FORM=verdict` (468 T35, folding T26's own reading onto T33's): an
+/// interim stop is owed with the command again, the final `VERDICT:` reply is saved whole - its directory made, as the general
+/// wait makes it - and the saved line points on to the record.
+#[test]
+fn the_reply_is_the_general_wait_in_the_verdict_form_and_points_on_to_the_record() {
+    let said = |id: &str, text: &str| {
+        json!({"type": "assistant", "message": {"id": id, "content": [{"type": "text", "text": text}]}})
+            .to_string()
+    };
+    let dir = repo("lane-reply-cli");
+    let tree = dir.path();
+    let out = tree.join("agent.output");
+    let reply = tree.join("reviews/lane-71-fixup.reply.md");
+    let (o, r) = (out.to_str().unwrap(), reply.to_str().unwrap());
+    let verdict = "OPEN f110 | stops: no | left alone on purpose\n\nVERDICT: FINDINGS\nSTOPS: no";
+    std::fs::write(
+        &out,
+        said(
+            "m1",
+            "I'll wait for the background task's completion notification.",
+        ),
+    )
+    .unwrap();
+    let wait = l7r_gate_reviews::reviews::wait_reply::await_reply(
+        &out,
+        &reply,
+        l7r_gate_reviews::reviews::wait_reply::Form::Verdict,
+        std::time::Duration::ZERO,
+        std::time::Duration::ZERO,
+    )
+    .unwrap();
+    assert_eq!(wait.1, 3, "{}", wait.0);
+    std::fs::write(
+        &out,
+        [said("m1", "I'll wait."), said("m2", verdict)].join("\n"),
+    )
+    .unwrap();
+    let r = run(&["reply", o, r], &tree.join(".git"), tree);
+    assert_eq!(r.code, 0, "{}{}", r.stdout, r.stderr);
+    assert_eq!(
+        std::fs::read_to_string(&reply).unwrap(),
+        format!("{verdict}\n")
+    );
+    assert!(r.stdout.contains("saved to"), "{}", r.stdout);
+    assert!(
+        r.stdout.contains("make tier-review DO=record"),
+        "{}",
+        r.stdout
+    );
+    let r = run(
+        &["reply", o, "/proc/no/such/r.md"],
+        &tree.join(".git"),
+        tree,
+    );
+    assert_eq!(r.code, 1, "{}{}", r.stdout, r.stderr);
+    assert!(r.stderr.contains("cannot write"), "{}", r.stderr);
+}
+
+/// The agent file says the rule this command serves (468 T26): the tier-cycle waits in its turn, never ends it on the reviewer.
+#[test]
+fn the_tier_cycle_agent_file_waits_for_its_reviewer_in_its_own_turn() {
+    let file =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../.claude/agents/tier-cycle.md");
+    let text = std::fs::read_to_string(&file).unwrap();
+    for rule in [
+        "make tier-review DO=reply OUTPUT=",
+        "Never end your turn while the reviewer runs",
+        "468 T26",
+    ] {
+        assert!(text.contains(rule), "{} lost {rule:?}", file.display());
+    }
+    let promised = text.contains("in the FOREGROUND - never `run_in_background`");
+    assert!(!promised, "a foreground dispatch promised");
+}

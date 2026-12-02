@@ -8,7 +8,7 @@ edition = "2021"
 publish = false
 
 # What the tests read of the tree at run time: `make builders-set`'s end-to-end test runs the Makefile's own recipe (461 T161);
-# `review::reply`'s test pins the tier-cycle agent file's wait rule (468 T26)
+# `review`'s tests pin the tier-cycle agent file's wait rule (468 T26; moved there from `review::reply`, 468 T35)
 [package.metadata.l7r]
 reads = ["Makefile", ".claude/agents/tier-cycle.md"]
 

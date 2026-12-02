@@ -23,8 +23,10 @@
 //!   the feature the answered findings share, else [`HOME`] - in place of the hand-written `fixed` line of 2026-11-29 (lane-24).
 //!   An open finding the check leaves `OPEN ... | stops: no` (464 T124: a stale task line, a scope point; lane-34's f56) is carried
 //!   the same way, filed under its own change's feature.
-//! - `reply <output-file> <reply-file>` waits, at most [`reply::WAIT`] a call, for the reviewer's final reply in its transcript and
-//!   saves it whole (468 T26, `reply.rs`): the `tier-cycle` agent's wait in its own turn, exit 3 while it is owed.
+//! - `reply <output-file> <reply-file>` waits, at most [`wait_reply::WAIT`] a call, for the reviewer's final reply in its transcript
+//!   and saves it whole (468 T26): the `tier-cycle` agent's wait in its own turn, exit 3 while it is owed. It IS the general
+//!   `make wait-reply FORM=verdict` ([`wait_reply::await_reply`] in [`Form::Verdict`], 468 T33), its saved line pointing on to the
+//!   record (468 T35: T26's own reading of the transcript, a copy of T33's, went).
 //! - `state <batch>`: `owed`, `red` with its units (`review <id> <class>`, each one a fix-up pass fixes, FR-004) or `green`, exit
 //!   0 only on green - what the batch asks before it moves `main` ("`main` moves only on a green batch, the review included").
 //!
@@ -41,12 +43,11 @@ use l7r_gate_core::Reply;
 use l7r_gate_reviews::reviews::tier_review::{
     self, Change, Class, Earlier, State, FINDING, VERDICT,
 };
+use l7r_gate_reviews::reviews::wait_reply::{self, Form};
 
 use crate::lane::git;
 use crate::log;
 use crate::runner::run::snapshot::{review, REVIEW_ONLY};
-
-pub mod reply;
 
 /// The bundles' directory, in the lane's directory of the git common directory.
 pub const DIR: &str = "reviews";
@@ -316,18 +317,34 @@ pub fn cli(args: &[&str], common: &Path, tree: &Path, now: &str) -> Reply {
         ["fixed", batch, commit, reply] => fixup_commit(common, tree, batch, commit)
             .and_then(|c| fixed((common, tree), now, batch, &c, Path::new(reply), &file_task)),
         ["state", batch] => Ok(state(common, batch)),
-        ["reply", transcript, file] => reply::await_reply(
-            Path::new(transcript),
-            Path::new(file),
-            reply::WAIT,
-            reply::STEP,
-        ),
+        ["reply", transcript, file] => await_verdict(Path::new(transcript), Path::new(file)),
         _ => return out(String::new(), USAGE.to_owned(), 2),
     };
     match said {
         Ok((text, code)) => out(text, String::new(), code),
         Err(e) => out(String::new(), e, 1),
     }
+}
+
+/// The reviewer's reply awaited (the module's doc): the general wait in the verdict form, its saved line naming the record next.
+fn await_verdict(transcript: &Path, file: &Path) -> Result<(String, i32), String> {
+    let (said, code) = wait_reply::await_reply(
+        transcript,
+        file,
+        Form::Verdict,
+        wait_reply::WAIT,
+        wait_reply::STEP,
+    )?;
+    if code != 0 {
+        return Ok((said, code));
+    }
+    Ok((
+        format!(
+            "{said}tier review: record it: make tier-review DO=record (a review) or DO=fixed COMMIT= (a fix-up check) with REPLY={}\n",
+            file.display()
+        ),
+        0,
+    ))
 }
 
 /// The bundle of `batch` written (the module's doc): its file, its changes, those with a Decisions list and those carried by reference
