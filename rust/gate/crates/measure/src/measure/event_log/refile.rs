@@ -30,6 +30,9 @@
 //! appended to (`O_APPEND`, as the hooks write - both readers sort by `t`, and `reversal` reads a log as a set); the source is rewritten
 //! through a temporary file, any line a live hook appended meanwhile carried over before the rename.
 //!
+//! - BY THE POOL'S HOLD (471 T13, `refile/by_hold.rs`), first: a pool tree's `Phase` line goes to the feature its tree's holder was
+//!   held for at the line's start, its task the holder's (648 of diagram-backlog-b1's lines in `_unassigned.jsonl`, 2026-11-27).
+//!
 //! `--from <events dir>` (451 T76): the logs re-filed are read from that directory and their kept lines written back there, the moved
 //! lines appended to `--dir`'s logs. WHY: the mirror's `.git/l7r-events/_unassigned.jsonl`, written from /diagram before 451 T74 filed a
 //! call under its session's clone, held 13 lines these rules file to 405, 430 and 449 and 2 that T74's merge had put in 451's log
@@ -50,6 +53,7 @@ use l7r_shared::guards::event_log_hooks::{self as writer, brief_feature, Start};
 
 use super::reply;
 use crate::measure::events::ts;
+use crate::measure::task_time::held::{self, Hold};
 use crate::Reply;
 
 const USAGE: &str = "usage: l7r-gate measure event-log refile --root <tree> [--dir <events dir>] [--from <events dir>] [--projects <dir>] [--retask <session id>]... [--by-builder] [--dry-run]\n";
@@ -131,6 +135,8 @@ struct Facts {
     briefs: HashMap<String, HashMap<String, String>>,
     /// a session's `subagents` directory, where any (471 T01's within-log rule, [`by_builder`])
     subagents: HashMap<String, Option<PathBuf>>,
+    /// the pool's holds of its trees (471 T13, [`by_hold`])
+    holds: Vec<Hold>,
     task_box: Regex,
     task_named: Regex,
 }
@@ -149,6 +155,7 @@ impl Facts {
             starts: writer::every_start(root),
             briefs: HashMap::new(),
             subagents: HashMap::new(),
+            holds: held::holds(&[root.to_path_buf()]),
             task_box: re(r"^- \[[ xX]\] (T\d+[a-z]?)\b"),
             task_named: re(r"\b(T\d+[a-z]?)\b"),
         }
@@ -292,6 +299,7 @@ enum Rule {
     Brief,
     TaskId,
     Fallback,
+    Held,
 }
 
 /// Where one line of `feature`'s log belongs: None to stay, else the feature, the rule and the line as written there.
@@ -304,6 +312,17 @@ fn verdict(facts: &mut Facts, feature: &str, raw: &str) -> Option<(String, Rule,
     let carried = CARRYING.contains(&text_m(&e, "make").as_str())
         && !task.is_empty()
         && facts.has(feature, &task);
+    if !carried {
+        match by_hold::place(facts, feature, &e) {
+            by_hold::Placed::Home => return None,
+            by_hold::Placed::To(to, t) => {
+                e.insert("task".into(), Value::from(t));
+                e.remove("fallback");
+                return Some((to, Rule::Held, Value::Object(e).to_string()));
+            }
+            by_hold::Placed::None => {}
+        }
+    }
     let brief = facts.brief(&e);
     let briefed = brief_feature(&brief, &|n| facts.named(n), &|f| {
         facts.starts.iter().any(|(s, _, _)| s == f)
@@ -345,8 +364,8 @@ fn verdict(facts: &mut Facts, feature: &str, raw: &str) -> Option<(String, Rule,
 #[derive(Default)]
 struct Tally {
     read: usize,
-    /// by source and target: the lines moved by brief, by task id, by the fallback
-    moved: BTreeMap<(String, String), [usize; 3]>,
+    /// by source and target: the lines moved by brief, by task id, by the fallback, by the pool's hold
+    moved: BTreeMap<(String, String), [usize; 4]>,
     /// by log: the lines re-booked within it to their builder's task (471 T01, [`by_builder`])
     retasked: BTreeMap<String, usize>,
     left: usize,
@@ -471,18 +490,24 @@ pub fn cli_in(args: &[String], env: &Reader) -> Reply {
         g.from.display()
     );
     let mut all = 0;
-    for ((from, to), [brief, id, fallback]) in &tally.moved {
-        all += brief + id + fallback;
+    for ((from, to), [brief, id, fallback, hold]) in &tally.moved {
+        all += brief + id + fallback + hold;
         // the fallback's count only where it moved a line, so a run with none reads as it did before 451 T56
         let fell = if *fallback > 0 {
             format!(", {fallback} by the fallback")
         } else {
             String::new()
         };
+        // the hold's likewise (471 T13)
+        let pooled = if *hold > 0 {
+            format!(", {hold} by the pool's hold")
+        } else {
+            String::new()
+        };
         let _ = writeln!(
             out,
-            "refile: {from} -> {to}: {} lines ({brief} by brief, {id} by task id{fell})",
-            brief + id + fallback
+            "refile: {from} -> {to}: {} lines ({brief} by brief, {id} by task id{fell}{pooled})",
+            brief + id + fallback + hold
         );
     }
     for (log, n) in &tally.retasked {
@@ -509,6 +534,9 @@ pub fn cli_in(args: &[String], env: &Reader) -> Reply {
 }
 
 mod by_builder;
+mod by_hold;
+#[cfg(test)]
+mod hold_tests;
 mod retask;
 #[cfg(test)]
 mod tests;
