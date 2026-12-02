@@ -15,9 +15,11 @@
 //!
 //! THE LAYOUT IS EITHER: a feature with no `archive/` reads its flat files as before; one with it reads every part in order and then the
 //! flat file, which is the tail a tick wrote since the last fold. [`fold`] moves a flat file into new parts: where `archive/` stands (the
-//! tick runs it after its archive step), or forced by `make archive-split`, the one way a feature is first split. No size starts a
-//! split by itself: FR-004 names 451's records alone, and a split landing in the same push as these readers would meet the mirror's
-//! older guard binary, which reads the flat files (the advisor's ruling on the build half, 2026-11-27; 462 T546 prices a size trigger).
+//! tick runs it after its archive step), where a flat record stands past [`TRIGGER`] bytes (473 T01, 462 T546: 449's plan-done.md
+//! waited at 1.9 MB for a `make archive-split` nobody ran), or forced by `make archive-split`. The trigger landed a push after these
+//! readers, not with them, so no split by size meets a mirror's older guard binary that reads the flat files alone (the advisor's
+//! ruling on the build half, 2026-11-27). A size-started fold cuts the two records only; the plan review's and the report's cuts stay
+//! `make archive-split`'s.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -47,6 +49,11 @@ pub const REVIEW: &str = "plan-review.json";
 /// tokens at 4 bytes a token, under the Read tool's cap for one call, and about 390 lines of 451's plan-done.md, under its 2,000-line
 /// default.
 pub const BOUND: usize = 65_536;
+
+/// A flat record's most bytes before a tick folds it unasked (473 T01, 462 T546): 1 MiB (a GUESS knob), about sixteen parts of
+/// [`BOUND`]. Above every flat record but the two the GM named too large (449's plan-done.md 1.9 MB, 451's 3.6 MB on 2026-11-27; every
+/// other feature's under 340 KB), so no record is split by size that a reader of it got through whole.
+pub const TRIGGER: usize = 1 << 20;
 
 /// A heading a plan part may be cut at: a task's section opens at a level-2 or level-3 heading.
 static CUT: LazyLock<Regex> = LazyLock::new(|| build(r"^#{2,3} (.*)"));
@@ -293,7 +300,7 @@ fn cut(record: &str, text: &str) -> Vec<Part> {
 /// # Errors
 /// A file that cannot be written or removed.
 pub fn fold(d: &Path, force: bool) -> Result<Vec<String>, String> {
-    if !(force || d.join(DIR).is_dir()) {
+    if !(force || d.join(DIR).is_dir() || over(d)) {
         return Ok(Vec::new());
     }
     let mut index = index(&files(d));
@@ -312,6 +319,13 @@ pub fn fold(d: &Path, force: bool) -> Result<Vec<String>, String> {
         io(&flat, std::fs::remove_file(&flat))?;
     }
     Ok(written)
+}
+
+/// Whether a flat record of feature directory `d` stands past [`TRIGGER`] bytes: a first split started by size (473 T01).
+fn over(d: &Path) -> bool {
+    RECORDS
+        .into_iter()
+        .any(|r| std::fs::metadata(d.join(r)).is_ok_and(|m| m.len() > TRIGGER as u64))
 }
 
 /// Write `cut`'s parts of `record` after its existing ones, each named `<stem>/NNN-<lowest>-<highest>.<ext>`, then the index and the

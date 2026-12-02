@@ -168,12 +168,40 @@ fn a_flat_feature_is_left_flat_unasked_and_a_task_over_the_bound_stands_alone() 
     assert_eq!(text(&read, PLAN_DONE), flat_plan());
     assert_eq!(task_text(&read, PLAN_DONE, "T2"), flat_plan());
     assert!(ids(&read, PLAN_DONE).is_empty() && paths(&read).is_empty());
-    // a flat record of any size waits for `make archive-split`
+    // a flat record under the trigger waits for `make archive-split`
     std::fs::write(d.join(PLAN_DONE), section("### T1 (big)", 2 * BOUND)).unwrap();
     assert!(fold(&d, false).unwrap().is_empty());
     let written = fold(&d, true).unwrap();
     // one task larger than the bound stands in a part alone
     assert_eq!(written[0], "archive/plan-done/001-T1-T1.md");
+}
+
+/// 473 T01 (462 T546): a flat record past [`TRIGGER`] folds at a tick unasked, where none stands yet - 449's plan-done.md stood at
+/// 1.9 MB on 2026-11-27, waiting on a `make archive-split` nobody ran; one at the trigger, or a small tasks-done.md beside, waits.
+#[test]
+fn a_flat_record_past_the_trigger_is_folded_unasked() {
+    let (_t, d) = scratch("trigger");
+    let head = "### T1 (at the trigger)\n\n";
+    let at = head.to_owned() + &"x".repeat(TRIGGER - head.len());
+    assert_eq!(at.len(), TRIGGER);
+    std::fs::write(d.join(PLAN_DONE), &at).unwrap();
+    assert!(fold(&d, false).unwrap().is_empty());
+    assert!(d.join(PLAN_DONE).is_file() && !d.join(DIR).exists());
+    // one byte more: both records folded, the small tasks-done.md with it, as `make archive-split` would
+    std::fs::write(d.join(PLAN_DONE), at + "\n").unwrap();
+    let written = fold(&d, false).unwrap().join(" ");
+    assert!(written.contains("archive/plan-done/"), "{written}");
+    assert!(written.contains("archive/tasks-done/"), "{written}");
+    assert!(!d.join(PLAN_DONE).exists() && !d.join(TASKS_DONE).exists());
+    assert!(text(&files(&d), TASKS_DONE).contains("- [x] T7 the seventh"));
+    // a tasks-done.md past it triggers alike
+    let (_u, e) = scratch("trigger-tasks");
+    std::fs::write(
+        e.join(TASKS_DONE),
+        "- [x] T1 big\n".to_owned() + &"x".repeat(TRIGGER),
+    )
+    .unwrap();
+    assert!(!fold(&e, false).unwrap().is_empty());
 }
 
 #[test]
