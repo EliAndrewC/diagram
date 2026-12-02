@@ -177,10 +177,10 @@ PARKED_MARK=$FMAIN/.clones/parked/.git/layout-parked-pending
 printf '{"since":"2026-12-02T07:00:00Z","coordinator":"%s/.worktrees/coordinator"}\n' "$FMAIN" > "$PARKED_MARK"
 echo dirt > "$FMAIN/.clones/parked/dirt"
 run pretool sid-me parked docs/a.md;           check "a parked clone's edit, dirty -> blocked" 2 "$RC"
-case $OUT in *"is PARKED"*"Work in the coordinator's tree, $FMAIN/.worktrees/coordinator: edit $FMAIN/.worktrees/coordinator/docs/a.md there."*) : ;; *) echo "FAIL  the parked refusal must name the coordinator's tree and the file there: $OUT"; FAILED=1 ;; esac
+case $OUT in *"is PARKED"*"Work in $FMAIN/.worktrees/coordinator, not here."*) : ;; *) echo "FAIL  the parked refusal must name the coordinator's tree: $OUT"; FAILED=1 ;; esac
 echo 'not json' > "$PARKED_MARK"
 run pretool sid-me parked docs/a.md;           check "a parked clone's edit, its marker unreadable as JSON -> still blocked" 2 "$RC"
-case $OUT in *"the one the main checkout's registry names \`coordinator\`."*) : ;; *) echo "FAIL  an unparsed marker's refusal must name the registry's coordinator entry: $OUT"; FAILED=1 ;; esac
+case $OUT in *"the \`coordinator\` entry of $FMAIN/.git/builder-pool.json."*) : ;; *) echo "FAIL  an unparsed marker's refusal must name the registry's coordinator entry: $OUT"; FAILED=1 ;; esac
 # the cutover's restore runs FROM the parked clone (463 T119), so its make run there is refused nothing
 OUT=$(printf '{"session_id":"sid-me","tool_name":"Bash","tool_input":{"command":"cd %s && make layout-restore STEP=cutover"}}' "$FMAIN/.clones/parked" \
       | CLONE_MAIN="$FMAIN" CLONE_SESSIONS_DIR="$SESS" "$HOOK" pretool 2>&1); check "make layout-restore STEP=cutover in a parked clone -> allowed" 0 $?

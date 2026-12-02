@@ -355,10 +355,7 @@ fn pretool(cx: &Ctx) -> Vec<Answer> {
     let Some((clone, registry)) = routed(cx, cx.tool_input("file_path")) else {
         return Vec::new(); // not a clone file - this hook has no opinion
     };
-    if let Some(refused) = (!registry)
-        .then(|| parked(cx, &clone, cx.tool_input("file_path")))
-        .flatten()
-    {
+    if let Some(refused) = (!registry).then(|| parked(cx, &clone)).flatten() {
         return vec![refused];
     }
     let claim = || {
@@ -423,7 +420,7 @@ fn routed(cx: &Ctx, fp: &str) -> Option<(PathBuf, bool)> {
 /// and the restore (`make layout-restore STEP=cutover`, 463 T119) removes the marker. A marker that does not parse still refuses,
 /// naming the tree by the registry's entry.
 // GUARD_EDIT_OK: feature 463 T121 - adding an operation: an edit in a clone the cutover marked parked-pending is refused
-fn parked(cx: &Ctx, clone: &Path, fp: &str) -> Option<Answer> {
+fn parked(cx: &Ctx, clone: &Path) -> Option<Answer> {
     let marker = clone
         .join(".git")
         .join(crate::shared::layout::PARKED_PENDING);
@@ -431,21 +428,23 @@ fn parked(cx: &Ctx, clone: &Path, fp: &str) -> Option<Answer> {
         serde_json::from_str(&std::fs::read_to_string(marker).ok()?).unwrap_or_default();
     let (coord, since) = (text(&mark, "coordinator"), text(&mark, "since"));
     cx.block("parked-clone", clone);
-    let rel = Path::new(fp).strip_prefix(clone).unwrap_or(Path::new(""));
     let at = Some(since)
         .filter(|s| !s.is_empty())
         .map(|s| format!(" at {s}"))
         .unwrap_or_default();
+    // a marker naming no tree points at the registry the coordinator's tree is read from (463 T129: message-check's FIDELITY)
     let work = if coord.is_empty() {
-        "the one the main checkout's registry names `coordinator`.".to_owned()
+        let registry = cx.main.join(".git").join(crate::shared::builder_pool::FILE);
+        format!(
+            "the coordinator's tree, the `coordinator` entry of {}",
+            registry.display()
+        )
     } else {
-        let there = Path::new(&coord).join(rel);
-        format!("{coord}: edit {} there.", there.display())
+        format!("{coord}, not here")
     };
     Some(Answer::Refuse(format!(
-        "BLOCKED: {} is PARKED - the cutover to the develop branch layout (`make layout-move STEP=cutover`) marked it parked-pending{at}, \
-so no work lands from it. Work in the coordinator's tree, {work} `make layout-restore STEP=cutover` unparks it.   (463 step 8 - the \
-parked clone's refusal)",
+        "BLOCKED: {} is PARKED - the cutover to the develop branch layout (`make layout-move STEP=cutover`) marked it parked-pending{at}. \
+Work in {work}. `make layout-restore STEP=cutover` unparks it.",
         clone.display()
     )))
 }
