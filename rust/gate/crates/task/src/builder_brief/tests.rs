@@ -288,7 +288,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     // a measurement changes no source and is told of no test; its section reviewed before it hands in, as the tick asks (461 T75)
     let measured = ask(&["T01", "9001", "measurement", "2", "6"]);
     assert_eq!(parse(&measured.stdout), Some(marker("measurement", 2)));
-    assert!(measured.stdout.contains("STOP POINT (measurement, 6 things): change NO source file. Write the record (commands, figures, units) under dev/measurements/ and file each lever you price; then the plan section (the record's figures its Approach), `make decide` and the plan review (`make plan-delta F=9001`).\nCHECKS: none.\nTOOLS first: `make task-time`, "), "{}", measured.stdout);
+    assert!(measured.stdout.contains("STOP POINT (measurement, 6 things): change NO source file. Write the record (commands, figures, units) under dev/measurements/, its path named in docs/process-decisions.md or dev/audits/ (the push checks), and file each lever you price; then the plan section (the record's figures its Approach), `make decide` and the plan review (`make plan-delta F=9001`).\nCHECKS: none.\nTOOLS first: `make task-time`, "), "{}", measured.stdout);
     assert!(measured.stdout.contains("earlier scripts for its question: none matched its line. A repeat analysis becomes a `measure` subcommand (rust/gate/crates/measure/), never a copied script.\nMake no advisor (consult) call.\nHAND IN last, the record written and review CLEAR, your one commit: `make builder-done T=T01 F=9001 MSG="), "{}", measured.stdout);
     // 461 T210: the earlier records' scripts for its question, named by the words they share with its line, the block under its cap
     for rel in [
@@ -299,7 +299,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
         put(&root, rel, "");
     }
     let named = checked(&dir, &root, &e, &["T01", "9001", "measurement", "", "6"]);
-    let scripts = "earlier scripts for its question: dev/measurements/2026-11-28/451-t9999-quoted-path-reader/t9999-misreads-census.py, dev/measurements/2026-11-29/462-t9998-quoted-path-reader/t9998-reader-history.py, dev/measurements/2026-11-27/462-t9997-quoted-path-reader/t9997-reader-report.sh.";
+    let scripts = "earlier scripts for its question: dev/measurements/2026-11-28/451-t9999-quoted-path-reader/t9999-misreads-census.py, dev/measurements/2026-11-29/462-t9998-quoted-path-reader/t9998-reader-history.py. A repeat";
     assert!(named.stdout.contains(scripts), "{}", named.stdout);
     // no other kind is told of them
     assert!(
@@ -509,144 +509,6 @@ fn a_develop_red_s_line_names_every_change_and_fixes_the_cause() {
     assert_eq!(said, line);
 }
 
-/// 461 T155: a red batch's ONE fix-up is briefed for the lane's entry alone (`KIND=fixup REPAIR=`), as filed - its tasks every
-/// task of the batch, another feature's qualified, whose lines are not read; its tree handed out AT the batch's ref; its block
-/// naming where it stands, what is red, the coverage run it owes and the hand-in that makes its one commit. Its done is kept with
-/// the entry it answers and no done ref: the tasks' refs are the batch's own changes.
-#[test]
-fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
-    let (dir, root) = world("brief-fixup");
-    let e = env(&dir);
-    let tree_of = git(&root, &["rev-parse", "HEAD^{tree}"]);
-    let base = git(
-        &root,
-        &["commit-tree", &tree_of, "-p", "HEAD", "-m", "as carried"],
-    );
-    let at = "refs/l7r/batch/9001-1";
-    git(&root, &["update-ref", at, &base]);
-    let units: Vec<String> = (1..=6)
-        .map(|n| format!("\"rust/x/src/f{n}.rs cover-run\""))
-        .collect();
-    put(
-        &root,
-        ".git/l7r-lane/repairs.jsonl",
-        &format!("{{\"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"9001:T01\", \"9002:T07\"], \"kind\": \"fixup\", \"ejected\": [], \"batch\": \"9001-1\", \"why\": \"fixup\", \"units\": [{}], \"attempt\": \"/l/9001-1-1.log\"}}\n", units.join(", ")),
-    );
-    put(
-        &root,
-        ".git/l7r-lane/lane.jsonl",
-        &format!("{{\"event\": \"batch\", \"batch\": \"9001-1\", \"changes\": [\"aaa\", \"bbb\"]}}\n{{\"event\": \"fixup\", \"batch\": \"9001-1\", \"n\": 1, \"repair\": \"r1\", \"base\": \"{base}\", \"ref\": \"{at}\", \"carried\": [\"aaa\", \"bbb\"]}}\n"),
-    );
-    let tasks = "9001:T01,9002:T07";
-    // 462 T588: a fix-up's builder is fresh whatever builder-reuse says (461 T16)
-    put(
-        &root,
-        l7r_shared::switches::FILE,
-        &serde_json::json!({"builder-reuse": {"state": "warm"}, "review-tier": {"state": "builder"}}).to_string(),
-    );
-    let ask = |repair: &str| {
-        let a = [tasks, "9001", "fixup", "", "", "rust/x", "", "", "", repair];
-        run(&words(&a), &root, &e, "")
-    };
-    // no entry named: refused before any tree is taken
-    let unnamed = ask("");
-    assert_eq!(unnamed.code, 2);
-    assert!(
-        unnamed.stderr
-            .starts_with("builder-brief: refused - KIND=fixup is a red batch's one fix-up, briefed only for the lane's entry")
-    );
-    assert!(pool_of(&root).is_empty());
-    let r = ask("r1");
-    assert_eq!(r.code, 0, "{}", r.stderr);
-    let tree = dir.join("repo-b1");
-    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), base);
-    let marker = parse(&r.stdout).unwrap();
-    assert_eq!(
-        (marker.task.as_str(), marker.kind.as_str()),
-        (tasks, "fixup")
-    );
-    let line = format!("REPAIR r1 (batch 9001-1, fixup): your tree stands AT {at} ({}), the batch's 2 change(s) as the lane carried them, committed. RED: rust/x/src/f1.rs cover-run; rust/x/src/f2.rs cover-run; rust/x/src/f3.rs cover-run; rust/x/src/f4.rs cover-run (+2 more, in the gate's output). Read first: the gate's output /l/9001-1-1.log\n", &base[..10]);
-    assert!(r.stdout.contains(&line), "{}", r.stdout);
-    assert!(r.stdout.contains("\nSTOP POINT (fix-up): fix EVERY red"));
-    assert!(r.stdout.contains(
-        "\nCHECKS: `make crate-checks CRATE=\"rust/x\"` - test, lint, format and COVERAGE, each crate clean. Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.\n"
-    ));
-    let hand = format!("\nHAND IN last, every check clean: `make builder-done T={tasks} F=9001 MSG=\"<subject>\"` [GUARD=\"<why>\"] makes your ONE commit, its parent the batch's base, and moves {at} onto it");
-    assert!(r.stdout.contains(&hand), "{}", r.stdout);
-    assert!(r.stdout.contains("Read first: scripts/container/builder/common.md, fixup.md. Prefix scratch files `9001-t01-`."));
-    assert!(!r.stdout.contains("plan-section"), "{}", r.stdout);
-    assert!(r.stdout.contains("\nMake no advisor (consult) call.\n"));
-    assert!(!r.stdout.contains("as if coverage ran"));
-    let n = real_length(&r.stdout, &dir);
-    assert!(n < 2000, "{n}");
-    // 468 T60: no fold, no head start
-    assert!(!r.stdout.contains("HEAD START"), "{}", r.stdout);
-    // the hold is the entry's tasks, and the brief's line names the entry
-    assert_eq!(pool_of(&root)[0].tasks, ["9001:T01", "9002:T07"]);
-    let log = || std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
-    assert!(log().contains("\"kind\":\"fixup\",\"repair\":\"r1\",\"reuse\":\"fresh\""));
-    assert!(!r.stderr.contains("builder-reuse is warm"), "{}", r.stderr);
-    // its end, as the hand-in keeps it
-    put(&tree, "notes/a.md", "a test\n");
-    let f = crate::builder_done::found(&words(&[tasks, "9001"]), &root, "the fix-up", "")
-        .ok()
-        .unwrap();
-    assert_eq!(f.repair().as_deref(), Some("r1"));
-    assert_eq!(f.common(), root.join(".git"));
-    assert_eq!(f.unfit(), None);
-    let kept = f.fixed(&"c".repeat(40), at);
-    assert_eq!(kept.code, 0, "{}", kept.stderr);
-    let said = format!("builder-done: {} committed as cccccccccc (\"the fix-up\"), the batch's ONE fix-up: {at} moved onto it, the batch's next attempt (make lane for its place) - no done ref, no hand-in of its own\n", tree.display());
-    assert!(kept.stdout.starts_with(&said), "{}", kept.stdout);
-    let last = log().lines().last().unwrap().to_owned();
-    assert!(last.contains("\"event\":\"release\"") || log().contains("\"repair_of\":\"r1\""));
-    let done = log()
-        .lines()
-        .rfind(|l| l.contains("\"event\":\"done\""))
-        .unwrap()
-        .to_owned();
-    assert!(done.contains("\"repair_of\":\"r1\"") && !done.contains("handed_in"));
-    assert_eq!(
-        git(
-            &root,
-            &["for-each-ref", "--format=%(refname)", "refs/l7r/done"]
-        ),
-        ""
-    );
-    assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
-}
-
-/// 461 T155, 468 T60: a fix-up's RED line names every red where they are few, and each superseded fix-up folded into it names
-/// its pick on a line of its own.
-#[test]
-fn a_fix_up_s_red_line_names_few_reds_whole_and_each_folded_pick() {
-    // few reds: every one named, none counted
-    let few = Repair {
-        kind: "fixup".to_owned(),
-        units: vec!["rust/x lint".to_owned()],
-        ..Repair::default()
-    };
-    assert!(super::repair_line(&few, std::path::Path::new("/nowhere"))
-        .contains("RED: rust/x lint. Read first: "));
-    // 468 T60: a superseded fix-up folded in names its pick, each on a line of its own
-    let folded = |repair: &str, batch: &str, commit: &str| {
-        l7r_shared::builder_queue::repairs::folded::Folded {
-            repair: repair.to_owned(),
-            batch: batch.to_owned(),
-            commit: commit.to_owned(),
-        }
-    };
-    let head = Repair {
-        folded: vec![
-            folded("r124", "lane-78", "aaa"),
-            folded("r126", "lane-80", "bbb"),
-        ],
-        ..few
-    };
-    let said = super::repair_line(&head, std::path::Path::new("/nowhere"));
-    assert!(said.ends_with("\nHEAD START, first: `git cherry-pick -n aaa` - fix-up r124 of batch lane-78, ended superseded and folded into this one; its work on the same reds\nHEAD START, first: `git cherry-pick -n bbb` - fix-up r126 of batch lane-80, ended superseded and folded into this one; its work on the same reds"), "{said}");
-}
-
 /// THE REVIEW TIER (461 T173): past the builder's, a fix's and a measurement's steps are the first tier and the commit's Decisions
 /// list - no plan section, `make decide` or plan review - and the hand-in waits on the checks, not a review.
 #[test]
@@ -695,177 +557,6 @@ fn past_the_builder_s_review_tier_the_block_ends_at_the_decisions_list() {
     assert!(!fix.contains("Completes:"), "{fix}");
 }
 
-/// 464 T03: a `why` `main` repair (the taking of main could not finish its merge) is briefed as filed - `T=r<n> F=main`, its id
-/// its task, no feature directory read, no task line, no departure asked - its tree handed out at `staging` with the land crate's
-/// `--keep merge <main>` door run there, its block exporting no feature and naming no plan section; a revert that cannot be made
-/// and a red merge each say where the tree stands; a `with` entry's line names its carry back.
-#[test]
-fn a_staged_integrate_repair_is_briefed_at_staging_with_its_conflict_kept() {
-    let (dir, root) = world("brief-main");
-    let tree_of = git(&root, &["rev-parse", "HEAD^{tree}"]);
-    let staging = git(
-        &root,
-        &["commit-tree", &tree_of, "-p", "HEAD", "-m", "staging"],
-    );
-    git(&root, &["update-ref", "refs/heads/staging", &staging]);
-    let main = git(
-        &root,
-        &[
-            "commit-tree",
-            &tree_of,
-            "-p",
-            "HEAD",
-            "-m",
-            "a filing on main",
-        ],
-    );
-    let attempt = format!(
-        "git merge of origin/main {} into staging {}, aborted",
-        &main[..10],
-        &staging[..10]
-    );
-    put(
-        &root,
-        ".git/l7r-lane/repairs.jsonl",
-        &format!("{{\"repair\": \"r1\", \"feature\": \"\", \"tasks\": [], \"kind\": \"integrate\", \"ejected\": [], \"batch\": \"main-{main}\", \"why\": \"main\", \"units\": [\"rust/lib.rs (both changed)\"], \"attempt\": \"{attempt}\"}}\n"),
-    );
-    put(
-        &root,
-        ".git/l7r-lane/lane.jsonl",
-        &format!("{{\"event\": \"take-main\", \"main\": \"{main}\", \"conflict\": [\"rust/lib.rs\"], \"repair\": \"r1\"}}\n"),
-    );
-    let door = dir.join("keep-door");
-    let args = dir.join("keep-args");
-    write_executable(
-        &door,
-        &format!(
-            "#!/bin/sh\necho \"$@\" > {}\necho rust/lib.rs\nexit 3\n",
-            args.display()
-        ),
-    );
-    let e = Env {
-        land: vec![door.to_string_lossy().into_owned(), "land".to_owned()],
-        ..env(&dir)
-    };
-    let r = run(
-        &words(&["r1", "main", "fix", "", "", "", "", "", "", "r1"]),
-        &root,
-        &e,
-        "",
-    );
-    assert_eq!(r.code, 0, "{}", r.stderr);
-    let tree = dir.join("repo-b1");
-    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), staging);
-    assert_eq!(
-        std::fs::read_to_string(&args).unwrap(),
-        format!("land --keep merge {main}\n")
-    );
-    let line = format!("REPAIR r1 (batch main-{main}, integrate: main not taken): your tree stands at staging's tip, origin/main {} merged in uncommitted - resolve what stands unmerged, `git add` it, make it green; your hand-in is the merge. Read first: the merge {attempt}; in conflict: rust/lib.rs (both changed)\n", &main[..10]);
-    assert!(r.stdout.contains(&line), "{}", r.stdout);
-    assert!(!r.stdout.contains("SPECIFY_FEATURE"), "{}", r.stdout);
-    assert!(!r.stdout.contains("plan-section"), "{}", r.stdout);
-    assert!(
-        r.stdout.contains("`make builder-done T=r1 F=main MSG="),
-        "{}",
-        r.stdout
-    );
-    assert!(
-        r.stderr
-            .contains("left unmerged for the builder: rust/lib.rs"),
-        "{}",
-        r.stderr
-    );
-    assert_eq!(pool_of(&root)[0].holder(), "main r1");
-    let n = real_length(&r.stdout, &dir);
-    assert!(n < 2000, "{n}");
-    // its end, as the land crate's hand-in keeps it: the entry answered, `base` staged, no done ref, no `handed_in`
-    let f = crate::builder_done::found(&words(&["r1", "main"]), &root, "main r1: the merge", "")
-        .ok()
-        .unwrap();
-    let kept = f.integrated(&"c".repeat(40), "refs/heads/staging");
-    assert_eq!(kept.code, 0, "{}", kept.stderr);
-    let said = format!("builder-done: {} committed as cccccccccc (\"main r1: the merge\"), the integrate repair's commit: refs/heads/staging moved onto it - no done ref, no hand-in for the lane to batch\n", tree.display());
-    assert!(kept.stdout.starts_with(&said), "{}", kept.stdout);
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
-    let done = log
-        .lines()
-        .rfind(|l| l.contains("\"event\":\"done\""))
-        .unwrap();
-    let answers = done.ends_with("\"repair_of\":\"r1\",\"base\":\"staged\"}");
-    assert!(answers && !done.contains("handed_in"), "{done}");
-    let refs = ["for-each-ref", "--format=%(refname)", "refs/l7r/done"];
-    assert_eq!(git(&root, &refs), "");
-    assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
-}
-
-/// 464 T03: the other staged entries' lines and handouts - a revert that cannot be made, a red merge of main, a `with` entry's
-/// carry back.
-#[test]
-fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
-    let revert = Repair {
-        id: "r3".to_owned(),
-        kind: "integrate".to_owned(),
-        batch: "9001-4".to_owned(),
-        why: "revert".to_owned(),
-        attempt: "git revert --no-commit of x on staging".to_owned(),
-        units: vec!["rust/lib.rs".to_owned()],
-        changes: vec!["c".repeat(40)],
-        ..Repair::default()
-    };
-    assert_eq!(super::repair_line(&revert, std::path::Path::new("/nowhere")), format!("REPAIR r3 (batch 9001-4, integrate: revert cannot be made): your tree stands at staging's tip, {} reverted uncommitted, the record put back - resolve what stands unmerged, `git add` it, make it green. Read first: the revert git revert --no-commit of x on staging; in conflict: rust/lib.rs", "c".repeat(10)));
-    assert_eq!(
-        super::take(&ask_of("T01"), "9001", Some(&revert), true),
-        words(&[
-            "take",
-            "T01",
-            "9001",
-            "at=refs/heads/staging",
-            &format!("keep=revert:{}", "c".repeat(40))
-        ])
-    );
-    let red = Repair {
-        why: "main".to_owned(),
-        attempt: "/l/main-1.log".to_owned(),
-        units: vec!["rust/x test".to_owned()],
-        ..revert.clone()
-    };
-    assert!(super::repair_line(&red, std::path::Path::new("/nowhere")).starts_with("REPAIR r3 (batch 9001-4, integrate: red merge of main): your tree stands at staging's tip, which holds the merge - fix the red on top. Read first: the gate's output /l/main-1.log"));
-    assert_eq!(
-        super::take(&ask_of("r3"), "main", Some(&red), true),
-        words(&["take", "r3", "main", "at=refs/heads/staging"])
-    );
-    let with = Repair {
-        why: "with".to_owned(),
-        ..revert
-    };
-    assert!(super::repair_line(&with, std::path::Path::new("/nowhere")).contains("(batch 9001-4, integrate: carried back, it stops): the lane ejected cccccccccc, applied in your tree uncommitted"));
-    assert_eq!(
-        super::take(&ask_of("T01"), "9001", Some(&with), true),
-        words(&["take", "T01", "9001", "conflict-kept"])
-    );
-    // 464 T139: a red repair's ejected changes are picked onto staging at `staged`, and built on at the start elsewhere
-    let fix = Repair {
-        kind: "fix".to_owned(),
-        why: "red".to_owned(),
-        changes: vec!["c".repeat(40), "d".repeat(40)],
-        ..with
-    };
-    assert_eq!(
-        super::take(&ask_of("T01"), "9001", Some(&fix), true),
-        words(&[
-            "take",
-            "T01",
-            "9001",
-            "at=refs/heads/staging",
-            &format!("keep=pick:{},{}", "c".repeat(40), "d".repeat(40))
-        ])
-    );
-    assert_eq!(
-        super::take(&ask_of("T01"), "9001", Some(&fix), false),
-        words(&["take", "T01", "9001"])
-    );
-}
-
 /// 464 T86: a check run is waited on in 170 s blocks, since a subagent's foreground call is moved to the background at 180 s; and a
 /// repair's fix block names the coverage repair's `make crate-checks` only where a red its REPAIR line names is coverage (the cap).
 #[test]
@@ -882,7 +573,7 @@ fn the_checks_line_names_the_170_s_wait_and_a_repair_s_coverage_note_only_on_a_c
             ("9001", "9001-x"),
             &dir.join("repo-b1"),
             &dir.join("h.md"),
-            (Some(&r), ""),
+            (Some(&r), "", false),
         )
     };
     let wait =
@@ -915,6 +606,7 @@ fn ask_of(t: &str) -> super::Ask<'_> {
 mod departs;
 mod develop;
 mod owed;
+mod repairs;
 mod taskless;
 
 /// 462 T588: the brief's line of the pool's log records the builder-reuse it was briefed under, and at `warm` the session is told it
@@ -960,7 +652,7 @@ fn only_a_lint_repair_s_checks_line_turns_lint_on() {
             ("9001", "9001-x"),
             &dir.join("repo-b1"),
             &dir.join("h.md"),
-            (r.as_ref(), ""),
+            (r.as_ref(), "", false),
         )
     };
     for plain in [
@@ -997,4 +689,42 @@ fn a_red_alone_batch_s_repair_is_lined_and_taken_at_staging() {
         super::take(&ask_of("r5"), "main", Some(&red), true),
         words(&["take", "r5", "main", "at=refs/heads/staging"])
     );
+}
+
+/// 474 T31: the push refuses a measurement saved under dev/measurements/ that no entry of docs/process-decisions.md or dev/audits/
+/// names (474 T15; replayed, 95 of 143 past landings would have been), so a measurement's STOP POINT, and a fix's SHAPE whose line
+/// implies one, say where its decision entry goes; a fix whose line measures nothing is not told, and both blocks stay under the cap.
+#[test]
+fn a_measurement_s_block_names_where_its_decision_entry_goes() {
+    let named = "its path named in docs/process-decisions.md or dev/audits/ (the push checks)";
+    let (dir, root) = world("brief-decided");
+    let e = env(&dir);
+    let measured = checked(&dir, &root, &e, &["T01", "9001", "measurement", "", "2"]);
+    let stop = format!("Write the record (commands, figures, units) under dev/measurements/, {named}, and file each lever");
+    assert!(measured.stdout.contains(&stop), "{}", measured.stdout);
+    let fix = checked(&dir, &root, &e, &["T01", "9001", "fix"]);
+    assert!(!fix.stdout.contains(named), "{}", fix.stdout);
+    assert!(fix.stdout.contains(SHAPE), "{}", fix.stdout);
+    // a fix whose line opens on a measurement's verb (the shared `measurement` rule) saves one too: its SHAPE says so, and no sweep
+    // hint follows, under the cap at the longest tier's block
+    let (dir, root) = world("brief-decided-fix");
+    crate::tests::at_tier(&root, "develop-to-main");
+    let tasks = TASKS.replace(
+        "T01 the reader misreads a quoted path",
+        "T01 measure which reader misreads a quoted path, then fix it",
+    );
+    put(&root, "specs/9001-x/tasks.md", &tasks);
+    git(&root, &["commit", "-qam", "a measuring fix"]);
+    let e = env(&dir);
+    let r = super::hinted(&words(&["T01", "9001", "fix"]), &root, &e, "", true);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let shape = format!("\nSHAPE: its line measures first: the record under dev/measurements/, {named}; then red-first for the fix.\nMake no advisor");
+    assert!(r.stdout.contains(&shape), "{}", r.stdout);
+    assert!(
+        !r.stdout.contains(HINT) && !r.stdout.contains(SHAPE),
+        "{}",
+        r.stdout
+    );
+    let n = real_length(&r.stdout, &dir);
+    assert!(n < 2000, "{n}");
 }

@@ -49,7 +49,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_core::Reply;
 use l7r_shared::builder_brief::{
-    mechanism, oversize, targets, Marker, Oversize, JOBS_MAX, KINDS, MEASURES_MAX,
+    measurement, mechanism, oversize, targets, Marker, Oversize, JOBS_MAX, KINDS, MEASURES_MAX,
 };
 use l7r_shared::builder_pool;
 use l7r_shared::builder_queue::policy;
@@ -382,160 +382,11 @@ fn staged_pick(r: &Repair) -> Option<String> {
     })
 }
 
-/// A staged integrate repair's line (464 T03): where the tree stands and what stands in it, or none where `r` is no such entry.
-fn staged_line(r: &Repair) -> Option<String> {
-    let short = |s: &str| s.get(..10).unwrap_or(s).to_owned();
-    let (what, stands, todo) = match r.why.as_str() {
-        "main" if r.main.is_empty() => (
-            "red merge of main",
-            "staging's tip, which holds the merge".to_owned(),
-            "fix the red on top",
-        ),
-        "main" => (
-            "main not taken",
-            format!(
-                "staging's tip, origin/main {} merged in uncommitted",
-                short(&r.main)
-            ),
-            "resolve what stands unmerged, `git add` it, make it green; your hand-in is the merge",
-        ),
-        "revert" => (
-            "revert cannot be made",
-            format!(
-                "staging's tip, {} reverted uncommitted, the record put back",
-                r.changes.first().map_or_else(String::new, |c| short(c))
-            ),
-            "resolve what stands unmerged, `git add` it, make it green",
-        ),
-        // 465 T03: a red alone batch of develop's own commits, no hand-in among them
-        _ if r.alone() => (
-            "develop's own commits, red alone",
-            "staging's tip, which holds them".to_owned(),
-            "fix it on top, green; your hand-in is ONE commit there",
-        ),
-        _ => return None,
-    };
-    Some(format!(
-        "REPAIR {} (batch {}, integrate: {what}): your tree stands at {stands} - {todo}. Read first: {}",
-        r.id,
-        r.batch,
-        r.read()
-    ))
-}
-
-/// The `why` of a red the correctness tier found on `develop` alone (464 T103; the lane crate's `snapshot::red::DEVELOP_RED`, which
-/// builds on this crate, so a copy).
-const DEVELOP_RED: &str = "develop";
-
-/// The block's line for the repair it serves: what the lane ejected and what the builder reads first. Several changes stand applied
-/// one over the other in the order carried (461 T96) and are handed in as one commit; an integrate entry's (461 T95) is a change the
-/// lane could not bring onto main whole, its conflict left unmerged in the tree for this builder to resolve.
-fn repair_line(r: &Repair, tree: &Path) -> String {
-    if r.kind == repairs::FIXUP {
-        return fixup_line(r);
-    }
-    if let Some(line) = staged_line(r).filter(|_| r.kind == repairs::INTEGRATE) {
-        return line;
-    }
-    let shas: Vec<&str> = r.changes.iter().map(|c| c.get(..10).unwrap_or(c)).collect();
-    let (what, todo) = if r.kind == repairs::INTEGRATE {
-        // short on purpose: the block stays under the prefix guard's 2,000 characters with a real tree's paths (2,025 with the
-        // longer wording, in the test)
-        let how = match r.why.as_str() {
-            "push" => "push failed twice",
-            "conflict" => "carry in conflict",
-            "with" => "carried back, it stops",
-            _ => "carry failed",
-        };
-        // the changes after the one in conflict wait in a file, one command a change (461 T102)
-        let rest = crate::builder_done::rest::path(tree)
-            .ok()
-            .filter(|r| r.is_file());
-        let then = if let Some(rest) = rest {
-            format!(
-                ", then run each line of {} in the tree in order, each the same way",
-                rest.display()
-            )
-        } else {
-            String::new()
-        };
-        (
-            format!("integrate: {how}"),
-            format!("resolve what stands unmerged, `git add` it{then}, make it green"),
-        )
-    } else if r.why == DEVELOP_RED {
-        // 464 T103: the red stands on develop without them - one builder fixes its cause and hands each change in again unchanged
-        (
-            "develop red".to_owned(),
-            "the same red stands on develop alone: fix ITS cause, none of their own code"
-                .to_owned(),
-        )
-    } else {
-        (r.why.clone(), "fix it on top".to_owned())
-    };
-    let one = if shas.len() > 1 {
-        " in order, one over the other, handed in as ONE commit"
-    } else {
-        ""
-    };
-    format!(
-        "REPAIR {} (batch {}, {what}): the lane ejected {}, applied in your tree uncommitted{one} - {todo}. Read first: {}",
-        r.id,
-        r.batch,
-        shas.join(" "),
-        r.read()
-    )
-}
-
-/// A fix-up's STOP POINT (461 T155): every red one pass fixes and nothing else - but a task line a tier review's finding names
-/// may be restated (464 T124, constitution XIV: lane-34's f56 stayed open through a fix-up told to reopen no task). A guard message
-/// owed its review is one pass's too (464 T142, the lane's `attribute::Red::rides`): its verdicts recorded in the fix-up's one commit
-/// reach the batch's candidate, which a record made anywhere else does not. The block names it in no word of its own - its unit
-/// is on the RED line and its `fix:` line in the gate's output, which the first clause covers: the block stood at 1,990 of the
-/// prefix guard's 2,000 characters (the fix-up test's, 2026-11-30), and a 39-character clause took it to 2,032.
-const FIXUP_STOP: &str = "STOP POINT (fix-up): fix EVERY red REPAIR and the gate's output name - a test per unreached line, each lint, each format (`make format FILE=`) - and NOTHING else: no behavior changed, no task reopened (a task line a finding names may be restated to match the code, constitution XIV). No plan section, decide, review, claims or task-start. A red past one pass: report it.";
-
-/// The reds a fix-up's line names before "(+k more, in the gate's output)": the block stays under the prefix guard's 2,000
-/// characters however many files a batch left unreached (a GUESS knob, a reading aid; the gate's output names every one).
-const REDS: usize = 4;
-
-/// The block's line for a batch's fix-up (461 T155): where the tree stands, what is red, and what is read first.
-fn fixup_line(r: &Repair) -> String {
-    let shown = r.units.iter().take(REDS).cloned().collect::<Vec<_>>();
-    let more = r.units.len().saturating_sub(REDS);
-    let rest = if more == 0 {
-        String::new()
-    } else {
-        format!(" (+{more} more, in the gate's output)")
-    };
-    // a first-pass refusal it answers, whole (462 T627): its unit is cut, and a cut row can lose the path it names (lane-63)
-    let refused = r.refused.lines().fold(String::new(), |mut out, row| {
-        let _ = write!(out, "\nREFUSED by make land's first pass, whole: {row}");
-        out
-    });
-    // a superseded fix-up the lane folded into this one (468 T58), its parked commit the builder's head start (468 T60): until then
-    // only the lane's owed line named it and the session relayed it by hand
-    let head = r.folded.iter().fold(String::new(), |mut out, f| {
-        let _ = write!(
-            out,
-            "\nHEAD START, first: `{}` - fix-up {} of batch {}, ended superseded and folded into this one; its work on the same reds",
-            f.pick(),
-            f.repair,
-            f.batch
-        );
-        out
-    });
-    format!(
-        "REPAIR {} (batch {}, fixup): your tree stands AT {} ({}), the batch's {} change(s) as the lane carried them, committed. RED: {}{rest}. Read first: {}{refused}{head}",
-        r.id,
-        r.batch,
-        r.at,
-        r.base.get(..10).unwrap_or(&r.base),
-        r.changes.len(),
-        shown.join("; "),
-        r.read()
-    )
-}
+/// Where a saved measurement's decision entry goes (474 T31): the push refuses a record under dev/measurements/ that no entry of
+/// docs/process-decisions.md or dev/audits/ names (474 T15, `audit_register/measured.rs`; replayed, 95 of 143 past landings would
+/// have been). Folded into a measurement's STOP POINT and a measuring line's SHAPE, not a line of its own: the blocks stand near
+/// the prefix guard's 2,000 characters (a develop-to-main fix with SWEEP=1 at 1,982 before it, the test's count, 2026-12-02).
+const NAMED: &str = "its path named in docs/process-decisions.md or dev/audits/ (the push checks)";
 
 /// The block for `a`, in `tree`, of the feature directory named `name`, its handoff at `handoff`.
 #[expect(
@@ -547,7 +398,7 @@ fn block(
     (key, name): (&str, &str),
     tree: &Path,
     handoff: &Path,
-    (fixing, tools): (Option<&Repair>, &str),
+    (fixing, tools, measures): (Option<&Repair>, &str, bool),
 ) -> String {
     // a bundle's scratch files carry its first task's prefix, and the feature's (473 T05, 470 T24: `t01-` alone put 471 T01's and
     // 473 T01's builders, briefed side by side on 2026-12-02, into one t01-*.log, and left the landing's scratchpad sweep unable to
@@ -612,9 +463,9 @@ fn block(
         // 2026-11-28), so the measurement writes it and has it reviewed, as 461 T10's builder did - one rule for every kind's landing
         "measurement" => (
             if tier.at_builder() {
-                format!("STOP POINT (measurement, {} things): change NO source file. Write the record (commands, figures, units) under dev/measurements/ and file each lever you price; then the plan section (the record's figures its Approach), `make decide` and the plan review (`make plan-delta F={key}`).", a.measures)
+                format!("STOP POINT (measurement, {} things): change NO source file. Write the record (commands, figures, units) under dev/measurements/, {NAMED}, and file each lever you price; then the plan section (the record's figures its Approach), `make decide` and the plan review (`make plan-delta F={key}`).", a.measures)
             } else {
-                format!("STOP POINT (measurement, {} things): change NO source file. Write the record (commands, figures, units) under dev/measurements/ and file each lever you price; then {listed}", a.measures)
+                format!("STOP POINT (measurement, {} things): change NO source file. Write the record (commands, figures, units) under dev/measurements/, {NAMED}, and file each lever you price; then {listed}", a.measures)
             },
             // "none." alone: the STOP POINT already says it changes no source (464 T69 took the words for its account, at the cap)
             "CHECKS: none.".to_owned(),
@@ -677,7 +528,11 @@ fn block(
     out.push_str(tools);
     // 462 T599 (the GM 2026-11-29): the criterion a builder picks its work's shape by, not a rule - T595's builder ran its checks 46
     // times over a 40-site path change, 26.6 min against about 8-10 batched; a measurement changes no source, a repair's shape is its line's
-    if fixing.is_none() && a.kind != "measurement" {
+    // ...and a line that measures first (474 T31; the shared `measurement` rule, which a line only citing a record does not meet)
+    // is told where its record's entry goes in its SHAPE's place: a measurement then a fix, never a sweep, so no hint either
+    if fixing.is_none() && a.kind != "measurement" && measures {
+        let _ = writeln!(out, "SHAPE: its line measures first: the record under dev/measurements/, {NAMED}; then red-first for the fix.");
+    } else if fixing.is_none() && a.kind != "measurement" {
         out.push_str("SHAPE: one edit in many places (a rename, a moved path): one search for every site, every edit, one check run; a bug or new behavior: red-first, then test as you go; both: settle the uncertain part, then sweep.\n");
         if a.sweep {
             out.push_str("Hint: this task reads as a sweep (the code may overrule it).\n");
@@ -986,13 +841,20 @@ pub(crate) fn hinted(
             (&key, &name),
             &tree,
             &handoff,
-            (repair.as_ref(), &tools),
+            (
+                repair.as_ref(),
+                &tools,
+                lines.iter().any(|(_, l)| measurement(l).is_some()),
+            ),
         ),
         format!("{}{notes}", took.stderr),
         0,
     )
 }
 
+mod repair_lines;
 #[cfg(test)]
 mod tests;
 mod tools;
+
+use repair_lines::{repair_line, FIXUP_STOP};

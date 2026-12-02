@@ -10,8 +10,10 @@ use std::path::Path;
 /// The measure subcommands a measurement of the session's own time and load starts from, as the line names them.
 pub const TOOLS: &str = "`make task-time`, `make measure-compare A= B=`, `make census SECONDS=` (run_in_background), `make sampler-report`, `make tier-counts`, `make where-time F=`";
 
-/// The most earlier scripts the line names. GUESS, a knob: three keeps the block under its 2,000-character cap on a real tree's path.
-pub const MOST: usize = 3;
+/// The most earlier scripts the line names. GUESS, a knob: two keeps the block under its 2,000-character cap on a real tree's path.
+/// Three until 474 T31 folded the decision entry's place into the STOP POINT (+78 characters): the block then ran past 2,000 with
+/// three of the test's 80-character paths (real ones: median 55, longest 75 of 283 under dev/measurements/, counted 2026-12-02).
+pub const MOST: usize = 2;
 
 /// Words too common in task lines and record names to tie a script to a question.
 const COMMON: [&str; 16] = [
@@ -128,7 +130,6 @@ mod tests {
             [
                 "dev/measurements/2026-11-28/451-t9-quoted/t9-reader.py",
                 "dev/measurements/2026-11-29/462-t3-quoted/count.sh",
-                "dev/measurements/2026-11-27/462-t4-quoted/count.sh",
             ]
         );
         let said = line(&root, &lines);
