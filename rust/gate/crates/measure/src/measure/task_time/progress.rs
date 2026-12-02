@@ -199,8 +199,19 @@ impl Read<'_> {
             .collect()
     }
 
-    /// A run as a reader meets it now: its make target or program, how long it has run, and its last finished phase.
+    /// A run as a reader meets it now: its make targets (every one a compound command runs, 451 T348: `make docs; make
+    /// builder-checks` showed as `make docs` for the whole call) or program, how long it has run, and its last finished phase.
     fn run_now(&self, r: &Run, phases: &[Event]) -> String {
+        let makes = ran(r, &self.subs.commands);
+        let name = if makes.len() > 1 {
+            makes
+                .iter()
+                .map(|m| format!("make {m}"))
+                .collect::<Vec<_>>()
+                .join(" then ")
+        } else {
+            run_cat(r, &self.subs.commands).1
+        };
         let last = phases
             .iter()
             .filter(|p| is(p, "ev", "Phase") && ts(&or_s(p, "t0")).is_ok_and(|a| a >= r.t0))
@@ -208,7 +219,7 @@ impl Read<'_> {
             .max_by(|a, b| a.0.total_cmp(&b.0));
         format!(
             "{}{}, {} min in; {}",
-            run_cat(r, &self.subs.commands).1,
+            name,
             if r.bg { " in the background" } else { "" },
             render::m(self.span.1 - r.t0),
             last.map_or_else(

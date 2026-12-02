@@ -224,6 +224,26 @@ fn a_builder_mid_compile_shows_its_open_run_its_last_phase_and_its_categories() 
 }
 
 #[test]
+fn a_compound_command_is_named_by_every_target_it_runs() {
+    // 451 T348: `make docs; make builder-checks` showed as `make docs` for the whole call, its line's `make` the first target alone
+    let d = world();
+    let log = d.join("root/.git/l7r-events/451-x.jsonl");
+    let text = std::fs::read_to_string(&log).unwrap();
+    let mut out = String::new();
+    for line in text.lines() {
+        let mut e: Value = serde_json::from_str(line).unwrap();
+        if e["id"] == "bc" {
+            e["make"] = json!("docs");
+            e["makes"] = json!(["docs", "builder-checks"]);
+        }
+        let _ = writeln!(out, "{e}");
+    }
+    std::fs::write(&log, out).unwrap();
+    let v = seen(&d);
+    assert_eq!(v.blocks[0].steps, ["aaaaaaaa now: make docs then make builder-checks, 2.0 min in; its last finished phase: rust test, ended 20:29:30"]);
+}
+
+#[test]
 fn a_stopped_builder_waits_on_its_plan_review() {
     let d = world();
     let v = seen(&d);
