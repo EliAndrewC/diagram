@@ -1,4 +1,5 @@
-//! `make repair-moot R=<id> REASON=` (feature 464 T97): a lane repair whose change is ALREADY ON `origin/main` closed, nothing built.
+//! `make repair-moot R=<id> REASON=` (feature 464 T97): a lane repair whose change is ALREADY ON `origin/main` closed, nothing built
+//! - or on `staging` alone (468 T53, below).
 //! Why it exists: the stale lane-25 eject (2026-11-29 ~23:50Z) filed repairs r48, r49 and r51-r55 for changes whose code the session
 //! then restored onto staging by hand (66103ae43e, on main by 08ad203da2); `make tick` refused their tasks "ejected by the lane ...
 //! ticked only by its repair's hand-in landing", and no hand-in had anything to bring.
@@ -42,6 +43,12 @@
 //! "fix the hang and resubmit" stays refused - or none; 468 T52 passes the rest on to the evidence), or any change not on main -
 //! naming each, and what is missing (exit 1).
 //! `origin/main` as the clone last fetched it: no fetch.
+//!
+//! ON STAGING (468 T53): a change of a non-`main` entry not shown on `origin/main` is asked again, by the same two tests, of
+//! `refs/heads/staging` where the clone has it - under the staged setting a change re-applied there by hand (r117's shape) reaches
+//! main only once develop does, and its repair stayed open, offered to a builder whose handout applied nothing (the queue's
+//! `repairs::offer` now passes such an entry over naming this command). Each evidence says where it was found (`on`), and a
+//! refusal names what is missing on each. A `why` `main` entry is about main itself and is asked of `origin/main` alone.
 
 use std::collections::BTreeSet;
 use std::io::Write as _;
@@ -55,6 +62,11 @@ use serde_json::{json, Value};
 
 /// Where the clone last fetched main.
 const MAIN: &str = "refs/remotes/origin/main";
+/// Where the staged setting's hand-ins land (468 T53): a change put back there stands on its way to main.
+const STAGING: &str = l7r_gate_land::land::branches::STAGING;
+/// The two bases as a reader names them, in a refusal and a moot line's `on`.
+const ON_MAIN: &str = "origin/main";
+const ON_STAGING: &str = "staging";
 /// The share of a change's added code lines that must stand on main (a GUESS knob between the measured 0.146 and 0.885, the
 /// module's doc).
 pub const SURVIVES: f64 = 0.75;
@@ -98,7 +110,7 @@ fn git(dir: &Path, args: &[&str]) -> Option<String> {
 }
 
 fn ancestor(dir: &Path, sha: &str) -> bool {
-    git(dir, &["merge-base", "--is-ancestor", sha, MAIN]).is_some()
+    under(dir, sha, MAIN)
 }
 
 fn short(sha: &str) -> &str {
@@ -115,16 +127,16 @@ fn patch_ids(dir: &Path, text: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-/// The commit of `origin/main` carrying `sha`'s patch: itself where it is an ancestor, else one after their merge base with its
-/// patch-id.
-fn copy_on_main(dir: &Path, sha: &str) -> Option<String> {
-    if ancestor(dir, sha) {
+/// The commit of `base` (`origin/main`, else `staging`) carrying `sha`'s patch: itself where it is an ancestor, else one after their
+/// merge base with its patch-id.
+fn copy_on(dir: &Path, sha: &str, base: &str) -> Option<String> {
+    if under(dir, sha, base) {
         return Some(sha.to_owned());
     }
     let own = patch_ids(dir, &git(dir, &["show", "--format=commit %H", sha])?);
     let (id, _) = own.first()?;
-    let base = git(dir, &["merge-base", sha, MAIN])?;
-    let range = format!("^{}", base.trim());
+    let fork = git(dir, &["merge-base", sha, base])?;
+    let range = format!("^{}", fork.trim());
     let log = git(
         dir,
         &[
@@ -132,7 +144,7 @@ fn copy_on_main(dir: &Path, sha: &str) -> Option<String> {
             "-p",
             "--no-merges",
             "--format=commit %H",
-            MAIN,
+            base,
             &range,
         ],
     )?;
@@ -184,10 +196,10 @@ fn added(dir: &Path, sha: &str) -> Vec<(String, Vec<String>)> {
     out
 }
 
-/// The lines the reverts of `sha` (or of its copy `copy`) on main took out, by `(path, line)`: a revert is a commit of `origin/main`
+/// The lines the reverts of `sha` (or of its copy `copy`) on `base` took out, by `(path, line)`: a revert is a commit of `base`
 /// after `copy`, no merge, whose message names either short sha and the word revert - the lane's `eject: revert ... (<sha>)` and its
 /// "Reverted with it" list, and git's own "This reverts commit <sha>" alike (462 T624).
-fn reverted(dir: &Path, sha: &str, copy: &str) -> BTreeSet<(String, String)> {
+fn reverted(dir: &Path, sha: &str, copy: &str, base: &str) -> BTreeSet<(String, String)> {
     let mut reverts: BTreeSet<String> = BTreeSet::new();
     let after = format!("^{copy}");
     for s in [sha, copy] {
@@ -202,7 +214,7 @@ fn reverted(dir: &Path, sha: &str, copy: &str) -> BTreeSet<(String, String)> {
                 "--all-match",
                 &named,
                 "--grep=revert",
-                MAIN,
+                base,
                 &after,
             ],
         )
@@ -241,11 +253,11 @@ fn reverted(dir: &Path, sha: &str, copy: &str) -> BTreeSet<(String, String)> {
 /// verbatim count's 34/51 fell under [`SURVIVES`]): the change is on main (`copy`), so something after it changed every line main
 /// lacks, and only its revert is the change undone. A DECISION, conservative: a line its revert took out is not credited though
 /// later work put it back reworded.
-fn survival(dir: &Path, sha: &str, copy: &str) -> (usize, usize, usize, Vec<String>) {
+fn survival(dir: &Path, sha: &str, copy: &str, base: &str) -> (usize, usize, usize, Vec<String>) {
     let (mut hit, mut all, mut reworded, mut short_of) = (0, 0, 0, Vec::new());
     let mut undone: Option<BTreeSet<(String, String)>> = None;
     for (path, lines) in added(dir, sha) {
-        let spec = format!("{MAIN}:{path}");
+        let spec = format!("{base}:{path}");
         let there = git(dir, &["show", &spec]).unwrap_or_default();
         let have: BTreeSet<&str> = there.lines().collect();
         let mut n = 0;
@@ -253,7 +265,7 @@ fn survival(dir: &Path, sha: &str, copy: &str) -> (usize, usize, usize, Vec<Stri
             if have.contains(l.as_str()) {
                 n += 1;
             } else if !undone
-                .get_or_insert_with(|| reverted(dir, sha, copy))
+                .get_or_insert_with(|| reverted(dir, sha, copy, base))
                 .contains(&(path.clone(), l.clone()))
             {
                 n += 1;
@@ -280,8 +292,8 @@ fn named(files: &[String]) -> String {
     format!("{}{rest}", files[..files.len().min(NAMED)].join(", "))
 }
 
-/// One change of the entry on main: its evidence, or what is missing.
-fn on_main(dir: &Path, sha: &str) -> Result<Value, String> {
+/// One change of the entry on `base` (`origin/main` or `staging`, `name` as a reader says it): its evidence, or what is missing.
+fn on_base(dir: &Path, sha: &str, base: &str, name: &str) -> Result<Value, String> {
     if git(
         dir,
         &["rev-parse", "-q", "--verify", &format!("{sha}^{{commit}}")],
@@ -290,18 +302,18 @@ fn on_main(dir: &Path, sha: &str) -> Result<Value, String> {
     {
         return Err(format!("{}: no commit this clone holds", short(sha)));
     }
-    let Some(copy) = copy_on_main(dir, sha) else {
+    let Some(copy) = copy_on(dir, sha, base) else {
         return Err(format!(
-            "{}: no commit of origin/main carries its patch",
+            "{}: no commit of {name} carries its patch",
             short(sha)
         ));
     };
-    let (hit, all, reworded, short_of) = survival(dir, sha, &copy);
+    let (hit, all, reworded, short_of) = survival(dir, sha, &copy, base);
     if all == 0 {
         let code = touched(dir, sha);
         if !code.is_empty() {
             return Err(format!(
-                "{}: adds no code line to measure, though it changes code (deletions only) - its patch on origin/main passes it reverted or not: {}",
+                "{}: adds no code line to measure, though it changes code (deletions only) - its patch on {name} passes it reverted or not: {}",
                 short(sha),
                 named(&code)
             ));
@@ -318,12 +330,30 @@ fn on_main(dir: &Path, sha: &str) -> Result<Value, String> {
     };
     if share < SURVIVES {
         return Err(format!(
-            "{}: only {hit} of the {all} code lines it adds stand on origin/main (under {SURVIVES} - reverted, not restored): {}",
+            "{}: only {hit} of the {all} code lines it adds stand on {name} (under {SURVIVES} - reverted, not restored): {}",
             short(sha),
             named(&short_of)
         ));
     }
-    Ok(json!({"change": sha, "copy": copy, "lines": format!("{hit}/{all}"), "reworded": reworded}))
+    Ok(
+        json!({"change": sha, "copy": copy, "lines": format!("{hit}/{all}"), "reworded": reworded, "on": name}),
+    )
+}
+
+/// One change of the entry on `origin/main`, else on `staging` where the clone has that branch (468 T53): the evidence, or what is
+/// missing on each.
+fn on_main(dir: &Path, sha: &str) -> Result<Value, String> {
+    let main = on_base(dir, sha, MAIN, ON_MAIN);
+    let has_staging = git(dir, &["rev-parse", "-q", "--verify", STAGING]).is_some();
+    match main {
+        Err(m) if has_staging => on_base(dir, sha, STAGING, ON_STAGING).map_err(|s| {
+            format!(
+                "{m}; on {ON_STAGING}: {}",
+                s.split_once(": ").map_or(s.as_str(), |(_, w)| w)
+            )
+        }),
+        found => found,
+    }
 }
 
 /// The commits a `why` `main` entry names: its `main` and `snapshot`, else its batch's shas.
@@ -481,6 +511,18 @@ fn asks_no_process(entry: &Value) -> bool {
     })
 }
 
+/// How many changes were found where: `1 on origin/main`, `1 on staging`, or both counted (a `why` `main` entry's evidence, which
+/// names no base, is main's).
+fn where_found(found: &[Value]) -> String {
+    let on_staging = found.iter().filter(|f| f["on"] == ON_STAGING).count();
+    let on_main = found.len() - on_staging;
+    match (on_main, on_staging) {
+        (_, 0) => format!("{on_main} on {ON_MAIN}"),
+        (0, s) => format!("{s} on {ON_STAGING}"),
+        (m, s) => format!("{m} on {ON_MAIN}, {s} on {ON_STAGING}"),
+    }
+}
+
 /// `make repair-moot`: the entry `id` of the lane under `common` answered moot on `reason` at `now`, read from the clone (the module's
 /// doc).
 #[must_use]
@@ -517,7 +559,7 @@ pub fn moot(common: &Path, id: Option<&str>, reason: Option<&str>, now: &str) ->
         Err(missing) => {
             return refuse(
                 format!(
-                    "repair-moot: {id} is not moot - its change is not on origin/main, or not shown answered, as the clone last fetched it (git fetch first if it landed since):\n{}\n",
+                    "repair-moot: {id} is not moot - its change is not on origin/main (nor staging), or not shown answered, as the clone last fetched it (git fetch first if it landed since):\n{}\n",
                     missing.iter().map(|m| format!("  {m}")).collect::<Vec<_>>().join("\n")
                 ),
                 1,
@@ -542,8 +584,8 @@ pub fn moot(common: &Path, id: Option<&str>, reason: Option<&str>, now: &str) ->
     };
     Reply {
         stdout: format!(
-            "repair-moot: {id} answered moot ({} on origin/main), a moot line of {}{ticks}\n",
-            found.len(),
+            "repair-moot: {id} answered moot ({}), a moot line of {}{ticks}\n",
+            where_found(&found),
             file.display()
         ),
         stderr: String::new(),

@@ -645,3 +645,60 @@ fn a_taskless_repair_is_held_under_main_with_its_id_its_task() {
     );
     assert!(open(&common).is_empty());
 }
+
+/// 468 T53: at `staged` a repair's handout applies its ejected changes onto `staging` (464 T139); where `staging` already holds every
+/// one of them (r117's shape: re-applied there by hand), that apply is empty, so the offer passes the entry over naming `make
+/// repair-moot`. Offered while `staging` holds the change only reverted, and at any other hand-in base.
+#[test]
+fn a_repair_whose_changes_staging_already_holds_is_passed_over_naming_repair_moot() {
+    let dir = TempDir::new("builder-queue-repairs-empty-apply");
+    let clone = dir.join("c");
+    std::fs::create_dir_all(&clone).unwrap();
+    git(&clone, &["init", "-q", "-b", "main"]);
+    git(&clone, &["config", "user.email", "t@t"]);
+    git(&clone, &["config", "user.name", "t"]);
+    put(&clone.join("rust/a.rs"), "fn a() {}\n");
+    put(&clone.join("rust/b.rs"), "fn b() {}\n");
+    git(&clone, &["add", "-A"]);
+    git(&clone, &["commit", "-qm", "base"]);
+    put(&clone.join("rust/a.rs"), "fn a() {\n    one();\n}\n");
+    git(&clone, &["commit", "-qam", "the change"]);
+    let change = sha(&clone, "HEAD");
+    git(&clone, &["revert", "--no-edit", &change]);
+    // a later edit of another file: the apply is asked by merge, not by the tip's own files
+    put(&clone.join("rust/b.rs"), "fn b() {\n    bee();\n}\n");
+    git(&clone, &["commit", "-qam", "later work"]);
+    git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
+    let common = clone.join(".git");
+    let entry = format!(
+        r#"{{"utc": "2026-12-02T03:00:00Z", "repair": "r9", "feature": "463-x", "tasks": ["T43"], "kind": "fix", "ejected": ["{change}"], "batch": "lane-75", "why": "arbiter", "units": ["continue: resubmit with no repair"], "attempt": "ask:lane-463-T43"}}"#
+    );
+    let eject = format!(
+        r#"{{"utc": "2026-12-02T03:00:01Z", "event": "eject", "of_batch": "lane-75", "change": "{change}", "repair": "r9", "why": "arbiter"}}"#
+    );
+    put(
+        &common.join("l7r-lane/repairs.jsonl"),
+        &format!("{entry}\n"),
+    );
+    put(&common.join("l7r-lane/lane.jsonl"), &format!("{eject}\n"));
+    // the origin hand-in base (no knob): offered, whatever staging holds
+    assert_eq!(ids(&offer(&common, &[]).ready), ["r9"]);
+    std::fs::create_dir_all(clone.join("dev")).unwrap();
+    put(
+        &clone.join(crate::switches::FILE),
+        r#"{"hand-in-base": {"state": "staged"}}"#,
+    );
+    // staged, the change only reverted on staging: its apply brings it back - offered
+    assert_eq!(ids(&offer(&common, &[]).ready), ["r9"]);
+    // put back on staging by hand: the apply is empty - passed over, naming the command that closes it
+    put(&clone.join("rust/a.rs"), "fn a() {\n    one();\n}\n");
+    git(&clone, &["commit", "-qam", "the change put back"]);
+    git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
+    let o = offer(&common, &[]);
+    assert!(o.ready.is_empty(), "{o:?}");
+    let (r, why) = &o.passed[0];
+    assert_eq!(r.id, "r9");
+    assert!(why.contains("its handout's apply is empty"), "{why}");
+    assert!(why.contains(&change[..10]), "{why}");
+    assert!(why.contains("make repair-moot R=r9 REASON="), "{why}");
+}

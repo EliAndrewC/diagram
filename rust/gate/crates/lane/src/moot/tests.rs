@@ -581,3 +581,36 @@ fn an_arbiter_s_accept_repair_whose_change_stands_on_main_is_moot() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert_eq!(mooted(&w.pool(), "r118"), Some(REASON));
 }
+
+/// 468 T53: a change reverted on main but put back on `staging` alone (re-applied there, develop not yet on main) - moot on
+/// staging's evidence, its line saying where; refused while staging too holds it only reverted.
+#[test]
+fn a_change_restored_on_staging_alone_is_moot_there() {
+    let w = world("moot-staging", false);
+    // staging, at main's revert: still only reverted - refused, naming both
+    git(w.dir.path(), &["update-ref", "refs/heads/staging", "HEAD"]);
+    w.refused(
+        "r51",
+        REASON,
+        1,
+        "only 0 of the 5 code lines it adds stand on staging",
+    );
+    commit(
+        w.dir.path(),
+        "rust/a.rs",
+        "fn a() {\n    one();\n    two();\n    three();\n    four();\n}\n",
+    );
+    git(w.dir.path(), &["update-ref", "refs/heads/staging", "HEAD"]);
+    let r = moot(&w.common, Some("r51"), Some(REASON), NOW);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(
+        r.stdout.contains("r51 answered moot (1 on staging)"),
+        "{}",
+        r.stdout
+    );
+    let pool = w.pool();
+    let line = pool.last().unwrap();
+    assert_eq!(line["on_main"][0]["on"], "staging");
+    assert_eq!(line["on_main"][0]["lines"], "5/5");
+    assert!(open(&w.common).is_empty());
+}

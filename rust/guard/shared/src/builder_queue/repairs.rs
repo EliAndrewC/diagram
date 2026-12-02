@@ -43,13 +43,16 @@
 //!
 //! The lane's own `log::repairs_open` (`make lane`'s status) lists these same entries by id (461 T65); this offers.
 //!
-//! Of the open ones, [`offer`] passes over two kinds with a line, and the rest are READY:
+//! Of the open ones, [`offer`] passes over these with a line, and the rest are READY:
 //! - IN FLIGHT - a pool tree is held for one of its tasks: a handout would hand that tree back to whoever holds it, and a repair is
 //!   a fresh builder's;
 //! - NOT A BRIEF'S KIND - a kind `make builder-brief` does not take: never offered as a command that refuses. An `integrate` entry
 //!   (T19, a push failed twice; T25, a carry stopped in conflict or failed) is briefed as a `fix` ([`Repair::brief_kind`], 461 T95),
 //!   read first from its push's output or its carry's log with its conflicting files ([`Repair::read`]), its handout leaving the
 //!   conflict in the tree for its builder (`builder_brief.rs`).
+//! - WAITING - a `with` entry whose revert is not on `develop` yet ([`staged::waits`], 464 T03);
+//! - ITS APPLY EMPTY - at `staged`, every ejected change already on `staging`, so its handout would apply nothing
+//!   ([`staged::empty_apply`], 468 T53): named with the `make repair-moot` that closes it.
 //!
 //! A missing file is no entry, read for nothing: the Stop guard asks this on every turn's end.
 // GUARD_EDIT_OK: feature 461 T16 - a new operation, the lane's repair entries offered first by the builders' queue and the pool-idle guard
@@ -592,8 +595,9 @@ pub fn offer(common: &Path, held: &[Tree]) -> Offer {
                 t.tree.display()
             ))
         } else if crate::builder_brief::KINDS.contains(&r.brief_kind()) {
-            // a `with` entry waits until its failing change's revert is on `develop` (464 T03)
-            staged::waits(common, &r)
+            // a `with` entry waits until its failing change's revert is on `develop` (464 T03); one whose handout would apply nothing
+            // is passed over naming make repair-moot (468 T53)
+            staged::waits(common, &r).or_else(|| staged::empty_apply(common, &r))
         } else {
             Some(format!(
                 "kind {} is no kind make builder-brief takes: brief its builder by hand",

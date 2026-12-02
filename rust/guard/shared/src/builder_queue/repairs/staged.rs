@@ -187,3 +187,53 @@ pub(super) fn waits(common: &Path, r: &Repair) -> Option<String> {
         "waits on develop: the revert {named} that ejected its failing change is not on develop yet"
     ))
 }
+
+/// THE HANDOUT'S APPLY EMPTY (468 T53): at the `staged` hand-in base a repair's handout applies its ejected changes onto `staging`
+/// uncommitted (464 T139, `make builder-brief`'s `keep=pick:`), and where `staging` already holds every one of them - r117's shape,
+/// 463 T043's change put back on main by 467 T52 by hand - nothing is applied, and the fresh builder gets a tree with nothing to
+/// repair (r117 offered first by `make builder-next`, passed on `SCHED_OK` by every handout). Asked as the apply is made: each change
+/// merged onto `staging` against its own parent (`git merge-tree --write-tree --merge-base=<change>^`, a cherry-pick's merge) leaves
+/// `staging`'s tree as it is. Each change alone against `staging`: a stack whose first ones apply empty stands at `staging` for the
+/// next. None - offered - for an integrate entry or a fix-up (their own keep or base), an entry ejecting nothing, another hand-in
+/// base, or any git read that fails (a conflict is no empty apply). The line names `make repair-moot`, which closes it on
+/// `staging`'s evidence.
+pub(super) fn empty_apply(common: &Path, r: &Repair) -> Option<String> {
+    if r.kind == super::INTEGRATE || r.kind == super::FIXUP || r.changes.is_empty() {
+        return None;
+    }
+    if !matches!(
+        crate::tiers::hand_in_base(common),
+        Ok(crate::builder_pool::Base::Staged)
+    ) {
+        return None;
+    }
+    let read = |args: &[&str]| {
+        Command::new("git")
+            .arg("-C")
+            .arg(common)
+            .args(args)
+            .output()
+            .ok()
+            .filter(|o| o.status.success())
+            .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
+    };
+    let tree = read(&[
+        "rev-parse",
+        "-q",
+        "--verify",
+        &format!("{STAGING}^{{tree}}"),
+    ])?;
+    for c in &r.changes {
+        let base = format!("--merge-base={c}^");
+        let merged = read(&["merge-tree", "--write-tree", &base, STAGING, c])?;
+        if merged.lines().next() != Some(tree.as_str()) {
+            return None;
+        }
+    }
+    let shorts: Vec<&str> = r.changes.iter().map(|c| c.get(..10).unwrap_or(c)).collect();
+    Some(format!(
+        "its handout's apply is empty: staging already holds {} - close it with make repair-moot R={} REASON=\"<why it is moot, two words or more>\"",
+        shorts.join(", "),
+        r.id
+    ))
+}
