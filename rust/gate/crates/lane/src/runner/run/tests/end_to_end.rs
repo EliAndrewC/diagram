@@ -1,0 +1,209 @@
+//! THE DEVELOP BRANCH LAYOUT END TO END (feature 463 T112, step 5 unit E1a; the plan's E1 job 1) on a scratch world of the new
+//! shape: the main checkout (`repo`, the stand-in for `/diagram`), its bare `origin`, and every tree a linked worktree under its
+//! `.worktrees/` - the coordinator's (the pool registry's reserved holder, so the layout resolver answers [`Shape::Layout`]), a
+//! builder's `b1`, the correctness tier's `check` (made by the pool from the coordinator's tree) and the lane's `land`. At the staged
+//! setting, switched from the coordinator's tree: a handout of `b1` at `develop`; two hand-ins onto `staging`, one green and one red;
+//! the correctness tier moving `develop` over the green one and keeping the red one off it (ejected, a revert on `staging`); the lane
+//! landing `develop`'s snapshot on `main`; and the main checkout left clean, on the commit it stood at.
+//!
+//! The handout and the hand-in are stand-ins, as `switch.rs`'s are (its [`handed_in`](super::switch::handed_in)): the pool's own
+//! `take` runs the live environment (the sampler, the prewarm), which a test does not start. The correctness tier's tree, the
+//! switch, the tier's step and the lane's step are the real ones.
+
+use std::path::{Path, PathBuf};
+
+use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_shared::builder_pool::{self, Started, Tree};
+use l7r_shared::layout::{Layout, Shape, WORKTREES};
+use l7r_shared::tiers::{self, Start};
+
+use super::switch::{handed_in, holds_main};
+use super::*;
+use crate::lane::tests::ask;
+use crate::snapshot::{self as check, Seen, Tier};
+
+/// The world of the new shape, at the staged setting: the launcher committed to main; the coordinator's tree registered
+/// ([`super::layout::coordinated`]); the lane's tree moved to `.worktrees/land` and registered there; `staging` and `develop` made by
+/// `make tiers-init`'s own function; the correctness tier's tree made by the pool; `review-tier` `builder` (no tier review asked) and
+/// the switch to `staged` run from the coordinator's tree, whose `dev/switches.json` is the record. The coordinator's tree.
+fn new_shape(w: &World) -> PathBuf {
+    put(&w.clone, "scripts/gates/l7r-gate.sh", "");
+    git(&w.clone, &["add", "-A"]);
+    git(&w.clone, &["commit", "-qm", "the launcher"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    let coordinator = super::layout::coordinated(w);
+    let layout = Layout::from_common(&w.common);
+    let land = layout.role_tree("land");
+    assert_eq!(land, w.clone.join(WORKTREES).join("land"));
+    let was = w.dir.path().join("repo-land");
+    git(
+        &w.clone,
+        &[
+            "worktree",
+            "move",
+            &was.to_string_lossy(),
+            &land.to_string_lossy(),
+        ],
+    );
+    git(&land, &["checkout", "-q", "--detach", "origin/main"]);
+    let trees: Vec<Tree> = builder_pool::read_all(&w.common)
+        .into_iter()
+        .map(|mut t| {
+            if t.tasks == [builder_pool::LANE] {
+                t.tree.clone_from(&land);
+            }
+            t
+        })
+        .collect();
+    builder_pool::write(&w.common, &trees).unwrap();
+    l7r_gate_land::land::branches::init(&coordinator).unwrap();
+    let made = check::tree(&w.common, "").unwrap();
+    assert_eq!(made, w.clone.join(WORKTREES).join(builder_pool::CHECK));
+    let by = tiers::By {
+        why: "the test asks no tier review",
+        who: "t",
+        utc: "2026-12-02T00:00:00Z",
+    };
+    tiers::set(&coordinator, tiers::REVIEW_TIER, "builder", by).unwrap();
+    let said = ask(
+        &["tiers", "staged", "--why", "the new shape end to end"],
+        &coordinator,
+    );
+    assert_eq!(
+        (said.code, said.stderr.as_str()),
+        (0, ""),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(tiers::start_base(&w.common), Ok(Start::Develop));
+    coordinator
+}
+
+/// The handout of `task` to the builder's tree `.worktrees/b1` at `develop`, the start base the staged setting names: the tree added
+/// (or, freed by an earlier hand-in, brought there), held in the registry with its start recorded as the handout records it, `file`
+/// written and committed there.
+fn handed_out(w: &World, task: &str, file: &str) -> PathBuf {
+    let tree = Layout::from_common(&w.common).role_tree("b1");
+    assert_eq!(tree, w.clone.join(WORKTREES).join("b1"));
+    let develop = git(&w.clone, &["rev-parse", "refs/heads/develop"]);
+    if tree.exists() {
+        git(&tree, &["checkout", "-q", "--detach", &develop]);
+    } else {
+        let t = tree.to_string_lossy();
+        git(
+            &w.clone,
+            &["worktree", "add", "-q", "--detach", &t, &develop],
+        );
+    }
+    let mut trees = builder_pool::read_all(&w.common);
+    trees.push(Tree {
+        tree: tree.clone(),
+        feature: "461".to_owned(),
+        tasks: vec![task.to_owned()],
+        since: "2026-12-02T00:00:00Z".to_owned(),
+    });
+    builder_pool::write(&w.common, &trees).unwrap();
+    let started = Started {
+        start: "develop".to_owned(),
+        base: develop,
+    };
+    builder_pool::set_started(&w.common, &tree, &started).unwrap();
+    put(&tree, file, &format!("{task}\n"));
+    git(&tree, &["add", "-A"]);
+    git(&tree, &["commit", "-qm", &format!("461 {task}: work")]);
+    tree
+}
+
+/// One step of the correctness tier, its wait none, each check red where the snapshot's tree holds `red_file`.
+fn checked(w: &World, red_file: &str) -> bool {
+    let checks = vec!["rust-test".to_owned()];
+    let t = |c: &str| check::tree(&w.common, c);
+    let make = |tree: &Path, _: &str, attempt: &Path| {
+        std::fs::write(attempt, "ran\n").unwrap();
+        i32::from(tree.join(red_file).exists())
+    };
+    let tier = Tier {
+        common: &w.common,
+        now: &now,
+        wait_s: 0.0,
+        checks: &checks,
+        tree: &t,
+        make: &make,
+        push: &|_: &Path, _: &str| Err("no push in this test".to_owned()),
+        mirror: &|_: &Path| Ok(()),
+        refresh: &|_: &Path| {},
+    };
+    let mut seen: Option<Seen> = None;
+    check::step(&tier, &mut seen).unwrap()
+}
+
+/// Whether `rel` stands in the tree of `rev`.
+fn holds(w: &World, rev: &str, rel: &str) -> bool {
+    !git(&w.clone, &["ls-tree", "--name-only", rev, rel]).is_empty()
+}
+
+#[test]
+fn the_new_shape_hands_out_hands_in_checks_and_lands_with_the_checkout_left_clean() {
+    let w = world("end-to-end-layout");
+    let coordinator = new_shape(&w);
+    let layout = Layout::from_common(&w.common);
+    assert_eq!(layout.shape(), Shape::Layout);
+    assert_eq!(layout.main_checkout(), w.clone);
+    assert_eq!(layout.switch_home(), coordinator);
+    assert!(coordinator.join("dev/switches.json").is_file());
+    let checkout_at = git(&w.clone, &["rev-parse", "HEAD"]);
+    // a handout of b1 at develop and its hand-in onto staging, the tree released; then a second, red, from the same tree
+    let b1 = handed_out(&w, "T01", "T01.txt");
+    let develop = git(&w.clone, &["rev-parse", "refs/heads/develop"]);
+    let one = handed_in(&w, &b1, "T01");
+    assert_eq!(git(&w.clone, &["rev-parse", &format!("{one}^")]), develop);
+    assert_eq!(git(&w.clone, &["rev-parse", "refs/heads/staging"]), one);
+    assert!(builder_pool::read_all(&w.common)
+        .iter()
+        .all(|t| t.tree != b1));
+    let b1_again = handed_out(&w, "T02", "T02.txt");
+    assert_eq!(b1_again, b1);
+    let two = handed_in(&w, &b1, "T02");
+    assert_eq!(git(&w.clone, &["rev-parse", &format!("{two}^")]), one);
+    // nothing on develop yet: the lane forms no batch of staging's hand-ins
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(false));
+    // the correctness tier, in .worktrees/check: develop moves over T01 and the red T02 is kept off it, ejected on staging
+    assert!(checked(&w, "T02.txt"));
+    let develop = git(&w.clone, &["rev-parse", "refs/heads/develop"]);
+    assert!(holds(&w, &develop, "T01.txt"));
+    assert!(!holds(&w, &develop, "T02.txt"));
+    assert!(!holds(&w, "refs/heads/staging", "T02.txt"));
+    let lines = check::lines(&w.common);
+    assert!(lines.iter().any(|x| x["event"] == "moved"), "{lines:?}");
+    let lane = w.lane();
+    let ejected = lane.iter().filter(|x| x["event"] == "eject");
+    assert!(
+        ejected.clone().any(|x| x.to_string().contains(&two)),
+        "{lane:?}"
+    );
+    // the lane, in .worktrees/land, lands develop's snapshot on main: T01 there and ticked, T02 neither
+    assert_eq!(step(&l), Ok(true));
+    let last = log::batches(&w.lane()).pop().unwrap();
+    assert_eq!(last.lines[0]["mode"], crate::runner::run::snapshot::MODE);
+    assert_eq!(w.origin_holds("T01.txt"), "T01");
+    assert!(!holds(&w, "origin/main", "T02.txt"));
+    let boxes = w.origin_holds("specs/461-x/tasks.md");
+    assert!(boxes.contains("- [x] T01 "), "{boxes}");
+    assert!(boxes.contains("- [ ] T02 "), "{boxes}");
+    let land = w.clone.join(WORKTREES).join("land");
+    // the landing pushed from the lane's tree, which then took main into staging: it holds origin/main
+    let main = git(&w.clone, &["rev-parse", "origin/main"]);
+    assert_eq!(git(&land, &["merge-base", "HEAD", &main]), main);
+    assert!(holds_main(&w, "refs/heads/staging"));
+    // the main checkout, the stand-in for /diagram: no tool ran in it - clean, on the commit it stood at, its trees under .worktrees/
+    assert_eq!(git(&w.clone, &["status", "--porcelain"]), "");
+    assert_eq!(git(&w.clone, &["rev-parse", "HEAD"]), checkout_at);
+    let listed = git(&w.clone, &["worktree", "list", "--porcelain"]);
+    for role in ["coordinator", "b1", "check", "land"] {
+        let at = format!("worktree {}", w.clone.join(WORKTREES).join(role).display());
+        assert!(listed.contains(&at), "{role}: {listed}");
+    }
+    assert_eq!(listed.matches("worktree ").count(), 5, "{listed}");
+}

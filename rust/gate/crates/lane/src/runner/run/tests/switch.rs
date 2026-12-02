@@ -88,7 +88,7 @@ fn handed_out(w: &World, task: &str, file: &str) -> PathBuf {
 /// `make builder-done` of `task` from `tree` at the hand-in base the record names now - `staging` for a tree the registry records
 /// started at `develop`, whatever the record names: the work picked onto that base, kept under its done ref and on the pool's log
 /// with the base's word, the tree released; the commit's sha.
-fn handed_in(w: &World, tree: &Path, task: &str) -> String {
+pub(super) fn handed_in(w: &World, tree: &Path, task: &str) -> String {
     let work = git(tree, &["rev-parse", "HEAD"]);
     let from_develop = builder_pool::started(&w.common, tree).is_some_and(|s| s.start == "develop");
     let staged = from_develop || matches!(tiers::hand_in_base(&w.common), Ok(Base::Staged));
@@ -155,7 +155,7 @@ fn killed(w: &World) -> Batch {
 }
 
 /// Whether `branch` holds `origin/main` as fetched.
-fn holds_main(w: &World, branch: &str) -> bool {
+pub(super) fn holds_main(w: &World, branch: &str) -> bool {
     git(&w.clone, &["fetch", "-q", "origin"]);
     let base = git(&w.clone, &["merge-base", "origin/main", branch]);
     base == git(&w.clone, &["rev-parse", "origin/main"])
