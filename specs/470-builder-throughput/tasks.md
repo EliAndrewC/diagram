@@ -58,3 +58,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T74 The develop tools refresh's Phase lines are filed by the mirror clone's fallback feature, not one owner: l7r-tools tool-build lines sit in 358 (95), 464 (252), 471 (109), 474 (34), 475 (28) and 4 more logs, each marked fallback - dc7abca978's of 2026-12-02T08:35:34Z (slot-wait from 08:35:01) is in 475-layout-followups.jsonl, so a one-feature census reads it absent (470 T46 found it present) and make task-time F=<n> books the shared refresh to whatever feature.json names - scripts/hooks/lib/tool-source.sh tools_refresh's build_slot_phase, rust/guard/shared/src/guards/event_log_hooks/filed.rs
       research: rendering
+- [ ] T75 Join ~/.cache/l7r-build-slots/holds.jsonl (470 T49's start marks) in dev/measurements/2026-12-02/470-t45-holder-peaks/holders.py, or a measure census, so a killed holder's span reads from its mark to the kill (470 T49's builder, 2026-12-02: the writer side is built, the reader is not)
+      research: rendering
