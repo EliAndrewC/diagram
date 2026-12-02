@@ -128,6 +128,9 @@ pub struct Repair {
     /// For a batch's fix-up owed by a first-pass refusal (462 T627): the refusing rows whole, one a line, which its units cut;
     /// empty for any other.
     pub refused: String,
+    /// For a batch's fix-up (468 T60): the superseded fix-ups the lane folded into it, each with the commit its builder takes
+    /// first; empty for any other.
+    pub folded: Vec<folded::Folded>,
 }
 
 /// A fix-up entry's key holding its first-pass rows whole ([`Repair::refused`], 462 T627).
@@ -413,6 +416,7 @@ fn fixup(common: &Path, e: &Value, lane: &[Value], dones: &[&Value]) -> Option<R
         base: base.to_owned(),
         at: at.to_owned(),
         refused: text(REFUSED),
+        folded: folded::into(common, lane, id),
         ..Repair::default()
     })
 }
@@ -626,6 +630,7 @@ pub fn offer(common: &Path, held: &[Tree]) -> Offer {
 }
 
 pub mod alone;
+pub mod folded;
 pub mod staged;
 
 #[cfg(test)]

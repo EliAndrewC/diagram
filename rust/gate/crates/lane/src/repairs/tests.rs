@@ -69,3 +69,12 @@ fn a_file_that_cannot_be_written_is_an_error_naming_it() {
     let err = file(dir.path(), "t", &entry("461-7", &["aaa"])).unwrap_err();
     assert!(err.contains("l7r-lane/repairs.jsonl"), "{err}");
 }
+
+/// 468 T60: the queue's reader of a fix-up's head start (`l7r_shared`'s `repairs::folded`, under the land crate) reads the names the
+/// land crate's `folded` writes and parks under, its copies held equal here, the one crate that builds on both.
+#[test]
+fn the_head_start_reader_s_names_are_the_fold_s() {
+    use l7r_gate_land::land::folded;
+    use l7r_shared::builder_queue::repairs::folded as read;
+    assert_eq!((read::EVENT, read::KEPT), (folded::EVENT, folded::KEPT));
+}

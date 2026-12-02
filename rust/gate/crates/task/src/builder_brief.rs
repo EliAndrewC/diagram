@@ -509,8 +509,20 @@ fn fixup_line(r: &Repair) -> String {
         let _ = write!(out, "\nREFUSED by make land's first pass, whole: {row}");
         out
     });
+    // a superseded fix-up the lane folded into this one (468 T58), its parked commit the builder's head start (468 T60): until then
+    // only the lane's owed line named it and the session relayed it by hand
+    let head = r.folded.iter().fold(String::new(), |mut out, f| {
+        let _ = write!(
+            out,
+            "\nHEAD START, first: `{}` - fix-up {} of batch {}, ended superseded and folded into this one; its work on the same reds",
+            f.pick(),
+            f.repair,
+            f.batch
+        );
+        out
+    });
     format!(
-        "REPAIR {} (batch {}, fixup): your tree stands AT {} ({}), the batch's {} change(s) as the lane carried them, committed. RED: {}{rest}. Read first: {}{refused}",
+        "REPAIR {} (batch {}, fixup): your tree stands AT {} ({}), the batch's {} change(s) as the lane carried them, committed. RED: {}{rest}. Read first: {}{refused}{head}",
         r.id,
         r.batch,
         r.at,
