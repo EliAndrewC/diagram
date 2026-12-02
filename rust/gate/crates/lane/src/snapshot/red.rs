@@ -14,6 +14,12 @@
 //!    (`git cherry-pick --no-commit` of the revert, else `git revert --no-commit` of the ejected commit), and `develop` is not moved
 //!    there. The first red prefix's last commit is the failing change, ejected `why` `red`, its units the red targets.
 //!
+//! 2b. A PREFIX BETWEEN A DEPENDENT AND ITS DEPENDENCY'S REPAIR (470 T63; `super::waits::repaired`): a hand-in built on a change
+//!    ejected since waits for that change's repair (470 T36), but once the repair is on the chain a red for another change bisects
+//!    prefixes ending at the dependent or after it and before the repair, which lack the dependency. Such a prefix is run with the
+//!    repair applied uncommitted (`git cherry-pick --no-commit -X theirs`, after the spans' reverts; one that does not apply is left
+//!    out, its run line's `repaired` lacking it), and `develop` is moved to none of them.
+//!
 //! 2a. A PREFIX LACKING A `[blocking]` HAND-IN of the chain (468 T47; `direct::blocking`, not ejected, no merge) is run with that
 //!    hand-in's commit applied uncommitted (`git cherry-pick --no-commit -X theirs`; one that does not apply is left out, its run line saying
 //!    so by its absence from `cured`), and `develop` is moved to none of them: a red only the blocking change cures - `develop`'s
@@ -189,9 +195,8 @@ fn red_in(e: &Value, span: (&str, &str)) -> bool {
 /// ejection's own error.
 pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     let lane = log::read(t.common);
-    let hand_ins = log::hand_ins(&log::lines_of(
-        &t.common.join(l7r_shared::builder_queue::LOG),
-    ));
+    let pool = log::lines_of(&t.common.join(l7r_shared::builder_queue::LOG));
+    let hand_ins = log::hand_ins(&pool);
     let changes = changes(snap.tree, snap.chain, &lane, &hand_ins);
     let output = std::fs::read_to_string(snap.attempt).unwrap_or_default();
     let mut reds = attribute::reds(&events(t.common, snap.span), snap.span, snap.tree, &output);
@@ -233,7 +238,8 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     if let Some(stuck) = stuck::standing(&lane, snap.chain) {
         return stuck::again(t, snap, &hand_ins, &stuck).map(|()| false);
     }
-    bisect(t, snap, &lane, &hand_ins)
+    let repairs = super::waits::repaired(snap.tree, snap.chain, &pool, &lane);
+    bisect(t, snap, &lane, &hand_ins, &repairs)
 }
 
 /// A red found on `develop` alone (step 4): the probe's output, and the open `develop` repair the ejection attaches to.
@@ -292,15 +298,48 @@ fn develops(t: &Tier, snap: &Snap, reds: &[Red], units: &[String]) -> Result<Opt
     }))
 }
 
+/// A dependent's chain index, its dependency's repair's, and the repair's commit (step 2b).
+pub(super) type Repair = (usize, usize, String);
+
+/// The repairs the prefix ending at chain index `last` lacks while holding their dependents (step 2b).
+fn wanting(repairs: &[Repair], last: usize) -> Vec<&Repair> {
+    repairs
+        .iter()
+        .filter(|(i, j, _)| *i <= last && last < *j)
+        .collect()
+}
+
+/// The fixed parts a prefix is run with: the chain's spans, its `[blocking]` cures and its dependents' repairs.
+struct With<'a> {
+    spans: &'a [Span],
+    cures: &'a [(usize, String)],
+    repairs: &'a [Repair],
+}
+
 /// Step 2: the prefixes run, `develop` moved on each green one outside a span, and the first red change ejected.
-fn bisect(t: &Tier, snap: &Snap, lane: &[Value], hand_ins: &[log::HandIn]) -> Result<bool, String> {
+fn bisect(
+    t: &Tier,
+    snap: &Snap,
+    lane: &[Value],
+    hand_ins: &[log::HandIn],
+    repairs: &[Repair],
+) -> Result<bool, String> {
     let spans = spans(snap.chain, lane);
     let cures = cures(snap, lane, hand_ins);
+    let with = With {
+        spans: &spans,
+        cures: &cures,
+        repairs,
+    };
     let mut d = snap.d.to_owned();
     let found = crate::bisect::first_red(snap.chain.len(), &mut |k| {
-        let (green, tree) = prefix(t, snap, &spans, &cures, k, false)?;
+        let (green, tree) = prefix(t, snap, &with, k, false)?;
         let p = &snap.chain[k - 1];
-        if green && inside(&spans, k - 1).is_empty() && lacking(&cures, k).is_empty() {
+        if green
+            && inside(&spans, k - 1).is_empty()
+            && lacking(&cures, k).is_empty()
+            && wanting(repairs, k - 1).is_empty()
+        {
             match branches::advance(&tree, DEVELOP, p, &d)? {
                 Swap::Moved => {}
                 Swap::Lost(stands) => {
@@ -325,7 +364,8 @@ fn bisect(t: &Tier, snap: &Snap, lane: &[Value], hand_ins: &[log::HandIn]) -> Re
     let mut bad = &snap.chain[found];
     // step 2a: the first red prefix ran with a cure - run alone, green, the red is the cure's own with it
     if let Some((_, cure)) = lacking(&cures, found + 1).first() {
-        if prefix(t, snap, &spans, &[], found + 1, true)?.0 {
+        let alone = With { cures: &[], ..with };
+        if prefix(t, snap, &alone, found + 1, true)?.0 {
             bad = cure;
         }
     }
@@ -354,16 +394,21 @@ fn lacking(cures: &[(usize, String)], k: usize) -> Vec<&(usize, String)> {
     cures.iter().filter(|(i, _)| *i >= k).collect()
 }
 
-/// One prefix of length `k` run (step 2), each cure of `cures` it lacks applied (step 2a; `alone`, the first red prefix's run again
-/// without them, its attempt file `-alone`): whether it was green, and the tier's tree, left clean at the prefix.
+/// One prefix of length `k` run (step 2), each repair it wants applied (step 2b) and each cure it lacks (step 2a; `alone`, the
+/// first red prefix's run again without them, its attempt file `-alone`): whether it was green, and the tier's tree, left clean at
+/// the prefix.
 fn prefix(
     t: &Tier,
     snap: &Snap,
-    spans: &[Span],
-    cures: &[(usize, String)],
+    with: &With,
     k: usize,
     alone: bool,
 ) -> Result<(bool, PathBuf), String> {
+    let With {
+        spans,
+        cures,
+        repairs,
+    } = *with;
     let began = (t.now)();
     let p = &snap.chain[k - 1];
     let tree = (t.tree)(p)?;
@@ -371,6 +416,18 @@ fn prefix(
         .iter()
         .map(|(_, e, _, r)| apply_revert(&tree, e, r).map(|()| r.clone()))
         .collect::<Result<_, _>>()?;
+    let mut repaired: Vec<String> = Vec::new();
+    for (_, _, c) in wanting(repairs, k - 1) {
+        if repaired.contains(c) {
+            continue;
+        }
+        if git(&tree, &["cherry-pick", "--no-commit", "-X", "theirs", c]).is_some() {
+            repaired.push(c.clone());
+            continue;
+        }
+        // a repair that does not apply here is left out, as a cure is: the tree back at the prefix, its reverts and repairs again
+        back(&tree, spans, k, &repaired)?;
+    }
     let mut picked: Vec<String> = Vec::new();
     for (_, c) in lacking(cures, k) {
         // `-X theirs`: a hunk that conflicts takes the cure's side - hand-ins append to the same tasks.md, so a plain pick of
@@ -379,12 +436,9 @@ fn prefix(
             picked.push(c.clone());
             continue;
         }
-        // a cure that does not apply here is left out: the tree back at the prefix, its reverts and earlier cures applied again
-        let _ = git(&tree, &["cherry-pick", "--abort"]);
-        let _ = git(&tree, &["reset", "-q", "--hard"]);
-        for (_, e, _, r) in inside(spans, k - 1) {
-            apply_revert(&tree, e, r)?;
-        }
+        // a cure that does not apply here is left out: the tree back at the prefix, its reverts, repairs and earlier cures applied
+        // again
+        back(&tree, spans, k, &repaired)?;
         for done in &picked {
             let _ = git(&tree, &["cherry-pick", "--no-commit", "-X", "theirs", done]);
         }
@@ -414,9 +468,23 @@ fn prefix(
         t.common,
         "run",
         &json!({"id": snap.id, "snapshot": snap.s, "prefix": p, "k": k, "code": code, "red": red, "minutes": minutes,
-                "attempt": attempt.to_string_lossy(), "reverted": applied, "cured": picked, "alone": alone}),
+                "attempt": attempt.to_string_lossy(), "reverted": applied, "repaired": repaired, "cured": picked, "alone": alone}),
     )?;
     Ok((code == 0, tree))
+}
+
+/// A pick that stopped undone: the tree back at the prefix of length `k`, its spans' reverts and the repairs `repaired` applied
+/// again.
+fn back(tree: &Path, spans: &[Span], k: usize, repaired: &[String]) -> Result<(), String> {
+    let _ = git(tree, &["cherry-pick", "--abort"]);
+    let _ = git(tree, &["reset", "-q", "--hard"]);
+    for (_, e, _, r) in inside(spans, k - 1) {
+        apply_revert(tree, e, r)?;
+    }
+    for done in repaired {
+        let _ = git(tree, &["cherry-pick", "--no-commit", "-X", "theirs", done]);
+    }
+    Ok(())
 }
 
 /// The revert `r` of the ejected commit `e` applied uncommitted in `tree` (step 2): its own diff picked, else `e` reverted.

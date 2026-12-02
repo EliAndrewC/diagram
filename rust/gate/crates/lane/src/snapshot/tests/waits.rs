@@ -38,10 +38,11 @@ fn hand(w: &World, task: &str, files: &[(&str, &str)], built_on: &[String]) -> S
     sha
 }
 
-/// Red where the tree holds T58's red `bad.txt`, or T62's `uses.txt` without T58's `mod.txt` (the module T62 was built on).
+/// Red where the tree holds T58's red `bad.txt` or another change's red `worse.txt`, or T62's `uses.txt` without T58's `mod.txt`
+/// (the module T62 was built on).
 fn checks(tree: &Path, _: &str) -> i32 {
     let has = |f: &str| tree.join(f).exists();
-    i32::from(has("bad.txt") || (has("uses.txt") && !has("mod.txt"))) * 2
+    i32::from(has("bad.txt") || has("worse.txt") || (has("uses.txt") && !has("mod.txt"))) * 2
 }
 
 fn step_once(w: &World) -> bool {
@@ -246,4 +247,34 @@ fn a_dependency_s_revert_and_hand_in_are_read_as_the_logs_have_them() {
     ];
     let lane = crate::log::read(&w.common);
     assert!(first(&w.root, &revert, &["ccccccc".to_owned()], &pool, &lane).is_some());
+}
+
+/// 470 T63: once the dependency's repair is on `staging` the wait lifts, but a snapshot red for ANOTHER change is bisected, and a
+/// prefix ending between the dependent and the repair lacks the repair: run as it stands it charged the dependent. Such a prefix
+/// runs with the repair applied uncommitted, as a span's revert is, and `develop` is never moved to it.
+#[test]
+fn a_bisection_prefix_between_a_dependent_and_its_dependency_s_repair_runs_with_the_repair() {
+    let w = world("waits-bisect");
+    let x = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
+    assert!(step_once(&w));
+    let revert = w.tip(STAGING);
+    let d = hand(&w, "T62", &[("uses.txt", "u\n")], &[x.clone()]);
+    assert!(!step_once(&w));
+    assert_eq!(w.tip(DEVELOP), revert);
+    let r = hand(&w, "T58", &[("mod.txt", "m\n")], &[]);
+    let o = hand(&w, "T65", &[("worse.txt", "w\n")], &[]);
+    assert!(step_once(&w));
+    assert_eq!(ejected(&w), [x, o], "the dependent {d} is never charged");
+    // the bisection moved develop to the repair, never to the dependent alone; the snapshot after the ejection took the rest
+    let moved: Vec<Value> = of(&w, "moved")
+        .into_iter()
+        .filter(|l| l["prefix"].is_u64())
+        .collect();
+    assert_eq!(moved.len(), 1, "{moved:?}");
+    assert_eq!(moved[0]["to"], r.as_str());
+    assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
+    let runs = of(&w, "run");
+    let at_d = runs.iter().find(|l| l["prefix"] == d.as_str()).unwrap();
+    assert_eq!(at_d["code"], 0, "{at_d}");
+    assert_eq!(at_d["repaired"], serde_json::json!([r]));
 }

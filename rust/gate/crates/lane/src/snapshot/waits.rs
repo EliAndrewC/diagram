@@ -12,6 +12,11 @@
 //! (cace09658c) reached `staging` later. 470 T34 starts a tree at `staging`'s tip only for a dependency its task line names; T62's
 //! named none. The base's commits are recorded at the hand-in because the base ref (`refs/l7r/base/<f>-<t>`) goes at the release.
 //!
+//! A PREFIX BETWEEN A DEPENDENT AND THE REPAIR (470 T63): once the repair is on `staging` the wait lifts, but a snapshot red for
+//! another change is bisected (`red.rs`), and a prefix ending at or after the dependent and before the repair lacks the repair - run
+//! as it stands it is red for the dependency's absence and charges the dependent. [`repaired`] names each such dependent and its
+//! repair; the bisection runs those prefixes with the repair applied uncommitted, as a span's revert is, and moves `develop` to none.
+//!
 //! A DECISION of T36 (the record silent): the dependent is HELD, never ejected with its dependency - its work stays on `staging`
 //! and needs no builder; the cost is that `develop` waits on the repair for every hand-in after the cut too.
 
@@ -91,6 +96,64 @@ struct Ask<'a> {
     lane: &'a [Value],
 }
 
+/// The repair of each dependent of the chain whose dependency was ejected (470 T63, the module's doc): the dependent's chain index,
+/// the repair's and its commit - the first later hand-in of the dependency's tasks the chain holds after the dependent, that its
+/// revert does not hold and that is not ejected. A dependency with no such repair on the chain (one on `develop` already, or none)
+/// names nothing: the prefix holds its repair, or the wait holds the chain.
+pub(super) fn repaired(
+    tree: &Path,
+    chain: &[String],
+    pool: &[Value],
+    lane: &[Value],
+) -> Vec<(usize, usize, String)> {
+    let all = log::hand_ins(pool);
+    let at_of = |sha: &str| chain.iter().position(|c| names(c, sha));
+    let mut out = Vec::new();
+    for (i, change) in chain.iter().enumerate() {
+        for x in built_on(pool, change) {
+            if !ejected(x, lane) {
+                continue;
+            }
+            let (Some(revert), Some(hx)) =
+                (revert_of(lane, x), all.iter().find(|h| names(&h.commit, x)))
+            else {
+                continue;
+            };
+            let found = all
+                .iter()
+                .filter(|o| o.commit != hx.commit && o.shares(hx) && !ejected(&o.commit, lane))
+                .filter(|o| !holds(tree, &o.commit, &revert))
+                .filter_map(|o| at_of(&o.commit).filter(|j| *j > i))
+                .min();
+            if let Some(j) = found {
+                if !out.iter().any(|(a, b, _)| (*a, *b) == (i, j)) {
+                    out.push((i, j, chain[j].clone()));
+                }
+            }
+        }
+    }
+    out
+}
+
+/// The commits the `done` line of the hand-in `change` names its base held (`built_on`).
+fn built_on<'a>(pool: &'a [Value], change: &str) -> Vec<&'a str> {
+    pool.iter()
+        .find(|l| {
+            l["event"] == "done"
+                && l["handed_in"] == true
+                && l["commit"].as_str().is_some_and(|c| names(change, c))
+        })
+        .map(|done| {
+            done["built_on"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
 /// The first wait of the chain `develop`..`at` (the module's doc): the one whose cut stands earliest.
 pub(super) fn first(
     tree: &Path,
@@ -109,19 +172,7 @@ pub(super) fn first(
     let at_of = |sha: &str| chain.iter().position(|c| names(c, sha));
     let mut found: Option<Wait> = None;
     for (i, change) in chain.iter().enumerate() {
-        let Some(done) = pool.iter().find(|l| {
-            l["event"] == "done"
-                && l["handed_in"] == true
-                && l["commit"].as_str().is_some_and(|c| names(change, c))
-        }) else {
-            continue;
-        };
-        let built_on: Vec<&str> = done["built_on"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(Value::as_str)
-            .collect();
+        let built_on = built_on(pool, change);
         for x in &built_on {
             if !ejected(x, lane) {
                 continue;
