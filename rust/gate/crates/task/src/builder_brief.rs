@@ -965,6 +965,8 @@ pub(crate) fn hinted(
         departed.is_some(),
         reuse,
     );
+    // 470 T35: the brief's crates kept on its tree's entry, which the overlap rule reads where the task's line names no path
+    notes.push_str(&builder_tree::record_crates(&common, env, &tree, a.crates));
     if reuse == Reuse::Warm {
         let _ = writeln!(notes, "builder-brief: builder-reuse is warm (make tiers): this block may go whole by SendMessage to a builder that has reported and holds no tree, its cached context kept; a fresh dispatch where none has");
     }

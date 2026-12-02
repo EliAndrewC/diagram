@@ -237,8 +237,43 @@ pub fn set_started(common: &Path, tree: &Path, started: &Started) -> Result<(), 
     put(common, &list)
 }
 
-/// The pool written whole, through a file beside it, so a reader never sees half of one; a held entry's [`Started`] kept while its
-/// hold is the one it was recorded for.
+/// THE CRATES A HELD TREE'S BRIEF NAMED (470 T35, the tier review's f137 on 470 T27): `make builder-brief CRATE=` kept on the
+/// tree's entry as `crates`, beside [`Started`] and for its reason, so the overlap rule (`builder_queue::policy::held`) reads a held
+/// tree whose task lines name no path by them; none where the brief named none or no entry is the tree's.
+#[must_use]
+pub fn crates_of(common: &Path, tree: &Path) -> Vec<String> {
+    entries(common)
+        .into_iter()
+        .find(|e| is_of(e, tree))
+        .and_then(|e| e["crates"].as_array().cloned())
+        .map(|a| {
+            a.iter()
+                .filter_map(|c| c.as_str().map(str::to_owned))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// `crates` kept on the held tree `tree`'s entry ([`crates_of`]), none clearing them. The caller holds the registry's turn.
+///
+/// # Errors
+/// No held entry for `tree`; the file cannot be written.
+pub fn set_crates(common: &Path, tree: &Path, crates: &[String]) -> Result<(), String> {
+    let mut list = entries(common);
+    let held =
+        |e: &&mut Value| is_of(e, tree) && e["tasks"].as_array().is_some_and(|t| !t.is_empty());
+    let Some(entry) = list.iter_mut().find(held) else {
+        return Err(format!(
+            "{} is held in no entry of the pool",
+            tree.display()
+        ));
+    };
+    entry["crates"] = json!(crates);
+    put(common, &list)
+}
+
+/// The pool written whole, through a file beside it, so a reader never sees half of one; a held entry's [`Started`] and its brief's
+/// crates ([`crates_of`]) kept while its hold is the one they were recorded for.
 ///
 /// # Errors
 /// The file cannot be written or moved into place.
@@ -255,8 +290,8 @@ pub fn write(common: &Path, trees: &[Tree]) -> Result<(), String> {
                     && e["tasks"] == json!(t.tasks)
             });
             if let Some(e) = same.filter(|_| !t.free()) {
-                for key in ["start", "base"] {
-                    if e[key].is_string() {
+                for key in ["start", "base", "crates"] {
+                    if e[key].is_string() || e[key].is_array() {
                         entry[key] = e[key].clone();
                     }
                 }
@@ -417,12 +452,20 @@ mod tests {
         assert_eq!(started(&common, &held.tree), Some(at.clone()));
         write(&common, &[held.clone(), free.clone()]).unwrap();
         assert_eq!(started(&common, &held.tree), Some(at.clone()));
+        // 470 T35: the brief's crates, kept as the start is, a free tree refused
+        let crates = vec!["rust/guard/shared".to_owned()];
+        assert!(set_crates(&common, &free.tree, &crates).is_err());
+        assert!(crates_of(&common, &held.tree).is_empty());
+        set_crates(&common, &held.tree, &crates).unwrap();
+        write(&common, &[held.clone(), free.clone()]).unwrap();
+        assert_eq!(crates_of(&common, &held.tree), crates);
         let other = Tree {
             tasks: vec!["T9".to_owned()],
             ..held.clone()
         };
         write(&common, &[other, free.clone()]).unwrap();
         assert_eq!(started(&common, &held.tree), None);
+        assert!(crates_of(&common, &held.tree).is_empty());
         assert_eq!(
             base_ref("461", &["T1".to_owned(), "T2".to_owned()]),
             "refs/l7r/base/461-T1-T2"

@@ -83,3 +83,39 @@ fn kind_integrate_briefs_an_integrate_repair_as_its_fix() {
     assert_eq!(pool_of(&root)[0].holder(), "main r2");
     drop(dir);
 }
+
+/// 470 T35 (the tier review's f137 on 470 T27): a brief's `CRATE=` kept on its tree's registry entry, so the overlap rule reads a
+/// held tree whose task lines name no path by the crates its brief named - T01's line here names none.
+#[test]
+fn a_brief_s_crates_are_kept_on_its_tree_s_entry() {
+    let (dir, root) = world("brief-crates");
+    let e = env(&dir);
+    let common = root.join(".git");
+    let r = run(
+        &words(&[
+            "T01",
+            "9001",
+            "fix",
+            "",
+            "",
+            "rust/guard/shared/, rust/gate/crates/task",
+        ]),
+        &root,
+        &e,
+        "",
+    );
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let tree = pool_of(&root)[0].tree.clone();
+    assert_eq!(
+        l7r_shared::builder_pool::crates_of(&common, &tree),
+        ["rust/guard/shared", "rust/gate/crates/task"]
+    );
+    // a tree no hold names is not recorded, and says so
+    let said =
+        crate::builder_tree::record_crates(&common, &e, std::path::Path::new("/nowhere"), "rust/x");
+    assert!(
+        said.contains("the brief's crates are not recorded"),
+        "{said}"
+    );
+    drop(dir);
+}

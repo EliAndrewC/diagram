@@ -408,6 +408,36 @@ fn a_handout_by_hand_names_the_held_trees_its_task_line_overlaps() {
     drop(dir);
 }
 
+/// 470 T35: a held tree whose task lines name no path is read by its brief's crates, kept on its registry entry, as the ranking
+/// reads it (`policy::held`).
+#[test]
+fn a_handout_by_hand_names_a_held_tree_its_brief_s_crates_overlap() {
+    let (dir, root, mut e, _held) = queued("queue-take-brief-crates");
+    e.cap = 5;
+    let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    put(
+        &root,
+        "specs/9001-x/tasks.md",
+        &format!("{tasks}- [ ] T23 fix docs/z.md\n- [ ] T24 no path at all\n"),
+    );
+    let t24 = PathBuf::from(
+        builder_tree::run(&words(&["take", "T24", "9001"]), &root, &e)
+            .stdout
+            .trim(),
+    );
+    let quiet = builder_tree::run(&words(&["take", "T23", "9001"]), &root, &e);
+    assert!(!quiet.stderr.contains("NOTICE"), "{}", quiet.stderr);
+    builder_tree::run(&words(&["release", "T23", "9001"]), &root, &e);
+    l7r_shared::builder_pool::set_crates(&root.join(".git"), &t24, &["docs".to_owned()]).unwrap();
+    let took = builder_tree::run(&words(&["take", "T23", "9001"]), &root, &e);
+    let notice = format!(
+        "builder-tree: NOTICE - 9001 T23's task line overlaps 9001 T24 in flight at docs ({}): ",
+        t24.display()
+    );
+    assert!(took.stderr.contains(&notice), "{}", took.stderr);
+    drop(dir);
+}
+
 /// The fixture's clone with a queue whose fix entries' task lines name a new mechanism (451 T412): T10 by a phrase, T12 by a
 /// `make -C` the mechanism test misreads (451 T431's half), T11 typed a measurement, T02 named by no line, and a bundle behind T10.
 fn mechanisms(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {

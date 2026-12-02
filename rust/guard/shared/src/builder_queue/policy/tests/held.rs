@@ -188,3 +188,32 @@ fn an_unlisted_task_naming_its_crate_by_a_rust_name_is_held_back() {
     assert!(!all.contains(&"9101 T37".to_owned()), "{all:?}");
     assert!(all.contains(&"9101 T15".to_owned()), "{all:?}");
 }
+
+/// 470 T35 (tier review f137 on 470 T27): a held tree whose task lines name no path and no Rust name the crates resolve is read by
+/// the crates its brief named (`make builder-brief CRATE=`, kept on its registry entry), so work on those crates is held back.
+#[test]
+fn a_held_tree_whose_line_names_nothing_is_read_by_its_brief_s_crates() {
+    let (dir, clone) = world("held-brief", "");
+    answered(&clone);
+    put(
+        &clone.join("specs/9101-open/spec.md"),
+        &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
+    );
+    put(
+        &clone.join("specs/9101-open/tasks.md"),
+        "- [ ] T12 [bugfix] the walk, rust/guard/shared/src/tree/walk.rs\n- [ ] T14 a doc, docs/guards.md\n- [ ] T15 plain work naming no path\n",
+    );
+    let common = clone.join(".git");
+    let b1 = dir.join("b1");
+    crate::builder_pool::write(&common, &[tree(&b1.to_string_lossy(), "9101", &["T15"])]).unwrap();
+    // red on 0f4218b702's rule: T15's line names nothing, so T12 was offered beside its tree
+    let crates = ["rust/guard/shared".to_owned()];
+    crate::builder_pool::set_crates(&common, &b1, &crates).unwrap();
+    let all = names(&ranked(&clone, "").work);
+    assert!(!all.contains(&"9101 T12".to_owned()), "{all:?}");
+    assert!(all.contains(&"9101 T14".to_owned()), "{all:?}");
+    // with no crates kept, the line is all there is again
+    crate::builder_pool::set_crates(&common, &b1, &[]).unwrap();
+    let all = names(&ranked(&clone, "").work);
+    assert!(all.contains(&"9101 T12".to_owned()), "{all:?}");
+}

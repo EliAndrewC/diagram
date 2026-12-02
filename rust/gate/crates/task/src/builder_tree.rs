@@ -903,6 +903,7 @@ mod settled;
 mod standing;
 mod start;
 
+pub(crate) use base::record_crates;
 use standing::{adopt, drop_tree, lane_start, list};
 pub(crate) use start::staging_start;
 use start::{cold_at, freed_landed, start_of};

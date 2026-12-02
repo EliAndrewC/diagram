@@ -152,6 +152,22 @@ pub(super) fn record(p: &Pool, env: &Env, tree: &Path, start: &str, base: &str) 
         .unwrap_or_default()
 }
 
+/// The crates a brief named (`make builder-brief CRATE=`, words split at blanks and commas) kept on its held tree's registry entry,
+/// in the registry's turn, for the overlap rule to read where the tree's task lines name nothing (470 T35): what went wrong as a
+/// line, empty when nothing did.
+pub(crate) fn record_crates(common: &Path, env: &Env, tree: &Path, crates: &str) -> String {
+    let crates: Vec<String> = crates
+        .split([' ', ','])
+        .filter(|c| !c.is_empty())
+        .map(|c| c.trim_end_matches('/').to_owned())
+        .collect();
+    let _turn = lock(common, env.lock_tries);
+    builder_pool::set_crates(common, tree, &crates)
+        .err()
+        .map(|e| format!("builder-brief: the brief's crates are not recorded: {e}\n"))
+        .unwrap_or_default()
+}
+
 /// The tree's own base ref dropped at its hold's end (none stands for an `origin` start, and a missing ref is no matter).
 pub(super) fn unbase(p: &Pool, feature: &str, tasks: &[String]) {
     git(
