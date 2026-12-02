@@ -834,9 +834,10 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
             let keep = arg(4).strip_prefix(KEEP).filter(|_| at.is_some());
             let mut r = take(&p, &tasks, &feature, arg(3) == CONFLICT_KEPT, at, keep, env);
             if r.code == 0 {
-                // the tasks in flight its queue entry overlaps, said and never refused (451 T408)
-                r.stderr
-                    .push_str(&crate::builder_queue::overlapping(&p, &tasks, &feature));
+                // the held trees its queue entry or task line overlaps, said and never refused (451 T408, 470 T30)
+                r.stderr.push_str(&crate::builder_queue::overlapping(
+                    &p, &tasks, &feature, env.staged,
+                ));
                 r.stderr.push_str(&sampler(&p, env));
             }
             r

@@ -721,7 +721,12 @@ const DEVELOP: &str = "refs/heads/develop";
 
 /// The feature directory's name and its tasks' text (`tasks.md` and `tasks-done.md`) - at `staged` as `staging` holds them (464
 /// T144), else the clone's own files; a `why` `main` repair's, `main` and none.
-fn spec_of(clone: &Path, key: &str, main: bool, staged: bool) -> Result<(String, String), String> {
+pub(crate) fn spec_of(
+    clone: &Path,
+    key: &str,
+    main: bool,
+    staged: bool,
+) -> Result<(String, String), String> {
     if main {
         return Ok((MAIN_KEY.to_owned(), String::new()));
     }

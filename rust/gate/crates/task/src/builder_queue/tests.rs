@@ -361,6 +361,48 @@ fn a_handout_by_hand_names_the_tasks_in_flight_its_entry_overlaps() {
     drop(dir);
 }
 
+/// 470 T30: the notice reads every held tree by the paths policy::held reads (470 T27) - a task no queue line names by its box line's
+/// paths, a held tree no entry in flight names by its tasks' lines' - so an unlisted task briefed by hand beside a held tree says so.
+#[test]
+fn a_handout_by_hand_names_the_held_trees_its_task_line_overlaps() {
+    let (dir, root, mut e, held) = queued("queue-take-unlisted");
+    e.cap = 5;
+    let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    put(
+        &root,
+        "specs/9001-x/tasks.md",
+        &format!("{tasks}- [ ] T20 fix rust/guard/src/x.rs's reader\n- [ ] T21 fix `docs/a.md`\n- [ ] T22 fix (docs/a.md, docs/c.md)\n- [ ] T23 fix docs/z.md\n- [ ] T24 no path at all\n"),
+    );
+    // an unlisted task whose line names a file of the crate an entry in flight holds
+    let took = builder_tree::run(&words(&["take", "T20", "9001"]), &root, &e);
+    assert_eq!(took.code, 0, "{}", took.stderr);
+    let notice = format!("builder-tree: NOTICE - 9001 T20's task line overlaps 9001 T01 in flight at rust/guard ({}): the second of the two to land meets the first's edits; make builder-next names an entry that overlaps nothing in flight\n", held.display());
+    assert!(took.stderr.contains(&notice), "{}", took.stderr);
+    assert_eq!(took.stderr.matches("NOTICE").count(), 1);
+    // a held tree no queue entry names: an unlisted task, and a queue entry, beside it say so
+    let t21 = PathBuf::from(
+        builder_tree::run(&words(&["take", "T21", "9001"]), &root, &e)
+            .stdout
+            .trim(),
+    );
+    let took = builder_tree::run(&words(&["take", "T22", "9001"]), &root, &e);
+    let notice = format!("builder-tree: NOTICE - 9001 T22's task line overlaps 9001 T21 in flight at docs/a.md ({}): ", t21.display());
+    assert!(took.stderr.contains(&notice), "{}", took.stderr);
+    assert_eq!(took.stderr.matches("NOTICE").count(), 1);
+    builder_tree::run(&words(&["release", "T22", "9001"]), &root, &e);
+    let took = builder_tree::run(&words(&["take", "T03", "9001"]), &root, &e);
+    let notice = format!("builder-tree: NOTICE - 9001 T03's queue entry (line 4 of specs/9001-x/queue.txt) overlaps 9001 T21 in flight at docs/a.md ({}): ", t21.display());
+    assert!(took.stderr.contains(&notice), "{}", took.stderr);
+    builder_tree::run(&words(&["release", "T03", "9001"]), &root, &e);
+    // a line overlapping none, a line naming no path: nothing
+    for task in ["T23", "T24"] {
+        let quiet = builder_tree::run(&words(&["take", task, "9001"]), &root, &e);
+        assert!(!quiet.stderr.contains("NOTICE"), "{task}: {}", quiet.stderr);
+        builder_tree::run(&words(&["release", task, "9001"]), &root, &e);
+    }
+    drop(dir);
+}
+
 /// The fixture's clone with a queue whose fix entries' task lines name a new mechanism (451 T412): T10 by a phrase, T12 by a
 /// `make -C` the mechanism test misreads (451 T431's half), T11 typed a measurement, T02 named by no line, and a bundle behind T10.
 fn mechanisms(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {

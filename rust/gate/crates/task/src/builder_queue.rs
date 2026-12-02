@@ -34,7 +34,7 @@ use l7r_shared::builder_brief::targets;
 use l7r_shared::builder_pool;
 use l7r_shared::builder_queue::{self as queue, flag, flagged, policy, Board, State};
 
-use crate::builder_brief::feature_dir;
+use crate::builder_brief::{feature_dir, task_line};
 use crate::builder_tree::{self, feature_key, refused, Pool};
 use crate::reply;
 
@@ -400,8 +400,13 @@ pub(crate) fn dispatch(p: &Pool, feature: &str) -> String {
 /// `feature` - by `make builder-tree`, or `make builder-brief T=<a task picked by hand>` through it - says on stderr each task in
 /// flight, in any queue of the clone, whose entry the task's own open entry overlaps ([`queue::overlap`], the one rule `make
 /// builder-next` passes an entry over by). A notice, never a refusal: the second of the two to land meets the first's edits at its
-/// carry. Nothing where the feature has no readable queue, the task no open entry, or the entry overlaps none.
-pub(crate) fn overlapping(p: &Pool, tasks: &[String], feature: &str) -> String {
+/// carry. Nothing where the task's paths overlap no held tree's.
+///
+/// WHOSE PATHS (470 T30): policy::held's (470 T27), the ranking's own - the task's open queue entry's, else the paths its box line
+/// names ([`policy::held::named`]); a held builder tree's, its entry in flight's, else its tasks' box lines'. Until T30 only queue
+/// entries were read, so a task no queue line names - every task of features 467 to 474 - briefed by hand beside a held tree on its
+/// crate said nothing. `staged` reads the lines as the brief does, at `staging` under `hand-in-base` `staged`.
+pub(crate) fn overlapping(p: &Pool, tasks: &[String], feature: &str, staged: bool) -> String {
     let trees = builder_pool::read(&p.common);
     let all: Vec<(Board, String)> = queue::queues(&p.clone)
         .iter()
@@ -410,24 +415,71 @@ pub(crate) fn overlapping(p: &Pool, tasks: &[String], feature: &str) -> String {
             Some((b, under(p, dir)))
         })
         .collect();
-    let mine = |e: &queue::Entry| e.tasks.iter().any(|t| tasks.contains(t));
-    let Some((own, at)) = all.iter().find(|(b, _)| b.key == feature) else {
-        return String::new();
-    };
-    let open =
-        |(e, s): &(&queue::Entry, &State)| mine(e) && !matches!(s, State::Landed | State::Built(_));
-    let Some((e, _)) = own.entries.iter().zip(&own.states).find(open) else {
-        return String::new();
-    };
-    let mut out = String::new();
-    for (b, _) in &all {
-        for (o, s) in b.entries.iter().zip(&b.states) {
-            let State::InFlight(tree) = s else { continue };
-            let Some(path) = queue::overlap(e, o).filter(|_| b.key != feature || !mine(o)) else {
-                continue;
-            };
-            let _ = writeln!(out, "builder-tree: NOTICE - {feature} {}'s queue entry (line {} of {at}) overlaps {} {} in flight at {path} ({}): the second of the two to land meets the first's edits; make builder-next names an entry that overlaps nothing in flight", e.name(), e.line, b.key, o.name(), tree.display());
+    let lined = |key: &str, ids: &[String]| -> queue::Entry {
+        let all = crate::builder_brief::spec_of(&p.clone, key, false, staged)
+            .map(|(_, all)| all)
+            .unwrap_or_default();
+        let mut files: Vec<String> = Vec::new();
+        for line in ids.iter().filter_map(|t| task_line(&all, t)) {
+            let open = line.trim_start().starts_with("- [ ]");
+            for path in policy::held::named(&line).into_iter().filter(|_| open) {
+                if !files.contains(&path) {
+                    files.push(path);
+                }
+            }
         }
+        queue::Entry {
+            files,
+            ..queue::Entry::default()
+        }
+    };
+    let open = |(e, s): &(&queue::Entry, &State)| {
+        e.tasks.iter().any(|t| tasks.contains(t)) && !matches!(s, State::Landed | State::Built(_))
+    };
+    let own = all
+        .iter()
+        .find(|(b, _)| b.key == feature)
+        .and_then(|(b, at)| {
+            let (e, _) = b.entries.iter().zip(&b.states).find(open)?;
+            Some((
+                e.clone(),
+                format!("queue entry (line {} of {at})", e.line),
+                e.name(),
+            ))
+        });
+    let (mine, said, who) = own.unwrap_or_else(|| {
+        (
+            lined(feature, tasks),
+            "task line".to_owned(),
+            tasks.join(","),
+        )
+    });
+    let mut out = String::new();
+    for t in trees.iter().filter(|t| !t.free() && !t.reserved()) {
+        if t.feature == feature && t.tasks.iter().any(|x| tasks.contains(x)) {
+            continue;
+        }
+        let flying = all
+            .iter()
+            .find(|(b, _)| b.key == t.feature)
+            .and_then(|(b, _)| {
+                let ours = |(e, s): &(&queue::Entry, &State)| {
+                    e.tasks.iter().any(|x| t.tasks.contains(x)) && matches!(s, State::InFlight(_))
+                };
+                b.entries
+                    .iter()
+                    .zip(&b.states)
+                    .find(ours)
+                    .map(|(e, _)| e.clone())
+            });
+        let (theirs, name) = match flying {
+            Some(e) => (e.clone(), e.name()),
+            None => (lined(&t.feature, &t.tasks), t.tasks.join(",")),
+        };
+        let Some(path) = queue::overlap(&mine, &theirs) else {
+            continue;
+        };
+        let _ = writeln!(out, "builder-tree: NOTICE - {feature} {}'s {said} overlaps {} {name} in flight at {path} ({}): the second of the two to land meets the first's edits; make builder-next names an entry that overlaps nothing in flight", who, t.feature, t.tree.display());
     }
     out
 }
