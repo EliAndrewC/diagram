@@ -20,3 +20,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T70 [bugfix] a carry re-adds a withdrawn task's box and plan stub (2026-12-02: 468 T67, withdrawn in the clone after r135's report, came back on staging when a carry's tasks.md side was taken; 470 T35's builder restored the withdrawal by hand): make carry and builder-done should keep a box withdrawn on either side withdrawn, never resurrect it from the other side's older copy
       research: rendering
+- [ ] T71 [blocking] finish the open units r136 left (lane-88 superseded mid-work, 2026-12-02; carried as 4aa75f4ea8): task builder_queue.rs coverage (not started), the measure sampler coverage at report.rs:388, beside.rs:142 and tests.rs:272 (mended, unconfirmed), and a lint and coverage re-run of land, lane, task, arbiter, core, rust/guard and rust/guard/shared, guard plan.rs's coverage among them
+      research: rendering

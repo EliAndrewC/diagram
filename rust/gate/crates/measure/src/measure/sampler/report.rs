@@ -385,7 +385,7 @@ fn at_work(
     for ((work, _), b) in &rows {
         #[expect(clippy::cast_precision_loss, reason = "a count of trees")]
         let trees = work.unwrap_or(0) as f64;
-        let label = work.map_or_else(|| "?".to_owned(), |n| n.to_string());
+        let label = work.unwrap_or(0).to_string();
         row_line(out, &label, "-", b, trees * b.secs / 3600.0, limits);
     }
 }
