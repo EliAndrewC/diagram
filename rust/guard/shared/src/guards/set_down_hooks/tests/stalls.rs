@@ -629,7 +629,7 @@ fn the_hook_timeout_holds_both_waits() {
 /// stalled, and each dead-producer waiter; no list kept yet, or no clone, says so.
 #[test]
 fn the_status_probe_says_each_builder_working_or_stalled() {
-    let (_dir, c, tr) = world("stall-status", "no");
+    let (dir, c, tr) = world("stall-status", "no");
     crate::env::set("SET_DOWN_ROOT", &c);
     crate::env::set("L7R_IDLE_CHECK_SECS", "0");
     let input = json!({"transcript_path": tr.to_string_lossy(), "cwd": c.to_string_lossy(), "session_id": "s-status",
@@ -671,6 +671,12 @@ fn the_status_probe_says_each_builder_working_or_stalled() {
         "{busy}"
     );
     crate::env::unset("SET_DOWN_ROOT");
+    // no clone: the session's mirror and sessions directory its own, never this host's `/diagram` registry or `~/.claude/sessions`
+    // (468 T88: under the develop layout a cwd-`/` session resolved the coordinator's tree)
+    let bare = dir.join("bare");
+    std::fs::create_dir_all(&bare).unwrap();
+    crate::env::set("CLONE_MAIN", &bare);
+    crate::env::set("CLONE_SESSIONS_DIR", &bare);
     let nowhere =
         json!({"transcript_path": tr.to_string_lossy(), "cwd": "/", "session_id": "s-status"});
     assert!(
@@ -689,6 +695,8 @@ fn the_status_probe_says_each_builder_working_or_stalled() {
         super::super::idle::Blind.running(WATCH).is_empty(),
         "nor a running command"
     );
+    crate::env::unset("CLONE_MAIN");
+    crate::env::unset("CLONE_SESSIONS_DIR");
     std::fs::remove_dir_all(c.join("specs")).unwrap();
     crate::env::set("SET_DOWN_ROOT", &c);
     assert!(status(&input, &none).ends_with("No builder of an open task reads as running."));

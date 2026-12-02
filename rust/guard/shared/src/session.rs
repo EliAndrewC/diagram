@@ -37,10 +37,13 @@ pub struct Session {
 }
 
 impl Session {
-    /// The facts of the hook `input`, with the test seams and `HOME` taken from the environment.
+    /// The facts of the hook `input`, with the test seams and `HOME` taken from the environment as the guard reads it
+    /// ([`crate::env::opt`]): the process's own, a test build's the test thread's map - so a test's `CLONE_MAIN` or
+    /// `CLONE_SESSIONS_DIR` reaches it and the host's never does (468 T88: a status probe's cwd-`/` session resolved this host's
+    /// coordinator tree through `/diagram`'s registry).
     #[must_use]
     pub fn from_input(input: &Value) -> Self {
-        Self::with_env(input, |k| std::env::var(k).ok())
+        Self::with_env(input, crate::env::opt)
     }
 
     /// The facts of `input` with the environment read through `env`.
