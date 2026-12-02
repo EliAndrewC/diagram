@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# test-builder-confine-hooks.sh - prove builder-confine-hooks still bites (feature 470 T06): a pool builder's Edit, Write or shell
+# write outside the tree the registry holds for its task is refused naming the tree; its tree, scratch, its handoff and report, the
+# main session and an agent with no marker pass. Red when the guard is deleted: every expect_block then exits 0.
+set -u
+HOOK="$(cd "$(dirname "$0")" && pwd)/builder-confine-hooks.sh"
+pass=0 fail=0
+W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+export GUARD_LOG_DIR="$W/log" HOME="$W/h"
+mkdir -p "$W/h"
+C="$W/c" T="$W/c-b1"
+git init -q "$C" && git -C "$C" -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q --allow-empty -m x
+git -C "$C" worktree add -q --detach "$T"
+C=$(cd "$C" && pwd -P) T=$(cd "$T" && pwd -P)
+printf '{"trees": [{"tree": "%s", "feature": "470", "tasks": ["T06"], "since": ""}]}\n' "$T" > "$C/.git/builder-pool.json"
+mkdir -p "$W/s/subagents"
+jq -nc --arg b "BUILDER-BRIEF 470 T06 KIND=build-half JOBS=1 TREE=$T
+STOP POINT (build half)" '{type:"user",message:{role:"user",content:$b}}' > "$W/s/subagents/agent-a1.jsonl"
+
+run() {  # run <agent or ""> <tool> <tool_input json>
+  OUT=$(jq -nc --arg a "$1" --arg t "$2" --argjson i "$3" --arg cwd "$C" --arg tp "$W/s.jsonl" \
+    '{hook_event_name:"PreToolUse",tool_name:$t,tool_input:$i,cwd:$cwd,transcript_path:$tp} + (if $a == "" then {} else {agent_id:$a,agent_type:"general-purpose"} end)' \
+    | "$HOOK" pretool 2>&1)
+  RC=$?
+}
+expect_block() {  # <agent> <tool> <input> <words>
+  run "$1" "$2" "$3"
+  if [ "$RC" -eq 2 ] && grep -qF -- "$4" <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected BLOCK naming '$4', got rc=$RC for: $2 $3"; fi
+}
+expect_allow() {
+  run "$1" "$2" "$3"
+  if [ "$RC" -eq 0 ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected ALLOW, got rc=$RC for: $2 $3 ($OUT)"; fi
+}
+w() { jq -nc --arg f "$1" '{file_path:$f,content:"x"}'; }
+b() { jq -nc --arg c "$1" '{command:$c}'; }
+
+# --- blocked: the session's clone, by the Write tool and the shell (a builder's cwd is reset there), and the git dir's other state
+expect_block a1 Write "$(w "$C/rust/x.rs")" "write $T/rust/x.rs"
+expect_block a1 Bash "$(b 'echo x > notes.txt')" "cd $T && <command>"
+expect_block a1 Write "$(w "$C/.git/builder-pool.json")" 'builder-confine'
+expect_block a1 Bash "$(b 'echo x > notes.txt  # BUILDER_CONFINE_OK')" 'with no reason'
+# --- allowed: its tree, /dev/null, its handoff and report, the escape, the main session, an agent with no marker
+expect_allow a1 Write "$(w "$T/rust/x.rs")"
+expect_allow a1 Bash "$(b "cd $T && echo x > notes.txt 2>/dev/null")"
+expect_allow a1 Write "$(w "$C/.git/l7r-handoffs/T06-build.md")"
+expect_allow a1 Write "$(w "$C/.git/l7r-reports/470-T06.md")"
+expect_allow a1 Bash "$(b 'echo x > notes.txt  # BUILDER_CONFINE_OK: a fixture for a suite')"
+expect_allow a1 Bash "$(b 'T=$(mktemp -d) && echo x > $T/f.sh; rm -rf $T')"
+expect_allow a1 Bash "$(b "make x MSG='it'\\''s; echo x > /zz/f' > /dev/null")"
+expect_allow "" Write "$(w "$C/rust/x.rs")"
+expect_allow a9 Write "$(w "$C/rust/x.rs")"
+
+printf '{}' | "$HOOK" pretool >/dev/null 2>&1
+[ $? -eq 0 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }
+
+echo "test-builder-confine-hooks: $pass passed, $fail failed"
+[ "$fail" -eq 0 ]

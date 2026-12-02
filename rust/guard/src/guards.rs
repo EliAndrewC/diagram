@@ -10,6 +10,8 @@ pub mod blocked_fetch_hooks;
 pub mod budget_change_hooks;
 // GUARD_EDIT_OK: feature 451 T334 - adding a guard, the builder brief's
 pub mod builder_brief_hooks;
+// GUARD_EDIT_OK: feature 470 T06 - adding a guard, the builder confinement
+pub mod builder_confine_hooks;
 // GUARD_EDIT_OK: feature 451 T285 - adding a guard, the builder pool's
 pub mod builder_pool_hooks;
 pub mod check_bundle_hooks;

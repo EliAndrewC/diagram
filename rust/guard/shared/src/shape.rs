@@ -137,15 +137,76 @@ pub fn quoted_spans(text: &str) -> Vec<(usize, usize)> {
 }
 
 /// Where the quoted string opening at `at` closes by `quoted_spans`' rule, `last` the text's last quote of its kind, after `at`: a
-/// backslash takes the character after it only where `last` still stands after the pair. Public for `tree::quoted`'s nesting scan
-/// (467 T12), which falls back to this reading where its own finds no close.
-#[must_use]
-pub fn flat_close(b: &[u8], at: usize, last: usize) -> usize {
+/// backslash takes the character after it only where `last` still stands after the pair.
+fn flat_close(b: &[u8], at: usize, last: usize) -> usize {
     let (q, mut p) = (b[at], at + 1);
     while b[p] != q {
         p += if b[p] == b'\\' && p + 2 <= last { 2 } else { 1 };
     }
     p
+}
+
+/// Where a string whose backslash escapes the byte after it, read from `from`, closes at `quote`; None where nothing closes it.
+/// Public for `tree::quoted`'s nesting scan (470 T06), whose fallback reading is the shell's.
+#[must_use]
+pub fn escaped_close(b: &[u8], from: usize, quote: u8) -> Option<usize> {
+    let mut p = from;
+    loop {
+        match b.get(p) {
+            None => return None,
+            Some(&c) if c == quote => return Some(p),
+            Some(b'\\') if p + 1 < b.len() => p += 2,
+            Some(b'\\') => return None,
+            Some(_) => p += 1,
+        }
+    }
+}
+
+/// Every quoted string of a shell command, as the shell reads its quotes (470 T06): outside quotes a backslash escapes the
+/// character after it, so `\'` and `\"` open nothing; a single-quoted string closes at the next single quote, a backslash in it a
+/// character like any other; in a double-quoted string, and an ANSI-C `$'...'` one, a backslash escapes the character after it; a
+/// quote nothing closes opens nothing, the reading going on from its next character. Each its opening and its closing quote's byte;
+/// it equals the pattern `(?s)\\.|\$'(?:\\.|[^'\\])*'|'[^']*'|"(?:\\.|[^"\\])*"` read leftmost-first, each quoted match a span
+/// (`tree/tests/quotes.rs`). `quoted_spans`' reading made `'it'\''s'` - the shell's one way to put a quote in a single-quoted word -
+/// a pair of the escaped quote and the reopening one, the rest of the word walked as code: 470 T06's replay of 2026-12-01's builders
+/// found a hand-in's message refused as a write. Each quote's closer is found by one forward search, so an unclosed quote costs one
+/// pass of what follows it.
+#[must_use]
+pub fn shell_quoted_spans(text: &str) -> Vec<(usize, usize)> {
+    let b = text.as_bytes();
+    let (mut spans, mut at) = (Vec::new(), 0);
+    while at < b.len() {
+        let close = match b[at] {
+            b'\\' if at + 1 < b.len() => {
+                // the escaped character is one char, of one to four bytes
+                at += 1 + text[at + 1..].chars().next().map_or(1, char::len_utf8);
+                continue;
+            }
+            // an ANSI-C string, `$'...'`, where a backslash escapes as in double quotes (`$'it\'s'`)
+            b'$' if b.get(at + 1) == Some(&b'\'') => match escaped_close(b, at + 2, b'\'') {
+                Some(p) => {
+                    spans.push((at + 1, p));
+                    at = p + 1;
+                    continue;
+                }
+                None => None,
+            },
+            b'\'' => b[at + 1..]
+                .iter()
+                .position(|&c| c == b'\'')
+                .map(|k| at + 1 + k),
+            b'"' => escaped_close(b, at + 1, b'"'),
+            _ => None,
+        };
+        match close {
+            Some(p) => {
+                spans.push((at, p));
+                at = p + 1;
+            }
+            None => at += 1,
+        }
+    }
+    spans
 }
 
 /// Every triple-quoted string of `text` - a Python program's own words rather than its code - in order, as the pattern

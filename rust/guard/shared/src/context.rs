@@ -3,7 +3,7 @@
 //! gate's crates read, builds without the context-cap guard).
 
 use std::fs::File;
-use std::io::{Read as _, Seek as _, SeekFrom};
+use std::io::{BufRead as _, BufReader, Read as _, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
@@ -21,6 +21,29 @@ pub const CAP_TOKENS: u64 = 300_000;
 
 /// The bytes read a step, backwards.
 const CHUNK: u64 = 64 << 10;
+
+/// The brief of the builder whose own transcript is `own`: its first row's text, the prompt it was dispatched with; empty where it
+/// will not read (451 T237's reader, moved here from `context_cap_hooks/split.rs` by 470 T06: the confinement guard reads the
+/// brief's marker for the builder's task and tree).
+#[must_use]
+pub fn brief(own: &Path) -> String {
+    let Ok(file) = File::open(own) else {
+        return String::new();
+    };
+    let mut first = String::new();
+    let _ = BufReader::new(file).read_line(&mut first);
+    let row: Value = serde_json::from_str(&first).unwrap_or(Value::Null);
+    let content = &row["message"]["content"];
+    content
+        .as_str()
+        .or_else(|| {
+            content
+                .as_array()
+                .and_then(|bs| bs.iter().find_map(|b| b["text"].as_str()))
+        })
+        .unwrap_or_default()
+        .to_owned()
+}
 
 /// The subagent's own transcript, derived from the session's (D9; R2).
 #[must_use]

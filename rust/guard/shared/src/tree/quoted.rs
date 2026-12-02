@@ -44,39 +44,55 @@ fn stood_for(c: char) -> Option<char> {
 }
 
 /// Every quoted string of `cmd`, each its opening and its closing quote's byte, as bash reads them (467 T12): shape's flat
-/// `quoted_spans`, but a double-quoted string that holds a `$(...)` or backquotes closes where bash closes it, the quotes inside
-/// the substitution opening strings of their own - `"$(dirname "$F")"` is one string, which the flat scan read as `"$(dirname "`,
-/// `$F` and `")"`, every later string of the command then read across it. Where the nesting reading finds no close (bash refuses
-/// such a command: an unclosed `$(` or quote), or the string holds no substitution, the flat reading stands, so a text with no `$(`
-/// or backquote inside double quotes reads exactly as before (`tests/quotes.rs` holds the two equal on every text of 6 pieces).
-/// Its work is bounded: at most `4 x len + 1024` steps over the whole text and 32 levels of nesting, past which the flat reading
-/// stands (a text of `"$(` repeated would otherwise rescan its rest from every quote).
+/// `shell_quoted_spans`, but a double-quoted string that holds a `$(...)` or backquotes closes where bash closes it, the quotes
+/// inside the substitution opening strings of their own - `"$(dirname "$F")"` is one string, which the flat scan read as
+/// `"$(dirname "`, `$F` and `")"`, every later string of the command then read across it. Where the nesting reading finds no close
+/// (bash refuses such a command: an unclosed `$(` or quote), or the string holds no substitution, the flat reading stands, so a text
+/// with no `$(` or backquote inside double quotes reads as the flat scan does (`tests/quotes.rs` holds the two equal on every text
+/// of 6 pieces). Its work is bounded: at most `4 x len + 1024` steps over the whole text and 32 levels of nesting, past which the
+/// flat reading stands (a text of `"$(` repeated would otherwise rescan its rest from every quote).
+///
+/// The flat reading outside a substitution is the shell's since 470 T06 (`shape::shell_quoted_spans`): a backslash escapes the
+/// character after it, so `\'` opens nothing; a single-quoted string closes at its next quote, a backslash in it a character; an
+/// ANSI-C `$'...'` string's backslash escapes. 467 T12 kept `quoted_spans`' pattern reading there, which made `'it'\''s'` - the
+/// shell's one way to put a quote in a single-quoted word - a pair of the escaped quote and the reopening one, the rest of the word
+/// walked as code: 470 T06's replay of 2026-12-01's builders found a hand-in's message refused as a write of `/x}/f`.
 pub(super) fn nested_spans(cmd: &str) -> Vec<(usize, usize)> {
+    use crate::shape::escaped_close;
     let b = cmd.as_bytes();
-    let last = |q: u8| b.iter().rposition(|&c| c == q);
-    let (double, single) = (last(b'"'), last(b'\''));
     let mut scan = Nest {
         b,
         left: 4 * b.len() + 1024,
     };
     let (mut spans, mut at) = (Vec::new(), 0);
     while at < b.len() {
-        let closer = match b[at] {
-            b'"' => double,
-            b'\'' => single,
+        let span = match b[at] {
+            b'\\' if at + 1 < b.len() => {
+                // the escaped character is one char, of one to four bytes
+                at += 1 + cmd[at + 1..].chars().next().map_or(1, char::len_utf8);
+                continue;
+            }
+            b'$' if b.get(at + 1) == Some(&b'\'') => {
+                escaped_close(b, at + 2, b'\'').map(|p| (at + 1, p))
+            }
+            b'\'' => b[at + 1..]
+                .iter()
+                .position(|&c| c == b'\'')
+                .map(|k| (at, at + 1 + k)),
+            b'"' => scan
+                .double(at + 1, 32)
+                .and_then(|(close, nests)| nests.then_some(close))
+                .or_else(|| escaped_close(b, at + 1, b'"'))
+                .map(|p| (at, p)),
             _ => None,
         };
-        let Some(last) = closer.filter(|&l| l > at) else {
-            at += 1;
-            continue;
-        };
-        let nested = (b[at] == b'"')
-            .then(|| scan.double(at + 1, 32))
-            .flatten()
-            .and_then(|(close, nests)| nests.then_some(close));
-        let close = nested.unwrap_or_else(|| crate::shape::flat_close(b, at, last));
-        spans.push((at, close));
-        at = close + 1;
+        match span {
+            Some((open, close)) => {
+                spans.push((open, close));
+                at = close + 1;
+            }
+            None => at += 1,
+        }
     }
     spans
 }

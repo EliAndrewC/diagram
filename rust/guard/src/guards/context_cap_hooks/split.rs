@@ -14,8 +14,6 @@
 //! or more runs through `check-wave`, whose units no Agent hook sees). Its escape: `SPLIT_OK="<reason>"` in the prompt (the Workflow's
 //! input), recorded.
 
-use std::fs::File;
-use std::io::{BufRead as _, BufReader};
 use std::path::Path;
 
 use serde_json::Value;
@@ -85,25 +83,10 @@ pub(super) fn code_builder(own: &Path) -> bool {
     is_code(&brief(own))
 }
 
-/// The brief of the builder whose own transcript is `own`: its first row's text, the prompt it was dispatched with; empty where it
-/// will not read. The cap's exit reads the handoff files it names from it too (451 T352, [`super::named`]).
+/// The brief of the builder whose own transcript is `own` (`shared::context::brief`, moved there by 470 T06 so the confinement guard
+/// reads it too). The cap's exit reads the handoff files it names from it too (451 T352, [`super::named`]).
 pub(super) fn brief(own: &Path) -> String {
-    let Ok(file) = File::open(own) else {
-        return String::new();
-    };
-    let mut first = String::new();
-    let _ = BufReader::new(file).read_line(&mut first);
-    let row: Value = serde_json::from_str(&first).unwrap_or(Value::Null);
-    let content = &row["message"]["content"];
-    content
-        .as_str()
-        .or_else(|| {
-            content
-                .as_array()
-                .and_then(|bs| bs.iter().find_map(|b| b["text"].as_str()))
-        })
-        .unwrap_or_default()
-        .to_owned()
+    crate::shared::context::brief(own)
 }
 
 /// Whether `brief` is a code builder's: a line opening `STOP POINT`, and no claims round's.

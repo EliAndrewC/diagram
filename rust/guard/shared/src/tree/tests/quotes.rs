@@ -39,10 +39,20 @@ fn by_the_pattern(pattern: &fancy_regex::Regex, cmd: &str) -> (String, Vec<(char
     let mut programs = Vec::new();
     let text = pattern
         .replace_all(cmd, |c: &fancy_regex::Captures| {
-            let body = c.get(2).map_or("", |m| m.as_str());
-            let quote = c.get(1).map_or("", |m| m.as_str());
-            let at = c.get(0).map_or(0, |m| m.start());
-            if PYTHON_C_BEFORE.is_match(&cmd[..at]) {
+            let whole = c.get(0).map_or("", |m| m.as_str());
+            let Some(q) = [1, 3, 5].iter().find_map(|&k| c.get(k)) else {
+                // an escaped character outside quotes, kept as written
+                return whole.to_owned();
+            };
+            let body = [2, 4, 6]
+                .iter()
+                .find_map(|&k| c.get(k))
+                .map_or("", |m| m.as_str());
+            let quote = q.as_str();
+            let at = q.start();
+            // an ANSI-C string's `$` stays where it stood
+            let dollar = &cmd[c.get(0).map_or(at, |m| m.start())..at];
+            let read = if PYTHON_C_BEFORE.is_match(&cmd[..at]) {
                 programs.push((quote.chars().next().unwrap_or('"'), body.to_owned()));
                 format!("__py_c_{}__", programs.len() - 1)
             } else if body.is_empty() {
@@ -51,7 +61,8 @@ fn by_the_pattern(pattern: &fancy_regex::Regex, cmd: &str) -> (String, Vec<(char
                 body.to_owned()
             } else {
                 held(quote.chars().next().unwrap_or('"'), body, &mut programs)
-            }
+            };
+            format!("{dollar}{read}")
         })
         .into_owned();
     (text, programs)
@@ -59,11 +70,14 @@ fn by_the_pattern(pattern: &fancy_regex::Regex, cmd: &str) -> (String, Vec<(char
 
 /// The scan's reading is the pattern's on every text of up to 6 pieces over a double and a single quote, a backslash, a letter, a
 /// newline (a body that is no plain word), a character of two bytes and a `python3 -c ` (a program carried out), and on the empty
-/// text: the text it leaves and the programs it carries out.
+/// text: the text it leaves and the programs it carries out. The pattern is the shell's since 470 T06: an escaped character outside
+/// quotes, an ANSI-C `$'...'` string, a single-quoted string, a double-quoted one (`shape::shell_quoted_spans`).
 #[test]
 fn the_scan_reads_each_quoted_string_as_the_pattern_read_it() {
-    let pattern = crate::regex::build(r#"(?s)(["'])((?:\\.|(?!\1).)*)\1"#).unwrap();
-    let pieces = ["\"", "'", "\\", "a", "\n", "é", "python3 -c "];
+    let pattern =
+        crate::regex::build(r#"(?s)\\.|\$(')((?:\\.|[^'\\])*)'|(')([^']*)'|(")((?:\\.|[^"\\])*)""#)
+            .unwrap();
+    let pieces = ["\"", "'", "\\", "a", "\n", "é", "$", "python3 -c "];
     let mut texts = vec![String::new()];
     let mut longest = vec![String::new()];
     for _ in 0..6 {
@@ -515,4 +529,23 @@ fn a_case_patterns_paren_inside_a_substitution_closes_nothing() {
         "{} of 8 read wrong: {wrong:#?}",
         wrong.len()
     );
+}
+
+/// 470 T06's replay (2026-12-01's builders): `'it'\''s'` - a single quote closed, an escaped quote, a quote reopened, the shell's one
+/// way to put a quote in a single-quoted word - was read as the pattern read it, the escaped quote opening a pair with the reopening
+/// one, so the rest of the word was walked as code: a hand-in's `MSG='... name'\''s ... echo x > ${D:-<mirror>/x}/f ...'` a write of
+/// `/x}/f`. Outside quotes a backslash escapes the character after it, and inside single quotes it is a character like any other.
+#[test]
+fn an_escaped_quote_outside_quotes_opens_nothing_and_a_single_quoted_backslash_escapes_nothing() {
+    let w = |cmd: &str| crate::tree::written::written(cmd, "/w", "/home/u");
+    assert_eq!(
+        w("make x MSG='it'\\''s; echo x > /zz/f' > /w/log"),
+        ["/w", "/w/log"]
+    );
+    assert_eq!(w("echo 'a'\\''b > /zz/f'"), Vec::<String>::new());
+    assert_eq!(w("echo \\'x > /w/f"), ["/w/f"]);
+    assert_eq!(w("echo 'C:\\' > /w/f"), ["/w/f"]);
+    assert_eq!(w("echo \"a\\\" > /zz/f\" > /w/f"), ["/w/f"]);
+    // an ANSI-C string's backslash escapes its quote: `$'it\'s > /zz/f'` is one word
+    assert_eq!(w("M=$'it\\'s > /zz/f' && echo x > /w/f"), ["/w/f"]);
 }

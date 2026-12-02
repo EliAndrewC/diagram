@@ -87,7 +87,7 @@ so two tasks noting different entries edit different lines; add an entry as its 
 |  | `agent_model_hooks` (T041) - an ad-hoc agent states its model: `sonnet` or `haiku` named to read, none and a `SESSION_MODEL:` prompt line (the session's model) to judge or build (451 T216), the line only on a type measured to inherit, |
 |  | `INHERITS` (451 T217); |
 |  | `builder_brief_hooks` (451 T334) - a builder's dispatch (an ad-hoc agent whose prompt names a pool tree, or holds a `STOP POINT` line, 451 T353) carries the `BUILDER-BRIEF` line `make builder-brief` prints, its tree the pool's for its task (`shared::builder_brief`, the marker's one format, which the gate's `builder-brief` writes), `BUILDER_BRIEF_OK` on a prompt line escapes; |
-|  | `wakeup_hooks` (T038) - a timed wakeup cannot outlive its purpose; |
+|  | `builder_confine_hooks` (470 T06) - a pool builder (its brief's marker) writes only in the tree the registry holds for its task, scratch and its handoff and report, `BUILDER_CONFINE_OK` escapes (a brief line for the Edit and Write tools); `wakeup_hooks` (T038) - a timed wakeup cannot outlive its purpose; |
 |  | `agent_prefix_hooks` (T042) - a prompt repeats no large block, a wave goes through check-wave; |
 |  | `workflow_hooks` (T040) - a Workflow is held to the guards its agents would meet, an ad-hoc `agent()` call to the model rule and, its prompt a literal, to `builder_brief_hooks`' verdict (451 T360); |
 |  | `source_block_hooks` (T037) - the GM's own writing is not editable; |

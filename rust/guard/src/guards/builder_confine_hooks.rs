@@ -1,0 +1,252 @@
+//! `builder-confine-hooks` (feature 470 T06, part 3 of 451 T302; the GM 2026-11-26, confirming "Every session does indeed have its own
+//! clone"): A BUILDER WRITES ONLY IN ITS OWN TREE. WHY: a builder's shell is reset to the session's clone between calls, so a relative
+//! write, or an absolute one copied from the session's paths, lands in the clone, where the landing then finds it uncommitted and
+//! nobody's - on 2026-11-26, of the eleven landings after builders moved to worktrees, the one that took the dirty-clone path was the
+//! mistaken T270 landing, whose "uncommitted, nobody's" work was the task's own code.
+//!
+//! WHO IS CONFINED: a subagent (a payload with `agent_id`) whose brief - the first row of its own transcript, `shared::context::brief`
+//! - holds the `BUILDER-BRIEF` marker `make builder-brief` prints (`shared::builder_brief::parse`). Its tree is the one the pool's
+//! registry (`shared::builder_pool`, the common git directory of the marker's tree) holds for the marker's feature and any of its
+//! tasks - never the marker's word alone: a tree released at the hand-in and handed to another task is no longer this builder's. The
+//! main session, a defined agent and an ad-hoc agent with no marker pass before anything else is read; a brief that will not read, a
+//! marker whose tree resolves no git directory and a clone with no registry pass (a guard that cannot see the pool does not guess it).
+//!
+//! WHAT IS REFUSED: its Edit, Write or `NotebookEdit` of a file, or a Bash command's write (`shared::tree::written`, the coordinator
+//! guard's reader: a redirect, `sed -i`, `tee`, `cp`, `mv`, a git write's files, a Python literal), outside the places it may write:
+//! its tree; Claude's scratch (`/tmp/claude-<uid>/...`, the scratchpad); `/tmp/l7r-check`; `/dev` (`/dev/null`); and in the common
+//! git directory, its handoff and report directories (`l7r-handoffs/`, `l7r-reports/`, which its brief names). The rest of the
+//! common git directory's tooling state is written by the tooling's own commands (`make task-add`, `make builder-done`), whose writes
+//! a make recipe makes and no word of the command names, so they pass unseen. The refusal names the tree and, where the file lies in
+//! another tree (the session's clone, another pool tree), the same path in the builder's own.
+//!
+//! The escapes, each recorded (`make guard-log GUARD=builder-confine`): `BUILDER_CONFINE_OK="<reason>"` in a Bash command; and for
+//! the Edit and Write tools, which carry no command, a line of the BRIEF opening `BUILDER_CONFINE_OK: <reason>` - the dispatching
+//! session's grant, since only it can say a builder's job lies outside its tree.
+// GUARD_EDIT_OK: feature 470 T06 - adding a guard, the builder confinement
+
+use std::path::{Path, PathBuf};
+
+use serde_json::Value;
+
+use crate::protocol::{Answer, Event, Guard};
+use crate::shared::builder_brief;
+use crate::shared::builder_pool;
+use crate::shared::context::{brief, own_transcript};
+use crate::shared::escape::{enough, escape_or_refuse, Escape};
+use crate::shared::layout;
+use crate::shared::log;
+use crate::shared::session::Session;
+use crate::shared::state::field;
+use crate::shared::tree::realpath;
+use crate::shared::tree::written::written;
+
+/// The guard.
+pub const GUARD: Guard = Guard {
+    name: "builder-confine-hooks",
+    events: &["PreToolUse"],
+    matcher: "Bash|Edit|Write|NotebookEdit",
+    decide,
+};
+
+/// The escape's token, in a Bash command or opening a line of the brief.
+pub(crate) const TOKEN: &str = "BUILDER_CONFINE_OK";
+
+/// The places outside its tree any builder may write, by prefix: Claude's own scratch root (the scratchpad lies under it), the
+/// check scratch the tooling names, and the devices.
+const OPEN: [&str; 3] = ["/tmp/claude-", "/tmp/l7r-check", "/dev/"];
+
+fn decide(event: &Event, session: &Session) -> Vec<Answer> {
+    let home = crate::shared::env::opt("HOME").unwrap_or_default();
+    let open: Vec<String> = OPEN.iter().map(|p| (*p).to_owned()).collect();
+    judge(event, session, &open, &home)
+}
+
+/// The common git directory's state a builder writes by hand: its handoff and its report (the brief names both).
+const STATE_DIRS: [&str; 2] = ["l7r-handoffs", "l7r-reports"];
+
+/// A confined builder: its marker, the tree the registry holds for its task (None once released), the common git directory and
+/// the session's grant from its brief.
+struct Builder {
+    feature: String,
+    task: String,
+    tree: Option<PathBuf>,
+    common: PathBuf,
+    granted: Option<String>,
+}
+
+/// The builder behind `input`, or None where the call is no pool builder's or its pool cannot be read.
+fn builder(input: &Value) -> Option<Builder> {
+    let agent = field(input, "agent_id");
+    if agent.is_empty() {
+        return None;
+    }
+    let own = own_transcript(field(input, "transcript_path"), agent)?;
+    let text = brief(&own);
+    let marker = builder_brief::parse(&text)?;
+    let common = layout::common_dir(&marker.tree)?;
+    let pool = builder_pool::read_all(&common);
+    if pool.is_empty() {
+        return None;
+    }
+    let tasks: Vec<&str> = marker.task.split(',').collect();
+    let tree = pool
+        .iter()
+        .find(|t| {
+            t.feature == marker.feature && t.tasks.iter().any(|k| tasks.contains(&k.as_str()))
+        })
+        .map(|t| realpath(&t.tree));
+    let granted = text
+        .lines()
+        .find_map(|l| l.trim_start().strip_prefix(TOKEN)?.strip_prefix(':'))
+        .map(|r| r.trim().to_owned())
+        .filter(|r| enough(r));
+    Some(Builder {
+        feature: marker.feature,
+        task: marker.task,
+        tree,
+        common: realpath(&common),
+        granted,
+    })
+}
+
+impl Builder {
+    /// Whether the builder may write `path` (absolute).
+    fn may(&self, path: &str, open: &[String]) -> bool {
+        let real = realpath(Path::new(path));
+        let shown = real.to_string_lossy();
+        self.tree.as_ref().is_some_and(|t| real.starts_with(t))
+            || open
+                .iter()
+                .any(|p| path.starts_with(p.as_str()) || shown.starts_with(p.as_str()))
+            || STATE_DIRS
+                .iter()
+                .any(|d| real.starts_with(self.common.join(d)))
+            || fresh_mktemp(&real)
+    }
+
+    /// The same file in its own tree, where `path` lies in another git tree (the session's clone, another pool tree).
+    fn in_own(&self, path: &str) -> Option<PathBuf> {
+        let tree = self.tree.as_ref()?;
+        let real = realpath(Path::new(path));
+        let top = real.ancestors().skip(1).find(|a| a.join(".git").exists())?;
+        let rel = real.strip_prefix(top).ok()?;
+        // the clone's git directory has no counterpart in a linked tree, whose `.git` is a file: the scratchpad is its place
+        if rel.starts_with(".git") {
+            return None;
+        }
+        Some(tree.join(rel))
+    }
+
+    /// The refusal of the writes `outside`.
+    fn refusal(&self, outside: &[String], shell: bool) -> String {
+        let who = format!("{} {}", self.feature, self.task);
+        let mut text = match &self.tree {
+            Some(t) => format!(
+                "BLOCKED (builder-confine): {who}'s builder writes only in its tree, {}, the scratchpad and its handoff and report directories. Outside it:\n",
+                t.display()
+            ),
+            None => format!(
+                "BLOCKED (builder-confine): no pool tree is held for {who} (released at its hand-in?), so its builder writes only the scratchpad and its handoff and report directories. Outside them:\n"
+            ),
+        };
+        for p in outside {
+            text.push_str(&format!("  {p}"));
+            if let Some(own) = self.in_own(p) {
+                text.push_str(&format!("  -> write {}", own.display()));
+            }
+            text.push('\n');
+        }
+        if let (true, Some(t)) = (shell, &self.tree) {
+            text.push_str(&format!(
+                "A builder's shell is reset to the session's clone each call: run `cd {} && <command>` in the same command.\n",
+                t.display()
+            ));
+        }
+        text.push_str(&format!(
+            "Only where the job truly lies outside: {TOKEN}=\"<reason>\" in the command, or the dispatching session's brief line `{TOKEN}: <reason>` for the Edit and Write tools."
+        ));
+        text
+    }
+}
+
+/// Whether `real` lies in a place `mktemp` makes fresh - the walk places `$(mktemp -d)` at its template, `tmp.XXXXXXXXXX` or the
+/// command's own, mktemp's at least three trailing `X`s kept - with no git tree above it: a fixture's directory no tree holds. The
+/// replay of 2026-12-01's 260 builders (470 T06's closing half) found two of its six refusals were such fixtures; one made inside a
+/// tree (`mktemp -d -p <clone>`) dirties that tree and stays refused.
+fn fresh_mktemp(real: &Path) -> bool {
+    real.ancestors()
+        .find(|a| {
+            a.file_name()
+                .is_some_and(|n| n.to_string_lossy().ends_with("XXX"))
+        })
+        .and_then(Path::parent)
+        .is_some_and(|above| !above.ancestors().any(|a| a.join(".git").exists()))
+}
+
+/// The verdict on `event`, the places outside a builder's tree it may write given by prefix in `open` (the tests' seam: a fixture
+/// lies under `TMPDIR`, which may itself lie in Claude's scratch).
+pub(crate) fn judge(event: &Event, session: &Session, open: &[String], home: &str) -> Vec<Answer> {
+    let null = Value::Null;
+    let input = event.input.get("tool_input").unwrap_or(&null);
+    let shell = event.tool() == "Bash";
+    let cmd = field(input, "command");
+    let file = Some(field(input, "file_path"))
+        .filter(|p| !p.is_empty())
+        .unwrap_or(field(input, "notebook_path"));
+    // the cheap screen: no subagent, or nothing written, reads no file
+    if field(&event.input, "agent_id").is_empty()
+        || (shell && cmd.is_empty())
+        || (!shell && !file.starts_with('/'))
+    {
+        return Vec::new();
+    }
+    let Some(b) = builder(&event.input) else {
+        return Vec::new();
+    };
+    let record = |what: &str, detail: &str, rule: &str| {
+        let detail: String = detail.chars().take(400).collect();
+        log::fire(
+            "builder-confine",
+            what,
+            &detail,
+            rule,
+            &event.input,
+            session,
+        );
+    };
+    let paths: Vec<String> = if shell {
+        written(cmd, field(&event.input, "cwd"), home)
+    } else {
+        vec![file.to_owned()]
+    };
+    let outside: Vec<String> = paths.into_iter().filter(|p| !b.may(p, open)).collect();
+    if outside.is_empty() {
+        return Vec::new();
+    }
+    if shell {
+        match escape_or_refuse(cmd, TOKEN) {
+            Escape::Escaped(why) => {
+                record("escaped", &why, "builder-confine-ok");
+                return Vec::new();
+            }
+            Escape::Refused(text) => {
+                record("blocked", cmd, "BUILDER_CONFINE_OK-no-reason");
+                return vec![Answer::Refuse(text)];
+            }
+            Escape::None => {}
+        }
+    }
+    if let Some(why) = &b.granted {
+        record(
+            "escaped",
+            &format!("{}: {why}", outside.join(" ")),
+            "brief-grant",
+        );
+        return Vec::new();
+    }
+    record("blocked", &outside.join(" "), "outside-tree");
+    vec![Answer::Refuse(b.refusal(&outside, shell))]
+}
+
+#[cfg(test)]
+mod tests;
