@@ -151,7 +151,8 @@ scratch world first (step 6) and on the live layout second (steps 7, 8, 12, 13),
   name in every tree; (e) D5 - "No feature branches" (the GM 2026-07-27) stands for a session; only the pool's handout makes a task
   branch; (f) D7 - the cutover waits for the old pool's trees to be free, US3's "or the move waits for it", and its restore for
   the new trees, the one pause in its two places (Summary); (g) D8 - a clone other than the coordinator's is parked only when its
-  work is found elsewhere, else the GM is told; the pages clone's role moves to a worktree; (h) The sizing - `tasks.md` rolling,
+  work is found elsewhere, else the GM is told, `diagram-research` an exception to that rule (the session's route, Q1), named
+  in D8 for spec-fidelity to rule on; the pages clone's role moves to a worktree; (h) The sizing - `tasks.md` rolling,
   each step's tasks written when its precondition stands, the session's own measure of the tasks open at once, NOT an answer to
   his "too many tasks for a single feature" (2026-12-01, said of 466's tasks), which is put to him as Q2; the cap of about 30 a
   GUESS. None drops a requirement. D9 settles nothing: the priority he gave 463 against the scheduler's class lines is his (Q3).
@@ -282,7 +283,8 @@ whose work all is is parked with the session clone (step 12); one that holds wor
 1's record and left standing until he rules - parked, never deleted, by this feature. For `diagram-research`, whose 30
 non-merge commits step 1 found nowhere else, the question drafted for him was cut by the escalation check of 2026-12-01 as not
 his, and the session's route stands in its place: those commits pushed to a ref of `origin`, then the clone parked by this
-rule (Open questions, Q1).
+rule (Open questions, Q1). That route is an exception to this section's "named to the GM in step 1's record and left standing
+until he rules", for spec-fidelity to rule on: the escalation check's cut, not the GM's words, takes this clone's case from him.
 
 The pages clone is not kept as a clone (FR-002's "no clone at all", SC-002): its role, the page sessions' workspace
 (`scripts/pages/page-session.sh` runs them in the tree it is started from), moves to a worktree, `/diagram/.worktrees/pages`
@@ -652,13 +654,17 @@ built from `develop` within minutes (464 T62).
   (migration.md, The other clones; observed 2026-12-01, method: `git rev-list --count` and `git cherry` in that clone).
   SC-002's "no session clone exists" is met only once that clone is gone, and D8 parks it only when its work is found
   elsewhere. Drafted as a question for the GM (what becomes of those commits, and so of that clone), it was cut by the
-  escalation check of 2026-12-01 as not his: the record is silent on where such work is kept, and a choice the record is
-  silent on between two ways to build it is the session's, which takes a knob or the algorithmically easier route and says
-  which (the escalation check's rule 5, on the GM's words of 2026-10-25: *"if our research findings do not indicate that
-  things were any particular way, then we can either make it a tunable knob, or we can just do whatever is algorithmically
-  easier"*, `specs/417-all-seeds-pass/request.md`). **The session's route, the algorithmically easier one**: keep the 34
-  commits on a named ref, `archive/diagram-research` at `6514ef010a`, pushed to `origin` before that clone is parked (task
-  T37, in step 12, waiting on T035), so that its work is reachable from `origin` and D8 parks it with the session clone. Its
+  escalation check of 2026-12-01 as not his, and the session told him so (463 T79; migration.md, The other clones): the
+  record is silent on where such work is kept, and a choice the record is silent on between two ways to build it is the
+  session's, which takes a knob or the algorithmically easier route and says which (the escalation check's rule 5, "Is the
+  record silent on a choice between two ways to build it?", `.claude/agents/escalation-check.md`, on the GM's words of
+  2026-10-25: *"if our research findings do not indicate that things were any particular way, then we can either make it a
+  tunable knob, or we can just do whatever is algorithmically easier"*, `specs/417-all-seeds-pass/request.md`). Its source
+  is not the GM's words on 463: `request.md`'s "The GM's request (2026-12-01)" is silent on Q1, and the route rests on the
+  escalation check's cut alone. **The session's route, the algorithmically easier one**: keep the 34 commits on a named
+  ref, `archive/diagram-research` at `6514ef010a`, pushed to `origin` before that clone is parked (task T37, in step 12,
+  held by its queue line, `waits=T035`, until step 12's tasks are written), so that its work is reachable from `origin` and
+  D8 parks it with the session clone. Its
   cost: one more branch on `origin`, carrying 97 files' changes no tree checks out. Priced against it: parking the clone
   unpushed loses the 30 commits with it; carrying them onto `main` is an engine-code landing (25 files of `l7r/diagram`)
   through the gate, a feature of its own, which the push leaves open to a later choice. It blocks no step and waits on no

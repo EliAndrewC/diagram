@@ -54,3 +54,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T69 recalibrate the memory handout line on samples taken after 470 T48 (the workspace coverage build held to both wide slots): the line (REFUSE_FRAC 0.6 less the runners' reserve, about 4.2 GiB idle) was set by 470 T40/T41 on samples that held T48's bursts, and now refuses a third builder at 4.76 GiB while the post-T48 window's highest sample is 7.10 GiB (2026-12-02 10:45-13:51Z, 0 of 1041 samples at 8 GiB, no memguard kill) - measure the post-T48 peaks per builder count and set REFUSE_FRAC (a GUESS knob) to the largest that keeps them under memguard's 9.3 GB, with the decision entry
       research: rendering
+- [ ] T70 [bugfix] builder-next names an integrate repair (kind integrate, feature empty, batch main-<sha>) as 'make builder-brief T=r152 F=main KIND=fix REPAIR=r152', which builder-brief refuses ('no specs/main-*'); print a brief command builder-brief accepts for an integrate repair, or name the next pick past it, with a test on r152's repair line of 2026-12-02
+      research: rendering
