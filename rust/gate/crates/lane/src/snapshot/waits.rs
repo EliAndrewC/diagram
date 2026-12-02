@@ -1,0 +1,176 @@
+//! A HAND-IN WAITS FOR ITS DEPENDENCY'S REPAIR (feature 470 T36): a hand-in's `done` line names the commits its tree's base held
+//! that `origin/main` lacked (`built_on`, written by `make builder-done`); where one of them, X, has been ejected from `staging`
+//! by a revert this snapshot holds, the base did not hold that revert too, and no later hand-in of X's tasks (its repair, or work
+//! that supersedes it) is on `staging` up to the snapshot's tip, the dependent WAITS: the tier's snapshot is cut short of it - and
+//! short of X and of X's revert where the chain holds them, since a prefix through X holds X's red and one through the revert
+//! lacks what the dependent was built on - so `develop` moves only to the commit before. Once the repair reaches `staging` (or
+//! `make repair-moot` answers X's repair) the wait lifts and the whole chain runs as before. One `waits` line a dependent and
+//! dependency, written once.
+//!
+//! WHY: r133 - 468 T62 (987ad24ce3) was built on a tree whose base held 468 T58 (14923e0a7f); check-631 ejected T58 at 06:11Z, T62
+//! was handed in onto the revert at 06:17Z, and check-633 ran T62 without T58 and ejected it (6e4421c8fc), while T58's repair
+//! (cace09658c) reached `staging` later. 470 T34 starts a tree at `staging`'s tip only for a dependency its task line names; T62's
+//! named none. The base's commits are recorded at the hand-in because the base ref (`refs/l7r/base/<f>-<t>`) goes at the release.
+//!
+//! A DECISION of T36 (the record silent): the dependent is HELD, never ejected with its dependency - its work stays on `staging`
+//! and needs no builder; the cost is that `develop` waits on the repair for every hand-in after the cut too.
+
+use std::path::Path;
+
+use l7r_gate_land::land::branches::STAGING;
+use l7r_shared::lane_log::{ejected, mooted, names, HandIn};
+use serde_json::{json, Value};
+
+use super::{chain, line};
+use crate::log;
+
+/// The tier's line of a dependent held short of the snapshot.
+pub const EVENT: &str = "waits";
+
+/// A dependent that waits: its commit, the dependency, that dependency's revert and repair, and the chain index the cut stands at.
+#[derive(Debug)]
+struct Wait {
+    change: String,
+    on: String,
+    revert: String,
+    repair: String,
+    cut: usize,
+}
+
+fn holds(tree: &Path, sha: &str, tip: &str) -> bool {
+    crate::lane::git(tree, &["merge-base", "--is-ancestor", sha, tip]).is_some()
+}
+
+/// The revert on `staging` of `x` (as the reverted change or one reverted with it): the last `revert` line naming it, its `to`.
+fn revert_of(lane: &[Value], x: &str) -> Option<String> {
+    let named = |l: &Value| {
+        l["reverted"].as_str().is_some_and(|c| names(x, c))
+            || l["with"]
+                .as_array()
+                .is_some_and(|w| w.iter().filter_map(Value::as_str).any(|c| names(x, c)))
+    };
+    lane.iter()
+        .rev()
+        .find(|l| l["event"] == "revert" && l["branch"] == STAGING && named(l))
+        .and_then(|l| l["to"].as_str().map(str::to_owned))
+}
+
+/// The repair the last `eject` line naming `x` filed it under (empty where none names one).
+fn repair_of(lane: &[Value], x: &str) -> String {
+    lane.iter()
+        .rev()
+        .find(|l| l["event"] == "eject" && l["change"].as_str().is_some_and(|c| names(x, c)))
+        .and_then(|l| l["repair"].as_str())
+        .unwrap_or_default()
+        .to_owned()
+}
+
+/// Whether `x`'s ejection is answered up to `at`: a later hand-in of its tasks that `at` holds and its revert does not, or its
+/// repair answered moot.
+fn answered(
+    tree: &Path,
+    all: &[HandIn],
+    pool: &[Value],
+    x: &str,
+    revert: &str,
+    repair: &str,
+    at: &str,
+) -> bool {
+    if mooted(pool, repair).is_some() {
+        return true;
+    }
+    let Some(hx) = all.iter().find(|h| names(&h.commit, x)) else {
+        return false;
+    };
+    all.iter()
+        .filter(|o| o.commit != hx.commit && o.shares(hx))
+        .any(|o| holds(tree, &o.commit, at) && !holds(tree, &o.commit, revert))
+}
+
+/// The first wait of the chain `develop`..`at` (the module's doc): the one whose cut stands earliest.
+fn first(tree: &Path, at: &str, chain: &[String], pool: &[Value], lane: &[Value]) -> Option<Wait> {
+    let all = log::hand_ins(pool);
+    let at_of = |sha: &str| chain.iter().position(|c| names(c, sha));
+    let mut found: Option<Wait> = None;
+    for (i, change) in chain.iter().enumerate() {
+        let Some(done) = pool.iter().find(|l| {
+            l["event"] == "done"
+                && l["handed_in"] == true
+                && l["commit"].as_str().is_some_and(|c| names(change, c))
+        }) else {
+            continue;
+        };
+        let built_on: Vec<&str> = done["built_on"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .collect();
+        for x in &built_on {
+            if !ejected(x, lane) {
+                continue;
+            }
+            let Some(revert) = revert_of(lane, x) else {
+                continue;
+            };
+            if built_on.iter().any(|b| names(b, &revert)) || !holds(tree, &revert, at) {
+                continue;
+            }
+            let repair = repair_of(lane, x);
+            if answered(tree, &all, pool, x, &revert, &repair, at) {
+                continue;
+            }
+            let cut = [Some(i), at_of(x), at_of(&revert)]
+                .into_iter()
+                .flatten()
+                .min()
+                .unwrap_or(i);
+            if found.as_ref().is_none_or(|f| cut < f.cut) {
+                found = Some(Wait {
+                    change: change.clone(),
+                    on: (*x).to_owned(),
+                    revert,
+                    repair,
+                    cut,
+                });
+            }
+        }
+    }
+    found
+}
+
+/// The commit the snapshot `develop` `d`..`at` is cut to where a hand-in in it waits (`d` itself where nothing before the cut is
+/// left to run), its `waits` line written once; none where nothing waits.
+///
+/// # Errors
+///
+/// The `waits` line that could not be written.
+pub(super) fn cut(
+    common: &Path,
+    tree: &Path,
+    own: &[Value],
+    d: &str,
+    at: &str,
+) -> Result<Option<String>, String> {
+    let chain = chain(tree, d, at);
+    let pool = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let lane = log::read(common);
+    let Some(w) = first(tree, at, &chain, &pool, &lane) else {
+        return Ok(None);
+    };
+    let to = w
+        .cut
+        .checked_sub(1)
+        .map_or_else(|| d.to_owned(), |k| chain[k].clone());
+    let said = own.iter().any(|l| {
+        l["event"] == EVENT && l["change"] == w.change.as_str() && l["on"] == w.on.as_str()
+    });
+    if !said {
+        line(
+            common,
+            EVENT,
+            &json!({"change": w.change, "on": w.on, "revert": w.revert, "repair": w.repair, "cut": to}),
+        )?;
+    }
+    Ok(Some(to))
+}

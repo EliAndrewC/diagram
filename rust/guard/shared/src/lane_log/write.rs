@@ -25,7 +25,8 @@ use crate::lane_wake::{DIR, FILE};
 // GUARD_EDIT_OK: feature 461 T232 - the blocking class's direct landing of develop onto main
 // GUARD_EDIT_OK: feature 463 T116 - the develop branch layout migration's layout event (plan D6)
 // GUARD_EDIT_OK: feature 468 T77 - the event list grows by the move event
-pub const EVENTS: [&str; 34] = [
+// GUARD_EDIT_OK: feature 470 T36 - the correctness tier's waits event, a hand-in held for its dependency's repair
+pub const EVENTS: [&str; 35] = [
     "start",
     "stop",
     "batch",
@@ -94,6 +95,9 @@ pub const EVENTS: [&str; 34] = [
     // a routine move the runner made itself in place of waking the session (468 T77, the lane's `moves.rs`): `move` (`moot`), then
     // its own fields - for `moot`, `repair`, `batch`, `carried` (each commit's evidence), `said`
     "move",
+    // a hand-in the correctness tier holds short of its snapshot (470 T36, the lane's `snapshot/waits.rs`): `change`, `on` (the
+    // ejected change its base held), `revert`, `repair`, `cut` (the commit the snapshot stops at)
+    "waits",
 ];
 
 /// The repairs' file, in the lane's directory.

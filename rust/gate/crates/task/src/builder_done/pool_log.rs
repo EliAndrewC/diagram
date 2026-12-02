@@ -73,3 +73,29 @@ pub(crate) fn kind_of(p: &Pool, tree: &Path, holder: &str) -> Option<String> {
 pub(super) fn carry_command(p: &Pool, sha: &str) -> String {
     format!("make carry FROM={} COMMIT={sha}", tree_of(p, sha).display())
 }
+
+/// WHAT A HAND-IN WAS BUILT ON (470 T36): the commits of the first-parent chain of `tree`'s start base (the registry's `base`,
+/// 461 T134) that `origin/main` lacks, merges left out, oldest first - written on the hand-in's `done` line as `built_on`, which
+/// the correctness tier reads to hold the hand-in while a change its base held is ejected and unrepaired (the lane's
+/// `snapshot/waits.rs`). Read here because the base's ref goes at the release. `origin/main`, not `develop`: a change the
+/// develop-to-main batch ejects was already on `develop`. Empty where the registry records no start, or the chain cannot be read.
+pub(super) fn base_held(p: &Pool, tree: &Path) -> Vec<String> {
+    let Some(at) = l7r_shared::builder_pool::started(&p.common, tree) else {
+        return Vec::new();
+    };
+    let range = format!("refs/remotes/origin/main..{}", at.base);
+    let (ok, out, _) = super::git(
+        &p.clone,
+        &[
+            "rev-list",
+            "--first-parent",
+            "--no-merges",
+            "--reverse",
+            &range,
+        ],
+    );
+    if !ok {
+        return Vec::new();
+    }
+    out.lines().map(str::to_owned).collect()
+}

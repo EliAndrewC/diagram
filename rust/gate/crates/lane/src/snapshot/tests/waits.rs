@@ -1,0 +1,141 @@
+//! A HAND-IN WAITS FOR ITS DEPENDENCY'S REPAIR (feature 470 T36, `waits.rs`): r133 - 468 T62 (987ad24ce3) was built on a tree whose
+//! base held 468 T58 (14923e0a7f); T58 was ejected from `staging` at check-631, T62 handed in onto the revert at 06:17Z, and
+//! check-633 ran T62 without T58 and ejected it, its line naming no T58 to wait on. Here the dependent's `done` line names the
+//! commits its base held (`built_on`), and the tier holds its snapshot short of the dependent until the dependency's repair is on
+//! `staging` - in both orders: the dependent handed in after the ejection, and one already on `staging` when it came.
+
+use super::direct::handed_in;
+use super::*;
+
+/// `files` handed in as feature 77's `task`: a commit on `staging`, its `done` line naming `built_on` where any is given.
+fn hand(w: &World, task: &str, files: &[(&str, &str)], built_on: &[String]) -> String {
+    let side = w.root.with_file_name("hand");
+    if !side.is_dir() {
+        git(
+            &w.root,
+            &["worktree", "add", "-q", "--detach", &side.to_string_lossy()],
+        );
+    }
+    git(&side, &["checkout", "-q", "--detach", STAGING]);
+    for (f, text) in files {
+        std::fs::write(side.join(f), text).unwrap();
+    }
+    git(&side, &["add", "-A"]);
+    git(&side, &["commit", "-qm", &format!("77 {task}: a hand-in")]);
+    let sha = git(&side, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &sha]);
+    let mut line = serde_json::json!({"utc": l7r_gate_core::record::repo::utc_now(), "event": "done", "tree": "t",
+        "detail": format!("77 {task}"), "commit": sha, "handed_in": true, "base": "staged"});
+    if !built_on.is_empty() {
+        line["built_on"] = serde_json::json!(built_on);
+    }
+    let log = w.common.join(l7r_shared::builder_queue::LOG);
+    let mut text = std::fs::read_to_string(&log).unwrap_or_default();
+    text.push_str(&line.to_string());
+    text.push('\n');
+    std::fs::write(&log, text).unwrap();
+    sha
+}
+
+/// Red where the tree holds T58's red `bad.txt`, or T62's `uses.txt` without T58's `mod.txt` (the module T62 was built on).
+fn checks(tree: &Path, _: &str) -> i32 {
+    let has = |f: &str| tree.join(f).exists();
+    i32::from(has("bad.txt") || (has("uses.txt") && !has("mod.txt"))) * 2
+}
+
+fn step_once(w: &World) -> bool {
+    super::direct::stepped(w, &checks, &|_, _| Ok(()), &|_| Ok(()))
+}
+
+fn ejected(w: &World) -> Vec<String> {
+    of(w, "eject")
+        .iter()
+        .filter_map(|l| l["change"].as_str().map(str::to_owned))
+        .collect()
+}
+
+/// The world with feature 77's tasks file on every branch, so a hand-in's box reads.
+fn world(tag: &str) -> World {
+    let (w, _origin) = super::direct::world(tag);
+    handed_in(&w, "T01", "- [ ] T01 a task", "");
+    for r in [DEVELOP, MAIN] {
+        git(&w.root, &["update-ref", r, STAGING]);
+    }
+    w
+}
+
+#[test]
+fn a_dependent_handed_in_after_its_dependency_was_ejected_waits_for_the_repair_and_is_never_ejected(
+) {
+    let w = world("waits-after");
+    let x = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
+    assert!(step_once(&w));
+    assert_eq!(ejected(&w), [x.clone()]);
+    // develop took the revert: T58 is out of both
+    assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
+    let revert = w.tip(STAGING);
+    let snapshots = of(&w, "snapshot").len();
+    // T62 was built on a base holding T58 and is handed in onto the revert
+    let d = hand(&w, "T62", &[("uses.txt", "u\n")], &[x.clone()]);
+    assert!(!step_once(&w));
+    assert_eq!(of(&w, "snapshot").len(), snapshots, "no snapshot runs");
+    assert_eq!(w.tip(DEVELOP), revert);
+    assert_eq!(ejected(&w), [x.clone()]);
+    let waits = of(&w, "waits");
+    assert_eq!(waits.len(), 1, "{waits:?}");
+    assert_eq!(waits[0]["tier"], TIER);
+    assert_eq!(waits[0]["change"], d.as_str());
+    assert_eq!(waits[0]["on"], x.as_str());
+    assert_eq!(waits[0]["revert"], revert.as_str());
+    assert_eq!(waits[0]["repair"], "r1");
+    assert_eq!(waits[0]["cut"], revert.as_str());
+    // a second poll says nothing new
+    assert!(!step_once(&w));
+    assert_eq!(of(&w, "waits").len(), 1);
+    // T58's repair reaches staging: the whole chain runs, green, and T62 was never charged
+    let r = hand(&w, "T58", &[("mod.txt", "m\n")], &[x.clone(), revert, d]);
+    assert!(step_once(&w));
+    assert_eq!(w.tip(DEVELOP), r);
+    assert_eq!(ejected(&w), [x]);
+}
+
+#[test]
+fn a_dependent_already_on_staging_when_its_dependency_is_ejected_waits_with_the_span() {
+    let w = world("waits-before");
+    let start = w.tip(DEVELOP);
+    let x = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
+    let d = hand(&w, "T62", &[("uses.txt", "u\n")], &[x.clone()]);
+    assert!(step_once(&w));
+    // T58 ejected, T62 not: the snapshot past the revert is held short of T58, so develop stays where it was
+    assert_eq!(ejected(&w), [x.clone()]);
+    assert_eq!(w.tip(DEVELOP), start);
+    let waits = of(&w, "waits");
+    assert_eq!(waits.len(), 1, "{waits:?}");
+    assert_eq!(waits[0]["change"], d.as_str());
+    assert_eq!(waits[0]["cut"], start.as_str());
+    let r = hand(&w, "T58", &[("mod.txt", "m\n")], &[x.clone(), d]);
+    assert!(step_once(&w));
+    assert_eq!(w.tip(DEVELOP), r);
+    assert_eq!(ejected(&w), [x]);
+}
+
+#[test]
+fn a_dependent_whose_base_held_the_revert_or_whose_repair_was_mooted_does_not_wait() {
+    let w = world("waits-none");
+    let x = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
+    assert!(step_once(&w));
+    let revert = w.tip(STAGING);
+    // built on a base holding the revert too: built without T58, nothing to wait on
+    let e = hand(&w, "T63", &[("e.txt", "e\n")], &[x.clone(), revert]);
+    assert!(step_once(&w));
+    assert_eq!(w.tip(DEVELOP), e);
+    // T58's repair answered moot (make repair-moot): T62 no longer waits, and runs - red here, so ejected as before
+    let log = w.common.join(l7r_shared::builder_queue::LOG);
+    let mut text = std::fs::read_to_string(&log).unwrap();
+    text.push_str("{\"event\":\"moot\",\"repair_of\":\"r1\",\"moot\":\"withdrawn by hand\"}\n");
+    std::fs::write(&log, text).unwrap();
+    let d = hand(&w, "T62", &[("uses.txt", "u\n")], &[x.clone()]);
+    assert!(step_once(&w));
+    assert!(of(&w, "waits").is_empty());
+    assert_eq!(ejected(&w), [x, d]);
+}

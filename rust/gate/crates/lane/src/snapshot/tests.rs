@@ -702,3 +702,4 @@ mod pin;
 mod reported;
 mod stuck;
 mod taken;
+mod waits;

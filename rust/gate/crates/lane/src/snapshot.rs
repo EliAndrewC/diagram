@@ -32,6 +32,10 @@
 //!    snapshot before the whole tip (its `snapshot` line's `first` naming it), so `develop` and main take the fix before any prefix
 //!    lacking it is bisected; the whole tip is run after it, in the same step.
 //!
+//! 2b. A HAND-IN BUILT ON A CHANGE EJECTED SINCE WAITS (470 T36, `waits.rs`): where a hand-in's `done` line names (`built_on`) a
+//!    change `staging` has reverted, and that change's repair is not yet on `staging`, the snapshot is cut short of it (and of the
+//!    ejected change and its revert), one `waits` line said once; nothing is run where nothing is left before the cut.
+//!
 //! 5. A move over a `[blocking]` task's hand-in fast-forwards main to `develop`'s new tip at once (461 T232, `direct.rs`), one
 //!    `direct` line; where main is not an ancestor of it, the line says why and the batch lands it as before.
 //!
@@ -51,6 +55,7 @@ use crate::log;
 pub mod direct;
 mod first;
 mod red;
+pub mod waits;
 
 /// Every line of the correctness tier carries this as its `tier`.
 pub const TIER: &str = "check";
@@ -183,10 +188,19 @@ pub fn step(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
     let (mut own, mut s, mut d) = (own, s, d);
     // each run again follows an ejection, which takes a change of the chain out, or a blocking hand-in's prefix taken first (468
     // T44), at most once a change: twice the chain's length bounds them
+    let mut ran = false;
     for _ in 0..=2 * chain(&tree, &d, &s).len() {
         let first = first::blocking(t.common, &tree, &own, &d, &s);
-        let at = first.as_ref().map_or(s.as_str(), |(c, _)| c.as_str());
-        if !run(t, &own, at, &d, first.as_ref().map(|(_, x)| x.as_str()))? && first.is_none() {
+        let whole = first.as_ref().map_or(s.as_str(), |(c, _)| c.as_str());
+        // 470 T36: a hand-in built on a change ejected since, its repair not yet on staging, holds the snapshot short of it
+        let (at, first) = match waits::cut(t.common, &tree, &own, &d, whole)? {
+            Some(cut) if cut == d && !ran => return Ok(false),
+            Some(cut) if cut == d => break,
+            Some(cut) => (cut, None),
+            None => (whole.to_owned(), first.map(|(_, x)| x)),
+        };
+        ran = true;
+        if !run(t, &own, &at, &d, first.as_deref())? && first.is_none() {
             return Ok(true);
         }
         let tree = (t.tree)("")?;

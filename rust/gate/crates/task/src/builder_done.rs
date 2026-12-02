@@ -561,6 +561,11 @@ impl Found {
         if let Some(base) = handed_in {
             line["handed_in"] = json!(true);
             line["base"] = json!(base);
+            // 470 T36: the commits its base held that main lacks, so the correctness tier can hold it for an ejected one's repair
+            let on = pool_log::base_held(p, tree);
+            if !on.is_empty() {
+                line["built_on"] = json!(on);
+            }
         }
         builder_tree::log_line(p, &line);
         // 461 T151: the round arbiter's fix this tree's hand-in kept pending (`ARBITER_FIX=`) is this commit's from here - BEFORE

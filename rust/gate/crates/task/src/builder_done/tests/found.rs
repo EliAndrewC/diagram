@@ -161,3 +161,63 @@ fn the_kind_is_the_tree_s_last_brief_since_its_take() {
     );
     assert_eq!(kind(), None);
 }
+
+/// 470 T36: a hand-in's `done` line names the commits of its start base that `origin/main` lacks (`built_on`, merges left out,
+/// oldest first), so the correctness tier can hold it while one of them is ejected and unrepaired; a tree whose registry records no
+/// start names none.
+#[test]
+fn a_hand_in_s_done_line_names_the_commits_its_base_held_beyond_main() {
+    let (_dir, root, _e, b1) = held("done-built-on", "T01");
+    let h0 = git(&root, &["rev-parse", "HEAD"]);
+    let tree0 = git(&root, &["rev-parse", "HEAD^{tree}"]);
+    let main = git(
+        &root,
+        &["commit-tree", &tree0, "-p", &h0, "-m", "main moved"],
+    );
+    git(&root, &["update-ref", "refs/remotes/origin/main", &main]);
+    let p = crate::builder_tree::pool(&b1).unwrap();
+    assert_eq!(
+        super::super::pool_log::base_held(&p, &b1),
+        Vec::<String>::new()
+    );
+    let mut made = Vec::new();
+    for f in ["one.txt", "two.txt"] {
+        put(&b1, f, "x\n");
+        git(&b1, &["add", "-A"]);
+        git(&b1, &["commit", "-qm", f]);
+        made.push(git(&b1, &["rev-parse", "HEAD"]));
+    }
+    // the base a take of main made: a merge of main onto the two, its first parent the second
+    let tree2 = git(&b1, &["rev-parse", "HEAD^{tree}"]);
+    let base = git(
+        &b1,
+        &[
+            "commit-tree",
+            &tree2,
+            "-p",
+            &made[1],
+            "-p",
+            &main,
+            "-m",
+            "take main",
+        ],
+    );
+    let at = l7r_shared::builder_pool::Started {
+        start: "staging".to_owned(),
+        base,
+    };
+    l7r_shared::builder_pool::set_started(&root.join(".git"), &b1, &at).unwrap();
+    put(&b1, "scripts/t36.py", "x = 36\n");
+    git(&b1, &["add", "-A"]);
+    git(&b1, &["commit", "-qm", "the hand-in"]);
+    let sha = git(&b1, &["rev-parse", "HEAD"]);
+    let f = super::super::found(&words(&["T01", "9001"]), &b1, "s", "").unwrap();
+    assert_eq!(f.kept(&sha, Some("staged")).code, 0);
+    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let done = log
+        .lines()
+        .map(|l| serde_json::from_str::<serde_json::Value>(l).unwrap())
+        .rfind(|l| l["event"] == "done")
+        .unwrap();
+    assert_eq!(done["built_on"], serde_json::json!(made));
+}
