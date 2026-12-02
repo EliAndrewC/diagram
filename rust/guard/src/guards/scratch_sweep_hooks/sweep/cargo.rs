@@ -8,12 +8,24 @@
 //! Two rules: (a) a build directory named for no live tree - neither the mirror nor any clone under the clones directory - goes once
 //! proven dead (below), with no idle wait since 451 T245 (a removed worktree's build directory goes with it); the mirror's and every
 //! clone's are never removed whole (past the budget, a live tree's idle profiles go instead: `evict.rs`) (the guard hook runs the mirror's
-//! kept binary); (b) inside every directory kept, each crate's variants in a store beyond its newest four go once each is idle past the
-//! threshold. Sixteen (451 T158; four before it): a crate's live variants are not three - one landing's gate (12:10-12:16, 2026-11-22)
-//! touched 13 `l7r_mode_a` variants in the landing target's `debug/incremental` (its lib, its binary, its test builds, each built and
-//! linted; method: the store's entries with an mtime in the window, counted by name less hash), so four took live ones from a crate idle
-//! past the threshold; one wrongly taken costs only its rebuild. Where the clones directory cannot be read, no build directory is
-//! removed whole.
+//! kept binary); (b) inside every directory kept, each crate's variants of one KIND in a store beyond its newest sixteen (`KEPT`), or
+//! four in a coverage directory (`KEPT_COVER`), go once each is idle past the threshold. Sixteen (451 T158; four before it): a crate's
+//! live variants are not three - one landing's gate (12:10-12:16, 2026-11-22) touched 13 `l7r_mode_a` variants in the landing target's
+//! `debug/incremental` (its lib, its binary, its test builds, each built and linted; method: the store's entries with an mtime in the
+//! window, counted by name less hash), so four took live ones from a crate idle past the threshold; one wrongly taken costs only its
+//! rebuild. Where the clones directory cannot be read, no build directory is removed whole.
+//!
+//! FOUR IN A COVERAGE DIRECTORY, BY KIND (473 T04, 462 T556): a `cover-<family>` directory builds one feature set a family (462
+//! T325), so keep 4 freed 11.5 GB of the 27 `cover-*` directories (5.7 GB net of `prune.rs`) and lost no time - the same 27 units
+//! compiled after a one-line edit as at 16 (`dev/measurements/2026-11-27/t278-variants/results.md`) - but only with a crate's units
+//! grouped by their kind: grouped by name, a crate's library, build-script compile and build-script run shared a group, keep 3 took a
+//! live `serde_json` run fingerprint and keep 2 cost 297.9 s and 62 units. A unit's kind is its fingerprint's (`prune::kind_of`,
+//! T515's newest-of-kind), a `deps/` file's and a `build/` directory's read from the `.fingerprint/` entry of the same unit; an
+//! `incremental/` directory names no unit, so a crate's are one group. Coverage directories now use at most 2 entries of a group in
+//! a day (observed 2026-12-01, method: each group's entries used within 24 h of the profile's last use, by mtime and atime, in the
+//! landing tree's `cover-gate`, `cover-mode_a`, `cover-guard` and `cover-embed`). A `debug/` profile keeps sixteen: the landing
+//! tree's used 6 `lib-l7r_shared` units and 6 `l7r_shared` incremental directories within half an hour (observed 2026-12-01, the same
+//! method), more than four.
 //!
 //! PROVEN DEAD (451 T158, the GM's condition, no loss of performance): a build directory goes whole only once no current code path
 //! builds into its name and every tree its dep-info names is gone; one whose dep-info cannot be read is kept. "No worktree of that
@@ -42,8 +54,10 @@ use crate::shared::layout;
 
 use super::{children, newest, Config};
 
-/// The newest variants of a crate a store always keeps.
+/// The newest variants of a crate's kind a store always keeps.
 const KEPT: usize = 16;
+/// The same in a coverage directory's store (a `cover-<family>` on its path, 473 T04).
+const KEPT_COVER: usize = 4;
 /// The stores where cargo keeps one entry a variant.
 const STORES: [&str; 4] = ["deps", "incremental", ".fingerprint", "build"];
 /// The names a current code path builds into whatever tree last used them (451 T158, by every `CARGO_TARGET_DIR` and `${TREE##*/}`
@@ -102,7 +116,12 @@ pub(super) fn plan(
         find_stores(&target, DEPTH, &mut stores);
         for store in stores {
             if !profiles.iter().any(|(p, _)| store.starts_with(p)) {
-                out.extend(stale_variants(&store, cutoff));
+                let cover = store.strip_prefix(&target).is_ok_and(|rel| {
+                    rel.components()
+                        .any(|c| c.as_os_str().to_string_lossy().starts_with("cover-"))
+                });
+                let keep = if cover { KEPT_COVER } else { KEPT };
+                out.extend(stale_variants(&store, cutoff, keep));
             }
         }
     }
@@ -370,12 +389,13 @@ fn find_stores(dir: &Path, depth: usize, out: &mut Vec<PathBuf>) {
     }
 }
 
-/// A store's entries beyond each crate's newest `KEPT`, idle past `cutoff`; an entry whose age cannot be read is kept.
-fn stale_variants(store: &Path, cutoff: SystemTime) -> Vec<(PathBuf, &'static str)> {
-    let mut groups: BTreeMap<String, Vec<(SystemTime, PathBuf)>> = BTreeMap::new();
+/// A store's entries beyond each crate kind's newest `keep`, idle past `cutoff`; an entry whose age cannot be read is kept.
+fn stale_variants(store: &Path, cutoff: SystemTime, keep: usize) -> Vec<(PathBuf, &'static str)> {
+    let mut groups: BTreeMap<(String, String), Vec<(SystemTime, PathBuf)>> = BTreeMap::new();
     for (path, name, _) in children(store) {
         if let Some(t) = newest(&path) {
-            groups.entry(variant_of(&name)).or_default().push((t, path));
+            let key = (variant_of(&name), kind(store, &path, &name));
+            groups.entry(key).or_default().push((t, path));
         }
     }
     let mut out = Vec::new();
@@ -384,12 +404,25 @@ fn stale_variants(store: &Path, cutoff: SystemTime) -> Vec<(PathBuf, &'static st
         out.extend(
             variants
                 .into_iter()
-                .skip(KEPT)
+                .skip(keep)
                 .filter(|(t, _)| *t < cutoff)
                 .map(|(_, p)| (p, "an old build variant of a crate")),
         );
     }
     out
+}
+
+/// A store entry's unit kind (473 T04): its fingerprint's (`lib-serde_json`, `run-build-script-build-script-build`, ...), a `deps/`
+/// file's and a `build/` directory's read from the profile's `.fingerprint/` entry of the same unit; empty for `incremental/`, whose
+/// names carry no unit's hash, and where no fingerprint reads.
+fn kind(store: &Path, path: &Path, name: &str) -> String {
+    let fingerprints = store.with_file_name(".fingerprint");
+    match store.file_name().and_then(|n| n.to_str()) {
+        Some(".fingerprint") => super::prune::kind_of(path),
+        Some("deps") => super::prune::kind_of(&fingerprints.join(super::prune::unit_of(name))),
+        Some("build") => super::prune::kind_of(&fingerprints.join(name)),
+        _ => String::new(),
+    }
 }
 
 /// What makes entries variants of one another: the name without its trailing `-<hash>`, with its extension (`libserde-ab12.rlib`

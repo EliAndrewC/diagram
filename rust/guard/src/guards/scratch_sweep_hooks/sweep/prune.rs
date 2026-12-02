@@ -172,7 +172,7 @@ fn last_use(path: &Path) -> Option<SystemTime> {
 
 /// A `deps/` file's unit, `<crate>-<hash>`: `libserde-ab12.rlib` -> `serde-ab12`, `l7r_gate-0f.d` -> `l7r_gate-0f`, a test binary as
 /// it is.
-fn unit_of(name: &str) -> String {
+pub(super) fn unit_of(name: &str) -> String {
     let (stem, ext) = name.rsplit_once('.').unwrap_or((name, ""));
     let lib = matches!(ext, "rlib" | "rmeta" | "so" | "a");
     let unit = if lib { stem.strip_prefix("lib") } else { None };
@@ -186,7 +186,7 @@ fn crate_of(name: &str) -> &str {
 
 /// A fingerprint's kind: the first of its files that holds the unit's hash (`lib-serde`, `test-lib-x`, `run-build-script-...`) - not
 /// its `.json`, dep-info, output or timestamp; empty where there is none.
-fn kind_of(fingerprint: &Path) -> String {
+pub(super) fn kind_of(fingerprint: &Path) -> String {
     let mut kinds: Vec<String> = children(fingerprint)
         .into_iter()
         .filter(|(p, _, _)| {

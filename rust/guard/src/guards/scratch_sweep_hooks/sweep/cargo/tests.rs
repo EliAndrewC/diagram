@@ -110,15 +110,19 @@ fn a_gone_tree_s_build_goes_whole_and_a_live_one_loses_only_old_variants() {
     .unwrap();
     std::fs::write(k.join("a-file"), "x").unwrap();
     let got = plan(&c, cutoff(), &[], within());
-    assert_eq!(
-        names(&got, &c),
-        [
-            "diagram/debug/deps/libserde-h16.rlib",
-            "diagram/debug/deps/libserde-h17.rlib",
-            "gone-scratch",
-            "live-clone/cover-gate/target/debug/incremental/l7r_fixture-h16",
-        ]
+    // the coverage target's seventeen: four kept (473 T04)
+    let mut want: Vec<String> = [
+        "diagram/debug/deps/libserde-h16.rlib",
+        "diagram/debug/deps/libserde-h17.rlib",
+        "gone-scratch",
+    ]
+    .map(str::to_owned)
+    .into();
+    want.extend(
+        (4..17).map(|i| format!("live-clone/cover-gate/target/debug/incremental/l7r_fixture-h{i}")),
     );
+    want.sort();
+    assert_eq!(names(&got, &c), want);
     // no build directory is removed whole where the clones cannot be listed, and no cache is no sweep
     let mut blind = Config::from_env(&|_| None, 4242);
     blind.cargo = c.cargo.clone();
@@ -489,4 +493,68 @@ fn a_dead_build_directory_goes_while_a_build_runs_elsewhere_once_still_proven_de
     assert!(!take(&k.join("wt64")) && k.join("wt64").exists());
     assert!(!super::still_dead(&c, &k.join("held"), Some(&held)));
     assert!(!super::still_dead(&c, &k.join("wt64"), None));
+}
+
+/// 473 T04 (462 T556): a coverage build directory's stores keep each unit's newest FOUR, a crate's units grouped by their kind - its
+/// library, its build-script compile and its build-script run each a group of their own, told by the unit's fingerprint (462 T278:
+/// at keep 3 one name group took a live `serde_json` build-script run, and keep 2 cost 297.9 s and 62 units) - and every other build
+/// directory keeps sixteen (a landing's `debug/` used six `lib-l7r_shared` units within half an hour, 2026-12-01).
+#[test]
+fn a_coverage_directory_keeps_four_of_each_kind_and_a_debug_profile_sixteen() {
+    let (_base, c) = world();
+    let k = &c.cargo;
+    let cover = k.join("live-clone/cover-gate/target/debug");
+    // three kinds of `serde_json`, five old builds each: a kind's oldest goes from each store, never one of another kind's four
+    for (i, d) in (10..15).enumerate() {
+        for (kind, file) in [
+            ("l", "lib-serde_json"),
+            ("b", "build-script-build-script-build"),
+            ("r", "run-build-script-build-script-build"),
+        ] {
+            let unit = format!("serde_json-{kind}{i}");
+            put(k, &cover.join(format!(".fingerprint/{unit}/{file}")), d);
+            put(
+                k,
+                &cover.join(format!(".fingerprint/{unit}/{file}.json")),
+                d,
+            );
+            if kind == "l" {
+                put(
+                    k,
+                    &cover.join(format!("deps/libserde_json-{kind}{i}.rlib")),
+                    d,
+                );
+            } else {
+                put(k, &cover.join(format!("build/{unit}/output")), d);
+            }
+        }
+    }
+    // an incremental directory names no unit: one group a crate, four kept
+    for (i, d) in (10..16).enumerate() {
+        dir(k, &cover.join(format!("incremental/l7r_gate-i{i}")), d);
+    }
+    // a debug profile's eighteen: sixteen kept
+    for (i, d) in (10..28).enumerate() {
+        put(
+            k,
+            &k.join(format!("live-clone/debug/deps/libserde-h{i}.rlib")),
+            d,
+        );
+    }
+    let got = names(&plan(&c, cutoff(), &[], within()), &c);
+    let p = "live-clone/cover-gate/target/debug";
+    let mut want = vec![
+        format!("{p}/.fingerprint/serde_json-b4"),
+        format!("{p}/.fingerprint/serde_json-l4"),
+        format!("{p}/.fingerprint/serde_json-r4"),
+        format!("{p}/build/serde_json-b4"),
+        format!("{p}/build/serde_json-r4"),
+        format!("{p}/deps/libserde_json-l4.rlib"),
+        format!("{p}/incremental/l7r_gate-i4"),
+        format!("{p}/incremental/l7r_gate-i5"),
+        "live-clone/debug/deps/libserde-h16.rlib".to_owned(),
+        "live-clone/debug/deps/libserde-h17.rlib".to_owned(),
+    ];
+    want.sort();
+    assert_eq!(got, want);
 }
