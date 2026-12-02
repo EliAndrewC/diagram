@@ -38,3 +38,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T37 [bugfix] a builders' queue line's WAITS= names a task without its feature and resolves to another feature's: 472 T23's 'waits=T27' (meaning 472's own T27, never filed - now 472 T32) was released by 470 T27 landing (2026-12-02), so T23 resumed early; resolve a bare WAITS= task id within the queue line's own feature, and refuse a WAITS= naming a task that feature lacks
       research: rendering
+- [ ] T38 [bugfix] memguard killed the correctness tier's runner again (2026-12-02 ~09:43 laptop time: l7r-gate lane --tier check, 1.6 GB, at 9.0 GB in use) with 5 builders, the lane's gate and the tier running, though 470 T25's handout line (0.6 of the cap) held: it gates only a new tree, while running builders' compiles grow past it; reserve the tier's and the lane gate's peak (about 1.6 GB each) in the line, step the builder count down on a sustained reading past it, and have the lane runner restart a killed tier runner once memory is under the line, saying so
+      research: rendering
