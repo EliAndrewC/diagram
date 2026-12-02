@@ -605,6 +605,9 @@ events-refile:  ## [project] re-file the event-log lines written before 451 T26 
 task-time:      ## [project] the task time breakdown: each task landed in the window, across features, by category and by make target or program - minutes and blocking minutes, each % of the task and of the window; a landed task's tables carry its whole time, read BACK hours before the window (451 T243); it opens with the window's one table, a line a landed task and the second tier's section, a batch landing booked to no task; SINCE=last runs from the end of the last report SINCE=last made and moves that marker, a plain SINCE= does not (451 T298)   [SINCE=24h|<N>h|last|<ISO UTC>] [UNTIL=<ISO UTC>] [F=<feature>] [BACK=48h]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure task-time --root "$$(git rev-parse --show-toplevel)" --since "$(or $(SINCE),24h)" $(if $(UNTIL),--until "$(UNTIL)",) $(if $(F),--feature "$(F)",) $(if $(BACK),--back "$(BACK)",)
 
+callgrind:      ## [project] a gate tool under valgrind --tool=callgrind (472 T21): l7r-gate as built at REF (git archive into one kept copy, no worktree; incremental, one ref at a time) runs CMD against this tree's data, writing run.txt (total instructions), self.txt and inclusive.txt (callgrind_annotate's top TOP functions) and callgrind.out.gz under dev/measurements/<date>/callgrind-<SLUG>/<ref>/; run a before and an after back to back   CMD="measure task-time --root . --since <ISO> --until <ISO> --back 6h" REF=<commit> [SLUG=<name>] [TOP=40] [JOBS=<cargo jobs>]
+	@CMD='$(CMD)' REF='$(REF)' SLUG='$(SLUG)' TOP='$(TOP)' JOBS='$(JOBS)' bash "$$(git rev-parse --show-toplevel)/scripts/measure/callgrind.sh"
+
 measure-compare: ## [project] two windows of the task time breakdown side by side (461 T210): tasks landed per pool tree-hour, each side's minutes and blocking, the cross-blocking with its two sources, and each side's blocking by category as a share of its side, each window read as make task-time SINCE= UNTIL= reads it; a window is <from>[..<to>], each end <N>h or an ISO UTC time   A=<window> B=<window> [F=<feature>] [BACK=48h]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure compare --root "$$(git rev-parse --show-toplevel)" --a "$(A)" --b "$(B)" $(if $(F),--feature "$(F)",) $(if $(BACK),--back "$(BACK)",)
 
@@ -1399,7 +1402,7 @@ builder-status:  ## [project] each builder of an open task the session reads as 
 	  "$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" --builder-status "$$t"
 
 .PHONY: builder-status
-.PHONY: review-yield cohort-seeds task-add task-tag task-unstart task-withdraw set-down where-time task-time measure-compare census tier-counts task-progress land-batch fix-yield
+.PHONY: review-yield cohort-seeds task-add task-tag task-unstart task-withdraw set-down where-time task-time callgrind measure-compare census tier-counts task-progress land-batch fix-yield
 review-yield:     ## [performance] each review check's passes, findings acted on / dismissed / deferred, author-missed, hours and tokens, from the ledger   [SINCE=2026-09-26]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure review-yield $(if $(SINCE),--since $(SINCE),)
 

@@ -26,7 +26,8 @@ static CALLS: LazyLock<[Regex; 5]> = LazyLock::new(|| {
     [
         compiled(r#"\bexited\(\s*"([\w-]+)""#),
         compiled(r#"usage_log\.record\([^\n]*?,\s*"([\w-]+)""#),
-        compiled(r#"--tool[ =]"?([\w-]+)"#),
+        // a tool flag counts only on a usage-log line: the Makefile's callgrind help names valgrind's own flag, which records nothing (472 T21)
+        compiled(r#"(?:log usage|usage_log)[^\n]*?--tool[ =]"?([\w-]+)"#),
         compiled(r#""--tool",\s*"([\w-]+)""#),
         compiled(r#"USAGE_LOG_TOOL: &str = "([\w-]+)""#),
     ]

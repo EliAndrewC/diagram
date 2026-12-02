@@ -138,3 +138,19 @@ fn a_run_recorded_through_the_gates_command_counts_and_names_its_tool() {
     );
     assert_eq!(ask(&r).code, 0);
 }
+
+#[test]
+fn another_programs_tool_flag_is_no_usage_log_call() {
+    // 472 T21: the Makefile's `callgrind:` help names `valgrind --tool=callgrind`, which records nothing; a `--tool` counts only
+    // on a `log usage` line
+    let r = clean();
+    put(
+        &r,
+        "Makefile",
+        "done: lint\nlint:\n\t@python3 scripts/tools/lint.py\nquick:\n\t@true\ntick:\n\t@$(MAKE) sub\nsub:\n\t@true\n\
+         idle:\n\t@\"$G/l7r-gate.sh\" log usage --tool gatey --kind target --outcome passed\n\
+         callgrind: ## a gate tool under valgrind --tool=callgrind\n\t@true\n",
+    );
+    let got = ask(&r);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+}
