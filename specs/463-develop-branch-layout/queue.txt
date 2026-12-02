@@ -10,6 +10,6 @@ T100 fix crates=- files=- note=before step 8's pause (T139 waits on it)
 T105 fix crates=- files=- note=before step 8's pause (T139 waits on it)
 T128 fix crates=- files=- note=before step 8's pause (T139 waits on it)
 T130 fix crates=- files=- note=before step 8's pause (T139 waits on it)
-T140 fix crates=- files=- waits=GM note=the session s own, step 8 run 2026-12-02, record and tick owed 113, never a builder s
-T139 fix crates=- files=- waits=GM note=DONE by the session 2026-12-02 (step 8's pause and drain, 10 of 10) - never a builder's; ticked with T140's record (owed 113)
-T144 fix crates=- files=- waits=GM note=BUILT by the session as the arbiter's fix (f6b9c2e73e, on staging 84ce37d517) - never a builder's; ticked by make land F=463 T=T144 (owed)
+T140 fix crates=- files=- waits=session note=the session s own, step 8 run 2026-12-02, record and tick owed 113, never a builder s
+T139 fix crates=- files=- waits=session note=DONE by the session 2026-12-02 (step 8's pause and drain, 10 of 10) - never a builder's; ticked with T140's record (owed 113)
+T144 fix crates=- files=- waits=session note=BUILT by the session as the arbiter's fix (f6b9c2e73e, on staging 84ce37d517) - never a builder's; ticked by make land F=463 T=T144 (owed)
