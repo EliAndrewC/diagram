@@ -691,7 +691,6 @@ fn the_arguments_are_checked() {
     let _ = unfinished::git(&root, &["status"]);
 }
 
-mod ended;
 mod files;
 mod held;
 mod no_commit;

@@ -38,7 +38,7 @@
 //!   (a `run` line, tier `check`, code 0, no red) of a snapshot holding it came after the filing - its red has passed.
 //!
 //! REFUSED, nothing written: no id or a reason of under two words (exit 2); an id no entry has, an entry not open (answered,
-//! superseded, landed or not yet ejected), a batch's fix-up while its batch runs (answered by its fix-up or `make lane-end`; one whose batch ended is moot on that alone, 468 T62, [`fixup_ended`]) or an arbiter's repair whose
+//! superseded, landed or not yet ejected), a batch's fix-up (answered by its fix-up or `make lane-end`) or an arbiter's repair whose
 //! ruling may ask what no commit answers (a unit not `accept:`, nor a `continue:` saying "no repair" or "no code change" - r116's
 //! "fix the hang and resubmit" stays refused - or none; 468 T52 passes the rest on to the evidence), or any change not on main -
 //! naming each, and what is missing (exit 1).
@@ -57,7 +57,6 @@ use std::process::{Command, Stdio};
 
 use l7r_gate_core::Reply;
 use l7r_gate_land::land::eject_revert::of_record;
-use l7r_gate_land::land::{ended_fixup, folded};
 use l7r_shared::builder_queue::repairs::{self, Repair};
 use serde_json::{json, Value};
 
@@ -524,62 +523,6 @@ fn where_found(found: &[Value]) -> String {
     }
 }
 
-/// One line appended to the pool's log under `common`: the error's words where it cannot be written.
-fn append(common: &Path, line: &Value) -> Result<std::path::PathBuf, String> {
-    let file = common.join(l7r_shared::builder_queue::LOG);
-    std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(&file)
-        .and_then(|mut f| writeln!(f, "{line}"))
-        .map_err(|e| format!("repair-moot: {}: {e}\n", file.display()))?;
-    Ok(file)
-}
-
-/// A FIX-UP WHOSE BATCH ENDED (468 T62, lane-78's r124: ended superseded at 04:17Z, its fix-up handed in at 04:27Z and carried
-/// from a pool tree, its done refs left standing): moot on the ending alone - the lane said it "owed no more" - its moot line naming
-/// the batch, and each done ref at a commit it was handed in as parked at `refs/l7r/fixup-ended/<batch>` (`l7r_gate_land`'s
-/// `folded::park`, T58's), the commit kept for a carry by hand. A repair already answered or never handed in parks nothing.
-fn fixup_ended(common: &Path, entry: &Value, batch: &str, reason: &str, now: &str) -> Reply {
-    let id = entry["repair"].as_str().unwrap_or_default();
-    let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
-    if l7r_shared::lane_log::mooted(&pool, id).is_some() {
-        return refuse(
-            format!("repair-moot: {id} is not open (answered moot already) - nothing to close\n"),
-            1,
-        );
-    }
-    let commits = ended_fixup::commits(common, id);
-    let tasks: Vec<String> = entry["tasks"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(|t| t.as_str().map(str::to_owned))
-        .collect();
-    let parked: Vec<String> = commits
-        .iter()
-        .flat_map(|c| folded::park(common, c, batch))
-        .collect();
-    let line = json!({"utc": now, "event": l7r_shared::lane_log::MOOT, "repair_of": id, "moot": reason, "detail": tasks.join(","), "batch": batch, "changes": commits, "parked": parked});
-    let file = match append(common, &line) {
-        Ok(f) => f,
-        Err(e) => return refuse(e, 1),
-    };
-    let refs = if parked.is_empty() {
-        "no done ref stood at its commits".to_owned()
-    } else {
-        format!("{} parked at {}{batch}", parked.join(", "), folded::KEPT)
-    };
-    Reply {
-        stdout: format!(
-            "repair-moot: {id} answered moot (its batch {batch} has ended): {refs}; a moot line of {}\n",
-            file.display()
-        ),
-        stderr: String::new(),
-        code: 0,
-    }
-}
-
 /// `make repair-moot`: the entry `id` of the lane under `common` answered moot on `reason` at `now`, read from the clone (the module's
 /// doc).
 #[must_use]
@@ -602,10 +545,7 @@ pub fn moot(common: &Path, id: Option<&str>, reason: Option<&str>, now: &str) ->
         );
     };
     if entry["kind"] == repairs::FIXUP {
-        return match ended_fixup::batch_ended(common, id) {
-            Some(batch) => fixup_ended(common, &entry, &batch, reason, now),
-            None => refuse(format!("repair-moot: {id} is a batch's fix-up whose batch has not ended - its fix-up's hand-in answers it, or make lane-end ends its batch\n"), 1),
-        };
+        return refuse(format!("repair-moot: {id} is a batch's fix-up - its fix-up's hand-in answers it, or make lane-end ends its batch\n"), 1);
     }
     if entry["why"] == "arbiter" && !asks_no_process(&entry) {
         return refuse(format!("repair-moot: {id} carries the round arbiter's ruling, which may ask what no commit on main answers (a unit not `accept:` nor a `continue:` saying no repair or no code change - a process-fault, a continue asking work of the change, or none to read) - hand it out as make builder-next names it\n"), 1);
@@ -628,10 +568,15 @@ pub fn moot(common: &Path, id: Option<&str>, reason: Option<&str>, now: &str) ->
     };
     let tasks = handed(common, &r);
     let line = json!({"utc": now, "event": l7r_shared::lane_log::MOOT, "repair_of": id, "moot": reason, "detail": format!("{} {}", r.key, r.tasks.join(",")), "changes": r.changes, "on_main": found, "handed": tasks});
-    let file = match append(common, &line) {
-        Ok(f) => f,
-        Err(e) => return refuse(e, 1),
-    };
+    let file = common.join(l7r_shared::builder_queue::LOG);
+    let wrote = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&file)
+        .and_then(|mut f| writeln!(f, "{line}"));
+    if let Err(e) = wrote {
+        return refuse(format!("repair-moot: {}: {e}\n", file.display()), 1);
+    }
     let ticks = if tasks.is_empty() {
         String::new()
     } else {
