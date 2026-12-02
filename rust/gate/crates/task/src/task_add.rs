@@ -333,6 +333,35 @@ fn benefit(title: &str, performance: bool, env: Env) -> Result<String, Reply> {
     Ok(tagged(title, UNKNOWN))
 }
 
+/// THE REGRESSION TAG (471 T18, `l7r_gate_core::regresses`): `REGRESSES=<commit or task>` (`TASK_REGRESSES`) written on the line as
+/// `[regresses: <ref>]` after its leading tags, the mark `make task-time` and `make feature-report` count a regression by; a form
+/// naming no commit and no task, or one given beside a title carrying its own tag, refused with nothing written.
+fn regresses(title: &str, env: Env) -> Result<String, Reply> {
+    use l7r_gate_core::regresses::{parse, tagged, OPEN};
+    let given = env("TASK_REGRESSES")
+        .map(|w| strip(&w).to_owned())
+        .unwrap_or_default();
+    if given.is_empty() {
+        return Ok(title.to_owned());
+    }
+    let refuse = |why: String| {
+        Err(reply(
+            String::new(),
+            format!("task-add: refused, nothing written - {why}\n"),
+            2,
+        ))
+    };
+    if title.contains(OPEN) {
+        return refuse(format!(
+            "REGRESSES= given, and the title carries its own {OPEN}...]: give one"
+        ));
+    }
+    match parse(&given) {
+        Ok(target) => Ok(tagged(title, &target)),
+        Err(why) => refuse(format!("REGRESSES={why}")),
+    }
+}
+
 /// `title` with its class marks: `[bugfix]` where `fix` asks it, then `[blocking]` written first where `block` does - a mark it
 /// already bears, or an empty title, left as it is.
 fn tag(title: &str, fix: bool, block: bool) -> String {
@@ -402,12 +431,16 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
     if args.len() != 1 || title.is_empty() {
         return reply(
             String::new(),
-            "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1]\n"
+            "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1] [REGRESSES=<commit or task>]\n"
                 .to_owned(),
             2,
         );
     }
-    let estimated = match benefit(title, performance, env) {
+    let marked = match regresses(title, env) {
+        Ok(t) => t,
+        Err(refused) => return refused,
+    };
+    let estimated = match benefit(&marked, performance, env) {
         Ok(t) => t,
         Err(refused) => return refused,
     };

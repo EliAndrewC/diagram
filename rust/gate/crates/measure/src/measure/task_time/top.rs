@@ -61,7 +61,7 @@ pub(super) fn window_table(out: &mut String, l: &Ledger, d: &Sides, cross: &Cros
     let _ = writeln!(
         out,
         "| a task waited on a landing (cross-blocking, at {} builder places) | - | | {} | {} |\n\
-         | the tasks' side, working (all but waiting on the GM) | {} | 100.0% | {} | 100.0% |\n\n{}",
+         | the tasks' side, working (all but waiting on the GM or the soft cap) | {} | 100.0% | {} | 100.0% |\n\n{}",
         cross::places(cross),
         m(cross.both),
         pct(cross.both, d.tasks.block),
@@ -85,7 +85,7 @@ pub(super) fn window_table(out: &mut String, l: &Ledger, d: &Sides, cross: &Cros
         m(d.landings.block)
     );
     out.push_str(
-        "Waiting on the GM, apart from both sides:\n\n| category | minutes | % of the whole | blocking | % of the whole |\n|---|---|---|---|---|\n",
+        "Waiting on the GM and on the soft cap, apart from both sides:\n\n| category | minutes | % of the whole | blocking | % of the whole |\n|---|---|---|---|---|\n",
     );
     for (cat, c) in &folded(l, &|_, c| is_gm(c)) {
         let _ = writeln!(

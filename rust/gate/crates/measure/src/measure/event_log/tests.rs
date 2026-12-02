@@ -27,8 +27,16 @@ fn a_hook_payload_is_appended_and_never_refused() {
     );
     let r = cli(&args(&["hook"]), &mut payload.as_bytes());
     assert_eq!((r.code, r.stdout.as_str(), r.stderr.as_str()), (0, "", ""));
+    // a log, beside it at most the soft cap's record of what it wrote (471 T15: the session's own cap state, read through `HOME`)
     let logs = std::fs::read_dir(d.join(".git/l7r-events"))
         .unwrap()
+        .filter(|e| {
+            e.as_ref()
+                .unwrap()
+                .path()
+                .extension()
+                .is_some_and(|x| x == "jsonl")
+        })
         .count();
     assert_eq!(logs, 1);
     for input in [&b"not json"[..], b"", b"\xff", b"[1]"] {

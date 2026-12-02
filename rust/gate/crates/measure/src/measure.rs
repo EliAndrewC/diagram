@@ -18,6 +18,7 @@ pub mod lean;
 pub mod maps_moved;
 pub mod push_check_times;
 pub mod reads;
+pub mod regressions;
 pub mod review_yield;
 pub mod runstats;
 pub mod sampler;

@@ -309,7 +309,7 @@ fn the_report_opens_with_the_window_s_table_and_a_line_a_landed_task() {
             "## The window: the tasks' side\n\n| category | minutes | % of the tasks' | blocking | % of the tasks' |",
             "## The window: the landings' side (the second tier)\n\n",
             "| landing | ",
-            "| the tasks' side, working (all but waiting on the GM) | ",
+            "| the tasks' side, working (all but waiting on the GM or the soft cap) | ",
             "## The landed tasks, one line each\n\n| task | landed | builders | builder minutes | minutes | blocking | its own table ends at |",
             // the builder's 79 s from its start and stop lines; the task's own time ends at its carry
             "| 451-x T1 | 10:04 | 1 | 1.3 | ",

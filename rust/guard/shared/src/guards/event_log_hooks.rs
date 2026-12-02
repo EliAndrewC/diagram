@@ -603,7 +603,12 @@ pub fn append(
         .and_then(fields::notice_end);
     let sid = row.get("sid").cloned().unwrap_or(Value::Null);
     let task = row.get("task").and_then(Value::as_str).map(str::to_owned);
+    // the soft cap's stop and raise, read at a main session's turn edges (471 T15, `soft_cap.rs`)
+    let edge = matches!(text_of(row.get("ev")).as_str(), "Stop" | "UserPromptSubmit");
     let written = write_line(&path, row)?;
+    if edge && !payload.get("agent_id").is_some_and(truthy) {
+        soft_cap::note(&written, &text_of(Some(&sid)), env);
+    }
     if let Some(end) = notice {
         bg_end(end, t, sid, &written, &base, (task, to.fallback));
     }
@@ -823,6 +828,7 @@ mod fields;
 mod filed;
 pub mod read;
 mod reversal;
+mod soft_cap;
 
 pub use buckets::{bucket_of, BUCKETS};
 pub use fields::{blocks_line, own_task, review_bundle, session_names};

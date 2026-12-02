@@ -32,7 +32,7 @@ pub struct Figures {
     pub landed: usize,
     /// Its wholes: the tasks' side's working time (the cross-blocking in its blocking), the landings' side's.
     pub sides: Sides,
-    /// The blocking seconds spent waiting on the GM.
+    /// The blocking seconds spent waiting on the GM or the soft cap (471 T15).
     pub gm_block: f64,
     /// The tasks' side's categories (the GM's left out), largest first.
     pub tasks: Vec<(String, Cell)>,
@@ -256,7 +256,7 @@ pub fn render(a: &Figures, b: &Figures) -> String {
     );
     row(
         &mut out,
-        "waiting on the GM: blocking minutes",
+        "waiting on the GM or the soft cap: blocking minutes",
         both(&|f| min(f.gm_block)),
         1,
     );

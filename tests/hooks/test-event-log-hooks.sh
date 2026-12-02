@@ -11,6 +11,8 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/event-log-hooks.sh"
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
+# the soft cap's state (471 T15) read from an empty scratch directory, never the session's own, whose caps would add their lines
+export USAGE_CAP_DIR="$T/usage-cap"
 PASS=0; FAIL=0
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
 no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }

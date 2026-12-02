@@ -774,7 +774,7 @@ fn block(l: &mut Ledger, blocked: Option<&Key>, (cat, target): (&str, &str), sec
 ///
 /// A line's time the reader cannot read.
 pub fn book(w: &World) -> Result<Ledger, Raised> {
-    let mut ix = Ix::new(w);
+    let (mut ix, caps) = (Ix::new(w), capped::windows(w.stream)?);
     let mut lines: HashMap<String, Vec<&Event>> = HashMap::new();
     let mut order: Vec<String> = Vec::new();
     for e in w.stream {
@@ -791,9 +791,8 @@ pub fn book(w: &World) -> Result<Ledger, Raised> {
         lines.entry(who).or_default().push(e);
     }
     for who in &order {
-        let builder = !who.starts_with("s:");
-        let segs = ix.segments(who, &lines[who], builder)?;
-        ix.segs.insert(who.clone(), segs);
+        let segs = ix.segments(who, &lines[who], !who.starts_with("s:"))?;
+        ix.segs.insert(who.clone(), capped::split(segs, who, &caps));
     }
     let mut l = Ledger::default();
     let (lo, hi) = w.window;
@@ -870,6 +869,7 @@ pub fn book(w: &World) -> Result<Ledger, Raised> {
     Ok(l)
 }
 
+mod capped;
 mod cats;
 mod clue;
 mod gates;

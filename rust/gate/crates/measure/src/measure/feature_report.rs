@@ -344,6 +344,7 @@ pub fn report(ask: &Ask) -> Result<(String, PathBuf), Stop> {
             fixed(ratio, 2)
         ),
         format!("- tasks ticked: {done} of {total}"),
+        super::regressions::feature(root, &d, done)?,
         String::new(),
         "## Tripwires (FR-010) - what fired, or would have".to_owned(),
         String::new(),

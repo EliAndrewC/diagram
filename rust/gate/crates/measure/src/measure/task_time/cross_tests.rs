@@ -229,7 +229,7 @@ fn the_window_s_table_is_in_two_parts_each_its_own_denominator() {
         &[
             &format!("{tasks}\n\n| category | minutes | % of the tasks' | blocking | % of the tasks' |"),
             &format!("{landings}\n\n| category | minutes | % of the landings' | blocking | % of the landings' |"),
-            "| the tasks' side, working (all but waiting on the GM) | ",
+            "| the tasks' side, working (all but waiting on the GM or the soft cap) | ",
             "| the landings' side, working | ",
             // the cross-blocking row: 02:00 to 04:30, a tree free while a landing ran and the refused handout, counted once a second -
             // two trees, pa and pc, 03:00 to 04:00 (461 T33)

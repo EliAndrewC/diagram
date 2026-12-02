@@ -198,6 +198,16 @@ pub fn load(logs: &[(String, PathBuf)], since: &str, until: &str) -> Result<Load
                 .filter(|e| until.is_empty() || s(e, "t").as_str() <= until)
                 .map(tag),
         );
+        // the soft cap's stop and raise (471 T15) joins the stream the booking reads; it books no gap of its own (`book::capped`)
+        stream.extend(
+            got.aside
+                .iter()
+                .filter(|e| {
+                    is(e, "src", "soft-cap") && (until.is_empty() || s(e, "t").as_str() <= until)
+                })
+                .cloned()
+                .map(tag),
+        );
         aside.extend(got.aside.into_iter().map(tag));
     }
     let mut keyed = Vec::with_capacity(stream.len());
@@ -393,10 +403,14 @@ fn total(c: &[(String, Cell)]) -> Cell {
     })
 }
 
+/// The main session's time stopped by the weekly soft cap, from its stop to the cap's raise (471 T15, `book::capped`).
+pub const SOFT_CAP: &str = "waiting on the soft cap";
+
 /// Waiting on the GM (his turn, or away): reported, but out of every other percentage's denominator (the GM 2026-11-25: "time spent
-/// waiting for me should probably not be counted in those percentages, even if it is recorded").
+/// waiting for me should probably not be counted in those percentages, even if it is recorded") - and waiting on the soft cap with
+/// it, apart the same way (471 T15: the cap waits on the GM's raise).
 fn is_gm(cat: &str) -> bool {
-    cat.starts_with("the GM")
+    cat.starts_with("the GM") || cat == SOFT_CAP
 }
 
 /// The working time of `cats`: their total less the GM's.
@@ -508,7 +522,7 @@ fn tables(
     );
     let _ = writeln!(
         out,
-        "| working (all but waiting on the GM) | {} | | {} | {} | | {} |\n",
+        "| working (all but waiting on the GM or the soft cap) | {} | | {} | {} | | {} |\n",
         m(me_w.min),
         pct(mine.min, work.min),
         m(me_w.block),
@@ -600,6 +614,13 @@ pub fn render(
 ) -> String {
     let all_c = sums(l, &|_| true).0;
     let (all, work) = (total(&all_c), working(&all_c));
+    let capped = total(
+        &all_c
+            .iter()
+            .filter(|(c, _)| c == SOFT_CAP)
+            .cloned()
+            .collect::<Vec<_>>(),
+    );
     let d = sides(l, cross.both);
     let keys: Vec<&Key> = landed.iter().map(|(_, k)| k).collect();
     let landed_block = total(&sums(l, &|x| keys.contains(&x)).0).block;
@@ -607,7 +628,8 @@ pub fn render(
         "# The task time breakdown, {} to {} UTC ({} tasks landed)\n\nminutes {} (machine, overlapping), blocking {} (by task and dependency: \
          each task's own turns and what its next step waited on, summed over tasks, so it passes the clock where tasks ran side by side, in one session or across clones; \
          the landed tasks' {})\n\n\
-         Waiting on the GM: {} min blocking, {} of the window's blocking. It is left out of every other percentage: the GM's rows are \
+         Waiting on the GM: {} min blocking, {} of the window's blocking; waiting on the soft cap (471 T15): {} min blocking, {} of it. \
+         Both are left out of every other percentage: the GM's rows are \
          percentages of the whole (the task's, the window's), every other row's - minutes and blocking, of the task and of the window - \
          of its own side's working time, the GM's less (451 T510: the two sides' denominators are apart): the tasks' side {} min, {} min \
          blocking ({} of it a task waiting on a landing), the landings' side (every batch landing and every carry) {} min, {} min \
@@ -618,8 +640,10 @@ pub fn render(
         m(all.min),
         m(all.block),
         m(landed_block),
-        m(all.block - work.block),
-        pct(all.block - work.block, all.block),
+        m(all.block - work.block - capped.block),
+        pct(all.block - work.block - capped.block, all.block),
+        m(capped.block),
+        pct(capped.block, all.block),
         m(d.tasks.min),
         m(d.tasks.block),
         m(cross.both),
@@ -805,13 +829,16 @@ pub fn run(
     x.hand_ins = handed::of(&got.aside, window)?;
     x.lint_reds = lints::of(&got.aside, window)?;
     x.reuse = reuse::of(&g.pools, &landed, &x.turns);
-    let text = render(
+    let mut text = render(
         (&l, &whole),
         (&landed, batches),
         (window, got.window.0, &starts(root, clones)),
         (runs, &waited),
         &x,
     );
+    // 471 T18: the regression rate, the window's filings per task landed in it
+    let keys: Vec<book::Key> = landed.iter().map(|(_, k)| k.clone()).collect();
+    text.push_str(&super::regressions::window(root, window, only, &keys)?);
     Ok((text, window.1))
 }
 

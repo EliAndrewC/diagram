@@ -88,7 +88,7 @@ fn the_table_sets_each_figure_beside_the_other_and_each_share_of_its_side() {
         "| - of it a free tree during a landing | 4.0 | 0.0 | -4.0 |",
         "| - of it a handout refused uncarried | 1.0 | 0.0 | -1.0 |",
         "| the landings' side: blocking minutes | 5.0 | 0.0 | -5.0 |",
-        "| waiting on the GM: blocking minutes | 1.0 | 0.0 | -1.0 |",
+        "| waiting on the GM or the soft cap: blocking minutes | 1.0 | 0.0 | -1.0 |",
         "Builder places: A 4 for 120.0 min; B none read.",
         // B's tests are the whole of its side: the largest share leads, its change in points signed
         "| tests | 10.0 | 50.0% | 10.0 | 100.0% | +50.0 |\n| a task waited on a landing (cross-blocking) | 5.0 | 25.0% | 0.0 | 0.0% | -25.0 |\n| plan review: agents | 5.0 | 25.0% | 0.0 | 0.0% | -25.0 |",

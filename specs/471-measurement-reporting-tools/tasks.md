@@ -38,3 +38,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T21 a background run that died with no notice is still booked open to the window's end in its minutes: where_time::columns::runs ends a run only at an enqueue row, BgEnd, queued_command or TaskStop, so make task-progress's block rows and make task-time book a dead shell's span to the window end; 471 T07 bounds only its listing (Scene::shell_in_flight, the session's latest Stop or SubagentStop with inflight) - give the booking the same bound (rust/gate/crates/measure/src/measure/where_time/columns.rs, task_time/progress.rs)
       research: rendering
+- [ ] T20 make task-time's cross-blocking (task_time/cross.rs: a free pool tree not handed out while a landing ran, a refused handout) still counts the seconds inside a soft-cap window (471 T15's book/capped.rs windows) as a task waiting on a landing - the cap held the handouts, not the landing; cut the cap windows out of both sources
+      research: rendering

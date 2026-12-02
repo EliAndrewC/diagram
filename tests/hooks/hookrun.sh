@@ -268,6 +268,9 @@ trap '[ -n "$SUITE_PID" ] && kill_tree "$SUITE_PID"; pkill -P $$ 2>/dev/null; ex
 # the tree's store (below, 451 T281), which `make hooks-test` holds to the budget and the review (`l7r-guard messages check`)
 rm -rf "$WORK/$ID.messages" "$WORK/$ID.kept"
 export L7R_MESSAGE_CORPUS="$WORK/$ID.messages"
+# 471 T15: the event log reads the soft cap's state at a session's Stop and prompt; a suite reads an empty one, never the
+# session's own (a suite that tests the cap sets its own)
+export USAGE_CAP_DIR="$WORK/$ID.usage-cap"
 # A SUITE'S GIT DOES NOT FSYNC (feature 462 T568): `core.fsync=none` through GIT_CONFIG_*, as the Rust test runners have it
 # (`tests_tmp`, rust/gate/crates/rustc/src/rustc/run.rs, 462 T563) - the throwaway repositories a suite's fixtures make in its TMPDIR
 # are never read after a crash. APPENDED after the run's own entries (a GIT_CONFIG_COUNT that is no number counts as none), never in

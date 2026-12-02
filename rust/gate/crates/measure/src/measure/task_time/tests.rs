@@ -328,7 +328,7 @@ fn waiting_on_the_gm_is_out_of_every_other_percentage() {
         "| tests | 30.0 | 100.0% | 50.0% | 80.0 | 100.0% | 50.0% |",
         "| make static | tests | 1 | 30.0 | 100.0% | 50.0% | 80.0 | 100.0% | 50.0% |",
         "| all | 30.0 | | 50.0% | 100.0 | | 50.0% |",
-        "| working (all but waiting on the GM) | 30.0 | | 50.0% | 80.0 | | 50.0% |",
+        "| working (all but waiting on the GM or the soft cap) | 30.0 | | 50.0% | 80.0 | | 50.0% |",
     ] {
         assert!(out.contains(want), "{want}\n---\n{out}");
     }
