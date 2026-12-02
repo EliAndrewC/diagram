@@ -45,12 +45,12 @@ but for the chains a step names (units of one module, which share a suite, land 
 2026-12-01, `request.md`). Steps 7, 8, 12 and 13 are operations
 the coordinator runs with the migration's command (D6), each one unit, each landing a commit (its record) through the route.
 
-**From steps to tasks: a rolling `tasks.md`, the session's own measure.** The units come to 153 tasks (counted 2026-12-01 and 2026-12-02,
-method: the units this plan's steps list, one task each; 151 before step 4's unit S0 was added on 2026-12-01, 152 before step 5's unit E1 was split into E1a and E1b on 2026-12-02; step 10's "D14 onward" not counted, its number step 1's to set - at
+**From steps to tasks: a rolling `tasks.md`, the session's own measure.** The units come to 157 tasks (counted 2026-12-01 and 2026-12-02,
+method: the units this plan's steps list, one task each; 151 before step 4's unit S0 was added on 2026-12-01, 152 before step 5's unit E1 was split into E1a and E1b on 2026-12-02, 153 before step 6's units M1, M2 and M3 were split into seven the same day, at the session's ruling; step 10's "D14 onward" not counted, its number step 1's to set - at
 most 8, the 24 `dev/audits/` files three to a unit). The GM's "too many tasks for a single feature" (2026-12-01) was said of
 feature 466's tasks, and his remedy there was a split into features (Input); it is not answered here. `tasks.md`, written after
 this plan's review is FAITHFUL (not now), is a ROLLING plan - the session's own measure, not his: it limits how many of 463's
-tasks are open at once, not the feature's size, which stays 153 tasks under one plan (step 10's "D14 onward" not counted). Whether 463 is to be split as 466 was is
+tasks are open at once, not the feature's size, which stays 157 tasks under one plan (step 10's "D14 onward" not counted). Whether 463 is to be split as 466 was is
 put to him (Q2); filing a feature needs his approval (feature 377), so the session neither splits it nor reads his words as met.
 The rule: step N's tasks are written when step N's precondition stands, and every step not yet due has one task line, "write
 step N's tasks when step N's precondition stands". Written first: step 1, whose precondition stands, and - the session's
@@ -502,15 +502,30 @@ built from `develop` within minutes (464 T62).
 - **Verification**: the new test fails at the commit before step 2's first unit and passes after step 4's last.
 - **Pipeline after**: unchanged.
 
-### Step 6 - the migration's command, on a scratch world (D6, D7)
+### Step 6 - the migration's command, on a scratch world (D6, D7) (seven units: M1, M2 and M3, split at the session's ruling of 2026-12-02)
 
-- **Precondition**: step 5 landed.
+- **Precondition**: step 5 landed. Observed 2026-12-02 (the session's check, its dispatch, and the drafter's re-check the same
+  hour, ~03:10Z; method: `git merge-base --is-ancestor` on `origin/main` as fetched, and `tasks-done.md`'s boxes): E1a's commit
+  `92a692d482` and E1b's `b2c82b2282` are ancestors of `origin/main` - of `f62f974d71` at the session's check, and of
+  `881d3f4b73`, which holds `f62f974d71`, at the drafter's. Both boxes, T112 and T113, are ticked in `tasks-done.md` by
+  `881d3f4b73`, each annotated "landed on main by another route (a hand push or the direct route) - ticked by the lane (the
+  step), no gate"; no box of step 5 is open. T3's box (T043) is still open, as step 5 states; step 6 waits on step 5 alone.
+  M1a's to M3b's tasks: T115 to T121.
 - **Unit M1**: `layout-check` and `layout-move STEP=trees` with its restore; the handout pause (`layout-pause`, `layout-unpause`)
   and its refusal's test.
 - **Unit M2**: `STEP=cutover` and its restore, on a world shaped like today's (a mirror, a clone, pool trees, a lane log with rows,
   done refs, a namesake state file under each of step 1's rules): every check of FR-007's table asserted; a restore after a
   hand-in landed post-cutover carries that hand-in's refs and rows back.
 - **Unit M3**: `STEP=park` and its restore; the parked clone's refusal (an edit in it names the coordinator's tree) and its test.
+- **Split at the session's ruling of 2026-12-02, not this plan's** (its dispatch: each unit one job, at most three files, any
+  HELD file named - a limit of one job, narrower than The sizing's three): **Unit M1a**, `layout-check`; **Unit M1b**, `layout-move`
+  and `layout-restore` for `STEP=trees`; **Unit M1c**, the handout pause and its refusal; **Unit M2a**, `STEP=cutover`'s move;
+  **Unit M2b**, its restore; **Unit M3a**, `STEP=park` and its restore; **Unit M3b**, the parked clone's refusal. Where each line
+  falls is the drafter's choice, for spec-fidelity to rule on: a step's move and its restore are one job where the restore is the
+  move's inverse on the same world, tested by one round trip (trees, park); the cutover's restore is a job of its own, since it
+  carries what happened after the move and M2 names its own case for it. The order, the drafter's choice too: M1a first (the
+  command's module); M1b and M1c at once after it, sharing only the root `Makefile`; M2a after M1b, M2b after M2a and M3a after
+  M2b (the four share `builder_tree/layout.rs`); M3b after M2a, whose marker it reads.
 - **Verification**: `make rust-test CRATE=rust/gate/crates/task`; the parked-clone refusal's guard suite.
 - **Pipeline after**: unchanged (the command is unused until step 7).
 
@@ -543,7 +558,7 @@ built from `develop` within minutes (464 T62).
 - **Rollback**: `make layout-restore STEP=cutover`, under D7's precondition mirrored - the lane held, no batch open, every NEW
   tree free (else it waits, as the cutover did): the refs `/diagram` moved since are carried back into the clone fast-forward
   only, the rows appended since are appended to the clone's log, the registry and the marker restored, the runners restarted in
-  the old trees. Proven by M2. This wait is the same pause as the cutover's (Summary, The pause), and its minutes are recorded
+  the old trees. Proven by M2 (its restore, unit M2b). This wait is the same pause as the cutover's (Summary, The pause), and its minutes are recorded
   as the cutover's are.
 
 ### Step 9 - task branches in place of the done refs (D5)
@@ -635,7 +650,7 @@ built from `develop` within minutes (464 T62).
   The session puts it to him. It blocks no step: step 1 settles which of the 34 are found elsewhere, and step 12 parks the
   session clone and leaves this one standing until he rules.
 - **Q2, for the GM - is 463 to be split as 466 was?** His "I worry that that is too many tasks for a single feature" (2026-12-01)
-  was said of 466's tasks, and he split 466 into 467 to 474. 463 comes to 153 tasks under one plan (The sizing). The rolling
+  was said of 466's tasks, and he split 466 into 467 to 474. 463 comes to 157 tasks under one plan (The sizing). The rolling
   form is the session's own measure of the tasks open at once; it does not make the feature smaller. The question to him:
   does his worry stand for 463 too, so that its steps are filed as features of their own, or does 463 stay one feature? Filing
   one needs his approval (feature 377), so the session does neither on its own. It blocks no step: step 1 is the same either way.
