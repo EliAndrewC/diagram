@@ -703,11 +703,14 @@ work is fine. If you are going to modify this repo, ask the GM to /rename the se
     }
 }
 
+/// The mid-task state of a clone with uncommitted work, whose notices end with the step that finishes it.
+const UNCOMMITTED: &str = "has uncommitted work (mid-task)";
+
 /// The prompt's sync: mid-task only the mirror is refreshed; else the clone is synced with main.
 fn sync(cx: &Ctx, clone: &Path) -> Vec<String> {
     let c = clone.display();
     let midtask = if dirty(clone) {
-        "has uncommitted work (mid-task)"
+        UNCOMMITTED
     } else if cx.making(clone) {
         "has a make run going (a gate or a roll)"
     } else if locked(clone) {
@@ -774,11 +777,11 @@ fn sync_script(clone: &Path, args: &[&str], keep: usize) -> Result<String, Strin
         return Ok(text);
     }
     // a script that ran, failed and said nothing leaves the same empty tail: its exit is the one reason there is (-1: it gave no
-    // exit code, as a script a signal ended does)
+    // exit code, as a script a signal ended does); a silent exit names its next step, the run by hand that shows its output (467 T51)
     Err(match (tail(&text, keep), out.code) {
         (said, _) if !said.is_empty() => said,
-        (_, -1) => format!("{script} said nothing and gave no exit code (a signal ended it?)"),
-        (_, code) => format!("{script} exited {code} and said nothing"),
+        (_, -1) => format!("{script} said nothing and gave no exit code (a signal ended it?) - run {script} by hand to see why"),
+        (_, code) => format!("{script} exited {code} and said nothing - run {script} by hand to see why"),
     })
 }
 
@@ -795,8 +798,14 @@ fn refresh_mirror(cx: &Ctx, clone: &Path, midtask: &str) -> Vec<String> {
         Ok(text) => text,
         Err(why) => {
             crate::shared::once::clear(record.as_deref(), GUARD.name);
+            // uncommitted work keeps the full notice's next step (467 T51)
+            let finish = if midtask == UNCOMMITTED {
+                ". Finish and run sync-with-main.sh done"
+            } else {
+                ""
+            };
             return vec![format!(
-                "clone-sync: {c} {midtask} - clone merge skipped; mirror refresh FAILED: {why}"
+                "clone-sync: {c} {midtask} - clone merge skipped; mirror refresh FAILED: {why}{finish}"
             )];
         }
     };

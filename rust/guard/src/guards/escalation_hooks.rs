@@ -609,7 +609,7 @@ fn ask_unfiltered(event: &Event, session: &Session, clone: &Path) -> Vec<Answer>
     }
     write_fields(clone, &[("asked_told", key)]);
     if what == "offer" {
-        return refuse_stop(event, session, "offer-unfiltered", format!("OFFER UNFILTERED: your final message offers a decision back to the GM and no escalation-check has read it:\n  {line}\nAn offer is fine, and is not a question, but only for a decision that might otherwise have been floated as one.\nDispatch `escalation-check` with the draft as its prompt: it keeps the significant offers and cuts the routine.\n{KEPT_BEFORE}\nIf the line offers him nothing, go on and say nothing of this to him."));
+        return refuse_stop(event, session, "offer-unfiltered", format!("OFFER UNFILTERED: your final message offers a decision back to the GM and no escalation-check has read it:\n  {line}\nDispatch `escalation-check` with the draft as its prompt.\n{KEPT_BEFORE}\nIf the line offers him nothing, go on and say nothing of this to him."));
     }
     refuse_stop(event, session, "question-unfiltered", format!("QUESTION UNFILTERED: your final message puts something to the GM and no escalation-check has read it:\n  {line}\nDispatch `escalation-check` with the draft as its prompt and send what it keeps. A question the record or the\nresearch answers is not his (root CLAUDE.md, \"Research\"); his are taste and genuine forks.\n{KEPT_BEFORE}\nIf the line puts nothing to him, go on and say nothing of this to him."))
 }

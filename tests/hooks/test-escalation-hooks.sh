@@ -152,7 +152,7 @@ echo "10. an OFFER is not a question, but owes the significance test (feature 42
 : > "$TR"; gm_said "carry on"
 rc=0; final_stop 'I kept the 104 ft homestead ground. I can switch to the attested 75 ft if you would rather.' || rc=$?
 [ "$rc" -eq 2 ] && ok "an offer-only message is refused once" || no "an unfiltered offer passed" "(rc=$rc)"
-grep -q "OFFER UNFILTERED" "$HOOK_ERR" && grep -q "significant" "$HOOK_ERR" && ok "...with the significance instruction, not the question one" || no "the offer refusal text" "$(cat "$HOOK_ERR")"
+grep -q "OFFER UNFILTERED" "$HOOK_ERR" && grep -q "offers a decision back" "$HOOK_ERR" && ! grep -q "QUESTION UNFILTERED" "$HOOK_ERR" && ok "...the offer's refusal, not the question one" || no "the offer refusal text" "$(cat "$HOOK_ERR")"
 rc=0; final_stop 'I kept the 104 ft ground; I can switch it if you would rather. Shall I file the lane fix as a new task?' || rc=$?
 [ "$rc" -eq 2 ] && grep -q "QUESTION UNFILTERED" "$HOOK_ERR" && ok "a message with an ask and an offer is refused as a question" || no "ask+offer" "(rc=$rc)"
 rm -f "$TR"

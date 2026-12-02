@@ -379,15 +379,15 @@ silent() { # silent <label> <the words after the colon>; the script as the calle
   echo edit >> "$FAILC/f"
   OUT=$(printf '{"session_id":"sid-fail"}' | CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
   git -C "$FAILC" checkout -q -- f
-  check "$1: the mirror refresh notice says so" "clone-sync: $FAILC has uncommitted work (mid-task) - clone merge skipped; mirror refresh FAILED: $2" "$OUT"
+  check "$1: the mirror refresh notice says so" "clone-sync: $FAILC has uncommitted work (mid-task) - clone merge skipped; mirror refresh FAILED: $2. Finish and run sync-with-main.sh done" "$OUT"
 }
 silent "a missing sync script" "$SCRIPT could not be started (No such file or directory (os error 2))"
 stub "$FAILC"; chmod -x "$FAILC/$SCRIPT"
 silent "a sync script not executable" "$SCRIPT could not be started (Permission denied (os error 13))"
 stub "$FAILC" 'exit 7'
-silent "a sync script that exits 7 saying nothing" "$SCRIPT exited 7 and said nothing"
+silent "a sync script that exits 7 saying nothing" "$SCRIPT exited 7 and said nothing - run $SCRIPT by hand to see why"
 stub "$FAILC" 'kill -9 $$'
-silent "a sync script a signal ends" "$SCRIPT said nothing and gave no exit code (a signal ended it?)"
+silent "a sync script a signal ends" "$SCRIPT said nothing and gave no exit code (a signal ended it?) - run $SCRIPT by hand to see why"
 
 # once per session - a warning that repeats every prompt is noise the GM learns to skip
 OUT=$(printf '{"session_id":"sid-fj"}' \

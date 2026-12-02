@@ -395,7 +395,7 @@ pub(crate) fn refusal(
             spec.extend(extra.iter().map(|e| (*e).to_owned()));
             let msg = c.message.clone().unwrap_or_else(|| format!("{f}: <the amendment in a line>"));
             format!(
-                "Commit your own paths only (git leaves the rest staged for the commit that staged them):\n  \
+                "Commit your own paths only:\n  \
 git -C {} commit -m {} -- {}\n",
                 c.repo,
                 quoted(&msg),
@@ -407,12 +407,15 @@ git -C <clone> commit -m \"<feature>: ...\" -- specs/<feature dir>/\n"
             .to_owned(),
     };
     format!(
-        "\n\u{1b}[1mBLOCKED: a {agent} commit carries only its own feature's files (467 T32).\u{1b}[0m\n\
+        "\n\u{1b}[1mBLOCKED: a {agent} commit carries only its own feature's files.\u{1b}[0m\n\
 Outside {}:\n{listed}{more}\n\n\
-Another spec cycle in this clone may have staged them; a plain commit would sweep them into yours.\n{own}\
+{own}\
 A path you staged by mistake:  git -C {} restore --staged -- <path>\n\
-To commit as it stands: {TOKEN}=\"<reason>\" in the command.\n",
-        feature.map_or_else(|| "any one feature's directory".to_owned(), |f| format!("feature {f}'s directory")),
+To commit as it stands: {TOKEN}=\"<reason, two words or more>\" in the command.\n",
+        feature.map_or_else(
+            || "any one feature's directory".to_owned(),
+            |f| format!("feature {f}'s directory")
+        ),
         c.repo,
     )
 }
