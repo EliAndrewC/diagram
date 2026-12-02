@@ -30,3 +30,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T59 after 468 T50 (a82c96b2f6) every arbiter ruling records in the coordinator's clone; at review-tier builder, a builder's own REVIEW=plan accept would then land in the coordinator's plan rather than the builder's tree (T50's builder, 2026-12-02) - keep a builder-tier plan ruling in the asking tree, or route it by the trigger's kind
       research: rendering
+- [ ] T62 [bugfix] a superseded batch's fix-up repair stays live after its commit is carried: r124 (lane-78, superseded; 02c17b77dc carried by 463 T125 as d843609b5f, ticked 18013cc957) still names refs/l7r/done/463-T115 and 468-T55, and make repair-moot refuses it ('a batch's fix-up - its hand-in answers it, or make lane-end ends its batch') though lane-78 already ended superseded; a carry of a fix-up commit (make carry) should close its repair, and repair-moot should accept a fix-up whose batch has ended
+      research: rendering
