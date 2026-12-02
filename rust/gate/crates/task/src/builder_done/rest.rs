@@ -61,7 +61,7 @@ pub(super) fn unapplied(tree: &Path, changed: &[(String, String)]) -> Option<Str
 
 /// The `rest` of `shas` written for `tree`, one `make carry-stacked` line a change (`repairs::rest_line`: the no-commit carry's
 /// door, stacked, through make - the binary's own line is refused by the make-only guard); what to say of it.
-pub(super) fn write(tree: &Path, rest: &[String]) -> String {
+pub(crate) fn write(tree: &Path, rest: &[String]) -> String {
     let lines = rest.iter().fold(String::new(), |mut all, sha| {
         let _ = writeln!(all, "{}", repairs::rest_line(sha));
         all

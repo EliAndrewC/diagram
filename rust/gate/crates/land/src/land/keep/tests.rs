@@ -98,7 +98,7 @@ fn a_main_conflict_is_merged_uncommitted_and_left_with_its_merge_in_progress() {
     assert_eq!(odd.code, 2);
     assert!(odd
         .stderr
-        .starts_with("usage: l7r-gate land --keep merge|revert <sha>"));
+        .starts_with("usage: l7r-gate land --keep merge|revert|resolve <sha>"));
 }
 
 #[test]
@@ -180,4 +180,61 @@ fn a_main_conflict_the_takings_rules_resolve_is_left_staged_and_named_and_no_tre
         r.stderr.starts_with("keep: refused - ") && r.stderr.contains(" is no git tree: ");
     assert_eq!(r.code, 2);
     assert!(refused, "{}", r.stderr);
+}
+
+#[test]
+fn a_stopped_pick_is_resolved_as_far_as_its_rules_go_and_the_rest_left_unmerged() {
+    // RED FIRST (468 T51, r116 for 463 T069, 2026-12-02): the keep knew no `resolve`, so a repair's conflicting change had no door
+    let (_dir, root) = repo("keep-resolve");
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    let line = |t: &str| {
+        TASKS.replace(
+            "tooling only\n",
+            &format!("tooling only\n- none: {t} - tooling only\n"),
+        )
+    };
+    let change = commit_on(
+        &root,
+        &base,
+        &[(TASKS_MD, &line("T7")), ("rust/lib.rs", "fn change() {}\n")],
+        "the ejected change",
+    );
+    let tip = commit_on(
+        &root,
+        &base,
+        &[(TASKS_MD, &line("T8")), ("rust/lib.rs", "fn tip() {}\n")],
+        "staging's tip",
+    );
+    let stopped = std::process::Command::new("git")
+        .args(["cherry-pick", "-n", &change])
+        .current_dir(&root)
+        .output()
+        .unwrap();
+    assert!(!stopped.status.success());
+    assert_eq!(unmerged(&root), format!("rust/lib.rs\n{TASKS_MD}"));
+    // the tasks.md by its rule, staged; the code left unmerged and named, the tree at the tip
+    let r = super::super::cli(
+        &["--keep".to_owned(), "resolve".to_owned(), change.clone()],
+        &root,
+    );
+    assert_eq!(r.code, 3, "{}", r.stderr);
+    assert_eq!(r.stdout, "rust/lib.rs\n");
+    let said = format!("keep: {} applied uncommitted, IN CONFLICT - left unmerged: rust/lib.rs; resolved {TASKS_MD} (both sides' list lines)\n", &change[..10]);
+    assert_eq!(r.stderr, said);
+    assert_eq!(unmerged(&root), "rust/lib.rs");
+    let tasks = std::fs::read_to_string(root.join(TASKS_MD)).unwrap();
+    let both = tasks.contains("T7 - ") && tasks.contains("T8 - ");
+    assert!(both, "{tasks}");
+    assert_eq!(git(&root, &["rev-parse", "HEAD"]), tip);
+    // the builder resolves the code and adds it: asked again, nothing is left
+    put(&root, "rust/lib.rs", "fn both() {}\n");
+    git(&root, &["add", "rust/lib.rs"]);
+    let r = cli(&root, "resolve", &change);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(
+        r.stderr
+            .contains("applied uncommitted, nothing left unmerged\n"),
+        "{}",
+        r.stderr
+    );
 }

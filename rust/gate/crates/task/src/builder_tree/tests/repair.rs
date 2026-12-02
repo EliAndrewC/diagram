@@ -165,3 +165,155 @@ fn a_repair_outside_staged_is_handed_out_at_its_start_as_before() {
     assert_ne!(head, staging);
     assert!(!r.stderr.contains("the lane's ejected"), "{}", r.stderr);
 }
+
+/// The gate binary's doors as r116's world asks them: [`doors`]' and the keep's `resolve` form, which here resolves every unmerged
+/// path under `specs/` by the change's side (standing in for the carry's rules) and names the rest, exit 3 while any stands.
+fn resolving_doors(dir: &Path) -> Vec<String> {
+    let script = dir.join("land-doors-resolve");
+    write_executable(
+        &script,
+        "#!/bin/sh\ncase \"$2\" in\n--take-main) echo \"take-main: nothing to take\"; exit 0;;\n--merge-main) git checkout -q -f --detach \"$3\" || exit 2; git rev-parse HEAD; echo \"merge-main: held\" >&2; exit 0;;\n--keep) [ \"$3\" = resolve ] || exit 2\n  for p in $(git diff --name-only --diff-filter=U); do case \"$p\" in specs/*) git checkout -q --theirs -- \"$p\" && git add -- \"$p\";; esac; done\n  left=$(git diff --name-only --diff-filter=U)\n  [ -z \"$left\" ] && { echo \"keep: resolved\" >&2; exit 0; }\n  echo \"$left\"; echo \"keep: $4 applied uncommitted, IN CONFLICT - left unmerged: $left\" >&2; exit 3;;\nesac\nexit 2\n",
+    );
+    vec![script.to_string_lossy().into_owned(), "land".to_owned()]
+}
+
+/// r116's shape: the change C (a script and its feature's plan) ejected, `staging` holding C, its revert and then a later commit
+/// to its plan and, with `script`, its script - so C no longer applies cleanly onto `staging`'s tip; with `then`, a second ejected
+/// change D after C. The ejected changes and `staging`'s tip.
+fn ejected_then_moved(root: &Path, script: bool, then: bool) -> (Vec<String>, String) {
+    git(root, &["update-ref", MAIN, "HEAD"]);
+    put(root, "specs/9001-x/plan.md", "change\n");
+    commit(root, "scripts/n.py", "n = 1\n");
+    let mut ejected = vec![git(root, &["rev-parse", "HEAD"])];
+    if then {
+        commit(root, "scripts/m.py", "m = 1\n");
+        ejected.push(git(root, &["rev-parse", "HEAD"]));
+    }
+    git(root, &["update-ref", DEVELOP, "HEAD"]);
+    let reverts = ejected.len().to_string();
+    git(
+        root,
+        &["revert", "--no-edit", &format!("HEAD~{reverts}..HEAD")],
+    );
+    if script {
+        put(root, "scripts/n.py", "n = 2\n");
+    }
+    commit(root, "specs/9001-x/plan.md", "later\n");
+    let staging = git(root, &["rev-parse", "HEAD"]);
+    git(root, &["update-ref", STAGING, &staging]);
+    git(root, &["reset", "-q", "--hard", MAIN]);
+    let list = ejected
+        .iter()
+        .map(|c| format!("\"{c}\""))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let lane = root.join(".git/l7r-lane");
+    put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-12-02T10:46:44Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [{list}], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"review f1 edge\"], \"attempt\": \"/c/.git/l7r-lane/attempts/lane-1-1.log\"}}\n"));
+    let ejects = ejected.iter().fold(String::new(), |all, c| all + &format!("{{\"utc\": \"2026-12-02T10:46:44Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"{c}\", \"repair\": \"r1\", \"why\": \"red\", \"revert\": \"{staging}\"}}\n"));
+    put(&lane, "lane.jsonl", &ejects);
+    (ejected, staging)
+}
+
+/// r1's brief asked in `root` under `e`: the reply and the tree T01 holds, if any.
+fn briefed(root: &Path, e: &Env) -> (l7r_gate_core::Reply, Option<PathBuf>) {
+    let r = crate::builder_brief::run(
+        &words(&["T01", "9001", "fix", "", "", "", "", "", "", "r1"]),
+        root,
+        e,
+        "",
+    );
+    let tree = super::pool_of(root)
+        .into_iter()
+        .find(|t| t.tasks == ["T01"])
+        .map(|t| t.tree);
+    (r, tree)
+}
+
+#[test]
+fn a_staged_repair_whose_change_conflicts_is_handed_out_with_what_no_rule_resolves_left_unmerged() {
+    // RED FIRST (468 T51, r116 for 463 T069, 2026-12-02): the apply's conflict refused the handout, so no repair could be briefed
+    let (dir, root) = world("pool-repair-conflict");
+    let (ejected, staging) = ejected_then_moved(&root, true, false);
+    let change = &ejected[0];
+    let e = Env {
+        land: resolving_doors(&dir),
+        ..staged(&dir)
+    };
+    let (r, tree) = briefed(&root, &e);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let tree = tree.unwrap();
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), staging, "{}", r.stderr);
+    // the plan resolved by its rule and staged, the script left unmerged for the builder, and both said
+    assert_eq!(
+        git(&tree, &["diff", "--name-only", "--diff-filter=U"]),
+        "scripts/n.py"
+    );
+    assert_eq!(
+        std::fs::read_to_string(tree.join("specs/9001-x/plan.md")).unwrap(),
+        "change\n"
+    );
+    assert!(
+        r.stderr.contains(&format!(
+            "builder-tree: it builds on the lane's ejected {} (\"c\"): applied onto the tree's start uncommitted, IN CONFLICT - its rules resolved what they cover; left unmerged for the builder: scripts/n.py (resolve each, `git add` it; the builder's done hands it in whole with the fix)",
+            &change[..10]
+        )),
+        "{}",
+        r.stderr
+    );
+    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    assert!(
+        log.lines()
+            .any(|l| l.contains("\"event\":\"builds-on\"") && l.contains(change.as_str())),
+        "{log}"
+    );
+}
+
+/// A conflict its rules resolve whole is handed out with nothing left; a resolve door that fails still refuses, the tree put back.
+#[test]
+fn a_staged_repair_s_conflict_its_rules_resolve_whole_is_handed_out_and_a_failing_door_refuses() {
+    let (dir, root) = world("pool-repair-resolved");
+    let (ejected, _) = ejected_then_moved(&root, false, false);
+    let e = Env {
+        land: resolving_doors(&dir),
+        ..staged(&dir)
+    };
+    let (r, tree) = briefed(&root, &e);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let tree = tree.unwrap();
+    let said = format!("builder-tree: it builds on the lane's ejected {} (\"c\"): applied onto the tree's start uncommitted, its conflict resolved by its rules - ", &ejected[0][..10]);
+    assert!(r.stderr.contains(&said), "{}", r.stderr);
+    assert_eq!(git(&tree, &["diff", "--name-only", "--diff-filter=U"]), "");
+    crate::builder_tree::run(&words(&["release", "T01", "9001"]), &root, &e);
+    git(&tree, &["reset", "-q", "--hard"]);
+    let failing = Env {
+        land: vec!["false".to_owned()],
+        ..staged(&dir)
+    };
+    let (no, _) = briefed(&root, &failing);
+    assert_eq!(no.code, 2, "{}", no.stderr);
+    let words = "its conflict's rules could not be asked (land --keep resolve)";
+    assert!(no.stderr.contains(words), "{}", no.stderr);
+    assert_eq!(git(&tree, &["status", "--porcelain"]), "");
+}
+
+/// A conflict in the first of two ejected changes: the second is not applied but logged and named in the tree's rest.
+#[test]
+fn a_staged_repair_s_later_change_after_a_kept_conflict_is_named_in_the_rest() {
+    let (dir, root) = world("pool-repair-rest");
+    let (ejected, _) = ejected_then_moved(&root, true, true);
+    let e = Env {
+        land: resolving_doors(&dir),
+        ..staged(&dir)
+    };
+    let (r, tree) = briefed(&root, &e);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let tree = tree.unwrap();
+    let rest = std::fs::read_to_string(crate::builder_done::rest::path(&tree).unwrap()).unwrap();
+    assert_eq!(rest, format!("make carry-stacked COMMIT={}\n", ejected[1]));
+    assert!(!tree.join("scripts/m.py").exists());
+    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let logged = log
+        .lines()
+        .any(|l| l.contains("\"event\":\"builds-on\"") && l.contains(ejected[1].as_str()));
+    assert!(logged, "{log}");
+}

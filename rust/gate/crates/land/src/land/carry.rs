@@ -448,6 +448,18 @@ pub(super) fn resolve_all(
     sha: &str,
     form: Form,
 ) -> Result<Result<Vec<String>, Vec<String>>, String> {
+    resolve_among(root, unmerged, unmerged, sha, form)
+}
+
+/// [`resolve_all`] over `these` of the pick's `unmerged` paths: a tasks.md among `unmerged` is never taken as cleanly merged.
+fn resolve_among(
+    root: &Path,
+    these: &[String],
+    every: &[String],
+    sha: &str,
+    form: Form,
+) -> Result<Result<Vec<String>, Vec<String>>, String> {
+    let unmerged = these;
     let scratch = git_dir(root)?.join("l7r-carry");
     std::fs::create_dir_all(&scratch).map_err(super::io)?;
     // a feature's archive index and note first, by the archive's merge rule (464 T133: two ticks' parts numbered alike)
@@ -501,7 +513,7 @@ pub(super) fn resolve_all(
         done.push(format!("{PAGE} (regenerated)"));
     }
     // a tasks.md git merged cleanly keeps its boxes' lines too
-    done.extend(clean_boxes(root, sha, unmerged)?);
+    done.extend(clean_boxes(root, sha, every)?);
     Ok(Ok(done))
 }
 

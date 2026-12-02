@@ -12,6 +12,10 @@
 //!   put back as the tip has it ([`eject_revert::one`], [`eject_revert::kept`]: the revert covers the code, not the record, as the
 //!   ejection's own revert does), and the stopping paths left unmerged.
 //!
+//! - `resolve <sha>` (468 T51) - a repair's ejected change whose no-commit apply (`keep=pick`) stopped in conflict in the tree: each
+//!   unmerged path a carry's rule resolves resolved and staged, the rest left unmerged ([`carry::apply::resolve_kept`]); the tree is not
+//!   clean by design, so it is asked of none.
+//!
 //! Exit 0 applied with nothing left, 3 applied with the paths left unmerged (named on stdout, one a line), 2 refused (the tree put
 //! back at its tip). A DECISION of T03: the whole resolution or none, as the carry's no-commit form leaves a conflict (`carry::apply`):
 //! the rules' partial work is not undone, but what stops is left as git left it.
@@ -24,7 +28,7 @@ use l7r_gate_core::Reply;
 use super::branches::short;
 use super::carry::ledger::NO_UNION;
 use super::unfinished::{git, lines, refusals};
-use super::{eject_revert, take_main};
+use super::{carry, eject_revert, take_main};
 
 /// What a keep came to: the paths left unmerged (none where all was applied), and what was resolved by a rule.
 type Kept = (Vec<String>, Vec<String>);
@@ -76,6 +80,14 @@ pub(super) fn cli(tree: &Path, form: &str, sha: &str) -> Reply {
         stderr,
         code,
     };
+    if form == "resolve" {
+        return told(
+            tree,
+            sha,
+            carry::apply::resolve_kept(tree, sha).map(|(done, left)| (left, done)),
+            "applied",
+        );
+    }
     let clean = refusals(tree).and_then(|stops| {
         let dirty = git(tree, &["status", "--porcelain", "--untracked-files=no"])?.1;
         Ok([stops, lines(&dirty)].concat())
@@ -101,36 +113,48 @@ pub(super) fn cli(tree: &Path, form: &str, sha: &str) -> Reply {
         _ => {
             return out(
                 String::new(),
-                "usage: l7r-gate land --keep merge|revert <sha>\n".to_owned(),
+                "usage: l7r-gate land --keep merge|revert|resolve <sha>\n".to_owned(),
                 2,
             )
         }
     };
-    match kept {
-        Ok((left, resolved)) if left.is_empty() => {
-            let ruled = if resolved.is_empty() {
-                String::new()
-            } else {
-                format!("; resolved {}", resolved.join(", "))
-            };
-            out(
-                String::new(),
-                format!(
-                    "keep: {} {what} uncommitted, nothing left unmerged{ruled}\n",
-                    short(sha)
-                ),
-                0,
-            )
+    told(tree, sha, kept, what)
+}
+
+/// What a keep came to, said: exit 0 nothing left, 3 the paths left unmerged on stdout, 2 refused with the tree put back.
+fn told(tree: &Path, sha: &str, kept: Result<Kept, String>, what: &str) -> Reply {
+    let out = |stdout: String, stderr: String, code: i32| Reply {
+        stdout,
+        stderr,
+        code,
+    };
+    let ruled = |resolved: &[String]| {
+        if resolved.is_empty() {
+            String::new()
+        } else {
+            format!("; resolved {}", resolved.join(", "))
         }
-        Ok((left, _)) => out(
+    };
+    match kept {
+        Ok((left, resolved)) if left.is_empty() => out(
+            String::new(),
+            format!(
+                "keep: {} {what} uncommitted, nothing left unmerged{}\n",
+                short(sha),
+                ruled(&resolved)
+            ),
+            0,
+        ),
+        Ok((left, resolved)) => out(
             left.iter().fold(String::new(), |mut o, p| {
                 let _ = writeln!(o, "{p}");
                 o
             }),
             format!(
-                "keep: {} {what} uncommitted, IN CONFLICT - left unmerged: {}\n",
+                "keep: {} {what} uncommitted, IN CONFLICT - left unmerged: {}{}\n",
                 short(sha),
-                left.join(" ")
+                left.join(" "),
+                ruled(&resolved)
             ),
             3,
         ),

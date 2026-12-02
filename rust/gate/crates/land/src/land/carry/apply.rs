@@ -223,3 +223,46 @@ pub(super) fn told(root: &Path, commit: &str, applied: &Applied, said: &mut Said
         }
     }
 }
+
+/// A stopped no-commit apply of `sha` in `root` RESOLVED AS FAR AS ITS RULES GO (468 T51, the keep's `resolve` form): where
+/// [`super::resolve_all`] stops, all or none, the paths no rule resolves are set aside and the rest asked again - a review record beside
+/// a plan.md set aside, and the generated page beside a Makefile set aside, set aside with it (each rule reads the other) - until a
+/// pass resolves what is asked or nothing more can be told apart. What was resolved, each with its rule; the paths still unmerged.
+pub(in super::super) fn resolve_kept(
+    root: &Path,
+    sha: &str,
+) -> Result<(Vec<String>, Vec<String>), String> {
+    let every = index_paths(root)?.0;
+    let mut aside: Vec<String> = Vec::new();
+    let mut done = Vec::new();
+    // a pass whose stops name none of what it asked (the archive's merge) ends it: nothing more can be told apart
+    let mut more = true;
+    while more {
+        let reads_aside = |p: &String| {
+            (p == super::PAGE && aside.iter().any(|a| a == "Makefile"))
+                || p.strip_suffix(super::RECORD)
+                    .is_some_and(|dir| aside.contains(&format!("{dir}plan.md")))
+        };
+        let asked: Vec<String> = every
+            .iter()
+            .filter(|p| !aside.contains(p) && !reads_aside(p))
+            .cloned()
+            .collect();
+        if asked.is_empty() {
+            break;
+        }
+        match super::resolve_among(root, &asked, &every, sha, Form::NoCommit)? {
+            Ok(resolved) => (done, more) = (resolved, false),
+            Err(stops) => {
+                let stopped: Vec<String> = asked
+                    .iter()
+                    .filter(|p| stops.iter().any(|s| s.starts_with(&format!("{p} ("))))
+                    .cloned()
+                    .collect();
+                more = !stopped.is_empty();
+                aside.extend(stopped);
+            }
+        }
+    }
+    Ok((done, index_paths(root)?.0))
+}

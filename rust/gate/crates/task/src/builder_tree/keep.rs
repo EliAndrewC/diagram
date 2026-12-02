@@ -10,8 +10,13 @@
 //! by the no-commit carry's door (`Env::apply`, as `build_on` applies done commits), each logged `builds-on`. The tree stands at the
 //! hand-in base with the change whole in it, so the hand-in carries the change and its fix. WHY: repair r77 (464 T129, 2026-11-30)
 //! was handed out at `develop`'s tip, which held the ejected c6aeed6c54 committed while `staging` held it reverted; nothing was
-//! applied, and its first hand-in carried only the fix onto `staging`, where it did not build. An apply that does not end verified
-//! refuses the handout, the tree put back (the easier route, as `build_on`'s: the record is silent on a handout's conflict).
+//! applied, and its first hand-in carried only the fix onto `staging`, where it did not build. An apply that STOPS IN CONFLICT is
+//! kept (468 T51; r116 for 463 T069, 2026-12-02: its change conflicted with `staging`'s tip in a plan.md and tasks.md its rules
+//! resolve and one test script, so no tree was handed out and the repair could not be briefed): the land door's `--keep resolve
+//! <sha>` resolves each path a carry's rule covers and stages it, the rest is left unmerged and named for the builder - as a hand-in's
+//! resume resolves by rule what the builder did not - and any later change is logged and named in the tree's rest
+//! ([`rest::write`]), git picking nothing over unmerged paths. Any other apply that does not end verified (no path unmerged), or a
+//! door that fails, still refuses the handout, the tree put back.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -21,10 +26,12 @@ use l7r_shared::builder_pool;
 
 use super::base::door;
 use super::{git, refused, release, text, Env, Pool};
-use crate::builder_done::{apply_one, builds_on};
+use crate::builder_done::{apply_one, builds_on, rest};
 
 /// The form that applies a repair's ejected changes (the module's doc).
 pub(crate) const PICK: &str = "pick";
+/// The land door's form that resolves a stopped no-commit apply's conflicts by the carry's rules, leaving the rest (468 T51).
+const RESOLVE: &str = "resolve";
 
 /// `keep`'s door run in the held `tree`, held for `holder`: what was said, or why the handout is refused. None asked, nothing done.
 pub(super) fn keep_in(
@@ -72,18 +79,67 @@ pub(super) fn keep_in(
 /// with the tree put back clean at its HEAD.
 fn picked(p: &Pool, tree: &Path, holder: &str, shas: &str, env: &Env) -> Result<String, String> {
     let mut said = String::new();
-    for (i, sha) in shas.split(',').filter(|s| !s.is_empty()).enumerate() {
+    let all: Vec<&str> = shas.split(',').filter(|s| !s.is_empty()).collect();
+    for (i, sha) in all.iter().copied().enumerate() {
         let short = sha.get(..10).unwrap_or(sha);
         let subject = text(&git(&p.clone, &["log", "-1", "--format=%s", sha]).1);
-        if let Some(why) = apply_one(tree, sha, i > 0, env) {
-            git(tree, &["reset", "-q", "--hard"]);
-            git(tree, &["clean", "-fdq"]);
-            return Err(format!("builder-tree: refused - no tree handed out: the lane's ejected {short} (\"{subject}\") could not be applied in {} uncommitted - {}\n", tree.display(), why.trim_end()));
-        }
+        let named = format!("the lane's ejected {short} (\"{subject}\")");
+        let Some(why) = apply_one(tree, sha, i > 0, env) else {
+            builds_on(p, tree, holder, sha, env);
+            let _ = writeln!(said, "builder-tree: it builds on {named}: applied onto the tree's start uncommitted - the builder's done hands it in whole with the fix");
+            continue;
+        };
+        // 468 T51: a conflict is kept, what the carry's rules cover resolved by the keep's `resolve` door, the rest left unmerged
+        let left = match conflict_kept(tree, sha, env) {
+            Ok(left) => left,
+            Err(how) => {
+                git(tree, &["reset", "-q", "--hard"]);
+                git(tree, &["clean", "-fdq"]);
+                return Err(format!("builder-tree: refused - no tree handed out: {named} could not be applied in {} uncommitted - {}{how}\n", tree.display(), why.trim_end()));
+            }
+        };
         builds_on(p, tree, holder, sha, env);
-        let _ = writeln!(said, "builder-tree: it builds on the lane's ejected {short} (\"{subject}\"): applied onto the tree's start uncommitted - the builder's done hands it in whole with the fix");
+        if left.is_empty() {
+            let _ = writeln!(said, "builder-tree: it builds on {named}: applied onto the tree's start uncommitted, its conflict resolved by its rules - the builder's done hands it in whole with the fix");
+            continue;
+        }
+        let _ = writeln!(said, "builder-tree: it builds on {named}: applied onto the tree's start uncommitted, IN CONFLICT - its rules resolved what they cover; left unmerged for the builder: {} (resolve each, `git add` it; the builder's done hands it in whole with the fix)", left.join(" "));
+        // git picks nothing over unmerged paths: the later changes logged and named, as an integrate repair's rest is (461 T102)
+        let later: Vec<String> = all[i + 1..].iter().map(|s| (*s).to_owned()).collect();
+        if !later.is_empty() {
+            for s in &later {
+                builds_on(p, tree, holder, s, env);
+            }
+            said.push_str(&rest::write(tree, &later));
+        }
+        break;
     }
     Ok(said)
+}
+
+/// A no-commit apply of `sha` stopped in conflict in `tree`, kept (468 T51): the keep's `resolve` door run there - each unmerged
+/// path a carry's rule resolves resolved and staged - and the paths still unmerged; or, where the apply left none unmerged (a
+/// refusal, not a conflict) or the door failed, what to add to the refusal.
+fn conflict_kept(tree: &Path, sha: &str, env: &Env) -> Result<Vec<String>, String> {
+    let unmerged = || {
+        text(&git(tree, &["diff", "--name-only", "--diff-filter=U"]).1)
+            .lines()
+            .map(str::to_owned)
+            .collect::<Vec<_>>()
+    };
+    if unmerged().is_empty() {
+        return Err(String::new());
+    }
+    let (code, _, err) = door(env, tree, &["--keep", RESOLVE, sha]);
+    let left = unmerged();
+    match code {
+        0 if left.is_empty() => Ok(left),
+        3 if !left.is_empty() => Ok(left),
+        _ => Err(format!(
+            "\n  its conflict's rules could not be asked (land --keep {RESOLVE}): {}",
+            err.trim_end()
+        )),
+    }
 }
 
 /// A cold handout at a ref with its keep done (as [`keep_in`] for a warm one), the new tree released on a refusal.
