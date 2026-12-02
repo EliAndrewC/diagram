@@ -45,6 +45,16 @@ fn a_backtick_that_would_run_is_named() {
     assert!(many.ends_with("(and 1 more)"));
 }
 
+/// 474 T37: a `$'...'` ANSI-C string is quoted as a single-quoted one is - bash runs no backtick inside it - and its `\'` does not
+/// close it; outside it, and inside double quotes where `$'` is two plain characters, a span still runs.
+#[test]
+fn an_ansi_c_string_runs_no_backtick() {
+    assert_eq!(backtick_problem("printf $'see `make quick`\\n'"), None);
+    assert_eq!(backtick_problem("echo $'it\\'s `make done`'"), None);
+    assert!(backtick_problem("echo $'a' \"`make quick`\"").is_some());
+    assert!(backtick_problem("echo \"$'`make quick`'\"").is_some());
+}
+
 #[test]
 fn a_dash_m_that_needs_a_heredoc_is_named() {
     assert_eq!(

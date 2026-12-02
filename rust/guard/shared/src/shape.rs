@@ -256,16 +256,24 @@ fn cut(pattern: &Lazy, text: &str, group: usize) -> (String, Vec<String>) {
     (out + &text[from..], groups)
 }
 
-/// The quote walk over text whose heredocs are gone.
+/// The quote walk over text whose heredocs are gone. A `$'...'` ANSI-C string (outside double quotes) runs no backtick, as a
+/// single-quoted one runs none, but a backslash escapes inside it, so its `\'` does not close it (474 T37: a builder's
+/// `printf $'it\'s `x`'` was refused, 2026-12-02).
 fn walk_backticks(text: &str, in_double: bool, spans: &mut Vec<String>) {
     let chars: Vec<char> = text.chars().collect();
     let n = chars.len();
-    let (mut sq, mut esc, mut dq) = (false, false, in_double);
+    let (mut sq, mut esc, mut dq, mut ansi) = (false, false, in_double, false);
     let mut i = 0;
     while i < n {
         let ch = chars[i];
         if esc {
             esc = false;
+        } else if ansi {
+            esc = ch == '\\';
+            ansi = ch != '\'';
+        } else if ch == '$' && !sq && !dq && chars.get(i + 1) == Some(&'\'') {
+            ansi = true;
+            i += 1;
         } else if ch == '\\' && !sq {
             esc = true;
         } else if sq {

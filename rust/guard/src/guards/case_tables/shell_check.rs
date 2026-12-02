@@ -21,6 +21,9 @@ pub(super) fn cases() -> Vec<Case> {
         ("a deliberate substitution, written the project's way", cmd("echo \"today is $(date)\""), "ok"),
         ("an escaped backtick opens nothing", cmd("echo \"a literal \\` here\""), "ok"),
         ("a backtick after an unquoted # is a comment", cmd("ls -la  # see `make quick`"), "ok"),
+        // 474 T37: a $'...' ANSI-C string runs no backtick, as a single-quoted one runs none (seen by 472 T23's builder, 2026-12-02)
+        ("a code span in an ANSI-C string", cmd("printf $'see `make quick`\\n'"), "ok"),
+        ("...its escaped quote closes nothing", cmd("echo $'it\\'s `make done`'"), "ok"),
         // (3) `-m` FOR A MESSAGE THAT NEEDS A HEREDOC
         ("a nested double quote", cmd("git commit -m \"233: the pond's own \"center\" fixed\""), "blocked"),
         // ...REWRITTEN where the message is unambiguous (the GM, 2026-10-02: "I do indeed want that git commit rewrite")
