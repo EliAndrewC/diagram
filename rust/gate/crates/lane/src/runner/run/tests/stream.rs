@@ -776,5 +776,3 @@ fn a_poll_whose_log_reads_as_nothing_after_settle_stops_and_takes_nothing() {
     assert_eq!(events, [json!("fixup"), json!("owed")]);
     assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
 }
-
-mod head;

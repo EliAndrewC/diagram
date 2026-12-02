@@ -1525,10 +1525,6 @@ test-times:      ## [project] each test of a crate timed alone by T99's method (
 format:         ## [static] rustfmt over the Rust phases' crates (feature 444 T17), or over CRATE=<dir>'s alone, or FILE=<path>'s alone - that file, not its mod children, with its crate's edition (451 T34)   [CRATE=<dir>] [FILE="<path> ..."]
 	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" rust format $(foreach c,$(CRATE),--crate "$(c)") $(foreach f,$(FILE),--file "$(f)")
 
-lint-fix:       ## [static] clippy's machine fixes, then the format, over CRATE=<dir>'s crates one after another (468 T73): the lane runs it in a red batch's own tree, a crate a call, before it asks a fix-up builder for lint, and commits what it changed as that builder's head start - builders do not lint   CRATE=<dir>
-	@if [ -z "$(CRATE)" ]; then printf 'make lint-fix: CRATE=<crate dir> is required - e.g. make lint-fix CRATE=rust/gate/crates/lane\n' >&2; exit 2; fi
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" rust lint --fix $(foreach c,$(CRATE),--crate "$(c)")
-
 # THE PORT SWITCH (feature 444 amendment 8, FR-023; the GM 2026-11-07: "the functionality of a make done or a make land are both
 # going to have to change temporarily"): at rust-only, make done rolls no map - no map-rolling test, no reference map, no floor that
 # rolls a settlement - so nothing waits on the Python stages after the Rust front. `make port-integrated` throws it back.

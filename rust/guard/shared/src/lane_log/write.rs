@@ -24,7 +24,7 @@ use crate::lane_wake::{DIR, FILE};
 // GUARD_EDIT_OK: feature 464 T103 - the correctness tier's probe of a red on develop alone
 // GUARD_EDIT_OK: feature 461 T232 - the blocking class's direct landing of develop onto main
 // GUARD_EDIT_OK: feature 463 T116 - the develop branch layout migration's layout event (plan D6)
-pub const EVENTS: [&str; 34] = [
+pub const EVENTS: [&str; 33] = [
     "start",
     "stop",
     "batch",
@@ -86,9 +86,6 @@ pub const EVENTS: [&str; 34] = [
     // a fix-up the lane ended superseded folded into the next one it asked (468 T58, the lane's `runner/run/fixup/fold.rs`):
     // `repair`, `batch` (the superseded one's), `into`, `into_batch`, `units` (added), `commit` (where it was handed in), `parked`
     "folded",
-    // the lane's lint head start for a fix-up it asked (468 T73, the lane's `runner/run/fixup/head.rs`): `repair`, `batch`, `commit`
-    // (kept at `refs/l7r/fixup-lint/<batch>`), `base`, `crates` (those `make lint-fix` ran over), `failed`, `left` (past its cap)
-    "linted",
     // a run of the develop branch layout's migration that wrote (463 T116, plan D6: "Each run writes a `layout` line on the lane's
     // log"): `verb` (`move`, `restore`), `step`, `checkout`, and what it made or removed (`made`, `left`, `failed`; `removed`)
     "layout",

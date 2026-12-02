@@ -176,7 +176,6 @@ fn red(units: &[&str], attempt: &str) -> Redden {
         review: Vec::new(),
         own: Vec::new(),
         stray: crate::attribute::Verdict::Unplaced,
-        lint: Vec::new(),
     }
 }
 

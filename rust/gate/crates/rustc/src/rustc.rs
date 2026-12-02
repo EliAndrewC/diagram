@@ -774,8 +774,6 @@ fn parse(args: &[String]) -> Option<(&str, Vec<String>, bool)> {
                 (!each.is_empty()).then_some(())?;
                 named.extend(each);
             }
-            // the lane's lint fix (468 T73, `lint/fix.rs`): a lint's alone
-            "--fix" if cmd == "lint" => {}
             // a filtered run is a `test` run's alone (`only.rs`, feature 451 T435): the rest keep results a part would stand in for
             only::FLAG if cmd == "test" => {
                 only::words(rest.next()?)?;
@@ -890,7 +888,7 @@ fn routed(world: &World, args: &[String]) -> Reply {
         return Reply {
             stdout: String::new(),
             stderr: only::uncrated(args).unwrap_or_else(|| format!(
-                "usage: l7r-gate rust {{{}}} [--crate DIR]... [--check]\n       l7r-gate rust lint --fix --crate DIR...\n       l7r-gate rust test --crate DIR... --only \"FILTER ...\"\n       l7r-gate rust test [--crate DIR]... --own REV\n       l7r-gate rust format --file PATH... [--check]\n       l7r-gate rust test-times --crate DIR...\n",
+                "usage: l7r-gate rust {{{}}} [--crate DIR]... [--check]\n       l7r-gate rust test --crate DIR... --only \"FILTER ...\"\n       l7r-gate rust test [--crate DIR]... --own REV\n       l7r-gate rust format --file PATH... [--check]\n       l7r-gate rust test-times --crate DIR...\n",
                 COMMANDS.join(",")
             )),
             code: 2,
@@ -898,8 +896,6 @@ fn routed(world: &World, args: &[String]) -> Reply {
     };
     if cmd == "uncovered" {
         uncovered_json(world, &named)
-    } else if args.iter().any(|a| a == "--fix") {
-        lint::fix::run(world, &named)
     } else {
         answer(world, cmd, &named, flag)
     }
