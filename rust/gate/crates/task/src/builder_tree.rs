@@ -92,6 +92,9 @@ pub(crate) const AT: &str = "at=";
 /// `take`'s word after `at=` for a staged integrate repair's handout (464 T03): `keep=merge:<main>` or `keep=revert:<change>`, done
 /// in the tree at that ref by the land crate's `land --keep` door, its conflict left for the builder (`keep.rs` there).
 pub(crate) const KEEP: &str = "keep=";
+/// `take`'s last word for a measurement's handout (470 T47, `make builder-brief KIND=measurement`): a warm tree a small share past
+/// the memory line, unwarmed (`memuse.rs`).
+pub(crate) const MEASUREMENT: &str = "measurement";
 
 /// The clone a command runs in: its git common directory, its layout (`l7r_shared::layout`, 463 T063: where each tree of a role is
 /// made), the coordinator's tree - today's clone, `.worktrees/coordinator` in the develop branch layout - and that tree's HEAD.
@@ -578,11 +581,19 @@ fn pinned_over(
     }
 }
 
+/// What `take`'s words past the feature ask of a handout besides its base: an integrate repair's conflict kept (461 T95), a
+/// measurement's share by the memory line (470 T47).
+#[derive(Clone, Copy, Default)]
+struct How {
+    kept: bool,
+    measurement: bool,
+}
+
 fn take(
     p: &Pool,
     tasks: &[String],
     feature: &str,
-    kept: bool,
+    how: How,
     at: Option<&str>,
     keep: Option<&str>,
     env: &Env,
@@ -609,9 +620,12 @@ fn take(
     }
     // and the containers' memory past its line (470 T25), an ordinary handout yielding to a lane repair owed (470 T28), each
     // refusal on the pool's log (470 T32)
-    if let Some(refusal) = memuse::refusal(env, &p.common, &trees, tasks, feature) {
-        return refusal;
-    }
+    // a measurement's warm handout takes its small share past it, unwarmed (470 T47)
+    let share = match memuse::refusal(env, &p.common, &trees, tasks, feature, how.measurement) {
+        Ok(share) => share,
+        Err(refusal) => return refusal,
+    };
+    let kept = how.kept;
     let mut notes = freed_landed(p, &mut trees, env);
     let mut blocked = false;
     for i in 0..trees.len() {
@@ -666,7 +680,10 @@ fn take(
             return refused(format!("{notes}{why}"));
         }
         let base = last_handout(&tree, &was, &based);
-        notes.push_str(&prewarm(p, &tree, &base, &based, env));
+        match &share {
+            Some(share) => notes.push_str(&share.said),
+            None => notes.push_str(&prewarm(p, &tree, &base, &based, env)),
+        }
         return reply(format!("{}\n", tree.display()), notes, 0);
     }
     if blocked {
@@ -675,6 +692,9 @@ fn take(
     }
     if builders(&trees) >= env.cap {
         return at_cap(&trees, env.cap, notes);
+    }
+    if let Some(refusal) = share.and_then(|s| s.cold(&p.common)) {
+        return refusal;
     }
     let cold = make_cold(p, trees, tasks, feature, env, notes, turn);
     let cold = base::cold_based(p, cold, tasks, feature, &start, env);
@@ -852,7 +872,11 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
             let (tasks, feature) = (task_list(t), feature_key(arg(2)));
             let at = arg(3).strip_prefix(AT);
             let keep = arg(4).strip_prefix(KEEP).filter(|_| at.is_some());
-            let mut r = take(&p, &tasks, &feature, arg(3) == CONFLICT_KEPT, at, keep, env);
+            let how = How {
+                kept: arg(3) == CONFLICT_KEPT,
+                measurement: args.iter().skip(3).any(|w| w == MEASUREMENT),
+            };
+            let mut r = take(&p, &tasks, &feature, how, at, keep, env);
             if r.code == 0 {
                 // the held trees its queue entry or task line overlaps, said and never refused (451 T408, 470 T30)
                 r.stderr.push_str(&crate::builder_queue::overlapping(

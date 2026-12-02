@@ -22,6 +22,13 @@
 //! `l7r_shared::memuse::reserve` - each of the clone's two runners' peak (about 1.6 GB) less what its session already holds - read
 //! under `env.proc`. At 2026-12-02 about 09:43 laptop time memguard killed the tier runner at 9.0 GB in use with five builders, the
 //! lane's gate and the tier running, the 0.6 line held: trees handed out while the two sat idle took the room they then needed.
+//!
+//! A MEASUREMENT'S SMALL SHARE PAST THE LINE (470 T47): a `measurement` handout (`make builder-brief KIND=measurement`'s word)
+//! compiles nothing at the handout, so from one compile under the line it takes a WARM tree up to [`MEASURE_SHARE_GIB`] past it,
+//! unwarmed (no pre-warm) and yielding to no lane repair; a cold tree, whose guard is built, is refused as any. A build the
+//! measurement runs later takes its build slot as any builder's. 470 T45's brief was refused at 3.32 GiB in use under T38's line of
+//! 3.31 on 2026-12-02, a log-reading measurement held back as a compiling builder. Passing the line whole was declined: a
+//! measurement may still run a build, and the share keeps its pass under memguard's kill.
 
 use std::path::Path;
 
@@ -36,17 +43,43 @@ use crate::Reply;
 /// A wide compile's measured peak, GiB (461 T249): the room an ordinary handout leaves under the line while a lane repair waits.
 const COMPILE_GIB: f64 = 2.54;
 
+/// The share past the line a measurement's warm handout takes (470 T47), GiB. GUESS: a measurement session's own shell, its scripts
+/// and the gate binary reading logs, well under one; at a 10 GiB cap with nothing reserved, line and share are 7.00 GiB, 1.38 under
+/// memguard's 9.0 GB kill. A knob, never a target.
+const MEASURE_SHARE_GIB: f64 = 1.0;
+
+/// A measurement's pass on its share (470 T47): the note its handout says, and - past the line - the refusal it meets where no warm
+/// tree is free, with its log line.
+pub(super) struct Share {
+    pub(super) said: String,
+    cold: Option<(Reply, serde_json::Value)>,
+}
+
+impl Share {
+    /// The refusal of a cold tree on the share, logged as a refusal past the line; none under the line, where a cold tree is made
+    /// as any handout's.
+    pub(super) fn cold(self, common: &Path) -> Option<Reply> {
+        let (reply, line) = self.cold?;
+        log_in(common, &line);
+        Some(reply)
+    }
+}
+
 /// The refusal while the reading at `common`'s samples file and `env.cgroup` is past the line (the reserve read under `env.proc`) - or, for a handout of `tasks` of
-/// `feature` that is no owed lane repair's while one waits, within a compile of it; none otherwise. `trees` is the pool.
+/// `feature` that is no owed lane repair's while one waits, within a compile of it; a `measurement`'s pass on its share past either;
+/// `Ok(None)` otherwise. `trees` is the pool.
 pub(super) fn refusal(
     env: &Env,
     common: &Path,
     trees: &[Tree],
     tasks: &[String],
     feature: &str,
-) -> Option<Reply> {
+    measurement: bool,
+) -> Result<Option<Share>, Reply> {
     let samples = common.join("l7r-events/samples/mem-samples.jsonl");
-    let at = memuse::reading(&samples, &env.cgroup, crate::now_secs())?;
+    let Some(at) = memuse::reading(&samples, &env.cgroup, crate::now_secs()) else {
+        return Ok(None);
+    };
     let reserve = memuse::reserve(&env.proc, common);
     let line = at.handout_line(reserve);
     #[expect(
@@ -56,38 +89,59 @@ pub(super) fn refusal(
     )]
     let yields = line.saturating_sub((COMPILE_GIB * memuse::GIB) as u64);
     if at.used <= yields {
-        return None;
+        return Ok(None);
     }
     let held: Vec<Tree> = trees.iter().filter(|t| !t.free()).cloned().collect();
     let owed = repairs::offer(common, &held).ready;
     let mine = owed
         .iter()
         .find(|r| r.key == feature && tasks.iter().any(|t| r.tasks.contains(t)));
-    let logged = |why: &str| {
+    let line_log = |why: &str| {
         let holder = format!("{feature} {}", tasks.join(","));
-        log_in(
-            common,
-            &json!({"utc": env.now, "event": "memory-refused", "detail": holder.trim(), "why": why, "builders": env.builders, "mem_use": at.json(reserve)}),
-        );
+        json!({"utc": env.now, "event": "memory-refused", "detail": holder.trim(), "why": why, "builders": env.builders, "mem_use": at.json(reserve)})
     };
-    if mine.is_none() && !owed.is_empty() {
+    let logged = |why: &str| log_in(common, &line_log(why));
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a positive GiB figure far under 2^52 bytes"
+    )]
+    let share = line.saturating_add((MEASURE_SHARE_GIB * memuse::GIB) as u64);
+    if measurement && at.used <= share {
+        let said = format!(
+            "builder-tree: a measurement's handout stands on its share by the memory line: {} GiB in use, the line {} GiB, a measurement's share up to {MEASURE_SHARE_GIB:.2} GiB past it (470 T47) - it compiles nothing at its handout, so its tree is not pre-warmed\n",
+            memuse::gib(at.used),
+            memuse::gib(line),
+        );
+        let cold = (at.used > line).then(|| {
+            let then = "builder-tree: a measurement takes only a warm tree past the line: a cold one builds its guard (470 T47)\n";
+            (past(&at, line, reserve, then), line_log("line"))
+        });
+        return Ok(Some(Share { said, cold }));
+    }
+    if !measurement && mine.is_none() && !owed.is_empty() {
         logged("yield");
-        return Some(yielded(&at, line, reserve, &owed));
+        return Err(yielded(&at, line, reserve, &owed));
     }
     if at.used <= line {
-        return None;
+        return Ok(None);
     }
     logged("line");
     let repair_note = mine.map_or_else(String::new, |r| format!("builder-tree: this is the lane's repair {}: an ordinary handout yields to it from {} GiB in use meanwhile, so the room a running compile frees is its (470 T28)\n", r.name(), memuse::gib(yields)));
-    Some(refused(format!(
-        "builder-tree: refused - no tree handed out: memory in use is {} of {} GiB (anon + kernel, {}), past the line of {} of the cap less {} GiB held for the lane gate's and tier's peaks ({} GiB); a builder's compile adds up to 2.54 GiB, and at 9.0 GB in use memguard killed the tier runner (2026-12-02, 470 T25, T38)\nbuilder-tree: wait for a running compile to end and ask again (make sampler shows the reading each sample, `mem_use`)\n{repair_note}",
+    Err(past(&at, line, reserve, &repair_note))
+}
+
+/// The refusal past the line, `then` after its figures and its wait.
+fn past(at: &Use, line: u64, reserve: u64, then: &str) -> Reply {
+    refused(format!(
+        "builder-tree: refused - no tree handed out: memory in use is {} of {} GiB (anon + kernel, {}), past the line of {} of the cap less {} GiB held for the lane gate's and tier's peaks ({} GiB); a builder's compile adds up to 2.54 GiB, and at 9.0 GB in use memguard killed the tier runner (2026-12-02, 470 T25, T38)\nbuilder-tree: wait for a running compile to end and ask again (make sampler shows the reading each sample, `mem_use`)\n{then}",
         memuse::gib(at.used),
         memuse::gib(at.max),
-        whose(&at),
+        whose(at),
         memuse::REFUSE_FRAC,
         memuse::gib(reserve),
         memuse::gib(line),
-    )))
+    ))
 }
 
 /// Whose reading `at` is, as the refusal says it.

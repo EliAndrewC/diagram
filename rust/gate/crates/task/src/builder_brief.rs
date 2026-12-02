@@ -316,6 +316,10 @@ fn plan_read(task: &str) -> String {
 /// job (461 T95).
 fn take(a: &Ask, key: &str, repair: Option<&Repair>, staged: bool) -> Vec<String> {
     let mut words = vec!["take".to_owned(), a.task.to_owned(), key.to_owned()];
+    // a measurement's warm tree takes a small share past the memory line (470 T47)
+    if repair.is_none() && a.kind == "measurement" {
+        words.push(builder_tree::MEASUREMENT.to_owned());
+    }
     // the staged setting's integrate repairs stand at `staging` (464 T03): main merged in, or the change reverted, its conflict kept
     if let Some(keep) = repair.and_then(staged_keep) {
         words.push(format!("{}{STAGING}", builder_tree::AT));

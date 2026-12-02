@@ -227,3 +227,67 @@ fn the_idle_tier_s_and_gate_s_peaks_are_held_under_the_line() {
     let busy = run(&words(&["take", "T01", "9001-x"]), &root, &e);
     assert_eq!(busy.code, 0, "{}", busy.stderr);
 }
+
+/// A MEASUREMENT'S SMALL SHARE PAST THE LINE (470 T47): 470 T45's brief was refused at 3.32 GiB in use, under T38's line of 3.31, as
+/// a builder's - though a measurement compiles nothing at its handout. A warm tree passes up to `MEASURE_SHARE_GIB` past the line,
+/// unwarmed and yielding to no lane repair; a cold one (its guard built) and a reading past the share are refused as any.
+#[test]
+fn a_measurement_takes_a_warm_tree_a_small_share_past_the_line_unwarmed() {
+    let (dir, root) = world("pool-memuse-measure");
+    let mut e = env(&dir);
+    at_peak(&e.proc, &root);
+    e.cap = 2;
+    put(&e.cgroup.join("memory.max"), &format!("{}\n", 10 * GIB));
+    let stat = |gib: f64| {
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "a test's few GiB"
+        )]
+        let bytes = (gib * 1_073_741_824.0) as u64;
+        put(
+            &e.cgroup.join("memory.stat"),
+            &format!("anon {bytes}\nkernel 0\n"),
+        );
+    };
+    // a tree made and freed under the line: warm and free
+    stat(1.0);
+    let first = run(&words(&["take", "T01", "9001-x"]), &root, &e);
+    assert_eq!(first.code, 0, "{}", first.stderr);
+    assert_eq!(
+        run(&words(&["release", "T01", "9001-x"]), &root, &e).code,
+        0
+    );
+    // RED FIRST: 0.32 GiB past the 6.00 line, a builder's handout refused, the measurement's handed out unwarmed, a repair owed
+    stat(6.32);
+    owe(&root, "r1", "T09");
+    let ordinary = run(&words(&["take", "T02", "9001-x"]), &root, &e);
+    assert_eq!(ordinary.code, 2, "{}", ordinary.stderr);
+    let measure = run(&words(&["take", "T03", "9001-x", "measurement"]), &root, &e);
+    assert_eq!(measure.code, 0, "{}", measure.stderr);
+    assert!(
+        measure.stderr.contains("builder-tree: a measurement's handout stands on its share by the memory line: 6.32 GiB in use, the line 6.00 GiB, a measurement's share up to 1.00 GiB past it (470 T47) - it compiles nothing at its handout, so its tree is not pre-warmed\n")
+            && !measure.stderr.contains("pre-warming"),
+        "{}",
+        measure.stderr
+    );
+    // no free tree: a cold one would build its guard, refused as any handout past the line
+    let cold = run(&words(&["take", "T04", "9001-x", "measurement"]), &root, &e);
+    assert_eq!(cold.code, 2, "{}", cold.stderr);
+    assert!(cold.stderr.starts_with("builder-tree: refused - no tree handed out: memory in use is 6.32 of 10.00 GiB") && cold.stderr.ends_with("builder-tree: a measurement takes only a warm tree past the line: a cold one builds its guard (470 T47)\n"), "{}", cold.stderr);
+    // past the share, refused too
+    assert_eq!(
+        run(&words(&["release", "T03", "9001-x"]), &root, &e).code,
+        0
+    );
+    stat(7.01);
+    let past = run(&words(&["take", "T05", "9001-x", "measurement"]), &root, &e);
+    assert_eq!(past.code, 2, "{}", past.stderr);
+    assert!(
+        past.stderr.starts_with(
+            "builder-tree: refused - no tree handed out: memory in use is 7.01 of 10.00 GiB"
+        ),
+        "{}",
+        past.stderr
+    );
+}
