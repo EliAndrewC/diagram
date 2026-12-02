@@ -51,6 +51,7 @@ pub mod ticked;
 pub mod tiers;
 mod top;
 pub mod turns;
+pub mod wakes;
 pub mod warm;
 
 use book::{is_tier, Batch, Cell, Key, Ledger, Page, CARRY};
@@ -658,6 +659,7 @@ pub fn render(
     beside::groups(&mut out, (whole, l), landed);
     top::second_tier(&mut out, l, batches, window, &d);
     book::lane::moves_line(&mut out, &more.moves, window);
+    wakes::line(&mut out, &more.wakes);
     handed::table(&mut out, &more.hand_ins);
     lints::table(&mut out, &more.lint_reds);
     reuse::table(&mut out, &more.reuse, more.trees);
@@ -831,6 +833,7 @@ pub fn run(
     x.lint_reds = lints::of(&got.aside, window)?;
     x.reuse = reuse::of(&g.pools, &landed, &x.turns);
     x.moves = book::lane::moves_of(&bases(root, clones));
+    x.wakes = wakes::of(&got.aside, window)?;
     let mut text = render(
         (&l, &whole),
         (&landed, batches),
@@ -884,6 +887,7 @@ fn extra(
         lint_reds: lints::Lints::default(),
         reuse: reuse::Reuse::default(),
         moves: Vec::new(),
+        wakes: Vec::new(),
     }
 }
 

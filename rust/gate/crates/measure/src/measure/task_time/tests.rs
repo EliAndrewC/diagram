@@ -440,6 +440,47 @@ fn the_window_lint_reds_are_tabled_by_lint() {
     }
 }
 
+/// Feature 470 T77: the command reads the coordinator's wake lines (470 T60's `coordinator-wake` `Phase` lines) into one line of
+/// wakes by kind, each with its median and mean turns and calls a wake; a wake ended outside the window is left out.
+#[test]
+fn the_coordinators_wakes_are_counted_by_kind() {
+    let (d, root) = world();
+    let (projects, clones) = (d.join("home"), d.join("clones"));
+    let log = d.join("root/.git/l7r-events/451-x.jsonl");
+    let wake = |t: &str, kind: &str, turns: u64, calls: u64| {
+        json!({"t": t, "ev": "Phase", "src": "coordinator-wake", "step": kind, "t0": t, "turns": turns, "calls": calls,
+            "sid": "s", "clone": "/c/a"})
+    };
+    let mut text = std::fs::read_to_string(&log).unwrap();
+    for w in [
+        wake("2026-11-25T10:01:00Z", "task-notification", 1, 2),
+        wake("2026-11-25T10:02:00Z", "task-notification", 4, 6),
+        wake("2026-11-25T10:03:00Z", "gm", 9, 10),
+        wake("2026-11-25T11:03:00Z", "gm", 50, 50),
+    ] {
+        let _ = writeln!(text, "{w}");
+    }
+    std::fs::write(&log, text).unwrap();
+    let r = cli(
+        &args(&[
+            "--root",
+            &root,
+            "--since",
+            "2026-11-25T10:00:00Z",
+            "--until",
+            "2026-11-25T10:06:50Z",
+        ]),
+        &projects,
+        &clones,
+        ts("2026-11-25T10:30:00Z").unwrap(),
+    );
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let want = "The coordinator's calls per wake (470 T77, from 470 T60's lines): 3 wakes - task-notification 2 (turns median 2.5, \
+                mean 2.5; calls median 4.0, mean 4.0), gm 1 (turns median 9.0, mean 9.0; calls median 10.0, mean 10.0); all \
+                (turns median 4.0, mean 4.7; calls median 6.0, mean 6.0).";
+    assert!(r.stdout.contains(want), "{want}\n---\n{}", r.stdout);
+}
+
 /// Feature 451 T426: a measurement's wait on a scratch slot directory is booked to no category - not `waiting on a build slot`, not
 /// the compile whose span holds it - and the footnote counts the window's, a line in the read-back left out of that count.
 #[test]

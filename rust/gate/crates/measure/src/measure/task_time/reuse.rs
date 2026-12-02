@@ -120,7 +120,7 @@ pub fn of(pools: &[String], landed: &[(f64, Key)], turns: &HashMap<Key, Turns>) 
     (cols, none)
 }
 
-fn median(xs: &[f64]) -> Option<f64> {
+pub(super) fn median(xs: &[f64]) -> Option<f64> {
     let mut xs = xs.to_vec();
     xs.sort_by(f64::total_cmp);
     let n = xs.len();

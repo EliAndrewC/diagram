@@ -41,6 +41,8 @@ pub struct Extra {
     pub reuse: super::reuse::Reuse,
     /// The lane's own moves, `(utc, move)` (468 T77, `book::lane::moves_of`).
     pub moves: Vec<(f64, String)>,
+    /// The coordinator's wakes by kind (470 T77, [`wakes`](super::wakes)).
+    pub wakes: super::wakes::Wakes,
 }
 
 /// THE BUNDLES (451 T514): each landed task a pool tree was handed out for together with another (`make builder-tree T=a,b`, the
