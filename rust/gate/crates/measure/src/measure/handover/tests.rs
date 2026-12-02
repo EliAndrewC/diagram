@@ -1,0 +1,211 @@
+//! `make coordinator-handover` (470 T59): the handover written from the sections, the briefs and the GM's messages, its log line,
+//! and each place a reading fails said in its place.
+
+use std::path::Path;
+
+use serde_json::json;
+
+use super::{cli, GM_MESSAGES, SECTIONS, SECTION_LINES};
+use l7r_shared::handover;
+
+fn put(path: &Path, text: &str) {
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(path, text).unwrap();
+}
+
+fn words(list: &[&str]) -> Vec<String> {
+    list.iter().map(|s| (*s).to_owned()).collect()
+}
+
+/// A make that prints its target; `lane` past the cut, `tiers` on stderr.
+const MAKE: &str = "#!/bin/sh\ncase \"$4\" in\n  lane) seq 1 200 ;;\n  tiers) echo knobs >&2 ;;\n  *) echo \"ran $4 SPECIFY=${SPECIFY_FEATURE:-none}\" ;;\nesac\n";
+
+fn user(text: &str, at: &str) -> String {
+    json!({"type": "user", "timestamp": at, "message": {"role": "user", "content": text}})
+        .to_string()
+}
+
+#[test]
+fn the_handover_holds_every_section_the_briefs_and_the_gm_s_words_and_is_logged() {
+    let t = crate::checks::scratch("handover-written");
+    let root = t.path().join("clone");
+    let common = root.join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    let make = t.path().join("make");
+    l7r_gate_core::write_executable(&make, MAKE);
+    // the pool: two held trees, one free
+    let pool = json!({"trees": [
+        {"tree": "/c-t1", "feature": "470", "tasks": ["T59"], "since": "2026-12-02T19:00:00Z"},
+        {"tree": "/c-t2", "feature": "467", "tasks": ["T55"], "since": "2026-12-02T19:10:00Z"},
+        {"tree": "/c-b1", "feature": "", "tasks": [], "since": ""},
+    ]});
+    put(&common.join("builder-pool.json"), &pool.to_string());
+    let tmp = t.path().join("tmp");
+    let briefs = tmp.join("claude-1/-p/s1/scratchpad/briefs");
+    put(
+        &briefs.join("b-470-T59.txt"),
+        "BUILDER-BRIEF 470 T59 KIND=build-half\nmore\n",
+    );
+    put(&briefs.join("w-T5.txt"), "BUILDER-BRIEF 470 T5 KIND=fix\n");
+    put(&briefs.join("empty.txt"), "");
+    std::fs::create_dir_all(briefs.join("adir.txt")).unwrap();
+    put(&tmp.join("other/x"), "");
+    // the transcript: a call of 230k, the GM's messages before and after the last handover
+    let transcript = t.path().join("s1.jsonl");
+    let mut rows = vec![
+        user("before the handover", "2026-12-02T10:00:00Z"),
+        user("keep the builders at four", "2026-12-02T12:00:00Z"),
+        "not json".to_owned(),
+        json!({"type": "assistant", "message": {"usage": {"input_tokens": 230_000}}}).to_string(),
+    ];
+    rows.push(user(&"x".repeat(2100), "2026-12-02T12:30:00Z"));
+    put(&transcript, &(rows.join("\n") + "\n"));
+    handover::note(
+        &common,
+        &handover::Seen {
+            session: "s1".to_owned(),
+            transcript: transcript.display().to_string(),
+            tokens: 230_000,
+            utc: String::new(),
+        },
+    );
+    handover::logged(
+        &common,
+        &json!({"session": "s1", "utc": "2026-12-02T11:00:00Z", "tokens": 1}),
+    )
+    .unwrap();
+    let r = cli(
+        &words(&[
+            "--root",
+            &root.display().to_string(),
+            "--make",
+            &make.display().to_string(),
+            "--tmp",
+            &tmp.display().to_string(),
+        ]),
+        1_764_705_600,
+    );
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let file = handover::dir(&common).join("20251202T200000Z.md");
+    assert_eq!(
+        r.stdout,
+        format!("handover written: {0}\nNow end the turn asking the GM to /clear and paste:\n  Read {0} whole - the coordinator handover - and resume coordinating from it.\n", file.display())
+    );
+    let doc = std::fs::read_to_string(&file).unwrap();
+    assert!(doc.starts_with("# Coordinator handover, 2025-12-02T20:00:00Z\n\nThe coordinating session s1 handed over at 230k tokens of context (handover-at 200k)."), "{doc}");
+    for (heading, target) in SECTIONS {
+        let want = format!("\n## {heading} (make {target})\n");
+        assert!(doc.contains(&want), "{want}");
+    }
+    // the session's feature never narrows a section
+    assert!(doc.contains("ran owed SPECIFY=none\n"));
+    assert!(doc.contains(&format!("{SECTION_LINES}\n(50 more lines: make lane)\n")));
+    assert!(doc.contains("knobs\n"));
+    let b = format!(
+        "- 470 T59 on /c-t1, since 2026-12-02T19:00:00Z: {}\n",
+        briefs.join("b-470-T59.txt").display()
+    );
+    assert!(doc.contains(&b), "{doc}");
+    assert!(doc.contains("- 467 T55 on /c-t2, since 2026-12-02T19:10:00Z: no brief file found in the session's scratchpad\n"));
+    assert!(doc.contains("## The GM's messages to the session since its last handover (2026-12-02T11:00:00Z)\n\n- keep the builders at four\n"));
+    assert!(!doc.contains("before the handover"));
+    assert!(doc.contains(&format!("- {} (cut)\n", "x".repeat(2000))));
+    let last = handover::last_of(&common, "s1").unwrap();
+    assert_eq!(last["tokens"], 230_000);
+    assert_eq!(last["at"], 200_000);
+    assert_eq!(last["file"], file.display().to_string());
+    assert!(handover::handed_over(&common, "s1", 200_000));
+}
+
+#[test]
+fn no_session_noted_no_held_tree_and_no_make_are_each_said_in_place() {
+    let t = crate::checks::scratch("handover-bare");
+    let root = t.path().join("clone");
+    std::fs::create_dir_all(root.join(".git")).unwrap();
+    let gone = t.path().join("no-make").display().to_string();
+    let r = cli(
+        &words(&["--root", &root.display().to_string(), "--make", &gone]),
+        0,
+    );
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let doc =
+        std::fs::read_to_string(handover::dir(&root.join(".git")).join("19700101T000000Z.md"))
+            .unwrap();
+    assert!(doc.contains(&format!("({gone} owed did not run: ")));
+    assert!(doc.contains("## Briefs of the builders in flight\n\nnone: no pool tree is held.\n"));
+    assert!(doc.contains("## The GM's messages to the session\n\nnone read: no transcript"));
+    // a transcript with no message of the GM's, the many cut to the last
+    let transcript = t.path().join("s.jsonl");
+    put(&transcript, "{}\n");
+    let p = transcript.display().to_string();
+    let r = cli(
+        &words(&[
+            "--root",
+            &root.display().to_string(),
+            "--make",
+            &gone,
+            "--transcript",
+            &p,
+            "--session",
+            "s",
+        ]),
+        1,
+    );
+    assert_eq!(r.code, 0);
+    let doc =
+        std::fs::read_to_string(handover::dir(&root.join(".git")).join("19700101T000001Z.md"))
+            .unwrap();
+    assert!(doc.contains("## The GM's messages to the session\n\nnone.\n"));
+    let many: Vec<String> = (0..GM_MESSAGES + 2)
+        .map(|i| user(&format!("m{i}"), "2026-12-02T12:00:00Z"))
+        .collect();
+    put(&transcript, &(many.join("\n") + "\n"));
+    let r = cli(
+        &words(&[
+            "--root",
+            &root.display().to_string(),
+            "--make",
+            &gone,
+            "--transcript",
+            &p,
+            "--session",
+            "s",
+        ]),
+        2,
+    );
+    assert_eq!(r.code, 0);
+    let doc =
+        std::fs::read_to_string(handover::dir(&root.join(".git")).join("19700101T000002Z.md"))
+            .unwrap();
+    assert!(doc.contains("since its last handover (1970-01-01T00:00:01Z)\n\n(2 earlier messages left out)\n\n- m2\n"), "{doc}");
+}
+
+#[test]
+fn a_bad_ask_is_refused_with_its_usage_and_an_unwritable_record_fails() {
+    for ask in [&[][..], &["--root"][..], &["--nope", "x"][..]] {
+        let r = cli(&words(ask), 0);
+        assert_eq!(r.code, 2);
+        assert!(
+            r.stderr
+                .contains("usage: l7r-gate measure handover --root <clone>"),
+            "{}",
+            r.stderr
+        );
+    }
+    let t = crate::checks::scratch("handover-unwritable");
+    let root = t.path().join("clone");
+    std::fs::create_dir_all(root.join(".git")).unwrap();
+    // a file where the record's directory would be
+    std::fs::write(root.join(".git/l7r-handover"), "").unwrap();
+    let r = cli(
+        &words(&[
+            "--root",
+            &root.display().to_string(),
+            "--make",
+            "/nonexistent",
+        ]),
+        0,
+    );
+    assert_eq!(r.code, 1);
+    assert!(r.stderr.contains("not written: "), "{}", r.stderr);
+}

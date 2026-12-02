@@ -625,6 +625,10 @@ tier-counts:    ## [project] the counts 461 US7 names under both settings of the
 task-progress:  ## [project] the tasks in flight NOW: a block each pool tree's builders - task, tree, minutes since dispatch, context against the 300k cap, the step open at this moment (the open make run and its last finished phase, else a model turn) and their minutes so far by the task time breakdown's categories - a block each landing in flight, a line each page session, free tree and task carried but not landed; reads only (451 T293)   [BACK=<N>h] [AT=<ISO UTC>]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure task-progress --root "$$(git rev-parse --show-toplevel)" $(if $(BACK),--back "$(BACK)",) $(if $(AT),--at "$(AT)",)
 
+.PHONY: coordinator-handover
+coordinator-handover:  ## [project] THE COORDINATOR'S HANDOVER (470 T59): writes <git common dir>/l7r-handover/<utc>.md - the owed items, what waits on the GM, the builders in flight with their briefs, the pool, the lane's batches and repairs, the queues, the knobs and the GM's messages since the session's last handover - logs it, and prints the line the GM pastes after /clear; the pool-idle Stop rule holds the coordinator past the tiers' knob handover-at (200k tokens, a GUESS) until it has run   [TRANSCRIPT=<path>] [SESSION=<id>]
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure handover --root "$$(git rev-parse --show-toplevel)" $(if $(TRANSCRIPT),--transcript "$(TRANSCRIPT)",) $(if $(SESSION),--session "$(SESSION)",)
+
 where-time:     ## [project] where a feature's time went, by task: the time by bucket and the agents by kind (feature 385 T77); BY=tick books each tick-to-tick window (T115); feeds the task time breakdown (make task-time)   F=<feature> [SINCE=<ISO UTC>] [UNTIL=<ISO UTC>] [BY=tick]
 	@if [ -z "$(F)" ]; then printf 'make where-time: F=<feature> is required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure where-time "$(F)" $(if $(SINCE),--since "$(SINCE)",) $(if $(UNTIL),--until "$(UNTIL)",) $(if $(filter tick,$(BY)),--by-tick,)

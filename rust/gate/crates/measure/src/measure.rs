@@ -14,6 +14,7 @@ pub mod fix_yield;
 pub mod fresh_tally;
 pub mod gatecost;
 pub mod guard_log;
+pub mod handover;
 pub mod lean;
 pub mod maps_moved;
 pub mod push_check_times;
@@ -76,6 +77,8 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("compare") => task_time::compare::cli(rest, &home().join(".claude/projects"), Path::new(events::CLONES), tool_yield::now()),
         // the tiers' counts under both settings (feature 464 T04, FR-012)
         Some("tier-counts") => tier_counts::cli(rest, root, (&home().join(".claude/projects"), Path::new(events::CLONES)), tool_yield::now()),
+        // the coordinator's handover, the state a fresh session restarts from (470 T59)
+        Some("handover") => handover::cli(rest, now_secs()),
         Some("task-progress") => task_time::progress::cli(rest, &home().join(".claude/projects"), Path::new(events::CLONES), tool_yield::now()),
         Some("where-time") => where_time::cli(rest, &home().join(".claude/projects"), Path::new(events::CLONES)),
         Some("event-log") => event_log::cli(rest, &mut std::io::stdin()),
@@ -106,11 +109,18 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         ),
         _ => reply(
             String::new(),
-            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | compare | tier-counts | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | reads | audit | spec\n"
+            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | compare | tier-counts | handover | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | reads | audit | spec\n"
                 .to_owned(),
             2,
         ),
     }
+}
+
+/// Seconds since the epoch, now.
+fn now_secs() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs())
 }
 
 /// The date seven days before today, as `YYYY-MM-DD`: the default window of the subagent report.
@@ -165,5 +175,6 @@ mod tests {
         assert_eq!(ask(&["compare"]), 2);
         assert_eq!(ask(&["census"]), 2);
         assert_eq!(ask(&["reads"]), 2);
+        assert_eq!(ask(&["handover"]), 2);
     }
 }

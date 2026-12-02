@@ -23,6 +23,8 @@ pub mod env;
 pub mod escape;
 // GUARD_EDIT_OK: feature 467 T23 - fixing a guard: the guard-file list in one place, read by the guard and by make builder-done
 pub mod guard_files;
+// GUARD_EDIT_OK: feature 470 T59 - adding an operation, the coordinator handover record (its Stop rule and make coordinator-handover)
+pub mod handover;
 // GUARD_EDIT_OK: feature 462 T564 - adding an operation, one file reader held across the gate's crates in one call
 pub mod held;
 pub mod html_text;

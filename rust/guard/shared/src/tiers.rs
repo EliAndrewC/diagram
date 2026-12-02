@@ -34,6 +34,8 @@ pub enum Takes {
     Targets,
     /// A whole number of builders, at least one (461 T161).
     Count,
+    /// A whole number of context tokens, at least one (470 T59).
+    Tokens,
 }
 
 /// One knob of the record: its name (the file's key), what it takes, where it starts and what it sets.
@@ -69,8 +71,11 @@ pub const BUILDER_REUSE: &str = "builder-reuse";
 /// Who dispatches a batch's owed tier review or fix-up check (468 T78): [`runner_dispatches`].
 pub const LANE_DISPATCH: &str = "lane-dispatch";
 
+/// The coordinating session's context at which it writes its handover and is restarted from it (470 T59): [`handover_at`].
+pub const HANDOVER_AT: &str = "handover-at";
+
 /// The record's knobs, plan D19's table: each a recorded setting or a GUESS, its label there.
-pub const KNOBS: [Knob; 10] = [
+pub const KNOBS: [Knob; 11] = [
     Knob {
         name: HAND_IN_BASE,
         takes: Takes::Words(&["clone", "origin", "staged"]),
@@ -142,6 +147,14 @@ pub const KNOBS: [Knob; 10] = [
         default: "session",
         sets: "who dispatches a batch's owed tier review or fix-up check: the coordinating session, woken by the lane's owed line (session), or the lane's runner, which starts a headless claude -p --agent tier-cycle and wakes the session only where that agent ends without its reply recorded (runner)",
     },
+    // 470 T59: the coordinating session's context re-read on every call (2026-12-02: cache reads 87-93% of its input-equivalent cost
+    // at 400k-590k tokens); 200k a GUESS, measured by cost per closed task before and after (make coordinator-handover's log)
+    Knob {
+        name: HANDOVER_AT,
+        takes: Takes::Tokens,
+        default: "200000",
+        sets: "the coordinating session's context, in tokens, past which its Stop is held until make coordinator-handover has written the state a fresh session restarts from",
+    },
 ];
 
 /// Whether the lane's runner dispatches a batch's tier-cycle agent itself ([`LANE_DISPATCH`] `runner`); a record that does not
@@ -160,6 +173,7 @@ impl Knob {
             Takes::Seconds => "a whole number of seconds".to_owned(),
             Takes::Targets => "make targets, a space between (rust-test hooks-test)".to_owned(),
             Takes::Count => "a whole number of builders, at least 1".to_owned(),
+            Takes::Tokens => "a whole number of context tokens, at least 1".to_owned(),
         }
     }
 
@@ -172,7 +186,7 @@ impl Knob {
             Takes::Words(words) => words.contains(&value),
             Takes::Seconds => value.parse::<u64>().is_ok(),
             Takes::Targets => !value.is_empty() && value.split(' ').all(target),
-            Takes::Count => value.parse::<usize>().is_ok_and(|n| n >= 1),
+            Takes::Count | Takes::Tokens => value.parse::<usize>().is_ok_and(|n| n >= 1),
         };
         if fits {
             return Ok(());
@@ -406,6 +420,19 @@ pub fn builders_at(at: &Path) -> Option<usize> {
     let common = common_of(at)?;
     value(&clone_of(&common), BUILDER_COUNT).ok()?.parse().ok()
 }
+
+/// THE HANDOVER THRESHOLD ([`HANDOVER_AT`], 470 T59) of the clone whose git common directory is `common`: its value, the knob's
+/// default where the record has none or does not read - a Stop rule reads it, and a broken record never stops the session.
+#[must_use]
+pub fn handover_at(common: &Path) -> u64 {
+    value(&clone_of(common), HANDOVER_AT)
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(DEFAULT_HANDOVER_AT)
+}
+
+/// [`HANDOVER_AT`]'s default as a number, pinned equal to its knob's text by a test.
+pub const DEFAULT_HANDOVER_AT: u64 = 200_000;
 
 /// A checks knob's make targets, in order ([`CHECK_TIER_CHECKS`], [`LAND_TIER_CHECKS`]).
 ///
