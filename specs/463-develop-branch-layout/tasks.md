@@ -91,3 +91,5 @@ Written 2026-12-02 (UTC), once step 5 landed (step 6's precondition): the plan's
       research: rendering
 - [ ] T131 the root Makefile's help lines for layout-check, layout-move and layout-restore still read STEP=trees only (layout-check: 'cutover and park added by 463 T118 and T120'): name STEP=cutover and STEP=park, built by 463 T118-T120 (rust/gate/crates/task/src/builder_tree/layout/park.rs), in the HELD Makefile (lines 775-787 on 2026-12-02)
       research: rendering
+- [ ] T133 [bugfix] 463 T129's parked-clone refusal (clone_sync_hooks.rs parked; keys 6bbbc5767d91db5a, 41efb2dc8d9a6f01) passes FIDELITY but fails BREVITY on one clause (message-check round 2, 2026-12-02): replace 'the cutover to the develop branch layout (`make layout-move STEP=cutover`) marked it parked-pending<at>' with 'parked by `make layout-move STEP=cutover`<at>' in both forms; keep the rest (the coordinator entry of builder-pool.json is needed). A third round on this message owes the round arbiter
+      research: rendering
