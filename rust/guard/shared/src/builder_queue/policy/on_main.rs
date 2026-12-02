@@ -262,9 +262,9 @@ fn unmooted(lane: Vec<serde_json::Value>, pool: &[serde_json::Value]) -> Vec<ser
     lane.into_iter()
         .filter(|l| {
             l["event"] != "eject"
-                || !l["repair"]
+                || l["repair"]
                     .as_str()
-                    .is_some_and(|r| crate::lane_log::mooted(pool, r).is_some())
+                    .is_none_or(|r| crate::lane_log::mooted(pool, r).is_none())
         })
         .collect()
 }
