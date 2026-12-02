@@ -55,3 +55,5 @@ adds passages to 0140 and 0001. Every task's `research:` line is as it moved fro
       research: rendering
 - [ ] T37 [bugfix] shell_check's executing-backtick rule refuses backticks inside a $'...' ANSI-C string, where bash does not execute them (seen by 472 T23's builder, 2026-12-02): treat $'...' like a single-quoted string
       research: rendering
+- [ ] T38 [bugfix] .claude/agents/round-arbiter.md:93-95 quotes the GM's 2026-10-12 'room before packing' words with no pointer to a record, and no request.md or gm-rulings.md holds them (seen by 474 T26, b5b5e58b10, which pointed the other three docs at Amendment 8): add the same Amendment 8 pointer there
+      research: rendering
