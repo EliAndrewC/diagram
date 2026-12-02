@@ -45,3 +45,6 @@
 - [x] T22 [benefit: unknown, GUESS] split scripts/container/builder-brief.md (29,736 bytes) so a builder reads only its kind's part: on 2026-12-01 247 of 249 builders read it, 2,616,860 line-matched bytes (mean 10,509 a builder, 4.4x that day's plan bytes); about 1.7 MB a day saved if a kind needs a third (GUESS) - dev/measurements/2026-12-01/472-t05-plan-reads/results.md
       research: rendering
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+- [x] T24 [benefit: unknown, GUESS] a measure subcommand (rust/gate/crates/measure/) for the bytes a builder's tool calls return from named files by day and window, whole-output and line-matched (lines found in the files and their history): the third copy of the analysis (dev/measurements/2026-11-27/plan-reads/plan-reads.py, dev/measurements/2026-11-27/t536-record-readers/t536-builder-reads.py, 472 T05's scratch script; method in dev/measurements/2026-12-01/472-t05-plan-reads/results.md)
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
