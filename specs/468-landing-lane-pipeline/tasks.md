@@ -16,11 +16,7 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
-- [ ] T80 468 T79's fix of rust/gate/crates/rustc alive.rs:58 only widens its timing margin (100 ms to 5 s) and leaves the race: remove it (wait on the event the test means, not a clock), as T79 did for ceiling.rs, cover.rs, drain.rs and under_load.rs
-      research: rendering
 - [ ] T81 the lane's runner still wakes the coordinator for a red batch's fix-up brief (with its head start), and its runner-started tier-cycle agent is unmeasured live (468 T78's gap): T78 built the tier-cycle dispatch behind the lane-dispatch knob, default session; to do - one batch's trial at make tiers SET=lane-dispatch=runner, reading whether make ledger-owed SUBJECT= finds the headless agent's spec-fidelity dispatch in its own transcript and whether any hook beyond clone-sync's prompt and pool-idle's Stop (coordinator_hooks, builder_brief_hooks, agent guards) reads an L7R_LANE_AGENT session as the coordinator; then the fix-up's builder brief from the runner (runner/run/fixup.rs owed, a headless builder on a pool tree, its report read by no session); rust/gate/crates/lane/src/dispatch.rs, rust/guard/shared/src/lane_wake/agent.rs
-      research: rendering
-- [ ] T84 [bugfix] A fix-up's leftover coverage reds are filed against its own base, not develop's tip: lane-73's r113 (base without r112's 6edb180b7a) filed 467 T46 for runner.rs lines r112 had already covered, and a builder spent a handout finding that (2026-12-02; 463 T137 and 469 T06 went the same way the same day). Before filing a leftover, re-measure its red at develop's tip (the units the lane names) and file only those still red, with a test of the r112/r113 shape
       research: rendering
 - [ ] T86 [blocking] Carry lane-110's fix-up r158 (21eb81e731, kept at refs/l7r/fixup-ended/lane-110, dropped when a run of the batch held its base out) onto staging: its standing.rs line-200 coverage helper and test; its BINARY change is superseded by 467 T58 (8865fd3fc7, on develop), so keep T58's pattern and drop r158's duplicate f159 test lines
       research: rendering
