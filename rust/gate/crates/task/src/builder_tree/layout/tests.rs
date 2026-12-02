@@ -309,7 +309,8 @@ fn from_a_session_clone_the_mirror_is_the_checkout_and_the_clone_s_registry_is_o
             &format!("name the trees in {mirror}/.git/builder-pool.json"),
             &format!("1 the lane's log, {lane}:\n    lane.jsonl 1 rows"),
             "\n    attempts/ absent\n",
-            "2 the pool's trees (0 in the registry): none",
+            "2 the pool's trees, 0 in 2 registries:",
+            &format!("\n    the checkout's, {mirror}/.git/builder-pool.json (0): none\n"),
         ],
     );
     assert!(
@@ -328,4 +329,60 @@ fn from_a_session_clone_the_mirror_is_the_checkout_and_the_clone_s_registry_is_o
 fn a_path_that_cannot_be_resolved_is_kept_as_given() {
     let gone = Path::new("/nonexistent-463-layout/.worktrees/b1");
     assert_eq!(super::canonical(gone), gone.to_path_buf());
+}
+
+#[test]
+fn from_a_session_clone_places_2_and_3_list_the_checkout_s_registry_and_caches_beside_the_clone_s()
+{
+    // 463 T138: after step 7 the new trees are in the checkout's registry, not the clone's - both are listed, each with its caches
+    let (dir, root) = world("layout-check-two-registries");
+    ready(&root);
+    let clone = root.join(".clones").join("sess");
+    git(
+        &root,
+        &[
+            "clone",
+            "-q",
+            &root.to_string_lossy(),
+            &clone.to_string_lossy(),
+        ],
+    );
+    let e = env(&dir);
+    let entry = |tree: PathBuf, task: &str| Tree {
+        tree,
+        feature: "9001".to_owned(),
+        tasks: vec![task.to_owned()],
+        since: String::new(),
+    };
+    let old = dir.join("repo-b1");
+    std::fs::create_dir_all(&old).unwrap();
+    builder_pool::write(&clone.join(".git"), &[entry(old.clone(), "T01")]).unwrap();
+    let (b1, land) = (root.join(".worktrees/b1"), root.join(".worktrees/land"));
+    std::fs::create_dir_all(&b1).unwrap();
+    builder_pool::write(
+        &root.join(".git"),
+        &[entry(b1.clone(), "T02"), entry(land.clone(), "T03")],
+    )
+    .unwrap();
+    std::fs::create_dir_all(e.cache.join("b1")).unwrap();
+    let r = run(&words(&["layout", "check", "trees"]), &clone, &e);
+    let (c, k) = (
+        clone.join(".git/builder-pool.json"),
+        root.join(".git/builder-pool.json"),
+    );
+    let trees = format!(
+        "2 the pool's trees, 3 in 2 registries:\n    the clone's, {} (1): {}: 9001 T01, stands\n    the checkout's, {} (2): {}: 9001 T02, stands; {}: 9001 T03, GONE from disk\n",
+        c.display(),
+        old.display(),
+        k.display(),
+        b1.display(),
+        land.display()
+    );
+    let caches = format!(
+        "3 the build caches:\n    the clone's trees': {}: none\n    the checkout's trees': {}: present; {}: none\n",
+        e.cache.join("repo-b1").display(),
+        e.cache.join("b1").display(),
+        e.cache.join("land").display()
+    );
+    has(&r.stdout, &[&trees, &caches]);
 }

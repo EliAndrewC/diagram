@@ -406,49 +406,103 @@ fn summed(name: &str, path: &Path) -> String {
     format!("{name} {rows} rows sha256 {}", &sum[..16])
 }
 
-/// Place 2: each tree of the clone's registry, its holder, and whether it stands.
-fn pool(w: &World) -> String {
-    let trees = builder_pool::read_all(&w.common);
-    let each: Vec<String> = trees
-        .iter()
-        .map(|t| {
-            let at = if t.tree.is_dir() {
-                "stands"
-            } else {
-                "GONE from disk"
-            };
-            format!("{}: {}, {at}", t.tree.display(), t.holder())
+/// The registries places 2 and 3 read, each with its owner's name: the clone's (its common directory) and, where it is another
+/// file, the main checkout's (`<checkout>/.git`), which names step 7's trees (463 T138: the check listed the clone's alone).
+fn registries(w: &World) -> Vec<(&'static str, PathBuf)> {
+    let checkout = w.checkout.join(".git");
+    let mut out = vec![("clone", w.common.clone())];
+    if canonical(&checkout) != canonical(&w.common) {
+        out.push(("checkout", checkout));
+    }
+    out
+}
+
+/// A place's text: one registry's `<head> (<n> in the registry): <each>`, as before step 7; two, a line each under the head.
+fn per_registry(
+    head: &str,
+    w: &World,
+    two_head: impl Fn(usize) -> String,
+    each: impl Fn(&[builder_pool::Tree]) -> Vec<String>,
+    label: impl Fn(&str, &Path, usize) -> String,
+) -> String {
+    let regs: Vec<(&str, PathBuf, Vec<builder_pool::Tree>)> = registries(w)
+        .into_iter()
+        .map(|(who, common)| {
+            let trees = builder_pool::read_all(&common);
+            (who, common, trees)
         })
         .collect();
-    format!(
-        "2 the pool's trees ({} in the registry): {}",
-        trees.len(),
-        if each.is_empty() {
+    let listed = |trees: &[builder_pool::Tree]| {
+        let all = each(trees);
+        if all.is_empty() {
             "none".to_owned()
         } else {
-            each.join("; ")
+            all.join("; ")
         }
+    };
+    if let [(_, _, trees)] = regs.as_slice() {
+        return format!("{head}{}", listed(trees));
+    }
+    let total = regs.iter().map(|(_, _, t)| t.len()).sum();
+    let mut out = two_head(total);
+    for (who, common, trees) in &regs {
+        let _ = write!(
+            out,
+            "\n    {}: {}",
+            label(who, common, trees.len()),
+            listed(trees)
+        );
+    }
+    out
+}
+
+/// Place 2: each tree of the clone's registry, and of the checkout's where it is another, its holder, and whether it stands.
+fn pool(w: &World) -> String {
+    let n = builder_pool::read_all(&w.common).len();
+    per_registry(
+        &format!("2 the pool's trees ({n} in the registry): "),
+        w,
+        |total| format!("2 the pool's trees, {total} in 2 registries:"),
+        |trees| {
+            trees
+                .iter()
+                .map(|t| {
+                    let at = if t.tree.is_dir() {
+                        "stands"
+                    } else {
+                        "GONE from disk"
+                    };
+                    format!("{}: {}, {at}", t.tree.display(), t.holder())
+                })
+                .collect()
+        },
+        |who, common, n| {
+            format!(
+                "the {who}'s, {} ({n})",
+                common.join(builder_pool::FILE).display()
+            )
+        },
     )
 }
 
-/// Place 3: each registry tree's build cache, keyed by the tree's directory name - present or none (its size is `make
-/// builder-trees`').
+/// Place 3: each registry tree's build cache (the clone's and the checkout's, as place 2), keyed by the tree's directory name -
+/// present or none (its size is `make builder-trees`').
 fn caches(w: &World) -> String {
-    let each: Vec<String> = builder_pool::read_all(&w.common)
-        .iter()
-        .map(|t| {
-            let cache = w.cache.join(t.tree.file_name().unwrap_or_default());
-            let state = if cache.is_dir() { "present" } else { "none" };
-            format!("{}: {state}", cache.display())
-        })
-        .collect();
-    format!(
-        "3 the build caches: {}",
-        if each.is_empty() {
-            "none".to_owned()
-        } else {
-            each.join("; ")
-        }
+    per_registry(
+        "3 the build caches: ",
+        w,
+        |_| "3 the build caches:".to_owned(),
+        |trees| {
+            trees
+                .iter()
+                .map(|t| {
+                    let cache = w.cache.join(t.tree.file_name().unwrap_or_default());
+                    let state = if cache.is_dir() { "present" } else { "none" };
+                    format!("{}: {state}", cache.display())
+                })
+                .collect()
+        },
+        |who, _, _| format!("the {who}'s trees'"),
     )
 }
 
