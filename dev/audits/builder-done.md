@@ -11,6 +11,7 @@ cost: one command at each builder's end, in place of the hand git add and git co
 last-audited: 2026-12-02
 cadence-days: 7
 covers: rust/gate/crates/task/src/builder_done.rs
+covers: rule of scripts/container/builder-brief.md: at a builder's end the hand-in, then the next dispatch, the carry never before it
 ---
 
 451 T394 (`rust/gate/crates/task/src/builder_done.rs`). The GM, 2026-11-27, on `make task-time`'s 123.3 blocking minutes for the
@@ -26,3 +27,5 @@ a conflict changes) - it is told by the author's time and the subject, which a c
 guard files to `l7r_shared` so the commit's guard-file rule reads it (an edit of the guard's own sources; the command holds a
 copy, named as one). Not built by this entry: `make land` carrying what is staged by commit, and the Stop hook's refusal of a
 turn's end while a tree is free (451 T313).
+
+474 T24 read scripts/container/builder-brief.md whole on 2026-12-02: its rules this entry holds are the `rule of scripts/container/builder-brief.md` covers lines.

@@ -15,6 +15,7 @@ covers: CEILING_S
 covers: POLL
 covers: rust/gate/crates/rustc/src/rustc/stale.rs
 covers: LOCK_S
+covers: rule of scripts/container/builder-brief.md: trees are handed out with the pre-warm on (no L7R_PREWARM=0)
 ---
 
 451 T316 (`rust/gate/crates/rustc/src/rustc/prewarm.rs`, started by `rust/gate/crates/task/src/builder_tree.rs`; the spare
@@ -66,3 +67,5 @@ nothing moved); the pre-warm inside the slots' queue (`slot::around`: it would h
 lines that are nobody's wait); the run lock joined (a real run would wait on the pre-warm, the opposite of the point); every
 crate with no kept result warmed (a builder's tree keeps results only for the crates it tested, so every handout would build the
 workspace).
+
+474 T24 read scripts/container/builder-brief.md whole on 2026-12-02: its rule this entry holds is the `rule of scripts/container/builder-brief.md` covers line.

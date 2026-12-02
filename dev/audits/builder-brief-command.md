@@ -13,6 +13,7 @@ cadence-days: 7
 covers: rust/guard/src/guards/builder_brief_hooks.rs
 covers: MEASURES_MAX
 covers: JOBS_MAX
+covers: rule of scripts/container/builder-brief.md: the standing part of a brief made by make builder-brief and pasted at its head, the task's own text after it
 ---
 
 451 T334 (`rust/gate/crates/task/src/builder_brief.rs`, `rust/guard/shared/src/builder_brief.rs`,
@@ -30,3 +31,5 @@ named (17 ad-hoc dispatches of the replay's day named none, builders of the clon
 
 A bundle (`T=a,b`: tasks one builder builds in one tree, as T299 and T282 were on 2026-11-26) is briefed as one, the marker naming
 both, where `make builder-tree T=a,b` hands the tree out: an escape on every bundle would spend this entry's falsifier on correct work.
+
+474 T24 read scripts/container/builder-brief.md whole on 2026-12-02: its rule this entry holds is the `rule of scripts/container/builder-brief.md` covers line.

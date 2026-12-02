@@ -13,6 +13,7 @@ cadence-days: 7
 covers: rust/guard/src/guards/coordinator_hooks.rs
 covers: .claude/agents/spec-amend.md
 covers: PERMIT_SECONDS
+covers: standing orders of .claude/agents/spec-amend.md: the named request.md section read whole with the touched parts of spec.md or plan.md, reads in one message; make stale-terms and spec-lint run after writing; a verdict's every item applied with a Review history line and both checks re-run; a commit by pathspec; a report under 300 words in the fixed form
 ---
 
 461 T129. The GM, 2026-11-28: "anytime you say you'll do something differently, it should be presumed that you cannot \"simply just
@@ -27,3 +28,5 @@ a hook's payload tells the main session from a subagent).
 NOT SEEN, and why: a write a program makes inside itself, whose paths no word of the command names - `make` and its recipes; `git apply` (the paths are in the patch, which may come on stdin), `git checkout <rev> -- <path>` and `git restore`, `git cherry-pick`, `git merge` and `git stash pop` (the paths are in git's objects: naming them means running git inside the hook on every such call); a formatter (`cargo fmt`); a script run by name; a path only a shell variable or a computed Python expression names; a Python literal naming a file not yet on disk. The guard reads none of the git forms rather than the two whose paths the command can spell (`apply <file>`, `checkout <rev> -- <path>`): the reader is also the event log's `writes`, and a guard that sees some git writes and not others reads as one that sees them all. Rule (c) holds the carry those repairs follow. The replay's one miss is of this kind: 2026-11-28 17:03:53Z, a `git apply` of a patch of 462's plan.md (461 T148 would see the git forms, if the escapes' counts show them used to go around the guard).
 
 The write refusals name the repair of a carry's conflict as the escape's case (12 of the replay's 110 refusals were such repairs), and the spec refusal names a first spec and the Review history line as the agent's (8 of them).
+
+474 T24 read spec-amend's file whole on 2026-12-02: its `standing orders` covers line is the file's steps that cost a dispatch time or tokens, condensed; the orders several agents share are audited together in `agent-standing-orders.md`.

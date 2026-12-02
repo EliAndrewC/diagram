@@ -15,6 +15,13 @@ covers: .claude/agents/settlement-review.md
 covers: .claude/agents/glyph-check.md
 covers: .claude/agents/fix-check.md
 covers: .claude/agents/size-audit.md
+covers: standing orders of .claude/agents/building-review.md: the paired gate green first and re-run before the verdict; the sheet's PNG read first, then its SVG, notes and the program docs; make pack-audit run, each vacancy judged; an interior sweep of every subdivided building; only the sections the occasion owes; the fixed reply block; the verdict recorded by make review-verdict
+covers: standing orders of .claude/agents/settlement-review.md: the paired gate green first; the map compared with every other pool map of its tier, three structural facts named (the twin detector); the PNG, manifest, spec and notes read; the declared economy checked, a new tier's fabric judged; the fixed reply block; the verdict recorded by make review-verdict; pinned to sonnet
+covers: standing orders of .claude/agents/glyph-check.md: the paired gate green first and re-run before the verdict; each earlier finding disposed of by a record that read the thing itself; every instance found, the PNG, SVG, manifest and notes read; an inside claim counted by pixel color; the fixed reply block; the verdict recorded by make review-verdict
+covers: standing orders of .claude/agents/fix-check.md: the paired gate green first and re-run; the GM's complaint answered at fit zoom on the first line; an inside complaint counted in pixels; before (main) and after (the clone) compared at the place; each offered record checked to have read the thing itself; the verdict recorded by make review-verdict; pinned to sonnet
+covers: standing orders of .claude/agents/size-audit.md: the paired gate green first and re-run; an independent historical anchor researched on the web for each instance, quoted; the size table and the program docs read for the audited kind; the drawn-to-real ratio and a band to record; the verdict recorded by make review-verdict
 ---
 
 474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. Run only on their occasions (docs/reviews.md).
+
+474 T24 read each file above whole on 2026-12-02 (T04 had written this entry from the descriptions and the ledger's rows): the `standing orders` covers lines are each file's steps that cost a dispatch time or tokens, condensed; the orders several agents share are audited together in `agent-standing-orders.md`.

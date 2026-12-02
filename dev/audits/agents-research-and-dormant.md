@@ -13,6 +13,10 @@ last-audited: never
 cadence-days: 30
 covers: .claude/agents/research-pass.md
 covers: .claude/agents/perf-audit.md
+covers: standing orders of .claude/agents/research-pass.md: make research-search run and every printed source that bears on the question opened, re-run under the same KEY until a batch adds nothing; make archive-find before a fetch; every web page through make source-pages and make source-outcome; the search made in Japanese, Chinese and English as the evidence needs; every source quoted verbatim, a translation marked; read-only
+covers: standing orders of .claude/agents/perf-audit.md: dispatched, it says its targets are deleted and stops; the rest of its file still holds the deleted method (the explanation's control read first, the counterfactual run in detached worktrees, the review record written)
 ---
 
 474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. research-pass is refused while the research switch is deferred (RESEARCH_OK). perf-audit has nothing to run; the audit asks whether to delete its file.
+
+474 T24 read each file above whole on 2026-12-02 (T04 had written this entry from the descriptions and the ledger's rows): the `standing orders` covers lines are each file's steps that cost a dispatch time or tokens, condensed; the orders several agents share are audited together in `agent-standing-orders.md`.

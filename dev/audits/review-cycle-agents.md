@@ -14,6 +14,8 @@ covers: .claude/agents/spec-cycle.md
 covers: .claude/agents/tier-cycle.md
 covers: rust/gate/crates/lane/src/review/reply.rs
 covers: WAIT
+covers: standing orders of .claude/agents/spec-cycle.md: each nested reply waited on in its own turn by make wait-reply (160 s a call); spec-amend then spec-fidelity, a fresh dispatch each round, at most five rounds; the ledger rows written by make ledger-owed; the task line aligned to the amendment; a one-line return
+covers: standing orders of .claude/agents/tier-cycle.md: the reviewer waited on in its own turn by make tier-review DO=reply (160 s a call); exactly one spec-fidelity MODE 4, its reply saved whole; recorded by make tier-review DO=record or DO=fixed; a refused record one fresh dispatch, at most two; the ledger row written; a one-line return
 ---
 
 464 T84. The GM, 2026-11-30: "I'm still seeing a LOT of chatter in this session for stuff like > Agent ... is waiting on its own
@@ -27,3 +29,5 @@ dispatch agents, so the loop's judgment - read a verdict word, align a task line
 
 Known limit: `make ledger-owed WRITE=` writes every owed pass of the session under one description, so either agent writes rows
 only where the passes listed are its own, and otherwise names them in its line for the session.
+
+474 T24 read both agent files whole on 2026-12-02: the `standing orders` covers lines are each file's steps that cost a dispatch time or tokens, condensed; the orders several agents share are audited together in `agent-standing-orders.md`.

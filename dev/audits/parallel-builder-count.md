@@ -10,6 +10,7 @@ threshold: down to one - over the next 20 code tasks at two in warm trees, lande
 cost: make task-time's builder and closing-checks rows by concurrency; a cold worktree's first build (13-14 GB and 142 s of closing checks)
 last-audited: 2026-11-26
 cadence-days: 14
+covers: rule of scripts/container/builder-brief.md: two code builders at once in reused trees, three or four only for batches that compile nothing
 ---
 
 Decided under the GM's pre-approval of 2026-11-25, both halves of its condition measured (total time; memory - two builders
@@ -24,3 +25,5 @@ paragraph; no guard enforces it.
 
 Not measured: three and four code builders in WARM trees with the build slot (451 T284, T285) - the re-measurement that sets
 the number; one builder in a fresh worktree against one in a warm tree. The audit re-runs the command over the builders dispatched since 2026-11-26.
+
+474 T24 read scripts/container/builder-brief.md whole on 2026-12-02: its rules this entry holds are the `rule of scripts/container/builder-brief.md` covers lines.

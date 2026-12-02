@@ -10,8 +10,11 @@ threshold: one such loss in the next twenty reports reopens the capped fields (B
 cost: the format file read once by each builder at its stop point (about 600 tokens)
 last-audited: 2026-11-26
 cadence-days: 14
+covers: rule of scripts/container/builder-brief.md: the report is a file, the final message three lines, the session reading the file only where it flags a need
 ---
 
 Adopted on the GM's pre-approval for the talk's item 14 (`docs/process-decisions.md`, "The builders' report has a fixed
 format"). No guard enforces it. The measurement's caveats: the re-expressions were written knowing what was used; the 24
 reports not re-expressed are estimated; a brief that needs a second table whole must say so.
+
+474 T24 read scripts/container/builder-brief.md whole on 2026-12-02: its rules this entry holds are the `rule of scripts/container/builder-brief.md` covers lines.
