@@ -24,6 +24,11 @@
 - [x] T11 [blocking] [bugfix] tests/hooks/test-sync-with-main.sh's new-layout fixture (line 893, from 463 T071 4ab5accb12) points origin at ssh://git@example.invalid/gm-own-remote.git and then runs sync-in, whose git fetch runs a real ssh with no BatchMode or ConnectTimeout: on 2026-12-01 it hung 18+ min in the correctness tier's check-557 bisect (ssh pid in state R, killed by the session at 21:3xZ), the same hang the round arbiter ruled on for 463 T069; 469 T10's BatchMode/ConnectTimeout must reach this fixture's fetch too (or the fixture must name a missing local path), with its own test that the suite ends within its bound
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-562): develop 93f514a8c3 fast-forwarded onto main, its checks green
+- [x] T12 [bugfix] 469 T10's test-parts.2.sh check 'an unreachable ssh remote fails within 10 s' depends on the network and is red in the correctness tier (check-557, check-557-p16: 3 logs in .git/l7r-hooks-failed/20261201T20*parts.sh.2*), though 192.0.2.1 fails in 5 s from a shell; give hookrun.sh's suites an ssh that fails at once (as 469 T11 did in test-sync-with-main.sh) and test that hermetically, not BatchMode/ConnectTimeout against a real host Withdrawn 2026-12-02: covered by 469 T10's repair r114 (00624ffedc, on main since 0cf8d81c4a): the network-dependent ssh check became fake-ssh checks
+      research: rendering
 - [x] T13 [bugfix] the_capped_round_cause (rust/gate/crates/arbiter/src/arbiter/bundle/sections/tests.rs:129) fails under the coverage run in 2 of 3 runs and passes under the plain test run (r113, 2026-12-01); it hides arbiter home.rs:179's coverage
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-562): develop 93f514a8c3 fast-forwarded onto main, its checks green
+- [x] T14 [bugfix] tests/hooks/test-sync-with-main.sh's 'sync-in waited 10s behind a held lock' case went red again under load (lane-96's gate, 2026-12-02), after 468 T58's repair r130 made the lock test independent of host load: find whether the wait bound or the holder's timing is the load-sensitive part, and make the case hold under a busy host
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate

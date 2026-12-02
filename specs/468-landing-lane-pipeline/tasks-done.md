@@ -208,6 +208,9 @@
 - [x] T72 [bugfix] the pulls-of-main tasks driver (rust/gate/crates/land/src/land/carry/pull_tasks.rs, keep_both) keeps an open box and its withdrawal both where each side added one in one hunk - 468 T70 fixed taken::again, which the carry and hand-in run, not the driver; found 2026-12-02 reading T70's paths, no instance seen
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-672): develop 1fa8ce6501 fast-forwarded onto main, its checks green
+- [x] T73 the lane applies cargo clippy --fix's machine fixes before it asks a fix-up builder for lint (proposed in 464 T145; escalation-check 2026-12-02 against the GM's 462 request.md lines 93 and 108): every develop-to-main batch from lane-84 to lane-91 went red on lint at attempt 1 (rust/gate and its crates), each costing one fix-up builder of 30 to 75 minutes, the window five of them were superseded in; the lane already reports lint first, so the remaining cost is the builder - let the tier or the batch's gate run clippy --fix (and cargo fmt) on the batch's crates, commit the result as the fix-up's head start, and ask a builder only for what is left
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
 - [x] T74 [bugfix] a pull of main keeps a withdrawn task's unfilled plan stub the other side added: plan.md has no merge driver (.gitattributes names none), so T72's withdrawn_once (rust/gate/crates/land/src/land/carry/taken.rs) settles the box in tasks.md but not the stub taken::unstubbed drops on a carry and a hand-in (468 T70; T67's 29-line stub was put back by hand there); found 2026-12-02 building T72, no instance seen on a pull
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-672): develop 1fa8ce6501 fast-forwarded onto main, its checks green
