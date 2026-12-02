@@ -57,7 +57,8 @@ const GIT_OWN: &[&str] = &[
     "shallow",
 ];
 
-/// LEFT WITH THE CLONE by name: the pool's registry (place 2, rewritten, never moved), the cache, the credential (the carry list's),
+/// LEFT WITH THE CLONE by name: the pool's registry (place 2, rewritten, never moved), the cache (its settled ledger costs, a
+/// record, merged into the checkout's by `cutover.rs`'s `settle_in`: the round arbiter, ask:463-t144-land-ledger), the credential (the carry list's),
 /// the parked-pending marker the move itself writes, and `l7r-filing/` - classed by 463 T130: `task_add/in_flight.rs`'s marks of a
 /// filing in flight, each made by its filing and gone at its end, as a lock is (none stands once the drain is done).
 const LEFT: &[&str] = &[
