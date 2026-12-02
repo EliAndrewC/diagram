@@ -13,8 +13,13 @@ check() { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1 (expected $2, got $3)";
 R=$(mktemp -d); OTHER=$(mktemp -d)
 # THE FAKE GATE'S OWN SLEEP: a bare `pkill -f "sleep 30"` killed every such sleep on the machine - another copy of this suite's
 # fake gate (a second session, a builder beside it) among them, three cases then read "let through" (449 T242's run, 2026-11-20);
-# each run sleeps a length of its own, and kills only that
-NAP="30.$$"
+# each run sleeps a length of its own, and kills only that.
+# NO TIMER ON THE FAKE GATE (467 T56): it slept 30 s, and the first `own-make done` below builds `l7r-gate` when rust/guard or
+# rust/gate is newer than it - a build that ran past the sleep twice on 2026-12-02 (467 T25, a first run after a guard edit: passed
+# 34, failed 13, every refusal case of section 2 read "let through"; a warm rerun green). The gate now stands until its section's
+# pkill, or the trap below, ends it; 600 s is only a ceiling for a run killed past its trap (the detached build's own ceiling)
+NAP="600.$$"
+trap 'pkill -f "sleep $NAP" 2>/dev/null' EXIT
 
 git -C "$R" init -q; git -C "$OTHER" init -q
 printf 'done:\n\t@sleep %s\n' "$NAP" > "$R/Makefile"
