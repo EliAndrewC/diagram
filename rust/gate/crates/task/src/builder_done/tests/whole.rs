@@ -116,3 +116,44 @@ fn a_lane_fix_up_staging_lacks_waits_on_its_batch_never_lost_work() {
     builder_tree::log_in(&root.join(".git"), &line);
     assert!(super::super::off_staging(&root).contains("NEVER REACHED STAGING (lost work)"));
 }
+
+#[test]
+fn a_fix_up_whose_batch_the_lane_ended_is_named_closable_by_repair_moot_not_waiting_on_its_batch() {
+    // 468 T63 (lane-78's r124): lane-78 ended superseded at 04:17Z, and 468 T62's hand-in still listed r124's 02c17b77dc as
+    // "waits on its batch, which carries it" - no batch would; make repair-moot closes it (468 T62)
+    let (_dir, root, _e, tree) = held("done-fixup-ended", "T01");
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    put(&tree, "scripts/d.py", "w = 1\n");
+    git(&tree, &["add", "-A"]);
+    git(
+        &tree,
+        &["commit", "-qm", "9001 T04: the ended batch's fix-up"],
+    );
+    let fix = git(&tree, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", "refs/l7r/done/9001-T04", &fix]);
+    let line = json!({"event": "done", "tree": tree, "detail": "9001 T04", "commit": fix, "repair_of": "r124"});
+    builder_tree::log_in(&root.join(".git"), &line);
+    let lane = root.join(".git").join("l7r-lane");
+    std::fs::create_dir_all(&lane).unwrap();
+    let entry =
+        json!({"repair": "r124", "kind": "fixup", "batch": "lane-78", "tasks": ["9001:T04"]});
+    std::fs::write(lane.join("repairs.jsonl"), format!("{entry}\n")).unwrap();
+    let mut log = [
+        json!({"event": "batch", "batch": "lane-78", "changes": []}),
+        json!({"event": "fixup", "batch": "lane-78", "repair": "r124"}),
+    ]
+    .map(|l| format!("{l}\n"))
+    .concat();
+    std::fs::write(lane.join("lane.jsonl"), &log).unwrap();
+    // its batch still awaiting it: it waits on its batch, as before
+    assert!(super::super::off_staging(&root)
+        .contains("(the lane's repair r124) - waits on its batch, which carries it: make lane"));
+    // its batch ended: no batch carries it, and the command that closes it is named
+    let ended = json!({"event": "landed", "batch": "lane-78", "landed": [], "ended": {"why": "superseded"}});
+    log.push_str(&format!("{ended}\n"));
+    std::fs::write(lane.join("lane.jsonl"), &log).unwrap();
+    assert_eq!(
+        super::super::off_staging(&root),
+        format!("builder-done: 1 done commit(s) refs/heads/staging does not hold:\n  refs/l7r/done/9001-T04 {} (the lane's repair r124) - its batch lane-78 has ended, so none carries it: close it with make repair-moot R=r124 REASON=\"<why it is moot, two words or more>\"\n", &fix[..10])
+    );
+}

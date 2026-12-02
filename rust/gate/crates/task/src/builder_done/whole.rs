@@ -17,7 +17,9 @@
 //!    where `staging` does not exist (the `origin` setting, where the lane lands from the done refs themselves). WHY the repair's own
 //!    line (465 T16, lane-53's finding f90): r88's fix-up 05e00b3437 stood on neither branch while lane-50 ran (05:23-05:53Z
 //!    2026-12-01), and LOST WORK would have ordered a carry duplicating the lane's own; a repair handed in to `staging` (`base`
-//!    `staged`) that `staging` lacks is still lost work.
+//!    `staged`) that `staging` lacks is still lost work. A fix-up whose batch the lane has ENDED ([`ended`], 468 T63) waits on no
+//!    batch: it is named with the `make repair-moot` that closes it (468 T62). WHY: at 468 T62's hand-in r124's 02c17b77dc
+//!    (`refs/l7r/done/463-T115`, `468-T55`) was listed as waiting on lane-78, which had ended superseded at 04:17Z 2026-12-02.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -59,15 +61,32 @@ pub(super) fn lane_line(base: Option<&str>, feature: &str, tasks: &[String]) -> 
     "handed in to the lane (make lane for its place)\n".to_owned()
 }
 
-/// Each done commit's `done` lines on the pool's log, under the git common directory the layout resolver reads from `clone`'s files
-/// (463 T064: in either shape; none where no repository stands above it).
-fn done_lines(clone: &Path) -> Vec<Value> {
-    let log = l7r_shared::layout::common_dir(clone).map(|c| c.join(l7r_shared::builder_queue::LOG));
-    log.map(|l| l7r_shared::lane_log::lines_of(&l))
+/// Each done commit's `done` lines on the pool's log under the git common directory `common`.
+fn done_lines(common: Option<&Path>) -> Vec<Value> {
+    common
+        .map(|c| l7r_shared::lane_log::lines_of(&c.join(l7r_shared::builder_queue::LOG)))
         .unwrap_or_default()
         .into_iter()
         .filter(|l: &Value| l["event"] == "done")
         .collect()
+}
+
+/// The batch of the fix-up entry `id` under `common` where the lane's log has ENDED it (landed, however, or stopped:
+/// `lane_log::state_of`, the one mapping the land crate's `ended_fixup::batch_ended` reads too, which this crate cannot name); none
+/// for another kind of entry or a batch still running.
+fn ended(common: Option<&Path>, id: &str) -> Option<String> {
+    use l7r_shared::builder_queue::repairs;
+    use l7r_shared::lane_log::{lines_of, state_of, BatchState};
+    let dir = l7r_shared::lane_wake::dir(common?);
+    let entry = lines_of(&dir.join(repairs::FILE))
+        .into_iter()
+        .find(|e| e["kind"] == repairs::FIXUP && e["repair"] == id)?;
+    let batch = entry["batch"].as_str()?.to_owned();
+    let own: Vec<Value> = lines_of(&dir.join(l7r_shared::lane_wake::FILE))
+        .into_iter()
+        .filter(|l| l["batch"] == batch.as_str())
+        .collect();
+    matches!(state_of(&own), BatchState::Landed | BatchState::Stopped).then_some(batch)
 }
 
 /// THE CHECK (rule 3): the done refs whose commit `staging` and `origin/main` both lack, one line each; "" where none, or where
@@ -86,7 +105,8 @@ pub fn off_staging(clone: &Path) -> String {
     if off.is_empty() {
         return String::new();
     }
-    let lines = done_lines(clone);
+    let common = l7r_shared::layout::common_dir(clone);
+    let lines = done_lines(common.as_deref());
     let mut out = format!(
         "builder-done: {} done commit(s) {STAGING} does not hold:\n",
         off.len()
@@ -105,11 +125,19 @@ pub fn off_staging(clone: &Path) -> String {
                 closing(feature, task)
             )
         } else if let Some(r) = field("repair_of").filter(|_| base != Some("staged")) {
-            writeln!(
+            if let Some(batch) = ended(common.as_deref(), r) {
+                writeln!(
+                    out,
+                    "  refs/l7r/done/{} {short} (the lane's repair {r}) - its batch {batch} has ended, so none carries it: close it with make repair-moot R={r} REASON=\"<why it is moot, two words or more>\"",
+                    d.name
+                )
+            } else {
+                writeln!(
                 out,
                 "  refs/l7r/done/{} {short} (the lane's repair {r}) - waits on its batch, which carries it: make lane",
                 d.name
             )
+            }
         } else {
             writeln!(out, "  refs/l7r/done/{} {short} - NEVER REACHED STAGING (lost work): make carry COMMIT={} in a tree at staging, then make file-staged", d.name, d.sha)
         };
