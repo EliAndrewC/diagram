@@ -555,3 +555,116 @@ fn a_filter_is_refused_without_a_write() {
         got.stderr
     );
 }
+
+/// `git <args>` in `root`, its stdout.
+fn git_out(root: &Path, args: &[&str]) -> String {
+    let o = std::process::Command::new("git")
+        .args(args)
+        .current_dir(root)
+        .output()
+        .unwrap();
+    String::from_utf8_lossy(&o.stdout).into_owned()
+}
+
+#[test]
+fn a_commit_carries_only_its_own_rows() {
+    // 467 T42: two spec cycles side by side in one clone; the other's row is written and left uncommitted first
+    let log = [
+        pass("spec-fidelity", "c1", "MODE 2: one cycle", &json!({})),
+        pass(
+            "spec-fidelity",
+            "o1",
+            "MODE 2: the other",
+            &json!({"wall": "6 s"}),
+        ),
+    ];
+    let (_d, env) = world("own-commit", &log);
+    let repo = env.cwd.clone();
+    sh(&repo, "git -c user.name=t -c user.email=t@t add dev/review-ledger.md && git -c user.name=t -c user.email=t@t commit -qm base");
+    let other = cli(
+        &args(
+            &[
+                &L[..],
+                &["--write", "the other's", "--by-hand", "--agent", "o1"],
+            ]
+            .concat(),
+        ),
+        &env,
+    );
+    assert_eq!(other.stdout, "ledger-owed: 1 row(s) written for every session; 1 pass(es) outside --subject/--agent stay owed for their own writes (464 T87)\n");
+    sh(&repo, "git config user.name t && git config user.email t@t");
+    let got = cli(
+        &args(
+            &[
+                &L[..],
+                &[
+                    "--write",
+                    "mine",
+                    "--by-hand",
+                    "--agent",
+                    "c1",
+                    "--commit",
+                    "467 T42: my rows",
+                ],
+            ]
+            .concat(),
+        ),
+        &env,
+    );
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    let said = got.stdout.contains("1 row(s) written") && got.stdout.contains("committed as ");
+    assert!(said, "{}", got.stdout);
+    let committed = git_out(&repo, &["show", "HEAD:dev/review-ledger.md"]);
+    let mine = committed.contains("| applied or filed as mine");
+    assert!(mine, "{committed}");
+    assert!(!committed.contains("the other's"), "{committed}");
+    assert!(committed.starts_with(HEAD), "{committed}");
+    assert_eq!(
+        git_out(&repo, &["log", "-1", "--format=%s"]),
+        "467 T42: my rows\n"
+    );
+    // the other cycle's row stays in the tree, after the committed text, unstaged
+    let tree = ledger(&env);
+    let kept = tree.starts_with(&committed) && tree[committed.len()..].contains("the other's");
+    assert!(kept, "{tree}");
+    assert_eq!(git_out(&repo, &["diff", "--cached", "--name-only"]), "");
+    assert_eq!(
+        git_out(&repo, &["diff", "--name-only"]),
+        "dev/review-ledger.md\n"
+    );
+    // nothing owed: nothing committed
+    let none = cli(
+        &args(
+            &[
+                &L[..],
+                &[
+                    "--write",
+                    "mine",
+                    "--by-hand",
+                    "--agent",
+                    "c1",
+                    "--commit",
+                    "x: y",
+                ],
+            ]
+            .concat(),
+        ),
+        &env,
+    );
+    // (the other's pass is answered by its row in the tree, though uncommitted)
+    assert_eq!(
+        none.stdout,
+        "ledger-owed: 0 row(s) written for every session\n"
+    );
+    assert_eq!(
+        git_out(&repo, &["log", "-1", "--format=%s"]),
+        "467 T42: my rows\n"
+    );
+    // a commit with no write is refused
+    let alone = cli(&args(&[&L[..], &["--commit", "x: y"]].concat()), &env);
+    assert!(
+        alone.code == 2 && alone.stderr.contains("--commit commits a --write's rows"),
+        "{}",
+        alone.stderr
+    );
+}

@@ -104,7 +104,7 @@ fn a_spec_amend_commit_sweeping_another_features_staged_file_is_refused() {
 }
 
 #[test]
-fn a_staged_code_file_is_refused_and_the_cycle_may_commit_the_ledger() {
+fn a_staged_code_file_is_refused_and_the_cycle_s_ledger_goes_by_its_tool() {
     let r = repo("code");
     let at = r.as_str();
     touch(at, "specs/467-guard-hook-correctness/tasks.md");
@@ -113,15 +113,23 @@ fn a_staged_code_file_is_refused_and_the_cycle_may_commit_the_ledger() {
     git(at, &["add", "."]);
     let cmd = format!("cd {at} && git commit -m \"467 T32: the task line aligned\"");
     let got = run_as("spec-cycle", &cmd, at);
-    let code_only = refused(&got, "rust/a.rs") && !refused(&got, "  dev/review-ledger.md");
-    assert!(code_only, "{got:?}");
-    let names_ledger = refused(&got, "dev/review-ledger.md");
-    assert!(names_ledger, "the limited commit names the ledger: {got:?}");
-    // spec-amend has no ledger of its own
+    assert!(refused(&got, "  rust/a.rs"), "{got:?}");
+    // 467 T42: a git commit of the ledger takes another cycle's uncommitted rows too, so the cycle's rows go by ledger-owed's COMMIT=
+    assert!(refused(&got, "  dev/review-ledger.md"), "{got:?}");
+    let by_tool = refused(&got, "COMMIT=\"467 <task>: its ledger rows\"");
+    assert!(by_tool, "the refusal names the rows' own commit: {got:?}");
+    let ledger_alone = format!("git -C {at} commit -m '467 T32: rows' -- dev/review-ledger.md");
     assert!(refused(
-        &run_as("spec-amend", &cmd, at),
-        "  dev/review-ledger.md"
+        &run_as("spec-cycle", &ledger_alone, at),
+        "make ledger-owed"
     ));
+    let tasks_alone = format!(
+        "git -C {at} commit -m '467 T32: aligned' -- specs/467-guard-hook-correctness/tasks.md"
+    );
+    assert!(run_as("spec-cycle", &tasks_alone, at).is_empty());
+    // spec-amend has no ledger of its own, and is not told of the cycle's tool
+    let amend = run_as("spec-amend", &cmd, at);
+    assert!(refused(&amend, "  dev/review-ledger.md") && !refused(&amend, "make ledger-owed"));
     // a pathspec outside the feature is refused even with nothing else staged
     let outside = format!("git -C {at} commit -m '467: x' -- rust/a.rs");
     assert!(refused(&run_as("spec-amend", &outside, at), "rust/a.rs"));

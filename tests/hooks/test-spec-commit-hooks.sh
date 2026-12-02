@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test-spec-commit-hooks.sh - prove spec-commit-hooks still bites (467 T32): a spec-amend or spec-cycle commit that would carry a
 # path outside its own feature's specs directory - another cycle's staged spec, a code file - is refused, naming the stray path and
-# the commit limited to its own paths; that limited commit, the cycle's ledger, the main session, any other agent and the escape
+# the commit limited to its own paths and, for the ledger, `make ledger-owed COMMIT=` (467 T42); that limited commit, the main session, any other agent and the escape
 # with its reason pass. Red when the guard's refusal is removed: every expect_block then finds no decision.
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"
@@ -40,10 +40,11 @@ expect_allow 'the escape' spec-amend "SPEC_COMMIT_OK=\"the GM asked\" git -C $C 
 expect_allow 'the main session' '' "git -C $C commit -m '467: x'"
 expect_allow 'another agent' general-purpose "git -C $C commit -m '467: x'"
 expect_allow 'a read' spec-amend "git -C $C log --grep commit"
-# --- the ledger is the cycle's, a code file nobody's
+# --- the ledger goes by ledger-owed's COMMIT= (467 T42: a git commit of it takes another cycle's rows), a code file nobody's
 git -C "$C" restore --staged specs/470-other/spec.md
 echo changed > "$C/dev/review-ledger.md"; git -C "$C" add dev/review-ledger.md
-expect_allow 'the cycle and its ledger' spec-cycle "git -C $C commit -m '467 T32: aligned'"
+expect_block 'the cycle and its ledger' spec-cycle "git -C $C commit -m '467 T32: aligned'" 'COMMIT="467 <task>: its ledger rows"'
+expect_allow 'the cycle, its own spec' spec-cycle "git -C $C commit -m '467 T32: aligned' -- specs/467-guard-hook-correctness/spec.md"
 expect_block 'spec-amend has no ledger' spec-amend "git -C $C commit -m '467: x'" 'dev/review-ledger.md'
 echo changed > "$C/rust/a.rs"; git -C "$C" add rust/a.rs
 expect_block 'a code file' spec-cycle "cd $C && git commit -m '467 T32: aligned'" 'rust/a.rs'

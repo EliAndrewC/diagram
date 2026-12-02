@@ -71,7 +71,7 @@ so two tasks noting different entries edit different lines; add an entry as its 
 |  | `discard_hooks` (T022) - no checkout or restore that throws away uncommitted work; |
 |  | `builder_pool_hooks` (451 T285) - no worktree made by hand under the clones directory, no pool tree or its build cache removed by hand (`shared::builder_pool`, the pool's registry, which the gate's `builder-tree` writes); |
 |  | `conflict_marker_hooks` (T023) - no staging of an unresolved merge conflict; |
-|  | `spec_commit_hooks` (467 T32) - a `spec-amend` or `spec-cycle` commit carries only its own feature's `specs/` paths (the cycle's ledger too), `SPEC_COMMIT_OK` escapes; `gate_write_hooks` (T024) - no write the gate would see while it runs; |
+|  | `spec_commit_hooks` (467 T32) - a `spec-amend` or `spec-cycle` commit carries only its own feature's `specs/` paths (the cycle's ledger rows by `make ledger-owed COMMIT=`, never by git, 467 T42), `SPEC_COMMIT_OK` escapes; `gate_write_hooks` (T024) - no write the gate would see while it runs; |
 |  | `feature_approval_hooks` (T025) - no new feature without the GM's quoted approval; |
 |  | `budget_change_hooks` (T026) - a work budget changes only with the GM's own words; |
 |  | `ledger_hooks` (T027) - no commit of a ledger row short of a cell; |

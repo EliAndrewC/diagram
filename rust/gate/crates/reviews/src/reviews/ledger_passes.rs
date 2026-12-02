@@ -34,12 +34,15 @@
 //! ledger-owed --write ... [--subject <prompt head>] [--agent "<ids>"]
 //!                                                      only the passes named (`SUBJECT=`, `AGENT=`; 464 T87, `pick.rs`), the rest
 //!                                                      left owed for their own writes
+//! ledger-owed --write ... --commit "<message>"         the rows written committed alone onto HEAD's ledger, another cycle's
+//!                                                      uncommitted rows left in the tree (`COMMIT=`; 467 T42, `own_commit.rs`)
 //! ledger-passes                                        the settled passes as JSON (what `measure feature-report` costs, in process)
 //! ```
 //!
 //! Escape at the push: `LEDGER_ROWS_OK="<reason>"` in sync-with-main's environment, recorded in the bypass log.
 
 mod left;
+mod own_commit;
 mod pick;
 mod rows;
 mod settle;
@@ -188,7 +191,7 @@ fn row_of(cells: &[String]) -> String {
 fn usage(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("usage: l7r-gate reviews ledger-owed [--log LOG] [--ledger LEDGER] [--refuse] [--transcripts DIR] [--write WHERE] [--session SID] [--write-plan-reviews] [--by-hand] [--landing FEATURE] [--tasks IDS] [--subject HEAD] [--agent IDS] [--brief]\nl7r-gate reviews ledger-owed: error: {why}\n"),
+        format!("usage: l7r-gate reviews ledger-owed [--log LOG] [--ledger LEDGER] [--refuse] [--transcripts DIR] [--write WHERE] [--session SID] [--write-plan-reviews] [--by-hand] [--landing FEATURE] [--tasks IDS] [--subject HEAD] [--agent IDS] [--commit MESSAGE] [--brief]\nl7r-gate reviews ledger-owed: error: {why}\n"),
         2,
     )
 }
@@ -231,6 +234,7 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
         Spec::flag("--brief"),
         Spec::value("--subject"),
         Spec::value("--agent"),
+        Spec::value("--commit"),
     ];
     let p = match parse(args, &specs) {
         Ok(p) => p,
@@ -250,9 +254,13 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
         tasks: p.text("--tasks", ""),
         shown: if p.on("--brief") { 1 } else { usize::MAX },
         pick: pick::Pick::new(p.text("--subject", ""), p.text("--agent", "")),
+        commit: p.text("--commit", ""),
     };
     if opts.pick.on() && opts.write.is_empty() {
         return usage("--subject and --agent filter a --write (464 T87)");
+    }
+    if !opts.commit.is_empty() && opts.write.is_empty() {
+        return usage("--commit commits a --write's rows (467 T42)");
     }
     run(&opts, env).unwrap_or_else(|why| raised(String::new(), "ledger-owed", &why))
 }
@@ -316,6 +324,8 @@ struct Opts<'a> {
     shown: usize,
     /// the passes a write is filtered to (464 T87)
     pick: pick::Pick,
+    /// the message a write's own rows are committed under, alone (467 T42, `own_commit.rs`); "" for no commit
+    commit: &'a str,
 }
 
 /// `main` after its arguments.
@@ -553,9 +563,21 @@ fn write_owed(
     // the ledger is opened first and each row written as it is made, so a row that raises leaves the ones before it, as the
     // Python's `writelines` over a generator did
     let mut f = open_append(ledger)?;
+    let mut written = Vec::new();
     for p in &mine {
-        write_row(&mut f, &rows::filled_row(p, o.write, transcripts)?)?;
+        let row = rows::filled_row(p, o.write, transcripts)?;
+        write_row(&mut f, &row)?;
+        written.push(row);
     }
+    drop(f);
+    let committed = if o.commit.is_empty() || written.is_empty() {
+        String::new()
+    } else {
+        format!(
+            "; committed as {}, those rows alone",
+            own_commit::commit(ledger, &written, o.commit)?
+        )
+    };
     let left = owed.len() - outside - mine.len() - refused - left_passes;
     record_usage(env, outcome(mine.is_empty()));
     let whom = if o.session.is_empty() {
@@ -588,7 +610,7 @@ fn write_owed(
     };
     Ok(reply(
         format!(
-            "ledger-owed: {} row(s) written for {whom}{tail}{landing}{open}{picked}\n",
+            "ledger-owed: {} row(s) written for {whom}{tail}{landing}{open}{picked}{committed}\n",
             mine.len()
         ),
         String::new(),
