@@ -184,7 +184,7 @@ fn a_stale_coordinators_tree_its_sync_cannot_move_is_refused() {
     advance(&w);
     assert!(refused(
         &w.edit("s", "", &tree.join("a.txt")),
-        &format!("BLOCKED: {} has a clean tree", tree.display())
+        &format!("BLOCKED: {} is clean (a new work unit)", tree.display())
     ));
 }
 
@@ -211,4 +211,53 @@ fn the_coordinators_tree_is_routed_by_the_registry_never_the_sessions_name() {
         refused(&got, "already occupied by another live session (them)"),
         "{got:?}"
     );
+}
+
+/// `develop` one commit past the coordinator's tree and main (the correctness tier promoted work the tree lacks), the tree left clean
+/// at main's tip.
+fn developed(w: &World, tree: &Path) -> String {
+    std::fs::write(tree.join("d.txt"), "x").unwrap();
+    git(tree, &["add", "d.txt"]);
+    git(tree, &["commit", "-q", "-m", "promoted"]);
+    git(tree, &["update-ref", "refs/heads/develop", "HEAD"]);
+    git(tree, &["checkout", "-q", "--detach", "HEAD~1"]);
+    git(&w.main, &["rev-parse", "refs/heads/develop"]).out
+}
+
+/// 463 T100: the coordinator's tree tracks `develop` in the new layout (the tools build from it and its builders start there, 464
+/// T62; its filings go onto `staging`, which `develop` is promoted from) - so a clean tree holding main but not `develop`'s tip is
+/// stale, and its sync-in, which takes `develop` there, is run first.
+#[test]
+fn a_coordinators_tree_behind_develop_is_brought_to_it() {
+    let w = World::new("layout-develop");
+    let tree = switched(&w);
+    let develop = developed(&w, &tree);
+    super::script(
+        &tree.join("scripts/sync-with-main.sh"),
+        "git merge -q --ff-only refs/heads/develop",
+    );
+    let got = w.edit("s", "", &tree.join("a.txt"));
+    assert!(
+        matches!(&got[..], [Answer::Notice(n)] if n.contains(&format!("clone-sync: {} was a clean clone BEHIND develop", tree.display()))),
+        "{got:?}"
+    );
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]).out, develop);
+}
+
+/// 463 T100: a clean coordinator tree behind `develop` that its sync cannot move is refused, naming `develop`.
+#[test]
+fn a_coordinators_tree_behind_develop_its_sync_cannot_move_is_refused() {
+    let w = World::new("layout-develop-stale");
+    let tree = switched(&w);
+    developed(&w, &tree);
+    let got = w.edit("s", "", &tree.join("a.txt"));
+    assert!(refused(&got, "but behind develop, a stale base"), "{got:?}");
+}
+
+/// 463 T100: today's clone is still judged against main alone - its sync-in takes main, never `develop`.
+#[test]
+fn a_clone_is_not_judged_against_develop() {
+    let w = World::new("clone-develop");
+    developed(&w, &w.clone.clone());
+    assert!(w.edit("s", "", &w.clone.join("a.txt")).is_empty());
 }

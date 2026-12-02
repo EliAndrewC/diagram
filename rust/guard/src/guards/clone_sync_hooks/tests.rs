@@ -543,7 +543,7 @@ fn a_clone_behind_that_cannot_fast_forward_is_refused() {
     std::fs::write(w.clone.join(".git/sync-rc"), "1").unwrap();
     assert!(refused(
         &w.edit("s", "", &w.clone.join("a.txt")),
-        "has a clean tree (a new work unit) but its HEAD is behind main"
+        "is clean (a new work unit) but behind main"
     ));
 }
 

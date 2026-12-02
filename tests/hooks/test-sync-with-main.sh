@@ -997,6 +997,31 @@ OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "the push over
 p=$(git -C "$D/github.git" show main:specs/468-x/plan.md) && seen p -q 'T68' && no_ "the push's pull kept T68's stale stub on GitHub main" || yes_
 }
 
+case_42() {  # 463 T100: not yet measured
+echo "42. sync-in in the new layout's coordinator tree takes develop's tip after GitHub main; today's clone takes main alone (463 T100)"
+# the coordinator's tree tracks develop there (the tools build from it, its builders start at it, 464 T62), and clone-sync judges it
+# stale against develop's tip - so its sync must take develop, or the guard refuses what the sync cannot mend. red before T100: the
+# sync took GitHub main alone, and develop's promoted commit stayed outside the tree
+D=$(topology layout-develop); rm -rf "$D/main/.clones"
+local M dv; M=$(cd "$D/main" && pwd -P)
+printf '.worktrees/\n' >> "$M/.git/info/exclude"
+git -C "$M" worktree add -q --detach "$M/.worktrees/coordinator" origin/main
+printf '{\n  "trees": [\n    {\n      "tree": "%s",\n      "feature": "",\n      "tasks": [\n        "coordinator"\n      ],\n      "since": "t"\n    }\n  ]\n}\n' "$M/.worktrees/coordinator" > "$M/.git/builder-pool.json"
+# develop one commit past main: the correctness tier promoted work the coordinator's tree lacks
+git -C "$M/.worktrees/coordinator" checkout -q --detach origin/main
+( cd "$M/.worktrees/coordinator" && echo promoted > dv && git add dv && git commit -qm promoted && git update-ref refs/heads/develop HEAD && git checkout -q --detach HEAD~1 )
+dv=$(git -C "$M" rev-parse refs/heads/develop)
+OUT=$(cd "$M/.worktrees/coordinator" && CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in 2>&1); check "new layout: sync-in with develop ahead" 0 $?
+git -C "$M/.worktrees/coordinator" merge-base --is-ancestor "$dv" HEAD && yes_ || no_ "new layout: the coordinator's tree did not take develop's tip"
+expect_out "took develop"
+# today's clone: develop ahead of it is left alone (its sync-in takes main, never develop)
+D=$(topology clone-develop)
+( cd "$D/main/.clones/c" && echo promoted > dv && git add dv && git commit -qm promoted && git update-ref refs/heads/develop HEAD && git checkout -q --detach HEAD~1 )
+dv=$(git -C "$D/main/.clones/c" rev-parse refs/heads/develop)
+OUT=$(syncmain "$D" sync-in); check "clone shape: sync-in with develop ahead" 0 $?
+git -C "$D/main/.clones/c" merge-base --is-ancestor "$dv" HEAD && no_ "clone shape: the clone took develop" || yes_
+}
+
 # GUARD_EDIT_OK: feature 375 amendment 4 (FR-022) - THE CASES RUN IN PARALLEL PARTS. This suite is held to the whole scripts
 # tree (feature 172: its push path reaches scripts at run time), so every script change re-runs it, and at 202-230 s it was
 # the long pole of a parallel hooks-test (specs/375-enforced-wave-process/research.md R3). Each case builds its own fixture
@@ -1004,7 +1029,7 @@ p=$(git -C "$D/github.git" show main:specs/468-x/plan.md) && seen p -q 'T68' && 
 # longest first onto the lightest part (the times are the measured ones beside each case; a new case without one counts
 # 10 s), each part a subshell with its own $T, HOME and guard log. Every check still runs and is counted; a part that ends
 # before a case reports fails the suite and names the case. SYNC_PARTS=1 runs them one after another, as before.
-CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_12 case_13 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32 case_33 case_34 case_35 case_36 case_37 case_38 case_39 case_40 case_41)
+CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_12 case_13 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32 case_33 case_34 case_35 case_36 case_37 case_38 case_39 case_40 case_41 case_42)
 declare -A WEIGHT=([case_01]=1 [case_02]=1 [case_03]=1 [case_04]=1 [case_05]=1 [case_06]=1 [case_07]=1 [case_08]=1 [case_09]=1 [case_10]=1 [case_11]=1 [case_11b]=1 [case_11c]=2 [case_11d]=3 [case_12]=1 [case_13]=1 [case_14]=1 [case_15]=2 [case_16]=1 [case_17]=2 [case_18]=1 [case_19]=1 [case_20]=1 [case_21]=2 [case_22]=1 [case_23]=1 [case_24]=1 [case_25]=1 [case_26]=1 [case_27]=1 [case_27b]=1 [case_28]=1 [case_29]=1 [case_30]=1 [case_31]=2 [case_32]=2 [case_33]=1 [case_34]=1 [case_38]=2 [case_39]=1 [case_40]=4)  # seconds, each case alone less the suite's start and template (about 0.85 s), measured 2026-11-19 (feature 449 T205; case_17 6.6 s before its lock holder was killed whole)
 # SYNC_CASES="case_11 case_17" runs only those cases - to time one case where it lives (feature 383 amendment 3, plan D27); the
 # runner itself is tests/hooks/parts.sh since amendment 4 (plan D28), shared by every split suite

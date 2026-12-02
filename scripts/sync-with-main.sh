@@ -236,6 +236,22 @@ refuse_unrelated_history() {
   die "this clone's history shares no commit with main's - main's history was rewritten (feature 301's scrub, dev/history-rewrite-301.md). A pull would merge the old history back in. Re-clone it: git clone $MAIN $ROOT.new, cherry-pick any unpushed commits (git log --oneline HEAD --not --remotes), then replace $ROOT"
 }
 
+# THE NEW LAYOUT'S COORDINATOR TREE TRACKS DEVELOP (463 T100): the tools build from develop and its builders start there (464 T62), and the
+# coordinator files onto staging, which develop is promoted from - so after GitHub main the tree takes develop's tip too, and clone-sync
+# judges it stale against develop as well as main (`clone_sync_hooks.rs`, `behind`), never refusing what this sync cannot mend. Only in
+# the registry's coordinator tree: today's clone takes main alone, and the guard judges it against main alone.
+take_develop() {
+  local dev
+  [ "$(cd "$ROOT" && "$SYNC_GATE" layout shape </dev/null 2>/dev/null)" = layout ] || return 0
+  [ "$(cd "$ROOT" && "$SYNC_GATE" layout coordinator </dev/null 2>/dev/null)" = "$ROOT" ] || return 0
+  dev=$(git rev-parse -q --verify refs/heads/develop) || return 0
+  git merge-base --is-ancestor "$dev" HEAD && return 0
+  git -c merge.directoryRenames=true -c merge.union.driver="$UNION_BY_ROW" -c merge.tasks.driver="$TASKS_BY_BLOCK" \
+    merge --no-edit -q "$dev" \
+    || die "the coordinator's tree did not take develop's tip $(git rev-parse --short "$dev") (above) - resolve or set aside the work named, then sync-in again"
+  echo "sync-with-main: the coordinator's tree took develop's tip $(git rev-parse --short "$dev")"
+}
+
 sync_in() { # [--mirror-only] [--background-render]
   # BOUNDED AND BACKGROUND, AND NO LOCK AT ALL WHEN THE MIRROR IS AT THE TIP (feature 442): a sync-in run by hand took the mirror
   # lock unbounded and rendered in the foreground, and after a landing it waited ~3 min behind that landing's own render-sync
@@ -282,6 +298,7 @@ sync_in() { # [--mirror-only] [--background-render]
     git -c merge.directoryRenames=true -c merge.union.driver="$UNION_BY_ROW" -c merge.tasks.driver="$TASKS_BY_BLOCK" \
       pull --no-rebase origin main || ( cd "$ROOT" && eval "$MERGE_ARCHIVE" )
   fi
+  take_develop
   ( cd "$ROOT" && eval "$PULL_STUBS" "$pre" ) || :
   "$(dirname "${BASH_SOURCE[0]}")/reviews/layout_carry.sh" "$ROOT"   # this clone's artifacts follow the move (FR-008)
   clone_index_refresh

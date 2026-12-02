@@ -9,6 +9,7 @@ key	verdict	chars	guard	kind	by	over	head
 03f9aacaeea8153f	PASS	643	review-round-hooks	refuse	ace1afc5bc6430da1		BLOCKED: <path> still carries the OLD value of something this change moved
 0408a2ef7388d662	PASS	341	static-runs-hooks	refuse	ab7363f8132304e56		BLOCKED (static-runs): `make closing-checks` with no `T=` of its own. Without `T=`
 041374740d13e541	PASS	734	pair-hooks	refuse	ace1afc5bc6430da1		BLOCKED: round N of settlement-review--testmap for glyph-check in this feature - the
+043aa0e277456a7a	PASS	374	clone-sync-hooks	refuse	a2dd035ad298f1924		BLOCKED: <path> is clean (a new work unit) but behind main, a
 053435ccbd7b71ae	BASELINE	1043	feature-approval-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this would add a feature with open work the GM has
 062a8060d4272ee9	PASS	595	builder-confine-hooks	refuse	message-check ab3af79494e9e0804		BLOCKED (builder-confine): N TN's builder writes only in its tree, <path>, the
 06e260431ffb3863	BASELINE	863	static-runs-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (static-runs, the closing step's order - feature N TN): `make closing-checks`
@@ -163,6 +164,7 @@ key	verdict	chars	guard	kind	by	over	head
 40aca0e7e905096b	PASS	312	clone-sync-hooks	notice	message-check a430dd1274c665e91		clone-sync: <path> has uncommitted work (mid-task) - clone merge skipped; mirror refresh
 4140b70626cc0ef2	PASS	429	agent-model-hooks	refuse	a327b183d7f2b1341		BLOCKED: this `web-fetch` agent would not run on the session's model -
 418d3eaacdbe06c9	PASS	170	record-edit-hooks	refuse	a321d8220347ee8b7		BLOCKED: q:N is frozen while its checks run (quote-check) - edit it
+41983a9d995c85f8	PASS	255	clone-sync-hooks	notice	aab0b1d9ec687e07d		clone-sync: <path> was a clean clone BEHIND main, so main was merged
 41d86eadf1bf976c	PASS	327	clone-sync-hooks	notice	message-check a430dd1274c665e91		clone-sync: <path> has uncommitted work (mid-task) - clone merge skipped; mirror refresh
 41e80c3f09df8b38	BASELINE	1093	no-branch-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-branch): this project does not use feature branches - not even
 41efb2dc8d9a6f01	FAIL	416	clone-sync-hooks	refuse	message-check		BLOCKED: <path> is PARKED - the cutover to the develop branch layout
@@ -419,6 +421,7 @@ af8b8e506bdc01c2	PASS	661	coordinator-hooks	refuse	message-check a8ae789dc03ba18
 afd1a548fd00711e	PASS	625	coordinator-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: <path> - a spec or plan is drafted by an agent,
 b1c2137f248d6446	BASELINE	794	shell-check-hooks	refuse	unreviewed - shell-check's parse refusal, a family of 4 keys: 5 shown a session, 5,650 characters, under 4 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		BLOCKED: the command does not parse: bash: -c: line N: unexpected EOF
 b1e2b5886dd60b1a	PASS	751	review-round-hooks	refuse	ace1afc5bc6430da1		BLOCKED: round N of <path>'s spec review - past the five-round cap
+b2751368fbc0ba80	PASS	269	clone-sync-hooks	notice	aab0b1d9ec687e07d		clone-sync: <path> was a clean clone BEHIND develop, so develop was merged
 b2b60b8d87c63d26	PASS	350	gate-write-hooks	refuse	acc4117fe6be11a4c		BLOCKED (gate-write): a shell write of . (`git apply <path>`) while this
 b3354ef688d0a159	PASS	812	context-cap-hooks	refuse	ae10733670bca1dd3		BLOCKED: this builder's context is N tokens, past the cap of N:
 b3ac3916dde75e50	PASS	377	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): a shell write of a.txt (`cp <path> <path>`) while this
@@ -612,4 +615,5 @@ fea86051af136fca	PASS	448	workflow-hooks	refuse	a3f4533b308fc243f		BLOCKED: an a
 fef8a9aa8634d7c9	FAIL	396	builder-confine-hooks	refuse	message-check		BLOCKED (builder-confine): read your plan sections with `make plan-section T=TN F=N` (T=D<n>
 ff059246d00efa07	PASS	153	gate-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: GATE_OK with no reason given. Give one where the token is,
 ff0eedda411337c1	BASELINE	640	feature-approval-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this would add a feature with open work the GM has
+ff3c1b1913177287	PASS	383	clone-sync-hooks	refuse	a2dd035ad298f1924		BLOCKED: <path> is clean (a new work unit) but behind develop, a
 ff5e8dfd2067f0cd	PASS	813	context-cap-hooks	refuse	ae10733670bca1dd3		BLOCKED: this builder's context is N tokens, past the cap of N:

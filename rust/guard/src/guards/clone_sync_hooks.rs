@@ -385,7 +385,7 @@ fn pretool(cx: &Ctx) -> Vec<Answer> {
         return vec![refused];
     }
     claim();
-    behind(cx, &clone)
+    behind(cx, &clone, registry)
 }
 
 /// The tree an edit of `fp` lands in where this guard judges it, and whether the layout's registry named it: the registry's
@@ -529,17 +529,42 @@ one session distinctly and use its own clone.   (CLAUDE.md 'Session clones' - cl
     )))
 }
 
-/// A clean clone behind main: refused where the mirror carries a stray commit, told where a make runs, fast-forwarded where it can be.
-fn behind(cx: &Ctx, clone: &Path) -> Vec<Answer> {
+/// A clean clone behind its base: refused where the mirror carries a stray commit, told where a make runs, fast-forwarded where it
+/// can be. The base is main's HEAD, and for the registry's coordinator tree (`registry`) `develop`'s tip as well, once it holds main.
+///
+/// WHY `develop` there (463 T100): in the develop branch layout the coordinator's tree tracks `develop` - the tools build from it,
+/// its builders start there (464 T62) and its filings go onto `staging`, which `develop` is promoted from - so a tree holding main
+/// but not `develop`'s tip edits a stale `tasks.md`, and main alone is almost never ahead of it (measured 2026-12-02: the clone at
+/// `staging`'s tip, `develop` and `origin/main` both its ancestors). Its sync-in takes `develop` there, so the rule refuses only
+/// what the sync could not mend. Today's clone keeps main alone: its sync-in takes main, never `develop`.
+fn behind(cx: &Ctx, clone: &Path, registry: bool) -> Vec<Answer> {
     let head = git(&cx.main, &["rev-parse", "HEAD"]).out;
-    if head.is_empty() || git(clone, &["merge-base", "--is-ancestor", &head, "HEAD"]).ok() {
+    if head.is_empty() {
         return Vec::new();
     }
+    let holds = |tip: &str| git(clone, &["merge-base", "--is-ancestor", tip, "HEAD"]).ok();
+    let (b, tip) = if !holds(&head) {
+        ("main", head)
+    } else if let Some(d) = registry
+        .then(|| {
+            git(
+                &cx.main,
+                &["rev-parse", "--verify", "-q", "refs/heads/develop"],
+            )
+            .out
+        })
+        .filter(|d| !d.is_empty() && !holds(d))
+    {
+        ("develop", d)
+    } else {
+        return Vec::new();
+    };
     let m = cx.main.display();
-    if git(&cx.main, &["rev-parse", "--verify", "-q", "origin/main"]).ok()
+    if b == "main"
+        && git(&cx.main, &["rev-parse", "--verify", "-q", "origin/main"]).ok()
         && !git(
             &cx.main,
-            &["merge-base", "--is-ancestor", &head, "origin/main"],
+            &["merge-base", "--is-ancestor", &tip, "origin/main"],
         )
         .ok()
     {
@@ -559,7 +584,7 @@ there, check `git -C {m} status --porcelain` for untracked files a reset would d
     if cx.running(clone) {
         cx.permit("behind-under-a-make", clone);
         return vec![Answer::Notice(format!(
-            "clone-sync: {c} is behind main, but a make runs in it - nothing is merged under a running gate or roll (feature 385 T30); the merge \
+            "clone-sync: {c} is behind {b}, but a make runs in it - nothing is merged under a running gate or roll (feature 385 T30); the merge \
 waits until it ends. Write nothing to the tree meanwhile."
         ))];
     }
@@ -571,7 +596,7 @@ waits until it ends. Write nothing to the tree meanwhile."
             &["sync-in"],
             Duration::from_secs(25),
         )
-        && git(clone, &["merge-base", "--is-ancestor", &head, "HEAD"]).ok()
+        && holds(&tip)
     {
         cx.permit("synced-in", clone);
         let _ = ask(
@@ -583,16 +608,14 @@ waits until it ends. Write nothing to the tree meanwhile."
             "",
         );
         return vec![Answer::Notice(format!(
-            "clone-sync: {c} was a clean clone BEHIND main (main moved during this turn), so main was merged in - a fast-forward - before this \
-edit; it proceeds on the current base. If this edit fails as stale, the merge changed the file: re-read it and retry. (feature 212; \
-CLAUDE.md, Session clones / sync-in rule)"
+            "clone-sync: {c} was a clean clone BEHIND {b}, so {b} was merged in (a fast-forward) before this edit. If the edit fails as \
+stale, re-read the file and retry."
         ))];
     }
     cx.block("stale-head", clone);
     vec![Answer::Refuse(format!(
-        "BLOCKED: {c} has a clean tree (a new work unit) but its HEAD is behind main - new work must not build on a stale base, and the \
-automatic sync-in could not fast-forward it (a diverged clone, or the merge failed). Run: cd {c} && scripts/sync-with-main.sh sync-in   \
-(CLAUDE.md 'Session clones' / sync-in rule)"
+        "BLOCKED: {c} is clean (a new work unit) but behind {b}, a stale base, and the automatic sync-in could not fast-forward it. \
+Run: cd {c} && scripts/sync-with-main.sh sync-in"
     ))]
 }
 

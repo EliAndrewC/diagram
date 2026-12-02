@@ -231,6 +231,23 @@ git -C "$FMAIN3" commit -q --allow-empty -m d   # main advances too, after the c
 OUT=$(printf '{"session_id":"sid-me","tool_input":{"file_path":"%s/.clones/miscellaneous/a.txt"}}' "$FMAIN3" \
       | CLONE_MAIN="$FMAIN3" CLONE_SESSIONS_DIR="$SESS" "$HOOK" pretool 2>&1); check "canonical clone diverged from main -> sync-in block" 2 $?
 
+# 463 T100: the new layout's coordinator tree tracks develop - a clean tree holding main but not develop's tip is brought to it by its
+# sync, and refused, naming develop, where that sync cannot move it (a diverged tree); today's clone is judged against main alone
+FMAINDEV=$TMP/main-develop; git init -q "$FMAINDEV"; git -C "$FMAINDEV" config user.email t@t; git -C "$FMAINDEV" config user.name t
+echo a > "$FMAINDEV/f"; printf '.worktrees/\n' > "$FMAINDEV/.gitignore"
+mkdir -p "$FMAINDEV/scripts"; printf '#!/bin/sh\ngit merge -q --ff-only refs/heads/develop\n' > "$FMAINDEV/scripts/sync-with-main.sh"; chmod +x "$FMAINDEV/scripts/sync-with-main.sh"
+git -C "$FMAINDEV" add -A; git -C "$FMAINDEV" commit -qm a
+CODEV=$FMAINDEV/.worktrees/coordinator; git -C "$FMAINDEV" worktree add -q --detach "$CODEV"
+printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": "t"}]}\n' "$CODEV" > "$FMAINDEV/.git/builder-pool.json"
+( cd "$CODEV" && echo d > d && git add d && git -c user.email=t@t -c user.name=t commit -qm promoted && git update-ref refs/heads/develop HEAD && git checkout -q --detach HEAD~1 )
+OUT=$(printf '{"session_id":"sid-me","tool_input":{"file_path":"%s/a.txt"}}' "$CODEV" \
+      | CLONE_MAIN="$FMAINDEV" CLONE_SESSIONS_DIR="$SESS" "$HOOK" pretool 2>&1); check "the coordinator's tree behind develop -> synced in, edit allowed (463 T100)" 0 $?
+case $OUT in *"BEHIND develop, so develop was merged in"*) echo "ok    ...and the session is told develop was merged in" ;; *) echo "FAIL  the permit did not say develop was merged in: $OUT"; FAILED=1 ;; esac
+( cd "$CODEV" && git checkout -q --detach HEAD~1 && echo e > e && git add e && git -c user.email=t@t -c user.name=t commit -qm own )
+OUT=$(printf '{"session_id":"sid-me","tool_input":{"file_path":"%s/a.txt"}}' "$CODEV" \
+      | CLONE_MAIN="$FMAINDEV" CLONE_SESSIONS_DIR="$SESS" "$HOOK" pretool 2>&1); check "the coordinator's tree diverged from develop -> sync-in block (463 T100)" 2 $?
+case $OUT in *"but behind develop, a stale base"*) echo "ok    ...and the refusal names develop" ;; *) echo "FAIL  the refusal did not name develop: $OUT"; FAILED=1 ;; esac
+
 # ---- sync-with-main.sh gm-assistant refusal ---------------------------------------------------
 OUT=$(cd "$FMAIN/.clones/gm-assistant" && CLONE_MAIN="$FMAIN" "$SYNC" sync-in 2>&1); RC=$?
 check "procedure refuses to run from .clones/gm-assistant" 1 "$RC"
