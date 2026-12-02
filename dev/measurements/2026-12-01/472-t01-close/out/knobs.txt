@@ -1,0 +1,170 @@
+| constant | value | file:line | names 451 | in docs/guards.md |
+|---|---|---|---|---|
+| `GRAMMAR` | "a claim is one line of a `Res | rust/gate/crates/claims/src/claims/grammar.rs:22 | yes | NO |
+| `TOLD_ENOUGH` | 20 | rust/gate/crates/measure/src/measure/audit/fixtures.rs:47 | yes | NO |
+| `NOOP_BELOW_S` | 1.0 | rust/gate/crates/measure/src/measure/where_time/columns/ran.rs:35 | yes | NO |
+| `LABELS` | ["GUESS", "UNRESEARCHED", "DEV | rust/gate/crates/owed/src/record/modals/labeled.rs:25 | yes | NO |
+| `TEXTS_CAP` | 4 << 20 | rust/gate/crates/plan/src/plan/history/index.rs:269 | yes | NO |
+| `LABELS` | [ | rust/gate/crates/research/src/record/items.rs:30 | yes | NO |
+| `GUESSED` | ["GUESS", "UNRESEARCHED"] | rust/gate/crates/research/src/record/items.rs:40 | yes | NO |
+| `AGAIN` | Duration::from_millis(50) | rust/gate/crates/rustc/src/rustc/drain.rs:28 | yes | NO |
+| `GRACE` | Duration::from_secs(1) | rust/gate/crates/rustc/src/rustc/left.rs:20 | yes | NO |
+| `LINT` | "L7R_PREWARM_LINT" | rust/gate/crates/rustc/src/rustc/prewarm.rs:67 | yes | NO |
+| `LOCK_S` | 120.0 | rust/gate/crates/rustc/src/rustc/stale.rs:38 | yes | NO |
+| `MAX_MINUTES_CAP` | 60.0 | rust/gate/crates/rustc/src/rustc/under_load.rs:43 | yes | NO |
+| `STAMP_KEEP` | 6 | rust/gate/crates/tree/src/stamp.rs:320 | yes | NO |
+| `MEASURES_MAX` | 6 | rust/guard/shared/src/builder_brief.rs:30 | yes | NO |
+| `BUILDERS` | 4 | rust/guard/shared/src/builder_queue.rs:84 | yes | NO |
+| `WAVE_WAIT_S` | 6.0 * 3600.0 | rust/guard/shared/src/checks/rounds.rs:45 | yes | NO |
+| `CHUNK` | 64 * 1024 | rust/guard/shared/src/checks/scan.rs:26 | yes | NO |
+| `CAP_TOKENS` | 300_000 | rust/guard/shared/src/context.rs:20 | yes | NO |
+| `STALE_START_S` | 72.0 * 3600.0 | rust/guard/shared/src/guards/event_log_hooks/filed.rs:64 | yes | NO |
+| `CHUNK` | 256 * 1024 | rust/guard/shared/src/guards/event_log_hooks/reversal.rs:45 | yes | NO |
+| `WINDOW` | 4096 | rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs:54 | yes | NO |
+| `SWEEP_AGE` | std::time::Duration::from_secs | rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs:64 | yes | NO |
+| `IDLE_SECS` | 300 | rust/guard/shared/src/guards/set_down_hooks/idle.rs:47 | yes | NO |
+| `SHOWN` | 2 | rust/guard/shared/src/listed.rs:17 | yes | NO |
+| `BOUND` | 65_536 | rust/guard/shared/src/speckit/archive.rs:49 | yes | NO |
+| `INLINE` | 16_384 | rust/guard/shared/src/speckit/archive/report.rs:27 | yes | NO |
+| `CEILING_TOKENS` | 340_000 | rust/guard/src/guards/context_cap_hooks/band.rs:34 | yes | NO |
+| `IDLE_HOURS` | 12.0 | rust/guard/src/guards/scratch_sweep_hooks/disk.rs:45 | yes | NO |
+| `STALE_HOURS` | 48.0 | rust/guard/src/guards/scratch_sweep_hooks/disk.rs:55 | yes | NO |
+| `FREE_PCT` | 20.0 | rust/guard/src/guards/scratch_sweep_hooks/disk.rs:63 | yes | NO |
+| `SNAPSHOT_DAYS` | 7.0 | rust/guard/src/guards/scratch_sweep_hooks/disk.rs:67 | yes | NO |
+| `NOTICE_BUDGET` | 900 | rust/guard/src/suite_tools/messages.rs:39 | yes | NO |
+| `KEEP` | 50 | rust/gate/crates/rustc/src/rustc/alive.rs:60 | yes | yes |
+| `CAP` | 4 | rust/guard/shared/src/builder_pool.rs:27 | yes | yes |
+| `STALE` | 1024 * 1024 | rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs:58 | yes | yes |
+| `WRAP_UP_CEILING_TOKENS` | band::CEILING_TOKENS | rust/guard/src/guards/context_cap_hooks.rs:737 | yes | yes |
+| `POLL_CHECK_S` | 60 | rust/guard/src/guards/no_poll_hooks/pace.rs:43 | yes | yes |
+| `CROP_TIMEOUT` | Duration::from_secs(30) | rust/gate/crates/bundle/src/record/bundle/depiction.rs:36 | no | NO |
+| `OURS` | ["GUESS", "UNRESEARCHED", "CON | rust/gate/crates/claims/src/claims/tunables.rs:18 | no | NO |
+| `OWN_LINE` | 240 | rust/gate/crates/cohort/src/push.rs:473 | no | NO |
+| `OWN_FIRST` | 3 | rust/gate/crates/cohort/src/push.rs:475 | no | NO |
+| `STAGE_BACKUP_S` | 3600 | rust/gate/crates/land/src/land/backup.rs:40 | no | NO |
+| `STAGE_BACKUP_COMMITS` | 20 | rust/gate/crates/land/src/land/backup.rs:44 | no | NO |
+| `LOCK_WAIT_S` | 1.0 | rust/gate/crates/land/src/land/backup.rs:54 | no | NO |
+| `HAND_IN_TRIES` | 3 | rust/gate/crates/land/src/land/hand_in/staged.rs:32 | no | NO |
+| `STOP_WAIT` | std::time::Duration::from_secs | rust/gate/crates/land/src/land/stop.rs:116 | no | NO |
+| `TAKE_TRIES` | 3 | rust/gate/crates/land/src/land/take_main.rs:43 | no | NO |
+| `LANE_MAX` | usize::MAX | rust/gate/crates/lane/src/batch.rs:46 | no | NO |
+| `TRIES` | 3 | rust/gate/crates/lane/src/end/carry.rs:41 | no | NO |
+| `LANE_RETRY` | 0 | rust/gate/crates/lane/src/halve.rs:39 | no | NO |
+| `SURVIVES` | 0.75 | rust/gate/crates/lane/src/moot.rs:58 | no | NO |
+| `DIFF_CAP` | 40_000 | rust/gate/crates/lane/src/review.rs:55 | no | NO |
+| `STEP` | Duration::from_secs(2) | rust/gate/crates/lane/src/review/reply.rs:27 | no | NO |
+| `LANE_IDLE_S` | 3600.0 | rust/gate/crates/lane/src/runner.rs:76 | no | NO |
+| `POLL_S` | 5.0 | rust/gate/crates/lane/src/runner.rs:79 | no | NO |
+| `START_WAIT_S` | 5.0 | rust/gate/crates/lane/src/runner.rs:82 | no | NO |
+| `TAKE_S` | 1.0 | rust/gate/crates/lane/src/runner.rs:91 | no | NO |
+| `STOP_WAIT_S` | 10.0 | rust/gate/crates/lane/src/runner.rs:93 | no | NO |
+| `KILL_WAIT_S` | 10.0 | rust/gate/crates/lane/src/runner.rs:569 | no | NO |
+| `WAIT_S` | 30.0 | rust/gate/crates/lane/src/runner/clone_of.rs:22 | no | NO |
+| `GATE_POLL_S` | 1 | rust/gate/crates/lane/src/runner/run/bring.rs:12 | no | NO |
+| `FIXUP_UNBUILT_S` | 45.0 * 60.0 | rust/gate/crates/lane/src/runner/run/fixup/stuck.rs:35 | no | NO |
+| `GATE_LOCK_POLL_S` | 1 | rust/gate/crates/lane/src/runner/run/gate_lock.rs:22 | no | NO |
+| `GIT_DIR_WAIT_S` | 30.0 | rust/gate/crates/lane/src/runner/run/gate_lock.rs:26 | no | NO |
+| `HOLD_WAIT_S` | 3600.0 | rust/gate/crates/lane/src/runner/run/snapshot.rs:75 | no | NO |
+| `HOLD_RECHECK_S` | 300.0 | rust/gate/crates/lane/src/runner/run/snapshot.rs:79 | no | NO |
+| `EVERY_S` | 5.0 | rust/gate/crates/lane/src/runner/run/stream.rs:51 | no | NO |
+| `SETTLE_S` | 2.0 | rust/gate/crates/lane/src/runner/settle.rs:9 | no | NO |
+| `WAIT_POLL_S` | 5.0 | rust/gate/crates/lane/src/wake.rs:71 | no | NO |
+| `DEAD_GRACE_S` | 30.0 | rust/gate/crates/lane/src/wake.rs:74 | no | NO |
+| `STALL_S` | 45.0 * 60.0 | rust/gate/crates/lane/src/wake.rs:80 | no | NO |
+| `FIXUP_STALL_S` | 3.0 * 60.0 * 60.0 | rust/gate/crates/lane/src/wake.rs:87 | no | NO |
+| `MAX_S` | 4.0 * 3600.0 | rust/gate/crates/measure/src/measure/census.rs:27 | no | NO |
+| `START_SLACK` | 60.0 | rust/gate/crates/measure/src/measure/event_log/refile.rs:55 | no | NO |
+| `MAX_H` | 12 | rust/gate/crates/measure/src/measure/sampler.rs:71 | no | NO |
+| `MARGIN_GIB` | 7.0 | rust/gate/crates/measure/src/measure/sampler.rs:76 | no | NO |
+| `ARGS_CAP` | 240 | rust/gate/crates/measure/src/measure/sampler.rs:232 | no | NO |
+| `OTHER_IO_FULL60_PCT` | 3.0 | rust/gate/crates/measure/src/measure/sampler/adjust.rs:37 | no | NO |
+| `OTHER_CPU_CORES` | 2.0 | rust/gate/crates/measure/src/measure/sampler/adjust.rs:40 | no | NO |
+| `HOST_DOWN_PCT` | 5.0 | rust/gate/crates/measure/src/measure/sampler/adjust.rs:43 | no | NO |
+| `HOST_DOWN_S` | 600 | rust/gate/crates/measure/src/measure/sampler/adjust.rs:45 | no | NO |
+| `HOST_UP_PCT` | 3.0 | rust/gate/crates/measure/src/measure/sampler/adjust.rs:47 | no | NO |
+| `HOST_UP_S` | 1200 | rust/gate/crates/measure/src/measure/sampler/adjust.rs:49 | no | NO |
+| `QUIET_S` | 600 | rust/gate/crates/measure/src/measure/sampler/adjust.rs:51 | no | NO |
+| `STEP_GAP_S` | 600 | rust/gate/crates/measure/src/measure/sampler/adjust.rs:53 | no | NO |
+| `SLOT_LINE` | 3.0 | rust/gate/crates/measure/src/measure/sampler/adjust.rs:57 | no | NO |
+| `SLOT_RATE_S` | 600 | rust/gate/crates/measure/src/measure/sampler/adjust.rs:59 | no | NO |
+| `SLOT_DOWN_S` | 600 | rust/gate/crates/measure/src/measure/sampler/adjust.rs:61 | no | NO |
+| `SLOT_UP_S` | 600 | rust/gate/crates/measure/src/measure/sampler/adjust.rs:63 | no | NO |
+| `MEM_MARGIN_GIB` | 0.5 | rust/gate/crates/measure/src/measure/sampler/adjust.rs:72 | no | NO |
+| `MEM_UP_S` | 600 | rust/gate/crates/measure/src/measure/sampler/adjust.rs:75 | no | NO |
+| `TIMEOUT_MS` | 5000 | rust/gate/crates/measure/src/measure/sampler/others.rs:48 | no | NO |
+| `OWN_WITHIN` | 0.02 | rust/gate/crates/measure/src/measure/sampler/others.rs:51 | no | NO |
+| `GAP_S` | 120.0 | rust/gate/crates/measure/src/measure/sampler/report.rs:45 | no | NO |
+| `CAP_S` | 3600.0 | rust/gate/crates/measure/src/measure/task_time/lints.rs:33 | no | NO |
+| `BACK_H` | 2.0 | rust/gate/crates/measure/src/measure/task_time/progress.rs:59 | no | NO |
+| `SLACK_S` | 3600.0 | rust/gate/crates/measure/src/measure/where_time/columns.rs:212 | no | NO |
+| `POINTER_WORDS` | 25 | rust/gate/crates/owed/src/record/triage/change.rs:44 | no | NO |
+| `NOT_SUBJECT` | [ | rust/gate/crates/owed/src/record/triage/change.rs:442 | no | NO |
+| `HOLD_WAIT_S` | 2.0 | rust/gate/crates/pages/src/research_claims/moving.rs:24 | no | NO |
+| `MIN_WORDS` | 4 | rust/gate/crates/plan/src/plan/lint/task_line.rs:17 | no | NO |
+| `STEP` | Duration::from_secs(2) | rust/gate/crates/reviews/src/reviews/wait_reply.rs:26 | no | NO |
+| `CEILING` | Duration::from_secs(15 * 60) | rust/gate/crates/rustc/src/rustc/alive.rs:45 | no | NO |
+| `DRAIN` | Duration::from_millis(250) | rust/gate/crates/rustc/src/rustc/drain.rs:23 | no | NO |
+| `CEILING_S` | 900 | rust/gate/crates/rustc/src/rustc/prewarm.rs:70 | no | NO |
+| `POLL` | Duration::from_millis(500) | rust/gate/crates/rustc/src/rustc/prewarm.rs:73 | no | NO |
+| `CEILING_S` | 1800 | rust/gate/crates/rustc/src/rustc/runlock.rs:26 | no | NO |
+| `SAY_EVERY` | Duration::from_secs(30) | rust/gate/crates/rustc/src/rustc/runlock.rs:28 | no | NO |
+| `POLL` | Duration::from_millis(500) | rust/gate/crates/rustc/src/rustc/runlock.rs:30 | no | NO |
+| `MUTEX_S` | 10.0 | rust/gate/crates/rustc/src/rustc/runlock.rs:32 | no | NO |
+| `DEFAULT` | 2 | rust/gate/crates/rustc/src/rustc/slot.rs:91 | no | NO |
+| `SMALL_DEFAULT` | 1 | rust/gate/crates/rustc/src/rustc/slot.rs:96 | no | NO |
+| `CEILING_S` | 900 | rust/gate/crates/rustc/src/rustc/slot.rs:100 | no | NO |
+| `POLL` | Duration::from_millis(500) | rust/gate/crates/rustc/src/rustc/slot.rs:104 | no | NO |
+| `CALIBRATE` | 15 | rust/gate/crates/rustc/src/rustc/times.rs:107 | no | NO |
+| `SIZE` | "size=2g,mode=1777" | rust/gate/crates/rustc/src/rustc/tmpfs.rs:48 | no | NO |
+| `PER_CORE` | 3 | rust/gate/crates/rustc/src/rustc/under_load.rs:46 | no | NO |
+| `GRACE_S` | 10.0 | rust/gate/crates/rustc/src/rustc/under_load.rs:48 | no | NO |
+| `REDS` | 4 | rust/gate/crates/task/src/builder_brief.rs:493 | no | NO |
+| `MOST` | 3 | rust/gate/crates/task/src/builder_brief/tools.rs:14 | no | NO |
+| `WINDOW` | 7.0 * 86_400.0 | rust/gate/crates/task/src/closing_split.rs:30 | no | NO |
+| `LOCK_WAIT_S` | 120.0 | rust/gate/crates/task/src/task_add.rs:488 | no | NO |
+| `WAIT_S` | 900.0 | rust/gate/crates/task/src/task_add/in_flight.rs:29 | no | NO |
+| `REFERENCE_PER_HOUSE` | 4000.0 | rust/gate/crates/trials/src/measure/budget_change/rules.rs:21 | no | NO |
+| `REFERENCE_PER_THING` | 4000.0 | rust/gate/crates/trials/src/measure/work_budget_bundle/derivation.rs:79 | no | NO |
+| `JOBS_MAX` | 3 | rust/guard/shared/src/builder_brief.rs:26 | no | NO |
+| `FORM` | "[benefit: <n> min/day, <sourc | rust/guard/shared/src/builder_queue/policy/benefit.rs:15 | no | NO |
+| `UNKNOWN` | "unknown, GUESS" | rust/guard/shared/src/builder_queue/policy/benefit.rs:17 | no | NO |
+| `MINUTES_PER_TURN` | 1.0 | rust/guard/shared/src/builder_queue/policy/benefit.rs:20 | no | NO |
+| `PERF_OVER_BUGFIX_MIN` | 5.0 | rust/guard/shared/src/builder_queue/policy/benefit.rs:27 | no | NO |
+| `ASK_MIN` | 40 | rust/guard/shared/src/builder_queue/policy/bundle.rs:24 | no | NO |
+| `STOPS` | [ | rust/guard/shared/src/builder_queue/policy/stopped.rs:14 | no | NO |
+| `SUBJECTS` | ["lane", "lanes", "runner", "r | rust/guard/shared/src/builder_queue/policy/stopped.rs:21 | no | NO |
+| `NEAR_WORDS` | 3 | rust/guard/shared/src/builder_queue/policy/stopped.rs:25 | no | NO |
+| `WINDOW_S` | 300.0 | rust/guard/shared/src/guards/event_log_hooks/dispatches.rs:38 | no | NO |
+| `RECHECK_SECS` | 60 | rust/guard/shared/src/guards/set_down_hooks/idle.rs:62 | no | NO |
+| `STALL_SECS` | 600 | rust/guard/shared/src/guards/set_down_hooks/stalls.rs:37 | no | NO |
+| `LOCK_S` | 5.0 | rust/guard/shared/src/lane_wake.rs:34 | no | NO |
+| `HEARTBEAT_S` | 60.0 * 60.0 | rust/guard/shared/src/lane_wake/heartbeat.rs:35 | no | NO |
+| `SPAWN_TRIES` | 3 | rust/guard/shared/src/spawn.rs:17 | no | NO |
+| `SPAWN_PAUSE_MS` | 50 | rust/guard/shared/src/spawn.rs:19 | no | NO |
+| `KNOBS` | [ | rust/guard/shared/src/tiers.rs:70 | no | NO |
+| `ASK_LIMIT` | Duration::from_secs(40) | rust/guard/src/guards/builder_stop_hooks.rs:56 | no | NO |
+| `PERMIT_SECONDS` | 600.0 | rust/guard/src/guards/coordinator_hooks.rs:73 | no | NO |
+| `SCRIPT_BYTES` | 256 * 1024 | rust/guard/src/guards/finished_run_hooks/runs.rs:64 | no | NO |
+| `DATA` | [ | rust/guard/src/guards/gate_write_hooks/inert.rs:36 | no | NO |
+| `FLOOR_GB` | 15.0 | rust/guard/src/guards/scratch_sweep_hooks/disk.rs:41 | no | NO |
+| `BUDGET_GB` | 100.0 | rust/guard/src/guards/scratch_sweep_hooks/disk.rs:51 | no | NO |
+| `TMP_HOURS` | 24.0 | rust/guard/src/guards/scratch_sweep_hooks/disk.rs:59 | no | NO |
+| `MANY` | 40 | rust/guard/src/suite_tools/messages/worst.rs:31 | no | NO |
+| `NAMED` | 3 | rust/gate/crates/lane/src/attribute.rs:111 | no | yes |
+| `WAIT` | Duration::from_secs(160) | rust/gate/crates/lane/src/review/reply.rs:25 | no | yes |
+| `NAMED` | 5 | rust/gate/crates/lane/src/runner/run/fixup.rs:80 | no | yes |
+| `REACH` | 80 | rust/gate/crates/plan/src/plan/lint/task_line.rs:20 | no | yes |
+| `WAIT` | Duration::from_secs(160) | rust/gate/crates/reviews/src/reviews/wait_reply.rs:24 | no | yes |
+| `KEEP` | 8 | rust/gate/crates/rustc/src/rustc/across.rs:23 | no | yes |
+| `AFTER` | Duration::from_secs(30) | rust/gate/crates/rustc/src/rustc/alive.rs:34 | no | yes |
+| `CAP` | 64 * 1024 | rust/gate/crates/rustc/src/rustc/alive.rs:54 | no | yes |
+| `NAMED` | 5 | rust/guard/shared/src/builder_queue/repairs.rs:80 | no | yes |
+| `STALE_S` | 30.0 * 60.0 | rust/guard/shared/src/lane_hold.rs:39 | no | yes |
+| `BLOCK` | 64 * 1024 | rust/guard/shared/src/session.rs:325 | no | yes |
+| `ONE_LINE_COMMANDS` | 2 | rust/guard/src/guards/coordinator_hooks/logs.rs:24 | no | yes |
+| `HOLD_MINUTES` | 60 | rust/guard/src/guards/escalation_hooks/owed.rs:31 | no | yes |
+| `WAIT_MINUTES` | 10 | rust/guard/src/guards/escalation_hooks/owed.rs:35 | no | yes |
+| `EVERY` | Duration::from_secs(3600) | rust/guard/src/guards/scratch_sweep_hooks/disk/low.rs:22 | no | yes |
+| `STATIC_RUNS_A_TASK` | 2 | rust/guard/src/guards/static_runs_hooks.rs:60 | no | yes |
+
+GUESS constants: 166; in docs/guards.md: 21; naming 451: 37, of them in docs/guards.md: 5

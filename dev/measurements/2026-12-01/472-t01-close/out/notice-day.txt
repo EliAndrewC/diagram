@@ -1,0 +1,104 @@
+2 blocked/closing-check-foreground not relaunched
+1 blocked/closing-check-foreground relaunched in background
+35 blocked/third-static joined
+45 escaped/static-ok joined
+3 noticed/decide-before-closing-checks code edit first
+10 noticed/decide-before-closing-checks decide again first
+3 noticed/decide-before-closing-checks end
+18 noticed/decide-before-closing-checks followed
+2 noticed/decide-before-closing-checks unjoined
+
+== escaped/static-ok: 45
+   by task: 449 T292:5, 451 T89:3, 449 T243:3, 449 T250:3, 449 T247:3, 449 T265:3, 449 T259:3, 451 T158:3, 451 T87:2, 449 T261:2, 449 T289:2, 451 T110:1, 451 T123:1, 451 T83:1, 451 T105:1, 451 T118:1, 451 T91:1, 449 T244:1, 451 T141:1, 449 T240:1, 449 T274:1, 449 T252:1, 449 T275:1, 449 T302:1
+   2026-11-22T00:30:14Z 451 T110 builder STATIC_OK="451 T110: both earlier closing runs red on T83's files alone, and T110's tests changed after them, 
+   2026-11-22T01:04:01Z 451 T123 builder STATIC_OK="451 T123 round-2 code changed after the second closing run, every crate-scoped check green" make cl
+   2026-11-22T01:12:23Z 451 T87 builder make closing-checks T=T87 F=451 STATIC_OK="451 T87 fixed a chdir let-through the advisor's probe found after t
+   2026-11-22T01:21:23Z 451 T83 builder STATIC_OK="the two earlier runs stopped at another task's format red and at one coverage line, static's later 
+   2026-11-22T01:40:57Z 451 T87 builder make closing-checks T=T87 F=451 STATIC_OK="451 T87: static ran three times on this task; the crate's lint, for
+   2026-11-22T01:42:00Z 451 T105 builder STATIC_OK="451 T105: the closing run after two lint fixes, each changed crate's test, lint, format and cover g
+   2026-11-22T02:57:29Z 451 T89 builder STATIC_OK="451 T89 closing run before landing: crate-scoped lint, format, cover and tests clean in /tmp/t89/cr
+   2026-11-22T03:18:42Z 451 T89 builder STATIC_OK="451 T89 closing run after the review's bound-name fix: wt tests, lint, format and cover clean in /t
+   2026-11-22T03:40:44Z 451 T118 builder STATIC_OK="cover lines now tested, the final closing run" make closing-checks T=T118 F=451 > /tmp/t118/closing
+   2026-11-22T03:43:30Z 451 T89 builder STATIC_OK="451 T89 closing run after the session's option A: wt tests, lint, format and cover clean in /tmp/t8
+   2026-11-22T05:25:03Z 451 T91 builder STATIC_OK="the two earlier runs died at the tool build's link step (stale incremental state), no check ran" CA
+   2026-11-22T05:46:35Z 449 T244 builder export SPECIFY_FEATURE=449-rust-codebase CARGO_INCREMENTAL=0 && make closing-checks T=T244 F=449 STATIC_OK="th
+   2026-11-22T06:59:21Z 451 T141 builder STATIC_OK="static cap reached; one closing run after the FR-013 per-member fix" make closing-checks T=T141 F=4
+   2026-11-22T07:48:41Z 449 T240 builder export SPECIFY_FEATURE=449-rust-codebase; STATIC_OK="the last closing run was red only on other tasks files, r
+   2026-11-22T07:56:00Z 449 T243 builder export SPECIFY_FEATURE=449-rust-codebase && STATIC_OK="T243's one closing run after its lint and coverage fixe
+   2026-11-22T07:57:41Z 449 T243 builder python3 - <<'EOF' p='specs/449-rust-codebase/plan.md' s=open(p).read() old="  The split also keeps `rules.rs` 
+   2026-11-22T08:04:12Z 449 T243 builder export SPECIFY_FEATURE=449-rust-codebase && STATIC_OK="T243's final run after the closing suite's env fix" mak
+   2026-11-22T08:31:38Z 449 T250 builder export SPECIFY_FEATURE=449-rust-codebase && STATIC_OK="449 T250 closing run after the coverage fix, earlier ru
+   2026-11-22T09:03:25Z 449 T250 builder export SPECIFY_FEATURE=449-rust-codebase && STATIC_OK="T250 fix edited after its earlier closing runs, one mor
+   2026-11-22T09:21:38Z 449 T250 builder export SPECIFY_FEATURE=449-rust-codebase && STATIC_OK="the closing step after the phases crate's lint test for
+   2026-11-22T09:55:55Z 449 T247 builder export SPECIFY_FEATURE=449-rust-codebase && STATIC_OK="third run after per-crate checks green: two lint fixes 
+   2026-11-22T10:22:09Z 449 T247 builder export SPECIFY_FEATURE=449-rust-codebase && STATIC_OK="449 T247 closing step after the fourth Python start del
+   2026-11-22T10:34:30Z 449 T247 builder export SPECIFY_FEATURE=449-rust-codebase && STATIC_OK="449 T247 closing step after MODE 4 round 1's land-tooli
+   2026-11-22T10:37:52Z 449 T265 builder export SPECIFY_FEATURE=449-rust-codebase && STATIC_OK="T265 closing checks, the earlier two static runs were t
+   2026-11-22T10:58:22Z 449 T265 builder export SPECIFY_FEATURE=449-rust-codebase && STATIC_OK="T265 closing checks after the building-review fixes; th
+   2026-11-22T11:09:05Z 449 T265 builder export SPECIFY_FEATURE=449-rust-codebase && STATIC_OK="T265's final closing checks; earlier static runs red on
+   2026-11-22T12:02:21Z 449 T261 builder export SPECIFY_FEATURE=449-rust-codebase && rm -rf /tmp/l7r-check/t261-claims && make claims-bundle UNITS="rus
+   2026-11-22T12:10:56Z 449 T274 builder export SPECIFY_FEATURE=449-rust-codebase && STATIC_OK="the closing check before decide after the claim restate
+   2026-11-22T12:16:40Z 449 T261 builder export SPECIFY_FEATURE=449-rust-codebase && STATIC_OK="T261 closing run after modal-only edits, the session's 
+   2026-11-22T15:20:49Z 449 T252 builder export SPECIFY_FEATURE=449-rust-codebase; STATIC_OK="T252 final closing check after the per-crate fixes" make 
+   2026-11-22T15:22:10Z 449 T259 builder export SPECIFY_FEATURE=449-rust-codebase; (STATIC_OK="the last red was this task's lint only, fixed and checke
+   2026-11-22T15:22:24Z 449 T259 builder make format FILE=rust/gate/crates/measure/src/measure/work_budget_review.rs 2>&1 | tail -n 1; export SPECIFY_F
+   2026-11-22T15:33:31Z 449 T259 builder export SPECIFY_FEATURE=449-rust-codebase && make closing-checks T=T259,T277 F=449 STATIC_OK="a fresh builder's
+   2026-11-22T15:56:47Z 449 T275 builder export SPECIFY_FEATURE=449-rust-codebase && STATIC_OK="the one run after fixing the closing check's cover find
+   2026-11-22T20:34:59Z 451 T158 builder export SPECIFY_FEATURE=451-time-retro-and-efficiency && STATIC_OK="the third run is the closing check after th
+   2026-11-22T20:36:35Z 449 T289 builder export SPECIFY_FEATURE=449-rust-codebase && STATIC_OK="closing-checks round three after the cover fixes, the b
+   2026-11-22T20:39:40Z 449 T289 builder export SPECIFY_FEATURE=449-rust-codebase && STATIC_OK="closing-checks round four after the building-programs r
+   2026-11-22T20:47:19Z 451 T158 builder export SPECIFY_FEATURE=451-time-retro-and-efficiency && STATIC_OK="the closing check after the plan review's w
+   2026-11-22T20:49:30Z 451 T158 builder export SPECIFY_FEATURE=451-time-retro-and-efficiency && STATIC_OK="the closing check after a test-only fix cov
+   2026-11-22T22:02:49Z 449 T292 builder export SPECIFY_FEATURE=449-rust-codebase && STATIC_OK="rerun for the record: no rust change since round 1's gr
+   2026-11-22T22:34:37Z 449 T302 builder export SPECIFY_FEATURE=449-rust-codebase && STATIC_OK="bundle's final closing run after fresh edits" make clos
+   2026-11-22T22:39:49Z 449 T292 builder export SPECIFY_FEATURE=449-rust-codebase && STATIC_OK="the bundle's closing run, after iterating per crate" ma
+   2026-11-22T22:50:55Z 449 T292 builder export SPECIFY_FEATURE=449-rust-codebase; STATIC_OK="the bundle's closing run" make closing-checks T=T292,T293
+   2026-11-22T22:53:50Z 449 T292 builder export SPECIFY_FEATURE=449-rust-codebase; STATIC_OK="the bundle's closing run" make closing-checks T=T292,T293
+   2026-11-22T22:56:25Z 449 T292 builder export SPECIFY_FEATURE=449-rust-codebase; STATIC_OK="the bundle's closing run" make closing-checks T=T292,T293
+
+== escaped/foreground-ok: 0
+   by task: 
+
+== blocked/third-static: 35
+   by task: 449 T250:4, 449 T261:3, 451 T89:2, 449 T243:2, 449 T265:2, 449 T289:2, 449 T292:2, 451 T110:1, 451 T123:1, 451 T87:1, 451 T83:1, 451 T105:1, 451 T118:1, 449 T244:1, 451 T91:1, 451 T141:1, 449 T240:1, 449 T247:1, 451 T151:1, 449 T274:1, 449 T252:1, 449 T259:1, 449 T275:1, 451 T158:1, 449 T302:1
+   2026-11-22T00:29:52Z 451 T110 builder make closing-checks T=T110 F=451 > /tmp/t110/closing3.log 2>&1; echo "exit $?" >> /tmp/t110/closing3.log; grep
+   2026-11-22T01:03:52Z 451 T123 builder make closing-checks T=T123 F=451 > /tmp/t123/closing3.log 2>&1
+   2026-11-22T01:08:04Z 451 T87 builder make closing-checks T=T87 F=451 > /tmp/t87/out/closing3.log 2>&1
+   2026-11-22T01:19:54Z 451 T83 builder make closing-checks T=T83 F=451 > /tmp/t83/out/closing-T83c.log 2>&1
+   2026-11-22T01:41:12Z 451 T105 builder make closing-checks T=T105 F=451 > /tmp/t105/closing3.log 2>&1; L=$(grep -o '/diagram[^ ]*static.log' /tmp/t10
+   2026-11-22T02:51:54Z 451 T89 builder until grep -q "^rc=" /tmp/t89/green5.log 2>/dev/null || { /diagram/scripts/hooks/lib/writer-alive.sh "/tmp/t89
+   2026-11-22T02:57:21Z 451 T89 builder make closing-checks T=T89 F=451 > /tmp/t89/closing2.log 2>&1; echo "rc=$?" >> /tmp/t89/closing2.log
+   2026-11-22T03:40:40Z 451 T118 builder make closing-checks T=T118 F=451 > /tmp/t118/closing3.log 2>&1
+   2026-11-22T05:15:21Z 449 T244 builder export SPECIFY_FEATURE=449-rust-codebase && CARGO_INCREMENTAL=0 make closing-checks T=T244 F=449 > /tmp/t244-c
+   2026-11-22T05:24:58Z 451 T91 builder CARGO_INCREMENTAL=0 make closing-checks T=T91 F=451 > /tmp/t91/out/closing.log 2>&1; echo rc=$? >> /tmp/t91/ou
+   2026-11-22T06:45:57Z 451 T141 builder CARGO_INCREMENTAL=0 make closing-checks T=T141 F=451 > /tmp/t141/closing3.log 2>&1; echo rc=$? >> /tmp/t141/cl
+   2026-11-22T07:47:03Z 449 T243 builder python3 -I - <<'EOF' p='specs/449-rust-codebase/plan.md'; s=open(p).read() a="the MODE AUDIT's WITHIN or LEEWA
+   2026-11-22T07:47:30Z 449 T240 builder export SPECIFY_FEATURE=449-rust-codebase; make closing-checks T=T240 F=449 > /tmp/t240_cc3.log 2>&1; echo "exi
+   2026-11-22T07:55:56Z 449 T243 builder export SPECIFY_FEATURE=449-rust-codebase && make closing-checks T=T243 F=449 > /tmp/t243-closing.log 2>&1; ech
+   2026-11-22T08:28:29Z 449 T250 builder export SPECIFY_FEATURE=449-rust-codebase && make closing-checks T=T250 F=449 > /tmp/t250-cc3.log 2>&1
+   2026-11-22T08:55:41Z 449 T250 builder export SPECIFY_FEATURE=449-rust-codebase && make closing-checks T=T250 F=449 > /tmp/t250-cc5.log 2>&1
+   2026-11-22T09:18:40Z 449 T250 builder export SPECIFY_FEATURE=449-rust-codebase && make closing-checks T=T250 F=449 > /tmp/t250b/cc1.log 2>&1
+   2026-11-22T09:21:31Z 449 T250 builder export SPECIFY_FEATURE=449-rust-codebase && make closing-checks T=T250 F=449 > /tmp/t250b/cc1.log 2>&1
+   2026-11-22T09:55:04Z 449 T247 builder export SPECIFY_FEATURE=449-rust-codebase && make closing-checks T=T247 F=449 > /tmp/t247/closing3.log 2>&1; ec
+   2026-11-22T10:17:50Z 449 T265 builder export SPECIFY_FEATURE=449-rust-codebase; make closing-checks T=T265 F=449 > /tmp/t265x/closing3.log 2>&1; ech
+   2026-11-22T10:37:32Z 449 T265 builder export SPECIFY_FEATURE=449-rust-codebase && make closing-checks T=T265 F=449 > /tmp/t265x/closing3.log 2>&1
+   2026-11-22T10:56:26Z 451 T151 builder grep -n "^static:" Makefile | cut -c1-250; make static CRATE=rust/gate/crates/reviews > /tmp/t151/static-rev.l
+   2026-11-22T12:01:55Z 449 T261 builder sed -i 's/| COHORT_PLACEHOLDER |/| 1,000 cohort seeds from 1, 0 refused or broke a rule, measured 2026-11-22 (
+   2026-11-22T12:10:32Z 449 T274 builder export SPECIFY_FEATURE=449-rust-codebase && make closing-checks T=T274 F=449 > /tmp/t274-closing.log 2>&1; ech
+   2026-11-22T12:16:32Z 449 T261 builder export SPECIFY_FEATURE=449-rust-codebase && make closing-checks T=T261 F=449 > /tmp/t261-closing.log 2>&1; ech
+   2026-11-22T13:33:30Z 449 T261 builder export SPECIFY_FEATURE=449-rust-codebase; (make static > /tmp/bl-static.log 2>&1); echo rc=$?; grep -n 'FAIL\|
+   2026-11-22T15:16:35Z 449 T252 builder python3 - <<'EOF' p='rust/gate/crates/pool/src/maps/tests.rs' s=open(p).read() s=s.replace("    run(&root, ROW
+   2026-11-22T15:19:27Z 449 T259 builder export SPECIFY_FEATURE=449-rust-codebase; (make closing-checks T=T259,T277 F=449 > /tmp/t259-closing3.log 2>&1
+   2026-11-22T15:55:48Z 449 T275 builder export SPECIFY_FEATURE=449-rust-codebase && make closing-checks T=T275,T276,T278,T279,T280,T281,T288 F=449 > /
+   2026-11-22T17:57:29Z 449 T289 builder export SPECIFY_FEATURE=449-rust-codebase && make closing-checks T=T289,T290,T291,T295,T296,T297,T298,T299,T300
+   2026-11-22T20:34:27Z 451 T158 builder export SPECIFY_FEATURE=451-time-retro-and-efficiency && make closing-checks T=T158 F=451 > /tmp/t158/closing.l
+   2026-11-22T20:36:17Z 449 T289 builder export SPECIFY_FEATURE=449-rust-codebase && make closing-checks T=T289,T290,T291,T295,T296,T297,T298,T299,T300
+   2026-11-22T21:46:18Z 449 T292 builder export SPECIFY_FEATURE=449-rust-codebase && make closing-checks T=T292,T293,T294,T301,T303 F=449 > /tmp/t292f/
+   2026-11-22T22:27:06Z 449 T292 builder export SPECIFY_FEATURE=449-rust-codebase && make closing-checks T=T292,T293,T294,T301,T303 F=449 > /tmp/t303c/
+   2026-11-22T22:34:32Z 449 T302 builder export SPECIFY_FEATURE=449-rust-codebase && make closing-checks T=T302,T304,T305,T306,T307,T308,T309,T310,T311
+
+== blocked/closing-check-foreground: 3
+   by task: 451 T151:1, 449 T261:1, 449 T274:1
+   2026-11-22T10:56:26Z 451 T151 builder grep -n "^static:" Makefile | cut -c1-250; make static CRATE=rust/gate/crates/reviews > /tmp/t151/static-rev.l
+   2026-11-22T13:33:30Z 449 T261 builder export SPECIFY_FEATURE=449-rust-codebase; (make static > /tmp/bl-static.log 2>&1); echo rc=$?; grep -n 'FAIL\|
+   2026-11-22T14:34:14Z 449 T274 builder python3 - <<'EOF' p='docs/guards.md' s=open(p).read() old="| `PAIR_OK`, `DECIDE_OK`, `ARBITER_OK`, `GLYPH_DUE_

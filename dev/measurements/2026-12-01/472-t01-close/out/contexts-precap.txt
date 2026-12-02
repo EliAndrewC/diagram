@@ -1,0 +1,18 @@
+builders started 2026-11-19T00:00:00Z to 2026-11-20T11:38:31Z: 62; transcripts found: 62
+| reading | n | median | p90 | max | past 300k | past 340k |
+|---|---|---|---|---|---|---|
+| context at first edit | 53 | 162k | 251k | 342k | 2 | 1 |
+| peak context | 62 | 244k | 413k | 937k | 24 | 17 |
+
+| context band | calls | median s a call | median output tokens | median ms an output token (calls of 200+ out) | share of call-seconds |
+|---|---|---|---|---|---|
+| 0k-50k | 166 | 2.3 | 209 | 10 | 0.6% |
+| 50k-100k | 811 | 3.3 | 291 | 10 | 6.8% |
+| 100k-150k | 1195 | 4.8 | 409 | 10 | 17.3% |
+| 150k-200k | 1475 | 5.1 | 451 | 10 | 20.2% |
+| 200k-250k | 1180 | 5.5 | 507 | 10 | 16.8% |
+| 250k-300k | 832 | 5.3 | 487 | 10 | 11.1% |
+| 300k-350k | 656 | 5.3 | 467 | 10 | 8.3% |
+| 350k-400k | 352 | 5.0 | 410 | 10 | 4.9% |
+| 400k-450k | 180 | 5.9 | 517 | 10 | 2.5% |
+| 450k+ | 881 | 5.8 | 522 | 11 | 11.5% |

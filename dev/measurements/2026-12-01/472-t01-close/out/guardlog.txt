@@ -1,0 +1,85 @@
+149 context-cap blocked past-cap
+1 context-cap blocked resume-landed
+24 context-cap blocked wrap-up-refused
+8 context-cap escaped context-ok
+182 context-cap passed handoff
+24 context-cap passed resume-no-meta
+5 context-cap passed resume-no-task
+20 context-cap passed wrap-up
+28 static-runs blocked closing-check-foreground
+126 static-runs blocked third-static
+11 static-runs escaped foreground-ok
+179 static-runs escaped static-ok
+129 static-runs noticed decide-before-closing-checks
+4 static-runs passed no-task
+--- by day
+20261121 context-cap blocked past-cap 40
+20261121 context-cap escaped context-ok 1
+20261121 context-cap passed handoff 45
+20261121 static-runs blocked third-static 14
+20261121 static-runs escaped static-ok 14
+20261121 static-runs noticed decide-before-closing-checks 47
+20261122 context-cap blocked past-cap 36
+20261122 context-cap passed handoff 44
+20261122 context-cap passed resume-no-meta 9
+20261122 static-runs blocked closing-check-foreground 3
+20261122 static-runs blocked third-static 35
+20261122 static-runs escaped static-ok 45
+20261122 static-runs noticed decide-before-closing-checks 36
+20261123 context-cap blocked past-cap 48
+20261123 context-cap passed handoff 56
+20261123 context-cap passed resume-no-meta 14
+20261123 static-runs blocked closing-check-foreground 1
+20261123 static-runs blocked third-static 25
+20261123 static-runs escaped static-ok 30
+20261123 static-runs noticed decide-before-closing-checks 29
+20261124 context-cap blocked past-cap 8
+20261124 context-cap passed handoff 10
+20261124 static-runs blocked closing-check-foreground 1
+20261124 static-runs blocked third-static 13
+20261124 static-runs escaped static-ok 13
+20261124 static-runs noticed decide-before-closing-checks 3
+20261124 static-runs passed no-task 4
+20261125 context-cap blocked past-cap 7
+20261125 context-cap blocked resume-landed 1
+20261125 context-cap passed handoff 9
+20261125 static-runs blocked closing-check-foreground 8
+20261125 static-runs blocked third-static 24
+20261125 static-runs escaped static-ok 49
+20261125 static-runs noticed decide-before-closing-checks 6
+20261126 context-cap blocked past-cap 9
+20261126 context-cap escaped context-ok 4
+20261126 context-cap passed handoff 9
+20261126 static-runs blocked closing-check-foreground 2
+20261126 static-runs blocked third-static 13
+20261126 static-runs escaped foreground-ok 1
+20261126 static-runs escaped static-ok 26
+20261126 static-runs noticed decide-before-closing-checks 4
+20261127 context-cap blocked past-cap 1
+20261127 context-cap blocked wrap-up-refused 5
+20261127 context-cap passed handoff 2
+20261127 context-cap passed resume-no-meta 1
+20261127 context-cap passed resume-no-task 1
+20261127 static-runs blocked closing-check-foreground 1
+20261127 static-runs noticed decide-before-closing-checks 3
+20261128 context-cap blocked wrap-up-refused 15
+20261128 context-cap escaped context-ok 3
+20261128 context-cap passed handoff 5
+20261128 context-cap passed resume-no-task 3
+20261128 context-cap passed wrap-up 18
+20261128 static-runs blocked closing-check-foreground 4
+20261129 context-cap blocked wrap-up-refused 3
+20261129 context-cap passed handoff 1
+20261129 context-cap passed wrap-up 2
+20261129 static-runs blocked closing-check-foreground 7
+20261129 static-runs escaped foreground-ok 8
+20261129 static-runs noticed decide-before-closing-checks 1
+20261130 context-cap blocked wrap-up-refused 1
+20261130 context-cap passed handoff 1
+20261130 context-cap passed resume-no-task 1
+20261130 static-runs blocked closing-check-foreground 1
+20261130 static-runs blocked third-static 1
+20261130 static-runs escaped foreground-ok 2
+20261130 static-runs escaped static-ok 1
+20261201 static-runs blocked third-static 1
+20261201 static-runs escaped static-ok 1
