@@ -22,3 +22,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [x] T07 (462 T618) (check first: possibly done by 464 T153 (1b01f8e8a4: lint leaves the builder; BUILDER_LINT=1 only on a lint-repair brief)) lint red on HEAD in rust/gate/crates/reviews/src/reviews/tier_review.rs:254 (clippy many_single_char_names: 6 and 7 bindings, last touched by d4a827d581): every crate built on reviews (claims among them) fails make builder-checks BUILDER_LINT=1, found by T605 2026-11-29 Withdrawn 2026-12-02: already done: no many_single_char_names at tier_review.rs on develop d5c6027ed9 (469 T07's builder, BUILDER_LINT=1)
       research: rendering
+- [ ] T15 A red make rust-test keeps no output: 469 T02's builder (2026-12-02) could not name the failing test of the red it was filed for because nothing of the run survived; keep each red rust-test run's failing test names and panics in a log the next session can read, with a test
+      research: rendering
