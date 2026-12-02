@@ -356,6 +356,48 @@ fn the_paired_gate_is_green_running_or_red() {
     assert_eq!(run_in(&r, &["gate-state"]).stdout, "green\n");
 }
 
+/// A probe that failed to run is its own state, never red (474 T02): `finished-run-hooks.sh live` exiting 1 with no output - no guard
+/// binary - read as red hid test-pair-hooks.sh's dead probe for a day (observed 2026-11-23, 451 T170's landing). It is named, with
+/// its fix, and a verdict is not written beside it - neither recorded NOT-REVIEWABLE as on a red gate nor carried as on a running one.
+#[test]
+fn a_probe_that_failed_to_run_is_named_never_red() {
+    let r = repo("probe");
+    put(&r, ".git/probe-dead", "");
+    let said = run_in(&r, &["gate-state"]);
+    assert_eq!((said.code, said.stdout.as_str()), (0, "probe-failed\n"));
+    assert!(
+        said.stderr.contains("finished-run-hooks.sh live"),
+        "{}",
+        said.stderr
+    );
+    assert!(said.stderr.contains("L7R_GUARD_TARGET"), "{}", said.stderr);
+    // a green stamp needs no probe: it stands whatever the probe does
+    put(&r, ".git/green", "");
+    assert_eq!(run_in(&r, &["gate-state"]).stdout, "green\n");
+    std::fs::remove_file(r.join(".git/green")).unwrap();
+    let said = run_in(
+        &r,
+        &[
+            "verdict",
+            "--map",
+            "settlement-review--m",
+            "--verdict",
+            "PASS",
+        ],
+    );
+    assert_eq!(said.code, 1, "{said:?}");
+    assert!(said.stdout.is_empty(), "{said:?}");
+    assert!(said.stderr.contains("unknown, not red"), "{}", said.stderr);
+    assert!(
+        said.stderr.contains("finished-run-hooks.sh live"),
+        "{}",
+        said.stderr
+    );
+    assert!(!r
+        .join(".git/review-verdicts/settlement-review--m.json")
+        .exists());
+}
+
 /// `check` as the command line runs it, the generation cache's answer stood in for - current unless the map's folder holds `.stale` - so
 /// no test needs a published entry; the cache itself is asked where it is what a test tests
 /// (`the_cache_failing_or_the_figure_pattern_failing_fails_the_check`).

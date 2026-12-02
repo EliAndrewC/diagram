@@ -1265,7 +1265,7 @@ review-accept:  ## [project] record a review finding as deliberately LEFT, with 
 ##  REASON="..."     why it is left; at least two words and eight characters
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" reviews prereq accept --clone "$$(git rev-parse --show-toplevel)" --map "$(MAP)" --finding "$$FINDING" --reason "$$REASON" && $(LOGBYPASS) permitted "review-accept $(MAP) $${FINDING}: $$REASON"
 
-review-paired-gate:  ## [project] the settlement-review's paired gate - green, running or red (exit 1 on red); UNIT= a unit's own, its review tree snapshot's gate where `make verify` took one (451 T164)   [UNIT=<unit>]
+review-paired-gate:  ## [project] the settlement-review's paired gate - green, running, red, or probe-failed (the probe of live runs did not run: unknown, never red, its fix on stderr; 474 T02), exit 0 whichever; UNIT= a unit's own, its review tree snapshot's gate where `make verify` took one (451 T164)   [UNIT=<unit>]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" reviews prereq gate-state --clone "$$(git rev-parse --show-toplevel)" $(if $(UNIT),--unit "$(UNIT)",)
 
 ledger-owed:     ## [project] every check pass logged in this clone with no row in the review ledger, each with the row to add (feature 371); WRITE= writes them from each reply, SUBJECT= (a prompt's head) or AGENT= (agent ids) only those passes, the rest left owed (464 T87)   [WRITE="<where you recorded what you did>"] [SUBJECT="<the passes' prompt head>"] [AGENT="<id> ..."]

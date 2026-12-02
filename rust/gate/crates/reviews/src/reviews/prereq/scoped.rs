@@ -30,6 +30,7 @@ use super::stands::MINOR;
 use super::{
     accepted_ids, folder_key, get, latest_verdict, raised_findings, read_json, reply, round_key,
     text_of, unit_content_key, unit_folder_on, unit_gate_state, unit_sheet, verdict_dir, Reply,
+    PROBE_FAILED, PROBE_FIX,
 };
 
 /// The sheet's two files a review reads, as [`super::folder_key`] hashes them.
@@ -261,6 +262,12 @@ pub fn record(clone: &Path, unit: &str, verdict: &str, findings: &[Value]) -> Re
         return refuse(format!("{unit}'s sheet moved since the declaration: `make review-fixed` again on the sheet as it reads now"));
     }
     let gate = unit_gate_state(clone, unit);
+    if gate == PROBE_FAILED {
+        return refuse(format!(
+            "nothing recorded for {unit} - {}",
+            PROBE_FIX.trim_end()
+        ));
+    }
     let clean = verdict == "PASS"
         && gate != "red"
         && findings

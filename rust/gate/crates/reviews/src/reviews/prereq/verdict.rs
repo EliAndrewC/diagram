@@ -3,7 +3,7 @@
 
 use super::{
     py_path, read_json, reply, scoped, text_of, unit_gate_state, write_verdict, Parsed, Path,
-    Reply, Value, VERDICTS,
+    Reply, Value, PROBE_FAILED, PROBE_FIX, VERDICTS,
 };
 
 pub(super) fn verdict_cli(clone: &Path, map: &str, p: &Parsed) -> Reply {
@@ -29,6 +29,13 @@ pub(super) fn verdict_cli(clone: &Path, map: &str, p: &Parsed) -> Reply {
     }
     // the gate's state is read before the verdict is judged, as the Python's argument order read it (its stamp check is recorded)
     let state = unit_gate_state(clone, map);
+    if state == PROBE_FAILED {
+        return reply(
+            String::new(),
+            format!("l7r-gate reviews prereq verdict: nothing recorded for {map} - {PROBE_FIX}"),
+            1,
+        );
+    }
     if !VERDICTS.contains(&verdict) {
         return reply(
             String::new(),

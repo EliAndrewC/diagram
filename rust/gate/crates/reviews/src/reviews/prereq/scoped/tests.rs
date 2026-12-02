@@ -97,6 +97,14 @@ fn a_nitpick_fixed_on_the_sheet_is_carried_by_a_clean_change_scoped_round() {
     assert!(paired, "{prompt}");
     assert!(prompt.contains("SCOPE=change"), "{prompt}");
 
+    // a probe that failed to run is no gate state to judge "clean" by (474 T02): refused, named, the declaration kept
+    std::fs::remove_file(r.join(".git/green")).unwrap();
+    put(&r, ".git/probe-dead", "");
+    let said = scoped_round(&r, "PASS", &json!([]));
+    assert_eq!(said.code, 1, "{said:?}");
+    assert!(said.stderr.contains("unknown, not red"), "{}", said.stderr);
+    std::fs::remove_file(r.join(".git/probe-dead")).unwrap();
+    put(&r, ".git/green", "");
     // a clean scoped round carries the verdict to the sheet as edited
     let said = scoped_round(&r, "PASS", &json!([{"id": "S1", "severity": "nitpick"}]));
     assert_eq!(said.code, 0, "{}", said.stderr);

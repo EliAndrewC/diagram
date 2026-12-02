@@ -582,7 +582,20 @@ fn unit_gate_state(clone: &Path, unit: &str) -> &'static str {
     tree::of_unit(clone, unit).map_or_else(|| gate_state(clone), |snap| tree::gate(clone, &snap))
 }
 
-/// `green` (a green gate has seen this engine content), `running` (a gate target is live in this clone) or `red`.
+/// The state [`gate_state`] answers where the finished-run probe itself failed to run (474 T02): whether a gate is live is unknown, so
+/// it is neither `running` nor `red`, and a verdict is not written beside it ([`PROBE_FIX`] says why and what to do).
+pub const PROBE_FAILED: &str = "probe-failed";
+
+/// What a reader of [`PROBE_FAILED`] does about it: the probe's usual failure is `l7r-guard.sh` failing open with no guard binary
+/// (exit 1, no output) - in a tree never built, or a fixture that copies `scripts/` without `L7R_GUARD_TARGET` (test-pair-hooks.sh's,
+/// read as red for a day: 451 T170's landing, 2026-11-23).
+pub const PROBE_FIX: &str = "the paired gate is unknown, not red: the finished-run probe (`scripts/hooks/finished-run-hooks.sh live \
+<clone>`) failed to run, usually because no guard binary is built for this tree. Build it - \
+`L7R_GUARD_BUILD_SECS=600 L7R_GUARD_PRINT_FRESH=1 scripts/hooks/l7r-guard.sh </dev/null` in the tree - or, in a fixture that copies \
+scripts/, export L7R_GUARD_TARGET as the real tree's target directory; then ask again (474 T02)\n";
+
+/// `green` (a green gate has seen this engine content), `running` (a gate target is live in this clone), [`PROBE_FAILED`] (the probe
+/// of live runs failed to run, 474 T02) or `red`.
 fn gate_state(clone: &Path) -> &'static str {
     let fresh = Command::new(clone.join("scripts/gates/l7r-gate.sh"))
         .args(["stamp", "--fresh", "diagram"])
@@ -592,13 +605,18 @@ fn gate_state(clone: &Path) -> &'static str {
     if fresh {
         return "green";
     }
-    let live = Command::new("bash")
+    // a probe that did not run is no answer (474 T02): read as "nothing live", it made every such gate red, silently
+    let Some(live) = Command::new("bash")
         .arg(clone.join("scripts/hooks/finished-run-hooks.sh"))
         .arg("live")
         .arg(clone)
         .output()
+        .ok()
+        .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
-        .unwrap_or_default();
+    else {
+        return PROBE_FAILED;
+    };
     let running = live
         .lines()
         .filter(|l| !l.trim().is_empty())
@@ -837,11 +855,15 @@ fn run(command: &str, p: &Parsed) -> Reply {
     let map = p.last_of(&["--map", "--unit"], "").to_owned();
     match command {
         "content-key" => reply(unit_content_key(&clone, &map) + "\n", String::new(), 0),
-        "gate-state" => reply(
-            format!("{}\n", unit_gate_state(&clone, &map)),
-            String::new(),
-            0,
-        ),
+        "gate-state" => {
+            let state = unit_gate_state(&clone, &map);
+            let fix = if state == PROBE_FAILED {
+                format!("l7r-gate reviews prereq gate-state: {PROBE_FIX}")
+            } else {
+                String::new()
+            };
+            reply(format!("{state}\n"), fix, 0)
+        }
         "verdict" => verdict_cli(&clone, &map, p),
         "recorded" => {
             let maps: Vec<String> = p

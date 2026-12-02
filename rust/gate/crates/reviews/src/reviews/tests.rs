@@ -60,7 +60,7 @@ pub(super) fn commit(root: &Path, msg: &str) {
 }
 
 /// The stubs of what the port asks by command (a feature's state is asked in process since feature 449 T118): the gate wrapper (`stamp --fresh` green while `.git/green` exists; `check spec-lint --figure-pattern` a figure with `s` or
-/// `px`), the finished-run probe (`.git/live`'s lines) and the engine key. (The generation cache is asked in process since feature 449
+/// `px`), the finished-run probe (`.git/live`'s lines; exit 1 with no output while `.git/probe-dead` exists, as the real one fails open with no guard binary, 474 T02) and the engine key. (The generation cache is asked in process since feature 449
 /// T221, where `scripts/bundle_door.py`'s `is_current` was stubbed here.)
 pub(super) fn tools(root: &Path) {
     // written by `install`, another process, never by this one: a script this process writes while another test thread forks is
@@ -74,7 +74,7 @@ pub(super) fn tools(root: &Path) {
     put(
         root,
         "scripts/hooks/finished-run-hooks.sh",
-        "cat \"$2/.git/live\" 2>/dev/null\n",
+        "[ -f \"$2/.git/probe-dead\" ] && exit 1\ncat \"$2/.git/live\" 2>/dev/null\nexit 0\n",
     );
     put(
         root,
