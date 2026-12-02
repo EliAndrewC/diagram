@@ -30,3 +30,7 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T59 after 468 T50 (a82c96b2f6) every arbiter ruling records in the coordinator's clone; at review-tier builder, a builder's own REVIEW=plan accept would then land in the coordinator's plan rather than the builder's tree (T50's builder, 2026-12-02) - keep a builder-tier plan ruling in the asking tree, or route it by the trigger's kind
       research: rendering
+- [ ] T60 the fix-up brief names its head start: make builder-brief KIND=fixup REPAIR=r<n> prints the git cherry-pick -n <sha> of each superseded fix-up folded into it (468 T58's folded lines in lane.jsonl, refs/l7r/fixup-ended/<batch>) - today only the owed line names it, so the session must relay it (rust/gate/crates/task/src/builder_brief.rs, rust/guard/shared/src/builder_queue/repairs.rs)
+      research: rendering
+- [ ] T61 the correctness tier's direct route supersedes the batch awaiting its fix-up: on 2026-12-02 check-592, -602, -605, -611 and -619 pushed develop to main over a [blocking] hand-in and ended lane-75, -78, -79, -80 and -83 as superseded within 3 s each (lane.jsonl), and lane-72 to -74 ended on the session's hand push of develop while main stalled; three of those blocking hand-ins were the carries of the batch before (468 T57, 463 T125, 474 T34), so each carry superseded the next batch - decide whether the route waits for an open fix-up batch's arrival or lands it with the fix-up folded (rust/gate/crates/lane/src/snapshot/direct.rs)
+      research: rendering

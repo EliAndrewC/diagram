@@ -420,6 +420,28 @@ fn a_superseded_batch_s_fix_up_hand_in_keeps_its_work_for_a_carry_and_frees_the_
     );
 }
 
+/// 468 T58 (lane-79's r126 kept 13 s before lane-80's r127 was asked for the same reds, 2026-12-02): a superseded batch's fix-up
+/// the lane has FOLDED into a later batch's fix-up is kept off the done refs a carry spends - parked at `refs/l7r/fixup-ended/`
+/// under its batch, named as the later builder's head start - so no hand carry of it meets that builder's fix of the same reds.
+#[test]
+fn a_folded_fix_up_s_hand_in_is_parked_for_the_later_fix_up_never_left_to_a_carry() {
+    let (_dir, root, tree, base) = awaiting("fixup-folded");
+    lane_line(
+        &root,
+        "{\"event\": \"landed\", \"batch\": \"9001-1\", \"ended\": {\"why\": \"superseded\"}}",
+    );
+    lane_line(&root, "{\"event\": \"folded\", \"repair\": \"r1\", \"batch\": \"9001-1\", \"into\": \"r2\", \"into_batch\": \"9001-2\"}");
+    git(&root, &["update-ref", "-d", AT]);
+    put(&tree, REACH, "fn reach() {}\n");
+    let said = handed(&tree, "origin", &clear);
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    let kept = "refs/l7r/fixup-ended/9001-1";
+    let sha = git(&root, &["rev-parse", kept]);
+    assert_eq!(git(&root, &["rev-parse", &format!("{kept}^")]), base);
+    assert!(!holds(&root, DONE) && !held(&root));
+    has(&said.stdout, &format!("folded into fix-up r2 (batch 9001-2), which owes its reds now: parked at {kept}, off the done refs a carry spends ({DONE}) - no carry; r2's builder takes it as a head start: git cherry-pick -n {sha}"));
+}
+
 /// 468 T39: a superseded batch's fix-up the tree cannot commit - nothing there, or a commit git refuses - is refused as any tree is,
 /// the tree held, the way to free it named.
 #[test]
