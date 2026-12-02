@@ -23,6 +23,7 @@ mod changed;
 mod compiled;
 mod cover;
 mod drain;
+mod failed;
 mod fmtfile;
 mod hold_mark;
 mod kept;

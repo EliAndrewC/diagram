@@ -58,7 +58,7 @@ fn run_built(world: &World, cmd: &str, manifest: &Path, exes: &[String]) -> Ran 
     // each binary watched: one run past its bound recorded alive, the first record named on the line (`alive.rs`, feature 451 T463)
     let bound = alive::Bound::of(world, manifest);
     let mut caught = None;
-    let ran = leak_checked(&world.tmpfs, manifest, |tmp| {
+    let mut ran = leak_checked(&world.tmpfs, manifest, |tmp| {
         let target = world
             .target_override
             .clone()
@@ -119,13 +119,14 @@ fn run_built(world: &World, cmd: &str, manifest: &Path, exes: &[String]) -> Ran 
         }
         all
     });
+    // a red run's output kept and named (`failed.rs`, feature 469 T15)
+    let failed = super::failed::keep(world, manifest, &mut ran);
     super::phase::wrote_alive(
         world,
         "test",
         &[manifest],
-        began,
-        ran.code,
-        caught.as_deref(),
+        (began, ran.code),
+        (caught.as_deref(), failed.as_deref()),
     );
     ran
 }

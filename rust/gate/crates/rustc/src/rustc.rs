@@ -25,6 +25,7 @@ mod assertline;
 mod changed;
 mod cover;
 mod drain;
+mod failed;
 mod fmtfile;
 mod kept;
 mod left;
@@ -420,19 +421,22 @@ fn stepped(
         phase::wrote_lint(world, manifest, (began, done.code), count, lints.as_ref());
         return done;
     }
-    let (done, caught) = match phase::step_of(cmd) {
+    let (mut done, caught) = match phase::step_of(cmd) {
         // a test run past its bound is recorded alive, its record named on its line (`alive.rs`, feature 451 T463)
         Some("test") => tested(world, cmd, manifest, true),
         _ => (check(world, cmd, manifest, formatting_check), None),
     };
     if let Some(step) = phase::step_of(cmd) {
+        // a red test run's output kept and named (`failed.rs`, feature 469 T15)
+        let failed = (step == "test")
+            .then(|| failed::keep(world, manifest, &mut done))
+            .flatten();
         phase::wrote_alive(
             world,
             step,
             &[manifest],
-            began,
-            done.code,
-            caught.as_deref(),
+            (began, done.code),
+            (caught.as_deref(), failed.as_deref()),
         );
     }
     done

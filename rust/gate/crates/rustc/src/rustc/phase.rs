@@ -106,7 +106,7 @@ pub(super) fn wrote<P: AsRef<Path>>(
     began: SystemTime,
     code: i32,
 ) {
-    write(world, step, manifests, (began, code), None, None);
+    write(world, step, manifests, (began, code), (None, None), None);
 }
 
 /// `wrote`, for a compile: its `compiled` count where cargo gave one (feature 451 T528).
@@ -117,7 +117,14 @@ pub(super) fn wrote_compiled<P: AsRef<Path>>(
     (began, code): (SystemTime, i32),
     compiled: Option<usize>,
 ) {
-    write(world, step, manifests, (began, code), None, compiled);
+    write(
+        world,
+        step,
+        manifests,
+        (began, code),
+        (None, None),
+        compiled,
+    );
 }
 
 /// A crate's `lint` line: `wrote_compiled`, with the lints a red pass named (feature 462 T580, `lint::named`), none on a green one.
@@ -139,16 +146,16 @@ pub(super) fn wrote_lint(
     wrote_with(world, "lint", (began, code), fields);
 }
 
-/// `wrote`, naming the record of a test run caught past its bound (`alive`, feature 451 T463, `alive.rs`) where there is one.
+/// `wrote`, naming the record of a test run caught past its bound (`alive`, feature 451 T463, `alive.rs`) and the kept output of a
+/// red one (`failed`, feature 469 T15, `failed.rs`) where there is one.
 pub(super) fn wrote_alive<P: AsRef<Path>>(
     world: &World,
     step: &str,
     manifests: &[P],
-    began: SystemTime,
-    code: i32,
-    alive: Option<&Path>,
+    (began, code): (SystemTime, i32),
+    (alive, failed): (Option<&Path>, Option<&Path>),
 ) {
-    write(world, step, manifests, (began, code), alive, None);
+    write(world, step, manifests, (began, code), (alive, failed), None);
 }
 
 /// One step's line with its own fields beside the common ones (feature 462 T321, `under_load.rs`: its runs, red count and loads).
@@ -175,7 +182,7 @@ fn write<P: AsRef<Path>>(
     step: &str,
     manifests: &[P],
     (began, code): (SystemTime, i32),
-    alive: Option<&Path>,
+    (alive, failed): (Option<&Path>, Option<&Path>),
     compiled: Option<usize>,
 ) {
     let crates: Vec<String> = manifests.iter().map(|m| shown(world, m.as_ref())).collect();
@@ -198,6 +205,9 @@ fn write<P: AsRef<Path>>(
     }
     if let Some(alive) = alive {
         row.insert("alive".into(), json!(alive.display().to_string()));
+    }
+    if let Some(failed) = failed {
+        row.insert("failed".into(), json!(failed.display().to_string()));
     }
     if let Some(n) = compiled {
         row.insert("compiled".into(), json!(n));

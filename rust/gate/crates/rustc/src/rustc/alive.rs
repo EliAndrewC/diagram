@@ -244,7 +244,7 @@ fn write(dir: &Path, name: &str, pid: u32, head: &str) -> Option<PathBuf> {
 
 /// Drop the oldest files of `dir`, by mtime and then name, until `keep` are left, `kept` (the record just written, never dropped)
 /// among them; a file another run removes first is skipped (451 T473).
-fn prune(dir: &Path, kept: &Path, keep: usize) {
+pub(super) fn prune(dir: &Path, kept: &Path, keep: usize) {
     let mut records: Vec<(SystemTime, PathBuf)> = std::fs::read_dir(dir)
         .into_iter()
         .flatten()
