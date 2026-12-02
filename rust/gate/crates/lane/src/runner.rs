@@ -887,7 +887,7 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: Exec
     let built = built_from(&env(l7r_gate_core::build::ENV).unwrap_or_default());
     let asked = || moved.borrow().as_ref().map(|m: &Moved| m.why.clone());
     let mut resume = |b: &Batch, r: &[String]| run::resume(&lane, b, r);
-    let mut step = || run::step(&lane);
+    let mut step = || crate::moves::after(common, run::step(&lane));
     let mut run = Run {
         common,
         pid,

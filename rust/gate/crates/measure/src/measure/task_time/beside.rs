@@ -39,6 +39,8 @@ pub struct Extra {
     pub lint_reds: super::lints::Lints,
     /// The landed tasks' briefs by the builder reuse they were given (462 T588, [`reuse`](super::reuse)).
     pub reuse: super::reuse::Reuse,
+    /// The lane's own moves, `(utc, move)` (468 T77, `book::lane::moves_of`).
+    pub moves: Vec<(f64, String)>,
 }
 
 /// THE BUNDLES (451 T514): each landed task a pool tree was handed out for together with another (`make builder-tree T=a,b`, the

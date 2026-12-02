@@ -657,6 +657,7 @@ pub fn render(
     models::table(&mut out, landed, more);
     beside::groups(&mut out, (whole, l), landed);
     top::second_tier(&mut out, l, batches, window, &d);
+    book::lane::moves_line(&mut out, &more.moves, window);
     handed::table(&mut out, &more.hand_ins);
     lints::table(&mut out, &more.lint_reds);
     reuse::table(&mut out, &more.reuse, more.trees);
@@ -829,6 +830,7 @@ pub fn run(
     x.hand_ins = handed::of(&got.aside, window)?;
     x.lint_reds = lints::of(&got.aside, window)?;
     x.reuse = reuse::of(&g.pools, &landed, &x.turns);
+    x.moves = book::lane::moves_of(&bases(root, clones));
     let mut text = render(
         (&l, &whole),
         (&landed, batches),
@@ -881,6 +883,7 @@ fn extra(
         hand_ins: handed::HandIns::default(),
         lint_reds: lints::Lints::default(),
         reuse: reuse::Reuse::default(),
+        moves: Vec::new(),
     }
 }
 

@@ -209,3 +209,59 @@ pub fn own_rows(l: &Ledger) -> Vec<(String, Cell)> {
     out.sort_by(|a, b| a.0.cmp(&b.0));
     out
 }
+
+/// THE LANE'S OWN MOVES (468 T77, the lane crate's `moves.rs`): each `move` line of one lane log's `text`, its time and its move
+/// (`moot`) - a routine move the runner made in place of waking the session, counted beside the second tier's table.
+#[must_use]
+pub fn moves_in(text: &str) -> Vec<(f64, String)> {
+    text.lines()
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .filter(|v| v.get("event").and_then(Value::as_str) == Some("move"))
+        .filter_map(|v| {
+            let at = ts(v.get("utc").and_then(Value::as_str)?).ok()?;
+            Some((at, v.get("move").and_then(Value::as_str)?.to_owned()))
+        })
+        .collect()
+}
+
+/// Every lane log's moves under the git directories of `bases`, each directory once.
+#[must_use]
+pub fn moves_of(bases: &[PathBuf]) -> Vec<(f64, String)> {
+    let mut seen = Vec::new();
+    let mut out = Vec::new();
+    for base in bases {
+        let git = l7r_shared::guards::event_log_hooks::common_git_dir(base);
+        let git = std::fs::canonicalize(&git).unwrap_or(git);
+        if seen.contains(&git) {
+            continue;
+        }
+        let text = std::fs::read_to_string(git.join("l7r-lane/lane.jsonl")).unwrap_or_default();
+        out.extend(moves_in(&text));
+        seen.push(git);
+    }
+    out
+}
+
+/// The line counting the moves of `moves` inside `(lo, hi)`, by move; nothing where none falls inside.
+pub fn moves_line(out: &mut String, moves: &[(f64, String)], (lo, hi): (f64, f64)) {
+    let mut by: Vec<(String, usize)> = Vec::new();
+    for (_, m) in moves.iter().filter(|(t, _)| lo <= *t && *t <= hi) {
+        match by.iter_mut().find(|(k, _)| k == m) {
+            Some((_, n)) => *n += 1,
+            None => by.push((m.clone(), 1)),
+        }
+    }
+    if by.is_empty() {
+        return;
+    }
+    by.sort();
+    let total: usize = by.iter().map(|(_, n)| n).sum();
+    let each: Vec<String> = by.iter().map(|(k, n)| format!("{n} {k}")).collect();
+    let _ = std::fmt::Write::write_fmt(
+        out,
+        format_args!(
+            "\nThe lane's own moves, made by its runner in place of waking the session (468 T77): {total} - {}.\n",
+            each.join(", ")
+        ),
+    );
+}

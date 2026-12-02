@@ -565,6 +565,67 @@ fn fixup_ended(common: &Path, entry: &Value, batch: &str, reason: &str, now: &st
     }
 }
 
+/// One fix-up the runner closed ([`routine`]): its entry, its ended batch, each commit's evidence and the moot's own words.
+pub struct Closed {
+    pub id: String,
+    pub batch: String,
+    pub carried: Vec<Value>,
+    pub said: String,
+}
+
+/// THE RUNNER'S ROUTINE MOOT (468 T77, `crate::moves`): every fix-up entry of the lane under `common` that [`fixup_ended`] closes
+/// with nothing for the session to decide, closed on `reason` at `now` - its batch ended, a done ref still standing at one of its
+/// handed-in commits (none standing: history, its carry spent them or a moot parked them), and EVERY such commit carried (a copy of
+/// its patch with its code standing on `origin/main` or `staging`, [`on_main`] - the evidence `make repair-moot` asks of any other
+/// kind). A commit no base carries may be lost work, so its entry is left to the session. One `for-each-ref` a call where no done
+/// ref stands, the case of nearly every poll.
+#[must_use]
+pub fn routine(common: &Path, reason: &str, now: &str) -> Vec<Closed> {
+    let standing: BTreeSet<String> = git(
+        common,
+        &["for-each-ref", "--format=%(objectname)", "refs/l7r/done/"],
+    )
+    .unwrap_or_default()
+    .lines()
+    .map(str::to_owned)
+    .collect();
+    if standing.is_empty() {
+        return Vec::new();
+    }
+    let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let mut out = Vec::new();
+    for entry in crate::repairs::read(common) {
+        let id = entry["repair"].as_str().unwrap_or_default().to_owned();
+        let commits = ended_fixup::commits(common, &id);
+        if entry["kind"] != repairs::FIXUP
+            || !commits.iter().any(|c| standing.contains(c))
+            || l7r_shared::lane_log::mooted(&pool, &id).is_some()
+        {
+            continue;
+        }
+        let Some(batch) = ended_fixup::batch_ended(common, &id) else {
+            continue;
+        };
+        let Ok(carried) = commits
+            .iter()
+            .map(|c| on_main(common, c))
+            .collect::<Result<Vec<_>, _>>()
+        else {
+            continue;
+        };
+        let r = fixup_ended(common, &entry, &batch, reason, now);
+        if r.code == 0 {
+            out.push(Closed {
+                id,
+                batch,
+                carried,
+                said: r.stdout.trim_end().to_owned(),
+            });
+        }
+    }
+    out
+}
+
 /// `make repair-moot`: the entry `id` of the lane under `common` answered moot on `reason` at `now`, read from the clone (the module's
 /// doc).
 #[must_use]

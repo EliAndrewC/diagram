@@ -197,3 +197,42 @@ fn a_run_no_line_is_tagged_for_and_a_line_of_another_tree_book_nothing() {
     book(&mut l, &[stray], &runs, &[], (t("09:00:00"), t("12:00:00")));
     assert!(l.cells.is_empty());
 }
+
+/// 468 T77: the runner's `move` lines read from a lane log and counted by move inside the window; none inside, no line.
+#[test]
+fn the_lane_s_own_moves_are_counted_by_move_inside_the_window() {
+    use super::lane::{moves_in, moves_line, moves_of};
+    let text = [
+        json!({"utc": "2026-11-29T10:00:00Z", "event": "move", "move": "moot", "repair": "r1"}),
+        json!({"utc": "2026-11-29T11:00:00Z", "event": "move", "move": "moot", "repair": "r2"}),
+        json!({"utc": "2026-11-29T11:30:00Z", "event": "move", "move": "brief"}),
+        json!({"utc": "2026-11-29T12:00:00Z", "event": "run", "batch": "lane-1", "minutes": 1.0}),
+        json!({"utc": "2026-11-29T23:00:00Z", "event": "move", "move": "moot"}),
+        json!({"event": "move", "move": "moot"}),
+    ]
+    .iter()
+    .fold(String::new(), |t, l| t + &l.to_string() + "\n");
+    let moves = moves_in(&text);
+    assert_eq!(moves.len(), 4);
+    let mut out = String::new();
+    moves_line(&mut out, &moves, (t("09:00:00"), t("12:00:00")));
+    assert_eq!(
+        out,
+        "\nThe lane's own moves, made by its runner in place of waking the session (468 T77): 3 - 1 brief, 2 moot.\n"
+    );
+    let mut none = String::new();
+    moves_line(&mut none, &moves, (t("13:00:00"), t("14:00:00")));
+    assert!(none.is_empty());
+    // read from each git directory once, a base with no lane log none
+    let dir = l7r_shared::tempdir::TempDir::new("t77-moves");
+    let git = dir.path().join(".git");
+    std::fs::create_dir_all(git.join("l7r-lane")).unwrap();
+    std::fs::write(git.join("l7r-lane/lane.jsonl"), &text).unwrap();
+    let bare = l7r_shared::tempdir::TempDir::new("t77-none");
+    let bases = [
+        dir.path().to_path_buf(),
+        dir.path().to_path_buf(),
+        bare.path().to_path_buf(),
+    ];
+    assert_eq!(moves_of(&bases).len(), 4);
+}
