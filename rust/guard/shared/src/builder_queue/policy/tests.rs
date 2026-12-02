@@ -423,6 +423,12 @@ fn a_repair_is_classed_by_its_own_task_s_box() {
     };
     let w = repairs_of(&g);
     assert_eq!((w.len(), w[0].perf, w[0].bugfix), (1, false, false));
+    // the gather without its passed list: the repair alone, no board and nothing unlisted
+    let all = gather(&Policy::default(), &g, &[]);
+    assert_eq!(
+        (all.len(), all[0].source.clone()),
+        (1, Source::Repair("r2".to_owned()))
+    );
 }
 
 /// A floor not met puts its feature's unlisted tasks forward, met it does not; a new mechanism's unlisted task is listed build-half.

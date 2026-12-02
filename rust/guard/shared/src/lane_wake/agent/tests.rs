@@ -5,7 +5,7 @@ use std::path::Path;
 
 use serde_json::json;
 
-use super::{lives, started_by, stranded, ENV};
+use super::{lives, started, started_by, stranded, ENV};
 use crate::lane_wake::owed::{dispatch_owed, replied, FINDINGS};
 use crate::lane_wake::{dir, FILE};
 use crate::tempdir::TempDir;
@@ -46,6 +46,11 @@ fn the_marker_names_a_runner_started_session_only_when_set_and_not_blank() {
     assert!(started_by(Some("468-1")));
     assert!(!started_by(Some(" ")));
     assert!(!started_by(None));
+    // this process's own marker, read from the test thread's environment
+    assert!(!started());
+    crate::env::set(ENV, "468-1");
+    assert!(started());
+    crate::env::unset(ENV);
 }
 
 #[test]

@@ -764,6 +764,23 @@ fn a_fix_entry_whose_line_names_a_mechanism_is_flagged_and_no_other() {
     assert_eq!(flagged(&b, 1, &known, ""), "");
 }
 
+/// The commit `clone`'s HEAD names.
+fn head(clone: &Path) -> String {
+    String::from_utf8(
+        crate::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(clone)
+                .args(["rev-parse", "HEAD"]),
+        )
+        .unwrap()
+        .stdout,
+    )
+    .unwrap()
+    .trim()
+    .to_owned()
+}
+
 /// 461 T136, plan D21 step 3's rules (ii) and (iii): a `waits=` on a task whose newest hand-in is ejected waits whatever its refs
 /// say, and a box the ejected change filed waits on the ejected task as if its line said `waits=`, until the task's repair is on
 /// `develop`; a box the change only edited is not one it filed.
@@ -786,19 +803,7 @@ fn an_ejected_hand_in_is_not_carried_and_a_box_it_filed_waits_on_it() {
         "- [x] T1 landed\n  - [X] T2 landed, indented\n- [ ] T3 open, its section written\nT4 no box\n- [x]\n- [ ] T7 filed by T3's builder\n",
     );
     git(&clone, &["commit", "-q", "-am", "451 T3: the change"]);
-    let change = String::from_utf8(
-        crate::spawn::output(
-            std::process::Command::new("git")
-                .arg("-C")
-                .arg(&clone)
-                .args(["rev-parse", "HEAD"]),
-        )
-        .unwrap()
-        .stdout,
-    )
-    .unwrap()
-    .trim()
-    .to_owned();
+    let change = head(&clone);
     let done = |sha: &str| {
         format!("{{\"event\":\"done\",\"detail\":\"451 T3\",\"commit\":\"{sha}\",\"handed_in\":true}}\n")
     };
@@ -846,19 +851,7 @@ fn an_ejected_hand_in_is_not_carried_and_a_box_it_filed_waits_on_it() {
         &clone,
         &["commit", "-q", "--allow-empty", "-m", "451 T3 repair r2"],
     );
-    let repair = String::from_utf8(
-        crate::spawn::output(
-            std::process::Command::new("git")
-                .arg("-C")
-                .arg(&clone)
-                .args(["rev-parse", "HEAD"]),
-        )
-        .unwrap()
-        .stdout,
-    )
-    .unwrap()
-    .trim()
-    .to_owned();
+    let repair = head(&clone);
     put(&common.join(LOG), &(done(&change) + &done(&repair)));
     // no develop yet: still waiting
     let waits = facts(&clone, &common, &dir, &trees).filed;
