@@ -89,3 +89,5 @@ Written 2026-12-02 (UTC), once step 5 landed (step 6's precondition): the plan's
       research: rendering
 - [ ] T127 The root Makefile's layout-move and layout-restore help text names STEP=trees only; STEP=cutover (463 T118) is built - name it (Makefile, HELD; found by T118)
       research: rendering
+- [ ] T128 layout-restore STEP=cutover carries no commit the coordinator's tree made after the cutover that no carried ref reaches (its detached HEAD under /diagram/.worktrees/coordinator): the restore (rust/gate/crates/task/src/builder_tree/layout/cutover/restore.rs, 463 T119) carries refs/l7r, staging and develop back and leaves the tree as it stands - a ground refusing while that HEAD is unreached from a carried ref, or a fetch of it into the clone under a named ref, is the fix to weigh
+      research: rendering

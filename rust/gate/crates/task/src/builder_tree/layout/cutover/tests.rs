@@ -17,13 +17,13 @@ use super::PAGES_REF;
 use crate::builder_tree::run;
 use crate::builder_tree::tests::{env, words, world};
 
-fn layout(at: &Path, dir: &Path, verb: &str, step: &str) -> l7r_gate_core::Reply {
+pub(super) fn layout(at: &Path, dir: &Path, verb: &str, step: &str) -> l7r_gate_core::Reply {
     run(&words(&["layout", verb, step]), at, &env(dir))
 }
 
 /// Today's world: the mirror `root` ready for step 7, the clone `<root>/.clones/sess` a commit ahead of it, its pool tree `sess-b1`
 /// free and its lane's tree reserved, step 7's trees made from the clone; the lane held, its one batch landed. Returns the clone.
-fn today(root: &Path, dir: &Path) -> PathBuf {
+pub(super) fn today(root: &Path, dir: &Path) -> PathBuf {
     ready(root);
     let clone = root.join(".clones").join("sess");
     git(
@@ -85,7 +85,7 @@ fn today(root: &Path, dir: &Path) -> PathBuf {
 }
 
 /// A state file under each of step 1's rules in the clone's git directory, with the mirror's namesakes.
-fn state(root: &Path, clone: &Path) {
+pub(super) fn state(root: &Path, clone: &Path) {
     let (c, m) = (clone.join(".git"), root.join(".git"));
     // append-only, both written: merged (the mirror's file with no last newline, so the merge puts one between)
     put(&m, "l7r-events/e.jsonl", "{\"m\":1}");
@@ -107,11 +107,11 @@ fn state(root: &Path, clone: &Path) {
     put(&c, "verify-gate-1.log", "old\n");
 }
 
-fn read(p: &Path) -> String {
+pub(super) fn read(p: &Path) -> String {
     std::fs::read_to_string(p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
 }
 
-fn read_only(p: &Path) -> bool {
+pub(super) fn read_only(p: &Path) -> bool {
     std::fs::metadata(p).unwrap().permissions().mode() & 0o222 == 0
 }
 

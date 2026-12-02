@@ -1,0 +1,581 @@
+//! `l7r-gate builder-tree layout restore cutover` (`make layout-restore STEP=cutover`; feature 463 T119, step 6's unit M2b): STEP
+//! 8'S ROLLBACK, the cutover undone after work went on in the new layout - run from the session clone, or from a tree of the main
+//! checkout (the clone then read from the cutover's `layout` line on the checkout's lane log).
+//!
+//! THE GROUNDS are D7's mirrored (step 8's rollback): the cutover has run (the checkout's registry names the coordinator's tree, or
+//! the clone holds a `<name>.moved-463` entry or the parked-pending marker - a restore stopped part way runs again); the lane held
+//! with no batch open and the correctness tier no run in flight, read on the lane's log where it stands; every NEW tree (the
+//! checkout's registry) free but the reserved ones; and every ref the checkout moved since a fast-forward of the clone's. While any
+//! does not stand it is refused, nothing written, each named (else it waits, as the cutover did). Else, under the pool's lock of
+//! both common directories, in this order:
+//!
+//! 1. THE REFS the checkout moved since (under `refs/l7r` and the branches `staging` and `develop`: new, or at another commit than
+//!    the clone's) fetched back into the clone by one `git fetch` WITHOUT `+`, each read back equal. A ref the clone holds that the
+//!    checkout dropped since is left, said.
+//! 2. THE STATE carried back, the lane's log first ([`entries`]): each `<name>.moved-463` of the clone made writable and its files
+//!    put back at `<name>` - a moved-in entry (and a tree's own record) as the checkout holds it now, so the rows appended since are
+//!    appended (a state file rewritten since is the checkout's newer copy; a file the new layout dropped is dropped), the checkout's
+//!    copy removed and its `<name>.pre-463` namesake renamed back; a merged entry's file split where the clone's rows stand in the
+//!    checkout's, the rows after them appended to the clone's and the checkout's file cut back to its own rows (a file whose rows
+//!    cannot be told apart is left whole in the checkout, said). Rows the clone itself wrote at `<name>` since are kept after them.
+//!    Each file checked by rows and SHA-256.
+//! 3. THE PAGES CLONE'S REF ([`PAGES_REF`]) deleted from the checkout, where the pages clone stands to hold its commits.
+//! 4. THE REGISTRY of the checkout restored to step 7's: the coordinator's, the lane's and the correctness tier's trees freed, so the
+//!    resolver reads today's layout again; and THE MARKER removed from the clone.
+//! 5. THE RUNNERS restarted in the old trees: the gate binary's `lane start` run in the clone (`make lane-start`'s - under the hold,
+//!    the correctness tier's runner alone); where the binary is not known, said.
+//! 6. ONE `layout` line on the lane's log where it now stands - the clone's.
+//!
+//! A step that fails stops the restore there: what was done is said and on the `layout` line, and a second run takes up the rest.
+
+use std::fmt::Write as _;
+use std::path::{Path, PathBuf};
+
+use l7r_gate_core::Reply;
+use l7r_shared::builder_pool::{self, COORDINATOR};
+use l7r_shared::layout::{own_git_dir, Layout, PARKED_PENDING};
+use l7r_shared::{lane_hold, lane_log};
+use serde_json::json;
+
+use super::super::super::{lock, refused, Env, Pool};
+use super::super::trees::{common_of, entry_of};
+use super::super::{canonical, git_in, short, World};
+use super::{
+    at, checked, entries, git_ok, read_back, summed, tier_running, under, Rule, BRANCHES, MOVED,
+    PAGES_REF, PRE,
+};
+use crate::reply;
+
+/// The restore's world: the clone (its tree and common directory), the checkout's common directory, the coordinator's tree.
+struct Back {
+    clone: PathBuf,
+    common: PathBuf,
+    dest: PathBuf,
+    coordinator: PathBuf,
+}
+
+impl Back {
+    /// Run from the clone, its own; run from the checkout's trees, the clone the cutover's `layout` line names.
+    fn of(w: &World) -> Result<Self, String> {
+        let dest = common_of(w);
+        let clone = if canonical(&dest) == canonical(&w.common) {
+            let log = lane_log::lines_of(&lane_log::write::path(&dest));
+            let line = log
+                .iter()
+                .rev()
+                .find(|l| l["event"] == "layout" && l["verb"] == "move" && l["step"] == "cutover");
+            let named = line.and_then(|l| l["clone"].as_str()).ok_or_else(|| {
+                format!(
+                    "the checkout's lane log, {}, names no cutover's clone - run it from the session clone",
+                    lane_log::write::path(&dest).display()
+                )
+            })?;
+            PathBuf::from(named)
+        } else {
+            w.common.parent().unwrap_or(&w.common).to_path_buf()
+        };
+        Ok(Self {
+            common: clone.join(".git"),
+            clone,
+            dest,
+            coordinator: w.tree(COORDINATOR),
+        })
+    }
+
+    /// Where the move put an entry of `rule`.
+    fn home(&self, rule: Rule) -> PathBuf {
+        match rule {
+            Rule::MoveIn | Rule::Merge => self.dest.clone(),
+            Rule::Tree => own_git_dir(&self.coordinator),
+        }
+    }
+
+    /// The common directory whose lane log stands: the checkout's until the restore carries it back, then the clone's.
+    fn lane(&self) -> PathBuf {
+        if std::fs::symlink_metadata(
+            self.common
+                .join(format!("{}{MOVED}", l7r_shared::lane_wake::DIR)),
+        )
+        .is_ok()
+        {
+            self.dest.clone()
+        } else {
+            self.common.clone()
+        }
+    }
+
+    /// The moved copies of the clone, as (name, rule, its `.moved-463` path), in [`entries`]' order.
+    fn moved(&self) -> Vec<(&'static str, Rule, PathBuf)> {
+        entries()
+            .into_iter()
+            .map(|(n, r)| (n, r, self.common.join(format!("{n}{MOVED}"))))
+            .filter(|(_, _, p)| std::fs::symlink_metadata(p).is_ok())
+            .collect()
+    }
+}
+
+/// The refs a common directory holds of those the cutover carries, each with its commit.
+fn refs_of(dir: &Path) -> Vec<(String, String)> {
+    let mut args = vec![
+        "for-each-ref",
+        "--format=%(refname) %(objectname)",
+        "refs/l7r",
+    ];
+    args.extend(BRANCHES);
+    git_in(dir, &args)
+        .unwrap_or_default()
+        .lines()
+        .filter_map(|l| l.split_once(' '))
+        .map(|(r, s)| (r.to_owned(), s.to_owned()))
+        .collect()
+}
+
+/// The commit `name` names in `dir`, if any.
+fn sha_in(dir: &Path, name: &str) -> Option<String> {
+    git_in(
+        dir,
+        &["rev-parse", "--verify", "-q", &format!("{name}^{{commit}}")],
+    )
+    .map(|s| s.trim().to_owned())
+}
+
+/// The refs the checkout moved since: (ref, the checkout's commit, the clone's), new or at another commit than the clone's.
+fn since(w: &World, b: &Back) -> Vec<(String, String, Option<String>)> {
+    refs_of(&w.checkout)
+        .into_iter()
+        .map(|(r, sha)| {
+            let theirs = sha_in(&b.clone, &r);
+            (r, sha, theirs)
+        })
+        .filter(|(_, sha, theirs)| theirs.as_deref() != Some(sha))
+        .collect()
+}
+
+/// WHAT HOLDS THE RESTORE (the module's doc): each ground that does not stand, with its fix.
+fn grounds(w: &World, b: &Back, refs: &[(String, String, Option<String>)]) -> Vec<String> {
+    let mut held = Vec::new();
+    let dest = builder_pool::read_all(&b.dest);
+    let ran = dest.iter().any(builder_pool::Tree::coordinator)
+        || !b.moved().is_empty()
+        || b.common.join(PARKED_PENDING).exists();
+    if !ran {
+        held.push(format!(
+            "the cutover has not run: {} names no coordinator's tree and {} holds no `{MOVED}` entry or parked-pending marker - nothing to restore",
+            b.dest.join(builder_pool::FILE).display(),
+            b.common.display()
+        ));
+    }
+    let lane = b.lane();
+    if lane_hold::read(&lane).is_none() {
+        held.push(
+            "the lane is not held - make lane-hold REASON=\"the develop branch layout's restore\""
+                .to_owned(),
+        );
+    }
+    for batch in lane_log::batches(&lane_log::lines_of(&lane_log::write::path(&lane)))
+        .into_iter()
+        .filter(lane_log::Batch::open)
+    {
+        held.push(format!(
+            "the lane's batch {} ({}) is open - let it land or stop first (make lane shows it)",
+            batch.id, batch.state
+        ));
+    }
+    if tier_running(&lane) {
+        held.push(
+            "the correctness tier's runner holds its lock: a run may be in flight - make lane-stop"
+                .to_owned(),
+        );
+    }
+    for t in dest.iter().filter(|t| !t.free() && !t.reserved()) {
+        held.push(format!(
+            "the new tree {} is held ({}) - make layout-pause, then let its builder hand in",
+            t.tree.display(),
+            t.holder()
+        ));
+    }
+    for (r, sha, theirs) in refs {
+        let Some(theirs) = theirs else { continue };
+        if git_ok(&w.checkout, &["merge-base", "--is-ancestor", theirs, sha]).is_err() {
+            held.push(format!(
+                "{r} is {} in the checkout and {} in the clone, no fast-forward of it - find why and settle it by hand (the restore never forces)",
+                short(sha),
+                short(theirs)
+            ));
+        }
+    }
+    held
+}
+
+/// Where the clone's rows `o` start in the checkout's merged file `d`: the first line start they stand at; None for no rows.
+fn split(d: &[u8], o: &[u8]) -> Option<usize> {
+    if o.is_empty() || o.len() > d.len() {
+        return None;
+    }
+    (0..=d.len() - o.len()).find(|&k| (k == 0 || d[k - 1] == b'\n') && d[k..].starts_with(o))
+}
+
+/// `body` followed by `more`, a newline between where `body` has none at its end.
+fn joined(mut body: Vec<u8>, more: &[u8]) -> Vec<u8> {
+    if !body.is_empty() && !more.is_empty() && !body.ends_with(b"\n") {
+        body.push(b'\n');
+    }
+    body.extend_from_slice(more);
+    body
+}
+
+fn io(p: &Path) -> impl Fn(std::io::Error) -> String + '_ {
+    move |e| format!("{}: {e}", p.display())
+}
+
+/// Every file under `path` made writable again (its links and directories left).
+fn writable(path: &Path) -> Result<(), String> {
+    use std::os::unix::fs::PermissionsExt as _;
+    for rel in under(path).map_err(io(path))? {
+        let f = at(path, &rel);
+        let meta = std::fs::symlink_metadata(&f).map_err(io(&f))?;
+        if meta.is_file() {
+            std::fs::set_permissions(
+                &f,
+                std::fs::Permissions::from_mode(meta.permissions().mode() | 0o200),
+            )
+            .map_err(io(&f))?;
+        }
+    }
+    Ok(())
+}
+
+/// The files of `path`, none where nothing stands there.
+fn files(path: &Path) -> Result<Vec<PathBuf>, String> {
+    if std::fs::symlink_metadata(path).is_err() {
+        return Ok(Vec::new());
+    }
+    under(path).map_err(io(path))
+}
+
+/// What one entry's carry back counted.
+#[derive(Default)]
+struct Count {
+    files: usize,
+    rows: usize,
+    replaced: usize,
+    dropped: usize,
+    left: Vec<PathBuf>,
+}
+
+/// One file put back at `t` in the clone from its old copy `o` and the checkout's `d` by `rule`; the checkout's file cut back or
+/// removed, the old copy removed.
+fn file_back(o: &Path, d: &Path, t: &Path, rule: Rule, n: &mut Count) -> Result<(), String> {
+    let link = |p: &Path| std::fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_symlink());
+    let mine = std::fs::symlink_metadata(o).is_ok();
+    let theirs = std::fs::symlink_metadata(d).is_ok();
+    std::fs::create_dir_all(t.parent().unwrap_or(t)).map_err(io(t))?;
+    if link(d) {
+        // a link: the checkout's as it stands
+        let target = std::fs::read_link(d).map_err(io(d))?;
+        let _ = std::fs::remove_file(t);
+        std::os::unix::fs::symlink(&target, t).map_err(io(t))?;
+        n.files += 1;
+    } else {
+        let old = if mine && !link(o) {
+            std::fs::read(o).map_err(io(o))?
+        } else {
+            Vec::new()
+        };
+        let now = if theirs {
+            Some(std::fs::read(d).map_err(io(d))?)
+        } else {
+            None
+        };
+        let (body, cut) = match (rule, now) {
+            (Rule::Merge, Some(now)) => match split(&now, &old) {
+                Some(k) => (
+                    joined(old.clone(), &now[k + old.len()..]),
+                    Some(now[..k].to_vec()),
+                ),
+                None => {
+                    n.left.push(d.to_path_buf());
+                    (old.clone(), None)
+                }
+            },
+            (Rule::Merge, None) => (old.clone(), None),
+            (_, Some(now)) => {
+                if !now.starts_with(&old) {
+                    n.replaced += 1;
+                }
+                (now, None)
+            }
+            (_, None) => {
+                n.dropped += 1;
+                remove(o)?;
+                return Ok(());
+            }
+        };
+        let body = match std::fs::read(t) {
+            Ok(own) => joined(body, &own),
+            Err(_) => body,
+        };
+        std::fs::write(t, &body).map_err(io(t))?;
+        checked(t, &std::fs::read(t).map_err(io(t))?, &body)?;
+        n.files += 1;
+        n.rows += summed(&body).0.saturating_sub(summed(&old).0);
+        match (rule, cut) {
+            (Rule::Merge, Some(own)) if own.is_empty() => remove(d)?,
+            (Rule::Merge, Some(own)) => std::fs::write(d, own).map_err(io(d))?,
+            (Rule::Merge, None) => {}
+            _ => remove(d)?,
+        }
+    }
+    if theirs && rule != Rule::Merge && link(d) {
+        remove(d)?;
+    }
+    if mine {
+        remove(o)?;
+    }
+    Ok(())
+}
+
+/// A file or link removed, a path not there left.
+fn remove(p: &Path) -> Result<(), String> {
+    match std::fs::remove_file(p) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(format!("{}: {e}", p.display())),
+        _ => Ok(()),
+    }
+}
+
+/// The entry the move carried to `moved` (the checkout's or the coordinator's), its old copy `old` in the clone, put back at `live`
+/// by `rule` (the module's doc, step 2). Its line, or the error.
+fn back(old: &Path, live: &Path, moved: &Path, rule: Rule) -> Result<String, String> {
+    writable(old)?;
+    let mut rels = files(old)?;
+    if rule != Rule::Merge {
+        rels.extend(files(moved)?);
+        rels.sort();
+        rels.dedup();
+    }
+    let mut n = Count::default();
+    for rel in &rels {
+        file_back(&at(old, rel), &at(moved, rel), &at(live, rel), rule, &mut n)?;
+    }
+    if std::fs::symlink_metadata(old).is_ok_and(|m| m.is_dir()) {
+        std::fs::remove_dir_all(old).map_err(io(old))?;
+    }
+    let mut kept = String::new();
+    if rule != Rule::Merge {
+        if std::fs::symlink_metadata(moved).is_ok_and(|m| m.is_dir()) {
+            std::fs::remove_dir_all(moved).map_err(io(moved))?;
+        }
+        let mut pre = moved.as_os_str().to_owned();
+        pre.push(PRE);
+        let pre = PathBuf::from(pre);
+        if std::fs::symlink_metadata(&pre).is_ok() {
+            std::fs::rename(&pre, moved).map_err(io(&pre))?;
+            kept = format!(", the checkout's namesake {} renamed back", pre.display());
+        }
+    }
+    let left: String = n
+        .left
+        .iter()
+        .map(|p| {
+            format!(
+                "; {} left whole in the checkout: the clone's rows cannot be told apart in it",
+                p.display()
+            )
+        })
+        .collect();
+    Ok(format!(
+        "{} carried back from {}: {} file{}, {} row{} appended since, {} replaced by the checkout's newer copy, {} dropped as the new layout dropped them; each checked by rows and SHA-256{kept}{left}",
+        live.display(),
+        moved.display(),
+        n.files,
+        if n.files == 1 { "" } else { "s" },
+        n.rows,
+        if n.rows == 1 { "" } else { "s" },
+        n.replaced,
+        n.dropped
+    ))
+}
+
+/// The steps of the restore after its grounds stand (the module's doc); each done step's line pushed onto `done`.
+fn steps(
+    w: &World,
+    b: &Back,
+    env: &Env,
+    refs: &[(String, String, Option<String>)],
+    done: &mut Vec<String>,
+) -> Result<(), String> {
+    if refs.is_empty() {
+        done.push("no ref the checkout moved since the cutover".to_owned());
+    } else {
+        let checkout = w.checkout.to_string_lossy().into_owned();
+        let specs: Vec<String> = refs.iter().map(|(r, _, _)| format!("{r}:{r}")).collect();
+        let mut args = vec!["fetch", "-q", "--no-tags", checkout.as_str()];
+        args.extend(specs.iter().map(String::as_str));
+        git_ok(&b.clone, &args)?;
+        let pairs: Vec<(String, String)> = refs
+            .iter()
+            .map(|(r, s, _)| (r.clone(), s.clone()))
+            .collect();
+        read_back(&pairs, |r| sha_in(&b.clone, r))?;
+        done.push(format!(
+            "carried back into the clone {} ref{} the checkout moved since, fast-forward only, each read back equal: {}",
+            refs.len(),
+            if refs.len() == 1 { "" } else { "s" },
+            refs.iter().map(|(r, s, _)| format!("{r} {}", short(s))).collect::<Vec<_>>().join(", ")
+        ));
+    }
+    let theirs: Vec<String> = refs_of(&w.checkout).into_iter().map(|(r, _)| r).collect();
+    let gone: Vec<String> = refs_of(&b.clone)
+        .into_iter()
+        .map(|(r, _)| r)
+        .filter(|r| !theirs.contains(r))
+        .collect();
+    if !gone.is_empty() {
+        done.push(format!(
+            "left in the clone, dropped from the checkout since: {}",
+            gone.join(", ")
+        ));
+    }
+    for (name, rule, old) in b.moved() {
+        done.push(back(
+            &old,
+            &b.common.join(name),
+            &b.home(rule).join(name),
+            rule,
+        )?);
+    }
+    let pages = Layout::from_common(&b.common).role_tree("pages");
+    if pages.join(".git").exists() && sha_in(&w.checkout, PAGES_REF).is_some() {
+        git_ok(&w.checkout, &["update-ref", "-d", PAGES_REF])?;
+        done.push(format!(
+            "deleted {PAGES_REF} from the checkout: the pages clone {} holds its commits",
+            pages.display()
+        ));
+    }
+    let mut trees = builder_pool::read_all(&b.dest);
+    let ours = [COORDINATOR, "land", "check"].map(|r| w.tree(r));
+    let mut freed = 0;
+    for t in &mut trees {
+        if t.reserved()
+            && ours
+                .iter()
+                .any(|o| entry_of(std::slice::from_ref(t), o).is_some())
+        {
+            t.tasks.clear();
+            t.since.clone_from(&env.now);
+            freed += 1;
+        }
+    }
+    if freed > 0 {
+        builder_pool::write(&b.dest, &trees)?;
+        done.push(format!(
+            "freed the coordinator's, the lane's and the correctness tier's trees in {}: the layout is today's again",
+            b.dest.join(builder_pool::FILE).display()
+        ));
+    }
+    let marker = b.common.join(PARKED_PENDING);
+    if marker.exists() {
+        remove(&marker)?;
+        done.push(format!(
+            "removed the parked-pending marker {}",
+            marker.display()
+        ));
+    }
+    let Some(bin) = env.land.first() else {
+        done.push(format!(
+            "the runners NOT restarted: the gate binary is not known - make lane-start in {}",
+            b.clone.display()
+        ));
+        return Ok(());
+    };
+    let out = crate::unstarted(
+        std::process::Command::new(bin)
+            .args(["lane", "start"])
+            .current_dir(&b.clone)
+            .output(),
+        "lane start: did not start: ",
+    )?;
+    let said = format!(
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    if !out.status.success() {
+        return Err(format!(
+            "lane start in {} failed: {} - make lane-start there",
+            b.clone.display(),
+            said.trim()
+        ));
+    }
+    done.push(format!(
+        "restarted the runners in the old trees (lane start in {}): {}",
+        b.clone.display(),
+        said.trim()
+    ));
+    Ok(())
+}
+
+/// `layout restore cutover` (the module's doc).
+pub(crate) fn restore(p: &Pool, env: &Env) -> Reply {
+    let w = World::of(p, env);
+    let b = match Back::of(&w) {
+        Ok(b) => b,
+        Err(why) => {
+            return refused(format!(
+                "layout-restore: refused - nothing written: {why}\n"
+            ))
+        }
+    };
+    let refs = since(&w, &b);
+    let held = grounds(&w, &b, &refs);
+    if !held.is_empty() {
+        let mut said = format!(
+            "layout-restore: refused - nothing written: step cutover's restore (463 step 8's rollback) waits on {} ground{}:\n",
+            held.len(),
+            if held.len() == 1 { "" } else { "s" }
+        );
+        for h in &held {
+            let _ = writeln!(said, "  - {h}");
+        }
+        return refused(said);
+    }
+    let turns = (
+        lock(&b.common, env.lock_tries),
+        lock(&b.dest, env.lock_tries),
+    );
+    let mut done = Vec::new();
+    let failed = steps(&w, &b, env, &refs, &mut done).err();
+    drop(turns);
+    let mut out = String::new();
+    for d in &done {
+        let _ = writeln!(out, "layout-restore: {d}");
+    }
+    let lane = b.lane();
+    let line = json!({"verb": "restore", "step": "cutover", "checkout": w.checkout, "clone": b.clone, "done": done, "failed": failed});
+    match lane_log::write::append(&lane, &env.now, "layout", &line) {
+        Ok(()) => {
+            let _ = writeln!(
+                out,
+                "layout-restore: a `layout` line written on the lane's log, {}",
+                lane_log::write::path(&lane).display()
+            );
+        }
+        Err(e) => {
+            let _ = writeln!(
+                out,
+                "layout-restore: the `layout` line could NOT be written: {e}"
+            );
+        }
+    }
+    match failed {
+        Some(f) => reply(
+            out,
+            format!("layout-restore: STOPPED - {f}; what was done is named above and on the `layout` line - fix the cause and run make layout-restore STEP=cutover again\n"),
+            1,
+        ),
+        None => reply(out, String::new(), 0),
+    }
+}
+
+#[cfg(test)]
+mod tests;

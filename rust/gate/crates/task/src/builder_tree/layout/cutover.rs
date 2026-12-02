@@ -26,7 +26,8 @@
 //! 6. THE OLD CLONE MARKED parked-pending: [`l7r_shared::layout::PARKED_PENDING`] in its common directory, which 463 T121 reads.
 //! 7. ONE `layout` line on the lane's log - the moved one, the checkout's.
 //!
-//! A step that fails stops the move there: what was done is said, the `layout` line names it, and the reply names T119's restore.
+//! A step that fails stops the move there: what was done is said, the `layout` line names it, and the reply names T119's restore
+//! (`make layout-restore STEP=cutover`, `restore.rs`).
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -766,6 +767,8 @@ pub(crate) fn r#move(p: &Pool, env: &Env) -> Reply {
         None => reply(out, String::new(), 0),
     }
 }
+
+pub(super) mod restore;
 
 #[cfg(test)]
 mod tests;

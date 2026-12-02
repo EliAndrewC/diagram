@@ -1,0 +1,336 @@
+//! `make layout-restore STEP=cutover` on T118's world (463 T119, the plan's M2): a restore after a hand-in landed post-cutover carries
+//! that hand-in's refs and rows back, the state by its rules, the registry and the marker restored, the runners restarted, and the
+//! cutover can run again; every ground mirrored from D7 refused, nothing written; a restore stopped part way finished by a second run.
+
+use std::path::{Path, PathBuf};
+
+use l7r_gate_core::ci::fixtures::{commit, git, put};
+use l7r_gate_core::write_executable;
+use l7r_shared::builder_pool;
+use l7r_shared::lane_hold;
+use l7r_shared::layout::{Layout, Shape, PARKED_PENDING};
+
+use super::super::super::tests::{files, has};
+use super::super::tests::{layout, read, read_only, state, today};
+use super::super::PAGES_REF;
+use super::{file_back, joined, split, Count};
+use crate::builder_tree::run;
+use crate::builder_tree::tests::{env, words, world};
+use crate::builder_tree::Env;
+
+/// A stand-in gate binary that writes its words and where it ran to `<dir>/lane-start.txt`, exiting `code`.
+fn gate(dir: &Path, code: i32) -> Env {
+    let bin = dir.join("fake-gate");
+    write_executable(
+        &bin,
+        &format!(
+            "#!/bin/sh\necho \"$* in $(pwd)\" >> {}\necho runner started\nexit {code}\n",
+            dir.join("lane-start.txt").display()
+        ),
+    );
+    let mut e = env(dir);
+    e.land = vec![bin.to_string_lossy().into_owned(), "land".to_owned()];
+    e
+}
+
+fn restore(at: &Path, e: &Env) -> l7r_gate_core::Reply {
+    run(&words(&["layout", "restore", "cutover"]), at, e)
+}
+
+/// T118's world after its cutover, with a pages clone: the clone.
+fn cut(root: &Path, dir: &Path) -> PathBuf {
+    let clone = today(root, dir);
+    state(root, &clone);
+    let pages = root.join(".clones").join("sess-pages");
+    git(
+        root,
+        &[
+            "clone",
+            "-q",
+            &root.to_string_lossy(),
+            &pages.to_string_lossy(),
+        ],
+    );
+    let r = layout(&clone, dir, "move", "cutover");
+    assert_eq!(r.code, 0, "{}{}", r.stdout, r.stderr);
+    clone
+}
+
+#[test]
+fn a_restore_after_a_hand_in_landed_post_cutover_carries_its_refs_and_rows_back() {
+    let (dir, root) = world("restore-round");
+    let clone = cut(&root, &dir);
+    let (c, m) = (clone.join(".git"), root.join(".git"));
+    let lane_before = std::fs::read(c.join("l7r-lane.moved-463/lane.jsonl")).unwrap();
+    // a hand-in landed in the new layout: its commit, its done ref, the branches moved, its batch's rows and attempt
+    let coordinator = root.join(".worktrees/coordinator");
+    commit(&coordinator, "landed.txt", "post-cutover\n");
+    let tip = git(&coordinator, &["rev-parse", "HEAD"]);
+    for r in [
+        "refs/l7r/done/9001-T03",
+        "refs/heads/staging",
+        "refs/heads/develop",
+    ] {
+        git(&root, &["update-ref", r, tip.trim()]);
+    }
+    let rows = "{\"event\":\"batch\",\"batch\":\"lane-2\",\"changes\":[\"def\"]}\n{\"event\":\"landed\",\"batch\":\"lane-2\"}\n";
+    let log = m.join("l7r-lane/lane.jsonl");
+    std::fs::write(&log, format!("{}{rows}", read(&log))).unwrap();
+    put(&m, "l7r-lane/attempts/lane-2-1.log", "green\n");
+    std::fs::write(
+        m.join("l7r-events/e.jsonl"),
+        format!("{}{{\"n\":1}}\n", read(&m.join("l7r-events/e.jsonl"))),
+    )
+    .unwrap();
+    put(&m, "arbiter-owed.json", "{\"new\":true}\n");
+    std::fs::remove_file(m.join("glyph-clock.json")).unwrap();
+    // and the clone's own hooks wrote a row there since
+    put(&c, "tool-usage.jsonl", "{\"own\":1}\n");
+    let e = gate(&dir, 0);
+
+    let r = restore(&clone, &e);
+    assert_eq!(r.code, 0, "{}{}", r.stdout, r.stderr);
+    has(
+        &r.stdout,
+        &[
+            "carried back into the clone 3 refs the checkout moved since, fast-forward only",
+            "rows appended since",
+            "freed the coordinator's",
+            "removed the parked-pending marker",
+            "deleted refs/parked/pages-clone",
+            "restarted the runners in the old trees",
+            "runner started",
+            "a `layout` line written on the lane's log",
+        ],
+    );
+    // the hand-in's refs carried back
+    for r in [
+        "refs/l7r/done/9001-T03",
+        "refs/heads/staging",
+        "refs/heads/develop",
+    ] {
+        assert_eq!(git(&clone, &["rev-parse", r]), tip, "{r}");
+    }
+    // its rows: the clone's log is the moved one with every row since, the restore's line last
+    let back = std::fs::read(c.join("l7r-lane/lane.jsonl")).unwrap();
+    assert!(back.starts_with(&lane_before));
+    let text = String::from_utf8(back).unwrap();
+    let carried = text.contains(rows) && text.contains("\"verb\":\"move\"");
+    assert!(carried, "{text}");
+    let last: serde_json::Value = serde_json::from_str(text.lines().last().unwrap()).unwrap();
+    assert_eq!(
+        (last["verb"].as_str(), last["step"].as_str()),
+        (Some("restore"), Some("cutover"))
+    );
+    assert_eq!(read(&c.join("l7r-lane/attempts/lane-2-1.log")), "green\n");
+    assert!(lane_hold::read(&c).is_some());
+    assert!(!c.join("l7r-lane.moved-463").exists() && !m.join("l7r-lane").exists());
+    // the state by its rules: merged rows split back, a moved-in entry back with the checkout's namesake, a dropped one dropped
+    assert_eq!(read(&m.join("l7r-events/e.jsonl")), "{\"m\":1}\n");
+    assert_eq!(
+        read(&c.join("l7r-events/e.jsonl")),
+        "{\"c\":1}\n{\"c\":2}\n{\"n\":1}\n"
+    );
+    assert_eq!(read(&c.join("l7r-events/samples/s.jsonl")), "{\"s\":1}\n");
+    assert!(!m.join("l7r-events/samples/s.jsonl").exists());
+    assert_eq!(read(&m.join("tool-usage.jsonl")), "{\"m\":1}\n");
+    assert_eq!(
+        read(&c.join("tool-usage.jsonl")),
+        "{\"c\":1}\n{\"own\":1}\n"
+    );
+    assert_eq!(read(&c.join("arbiter-owed.json")), "{\"new\":true}\n");
+    assert_eq!(read(&m.join("arbiter-owed.json")), "{\"mirror\":true}\n");
+    assert!(
+        !m.join("arbiter-owed.json.pre-463").exists() && !read_only(&c.join("arbiter-owed.json"))
+    );
+    assert!(!c.join("glyph-clock.json").exists() && !m.join("glyph-clock.json").exists());
+    assert_eq!(
+        std::fs::read_link(c.join("tooling-state.git/LINK")).unwrap(),
+        Path::new("HEAD")
+    );
+    assert_eq!(read(&c.join("claims-searched.json")), "{\"k\":1}\n");
+    assert!(!m
+        .join("worktrees/coordinator/claims-searched.json")
+        .exists());
+    assert_eq!(read(&c.join("layout-pause")), "2026-11-26T10:00:00Z\n");
+    // the registry, the marker, the pages ref; the runners
+    assert!(builder_pool::read_all(&m)
+        .iter()
+        .all(builder_pool::Tree::free));
+    assert_eq!(Layout::of(&root).unwrap().shape(), Shape::Clone);
+    assert!(!c.join(PARKED_PENDING).exists());
+    assert!(git_fails(
+        &root,
+        &["rev-parse", "--verify", "-q", PAGES_REF]
+    ));
+    assert_eq!(
+        read(&dir.join("lane-start.txt")).trim(),
+        format!("lane start in {}", clone.canonicalize().unwrap().display())
+    );
+    // and the cutover can run again
+    let again = layout(&clone, &dir, "check", "cutover");
+    assert_eq!(again.code, 0, "{}{}", again.stdout, again.stderr);
+}
+
+fn git_fails(dir: &Path, args: &[&str]) -> bool {
+    !std::process::Command::new("git")
+        .arg("-C")
+        .arg(dir)
+        .args(args)
+        .output()
+        .unwrap()
+        .status
+        .success()
+}
+
+#[test]
+fn every_ground_mirrored_from_d7_not_standing_is_named_and_nothing_is_written() {
+    let (dir, root) = world("restore-grounds");
+    let clone = today(&root, &dir);
+    let before = files(&dir);
+    let none = restore(&clone, &env(&dir));
+    assert_eq!(none.code, 2, "{}{}", none.stdout, none.stderr);
+    has(
+        &none.stderr,
+        &[
+            "waits on 1 ground",
+            "the cutover has not run",
+            "nothing to restore",
+        ],
+    );
+    assert_eq!(files(&dir), before);
+    state(&root, &clone);
+    let r = layout(&clone, &dir, "move", "cutover");
+    assert_eq!(r.code, 0, "{}{}", r.stdout, r.stderr);
+    let m = root.join(".git");
+    // the hold lifted, a batch open, the tier's runner alive, a new tree held, a ref the checkout moved that is no fast-forward
+    lane_hold::remove(&m).unwrap();
+    let log = m.join("l7r-lane/lane.jsonl");
+    std::fs::write(
+        &log,
+        format!(
+            "{}{{\"event\":\"batch\",\"batch\":\"lane-2\",\"changes\":[\"def\"]}}\n",
+            read(&log)
+        ),
+    )
+    .unwrap();
+    let tier = l7r_shared::tool::flock_within(&m.join("l7r-lane/check.lock"), 1.0)
+        .unwrap()
+        .unwrap();
+    let mut pool = builder_pool::read_all(&m);
+    let b1 = pool.iter_mut().find(|t| t.tree.ends_with("b1")).unwrap();
+    b1.feature = "9001".to_owned();
+    b1.tasks = vec!["T05".to_owned()];
+    builder_pool::write(&m, &pool).unwrap();
+    git(&root, &["update-ref", "refs/heads/develop", "main"]);
+    let before = files(&dir);
+    let r = restore(&clone, &env(&dir));
+    assert_eq!(r.code, 2, "{}{}", r.stdout, r.stderr);
+    has(&r.stderr, &["layout-restore: refused - nothing written: step cutover's restore (463 step 8's rollback) waits on 5 grounds", "  - the lane is not held - make lane-hold", "the lane's batch lane-2 (carrying) is open", "the correctness tier's runner holds its lock", "b1 is held (9001 T05) - make layout-pause", "refs/heads/develop is ", "no fast-forward of it"]);
+    assert!(r.stdout.is_empty(), "{}", r.stdout);
+    assert_eq!(files(&dir), before);
+    drop(tier);
+}
+
+#[test]
+fn a_restore_stopped_part_way_is_finished_by_a_second_run_from_the_clone() {
+    let (dir, root) = world("restore-stop");
+    let clone = cut(&root, &dir);
+    let c = clone.join(".git");
+    // a file where the merged entry's directory goes back: the restore stops there, the lane's log carried back already
+    put(&c, "l7r-events", "in the way\n");
+    let coordinator = root.join(".worktrees/coordinator");
+    let first = restore(&coordinator, &env(&dir));
+    assert_eq!(first.code, 1, "{}{}", first.stdout, first.stderr);
+    has(
+        &first.stderr,
+        &[
+            "layout-restore: STOPPED - ",
+            "l7r-events",
+            "run make layout-restore STEP=cutover again",
+        ],
+    );
+    has(
+        &first.stdout,
+        &[
+            "no ref the checkout moved since the cutover",
+            "l7r-lane carried back from",
+        ],
+    );
+    assert!(c.join("l7r-lane/lane.jsonl").exists());
+    assert_eq!(Layout::of(&root).unwrap().shape(), Shape::Layout);
+    let stop: serde_json::Value =
+        serde_json::from_str(read(&c.join("l7r-lane/lane.jsonl")).lines().last().unwrap()).unwrap();
+    let named = stop["failed"].as_str().unwrap().contains("l7r-events");
+    assert!(named, "{stop}");
+    // from the coordinator's tree the clone is no longer named on the checkout's log: refused, naming the clone
+    let there = restore(&coordinator, &env(&dir));
+    assert_eq!(there.code, 2);
+    has(
+        &there.stderr,
+        &["names no cutover's clone - run it from the session clone"],
+    );
+    std::fs::remove_file(c.join("l7r-events")).unwrap();
+    let e = gate(&dir, 3);
+    let again = restore(&clone, &e);
+    assert_eq!(again.code, 1, "{}{}", again.stdout, again.stderr);
+    has(
+        &again.stderr,
+        &[
+            "lane start in ",
+            "failed: runner started - make lane-start there",
+        ],
+    );
+    assert_eq!(Layout::of(&root).unwrap().shape(), Shape::Clone);
+    assert_eq!(
+        read(&c.join("l7r-events/e.jsonl")),
+        "{\"c\":1}\n{\"c\":2}\n"
+    );
+    // with no gate binary known, the runners are said not restarted
+    let (dir2, root2) = world("restore-nobin");
+    let clone2 = cut(&root2, &dir2);
+    let r = restore(&clone2, &env(&dir2));
+    assert_eq!(r.code, 0, "{}{}", r.stdout, r.stderr);
+    has(
+        &r.stdout,
+        &["the runners NOT restarted: the gate binary is not known - make lane-start in"],
+    );
+}
+
+#[test]
+fn a_merged_file_split_where_the_clone_s_rows_stand_and_left_whole_where_they_cannot_be_told() {
+    assert_eq!(split(b"a\nb\nc\n", b"b\n"), Some(2));
+    assert_eq!(split(b"ab\nb\n", b"b\n"), Some(3));
+    assert_eq!(split(b"a\n", b""), None);
+    assert_eq!(split(b"a\n", b"abc\n"), None);
+    assert_eq!(split(b"a\n", b"z\n"), None);
+    assert_eq!(joined(b"a".to_vec(), b"b\n"), b"a\nb\n");
+    assert_eq!(joined(Vec::new(), b"b\n"), b"b\n");
+    assert_eq!(joined(b"a".to_vec(), b""), b"a");
+    let t = l7r_shared::tempdir::TempDir::new("restore-split");
+    let (o, d, live) = (t.path().join("o"), t.path().join("d"), t.path().join("t"));
+    std::fs::write(&o, "c\n").unwrap();
+    std::fs::write(&d, "m\nx\n").unwrap();
+    let mut n = Count::default();
+    file_back(&o, &d, &live, super::Rule::Merge, &mut n).unwrap();
+    assert_eq!(
+        (read(&live), read(&d)),
+        ("c\n".to_owned(), "m\nx\n".to_owned())
+    );
+    assert_eq!(n.left, vec![d.clone()]);
+    // a merged file the checkout lost: the clone's rows alone
+    std::fs::write(&o, "c\n").unwrap();
+    std::fs::remove_file(&d).unwrap();
+    std::fs::remove_file(&live).unwrap();
+    file_back(&o, &d, &live, super::Rule::Merge, &mut n).unwrap();
+    assert_eq!(read(&live), "c\n");
+    // a moved-in file rewritten since: the checkout's newer copy, counted replaced
+    std::fs::write(&o, "old\n").unwrap();
+    std::fs::write(&d, "new\n").unwrap();
+    std::fs::remove_file(&live).unwrap();
+    file_back(&o, &d, &live, super::Rule::MoveIn, &mut n).unwrap();
+    assert_eq!(
+        (read(&live), n.replaced, d.exists(), o.exists()),
+        ("new\n".to_owned(), 1, false, false)
+    );
+}

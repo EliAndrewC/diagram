@@ -537,16 +537,14 @@ pub(crate) fn check(p: &Pool, word: &str, env: &Env) -> Reply {
 }
 
 /// `layout <verb> ...` (the module's doc): `check`; the move and its restore for `trees` (463 T116, `trees.rs`); the move for
-/// `cutover` (463 T118, `cutover.rs`), whose restore is T119's.
+/// `cutover` (463 T118, `cutover.rs`) and its restore (463 T119, `cutover/restore.rs`).
 pub(crate) fn run(p: &Pool, args: &[String], env: &Env) -> Reply {
     let arg = |i: usize| args.get(i).map_or("", String::as_str);
     match arg(0) {
         "check" => check(p, arg(1), env),
         "move" if Step::of(arg(1)) == Ok(Step::Cutover) => cutover::r#move(p, env),
         "move" => trees::r#move(p, arg(1), env),
-        "restore" if Step::of(arg(1)) == Ok(Step::Cutover) => refused(
-            "builder-tree: refused - layout-restore STEP=cutover is not built yet: 463 T119 adds the cutover's restore (step 8's rollback)\n".to_owned(),
-        ),
+        "restore" if Step::of(arg(1)) == Ok(Step::Cutover) => cutover::restore::restore(p, env),
         "restore" => trees::restore(p, arg(1), env),
         _ => refused(USAGE.to_owned()),
     }
