@@ -33,7 +33,7 @@ fn is(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
-/// The tree a ruling is recorded in (468 T50): the coordinator's, as the layout resolver names it (today the clone, which holds the
+/// The coordinator's tree, where every ruling but a plan review's is recorded ([`home_of`], 468 T59) (468 T50): as the layout resolver names it (today the clone, which holds the
 /// common directory), whatever tree the ask or the ruling ran in. WHY: the lane asks in its own tree (`make arbiter-ask` in the
 /// lane's check tree) and the bundle sent the arbiter there, so `ask:lane-463-T069`'s ruling went into that tree's untracked
 /// `specs/463-*/arbiter.jsonl`, wiped at its next reset, while the lane's repair step reads the coordinator's alone
@@ -44,9 +44,27 @@ pub(super) fn home_root(root: &Path) -> PathBuf {
     core::home_root(root)
 }
 
-/// `d`, a feature directory under `root`, moved to the same directory of the home tree ([`home_root`]) where that tree has it.
-pub(super) fn at_home(root: &Path, d: PathBuf) -> PathBuf {
-    let home = home_root(root);
+/// Whether a ruling on `trigger` is a plan review's verdict - a plan round's cap, or an ask with `REVIEW=plan` (`review`, the ask's
+/// own or its owed row's) - whose accept writes the plan's verdict (`plan-review.json`).
+fn plan_review(trigger: &str, review: &str) -> bool {
+    trigger.starts_with(PLAN_ROUND) || (trigger.starts_with("ask:") && review == "plan")
+}
+
+/// The tree a ruling on `trigger` is recorded in (468 T59): a plan review's in the tree that asked it, every other in the
+/// coordinator's ([`home_root`]). WHY: a plan review judges the plan section of the tree it was asked in, and its accept is the
+/// verdict that tree's commit carries to the tick - at review-tier `builder` a builder asks its own (`make arbiter-ask REVIEW=plan`,
+/// a plan round's cap), and T50's coordinator-wide home wrote that accept into the coordinator's plan instead. The lane asks no
+/// plan review, so its rulings stay the coordinator's.
+pub(super) fn home_of(root: &Path, trigger: &str, review: &str) -> PathBuf {
+    if plan_review(trigger, review) {
+        root.to_path_buf()
+    } else {
+        home_root(root)
+    }
+}
+
+/// `d`, a feature directory under `root`, moved to the same directory of `home` (a [`home_of`]) where that tree has it.
+pub(super) fn at_home(root: &Path, home: &Path, d: PathBuf) -> PathBuf {
     d.strip_prefix(root)
         .ok()
         .map(|rel| home.join(rel))
@@ -54,12 +72,12 @@ pub(super) fn at_home(root: &Path, d: PathBuf) -> PathBuf {
         .unwrap_or(d)
 }
 
-/// The feature directory `name` under `specs` of the home tree, else of `root`, where `name` is one's directory name and it is there.
-fn feature(root: &Path, name: &str) -> Option<PathBuf> {
+/// The feature directory `name` under `specs` of `home`, else of `root`, where `name` is one's directory name and it is there.
+fn feature(root: &Path, home: &Path, name: &str) -> Option<PathBuf> {
     if !is(&FEATURE_NAME, name) {
         return None;
     }
-    [home_root(root), root.to_path_buf()]
+    [home.to_path_buf(), root.to_path_buf()]
         .into_iter()
         .map(|r| r.join("specs").join(name))
         .find(|d| d.is_dir())
@@ -78,10 +96,11 @@ pub(super) fn name_of(d: &Path) -> String {
 ///
 /// The trigger names a feature or a task that does not resolve.
 pub(super) fn named(root: &Rooted, trigger: &str, review: &str) -> Result<Option<PathBuf>, String> {
+    let home = home_of(root, trigger, review);
     if let Some(rest) = trigger.strip_prefix(PLAN_ROUND) {
         let unit = rest.rsplit_once('@').map_or(rest, |(u, _)| u);
         let (name, task) = unit.split_once('#').unwrap_or((unit, ""));
-        let d = feature(root, name)
+        let d = feature(root, &home, name)
             .ok_or_else(|| format!("{trigger} names no feature: {PLAN_FORM}"))?;
         if !is(&TASK_FORM, task) || !crate::plan::feature_task(&d, task) {
             return Err(format!("{trigger} names no task of {name}: {PLAN_FORM}"));
@@ -90,7 +109,7 @@ pub(super) fn named(root: &Rooted, trigger: &str, review: &str) -> Result<Option
     }
     if let Some(rest) = trigger.strip_prefix(SPEC_ROUND) {
         let name = rest.split(['#', '@']).next().unwrap_or("");
-        return feature(root, name)
+        return feature(root, &home, name)
             .map(Some)
             .ok_or_else(|| format!("{trigger} names no feature: {SPEC_FORM}"));
     }
@@ -100,7 +119,7 @@ pub(super) fn named(root: &Rooted, trigger: &str, review: &str) -> Result<Option
     let d = match core::ask_number(trigger) {
         Some(n) => {
             let prefix = format!("{n}-");
-            let mut dirs = core::spec_dirs(&home_root(root), &prefix);
+            let mut dirs = core::spec_dirs(&home, &prefix);
             if dirs.is_empty() {
                 dirs = core::spec_dirs(root, &prefix);
             }
@@ -115,20 +134,19 @@ pub(super) fn named(root: &Rooted, trigger: &str, review: &str) -> Result<Option
         None => None,
     };
     if review == "plan" {
-        let home = d
-            .clone()
-            .or_else(|| core::feature_dir_in(root, "", root.reader()).map(|a| at_home(root, a)));
+        let fd = d.clone().or_else(|| {
+            core::feature_dir_in(root, "", root.reader()).map(|a| at_home(root, &home, a))
+        });
         // read as the accept reads them, in either case ("t377" is T377)
         let stray: Vec<String> = crate::plan::task_ids(subject)
             .into_iter()
             .filter(|t| {
-                !home
-                    .as_deref()
+                !fd.as_deref()
                     .is_some_and(|h| crate::plan::feature_task(h, t))
             })
             .collect();
         if !stray.is_empty() {
-            let of = home
+            let of = fd
                 .as_deref()
                 .map_or_else(|| "no feature".to_owned(), name_of);
             return Err(format!("{trigger} names {}, no task of {of}: an ask with REVIEW=plan names only its feature's tasks, whose plan blocks its accept clears - {ASK_FORM}", stray.join(", ")));
@@ -149,7 +167,9 @@ pub(super) fn resolve(root: &Rooted, trigger: &str) -> Result<PathBuf, String> {
         .cloned()
         .unwrap_or(Value::Null);
     let field = |k: &str| row.get(k).and_then(Value::as_str).unwrap_or("").to_owned();
-    if let Some(d) = named(root, trigger, &field("review"))? {
+    let review = field("review");
+    let home = home_of(root, trigger, &review);
+    if let Some(d) = named(root, trigger, &review)? {
         return Ok(d);
     }
     // the feature its owed row says it was owed in, else the landing a red gate's row names (`home`, 461 T84: `feature` there would
@@ -158,7 +178,7 @@ pub(super) fn resolve(root: &Rooted, trigger: &str) -> Result<PathBuf, String> {
         if owed_in.contains('/') {
             continue;
         }
-        let found = [home_root(root), root.to_path_buf()]
+        let found = [home.clone(), root.to_path_buf()]
             .into_iter()
             .map(|r| r.join("specs").join(&owed_in))
             .find(|d| !owed_in.is_empty() && d.is_dir());
@@ -167,7 +187,7 @@ pub(super) fn resolve(root: &Rooted, trigger: &str) -> Result<PathBuf, String> {
         }
     }
     // the active feature, as the tree it ran in names it, in the home tree where that tree has it
-    core::feature_dir_in(root, trigger, root.reader()).map(|d| at_home(root, d)).ok_or_else(|| {
+    core::feature_dir_in(root, trigger, root.reader()).map(|d| at_home(root, &home, d)).ok_or_else(|| {
         format!("no active feature (.specify/feature.json), and neither {trigger} nor its owed row names one, to record the ruling in")
     })
 }

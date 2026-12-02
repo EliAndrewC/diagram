@@ -465,10 +465,15 @@ pub fn bundle(
     let mut parts = vec![
         format!("# Round arbiter bundle (feature 375, FR-011)\n\ntrigger: {trigger}\n"),
         format!("Kind: {kind}. Fired: {fired}.\n"),
-        // the coordinator's tree, where the ruling is recorded whatever tree asked (468 T50: the lane's check tree was named here)
+        // the tree the ruling is recorded in: the coordinator's whatever tree asked (468 T50: the lane's check tree was named here),
+        // but a plan review's the tree that asked it (468 T59)
         format!(
             "Clone root (for `make arbiter-ruled`): {}\n",
-            shown(&super::home::home_root(root))
+            shown(&super::home::home_of(
+                root,
+                trigger,
+                &field(&owed, "review", "")
+            ))
         ),
     ];
     let (check, subject, mut files, unit) = target(root, trigger, &owed);
@@ -633,7 +638,8 @@ fn batch(
     let aside = core::aside_in(root, root.reader());
     let mut parts = vec![
         format!("# Round arbiter BATCH bundle (feature 375, FR-017)\n\n{} round triggers reached the cap together. Read each unit's own bundle below; they are likely related (one round of the same checks on related pop-ups or pages).\n", triggers.len()),
-        // the coordinator's tree, where the ruling is recorded whatever tree asked (468 T50: the lane's check tree was named here)
+        // the coordinator's tree, where the ruling is recorded whatever tree asked (468 T50: the lane's check tree was named here);
+        // a batch holds no spec-fidelity round (`batch_triggers_in`), so never a plan review's (468 T59)
         format!(
             "Clone root (for `make arbiter-ruled`): {}\n",
             shown(&super::home::home_root(root))

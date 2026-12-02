@@ -156,7 +156,8 @@ pub(super) fn ask_cli(root: &Rooted, args: &[String]) -> Reply {
         Err(why) => return fail(format!("arbiter-ask: refused - {why}\n"), 2),
     };
     let Some(d) = named.or_else(|| {
-        core::feature_dir_in(root, &trigger, root.reader()).map(|d| home::at_home(root, d))
+        let home = home::home_of(root, &trigger, review);
+        core::feature_dir_in(root, &trigger, root.reader()).map(|d| home::at_home(root, &home, d))
     }) else {
         return fail(format!("arbiter-ask: refused - no feature to file {trigger} under: none is active (.specify/feature.json) and its SUBJECT names none (`<NNN>-...`)\n"), 2);
     };

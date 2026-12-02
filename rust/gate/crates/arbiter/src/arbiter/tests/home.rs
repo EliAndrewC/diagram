@@ -658,3 +658,106 @@ fn a_record_round_is_ruled_in_its_unit_s_home_feature_and_read_there_from_the_tr
         1
     );
 }
+
+/// RED FIRST (468 T59): after T50 every ruling was recorded in the coordinator's tree, so at review-tier `builder` a builder's own
+/// plan review - `make arbiter-ask REVIEW=plan` or a plan round's cap, asked in its pool tree - had its accept written into the
+/// coordinator's `plan-review.json` and `arbiter.jsonl`, never the tree whose plan section it judged and whose commit carries the
+/// verdict to the tick. A plan review's ruling stays in the asking tree; every other ask still goes to the coordinator's.
+#[test]
+fn a_plan_review_s_ruling_stays_in_the_tree_that_asked_it() {
+    let (_held, clone, check) = clone_and_check("t59-plan");
+    for tree in [&clone, &check] {
+        let d = tree.join("specs/463-layout");
+        tasks(&d, "- [ ] T05 the bath\n- [ ] T06 the well\n");
+        std::fs::write(d.join("plan.md"), PLAN).unwrap();
+        std::fs::write(tree.join(".fake-answer"), "ok").unwrap();
+    }
+    let accept = rule_file(&check, "a.json", &accept());
+    // an ask with REVIEW=plan, asked, bundled and ruled in the builder's tree
+    let r = run(
+        &check,
+        &[
+            "ask",
+            "463-T05-third-plan-round",
+            "is the plan section right now",
+            "plan",
+        ],
+    );
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let trigger = "ask:463-T05-third-plan-round";
+    let out = check.join("bundle-plan");
+    let b = run(
+        &check,
+        &[
+            "bundle",
+            trigger,
+            "--root",
+            &check.to_string_lossy(),
+            "--out",
+            &out.to_string_lossy(),
+        ],
+    );
+    assert_eq!(b.code, 0, "{}", b.stderr);
+    let manifest = std::fs::read_to_string(out.join("MANIFEST.md")).unwrap();
+    assert!(
+        manifest.contains(&format!(
+            "Clone root (for `make arbiter-ruled`): {}",
+            check.display()
+        )),
+        "{manifest}"
+    );
+    // a plan round's cap, owed in the builder's tree
+    let round = "round:spec-fidelity|plan:463-layout#T06@3";
+    let mut owed = owed_at(&clone.join(".git"));
+    owed[round] = json!({"kind": "round", "unit": "spec-fidelity|plan:463-layout#T06", "feature": "463-layout", "t": 1});
+    owe(&clone, &owed);
+    for t in [trigger, round] {
+        let said = run(&check, &["ruled", t, &accept, "--as", "round-arbiter"]);
+        assert_eq!(said.code, 0, "{t}: {}", said.stderr);
+        assert!(
+            said.stdout.contains("recorded CLEAR"),
+            "{t}: {}",
+            said.stdout
+        );
+        assert!(
+            l7r_shared::checks::arbiter::rulings_of(&check.join("specs/463-layout"))
+                .contains_key(t),
+            "{t}: ruled in the builder's tree"
+        );
+    }
+    let review: Value = serde_json::from_str(
+        &std::fs::read_to_string(check.join("specs/463-layout/plan-review.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(review["tasks"]["T05"]["declared"], "round-arbiter");
+    // T06 has no section of its own in PLAN, so the round's accept is the whole plan's
+    assert_eq!(
+        review["blocks"]["## Shared"]["declared"], "round-arbiter",
+        "{review}"
+    );
+    assert!(!clone.join("specs/463-layout/arbiter.jsonl").exists());
+    assert!(!clone.join("specs/463-layout/plan-review.json").exists());
+    // the same tree's ask with no REVIEW=plan is still the coordinator's (468 T50)
+    let r = run(
+        &check,
+        &[
+            "ask",
+            "lane-463-T05",
+            "is the ejected change worth another attempt",
+        ],
+    );
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    record_ruling(
+        &own(&check),
+        "ask:lane-463-T05",
+        &json!({"ruling": "continue", "why": "w", "what": "file the repair"}),
+        "round-arbiter",
+        None,
+        false,
+    )
+    .unwrap();
+    assert!(
+        l7r_shared::checks::arbiter::rulings_of(&clone.join("specs/463-layout"))
+            .contains_key("ask:lane-463-T05")
+    );
+}
