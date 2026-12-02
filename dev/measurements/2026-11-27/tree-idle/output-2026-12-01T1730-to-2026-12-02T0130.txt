@@ -1,0 +1,37 @@
+builders mapped to a tree: 1013
+diagram-backlog-b1 busy 377 min of 480
+diagram-backlog-b2 busy 350 min of 480
+diagram-backlog-b3 busy 129 min of 480
+diagram-backlog-t269 busy 412 min of 480
+diagram-backlog-t270 busy 431 min of 480
+diagram-backlog-t271 busy 421 min of 480
+  00:12 t271 idle   4.2  {'session stopped, its turn ended': 0.7, 'session in its own turn': 3.6}
+  00:23 g-b2 idle   4.3  {'session stopped, its turn ended': 0.2, 'session in its own turn': 4.2}
+  00:37 t271 idle   7.3  {'session in its own turn': 6.7, 'session stopped, its turn ended': 0.7}
+  00:44 g-b1 idle   9.9  {'session stopped, its turn ended': 7.3, 'session in its own turn': 2.6}
+  01:00 g-b1 idle   3.5  {'session in its own turn': 3.5}
+  01:00 g-b2 idle   3.8  {'session in its own turn': 3.8}
+  18:43 t269 idle   3.7  {'session in its own turn': 3.7}
+  18:43 t270 idle   3.9  {'session in its own turn': 3.9}
+  18:45 t271 idle   5.8  {'session in its own turn': 3.2, 'session stopped, its turn ended': 2.7}
+  18:51 g-b2 idle  14.2  {'session stopped, its turn ended': 8.2, 'session in its own turn': 6.1}
+  18:59 g-b1 idle   4.8  {'session in its own turn': 4.8}
+  19:04 g-b3 idle  64.4  {'session in its own turn': 19.2, 'session stopped, its turn ended': 45.2}
+  19:16 g-b2 idle  16.9  {'session in its own turn': 10.4, 'session stopped, its turn ended': 6.5}
+  19:28 t270 idle   4.2  {'session in its own turn': 4.2}
+  20:17 t270 idle   9.9  {'session stopped, its turn ended': 8.7, 'session in its own turn': 1.2}
+  20:23 g-b3 idle 281.3  {'session stopped, its turn ended': 180.8, 'session in its own turn': 100.5}
+  20:27 t269 idle   3.2  {'session stopped, its turn ended': 1.5, 'session in its own turn': 1.7}
+  20:29 g-b2 idle  59.7  {'session stopped, its turn ended': 46.2, 'session in its own turn': 13.5}
+  20:34 t269 idle   9.0  {'session stopped, its turn ended': 6.2, 'session in its own turn': 2.9}
+  20:35 g-b1 idle  41.9  {'session stopped, its turn ended': 34.2, 'session in its own turn': 7.7}
+  21:40 t271 idle  12.6  {'session in its own turn': 2.6, 'session stopped, its turn ended': 10.0}
+  21:52 t269 idle  29.6  {'session in its own turn': 4.9, 'session stopped, its turn ended': 24.7}
+  21:56 g-b1 idle   9.1  {'session stopped, its turn ended': 6.5, 'session in its own turn': 2.6}
+  21:58 t271 idle   7.6  {'session stopped, its turn ended': 5.3, 'session in its own turn': 2.3}
+  22:36 g-b1 idle  26.8  {'session stopped, its turn ended': 18.5, 'session in its own turn': 8.3}
+  23:00 g-b2 idle  11.2  {'session stopped, its turn ended': 2.5, 'session in its own turn': 8.7}
+  23:06 t269 idle   5.1  {'session stopped, its turn ended': 0.2, 'session in its own turn': 5.0}
+  23:57 t270 idle  14.1  {'session in its own turn': 13.2, 'session stopped, its turn ended': 0.8}
+tree-idle minutes by what the session was doing: {'session in its own turn': 331, 'session stopped, its turn ended': 430} total 761
+landing runs total min 0, count 0

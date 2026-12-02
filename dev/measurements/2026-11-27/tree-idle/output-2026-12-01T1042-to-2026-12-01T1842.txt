@@ -1,0 +1,43 @@
+builders mapped to a tree: 1013
+diagram-backlog-b1 busy 311 min of 480
+diagram-backlog-b2 busy 247 min of 480
+diagram-backlog-b3 busy 186 min of 480
+diagram-backlog-t269 busy 386 min of 480
+diagram-backlog-t270 busy 295 min of 480
+diagram-backlog-t271 busy 224 min of 480
+  10:42 g-b2 idle  14.4  {'session in its own turn': 5.4, 'session stopped, its turn ended': 8.0, 'a landing running': 1.0}
+  10:42 g-b3 idle 273.5  {'session in its own turn': 61.0, 'session stopped, its turn ended': 198.8, 'a landing running': 13.7}
+  10:42 t271 idle 232.7  {'session in its own turn': 45.4, 'session stopped, its turn ended': 175.7, 'a landing running': 11.7}
+  10:45 t270 idle  10.7  {'session in its own turn': 4.5, 'session stopped, its turn ended': 5.2, 'a landing running': 1.0}
+  10:50 g-b1 idle   6.2  {'session stopped, its turn ended': 1.2, 'a landing running': 1.0, 'session in its own turn': 4.1}
+  10:59 t269 idle  17.9  {'session stopped, its turn ended': 15.3, 'session in its own turn': 2.0, 'a landing running': 0.5}
+  11:00 g-b2 idle 135.2  {'session stopped, its turn ended': 114.3, 'session in its own turn': 13.6, 'a landing running': 7.3}
+  11:05 g-b1 idle  76.2  {'session in its own turn': 10.2, 'session stopped, its turn ended': 58.7, 'a landing running': 7.3}
+  11:10 t270 idle  55.4  {'session stopped, its turn ended': 40.7, 'session in its own turn': 7.9, 'a landing running': 6.8}
+  11:22 t269 idle  11.6  {'session in its own turn': 1.4, 'session stopped, its turn ended': 8.8, 'a landing running': 1.3}
+  11:36 t269 idle  11.0  {'session stopped, its turn ended': 7.8, 'session in its own turn': 1.1, 'a landing running': 2.0}
+  12:07 t270 idle  12.8  {'session stopped, its turn ended': 11.8, 'session in its own turn': 0.3, 'a landing running': 0.7}
+  12:23 t270 idle  52.6  {'session in its own turn': 2.1, 'session stopped, its turn ended': 50.5}
+  12:59 g-b1 idle  16.2  {'session stopped, its turn ended': 15.5, 'session in its own turn': 0.7}
+  13:10 t269 idle   5.8  {'session stopped, its turn ended': 5.0, 'session in its own turn': 0.8}
+  13:40 t269 idle   7.2  {'session in its own turn': 2.3, 'session stopped, its turn ended': 4.8}
+  13:41 t270 idle   6.3  {'session in its own turn': 1.4, 'session stopped, its turn ended': 4.8}
+  13:43 g-b2 idle   4.6  {'session stopped, its turn ended': 2.8, 'session in its own turn': 1.7}
+  13:48 g-b1 idle  41.9  {'session stopped, its turn ended': 28.7, 'session in its own turn': 11.0, 'a landing running': 2.2}
+  13:50 g-b2 idle  40.4  {'session stopped, its turn ended': 27.5, 'session in its own turn': 10.6, 'a landing running': 2.3}
+  13:57 t270 idle  12.0  {'session stopped, its turn ended': 6.5, 'a landing running': 1.8, 'session in its own turn': 3.6}
+  13:58 t269 idle  10.7  {'a landing running': 1.7, 'session stopped, its turn ended': 6.2, 'session in its own turn': 2.9}
+  14:13 t270 idle  17.2  {'session stopped, its turn ended': 13.2, 'session in its own turn': 3.7, 'a landing running': 0.3}
+  14:16 t269 idle  14.2  {'session stopped, its turn ended': 10.5, 'session in its own turn': 3.4, 'a landing running': 0.3}
+  14:35 g-b1 idle   3.9  {'session stopped, its turn ended': 2.8, 'session in its own turn': 1.0}
+  15:00 g-b1 idle   7.7  {'session in its own turn': 4.2, 'session stopped, its turn ended': 3.5}
+  15:04 g-b2 idle   6.6  {'session stopped, its turn ended': 2.7, 'session in its own turn': 4.0}
+  15:26 g-b2 idle   9.0  {'session stopped, its turn ended': 2.3, 'session in its own turn': 6.7}
+  15:28 t271 idle   3.9  {'session in its own turn': 3.3, 'session stopped, its turn ended': 0.7}
+  15:29 g-b1 idle   4.6  {'session stopped, its turn ended': 2.0, 'session in its own turn': 2.6}
+  15:32 g-b3 idle   3.3  {'session in its own turn': 1.6, 'session stopped, its turn ended': 1.7}
+  15:42 t271 idle   8.3  {'session stopped, its turn ended': 4.3, 'session in its own turn': 3.5, 'a landing running': 0.4}
+  15:46 t270 idle   3.3  {'session stopped, its turn ended': 0.2, 'session in its own turn': 2.7, 'a landing running': 0.4}
+  17:05 g-b3 idle   9.8  {'session in its own turn': 4.1, 'session stopped, its turn ended': 5.7}
+tree-idle minutes by what the session was doing: {'session in its own turn': 306, 'session stopped, its turn ended': 861, 'a landing running': 64} total 1231
+landing runs total min 16, count 12

@@ -1,0 +1,29 @@
+# The task time breakdown, 2026-12-01T17:30:00Z to 2026-12-02T01:30:00Z UTC (43 tasks landed)
+
+minutes 5601.8 (machine, overlapping), blocking 2658.2 (by task and dependency: each task's own turns and what its next step waited on, summed over tasks, so it passes the clock where tasks ran side by side, in one session or across clones; the landed tasks' 0.0)
+
+Waiting on the GM: 0.6 min blocking, 0.0% of the window's blocking. It is left out of every other percentage: the GM's rows are percentages of the whole (the task's, the window's), every other row's - minutes and blocking, of the task and of the window - of its own side's working time, the GM's less (451 T510: the two sides' denominators are apart): the tasks' side 4167.9 min, 2657.4 min blocking (0.0 of it a task waiting on a landing), the landings' side (every batch landing and every carry) 1433.9 min, 0.2 min blocking.
+
+Waited on, blocking no task (a page session or research pass whose brief names none, work whose clue is `Blocks: none`): -0.0 min.
+
+Working at once (main sessions in their own turns and runs, agents, page sessions), minutes of the window: none 0.0, one 0.0, two 0.0, three or more 480.0.
+## The window: the landings' side (the second tier)
+
+| category | minutes | % of the landings' | blocking | % of the landings' |
+|---|---|---|---|---|
+| tests | 480.0 | 33.5% | 0.0 | 0.0% |
+| the correctness tier (make=check-tier) | 473.8 | 33.0% | 0.0 | 0.0% |
+| shell reads and file edits | 461.8 | 32.2% | 0.0 | 0.0% |
+| waiting on a build slot | 17.5 | 1.2% | 0.0 | 0.0% |
+| compile | 0.6 | 0.0% | 0.0 | 0.0% |
+| carry into the clone | 0.2 | 0.0% | 0.2 | 100.0% |
+| the landings' side, working | 1433.9 | 100.0% | 0.2 | 100.0% |
+
+(every batch landing's time, booked to no task - its section is below - and every carry into the clone; its blocking is the session's clock, never a task's but where the line above counts one)
+A task waited on a landing (cross-blocking): 0.0 min, in the tasks' side's blocking. Counted once a second, the larger of its two sources there: a free pool tree not handed out while a landing ran: 0.0 min (a tree free from a release to its next handout or the window's end, during a landing's span - its `land` end line's start to its end - while fewer than the builder places were held - 2 for 431.4 min, 6 for 12.6 min, 5 for 19.6 min, 3 for 16.4 min - each second the count the pool's latest handout line names, before any names one `L7R_BUILDERS` or the pool's settled count, 3, said unlogged; the pool's log `builder-pool.log` and the event log); a handout refused while its task's done commit was not carried: 0.0 min (1 refused) (a main session's failed `make builder-tree` or `make builder-brief` whose task has a `done` row in the pool's log and no carry since, to its next handout or carry). Not in the records: whether the queue held a READY entry while a tree stood free (its states are never logged, so the first source is an upper bound: a free tree is taken to have had work waiting); a refusal's reason (only the transcript's tool result says it); a builder's resume held by a gate; and a builder's wait on a build slot a gate held, booked on the tasks' side already as `waiting on a build slot`, so not counted again (451 T510).
+## The second tier: each batch landing, booked to no task
+
+| batch | landed | gate runs | re-runs | gate minutes | failures and their repair | minutes | blocking |
+|---|---|---|---|---|---|---|---|
+
+The second tier's blocking: 0.0 min, 0.0% of the landings' side's working blocking (the rest of that side is the carries, booked to the tasks they carried, whose own tables end there). Expected near zero - no new task waits on the gate: a gate waited on beside a task's own work blocks nothing, and this counts a repair (the session's turns from a task's carry to the landing, and what they waited on), a gate the session waited on alone, and a gate run in the foreground - only the session's own work: its time stopped waiting on the GM is the GM's row (451 T403). A rise is not by itself a task's wait: what a task waited on a landing is the tasks' side's cross-blocking row.

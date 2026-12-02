@@ -1,0 +1,40 @@
+# The task time breakdown, 2026-12-01T10:42:00Z to 2026-12-01T18:42:00Z UTC (91 tasks landed)
+
+minutes 4771.9 (machine, overlapping), blocking 2134.4 (by task and dependency: each task's own turns and what its next step waited on, summed over tasks, so it passes the clock where tasks ran side by side, in one session or across clones; the landed tasks' 1014.5)
+
+Waiting on the GM: 15.5 min blocking, 0.7% of the window's blocking. It is left out of every other percentage: the GM's rows are percentages of the whole (the task's, the window's), every other row's - minutes and blocking, of the task and of the window - of its own side's working time, the GM's less (451 T510: the two sides' denominators are apart): the tasks' side 3383.1 min, 2172.8 min blocking (55.4 of it a task waiting on a landing), the landings' side (every batch landing and every carry) 1386.7 min, 1.5 min blocking.
+
+Waited on, blocking no task (a page session or research pass whose brief names none, work whose clue is `Blocks: none`): 0.0 min - wait loops (held open, no work) 0.0.
+
+Working at once (main sessions in their own turns and runs, agents, page sessions), minutes of the window: none 0.0, one 8.0, two 58.2, three or more 413.8.
+## The window: the landings' side (the second tier)
+
+| category | minutes | % of the landings' | blocking | % of the landings' |
+|---|---|---|---|---|
+| tests | 527.0 | 38.0% | 0.0 | 0.3% |
+| shell reads and file edits | 506.0 | 36.5% | 0.0 | 1.6% |
+| the correctness tier (make=check-tier) | 252.2 | 18.2% | 0.0 | 0.0% |
+| the lane's batch runs (its tree's make=done and make=land lines) | 53.6 | 3.9% | 0.0 | 0.0% |
+| wait loops (held open, no work) | 17.2 | 1.2% | 0.0 | 0.0% |
+| builders: running a command (the model's turn) | 14.1 | 1.0% | 0.5 | 34.9% |
+| compile | 4.3 | 0.3% | 0.1 | 9.6% |
+| Makefile targets the guard's table does not book | 4.3 | 0.3% | 0.1 | 3.6% |
+| builders: writing code | 2.3 | 0.2% | 0.3 | 18.4% |
+A task waited on a landing (cross-blocking): 55.4 min, in the tasks' side's blocking. Counted once a second, the larger of its two sources there: a free pool tree not handed out while a landing ran: 55.4 min (a tree free from a release to its next handout or the window's end, during a landing's span - its `land` end line's start to its end - while fewer than the builder places were held - 6 for 251.8 min, 5 for 12.0 min, 4 for 6.4 min, 3 for 16.6 min, 2 for 193.2 min - each second the count the pool's latest handout line names, before any names one `L7R_BUILDERS` or the pool's settled count, 3, said unlogged; the pool's log `builder-pool.log` and the event log); a handout refused while its task's done commit was not carried: 0.0 min (1 refused) (a main session's failed `make builder-tree` or `make builder-brief` whose task has a `done` row in the pool's log and no carry since, to its next handout or carry). Not in the records: whether the queue held a READY entry while a tree stood free (its states are never logged, so the first source is an upper bound: a free tree is taken to have had work waiting); a refusal's reason (only the transcript's tool result says it); a builder's resume held by a gate; and a builder's wait on a build slot a gate held, booked on the tasks' side already as `waiting on a build slot`, so not counted again (451 T510).
+## The second tier: each batch landing, booked to no task
+
+| batch | landed | gate runs | re-runs | gate minutes | failures and their repair | minutes | blocking |
+|---|---|---|---|---|---|---|---|
+| 358-found-feature280-settlement-reviews-measured-fixed T05 | not landed | 2 | 1 | 0.0 | red at 10:51 after 0.6 min, re-run 0.2 min later; red at 10:51 after 0.2 min, not re-run | 0.8 | 0.0 |
+| 358-found-feature280-settlement-reviews-measured-fixed T03 462:T628 462:T629 | 11:31 | 2 | 1 | 0.2 | red at 11:17 after 0.4 min, re-run 13.5 min later | 12.0 | 0.0 |
+| 462-efficiency-backlog T627 358:T08 358:T15 | not landed | 1 | 0 | 0.0 | red at 11:45 after 0.7 min, not re-run | 14.2 | 0.3 |
+| 462-efficiency-backlog T627 | 12:02 | 2 | 1 | 2.0 | red at 11:47 after 1.1 min, re-run 12.8 min later | 4.5 | 0.0 |
+| 358-found-feature280-settlement-reviews-measured-fixed T08 T15 | 13:17 | 2 | 1 | 0.1 | red at 12:19 after 0.6 min, re-run 56.2 min later | 1.6 | 0.0 |
+| 462-efficiency-backlog T635 T638 T637 T636 T630 T607 T631 T641 | not landed | 1 | 0 | 0.0 | red at 13:58 after 0.8 min, not re-run | 11.9 | 1.1 |
+| 462-efficiency-backlog T635 T638 T636 T630 T607 T631 T641 | not landed | 1 | 0 | 0.0 | red at 13:59 after 0.5 min, not re-run | 2.4 | 0.0 |
+| 462-efficiency-backlog T637 T648 | not landed | 1 | 0 | 0.0 | red at 14:26 after 0.4 min, not re-run | 1.7 | 0.0 |
+| 468-landing-lane-pipeline T08 T10 T12 | not landed | 1 | 0 | 0.0 | red at 14:47 after 0.5 min, not re-run | 39.6 | 0.0 |
+| 468-landing-lane-pipeline T08 T10 T12 T09 T11 465:T23 | not landed | 1 | 0 | 0.0 | red at 15:14 after 1.3 min, not re-run | 5.9 | 0.0 |
+| 467-guard-hook-correctness T29 463:T001 470:T01 | not landed | 1 | 0 | 0.0 | red at 15:51 after 1.6 min, not re-run | 78.3 | 0.0 |
+
+The second tier's blocking: 1.5 min, 100.0% of the landings' side's working blocking (the rest of that side is the carries, booked to the tasks they carried, whose own tables end there). Expected near zero - no new task waits on the gate: a gate waited on beside a task's own work blocks nothing, and this counts a repair (the session's turns from a task's carry to the landing, and what they waited on), a gate the session waited on alone, and a gate run in the foreground - only the session's own work: its time stopped waiting on the GM is the GM's row (451 T403). A rise is not by itself a task's wait: what a task waited on a landing is the tasks' side's cross-blocking row.
