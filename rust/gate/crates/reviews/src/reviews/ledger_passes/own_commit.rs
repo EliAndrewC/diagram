@@ -13,6 +13,11 @@ use std::process::{Command, Stdio};
 /// How many times a HEAD moved under the commit is read again before the commit is given up.
 const TRIES: usize = 5;
 
+/// An I/O step of `git args`: its value, or why it failed.
+fn io<T>(args: &[&str], r: std::io::Result<T>) -> Result<T, String> {
+    r.map_err(|e| format!("git {}: {e}", args.join(" ")))
+}
+
 /// `git -C dir args` with `stdin` fed and `env` set: its stdout, or why it failed.
 fn git(dir: &Path, args: &[&str], stdin: &str, env: &[(&str, &Path)]) -> Result<String, String> {
     let mut cmd = Command::new("git");
@@ -20,20 +25,16 @@ fn git(dir: &Path, args: &[&str], stdin: &str, env: &[(&str, &Path)]) -> Result<
     for (k, v) in env {
         cmd.env(k, v);
     }
-    let mut child = cmd
-        .stdin(Stdio::piped())
+    cmd.stdin(Stdio::piped())
         .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(|e| format!("git {}: {e}", args.join(" ")))?;
-    if let Some(mut input) = child.stdin.take() {
-        input
-            .write_all(stdin.as_bytes())
-            .map_err(|e| format!("git {}: {e}", args.join(" ")))?;
-    }
-    let done = child
-        .wait_with_output()
-        .map_err(|e| format!("git {}: {e}", args.join(" ")))?;
+        .stderr(Stdio::piped());
+    let mut child = io(args, cmd.spawn())?;
+    let fed = child
+        .stdin
+        .take()
+        .map_or(Ok(()), |mut input| input.write_all(stdin.as_bytes()));
+    io(args, fed)?;
+    let done = io(args, child.wait_with_output())?;
     if done.status.success() {
         Ok(String::from_utf8_lossy(&done.stdout).into_owned())
     } else {
@@ -80,119 +81,131 @@ pub(super) fn tree_after(
     Some(out)
 }
 
+/// The shared index follows the commit where it held HEAD's ledger; a ledger someone staged stays theirs. (Split from `commit` by
+/// lane-111's fix-up r159, clippy's 100-line bar.)
+fn follow_index(top: &Path, head: &str, rel: &str, blob: &str) -> Result<(), String> {
+    let staged = git(
+        top,
+        &["rev-parse", "--verify", "-q", &format!(":{rel}")],
+        "",
+        &[],
+    )
+    .unwrap_or_default();
+    let before = git(
+        top,
+        &["rev-parse", "--verify", "-q", &format!("{head}:{rel}")],
+        "",
+        &[],
+    )
+    .unwrap_or_default();
+    let info = format!("100644,{blob},{rel}");
+    let add = ["update-index", "--add", "--cacheinfo", &info];
+    (staged.trim() == before.trim())
+        .then(|| git(top, &add, "", &[]))
+        .transpose()
+        .map(|_| ())
+}
+
+/// `once` asked up to [`TRIES`] times while it answers None (HEAD moved under it): its first answer, else the refusal.
+fn tries(mut once: impl FnMut() -> Result<Option<String>, String>) -> Result<String, String> {
+    for _ in 0..TRIES {
+        if let Some(made) = once()? {
+            return Ok(made);
+        }
+    }
+    Err(format!(
+        "HEAD moved under each of {TRIES} tries; the rows are written, uncommitted - run it again"
+    ))
+}
+
+/// `text` written to `path`, or why not.
+fn written(path: &Path, text: &str) -> Result<(), String> {
+    std::fs::write(path, text).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+/// The ledger's place: its repository's top, its path there, and the private index the commit builds in.
+struct At<'a> {
+    ledger: &'a Path,
+    top: std::path::PathBuf,
+    rel: String,
+    index: std::path::PathBuf,
+}
+
+/// One try of [`commit`] at `head`: the commit's short id, or None where HEAD moved from `head` before the swap.
+fn attempt(
+    at: &At<'_>,
+    head: &str,
+    rows: &[String],
+    message: &str,
+) -> Result<Option<String>, String> {
+    let (top, rel) = (&at.top, at.rel.as_str());
+    let at_head = git(top, &["show", &format!("{head}:{rel}")], "", &[]).unwrap_or_default();
+    let committed = with_rows(&at_head, rows);
+    let blob = git(top, &["hash-object", "-w", "--stdin"], &committed, &[])?
+        .trim()
+        .to_owned();
+    let private = [("GIT_INDEX_FILE", at.index.as_path())];
+    let info = format!("100644,{blob},{rel}");
+    let tree = git(top, &["read-tree", head], "", &private)
+        .and_then(|_| {
+            git(
+                top,
+                &["update-index", "--add", "--cacheinfo", &info],
+                "",
+                &private,
+            )
+        })
+        .and_then(|_| git(top, &["write-tree"], "", &private));
+    let _ = std::fs::remove_file(&at.index);
+    let tree = tree?.trim().to_owned();
+    let parent = ["commit-tree", &tree, "-p", head, "-F", "-"];
+    let made = git(top, &parent, message, &[])?.trim().to_owned();
+    let swap = [
+        "update-ref",
+        "-m",
+        "ledger-owed: its own rows (467 T42)",
+        "HEAD",
+        &made,
+        head,
+    ];
+    if git(top, &swap, "", &[]).is_err() {
+        return Ok(None);
+    }
+    follow_index(top, head, rel, &blob)?;
+    let now = std::fs::read_to_string(at.ledger).unwrap_or_default();
+    tree_after(&now, &at_head, &committed, rows)
+        .filter(|a| *a != now)
+        .map_or(Ok(()), |after| written(at.ledger, &after))?;
+    git(top, &["rev-parse", "--short", &made], "", &[]).map(|s| Some(s.trim().to_owned()))
+}
+
 /// Commit `rows` onto HEAD's `ledger` with `message`, in the ledger's repository: the commit's short id.
 ///
 /// # Errors
 ///
 /// Where the ledger is in no repository, git refuses a step, or HEAD kept moving through every try.
-#[expect(
-    clippy::too_many_lines,
-    reason = "one compare-and-swap commit through a private index, its steps in order; 467 T42 landed it at 102 lines"
-)]
 pub(super) fn commit(ledger: &Path, rows: &[String], message: &str) -> Result<String, String> {
-    let dir = ledger.parent().unwrap_or_else(|| Path::new("."));
+    let dir = ledger.parent().unwrap_or(Path::new("."));
     let name = ledger
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let rel = format!(
-        "{}{name}",
-        git(dir, &["rev-parse", "--show-prefix"], "", &[])?.trim()
-    );
+    let prefix = git(dir, &["rev-parse", "--show-prefix"], "", &[])?;
     let top =
         std::path::PathBuf::from(git(dir, &["rev-parse", "--show-toplevel"], "", &[])?.trim());
     let gitdir = git(&top, &["rev-parse", "--absolute-git-dir"], "", &[])?;
     let index =
         Path::new(gitdir.trim()).join(format!("l7r-ledger-commit-{}.index", std::process::id()));
-    for _ in 0..TRIES {
-        let head = git(&top, &["rev-parse", "--verify", "HEAD"], "", &[])?
-            .trim()
-            .to_owned();
-        let at_head = git(&top, &["show", &format!("{head}:{rel}")], "", &[]).unwrap_or_default();
-        let committed = with_rows(&at_head, rows);
-        let blob = git(&top, &["hash-object", "-w", "--stdin"], &committed, &[])?
-            .trim()
-            .to_owned();
-        let private = [("GIT_INDEX_FILE", index.as_path())];
-        let tree = git(&top, &["read-tree", &head], "", &private)
-            .and_then(|_| {
-                git(
-                    &top,
-                    &[
-                        "update-index",
-                        "--add",
-                        "--cacheinfo",
-                        &format!("100644,{blob},{rel}"),
-                    ],
-                    "",
-                    &private,
-                )
-            })
-            .and_then(|_| git(&top, &["write-tree"], "", &private));
-        let _ = std::fs::remove_file(&index);
-        let tree = tree?.trim().to_owned();
-        let made = git(
-            &top,
-            &["commit-tree", &tree, "-p", &head, "-F", "-"],
-            message,
-            &[],
-        )?
-        .trim()
-        .to_owned();
-        if git(
-            &top,
-            &[
-                "update-ref",
-                "-m",
-                "ledger-owed: its own rows (467 T42)",
-                "HEAD",
-                &made,
-                &head,
-            ],
-            "",
-            &[],
-        )
-        .is_err()
-        {
-            continue;
-        }
-        // the shared index follows where it held HEAD's ledger; a ledger someone staged stays theirs
-        let staged = git(
-            &top,
-            &["rev-parse", "--verify", "-q", &format!(":{rel}")],
-            "",
-            &[],
-        )
-        .unwrap_or_default();
-        let before = git(
-            &top,
-            &["rev-parse", "--verify", "-q", &format!("{head}:{rel}")],
-            "",
-            &[],
-        )
-        .unwrap_or_default();
-        if staged.trim() == before.trim() {
-            git(
-                &top,
-                &[
-                    "update-index",
-                    "--add",
-                    "--cacheinfo",
-                    &format!("100644,{blob},{rel}"),
-                ],
-                "",
-                &[],
-            )?;
-        }
-        let now = std::fs::read_to_string(ledger).unwrap_or_default();
-        if let Some(after) = tree_after(&now, &at_head, &committed, rows).filter(|a| *a != now) {
-            std::fs::write(ledger, after).map_err(|e| format!("{}: {e}", ledger.display()))?;
-        }
-        return git(&top, &["rev-parse", "--short", &made], "", &[]).map(|s| s.trim().to_owned());
-    }
-    Err(format!(
-        "HEAD moved under each of {TRIES} tries; the rows are written, uncommitted - run it again"
-    ))
+    let at = At {
+        ledger,
+        rel: format!("{}{name}", prefix.trim()),
+        top,
+        index,
+    };
+    tries(|| {
+        let head = git(&at.top, &["rev-parse", "--verify", "HEAD"], "", &[])?;
+        attempt(&at, head.trim(), rows, message)
+    })
 }
 
 #[cfg(test)]

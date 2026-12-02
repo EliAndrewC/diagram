@@ -10,7 +10,8 @@
 //! before the transcript is read.
 //!
 //! A WAKE is the transcript's last record that starts a turn (`escalation_hooks::promise::boundary`: a user record of words, not a tool
-//! result) - a task-notification, a GM message, a Stop hook's re-prompt (its `Stop hook feedback`), a compaction's summary. Its TURNS
+//! result) - a task-notification, a GM message, a Stop hook's re-prompt (its `Stop hook feedback`, an `isMeta` record `boundary`
+//! rejects, so told by its words in `stop_feedback`), a compaction's summary. Its TURNS
 //! are the distinct assistant messages since it that call a tool, read backward from the transcript's end (a main transcript runs to
 //! hundreds of MB): the call being asked is already written there (observed 2026-12-02 on a subagent's own transcript), and counted
 //! once more where it is not.
@@ -19,11 +20,13 @@
 //! of a turn only (a turn's parallel calls are one turn, so are told once), naming the count, the wake and the one-call batch. It
 //! never refuses: a long wake can be right (a GM's question that needs reading), and the count is what the reviewer reads.
 //!
-//! THE LOG (`Stop`): one event-log line a wake end - a `Phase` line of `src` [`SRC`], `step` the wake's kind, `t0` the wake, `t1` now,
-//! `turns` (tool-calling turns) and `calls` (every assistant message, the final words' too: the fiftieth entry's "calls"). A `Phase`
-//! line, as `soft_cap.rs` reasons: a new `ev` would join the time-gap stream every reader books (`measure::events::ASIDE`), and no
-//! category takes this `src`, so it books no seconds. `make task-time` and the fiftieth entry's measure read the feature's log.
-// GUARD_EDIT_OK: feature 470 T60 - adding a guard, the coordinator's calls per wake
+//! THE LOG (`Stop`): one event-log line a wake end - a `Phase` line of `src` [`SRC`], `step` the wake's kind, `t0` the wake, `t` now
+//! (the writer's own), `turns` (tool-calling turns) and `calls` (every assistant message, the final words' too: the fiftieth entry's
+//! "calls"). A `Phase` line, as `soft_cap.rs` reasons: a new `ev` would join the time-gap stream every reader books
+//! (`measure::events::ASIDE`), and no category takes this `src`, so it books no seconds. `make task-time` and the fiftieth entry's
+//! measure read the feature's log.
+// GUARD_EDIT_OK: feature 470 T60 - adding a guard, the coordinator's calls per wake; fix-up r159 - a guard that missed a Stop re-prompt
+// as a wake (lane-111 review f162, f163)
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -69,17 +72,29 @@ pub(crate) struct Wake {
     pub first: bool,
 }
 
+/// A record's words, the leading space trimmed.
+fn text(rec: &Value) -> String {
+    let text: String = match rec.pointer("/message/content") {
+        Some(Value::String(s)) => s.clone(),
+        Some(Value::Array(c)) => c.iter().map(|x| field(x, "text")).collect(),
+        _ => String::new(),
+    };
+    text.trim_start().to_owned()
+}
+
+/// Whether `rec` is a Stop hook's re-prompt. The live record carries `isMeta: true`, which `boundary` rejects, so it is a check of
+/// its own beside it (lane-111's review, f162: a re-prompt's turns were added to the wake before it, logged again at each Stop).
+// GUARD_EDIT_OK: fix-up r159 - a guard that missed a Stop re-prompt as a wake (f162)
+fn stop_feedback(rec: &Value) -> bool {
+    field(rec, "type") == "user" && text(rec).starts_with("Stop hook feedback")
+}
+
 /// The kind of a wake's record.
 fn kind(rec: &Value) -> &'static str {
     if rec.get("isCompactSummary") == Some(&Value::Bool(true)) {
         return "compact";
     }
-    let text = match rec.pointer("/message/content") {
-        Some(Value::String(s)) => s.clone(),
-        Some(Value::Array(c)) => c.iter().map(|x| field(x, "text")).collect(),
-        _ => String::new(),
-    };
-    let text = text.trim_start();
+    let text = text(rec);
     if text.starts_with("<task-notification>") {
         "task-notification"
     } else if text.starts_with("Stop hook feedback") {
@@ -96,9 +111,10 @@ pub(crate) fn read(path: &str, asked: &str) -> Wake {
     // walking backward, the asked id's message, and the oldest tool call seen of that message so far
     let (mut mine, mut oldest) = (String::new(), String::new());
     let _ = backward(path, &mut |rec| {
-        if boundary(rec) {
-            w.kind = kind(rec).to_owned();
-            w.at = field(rec, "timestamp").to_owned();
+        // GUARD_EDIT_OK: fix-up r159 - a Stop re-prompt is a wake though `boundary` rejects its isMeta record (f162)
+        if boundary(rec) || stop_feedback(rec) {
+            kind(rec).clone_into(&mut w.kind);
+            field(rec, "timestamp").clone_into(&mut w.at);
             return true;
         }
         if field(rec, "type") != "assistant" {

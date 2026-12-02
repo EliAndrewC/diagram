@@ -480,12 +480,36 @@ fn outcome(nothing: bool) -> &'static str {
     }
 }
 
+/// A write by hand's passes sorted (451 T105, 461 T166; `write_owed` says why): those it writes, the recorded plan reviews it refuses,
+/// the open tasks it leaves passes to and how many it leaves. (Split from `write_owed` by lane-111's fix-up r159, clippy's 100-line
+/// bar.)
+fn by_hand(
+    mine: &[Pass],
+    repo: &Path,
+    transcripts: &Path,
+) -> Result<(Vec<Pass>, usize, Vec<String>, usize), String> {
+    let (mut kept, mut refused, mut left_to, mut left_passes) = (Vec::new(), 0, Vec::new(), 0);
+    let none = left::Landing {
+        feature: "",
+        tasks: Vec::new(),
+    };
+    for (p, side) in left::sides(mine, repo, transcripts, &none) {
+        if let left::Side::Left(whose) = side {
+            left_passes += 1;
+            if !left_to.contains(&whose) {
+                left_to.push(whose);
+            }
+        } else if rows::recorded_plan_review(&p, transcripts, repo)? {
+            refused += 1;
+        } else {
+            kept.push(p);
+        }
+    }
+    Ok((kept, refused, left_to, left_passes))
+}
+
 /// `--write`: each owed pass of the session (or, for a feature's specs directory, each traced to that feature) appended as a row
 /// filled from its agent's reply; `at` is the ledger, its repository and the transcripts' directory.
-#[expect(
-    clippy::too_many_lines,
-    reason = "the owed rows written and, under 467 T42's COMMIT=, committed alone; 111 lines since"
-)]
 fn write_owed(
     o: &Opts,
     env: &Env,
@@ -545,24 +569,7 @@ fn write_owed(
     // the row that stands is the one the task's own write gives.
     let (mut left_to, mut left_passes) = (Vec::new(), 0);
     if o.by_hand {
-        let mut kept = Vec::new();
-        let none = left::Landing {
-            feature: "",
-            tasks: Vec::new(),
-        };
-        for (p, side) in left::sides(&mine, repo, transcripts, &none) {
-            if let left::Side::Left(whose) = side {
-                left_passes += 1;
-                if !left_to.contains(&whose) {
-                    left_to.push(whose);
-                }
-            } else if rows::recorded_plan_review(&p, transcripts, repo)? {
-                refused += 1;
-            } else {
-                kept.push(p);
-            }
-        }
-        mine = kept;
+        (mine, refused, left_to, left_passes) = by_hand(&mine, repo, transcripts)?;
     }
     // the ledger is opened first and each row written as it is made, so a row that raises leaves the ones before it, as the
     // Python's `writelines` over a generator did

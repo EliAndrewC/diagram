@@ -17,10 +17,11 @@ The after builds are all the lane gate's (`diagram-backlog-land`). That tree fir
 11:00:52Z by its reflog, so every build in the window ran at -j 10. One build of 2026-12-02T10:19:29Z (133.7 s) falls between
 the baseline's end and that point, and is in neither row.
 
-Memory (`holders.py` rerun, 2026-12-02T11:00 to 20:00, 2,859 samples; `holders-out.txt`). With no other wide holder beside it,
-which is every workspace build now that it holds both wide slots, the workspace coverage build added 1.83 GiB at the median and
-1.95 at its maximum (5 holds; T45 measured 4.85-5.23 at -j 22). With anything live beside it (the small lane, suites, runs) it
-added 3.08 at p90 and 4.09 at its maximum. No sample reached 8.0 GiB, and the highest was 7.41 GiB, a small-lane lint with no
+Memory (`holders.py` rerun, 2026-12-02T11:00 to 20:00, 2,859 samples; `holders-out.txt`). Of the workspace coverage build's 11
+spans, 5 had no other wide-classed holder beside it (the NO-WIDE table): in those it added 1.83 GiB at the median and 1.95 at its
+maximum (T45 measured 4.85-5.23 at -j 22). The other 6 overlapped a span `holders.py` classes as wide. Over all 11, whatever was
+live beside it (the ANY table), it added 1.91 at the median, 3.08 at p90 and 4.09 at its maximum; the output does not say which
+holders the excess over the 5 came from. No sample reached 8.0 GiB, and the highest was 7.41 GiB, a small-lane lint with no
 coverage build live. No memguard kill fell in the window. The OLS term for a live workspace build is 1.06 GiB.
 
 ## Method

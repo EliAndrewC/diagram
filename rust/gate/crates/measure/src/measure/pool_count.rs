@@ -87,15 +87,17 @@ fn holds(ev: &[(f64, Value)], until: f64) -> (Vec<Hold>, Vec<f64>) {
             "take" => {
                 let before = held.keys().filter(|k| **k != tree).count();
                 let class = class(briefs.get(&(tree, detail)).copied());
-                let hold = Hold {
-                    start: *t,
-                    end: until,
-                    detail: detail.to_owned(),
-                    class,
-                    count,
-                    before,
-                };
-                held.insert(tree, hold);
+                held.insert(
+                    tree,
+                    Hold {
+                        start: *t,
+                        end: until,
+                        detail: detail.to_owned(),
+                        class,
+                        count,
+                        before,
+                    },
+                );
             }
             "release" => {
                 if let Some(mut h) = held.remove(tree) {
@@ -209,8 +211,8 @@ fn stamp(t: f64) -> String {
         clippy::cast_sign_loss,
         reason = "epoch seconds of the window, whole and after 1970"
     )]
-    let (y, m, d, h, mi, s) = l7r_shared::log::civil(t as u64);
-    format!("{y:04}-{m:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
+    let (year, month, day, hour, min, sec) = l7r_shared::log::civil(t as u64);
+    format!("{year:04}-{month:02}-{day:02}T{hour:02}:{min:02}:{sec:02}Z")
 }
 
 #[expect(
@@ -219,6 +221,31 @@ fn stamp(t: f64) -> String {
 )]
 fn pct(n: usize, of: usize) -> f64 {
     100.0 * n as f64 / of as f64
+}
+
+/// The takes past the count, by the class of each brief (with its class's takes in the window) and by the count read.
+fn over_lines(out: &mut String, day: &[&Hold], over: &[&&Hold]) {
+    let mut by_class: Vec<(&str, usize)> = Vec::new();
+    for h in over {
+        match by_class.iter_mut().find(|c| c.0 == h.class) {
+            Some(c) => c.1 += 1,
+            None => by_class.push((h.class, 1)),
+        }
+    }
+    by_class.sort_by(|a, b| b.1.cmp(&a.1));
+    for (c, n) in by_class {
+        let _ = writeln!(
+            out,
+            "  {c:14} {n:4} of its {}",
+            day.iter().filter(|h| h.class == c).count()
+        );
+    }
+    let mut by_count = BTreeMap::<u64, usize>::new();
+    for h in over {
+        *by_count.entry(h.count.unwrap_or_default()).or_default() += 1;
+    }
+    let read: Vec<String> = by_count.iter().map(|(c, n)| format!("{c}: {n}")).collect();
+    let _ = writeln!(out, "  by the count read: {{{}}}", read.join(", "));
 }
 
 /// The report over `text` (the pool's log) for the window.
@@ -254,27 +281,7 @@ fn report(text: &str, window: (f64, f64)) -> String {
             pct(over.len(), day.len())
         );
     }
-    let mut by_class: Vec<(&str, usize)> = Vec::new();
-    for h in &over {
-        match by_class.iter_mut().find(|c| c.0 == h.class) {
-            Some(c) => c.1 += 1,
-            None => by_class.push((h.class, 1)),
-        }
-    }
-    by_class.sort_by(|a, b| b.1.cmp(&a.1));
-    for (c, n) in by_class {
-        let _ = writeln!(
-            out,
-            "  {c:14} {n:4} of its {}",
-            day.iter().filter(|h| h.class == c).count()
-        );
-    }
-    let mut by_count = BTreeMap::<u64, usize>::new();
-    for h in &over {
-        *by_count.entry(h.count.unwrap_or_default()).or_default() += 1;
-    }
-    let read: Vec<String> = by_count.iter().map(|(c, n)| format!("{c}: {n}")).collect();
-    let _ = writeln!(out, "  by the count read: {{{}}}", read.join(", "));
+    over_lines(&mut out, &day, &over);
     let longest = since_done.iter().copied().fold(0.0_f64, f64::max);
     let _ = writeln!(
         out,

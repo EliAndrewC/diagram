@@ -12,7 +12,7 @@ cd /diagram/.git && python3 -I <tree>/dev/measurements/2026-12-02/470-t69-refuse
   l7r-events/samples/mem-samples.1.jsonl l7r-events/samples/mem-samples.jsonl 2026-12-02T10:45 2026-12-02T21:30
 ```
 
-The output is `out.txt`: 3,539 samples, one every 10 s, 2026-12-02T10:45Z to 21:13Z. The figure is `shared.used`, the shared
+The output is `out.txt`: 3,544 samples, one every 10 s, 2026-12-02T10:45Z to 21:14Z. The figure is `shared.used`, the shared
 slice's anon + kernel in GiB (the handout's and memguard's reading; 470 T40 matched the two). Each sample's own
 `mem_use.reserve` gives its line: 10 GiB x f less that reserve. No memguard kill fell in the window (the last,
 `~/.claude/memwatch/events/282`, was 08:43:19Z).
@@ -24,7 +24,7 @@ slice's anon + kernel in GiB (the handout's and memguard's reading; 470 T40 matc
 | 1 | 363 | 4.09 / 6.79 / 7.41 | 0 |
 | 2 | 1,081 | 4.06 / 6.69 / **7.82** | 0 |
 | 3 | 1,012 | 3.94 / 6.23 / 7.32 | 0 |
-| 4 | 859 | 4.06 / 6.42 / 6.80 | 0 |
+| 4 | 864 | 4.07 / 6.42 / 6.80 | 0 |
 | 5 | 155 | 3.55 / 5.55 / 5.61 | 0 |
 | 6 | 53 | 5.14 / 6.56 / 6.56 | 0 |
 

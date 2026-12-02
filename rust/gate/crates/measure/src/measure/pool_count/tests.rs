@@ -135,3 +135,15 @@ fn a_take_with_no_count_is_unbounded() {
     assert!(out.contains(takes), "{out}");
     assert!(!out.contains("deferred takes"), "{out}");
 }
+
+/// Two takes of one class past the count are counted together, the class's line saying 2 of its 2.
+#[test]
+fn two_takes_of_one_class_past_the_count_share_its_line() {
+    let log = r#"{"utc":"2026-12-01T10:00:00Z","event":"take","tree":"/t/a","detail":"1 T1","builders":1}
+{"utc":"2026-12-01T10:05:00Z","event":"take","tree":"/t/b","detail":"1 T2","builders":1}
+{"utc":"2026-12-01T10:06:00Z","event":"take","tree":"/t/c","detail":"1 T3","builders":1}
+"#;
+    let out = report(log, window());
+    assert!(out.contains("  no brief          2 of its 3\n"), "{out}");
+    assert!(out.contains("  by the count read: {1: 2}\n"), "{out}");
+}

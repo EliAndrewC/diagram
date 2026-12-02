@@ -195,6 +195,14 @@ fn give_back(sheet: &Path, dest: &Path, undo: &[String]) -> Result<String, Strin
     Ok(said)
 }
 
+/// The error `e` raised after the reown, with what giving the claims back ([`give_back`]) said or raised.
+fn given_back(e: &str, sheet: &Path, dest: &Path, undo: &[String]) -> String {
+    match give_back(sheet, dest, undo) {
+        Ok(back) => format!("{e}{back}"),
+        Err(also) => format!("{e}; then {also}"),
+    }
+}
+
 /// The steps after the reown, any of which may fail: the copy placed and read back (`equal` already there), the new lock made and
 /// the switch run.
 fn settle(
@@ -214,6 +222,27 @@ fn settle(
         .open(&new_lock)
         .map_err(io(&new_lock))?;
     switch(then)
+}
+
+/// A sheet already sealed: moved where `dest` holds its bytes (`equal`), else refused. (Split from `relocate` by lane-111's fix-up
+/// r159, clippy's 100-line bar.)
+fn already_sealed(sheet: &Path, dest: &Path, equal: bool) -> Moved {
+    if equal {
+        (
+            0,
+            format!(
+                "research-claims move: already moved - {} is sealed and {} holds its bytes",
+                sheet.display(),
+                dest.display()
+            ),
+        )
+    } else {
+        refused(&format!(
+            "{} is already sealed and {} does not hold its bytes - compare the two by hand",
+            sheet.display(),
+            dest.display()
+        ))
+    }
 }
 
 /// The sheet at `sheet` moved into `to` as this module's header says, `then` the switch run inside the hold, `reown` the live claims'
@@ -260,22 +289,7 @@ pub fn relocate(
     let there = dest.is_file();
     let mut equal = there && verify(&bytes, &dest).is_ok();
     if sealed.mode() & 0o222 == 0 {
-        return Ok(if equal {
-            (
-                0,
-                format!(
-                    "research-claims move: already moved - {} is sealed and {} holds its bytes",
-                    sheet.display(),
-                    dest.display()
-                ),
-            )
-        } else {
-            refused(&format!(
-                "{} is already sealed and {} does not hold its bytes - compare the two by hand",
-                sheet.display(),
-                dest.display()
-            ))
-        });
+        return Ok(already_sealed(sheet, &dest, equal));
     }
     if there && !equal {
         return Ok(refused(&format!(
@@ -306,12 +320,7 @@ pub fn relocate(
                 dest.display()
             )));
         }
-        Err(e) => {
-            return Err(match give_back(sheet, &dest, &undo) {
-                Ok(back) => format!("{e}{back}"),
-                Err(also) => format!("{e}; then {also}"),
-            })
-        }
+        Err(e) => return Err(given_back(&e, sheet, &dest, &undo)),
     };
     let mut seal = sealed;
     seal.set_mode(seal.mode() & !0o222);

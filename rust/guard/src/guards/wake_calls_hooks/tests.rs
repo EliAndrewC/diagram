@@ -152,13 +152,11 @@ fn the_notice_speaks_past_the_bar_on_a_turns_first_call_alone() {
     assert!(pre(&clone, &at_bar, "u4").is_empty());
     let past = transcript(&clone, "<task-notification>", 5);
     let got = pre(&clone, &past, "u5");
-    let said = match &got[..] {
-        [Answer::Notice(t)] => t.clone(),
-        _ => String::new(),
-    };
-    let head = "WAKE NOTICE: turn 5 since the 11:22Z task-notification woke you";
+    // one notice, read as its Debug form so no arm goes unreached
+    let said = format!("{got:?}");
+    let head = "[Notice(\"WAKE NOTICE: turn 5 since the 11:22Z task-notification woke you";
     assert!(said.starts_with(head), "{said}");
-    assert!(said.ends_with("ONE message."), "{said}");
+    assert!(said.ends_with("ONE message.\")]"), "{said}");
     assert!(pre(&clone, &past, "u5b").is_empty());
     crate::shared::env::set("WAKE_CALLS_BAR", "8");
     assert!(pre(&clone, &past, "u5").is_empty());
@@ -207,6 +205,73 @@ fn a_stop_logs_the_wakes_turns_and_calls_as_a_phase_line() {
     );
     assert_eq!(l["t0"], "2026-12-02T11:22:33Z");
     assert_eq!(l["sid"], "s1");
+}
+
+// GUARD_EDIT_OK: fix-up r159 - the live Stop re-prompt's isMeta record, a wake of its own (lane-111 review f162)
+#[test]
+fn a_stop_reprompts_meta_record_is_a_wake_of_its_own_logged_once() {
+    let (_dir, clone) = world("meta");
+    let path = transcript(&clone, "<task-notification>\n<task-id>b1</task-id>", 1);
+    let input = json!({"transcript_path": path, "session_id": "s1", "cwd": clone});
+    let mut rows: Vec<String> = std::fs::read_to_string(&path)
+        .unwrap()
+        .lines()
+        .map(str::to_owned)
+        .collect();
+    rows.push(result("u1").to_string());
+    rows.push(result("u1b").to_string());
+    rows.push(said("m-end", "").to_string());
+    put(Path::new(&path), &(rows.join("\n") + "\n"));
+    assert!(ask(&clone, "Stop", &input).is_empty());
+    let feedback = json!({"type": "user", "isMeta": true, "timestamp": "2026-12-02T11:30:00.000Z",
+        "message": {"role": "user", "content": [{"type": "text", "text": "Stop hook feedback:\npool-idle: a tree is free"}]}});
+    rows.push(feedback.to_string());
+    // a user record with no content is no wake and no turn
+    rows.push(json!({"type": "user"}).to_string());
+    rows.push(said("m-re", "u-re").to_string());
+    rows.push(result("u-re").to_string());
+    rows.push(said("m-re2", "").to_string());
+    put(Path::new(&path), &(rows.join("\n") + "\n"));
+    assert!(ask(&clone, "Stop", &input).is_empty());
+    let got: Vec<(String, String, u64, u64)> = lines(&clone)
+        .iter()
+        .map(|l| {
+            let s = |k: &str| l[k].as_str().unwrap_or("").to_owned();
+            (
+                s("step"),
+                s("t0"),
+                l["turns"].as_u64().unwrap_or(0),
+                l["calls"].as_u64().unwrap_or(0),
+            )
+        })
+        .collect();
+    let want = vec![
+        (
+            "task-notification".to_owned(),
+            "2026-12-02T11:22:33Z".to_owned(),
+            1,
+            2,
+        ),
+        ("stop".to_owned(), "2026-12-02T11:30:00Z".to_owned(), 1, 2),
+    ];
+    assert_eq!(got, want);
+}
+
+#[test]
+fn the_hook_reads_its_clone_from_coordinator_root() {
+    let (_dir, clone) = world("decide");
+    let path = transcript(&clone, "<task-notification>", 6);
+    crate::shared::log::quiet();
+    crate::shared::env::set("COORDINATOR_ROOT", &clone);
+    crate::shared::env::set("L7R_EVENTS_DIR", clone.join("events"));
+    let input = json!({"tool_name": "Bash", "tool_use_id": "u6", "transcript_path": path, "session_id": "s1"});
+    let e = Event {
+        name: "PreToolUse".to_owned(),
+        input,
+    };
+    let got = super::decide(&e, &Session::from_input(&e.input));
+    let said = format!("{got:?}");
+    assert!(said.contains("WAKE NOTICE: turn 6"), "{said}");
 }
 
 #[test]

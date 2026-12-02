@@ -288,11 +288,33 @@ fn from_env(name: &str) -> (String, Split) {
     })
 }
 
+/// An assignment's name, start and end.
+type Span = (String, usize, usize);
+
+/// Each assignment's span in the text's order, and the array elements' assignments among them. An array element's assignment is one
+/// of its name's (467 T41), its end its word's; a name it assigns is never straight, since `D[1]=` leaves `$D` as it was. (Split from
+/// `bindings` by lane-111's fix-up r159, clippy's 100-line bar.)
+fn spans(text: &str, assigned: &[fancy_regex::Captures<'_>]) -> (Vec<Span>, Vec<(String, usize)>) {
+    let mut clean: Vec<Span> = assigned
+        .iter()
+        .filter_map(|c| {
+            let m = c.get(1)?;
+            Some((m.as_str().to_owned(), m.start(), c.get(0)?.end()))
+        })
+        .collect();
+    let element = elements(text);
+    clean.extend(element.iter().map(|(n, at)| {
+        let end = text[*at..]
+            .find(|c: char| c.is_whitespace() || c == ';')
+            .map_or(text.len(), |k| at + k);
+        (n.clone(), *at, end)
+    }));
+    clean.sort_by_key(|(_, at, _)| *at);
+    (clean, element)
+}
+
 /// How each name `text` reads is bound.
-#[expect(
-    clippy::too_many_lines,
-    reason = "one pass over the text's assignment forms; 467 T41's array-element form took it to 102 lines"
-)]
+// GUARD_EDIT_OK: fix-up r162 - develop's too_many_lines expect dropped, unfulfilled once r159's `spans` split brought it under the bar
 fn bindings(text: &str, read: &[Read]) -> HashMap<String, Bound> {
     let names = |p: &Lazy| -> Vec<(String, usize)> {
         p.captures_iter(text)
@@ -302,24 +324,7 @@ fn bindings(text: &str, read: &[Read]) -> HashMap<String, Bound> {
     };
     // the text's assignments scanned once, for their names and for the chains after them (451 T129)
     let assigned: Vec<_> = assignments(text).collect();
-    let clean: Vec<(String, usize, usize)> = assigned
-        .iter()
-        .filter_map(|c| {
-            let m = c.get(1)?;
-            Some((m.as_str().to_owned(), m.start(), c.get(0)?.end()))
-        })
-        .collect();
-    // an array element's assignment is one of its name's (467 T41), its end its word's; a name it assigns is never straight, since
-    // `D[1]=` leaves `$D` as it was
-    let element = elements(text);
-    let mut clean = clean;
-    clean.extend(element.iter().map(|(n, at)| {
-        let end = text[*at..]
-            .find(|c: char| c.is_whitespace() || c == ';')
-            .map_or(text.len(), |k| at + k);
-        (n.clone(), *at, end)
-    }));
-    clean.sort_by_key(|(_, at, _)| *at);
+    let (clean, element) = spans(text, &assigned);
     let mut unknown: HashSet<String> = names(&APPEND)
         .into_iter()
         .chain(printf_v_names(text))

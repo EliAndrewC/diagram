@@ -257,17 +257,15 @@ fn folded_world(
         repairs::amend(&w.common, "r1", &[unit.to_owned()]).unwrap();
         if only {
             let path = repairs::path(&w.common);
-            let text: String = std::fs::read_to_string(&path)
-                .unwrap()
-                .lines()
-                .map(|l| {
-                    let mut e: Value = serde_json::from_str(l).unwrap();
-                    if e["repair"] == "r1" {
-                        e["units"] = json!([unit]);
-                    }
-                    format!("{e}\n")
-                })
-                .collect();
+            let mut text = String::new();
+            for l in std::fs::read_to_string(&path).unwrap().lines() {
+                let mut e: Value = serde_json::from_str(l).unwrap();
+                if e["repair"] == "r1" {
+                    e["units"] = json!([unit]);
+                }
+                text.push_str(&e.to_string());
+                text.push('\n');
+            }
             std::fs::write(&path, text).unwrap();
         }
     }

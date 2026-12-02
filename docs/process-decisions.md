@@ -850,7 +850,7 @@ falls with a workspace build live.
 
 470 T25 set `REFUSE_FRAC` at 0.6, a GUESS, and 470 T40/T41 priced the line on samples that held the workspace coverage build's
 bursts. 470 T48 (10:44Z) then held that build to the wide slots. With both runners idle the line stood at 4.19 GiB, and it refused
-a third builder at 4.76. T69 read the 3,539 samples from 10:45Z to 21:13Z. The record is
+a third builder at 4.76. T69 read the 3,544 samples from 10:45Z to 21:14Z. The record is
 `dev/measurements/2026-12-02/470-t69-refuse-frac/results.md` (its `price.py`, `out.txt`).
 
 - **The peaks.** No sample passed 7.82 GiB at any count of trees held (1 to 6). None was over 8.6, and no memguard kill fell.

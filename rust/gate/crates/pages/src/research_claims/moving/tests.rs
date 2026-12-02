@@ -446,3 +446,24 @@ fn an_error_after_a_reown_gives_the_claims_back_on_the_live_sheet() {
         assert_eq!(code, 0, "{blocked}");
     }
 }
+
+#[test]
+fn a_give_back_that_cannot_place_the_copy_again_says_both() {
+    let (d, _env) = world("move-give-back-raises", LINES);
+    let sheet = d.join("old/s.md");
+    let to = d.join("new");
+    std::fs::create_dir_all(&to).unwrap();
+    let dest = to.join("s.md");
+    std::fs::write(&dest, LINES).unwrap();
+    // the copy's directory read-only: the copy cannot be placed again to match the sheet
+    std::fs::set_permissions(&to, std::fs::Permissions::from_mode(0o555)).unwrap();
+    let undo = args(&["a | 1 | Q=0001 | given back | 2026-12-02", "b"]);
+    let said = super::given_back("the switch broke", &sheet, &dest, &undo);
+    std::fs::set_permissions(&to, std::fs::Permissions::from_mode(0o755)).unwrap();
+    assert!(said.starts_with("the switch broke; then "), "{said}");
+    let tail =
+        "; its 1 reowned claim line(s) given back on the sheet, the copy not placed again to match";
+    assert!(said.ends_with(tail), "{said}");
+    // with nothing to give back, the error stands alone
+    assert_eq!(super::given_back("e", &sheet, &dest, &[]), "e");
+}

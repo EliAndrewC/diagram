@@ -10,7 +10,7 @@ use serde_json::{json, Value};
 use super::slot::{quick, quiet};
 use super::{two_crates, world_with, World};
 use crate::checks::scratch;
-use crate::rustc::slot::mark::{FILE, OLD, ROTATE_BYTES};
+use crate::rustc::slot::mark::{step_of, FILE, OLD, ROTATE_BYTES};
 use crate::rustc::slot::{around, around_as, around_every, around_small, take, Slots, SMALL};
 
 fn marks(dir: &Path) -> Vec<Value> {
@@ -165,4 +165,12 @@ fn the_marks_file_past_its_size_is_moved_aside_once_and_a_fresh_one_begun() {
         "the full file moved aside, the older one gone"
     );
     assert_eq!(marks(&dir).len(), 1, "and the mark begins a fresh file");
+}
+
+#[test]
+fn a_call_of_no_words_names_no_step() {
+    // the words a slot's call names its step by: clippy's pass `lint`, a `--no-run` build `build`, none at all no step
+    assert_eq!(step_of(&words(&["clippy"])), "lint");
+    assert_eq!(step_of(&words(&["test", "--no-run"])), "build");
+    assert_eq!(step_of(&[]), "");
 }

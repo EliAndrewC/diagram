@@ -964,3 +964,17 @@ fn an_unbriefed_subagents_edit_of_the_coordinators_tree_is_refused() {
     sh.input["transcript_path"] = json!(clone.parent().unwrap().join("sess.jsonl"));
     assert!(ask(&sh, &clone, 0.0).is_empty());
 }
+
+/// 470 T13: an unbriefed subagent's edit passes where the session has no clone, and where the clone has no builder pool to brief one.
+#[test]
+fn an_unbriefed_subagent_passes_with_no_clone_and_no_pool() {
+    let (_dir, clone) = world("unbriefed-none");
+    let hand = "Fix the barracks Guesses tab in /c. Run make quick, then commit.";
+    let input = json!({"file_path": clone.join("rust/guard/src/lib.rs"), "old_string": "x", "new_string": "y"});
+    let mut e = event("Edit", &input, &clone);
+    e.input["agent_id"] = json!("a5dd43c87068bca07");
+    crate::shared::log::quiet();
+    assert!(judge(&e, &Session::from_input(&e.input), None, 0.0).is_empty());
+    std::fs::remove_file(clone.join(".git/builder-pool.json")).unwrap();
+    assert!(sub_edit(&clone, "rust/guard/src/lib.rs", "", Some(hand), 0.0).is_empty());
+}
