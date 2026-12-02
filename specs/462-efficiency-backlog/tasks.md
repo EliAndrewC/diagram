@@ -29,7 +29,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
-- [ ] T647 git starts still unretried and read-as-empty after T640: 16 Command::new("git") starts in rust/guard/shared/src (14 files; T640 routed only speckit::marks::places and speckit::tasks::all_text_at through l7r_shared::spawn), and the task crate's lib.rs git and builder_done.rs git callers that read stdout alone (a start whose 3 tries all failed reads as empty output, though the code is None or ok false); give stdout readers the start's error (lib.rs git_out) where an empty answer steers a write, observed 2026-12-01, method: grep
-      research: rendering
 - [ ] T649 the task crate's other stdout-only git readers after T647: builder_done::dones (for-each-ref; an unstarted read hands out a tree that builds on no done commit), builder_tree/keep.rs conflict_kept's unmerged list after the resolve door (an unstarted read says the conflict resolved), builder_tree/standing.rs worktree list, builder_tree/large.rs config read; and l7r_shared::tool's taken/within_by (flock) and iso.rs date starts, still unretried; observed 2026-12-02, method: grep of git( callers destructuring (_, out) in rust/gate/crates/task/src
       research: rendering
