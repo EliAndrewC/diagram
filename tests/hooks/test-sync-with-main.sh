@@ -965,6 +965,33 @@ expect_out "backup NOT pushed to backup/c: no answer in 2 s"
 [ "$(printf '%s\n' "$OUT" | grep -c 'backup NOT')" = 1 ] && yes_ || no_ "the failure is not one line"
 }
 
+case_41() {  # 468 T74: not yet measured
+echo "41. both pulls of main drop a closed task's stale stub: the clone filed the task with its stub, main withdrew it (468 T74)"
+# red first (2026-12-02): plan.md merged as text, so both pulls kept the clone's unfilled stub of T67 beside main's withdrawal of it
+D=$(topology stubs)
+c="$D/main/.clones/c"
+# the stub as `make task-add` writes it: the plan crate's TEMPLATE, its literals joined
+stub() { python3 -c 'import re,sys; s=open(sys.argv[1]).read(); b=s[s.index("pub const TEMPLATE: &str = concat!("):]; b=b[:b.index("\"#);")+3]; print("".join(a or q for a,q in re.findall(r"r#\"(.*?)\"#|\"([^\"]*)\"", b[b.index("(")+1:], re.S)).replace("{T}", sys.argv[2]), end="")' "$HERE/../../rust/gate/crates/plan/src/plan/template.rs" "$1"; }
+( cd "$D/seed" && git pull -q "$D/github.git" main && mkdir -p specs/468-x && printf '# plan\n\n### T66 six\n\nFilled.\n\n' > specs/468-x/plan.md \
+  && printf -- '- [ ] T66 six\n' > specs/468-x/tasks.md && git add -A && git commit -qm feature && git push -q "$D/github.git" HEAD:main )
+OUT=$(syncmain "$D" sync-in); check "sync-in takes the feature" 0 $?
+# sync-in's pull: the clone files T67 with its stub; main files it, withdraws it and archives it (its tasks.md as it was)
+( cd "$c" && printf -- '- [ ] T67 seven\n' >> specs/468-x/tasks.md && stub T67 >> specs/468-x/plan.md && git commit -qam "file T67" )
+grep -q '^### T67 (' "$c/specs/468-x/plan.md" && yes_ || no_ "the fixture: the clone's stub of T67"
+( cd "$D/seed" && printf -- '- [x] T67 seven Withdrawn 2026-12-02: a duplicate\n' > specs/468-x/tasks-done.md && git add -A \
+  && git commit -qm "withdraw T67" && git push -q "$D/github.git" HEAD:main )
+OUT=$(syncmain "$D" sync-in); check "sync-in over the clone's stub and main's withdrawal" 0 $?
+expect_out "the pull's stale stubs of closed tasks dropped - specs/468-x/plan.md (T67)"
+grep -q 'T67' "$c/specs/468-x/plan.md" && no_ "sync-in's pull kept T67's stale stub" || yes_
+[ -z "$(git -C "$c" status --porcelain -- specs)" ] && yes_ || no_ "the stub's drop left uncommitted: $(git -C "$c" status --porcelain)"
+# the push's locked pull: the same with T68, main moved between the clone's last sync and its push
+( cd "$c" && printf -- '- [ ] T68 eight\n' >> specs/468-x/tasks.md && stub T68 >> specs/468-x/plan.md && git commit -qam "file T68" )
+( cd "$D/seed" && git pull -q "$D/github.git" main && printf -- '- [x] T68 eight Withdrawn 2026-12-02: a duplicate\n' >> specs/468-x/tasks-done.md \
+  && git commit -qam "withdraw T68" && git push -q "$D/github.git" HEAD:main )
+OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "the push over the clone's stub (3: it merged into a file it touched)" 3 $?
+git -C "$D/github.git" show main:specs/468-x/plan.md | grep -q 'T68' && no_ "the push's pull kept T68's stale stub on GitHub main" || yes_
+}
+
 # GUARD_EDIT_OK: feature 375 amendment 4 (FR-022) - THE CASES RUN IN PARALLEL PARTS. This suite is held to the whole scripts
 # tree (feature 172: its push path reaches scripts at run time), so every script change re-runs it, and at 202-230 s it was
 # the long pole of a parallel hooks-test (specs/375-enforced-wave-process/research.md R3). Each case builds its own fixture
@@ -972,7 +999,7 @@ expect_out "backup NOT pushed to backup/c: no answer in 2 s"
 # longest first onto the lightest part (the times are the measured ones beside each case; a new case without one counts
 # 10 s), each part a subshell with its own $T, HOME and guard log. Every check still runs and is counted; a part that ends
 # before a case reports fails the suite and names the case. SYNC_PARTS=1 runs them one after another, as before.
-CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_12 case_13 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32 case_33 case_34 case_35 case_36 case_37 case_38 case_39 case_40)
+CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_12 case_13 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32 case_33 case_34 case_35 case_36 case_37 case_38 case_39 case_40 case_41)
 declare -A WEIGHT=([case_01]=1 [case_02]=1 [case_03]=1 [case_04]=1 [case_05]=1 [case_06]=1 [case_07]=1 [case_08]=1 [case_09]=1 [case_10]=1 [case_11]=1 [case_11b]=1 [case_11c]=2 [case_11d]=3 [case_12]=1 [case_13]=1 [case_14]=1 [case_15]=2 [case_16]=1 [case_17]=2 [case_18]=1 [case_19]=1 [case_20]=1 [case_21]=2 [case_22]=1 [case_23]=1 [case_24]=1 [case_25]=1 [case_26]=1 [case_27]=1 [case_27b]=1 [case_28]=1 [case_29]=1 [case_30]=1 [case_31]=2 [case_32]=2 [case_33]=1 [case_34]=1 [case_38]=2 [case_39]=1 [case_40]=4)  # seconds, each case alone less the suite's start and template (about 0.85 s), measured 2026-11-19 (feature 449 T205; case_17 6.6 s before its lock holder was killed whole)
 # SYNC_CASES="case_11 case_17" runs only those cases - to time one case where it lives (feature 383 amendment 3, plan D27); the
 # runner itself is tests/hooks/parts.sh since amendment 4 (plan D28), shared by every split suite

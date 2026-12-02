@@ -182,18 +182,8 @@ pub(super) fn again(root: &Path, sha: &str) -> Result<Vec<String>, String> {
     );
     let mut said = Vec::new();
     for path in names.iter().filter(|p| spec_file(p, "tasks.md")) {
-        let (rc, open) = git(root, &["show", &format!("HEAD:{path}")])?;
         let dir = path.strip_suffix("tasks.md").unwrap_or(path);
-        let read = |rel: &str| {
-            git(root, &["show", &format!("HEAD:{dir}{rel}")])
-                .ok()
-                .filter(|(rc, _)| *rc == 0)
-                .map(|(_, out)| out)
-        };
-        let base = joined(
-            if rc == 0 { &open } else { "" },
-            &archive::text(&read, DONE),
-        );
+        let base = held_at(root, "HEAD", dir)?;
         let text = std::fs::read_to_string(root.join(path)).unwrap_or_default();
         let done = done_text(&root.join(dir)).unwrap_or_default();
         let all = joined(&text, &done);
@@ -248,10 +238,7 @@ fn unstubbed(
     };
     let mut gone = Vec::new();
     for id in ids {
-        let closed = ["- [x] ", "- [X] "]
-            .iter()
-            .any(|b| boxes.lines().any(|l| l.starts_with(&format!("{b}{id} "))));
-        if !closed || gone.contains(id) {
+        if !closed(boxes, id) || gone.contains(id) {
             continue;
         }
         if let Ok(Some(left)) = without_stub(&plan, id) {
@@ -268,6 +255,57 @@ fn unstubbed(
         "{plan_md} (a closed task's stub, dropped: {})",
         gone.join(", ")
     )))
+}
+
+/// `dir`'s tasks.md and its archive at `rev` in `root`, read as one (spec-lint's taken-id reading, 468 T12); a file `rev` lacks is empty.
+pub(super) fn held_at(root: &Path, rev: &str, dir: &str) -> Result<String, String> {
+    let (rc, open) = git(root, &["show", &format!("{rev}:{dir}tasks.md")])?;
+    let read = |rel: &str| {
+        git(root, &["show", &format!("{rev}:{dir}{rel}")])
+            .ok()
+            .filter(|(rc, _)| *rc == 0)
+            .map(|(_, out)| out)
+    };
+    Ok(joined(
+        if rc == 0 { &open } else { "" },
+        &archive::text(&read, DONE),
+    ))
+}
+
+/// Does `boxes` hold `id`'s box ticked - done, or withdrawn?
+fn closed(boxes: &str, id: &str) -> bool {
+    ["- [x] ", "- [X] "]
+        .iter()
+        .any(|b| boxes.lines().any(|l| l.starts_with(&format!("{b}{id} "))))
+}
+
+/// A merged plan.md (a pull of main's, [`super::pull_stubs`]) without the unfilled stub of each task a side holds closed in its tasks
+/// (with their archive) and holds no section of in its plan.md - the stub stands only because the other side's older copy kept it
+/// (468 T74); the ids dropped. `sides` is each merged side's plan.md and tasks. WHY: a withdrawal removes its task's stub and a tick
+/// never leaves one unfilled, as [`unstubbed`] holds on a carry and a hand-in (468 T70); a pull merged plan.md as text, so a side
+/// that filed a task open kept its stub beside the other side's withdrawal of it. A section a side filled in, or a stub a side holds
+/// beside its own closed box, is left - the first for the plan review, the second that side's own.
+pub(super) fn stale_stubs(merged: &str, sides: [(&str, &str); 2]) -> (String, Vec<String>) {
+    let headed: Vec<&str> = merged
+        .lines()
+        .filter(|l| l.starts_with("##"))
+        .flat_map(|l| l.split(|c: char| !c.is_ascii_alphanumeric()))
+        .filter(|w| {
+            w.strip_prefix('T')
+                .is_some_and(|d| !d.is_empty() && d.bytes().all(|b| b.is_ascii_digit()))
+        })
+        .collect();
+    let (mut out, mut ids) = (merged.to_owned(), Vec::new());
+    // a stub dropped once is no section any more: the other side's pass finds nothing of it
+    for (plan, tasks) in sides {
+        for id in headed.iter().filter(|id| closed(tasks, id)) {
+            if let (Ok(None), Ok(Some(left))) = (without_stub(plan, id), without_stub(&out, id)) {
+                out = left;
+                ids.push((*id).to_owned());
+            }
+        }
+    }
+    (out, ids)
 }
 
 /// THE COMMIT FORM'S CLEAN PICK (464 T137): `sha` picked onto `root`'s HEAD uncommitted, the boxes it filed again dropped

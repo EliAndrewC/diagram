@@ -148,6 +148,11 @@ TASKS_BY_BLOCK='L7R_GATE_STALE_OK=1 scripts/gates/l7r-gate.sh land --merge-tasks
 # file and cannot rename the part, so after a pull that stops, `land --merge-archive` keeps main's parts, renumbers the clone's after
 # them, unions both indexes and commits the merge - where anything else stands unmerged it says so and the conflict stays, as before.
 MERGE_ARCHIVE='L7R_GATE_STALE_OK=1 scripts/gates/l7r-gate.sh land --merge-archive'
+# A CLOSED TASK'S STALE STUB DROPPED AFTER EACH PULL (468 T74): the tasks driver keeps a withdrawn box withdrawn (468 T72), but plan.md
+# merges as text, so the side that filed the task open brought its unfilled stub back; a driver cannot help (git runs one only where both
+# sides changed the file). `land --pull-stubs <HEAD before the pull>` reads the pull's merge commit against its two parents and commits
+# the stubs it drops on their own; a fast-forward or no merge does nothing, and it never fails the pull.
+PULL_STUBS='L7R_GATE_STALE_OK=1 scripts/gates/l7r-gate.sh land --pull-stubs'
 
 # GITHUB MAIN IS MAIN (feature 130, FR-001, research R7). The clone's `origin` is
 # GitHub over HTTPS - the container has no SSH key, and the public repository needs no credential
@@ -264,7 +269,8 @@ sync_in() { # [--mirror-only] [--background-render]
   # edited that main changed, and the coordinator's clone holds its plan.md, tasks.md, plan-review.json and review ledger edited while
   # the lane pushes - so where the pull would stop on such a file, take-tip.sh (land-alone's step 7, kept) takes main piece by piece,
   # the uncommitted work kept; a conflict it cannot resolve moves nothing and is named.
-  local take owed
+  local take owed pre
+  pre=$(git rev-parse HEAD)
   take="$(dirname "${BASH_SOURCE[0]}")/take-tip.sh"
   owed=$("$take" --owed origin/main) || die "could not read what GitHub main changes under the clone's uncommitted edits (above)"
   if [ -n "$owed" ]; then
@@ -276,6 +282,7 @@ sync_in() { # [--mirror-only] [--background-render]
     git -c merge.directoryRenames=true -c merge.union.driver="$UNION_BY_ROW" -c merge.tasks.driver="$TASKS_BY_BLOCK" \
       pull --no-rebase origin main || ( cd "$ROOT" && eval "$MERGE_ARCHIVE" )
   fi
+  ( cd "$ROOT" && eval "$PULL_STUBS" "$pre" ) || :
   "$(dirname "${BASH_SOURCE[0]}")/reviews/layout_carry.sh" "$ROOT"   # this clone's artifacts follow the move (FR-008)
   clone_index_refresh
   clone_page_refresh
@@ -487,7 +494,7 @@ push_cmd() {
     if [ -n "$seams" ] && [ -n "${CI_MERGE:-}" ]; then bash -c "$CI_MERGE"; else ( cd "$ROOT" && make --no-print-directory gated-check ); fi \
       || die "gated route: nothing landed (the conditions refused - see above; the work stays in this clone)"
   fi
-  flock "$LOCK" sh -c '{ git -c merge.union.driver="$1" -c merge.tasks.driver="$2" pull --no-rebase origin main || eval "$3"; } && git push origin HEAD:main' sh "$UNION_BY_ROW" "$TASKS_BY_BLOCK" "$MERGE_ARCHIVE"
+  flock "$LOCK" sh -c 'pre=$(git rev-parse HEAD) && { git -c merge.union.driver="$1" -c merge.tasks.driver="$2" pull --no-rebase origin main || eval "$3"; } && { eval "$4 $pre" || :; } && git push origin HEAD:main' sh "$UNION_BY_ROW" "$TASKS_BY_BLOCK" "$MERGE_ARCHIVE" "$PULL_STUBS"
   # A HOLD THIS PUSH LANDED IS RELEASED (461 T174): a builder's pool tree whose work origin/main now holds - carried by the session
   # from a builder stopped short of make builder-done - is freed, one line a tree; it never fails the push (nothing held: silent)
   "$ROOT/scripts/gates/l7r-gate.sh" builder-tree pushed >&2 || :
