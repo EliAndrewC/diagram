@@ -30,8 +30,10 @@
 //!   fails the handout; `L7R_SAMPLER=0` asks for none.
 //! - WHAT HOLDS A FREE TREE: an uncommitted path - modified, deleted or untracked - whose content is not the clone's HEAD's. A
 //!   builder never commits and its work is carried to the clone, so a released tree still holds the landed edits; those are in
-//!   HEAD and are no work to lose, so the tree is brought to HEAD over them. Anything else refuses, each path named;
-//!   `DISCARD="<reason>"` brings it over them (`git checkout -f`, `git clean -fd`: ignored files stay), the reason on the pool's log.
+//!   HEAD and are no work to lose, so the tree is brought to HEAD over them. Anything else - a parked task's work - is pinned to
+//!   `refs/l7r/keep/<holder>-parked` and the tree taken over it (470 T28, `pin.rs`); a pin that fails refuses, each path named.
+//!   `DISCARD="<reason>"` brings it over them unpinned (`git checkout -f`, `git clean -fd`: ignored files stay), the reason on the
+//!   pool's log.
 //!   A free tree so held is never passed over for a new cold one: the cold tree is the mistake this tool exists to end.
 //! - `release <tasks> [feature]` (`make builder-tree-release`) and `landed <feature> <tasks>` (`make land`, after a landing): the
 //!   tree freed, it and its build cache left in place, brought to HEAD where nothing holds it - parked at the shared tools' good
@@ -573,8 +575,8 @@ fn take(
     if let Some(refusal) = pids::refusal(env) {
         return refusal;
     }
-    // and the containers' memory past its line (470 T25)
-    if let Some(refusal) = memuse::refusal(env, &p.common) {
+    // and the containers' memory past its line (470 T25), an ordinary handout yielding to a lane repair owed (470 T28)
+    if let Some(refusal) = memuse::refusal(env, &p.common, &trees, tasks, feature) {
         return refusal;
     }
     let mut notes = freed_landed(p, &mut trees, env);
@@ -590,16 +592,22 @@ fn take(
         }
         let was = text(&git(&tree, &["rev-parse", "HEAD"]).1);
         let lost = bring(&tree, &start.sha, !env.discard.is_empty());
-        if !lost.is_empty() {
+        // a parked task's work pinned to a keep ref and the tree taken over it (470 T28), else it holds the tree as before
+        let pinned = (!lost.is_empty()).then(|| pin::pin(p, &tree, &lost, env));
+        if let Some(Err(why)) = pinned {
             blocked = true;
             let _ = writeln!(
                 notes,
-                "builder-tree: {} is free and held by uncommitted work that is not in {}: {}",
+                "builder-tree: {} is free and held by uncommitted work that is not in {}: {} (not pinned: {why})",
                 tree.display(),
                 start.name,
                 some(&lost)
             );
             continue;
+        }
+        if let Some(Ok(said)) = pinned {
+            notes.push_str(&said);
+            bring(&tree, &start.sha, true);
         }
         if !env.discard.is_empty() {
             note(p, env, "discard", &tree, &env.discard);
@@ -868,6 +876,7 @@ mod layout;
 mod memuse;
 mod park;
 mod pids;
+mod pin;
 mod pushed;
 mod settled;
 mod standing;

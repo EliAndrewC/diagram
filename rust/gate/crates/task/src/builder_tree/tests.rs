@@ -139,7 +139,7 @@ fn a_tree_is_made_cold_handed_out_again_warm_and_survives_its_landing() {
 }
 
 #[test]
-fn work_not_in_head_holds_a_free_tree_and_no_cold_one_is_made_past_it() {
+fn a_discard_takes_a_free_tree_over_its_work_and_no_cold_one_is_made_past_it() {
     let (dir, root) = world("pool-held");
     let mut e = env(&dir);
     let b1 = dir.join("repo-b1");
@@ -150,16 +150,8 @@ fn work_not_in_head_holds_a_free_tree_and_no_cold_one_is_made_past_it() {
     put(&b1, "scripts/a.py", "x = 3\n");
     let freed = run(&words(&["release", "T01", "9001"]), &root, &e);
     assert!(freed.stdout.contains("left as it is, holding uncommitted work that is not in the clone's HEAD (scripts/a.py, ") && freed.stdout.contains(" and 3 more)"), "{}", freed.stdout);
-    let held = run(&words(&["take", "T02", "9001"]), &root, &e);
-    assert_eq!(held.code, 2);
-    assert!(
-        held.stderr.contains("is free and held by uncommitted work")
-            && held.stderr.contains("DISCARD="),
-        "{}",
-        held.stderr
-    );
-    assert!(!dir.join("repo-b2").exists());
-    // the discard needs its reason, then takes the tree over the work
+    // the discard needs its reason, then takes the tree over the work, pinning none of it (470 T28: without one it is pinned,
+    // `tests/pin.rs`)
     e.discard = "no".to_owned();
     assert!(run(&words(&["take", "T02", "9001"]), &root, &e)
         .stderr
@@ -171,6 +163,8 @@ fn work_not_in_head_holds_a_free_tree_and_no_cold_one_is_made_past_it() {
     assert!(std::fs::read_to_string(root.join(".git/builder-pool.log"))
         .unwrap()
         .contains("\"event\":\"discard\""));
+    assert_eq!(git(&root, &["for-each-ref", "refs/l7r/keep"]), "");
+    assert!(!dir.join("repo-b2").exists());
     // a holder that died left the lock: the next command takes its turn
     put(&root, ".git/builder-pool.lock", "");
     e.discard.clear();
@@ -743,6 +737,7 @@ mod layout;
 mod memuse;
 mod park;
 mod pids;
+mod pin;
 mod prewarm_built;
 mod repair;
 mod staging_start;

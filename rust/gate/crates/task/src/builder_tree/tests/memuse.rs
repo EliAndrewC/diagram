@@ -71,3 +71,58 @@ fn a_new_tree_is_refused_past_the_memory_line_and_a_held_one_handed_back() {
     let free = run(&words(&["take", "T03", "9001-x"]), &root, &e);
     assert_eq!(free.code, 0, "{}", free.stderr);
 }
+
+/// The lane's repair r1 of 9001 `task`, ejected from lane-1 and owed, written into `root`'s lane files.
+fn owe(root: &std::path::Path, id: &str, task: &str) {
+    let lane = root.join(".git/l7r-lane");
+    let append = |file: &str, line: String| {
+        let path = lane.join(file);
+        let was = std::fs::read_to_string(&path).unwrap_or_default();
+        put(&path, &format!("{was}{line}\n"));
+    };
+    append("repairs.jsonl", format!("{{\"utc\": \"2026-12-02T05:28:21Z\", \"repair\": \"{id}\", \"feature\": \"9001-x\", \"tasks\": [\"{task}\"], \"kind\": \"fix\", \"ejected\": [\"0123456789abcdef0123456789abcdef0123456{}\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"rust/gate lint\"], \"attempt\": \"/c/.git/l7r-lane/attempts/lane-1-1.log\"}}", &id[1..]));
+    append("lane.jsonl", format!("{{\"utc\": \"2026-12-02T05:28:21Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"0123456789abcdef0123456789abcdef0123456{}\", \"repair\": \"{id}\", \"why\": \"red\"}}", &id[1..]));
+}
+
+#[test]
+fn a_lane_repair_owed_gets_the_next_tree_and_an_ordinary_handout_yields_to_it() {
+    // RED FIRST (470 T28; r129, lane-84, 2026-12-02): the repair was refused at 6.33 and 6.05 GiB as an ordinary task, while five
+    // ordinary builders held the memory and nothing held their next handouts back for it
+    let (dir, root) = world("pool-memuse-lane");
+    let mut e = env(&dir);
+    e.cap = 4;
+    put(&e.cgroup.join("memory.max"), &format!("{}\n", 10 * GIB));
+    // 4 GiB in use: under the 6.00 GiB line, but less than a compile's 2.54 GiB below it
+    put(
+        &e.cgroup.join("memory.stat"),
+        &format!("anon {}\nkernel 0\n", 4 * GIB),
+    );
+    // no repair owed: handed out as ever
+    let plain = run(&words(&["take", "T01", "9001-x"]), &root, &e);
+    assert_eq!(plain.code, 0, "{}", plain.stderr);
+    // the lane's repair of T02 owed, no tree holding it: an ordinary handout yields, the repair named
+    owe(&root, "r1", "T02");
+    let ordinary = run(&words(&["take", "T03", "9001-x"]), &root, &e);
+    assert_eq!(ordinary.code, 2);
+    assert_eq!(ordinary.stderr, "builder-tree: refused - no tree handed out: the lane's owed repair 9001 T02 (repair r1) holds no tree yet, and memory in use is 4.00 of 10.00 GiB (anon + kernel, this container's own - no fresh sample of the containers' shared cap), less than a compile's 2.54 GiB under the line of 0.6 of the cap (6.00 GiB): the next tree is the lane's (470 T28: r129 waited past the line on 2026-12-02 while five ordinary builders held the memory)\nbuilder-tree: brief the repair first (make builder-next prints its command), or ask again once it holds its tree or a running compile ends\n");
+    // the repair's own handout goes ahead
+    let repair = run(&words(&["take", "T02", "9001-x"]), &root, &e);
+    assert_eq!(repair.code, 0, "{}", repair.stderr);
+    // held, it is owed no more room: the ordinary handout goes ahead
+    let after = run(&words(&["take", "T03", "9001-x"]), &root, &e);
+    assert_eq!(after.code, 0, "{}", after.stderr);
+    // past the line a repair still waits - the line is memguard's - and is told ordinary handouts yield to it meanwhile
+    owe(&root, "r2", "T04");
+    put(
+        &e.cgroup.join("memory.stat"),
+        &format!("anon {}\nkernel 0\n", 7 * GIB),
+    );
+    let waits = run(&words(&["take", "T04", "9001-x"]), &root, &e);
+    assert_eq!(waits.code, 2);
+    assert!(
+        waits.stderr.starts_with("builder-tree: refused - no tree handed out: memory in use is 7.00 of 10.00 GiB")
+            && waits.stderr.ends_with("builder-tree: this is the lane's repair 9001 T04 (repair r2): an ordinary handout yields to it from 3.46 GiB in use meanwhile, so the room a running compile frees is its (470 T28)\n"),
+        "{}",
+        waits.stderr
+    );
+}
