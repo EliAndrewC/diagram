@@ -77,9 +77,15 @@ pub(super) fn class(record: &Value) -> Option<Class> {
     })
 }
 
-/// The task a tick's escape record asked for, as `<feature> <task>` (the feature from its place); None for a record of no tick, and
-/// `Some(None)` for a tick's record with no `task` (written before 474 T12).
-fn tick_task(record: &Value) -> Option<Option<String>> {
+/// The task a tick's escape record asked for: `Named` with `<feature> <task>` (the feature from its place), `Unnamed` for a tick's
+/// record with no `task` (written before 474 T12).
+enum TickTask {
+    Named(String),
+    Unnamed,
+}
+
+/// The tick's task of a record, None for a record of no tick.
+fn tick_task(record: &Value) -> Option<TickTask> {
     let feature = record
         .get("target")
         .and_then(Value::as_str)?
@@ -88,7 +94,9 @@ fn tick_task(record: &Value) -> Option<Option<String>> {
         record
             .get("task")
             .and_then(Value::as_str)
-            .map(|task| format!("{feature} {task}")),
+            .map_or(TickTask::Unnamed, |task| {
+                TickTask::Named(format!("{feature} {task}"))
+            }),
     )
 }
 
@@ -107,7 +115,7 @@ pub(super) fn lines(records: &[Value]) -> Vec<String> {
         let n = classes.iter().filter(|k| **k == c).count();
         out.push(format!("  {n:>6}  {}", c.label()));
     }
-    let ticks: Vec<Option<String>> = records.iter().filter_map(tick_task).collect();
+    let ticks: Vec<TickTask> = records.iter().filter_map(tick_task).collect();
     if ticks.is_empty() {
         return out;
     }
@@ -116,13 +124,18 @@ pub(super) fn lines(records: &[Value]) -> Vec<String> {
         ticks.len()
     ));
     let mut by: BTreeMap<&str, usize> = BTreeMap::new();
-    for task in ticks.iter().flatten() {
-        *by.entry(task).or_default() += 1;
+    for tick in &ticks {
+        if let TickTask::Named(task) = tick {
+            *by.entry(task).or_default() += 1;
+        }
     }
     let mut rows: Vec<(&str, usize)> = by.into_iter().collect();
     rows.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
     out.extend(rows.iter().map(|(task, n)| format!("  {n:>6}  {task}")));
-    let none = ticks.iter().filter(|t| t.is_none()).count();
+    let none = ticks
+        .iter()
+        .filter(|t| matches!(t, TickTask::Unnamed))
+        .count();
     if none > 0 {
         out.push(format!(
             "  {none:>6}  no task recorded (a record before 474 T12)"

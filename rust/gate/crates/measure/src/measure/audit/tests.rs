@@ -361,6 +361,44 @@ fn a_plan_gate_escape_is_classed_by_what_its_record_says_was_held() {
     );
 }
 
+/// 474 T12's tick lines: none where no record is a tick's, and several tasks asked listed most first, a tie by name.
+#[test]
+fn the_tick_escapes_are_listed_most_first_and_none_without_a_tick() {
+    let dir = scratch("audit-held-ticks");
+    let none = dir.join("none");
+    let record = |name: &str, target: &str, task: &str| {
+        put(
+            &dir,
+            &format!(".git/l7r-records/bypass-log/2026-11/{name}.json"),
+            &format!(
+                r#"{{"utc": "2026-11-26T0{name}", "target": "{target}", "why": "x", "held": []{task}}}"#
+            ),
+        );
+    };
+    // only a push's record: the class lines, no tick lines
+    record("1", "plan-gate push", "");
+    let said = run(&["runs"], &dir, &none).stdout;
+    assert!(said.contains("PLAN_REVIEW_OK escapes by what the plan gate held"));
+    assert!(!said.contains("at a tick by the task asked"));
+    // T2 asked twice, T1 and T3 once each: T2 first, then T1 before T3 by name
+    record("2", "plan-gate tick 474-x", r#", "task": "T3""#);
+    record("3", "plan-gate tick 474-x", r#", "task": "T2""#);
+    record("4", "plan-gate tick 474-x", r#", "task": "T1""#);
+    record("5", "plan-gate tick 474-x", r#", "task": "T2""#);
+    let said = run(&["runs"], &dir, &none).stdout;
+    let tail = said.split_once("by the task asked").map_or("", |(_, t)| t);
+    assert_eq!(
+        tail,
+        concat!(
+            " (each record's `task`, 474 T12) - 4 records\n",
+            "       2  474-x T2\n",
+            "       1  474-x T1\n",
+            "       1  474-x T3\n",
+            "\n"
+        )
+    );
+}
+
 /// 451 T444's fixture log: each row's file name, guard, event, rule and detail (a JSON value) - each class left out and each look-alike.
 const FIXTURE_ROWS: [(&str, &str, &str, &str, &str); 15] = [
     (
