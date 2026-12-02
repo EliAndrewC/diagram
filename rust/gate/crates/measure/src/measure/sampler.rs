@@ -512,7 +512,7 @@ pub fn work(
         ),
     );
     let mut last = others::Last::new();
-    let mut adjuster = adjust::Adjuster::new();
+    let mut adjuster = adjust::Adjuster::seeded(&env.samples(), at0, env.every_s);
     let why = loop {
         let at = clock();
         if read(&pid) != mine {

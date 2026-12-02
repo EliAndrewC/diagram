@@ -25,11 +25,21 @@
 //!   [`HOST_UP_S`], the slot waits under [`SLOT_LINE`] for [`SLOT_UP_S`] (no tree held is no reading, never over) and the shared
 //!   cap's room over the compile's peak and margin for [`MEM_UP_S`], the handout's reading at or under its line for [`MEM_UP_S`]
 //!   too (470 T38), and the process slots under their line for [`PIDS_UP_S`].
+//! - UP ONE, too, where a step down on memory is owed back (470 T61): a step down whose reasons hold the shared cap's room or the
+//!   handout's reading adds one to the record's `mem_owed`, and while one is owed the count steps back up once the room over a
+//!   compile's peak plus margin and the handout's reading under its line have held for [`MEM_UP_S`] - the down's own reading,
+//!   mirrored - and no step-down reading holds now (each down rule's own test, at its own window). Every up gives one back. WHY:
+//!   on 2026-12-02 the sampler stepped 3 to 2 at 03:58:35Z on the shared cap (7.38 of 10.00 GiB) and held 2 for nine hours while
+//!   memory had room in 1,193 of 2,977 samples: the all-calm up above never held (the build-slot waits under their line for ten
+//!   minutes in 31 of them), so a step taken for memory waited on readings that had not stepped it. A step another reading took
+//!   is still given back only by the all-calm up.
 //! - BETWEEN: never past the tiers' builders setting (`make builders-set`, the ceiling, read each sample) nor under
 //!   `builder_auto::FLOOR` (two), and no step within [`STEP_GAP_S`] of the last, so a pressure average sees a step before the next.
 //! - AN UNKNOWN READING of the others (`others_unknown`) is no other container seen: the host's own pressure, which includes
 //!   theirs, still steps the count down. A window held needs samples back to its start: a sampler started or rebuilt (its history
-//!   is in its memory) waits a window out before an up or a host step.
+//!   is in its memory) takes its history back from the rows of its own samples file ([`Adjuster::seeded`], 470 T61): since 470
+//!   T32 a sampler re-runs itself on every rebuild - 111 times in five hours on 2026-12-02, a median 7.6 min apart - so a history
+//!   held only in memory never filled the all-calm up's 20-minute window, while the at-once downs need none.
 //!
 //! Every threshold is a GUESS knob but [`COMPILE_PEAK_GIB`], measured (`dev/audits/builder-count-auto.md`).
 
@@ -89,6 +99,9 @@ pub const MEM_LINE_DOWN_S: u64 = 180;
 /// The seconds the process slots must stay at or under `l7r_shared::pids::DOWN_FRAC` of `pids.max` before a step up. GUESS (463
 /// T108, as [`MEM_UP_S`]): a check run's fan-out lasts minutes, so a lull between two is not read as room.
 pub const PIDS_UP_S: u64 = 600;
+/// The bytes of the samples file's end a re-run reads its history from (470 T61): a row is about 1.6 KB, so the longest window's
+/// 121 rows at ten seconds are about 200 KB.
+const SEED_BYTES: u64 = 1 << 20;
 /// Bytes in a GiB.
 const GIB: f64 = 1_073_741_824.0;
 
@@ -185,11 +198,12 @@ pub fn seen(row: &Value, at: u64) -> Seen {
     }
 }
 
-/// A step: the count to, and why.
+/// A step: the count to, why, and the memory steps owed back after it (470 T61).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Step {
     pub to: usize,
     pub why: String,
+    pub owed: usize,
 }
 
 /// Whether every sample of `hist` in the `window` seconds before `now` holds `ok`, and the history reaches back that far (its
@@ -200,8 +214,7 @@ fn held(hist: &[Seen], now: u64, window: u64, every: u64, ok: impl Fn(&Seen) -> 
     reaches && hist.iter().filter(|s| s.at >= from).all(ok)
 }
 
-/// THE RULE (the module's note): `hist` the samples in time order, the last one now; `count` the count now, `ceiling` the tiers'
-/// setting, `last_step` when the last step was (none: never), `every` the interval.
+/// [`decide_owed`] with no memory step owed.
 #[must_use]
 pub fn decide(
     hist: &[Seen],
@@ -209,6 +222,21 @@ pub fn decide(
     ceiling: usize,
     last_step: Option<u64>,
     every: u64,
+) -> Option<Step> {
+    decide_owed(hist, count, ceiling, last_step, every, 0)
+}
+
+/// THE RULE (the module's note): `hist` the samples in time order, the last one now; `count` the count now, `ceiling` the tiers'
+/// setting, `last_step` when the last step was (none: never), `every` the interval, `owed` the steps down on memory not yet given
+/// back.
+#[must_use]
+pub fn decide_owed(
+    hist: &[Seen],
+    count: usize,
+    ceiling: usize,
+    last_step: Option<u64>,
+    every: u64,
+    owed: usize,
 ) -> Option<Step> {
     let now = hist.last()?;
     if last_step.is_some_and(|t| now.at < t + STEP_GAP_S) {
@@ -224,9 +252,9 @@ pub fn decide(
     let mem_short = now.mem_short();
     let pids_short = now.pids_short();
     let past_line = held(hist, now.at, MEM_LINE_DOWN_S, every, Seen::past_line);
-    if count > floor
-        && (!now.busy.is_empty() || host_hot || slot_hot || mem_short || past_line || pids_short)
-    {
+    let down_now =
+        !now.busy.is_empty() || host_hot || slot_hot || mem_short || past_line || pids_short;
+    if count > floor && down_now {
         let mut why = String::new();
         for (id, io, cores) in &now.busy {
             let _ = write!(why, "{}another container ({id}) busy: io full avg60 {io:.1}% (over {OTHER_IO_FULL60_PCT}), {cores:.2} cores (over {OTHER_CPU_CORES})", if why.is_empty() { "" } else { "; " });
@@ -278,7 +306,12 @@ pub fn decide(
                 s.line(pids::DOWN_FRAC).unwrap_or(0)
             );
         }
-        return Some(Step { to: count - 1, why });
+        let owed = owed + usize::from(mem_short || past_line);
+        return Some(Step {
+            to: count - 1,
+            why,
+            owed,
+        });
     }
     let quiet = held(hist, now.at, QUIET_S, every, |s| s.busy.is_empty());
     let host_calm = held(hist, now.at, HOST_UP_S, every, |s| {
@@ -301,9 +334,20 @@ pub fn decide(
     let slot_now = now
         .slot
         .map_or_else(|| "none".to_owned(), |r| format!("{r:.1}"));
-    (count < ceiling && quiet && host_calm && slot_calm && mem_roomy && pids_roomy).then(|| Step {
+    if count >= ceiling {
+        return None;
+    }
+    if !(quiet && host_calm && slot_calm && mem_roomy && pids_roomy) {
+        return (owed > 0 && mem_roomy && !down_now).then(|| Step {
+            to: count + 1,
+            why: format!("a memory step given back (470 T61): shared memory room over {:.2} GiB and the handout's reading under its line for {} min ({room_now} now), no step-down reading held ({owed} owed)", COMPILE_PEAK_GIB + MEM_MARGIN_GIB, MEM_UP_S / 60),
+            owed: owed - 1,
+        });
+    }
+    Some(Step {
         to: count + 1,
         why: format!("no other container busy for {} min, host io full avg300 under {HOST_UP_PCT}% for {} min ({:.1}% now), build-slot waits under {SLOT_LINE} min a tree-hour for {} min ({slot_now} now) and shared memory room over {:.2} GiB for {} min ({room_now} now), the handout's memory reading under its line as long (470 T38), process slots under {} of pids.max for {} min ({pids_now} now)", QUIET_S / 60, HOST_UP_S / 60, now.host300.unwrap_or(0.0), SLOT_UP_S / 60, COMPILE_PEAK_GIB + MEM_MARGIN_GIB, MEM_UP_S / 60, pids::DOWN_FRAC, PIDS_UP_S / 60),
+        owed: owed.saturating_sub(1),
     })
 }
 
@@ -319,6 +363,40 @@ impl Adjuster {
     #[must_use]
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// An adjuster whose history is the rows of the samples file `samples` in the longest window before `at` (the module's note,
+    /// 470 T61): a row that does not read, or names no time, is skipped; none where the file is unread.
+    #[must_use]
+    pub fn seeded(samples: &Path, at: u64, every: u64) -> Self {
+        use std::io::{Read as _, Seek as _, SeekFrom};
+        let mut a = Self::new();
+        let Ok(mut file) = std::fs::File::open(samples) else {
+            return a;
+        };
+        let len = file.metadata().map_or(0, |m| m.len());
+        let _ = file.seek(SeekFrom::Start(len.saturating_sub(SEED_BYTES)));
+        let mut bytes = Vec::new();
+        let _ = file.read_to_end(&mut bytes);
+        let from = at.saturating_sub(HOST_UP_S + every);
+        for line in String::from_utf8_lossy(&bytes).lines() {
+            let Ok(row) = serde_json::from_str::<Value>(line) else {
+                continue;
+            };
+            #[expect(
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss,
+                reason = "epoch seconds of a sample's own time"
+            )]
+            let when = row["utc"]
+                .as_str()
+                .and_then(l7r_shared::iso::parse)
+                .map(|t| t as u64);
+            if let Some(t) = when.filter(|t| *t >= from && *t < at) {
+                a.hist.push(seen(&row, t));
+            }
+        }
+        a
     }
 
     /// The sample `row` at `at` given its `slot_wait` reading (461 T244): the pool trees' wait minutes in the last
@@ -376,9 +454,25 @@ impl Adjuster {
             .and_then(|n| usize::try_from(n).ok());
         let count = stepped.unwrap_or(ceiling).min(ceiling);
         let last_step = record.as_ref().and_then(|r| r["at"].as_u64());
-        let step = decide(&self.hist, count, ceiling, last_step, every)?;
+        let owed = record.as_ref().map_or(0, owed_of).min(ceiling - count);
+        let step = decide_owed(&self.hist, count, ceiling, last_step, every, owed)?;
         Some(write(common, row, at, count, ceiling, &step))
     }
+}
+
+/// The memory steps a record owes back: its `mem_owed`, else (a record before 470 T61) one where its `why` names a memory reading.
+fn owed_of(record: &Value) -> usize {
+    record["mem_owed"].as_u64().map_or_else(
+        || {
+            let why = record["why"].as_str().unwrap_or("");
+            usize::from(
+                record["from"].as_u64() > record["count"].as_u64()
+                    && (why.contains("shared memory cap")
+                        || why.contains("handout's memory reading")),
+            )
+        },
+        |n| usize::try_from(n).unwrap_or(usize::MAX),
+    )
 }
 
 /// A step recorded (the module's note); the line it says.
@@ -386,7 +480,7 @@ fn write(common: &Path, row: &Value, at: u64, from: usize, ceiling: usize, step:
     let utc = super::utc(at);
     let figures = json!({"host": row.get("host"), "own": row.get("own"), "others": row.get("others"),
         "others_unknown": row.get("others_unknown"), "slot_wait": row.get("slot_wait"), "shared": row.get("shared"), "pids": row.get("pids")});
-    let rec = json!({"count": step.to, "ceiling": ceiling, "at": at, "utc": utc, "from": from, "why": step.why, "figures": figures});
+    let rec = json!({"count": step.to, "ceiling": ceiling, "at": at, "utc": utc, "from": from, "why": step.why, "mem_owed": step.owed, "figures": figures});
     let _ = std::fs::write(builder_auto::path(common), format!("{rec}\n"));
     let line = json!({"knob": "builders-auto", "from": from.to_string(), "to": step.to.to_string(), "why": step.why,
         "who": "the sampler (461 T231)", "ceiling": ceiling, "figures": figures});

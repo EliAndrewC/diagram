@@ -79,9 +79,32 @@ pub fn within(recorded: usize, stepped: Option<usize>) -> usize {
     stepped.map_or(recorded, |s| s.min(recorded))
 }
 
+/// THE STALL SAID (470 T61): where the living sampler's stepped count under `common` holds the pool under `recorded` (`make
+/// builders-set`), one line naming both, the step's reading and its age at `now` (epoch seconds); none otherwise. WHY: on 2026-12-02
+/// a step to 2 held the pool there nine hours with the recorded count 4, and `make builder-next` said only "2 of 2 builders in
+/// flight" - the GM noticed it, not the session.
+// GUARD_EDIT_OK: feature 470 T61 - the stepped count's hold said where make builder-next prints the count
+#[must_use]
+pub fn holding(common: &Path, proc: &Path, recorded: usize, now: u64) -> Option<String> {
+    let rec = record(common)?;
+    let count = read_in(common, proc).filter(|n| *n < recorded)?;
+    let age = rec["at"].as_u64().map_or_else(
+        || "of an unknown age".to_owned(),
+        |at| {
+            let m = now.saturating_sub(at) / 60;
+            format!("{}h{:02}m ago", m / 60, m % 60)
+        },
+    );
+    Some(format!(
+        "the sampler's stepped count {count} holds the pool under the recorded {recorded} since {} ({age}): {} - it steps back up by itself as its readings allow (461 T231, 470 T61); `make sampler` shows it\n",
+        rec["utc"].as_str().unwrap_or("?"),
+        rec["why"].as_str().unwrap_or("?")
+    ))
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{began, read_in, record, sampler_alive, within, FILE, SAMPLER_PID};
+    use super::{began, holding, read_in, record, sampler_alive, within, FILE, SAMPLER_PID};
     use crate::tempdir::TempDir;
     use std::path::Path;
 
@@ -113,5 +136,29 @@ mod tests {
             (within(4, Some(2)), within(4, Some(6)), within(4, None)),
             (2, 4, 4)
         );
+    }
+
+    #[test]
+    fn a_stepped_count_holding_the_pool_under_the_recorded_one_is_said_with_its_reading_and_age() {
+        let t = TempDir::new("builder-auto-holding");
+        let common = t.path();
+        let proc = Path::new("/proc");
+        assert_eq!(holding(common, proc, 4, 0), None);
+        // the stuck record of 2026-12-02, nine hours on
+        std::fs::write(common.join(FILE), r#"{"count": 2, "ceiling": 4, "at": 1796183915, "utc": "2026-12-02T03:58:35Z", "why": "the containers' shared memory cap: 7.38 of 10.00 GiB in use"}"#).unwrap();
+        // its sampler gone: no hold
+        assert_eq!(holding(common, proc, 4, 1_796_183_915), None);
+        std::fs::write(common.join(SAMPLER_PID), me()).unwrap();
+        assert_eq!(
+            holding(common, proc, 4, 1_796_183_915 + 9 * 3600 + 25 * 60).unwrap(),
+            "the sampler's stepped count 2 holds the pool under the recorded 4 since 2026-12-02T03:58:35Z (9h25m ago): the containers' shared memory cap: 7.38 of 10.00 GiB in use - it steps back up by itself as its readings allow (461 T231, 470 T61); `make sampler` shows it\n"
+        );
+        // at or over the recorded count: nothing held
+        assert_eq!(holding(common, proc, 2, 1_796_183_915), None);
+        // a record with no time nor reading
+        std::fs::write(common.join(FILE), r#"{"count": 2}"#).unwrap();
+        assert!(holding(common, proc, 4, 0)
+            .unwrap()
+            .contains("since ? (of an unknown age): ?"));
     }
 }

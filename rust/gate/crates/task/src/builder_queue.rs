@@ -660,6 +660,19 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
         let trees = builder_pool::read(&p.common);
         let free = trees.iter().filter(|t| t.free()).count();
         let _ = writeln!(out, "builder-next: {} of {builders} builders in flight (L7R_BUILDERS), {free} pool tree(s) free", trees.len() - free);
+        // 470 T61: a stepped count holding the pool under the recorded one is said, with its reading and age
+        let recorded = queue::recorded(Some(cwd), queue::BUILDERS);
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_secs());
+        if let Some(held) = (builders < recorded)
+            .then(|| {
+                l7r_shared::builder_auto::holding(&p.common, Path::new("/proc"), recorded, now)
+            })
+            .flatten()
+        {
+            out += &format!("builder-next: {held}");
+        }
     }
     reply(
         out,

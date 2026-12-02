@@ -81,6 +81,25 @@ fn the_next_entry_is_named_with_its_command_and_what_it_passed_over() {
     assert!(full.stdout.ends_with(
         "builder-next: 1 of 1 builders in flight (L7R_BUILDERS), 0 pool tree(s) free\n"
     ));
+    // 470 T61: the living sampler's stepped count holding the pool under the recorded one is said, with its reading and age
+    let common = root.join(".git");
+    let pid = std::process::id();
+    let start = l7r_shared::builder_auto::began(Path::new("/proc"), pid).unwrap();
+    std::fs::write(
+        common.join(l7r_shared::builder_auto::SAMPLER_PID),
+        format!("{pid} {start}"),
+    )
+    .unwrap();
+    std::fs::write(
+        common.join(l7r_shared::builder_auto::FILE),
+        r#"{"count": 1, "at": 1, "utc": "1970-01-01T00:00:01Z", "why": "the containers' shared memory cap"}"#,
+    )
+    .unwrap();
+    let held = run("builder-next", &words(&["9001"]), &root, "", 1).stdout;
+    assert!(held.contains("builder-next: the sampler's stepped count 1 holds the pool under the recorded 4 since 1970-01-01T00:00:01Z ("), "{held}");
+    // the count the caller was given at the recorded one (L7R_BUILDERS over both): nothing said
+    let given = run("builder-next", &words(&["9001"]), &root, "", 4).stdout;
+    assert!(!given.contains("stepped count"), "{given}");
 }
 
 #[test]
