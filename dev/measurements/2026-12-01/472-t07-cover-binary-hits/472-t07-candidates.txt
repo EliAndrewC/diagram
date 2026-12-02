@@ -1,0 +1,6 @@
+lane-72: candidates 14, stood 0, candidates' tests+report 65.5 s of 314.5 s summed; tests and reports of 34 crate(s), 5 at a time 72.0 s
+  browser embed archive author bundle diffrun downloads owed pages registry research semantic uncited mode_a
+lane-73: candidates 18, stood 0, candidates' tests+report 114.4 s of 299.6 s summed; tests and reports of 34 crate(s), 5 at a time 69.6 s
+  browser embed archive author bundle diffrun downloads land owed plan pool record registry research rustc semantic uncited mode_a
+lane-74: candidates 19, stood 0, candidates' tests+report 97.3 s of 296.7 s summed; tests and reports of 34 crate(s), 5 at a time 65.9 s
+  browser embed archive author bundle claims diffrun downloads owed plan pool record registry research rustc semantic tree uncited mode_a

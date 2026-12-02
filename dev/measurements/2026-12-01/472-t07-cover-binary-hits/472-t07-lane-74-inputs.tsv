@@ -1,0 +1,35 @@
+rust/browser	rs-moved	0	60	
+rust/embed	rs-moved	0	60	
+rust/gate	input-moved	2	224	rust/gate/CLAUDE.md rust/gate/crates/lane/Cargo.toml
+rust/gate/crates/arbiter	rs-moved	0	86	
+rust/gate/crates/archive	rs-moved	0	60	
+rust/gate/crates/author	rs-moved	0	60	
+rust/gate/crates/bundle	rs-moved	0	61	
+rust/gate/crates/checks	input-moved	425	0	.claude/agents/spec-amend.md .claude/agents/spec-cycle.md .gitignore
+rust/gate/crates/ci	input-moved	8	86	scripts/container/builder-brief.md scripts/container/setup-dev-env.sh scripts/gates/closing-checks.sh
+rust/gate/crates/claims	rs-moved	0	80	
+rust/gate/crates/cohort	input-moved	9	79	Makefile scripts/container/builder-brief.md scripts/container/setup-dev-env.sh
+rust/gate/crates/core	input-moved	80	0	rust/gate/crates/claims/src/claims/context.rs rust/gate/crates/plan/src/plan.rs rust/gate/crates/plan/src/plan/bundle.rs
+rust/gate/crates/diffrun	rs-moved	0	60	
+rust/gate/crates/downloads	rs-moved	0	60	
+rust/gate/crates/land	input-moved	1	137	scripts/gates/closing-checks.sh
+rust/gate/crates/lane	input-moved	2	172	Makefile rust/gate/crates/lane/Cargo.toml
+rust/gate/crates/measure	rs-moved	0	120	
+rust/gate/crates/owed	rs-moved	0	60	
+rust/gate/crates/pages	rs-moved	0	76	
+rust/gate/crates/plan	rs-moved	0	79	
+rust/gate/crates/pool	rs-moved	0	61	
+rust/gate/crates/record	rs-moved	0	78	
+rust/gate/crates/registry	rs-moved	0	60	
+rust/gate/crates/research	rs-moved	0	60	
+rust/gate/crates/reviews	input-moved	2	70	.claude/agents/spec-amend.md .claude/agents/spec-cycle.md
+rust/gate/crates/rustc	rs-moved	0	69	
+rust/gate/crates/semantic	rs-moved	0	60	
+rust/gate/crates/task	input-moved	43	106	specs/449-rust-codebase/port-talk-gm-goal.md specs/451-time-retro-and-efficiency/archive/plan-done/015-T92-T108.md specs/451-time-retro-and-efficiency/archive/plan-done/017-T80-T123.md
+rust/gate/crates/tree	rs-moved	0	60	
+rust/gate/crates/trials	rs-moved	0	63	
+rust/gate/crates/uncited	rs-moved	0	60	
+rust/guard	input-moved	27	109	Makefile rust/guard/CLAUDE.md scripts/container/builder-brief.md
+rust/guard/shared	input-moved	28	60	.claude/agents/spec-amend.md .claude/agents/spec-cycle.md Makefile
+rust/mode_a	rs-moved	0	61	
+rust/phases	neither	0	0	

@@ -1,0 +1,3 @@
+lane-72.beside-1.log step 944.1 s, builds summed 861.7 s (5 builds), slot-wait lines 9, tests+reports wall 72.0 s
+lane-73.beside-1.log step 731.9 s, builds summed 652.4 s (5 builds), slot-wait lines 12, tests+reports wall 69.6 s
+lane-74.beside-1.log step 584.5 s, builds summed 507.5 s (5 builds), slot-wait lines 0, tests+reports wall 65.9 s

@@ -1,0 +1,35 @@
+rust/browser	rs-moved	0	4	
+rust/embed	rs-moved	0	4	
+rust/gate	input-moved	1	22	rust/gate/CLAUDE.md
+rust/gate/crates/arbiter	rs-moved	0	4	
+rust/gate/crates/archive	rs-moved	0	4	
+rust/gate/crates/author	rs-moved	0	4	
+rust/gate/crates/bundle	rs-moved	0	4	
+rust/gate/crates/checks	input-moved	57	0	Makefile dev/audits/hook-suite-timeout.md docs/guards.md
+rust/gate/crates/ci	input-moved	1	4	scripts/gates/static-run.sh
+rust/gate/crates/claims	input-moved	1	4	specs/463-develop-branch-layout/migration.md
+rust/gate/crates/cohort	input-moved	2	4	Makefile scripts/gates/static-run.sh
+rust/gate/crates/core	input-moved	4	0	rust/guard/shared/src/tree.rs rust/guard/shared/src/tree/python.rs rust/guard/shared/src/tree/tests.rs
+rust/gate/crates/diffrun	rs-moved	0	4	
+rust/gate/crates/downloads	rs-moved	0	4	
+rust/gate/crates/land	rs-moved	0	12	
+rust/gate/crates/lane	input-moved	1	16	Makefile
+rust/gate/crates/measure	rs-moved	0	6	
+rust/gate/crates/owed	rs-moved	0	4	
+rust/gate/crates/pages	rs-moved	0	8	
+rust/gate/crates/plan	rs-moved	0	4	
+rust/gate/crates/pool	rs-moved	0	4	
+rust/gate/crates/record	rs-moved	0	8	
+rust/gate/crates/registry	rs-moved	0	4	
+rust/gate/crates/research	rs-moved	0	4	
+rust/gate/crates/reviews	rs-moved	0	4	
+rust/gate/crates/rustc	rs-moved	0	4	
+rust/gate/crates/semantic	rs-moved	0	4	
+rust/gate/crates/task	input-moved	13	9	specs/463-develop-branch-layout/migration.md specs/463-develop-branch-layout/plan-done.md specs/463-develop-branch-layout/plan.md
+rust/gate/crates/tree	input-moved	1	4	specs/463-develop-branch-layout/migration.md
+rust/gate/crates/trials	rs-moved	0	4	
+rust/gate/crates/uncited	rs-moved	0	4	
+rust/guard	input-moved	6	16	Makefile scripts/gates/static-run.sh tests/hooks/hookrun.sh
+rust/guard/shared	input-moved	6	4	Makefile scripts/gates/static-run.sh tests/hooks/hookrun.sh
+rust/mode_a	rs-moved	0	4	
+rust/phases	neither	0	0	

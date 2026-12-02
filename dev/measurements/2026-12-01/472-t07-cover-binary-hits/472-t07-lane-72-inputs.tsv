@@ -1,0 +1,35 @@
+rust/browser	rs-moved	0	46	
+rust/embed	rs-moved	0	46	
+rust/gate	input-moved	4	249	rust/gate/CLAUDE.md rust/gate/crates/claims/Cargo.toml rust/gate/crates/lane/Cargo.toml
+rust/gate/crates/arbiter	input-moved	2	81	rust/gate/crates/claims/Cargo.toml rust/gate/crates/tree/Cargo.toml
+rust/gate/crates/archive	rs-moved	0	51	
+rust/gate/crates/author	rs-moved	0	50	
+rust/gate/crates/bundle	rs-moved	0	53	
+rust/gate/crates/checks	input-moved	402	0	.claude/agents/spec-cycle.md .claude/agents/spec-fidelity-verify.md .claude/agents/spec-fidelity.md
+rust/gate/crates/ci	input-moved	19	85	rust/gate/crates/claims/Cargo.toml rust/gate/crates/tree/Cargo.toml scripts/CLAUDE.md
+rust/gate/crates/claims	input-moved	3	76	rust/gate/crates/claims/Cargo.toml rust/gate/crates/tree/Cargo.toml specs/463-develop-branch-layout/migration.md
+rust/gate/crates/cohort	input-moved	19	72	Makefile rust/gate/crates/tree/Cargo.toml scripts/CLAUDE.md
+rust/gate/crates/core	input-moved	76	2	rust/gate/crates/claims/Cargo.toml rust/gate/crates/claims/src/claims/flight.rs rust/gate/crates/claims/src/claims/flight/tests.rs
+rust/gate/crates/diffrun	rs-moved	0	49	
+rust/gate/crates/downloads	rs-moved	0	50	
+rust/gate/crates/land	input-moved	3	149	rust/gate/crates/claims/Cargo.toml rust/gate/crates/tree/Cargo.toml scripts/take-tip.sh
+rust/gate/crates/lane	input-moved	5	207	.claude/agents/tier-cycle.md Makefile rust/gate/crates/claims/Cargo.toml
+rust/gate/crates/measure	input-moved	1	96	rust/gate/crates/tree/Cargo.toml
+rust/gate/crates/owed	rs-moved	0	51	
+rust/gate/crates/pages	rs-moved	0	71	
+rust/gate/crates/plan	input-moved	1	69	rust/gate/crates/tree/Cargo.toml
+rust/gate/crates/pool	input-moved	1	50	scripts/gates/l7r-gate.sh
+rust/gate/crates/record	input-moved	1	90	rust/gate/crates/tree/Cargo.toml
+rust/gate/crates/registry	rs-moved	0	48	
+rust/gate/crates/research	rs-moved	0	48	
+rust/gate/crates/reviews	input-moved	4	63	.claude/agents/spec-cycle.md .claude/agents/spec-fidelity-verify.md .claude/agents/spec-fidelity.md
+rust/gate/crates/rustc	input-moved	1	61	rust/gate/crates/tree/Cargo.toml
+rust/gate/crates/semantic	rs-moved	0	51	
+rust/gate/crates/task	input-moved	25	122	rust/gate/crates/claims/Cargo.toml rust/gate/crates/tree/Cargo.toml specs/463-develop-branch-layout/migration.md
+rust/gate/crates/tree	input-moved	2	52	rust/gate/crates/tree/Cargo.toml specs/463-develop-branch-layout/migration.md
+rust/gate/crates/trials	input-moved	1	62	rust/gate/crates/tree/Cargo.toml
+rust/gate/crates/uncited	rs-moved	0	51	
+rust/guard	input-moved	28	126	Makefile scripts/CLAUDE.md scripts/gates/l7r-gate.sh
+rust/guard/shared	input-moved	33	46	.claude/agents/spec-cycle.md .claude/agents/spec-fidelity-verify.md .claude/agents/spec-fidelity.md
+rust/mode_a	rs-moved	0	50	
+rust/phases	neither	0	0	
