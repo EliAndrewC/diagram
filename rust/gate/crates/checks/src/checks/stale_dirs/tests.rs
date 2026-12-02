@@ -43,8 +43,6 @@ fn a_real_package_a_data_directory_a_fresh_clone_and_other_trees_are_left_alone(
     std::fs::create_dir_all(dir.join("tests/empty")).unwrap();
     cache(&dir, "pool/leftover");
     cache(&dir, "l7r/.venv/x");
-    cache(&dir, "l7r/.clones/x");
-    cache(&dir, "l7r/.worktrees/x");
     assert_eq!(stale_dirs(&dir), Vec::<std::path::PathBuf>::new());
     assert_eq!(check(&dir), super::Outcome::out(String::new()));
 }

@@ -147,7 +147,7 @@ pub(super) fn with_argv(
     });
     let after = from.and_then(|f| toks.get(f..)).unwrap_or_default();
     let word = |n: usize| {
-        let w = py_c::argv_word(n, after, env, home, eff)?;
+        let w = py_c::argv_word(n, after, env, home)?;
         super::path_write(w, env, home, eff).0
     };
     program::argv_rooted(body, &word).into_owned()
