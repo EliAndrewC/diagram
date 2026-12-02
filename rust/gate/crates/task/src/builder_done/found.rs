@@ -75,7 +75,8 @@ pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Foun
             held.tasks.join(",")
         )));
     }
-    let dones = dones(&p.clone);
+    let dones =
+        dones(&p.clone).map_err(|why| refused(format!("builder-done: refused - {why}\n")))?;
     Ok(Found {
         tree: held.tree.clone(),
         tasks: held.tasks.clone(),

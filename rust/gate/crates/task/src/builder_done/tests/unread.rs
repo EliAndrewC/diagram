@@ -69,3 +69,32 @@ fn a_git_that_did_not_start_says_so_where_its_stderr_would_be() {
     assert!(!ok && out.is_empty());
     assert_eq!(err, "git did not start: Bad address (os error 14)");
 }
+
+#[test]
+fn done_refs_git_could_not_read_are_said_never_read_as_none() {
+    // RED FIRST: the old read took a git that did not start as no done commit, so a handout went ahead without a waiting commit's
+    // work (462 T650)
+    let clone = std::path::Path::new("/c");
+    let said =
+        super::super::dones_of(Err(std::io::Error::from_raw_os_error(14)), clone).map(|d| d.len());
+    assert_eq!(
+        said,
+        Err("the done commits (refs/l7r/done/) could not be read in /c: git did not start (Bad address (os error 14)) - run it again".to_owned())
+    );
+    // a read that ran: its lines, each a done commit
+    let ran = std::process::Output {
+        status: std::os::unix::process::ExitStatusExt::from_raw(0),
+        stdout: b"9001-T01\tabc\t17\tm\nbroken\n".to_vec(),
+        stderr: Vec::new(),
+    };
+    let read = super::super::dones_of(Ok(ran), clone).unwrap();
+    assert_eq!(read.len(), 1);
+    assert_eq!(
+        (
+            read[0].name.as_str(),
+            read[0].sha.as_str(),
+            read[0].subject()
+        ),
+        ("9001-T01", "abc", "m")
+    );
+}

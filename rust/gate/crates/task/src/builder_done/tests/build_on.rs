@@ -213,7 +213,7 @@ fn the_commits_a_landing_carries_are_its_tasks_uncarried_ones_once_and_oldest_fi
         .map(|t| (*t).to_owned())
         .collect();
     assert_eq!(
-        super::super::to_carry(&root, "specs/9001-x", &tasks),
+        super::super::to_carry(&root, "specs/9001-x", &tasks).unwrap(),
         vec![
             (
                 older,
@@ -225,5 +225,7 @@ fn the_commits_a_landing_carries_are_its_tasks_uncarried_ones_once_and_oldest_fi
             (newer, vec!["refs/l7r/done/9001-T01".to_owned()]),
         ]
     );
-    assert!(super::super::to_carry(&root, "9001", &["T09".to_owned()]).is_empty());
+    assert!(super::super::to_carry(&root, "9001", &["T09".to_owned()])
+        .unwrap()
+        .is_empty());
 }

@@ -34,7 +34,8 @@ impl Land {
     /// Each done commit of `tasks` the landing tree's HEAD lacks, carried oldest first; 0 where all carried (or none waits), else 2
     /// with the stop said.
     pub(super) fn carry_done(&self, d: &Path, tasks: &[String]) -> Result<i32, String> {
-        let mut waiting = l7r_gate_task::builder_done::to_carry(&self.root, &name_of(d), tasks);
+        let mut waiting = l7r_gate_task::builder_done::to_carry(&self.root, &name_of(d), tasks)
+            .map_err(|why| format!("land: {why}"))?;
         let batch = self.root.var("L7R_LANE_BATCH");
         if let Some(named) = batch_named(&self.root, &batch) {
             let (kept, left): (Vec<_>, Vec<_>) = waiting.into_iter().partition(|(sha, _)| {

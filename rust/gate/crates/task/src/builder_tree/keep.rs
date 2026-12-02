@@ -119,19 +119,41 @@ fn picked(p: &Pool, tree: &Path, holder: &str, shas: &str, env: &Env) -> Result<
 
 /// A no-commit apply of `sha` stopped in conflict in `tree`, kept (468 T51): the keep's `resolve` door run there - each unmerged
 /// path a carry's rule resolves resolved and staged - and the paths still unmerged; or, where the apply left none unmerged (a
-/// refusal, not a conflict) or the door failed, what to add to the refusal.
+/// refusal, not a conflict), the door failed or the unmerged paths could not be read ([`unmerged_of`]), what to add to the refusal.
 fn conflict_kept(tree: &Path, sha: &str, env: &Env) -> Result<Vec<String>, String> {
     let unmerged = || {
-        text(&git(tree, &["diff", "--name-only", "--diff-filter=U"]).1)
-            .lines()
-            .map(str::to_owned)
-            .collect::<Vec<_>>()
+        unmerged_of(crate::git_out(
+            tree,
+            &["diff", "--name-only", "--diff-filter=U"],
+        ))
     };
-    if unmerged().is_empty() {
+    if unmerged()?.is_empty() {
         return Err(String::new());
     }
     let (code, _, err) = door(env, tree, &["--keep", RESOLVE, sha]);
-    let left = unmerged();
+    kept_of(code, &err, unmerged())
+}
+
+/// The unmerged paths of a `git diff --name-only --diff-filter=U` run, or, where git did not start (its tries spent,
+/// `l7r_shared::spawn`), what to add to the refusal - 462 T650: it read as no path unmerged.
+pub(super) fn unmerged_of(
+    read: std::io::Result<std::process::Output>,
+) -> Result<Vec<String>, String> {
+    let o = read.map_err(|e| {
+        format!("\n  its unmerged paths could not be read: git did not start ({e}) - run it again")
+    })?;
+    Ok(text(&o.stdout).lines().map(str::to_owned).collect())
+}
+
+/// [`conflict_kept`]'s answer from the resolve door's exit `code` and stderr `err` and the unmerged paths read after it, `left`: the
+/// paths still unmerged where the door's word and the read agree, else what to add to the refusal. 462 T650: an unread `left` was
+/// none, so a door that exited 0 over a conflict it left reported it resolved.
+pub(super) fn kept_of(
+    code: i32,
+    err: &str,
+    left: Result<Vec<String>, String>,
+) -> Result<Vec<String>, String> {
+    let left = left?;
     match code {
         0 if left.is_empty() => Ok(left),
         3 if !left.is_empty() => Ok(left),

@@ -44,11 +44,18 @@ pub(super) fn waits(
 /// The done commits of `feature`'s `tasks` that `tree`'s HEAD does not hold ([`uncarried`]'s test), each ONCE - two tasks built in
 /// one bundle share a commit - and OLDEST FIRST by its author's time, the sha breaking a tie: what `make land` carries before anything
 /// else (451 T397 part (c)). Each is the commit's sha with the refs it is kept under.
-#[must_use]
-pub fn to_carry(tree: &Path, feature: &str, tasks: &[String]) -> Vec<(String, Vec<String>)> {
+///
+/// # Errors
+///
+/// The done refs could not be read - git did not start (462 T650: read as nothing to carry).
+pub fn to_carry(
+    tree: &Path,
+    feature: &str,
+    tasks: &[String],
+) -> Result<Vec<(String, Vec<String>)>, String> {
     let key = feature_key(feature);
     let names: Vec<String> = tasks.iter().map(|t| format!("{key}-{t}")).collect();
-    let dones = dones(tree);
+    let dones = dones(tree)?;
     let mut open: BTreeMap<(u64, String), Vec<String>> = BTreeMap::new();
     for d in uncarried(tree, &dones) {
         let at = d.key.split('\t').next().and_then(|t| t.parse().ok());
@@ -58,9 +65,10 @@ pub fn to_carry(tree: &Path, feature: &str, tasks: &[String]) -> Vec<(String, Ve
                 .push(format!("{REFS}{}", d.name));
         }
     }
-    open.into_iter()
+    Ok(open
+        .into_iter()
         .map(|((_, sha), refs)| (sha, refs))
-        .collect()
+        .collect())
 }
 
 /// Why `tasks` are handed no tree yet (`make builder-tree`, 451 T398): one of them has a done commit the clone's HEAD does not hold,
@@ -77,7 +85,15 @@ pub(crate) fn handout_waits(
         // the handout builds on it instead ([`build_on`], 461 T09)
         return None;
     }
-    let w = waits(p, &dones(&p.clone), tasks, feature, &[])?;
+    let dones = match dones(&p.clone) {
+        Ok(d) => d,
+        Err(why) => {
+            return Some(format!(
+                "builder-tree: refused - no tree handed out: {why}\n"
+            ))
+        }
+    };
+    let w = waits(p, &dones, tasks, feature, &[])?;
     Some(format!("builder-tree: refused - no tree handed out: {w}\n  a handout starts at the clone's HEAD, so this task's next builder would start without that commit's work\n"))
 }
 
@@ -150,7 +166,8 @@ pub(crate) fn build_on(
 ) -> Result<String, String> {
     let mut said = String::new();
     rest::clear(tree);
-    let all = to_carry(&p.clone, feature, tasks);
+    let all = to_carry(&p.clone, feature, tasks)
+        .map_err(|why| format!("builder-tree: refused - no tree handed out: {why}\n"))?;
     let logged = |sha: &str| builds_on(p, tree, holder, sha, env);
     for (i, (sha, refs)) in all.iter().enumerate() {
         let subject = text(

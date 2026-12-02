@@ -72,3 +72,33 @@ fn a_branch_tip_git_could_not_read_is_said_never_read_as_missing() {
         Err("builder-tree: refused - no tree handed out: start-base is develop and refs/heads/develop does not exist in /c - make tiers-init makes it\n".to_owned())
     );
 }
+
+#[test]
+fn unmerged_paths_git_could_not_read_refuse_never_read_as_resolved() {
+    use super::super::keep::{kept_of, unmerged_of};
+    // RED FIRST: the old read took a git that did not start as no path unmerged, so a resolve door that exited 0 over a conflict it
+    // left reported the conflict resolved (462 T650)
+    let unread = unmerged_of(unstarted());
+    assert_eq!(
+        unread,
+        Err("\n  its unmerged paths could not be read: git did not start (Bad address (os error 14)) - run it again".to_owned())
+    );
+    assert_eq!(kept_of(0, "", unread.clone()), unread);
+    assert_eq!(kept_of(3, "", unread.clone()), unread);
+    // a read that ran: its paths, and the door's word held to them
+    assert_eq!(
+        unmerged_of(ran(0, "a.md\nb.sh\n")),
+        Ok(vec!["a.md".to_owned(), "b.sh".to_owned()])
+    );
+    assert_eq!(kept_of(0, "", Ok(Vec::new())), Ok(Vec::new()));
+    assert_eq!(
+        kept_of(3, "", Ok(vec!["b.sh".to_owned()])),
+        Ok(vec!["b.sh".to_owned()])
+    );
+    assert_eq!(
+        kept_of(0, "it said\n", Ok(vec!["b.sh".to_owned()])),
+        Err(
+            "\n  its conflict's rules could not be asked (land --keep resolve): it said".to_owned()
+        )
+    );
+}

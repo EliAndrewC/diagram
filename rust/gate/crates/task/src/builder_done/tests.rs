@@ -611,7 +611,9 @@ fn an_ejected_done_commit_held_by_head_is_still_uncarried() {
     let head = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", "refs/l7r/done/9001-T04", &head]);
     let tasks = vec!["T04".to_owned()];
-    assert!(super::to_carry(&root, "specs/9001-x", &tasks).is_empty());
+    assert!(super::to_carry(&root, "specs/9001-x", &tasks)
+        .unwrap()
+        .is_empty());
     let common = PathBuf::from(git(
         &root,
         &["rev-parse", "--path-format=absolute", "--git-common-dir"],
@@ -619,7 +621,7 @@ fn an_ejected_done_commit_held_by_head_is_still_uncarried() {
     let eject = json!({"batch": "check-1", "change": head, "repair": "r1", "why": "red"});
     l7r_shared::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
     assert_eq!(
-        super::to_carry(&root, "specs/9001-x", &tasks),
+        super::to_carry(&root, "specs/9001-x", &tasks).unwrap(),
         vec![(head, vec!["refs/l7r/done/9001-T04".to_owned()])]
     );
 }

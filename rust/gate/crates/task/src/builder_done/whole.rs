@@ -97,7 +97,10 @@ pub fn off_staging(clone: &Path) -> String {
     if at.trim().is_empty() {
         return String::new();
     }
-    let all = dones(clone);
+    let all = match dones(clone) {
+        Ok(d) => d,
+        Err(why) => return format!("builder-done: {why}\n"),
+    };
     let shas: Vec<String> = all.iter().map(|d| d.sha.clone()).collect();
     let mut held = held_by(clone, STAGING, &shas);
     held.extend(held_by(clone, "origin/main", &shas));

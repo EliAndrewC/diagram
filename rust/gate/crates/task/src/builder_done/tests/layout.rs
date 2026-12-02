@@ -98,11 +98,23 @@ fn in_the_develop_branch_layout_the_done_lines_and_the_lane_s_log_are_read_from_
     );
     // carried into the coordinator's tree, then ejected by the lane: the lane's log is the common directory's
     let tasks = vec!["T01".to_owned()];
-    assert_eq!(super::super::to_carry(&coord, "9001", &tasks).len(), 1);
+    assert_eq!(
+        super::super::to_carry(&coord, "9001", &tasks)
+            .unwrap()
+            .len(),
+        1
+    );
     git(&coord, &["cherry-pick", &sha]);
-    assert!(super::super::to_carry(&coord, "9001", &tasks).is_empty());
+    assert!(super::super::to_carry(&coord, "9001", &tasks)
+        .unwrap()
+        .is_empty());
     let eject = json!({"batch": "check-1", "change": sha, "repair": "r1", "why": "red"});
     l7r_shared::lane_log::write::append(&m.join(".git"), "2026-11-28T00:00:00Z", "eject", &eject)
         .unwrap();
-    assert_eq!(super::super::to_carry(&coord, "9001", &tasks).len(), 1);
+    assert_eq!(
+        super::super::to_carry(&coord, "9001", &tasks)
+            .unwrap()
+            .len(),
+        1
+    );
 }

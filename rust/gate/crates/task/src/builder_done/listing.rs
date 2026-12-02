@@ -16,7 +16,10 @@ pub(crate) fn listed(p: &Pool, env: &Env) -> String {
 
 /// [`listed`]'s first part: what waits on its carry, or on the lane.
 fn waiting(p: &Pool, env: &Env) -> String {
-    let dones = dones(&p.clone);
+    let dones = match dones(&p.clone) {
+        Ok(d) => d,
+        Err(why) => return format!("builder-trees: {why}\n"),
+    };
     let mut open: BTreeMap<&str, Vec<&Done>> = BTreeMap::new();
     let rev = if env.origin { "origin/main" } else { "HEAD" };
     for d in uncarried_by(&p.clone, rev, &dones) {

@@ -132,11 +132,29 @@ impl Done {
     }
 }
 
-/// Every done commit the clone keeps a ref for, by the ref's name.
-fn dones(clone: &Path) -> Vec<Done> {
+/// Every done commit the clone keeps a ref for, by the ref's name, or why they could not be read ([`dones_of`]).
+fn dones(clone: &Path) -> Result<Vec<Done>, String> {
     let format = "--format=%(refname:lstrip=3)%09%(objectname)%09%(authordate:unix)%09%(subject)";
-    let (_, out, _) = git(clone, &["for-each-ref", format, REFS]);
-    out.lines()
+    dones_of(
+        crate::git_out(clone, &["for-each-ref", format, REFS]),
+        clone,
+    )
+}
+
+/// [`dones`]' answer from its `git for-each-ref` run in `clone`: a git that did not start (its tries spent, `l7r_shared::spawn`) is
+/// said, never read as no done commit - 462 T650: it read as none, so a handout went ahead without a waiting commit's work.
+fn dones_of(
+    read: std::io::Result<std::process::Output>,
+    clone: &Path,
+) -> Result<Vec<Done>, String> {
+    let o = read.map_err(|e| {
+        format!(
+            "the done commits ({REFS}) could not be read in {}: git did not start ({e}) - run it again",
+            clone.display()
+        )
+    })?;
+    Ok(String::from_utf8_lossy(&o.stdout)
+        .lines()
         .filter_map(|l| {
             let mut parts = l.splitn(3, '\t');
             Some(Done {
@@ -145,7 +163,7 @@ fn dones(clone: &Path) -> Vec<Done> {
                 key: parts.next()?.to_owned(),
             })
         })
-        .collect()
+        .collect())
 }
 
 /// Those of `dones` the clone's HEAD does not hold (the module's doc: by the author's time and the subject, which a cherry-pick
