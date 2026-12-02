@@ -55,3 +55,5 @@ adds passages to 0140 and 0001. Every task's `research:` line is as it moved fro
       research: rendering
 - [ ] T33 [bugfix] a guard message whose text names live repository state gets a different review key in every tree, so it is 'NEW OR CHANGED, NOT REVIEWED' at every batch gate and no review can settle it: no-branch-hooks d2d76b9037ed3ce5 (474 T10 made it list the repository's branches) and new-file-hooks 8ec2a05412ee3d7e were named unreviewed by lane-78, lane-79 and lane-80's gates, while the coordinator clone's own render reports all 435 of its wordings reviewed and holds neither key (2026-12-02) - the rendered form for the key masks the live part (branch names, counts, paths) as the suites already mask tmp paths, then the two are reviewed once
       research: rendering
+- [ ] T35 the no-branch main-push message (main_push.rs, key d2d76b9037ed3ce5) fails message-check BREVITY: drop the path-and-task parenthetical, drop 'The correctness tier promotes them to develop, and the lane lands them on main.', shorten 'Under the tiers only the lane moves main (it lands develop's snapshot).' to 'Only the lane moves main.'
+      research: rendering
