@@ -21,7 +21,7 @@
 # (5) the clone's kept check results seeded where newer (`cp -u`; never its generation cache, which a tree's own engine build ids miss); (6) every live map the cache does not serve
 # drawn there (`reviews owed --undrawn`, so no unit hides behind a stale engine), the engine key read, the owed units read and
 # snapshotted into the clone's `.git/review-snapshot/` with their `tree.json`; (7) the gate started detached in the review tree, its
-# record `.git/review-trees/<commit>.json` (`running`, then `green` or `red`), its log what the common directory's `verify-gate.log` links to.
+# record `.git/review-trees/<commit>.json` (`running`, then `green` or `red`), its log what `.git/verify-gate.log` links to.
 # Exit 0 started, 2 refused.
 set -u
 F=${1:?usage: review-tree.sh <feature> "<tasks>" [paths]}
@@ -223,8 +223,7 @@ rm -f "$gate"
 rec "$gate" commit="$commit" key="$key" tasks="$T" feature="$F" units="$units" tree="$WT" log="$log" state=running
 printf '%s\n' "$commit" > "$RECS/current"
 ln -sfn "$log" "$COMMON/verify-gate.log"
-# the link's path as written (475 T03): in a worktree `.git` is a file, so `.git/verify-gate.log` would name nothing
-printf '\nstarting the gate in the review tree, detached, in a log of its own (%s links to it): WAIT WITH `make verify-wait`, run_in_background - its exit is the notification.\n\n' "$COMMON/verify-gate.log"
+printf '\nstarting the gate in the review tree, detached, in a log of its own (.git/verify-gate.log links to it): WAIT WITH `make verify-wait`, run_in_background - its exit is the notification.\n\n'
 (
   trap '' HUP
   # the runner names itself: the parent writing `$!` after it could overwrite a gate already ended

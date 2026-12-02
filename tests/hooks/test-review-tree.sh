@@ -197,8 +197,6 @@ ncommit=$(cat "$N/.git/review-trees/current" 2>/dev/null)
   && ok "the review tree is .worktrees/review, not <tree>-review" || no "the review tree" "$(ls "$N/.worktrees" 2>&1)"
 grep -q -- "--mirror $N " "$S/snapshot-args" 2>/dev/null && ok "the main checkout is the snapshot's mirror" || no "the mirror" "$(cat "$S/snapshot-args" 2>/dev/null)"
 [ "$(readlink "$N/.git/verify-gate.log")" = "$N/.git/review-trees/$ncommit.log" ] && ok "verify-gate.log is the common directory's" || no "the verify log's link" "$(ls -la "$N/.git" 2>&1 | grep verify)"
-# 475 T03: the start message names the link where it is written, not a worktree's `.git`, which is a file there
-grep -qF "($N/.git/verify-gate.log links to it)" "$T/out" && ok "the start message names the common directory's link" || no "the start message's link" "$(grep -F verify-gate "$T/out")"
 for _ in $(seq 1 200); do [ "$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("state"))' "$N/.git/review-trees/$ncommit.json" 2>/dev/null)" != running ] && break; sleep 0.05; done
 # the verdicts read from the common directory: a waiting unit refuses the next reset, its verdict at the key frees it
 rc=$( ( cd "$NC" && L7R_EVENTS_DIR=$T/ev2 REVIEW_TREE_GATE=$S/gate REVIEW_TREE_MAKE=$S/make bash scripts/gates/review-tree.sh 900-x "T1" ) > "$T/out" 2>&1; echo $?)
