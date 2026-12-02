@@ -1,0 +1,166 @@
+//! THE RUNNER'S OWN DISPATCH OF A BATCH'S TIER-CYCLE AGENT (feature 468 T78, T77's gap): where the clone's `lane-dispatch` knob is
+//! `runner` (`l7r_shared::tiers::runner_dispatches`), the snapshot batch's owed tier review or fix-up check (the runner's
+//! `snapshot/review.rs`, `owed` and `check_owed`) is dispatched by the runner itself - a headless `claude -p --agent tier-cycle` on
+//! the prompt the `owed` line names, started in the clone with the environment marker `L7R_LANE_AGENT` (`l7r_shared::lane_wake::
+//! agent`), so its hooks do not read it as the coordinator - and its `owed` line is written MOVED: no wake. WHY: each such wake cost
+//! the coordinating session 8 to 10 model calls, each re-reading 400k to 600k tokens (2026-12-02, the reviewer notes' fiftieth
+//! entry, `specs/449-rust-codebase/port-talk-gm-goal.md`).
+//!
+//! The coordinator is woken ONLY WHERE THE AGENT ENDS WITHOUT ITS REPLY RECORDED ([`wake`], in the runner's sweep after every step,
+//! `crate::moves`): the moved line written again unmoved, its first words naming the agent's output file - the session dispatches
+//! as before the knob. A start that fails writes the line unmoved at once. Each dispatch and each wake is a `move` line of the
+//! lane's log (`dispatch`, `woke`), which `make task-time` counts with the runner's other moves.
+//!
+//! THE KNOB'S DEFAULT IS `session`, the rule before it (a decision, labeled): a runner-started session is a new kind of session no
+//! live run has measured - its hooks beyond the two this task taught (clone-sync's prompt, pool-idle's Stop), and whether `make
+//! ledger-owed` finds its dispatches in its own transcript - so the session switches it on with `make tiers SET=lane-dispatch=runner
+//! REASON=` for a measured trial. NOT BUILT HERE: the fix-up's builder brief (`runner/run/fixup.rs`'s `owed` line, with its head
+//! start): a builder is a pool tree's agent the coordinator briefs and reads the report of - a headless one is a further step,
+//! filed with the knob's live trial as 468 T81.
+
+use std::os::unix::process::CommandExt as _;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+
+use l7r_shared::lane_wake::agent::{self, ENV, LOG, MOVED, PID};
+use serde_json::{json, Map, Value};
+
+use crate::{log, moves};
+
+/// The environment variable naming the program the runner starts in `claude`'s place: a test's stand-in.
+pub const PROGRAM: &str = "L7R_LANE_CLAUDE";
+/// The directory of the agents' output files, in the lane's directory.
+pub const DIR: &str = "agents";
+/// The move a dispatch logs.
+pub const DISPATCH: &str = "dispatch";
+/// The move a wake logs: the runner's agent ended with no reply recorded.
+pub const WOKE: &str = "woke";
+
+/// An agent the runner started: its process and its output file.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Sent {
+    pub pid: u32,
+    pub log: PathBuf,
+}
+
+impl Sent {
+    /// The fields its `owed` line carries: moved, the process and the output file.
+    #[must_use]
+    pub fn fields(&self) -> Map<String, Value> {
+        let mut m = Map::new();
+        m.insert(MOVED.to_owned(), json!(true));
+        m.insert(PID.to_owned(), json!(self.pid));
+        m.insert(LOG.to_owned(), json!(self.log.to_string_lossy()));
+        m
+    }
+}
+
+/// The command the runner starts for `prompt`: `program` (`claude`) headless on the `tier-cycle` agent, its permissions those every
+/// lane session runs under (the pages runner's).
+#[must_use]
+pub fn command(program: &str, prompt: &str) -> Vec<String> {
+    [
+        program,
+        "-p",
+        prompt,
+        "--agent",
+        crate::review::CYCLE,
+        "--permission-mode",
+        "bypassPermissions",
+    ]
+    .map(str::to_owned)
+    .to_vec()
+}
+
+/// THE DISPATCH, where the knob is `runner`: the agent for batch `batch` started on `prompt` in the clone of `common` (`env`, the
+/// runner's environment, names the program, [`PROGRAM`], `claude` where it is unset); none where the knob is `session` or the start
+/// failed - the `owed` line is then written unmoved, the session's to dispatch.
+#[must_use]
+pub fn send(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    batch: &str,
+    prompt: &str,
+) -> Option<Sent> {
+    if !l7r_shared::tiers::runner_dispatches(common) {
+        return None;
+    }
+    let program = env(PROGRAM).unwrap_or_else(|| "claude".to_owned());
+    start(common, batch, &command(&program, prompt))
+}
+
+/// `cmd` started for batch `batch` in the clone of `common`, detached (its own process group, no input), the marker in its
+/// environment and its output to a file of [`DIR`]; reaped by a thread of its own, so its end reads as ended ([`agent::lives`]).
+#[must_use]
+pub fn start(common: &Path, batch: &str, cmd: &[String]) -> Option<Sent> {
+    let (program, args) = cmd.split_first()?;
+    let dir = common.join(log::DIR).join(DIR);
+    std::fs::create_dir_all(&dir).ok()?;
+    let stamp = l7r_gate_core::record::repo::utc_now().replace(':', "");
+    let file = dir.join(format!("{batch}-{stamp}.log"));
+    let out = std::fs::File::create(&file).ok()?;
+    let err = out.try_clone().ok()?;
+    let mut child = Command::new(program)
+        .args(args)
+        .current_dir(l7r_shared::layout::Layout::from_common(common).coordinator())
+        .env(ENV, batch)
+        .stdin(Stdio::null())
+        .stdout(out)
+        .stderr(err)
+        .process_group(0)
+        .spawn()
+        .ok()?;
+    let pid = child.id();
+    std::thread::spawn(move || child.wait());
+    Some(Sent { pid, log: file })
+}
+
+/// The `move` line of a dispatch made: its batch, process, output file and the bundle it reads.
+///
+/// # Errors
+///
+/// The log that cannot be written.
+pub fn logged(common: &Path, batch: &str, sent: &Sent, bundle: &str) -> Result<(), String> {
+    let fields = json!({"move": DISPATCH, "batch": batch, "pid": sent.pid, "agent_log": sent.log.to_string_lossy(), "bundle": bundle});
+    log::append(
+        common,
+        &l7r_gate_core::record::repo::utc_now(),
+        moves::MOVE,
+        &fields,
+    )
+}
+
+/// THE WAKE (the module's doc): each moved `owed` line whose agent ended with no reply recorded (`agent::stranded`, `proc` the
+/// `/proc` read) written again unmoved at `now`, and a `woke` move logged; the move lines written.
+#[must_use]
+pub fn wake(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
+    let mut made = Vec::new();
+    for mut line in agent::stranded(common, proc) {
+        let out = line[LOG].as_str().unwrap_or_default().to_owned();
+        let Some(m) = line.as_object_mut() else {
+            continue;
+        };
+        for k in ["utc", "event", MOVED, PID, LOG] {
+            m.remove(k);
+        }
+        let said = m.get("line").and_then(Value::as_str).unwrap_or_default();
+        let woke = format!(
+            "lane: the runner's {} agent ended with no reply recorded (its output: {out}) - {said}",
+            crate::review::CYCLE
+        );
+        m.insert("line".to_owned(), json!(woke));
+        let batch = m.get("batch").cloned().unwrap_or_default();
+        let fields = Value::Object(m.clone());
+        if log::append(common, now, "owed", &fields).is_err() {
+            continue;
+        }
+        let mv = json!({"move": WOKE, "batch": batch, "agent_log": out});
+        if log::append(common, now, moves::MOVE, &mv).is_ok() {
+            made.extend(log::read(common).pop());
+        }
+    }
+    made
+}
+
+#[cfg(test)]
+mod tests;

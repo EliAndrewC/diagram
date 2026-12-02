@@ -103,3 +103,14 @@ fn an_owed_line_written_shown_is_never_taken() {
     assert_eq!(take_unread(t.path()), ["lane: before", "lane: after"]);
     assert!(!unread(t.path()));
 }
+
+#[test]
+fn an_owed_line_the_runner_moved_is_never_taken_but_its_wake_is() {
+    // 468 T78: the lane's runner dispatched the agent itself, so its line is no wake; the line it writes once that agent ended with
+    // no reply recorded carries no mark and is taken
+    let t = TempDir::new("lane-wake-moved");
+    let moved = serde_json::json!({"utc": "2026-12-02T03:00:00Z", "event": "owed", "batch": "468-1", "review": "/r.md", "moved": true, "line": "lane: moved"});
+    append(t.path(), &format!("{moved}\n"));
+    append(t.path(), &owed("lane: woke"));
+    assert_eq!(take_unread(t.path()), ["lane: woke"]);
+}

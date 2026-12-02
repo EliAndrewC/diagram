@@ -1,0 +1,108 @@
+//! A runner-started lane agent (468 T78): its marker, its process read from a scratch `/proc`, its moved line read dispatched, and
+//! the stranded line - an ended agent with no reply recorded - found for the runner to write again.
+
+use std::path::Path;
+
+use serde_json::json;
+
+use super::{lives, started_by, stranded, ENV};
+use crate::lane_wake::owed::{dispatch_owed, replied, FINDINGS};
+use crate::lane_wake::{dir, FILE};
+use crate::tempdir::TempDir;
+
+fn put(path: &Path, lines: &[serde_json::Value]) {
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    let text: Vec<String> = lines.iter().map(ToString::to_string).collect();
+    std::fs::write(path, format!("{}\n", text.join("\n"))).unwrap();
+}
+
+fn process(proc: &Path, pid: u64, state: &str, env: &str) {
+    let at = proc.join(pid.to_string());
+    std::fs::create_dir_all(&at).unwrap();
+    std::fs::write(at.join("stat"), format!("{pid} (claude) {state} 1 2 3")).unwrap();
+    std::fs::write(at.join("environ"), format!("HOME=/h\0{env}\0PATH=/b\0")).unwrap();
+}
+
+fn lane(common: &Path, moved: bool, fixup: Option<&str>) {
+    let mut owed = json!({"utc": "2026-12-02T03:00:00Z", "event": "owed", "batch": "468-1", "review": "/r/468-1.md", "line": "lane: owed"});
+    if moved {
+        owed["moved"] = json!(true);
+        owed["pid"] = json!(4242);
+    }
+    if let Some(c) = fixup {
+        owed["fixup"] = json!(c);
+    }
+    put(
+        &dir(common).join(FILE),
+        &[
+            json!({"utc": "2026-12-02T02:00:00Z", "event": "batch", "batch": "468-1", "changes": ["a"]}),
+            owed,
+        ],
+    );
+}
+
+#[test]
+fn the_marker_names_a_runner_started_session_only_when_set_and_not_blank() {
+    assert!(started_by(Some("468-1")));
+    assert!(!started_by(Some(" ")));
+    assert!(!started_by(None));
+}
+
+#[test]
+fn an_agent_lives_while_its_process_runs_with_the_batch_s_marker() {
+    let t = TempDir::new("t78-lives");
+    process(t.path(), 7, "S", &format!("{ENV}=468-1"));
+    assert!(lives(t.path(), 7, "468-1"));
+    // another batch's marker: the id given again to another process
+    assert!(!lives(t.path(), 7, "468-2"));
+    process(t.path(), 8, "Z", &format!("{ENV}=468-1"));
+    assert!(!lives(t.path(), 8, "468-1"));
+    process(t.path(), 9, "R", "OTHER=1");
+    assert!(!lives(t.path(), 9, "468-1"));
+    assert!(!lives(t.path(), 10, "468-1"));
+}
+
+#[test]
+fn a_moved_line_is_read_dispatched_and_an_unmoved_one_owed() {
+    let t = TempDir::new("t78-dispatched");
+    lane(t.path(), false, None);
+    assert_eq!(
+        dispatch_owed(t.path()).map(|o| o.batch),
+        Some("468-1".to_owned())
+    );
+    lane(t.path(), true, None);
+    assert_eq!(dispatch_owed(t.path()), None);
+}
+
+#[test]
+fn a_moved_line_is_stranded_once_its_agent_ended_with_no_reply_recorded() {
+    let t = TempDir::new("t78-stranded");
+    let proc = t.path().join("proc");
+    // unmoved: the coordinator's own, never the runner's to wake
+    lane(t.path(), false, None);
+    assert!(stranded(t.path(), &proc).is_empty());
+    // moved, its agent alive: nothing
+    lane(t.path(), true, None);
+    process(&proc, 4242, "S", &format!("{ENV}=468-1"));
+    assert!(stranded(t.path(), &proc).is_empty());
+    // its agent ended, no reply: the line, to be written again
+    std::fs::remove_dir_all(&proc).unwrap();
+    let s = stranded(t.path(), &proc);
+    assert_eq!(s.len(), 1);
+    assert_eq!(s[0]["line"], "lane: owed");
+    // the reply recorded: nothing
+    put(
+        &dir(t.path()).join(FINDINGS),
+        &[json!({"event": "reviewed", "batch": "468-1"})],
+    );
+    assert!(replied(t.path(), "468-1", None));
+    assert!(stranded(t.path(), &proc).is_empty());
+    // a fix-up check: answered by its commit's `fixed` line, not the review's
+    lane(t.path(), true, Some("abc"));
+    assert_eq!(stranded(t.path(), &proc).len(), 1);
+    put(
+        &dir(t.path()).join(FINDINGS),
+        &[json!({"event": "voided", "batch": "468-1", "commit": "abc"})],
+    );
+    assert!(stranded(t.path(), &proc).is_empty());
+}

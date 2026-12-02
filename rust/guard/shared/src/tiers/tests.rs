@@ -8,9 +8,10 @@ use serde_json::{json, Value};
 
 use super::{
     builder_reuse, builder_reuse_at, builders_at, clone_of, common_of, describe, env_refusal,
-    hand_in_base, knob, review_tier, review_tier_at, seconds, set, start_base, targets, value, By,
-    Reuse, ReviewTier, Start, BUILDER_COUNT, BUILDER_REUSE, CHECK_TIER_CHECKS, CHECK_TIER_WAIT_S,
-    HAND_IN_BASE, KNOBS, LAND_TIER_CHECKS, LAND_TIER_WAIT_S, REVIEW_TIER, START_BASE,
+    hand_in_base, knob, review_tier, review_tier_at, runner_dispatches, seconds, set, start_base,
+    targets, value, By, Reuse, ReviewTier, Start, BUILDER_COUNT, BUILDER_REUSE, CHECK_TIER_CHECKS,
+    CHECK_TIER_WAIT_S, HAND_IN_BASE, KNOBS, LAND_TIER_CHECKS, LAND_TIER_WAIT_S, LANE_DISPATCH,
+    REVIEW_TIER, START_BASE,
 };
 use crate::builder_pool::Base;
 use crate::switches::FILE;
@@ -54,7 +55,8 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             "0",
             "develop-to-main",
             "4",
-            "fresh"
+            "fresh",
+            "session"
         ]
     );
     // 462 T588: no record is a fresh builder a task, the rule before the knob
@@ -142,7 +144,7 @@ fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
     }
     // a name that is no knob lists the knobs
     let err = value(t.path(), "tier").unwrap_err();
-    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, builder-reuse");
+    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, builder-reuse, lane-dispatch");
 }
 
 #[test]
@@ -233,7 +235,7 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     );
     let shown = describe(t.path());
     let lines: Vec<&str> = shown.lines().collect();
-    assert_eq!(lines.len(), 19);
+    assert_eq!(lines.len(), 21);
     assert_eq!(
         lines[13],
         "  review-tier        develop-to-main        (default)"
@@ -456,4 +458,20 @@ fn the_new_layout_reads_the_switch_record_from_the_coordinator_s_tree() {
     crate::builder_pool::write(&common, &[entry]).unwrap();
     assert_eq!(clone_of(&common), coord);
     assert_eq!(hand_in_base(&common).unwrap(), Base::Staged);
+}
+
+/// 468 T78: the lane's runner dispatches only where the record says `runner`; no record, or one that does not read, is the session's.
+#[test]
+fn the_runner_dispatches_only_where_the_record_says_runner() {
+    let (t, common) = clone("tiers-dispatch", &json!({}));
+    assert!(!runner_dispatches(&common));
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    assert!(runner_dispatches(&common));
+    set(t.path(), LANE_DISPATCH, "session", BY).unwrap();
+    assert!(!runner_dispatches(&common));
+    let (_t, bad) = clone(
+        "tiers-dispatch-bad",
+        &json!({"lane-dispatch": {"state": "both"}}),
+    );
+    assert!(!runner_dispatches(&bad));
 }

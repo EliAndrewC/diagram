@@ -8,12 +8,14 @@
 //! - `moot`: a fix-up whose batch has ended and whose commit is carried, closed as `make repair-moot` closes it
 //!   (`crate::moot::routine`; 468 T62's case, lane-78's r124) - its done refs parked, so no hand-in's listing names it again.
 //!
-//! NOT MADE HERE - THE GAP (filed as 468 T78): the runner cannot yet DISPATCH AN AGENT. It could start a headless `claude -p
-//! --agent tier-cycle` (the pages runner starts `claude -p` sessions), but every hook reads a top-level session in the clone as the
-//! coordinator: the prompt hook (`clone_sync_hooks.rs`) takes the lane's unread lines (`lane_wake::take_unread`) at the headless
-//! session's first prompt, so the coordinator would never see them, and the pool-idle Stop guard holds that session's Stop over a
-//! free pool tree, an owed dispatch or the heartbeat. So the tier review's dispatch and the fix-up's brief (with its head start, 468
-//! T60) still wake the session, by their `owed` lines, until a headless session the runner starts has an identity those hooks read.
+//! - `dispatch` and `woke` (468 T78, `crate::dispatch`): at the `lane-dispatch` knob's `runner`, a batch's owed tier review or
+//!   fix-up check dispatched by the runner itself - a headless `claude -p --agent tier-cycle` its hooks know by the environment
+//!   marker `L7R_LANE_AGENT` (`l7r_shared::lane_wake::agent`) - its `owed` line written moved, no wake (`dispatch`, logged where the
+//!   line is written, the snapshot run's `review.rs`); and, swept here, such an agent ended with no reply recorded, its line written
+//!   again unmoved (`woke`), the session's to dispatch as before.
+//!
+//! NOT MADE HERE: the fix-up's builder brief (the fix-up's `owed` line, with its head start, 468 T60) still wakes the session - a
+//! builder is a pool tree's agent the coordinator briefs and reads the report of, a further step than a tier-cycle agent (468 T81).
 
 use std::path::Path;
 
@@ -40,6 +42,8 @@ pub fn sweep(common: &Path, now: &str) -> Vec<Value> {
             made.extend(log::read(common).pop());
         }
     }
+    // 468 T78: a tier-cycle agent the runner started that ended with no reply recorded - its owed line written again, a wake
+    made.extend(crate::dispatch::wake(common, now, Path::new("/proc")));
     made
 }
 

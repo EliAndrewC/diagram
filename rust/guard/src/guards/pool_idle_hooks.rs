@@ -11,7 +11,8 @@
 //! coordination moves (the GM is weighing a primary session that only orchestrates), the rule moves with the queue: this module
 //! holds no state and no reading of its own.
 //!
-//! IT DOES NOT FIRE: in a builder or any subagent (the event is `Stop`, and a payload with an `agent_id` passes); in a session
+//! IT DOES NOT FIRE: in a builder or any subagent (the event is `Stop`, and a payload with an `agent_id` passes); in a session the
+//! lane's runner started (468 T78: its environment marker, `shared::lane_wake::agent`); in a session
 //! whose clone has no pool, which is not a feature's coordinator; with every tree held or the count reached; when the queue's open
 //! entries wait (on a task, a carry, the GM), or the only READY ones are `waits=alone` while a tree is held; on a queue that cannot
 //! be read - a malformed line is `make queue`'s error, recorded here and never a held session.
@@ -349,6 +350,11 @@ fn reason(escape: &Regex, message: &str) -> Option<String> {
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
+    // GUARD_EDIT_OK: feature 468 T78 - a session the lane's runner started (its environment marker) is no coordinator, as a
+    // subagent is not: its Stop held over the pool, the lane or the heartbeat would hold the runner's own dispatch
+    if lane_wake::agent::started() {
+        return Vec::new();
+    }
     // a suite names its clone; a session's is the one it resolves to
     let root = crate::shared::env::opt("POOL_IDLE_ROOT").map(std::path::PathBuf::from);
     // (said eagerly: the suites always name their clone, so a closure here is a line no test reaches)

@@ -495,7 +495,17 @@ fn clone_of(common: &Path) -> PathBuf {
 #[must_use]
 pub fn review_dispatch(common: &Path, file: &Path, batch: &str) -> String {
     format!(
-        "dispatch ONE `{CYCLE}` agent (run_in_background), its prompt `MODE review: CLONE={} BATCH={batch} BUNDLE={}` - it runs the `{AGENT}` MODE 4 review on the bundle, saves its reply, records it (make tier-review DO=record BATCH={batch} REPLY=<the reply's file>), writes its ledger row and returns one line",
+        "dispatch ONE `{CYCLE}` agent (run_in_background), its prompt `{}` - it runs the `{AGENT}` MODE 4 review on the bundle, saves its reply, records it (make tier-review DO=record BATCH={batch} REPLY=<the reply's file>), writes its ledger row and returns one line",
+        review_prompt(common, file, batch)
+    )
+}
+
+/// The batch review's [`CYCLE`] prompt on the bundle `file`, whole: what [`review_dispatch`] names and the lane's runner gives the
+/// agent it starts itself (468 T78, `crate::dispatch`).
+#[must_use]
+pub fn review_prompt(common: &Path, file: &Path, batch: &str) -> String {
+    format!(
+        "MODE review: CLONE={} BATCH={batch} BUNDLE={}",
         clone_of(common).display(),
         file.display()
     )
@@ -547,7 +557,16 @@ pub fn write_check(
 #[must_use]
 pub fn check_dispatch(common: &Path, file: &Path, batch: &str, commit: &str) -> String {
     format!(
-        "dispatch ONE `{CYCLE}` agent (run_in_background), its prompt `MODE check: CLONE={} BATCH={batch} COMMIT={commit} BUNDLE={}` - it runs the `{AGENT}` MODE 4 fix-up check on the bundle, saves its reply, records it (make tier-review DO=fixed BATCH={batch} COMMIT={commit} REPLY=<the reply's file>), writes its ledger row and returns one line",
+        "dispatch ONE `{CYCLE}` agent (run_in_background), its prompt `{}` - it runs the `{AGENT}` MODE 4 fix-up check on the bundle, saves its reply, records it (make tier-review DO=fixed BATCH={batch} COMMIT={commit} REPLY=<the reply's file>), writes its ledger row and returns one line",
+        check_prompt(common, file, batch, commit)
+    )
+}
+
+/// The fix-up check's [`CYCLE`] prompt on the bundle `file`, whole (468 T78, as [`review_prompt`]).
+#[must_use]
+pub fn check_prompt(common: &Path, file: &Path, batch: &str, commit: &str) -> String {
+    format!(
+        "MODE check: CLONE={} BATCH={batch} COMMIT={commit} BUNDLE={}",
         clone_of(common).display(),
         file.display()
     )

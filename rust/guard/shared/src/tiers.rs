@@ -66,8 +66,11 @@ pub const BUILDER_COUNT: &str = "builders";
 /// Whether the session keeps a builder warm across tasks or dispatches a fresh one a task (462 T588): [`Reuse`].
 pub const BUILDER_REUSE: &str = "builder-reuse";
 
+/// Who dispatches a batch's owed tier review or fix-up check (468 T78): [`runner_dispatches`].
+pub const LANE_DISPATCH: &str = "lane-dispatch";
+
 /// The record's knobs, plan D19's table: each a recorded setting or a GUESS, its label there.
-pub const KNOBS: [Knob; 9] = [
+pub const KNOBS: [Knob; 10] = [
     Knob {
         name: HAND_IN_BASE,
         takes: Takes::Words(&["clone", "origin", "staged"]),
@@ -131,7 +134,22 @@ pub const KNOBS: [Knob; 9] = [
         default: "fresh",
         sets: "whether a builder ends at its report and the next task gets a fresh one (fresh), or the session sends the next task's brief to a builder that has reported, its cached context kept (warm); each brief's pool-log line records it and make task-time counts builder minutes, tokens and cache reads under each",
     },
+    // 468 T78: its default the rule before the knob - the owed line wakes the session, which dispatches - because a runner-started
+    // `claude -p` is a new kind of session no live run has yet measured (its hooks, its ledger row); `runner` moves the dispatch
+    Knob {
+        name: LANE_DISPATCH,
+        takes: Takes::Words(&["session", "runner"]),
+        default: "session",
+        sets: "who dispatches a batch's owed tier review or fix-up check: the coordinating session, woken by the lane's owed line (session), or the lane's runner, which starts a headless claude -p --agent tier-cycle and wakes the session only where that agent ends without its reply recorded (runner)",
+    },
 ];
+
+/// Whether the lane's runner dispatches a batch's tier-cycle agent itself ([`LANE_DISPATCH`] `runner`); a record that does not
+/// read is the session's dispatch, the rule before the knob.
+#[must_use]
+pub fn runner_dispatches(common: &Path) -> bool {
+    value(&clone_of(common), LANE_DISPATCH).is_ok_and(|v| v == "runner")
+}
 
 impl Knob {
     /// The knob's values in words: its list, or what kind of value it takes.

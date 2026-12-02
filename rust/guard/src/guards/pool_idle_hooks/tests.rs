@@ -860,3 +860,32 @@ fn the_coordinator_s_tree_of_the_new_layout_reads_the_lane_of_the_common_directo
         Hold::Quiet
     );
 }
+
+/// RED FIRST (468 T78): a session the lane's runner started (its environment marker set) is not the coordinator - the Stop that
+/// would hold the coordinator over the owed dispatch passes it, as it passes a subagent.
+#[test]
+fn a_session_the_lane_s_runner_started_is_never_held() {
+    let bundle = "/c/.git/l7r-lane/reviews/468-1.md";
+    let (dir, clone, proc) = owed_world("runner-agent", bundle);
+    let transcript = dir.join("t.jsonl");
+    put(
+        &transcript,
+        "{\"type\": \"user\", \"message\": {\"content\": \"go\"}}\n",
+    );
+    crate::shared::env::set("POOL_IDLE_ROOT", &clone);
+    crate::shared::env::set("POOL_IDLE_PROC", &proc);
+    let stop = |event_input: Value| {
+        let mut event = Event {
+            name: "Stop".to_owned(),
+            input: event_input,
+        };
+        run(&mut event, &[GUARD]).stdout
+    };
+    assert!(stop(stop_in("Waiting.", &transcript)).contains("\"decision\":\"block\""));
+    crate::shared::env::set(crate::shared::lane_wake::agent::ENV, "468-1");
+    let out = stop(stop_in("Waiting.", &transcript));
+    crate::shared::env::unset(crate::shared::lane_wake::agent::ENV);
+    crate::shared::env::unset("POOL_IDLE_PROC");
+    crate::shared::env::unset("POOL_IDLE_ROOT");
+    assert!(!out.contains("\"decision\":\"block\""), "{out}");
+}

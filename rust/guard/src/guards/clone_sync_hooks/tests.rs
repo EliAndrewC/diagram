@@ -974,3 +974,20 @@ fn a_standing_hold_on_the_lane_is_named_at_every_prompt_until_it_is_released() {
 
 mod layout;
 mod parked;
+
+/// RED FIRST (468 T78): a session the lane's runner started (its environment marker set) is no session of the clone: its prompt
+/// takes none of the lane's unread lines - the coordinator's to read - and syncs nothing.
+#[test]
+fn a_session_the_lane_s_runner_started_takes_no_lane_line_at_its_prompt() {
+    let w = World::new("runner-agent");
+    w.claim("s", &w.clone);
+    let lane = w.clone.join(".git/l7r-lane");
+    std::fs::create_dir_all(&lane).unwrap();
+    let owed = json!({"utc": "2026-12-02T03:00:00Z", "event": "owed", "batch": "468-1", "line": "lane: for the coordinator"});
+    std::fs::write(lane.join("lane.jsonl"), format!("{owed}\n")).unwrap();
+    crate::shared::env::set(crate::shared::lane_wake::agent::ENV, "468-1");
+    let said = w.prompt("s", "");
+    crate::shared::env::unset(crate::shared::lane_wake::agent::ENV);
+    assert!(said.is_empty(), "{said}");
+    assert!(w.prompt("s", "").contains("lane: for the coordinator"));
+}

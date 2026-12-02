@@ -94,7 +94,8 @@ fn owed(bytes: &[u8]) -> Vec<String> {
     String::from_utf8_lossy(bytes)
         .lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .filter(|l| l["event"] == "owed" && l[heartbeat::SHOWN] != true)
+        // 468 T78: a line the lane's runner moved is its own agent's, no wake (`agent`)
+        .filter(|l| l["event"] == "owed" && l[heartbeat::SHOWN] != true && l[agent::MOVED] != true)
         .filter_map(|l| l["line"].as_str().map(str::to_owned))
         .collect()
 }
@@ -193,6 +194,9 @@ pub fn waiting(common: &Path, lane: &[Value]) -> Vec<crate::lane_log::HandIn> {
     let refs: BTreeSet<String> = refs.lines().map(str::to_owned).collect();
     waiting_unasked(&all, &refs, lane)
 }
+
+// GUARD_EDIT_OK: feature 468 T78 - an agent the lane's runner started: its identity, its moved owed line, its stranded wake
+pub mod agent;
 
 // GUARD_EDIT_OK: feature 464 T66 - the dispatch the lane owes its coordinator, read by pool-idle-hooks' lane rule
 pub mod owed;

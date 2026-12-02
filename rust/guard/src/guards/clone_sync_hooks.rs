@@ -289,6 +289,11 @@ pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
         }
         return Vec::new();
     }
+    // GUARD_EDIT_OK: feature 468 T78 - a session the lane's runner started (its environment marker) is no session of the clone:
+    // its prompt takes none of the lane's lines, the coordinator's, and syncs nothing (`shared::lane_wake::agent`)
+    if cx.event.name == "UserPromptSubmit" && crate::shared::lane_wake::agent::started() {
+        return Vec::new();
+    }
     if cx.event.name == "UserPromptSubmit" {
         let lines = prompt(cx);
         return if lines.is_empty() {

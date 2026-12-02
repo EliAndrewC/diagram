@@ -50,20 +50,31 @@ pub fn dispatch_owed(common: &Path) -> Option<Owed> {
         .iter()
         .rev()
         .find(|x| x["event"] == "owed" && x[REVIEW_FIELD].is_string())?;
-    let findings = lines_of(&dir(common).join(FINDINGS));
-    let mut own = findings.iter().filter(|l| l["batch"] == b.id.as_str());
-    let replied = match last["fixup"].as_str() {
-        Some(c) => {
-            own.any(|l| l["commit"] == c && (l["event"] == "fixed" || l["event"] == "voided"))
-        }
-        None => own.any(|l| l["event"] == "reviewed"),
-    };
+    // GUARD_EDIT_OK: feature 468 T78 - a line the lane's runner moved is dispatched: its own agent runs it (`super::agent`)
+    if last[super::agent::MOVED] == true {
+        return None;
+    }
+    let replied = replied(common, &b.id, last["fixup"].as_str());
     (!replied).then(|| Owed {
         batch: b.id.clone(),
         bundle: last[REVIEW_FIELD].as_str().unwrap_or_default().to_owned(),
         line: last["line"].as_str().unwrap_or_default().to_owned(),
         since: last["utc"].as_str().unwrap_or_default().to_owned(),
     })
+}
+
+/// Whether batch `batch`'s reply is recorded in the findings log of the lane under `common`: a `reviewed` line answers its review
+/// (`fixup` none), a `fixed` or `voided` line under the fix-up's commit `fixup` its check (the module's doc: the easier reading).
+#[must_use]
+pub fn replied(common: &Path, batch: &str, fixup: Option<&str>) -> bool {
+    let findings = lines_of(&dir(common).join(FINDINGS));
+    let mut own = findings.iter().filter(|l| l["batch"] == batch);
+    match fixup {
+        Some(c) => {
+            own.any(|l| l["commit"] == c && (l["event"] == "fixed" || l["event"] == "voided"))
+        }
+        None => own.any(|l| l["event"] == "reviewed"),
+    }
 }
 
 /// Whether the transcript at `transcript` holds an `Agent` or `Task` call whose prompt names `bundle`; false where it cannot be read.
