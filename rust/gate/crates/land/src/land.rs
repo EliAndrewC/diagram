@@ -36,6 +36,7 @@ mod carry_done;
 mod cheap;
 mod claims_wait;
 pub mod eject_revert;
+pub mod ended_fixup;
 pub mod file_staged;
 mod groups;
 mod hand_in;

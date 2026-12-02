@@ -721,7 +721,8 @@ fn skipped_empty(root: &Path) -> Result<bool, String> {
 /// builder's scratch - would delete the ref of a done commit the clone's HEAD still lacks, and `make builder-trees` would list it no
 /// more. A carry that ran anywhere but the clone's main worktree keeps the ref and says so. The main worktree, not "the clone's
 /// HEAD holds a commit of its author's time and subject" (`builder_done`'s test): an empty pick leaves no such commit, and its
-/// ref is spent in the clone all the same (451 T397).
+/// ref is spent in the clone all the same (451 T397). But a FIX-UP WHOSE BATCH THE LANE ENDED (468 T62, `ended_fixup`) waits on no
+/// carry into the clone: from any tree its refs are parked at `refs/l7r/fixup-ended/<batch>` (T58's `folded::park`).
 fn spent(root: &Path, sha: &str) -> Result<String, String> {
     let listed = git(
         root,
@@ -738,6 +739,23 @@ fn spent(root: &Path, sha: &str) -> Result<String, String> {
         return Ok(String::new());
     }
     let clone = l7r_shared::layout::Layout::of(root).map(|l| l.carry_tree());
+    // 468 T62 (lane-78's r124): a fix-up whose batch the lane ended waits on no carry into the clone - none will come - so its carry
+    // from any tree closes it, the commit parked off the done refs
+    let common = git(
+        root,
+        &["rev-parse", "--path-format=absolute", "--git-common-dir"],
+    )?
+    .1;
+    if let Some((id, batch)) = super::ended_fixup::of_commit(Path::new(common.trim()), sha) {
+        let parked = super::folded::park(root, sha, &batch);
+        if !parked.is_empty() {
+            return Ok(format!(
+                "; fix-up {id}'s batch {batch} has ended, so this carry closes it: {} parked at {}{batch}",
+                parked.join(", "),
+                super::folded::KEPT
+            ));
+        }
+    }
     if let Some(clone) = clone.filter(|c| !marks::same_tree(c, root)) {
         return Ok(format!(
             "; still waiting on its carry into {}, which this tree is not: {} kept",
