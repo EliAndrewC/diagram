@@ -9,7 +9,9 @@ use l7r_shared::lane_wake::heartbeat::HEARTBEAT_S;
 use l7r_shared::tempdir::TempDir;
 use serde_json::{json, Value};
 
-use super::{dead, unserved, wait, wait_cli, waiting_on, Wait, DEAD, FIXUP_STALL_S, STALL_S};
+use super::{
+    dead, unserved, wait, wait_cli, waiting_on, Wait, DEAD, FIXUP_STALL_S, SETTLE_S, STALL_S,
+};
 use crate::log::{self, HandIn};
 
 /// The age at which a hold is stale on these tests' clock (461 T152), which starts at 1000 s: a hold placed at the epoch is stale
@@ -71,6 +73,7 @@ fn run_on(
         fixup_stall_s: FIXUP_STALL_S,
         hold_s: HOLD_S,
         heartbeat_s: HEARTBEAT_S,
+        settle_s: SETTLE_S,
         now: &now,
         sleep: &sleep,
         alive: &alive,
@@ -344,6 +347,7 @@ fn a_runner_seen_inside_the_grace_starts_it_again() {
         fixup_stall_s: FIXUP_STALL_S,
         hold_s: HOLD_S,
         heartbeat_s: HEARTBEAT_S,
+        settle_s: SETTLE_S,
         now: &now,
         sleep: &sleep,
         alive: &alive,
@@ -647,6 +651,7 @@ fn run_live_at(common: &Path, start: f64, at_sleep: &dyn Fn(usize)) -> Result<Ve
         fixup_stall_s: FIXUP_STALL_S,
         hold_s: HOLD_S,
         heartbeat_s: HEARTBEAT_S,
+        settle_s: SETTLE_S,
         now: &now,
         sleep: &sleep,
         alive: &alive,
@@ -960,3 +965,4 @@ fn a_hold_gone_stale_over_waiting_work_wakes_the_wait_once() {
 
 // 464 T160: the heartbeat's wake, in its own file (this one is at the 1,000-line bar)
 mod heartbeat;
+mod settle;

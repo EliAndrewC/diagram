@@ -589,3 +589,21 @@ then the change as an unreferenced commit object db1ef7eb18, back to back, JOBS=
 dev/measurements/2026-12-02/callgrind-472-t29-task-time/). `Batch::listed` stays for its other callers (`top.rs`,
 `progress.rs`), each a scan per landed task, not per run. Reopens if a later profile shows `retask` (now mostly its per-line
 `clone` and `t0` reads) above a tenth of the run.
+
+### The direct route lands over a batch awaiting its fix-up; the fix-up is folded, not waited for (decided 2026-12-02, 468 T61)
+
+On 2026-12-02 the correctness tier's direct route of a `[blocking]` hand-in (check-592, -602, -605, -611, -619: 474 T28, 468 T57,
+463 T122, 463 T125, 474 T34) put `develop` on main while the develop-to-main batch before it awaited its fix-up, and the lane ended
+that batch as superseded within 3 s (lane-75, -78, -79, -80, -83; `.git/l7r-lane/lane.jsonl`). Each fix-up had been asked 8 to 21
+minutes before (03:05:57Z to 03:27:20Z, 04:00:07Z to 04:17:07Z, 04:21:51Z to 04:32:51Z, 04:40:25Z to 04:48:16Z, 05:01:30Z to
+05:11:51Z), and the batches' gates ran 13.7 to 15.5 minutes (lane-73, -84, -85 `beside` lines). DECIDED: the route does not wait.
+Waiting would hold a blocking hand-in for the fix-up's rest and one more gate - about 20 to 35 minutes on those figures - and three
+of the five blocking hand-ins were themselves the carries of the batch before, so a carry would wait on the batch whose fix-up it
+follows: the bootstrap deadlock 468 T44 was built against, and against the GM's words that file the route ("this is blocking
+EVERYTHING", 461 T232). What the supersession cost is answered by 468 T58's fold: the superseded fix-up's reds join the next fix-up
+the lane asks, and a commit its builder handed in is parked and named as that builder's head start
+(`rust/gate/crates/lane/src/runner/run/fixup/fold.rs`). The cost kept: the superseded builder's work is redone from that head start,
+and the batch's non-blocking changes reach main ungated by its `make done`, as the route's module doc already accepts. Declined:
+waiting for an open fix-up's arrival (the delay above); landing only up to the blocking commit (a commit no check ran alone,
+`snapshot/direct.rs`'s doc). Reopens if a superseded fix-up's reds are not answered by the next fix-up (the fold missing them), or
+if a fix-up builder's head start is lost twice in ten supersessions.

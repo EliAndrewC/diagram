@@ -78,3 +78,53 @@ fn a_blocking_prefix_already_red_is_not_run_again_and_the_whole_snapshot_runs() 
     assert_eq!(firsts[0]["snapshot"], b.as_str());
     assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
 }
+
+/// 468 T47: the prefix through the blocking hand-in red for an earlier change's own red - the bisection's shorter prefixes run
+/// with the blocking change applied uncommitted, so the change before the red one is not charged with the red only the fix cures,
+/// and `develop` is moved to no prefix that lacks the fix.
+#[test]
+fn a_red_before_the_blocking_hand_in_is_bisected_with_the_fix_applied_to_each_prefix_lacking_it() {
+    let (w, _origin) = world("first-cure");
+    let a = handed_in(&w, "T02", "- [ ] T02 an ordinary task", "a.txt");
+    let x = handed_in(&w, "T03", "- [ ] T03 a change red on its own", "bad.txt");
+    let b = handed_in(&w, "T01", BLOCKING, "fix.txt");
+    handed_in(&w, "T07", "- [ ] T07 another ordinary task", "z.txt");
+    assert!(stepped(&w, &cured_only_by_the_fix, &direct::push, &|_| Ok(
+        ()
+    )));
+    // the red change, and it alone, charged with its red
+    let out = ejected(&w);
+    assert_eq!(out.first(), Some(&x), "{out:?}");
+    assert!(!out.contains(&a), "{out:?}");
+    // the first snapshot's prefixes lacking the fix ran with it applied, and moved develop to none of them
+    let runs = prefix_runs(&w, "check-1");
+    let at_a = runs.iter().find(|r| r["prefix"] == a.as_str()).unwrap();
+    assert_eq!(at_a["code"], 0, "{runs:?}");
+    assert_eq!(at_a["cured"], serde_json::json!([b]));
+    let moved_a = of(&w, "moved")
+        .iter()
+        .any(|l| l["to"] == a.as_str() && l["id"] == "check-1");
+    assert!(!moved_a);
+}
+
+/// 468 T47: a blocking hand-in red itself - the prefix before it red with it applied, green alone - is the change charged.
+#[test]
+fn a_blocking_hand_in_red_itself_is_charged_not_the_change_before_it() {
+    let (w, _origin) = world("first-cure-red");
+    let a = handed_in(&w, "T02", "- [ ] T02 an ordinary task", "a.txt");
+    let b = handed_in(&w, "T01", BLOCKING, "bad.txt");
+    handed_in(&w, "T07", "- [ ] T07 another ordinary task", "z.txt");
+    let red_on_bad = |tree: &Path, _: &str| i32::from(tree.join("bad.txt").exists()) * 2;
+    assert!(stepped(&w, &red_on_bad, &direct::push, &|_| Ok(())));
+    assert_eq!(ejected(&w), [b]);
+    let alone: Vec<Value> = prefix_runs(&w, "check-1")
+        .into_iter()
+        .filter(|r| r["alone"] == true)
+        .collect();
+    assert_eq!(alone.len(), 1, "{alone:?}");
+    assert_eq!(alone[0]["prefix"], a.as_str());
+    assert!(alone[0]["attempt"]
+        .as_str()
+        .unwrap()
+        .ends_with("check-1-p1-alone.log"));
+}

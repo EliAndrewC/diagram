@@ -13,6 +13,14 @@
 //!    that ejected it (the revert lines of the lane's log on `staging`): such a prefix is run with that revert applied uncommitted
 //!    (`git cherry-pick --no-commit` of the revert, else `git revert --no-commit` of the ejected commit), and `develop` is not moved
 //!    there. The first red prefix's last commit is the failing change, ejected `why` `red`, its units the red targets.
+//!
+//! 2a. A PREFIX LACKING A `[blocking]` HAND-IN of the chain (468 T47; `direct::blocking`, not ejected, no merge) is run with that
+//!    hand-in's commit applied uncommitted (`git cherry-pick --no-commit -X theirs`; one that does not apply is left out, its run line saying
+//!    so by its absence from `cured`), and `develop` is moved to none of them: a red only the blocking change cures - `develop`'s
+//!    own, the reason it is blocking - is red in every prefix before it, so the bisection would charge the first change of the chain
+//!    with it (468 T44's taken-first prefix, red for an earlier change's own red). Where the first red prefix ran with a cure, it is
+//!    run once more WITHOUT it (`check-<n>-p<k>-alone.log`): green alone, the red is the blocking change's own with that prefix, and
+//!    the blocking change is the one ejected - so a blocking hand-in that is itself red is still charged, not the change before it.
 //! 3. THE EJECTION is `l7r_gate_land::land::eject_revert::eject` on `staging` in the tier's tree (a revert commit, the fix repair
 //!    filed before its `eject` line - a pin, `crate::tripwire`'s count by task, the `eject` line's `batch` the snapshot's id), and
 //!    ONE `owed` line an ejection. A merge that took main found red by the bisection is no change to eject: ONE `integrate` entry
@@ -261,11 +269,12 @@ fn develops(t: &Tier, snap: &Snap, reds: &[Red], units: &[String]) -> Result<Opt
 /// Step 2: the prefixes run, `develop` moved on each green one outside a span, and the first red change ejected.
 fn bisect(t: &Tier, snap: &Snap, lane: &[Value], hand_ins: &[log::HandIn]) -> Result<bool, String> {
     let spans = spans(snap.chain, lane);
+    let cures = cures(snap, lane, hand_ins);
     let mut d = snap.d.to_owned();
     let found = crate::bisect::first_red(snap.chain.len(), &mut |k| {
-        let (green, tree) = prefix(t, snap, &spans, k)?;
+        let (green, tree) = prefix(t, snap, &spans, &cures, k, false)?;
         let p = &snap.chain[k - 1];
-        if green && inside(&spans, k - 1).is_empty() {
+        if green && inside(&spans, k - 1).is_empty() && lacking(&cures, k).is_empty() {
             match branches::advance(&tree, DEVELOP, p, &d)? {
                 Swap::Moved => {}
                 Swap::Lost(stands) => {
@@ -287,7 +296,13 @@ fn bisect(t: &Tier, snap: &Snap, lane: &[Value], hand_ins: &[log::HandIn]) -> Re
         }
         Ok(green)
     })?;
-    let bad = &snap.chain[found];
+    let mut bad = &snap.chain[found];
+    // step 2a: the first red prefix ran with a cure - run alone, green, the red is the cure's own with it
+    if let Some((_, cure)) = lacking(&cures, found + 1).first() {
+        if prefix(t, snap, &spans, &[], found + 1, true)?.0 {
+            bad = cure;
+        }
+    }
     if is_merge(snap.tree, bad) {
         return main_red(t, snap, bad, &d).map(|()| false);
     }
@@ -311,8 +326,32 @@ fn bisect(t: &Tier, snap: &Snap, lane: &[Value], hand_ins: &[log::HandIn]) -> Re
     one(t, snap, hand_ins, bad, snap.red, &d, None)
 }
 
-/// One prefix of length `k` run (step 2): whether it was green, and the tier's tree, left clean at the prefix.
-fn prefix(t: &Tier, snap: &Snap, spans: &[Span], k: usize) -> Result<(bool, PathBuf), String> {
+/// The chain's `[blocking]` hand-ins a prefix lacking one runs with (step 2a): each one's index and commit, oldest first.
+fn cures(snap: &Snap, lane: &[Value], hand_ins: &[log::HandIn]) -> Vec<(usize, String)> {
+    super::direct::blocking(snap.tree, snap.s, snap.chain, hand_ins)
+        .into_iter()
+        .filter_map(|(_, c)| {
+            let i = snap.chain.iter().position(|x| *x == c)?;
+            ejectable(snap.tree, &c, lane).then_some((i, c))
+        })
+        .collect()
+}
+
+/// The cures the prefix of length `k` lacks: those after its last commit.
+fn lacking(cures: &[(usize, String)], k: usize) -> Vec<&(usize, String)> {
+    cures.iter().filter(|(i, _)| *i >= k).collect()
+}
+
+/// One prefix of length `k` run (step 2), each cure of `cures` it lacks applied (step 2a; `alone`, the first red prefix's run again
+/// without them, its attempt file `-alone`): whether it was green, and the tier's tree, left clean at the prefix.
+fn prefix(
+    t: &Tier,
+    snap: &Snap,
+    spans: &[Span],
+    cures: &[(usize, String)],
+    k: usize,
+    alone: bool,
+) -> Result<(bool, PathBuf), String> {
     let began = (t.now)();
     let p = &snap.chain[k - 1];
     let tree = (t.tree)(p)?;
@@ -320,7 +359,30 @@ fn prefix(t: &Tier, snap: &Snap, spans: &[Span], k: usize) -> Result<(bool, Path
         .iter()
         .map(|(_, e, _, r)| apply_revert(&tree, e, r).map(|()| r.clone()))
         .collect::<Result<_, _>>()?;
-    let attempt = snap.attempt.with_file_name(format!("{}-p{k}.log", snap.id));
+    let mut cured: Vec<String> = Vec::new();
+    for (_, c) in lacking(cures, k) {
+        // `-X theirs`: a hunk that conflicts takes the cure's side - hand-ins append to the same tasks.md, so a plain pick of
+        // the cure onto a prefix lacking an earlier box conflicts there (found by this task's test)
+        if git(&tree, &["cherry-pick", "--no-commit", "-X", "theirs", c]).is_some() {
+            cured.push(c.clone());
+            continue;
+        }
+        // a cure that does not apply here is left out: the tree back at the prefix, its reverts and earlier cures applied again
+        let _ = git(&tree, &["cherry-pick", "--abort"]);
+        let _ = git(&tree, &["reset", "-q", "--hard"]);
+        for (_, e, _, r) in inside(spans, k - 1) {
+            apply_revert(&tree, e, r)?;
+        }
+        for done in &cured {
+            let _ = git(&tree, &["cherry-pick", "--no-commit", "-X", "theirs", done]);
+        }
+    }
+    let name = if alone {
+        format!("{}-p{k}-alone.log", snap.id)
+    } else {
+        format!("{}-p{k}.log", snap.id)
+    };
+    let attempt = snap.attempt.with_file_name(name);
     std::fs::File::create(&attempt).map_err(|e| format!("lane: {}: {e}", attempt.display()))?;
     let mut red = Vec::new();
     let mut code = 0;
@@ -340,7 +402,7 @@ fn prefix(t: &Tier, snap: &Snap, spans: &[Span], k: usize) -> Result<(bool, Path
         t.common,
         "run",
         &json!({"id": snap.id, "snapshot": snap.s, "prefix": p, "k": k, "code": code, "red": red, "minutes": minutes,
-                "attempt": attempt.to_string_lossy(), "reverted": applied}),
+                "attempt": attempt.to_string_lossy(), "reverted": applied, "cured": cured, "alone": alone}),
     )?;
     Ok((code == 0, tree))
 }

@@ -26,6 +26,11 @@
 //!    A round arbiter's tooling fix pending on a ticked task (`make builder-done ... ARBITER_FIX=`, `make arbiter-fix-done
 //!    LANDING=`) gets its done row in the same tick commit, as `make land`'s does (464 T161, [`tick_held`]'s `settle`).
 //!
+//! AN OPEN BATCH AWAITING ITS FIX-UP does not hold the route (468 T61, `docs/process-decisions.md`, "The direct route lands over a
+//! batch awaiting its fix-up"): main takes `develop`'s tip, the lane ends that batch as superseded, and the next fix-up it asks
+//! folds the superseded one's reds and parks its commit as a head start (468 T58, `runner/run/fixup/fold.rs`). Waiting would hold a
+//! blocking hand-in - often the carry of the batch before - for the fix-up's rest and one more gate.
+//!
 //! WHAT MAIN TAKES where `develop` holds non-blocking work ahead of the blocking hand-in: `develop`'s whole tip. The tier ran that
 //! tip green as one snapshot; a cut at the blocking commit would put on main a commit no check ran alone, and the GM's words accept
 //! what a later run catches. The non-blocking changes it carries reach main ungated by the batch's `make done`, as the hand route did.

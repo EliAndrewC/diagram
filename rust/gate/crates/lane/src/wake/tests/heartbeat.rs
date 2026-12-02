@@ -5,7 +5,7 @@ use std::cell::Cell;
 use l7r_shared::lane_wake::heartbeat::HEARTBEAT_S;
 use l7r_shared::tempdir::TempDir;
 
-use super::super::{wait, Wait, FIXUP_STALL_S, STALL_S};
+use super::super::{wait, Wait, FIXUP_STALL_S, SETTLE_S, STALL_S};
 use super::{git, owed, tick, HOLD_S};
 use crate::log;
 
@@ -47,6 +47,7 @@ fn main_unmoved_past_the_ceiling_with_develop_ahead_wakes_the_wait_once_a_ceilin
         fixup_stall_s: FIXUP_STALL_S,
         hold_s: HOLD_S,
         heartbeat_s: HEARTBEAT_S,
+        settle_s: SETTLE_S,
         now: &now,
         sleep: &sleep,
         alive: &alive,
@@ -127,6 +128,7 @@ fn a_dead_runner_s_line_comes_before_the_heartbeat() {
         fixup_stall_s: FIXUP_STALL_S,
         hold_s: HOLD_S,
         heartbeat_s: HEARTBEAT_S,
+        settle_s: SETTLE_S,
         now: &now,
         sleep: &sleep,
         alive: &alive,
@@ -185,6 +187,7 @@ fn main_unmoved_past_the_ceiling_with_no_lane_work_says_nothing() {
         fixup_stall_s: FIXUP_STALL_S,
         hold_s: HOLD_S,
         heartbeat_s: HEARTBEAT_S,
+        settle_s: SETTLE_S,
         now: &now,
         sleep: &sleep,
         alive: &alive,

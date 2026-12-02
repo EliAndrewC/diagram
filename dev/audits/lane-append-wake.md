@@ -13,8 +13,17 @@ cadence-days: 30
 covers: L7R_APPEND_WAKE_S
 covers: WAKE_KNOB
 covers: WAKE_S
+covers: LANE_APPEND_SETTLE_S
+covers: SETTLE_S
 ---
 
 468 T37: lane-72's lint woke the coordinating session crate after crate, each a "tell the builder at work on it" line, when one
 shared-crate error turned every dependent crate red. No words of the GM's set the value; 90 s is a GUESS read from lane-72's gaps.
 `0` says every red's wake at once, as 468 T20 built it.
+
+468 T45 (2026-12-02): with the hold in place, lane-84 and lane-85 still woke the session twice at each gate's end - the reds read at
+the end, then the tier review's reply appended at the runner's next poll, 23 s and 7 s apart (lane-72 7 s and lane-73 19 s before
+it). The stream cannot hold the reply's wake (another writer, after the gate), so `make lane-wait` holds unread appended wakes
+alone for `LANE_APPEND_SETTLE_S` (the lane crate's `wake::SETTLE_S`, 30 s, a GUESS from those four gaps), counted from the oldest,
+and any other owed line takes them at once (rust/gate/crates/lane/src/wake.rs, `settling`). Its falsifier: an attempt whose
+gate-end pair is still two wakes (the window too short), measured by the same grep.

@@ -85,6 +85,13 @@ pub const STALL_S: f64 = 45.0 * 60.0;
 /// hand-in behind it (the freeze) - with nothing said. WHY three hours: nothing - no fix-up builder has run yet, so no time of one
 /// is measured; a GUESS to be set from the first fix-up builders' own times (their `fixup` line to the next `carry`).
 pub const FIXUP_STALL_S: f64 = 3.0 * 60.0 * 60.0;
+/// GUESS knob (`LANE_APPEND_SETTLE_S`, 468 T45): how long an unread wake of reds appended to a fix-up (an `owed` line with
+/// `appended`, `runner::run::fixup::wake`) is held for another to join it, counted from the oldest held ([`settling`]). WHY: after
+/// 468 T37's hold in the stream, each attempt still woke the session twice at its gate's end - the reds read at the end, then the
+/// tier review's reply at the runner's next poll - 7 to 23 s apart (lane-72 19:43:50/57Z, lane-73 21:40:10/29Z 2026-12-01;
+/// lane-84 05:37:56Z/05:38:19Z, lane-85 06:31:53Z/06:32:00Z 2026-12-02; `.git/l7r-lane/lane.jsonl`), so 30 s takes each pair as one.
+/// The cost: up to that long before the session hears of an appended red, whose repair entry is amended at once.
+pub const SETTLE_S: f64 = 30.0;
 /// The `why` of the `owed` line the wait writes for a dead runner, the key of "said once a death".
 pub const DEAD: &str = "runner";
 /// The `why` of the `owed` line the wait writes for a stalled batch (461 T107), the key of "said once a silence".
@@ -109,6 +116,8 @@ pub struct Wait<'a> {
     /// `l7r_shared::lane_wake::heartbeat::HEARTBEAT_S`, or its knob `LANE_HEARTBEAT_S` (464 T160): how long `origin/main` may stand
     /// unmoved while the lane has work before the wait says so - once a ceiling the stall lasts.
     pub heartbeat_s: f64,
+    /// [`SETTLE_S`], or its knob `LANE_APPEND_SETTLE_S` (468 T45).
+    pub settle_s: f64,
     /// Seconds since the epoch.
     pub now: &'a dyn Fn() -> f64,
     pub sleep: &'a dyn Fn(f64),
@@ -384,6 +393,39 @@ fn error_stops(lane: &[serde_json::Value]) -> Vec<&str> {
         .collect()
 }
 
+/// THE WINDOW OF APPENDED WAKES (468 T45, [`SETTLE_S`]): whether every unread `owed` line past the read mark (`lane_wake`'s; read
+/// here, the mark not moved) is a wake of reds appended to a fix-up (`appended`), the oldest written `settle` seconds or less before
+/// `now`. A line of any other kind, a time that does not parse and a clock behind the line hold nothing.
+fn settling(common: &Path, now: f64, settle: f64) -> bool {
+    let d = l7r_shared::lane_wake::dir(common);
+    let Ok(bytes) = std::fs::read(d.join(l7r_shared::lane_wake::FILE)) else {
+        return false;
+    };
+    let from = std::fs::read_to_string(d.join(l7r_shared::lane_wake::MARK))
+        .ok()
+        .and_then(|t| t.trim().parse::<usize>().ok())
+        .filter(|m| *m <= bytes.len())
+        .unwrap_or(0);
+    let rest = &bytes[from..];
+    let end = rest.iter().rposition(|b| *b == b'\n').map_or(0, |e| e + 1);
+    let owed: Vec<serde_json::Value> = String::from_utf8_lossy(&rest[..end])
+        .lines()
+        .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
+        .filter(|l| l["event"] == "owed" && l[heartbeat::SHOWN] != true)
+        .collect();
+    let oldest = owed
+        .iter()
+        .map(|l| {
+            l["appended"]
+                .is_array()
+                .then(|| l7r_shared::iso::parse(l["utc"].as_str()?))
+                .flatten()
+        })
+        .collect::<Option<Vec<f64>>>()
+        .and_then(|ts| ts.into_iter().reduce(f64::min));
+    oldest.is_some_and(|t| (0.0..settle).contains(&(now - t)))
+}
+
 /// The wait itself: the owed lines past the mark once there are any, a dead runner's line written first where it is owed.
 ///
 /// # Errors
@@ -394,9 +436,12 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
     let mut since: Option<f64> = None;
     let stops_before = error_stops(&lane_only(log::read(w.common))).len();
     loop {
-        let lines = take_unread(w.common);
-        if !lines.is_empty() {
-            return Ok(lines);
+        // appended-red wakes alone, the oldest younger than the window, are held for another to join them (468 T45)
+        if !settling(w.common, (w.now)(), w.settle_s) {
+            let lines = take_unread(w.common);
+            if !lines.is_empty() {
+                return Ok(lines);
+            }
         }
         // a batch awaiting its fix-up past its own bound: said once, the runner alive or ended (461 T120)
         let all = lane_only(log::read(w.common));
@@ -516,9 +561,10 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
             runner::knob(env, "LANE_FIXUP_STALL_S", FIXUP_STALL_S)?,
             runner::knob(env, "LANE_HOLD_STALE_S", l7r_shared::lane_hold::STALE_S)?,
             runner::knob(env, heartbeat::KNOB, heartbeat::HEARTBEAT_S)?,
+            runner::knob(env, "LANE_APPEND_SETTLE_S", SETTLE_S)?,
         ))
     });
-    let (poll_s, grace_s, stall_s, fixup_stall_s, hold_s, heartbeat_s) = match knobs {
+    let (poll_s, grace_s, stall_s, fixup_stall_s, hold_s, heartbeat_s, settle_s) = match knobs {
         Ok(k) => k,
         Err(stderr) => {
             return Reply {
@@ -546,6 +592,7 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         fixup_stall_s,
         hold_s,
         heartbeat_s,
+        settle_s,
         now: &now,
         sleep: &sleep,
         alive: &alive,

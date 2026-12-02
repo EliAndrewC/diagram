@@ -15,7 +15,8 @@
 //! run once, its red read and ejected as any snapshot's, and the step goes on to the whole tip).
 //!
 //! The prefix through it still carries the changes handed in before it: where one of those is red on its own, that prefix is red,
-//! its red placed or bisected as any snapshot's, and the bisection's shorter prefixes lack the fix. Testing it ALONE on `develop`
+//! its red placed or bisected as any snapshot's - each shorter prefix run with the fix applied uncommitted (468 T47, `red.rs` step
+//! 2a), so the change before the red one is not charged with the red only the fix cures. Testing it ALONE on `develop`
 //! (a commit no branch holds) and a tooling-only blocking hand-in landed by land-tooling's route are the task line's other parts,
 //! filed apart.
 
