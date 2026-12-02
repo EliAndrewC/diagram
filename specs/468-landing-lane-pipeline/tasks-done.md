@@ -137,4 +137,4 @@
       verify: DONE. landed on main by the correctness tier's direct route (check-562): develop 93f514a8c3 fast-forwarded onto main, its checks green
 - [x] T52 [bugfix] a lane repair whose change is already carried on staging (not yet main) cannot be closed and blocks the scheduler: r117 (463 T043, 5c3b19f4d1) was re-applied by 467 T52 (2aab143338) on staging, so its handout's apply is empty and refused, make repair-moot looks only at origin/main, and make builder-next offers r117 alone (repairs rank first) - every other handout needs SCHED_OK until T52 lands (2026-12-02) - repair-moot also counts a change standing on staging under the staged tiers, and builder-next passes over a repair whose apply is empty, naming repair-moot
       research: rendering
-      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+      verify: DONE. fb4403fae8 on origin/main: repair-moot closes a lane repair whose arbiter ruling asks only resubmission once its change is on main; it closed r117
