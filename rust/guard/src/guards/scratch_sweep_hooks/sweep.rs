@@ -304,6 +304,7 @@ use cargo::Worktree;
 pub(crate) use cargo::{worktrees, BUILT_INTO};
 #[cfg(test)]
 pub(crate) use trees::fixture;
+pub(crate) use trees::{layout_trees, scratch};
 
 /// The clean, idle scratch worktrees, removed (451 T158, `sweep/trees.rs`): the trees that went; none where `/proc` cannot be read.
 pub(crate) fn clean_trees(c: &Config, now: SystemTime) -> Vec<PathBuf> {

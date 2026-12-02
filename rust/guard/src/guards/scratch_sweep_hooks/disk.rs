@@ -23,7 +23,7 @@
 //!   touched lately, or held), so a builder's hand-made worktree is named when its task lands.
 
 use std::fmt::Write as _;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -32,7 +32,6 @@ use serde_json::json;
 use super::sweep::{self, Item};
 use super::{locked_by, record, report, Config};
 use crate::protocol::Reply;
-use crate::shared::layout::{Layout, Shape, WORKTREES};
 
 /// THE FLOOR (GUESS, a knob: `L7R_DISK_FLOOR_GB`): above what one gate run writes with another builder's beside it. Measured
 /// 2026-11-22: one landing's warm gate (12:10-12:16) left 4.56 GB of new files in the landing target (method: `find -newermt` over
@@ -332,25 +331,16 @@ pub(super) fn landed(c: &Config, args: &[String], now: SystemTime) -> Reply {
     }
 }
 
-/// Where the develop branch layout's own trees stand (463 T024, FR-008; as `sweep/trees.rs`'s, T023): `<main checkout>/.worktrees`,
-/// the layout resolver's word on the mirror where its registry names the coordinator's tree; None in today's shape, whose own trees
-/// are the clones directory's.
-fn own_trees(c: &Config) -> Option<PathBuf> {
-    Layout::of(&c.mirror)
-        .filter(|l| l.shape() == Shape::Layout)
-        .map(|l| l.main_checkout().join(WORKTREES))
-}
-
 /// One line a scratch worktree - a registered worktree of a clone or the mirror whose tree is outside the clones directory, is
-/// not the mirror, and in the develop branch layout is not one of the main checkout's own trees under `.worktrees/` (463 T024) -
-/// with its idle time, the build directory its name shares, and the command that removes it.
+/// not the mirror, in the develop branch layout is not one of the main checkout's own trees under `.worktrees/` (463 T024), and is
+/// no tree the pool's registry names (463 T143; the sweep's one predicate, `sweep::scratch`) - with its idle time, the build
+/// directory its name shares, and the command that removes it.
 pub(super) fn trees(c: &Config, now: SystemTime) -> Vec<String> {
     let all = sweep::worktrees(c);
-    let own = own_trees(c);
+    let own = sweep::layout_trees(c);
     let name = |p: &Path| p.file_name().map(|n| n.to_string_lossy().into_owned());
     all.iter()
-        .filter(|w| !w.tree.starts_with(&c.clones) && w.tree != c.mirror)
-        .filter(|w| !own.as_ref().is_some_and(|o| w.tree.starts_with(o)))
+        .filter(|w| sweep::scratch(c, own.as_deref(), w))
         .map(|w| {
             let shared = all
                 .iter()

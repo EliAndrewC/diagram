@@ -164,7 +164,7 @@ fn places(c: &Config) -> Vec<Place> {
     let slug = slug_of(&c.mirror);
     let ours = |n: &str| n == slug || n.starts_with(&format!("{slug}-"));
     let tmp_root = c.root.clone();
-    let own = super::own_trees(c);
+    let own = sweep::layout_trees(c);
     let mut sessions = Vec::new();
     for (slug, name, m) in sweep::entries(&c.root) {
         if m.is_dir() && name.starts_with('-') {
@@ -353,7 +353,7 @@ fn owner(c: &Config, name: &str) -> String {
     // the tree of that name: a clone or its tree today, a tree under the main checkout's `.worktrees/` in the develop branch layout
     // (463 T024)
     if let Some(tree) = std::iter::once(c.clones.clone())
-        .chain(super::own_trees(c))
+        .chain(sweep::layout_trees(c))
         .map(|d| d.join(name))
         .find(|t| t.is_dir())
     {

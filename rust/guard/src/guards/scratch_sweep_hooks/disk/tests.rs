@@ -593,3 +593,30 @@ fn in_the_develop_branch_layout_the_floor_names_none_of_the_main_checkout_s_own_
         assert!(today.contains(&line), "{line} in {today}");
     }
 }
+
+/// 463 T143: step 7 (`make layout-move STEP=trees`) registers the new layout's trees in the mirror's registry FREE - no coordinator's
+/// hold, so the shape is still today's - and the notice named all eleven as idle scratch with a `worktree remove --force` for each
+/// (lane-110-2's attempt log, 2026-12-02). A tree the registry names is the pool's, never scratch; an unregistered one still is.
+#[test]
+fn a_tree_the_registry_names_free_is_never_named_as_scratch() {
+    let (base, c) = world();
+    let own = c.mirror.join(".worktrees");
+    let scratch = base.join("tmp/t9/m");
+    for (id, tree) in [("b1", own.join("b1")), ("m", scratch.clone())] {
+        register(&c.mirror, id, &tree);
+    }
+    crate::shared::builder_pool::write(
+        &c.mirror.join(".git"),
+        &[crate::shared::builder_pool::Tree {
+            tree: own.join("b1"),
+            feature: String::new(),
+            tasks: Vec::new(),
+            since: String::new(),
+        }],
+    )
+    .unwrap();
+    let named = trees(&c, now()).join("\n");
+    let want = format!("scratch worktree {} (", scratch.display());
+    assert!(named.contains(&want), "{named}");
+    assert!(!named.contains("/.worktrees/b1"), "{named}");
+}

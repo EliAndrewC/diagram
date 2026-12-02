@@ -87,3 +87,31 @@ fn in_the_develop_branch_layout_the_main_checkout_s_own_trees_are_never_scratch(
     gone.sort();
     assert_eq!(gone, [b1, coordinator]);
 }
+
+/// 463 T143: step 7's trees, registered in the mirror's registry FREE (no coordinator's hold, today's shape), clean and idle, are the
+/// pool's: the sweep keeps them; an unregistered worktree of the mirror beside them still goes.
+#[test]
+fn a_tree_the_registry_names_free_is_never_swept() {
+    let base = TempDir::new("guard-sweep-trees-registered");
+    let mut c = Config::from_env(&|_| None, 4242);
+    c.clones = base.join("diagram/.clones");
+    c.mirror = base.join("diagram");
+    let b1 = worktree_of(&c.mirror, &c.mirror.join(".worktrees/b1"));
+    let scratch = worktree_of(&c.mirror, &base.join("tmp/t9/m"));
+    crate::shared::builder_pool::write(
+        &c.mirror.join(".git"),
+        &[crate::shared::builder_pool::Tree {
+            tree: b1.clone(),
+            feature: String::new(),
+            tasks: Vec::new(),
+            since: String::new(),
+        }],
+    )
+    .unwrap();
+    for t in [&b1, &scratch, &c.mirror.join(".git/worktrees")] {
+        age(t, 9);
+    }
+    let cutoff = SystemTime::now() - Duration::from_secs(86_400);
+    assert_eq!(remove_clean(&c, cutoff, &[]), [scratch]);
+    assert!(b1.join("f").exists());
+}
