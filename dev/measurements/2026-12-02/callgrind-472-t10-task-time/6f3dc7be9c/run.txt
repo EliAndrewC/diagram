@@ -1,6 +1,0 @@
-ref: 6f3dc7be9c06a81f67adfc1390bbf563bc1871bb
-command: l7r-gate measure task-time --root . --since 2026-11-27T02:00Z --until 2026-11-27T05:00Z --back 6h
-run from: /diagram/.clones/diagram-backlog-t270 (data), built from: /home/agent/.cache/l7r-callgrind/src (code at 6f3dc7be9c)
-instructions (Ir): 53151018376
-output sha256: 293ecee851fdb93548b6104374af28942959bb65ce0e83ab59392ec67b9dd556
-exit: 0; wall under callgrind: 642 s; measured 2026-12-02T02:41:09Z
