@@ -443,7 +443,7 @@ fn parked(cx: &Ctx, clone: &Path) -> Option<Answer> {
         format!("{coord}, not here")
     };
     Some(Answer::Refuse(format!(
-        "BLOCKED: {} is PARKED - the cutover to the develop branch layout (`make layout-move STEP=cutover`) marked it parked-pending{at}. \
+        "BLOCKED: {} is PARKED - parked by `make layout-move STEP=cutover`{at}. \
 Work in {work}. `make layout-restore STEP=cutover` unparks it.",
         clone.display()
     )))
