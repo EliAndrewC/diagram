@@ -3,9 +3,9 @@
 use super::*;
 
 /// A program that leaves a `sleep 30` holding its stdout: the run returns near the program's exit with every byte it wrote, and names
-/// the process that still holds the pipe; the 30 s the pipe stays open is not waited (measured 2026-11-26: binary exit 2.0 s, pipe end
-/// 5.2 s). The 15 s bound is half the pipe's 30 s: a 2 s bound on a 5 s pipe was red under load (468 T79: 2.22 s, 1 of 40 crate runs
-/// under make under-load, load peak 181), the shell's own start that slow.
+/// the process that still holds the pipe; the 30 s the pipe stays open is not waited (measured 2026-11-26 on the old 5 s pipe:
+/// binary exit 2.0 s, pipe end 5.2 s). The 15 s bound is half the pipe's 30 s: a 2 s bound on a 5 s pipe was red under load
+/// (468 T79: 2.22 s, 1 of 40 crate runs under make under-load, load peak 181), the shell's own start that slow.
 #[test]
 fn a_run_ends_at_the_exit_though_a_process_it_left_holds_the_pipe() {
     let began = std::time::Instant::now();

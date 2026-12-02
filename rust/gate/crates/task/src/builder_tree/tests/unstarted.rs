@@ -15,6 +15,10 @@ fn unstarted() -> io::Result<Output> {
 }
 
 /// A run that exited `code` having printed `out`.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the io::Result a git start returns, the type every reader under test takes"
+)]
 fn ran(code: i32, out: &str) -> io::Result<Output> {
     Ok(Output {
         status: ExitStatus::from_raw(code << 8),
@@ -27,13 +31,13 @@ fn ran(code: i32, out: &str) -> io::Result<Output> {
 fn a_status_that_did_not_start_holds_the_tree_and_says_why() {
     // RED FIRST (observed 2026-12-02): under the shim failing every `--no-renames` start, the old handout checked the parked tree
     // out over its work - the pin test's `was free and held by` line never came
-    let held = held_of(unstarted(), |_| false);
+    let held = held_of(unstarted(), &|_| false);
     assert_eq!(
         held,
         ["(git status did not start: Bad address (os error 14) - its paths unread, so the tree is held)"]
     );
     // a status that ran: its paths, those `differs` keeps
-    let ran = held_of(ran(0, " M a.py\0?? b.py\0"), |p| p == "b.py");
+    let ran = held_of(ran(0, " M a.py\0?? b.py\0"), &|p| p == "b.py");
     assert_eq!(ran, ["b.py"]);
 }
 

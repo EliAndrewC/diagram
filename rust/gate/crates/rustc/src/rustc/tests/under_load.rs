@@ -310,17 +310,20 @@ fn the_caller_s_going_ends_the_run_at_once_and_its_line_is_still_written() {
     let (caller, w) = pipe();
     let began = Instant::now();
     // the caller goes once both copies run (at most 20 s): a fixed 300 ms saw the second copy unstarted under load, "ran 1 of 4: 1 cut"
-    // (468 T79: 1 of 40 crate runs under make under-load, load peak 254); `sleep 30.31` is this test's own, no other test's child
+    // (468 T79: 1 of 40 crate runs under make under-load, load peak 254); the sleep's fraction is this run's pid, so no other
+    // test's child and no other copy's under make under-load COPIES= is counted (468 T79's review, f150)
+    let cmd = format!("sleep 30.{}", std::process::id());
+    let cmdline = format!("{}\0", cmd.replacen(' ', "\0", 1)).into_bytes();
     let goes = std::thread::spawn(move || {
         let until = Instant::now() + Duration::from_secs(20);
-        while running(b"sleep\x0030.31\x00") < 2 && Instant::now() < until {
+        while running(&cmdline) < 2 && Instant::now() < until {
             std::thread::sleep(Duration::from_millis(20));
         }
         drop(w);
     });
     let reply = entry(
         &world,
-        &words("sleep 30.31", "2", "2", "1", "1"),
+        &words(&cmd, "2", "2", "1", "1"),
         &knobs(&root),
         true,
         caller,

@@ -11,7 +11,7 @@ pub(super) fn held(tree: &Path, target: &str) -> Vec<String> {
         tree,
         &["status", "--porcelain", "--no-renames", "-uall", "-z"],
     );
-    held_of(status, |p| {
+    held_of(status, &|p| {
         differs(
             &crate::git_out(tree, &["hash-object", "--", p]),
             &crate::git_out(
@@ -39,7 +39,7 @@ pub(super) fn differs(
 /// as an empty status, and a handout checked the tree out over the parked work (`bring`), `pushed` released it and `park` moved it.
 pub(super) fn held_of(
     status: std::io::Result<std::process::Output>,
-    differs: impl Fn(&str) -> bool,
+    differs: &dyn Fn(&str) -> bool,
 ) -> Vec<String> {
     match status {
         Err(e) => vec![format!(
