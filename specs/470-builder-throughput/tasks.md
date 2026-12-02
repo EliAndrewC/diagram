@@ -54,3 +54,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T72 A queue line has no hold for a task the coordinating session runs itself (463 T139's pause and drain and T140's cutover, D7: every pool tree free): once their waits land the scheduler names them to a builder; add waits=session (never READY to builder-next, listed by make queue as the session's), with a test
       research: rendering
+- [ ] T73 Owed 99's trigger (10 workspace coverage builds under T48, then step builders 4 to 5) has no command that counts it: two read-only agents on 2026-12-02 counted the same window from the lane's event log and got 6 builds and 0. Add make cover-builds [SINCE=]: each workspace cover-build (T51's definition) with its wall time, the window's peak memory and its memguard or oom kills, so the step-up is decided from one counted answer; a test on a fixture log
+      research: rendering
