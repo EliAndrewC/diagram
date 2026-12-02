@@ -30,3 +30,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T59 after 468 T50 (a82c96b2f6) every arbiter ruling records in the coordinator's clone; at review-tier builder, a builder's own REVIEW=plan accept would then land in the coordinator's plan rather than the builder's tree (T50's builder, 2026-12-02) - keep a builder-tier plan ruling in the asking tree, or route it by the trigger's kind
       research: rendering
+- [ ] T63 make builder-done's done-commit listing says a fix-up whose batch ended 'waits on its batch, which carries it': at 468 T62's hand-in it listed refs/l7r/done/463-T115 and 468-T55 at 02c17b77dc (r124) so though lane-78 ended superseded at 04:17Z - name it closable by make repair-moot R=r124 instead (rust/gate/crates/task/src/builder_done.rs, land::ended_fixup::batch_ended)
+      research: rendering
