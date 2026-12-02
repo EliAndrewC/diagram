@@ -58,11 +58,12 @@ pub(crate) fn staging_start(clone: &Path, key: &str, tasks: &[String]) -> Option
 
 /// The first word of `line` that names a commit `staging` holds and `develop` lacks, as written.
 fn staging_only(clone: &Path, line: &str) -> Option<String> {
+    // digits alone count too (r122): about one sha in a hundred abbreviates to ten digits, one in thirty to seven, and such a
+    // line started at develop; a plain number is ruled out by naming no commit staging holds and develop lacks
     let hexish = |w: &&str| {
         (7..=40).contains(&w.len())
             && w.bytes()
                 .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-            && w.bytes().any(|b| (b'a'..=b'f').contains(&b))
     };
     line.split(|c: char| !c.is_ascii_alphanumeric())
         .filter(hexish)

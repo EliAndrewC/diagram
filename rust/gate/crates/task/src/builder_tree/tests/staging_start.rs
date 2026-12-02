@@ -147,3 +147,17 @@ fn a_start_reason_is_none_without_a_line_or_a_staging_branch() {
         None
     );
 }
+
+#[test]
+fn a_staging_only_commit_named_by_digits_alone_starts_at_staging_s_tip() {
+    // r122 (check-593): about one sha in a hundred abbreviates to ten digits and no letter, and one in thirty to seven; the
+    // all-digit word was passed over, so such a line started at develop. A tag of digits stands in for that abbreviation here.
+    let (_dir, root) = world("pool-staging-digits");
+    let (_, staging) = three(&root, "- [ ] T02 another task\n");
+    git(&root, &["tag", "1234567", &staging]);
+    filed(&root, &staging, "- [ ] T01 finish what 1234567 began\n");
+    assert_eq!(
+        crate::builder_tree::staging_start(&root, "9001", &["T01".to_owned()]),
+        Some("T01's line names 1234567, which staging holds and develop lacks".to_owned())
+    );
+}
