@@ -49,12 +49,13 @@ pub const WHY_HOLD: &str = "hold";
 /// Whether `sha` is an ancestor of (or is) `branch` in `common`'s repository; a name git cannot read is not.
 fn holds(common: &Path, sha: &str, branch: &str) -> bool {
     !sha.is_empty()
-        && Command::new("git")
-            .arg("-C")
-            .arg(common)
-            .args(["merge-base", "--is-ancestor", sha, branch])
-            .output()
-            .is_ok_and(|o| o.status.success())
+        && crate::spawn::output(Command::new("git").arg("-C").arg(common).args([
+            "merge-base",
+            "--is-ancestor",
+            sha,
+            branch,
+        ]))
+        .is_ok_and(|o| o.status.success())
 }
 
 /// THE ANCESTRY THE OPEN ENTRIES ASK, ONE READ A BRANCH (472 T13): every commit a reading will ask of a branch, gathered first and
@@ -295,11 +296,7 @@ pub(super) fn empty_apply(common: &Path, r: &Repair) -> Option<String> {
         return None;
     }
     let read = |args: &[&str]| {
-        Command::new("git")
-            .arg("-C")
-            .arg(common)
-            .args(args)
-            .output()
+        crate::spawn::output(Command::new("git").arg("-C").arg(common).args(args))
             .ok()
             .filter(|o| o.status.success())
             .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
@@ -364,14 +361,16 @@ fn of_record(path: &str) -> bool {
 /// `make repair-moot` refuses as having no added line to measure (the lane's `moot::on_base`). A git read that fails reads not.
 pub(super) fn deletions_only(common: &Path, sha: &str) -> bool {
     let parent = format!("{sha}^");
-    let Some(diff) = Command::new("git")
-        .arg("-C")
-        .arg(common)
-        .args(["diff", "-U0", "--no-color", "--no-renames", &parent, sha])
-        .output()
-        .ok()
-        .filter(|o| o.status.success())
-    else {
+    let Some(diff) = crate::spawn::output(Command::new("git").arg("-C").arg(common).args([
+        "diff",
+        "-U0",
+        "--no-color",
+        "--no-renames",
+        &parent,
+        sha,
+    ]))
+    .ok()
+    .filter(|o| o.status.success()) else {
         return false;
     };
     let (mut touched, mut added, mut outside) = (false, false, false);

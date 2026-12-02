@@ -207,7 +207,7 @@ pub(super) fn start_of(
                 });
             };
             return Ok(Start {
-                sha: text(&git(&p.clone, &["rev-parse", STAGING]).1),
+                sha: super::base::staging_tip(p).map_err(refused)?,
                 name: "staging's tip".to_owned(),
                 builds: true,
                 develop: true,

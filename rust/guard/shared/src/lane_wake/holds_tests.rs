@@ -26,12 +26,7 @@ fn knob(clone: &Path, base: &str) {
 }
 
 fn git(repo: &Path, args: &[&str]) -> String {
-    let out = Command::new("git")
-        .arg("-C")
-        .arg(repo)
-        .args(args)
-        .output()
-        .unwrap();
+    let out = crate::spawn::output(Command::new("git").arg("-C").arg(repo).args(args)).unwrap();
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 

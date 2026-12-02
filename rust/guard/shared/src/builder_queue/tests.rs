@@ -41,13 +41,14 @@ fn put(path: &Path, text: &str) {
 }
 
 fn git(root: &Path, args: &[&str]) {
-    let ran = std::process::Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-        .args(args)
-        .output()
-        .unwrap();
+    let ran = crate::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(root)
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(args),
+    )
+    .unwrap();
     assert!(ran.status.success(), "{args:?}");
 }
 
@@ -786,13 +787,14 @@ fn an_ejected_hand_in_is_not_carried_and_a_box_it_filed_waits_on_it() {
     );
     git(&clone, &["commit", "-q", "-am", "451 T3: the change"]);
     let change = String::from_utf8(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(&clone)
-            .args(["rev-parse", "HEAD"])
-            .output()
-            .unwrap()
-            .stdout,
+        crate::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&clone)
+                .args(["rev-parse", "HEAD"]),
+        )
+        .unwrap()
+        .stdout,
     )
     .unwrap()
     .trim()
@@ -845,13 +847,14 @@ fn an_ejected_hand_in_is_not_carried_and_a_box_it_filed_waits_on_it() {
         &["commit", "-q", "--allow-empty", "-m", "451 T3 repair r2"],
     );
     let repair = String::from_utf8(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(&clone)
-            .args(["rev-parse", "HEAD"])
-            .output()
-            .unwrap()
-            .stdout,
+        crate::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&clone)
+                .args(["rev-parse", "HEAD"]),
+        )
+        .unwrap()
+        .stdout,
     )
     .unwrap()
     .trim()

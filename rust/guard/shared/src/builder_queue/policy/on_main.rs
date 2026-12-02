@@ -197,13 +197,15 @@ pub fn owed(
 
 /// A git call's stdout in `clone`, `commits` after `args`; none where it fails.
 fn git(clone: &Path, args: &[&str], commits: &[&String]) -> Option<String> {
-    let o = std::process::Command::new("git")
-        .arg("-C")
-        .arg(clone)
-        .args(args)
-        .args(commits)
-        .output()
-        .ok()?;
+    // its start retried (462 T647)
+    let o = crate::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(clone)
+            .args(args)
+            .args(commits),
+    )
+    .ok()?;
     o.status
         .success()
         .then(|| String::from_utf8_lossy(&o.stdout).into_owned())

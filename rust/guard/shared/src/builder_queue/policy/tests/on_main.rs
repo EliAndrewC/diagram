@@ -6,13 +6,14 @@ use super::*;
 
 /// A git call in `clone` that must succeed; its stdout, trimmed.
 fn git(clone: &Path, args: &[&str]) -> String {
-    let o = std::process::Command::new("git")
-        .arg("-C")
-        .arg(clone)
-        .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-        .args(args)
-        .output()
-        .unwrap();
+    let o = crate::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(clone)
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(args),
+    )
+    .unwrap();
     assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
     String::from_utf8_lossy(&o.stdout).trim().to_owned()
 }

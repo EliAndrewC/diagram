@@ -7,14 +7,16 @@ use std::path::Path;
 use super::{delta_of, edit_lines, touched, Delta};
 
 fn git(at: &Path, args: &[&str]) {
-    let ok = std::process::Command::new("git")
-        .arg("-C")
-        .arg(at)
-        .args(["-c", "user.email=t@t", "-c", "user.name=t"])
-        .args(args)
-        .status()
-        .unwrap()
-        .success();
+    let ok = crate::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(at)
+            .args(["-c", "user.email=t@t", "-c", "user.name=t"])
+            .args(args),
+    )
+    .map(|o| o.status)
+    .unwrap()
+    .success();
     assert!(ok, "git {args:?}");
 }
 
