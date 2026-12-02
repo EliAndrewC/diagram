@@ -40,3 +40,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T29 [perf] [benefit: unknown, GUESS] make task-time after 472 T26 (make callgrind 2026-12-02, same window, 38.06 G instructions): book::tier::Batch::listed 3.74 G inclusive (9.8%) under Ix::tiered 3.92 G, and held::retask 2.90 G (7.6%) - check each for the per-item scan of every line that T26 removed from book::lane::book (rust/gate/crates/measure/src/measure/task_time/book/tier.rs, held.rs; profile dev/measurements/2026-12-02/callgrind-472-t26-task-time/4270dd7143/)
       research: rendering
+- [ ] T30 make task-time counts 470 T32's new 'memory-refused' lines in the pool's log (2026-12-02): each handout held past the memory line, booked as blocking minutes from the refusal to that task's next handout, so a held handout's cost shows in the breakdown
+      research: rendering
