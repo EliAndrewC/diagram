@@ -21,6 +21,12 @@ T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 # derived isolation check the moment the guard started recording, which is the point of deriving it.
 export GUARD_LOG_DIR="$T/guard-log"
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t HOME=$T
+# NO FIXTURE'S GIT RUNS A REAL SSH (feature 469 T11): case_38's new-layout sync-in fetched the main checkout's origin by name, an
+# ssh://git@example.invalid remote, and /usr/bin/ssh sat in state R 18+ minutes in the correctness tier's check-557 (2026-12-01; 996 s
+# in check-555), holding the tier to the suite's 1200 s bound. BatchMode and a ConnectTimeout (469 T10, hookrun.sh) bound neither a
+# DNS lookup nor a run of this suite outside hookrun, and in that tier an unreachable host still took past 10 s; a fixture needs no
+# ssh at all, so the suite's git gets one that fails at once and names the fix (pinned by case_39)
+export GIT_SSH_COMMAND='t11_no_ssh() { echo "test-sync-with-main: a fixture fetched an ssh remote ($1) - no fixture may reach the network; name a missing local one, file://\$D/<name>.git (469 T11)" >&2; return 255; }; t11_no_ssh'
 
 check() { # label expected-rc actual-rc
   if [ "$2" = "$3" ]; then printf 'ok    %s (rc=%s)\n' "$1" "$3"; else printf 'FAIL  %s (expected rc=%s, got rc=%s)\n      out: %s\n' "$1" "$2" "$3" "${OUT:-}"; FAIL=$((FAIL+1)); return; fi
@@ -299,10 +305,12 @@ expect_out "origin of"
 case_13() {  # 1 s measured 2026-10-11
 echo "8b. the MIRROR's origin is the GM's: never re-pointed, and the mirror still refreshes by URL (2026-10-03)"
 D=$(topology h2)
-git -C "$D/main" remote set-url origin "ssh://git@example.invalid/gm-own-remote.git"
+# the GM's own origin, a remote that is not GitHub: a missing LOCAL one, never a network URL (469 T10: an ssh://...example.invalid
+# origin hung check-555 15+ minutes where the new-layout case of case_38 fetches origin by name)
+git -C "$D/main" remote set-url origin "file://$D/gm-own-remote.git"
 ( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main )
-OUT=$(syncmain "$D" sync-in); check "sync-in with the GM's SSH origin on the mirror" 0 $?
-[ "$(git -C "$D/main" remote get-url origin)" = "ssh://git@example.invalid/gm-own-remote.git" ] && PASS=$((PASS+1)) || { echo "FAIL  the mirror's origin was re-pointed"; FAIL=$((FAIL+1)); }
+OUT=$(syncmain "$D" sync-in); check "sync-in with the GM's own origin on the mirror" 0 $?
+[ "$(git -C "$D/main" remote get-url origin)" = "file://$D/gm-own-remote.git" ] && PASS=$((PASS+1)) || { echo "FAIL  the mirror's origin was re-pointed"; FAIL=$((FAIL+1)); }
 [ "$(git -C "$D/main" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && PASS=$((PASS+1)) || { echo "FAIL  mirror did not fast-forward by URL"; FAIL=$((FAIL+1)); }
 [ "$(git -C "$D/main" rev-parse origin/main)" = "$(git -C "$D/github.git" rev-parse main)" ] && PASS=$((PASS+1)) || { echo "FAIL  the mirror's origin/main was not refreshed"; FAIL=$((FAIL+1)); }
 }
@@ -890,10 +898,22 @@ OUT=$(cd "$M" && CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-i
 expect_out "this is MAIN"
 # the main checkout's origin the GM's own: a tree of the shared repository never re-points it (git takes the shared url first even
 # where a worktree's config names its own, so nothing is written), and says so
-git -C "$M" remote set-url origin "ssh://git@example.invalid/gm-own-remote.git"
+# a missing local remote, never a network URL: this sync-in fetches origin by name through the shared config (469 T10)
+git -C "$M" remote set-url origin "file://$D/gm-own-remote.git"
 OUT=$(cd "$M/.worktrees/coordinator" && CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in 2>&1)
-[ "$(git -C "$M" config --get-all remote.origin.url)" = "ssh://git@example.invalid/gm-own-remote.git" ] && yes_ || no_ "new layout: the mirror's origin was re-pointed: $(git -C "$M" config --get-all remote.origin.url)"
+[ "$(git -C "$M" config --get-all remote.origin.url)" = "file://$D/gm-own-remote.git" ] && yes_ || no_ "new layout: the mirror's origin was re-pointed: $(git -C "$M" config --get-all remote.origin.url)"
 expect_out "in the new layout it is the main checkout's own (the GM's), so it is left as it is"
+}
+
+case_39() {  # 469 T11: 0 s with the stub; the unfixed suite's real ssh ran to the 15 s timeout here
+echo "39. no fixture's git reaches the network over ssh (469 T11): an ssh remote fails at once, so the suite ends within its bound"
+# 192.0.2.1 is TEST-NET-1 (RFC 5737), never routed: a real ssh hangs there (past 12 s plain, 5 s under T10's ConnectTimeout, and
+# past 10 s under the correctness tier's load), so only a git that never runs ssh answers within 2 s; `timeout 15` keeps the unfixed
+# suite's red case from hanging its part
+local s rc secs
+s=$(date +%s); OUT=$(timeout 15 git ls-remote ssh://git@192.0.2.1/t11.git 2>&1); rc=$?; secs=$(( $(date +%s) - s ))
+[ "$rc" != 124 ] && [ "$secs" -le 2 ] && yes_ || no_ "an ssh remote did not fail within 2 s (rc=$rc, ${secs} s): the suite's git runs a real ssh"
+expect_out "no fixture may reach the network"
 }
 
 # GUARD_EDIT_OK: feature 375 amendment 4 (FR-022) - THE CASES RUN IN PARALLEL PARTS. This suite is held to the whole scripts
@@ -903,8 +923,8 @@ expect_out "in the new layout it is the main checkout's own (the GM's), so it is
 # longest first onto the lightest part (the times are the measured ones beside each case; a new case without one counts
 # 10 s), each part a subshell with its own $T, HOME and guard log. Every check still runs and is counted; a part that ends
 # before a case reports fails the suite and names the case. SYNC_PARTS=1 runs them one after another, as before.
-CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_12 case_13 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32 case_33 case_34 case_35 case_36 case_37 case_38)
-declare -A WEIGHT=([case_01]=1 [case_02]=1 [case_03]=1 [case_04]=1 [case_05]=1 [case_06]=1 [case_07]=1 [case_08]=1 [case_09]=1 [case_10]=1 [case_11]=1 [case_11b]=1 [case_11c]=2 [case_11d]=3 [case_12]=1 [case_13]=1 [case_14]=1 [case_15]=2 [case_16]=1 [case_17]=2 [case_18]=1 [case_19]=1 [case_20]=1 [case_21]=2 [case_22]=1 [case_23]=1 [case_24]=1 [case_25]=1 [case_26]=1 [case_27]=1 [case_27b]=1 [case_28]=1 [case_29]=1 [case_30]=1 [case_31]=2 [case_32]=2 [case_33]=1 [case_34]=1 [case_38]=2)  # seconds, each case alone less the suite's start and template (about 0.85 s), measured 2026-11-19 (feature 449 T205; case_17 6.6 s before its lock holder was killed whole)
+CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_12 case_13 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32 case_33 case_34 case_35 case_36 case_37 case_38 case_39)
+declare -A WEIGHT=([case_01]=1 [case_02]=1 [case_03]=1 [case_04]=1 [case_05]=1 [case_06]=1 [case_07]=1 [case_08]=1 [case_09]=1 [case_10]=1 [case_11]=1 [case_11b]=1 [case_11c]=2 [case_11d]=3 [case_12]=1 [case_13]=1 [case_14]=1 [case_15]=2 [case_16]=1 [case_17]=2 [case_18]=1 [case_19]=1 [case_20]=1 [case_21]=2 [case_22]=1 [case_23]=1 [case_24]=1 [case_25]=1 [case_26]=1 [case_27]=1 [case_27b]=1 [case_28]=1 [case_29]=1 [case_30]=1 [case_31]=2 [case_32]=2 [case_33]=1 [case_34]=1 [case_38]=2 [case_39]=1)  # seconds, each case alone less the suite's start and template (about 0.85 s), measured 2026-11-19 (feature 449 T205; case_17 6.6 s before its lock holder was killed whole)
 # SYNC_CASES="case_11 case_17" runs only those cases - to time one case where it lives (feature 383 amendment 3, plan D27); the
 # runner itself is tests/hooks/parts.sh since amendment 4 (plan D28), shared by every split suite
 [ -n "${SYNC_CASES:-}" ] && PARTS_CASES=$SYNC_CASES
