@@ -12,3 +12,4 @@ T128 fix crates=- files=- note=before step 8's pause (T139 waits on it)
 T130 fix crates=- files=- note=before step 8's pause (T139 waits on it)
 T140 fix crates=- files=- waits=T139 note=held for the session
 T139 fix crates=- files=- waits=T100,T105,T128,T130 note=the session's own pause and drain (D7 needs every pool tree free) - never a builder's
+T139 fix crates=- files=- waits=GM note=DONE by the session 2026-12-02 (step 8's pause and drain, 10 of 10) - never a builder's; ticked with T140's record (owed 113)
