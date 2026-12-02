@@ -1,0 +1,8 @@
+tool-build phases of 10 s or more (a rebuild, not a no-op), 2026-11-29T23:03Z to now, by binary: n, median s, max s
+l7r-browser 4 40.6 57.3
+l7r-embed 7 42.6 55.2
+l7r-gate 565 33.5 509.4
+l7r-guard 515 32.5 600.0
+l7r-mode-a 386 29.4 116.9
+l7r-rust 559 23.0 108.0
+l7r-tools 195 24.1 212.9

@@ -323,3 +323,39 @@ Its text is never read, printed or logged, and a `.git` path is never `git add`e
 with a dummy file: the worktree's `git credential fill` answered from the copy, mode 600. Changing the helper to read the common
 directory too was not chosen: it is the user's own configuration, not this repository's. From step 8 on, `/diagram/.git` holds
 the file (T86's line above) and the pool's own copy covers the trees made after.
+
+## Step 7's trees - their expected cold builds and disk (D4; 463 T135)
+
+Written before step 7's tasks (463 T030 stopped on its absence, 2026-12-02). A tree made at `/diagram/.worktrees/<role>` builds
+into `~/.cache/l7r-cargo-target/<role>` (`scripts/gates/l7r-gate.sh` line 25, `TARGET` named by the tree's basename), so every
+one starts cold. D4's two builds are the tool build and the guard's test build. Each figure below is observed 2026-12-02 unless
+dated otherwise; the record, its commands and its outputs are `dev/measurements/2026-12-02/463-t135-d4-cold-trees/results.md`.
+The cold-build sources, three trees made fresh since the caches were last emptied (the pool log's `make` rows and each cache's
+`stat %w` birth times):
+
+- the tool build cold: at most 3.3 min in `-b2` (cache born 2026-11-28 20:06:48Z, its first crate build 20:10:05Z), 3.7 min in
+  `-b3` (20:40:01Z to 20:43:43Z) and 2.0 min in `-check` (2026-11-29 03:06:51Z to 03:08:48Z); T520 measured it alone at 94-98 s
+  (`dev/measurements/2026-11-27/t520-cache-working-set/results.md`).
+- the guard's test build cold: `-b2` 74.7 s for `lane` (31 units, the third-party ones) then 73.4 s for `shared`, 2.5 min; `-b3`
+  66.5 s then 71.8 s, 2.3 min (the event logs' `build` phases, `first-builds.out`).
+- a pre-warm of a crate family not yet built: 20 such phases since 2026-11-26, median 38 s, longest 83 s (`prewarm.out`); paid on
+  first use, not counted in the lines below.
+
+The disk is each cache's size now (`du -s --block-size=1M`, 2026-12-02 15:59Z, `du-trees.out`); a role with no cache standing is
+a GUESS with its reason. One line a tree:
+
+- `.worktrees/coordinator` - cold: 6 min (the tool build at most 2.0 to 3.7 min and the guard's test build 2.3 to 2.5 min, the fresh trees above; the clone's own cache was born 2026-11-28 13:20Z beside six others, so its interval is not a clean reading); disk 4 GB (the clone's cache, 3,900 MB: `tool` 2,244, `debug` 1,638).
+- `.worktrees/b1` - cold: 6 min (the tool build at most 3.3 and 3.7 min, the guard's test build 2.5 and 2.3 min, in `-b2` and `-b3` made fresh 2026-11-28); disk 16 GB (the six pool trees' caches 10.0 to 17.2 GB, median 15.6: `-b1` 16,094 MB, `-b2` 16,205, `-b3` 9,999, `-t269` 17,182, `-t270` 14,278, `-t271` 15,016).
+- `.worktrees/b2` - cold: 6 min (as `b1`: the pool's fresh trees `-b2` and `-b3`); disk 16 GB (the six pool trees' median, 15.6 GB).
+- `.worktrees/b3` - cold: 6 min (as `b1`); disk 16 GB (the six pool trees' median, 15.6 GB).
+- `.worktrees/b4` - cold: 6 min (as `b1`); disk 16 GB (the six pool trees' median, 15.6 GB).
+- `.worktrees/b5` - cold: 6 min (as `b1`); disk 16 GB (the six pool trees' median, 15.6 GB).
+- `.worktrees/b6` - cold: 6 min (as `b1`); disk 16 GB (the six pool trees' median, 15.6 GB).
+- `.worktrees/check` - cold: 13 min (`-check` made fresh 2026-11-29 03:06:47Z: the tool build at most 2.0 min, then the correctness tier's first build of all 35 crates, 686 s summed, 11.4 min); disk 13 GB (`-check`'s cache, 13,263 MB: `debug` 10,046, `tool` 3,204).
+- `.worktrees/land` - cold: 12 min (`-land`'s cache born 2026-11-28 13:29:54Z: the tool build at most 6.5 min, to its first lint at 13:36:23Z, while eight caches were born cold in that half hour; then the landing's first lint and coverage builds to 13:41:40Z, 5.3 min); disk 14 GB (`-land`'s cache, 14,205 MB: coverage 7,705, `debug` 3,810, `tool` 2,670).
+- `.worktrees/review` - cold: 4 min, GUESS (a tool build alone, the fresh trees' 2.0 to 3.7 min: `-review` built nothing since 2026-11-25 09:51Z and its cache is gone, so its next work is taken to be the tool binary's, unmeasured); disk 3 GB, GUESS (a `tool` profile alone, 2,234 to 3,204 MB in the clone's, the mirror's and every pool and role tree's cache).
+- `.worktrees/pages` - cold: 4 min, GUESS (a tool build alone, as `review`: no event row names `-pages` and it has no cache; its last commit 2026-10-25); disk 3 GB, GUESS (a `tool` profile alone, as `review`).
+
+All eleven grown in full: about 133 GB, against 193 GB free on `/diagram`'s volume (`df`, 2026-12-02) while the old caches, 127 GB
+in all, stand until the sweep's dead-tree rule takes them; step 7 warms only the two builds a tree, each only where the sweep's
+disk floor still stands after it (D4).

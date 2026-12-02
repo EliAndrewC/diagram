@@ -990,3 +990,6 @@ A later session reopening one starts from its task's record and its results file
   as it stands; the narrower drop **declined** (it healed 1 of 7 in 58.5 s, not taken on two tries).
 - `dev/measurements/2026-12-01/t04-tmpdir/` - 469 T04: the four guard tests pass under a scratchpad TMPDIR (743/743). **No
   decision**: not reproduced.
+- `dev/measurements/2026-12-02/463-t135-d4-cold-trees/` - 463 T135: step 7's eleven trees, their expected cold builds (the tool
+  and guard builds 6 min a pool tree, check 13, land 12) and disk (16 GB a pool tree, about 133 GB in all against 193 free). **Adopted**
+  as migration.md's D4 lines; review's and pages' lines are a GUESS (no cache standing).
