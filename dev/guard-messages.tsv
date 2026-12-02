@@ -181,6 +181,7 @@ key	verdict	chars	guard	kind	by	over	head
 455345e7f947028c	PASS	859	agent-model-hooks	refuse	ac1df8d661090ad85		BLOCKED: this `Explore` agent names no model and carries no `SESSION_MODEL:` line,
 459b73134b6e65d4	PASS	884	context-cap-hooks	refuse	ab7bffa0599f317c4		BLOCKED: this builder's context is N tokens, past the cap of N:
 45a9267c80f06976	BASELINE	485	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a settlement-review with no green gate for this content. A review
+466d6b3fe2198d9c	PASS	470	coordinator-hooks	refuse	af9fa528ad5ec13a0		BLOCKED: <path> - this subagent was dispatched with no BUILDER-BRIEF line and
 4683d64fd4e67095	FAIL	940	claims-file-hooks	refuse	message-check a45937b4bf96d917b		BLOCKED: the research claims sheet is not opened by hand (Read). Ask
 46f4ccbe9c41c5a4	BASELINE	420	house-style-hooks	notice	unreviewed - house-style's edit notice, a family of 6 keys: 10 shown a session, 4,220 characters, under 6 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		House style was applied to this edit for you (`centre` -> `center`).
 4729f3cd21209ee8	PASS	868	pool-idle-hooks	block	message-check a2120325bea9213af		pool-idle: <path> is free and N TN is READY, overlapping no task
@@ -238,6 +239,7 @@ key	verdict	chars	guard	kind	by	over	head
 5f4b3336ffb5cf2f	FAIL	720	escalation-hooks	refuse	message-check a45937b4bf96d917b		OFFER UNFILTERED: your final message offers a decision back to the GM
 5fe2b4f2b330c7dc	BASELINE	546	download-copy-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: DOWNLOAD_COPY_OK with no reason given. An escape is a workaround, and
 601a76ecd8aa3871	PASS	526	spec-commit-hooks	refuse	message-check a430dd1274c665e91		BLOCKED: a spec-amend commit carries only its own feature's files. Outside feature
+607e72a09a60971c	PASS	458	coordinator-hooks	refuse	af9fa528ad5ec13a0		BLOCKED: <path> - this subagent was dispatched with no BUILDER-BRIEF line and
 60fc1c63e58dc2d6	PASS	479	workflow-hooks	refuse	ac1df8d661090ad85		BLOCKED: an ad-hoc agent() call names the model `opus`: agent('is it right',
 613893debb790adc	PASS	188	coordinator-hooks	refuse	message-check a86b8c8350a9b5e20		BLOCKED: CARRY_HERE_OK with no reason given. Give one where the token is,
 620d58f5cd97d279	BASELINE	733	repo-safety-hooks	refuse	unreviewed - repo-safety's host-repo write refusal: 0 shown a session - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		BLOCKED: a git write against <path> That is the GM's own repo,
