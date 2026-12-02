@@ -718,17 +718,17 @@ fn a_check_of_one_guard_holds_that_guard_s_worst_cases_alone() {
 fn a_verdict_finds_a_wording_another_tree_rendered_in_the_common_dir() {
     let d = TempDir::new("messages-elsewhere");
     let (clone, tree) = (d.join("clone"), d.join("clone-t"));
-    let (c, t) = (clone.display().to_string(), tree.display().to_string());
+    let (cs, ts) = (clone.display().to_string(), tree.display().to_string());
     let git = |args: &[&str]| {
         let ok = crate::shared::tool::ask(Path::new("/"), "git", args, "").ok();
         assert!(ok, "{args:?}");
     };
-    git(&["init", "-q", &c]);
+    git(&["init", "-q", &cs]);
     std::fs::write(clone.join("a.md"), "a\n").unwrap();
-    git(&["-C", &c, "add", "-A"]);
+    git(&["-C", &cs, "add", "-A"]);
     git(&[
         "-C",
-        &c,
+        &cs,
         "-c",
         "user.email=t@t",
         "-c",
@@ -737,7 +737,7 @@ fn a_verdict_finds_a_wording_another_tree_rendered_in_the_common_dir() {
         "-qm",
         "base",
     ]);
-    git(&["-C", &c, "worktree", "add", "-q", "--detach", &t]);
+    git(&["-C", &cs, "worktree", "add", "-q", "--detach", &ts]);
     let rendered = clone.join(".git/hooks-test/rendered");
     let text = "BLOCKED (x): a push from /tmp/w/diagram/.worktrees/coordinator".to_owned();
     put(
@@ -745,25 +745,25 @@ fn a_verdict_finds_a_wording_another_tree_rendered_in_the_common_dir() {
         "layout-world.sh@0123abcd.jsonl",
         &[("x-hooks", "refuse", text)],
     );
-    let k = corpus(&rendered).into_keys().next().unwrap();
+    let key = corpus(&rendered).into_keys().next().unwrap();
     let store = super::store::store(&tree).unwrap();
     put(
         &store,
         "other.sh.jsonl",
         &[("y-hooks", "notice", "hi".to_owned())],
     );
-    let (s, r) = (
+    let (st, rec) = (
         store.to_string_lossy().into_owned(),
         d.join("r.tsv").to_string_lossy().into_owned(),
     );
-    let said = run(&["verdict", &s, &r, &k, "PASS", "agent-1"]);
+    let said = run(&["verdict", &st, &rec, &key, "PASS", "agent-1"]);
     let (ok, why) = (
         said.code == 0 && said.stdout.contains("recorded PASS"),
         said.stderr,
     );
     assert!(ok, "{why}");
-    assert_eq!(record(Path::new(&r))[&k].guard, "x-hooks");
-    assert!(run(&["verdict", &s, &r, "0000", "PASS", "a"])
+    assert_eq!(record(Path::new(&rec))[&key].guard, "x-hooks");
+    assert!(run(&["verdict", &st, &rec, "0000", "PASS", "a"])
         .stderr
         .contains("no message rendered has key 0000"));
 }

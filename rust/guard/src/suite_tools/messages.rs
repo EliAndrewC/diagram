@@ -462,31 +462,7 @@ pub fn cli(args: &[String]) -> Reply {
         ("verdict", [k, v, by, over @ ..])
             if over.len() <= 1 && (matches!(*v, "PASS" | "FAIL") || v.starts_with("BREVITY")) =>
         {
-            let Some(m) = found.get(*k) else {
-                return reply(String::new(), format!("guard-messages: no message rendered has key {k} - make guard-messages lists them\n"), 1);
-            };
-            if by.trim().is_empty() {
-                return reply(
-                    String::new(),
-                    "guard-messages: BY= names the message-check agent whose reply this is\n"
-                        .to_owned(),
-                    1,
-                );
-            }
-            let (v, by) = if let Some(first) = v.strip_prefix("BREVITY") {
-                let first = first.strip_prefix(':').unwrap_or_default();
-                match second_review(&found, &rows, m, first) {
-                    Some(by_then) => ("PASS", format!("{by} (a second review failing on BREVITY alone - the text stands, the round arbiter's standing rule, ask:guard-wordings-sleep-and-slot; the first: {by_then}, key {first})")),
-                    None => return reply(String::new(), format!("guard-messages: a SECOND review failing on brevity alone is VERDICT=BREVITY:<the key of the failed wording this text replaced> - a {} {} FAIL no suite renders now and no other second review named; \"{first}\" is not one, and a first review's failure is recorded: make guard-messages KEY={k} VERDICT=FAIL BY=\"{by}\"\n", m.guard, m.kind), 1),
-                }
-            } else {
-                (*v, (*by).to_owned())
-            };
-            rows.insert(
-                (*k).to_owned(),
-                row(&Masks::new(), m, v, &by, over.first().unwrap_or(&"")),
-            );
-            written(path, &rows, &format!("guard-messages: {k} recorded {v}\n"))
+            verdict(&found, rows, path, k, v, by, over.first().unwrap_or(&""))
         }
         ("baseline", [why]) => {
             if !rows.is_empty() {
@@ -515,6 +491,46 @@ pub fn cli(args: &[String]) -> Reply {
         ),
         _ => usage(),
     }
+}
+
+/// `verdict <key> PASS|FAIL|BREVITY[:<key>] <by> [<over>]`: one message-check reply recorded against the wording it judged (out of
+/// `cli` for its length, 474 T36).
+fn verdict(
+    found: &BTreeMap<String, Message>,
+    mut rows: BTreeMap<String, Row>,
+    path: &Path,
+    k: &str,
+    v: &str,
+    by: &str,
+    over: &str,
+) -> Reply {
+    let Some(m) = found.get(k) else {
+        return reply(
+            String::new(),
+            format!(
+                "guard-messages: no message rendered has key {k} - make guard-messages lists them\n"
+            ),
+            1,
+        );
+    };
+    if by.trim().is_empty() {
+        return reply(
+            String::new(),
+            "guard-messages: BY= names the message-check agent whose reply this is\n".to_owned(),
+            1,
+        );
+    }
+    let (v, by) = if let Some(first) = v.strip_prefix("BREVITY") {
+        let first = first.strip_prefix(':').unwrap_or_default();
+        match second_review(found, &rows, m, first) {
+            Some(by_then) => ("PASS", format!("{by} (a second review failing on BREVITY alone - the text stands, the round arbiter's standing rule, ask:guard-wordings-sleep-and-slot; the first: {by_then}, key {first})")),
+            None => return reply(String::new(), format!("guard-messages: a SECOND review failing on brevity alone is VERDICT=BREVITY:<the key of the failed wording this text replaced> - a {} {} FAIL no suite renders now and no other second review named; \"{first}\" is not one, and a first review's failure is recorded: make guard-messages KEY={k} VERDICT=FAIL BY=\"{by}\"\n", m.guard, m.kind), 1),
+        }
+    } else {
+        (v, by.to_owned())
+    };
+    rows.insert(k.to_owned(), row(&Masks::new(), m, v, &by, over));
+    written(path, &rows, &format!("guard-messages: {k} recorded {v}\n"))
 }
 
 /// `verdict <key> BASELINE <why>` (451 T174): a wording a suite renders newly - one sessions already read, brought to the check by a
