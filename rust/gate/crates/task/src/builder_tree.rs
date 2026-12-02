@@ -573,6 +573,10 @@ fn take(
     if let Some(refusal) = pids::refusal(env) {
         return refusal;
     }
+    // and the containers' memory past its line (470 T25)
+    if let Some(refusal) = memuse::refusal(env, &p.common) {
+        return refusal;
+    }
     let mut notes = freed_landed(p, &mut trees, env);
     let mut blocked = false;
     for i in 0..trees.len() {
@@ -861,6 +865,7 @@ mod env;
 pub(crate) mod keep;
 mod large;
 mod layout;
+mod memuse;
 mod park;
 mod pids;
 mod pushed;

@@ -5,8 +5,8 @@ for: the builders at once give way when another container on the host contends f
 measured: 2026-11-30
 measurement: on 2026-11-30 the session stepped from four builders to three by hand when the GM's other container ran; the host reading of about 06:35Z put that container at io full avg60 16.51 and the two idler ones at 1.64 and 4.07 (the 3% line falls between the idle and the compiling); 461 T159's search settled four builders and its stop at host io full avg300 5%; every threshold below is the GM's task line's, unmeasured as a rule; 461 T242 measured the pool trees' build-slot waits at 429 min in the 14.8 h after the three tiers' switch (about 9.7 min a tree-hour at about 3 trees) against 14.3 in the night's 10 h (about 0.4), which SLOT_LINE (3) falls between; 461 T249 measured a compile's peak anonymous memory at 0.69 GiB (a crate's build), 0.94 (its cover-build) and 2.54 at the most (a wide build, the tool build) - COMPILE_PEAK_GIB, the one measured knob; at 2026-11-30 12:45Z character-sheet's 8.3 GB took the shared cap to 9.8 GB (memwatch) and memguard killed this container's l7r-guard, which neither the io nor the slot reading sees; the cap is claude-containers.slice's memory.max, 10737418240 bytes read through host-diag 2026-11-30 about 15:10Z, its use anon + kernel of the slice's memory.stat as memwatch counts it (461 T256)
 command: make sampler (the stepped count, its ceiling, since when and why); grep builders-auto "$(git rev-parse --path-format=absolute --git-common-dir)/l7r-lane/lane.jsonl" (each step with its figures, `slot_wait` among them); grep -o '"slot_wait":{[^}]*}' the samples file (each sample's reading); grep -o '"shared":{[^}]*}' the samples file (the shared cap's max and used, bytes); make sampler-report (its steps in the window); make rust-test CRATE=rust/gate/crates/measure (measure::sampler::adjust::tests); make rust-test CRATE=rust/guard/shared (builder_auto, builder_queue's count)
-falsifier: a step down with no other container busy by make sampler-report's lines and the host under 5% (a false reading), the count stepping more than twice an hour (the rule hunting), hand-ins a clock hour at the stepped-down count no better than at the ceiling while the other container ran (the step costs and buys nothing), the count held under the ceiling for an hour after every other container went quiet, or a step down on slot waits with make sampler-report's slot-wait minutes a tree-hour no lower an hour after it (the step buys no less waiting), a memguard kill or a memwatch LOW MEMORY WARNING with the count above the floor and its sample's shared room over COMPILE_PEAK_GIB + MEM_MARGIN_GIB (the margin too small or the reading stale), or the count held down on the cap for an hour while memwatch reads under 7 GB in use (the margin too large), a fork failing (EAGAIN) or pids.events max rising with the handout line unpassed in the samples (the lines too high), or the count held down on process slots for an hour while no sample's pids.current passed 1,536 (the down line too low)
-threshold: any of the falsifier's reopens the knobs: OTHER_IO_FULL60_PCT (3), OTHER_CPU_CORES (2), HOST_DOWN_PCT (5) and HOST_DOWN_S (600), HOST_UP_PCT (3) and HOST_UP_S (1200), QUIET_S (600), STEP_GAP_S (600), FLOOR (2), SLOT_LINE (3 min a tree-hour), SLOT_RATE_S (600), SLOT_DOWN_S (600), SLOT_UP_S (600), MEM_MARGIN_GIB (0.5), MEM_UP_S (600), the process slots' DOWN_FRAC (0.5 of pids.max), PIDS_UP_S (600), REFUSE_FRAC (0.75 of pids.max, the handout's hard line) and TOP (5 names a sample) - each a GUESS - and COMPILE_PEAK_GIB (2.54, measured by 461 T249; re-measure when a wide build's peak moves)
+falsifier: a step down with no other container busy by make sampler-report's lines and the host under 5% (a false reading), the count stepping more than twice an hour (the rule hunting), hand-ins a clock hour at the stepped-down count no better than at the ceiling while the other container ran (the step costs and buys nothing), the count held under the ceiling for an hour after every other container went quiet, or a step down on slot waits with make sampler-report's slot-wait minutes a tree-hour no lower an hour after it (the step buys no less waiting), a memguard kill or a memwatch LOW MEMORY WARNING with the count above the floor and its sample's shared room over COMPILE_PEAK_GIB + MEM_MARGIN_GIB (the margin too small or the reading stale), or the count held down on the cap for an hour while memwatch reads under 7 GB in use (the margin too large), a fork failing (EAGAIN) or pids.events max rising with the handout line unpassed in the samples (the lines too high), or the count held down on process slots for an hour while no sample's pids.current passed 1,536 (the down line too low), a memguard kill with no handout refused on memory in the hour before it while builders were handed out (the memory line too high, 470 T25), or a handout refused on memory while every sample's `mem_use` of the ten minutes before read under 5 GiB (a stale or wrong reading)
+threshold: any of the falsifier's reopens the knobs: OTHER_IO_FULL60_PCT (3), OTHER_CPU_CORES (2), HOST_DOWN_PCT (5) and HOST_DOWN_S (600), HOST_UP_PCT (3) and HOST_UP_S (1200), QUIET_S (600), STEP_GAP_S (600), FLOOR (2), SLOT_LINE (3 min a tree-hour), SLOT_RATE_S (600), SLOT_DOWN_S (600), SLOT_UP_S (600), MEM_MARGIN_GIB (0.5), MEM_UP_S (600), the process slots' DOWN_FRAC (0.5 of pids.max), PIDS_UP_S (600), REFUSE_FRAC (0.75 of pids.max, the handout's hard line), the memory reading's REFUSE_FRAC (0.6 of the cap, the handout's memory line, 470 T25) and FRESH_S (60) and TOP (5 names a sample) - each a GUESS - and COMPILE_PEAK_GIB (2.54, measured by 461 T249; re-measure when a wide build's peak moves)
 cost: one read of the stepped count's file and the sampler's pid and /proc stat each time a reader asks the builder count (the pool-idle Stop guard, make builder-next, a handout); a step writes one small file and one line of the lane's log; a builder fewer for at least ten minutes a step; each sample reads only the event logs' lines written since the last (their ends taken at the sampler's start), a few KB
 last-audited: 2026-11-30
 cadence-days: 7
@@ -15,6 +15,8 @@ covers: rust/gate/crates/measure/src/measure/sampler/adjust/slots.rs
 covers: rust/guard/shared/src/builder_auto.rs
 covers: rust/guard/shared/src/pids.rs
 covers: rust/gate/crates/task/src/builder_tree/pids.rs
+covers: rust/guard/shared/src/memuse.rs
+covers: rust/gate/crates/task/src/builder_tree/memuse.rs
 covers: OTHER_IO_FULL60_PCT
 covers: OTHER_CPU_CORES
 covers: HOST_DOWN_PCT
@@ -34,6 +36,7 @@ covers: MEM_UP_S
 covers: DOWN_FRAC
 covers: REFUSE_FRAC
 covers: PIDS_UP_S
+covers: FRESH_S
 covers: TOP
 ---
 
@@ -68,6 +71,20 @@ suites at 497). Each sample now carries `pids` (`current`, `max`) and `pid_top`,
 tree out (`builder_tree/pids.rs`; a tree the task already holds comes back), naming the top names - the floor the stepped count
 cannot give while no sampler runs. No escape: the reading clears as runs end. Unread or unlimited (`max`) is no reading, never short.
 `grep -o '"pids":{[^}]*}' the samples file` reads each sample's.
+
+**The containers' memory in use (470 T25).** At 2026-12-02 about 01:40Z six builders and the correctness tier's runner (1.6 GB)
+took the containers to 9.3 GB in use against the 10 GB cap and memguard killed the tier runner, halting promotion; the session
+set the builders to three by hand. The step down above (the shared room under a compile's peak plus margin) moves one builder in
+ten minutes and only while the sampler reads the slice; the handout read nothing of memory. `make builder-tree` now hands no NEW
+tree out while the memory in use - anon + kernel (never `memory.current`: the same night the session misread 10 GB of mostly page
+cache as pressure) - is past `l7r_shared::memuse::REFUSE_FRAC`, 0.6 of its cap (6.0 GiB of 10: a wide compile's 2.54 GiB peak
+and the 0.5 GiB margin still land under the 9.3 GB of the kill, a GUESS; this container's anon read 2 to 4 GB with the gate quiet
+and peaked at 6.95 GB with four to five builders compiling, so a handout waits out a compile peak and goes ahead between them).
+The reading is the containers' shared slice where the sampler's newest row holds `shared` and the samples file was written within
+`FRESH_S` (60 s, a GUESS: six samples), else this container's own cgroup (a floor: the other containers left out). Each sample
+records the same reading as `mem_use` (`used`, `max`, `from` shared or own, `line`); `grep -o '"mem_use":{[^}]*}' the samples
+file` reads it. A tree the task already holds comes back; unread or uncapped is no reading. No escape: the reading clears as
+compiles end.
 
 **What reads it.** `l7r_shared::builder_queue::builders` - the count `make builder-next`, the pool-idle Stop guard and a
 handout keep filled - takes the recorded count lowered to the stepped one, `L7R_BUILDERS` still over both. NOT the pool's cap nor

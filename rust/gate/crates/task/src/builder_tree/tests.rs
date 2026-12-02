@@ -740,6 +740,7 @@ mod filed;
 mod gone;
 mod lane;
 mod layout;
+mod memuse;
 mod park;
 mod pids;
 mod prewarm_built;

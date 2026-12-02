@@ -39,6 +39,7 @@ pub mod ledger;
 pub mod listed;
 pub mod log;
 pub mod make;
+pub mod memuse;
 pub mod once;
 pub mod parked;
 pub mod pids;
