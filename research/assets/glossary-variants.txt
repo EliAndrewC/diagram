@@ -1852,6 +1852,7 @@ high-volatile	volatiles
 higo rice	Higo rice
 hikae-no-ma	hikae-no-ma
 hikan	hikan
+hikawa	Hikawa
 hiki	hiki
 hikioi	hikioi
 hikiri-ichi	hikiri-ichi
