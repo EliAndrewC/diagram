@@ -638,6 +638,9 @@ fn a_script_file_that_writes_a_guard_file_is_a_guard_write() {
         "print(open('scripts/hooks/l7r-hook').read())",
     )
     .unwrap();
+    let join = "import pathlib\nroot = pathlib.Path('.')\nhook = (root / 'scripts' / 'house-style-hooks.sh').read_text()\nif \"gm-request.md\" in hook: pass\nopen('/tmp/t45-o', 'w').write(hook)";
+    std::fs::write(d.join("join.py"), join).unwrap();
+    let argv = "import subprocess\nold = ['scripts/hooks/l7r-guard.sh', '--only', 'x']\nsubprocess.run(old, input='{}')";
     for cmd in [
         format!("python3 {s}/edit.py"),
         format!("cat > {s}/fresh.py <<'EOF'\n{edit}\nEOF\npython3 {s}/fresh.py"),
@@ -649,6 +652,10 @@ fn a_script_file_that_writes_a_guard_file_is_a_guard_write() {
         format!("cat > {s}/fresh2.py <<'EOF'\nprint(open('Makefile').read())\nEOF\npython3 {s}/fresh2.py"),
         "python3 $S/walk.py".to_owned(),
         format!("python3 {s}/absent.py"),
+        // 467 T45: window#305 and #309's read through a join, and t67's argv list run (451 T118), from a script file
+        format!("python3 {s}/join.py"),
+        format!("cat > {s}/join2.py <<'EOF'\n{join}\nEOF\npython3 {s}/join2.py"),
+        format!("cat > {s}/argv.py <<'EOF'\n{argv}\nEOF\npython3 {s}/argv.py"),
     ] {
         assert_eq!(v(&cmd), "ok", "{cmd}");
     }

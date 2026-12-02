@@ -502,3 +502,70 @@ fn a_running_gate_lets_through_t79s_three_names() {
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
+
+/// 467 T45 (lane-73's review of 467 T02): T02's script route landed before 467 T17, so a script file carried the stdin route's known
+/// false refusals; replayed 2026-12-02 over the shapes T17, 451 T118 and T02 pinned from stdin (the corpora of T33's window, T93 and
+/// T51's `/tmp` stand-ins are gone), each run as a script on disk and as one the command writes - window#68 and #69's copy into a
+/// temporary directory, window#305 and #309's read through a join and `"gm-request.md" in path`, t67's argv list run, a dotted word
+/// tested, a directory listed or read through an f-string, a tempfile's affix and a lambda wrapping git - each let through, and their
+/// writing twins refused.
+#[test]
+fn a_running_gate_reads_t17s_and_t118s_shapes_from_a_script_file() {
+    let w = world("t45-script");
+    std::fs::create_dir_all(w.top.join("tests/hooks/fixtures")).unwrap();
+    std::fs::create_dir_all(w.top.join("scripts/hooks")).unwrap();
+    std::fs::write(w.top.join(".gitignore"), "build/\n").unwrap();
+    w.make(63, "make", "done", &w.top);
+    let scratch = w.top.parent().unwrap().join("t45-scratch");
+    std::fs::create_dir_all(&scratch).unwrap();
+    let s = scratch.display().to_string();
+    let fx = w.file("tests/hooks/fixtures");
+    let head = "import json, os, shutil, subprocess, tempfile, pathlib\nMAIN = '/tmp/t79/main'\nout = os.path.join(MAIN, 'o')\n";
+    // each body run from a script on disk, and from one the command writes before it runs it
+    let runs = |n: usize, body: &str| {
+        std::fs::write(scratch.join(format!("d{n}.py")), body).unwrap();
+        [
+            format!("cd {} && python3 {s}/d{n}.py", w.top.display()),
+            format!("cat > {s}/c{n}.py <<'EOF'\n{body}\nEOF\npython3 -u {s}/c{n}.py"),
+        ]
+    };
+    let mut wrong = Vec::new();
+    let through = [
+        // window#68, #69 (467 T17)
+        format!("{head}d = pathlib.Path(tempfile.mkdtemp())\nshutil.copytree(\"scripts\", d / 's')\n(d / \"hm_house.py\").write_text('x')"),
+        // window#305, #309 (451 T118, 467 T02's baseline)
+        "import pathlib\nroot = pathlib.Path('.')\nhook = (root / 'scripts' / 'house-style-hooks.sh').read_text()\nfor path in ['a']:\n    if \"gm-request.md\" in path:\n        pass\nopen('/tmp/t45-o', 'w').write(hook)".to_owned(),
+        // T93's t67 `corpus.py`, `resid.py`, the fixtures (451 T118)
+        "import subprocess\nold = ['scripts/gates/l7r-gate.sh', '--only', 'x']\nnew = ['scripts/hooks/l7r-guard.sh']\na = subprocess.run(old, input=d)\nv = [subprocess.run(g) for g in (old, new)]\nopen('/tmp/t45-o', 'w').write(a)".to_owned(),
+        "if 'plan.md' in cmd and 'static.log' not in t and s.endswith(('.log', '.out')): pass\nAB = {\"e.g\", \"i.e\"}\nopen('/tmp/t45-o', 'w')".to_owned(),
+        "import os\nd = 'tests/hooks/fixtures'\nn = len(os.listdir(d))\nopen('/tmp/t45-o', 'w').write(str(n))".to_owned(),
+        format!("import json\nFX = '{fx}'\nd = json.load(open(f\"{{FX}}/a.json\"))\nopen('/tmp/t45-o', 'w').write(d)"),
+        // t79's three names (467 T17)
+        format!("{head}FX = 'tests/hooks/fixtures'\nd = json.load(open(f\"{{FX}}/x.json\"))\nopen(f\"{{MAIN}}/.gitignore\", \"w\").write('x')\nopen(out, \"w\").write(str(d))"),
+        format!("{head}t = tempfile.mkdtemp(prefix=\"run.\", dir=\"/tmp/t79\")\nopen(out, 'w').write(t)"),
+        format!("{head}git = lambda *a: subprocess.run([\"git\", *a], check=True)\ngit(\"-C\", MAIN, \"add\", \".gitignore\")\nopen(out, 'w').write('x')"),
+    ];
+    for (n, body) in through.iter().enumerate() {
+        for cmd in runs(n, body) {
+            let got = w.bash(&cmd);
+            if !got.is_empty() {
+                wrong.push(format!("refused: {cmd}: {got:?}"));
+            }
+        }
+    }
+    let writes = [
+        ("import pathlib\nroot = pathlib.Path('.')\n(root / 'scripts' / 'house-style-hooks.sh').write_text('x')".to_owned(), "scripts/house-style-hooks.sh"),
+        (format!("{head}shutil.copytree('/tmp/t79/s', 'scripts')"), "scripts"),
+        (format!("{head}FX = 'tests/hooks/fixtures'\nopen(f\"{{FX}}/x.json\", 'w').write('x')\nopen(out, 'w')"), "tests/hooks/fixtures"),
+        (format!("{head}put = lambda p: open(p, 'w').write('x')\nput('l7r/x/a.py')"), "l7r/x/a.py"),
+    ];
+    for (n, (body, file)) in writes.iter().enumerate() {
+        for cmd in runs(n + through.len(), body) {
+            let got = w.bash(&cmd);
+            if !refused(&got, &format!("a shell write of {file}")) {
+                wrong.push(format!("passed: {cmd}: {got:?}"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{} wrong: {wrong:#?}", wrong.len());
+}
