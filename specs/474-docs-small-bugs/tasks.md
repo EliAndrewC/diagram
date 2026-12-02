@@ -53,3 +53,5 @@ adds passages to 0140 and 0001. Every task's `research:` line is as it moved fro
       research: rendering
 - [ ] T35 the no-branch main-push message (main_push.rs, key d2d76b9037ed3ce5) fails message-check BREVITY: drop the path-and-task parenthetical, drop 'The correctness tier promotes them to develop, and the lane lands them on main.', shorten 'Under the tiers only the lane moves main (it lands develop's snapshot).' to 'Only the lane moves main.'
       research: rendering
+- [ ] T37 [bugfix] shell_check's executing-backtick rule refuses backticks inside a $'...' ANSI-C string, where bash does not execute them (seen by 472 T23's builder, 2026-12-02): treat $'...' like a single-quoted string
+      research: rendering
