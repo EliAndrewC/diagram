@@ -550,21 +550,3 @@ fn in_the_develop_branch_layout_the_state_is_the_checkout_s() {
     super::arm(&nowhere, "building-review");
     assert_eq!(armed(&nowhere), "");
 }
-
-/// RED FIRST (468 T81): a session the lane's runner started (its environment marker, `shared::lane_wake::agent`) shares the clone's
-/// state but is not the coordinator: its Stop is not refused for the coordinator's returned review - nor spends that one refusal -
-/// and its own review dispatch arms nothing.
-#[test]
-fn a_session_the_lane_s_runner_started_neither_arms_nor_spends_the_coordinator_s_refusal() {
-    let d = world("runner-agent");
-    ledger(&d, "");
-    agent("settlement-review", "go", &d);
-    back("settlement-review", "r1", 1, &d);
-    crate::shared::env::set(crate::shared::lane_wake::agent::ENV, "468-1");
-    let (its_stop, its_review) = (stop(&d), agent("building-review", "go", &d));
-    crate::shared::env::unset(crate::shared::lane_wake::agent::ENV);
-    assert!(its_stop.is_empty(), "{its_stop:?}");
-    assert!(its_review.is_empty(), "{its_review:?}");
-    assert_eq!(armed(&d), "settlement-review");
-    assert!(refused(&stop(&d), "FINDINGS UNFILTERED: settlement-review"));
-}

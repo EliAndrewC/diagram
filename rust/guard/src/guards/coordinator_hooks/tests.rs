@@ -855,19 +855,3 @@ fn a_tree_with_no_git_of_its_own_is_its_own_dot_git() {
     std::fs::create_dir_all(&bare).unwrap();
     assert_eq!(super::common_of(&bare), bare.join(".git"));
 }
-
-/// RED FIRST (468 T81): a session the lane's runner started (its environment marker, `shared::lane_wake::agent`) is no coordinator,
-/// as a subagent is not: its edit of code and its hand carry pass, where the main session's are refused.
-#[test]
-fn a_session_the_lane_s_runner_started_is_not_the_coordinator() {
-    let (_dir, clone) = world("runner-agent");
-    assert!(refused(&edit(&clone, "rust/guard/src/lib.rs"), "BLOCKED"));
-    crate::shared::env::set(crate::shared::lane_wake::agent::ENV, "468-1");
-    let (code, carry) = (
-        edit(&clone, "rust/guard/src/lib.rs"),
-        bash(&clone, "make carry FROM=/x"),
-    );
-    crate::shared::env::unset(crate::shared::lane_wake::agent::ENV);
-    assert!(code.is_empty(), "{code:?}");
-    assert!(carry.is_empty(), "{carry:?}");
-}

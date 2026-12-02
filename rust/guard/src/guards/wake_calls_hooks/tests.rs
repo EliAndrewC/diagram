@@ -229,20 +229,3 @@ fn a_subagent_a_clone_with_no_pool_and_no_transcript_pass() {
     put(&bare.join(".git/builder-pool.json"), &own.to_string());
     assert!(pre(&bare, &path, "u6").is_empty());
 }
-
-/// RED FIRST (468 T81): a session the lane's runner started (its environment marker, `shared::lane_wake::agent`) is no coordinator:
-/// past the bar its call has no notice and its Stop logs no line, where the coordinator's are said and logged.
-#[test]
-fn a_session_the_lane_s_runner_started_is_not_counted() {
-    let (_dir, clone) = world("runner-agent");
-    let path = transcript(&clone, "<task-notification>", 6);
-    assert!(!pre(&clone, &path, "u6").is_empty());
-    crate::shared::env::set(crate::shared::lane_wake::agent::ENV, "468-1");
-    let said = pre(&clone, &path, "u6");
-    let stop = json!({"transcript_path": path, "session_id": "s1", "cwd": clone});
-    let stopped = ask(&clone, "Stop", &stop);
-    crate::shared::env::unset(crate::shared::lane_wake::agent::ENV);
-    assert!(said.is_empty(), "{said:?}");
-    assert!(stopped.is_empty(), "{stopped:?}");
-    assert!(lines(&clone).is_empty());
-}

@@ -4,8 +4,7 @@
 //! builder and lane notifications caused 75-87% of its model calls, at 8.6-10.1 calls a wake, each call re-reading 430-590k tokens of
 //! context: the cost is context size times calls per wake, and a routine wake's reads, brief and dispatch fit in one call.
 //!
-//! WHO: the coordinating session alone - a payload with no `agent_id`, in no session the lane's runner started (468 T81, its
-//! environment marker, `shared::lane_wake::agent`), in a clone (`COORDINATOR_ROOT` in a suite, else the session's)
+//! WHO: the coordinating session alone - a payload with no `agent_id`, in a clone (`COORDINATOR_ROOT` in a suite, else the session's)
 //! whose builder pool holds a tree that is not the coordinator's own entry, as `coordinator_hooks` tells it. Everyone else passes
 //! before the transcript is read.
 //!
@@ -146,9 +145,7 @@ pub(crate) fn read(path: &str, asked: &str) -> Wake {
 
 /// Whether this is the coordinating session in `clone` (the module's doc).
 fn coordinator(event: &Event, clone: Option<&Path>) -> bool {
-    // GUARD_EDIT_OK: feature 468 T81 - a session the lane's runner started (its environment marker) is not counted
     field(&event.input, "agent_id").is_empty()
-        && !crate::shared::lane_wake::agent::started()
         && clone.is_some_and(|c| {
             crate::shared::builder_pool::read_all(&common_of(c))
                 .iter()

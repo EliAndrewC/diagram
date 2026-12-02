@@ -7,11 +7,7 @@
 //! every hook that process runs: a top-level session carries no `agent_id`, and before this every hook read one in the clone as the
 //! coordinator - the prompt hook (`clone-sync-hooks`) took the lane's unread lines at its first prompt and synced the clone, and
 //! the pool-idle Stop guard held its Stop over a free tree, an owed dispatch or the heartbeat. Both pass such a session by
-//! [`started`]; and since 468 T81, by a reading of every hook that tells the coordinator by a payload with no `agent_id`, so do
-//! the thin coordinator's rules (`coordinator-hooks`), the calls-per-wake count (`wake-calls-hooks`), the GM's filter and its
-//! promises (`escalation-hooks`, whose state the clone shares: the agent's Stop spent the coordinator's one refusal) and the idle
-//! check (`set_down_hooks::idle`, whose wake would re-prompt a headless session). The hooks that hold every session alike (a
-//! finished run, a timed wakeup, a refused dispatch, the round caps) still hold it. The marker was chosen over the session's own id (a decision, the easier route): the id is the CLI's to choose, and
+//! [`started`]. The marker was chosen over the session's own id (a decision, the easier route): the id is the CLI's to choose, and
 //! the runner would have to write a registry every hook reads; the marker travels with the process and needs no file.
 //!
 //! ITS `owed` LINE IS MOVED (`MOVED` true, its [`PID`] and [`LOG`] beside it): [`super::take_unread`] passes it over, so neither the

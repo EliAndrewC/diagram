@@ -304,18 +304,3 @@ fn the_idle_check_waits_its_seconds() {
     crate::env::unset("L7R_IDLE_CHECK_SECS");
     crate::env::unset("SET_DOWN_ROOT");
 }
-
-/// RED FIRST (468 T81): a session the lane's runner started (its environment marker, `crate::lane_wake::agent`) is no coordinator,
-/// as a subagent is not: the idle check that would wake the coordinator says nothing to it.
-#[test]
-fn a_session_the_lane_s_runner_started_is_not_woken_idle() {
-    let (_dir, c, tr) = world("runner-agent", "no");
-    crate::env::set("SET_DOWN_ROOT", &c);
-    crate::env::set("L7R_IDLE_CHECK_SECS", "0");
-    let input = json!({"transcript_path": tr.to_string_lossy(), "background_tasks": []});
-    assert!(idle_check_with(&input, &table(&[&[]], &[])).is_some());
-    crate::env::set(crate::lane_wake::agent::ENV, "468-1");
-    let said = idle_check_with(&input, &table(&[&[]], &[]));
-    crate::env::unset(crate::lane_wake::agent::ENV);
-    assert_eq!(said, None);
-}

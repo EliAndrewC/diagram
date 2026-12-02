@@ -12,8 +12,7 @@
 //!   needs `LAND_HERE_OK` (`rust/gate/crates/land/src/land/route.rs`). WHY here and not in the gate: only a hook's payload says
 //!   whether a call is the main session's.
 //!
-//! WHO IS THE COORDINATOR: a payload with no `agent_id` (as `pool_idle_hooks` and `context_cap_hooks` tell a subagent), from no session
-//! the lane's runner started (468 T81: its environment marker, `shared::lane_wake::agent`), in a clone
+//! WHO IS THE COORDINATOR: a payload with no `agent_id` (as `pool_idle_hooks` and `context_cap_hooks` tell a subagent), in a clone
 //! that resolves and HAS A BUILDER POOL (`shared::builder_pool`'s registry). In the develop branch layout (feature 463) the clone is
 //! the layout resolver's coordinator tree (`<checkout>/.worktrees/coordinator`, `Session`'s answer once the registry names it), its
 //! common directory the checkout's `.git` (`common_of`), and the coordinator's own registry entry is no pool. A subagent's every call, a session whose clone does
@@ -292,10 +291,8 @@ pub(crate) fn judge(
     clone: Option<&Path>,
     at: f64,
 ) -> Vec<Answer> {
-    // a builder or any subagent is not the coordinator, nor is a session the lane's runner started (468 T81: its environment marker,
-    // `shared::lane_wake::agent`)
-    // GUARD_EDIT_OK: feature 468 T81 - adding an operation: a runner-started lane agent passes the thin coordinator's rules
-    if !field(&event.input, "agent_id").is_empty() || crate::shared::lane_wake::agent::started() {
+    // a builder or any subagent is not the coordinator
+    if !field(&event.input, "agent_id").is_empty() {
         return Vec::new();
     }
     let Some(clone) = clone else {
