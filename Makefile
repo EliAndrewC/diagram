@@ -772,6 +772,10 @@ builder-tree-adopt:  ## [project] a builder's worktree made before the pool join
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" builder-tree adopt "$(TREE)" "$(T)" "$(or $(F),$(SPECIFY_FEATURE))"
 layout-check:  ## [project] THE MIGRATION'S CHECK, which writes nothing (feature 463 T115, plan D6): for the next step of the develop branch layout's migration (STEP=trees today, step 7; cutover and park added by 463 T118 and T120) every precondition with its state and, where it does not stand, its fix; every action make layout-move would take; and FR-007's four places as they stand (the lane's log by rows and SHA-256, the pool's trees, their build caches, the hand-ins in flight); exit 0 where every precondition stands, 1 where one does not   [STEP=trees]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" builder-tree layout check "$(STEP)"
+layout-pause:  ## [project] THE CUTOVER'S HANDOUT PAUSE (feature 463 T117, plan D7): make builder-tree refuses a new tree, naming the cutover, until make layout-unpause, so the held trees drain to free; a tree a task already holds is still handed back; a second pause keeps the first's start; a line on the pool's log
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" builder-tree pause
+layout-unpause:  ## [project] the handout pause ended (feature 463 T117, plan D7; step 8's "handouts unpaused" runs it at the cutover's end): the minutes no tree was handed out said and written on the pool's log, the drain's cost; with no pause, said, exit 0
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" builder-tree unpause
 builder-tree-drop: export REASON := $(REASON)
 builder-tree-drop:  ## [project] the ONE way a pool tree and its build cache are removed, the reason on the pool's log (feature 451 T285); the lane's tree too, refused while the lane's runner lives (make lane-stop first) or a batch of its log is open (make lane-start runs it to its landing or its stop) (461 T49)   TREE=<path> REASON="<two words or more>"
 	@if [ -z "$(TREE)" ]; then printf 'make builder-tree-drop: TREE=<path> and REASON="<why>" are required\n' >&2; exit 2; fi

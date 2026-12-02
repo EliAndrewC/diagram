@@ -45,6 +45,8 @@
 //!   work `origin/main` holds (461 T174).
 //! - `pushed` (`scripts/sync-with-main.sh done`, after its push; 461 T174, `pushed.rs`): each builder's tree whose work the push
 //!   landed on `origin/main` released, a line each; exit 0 whatever happens.
+//! - `pause` and `unpause` (`make layout-pause`, `make layout-unpause`; 463 T117, plan D7): the cutover's handout pause, under
+//!   which a take for tasks holding no tree is refused naming the cutover (`pause.rs`).
 //! - `drop <tree>` with `REASON` (`make builder-tree-drop`): the ONE way a pool tree and its cache are removed.
 //! - `adopt <tree> [tasks] [feature]` (`make builder-tree-adopt`): a worktree of this clone made before the pool joins it under its
 //!   own name, its cache as warm as it was.
@@ -76,7 +78,7 @@ use l7r_gate_reviews::reviews::closing::landing;
 
 use crate::{git, reply};
 
-const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref> [keep=merge|revert:<sha> | keep=pick:<sha>[,<sha>...]]] | release <tasks> [feature] | landed <feature> <tasks...> | list | pushed | drop <tree> | adopt <tree> [<tasks> <feature>] | lane | check [<commit>] | layout check [trees|cutover|park]\n";
+const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref> [keep=merge|revert:<sha> | keep=pick:<sha>[,<sha>...]]] | release <tasks> [feature] | landed <feature> <tasks...> | list | pushed | drop <tree> | adopt <tree> [<tasks> <feature>] | lane | check [<commit>] | layout check [trees|cutover|park] | pause | unpause\n";
 const RESERVED: &str = "builder-tree: refused - `lane`, `check` and `coordinator` are the landing lane's, the correctness tier's and the coordinator's reserved holders (feature 461 D1, D20; 463 D3): no task takes, frees or adopts a tree by them; the lane's tree joins by make builder-tree-adopt TREE=<its path> with no T=, the correctness tier's is made by its runner (builder-tree check)\n";
 const NO_FEATURE: &str = "builder-tree: refused - a hold names its feature (F=<feature>, or SPECIFY_FEATURE): a tree is freed when that feature's tasks.md shows its tasks ticked, and a hold naming none would never be\n";
 const LOG: &str = l7r_shared::builder_queue::LOG;
@@ -614,7 +616,11 @@ fn take(
     if let Some(answer) = settled::settled(p, &trees, tasks, feature, env) {
         return answer;
     }
-    // a tree the tasks already hold is handed back above; a new one waits out a full process table (463 T108)
+    // a tree the tasks already hold is handed back above; a new one waits out the cutover's handout pause (463 T117, D7)
+    if let Some(refusal) = pause::refusal(&p.common) {
+        return refusal;
+    }
+    // and a full process table (463 T108)
     if let Some(refusal) = pids::refusal(env) {
         return refusal;
     }
@@ -907,6 +913,8 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
         ("lane", _) => lane_start(&p, env),
         ("check", c) => check::check(&p, c, env),
         ("layout", _) => layout::run(&p, &args[1..], env),
+        ("pause", _) => pause::pause(&p, env),
+        ("unpause", _) => pause::unpause(&p, env),
         _ => refused(USAGE.to_owned()),
     }
 }
@@ -920,6 +928,7 @@ mod large;
 mod layout;
 mod memuse;
 mod park;
+pub(crate) mod pause;
 mod pids;
 mod pin;
 mod pushed;

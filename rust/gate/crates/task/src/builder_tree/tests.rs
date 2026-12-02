@@ -736,6 +736,7 @@ mod lane;
 mod layout;
 mod memuse;
 mod park;
+mod pause;
 mod pids;
 mod pin;
 mod prewarm_built;
