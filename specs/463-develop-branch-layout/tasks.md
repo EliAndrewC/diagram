@@ -91,3 +91,5 @@ Written 2026-12-02 (UTC), once step 5 landed (step 6's precondition): the plan's
       research: rendering
 - [ ] T128 layout-restore STEP=cutover carries no commit the coordinator's tree made after the cutover that no carried ref reaches (its detached HEAD under /diagram/.worktrees/coordinator): the restore (rust/gate/crates/task/src/builder_tree/layout/cutover/restore.rs, 463 T119) carries refs/l7r, staging and develop back and leaves the tree as it stands - a ground refusing while that HEAD is unreached from a carried ref, or a fetch of it into the clone under a named ref, is the fix to weigh
       research: rendering
+- [ ] T129 [bugfix] 463 T121's parked-clone refusal (rust/guard/src/guards/clone_sync_hooks.rs parked; keys 14ac47e12b2103b4, 8d5c852aba129ce9) fails message-check (2026-12-02): cut '(463 step 8 - the parked clone's refusal)' and 'so no work lands from it'; with a coordinator named, say 'Work in <tree>, not here.' in place of 'edit <tree>/<file> there'; with none named (FIDELITY), print the registry's path or the command that names the coordinator's tree, not 'the one the main checkout's registry names coordinator'
+      research: rendering

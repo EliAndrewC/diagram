@@ -50,6 +50,7 @@ key	verdict	chars	guard	kind	by	over	head
 136ff3a48fdb96fd	PASS	548	no-branch-hooks	refuse	ab037abd616379837		BLOCKED (no-branch): N does not descend from `staging`'s tip N: the tip's
 148a016bbf6544b8	PASS	445	discard-hooks	refuse	ace1afc5bc6430da1		BLOCKED (discard): this command would throw away UNCOMMITTED work in: dirty.py A
 14905b56d6fc119d	PASS	302	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): make tick (it writes a tracked record) while this tree's
+14ac47e12b2103b4	FAIL	609	clone-sync-hooks	refuse	message-check		BLOCKED: <path> is PARKED - the cutover to the develop branch layout
 14d80f07b6979965	FAIL	709	spec-commit-hooks	refuse	message-check a45937b4bf96d917b		BLOCKED: a spec-cycle commit carries only its own feature's files (N TN).
 1511f41503eb07fd	PASS	668	coordinator-hooks	refuse	message-check a8ae789dc03ba1876		BLOCKED: <path> - the coordinating session writes only a feature's tasks.md and
 158df11509828c1e	PASS	428	finished-run-hooks	refuse	message-check aa1b39d9c15293f13		A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NOTHING WILL WAKE
@@ -329,6 +330,7 @@ key	verdict	chars	guard	kind	by	over	head
 8b65be9059e56665	BASELINE	200	new-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a new glossary file takes a RESERVED prefix, so parallel queues
 8c41cf1df7ceeed7	PASS	192	builder-pool-hooks	refuse	message-check a4beff929301454d7		BLOCKED: BUILDER_TREE_OK with no reason given. Give one where the token is,
 8c4967333aea2af5	BASELINE	756	agent-prefix-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a Nth `spec-fidelity` launch within seconds - a wave goes through
+8d5c852aba129ce9	FAIL	420	clone-sync-hooks	refuse	message-check		BLOCKED: <path> is PARKED - the cutover to the develop branch layout
 8d75a0702db866bf	BASELINE	525	check-bundle-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: `quote-check` is not owed on this bundle. Its MANIFEST (<path>) owes:
 8d8d965e504a23a9	PASS	480	workflow-hooks	refuse	a327b183d7f2b1341		BLOCKED: an agent() call of type `Explore` would not run on the
 8d972b2fab4e475f	BASELINE	399	clone-sync-hooks	notice	unreviewed - stood before 451 T170		clone-sync: <path> was a clean clone BEHIND main (main moved during this
