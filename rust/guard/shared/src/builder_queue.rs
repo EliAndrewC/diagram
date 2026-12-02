@@ -10,7 +10,7 @@
 //! THE FILE is `specs/<feature>/queue.txt`, ONE ENTRY A LINE IN THE ORDER TO HAND OUT, a `#` line a comment:
 //!
 //! ```text
-//! <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [waits=<T<n>,GM,alone>] [note=<the rest of the line>]
+//! <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [waits=<T<n>,GM,alone,session>] [note=<the rest of the line>]
 //! ```
 //!
 //! WHY THIS FORM AND NOT TAB-SEPARATED COLUMNS OR A FENCED BLOCK OF `queue.md`: a tab is the hand edit's hazard - it cannot be seen,
@@ -32,7 +32,9 @@
 //! 4. `in flight` - a pool tree is held for one of its tasks;
 //! 5. `waiting` on a task its `waits=` names that is neither ticked nor carried, or whose last done commit is not yet on origin/main
 //!    (named with it; 470 T19 - the carry onto `staging` is no landing), or on the GM (`waits=GM`, ended by editing the
-//!    word out), or on a task its own feature has no box for, named so (470 T37: a bare id is the line's feature's) - never on the carry of a done commit of one of its own tasks: `make builder-tree` applies that commit onto the
+//!    word out), or on the coordinating session (`waits=session`, 470 T72: a task the session runs itself - 463 T139's pause and
+//!    drain and T140's cutover, plan D7, every pool tree free - never READY to `make builder-next` whatever lands, listed by
+//!    `make queue` as the session's, ended by editing the word out), or on a task its own feature has no box for, named so (470 T37: a bare id is the line's feature's) - never on the carry of a done commit of one of its own tasks: `make builder-tree` applies that commit onto the
 //!    handout uncommitted and the entry's done supersedes its ref (461 T09, T48; 451 T398 made it wait);
 //! 6. `READY`.
 //!
@@ -86,7 +88,11 @@ pub const DONE_REFS: &str = "refs/l7r/done/";
 pub const BUILDERS: usize = 4;
 /// A builder's kinds, as `make builder-brief` takes them.
 pub const KINDS: [&str; 4] = ["fix", "measurement", "build-half", "closing-half"];
-const SHAPE: &str = "<task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [waits=<T<n>,GM,alone>] [note=<the rest of the line>]";
+/// What a `waits=session` entry waits on, as `make queue` lists it (470 T72).
+pub const SESSION: &str =
+    "the coordinating session (waits=session: it runs this itself, never a builder)";
+
+const SHAPE: &str = "<task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [waits=<T<n>,GM,alone,session>] [note=<the rest of the line>]";
 const EMPTY: &str = "the queue is empty: each entry is landed, built or in flight";
 
 /// One entry: a dispatch of `tasks` as `kind`.
@@ -109,6 +115,8 @@ pub struct Entry {
     pub gm: bool,
     /// It runs with no other task in flight.
     pub alone: bool,
+    /// The coordinating session runs it itself, never a builder (470 T72): it waits on [`SESSION`] until the word is edited out.
+    pub session: bool,
     pub note: String,
     /// ITS NAME AMONG ITS FIRST TASK'S LINES, from 1 (451 T313's review, round 1): `make builder-brief ENTRY=` records it and
     /// `make builder-done` writes it on its `done` line, so an entry is built when a done line names it. Stable while lines stay
@@ -167,6 +175,7 @@ impl Entry {
         let mut waits = self.waits.clone();
         waits.extend(self.gm.then(|| "GM".to_owned()));
         waits.extend(self.alone.then(|| "alone".to_owned()));
+        waits.extend(self.session.then(|| "session".to_owned()));
         if !waits.is_empty() {
             let _ = write!(out, " waits={}", waits.join(","));
         }
@@ -250,10 +259,11 @@ fn entry(line: usize, raw: &str) -> Result<Entry, String> {
             "waits"
                 if waits
                     .iter()
-                    .all(|t| is_task(t) || t == "GM" || t == "alone") =>
+                    .all(|t| is_task(t) || matches!(t.as_str(), "GM" | "alone" | "session")) =>
             {
                 e.gm = waits.iter().any(|t| t == "GM");
                 e.alone = waits.iter().any(|t| t == "alone");
+                e.session = waits.iter().any(|t| t == "session");
                 e.waits = waits.into_iter().filter(|t| is_task(t)).collect();
             }
             _ => return Err(format!("`{word}` is no field of an entry ({SHAPE})")),
@@ -453,6 +463,7 @@ fn state(
         .collect();
     on.extend(filed);
     on.extend(e.gm.then(|| "the GM".to_owned()));
+    on.extend(e.session.then(|| SESSION.to_owned()));
     if on.is_empty() {
         State::Ready
     } else {
