@@ -167,7 +167,7 @@ fn an_edit_naming_its_lines_touches_only_a_diff_carrying_one() {
     }
 }
 
-/// delta_of reads the delta's diff by lines.
+/// `delta_of` reads the delta's diff by lines.
 #[test]
 fn a_delta_carries_its_diff_by_lines() {
     let dir = crate::tempdir::TempDir::new("touch-delta-lines");

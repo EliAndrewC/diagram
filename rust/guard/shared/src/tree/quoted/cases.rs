@@ -2,7 +2,7 @@
 //! opening `(` are no parenthesis of the substitution, so the scans that find where a `$(...)` closes (`Nest::sub`,
 //! `substitution_end`) ask this reader of each unquoted character first. Found by 467 T12: the `)` after `a` closed the
 //! substitution, the rest of the command then read across it.
-//! GUARD_EDIT_OK: the shell walk reads a case pattern's paren inside a substitution as bash does, a guard misreading correct work fixed (467 T37)
+// GUARD_EDIT_OK: the shell walk reads a case pattern's paren inside a substitution as bash does, a guard misreading correct work fixed (467 T37)
 
 /// Where a `case` the reader is inside stands: its subject word, the `in`, a pattern list, or a pattern's commands.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -18,12 +18,12 @@ const LEADS: [&str; 10] = [
     "then", "do", "else", "elif", "if", "while", "until", "!", "{", "time",
 ];
 
-/// The reader: the cases open, the word being read, whether it is a command's first, whether the last character was a `;`, whether
-/// a pattern list's first word is yet to come (an `esac` there closes the case), and the extglob parentheses open in a pattern.
+/// The reader: the cases open, the word being read (empty between words), whether it is a command's first, whether the last
+/// character was a `;`, whether a pattern list's first word is yet to come (an `esac` there closes the case), and the extglob
+/// parentheses open in a pattern.
 pub(super) struct Cases {
     open: Vec<Part>,
     word: String,
-    filled: bool,
     command: bool,
     semi: bool,
     fresh: bool,
@@ -36,7 +36,6 @@ impl Cases {
         Self {
             open: Vec::new(),
             word: String::new(),
-            filled: false,
             command: true,
             semi: false,
             fresh: false,
@@ -47,7 +46,6 @@ impl Cases {
     /// A quoted string, an escape or a nested substitution read by the scan as part of the current word: no reserved word.
     pub(super) fn quoted(&mut self) {
         self.semi = false;
-        self.filled = true;
         self.word.push('"');
     }
 
@@ -57,10 +55,10 @@ impl Cases {
         if self.top() == Some(Part::Pattern) {
             if c == '(' {
                 // a pattern's optional opening `(`, or an extglob's `@(` inside a pattern word
-                if self.filled {
-                    self.glob += 1;
-                } else {
+                if self.word.is_empty() {
                     self.fresh = false;
+                } else {
+                    self.glob += 1;
                 }
                 return true;
             }
@@ -73,7 +71,6 @@ impl Cases {
             c,
             ' ' | '\t' | '\n' | ';' | '&' | '|' | '(' | ')' | '<' | '>'
         ) {
-            self.filled = true;
             self.word.push(c);
             return false;
         }
@@ -115,10 +112,10 @@ impl Cases {
 
     /// The current word read whole, at a blank or an operator: a `case` opens, an `in` starts its patterns, an `esac` closes it.
     fn end_word(&mut self) {
-        if !std::mem::take(&mut self.filled) {
+        let word = std::mem::take(&mut self.word);
+        if word.is_empty() {
             return;
         }
-        let word = std::mem::take(&mut self.word);
         match self.top() {
             Some(Part::Subject) => self.set(Part::In),
             Some(Part::In) if word == "in" => self.enter_patterns(),

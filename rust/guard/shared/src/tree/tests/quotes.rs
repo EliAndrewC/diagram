@@ -487,6 +487,7 @@ fn a_case_patterns_paren_inside_a_substitution_closes_nothing() {
     let mut wrong = Vec::new();
     for text in [
         "\"$(case $x in a) echo \"b\";; esac)\" \"c\"",
+        "\"$(case $x in a) echo \"b\"; esac)\" \"c\"",
         "\"$(case $x in a|b) echo;& (c) echo \"d\";;& *) :;; esac)\" \"e\"",
         "\"$(case $x in\n a) echo;;\n esac)\" \"e\"",
         "\"$(if :; then case $x in @(a|b)) echo \"c\";; esac; fi)\" \"d\"",
