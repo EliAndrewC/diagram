@@ -188,18 +188,11 @@ fn the_four_places_are_shown_as_they_stand() {
 }
 
 #[test]
-fn a_step_with_nothing_to_act_on_and_a_bad_word_are_refused() {
+fn a_step_not_built_yet_and_a_bad_word_are_refused() {
     let (dir, root) = world("layout-check-words");
     let park = check(&root, &dir, "park");
-    assert_eq!(park.code, 1);
-    has(
-        &park.stdout,
-        &[
-            "step park (463 step 12)",
-            "names no cutover's clone",
-            "nothing: no clone is named to park",
-        ],
-    );
+    assert_eq!(park.code, 2);
+    has(&park.stderr, &["463 T120"]);
     let odd = check(&root, &dir, "sideways");
     assert_eq!(odd.code, 2);
     has(&odd.stderr, &["STEP is trees, cutover or park"]);

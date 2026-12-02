@@ -12,7 +12,7 @@
 //! tree's expected cold builds and disk (D4) on `main`'s `migration.md` - read as a line naming `.worktrees/<role>` with the word
 //! `cold`, a figure in minutes and a figure of disk (a number with a size unit), a form this check fixes and its fix states; and nothing but the layout's own trees standing at those paths, so the move
 //! makes each at a free path or leaves one it made before. Everything is read from `origin/main` of the main checkout, where step
-//! 7's trees start. The cutover's list is `cutover.rs`'s (T118, step 8); the park's is `park.rs`'s (T120, step 12).
+//! 7's trees start. The cutover's list is `cutover.rs`'s (T118, step 8); the park's is T120's, and `park` is refused naming it.
 //!
 //! [`grounds`] and [`actions`] are the move's own reading (T116): its refusal is the grounds that do not stand, in this form.
 
@@ -55,8 +55,6 @@ pub(crate) enum Step {
     Trees,
     /// Step 8: the cutover (463 T118, `cutover.rs`).
     Cutover,
-    /// Step 12: the clone and its old trees parked (463 T120, `park.rs`).
-    Park,
 }
 
 impl Step {
@@ -65,7 +63,7 @@ impl Step {
         match word {
             "" | "trees" => Ok(Step::Trees),
             "cutover" => Ok(Step::Cutover),
-            "park" => Ok(Step::Park),
+            "park" => Err("builder-tree: refused - layout STEP=park is not built yet: 463 T120 adds the park's list\n".to_owned()),
             _ => Err(USAGE.to_owned()),
         }
     }
@@ -75,7 +73,6 @@ impl Step {
         match self {
             Step::Trees => "trees",
             Step::Cutover => "cutover",
-            Step::Park => "park",
         }
     }
 
@@ -84,7 +81,6 @@ impl Step {
         match self {
             Step::Trees => "463 step 7",
             Step::Cutover => "463 step 8",
-            Step::Park => "463 step 12",
         }
     }
 }
@@ -176,7 +172,6 @@ pub(crate) fn grounds(step: Step, w: &World) -> Vec<Ground> {
     match step {
         Step::Trees => trees_grounds(w),
         Step::Cutover => cutover::grounds(w),
-        Step::Park => park::grounds(w),
     }
 }
 
@@ -307,7 +302,6 @@ pub(crate) fn actions(step: Step, w: &World) -> Vec<String> {
     match step {
         Step::Trees => trees_actions(w),
         Step::Cutover => cutover::actions(w),
-        Step::Park => park::actions(w),
     }
 }
 
@@ -543,24 +537,20 @@ pub(crate) fn check(p: &Pool, word: &str, env: &Env) -> Reply {
 }
 
 /// `layout <verb> ...` (the module's doc): `check`; the move and its restore for `trees` (463 T116, `trees.rs`); the move for
-/// `cutover` (463 T118, `cutover.rs`) and its restore (463 T119, `cutover/restore.rs`); the move and its restore for `park` (463
-/// T120, `park.rs`).
+/// `cutover` (463 T118, `cutover.rs`) and its restore (463 T119, `cutover/restore.rs`).
 pub(crate) fn run(p: &Pool, args: &[String], env: &Env) -> Reply {
     let arg = |i: usize| args.get(i).map_or("", String::as_str);
     match arg(0) {
         "check" => check(p, arg(1), env),
         "move" if Step::of(arg(1)) == Ok(Step::Cutover) => cutover::r#move(p, env),
-        "move" if Step::of(arg(1)) == Ok(Step::Park) => park::r#move(p, env),
         "move" => trees::r#move(p, arg(1), env),
         "restore" if Step::of(arg(1)) == Ok(Step::Cutover) => cutover::restore::restore(p, env),
-        "restore" if Step::of(arg(1)) == Ok(Step::Park) => park::restore(p, env),
         "restore" => trees::restore(p, arg(1), env),
         _ => refused(USAGE.to_owned()),
     }
 }
 
 mod cutover;
-mod park;
 mod trees;
 
 #[cfg(test)]
