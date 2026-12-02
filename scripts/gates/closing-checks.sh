@@ -131,10 +131,14 @@ theirs() { awk -F'\t' -v o="$dir/others" 'FILENAME == o { p[$1] = $2; next } $0 
 # T88's files). Only the counted crates' lines are read: an APART crate's block, from its header to the next rust-checks line, is
 # another task's red, not this one's. A failed coverage run's marker (`<crate> - lines no test reaches: 0`) names a crate, not a file,
 # and is not read: its cause is the tail printed before it, as a 2026-11-21 12:47Z run's mode_a, its build broken on another task's
-# tree.rs, kept BLOCKED
+# tree.rs, kept BLOCKED. check-file-scale's files past the line bar are read too (470 T02: 451 T110's closing run 2, 2026-11-21, RED
+# on '1147 lines (+147)  rust/guard/shared/src/tree.rs', a file it listed as T83's, said nowhere): its row and its one line a file, as
+# "s". A step's header (`== static: <step> ==`) ends an APART crate's block as a rust-checks line does: a step after it is counted
 blocked() {
   local named hit what why
-  named=$(awk '/^rust-checks: APART / { apart = 1; next } /^rust-checks: / { apart = 0 } apart { next }
+  named=$(awk '/^rust-checks: APART / { apart = 1; next } /^rust-checks: |== static: / { apart = 0 } apart { next }
+    match($0, /^ +[0-9]+ lines \(\+[0-9]+\)  [^ ]+$/) { s = $0; sub(/^ +[0-9]+ lines \(\+[0-9]+\)  /, "", s); print "s\t" s; next }
+    match($0, /^check-file-scale: [^ ]+ is [0-9]+ lines \(\+/) { s = $2; print "s\t" s; next }
     match($0, /^( *-->|Diff in) [^ :]+/) { s = substr($0, RSTART, RLENGTH); sub(/^( *-->|Diff in) /, "", s); print "e\t" s; next }
     match($0, /^thread .* panicked at [^ :]+:[0-9]/) { s = substr($0, RSTART, RLENGTH); sub(/^thread .* panicked at /, "", s); sub(/:[0-9]$/, "", s); print "e\t" s; next }
     /^[^ ]+ - lines no test reaches: [1-9]/ { print "c\t" $1 }' "$dir/$1.log" | sed "s#\t$(git rev-parse --show-toplevel)/#\t#" | sort -u)
@@ -143,7 +147,7 @@ blocked() {
     # are attributed (hooks-test and quick stay counted whole), with its own failure lines, an APART crate's left out
     [ "$1" = static ] || return 0
     printf '\n  %s: no error line %s printed names a file - none could be attributed, so all are counted as yours:\n' "$1" "$1"
-    awk '/^rust-checks: APART / { apart = 1; next } /^rust-checks: / { apart = 0 } apart { next }
+    awk '/^rust-checks: APART / { apart = 1; next } /^rust-checks: |== static: / { apart = 0 } apart { next }
       /^(error|FAIL)|FAILED|^thread .* panicked at |^  pub fn / { print "    " $0; if (++n == 8) exit }' "$dir/$1.log"
     return 0
   fi
@@ -154,6 +158,9 @@ blocked() {
   case $(printf '%s\n' "$named" | cut -f1 | sort -u | paste -sd' ' -) in
     e) what="every error $1 printed"; why="nothing of yours was judged there, so it stays red: re-run once they compile" ;;
     c) what="every line no test reaches that $1 printed"; why="yours are covered, so it stays red: re-run once their tests reach them" ;;
+    s) what="every file past the 1,000-line bar that $1 printed"; why="none of yours is past it, so it stays red: re-run once they are split" ;;
+    "e s") what="every error and file past the 1,000-line bar that $1 printed"; why="nothing of yours failed there, so it stays red: re-run once they compile and are split" ;;
+    *s*) what="every error, line no test reaches and file past the 1,000-line bar that $1 printed"; why="nothing of yours failed there, so it stays red: re-run once they compile, their tests reach them and they are split" ;;
     *) what="every error and line no test reaches that $1 printed"; why="nothing of yours failed there, so it stays red: re-run once they compile and their tests reach them" ;;
   esac
   printf '\n\033[1m  BLOCKED\033[0m: %s is in another task'"'"'s files - %s; %s\n' \

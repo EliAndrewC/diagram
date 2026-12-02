@@ -352,6 +352,28 @@ c6raw "rust-checks: cover FAILED on rust/other\n   --> other/src/lib.rs:3:1\nrus
 c6raw "rust-checks: cover FAILED on rust/other\n$(printf "$panic" other/src/lib.rs)\n"
 seen OUT -q "BLOCKED.*every error static printed is in another task's files - rust/other/src/lib.rs (T84@451-x);" \
   && ok "a failing test in another task's file alone: BLOCKED, naming it" || no "the panic line's path (exit $RC)" "$OUT"
+# check-file-scale's red names its files too (470 T02): 451 T110's closing run 2, 2026-11-21 (20261121T235308Z-952115), was RED on
+# '  1147 lines (+147)  rust/guard/shared/src/tree.rs', a file that run listed as T83's, with no line saying so. Its row form, and the
+# one line a file the check prints last since 462 T586, each read as a file the red names
+scale='== static: check file-scale == RED 0.2 s\n\ncheck-file-scale: 1 file(s) past the 1,000-line bar\n\n  1147 lines (+147)  %s\n\n  Each file above is past the ~1,000-line bar\n\ncheck-file-scale: %s is 1147 lines (+147 past the bar) - split it into a directory-module of files of about 666 lines (the procedure above), never trim it\n'
+c6raw "$(printf "$scale" rust/other/src/lib.rs rust/other/src/lib.rs)"
+[ "$RC" -eq 1 ] && seen OUT -q "BLOCKED.*every file past the 1,000-line bar that static printed is in another task's files - rust/other/src/lib.rs (T84@451-x);" \
+  && ok "a file-scale red on another task's file alone: BLOCKED, naming it" || no "the file-scale red went unnamed (exit $RC)" "$OUT"
+c6raw '\ncheck-file-scale: 1 file(s) past the 1,000-line bar\n\n  1147 lines (+147)  rust/other/src/lib.rs\n'
+seen OUT -q "BLOCKED.*rust/other/src/lib.rs (T84@451-x);" \
+  && ok "the T110 run's own row form alone: BLOCKED, naming it" || no "the row form unread (exit $RC)" "$OUT"
+c6raw "$(printf "$scale" rust/mine/src/lib.rs rust/mine/src/lib.rs)"
+[ "$RC" -eq 1 ] && ! seen OUT -q BLOCKED \
+  && ok "a file-scale red on the caller's own file: red, never BLOCKED" || no "the caller's file-scale red BLOCKED (exit $RC)" "$OUT"
+c6raw "$(printf "$scale" rust/other/src/lib.rs rust/other/src/lib.rs)$(printf "$clippy" mine/src/lib.rs)"
+[ "$RC" -eq 1 ] && ! seen OUT -q BLOCKED \
+  && ok "another task's file past the bar beside the caller's own error: not BLOCKED" || no "a mixed file-scale red BLOCKED (exit $RC)" "$OUT"
+c6raw "rust-checks: APART lint red on rust/other - another task's\nerror: theirs only\n$(printf "$scale" rust/mine/src/lib.rs rust/mine/src/lib.rs)"
+[ "$RC" -eq 1 ] && ! seen OUT -q BLOCKED && ! seen OUT -q 'none could be attributed' \
+  && ok "a step's header ends an APART crate's block: the caller's file past the bar after it is read, not BLOCKED" || no "a file-scale step after an APART block (exit $RC)" "$OUT"
+c6raw "$(printf "$scale" rust/other/src/lib.rs rust/other/src/lib.rs)"'\nrust-checks: cover FAILED on rust/other\n   --> other/src/extra.rs:3:1\n'
+seen OUT -q "BLOCKED.*every error and file past the 1,000-line bar that static printed is in another task's files - rust/other/src/extra.rs (T86@449-y), rust/other/src/lib.rs (T84@451-x);" \
+  && ok "another task's error and file past the bar: BLOCKED, the kinds and both files named" || no "the mixed kinds' wording (exit $RC)" "$OUT"
 c6raw "rust-checks: APART lint red on rust/other - another task's\nerror: theirs only\nrust-checks: dead FAILED on rust/mine\n  pub fn seat: nothing in Rust calls it - delete it, or call it\n"
 seen OUT -q '    rust-checks: dead FAILED on rust/mine' && seen OUT -q '      pub fn seat: nothing' && ! seen OUT -q '    error: theirs only' \
   && ok "the unattributed lines are the counted red's: dead's line listed, an APART crate's error not" || no "the unattributed lines (exit $RC)" "$OUT"
