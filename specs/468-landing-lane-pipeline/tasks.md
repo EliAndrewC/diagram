@@ -24,3 +24,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T85 [blocking] Round arbiter, ask:lane-110-tier-state-2 (2026-12-02, process fault): tier_review::standing() counts f159 as uncleared when its change b39ca344c8 is held out of the candidate rather than ejected, though the runner's spent() already does, so the plan gate refuses lane-110 (tier-review-red) at every attempt; make standing() read the latest snapshot's held changes as spent() does, and make tier-review DO=fixed refuse a commit a cut voided (the 19:04 cut voided fix-up 21eb81e731, yet the 19:07 DO=fixed printed 'answered: f159'); a test of each; then make lane-start resumes lane-110 with no PLAN_REVIEW_OK
       research: rendering
+- [ ] T86 [blocking] Carry lane-110's fix-up r158 (21eb81e731, kept at refs/l7r/fixup-ended/lane-110, dropped when a run of the batch held its base out) onto staging: its standing.rs line-200 coverage helper and test; its BINARY change is superseded by 467 T58 (8865fd3fc7, on develop), so keep T58's pattern and drop r158's duplicate f159 test lines
+      research: rendering
