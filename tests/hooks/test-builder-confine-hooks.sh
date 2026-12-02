@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # test-builder-confine-hooks.sh - prove builder-confine-hooks still bites (feature 470 T06): a pool builder's Edit, Write or shell
 # write outside the tree the registry holds for its task is refused naming the tree; its tree, scratch, its handoff and report, the
-# main session and an agent with no marker pass. Red when the guard is deleted: every expect_block then exits 0.
+# main session and an agent with no marker pass; and (472 T23) its Read, grep or sed of a plan file is refused naming make
+# plan-section. Red when the guard is deleted: every expect_block then exits 0.
 set -u
 HOOK="$(cd "$(dirname "$0")" && pwd)/builder-confine-hooks.sh"
 pass=0 fail=0
@@ -49,6 +50,31 @@ expect_allow a1 Bash "$(b 'T=$(mktemp -d) && echo x > $T/f.sh; rm -rf $T')"
 expect_allow a1 Bash "$(b "make x MSG='it'\\''s; echo x > /zz/f' > /dev/null")"
 expect_allow "" Write "$(w "$C/rust/x.rs")"
 expect_allow a9 Write "$(w "$C/rust/x.rs")"
+
+# --- 472 T23: a builder reads its plan by make plan-section, never by Read, grep or sed of a plan file
+r() { jq -nc --arg f "$1" '{file_path:$f,offset:10,limit:40}'; }
+P="$T/specs/470-x/plan.md"
+mkdir -p "$T/specs/470-x/archive/plan-done" "$T/specs/451-x"
+printf '### T06 (why)\n\nthe section\n' > "$P"
+printf '### T05 (why)\n' > "$T/specs/470-x/archive/plan-done/part-1.md"
+printf '### T06 (why)\n' > "$T/specs/451-x/plan.md"
+expect_block a1 Read "$(r "$P")" 'make plan-section T=T06 F=470'
+expect_block a1 Read "$(r "$T/specs/470-x/archive/plan-done/part-1.md")" 'plan-section'
+expect_block a1 Bash "$(b "grep -n 'T06' $P")" 'plan-section'
+expect_block a1 Bash "$(b "cd $T && sed -n '10,60p' specs/470-x/plan-done.md")" 'plan-section'
+expect_block a1 Grep "$(jq -nc --arg p "$P" '{pattern:"T06",path:$p,output_mode:"content"}')" 'plan-section'
+expect_block a1 Bash "$(b "grep -n T06 $P  # PLAN_READ_OK")" 'with no reason'
+expect_allow a1 Bash "$(b 'make plan-section T=T06 F=470 | grep -n Approach')"
+expect_allow a1 Bash "$(b "git diff -- $P | grep -n plan.md")"
+expect_allow a1 Bash "$(b "grep -n T06 $P  # PLAN_READ_OK: the section has no heading of its own")"
+expect_allow a1 Read "$(r "$T/specs/470-x/tasks.md")"
+expect_allow a1 Bash "$(b "grep -c '^<<<<<<<' $P")"
+# another feature's plan, and a feature whose plan has no section of the task (plan-section prints none): not refused
+expect_allow a1 Read "$(r "$T/specs/451-x/plan.md")"
+printf '### Step 2 - a unit\n' > "$P"
+expect_allow a1 Read "$(r "$P")"
+expect_allow "" Read "$(r "$P")"
+expect_allow a9 Read "$(r "$P")"
 
 printf '{}' | "$HOOK" pretool >/dev/null 2>&1
 [ $? -eq 0 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }

@@ -1,0 +1,143 @@
+//! `plan.rs` (472 T23): which calls read a plan file - the Read tool, the Grep tool's content search, a shell reader's file operand -
+//! and which name one without reading it (a pattern, a sed script, a write, a heredoc, git).
+
+use serde_json::json;
+
+use super::{is_plan, read, served};
+use crate::shared::tempdir::TempDir;
+
+fn bash(cmd: &str) -> Vec<String> {
+    read("Bash", &json!({ "command": cmd }))
+}
+
+#[test]
+fn a_plan_file_is_plan_md_plan_done_md_or_one_under_archive_plan_done() {
+    assert!(is_plan("specs/472-x/plan.md"));
+    assert!(is_plan("/c/specs/472-x/plan-done.md"));
+    assert!(is_plan("specs/451-x/archive/plan-done/part-3.md"));
+    assert!(!is_plan("specs/472-x/tasks.md"));
+    assert!(!is_plan(".specify/templates/plan-template.md"));
+    assert!(!is_plan("specs/472-x/myplan.md.bak"));
+}
+
+#[test]
+fn the_read_tool_reads_a_plan_file_whole_or_in_part() {
+    let p = "/nowhere/specs/472-x/plan.md";
+    assert_eq!(read("Read", &json!({"file_path": p})), vec![p]);
+    // a limit off review-tier builder (no git directory reads the default, develop-to-main) is still a read
+    assert_eq!(
+        read("Read", &json!({"file_path": p, "offset": 9, "limit": 40})),
+        vec![p]
+    );
+    assert!(read(
+        "Read",
+        &json!({"file_path": "/nowhere/specs/472-x/tasks.md"})
+    )
+    .is_empty());
+}
+
+#[test]
+fn the_grep_tool_reads_a_plan_file_only_for_its_content() {
+    let p = "specs/472-x/plan.md";
+    let content = json!({"pattern": "T23", "path": p, "output_mode": "content"});
+    assert_eq!(read("Grep", &content), vec![p]);
+    let glob =
+        json!({"pattern": "T23", "path": "specs", "glob": "plan.md", "output_mode": "content"});
+    assert_eq!(read("Grep", &glob), vec!["plan.md"]);
+    // the files that match, or their counts, carry no plan line
+    assert!(read("Grep", &json!({"pattern": "T23", "path": p})).is_empty());
+    assert!(read("Glob", &json!({"pattern": "**/plan.md"})).is_empty());
+}
+
+#[test]
+fn a_shell_reader_s_file_operand_is_a_read() {
+    let p = "specs/472-x/plan.md";
+    for cmd in [
+        format!("grep -n T23 {p}"),
+        format!("grep -rn -A 3 'T23 ' {p} | head"),
+        format!("grep -e T23 -e T24 {p}"),
+        format!("rg -n T23 -- {p}"),
+        format!("cd /c && sed -n '100,160p' {p}"),
+        format!("sed -n -e 1,5p {p}"),
+        format!("awk 'NR>=430 && NR<=520' {p}"),
+        format!("awk -F: -v x=1 '{{print}}' {p}"),
+        format!("cat {p}"),
+        format!("head -n 40 {p}"),
+        format!("timeout 5 tail -c 3000 {p}"),
+        format!("tail {p}"),
+        format!("tail -n +100 {p}"),
+        format!("head -6 {p}"),
+        format!("grep -n -A 20 '^### T23' {p}"),
+        format!("grep -n '^### T23' {p} | head; grep -n T23 {p}"),
+        format!("L=1 grep -in x \"{p}\""),
+    ] {
+        assert_eq!(bash(&cmd), vec![p], "{cmd}");
+    }
+}
+
+#[test]
+fn naming_a_plan_file_without_reading_it_is_no_read() {
+    for cmd in [
+        "make plan-section T=T23 F=472",
+        "make plan-section T=T23 | grep -n Approach",
+        "git diff -- specs/472-x/plan.md | grep -n plan.md",
+        "git log -p specs/472-x/plan.md",
+        "grep -rn 'plan.md' rust/guard/src",
+        "grep -rln plan.md rust/",
+        "sed -n '/plan.md/p' notes.txt",
+        "sed -i 's/a/b/' specs/472-x/plan.md",
+        "sed --in-place=.bak 's/a/b/' specs/472-x/plan.md",
+        "awk -f prog.awk notes.txt",
+        // a few lines or bytes of its end or start: the shape of a file a hand-in or a filing touched (472 T23's replay)
+        "timeout 5 tail -c 300 specs/1-x/plan.md",
+        "tail -3 specs/1-x/plan.md | cut -c1-80",
+        "tail -n 5 specs/1-x/plan.md",
+        "head --bytes=1000 specs/1-x/plan.md",
+        // its headings alone, no line under them
+        "grep -nE '^### T(326|327|329) ' specs/1-x/plan.md",
+        "grep -n -e '^## ' -e '^### T1' specs/1-x/plan.md",
+        "grep -c '^<<<<<<<' specs/1-x/plan.md",
+        "grep -oE '^### T[0-9]+' specs/1-x/plan.md",
+        "grep --files-with-matches T1 specs/1-x/plan.md",
+        "rg -q T1 specs/1-x/plan.md",
+        "cat > t.rs <<'EOF'\nlet p = \"specs/1-x/plan.md\";\ncat specs/1-x/plan.md\nEOF",
+        "python3 -c 'open(\"specs/1-x/plan.md\").read()'",
+        "ls specs/472-x/plan.md",
+        "echo plan",
+        "VAR=1",
+        "",
+    ] {
+        assert!(bash(cmd).is_empty(), "{cmd}");
+    }
+}
+
+#[test]
+fn plan_section_serves_its_own_feature_s_plan_where_a_heading_opens_with_its_task() {
+    let dir = TempDir::new("guard-plan-served");
+    let home = dir.path();
+    let put = |rel: &str, text: &str| {
+        let f = home.join(rel);
+        std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+        std::fs::write(f, text).unwrap();
+    };
+    put("specs/470-x/plan.md", "# Plan\n\n### Step 2 - a unit\n");
+    put("specs/470-x/plan-done.md", "### T05 (why)\n");
+    put(
+        "specs/470-x/archive/plan-done/001-T1-T9.md",
+        "### T06 Approach\n",
+    );
+    put("specs/451-x/plan.md", "### T06 (why)\n");
+    let own = "specs/470-x/plan.md";
+    // its task's heading in the archive, a bundle's every task, by relative and absolute path
+    assert!(served(own, home, "470", &["T06"]));
+    assert!(served(
+        &home.join(own).display().to_string(),
+        home,
+        "470",
+        &["T07", "T05"]
+    ));
+    // no heading of its tasks; another feature's plan; a feature with no directory
+    assert!(!served(own, home, "470", &["T07"]));
+    assert!(!served("specs/451-x/plan.md", home, "470", &["T06"]));
+    assert!(!served(own, home, "999", &["T06"]));
+}

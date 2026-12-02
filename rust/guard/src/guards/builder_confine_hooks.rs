@@ -22,6 +22,9 @@
 //! The escapes, each recorded (`make guard-log GUARD=builder-confine`): `BUILDER_CONFINE_OK="<reason>"` in a Bash command; and for
 //! the Edit and Write tools, which carry no command, a line of the BRIEF opening `BUILDER_CONFINE_OK: <reason>` - the dispatching
 //! session's grant, since only it can say a builder's job lies outside its tree.
+//!
+//! ITS PLAN READ BY `make plan-section` (472 T23, `plan.rs`): its Read, Grep or shell read of a plan file refused, `PLAN_READ_OK`
+//! the escape.
 // GUARD_EDIT_OK: feature 470 T06 - adding a guard, the builder confinement
 
 use std::fmt::Write as _;
@@ -45,9 +48,11 @@ use crate::shared::tree::written::written;
 pub const GUARD: Guard = Guard {
     name: "builder-confine-hooks",
     events: &["PreToolUse"],
-    matcher: "Bash|Edit|Write|NotebookEdit",
+    matcher: "Bash|Edit|Write|NotebookEdit|Read|Grep",
     decide,
 };
+
+mod plan;
 
 /// The escape's token, in a Bash command or opening a line of the brief.
 pub(crate) const TOKEN: &str = "BUILDER_CONFINE_OK";
@@ -73,6 +78,9 @@ struct Builder {
     tree: Option<PathBuf>,
     common: PathBuf,
     granted: Option<String>,
+    plan_granted: Option<String>,
+    /// the marker's tree, whose `specs/` says which plan sections `make plan-section` prints (472 T23)
+    home: PathBuf,
 }
 
 /// The builder behind `input`, or None where the call is no pool builder's or its pool cannot be read.
@@ -93,17 +101,20 @@ fn builder(input: &Value) -> Option<Builder> {
             t.feature == marker.feature && t.tasks.iter().any(|k| tasks.contains(&k.as_str()))
         })
         .map(|t| realpath(&t.tree));
-    let granted = text
-        .lines()
-        .find_map(|l| l.trim_start().strip_prefix(TOKEN)?.strip_prefix(':'))
-        .map(|r| r.trim().to_owned())
-        .filter(|r| enough(r));
+    let grant = |token: &str| {
+        text.lines()
+            .find_map(|l| l.trim_start().strip_prefix(token)?.strip_prefix(':'))
+            .map(|r| r.trim().to_owned())
+            .filter(|r| enough(r))
+    };
     Some(Builder {
         feature: marker.feature,
         task: marker.task,
         tree,
         common: realpath(&common),
-        granted,
+        granted: grant(TOKEN),
+        plan_granted: grant(plan::TOKEN),
+        home: marker.tree,
     })
 }
 
@@ -133,6 +144,18 @@ impl Builder {
             return None;
         }
         Some(tree.join(inner))
+    }
+
+    /// The refusal of its reads of the plan files `read`.
+    fn plan_refusal(&self, read: &[String]) -> String {
+        let first = self.task.split(',').next().unwrap_or_default();
+        format!(
+            "BLOCKED (builder-confine): read your plan sections with `make plan-section T={first} F={}` (T=D<n> for a decision, CITED=1 for the sections it names), not by reading {}. A section it cannot print: {}=\"<reason>\" in the command, or the brief line `{}: <reason>`.",
+            self.feature,
+            read.join(" "),
+            plan::TOKEN,
+            plan::TOKEN
+        )
     }
 
     /// The refusal of the writes `outside`.
@@ -191,11 +214,21 @@ pub(crate) fn judge(event: &Event, session: &Session, open: &[String], home: &st
     let input = event.input.get("tool_input").unwrap_or(&null);
     let shell = event.tool() == "Bash";
     let cmd = field(input, "command");
+    // the cheap screen: no subagent reads no file
+    if field(&event.input, "agent_id").is_empty() {
+        return Vec::new();
+    }
+    let read = plan::read(event.tool(), input);
+    if !read.is_empty() {
+        if let Some(refused) = plan_verdict(event, session, cmd, &read) {
+            return refused;
+        }
+    }
     let file = Some(field(input, "file_path"))
         .filter(|p| !p.is_empty())
         .unwrap_or(field(input, "notebook_path"));
-    // the cheap screen: no subagent, or nothing written, reads no file
-    if field(&event.input, "agent_id").is_empty()
+    // ...nor a read, nor a call that writes nothing
+    if matches!(event.tool(), "Read" | "Grep")
         || (shell && cmd.is_empty())
         || (!shell && !file.starts_with('/'))
     {
@@ -247,6 +280,62 @@ pub(crate) fn judge(event: &Event, session: &Session, open: &[String], home: &st
     }
     record("blocked", &outside.join(" "), "outside-tree");
     vec![Answer::Refuse(b.refusal(&outside, shell))]
+}
+
+/// The refusal of a builder's call that reads the plan files `read` (472 T23); None sends it on to the write check, so a read
+/// `make plan-section` does not serve, or one escaped, is no pass for the same command's writes.
+fn plan_verdict(
+    event: &Event,
+    session: &Session,
+    cmd: &str,
+    read: &[String],
+) -> Option<Vec<Answer>> {
+    let Some(b) = builder(&event.input) else {
+        return None;
+    };
+    // only where plan-section prints one of its sections from that file
+    let tasks: Vec<&str> = b.task.split(',').collect();
+    let read: Vec<String> = read
+        .iter()
+        .filter(|p| plan::served(p, &b.home, &b.feature, &tasks))
+        .cloned()
+        .collect();
+    if read.is_empty() {
+        return None;
+    }
+    let record = |what: &str, detail: &str, rule: &str| {
+        let detail: String = detail.chars().take(400).collect();
+        log::fire(
+            "builder-confine",
+            what,
+            &detail,
+            rule,
+            &event.input,
+            session,
+        );
+    };
+    if event.tool() == "Bash" {
+        match escape_or_refuse(cmd, plan::TOKEN) {
+            Escape::Escaped(why) => {
+                record("escaped", &why, "plan-read-ok");
+                return None;
+            }
+            Escape::Refused(text) => {
+                record("blocked", cmd, "PLAN_READ_OK-no-reason");
+                return Some(vec![Answer::Refuse(text)]);
+            }
+            Escape::None => {}
+        }
+    } else if let Some(why) = &b.plan_granted {
+        record(
+            "escaped",
+            &format!("{}: {why}", read.join(" ")),
+            "brief-plan-grant",
+        );
+        return None;
+    }
+    record("blocked", &read.join(" "), "plan-read");
+    Some(vec![Answer::Refuse(b.plan_refusal(&read))])
 }
 
 #[cfg(test)]

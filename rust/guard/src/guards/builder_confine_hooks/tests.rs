@@ -92,7 +92,7 @@ fn refusal(a: &[Answer]) -> Option<&str> {
 fn the_guard_takes_the_writing_tools_before_a_call() {
     assert_eq!(GUARD.name, "builder-confine-hooks");
     assert_eq!(GUARD.events, &["PreToolUse"]);
-    assert_eq!(GUARD.matcher, "Bash|Edit|Write|NotebookEdit");
+    assert_eq!(GUARD.matcher, "Bash|Edit|Write|NotebookEdit|Read|Grep");
 }
 
 #[test]
@@ -243,4 +243,110 @@ fn a_file_in_the_clone_s_git_directory_is_pointed_at_the_scratchpad_not_the_tree
     assert!(!text.contains("-> write"), "{text}");
     let tree_git = format!("{}/.git", w.tree.display());
     assert!(!text.contains(&tree_git), "{text}");
+}
+
+/// 472 T23: a builder's Read, Grep or shell read of a plan file is refused naming `make plan-section` for its task.
+#[test]
+fn a_builder_s_read_of_a_plan_file_is_refused_naming_make_plan_section() {
+    let w = world("plan", &["T06"], "");
+    let plan = w.tree.join("specs/470-x/plan.md");
+    put(&plan, "# Plan\n\n### T06 (why)\n\nthe section\n");
+    let read = json!({"file_path": plan, "offset": 10, "limit": 40});
+    let said = w.ask("a1", "Read", &read, &w.tree);
+    let text = refusal(&said).expect("refused");
+    assert!(text.contains("make plan-section T=T06 F=470"), "{text}");
+    assert!(text.contains(&plan.display().to_string()), "{text}");
+    let grep = json!({"pattern": "T06", "path": plan, "output_mode": "content"});
+    assert!(refusal(&w.ask("a1", "Grep", &grep, &w.tree)).is_some());
+    assert!(refusal(&w.bash(&format!("sed -n 1,40p {}", plan.display()))).is_some());
+    // a read of another file, a Grep for file names, and the main session pass
+    let tasks = json!({"file_path": w.tree.join("specs/470-x/tasks.md")});
+    assert!(w.ask("a1", "Read", &tasks, &w.tree).is_empty());
+    let names = json!({"pattern": "T06", "path": plan});
+    assert!(w.ask("a1", "Grep", &names, &w.tree).is_empty());
+    assert!(w.ask("", "Read", &read, &w.tree).is_empty());
+    // an agent with no marker
+    assert!(w.ask("a3", "Read", &read, &w.tree).is_empty());
+}
+
+#[test]
+fn a_plan_read_escapes_with_a_reason_in_the_command_or_the_brief() {
+    let w = world("plan-escape", &["T06"], "");
+    put(&w.tree.join("specs/470-x/plan.md"), "### T06 (why)\n");
+    let plan = w.tree.join("specs/470-x/plan.md").display().to_string();
+    let why = w.bash(&format!(
+        "grep -n T06 {plan}  # PLAN_READ_OK: the section has no heading"
+    ));
+    assert!(why.is_empty(), "{why:?}");
+    let bare = w.bash(&format!("grep -n T06 {plan}  # PLAN_READ_OK"));
+    assert!(refusal(&bare).is_some_and(|t| t.contains("no reason")));
+    // the session's grant opens the Read and Grep tools
+    let g = world(
+        "plan-grant",
+        &["T06"],
+        "PLAN_READ_OK: the job audits the plan's headings\n",
+    );
+    put(&g.tree.join("specs/470-x/plan.md"), "### T06 (why)\n");
+    let read = json!({"file_path": g.tree.join("specs/470-x/plan.md")});
+    assert!(g.ask("a1", "Read", &read, &g.tree).is_empty());
+}
+
+/// The replay of 2026-12-01: 463's builders read `### Step <n>` sections plan-section cannot print, and others searched another
+/// feature's archived plan - neither is refused.
+#[test]
+fn a_plan_read_plan_section_cannot_serve_passes() {
+    let w = world("plan-unserved", &["T06"], "");
+    let own = w.tree.join("specs/470-x/plan.md");
+    put(&own, "### Step 2 - the resolver\n\nT06 builds it.\n");
+    put(&w.tree.join("specs/451-x/plan.md"), "### T06 (why)\n");
+    for file in [own, w.tree.join("specs/451-x/plan.md")] {
+        let said = w.ask("a1", "Read", &json!({ "file_path": file }), &w.tree);
+        assert!(said.is_empty(), "{file:?}");
+    }
+}
+
+#[test]
+fn at_review_tier_builder_a_read_with_a_limit_passes_before_its_section_s_edit() {
+    let w = world("plan-tier", &["T06"], "");
+    put(
+        &w.clone.join("dev/switches.json"),
+        &json!({"review-tier": {"state": "builder"}}).to_string(),
+    );
+    let plan = w.tree.join("specs/470-x/plan.md");
+    put(&plan, "# Plan\n\n### T06 (why)\n");
+    let part = json!({"file_path": plan, "offset": 1, "limit": 20});
+    assert!(w.ask("a1", "Read", &part, &w.tree).is_empty());
+    // the whole file is still refused
+    let whole = json!({"file_path": plan});
+    assert!(refusal(&w.ask("a1", "Read", &whole, &w.tree)).is_some());
+}
+
+/// A plan read `make plan-section` does not serve leaves the same command's writes judged: the read is no pass for them.
+#[test]
+fn a_plan_read_beside_a_write_outside_its_tree_is_still_confined() {
+    let w = world("plan-write", &["T06"], "");
+    put(&w.tree.join("specs/451-x/plan.md"), "### T06 (why)\n");
+    let said = w.bash(&format!(
+        "sed -n 1,5p {}/specs/451-x/plan.md; echo x > notes.txt",
+        w.tree.display()
+    ));
+    let text = refusal(&said).expect("refused");
+    assert!(text.contains(&format!("cd {}", w.tree.display())), "{text}");
+}
+
+/// A builder resolving its hand-in's conflict reads the conflicted lines of its plan file: plan-section prints no conflict (463
+/// T92 on 2026-12-01, `sed -n 1320,1340p` of 463's plan.md mid-resolution).
+#[test]
+fn a_plan_file_in_conflict_is_read_freely() {
+    let w = world("plan-conflict", &["T06"], "");
+    let plan = w.tree.join("specs/470-x/plan.md");
+    put(
+        &plan,
+        "### T06 (why)\n<<<<<<< HEAD\nours\n=======\ntheirs\n>>>>>>> 56d06270b6 (x)\n",
+    );
+    assert!(w
+        .ask("a1", "Read", &json!({ "file_path": plan }), &w.tree)
+        .is_empty());
+    let sed = format!("sed -n 1,40p {}", plan.display());
+    assert!(w.bash(&sed).is_empty());
 }
