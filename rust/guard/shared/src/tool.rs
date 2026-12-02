@@ -201,15 +201,18 @@ fn account_home() -> Option<std::path::PathBuf> {
     row.get(5).map(std::path::PathBuf::from)
 }
 
-/// [`ask_started`] for a command already made, its environment set.
+/// [`ask_started`] for a command already made, its environment set; its start retried where it failed for a passing reason
+/// ([`crate::spawn`], 462 T647: under T638's shim failing every 300th git start, 8 of 8 runs of this crate's tests went red, the
+/// fixtures' `ask(.., "git", ["init"])` among them, observed 2026-12-02).
 fn asked(mut program: Command, dir: &Path, args: &[&str], stdin: &str) -> std::io::Result<Said> {
-    let mut child = program
-        .args(args)
-        .current_dir(dir)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()?;
+    let mut child = crate::spawn::spawn(
+        program
+            .args(args)
+            .current_dir(dir)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped()),
+    )?;
     if let Some(mut pipe) = child.stdin.take() {
         let _ = pipe.write_all(stdin.as_bytes());
     }
@@ -232,15 +235,15 @@ fn asked(mut program: Command, dir: &Path, args: &[&str], stdin: &str) -> std::i
 /// 2026-11-08 on `sh -c 'exit 1'`, five runs each; T013).
 #[must_use]
 pub fn within(dir: &Path, program: &str, args: &[&str], limit: Duration) -> bool {
-    let Ok(mut child) = command(program)
-        .args(args)
-        .current_dir(dir)
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .process_group(0)
-        .spawn()
-    else {
+    let Ok(mut child) = crate::spawn::spawn(
+        command(program)
+            .args(args)
+            .current_dir(dir)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .process_group(0),
+    ) else {
         return false;
     };
     let start = Instant::now();
@@ -271,14 +274,14 @@ pub fn ask_within(dir: &Path, program: &str, args: &[&str], limit: Duration) -> 
 
 /// [`ask_within`] for a command already made, its environment set.
 fn said_within(mut program: Command, dir: &Path, args: &[&str], limit: Duration) -> Said {
-    let Ok(mut child) = program
-        .args(args)
-        .current_dir(dir)
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-    else {
+    let Ok(mut child) = crate::spawn::spawn(
+        program
+            .args(args)
+            .current_dir(dir)
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped()),
+    ) else {
         return Said {
             code: -1,
             ..Said::default()
@@ -508,12 +511,13 @@ mod tests {
         assert!(within(repo, "git", &status, limit));
         assert!(index() == before, "a status asked here rewrote the index");
         // the fixture does go stale: a status that may lock rewrites this index
-        let bare = std::process::Command::new("git")
-            .args(status)
-            .current_dir(repo)
-            .env_remove("GIT_OPTIONAL_LOCKS")
-            .output()
-            .unwrap();
+        let bare = crate::spawn::output(
+            std::process::Command::new("git")
+                .args(status)
+                .current_dir(repo)
+                .env_remove("GIT_OPTIONAL_LOCKS"),
+        )
+        .unwrap();
         assert!(bare.status.success());
         assert!(index() != before, "the fixture's index was never stale");
     }

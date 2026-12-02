@@ -16,13 +16,14 @@ fn put(path: &Path, text: &str) {
 }
 
 fn git(root: &Path, args: &[&str]) {
-    let ran = std::process::Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-        .args(args)
-        .output()
-        .unwrap();
+    let ran = crate::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(root)
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(args),
+    )
+    .unwrap();
     assert!(ran.status.success(), "{args:?}");
 }
 
@@ -36,12 +37,13 @@ fn held_by_answers_each_commit_as_is_ancestor_does_and_spec_texts_as_spec_text_d
     std::fs::create_dir_all(&clone).unwrap();
     git(&clone, &["init", "-q"]);
     let head = || {
-        let o = std::process::Command::new("git")
-            .arg("-C")
-            .arg(&clone)
-            .args(["rev-parse", "HEAD"])
-            .output()
-            .unwrap();
+        let o = crate::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&clone)
+                .args(["rev-parse", "HEAD"]),
+        )
+        .unwrap();
         String::from_utf8(o.stdout).unwrap().trim().to_owned()
     };
     let (a, b) = ("specs/1-a", "specs/2-b");
@@ -69,14 +71,15 @@ fn held_by_answers_each_commit_as_is_ancestor_does_and_spec_texts_as_spec_text_d
     assert_eq!(holding, set(&[&one, &two[..10]]));
     for c in asked {
         let is = !c.is_empty()
-            && std::process::Command::new("git")
-                .arg("-C")
-                .arg(&clone)
-                .args(["merge-base", "--is-ancestor", c, "refs/heads/develop"])
-                .output()
-                .unwrap()
-                .status
-                .success();
+            && crate::spawn::output(
+                std::process::Command::new("git")
+                    .arg("-C")
+                    .arg(&clone)
+                    .args(["merge-base", "--is-ancestor", c, "refs/heads/develop"]),
+            )
+            .unwrap()
+            .status
+            .success();
         assert_eq!(holding.contains(c), is, "{c}");
     }
     assert!(held_by(&clone, &asked, "refs/heads/nothing").is_empty());

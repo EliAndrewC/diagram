@@ -6,13 +6,14 @@
 use super::*;
 
 fn git(root: &Path, args: &[&str]) {
-    let ran = std::process::Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-        .args(args)
-        .output()
-        .unwrap();
+    let ran = crate::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(root)
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(args),
+    )
+    .unwrap();
     assert!(ran.status.success(), "{args:?}");
 }
 

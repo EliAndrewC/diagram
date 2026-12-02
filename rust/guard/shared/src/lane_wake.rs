@@ -184,13 +184,15 @@ pub fn waiting(common: &Path, lane: &[Value]) -> Vec<crate::lane_log::HandIn> {
     if all.is_empty() {
         return all;
     }
-    let refs = std::process::Command::new("git")
-        .arg("-C")
-        .arg(common)
-        .args(["for-each-ref", "--format=%(objectname)", DONE_REFS])
-        .output()
-        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
-        .unwrap_or_default();
+    // its start retried (462 T647)
+    let refs = crate::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(common)
+            .args(["for-each-ref", "--format=%(objectname)", DONE_REFS]),
+    )
+    .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+    .unwrap_or_default();
     let refs: BTreeSet<String> = refs.lines().map(str::to_owned).collect();
     waiting_unasked(&all, &refs, lane)
 }

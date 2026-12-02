@@ -436,11 +436,13 @@ pub fn stage(d: &Path) -> Result<(), String> {
 }
 
 fn git(d: &Path, args: &[&str]) -> std::io::Result<std::process::Output> {
-    std::process::Command::new("git")
-        .arg("-C")
-        .arg(d)
-        .args(args)
-        .output()
+    // its start retried (462 T647)
+    crate::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(d)
+            .args(args),
+    )
 }
 
 /// The reader's note: what is where, how to find one task, and what not to do.

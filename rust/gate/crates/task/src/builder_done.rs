@@ -88,15 +88,24 @@ const OPS: [(&str, &str); 6] = [
 
 /// `git -C dir args`: whether it succeeded, what it printed, and what it said on stderr.
 fn git(dir: &Path, args: &[&str]) -> (bool, String, String) {
-    // its start retried (462 T640); a start that still failed is no success
+    // its start retried (462 T640); a start that still failed is no success, its error said where git's stderr would be (462 T647: a
+    // commit that did not start was refused with nothing after "git commit failed")
     let done = l7r_gate_core::spawn::output(Command::new("git").arg("-C").arg(dir).args(args));
-    done.map_or((false, String::new(), String::new()), |o| {
-        (
-            o.status.success(),
-            String::from_utf8_lossy(&o.stdout).into_owned(),
-            String::from_utf8_lossy(&o.stderr).into_owned(),
-        )
-    })
+    answered(done)
+}
+
+/// [`git`]'s answer read from its run: a start that failed is no success, its error said where git's stderr would be.
+fn answered(done: std::io::Result<std::process::Output>) -> (bool, String, String) {
+    done.map_or_else(
+        |e| (false, String::new(), format!("git did not start: {e}")),
+        |o| {
+            (
+                o.status.success(),
+                String::from_utf8_lossy(&o.stdout).into_owned(),
+                String::from_utf8_lossy(&o.stderr).into_owned(),
+            )
+        },
+    )
 }
 
 /// A guard file by its path in the tree: the guard's own list, `l7r_shared::guard_files::named` (467 T23), asked of `/<rel>`.
@@ -353,8 +362,29 @@ fn commit(f: &Found, env: &Env) -> Reply {
         git(tree, &["reset", "-q"]);
         return reply(String::new(), format!("builder-done: git commit failed in {} - nothing committed, nothing left staged, the tree still held:\n{why}", tree.display()), 1);
     }
-    let sha = text(git(tree, &["rev-parse", "HEAD"]).1.as_bytes());
-    f.kept_in(&sha, None, env)
+    match made(tree, git(tree, &["rev-parse", "HEAD"])) {
+        Ok(sha) => f.kept_in(&sha, None, env),
+        Err(why) => reply(String::new(), why, 1),
+    }
+}
+
+/// The commit just made in `tree`, by its `git rev-parse HEAD` answer (`read`, `sha`, `why`); one unread - git not started, or its
+/// HEAD unreadable - undone by a soft reset, nothing left staged, and the refusal. 462 T647: an unread HEAD was kept as "" - the
+/// carried done refs deleted, an empty ref asked, a `done` line with no commit and the tree released.
+fn made(tree: &Path, (read, sha, why): (bool, String, String)) -> Result<String, String> {
+    let sha = text(sha.as_bytes());
+    if read && !sha.is_empty() {
+        return Ok(sha);
+    }
+    let (undone, _, how) = git(tree, &["reset", "-q", "--soft", "HEAD~1"]);
+    git(tree, &["reset", "-q"]);
+    let at = tree.display();
+    let why = why.trim();
+    Err(if undone {
+        format!("builder-done: the commit in {at} was made but its HEAD could not be read ({why}) - undone: nothing committed, nothing left staged, the tree still held; run this again\n")
+    } else {
+        format!("builder-done: the commit in {at} was made but its HEAD could not be read ({why}) nor the commit undone ({}) - the tree still held; run `git -C {at} reset -q --soft HEAD~1`, then this again\n", how.trim())
+    })
 }
 
 /// A BUILDER'S TREE FOUND FOR ITS END (feature 461 T07): the arguments checked and the pool tree the tasks hold found, as

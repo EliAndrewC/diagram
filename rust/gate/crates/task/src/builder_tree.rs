@@ -258,30 +258,6 @@ pub fn holds(tree: &Tree, tasks: &[String], feature: &str) -> bool {
         && (feature.is_empty() || tree.feature.is_empty() || tree.feature == feature)
 }
 
-/// The uncommitted paths of `tree` whose content is not `target`'s: what bringing it to `target` would lose.
-fn held(tree: &Path, target: &str) -> Vec<String> {
-    let (_, out) = git(
-        tree,
-        &["status", "--porcelain", "--no-renames", "-uall", "-z"],
-    );
-    String::from_utf8_lossy(&out)
-        .split('\0')
-        .filter_map(|e| e.get(3..))
-        .filter(|p| {
-            let here = text(&git(tree, &["hash-object", "--", p]).1);
-            let there = text(
-                &git(
-                    tree,
-                    &["rev-parse", "-q", "--verify", &format!("{target}:{p}")],
-                )
-                .1,
-            );
-            here != there
-        })
-        .map(str::to_owned)
-        .collect()
-}
-
 /// `tree` brought to `target`, detached, unless a path holds it (those returned); `discard` brings it over them.
 fn bring(tree: &Path, target: &str, discard: bool) -> Vec<String> {
     let lost = held(tree, target);
@@ -418,6 +394,12 @@ fn last_handout(tree: &Path, was: &str, head: &str) -> String {
     warm
 }
 
+/// Whether the pre-warm's `git diff` says nothing a build reads moved: a diff that did not start says nothing of the kind (462 T647:
+/// it read as an empty answer, and the tree's cache was written down as warm for a head it never built).
+fn moved_none(diff: &std::io::Result<std::process::Output>) -> bool {
+    diff.as_ref().is_ok_and(|o| text(&o.stdout).is_empty())
+}
+
 /// THE PRE-WARM, STARTED (451 T316): where the commits `base..head` moved a file a crate's build reads, the tree's own gate starts
 /// `rust prewarm --since <base>` in a process group of its own, its output to the tree's `prewarm.log`, and is not waited for - the
 /// handout returns at once. The line said of it; nothing here fails the handout.
@@ -427,7 +409,7 @@ fn prewarm(p: &Pool, tree: &Path, base: &str, head: &str, env: &Env) -> String {
     }
     let mut diff = vec!["diff", "--name-only", base, head, "--"];
     diff.extend(BUILT_FROM);
-    if text(&git(tree, &diff).1).is_empty() {
+    if moved_none(&crate::git_out(tree, &diff)) {
         // nothing a build reads moved between them: the cache warm for `base` is warm for `head`
         if let Ok(dir) = tree_git_dir(tree) {
             let _ = std::fs::write(dir.join(BUILT), format!("{head}\n"));
@@ -961,6 +943,7 @@ mod check;
 mod count;
 pub(crate) mod credentials;
 mod env;
+mod held;
 pub(crate) mod keep;
 mod large;
 mod layout;
@@ -982,6 +965,9 @@ use start::{cold_at, freed_landed, start_of};
 pub(crate) use env::Env;
 #[cfg(test)]
 use env::{apply_words, knobs, land_words, sampler_words};
+use held::held;
+#[cfg(test)]
+use held::{differs, held_of};
 #[cfg(test)]
 use standing::size_word;
 

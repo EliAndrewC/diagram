@@ -139,12 +139,13 @@ fn ids_of_two_widths_are_one() {
 }
 
 fn git_at(at: &Path, args: &[&str]) {
-    let out = std::process::Command::new("git")
-        .arg("-C")
-        .arg(at)
-        .args(args)
-        .output()
-        .unwrap();
+    let out = crate::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(at)
+            .args(args),
+    )
+    .unwrap();
     assert!(out.status.success(), "git {args:?}");
 }
 

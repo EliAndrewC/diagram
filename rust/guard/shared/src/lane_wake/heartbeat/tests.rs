@@ -10,13 +10,14 @@ use super::{quiet, stall, standing, Quiet, WHY};
 use crate::tempdir::TempDir;
 
 fn git(repo: &Path, args: &[&str]) -> String {
-    let out = Command::new("git")
-        .arg("-C")
-        .arg(repo)
-        .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-        .args(args)
-        .output()
-        .unwrap();
+    let out = crate::spawn::output(
+        Command::new("git")
+            .arg("-C")
+            .arg(repo)
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(args),
+    )
+    .unwrap();
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
