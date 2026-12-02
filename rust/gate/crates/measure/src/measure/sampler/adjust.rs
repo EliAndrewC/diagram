@@ -14,12 +14,17 @@
 //!   less its anon + kernel) leaves less room than a compile's measured peak, [`COMPILE_PEAK_GIB`], plus [`MEM_MARGIN_GIB`]: at
 //!   2026-11-30 12:45Z character-sheet's 8.3 GB took the 10.0 GB cap to 9.8 and memguard killed this container's l7r-guard - a
 //!   limit the disk-pressure and slot-wait readings never see. Unread (no `shared` on the row) is no reading, never short.
+//! - DOWN ONE, too, while the handout's memory reading (470 T38; the sample's `mem_use`, `l7r_shared::memuse`) has stayed past its
+//!   line - 0.6 of the cap less the lane gate's and the tier's unheld peaks - for [`MEM_LINE_DOWN_S`]: the line gates only a new
+//!   tree, and at 2026-12-02 about 09:43 laptop time running builders' compiles grew past it until memguard killed the tier runner
+//!   at 9.0 GB in use. Unread (no `mem_use`) is no reading, never past.
 //! - DOWN ONE, too, at once, while the container's process slots (463 T108; the sample's `pids`) are past
 //!   `l7r_shared::pids::DOWN_FRAC` of `pids.max`: at 2026-12-01 17:24Z they reached the 2,048 limit, five hook suites failed to
 //!   fork and the correctness tier deadlocked for 77 minutes. Unread or unlimited is no reading, never short.
 //! - UP ONE once no other container has been busy for [`QUIET_S`], the host's io full avg300 has stayed under [`HOST_UP_PCT`] for
 //!   [`HOST_UP_S`], the slot waits under [`SLOT_LINE`] for [`SLOT_UP_S`] (no tree held is no reading, never over) and the shared
-//!   cap's room over the compile's peak and margin for [`MEM_UP_S`], and the process slots under their line for [`PIDS_UP_S`].
+//!   cap's room over the compile's peak and margin for [`MEM_UP_S`], the handout's reading at or under its line for [`MEM_UP_S`]
+//!   too (470 T38), and the process slots under their line for [`PIDS_UP_S`].
 //! - BETWEEN: never past the tiers' builders setting (`make builders-set`, the ceiling, read each sample) nor under
 //!   `builder_auto::FLOOR` (two), and no step within [`STEP_GAP_S`] of the last, so a pressure average sees a step before the next.
 //! - AN UNKNOWN READING of the others (`others_unknown`) is no other container seen: the host's own pressure, which includes
@@ -77,6 +82,10 @@ pub const MEM_MARGIN_GIB: f64 = 0.5;
 /// The seconds the shared cap's room must stay over its line before a step up. GUESS (as [`SLOT_UP_S`]): long enough that a
 /// burst's fall (character-sheet 9.24 to 0.60 GB in ten seconds, 2026-11-30 12:45:41Z) is not read as room before it holds.
 pub const MEM_UP_S: u64 = 600;
+/// The seconds the handout's memory reading must stay past its line before the count steps down (470 T38). GUESS: eighteen
+/// samples, longer than one crate's compile peak (a crate's build 0.69 GiB, 461 T249, over a minute or two), so a passing peak
+/// steps nothing while builders compiling side by side for minutes do.
+pub const MEM_LINE_DOWN_S: u64 = 180;
 /// The seconds the process slots must stay at or under `l7r_shared::pids::DOWN_FRAC` of `pids.max` before a step up. GUESS (463
 /// T108, as [`MEM_UP_S`]): a check run's fan-out lasts minutes, so a lull between two is not read as room.
 pub const PIDS_UP_S: u64 = 600;
@@ -98,6 +107,8 @@ pub struct Seen {
     pub mem: Option<(f64, f64)>,
     /// The container's process slots: `(pids.current, pids.max)`; none where unread or unlimited (463 T108).
     pub pids: Option<(u64, u64)>,
+    /// The handout's memory reading: `(used, line)` bytes, from the row's `mem_use`; none where unread (470 T38).
+    pub line: Option<(u64, u64)>,
 }
 
 impl Seen {
@@ -110,6 +121,11 @@ impl Seen {
     fn mem_short(&self) -> bool {
         self.room()
             .is_some_and(|r| r < COMPILE_PEAK_GIB + MEM_MARGIN_GIB)
+    }
+
+    /// Whether the handout's reading is past its line (unread: never).
+    fn past_line(&self) -> bool {
+        self.line.is_some_and(|(used, line)| used > line)
     }
 
     /// The process slots as read, where they are.
@@ -154,6 +170,9 @@ pub fn seen(row: &Value, at: u64) -> Seen {
     let pids = row["pids"]["current"]
         .as_u64()
         .zip(row["pids"]["max"].as_u64());
+    let line = row["mem_use"]["used"]
+        .as_u64()
+        .zip(row["mem_use"]["line"].as_u64());
     Seen {
         at,
         host300,
@@ -162,6 +181,7 @@ pub fn seen(row: &Value, at: u64) -> Seen {
         slot,
         mem,
         pids,
+        line,
     }
 }
 
@@ -203,7 +223,10 @@ pub fn decide(
     });
     let mem_short = now.mem_short();
     let pids_short = now.pids_short();
-    if count > floor && (!now.busy.is_empty() || host_hot || slot_hot || mem_short || pids_short) {
+    let past_line = held(hist, now.at, MEM_LINE_DOWN_S, every, Seen::past_line);
+    if count > floor
+        && (!now.busy.is_empty() || host_hot || slot_hot || mem_short || past_line || pids_short)
+    {
         let mut why = String::new();
         for (id, io, cores) in &now.busy {
             let _ = write!(why, "{}another container ({id}) busy: io full avg60 {io:.1}% (over {OTHER_IO_FULL60_PCT}), {cores:.2} cores (over {OTHER_CPU_CORES})", if why.is_empty() { "" } else { "; " });
@@ -234,6 +257,16 @@ pub fn decide(
                 max - used
             );
         }
+        if let (true, Some((used, line))) = (past_line, now.line) {
+            let _ = write!(
+                why,
+                "{}the handout's memory reading past its line for {} min: {} of a {} GiB line (0.6 of the cap less the lane gate's and tier's unheld peaks, 470 T38)",
+                if why.is_empty() { "" } else { "; " },
+                MEM_LINE_DOWN_S / 60,
+                l7r_shared::memuse::gib(used),
+                l7r_shared::memuse::gib(line)
+            );
+        }
         if let (true, Some(s)) = (pids_short, now.slots()) {
             let _ = write!(
                 why,
@@ -254,7 +287,9 @@ pub fn decide(
     let slot_calm = held(hist, now.at, SLOT_UP_S, every, |s| {
         !s.slot.is_some_and(|r| r > SLOT_LINE)
     });
-    let mem_roomy = held(hist, now.at, MEM_UP_S, every, |s| !s.mem_short());
+    let mem_roomy = held(hist, now.at, MEM_UP_S, every, |s| {
+        !s.mem_short() && !s.past_line()
+    });
     let pids_roomy = held(hist, now.at, PIDS_UP_S, every, |s| !s.pids_short());
     let pids_now = now.slots().map_or_else(
         || "unread".to_owned(),
@@ -268,7 +303,7 @@ pub fn decide(
         .map_or_else(|| "none".to_owned(), |r| format!("{r:.1}"));
     (count < ceiling && quiet && host_calm && slot_calm && mem_roomy && pids_roomy).then(|| Step {
         to: count + 1,
-        why: format!("no other container busy for {} min, host io full avg300 under {HOST_UP_PCT}% for {} min ({:.1}% now), build-slot waits under {SLOT_LINE} min a tree-hour for {} min ({slot_now} now) and shared memory room over {:.2} GiB for {} min ({room_now} now), process slots under {} of pids.max for {} min ({pids_now} now)", QUIET_S / 60, HOST_UP_S / 60, now.host300.unwrap_or(0.0), SLOT_UP_S / 60, COMPILE_PEAK_GIB + MEM_MARGIN_GIB, MEM_UP_S / 60, pids::DOWN_FRAC, PIDS_UP_S / 60),
+        why: format!("no other container busy for {} min, host io full avg300 under {HOST_UP_PCT}% for {} min ({:.1}% now), build-slot waits under {SLOT_LINE} min a tree-hour for {} min ({slot_now} now) and shared memory room over {:.2} GiB for {} min ({room_now} now), the handout's memory reading under its line as long (470 T38), process slots under {} of pids.max for {} min ({pids_now} now)", QUIET_S / 60, HOST_UP_S / 60, now.host300.unwrap_or(0.0), SLOT_UP_S / 60, COMPILE_PEAK_GIB + MEM_MARGIN_GIB, MEM_UP_S / 60, pids::DOWN_FRAC, PIDS_UP_S / 60),
     })
 }
 

@@ -14,7 +14,17 @@
 //!
 //! The sampler's softer line - the builder count stepped down once the shared cap leaves less room than a compile's peak plus a
 //! margin (`sampler/adjust.rs`, 461 T257) - comes first in effect only where the sampler runs; this is the floor under it.
+//!
+//! THE TIER'S AND THE LANE GATE'S PEAK RESERVED (470 T38): at 2026-12-02 about 09:43 laptop time memguard killed the correctness
+//! tier's runner again (`l7r-gate lane --tier check`, 1.6 GB, at 9.0 GB in use) with five builders, the lane's gate and the tier
+//! running, though the line held: it is read at a handout, and the trees handed out while the tier and the gate sat idle grew into
+//! the room those two then took. So the line is lowered by [`RESERVE_BYTES`] for each of the clone's two runners - the lane's,
+//! whose gate runs in its session, and the correctness tier's (`l7r-gate lane --work [--tier check] <common>`, each a session of
+//! its own through `setsid`) - less the anon memory its session already holds, which the reading counts ([`reserve`]); a runner
+//! not running is reserved whole, as the next hand-in starts it. The builders' share is so the same whether the two sit idle or
+//! run at their peak.
 // GUARD_EDIT_OK: feature 470 T25 - adding an operation, the memory reading the sampler records and the handout reads
+// GUARD_EDIT_OK: feature 470 T38 - adding an operation, the tier's and the lane gate's peak reserved under the line
 
 use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::Path;
@@ -35,6 +45,10 @@ pub const FRESH_S: u64 = 60;
 const TAIL: u64 = 64 << 10;
 /// Bytes in a GiB.
 pub const GIB: f64 = 1_073_741_824.0;
+/// The peak, bytes, reserved for each of the lane's gate and the correctness tier's runner. MEASURED, roughly (470 T38's line:
+/// "about 1.6 GB each"): memguard named the tier runner at 1.6 GB when it killed it (2026-12-02 about 09:43 laptop time), the
+/// lane gate's taken as the same (UNRESEARCHED: no gate peak recorded).
+pub const RESERVE_BYTES: u64 = 1_600_000_000;
 
 /// Memory in use against a cap, in bytes, and whose it is: `shared` (the containers' slice, sampled) or `own` (this container).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -64,11 +78,94 @@ impl Use {
         self.used > self.line(frac)
     }
 
-    /// The reading as a sample's `mem_use` field.
+    /// THE HANDOUT'S LINE (470 T38): [`REFUSE_FRAC`] of the cap less `reserve` ([`reserve`]'s), bytes.
     #[must_use]
-    pub fn json(&self) -> Value {
-        serde_json::json!({"used": self.used, "max": self.max, "from": self.from, "line": self.line(REFUSE_FRAC)})
+    pub fn handout_line(&self, reserve: u64) -> u64 {
+        self.line(REFUSE_FRAC).saturating_sub(reserve)
     }
+
+    /// The reading as a sample's `mem_use` field: its `line` the handout's under `reserve`, the `reserve` beside it.
+    #[must_use]
+    pub fn json(&self, reserve: u64) -> Value {
+        serde_json::json!({"used": self.used, "max": self.max, "from": self.from, "line": self.handout_line(reserve), "reserve": reserve})
+    }
+}
+
+/// The session id of process `pid` under `proc` (`stat`'s sixth field, past the command's closing parenthesis).
+fn session(proc: &Path, pid: &str) -> Option<String> {
+    let stat = std::fs::read_to_string(proc.join(pid).join("stat")).ok()?;
+    stat.rsplit_once(')')?
+        .1
+        .split_whitespace()
+        .nth(3)
+        .map(str::to_owned)
+}
+
+/// Process `pid`'s anon memory under `proc`, bytes (`status`'s `RssAnon`, kB); none where unread.
+fn anon(proc: &Path, pid: &str) -> Option<u64> {
+    let status = std::fs::read_to_string(proc.join(pid).join("status")).ok()?;
+    status.lines().find_map(|l| {
+        l.strip_prefix("RssAnon:")?
+            .trim()
+            .strip_suffix("kB")?
+            .trim()
+            .parse::<u64>()
+            .ok()
+            .map(|kb| kb * 1024)
+    })
+}
+
+/// Which of the clone's runners process `pid` under `proc` is, where its clone is `common`: `tier` for the correctness tier's
+/// (`... lane --work --tier check <common>`), `lane` for the lane's (`... lane --work <common>`).
+fn runner_of(proc: &Path, pid: &str, common: &Path) -> Option<&'static str> {
+    let line = std::fs::read(proc.join(pid).join("cmdline")).ok()?;
+    let line = String::from_utf8_lossy(&line);
+    let argv: Vec<&str> = line.split('\0').filter(|w| !w.is_empty()).collect();
+    let same = |c: &str| {
+        let c = Path::new(c);
+        c == common
+            || c.canonicalize()
+                .ok()
+                .zip(common.canonicalize().ok())
+                .is_some_and(|(a, b)| a == b)
+    };
+    match argv.as_slice() {
+        [_, "lane", "--work", "--tier", "check", c] if same(c) => Some("tier"),
+        [_, "lane", "--work", c] if same(c) => Some("lane"),
+        _ => None,
+    }
+}
+
+/// THE RESERVE (the module's note): for each of the clone of `common`'s two runners, [`RESERVE_BYTES`] less the anon memory its
+/// session holds under `proc` (a runner not found: the whole of it), summed, bytes.
+#[must_use]
+pub fn reserve(proc: &Path, common: &Path) -> u64 {
+    let pids: Vec<String> = std::fs::read_dir(proc)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .filter(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit()))
+        .collect();
+    let runners: Vec<(&str, &String)> = pids
+        .iter()
+        .filter_map(|p| runner_of(proc, p, common).map(|r| (r, p)))
+        .collect();
+    ["lane", "tier"]
+        .iter()
+        .map(|kind| {
+            let held: u64 = runners
+                .iter()
+                .find(|(r, _)| r == kind)
+                .map_or(0, |(_, leader)| {
+                    pids.iter()
+                        .filter(|p| session(proc, p).as_deref() == Some(leader.as_str()))
+                        .filter_map(|p| anon(proc, p))
+                        .sum()
+                });
+            RESERVE_BYTES.saturating_sub(held)
+        })
+        .sum()
 }
 
 /// Bytes as GiB, two places.
@@ -149,7 +246,7 @@ pub fn reading(samples: &Path, cgroup: &Path, now: u64) -> Option<Use> {
 
 #[cfg(test)]
 mod tests {
-    use super::{fresh_row, gib, of_row, own, reading, Use};
+    use super::{fresh_row, gib, of_row, own, reading, reserve, Use, RESERVE_BYTES};
     use crate::tempdir::TempDir;
 
     fn put(path: &std::path::Path, text: &str) {
@@ -189,7 +286,18 @@ mod tests {
             (u.line(0.6), u.over(0.6), u.over(0.75)),
             (6000, true, false)
         );
-        assert_eq!(u.json()["line"], 6000);
+        assert_eq!(
+            (u.json(0)["line"].clone(), u.json(500)["line"].clone()),
+            (6000.into(), 5500.into())
+        );
+        assert_eq!(
+            (
+                u.handout_line(500),
+                u.handout_line(9000),
+                u.json(500)["reserve"].clone()
+            ),
+            (5500, 0, 500.into())
+        );
         assert_eq!(gib(3 << 29), "1.50");
     }
 
@@ -216,5 +324,64 @@ mod tests {
         assert_eq!(reading(&samples, &cg, now()).unwrap().from, "own");
         put(&samples, "not json\n");
         assert_eq!(fresh_row(&samples, now()), None);
+    }
+
+    /// A fixture process `pid` under `proc`: its argv, its session and its anon kB.
+    pub(crate) fn process(proc: &std::path::Path, pid: u32, argv: &[&str], sid: u32, anon_kb: u64) {
+        let dir = proc.join(pid.to_string());
+        put(&dir.join("cmdline"), &format!("{}\0", argv.join("\0")));
+        put(
+            &dir.join("stat"),
+            &format!("{pid} (x y) S 1 {sid} {sid} 0 -1\n"),
+        );
+        put(
+            &dir.join("status"),
+            &format!("Name:\tx\nRssAnon:\t  {anon_kb} kB\n"),
+        );
+    }
+
+    #[test]
+    fn each_runner_s_peak_is_reserved_less_what_its_session_holds() {
+        // RED FIRST (470 T38): the line read only the reading, so the room the idle tier and gate would take was handed out
+        let t = TempDir::new("memuse-reserve");
+        let proc = t.path().join("proc");
+        let common = t.path().join("clone/.git");
+        std::fs::create_dir_all(&common).unwrap();
+        let c = common.to_string_lossy().into_owned();
+        // no runner: both reserved whole
+        std::fs::create_dir_all(&proc).unwrap();
+        assert_eq!(reserve(&proc, &common), 2 * RESERVE_BYTES);
+        // the lane's runner, its session holding a gate's 1,000,000 kB beside its own 1,000 kB; another clone's tier runner and a
+        // stray process with no stat are not this clone's
+        process(&proc, 10, &["/x/l7r-gate", "lane", "--work", &c], 10, 1000);
+        process(&proc, 11, &["make", "land"], 10, 1_000_000);
+        process(
+            &proc,
+            20,
+            &[
+                "/x/l7r-gate",
+                "lane",
+                "--work",
+                "--tier",
+                "check",
+                "/other/.git",
+            ],
+            20,
+            9,
+        );
+        put(&proc.join("30/cmdline"), "cargo\0");
+        assert_eq!(
+            reserve(&proc, &common),
+            2 * RESERVE_BYTES - 1_001_000 * 1024
+        );
+        // the tier's runner past its peak: nothing reserved for it
+        process(
+            &proc,
+            21,
+            &["/x/l7r-gate", "lane", "--work", "--tier", "check", &c],
+            21,
+            2_000_000,
+        );
+        assert_eq!(reserve(&proc, &common), RESERVE_BYTES - 1_001_000 * 1024);
     }
 }

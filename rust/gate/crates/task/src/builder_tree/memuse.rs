@@ -17,6 +17,11 @@
 //! `line` (past the line) or `yield` (an ordinary handout yielding to a lane repair), with the reading that refused them as
 //! `mem_use` (the sample's own field). r129's two refusals at 6.33 and 6.05 GiB (2026-12-02 about 05:35Z) left no line anywhere,
 //! so the handouts held were read from the session's transcript.
+//!
+//! THE TIER'S AND THE LANE GATE'S PEAK RESERVED (470 T38): the line is `REFUSE_FRAC` of the cap less
+//! `l7r_shared::memuse::reserve` - each of the clone's two runners' peak (about 1.6 GB) less what its session already holds - read
+//! under `env.proc`. At 2026-12-02 about 09:43 laptop time memguard killed the tier runner at 9.0 GB in use with five builders, the
+//! lane's gate and the tier running, the 0.6 line held: trees handed out while the two sat idle took the room they then needed.
 
 use std::path::Path;
 
@@ -31,7 +36,7 @@ use crate::Reply;
 /// A wide compile's measured peak, GiB (461 T249): the room an ordinary handout leaves under the line while a lane repair waits.
 const COMPILE_GIB: f64 = 2.54;
 
-/// The refusal while the reading at `common`'s samples file and `env.cgroup` is past the line - or, for a handout of `tasks` of
+/// The refusal while the reading at `common`'s samples file and `env.cgroup` is past the line (the reserve read under `env.proc`) - or, for a handout of `tasks` of
 /// `feature` that is no owed lane repair's while one waits, within a compile of it; none otherwise. `trees` is the pool.
 pub(super) fn refusal(
     env: &Env,
@@ -42,14 +47,14 @@ pub(super) fn refusal(
 ) -> Option<Reply> {
     let samples = common.join("l7r-events/samples/mem-samples.jsonl");
     let at = memuse::reading(&samples, &env.cgroup, crate::now_secs())?;
+    let reserve = memuse::reserve(&env.proc, common);
+    let line = at.handout_line(reserve);
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
         reason = "a positive GiB figure far under 2^52 bytes"
     )]
-    let yields = at
-        .line(memuse::REFUSE_FRAC)
-        .saturating_sub((COMPILE_GIB * memuse::GIB) as u64);
+    let yields = line.saturating_sub((COMPILE_GIB * memuse::GIB) as u64);
     if at.used <= yields {
         return None;
     }
@@ -62,25 +67,26 @@ pub(super) fn refusal(
         let holder = format!("{feature} {}", tasks.join(","));
         log_in(
             common,
-            &json!({"utc": env.now, "event": "memory-refused", "detail": holder.trim(), "why": why, "builders": env.builders, "mem_use": at.json()}),
+            &json!({"utc": env.now, "event": "memory-refused", "detail": holder.trim(), "why": why, "builders": env.builders, "mem_use": at.json(reserve)}),
         );
     };
     if mine.is_none() && !owed.is_empty() {
         logged("yield");
-        return Some(yielded(&at, &owed));
+        return Some(yielded(&at, line, reserve, &owed));
     }
-    if !at.over(memuse::REFUSE_FRAC) {
+    if at.used <= line {
         return None;
     }
     logged("line");
     let lane = mine.map_or_else(String::new, |r| format!("builder-tree: this is the lane's repair {}: an ordinary handout yields to it from {} GiB in use meanwhile, so the room a running compile frees is its (470 T28)\n", r.name(), memuse::gib(yields)));
     Some(refused(format!(
-        "builder-tree: refused - no tree handed out: memory in use is {} of {} GiB (anon + kernel, {}), past {} of the cap ({} GiB); a builder's compile adds up to 2.54 GiB, and at 9.3 GB in use memguard killed the tier runner (2026-12-02 about 01:40Z, 470 T25)\nbuilder-tree: wait for a running compile to end and ask again (make sampler shows the reading each sample, `mem_use`)\n{lane}",
+        "builder-tree: refused - no tree handed out: memory in use is {} of {} GiB (anon + kernel, {}), past the line of {} of the cap less {} GiB held for the lane gate's and tier's peaks ({} GiB); a builder's compile adds up to 2.54 GiB, and at 9.0 GB in use memguard killed the tier runner (2026-12-02, 470 T25, T38)\nbuilder-tree: wait for a running compile to end and ask again (make sampler shows the reading each sample, `mem_use`)\n{lane}",
         memuse::gib(at.used),
         memuse::gib(at.max),
         whose(&at),
         memuse::REFUSE_FRAC,
-        memuse::gib(at.line(memuse::REFUSE_FRAC)),
+        memuse::gib(reserve),
+        memuse::gib(line),
     )))
 }
 
@@ -94,15 +100,16 @@ fn whose(at: &Use) -> &'static str {
 }
 
 /// An ordinary handout's refusal while the lane's `owed` repairs wait for their trees.
-fn yielded(at: &Use, owed: &[Repair]) -> Reply {
+fn yielded(at: &Use, line: u64, reserve: u64, owed: &[Repair]) -> Reply {
     let names: Vec<String> = owed.iter().map(Repair::name).collect();
     refused(format!(
-        "builder-tree: refused - no tree handed out: the lane's owed repair {} holds no tree yet, and memory in use is {} of {} GiB (anon + kernel, {}), less than a compile's {COMPILE_GIB} GiB under the line of {} of the cap ({} GiB): the next tree is the lane's (470 T28: r129 waited past the line on 2026-12-02 while five ordinary builders held the memory)\nbuilder-tree: brief the repair first (make builder-next prints its command), or ask again once it holds its tree or a running compile ends\n",
+        "builder-tree: refused - no tree handed out: the lane's owed repair {} holds no tree yet, and memory in use is {} of {} GiB (anon + kernel, {}), less than a compile's {COMPILE_GIB} GiB under the line of {} of the cap less {} GiB held for the lane gate's and tier's peaks ({} GiB): the next tree is the lane's (470 T28: r129 waited past the line on 2026-12-02 while five ordinary builders held the memory)\nbuilder-tree: brief the repair first (make builder-next prints its command), or ask again once it holds its tree or a running compile ends\n",
         names.join("; "),
         memuse::gib(at.used),
         memuse::gib(at.max),
         whose(at),
         memuse::REFUSE_FRAC,
-        memuse::gib(at.line(memuse::REFUSE_FRAC)),
+        memuse::gib(reserve),
+        memuse::gib(line),
     ))
 }

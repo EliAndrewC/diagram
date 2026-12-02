@@ -396,11 +396,12 @@ pub fn sample(env: &Env, secs: u64) -> Value {
 
 /// THE HANDOUT'S MEMORY READING put on `row` as `mem_use` (470 T25): the shared slice's anon + kernel where the row's `shared`
 /// holds it, else this container's own under `cgroup` - `l7r_shared::memuse`'s reading as `make builder-tree` takes it from this
-/// row - with its `from` and the refusal's `line`; nothing where neither reads.
-pub fn mem_use(row: &mut Value, cgroup: &Path) {
+/// row - with its `from`, the refusal's `line` and the `reserve` under it (470 T38: the lane gate's and the tier's peaks less what
+/// their sessions hold, `l7r_shared::memuse::reserve`); nothing where neither reads.
+pub fn mem_use(row: &mut Value, cgroup: &Path, reserve: u64) {
     let reading = l7r_shared::memuse::of_row(row).or_else(|| l7r_shared::memuse::own(cgroup));
     if let (Some(u), Some(fields)) = (reading, row.as_object_mut()) {
-        fields.insert("mem_use".to_owned(), u.json());
+        fields.insert("mem_use".to_owned(), u.json(reserve));
     }
 }
 
@@ -531,7 +532,11 @@ pub fn work(
         let got = host_reading(env);
         let own_mem = read(&env.cgroup.join("memory.current")).trim().parse().ok();
         others::add(&mut row, got, own_mem, at, &mut last);
-        mem_use(&mut row, &env.cgroup);
+        mem_use(
+            &mut row,
+            &env.cgroup,
+            l7r_shared::memuse::reserve(&env.proc, &env.common),
+        );
         // the step asked first: it puts the sample's build-slot reading on the row (461 T244)
         let said = adjuster.after(&env.common, &mut row, at, env.ceiling(), env.every_s);
         append(&env.samples(), &row.to_string());

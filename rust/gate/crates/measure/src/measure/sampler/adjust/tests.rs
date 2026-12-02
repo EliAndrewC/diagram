@@ -3,8 +3,8 @@
 use serde_json::{json, Value};
 
 use super::{
-    decide, seen, Adjuster, Seen, Step, COMPILE_PEAK_GIB, HOST_DOWN_S, HOST_UP_S, MEM_MARGIN_GIB,
-    MEM_UP_S, QUIET_S, SLOT_DOWN_S, SLOT_LINE, SLOT_RATE_S, SLOT_UP_S, STEP_GAP_S,
+    decide, seen, Adjuster, Seen, Step, COMPILE_PEAK_GIB, HOST_DOWN_S, HOST_UP_S, MEM_LINE_DOWN_S,
+    MEM_MARGIN_GIB, MEM_UP_S, QUIET_S, SLOT_DOWN_S, SLOT_LINE, SLOT_RATE_S, SLOT_UP_S, STEP_GAP_S,
 };
 use l7r_shared::builder_auto;
 
@@ -22,6 +22,7 @@ fn calm(at: u64) -> Seen {
         slot: Some(0.5),
         mem: Some((2.6, 10.0)),
         pids: None,
+        line: None,
     }
 }
 
@@ -133,6 +134,7 @@ fn a_row_is_read_for_its_host_and_its_busy_others() {
             slot: None,
             mem: None,
             pids: None,
+            line: None,
         }
     );
     assert_eq!(
@@ -145,6 +147,7 @@ fn a_row_is_read_for_its_host_and_its_busy_others() {
             slot: None,
             mem: None,
             pids: None,
+            line: None,
         }
     );
 }
@@ -560,3 +563,56 @@ fn a_row_s_shared_cap_is_read_in_gib_and_a_step_on_it_records_its_figures() {
 }
 
 mod pids;
+
+/// A calm sample whose handout reading is `used` GiB against a 3.02 GiB line (0.6 of 10 GiB less both runners' 1.6 GB reserved).
+fn lined(at: u64, used: f64) -> Seen {
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a test's GiB figure"
+    )]
+    let used = (used * 1_073_741_824.0) as u64;
+    Seen {
+        line: Some((used, 3_242_450_944)),
+        ..calm(at)
+    }
+}
+
+/// THE HANDOUT'S LINE HELD AGAINST RUNNING BUILDERS (470 T38): at 2026-12-02 about 09:43 laptop time memguard killed the tier
+/// runner at 9.0 GB in use with five builders running, the handout line held only for new trees.
+#[test]
+fn a_reading_past_the_handout_line_for_its_window_steps_down_one_and_holds_the_count_up() {
+    // RED FIRST: past the line for its window, no step - the shared cap's room (2.6 of 10 GiB) is wide
+    let past = hist(10_000, MEM_LINE_DOWN_S, |at| lined(at, 4.0));
+    let step = decide(&past, 4, 4, None, 10).unwrap();
+    assert_eq!(step.to, 3);
+    assert_eq!(
+        step.why,
+        "the handout's memory reading past its line for 3 min: 4.00 of a 3.02 GiB line (0.6 of the cap less the lane gate's and tier's unheld peaks, 470 T38)"
+    );
+    // a passing peak: one sample under it inside the window steps nothing
+    let mut brief = past.clone();
+    brief[2] = lined(brief[2].at, 2.0);
+    assert_eq!(decide(&brief, 4, 4, None, 10), None);
+    // a history short of the window steps nothing
+    assert_eq!(
+        decide(
+            &hist(10_000, MEM_LINE_DOWN_S - 30, |at| lined(at, 4.0)),
+            4,
+            4,
+            None,
+            10
+        ),
+        None
+    );
+    // up only once the reading has stayed under its line too
+    let calm_h = hist(10_000, HOST_UP_S, |at| lined(at, 2.0));
+    assert_eq!(decide(&calm_h, 3, 4, None, 10).unwrap().to, 4);
+    let mut once = calm_h.clone();
+    let n = once.len();
+    once[n - 3] = lined(once[n - 3].at, 4.0);
+    assert_eq!(decide(&once, 3, 4, None, 10), None);
+    // the row's mem_use read as the reading and its line
+    let row = json!({"mem_use": {"used": 5, "max": 10, "from": "own", "line": 4, "reserve": 2}});
+    assert_eq!(seen(&row, 1).line, Some((5, 4)));
+}
