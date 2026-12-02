@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 use l7r_shared::guards::event_log_hooks::{append_row_with, blocks_line, phase_row};
 use serde_json::Value;
 
-use super::retry::{failed, first_line, resume_command, wait_for, RETRIES};
+use super::retry::{failed, far_reset, first_line, resume_command, wait_for, RESET_BOUND, RETRIES};
 use super::watch::{now, projects_dir, returned_file, undelivered, Times, Watch, STALL_RESUMES};
 use super::{admit, brief_feature, git_dir, new_item, Ctx, Stop, KEY_CAP};
 use crate::{basename, brief_load, dirname, py_join, read_lossy, relpath};
@@ -219,13 +219,14 @@ fn then_briefs(script: &str, root: &str) -> Result<Vec<String>, String> {
         .collect())
 }
 
-/// One session run to its end: its attempts, each beside a watch, resumed after a stall at once and after a failure past its wait.
+/// One session run to its end: its attempts, each beside a watch, resumed after a stall at once and after a failure past its wait; with
+/// the queue's stop where a failure names a reset past [`RESET_BOUND`] (474 T03), which is resumed never.
 fn run_session(
     run: &Run,
     item: &Value,
     env: &BTreeMap<String, String>,
     runlog: &mut File,
-) -> Result<i32, String> {
+) -> Result<(i32, Option<String>), String> {
     let ctx = run.ctx;
     let (sid, log) = (field(item, "sid"), field(item, "log"));
     let first: Vec<String> = item
@@ -287,6 +288,18 @@ fn run_session(
         if !failed(rc, &text) || attempt == RETRIES {
             break;
         }
+        if let Some((away, words)) = far_reset(&text, now()) {
+            let why = format!(
+                "the usage limit {words}, about {} h away, past the {} h bound",
+                away / 3600,
+                RESET_BOUND / 3600.0
+            );
+            say(
+                runlog,
+                &format!("failed {sid} rc={rc} - {why}: not resuming it"),
+            )?;
+            return Ok((rc, Some(why)));
+        }
         let wait = wait_for(&text, attempt, now());
         #[allow(clippy::cast_possible_truncation, reason = "a quarter hour's seconds")]
         let every = run.times.retry_every as i64;
@@ -308,7 +321,7 @@ fn run_session(
         let returned = returned_file(log, &undelivered(&projects, sid))?;
         cmd = resume_command(&first, sid, returned.as_deref());
     }
-    Ok(rc)
+    Ok((rc, None))
 }
 
 /// A page session's `Phase` line (feature 451 T153; the GM 2026-11-22: "we want everything measured so we know where our time goes"):
@@ -412,10 +425,15 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
             .map_err(|e| format!("{index}: {e}"))?;
         say(&mut log, &format!("started {sid} {}", basename(brief)))?;
         let began = std::time::SystemTime::now();
-        let rc = run_session(run, &item, &env, &mut log)?;
+        let (rc, stop) = run_session(run, &item, &env, &mut log)?;
         phase_line(run, &item, began, rc);
         say(&mut log, &format!("ended {sid} rc={rc}"))?;
         ledger_rows(run, &item);
+        if let Some(why) = stop {
+            // every brief after it would fail the same way at once: the queue stops, its caller told the reset (474 T03)
+            stopped(&mut log, Stop::Refused(why), &mut queue)?;
+            continue;
+        }
         let cont = py_join(field(&item, "log"), "continue.md");
         if Path::new(&cont).is_file() {
             let next = admit(ctx, &cont)

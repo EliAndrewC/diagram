@@ -27,6 +27,7 @@ if [ -f "$STUB/stall" ]; then
   printf 'claude\0--session-id\0%s\0' "$L7R_PAGE_SESSION" > "$STUB/proc/$$/cmdline"
   sleep 30 & wait $!
 fi
+if [ -f "$STUB/fail-with" ]; then cat "$STUB/fail-with" >&2; exit 1; fi
 if [ -f "$STUB/fail-always" ]; then echo '{"is_error": true}'; exit 0; fi
 case "$*" in *continue.md*) if [ -f "$STUB/fail-once" ]; then rm "$STUB/fail-once"; echo 'limit reached' >&2; exit 1; fi;; esac
 if [ -f "$STUB/continue" ]; then mv "$STUB/continue" "$L7R_CONTINUE"; fi
@@ -283,6 +284,65 @@ fn a_session_that_fails_every_time_is_resumed_until_the_retries_run_out() {
     );
     assert_eq!(text.matches(" - waiting 0 min ").count(), 44);
     assert!(text.ends_with("ended <0> rc=0\nALL DONE\n"));
+}
+
+/// 474 T03: a usage limit whose reset is days away (the weekly limit, observed 2026-11-24 00:12: "waiting 15 min (reset in 15)", 44
+/// resumes of a session that could not run for 46 hours) stops the queue at its first failure, naming the reset, and resumes nothing.
+#[test]
+fn a_reset_past_the_bound_stops_the_queue_naming_it() {
+    let w = world("work-weekly");
+    let esc = escape_log::Env {
+        var: &unset_var,
+        cwd: PathBuf::from(&w.root),
+        command: String::new(),
+    };
+    let c = ctx(&w.root, &esc);
+    let (b, d) = (format!("{}/c.md", w.root), format!("{}/d.md", w.root));
+    put(Path::new(&b), "<!-- page-load: kind=check -->");
+    put(Path::new(&d), "<!-- page-load: kind=check -->");
+    #[allow(
+        clippy::cast_sign_loss,
+        clippy::cast_possible_truncation,
+        reason = "now, in whole seconds"
+    )]
+    let (_, mo, day, _, _, _) =
+        l7r_shared::log::civil(super::super::watch::now() as u64 + 3 * 86_400);
+    let month = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ][mo as usize - 1];
+    let reset = format!("resets {month} {day}, 10pm (America/New_York)");
+    put(
+        &w.stub.join("fail-with"),
+        &format!("You've hit your weekly limit \u{b7} {reset}\n"),
+    );
+    let queue = queue_of(&c, &[b, d]);
+    let run = Run {
+        ctx: &c,
+        environ: environ(&w, &stub_path(&w)),
+        home: w.home.clone(),
+        proc: w.stub.join("proc"),
+        times: quick(),
+    };
+    let log = Path::new(&w.root).join("run.log");
+    work(&run, queue, &log.to_string_lossy()).unwrap();
+    let text = log_of(&log);
+    let lines: Vec<&str> = text.lines().collect();
+    assert_eq!(lines.len(), 5, "{text}");
+    assert_eq!(lines[0], "started <0> c.md");
+    let (head, stop) = (
+        format!("failed <0> rc=1 - the usage limit {reset}, about "),
+        format!("STOPPED the usage limit {reset}, about "),
+    );
+    let failed_ok = lines[1].starts_with(&head)
+        && lines[1].ends_with(" h away, past the 6 h bound: not resuming it");
+    assert!(failed_ok, "{text}");
+    assert_eq!(lines[2], "ended <0> rc=1");
+    let stopped_ok = lines[3].starts_with(&stop);
+    assert!(stopped_ok, "{text}");
+    assert_eq!(lines[4], "ALL DONE");
+    // one call: the session was not resumed, and the queue's next brief never started
+    let calls = std::fs::read_to_string(w.stub.join("calls")).unwrap();
+    assert_eq!(calls.lines().count(), 1);
 }
 
 #[test]
