@@ -1,0 +1,150 @@
+//! THE LANE'S LINT HEAD START (feature 468 T73): once a batch red in lint has ended its attempt and its one fix-up is asked, the lane
+//! runs `make lint-fix` over each red crate in its own tree, one crate a call, keeps what changed as one commit on the batch as
+//! carried at its ref, names it on a `linted` line and in the `owed` line as the builder's first pick, and puts the tree back.
+
+use super::super::super::fixup::head::CAP_KNOB;
+use super::*;
+use l7r_shared::builder_queue::repairs::linted;
+
+/// The lint fix's stand-in: a line appended to the crate's tracked `a.txt`, red for the crate `lib`'s (`red`) while fixing it.
+fn lint_fix(w: &World, red: bool) {
+    let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
+    let fails = if red { "; [ \"$(CRATE)\" != lib ]" } else { "" };
+    let rule = format!("lint-fix:\n\t@printf 'linted\\n' >> $(CRATE)/a.txt{fails}\n");
+    put(&w.clone, "Makefile", &format!("{makefile}{rule}"));
+    git(&w.clone, &["commit", "-qam", "the lint fix's stand-in"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+}
+
+fn land_tree(w: &World) -> std::path::PathBuf {
+    w.dir.path().join("repo-land")
+}
+
+#[test]
+fn a_lint_red_owed_while_its_gate_ran_gets_the_lanes_lint_fix_as_a_head_start_once_the_gate_ends() {
+    let w = streaming("lane-head-early", &phase("lint"));
+    lint_fix(&w, false);
+    let one = w.hand_in("461", "T01", "lib/a.txt", "a\n");
+    let l = Lane {
+        env: &fast,
+        ..lane_of(&w)
+    };
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(
+        w.events(),
+        ["batch", "carry", "fixup", "owed", "run", "fixup", "linted", "owed"]
+    );
+    let lines = w.lane();
+    let base = lines[2]["base"].as_str().unwrap().to_owned();
+    let sha = lines[6]["commit"].as_str().unwrap().to_owned();
+    assert_eq!(
+        lines[6],
+        json!({"utc": lines[6]["utc"], "event": "linted", "repair": "r1", "batch": "lane-1", "commit": sha, "base": base,
+            "crates": ["lib"], "failed": [], "left": []})
+    );
+    // one commit on the batch as carried, at the head start's ref; the lane's tree put back at the base
+    let kept = format!("{}lane-1", linted::KEPT);
+    assert_eq!(git(&w.clone, &["rev-parse", &kept]), sha);
+    assert_eq!(git(&w.clone, &["rev-parse", &format!("{sha}^")]), base);
+    assert_eq!(
+        git(&w.clone, &["show", &format!("{sha}:lib/a.txt")]),
+        "a\nlinted"
+    );
+    let tree = land_tree(&w);
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), base);
+    assert_eq!(
+        git(&tree, &["status", "--porcelain", "--untracked-files=no"]),
+        ""
+    );
+    let attempt = lines[4]["attempt"].as_str().unwrap();
+    let log = std::fs::read_to_string(format!("{attempt}.lint-fix")).unwrap();
+    assert!(
+        log.starts_with("== make lint-fix CRATE=lib: exit 0\n"),
+        "{log}"
+    );
+    assert_eq!(
+        lines[7]["line"],
+        format!("lane: batch lane-1's fix-up (repair r1), its gate ended: the lane's clippy --fix and format of 1 crate(s) committed at {} ({kept}): its builder takes it first - git cherry-pick -n {sha} - and mends only what is still red", &sha[..10])
+    );
+    // the brief's reader offers it
+    let got = linted::of(&w.common, &lines, "r1").unwrap();
+    assert_eq!((got.commit, got.crates), (sha, vec!["lib".to_owned()]));
+    // the batch's end deletes the ref
+    let name = "refs/l7r/batch/lane-1";
+    let fix = w.dir.path().join("fix-lane-1");
+    let at = fix.to_string_lossy().into_owned();
+    git(&w.clone, &["worktree", "add", "-q", "--detach", &at, name]);
+    put(&fix, "fixed.txt", "fixed\n");
+    git(&fix, &["add", "-A"]);
+    git(&fix, &["commit", "-qm", "the fix-up"]);
+    let fixed = git(&fix, &["rev-parse", "HEAD"]);
+    git(&w.clone, &["update-ref", name, &fixed]);
+    assert_eq!(step(&l), Ok(true));
+    assert!(w
+        .lane()
+        .iter()
+        .any(|x| x["event"] == "landed" && x["landed"] == json!([one])));
+    assert!(git(&w.clone, &["for-each-ref", linted::KEPT]).is_empty());
+}
+
+/// The lane's environment with the head start's cap at 2.
+fn capped(key: &str) -> Option<String> {
+    (key == CAP_KNOB).then(|| "2".to_owned())
+}
+
+#[test]
+fn a_lint_red_at_the_attempts_end_names_the_head_start_on_its_owed_line_its_cap_and_a_failing_crate_kept(
+) {
+    // the landing writes its red lines and ends at once: the fix-up is asked at the attempt's end
+    let quick = format!("{}; exit 1; fi\n", STREAM.split("; i=0;").next().unwrap());
+    let w = world("lane-head-late");
+    let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
+    put(
+        &w.clone,
+        "Makefile",
+        &makefile.replacen("land:\n", &quick, 1),
+    );
+    git(&w.clone, &["commit", "-qam", "the quick landing"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    let reds = [
+        phase_of("lib", "lint"),
+        phase_of("z", "format"),
+        phase_of("y", "lint"),
+    ]
+    .concat();
+    std::fs::write(w.common.join("stream-red"), reds).unwrap();
+    lint_fix(&w, true);
+    w.hand_in("461", "T01", "lib/a.txt", "a\n");
+    w.hand_in("461", "T02", "z/a.txt", "z\n");
+    w.hand_in("461", "T03", "y/a.txt", "y\n");
+    let l = Lane {
+        env: &capped,
+        ..lane_of(&w)
+    };
+    assert_eq!(step(&l), Ok(true));
+    let lines = w.lane();
+    let at = lines.iter().position(|x| x["event"] == "linted").unwrap();
+    let line = &lines[at];
+    assert_eq!(line["crates"], json!(["lib", "z"]));
+    assert_eq!(line["failed"], json!(["lib"]));
+    assert_eq!(line["left"], json!(["y"]));
+    let sha = line["commit"].as_str().unwrap();
+    // a failing crate's edits are kept all the same: the next gate reads them like any other
+    assert_eq!(
+        git(&w.clone, &["show", &format!("{sha}:lib/a.txt")]),
+        "a\nlinted"
+    );
+    assert_eq!(
+        git(&w.clone, &["show", &format!("{sha}:z/a.txt")]),
+        "z\nlinted"
+    );
+    assert_eq!(git(&w.clone, &["show", &format!("{sha}:y/a.txt")]), "y");
+    let owed = lines.last().unwrap()["line"].as_str().unwrap().to_owned();
+    assert!(
+        owed.starts_with("lane: batch lane-1 red at attempt 1 only in what one pass fixes"),
+        "{owed}"
+    );
+    assert!(owed.ends_with(&format!("; the lane's clippy --fix and format of 2 crate(s) committed at {} ({}lane-1, 1 crate(s) past its cap left whole): its builder takes it first - git cherry-pick -n {sha} - and mends only what is still red", &sha[..10], linted::KEPT)), "{owed}");
+}

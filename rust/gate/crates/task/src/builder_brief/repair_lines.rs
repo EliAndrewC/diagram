@@ -140,7 +140,15 @@ fn fixup_line(r: &Repair) -> String {
     });
     // a superseded fix-up the lane folded into this one (468 T58), its parked commit the builder's head start (468 T60): until then
     // only the lane's owed line named it and the session relayed it by hand
-    let head = r.folded.iter().fold(String::new(), |mut out, f| {
+    // the lane's lint head start (468 T73), taken before any folded commit: clippy's machine fixes and the format of the red crates
+    let lint = r.linted.as_ref().map_or(String::new(), |h| {
+        format!(
+            "\nHEAD START, first: `{}` - the lane's clippy --fix and format of {}; mend only what is still red after it",
+            h.pick(),
+            h.crates.join(" ")
+        )
+    });
+    let head = r.folded.iter().fold(lint, |mut out, f| {
         let _ = write!(
             out,
             "\nHEAD START, first: `{}` - fix-up {} of batch {}, ended superseded and folded into this one; its work on the same reds",

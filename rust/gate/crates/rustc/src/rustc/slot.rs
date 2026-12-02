@@ -253,7 +253,7 @@ fn first_free(slots: &Slots, who: &str) -> Result<Option<File>, String> {
 }
 
 /// Slot `i`, taken and signed with `who` where it is free; none where it is held; an error where there are no slots to ask.
-fn lock_at(slots: &Slots, i: usize, who: &str) -> Result<Option<File>, String> {
+pub(super) fn lock_at(slots: &Slots, i: usize, who: &str) -> Result<Option<File>, String> {
     std::fs::create_dir_all(&slots.dir)
         .map_err(|e| format!("cannot make {}: {e}", slots.dir.display()))?;
     let path = slot_file(slots, i);

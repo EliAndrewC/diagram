@@ -69,6 +69,7 @@ use crate::repairs;
 
 pub(super) mod across;
 mod fold;
+pub(super) mod head;
 pub(super) mod late;
 mod stuck;
 
@@ -346,6 +347,8 @@ pub(super) fn ended(l: &Lane, id: &str) {
         let _ = l.append("owed", &json!({"batch": id, "line": words}));
     }
     let _ = git(l.common, &["update-ref", "-d", &format!("{REF}{id}")]);
+    let lint = l7r_shared::builder_queue::repairs::linted::KEPT;
+    let _ = git(l.common, &["update-ref", "-d", &format!("{lint}{id}")]);
 }
 
 impl Fix {
@@ -510,6 +513,15 @@ pub(super) fn owed(
         l.append(KIND, &line)?;
         fix.spent = true;
         fix.waiting = true;
+        // the attempt has ended, so the lane's lint head start is made now (468 T73, `head`)
+        if let Some(r) = line["repair"].as_str() {
+            let words = head::start(l, (id, r), tree, &out.lint, &out.attempt)?;
+            if let Some(words) = words.strip_prefix("; ") {
+                let said =
+                    format!("lane: batch {id}'s fix-up (repair {r}), its gate ended: {words}");
+                l.append("owed", &json!({"batch": id, "line": said}))?;
+            }
+        }
         return Ok(true);
     }
     let one = out.one_pass.clone();
@@ -547,8 +559,10 @@ pub(super) fn owed(
     else {
         return Ok(false);
     };
+    // the lane's lint head start, made before the builder is asked (468 T73, `head`)
+    let head = head::start(l, (id, &r), tree, &out.lint, &out.attempt)?;
     let line = format!(
-        "lane: batch {id} red at attempt {} only in what one pass fixes ({}) - nothing ejected, the batch open with its {} change(s) carried at {name}: ONE fix-up builder is owed (repair {r}, kind fixup), its one commit on top of that ref the batch's next attempt: {} - brief it: {brief}",
+        "lane: batch {id} red at attempt {} only in what one pass fixes ({}) - nothing ejected, the batch open with its {} change(s) carried at {name}: ONE fix-up builder is owed (repair {r}, kind fixup), its one commit on top of that ref the batch's next attempt: {} - brief it: {brief}{head}",
         out.n,
         shown(&out.units),
         todo.len(),

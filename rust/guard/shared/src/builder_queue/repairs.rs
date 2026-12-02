@@ -131,6 +131,9 @@ pub struct Repair {
     /// For a batch's fix-up (468 T60): the superseded fix-ups the lane folded into it, each with the commit its builder takes
     /// first; empty for any other.
     pub folded: Vec<folded::Folded>,
+    /// For a batch's fix-up (468 T73): the lane's lint head start, clippy's machine fixes and the format of its red crates committed
+    /// on the batch as carried, which its builder takes first; none for any other.
+    pub linted: Option<linted::Linted>,
 }
 
 /// A fix-up entry's key holding its first-pass rows whole ([`Repair::refused`], 462 T627).
@@ -417,6 +420,7 @@ fn fixup(common: &Path, e: &Value, lane: &[Value], dones: &[&Value]) -> Option<R
         at: at.to_owned(),
         refused: text(REFUSED),
         folded: folded::into(common, lane, id),
+        linted: linted::of(common, lane, id),
         ..Repair::default()
     })
 }
@@ -640,6 +644,7 @@ pub fn offer(common: &Path, held: &[Tree]) -> Offer {
 
 pub mod alone;
 pub mod folded;
+pub mod linted;
 pub mod staged;
 
 #[cfg(test)]

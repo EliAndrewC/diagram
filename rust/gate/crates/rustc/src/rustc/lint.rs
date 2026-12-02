@@ -46,6 +46,8 @@ use std::path::Path;
 
 use super::{names_itself, phase, Kept, Ran, Told, World};
 
+pub(super) mod fix;
+
 /// What every pass denies.
 pub(super) const DENY: [&str; 2] = ["-D", "warnings"];
 

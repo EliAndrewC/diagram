@@ -15,7 +15,7 @@ use super::{calls, two_crates, world_with, World};
 use crate::checks::scratch;
 use crate::rustc::runlock::{Clock, Wall};
 use crate::rustc::slot::{
-    around, around_small, take, take_every, Slots, CEILING, COUNT, DIR, MARK, STEP,
+    around, around_small, lock_at, take, take_every, Slots, CEILING, COUNT, DIR, MARK, STEP,
 };
 use crate::rustc::{cargo, cargo_in, check, stepped, Told};
 
@@ -459,19 +459,17 @@ fn a_test_run_holds_no_build_slot_while_its_binaries_run() {
 #[test]
 fn a_take_of_every_slot_waits_for_each_in_order_and_holds_them_all() {
     let dir = scratch("slot-every");
-    let slots = quick(&dir, 2);
-    // the other holder on slot 1, slot 0 free
-    let zero = take(&slots, "zero\n", &mut quiet);
-    let first = take(&slots, "one\n", &mut quiet);
-    assert!(first.hold.is_some());
-    drop(zero);
+    // the other holder on slot 1, slot 0 never opened: a slot this test binary let go can read held a moment (a fork elsewhere in it
+    // holds a copy of the file until it execs), so `take`, which signs the first free slot, put "one" on slot 0 under load and the
+    // wide taker waited at slot 0 (468 T73 r146: 4 of 20 crate runs under load red here, 1 of 20 in the test below)
+    let first = lock_at(&quick(&dir, 2), 1, "one\n").unwrap().unwrap();
     let (patient, waiting) = telling(&dir, 2);
     let (tell, told) = channel();
     std::thread::scope(|s| {
         s.spawn(|| {
             let _ = tell.send(take_every(&patient, "wide\n", &mut quiet));
         });
-        // until it has signed slot 0 (a slot just let go may read held a moment, so its first looks may be at slot 0)
+        // until it has signed slot 0 (its thread may not have started; a look at a held slot 1 tells the channel)
         while std::fs::read_to_string(dir.join("slot-0")).unwrap_or_default() != "wide\n" {
             waiting.recv_timeout(Duration::from_secs(30)).unwrap();
         }
@@ -496,10 +494,10 @@ fn a_take_of_every_slot_waits_for_each_in_order_and_holds_them_all() {
         );
         drop(every);
     });
-    // past the ceiling with one held elsewhere: it runs holding the one it took, said; no slots at all, nothing
-    let zero = take(&slots, "zero\n", &mut quiet);
-    let other = take(&slots, "other\n", &mut quiet);
-    drop(zero);
+    // past the ceiling with one held elsewhere: it runs holding the one it took, said; no slots at all, nothing (slots of their own,
+    // as the ones just let go above can read held a moment)
+    let dir = scratch("slot-every-ceiling");
+    let other = lock_at(&quick(&dir, 2), 1, "other\n").unwrap().unwrap();
     let short = Slots {
         ceiling: Duration::from_secs(1),
         ..quick(&dir, 2)
@@ -521,9 +519,8 @@ fn a_take_of_every_slot_waits_for_each_in_order_and_holds_them_all() {
 #[test]
 fn a_take_of_every_slot_says_its_wait_and_runs_with_what_it_holds_where_one_cannot_be_asked() {
     let dir = scratch("slot-every-said");
-    let zero = take(&quick(&dir, 2), "zero\n", &mut quiet);
-    let other = take(&quick(&dir, 2), "other\n", &mut quiet);
-    drop(zero);
+    // slot 1 held, slot 0 never opened (a slot just let go can read held a moment, the test above)
+    let other = lock_at(&quick(&dir, 2), 1, "other\n").unwrap().unwrap();
     // a stepped clock: a look every 30 s, a line each minute, the ceiling at 90 s
     let slots = Slots {
         ceiling: Duration::from_secs(90),

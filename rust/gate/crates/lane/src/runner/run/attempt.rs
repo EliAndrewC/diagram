@@ -104,8 +104,9 @@ pub(super) fn land(
         let one_pass = fixup::one_pass(&reds);
         let own = fixup::own(l, id, tree, &reds, &changes);
         let stray = fixup::stray(&reds, &changes);
+        let lint = fixup::head::crates(&reds);
         let units = reds.into_iter().map(|r| r.unit).collect::<Vec<_>>();
-        ((units, one_pass, own, stray), verdict, refused)
+        ((units, one_pass, own, stray, lint), verdict, refused)
     });
     let units = red.as_ref().map_or(Vec::new(), |(u, _, _)| u.0.clone());
     l.append(
@@ -126,7 +127,7 @@ pub(super) fn land(
     if let Some(line) = lock {
         return gate_lock::wait(l, id, n, tree, line, &at).map(|()| Attempt::Waited);
     }
-    let Some(((units, one_pass, own, stray), verdict, refused)) = red else {
+    let Some(((units, one_pass, own, stray, lint), verdict, refused)) = red else {
         return stopped(
             l,
             id,
@@ -148,6 +149,7 @@ pub(super) fn land(
             review: Vec::new(),
             own,
             stray,
+            lint,
         },
     )
 }
