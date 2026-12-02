@@ -143,6 +143,17 @@ fn the_kind_is_the_tree_s_last_brief_since_its_take() {
     brief("9001 T01", "build-half");
     brief("9001 T09", "measurement");
     assert_eq!(kind().as_deref(), Some("build-half"));
+    // 468 T28: the last brief's time, as its line stamps it; none where no brief line holds one
+    let briefed = || {
+        super::super::found(&words(&["T01", "9001"]), &tree, "s", "")
+            .ok()
+            .unwrap()
+            .briefed()
+    };
+    assert_eq!(briefed(), None);
+    let stamped = serde_json::json!({"utc": "2026-12-01T19:25:01Z", "event": "brief", "tree": tree, "detail": "9001 T01", "kind": "build-half"});
+    builder_tree::log_in(&common, &stamped);
+    assert_eq!(briefed().as_deref(), Some("2026-12-01T19:25:01Z"));
     // a take since: the briefs before it were another hold's
     builder_tree::log_in(
         &common,

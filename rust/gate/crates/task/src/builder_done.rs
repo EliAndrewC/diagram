@@ -489,6 +489,16 @@ impl Found {
             .next_back()
     }
 
+    /// When the tree's builder was last briefed: the last brief line's `utc` (468 T28: a batch's fix-up shows its builder each red
+    /// appended to its repair after that line).
+    #[must_use]
+    pub fn briefed(&self) -> Option<String> {
+        briefs(&self.p, &self.tree, &self.holder())
+            .iter()
+            .filter_map(|e| e["utc"].as_str().map(str::to_owned))
+            .next_back()
+    }
+
     /// Why the tree itself is not committed ([`Found::unready`] without its last ask, the tasks' done commits not yet carried): a
     /// batch's fix-up's refusals (461 T155).
     #[must_use]

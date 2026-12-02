@@ -456,3 +456,67 @@ fn a_superseded_batch_s_fix_up_the_tree_cannot_commit_is_refused_the_tree_held()
     assert_eq!(git(&tree, &["diff", "--cached", "--name-only"]), "");
     assert!(held(&root) && !holds(&root, DONE));
 }
+
+/// [`awaiting`]'s world with its fix-up owed while the gate of attempt 1 (`/a.log`) runs (468 T18): the `fixup` line marked early,
+/// and `appended` later reds of the same attempt on one `owed` wake (468 T20) - the lane's runner alive while `lock` is held.
+fn owed_early(tag: &str, appended: &[&str]) -> (TempDir, PathBuf, PathBuf, String, std::fs::File) {
+    let (dir, root, tree, base) = awaiting(tag);
+    let wake = serde_json::json!({"event": "owed", "batch": "9001-1", "repair": "r1", "appended": appended}).to_string();
+    put(
+        &root,
+        ".git/l7r-lane/lane.jsonl",
+        &format!("{{\"event\": \"batch\", \"batch\": \"9001-1\", \"changes\": [\"aaa\"]}}\n{{\"event\": \"fixup\", \"batch\": \"9001-1\", \"n\": 1, \"repair\": \"r1\", \"base\": \"{base}\", \"ref\": \"{AT}\", \"carried\": [\"aaa\"], \"early\": true, \"attempt\": \"/a.log\"}}\n{wake}\n"),
+    );
+    let lock = std::fs::File::create(root.join(".git/l7r-lane/lane.lock")).unwrap();
+    assert!(l7r_shared::tool::flock(&lock, "-x"));
+    (dir, root, tree, base, lock)
+}
+
+/// The lane's line `line` appended to the world of `root`.
+fn lane_line(root: &Path, line: &str) {
+    let file = root.join(".git/l7r-lane/lane.jsonl");
+    let text = std::fs::read_to_string(&file).unwrap();
+    std::fs::write(&file, format!("{text}{line}\n")).unwrap();
+}
+
+#[test]
+fn a_fix_up_owed_while_its_gate_runs_is_handed_in_only_once_that_gate_ends_and_each_red_appended_was_shown(
+) {
+    // 468 T28 (lane-71's review finding f111): the reds T20 appends to the repair after the builder handed in reached no builder,
+    // and the next attempt read them with the fix-up spent - placed ejects, unplaced halves
+    let (_dir, root, tree, base, lock) = owed_early("fixup-early-runs", &["rust/y lint"]);
+    put(&tree, REACH, "fn reach() {}\n");
+    let running = handed(&tree, "origin", &clear);
+    refused(&root, &tree, &base, &running, 2, "its gate still runs");
+    has(&running.stderr, "rust/x lint, rust/y lint");
+    // the gate ends: its `ended` line, but a cover red was appended at its last reading - shown, and nothing handed in
+    lane_line(
+        &root,
+        r#"{"event": "owed", "batch": "9001-1", "repair": "r1", "appended": ["rust/x/src/a.rs cover-run"]}"#,
+    );
+    lane_line(
+        &root,
+        &format!(
+            r#"{{"event": "fixup", "batch": "9001-1", "n": 1, "repair": "r1", "base": "{base}", "ref": "{AT}", "carried": ["aaa"], "attempt": "/a.log", "ended": true}}"#
+        ),
+    );
+    let late = handed(&tree, "origin", &clear);
+    refused(&root, &tree, &base, &late, 2, "rust/x/src/a.rs cover-run");
+    assert!(!late.stderr.contains("rust/y lint"), "{}", late.stderr);
+    // every red shown: handed in
+    let said = handed(&tree, "origin", &clear);
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    assert_eq!(git(&root, &["rev-parse", &format!("{AT}^")]), base);
+    drop(lock);
+}
+
+#[test]
+fn a_fix_up_owed_early_is_handed_in_where_no_runner_lives_to_append_to_it() {
+    // a runner gone mid-gate appends nothing more: no wait for a gate no line will end, the reds appended still shown first
+    let (_dir, root, tree, base, lock) = owed_early("fixup-early-dead", &[]);
+    drop(lock);
+    put(&tree, REACH, "fn reach() {}\n");
+    let said = handed(&tree, "origin", &clear);
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    assert_eq!(git(&root, &["rev-parse", &format!("{AT}^")]), base);
+}

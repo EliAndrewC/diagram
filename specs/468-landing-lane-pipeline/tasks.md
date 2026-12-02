@@ -60,3 +60,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T47 T44's rest, part 2: where the prefix through a [blocking] hand-in is red for an earlier change's own red, the bisection's shorter prefixes still lack the fix (rust/gate/crates/lane/src/snapshot/red.rs bisect, prefix): apply the blocking commit uncommitted to each prefix lacking it (as apply_revert does for a span) and move develop to none of them; tested by a chain X(red alone), B(blocking, cures develop's red), Y
       research: rendering
+- [ ] T45 the later reds of an early fix-up (468 T20, fixup::append in rust/gate/crates/lane/src/runner/run/fixup.rs and stream.rs later) write one owed wake per reading that added a unit, so a lint red in many crates wakes the session once a crate: lane-72 wrote 19 appended wakes in 6 min (19:24:42Z-19:30:30Z) and lane-73 32 in 12 min (21:28:40Z-21:40:10Z), 2026-12-01, .git/l7r-lane/lane.jsonl; coalesce them (one wake per window, or the next only once the last is read)
+      research: rendering

@@ -44,6 +44,8 @@ use l7r_shared::builder_queue::repairs;
 use super::super::unfinished::{git, git_dir};
 use super::{io, lined, must, said, stepped, Asked, FirstPass, Hand};
 
+mod later;
+
 /// The file of the tree's own git directory the commit's message is written to.
 const MESSAGE: &str = "l7r-fixup-message";
 
@@ -83,7 +85,14 @@ pub(super) fn handed(f: &Found, first: FirstPass) -> Result<Reply, String> {
         if head != r.base {
             return Ok(Err(said(format!("hand-in: refused - nothing done: a fix-up is ONE commit on the batch as carried ({} at {}), made by this command, and {at}'s HEAD is {} - a commit made by hand stands there. Put its work back uncommitted on the base (git -C {at} reset -q --soft {}), then run it again: {again}\n", r.at, Hand::short(&r.base), Hand::short(&head), r.base), 2)));
         }
-        Ok(f.unfit().map_or(Ok(r), |why| Err(said(why, 2))))
+        if let Some(why) = f.unfit() {
+            return Ok(Err(said(why, 2)));
+        }
+        // a fix-up owed while its gate runs takes every red of that gate first (468 T28, [`later`])
+        let briefed = f.briefed();
+        Ok(later::held(f.common(), &git_dir(tree)?, &r, briefed.as_deref())?.map_or(Ok(r), |why| {
+            Err(said(format!("hand-in: refused - nothing done, the work left in {at} uncommitted: {why}: {again}\n"), 2))
+        }))
     })?;
     let r = match ready {
         Ok(r) => r,
