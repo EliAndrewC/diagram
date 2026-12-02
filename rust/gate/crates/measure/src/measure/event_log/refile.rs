@@ -20,6 +20,12 @@
 //!   method: `make events-refile DRY=1`, its lines left joined to their meta files and `task-starts.jsonl`). A line nothing places is
 //!   left and counted.
 //!
+//! `--by-builder` (471 T01, `refile/by_builder.rs`; `make events-refile BY_BUILDER=1`): the within-log rule ALONE, no line moved between
+//! logs - an agent's line booked to its log's mark whose own description names no task re-booked in place to the task its builder's
+//! reading names, as 451 T161's writer books it now. WHY alone: on 2026-12-01 the rules above, run DRY over this clone's 49 logs, would
+//! move 7,018 lines, 5,977 of them by the fallback (467 -> 461 alone 2,577) - lines the writer since 451 T161 and T529 filed by their
+//! own words, which feature.json's guess would misfile (filed as 471 T16) - while the within-log rule re-books 3,412 lines of 449's.
+//!
 //! Idempotent: a moved line is filed where both rules leave it, and a line already in its target is not appended twice. The target is
 //! appended to (`O_APPEND`, as the hooks write - both readers sort by `t`, and `reversal` reads a log as a set); the source is rewritten
 //! through a temporary file, any line a live hook appended meanwhile carried over before the rename.
@@ -46,7 +52,7 @@ use super::reply;
 use crate::measure::events::ts;
 use crate::Reply;
 
-const USAGE: &str = "usage: l7r-gate measure event-log refile --root <tree> [--dir <events dir>] [--from <events dir>] [--projects <dir>] [--retask <session id>]... [--dry-run]\n";
+const USAGE: &str = "usage: l7r-gate measure event-log refile --root <tree> [--dir <events dir>] [--from <events dir>] [--projects <dir>] [--retask <session id>]... [--by-builder] [--dry-run]\n";
 /// The commands whose `T=` a line carries as its own (`event_log_hooks::tool_fields`).
 const CARRYING: [&str; 4] = ["tick", "task-start", "decide", "land"];
 /// A task start's own lines come before its row (the `PreToolUse`) or within its call: a start this soon after the line still counts.
@@ -68,6 +74,8 @@ struct Given {
     dry: bool,
     /// page-session ids whose lines are re-booked to their brief's task (451 T168)
     retask: Vec<String>,
+    /// the within-log rule alone, no line moved between logs (471 T01, [`by_builder`])
+    by_builder: bool,
 }
 
 fn given(args: &[String], env: &Reader) -> Option<Given> {
@@ -77,6 +85,7 @@ fn given(args: &[String], env: &Reader) -> Option<Given> {
     let mut projects = None;
     let mut dry = false;
     let mut retask = Vec::new();
+    let mut by_builder = false;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -86,6 +95,7 @@ fn given(args: &[String], env: &Reader) -> Option<Given> {
             "--projects" => projects = Some(PathBuf::from(it.next()?)),
             "--retask" => retask.push(it.next()?.clone()),
             "--dry-run" => dry = true,
+            "--by-builder" => by_builder = true,
             _ => return None,
         }
     }
@@ -105,6 +115,7 @@ fn given(args: &[String], env: &Reader) -> Option<Given> {
         projects,
         dry,
         retask,
+        by_builder,
     })
 }
 
@@ -118,6 +129,8 @@ struct Facts {
     starts: Vec<Start>,
     /// a session's briefs: by agent id and by the dispatch's tool-use id
     briefs: HashMap<String, HashMap<String, String>>,
+    /// a session's `subagents` directory, where any (471 T01's within-log rule, [`by_builder`])
+    subagents: HashMap<String, Option<PathBuf>>,
     task_box: Regex,
     task_named: Regex,
 }
@@ -135,6 +148,7 @@ impl Facts {
             ids: HashMap::new(),
             starts: writer::every_start(root),
             briefs: HashMap::new(),
+            subagents: HashMap::new(),
             task_box: re(r"^- \[[ xX]\] (T\d+[a-z]?)\b"),
             task_named: re(r"\b(T\d+[a-z]?)\b"),
         }
@@ -333,6 +347,8 @@ struct Tally {
     read: usize,
     /// by source and target: the lines moved by brief, by task id, by the fallback
     moved: BTreeMap<(String, String), [usize; 3]>,
+    /// by log: the lines re-booked within it to their builder's task (471 T01, [`by_builder`])
+    retasked: BTreeMap<String, usize>,
     left: usize,
 }
 
@@ -351,13 +367,26 @@ fn refile_log(
     for raw in body.split_inclusive('\n') {
         let line = raw.trim_end_matches('\n');
         tally.read += 1;
-        if let Some((to, rule, written)) = verdict(facts, feature, line) {
+        let placed = if g.by_builder {
+            None
+        } else {
+            verdict(facts, feature, line)
+        };
+        if let Some((to, rule, written)) = placed {
             let c = tally
                 .moved
                 .entry((feature.to_owned(), to.clone()))
                 .or_default();
             c[rule as usize] += 1;
             out.entry(to).or_default().push(written);
+        } else if let Some(written) = g
+            .by_builder
+            .then(|| by_builder::retask(facts, feature, line))
+            .flatten()
+        {
+            *tally.retasked.entry(feature.to_owned()).or_default() += 1;
+            kept.push_str(&written);
+            kept.push('\n');
         } else {
             let task = serde_json::from_str::<Value>(line)
                 .ok()
@@ -369,7 +398,7 @@ fn refile_log(
             kept.push_str(raw);
         }
     }
-    if g.dry || out.is_empty() {
+    if g.dry || (out.is_empty() && !tally.retasked.contains_key(feature)) {
         return Ok(());
     }
     for (to, lines) in &out {
@@ -456,6 +485,12 @@ pub fn cli_in(args: &[String], env: &Reader) -> Reply {
             brief + id + fallback
         );
     }
+    for (log, n) in &tally.retasked {
+        let _ = writeln!(
+            out,
+            "refile: {log}: {n} lines re-tasked within the log to their builder's task (471 T01)"
+        );
+    }
     let _ = writeln!(
         out,
         "refile: {all} lines moved{}",
@@ -473,6 +508,7 @@ pub fn cli_in(args: &[String], env: &Reader) -> Reply {
     reply(out, String::new(), 0)
 }
 
+mod by_builder;
 mod retask;
 #[cfg(test)]
 mod tests;

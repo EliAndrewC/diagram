@@ -44,3 +44,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T15 (462 T642) make task-time books a usage soft-cap stop as its own category: the soft cap stopped every dispatch 2026-12-01 ~12:22Z to ~13:12Z (the GM raised it to 80%), and the hand-ins and the owed lane-66 fix-up check that waited across it count today as ordinary blocking. The cap hook's stop and the cap's raise are recorded as events, and the window between them is booked 'waiting on the soft cap', apart like 'Waiting on the GM'
       research: rendering
+- [ ] T16 the plain make events-refile (no BY_BUILDER) would misfile current lines: run DRY on 2026-12-01 over the clone's 49 logs it moves 7,018 lines, 5,977 by the fallback (467 -> 461 2,577, 468 -> 461 1,556, 462 -> 451 617), lines the writer since 451 T161 and T529 filed by their own words; rust/gate/crates/measure/src/measure/event_log/refile.rs's fallback and task-id rules should take only lines written before 451 T26/T56 (a time bound) or refuse a wet run that moves lines newer than them
+      research: rendering
