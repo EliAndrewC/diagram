@@ -1,0 +1,3 @@
+DAY 2026-12-01 builders 249; reading builder-brief.md: 247; calls 321
+line-matched bytes of builder-brief.md: sum 2,616,860, mean 10,509, median 2,004, max 57,609; whole outputs of those calls 3,165,149
+file size now 29736
