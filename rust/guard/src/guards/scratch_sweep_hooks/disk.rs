@@ -267,7 +267,7 @@ pub(super) fn landed(c: &Config, args: &[String], now: SystemTime) -> Reply {
             c,
             feature,
             Path::new(starts),
-            &ours,
+            (&ours, &numbers),
         ))
         .filter(sweep::remove)
         .collect();

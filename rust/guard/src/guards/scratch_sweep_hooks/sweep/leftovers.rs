@@ -143,23 +143,43 @@ pub(super) fn landed(git: &Path, numbers: &[u64]) -> Vec<(PathBuf, &'static str)
     out
 }
 
+/// The feature and task number an entry named by `make builder-brief`'s prefix gives (473 T05): `<F>-t<N>` then anything but a digit
+/// (`473-t05-red.log` is 473's T5, `473-t050` its T50); none for a bare `t<N>` entry or a name with no number after `-t`.
+fn feature_named(name: &str) -> Option<(&str, u64)> {
+    let (feature, rest) = name.split_once('-')?;
+    if feature.is_empty() || !feature.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    number(rest, 't').map(|n| (feature, n))
+}
+
 /// THE LANDING SESSION'S SCRATCHPAD (451 T517): the landed tasks' own scratch worlds in it - an entry named for the task's number,
 /// `t<N>` then anything but a digit (`t373/`, `t386-bench/`, `t517-sizes.txt`; `t51` is never `t515`'s), a file or a directory,
 /// holding no registered worktree's tree. The session is the one landing (`CLAUDE_CODE_SESSION_ID`, the sweep's `keep`), found under
 /// whichever slug of the root holds it: builders write into their coordinator's scratchpad (451 T271), and its slug is the tree the
 /// session started in, not the clone it lands from. No session, none: another session's scratchpad is judged by the age rule alone.
-pub(super) fn scratchpad(c: &Config, numbers: &[u64]) -> Vec<(PathBuf, &'static str)> {
+/// A bare `t<N>` entry is taken for a number of `bare` (the landed numbers no other feature holds, [`open_elsewhere`]); one naming
+/// its feature, `<F>-t<N>` (473 T05: `make builder-brief`'s prefix since), for a number of `named` when `<F>` is `feature`'s id,
+/// whatever another feature holds - its name says whose it is.
+pub(super) fn scratchpad(
+    c: &Config,
+    feature: &str,
+    bare: &[u64],
+    named: &[u64],
+) -> Vec<(PathBuf, &'static str)> {
     if c.keep.is_empty() {
         return Vec::new();
     }
+    let id = feature.split('-').next().unwrap_or_default();
+    let ours = |name: &str| match feature_named(name) {
+        Some((f, n)) => f == id && named.contains(&n),
+        None => number(name, 't').is_some_and(|n| bare.contains(&n)),
+    };
     let trees: Vec<PathBuf> = super::worktrees(c).into_iter().map(|w| w.tree).collect();
     children(&c.root)
         .into_iter()
         .flat_map(|(slug, _, _)| children(&slug.join(&c.keep).join("scratchpad")))
-        .filter(|(p, name, _)| {
-            number(name, 't').is_some_and(|n| numbers.contains(&n))
-                && !trees.iter().any(|t| t.starts_with(p))
-        })
+        .filter(|(p, name, _)| ours(name) && !trees.iter().any(|t| t.starts_with(p)))
         .map(|(p, _, _)| {
             (
                 p,
@@ -177,8 +197,8 @@ fn open_box(line: &str) -> Option<u64> {
 }
 
 /// The numbers of `numbers` another feature than `feature` still holds (451 T517, 462 T550). A live scratchpad has no age rule to
-/// fall back on, as `/tmp`'s has (`tmp::landed`'s day), and a scratch entry names its task's number but never its feature (`t<N>-`,
-/// 451 T271), so a number is held while ANOTHER feature has an open box of it in its `tasks.md` or `tasks-done.md`, started or not.
+/// fall back on, as `/tmp`'s has (`tmp::landed`'s day), and a bare scratch entry names its task's number but never its feature
+/// (`t<N>-`, 451 T271; a builder's names both since 473 T05, and [`scratchpad`] takes those without this rule), so a number is held while ANOTHER feature has an open box of it in its `tasks.md` or `tasks-done.md`, started or not.
 /// They are read in the clone's `specs/`, beside the git directory holding `starts`: the clone that lands, never the `/diagram`
 /// mirror, which lags (462 T533's one-off take read the mirror and took 144 entries of 461's open T50-T69). A ticked box holds
 /// nothing: its own landing took its scratch. So 451's `Withdrawn: moved to 462` lines hold nothing, and the moved task's open box

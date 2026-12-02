@@ -463,6 +463,15 @@ fn a_landing_takes_its_tasks_scratch_worlds_in_the_landing_session_s_scratchpad(
         "t163-open/x",
         "t158-held.log",
         "m14/A/x",
+        // 473 T05: an entry that names its feature too (`make builder-brief`'s `451-t160-`) is the landing's whatever another
+        // feature holds of its number; another feature's, or another number's, stays
+        "451-t160-named.log",
+        "451-t163/x",
+        "451-t158-b.txt",
+        "417-t163-theirs.log",
+        "4510-t158.log",
+        "451-t1580.log",
+        "451-x158.log",
     ] {
         put(&base, &pad.join(f), 0);
     }
@@ -503,7 +512,14 @@ fn a_landing_takes_its_tasks_scratch_worlds_in_the_landing_session_s_scratchpad(
     );
     assert_eq!(out.code, 0);
     assert!(out.stdout.contains("a session's scratchpad"));
-    for gone in ["t158", "t158-sizes.txt", "t158r.log"] {
+    for gone in [
+        "t158",
+        "t158-sizes.txt",
+        "t158r.log",
+        "451-t160-named.log",
+        "451-t163",
+        "451-t158-b.txt",
+    ] {
         assert!(!pad.join(gone).exists(), "{gone} taken");
     }
     for kept in [
@@ -513,6 +529,10 @@ fn a_landing_takes_its_tasks_scratch_worlds_in_the_landing_session_s_scratchpad(
         "t163-open",
         "t158-held.log",
         "m14",
+        "417-t163-theirs.log",
+        "4510-t158.log",
+        "451-t1580.log",
+        "451-x158.log",
     ] {
         assert!(pad.join(kept).exists(), "{kept} kept");
     }

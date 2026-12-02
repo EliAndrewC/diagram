@@ -530,8 +530,15 @@ fn block(
     handoff: &Path,
     (fixing, tools): (Option<&Repair>, &str),
 ) -> String {
-    // a bundle's scratch files carry its first task's prefix
+    // a bundle's scratch files carry its first task's prefix, and the feature's (473 T05, 470 T24: `t01-` alone put 471 T01's and
+    // 473 T01's builders, briefed side by side on 2026-12-02, into one t01-*.log, and left the landing's scratchpad sweep unable to
+    // tell whose a `t<N>-` entry was) - a repair's task names its feature already (`464:T169` -> `464-t169-`)
     let first = a.task.split(',').next().unwrap_or(a.task);
+    let scratch = if first.contains(':') {
+        first.to_owned()
+    } else {
+        format!("{key}-{first}")
+    };
     let marker = Marker {
         feature: key.to_owned(),
         task: a.task.to_owned(),
@@ -613,7 +620,7 @@ fn block(
         ),
     };
     let mut out = format!(
-        "{}\nBlocks: {}\nTree (held for {}): {} - `cd` into it in every command, work ONLY there, make or remove no worktree.{}\nRead scripts/container/builder-brief.md first: this block's rules. Prefix scratch files `{}-`.\n{}",
+        "{}\nBlocks: {}\nTree (held for {}): {} - `cd` into it in every command, work ONLY there, make or remove no worktree.{}\nRead scripts/container/builder-brief.md first: the block's why. Prefix scratch files `{}-`.\n{}",
         marker.line(),
         if a.blocks.is_empty() { "none" } else { a.blocks },
         a.task,
@@ -624,7 +631,7 @@ fn block(
         } else {
             format!(" `export SPECIFY_FEATURE={name} SPECIFY_FEATURE_DIRECTORY=specs/{name}`")
         },
-        first.to_lowercase().replace(':', "-"),
+        scratch.to_lowercase().replace(':', "-"),
         // a fix-up writes no plan section, nor does a `why` `main` repair: none to read
         if a.kind == repairs::FIXUP || key == MAIN_KEY { String::new() } else { plan_read(a.task) }
     );

@@ -224,8 +224,9 @@ builder's own task. A command takes the same clue as `L7R_BLOCKS=<feature>:T<n>`
 
 A builder FILES what it finds and leaves, itself, from its tree (451 T289): `make task-add F=<feature> TITLE="<title, its paths and
 figures>"` prints its id; it writes `Not fixed here: <why>. Filed as T<n>; lands before T<m>.` in its plan section's item and lists
-it in the report's CANDIDATES as `filed: T<n>`. Scratch files carry the task id's prefix (`t<n>-`): builders share one scratchpad
-(451 T271).
+it in the report's CANDIDATES as `filed: T<n>`. Scratch files carry the feature's and task's prefix (`<feature>-t<n>-`): builders share one scratchpad
+(451 T271), two features' same-numbered tasks run side by side, and a landing's sweep takes an entry so named for its own feature
+alone (473 T05, 470 T24).
 
 ## Re-scoping a builder in flight (for the coordinating session)
 

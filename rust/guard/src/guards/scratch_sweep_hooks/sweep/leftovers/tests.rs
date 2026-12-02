@@ -6,8 +6,8 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use super::{
-    credentials_kept, dead_stores, git_dirs, landed, number, open_elsewhere, scratchpad, snapshots,
-    CREDENTIALS,
+    credentials_kept, dead_stores, feature_named, git_dirs, landed, number, open_elsewhere,
+    scratchpad, snapshots, CREDENTIALS,
 };
 use crate::guards::scratch_sweep_hooks::Config;
 use crate::shared::tempdir::TempDir;
@@ -165,13 +165,53 @@ fn a_landing_takes_its_tasks_scratch_worlds_in_its_own_session_s_scratchpad_by_w
     std::fs::create_dir_all(tree.parent().unwrap()).unwrap();
     crate::guards::scratch_sweep_hooks::sweep::fixture::worktree(&c.clones, &tree);
     assert_eq!(
-        names(&scratchpad(&c, &[51]), &pad),
+        names(&scratchpad(&c, "9", &[51], &[]), &pad),
         ["t51", "t51-a.txt", "t51x.log"]
     );
-    assert_eq!(names(&scratchpad(&c, &[515]), &pad), ["t515-b"]);
-    assert!(scratchpad(&c, &[]).is_empty());
+    assert_eq!(names(&scratchpad(&c, "9", &[515], &[]), &pad), ["t515-b"]);
+    assert!(scratchpad(&c, "9", &[], &[]).is_empty());
     c.keep = String::new();
-    assert!(scratchpad(&c, &[51]).is_empty());
+    assert!(scratchpad(&c, "9", &[51], &[]).is_empty());
+}
+
+#[test]
+fn an_entry_naming_its_feature_is_taken_by_that_feature_s_landing_alone() {
+    let (base, mut c) = world();
+    let top = &*base;
+    c.root = base.join("root");
+    c.keep = "sess".to_owned();
+    let pad = c.root.join("-diagram/sess/scratchpad");
+    for f in [
+        "473-t05-a.log",
+        "473-t05/x",
+        "473-t5.txt",
+        "473-t050.log",
+        "471-t05-b.log",
+        "4730-t05.log",
+        "473-05.log",
+        "473-t.log",
+        "t05-bare.log",
+    ] {
+        put(top, &pad.join(f), 0);
+    }
+    // the number held from bare entries (another feature's open box) is still the named entries' to take
+    assert_eq!(
+        names(&scratchpad(&c, "473-disk-scratch-hygiene", &[], &[5]), &pad),
+        ["473-t05", "473-t05-a.log", "473-t5.txt"]
+    );
+    assert_eq!(
+        names(&scratchpad(&c, "473", &[5], &[5]), &pad),
+        ["473-t05", "473-t05-a.log", "473-t5.txt", "t05-bare.log"]
+    );
+    assert_eq!(
+        names(&scratchpad(&c, "471", &[], &[5]), &pad),
+        ["471-t05-b.log"]
+    );
+    assert!(scratchpad(&c, "473", &[], &[]).is_empty());
+    assert_eq!(feature_named("473-t05-a.log"), Some(("473", 5)));
+    assert_eq!(feature_named("473-t"), None);
+    assert_eq!(feature_named("t05"), None);
+    assert_eq!(feature_named("-t05"), None);
 }
 
 #[test]

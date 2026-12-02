@@ -151,14 +151,15 @@ pub(crate) fn landed_leftovers(c: &Config, git: &Path, numbers: &[u64]) -> Vec<I
     items(leftovers::landed(git, numbers), &live)
 }
 
-/// The landed tasks' scratch worlds in the landing session's scratchpad (451 T517, `leftovers::scratchpad`), but a number another
-/// feature holds open, started or not (`leftovers::open_elsewhere`, 462 T550), held by no live process; none where `/proc` cannot be
-/// read.
+/// The landed tasks' scratch worlds in the landing session's scratchpad (451 T517, `leftovers::scratchpad`): a bare `t<N>` entry but
+/// for a number of `numbers` another feature holds open, started or not (`leftovers::open_elsewhere`, 462 T550); an entry naming
+/// this feature (`<F>-t<N>`, 473 T05) for every number of `landed`, the shared ones too. Held by no live process; none where `/proc`
+/// cannot be read.
 pub(crate) fn landed_scratchpad(
     c: &Config,
     feature: &str,
     starts: &Path,
-    numbers: &[u64],
+    (numbers, landed): (&[u64], &[u64]),
 ) -> Vec<Item> {
     let Some(live) = live_paths(&c.proc) else {
         return Vec::new();
@@ -169,7 +170,7 @@ pub(crate) fn landed_scratchpad(
         .copied()
         .filter(|n| !held.contains(n))
         .collect();
-    items(leftovers::scratchpad(c, &ours), &live)
+    items(leftovers::scratchpad(c, feature, &ours, landed), &live)
 }
 
 /// THE CACHE'S SIZE BUDGET (451 T158): past `L7R_CACHE_BUDGET_GB` in all, the cache's share takes every dead tree's build directory

@@ -161,6 +161,8 @@ fn real_length(out: &str, dir: &Path) -> usize {
     )
     .replace(&*dir.to_string_lossy(), "/diagram/.clones")
     .replace("9001-x", "462-efficiency-backlog")
+    // the scratch prefix names the feature too (473 T05): a real one's id is three digits to the fixture's four
+    .replace("9001-t01-", "462-t600-")
     .replace("T01", "T600")
     .replace("t01-", "t600-")
     .chars()
@@ -223,7 +225,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     for words in [
         "\nBlocks: none\n".to_owned(),
         format!("Tree (held for T01): {t} - `cd` into it in every command, work ONLY there, make or remove no worktree. `export SPECIFY_FEATURE=9001-x SPECIFY_FEATURE_DIRECTORY=specs/9001-x`\n"),
-        "Read scripts/container/builder-brief.md first: this block's rules. Prefix scratch files `t01-`.\n".to_owned(),
+        "Read scripts/container/builder-brief.md first: the block's why. Prefix scratch files `9001-t01-`.\n".to_owned(),
         // 451 T502: the block names the plan read (T501), so a builder takes it without opening the rules file
         "Read plan sections by `make plan-section T=T01` only, never grep, sed or Read plan.md or plan-done.md.\n".to_owned(),
         "STOP POINT (fix): the work as SHAPE says - red-first for a bug or behavior, the old code's failing counts reported - then the plan section, `make decide`, the plan review (`make plan-delta F=9001`) and `make claims-triage`; you dispatch no claims-triage or impl-drift agent.\n".to_owned(),
@@ -348,7 +350,8 @@ fn a_bundle_is_briefed_as_one_builder_on_the_tree_held_for_it() {
     let handoff = root.join(".git/l7r-handoffs/T01-T09-build.md");
     for words in [
         "Tree (held for T01,T09): ".to_owned(),
-        "Prefix scratch files `t01-`.\n".to_owned(),
+        // 473 T05, 470 T24: the feature too, so 471 T01's and 473 T01's builders never share a file
+        "Prefix scratch files `9001-t01-`.\n".to_owned(),
         format!("END by about 200k at a handoff, {}:", handoff.display()),
     ] {
         assert!(both.stdout.contains(&words), "{words}\n{}", both.stdout);
