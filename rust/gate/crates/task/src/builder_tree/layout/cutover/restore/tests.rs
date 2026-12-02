@@ -90,6 +90,7 @@ fn a_restore_after_a_hand_in_landed_post_cutover_carries_its_refs_and_rows_back(
 
     let r = restore(&clone, &e);
     assert_eq!(r.code, 0, "{}{}", r.stdout, r.stderr);
+    assert!(!r.stdout.contains("kept the coordinator's"), "{}", r.stdout);
     has(
         &r.stdout,
         &[
@@ -144,6 +145,33 @@ fn a_restore_after_a_hand_in_landed_post_cutover_carries_its_refs_and_rows_back(
     // and the cutover can run again
     let again = layout(&clone, &dir, "check", "cutover");
     assert_eq!(again.code, 0, "{}{}", again.stdout, again.stderr);
+}
+
+/// 463 T128: a commit the coordinator's tree made after the cutover that no carried ref reaches is fetched into the clone under a
+/// named ref and said, so freeing the tree loses nothing; one a carried ref reaches is not (the round trip above).
+#[test]
+fn a_coordinator_commit_no_carried_ref_reaches_is_kept_in_the_clone() {
+    let (dir, root) = world("restore-kept");
+    let clone = cut(&root, &dir);
+    let coordinator = root.join(".worktrees/coordinator");
+    commit(&coordinator, "unfiled.txt", "post-cutover, never filed\n");
+    let tip = git(&coordinator, &["rev-parse", "HEAD"]);
+    let tip = tip.trim();
+    let r = restore(&clone, &env(&dir));
+    assert_eq!(r.code, 0, "{}{}", r.stdout, r.stderr);
+    let kept = format!("{}/{}", super::KEPT, &tip[..10]);
+    has(
+        &r.stdout,
+        &[
+            &format!(
+                "kept the coordinator's HEAD {} in the clone as {kept}",
+                &tip[..10]
+            ),
+            "no carried ref reaches it",
+            &format!("merge {kept}"),
+        ],
+    );
+    assert_eq!(git(&clone, &["rev-parse", &kept]).trim(), tip);
 }
 
 /// The state carried back by its rules: the clone's `c` and the checkout's `m` common dirs.

@@ -11,7 +11,9 @@
 //!
 //! 1. THE REFS the checkout moved since (under `refs/l7r` and the branches `staging` and `develop`: new, or at another commit than
 //!    the clone's) fetched back into the clone by one `git fetch` WITHOUT `+`, each read back equal. A ref the clone holds that the
-//!    checkout dropped since is left, said.
+//!    checkout dropped since is left, said. And THE COORDINATOR'S HEAD, where no carried ref of the checkout reaches it (a commit
+//!    its tree made after the cutover and never filed, 463 T128), fetched into the clone as `refs/kept/coordinator/<short sha>`,
+//!    read back and said with how to take it: step 4 frees that tree, and without it the commit would stand in no ref of the clone.
 //! 2. THE STATE carried back, the lane's log first ([`entries`]): each `<name>.moved-463` of the clone made writable and its files
 //!    put back at `<name>` - a moved-in entry (and a tree's own record) as the checkout holds it now, so the rows appended since are
 //!    appended (a state file rewritten since is the checkout's newer copy; a file the new layout dropped is dropped), the checkout's
@@ -425,6 +427,40 @@ fn carry_refs(
     Ok(())
 }
 
+/// Where the restore keeps a commit of the coordinator's tree no carried ref reaches, in the clone (463 T128).
+pub(super) const KEPT: &str = "refs/kept/coordinator";
+
+/// The coordinator's tree's HEAD, where no carried ref of the checkout reaches it (a commit it made after the cutover, never filed),
+/// fetched into the clone under [`KEPT`]`/<its short sha>` and read back, so freeing the tree loses nothing (463 T128).
+fn keep_coordinator(w: &World, b: &Back, done: &mut Vec<String>) -> Result<(), String> {
+    let reached = |head: &str| {
+        let mut args = vec!["for-each-ref", "--count=1", "--contains", head, "refs/l7r"];
+        args.extend(BRANCHES);
+        !git_in(&w.checkout, &args)
+            .unwrap_or_default()
+            .trim()
+            .is_empty()
+    };
+    let head = match sha_in(&b.coordinator, "HEAD") {
+        Some(head) if !reached(&head) => head,
+        _ => return Ok(()),
+    };
+    let kept = format!("{KEPT}/{}", short(&head));
+    let tree = b.coordinator.to_string_lossy().into_owned();
+    let spec = format!("HEAD:{kept}");
+    git_ok(
+        &b.clone,
+        &["fetch", "-q", "--no-tags", tree.as_str(), spec.as_str()],
+    )?;
+    read_back(&[(kept.clone(), head.clone())], |r| sha_in(&b.clone, r))?;
+    done.push(format!(
+        "kept the coordinator's HEAD {} in the clone as {kept}: no carried ref reaches it (a commit made after the cutover) - take it with git -C {} merge {kept}, or file it",
+        short(&head),
+        b.clone.display()
+    ));
+    Ok(())
+}
+
 /// The runners restarted in the old trees by the gate binary's `lane start`.
 fn restart(b: &Back, env: &Env, done: &mut Vec<String>) -> Result<(), String> {
     let Some(bin) = env.land.first() else {
@@ -482,6 +518,7 @@ fn steps(
             gone.join(", ")
         ));
     }
+    keep_coordinator(w, b, done)?;
     for (name, rule, old) in b.moved() {
         done.push(back(
             &old,
