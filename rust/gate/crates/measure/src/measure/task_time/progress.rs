@@ -50,7 +50,6 @@ use super::book::{self, actor, ran, review_cat, run_cat};
 use super::{all_logs, bases, held, iso_of, load, sums, tiers};
 use crate::Reply;
 
-mod paged;
 mod render;
 mod scene;
 
@@ -113,22 +112,6 @@ pub struct Landing {
     pub rows: Vec<(String, f64)>,
 }
 
-/// One page session running (471 T08): its runner's line, the task its sessions' lines name, its open session's context and its
-/// sessions' minutes so far by category.
-#[derive(Debug, Clone, PartialEq, Default)]
-pub struct PageNow {
-    /// The runner's line: its log, the brief it is in, its last line and how many of its briefs ended.
-    pub line: String,
-    /// The task its sessions' lines name (`451 T3`), `no task` where none does.
-    pub task: String,
-    /// The session started and not ended, where one is.
-    pub open: Option<String>,
-    /// That session's context in tokens, and where the figure is from.
-    pub ctx: Option<(u64, &'static str)>,
-    /// Its sessions' minutes so far: (category, seconds), the largest first.
-    pub rows: Vec<(String, f64)>,
-}
-
 /// What the report shows.
 #[derive(Debug, Default)]
 pub struct View {
@@ -138,9 +121,7 @@ pub struct View {
     pub blocks: Vec<Block>,
     /// The landings in flight.
     pub landings: Vec<Landing>,
-    /// One a page session running, booked as a builder's family is (471 T08).
-    pub pages: Vec<PageNow>,
-    /// One line a review agent the session itself dispatched.
+    /// One line a page session running, and one a review agent the session itself dispatched.
     pub others: Vec<String>,
     /// The pool's free trees: (directory name, free since).
     pub free: Vec<(String, String)>,
@@ -254,16 +235,6 @@ impl Read<'_> {
     }
 }
 
-/// Whether background run `r` is in flight at `now`, a builder's or a landing's alike (471 T07): no end found, or one at or after
-/// `now` (the transcripts are read seconds after `now` is taken: the live run at 2026-11-26T20:36:52Z missed a landing on the first
-/// test alone), AND named in flight by its session's latest stop line that lists its background tasks ([`Scene::shell_in_flight`]).
-/// A SUBAGENT'S open background run is bounded by that line alone: its end is its transcript's `queued_command` row, and a shell that
-/// died with no notice writes none, so it stood "in the background" for as long as its builder's block was shown; the session's `Stop` and every
-/// agent's `SubagentStop` list the whole session's shells, so it is dropped at the first such line after it died.
-fn live(scene: &Scene, r: &Run, now: f64) -> bool {
-    r.bg && (r.open || r.t1 >= now) && scene.shell_in_flight(&r.sid, &r.bg_id, r.t0)
-}
-
 /// The context of agent `aid` of session `sid`: its transcript's last call where a transcript is found, else its stop's.
 fn context_of(projects: &Path, sid: &str, aid: &str, seen: &Seen) -> Option<(u64, &'static str)> {
     let live = names(projects).into_iter().find_map(|p| {
@@ -333,11 +304,7 @@ fn block(
                 render::m(now - s.last)
             ));
         }
-        for r in runs
-            .runs
-            .iter()
-            .filter(|r| r.by == *aid && live(scene, r, now))
-        {
+        for r in runs.runs.iter().filter(|r| r.bg && r.open && r.by == *aid) {
             doing.push(read.run_now(r, &phases));
         }
         for (kid, k) in scene
@@ -415,7 +382,8 @@ fn landings(
     for r in runs.runs.iter().filter(|r| {
         r.by.is_empty()
             && ran(r, &read.subs.commands).iter().any(|m| m == "land")
-            && (synth.contains(&r.id) || live(scene, r, now))
+            && (synth.contains(&r.id)
+                || (r.bg && (r.open || r.t1 >= now) && scene.in_flight(&r.sid, &r.bg_id, r.t0)))
     }) {
         let batch = batches.iter().find(|b| {
             b.attempts
@@ -498,6 +466,42 @@ fn landings(
     Ok(())
 }
 
+/// The page sessions running: each run log of the clone (`<git dir>/page-sessions/run-*.log`) written since the read-back that has
+/// not said `ALL DONE`, with the brief it is in. A log untouched since the read-back is taken as a dead runner's: a runner killed
+/// leaves its log without the line for good (73 of the directory's 299 entries held it on 2026-11-26, `grep -l`).
+fn pages(common: &Path, (lo, now): (f64, f64), view: &mut View) {
+    let dir = common.join("page-sessions");
+    for n in names(&dir).into_iter().filter(|n| {
+        n.starts_with("run-")
+            && std::path::Path::new(n)
+                .extension()
+                .is_some_and(|e| e == "log")
+    }) {
+        let path = dir.join(&n);
+        let written = std::fs::metadata(&path)
+            .and_then(|m| m.modified())
+            .ok()
+            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+            .map_or(0.0, |d| d.as_secs_f64());
+        let text = std::fs::read_to_string(&path).unwrap_or_default();
+        if written < lo || text.lines().any(|l| l == "ALL DONE") {
+            continue;
+        }
+        let ended = text.lines().filter(|l| l.starts_with("ended ")).count();
+        let brief = text
+            .lines()
+            .rfind(|l| l.starts_with("started "))
+            .and_then(|l| l.split(' ').nth(2))
+            .unwrap_or("no brief started");
+        view.others.push(format!(
+            "page session {}: in {brief}, {} min since its log's last line ({}); {ended} of its briefs ended",
+            n.trim_end_matches(".log"),
+            render::m(now - written),
+            render::hms(written)
+        ));
+    }
+}
+
 /// The view of the clone `root` at `now` (the module's doc).
 ///
 /// # Errors
@@ -564,7 +568,6 @@ pub fn view(
         span,
         ..View::default()
     };
-    let runners = paged::runners(&common, span);
     let mut placed: HashSet<String> = HashSet::new();
     for tree in &trees {
         if tree.free() {
@@ -601,8 +604,7 @@ pub fn view(
     }
     for aid in scene.order.iter().filter(|a| scene.running(a)) {
         let s = &scene.seen[aid];
-        // a page session's agents are its own, booked in its block
-        if placed.contains(aid) || runners.iter().any(|r| r.has(&s.sid)) {
+        if placed.contains(aid) {
             continue;
         }
         if s.builder() {
@@ -625,9 +627,7 @@ pub fn view(
         }
     }
     landings(&read, &scene, &takes, &mut view)?;
-    for r in runners {
-        view.pages.push(paged::book(&read, &scene, r, projects)?);
-    }
+    pages(&common, span, &mut view);
     Ok(view)
 }
 

@@ -7,10 +7,7 @@
 //! - each SLOT WAIT of a pool tree (`Phase` lines whose `step` is `slot-wait`, not a `scratch` wait, from a tree the pool's log
 //!   briefed - so neither the clone's nor the lane's own waits), its start and its seconds. Only the event logs written since a day
 //!   before the window's first sample are read (`<git common dir>/l7r-events/*.jsonl`; the samples' folder is not descended), and
-//!   of them only the lines holding `"slot-wait"` are parsed: the logs are about 150 MB, the waits a few thousand lines;
-//! - each WORK span of a pool tree (471 T09): a `Phase` line of a briefed tree whose step is a build, test, lint or cover one
-//!   ([`WORK`]), so a sample is keyed by the trees at work over it as well as the trees held - a held tree's builder may be reading;
-//!   of the lines, only those writing `"step":"` and a work step are parsed.
+//!   of them only the lines holding `"slot-wait"` are parsed: the logs are about 150 MB, the waits a few thousand lines.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -27,20 +24,6 @@ pub struct Beside {
     pub dones: Vec<f64>,
     /// Each pool tree's slot wait: its start and its seconds.
     pub waits: Vec<(f64, f64)>,
-    /// Each pool tree's WORK span (471 T09): a `Phase` line whose step is [`WORK`]'s - its start, its end and its tree, by start.
-    pub work: Vec<(f64, f64, String)>,
-    /// The longest work span's seconds, so a sample's spans are searched from its time less it.
-    longest: f64,
-}
-
-/// The steps a tree is AT WORK in (471 T09's line: "a build, test, lint or cover span"): `cover-build` and `cover-run` by the prefix.
-/// Left out: `tool-build` (the gate's own tools, built once a machine), the slot steps (a wait is no work), `format` and `prewarm`.
-pub const WORK: [&str; 4] = ["build", "test", "lint", "cover"];
-
-/// Whether `step` is a work step ([`WORK`]).
-fn working(step: &str) -> bool {
-    WORK.iter()
-        .any(|w| step == *w || (*w == "cover" && step.starts_with("cover-")))
 }
 
 impl Beside {
@@ -51,23 +34,6 @@ impl Beside {
             .iter()
             .rfind(|(t, h, _)| *t <= at && h == holder)
             .map(|(_, _, k)| k.as_str())
-    }
-
-    /// The pool trees at work at `at`: those with a [`WORK`] span over it. None where no work span was read at all - a log the
-    /// event logs say nothing beside, such as a hand loop's of 2026-11-26.
-    #[must_use]
-    pub fn at_work(&self, at: f64) -> Option<u64> {
-        if self.work.is_empty() {
-            return None;
-        }
-        let from = self.work.partition_point(|w| w.0 < at - self.longest);
-        let to = self.work.partition_point(|w| w.0 <= at);
-        let trees: BTreeSet<&str> = self.work[from..to]
-            .iter()
-            .filter(|w| w.1 >= at)
-            .map(|w| w.2.as_str())
-            .collect();
-        u64::try_from(trees.len()).ok()
     }
 }
 
@@ -122,8 +88,7 @@ pub fn read(common: &Path, from: f64) -> Beside {
             continue;
         };
         for line in bytes.split(|b| *b == b'\n') {
-            let wait = line.windows(11).any(|w| w == b"\"slot-wait\"");
-            if !wait && !work_line(line) {
+            if !line.windows(11).any(|w| w == b"\"slot-wait\"") {
                 continue;
             }
             let clean: Vec<u8> = line.iter().copied().filter(|b| *b != 0).collect();
@@ -135,33 +100,14 @@ pub fn read(common: &Path, from: f64) -> Beside {
                 .get("scratch")
                 .is_some_and(|s| s.as_bool() != Some(false) && !s.is_null());
             let tree = name(v.get("clone").and_then(Value::as_str).unwrap_or(""));
-            if !is("ev", "Phase") || scratch || !trees.contains(&tree) {
+            if !is("ev", "Phase") || !is("step", "slot-wait") || scratch || !trees.contains(&tree) {
                 continue;
             }
-            let (Some(a), Some(b)) = (at(&v, "t0"), at(&v, "t1")) else {
-                continue;
-            };
-            if is("step", "slot-wait") {
+            if let (Some(a), Some(b)) = (at(&v, "t0"), at(&v, "t1")) {
                 out.waits.push((a, (b - a).max(0.0)));
-            } else if working(v.get("step").and_then(Value::as_str).unwrap_or("")) {
-                out.longest = out.longest.max(b - a);
-                out.work.push((a, b, tree));
             }
         }
     }
     out.waits.sort_by(|a, b| a.0.total_cmp(&b.0));
-    out.work.sort_by(|a, b| a.0.total_cmp(&b.0));
     out
-}
-
-/// Whether a raw line may be a work `Phase` line: it writes `"step":"` and a [`WORK`] step after it - the cheap test before a
-/// parse, as `"slot-wait"` is for a wait (the logs are about 230 MB, 2026-12-02, `du`).
-fn work_line(line: &[u8]) -> bool {
-    const KEY: &[u8] = b"\"step\":\"";
-    line.windows(KEY.len())
-        .position(|w| w == KEY)
-        .is_some_and(|i| {
-            let rest = &line[i + KEY.len()..];
-            WORK.iter().any(|w| rest.starts_with(w.as_bytes()))
-        })
 }

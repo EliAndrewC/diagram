@@ -6,7 +6,7 @@ use std::fmt::Write as _;
 use l7r_shared::context::CAP_TOKENS;
 
 use super::super::super::events::fixed;
-use super::{AgentNow, Block, PageNow, View};
+use super::{AgentNow, Block, View};
 
 /// Minutes, one decimal.
 pub fn m(secs: f64) -> String {
@@ -44,18 +44,6 @@ fn table(out: &mut String, rows: &[(String, f64)]) {
     let _ = writeln!(out, "| all | {} | |\n", m(all));
 }
 
-/// A context against the cap, and where the figure is from.
-fn context((n, from): (u64, &str)) -> String {
-    #[expect(clippy::cast_precision_loss, reason = "a token count, far under 2^52")]
-    let pct = 100.0 * n as f64 / CAP_TOKENS as f64;
-    format!(
-        "context {}k of the {}k cap ({}%, {from})",
-        n / 1000,
-        CAP_TOKENS / 1000,
-        fixed(pct, 0)
-    )
-}
-
 /// One builder's line: its state, its dispatch, its context against the cap and how long since its last line.
 fn agent(out: &mut String, a: &AgentNow, now: f64) {
     let state = match (a.running, a.resumed, a.stop) {
@@ -64,9 +52,17 @@ fn agent(out: &mut String, a: &AgentNow, now: f64) {
         (false, _, Some(t)) => format!("stopped {}", hms(t)),
         (false, ..) => "not running: no stop line, and its session's latest Stop does not name it in flight (cut off)".to_owned(),
     };
+    #[expect(clippy::cast_precision_loss, reason = "a token count, far under 2^52")]
     let ctx = a.ctx.map_or_else(
         || "context not known (no transcript found, and no stop has logged it)".to_owned(),
-        context,
+        |(n, from)| {
+            format!(
+                "context {}k of the {}k cap ({}%, {from})",
+                n / 1000,
+                CAP_TOKENS / 1000,
+                fixed(100.0 * n as f64 / CAP_TOKENS as f64, 0)
+            )
+        },
     );
     let _ = writeln!(
         out,
@@ -111,29 +107,6 @@ fn block(out: &mut String, b: &Block, now: f64) {
     }
     out.push_str("\nIts minutes so far, from its builders' dispatch:\n\n");
     table(out, &b.rows);
-}
-
-/// One page session's block (471 T08): its runner's line, its open session's context, its sessions' minutes.
-fn page(out: &mut String, p: &PageNow) {
-    let _ = writeln!(out, "## Page session: {}\n\n- {}", p.task, p.line);
-    let _ = writeln!(
-        out,
-        "- {}",
-        match (&p.open, p.ctx) {
-            (Some(sid), Some(c)) => format!("its session {} now: {}", short(sid), context(c)),
-            (Some(sid), None) => format!(
-                "its session {} now: context not known (no transcript found)",
-                short(sid)
-            ),
-            (None, _) => "no session of it is open: between two briefs".to_owned(),
-        }
-    );
-    if p.rows.is_empty() {
-        out.push_str("- no line of its sessions is in the lines read\n\n");
-        return;
-    }
-    out.push_str("\nIts minutes so far, from its sessions' lines:\n\n");
-    table(out, &p.rows);
 }
 
 /// The report (the module's doc).
@@ -181,13 +154,10 @@ pub fn render(v: &View) -> String {
     if v.landings.is_empty() {
         out.push_str("No landing is in flight.\n\n");
     }
-    for p in &v.pages {
-        page(&mut out, p);
-    }
     lines(
         &mut out,
         "Also running",
-        "no review agent of the session's own",
+        "no page session, and no review agent of the session's own",
         &v.others,
     );
     let free: Vec<String> = v

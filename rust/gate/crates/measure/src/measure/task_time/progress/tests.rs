@@ -368,8 +368,8 @@ fn a_resumed_builder_runs_its_stopped_time_no_turn_and_a_model_turn_is_a_row() {
         l.starts_with("page session run-live: in p1-check.md, ")
             && l.ends_with("1 of its briefs ended")
     };
-    assert!(v.pages.iter().any(|p| live(&p.line)));
-    assert!(!v.pages.iter().any(|p| p.line.contains("run-done")));
+    assert!(v.others.iter().any(live));
+    assert!(!v.others.iter().any(|l| l.contains("run-done")));
     let text = render::render(&v);
     for part in [
         "## 451 T5 - no pool tree is held for it",
@@ -515,7 +515,7 @@ fn a_cut_off_builder_a_carried_tree_and_a_landing_gone_red() {
         l.starts_with("page session run-empty: in no brief started, ")
             && l.ends_with("0 of its briefs ended")
     };
-    assert!(v.pages.iter().any(|p| empty(&p.line)));
+    assert!(v.others.iter().any(empty));
     let text = render::render(&v);
     for part in [
         "- builder cccccccc (general-purpose): not running: no stop line, and its session's latest Stop does not name it in flight (cut off); dispatched 20:10:00,",
@@ -635,6 +635,3 @@ fn a_resumed_agent_is_read_to_its_last_stop() {
     assert!(!s.running("x") && s.seen["x"].resumed);
     assert_eq!(s.seen["x"].stop, Some(ts(&at("16:00")).unwrap()));
 }
-
-mod live;
-mod paged;

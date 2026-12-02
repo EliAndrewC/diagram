@@ -13,10 +13,7 @@
 //!   row; a pair more than [`GAP_S`] apart (the sampler was not running) or whose counter fell (the cgroup was made again) is
 //!   booked to no row and counted as a gap.
 //! - HELD IS NOT AT WORK: a row's count is the pool trees a task holds by the registry at the sample (`builders=` in a hand log,
-//!   `?` where the log has none); a held tree's builder may be reading or idle, so a row is "at most N builders at work". So the
-//!   same samples are rowed again by the trees AT WORK (471 T09): a pool tree with a build, test, lint or cover `Phase` span over
-//!   the sample ([`beside::WORK`]), a builder count certified from work done and not from holds; no such rows where the event logs
-//!   hold no work span (a hand loop's log).
+//!   `?` where the log has none); a held tree's builder may be reading or idle, so a row is "at most N builders at work".
 //! - AGAINST `memory.peak`: the cgroup's own peak is of `memory.current`, page cache included, so the report sets the sampled
 //!   `cur` peak beside it - a sampled peak over the cgroup's is a broken report - and says how far `memory.peak` rose in the
 //!   window, which is what the samples can have missed between two of them.
@@ -310,8 +307,46 @@ fn table(source: &str, window: &[Sample], skipped: usize, env: &Env) -> String {
     let max = last.num("max").or(live_max);
     #[expect(clippy::cast_precision_loss, reason = "a count of cores")]
     let cores = last.num("cores").unwrap_or(env.cores as f64);
-    let (all, rows, gaps, tree_hours) =
-        bucketed(window, beside, env, max, |s| (s.held, code(s, beside)));
+    let mut all = Bucket::default();
+    let mut rows: BTreeMap<Key, Bucket> = BTreeMap::new();
+    let mut gaps = 0;
+    let mut before: Option<&Sample> = None;
+    // each sample's pair with the one before, where counted: the row of the EARLIER sample (what the sampler saw over the span),
+    // which the span's seconds and any hand-in or wait inside it are booked to
+    let mut booked: Vec<Option<Key>> = Vec::with_capacity(window.len());
+    let mut was: Option<Key> = None;
+    for s in window {
+        let key = (s.held, code(s, beside));
+        all.take(s, env.margin_gib, max);
+        let row = rows.entry(key).or_default();
+        row.take(s, env.margin_gib, max);
+        let mut counted = None;
+        if let Some(b) = before {
+            let rises: Vec<(&str, f64)> = COUNTERS
+                .iter()
+                .filter_map(|k| Some((*k, s.num(k)? - b.num(k)?)))
+                .collect();
+            if s.at - b.at > GAP_S || rises.iter().any(|(_, r)| *r < 0.0) {
+                gaps += 1;
+            } else {
+                for (key, rise) in rises {
+                    *all.stall.entry(key).or_default() += rise;
+                    *row.stall.entry(key).or_default() += rise;
+                }
+                all.secs += s.at - b.at;
+                counted = was;
+            }
+        }
+        booked.push(counted);
+        before = Some(s);
+        was = Some(key);
+    }
+    for (i, key) in booked.iter().enumerate() {
+        if let (Some(key), Some(b)) = (key, i.checked_sub(1).and_then(|j| window.get(j))) {
+            rows.entry(*key).or_default().secs += window[i].at - b.at;
+        }
+    }
+    let tree_hours = book(window, &booked, beside, &mut all, &mut rows);
     let _ = writeln!(
         out,
         "sampler-report: {source} - {} samples, {} to {} ({:.1} minutes); memory.max {} GiB, {cores:.0} cores, margin {} GiB (L7R_MEM_MARGIN_GIB, a GUESS knob)",
@@ -322,7 +357,7 @@ fn table(source: &str, window: &[Sample], skipped: usize, env: &Env) -> String {
         opt(max, GIB, 2),
         env.margin_gib
     );
-    let _ = writeln!(out, "  held | code | {COLUMNS}");
+    let _ = writeln!(out, "  held | code | samples | hours | anon GiB median / 90th / 95th / peak | peak of max | within 1 GiB of max | over margin | mem stall s some / full | cpu stall s | load median / 95th / max | max over cores | rustc max | OOM kills | hand-ins, a clock hour | slot-wait min a tree-hour | largest outside the builds");
     let mut line = |label: String, coded: String, b: &Bucket, tree_h: f64| {
         row_line(&mut out, &label, &coded, b, tree_h, (max, cores));
     };
@@ -357,89 +392,7 @@ fn table(source: &str, window: &[Sample], skipped: usize, env: &Env) -> String {
     let _ = writeln!(out, "  gaps: {gaps} (two samples more than {GAP_S:.0} s apart, or a counter that fell: the stall and OOM kills across one are in no row); lines that are no sample: {skipped}");
     let _ = writeln!(out, "  held = the pool trees a task holds at the sample (a hand log's builders=, ? where it has none); a held tree's builder may be idle, so a row is at most that many at work; code = those whose brief is not a measurement (the pool log's brief lines; ? where the sample names no holders)");
     let _ = writeln!(out, "  hours = the row's counted pairs; hand-ins = the pool log's done lines, slot waits = the pool trees' slot-wait Phase lines, each booked to the sample before it, as a span's hours are; largest outside the builds = the samples' top, with its pid since 461 T209 (none before 461 T163)");
-    at_work(&mut out, window, beside, env, (max, cores));
     out + &contention::lines(window, &env.common)
-}
-
-/// The columns after a row's key.
-const COLUMNS: &str = "samples | hours | anon GiB median / 90th / 95th / peak | peak of max | within 1 GiB of max | over margin | mem stall s some / full | cpu stall s | load median / 95th / max | max over cores | rustc max | OOM kills | hand-ins, a clock hour | slot-wait min a tree-hour | largest outside the builds";
-
-/// THE ROWS BY TREES AT WORK (471 T09): the same samples keyed by the pool trees with a build, test, lint or cover span over each
-/// ([`Beside::at_work`]), so a builder count is certified from work done and not from holds - on 2026-11-26, 65 samples at 4 held
-/// showed `rustc` max 4 and an anonymous peak of 2.13 GiB, a batch mostly reading. None where no work span was read.
-fn at_work(
-    out: &mut String,
-    window: &[Sample],
-    beside: &Beside,
-    env: &Env,
-    limits: (Option<f64>, f64),
-) {
-    if window.iter().all(|s| beside.at_work(s.at).is_none()) {
-        return;
-    }
-    let (_, rows, _, _) = bucketed(window, beside, env, limits.0, |s| {
-        (beside.at_work(s.at), None)
-    });
-    let _ = writeln!(out, "  at work = the pool trees with a build, test, lint or cover Phase span over the sample (the event logs; a tree held and idle is not at work), each count a row; its slot-wait minutes are over the trees at work");
-    let _ = writeln!(out, "  work |    - | {COLUMNS}");
-    for ((work, _), b) in &rows {
-        #[expect(clippy::cast_precision_loss, reason = "a count of trees")]
-        let trees = work.unwrap_or(0) as f64;
-        let label = work.map_or_else(|| "?".to_owned(), |n| n.to_string());
-        row_line(out, &label, "-", b, trees * b.secs / 3600.0, limits);
-    }
-}
-
-/// The samples of `window` booked by `key`: the all row, a row a key, the gaps, and the rows' tree-hours (the key's first count
-/// the trees).
-fn bucketed(
-    window: &[Sample],
-    beside: &Beside,
-    env: &Env,
-    max: Option<f64>,
-    key: impl Fn(&Sample) -> Key,
-) -> (Bucket, BTreeMap<Key, Bucket>, usize, f64) {
-    let mut all = Bucket::default();
-    let mut rows: BTreeMap<Key, Bucket> = BTreeMap::new();
-    let mut gaps = 0;
-    let mut before: Option<&Sample> = None;
-    // each sample's pair with the one before, where counted: the row of the EARLIER sample (what the sampler saw over the span),
-    // which the span's seconds and any hand-in or wait inside it are booked to
-    let mut booked: Vec<Option<Key>> = Vec::with_capacity(window.len());
-    let mut was: Option<Key> = None;
-    for s in window {
-        let key = key(s);
-        all.take(s, env.margin_gib, max);
-        let row = rows.entry(key).or_default();
-        row.take(s, env.margin_gib, max);
-        let mut counted = None;
-        if let Some(b) = before {
-            let rises: Vec<(&str, f64)> = COUNTERS
-                .iter()
-                .filter_map(|k| Some((*k, s.num(k)? - b.num(k)?)))
-                .collect();
-            if s.at - b.at > GAP_S || rises.iter().any(|(_, r)| *r < 0.0) {
-                gaps += 1;
-            } else {
-                for (key, rise) in rises {
-                    *all.stall.entry(key).or_default() += rise;
-                    *row.stall.entry(key).or_default() += rise;
-                }
-                all.secs += s.at - b.at;
-                counted = was;
-            }
-        }
-        booked.push(counted);
-        before = Some(s);
-        was = Some(key);
-    }
-    for (i, key) in booked.iter().enumerate() {
-        if let (Some(key), Some(b)) = (key, i.checked_sub(1).and_then(|j| window.get(j))) {
-            rows.entry(*key).or_default().secs += window[i].at - b.at;
-        }
-    }
-    let tree_hours = book(window, &booked, beside, &mut all, &mut rows);
-    (all, rows, gaps, tree_hours)
 }
 
 /// `report [--since <ISO UTC>] [--until <ISO UTC>] [--log <file>]...`: the clone's samples, or each log, as its table.

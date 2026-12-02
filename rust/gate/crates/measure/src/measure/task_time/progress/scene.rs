@@ -81,11 +81,6 @@ pub struct Scene {
     pub order: Vec<String>,
     /// session -> its latest `Stop`: when, and the ids it names in flight (None: a `Stop` written before the field).
     stops: HashMap<String, (f64, Option<HashSet<String>>)>,
-    /// session -> its latest `Stop` or `SubagentStop` that lists its background tasks: when, and the ids it names. Either line's
-    /// list is the SESSION's, every agent's shells in it (measured 2026-12-02 over the 471 and 472 logs: the session's `Stop` at
-    /// 04:32:18Z named `bedq7f307`, a subagent's `make format`; a `SubagentStop` at 06:50:11Z named the session's own `lane-wait`
-    /// shell and four other agents), so it is the one bound on a background run no notice ended (471 T07).
-    shells: HashMap<String, (f64, HashSet<String>)>,
     /// The calls open now: each actor's `PreToolUse` with no end, begun no earlier than its last call that ended and after its
     /// last stop - an earlier one with no end was refused by a guard and never ran.
     pub open: Vec<Event>,
@@ -138,16 +133,6 @@ impl Scene {
                 }
                 a.last = a.last.max(t);
             }
-            if let ("Stop" | "SubagentStop", Some(list)) =
-                (ev.as_str(), get(e, "inflight").as_array())
-            {
-                let named = list
-                    .iter()
-                    .filter_map(|x| x.get("id").and_then(Value::as_str))
-                    .map(str::to_owned)
-                    .collect();
-                s.shells.insert(or_s(e, "sid"), (t, named));
-            }
             match ev.as_str() {
                 "PreToolUse" if ended.contains(&or_s(e, "id")) => bar.entry(me).or_default().0 = t,
                 "PreToolUse" => pending.push((t, e)),
@@ -195,15 +180,6 @@ impl Scene {
             Some((t, Some(named))) => named.contains(id) || at > *t,
             _ => true,
         }
-    }
-
-    /// Whether background run `bg_id` of session `sid`, launched at `at`, is in flight by the session's latest `Stop` or
-    /// `SubagentStop` that lists its background tasks: named on it, or launched after it; true where no such line can say. A shell
-    /// that died with no notice is dropped at the next such line of any agent of its session - nothing else bounds it (471 T07).
-    pub fn shell_in_flight(&self, sid: &str, bg_id: &str, at: f64) -> bool {
-        self.shells
-            .get(sid)
-            .is_none_or(|(t, named)| named.contains(bg_id) || at > *t)
     }
 
     /// Whether agent `aid` is running now (`progress`'s doc): no stop since its last line, and in flight.
