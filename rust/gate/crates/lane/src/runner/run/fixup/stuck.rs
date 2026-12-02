@@ -49,8 +49,7 @@ fn brief_of(common: &Path, repair: &str) -> Option<Value> {
 /// The words of the fix-up's tree at the batch's end: the tree `brief` (a pool `brief` line) took, KEPT HELD (468 T38: lane-72's end
 /// freed `/diagram/.clones/diagram-backlog-b1` while repair r112's builder was mid-commit there, so the next brief could have taken
 /// the tree over live work). The builder may still be at work - nothing the lane reads says it stopped - so the tree is freed by
-/// that builder's own end or by name (`make builder-tree-release`); its work goes to the next fix-up the lane asks as a head start
-/// (468 T58, `fold.rs`), so the builder is told to hand in what it has now.
+/// that builder's own end or by name (`make builder-tree-release`), and its work is kept for a carry.
 fn kept(l: &Lane, brief: Option<&Value>) -> String {
     let detail = brief.and_then(|b| b["detail"].as_str()).unwrap_or_default();
     let Some((feature, tasks)) = detail.split_once(' ') else {
@@ -65,7 +64,7 @@ fn kept(l: &Lane, brief: Option<&Value>) -> String {
         return format!("{at} is no longer held for {detail} (its builder handed in or released it) - nothing to free");
     }
     format!(
-        "{at} stays held for {detail} - its builder may still be at work there: tell it to hand in what it has now (make builder-done), since the next fix-up the lane asks takes its reds and that commit as a head start, never a carry (468 T58); free it by name once that builder has stopped: make builder-tree-release T={tasks} F={feature}"
+        "{at} stays held for {detail} - its builder may still be at work there, and its work is kept for a carry (make carry COMMIT=<its commit>); free it by name once that builder has stopped: make builder-tree-release T={tasks} F={feature}"
     )
 }
 

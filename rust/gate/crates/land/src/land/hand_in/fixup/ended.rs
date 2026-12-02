@@ -9,10 +9,7 @@
 //! 2. the tree's own refusals (`Found::unfit`), each said after what happened to the batch;
 //! 3. the work staged whole and committed as ONE commit on the tree's HEAD (the batch as carried) - NO first pass: the commit goes
 //!    onto no ref the lane reads, and the carry that brings it anywhere asks that landing's own;
-//! 4. kept (`Found::kept_for_carry`): the tasks' done refs at it, its `done` line naming the closed entry, the tree released - but a
-//!    fix-up the lane FOLDED into a later batch's (468 T58, `crate::land::folded`) is then parked off those done refs at
-//!    `refs/l7r/fixup-ended/<batch>` and named as that fix-up's head start: that builder owes the same reds, so a carry of this
-//!    commit would meet its fix of them in conflict (467 T44, 468 T57, 463 T125, 474 T34).
+//! 4. kept (`Found::kept_for_carry`): the tasks' done refs at it, its `done` line naming the closed entry, the tree released.
 
 use std::path::Path;
 use std::time::SystemTime;
@@ -22,8 +19,6 @@ use l7r_gate_task::builder_done::Found;
 use l7r_shared::builder_queue::repairs;
 use l7r_shared::lane_wake;
 use serde_json::Value;
-
-use crate::land::folded;
 
 use super::super::super::unfinished::git;
 use super::super::{lined, must, said, stepped, Hand};
@@ -90,21 +85,11 @@ pub(super) fn handed(f: &Found, id: &str, batch: &str) -> Result<Reply, String> 
     let base = must(tree, &["rev-parse", "HEAD^"])?;
     let began = SystemTime::now();
     let mut kept = f.kept_for_carry(&sha);
-    // 468 T58: folded into a later fix-up, which owes its reds now - parked off the done refs, never left to a carry
-    let parked = folded::into(f.common(), id).map(|(r, b)| {
-        let moved = folded::park(f.common(), &sha, batch);
-        format!(
-            "; folded into fix-up {r} (batch {b}), which owes its reds now: parked at {}{batch}, off the done refs a carry spends ({}) - no carry; {r}'s builder takes it as a head start: git cherry-pick -n {sha}",
-            folded::KEPT,
-            moved.join(", ")
-        )
-    });
     stepped(f, "keep", began, kept.code);
     kept.stdout = format!(
-        "{what}: committed as {} on the batch as carried, {}, and kept for a carry{}\n{}",
+        "{what}: committed as {} on the batch as carried, {}, and kept for a carry\n{}",
         Hand::short(&sha),
         Hand::short(&base),
-        parked.unwrap_or_default(),
         kept.stdout
     );
     Ok(kept)

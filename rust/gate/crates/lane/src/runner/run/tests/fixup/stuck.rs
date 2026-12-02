@@ -90,7 +90,7 @@ fn a_waiting_batch_whose_every_change_is_on_origin_main_ends_itself_as_supersede
     // 468 T38 (lane-72, r112): the fix-up's builder may still be at work in its tree, so the end keeps the tree held and says how
     // its work is carried and the tree freed
     let at = tree.display();
-    assert!(said.contains(&format!("its fix-up's tree: {at} stays held for 461 T01,T02 - its builder may still be at work there: tell it to hand in what it has now (make builder-done), since the next fix-up the lane asks takes its reds and that commit as a head start, never a carry (468 T58); free it by name once that builder has stopped: make builder-tree-release T=T01,T02 F=461")), "{said}");
+    assert!(said.contains(&format!("its fix-up's tree: {at} stays held for 461 T01,T02 - its builder may still be at work there, and its work is kept for a carry (make carry COMMIT=<its commit>); free it by name once that builder has stopped: make builder-tree-release T=T01,T02 F=461")), "{said}");
     assert!(log::batches(&w.lane()).iter().all(|b| !b.open()));
     assert!(git(&w.clone, &["for-each-ref", "refs/l7r/batch/"]).is_empty());
     let held = builder_pool::read_all(&w.common);
@@ -235,100 +235,4 @@ fn a_superseded_batch_whose_fix_up_s_tree_is_no_longer_held_for_it_says_so() {
     assert_eq!(step(&l), Ok(true));
     let said = w.lane().pop().unwrap()["line"].as_str().unwrap().to_owned();
     assert!(said.contains(&format!("its fix-up's tree: {} is no longer held for 461 T01,T02 (its builder handed in or released it) - nothing to free", tree.display())), "{said}");
-}
-
-/// A superseded batch whose fix-up r1 ended `parked`, then the next batch red: `(w, three, the folded line, lane-2's owed line)`.
-fn folded_world(tag: &str, kept: bool, carried: bool) -> (World, Option<String>, Value, String) {
-    let w = gapped(tag, BOTH);
-    let one = w.hand_in("461", "T01", "a.txt", "a\n");
-    let two = w.hand_in("461", "T02", "b.txt", "b\n");
-    let l = lane_of(&w);
-    assert_eq!(step(&l), Ok(true));
-    briefed(&w, "2026-11-28T00:00:02Z");
-    land_by_hand(&w, &[&one, &two]);
-    assert_eq!(step(&l), Ok(true));
-    // r1's builder handed in after the end: its commit kept under a done ref for a carry (468 T39)
-    let sha = kept.then(|| {
-        let files = git(&w.clone, &["rev-parse", "HEAD^{tree}"]);
-        let sha = git(
-            &w.clone,
-            &["commit-tree", &files, "-p", "HEAD", "-m", "r1's fix"],
-        );
-        git(&w.clone, &["update-ref", "refs/l7r/done/461-T09", &sha]);
-        pool_line(
-            &w,
-            &json!({"event": "done", "detail": "461 T01,T02", "commit": sha, "repair_of": "r1"}),
-        );
-        if carried {
-            git(&w.clone, &["update-ref", "-d", "refs/l7r/done/461-T09"]);
-        }
-        sha
-    });
-    // the next batch red in its own one-pass red: its fix-up r2 is asked
-    std::fs::write(w.common.join("gap"), "c.txt - lines no test reaches: 1\n").unwrap();
-    w.hand_in("461", "T03", "c.txt", "c\n");
-    assert_eq!(step(&l), Ok(true));
-    let folded = of(&w, "folded");
-    assert_eq!(folded.len(), 1, "{:?}", w.events());
-    let owed = w
-        .lane()
-        .into_iter()
-        .rfind(|x| x["event"] == "owed" && x["batch"] == "lane-2")
-        .unwrap();
-    let line = owed["line"].as_str().unwrap().to_owned();
-    (w, sha, folded[0].clone(), line)
-}
-
-/// 468 T58 (lane-79's r126, kept 13 s before lane-80 asked r127 for the same reds, 2026-12-02): the next fix-up the lane asks takes
-/// a superseded batch's fix-up's reds, and its kept commit is parked off the done refs - the new builder's head start, no carry.
-#[test]
-fn the_next_fix_up_takes_a_superseded_one_s_reds_and_parks_its_kept_commit_as_the_head_start() {
-    let (w, sha, folded, line) = folded_world("lane-fixup-folded-kept", true, false);
-    let sha = sha.unwrap();
-    let entry = repairs::read(&w.common)
-        .into_iter()
-        .find(|e| e["repair"] == "r2")
-        .unwrap();
-    assert_eq!(entry["batch"], "lane-2");
-    assert_eq!(
-        entry["units"],
-        json!(["c.txt cover-run", "a.txt cover-run", "b.txt cover-run"])
-    );
-    assert_eq!(
-        folded,
-        json!({"utc": folded["utc"], "event": "folded", "repair": "r1", "batch": "lane-1", "into": "r2", "into_batch": "lane-2",
-            "units": ["a.txt cover-run", "b.txt cover-run"], "commit": sha, "parked": ["refs/l7r/done/461-T09"]})
-    );
-    assert_eq!(
-        git(&w.clone, &["rev-parse", "refs/l7r/fixup-ended/lane-1"]),
-        sha
-    );
-    assert!(git(&w.clone, &["for-each-ref", "refs/l7r/done/461-T09"]).is_empty());
-    assert!(line.contains("REPAIR=r2; fix-up r1 of batch lane-1, ended superseded, folded in (2 red(s) added): its commit "), "{line}");
-    assert!(line.ends_with(&format!("parked at refs/l7r/fixup-ended/lane-1, off the done refs a carry spends - no carry; give this fix-up's builder it as a head start: git cherry-pick -n {sha}")), "{line}");
-    assert!(line.contains("CRATE=\"c.txt a.txt b.txt\""), "{line}");
-}
-
-/// 468 T58: a superseded fix-up nobody has handed in yet is folded too, its builder told to stop; one handed in and carried already
-/// is named so.
-#[test]
-fn a_superseded_fix_up_still_building_is_folded_and_its_builder_told_to_stop() {
-    let (_w, sha, folded, line) = folded_world("lane-fixup-folded-building", false, false);
-    assert!(sha.is_none());
-    assert_eq!(
-        (folded["commit"].clone(), folded["parked"].clone()),
-        (Value::Null, json!([]))
-    );
-    assert!(line.ends_with("fix-up r1 of batch lane-1, ended superseded, folded in (2 red(s) added): its builder, where still at work, stops now - tell it: a hand-in of its work is parked at refs/l7r/fixup-ended/lane-1 for this fix-up, never carried"), "{line}");
-    let (w, sha, folded, line) = folded_world("lane-fixup-folded-carried", true, true);
-    let sha = sha.unwrap();
-    assert_eq!(folded["parked"], json!([]));
-    assert!(
-        line.ends_with(&format!(
-            "its commit {} stands on no done ref (carried already)",
-            &sha[..10]
-        )),
-        "{line}"
-    );
-    assert!(git(&w.clone, &["for-each-ref", "refs/l7r/fixup-ended/"]).is_empty());
 }
