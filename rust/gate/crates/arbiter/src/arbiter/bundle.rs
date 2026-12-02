@@ -444,7 +444,11 @@ pub fn bundle(
         .cloned()
         .unwrap_or_else(|| Value::Object(Map::new()));
     // the feature its ruling is filed in: the trigger's own, else where it was owed, else the active one (feature 451 T179)
-    let d = trigger_feature_dir(root, trigger).or_else(|| super::home::resolve(root, trigger).ok());
+    // resolved as the ruling resolves it, so the bundle reads the feature the ruling is filed in (468 T50: `ask:spec-463-T028`'s
+    // bundle carried the active 474's request and spec)
+    let d = super::home::resolve(root, trigger)
+        .ok()
+        .or_else(|| trigger_feature_dir(root, trigger));
     if out.exists() {
         remove_tree(out)?;
     }
@@ -461,7 +465,11 @@ pub fn bundle(
     let mut parts = vec![
         format!("# Round arbiter bundle (feature 375, FR-011)\n\ntrigger: {trigger}\n"),
         format!("Kind: {kind}. Fired: {fired}.\n"),
-        format!("Clone root (for `make arbiter-ruled`): {}\n", shown(root)),
+        // the coordinator's tree, where the ruling is recorded whatever tree asked (468 T50: the lane's check tree was named here)
+        format!(
+            "Clone root (for `make arbiter-ruled`): {}\n",
+            shown(&super::home::home_root(root))
+        ),
     ];
     let (check, subject, mut files, unit) = target(root, trigger, &owed);
     review_parts(
@@ -625,7 +633,11 @@ fn batch(
     let aside = core::aside_in(root, root.reader());
     let mut parts = vec![
         format!("# Round arbiter BATCH bundle (feature 375, FR-017)\n\n{} round triggers reached the cap together. Read each unit's own bundle below; they are likely related (one round of the same checks on related pop-ups or pages).\n", triggers.len()),
-        format!("Clone root (for `make arbiter-ruled`): {}\n", shown(root)),
+        // the coordinator's tree, where the ruling is recorded whatever tree asked (468 T50: the lane's check tree was named here)
+        format!(
+            "Clone root (for `make arbiter-ruled`): {}\n",
+            shown(&super::home::home_root(root))
+        ),
         "## The triggers\n".to_owned(),
     ];
     parts.extend(rows);

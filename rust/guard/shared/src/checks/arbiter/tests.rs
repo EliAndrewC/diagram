@@ -51,6 +51,19 @@ fn the_feature_is_read_in_its_order() {
     );
     assert_eq!(asked_feature(&d, "ask:415-x"), None);
     assert_eq!(asked_feature(&d, "ask:9x"), None);
+    // 468 T50: a subject naming its feature behind a word - the lane's `lane-<feature>-<task>`, the session's `spec-463-T028` - names
+    // it too; a lane batch's own number (`lane-24-fixup`, `lane-130-end`) is no feature: only a task after it makes one
+    assert_eq!(
+        asked_feature(&d, "ask:lane-414-T043"),
+        Some(d.join("specs/414-a"))
+    );
+    assert_eq!(
+        asked_feature(&d, "ask:spec-414-T028-T029"),
+        Some(d.join("specs/414-a"))
+    );
+    assert_eq!(asked_feature(&d, "ask:lane-414-end"), None);
+    assert_eq!(asked_feature(&d, "ask:lane-414-t25"), None);
+    assert_eq!(asked_feature(&d, "ask:lane-done-414-T1"), None);
     assert_eq!(
         feature_dir_from(&d, "ask:414-q", "", ""),
         Some(d.join("specs/414-a"))

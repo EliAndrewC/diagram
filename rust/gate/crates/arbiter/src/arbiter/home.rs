@@ -22,22 +22,54 @@ use super::re;
 
 static FEATURE_NAME: LazyLock<Regex> = LazyLock::new(|| re(r"^\d{3}-[a-z0-9][a-z0-9-]*$"));
 static TASK_FORM: LazyLock<Regex> = LazyLock::new(|| re(r"^T\d+[a-z]?$"));
-static ASK_NUMBER: LazyLock<Regex> = LazyLock::new(|| re(r"^ask:(\d{3})-"));
 
 const PLAN_ROUND: &str = "round:spec-fidelity|plan:";
 const SPEC_ROUND: &str = "round:spec-fidelity|";
 const PLAN_FORM: &str = "a plan review's round is `round:spec-fidelity|plan:<NNN-slug>#<Tnn>@<n>` - the feature's directory name under specs/ (`449-rust-codebase`, never `specs/449-rust-codebase`) and one of its tasks, as the review-round guard's refusal names it whole";
 const SPEC_FORM: &str = "a spec review's round is `round:spec-fidelity|<NNN-slug>#<pass>@<n>` - the feature's directory name under specs/, as the review-round guard's refusal names it whole";
-const ASK_FORM: &str = "an ask about one feature opens with its number, `ask:<NNN>-<slug>` (`ask:449-T377-third-round`), or names none and is the active feature's";
+const ASK_FORM: &str = "an ask about one feature opens with its number, `ask:<NNN>-<slug>` (`ask:449-T377-third-round`), or one word then its number and a task (`ask:lane-463-T043`, `ask:spec-463-T028`), or names none and is the active feature's";
 
 fn is(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
-/// The feature directory `name` under `root/specs`, where `name` is one's directory name and it is there.
+/// The tree a ruling is recorded in (468 T50): the coordinator's, as the layout resolver names it (today the clone, which holds the
+/// common directory), whatever tree the ask or the ruling ran in. WHY: the lane asks in its own tree (`make arbiter-ask` in the
+/// lane's check tree) and the bundle sent the arbiter there, so `ask:lane-463-T069`'s ruling went into that tree's untracked
+/// `specs/463-*/arbiter.jsonl`, wiped at its next reset, while the lane's repair step reads the coordinator's alone
+/// (`lane::runner::run::eject::file_ruled`). `root` itself where it has no `.git` of its own (the resolver would walk up to
+/// whatever repository stands above it) or is the coordinator's tree.
+pub(super) fn home_root(root: &Path) -> PathBuf {
+    let coordinator = root
+        .join(".git")
+        .exists()
+        .then(|| Layout::of(root).map(|l| l.coordinator()))
+        .flatten();
+    match coordinator {
+        Some(c) if checks::resolved(&c) != checks::resolved(root) => c,
+        _ => root.to_path_buf(),
+    }
+}
+
+/// `d`, a feature directory under `root`, moved to the same directory of the home tree ([`home_root`]) where that tree has it.
+pub(super) fn at_home(root: &Path, d: PathBuf) -> PathBuf {
+    let home = home_root(root);
+    d.strip_prefix(root)
+        .ok()
+        .map(|rel| home.join(rel))
+        .filter(|h| h.is_dir())
+        .unwrap_or(d)
+}
+
+/// The feature directory `name` under `specs` of the home tree, else of `root`, where `name` is one's directory name and it is there.
 fn feature(root: &Path, name: &str) -> Option<PathBuf> {
-    let d = root.join("specs").join(name);
-    (is(&FEATURE_NAME, name) && d.is_dir()).then_some(d)
+    if !is(&FEATURE_NAME, name) {
+        return None;
+    }
+    [home_root(root), root.to_path_buf()]
+        .into_iter()
+        .map(|r| r.join("specs").join(name))
+        .find(|d| d.is_dir())
 }
 
 pub(super) fn name_of(d: &Path) -> String {
@@ -72,14 +104,13 @@ pub(super) fn named(root: &Rooted, trigger: &str, review: &str) -> Result<Option
     let Some(subject) = trigger.strip_prefix("ask:") else {
         return Ok(None);
     };
-    let number = ASK_NUMBER
-        .captures(trigger)
-        .ok()
-        .flatten()
-        .map(|c| c[1].to_owned());
-    let d = match number {
+    let d = match core::ask_number(trigger) {
         Some(n) => {
-            let dirs = core::spec_dirs(root, &format!("{n}-"));
+            let prefix = format!("{n}-");
+            let mut dirs = core::spec_dirs(&home_root(root), &prefix);
+            if dirs.is_empty() {
+                dirs = core::spec_dirs(root, &prefix);
+            }
             if dirs.len() != 1 {
                 return Err(format!(
                     "{trigger} names feature {n}, which {} directories under specs/ hold: {ASK_FORM}",
@@ -93,7 +124,7 @@ pub(super) fn named(root: &Rooted, trigger: &str, review: &str) -> Result<Option
     if review == "plan" {
         let home = d
             .clone()
-            .or_else(|| core::feature_dir_in(root, "", root.reader()));
+            .or_else(|| core::feature_dir_in(root, "", root.reader()).map(|a| at_home(root, a)));
         // read as the accept reads them, in either case ("t377" is T377)
         let stray: Vec<String> = crate::plan::task_ids(subject)
             .into_iter()
@@ -131,12 +162,19 @@ pub(super) fn resolve(root: &Rooted, trigger: &str) -> Result<PathBuf, String> {
     // the feature its owed row says it was owed in, else the landing a red gate's row names (`home`, 461 T84: `feature` there would
     // scope which feature's gates it holds)
     for owed_in in [field("feature"), field("home")] {
-        let d = root.join("specs").join(&owed_in);
-        if !owed_in.is_empty() && !owed_in.contains('/') && d.is_dir() {
+        if owed_in.contains('/') {
+            continue;
+        }
+        let found = [home_root(root), root.to_path_buf()]
+            .into_iter()
+            .map(|r| r.join("specs").join(&owed_in))
+            .find(|d| !owed_in.is_empty() && d.is_dir());
+        if let Some(d) = found {
             return Ok(d);
         }
     }
-    core::feature_dir_in(root, trigger, root.reader()).ok_or_else(|| {
+    // the active feature, as the tree it ran in names it, in the home tree where that tree has it
+    core::feature_dir_in(root, trigger, root.reader()).map(|d| at_home(root, d)).ok_or_else(|| {
         format!("no active feature (.specify/feature.json), and neither {trigger} nor its owed row names one, to record the ruling in")
     })
 }

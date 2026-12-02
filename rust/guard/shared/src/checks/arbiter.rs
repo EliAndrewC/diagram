@@ -19,7 +19,11 @@ fn re(pattern: &str) -> Regex {
     crate::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-static ASK_FEATURE: LazyLock<Regex> = LazyLock::new(|| re(r"^ask:(\d{3})-"));
+/// An ask's subject naming its feature: `ask:<NNN>-...`, or behind one word with a task after it - the lane's `lane-<feature>-<task>`
+/// (461 T128), the session's `spec-463-T028` (468 T50: both were filed in the active feature's log). The task is what tells a
+/// feature from a lane batch's own number (`lane-24-fixup`, `lane-13-t25`), which reaches three digits too.
+static ASK_FEATURE: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^ask:(?:[a-z]+-(?=\d{3}-T\d))?(\d{3})-"));
 static PLAN_FEATURE: LazyLock<Regex> = LazyLock::new(|| re(r"\|(?:plan|spec):(\d{3})-"));
 /// A spec review's round as the review-round guard writes it, `round:spec-fidelity|<NNN-slug>#<pass>@<n>`: its ruling is filed in
 /// that feature (feature 451 T179), so its readers read it there.
@@ -55,10 +59,17 @@ pub fn spec_dirs(root: &Path, prefix: &str) -> Vec<PathBuf> {
     out
 }
 
+/// The number of the feature an ask's subject names ([`ASK_FEATURE`]'s forms), or None: the arbiter's filing and every reader of
+/// its rulings read it here, so they never disagree on a form (468 T50).
+#[must_use]
+pub fn ask_number(trigger: &str) -> Option<String> {
+    group(trigger, &ASK_FEATURE)
+}
+
 /// The feature an ask or a plan round names by its number, when exactly one directory has it (`hm_arbiter.asked_feature`).
 #[must_use]
 pub fn asked_feature(root: &Path, trigger: &str) -> Option<PathBuf> {
-    let number = group(trigger, &ASK_FEATURE)
+    let number = ask_number(trigger)
         .or_else(|| group(trigger, &PLAN_FEATURE))
         .or_else(|| group(trigger, &SPEC_ROUND))?;
     let dirs = spec_dirs(root, &format!("{number}-"));

@@ -482,3 +482,172 @@ fn a_tree_in_no_git_tree_pops_its_own_owed_file_alone() {
         Ok(())
     );
 }
+
+/// A clone `<tmp>/c` (today's shape: it holds the common directory) with features 463 and 474, 474 active by `.specify/feature.json`,
+/// and its lane's tree `<tmp>/c-check` beside it, a worktree of it that holds the specs too (as a batch's reset leaves them).
+fn clone_and_check(tag: &str) -> (l7r_shared::tempdir::Held<PathBuf>, PathBuf, PathBuf) {
+    let base = l7r_shared::tempdir::TempDir::new(&format!("gate-arbiter-{tag}"));
+    let top = std::fs::canonicalize(&base).unwrap();
+    let clone = top.join("c");
+    std::fs::create_dir_all(&clone).unwrap();
+    git_in(&clone, &["init", "-q"]);
+    git_in(
+        &clone,
+        &[
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "user.name=t",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "base",
+        ],
+    );
+    git_in(&clone, &["worktree", "add", "-q", "../c-check"]);
+    let check = top.join("c-check");
+    for tree in [&clone, &check] {
+        for (f, request) in [
+            ("463-layout", "the GM on 463"),
+            ("474-docs", "the GM on 474"),
+        ] {
+            let d = tree.join("specs").join(f);
+            std::fs::create_dir_all(&d).unwrap();
+            std::fs::write(d.join("request.md"), format!("{request}\n")).unwrap();
+            std::fs::write(d.join("spec.md"), format!("# spec of {f}\n")).unwrap();
+        }
+        std::fs::create_dir_all(tree.join(".specify")).unwrap();
+        std::fs::write(
+            tree.join(".specify/feature.json"),
+            r#"{"feature_directory": "specs/474-docs"}"#,
+        )
+        .unwrap();
+    }
+    (base.hold(top), clone, check)
+}
+
+/// RED FIRST (468 T50), tonight's cases: `ask:lane-463-T069` asked and ruled in the lane's check tree went to that tree's untracked
+/// `specs/463-*/arbiter.jsonl` (the bundle's "clone root"), wiped at the tree's next reset; `ask:lane-463-T043` and
+/// `ask:spec-463-T028` went to 474's file, the feature `.specify/feature.json` named, and the bundle carried 474's request and spec.
+/// A subject naming its feature (`lane-<feature>-<task>`, `spec-<feature>-<task>`) is that feature's, and every ruling is recorded
+/// in the coordinator's tree - the clone, where the lane's repair step reads it (`lane::runner::run::eject::file_ruled`).
+#[test]
+fn an_ask_naming_its_feature_is_ruled_there_in_the_coordinator_s_tree() {
+    let (_held, clone, check) = clone_and_check("t50-lane");
+    let w = json!({"ruling": "continue", "why": "w", "what": "file the repair"});
+    // asked in the lane's tree, as the runner asks it; ruled there, as the bundle's root line sent the arbiter
+    for (tree, subject) in [
+        (&check, "lane-463-T069"),
+        (&clone, "lane-463-T043"),
+        (&clone, "spec-463-T028"),
+    ] {
+        let r = run(
+            tree,
+            &[
+                "ask",
+                subject,
+                "is the ejected change worth another attempt",
+            ],
+        );
+        assert_eq!(r.code, 0, "{subject}: {}", r.stderr);
+        let trigger = format!("ask:{subject}");
+        assert_eq!(
+            owed_at(&clone.join(".git"))[&trigger]["feature"],
+            "463-layout",
+            "{subject}"
+        );
+        let out = tree.join(format!("bundle-{subject}"));
+        let b = run(
+            tree,
+            &[
+                "bundle",
+                &trigger,
+                "--root",
+                &tree.to_string_lossy(),
+                "--out",
+                &out.to_string_lossy(),
+            ],
+        );
+        assert_eq!(b.code, 0, "{subject}: {}", b.stderr);
+        assert_eq!(
+            std::fs::read_to_string(out.join("request.md")).unwrap(),
+            "the GM on 463\n",
+            "{subject}: the bundle carries the named feature's request"
+        );
+        assert_eq!(
+            std::fs::read_to_string(out.join("spec.md")).unwrap(),
+            "# spec of 463-layout\n"
+        );
+        let manifest = std::fs::read_to_string(out.join("MANIFEST.md")).unwrap();
+        assert!(
+            manifest.contains(&format!(
+                "Clone root (for `make arbiter-ruled`): {}",
+                clone.display()
+            )),
+            "{manifest}"
+        );
+        record_ruling(&own(tree), &trigger, &w, "round-arbiter", None, false).unwrap();
+        assert!(
+            l7r_shared::checks::arbiter::rulings_of(&clone.join("specs/463-layout"))
+                .contains_key(&trigger),
+            "{subject}: ruled in the clone's 463"
+        );
+    }
+    for tree in [&clone, &check] {
+        assert!(!tree.join("specs/474-docs/arbiter.jsonl").exists());
+    }
+    assert!(!check.join("specs/463-layout/arbiter.jsonl").exists());
+    // a lane batch's own number is no feature: `lane-24-fixup` stays the active feature's, as before
+    let r = run(
+        &clone,
+        &["ask", "lane-124-fixup", "is the fix-up worth another round"],
+    );
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert_eq!(
+        owed_at(&clone.join(".git"))["ask:lane-124-fixup"]["feature"],
+        "474-docs"
+    );
+    // a subject naming a feature no directory holds is refused, as `ask:<NNN>-...` is
+    let r = run(
+        &clone,
+        &["ask", "lane-998-T01", "is this worth another attempt"],
+    );
+    assert_eq!(r.code, 2, "{}", r.stderr);
+    assert!(r.stderr.contains("names feature 998"), "{}", r.stderr);
+}
+
+/// 468 T50, the round triggers (`round:<check>|q:<n>@3`): 474 T11's rulings went to 451's file. That is their home - a record
+/// check's round is filed and ruled in the feature its count began in (451 T227: the owed row's `feature`, written by `trip_under`
+/// from the check state's `round_home`), and the round guard reads its rulings there (`checks::rounds::cap`'s `home_dir`, then
+/// `rulings_of`), whatever feature is active. Pinned: the ruling follows the owed row into 451, never the active 474, in the
+/// coordinator's tree when ruled from the lane's.
+#[test]
+fn a_record_round_is_ruled_in_its_unit_s_home_feature_where_the_round_guard_reads_it() {
+    let (_held, clone, check) = clone_and_check("t50-round");
+    for tree in [&clone, &check] {
+        std::fs::create_dir_all(tree.join("specs/451-home")).unwrap();
+    }
+    owe(
+        &clone,
+        &json!({"round:record-format|q:0097@3": {"kind": "round", "unit": "record-format|q:0097", "feature": "451-home", "t": 1}}),
+    );
+    let w = json!({"ruling": "continue", "why": "w"});
+    record_ruling(
+        &own(&check),
+        "round:record-format|q:0097@3",
+        &w,
+        "round-arbiter",
+        None,
+        false,
+    )
+    .unwrap();
+    let home = l7r_shared::checks::arbiter::rulings_of(&clone.join("specs/451-home"));
+    assert!(home.contains_key("round:record-format|q:0097@3"));
+    assert_eq!(
+        l7r_shared::checks::arbiter::continues_of(&home, "round:record-format|q:0097@", 0),
+        1
+    );
+    assert!(!clone.join("specs/474-docs/arbiter.jsonl").exists());
+    assert!(!check.join("specs/451-home/arbiter.jsonl").exists());
+}
