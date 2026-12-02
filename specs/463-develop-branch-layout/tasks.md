@@ -62,8 +62,6 @@ Written 2026-12-02 (UTC), once step 5 landed (step 6's precondition): the plan's
 
 ### Steps 7 to 13 - one line each, written in full when the step's precondition stands
 
-- [ ] T029 (waits: T112-T113 land) Write step 6's tasks when step 6's precondition stands (step 5 landed): units M1, M2, M3, the migration's command (`make layout-check`, `layout-move`, `layout-restore`, the handout pause) on a scratch world (D6, D7). Verify: `make rust-test CRATE=rust/gate/crates/task`; the parked-clone refusal's guard suite. Pipeline after: unchanged (the command is unused until step 7). Rollback: the steps' rule. Answered 2026-12-02: T115 to T121 (units M1a to M3b, the plan's M1, M2 and M3 split at the session's ruling), under Step 6's heading.
-      research: rendering
 - [ ] T030 (waits: T115-T121 land) Write step 7's tasks when step 7's precondition stands (step 6 landed; S1's `.gitignore` line and H3's sweep rule on `main`; `make layout-check` clean for `trees`; the record's line stating each tree's expected cold builds and disk, D4, landed first): unit V1 (three jobs), the new trees made and warmed, additive. Pipeline after: the old pipeline, unchanged; the new trees stand idle. Rollback: `make layout-restore STEP=trees`.
       research: rendering
 - [ ] T031 (waits: T030 lands) Write step 8's tasks when step 8's precondition stands (D7's, each shown by `make layout-check`; handouts paused and the drain complete): unit V2 (three jobs), the cutover, the one pause. Pipeline after: the new layout. Rollback: `make layout-restore STEP=cutover`, under D7's precondition mirrored.
