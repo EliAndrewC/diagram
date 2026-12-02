@@ -5,7 +5,8 @@
 //! l7r-gate research-claims claim <questions> --feature N [--status S] [--release OWNER --why W]   make research-claim
 //! l7r-gate research-claims query <questions>                                                     make research-claims
 //! l7r-gate research-claims sweep                                 release every live claim of a closed feature, one line each
-//! l7r-gate research-claims move --to DIR [--then SWITCH]         the sheet moved under its lock, the old sealed (463 T104, [`moving`])
+//! l7r-gate research-claims move --to DIR [--then SWITCH] [--reown FROM=TO]   the sheet moved under its lock, the old sealed (463 T104,
+//!                                                                              T105, [`moving`])
 //! ```
 //!
 //! WHY (the GM, 2026-10-10, specs/376-research-group-fixed-costs/request.md): *"any time we have a process that requires editing a
@@ -464,7 +465,7 @@ pub fn claim(ask: &Ask, top: &Path, sheet: &Path, today: &str) -> Result<(i32, S
     Ok((0, format!("research-claim: recorded - {line}")))
 }
 
-const USAGE: &str = "usage: l7r-gate research-claims [-h] [--feature FEATURE] [--status STATUS] [--release RELEASE] [--why WHY] [--to TO] [--then THEN] {claim,query,sweep,move} [questions]\n";
+const USAGE: &str = "usage: l7r-gate research-claims [-h] [--feature FEATURE] [--status STATUS] [--release RELEASE] [--why WHY] [--to TO] [--then THEN] [--reown REOWN] {claim,query,sweep,move} [questions]\n";
 
 /// What the command reads of its process.
 pub struct Env {
@@ -495,6 +496,7 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
         Spec::value("--why"),
         Spec::value("--to"),
         Spec::value("--then"),
+        Spec::value("--reown"),
     ];
     let p = match parse_with(args, &specs, 2) {
         Ok(p) => p,
@@ -515,7 +517,20 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
             return usage("move needs --to <the directory the sheet moves into>");
         }
         let then = Some(p.text("--then", "")).filter(|t| !t.is_empty());
-        return match moving::relocate(&env.sheet, &py_path(to), then) {
+        let spec = p.text("--reown", "");
+        let asked = match (!spec.is_empty()).then(|| moving::owners(spec)).transpose() {
+            Ok(asked) => asked,
+            Err(why) => return usage(&why),
+        };
+        // the tree's top and the date read only when a reown asks them
+        let ctx = asked.map(|o| (o, root(&env.cwd), (env.today)()));
+        let reown = ctx.as_ref().map(|((from, to), top, today)| moving::Reown {
+            from,
+            to,
+            top,
+            today,
+        });
+        return match moving::relocate(&env.sheet, &py_path(to), then, reown.as_ref()) {
             Ok((0, said)) => reply(format!("{said}\n"), String::new(), 0),
             Ok((code, said)) => reply(String::new(), format!("{said}\n"), code),
             Err(why) => raised("research-claims", String::new(), &why),

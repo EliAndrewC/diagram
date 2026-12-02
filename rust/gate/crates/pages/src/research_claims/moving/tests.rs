@@ -198,3 +198,134 @@ fn a_copy_read_back_unequal_or_unreadable_is_an_error() {
     assert!(super::verify(LINES.as_bytes(), &d.join("gone.md")).is_err());
     assert!(super::verify(b"short\n", &copy).is_ok());
 }
+
+/// 463 T105: the clone's live claims change owner at the move - one release line and one reclaim line each (feature, status) of
+/// FROM's live claims, written under the hold before the copy - so the coordinator claims what the clone held and another owner's
+/// claim still refuses it.
+const OWNED: &str = "# owner | feature | item\n\
+diagram-backlog | 463 | Q=0070,0071 | in progress | 2026-12-01\n\
+diagram-backlog | 378 | Q=0072 | checking | 2026-12-01\n\
+diagram-backlog | 378 | Q=0073 | released by diagram-backlog: gone | 2026-12-01\n\
+other | 378 | Q=0080 | in progress | 2026-12-01\n";
+
+#[test]
+fn a_reown_moves_the_live_claims_to_the_new_owner_under_the_hold() {
+    let (d, env) = world("claims-move-reown", OWNED);
+    let to = d.join("new");
+    let r = run(
+        &env,
+        &[
+            "move",
+            "--to",
+            &to.to_string_lossy(),
+            "--reown",
+            "diagram-backlog=coordinator",
+        ],
+    );
+    assert_eq!(r.code, 0, "{}{}", r.stdout, r.stderr);
+    assert!(
+        r.stdout
+            .contains("2 claim line(s) reowned from diagram-backlog to coordinator"),
+        "{}",
+        r.stdout
+    );
+    let moved = std::fs::read_to_string(to.join("s.md")).unwrap();
+    assert_eq!(moved, std::fs::read_to_string(&env.sheet).unwrap());
+    assert!(moved.starts_with(OWNED));
+    // one release and one reclaim line each (feature, status) of the live claims; the released Q=0073 and the other owner's untouched
+    let day = (env.today)();
+    let want: Vec<String> = [
+        "diagram-backlog | 378 | Q=0072 | released by diagram-backlog: reowned to coordinator at the claims sheet's move",
+        "diagram-backlog | 463 | Q=0070,0071 | released by diagram-backlog: reowned to coordinator at the claims sheet's move",
+        "coordinator | 378 | Q=0072 | checking",
+        "coordinator | 463 | Q=0070,0071 | in progress",
+    ]
+    .iter()
+    .map(|l| format!("{l} | {day}"))
+    .collect();
+    let added: Vec<&str> = moved[OWNED.len()..].lines().collect();
+    assert_eq!(added, want);
+    // a rerun is already moved, and writes nothing more
+    let again = run(
+        &env,
+        &[
+            "move",
+            "--to",
+            &to.to_string_lossy(),
+            "--reown",
+            "diagram-backlog=coordinator",
+        ],
+    );
+    assert_eq!(again.code, 0, "{}", again.stderr);
+    assert!(again.stdout.contains("already moved"), "{}", again.stdout);
+    // the coordinator, a tree named so, now holds them: its claim stands, another owner's still refuses
+    let top = d.join("coordinator");
+    std::fs::create_dir_all(&top).unwrap();
+    let sheet = to.join("s.md");
+    fn ask(qs: &[String]) -> super::super::Ask<'_> {
+        super::super::Ask {
+            qs,
+            feature: "463",
+            status: "in progress",
+            release: "",
+            why: "",
+        }
+    }
+    let mine = ["0070".to_owned(), "0072".to_owned()];
+    assert_eq!(
+        super::super::claim(&ask(&mine), &top, &sheet, "2026-12-02")
+            .unwrap()
+            .0,
+        0
+    );
+    let theirs = ["0080".to_owned()];
+    assert_eq!(
+        super::super::claim(&ask(&theirs), &top, &sheet, "2026-12-02")
+            .unwrap()
+            .0,
+        1
+    );
+}
+
+#[test]
+fn a_reown_after_a_failed_switch_replaces_the_copy_it_left_and_a_bad_reown_is_refused() {
+    let (d, env) = world("claims-move-reown-rerun", OWNED);
+    let to = d.join("new");
+    let failed = run(
+        &env,
+        &["move", "--to", &to.to_string_lossy(), "--then", "exit 3"],
+    );
+    assert_eq!(failed.code, 1, "{}", failed.stderr);
+    // the rerun with the reown: the copy left equal to the sheet before its lines is replaced, not refused as differing
+    let r = run(
+        &env,
+        &[
+            "move",
+            "--to",
+            &to.to_string_lossy(),
+            "--reown",
+            "diagram-backlog=coordinator",
+        ],
+    );
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert_eq!(
+        std::fs::read_to_string(to.join("s.md")).unwrap(),
+        std::fs::read_to_string(&env.sheet).unwrap()
+    );
+    for bad in ["coordinator", "a=a", "=b", "a=", "a=b c", "a=b|c"] {
+        let (d2, env2) = world("claims-move-reown-bad", OWNED);
+        let r = run(
+            &env2,
+            &[
+                "move",
+                "--to",
+                &d2.join("new").to_string_lossy(),
+                "--reown",
+                bad,
+            ],
+        );
+        assert_eq!(r.code, 2, "{bad}: {}", r.stderr);
+        assert!(r.stderr.contains("--reown FROM=TO"), "{bad}: {}", r.stderr);
+        assert!(!d2.join("new").exists(), "{bad}");
+    }
+}

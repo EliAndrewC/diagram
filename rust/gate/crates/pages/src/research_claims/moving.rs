@@ -11,6 +11,14 @@
 //! equal copy in place, so a rerun reuses it; (4) the old sheet sealed read-only (`a-w`) and the lock released, so a writer that waited
 //! on it fails loudly on the sealed sheet instead of landing a line no tree reads. A copy already there that differs is refused (it may
 //! hold claims made at the new place); a sealed sheet with an equal copy is already moved.
+//!
+//! THE OWNER AT THE MOVE (463 T105): a claim's owner is its tree's directory name, so after step 8 the coordinator claims as
+//! `coordinator` while the clone's live claims stay `diagram-backlog`'s and would refuse it as another session's. `--reown FROM=TO`
+//! writes, under the same hold and before the copy, one release line and one reclaim line for each (feature, status) of FROM's live
+//! claims: `FROM | <f> | Q=<qs> | released by FROM: reowned to TO at the claims sheet's move | <date>`, then `TO | <f> | Q=<qs> |
+//! <status> | <date>`. Chosen over an owner alias in [`super::claim`] (a read-time map `diagram-backlog -> coordinator`) because the
+//! sheet then records the change itself, every later reader needs no rule, and the alias would outlive the parked clone. A rerun
+//! finds no live claim of FROM and writes nothing; a copy a failed switch left equal to the sheet before the lines is replaced.
 
 use std::io::Write as _;
 use std::os::unix::fs::PermissionsExt as _;
@@ -67,12 +75,68 @@ fn place(bytes: &[u8], dest: &Path) -> Result<(), String> {
         .map_err(io(&dir))
 }
 
-/// The sheet at `sheet` moved into `to` as this module's header says, `then` the switch run inside the hold.
+/// The owner the live claims change to at the move (463 T105), with what reading them needs: the tree's top (feature 303's old page
+/// map) and the date its lines carry.
+pub struct Reown<'a> {
+    pub from: &'a str,
+    pub to: &'a str,
+    pub top: &'a Path,
+    pub today: &'a str,
+}
+
+/// `FROM=TO` read as two distinct owner names a sheet line can carry (no blank, no `|`, no whitespace).
+///
+/// # Errors
+///
+/// Anything else, with the form it wants.
+pub fn owners(spec: &str) -> Result<(&str, &str), String> {
+    let ok = |n: &str| !n.is_empty() && !n.contains('|') && !n.contains(char::is_whitespace);
+    match spec.split_once('=') {
+        Some((from, to)) if ok(from) && ok(to) && from != to => Ok((from, to)),
+        _ => Err(format!(
+            "--reown FROM=TO wants two distinct owner names, e.g. diagram-backlog=coordinator (got {spec:?})"
+        )),
+    }
+}
+
+/// The release and reclaim lines of `reown.from`'s live claims in `text`, one pair per (feature, status).
+fn reowned(text: &str, reown: &Reown) -> Vec<String> {
+    let held = super::live(&l7r_shared::speckit::splitlines(text), reown.top);
+    let mut groups: std::collections::BTreeMap<(String, String), Vec<String>> =
+        std::collections::BTreeMap::new();
+    for (q, rows) in &held {
+        for r in rows.iter().filter(|r| r.owner == reown.from) {
+            groups
+                .entry((r.feature.clone(), r.status.clone()))
+                .or_default()
+                .push(q.clone());
+        }
+    }
+    let (from, to, today) = (reown.from, reown.to, reown.today);
+    let released = groups.iter().map(|((f, _), qs)| {
+        format!(
+            "{from} | {f} | Q={} | released by {from}: reowned to {to} at the claims sheet's move | {today}",
+            qs.join(",")
+        )
+    });
+    let reclaimed = groups
+        .iter()
+        .map(|((f, status), qs)| format!("{to} | {f} | Q={} | {status} | {today}", qs.join(",")));
+    released.chain(reclaimed).collect()
+}
+
+/// The sheet at `sheet` moved into `to` as this module's header says, `then` the switch run inside the hold, `reown` the live claims'
+/// owner changed under it first.
 ///
 /// # Errors
 ///
 /// What a directory, the lock, a write, the read-back or the seal raised.
-pub fn relocate(sheet: &Path, to: &Path, then: Option<&str>) -> Result<Moved, String> {
+pub fn relocate(
+    sheet: &Path,
+    to: &Path,
+    then: Option<&str>,
+    reown: Option<&Reown>,
+) -> Result<Moved, String> {
     if !sheet.is_file() {
         return Ok(refused(&format!("no sheet at {}", sheet.display())));
     }
@@ -85,7 +149,7 @@ pub fn relocate(sheet: &Path, to: &Path, then: Option<&str>) -> Result<Moved, St
             lock_path.display()
         )));
     };
-    let bytes = std::fs::read(sheet).map_err(io(sheet))?;
+    let mut bytes = std::fs::read(sheet).map_err(io(sheet))?;
     if !bytes.is_empty() && !bytes.ends_with(b"\n") {
         return Ok(refused(&format!(
             "{}'s last line has no newline: a line is half-written - finish or release it through make research-claim, then rerun",
@@ -103,7 +167,7 @@ pub fn relocate(sheet: &Path, to: &Path, then: Option<&str>) -> Result<Moved, St
     }
     let sealed = std::fs::metadata(sheet).map_err(io(sheet))?.permissions();
     let there = dest.is_file();
-    let equal = there && verify(&bytes, &dest).is_ok();
+    let mut equal = there && verify(&bytes, &dest).is_ok();
     if sealed.mode() & 0o222 == 0 {
         return Ok(if equal {
             (
@@ -127,6 +191,21 @@ pub fn relocate(sheet: &Path, to: &Path, then: Option<&str>) -> Result<Moved, St
             "{} is there and differs from the sheet (it may hold claims made at the new place) - compare the two by hand",
             dest.display()
         )));
+    }
+    let mut reowned_said = String::new();
+    if let Some(reown) = reown {
+        let lines = reowned(&String::from_utf8_lossy(&bytes), reown);
+        if !lines.is_empty() {
+            super::append(sheet, &lines)?;
+            bytes = std::fs::read(sheet).map_err(io(sheet))?;
+            equal = false;
+        }
+        reowned_said = format!(
+            "; {} claim line(s) reowned from {} to {}",
+            lines.len() / 2,
+            reown.from,
+            reown.to
+        );
     }
     if !equal {
         place(&bytes, &dest)?;
@@ -167,7 +246,7 @@ pub fn relocate(sheet: &Path, to: &Path, then: Option<&str>) -> Result<Moved, St
     Ok((
         0,
         format!(
-            "research-claims move: {lines} line(s), {} bytes, to {} (compared equal), {switched}; the old sheet {} sealed read-only",
+            "research-claims move: {lines} line(s), {} bytes, to {} (compared equal), {switched}; the old sheet {} sealed read-only{reowned_said}",
             bytes.len(),
             dest.display(),
             sheet.display()

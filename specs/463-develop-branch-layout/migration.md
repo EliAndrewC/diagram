@@ -228,9 +228,15 @@ reader (D1), else stays with `.clones/` until step 12:
   5. Check, from the coordinator's tree: `make research-claims Q="<questions with live claims>"` names the claims it named from
      the clone before step 1.
 
-  Owed before step 8 runs it: a claim's owner is its tree's directory name, so after the switch the coordinator claims as
-  `coordinator` while the clone's live claims stay `diagram-backlog`'s and refuse it as another session's (463 T105; until it
-  is decided, released by name, `RELEASE=diagram-backlog`).
+  The live claims' owner (463 T105, decided 2026-12-02): a claim's owner is its tree's directory name, so after the switch the
+  coordinator claims as `coordinator` while the clone's live claims would stay `diagram-backlog`'s and refuse it as another
+  session's. The move changes their owner itself: `REOWN=diagram-backlog=coordinator` on `make research-claims-move` writes, under
+  the same hold and before the copy, one release line (`released by diagram-backlog: reowned to coordinator at the claims sheet's
+  move`) and one reclaim line (`coordinator`, the same feature, questions and status) for each (feature, status) of the clone's
+  live claims, so both sheets carry them and the coordinator holds them from its first claim. Chosen over an owner map in the
+  claim path (`diagram-backlog` read as `coordinator`): the sheet records the change itself, no reader needs a rule, and no alias
+  outlives the parked clone. A rerun writes nothing (no live claim of `diagram-backlog` is left); a copy that a failed switch
+  left equal to the sheet before the lines is replaced. Pinned by `research_claims/moving/tests.rs`'s two `a_reown_` tests.
 - `RESEARCH-PEER-CHECKS.log` (32 KB, 2026-09-29) - read by nothing: dead, left.
 
 **Every cache's size** (`~/.cache/l7r-cargo-target/`, observed 2026-12-01 about 15:15Z, method: `du -s --block-size=1G` per
@@ -399,12 +405,12 @@ stated in full in the entry above that it cites. The order is the drafter's, set
 1. **The origin check** (T88; "Owed by steps 7 and 8"), before the pause: T139's step (1). Observed 2026-12-02 ~17:50Z (method:
    `git -C /diagram ls-remote --get-url origin`): `https://github.com/EliAndrewC/diagram`, so it passes today.
 2. **The claims sheet moved** (T104, T107; `.clones/`'s `RESEARCH-CLAIMS.md` entry), with the registry switch under one hold:
-   T140's job (1)(a), `make research-claims-move TO=/diagram/.worktrees THEN="make layout-move STEP=cutover"` from the clone. THEN
+   T140's job (1)(a), `make research-claims-move TO=/diagram/.worktrees THEN="make layout-move STEP=cutover" REOWN=diagram-backlog=coordinator` from the clone. THEN
    is the whole cutover, not its registry write alone: `layout-move STEP=cutover` writes the registry as its own step 5, after the
    refs, the state and the coordinator's tree, and offers no command that writes only that entry - the drafter's choice, the
    route that needs no code (the other, a cutover step that moves the sheet itself, is a change to `cutover.rs`). Its cost: every
    claim write waits on the old sheet's lock for the cutover's length, inside the pause, where no builder runs. A cutover that
-   fails refuses the switch: the old sheet stays live and unsealed, the copy left equal. The live claims' owner as T105 decides.
+   fails refuses the switch: the old sheet stays live and unsealed, the copy left equal. The live claims' owner moved by the same command's `REOWN=diagram-backlog=coordinator` (T105).
 3. **The credential installed into `/diagram/.git`** (T86; the common directory's `github-credentials` entry), before the first
    push from the new layout: T140's job (1)(b).
 4. **The tooling-state branch carried** (T87; the tooling-state branch entry), after the move and before the first push: T140's
