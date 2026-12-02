@@ -96,3 +96,75 @@ fn a_check_the_fix_up_does_not_keep_or_another_attempt_s_mark_runs_as_before() {
         .stdout
         .contains("kept across"));
 }
+
+/// `git` in `root`, as the test's own committer; its output.
+fn git(root: &Path, words: &[&str]) -> String {
+    let done = std::process::Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args([
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "commit.gpgsign=false",
+        ])
+        .args(words)
+        .output()
+        .unwrap();
+    assert!(done.status.success(), "{words:?}: {done:?}");
+    String::from_utf8_lossy(&done.stdout).trim().to_owned()
+}
+
+/// RED FIRST (468 T23): a fix-up answering a coverage gap or a test red keeps its checks only in the crates its commit does not touch
+/// (`untouched`): the crate it touched runs again, the other stands on its red attempt's green; a commit git cannot read keeps nothing.
+#[test]
+fn an_untouched_keep_runs_the_crate_the_fix_up_s_commit_touches_and_keeps_the_other() {
+    let (root, world) = binary_world();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "the red attempt's tree"]);
+    let world = told(world, &[(ATTEMPT, "lane-1-1")]);
+    assert_eq!(answer(&world, "test", &[], false).code, 0);
+    assert_eq!(test_runs(&world), 2);
+    // the coverage fix adds a test to rust/a alone; rust/b's key moves outside its commit (a stand-in for a key a dependency moves)
+    std::fs::write(root.join("rust/a/src/lib.rs"), "//! the gap's test\n").unwrap();
+    std::fs::write(root.join("rust/b/src/lib.rs"), "//! moved beside it\n").unwrap();
+    test_binary(&world.target.join("exe"), "the gap's test");
+    git(&root, &["add", "rust/a/src/lib.rs"]);
+    git(&root, &["commit", "-qm", "the coverage fix-up"]);
+    let sha = git(&root, &["rev-parse", "HEAD"]);
+    let across = format!("{sha} lane-1-1 test,cover untouched");
+    let world = told(world, &[(ATTEMPT, "lane-1-2"), (ACROSS, across.as_str())]);
+    let kept = answer(&world, "test", &[], false);
+    assert_eq!(kept.code, 0);
+    assert_eq!(test_runs(&world), 3, "rust/a alone run: {}", kept.stdout);
+    assert!(!kept
+        .stdout
+        .contains(&format!("kept across fix-up {sha} on rust/a")));
+    assert!(
+        kept.stdout
+            .contains(&format!("test kept across fix-up {sha} on rust/b")),
+        "{}",
+        kept.stdout
+    );
+    // a scope the run does not know, or a commit git cannot read, keeps nothing
+    fixed(&root, &world, "moved");
+    let world = told(
+        world,
+        &[
+            (ATTEMPT, "lane-1-3"),
+            (ACROSS, "0000000000 lane-1-2 test untouched"),
+        ],
+    );
+    assert!(!answer(&world, "test", &[], false)
+        .stdout
+        .contains("kept across"));
+    assert_eq!(test_runs(&world), 5);
+    fixed(&root, &world, "sideways");
+    let world = told(world, &[(ACROSS, "abc1234567 lane-1-3 test sideways")]);
+    assert!(!answer(&world, "test", &[], false)
+        .stdout
+        .contains("kept across"));
+    assert_eq!(test_runs(&world), 7);
+}

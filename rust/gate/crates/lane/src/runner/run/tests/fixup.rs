@@ -476,8 +476,9 @@ fn an_owed_guard_message_a_change_carries_asks_the_fix_up_too() {
     assert_eq!(w.events(), ["batch", "carry", "run", "fixup", "owed"]);
 }
 
-/// THE CLASS TABLE (468 T19, `fixup/across.rs`): a fix-up answering only lint and format reds keeps the crate checks' tests and
-/// coverage; any red of no class - a coverage gap, a first-pass row - keeps nothing, and so does no red at all.
+/// THE CLASS TABLE (468 T19, T23, `fixup/across.rs`): a fix-up answering only lint and format reds keeps the crate checks' tests and
+/// coverage in every crate; one answering a test or coverage red keeps them only in the crates its commit does not touch; any red of
+/// no class - a build, a first-pass row - keeps nothing, and so does no red at all.
 #[test]
 fn a_fix_up_keeps_the_checks_its_reds_classes_share() {
     let units = |u: &[&str]| u.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
@@ -487,8 +488,18 @@ fn a_fix_up_keeps_the_checks_its_reds_classes_share() {
         fixup::across::keeps(&units(&["lib/two lint", "lib/one format"])),
         all
     );
-    assert!(fixup::across::keeps(&units(&["lib/two lint", "a.rs cover-run"])).is_empty());
+    let lint = units(&["lib/two lint", "lib/one format"]);
+    assert!(!fixup::across::untouched(&lint));
+    // RED FIRST (468 T23): a coverage gap or a test red kept nothing before it
+    let gap = units(&["lib/two lint", "a.rs cover-run"]);
+    assert_eq!(fixup::across::keeps(&gap), all);
+    assert!(fixup::across::untouched(&gap));
+    let test = units(&["lib/two test", "lib/one cover-run"]);
+    assert_eq!(fixup::across::keeps(&test), all);
+    assert!(fixup::across::untouched(&test));
+    assert!(fixup::across::keeps(&units(&["lib/two lint", "lib/two cover-build"])).is_empty());
     assert!(fixup::across::keeps(&units(&["first-pass lint"])).is_empty());
+    assert!(fixup::across::keeps(&units(&["first-pass test"])).is_empty());
     assert!(fixup::across::keeps(&units(&["lib/twolint"])).is_empty());
     assert!(fixup::across::keeps(&[]).is_empty());
 }
@@ -535,9 +546,10 @@ fn a_lint_only_fix_up_s_attempt_is_told_to_keep_the_red_attempt_s_tests() {
     assert_eq!(of(&w, "landed").len(), 1);
 }
 
-/// A coverage gap's fix-up adds tests, so its attempt keeps nothing (the class table): told its attempt alone.
+/// RED FIRST (468 T23): a coverage gap's fix-up adds tests, so its attempt keeps the tests and coverage of the crates its commit does
+/// not touch (the class table's `untouched`); before it, told its attempt alone.
 #[test]
-fn a_coverage_fix_up_s_attempt_keeps_nothing() {
+fn a_coverage_fix_up_s_attempt_keeps_the_crates_its_commit_does_not_touch() {
     let w = gapped(
         "lane-fixup-across-gap",
         "a.txt - lines no test reaches: 3\n",
@@ -546,7 +558,11 @@ fn a_coverage_fix_up_s_attempt_keeps_nothing() {
     w.hand_in("461", "T01", "a.txt", "a\n");
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
-    fix(&w, "lane-1", "fixed.txt");
+    let fixed = fix(&w, "lane-1", "fixed.txt");
     assert_eq!(step(&l), Ok(true));
-    assert_eq!(told(&w), ["lane-1-1|", "lane-1-2|"]);
+    let kept = format!(
+        "lane-1-2|{} lane-1-1 test,test-counters,cover untouched",
+        &fixed[..10]
+    );
+    assert_eq!(told(&w), ["lane-1-1|".to_owned(), kept]);
 }

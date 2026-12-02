@@ -6,14 +6,16 @@
 //!
 //! THE CLASS TABLE ([`KEEPS`], a GUESS table; `dev/audits/fixup-kept-results.md`): each class of red a fix-up answers, and the checks
 //! that passed beside it which its fix keeps. The batch's next attempt keeps a check where EVERY red the fix-up answered is of a class
-//! keeping it: the checks the classes share, none where any red is of no class (a coverage gap, a first-pass row, a guard message).
+//! keeping it: the checks the classes share, none where any red is of no class (a build, a first-pass row, a guard message); where any
+//! red is a test or a coverage one, only in the crates the fix-up's commit does not touch (468 T23, [`UNTOUCHED`]).
 //!
 //! WHEN ([`kept`]): that attempt is the fix-up's own - its commit not dropped, the set the fix-up was asked over, and the same main
 //! beneath it as the red attempt's (the merge base of the batch as carried and `origin/main`, against the tree's and `origin/main`'s).
 //! A halving's set, a cut, a re-carry onto a moved main all keep nothing, so what is kept is only what the fix itself could change.
 //!
-//! HOW: the attempt's `make land` is told `L7R_KEPT_ACROSS=<the fix-up's short sha> <batch>-<red attempt> <check,check>`, and every
-//! attempt `L7R_LANE_ATTEMPT=<batch>-<n>` ([`ATTEMPT`]); the crate checks mark each crate green at the attempt that ran it and stand
+//! HOW: the attempt's `make land` is told `L7R_KEPT_ACROSS=<the fix-up's short sha> <batch>-<red attempt> <check,check>`, with
+//! `untouched` after it where the keep is the untouched crates' alone, and every attempt `L7R_LANE_ATTEMPT=<batch>-<n>`
+//! ([`ATTEMPT`]); the crate checks mark each crate green at the attempt that ran it and stand
 //! on that mark where told to, saying `kept across fix-up <sha>` and keeping no new green - so the next landing's gate runs the check
 //! again over the fixed code, the backstop the GM named (`l7r-gate`'s `rustc/across.rs`).
 
@@ -30,31 +32,53 @@ pub(in crate::runner::run) const ATTEMPT: &str = "L7R_LANE_ATTEMPT";
 /// The variable a fix-up's attempt is told what it keeps in: `<the fix-up's sha> <batch>-<red attempt> <check,check>`.
 pub(in crate::runner::run) const ACROSS: &str = "L7R_KEPT_ACROSS";
 
-/// THE CLASS TABLE (GUESS; `dev/audits/fixup-kept-results.md`): a red's class - its unit's step - and the passed checks a fix-up
-/// answering it keeps. A lint or a format fix moves code a test or a coverage run almost never judges differently (the GM: "the risk of
-/// a test failing because of a lint error is very small"), so neither re-runs the crate checks' tests or coverage. Not in the table, so
-/// keeping nothing: a coverage gap (`<file> cover-run`), whose fix adds tests - its own crates' tests and coverage are what it changes
-/// (468 T23 prices keeping the other crates'); a first-pass row and a guard message, whose fixes are no code's.
-pub(in crate::runner::run) const KEEPS: [(&str, &[&str]); 2] = [
-    ("lint", &["test", "test-counters", "cover"]),
-    ("format", &["test", "test-counters", "cover"]),
+/// The crate checks a fix-up's class keeps.
+const CRATE_CHECKS: &[&str] = &["test", "test-counters", "cover"];
+
+/// The fourth word of [`ACROSS`]: the keep holds only in the crates the fix-up's commit does not touch (`rustc/across.rs` reads it).
+pub(in crate::runner::run) const UNTOUCHED: &str = "untouched";
+
+/// THE CLASS TABLE (GUESS; `dev/audits/fixup-kept-results.md`): a red's class - its unit's step - the passed checks a fix-up
+/// answering it keeps, and whether only in the crates its commit does not touch. A lint or a format fix moves code a test or a
+/// coverage run almost never judges differently (the GM: "the risk of a test failing because of a lint error is very small"), so
+/// neither re-runs the crate checks' tests or coverage anywhere. A test or a coverage red (`<dir> test`, `<file> test`, a coverage gap
+/// `<file> cover-run`, a failed cover run `<dir> cover-run`) is answered by a fix that changes what those checks judge in the crates it
+/// touches - 468 T19's task line, "a fix-up that changes code to answer a test or coverage red re-runs those units in its crates" -
+/// so those crates run again and the rest keep (468 T23). Not in the table, so keeping nothing: a build red, a first-pass row and a
+/// guard message.
+pub(in crate::runner::run) const KEEPS: [(&str, &[&str], bool); 4] = [
+    ("lint", CRATE_CHECKS, false),
+    ("format", CRATE_CHECKS, false),
+    ("test", CRATE_CHECKS, true),
+    ("cover-run", CRATE_CHECKS, true),
 ];
+
+/// The class table's row of red `unit`; none where it is of no class.
+fn class(unit: &str) -> Option<&'static (&'static str, &'static [&'static str], bool)> {
+    // a first-pass row's or a guard message's text may end in a step's word: neither is a crate's red
+    let rows = [crate::attribute::ROW_UNIT, crate::attribute::MESSAGE_UNIT];
+    if rows.iter().any(|r| unit.starts_with(r)) {
+        return None;
+    }
+    KEEPS
+        .iter()
+        .find(|(step, ..)| unit.strip_suffix(step).is_some_and(|d| d.ends_with(' ')))
+}
+
+/// Whether a fix-up answering `units` keeps only in the crates its commit does not touch: some red's class says so.
+pub(in crate::runner::run) fn untouched(units: &[String]) -> bool {
+    units
+        .iter()
+        .any(|u| class(u).is_some_and(|(.., only)| *only))
+}
 
 /// The checks a fix-up answering every red of `units` keeps: those every red's class keeps, in [`KEEPS`]'s order; none where a red
 /// is of no class, or there is none.
 pub(in crate::runner::run) fn keeps(units: &[String]) -> Vec<&'static str> {
-    // a first-pass row's or a guard message's text may end in a step's word: neither is a crate's red
-    let rows = [crate::attribute::ROW_UNIT, crate::attribute::MESSAGE_UNIT];
-    let class = |u: &String| {
-        if rows.iter().any(|r| u.starts_with(r)) {
-            return None;
-        }
-        KEEPS
-            .iter()
-            .find(|(step, _)| u.strip_suffix(step).is_some_and(|d| d.ends_with(' ')))
-            .map(|(_, kept)| *kept)
-    };
-    let classes: Option<Vec<&[&str]>> = units.iter().map(class).collect();
+    let classes: Option<Vec<&[&str]>> = units
+        .iter()
+        .map(|u| class(u).map(|(_, kept, _)| *kept))
+        .collect();
     let Some((first, rest)) = classes.as_deref().and_then(<[_]>::split_first) else {
         return Vec::new();
     };
@@ -95,8 +119,19 @@ pub(in crate::runner::run) fn kept(
     };
     let then = main(line["base"].as_str()?);
     let same = carried == shas && !then.is_empty() && then == main("HEAD");
-    (same && !checks.is_empty())
-        .then(|| format!("{} {id}-{} {}", short(commit), line["n"], checks.join(",")))
+    let scope = if untouched(&units) {
+        format!(" {UNTOUCHED}")
+    } else {
+        String::new()
+    };
+    (same && !checks.is_empty()).then(|| {
+        format!(
+            "{} {id}-{} {}{scope}",
+            short(commit),
+            line["n"],
+            checks.join(",")
+        )
+    })
 }
 
 /// [`ACROSS`]'s value for attempt over `shas` of batch `id` in `tree`, read from the lane's log: [`kept`] of its fix-up, none where the

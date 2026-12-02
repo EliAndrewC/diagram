@@ -26,10 +26,19 @@ THE CLASS TABLE, `KEEPS` (a GUESS table; nothing measured stands behind any row 
 |---|---|---|
 | a crate's `lint` | `test`, `test-counters`, `cover` | lint, format, dead, hooks-test, the rest of `make done` |
 | a crate's `format` | `test`, `test-counters`, `cover` | the same |
-| a coverage gap (`<file> cover-run`) | nothing (468 T23 prices keeping the crates it did not touch) | everything |
-| a first-pass row, a guard message | nothing | everything |
+| a test red (`<dir> test`, `<file> test`) | `test`, `test-counters`, `cover` in the crates the fix-up's commit does not touch (468 T23, `untouched`) | the touched crates' checks, and the rest as for lint |
+| a coverage red (a gap `<file> cover-run`, a failed run `<dir> cover-run`) | the same (468 T23) | the same |
+| a build red, a first-pass row, a guard message | nothing | everything |
 
-A fix-up keeps what every class of its reds keeps; one red of no class keeps nothing. Not built here: `hooks-test` kept across a
+A fix-up keeps what every class of its reds keeps; one red of no class keeps nothing; one test or coverage red among them limits the
+keep to the untouched crates. A crate is TOUCHED where the fix-up's commit (`git diff-tree` against its parent) changes one of its own
+inputs as the correctness tier reads them (`rustc/changed.rs`'s `owns`: a file its directory holds most nearly, a workspace manifest,
+a declared read, a file compiled in); a commit git cannot read keeps nothing. WHY 468 T23: T19's task line, "a fix-up that changes
+code to answer a test or coverage red re-runs those units in its crates" - in its crates, not in every crate. PRICE (unmeasured,
+2026-12-01): a coverage fix adds tests to the crates of the files the gap named, so what it saves is the test and coverage runs of
+every other crate whose kept key moved with the batch - at a fix-up attempt, the crates built on the touched ones (33 of 35 build on
+`rust/guard/shared`, `rustc/changed.rs`'s head); what it costs is a dependent's test that the touched crate's change breaks, red on
+main until the next landing's gate re-runs it, as for lint. Not built here: `hooks-test` kept across a
 lint fix-up (468 T24) - its stamps are the suites' own (`tests/hooks/hookrun.sh`), outside the crate checks.
 
 WHEN it applies (the lane): only the attempt that is the fix-up's own - its commit not dropped, the set it was asked over, and the

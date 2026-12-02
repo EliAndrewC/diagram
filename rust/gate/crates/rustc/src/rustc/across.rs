@@ -8,9 +8,16 @@
 //! (`rust-checks/<check>-<crate>.attempts`, the last [`KEEP`]). A check the fix-up's attempt is told to keep STANDS on its red
 //! attempt's mark: not run, its line `kept across fix-up <sha>`, and no green kept for the fixed code - so its key, moved by the fix,
 //! runs at the next landing's gate, the backstop the GM named. A fresh run (`L7R_RUST_FRESH`) and a filtered one stand on nothing.
+//!
+//! A FOURTH WORD, [`UNTOUCHED`] (468 T23: a fix-up answering a test or coverage red - "a fix-up that changes code to answer a test or
+//! coverage red re-runs those units in its crates", 468 T19's task line): the keep holds only for a crate none of whose own inputs
+//! (`changed::owns`, the correctness tier's reading) the fix-up's commit changes; a crate it touches runs as before, and so does every
+//! crate where git cannot read the commit. Any other fourth word keeps nothing.
 
+use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 
 use super::kept::{kept_path, Kept};
 use super::World;
@@ -19,6 +26,8 @@ use super::World;
 const ATTEMPT: &str = "L7R_LANE_ATTEMPT";
 /// The variable naming what a fix-up's attempt keeps (the lane's).
 const ACROSS: &str = "L7R_KEPT_ACROSS";
+/// The fourth word of [`ACROSS`] limiting its keep to the crates the fix-up's commit does not touch (the lane's).
+const UNTOUCHED: &str = "untouched";
 /// The attempts a crate's check keeps marked (a GUESS knob: a batch's attempts before its one fix-up are few).
 const KEEP: usize = 8;
 
@@ -63,8 +72,17 @@ pub(super) fn stands(
     let told = world.root.opt(ACROSS)?;
     let mut words = told.split_whitespace();
     let (sha, attempt, checks) = (words.next()?, words.next()?, words.next()?);
-    let at = marks(inputs?, cmd, manifest)?;
+    let inputs = inputs?;
+    let at = marks(inputs, cmd, manifest)?;
     let kept = checks.split(',').any(|c| c == cmd) && lines(&at).iter().any(|l| l == attempt);
+    let kept = kept
+        && match words.next() {
+            None => true,
+            Some(UNTOUCHED) => touched(&world.root, sha).is_some_and(|files| {
+                !super::changed::owns(inputs, (&world.root, cmd), manifest, &files)
+            }),
+            Some(_) => false,
+        };
     kept.then(|| {
         let mut line = String::new();
         let _ = writeln!(
@@ -73,4 +91,31 @@ pub(super) fn stands(
         );
         line
     })
+}
+
+/// The paths commit `sha` changes against its parent (both sides of a rename), none where git cannot read it.
+fn touched(root: &Path, sha: &str) -> Option<BTreeSet<String>> {
+    let done = Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args([
+            "diff-tree",
+            "-r",
+            "--root",
+            "--no-commit-id",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            sha,
+        ])
+        .output()
+        .ok()
+        .filter(|o| o.status.success())?;
+    let text = String::from_utf8_lossy(&done.stdout);
+    Some(
+        text.split('\0')
+            .filter(|p| !p.is_empty())
+            .map(str::to_owned)
+            .collect(),
+    )
 }
