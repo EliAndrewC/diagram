@@ -16,6 +16,7 @@ pub mod gatecost;
 pub mod guard_log;
 pub mod lean;
 pub mod maps_moved;
+pub mod pool_count;
 pub mod push_check_times;
 pub mod reads;
 pub mod regressions;
@@ -94,6 +95,8 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("turn-time") => turn_time::cli(rest),
         // the bytes builders' tool calls return from named files (472 T24, the third copy of a scratch analysis)
         Some("reads") => reads::cli(rest, &home()),
+        // the trees held against the builder count, replayed from the pool's log (470 T67, 470 T66's replay)
+        Some("pool-count") => pool_count::cli(rest, tool_yield::now()),
         // the past features' measurement scripts that still run (feature 449 T139, `ask:449-phase3-remainder` Q4), from the tree's
         // top and the working directory, as each script read one or the other
         Some("spec") => spec::cli(rest, root, &std::env::current_dir().unwrap_or_default()),
@@ -106,7 +109,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         ),
         _ => reply(
             String::new(),
-            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | compare | tier-counts | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | reads | audit | spec\n"
+            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | compare | tier-counts | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | reads | pool-count | audit | spec\n"
                 .to_owned(),
             2,
         ),
@@ -165,5 +168,6 @@ mod tests {
         assert_eq!(ask(&["compare"]), 2);
         assert_eq!(ask(&["census"]), 2);
         assert_eq!(ask(&["reads"]), 2);
+        assert_eq!(ask(&["pool-count"]), 2);
     }
 }

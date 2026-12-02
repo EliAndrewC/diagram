@@ -940,7 +940,7 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
 
 mod base;
 mod check;
-mod count;
+pub(crate) mod count;
 pub(crate) mod credentials;
 mod env;
 mod held;
