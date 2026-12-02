@@ -1,5 +1,6 @@
 //! `make repair-moot R=<id> REASON=` (feature 464 T97): a lane repair whose change is ALREADY ON `origin/main` closed, nothing built
 //! (or on `staging` alone, 468 T53, below).
+//!
 //! Why it exists: the stale lane-25 eject (2026-11-29 ~23:50Z) filed repairs r48, r49 and r51-r55 for changes whose code the session
 //! then restored onto staging by hand (66103ae43e, on main by 08ad203da2); `make tick` refused their tasks "ejected by the lane ...
 //! ticked only by its repair's hand-in landing", and no hand-in had anything to bring.
@@ -58,7 +59,7 @@ use std::process::{Command, Stdio};
 use l7r_gate_core::Reply;
 use l7r_gate_land::land::eject_revert::of_record;
 use l7r_gate_land::land::{ended_fixup, folded};
-use l7r_shared::builder_queue::repairs::{self, Repair};
+use l7r_shared::builder_queue::repairs::{self, staged, Repair};
 use serde_json::{json, Value};
 
 /// Where the clone last fetched main.
@@ -481,25 +482,9 @@ fn handed(common: &Path, r: &Repair) -> Vec<String> {
     out
 }
 
-/// A `continue:` ruling asks nothing beyond the resubmit only where it says so in these words (lower-cased): r117's "Resubmit 463
-/// T043 as r115 with no repair", r19's "make NO code change". A `continue:` that asks work of the change - r116's "fix the hang and
-/// resubmit" - says neither, and stays refused: the change standing on main shows its unfixed lines, not the fix (lane-75's tier
-/// review, f123). The phrases are a CONVENTION read from the arbiter's rulings to date, a knob.
-const RESUBMIT_ONLY: [&str; 2] = ["no repair", "no code change"];
-
-/// Whether one unit of an arbiter's ruling is answered by its change standing on main: an `accept:`, or a `continue:` that asks no
-/// more than the resubmit ([`RESUBMIT_ONLY`]).
-fn answered_on_main(unit: &str) -> bool {
-    let t = unit.trim_start();
-    t.starts_with("accept:")
-        || (t.starts_with("continue:") && {
-            let low = t.to_lowercase();
-            RESUBMIT_ONLY.iter().any(|p| low.contains(p))
-        })
-}
-
 /// Whether an arbiter's repair `entry` asks nothing a commit on main does not answer (468 T52): it holds a ruling, and every unit of
-/// it is [`answered_on_main`] - the change standing on main, which the evidence still has to show. r117 (463 T043), ruled
+/// it is [`staged::unit_answered_by_its_change`] (its words [`staged::RESUBMIT_ONLY`], which the queue's offer reads too, lane-85's
+/// tier review f135) - the change standing on main, which the evidence still has to show. r117 (463 T043), ruled
 /// "continue: Resubmit 463 T043 ... with no repair", had its change put back on main by 467 T52 (2aab143338), and the blanket
 /// refusal of every arbiter's repair left it open, its handout empty, offered first by `make builder-next` all the same. A
 /// `process-fault` unit, a `continue:` asking work of the change, or no unit to read, is still refused.
@@ -508,7 +493,7 @@ fn asks_no_process(entry: &Value) -> bool {
         !units.is_empty()
             && units
                 .iter()
-                .all(|u| u.as_str().is_some_and(answered_on_main))
+                .all(|u| u.as_str().is_some_and(staged::unit_answered_by_its_change))
     })
 }
 

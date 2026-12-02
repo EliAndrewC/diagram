@@ -20,10 +20,11 @@ fn lane(common: &std::path::Path, sha: &str, ended: bool) {
         json!({"event": "fixup", "batch": "lane-78", "repair": "r124"})
     );
     if ended {
-        log += &format!(
-            "{}\n",
-            json!({"event": "landed", "batch": "lane-78", "ended": {"why": "superseded"}})
+        log.push_str(
+            &json!({"event": "landed", "batch": "lane-78", "ended": {"why": "superseded"}})
+                .to_string(),
         );
+        log.push('\n');
     }
     put(common, "l7r-lane/lane.jsonl", &log);
     let pool = std::fs::read_to_string(common.join("builder-pool.log")).unwrap_or_default();

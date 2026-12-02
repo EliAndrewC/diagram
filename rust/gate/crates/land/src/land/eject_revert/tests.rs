@@ -757,6 +757,10 @@ fn an_apply_whose_end_did_not_verify_stops_its_carry_back_as_a_conflict_does() {
 /// written here - and a reader that would take a row as a task's state is the rule broken, not a line to add.
 const LEDGER_READERS: &[(&str, &str)] = &[
     (
+        "rust/guard/shared/src/builder_queue/repairs/staged.rs",
+        "a change's paths of the record left out of its deletions-only test, no row read (lane-85's tier review, f135)",
+    ),
+    (
         "rust/guard/src/guards/spec_commit_hooks.rs",
         "a spec-cycle commit's own paths: the ledger one it may carry, no row read (467 T32)",
     ),

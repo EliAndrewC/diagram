@@ -686,3 +686,15 @@ fn an_ended_fix_up_never_handed_in_parks_nothing_and_an_unwritable_log_refuses()
     );
     assert_eq!(w.pool().last().unwrap()["parked"], json!([]));
 }
+
+/// The reply's count of where each change was found: main alone, staging alone, or both counted.
+#[test]
+fn where_found_counts_each_base() {
+    let at = |on: &str| json!({"on": on});
+    assert_eq!(super::where_found(&[at("origin/main")]), "1 on origin/main");
+    assert_eq!(super::where_found(&[at("staging")]), "1 on staging");
+    assert_eq!(
+        super::where_found(&[at("origin/main"), at("staging"), at("staging")]),
+        "1 on origin/main, 2 on staging"
+    );
+}

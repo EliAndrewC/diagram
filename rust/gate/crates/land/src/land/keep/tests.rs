@@ -238,3 +238,91 @@ fn a_stopped_pick_is_resolved_as_far_as_its_rules_go_and_the_rest_left_unmerged(
         r.stderr
     );
 }
+
+/// lane-85's tier review, f134: a pass that resolves a feature's archive index and then stops on a code file has written and staged
+/// that index; the next pass asks only what is still unmerged, so the index keeps its merge (never rewritten from stages gone, an
+/// empty one) and is reported resolved beside the code left unmerged.
+#[test]
+fn an_archive_index_resolved_before_a_stop_is_kept_and_reported() {
+    let (_dir, root) = repo("keep-resolve-archive");
+    let index = "specs/451-x/archive/index.json";
+    let base = commit_on(
+        &root,
+        "HEAD",
+        &[(index, "{\"parts\": {}, \"v\": 0}\n")],
+        "the archive",
+    );
+    let change = commit_on(
+        &root,
+        &base,
+        &[
+            (index, "{\"parts\": {}, \"v\": 1}\n"),
+            ("rust/lib.rs", "fn change() {}\n"),
+        ],
+        "the ejected change",
+    );
+    commit_on(
+        &root,
+        &base,
+        &[
+            (index, "{\"parts\": {}, \"v\": 2}\n"),
+            ("rust/lib.rs", "fn tip() {}\n"),
+        ],
+        "staging's tip",
+    );
+    let stopped = std::process::Command::new("git")
+        .args(["cherry-pick", "-n", &change])
+        .current_dir(&root)
+        .output()
+        .unwrap();
+    assert!(!stopped.status.success());
+    assert_eq!(unmerged(&root), format!("rust/lib.rs\n{index}"));
+    let r = cli(&root, "resolve", &change);
+    assert_eq!(r.code, 3, "{}", r.stderr);
+    assert_eq!(r.stdout, "rust/lib.rs\n");
+    assert!(
+        r.stderr.contains(&format!("; resolved {index} (")),
+        "{}",
+        r.stderr
+    );
+    assert_eq!(unmerged(&root), "rust/lib.rs");
+    let kept = std::fs::read_to_string(root.join(index)).unwrap();
+    assert!(kept.contains("\"v\""), "{kept}");
+}
+
+/// 468 T51's pairs: a Makefile no rule resolves sets the generated page aside with it, and a plan.md no rule resolves its feature's
+/// review record - each rule reads the other - so all four are left unmerged, none asked again alone.
+#[test]
+fn a_page_and_a_record_are_set_aside_with_the_makefile_and_plan_they_read() {
+    let (_dir, root) = repo("keep-resolve-aside");
+    let files = |v: &str| {
+        [
+            ("Makefile", format!("X = {v}\n")),
+            ("docs/make-targets.html", format!("<p>{v}</p>\n")),
+            ("specs/451-x/plan.md", format!("# Plan\n\n### T1\n\n{v}\n")),
+            (
+                "specs/451-x/plan-review.json",
+                format!("{{\"v\": \"{v}\"}}\n"),
+            ),
+        ]
+    };
+    let commit = |from: &str, v: &str, subject: &str| {
+        let texts = files(v);
+        let borrowed: Vec<(&str, &str)> = texts.iter().map(|(p, t)| (*p, t.as_str())).collect();
+        commit_on(&root, from, &borrowed, subject)
+    };
+    let base = commit("HEAD", "0", "the base");
+    let change = commit(&base, "1", "the ejected change");
+    commit(&base, "2", "staging's tip");
+    let stopped = std::process::Command::new("git")
+        .args(["cherry-pick", "-n", &change])
+        .current_dir(&root)
+        .output()
+        .unwrap();
+    assert!(!stopped.status.success());
+    let all = "Makefile\ndocs/make-targets.html\nspecs/451-x/plan-review.json\nspecs/451-x/plan.md";
+    assert_eq!(unmerged(&root), all);
+    let r = cli(&root, "resolve", &change);
+    assert_eq!(r.code, 3, "{}", r.stderr);
+    assert_eq!(unmerged(&root), all);
+}

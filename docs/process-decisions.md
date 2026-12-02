@@ -574,7 +574,8 @@ their tag once (`rust/gate/crates/measure/src/measure/task_time/book/lane.rs`) c
 dev/measurements/2026-12-02/callgrind-472-t26-task-time/). The two reports differ only in the pool's settled builder count (4,
 then 5), a live setting another session changed between the runs. The other levers T26's line named - a cheaper hasher (FxHash) on
 the events' maps - were not taken: with this scan gone, `hash_one` is 6.6% of the run, and the largest share left is the
-transcripts' reading (`read_subagents`, about 10.6 G). Reopens if a later profile shows the hashing back above a fifth of the run.
+transcripts' reading (`read_subagents`, 10.97 G in the change's own profile,
+`dev/measurements/2026-12-02/callgrind-472-t26-task-time/4270dd7143/inclusive.txt`). Reopens if a later profile shows the hashing back above a fifth of the run.
 
 ### make task-time's batch listings and pool holds are read once (adopted 2026-12-02, 472 T29)
 

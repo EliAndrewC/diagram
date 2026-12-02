@@ -277,9 +277,15 @@ pub(super) fn waits(known: &Ancestry, r: &Repair) -> Option<String> {
 /// `staging`'s tree as it is. Each change alone against `staging`: a stack whose first ones apply empty stands at `staging` for the
 /// next. None - offered - for an integrate entry or a fix-up (their own keep or base), an entry ejecting nothing, another hand-in
 /// base, or any git read that fails (a conflict is no empty apply). The line names `make repair-moot`, which closes it on
-/// `staging`'s evidence.
+/// `staging`'s evidence - so only an entry that command can close is passed over (lane-85's tier review, f135): an arbiter's repair
+/// whose ruling asks work of the change ([`asks_no_process`] false: an empty apply does not do its fix) and a change that only
+/// deletes code lines ([`deletions_only`]: `make repair-moot` finds no added line to measure and refuses it) stay offered, their
+/// handout a tree at `staging` to do the work in - each command would otherwise name the other, the repair never closed.
 pub(super) fn empty_apply(common: &Path, r: &Repair) -> Option<String> {
     if r.kind == super::INTEGRATE || r.kind == super::FIXUP || r.changes.is_empty() {
+        return None;
+    }
+    if r.why == "arbiter" && !asks_no_process(&r.units) {
         return None;
     }
     if !matches!(
@@ -305,6 +311,9 @@ pub(super) fn empty_apply(common: &Path, r: &Repair) -> Option<String> {
         &format!("{STAGING}^{{tree}}"),
     ])?;
     for c in &r.changes {
+        if deletions_only(common, c) {
+            return None;
+        }
         let base = format!("--merge-base={c}^");
         let merged = read(&["merge-tree", "--write-tree", &base, STAGING, c])?;
         if merged.lines().next() != Some(tree.as_str()) {
@@ -317,4 +326,62 @@ pub(super) fn empty_apply(common: &Path, r: &Repair) -> Option<String> {
         shorts.join(", "),
         r.id
     ))
+}
+
+/// A `continue:` ruling asks nothing beyond the resubmit only where it says so in these words (lower-cased): r117's "Resubmit 463
+/// T043 as r115 with no repair", r19's "make NO code change". A `continue:` that asks work of the change - r116's "fix the hang and
+/// resubmit" - says neither: the change standing on main shows its unfixed lines, not the fix (lane-75's tier review, f123). The
+/// phrases are a CONVENTION read from the arbiter's rulings to date, a knob. `make repair-moot` (the lane's `moot.rs`) and
+/// [`empty_apply`] read the one list (lane-85's tier review, f135).
+pub const RESUBMIT_ONLY: [&str; 2] = ["no repair", "no code change"];
+
+/// Whether one unit of an arbiter's ruling is answered by its change standing on main or staging: an `accept:`, or a `continue:`
+/// that asks no more than the resubmit ([`RESUBMIT_ONLY`]).
+#[must_use]
+pub fn unit_answered_by_its_change(unit: &str) -> bool {
+    let t = unit.trim_start();
+    t.starts_with("accept:")
+        || (t.starts_with("continue:") && {
+            let low = t.to_lowercase();
+            RESUBMIT_ONLY.iter().any(|p| low.contains(p))
+        })
+}
+
+/// Whether an arbiter's ruling, its `units`, asks nothing its change standing there does not answer (468 T52): some unit, and every
+/// one [`unit_answered_by_its_change`]. A `process-fault` unit, a `continue:` asking work of the change, or no unit, asks more.
+#[must_use]
+pub fn asks_no_process(units: &[String]) -> bool {
+    !units.is_empty() && units.iter().all(|u| unit_answered_by_its_change(u))
+}
+
+/// Whether `path` is of the record: under `specs/`, or the review ledger (the land crate's `eject_revert::of_record`: a copy, since
+/// this crate cannot build on the land's).
+fn of_record(path: &str) -> bool {
+    path.starts_with("specs/") || path == "dev/review-ledger.md"
+}
+
+/// Whether the change `sha` changes a file outside the record yet adds no line there that is not blank - deletions only, which
+/// `make repair-moot` refuses as having no added line to measure (the lane's `moot::on_base`). A git read that fails reads not.
+pub(super) fn deletions_only(common: &Path, sha: &str) -> bool {
+    let parent = format!("{sha}^");
+    let Some(diff) = Command::new("git")
+        .arg("-C")
+        .arg(common)
+        .args(["diff", "-U0", "--no-color", "--no-renames", &parent, sha])
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+    else {
+        return false;
+    };
+    let (mut touched, mut added, mut outside) = (false, false, false);
+    for l in String::from_utf8_lossy(&diff.stdout).lines() {
+        if let Some(rest) = l.strip_prefix("diff --git ") {
+            outside = !of_record(rest.rsplit_once(" b/").map_or(rest, |(_, b)| b));
+            touched |= outside;
+        } else if outside && !l.starts_with("+++") {
+            added |= l.strip_prefix('+').is_some_and(|t| !t.trim().is_empty());
+        }
+    }
+    touched && !added
 }

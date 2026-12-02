@@ -79,10 +79,14 @@ pub(super) mod ledger;
 pub(super) mod overlap;
 pub(super) mod pull_tasks;
 mod records;
+mod resolve;
 mod sections;
 mod settled;
 mod taken;
 mod words;
+
+use resolve::resolve_parts;
+pub(super) use resolve::{clean_boxes, resolve_all};
 
 const USAGE: &str =
     "usage: l7r-gate land --carry [--no-commit [--stacked]] <tree> [<commit>]   (make carry FROM=<builder's worktree> [COMMIT=<sha>]; COMMIT=<sha> alone for a commit this clone's objects hold, as make builder-done keeps one; --no-commit applies it onto HEAD uncommitted; --stacked lays it over the staged paths an earlier no-commit apply left)";
@@ -437,141 +441,6 @@ fn resolved(
     }
     let text = std::fs::read_to_string(&files[1]).map_err(super::io)?;
     Ok((text, "the record's merge"))
-}
-
-/// The stopped pick's conflicts resolved where each has a rule that resolves it - all of them, or none: each path resolved with its
-/// rule's name, or each path with why it stops. `sha` is the commit picked: the side a cleanly merged tasks.md's boxes are restored
-/// from, named by its sha because a no-commit pick writes no `CHERRY_PICK_HEAD` (461 T05).
-pub(super) fn resolve_all(
-    root: &Path,
-    unmerged: &[String],
-    sha: &str,
-    form: Form,
-) -> Result<Result<Vec<String>, Vec<String>>, String> {
-    resolve_among(root, unmerged, unmerged, sha, form)
-}
-
-/// [`resolve_all`] over `these` of the pick's `unmerged` paths: a tasks.md among `unmerged` is never taken as cleanly merged.
-fn resolve_among(
-    root: &Path,
-    these: &[String],
-    every: &[String],
-    sha: &str,
-    form: Form,
-) -> Result<Result<Vec<String>, Vec<String>>, String> {
-    let unmerged = these;
-    let scratch = git_dir(root)?.join("l7r-carry");
-    std::fs::create_dir_all(&scratch).map_err(super::io)?;
-    // a feature's archive index and note first, by the archive's merge rule (464 T133: two ticks' parts numbered alike)
-    let archived = match l7r_shared::speckit::archive::merge::resolve(root, unmerged) {
-        Ok(archived) => archived,
-        Err(why) => return Ok(Err(vec![why])),
-    };
-    let merged: Vec<&String> = unmerged
-        .iter()
-        .filter(|p| *p != PAGE && !archived.iter().any(|(a, _)| a == *p))
-        .collect();
-    // each record after the rest, beside its feature's merged plan.md: the one resolved here, else the one the pick wrote (451 T495)
-    let mut texts: Vec<Option<Result<(String, &'static str), String>>> = merged
-        .iter()
-        .map(|p| (!spec_file(p, RECORD)).then(|| resolved(root, &scratch, p, None, sha)))
-        .collect();
-    for i in 0..merged.len() {
-        if texts[i].is_none() {
-            let plan = merged_plan(root, merged[i], &merged, &texts);
-            texts[i] = Some(resolved(root, &scratch, merged[i], plan.as_deref(), sha));
-        }
-    }
-    let texts: Vec<Result<(String, &'static str), String>> = texts.into_iter().flatten().collect();
-    let _ = std::fs::remove_dir_all(&scratch);
-    let stops: Vec<String> = merged
-        .iter()
-        .zip(&texts)
-        .filter_map(|(p, t)| t.as_ref().err().map(|why| format!("{p} ({why})")))
-        .collect();
-    if !stops.is_empty() {
-        shown(root, &merged, &texts, &stops)?;
-        return Ok(Err(stops));
-    }
-    let mut done: Vec<String> = archived
-        .iter()
-        .map(|(p, rule)| format!("{p} ({rule})"))
-        .collect();
-    for (path, text) in merged.iter().zip(texts) {
-        let (text, rule) = text.unwrap_or_default();
-        std::fs::write(root.join(path), text).map_err(super::io)?;
-        git(root, &["add", "--", path])?;
-        done.push(format!("{path} ({rule})"));
-    }
-    // the generated page last, from the Makefile as the pick and the rules above left it
-    if unmerged.iter().any(|p| p == PAGE) {
-        let said = l7r_gate_cohort::make_docs::write(root);
-        if said.code != 0 {
-            return Err(format!("{PAGE} was not regenerated, the pick's other conflicts resolved and staged - {} - regenerate it (`make docs`), `git add` it and {}", said.stderr.trim(), form.then()));
-        }
-        git(root, &["add", "--", PAGE])?;
-        done.push(format!("{PAGE} (regenerated)"));
-    }
-    // a tasks.md git merged cleanly keeps its boxes' lines too
-    done.extend(clean_boxes(root, sha, every)?);
-    Ok(Ok(done))
-}
-
-/// Each `specs/*/tasks.md` the picked commit `sha` changes that git merged cleanly (not one of `unmerged`), its bare open boxes given
-/// the lines HEAD or `sha` holds under them ([`boxes`]) and staged; each file so changed. Asked beside a conflict ([`resolve_all`])
-/// and after a pick with none (468 T05: [`taken::picked`] and the no-commit form's clean apply) - WHY: a pick git merged wholly
-/// cleanly was committed before any rule ran, so a box the clone lost the line of stayed bare though the builder's tree held it.
-/// The commit's own paths (`diff-tree`), never the index's (`diff --cached`): no stat of every tracked file (462 T594's pin).
-pub(super) fn clean_boxes(
-    root: &Path,
-    sha: &str,
-    unmerged: &[String],
-) -> Result<Vec<String>, String> {
-    let mut done = Vec::new();
-    let named = git(
-        root,
-        &["diff-tree", "--no-commit-id", "--name-only", "-r", sha],
-    )?
-    .1;
-    for path in lines(&named) {
-        let side = |rev: &str| git(root, &["show", &format!("{rev}:{path}")]).map(|said| said.1);
-        if !spec_file(&path, "tasks.md") || unmerged.contains(&path) {
-            continue;
-        }
-        let text = std::fs::read_to_string(root.join(&path)).map_err(super::io)?;
-        let whole = boxes::restored(&text, [&side("HEAD")?, &side(sha)?]);
-        if whole != text {
-            std::fs::write(root.join(&path), whole).map_err(super::io)?;
-            git(root, &["add", "--", &path])?;
-            done.push(format!("{path} (a bare box's lines restored)"));
-        }
-    }
-    Ok(done)
-}
-
-/// A stop's review records written in the working tree as their rule merges them, each LEFT UNMERGED (468 T06, 462 T542): the pick
-/// fails the record's driver, and git keeps ours' text for a failed driver with no markers, so a record left with the rest held the
-/// base's verdicts alone and a hand that `git add`ed it dropped the commit's own without a sign (451 T531/T532's hand-in, 2026-11-27,
-/// merged by hand with `plan merge-record` on stages 1-3). Still unmerged, the resume (or the carry's `--continue` after a hand)
-/// merges it again from its stages beside the plan as then resolved. A record whose plan.md is itself a stop is left as git left it:
-/// its merge reads the merged plan, which there is none of yet.
-fn shown(
-    root: &Path,
-    merged: &[&String],
-    texts: &[Result<(String, &'static str), String>],
-    stops: &[String],
-) -> Result<(), String> {
-    for (path, text) in merged.iter().zip(texts) {
-        let Ok((text, _)) = text else { continue };
-        let plan = path
-            .strip_suffix(RECORD)
-            .map(|dir| format!("{dir}plan.md ("));
-        let plan_stopped = plan.is_some_and(|p| stops.iter().any(|s| s.starts_with(&p)));
-        if spec_file(path, RECORD) && !plan_stopped {
-            std::fs::write(root.join(path), text).map_err(super::io)?;
-        }
-    }
-    Ok(())
 }
 
 /// The carried commit's files outside `specs/` that HEAD does not hold: neither changed since `before`, nor at the commit's content,

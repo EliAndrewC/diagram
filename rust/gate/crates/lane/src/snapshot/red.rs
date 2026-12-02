@@ -359,12 +359,12 @@ fn prefix(
         .iter()
         .map(|(_, e, _, r)| apply_revert(&tree, e, r).map(|()| r.clone()))
         .collect::<Result<_, _>>()?;
-    let mut cured: Vec<String> = Vec::new();
+    let mut picked: Vec<String> = Vec::new();
     for (_, c) in lacking(cures, k) {
         // `-X theirs`: a hunk that conflicts takes the cure's side - hand-ins append to the same tasks.md, so a plain pick of
         // the cure onto a prefix lacking an earlier box conflicts there (found by this task's test)
         if git(&tree, &["cherry-pick", "--no-commit", "-X", "theirs", c]).is_some() {
-            cured.push(c.clone());
+            picked.push(c.clone());
             continue;
         }
         // a cure that does not apply here is left out: the tree back at the prefix, its reverts and earlier cures applied again
@@ -373,7 +373,7 @@ fn prefix(
         for (_, e, _, r) in inside(spans, k - 1) {
             apply_revert(&tree, e, r)?;
         }
-        for done in &cured {
+        for done in &picked {
             let _ = git(&tree, &["cherry-pick", "--no-commit", "-X", "theirs", done]);
         }
     }
@@ -402,7 +402,7 @@ fn prefix(
         t.common,
         "run",
         &json!({"id": snap.id, "snapshot": snap.s, "prefix": p, "k": k, "code": code, "red": red, "minutes": minutes,
-                "attempt": attempt.to_string_lossy(), "reverted": applied, "cured": cured, "alone": alone}),
+                "attempt": attempt.to_string_lossy(), "reverted": applied, "cured": picked, "alone": alone}),
     )?;
     Ok((code == 0, tree))
 }

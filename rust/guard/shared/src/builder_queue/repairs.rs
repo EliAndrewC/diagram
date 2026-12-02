@@ -552,17 +552,8 @@ pub fn open(common: &Path) -> Vec<Repair> {
         }
         // 4. LANDED (461 T79): every task ticked on `origin/main`, asked only of an entry rules 1-3 left open and no arbiter's, one
         // git read a feature; a `<feature>:<task>` (464 T111) asked of its own feature's tasks
-        if e["why"] != "arbiter" && !tasks.is_empty() {
-            let mut ticked = |t: &String| {
-                let (k, id) = t.split_once(':').unwrap_or((key.as_str(), t.as_str()));
-                let text = ticks.entry(k.to_owned()).or_insert_with(|| {
-                    crate::speckit::tasks::all_text_at(common, "origin/main", k)
-                });
-                crate::speckit::tasks::archived(text, id)
-            };
-            if tasks.iter().all(&mut ticked) {
-                continue;
-            }
+        if e["why"] != "arbiter" && landed(common, &mut ticks, &tasks, &key) {
+            continue;
         }
         // 468 T54 (r121, 2026-12-02): a TASKLESS entry - its change a session's hand carry, no done line naming it, the entry naming
         // no task - is held as a `why` `main` entry is (`staged.rs`), its id its task and `main` its feature: its command printed
@@ -592,6 +583,24 @@ pub fn open(common: &Path) -> Vec<Repair> {
         out.push(r);
     }
     out
+}
+
+/// Whether every one of `tasks` (a bare id of the feature `key`, or `<feature>:<task>`) is ticked on `origin/main` - [`open`]'s rule
+/// 4, each feature's tasks text read once into `ticks` (out of [`open`] for its length, 468 T65). No task is not landed.
+fn landed(
+    common: &Path,
+    ticks: &mut std::collections::BTreeMap<String, String>,
+    tasks: &[String],
+    key: &str,
+) -> bool {
+    !tasks.is_empty()
+        && tasks.iter().all(|t| {
+            let (k, id) = t.split_once(':').unwrap_or((key, t.as_str()));
+            let text = ticks
+                .entry(k.to_owned())
+                .or_insert_with(|| crate::speckit::tasks::all_text_at(common, "origin/main", k));
+            crate::speckit::tasks::archived(text, id)
+        })
 }
 
 /// The open entries sorted into what a fresh builder can take and what is passed over (the module's last two), `held` the pool's

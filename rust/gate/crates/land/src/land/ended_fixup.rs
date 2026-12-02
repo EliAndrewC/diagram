@@ -7,7 +7,7 @@
 //! its batch had ended.
 //!
 //! So a fix-up's commit is CLOSED where its batch has ended - a `landed` or `stop` line for it in the lane's log
-//! (`lane_log::state_of`, the one mapping): its done refs PARKED by T58's [`folded::park`] at `refs/l7r/fixup-ended/<batch>` - off
+//! (`lane_log::state_of`, the one mapping): its done refs PARKED by T58's [`super::folded::park`] at `refs/l7r/fixup-ended/<batch>` - off
 //! the refs a carry spends, the commit still kept. Two callers: the carry of such a commit from any tree (`carry.rs`), and
 //! `make repair-moot` of such an entry (the lane's `moot.rs`, which cannot be read from here: the lane builds on this crate).
 
@@ -17,8 +17,6 @@ use l7r_shared::builder_queue::{repairs, LOG};
 use l7r_shared::lane_log::{state_of, BatchState};
 use l7r_shared::lane_wake;
 use serde_json::Value;
-
-use super::folded;
 
 /// A JSON-lines file's objects: none for a missing file, a torn line skipped.
 fn lines(file: &Path) -> Vec<Value> {

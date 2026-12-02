@@ -232,6 +232,8 @@ pub(in super::super) fn resolve_kept(
     root: &Path,
     sha: &str,
 ) -> Result<(Vec<String>, Vec<String>), String> {
+    // the pick's own unmerged paths, for its cleanly merged tasks.md alone; each pass asks what is STILL unmerged (lane-85's tier
+    // review, f134: a pass that stopped had already written and staged the archive's index, which asked again read as an empty one)
     let every = index_paths(root)?.0;
     let mut aside: Vec<String> = Vec::new();
     let mut done = Vec::new();
@@ -243,16 +245,21 @@ pub(in super::super) fn resolve_kept(
                 || p.strip_suffix(super::RECORD)
                     .is_some_and(|dir| aside.contains(&format!("{dir}plan.md")))
         };
-        let asked: Vec<String> = every
-            .iter()
+        let asked: Vec<String> = index_paths(root)?
+            .0
+            .into_iter()
             .filter(|p| !aside.contains(p) && !reads_aside(p))
-            .cloned()
             .collect();
         if asked.is_empty() {
             break;
         }
-        match super::resolve_among(root, &asked, &every, sha, Form::NoCommit)? {
-            Ok(resolved) => (done, more) = (resolved, false),
+        let (archived, said) = super::resolve_parts(root, &asked, &every, sha, Form::NoCommit)?;
+        done.extend(archived);
+        match said {
+            Ok(resolved) => {
+                done.extend(resolved);
+                more = false;
+            }
             Err(stops) => {
                 let stopped: Vec<String> = asked
                     .iter()

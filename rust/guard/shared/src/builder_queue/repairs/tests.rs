@@ -702,3 +702,82 @@ fn a_repair_whose_changes_staging_already_holds_is_passed_over_naming_repair_moo
     assert!(why.contains(&change[..10]), "{why}");
     assert!(why.contains("make repair-moot R=r9 REASON="), "{why}");
 }
+
+/// lane-85's tier review, f135: only an entry `make repair-moot` can close is passed over for an empty apply. An arbiter's repair
+/// whose ruling asks work of the change, and a change that only deletes code lines, stay offered though `staging` holds them - else
+/// the offer names `make repair-moot`, which refuses each and names `make builder-next`, the repair never closed.
+#[test]
+fn an_empty_apply_repair_moot_would_refuse_stays_offered() {
+    let dir = TempDir::new("builder-queue-repairs-empty-apply-refused");
+    let clone = dir.join("c");
+    std::fs::create_dir_all(&clone).unwrap();
+    git(&clone, &["init", "-q", "-b", "main"]);
+    git(&clone, &["config", "user.email", "t@t"]);
+    git(&clone, &["config", "user.name", "t"]);
+    put(&clone.join("rust/a.rs"), "fn a() {}\n");
+    put(&clone.join("rust/b.rs"), "fn b() {\n    bee();\n}\n");
+    git(&clone, &["add", "-A"]);
+    git(&clone, &["commit", "-qm", "base"]);
+    put(&clone.join("rust/a.rs"), "fn a() {\n    one();\n}\n");
+    git(&clone, &["commit", "-qam", "the change"]);
+    let adds = sha(&clone, "HEAD");
+    // deletions only (a record file's added line counts for nothing)
+    put(&clone.join("rust/b.rs"), "fn b() {\n}\n");
+    put(&clone.join("specs/463-x/tasks.md"), "- [ ] T44\n");
+    git(&clone, &["add", "-A"]);
+    git(&clone, &["commit", "-qm", "the deletion"]);
+    let deletes = sha(&clone, "HEAD");
+    git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
+    let common = clone.join(".git");
+    std::fs::create_dir_all(clone.join("dev")).unwrap();
+    put(
+        &clone.join(crate::switches::FILE),
+        r#"{"hand-in-base": {"state": "staged"}}"#,
+    );
+    let entry = |id: &str, task: &str, change: &str, why: &str, unit: &str| {
+        format!(
+            r#"{{"utc": "2026-12-02T03:00:00Z", "repair": "{id}", "feature": "463-x", "tasks": ["{task}"], "kind": "fix", "ejected": ["{change}"], "batch": "lane-75", "why": "{why}", "units": ["{unit}"], "attempt": "ask:lane-463-{task}"}}"#
+        )
+    };
+    let eject = |id: &str, change: &str, why: &str| {
+        format!(
+            r#"{{"utc": "2026-12-02T03:00:01Z", "event": "eject", "of_batch": "lane-75", "change": "{change}", "repair": "{id}", "why": "{why}"}}"#
+        )
+    };
+    put(
+        &common.join("l7r-lane/repairs.jsonl"),
+        &[
+            entry(
+                "r1",
+                "T41",
+                &adds,
+                "arbiter",
+                "continue: fix the hang and resubmit",
+            ),
+            entry("r2", "T42", &adds, "arbiter", "accept: the change stands"),
+            entry("r3", "T43", &deletes, "red", "rust/guard/shared test"),
+        ]
+        .map(|l| l + "\n")
+        .concat(),
+    );
+    put(
+        &common.join("l7r-lane/lane.jsonl"),
+        &[
+            eject("r1", &adds, "arbiter"),
+            eject("r2", &adds, "arbiter"),
+            eject("r3", &deletes, "red"),
+        ]
+        .map(|l| l + "\n")
+        .concat(),
+    );
+    let o = offer(&common, &[]);
+    // r1's ruling asks work, r3 only deletes: offered; r2's accept is answered by the change on staging: passed over
+    assert_eq!(ids(&o.ready), ["r1", "r3"]);
+    assert_eq!(o.passed.len(), 1, "{o:?}");
+    assert_eq!(o.passed[0].0.id, "r2");
+    // a change git cannot diff against its parent (a root commit) reads as no deletion
+    let root = sha(&clone, "HEAD~2");
+    assert!(!super::staged::deletions_only(&common, &root));
+    assert!(super::staged::deletions_only(&common, &deletes));
+    assert!(!super::staged::deletions_only(&common, &adds));
+}

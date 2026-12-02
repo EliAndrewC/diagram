@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 use super::{batch_ended, commits, of_commit};
 
 fn jsonl(lines: &[Value]) -> String {
-    lines.iter().map(|l| format!("{l}\n")).collect()
+    lines.iter().map(|l| l.to_string() + "\n").collect()
 }
 
 #[test]
