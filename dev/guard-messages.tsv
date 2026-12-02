@@ -164,6 +164,7 @@ key	verdict	chars	guard	kind	by	over	head
 418d3eaacdbe06c9	PASS	170	record-edit-hooks	refuse	a321d8220347ee8b7		BLOCKED: q:N is frozen while its checks run (quote-check) - edit it
 41d86eadf1bf976c	PASS	327	clone-sync-hooks	notice	message-check a430dd1274c665e91		clone-sync: <path> has uncommitted work (mid-task) - clone merge skipped; mirror refresh
 41e80c3f09df8b38	BASELINE	1093	no-branch-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-branch): this project does not use feature branches - not even
+41efb2dc8d9a6f01	FAIL	416	clone-sync-hooks	refuse	message-check		BLOCKED: <path> is PARKED - the cutover to the develop branch layout
 4273de804f7a6706	BASELINE	519	gate-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: GATE_OK with no reason given. An escape is a workaround, and
 4279a93032a15177	PASS	643	workflow-hooks	refuse	ac1df8d661090ad85		BLOCKED: an agent() call with no agentType: agent('summarize the file', {label: 'a',
 42bd2b52e2c8a776	PASS	323	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): a shell write of <path> (`cat >> <path> <<BODY`) while
@@ -249,6 +250,7 @@ key	verdict	chars	guard	kind	by	over	head
 69ff0db9767cf825	BASELINE	713	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over lNr prints lines of <path> - the old
 6a43f1eb710b666a	PASS	247	clone-sync-hooks	notice	message-check a45937b4bf96d917b		clone-sync: auto sync-in FAILED in <path> - resolve before modifying the repo:
 6b2ac0ae4a65f712	BASELINE	316	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine entry point run outside make - no make target
+6bbbc5767d91db5a	FAIL	399	clone-sync-hooks	refuse	message-check		BLOCKED: <path> is PARKED - the cutover to the develop branch layout
 6c01d36426677a20	BASELINE	640	guard-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: <path> is the work budgets, written only by the budget targets
 6cabb5c18f627cee	PASS	630	coordinator-hooks	refuse	message-check a8ae789dc03ba1876		BLOCKED: <path> - the coordinating session writes only a feature's tasks.md and
 6cec2326f43c9d92	BASELINE	281	record-edit-hooks	notice	unreviewed - stood before 451 T170		<path> is assembled from <path> and is never hand-edited, so this edit
