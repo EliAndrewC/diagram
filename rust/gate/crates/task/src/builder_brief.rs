@@ -742,6 +742,22 @@ fn spec_of(clone: &Path, key: &str, main: bool, staged: bool) -> Result<(String,
     Ok((name, tasks::all_text(&dir).unwrap_or_default()))
 }
 
+/// THE REFUSAL OF A TICKED TASK (470 T26): the tasks of `lines` (feature `key`) whose box is ticked, open or archived, named with the
+/// lane repair's route and the filing of new work; none where every box is open. Why: `builder_tree`'s `landed` counts a tree held
+/// only by ticked tasks free at the next handout - the session briefed integrate repair r122's fix as 468 T49, ticked, and the pool
+/// handed its tree t269 to 473 T09 minutes later, which would have reset the builder's edits.
+fn ticked(key: &str, lines: &[(&String, String)]) -> Option<String> {
+    let done: Vec<&str> = lines
+        .iter()
+        .filter(|(_, l)| {
+            let l = l.trim_start();
+            l.starts_with("- [x]") || l.starts_with("- [X]")
+        })
+        .map(|(t, _)| t.as_str())
+        .collect();
+    (!done.is_empty()).then(|| format!("builder-brief: refused - {} is ticked: a tree held only by ticked tasks is free at the pool's next handout, so another builder's take would reset this one's edits (470 T26). A lane repair is briefed for its entry: make builder-next prints its command whole, with REPAIR=<r<n>>. New work on a landed task is filed first: make task-add F={key} TITLE=\"...\", then brief that task\n", done.join(", ")))
+}
+
 /// Why `task` has no line to brief from: at `staged` a task the clone's own tasks.md holds is not yet filed onto `staging` (464
 /// T144), else it is not filed at all.
 fn unlined(clone: &Path, name: &str, key: &str, task: &str, staged: bool) -> String {
@@ -855,6 +871,13 @@ pub(crate) fn hinted(
         match line {
             Ok(line) => lines.push((t, line)),
             Err(why) => return refused(why),
+        }
+    }
+    // 470 T26: a ticked task holds no tree - the pool frees a tree held only by ticked tasks at its next handout - so it is refused
+    // before any is taken; a lane repair is briefed for its entry, which `repair_of` found open
+    if repair.is_none() {
+        if let Some(why) = ticked(&key, &lines) {
+            return refused(why);
         }
     }
     // 461 T210: a measurement's tools line, its earlier scripts matched to its tasks' lines

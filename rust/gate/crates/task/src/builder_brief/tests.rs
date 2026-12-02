@@ -13,7 +13,7 @@ use super::{run, task_line};
 use crate::builder_tree::Env;
 use crate::tests::{repo, root_of};
 
-const TASKS: &str = "# Tasks\n\n- [ ] T01 the reader misreads a quoted path\n      research: rendering\n- [ ] T02 holds: a guard refuses a hand dispatch, printing the command\n- [x] T09 done\n";
+const TASKS: &str = "# Tasks\n\n- [ ] T01 the reader misreads a quoted path\n      research: rendering\n- [ ] T02 holds: a guard refuses a hand dispatch, printing the command\n- [ ] T03 the second open one\n- [ ] T04 the third open one\n- [x] T09 done\n";
 
 /// 462 T599: the criterion a builder picks its work's shape by (the GM 2026-11-29), and the coordinator's optional hint (SWEEP=1).
 const SHAPE: &str = "SHAPE: one edit in many places (a rename, a moved path): one search for every site, every edit, one check run; a bug or new behavior: red-first, then test as you go; both: settle the uncertain part, then sweep.\n";
@@ -333,9 +333,13 @@ fn a_feature_is_found_by_its_number_and_an_archived_task_by_its_line() {
     assert!(bare
         .stdout
         .contains("SPECIFY_FEATURE=9003 SPECIFY_FEATURE_DIRECTORY=specs/9003`"));
-    // an archived task still has a line (a fix after its landing); the cap of one is held, so the pool refuses
+    // an archived task still has a line, but is ticked: refused before the pool is asked (470 T26)
     let done = run(&words(&["T08", "9001", "fix"]), &root, &e, "");
-    assert!(done.stderr.contains("the pool is at its cap of 1"),);
+    assert!(
+        done.stderr.contains("refused - T08 is ticked"),
+        "{}",
+        done.stderr
+    );
     // the binary's verb
     let said = crate::cli("builder-brief", &[], &root);
     assert!(said.stderr.starts_with("usage: make builder-brief"));
@@ -348,14 +352,14 @@ fn a_bundle_is_briefed_as_one_builder_on_the_tree_held_for_it() {
     e.cap = 2;
     let tree = dir.join("repo-b1");
     // spaces or commas between the tasks: the marker names them joined by commas, the pool holds the tree for both
-    let both = run(&words(&["T01 T09", "9001", "build-half"]), &root, &e, "");
+    let both = run(&words(&["T01 T03", "9001", "build-half"]), &root, &e, "");
     assert_eq!(both.code, 0, "{}", both.stderr);
     let marker = parse(&both.stdout).unwrap();
-    assert_eq!((marker.task.as_str(), &marker.tree), ("T01,T09", &tree));
-    assert_eq!(pool_of(&root)[0].tasks, ["T01", "T09"]);
-    let handoff = root.join(".git/l7r-handoffs/T01-T09-build.md");
+    assert_eq!((marker.task.as_str(), &marker.tree), ("T01,T03", &tree));
+    assert_eq!(pool_of(&root)[0].tasks, ["T01", "T03"]);
+    let handoff = root.join(".git/l7r-handoffs/T01-T03-build.md");
     for words in [
-        "Tree (held for T01,T09): ".to_owned(),
+        "Tree (held for T01,T03): ".to_owned(),
         // 473 T05, 470 T24: the feature too, so 471 T01's and 473 T01's builders never share a file
         "Prefix scratch files `9001-t01-`.\n".to_owned(),
         format!("END by about 200k at a handoff, {}:", handoff.display()),
@@ -363,17 +367,44 @@ fn a_bundle_is_briefed_as_one_builder_on_the_tree_held_for_it() {
         assert!(both.stdout.contains(&words), "{words}\n{}", both.stdout);
     }
     // the bundle again, and one task of it alone, are handed the tree they hold
-    for t in ["T09,T01", "T09"] {
+    for t in ["T03,T01", "T03"] {
         let again = run(&words(&[t, "9001", "closing-half"]), &root, &e, "");
         assert_eq!(again.code, 0, "{}", again.stderr);
         assert_eq!(parse(&again.stdout).map(|m| m.tree), Some(tree.clone()));
     }
     // a task the hold does not name, bundled with one it does: the pool would hand the held tree out, and the guard refuse its block
-    let wider = run(&words(&["T01,T08", "9001", "fix"]), &root, &e, "");
+    let wider = run(&words(&["T01,T04", "9001", "fix"]), &root, &e, "");
     assert_eq!((wider.code, wider.stdout.as_str()), (2, ""));
-    let said = format!("builder-brief: refused - {} is held by 9001 T01,T09, which does not hold T08: a bundle is one hold, taken whole. Brief what holds it, and T08 in a tree of its own:\n  make builder-brief T=T01,T09 F=9001 KIND=fix\n  make builder-brief T=T08 F=9001 KIND=fix\n", tree.display());
+    let said = format!("builder-brief: refused - {} is held by 9001 T01,T03, which does not hold T04: a bundle is one hold, taken whole. Brief what holds it, and T04 in a tree of its own:\n  make builder-brief T=T01,T03 F=9001 KIND=fix\n  make builder-brief T=T04 F=9001 KIND=fix\n", tree.display());
     assert_eq!(wider.stderr, said);
     assert_eq!(pool_of(&root).len(), 1);
+}
+
+/// 470 T26: a TICKED TASK IS REFUSED before any tree is taken, open in tasks.md or archived, alone or in a bundle - the pool
+/// counts a tree held only by ticked tasks free at the next handout, so its builder's edits would go to the next builder's reset (the
+/// session briefed integrate repair r122's fix as 468 T49, ticked, and t269 went to 473 T09 minutes later). The refusal names the
+/// lane repair's route and the filing of new work.
+#[test]
+fn a_ticked_task_is_refused_before_any_tree_is_taken_naming_the_repair_route() {
+    let (dir, root) = world("brief-ticked");
+    let mut e = env(&dir);
+    e.cap = 2;
+    let said = |t: &str| {
+        format!("builder-brief: refused - {t} is ticked: a tree held only by ticked tasks is free at the pool's next handout, so another builder's take would reset this one's edits (470 T26). A lane repair is briefed for its entry: make builder-next prints its command whole, with REPAIR=<r<n>>. New work on a landed task is filed first: make task-add F=9001 TITLE=\"...\", then brief that task\n")
+    };
+    for (t, ticked) in [
+        ("T09", "T09"),
+        ("T08", "T08"),
+        ("T01,T09", "T09"),
+        ("T08 T09", "T08, T09"),
+    ] {
+        let r = run(&words(&[t, "9001", "fix"]), &root, &e, "");
+        assert_eq!((r.code, r.stdout.as_str(), r.stderr), (2, "", said(ticked)));
+    }
+    assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
+    // an open task is briefed as before
+    let open = run(&words(&["T01", "9001", "fix"]), &root, &e, "");
+    assert_eq!(open.code, 0, "{}", open.stderr);
 }
 
 /// THE ENTRY A BUILDER SERVES IS NAMED (451 T313's review, round 1, the T416 case): `ENTRY=` is written on a `brief` line of the
