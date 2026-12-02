@@ -20,7 +20,8 @@
 //! sheet then records the change itself, every later reader needs no rule, and the alias would outlive the parked clone. A rerun
 //! finds no live claim of FROM and writes nothing; a copy a failed switch left equal to the sheet before the lines is replaced.
 //! A switch that fails after a reown gives the claims back under the same hold - the inverse pair, released by TO and reclaimed by
-//! FROM, on the sheet and the copy alike - so the sheet left live leaves them its live tree's (f155, lane-108's tier review).
+//! FROM, on the sheet and the copy alike - so the sheet left live leaves them its live tree's (f155, lane-108's tier review); so does
+//! any error after the reown's lines are written - the copy's placement or read-back, the new lock, the switch's spawn (f157).
 
 use std::io::Write as _;
 use std::os::unix::fs::PermissionsExt as _;
@@ -132,8 +133,8 @@ fn handed(groups: &Held, from: &str, to: &str, why: &str, today: &str) -> Vec<St
     released.chain(reclaimed).collect()
 }
 
-/// The reown's lines written to `sheet` (re-read into `bytes`), and the lines that give them back should the switch fail (f155: a
-/// failed switch leaves the old sheet live, so its claims must stay FROM's, the live tree's).
+/// The reown's lines written to `sheet` (re-read into `bytes`), and the lines that give them back should the move fail after them
+/// (f155, f157: a failed switch or an I/O error leaves the old sheet live, so its claims must stay FROM's, the live tree's).
 fn reown_at(
     sheet: &Path,
     bytes: &mut Vec<u8>,
@@ -157,43 +158,61 @@ fn reown_at(
         &groups,
         to,
         from,
-        &format!("reowned back to {from} - the claims sheet's move failed its switch"),
+        &format!("reowned back to {from} - the claims sheet's move failed"),
         today,
     );
     Ok((lines.len() / 2, undo))
 }
 
-/// The switch `then` run inside the hold: `Ok(Ok(what))` it ran or none was given, `Ok(Err(refusal))` it failed - `undo` (a
-/// reown's give-back) then appended to the still-live `sheet` and the copy at `dest` placed again equal to it.
-fn switch(
-    then: Option<&str>,
-    sheet: &Path,
-    dest: &Path,
-    undo: &[String],
-) -> Result<Result<&'static str, Moved>, String> {
+/// The switch `then` run inside the hold: `None` none was given, else its exit status.
+fn switch(then: Option<&str>) -> Result<Option<std::process::ExitStatus>, String> {
     let Some(cmd) = then else {
-        return Ok(Ok("no switch given"));
+        return Ok(None);
     };
-    let ran = std::process::Command::new("sh")
+    std::process::Command::new("sh")
         .args(["-c", cmd])
         .status()
-        .map_err(io(Path::new("sh")))?;
-    if ran.success() {
-        return Ok(Ok("the switch run inside the hold"));
+        .map(Some)
+        .map_err(io(Path::new("sh")))
+}
+
+/// `undo` (a reown's give-back) appended to the still-live `sheet`, and a copy at `dest` placed again equal to it; what to say of it.
+fn give_back(sheet: &Path, dest: &Path, undo: &[String]) -> Result<String, String> {
+    if undo.is_empty() {
+        return Ok(String::new());
     }
-    let mut back = String::new();
-    if !undo.is_empty() {
-        super::append(sheet, undo)?;
+    super::append(sheet, undo)?;
+    let said = format!("; its {} reowned claim line(s) given back", undo.len() / 2);
+    if dest.is_file() {
         let bytes = std::fs::read(sheet).map_err(io(sheet))?;
-        place(&bytes, dest)?;
-        verify(&bytes, dest)?;
-        back = format!("; its {} reowned claim line(s) given back", undo.len() / 2);
+        if let Err(e) = place(&bytes, dest).and_then(|()| verify(&bytes, dest)) {
+            return Err(format!(
+                "{e}{said} on the sheet, the copy not placed again to match"
+            ));
+        }
     }
-    Ok(Err(refused(&format!(
-        "the switch failed ({ran}): {} is still live and unsealed, the equal copy stays at {}{back} - fix the switch and rerun",
-        sheet.display(),
-        dest.display()
-    ))))
+    Ok(said)
+}
+
+/// The steps after the reown, any of which may fail: the copy placed and read back (`equal` already there), the new lock made and
+/// the switch run.
+fn settle(
+    bytes: &[u8],
+    dest: &Path,
+    equal: bool,
+    then: Option<&str>,
+) -> Result<Option<std::process::ExitStatus>, String> {
+    if !equal {
+        place(bytes, dest)?;
+        verify(bytes, dest)?;
+    }
+    let new_lock = PathBuf::from(format!("{}.lock", dest.display()));
+    std::fs::OpenOptions::new()
+        .append(true)
+        .create(true)
+        .open(&new_lock)
+        .map_err(io(&new_lock))?;
+    switch(then)
 }
 
 /// The sheet at `sheet` moved into `to` as this module's header says, `then` the switch run inside the hold, `reown` the live claims'
@@ -274,19 +293,24 @@ pub fn relocate(
             reown.from, reown.to
         );
     }
-    if !equal {
-        place(&bytes, &dest)?;
-        verify(&bytes, &dest)?;
-    }
-    let new_lock = PathBuf::from(format!("{}.lock", dest.display()));
-    std::fs::OpenOptions::new()
-        .append(true)
-        .create(true)
-        .open(&new_lock)
-        .map_err(io(&new_lock))?;
-    let switched = match switch(then, sheet, &dest, &undo)? {
-        Ok(what) => what,
-        Err(refusal) => return Ok(refusal),
+    // f157: every error from here to the switch gives the reown's claims back first, as a failed switch does
+    let switched = match settle(&bytes, &dest, equal, then) {
+        Ok(None) => "no switch given",
+        Ok(Some(ran)) if ran.success() => "the switch run inside the hold",
+        Ok(Some(ran)) => {
+            let back = give_back(sheet, &dest, &undo)?;
+            return Ok(refused(&format!(
+                "the switch failed ({ran}): {} is still live and unsealed, the equal copy stays at {}{back} - fix the switch and rerun",
+                sheet.display(),
+                dest.display()
+            )));
+        }
+        Err(e) => {
+            return Err(match give_back(sheet, &dest, &undo) {
+                Ok(back) => format!("{e}{back}"),
+                Err(also) => format!("{e}; then {also}"),
+            })
+        }
     };
     let mut seal = sealed;
     seal.set_mode(seal.mode() & !0o222);

@@ -359,8 +359,8 @@ fn a_switch_failed_after_a_reown_gives_the_claims_back_and_the_live_tree_still_c
     assert_eq!(std::fs::read_to_string(to.join("s.md")).unwrap(), sheet);
     let day = (env.today)();
     let back: Vec<String> = [
-        "coordinator | 378 | Q=0072 | released by coordinator: reowned back to diagram-backlog - the claims sheet's move failed its switch",
-        "coordinator | 463 | Q=0070,0071 | released by coordinator: reowned back to diagram-backlog - the claims sheet's move failed its switch",
+        "coordinator | 378 | Q=0072 | released by coordinator: reowned back to diagram-backlog - the claims sheet's move failed",
+        "coordinator | 463 | Q=0070,0071 | released by coordinator: reowned back to diagram-backlog - the claims sheet's move failed",
         "diagram-backlog | 378 | Q=0072 | checking",
         "diagram-backlog | 463 | Q=0070,0071 | in progress",
     ]
@@ -401,4 +401,48 @@ fn a_reown_with_no_live_claim_of_its_owner_writes_nothing_and_reuses_an_equal_co
     assert!(r.stdout.contains("0 claim line(s) reowned"), "{}", r.stdout);
     assert_eq!(std::fs::read_to_string(&env.sheet).unwrap(), LINES);
     assert!(!writable(&env.sheet));
+}
+
+/// f157 (lane-108's tier review): an I/O error after the reown - the copy's placement, the new lock's opening - gives the claims back
+/// on the still-live sheet, as a failed switch does, so the clone still claims its own questions there.
+#[test]
+fn an_error_after_a_reown_gives_the_claims_back_on_the_live_sheet() {
+    for blocked in ["s.md.moving", "s.md.lock"] {
+        let (d, env) = world("claims-move-reown-raises", OWNED);
+        let to = d.join("new");
+        std::fs::create_dir_all(to.join(blocked)).unwrap();
+        let r = run(
+            &env,
+            &[
+                "move",
+                "--to",
+                &to.to_string_lossy(),
+                "--reown",
+                "diagram-backlog=coordinator",
+            ],
+        );
+        assert_eq!(r.code, 1, "{blocked}: {}", r.stderr);
+        assert!(r.stderr.contains("given back"), "{blocked}: {}", r.stderr);
+        assert!(writable(&env.sheet), "{blocked}: not sealed");
+        let sheet = std::fs::read_to_string(&env.sheet).unwrap();
+        let day = (env.today)();
+        let back: Vec<String> = [
+            "coordinator | 378 | Q=0072 | released by coordinator: reowned back to diagram-backlog - the claims sheet's move failed",
+            "coordinator | 463 | Q=0070,0071 | released by coordinator: reowned back to diagram-backlog - the claims sheet's move failed",
+            "diagram-backlog | 378 | Q=0072 | checking",
+            "diagram-backlog | 463 | Q=0070,0071 | in progress",
+        ]
+        .iter()
+        .map(|l| format!("{l} | {day}"))
+        .collect();
+        let added: Vec<&str> = sheet[OWNED.len()..].lines().skip(4).collect();
+        assert_eq!(added, back, "{blocked}");
+        let top = d.join("diagram-backlog");
+        std::fs::create_dir_all(&top).unwrap();
+        let mine = ["0070".to_owned()];
+        let code = super::super::claim(&ask(&mine), &top, &env.sheet, "2026-12-02")
+            .unwrap()
+            .0;
+        assert_eq!(code, 0, "{blocked}");
+    }
 }
