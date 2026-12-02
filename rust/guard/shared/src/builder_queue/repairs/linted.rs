@@ -44,19 +44,17 @@ pub fn of(common: &Path, lines: &[Value], id: &str) -> Option<Linted> {
         .find(|l| l["event"] == EVENT && l["repair"] == id)?;
     let commit = line["commit"].as_str()?;
     let batch = line["batch"].as_str()?;
-    // its start retried (462 T647)
-    let out = crate::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(common)
-            .args([
-                "rev-parse",
-                "-q",
-                "--verify",
-                &format!("{KEPT}{batch}^{{commit}}"),
-            ]),
-    )
-    .ok()?;
+    let out = std::process::Command::new("git")
+        .arg("-C")
+        .arg(common)
+        .args([
+            "rev-parse",
+            "-q",
+            "--verify",
+            &format!("{KEPT}{batch}^{{commit}}"),
+        ])
+        .output()
+        .ok()?;
     (String::from_utf8_lossy(&out.stdout).trim() == commit).then(|| Linted {
         commit: commit.to_owned(),
         crates: line["crates"]

@@ -53,9 +53,14 @@ pub fn bound() -> f64 {
         .unwrap_or(HEARTBEAT_S)
 }
 
-/// `git -C common <args>`, run, its start retried (462 T647).
+/// `git -C common <args>`, run.
 fn run(common: &Path, args: &[&str]) -> Option<std::process::Output> {
-    crate::spawn::output(Command::new("git").arg("-C").arg(common).args(args)).ok()
+    Command::new("git")
+        .arg("-C")
+        .arg(common)
+        .args(args)
+        .output()
+        .ok()
 }
 
 /// `git -C common <args>`'s trimmed stdout; none where it fails or says nothing.

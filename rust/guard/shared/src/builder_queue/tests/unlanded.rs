@@ -21,14 +21,13 @@ fn a_wait_on_a_task_handed_in_but_not_on_origin_main_is_not_met() {
         &["commit", "-q", "--allow-empty", "-m", "451 T3: the change"],
     );
     let change = String::from_utf8(
-        crate::spawn::output(
-            std::process::Command::new("git")
-                .arg("-C")
-                .arg(&clone)
-                .args(["rev-parse", "HEAD"]),
-        )
-        .unwrap()
-        .stdout,
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(&clone)
+            .args(["rev-parse", "HEAD"])
+            .output()
+            .unwrap()
+            .stdout,
     )
     .unwrap()
     .trim()
@@ -52,14 +51,13 @@ fn a_wait_on_a_task_handed_in_but_not_on_origin_main_is_not_met() {
         &["commit", "-q", "--allow-empty", "-m", "451 T3 repair"],
     );
     let repair = String::from_utf8(
-        crate::spawn::output(
-            std::process::Command::new("git")
-                .arg("-C")
-                .arg(&clone)
-                .args(["rev-parse", "HEAD"]),
-        )
-        .unwrap()
-        .stdout,
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(&clone)
+            .args(["rev-parse", "HEAD"])
+            .output()
+            .unwrap()
+            .stdout,
     )
     .unwrap()
     .trim()

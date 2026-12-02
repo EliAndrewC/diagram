@@ -124,13 +124,12 @@ fn a_repair_is_closed_by_its_answer_or_a_later_hand_in_of_its_task() {
 }
 
 fn git(at: &Path, args: &[&str]) {
-    let ok = crate::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(at)
-            .args(args),
-    )
-    .unwrap();
+    let ok = std::process::Command::new("git")
+        .arg("-C")
+        .arg(at)
+        .args(args)
+        .output()
+        .unwrap();
     assert!(ok.status.success());
 }
 
@@ -411,13 +410,12 @@ fn a_format_red_s_unit_names_its_crate() {
 }
 
 fn sha(at: &Path, rev: &str) -> String {
-    let out = crate::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(at)
-            .args(["rev-parse", rev]),
-    )
-    .unwrap();
+    let out = std::process::Command::new("git")
+        .arg("-C")
+        .arg(at)
+        .args(["rev-parse", rev])
+        .output()
+        .unwrap();
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 

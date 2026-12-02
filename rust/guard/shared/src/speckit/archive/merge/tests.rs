@@ -14,7 +14,12 @@ use crate::tempdir::TempDir;
 const D: &str = "specs/461-x";
 
 fn sh(root: &Path, args: &[&str]) -> (bool, String) {
-    let o = crate::spawn::output(Command::new("git").arg("-C").arg(root).args(args)).unwrap();
+    let o = Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(args)
+        .output()
+        .unwrap();
     (
         o.status.success(),
         String::from_utf8_lossy(&o.stdout).trim().to_owned(),
@@ -121,30 +126,28 @@ fn two_ticks_parts_numbered_alike_merge_with_the_stopped_sides_part_renumbered_a
 fn a_side_that_is_not_json_is_refused_and_a_path_of_no_archive_is_left() {
     let t = TempDir::new("archive-merge-bad");
     let (root, unmerged) = stopped(&t);
-    let bad = crate::spawn::spawn(
-        Command::new("git")
-            .arg("-C")
-            .arg(&root)
-            .args(["hash-object", "-w", "--stdin"])
-            .stdin(std::process::Stdio::piped())
-            .stdout(std::process::Stdio::piped()),
-    )
-    .and_then(|mut c| {
-        use std::io::Write as _;
-        c.stdin.take().unwrap().write_all(b"not json")?;
-        c.wait_with_output()
-    })
-    .unwrap();
+    let bad = Command::new("git")
+        .arg("-C")
+        .arg(&root)
+        .args(["hash-object", "-w", "--stdin"])
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .spawn()
+        .and_then(|mut c| {
+            use std::io::Write as _;
+            c.stdin.take().unwrap().write_all(b"not json")?;
+            c.wait_with_output()
+        })
+        .unwrap();
     let sha = String::from_utf8_lossy(&bad.stdout).trim().to_owned();
     let info = format!("100644 {sha} 2\t{D}/{INDEX}\n");
-    let mut c = crate::spawn::spawn(
-        Command::new("git")
-            .arg("-C")
-            .arg(&root)
-            .args(["update-index", "--index-info"])
-            .stdin(std::process::Stdio::piped()),
-    )
-    .unwrap();
+    let mut c = Command::new("git")
+        .arg("-C")
+        .arg(&root)
+        .args(["update-index", "--index-info"])
+        .stdin(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
     {
         use std::io::Write as _;
         c.stdin.take().unwrap().write_all(info.as_bytes()).unwrap();

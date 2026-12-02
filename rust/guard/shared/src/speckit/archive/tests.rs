@@ -277,13 +277,12 @@ fn a_review_part_is_read_for_its_task_beside_the_live_record() {
 
 /// `git <args>` in `at`, asserted to succeed.
 fn git_in(at: &Path, args: &[&str]) -> String {
-    let out = crate::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(at)
-            .args(args),
-    )
-    .unwrap();
+    let out = std::process::Command::new("git")
+        .arg("-C")
+        .arg(at)
+        .args(args)
+        .output()
+        .unwrap();
     assert!(out.status.success(), "git {args:?}");
     String::from_utf8_lossy(&out.stdout).into_owned()
 }

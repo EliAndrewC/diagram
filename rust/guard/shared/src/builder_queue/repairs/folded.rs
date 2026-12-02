@@ -62,19 +62,17 @@ pub fn into(common: &Path, lines: &[Value], id: &str) -> Vec<Folded> {
 
 /// The commit a late hand-in of `batch`'s folded fix-up was parked at, none where no such ref stands.
 fn kept(common: &Path, batch: &str) -> Option<String> {
-    // its start retried (462 T647)
-    let out = crate::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(common)
-            .args([
-                "rev-parse",
-                "-q",
-                "--verify",
-                &format!("{KEPT}{batch}^{{commit}}"),
-            ]),
-    )
-    .ok()?;
+    let out = std::process::Command::new("git")
+        .arg("-C")
+        .arg(common)
+        .args([
+            "rev-parse",
+            "-q",
+            "--verify",
+            &format!("{KEPT}{batch}^{{commit}}"),
+        ])
+        .output()
+        .ok()?;
     let sha = String::from_utf8_lossy(&out.stdout).trim().to_owned();
     (out.status.success() && !sha.is_empty()).then_some(sha)
 }

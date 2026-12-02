@@ -23,7 +23,7 @@ so two tasks noting different entries edit different lines; add an entry as its 
 |  | `transcript` (`gm_messages`), |
 |  | `log` (the guard log's one writer, `guardlog.sh`'s format, which the shell's `guard_log` reaches through `l7r-gate log guard`, T143), |
 |  | `tool` (asking a tool the guards consult, T006 decision (a)), |
-|  | `spawn` (462 T638, moved here by T640: a child's start made again where it failed for a passing reason, the gate's `l7r_gate_core::spawn` its re-export; `speckit::marks::places` and `speckit::tasks::all_text_at` start git through it, and since 462 T647 `tool`'s `ask`, `within` and `ask_within` and every other git this crate and its tests start), `sha256`, |
+|  | `spawn` (462 T638, moved here by T640: a child's start made again where it failed for a passing reason, the gate's `l7r_gate_core::spawn` its re-export; `speckit::marks::places` and `speckit::tasks::all_text_at` start git through it), `sha256`, |
 |  | `cited_url` (a cited URL as the source archive ids it, `archive.clean` and `url_id`) and `blocked` (the blocked-domain list, a URL's host and the refusal) - the archive-first and blocked-fetch guards' and the gate's research crate's one reader (T144), its host read as CPython's `urlsplit` reads it in `url_host` (T148: tabs, CR and LF dropped, the NFKC check, the bracket checks, pinned against CPython on 3,844 URLs), |
 |  | `make` (the make targets a command invokes, `hm_make.py`'s parts T007 reads), |
 |  | `state` (a session's state file, an input field), |

@@ -255,13 +255,12 @@ fn world(tag: &str, policy: &str) -> (TempDir, PathBuf) {
     let dir = TempDir::new(&format!("policy-{tag}"));
     let clone = dir.join("c");
     std::fs::create_dir_all(&clone).unwrap();
-    let ran = crate::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(&clone)
-            .args(["init", "-q"]),
-    )
-    .unwrap();
+    let ran = std::process::Command::new("git")
+        .arg("-C")
+        .arg(&clone)
+        .args(["init", "-q"])
+        .output()
+        .unwrap();
     assert!(ran.status.success());
     put(
         &clone.join("specs/461-landing-lane/tasks.md"),
@@ -285,31 +284,29 @@ fn world(tag: &str, policy: &str) -> (TempDir, PathBuf) {
         &pool.replace("<D>", &dir.to_string_lossy()),
     );
     let sha = "0123456789abcdef0123456789abcdef01234567";
-    let ran = crate::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(&clone)
-            .args([
-                "-c",
-                "user.name=t",
-                "-c",
-                "user.email=t@t",
-                "commit",
-                "-q",
-                "--allow-empty",
-                "-m",
-                "x",
-            ]),
-    )
-    .unwrap();
+    let ran = std::process::Command::new("git")
+        .arg("-C")
+        .arg(&clone)
+        .args([
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "x",
+        ])
+        .output()
+        .unwrap();
     assert!(ran.status.success());
-    let head = crate::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(&clone)
-            .args(["update-ref", "refs/l7r/done/461-T83", "HEAD"]),
-    )
-    .unwrap();
+    let head = std::process::Command::new("git")
+        .arg("-C")
+        .arg(&clone)
+        .args(["update-ref", "refs/l7r/done/461-T83", "HEAD"])
+        .output()
+        .unwrap();
     assert!(head.status.success());
     put(
         &clone.join(".git/l7r-lane/repairs.jsonl"),

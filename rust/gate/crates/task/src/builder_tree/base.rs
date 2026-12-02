@@ -24,44 +24,14 @@ use super::{git, lock, refused, text, Env, Pool};
 /// `develop`'s branch, which the correctness tier alone moves.
 pub(super) const DEVELOP: &str = "refs/heads/develop";
 
-/// The tip of `develop` in the clone, or the refusal where it is missing or could not be read ([`tip_of`]).
+/// The tip of `develop` in the clone, or the refusal where it is missing.
 pub(super) fn develop_tip(p: &Pool) -> Result<String, String> {
-    tip_of(
-        tip_read(p, DEVELOP),
-        DEVELOP,
-        &p.clone,
-        "start-base is develop and ",
-    )
-}
-
-/// The tip of `staging` in the clone, or the refusal where it is missing or could not be read ([`tip_of`]). 462 T647: an unread
-/// tip was "", and a handout checked its tree out at "" and kept "" as its base ref.
-pub(super) fn staging_tip(p: &Pool) -> Result<String, String> {
-    tip_of(tip_read(p, STAGING), STAGING, &p.clone, "")
-}
-
-/// `git rev-parse -q --verify <name>^{commit}` in the clone, its start retried.
-fn tip_read(p: &Pool, name: &str) -> std::io::Result<std::process::Output> {
-    crate::git_out(
-        &p.clone,
-        &["rev-parse", "-q", "--verify", &format!("{name}^{{commit}}")],
-    )
-}
-
-/// A branch tip's read answered: the commit `git rev-parse` printed for `name` in `clone`, or the refusal - git did not start (its
-/// tries spent, `l7r_shared::spawn`; before 462 T647 said as no such branch), or `so` and no such branch.
-pub(super) fn tip_of(
-    read: std::io::Result<std::process::Output>,
-    name: &str,
-    clone: &Path,
-    so: &str,
-) -> Result<String, String> {
-    let at = clone.display();
-    match read {
-        Err(e) => Err(format!("builder-tree: refused - no tree handed out: {name} could not be read in {at}: git did not start ({e}) - run it again\n")),
-        Ok(o) if o.status.success() => Ok(text(&o.stdout)),
-        Ok(_) => Err(format!("builder-tree: refused - no tree handed out: {so}{name} does not exist in {at} - make tiers-init makes it\n")),
+    let commit = format!("{DEVELOP}^{{commit}}");
+    let (code, out) = git(&p.clone, &["rev-parse", "-q", "--verify", &commit]);
+    if code != Some(0) {
+        return Err(format!("builder-tree: refused - no tree handed out: start-base is develop and {DEVELOP} does not exist in {} - make tiers-init makes it\n", p.clone.display()));
     }
+    Ok(text(&out))
 }
 
 /// One door of the gate binary's `land`, run in `tree`: its exit code, stdout and stderr.
@@ -131,7 +101,7 @@ pub(super) fn develop(
     }
     let base = if let Some(why) = staging {
         // the tip as it stands once main is taken in and the HEAD filed, which moved it
-        let tip = staging_tip(p)?;
+        let tip = text(&git(&p.clone, &["rev-parse", STAGING]).1);
         git(tree, &["checkout", "-q", "-f", "--detach", &tip]);
         let _ = writeln!(
             said,

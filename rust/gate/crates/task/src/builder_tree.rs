@@ -258,53 +258,28 @@ pub fn holds(tree: &Tree, tasks: &[String], feature: &str) -> bool {
         && (feature.is_empty() || tree.feature.is_empty() || tree.feature == feature)
 }
 
-/// The uncommitted paths of `tree` whose content is not `target`'s: what bringing it to `target` would lose ([`held_of`]).
+/// The uncommitted paths of `tree` whose content is not `target`'s: what bringing it to `target` would lose.
 fn held(tree: &Path, target: &str) -> Vec<String> {
-    let status = crate::git_out(
+    let (_, out) = git(
         tree,
         &["status", "--porcelain", "--no-renames", "-uall", "-z"],
     );
-    held_of(status, |p| {
-        differs(
-            &crate::git_out(tree, &["hash-object", "--", p]),
-            &crate::git_out(
-                tree,
-                &["rev-parse", "-q", "--verify", &format!("{target}:{p}")],
-            ),
-        )
-    })
-}
-
-/// Whether a path's blob `here` is not its blob `there`: a read that did not start tells no sameness, so the path is held (462 T647:
-/// both unstarted read as "" and "", the same, and the path as nothing to lose).
-fn differs(
-    here: &std::io::Result<std::process::Output>,
-    there: &std::io::Result<std::process::Output>,
-) -> bool {
-    match (here, there) {
-        (Ok(h), Ok(t)) => text(&h.stdout) != text(&t.stdout),
-        _ => true,
-    }
-}
-
-/// [`held`]'s answer from its `git status` and its test of one path, `differs`. A status that did not start (its tries spent,
-/// `l7r_shared::spawn`) is one line saying so in place of the paths, so no caller reads it as nothing held: before 462 T647 it read
-/// as an empty status, and a handout checked the tree out over the parked work (`bring`), `pushed` released it and `park` moved it.
-fn held_of(
-    status: std::io::Result<std::process::Output>,
-    differs: impl Fn(&str) -> bool,
-) -> Vec<String> {
-    match status {
-        Err(e) => vec![format!(
-            "(git status did not start: {e} - its paths unread, so the tree is held)"
-        )],
-        Ok(o) => String::from_utf8_lossy(&o.stdout)
-            .split('\0')
-            .filter_map(|e| e.get(3..))
-            .filter(|p| differs(p))
-            .map(str::to_owned)
-            .collect(),
-    }
+    String::from_utf8_lossy(&out)
+        .split('\0')
+        .filter_map(|e| e.get(3..))
+        .filter(|p| {
+            let here = text(&git(tree, &["hash-object", "--", p]).1);
+            let there = text(
+                &git(
+                    tree,
+                    &["rev-parse", "-q", "--verify", &format!("{target}:{p}")],
+                )
+                .1,
+            );
+            here != there
+        })
+        .map(str::to_owned)
+        .collect()
 }
 
 /// `tree` brought to `target`, detached, unless a path holds it (those returned); `discard` brings it over them.
@@ -443,12 +418,6 @@ fn last_handout(tree: &Path, was: &str, head: &str) -> String {
     warm
 }
 
-/// Whether the pre-warm's `git diff` says nothing a build reads moved: a diff that did not start says nothing of the kind (462 T647:
-/// it read as an empty answer, and the tree's cache was written down as warm for a head it never built).
-fn moved_none(diff: &std::io::Result<std::process::Output>) -> bool {
-    diff.as_ref().is_ok_and(|o| text(&o.stdout).is_empty())
-}
-
 /// THE PRE-WARM, STARTED (451 T316): where the commits `base..head` moved a file a crate's build reads, the tree's own gate starts
 /// `rust prewarm --since <base>` in a process group of its own, its output to the tree's `prewarm.log`, and is not waited for - the
 /// handout returns at once. The line said of it; nothing here fails the handout.
@@ -458,7 +427,7 @@ fn prewarm(p: &Pool, tree: &Path, base: &str, head: &str, env: &Env) -> String {
     }
     let mut diff = vec!["diff", "--name-only", base, head, "--"];
     diff.extend(BUILT_FROM);
-    if moved_none(&crate::git_out(tree, &diff)) {
+    if text(&git(tree, &diff).1).is_empty() {
         // nothing a build reads moved between them: the cache warm for `base` is warm for `head`
         if let Ok(dir) = tree_git_dir(tree) {
             let _ = std::fs::write(dir.join(BUILT), format!("{head}\n"));

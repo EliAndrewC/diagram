@@ -16,7 +16,12 @@ const TASKS_HEAD: &str = "# 465-x - the ticked tasks, archived by `make tick`\n\
 const PLAN_HEAD: &str = "# 465-x - the plan's finished sections\n\n";
 
 fn git(root: &Path, args: &[&str]) -> (bool, String) {
-    let o = crate::spawn::output(Command::new("git").arg("-C").arg(root).args(args)).unwrap();
+    let o = Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(args)
+        .output()
+        .unwrap();
     (
         o.status.success(),
         String::from_utf8_lossy(&o.stdout).trim().to_owned(),

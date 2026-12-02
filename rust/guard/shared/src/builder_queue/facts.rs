@@ -331,14 +331,12 @@ pub fn spec_texts(dirs: &[std::path::PathBuf], name: &str) -> Vec<String> {
 }
 
 pub(super) fn git_ok(clone: &Path, args: &[&str]) -> Option<String> {
-    // its start retried (462 T647)
-    let o = crate::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(clone)
-            .args(args),
-    )
-    .ok()?;
+    let o = std::process::Command::new("git")
+        .arg("-C")
+        .arg(clone)
+        .args(args)
+        .output()
+        .ok()?;
     o.status
         .success()
         .then(|| String::from_utf8_lossy(&o.stdout).into_owned())

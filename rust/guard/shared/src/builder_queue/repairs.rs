@@ -395,14 +395,12 @@ fn fixup(common: &Path, e: &Value, lane: &[Value], dones: &[&Value]) -> Option<R
     {
         return None;
     }
-    // its start retried (462 T647)
-    let tip = crate::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(common)
-            .args(["rev-parse", "-q", "--verify", at]),
-    )
-    .ok()?;
+    let tip = std::process::Command::new("git")
+        .arg("-C")
+        .arg(common)
+        .args(["rev-parse", "-q", "--verify", at])
+        .output()
+        .ok()?;
     if String::from_utf8_lossy(&tip.stdout).trim() != base {
         return None;
     }

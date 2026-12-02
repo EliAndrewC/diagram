@@ -287,13 +287,12 @@ fn commit_tree(clone: &std::path::Path, tree: &str, parents: &[&str], m: &str) -
     for p in parents {
         args.extend(["-p", p]);
     }
-    let o = crate::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(clone)
-            .args(&args),
-    )
-    .unwrap();
+    let o = std::process::Command::new("git")
+        .arg("-C")
+        .arg(clone)
+        .args(&args)
+        .output()
+        .unwrap();
     String::from_utf8(o.stdout).unwrap().trim().to_owned()
 }
 
@@ -379,15 +378,14 @@ fn ancestry_answers_each_commit_as_is_ancestor_does_gathered_or_not() {
     let (_dir, common, base, main) = clone("ancestry");
     let is = |c: &str, b: &str| {
         !c.is_empty()
-            && crate::spawn::output(
-                std::process::Command::new("git")
-                    .arg("-C")
-                    .arg(&common)
-                    .args(["merge-base", "--is-ancestor", c, b]),
-            )
-            .unwrap()
-            .status
-            .success()
+            && std::process::Command::new("git")
+                .arg("-C")
+                .arg(&common)
+                .args(["merge-base", "--is-ancestor", c, b])
+                .output()
+                .unwrap()
+                .status
+                .success()
     };
     let unknown = "0123456789abcdef0123456789abcdef01234567";
     let branches = [

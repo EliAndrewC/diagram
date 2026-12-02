@@ -6,14 +6,13 @@ use super::*;
 use crate::tempdir::TempDir;
 
 fn git(at: &Path, args: &[&str]) -> String {
-    let out = crate::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(at)
-            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-            .args(args),
-    )
-    .unwrap();
+    let out = std::process::Command::new("git")
+        .arg("-C")
+        .arg(at)
+        .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+        .args(args)
+        .output()
+        .unwrap();
     assert!(out.status.success(), "{args:?}");
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
