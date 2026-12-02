@@ -49,8 +49,8 @@ pub(super) fn refusal(
     if held.len() < env.builders {
         return None;
     }
-    let owned: Vec<Tree> = held.iter().map(|t| (*t).clone()).collect();
-    let owed = repairs::offer(common, &owned).ready;
+    let holding: Vec<Tree> = held.iter().map(|t| (*t).clone()).collect();
+    let owed = repairs::offer(common, &holding).ready;
     if owed
         .iter()
         .any(|r| r.key == feature && tasks.iter().any(|t| r.tasks.contains(t)))

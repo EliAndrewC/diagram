@@ -76,3 +76,26 @@ fn a_new_tree_waits_at_the_stepped_count_a_free_warm_one_too_and_an_owed_repair_
         .collect();
     assert_eq!(refusals, ["9001 T04 2 2", "9001 T04 2 2"]);
 }
+
+#[test]
+fn a_tree_freed_as_landed_before_the_count_refuses_is_saved_and_named_first() {
+    // the fixture's T09 is ticked: its tree is freed at the next handout, which the count still refuses with T01 and T02 held
+    let (dir, root) = world("pool-count-landed");
+    let mut e = env(&dir);
+    e.cap = 4;
+    for t in ["T01", "T02", "T09"] {
+        let r = run(&words(&["take", t, "9001-x"]), &root, &e);
+        assert_eq!(r.code, 0, "{}", r.stderr);
+    }
+    e.builders = 2;
+    let refused = run(&words(&["take", "T04", "9001-x"]), &root, &e);
+    assert_eq!(refused.code, 2, "{}", refused.stderr);
+    assert!(refused.stderr.starts_with("builder-tree: ") && refused.stderr.contains("was held by 9001 T09, which has landed: free\nbuilder-tree: refused - no tree handed out: 2 builders' trees are held"), "{}", refused.stderr);
+    // the freeing was saved: the next handout of T09's tree finds it free, not landed again
+    let again = run(&words(&["take", "T04", "9001-x"]), &root, &e);
+    assert!(
+        !again.stderr.contains("which has landed"),
+        "{}",
+        again.stderr
+    );
+}
