@@ -30,9 +30,9 @@
     "utc": "2026-11-29T08:46:52Z"
   },
   "builders": {
-    "state": "4",
-    "why": "463 step 5 (the GM's first priority) starts two units at once; anon 2.4 GB with a gate running",
+    "state": "5",
+    "why": "470 T25 memory-aware handout on main (ec8fed5f34); anon 2.2 GB plus kernel 0.9 GB of 10 GB with 4 builders; step toward 6 per owed 82",
     "who": "Eli Courtwright",
-    "utc": "2026-12-02T02:23:30Z"
+    "utc": "2026-12-02T05:23:29Z"
   }
 }
