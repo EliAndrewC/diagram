@@ -606,11 +606,24 @@ backup_last() { # git's reason in one line: what the remote said and the rejecti
     | sed -e 's/^\(error\|fatal\|remote\): *//' -e 's/^ *! *//' | paste -sd ';' | sed 's/;/; /g'
 }
 
+# EVERY BACKUP CALL TO THE REMOTE IS BOUNDED (463 T069, repair r111; GUARD_EDIT_OK: a bound on a best-effort step, nothing refused
+# is loosened). check-554 (2026-12-01): test-sync-with-main.sh hung 77 minutes in the backup push below into a local bare
+# repository, blocked in git-receive-pack while the container's pids cgroup stood at its limit (five suites of that run failed
+# with fork's EAGAIN); a GitHub that never answers held a stop the same way, since none of these calls had a bound. SYNC_BACKUP_SECS
+# is a GUESS knob (UNRESEARCHED, not measured against a slow GitHub): a backup push takes seconds, and 120 s is far past that while
+# still ending a stuck stop; `timeout` signals its whole process group, so a hook the push started is ended with it.
+backup_git() { # <git args...>: git under the bound; exit 124 on no answer
+  local rc
+  timeout -k 5 "${SYNC_BACKUP_SECS:-120}" git "$@"; rc=$?
+  [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ] && { echo "no answer in ${SYNC_BACKUP_SECS:-120} s (SYNC_BACKUP_SECS)"; return 124; }
+  return "$rc"
+}
+
 backup_delete() { # <branch> <tip judged contained in origin/main>
   local out
   # The lease here is a compare-and-DELETE, not a force: it only adds the condition "the remote still holds the tip
   # judged contained in main". Never copy it to a push that writes a tip - repo_safety_hooks.rs refuses that, rightly.
-  if out=$(git push -q --force-with-lease="refs/heads/$1:$2" origin ":refs/heads/$1" 2>&1); then
+  if out=$(backup_git push -q --force-with-lease="refs/heads/$1:$2" origin ":refs/heads/$1" 2>&1); then
     echo "sync-with-main: deleted $1 on GitHub - its work is on main"
   else
     echo "sync-with-main: $1 NOT deleted: $(backup_last "$out")" >&2
@@ -622,7 +635,7 @@ backup_step() {
   # land-tooling's worktree (SYNC_BACKUP=off): its work is the clone's own commits, backed up at the clone's stop
   [ "${SYNC_BACKUP:-}" = off ] && return 0
   name=$(basename "$ROOT"); br=backup/$name
-  if ! out=$(git fetch -q --prune origin 2>&1); then
+  if ! out=$(backup_git fetch -q --prune origin 2>&1); then
     echo "sync-with-main: backup NOT checked - cannot reach origin: $(backup_last "$out")" >&2; return 0
   fi
   git rev-parse -q --verify refs/remotes/origin/main >/dev/null || { echo "sync-with-main: backup NOT checked - origin has no main" >&2; return 0; }
@@ -636,7 +649,7 @@ backup_step() {
   elif [ -n "$tip" ] && ! git merge-base --is-ancestor "$tip" HEAD; then
     echo "sync-with-main: this clone's HEAD is NOT backed up - $br on GitHub holds commits HEAD lacks (a clone rebuilt under this name?); nothing was forced. The command below merges that backup's commits into this clone's HEAD, so they land on main with this clone's work - it is the GM's decision, never run by a session unasked:" >&2
     echo "  git -C $ROOT fetch origin refs/heads/$br && git -C $ROOT merge --no-edit FETCH_HEAD && git -C $ROOT push origin HEAD:refs/heads/$br" >&2
-  elif out=$(git push -q --no-follow-tags origin "HEAD:refs/heads/$br" 2>&1); then
+  elif out=$(backup_git push -q --no-follow-tags origin "HEAD:refs/heads/$br" 2>&1); then
     echo "sync-with-main: backed up HEAD $(git rev-parse --short HEAD) to $br on GitHub (deleted once it lands on main)"
   else
     echo "sync-with-main: backup NOT pushed to $br: $(backup_last "$out")" >&2
