@@ -230,11 +230,12 @@ maps-moved:     ## [maps] which live maps' drawings (the generation cache's arti
 backup:         ## [project] save the clone's commits to backup/<clone> on GitHub without landing them - no gate runs (the GM 2026-11-07: "stop landing things until we've gotten this time down")
 	@"$$(git rev-parse --show-toplevel)/scripts/sync-with-main.sh" backup
 
-# THE DRIVER RUN BY CARGO ITSELF, NO PYTHON BETWEEN (feature 444 T36; the GM 2026-11-07: "Why does `make hamlet` run Python at
-# all?"): `l7r-gate rust hamlet` only put the command together - the shared target directory, the toolchain's cargo - and its
-# start was ~20 ms of a ~110 ms map (measured 2026-11-07); cargo still decides whether the binary is fresh. Same directory, so
-# the gate's builds and these share one cache
-HAMLET_RUN = CARGO_TARGET_DIR="$${CARGO_TARGET_DIR:-$$HOME/.cache/l7r-cargo-target/$(notdir $(CURDIR))}" "$$([ -x "$$HOME/.cargo/bin/cargo" ] && echo "$$HOME/.cargo/bin/cargo" || echo cargo)" run --release --quiet --manifest-path rust/phases/Cargo.toml --bin hamlet --
+# THE DRIVER, NO PYTHON BETWEEN (feature 444 T36; the GM 2026-11-07: "Why does `make hamlet` run Python at all?"): the Python
+# `l7r-gate rust hamlet` only put the command together and its start was ~20 ms of a ~110 ms map (measured 2026-11-07).
+# THROUGH THE LAUNCHER'S HAMLET ARM (470 T46): `cargo run --release` compiled rust/phases with no build slot and wrote no Phase line
+# (470 T42's census), a second release build of the engine beside the arm's tool-profile one that `make map` already runs. The arm
+# builds only where rust/phases or the workspace's files are newer than its binary, under a wide slot, booked `tool-build`, then execs it
+HAMLET_RUN = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" hamlet
 
 seeds:          ## [maps] NO FIXED SEEDS: the known-failing pool (dev/known-seeds.txt) rolled again - a seed that now rolls clean dropped - and N fresh seeds of each field form from a start the clock draws, a failing one added to the pool; refuses while any fails. make done runs it at rust-only (feature 444 T36; the GM 2026-11-07)   [N=200]
 	@$(HAMLET_RUN) --seeds "$(CURDIR)/dev/known-seeds.txt" $(or $(N),200)

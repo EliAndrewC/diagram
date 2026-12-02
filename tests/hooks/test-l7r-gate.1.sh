@@ -308,6 +308,11 @@ touch -d '2000-01-01' "$HK/rust/gate/src/lib.rs"; touch -d '2020-01-01' "$HK/rus
 hamlet_fresh hamlet; check "hamlet walk: a rust/phases edit makes it stale" 1 $?
 touch -d '2000-01-01' "$HK/rust/phases/src/lib.rs"; touch -d '2020-01-01' "$HK/rust/Cargo.lock"
 hamlet_fresh hamlet; check "hamlet walk: a workspace lock edit makes it stale" 1 $?
+# make seeds, cohort and hamlet run the driver through this arm (470 T46): HAMLET_RUN's own `cargo run --release` compiled rust/phases
+# with no build slot and no Phase line, a second build of the engine beside the arm's tool one that `make map` already runs
+OUT=$(make -s -n -C "$HERE/../.." seeds cohort hamlet SPEC=pool/x.spec.json 2>&1)
+[ "$(grep -c 'l7r-gate.sh" hamlet ' <<< "$OUT")" = 3 ] && ! grep -q 'cargo run\|run --release' <<< "$OUT"
+check "hamlet: make seeds, cohort and hamlet run the launcher's slotted arm, never cargo run" 0 $?
 
 # ---- the build an answer was judged by (feature 451 T197): a build writes its id beside the binary - the tree's HEAD and each uncommitted
 # file it is built from at its blob - and every run hands it to the binary in L7R_GATE_BUILD, so a recorded answer can say what judged it --

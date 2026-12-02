@@ -115,7 +115,7 @@ debug = 0
 # incremental on, 1.6-2.6 s for core, tree, plan, claims or owed, the tools' output byte for byte the same and their run times within noise
 # (observed 2026-11-11, method: scratchpad/t95/bench.py, each edit and its revert). Do NOT add `codegen-units` (incremental already
 # defaults to 256; measured the same), `lto = "off"` (no faster to build, 15-40% slower to run) or `opt-level = 1` (0.3-0.5 s off a
-# rebuild, 30-60% slower to run). `[profile.release]` stays cargo's own: the hamlet engine's `cargo run --release` builds it.
+# rebuild, 30-60% slower to run). `[profile.release]` stays cargo's own (the hamlet engine builds `tool` since 470 T46).
 [profile.tool]
 inherits = "release"
 incremental = true
