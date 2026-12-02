@@ -33,6 +33,9 @@
 - [x] T12 [perf] [benefit: 0.3 min/day, keep:next medians 1.4-2.0 s on 2026-11-30/12-01 (462 T604 lines)] the queue boards' ejection reads, the rest of keep:next after T08: rust/guard/shared/src/builder_queue/facts.rs ejections asks git merge-base --is-ancestor per ejected hand-in and ref (about 75 a ranking, 46 commits) and a git show per unanswered one, and every board re-parses the lane log (1.0 MB) and the pool log (0.64 MB); boards 0.67-0.82 s of a ranking after T08 (observed 2026-12-01, method: a timed copy of policy::ranked against the clone, a git shim on PATH counting calls, load average 26-32); a lead: one git rev-list or a commit-graph ancestry read for all of a ranking's commits, the logs parsed once a ranking
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-562): develop 93f514a8c3 fast-forwarded onto main, its checks green
+- [x] T13 [benefit: 0.05 min/day, GUESS: about 50 git starts of 5-10 ms under load a keep:next (472 T12's shim count)] keep:next after T12: repairs::offer's staged::holds asks git merge-base --is-ancestor per held change (22 of the 96 git starts a make builder-next, observed 2026-12-01, git shim on PATH), rust/guard/shared/src/builder_queue/repairs/staged.rs - facts::held_by (472 T12) answers a set in two calls; and the boards' tasks.md, plan.md and archive reads are still a git show each at staged (about 30 a ranking)
+      research: rendering
+      verify: DONE. landed on main by the correctness tier's direct route (check-634): develop 6e4421c8fc fast-forwarded onto main, its checks green
 - [x] T14 rust/guard's test build warns dead_code: discard_hooks::dirty (rust/guard/src/guards/discard_hooks.rs:135) is never used, seen on every cargo test --no-run of rust/guard in diagram-backlog-b2 on 2026-12-01 (472 T02's base build); delete it or use it
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-562): develop 93f514a8c3 fast-forwarded onto main, its checks green
@@ -48,3 +51,6 @@
 - [x] T24 [benefit: unknown, GUESS] a measure subcommand (rust/gate/crates/measure/) for the bytes a builder's tool calls return from named files by day and window, whole-output and line-matched (lines found in the files and their history): the third copy of the analysis (dev/measurements/2026-11-27/plan-reads/plan-reads.py, dev/measurements/2026-11-27/t536-record-readers/t536-builder-reads.py, 472 T05's scratch script; method in dev/measurements/2026-12-01/472-t05-plan-reads/results.md)
       research: rendering
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+- [x] T29 [perf] [benefit: unknown, GUESS] make task-time after 472 T26 (make callgrind 2026-12-02, same window, 38.06 G instructions): book::tier::Batch::listed 3.74 G inclusive (9.8%) under Ix::tiered 3.92 G, and held::retask 2.90 G (7.6%) - check each for the per-item scan of every line that T26 removed from book::lane::book (rust/gate/crates/measure/src/measure/task_time/book/tier.rs, held.rs; profile dev/measurements/2026-12-02/callgrind-472-t26-task-time/4270dd7143/)
+      research: rendering
+      verify: DONE. landed on main by the correctness tier's direct route (check-634): develop 6e4421c8fc fast-forwarded onto main, its checks green
