@@ -1,0 +1,98 @@
+window 2026-12-01T02:37 .. 2026-12-03; 10894 samples; 3939 spans of 20 s or more
+
+ALONE: GiB added over the span's base
+kind                         spans slots                  n    added p50 / p90 / max rustc  base   top  the max's span
+coverage build workspace (builder)     6 wide 6                 2    4.85    4.85    4.85    20  4.48  9.33  2026-12-01T22:16:51 261s wide [gate,arbiter,archive,author,bundle,check]
+coverage build workspace (lane gate)    22 wide 22                4    2.49    4.49    4.49    18  2.28  6.76  2026-12-01T05:37:01 185s wide [gate,arbiter,archive,author,bundle,check]
+test build (builder)           898 wide 617 small 281    36    0.67    1.38    3.33     2  2.19  5.51  2026-12-01T18:42:11 47s wide [measure]
+tool build (l7r-gate)          214 wide 214              16    0.82    1.90    2.46    16  2.65  5.11  2026-12-01T11:50:47 45s wide [l7r-gate]
+lint                           286 small 231 wide 55      1    2.13    2.13    2.13    12  5.20  7.33  2026-12-02T01:38:42 21s small [checks]
+coverage build 1-9 crates (builder)   130 wide 130              14    1.12    1.42    1.86    12  2.69  4.55  2026-12-01T11:49:14 41s wide [lane,task]
+test build (tier)              269 wide 202 small 67     24    0.67    1.24    1.84    16  2.96  4.79  2026-12-01T12:03:28 28s small [task]
+tool build (l7r-guard)         136 wide 136               2    1.24    1.24    1.24     4  2.54  3.78  2026-12-01T04:42:51 30s wide [l7r-guard]
+pre-warm                       212 wide 212               9    0.72    1.18    1.18     2  1.78  2.96  2026-12-01T14:30:35 22s wide [lane]
+tool build (l7r-mode-a)        147 wide 147               5    0.15    1.00    1.00     4  4.38  5.38  2026-12-01T22:30:18 38s wide [l7r-mode-a]
+tool build (l7r-rust)          214 wide 214               8    0.49    0.94    0.94     6  5.04  5.98  2026-12-02T01:11:42 42s wide [l7r-rust]
+coverage build 1-9 crates (lane gate)    70 wide 70                7    0.22    0.71    0.71     2  3.30  4.01  2026-12-01T07:27:23 50s wide [guard,shared]
+tool build (l7r-tools)          58 wide 58                1    0.34    0.34    0.34     5  5.02  5.36  2026-12-01T21:25:31 45s wide [l7r-tools]
+test run                       227 none 227               2    0.15    0.15    0.15     0  2.61  2.76  2026-12-01T07:48:45 20s none [lane]
+hooks suite (lane gate)        385 none 385               0
+test build (lane gate)          34 wide 21 small 13       0
+hooks suite (other)            211 none 211               0
+coverage run                   217 none 217               0
+hooks suite (tier)             198 none 198               0
+tool build (l7r-embed)           5 wide 5                 0
+
+NO-WIDE: GiB added over the span's base
+kind                         spans slots                  n    added p50 / p90 / max rustc  base   top  the max's span
+coverage build workspace (lane gate)    22 wide 22                6    3.26    5.23    5.23    18  4.51  9.74  2026-12-01T19:27:29 249s wide [gate,arbiter,archive,author,bundle,check]
+coverage build workspace (builder)     6 wide 6                 4    4.68    4.85    4.85    20  4.48  9.33  2026-12-01T22:16:51 261s wide [gate,arbiter,archive,author,bundle,check]
+test build (builder)           898 wide 617 small 281   155    0.74    1.44    3.33     2  2.19  5.51  2026-12-01T18:42:11 47s wide [measure]
+test run                       227 none 227              11    0.72    2.50    2.74    19  4.24  6.99  2026-12-02T01:37:33 99s none [lane]
+tool build (l7r-gate)          214 wide 214              57    0.97    1.90    2.69    15  4.29  6.97  2026-12-02T01:06:44 129s wide [l7r-gate]
+tool build (l7r-mode-a)        147 wide 147              33    0.59    1.32    2.46    18  2.13  4.60  2026-12-01T05:54:02 34s wide [l7r-mode-a]
+test build (tier)              269 wide 202 small 67     51    0.78    1.81    2.40    15  4.60  7.00  2026-12-02T08:00:05 52s wide [lane]
+tool build (l7r-guard)         136 wide 136              21    0.64    1.59    2.29     3  3.63  5.92  2026-12-01T20:09:36 73s wide [l7r-guard]
+lint                           286 small 231 wide 55      4    2.08    2.13    2.13    12  5.20  7.33  2026-12-02T01:38:42 21s small [checks]
+pre-warm                       212 wide 212              33    0.69    1.18    1.93     1  1.70  3.63  2026-12-01T14:09:27 43s wide [shared]
+tool build (l7r-tools)          58 wide 58                8    0.98    1.87    1.87    17  2.96  4.82  2026-12-01T11:15:07 75s wide [l7r-tools]
+coverage build 1-9 crates (builder)   130 wide 130              21    1.11    1.32    1.86    12  2.69  4.55  2026-12-01T11:49:14 41s wide [lane,task]
+tool build (l7r-rust)          214 wide 214              42    0.50    1.18    1.67     3  4.63  6.29  2026-12-01T21:24:59 36s wide [l7r-rust]
+coverage build 1-9 crates (lane gate)    70 wide 70               15    0.49    1.46    1.53     2  4.30  5.83  2026-12-01T19:33:04 91s wide [guard,shared]
+test build (lane gate)          34 wide 21 small 13       5    0.80    1.24    1.24     4  4.17  5.41  2026-12-01T19:41:27 42s wide [pool]
+tool build (l7r-embed)           5 wide 5                 1    1.02    1.02    1.02    10  2.54  3.56  2026-12-01T17:30:13 39s wide [l7r-embed]
+hooks suite (lane gate)        385 none 385               3    0.76    0.87    0.87     0  2.69  3.56  2026-12-01T07:25:39 28s none [l7r-guard.sh]
+hooks suite (other)            211 none 211               1    0.87    0.87    0.87     2  3.62  4.48  2026-12-01T17:26:36 26s none [finished-run-hooks.sh]
+coverage run                   217 none 217              20    0.59    0.82    0.82     0  2.85  3.67  2026-12-01T11:59:06 26s none [guard]
+hooks suite (tier)             198 none 198               2    0.13    0.13    0.13     0  2.67  2.81  2026-12-01T07:52:43 29s none [l7r-guard.sh]
+
+ANY: GiB added over the span's base
+kind                         spans slots                  n    added p50 / p90 / max rustc  base   top  the max's span
+tool build (l7r-tools)          58 wide 58               58    1.02    2.35    5.70    26  1.97  7.67  2026-12-02T01:59:12 149s wide [l7r-tools]
+coverage build workspace (lane gate)    22 wide 22               22    2.57    4.49    5.41    21  3.56  8.97  2026-12-02T02:11:00 227s wide [gate,arbiter,archive,author,bundle,check]
+coverage build workspace (builder)     6 wide 6                 6    4.68    5.17    5.17    26  3.53  8.70  2026-12-01T16:19:14 235s wide [gate,arbiter,archive,author,bundle,check]
+hooks suite (lane gate)        385 none 385             385    1.14    2.53    4.77    21  3.56  8.33  2026-12-02T02:10:27 117s none [house-style-hooks.sh]
+coverage build 1-9 crates (builder)   130 wide 130             130    1.11    2.11    4.56    20  2.77  7.32  2026-12-01T15:28:06 158s wide [gate,cohort,lane]
+coverage run                   217 none 217             217    0.83    1.74    4.56    20  2.77  7.32  2026-12-01T15:28:06 107s none [lane]
+test build (tier)              269 wide 202 small 67    269    0.89    1.81    4.22    20  2.77  6.99  2026-12-01T15:27:55 75s small [shared]
+tool build (l7r-gate)          214 wide 214             214    1.10    2.37    4.12    24  1.84  5.96  2026-12-01T13:29:33 242s wide [l7r-gate]
+test build (builder)           898 wide 617 small 281   889    0.99    1.86    4.03    19  3.01  7.04  2026-12-01T15:21:22 86s wide [shared]
+lint                           286 small 231 wide 55    286    0.80    2.06    3.87    31  3.50  7.38  2026-12-02T03:58:35 180s small [gate]
+test run                       227 none 227             227    0.50    1.45    3.68    18  3.01  6.69  2026-12-01T15:21:11 58s none [lane]
+tool build (l7r-mode-a)        147 wide 147             147    0.73    1.44    3.58    20  3.74  7.32  2026-12-01T15:28:06 75s wide [l7r-mode-a]
+tool build (l7r-rust)          214 wide 214             213    0.67    1.58    3.39    23  4.82  8.22  2026-12-01T16:18:31 35s wide [l7r-rust]
+pre-warm                       212 wide 212             212    0.97    2.03    3.26    15  2.55  5.81  2026-12-02T05:02:01 143s wide [shared]
+hooks suite (tier)             198 none 198             198    0.78    1.66    3.04    15  3.94  6.97  2026-12-02T01:06:44 937s none [sync-with-main.sh]
+tool build (l7r-guard)         136 wide 136             136    0.74    1.62    2.98    14  3.39  6.37  2026-12-02T03:11:05 42s wide [l7r-guard]
+hooks suite (other)            211 none 211             211    1.03    1.99    2.79    18  2.11  4.90  2026-12-01T03:17:11 139s none [entry-gate.sh]
+coverage build 1-9 crates (lane gate)    70 wide 70               70    0.68    1.86    2.66     6  2.24  4.90  2026-12-02T02:07:04 55s wide [browser]
+tool build (l7r-embed)           5 wide 5                 5    1.05    2.66    2.66     6  2.24  4.90  2026-12-02T02:07:04 42s wide [l7r-embed]
+test build (lane gate)          34 wide 21 small 13      34    0.85    1.32    2.26    17  5.19  7.44  2026-12-02T06:23:43 83s wide [pool]
+
+REGRESSION over 10894 samples (residual sd 1.07 GiB): GiB a live span adds, on the mean
+  floor              2.92   (live on the mean 1.00, at most 1)
+  coverage build 1-9 crates   0.73   (live on the mean 0.11, at most 2)
+  coverage build workspace   2.49   (live on the mean 0.03, at most 1)
+  coverage run       0.09   (live on the mean 0.11, at most 6)
+  hooks suite        0.01   (live on the mean 0.56, at most 17)
+  lint               0.36   (live on the mean 0.18, at most 3)
+  pre-warm           0.20   (live on the mean 0.13, at most 3)
+  test build         0.69   (live on the mean 0.62, at most 15)
+  test run          -0.01   (live on the mean 0.17, at most 15)
+  tool build         0.76   (live on the mean 0.39, at most 2)
+
+THE HIGH SAMPLES: with a coverage build live, or none
+  >= 8.0 GiB:   48 samples,   41 with a coverage build live (85%)
+  >= 8.6 GiB:   17 samples,   16 with a coverage build live (94%)
+  >= 9.0 GiB:    9 samples,    8 with a coverage build live (89%)
+  >= 9.3 GiB:    8 samples,    7 with a coverage build live (88%)
+  the highest with none live:
+    2026-12-02T01:40:18  9.53 rustc 22  lint small -check; test build (builder) wide -b3
+    2026-12-02T01:39:16  8.60 rustc 19  tool build (l7r-rust) wide -b3; lint small -check
+    2026-12-02T01:39:28  8.36 rustc 18  lint small -check
+    2026-12-02T07:49:03  8.33 rustc 23  test build (builder) wide -t269; tool build (l7r-gate) wide -t269; lint small -check
+    2026-12-02T01:39:52  8.20 rustc 21  lint small -check; test build (builder) wide -b3
+    2026-12-02T07:56:11  8.14 rustc 16  pre-warm wide -t270; test build (builder) wide -b1; lint small -t269; tool build (l7r-tools) wide clone
+    2026-12-02T01:39:41  8.10 rustc 20  lint small -check; test build (builder) wide -b3
+    2026-12-02T01:39:04  8.00 rustc 19  lint small -check; tool build (l7r-rust) wide -b3
+  coverage builds by size: coverage build 1-9 crates (builder) 1 crates 173; coverage build 1-9 crates (builder) 2 crates 22; coverage build 1-9 crates (builder) 3 crates 7; coverage build 1-9 crates (builder) 4 crates 7; coverage build 1-9 crates (builder) 5 crates 1; coverage build 1-9 crates (builder) 6 crates 1; coverage build 1-9 crates (builder) 7 crates 1; coverage build 1-9 crates (builder) 8 crates 1; coverage build 1-9 crates (lane gate) 1 crates 62; coverage build 1-9 crates (lane gate) 2 crates 24; coverage build 1-9 crates (lane gate) 3 crates 2; coverage build 1-9 crates (lane gate) 4 crates 2; coverage build 1-9 crates (lane gate) 5 crates 1; coverage build 1-9 crates (lane gate) 8 crates 1; coverage build workspace (builder) 12 crates 1; coverage build workspace (builder) 17 crates 1; coverage build workspace (builder) workspace 4; coverage build workspace (lane gate) 10 crates 1; coverage build workspace (lane gate) 14 crates 1; coverage build workspace (lane gate) workspace 20

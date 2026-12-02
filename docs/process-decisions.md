@@ -665,3 +665,43 @@ slots, and rose from about 6 GiB to the kill within 86 to 96 s. That is faster t
 
 **Reopens** if a kill comes with 2 or fewer trees held and the reserve at 0.97e9, or if 470 T42 lands and a burst past the slots
 still reaches 9.3 GiB.
+
+## The workspace coverage build is the one holder past the wide slot's budget; the slot count stays (470 T45, decided by the measuring session, 2026-12-02)
+
+470 T42 found that at the 08:42Z kill every recorded compile held a slot, so T45 measured each build-slot holder kind's memory
+against `slot.rs`'s 2.0 GiB a wide build before any further slot or builder-count change. The record is
+`dev/measurements/2026-12-02/470-t45-holder-peaks/results.md` (its `holders.py`, `out.txt`). It covers 3,869 holds of 20 s or
+more, 2026-12-01T02:37Z to 12-02T10:2xZ, from the `Phase` lines against the sampler's `shared.used`. Each figure is the GiB a
+hold added over the 30 s before it, with no other wide holder beside it:
+
+| holder | p90 | max |
+|---|---|---|
+| the workspace coverage build (`cover.rs` `build()`, 10 to 30 crates at `-j` 22) | 4.85-5.23 | 4.85-5.23 (median 3.3-4.7; a 2 s census caught one at 2.3) |
+| every other wide kind (tool, test, small coverage builds, pre-warm) | 1.18-1.90 | 1.53-2.69 |
+| unslotted test runs, coverage runs, hooks suites (mean, OLS) | - | -0.01 to 0.10 |
+
+The workspace coverage build is live in 3% of the samples, but in 7 of the 8 at or past 9.3 GiB and 16 of the 17 at or past 8.6.
+It was the only wide holder at 19:27Z on 12-01 (9.74 GiB). It held a wide slot through the 08:42Z kill (9.78), beside t269's test
+build. The 01:40Z kill (9.53) had no coverage build, and 12 to 19 of its rustc have no line: a killed holder writes none.
+
+**DECIDED.**
+
+- **The lever.** A coverage build of 10 or more crates takes both wide slots and runs at `-j 10` (GUESS knobs, from 0.24-0.29 GiB a
+  concurrent rustc). Priced worst sum: the 4.5 GiB base under the bursts + 2.9 + the small lane's 1.42 = 8.8 GiB. Filed as 470 T48,
+  since this measurement changes no source; a killed holder's missing line as T49, the script as a `measure` subcommand as T50.
+- **The slot count stays at 2 wide and 1 small.** Every other wide kind's 90th percentile fits 2.0 GiB, and two are CPU-limited
+  (461 T249). Without a coverage build the highest sample with its holders recorded is 8.60 GiB.
+- **`slot.rs`'s budget is restated** on the measured base: 4.5 GiB under the bursts (T40's 2.48 floor, the tier runner's 1.6, and
+  0.2-0.3 a tree), not 1.4 GiB of sessions. The base's next lever is 470 T43.
+- **The builder count is not the lever** (as T40 found).
+
+**Declined.**
+
+- **Both wide slots for the coverage build with `-j` left at 22.** 4.5 + 5.23 + 1.42 = 11.2 GiB. The 12-01 19:27Z sample, with
+  the coverage build the only wide holder, reached 9.74.
+- **`-j 6` in one wide slot.** 10.3 GiB at the other kinds' maxima, 9.5 at their 90th percentiles.
+- **One wide slot.** It halves compile throughput, and the coverage build alone still reaches 9.7.
+- **A 1.69 GiB wide budget, which caps every wide build.** It makes every build pay for one kind.
+
+**Reopens** if, after the lever lands, a rerun of `holders.py` shows the workspace build past 3.0 GiB, or a sample past 9.3 GiB
+with none live.

@@ -1,0 +1,37 @@
+looks: 473, 2026-12-02T10:12:47Z to 2026-12-02T10:28:32Z
+
+| origin | compiler-looks | most at once | RSS max GiB | under a slot | episodes (tree: count, seconds each) |
+|---|---|---|---|---|---|
+| checks:cover | 679 | 22 | 5.39 | no, yes | ?: 3, 2,2,2; diagram-backlog-land: 3, 113,134,130; diagram-backlog-t271: 3, 100,20,16 |
+| tool-rebuild | 517 | 15 | 3.43 | yes | ?: 3, 24,18,8; diagram: 2, 44,10; diagram-backlog-b1: 1, 118; diagram-backlog-check: 1, 12; diagram-backlog-land: 1, 26; diagram-backlog-t270: 1, 56; diagram-backlog-t271: 1, 42 |
+| checks:test | 434 | 9 | 1.87 | yes | diagram-backlog-b1: 7, 58,26,15,28,12,4,10; diagram-backlog-check: 3, 20,18,16; diagram-backlog-t269: 6, 40,8,14,76,12,2; diagram-backlog-t271: 6, 32,8,10,71,22,8 |
+| checks:lint | 342 | 6 | 0.76 | no, yes | ?: 3, 2,2,2; diagram-backlog-check: 3, 2,38,2; diagram-backlog-land: 4, 16,186,6,182; diagram-backlog-t271: 3, 70,22,8 |
+| guard-rebuild | 137 | 3 | 1.07 | no, yes | diagram: 2, 6,2; diagram-backlog: 1, 60; diagram-backlog-check: 1, 6; diagram-backlog-land: 2, 54,103; diagram-backlog-t269: 2, 18,2 |
+| checks:test-counters | 63 | 3 | 0.81 | no, yes | ?: 1, 2; diagram-backlog-land: 2, 28,70 |
+| prewarm | 43 | 1 | 1.19 | yes | diagram-backlog-b1: 3, 32,22,32 |
+
+looks with an unslotted compile beside a slotted one: 58 of 473; the most unslotted at once: 1 at 2026-12-02T10:17:45Z (4 compiler processes in all)
+
+l7r-* processes (every `lane` one, any other over 200 MB): pid, comm, args, first and last look, RSS MiB first / max / last
+  343379 l7r-gate lane wait 2026-12-02T10:12:47Z - 2026-12-02T10:14:01Z (38 looks)  18 / 18 / 18
+  1384450 l7r-gate lane --work /diagram/.clones/diagram-backlog/.git 2026-12-02T10:12:47Z - 2026-12-02T10:28:32Z (473 looks)  34 / 43 / 36
+  1854277 l7r-gate lane --work --tier check /diagram/.clones/diagram- 2026-12-02T10:12:47Z - 2026-12-02T10:28:32Z (473 looks)  37 / 38 / 35
+  475128 l7r-guard PreToolUse 2026-12-02T10:13:41Z - 2026-12-02T10:13:43Z (2 looks)  512 / 513 / 513
+  475973 l7r-guard PreToolUse 2026-12-02T10:13:47Z - 2026-12-02T10:13:51Z (3 looks)  432 / 509 / 509
+  484279 l7r-gate lane wait 2026-12-02T10:14:11Z - 2026-12-02T10:28:32Z (431 looks)  17 / 19 / 16
+  504348 l7r-gate lane review reply /tmp/claude-1000/-diagram/4eeb16 2026-12-02T10:14:27Z - 2026-12-02T10:15:27Z (31 looks)  7 / 7 / 7
+  507696 l7r-guard PreToolUse 2026-12-02T10:14:31Z - 2026-12-02T10:14:37Z (4 looks)  349 / 509 / 507
+  521027 l7r-guard PreToolUse 2026-12-02T10:14:41Z - 2026-12-02T10:14:45Z (3 looks)  506 / 509 / 509
+  582978 l7r-guard PreToolUse 2026-12-02T10:15:09Z - 2026-12-02T10:15:13Z (3 looks)  321 / 509 / 509
+  593223 l7r-guard PreToolUse 2026-12-02T10:15:31Z - 2026-12-02T10:15:33Z (2 looks)  511 / 512 / 512
+  604700 l7r-guard PreToolUse 2026-12-02T10:15:45Z - 2026-12-02T10:15:49Z (3 looks)  512 / 512 / 511
+  634475 l7r-guard PreToolUse 2026-12-02T10:15:53Z - 2026-12-02T10:15:55Z (2 looks)  509 / 510 / 510
+  713972 l7r-guard PreToolUse 2026-12-02T10:17:31Z - 2026-12-02T10:17:35Z (3 looks)  512 / 513 / 513
+  715841 l7r-embed serve --cache /diagram/.specify/model-cache 2026-12-02T10:17:45Z - 2026-12-02T10:17:51Z (4 looks)  243 / 938 / 938
+  727999 l7r-embed serve --cache /tmp/l7r-hooks-suite-l7r-gate.sh-p71 2026-12-02T10:17:57Z - 2026-12-02T10:18:01Z (3 looks)  319 / 898 / 898
+  734757 l7r-embed serve --cache /tmp/l7r-hooks-suite-l7r-gate.sh-p71 2026-12-02T10:18:05Z - 2026-12-02T10:18:13Z (5 looks)  246 / 1106 / 861
+  747261 l7r-embed serve --cache /tmp/l7r-hooks-suite-l7r-gate.sh-p71 2026-12-02T10:18:19Z - 2026-12-02T10:18:25Z (4 looks)  338 / 898 / 898
+  797371 l7r-guard PreToolUse 2026-12-02T10:19:42Z - 2026-12-02T10:19:50Z (5 looks)  341 / 513 / 513
+  833606 l7r-guard PreToolUse 2026-12-02T10:20:42Z - 2026-12-02T10:20:52Z (6 looks)  277 / 511 / 510
+  other l7r-* over 200 MB: 22 processes, RSS max 1106 MiB, median of their maxima 512 MiB
+  guard hook processes over 200 MB: at most 0 at one look, 0.00 GiB together; looks with any: 0 of 473
