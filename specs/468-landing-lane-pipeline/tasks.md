@@ -22,3 +22,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T82 [blocking] carry lane-100's fix-up r150 (bf072f65f5, refs/l7r/done/468-T79) onto staging and finish it: lane-100 superseded mid-run (2026-12-02), nothing tested; make carry conflicted in rust/gate/crates/rustc tests (468 T79's load fixes on staging - keep staging's side); r150 mended f150, f151, f152 (narrowed T78's line, the fix-up brief left to T81) and rust/gate's two clippy errors in the task crate; not run: lint over the other 32 crates, coverage; run all to green
       research: rendering
+- [ ] T83 [bugfix] make builder-done's hand-in takes only HEAD's own diff, so a carry done in a pool tree (make carry's cherry-pick commit, then the builder's own commit on top) loses the carried commit; hand in every commit since the tree's base ref, with a test of a two-commit tree (468 T82's report, 2026-12-02)
+      research: rendering
