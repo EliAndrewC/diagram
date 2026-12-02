@@ -175,6 +175,9 @@ fn sizing(a: &Ask, key: &str) -> Option<String> {
     if !a.entry.is_empty() && entry(a).is_none() {
         return Some(format!("builder-brief: refused - ENTRY={} is no entry's number: give it as make builder-next prints it (ENTRY=1 is the task's first line of the queue), or leave it out\n{USAGE}", a.entry));
     }
+    if a.kind == repairs::INTEGRATE {
+        return Some(format!("builder-brief: refused - KIND=integrate is a lane repair's kind, briefed only for its entry: give REPAIR=<r<n>> as make builder-next prints the command whole (an integrate entry is briefed KIND=fix)\n{USAGE}"));
+    }
     if !KINDS.contains(&a.kind) {
         return Some(format!(
             "builder-brief: refused - KIND={} is none of {}\n{USAGE}",
@@ -789,7 +792,12 @@ pub(crate) fn hinted(
     let a = Ask {
         task: &joined,
         feature: arg(1),
-        kind: arg(2),
+        // 468 T54 (r122): `KIND=integrate`, the entry's own kind, names its brief - a fix - where `REPAIR=` names the entry
+        kind: if arg(2) == repairs::INTEGRATE && !arg(9).is_empty() {
+            "fix"
+        } else {
+            arg(2)
+        },
         jobs: Some(arg(3))
             .filter(|j| !j.is_empty())
             .map_or(1, |j| j.parse().unwrap_or(0)),
