@@ -243,7 +243,13 @@ fn a_step_not_built_is_refused_by_the_move_and_the_restore() {
     );
     let park = layout(&root, &dir, "restore", "park");
     assert_eq!(park.code, 2);
-    has(&park.stderr, &["layout-restore STEP=park", "463 T120"]);
+    has(
+        &park.stderr,
+        &[
+            "layout-restore: refused - nothing written",
+            "names no cutover's clone",
+        ],
+    );
     let odd = layout(&root, &dir, "restore", "sideways");
     assert_eq!(odd.code, 2);
     has(
@@ -307,9 +313,16 @@ fn a_move_whose_registry_and_log_cannot_be_written_says_so_and_fails() {
         &["layout-move: the registry could NOT be written"],
     );
     has(&r.stdout, &["the `layout` line could NOT be written"]);
-    let unbuilt = layout(&root, &dir, "move", "park");
-    assert_eq!(unbuilt.code, 2);
-    has(&unbuilt.stderr, &["layout-move STEP=park", "463 T120"]);
+    let park = layout(&root, &dir, "move", "park");
+    assert_eq!(park.code, 2);
+    has(
+        &park.stderr,
+        &[
+            "layout-move: refused - nothing written",
+            "step park (463 step 12)",
+            "names no cutover's clone",
+        ],
+    );
 }
 
 #[test]
