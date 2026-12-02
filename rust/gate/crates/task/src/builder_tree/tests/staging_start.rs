@@ -161,3 +161,73 @@ fn a_staging_only_commit_named_by_digits_alone_starts_at_staging_s_tip() {
         Some("T01's line names 1234567, which staging holds and develop lacks".to_owned())
     );
 }
+
+/// A commit of `subject` on `staging`'s tip, `staging` moved onto it, the clone's HEAD put back: its sha.
+fn on_staging(root: &Path, subject: &str) -> String {
+    let head = git(root, &["rev-parse", "HEAD"]);
+    git(root, &["checkout", "-q", "--detach", STAGING]);
+    git(root, &["commit", "-q", "--allow-empty", "-m", subject]);
+    let sha = git(root, &["rev-parse", "HEAD"]);
+    git(root, &["update-ref", STAGING, &sha]);
+    git(root, &["checkout", "-q", "--detach", &head]);
+    sha
+}
+
+#[test]
+fn a_line_naming_a_task_whose_done_commit_only_staging_holds_starts_at_staging_s_tip() {
+    // 470 T34: 470 T30's line named T27, whose done commit 0f4218b702 sat on staging and not develop, and its tree was handed out
+    // at develop's tip without it. A task is followed to its done commit by the commit's subject (`<feature> T<n>[, T<m>]: ...`)
+    // or by its done ref.
+    let (_dir, root) = world("pool-staging-task");
+    let (develop, _) = three(&root, "- [ ] T02 another task\n");
+    let at = || crate::builder_tree::staging_start(&root, "9001", &["T01".to_owned()]);
+    let says = |t: &str, sha: &str| {
+        Some(format!(
+            "T01's line names {t}, whose done commit {} staging holds and develop lacks",
+            &sha[..10]
+        ))
+    };
+    let done = on_staging(&root, "9001 T05, T06: the ranking holds back held work");
+    // named bare, the line's own feature
+    filed(
+        &root,
+        &done,
+        "- [ ] T01 filed by T06's builder, no blocks\n",
+    );
+    assert_eq!(at(), says("9001 T06", &done));
+    // named with another feature's number: 9002 T06 is not 9001's
+    let other = filed(&root, &done, "- [ ] T01 as 9002 T06 did\n");
+    assert_eq!(at(), None);
+    // as a done ref names it
+    filed(
+        &root,
+        &other,
+        "- [ ] T01 builds on refs/l7r/done/9001-T05\n",
+    );
+    assert_eq!(at(), says("9001 T05", &done));
+    // a subject that only names a task (filed, tagged, ticked) is no done commit
+    let mut tip = String::new();
+    for (i, subject) in [
+        "9001 T07 tagged blocking: why",
+        "9001 T07 filed",
+        "9002 T01, 9001 T07 ticked (the lane: the step)",
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let line = format!("- [ ] T01 after T07, try {i}\n");
+        filed(&root, &on_staging(&root, subject), &line);
+        tip = git(&root, &["rev-parse", STAGING]);
+        assert_eq!(at(), None, "{subject}");
+    }
+    // a done ref staging holds and develop lacks, whatever its subject
+    git(&root, &["update-ref", "refs/l7r/done/9001-T07", &tip]);
+    assert_eq!(at(), says("9001 T07", &tip));
+    // a done commit develop holds too: none
+    git(&root, &["update-ref", "refs/l7r/done/9001-T07", &develop]);
+    assert_eq!(at(), None);
+    // the task's own number is never a dependency
+    filed(&root, &tip, "- [ ] T01 like T01 before it\n");
+    on_staging(&root, "9001 T01: an earlier part");
+    assert_eq!(at(), None);
+}
