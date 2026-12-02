@@ -48,3 +48,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T53 the task crate's clippy reds on staging 48eefbab7b (BUILDER_LINT=1 make builder-checks CRATE=rust/gate/crates/task, 2026-12-02): too_many_lines in builder_tree.rs:594 take (102/100), layout/trees.rs:60 and :180 (116/100, 141/100), similar_names in pause.rs:77 and :91 (463 T117's layout-pause); found by 470 T52, none in its files
       research: rendering
+- [ ] T55 [blocking] carry lane-91's fix-up r139 (2b88b5bf46, refs/l7r/done/470-T48) onto staging and finish its open units: a hand carry conflicted in rust/gate/crates/task/src/builder_tree/memuse.rs with 470 T52's verified f140 fix (keep staging's side there); not mended - coverage of rust/gate/crates/rustc/src/rustc/slot.rs (470 T48) and task/src/builder_tree/layout/trees.rs (463 T116), the task crate's lint in builder_tree.rs take and pause.rs (470 T53's remainder); r139 mended the layout/trees.rs lint (so 470 T53 withdraws once this lands) and f143, unverified - run lint and cover to green on the crates it touches
+      research: rendering
