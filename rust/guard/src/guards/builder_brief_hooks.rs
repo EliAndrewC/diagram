@@ -24,10 +24,17 @@
 //!   `Part <n>` or `Step <n>` that holds `fix`, `fixes`, `implement`, `patch`, `build it` or `red-first`. It does NOT catch an edit
 //!   ordered in a sentence with no such opening ("then fix what you find"), in a numbered list (`(2) ...`), or in other words
 //!   ("change", "add a test"); it would wrongly catch a measurement job whose line uses one of those words of the thing measured.
+//!   Don't add the numbered form (470 T10, a week of 906 briefs from the command, `dev/measurements/2026-12-01/470-t10-brief-
+//!   sizing-week/`): over the 31 measurement briefs it would have refused 4, none of which ordered an edit ("the build it waited
+//!   for", "the fix-up builder"), and caught nothing.
+// GUARD_EDIT_OK: feature 470 T10 - comments only, the week's measured decision to keep the EDITS rule and its gap recorded
 //!
 //! NOT caught at all: a marker typed by hand with a true tree and task (the sizing refusals are the command's); a brief whose jobs
 //! outnumber the `JOBS=` its caller stated; a builder briefed with no pool tree named, no marker and no STOP POINT line; a mechanism briefed as one
-//! `fix` (the command refuses it from the task's line, which this guard does not read).
+//! `fix` (the command refuses it from the task's line, which this guard does not read); a brief kept in a FILE the prompt points
+//! to (`Your full brief is at <file>`, every dispatch from 2026-12-01T20:08Z): `EDITS` reads the prompt alone, so it sees none of
+//! the file's job lines (470 T10: it caught 0 of the week's 31 measurement briefs written inline, so nothing it did is lost).
+// GUARD_EDIT_OK: feature 470 T10 - comments only, the gap a brief in a file opens recorded
 //!
 //! The escape, checked before any refusal: a prompt line `BUILDER_BRIEF_OK: <reason of two words or more>` (or `="..."`), recorded.
 //! A line of its own, as `SESSION_MODEL` is: a brief that quotes the escape in a sentence has not taken it.

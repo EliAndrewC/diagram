@@ -53,6 +53,9 @@ fn the_brief_s_sizing_of_its_own_words_is_one_rule() {
     assert_eq!(oversize("measurement", 1, ""), Some(Oversize::Unmeasured));
     assert_eq!(oversize("measurement", 1, "x"), Some(Oversize::Unmeasured));
     assert_eq!(oversize("measurement", 1, "6"), None);
+    // a bundle of measurements is no build: never refused for its jobs (470 T10)
+    assert_eq!(oversize("measurement", 2, "2"), None);
+    assert_eq!(oversize("measurement", 3, "3"), None);
     assert_eq!(oversize("measurement", 1, "7"), Some(Oversize::Measures(7)));
     // a kind that is not a measurement is never sized by MEASURES
     assert_eq!(oversize("fix", 1, "9"), None);

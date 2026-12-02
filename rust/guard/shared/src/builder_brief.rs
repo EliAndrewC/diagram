@@ -59,7 +59,13 @@ impl Oversize {
     }
 }
 
+// GUARD_EDIT_OK: feature 470 T10 - comments only, the week's measured decision not to refuse a measurement of several jobs
 /// The brief's sizing of `kind`, `jobs` and `measures` as given ([`Oversize`]); none where it is sized.
+///
+/// Don't refuse a measurement of more than one job (470 T10, a week of 906 briefs from the command,
+/// `dev/measurements/2026-12-01/470-t10-brief-sizing-week/`): the week's one measurement of JOBS=2 (461 T259,T261) was a bundle
+/// of two measurements, no build, and a measurement with a build (451 T308's shape) came as `KIND=fix` (451 T355, T367; none after
+/// 2026-11-27T03:30Z), which such a rule never sees.
 #[must_use]
 pub fn oversize(kind: &str, jobs: usize, measures: &str) -> Option<Oversize> {
     if jobs == 0 || jobs > JOBS_MAX {
