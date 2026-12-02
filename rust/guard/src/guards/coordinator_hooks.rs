@@ -40,6 +40,9 @@
 //! - (e) `logs` (`logs.rs`): a Bash script over `.git/l7r-events`, `.git/builder-pool.log` or `.git/l7r-lane` longer than a
 //!   one-line read, naming a measurement brief or a `model: sonnet` read agent.
 //!
+//! - (f) `unbriefed` (`unbriefed.rs`, 470 T13): an ad-hoc SUBAGENT's Edit, Write or `NotebookEdit` of a file (d) holds, where its
+//!   dispatch carried no `BUILDER-BRIEF` line - a builder briefed by hand, building in the coordinator's tree.
+//!
 //! Scratch, a pool tree's files and the four kept files match no rule.
 //!
 //! THE ESCAPES, each a reason of two words or more, each recorded as `coordinator` in the guard log (`make audit`):
@@ -293,10 +296,13 @@ pub(crate) fn judge(
     at: f64,
 ) -> Vec<Answer> {
     // a builder or any subagent is not the coordinator, nor is a session the lane's runner started (468 T81: its environment marker,
-    // `shared::lane_wake::agent`)
+    // `shared::lane_wake::agent`); of a subagent only (f), an unbriefed builder's edit of the coordinator's tree, is judged ([`unbriefed`])
     // GUARD_EDIT_OK: feature 468 T81 - adding an operation: a runner-started lane agent passes the thin coordinator's rules
-    if !field(&event.input, "agent_id").is_empty() || crate::shared::lane_wake::agent::started() {
+    if crate::shared::lane_wake::agent::started() {
         return Vec::new();
+    }
+    if !field(&event.input, "agent_id").is_empty() {
+        return unbriefed::judge(event, session, clone, at);
     }
     let Some(clone) = clone else {
         return Vec::new();
@@ -437,6 +443,7 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
 }
 
 mod logs;
+mod unbriefed;
 
 #[cfg(test)]
 mod tests;

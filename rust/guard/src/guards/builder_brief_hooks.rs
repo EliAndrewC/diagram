@@ -30,7 +30,8 @@
 // GUARD_EDIT_OK: feature 470 T10 - comments only, the week's measured decision to keep the EDITS rule and its gap recorded
 //!
 //! NOT caught at all: a marker typed by hand with a true tree and task (the sizing refusals are the command's); a brief whose jobs
-//! outnumber the `JOBS=` its caller stated; a builder briefed with no pool tree named, no marker and no STOP POINT line; a mechanism briefed as one
+//! outnumber the `JOBS=` its caller stated; a builder briefed with no pool tree named, no marker and no STOP POINT line (held instead
+//! at its first Edit or Write of the coordinator's tree, `coordinator_hooks/unbriefed.rs`, 470 T13); a mechanism briefed as one
 //! `fix` (the command refuses it from the task's line, which this guard does not read); a brief kept in a FILE the prompt points
 //! to (`Your full brief is at <file>`, every dispatch from 2026-12-01T20:08Z): `EDITS` reads the prompt alone, so it sees none of
 //! the file's job lines (470 T10: it caught 0 of the week's 31 measurement briefs written inline, so nothing it did is lost).
@@ -117,7 +118,7 @@ fn names(prompt: &str, tree: &Path) -> bool {
 }
 
 /// The reason on the prompt's escape line, quotes dropped; none where no line of its own holds the token.
-fn escape(prompt: &str) -> Option<String> {
+pub(crate) fn escape(prompt: &str) -> Option<String> {
     let found = ESCAPE.captures(prompt).ok().flatten()?;
     let why = found.get(1).map_or("", |g| g.as_str());
     Some(why.trim().trim_matches(['"', '\'']).trim().to_owned())

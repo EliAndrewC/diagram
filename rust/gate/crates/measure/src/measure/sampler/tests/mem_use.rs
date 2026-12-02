@@ -19,13 +19,13 @@ fn a_sample_records_the_shared_reading_else_the_own_and_none_unread() {
     mem_use(&mut row, cg, 0);
     assert_eq!(
         row["mem_use"],
-        json!({"used": 700, "max": 1000, "from": "own", "line": 600, "reserve": 0})
+        json!({"used": 700, "max": 1000, "from": "own", "line": 700, "reserve": 0})
     );
     let mut shared = json!({"shared": {"used": 900, "max": 2000}});
     // the lane gate's and the tier's unheld peaks lower the line (470 T38)
     mem_use(&mut shared, cg, 300);
     assert_eq!(
         shared["mem_use"],
-        json!({"used": 900, "max": 2000, "from": "shared", "line": 900, "reserve": 300})
+        json!({"used": 900, "max": 2000, "from": "shared", "line": 1100, "reserve": 300})
     );
 }

@@ -846,6 +846,30 @@ reached 8.0 GiB (highest 7.41, with no coverage build live), and no memguard kil
 **Reopens** if 20 or more -j 10 lane builds give a median past 115 s (1.25 times the lane's -j 22 median), or a memguard kill
 falls with a workspace build live.
 
+## The handout's memory line moves to 0.7 of the cap (470 T69, decided by its builder, 2026-12-02)
+
+470 T25 set `REFUSE_FRAC` at 0.6, a GUESS, and 470 T40/T41 priced the line on samples that held the workspace coverage build's
+bursts. 470 T48 (10:44Z) then held that build to the wide slots. With both runners idle the line stood at 4.19 GiB, and it refused
+a third builder at 4.76. T69 read the 3,539 samples from 10:45Z to 21:13Z. The record is
+`dev/measurements/2026-12-02/470-t69-refuse-frac/results.md` (its `price.py`, `out.txt`).
+
+- **The peaks.** No sample passed 7.82 GiB at any count of trees held (1 to 6). None was over 8.6, and no memguard kill fell.
+- **The rise.** A sample's next 15 minutes rose least where the reading was highest: 4.43 GiB at most from 3.0-3.5, 1.78 from
+  6.0-6.5, 0.86 from 6.5-7.0. A band's top plus its max rise plus one tree's 0.30 stays at or under 8.61 in every band to 7.0.
+
+**DECIDED.** `REFUSE_FRAC` goes to 0.7. The line runs from 5.19 GiB (both runners idle) to 7.00 (no reserve). The share of
+samples open to a handout rises from 77.5% to 95.3%. The sampler's 180 s step-down fires on 0.0% (0.4% at 0.6).
+
+**Declined.**
+
+- **0.75.** Its line reaches the 7.0-7.5 band, which has 7 samples.
+- **The worst rise moved to the line.** It puts the 4.50 rise that followed a 3.3 reading on top of the line, which the bands
+  show never happens. It refuses even 0.6 (9.35).
+- **The observed peak after a handout.** It is 8.12 at every f, so it cannot choose between them.
+
+**Reopens** if a memguard kill falls with the line at 0.7, or a sample passes 8.6 GiB, or 470 T76 frees the second wide slot
+for other work (its holders then add to the same peak).
+
 ## The measurements saved before the push's measurement check, each with its decision (474 T30, backfilled 2026-12-02)
 
 474 T15 made the push refuse a measurement under `dev/measurements/` that no entry here or in `dev/audits/` names (451 T320's rule).

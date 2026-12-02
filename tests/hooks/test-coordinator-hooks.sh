@@ -178,5 +178,26 @@ L7R_PERMIT_NOW=9600 chain "the permit ended"               blocked "$(edit_ev "$
 if logged escaped coordinator-permit "specs/461-lane/spec.md: a conflict to repair"; then echo "  ok      the chain's permit is in the guard log"; PASS=$((PASS+1)); else echo "  FAIL    the chain's permit is not in the guard log"; FAIL=$((FAIL+1)); fi
 
 echo
+echo "9. (f) A SUBAGENT DISPATCHED WITH NO BUILDER-BRIEF LINE (470 T13): its Edit or Write of the coordinator's tree"
+: > "$PERMIT"
+AID=a5dd43c87068bca07
+brief() { mkdir -p "$W/sess/subagents"; jq -nc --arg t "$1" '{type: "user", message: {role: "user", content: $t}}' > "$W/sess/subagents/agent-$AID.jsonl"; }
+sub_ev() { edit_ev "$1" "${2:-Edit}" "$AID" | jq -c --arg s "$W/sess.jsonl" --arg k "${3:-general-purpose}" '. + {transcript_path: $s, agent_type: $k}'; }
+brief "Fix the barracks Guesses tab in $C, then commit."
+check "a hand-briefed builder's Edit under rust/" blocked "$(sub_ev "$C/rust/guard/src/lib.rs")" 'this subagent was dispatched with no BUILDER-BRIEF line'
+check "its Write of a doc"                 blocked "$(sub_ev "$C/docs/x.md" Write)" 'make builder-brief T=<task> F=<feature> KIND=fix'
+check "its Edit of tasks.md (kept)"        ok "$(sub_ev "$C/specs/461-lane/tasks.md")"
+check "its Edit in a pool tree"            ok "$(sub_ev "$T/rust/guard/src/lib.rs")"
+mkdir -p "$C/.claude/agents"; echo x > "$C/.claude/agents/spec-amend.md"
+check "a defined agent's Edit of a spec"   ok "$(sub_ev "$C/specs/461-lane/spec.md" Edit spec-amend)"
+brief "BUILDER-BRIEF 461 T1 KIND=fix JOBS=1 TREE=$T"
+check "a briefed builder's Edit"           ok "$(sub_ev "$C/rust/guard/src/lib.rs")"
+brief $'Sweep the docs.\nBUILDER_BRIEF_OK: a docs sweep, no task'
+check "a dispatch that escaped builder-brief" ok "$(sub_ev "$C/docs/x.md")"
+if logged escaped builder-brief-ok "docs/x.md: a docs sweep, no task"; then echo "  ok      the escape is in the guard log"; PASS=$((PASS+1)); else echo "  FAIL    the escape is not in the guard log"; FAIL=$((FAIL+1)); fi
+rm -rf "$W/sess"
+check "a subagent whose brief cannot be read" ok "$(sub_ev "$C/rust/guard/src/lib.rs")"
+
+echo
 echo "passed $PASS, failed $FAIL"
 [ "$FAIL" -eq 0 ]
