@@ -298,17 +298,23 @@
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#dedication knob": {
-  "body": "17366a3fa896e8a9",
-  "claim": "dedication knob - UNRESEARCHED: Inari the default dedication of a country shrine, this project's default and not yet searched: no page says which dedication was ordinary for a village shrine (0218's Inari default is a GUESS for an office compound's shrine, on one post), and no record holds words of the GM's on it - this line once credited him, dated 2026-09-20, the day a session wrote \"Inari stays the default\" (commit bdcde5a5ef); only Inari as the Fortune of rice is his notes' (l7r.md, \"The Fox Clan's economy\")",
-  "code": "5e83e4232426d536",
-  "core": "ab21262557357806",
-  "date": "2026-11-26",
-  "note": "Inari is the default unless a plan says otherwise, as knob 3 says. No finding in the bundle says which dedication was ordinary for a village shrine. 0222's drawing page records the Inari default only as what \"this project takes as the ordinary dedication\", with no source, so UNRESEARCHED is the right label. Dropping the GM's credit fits what the cited material holds.",
-  "pages": {},
-  "research": "",
-  "section": "9176fe3a89efcc6c",
-  "triaged": "2026-12-02",
-  "verdict": "IN-STEP"
+  "body": "6049597e872e1257",
+  "claim": "dedication knob - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing: no default dedication - each plan names its shrine's, designed with the GM; the record shows a village's own shrine served one of several kami (Hikawa, Hachiman, Inari among the Nerima villages, Inari's mostly the lesser shrines beside it), none ordinary everywhere, so the Inari fallback, once this project's default and never the GM's (451 T265), was dropped (474 T27)",
+  "code": "1695d7f4584b36b1",
+  "core": "7c62337c34b69528",
+  "date": "2026-12-02",
+  "note": "the knob decides which kami the shrine serves, and so what its furniture is (tigers at a Bishamon shrine); it rests on the finding that the dedication varied from village to village and Inari's were mostly the lesser shrines, so it is not purely how something is shown. The label should be the question claim `research/questions/0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html#shrine-s-dedication-named` (no default, each plan names its own with the GM), with only the name written at the sanctuary being the page's map drawing convention",
+  "pages": {
+   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "3a5eb7c8fc3a2cfc"
+  },
+  "research": "2ad47bd4f7350cb7",
+  "rests": [
+   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html:6adc19fda2bb7a80"
+  ],
+  "said": "dedication knob - CONVENTION inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing: no default dedication - each plan names its shrine's, designed with the GM; the record shows a village's own shrine served one of several kami (Hikawa, Hachiman, Inari among the Nerima villages, Inari's mostly the lesser shrines beside it), none ordinary everywhere, so the Inari fallback, once this project's default and never the GM's (451 T265), was dropped (474 T27)",
+  "section": "7c62337c34b69528",
+  "siblings": "485f1f8dc4fea62b",
+  "verdict": "MISLABELED"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#donated stonework": {
   "body": "ac6bdec997dbc2ce",
@@ -531,21 +537,20 @@
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#hall-and-dwelling form knob": {
-  "body": "17366a3fa896e8a9",
-  "claim": "hall-and-dwelling form knob - DEVIATION the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri: one roof default, set against the sources' rare on the GM's word",
-  "code": "5ce044ba1631268b",
-  "core": "ab21262557357806",
-  "date": "2026-11-26",
-  "note": "knob 1 offers one roof (the default) or two buildings. Both forms are attested: the one-roof form once, at Kaie-ji, \"unusual\", and the two-building form as the ordinary kuri. The drawing page records the one-roof default as this project's choice against \"accurate but rare\", and the procedure quotes the GM's 2026-09-19 words for it",
+  "body": "6049597e872e1257",
+  "claim": "hall-and-dwelling form knob - DEVIATION the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri: one roof default, set against the sources' rare on the GM's word (specs/254-country-shrine/request.md)",
+  "code": "ac5d20a8a979fdc7",
+  "core": "7c62337c34b69528",
+  "date": "2026-12-02",
+  "note": "one roof is attested once and called unusual; the drawing page records making it the default as this project's choice, and two buildings stays a knob",
   "pages": {
    "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.html": "53e6b30a3e84d65c"
   },
   "research": "f7696f7745e7b6c1",
   "rests": [
-   "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.html:2c7b940b515976a0",
-   "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.html:8fedbcfb447d4dc1"
+   "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.html:2c7b940b515976a0"
   ],
-  "section": "ab21262557357806",
+  "section": "7c62337c34b69528",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#innermost arch one pitch off the hall": {
@@ -1816,20 +1821,24 @@
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#residence size": {
-  "body": "a9625b04a4f625d7",
-  "claim": "residence size - samurai-residences-and-their-rooms-buke-yashiki.drawing, samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing: the residence about 49 tsubo with its kitchen, bath and corridor (samurai-residences-and-their-rooms-buke-yashiki.drawing: the 150-koku district magistrate's house the plan is measured against), up to about 2,400 sq ft (~67 tsubo) for a richer posting (samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing: a senior lot's house covers about 1,200 to 2,400 sq ft; that a rich posting's magistrate keeps a senior house is a GUESS, recorded on samurai-residences-and-their-rooms-buke-yashiki.drawing); a larger house a DEVIATION with its reason (Ochiba, Ubame, the GM 2026-10-26)",
-  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
-  "code": "286d6d02c4fec053",
-  "core": "816ea1bfffecc08e",
-  "date": "2026-11-24",
-  "note": "carried at its last recorded verdict (about 49 tsubo, up to 2,400 sq ft, larger houses a recorded deviation) under the arbiter's accept",
+  "body": "81c87fda96b5bbac",
+  "claim": "residence size - samurai-residences-and-their-rooms-buke-yashiki.drawing, samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing: the residence about 49 tsubo with its kitchen, bath and corridor (samurai-residences-and-their-rooms-buke-yashiki.drawing: the 150-koku district magistrate's house the plan is measured against), up to about 2,400 sq ft (~67 tsubo) for a richer posting (samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing: a senior lot's house covers about 1,200 to 2,400 sq ft; that a rich posting's magistrate keeps a senior house is a GUESS, recorded on samurai-residences-and-their-rooms-buke-yashiki.drawing); a larger house a DEVIATION with its reason (Ochiba, Ubame, the GM 2026-10-26, specs/433-magistracy-residence-to-research/request.md)",
+  "code": "2d47b1a85003b031",
+  "core": "4fb4ec3d2856129b",
+  "date": "2026-12-02",
+  "note": "Yokota house about 49 tsubo (the plan's house with kitchen and bath about 1,780 sq ft), up to about 2,400 sq ft for a richer posting as a recorded guess, Ochiba's and Ubame's larger houses a recorded deviation",
   "pages": {
    "0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html": "e05b441543039933",
    "0118-samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing.html": "750be7b3fbdf49c4"
   },
   "research": "8dc6c0482530561e",
-  "section": "6eab5971f92320cf",
-  "triaged": "2026-11-25",
+  "rests": [
+   "0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html:7243870bd146170d",
+   "0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html:f1cec77316bd0c2e",
+   "0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html:f7b4c512f3d44a49",
+   "0118-samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing.html:954095005dac4440"
+  ],
+  "section": "4fb4ec3d2856129b",
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Magistrate's manor (county magistracy)#resident particulars knob": {
@@ -5861,26 +5870,25 @@
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Scale#residence size": {
-  "body": "f19e5f136e885844",
-  "claim": "residence size - samurai-residences-and-their-rooms-buke-yashiki.drawing, samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing: a magistracy's house about 49 tsubo with its kitchen, bath and corridor (samurai-residences-and-their-rooms-buke-yashiki.drawing: the 150-koku district magistrate's house the plan is measured against), up to about 2,400 sq ft (~67 tsubo) for a richer posting (samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing: a senior lot's house covers about 1,200 to 2,400 sq ft; that a rich posting's magistrate keeps a senior house is a GUESS, recorded on samurai-residences-and-their-rooms-buke-yashiki.drawing); Ochiba's ~141 and Ubame's ~152 tsubo houses a DEVIATION recorded on samurai-residences-and-their-rooms-buke-yashiki.drawing, the GM, 2026-10-26: \"two of them should stay the same as recorded deviations, because those two, specifically for Ochiba and Ubame, are significantly wealthier magistrates than normal\" (feature 433)",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
-  "code": "eb38712d9973da07",
-  "core": "778b3b986322b456",
-  "date": "2026-10-26",
-  "note": "49 tsubo / ~1,740 sq ft; the placer's example 1,344+360+80 = 1,784 sq ft (~50 tsubo); Hayakawa ~65 tsubo, under the 2,400 sq ft guess ceiling; Ochiba ~141 and Ubame ~152 tsubo a recorded deviation",
+  "body": "141279891bd94734",
+  "claim": "residence size - samurai-residences-and-their-rooms-buke-yashiki.drawing, samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing: a magistracy's house about 49 tsubo with its kitchen, bath and corridor (samurai-residences-and-their-rooms-buke-yashiki.drawing: the 150-koku district magistrate's house the plan is measured against), up to about 2,400 sq ft (~67 tsubo) for a richer posting (samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing: a senior lot's house covers about 1,200 to 2,400 sq ft; that a rich posting's magistrate keeps a senior house is a GUESS, recorded on samurai-residences-and-their-rooms-buke-yashiki.drawing); Ochiba's ~141 and Ubame's ~152 tsubo houses a DEVIATION recorded on samurai-residences-and-their-rooms-buke-yashiki.drawing, the GM, 2026-10-26: \"two of them should stay the same as recorded deviations, because those two, specifically for Ochiba and Ubame, are significantly wealthier magistrates than normal\" (feature 433; specs/433-magistracy-residence-to-research/request.md)",
+  "code": "c7f39f1e3c876d86",
+  "core": "243193541682fea4",
+  "date": "2026-12-02",
+  "note": "49 tsubo anchor, 2,400 sq ft (about 67 tsubo) cap, Hayakawa's about 65 tsubo within it, Ochiba's ~141 and Ubame's ~152 tsubo the deviation 0091's drawing page records",
   "pages": {
    "0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html": "e05b441543039933",
    "0118-samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing.html": "750be7b3fbdf49c4"
   },
   "research": "8dc6c0482530561e",
   "rests": [
+   "0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html:59518c99e0116898",
    "0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html:7243870bd146170d",
    "0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html:f1cec77316bd0c2e",
    "0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html:f7b4c512f3d44a49",
    "0118-samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing.html:954095005dac4440"
   ],
-  "section": "576af448bf1e8cac",
-  "triaged": "2026-11-23",
+  "section": "243193541682fea4",
   "verdict": "IN-STEP"
  },
  "docs/buildings.md::Scale#scale bar": {
@@ -50052,16 +50060,17 @@
   "claim": "not in the reed fringe - ground-too-wet-to-build-on.drawing: houses keep to dry ground, and reading a pond's reed fringe as wet ground no cluster is seated in is this project's reading, extended from what the GM said of farmhouses on marshland (\"I see multiple farmhouses on that map that appear to overlap with marshland ... looks like a mistake to me\", 2026-08-28, quoted in specs/150-kuwabata-dike-pond-hamlet/tasks.md T50; he names no fringe); refused centered in a pond's reed fringe, scored down at an end; the page leaves the fringe out of the marsh for sacred and funerary ground alone",
   "code": "7f09c8c43ddbe76a",
   "core": "b0241e8d837487a4",
-  "date": "2026-11-26",
-  "note": "restated as a plain question claim: houses keep to dry ground per the record, the fringe read as wet ground is marked as this project's reading, and the page's fringe exemption is correctly scoped to sacred and funerary ground; the code refuses a center in a fringe and scores down by the wet share, as claimed",
+  "date": "2026-12-02",
+  "note": "houses keep to dry ground; reading the pond's reed fringe as wet for a cluster is stated as this project's reading, and the page exempts the fringe only for shrines and graves; the code refuses a centered seat and scores the wet share with `WEIGHTS.reeds`",
   "pages": {
-   "0058-ground-too-wet-to-build-on.drawing.html": "f91787095acd06d1"
+   "0058-ground-too-wet-to-build-on.drawing.html": "9d62f31d595896a7"
   },
   "reads": "6288a6585a296fd3",
-  "research": "8a406c56299151e7",
+  "research": "60cfc7c78f1ba156",
   "rests": [
    "0058-ground-too-wet-to-build-on.drawing.html:0a7edc2c78add98c",
-   "0058-ground-too-wet-to-build-on.drawing.html:b1d674ad9da16c31",
+   "0058-ground-too-wet-to-build-on.drawing.html:1d31d2fd1a85bbbe",
+   "0058-ground-too-wet-to-build-on.drawing.html:74124c70b87dc2e2",
    "0058-ground-too-wet-to-build-on.drawing.html:f4e450ab6438f79c"
   ],
   "verdict": "IN-STEP"
