@@ -76,6 +76,7 @@ key	verdict	chars	guard	kind	by	over	head
 1cdb56c82869a023	BASELINE	618	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): a make or cargo job is disowned: it leaves the
 1d356dcea1e0e93b	BASELINE	642	feature-approval-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this would add a feature with open work the GM has
 1e10dee9b6203e72	PASS	123	pool-idle-hooks	block	ac036fe6c7f77c2e2		pool-idle: POOL_IDLE_OK with no reason. Start a line with: POOL_IDLE_OK: <why the
+1e19009aec698f2d	PASS	343	clone-sync-hooks	refuse	round-arbiter ask:parked-refusal-round3		BLOCKED: <path> is PARKED - parked by `make layout-move STEP=cutover` at N-N-NTN:N:NZ.
 1e4b5a7759aaa774	PASS	169	static-runs-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: CLOSING_BARE_OK with no reason given. Give one where the token is,
 1e581298e3df24bd	PASS	267	pool-idle-hooks	block	aa0554b5ea2324c44		pool-idle: <path> is free and N TN is READY, overlapping no task
 1eb4ff6aab48de3e	FAIL	695	spec-commit-hooks	refuse	message-check a45937b4bf96d917b		BLOCKED: a spec-cycle commit carries only its own feature's files (N TN).
@@ -480,6 +481,7 @@ caf321ee8e44ba80	PASS	180	readme-hooks	refuse	message-check a4beff929301454d7		B
 cb89d15665249389	PASS	388	pool-idle-hooks	block	message-check ae2df0072802c83d4		pool-idle: batch N-N is open on the lane, and no make lane-wait
 cbfeaa3ae6de4122	PASS	882	context-cap-hooks	refuse	ab7bffa0599f317c4		BLOCKED: this builder's context is N tokens, past the cap of N:
 cc4482b1603455fc	BASELINE	599	check-bundle-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this `source-reader` dispatch points the agent at files IN the repository.
+ccde69dedbb4107d	PASS	360	clone-sync-hooks	refuse	round-arbiter ask:parked-refusal-round3		BLOCKED: <path> is PARKED - parked by `make layout-move STEP=cutover`. Work in
 ce0f272918914000	BASELINE	314	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine entry point run outside make - no make target
 ce34fe125942135e	BASELINE	330	clone-sync-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: <path> is already occupied by another live session (sid-live-other) - two
 ce525931d0870695	PASS	1274	static-runs-hooks	refuse	ab4ce3468df812919		BLOCKED: TN of N-rust-codebase has run `make static` N times since its
