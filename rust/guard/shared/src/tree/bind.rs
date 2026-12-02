@@ -71,11 +71,51 @@ const BASH_SETS: [&str; 18] = [
 ];
 
 // Each pattern built only for a text that could match it (`Lazy`, 451 T97): its gate the literals one of which every match holds.
-/// A `NAME+=`, which appends to a value: unknown.
+/// A `NAME+=` or `NAME[...]+=`, which appends to a value: unknown (467 T41: the element's was read as no assignment).
 static APPEND: Lazy = Lazy::new(
     |t| t.contains("+="),
-    || re(r"(?:^|[^\w$])([A-Za-z_]\w*)\+="),
+    || re(r"(?:^|[^\w$])([A-Za-z_]\w*)(?:\[[^\]\n]*\])?\+="),
 );
+/// An array element's assignment, `NAME[...]=`, where `ASSIGN` finds an assignment: `$NAME` is `${NAME[0]}`, so it may give the name
+/// its value (467 T41: `D=/s/y; D=/s/z; D[0]=<mirror>/x; touch $D/f` from `/tmp` writes the mirror's `x/f`, read as `/s/z/f`).
+static ELEMENT: Lazy = Lazy::new(
+    |t| t.contains("]="),
+    || {
+        re(
+            r"(?:^|[;&|\n(]|\{|(?:do|then|else)\s)\s*(?:(?:export|local|declare|typeset|readonly)\s+(?:-\w+\s+)*)?([A-Za-z_]\w*)\[[^\]\n]*\]=",
+        )
+    },
+);
+
+/// Each array element's assignment of `text`, its name and where the name stands, as `assignments` reads `ASSIGN`'s: a match the
+/// look before its start refuses tried again a character on.
+fn elements(text: &str) -> Vec<(String, usize)> {
+    let mut found = Vec::new();
+    let Some(r) = ELEMENT.on(text) else {
+        return found;
+    };
+    let mut at = 0;
+    while let Some(c) = r.captures_from_pos(text, at).ok().flatten() {
+        let whole = c.get(0).map_or(text.len()..text.len(), |m| m.range());
+        if look_refuses(text, whole.start, true) {
+            at = whole.start + 1;
+            continue;
+        }
+        found.extend(c.get(1).map(|m| (m.as_str().to_owned(), m.start())));
+        at = whole.end;
+    }
+    found
+}
+
+/// The end of the name an assignment at `at` assigns, past its `[...]` where it is an array element's.
+fn name_end(text: &str, at: usize, name: &str) -> usize {
+    let end = at + name.len();
+    if text[end..].starts_with('[') {
+        text[end..].find(']').map_or(end, |k| end + k + 1)
+    } else {
+        end
+    }
+}
 /// The next assignment of a chain after an assignment (`A=1 B=2`): `ASSIGN` reads only the first, so the rest are unknown. A
 /// `NAME=` after a command's first word is its argument, never the shell's (`make plan-verdict F=413`, bx#31033's, measured
 /// 2026-11-21: read as an assignment, it made the scratch `$F` before it unknown).
@@ -265,6 +305,17 @@ fn bindings(text: &str, read: &[Read]) -> HashMap<String, Bound> {
             Some((m.as_str().to_owned(), m.start(), c.get(0)?.end()))
         })
         .collect();
+    // an array element's assignment is one of its name's (467 T41), its end its word's; a name it assigns is never straight, since
+    // `D[1]=` leaves `$D` as it was
+    let element = elements(text);
+    let mut clean = clean;
+    clean.extend(element.iter().map(|(n, at)| {
+        let end = text[*at..]
+            .find(|c: char| c.is_whitespace() || c == ';')
+            .map_or(text.len(), |k| at + k);
+        (n.clone(), *at, end)
+    }));
+    clean.sort_by_key(|(_, at, _)| *at);
     let mut unknown: HashSet<String> = names(&APPEND)
         .into_iter()
         .chain(printf_v_names(text))
@@ -331,6 +382,8 @@ fn bindings(text: &str, read: &[Read]) -> HashMap<String, Bound> {
                         .collect(),
                 )
             })
+        } else if !at.is_empty() && element.iter().any(|(m, _)| m == n) {
+            Bound::Assigned(at)
         } else if at.len() > 1 && distinct_values(text, &at) {
             straight(text, n, read, &all).map_or(Bound::Assigned(at), |bare| {
                 let (value, split) = from_env(n);
@@ -369,7 +422,7 @@ fn literal_value(text: &str, at: usize, name: &str) -> Option<String> {
         .split(|c: char| c.is_whitespace() || c == ';')
         .next()
         .unwrap_or("");
-    let v = token.get(name.len() + 1..)?;
+    let v = token.get(name_end(text, at, name) - at + 1..)?;
     let inner = ['"', '\'']
         .iter()
         .find_map(|q| v.strip_prefix(*q).and_then(|w| w.strip_suffix(*q)))
@@ -806,7 +859,7 @@ pub(super) fn bound_texts(text: &str) -> Vec<String> {
                 .collect();
             for (n, p) in &pick {
                 if let Bound::Assigned(at) = &bound[*n] {
-                    edits.push((at[*p], at[*p] + n.len(), format!("__v_{n}")));
+                    edits.push((at[*p], name_end(text, at[*p], n), format!("__v_{n}")));
                 }
             }
             edits.extend(apart.iter().cloned());

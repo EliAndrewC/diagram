@@ -496,3 +496,41 @@ fn an_assigned_names_default_is_judged_by_its_value() {
         "{twice}"
     );
 }
+
+/// 467 T41 (found by 467 T20): an array element's assignment is the name's own. `D=/s/y; D=/s/z; D[0]=<mirror>/x; touch $D/f` from
+/// `/tmp` writes the mirror's `x/f` in bash (`$D` is `${D[0]}`), but the walk bound D to `/s/y` and `/s/z` alone, since `ASSIGN` reads
+/// `NAME=` only; now each `D[...]=` is one of D's values, in a binding of its own. A `D[...]+=` appends, as `D+=` does: unknown, so
+/// standing in the mirror it is the mirror's (spec 204's D6).
+#[test]
+fn an_array_elements_assignment_is_the_names() {
+    let (_d, m, _c) = mirror("array-element");
+    for cmd in [
+        format!("D=/s/y; D=/s/z; D[0]={m}/x; touch $D/f"),
+        format!("D[0]={m}/x; touch $D/f"),
+        format!("D=/s/y; D[0]=\"{m}/x\"; touch \"$D/f\""),
+        format!("export D[0]={m}/x; touch $D/f"),
+        format!("for i in 1; do D=/s/y; D[0]={m}/x; touch $D/f; done"),
+    ] {
+        assert!(classes(&cmd, "/tmp", &m).contains(&"main"), "{cmd}");
+    }
+    for cmd in [
+        format!("D=/s/y; D=; D[0]+={m}/x; touch $D/f"),
+        format!("D=/s/y; D=; D+={m}/x; touch $D/f"),
+    ] {
+        assert_eq!(classes(&cmd, &m, &m), ["main"], "{cmd}");
+    }
+    // the element renamed whole, its value the walk's: no `[0]` is left on the name a binding reads
+    let texts = super::super::bind::bound_texts("D=/s/y; D[0]=/s/z; touch $D/f");
+    assert_eq!(
+        texts,
+        [
+            "__v_D=/s/y; D[0]=/s/z; touch ${__v_D}/f",
+            "D=/s/y; __v_D=/s/z; touch ${__v_D}/f"
+        ]
+    );
+    // scratch values alone still pass from the mirror
+    assert_eq!(
+        classes("D=/s/y; D[0]=/s/z; touch $D/f", &m, &m),
+        ["elsewhere", "elsewhere"]
+    );
+}
