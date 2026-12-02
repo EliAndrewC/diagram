@@ -491,7 +491,8 @@ pub fn check_text(
 ///
 /// # Errors
 ///
-/// A batch with no finding open, a reply [`check`] refuses, or the log that cannot be written.
+/// A fix-up `commit` a cut voided (468 T85: its `fixed` line would answer nothing), a batch with no finding open, a reply [`check`]
+/// refuses, or the log that cannot be written.
 pub fn fixed(
     common: &Path,
     now: &str,
@@ -500,6 +501,14 @@ pub fn fixed(
     reply: &str,
 ) -> Result<(Checked, Vec<String>), String> {
     let log = read(common);
+    let voided = |l: &&Value| {
+        l["event"] == "voided"
+            && l["batch"] == batch
+            && same_commit(&l["commit"], &Value::from(commit))
+    };
+    if log.iter().any(|l| voided(&l)) {
+        return Err(format!("tier review: batch {batch}'s fix-up {commit} was voided - a cut dropped it from the batch, so its check answers nothing (468 T85); the findings it would answer stay with their changes: make tier-review DO=state BATCH={batch}\n"));
+    }
     let State::Red(open) = state(&log, batch) else {
         return Err(format!("tier review: batch {batch} has no finding open\n"));
     };
@@ -583,11 +592,15 @@ pub fn state(log: &[Value], batch: &str) -> State {
 /// and runs the rest again, but the push's plan gate (`tier_review_owed_for` in the plan crate) read the findings log alone, still
 /// red, and refused `lane batch lane-41 (tier-review-red)` - a row naming no change, so the runner stopped (2026-11-30, attempt
 /// log `lane-41-2.log`). WHY this batch's ejections only: another batch's ejection of a commit says nothing of whether this batch
-/// still holds it.
+/// still holds it. A change the batch's latest snapshot line HOLDS out of its candidate ([`held_from`]) is answered alike (468 T85):
+/// the runner's `spent()` reads its finding holding nothing and goes to land, while this read it red and the plan gate refused
+/// `lane batch lane-110 (tier-review-red)`, a row naming no change - the lane-41 stop again, for a held change (2026-12-02).
 #[must_use]
 pub fn standing(common: &Path, batch: &str) -> State {
     let lane = l7r_shared::lane_log::lines_of(&l7r_shared::lane_log::write::path(common));
-    state_less(&read(common), batch, &ejected_from(&lane, batch))
+    let mut out = ejected_from(&lane, batch);
+    out.extend(held_from(&lane, batch));
+    state_less(&read(common), batch, &out)
 }
 
 /// The changes the lane's log `lane` says batch `batch` ejected: each `eject` line's `change` naming that batch.
@@ -596,6 +609,20 @@ pub fn ejected_from(lane: &[Value], batch: &str) -> Vec<String> {
     lane.iter()
         .filter(|l| l["event"] == "eject" && l["batch"] == batch)
         .filter_map(|l| l["change"].as_str().map(str::to_owned))
+        .collect()
+}
+
+/// The changes batch `batch`'s LATEST `snapshot` line of the lane's log `lane` holds out of its candidate (its `held` list; 468 T85):
+/// none where that line has no list. WHY the latest only: a later snapshot formed again takes back what an earlier one held.
+#[must_use]
+pub fn held_from(lane: &[Value], batch: &str) -> Vec<String> {
+    lane.iter()
+        .rev()
+        .find(|l| l["event"] == "snapshot" && l["batch"] == batch)
+        .and_then(|l| l["held"].as_array())
+        .into_iter()
+        .flatten()
+        .filter_map(|c| c.as_str().map(str::to_owned))
         .collect()
 }
 

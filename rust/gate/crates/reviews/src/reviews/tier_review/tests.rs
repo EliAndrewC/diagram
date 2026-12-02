@@ -573,3 +573,60 @@ fn a_finding_on_a_change_the_batch_ejected_is_answered_by_the_ejection() {
     let gone = ["aaa111".to_owned(), "bbb222".to_owned()];
     assert_eq!(state_less(&log, "464-1", &gone), State::Green);
 }
+
+/// 468 T85 (batch lane-110, 2026-12-02, the round arbiter's ask:lane-110-tier-state-2): a finding on a change the batch's LATEST
+/// snapshot line holds out of the candidate is answered as an ejected one's is - the runner's `spent()` already reads it holding
+/// nothing - so the plan gate's `tier-review-red` row, naming no change, is gone; an earlier snapshot's hold, or another batch's,
+/// answers nothing.
+#[test]
+fn a_finding_on_a_change_the_latest_snapshot_holds_out_is_answered_by_the_hold() {
+    let dir = scratch("tier-review-held");
+    let common = dir.path();
+    let snapshot = |batch: &str, held: &[&str]| {
+        let fields =
+            serde_json::json!({"batch": batch, "snapshot": "ddd444", "held": held, "at": 1.0});
+        l7r_shared::lane_log::write::append(common, "u", "snapshot", &fields).unwrap();
+    };
+    record(common, "t", "464-1", &three(), REPLY).unwrap();
+    let log = read(common);
+    snapshot("464-2", &["aaa111", "bbb222"]);
+    assert_eq!(standing(common, "464-1"), state(&log, "464-1"));
+    // an earlier hold the latest snapshot took back answers nothing
+    snapshot("464-1", &["aaa111", "bbb222"]);
+    snapshot("464-1", &["aaa111"]);
+    assert_eq!(
+        standing(common, "464-1"),
+        State::Red(vec![("f2".to_owned(), Class::Interface)])
+    );
+    snapshot("464-1", &["aaa111", "bbb222", "ccc333"]);
+    assert_eq!(standing(common, "464-1"), State::Green);
+    let lane = vec![
+        serde_json::json!({"event": "snapshot", "batch": "464-1", "held": ["aaa111"]}),
+        serde_json::json!({"event": "snapshot", "batch": "464-1", "snapshot": "eee555"}),
+    ];
+    assert!(super::held_from(&lane, "464-1").is_empty());
+}
+
+/// 468 T85: `DO=fixed` on a fix-up a cut voided is refused - its `fixed` line would answer nothing (the module's doc), yet before
+/// this it printed 'answered: f159' (lane-110, 2026-12-02); no line is written.
+#[test]
+fn a_fix_up_check_on_a_voided_commit_is_refused_and_writes_nothing() {
+    let dir = scratch("tier-review-fixed-voided");
+    let common = dir.path();
+    record(common, "t", "464-1", &three(), REPLY).unwrap();
+    void(
+        common,
+        "v",
+        "464-1",
+        &format!("fff9990abc{}", "0".repeat(30)),
+    )
+    .unwrap();
+    let before = read(common).len();
+    let reply = "ANSWERED f1 | reviewed\nANSWERED f2 | redone\nVERDICT: CLEAR\nSTOPS: no\n";
+    let err = fixed(common, "u", "464-1", "fff9990abc", reply).unwrap_err();
+    let said = err.contains("voided") && err.contains("DO=state BATCH=464-1");
+    assert!(said, "{err}");
+    assert_eq!(read(common).len(), before);
+    // another batch's void refuses nothing
+    assert!(fixed(common, "u", "464-1", "ggg8880abc", reply).is_ok());
+}
