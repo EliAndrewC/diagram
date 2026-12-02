@@ -19,11 +19,13 @@ fn re(pattern: &str) -> Regex {
     crate::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-/// An ask's subject naming its feature: `ask:<NNN>-...`, or behind one word with a task after it - the lane's `lane-<feature>-<task>`
-/// (461 T128), the session's `spec-463-T028` (468 T50: both were filed in the active feature's log). The task is what tells a
-/// feature from a lane batch's own number (`lane-24-fixup`, `lane-13-t25`), which reaches three digits too.
+/// An ask's subject naming its feature: `ask:<NNN>-...`, or behind words with a task after it - the lane's `lane-<feature>-<task>`
+/// (461 T128), the session's `spec-463-T028` (468 T50: both were filed in the active feature's log), and longer prefixes such as
+/// `glyph-occasions-emit-449-T351` (tier review lane-84 f132: four such asks naming 449's T351 sit in 451's log). The task is what
+/// tells a feature from a lane batch's own number (`lane-24-fixup`, `lane-13-t25`), which reaches three digits too; a prefix word
+/// starts with a letter, so a batch's number is never read as one.
 static ASK_FEATURE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^ask:(?:[a-z]+-(?=\d{3}-T\d))?(\d{3})-"));
+    LazyLock::new(|| re(r"^ask:(?:(?:[a-z][a-z0-9]*-)+(?=\d{3}-T\d))?(\d{3})-"));
 static PLAN_FEATURE: LazyLock<Regex> = LazyLock::new(|| re(r"\|(?:plan|spec):(\d{3})-"));
 /// A spec review's round as the review-round guard writes it, `round:spec-fidelity|<NNN-slug>#<pass>@<n>`: its ruling is filed in
 /// that feature (feature 451 T179), so its readers read it there.
@@ -187,7 +189,42 @@ pub fn rulings(root: &Path, trigger: &str) -> Map<String, Value> {
 /// [`rulings`] with its environment given (feature 451 T38).
 #[must_use]
 pub fn rulings_in(root: &Path, trigger: &str, env: Env) -> Map<String, Value> {
-    feature_dir_in(root, trigger, env).map_or_else(Map::new, |d| rulings_of(&d))
+    feature_dir_in(root, trigger, env).map_or_else(Map::new, |d| rulings_at(root, &d))
+}
+
+/// The tree a ruling is recorded in (468 T50): the coordinator's, as the layout resolver names it (today the clone, which holds the
+/// common directory), whatever tree the ask or the ruling ran in; `root` itself where it has no `.git` of its own (the resolver would
+/// walk up to whatever repository stands above it) or is the coordinator's tree. The writer (`l7r-gate arbiter`) and every reader
+/// ([`rulings_at`]) ask it here (tier review lane-84 f133: a round cap in a builder's `b<N>` tree read only that tree, so a
+/// `continue` ruled from it, recorded in the clone, never lifted the refusal).
+#[must_use]
+pub fn home_root(root: &Path) -> PathBuf {
+    let coordinator = root
+        .join(".git")
+        .exists()
+        .then(|| crate::layout::Layout::of(root).map(|l| l.coordinator()))
+        .flatten();
+    match coordinator {
+        Some(c) if super::resolved(&c) != super::resolved(root) => c,
+        _ => root.to_path_buf(),
+    }
+}
+
+/// `{trigger: its ruling}` of feature directory `d` as [`rulings_of`] reads it, joined with the same directory of the home tree
+/// ([`home_root`]) where `d` lies under `root` and the home tree is another: rulings are recorded there whatever tree asked, and a
+/// tree's own file holds the ones recorded before 468 T50. The home tree's row wins a trigger both hold.
+#[must_use]
+pub fn rulings_at(root: &Path, d: &Path) -> Map<String, Value> {
+    let mut out = rulings_of(d);
+    let home = d
+        .strip_prefix(root)
+        .ok()
+        .map(|rel| home_root(root).join(rel))
+        .filter(|h| h != d);
+    if let Some(h) = home {
+        out.extend(rulings_of(&h));
+    }
+    out
 }
 
 /// `{trigger: its ruling}` of the feature directory `d`'s `arbiter.jsonl`: a record check's round reads its unit's home feature, the

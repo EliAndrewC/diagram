@@ -100,6 +100,7 @@ fn a_ruling_is_filed_in_the_feature_its_trigger_names_or_was_owed_in() {
             "round:quote-check|q:1@3": {"kind": "round", "unit": "quote-check|q:1", "feature": "449-y", "t": 1},
             "reversal:/f": {"kind": "reversal", "unit": "/f", "feature": "", "t": 1},
             "reversal:/g": {"kind": "reversal", "unit": "/g", "feature": "448-gone", "t": 1},
+            "reversal:/h": {"kind": "reversal", "unit": "/h", "feature": "specs/449-y", "t": 1},
         }),
     );
     let w = json!({"ruling": "continue", "why": "w"});
@@ -114,11 +115,11 @@ fn a_ruling_is_filed_in_the_feature_its_trigger_names_or_was_owed_in() {
     .unwrap();
     assert_eq!(super::super::home::ruled_in(&other).len(), 1);
     assert!(rows(&root).is_empty());
-    // feature "" and a feature not here: the active one
-    for t in ["reversal:/f", "reversal:/g"] {
+    // feature "", a feature not here and a feature named by its path (never a directory name): the active one
+    for t in ["reversal:/f", "reversal:/g", "reversal:/h"] {
         record_ruling(&own(&root), t, &w, "round-arbiter", None, false).unwrap();
     }
-    assert_eq!(rows(&root).len(), 2);
+    assert_eq!(rows(&root).len(), 3);
     // a plan round naming 449's task: filed there, its accept applied to 449's plan, and said so
     let file = rule_file(&root, "a.json", &accept());
     let r = run(
@@ -620,10 +621,11 @@ fn an_ask_naming_its_feature_is_ruled_there_in_the_coordinator_s_tree() {
 /// 468 T50, the round triggers (`round:<check>|q:<n>@3`): 474 T11's rulings went to 451's file. That is their home - a record
 /// check's round is filed and ruled in the feature its count began in (451 T227: the owed row's `feature`, written by `trip_under`
 /// from the check state's `round_home`), and the round guard reads its rulings there (`checks::rounds::cap`'s `home_dir`, then
-/// `rulings_of`), whatever feature is active. Pinned: the ruling follows the owed row into 451, never the active 474, in the
-/// coordinator's tree when ruled from the lane's.
+/// `rulings_at`), whatever feature is active. Pinned: the ruling follows the owed row into 451, never the active 474, in the
+/// coordinator's tree when ruled from the lane's - and read there from the lane's tree too (tier review lane-84 f133: the cap read
+/// only the tree it ran in, so a `continue` ruled from a worktree never lifted that worktree's refusal).
 #[test]
-fn a_record_round_is_ruled_in_its_unit_s_home_feature_where_the_round_guard_reads_it() {
+fn a_record_round_is_ruled_in_its_unit_s_home_feature_and_read_there_from_the_tree_that_asked() {
     let (_held, clone, check) = clone_and_check("t50-round");
     for tree in [&clone, &check] {
         std::fs::create_dir_all(tree.join("specs/451-home")).unwrap();
@@ -650,4 +652,9 @@ fn a_record_round_is_ruled_in_its_unit_s_home_feature_where_the_round_guard_read
     );
     assert!(!clone.join("specs/474-docs/arbiter.jsonl").exists());
     assert!(!check.join("specs/451-home/arbiter.jsonl").exists());
+    let from_check = l7r_shared::checks::arbiter::rulings_at(&check, &check.join("specs/451-home"));
+    assert_eq!(
+        l7r_shared::checks::arbiter::continues_of(&from_check, "round:record-format|q:0097@", 0),
+        1
+    );
 }

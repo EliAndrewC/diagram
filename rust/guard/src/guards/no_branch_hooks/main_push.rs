@@ -118,12 +118,9 @@ pub fn hit(cmd: &str, standing: &str) -> Option<Push> {
 pub fn refusal(p: &Push) -> String {
     format!(
         "BLOCKED (no-branch): a push to main from a clone whose hand-in-base is staged:\n  {}\n\n\
-         Under the tiers only the lane moves main (it lands develop's snapshot). File the clone's commits onto\n\
-         staging instead, in {}:\n  \
+         Only the lane moves main. File the clone's commits onto staging instead, in {}:\n  \
          make file-staged MSG=\"<the commit's subject>\" [FILES=\"<new paths>\"]\n\
-         The correctness tier promotes them to develop, and the lane lands them on main. To push by hand\n\
-         anyway (a repair the GM asked for), put {TOKEN}=\"<why, two words or more>\" in the command.\n\n\
-         (rust/guard/src/guards/no_branch_hooks/main_push.rs; 464 T61)",
+         To push by hand anyway (a repair the GM asked for), put {TOKEN}=\"<why, two words or more>\" in the command.",
         p.command, p.repo
     )
 }

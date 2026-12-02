@@ -27,7 +27,7 @@ const PLAN_ROUND: &str = "round:spec-fidelity|plan:";
 const SPEC_ROUND: &str = "round:spec-fidelity|";
 const PLAN_FORM: &str = "a plan review's round is `round:spec-fidelity|plan:<NNN-slug>#<Tnn>@<n>` - the feature's directory name under specs/ (`449-rust-codebase`, never `specs/449-rust-codebase`) and one of its tasks, as the review-round guard's refusal names it whole";
 const SPEC_FORM: &str = "a spec review's round is `round:spec-fidelity|<NNN-slug>#<pass>@<n>` - the feature's directory name under specs/, as the review-round guard's refusal names it whole";
-const ASK_FORM: &str = "an ask about one feature opens with its number, `ask:<NNN>-<slug>` (`ask:449-T377-third-round`), or one word then its number and a task (`ask:lane-463-T043`, `ask:spec-463-T028`), or names none and is the active feature's";
+const ASK_FORM: &str = "an ask about one feature opens with its number, `ask:<NNN>-<slug>` (`ask:449-T377-third-round`), or words then its number and a task (`ask:lane-463-T043`, `ask:spec-463-T028`, `ask:glyph-occasions-emit-449-T351`), or names none and is the active feature's";
 
 fn is(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
@@ -39,16 +39,9 @@ fn is(pattern: &Regex, text: &str) -> bool {
 /// `specs/463-*/arbiter.jsonl`, wiped at its next reset, while the lane's repair step reads the coordinator's alone
 /// (`lane::runner::run::eject::file_ruled`). `root` itself where it has no `.git` of its own (the resolver would walk up to
 /// whatever repository stands above it) or is the coordinator's tree.
+/// The rule is `core::home_root`, which the rulings' readers ask too (tier review lane-84 f133).
 pub(super) fn home_root(root: &Path) -> PathBuf {
-    let coordinator = root
-        .join(".git")
-        .exists()
-        .then(|| Layout::of(root).map(|l| l.coordinator()))
-        .flatten();
-    match coordinator {
-        Some(c) if checks::resolved(&c) != checks::resolved(root) => c,
-        _ => root.to_path_buf(),
-    }
+    core::home_root(root)
 }
 
 /// `d`, a feature directory under `root`, moved to the same directory of the home tree ([`home_root`]) where that tree has it.

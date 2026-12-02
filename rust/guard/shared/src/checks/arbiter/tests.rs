@@ -63,7 +63,17 @@ fn the_feature_is_read_in_its_order() {
     );
     assert_eq!(asked_feature(&d, "ask:lane-414-end"), None);
     assert_eq!(asked_feature(&d, "ask:lane-414-t25"), None);
-    assert_eq!(asked_feature(&d, "ask:lane-done-414-T1"), None);
+    assert_eq!(asked_feature(&d, "ask:lane-124-fixup"), None);
+    // tier review lane-84 f132: any number of words before it, as `ask:glyph-occasions-emit-449-T351` was asked
+    for subject in [
+        "ask:lane-done-414-T1",
+        "ask:glyph-occasions-emit-414-T351",
+        "ask:glyph-pass-carried-cell-fix-414-T351",
+    ] {
+        let (got, want) = (asked_feature(&d, subject), Some(d.join("specs/414-a")));
+        assert_eq!(got, want, "{subject}");
+    }
+    assert_eq!(asked_feature(&d, "ask:lane-24-414-fixup"), None);
     assert_eq!(
         feature_dir_from(&d, "ask:414-q", "", ""),
         Some(d.join("specs/414-a"))
@@ -533,4 +543,70 @@ fn a_long_list_of_triggers_names_its_first_few_and_the_file_holding_them_all() {
         many.join("\n") + "\n"
     );
     assert!(super::refusal(&many, None).contains("f12.rs"));
+}
+
+/// Tier review lane-84 f133: since 468 T50 every ruling is recorded in the coordinator's tree, so a worktree of it - a builder's
+/// `b<N>`, the lane's check tree - reads its rulings there beside its own file (the ones recorded before), the home tree's row winning
+/// a trigger both hold; the coordinator's tree reads its own once.
+#[test]
+fn a_worktree_reads_the_rulings_its_coordinator_holds() {
+    let git = |at: &Path, args: &[&str]| {
+        let said = crate::tool::ask(at, "git", args, "");
+        assert!(said.ok(), "git {args:?}: {}", said.err);
+    };
+    let held = crate::tempdir::TempDir::new("arbiter-home-root");
+    let top = held.canonicalize().unwrap();
+    let clone = top.join("c");
+    std::fs::create_dir_all(&clone).unwrap();
+    git(&clone, &["init", "-q"]);
+    git(
+        &clone,
+        &[
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "user.name=t",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "base",
+        ],
+    );
+    git(&clone, &["worktree", "add", "-q", "../c-b1"]);
+    let tree = top.join("c-b1");
+    let row = |trigger: &str, ruling: &str| {
+        json!({"trigger": trigger, "ruling": ruling}).to_string() + "\n"
+    };
+    for (at, body) in [
+        (
+            &clone,
+            row("round:x|q:1@3", "continue") + &row("round:x|q:1@5", "continue"),
+        ),
+        (
+            &tree,
+            row("round:x|q:1@4", "continue") + &row("round:x|q:1@5", "accept"),
+        ),
+    ] {
+        std::fs::create_dir_all(at.join("specs/451-h")).unwrap();
+        std::fs::write(at.join("specs/451-h/arbiter.jsonl"), body).unwrap();
+    }
+    assert_eq!(super::home_root(&tree), clone);
+    assert_eq!(super::home_root(&clone), clone);
+    let read = super::rulings_at(&tree, &tree.join("specs/451-h"));
+    assert_eq!(read.len(), 3);
+    assert_eq!(read["round:x|q:1@5"]["ruling"], json!("continue"));
+    assert_eq!(super::continues_of(&read, "round:x|q:1@", 0), 3);
+    assert_eq!(
+        super::rulings_at(&clone, &clone.join("specs/451-h")).len(),
+        2
+    );
+    // through the active feature, as the round guards ask
+    std::fs::create_dir_all(tree.join(".specify")).unwrap();
+    std::fs::write(
+        tree.join(".specify/feature.json"),
+        r#"{"feature_directory": "specs/451-h"}"#,
+    )
+    .unwrap();
+    assert_eq!(continues(&tree, "round:x|q:1@", 0), 3);
 }

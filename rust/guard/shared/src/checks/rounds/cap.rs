@@ -9,15 +9,18 @@ use super::super::{arbiter, falsy, git_stdout, map_mut, text};
 use super::{open_round, subject_of_path, subject_of_unit, Dispatch, ROUND_CAP, UNIT_FP};
 
 /// The feature directory a unit's rounds are filed and ruled in: the feature its count began in (`round_home`, else the state's), so
-/// a ruling is read there whatever feature is active (451 T227); None where this clone has no such directory.
+/// a ruling is read there whatever feature is active (451 T227); this tree's, else the home tree's (`arbiter::home_root`, where every
+/// ruling is recorded, 468 T50); None where neither has such a directory.
 fn home_dir(state: &Value, root: &Path, unit: &str) -> Option<std::path::PathBuf> {
     let home = state
         .get("round_home")
         .and_then(|m| m.get(unit))
         .and_then(Value::as_str)
         .unwrap_or_else(|| text(state, "feature"));
-    let d = root.join("specs").join(home);
-    (!home.is_empty() && d.is_dir()).then_some(d)
+    [root.to_path_buf(), arbiter::home_root(root)]
+        .into_iter()
+        .map(|r| r.join("specs").join(home))
+        .find(|d| !home.is_empty() && d.is_dir())
 }
 
 /// The batch a round is counted in: the `origin/main` the clone stands on.
@@ -148,9 +151,10 @@ pub(super) fn cap_refusal(
     let unit = format!("{}|{s}", ask.check);
     let prefix = format!("round:{unit}@");
     let home = home_dir(state, root, &unit);
-    let rulings = home
-        .as_deref()
-        .map_or_else(|| arbiter::rulings(root, &prefix), arbiter::rulings_of);
+    let rulings = home.as_deref().map_or_else(
+        || arbiter::rulings(root, &prefix),
+        |d| arbiter::rulings_at(root, d),
+    );
     let shut = arbiter::closed_of(&rulings, &prefix, None);
     let moved = if shut.is_empty() {
         String::new()

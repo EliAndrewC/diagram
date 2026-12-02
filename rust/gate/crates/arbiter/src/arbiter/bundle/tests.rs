@@ -476,3 +476,23 @@ fn a_red_gate_trigger_no_guard_owes_is_refused_naming_the_owed_ones() {
     assert_eq!(again.code, 2);
     assert!(again.stderr.contains("is already ruled"));
 }
+
+/// 468 T50: where no feature resolves - no owed row naming one, no active feature - the bundle still reads the feature a round
+/// trigger's unit names (`trigger_feature_dir`), the fallback behind `home::resolve`.
+#[test]
+fn a_round_trigger_naming_a_feature_is_bundled_there_with_no_active_feature() {
+    no_owed();
+    let root = scratch("arbiter-bundle-unit-feature");
+    feature(&root);
+    put(&root, ".specify/feature.json", "{}");
+    put(&root, ".git/review-verdicts/500-f.json", "{}");
+    owed(
+        &root,
+        &json!({"round:building-review|500-f@3": {"kind": "round", "unit": "building-review|500-f"}}),
+    );
+    let o = root.join("out").to_string_lossy().into_owned();
+    let r = bundle_cli(&root, &["round:building-review|500-f@3", "--out", &o]);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let manifest = std::fs::read_to_string(root.join("out/MANIFEST.md")).unwrap();
+    assert!(manifest.contains("from specs/500-f"), "{manifest}");
+}
