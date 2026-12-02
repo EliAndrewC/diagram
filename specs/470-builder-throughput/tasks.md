@@ -60,3 +60,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T75 Join ~/.cache/l7r-build-slots/holds.jsonl (470 T49's start marks) in dev/measurements/2026-12-02/470-t45-holder-peaks/holders.py, or a measure census, so a killed holder's span reads from its mark to the kill (470 T49's builder, 2026-12-02: the writer side is built, the reader is not)
       research: rendering
+- [ ] T76 At -j 10 the workspace coverage build fits ONE wide slot: post-T48 (2026-12-02 11:00-20:00Z, holders.py, dev/measurements/2026-12-02/470-t51-cover-jobs/holders-out.txt) it added 1.83 GiB median, 1.95 max over its base with no other wide holder (5 holds), under slot.rs's 2.0 GiB a wide build, yet rust/gate/crates/rustc/src/rustc/cover.rs holds both wide slots (slot::around_every) for 46-542 s a build, idling the second for every other tree. Measure a workspace build in one wide slot beside another wide holder (the priced sum 4.5 + 1.95 + 2.0 + 1.42 = 9.87 GiB is past memguard's 9.3, so price on observed sums first) and decide whether L7R_COVER_WIDE_CRATES's both-slots hold can go (470 T51)
+      research: rendering

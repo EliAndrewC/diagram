@@ -820,6 +820,32 @@ a selection that would run every suite. Declined: the closure (the full run this
 module's suite whose own module and direct reads the change left alone, while it changed a shared module the guard reaches
 indirectly. The check is the same: the batch `run` events' `red` lists, then that batch's delta against the guard's reads.
 
+## The workspace coverage build stays at -j 10: it costs no wall time and fits a wide slot (470 T51, decided by its builder, 2026-12-02)
+
+470 T48 ran the workspace coverage build (10 or more crates) at `-j 10` holding both wide slots. Its wall-time cost was a GUESS.
+T51 read the lane gate's `cover-build` Phase lines after T48 reached the lane's tree (11:00:52Z by its reflog) against the -j 22
+baseline, and reran T45's `holders.py` over the same window. The record is
+`dev/measurements/2026-12-02/470-t51-cover-jobs/results.md` (its `cover_builds.py`, `out.txt`, `holders-out.txt`).
+
+| | builds | median | range |
+|---|---|---|---|
+| -j 22, every tree, to 10:19Z | 89 | 78.2 s | 9.3-515.1 s |
+| -j 22, the lane gate | 62 | 92.2 s | 26.2-515.1 s |
+| -j 10, the lane gate, 11:00Z to 19:25Z | 9 | 80.3 s | 46.2-542.0 s |
+
+Memory: with no other wide holder beside it, the build added 1.83 GiB at the median and 1.95 at most (T45: 4.85-5.23). No sample
+reached 8.0 GiB (highest 7.41, with no coverage build live), and no memguard kill fell in the window.
+
+**DECIDED.** `L7R_COVER_JOBS` stays at 10; `cover.rs`'s doc records the measurement.
+
+**Declined.**
+
+- **A raise.** There is no wall time to win back. Past j = 11, T48's priced sum (4.5 + 0.29 j + 1.42) passes memguard's 9.3 GiB.
+- **A cut.** Memory is already inside a wide slot's 2.0 GiB, and a lower -j has no wall-time measurement.
+
+**Reopens** if 20 or more -j 10 lane builds give a median past 115 s (1.25 times the lane's -j 22 median), or a memguard kill
+falls with a workspace build live.
+
 ## The measurements saved before the push's measurement check, each with its decision (474 T30, backfilled 2026-12-02)
 
 474 T15 made the push refuse a measurement under `dev/measurements/` that no entry here or in `dev/audits/` names (451 T320's rule).

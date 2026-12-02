@@ -127,11 +127,13 @@ pub(super) fn cover_dir(world: &World, manifest: &Path) -> PathBuf {
 /// workspace's 29-30 over it, nothing between measured; ten is the task's line.
 pub(super) const WIDE_CRATES: &str = "L7R_COVER_WIDE_CRATES";
 const WIDE_CRATES_DEFAULT: usize = 10;
-/// THE JOBS (GUESS, a knob: `L7R_COVER_JOBS`): ten rustc at once, 2.9 GiB at the measured 0.29 a rustc. What it costs the build's
-/// wall time is unmeasured. The -j 22 baseline (470 T51): the l7r-events `cover-build` Phase lines of 10+ crates compiling 20+ to
-/// 2026-12-02T10:19Z, 89 lines, median 78.2 s, range 9.3-515.1 s under load (T45's smaller sample of 28 builds, 22-309 s, median
-/// about 145, is its own population). The lane gate's `cover-build` lines after this lands are the measure, and
-/// `L7R_COVER_JOBS=0` gives cargo's own -j back.
+/// THE JOBS (GUESS, a knob: `L7R_COVER_JOBS`): ten rustc at once, 2.9 GiB at the measured 0.29 a rustc. Its wall time was
+/// measured by 470 T51 (2026-12-02, `dev/measurements/2026-12-02/470-t51-cover-jobs/results.md`) from the l7r-events
+/// `cover-build` Phase lines of 10+ crates compiling 20+. The lane gate's 9 builds at -j 10 had a median of 80.3 s. At -j 22 the
+/// lane's 62 had a median of 92.2 s, and every tree's 89 a median of 78.2 s. So -j 10 costs no wall time the logs can see. Its
+/// memory, with no other wide holder beside it, was at most 1.95 GiB (T45: 4.85-5.23 at -j 22), and no sample reached 8 GiB.
+/// Kept at 10: a raise past 11 prices past memguard's 9.3 GiB, and a cut has nothing to win. `L7R_COVER_JOBS=0` gives cargo's
+/// own -j back.
 pub(super) const JOBS: &str = "L7R_COVER_JOBS";
 const JOBS_DEFAULT: usize = 10;
 
