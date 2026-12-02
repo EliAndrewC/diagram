@@ -99,6 +99,16 @@ fn a_replacements_binary_is_refused_and_its_wrapper_is_not() {
     );
     assert_eq!(v("ls rust/mode_a/src/l7r-mode-a.md"), "ok");
     assert_eq!(v("hamlet x"), "bare-binary");
+    // a path through a command substitution runs the binary all the same (lane-110 f159)
+    assert_eq!(v("$(pwd)/tool/l7r-guard --version"), "bare-binary");
+    assert_eq!(v("cd /a && $(pwd)/l7r-guard x"), "bare-binary");
+    assert_eq!(v("tool/l7r-guard x"), "bare-binary");
+    // a substitution's path only named runs nothing: its `(` is no command position past `)` (467 T58, lane-110 f160)
+    assert_eq!(v("ls $(pwd)/tool/l7r-guard"), "ok");
+    assert_eq!(v("echo $(pwd)/l7r-guard"), "ok");
+    assert_eq!(v("test -x $(pwd)/tool/l7r-guard && echo y"), "ok");
+    assert_eq!(v("cat x | grep $(whoami)/hamlet"), "ok");
+    assert_eq!(v("b=$(pwd)/tool/l7r-guard"), "ok");
     assert_eq!(v("scripts/hooks/l7r-guard.sh --version"), "ok");
     assert_eq!(v("git log --grep hamlet"), "ok");
     assert_eq!(v("make hamlet SPEC=x"), "ok");

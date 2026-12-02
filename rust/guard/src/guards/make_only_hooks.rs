@@ -106,8 +106,13 @@ lazy!(
 /// The replacement binaries, by name.
 const BINARIES: &str =
     r"(?:l7r-guard|l7r-gate|l7r-rust|l7r-browser|l7r-embed|l7r-mode-a|hamlet)(?![\w.-])";
-// a path's directories hold no `=`: `b=$d/tool/l7r-guard` binds the path and runs nothing (467 T26)
-lazy!(BINARY, format!(r"{POS}(?:[^\s=;&|()]*/)?{BINARIES}"));
+// a path's directories hold no `=`: `b=$d/tool/l7r-guard` binds the path and runs nothing (467 T26); a whole `$(...)` is a
+// segment, so `$(pwd)/tool/l7r-guard` runs (lane-110 f159), but never a bare `)`, or `POS`'s `(` in `ls $(pwd)/x` would start
+// a run at `pwd` and cross the `)` (467 T58, lane-110 f160)
+lazy!(
+    BINARY,
+    format!(r"{POS}(?:(?:[^\s=;&|()]|\$\([^\s()]*\))*/)?{BINARIES}")
+);
 // a name bound to a binary's path, which `bound_run` asks is run at a command position (467 T26)
 lazy!(
     BOUND,
