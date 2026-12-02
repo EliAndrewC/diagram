@@ -298,6 +298,15 @@ fn check_7_a_task_id_taken_twice() {
         check_duplicate_tasks(&texts(&[dir.join("tasks.md")])),
         Vec::<String>::new()
     );
+    // 474 T23: T076 and T76 are one id (463 held both, 2026-12-01)
+    std::fs::write(
+        dir.join("tasks.md"),
+        "- [x] T076 a unit\n- [ ] T76 a follow-up\n",
+    )
+    .unwrap();
+    let widths = check_duplicate_tasks(&texts(&[dir.join("tasks.md")]));
+    assert_eq!(widths.len(), 1);
+    assert!(widths[0].contains(":2: task id T76 is taken (line 1, as T076)"));
 }
 
 #[test]

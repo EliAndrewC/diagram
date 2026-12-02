@@ -48,14 +48,28 @@ pub fn line_id(line: &str) -> Option<&str> {
     c.get(1).map(|m| m.as_str())
 }
 
+/// The id a task id names, its number's leading zeros dropped (474 T23): `T076` and `T76` are one id, `T076a` is `T76a`, `T00` is
+/// `T0`. 463 held both `T076` (a unit its spec cycle wrote) and `T76` (a follow-up `make task-add` filed), which a reader, a brief and
+/// a tick could not tell apart.
+#[must_use]
+pub fn id_key(id: &str) -> String {
+    let rest = id.strip_prefix('T').unwrap_or(id);
+    let digits = rest.len() - rest.trim_start_matches(|c: char| c.is_ascii_digit()).len();
+    let number = rest[..digits].trim_start_matches('0');
+    let number = if number.is_empty() { "0" } else { number };
+    format!("T{number}{}", &rest[digits..])
+}
+
 /// Each task id on two or more task lines of `text` - a feature's tasks read as one ([`joined`], [`all_text_at`]) - once, in the
 /// order its second line comes (464 T131: spec-lint's check 7, asked where a commit lands on `staging` or `develop`).
 #[must_use]
 pub fn taken(text: &str) -> Vec<String> {
     let mut seen = std::collections::BTreeSet::new();
+    let mut named = std::collections::BTreeSet::new();
     let mut out: Vec<String> = Vec::new();
     for id in text.lines().filter_map(line_id) {
-        if !seen.insert(id) && !out.iter().any(|o| o == id) {
+        let key = id_key(id);
+        if !seen.insert(key.clone()) && named.insert(key) {
             out.push(id.to_owned());
         }
     }

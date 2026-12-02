@@ -126,6 +126,18 @@ fn taken_names_each_id_on_two_task_lines_once() {
     assert!(taken("- [ ] T1 a\n- [ ] T2 b\n").is_empty());
 }
 
+/// 474 T23: ids of two widths are one id - 463 held both T076 and T76 - named as the later line writes it; a suffix keeps its own.
+#[test]
+fn ids_of_two_widths_are_one() {
+    assert_eq!(
+        taken("- [x] T076 a unit\n- [x] T76 a follow-up\n- [ ] T0 x\n- [ ] T00 y\n"),
+        ["T76", "T00"]
+    );
+    assert!(taken("- [ ] T076 a\n- [ ] T076a its half\n- [ ] T760 c\n").is_empty());
+    assert_eq!(id_key("T076a"), "T76a");
+    assert_eq!(id_key("T0"), "T0");
+}
+
 fn git_at(at: &Path, args: &[&str]) {
     let out = std::process::Command::new("git")
         .arg("-C")

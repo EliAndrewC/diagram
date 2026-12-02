@@ -103,14 +103,25 @@ fn next_id(d: &Path) -> Result<String, String> {
     for r in [None, Some("main"), Some("origin/main")] {
         text += &index(r);
     }
-    let top = ID
+    let digits: Vec<String> = ID
         .captures_iter(&text)
         .map_while(Result::ok)
-        .filter_map(|c| c[1].parse::<u128>().ok())
+        .map(|c| c[1].to_owned())
+        .collect();
+    let top = digits
+        .iter()
+        .filter_map(|n| n.parse::<u128>().ok())
         .chain(reserved(d).into_iter().map(|(n, _)| n))
         .max()
         .unwrap_or(0);
-    Ok(format!("T{:02}", top + 1))
+    // the feature's own width (474 T23): its widest zero-padded id, two digits where it has none
+    let width = digits
+        .iter()
+        .filter(|n| n.len() > 1 && n.starts_with('0'))
+        .map(String::len)
+        .max()
+        .unwrap_or(2);
+    Ok(format!("T{:0width$}", top + 1))
 }
 
 /// The files whose ids are taken: the feature's tasks, its ticked ones (feature 449 T142) and its plan's sections.

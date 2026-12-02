@@ -91,6 +91,30 @@ fn a_task_takes_the_next_id_and_its_box_and_section_land_in_place() {
         .contains("### T09 mine\n\n6. **The exits.** Green: done.\n\n## T04"));
 }
 
+/// 474 T23: the id takes the feature's own width - the widest of its zero-padded ids, two digits where it has none - so a feature
+/// numbered T001 on gets T076, never a T76 a reader, a brief and a tick cannot tell from it (463 held both, 2026-12-01).
+#[test]
+fn the_id_takes_the_feature_s_own_width() {
+    let (_dir, root) = quick_repo("task-add-width");
+    let d = root.join("specs/9001-x");
+    put(
+        &root,
+        "specs/9001-x/tasks.md",
+        "- [x] T001 first\n- [ ] T075 a unit\n- [ ] T37 filed by hand\n",
+    );
+    assert_eq!(next_id(&d).unwrap(), "T076");
+    // past the width: as wide as the number is
+    put(
+        &root,
+        "specs/9001-x/tasks.md",
+        "- [x] T001 first\n- [ ] T099 a unit\n",
+    );
+    assert_eq!(next_id(&d).unwrap(), "T100");
+    // no zero-padded id: two digits, as before
+    put(&root, "specs/9001-x/tasks.md", "- [x] T10 a\n- [ ] T11 b\n");
+    assert_eq!(next_id(&d).unwrap(), "T12");
+}
+
 /// 451 T537: a split archive's ids are read from its index - the tree's, and on `main` and `origin/main` once the tree's is gone.
 #[test]
 fn a_split_archive_s_ids_are_read_from_its_index_here_and_on_the_refs() {

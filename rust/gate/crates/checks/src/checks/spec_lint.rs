@@ -369,9 +369,10 @@ fn check_stale_tasks(
 }
 
 /// Check 7: a task id on two task lines of one feature's tasks - its `tasks.md` and the ticked tasks archived in `tasks-done.md` (feature
-/// 449 T142), read as one list: an id archived and filed again is taken as surely as one filed twice. Each file comes with its text.
+/// 449 T142), read as one list: an id archived and filed again is taken as surely as one filed twice. Ids of two widths are one id
+/// (474 T23: 463 held both `T076` and `T76`), the first line's id named where it is written otherwise. Each file comes with its text.
 fn check_duplicate_tasks(files: &[(PathBuf, String)]) -> Vec<String> {
-    let mut seen: BTreeMap<String, String> = BTreeMap::new();
+    let mut seen: BTreeMap<String, (String, String)> = BTreeMap::new();
     let mut bad = Vec::new();
     for (tasks, text) in files {
         for (n, line) in py_lines(text).enumerate() {
@@ -388,10 +389,16 @@ fn check_duplicate_tasks(files: &[(PathBuf, String)]) -> Vec<String> {
             } else {
                 format!("line {}", n + 1)
             };
-            if let Some(first) = seen.get(id) {
-                bad.push(format!("{}:{}: task id {id} is taken ({first}) - file a task with `make task-add F=<n> TITLE=...`, which takes the next free id", tasks.display(), n + 1));
+            let key = l7r_shared::speckit::tasks::id_key(id);
+            if let Some((first, was)) = seen.get(&key) {
+                let first = if was == id {
+                    first.clone()
+                } else {
+                    format!("{first}, as {was}")
+                };
+                bad.push(format!("{}:{}: task id {id} is taken ({first}) -file a task with `make task-add F=<n> TITLE=...`, which takes the next free id", tasks.display(), n + 1));
             } else {
-                seen.insert(id.to_owned(), here);
+                seen.insert(key, (here, id.to_owned()));
             }
         }
     }

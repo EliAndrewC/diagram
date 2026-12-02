@@ -14,7 +14,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_shared::speckit::tasks::{all_text_at, taken};
+use l7r_shared::speckit::tasks::{all_text_at, id_key, taken};
 
 use super::branches::short;
 use super::unfinished::git;
@@ -51,9 +51,14 @@ fn features(tree: &Path, from: &str, to: &str) -> Result<BTreeSet<String>, Strin
 pub fn introduced(tree: &Path, from: &str, to: &str) -> Result<Vec<String>, String> {
     let mut out = Vec::new();
     for dir in features(tree, from, to)? {
-        let before = taken(&all_text_at(tree, from, &dir));
+        // keyed by id_key (474 T23): a pair of two widths standing at `from` is named by whichever form comes second, which a move
+        // of its lines can change
+        let before: BTreeSet<String> = taken(&all_text_at(tree, from, &dir))
+            .iter()
+            .map(|id| id_key(id))
+            .collect();
         for id in taken(&all_text_at(tree, to, &dir)) {
-            if !before.contains(&id) {
+            if !before.contains(&id_key(&id)) {
                 out.push(format!(
                     "specs/{dir}: task id {id} is on two task lines at {} (tasks.md and its archive read as one) where {} had it on one - keep one line with its indented lines and remove the other (a different task takes the next free id by make task-add)",
                     short(to),

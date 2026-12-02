@@ -43,3 +43,24 @@ fn an_id_put_on_a_second_line_is_named_and_one_already_standing_is_not() {
     // a commit git does not hold
     assert!(introduced(&root, "0123456789", &later).is_err());
 }
+
+#[test]
+fn a_pair_of_two_widths_already_standing_is_not_named_when_its_lines_swap() {
+    // 474 T23: 463's T076 and T76 stand as one id; a commit that moves them so the other form comes second adds no second line
+    let (_dir, root) = repo("taken-ids-widths");
+    put(
+        &root,
+        TASKS_MD,
+        &format!("{TASKS}- [ ] T076 a unit\n- [x] T76 withdrawn\n"),
+    );
+    git(&root, &["commit", "-qam", "the pair"]);
+    let pair = git(&root, &["rev-parse", "HEAD"]);
+    put(
+        &root,
+        TASKS_MD,
+        &format!("{TASKS}- [x] T76 withdrawn\n- [ ] T076 a unit\n"),
+    );
+    git(&root, &["commit", "-qam", "swapped"]);
+    let swapped = git(&root, &["rev-parse", "HEAD"]);
+    assert!(introduced(&root, &pair, &swapped).unwrap().is_empty());
+}

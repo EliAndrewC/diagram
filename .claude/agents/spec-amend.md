@@ -28,6 +28,7 @@ Everything you read, run and write is in the CLONE the dispatch names, never in 
    - **Do the literal thing** (constitution XVI). What the GM asked is what is written; a better idea he did not ask for is out of scope. Where his words leave a choice open, take the simpler route and say so in the text as a choice, never as his.
    - Quote his words where a requirement rests on them, with the date. `request.md` is his writing: never edit it.
    - Every number no claim states is a knob, labeled GUESS; every `except when` is named as an exception for `spec-fidelity` to rule on.
+   - A new task line takes its id from `make task-add F=<feature> TITLE="..."`, never a number counted by hand: it takes the next free id past every width in the feature's own width (`T076` where the feature's ids run `T001` on), and `make spec-lint` reads `T076` and `T76` as one id (474 T23: 463's spec cycle wrote unit `T076` beside a filed `T76`).
    - A new feature's first spec carries its `**Approved**:` and `**Affects**:` lines as the dispatch gives them; without them, stop and report that they are missing.
    - House style: hyphens only, American spellings, "domain", gender-neutral office-holders.
 3. Run, in the clone (`cd <clone> && ...` in the one command), `make stale-terms F=<feature>` where a value changed, and the spec lint, `scripts/gates/l7r-gate.sh check spec-lint --delta .`; fix what they name in your own text.
