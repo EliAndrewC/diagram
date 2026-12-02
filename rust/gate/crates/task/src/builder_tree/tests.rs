@@ -454,7 +454,7 @@ fn a_tree_whose_tasks_landed_by_any_route_is_free_at_the_next_handout() {
 }
 
 /// The fixture's clone with a gate wrapper too, which notes its words in `<tree>.prewarm` beside the tree it runs from.
-fn warm_world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
+pub(super) fn warm_world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
     let (dir, root) = world(tag);
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     write_executable(
@@ -497,7 +497,7 @@ fn a_warm_handout_starts_the_pre_warm_of_what_moved_since_the_tree_s_last_handou
         (0, format!("{}\n", b1.display()).as_str())
     );
     let log = root.join(".git/worktrees/repo-b1/prewarm.log");
-    assert!(warm.stderr.contains(&format!("builder-tree: pre-warming it in the background - the test builds of the crates moved since its last handout ({}); log {} (L7R_PREWARM=0 for none)", &first[..10], log.display())), "{}", warm.stderr);
+    assert!(warm.stderr.contains(&format!("builder-tree: pre-warming it in the background - the test builds of the crates moved since its cache was last warm ({}); log {} (L7R_PREWARM=0 for none)", &first[..10], log.display())), "{}", warm.stderr);
     assert_eq!(prewarms(&root), 1);
     // the tree's own gate was started in the tree, told the commit, and was not waited for
     let marker = dir.join("repo-b1.prewarm");
@@ -513,11 +513,17 @@ fn a_warm_handout_starts_the_pre_warm_of_what_moved_since_the_tree_s_last_handou
         format!("rust prewarm --since {first} in {}\n", b1.display())
     );
     assert!(log.is_file());
+    // the stand-in pre-warm says it built everything, as a real one that ended green does (470 T08)
+    std::fs::write(
+        root.join(".git/worktrees/repo-b1/prewarm-built"),
+        format!("{}\n", git(&b1, &["rev-parse", "HEAD"])),
+    )
+    .unwrap();
     // a handout after commits that moved no crate's build starts none
     commit(&root, "docs/a.md", "words\n");
     run(&words(&["release", "T02", "9001"]), &root, &e);
     let same = run(&words(&["take", "T03", "9001"]), &root, &e);
-    assert!(same.stderr.contains("builder-tree: nothing to pre-warm - no crate's build moved since the tree's last handout ("), "{}", same.stderr);
+    assert!(same.stderr.contains("builder-tree: nothing to pre-warm - no crate's build moved since the tree's cache was last warm ("), "{}", same.stderr);
     assert_eq!(prewarms(&root), 1);
     // off at the knob: none, whatever moved
     commit(&root, "rust/a/src/lib.rs", "//! y\n");
@@ -538,6 +544,7 @@ fn a_warm_handout_starts_the_pre_warm_of_what_moved_since_the_tree_s_last_handou
     commit(&root, "rust/a/src/lib.rs", "//! z\n");
     run(&words(&["release", "T04", "9001"]), &root, &e);
     std::fs::remove_file(root.join(".git/worktrees/repo-b1/prewarm-base")).unwrap();
+    std::fs::remove_file(root.join(".git/worktrees/repo-b1/prewarm-built")).unwrap();
     let unknown = run(&words(&["take", "T05", "9001"]), &root, &e);
     assert!(
         unknown.stderr.contains("nothing to pre-warm"),
@@ -734,6 +741,7 @@ mod lane;
 mod layout;
 mod park;
 mod pids;
+mod prewarm_built;
 mod repair;
 
 /// 461 T155: a batch's fix-up is handed out AT the batch's ref (`take ... at=<ref>`) - a cold tree and a warm one alike - and

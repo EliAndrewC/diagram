@@ -665,3 +665,35 @@ fn each_pre_warm_build_writes_the_crates_cargo_compiled() {
         .collect();
     assert_eq!(counted, [1, 2, 2].map(serde_json::Value::from));
 }
+
+/// The commit the tree's own git directory keeps as its cache's warm one (470 T08), empty where none is kept.
+fn built(root: &Path) -> String {
+    std::fs::read_to_string(root.join(".git/prewarm-built"))
+        .unwrap_or_default()
+        .trim()
+        .to_owned()
+}
+
+#[test]
+fn it_advances_the_tree_s_warm_commit_only_where_it_built_everything_it_was_asked() {
+    // every build green: the commit it measured from is the cache's warm one, for the next handout to count from (470 T08)
+    let (root, from) = moved_tree("a");
+    let world = world_with(&root, "exit 0");
+    assert_eq!(run(&world, &since(&from), &knobs(60_000)).code, 0);
+    assert_eq!(built(&root), git(&root, &["rev-parse", "HEAD"]));
+    // its ceiling passed with a crate left: nothing advanced
+    let (root, from) = moved_tree("a");
+    let world = world_with(&root, "exit 0");
+    let mut short = run(&world, &since(&from), &knobs(0));
+    assert!(
+        short.stdout.contains("stopped at its ceiling"),
+        "{}",
+        short.stdout
+    );
+    assert_eq!(built(&root), "");
+    // a build that did not end green built nothing to count from
+    let world = world_with(&root, "exit 1");
+    short = run(&world, &since(&from), &knobs(60_000));
+    assert!(short.stdout.contains("exited 1"), "{}", short.stdout);
+    assert_eq!(built(&root), "");
+}

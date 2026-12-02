@@ -55,6 +55,10 @@
 //! - IT IS BOOKED APART: each cargo call it makes writes one `Phase` line, step `prewarm`, make target `prewarm` - never `build`, so
 //!   `make task-time` puts none of it in the task's own compile (`measure`'s `columns::category`). Its tellings' `slot-tell` lines
 //!   carry the same make target, so a count of a builder's tellings leaves them out.
+//! - IT SAYS HOW FAR IT BUILT (470 T08): where every build it was asked ended green it writes the commit it built for as the
+//!   tree's warm one (`prewarm-built`, the tree's own git directory), which the next handout counts the moved crates from; one
+//!   ended early writes nothing, so the crates it left are counted again. The handout once advanced that commit itself, and a
+//!   pre-warm a real run ended early left crates the next handout no longer counted as moved.
 
 use std::collections::{BTreeSet, VecDeque};
 use std::fmt::Write as _;
@@ -91,6 +95,10 @@ const HUNG_S: u64 = 900;
 /// own half second).
 const POLL: Duration = Duration::from_millis(500);
 const USAGE: &str = "usage: l7r-gate rust prewarm --since <commit>\n";
+/// The commit the tree's build cache is warm for, under its own git directory (470 T08): written here, where a pre-warm built
+/// everything it was asked, and read by the next handout as what to count the moved crates from (`task`'s `builder_tree.rs`, its
+/// `BUILT`, the same name: the two crates share no module, and each one's tests pin it).
+const BUILT: &str = "prewarm-built";
 
 /// What a pre-warm reads the time by.
 pub(super) struct Knobs {
@@ -187,8 +195,8 @@ fn real_run(world: &World, knobs: &Knobs) -> bool {
 /// The crates whose build reads a file the commits `since..HEAD` changed, a crate before the crates that build on it, and the content
 /// ids their builds are told by - read as a test run reads them (`test`: with what each file compiles in), so a key the pre-warm
 /// keeps is the one a run is told by.
-fn moved(world: &World, since: &str) -> (Vec<PathBuf>, Kept) {
-    let files: BTreeSet<String> = git_z(&world.root, &["diff", "--name-only", "-z", since, "HEAD"])
+fn moved(world: &World, since: &str, head: &str) -> (Vec<PathBuf>, Kept) {
+    let files: BTreeSet<String> = git_z(&world.root, &["diff", "--name-only", "-z", since, head])
         .into_iter()
         .collect();
     let all = crates(&world.root, &[]);
@@ -363,7 +371,9 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
             0,
         );
     };
-    let (crates, kept) = moved(world, since);
+    // the commit it builds for, named once: a commit the builder makes meanwhile is not one it built
+    let head = crate::plan::git_line(&world.root, &["rev-parse", "HEAD"]);
+    let (crates, kept) = moved(world, since, &head);
     let mut todo: VecDeque<(PathBuf, Job)> =
         crates.iter().map(|m| (m.clone(), Job::Test)).collect();
     if world.root.opt(LINT).as_deref() != Some("0") {
@@ -375,6 +385,7 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
             );
         }
     }
+    let mut green = true;
     let mut out = format!(
         "prewarm: {} crate(s) whose build moved since {since}\n",
         crates.len()
@@ -419,6 +430,7 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
         let began = Instant::now();
         let told = job.told(world, &manifest, &kept);
         let end = build(world, &manifest, job, &told, knobs, hold, until);
+        green &= end.code == 0;
         todo.pop_front();
         let line = said_of(
             &shown(world, &manifest),
@@ -443,5 +455,21 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
             todo.retain(|(m, j)| *m != manifest || *j == Job::Test);
         }
     }
+    if todo.is_empty() && green {
+        warm_at(world, &head);
+    }
     said(out, 0)
+}
+
+/// THE BASE ADVANCES ONLY AS FAR AS IT BUILT (470 T08): every build it was asked ended green, so the tree's cache is warm for
+/// `head` and the next handout counts the moved crates from there. A pre-warm a real run, no spare slot or the ceiling ended early,
+/// or one a build of which did not end green, writes nothing, and the next handout counts again from the commit before: a crate
+/// it built is fresh and asked again in seconds, one it left is built. (A red at the handout's commit keeps that commit from
+/// advancing until a pre-warm ends green; the gated commits a tree is handed out at are green, so that is rare and costs re-asking
+/// fresh crates, never a crate left unbuilt.)
+fn warm_at(world: &World, head: &str) {
+    let dir = crate::plan::git_line(&world.root, &["rev-parse", "--absolute-git-dir"]);
+    if !head.is_empty() && !dir.is_empty() {
+        let _ = std::fs::write(Path::new(&dir).join(BUILT), format!("{head}\n"));
+    }
 }

@@ -16,11 +16,14 @@
 //!   their done refs, which wait on the lane, would be applied over them a second time. A ref naming no commit hands nothing out.
 //! - THE PRE-WARM (451 T316; the GM, 2026-11-26: "would it make sense to begin compiling immediately within a work tree builder?"):
 //!   a warm handout starts, detached, the tree's own `scripts/gates/l7r-gate.sh rust prewarm --since <commit>` - the test builds of
-//!   the crates the commits since the tree's LAST HANDOUT moved, built while the builder reads (`rustc/prewarm.rs`: it starts a
-//!   crate only while a build slot is spare, and ends when a real run starts in the tree, the crate in flight finished first,
-//!   451 T336). The commit is the one the tree was last handed out at, kept in the tree's own git directory (`prewarm-base`): a
-//!   release brings the tree to HEAD too, so its HEAD at the next handout is no measure of what its cache last built. Its output
-//!   is `prewarm.log` there; a pre-warm that cannot start is said and the handout stands; `L7R_PREWARM=0` starts none.
+//!   the crates the commits since the tree's cache was LAST WARM moved, built while the builder reads (`rustc/prewarm.rs`: it
+//!   starts a crate only while a build slot is spare, and ends when a real run starts in the tree, the crate in flight finished
+//!   first, 451 T336). The commit is kept in the tree's own git directory (`prewarm-built`) and advances only as far as a
+//!   pre-warm built (470 T08): to the handout's commit where nothing a build reads moved, and to the pre-warm's own commit where
+//!   it built everything it was asked - one a real run ended early leaves it, so the next handout counts the crates it left. A
+//!   release brings the tree to HEAD too, so its HEAD at the next handout is no measure of what its cache last built. The
+//!   handout's commit is kept beside it (`prewarm-base`, where the tree's own work starts). Its output is `prewarm.log` there; a
+//!   pre-warm that cannot start is said and the handout stands; `L7R_PREWARM=0` starts none.
 //! - THE SAMPLER (451 T274): every handout asks `l7r-gate measure sampler start` for the clone's memory and load sampler, which
 //!   starts one where none is running, so the samples the builder count is certified from never wait on a session remembering
 //!   to start them (the three- and four-at-once batches of 2026-11-26 ran unsampled). What it says is said; nothing it does
@@ -367,39 +370,59 @@ pub(crate) fn tree_git_dir(tree: &Path) -> Result<PathBuf, String> {
 }
 
 pub(super) const BASE: &str = "prewarm-base";
+/// The commit the tree's build cache is warm for (470 T08), under its own git directory. The pre-warm writes the same name
+/// (`rustc/prewarm.rs`'s `BUILT`), the two crates sharing no module; each one's tests pin it.
+const BUILT: &str = "prewarm-built";
 /// The tree's store of rendered guard messages, under its own git directory (the guard's `suite_tools::messages::store`).
 const MESSAGES: &str = "hooks-test/messages";
 const PREWARM_LOG: &str = "prewarm.log";
 /// What a crate's build reads: the crates and the workspace's manifests, cargo's configuration and the toolchain's pin.
 const BUILT_FROM: [&str; 4] = ["rust", ".cargo", "rust-toolchain", "rust-toolchain.toml"];
 
-/// The commit `tree`'s build cache was last warm for - the one it was last handed out at, else `was`, its HEAD before this handout
-/// brought it on - and this handout's, `head`, kept for the next.
+/// The commit `tree`'s build cache was last warm for, and this handout's commit, `head`, kept as the tree's last handout's (`BASE`,
+/// the start of the tree's own work, which `pushed` reads). The warm commit (`BUILT`) advances only as far as a pre-warm built (470
+/// T08): `prewarm` moves it to `head` where nothing moved, the pre-warm itself (`rustc/prewarm.rs`) where it built everything it
+/// was asked, and nothing else does - a pre-warm a real run ended early once advanced it at the handout, so the next handout no
+/// longer counted the crates it left unbuilt. A tree with no warm commit kept is measured, as before T08, from its last handout,
+/// else `was`, its HEAD before this handout brought it on; that commit is kept as its warm one from here.
 fn last_handout(tree: &Path, was: &str, head: &str) -> String {
     // no git directory named: nothing kept or read, the tree's HEAD before this handout its base
     let Ok(dir) = tree_git_dir(tree) else {
         return was.to_owned();
     };
-    let at = dir.join(BASE);
-    let kept = std::fs::read_to_string(&at).unwrap_or_default();
-    let _ = std::fs::write(&at, format!("{head}\n"));
-    Some(kept.trim().to_owned())
+    let read = |name: &str| {
+        Some(
+            std::fs::read_to_string(dir.join(name))
+                .unwrap_or_default()
+                .trim()
+                .to_owned(),
+        )
         .filter(|k| !k.is_empty())
-        .unwrap_or_else(|| was.to_owned())
+    };
+    let warm = read(BUILT)
+        .or_else(|| read(BASE))
+        .unwrap_or_else(|| was.to_owned());
+    let _ = std::fs::write(dir.join(BASE), format!("{head}\n"));
+    let _ = std::fs::write(dir.join(BUILT), format!("{warm}\n"));
+    warm
 }
 
 /// THE PRE-WARM, STARTED (451 T316): where the commits `base..head` moved a file a crate's build reads, the tree's own gate starts
 /// `rust prewarm --since <base>` in a process group of its own, its output to the tree's `prewarm.log`, and is not waited for - the
 /// handout returns at once. The line said of it; nothing here fails the handout.
-fn prewarm(p: &Pool, tree: &Path, base: &str, env: &Env) -> String {
+fn prewarm(p: &Pool, tree: &Path, base: &str, head: &str, env: &Env) -> String {
     if !env.prewarm {
         return "builder-tree: no pre-warm (L7R_PREWARM=0)\n".to_owned();
     }
-    let mut diff = vec!["diff", "--name-only", base, &p.head, "--"];
+    let mut diff = vec!["diff", "--name-only", base, head, "--"];
     diff.extend(BUILT_FROM);
     if text(&git(tree, &diff).1).is_empty() {
+        // nothing a build reads moved between them: the cache warm for `base` is warm for `head`
+        if let Ok(dir) = tree_git_dir(tree) {
+            let _ = std::fs::write(dir.join(BUILT), format!("{head}\n"));
+        }
         return format!(
-            "builder-tree: nothing to pre-warm - no crate's build moved since the tree's last handout ({})\n",
+            "builder-tree: nothing to pre-warm - no crate's build moved since the tree's cache was last warm ({})\n",
             base.get(..10).unwrap_or(base)
         );
     }
@@ -428,7 +451,7 @@ fn prewarm(p: &Pool, tree: &Path, base: &str, env: &Env) -> String {
         Ok(child) => {
             note(p, env, "prewarm", tree, &format!("since {base}, pid {}", child.id()));
             format!(
-                "builder-tree: pre-warming it in the background - the test builds of the crates moved since its last handout ({}); log {} (L7R_PREWARM=0 for none)\n",
+                "builder-tree: pre-warming it in the background - the test builds of the crates moved since its cache was last warm ({}); log {} (L7R_PREWARM=0 for none)\n",
                 base.get(..10).unwrap_or(base),
                 log.display()
             )
@@ -607,7 +630,7 @@ fn take(
             return refused(format!("{notes}{why}"));
         }
         let base = last_handout(&tree, &was, &based);
-        notes.push_str(&prewarm(p, &tree, &base, env));
+        notes.push_str(&prewarm(p, &tree, &base, &based, env));
         return reply(format!("{}\n", tree.display()), notes, 0);
     }
     if blocked {
