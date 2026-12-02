@@ -68,6 +68,9 @@ pub mod bundle;
 // GUARD_EDIT_OK: feature 470 T27 - work checked against every held tree by the paths its line names
 pub mod held;
 
+mod spec_reads;
+use spec_reads::{boxes, boxes_by};
+
 /// The record, relative to the clone's top.
 pub const FILE: &str = "dev/builder-policy.txt";
 /// The bugfix class's tag on a task's box, among the bracketed tags after its id (FR-011).
@@ -518,24 +521,6 @@ fn dir_of(clone: &Path, key: &str) -> Option<PathBuf> {
     dirs.into_iter().next()
 }
 
-/// The open boxes of `dir`'s tasks.md, in order: id and the rest of the line; and its plan's checklist headings, which
-/// `set_down_hooks::performance` reads.
-///
-/// At `hand-in-base` `staged`, `staging`'s copies (464 T154, `facts::spec_text`): a task filed onto `staging` is ranked at once, as
-/// the brief reads it.
-fn boxes(dir: &Path) -> (Vec<(String, String)>, String) {
-    let read = |n: &str| super::facts::spec_text(dir, n);
-    let open = read("tasks.md")
-        .lines()
-        .filter_map(|l| l.trim_start().strip_prefix("- [ ] "))
-        .filter_map(|l| {
-            let (id, rest) = l.split_once(' ').unwrap_or((l, ""));
-            super::is_task(id).then(|| (id.to_owned(), rest.to_owned()))
-        })
-        .collect();
-    (open, read("plan.md"))
-}
-
 // GUARD_EDIT_OK: feature 461 T200 - a READY entry whose own command the brief's sizing refuses is set aside, never ranked
 /// A READY entry the ranking sets aside (461 T200): its own command is one `make builder-brief`'s sizing refuses, so naming it the
 /// pick would only send every brief past it on `SCHED_OK`.
@@ -643,6 +628,8 @@ pub struct Ground<'a> {
     // GUARD_EDIT_OK: feature 470 T16 - an open FAITHFUL feature with no queue is put forward at its form
     /// The keys of the open features no queue names ([`crate::guards::set_down_hooks::open_unqueued`]): their boxes are their list.
     pub unqueued: BTreeSet<String>,
+    /// The ranking's shared reads, its spec files read once ([`super::Reads::spec`], 472 T13).
+    pub reads: &'a super::Reads,
 }
 
 /// The unlisted open tasks of a feature the policy puts forward (an `all` feature or a floor not met), and a class's unlisted ones:
@@ -677,7 +664,7 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board]) -> Vec<Work> {
         let Some(dir) = dir_of(g.clone, &key) else {
             continue;
         };
-        let (open, plan) = boxes(&dir);
+        let (open, plan) = boxes(&dir, g.reads);
         // GUARD_EDIT_OK: feature 461 T94 - an unlisted task that cannot start is no pick: a feature a ruling holds names none, and a task
         // a ruling holds by name, a parked stage's, or one that waits (the set-down hook's own reading) is skipped
         let name = dir
@@ -744,7 +731,10 @@ fn repairs_of(g: &Ground) -> Vec<Work> {
     let mut out = Vec::new();
     for r in &g.repairs {
         let dir = dir_of(g.clone, &r.key);
-        let (open, plan) = dir.as_deref().map(boxes).unwrap_or_default();
+        let (open, plan) = dir
+            .as_deref()
+            .map(|d| boxes(d, g.reads))
+            .unwrap_or_default();
         let title = |t: &String| {
             open.iter()
                 .find(|(id, _)| id == t)
@@ -775,10 +765,10 @@ pub fn gather(p: &Policy, g: &Ground, boards: &[Board]) -> Vec<Work> {
     let mut out = repairs_of(g);
     out.extend(entries(boards));
     out.extend(unlisted_of(p, g, boards));
-    held::unclash(&mut out, g.clone, g.held, boards); // GUARD_EDIT_OK: feature 470 T27 - every held tree's paths
-                                                      // GUARD_EDIT_OK: feature 464 T37 - an entry or unlisted task whose every task is on origin/main is owed its tick, not a builder;
-                                                      // a repair stays: the lane's own entry, answered by its own hand-in
-                                                      // GUARD_EDIT_OK: feature 464 T80 - and one whose every task is handed in onto staging or develop is owed its landing
+    held::unclash(&mut out, g.clone, g.reads, g.held, boards); // GUARD_EDIT_OK: feature 470 T27 - every held tree's paths
+                                                               // GUARD_EDIT_OK: feature 464 T37 - an entry or unlisted task whose every task is on origin/main is owed its tick, not a builder;
+                                                               // a repair stays: the lane's own entry, answered by its own hand-in
+                                                               // GUARD_EDIT_OK: feature 464 T80 - and one whose every task is handed in onto staging or develop is owed its landing
     let done = |w: &Work| {
         w.tasks
             .iter()
@@ -814,7 +804,10 @@ pub struct Ranking {
 /// `clone`, its classes read from their open boxes (a task with no open box is in no class). Its source is the feature's first.
 #[must_use]
 pub fn asked(clone: &Path, key: &str, tasks: &[String]) -> Work {
-    let (open, plan) = dir_of(clone, key).as_deref().map(boxes).unwrap_or_default();
+    let (open, plan) = dir_of(clone, key)
+        .as_deref()
+        .map(|d| boxes_by(&|n| super::facts::spec_text(d, n)))
+        .unwrap_or_default();
     let title = |t: &String| open.iter().find(|(id, _)| id == t).map(|(_, x)| x.clone());
     let any = |f: &dyn Fn(&String, &str) -> bool| {
         tasks.iter().any(|t| title(t).is_some_and(|x| f(t, &x)))
@@ -935,13 +928,16 @@ pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
     let (mut boards, mut unread) = (Vec::new(), Vec::new());
     // 472 T12: the logs, the done refs and the ancestry the boards ask, read once a ranking
     let reads = super::Reads::of(clone, &common);
-    for dir in super::queues(clone) {
+    let read = read(clone);
+    // 472 T13: the spec files the boards, the record's features and the held trees ask, read in one git call at `staged`
+    let queues = super::queues(clone);
+    reads.preload(&spec_reads::first(clone, &queues, &read.policy, &held));
+    for dir in queues {
         match super::board_in(clone, &dir, &trees, &reads) {
             Ok(b) => boards.push(b),
             Err(why) => unread.push(why),
         }
     }
-    let read = read(clone);
     // the caller's feature's directory, which the active walk counts active whether started or not (as T313's `unlisted` does)
     let prefer_dir = dir_of(clone, prefer)
         .filter(|_| !prefer.is_empty())
@@ -952,7 +948,7 @@ pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
     let open_of = |k: &str| -> Vec<String> {
         let dir = dir_of(clone, k);
         dir.as_deref()
-            .map(|d| boxes(d).0.into_iter().map(|(id, _)| id).collect())
+            .map(|d| boxes(d, &reads).0.into_iter().map(|(id, _)| id).collect())
             .unwrap_or_default()
     };
     let owed = on_main::read(clone, &common, &open_of);
@@ -980,7 +976,10 @@ pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
             .iter()
             .map(|f| super::key_of(Path::new(f)))
             .collect(),
+        reads: &reads,
     };
+    // 472 T13: and the features the ground puts forward, read in one more before the gather asks them
+    reads.preload(&spec_reads::ground(&ground));
     let work = gather(&read.policy, &ground, &boards);
     let oversized = set_aside(&boards);
     Ranking {

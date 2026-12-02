@@ -71,17 +71,18 @@ pub fn named(line: &str) -> Vec<String> {
 /// The open box lines of each feature asked, by key, read once.
 struct Lines<'a> {
     clone: &'a Path,
+    reads: &'a super::super::Reads,
     by_key: BTreeMap<String, Vec<(String, String)>>,
 }
 
 impl Lines<'_> {
     /// The paths the box lines of `tasks` in the feature keyed `key` name.
     fn of(&mut self, key: &str, tasks: &[String]) -> Vec<String> {
-        let clone = self.clone;
+        let (clone, reads) = (self.clone, self.reads);
         let open = self.by_key.entry(key.to_owned()).or_insert_with(|| {
             dir_of(clone, key)
                 .as_deref()
-                .map(|d| boxes(d).0)
+                .map(|d| boxes(d, reads).0)
                 .unwrap_or_default()
         });
         let mut out = Vec::new();
@@ -105,10 +106,17 @@ fn as_entry(paths: Vec<String>) -> Entry {
 }
 
 /// THE WORK NO HELD TREE OVERLAPS: `work` less each piece but a lane repair that overlaps a held builder's tree of `held` (the
-/// module's doc), `boards` the queues read and `clone` the clone whose features' lines are read.
-pub fn unclash(work: &mut Vec<Work>, clone: &Path, held: &[Tree], boards: &[Board]) {
+/// module's doc), `boards` the queues read and `clone` the clone whose features' lines are read, through the ranking's `reads`.
+pub fn unclash(
+    work: &mut Vec<Work>,
+    clone: &Path,
+    reads: &super::super::Reads,
+    held: &[Tree],
+    boards: &[Board],
+) {
     let mut lines = Lines {
         clone,
+        reads,
         by_key: BTreeMap::new(),
     };
     let flying = |t: &Tree| {

@@ -18,12 +18,9 @@
 //! `hand_in/integrate.rs`), which the correctness tier carries onto develop - the move the held tip waits for.
 // GUARD_EDIT_OK: 465 T03 - a new operation, a red alone batch's integrate repair offered by the builders' queue
 
-use std::path::Path;
-use std::process::Command;
-
 use serde_json::Value;
 
-use super::staged::MAIN_KEY;
+use super::staged::{Ancestry, MAIN_KEY};
 use super::Repair;
 
 /// The `why`s an alone batch's red files (the lane's `alone.rs`, step 4), less `main`, which `staged` reads.
@@ -48,21 +45,19 @@ pub(super) fn is(e: &Value, lane: &[Value]) -> bool {
 }
 
 /// An alone batch's red entry `e`, where it is open (the module's doc).
-pub(super) fn open(common: &Path, e: &Value, lane: &[Value], dones: &[&Value]) -> Option<Repair> {
+pub(super) fn open(
+    known: &Ancestry,
+    e: &Value,
+    lane: &[Value],
+    dones: &[&Value],
+) -> Option<Repair> {
     let id = e["repair"].as_str().filter(|i| !i.is_empty())?;
     if dones.iter().any(|d| d["repair_of"] == id) {
         return None;
     }
     let batch = e["batch"].as_str().unwrap_or_default();
     let snapshot = formed(lane, batch)?;
-    let landed = !snapshot.is_empty()
-        && Command::new("git")
-            .arg("-C")
-            .arg(common)
-            .args(["merge-base", "--is-ancestor", &snapshot, ORIGIN_MAIN])
-            .output()
-            .is_ok_and(|o| o.status.success());
-    if landed {
+    if known.holds(&snapshot, ORIGIN_MAIN) {
         return None;
     }
     let text = |k: &str| e[k].as_str().unwrap_or_default().to_owned();
@@ -78,6 +73,11 @@ pub(super) fn open(common: &Path, e: &Value, lane: &[Value], dones: &[&Value]) -
         snapshot,
         ..Repair::default()
     })
+}
+
+/// The commit [`open`] asks of `origin/main` for the alone entry `e` (472 T13, [`Ancestry`]), where it asks one.
+pub(super) fn ask(e: &Value, lane: &[Value]) -> Option<(&'static str, String)> {
+    formed(lane, e["batch"].as_str().unwrap_or_default()).map(|s| (ORIGIN_MAIN, s))
 }
 
 /// An alone entry's reading: a red review's findings where its log holds them, a red gate's output, a push's output.

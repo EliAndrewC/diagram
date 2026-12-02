@@ -399,6 +399,7 @@ fn a_repair_is_classed_by_its_own_task_s_box() {
     );
     assert_eq!(r.work[0].work.source, Source::Repair("r1".to_owned()));
     assert_eq!(r.work[0].class, Some(Class::Perf));
+    let reads = super::super::Reads::of(&clone, &super::super::common_of(&clone));
     let g = Ground {
         clone: &clone,
         held: &[],
@@ -415,6 +416,7 @@ fn a_repair_is_classed_by_its_own_task_s_box() {
         known: BTreeSet::new(),
         on_main: BTreeSet::new(),
         unqueued: BTreeSet::new(),
+        reads: &reads,
     };
     let w = repairs_of(&g);
     assert_eq!((w.len(), w[0].perf, w[0].bugfix), (1, false, false));

@@ -57,19 +57,95 @@ fn holds(common: &Path, sha: &str, branch: &str) -> bool {
             .is_ok_and(|o| o.status.success())
 }
 
+/// THE ANCESTRY THE OPEN ENTRIES ASK, ONE READ A BRANCH (472 T13): every commit a reading will ask of a branch, gathered first and
+/// answered by `facts::held_by` in two git calls whatever their count - each entry asked `git merge-base --is-ancestor` a commit,
+/// 22 of a `make builder-next`'s 118 git starts (observed 2026-12-02, a git shim on PATH logging every call). A commit not gathered
+/// is asked alone, as before, so a reading never answers from a set that did not ask it.
+pub struct Ancestry<'a> {
+    common: &'a Path,
+    /// By branch: the commits asked, and those it holds.
+    asked:
+        std::collections::BTreeMap<&'static str, (Vec<String>, std::collections::BTreeSet<String>)>,
+}
+
+impl<'a> Ancestry<'a> {
+    /// The answers in `common`'s repository to `asks`, each a branch and a commit.
+    pub(super) fn of(common: &'a Path, asks: &[(&'static str, String)]) -> Self {
+        let mut by: std::collections::BTreeMap<&'static str, Vec<String>> =
+            std::collections::BTreeMap::new();
+        for (b, c) in asks.iter().filter(|(_, c)| !c.is_empty()) {
+            let v = by.entry(b).or_default();
+            if !v.contains(c) {
+                v.push(c.clone());
+            }
+        }
+        let asked = by
+            .into_iter()
+            .map(|(b, cs)| {
+                let refs: Vec<&str> = cs.iter().map(String::as_str).collect();
+                let held = super::super::facts::held_by(common, &refs, b);
+                (b, (cs, held))
+            })
+            .collect();
+        Self { common, asked }
+    }
+
+    /// Whether `branch` holds `sha` (is it, or has it as an ancestor); empty is held by nothing.
+    pub(super) fn holds(&self, sha: &str, branch: &'static str) -> bool {
+        match self.asked.get(branch) {
+            Some((cs, held)) if cs.iter().any(|c| c == sha) => held.contains(sha),
+            _ => holds(self.common, sha, branch),
+        }
+    }
+}
+
+/// The commits [`hold_open`] and [`main_open`] will ask of the open entry `e` (unanswered by `dones`), each with its branch.
+pub(super) fn asks(
+    e: &Value,
+    lane: &[Value],
+    dones: &[&Value],
+    out: &mut Vec<(&'static str, String)>,
+) {
+    let Some(id) = e["repair"].as_str().filter(|i| !i.is_empty()) else {
+        return;
+    };
+    if dones.iter().any(|d| d["repair_of"] == id) {
+        return;
+    }
+    if is_hold(e) {
+        out.extend(
+            super::strings(&e["ejected"])
+                .into_iter()
+                .map(|c| (ORIGIN_MAIN, c)),
+        );
+    }
+    if is_main(e) {
+        let took = lane
+            .iter()
+            .filter(|l| {
+                l["event"] == "take-main" && l["repair"] == id && l.get("conflict").is_some()
+            })
+            .filter_map(|l| l["main"].as_str());
+        out.extend(took.take(1).map(|m| (STAGING, m.to_owned())));
+        if let Some((d, m)) = unmerged_ends(e) {
+            out.extend([(STAGING, d), (STAGING, m)]);
+        }
+    }
+}
+
 /// Whether `e` is a `why` `hold` entry (464 T07).
 pub(super) fn is_hold(e: &Value) -> bool {
     e["kind"] == super::INTEGRATE && e["why"] == WHY_HOLD
 }
 
 /// A `why` `hold` entry `e`, where it is open (the module's doc): unanswered, and its held change not on `origin/main`.
-pub(super) fn hold_open(common: &Path, e: &Value, dones: &[&Value]) -> Option<Repair> {
+pub(super) fn hold_open(known: &Ancestry, e: &Value, dones: &[&Value]) -> Option<Repair> {
     let id = e["repair"].as_str().filter(|i| !i.is_empty())?;
     if dones.iter().any(|d| d["repair_of"] == id) {
         return None;
     }
     let changes = super::strings(&e["ejected"]);
-    if changes.iter().any(|c| holds(common, c, ORIGIN_MAIN)) {
+    if changes.iter().any(|c| known.holds(c, ORIGIN_MAIN)) {
         return None;
     }
     let feature = e["feature"].as_str().unwrap_or_default();
@@ -96,7 +172,7 @@ pub(super) fn is_main(e: &Value) -> bool {
 /// A `why` `main` entry `e`, where it is open (the module's doc): its id its task, [`MAIN_KEY`] its feature, and for a conflict the
 /// taking filed, `main` that tip of main.
 pub(super) fn main_open(
-    common: &Path,
+    known: &Ancestry,
     e: &Value,
     lane: &[Value],
     dones: &[&Value],
@@ -112,12 +188,12 @@ pub(super) fn main_open(
         .and_then(|l| l["main"].as_str())
         .unwrap_or_default()
         .to_owned();
-    if took.is_some() && holds(common, &main, STAGING) {
+    if took.is_some() && known.holds(&main, STAGING) {
         return None;
     }
     // 464 T51: develop's snapshot that did not merge clean with main is closed once `staging` holds both ends (the taking merged them)
     let (snapshot, main) = match unmerged_ends(e) {
-        Some((d, m)) if holds(common, &d, STAGING) && holds(common, &m, STAGING) => return None,
+        Some((d, m)) if known.holds(&d, STAGING) && known.holds(&m, STAGING) => return None,
         Some((d, m)) => (d, m),
         None => (String::new(), main),
     };
@@ -173,9 +249,14 @@ pub(super) fn revert_of(r: &Repair, lane: &[Value]) -> String {
         .to_owned()
 }
 
+/// The commit [`waits`] asks of `develop` for `r`, where it asks one.
+pub(super) fn waits_ask(r: &Repair) -> Option<(&'static str, String)> {
+    (r.why == "with").then(|| (DEVELOP, r.revert.clone()))
+}
+
 /// Why the open entry `r` is not ready yet: a `with` entry whose revert is not on `develop` (a revert no line names never is).
-pub(super) fn waits(common: &Path, r: &Repair) -> Option<String> {
-    if r.why != "with" || holds(common, &r.revert, DEVELOP) {
+pub(super) fn waits(known: &Ancestry, r: &Repair) -> Option<String> {
+    if r.why != "with" || known.holds(&r.revert, DEVELOP) {
         return None;
     }
     let named = if r.revert.is_empty() {

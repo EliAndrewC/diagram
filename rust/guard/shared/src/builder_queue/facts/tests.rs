@@ -100,3 +100,51 @@ fn held_by_answers_each_commit_as_is_ancestor_does_and_spec_texts_as_spec_text_d
     assert_eq!(spec_texts(&dirs, "spec.md"), each());
     assert!(spec_texts(&[], "spec.md").is_empty());
 }
+
+/// 472 T13: a ranking's `Reads::spec` answers as `spec_text` does - at `staged` from `staging` and elsewhere the clone's file - and,
+/// once read or preloaded, from its first read: a later move of `staging` is not seen within the ranking.
+#[test]
+fn reads_spec_answers_as_spec_text_and_once_a_ranking() {
+    let tmp = TempDir::new("queue-reads-spec");
+    let clone = tmp.join("clone");
+    std::fs::create_dir_all(&clone).unwrap();
+    git(&clone, &["init", "-q"]);
+    let (a, b) = (clone.join("specs/1-a"), clone.join("specs/2-b"));
+    put(&a.join("tasks.md"), "- [ ] T1 one\n");
+    put(&a.join("plan.md"), "### T1\n");
+    put(&b.join("tasks.md"), "- [ ] T2 two\n");
+    git(&clone, &["add", "-A"]);
+    git(&clone, &["commit", "-q", "-m", "one"]);
+    git(&clone, &["branch", "staging"]);
+    put(&a.join("tasks.md"), "- [ ] T1 one, in the clone\n");
+    // not staged: the clone's own files, preload reading nothing
+    let reads = super::Reads::of(&clone, &clone.join(".git"));
+    reads.preload(&[a.clone(), b.clone()]);
+    assert_eq!(reads.spec(&a, "tasks.md"), spec_text(&a, "tasks.md"));
+    assert_eq!(reads.spec(&a, "tasks.md"), "- [ ] T1 one, in the clone\n");
+    put(
+        &clone.join("dev/switches.json"),
+        "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
+    );
+    let reads = super::Reads::of(&clone, &clone.join(".git"));
+    reads.preload(&[a.clone(), b.clone(), clone.join("specs/3-none")]);
+    reads.preload(&[]);
+    for (d, n) in [
+        (&a, "tasks.md"),
+        (&a, "plan.md"),
+        (&b, "tasks.md"),
+        (&b, "plan.md"),
+    ] {
+        assert_eq!(reads.spec(d, n), spec_text(d, n), "{n}");
+    }
+    assert_eq!(reads.spec(&a, "tasks.md"), "- [ ] T1 one\n");
+    assert_eq!(reads.spec(&clone.join("specs/3-none"), "tasks.md"), "");
+    // read once: staging moved under a ranking still answers its first read; a fresh ranking reads the move
+    put(&a.join("tasks.md"), "- [ ] T1 moved\n");
+    git(&clone, &["add", "-A"]);
+    git(&clone, &["commit", "-q", "-m", "two"]);
+    git(&clone, &["branch", "-f", "staging"]);
+    assert_eq!(reads.spec(&a, "tasks.md"), "- [ ] T1 one\n");
+    let fresh = super::Reads::of(&clone, &clone.join(".git"));
+    assert_eq!(fresh.spec(&a, "tasks.md"), "- [ ] T1 moved\n");
+}

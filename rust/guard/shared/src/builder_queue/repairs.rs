@@ -481,6 +481,15 @@ pub fn open(common: &Path) -> Vec<Repair> {
         .iter()
         .filter(|l| l["event"] == "done" || l["event"] == crate::lane_log::MOOT)
         .collect();
+    // 472 T13: every commit the entries below ask of a branch, answered in one read a branch
+    let mut asks = Vec::new();
+    for e in &entries {
+        staged::asks(e, &lane, &dones, &mut asks);
+        if alone::is(e, &lane) && !dones.iter().any(|d| d["repair_of"] == e["repair"]) {
+            asks.extend(alone::ask(e, &lane));
+        }
+    }
+    let known = staged::Ancestry::of(common, &asks);
     let mut out = Vec::new();
     let mut ticks: std::collections::BTreeMap<String, String> = std::collections::BTreeMap::new();
     for e in entries {
@@ -490,17 +499,17 @@ pub fn open(common: &Path) -> Vec<Repair> {
         }
         // a `why` `main` entry is filed with no eject line and no task (464 T03, `staged.rs`)
         if staged::is_main(&e) {
-            out.extend(staged::main_open(common, &e, &lane, &dones));
+            out.extend(staged::main_open(&known, &e, &lane, &dones));
             continue;
         }
         // a red alone batch's entry is filed with no eject line: nothing is ejected (465 T03, `alone.rs`)
         if alone::is(&e, &lane) {
-            out.extend(alone::open(common, &e, &lane, &dones));
+            out.extend(alone::open(&known, &e, &lane, &dones));
             continue;
         }
         // a `why` `hold` entry is filed with no eject line by design (464 T07, `staged.rs`)
         if staged::is_hold(&e) {
-            out.extend(staged::hold_open(common, &e, &dones));
+            out.extend(staged::hold_open(&known, &e, &dones));
             continue;
         }
         let id = e["repair"].as_str().unwrap_or_default();
@@ -586,7 +595,11 @@ pub fn open(common: &Path) -> Vec<Repair> {
 #[must_use]
 pub fn offer(common: &Path, held: &[Tree]) -> Offer {
     let mut o = Offer::default();
-    for r in open(common) {
+    let open = open(common);
+    // 472 T13: each `with` entry's revert asked of `develop` in one read
+    let asks: Vec<_> = open.iter().filter_map(staged::waits_ask).collect();
+    let known = staged::Ancestry::of(common, &asks);
+    for r in open {
         let holds = |t: &&Tree| t.feature == r.key && t.tasks.iter().any(|x| r.tasks.contains(x));
         let why = if let Some(t) = held.iter().find(holds) {
             Some(format!(
@@ -597,7 +610,7 @@ pub fn offer(common: &Path, held: &[Tree]) -> Offer {
         } else if crate::builder_brief::KINDS.contains(&r.brief_kind()) {
             // a `with` entry waits until its failing change's revert is on `develop` (464 T03); one whose handout would apply nothing
             // is passed over naming make repair-moot (468 T53)
-            staged::waits(common, &r).or_else(|| staged::empty_apply(common, &r))
+            staged::waits(&known, &r).or_else(|| staged::empty_apply(common, &r))
         } else {
             Some(format!(
                 "kind {} is no kind make builder-brief takes: brief its builder by hand",

@@ -27,6 +27,10 @@ pub struct Reads {
     /// `for-each-ref`'s lines under [`DONE_REFS`].
     pub refs: String,
     on_main: std::cell::OnceCell<BTreeSet<String>>,
+    /// Each spec file read ([`Reads::spec`]), by its path in the clone: a ranking asked `tasks.md` and `plan.md` of one feature up
+    /// to five times, each a `git show` at `staged` - 65 of a `make builder-next`'s 118 git starts, for 33 files (472 T13, observed
+    /// 2026-12-02 by a git shim on PATH logging every call).
+    texts: std::cell::RefCell<BTreeMap<std::path::PathBuf, String>>,
 }
 
 impl Reads {
@@ -43,6 +47,47 @@ impl Reads {
             all,
             refs,
             on_main: std::cell::OnceCell::new(),
+            texts: std::cell::RefCell::default(),
+        }
+    }
+
+    /// [`spec_text`] of `name` in the feature directory `dir`, read once a ranking: a later ask is answered from the first.
+    pub fn spec(&self, dir: &Path, name: &str) -> String {
+        let at = dir.join(name);
+        if let Some(t) = self.texts.borrow().get(&at) {
+            return t.clone();
+        }
+        let text = spec_text(dir, name);
+        self.texts.borrow_mut().insert(at, text.clone());
+        text
+    }
+
+    /// Reads `tasks.md` and `plan.md` of each of the feature directories `dirs` (of one clone) not yet read, at `staged` in ONE
+    /// `git cat-file --batch` ([`crate::speckit::tasks::blobs`]), so a later [`Reads::spec`] of them starts no git (472 T13).
+    /// Elsewhere nothing: the clone's own files are read as asked, no git started.
+    pub fn preload(&self, dirs: &[std::path::PathBuf]) {
+        let Some(first) = dirs.first() else {
+            return;
+        };
+        let clone = first.parent().and_then(Path::parent).unwrap_or(first);
+        if !crate::tiers::value(clone, crate::tiers::HAND_IN_BASE).is_ok_and(|v| v == "staged") {
+            return;
+        }
+        let mut asked: Vec<(std::path::PathBuf, String)> = Vec::new();
+        for d in dirs {
+            let feature = d.file_name().unwrap_or_default().to_string_lossy();
+            for name in ["tasks.md", "plan.md"] {
+                let at = d.join(name);
+                if !self.texts.borrow().contains_key(&at) && !asked.iter().any(|(a, _)| *a == at) {
+                    asked.push((at, format!("{feature}/{name}")));
+                }
+            }
+        }
+        let rels: Vec<&str> = asked.iter().map(|(_, r)| r.as_str()).collect();
+        let read = crate::speckit::tasks::blobs(clone, STAGING, "specs", &rels);
+        let mut texts = self.texts.borrow_mut();
+        for (at, rel) in asked {
+            texts.insert(at, read.get(&rel).cloned().flatten().unwrap_or_default());
         }
     }
 
@@ -110,7 +155,7 @@ pub fn facts_in(clone: &Path, dir: &Path, trees: &[Tree], reads: &Reads) -> Fact
     // a ticked box is in `tasks.md` until the tick archives it to `tasks-done.md` (449 T142), where nearly every landed task is
     // at `staged`, `staging`'s copy (464 T154, [`spec_text`])
     // tasks.md read once (472 T08: at `staged` each read is a `git show`, and this one was asked twice)
-    let open_md = spec_text(dir, "tasks.md");
+    let open_md = reads.spec(dir, "tasks.md");
     let tasks = open_md.clone() + "\n" + &crate::speckit::tasks::done_text(dir).unwrap_or_default();
     let ticked = tasks
         .lines()

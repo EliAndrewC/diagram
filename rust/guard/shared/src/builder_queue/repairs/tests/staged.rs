@@ -369,3 +369,44 @@ fn an_unmerged_snapshot_closes_once_staging_holds_both_ends_and_is_read_as_a_con
     put(&common.join("l7r-lane/repairs.jsonl"), &format!("{one}\n"));
     assert!(open(&common)[0].snapshot.is_empty());
 }
+
+/// 472 T13: `Ancestry` answers each commit as `git merge-base --is-ancestor` does - asked in one read a branch, or alone where it was
+/// not gathered: the base held by `staging`, `main` (ahead of it) not, held by its own branch, an empty name and a name git cannot read
+/// held by nothing, a branch git cannot read holding none.
+#[test]
+fn ancestry_answers_each_commit_as_is_ancestor_does_gathered_or_not() {
+    let (_dir, common, base, main) = clone("ancestry");
+    let is = |c: &str, b: &str| {
+        !c.is_empty()
+            && std::process::Command::new("git")
+                .arg("-C")
+                .arg(&common)
+                .args(["merge-base", "--is-ancestor", c, b])
+                .output()
+                .unwrap()
+                .status
+                .success()
+    };
+    let unknown = "0123456789abcdef0123456789abcdef01234567";
+    let branches = [
+        "refs/heads/staging",
+        "refs/heads/trunk",
+        "refs/heads/nothing",
+    ];
+    let commits = [base.as_str(), main.as_str(), unknown, ""];
+    let asks: Vec<(&'static str, String)> = branches
+        .iter()
+        .flat_map(|b| commits.iter().map(|c| (*b, (*c).to_owned())))
+        .collect();
+    let gathered = staged::Ancestry::of(&common, &asks);
+    let alone = staged::Ancestry::of(&common, &[]);
+    for b in branches {
+        for c in commits {
+            assert_eq!(gathered.holds(c, b), is(c, b), "{b} {c}");
+            assert_eq!(alone.holds(c, b), is(c, b), "{b} {c}");
+        }
+    }
+    assert!(
+        gathered.holds(&base, "refs/heads/staging") && !gathered.holds(&main, "refs/heads/staging")
+    );
+}
