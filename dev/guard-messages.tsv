@@ -264,6 +264,7 @@ key	verdict	chars	guard	kind	by	over	head
 70fc99374c7f8a84	BASELINE	317	escalation-hooks	refuse	unreviewed - stood before 451 T170		QUESTION KEPT, NOT NAMED: escalation-check kept these for the GM this turn,
 718f68047261fb80	BASELINE	224	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: the feature's hour is up and its step-back is not open:
 73115bbb9b1eef21	BASELINE	71	finished-run-hooks	refuse	unreviewed - stood before 451 T170		still: A MAKE RUN THIS SESSION STARTED IS STILL - unchanged since
+732b4357b3441732	PASS	446	builder-confine-hooks	refuse	message-check		BLOCKED (builder-confine): read your plan sections with `make plan-section T=TN F=N` (T=D<n>
 732c4566b30bb669	PASS	229	clone-sync-hooks	notice	message-check a45937b4bf96d917b		clone-sync: <path> holds a running gate's lock - clone merge skipped; mirror
 735b54fd713cbd7d	PASS	176	no-poll-hooks	refuse	message-check a4beff929301454d7		BLOCKED: CRON_OK with no reason given. Give one where the token is,
 73e5b27008fce832	BASELINE	202	new-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a new glossary file takes a RESERVED prefix, so parallel queues
@@ -422,6 +423,7 @@ b43cfd9d3a33a25b	PASS	286	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (ga
 b461fcfd5890d041	BASELINE	1042	feature-approval-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this would add a feature with open work the GM has
 b47bf1cdb1126010	FAIL	419	workflow-hooks	refuse	a066d53b0b706fa51		BLOCKED: an ad-hoc agent() call names the model `opus`: agent('is it right',
 b4a6a713c9e2de94	PASS	384	workflow-hooks	refuse	ab3cc94d35d3f3398		BLOCKED: an ad-hoc agent() call names the model `opus`: agent('is it right',
+b4f1d586834379b9	PASS	350	builder-confine-hooks	refuse	message-check		BLOCKED (builder-confine): read your plan sections with `make plan-section T=TN F=N` (T=D<n>
 b56f0b10336b8ef7	BASELINE	100	check-bundle-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: CHECK_NOT_OWED_OK needs a REASON - two words and eight characters -
 b5777f6fd9c08950	BASELINE	494	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this settlement-review would spend its round on work that has not
 b58b92e04f5a7bc6	BASELINE	311	clone-sync-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: '<path>' is a FORBIDDEN clone name (a repository's name, not a
