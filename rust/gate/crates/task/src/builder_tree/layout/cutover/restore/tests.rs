@@ -13,7 +13,7 @@ use l7r_shared::layout::{Layout, Shape, PARKED_PENDING};
 use super::super::super::tests::{files, has};
 use super::super::tests::{layout, read, read_only, state, today};
 use super::super::PAGES_REF;
-use super::{file_back, joined, split, Count};
+use super::{file_back, joined, logged, remove, split, Count};
 use crate::builder_tree::run;
 use crate::builder_tree::tests::{env, words, world};
 use crate::builder_tree::Env;
@@ -126,6 +126,28 @@ fn a_restore_after_a_hand_in_landed_post_cutover_carries_its_refs_and_rows_back(
     assert!(lane_hold::read(&c).is_some());
     assert!(!c.join("l7r-lane.moved-463").exists() && !m.join("l7r-lane").exists());
     // the state by its rules: merged rows split back, a moved-in entry back with the checkout's namesake, a dropped one dropped
+    state_back(&c, &m);
+    // the registry, the marker, the pages ref; the runners
+    assert!(builder_pool::read_all(&m)
+        .iter()
+        .all(builder_pool::Tree::free));
+    assert_eq!(Layout::of(&root).unwrap().shape(), Shape::Clone);
+    assert!(!c.join(PARKED_PENDING).exists());
+    assert!(git_fails(
+        &root,
+        &["rev-parse", "--verify", "-q", PAGES_REF]
+    ));
+    assert_eq!(
+        read(&dir.join("lane-start.txt")).trim(),
+        format!("lane start in {}", clone.canonicalize().unwrap().display())
+    );
+    // and the cutover can run again
+    let again = layout(&clone, &dir, "check", "cutover");
+    assert_eq!(again.code, 0, "{}{}", again.stdout, again.stderr);
+}
+
+/// The state carried back by its rules: the clone's `c` and the checkout's `m` common dirs.
+fn state_back(c: &Path, m: &Path) {
     assert_eq!(read(&m.join("l7r-events/e.jsonl")), "{\"m\":1}\n");
     assert_eq!(
         read(&c.join("l7r-events/e.jsonl")),
@@ -153,23 +175,6 @@ fn a_restore_after_a_hand_in_landed_post_cutover_carries_its_refs_and_rows_back(
         .join("worktrees/coordinator/claims-searched.json")
         .exists());
     assert_eq!(read(&c.join("layout-pause")), "2026-11-26T10:00:00Z\n");
-    // the registry, the marker, the pages ref; the runners
-    assert!(builder_pool::read_all(&m)
-        .iter()
-        .all(builder_pool::Tree::free));
-    assert_eq!(Layout::of(&root).unwrap().shape(), Shape::Clone);
-    assert!(!c.join(PARKED_PENDING).exists());
-    assert!(git_fails(
-        &root,
-        &["rev-parse", "--verify", "-q", PAGES_REF]
-    ));
-    assert_eq!(
-        read(&dir.join("lane-start.txt")).trim(),
-        format!("lane start in {}", clone.canonicalize().unwrap().display())
-    );
-    // and the cutover can run again
-    let again = layout(&clone, &dir, "check", "cutover");
-    assert_eq!(again.code, 0, "{}{}", again.stdout, again.stderr);
 }
 
 fn git_fails(dir: &Path, args: &[&str]) -> bool {
@@ -332,5 +337,56 @@ fn a_merged_file_split_where_the_clone_s_rows_stand_and_left_whole_where_they_ca
     assert_eq!(
         (read(&live), n.replaced, d.exists(), o.exists()),
         ("new\n".to_owned(), 1, false, false)
+    );
+}
+
+#[test]
+fn a_restore_with_nothing_to_free_says_only_what_it_did_and_names_what_it_left() {
+    let (dir, root) = world("restore-bare");
+    let clone = cut(&root, &dir);
+    let (c, m) = (clone.join(".git"), root.join(".git"));
+    // the checkout's merged file rewritten so the clone's rows cannot be told in it; a ref the checkout never had
+    std::fs::write(m.join("l7r-events/e.jsonl"), "{\"z\":1}\n").unwrap();
+    let tip = git(&clone, &["rev-parse", "HEAD"]);
+    git(
+        &clone,
+        &["update-ref", "refs/l7r/done/9002-T01", tip.trim()],
+    );
+    // no pages clone, no tool's tree reserved, no parked-pending marker
+    std::fs::remove_dir_all(root.join(".clones/sess-pages")).unwrap();
+    let mut trees = builder_pool::read_all(&m);
+    for t in &mut trees {
+        t.tasks.clear();
+    }
+    builder_pool::write(&m, &trees).unwrap();
+    std::fs::remove_file(c.join(PARKED_PENDING)).unwrap();
+    let r = restore(&clone, &env(&dir));
+    assert_eq!(r.code, 0, "{}{}", r.stdout, r.stderr);
+    has(
+        &r.stdout,
+        &[
+            "left whole in the checkout: the clone's rows cannot be told apart in it",
+            "left in the clone, dropped from the checkout since: refs/l7r/done/9002-T01",
+        ],
+    );
+    let said = [
+        "freed the",
+        "removed the parked-pending marker",
+        "deleted refs/parked",
+    ];
+    assert!(said.iter().all(|s| !r.stdout.contains(s)), "{}", r.stdout);
+}
+
+#[test]
+fn a_path_remove_cannot_take_and_a_log_line_not_written_are_said() {
+    let t = l7r_shared::tempdir::TempDir::new("restore-remove");
+    let err = remove(t.path()).unwrap_err();
+    assert!(err.starts_with(&t.path().display().to_string()), "{err}");
+    assert_eq!(remove(&t.path().join("none")), Ok(()));
+    let mut out = String::new();
+    logged(&mut out, t.path(), Err("disk full".to_owned()));
+    assert_eq!(
+        out,
+        "layout-restore: the `layout` line could NOT be written: disk full\n"
     );
 }

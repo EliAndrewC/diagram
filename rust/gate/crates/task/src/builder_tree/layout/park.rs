@@ -146,7 +146,7 @@ fn tips(w: &World, park: &Park, own: Option<&str>, olds: &[Old]) -> Vec<(String,
         ],
     )
     .unwrap_or_default();
-    let mut named: Vec<(String, String)> = refs
+    let mut pairs: Vec<(String, String)> = refs
         .lines()
         .filter_map(|l| {
             let f: Vec<&str> = l.splitn(4, '|').collect();
@@ -159,13 +159,13 @@ fn tips(w: &World, park: &Park, own: Option<&str>, olds: &[Old]) -> Vec<(String,
             }
         })
         .collect();
-    named.extend(own.map(|h| (h.to_owned(), format!("HEAD of {}", park.clone.display()))));
-    named.extend(
+    pairs.extend(own.map(|h| (h.to_owned(), format!("HEAD of {}", park.clone.display()))));
+    pairs.extend(
         olds.iter()
             .map(|o| (o.head.clone(), format!("HEAD of {}", o.tree.display()))),
     );
     let mut out: Vec<(String, Vec<String>)> = Vec::new();
-    for (sha, name) in named.into_iter().filter(|(s, _)| !s.is_empty()) {
+    for (sha, name) in pairs.into_iter().filter(|(s, _)| !s.is_empty()) {
         match out.iter_mut().find(|(s, _)| *s == sha) {
             Some((_, names)) => names.push(name),
             None => out.push((sha, vec![name])),
@@ -262,6 +262,33 @@ pub(crate) fn grounds(w: &World) -> Vec<Ground> {
         )
     });
     let (own, olds) = listed(w, &park.git_dir());
+    out.extend(clean_grounds(&park, &olds));
+    let tips = tips(w, &park, own.as_deref(), &olds);
+    let lost = unreached(w, &tips);
+    out.push(if lost.is_empty() {
+        Ground::ok(format!(
+            "every commit of the clone and its old trees is reachable from a ref of {} ({} tips)",
+            w.checkout.display(),
+            tips.len()
+        ))
+    } else {
+        let each: Vec<String> = lost.iter().map(|(s, n)| format!("{} ({})", short(s), n.join(", "))).collect();
+        Ground::not(
+            format!(
+                "{} of the clone {} reachable from no ref of {} or its origin: {}",
+                plural(lost.len(), "commit tip", "commit tips"),
+                if lost.len() == 1 { "is" } else { "are" },
+                w.checkout.display(),
+                each.join("; ")
+            ),
+            "push or carry it to a ref of the main checkout first - the park keeps the clone's work nowhere else".to_owned(),
+        )
+    });
+    out
+}
+
+/// The trees the park removes: the clone's and each old one's, each on disk and clean - one ground where all are, else one each.
+fn clean_grounds(park: &Park, olds: &[Old]) -> Vec<Ground> {
     let mut unclean = Vec::new();
     for at in std::iter::once(&park.clone).chain(olds.iter().map(|o| &o.tree)) {
         if !at.exists() {
@@ -291,34 +318,12 @@ pub(crate) fn grounds(w: &World) -> Vec<Ground> {
         }
     }
     if unclean.is_empty() {
-        out.push(Ground::ok(format!(
+        unclean.push(Ground::ok(format!(
             "the clone's tree and its {} are clean",
             plural(olds.len(), "old tree", "old trees")
         )));
     }
-    out.extend(unclean);
-    let tips = tips(w, &park, own.as_deref(), &olds);
-    let lost = unreached(w, &tips);
-    out.push(if lost.is_empty() {
-        Ground::ok(format!(
-            "every commit of the clone and its old trees is reachable from a ref of {} ({} tips)",
-            w.checkout.display(),
-            tips.len()
-        ))
-    } else {
-        let each: Vec<String> = lost.iter().map(|(s, n)| format!("{} ({})", short(s), n.join(", "))).collect();
-        Ground::not(
-            format!(
-                "{} of the clone {} reachable from no ref of {} or its origin: {}",
-                plural(lost.len(), "commit tip", "commit tips"),
-                if lost.len() == 1 { "is" } else { "are" },
-                w.checkout.display(),
-                each.join("; ")
-            ),
-            "push or carry it to a ref of the main checkout first - the park keeps the clone's work nowhere else".to_owned(),
-        )
-    });
-    out
+    unclean
 }
 
 /// EVERY ACTION the park would take, in order (the module's doc).
@@ -462,18 +467,15 @@ pub(crate) fn r#move(p: &Pool, env: &Env) -> Reply {
         .into_iter()
         .filter_map(|g| g.fix.map(|f| (g.said, f)))
         .collect();
-    let clone = match (not.is_empty(), clone_of(&w)) {
-        (true, Ok((c, _))) => c,
-        _ => {
-            let mut said = format!(
-                "layout-move: refused - nothing written: step park (463 step 12) waits on {} (make layout-check STEP=park lists them all):\n",
-                plural(not.len(), "precondition", "preconditions")
-            );
-            for (g, fix) in &not {
-                let _ = writeln!(said, "  - {g} - {fix}");
-            }
-            return refused(said);
+    let (true, Ok((clone, _))) = (not.is_empty(), clone_of(&w)) else {
+        let mut said = format!(
+            "layout-move: refused - nothing written: step park (463 step 12) waits on {} (make layout-check STEP=park lists them all):\n",
+            plural(not.len(), "precondition", "preconditions")
+        );
+        for (g, fix) in &not {
+            let _ = writeln!(said, "  - {g} - {fix}");
         }
+        return refused(said);
     };
     let park = Park::of(&w, clone);
     let (_, olds) = listed(&w, &park.git_dir());

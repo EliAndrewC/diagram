@@ -46,9 +46,6 @@ pub(in crate::land) fn driver(args: &[String]) -> Reply {
         .and_then(|m| keep_both(&m, Kind::Tasks))
         .and_then(|m| {
             // a withdrawn box stays withdrawn (468 T72): the other side's open copy goes
-            let side = |f: &String| {
-                std::fs::read_to_string(f).map_err(|e| format!("cannot read {f}: {e}"))
-            };
             Ok(taken::withdrawn_once(&side(ours)?, &side(theirs)?, &m))
         });
     match merged {
@@ -61,6 +58,12 @@ pub(in crate::land) fn driver(args: &[String]) -> Reply {
             1,
         ),
     }
+}
+
+/// A side read for the withdrawn-box rule - read already by `git merge-file`, so its error is a race no test makes, said on the
+/// line that reads it.
+fn side(f: &str) -> Result<String, String> {
+    std::fs::read_to_string(f).map_err(|e| format!("cannot read {f}: {e}"))
 }
 
 #[cfg(test)]

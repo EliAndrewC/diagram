@@ -120,8 +120,13 @@ fn an_open_task_s_stub_a_side_s_own_stub_a_filled_section_and_uncommitted_work_a
 fn no_merge_another_merge_and_a_failed_commit_drop_nothing() {
     let (_dir, root) = repo("t74-none");
     let before = head(&root);
-    // nothing merged: HEAD has no second parent
+    // nothing merged: HEAD has no second parent - asked through the land command's own door too
     assert_eq!(cli(&root, &before).stdout, "");
+    let door = crate::land::cli(&["--pull-stubs".to_owned(), before.clone()], &root);
+    assert_eq!(
+        (door.code, door.stdout.as_str(), door.stderr.as_str()),
+        (0, "", "")
+    );
     // a merge whose first parent is not the clone's HEAD before the pull: an older merge, not this pull's
     let open_tasks = format!("{BASE_TASKS}{OPEN}");
     let with_stub = format!("{BASE_PLAN}{}", stub("T67"));

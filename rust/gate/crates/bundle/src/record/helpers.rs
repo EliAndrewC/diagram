@@ -239,9 +239,30 @@ pub fn quote_verbatim(args: &[String], cwd: &Path) -> Reply {
         said.push('\n');
         entries.extend(mine);
     }
-    let json_arg = parsed.text("--json", "");
+    let refused: Map<String, Value> = source
+        .refused()
+        .into_iter()
+        .map(|(h, w)| (h, json!(w)))
+        .collect();
+    let report = json!({"page": name, "footnotes": entries, "refused": refused});
+    let out = match write_report(parsed.text("--json", ""), root_arg, &name, cwd, &report) {
+        Ok(o) => o,
+        Err(e) => return reply(said, format!("OSError: {e}\n"), 1),
+    };
+    let _ = writeln!(said, "  report for quote-check: {}", out.display());
+    reply(said, String::new(), 0)
+}
+
+/// Where `quote_verbatim`'s JSON goes - `--json`, else the common git dir's `quote-verbatim/<page>.json` - written there.
+fn write_report(
+    json_arg: &str,
+    root_arg: &str,
+    name: &str,
+    cwd: &Path,
+    report: &Value,
+) -> std::io::Result<PathBuf> {
     let out = if json_arg.is_empty() {
-        let safe = UNSAFE.replace_all(&name, "-");
+        let safe = UNSAFE.replace_all(name, "-");
         // the COMMON git dir: in a linked worktree `<root>/.git` is a file, and the directory under it could not be made (451 T442)
         l7r_shared::guards::event_log_hooks::common_git_dir(&py_path(root_arg))
             .join("quote-verbatim")
@@ -249,20 +270,10 @@ pub fn quote_verbatim(args: &[String], cwd: &Path) -> Reply {
     } else {
         py_path(json_arg)
     };
-    let refused: Map<String, Value> = source
-        .refused()
-        .into_iter()
-        .map(|(h, w)| (h, json!(w)))
-        .collect();
-    let report = json!({"page": name, "footnotes": entries, "refused": refused});
     let at = cwd.join(&out);
-    let written = std::fs::create_dir_all(at.parent().unwrap_or(cwd))
-        .and_then(|()| std::fs::write(&at, dumps(&report, Some(1), false) + "\n"));
-    if let Err(e) = written {
-        return reply(said, format!("OSError: {e}\n"), 1);
-    }
-    let _ = writeln!(said, "  report for quote-check: {}", out.display());
-    reply(said, String::new(), 0)
+    std::fs::create_dir_all(at.parent().unwrap_or(cwd))
+        .and_then(|()| std::fs::write(&at, dumps(report, Some(1), false) + "\n"))?;
+    Ok(out)
 }
 
 /// Where a run's pages come from: the host's page cache over the network, or saved pages by URL hash.

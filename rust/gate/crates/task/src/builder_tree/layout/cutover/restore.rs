@@ -263,19 +263,19 @@ struct Count {
     left: Vec<PathBuf>,
 }
 
-/// One file put back at `t` in the clone from its old copy `o` and the checkout's `d` by `rule`; the checkout's file cut back or
+/// One file put back at `to` in the clone from its old copy `o` and the checkout's `d` by `rule`; the checkout's file cut back or
 /// removed, the old copy removed.
-fn file_back(o: &Path, d: &Path, t: &Path, rule: Rule, n: &mut Count) -> Result<(), String> {
+fn file_back(o: &Path, d: &Path, to: &Path, rule: Rule, count: &mut Count) -> Result<(), String> {
     let link = |p: &Path| std::fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_symlink());
     let mine = std::fs::symlink_metadata(o).is_ok();
     let theirs = std::fs::symlink_metadata(d).is_ok();
-    std::fs::create_dir_all(t.parent().unwrap_or(t)).map_err(io(t))?;
+    std::fs::create_dir_all(to.parent().unwrap_or(to)).map_err(io(to))?;
     if link(d) {
         // a link: the checkout's as it stands
         let target = std::fs::read_link(d).map_err(io(d))?;
-        let _ = std::fs::remove_file(t);
-        std::os::unix::fs::symlink(&target, t).map_err(io(t))?;
-        n.files += 1;
+        let _ = std::fs::remove_file(to);
+        std::os::unix::fs::symlink(&target, to).map_err(io(to))?;
+        count.files += 1;
     } else {
         let old = if mine && !link(o) {
             std::fs::read(o).map_err(io(o))?
@@ -288,37 +288,38 @@ fn file_back(o: &Path, d: &Path, t: &Path, rule: Rule, n: &mut Count) -> Result<
             None
         };
         let (body, cut) = match (rule, now) {
-            (Rule::Merge, Some(now)) => match split(&now, &old) {
-                Some(k) => (
-                    joined(old.clone(), &now[k + old.len()..]),
-                    Some(now[..k].to_vec()),
-                ),
-                None => {
-                    n.left.push(d.to_path_buf());
+            (Rule::Merge, Some(now)) => {
+                if let Some(k) = split(&now, &old) {
+                    (
+                        joined(old.clone(), &now[k + old.len()..]),
+                        Some(now[..k].to_vec()),
+                    )
+                } else {
+                    count.left.push(d.to_path_buf());
                     (old.clone(), None)
                 }
-            },
+            }
             (Rule::Merge, None) => (old.clone(), None),
             (_, Some(now)) => {
                 if !now.starts_with(&old) {
-                    n.replaced += 1;
+                    count.replaced += 1;
                 }
                 (now, None)
             }
             (_, None) => {
-                n.dropped += 1;
+                count.dropped += 1;
                 remove(o)?;
                 return Ok(());
             }
         };
-        let body = match std::fs::read(t) {
+        let body = match std::fs::read(to) {
             Ok(own) => joined(body, &own),
             Err(_) => body,
         };
-        std::fs::write(t, &body).map_err(io(t))?;
-        checked(t, &std::fs::read(t).map_err(io(t))?, &body)?;
-        n.files += 1;
-        n.rows += summed(&body).0.saturating_sub(summed(&old).0);
+        std::fs::write(to, &body).map_err(io(to))?;
+        checked(to, &std::fs::read(to).map_err(io(to))?, &body)?;
+        count.files += 1;
+        count.rows += summed(&body).0.saturating_sub(summed(&old).0);
         match (rule, cut) {
             (Rule::Merge, Some(own)) if own.is_empty() => remove(d)?,
             (Rule::Merge, Some(own)) => std::fs::write(d, own).map_err(io(d))?,
@@ -373,16 +374,14 @@ fn back(old: &Path, live: &Path, moved: &Path, rule: Rule) -> Result<String, Str
             kept = format!(", the checkout's namesake {} renamed back", pre.display());
         }
     }
-    let left: String = n
-        .left
-        .iter()
-        .map(|p| {
-            format!(
-                "; {} left whole in the checkout: the clone's rows cannot be told apart in it",
-                p.display()
-            )
-        })
-        .collect();
+    let left = n.left.iter().fold(String::new(), |mut s, p| {
+        let _ = write!(
+            s,
+            "; {} left whole in the checkout: the clone's rows cannot be told apart in it",
+            p.display()
+        );
+        s
+    });
     Ok(format!(
         "{} carried back from {}: {} file{}, {} row{} appended since, {} replaced by the checkout's newer copy, {} dropped as the new layout dropped them; each checked by rows and SHA-256{kept}{left}",
         live.display(),
@@ -396,11 +395,10 @@ fn back(old: &Path, live: &Path, moved: &Path, rule: Rule) -> Result<String, Str
     ))
 }
 
-/// The steps of the restore after its grounds stand (the module's doc); each done step's line pushed onto `done`.
-fn steps(
+/// The refs the checkout moved since the cutover fetched back into the clone, fast-forward only, each read back.
+fn carry_refs(
     w: &World,
     b: &Back,
-    env: &Env,
     refs: &[(String, String, Option<String>)],
     done: &mut Vec<String>,
 ) -> Result<(), String> {
@@ -424,6 +422,54 @@ fn steps(
             refs.iter().map(|(r, s, _)| format!("{r} {}", short(s))).collect::<Vec<_>>().join(", ")
         ));
     }
+    Ok(())
+}
+
+/// The runners restarted in the old trees by the gate binary's `lane start`.
+fn restart(b: &Back, env: &Env, done: &mut Vec<String>) -> Result<(), String> {
+    let Some(bin) = env.land.first() else {
+        done.push(format!(
+            "the runners NOT restarted: the gate binary is not known - make lane-start in {}",
+            b.clone.display()
+        ));
+        return Ok(());
+    };
+    let out = crate::unstarted(
+        std::process::Command::new(bin)
+            .args(["lane", "start"])
+            .current_dir(&b.clone)
+            .output(),
+        "lane start: did not start: ",
+    )?;
+    let said = format!(
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    if !out.status.success() {
+        return Err(format!(
+            "lane start in {} failed: {} - make lane-start there",
+            b.clone.display(),
+            said.trim()
+        ));
+    }
+    done.push(format!(
+        "restarted the runners in the old trees (lane start in {}): {}",
+        b.clone.display(),
+        said.trim()
+    ));
+    Ok(())
+}
+
+/// The steps of the restore after its grounds stand (the module's doc); each done step's line pushed onto `done`.
+fn steps(
+    w: &World,
+    b: &Back,
+    env: &Env,
+    refs: &[(String, String, Option<String>)],
+    done: &mut Vec<String>,
+) -> Result<(), String> {
+    carry_refs(w, b, refs, done)?;
     let theirs: Vec<String> = refs_of(&w.checkout).into_iter().map(|(r, _)| r).collect();
     let gone: Vec<String> = refs_of(&b.clone)
         .into_iter()
@@ -481,38 +527,26 @@ fn steps(
             marker.display()
         ));
     }
-    let Some(bin) = env.land.first() else {
-        done.push(format!(
-            "the runners NOT restarted: the gate binary is not known - make lane-start in {}",
-            b.clone.display()
-        ));
-        return Ok(());
-    };
-    let out = crate::unstarted(
-        std::process::Command::new(bin)
-            .args(["lane", "start"])
-            .current_dir(&b.clone)
-            .output(),
-        "lane start: did not start: ",
-    )?;
-    let said = format!(
-        "{}{}",
-        String::from_utf8_lossy(&out.stdout),
-        String::from_utf8_lossy(&out.stderr)
-    );
-    if !out.status.success() {
-        return Err(format!(
-            "lane start in {} failed: {} - make lane-start there",
-            b.clone.display(),
-            said.trim()
-        ));
+    restart(b, env, done)
+}
+
+/// The restore's `layout` line on the lane's log in `lane`, written or not, said in `out`.
+fn logged(out: &mut String, lane: &Path, written: Result<(), String>) {
+    match written {
+        Ok(()) => {
+            let _ = writeln!(
+                out,
+                "layout-restore: a `layout` line written on the lane's log, {}",
+                lane_log::write::path(lane).display()
+            );
+        }
+        Err(e) => {
+            let _ = writeln!(
+                out,
+                "layout-restore: the `layout` line could NOT be written: {e}"
+            );
+        }
     }
-    done.push(format!(
-        "restarted the runners in the old trees (lane start in {}): {}",
-        b.clone.display(),
-        said.trim()
-    ));
-    Ok(())
 }
 
 /// `layout restore cutover` (the module's doc).
@@ -551,22 +585,12 @@ pub(crate) fn restore(p: &Pool, env: &Env) -> Reply {
         let _ = writeln!(out, "layout-restore: {d}");
     }
     let lane = b.lane();
-    let line = json!({"verb": "restore", "step": "cutover", "checkout": w.checkout, "clone": b.clone, "done": done, "failed": failed});
-    match lane_log::write::append(&lane, &env.now, "layout", &line) {
-        Ok(()) => {
-            let _ = writeln!(
-                out,
-                "layout-restore: a `layout` line written on the lane's log, {}",
-                lane_log::write::path(&lane).display()
-            );
-        }
-        Err(e) => {
-            let _ = writeln!(
-                out,
-                "layout-restore: the `layout` line could NOT be written: {e}"
-            );
-        }
-    }
+    let entry = json!({"verb": "restore", "step": "cutover", "checkout": w.checkout, "clone": b.clone, "done": done, "failed": failed});
+    logged(
+        &mut out,
+        &lane,
+        lane_log::write::append(&lane, &env.now, "layout", &entry),
+    );
     match failed {
         Some(f) => reply(
             out,
