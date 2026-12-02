@@ -205,3 +205,12 @@
 - [x] T71 [blocking] finish the open units r136 left (lane-88 superseded mid-work, 2026-12-02; carried as 4aa75f4ea8): task builder_queue.rs coverage (not started), the measure sampler coverage at report.rs:388, beside.rs:142 and tests.rs:272 (mended, unconfirmed), and a lint and coverage re-run of land, lane, task, arbiter, core, rust/guard and rust/guard/shared, guard plan.rs's coverage among them
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-662): develop cb8262df76 fast-forwarded onto main, its checks green
+- [x] T72 [bugfix] the pulls-of-main tasks driver (rust/gate/crates/land/src/land/carry/pull_tasks.rs, keep_both) keeps an open box and its withdrawal both where each side added one in one hunk - 468 T70 fixed taken::again, which the carry and hand-in run, not the driver; found 2026-12-02 reading T70's paths, no instance seen
+      research: rendering
+      verify: DONE. landed on main by the correctness tier's direct route (check-672): develop 1fa8ce6501 fast-forwarded onto main, its checks green
+- [x] T74 [bugfix] a pull of main keeps a withdrawn task's unfilled plan stub the other side added: plan.md has no merge driver (.gitattributes names none), so T72's withdrawn_once (rust/gate/crates/land/src/land/carry/taken.rs) settles the box in tasks.md but not the stub taken::unstubbed drops on a carry and a hand-in (468 T70; T67's 29-line stub was put back by hand there); found 2026-12-02 building T72, no instance seen on a pull
+      research: rendering
+      verify: DONE. landed on main by the correctness tier's direct route (check-672): develop 1fa8ce6501 fast-forwarded onto main, its checks green
+- [x] T75 [blocking] 468 T74's new test trips the pipe-race check and holds the correctness tier red (check-670, 2026-12-02): tests/hooks/test-sync-with-main.sh:992 pipes 'git -C "$D/github.git" show main:specs/468-x/plan.md | grep -q T68', which under pipefail reads a present line absent when the writer dies of SIGPIPE (451 T253) - grep a here-string instead (in a suite: seen VAR -q <pattern>); the tier's bisection blames 475 T02 (7207d05bfe) and cannot eject it, so develop stays at afb96f990e until this lands (the round arbiter, ask:tier-475-T02-stuck: a red other than the two r141 fixes takes its own repair)
+      research: rendering
+      verify: DONE. landed on main by the correctness tier's direct route (check-672): develop 1fa8ce6501 fast-forwarded onto main, its checks green

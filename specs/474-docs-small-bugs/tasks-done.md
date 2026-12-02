@@ -71,6 +71,9 @@
 - [x] T28 [blocking] docs/building-programs.md is STALE against its generator on staging (make building-programs; the l7r-gate.sh.1 suite's 'mode-a building-programs --check: the real page' fails, check-589 2026-12-02): 474 T08 (a6ca271ad3) edited the generated page's GM-tag pointers by hand, so the tier ejected the innocent 473 T08 carry (8f6b57b35b, as repair r121 with no task); move T08's pointer edits into the generator's source (l7r/diagram/buildings/types.json or the generator's text) so make building-programs reproduces the page, then the check passes
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-592): develop 1b8b2a029b fast-forwarded onto main, its checks green
+- [x] T30 the measurements saved before T15's push check with no decision entry: 84 of the 110 under dev/measurements/ at develop 19a3a873e4 are named by no entry of docs/process-decisions.md or dev/audits/ (counted 2026-12-01 by T15's naming rule over the tree; list in T15's report) - write each its entry (adopted, declined or left for more data) or name it in an existing one; the push refuses only new ones, so these sit until written
+      research: rendering
+      verify: DONE. landed on main by the correctness tier's direct route (check-672): develop 1fa8ce6501 fast-forwarded onto main, its checks green
 - [x] T33 [bugfix] a guard message whose text names live repository state gets a different review key in every tree, so it is 'NEW OR CHANGED, NOT REVIEWED' at every batch gate and no review can settle it: no-branch-hooks d2d76b9037ed3ce5 (474 T10 made it list the repository's branches) and new-file-hooks 8ec2a05412ee3d7e were named unreviewed by lane-78, lane-79 and lane-80's gates, while the coordinator clone's own render reports all 435 of its wordings reviewed and holds neither key (2026-12-02) - the rendered form for the key masks the live part (branch names, counts, paths) as the suites already mask tmp paths, then the two are reviewed once
       research: rendering
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
@@ -86,3 +89,9 @@
 - [x] T38 [bugfix] .claude/agents/round-arbiter.md:93-95 quotes the GM's 2026-10-12 'room before packing' words with no pointer to a record, and no request.md or gm-rulings.md holds them (seen by 474 T26, b5b5e58b10, which pointed the other three docs at Amendment 8): add the same Amendment 8 pointer there
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-665): develop b5666081a8 fast-forwarded onto main, its checks green
+- [x] T41 [bugfix] page 0001's drawing sentence 'A provincial city draws about 600 households and no farmers' cites l7r-budgets-4 for 'roughly 40% laborer, 25% merchant, 20% servant, 10% samurai and 5% burakumin', but the note quotes only budgets.md's Total row (quote-check PARTIAL, 2026-12-02): quote budgets.md's caste rows, joined with '; ', each ending in the percentage column the sentence uses
+      research: rendering
+      verify: DONE. landed on main by the correctness tier's direct route (check-672): develop 1fa8ce6501 fast-forwarded onto main, its checks green
+- [x] T42 [bugfix] make quote-verbatim marks every l7r-* footnote NOT-READABLE ('the link is this project's own page') though the GM's campaign notes are canon and never NOT-READABLE (quote-check 2026-12-02 on 0001's l7r-budgets-4 and l7r-median-domain, the same misfire as 449 T187): exempt l7r-* registry keys and check them against the registry entry's GitHub section of the GM's notes
+      research: rendering
+      verify: DONE. landed on main by the correctness tier's direct route (check-672): develop 1fa8ce6501 fast-forwarded onto main, its checks green
