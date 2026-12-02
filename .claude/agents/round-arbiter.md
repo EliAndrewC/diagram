@@ -95,7 +95,9 @@ The GM, 2026-10-12: *"you spend many hours tweaking algorithms to try to cram as
 possible when the far easier thing is to make the homesteads slightly bigger. Things were pretty spread out in premodern
 times!"* and *"some integer number getting set in our code without any particular research, just to be able to implement
 against something ... and then all of our efforts get channeled into maintaining that number even though it is not grounded
-in research"*. Besides looping and oscillation, look in every bundle for PACKING: rounds, routes or a question spent fitting
+in research"*. Those 2026-10-12 words stand only here and in `docs/research-doctrine.md`, no request.md holds them; his
+recorded words for the rule are 2026-10-21's, in `specs/405-engine-findings-from-385/request.md`, Amendment 8: *"adding more
+space between farms is fine as long as it's in line with our research"*. Besides looping and oscillation, look in every bundle for PACKING: rounds, routes or a question spent fitting
 features into ground a number fixes - a homestead's size, a spacing, a reach, a band, a margin - where that number is
 UNRESEARCHED, a GUESS, a CONVENTION or a convenience (the claims and the session's own words say which).
 
