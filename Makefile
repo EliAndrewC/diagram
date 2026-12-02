@@ -780,6 +780,10 @@ builder-tree-drop: export REASON := $(REASON)
 builder-tree-drop:  ## [project] the ONE way a pool tree and its build cache are removed, the reason on the pool's log (feature 451 T285); the lane's tree too, refused while the lane's runner lives (make lane-stop first) or a batch of its log is open (make lane-start runs it to its landing or its stop) (461 T49)   TREE=<path> REASON="<two words or more>"
 	@if [ -z "$(TREE)" ]; then printf 'make builder-tree-drop: TREE=<path> and REASON="<why>" are required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" builder-tree drop "$(TREE)"
+layout-move:  ## [project] THE MIGRATION'S MOVE (feature 463 T116, plan D6): refused, nothing written, while any precondition make layout-check lists does not stand; STEP=trees (step 7) makes the trees .worktrees/{coordinator,b1..b6,check,land,review,pages} off the main checkout, detached at its origin/main, a tree made already left, each named FREE in the checkout's registry (no reserved holder: the cutover's, 463 T118), and writes a layout line on the lane's log   [STEP=trees]
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" builder-tree layout move "$(STEP)"
+layout-restore:  ## [project] THE MOVE UNDONE (feature 463 T116, plan D6; step 7's rollback): STEP=trees removes the new trees, their build caches and their registry entries - refused, nothing removed, while a tree holds any path, an entry is held or the cutover's coordinator entry stands - and writes a layout line on the lane's log   [STEP=trees]
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" builder-tree layout restore "$(STEP)"
 
 # THE MEMORY AND LOAD SAMPLER (feature 451 T274): the builder count is certified against the container's 10 GiB limit from samples,
 # and on 2026-11-26 those were a shell loop the session started by hand, so the three- and four-at-once batches ran unsampled. One

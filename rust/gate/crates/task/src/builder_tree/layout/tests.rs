@@ -13,7 +13,7 @@ use crate::builder_tree::run;
 use crate::builder_tree::tests::{env, words, world};
 
 /// Every file and directory under `dir`, as relative paths, sorted: what "nothing written" is measured against.
-fn files(dir: &Path) -> Vec<PathBuf> {
+pub(super) fn files(dir: &Path) -> Vec<PathBuf> {
     let mut out = Vec::new();
     let mut stack = vec![dir.to_path_buf()];
     while let Some(d) = stack.pop() {
@@ -30,7 +30,7 @@ fn files(dir: &Path) -> Vec<PathBuf> {
 }
 
 /// `root`'s `main` made ready for step 7 and pushed: S1's `.gitignore` line, H3 ticked, the record's line for every tree.
-fn ready(root: &Path) {
+pub(super) fn ready(root: &Path) {
     put(root, ".gitignore", ".clones/\n.worktrees/\n");
     put(
         root,
@@ -46,7 +46,7 @@ fn ready(root: &Path) {
 }
 
 /// Each of `wants` is in `out`, the first missing one and `out` said where not.
-fn has(out: &str, wants: &[&str]) {
+pub(super) fn has(out: &str, wants: &[&str]) {
     for w in wants {
         assert!(out.contains(w), "{w}\n{out}");
     }
@@ -199,7 +199,7 @@ fn a_step_not_built_yet_and_a_bad_word_are_refused() {
     let odd = check(&root, &dir, "sideways");
     assert_eq!(odd.code, 2);
     has(&odd.stderr, &["STEP is trees, cutover or park"]);
-    let verb = run(&words(&["layout", "move", "trees"]), &root, &env(&dir));
+    let verb = run(&words(&["layout", "sideways", "trees"]), &root, &env(&dir));
     assert_eq!(verb.code, 2);
     has(&verb.stderr, &["usage: l7r-gate builder-tree layout check"]);
 }

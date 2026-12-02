@@ -46,7 +46,7 @@ pub(crate) const ROLES: &[&str] = &[
 const MAIN: &str = "origin/main";
 /// Unit H3's task, the sweep keeping the trees the checkout's registry names.
 const H3: &str = "T013";
-const USAGE: &str = "builder-tree: usage: l7r-gate builder-tree layout check [trees|cutover|park] (make layout-check [STEP=<step>]) - STEP is trees, cutover or park (463 D6)\n";
+const USAGE: &str = "builder-tree: usage: l7r-gate builder-tree layout check|move|restore [trees|cutover|park] (make layout-check, layout-move, layout-restore [STEP=<step>]) - STEP is trees, cutover or park (463 D6)\n";
 
 /// The migration's steps this command knows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -510,14 +510,18 @@ pub(crate) fn check(p: &Pool, word: &str, env: &Env) -> Reply {
     reply(out, err, i32::from(not != 0))
 }
 
-/// `layout <verb> ...` (the module's doc): `check` alone today; T116 adds `move` and `restore`.
+/// `layout <verb> ...` (the module's doc): `check`, and the move and its restore (463 T116, `trees.rs`).
 pub(crate) fn run(p: &Pool, args: &[String], env: &Env) -> Reply {
     let arg = |i: usize| args.get(i).map_or("", String::as_str);
     match arg(0) {
         "check" => check(p, arg(1), env),
+        "move" => trees::r#move(p, arg(1), env),
+        "restore" => trees::restore(p, arg(1), env),
         _ => refused(USAGE.to_owned()),
     }
 }
+
+mod trees;
 
 #[cfg(test)]
 mod tests;
