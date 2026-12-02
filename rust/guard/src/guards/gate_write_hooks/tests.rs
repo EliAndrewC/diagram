@@ -676,6 +676,57 @@ fn the_inert_method_blanks_only_what_it_can_read() {
     }
 }
 
+/// 467 T25, RED FIRST: a variable the same command assigned a literal earlier (`S=/tmp/x; cat > $S/f <<'EOF'`) is read as that
+/// literal before `inert` judges the heredoc's reader - 451 T531 held each such `cat` as a commit (18 of the 149 still held). A variable
+/// the shell may not hold at its use (assigned twice, in a subshell, a pipeline or after `&&`, not a literal, used before it is set,
+/// or a name a program reads, as `PATH`) is not read, and the command stays held.
+#[test]
+fn a_variable_assigned_a_literal_earlier_is_read_as_that_literal() {
+    let read = super::inert::text_read;
+    for cmd in [
+        "S=/tmp/x; cat > $S/f.md <<'EOF'\ngit commit\nEOF",
+        "S=/tmp/x && cat >> ${S}/f.md <<'EOF'\ngit commit\nEOF\nmake decide F=1",
+        "J=/tmp/j; B=$J/briefs; cat > $B/n.md <<'EOF'\ngit add\nEOF",
+        "d=\"/tmp/d\"\ncat > $d/n.txt <<'EOF'\ngit add\nEOF",
+        "R=/tmp/l7r-check/x/REPLY.md; cat > $R <<'EOF'\ngit add\nEOF\nmake claims-checked BUNDLE=/tmp/l7r-check/x 2>&1 | tail -1",
+        // the two of the 18 this frees, `cut` and `rm` quiet beside it (each runs no file it is handed)
+        "S=/tmp/s; cat > $S/d.sh <<'EOF'\ngit add\nEOF\ntail -1 $S/st.log | cut -c1-120",
+        "S=/tmp/s; rm -rf $S/x; cat > $S/f.txt <<'EOF'\ngit add\nEOF\ncat $S/f.txt | wc -l",
+    ] {
+        assert_ne!(read(cmd), cmd, "{cmd}");
+    }
+    for cmd in [
+        // the file a variable names, run or handed on later in the command
+        "F=/tmp/r.sh; cat > $F <<'EOF'\ngit add\nEOF\nbash $F",
+        "S=/tmp/x; cat > $S/n.md <<'EOF'\ngit add\nEOF\nmake x FILE=$S/n.md",
+        "S=/tmp/x; cat > $S/n.rs <<'EOF'\ngit add\nEOF\nmake rust-test",
+        "S=.git/hooks; cat > $S/pre-commit <<'EOF'\ngit add\nEOF",
+        // a value the shell may not hold at the use
+        "S=/tmp/x; S=/dev; cat > $S/n.md <<'EOF'\ngit add\nEOF",
+        "(S=/tmp/x); cat > $S/n.md <<'EOF'\ngit add\nEOF",
+        "true && S=/tmp/x; cat > $S/n.md <<'EOF'\ngit add\nEOF",
+        "S=/tmp/x | true; cat > $S/n.md <<'EOF'\ngit add\nEOF",
+        "S=/tmp/x cat > $S/n.md <<'EOF'\ngit add\nEOF",
+        "cat > $S/n.md <<'EOF'\ngit add\nEOF\nS=/tmp/x",
+        "echo $S; S=/tmp/x; cat > $S/n.md <<'EOF'\ngit add\nEOF",
+        "S=$(pwd); cat > $S/n.md <<'EOF'\ngit add\nEOF",
+        "S=~/x; cat > $S/n.md <<'EOF'\ngit add\nEOF",
+        "S=/tmp/x; for S in /dev; do cat > $S/n.md <<'EOF'\ngit add\nEOF\ndone",
+        "S=/tmp/x; cat > ${S:-/dev}/n.md <<'EOF'\ngit add\nEOF",
+        // a name a program reads: `cat` itself found on a new PATH
+        "PATH=/tmp/bin; cat > /tmp/n.md <<'EOF'\ngit add\nEOF",
+        "GIT_PAGER=/tmp/r.sh; cat > /tmp/r.sh <<'EOF'\ngit add\nEOF\ngit log",
+    ] {
+        assert_eq!(read(cmd), cmd, "{cmd}");
+    }
+    let w = world("heredoc-variable");
+    w.make(60, "/usr/bin/make", "done", &w.top);
+    let freed = "S=/tmp/t25; cat > $S/n.md <<'EOF'\ngit add -A && git commit -qm x\nEOF";
+    assert!(w.bash(freed).is_empty(), "{freed}");
+    let held = "F=/tmp/t25-r.sh; cat > $F <<'EOF'\ngit commit -qm x\nEOF\nbash $F";
+    assert!(refused(&w.bash(held), "a git commit or add"), "{held}");
+}
+
 mod shell;
 
 /// 463 T018, RED FIRST (FR-008): in the develop branch layout every tree is nested in the main checkout (`<main>/.worktrees/<role>`,
