@@ -10,16 +10,8 @@
 //! THE RULE. It holds whenever the line was written - the writer reads no other feature's tasks - but for a line written before 451
 //! T56's writer only after the task-id and fallback rules place nothing. The brief must name the line's own task as a whole word;
 //! the task is kept, the writer's `fallback` mark dropped. Idempotent: a moved line's task is its new log's feature's.
-//!
-//! BY ITS PROMPT (471 T25). Where several features have the id, the dispatch's prompt - the first record of its agent's transcript
-//! - may name it with its feature (`ask:463-t144-land-ledger`, `463 T121's parked-clone refusal`, `470 T48 (commit ...)`): the one
-//! feature so named that has the id takes the line. WHY: `Carry out the T144 ledger ruling` and `Arbiter: T144 land ledger refusal`
-//! left 231 lines in `_unassigned` (8 features have a T144) and 475's log held `message-check T121's ...` and `Measure coverage peaks
-//! after T48` (`make events-refile DRY=1` on the mirror's logs, 2026-12-03, each left line's agent joined to its meta and prompt).
 
-use std::collections::{BTreeSet, HashMap};
-use std::io::{BufRead, BufReader};
-use std::path::Path;
+use std::collections::HashMap;
 
 use serde_json::{Map, Value};
 
@@ -35,66 +27,21 @@ pub(super) fn place(facts: &mut Facts, task: &str, e: &Map<String, Value>) -> Op
         return None;
     }
     // every feature that has it is another than the log's: the caller asks only of a task its log's feature lacks
-    let one = if let Some(known) = facts.bare.get(task) {
-        known.clone()
-    } else {
-        let specs = facts.specs.clone();
-        let having: Vec<&String> = specs
-            .iter()
-            .filter(|f| facts.has(f, task))
-            .take(2)
-            .collect();
-        let one = match having[..] {
-            [f] => Some(f.clone()),
-            _ => None,
-        };
-        facts.bare.insert(task.to_owned(), one.clone());
-        one
-    };
-    one.or_else(|| by_prompt(facts, task, e))
-}
-
-/// The one feature that has `task` among those line `e`'s dispatch's prompt names it with (`463-t144`, `463 T144`, `463:T144`).
-fn by_prompt(facts: &mut Facts, task: &str, e: &Map<String, Value>) -> Option<String> {
-    // an agent's dispatch is found by its meta file, so its agent id and session are never empty here
-    let (_, aid) = facts.dispatch(e);
-    let sid = super::text_m(e, "sid");
-    let dir = facts
-        .subagents
-        .entry(sid.clone())
-        .or_insert_with(|| super::by_builder::subagents(&facts.projects, &sid))
-        .clone()?;
-    let text = prompt(&dir.join(format!("agent-{aid}.jsonl")));
-    let pattern = super::re(&format!(
-        r"(?i)\b(\d{{3}})[- :]{}\b",
-        fancy_regex::escape(task)
-    ));
-    let numbers: BTreeSet<String> = pattern
-        .captures_iter(&text)
-        .filter_map(|c| c.ok().map(|c| c[1].to_owned()))
+    if let Some(known) = facts.bare.get(task) {
+        return known.clone();
+    }
+    let specs = facts.specs.clone();
+    let having: Vec<&String> = specs
+        .iter()
+        .filter(|f| facts.has(f, task))
+        .take(2)
         .collect();
-    let features: Vec<String> = numbers.iter().filter_map(|n| facts.named(n)).collect();
-    let mut named = features.into_iter().filter(|f| facts.has(f, task));
-    match (named.next(), named.next()) {
-        (Some(one), None) => Some(one),
+    let one = match having[..] {
+        [f] => Some(f.clone()),
         _ => None,
-    }
-}
-
-/// The text of a transcript's first record, its prompt; "" where none is read. The reading of `set_down_hooks`'s `prompt_text`,
-/// which the guard keeps private: copied, not shared, so this measure needs no guard edit.
-fn prompt(transcript: &Path) -> String {
-    let mut first = String::new();
-    if let Ok(file) = std::fs::File::open(transcript) {
-        let _ = BufReader::new(file).read_line(&mut first);
-    }
-    let record: Value = serde_json::from_str(&first).unwrap_or(Value::Null);
-    let content = &record["message"]["content"];
-    content
-        .as_str()
-        .or_else(|| content.as_array()?.iter().find_map(|b| b["text"].as_str()))
-        .unwrap_or_default()
-        .to_owned()
+    };
+    facts.bare.insert(task.to_owned(), one.clone());
+    one
 }
 
 /// The answers so far, by task id: the one feature that has it, or none.

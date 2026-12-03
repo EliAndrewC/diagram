@@ -42,10 +42,6 @@
 //!   dispatch whose brief names `Repair r<n>`, goes to the feature that entry of `l7r-lane/repairs.jsonl` names, its task the entry's.
 //! - BY A BARE ID (471 T23, `refile/by_bare.rs`), last, whenever written: a line whose task its log's feature lacks, of a dispatch
 //!   whose brief names that task bare, goes to the one other feature that has it.
-//! - 471 T25: a later line whose task its log's feature lacks and its brief's feature has moves by brief; an agent's own dispatch of
-//!   another whose brief names no feature goes by its own agent's brief ([`dispatcher`]); the taking of main's repairs go to 464 T03
-//!   and a fix-up's brief names its repair (`refile/by_repair.rs`); a bare id several features have goes to the one its prompt names
-//!   with its feature (`refile/by_bare.rs`). DRY on the mirror's logs, 2026-12-03: 506 lines left -> 86, 1,087 moved -> 1,712.
 //!
 //! `--from <events dir>` (451 T76): the logs re-filed are read from that directory and their kept lines written back there, the moved
 //! lines appended to `--dir`'s logs. WHY: the mirror's `.git/l7r-events/_unassigned.jsonl`, written from /diagram before 451 T74 filed a
@@ -155,8 +151,8 @@ struct Facts {
     ids: HashMap<String, Vec<String>>,
     /// the writer's reading of `task-starts.jsonl` (`event_log_hooks::starts`)
     starts: Vec<Start>,
-    /// a session's briefs and their agents: by agent id and by the dispatch's tool-use id
-    briefs: HashMap<String, HashMap<String, (String, String)>>,
+    /// a session's briefs: by agent id and by the dispatch's tool-use id
+    briefs: HashMap<String, HashMap<String, String>>,
     /// a session's `subagents` directory, where any (471 T01's within-log rule, [`by_builder`])
     subagents: HashMap<String, Option<PathBuf>>,
     /// the pool's holds of its trees (471 T13, [`by_hold`])
@@ -263,14 +259,9 @@ impl Facts {
 
     /// The brief of the dispatch a line belongs to, "" where none is on disk.
     fn brief(&mut self, e: &Map<String, Value>) -> String {
-        self.dispatch(e).0
-    }
-
-    /// The (brief, agent id) of the dispatch a line belongs to, both "" where none is on disk.
-    fn dispatch(&mut self, e: &Map<String, Value>) -> (String, String) {
         let sid = text_m(e, "sid");
         if sid.is_empty() {
-            return (String::new(), String::new());
+            return String::new();
         }
         if !self.briefs.contains_key(&sid) {
             let found = session_briefs(&self.projects, &sid);
@@ -294,8 +285,8 @@ impl Facts {
     }
 }
 
-/// A session's subagent briefs with their agent ids, by agent id and by the dispatching call's tool-use id.
-fn session_briefs(projects: &Path, sid: &str) -> HashMap<String, (String, String)> {
+/// A session's subagent briefs, by agent id and by the dispatching call's tool-use id.
+fn session_briefs(projects: &Path, sid: &str) -> HashMap<String, String> {
     let mut out = HashMap::new();
     for p in super::super::events::names(projects) {
         let dir = projects.join(p).join(sid).join("subagents");
@@ -315,9 +306,9 @@ fn session_briefs(projects: &Path, sid: &str) -> HashMap<String, (String, String
             let d = text(&meta, "description");
             let tu = text(&meta, "toolUseId");
             if !tu.is_empty() {
-                out.insert(tu, (d.clone(), aid.to_owned()));
+                out.insert(tu, d.clone());
             }
-            out.insert(aid.to_owned(), (d, aid.to_owned()));
+            out.insert(aid.to_owned(), d);
         }
     }
     out
@@ -399,18 +390,15 @@ fn verdict(
         facts.starts.iter().any(|(s, _, _)| s == f)
     });
     if let Some(to) = briefed.filter(|g| g != feature && !carried) {
-        // 471 T24: the writer filed a later line by this brief already, or by a word it puts first (a `T=`, a correction) - but
-        // (471 T25) a later line whose task its log's feature lacks and the brief's has moves there, its task kept
-        let newer = at >= facts.since;
-        if newer && !(!task.is_empty() && !facts.has(feature, &task) && facts.has(&to, &task)) {
+        // 471 T24: the writer filed a later line by this brief already, or by a word it puts first (a `T=`, a correction)
+        if at >= facts.since {
             *briefed_newer += 1;
             return None;
         }
         // a `T=` the line carries is its own task, kept where the new feature has it; then the brief's
-        let own = newer
-            || CARRYING.contains(&text_m(&e, "make").as_str())
-                && !task.is_empty()
-                && facts.has(&to, &task);
+        let own = CARRYING.contains(&text_m(&e, "make").as_str())
+            && !task.is_empty()
+            && facts.has(&to, &task);
         let new_task = Some(task.clone())
             .filter(|_| own)
             .or_else(|| first(&facts.task_named, &brief))
@@ -433,11 +421,6 @@ fn verdict(
         .flatten()
         .filter(|(to, _)| to != feature && facts.has(to, &task));
     let Some((to, rule)) = placed else {
-        // 471 T25: an agent's own dispatch of another (a builder's Agent call), whose dispatched brief names no feature, by its own
-        if let Some(to) = (!carried).then(|| dispatcher(facts, &e, &task)).flatten() {
-            e.remove("fallback");
-            return Some((to, Rule::Brief, Value::Object(e).to_string()));
-        }
         // 471 T23: a bare id its brief names, which one other feature has
         let to = by_bare::place(facts, &task, &e)?;
         e.remove("fallback");
@@ -448,24 +431,6 @@ fn verdict(
         return Some((to, rule, Value::Object(e).to_string()));
     }
     Some((to, rule, raw.to_owned()))
-}
-
-/// The feature the brief of line `e`'s own agent (its `by`) names, where that feature has `task` (471 T25). WHY: a builder's Agent
-/// call is read by the brief of the agent it dispatches (`Read agent files batch 1`), which names no feature, so its lines stayed
-/// where feature.json's fallback filed them: 475's log held `Build 474 T24`'s 10 and `Build 463 T100`'s 6 (DRY, 2026-12-03).
-fn dispatcher(facts: &mut Facts, e: &Map<String, Value>, task: &str) -> Option<String> {
-    let by = text_m(e, "by");
-    if by.is_empty() {
-        return None;
-    }
-    let mut own = Map::new();
-    own.insert("sid".into(), Value::from(text_m(e, "sid")));
-    own.insert("by".into(), Value::from(by));
-    let brief = facts.brief(&own);
-    brief_feature(&brief, &|n| facts.named(n), &|f| {
-        facts.starts.iter().any(|(s, _, _)| s == f)
-    })
-    .filter(|to| facts.has(to, task))
 }
 
 /// Counts of one run.
@@ -530,10 +495,7 @@ fn refile_log(
         } else {
             let e = serde_json::from_str::<Value>(line).unwrap_or_default();
             let task = text(&e, "task");
-            if !task.is_empty()
-                && !facts.has(feature, &task)
-                && !by_repair::home(facts, feature, &task)
-            {
+            if !task.is_empty() && !facts.has(feature, &task) {
                 if ts(&text(&e, "t")).is_ok_and(|at| at >= facts.since) {
                     tally.newer += 1;
                 }
@@ -752,8 +714,6 @@ mod by_repair;
 mod by_tools;
 #[cfg(test)]
 mod hold_tests;
-#[cfg(test)]
-mod left_tests;
 #[cfg(test)]
 mod repair_tests;
 mod retask;
