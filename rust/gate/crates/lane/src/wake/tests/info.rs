@@ -65,46 +65,44 @@ fn owed_lines_alone_have_no_summary() {
     assert_eq!(sleeps, 0);
 }
 
-/// RED FIRST: `origin/main` past the heartbeat's ceiling while the lane's log still moves (a line that is no `owed` one within
-/// `LANE_STALL_S`) is written `info` and wakes nothing - the lane is working, not stalled; once the log falls silent past that bound
-/// the next ceiling's heartbeat wakes the wait as ever.
-#[test]
-fn a_heartbeat_while_the_lane_s_log_moves_wakes_nothing() {
-    let t = TempDir::new("lane-wake-info-heartbeat");
-    git(t.path(), &["init", "-q"]);
-    git(t.path(), &["commit", "-q", "--allow-empty", "-m", "main"]);
-    let main = git(t.path(), &["rev-parse", "HEAD"]);
-    git(t.path(), &["update-ref", "refs/remotes/origin/main", &main]);
+/// A wait over a repository whose `origin/main` stands past two heartbeat ceilings, with one line of `event` on the lane's log a
+/// minute before the wait begins and no later line: the heartbeat lines written to the log and the wait's lines.
+fn heartbeat_after(event: &str, name: &str) -> (Vec<serde_json::Value>, Vec<String>) {
+    let scratch = TempDir::new(name);
+    let repo = scratch.path();
+    git(repo, &["init", "-q"]);
+    git(repo, &["commit", "-q", "--allow-empty", "-m", "main"]);
+    let main = git(repo, &["rev-parse", "HEAD"]);
+    git(repo, &["update-ref", "refs/remotes/origin/main", &main]);
     git(
-        t.path(),
+        repo,
         &["commit", "-q", "--allow-empty", "-m", "file-staged"],
     );
-    let tip = git(t.path(), &["rev-parse", "HEAD"]);
-    git(t.path(), &["update-ref", "refs/heads/develop", &tip]);
-    let at: f64 = git(t.path(), &["log", "-1", "--format=%ct", &main])
+    let tip = git(repo, &["rev-parse", "HEAD"]);
+    git(repo, &["update-ref", "refs/heads/develop", &tip]);
+    let at: f64 = git(repo, &["log", "-1", "--format=%ct", &main])
         .parse()
         .unwrap();
-    let common = t.path().join(".git");
+    let common = repo.join(".git");
     let start = at + 2.0 * HEARTBEAT_S + 10.0;
-    // the lane wrote a line a minute before the wait began: it moves
     #[allow(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
         reason = "a commit's time, positive and far inside u64"
     )]
-    let (y, mo, d, h, mi, s) = l7r_shared::log::civil((start - 60.0) as u64);
-    let utc = format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z");
-    log::append(&common, &utc, "take-main", &json!({"tip": "x"})).unwrap();
+    let (year, month, day, hour, minute, second) = l7r_shared::log::civil((start - 60.0) as u64);
+    let utc = format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}Z");
+    log::append(&common, &utc, event, &json!({"tip": "x"})).unwrap();
     let clock = Cell::new(start);
     let sleeps = Cell::new(0);
     let now = || clock.get();
-    let sleep = |s: f64| {
-        clock.set(clock.get() + s);
+    let sleep = |secs: f64| {
+        clock.set(clock.get() + secs);
         sleeps.set(sleeps.get() + 1);
         tick(sleeps.get());
     };
     let alive = || false;
-    let w = Wait {
+    let wait_on = Wait {
         common: &common,
         poll_s: 5.0,
         grace_s: 30.0,
@@ -118,10 +116,20 @@ fn a_heartbeat_while_the_lane_s_log_moves_wakes_nothing() {
         alive: &alive,
         waiting: None,
     };
-    // this ceiling's heartbeat is written `info`; the log then silent, the next ceiling's wakes - the first summed up before it
-    let got = wait(&w).unwrap();
-    let lane = log::read(&common);
-    let beats: Vec<&serde_json::Value> = lane.iter().filter(|l| l["why"] == "heartbeat").collect();
+    let got = wait(&wait_on).unwrap();
+    let beats = log::read(&common)
+        .into_iter()
+        .filter(|l| l["why"] == "heartbeat")
+        .collect();
+    (beats, got)
+}
+
+/// RED FIRST: `origin/main` past the heartbeat's ceiling while the lane's batches still move (a line of the runner's own, here a take
+/// of main, within `LANE_STALL_S`) is written `info` and wakes nothing - the lane is working, not stalled; once the log falls silent
+/// past that bound the next ceiling's heartbeat wakes the wait as ever, the first summed up before it.
+#[test]
+fn a_heartbeat_while_the_lane_s_log_moves_wakes_nothing() {
+    let (beats, got) = heartbeat_after("take-main", "lane-wake-info-heartbeat");
     assert_eq!(beats.len(), 2, "{beats:?}");
     assert_eq!(beats[0]["info"], true, "{beats:?}");
     assert!(beats[1].get("info").is_none(), "{beats:?}");
@@ -131,5 +139,39 @@ fn a_heartbeat_while_the_lane_s_log_moves_wakes_nothing() {
         "{got:?}"
     );
     assert!(got[1].contains("has not moved for 180 minutes"), "{got:?}");
-    assert!(sleeps.get() > 0);
+}
+
+/// RED FIRST (review f195): a line of the lane's log that is no batch's - `backup-push`, written by land's backup.rs on every filing,
+/// or the `knob` of `make tiers` and the sampler - is no move: the heartbeat over it owes the session a look and wakes the wait at
+/// the first ceiling. The record's 2026-12-01T18:40:55Z and 23:42:14Z heartbeats had only `backup-push` lines before them.
+#[test]
+fn a_heartbeat_over_lines_that_are_no_batch_s_still_wakes() {
+    for event in ["backup-push", "knob", "tree-held", "hold", "release"] {
+        let (beats, got) = heartbeat_after(event, "lane-wake-info-not-moving");
+        assert_eq!(beats.len(), 1, "{event}: {beats:?}");
+        assert!(beats[0].get("info").is_none(), "{event}: {beats:?}");
+        assert_eq!(got.len(), 1, "{event}: {got:?}");
+        assert!(
+            got[0].contains("has not moved for 120 minutes"),
+            "{event}: {got:?}"
+        );
+    }
+}
+
+/// An owing line past the mark that the wait cannot take - another reader holds the mark's lock (here its path a directory, which
+/// no reader can open) - ends no wait with nothing: it waits on, and takes the line once the lock is free.
+#[test]
+fn an_owing_line_another_reader_holds_is_waited_for() {
+    let tmp = TempDir::new("lane-wake-info-locked");
+    let common = tmp.path();
+    owed(common, "lane: one");
+    let lock = l7r_shared::lane_wake::dir(common).join(l7r_shared::lane_wake::MARK_LOCK);
+    std::fs::create_dir_all(&lock).unwrap();
+    let (got, sleeps) = run(common, false, &|n| {
+        if n == 2 {
+            std::fs::remove_dir(&lock).unwrap();
+        }
+    });
+    assert_eq!(got.unwrap(), ["lane: one"]);
+    assert_eq!(sleeps, 2);
 }

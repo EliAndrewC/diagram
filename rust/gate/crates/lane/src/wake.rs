@@ -438,14 +438,37 @@ fn settling(common: &Path, now: f64, settle: f64) -> bool {
     oldest.is_some_and(|t| (0.0..settle).contains(&(now - t)))
 }
 
-/// WHETHER THE LANE'S LOG STILL MOVES (468 T129): a line of `lane` that is no `owed` one - a batch's, a carry's, a run's, a take of
-/// main - written within `bound` seconds of `now` ([`STALL_S`], the silence at which a live runner's batch is called stalled). A
-/// heartbeat over a moving log is written [`INFO`]: the GM's "heartbeat while batches move" kept out of the wakes. Label: a DECISION,
-/// the easier route - the log's own times, no reading of the runner's processes; a silent log past the bound wakes as ever, so
-/// lane-43's 12 hours (no line said) still wake. A line whose `utc` does not parse is no move.
+/// The lane's log's events that are a batch moving (468 T129, review f195): the landing runner's own steps - a batch formed, run,
+/// run beside, fixed up, taken, landed, ejected, reverted, carried, snapshotted, moved, pushed, and a take of main. NOT the log's
+/// other writers: `backup-push` (land's backup.rs, on every filing), the `knob` of `make tiers` and the sampler, `tree-held`, `hold`
+/// and `release`, nor the correctness tier's lines (`"tier": "check"`, which [`lane_only`] leaves out before this is asked). A
+/// stalled lane the session kept filing into wrote 2026-12-01T18:40:55Z's and 23:42:14Z's heartbeats over such lines alone; both
+/// must still wake.
+const MOVES: [&str; 14] = [
+    "batch",
+    "run",
+    "beside",
+    "fixup",
+    "fixed",
+    "taken",
+    "landed",
+    "eject",
+    "revert",
+    "carry",
+    "snapshot",
+    "move",
+    "push",
+    "take-main",
+];
+
+/// WHETHER THE LANE'S BATCHES STILL MOVE (468 T129): a line of `lane` whose event is one of [`MOVES`] - a batch's, a carry's, a
+/// run's, a take of main - written within `bound` seconds of `now` ([`STALL_S`], the silence at which a live runner's batch is called
+/// stalled). A heartbeat while batches move is written [`INFO`]: the GM's "heartbeat while batches move" kept out of the wakes.
+/// Label: a DECISION, the easier route - the log's own times, no reading of the runner's processes; a log with no such line past the
+/// bound wakes as ever, so lane-43's 12 hours (no line said) still wake. A line whose `utc` does not parse is no move.
 fn moving(lane: &[serde_json::Value], now: f64, bound: f64) -> bool {
     lane.iter()
-        .filter(|l| l["event"] != "owed")
+        .filter(|l| l["event"].as_str().is_some_and(|e| MOVES.contains(&e)))
         .filter_map(|l| l7r_shared::iso::parse(l["utc"].as_str()?))
         .any(|t| now - t < bound)
 }
