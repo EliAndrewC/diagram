@@ -171,3 +171,33 @@ fn a_nested_tool_build_is_compile_inside_its_holders_step_and_never_loose() {
     assert_eq!(r.loose.0, 2);
     assert!((r.loose.1 - 80.0).abs() < 1e-6, "{}", r.loose.1);
 }
+
+/// 472 T35: every `slot-wait` line is in the footnote's total, and one tied to no run is among the loose waits too; one its run
+/// holds, and a scratch hold, are not.
+#[test]
+fn a_slot_wait_tied_to_no_run_is_a_loose_wait() {
+    let stream: Vec<Event> = call("t1", "b1", "T1", "rust-test", ("03:00:00", "03:02:00")).to_vec();
+    let scratch = {
+        let mut p = phase("slot-wait", ("03:06:00", "03:06:10"), "rust-test", "T1");
+        p.insert("scratch".into(), json!(true));
+        p
+    };
+    let aside = [
+        phase("slot-wait", ("03:00:10", "03:00:20"), "rust-test", "T1"),
+        phase("slot-wait", ("03:05:00", "03:05:30"), "rust-test", "T1"),
+        scratch,
+    ];
+    let (none, no_stops) = (HashMap::new(), HashMap::new());
+    let w = Window {
+        stopped: &no_stops,
+        queued: &HashMap::new(),
+        end: ts(&at("04:00:00")).unwrap(),
+        enqueued: &none,
+        goal: "done",
+    };
+    let r = runs(&stream, &aside, &[], &w).unwrap();
+    let s = |hms: &str| ts(&at(hms)).unwrap();
+    assert_eq!(r.waits.len(), 3);
+    assert_eq!(r.loose_waits, [(s("03:05:00"), s("03:05:30"))]);
+    assert_eq!(r.loose.0, 1);
+}
