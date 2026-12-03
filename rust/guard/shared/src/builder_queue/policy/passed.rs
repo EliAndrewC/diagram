@@ -30,11 +30,11 @@ pub(super) fn held_over(
 ) {
     let hold = crate::pool_hold::read(&super::super::common_of(clone));
     out.retain(|w| {
-        let held = w
+        let found = w
             .tasks
             .iter()
             .find_map(|t| crate::pool_hold::holding(&hold, &format!("{} {t}", w.key)));
-        let Some(h) = held.filter(|_| !matches!(w.source, super::Source::Repair(_))) else {
+        let Some(h) = found.filter(|_| !matches!(w.source, super::Source::Repair(_))) else {
             return true;
         };
         passed.push(Passed {
