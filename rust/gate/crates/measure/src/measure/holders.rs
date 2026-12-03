@@ -2,12 +2,12 @@
 //! `dev/measurements/2026-12-02/470-t45-holder-peaks/holders.py`, which 470 T48's check reruns): `make holder-peaks`.
 //!
 //! It reads every `Phase` line of the event logs (`l7r-events/*.jsonl`) whose step compiles or runs tests - `build`,
-//! `cover-build`, `tool-build`, `prewarm`, `lint`, `test`, `cover-run`, `suite` - and the sampler's rows (one every 10 s; their
+//! `cover-build`, `tool-build`, `guard-cases`, `prewarm`, `lint`, `test`, `cover-run`, `suite` - and the sampler's rows (one every 10 s; their
 //! `shared.used`, the figure memguard and the handout line read). A holder's span is its step's `[t0, t1]`, its start moved past
 //! its own `slot-wait` / `slot-small` waits. A wait's OWNER is the step of its tree and make that holds it inside its span and
 //! began last before it: a lane gate's make runs its steps side by side, so a wait inside a long step (a coverage build) is often a
 //! later step's. A `build` or `lint` whose `slot-small` line has code 0 took the small lane; every other build, cover-build,
-//! tool-build and pre-warm a wide slot; a test run, a coverage run and a hooks suite take none (461 T252).
+//! tool-build, guard-cases run (470 T78) and pre-warm a wide slot; a test run, a coverage run and a hooks suite take none (461 T252).
 //!
 //! The report (`holders/report.rs`): each kind's memory added over its BASE, read ALONE / NO-WIDE / ANY; the least-squares mean a
 //! live span of each group adds; the high samples by whether a coverage build was live; and, with `--at FROM TO`, each sample of a
@@ -37,10 +37,12 @@ const GIB: f64 = 1_073_741_824.0;
 /// The window when no `--from` is given: the two days before `--to` (470 T45 read about a day and a half).
 const DEFAULT_SECS: f64 = 2.0 * 86_400.0;
 /// The steps that compile or run tests: a span each.
-const WORK: [&str; 8] = [
+/// `guard-cases` (470 T78): `tests/hooks/guard-cases.sh`'s cargo test of the guard crate, a wide slot's holder, its line written since then.
+const WORK: [&str; 9] = [
     "build",
     "cover-build",
     "tool-build",
+    "guard-cases",
     "prewarm",
     "lint",
     "test",
@@ -117,6 +119,7 @@ fn kind(r: &Value) -> String {
                 .unwrap_or("?")
         ),
         "suite" => format!("hooks suite ({})", by("tier", "other")),
+        "guard-cases" => format!("guard cases ({})", by("tier", "other")),
         "prewarm" => "pre-warm".to_owned(),
         "lint" => "lint".to_owned(),
         "test" => "test run".to_owned(),
@@ -215,7 +218,9 @@ fn spans(work: &[Value], mut waits: HashMap<(String, String), Vec<Wait>>) -> Vec
             }
             let slot = match text(r, "step") {
                 "build" | "lint" if lane == Some(0) => "small",
-                "build" | "lint" | "cover-build" | "tool-build" | "prewarm" => "wide",
+                "build" | "lint" | "cover-build" | "tool-build" | "guard-cases" | "prewarm" => {
+                    "wide"
+                }
                 _ => "none",
             };
             let crates = r["crates"]

@@ -248,8 +248,9 @@ fn a_window_the_wrong_way_round_no_logs_or_an_unreadable_file_is_a_usage_error()
 /// - M1 a builder's test build in `-b3` at 10:01:20, no Phase line: killed at the first sample at or past 9.3 GiB in its reach (the
 ///   longest closed build, B's 50 s), 10:02:00's 9.50 - a span of 40 s, beside A: in ANY only, its base A's 4.00, added 5.50.
 /// - M2 B's own mark, closed by B's line; M3 (in `holds.1.jsonl`) C's, its mark's make `guard-edit` where C's line has none: closed.
-/// - M4 a `guard-cases` mark, a step no Phase line closes; M5 a lint at 10:35:00 and M7 a build at 10:00:30 in `/c/y`, the 9.50
-///   90 s past it, out of its 50 s reach: both open, no span. M6 at 09:00, before the window; a line not JSON; a line not a mark.
+/// - M4 a `guard-cases` mark (a step with a Phase line since 470 T78) none closes here, no closed `guard-cases` span to give it a
+///   reach; M5 a lint at 10:35:00 and M7 a build at 10:00:30 in `/c/y`, the 9.50 90 s past it, out of its 50 s reach: all three
+///   open, no span. M8 a `format` mark, a step no Phase line closes. M6 at 09:00, before the window; a line not JSON; a line not a mark.
 fn slots(dir: &Path) -> String {
     let slots = dir.join("slots");
     std::fs::create_dir_all(&slots).unwrap();
@@ -265,6 +266,7 @@ fn slots(dir: &Path) -> String {
         mark("10:35:00.000", r#""clone":"/c/diagram-backlog-check","make":"check-tier","step":"lint","crates":["rust/gate/crates/checks"]"#),
         mark("09:00:00.000", r#""clone":"/c/x","make":"quick","step":"build","crates":["rust/guard"]"#),
         mark("10:00:30.000", r#""clone":"/c/y","make":"quick","step":"build","crates":["rust/guard"]"#),
+        mark("10:36:00.000", r#""clone":"/c/diagram-backlog-check","make":"check-tier","step":"format","crates":["rust/guard"]"#),
         "not json".to_owned(),
         r#"{"ev":"Other","t0":"2026-12-01T10:01:00Z"}"#.to_owned(),
     ];
@@ -284,7 +286,7 @@ fn a_mark_no_phase_line_closes_is_a_span_from_its_take_to_the_kill() {
     let got = run(&["--from", "2026-12-01T09:59", "--slots", &slots], &dir);
     assert_eq!(got.code, 0, "{}", got.stderr);
     let out = got.stdout;
-    opens(&out, "window 2026-12-01T09:59:00Z .. 2026-12-01T11:00:00Z; 259 samples; 6 spans of 20 s or more\nholds: 6 marks; 2 closed by a Phase line, 1 killed (a span from its mark to the kill), 2 open (no Phase line, no kill in reach), 1 of a step no Phase line closes\n");
+    opens(&out, "window 2026-12-01T09:59:00Z .. 2026-12-01T11:00:00Z; 259 samples; 6 spans of 20 s or more\nholds: 7 marks; 2 closed by a Phase line, 1 killed (a span from its mark to the kill), 3 open (no Phase line, no kill in reach), 1 of a step no Phase line closes\n");
     has(&out, "\ntest build (builder) (killed)     1 wide 1                 1    5.50    5.50    5.50     3  4.00  9.50  2026-12-01T10:02:00 40s wide [guard]\n");
     // in ANY alone: A is wide beside it
     let alone = out.split("\nNO-WIDE: ").next().unwrap();
@@ -321,4 +323,29 @@ fn a_mark_no_phase_line_closes_is_a_span_from_its_take_to_the_kill() {
     )
     .stdout;
     has(&none, "; 5 spans of 20 s or more\nholds: 0 marks;");
+}
+
+/// THE GUARD CASES' LINE CLOSES THEIR MARK AND IS A SPAN (470 T78): `tests/hooks/guard-cases.sh` writes a `guard-cases` Phase line
+/// (name `l7r_guard`) at its end, so M4 above is closed by one of 10:20:00-10:20:40 in the tier's tree, and that line is a wide
+/// holder's span of 40 s, its kind `guard cases (tier)`; its `slot-wait` to 10:20:05 is its own, so it holds from 10:20:05: 35 s.
+#[test]
+fn a_guard_cases_line_closes_its_mark_and_is_a_wide_span() {
+    let dir = common();
+    std::fs::write(
+        dir.join("l7r-events/470-z.jsonl"),
+        concat!(
+            r#"{"ev":"Phase","src":"rust","step":"guard-cases","t0":"2026-12-01T10:20:00.000Z","t1":"2026-12-01T10:20:40.000Z","make":"check-tier","clone":"/c/diagram-backlog-check","name":"l7r_guard"}"#,
+            "\n",
+            r#"{"ev":"Phase","src":"rust","step":"slot-wait","t0":"2026-12-01T10:20:00.000Z","t1":"2026-12-01T10:20:05.000Z","code":0,"make":"check-tier","clone":"/c/diagram-backlog-check"}"#,
+            "\n"
+        ),
+    )
+    .unwrap();
+    let slots = slots(&dir);
+    let got = run(&["--from", "2026-12-01T09:59", "--slots", &slots], &dir);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    let out = got.stdout;
+    has(&out, "\nholds: 7 marks; 3 closed by a Phase line, 1 killed (a span from its mark to the kill), 2 open (no Phase line, no kill in reach), 1 of a step no Phase line closes\n");
+    has(&out, "\nguard cases (tier) ");
+    has(&out, " 35s wide [l7r_guard]\n");
 }

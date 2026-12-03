@@ -80,7 +80,8 @@ build_slot_drop() {
   return 0
 }
 
-# build_slot_phase <gate binary> <root> <t0> <code> <name>: the build's `Phase` line (src rust, step `tool-build`, its `name` the binary
+# build_slot_phase <gate binary> <root> <t0> <code> <name> [feature] [task] [step]: the build's `Phase` line (src rust, step <step>, default
+# `tool-build` - `guard-cases` for `tests/hooks/guard-cases.sh`, 470 T78, the step its start mark names - its `name` the binary
 # built, its span <t0> to now), after its `slot-wait` line where it waited (code 1 where it ran without a slot) - written through the gate's
 # one writer (`measure event-log phase`), which `make task-time` books: `slot-wait` as waiting, `tool-build` as compile. None where the
 # gate binary is not there to write it. UNDER A HOLDER'S MARK (`build_slot_take` took no slot: a check's cargo - a test binary `make
@@ -91,20 +92,20 @@ build_slot_drop() {
 # AN OWNER (470 T74): <feature> [<task>] as the sixth and seventh words file the lines there (`--feature`, `--task`) - a SHARED build's,
 # whose root's feature.json names whichever feature started last; a tree's own build passes none and is filed by the writer's chain.
 build_slot_phase() {
-  local gate=$1 root=$2 t0=$3 code=$4 name=$5 owner=${6:-} task=${7:-} spans=() nested=()
+  local gate=$1 root=$2 t0=$3 code=$4 name=$5 owner=${6:-} task=${7:-} step=${8:-tool-build} spans=() nested=()
   [ -n "$gate" ] && [ -x "$gate" ] || return 0
   [ -n "${BUILD_SLOT_UNDER:-}" ] && nested=(--nested)
   [ -n "$owner" ] && nested+=(--feature "$owner")
   [ -n "$owner" ] && [ -n "$task" ] && nested+=(--task "$task")
   [ -n "$BUILD_SLOT_T0" ] && spans+=("slot-wait:$BUILD_SLOT_T0:${BUILD_SLOT_T1:-$BUILD_SLOT_T0}:$([ "$BUILD_SLOT_KIND" = none ] && echo 1 || echo 0)")
-  spans+=("tool-build:$t0:$(_build_slot_s "${EPOCHREALTIME/[.,]/}"):$code:$name")
+  spans+=("$step:$t0:$(_build_slot_s "${EPOCHREALTIME/[.,]/}"):$code:$name")
   "$gate" measure event-log phase --root "$root" --src rust "${nested[@]}" "${spans[@]}" < /dev/null > /dev/null 2>&1 || true
 }
 
 # _build_slot_mark <dir> <file stem> <who> <tree> <name> <step>: THE HOLD'S START MARK (feature 470 T49) - one JSON line appended to
 # <dir>/holds.jsonl at the take, the line `rust/gate/crates/rustc/src/rustc/slot/mark.rs` writes for a check's cargo (its header says
-# why and how a reader joins it to the Phase line that closes it), here its step (`tool-build`; `guard-cases`, whose cargo test
-# writes no Phase line, so no line ever closes its mark), `name` the binary and `who` the slot's signature. WHY: a step's Phase line is written at its end, so a build the memguard killed wrote none and no census saw it (the
+# why and how a reader joins it to the Phase line that closes it), here its step (`tool-build`; `guard-cases` for `tests/hooks/guard-cases.sh`,
+# whose Phase line closes it since 470 T78), `name` the binary and `who` the slot's signature. WHY: a step's Phase line is written at its end, so a build the memguard killed wrote none and no census saw it (the
 # 2026-12-02 01:40:20Z kill, `dev/measurements/2026-12-02/470-t45-holder-peaks/results.md`). The file is moved aside to holds.1.jsonl
 # past 4 MiB, as mark.rs moves it; a mark that cannot be written is skipped. Its `make` is the outermost make's first goal
 # (`_build_slot_make`), as the Phase writer reads it.

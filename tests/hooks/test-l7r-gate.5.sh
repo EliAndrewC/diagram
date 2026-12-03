@@ -217,5 +217,22 @@ release
 fresh
 L7R_BUILD_SLOT_HELD=1 cases
 is "guard cases under a holder's mark: no slot of their own" "mark=1 small-0:free slot-0:free slot-1:free" "$(last "$CALLS")"
+has "guard cases under a holder's mark: their line marked nested" "--src rust --nested guard-cases:" "$(last "$PHASES")"
+
+# 15. THE GUARD CASES' MARK IS CLOSED BY A PHASE LINE (470 T78): their start mark named step `guard-cases`, but the script exec'd
+# cargo and no Phase line ever closed it - 24 of 1,271 marks 2026-12-02 19:00Z-23:15Z (470 T75's tally) - so `make holder-peaks`
+# read no span for them, and no kill. Now cargo runs as a child; at its end the slot is let go and the line written, step
+# `guard-cases`, name `l7r_guard` (the mark's join key), its code cargo's, which the script exits with
+fresh
+cases; rc=$?
+is "guard cases: exit 0 with their cargo's" 0 "$rc"
+has "guard cases: their Phase line, src rust, step guard-cases" "measure event-log phase --root $C --src rust guard-cases:" "$(last "$PHASES")"
+has "guard cases: the line's code and name, the mark's join key" ":0:l7r_guard" "$(last "$PHASES")"
+case $(last "$PHASES") in *--nested*) is "guard cases in their own slot: not nested" no yes ;; *) is "guard cases in their own slot: not nested" 1 1 ;; esac
+printf '#!/usr/bin/env bash\n"%s" "$@"; exit 3\n' "$TMP/cargo" > "$TMP/cargo15"; chmod +x "$TMP/cargo15"
+fresh
+L7R_GUARD_TARGET="$TMP/ctarget" L7R_GUARD_CARGO="$TMP/cargo15" "$C/tests/hooks/guard-cases.sh" some_cases 2> "$TMP/err"; rc=$?
+is "guard cases, a red cargo: its code the script's" 3 "$rc"
+has "guard cases, a red cargo: its code on the line" ":3:l7r_guard" "$(last "$PHASES")"
 
 exit $FAILED

@@ -11,7 +11,8 @@
 //! after it), the reach the longest closed span of its step in the window (a killed holder ran no longer than its step's longest
 //! that ended; GUESS, a knob - a stopped holder's mark would otherwise take a burst hours later). Its kind is its step's, marked
 //! ` (killed)`, so the regression counts it in its group. Any other is OPEN and counted, no span: its end is unknown. A step no
-//! `Phase` line ever closes (`guard-cases`, `scripts/hooks/lib/build-slot.sh`) is counted apart.
+//! `Phase` line ever closes (none of `WORK`; `guard-cases` was one until 470 T78 gave `tests/hooks/guard-cases.sh` its line) is
+//! counted apart.
 
 use std::collections::HashMap;
 
