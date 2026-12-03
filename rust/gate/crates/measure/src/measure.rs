@@ -31,6 +31,7 @@ pub mod task_time;
 pub mod tier_counts;
 pub mod tier_findings;
 pub mod tool_yield;
+pub mod tree_idle;
 pub mod turn_time;
 pub mod wave_report;
 pub mod where_time;
@@ -100,6 +101,8 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("pool-count") => pool_count::cli(rest, tool_yield::now()),
         // each build-slot holder kind's memory over its base, from the event logs and the sampler (470 T50, 470 T45's holders.py)
         Some("holders") => holders::cli(rest, tool_yield::now()),
+        // each builder tree's busy and idle minutes, the idle classed by what the session was doing (472 T16, 472 T04's tree-idle.py)
+        Some("tree-idle") => tree_idle::cli(rest),
         // the past features' measurement scripts that still run (feature 449 T139, `ask:449-phase3-remainder` Q4), from the tree's
         // top and the working directory, as each script read one or the other
         Some("spec") => spec::cli(rest, root, &std::env::current_dir().unwrap_or_default()),
@@ -112,7 +115,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         ),
         _ => reply(
             String::new(),
-            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | compare | tier-counts | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | reads | pool-count | holders | audit | spec\n"
+            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | compare | tier-counts | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | reads | pool-count | holders | tree-idle | audit | spec\n"
                 .to_owned(),
             2,
         ),
