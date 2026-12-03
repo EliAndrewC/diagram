@@ -48,13 +48,9 @@ fn phase(step: &str, t0: &str, t1: &str, name: &str, clone: &str, task: &str) ->
     )
 }
 
-#[test]
-fn the_tools_refresh_s_lines_move_to_their_owner_once() {
-    let d = crate::checks::scratch("measure-refile-tools");
-    put(&d.join("specs/358-a/tasks.md"), "- [ ] T01 x\n");
-    put(&d.join("specs/464-d/tasks.md"), "- [ ] T62 tools\n");
-    let ev = d.join("events");
-    let elsewhere = [
+/// The other feature's log: what moves and what stays.
+fn elsewhere_log() -> String {
+    [
         // moved: a refresh's wait and its build, 2 ms apart; a build with no wait
         phase(
             "slot-wait",
@@ -145,8 +141,12 @@ fn the_tools_refresh_s_lines_move_to_their_owner_once() {
         phase("tool-build", "x", "2026-12-01T18:50:00.000Z", "l7r-guard", "mirror", ""),
         "{\"ev\":\"Stop\",\"t\":\"2026-12-01T18:55:00.000Z\"}\n".to_owned(),
     ]
-    .concat();
-    let home = [
+    .concat()
+}
+
+/// The owner's own log.
+fn home_log() -> String {
+    [
         // re-tasked in place: the owner's own log, no task
         phase(
             "tool-build",
@@ -166,7 +166,16 @@ fn the_tools_refresh_s_lines_move_to_their_owner_once() {
             "T62",
         ),
     ]
-    .concat();
+    .concat()
+}
+
+#[test]
+fn the_tools_refresh_s_lines_move_to_their_owner_once() {
+    let d = crate::checks::scratch("measure-refile-tools");
+    put(&d.join("specs/358-a/tasks.md"), "- [ ] T01 x\n");
+    put(&d.join("specs/464-d/tasks.md"), "- [ ] T62 tools\n");
+    let ev = d.join("events");
+    let (elsewhere, home) = (elsewhere_log(), home_log());
     put(&ev.join("358-a.jsonl"), &elsewhere);
     put(&ev.join("464-d.jsonl"), &home);
     let root = d.display().to_string();

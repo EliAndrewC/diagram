@@ -708,12 +708,12 @@ fn carry_trees(out: &mut Runs, aside: &[Event]) -> Result<(), Raised> {
                 && b <= r.t1
         }) {
             let clone = or_s(p, "clone");
-            r.tree = clone
+            clone
                 .trim_end_matches('/')
                 .rsplit('/')
                 .next()
                 .unwrap_or("")
-                .to_owned();
+                .clone_into(&mut r.tree);
         }
     }
     Ok(())

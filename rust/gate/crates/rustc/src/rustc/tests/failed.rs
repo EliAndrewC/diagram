@@ -72,6 +72,18 @@ fn a_red_side_by_side_run_keeps_its_failing_tests_and_panics_and_names_the_file(
     assert_eq!(phase_names(&root, "rust/a"), [path.display().to_string()]);
     // a green crate keeps nothing and names nothing
     assert_eq!(phase_names(&root, "rust/b"), [String::new()]);
+    // a filtered run's record opens with its filter
+    std::fs::remove_dir_all(failed_dir(&root)).unwrap();
+    let only = world.map(|w| World {
+        only: vec!["tests::broken".to_owned()],
+        ..w
+    });
+    assert_eq!(answer(&only, "test", &[], false).code, 1);
+    let (_, text) = the_record(&failed_dir(&root));
+    assert!(
+        text.starts_with("filter: tests::broken\nred test run of rust/a"),
+        "{text}"
+    );
 }
 
 #[test]

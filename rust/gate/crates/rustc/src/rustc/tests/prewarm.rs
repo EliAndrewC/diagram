@@ -760,7 +760,7 @@ fn the_locks_section_names_each_cargo_lock_and_who_holds_or_waits_on_it() {
     let proc = dir.join("proc");
     std::fs::create_dir_all(proc.join("41")).unwrap();
     std::fs::write(proc.join("41/cmdline"), "cargo\0test\0").unwrap();
-    let table = format!("1: FLOCK  ADVISORY  WRITE 41 08:01:{ino} 0 EOF\n1: -> FLOCK  ADVISORY  WRITE 42 08:01:{ino} 0 EOF\n2: POSIX  ADVISORY  WRITE 7 08:01:999999999 0 EOF\n");
+    let table = format!("1: FLOCK  ADVISORY  WRITE 41 08:01:{ino} 0 EOF\n1: -> FLOCK  ADVISORY  WRITE 42 08:01:{ino} 0 EOF\n2: POSIX  ADVISORY  WRITE 7 08:01:999999999 0 EOF\n3: FLOCK short\n");
     std::fs::write(proc.join("locks"), table).unwrap();
     let said = locks(&proc, &[held.clone(), free.clone(), dir.join("gone")]);
     let want = format!(
@@ -774,4 +774,19 @@ fn the_locks_section_names_each_cargo_lock_and_who_holds_or_waits_on_it() {
         locks(&proc, &[]),
         "=== cargo's locks\n    no lock file found\n"
     );
+}
+
+/// A hung build whose record could not be written says so on its line (470 T20's `none written`).
+#[test]
+fn a_hung_build_with_no_record_says_none_written() {
+    use crate::rustc::prewarm::{said_of, End, Job};
+    let end = End {
+        code: 137,
+        past: None,
+        hung: true,
+        record: None,
+    };
+    let hung = Duration::from_secs(8);
+    let said = said_of("rust/a", Job::Test, &[], &end, hung, hung);
+    assert!(said.contains("ran past 8 s (L7R_PREWARM_HUNG) and was killed; its processes and cargo's locks read before the kill: none written; "), "{said}");
 }

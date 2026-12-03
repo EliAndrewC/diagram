@@ -383,3 +383,42 @@ fn two_spans_of_a_kind_on_one_tree_and_each_coverage_build_size_are_read() {
         "  coverage builds by size: coverage build 1-9 crates (builder) 3 crates 1; coverage build workspace (lane gate) 12 crates 1; coverage build workspace (lane gate) workspace 1\n",
     );
 }
+
+/// A mark with neither crates nor a name joins any line of its step (`build`: B's, closed), and a killed holder in the small slot
+/// is drawn `small` (lane-116's fix-up r166, its coverage).
+#[test]
+fn a_nameless_mark_joins_its_step_and_a_killed_small_holder_is_small() {
+    let dir = common();
+    let slots = dir.join("slots");
+    std::fs::create_dir_all(&slots).unwrap();
+    std::fs::write(
+        slots.join("holds.jsonl"),
+        concat!(
+            r#"{"ev":"Hold","src":"rust","t0":"2026-12-01T10:09:00.000Z","step":"build","pid":1,"slot":"wide"}"#,
+            "\n",
+            r#"{"ev":"Hold","src":"rust","t0":"2026-12-01T10:01:20.000Z","clone":"/c/diagram-backlog-b5","make":"builder-checks","step":"build","crates":["rust/guard"],"pid":1,"slot":"small"}"#,
+            "\n"
+        ),
+    )
+    .unwrap();
+    let slots = slots.display().to_string();
+    let got = run(&["--from", "2026-12-01T09:59", "--slots", &slots], &dir);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    has(&got.stdout, "\nholds: 2 marks; 1 closed by a Phase line, 1 killed (a span from its mark to the kill), 0 open (no Phase line, no kill in reach), 0 of a step no Phase line closes\n");
+    let burst = run(
+        &[
+            "--from",
+            "2026-12-01T09:59",
+            "--slots",
+            &slots,
+            "--at",
+            "2026-12-01T10:02:00",
+            "2026-12-01T10:02:00",
+        ],
+        &dir,
+    );
+    has(
+        &burst.stdout,
+        "test build (builder) (killed) small -b5 [guard] +40s\n",
+    );
+}

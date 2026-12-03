@@ -144,13 +144,13 @@ impl Knobs {
 
 /// How one crate's build ended: cargo's own exit, and how long it ran on after the moment the pre-warm would yield - a real run in
 /// its tree, no slot spare, the ceiling - where there was one (what never cutting a build costs, said on the crate's line).
-struct End {
-    code: i32,
-    past: Option<Duration>,
+pub(super) struct End {
+    pub(super) code: i32,
+    pub(super) past: Option<Duration>,
     /// It ran past the hung bound and was killed (470 T18).
-    hung: bool,
+    pub(super) hung: bool,
     /// What it was doing, read from `/proc` before the kill (470 T20, `hung.rs`): the record's path, none where it was not written.
-    record: Option<PathBuf>,
+    pub(super) record: Option<PathBuf>,
 }
 
 /// The code a killed build's `Phase` line carries: a shell's for SIGKILL.
@@ -167,7 +167,7 @@ fn kill_group(child: &std::process::Child) {
 
 /// One build the pre-warm asks of a crate: its test build, or one pass of its lint (its words).
 #[derive(Clone, Copy, PartialEq)]
-enum Job {
+pub(super) enum Job {
     Test,
     Lint(&'static [&'static str]),
 }
@@ -331,7 +331,7 @@ fn said(stdout: String, code: i32) -> Reply {
 }
 
 /// The line a build of `name`'s crate ends with: warm, with its seconds, or the exit cargo gave.
-fn said_of(
+pub(super) fn said_of(
     name: &str,
     job: Job,
     words: &[String],

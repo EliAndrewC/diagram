@@ -7,7 +7,7 @@ use std::collections::HashMap;
 use serde_json::json;
 
 use super::super::super::where_time::columns;
-use super::tests::{at, booked, line, run};
+use super::tests::{line, run};
 use super::*;
 
 #[test]
