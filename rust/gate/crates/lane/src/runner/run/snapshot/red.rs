@@ -218,7 +218,7 @@ fn eject_twice(
     // never `staging`'s whole span since before it, which a hand-in reaching `staging` meanwhile would join
     let mut made = vec![revert.clone()];
     made.extend(carried(&with).into_iter().map(|(_, new)| new));
-    let (on_candidate, commits) = match onto_candidate(s, h, &made, &revert) {
+    let (on_candidate, commits) = match onto_candidate(l, s, h, &made, &revert) {
         Ok(picked) => picked,
         Err(why) => {
             let said = format!("lane: batch {} (develop's snapshot {}): {whose} ejected from staging by the revert {} {repair}, but its revert on the candidate cannot be made ({why}) - the batch ends with what landed: {attempt}", s.id, short(s.d), short(&revert));
@@ -280,7 +280,15 @@ fn carried(with: &[Back]) -> Vec<(String, String)> {
 /// The commits `made` on `staging` by the ejection (its revert, then each change it carried back) picked onto the candidate's ref,
 /// else `h` reverted there alone with its record put back: the candidate's revert commit (the first new one) and every commit it
 /// gained (a cut takes them again, [`reform`]), the ref moved forward.
+///
+/// REBUILT FROM THE SNAPSHOT where neither applies on the candidate (468 T110): the candidate formed again at the snapshot `s.d` -
+/// the batch's own earlier reverts taken again ([`retake`]), `h` taken out as above, then the fix-up's commit picked again
+/// ([`repick`]) - and the ref moved there. WHY: lane-124's fix-up r175 (ee42b338c8) rewrote 475 T05's own lines for the review's
+/// finding f174, so on the candidate neither T05's revert on `staging` nor `git revert` of T05 applied, and the batch ended with
+/// landed [] - 14 green changes and 47 minutes of fix-up dropped. Only the commits taking `h` out are `gained` (the fix-up's pick is
+/// no ejection's: a cut picks it again itself).
 fn onto_candidate(
+    l: &Lane,
     s: &Snap,
     h: &HandIn,
     made: &[String],
@@ -299,49 +307,169 @@ fn onto_candidate(
     if !checkout(&cand) {
         return Err(format!("{name} could not be checked out"));
     }
-    let picked = made
-        .iter()
-        .all(|c| git(tree, &["cherry-pick", "--allow-empty", c]).0 == Some(0));
-    if !picked {
-        clean(tree);
-        let _ = checkout(&cand);
-        if git(tree, &["revert", "--no-commit", &h.commit]).0 != Some(0) {
+    let (mut base, mut upto) = (cand.clone(), None);
+    if !take_out(s, h, made, revert)? {
+        // the fix-up rides the rebuilt candidate where the candidate held it (a dropped one is no longer the batch's)
+        let fix = super::super::fixup::Fix::read(l, s.id)
+            .commit
+            .filter(|c| holds(tree, &cand, c));
+        let lines: Vec<Value> = log::read(l.common)
+            .into_iter()
+            .filter(|x| x["batch"] == s.id)
+            .collect();
+        let out = checkout(s.d)
+            .then(|| retake(tree, s.id, s.d, &lines).ok())
+            .flatten();
+        base = head(tree);
+        let taken = match out {
+            Some(mut out) if take_out(s, h, made, revert)? => {
+                upto = Some(head(tree));
+                out.push(h.commit.clone());
+                fix.as_deref().is_none_or(|c| repick(tree, c, &out))
+            }
+            _ => false,
+        };
+        if !taken {
             clean(tree);
             let _ = checkout(&cand);
             return Err(format!(
-                "neither {}'s commits nor a revert of {} apply",
+                "neither {}'s commits nor a revert of {} apply, on the candidate or formed again at the snapshot {}",
                 short(revert),
-                short(&h.commit)
+                short(&h.commit),
+                short(s.d)
             ));
-        }
-        let staged = git(tree, &["diff", "--cached", "--name-only"]).1;
-        for p in staged.lines().filter(|p| of_record(p)) {
-            let _ = git(tree, &["checkout", "HEAD", "--", p]);
-        }
-        let msg = format!(
-            "lane: batch {} - {} {} ejected from the candidate (on staging by {})",
-            s.id,
-            h.feature,
-            h.tasks.join(" "),
-            short(revert)
-        );
-        if git(tree, &["commit", "-q", "--allow-empty", "-m", &msg]).0 != Some(0) {
-            clean(tree);
-            let _ = checkout(&cand);
-            return Err("the candidate's revert could not be committed".to_owned());
         }
     }
     let to = head(tree);
+    let span = format!("{base}..{}", upto.as_deref().unwrap_or(&to));
+    let gained = rev_list(tree, &["--first-parent", "--reverse", &span]);
     if git(tree, &["update-ref", &name, &to, &cand]).0 != Some(0) {
         return Err(format!("{name} moved while it was reverted"));
     }
-    let gained = rev_list(
-        tree,
-        &["--first-parent", "--reverse", &format!("{cand}..{to}")],
-    );
     // never empty past the move (its commit is new), so `to` stands in only as the type asks (464 T42: no closure left unreached)
     let first = gained.first().cloned().unwrap_or(to);
     Ok((first, gained))
+}
+
+/// `h` taken out of `s.tree`'s HEAD: the commits `made` picked, else `h` reverted alone with its record put back and committed. False,
+/// the tree back at HEAD, where neither applies.
+fn take_out(s: &Snap, h: &HandIn, made: &[String], revert: &str) -> Result<bool, String> {
+    let tree = s.tree;
+    let at = head(tree);
+    if made
+        .iter()
+        .all(|c| git(tree, &["cherry-pick", "--allow-empty", c]).0 == Some(0))
+    {
+        return Ok(true);
+    }
+    clean(tree);
+    let _ = git(tree, &["checkout", "-q", "--detach", &at]);
+    if git(tree, &["revert", "--no-commit", &h.commit]).0 != Some(0) {
+        clean(tree);
+        let _ = git(tree, &["checkout", "-q", "--detach", &at]);
+        return Ok(false);
+    }
+    let staged = git(tree, &["diff", "--cached", "--name-only"]).1;
+    for p in staged.lines().filter(|p| of_record(p)) {
+        let _ = git(tree, &["checkout", "HEAD", "--", p]);
+    }
+    let msg = format!(
+        "lane: batch {} - {} {} ejected from the candidate (on staging by {})",
+        s.id,
+        h.feature,
+        h.tasks.join(" "),
+        short(revert)
+    );
+    if git(tree, &["commit", "-q", "--allow-empty", "-m", &msg]).0 != Some(0) {
+        clean(tree);
+        let _ = git(tree, &["checkout", "-q", "--detach", &at]);
+        return Err("the candidate's revert could not be committed".to_owned());
+    }
+    Ok(true)
+}
+
+/// Each `revert` line of batch `id`'s ref among `lines`, in their order, taken again at `tree`'s HEAD where `d` holds its change -
+/// its `commits` picked (else its `to`), else the change reverted alone with its record put back: the changes taken out. An error
+/// where one cannot be (the ejected code would return).
+fn retake(tree: &Path, id: &str, d: &str, lines: &[Value]) -> Result<Vec<String>, String> {
+    let name = ref_of(id);
+    let mut out = Vec::new();
+    for x in lines
+        .iter()
+        .filter(|x| x["event"] == "revert" && x["branch"] == name.as_str())
+    {
+        let Some(h) = x["reverted"].as_str().filter(|h| holds(tree, d, h)) else {
+            continue;
+        };
+        let at = head(tree);
+        let commits: Vec<&str> = x["commits"].as_array().map_or_else(
+            || x["to"].as_str().into_iter().collect(),
+            |a| a.iter().filter_map(Value::as_str).collect(),
+        );
+        let picked = !commits.is_empty()
+            && commits
+                .iter()
+                .all(|c| git(tree, &["cherry-pick", "--allow-empty", c]).0 == Some(0));
+        if !picked {
+            clean(tree);
+            let _ = git(tree, &["checkout", "-q", "--detach", &at]);
+            if !revert_alone(tree, id, h, "taken again at the cut") {
+                clean(tree);
+                return Err(format!(
+                    "lane: batch {id}'s ejection of {} cannot be made again at its cut {}",
+                    short(h),
+                    short(d)
+                ));
+            }
+        }
+        out.push(h.to_owned());
+    }
+    Ok(out)
+}
+
+/// THE FIX-UP PICKED AGAIN onto `tree`'s HEAD below which the changes `out` were taken out (468 T110): a pick that stops only on files
+/// those changes made has those paths taken as HEAD has them and is committed under the fix-up's own message - its edits there mended
+/// code that has left the candidate (lane-124's r175 rewrote 475 T05's lines for the review's finding f174), and the rest of its work
+/// (r175's lint over 37 crates) still rides. False, the tree back at HEAD, where it stops on any other path or cannot be committed.
+fn repick(tree: &Path, fix: &str, out: &[String]) -> bool {
+    let at = head(tree);
+    if git(tree, &["cherry-pick", "--allow-empty", fix]).0 == Some(0) {
+        return true;
+    }
+    let theirs: Vec<String> = out
+        .iter()
+        .flat_map(|c| {
+            git(
+                tree,
+                &["diff-tree", "--no-commit-id", "--name-only", "-r", c],
+            )
+            .1
+            .lines()
+            .map(str::to_owned)
+            .collect::<Vec<_>>()
+        })
+        .collect();
+    let stops = git(tree, &["diff", "--name-only", "--diff-filter=U"]).1;
+    let ours = !stops.trim().is_empty() && stops.lines().all(|p| theirs.iter().any(|t| t == p));
+    if ours {
+        // removed from the index and the tree, then put back where HEAD has it: one route for a path HEAD has and one it lacks
+        for p in stops.lines() {
+            let _ = git(tree, &["rm", "-q", "-f", "--", p]);
+            let _ = git(tree, &["checkout", "HEAD", "--", p]);
+        }
+    }
+    if ours
+        && git(
+            tree,
+            &["commit", "-q", "--allow-empty", "--no-edit", "-C", fix],
+        )
+        .0 == Some(0)
+    {
+        return true;
+    }
+    clean(tree);
+    let _ = git(tree, &["checkout", "-q", "--detach", &at]);
+    false
 }
 
 /// `h`'s code taken out of `tree`'s HEAD by `git revert`, its record put back as HEAD has it, and committed: false where it cannot be.
@@ -390,45 +518,20 @@ pub(in crate::runner::run) fn reform(
         .into_iter()
         .filter(|x| x["batch"] == id)
         .collect();
-    let (mut took, mut dropped, mut picked) = (false, false, false);
-    for x in &lines {
-        let at = head(tree);
-        if x["event"] == "revert" && x["branch"] == name.as_str() {
-            let Some(h) = x["reverted"].as_str().filter(|h| holds(tree, d, h)) else {
-                continue;
-            };
-            let commits: Vec<&str> = x["commits"].as_array().map_or_else(
-                || x["to"].as_str().into_iter().collect(),
-                |a| a.iter().filter_map(Value::as_str).collect(),
-            );
-            let picked = !commits.is_empty()
-                && commits
-                    .iter()
-                    .all(|c| git(tree, &["cherry-pick", "--allow-empty", c]).0 == Some(0));
-            if !picked {
-                clean(tree);
-                let _ = git(tree, &["checkout", "-q", "--detach", &at]);
-                if !revert_alone(tree, id, h, "taken again at the cut") {
-                    clean(tree);
-                    return Err(format!(
-                        "lane: batch {id}'s ejection of {} cannot be made again at its cut {}",
-                        short(h),
-                        short(d)
-                    ));
-                }
-            }
+    // the batch's reverts first, then its fix-up (468 T110): a fix-up that mended a change ejected after it stops only on that change's
+    // files, which [`repick`] takes as the revert left them - picked in the log's order it came first and the revert then stopped
+    let out = retake(tree, id, d, &lines)?;
+    let (mut took, mut dropped) = (!out.is_empty(), false);
+    // the fix-up's one commit, where the batch has a `fixup` line: a re-owed fix-up writes more (468 T40, `fixup::late`)
+    if let Some(c) = fix.filter(|_| {
+        lines
+            .iter()
+            .any(|x| x["event"] == super::super::fixup::KIND)
+    }) {
+        if repick(tree, c, &out) {
             took = true;
-        } else if x["event"] == super::super::fixup::KIND && !picked {
-            // the fix-up's one commit picked once, at its first `fixup` line: a re-owed fix-up writes more (468 T40, `fixup::late`)
-            picked = true;
-            let Some(c) = fix else { continue };
-            if git(tree, &["cherry-pick", "--allow-empty", c]).0 == Some(0) {
-                took = true;
-            } else {
-                clean(tree);
-                let _ = git(tree, &["checkout", "-q", "--detach", &at]);
-                dropped = true;
-            }
+        } else {
+            dropped = true;
         }
     }
     if !took {

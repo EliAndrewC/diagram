@@ -97,6 +97,7 @@ fn reset(w: &World, to: &str) {
 #[test]
 fn the_candidate_s_revert_falls_back_to_the_change_alone_and_each_way_it_cannot_be_made_is_said() {
     let w = world("lane-red-onto");
+    let l = lane(&w);
     let h = hand_in(&w.e);
     let name = ref_of("lane-1");
     let s = Snap {
@@ -105,37 +106,37 @@ fn the_candidate_s_revert_falls_back_to_the_change_alone_and_each_way_it_cannot_
         tree: &w.root,
     };
     // no candidate
-    let e = onto_candidate(&s, &h, &[], "r").unwrap_err();
+    let e = onto_candidate(&l, &s, &h, &[], "r").unwrap_err();
     assert!(e.contains("names no commit"), "{e}");
     // a candidate that is no commit: it cannot be checked out
     let tree_obj = git(&w.root, &["rev-parse", &format!("{}^{{tree}}", w.base)]);
     git(&w.root, &["update-ref", &name, &tree_obj]);
-    let e = onto_candidate(&s, &h, &[], "r").unwrap_err();
+    let e = onto_candidate(&l, &s, &h, &[], "r").unwrap_err();
     assert!(e.contains("could not be checked out"), "{e}");
     // at e: r1 (made at y) does not pick, so e is reverted alone and committed
     git(&w.root, &["update-ref", &name, &w.e]);
-    let (first, gained) = onto_candidate(&s, &h, &[w.r1.clone()], &w.r1).unwrap();
+    let (first, gained) = onto_candidate(&l, &s, &h, &[w.r1.clone()], &w.r1).unwrap();
     assert_eq!(gained, [first.clone()]);
     assert_eq!(git(&w.root, &["rev-parse", &name]), first);
     assert!(!w.root.join("f.txt").exists());
     // at y: neither r2 (made at z) nor a revert of e applies
     reset(&w, &w.base);
     git(&w.root, &["update-ref", &name, &w.y]);
-    let e = onto_candidate(&s, &h, &[w.r2.clone()], &w.r2).unwrap_err();
+    let e = onto_candidate(&l, &s, &h, &[w.r2.clone()], &w.r2).unwrap_err();
     assert!(e.starts_with("neither "), "{e}");
     // at e again, the commit refused by a hook
     reset(&w, &w.base);
     git(&w.root, &["update-ref", &name, &w.e]);
     let hook = w.common.join("hooks/pre-commit");
     l7r_gate_core::write_executable(&hook, "#!/bin/sh\nexit 1\n");
-    let e = onto_candidate(&s, &h, &[w.r1.clone()], &w.r1).unwrap_err();
+    let e = onto_candidate(&l, &s, &h, &[w.r1.clone()], &w.r1).unwrap_err();
     assert!(e.contains("could not be committed"), "{e}");
     std::fs::remove_file(&hook).unwrap();
     // the ref locked by another writer: it cannot be moved
     reset(&w, &w.base);
     let lock = w.common.join(format!("{name}.lock"));
     std::fs::write(&lock, "").unwrap();
-    let e = onto_candidate(&s, &h, &[w.r1.clone()], &w.r1).unwrap_err();
+    let e = onto_candidate(&l, &s, &h, &[w.r1.clone()], &w.r1).unwrap_err();
     assert!(e.contains("moved while it was reverted"), "{e}");
     std::fs::remove_file(&lock).unwrap();
 }
@@ -344,4 +345,30 @@ fn a_merge_of_main_stopped_on_the_archive_alone_is_finished_by_its_rule() {
     assert!(onto_main(&root, &tip));
     assert!(d.join("archive/tasks-done/003-T92-T92.md").exists());
     assert_eq!(git(&root, &["rev-parse", "HEAD^1"]), tip);
+}
+
+/// THE FIX-UP PICKED AGAIN (468 T110, [`repick`]): clean where nothing below it moved; past a revert of `e`, its stop on `e`'s own
+/// file taken as the revert left it; a stop on a file no change taken out made, or a commit refused, leaves the tree where it was.
+#[test]
+fn the_fix_up_picked_again_takes_its_stops_in_the_ejected_change_s_files_as_the_revert_left_them() {
+    let w = world("lane-red-repick");
+    // z: f.txt written `z` on y, the fix-up's stand-in
+    let z = git(&w.root, &["rev-parse", &format!("{}^", w.r2)]);
+    reset(&w, &w.y);
+    assert!(repick(&w.root, &z, &[]));
+    // at r1 (f.txt gone, e's revert's stand-in): its stop on f.txt is e's, so taken as r1 has it
+    reset(&w, &w.r1);
+    assert!(repick(&w.root, &z, &[w.e.clone()]));
+    assert_eq!(git(&w.root, &["rev-parse", "HEAD^"]), w.r1);
+    assert!(!w.root.join("f.txt").exists());
+    // the same stop with no change taken out: not the fix-up's to drop
+    reset(&w, &w.r1);
+    assert!(!repick(&w.root, &z, &[]));
+    assert_eq!(git(&w.root, &["rev-parse", "HEAD"]), w.r1);
+    // the commit refused by a hook
+    let hook = w.common.join("hooks/pre-commit");
+    l7r_gate_core::write_executable(&hook, "#!/bin/sh\nexit 1\n");
+    assert!(!repick(&w.root, &z, &[w.e.clone()]));
+    assert_eq!(git(&w.root, &["rev-parse", "HEAD"]), w.r1);
+    std::fs::remove_file(&hook).unwrap();
 }

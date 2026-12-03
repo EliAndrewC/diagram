@@ -1,0 +1,63 @@
+//! AN EJECTION THE CANDIDATE CANNOT TAKE, REBUILT FROM THE SNAPSHOT (468 T110): lane-124's shape. Its fix-up r175 (ee42b338c8) arrived
+//! on the candidate mending the lines of 475 T05 (08f76c0f43), the tier review's finding f174; the next attempt's open f174 ejected
+//! T05, its revert on `staging` (67d6bee511) clean - but on the candidate, the fix-up's commit on top of the change, neither that
+//! revert nor `git revert` of the change applied (the fix-up had rewritten the same lines), so the batch ended with landed [] - 14
+//! green changes and 47 minutes of fix-up dropped. Now the candidate is formed again at the snapshot: the batch's own reverts, the
+//! change's revert, then the fix-up picked again, its stops in the ejected change's own files taken as the revert left them.
+
+use super::*;
+
+/// The fix-up of batch lane-1 committed on its ref: `files` written in a tree at the ref.
+fn fix_up(w: &World, files: &[(&str, &str)]) -> String {
+    let name = "refs/l7r/batch/lane-1";
+    let tree = w.dir.path().join("fix-lane-1");
+    let at = tree.to_string_lossy().into_owned();
+    git(&w.clone, &["worktree", "add", "-q", "--detach", &at, name]);
+    for (p, text) in files {
+        put(&tree, p, text);
+    }
+    git(&tree, &["add", "-A"]);
+    git(&tree, &["commit", "-qm", "the fix-up"]);
+    let fix = git(&tree, &["rev-parse", "HEAD"]);
+    git(&w.clone, &["update-ref", name, &fix]);
+    fix
+}
+
+#[test]
+fn lane_124_a_fix_up_mending_the_ejected_change_s_lines_is_rebuilt_and_the_rest_lands() {
+    let w = bad_world("lane-snapshot-rebuilt");
+    std::fs::write(w.common.join("gap"), "b.txt - lines no test reaches: 3\n").unwrap();
+    let one = w.on_develop("T01", "x.txt", "x\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(of(&w, "fixup").len(), 1);
+    // the fix-up mends T01's own lines (f174) and the one-pass red (fixed.txt)
+    let fix = fix_up(&w, &[("x.txt", "x, mended\n"), ("fixed.txt", "fixed\n")]);
+    let row = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  T01: owes its claims round\n";
+    std::fs::write(w.common.join("refuse-T01"), row).unwrap();
+    assert_eq!(step(&l), Ok(true));
+    let said = w.owed().join("\n");
+    assert!(!said.contains("cannot be made"), "{said}");
+    let landed = of(&w, "landed");
+    assert_eq!(landed[0]["ejected"], json!([one]), "{:?}", w.events());
+    assert_eq!(landed[0]["landed"], json!([two]), "{said}");
+    // the fix-up's other work rode the rebuilt candidate to main; the ejected change's file, mended or not, did not
+    assert_eq!(w.origin_holds("fixed.txt"), "fixed");
+    assert!(!tree_holds(&w, "origin/main", "x.txt"));
+    // the candidate's revert line names the rebuilt commit, which reverts T01 on the snapshot's chain
+    let revert = of(&w, "revert");
+    let on = revert
+        .iter()
+        .find(|x| x["branch"] == "refs/l7r/batch/lane-1");
+    assert!(
+        on.is_some_and(|x| x["reverted"] == one.as_str()),
+        "{revert:?}"
+    );
+    // the fix-up's own commit is kept whole (its mend of T01 is the repair's to read): main lacks only that part of it
+    assert!(
+        said.contains("is kept at refs/l7r/fixup-ended/lane-1"),
+        "{said}"
+    );
+    assert_eq!(tip(&w, "refs/l7r/fixup-ended/lane-1"), fix);
+}
