@@ -4,7 +4,7 @@
 //! minutes before - every freed tree asked the same `POOL_IDLE_OK` line again, a whole turn of the coordinator's context each.
 //!
 //! THE HOLD IS A FILE, `pool-hold.json` of the git common directory beside the pool's registry: `{"tasks": [{"name": "468 T108",
-//! "reason": ..., "utc": ...}]}`, one entry a task, each with the reason it was held for. `make pool-hold TASKS="<F TN ...>"
+//! "reason": ..., "utc": ...}]}`, one entry a task, each with the reason it was held for. `make pool-hold TASKS="<F> T<n> [T<n> ...] [<F> T<n> ...]"
 //! REASON="<why>"` adds to it ([`set`]); `make pool-hold CLEAR=1 [TASKS=...]` lifts the named tasks, or every one ([`clear`]); a
 //! builder's tree taken for a held task (`make builder-brief`, the GM's go acted on) lifts that task too. The policy's gather
 //! (`builder_queue::policy::gather_passed`) passes a held task's queue entry or unlisted task over, said as `passed` with its reason;
@@ -65,38 +65,51 @@ pub fn holding<'a>(held: &'a [Held], name: &str) -> Option<&'a Held> {
     held.iter().find(|h| h.name == name)
 }
 
-/// `TASKS="468 T108 T109 451 T3"` as names, `468 T108`: a feature's number (or its directory's name) and the tasks after it;
-/// an error naming the word for a task before any feature, or a word that is neither.
+/// `TASKS="468 T108 T109 451 T3"` as names, `468 T108`: a feature's number (or its directory's name) and the tasks after it,
+/// or a pair joined by a colon, `468:T108` (468 T135: a session's first two tries were `463:T032` and the pairs form);
+/// an error naming the word for a task before any feature, or a word that is neither, with the forms read.
 ///
 /// # Errors
 /// The word for a task before any feature, or a word that is neither a feature nor a task.
 pub fn parse(words: &str) -> Result<Vec<String>, String> {
     let mut feature: Option<String> = None;
     let mut out = Vec::new();
-    for w in words
+    for word in words
         .split(|c: char| c.is_whitespace() || c == ',')
         .filter(|w| !w.is_empty())
     {
-        let digits: String = w.chars().take_while(char::is_ascii_digit).collect();
-        let rest = &w[digits.len()..];
-        if !digits.is_empty() && (rest.is_empty() || rest.starts_with('-')) {
-            feature = Some(digits);
-        } else if is_task(w) {
-            let f = feature.as_ref().ok_or_else(|| {
-                format!("{w} names no feature: give the feature's number before it, as TASKS=\"468 {w}\"")
-            })?;
-            out.push(format!("{f} {w}"));
-        } else {
-            return Err(format!(
-                "{w} is neither a feature's number nor a task id (T<n>)"
-            ));
+        let parts: Vec<&str> = word.split(':').collect();
+        if parts.iter().any(|p| p.is_empty()) {
+            return Err(format!("{word} {FORMS}"));
+        }
+        for w in parts {
+            let digits: String = w.chars().take_while(char::is_ascii_digit).collect();
+            let rest = &w[digits.len()..];
+            if !digits.is_empty() && (rest.is_empty() || rest.starts_with('-')) {
+                feature = Some(digits);
+            } else if is_task(w) {
+                let f = feature.as_ref().ok_or_else(|| {
+                    format!("{w} names no feature: give the feature's number before it, as TASKS=\"468 {w}\"")
+                })?;
+                out.push(format!("{f} {w}"));
+            } else {
+                return Err(format!(
+                    "{w} is neither a feature's number nor a task id (T<n>): {FORMS}"
+                ));
+            }
         }
     }
     if out.is_empty() {
-        return Err("no task named: TASKS=\"<feature> T<n> ...\"".to_owned());
+        return Err(
+            "no task named: TASKS=\"<feature> T<n> [T<n> ...]\", or <feature>:T<n>".to_owned(),
+        );
     }
     Ok(out)
 }
+
+/// The forms [`parse`] reads, said in its refusals.
+const FORMS: &str =
+    "give each feature's number before its tasks, TASKS=\"468 T108 T109 451 T3\", or each pair as 468:T108";
 
 /// `T108`, `T12a`.
 fn is_task(w: &str) -> bool {

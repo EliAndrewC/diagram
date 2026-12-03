@@ -1,4 +1,4 @@
-//! `l7r-gate pool-hold` - `make pool-hold TASKS="<F TN ...>" REASON="<why>"`, `make pool-hold CLEAR=1 [TASKS=...]` and a bare `make
+//! `l7r-gate pool-hold` - `make pool-hold TASKS="<F> T<n> [T<n> ...] [<F> T<n> ...]" REASON="<why>"`, `make pool-hold CLEAR=1 [TASKS=...]` and a bare `make
 //! pool-hold` that lists the hold (468 T130): the picks the session holds for the GM's go, recorded once in the git common directory
 //! (`l7r_shared::pool_hold`), which the scheduling policy passes over - `make builder-next` and the pool-idle Stop - until they are
 //! lifted here or a builder's tree is taken for one ([`go`], the GM's go acted on). WHY: the pool-idle Stop asked the same
@@ -70,7 +70,7 @@ pub fn run(cwd: &Path, tasks: &str, reason: &str, clear: bool, utc: &str) -> Rep
         return reply(out, String::new(), 0);
     }
     if !l7r_shared::escape::enough(reason.trim()) {
-        return refused("pool-hold: a hold states why - make pool-hold TASKS=\"<F TN ...>\" REASON=\"<why it waits, two words or more>\"\n".to_owned());
+        return refused("pool-hold: a hold states why - make pool-hold TASKS=\"<F> T<n> [T<n> ...] [<F> T<n> ...]\" REASON=\"<why it waits, two words or more>\"\n".to_owned());
     }
     if let Err(e) = pool_hold::set(&p.common, &names, reason.trim(), utc) {
         return reply(String::new(), format!("pool-hold: not written - {e}\n"), 1);

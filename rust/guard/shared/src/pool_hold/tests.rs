@@ -20,6 +20,16 @@ fn the_tasks_are_read_with_their_feature() {
     assert!(parse("468 T1A").is_err());
     assert!(parse("468").unwrap_err().contains("no task named"));
     assert!(parse("  ").is_err());
+    // 468 T135: a feature before several tasks, and the pair joined by a colon, both read; a bad word's refusal shows the forms
+    assert_eq!(
+        parse("463 T032 T033").unwrap(),
+        parse("463:T032 463:T033").unwrap()
+    );
+    assert_eq!(parse("463:T032 T033").unwrap(), ["463 T032", "463 T033"]);
+    assert!(parse("463:bogus")
+        .unwrap_err()
+        .contains("TASKS=\"468 T108 T109 451 T3\""));
+    assert!(parse(":T1").is_err());
 }
 
 #[test]
