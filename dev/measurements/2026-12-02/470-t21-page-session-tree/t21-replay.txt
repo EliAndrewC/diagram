@@ -1,0 +1,146 @@
+sessions 201 subagent transcripts 1883
+first user row holds a BUILDER-BRIEF marker: {False: 201}
+
+writes by (who, tool, place):
+    2362  ('main', 'Edit', 'own tree')
+    1421  ('main', 'Bash', 'other /tmp')
+     332  ('main', 'Write', 'own tree')
+     206  ('main', 'Bash', 'elsewhere')
+     146  ('main', 'Bash', 'dev')
+     115  ('main', 'Write', 'other /tmp')
+      75  ('sub', 'Edit', 'own tree')
+      57  ('main', 'Bash', 'check scratch')
+      37  ('sub', 'Bash', 'other /tmp')
+      17  ('main', 'Bash', 'own tree')
+       6  ('main', 'Write', 'check scratch')
+       4  ('sub', 'Bash', 'check scratch')
+       3  ('sub', 'Bash', 'dev')
+       3  ('sub', 'Bash', 'elsewhere')
+       2  ('main', 'Bash', 'scratch')
+       2  ('sub', 'Write', 'other /tmp')
+       1  ('main', 'Bash', 'mirror .specify')
+       1  ('main', 'Bash', 'the mirror /diagram')
+
+total writes 4790; outside tree/scratch/check/dev: 1786
+    642  ('main', 'other /tmp', '/tmp')
+     56  ('main', 'elsewhere', '/')
+     55  ('main', 'elsewhere', '//')
+     51  ('main', 'other /tmp', '/tmp/c4')
+     37  ('main', 'other /tmp', '/tmp/l7r-s5c')
+     36  ('main', 'elsewhere', '/questions')
+     35  ('main', 'other /tmp', '/tmp/c1')
+     35  ('main', 'other /tmp', '/tmp/c3')
+     35  ('main', 'other /tmp', '/tmp/pb-checks/p12-fan-dryplot')
+     25  ('main', 'other /tmp', '/tmp/s2-450')
+     25  ('main', 'other /tmp', '/tmp/t371f')
+     24  ('main', 'elsewhere', '/sources/010-works-cited')
+     22  ('main', 'other /tmp', '/tmp/s3-450')
+     21  ('main', 'other /tmp', '/tmp/t371c')
+     20  ('main', 'other /tmp', '/tmp/t28c')
+     20  ('main', 'other /tmp', '/tmp/b')
+     19  ('main', 'other /tmp', '/tmp/t22c')
+     19  ('main', 'other /tmp', '/tmp/c5')
+     19  ('main', 'other /tmp', '/tmp/t371e')
+     18  ('main', 'other /tmp', '/tmp/l7r-s5')
+     17  ('main', 'other /tmp', '/tmp/t192s')
+     16  ('main', 'other /tmp', '/tmp/t358a')
+     15  ('main', 'other /tmp', '/tmp/l7r-450-s1')
+     15  ('main', 'other /tmp', '/tmp/l7r-0323')
+     14  ('main', 'other /tmp', '/tmp/s4c')
+
+make targets (top 40):
+     813  record
+     711  record-owed
+     624  record-checked
+     571  check-bundle
+     378  question-sizes
+     317  archive-find
+     312  apply-edits
+     275  glossary
+     260  quote-verbatim
+     243  source-outcome
+     215  append
+     197  source-pages
+     176  record-prepass
+     172  lines
+     159  reserve
+     143  research-claim
+     116  rust-test
+     111  money-candidates
+     101  modal-triage
+      95  ledger-owed
+      93  modal-triaged
+      69  citations
+      63  test-file
+      56  research-search
+      52  canon
+      48  archive-inbox
+      43  research-claims
+      41  modal-bundle
+      36  arbiter-bundle
+      31  translation-owed
+      27  set-down
+      26  help
+      18  quick
+      17  archive
+      16  sources-consulted
+      16  arbiter-ruled
+      14  style-prepass
+      14  impl-check
+      13  notes
+      11  modal
+
+tool calls main/sub: 12732 11412
+
+samples, outside and not /tmp:
+  main Bash elsewhere // 25ad593d
+  main Bash elsewhere // 25ad593d
+  main Bash elsewhere /review-ledger.md ef43ed22
+  main Bash elsewhere /li> bad3126b
+  main Bash elsewhere /questions/0319-when-did-cotton-become-ordinary-clothing-in-china.notes.html 6c01a6cf
+  main Bash elsewhere /sources/010-works-cited/36550-roy-2011-cotton-cloth-india.html 32609a45
+  main Bash elsewhere /sources/010-works-cited/36780-bjnews-laufer-potato-excerpt.html 61c09093
+  main Bash elsewhere /*/g 996c8d75
+  main Bash elsewhere /449-rust-codebase/briefs/t197-g2-handoff.md b8649da6
+  main Bash elsewhere /^/g e4a31b0e
+  main Bash elsewhere /questions/0123-*drawing.notes.html 455339f9
+  main Bash elsewhere /449-rust-codebase/briefs/t274-handoff.md 455339f9
+  main Bash elsewhere /「寺院の僧侶の居住する場所、また寺内の時食を調える、つまり台所も兼ねる場合がある。」/「寺院の僧侶が居住する場所であり、寺内の食事を調える台所を兼ねる場合もある。」/ 7dd20c4f
+  main Bash elsewhere /,/<\/result>/p d68eb368
+  main Bash elsewhere //ja.wikipedia.org/wiki/%E9%99%A3%E5%B1%8B e103ec21
+  main Bash elsewhere /010-works-cited/37230-koshikake-jawiki.html 4354626a
+  main Bash mirror .specify /diagram/.specify/source-archive/2d/2deb775751d7/20261002T124412Z/text.txt a3c91d65
+  main Bash elsewhere /l7r-handoffs/T192-sample-session.md e07597a4
+  main Bash elsewhere /l7r-handoffs/T192-sample-session.md e07597a4
+  main Bash elsewhere /[TAG]/g d3420a98
+  main Bash elsewhere /[TAG]/g d3420a98
+  main Bash elsewhere /span></li> 835088a0
+  main Bash the mirror /diagram /diagram/interactive/assets/modals/sheet/garden.md a23a3a40
+  main Bash elsewhere /full/full/0/default.jpg b92b5a45
+  main Bash elsewhere /\n/g 298385f5
+  main Bash elsewhere /a></p> 298385f5
+  main Bash elsewhere /span></li> 4ebda268
+  main Bash elsewhere /a></p> 4ebda268
+  main Bash elsewhere /sup></li> 4ebda268
+  main Bash elsewhere /sources/010-works-cited 4ebda268
+  main Bash elsewhere /sources/010-works-cited 4ebda268
+  main Bash elsewhere /\n/g c4391fac
+  main Bash elsewhere /$1/gs fa46df9e
+  main Bash elsewhere /$1/gs fa46df9e
+
+sessions writing other /tmp: 196 of 201
+
+/tmp top-level names written: 547 ; written by more than one session: 33
+   16 sessions  /tmp/owed.txt
+   12 sessions  /tmp/pb-checks
+   10 sessions  /tmp/owed2.txt
+    8 sessions  /tmp/owed3.txt
+    5 sessions  /tmp/l7r-pass
+    3 sessions  /tmp/s453
+    3 sessions  /tmp/s2
+    2 sessions  /tmp/rec.log
+    2 sessions  /tmp/t22c
+    2 sessions  /tmp/c1
+    2 sessions  /tmp/s4
+    2 sessions  /tmp/c4
+names shared by two sessions the same day: 26

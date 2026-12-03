@@ -1066,3 +1066,7 @@ A later session reopening one starts from its task's record and its results file
   4.1 to 6.9 min a tree (57.0 min in all) and 1,752 MB a tree (19.3 GB in all), no tree left cold by the disk floor. **Adopted**
   as migration.md's measured lines under D4's expected ones: the trees stand warm for step 8's cutover; D4's minutes held, its
   disk lines are a grown cache's, not a warmed one's.
+- `dev/measurements/2026-12-02/470-t21-page-session-tree/` - 470 T21: a page session needs nothing in a pool tree a builder lacks
+  but one `make record` (5.9 s cold); its marker reaches no reader (a top-level `claude -p`, no `agent_id`); a replay of 201 page
+  sessions found 0 of 4,790 writes a confinement would catch and 1,575 `/tmp` writes it would refuse. **Left for the session**: the
+  confinement as 470 T79 (build or withdraw); the page sessions' scratch moved off named `/tmp` paths **filed** as 470 T80.

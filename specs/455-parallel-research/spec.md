@@ -30,6 +30,10 @@ blocking on that research very often."*
 
 - Where a page session runs: its own clone or worktree (agenda item 8, worktrees against clones), and how its pages reach main
   beside a builder's landing (one landing at a time through main).
+  Note (470 T21, 2026-12-02): in the develop branch layout a page session runs in the pages role's worktree,
+  `/diagram/.worktrees/pages` (463 D8, T073; `scripts/pages/page-session.sh`); before it, in the clone it was started from. A pool
+  tree would serve it with one `make record` (5.9 s), and confining it there catches nothing measured
+  (`dev/measurements/2026-12-02/470-t21-page-session-tree/results.md`).
 - How the backlog is worked in parallel: `make research-backlog` items picked up by page sessions while code builds, and what
   a code task does when an item it touched is mid-search.
 - What T243's blocking column shows research costing before and after.
