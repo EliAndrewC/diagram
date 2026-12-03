@@ -67,6 +67,9 @@ pub fn holding<'a>(held: &'a [Held], name: &str) -> Option<&'a Held> {
 
 /// `TASKS="468 T108 T109 451 T3"` as names, `468 T108`: a feature's number (or its directory's name) and the tasks after it;
 /// an error naming the word for a task before any feature, or a word that is neither.
+///
+/// # Errors
+/// The word for a task before any feature, or a word that is neither a feature nor a task.
 pub fn parse(words: &str) -> Result<Vec<String>, String> {
     let mut feature: Option<String> = None;
     let mut out = Vec::new();
@@ -123,6 +126,9 @@ fn write(common: &Path, held: &[Held]) -> Result<(), String> {
 }
 
 /// `names` held for `reason` at `utc`, beside the tasks already held; a task held again takes the new reason.
+///
+/// # Errors
+/// The hold file's path and the write's error, where it cannot be written.
 pub fn set(common: &Path, names: &[String], reason: &str, utc: &str) -> Result<(), String> {
     let mut held = read(common);
     held.retain(|h| !names.contains(&h.name));
