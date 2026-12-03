@@ -34,6 +34,10 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T130 pool-idle's standing escape (468 T107) is re-armed by every tree freed, even when the pick is the same task held for the GM: 2026-12-03 ~11:10Z a builder's hand-in freed b2 and the Stop blocked again for 468 T108, a round-two pick held for the GM's go, the same pick the session had passed minutes before. A freed tree whose pick and the policy's next picks are unchanged and held by a standing reason (a GM-go hold) is not a new decision; also let the session record such a hold once (e.g. make pool-hold TASKS= REASON=) so the scheduler skips those picks until the GM's go
       research: rendering
+- [ ] T131 the Stop hook's 'finished-run: ... is still going; the harness will wake this session ... Nothing more to arm.' lines ride on every blocking Stop message (2026-12-03 12:00-12:45Z: on each pool-idle block, one line per running lane-wait or tier-review, ~250 bytes each) though they ask nothing - the GM: 'I'm still seeing a LOT of hook and tool chatter'. Say a running wait's note only when the session is about to end with nothing armed; never append it to another hook's block
+      research: rendering
+- [ ] T132 the 'PROMISED FOR LATER, NOT OWED' Stop check fires again on a turn whose plan an existing owed item already holds: 2026-12-03 ~12:25Z it blocked twice for 'once both are on main I'll ... start round two', which owed #142 (written ~12:05Z, the GM's go) already holds, and it alternated with the pool-idle block so each final message had to answer both. Match a promise to the open owed items (by their words or a named #id) before blocking, and let a final message name '#142' to pass
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
