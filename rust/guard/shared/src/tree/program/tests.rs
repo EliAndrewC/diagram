@@ -730,3 +730,34 @@ fn an_unclosed_string_ends_at_its_line_and_a_comment_is_blank() {
     assert!(super::code("x = 'a b\ny = (1)").ends_with("\ny = (1)"));
     assert_eq!(super::parse::mask("x = 1 # (a)\ny"), "x = 1      \ny");
 }
+
+/// 470 T23 (470 T06's replay, agent a40c2e70, 2026-12-01): a literal an element of the list or tuple a `for` iterates, its variable
+/// bound nowhere else and every other use of it opened to read or read through `Path`, names nothing, beside a computed write too; the
+/// variable written, rebound, handed on, never used or in an f-string's placeholder, or the display wrapped in a call, stays named.
+#[test]
+fn a_literal_a_for_iterates_only_to_read_is_a_read() {
+    const T: &str = "/home/agent/.claude/projects/x.jsonl";
+    let any = |p: &str| p == T;
+    for body in [
+        "for path in [\"/home/agent/.claude/projects/x.jsonl\"]: open(path)\njson.dump(out, open(\"t.json\",\"w\"))",
+        "out = []\nfor p in ('/home/agent/.claude/projects/x.jsonl', 'b'):\n    for l in open(p, 'r'):\n        out.append(l)\n    s = Path(p).read_text()\nopen(o, 'w').write(str(out))",
+        "rows = [l for p in ['/home/agent/.claude/projects/x.jsonl'] for l in open(p)]\nopen(o, 'w')",
+    ] {
+        for placed in [false, true] {
+            let got = all_program_names(body, Some("/w"), true, placed, &any);
+            assert!(got.is_empty(), "{body} placed={placed}: {got:?}");
+        }
+    }
+    for body in [
+        "for p in ['/home/agent/.claude/projects/x.jsonl']: open(p, 'w')",
+        "for p in ['/home/agent/.claude/projects/x.jsonl']: shutil.rmtree(p)",
+        "for p in ['/home/agent/.claude/projects/x.jsonl']: print(1)\nopen(o, 'w')",
+        "for p in ['/home/agent/.claude/projects/x.jsonl']: open(p)\np = 'b'\nopen(o, 'w')",
+        "for p in ['/home/agent/.claude/projects/x.jsonl']: open(p)\nput(f'{p}.bak')",
+        "for p in sorted(['/home/agent/.claude/projects/x.jsonl']): open(p, 'w')",
+        "for p in ['/home/agent/.claude/projects/x.jsonl']: open(p)\nfor p in ['c']: open(p, 'w')",
+    ] {
+        let got = all_program_names(body, Some("/w"), true, true, &any);
+        assert!(got.contains(&T.to_owned()), "{body}: {got:?}");
+    }
+}

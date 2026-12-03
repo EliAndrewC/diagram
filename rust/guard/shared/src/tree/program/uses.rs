@@ -38,6 +38,7 @@ pub(super) fn only_read(body: &str, lit: &str, masked: &OnceCell<String>) -> boo
                 || copy_source(before, after)
                 || wrapper_run(body, masked, start)
                 || name_read(body, masked, start)
+                || loop_read(body, masked, start)
         })
 }
 
@@ -152,22 +153,11 @@ fn name_read(body: &str, masked: &OnceCell<String>, from: usize) -> bool {
         return false;
     }
     let bind = line_at + lhs.len() - lhs.trim_start().len();
-    // a use read whole: the span `(s, e)` - the name, or the string holding it - opened to read or read through `Path`
-    let read = |(s, e): (usize, usize)| {
-        let back = body[..s]
-            .char_indices()
-            .rev()
-            .nth(299)
-            .map_or(0, |(i, _)| i);
-        let (before, after) = (&body[back..s], &body[e..]);
-        (OPEN_BEFORE.is_match(before) && OPEN_AFTER.is_match(after))
-            || (PATH_BEFORE.is_match(before) && PATH_AFTER.is_match(after))
-    };
     // at least one use read: a name never used again fails closed, as a bound literal did (`q = 'b.rs'`)
     let used = std::cell::Cell::new(false);
     let read = |span| {
         used.set(true);
-        read(span)
+        read_whole(body, span)
     };
     let all = uses(mask, n).all(|at| at == bind || read((at, at + n.len())))
         && body.match_indices(n).all(|(i, _)| {
@@ -188,6 +178,44 @@ fn name_read(body: &str, masked: &OnceCell<String>, from: usize) -> bool {
             read((open - prefix, (close + 1).min(body.len())))
         });
     all && used.get()
+}
+
+/// Whether the span `(s, e)` of `body` - a name, or the string holding it - is read whole: opened to read or read through `Path`.
+fn read_whole(body: &str, (s, e): (usize, usize)) -> bool {
+    let back = body[..s]
+        .char_indices()
+        .rev()
+        .nth(299)
+        .map_or(0, |(i, _)| i);
+    let (before, after) = (&body[back..s], &body[e..]);
+    (OPEN_BEFORE.is_match(before) && OPEN_AFTER.is_match(after))
+        || (PATH_BEFORE.is_match(before) && PATH_AFTER.is_match(after))
+}
+
+/// Whether the literal quoted at `from` is an element of the list or tuple a `for` iterates (`for path in ['x.jsonl', ...]:`, or a
+/// comprehension's), its variable bound nowhere else and every other use of it read whole (`read_whole`): 470 T23, 470 T06's replay
+/// (agent a40c2e70, 2026-12-01), `for path in ["/home/agent/.claude/projects/x.jsonl"]: open(path)` beside `json.dump(out,
+/// open("t.json","w"))`, refused by builder-confine as a write of the transcript. The variable written, rebound, handed on, never
+/// used or in an f-string's placeholder, or the display wrapped in a call, is not read here and fails closed.
+fn loop_read(body: &str, masked: &OnceCell<String>, from: usize) -> bool {
+    if !body.contains("for") {
+        return false;
+    }
+    let mask = masked.get_or_init(|| mask(body));
+    let Some((v, bind)) = open_at(mask, from)
+        .filter(|&o| matches!(mask.as_bytes()[o], b'(' | b'['))
+        .and_then(|o| for_head(mask, o))
+    else {
+        return false;
+    };
+    let mut used = false;
+    uses(mask, v).all(|at| {
+        at == bind || {
+            used = true;
+            read_whole(body, (at, at + v.len()))
+        }
+    }) && used
+        && !placeholder(body, mask, v)
 }
 
 /// The innermost bracket open at `at` on its line, read on the mask: where it stands.
@@ -318,6 +346,11 @@ fn for_var<'m>(mask: &'m str, at: usize, n: &str) -> Option<(&'m str, usize)> {
     {
         return None;
     }
+    for_head(mask, open)
+}
+
+/// The variable of the `for` whose `in` stands just before the bracket at `open` (`g` of `for g in (`), and where it stands.
+fn for_head(mask: &str, open: usize) -> Option<(&str, usize)> {
     let head = mask[..open]
         .trim_end()
         .strip_suffix("in")
