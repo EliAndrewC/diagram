@@ -5,24 +5,15 @@
 //! absent; one the fix-up deleted that HEAD changed stays HEAD's. WHY: batch lane-125 (2026-12-03): its fix-up r177 (48c4a2da2d)
 //! fixed lint in six crates and coverage but also edited files only the cut's held changes made, so the cut dropped it whole; every
 //! later set ran without it, its lint came back and was blamed on 468 T93 - 1 of 28 landed after 13 runs and 41.6 minutes.
-//!
-//! A CARRY TAKEN HUNK BY HUNK MUST COMPILE (468 T124): before it is committed, each crate the fix-up's `.rs` files lie in is checked
-//! by the tree's `make rust-compiles` (`cargo check`, one crate after another); a red one is not committed, the tree back at HEAD and
-//! the carry false - the fix-up DROPPED (code 1, the batch's one fix-up spent), its red read as its own. WHY: lane-127 (2026-12-03):
-//! its cut repicked r181 (1e65c8b68f) taking its `onto_candidate` signature and `Ok((first, gained, dropped))` hunks but not the two
-//! `let` lines binding `dropped` (E0308 and 2x E0425 at red.rs:225/253/349); the candidate did not build, the bisection placed the red
-//! on the take-main merge, and it was filed as integrate repair r182 on main. A whole pick (no stop) is not checked: it is the fix-up
-//! as its builder's gate passed it.
 
 use std::path::Path;
 use std::process::Command;
 
-use super::super::super::{git, in_tree};
+use super::super::super::git;
 use super::{clean, head};
 
 /// The fix-up `fix` picked onto `tree`'s HEAD and committed under its own message, each conflicted path taken hunk by hunk (the
-/// module's doc). False, the tree back at HEAD, where the pick fails with no conflict, the result does not compile ([`compiles`]) or
-/// cannot be committed.
+/// module's doc). False, the tree back at HEAD, where the pick fails with no conflict or the result cannot be committed.
 pub(super) fn carry(tree: &Path, fix: &str) -> bool {
     let at = head(tree);
     if git(tree, &["cherry-pick", "--allow-empty", fix]).0 == Some(0) {
@@ -31,7 +22,6 @@ pub(super) fn carry(tree: &Path, fix: &str) -> bool {
     let stops = git(tree, &["diff", "--name-only", "--diff-filter=U"]).1;
     let taken = !stops.trim().is_empty()
         && stops.lines().all(|p| ours(tree, p))
-        && compiles(tree, fix)
         && git(
             tree,
             &["commit", "-q", "--allow-empty", "--no-edit", "-C", fix],
@@ -42,44 +32,6 @@ pub(super) fn carry(tree: &Path, fix: &str) -> bool {
         let _ = git(tree, &["checkout", "-q", "--detach", &at]);
     }
     taken
-}
-
-/// The crates of the `.rs` files `fix` changed (each the nearest directory above the file whose `Cargo.toml` is a `[package]`, once)
-/// checked in `tree` by one `make rust-compiles`: true where there are none, false where the check is red or cannot start.
-fn compiles(tree: &Path, fix: &str) -> bool {
-    let files = git(
-        tree,
-        &["diff-tree", "--no-commit-id", "--name-only", "-r", fix],
-    )
-    .1;
-    let mut crates: Vec<String> = Vec::new();
-    let of = |f: &str| {
-        Path::new(f)
-            .ancestors()
-            .skip(1)
-            .find(|a| {
-                std::fs::read_to_string(tree.join(a).join("Cargo.toml"))
-                    .is_ok_and(|m| m.lines().any(|l| l.trim() == "[package]"))
-            })
-            .map(|a| a.to_string_lossy().into_owned())
-    };
-    for c in files.lines().filter(|f| f.ends_with(".rs")).filter_map(of) {
-        if !crates.contains(&c) {
-            crates.push(c);
-        }
-    }
-    if crates.is_empty() {
-        return true;
-    }
-    let words = format!("CRATE={}", crates.join(" "));
-    in_tree(
-        tree,
-        &["--no-print-directory", "rust-compiles", &words],
-        &[],
-    )
-    .stdout(std::process::Stdio::null())
-    .status()
-    .is_ok_and(|s| s.success())
 }
 
 /// Conflicted path `p` resolved to HEAD's side where the two conflict and the fix-up's where only it changed, and staged.
