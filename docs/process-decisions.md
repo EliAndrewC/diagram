@@ -896,6 +896,21 @@ samples open to a handout rises from 77.5% to 95.3%. The sampler's 180 s step-do
 **Reopens** if a memguard kill falls with the line at 0.7, or a sample passes 8.6 GiB, or 470 T76 frees the second wide slot
 for other work (its holders then add to the same peak).
 
+## An informational lane line wakes no wait; it saves wakes, not bytes (468 T129, measured by its fix-up r187, 2026-12-03)
+
+The GM, 2026-12-03, of five wakes in 14 minutes over landed and fast-forward lines: *"That is sooooooo much output and so many
+turns!"* 468 T129 writes such lines `info`: a batch landed, a filings fast-forward, and a heartbeat while the landing runner's own
+batches move (`wake.rs`'s `MOVES`, narrowed by review f195). None of them ends `make lane-wait`. Each rides, summed up, with the next
+line that owes an action. The record, which `python3 -I replay.py /diagram/.git/l7r-lane/lane.jsonl <from> <to>` reproduces, is
+`dev/measurements/2026-12-03/468-t129-wake-bytes/results.md`.
+
+- **Wakes.** Over 08:30-11:30Z 2026-12-03, 10 -> 3. Over 11:09-11:23Z, 4 -> 0. Over 2026-12-01, 194 -> 170.
+- **Bytes.** About even: 3,190 before against 2,606 in wakes plus 611 carried to a later wake or prompt (+27). Every info line is
+  still shown once.
+
+**DECIDED** (by the task, the GM's complaint its ground): kept. **Reopens** if the bytes the session is shown, not its wakes,
+become the cost to cut: then the summary line itself would have to shrink.
+
 ## The measurements saved before the push's measurement check, each with its decision (474 T30, backfilled 2026-12-02)
 
 474 T15 made the push refuse a measurement under `dev/measurements/` that no entry here or in `dev/audits/` names (451 T320's rule).
