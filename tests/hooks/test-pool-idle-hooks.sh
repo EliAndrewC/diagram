@@ -14,6 +14,8 @@ mkdir -p "$C/.git" "$C/specs/451-x" "$W/c-b1" "$W/h"
 git -C "$C" init -q
 export POOL_IDLE_ROOT="$C"
 printf -- '- [x] T1 landed\n- [ ] T3 open\n- [ ] T4 open\n- [ ] T5 open\n' > "$C/specs/451-x/tasks.md"
+# an open GM question naming T3: a waits=GM holds only while one does (468 T90)
+printf '{"kind": "question", "status": "kept", "question": "may T3 go?"}\n' > "$C/specs/451-x/gm-review.jsonl"
 
 pool() {  # pool <tasks json of the first tree> : the first tree held by them (or free), the second free
   printf '{"trees": [{"tree": "%s", "feature": "451", "tasks": %s, "since": ""}, {"tree": "%s", "feature": "", "tasks": [], "since": ""}]}\n' \
@@ -66,6 +68,11 @@ queue 'T5 fix crates=rust/guard files=-\nT3 fix files=docs/a.md waits=GM\nT4 fix
 expect_allow 'the open entries wait on the GM and on a task'
 queue 'T5 fix crates=rust/guard files=-\nT3 fix files=docs/a.md waits=alone\n'
 expect_allow 'the only READY entry runs alone and a tree is held'
+# --- 468 T90: a waits=GM no open GM question names holds nothing: READY, and the block flags it
+queue 'T5 fix crates=rust/guard files=-\nT4 fix files=docs/a.md waits=GM\n'
+expect_block 'a GM wait with no question is handed out' '451 T4 is READY'
+expect_block 'and flagged' 'FLAG: T4 waits=GM but no open GM question names it, so it is READY.'
+expect_block 'its command kept above the flag' 'make builder-brief T=T4 F=451 KIND=fix'
 queue 'T1 fix files=-\n'
 expect_allow 'every entry landed'
 # a task whose box the tick archived to tasks-done.md is landed too, and a wait on it is over
@@ -99,7 +106,7 @@ printf -- '- [ ] T3 open\n- [ ] T6 [perf] the faster gate\n' > "$C/specs/451-x/t
 printf '{"feature": "451-x", "task": "T3", "utc": "2026-11-27T01:00:00Z"}\n' > "$C/.git/task-starts.jsonl"
 expect_block 'an unlisted performance task is named the pick' "451 T6 has no queue line and is the scheduling policy's pick"
 expect_block 'with the command that hands it out' 'make builder-brief T=T6 F=451 KIND=fix'
-queue 'T3 fix files=docs/a.md waits=GM\nT6 fix files=- waits=GM\n'
+queue 'T3 fix files=docs/a.md waits=session\nT6 fix files=- waits=session\n'
 expect_allow 'its line with waits= quiets it'
 rm "$C/.git/task-starts.jsonl"
 # --- 451 T481: a READY fix entry whose task line names a new mechanism is a command make builder-brief refuses: the block says

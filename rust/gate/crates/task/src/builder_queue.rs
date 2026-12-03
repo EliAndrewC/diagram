@@ -38,8 +38,8 @@ use crate::builder_brief::{feature_dir, task_line};
 use crate::builder_tree::{self, feature_key, refused, Pool};
 use crate::reply;
 
-const ADD_USAGE: &str = "usage: make queue-add T=<task(s)> KIND=fix|measurement|build-half|closing-half [F=<feature>] [JOBS=<1-3>] [MEASURES=<things measured>] [LOAD=1] [CRATE=\"<crate dirs>\"] [FILES=\"<paths or prefixes>\"] [WAITS=\"<T<n> GM alone>\"] [NOTE=\"<a note>\"]\n";
-const HEADER: &str = "# The builders' queue of this feature: one entry a line, in the order to hand out. make queue lists it with each entry's state\n# computed (landed, built, in flight, waiting, READY); make builder-next names the next; make queue-add appends, and a plain edit\n# does as well. A line STAYS until its task is landed; a task that needs another builder gets another line. The format and the\n# rules: rust/guard/shared/src/builder_queue.rs.\n# <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [waits=<T<n>,GM,alone,session>] [note=<the rest of the line>]\n";
+const ADD_USAGE: &str = "usage: make queue-add T=<task(s)> KIND=fix|measurement|build-half|closing-half [F=<feature>] [JOBS=<1-3>] [MEASURES=<things measured>] [LOAD=1] [CRATE=\"<crate dirs>\"] [FILES=\"<paths or prefixes>\"] [WAITS=\"<T<n> GM:<f>#<row> alone session>\"] [NOTE=\"<a note>\"]\n";
+const HEADER: &str = "# The builders' queue of this feature: one entry a line, in the order to hand out. make queue lists it with each entry's state\n# computed (landed, built, in flight, waiting, READY); make builder-next names the next; make queue-add appends, and a plain edit\n# does as well. A line STAYS until its task is landed; a task that needs another builder gets another line. The format and the\n# rules: rust/guard/shared/src/builder_queue.rs.\n# <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [waits=<T<n>,GM[:<f>#<row>],alone,session>] [note=<the rest of the line>]\n";
 const RULE: &str = "  (two entries overlap where a crate or path of one is the other's, or lies under it by whole path components)\n";
 
 /// `dir` as a reader names it: its path under the clone.
@@ -108,7 +108,52 @@ fn word(s: &State) -> String {
     }
 }
 
-fn listing(b: &Board, at: &str, known: &BTreeSet<String>) -> String {
+/// HOW LONG EACH LINE HAS STOOD (468 T90: 468 T87's `waits=GM` held ~4 h unseen): each line's last change by `git blame` of the
+/// clone's file at `at`, a committed line its committer time, an uncommitted one none; empty where git cannot blame the file.
+fn ages(p: &Pool, at: &str) -> Vec<Option<u64>> {
+    let mut ask = std::process::Command::new("git");
+    ask.arg("-C")
+        .arg(&p.clone)
+        .args(["blame", "--line-porcelain", "--", at]);
+    let Ok(out) = l7r_gate_core::spawn::output(&mut ask) else {
+        return Vec::new();
+    };
+    let (mut ages, mut time, mut ours) = (Vec::new(), None, false);
+    for l in String::from_utf8_lossy(&out.stdout).lines() {
+        if l.starts_with('\t') {
+            ages.push(time.filter(|_| !ours));
+        } else if let Some(t) = l.strip_prefix("committer-time ") {
+            time = t.parse().ok();
+        } else if l.len() > 40
+            && l.as_bytes()[40] == b' '
+            && l[..40].bytes().all(|c| c.is_ascii_hexdigit())
+        {
+            ours = l.starts_with("0000000000000000000000000000000000000000");
+        }
+    }
+    ages
+}
+
+/// ` (held <h>h<m>m)` for a waiting entry whose line names `waits=`, its line committed `since` (unix seconds); nothing otherwise.
+fn held(e: &queue::Entry, s: &State, since: Option<u64>, now: u64) -> String {
+    let waits = !e.waits.is_empty() || e.gm || e.alone || e.session;
+    match (s, since) {
+        (State::Waiting(_), Some(t)) if waits => {
+            let m = now.saturating_sub(t) / 60;
+            format!(
+                " (held {}h{:02}m, by its line's last change)",
+                m / 60,
+                m % 60
+            )
+        }
+        _ => String::new(),
+    }
+}
+
+fn listing(b: &Board, at: &str, known: &BTreeSet<String>, ages: &[Option<u64>]) -> String {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
     let words: Vec<String> = b.states.iter().map(word).collect();
     let count = |opens: &str| words.iter().filter(|w| w.starts_with(opens)).count();
     let mut out = format!(
@@ -121,12 +166,14 @@ fn listing(b: &Board, at: &str, known: &BTreeSet<String>) -> String {
         count("READY")
     );
     for (i, (e, w)) in b.entries.iter().zip(&words).enumerate() {
+        let since = ages.get(e.line.wrapping_sub(1)).copied().flatten();
         let _ = writeln!(
             out,
-            "  line {:>3}  {:<14} {:<13} {w}",
+            "  line {:>3}  {:<14} {:<13} {w}{}",
             e.line,
             e.name(),
-            e.kind
+            e.kind,
+            held(e, &b.states[i], since, now)
         );
         out += &flagged(b, i, known, "              ");
     }
@@ -563,6 +610,10 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
             at.replace(queue::FILE, "tasks.md")
         ));
     }
+    // 468 T90: a GM wait holds only while an open GM question names it - refused here, flagged and not held where a plain edit wrote it
+    if entry.gm && queue::gm::asked(&p.clone, &key, &entry).is_none() {
+        return no(format!("waits=GM: no open GM question names {} (make gm-review lists them) - ask it first (make gm-question F={key} Q=\"<the question, naming the task>\" SOURCE=\"<what raised it>\") and write WAITS=\"GM:<feature>#<the row it prints>\"; a lane condition is no GM wait: WAITS=\"T<n>\", the task whose landing ends it, or WAITS=session", entry.name()));
+    }
     let path = dir.join(queue::FILE);
     let mut text = std::fs::read_to_string(&path).unwrap_or_else(|_| HEADER.to_owned());
     if !text.ends_with('\n') {
@@ -649,7 +700,7 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
     let mut out = String::new();
     if verb == "queue" {
         for (b, at) in &all {
-            out += &listing(b, at, &known);
+            out += &listing(b, at, &known, &ages(&p, at));
         }
         out += &handout;
     } else if s.pick.is_some() {

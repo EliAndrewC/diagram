@@ -553,6 +553,7 @@ e0d7b1fff5fe779c	PASS	318	builder-brief-hooks	refuse	message-check a1ec2a2aee139
 e2dc742eaf6b9c98	PASS	188	static-runs-hooks	refuse	message-check a4beff929301454d7		BLOCKED: FOREGROUND_OK with no reason given. Give one where the token is,
 e36233fd99666c88	PASS	633	pool-idle-hooks	block	message-check a32161f2cb05f336f		pool-idle: hand-in N TN (N) waiting on the lane, and no make
 e4515d42a8c9fec3	PASS	405	escalation-hooks	refuse	message-check a86aec18df8c571c0		STANDING PROMISE, ITS CHECK NOT BACK: escalation-check, dispatched over N minutes ago,
+e50f998b9dbfdfb7	PASS	739	pool-idle-hooks	block	aeb38ab7d761a7562		pool-idle: <path> is free and N TN is READY, overlapping no task
 e54f4fd1f32e0cb0	PASS	875	context-cap-hooks	refuse	ab7bffa0599f317c4		BLOCKED: this builder's context is N tokens, past the cap of N:
 e54fa67941947191	PASS	518	no-branch-hooks	refuse	message-check afd187fa02308ded7		BLOCKED (no-branch): `git -C <path> update-ref <path> abcN` writes `develop`. staging and
 e627a18457b45e56	PASS	489	workflow-hooks	refuse	aca18caf1a04b8724		BLOCKED: an ad-hoc agent() call names no model and carries no SESSION_MODEL:

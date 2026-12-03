@@ -508,6 +508,9 @@ fn the_next_dispatch_prefers_performance_work_of_any_queue() {
         "specs/9002-y/queue.txt",
         "T05 fix files=docs/b.md waits=GM\nT06 fix files=- waits=GM\n",
     );
+    // 468 T90: a waits=GM holds only while an open GM question names its task
+    let asked = "{\"kind\": \"question\", \"status\": \"owed\", \"question\": \"T05 and T06?\"}\n";
+    put(&root, "specs/9002-y/gm-review.jsonl", asked);
     let p = crate::builder_tree::pool(&root).unwrap();
     let next = crate::builder_queue::dispatch(&p, "9001");
     let own =
@@ -525,6 +528,8 @@ fn the_next_dispatch_prefers_performance_work_of_any_queue() {
     assert!(named, "{next}");
     // no queue anywhere, and the feature's queue missing: said, and the unlisted pick named by its brief after it (461 T178)
     std::fs::remove_file(root.join("specs/9002-y/queue.txt")).unwrap();
+    // its open GM question gone too: a task a question names is never the unlisted pick
+    std::fs::remove_file(root.join("specs/9002-y/gm-review.jsonl")).unwrap();
     std::fs::remove_file(root.join("specs/9001-x/queue.txt")).unwrap();
     let next = crate::builder_queue::dispatch(&p, "9001");
     // 470 T17: a feature with no queue.txt is no error - the policy's pick (here an unlisted task) is step 1 itself, and no

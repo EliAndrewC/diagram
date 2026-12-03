@@ -117,7 +117,7 @@ fn a_feature_whose_builders_queue_names_no_open_task_still_offers_its_open_boxes
     feature(&clone, "9113-named", "Open", FAITHFUL);
     put(
         &clone.join("specs/9113-named/queue.txt"),
-        "T3 fix crates=- files=- waits=GM\n",
+        "T3 fix crates=- files=- waits=session\n",
     );
     feature(&clone, "9114-page", "Open", FAITHFUL);
     put(

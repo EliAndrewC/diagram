@@ -71,8 +71,9 @@ fn a_subagent_no_clone_the_count_reached_and_a_waiting_or_unread_queue_pass() {
     );
     // the settled count reached: one tree is held
     assert_eq!(judge(&stop("done"), Some(&clone), 1), Said::Quiet);
-    // the queue's one entry waits on the GM; the one READY entry runs alone and a tree is held
-    for waits in ["GM", "alone"] {
+    // the queue's one entry waits on the session (a GM wait holds only by an open question, 468 T90); the one READY entry runs
+    // alone and a tree is held
+    for waits in ["session", "alone"] {
         put(
             &clone.join("specs/451-x/queue.txt"),
             &format!("T3 fix files=- waits={waits}\n"),
@@ -158,7 +159,7 @@ fn the_guard_blocks_a_stop_and_records_each_verdict() {
     assert_eq!(ask("done"), "");
     put(
         &clone.join("specs/451-x/queue.txt"),
-        "T3 fix files=- waits=GM\n",
+        "T3 fix files=- waits=session\n",
     );
     assert_eq!(ask("done"), "");
     crate::shared::env::unset("POOL_IDLE_ROOT");
@@ -187,7 +188,7 @@ fn an_open_performance_task_with_no_queue_line_is_named_first() {
     // T7 lined, waiting; T6 alone unlisted and nothing READY: named alone
     put(
         &clone.join("specs/451-x/queue.txt"),
-        "T3 fix files=- waits=GM\nT7 fix files=- waits=GM\n",
+        "T3 fix files=- waits=session\nT7 fix files=- waits=session\n",
     );
     let block = refusal(&judge(&stop("done"), Some(&clone), 3)).unwrap();
     let want = format!("pool-idle: {} is free. 451 T6 has no queue line and is the scheduling policy's pick. Hand it out before this turn ends:\n  make builder-brief T=T6 F=451 KIND=fix\nOr start a line of your final message with: POOL_IDLE_OK: <why not, two words or more>\nOr, where the pick cannot be worked yet for a reason the tool cannot see, with: SCHED_OK: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n", tree.display());
@@ -195,7 +196,7 @@ fn an_open_performance_task_with_no_queue_line_is_named_first() {
     // its line written with waits=: quiet
     put(
         &clone.join("specs/451-x/queue.txt"),
-        "T3 fix files=- waits=GM\nT7 fix files=- waits=GM\nT6 fix files=- waits=GM\n",
+        "T3 fix files=- waits=session\nT7 fix files=- waits=session\nT6 fix files=- waits=session\n",
     );
     assert_eq!(judge(&stop("done"), Some(&clone), 3), Said::Quiet);
 }

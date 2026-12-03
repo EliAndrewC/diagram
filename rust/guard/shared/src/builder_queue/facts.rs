@@ -220,6 +220,7 @@ pub fn facts_in(clone: &Path, dir: &Path, trees: &[Tree], reads: &Reads) -> Fact
         perf: BTreeSet::new(),
         unlanded: BTreeMap::new(),
         unboxed: BTreeSet::new(),
+        gm_asked: BTreeMap::new(), // GUARD_EDIT_OK: feature 468 T90 - the board fills it
     }
 }
 

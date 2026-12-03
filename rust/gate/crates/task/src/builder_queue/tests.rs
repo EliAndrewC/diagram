@@ -12,6 +12,10 @@ use crate::builder_tree::{self, Env};
 
 const QUEUE: &str = "# the order\nT01 fix crates=rust/guard files=-\nT02 fix files=rust/guard/src/lib.rs\nT03 fix files=docs/a.md waits=T05\nT05 measurement measures=2 files=- waits=GM\nT08 fix files=docs/b.md\n";
 
+/// An open GM question naming T01 and T05, row 0 of 9001's `gm-review.jsonl` (468 T90: a `waits=GM` holds only while one does).
+const ASKED: &str =
+    "{\"kind\": \"question\", \"status\": \"kept\", \"question\": \"may T01 and T05 go?\"}\n";
+
 fn ask(verb: &str, args: &[&str], root: &Path) -> Reply {
     run(verb, &words(args), root, "", 3)
 }
@@ -20,6 +24,7 @@ fn ask(verb: &str, args: &[&str], root: &Path) -> Reply {
 fn queued(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, Env, PathBuf) {
     let (dir, root) = world(tag);
     put(&root, "specs/9001-x/queue.txt", QUEUE);
+    put(&root, "specs/9001-x/gm-review.jsonl", ASKED);
     let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
     put(
         &root,
@@ -40,7 +45,7 @@ fn the_queue_is_listed_with_each_state_computed() {
     let said = ask("queue", &["9001"], &root);
     assert_eq!(said.code, 0);
     let want = format!(
-        "queue: specs/9001-x/queue.txt - 5 entries: 1 landed, 0 built, 1 in flight, 2 waiting, 1 READY\n  line   2  T01            fix           in flight ({})\n  line   3  T02            fix           READY\n  line   4  T03            fix           waiting on T05\n  line   5  T05            measurement   waiting on the GM\n  line   6  T08            fix           landed\n",
+        "queue: specs/9001-x/queue.txt - 5 entries: 1 landed, 0 built, 1 in flight, 2 waiting, 1 READY\n  line   2  T01            fix           in flight ({})\n  line   3  T02            fix           READY\n  line   4  T03            fix           waiting on T05\n  line   5  T05            measurement   waiting on the GM (question 9001#0)\n  line   6  T08            fix           landed\n",
         tree.display()
     );
     assert_eq!(said.stdout, want);
@@ -183,6 +188,7 @@ fn a_wait_on_an_archived_task_is_no_refusal() {
 #[test]
 fn an_entry_is_appended_as_one_line_or_refused() {
     let (dir, root) = world("queue-add");
+    put(&root, "specs/9001-x/gm-review.jsonl", ASKED);
     // the first entry starts the file under its header
     let args = [
         "T01,T02",
@@ -794,4 +800,41 @@ fn an_entry_whose_brief_the_sizing_refuses_is_set_aside_and_said() {
     let args = words(&["T01", "9001", "measurement", "", "8", "", "", "", "1"]);
     assert_eq!(crate::builder_brief::run(&args, &root, &e, "").code, 2);
     drop(dir);
+}
+
+/// 468 T90: `make queue-add` refuses a `waits=GM` no open GM question names, and `make queue` says how long each waiting line with
+/// `waits=` has held, by its line's last commit. Found 2026-12-03: 468 T87 sat ~4 h on a `waits=GM` written for a lane condition.
+#[test]
+fn a_gm_wait_with_no_question_is_refused_and_a_waiting_line_says_how_long() {
+    let (_dir, root) = world("queue-gm");
+    let args = ["T01", "9001", "fix", "", "", "", "", "GM", ""];
+    let said = ask("queue-add", &args, &root);
+    let why =
+        "queue-add: refused - waits=GM: no open GM question names T01 (make gm-review lists them)";
+    assert_eq!((said.code, said.stderr.starts_with(why)), (2, true));
+    assert!(!root.join("specs/9001-x/queue.txt").exists());
+    // by id: the row must be an open question
+    put(&root, "specs/9001-x/gm-review.jsonl", ASKED);
+    let by_id = ["T01", "9001", "fix", "", "", "", "", "GM:9001#1", ""];
+    assert_eq!(ask("queue-add", &by_id, &root).code, 2);
+    let by_id = ["T01", "9001", "fix", "", "", "", "", "GM:9001#0", ""];
+    let said = ask("queue-add", &by_id, &root).stdout;
+    assert!(said.ends_with(" waits=GM:9001#0\n"), "{said}");
+    // committed, a waiting line says its age; uncommitted, nothing
+    let listed = ask("queue", &["9001"], &root).stdout;
+    assert!(listed.contains("on the GM (question 9001#0)\n"), "{listed}");
+    let git = |a: &[&str]| {
+        let mut c = std::process::Command::new("git");
+        c.arg("-C")
+            .arg(&root)
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(a);
+        assert!(c.status().unwrap().success());
+    };
+    git(&["add", "specs/9001-x/queue.txt"]);
+    git(&["commit", "-q", "-m", "queue"]);
+    let listed = ask("queue", &["9001"], &root).stdout;
+    let aged = listed.contains("(question 9001#0) (held 0h0");
+    let why = listed.contains("m, by its line's last change)\n");
+    assert!(aged && why, "{listed}");
 }

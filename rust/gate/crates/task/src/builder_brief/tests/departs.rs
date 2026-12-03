@@ -128,6 +128,9 @@ fn a_departure_names_the_queue_line_that_quiets_a_pick_that_waits() {
         "specs/9002-y/queue.txt",
         "T05 fix files=- note=the GM's to approve waits=GM\n",
     );
+    // 468 T90: a waits=GM holds only while an open GM question names its task
+    let asked = "{\"kind\": \"question\", \"status\": \"owed\", \"question\": \"T05?\"}\n";
+    put(&root, "specs/9002-y/gm-review.jsonl", asked);
     let no = brief("T01", "9001").stderr;
     assert!(no.contains("its pick is 9002 T05"), "{no}");
     assert!(no.ends_with(listed), "{no}");

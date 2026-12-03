@@ -89,7 +89,7 @@ const STARTED: &str =
 /// among them - quiets it; a queue that cannot be parsed names none of its feature's tasks.
 #[test]
 fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_writes_one() {
-    let (dir, clone) = world("unlisted", "T3 fix files=a waits=GM\n", POOL);
+    let (dir, clone) = world("unlisted", "T3 fix files=a waits=session\n", POOL);
     let common = clone.join(".git");
     put(&common.join("task-starts.jsonl"), STARTED);
     put(&clone.join("Makefile"), "queue-add:\nland:\n");
@@ -110,7 +110,7 @@ fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_wr
     ];
     assert_eq!(names(""), both);
     assert_eq!(names("451"), both);
-    // the Stop guard: nothing READY (T3 waits on the GM), and still held, naming them
+    // the Stop guard: nothing READY (T3 waits on the session), and still held, naming them
     let want = Idle {
         tree: dir.join("c-b1"),
         tasks: String::new(),
@@ -134,7 +134,7 @@ fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_wr
     // a line for each - one waiting - quiets both, and the queue's own pick returns
     put(
         &clone.join("specs/451-x/queue.txt"),
-        "T3 fix files=a\nT6 fix files=b waits=GM note=after the window\nT7 build-half files=c\n",
+        "T3 fix files=a\nT6 fix files=b waits=session note=after the window\nT7 build-half files=c\n",
     );
     assert!(names("").is_empty());
     let said = format!("{:?}", idle(&clone, 3));

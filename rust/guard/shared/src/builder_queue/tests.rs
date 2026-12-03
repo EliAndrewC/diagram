@@ -536,6 +536,10 @@ fn no_pool_no_free_tree_no_ready_entry_and_an_unread_queue_are_not_idle() {
     assert_eq!(idle(&clone, 3), Verdict::Quiet);
     // the one open entry waits on the GM
     let (_d, clone) = world("idle-gm", "T3 fix files=a waits=GM\n", POOL);
+    put(
+        &clone.join("specs/451-x/gm-review.jsonl"),
+        "{\"kind\": \"question\", \"status\": \"kept\", \"question\": \"T3?\"}\n",
+    );
     assert_eq!(idle(&clone, 3), Verdict::Quiet);
     // the one ready entry runs alone, and a tree is held
     let (_d, clone) = world("idle-alone", "T3 fix files=a waits=alone\n", POOL);
@@ -546,7 +550,7 @@ fn no_pool_no_free_tree_no_ready_entry_and_an_unread_queue_are_not_idle() {
     assert!(why.starts_with("Unread("), "{why}");
     assert!(why.contains("line 1: `mend` is no kind"), "{why}");
     // with no entry to hand out in any readable queue, the first unread one is what is said
-    let (_d, clone) = world("idle-foreign", "T3 fix files=a waits=GM\n", POOL);
+    let (_d, clone) = world("idle-foreign", "T3 fix files=a waits=session\n", POOL);
     put(&clone.join("specs/269-pages/queue.txt"), "/c/w.md then:x\n");
     put(&clone.join("specs/280-pages/queue.txt"), "/c/v.md then:y\n");
     let why = format!("{:?}", idle(&clone, 3));
@@ -604,5 +608,6 @@ fn an_open_performance_task_s_entry_is_offered_before_an_earlier_one() {
     assert_eq!((b.next.pick, b.next.skipped.len()), (Some(0), 0));
 }
 
+mod gm;
 mod reads;
 mod unlanded;
