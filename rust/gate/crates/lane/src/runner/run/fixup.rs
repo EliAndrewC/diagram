@@ -73,6 +73,7 @@ mod fold;
 pub(super) mod head;
 pub(super) mod late;
 mod stuck;
+mod unbriefed;
 
 /// Where a batch as carried is kept, its id after it (plan D22's candidate ref).
 pub const REF: &str = "refs/l7r/batch/";
@@ -317,6 +318,8 @@ pub(super) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> {
     };
     // a red reply recorded after a fix-up owed beside the review joins that one repair (468 T30, [`reply_after`])
     reply_after(l, b, &super::snapshot::review::reply_units(l.common, b))?;
+    // a fix-up the runner held for its brief at a gate's end that never briefed it (468 T97, [`unbriefed`]): briefed now
+    unbriefed::brief(l, b)?;
     // still waiting: ended where main holds every change, else said again past the ceiling (464 T158, [`stuck`])
     if waits(l, b) {
         if stuck::superseded(l, b)? {
