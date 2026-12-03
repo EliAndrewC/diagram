@@ -604,6 +604,65 @@ fn fix_lines(i: usize, fx: &Value, width: i128, f: i128) -> R<Vec<String>> {
     Ok(out)
 }
 
+/// A row's time to the minute, `2026-10-07 00:00`; empty where it has none.
+fn minute(r: &Value) -> R<String> {
+    match get(r, "utc")? {
+        None => Ok(String::new()),
+        Some(Value::String(u)) => Ok(head(u, 16).replace('T', " ")),
+        // `r.get('utc', '')[:16].replace(...)`: a time that is no string raised
+        Some(other) => Err(Raised::Trace(format!(
+            "TypeError: cannot slice {}",
+            py_str(other)
+        ))),
+    }
+}
+
+/// A question row in full (468 T103): its question, its status and how it is answered - never a ruling to overturn, which it is not.
+/// Kept: the GM's, answered with his words. Owed: escalation-check's first (the session's step), though he may answer it now.
+fn question_row(f: i128, i: usize, r: &Value, width: i128) -> R<Vec<String>> {
+    let kept = is(r, "status", "kept")?;
+    let state = if kept {
+        "kept for the GM".to_owned()
+    } else {
+        format!("{} escalation-check", text(r, "status")?)
+    };
+    let utc = minute(r)?;
+    let when = if utc.is_empty() {
+        String::new()
+    } else {
+        format!(" - {utc} UTC")
+    };
+    let mut out = vec![fit(&format!("[{i}] QUESTION - {state}{when}"), width)];
+    out.extend(para("The question: ", &text(r, "question")?, width));
+    out.extend(para_of("Its source: ", get(r, "source")?, width));
+    let answer = format!("make gm-reviewed F={f} ROW={i} WORDS=\"<your answer>\"");
+    if kept {
+        out.extend(para(
+            "Status: ",
+            &format!(
+                "kept for the GM - escalation-check judged it his: {}",
+                text(r, "escalation")?
+            ),
+            width,
+        ));
+        out.extend(para("To answer: ", &answer, width));
+    } else {
+        out.extend(para(
+            "Status: ",
+            &format!("{state} - the session's to judge, not yet yours"),
+            width,
+        ));
+        out.extend(para(
+            "The session's step: ",
+            &format!("make gm-escalated F={f} ROW={i} VERDICT=KEEP|CUT REASON=\"...\""),
+            width,
+        ));
+        out.extend(para("To answer it now anyway: ", &answer, width));
+    }
+    out.push(String::new());
+    Ok(out)
+}
+
 fn explain_row(
     root: &Path,
     f: i128,
@@ -612,18 +671,11 @@ fn explain_row(
     fixes: &[(usize, Value)],
     width: i128,
 ) -> R<Vec<String>> {
+    if is(r, "kind", QUESTION)? {
+        return question_row(f, i, r, width);
+    }
     let (check, subj) = subject(r)?;
-    let utc = match get(r, "utc")? {
-        None => String::new(),
-        Some(Value::String(u)) => head(u, 16).replace('T', " "),
-        // `r.get('utc', '')[:16].replace(...)`: a time that is no string raised
-        Some(other) => {
-            return Err(Raised::Trace(format!(
-                "TypeError: cannot slice {}",
-                py_str(other)
-            )))
-        }
-    };
+    let utc = minute(r)?;
     let mut out = vec![fit(
         &format!("{} - {utc} UTC", rstrip(&format!("[{i}] {check} {subj}"))),
         width,
