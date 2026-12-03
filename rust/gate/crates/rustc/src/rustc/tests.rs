@@ -35,6 +35,7 @@ mod only;
 mod overflow;
 mod phases;
 mod prewarm;
+mod prewarm_stranded;
 mod runlock;
 mod side;
 mod slot;

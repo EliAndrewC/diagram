@@ -34,7 +34,7 @@ fn git(root: &Path, args: &[&str]) -> String {
 
 /// Two crates in a repository, `b` building on `a`, committed; then `edited`'s library changed and committed. The first commit comes
 /// back: what a handout would name as `--since`.
-fn moved_tree(edited: &str) -> (TempDir, String) {
+pub(super) fn moved_tree(edited: &str) -> (TempDir, String) {
     let (root, _, b) = kept_crates();
     std::fs::write(&b, "[package]\n[dependencies]\na = { path = \"../a\" }\n").unwrap();
     git(&root, &["add", "-A"]);
@@ -54,6 +54,8 @@ fn knobs(ceiling_ms: u64) -> Knobs {
         proc_root: PathBuf::from("/proc"),
         lock_s: 30.0,
         hung: Duration::from_secs(60),
+        // no stranded build is swept from the machine's real `/proc` by a test (470 T84; `prewarm_stranded.rs` sweeps its own)
+        strays: PathBuf::new(),
     }
 }
 
@@ -542,7 +544,7 @@ fn it_is_off_at_the_knob_one_a_tree_and_a_crate_that_does_not_build_fails_nothin
 }
 
 /// `fixture`'s crates committed, then `a`'s code edited and committed: the first commit comes back, as a handout names it.
-fn handed_out(root: &Path) -> String {
+pub(super) fn handed_out(root: &Path) -> String {
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "one"]);
     let since = git(root, &["rev-parse", "HEAD"]);

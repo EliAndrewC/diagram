@@ -57,6 +57,10 @@
 //!   pre-warm built 9 to 29 crates' tests in 63 to 110 s and reached no lint pass - the builder's own run, or the tree's next,
 //!   started first and ended it - so for such a handout the lint's warm is the pre-warm's tail, never what holds a slot. The
 //!   cause of the 2026-12-01 hang was never read, so a hung build is read from `/proc` BEFORE its kill (470 T20, `hung.rs`).
+//! - A BUILD ITS PRE-WARM LEFT IS SWEPT (470 T84). That 2026-12-01 cargo outlived its pre-warm by 31 h - its own process group,
+//!   which the pre-warm's end does not reach - in a futex wait with no rustc under it and no lock held. So cargo's JSON goes to a
+//!   file read after it ends, never a pipe whose reader can go, and each build carries `BY`; each pre-warm first reads into
+//!   `alive/` and kills any marked build whose pre-warm is gone once it is past the hung bound (`stranded.rs`).
 //! - IT NEVER FAILS ANYTHING: nothing waits on it, it exits 0 whatever cargo said (a crate that does not build is the builder's own
 //!   run's to report), one pre-warm a tree at a time (`prewarm.lock` in the target directory), and it stops at its ceiling.
 //!   `L7R_PREWARM=0` is no pre-warm.
@@ -80,6 +84,7 @@ use super::{cargo_call, crates, lint, phase, runlock, shown, slot, test_args, Wo
 use crate::Reply;
 
 pub(super) mod hung;
+mod stranded;
 
 /// The command's name, its `Phase` step and its make target.
 pub(super) const STEP: &str = "prewarm";
@@ -104,6 +109,8 @@ const HUNG_S: u64 = 900;
 /// How often it looks whether its cargo is done, and for a spare slot before it starts a crate (GUESS: the slot's and the run lock's
 /// own half second).
 const POLL: Duration = Duration::from_millis(500);
+/// The variable every pre-warm build carries, naming its pre-warm's pid (470 T84): how a sweep knows a build whose pre-warm is gone.
+pub(super) const BY: &str = "L7R_PREWARM_BY";
 const USAGE: &str = "usage: l7r-gate rust prewarm --since <commit>\n";
 /// The commit the tree's build cache is warm for, under its own git directory (470 T08): written here, where a pre-warm built
 /// everything it was asked, and read by the next handout as what to count the moved crates from (`task`'s `builder_tree.rs`, its
@@ -120,6 +127,8 @@ pub(super) struct Knobs {
     pub(super) lock_s: f64,
     /// How long one build may run before it is taken for hung and killed (`L7R_PREWARM_HUNG`, 470 T18).
     pub(super) hung: Duration,
+    /// The `/proc` the sweep for stranded builds reads (470 T84, `stranded.rs`): the machine's, a test's own.
+    pub(super) strays: PathBuf,
 }
 
 impl Knobs {
@@ -138,6 +147,7 @@ impl Knobs {
             proc_root: PathBuf::from("/proc"),
             lock_s: 1.0,
             hung: Duration::from_secs(secs(HUNG, HUNG_S)),
+            strays: PathBuf::from("/proc"),
         }
     }
 }
@@ -156,11 +166,11 @@ pub(super) struct End {
 /// The code a killed build's `Phase` line carries: a shell's for SIGKILL.
 const KILLED: i32 = 137;
 
-/// SIGKILL to cargo's own process group (it is its group's leader), so the rustc under it goes too.
-fn kill_group(child: &std::process::Child) {
-    let group = format!("-{}", child.id());
+/// SIGKILL to the process group `pid` leads (cargo's own), so the rustc under it goes too, and to `pid` itself, should it lead none.
+fn kill_group(pid: u32) {
+    let (group, one) = (format!("-{pid}"), pid.to_string());
     let _ = Command::new("kill")
-        .args(["-s", "KILL", "--", &group])
+        .args(["-s", "KILL", "--", &group, &one])
         .stderr(Stdio::null())
         .status();
 }
@@ -242,13 +252,22 @@ fn build(
     until: Instant,
 ) -> End {
     let (mut words, after) = job.words(manifest);
-    // counted, as the checks' own builds are (feature 451 T528, `phase::compiled`): cargo's JSON on stdout, read on a thread of its
-    // own to its end so a full pipe never holds cargo; the format moves no fingerprint, so the run after it still finds it fresh
+    // counted, as the checks' own builds are (feature 451 T528, `phase::compiled`): cargo's JSON on stdout, written to a file of
+    // this pre-warm's and read once cargo has ended (470 T84: a pipe strands cargo when its reader goes); the format moves no
+    // fingerprint, so the run after it still finds it fresh
     words.push(phase::JSON.to_owned());
+    let json = world
+        .target
+        .join(format!("prewarm-{}.json", std::process::id()));
+    let out = std::fs::create_dir_all(&world.target)
+        .and_then(|()| std::fs::File::create(&json))
+        .map_or_else(|_| Stdio::null(), Stdio::from);
     let args: Vec<&str> = words.iter().map(String::as_str).collect();
     let (all, mut env) = cargo_call(world, &args, manifest, after, None);
     // as under any holder (`slot::around`): nothing the build starts takes a second slot
     env.insert(slot::MARK.to_owned(), "1".to_owned());
+    // the mark a later pre-warm's sweep knows it by, should this one go first (470 T84, `stranded.rs`)
+    env.insert(BY.to_owned(), std::process::id().to_string());
     let began = SystemTime::now();
     let mut asked: Option<Instant> = None;
     let mut hung = false;
@@ -261,22 +280,12 @@ fn build(
             .envs(&env)
             .env_remove("L7R_GATE_TREE")
             .stdin(Stdio::null())
-            .stdout(Stdio::piped())
+            .stdout(out)
             .process_group(0)
             .spawn();
-        let mut read = None;
         let code = match started {
             Err(_) => 127,
             Ok(mut child) => loop {
-                if read.is_none() {
-                    read = child.stdout.take().map(|mut out| {
-                        std::thread::spawn(move || {
-                            let mut text = String::new();
-                            let _ = std::io::Read::read_to_string(&mut out, &mut text);
-                            text
-                        })
-                    });
-                }
                 if let Some(status) = child.try_wait().ok().flatten() {
                     break status.code().unwrap_or(1);
                 }
@@ -289,7 +298,7 @@ fn build(
                 if start.elapsed() >= knobs.hung {
                     // read before the kill, which ends what it shows (470 T20)
                     record = hung::read(world, &knobs.proc_root, manifest, job, child.id());
-                    kill_group(&child);
+                    kill_group(child.id());
                     let _ = child.wait();
                     hung = true;
                     break KILLED;
@@ -297,7 +306,8 @@ fn build(
                 std::thread::sleep(knobs.poll);
             },
         };
-        let text = read.and_then(|r| r.join().ok()).unwrap_or_default();
+        let text = std::fs::read_to_string(&json).unwrap_or_default();
+        let _ = std::fs::remove_file(&json);
         let count = phase::compiled(&text).filter(|_| code == 0);
         ((code, count), code == 0)
     });
@@ -393,21 +403,22 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
     if world.root.opt(OFF).as_deref() == Some("0") {
         return said(format!("prewarm: off ({OFF}=0)\n"), 0);
     }
+    // the builds an earlier pre-warm left running, past the hung bound, read and ended first (470 T84): any tree's
+    let mut out = stranded::sweep(world, &knobs.strays, knobs.hung);
     let Ok(Some(_one)) =
         l7r_shared::tool::flock_within(&world.target.join("prewarm.lock"), knobs.lock_s)
     else {
-        return said(
-            "prewarm: another pre-warm of this tree is at work - nothing started\n".to_owned(),
-            0,
-        );
+        out.push_str("prewarm: another pre-warm of this tree is at work - nothing started\n");
+        return said(out, 0);
     };
     // the commit it builds for, named once: a commit the builder makes meanwhile is not one it built
     let head = crate::plan::git_line(&world.root, &["rev-parse", "HEAD"]);
     let (crates, kept) = moved(world, since, &head);
     let mut todo = jobs(world, &crates);
     let mut green = true;
-    let mut out = format!(
-        "prewarm: {} crate(s) whose build moved since {since}\n",
+    let _ = writeln!(
+        out,
+        "prewarm: {} crate(s) whose build moved since {since}",
         crates.len()
     );
     let until = Instant::now() + knobs.ceiling;

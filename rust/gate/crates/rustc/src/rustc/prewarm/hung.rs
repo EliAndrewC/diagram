@@ -42,15 +42,15 @@ pub(super) fn read(
         job.what(&words)
     );
     let mut text = alive::record(proc, pid, &head);
-    text.push_str(&locks(proc, &files(world)));
+    text.push_str(&locks(proc, &files(world, &world.target)));
     let file = format!("prewarm-{}", name.replace('/', "-"));
     alive::keep(&alive::dir(world), &file, pid, text)
 }
 
-/// Cargo's lock files that exist: each profile's `.cargo-lock` one level under the target directory, then the package cache's in
-/// cargo's home (`CARGO_HOME`, else `~/.cargo`).
-fn files(world: &World) -> Vec<PathBuf> {
-    let mut found: Vec<PathBuf> = std::fs::read_dir(&world.target)
+/// Cargo's lock files that exist: each profile's `.cargo-lock` one level under `target`, then the package cache's in cargo's home
+/// (`CARGO_HOME`, else `~/.cargo`).
+pub(super) fn files(world: &World, target: &Path) -> Vec<PathBuf> {
+    let mut found: Vec<PathBuf> = std::fs::read_dir(target)
         .into_iter()
         .flatten()
         .flatten()
