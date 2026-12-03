@@ -492,3 +492,64 @@ fn a_git_that_never_answered_is_an_error_never_no_repository() {
     );
     assert!(ran.get());
 }
+
+/// AN EJECTED HAND-IN ITS REPAIR LANDED IS NO LONGER LISTED (468 T128): 468 T93's hand-in, ejected as r179 and repaired forward by an
+/// integrate answer (a `done` line with `repair_of`, no `handed_in`) that reached main, stayed `ejected -> repair r179` in
+/// `make lane` for good (14 such lines on 2026-12-03) after T127 ticked its task. T01's repair r1 is answered on origin/main and
+/// drops off; T02's r2 is answered by a commit main does not hold and stays listed.
+#[test]
+fn status_drops_an_ejected_hand_in_whose_repair_landed_on_main() {
+    let dir = repo("lane-repaired");
+    let root = dir.path();
+    let common = root.join(".git");
+    let sha = |rel: &str, subject: &str| {
+        put(root, rel, subject);
+        git(root, &["add", "-A"]);
+        git(root, &["commit", "-qm", subject]);
+        git(root, &["rev-parse", "HEAD"])
+    };
+    git(root, &["checkout", "-qb", "side"]);
+    let one = sha("one.txt", "461 T01: ejected, repaired on main");
+    let two = sha("two.txt", "461 T02: ejected, repair not on main");
+    let fix_two = sha("fix2.txt", "461 T02 repair r2");
+    git(root, &["checkout", "-q", "main"]);
+    let fix_one = sha("fix1.txt", "461 T01 repair r1");
+    git(root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    let pool: String = [
+        json!({"utc": "2026-12-03T01:00:00Z", "event": "done", "detail": "461 T01", "commit": one, "handed_in": true}),
+        json!({"utc": "2026-12-03T01:00:00Z", "event": "done", "detail": "461 T02", "commit": two, "handed_in": true}),
+        json!({"utc": "2026-12-03T03:00:00Z", "event": "done", "detail": "461 T01", "commit": fix_one, "repair_of": "r1", "base": "staged"}),
+        json!({"utc": "2026-12-03T03:00:00Z", "event": "done", "detail": "461 T02", "commit": fix_two, "repair_of": "r2", "base": "staged"}),
+    ]
+    .iter()
+    .map(|l| l.to_string() + "\n")
+    .collect();
+    std::fs::write(common.join(l7r_shared::builder_queue::LOG), pool).unwrap();
+    for (event, fields) in [
+        ("batch", json!({"batch": "lane-1", "changes": [&one, &two]})),
+        (
+            "eject",
+            json!({"batch": "lane-1", "change": &one, "repair": "r1", "why": "red"}),
+        ),
+        (
+            "eject",
+            json!({"batch": "lane-1", "change": &two, "repair": "r2", "why": "red"}),
+        ),
+        (
+            "landed",
+            json!({"batch": "lane-1", "landed": [], "ejected": [&one, &two], "runs": 1, "minutes": 1.0}),
+        ),
+    ] {
+        log::append(&common, "2026-12-03T02:00:00Z", event, &fields).unwrap();
+    }
+    let said = ask(&["status"], root);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let first = said.stdout.lines().take(2).collect::<Vec<_>>().join("\n");
+    assert_eq!(
+        first,
+        format!(
+            "lane: 1 hand-in(s) on the lane, 0 waiting\n  461 T02  {}  ejected -> repair r2  2026-12-03T01:00:00Z  \"461 T02: ejected, repair not on main\"",
+            &two[..10]
+        )
+    );
+}

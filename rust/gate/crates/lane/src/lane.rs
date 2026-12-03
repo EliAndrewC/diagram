@@ -266,6 +266,13 @@ fn status(cwd: &Path) -> Reply {
         .collect();
     let all = log::hand_ins(&pool);
     let hand_ins = log::on_lane(all.clone(), &refs, &lane);
+    // AN EJECTED HAND-IN ITS REPAIR LANDED IS HISTORY (468 T128): `state` reads it ejected before landed (461 T136), so it read
+    // `ejected -> repair <r>` for good once its repair reached main (468 T93 / r179); the step ticks it by the same reading (T127)
+    let repaired = log::repaired_on(cwd, "origin/main", &hand_ins, &lane, &pool);
+    let hand_ins: Vec<_> = hand_ins
+        .into_iter()
+        .filter(|h| !repaired.contains_key(&h.commit))
+        .collect();
     let commits: Vec<String> = hand_ins.iter().map(|h| h.commit.clone()).collect();
     let on_main = log::landed_on(cwd, "origin/main", &hand_ins, &lane);
     let mut args = vec!["log", "--no-walk", "--ignore-missing", "--format=%H%x09%s"];
