@@ -115,9 +115,9 @@ fn the_tasks_owed_their_tick_are_named_with_the_form_read() {
     assert!(names(&r.work).contains(&"462 T594".to_owned()));
 }
 
-/// The three forms of a task built inside another's hand-in, read from the 2026-11-29 commits' own words; a mention is none.
+/// The `Built here:` form of a task built inside another's hand-in, read from 464 T24's commit's own words; a mention is none.
 #[test]
-fn a_hand_in_s_message_names_a_task_built_inside_it_by_three_forms_and_a_mention_by_none() {
+fn a_hand_in_s_message_names_a_task_built_inside_it_by_its_built_here_line_and_a_mention_by_none() {
     let t = |key: &str, m: &str| -> Vec<String> {
         super::super::on_main::inside(key, m)
             .into_iter()
@@ -132,22 +132,19 @@ fn a_hand_in_s_message_names_a_task_built_inside_it_by_three_forms_and_a_mention
         t("464", "Built here: T7, and T8; - two\n"),
         ["464 T7 [Built here: T7]", "464 T8 [Built here: T8]"]
     );
-    assert_eq!(
-        t("464", "464 T45: lane-13's fix-up carried; closes 464 T38 (the same snapshot.rs lint)\n\n- T39/T40 placed after T38 in tasks.md\n"),
-        ["464 T38 [closes 464 T38]"]
-    );
-    assert_eq!(
-        t("464", "Closes T9.\nCloses 462 X1\n"),
-        ["464 T9 [Closes 464 T9]"]
-    );
-    assert_eq!(
-        t(
-            "464",
-            "464 T20 (and T32's fix): a red tier review\n(and Tx) (and T5a)\n"
-        ),
-        ["464 T32 [(and T32's]"]
-    );
     assert!(t("464", "closes the box; T38 named here, not ticked\n").is_empty());
+}
+
+/// 468 T121: a hand-in's prose that QUOTES "closes ..." names nothing built - 468 T112's hand-in c8542339d0 said "the fix-up's
+/// 'closes 472 T36's warning'" and the queue listed 472 T36 built inside it. Only the tools' own form, a `Built here:` line, is read.
+#[test]
+fn prose_quoting_closes_or_and_names_no_task_built_inside_the_hand_in() {
+    let t = |m: &str| super::super::on_main::inside("468", m);
+    let c8542339d0 = "468 T112: f182 answered - 472 T36's line names its own hand-in 7a1b3f3593 as what built it\n\nDecisions:\n- Restated the record (constitution XIV), not the code: a note on T36's line, so a reader of the fix-up's 'closes 472 T36's warning' finds where the box is closed.\n";
+    assert!(t(c8542339d0).is_empty());
+    assert!(t("464 T45: lane-13's fix-up carried; closes 464 T38 (the same lint)\n").is_empty());
+    assert!(t("Closes T9.\n464 T20 (and T32's fix): a red tier review\n").is_empty());
+    assert_eq!(t("x\n\nBuilt here: T5 - the half\n").len(), 1);
 }
 
 /// Review f25 of batch lane-21: 462 T570's only hand-in, 429c76bdb3, was ejected from staging by the revert 37ae9c3181 (repair r31),

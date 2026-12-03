@@ -5,9 +5,10 @@
 //!
 //! A TASK'S HAND-IN, read from the pool's log ([`crate::lane_log::hand_ins`]), is the LAST of:
 //! 1. a `done` line naming it (`"detail": "462 T594"`) - its own;
-//! 2. a `done` line of another task whose commit's message names it as BUILT INSIDE that hand-in ([`inside`]): the line
-//!    `Built here: T23` (451 T307's form, 464 T24's commit), `closes 464 T38` (464 T45's subject) or `(and T32's fix)` (464 T20's
-//!    subject). Only those three forms: a message that merely mentions a task (`T39/T40 placed after T38`) names nothing built.
+//! 2. a `done` line of another task whose commit's message names it as BUILT INSIDE that hand-in ([`inside`]): a line opening
+//!    `Built here: T23` (451 T307's form, the one the tools define and the tick reads; 464 T24's commit). Only that form: prose
+//!    names nothing built - neither a mention (`T39/T40 placed after T38`) nor a `closes 464 T38` or `(and T32's fix)` (468 T121:
+//!    468 T112's hand-in c8542339d0 quoted "the fix-up's 'closes 472 T36's warning'" and the queue listed 472 T36 built inside it).
 //!
 //! It is OWED ITS TICK where that commit is an ancestor of [`MAIN`], the lane's log has not ejected it
 //! ([`crate::lane_log::ejected`]: an eject by revert leaves it in main's ancestry, reverted - 462 T570, review f25 of lane-21), and
@@ -24,6 +25,7 @@
 //! ([`At`]). Each branch's walk is asked only of the hand-ins the branches before it lack, so a log all on main walks once.
 // GUARD_EDIT_OK: feature 464 T37 - a new operation: the ranking passes over work whose hand-in is on origin/main
 // GUARD_EDIT_OK: feature 464 T80 - fixing the policy offering tasks already handed in onto staging or develop
+// GUARD_EDIT_OK: feature 468 T121 - prose quoting "closes ..." no longer reads as a task built inside a hand-in
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -114,8 +116,8 @@ fn task_at(word: &str) -> Option<String> {
     (n > 0 && !after.is_some_and(char::is_alphanumeric)).then(|| format!("T{}", &digits[..n]))
 }
 
-/// THE TASKS A HAND-IN'S MESSAGE NAMES AS BUILT INSIDE IT (the module's form 2), as `(key, task, form)`: `key` the hand-in's own
-/// feature's unless `closes <key> T<n>` names another.
+/// THE TASKS A HAND-IN'S MESSAGE NAMES AS BUILT INSIDE IT (the module's form 2), as `(key, task, form)`, `key` the hand-in's own
+/// feature's: each task a line opening `Built here:` names.
 #[must_use]
 pub fn inside(key: &str, message: &str) -> Vec<(String, String, String)> {
     let mut out = Vec::new();
@@ -125,29 +127,10 @@ pub fn inside(key: &str, message: &str) -> Vec<(String, String, String)> {
                 .split_whitespace()
                 .take_while(|w| *w == "and" || task_at(w).is_some())
                 .filter_map(task_at);
-            out.extend(named.map(|t| (key.to_owned(), format!("Built here: {t}"), t)));
+            out.extend(named.map(|t| (key.to_owned(), t.clone(), format!("Built here: {t}"))));
         }
     }
-    for lead in ["closes ", "Closes "] {
-        for (i, _) in message.match_indices(lead) {
-            let mut words = message[i + lead.len()..].split_whitespace();
-            let first = words.next().unwrap_or_default();
-            let (k, word) = if !first.is_empty() && first.chars().all(|c| c.is_ascii_digit()) {
-                (first, words.next().unwrap_or_default())
-            } else {
-                (key, first)
-            };
-            out.extend(task_at(word).map(|t| (k.to_owned(), format!("{lead}{k} {t}"), t)));
-        }
-    }
-    for (i, _) in message.match_indices("(and ") {
-        let word = message[i + 5..]
-            .split_whitespace()
-            .next()
-            .unwrap_or_default();
-        out.extend(task_at(word).map(|t| (key.to_owned(), format!("(and {word}"), t)));
-    }
-    out.into_iter().map(|(k, form, t)| (k, t, form)).collect()
+    out
 }
 
 /// THE RULE, pure: of `hand_ins` in the log's order, each task's last ([`inside`] reading `messages` by commit), owed where its box
