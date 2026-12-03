@@ -44,14 +44,19 @@ pub(super) fn carry(tree: &Path, fix: &str) -> bool {
     taken
 }
 
-/// The crates of the `.rs` files `fix` changed (each the nearest directory above the file whose `Cargo.toml` is a `[package]`, once)
-/// checked in `tree` by one `make rust-compiles`: true where there are none, false where the check is red or cannot start.
+/// The crates of the `.rs` files `fix` changed ([`crates_of`]) checked in `tree` by [`rust_compiles`].
 fn compiles(tree: &Path, fix: &str) -> bool {
     let files = git(
         tree,
         &["diff-tree", "--no-commit-id", "--name-only", "-r", fix],
     )
     .1;
+    rust_compiles(tree, &crates_of(tree, &files))
+}
+
+/// The crates of the `.rs` paths among `files` (one a line), each the nearest directory above the file whose `Cargo.toml` in `tree` is
+/// a `[package]`, once - also the ended batch's carry onto `staging` (468 T126).
+pub(crate) fn crates_of(tree: &Path, files: &str) -> Vec<String> {
     let mut crates: Vec<String> = Vec::new();
     let of = |f: &str| {
         Path::new(f)
@@ -72,6 +77,11 @@ fn compiles(tree: &Path, fix: &str) -> bool {
             crates.push(c);
         }
     }
+    crates
+}
+
+/// `crates` checked in `tree` by one `make rust-compiles`: true where there are none, false where the check is red or cannot start.
+pub(crate) fn rust_compiles(tree: &Path, crates: &[String]) -> bool {
     if crates.is_empty() {
         return true;
     }

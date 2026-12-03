@@ -261,7 +261,8 @@ fn onto(
 }
 
 /// [`onto`] with the delta of `delta` (the fix-up's commit, or one on its parent holding part of it, [`outside`]); with `hunks`, a
-/// path in conflict resolved to `staging`'s side hunk by hunk as a cut takes the fix-up (468 T119's `hunks::take`), never a stop.
+/// path in conflict resolved to `staging`'s side hunk by hunk as a cut takes the fix-up (468 T119's `hunks::take`), never a stop - and
+/// the tree so resolved committed only where it compiles ([`builds`], 468 T126), else why, for the fix-up to be kept.
 fn put(
     clone: &Path,
     fix: &Ended,
@@ -311,6 +312,7 @@ fn put(
                     paths.join(", ")
                 ));
             };
+            builds(clone, &resolved, delta)?;
             tree = resolved;
         }
         let (rc, new) = git(clone, &["commit-tree", &tree, "-p", &tip, "-m", &message]);
@@ -376,6 +378,75 @@ fn resolve(clone: &Path, tree: &str, stops: &[(String, String, String, String)])
     }
     let (rc, out) = indexed(clone, &index, &["write-tree"]);
     (rc == Some(0)).then(|| out.trim().to_owned())
+}
+
+/// The paths of a carried tree a compile check reads: the Makefile's `rust-compiles`, the crates, and the pins `rust/embed` compiles in.
+const CHECKED: [&str; 3] = ["Makefile", "rust", "scripts/container"];
+
+/// A CARRY TAKEN HUNK BY HUNK MUST COMPILE (468 T126, as the lane's cut carry since 468 T124): `tree`'s [`CHECKED`] paths checked out
+/// in a scratch repository named `<clone>-carry` (so its `rust-compiles` keeps one cargo target of its own, its dependencies warm from
+/// the last check), and the crates of `delta`'s `.rs` files checked there by `make rust-compiles`: Ok where they build or there are
+/// none, else why, for the fix-up to be kept. WHY: the carry works in git's object store with no work tree, so a fix-up whose
+/// conflicted hunks were left `staging`'s side could reach `staging` half-applied and turn the correctness tier red there.
+fn builds(clone: &Path, tree: &str, delta: &str) -> Result<(), String> {
+    use crate::runner::run::snapshot::red::hunks::{crates_of, rust_compiles};
+    let dir = l7r_shared::tempdir::TempDir::new("l7r-lane-carry-compiles");
+    let name = clone
+        .file_name()
+        .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
+    let root = dir.path().join(format!("{name}-carry"));
+    let index = dir.path().join("index");
+    let ready = std::fs::create_dir_all(&root).is_ok()
+        && git(&root, &["init", "-q"]).0 == Some(0)
+        && CHECKED.iter().all(|p| checked_in(clone, &index, tree, p))
+        && indexed(
+            clone,
+            &index,
+            &[
+                "checkout-index",
+                "-a",
+                &format!("--prefix={}/", root.display()),
+            ],
+        )
+        .0 == Some(0);
+    let files = git(
+        clone,
+        &["diff-tree", "--no-commit-id", "--name-only", "-r", delta],
+    )
+    .1;
+    let crates = crates_of(&root, &files);
+    if ready && rust_compiles(&root, &crates) {
+        return Ok(());
+    }
+    Err(format!(
+        "its carry onto staging, taken hunk by hunk, does not compile (make rust-compiles CRATE=\"{}\")",
+        crates.join(" ")
+    ))
+}
+
+/// `tree`'s path `p` (a directory or a file) put in the scratch `index`: true where it is, or `tree` has no such path.
+fn checked_in(clone: &Path, index: &Path, tree: &str, p: &str) -> bool {
+    let at = format!("{tree}:{p}");
+    match git(clone, &["cat-file", "-t", &at]).1.trim() {
+        "tree" => {
+            let prefix = format!("--prefix={p}/");
+            indexed(clone, index, &["read-tree", &prefix, &at]).0 == Some(0)
+        }
+        "blob" => {
+            let entry = git(clone, &["ls-tree", tree, "--", p]).1;
+            let m: Vec<&str> = entry.split_whitespace().collect();
+            m.len() > 2 && {
+                let info = format!("{},{},{p}", m[0], m[2]);
+                indexed(
+                    clone,
+                    index,
+                    &["update-index", "--add", "--cacheinfo", &info],
+                )
+                .0 == Some(0)
+            }
+        }
+        _ => true,
+    }
 }
 
 /// The fix-up `commit`'s delta with `files` taken out (468 T123): a commit on its parent whose tree is the commit's but for `files`,

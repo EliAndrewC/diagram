@@ -204,3 +204,63 @@ fn an_outside_carry_that_cannot_be_made_keeps_the_fix_up_and_says_why() {
     assert_eq!(kept, fix.commit);
     assert!(said.ends_with("not carried: hand-in-base is not staged - carry it onto staging by hand, then make file-staged"), "{said}");
 }
+
+/// A crate `rust/c` whose file the fix-up mends at lines 1 and 9 where `staging` rewrote line 9 (so the carry stops on it and is
+/// taken hunk by hunk) and, with `whole`, a second file only the fix-up changed; the carried tree's `make rust-compiles` as `rule`
+/// gives it: the repository and the fix-up.
+fn crate_carry(tag: &str, rule: &str, conflict: bool) -> (l7r_shared::tempdir::TempDir, Ended) {
+    let dir = repo(tag);
+    let p: &Path = dir.path();
+    l7r_gate_core::ci::fixtures::put(p, "rust/c/Cargo.toml", "[package]\nname = \"c\"\n");
+    l7r_gate_core::ci::fixtures::put(p, "Makefile", &format!("rust-compiles:\n\t{rule}\n"));
+    commit(p, "rust/c/src/lib.rs", &ten(&[]));
+    let base = git(p, &["rev-parse", "HEAD"]);
+    if conflict {
+        commit(p, "rust/c/src/lib.rs", &ten(&[(9, "9 staging")]));
+    } else {
+        commit(p, "notes.txt", "n\n");
+    }
+    git(p, &["update-ref", STAGING, "HEAD"]);
+    git(p, &["checkout", "-q", "--detach", &base]);
+    commit(
+        p,
+        "rust/c/src/lib.rs",
+        &ten(&[(1, "1 mended"), (9, "9 mended")]),
+    );
+    let fix = Ended {
+        commit: git(p, &["rev-parse", "HEAD"]),
+        repair: "r9".to_owned(),
+        dropped: false,
+    };
+    (dir, fix)
+}
+
+/// 468 T126: a carry onto `staging` taken hunk by hunk is committed only where the crates of the fix-up's `.rs` files compile in the
+/// carried tree (`make rust-compiles`, as the lane's cut carry since 468 T124): a red one leaves `staging` where it was and says why,
+/// for the fix-up to be kept; a green one is carried, each crate checked once; a carry with no stop is not checked.
+#[test]
+fn a_carry_taken_hunk_by_hunk_that_does_not_compile_is_not_committed() {
+    let quiet = || ();
+    let (dir, fix) = crate_carry("lane-end-carry-red", "@exit 1", true);
+    let p: &Path = dir.path();
+    let tip = git(p, &["rev-parse", STAGING]);
+    let why = super::put(p, &fix, &fix.commit, true, "lane-9", "t", &quiet).unwrap_err();
+    assert_eq!(
+        why,
+        "its carry onto staging, taken hunk by hunk, does not compile (make rust-compiles CRATE=\"rust/c\")"
+    );
+    assert_eq!(git(p, &["rev-parse", STAGING]), tip);
+    let checked = l7r_gate_core::ci::fixtures::scratch("lane-end-carry-checked");
+    let out = checked.path().join("checked");
+    let rule = format!("@printf '%s\\n' '$(CRATE)' >> '{}'", out.display());
+    let (dir, fix) = crate_carry("lane-end-carry-green", &rule, true);
+    let p: &Path = dir.path();
+    let to = super::put(p, &fix, &fix.commit, true, "lane-9", "t", &quiet).unwrap();
+    assert_eq!(git(p, &["rev-parse", STAGING]), to);
+    assert_eq!(std::fs::read_to_string(&out).unwrap(), "rust/c\n");
+    // no stop: the fix-up whole, never checked
+    let (dir, fix) = crate_carry("lane-end-carry-whole", "@exit 1", false);
+    let p: &Path = dir.path();
+    let to = super::put(p, &fix, &fix.commit, true, "lane-9", "t", &quiet).unwrap();
+    assert_eq!(git(p, &["rev-parse", STAGING]), to);
+}
