@@ -1,0 +1,267 @@
+//! THE RUNNER'S OWN FIX-UP BUILDER (feature 468 T87, T81's rest; the GM named it a priority 2026-12-03): where the clone's
+//! `lane-dispatch` knob is `runner`, a red batch's owed FIX-UP (the runner's `runner/run/fixup.rs`, `owed`) is started by the runner
+//! itself, as its tier-cycle agent is ([`super`]): the lane's lint head start made first (468 T73, `fixup/head.rs`), then the very
+//! command the `owed` line names (`make builder-brief ... KIND=fixup [CRATE=] REPAIR=r<n>`) run in the coordinator's tree - which
+//! takes the pool tree from the registry and prints the block, its first line the marker ([`l7r_shared::builder_brief::parse`]) -
+//! and a headless `claude -p` started IN THAT TREE on the block and the task ([`prompt`]), the environment marker `L7R_LANE_AGENT`
+//! (the batch's id) on it, so the coordinator-only hooks pass it (468 T81) and [`agent::lives`] reads its end. Its `owed` line is
+//! written MOVED, the tree beside it ([`FIELD`]): no wake. WHY: before it the fix-up's builder waited for the coordinating session to
+//! read the owed line and brief it - the hops that cost batches hours (lane-118's r168, 2026-12-03).
+//!
+//! The coordinator is woken ONLY WHERE THE BUILDER ENDS WITH NOTHING HANDED IN ([`wake`], in the runner's sweep): the batch still
+//! awaits its fix-up, its ref at the `fixup` line's base, the process gone - the line written again unmoved, its first words naming
+//! the output file and the tree still held. A brief the command refuses (no free tree, an entry no longer open) or a start that
+//! fails writes the line unmoved at once, the session's as before the knob.
+//!
+//! BEFORE THE GATE ENDS (468 T18's early fix-up): the builder is started only once the attempt has ended and its lint head start is
+//! made, so it is briefed once with every red the gate showed; under the knob the early `owed` line, and each wake for reds appended
+//! before the start ([`deferred`]), are written moved with [`DEFERRED`] and no process - the runner briefs at the gate's end. A
+//! decision, the easier route: one brief a fix-up, never two builders for one repair.
+//!
+//! NOT BUILT HERE (468 T92): the guards keyed on `agent_id` (the context cap, its handoff, the claims split) do not know a
+//! headless builder, which has none; reds appended after the builder started still wake the session, which cannot message it.
+//! And a lint red the head start fixes whole still starts a builder (468 T93).
+//!
+//! THE PROMPT IS A LIST OF WHAT TO MEND ([`prompt`]'s `mend`): today the `owed` line alone; 468 T91 adds a tier review's minor
+//! findings as further items of that list.
+
+use std::os::unix::process::CommandExt as _;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+
+use l7r_shared::lane_wake::agent::{self, LOG, MOVED, PID};
+use serde_json::{json, Map, Value};
+
+use super::{start_in, Sent, DISPATCH, PROGRAM, WOKE};
+use crate::log::{self, BatchState};
+use crate::moves;
+
+/// The `owed` line's field naming the pool tree the runner's builder works in.
+pub const FIELD: &str = "builder";
+/// The `owed` line's field, true where its builder is the runner's to start at the gate's end.
+pub const DEFERRED: &str = "deferred";
+/// The environment variable naming the shell the brief's command runs under, `sh` where unset: a test's stand-in.
+pub const SHELL: &str = "L7R_LANE_SHELL";
+
+/// A builder the runner started: its agent and the pool tree it works in.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Built {
+    pub sent: Sent,
+    pub tree: PathBuf,
+}
+
+impl Built {
+    /// The fields its `owed` line carries: the agent's, moved, and its tree.
+    #[must_use]
+    pub fn fields(&self) -> Map<String, Value> {
+        let mut m = self.sent.fields();
+        m.insert(FIELD.to_owned(), json!(self.tree.to_string_lossy()));
+        m
+    }
+}
+
+/// The command the runner starts for `prompt`: `program` (`claude`) headless, no defined agent (a builder is an ad-hoc one), its
+/// permissions those every lane session runs under.
+#[must_use]
+pub fn command(program: &str, prompt: &str) -> Vec<String> {
+    [
+        program,
+        "-p",
+        prompt,
+        "--permission-mode",
+        "bypassPermissions",
+    ]
+    .map(str::to_owned)
+    .to_vec()
+}
+
+/// THE BUILDER'S PROMPT: the `block` `make builder-brief` printed, then the task - batch `batch`'s fix-up, repair `repair` - and
+/// each item of `mend`, one a line.
+#[must_use]
+pub fn prompt(block: &str, (batch, repair): (&str, &str), mend: &[String]) -> String {
+    let items: String = mend.iter().map(|m| format!("- {m}\n")).collect();
+    format!(
+        "{}\nTHE TASK: batch {batch}'s one fix-up, repair {repair}, started headless by the lane's runner (468 T87): no session reads your final message - your report file is the record, and an end with nothing handed in wakes the coordinator. Mend:\n{items}",
+        block.trim_end()
+    )
+}
+
+/// THE BRIEF: `brief` (the `owed` line's `make builder-brief` command) run under the shell (`env`'s [`SHELL`], else `sh`) in the
+/// coordinator's tree of `common`, with what the lane's `make` never inherits removed; its block and the pool tree its marker
+/// names, none where it refused or printed no marker.
+#[must_use]
+pub fn brief(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    brief: &str,
+) -> Option<(String, PathBuf)> {
+    let shell = env(SHELL).unwrap_or_else(|| "sh".to_owned());
+    let mut c = Command::new(shell);
+    c.arg("-c")
+        .arg(brief)
+        .current_dir(l7r_shared::layout::Layout::from_common(common).coordinator())
+        .stdin(Stdio::null())
+        .process_group(0);
+    for k in crate::runner::run::STRIPPED {
+        c.env_remove(k);
+    }
+    let out = l7r_gate_core::spawn::output(&mut c).ok()?;
+    let block = String::from_utf8_lossy(&out.stdout).into_owned();
+    let marker = l7r_shared::builder_brief::parse(&block)?;
+    out.status.success().then_some((block, marker.tree))
+}
+
+/// THE DISPATCH, where the knob is `runner`: the brief `brief` run ([`brief`]) and the builder started in its tree on [`prompt`]
+/// over `mend`, for repair `repair` of batch `batch` in the clone of `common` (`env` names the programs, [`PROGRAM`] and [`SHELL`]);
+/// none where the knob is `session`, the brief refused or the start failed - the `owed` line is then written unmoved.
+#[must_use]
+pub fn send(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    (batch, repair): (&str, &str),
+    brief_cmd: &str,
+    mend: &[String],
+) -> Option<Built> {
+    if !l7r_shared::tiers::runner_dispatches(common) {
+        return None;
+    }
+    let (block, tree) = brief(common, env, brief_cmd)?;
+    let program = env(PROGRAM).unwrap_or_else(|| "claude".to_owned());
+    let cmd = command(&program, &prompt(&block, (batch, repair), mend));
+    let sent = start_in(common, &tree, batch, &cmd)?;
+    Some(Built { sent, tree })
+}
+
+/// THE OWED LINE OF A FIX-UP, WRITTEN: `line` for repair `repair` of batch `batch`, its builder started by the runner where the knob
+/// says so ([`send`], the line moved and the dispatch logged as a move), else the line as it stood, the session's wake.
+///
+/// # Errors
+///
+/// A line that cannot be written.
+pub fn owe(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    (batch, repair): (&str, &str),
+    brief_cmd: &str,
+    line: &str,
+) -> Result<Option<Built>, String> {
+    let built = send(common, env, (batch, repair), brief_cmd, &[line.to_owned()]);
+    let mut fields = json!({"batch": batch, "line": line, "repair": repair});
+    if let (Some(b), Some(m)) = (&built, fields.as_object_mut()) {
+        m.extend(b.fields());
+    }
+    let now = l7r_gate_core::record::repo::utc_now();
+    log::append(common, &now, "owed", &fields)?;
+    if let Some(b) = &built {
+        let mv = json!({"move": DISPATCH, "batch": batch, "repair": repair, "pid": b.sent.pid, "agent_log": b.sent.log.to_string_lossy(), FIELD: b.tree.to_string_lossy()});
+        log::append(common, &now, moves::MOVE, &mv)?;
+    }
+    Ok(built)
+}
+
+/// Whether a wake of batch `batch`'s repair `repair` is the runner's to hold (the module's doc, BEFORE THE GATE ENDS): the knob is
+/// `runner` and no builder of that repair started yet - its line then written moved, [`DEFERRED`], so no session is woken.
+#[must_use]
+pub fn deferred(common: &Path, (batch, repair): (&str, &str)) -> bool {
+    l7r_shared::tiers::runner_dispatches(common) && !started_for(&log::read(common), batch, repair)
+}
+
+/// `fields` marked as the runner's to brief at the gate's end ([`DEFERRED`]).
+pub fn defer(fields: &mut Value) {
+    if let Some(m) = fields.as_object_mut() {
+        m.insert(MOVED.to_owned(), json!(true));
+        m.insert(DEFERRED.to_owned(), json!(true));
+    }
+}
+
+/// Whether `lines` (the lane's log) hold an `owed` line of batch `batch`'s repair `repair` whose builder the runner started.
+#[must_use]
+pub fn started_for(lines: &[Value], batch: &str, repair: &str) -> bool {
+    lines.iter().any(|l| {
+        l["event"] == "owed" && l["batch"] == batch && l["repair"] == repair && l[FIELD].is_string()
+    })
+}
+
+/// Whether batch `id`'s fix-up has nothing at its ref yet: its last `fixup` line's `ref` at that line's `base` (or missing).
+fn nothing_arrived(common: &Path, lines: &[Value], id: &str) -> bool {
+    let Some(asked) = lines
+        .iter()
+        .rev()
+        .find(|l| l["event"] == "fixup" && l["batch"] == id)
+    else {
+        return false;
+    };
+    let name = asked["ref"].as_str().unwrap_or_default();
+    let out = Command::new("git")
+        .arg("-C")
+        .arg(common)
+        .args(["rev-parse", "--verify", "-q", name])
+        .output();
+    let tip = out.map_or_else(
+        |_| String::new(),
+        |o| String::from_utf8_lossy(&o.stdout).trim().to_owned(),
+    );
+    tip.is_empty() || asked["base"].as_str() == Some(tip.as_str())
+}
+
+/// The `owed` line of each open batch awaiting its fix-up whose builder the runner started (its last `owed` line names a [`FIELD`]
+/// and is moved), whose process no longer lives ([`agent::lives`], `proc`) and whose ref holds nothing yet.
+#[must_use]
+pub fn stranded(common: &Path, proc: &Path) -> Vec<Value> {
+    let lane = log::read(common);
+    log::batches(&lane)
+        .into_iter()
+        .filter(|b| b.open() && b.state == BatchState::Fixing)
+        .filter_map(|b| {
+            b.lines
+                .iter()
+                .rev()
+                .find(|x| x["event"] == "owed")
+                .filter(|x| x[MOVED] == true && x[FIELD].is_string())
+                .filter(|x| !agent::lives(proc, x[PID].as_u64().unwrap_or(0), &b.id))
+                .filter(|_| nothing_arrived(common, &b.lines, &b.id))
+                .cloned()
+        })
+        .collect()
+}
+
+/// THE WAKE (the module's doc): each [`stranded`] line written again unmoved at `now`, and a `woke` move logged; the move lines
+/// written.
+#[must_use]
+pub fn wake(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
+    let mut made = Vec::new();
+    for line in stranded(common, proc) {
+        let Some(mut m) = line.as_object().cloned() else {
+            continue;
+        };
+        let out = m
+            .get(LOG)
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_owned();
+        let tree = m
+            .get(FIELD)
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_owned();
+        for k in ["utc", "event", MOVED, PID, LOG, FIELD] {
+            m.remove(k);
+        }
+        let said = m.get("line").and_then(Value::as_str).unwrap_or_default();
+        let woke = format!(
+            "lane: the runner's fix-up builder ended with nothing handed in (its output: {out}; its tree {tree} still held) - {said}"
+        );
+        m.insert("line".to_owned(), json!(woke));
+        let batch = m.get("batch").cloned().unwrap_or_default();
+        let mv = json!({"move": WOKE, "batch": batch, "agent_log": out, FIELD: tree});
+        let written = log::append(common, now, "owed", &Value::Object(m))
+            .and_then(|()| log::append(common, now, moves::MOVE, &mv));
+        if written.is_ok() {
+            made.extend(log::read(common).pop());
+        }
+    }
+    made
+}
+
+#[cfg(test)]
+mod tests;

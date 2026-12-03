@@ -567,3 +567,79 @@ fn a_coverage_fix_up_s_attempt_keeps_the_crates_its_commit_does_not_touch() {
     );
     assert_eq!(told(&w), ["lane-1-1|".to_owned(), kept]);
 }
+
+/// 468 T87: at the knob's `runner` the fix-up's builder is started by the runner itself - the brief's command (`make builder-brief
+/// ... REPAIR=r1`, here a stand-in shell that prints a block) run, the builder (a stand-in `claude`) started in the tree its marker
+/// names on the block and the task, the `owed` line moved, so no session is woken for it.
+#[test]
+fn at_lane_dispatch_runner_the_fix_up_s_builder_is_started_by_the_runner_and_its_line_moved() {
+    let w = gapped("lane-fixup-runner", BOTH);
+    w.hand_in("461", "T01", "a.txt", "a\n");
+    w.hand_in("461", "T02", "b.txt", "b\n");
+    l7r_shared::tiers::set(
+        &w.clone,
+        l7r_shared::tiers::LANE_DISPATCH,
+        "runner",
+        l7r_shared::tiers::By {
+            why: "468 T87's test",
+            who: "test",
+            utc: "2026-12-03T12:00:00Z",
+        },
+    )
+    .unwrap();
+    let pool = w.dir.path().join("pool-t1");
+    std::fs::create_dir_all(&pool).unwrap();
+    let shell = w.dir.path().join("shell");
+    // the stand-in shell prints the block `make builder-brief` would, and the command it was handed
+    l7r_gate_core::write_executable(
+        &shell,
+        &format!(
+            "#!/bin/sh\necho 'BUILDER-BRIEF 461 T01 KIND=fixup JOBS=1 TREE={}'\necho \"ran: $2\" > \"{}\"\n",
+            pool.display(),
+            w.dir.path().join("brief-ran").display()
+        ),
+    );
+    let claude = w.dir.path().join("claude");
+    l7r_gate_core::write_executable(
+        &claude,
+        "#!/bin/sh\necho \"builder $L7R_LANE_AGENT in $PWD\"\n",
+    );
+    let (shell, claude) = (
+        shell.to_string_lossy().into_owned(),
+        claude.to_string_lossy().into_owned(),
+    );
+    let env = move |k: &str| match k {
+        crate::dispatch::builder::SHELL => Some(shell.clone()),
+        crate::dispatch::PROGRAM => Some(claude.clone()),
+        _ => None,
+    };
+    let l = Lane {
+        env: &env,
+        ..lane_of(&w)
+    };
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(
+        w.events(),
+        ["batch", "carry", "run", "fixup", "owed", "move"]
+    );
+    let lines = w.lane();
+    assert_eq!(lines[4]["moved"], true);
+    assert_eq!(lines[4]["repair"], "r1");
+    assert_eq!(lines[4]["builder"], pool.to_string_lossy().as_ref());
+    assert_eq!(lines[5]["move"], "dispatch");
+    let ran = std::fs::read_to_string(w.dir.path().join("brief-ran")).unwrap();
+    assert_eq!(
+        ran.trim(),
+        "ran: make builder-brief T=T01,T02 F=461 KIND=fixup CRATE=\"a.txt b.txt\" REPAIR=r1"
+    );
+    assert!(l7r_shared::lane_wake::take_unread(&w.common).is_empty());
+    let out = lines[4]["agent_log"].as_str().unwrap().to_owned();
+    let want = format!("builder lane-1 in {}", pool.display());
+    let start = std::time::Instant::now();
+    while !std::fs::read_to_string(&out).is_ok_and(|t| t.contains(&want))
+        && start.elapsed() < std::time::Duration::from_secs(5)
+    {
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    assert!(std::fs::read_to_string(&out).unwrap().contains(&want));
+}

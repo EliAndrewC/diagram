@@ -140,7 +140,7 @@ pub const KNOBS: [Knob; 10] = [
         name: LANE_DISPATCH,
         takes: Takes::Words(&["session", "runner"]),
         default: "session",
-        sets: "who dispatches a batch's owed tier review or fix-up check: the coordinating session, woken by the lane's owed line (session), or the lane's runner, which starts a headless claude -p --agent tier-cycle and wakes the session only where that agent ends without its reply recorded (runner)",
+        sets: "who dispatches a batch's owed tier review, fix-up check or fix-up builder: the coordinating session, woken by the lane's owed line (session), or the lane's runner, which starts a headless claude -p --agent tier-cycle, or a headless builder in the pool tree make builder-brief takes, and wakes the session only where that agent ends without its reply recorded or its fix-up handed in (runner)",
     },
 ];
 

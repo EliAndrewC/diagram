@@ -64,6 +64,7 @@ use super::{
     features, git, in_tree, outcome, short, spec_of, tokens, HandIn, Lane, Redden, CARRY_REFUSED,
 };
 use crate::attribute::{self, Change, Red, Verdict};
+use crate::dispatch::builder;
 use crate::log::{self, Batch, BatchState};
 use crate::repairs;
 
@@ -517,7 +518,15 @@ pub(super) fn owed(
         // (`early_at` takes no other)
         let r = line["repair"].as_str().unwrap_or_default();
         let words = head::start(l, (id, r), tree, &out.lint, &out.attempt)?;
-        if let Some(words) = words.strip_prefix("; ") {
+        // 468 T87: the runner's builder, its brief held to the gate's end (`dispatch::builder`, BEFORE THE GATE ENDS), started now
+        if builder::deferred(l.common, (id, r)) {
+            let said = format!(
+                "lane: batch {id}'s fix-up (repair {r}), its gate ended ({}): {}{words}",
+                shown(&out.units),
+                out.attempt
+            );
+            builder::owe(l.common, l.env, (id, r), &brief_of(l, r), &said)?;
+        } else if let Some(words) = words.strip_prefix("; ") {
             let said = format!("lane: batch {id}'s fix-up (repair {r}), its gate ended: {words}");
             l.append("owed", &json!({"batch": id, "line": said}))?;
         }
@@ -567,7 +576,8 @@ pub(super) fn owed(
         todo.len(),
         out.attempt
     );
-    l.append("owed", &json!({"batch": id, "line": line}))?;
+    // 468 T87: started by the runner where the knob says so, its lint head start made above
+    builder::owe(l.common, l.env, (id, &r), &brief_of(l, &r), &line)?;
     fix.spent = true;
     fix.waiting = true;
     Ok(true)
@@ -688,7 +698,12 @@ pub(super) fn early(
             shown(units),
             todo.len(),
         );
-        l.append("owed", &json!({"batch": id, "line": line}))
+        let mut fields = json!({"batch": id, "line": line, "repair": r});
+        // 468 T87: the runner briefs its builder once the gate ends, so no session is woken for it now
+        if builder::deferred(l.common, (id, &r)) {
+            builder::defer(&mut fields);
+        }
+        l.append("owed", &fields)
     })
 }
 
@@ -741,6 +756,27 @@ pub(super) fn wake(
     (added, how): (&[String], &str),
     root: Option<&str>,
 ) -> Result<(), String> {
+    let brief = brief_of(l, r);
+    let hint = root.map_or(String::new(), |c| {
+        format!("; likely one root: {c} (every other red crate builds on it - mend it first)")
+    });
+    let line = format!(
+        "lane: batch {id} red again in what one pass fixes ({}), {how}{hint} - appended to its one fix-up (repair {r}), whose builder mends them in the same pass: tell the builder at work on it, or brief it: {brief}",
+        shown(added),
+    );
+    let mut fields = json!({"batch": id, "line": line, "repair": r, "appended": added});
+    if let Some(c) = root {
+        fields["root"] = json!(c);
+    }
+    // 468 T87: reds appended before the runner's builder starts go into its one brief at the gate's end
+    if builder::deferred(l.common, (id, r)) {
+        builder::defer(&mut fields);
+    }
+    l.append("owed", &fields)
+}
+
+/// The command that briefs repair `r`'s builder, from its entry as `repairs.jsonl` now holds it (461 T155: the queue's own wording).
+pub(super) fn brief_of(l: &Lane, r: &str) -> String {
     let entry = entry_of(l, r);
     let strings = |k: &str| -> Vec<String> {
         entry[k]
@@ -751,7 +787,7 @@ pub(super) fn wake(
             .map(str::to_owned)
             .collect()
     };
-    let brief = l7r_shared::builder_queue::repairs::Repair {
+    l7r_shared::builder_queue::repairs::Repair {
         id: r.to_owned(),
         key: entry["feature"]
             .as_str()
@@ -764,19 +800,7 @@ pub(super) fn wake(
         units: strings("units"),
         ..Default::default()
     }
-    .command();
-    let hint = root.map_or(String::new(), |c| {
-        format!("; likely one root: {c} (every other red crate builds on it - mend it first)")
-    });
-    let line = format!(
-        "lane: batch {id} red again in what one pass fixes ({}), {how}{hint} - appended to its one fix-up (repair {r}), whose builder mends them in the same pass: tell the builder at work on it, or brief it: {brief}",
-        shown(added),
-    );
-    let mut fields = json!({"batch": id, "line": line, "repair": r, "appended": added});
-    if let Some(c) = root {
-        fields["root"] = json!(c);
-    }
-    l.append("owed", &fields)
+    .command()
 }
 
 /// Repair `r`'s entry as `repairs.jsonl` now holds it (null where none).

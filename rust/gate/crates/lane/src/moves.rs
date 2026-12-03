@@ -44,6 +44,12 @@ pub fn sweep(common: &Path, now: &str) -> Vec<Value> {
     }
     // 468 T78: a tier-cycle agent the runner started that ended with no reply recorded - its owed line written again, a wake
     made.extend(crate::dispatch::wake(common, now, Path::new("/proc")));
+    // 468 T87: a fix-up builder the runner started that ended with nothing handed in - the same
+    made.extend(crate::dispatch::builder::wake(
+        common,
+        now,
+        Path::new("/proc"),
+    ));
     made
 }
 

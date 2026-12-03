@@ -15,9 +15,7 @@
 //! live run has measured - its hooks beyond the six taught to pass it (clone-sync's prompt and pool-idle's Stop here; the coordinator's
 //! rules, the calls-per-wake count, the GM's filter and the idle check by 468 T81, read from the code, not run), and whether `make
 //! ledger-owed` finds its dispatches in its own transcript - so the session switches it on with `make tiers SET=lane-dispatch=runner
-//! REASON=` for a measured trial. NOT BUILT HERE: the fix-up's builder brief (`runner/run/fixup.rs`'s `owed` line, with its head
-//! start): a builder is a pool tree's agent the coordinator briefs and reads the report of - a headless one is a further step,
-//! filed with the knob's live trial as 468 T81, whose rest is 468 T87.
+//! REASON=` for a measured trial. The fix-up's own builder, started by the runner at the same knob, is [`builder`] (468 T87).
 
 use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
@@ -27,6 +25,8 @@ use l7r_shared::lane_wake::agent::{self, ENV, LOG, MOVED, PID};
 use serde_json::{json, Map, Value};
 
 use crate::{log, moves};
+
+pub mod builder;
 
 /// The environment variable naming the program the runner starts in `claude`'s place: a test's stand-in.
 pub const PROGRAM: &str = "L7R_LANE_CLAUDE";
@@ -115,6 +115,13 @@ pub fn moved(
 /// environment and its output to a file of [`DIR`]; reaped by a thread of its own, so its end reads as ended ([`agent::lives`]).
 #[must_use]
 pub fn start(common: &Path, batch: &str, cmd: &[String]) -> Option<Sent> {
+    let coordinator = l7r_shared::layout::Layout::from_common(common).coordinator();
+    start_in(common, &coordinator, batch, cmd)
+}
+
+/// [`start`] with `cmd` run in the tree `cwd` (468 T87: a fix-up builder in its pool tree).
+#[must_use]
+pub fn start_in(common: &Path, cwd: &Path, batch: &str, cmd: &[String]) -> Option<Sent> {
     let (program, args) = cmd.split_first()?;
     let dir = common.join(log::DIR).join(DIR);
     std::fs::create_dir_all(&dir).ok()?;
@@ -124,7 +131,7 @@ pub fn start(common: &Path, batch: &str, cmd: &[String]) -> Option<Sent> {
     let err = out.try_clone().ok()?;
     let mut child = Command::new(program)
         .args(args)
-        .current_dir(l7r_shared::layout::Layout::from_common(common).coordinator())
+        .current_dir(cwd)
         .env(ENV, batch)
         .stdin(Stdio::null())
         .stdout(out)

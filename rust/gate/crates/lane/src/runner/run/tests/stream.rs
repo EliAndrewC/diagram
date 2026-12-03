@@ -778,3 +778,94 @@ fn a_poll_whose_log_reads_as_nothing_after_settle_stops_and_takes_nothing() {
 }
 
 mod head;
+
+/// 468 T87: at the knob's `runner` the fix-up owed while the gate runs wakes no session - its line written moved and deferred -
+/// and the runner briefs and starts its builder once the attempt has ended, the one brief holding every red the gate showed.
+#[test]
+fn at_lane_dispatch_runner_the_early_fix_up_is_held_and_its_builder_started_at_the_gate_s_end() {
+    let w = streaming("lane-stream-runner", &phase("lint"));
+    w.hand_in("461", "T01", "lib/a.txt", "a\n");
+    l7r_shared::tiers::set(
+        &w.clone,
+        l7r_shared::tiers::LANE_DISPATCH,
+        "runner",
+        l7r_shared::tiers::By {
+            why: "468 T87's test",
+            who: "test",
+            utc: "2026-12-03T12:00:00Z",
+        },
+    )
+    .unwrap();
+    let pool = w.dir.path().join("pool-t1");
+    std::fs::create_dir_all(&pool).unwrap();
+    let shell = w.dir.path().join("shell");
+    l7r_gate_core::write_executable(
+        &shell,
+        &format!(
+            "#!/bin/sh\necho 'BUILDER-BRIEF 461 T01 KIND=fixup JOBS=1 TREE={}'\n",
+            pool.display()
+        ),
+    );
+    let claude = w.dir.path().join("claude");
+    l7r_gate_core::write_executable(&claude, "#!/bin/sh\necho started\n");
+    let (shell, claude) = (
+        shell.to_string_lossy().into_owned(),
+        claude.to_string_lossy().into_owned(),
+    );
+    let env = move |k: &str| match k {
+        crate::dispatch::builder::SHELL => Some(shell.clone()),
+        crate::dispatch::PROGRAM => Some(claude.clone()),
+        _ => fast(k),
+    };
+    let l = Lane {
+        env: &env,
+        ..lane_of(&w)
+    };
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(seen(&w), "early");
+    assert_eq!(
+        w.events(),
+        ["batch", "carry", "fixup", "owed", "run", "fixup", "owed", "move"]
+    );
+    let lines = w.lane();
+    assert_eq!(lines[3]["moved"], true);
+    assert_eq!(lines[3]["deferred"], true);
+    assert!(lines[3].get("pid").is_none());
+    assert_eq!(lines[6]["repair"], "r1");
+    assert_eq!(lines[6]["builder"], pool.to_string_lossy().as_ref());
+    assert!(lines[6]["line"]
+        .as_str()
+        .unwrap()
+        .starts_with("lane: batch lane-1's fix-up (repair r1), its gate ended (lib lint): "));
+    assert_eq!(lines[7]["move"], "dispatch");
+    assert!(l7r_shared::lane_wake::take_unread(&w.common).is_empty());
+}
+
+/// 468 T87: a wake for reds appended before the runner's builder starts is held for its one brief; once it started, said as before.
+#[test]
+fn at_lane_dispatch_runner_an_appended_red_s_wake_is_held_until_the_builder_starts() {
+    let w = world("lane-stream-runner-appended");
+    l7r_shared::tiers::set(
+        &w.clone,
+        l7r_shared::tiers::LANE_DISPATCH,
+        "runner",
+        l7r_shared::tiers::By {
+            why: "468 T87's test",
+            who: "test",
+            utc: "2026-12-03T12:00:00Z",
+        },
+    )
+    .unwrap();
+    let l = lane_of(&w);
+    let added = ["lib cover-run".to_owned()];
+    fixup::wake(&l, "lane-1", "r1", (&added, "its gate still running"), None).unwrap();
+    let last = w.lane().pop().unwrap();
+    assert_eq!(
+        (last["moved"].clone(), last["deferred"].clone()),
+        (json!(true), json!(true))
+    );
+    let fields = json!({"batch": "lane-1", "repair": "r1", "line": "x", "builder": "/pool/t1"});
+    log::append(&w.common, "2026-12-03T12:00:00Z", "owed", &fields).unwrap();
+    fixup::wake(&l, "lane-1", "r1", (&added, "its gate still running"), None).unwrap();
+    assert!(w.lane().pop().unwrap().get("moved").is_none());
+}

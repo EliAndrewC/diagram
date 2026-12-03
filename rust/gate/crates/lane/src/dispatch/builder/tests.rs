@@ -1,0 +1,246 @@
+//! The runner's fix-up builder (468 T87): nothing briefed or started at the knob's default; at `runner` the brief's command run,
+//! its marker's tree taken and the builder started there with the batch's marker on the prompt pinned here; the wakes held to the
+//! gate's end; and a builder that ended with nothing handed in written again unmoved, once. No real `claude` is ever started.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::time::{Duration, Instant};
+
+use l7r_shared::lane_wake::take_unread;
+use l7r_shared::tempdir::TempDir;
+use l7r_shared::tiers::{set, By, LANE_DISPATCH};
+use serde_json::json;
+
+use super::{
+    brief, command, defer, deferred, owe, prompt, send, started_for, stranded, wake, DEFERRED,
+    FIELD, SHELL,
+};
+use crate::dispatch::PROGRAM;
+use crate::log;
+
+const BY: By = By {
+    why: "the trial of 468 T87",
+    who: "test",
+    utc: "2026-12-03T12:00:00Z",
+};
+
+/// A git repository at a scratch directory, one commit made: the directory, its common directory and that commit.
+fn repo(tag: &str) -> (TempDir, PathBuf, String) {
+    let t = TempDir::new(tag);
+    let git = |args: &[&str]| {
+        let o = Command::new("git")
+            .arg("-C")
+            .arg(t.path())
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(args)
+            .output()
+            .unwrap();
+        String::from_utf8_lossy(&o.stdout).trim().to_owned()
+    };
+    git(&["init", "-q"]);
+    git(&["commit", "-q", "--allow-empty", "-m", "base"]);
+    let base = git(&["rev-parse", "HEAD"]);
+    let common = t.path().join(".git");
+    (t, common, base)
+}
+
+/// Whether `done` holds within five seconds, asked every 20 ms.
+fn within(done: impl Fn() -> bool) -> bool {
+    let start = Instant::now();
+    let mut held = done();
+    while !held && start.elapsed() < Duration::from_secs(5) {
+        std::thread::sleep(Duration::from_millis(20));
+        held = done();
+    }
+    held
+}
+
+/// The brief's command a test runs in `make builder-brief`'s place: a block whose marker names `tree`.
+fn block_of(tree: &Path) -> String {
+    format!(
+        "printf 'BUILDER-BRIEF 468 T5 KIND=fixup JOBS=1 TREE={}\\nSTOP POINT (fixup): x\\n'",
+        tree.display()
+    )
+}
+
+#[test]
+fn the_command_is_a_headless_ad_hoc_builder_and_the_prompt_the_block_then_the_task() {
+    assert_eq!(
+        command("claude", "P"),
+        [
+            "claude",
+            "-p",
+            "P",
+            "--permission-mode",
+            "bypassPermissions"
+        ]
+    );
+    let p = prompt(
+        "BUILDER-BRIEF 468 T5 KIND=fixup JOBS=1 TREE=/t\nSTOP POINT x\n\n",
+        ("lane-9", "r7"),
+        &[
+            "lane: batch lane-9 red".to_owned(),
+            "a minor finding".to_owned(),
+        ],
+    );
+    assert_eq!(p, "BUILDER-BRIEF 468 T5 KIND=fixup JOBS=1 TREE=/t\nSTOP POINT x\nTHE TASK: batch lane-9's one fix-up, repair r7, started headless by the lane's runner (468 T87): no session reads your final message - your report file is the record, and an end with nothing handed in wakes the coordinator. Mend:\n- lane: batch lane-9 red\n- a minor finding\n");
+}
+
+#[test]
+fn the_brief_gives_its_block_and_tree_and_none_where_refused_or_unmarked() {
+    let (t, common, _) = repo("t87-brief");
+    let tree = t.path().join("pool-t5");
+    let none = |_: &str| None;
+    let (block, at) = brief(&common, &none, &block_of(&tree)).unwrap();
+    assert!(block.starts_with("BUILDER-BRIEF 468 T5") && block.contains("STOP POINT"));
+    assert_eq!(at, tree);
+    // the shell named by the environment
+    let sh = |k: &str| (k == SHELL).then(|| "sh".to_owned());
+    assert_eq!(brief(&common, &sh, &block_of(&tree)).unwrap().1, tree);
+    // a refusal, though it prints a marker; no marker; a shell that cannot start
+    let refused = format!("{}; exit 2", block_of(&tree));
+    assert_eq!(brief(&common, &none, &refused), None);
+    assert_eq!(brief(&common, &none, "echo builder-brief: refused"), None);
+    let gone = |k: &str| (k == SHELL).then(|| "/no/such/shell".to_owned());
+    assert_eq!(brief(&common, &gone, &block_of(&tree)), None);
+}
+
+#[test]
+fn nothing_is_briefed_at_the_knob_s_default_and_the_builder_starts_in_its_tree_at_runner() {
+    let (t, common, _) = repo("t87-send");
+    let tree = t.path().join("pool-t5");
+    std::fs::create_dir_all(&tree).unwrap();
+    let stub = t.path().join("stub");
+    l7r_gate_core::write_executable(
+        &stub,
+        "#!/bin/sh\necho \"started $L7R_LANE_AGENT in $PWD: $2\"\nexec sleep 30\n",
+    );
+    let program = stub.to_string_lossy().into_owned();
+    let env = |k: &str| (k == PROGRAM).then(|| program.clone());
+    let marker = t.path().join("briefed");
+    // the brief's command leaves a mark, so its run at the default is seen not to happen
+    let cmd = format!("touch {}; {}", marker.display(), block_of(&tree));
+    let line = "lane: batch lane-9 red - brief it: make builder-brief ...";
+    assert_eq!(send(&common, &env, ("lane-9", "r7"), &cmd, &[]), None);
+    assert_eq!(owe(&common, &env, ("lane-9", "r7"), &cmd, line), Ok(None));
+    assert!(!marker.exists());
+    // the default's line is the session's: unmoved, its repair named, no move logged
+    let lines = log::read(&common);
+    assert_eq!(lines.len(), 1);
+    assert_eq!(lines[0]["line"], line);
+    assert_eq!(lines[0]["repair"], "r7");
+    assert!(lines[0].get("moved").is_none());
+    assert_eq!(take_unread(&common), [line]);
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    let built = owe(&common, &env, ("lane-9", "r7"), &cmd, line)
+        .unwrap()
+        .unwrap();
+    assert!(marker.exists());
+    assert_eq!(built.tree, tree);
+    let lines = log::read(&common);
+    let owed = &lines[lines.len() - 2];
+    assert_eq!(owed["moved"], true);
+    assert_eq!(owed["pid"], built.sent.pid);
+    assert_eq!(owed[FIELD], tree.to_string_lossy().as_ref());
+    let mv = &lines[lines.len() - 1];
+    assert_eq!(mv["move"], "dispatch");
+    assert_eq!(mv["repair"], "r7");
+    assert_eq!(mv[FIELD], tree.to_string_lossy().as_ref());
+    // the moved line wakes nothing, and the builder runs in its pool tree with the batch's marker on the pinned prompt
+    assert!(take_unread(&common).is_empty());
+    let want = format!("started lane-9 in {}: BUILDER-BRIEF 468 T5", tree.display());
+    assert!(within(
+        || std::fs::read_to_string(&built.sent.log).is_ok_and(|t| t.contains(&want))
+    ));
+    let _ = Command::new("kill")
+        .arg(built.sent.pid.to_string())
+        .status();
+    assert!(started_for(&log::read(&common), "lane-9", "r7"));
+    assert!(!started_for(&log::read(&common), "lane-9", "r8"));
+    // a refused brief: the line unmoved, the session's
+    let refused = owe(&common, &env, ("lane-9", "r8"), "exit 1", "lane: r8").unwrap();
+    assert_eq!(refused, None);
+    assert_eq!(take_unread(&common), ["lane: r8"]);
+}
+
+#[test]
+fn a_wake_is_held_for_the_gate_s_end_only_at_runner_and_before_the_builder_starts() {
+    let (t, common, _) = repo("t87-defer");
+    assert!(!deferred(&common, ("lane-9", "r7")));
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    assert!(deferred(&common, ("lane-9", "r7")));
+    let mut fields = json!({"batch": "lane-9", "line": "x"});
+    defer(&mut fields);
+    assert_eq!(fields["moved"], true);
+    assert_eq!(fields[DEFERRED], true);
+    let mut not_object = json!("x");
+    defer(&mut not_object);
+    assert_eq!(not_object, "x");
+    log::append(
+        &common,
+        "2026-12-03T10:00:00Z",
+        "owed",
+        &json!({"batch": "lane-9", "repair": "r7", "line": "y", FIELD: "/t"}),
+    )
+    .unwrap();
+    assert!(!deferred(&common, ("lane-9", "r7")));
+}
+
+#[test]
+fn a_builder_that_ended_with_nothing_handed_in_is_written_again_unmoved_once() {
+    let (t, common, base) = repo("t87-wake");
+    let proc = t.path().join("proc");
+    let at = |utc: &str, event: &str, fields: serde_json::Value| {
+        log::append(&common, utc, event, &fields).unwrap();
+    };
+    at(
+        "2026-12-03T10:00:00Z",
+        "batch",
+        json!({"batch": "lane-9", "changes": ["a"]}),
+    );
+    // awaiting its fix-up, but no builder line yet: nothing stranded
+    at(
+        "2026-12-03T10:01:00Z",
+        "fixup",
+        json!({"batch": "lane-9", "n": 1, "repair": "r7", "base": base, "ref": "refs/l7r/batch/lane-9"}),
+    );
+    assert!(stranded(&common, &proc).is_empty());
+    at(
+        "2026-12-03T10:02:00Z",
+        "owed",
+        json!({"batch": "lane-9", "line": "lane: batch lane-9 red - brief it", "repair": "r7", "moved": true, "pid": 4242, "agent_log": "/a/lane-9.log", FIELD: "/pool/t5"}),
+    );
+    // the ref not yet made reads as nothing arrived
+    assert_eq!(stranded(&common, &proc).len(), 1);
+    let git = |args: &[&str]| {
+        Command::new("git")
+            .arg("-C")
+            .arg(t.path())
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    // a commit at the ref: the builder handed in, nothing to wake
+    git(&["commit", "-q", "--allow-empty", "-m", "fix"]);
+    git(&["update-ref", "refs/l7r/batch/lane-9", "HEAD"]);
+    assert!(stranded(&common, &proc).is_empty());
+    git(&["update-ref", "refs/l7r/batch/lane-9", &base]);
+    let made = wake(&common, "2026-12-03T10:30:00Z", &proc);
+    assert_eq!(made.len(), 1);
+    assert_eq!(made[0]["move"], "woke");
+    assert_eq!(made[0][FIELD], "/pool/t5");
+    let lines = take_unread(&common);
+    assert_eq!(lines, ["lane: the runner's fix-up builder ended with nothing handed in (its output: /a/lane-9.log; its tree /pool/t5 still held) - lane: batch lane-9 red - brief it"]);
+    let again = log::read(&common);
+    let owed = again.iter().rev().find(|l| l["event"] == "owed").unwrap();
+    assert_eq!(owed["repair"], "r7");
+    assert!(owed.get("moved").is_none() && owed.get(FIELD).is_none());
+    assert!(wake(&common, "2026-12-03T10:31:00Z", &proc).is_empty());
+}
+
+#[test]
+fn a_batch_with_no_fixup_line_has_nothing_arrived_read_as_false() {
+    let (_t, common, _) = repo("t87-none");
+    assert!(!super::nothing_arrived(&common, &[], "lane-9"));
+}
