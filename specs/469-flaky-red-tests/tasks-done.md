@@ -39,3 +39,6 @@
 - [x] T14 [bugfix] tests/hooks/test-sync-with-main.sh's 'sync-in waited 10s behind a held lock' case went red again under load (lane-96's gate, 2026-12-02), after 468 T58's repair r130 made the lock test independent of host load: find whether the wait bound or the holder's timing is the load-sensitive part, and make the case hold under a busy host
       research: rendering
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+- [x] T15 A red make rust-test keeps no output: 469 T02's builder (2026-12-02) could not name the failing test of the red it was filed for because nothing of the run survived; keep each red rust-test run's failing test names and panics in a log the next session can read, with a test
+      research: rendering
+      verify: DONE. on main by another route (e57d5bcfbd), the lane's note 2026-12-03

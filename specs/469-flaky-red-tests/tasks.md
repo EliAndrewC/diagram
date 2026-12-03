@@ -16,5 +16,3 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
-- [ ] T15 A red make rust-test keeps no output: 469 T02's builder (2026-12-02) could not name the failing test of the red it was filed for because nothing of the run survived; keep each red rust-test run's failing test names and panics in a log the next session can read, with a test
-      research: rendering
