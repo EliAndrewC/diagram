@@ -36,5 +36,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T35 make task-time booked 805.0 of 1,923.2 min of slot-wait lines over 2026-12-02T06:00Z-12-03T06:00Z: the correctness tier's check-tier waits (528.0 min) and lines naming no make (234.1 min) are among those left out, where 472 T03 found every wait booked - book them or say where (rust/gate/crates/measure/src/measure/where_time/columns.rs; dev/measurements/2026-12-03/472-t15-lane-width/results.md)
       research: rendering
-- [ ] T36 unused #[must_use] return of marks::end_in at rust/gate/crates/task/src/builder_done/withdrawn.rs:26 (468 T104, ba9424f8a6) warns at every build of the task crate - a lint red at the correctness tier; bind or handle it
+- [ ] T36 unused #[must_use] return of marks::end_in at rust/gate/crates/task/src/builder_done/withdrawn.rs:26 (468 T104, ba9424f8a6) warns at every build of the task crate - a lint red at the correctness tier; bind or handle it. Built by its own hand-in 7a1b3f3593 (on develop, the pool log's `done` line, so the lane ticks it when that reaches main); the lane-125 fix-up 48c4a2da2d's same binding (its "closes 472 T36's warning", f178) was skipped as already there when r179 carried it (9da3564294), so this box is the hand-in's, not the fix-up's (468 T112, f182)
       research: rendering
