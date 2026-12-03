@@ -685,6 +685,8 @@ fn take(
             start.sha.get(..10).unwrap_or(&start.sha)
         );
         notes.push_str(&save(p, &trees));
+        // 468 T130: a held task taken is its go given, lifted from make pool-hold's hold
+        notes.push_str(&crate::pool_hold::go(&p.common, tasks, feature));
         let holder = trees[i].holder();
         drop(turn);
         // outside the registry's turn (an apply can take longer than a waiting command's), before the pre-warm reads the tree
@@ -790,6 +792,7 @@ fn make_cold(
         since: env.now.clone(),
     });
     notes.push_str(&save(p, &trees));
+    notes.push_str(&crate::pool_hold::go(&p.common, tasks, feature));
     notes.push_str(&credentials::note(&p.common, &tree));
     note(p, env, "make", &tree, &trees[trees.len() - 1].holder());
     drop(turn);

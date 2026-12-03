@@ -758,6 +758,7 @@ pub fn gather_passed(p: &Policy, g: &Ground, boards: &[Board]) -> (Vec<Work>, Ve
             .all(|t| g.on_main.contains(&format!("{} {t}", w.key)))
     };
     out.retain(|w| matches!(w.source, Source::Repair(_)) || !done(w));
+    passed::held_over(&mut out, g.clone, &mut passed); // GUARD_EDIT_OK: feature 468 T130 - make pool-hold's tasks passed over
     (out, passed)
 }
 

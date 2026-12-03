@@ -20,6 +20,7 @@ pub mod closing_split;
 pub mod own_split;
 pub mod phase_sources;
 mod plan_hold;
+pub mod pool_hold;
 #[cfg(test)]
 mod research_boxes;
 pub mod set_down;
@@ -37,7 +38,7 @@ use std::process::Command;
 use l7r_gate_core::Reply;
 use l7r_shared::py_text::strip;
 
-/// `l7r-gate tick|task-start|task-unstart|task-withdraw|task-add|task-tag|set-down|phase-read|builder-tree|builder-brief|builder-done|queue|queue-add|builder-next|closing-split|own-split <args>` from `cwd`, as the binary dispatches them.
+/// `l7r-gate tick|task-start|task-unstart|task-withdraw|task-add|task-tag|set-down|phase-read|builder-tree|builder-brief|builder-done|queue|queue-add|builder-next|closing-split|own-split|pool-hold <args>` from `cwd`, as the binary dispatches them.
 #[must_use]
 pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
     match verb {
@@ -56,6 +57,8 @@ pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
         "task-tag" => task_tag::cli(args, cwd),
         "task-add" => task_add::cli(args, cwd, &std::env::var("TASK_TITLE").unwrap_or_default()),
         "set-down" => set_down::cli(args, cwd),
+        // 468 T130: the picks held for the GM's go, which the scheduling policy passes over
+        "pool-hold" => pool_hold::cli(cwd),
         _ => phase_sources::cli(args, cwd),
     }
 }

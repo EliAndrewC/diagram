@@ -390,10 +390,21 @@ fn a_free_tree_is_idle_over_an_open_repair_where_the_policy_ranks_it() {
         flag: String::new(),
         why: "an owed repair (r1) first of all, then share".to_owned(),
         unlisted: Vec::new(),
+        next: ["461 T14", "461 T16", "451 T3"].map(str::to_owned).to_vec(),
     };
     assert_eq!(idle(&clone, 3), Verdict::Idle(want.clone()));
+    // GUARD_EDIT_OK: feature 468 T130 - a lane repair is never held by make pool-hold
+    // 468 T130: a repair whose task is held for the GM's go is offered all the same (the lane's critical path, 461 T234)
+    let common = clone.join(".git");
+    crate::pool_hold::set(&common, &["461 T13".to_owned()], "the GM's go", "t").unwrap();
+    assert_eq!(idle(&clone, 3), Verdict::Idle(want.clone()));
+    assert_eq!(crate::pool_hold::clear(&common, &[]), ["461 T13"]);
     // with no queue entry READY, the repair still
     std::fs::remove_file(clone.join("specs/451-x/queue.txt")).unwrap();
+    let want = Idle {
+        next: ["461 T14", "461 T16"].map(str::to_owned).to_vec(),
+        ..want
+    };
     assert_eq!(idle(&clone, 3), Verdict::Idle(want));
 }
 

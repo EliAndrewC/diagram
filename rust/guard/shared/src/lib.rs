@@ -44,6 +44,8 @@ pub mod once;
 pub mod parked;
 pub mod pids;
 pub mod plan_text;
+// GUARD_EDIT_OK: feature 468 T130 - adding an operation, the pool's hold for the GM's go (make pool-hold, the policy's skip)
+pub mod pool_hold;
 pub mod protocol;
 pub mod py_text;
 pub mod pyjson;

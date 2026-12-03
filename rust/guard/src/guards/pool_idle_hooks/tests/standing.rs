@@ -62,10 +62,24 @@ fn an_escaped_pick_holds_no_later_stop_until_a_tree_frees_or_the_pick_changes() 
     // a tree TAKEN frees nothing new: still standing
     pool(&dir, &clone, None);
     assert_eq!(refusal(&at("done")), None);
-    // a tree freed since the escape (a new `since`): held, a new decision
+    // GUARD_EDIT_OK: feature 468 T130 - a tree freed since the escape over the same pick and next picks is no new decision
+    // a tree freed since the escape (a new `since`) over the same pick and the same next picks: no new decision, still standing
     pool(&dir, &clone, Some("2026-12-03T05:00:00Z"));
+    assert_eq!(refusal(&at("done")), None);
+    // a tree freed since, and a next pick changed (an entry queued): held, a new decision
+    put(
+        &clone.join("specs/451-x/queue.txt"),
+        "T3 fix crates=rust/guard files=-\nT4 fix crates=rust/gate files=-\nT9 fix crates=rust/x files=-\n",
+    );
+    pool(&dir, &clone, Some("2026-12-03T05:30:00Z"));
     assert!(held(&at("done")));
     assert_eq!(refusal(&at(plan)), None);
+    assert_eq!(refusal(&at("done")), None);
+    put(
+        &clone.join("specs/451-x/queue.txt"),
+        "T3 fix crates=rust/guard files=-\nT4 fix crates=rust/gate files=-\n",
+    );
+    // the next pick changed back, no tree freed since: standing (the pick is the same)
     assert_eq!(refusal(&at("done")), None);
     // the pick changes: held, naming the new pick
     put(
@@ -81,6 +95,77 @@ fn an_escaped_pick_holds_no_later_stop_until_a_tree_frees_or_the_pick_changes() 
     let file = crate::shared::once::file(&common, &of("s1", "")).unwrap();
     crate::shared::once::forget(Some(&file), "compact");
     assert!(held(&at("done")));
+}
+
+// GUARD_EDIT_OK: feature 468 T130 - a record kept before T130, with no next picks, keeps T107's rule
+/// 468 T130: a record kept before the next picks were (no `next`) stands only while no tree is freed since - T107's rule - so a
+/// session's record from an older build is never read as "the same next picks".
+#[test]
+fn a_record_with_no_next_picks_holds_a_freed_tree_as_before() {
+    let (dir, clone) = world(
+        "standing-old",
+        "T3 fix crates=rust/guard files=-\nT4 fix crates=rust/gate files=-\n",
+    );
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [ ] T3 open\n- [ ] T4 open\n- [ ] T9 open\n",
+    );
+    pool(&dir, &clone, Some("2026-12-03T04:00:00Z"));
+    let at = |message: &str| judge(&of("s1", message), Some(&clone), 4);
+    assert!(matches!(
+        at("POOL_IDLE_OK: the GM's structural-first plan"),
+        Said::Escaped(_)
+    ));
+    let common = clone.join(".git");
+    let file = crate::shared::once::file(&common, &of("s1", "")).unwrap();
+    let mut k = crate::shared::once::kept(Some(&file), "pool-idle-standing").unwrap();
+    assert!(k["next"].is_array(), "{k}");
+    k.as_object_mut().unwrap().remove("next");
+    crate::shared::once::keep(Some(&file), "pool-idle-standing", k);
+    // no tree freed since: stands
+    assert_eq!(refusal(&at("done")), None);
+    // a tree freed since, the next picks unchanged but unrecorded: held, as T107 held it
+    pool(&dir, &clone, Some("2026-12-03T05:00:00Z"));
+    assert!(held(&at("done")));
+}
+
+// GUARD_EDIT_OK: feature 468 T130 - a pick the session holds for the GM's go (make pool-hold) is passed over by the policy
+/// 468 T130: a pick the session holds for the GM's go (`make pool-hold`) is passed over, the next named in its place; with every pick
+/// held, nothing holds the stop - and no `POOL_IDLE_OK` is asked, turn after turn; the hold cleared, the pick is named again.
+#[test]
+fn a_pick_held_for_the_gm_s_go_is_passed_over_with_no_escape_said() {
+    use crate::shared::pool_hold;
+    let (_dir, clone) = world(
+        "pool-hold",
+        "T3 fix crates=rust/guard files=-\nT4 fix crates=rust/gate files=-\n",
+    );
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [ ] T3 open\n- [ ] T4 open\n",
+    );
+    let common = clone.join(".git");
+    let at = || judge(&of("s1", "done"), Some(&clone), 4);
+    assert!(matches!(at(), Said::Held(i) if i.tasks == "451 T3"));
+    let names = pool_hold::parse("451 T3").unwrap();
+    pool_hold::set(
+        &common,
+        &names,
+        "a round-two pick, the GM's go",
+        "2026-12-03T11:10:00Z",
+    )
+    .unwrap();
+    assert!(matches!(at(), Said::Held(i) if i.tasks == "451 T4"));
+    pool_hold::set(
+        &common,
+        &pool_hold::parse("451 T4").unwrap(),
+        "the GM's go too",
+        "2026-12-03T11:11:00Z",
+    )
+    .unwrap();
+    assert_eq!(at(), Said::Quiet);
+    assert_eq!(at(), Said::Quiet);
+    let _ = pool_hold::clear(&common, &[]);
+    assert!(matches!(at(), Said::Held(i) if i.tasks == "451 T3"));
 }
 
 #[test]
@@ -114,6 +199,7 @@ fn the_pick_is_the_first_unlisted_task_else_the_entry() {
         flag: String::new(),
         why: String::new(),
         unlisted: Vec::new(),
+        next: Vec::new(),
     };
     assert_eq!(pick(&i), "451 T3 make builder-brief T=T3");
     i.unlisted.push(Unlisted {

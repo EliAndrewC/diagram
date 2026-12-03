@@ -47,6 +47,7 @@ fn a_stop_over_a_free_tree_and_a_ready_entry_is_held_with_the_one_command() {
         flag: String::new(),
         why: "share".to_owned(),
         unlisted: Vec::new(),
+        next: Vec::new(),
     };
     assert_eq!(said, Said::Held(idle));
     let want = format!(

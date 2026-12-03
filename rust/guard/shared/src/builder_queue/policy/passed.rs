@@ -20,6 +20,34 @@ pub struct Passed {
     pub why: String,
 }
 
+// GUARD_EDIT_OK: feature 468 T130 - a task the session holds for the GM's go (make pool-hold) is passed over, said with its reason
+/// THE GM'S GO NOT YET GIVEN (468 T130): each piece of `out` with a task the clone at `clone` holds by `make pool-hold`
+/// ([`crate::pool_hold`]) dropped, said in `passed` with its reason; a lane repair stays, the lane's critical path (461 T234).
+pub(super) fn held_over(
+    out: &mut Vec<super::Work>,
+    clone: &std::path::Path,
+    passed: &mut Vec<Passed>,
+) {
+    let hold = crate::pool_hold::read(&super::super::common_of(clone));
+    out.retain(|w| {
+        let held = w
+            .tasks
+            .iter()
+            .find_map(|t| crate::pool_hold::holding(&hold, &format!("{} {t}", w.key)));
+        let Some(h) = held.filter(|_| !matches!(w.source, super::Source::Repair(_))) else {
+            return true;
+        };
+        passed.push(Passed {
+            name: w.name(),
+            why: format!(
+                "held for the GM's go, make pool-hold ({}; make pool-hold CLEAR=1 lifts it)",
+                h.reason
+            ),
+        });
+        false
+    });
+}
+
 /// The most tasks [`summary`] names under one reason before it counts the rest (a CONVENTION: a line a reader takes in at once).
 pub const NAMED: usize = 8;
 

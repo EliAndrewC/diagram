@@ -831,6 +831,10 @@ pub struct Idle {
     /// The tasks no queue line names that the policy ranks above every entry, best first, the first the pick itself (461 T178), each
     /// with the `make builder-brief` that hands it out.
     pub unlisted: Vec<Unlisted>,
+    // GUARD_EDIT_OK: feature 468 T130 - the next picks, by which pool-idle's standing escape tells a freed tree's decision new or not
+    /// The work the policy ranks after the pick, by name, at most the builder count: what the next free trees would be offered, which
+    /// the pool-idle Stop's standing escape compares (468 T130) - a tree freed over the same pick and the same next is no new decision.
+    pub next: Vec<String>,
 }
 
 /// What [`idle`] finds.
@@ -959,6 +963,13 @@ pub fn idle_past(clone: &Path, builders: usize, skip: &str) -> Verdict {
         flag,
         why: pick.short.clone(),
         unlisted,
+        // GUARD_EDIT_OK: feature 468 T130 - the next picks, at most the builder count
+        next: work
+            .iter()
+            .skip(1)
+            .take(builders)
+            .map(|w| w.work.name())
+            .collect(),
     })
 }
 

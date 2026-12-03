@@ -20,8 +20,10 @@
 //! THE ESCAPE, checked first: a line of the session's final message that STARTS `POOL_IDLE_OK: <reason of two words or more>` (the
 //! queue's next entries wait on a decision of the GM's; the count is held for a measurement), recorded. A line of its own, as
 //! `BUILDER_BRIEF_OK` is: a message that mentions the token in a sentence, after a bullet or in backticks has not taken it, and
-//! the block says "start a line". AN ESCAPE STANDS (468 T107, `standing`): a later stop of the session over no tree freed since
-//! and the same pick is not held again, nor needs the line again.
+//! the block says "start a line". AN ESCAPE STANDS (468 T107, `standing`): a later stop of the session over the same pick - with no
+//! tree freed since, or the same next picks (468 T130) - is not held again, nor needs the line again; a pick held across turns is
+//! held once by `make pool-hold` (`shared::pool_hold`), which the policy passes over.
+// GUARD_EDIT_OK: feature 468 T130 - the module's doc names the next picks and make pool-hold
 // GUARD_EDIT_OK: feature 468 T107 - the module's doc names the standing escape
 //!
 //! THE LANE'S HOLD (461 T152; `shared::lane_hold`): where hand-ins wait under a `make lane-hold` older than `LANE_HOLD_STALE_S` (30

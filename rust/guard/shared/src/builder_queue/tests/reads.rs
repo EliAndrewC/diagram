@@ -20,6 +20,7 @@ fn the_idle_rule_names_a_performance_entry_of_any_queue_first() {
         flag: String::new(),
         why: "class perf first, then share".to_owned(),
         unlisted: Vec::new(),
+        next: vec!["451 T3".to_owned()],
     };
     assert_eq!(idle(&clone, 3), Verdict::Idle(want));
     // no performance entry anywhere: the first queue's pick
@@ -129,6 +130,7 @@ fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_wr
             command: format!("make builder-brief T={t} F=451 KIND={k}{m}"),
         })
         .collect(),
+        next: vec!["451 T7".to_owned()],
     };
     assert_eq!(idle(&clone, 3), Verdict::Idle(want));
     // a line for each - one waiting - quiets both, and the queue's own pick returns
@@ -412,4 +414,41 @@ fn in_the_new_layout_the_coordinator_s_tree_reads_the_pool_of_the_checkout() {
     assert_eq!(common_of(&clone), clone.join(".git"));
     let bare = dir.join("bare");
     assert_eq!(common_of(&bare), bare.join(".git"));
+}
+
+// GUARD_EDIT_OK: feature 468 T130 - the policy passes a held task over, said with its reason, and names the next picks
+/// 468 T130: a task held for the GM's go (`make pool-hold`) is no pick - the next is, the held one passed over with its reason - and
+/// a lane repair is never held; the idle verdict names the work after the pick, at most the builder count.
+#[test]
+fn a_task_held_for_the_gm_s_go_is_passed_over_and_the_next_picks_are_named() {
+    let (dir, clone) = world(
+        "pool-hold",
+        "T3 fix files=a\nT6 fix files=b\nT7 fix files=c\nT8 fix files=d\n",
+        POOL,
+    );
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [ ] T3 open\n- [ ] T6 open\n- [ ] T7 open\n- [ ] T8 open\n",
+    );
+    let common = clone.join(".git");
+    let tasks = |v: &Verdict| match v {
+        Verdict::Idle(i) => (i.tasks.clone(), i.next.join(" ")),
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(
+        tasks(&idle(&clone, 3)),
+        ("451 T3".to_owned(), "451 T6 451 T7 451 T8".to_owned())
+    );
+    // the count 2: at most two next
+    assert_eq!(tasks(&idle(&clone, 2)).1, "451 T6 451 T7");
+    crate::pool_hold::set(&common, &["451 T3".to_owned()], "a round-two pick", "t").unwrap();
+    assert_eq!(
+        tasks(&idle(&clone, 3)),
+        ("451 T6".to_owned(), "451 T7 451 T8".to_owned())
+    );
+    let r = policy::ranked(&clone, "");
+    let held: Vec<_> = r.passed.iter().filter(|p| p.name == "451 T3").collect();
+    assert_eq!(held.len(), 1);
+    assert!(held[0].why.contains("a round-two pick"), "{}", held[0].why);
+    let _ = dir;
 }
