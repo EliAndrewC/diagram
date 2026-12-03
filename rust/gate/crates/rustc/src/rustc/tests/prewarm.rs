@@ -792,3 +792,33 @@ fn a_hung_build_with_no_record_says_none_written() {
     let said = said_of("rust/a", Job::Test, &[], &end, hung, hung);
     assert!(said.contains("ran past 8 s (L7R_PREWARM_HUNG) and was killed; its processes and cargo's locks read before the kill: none written; "), "{said}");
 }
+
+#[test]
+fn a_pre_warm_that_takes_a_room_slot_marks_it_room() {
+    // lane-147's review f203: with the counted slot held, the pre-warm's `free_now` takes a room slot (two room slots here, so one
+    // is spare beside it) - its start mark says `room`, step `prewarm`, never `wide`
+    let (root, from) = moved_tree("a");
+    let mut world = world_with(&root, "exit 0");
+    let slots = scratch("prewarm-room");
+    let data = scratch("prewarm-room-samples");
+    world.slots = Slots {
+        room: Some(crate::rustc::slot::room::Room {
+            extra: 2,
+            samples: super::room::samples(&data, super::room::GIB),
+        }),
+        ..quick(&slots, 1)
+    };
+    let real = take(&world.slots, "a real run\n", &mut |_| {});
+    assert!(real.hold.as_ref().is_some_and(|h| !h.room()));
+    let done = run(&world, &since(&from), &knobs(60_000));
+    assert_eq!(done.code, 0, "{}", done.stdout);
+    let marks = super::room::marked(&slots);
+    assert!(!marks.is_empty());
+    assert!(
+        marks
+            .iter()
+            .all(|(slot, step)| slot == "room" && step == "prewarm"),
+        "{marks:?}"
+    );
+    drop(real);
+}
