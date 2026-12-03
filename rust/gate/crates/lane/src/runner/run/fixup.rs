@@ -69,6 +69,7 @@ use crate::log::{self, Batch, BatchState};
 use crate::repairs;
 
 pub(super) mod across;
+pub(super) mod fixed;
 mod fold;
 pub(super) mod head;
 pub(super) mod late;

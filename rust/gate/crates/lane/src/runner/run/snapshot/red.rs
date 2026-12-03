@@ -33,6 +33,7 @@ use std::path::Path;
 use l7r_gate_land::land::branches::{short, STAGING};
 use l7r_gate_land::land::eject_revert::{eject, of_record, Back, Ejected, Ejection};
 use l7r_shared::builder_pool;
+use l7r_shared::guards::event_log_hooks::{log_path_in, now_stamp};
 use serde_json::{json, Value};
 
 use super::super::{
@@ -40,6 +41,8 @@ use super::super::{
 };
 use crate::log;
 use crate::tripwire;
+
+mod hunks;
 
 /// The pool log's event of a tree that started on code a later tier ejected.
 pub const BUILT_ON_REFUSED: &str = "built-on-refused";
@@ -322,10 +325,9 @@ fn onto_candidate(
             .flatten();
         base = head(tree);
         let taken = match out {
-            Some(mut out) if take_out(s, h, made, revert)? => {
+            Some(_) if take_out(s, h, made, revert)? => {
                 upto = Some(head(tree));
-                out.push(h.commit.clone());
-                fix.as_deref().is_none_or(|c| repick(tree, c, &out))
+                fix.as_deref().is_none_or(|c| repick(tree, c))
             }
             _ => false,
         };
@@ -427,49 +429,12 @@ fn retake(tree: &Path, id: &str, d: &str, lines: &[Value]) -> Result<Vec<String>
     Ok(out)
 }
 
-/// THE FIX-UP PICKED AGAIN onto `tree`'s HEAD below which the changes `out` were taken out (468 T110): a pick that stops only on files
-/// those changes made has those paths taken as HEAD has them and is committed under the fix-up's own message - its edits there mended
-/// code that has left the candidate (lane-124's r175 rewrote 475 T05's lines for the review's finding f174), and the rest of its work
-/// (r175's lint over 37 crates) still rides. False, the tree back at HEAD, where it stops on any other path or cannot be committed.
-fn repick(tree: &Path, fix: &str, out: &[String]) -> bool {
-    let at = head(tree);
-    if git(tree, &["cherry-pick", "--allow-empty", fix]).0 == Some(0) {
-        return true;
-    }
-    let theirs: Vec<String> = out
-        .iter()
-        .flat_map(|c| {
-            git(
-                tree,
-                &["diff-tree", "--no-commit-id", "--name-only", "-r", c],
-            )
-            .1
-            .lines()
-            .map(str::to_owned)
-            .collect::<Vec<_>>()
-        })
-        .collect();
-    let stops = git(tree, &["diff", "--name-only", "--diff-filter=U"]).1;
-    let ours = !stops.trim().is_empty() && stops.lines().all(|p| theirs.iter().any(|t| t == p));
-    if ours {
-        // removed from the index and the tree, then put back where HEAD has it: one route for a path HEAD has and one it lacks
-        for p in stops.lines() {
-            let _ = git(tree, &["rm", "-q", "-f", "--", p]);
-            let _ = git(tree, &["checkout", "HEAD", "--", p]);
-        }
-    }
-    if ours
-        && git(
-            tree,
-            &["commit", "-q", "--allow-empty", "--no-edit", "-C", fix],
-        )
-        .0 == Some(0)
-    {
-        return true;
-    }
-    clean(tree);
-    let _ = git(tree, &["checkout", "-q", "--detach", &at]);
-    false
+/// THE FIX-UP PICKED AGAIN onto `tree`'s HEAD (468 T110), each hunk that applies (468 T119, [`hunks`]): its edits of code that has
+/// left the candidate - lane-124's r175 rewrote 475 T05's lines for the review's finding f174, lane-125's r177 the lines of the
+/// changes a hold cut off - taken as HEAD has them, and the rest of its work (r175's lint over 37 crates, r177's in six) still
+/// rides. False, the tree back at HEAD, where it cannot be committed.
+fn repick(tree: &Path, fix: &str) -> bool {
+    hunks::carry(tree, fix)
 }
 
 /// `h`'s code taken out of `tree`'s HEAD by `git revert`, its record put back as HEAD has it, and committed: false where it cannot be.
@@ -492,8 +457,8 @@ fn revert_alone(tree: &Path, id: &str, h: &str, why: &str) -> bool {
 /// lane log's order, each `revert` line of the ref whose reverted change `d` holds (its `commits` picked, else that change reverted
 /// alone, its record put back) and the fix-up's commit `fix` at its `fixup` line - so a change ejected earlier in the batch stays out,
 /// and the one pass stays fixed. Nothing to take again: the ref deleted, the cut formed at `d` as before. A pick that stops is
-/// undone; a revert that cannot be made at all is an error (the ejected code would return); a fix-up that no longer applies is
-/// dropped, its red the next gate's to read (the batch's one fix-up spent): true where it was (464 T21: the run records the drop, and
+/// undone; a revert that cannot be made at all is an error (the ejected code would return); the fix-up rides with each hunk that
+/// applies (468 T119, [`repick`]), and one that cannot be committed even so is dropped, its red the next gate's to read (the batch's one fix-up spent): true where it was (464 T21: the run records the drop, and
 /// voids the tier review's `fixed` line of it, 464 T28, so a review red is read again too).
 ///
 /// # Errors
@@ -528,7 +493,7 @@ pub(in crate::runner::run) fn reform(
             .iter()
             .any(|x| x["event"] == super::super::fixup::KIND)
     }) {
-        if repick(tree, c, &out) {
+        if repick(tree, c) {
             took = true;
         } else {
             dropped = true;
@@ -678,17 +643,14 @@ fn brought(
 
 /// THE FIX-UP RIDES THE PREFIX (464 T82; `fixup`'s doc, "the commit RIDES every later set of the batch"): the batch's fix-up `fix`
 /// picked onto the prefix just brought, where the prefix does not hold it already (a revert made after it on the candidate); a pick
-/// that stops (the prefix lacks a file the fix-up edits) is undone and the prefix gated as it stands. WHY: batch lane-26
+/// that stops (the prefix lacks a file the fix-up edits) takes each hunk that applies (468 T119, [`hunks`]). WHY: batch lane-26
 /// (2026-11-30) bisected with the fix-up left off every prefix, each red again in the lint it had fixed.
 fn ride(tree: &Path, fix: Option<&str>) {
     let Some(fix) = fix.filter(|c| !holds(tree, "HEAD", c)) else {
         return;
     };
-    let at = head(tree);
-    if git(tree, &["cherry-pick", "--allow-empty", fix]).0 != Some(0) {
-        clean(tree);
-        let _ = git(tree, &["checkout", "-q", "--detach", &at]);
-    }
+    // each hunk that applies (468 T119, [`hunks`]); none applying, the prefix gated as it stands
+    let _ = hunks::carry(tree, fix);
 }
 
 /// A red placed on no change, or on several: the candidate's chain bisected by prefix (the module's doc); `runs` counts each prefix's.
@@ -713,6 +675,8 @@ pub(in crate::runner::run) fn bisect(
     let spans = spans(&chain, &lane);
     let of = |c: &str| todo.iter().copied().find(|h| log::names(&h.commit, c));
     let mut out = Out::default();
+    // a prefix red only in what the fix-up fixed is no red prefix (468 T119, `fixup::fixed`)
+    let fixed = super::super::fixup::fixed::units(l, s.id);
     let found = crate::bisect::first_red(chain.len(), &mut |k| {
         let last = k - 1;
         let inside: Vec<&(usize, String, usize, String)> = spans
@@ -735,24 +699,33 @@ pub(in crate::runner::run) fn bisect(
                 }
                 // a green gate whose push failed, or refused only on the ledger row before the ticks (461 T117): no red prefix
                 Attempt::PushFailed { .. } | Attempt::Again => return Ok(true),
-                Attempt::Red(_) => return Ok(false),
+                Attempt::Red(r) => return Ok(super::super::fixup::fixed::only(&fixed, &r.units)),
                 // A PREFIX'S LANDING THE TREE'S GATE LOCK REFUSED (464 T88, `gate_lock`): its holder waited out, the prefix gated
                 // in the same tree, never pushed - the refusal said nothing of its changes
                 Attempt::Waited => {
                     *runs += 1;
-                    return gate(l, s.id, &tree, todo, &[], &chain[last], k, *runs);
+                    return gate(l, s.id, &tree, todo, &[], &chain[last], (k, *runs), &fixed);
                 }
                 // A FIRST-PASS HOLD OR REFUSAL OF A PREFIX says nothing of the red the bisection seeks - the whole snapshot passed its
                 // first pass, and a prefix can cut off the task a change waits for - so it is no red prefix (464 T12): the prefix
                 // gated alone, as one inside a span is, and never pushed
                 Attempt::Held { .. } | Attempt::Refused(..) | Attempt::Unowned(_) => {
                     return brought(l, s.id, &chain[last], fix, runs)?.map_or(Ok(false), |tree| {
-                        gate(l, s.id, &tree, todo, &[], &chain[last], k, *runs)
+                        gate(l, s.id, &tree, todo, &[], &chain[last], (k, *runs), &fixed)
                     });
                 }
             }
         }
-        gate(l, s.id, &tree, todo, &inside, &chain[last], k, *runs)
+        gate(
+            l,
+            s.id,
+            &tree,
+            todo,
+            &inside,
+            &chain[last],
+            (k, *runs),
+            &fixed,
+        )
     })?;
     let bad = &chain[found];
     if is_merge(s.tree, bad) {
@@ -770,11 +743,11 @@ pub(in crate::runner::run) fn bisect(
     Ok(out)
 }
 
-/// A prefix gated alone (`make done`), each span's revert applied uncommitted, nothing pushed: its `run` line, and whether it was
-/// green.
+/// A prefix gated alone (`make done`), each span's revert applied uncommitted, nothing pushed: its `run` line, with its red units,
+/// and whether it was green - or red only in what the fix-up `fixed` (468 T119, `fixup::fixed`), no red prefix either.
 #[expect(
     clippy::too_many_arguments,
-    reason = "a prefix's gate reads the batch, its tree, its set, the spans inside it and the attempt's count, each its caller's own (464 T12)"
+    reason = "a prefix's gate reads the batch, its tree, its set, the spans inside it, its length and the attempt's count, and the fix-up's units, each its caller's own (464 T12, 468 T119)"
 )]
 fn gate(
     l: &Lane,
@@ -783,8 +756,8 @@ fn gate(
     todo: &[&HandIn],
     inside: &[&(usize, String, usize, String)],
     prefix: &str,
-    k: usize,
-    n: usize,
+    (k, n): (usize, usize),
+    fixed: &[String],
 ) -> Result<bool, String> {
     let began = (l.now)();
     let mut applied = Vec::new();
@@ -808,28 +781,35 @@ fn gate(
         ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
         ("L7R_LANE_BATCH", id),
     ];
+    let t0 = now_stamp(std::time::SystemTime::now());
     let code = in_tree(tree, &["--no-print-directory", "done"], &env)
         .stdout(file)
         .stderr(err)
         .status()
         .map_or(-1, |s| s.code().unwrap_or(-1));
+    let t1 = now_stamp(std::time::SystemTime::now());
     clean(tree);
     let minutes = (((l.now)() - began) / 6.0).round() / 10.0;
+    let output = std::fs::read_to_string(&attempt).unwrap_or_default();
+    let events = log::lines_of(&log_path_in(tree, &spec, l.env));
+    let red: Vec<String> = crate::attribute::reds(&events, (&t0, &t1), tree, &output)
+        .into_iter()
+        .map(|r| r.unit)
+        .collect();
     l.append(
         "run",
         &json!({"batch": id, "n": n, "prefix": prefix, "k": k, "code": code, "minutes": minutes,
-                "attempt": attempt.to_string_lossy(), "reverted": applied, "gate": "done"}),
+                "attempt": attempt.to_string_lossy(), "reverted": applied, "gate": "done", "red": red}),
     )?;
     // a gate the tree's lock refused is no red prefix (464 T88): its holder waited out, the prefix gated again; none, the runner stops
-    let output = std::fs::read_to_string(&attempt).unwrap_or_default();
     if let Some(line) = (code != 0)
         .then(|| super::super::gate_lock::refusal(&output))
         .flatten()
     {
         super::super::gate_lock::wait(l, id, n, tree, line, &attempt.to_string_lossy())?;
-        return gate(l, id, tree, todo, inside, prefix, k, n);
+        return gate(l, id, tree, todo, inside, prefix, (k, n), fixed);
     }
-    Ok(code == 0)
+    Ok(code == 0 || super::super::fixup::fixed::only(fixed, &red))
 }
 
 /// A merge that took main found red: ONE `integrate` entry `why` `main` (its `batch` `main-<the merge>`), the batch's end line.

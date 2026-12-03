@@ -470,6 +470,11 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                 if fixup::owed(l, id, &tree, &set, &mut r, false, &mut fix)? {
                     return Ok(());
                 }
+                // A RED THE FIX-UP FIXED (468 T119, `fixup::fixed`): no change blamed, the batch ended with what landed
+                if let Some(line) = fixup::fixed::unblamed(l, id, &d, &r.units, &r.attempt) {
+                    said = Some(line);
+                    break;
+                }
                 match &r.verdict {
                     crate::attribute::Verdict::Placed(on) => {
                         let on = on.clone();

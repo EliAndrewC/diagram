@@ -197,7 +197,7 @@ fn a_span_s_revert_at_a_prefix_s_gate_falls_back_to_the_change_s_and_else_reads_
     reset(&w, &w.e);
     let span = (0, w.e.clone(), 1, w.r1.clone());
     assert_eq!(
-        gate(&l, "lane-1", &w.root, &todo, &[&span], &w.e, 1, 1),
+        gate(&l, "lane-1", &w.root, &todo, &[&span], &w.e, (1, 1), &[]),
         Ok(true)
     );
     let run = crate::log::read(&w.common).pop().unwrap();
@@ -206,7 +206,7 @@ fn a_span_s_revert_at_a_prefix_s_gate_falls_back_to_the_change_s_and_else_reads_
     reset(&w, &w.y);
     let span = (0, w.e.clone(), 1, w.r2.clone());
     assert_eq!(
-        gate(&l, "lane-1", &w.root, &todo, &[&span], &w.y, 1, 2),
+        gate(&l, "lane-1", &w.root, &todo, &[&span], &w.y, (1, 2), &[]),
         Ok(false)
     );
 }
@@ -347,28 +347,69 @@ fn a_merge_of_main_stopped_on_the_archive_alone_is_finished_by_its_rule() {
     assert_eq!(git(&root, &["rev-parse", "HEAD^1"]), tip);
 }
 
-/// THE FIX-UP PICKED AGAIN (468 T110, [`repick`]): clean where nothing below it moved; past a revert of `e`, its stop on `e`'s own
-/// file taken as the revert left it; a stop on a file no change taken out made, or a commit refused, leaves the tree where it was.
+/// THE FIX-UP PICKED AGAIN (468 T110, T119, [`repick`]): clean where nothing below it moved; past a revert of `e`, or any change it
+/// edits that HEAD lacks, its stop on that file taken as HEAD has it; a commit refused leaves the tree where it was.
 #[test]
-fn the_fix_up_picked_again_takes_its_stops_in_the_ejected_change_s_files_as_the_revert_left_them() {
+fn the_fix_up_picked_again_takes_its_stops_as_head_has_them() {
     let w = world("lane-red-repick");
     // z: f.txt written `z` on y, the fix-up's stand-in
     let z = git(&w.root, &["rev-parse", &format!("{}^", w.r2)]);
     reset(&w, &w.y);
-    assert!(repick(&w.root, &z, &[]));
-    // at r1 (f.txt gone, e's revert's stand-in): its stop on f.txt is e's, so taken as r1 has it
+    assert!(repick(&w.root, &z));
+    // at r1 (f.txt gone, e's revert's stand-in): its stop on f.txt taken as r1 has it
     reset(&w, &w.r1);
-    assert!(repick(&w.root, &z, &[w.e.clone()]));
+    assert!(repick(&w.root, &z));
     assert_eq!(git(&w.root, &["rev-parse", "HEAD^"]), w.r1);
     assert!(!w.root.join("f.txt").exists());
-    // the same stop with no change taken out: not the fix-up's to drop
-    reset(&w, &w.r1);
-    assert!(!repick(&w.root, &z, &[]));
-    assert_eq!(git(&w.root, &["rev-parse", "HEAD"]), w.r1);
     // the commit refused by a hook
+    reset(&w, &w.r1);
     let hook = w.common.join("hooks/pre-commit");
     l7r_gate_core::write_executable(&hook, "#!/bin/sh\nexit 1\n");
-    assert!(!repick(&w.root, &z, &[w.e.clone()]));
+    assert!(!repick(&w.root, &z));
     assert_eq!(git(&w.root, &["rev-parse", "HEAD"]), w.r1);
     std::fs::remove_file(&hook).unwrap();
+}
+
+/// Ten numbered lines, line 1 and line 9 as given.
+fn ten(one: &str, nine: &str) -> String {
+    (1..=10)
+        .map(|i| match i {
+            1 => format!("{one}\n"),
+            9 => format!("{nine}\n"),
+            _ => format!("{i}\n"),
+        })
+        .collect()
+}
+
+/// THE FIX-UP TAKEN HUNK BY HUNK (468 T119, lane-125, `hunks`): of a file both changed, the fix-up's hunk HEAD's side does not
+/// touch rides and the conflicting one is HEAD's; a file both added, and one the fix-up deleted that HEAD changed, stay HEAD's.
+#[test]
+fn the_fix_up_rides_with_each_hunk_that_applies() {
+    let w = world("lane-red-hunks");
+    reset(&w, &w.y);
+    put(&w.root, "m.txt", &ten("1", "9"));
+    put(&w.root, "del.txt", "d\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "the base"]);
+    let b = git(&w.root, &["rev-parse", "HEAD"]);
+    put(&w.root, "m.txt", &ten("1 mended", "9 mended"));
+    put(&w.root, "both.txt", "fix\n");
+    git(&w.root, &["rm", "-q", "del.txt"]);
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "the fix-up"]);
+    let fix = git(&w.root, &["rev-parse", "HEAD"]);
+    reset(&w, &b);
+    put(&w.root, "m.txt", &ten("1", "9 theirs"));
+    put(&w.root, "both.txt", "head\n");
+    put(&w.root, "del.txt", "d changed\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "the set"]);
+    let set = git(&w.root, &["rev-parse", "HEAD"]);
+    assert!(repick(&w.root, &fix));
+    assert_eq!(git(&w.root, &["rev-parse", "HEAD^"]), set);
+    let read = |p: &str| std::fs::read_to_string(w.root.join(p)).unwrap();
+    assert_eq!(read("m.txt"), ten("1 mended", "9 theirs"));
+    assert_eq!(read("both.txt"), "head\n");
+    assert_eq!(read("del.txt"), "d changed\n");
+    assert_eq!(git(&w.root, &["status", "--porcelain"]), "");
 }

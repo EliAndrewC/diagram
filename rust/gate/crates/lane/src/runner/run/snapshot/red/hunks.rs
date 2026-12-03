@@ -1,0 +1,95 @@
+//! THE FIX-UP TAKEN HUNK BY HUNK (468 T119): a batch's fix-up commit picked onto a set that is not the candidate it was made on - a
+//! hold's cut, a candidate formed again at the snapshot, a bisection's prefix - where `git cherry-pick` stops, each conflicted path
+//! is resolved to HEAD's side hunk by hunk (`git merge-file --ours`): every hunk of the fix-up that applies rides, and only the
+//! hunks over code the set lacks (a held, ejected or later change's lines) are left as HEAD has them. A path HEAD lacks stays
+//! absent; one the fix-up deleted that HEAD changed stays HEAD's. WHY: batch lane-125 (2026-12-03): its fix-up r177 (48c4a2da2d)
+//! fixed lint in six crates and coverage but also edited files only the cut's held changes made, so the cut dropped it whole; every
+//! later set ran without it, its lint came back and was blamed on 468 T93 - 1 of 28 landed after 13 runs and 41.6 minutes.
+
+use std::path::Path;
+use std::process::Command;
+
+use super::super::super::git;
+use super::{clean, head};
+
+/// The fix-up `fix` picked onto `tree`'s HEAD and committed under its own message, each conflicted path taken hunk by hunk (the
+/// module's doc). False, the tree back at HEAD, where the pick fails with no conflict or the result cannot be committed.
+pub(super) fn carry(tree: &Path, fix: &str) -> bool {
+    let at = head(tree);
+    if git(tree, &["cherry-pick", "--allow-empty", fix]).0 == Some(0) {
+        return true;
+    }
+    let stops = git(tree, &["diff", "--name-only", "--diff-filter=U"]).1;
+    let taken = !stops.trim().is_empty()
+        && stops.lines().all(|p| ours(tree, p))
+        && git(
+            tree,
+            &["commit", "-q", "--allow-empty", "--no-edit", "-C", fix],
+        )
+        .0 == Some(0);
+    if !taken {
+        clean(tree);
+        let _ = git(tree, &["checkout", "-q", "--detach", &at]);
+    }
+    taken
+}
+
+/// Conflicted path `p` resolved to HEAD's side where the two conflict and the fix-up's where only it changed, and staged.
+fn ours(tree: &Path, p: &str) -> bool {
+    let stages = git(tree, &["ls-files", "-u", "--", p]).1;
+    let blob = |n: &str| {
+        stages
+            .lines()
+            .filter_map(|l| l.split_once('\t'))
+            .map(|(m, _)| m.split_whitespace().collect::<Vec<_>>())
+            .find(|m| m.get(2) == Some(&n))
+            .and_then(|m| m.get(1).map(|s| (*s).to_owned()))
+    };
+    let (base, mine, theirs) = (blob("1"), blob("2"), blob("3"));
+    let Some(mine) = mine else {
+        // HEAD lacks the path (a change the set does not hold made it): it stays absent
+        return git(tree, &["rm", "-q", "-f", "--", p]).0 == Some(0);
+    };
+    let read = |sha: &str| {
+        l7r_gate_core::spawn::output(
+            Command::new("git")
+                .arg("-C")
+                .arg(tree)
+                .args(["cat-file", "blob", sha]),
+        )
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| o.stdout)
+    };
+    // both sides' hunks, a conflict's own HEAD's (`--ours`); added on both sides, or deleted by the fix-up: HEAD's whole. The three
+    // sides as files: `merge-file --object-id` in a linked worktree stops on git's own BUG (2.53, "cannot reinitialize an
+    // already-initialized object directory")
+    let text = match (base, theirs) {
+        (Some(base), Some(theirs)) => {
+            let dir = l7r_shared::tempdir::TempDir::new("l7r-lane-hunks");
+            let sides = [("ours", &mine), ("base", &base), ("theirs", &theirs)];
+            let mut paths = Vec::new();
+            for (name, sha) in sides {
+                let at = dir.path().join(name);
+                if !read(sha).is_some_and(|b| std::fs::write(&at, b).is_ok()) {
+                    return false;
+                }
+                paths.push(at);
+            }
+            // merge-file's exit is its conflicts' count, at most 127, and past that an error
+            l7r_gate_core::spawn::output(
+                Command::new("git")
+                    .args(["merge-file", "--ours", "-p"])
+                    .args(&paths),
+            )
+            .ok()
+            .filter(|o| o.status.code().is_some_and(|c| (0..=127).contains(&c)))
+            .map(|o| o.stdout)
+        }
+        _ => read(&mine),
+    };
+    let Some(text) = text else {
+        return false;
+    };
+    std::fs::write(tree.join(p), text).is_ok() && git(tree, &["add", "--", p]).0 == Some(0)
+}

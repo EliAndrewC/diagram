@@ -40,10 +40,10 @@ fn a_bisection_after_the_fix_up_gates_each_prefix_with_its_commit_and_ejects_onl
     assert_eq!(of(&w, "fixup").len(), 1);
 }
 
-/// A fix-up a prefix cannot take (its pick stops: the prefix lacks the file it edits) is left off that prefix alone, which is gated
-/// as it stands; the bisection goes on. (The fallback's pin, not a red-first test: the code before 464 T82 never picked it.)
+/// A fix-up a prefix cannot take whole (its pick stops: the prefix lacks a file it edits) rides that prefix with each hunk that
+/// applies (468 T119, lane-125: left off whole, its fixes of the prefix's own files went with it); the bisection goes on.
 #[test]
-fn a_prefix_that_cannot_take_the_fix_up_is_gated_without_it() {
+fn a_prefix_that_cannot_take_the_fix_up_whole_takes_each_hunk_that_applies() {
     let w = bad_world("lane-snapshot-bisect-fixup-off");
     std::fs::write(w.common.join("gap"), "c.txt - lines no test reaches: 3\n").unwrap();
     let one = w.on_develop("T01", "a.txt", "a\n");
@@ -72,6 +72,7 @@ fn a_prefix_that_cannot_take_the_fix_up_is_gated_without_it() {
     let landed = of(&w, "landed");
     assert_eq!(landed[0]["ejected"], json!([t03]), "{:?}", w.events());
     assert_eq!(landed[0]["landed"], json!([one, two]));
-    // the prefix pushed as it stood: the fix-up's own file left off with its pick
-    assert!(!tree_holds(&w, "origin/main", "fixed.txt"));
+    // the prefix pushed with the fix-up's hunks that apply: its own file rode, its edit of T03's file did not
+    assert_eq!(w.origin_holds("fixed.txt"), "fixed");
+    assert!(!tree_holds(&w, "origin/main", "c.txt"));
 }

@@ -288,43 +288,6 @@ fn a_hold_cut_after_the_fix_up_keeps_its_commit_and_the_prefix_lands_fixed() {
     assert!(read.spent);
 }
 
-/// A hold cut whose candidate cannot take the fix-up's commit again drops it for the rest of the batch on the log (464 T21): its
-/// `fixed` line's code 1, so no later cut or run takes it, and the cut's red is read by the rules before it.
-#[test]
-fn a_hold_cut_whose_candidate_cannot_take_the_fix_up_again_records_its_drop() {
-    let w = bad_world("lane-snapshot-cut-fixup-dropped");
-    std::fs::write(w.common.join("gap"), "a.txt - lines no test reaches: 3\n").unwrap();
-    let one = w.on_develop("T01", "a.txt", "a\n");
-    w.on_develop("T02", "b.txt", "b\n");
-    let t03 = w.on_develop("T03", "f/T03.txt", "3\n");
-    let l = lane_of(&w);
-    assert_eq!(step(&l), Ok(true));
-    let name = "refs/l7r/batch/lane-1";
-    let tree = w.dir.path().join("fix-lane-1");
-    let at = tree.to_string_lossy().into_owned();
-    git(&w.clone, &["worktree", "add", "-q", "--detach", &at, name]);
-    // the fix-up edits T03's file, which the cut's tip does not hold: its pick there stops
-    put(&tree, "fixed.txt", "fixed\n");
-    put(&tree, "f/T03.txt", "3 fixed\n");
-    git(&tree, &["add", "-A"]);
-    git(&tree, &["commit", "-qm", "the fix-up"]);
-    let fixed = git(&tree, &["rev-parse", "HEAD"]);
-    git(&w.clone, &["update-ref", name, &fixed]);
-    w.held("T03");
-    assert_eq!(step(&l), Ok(true));
-    assert_eq!(of(&w, "snapshot")[0]["held"], json!([t03]));
-    let codes: Vec<Value> = of(&w, "fixed").iter().map(|x| x["code"].clone()).collect();
-    assert_eq!(codes, [json!(0), json!(1)]);
-    assert_eq!(of(&w, "fixed")[1]["commit"], json!(fixed));
-    assert_eq!(
-        crate::runner::run::fixup::Fix::read(&l, "lane-1").commit,
-        None
-    );
-    // the prefix red again in the gap, its one fix-up spent: ejected by the rules before it
-    assert_eq!(of(&w, "fixup").len(), 1);
-    assert_eq!(of(&w, "eject")[0]["change"], json!(one));
-}
-
 #[test]
 fn one_bad_change_among_four_is_found_by_prefix_the_green_prefix_pushed_at_once_and_the_rest_lands_in_log2_n_plus_one_runs(
 ) {
@@ -624,6 +587,7 @@ fn a_cut_prefix_that_cannot_merge_main_is_quiet_until_the_hold_s_recheck() {
 mod busy_gate;
 mod edges;
 mod gm_cut;
+mod hunks;
 mod own;
 mod rebuilt;
 mod recheck;

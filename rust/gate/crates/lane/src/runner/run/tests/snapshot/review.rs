@@ -734,7 +734,8 @@ fn a_fix_up_a_cut_drops_is_voided_and_its_finding_s_change_is_ejected() {
         &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
     );
     assert_eq!(step(&l), Ok(true));
-    // the fix-up edits T03's file, which the cut's tip does not hold: its pick there stops
+    // the fix-up edits T03's file, which the cut's tip does not hold: its pick there stops, and its hunks that apply (468 T119)
+    // cannot be committed - a hook refuses the fix-up's message - so the cut drops it
     let fixed = fix_up_with(
         &w,
         "lane-1",
@@ -751,7 +752,13 @@ fn a_fix_up_a_cut_drops_is_voided_and_its_finding_s_change_is_ejected() {
         0
     );
     w.held("T03");
+    let hook = w.common.join("hooks/commit-msg");
+    l7r_gate_core::write_executable(
+        &hook,
+        "#!/bin/sh\nhead -1 \"$1\" | grep -qx 'the fix-up' && exit 1\nexit 0\n",
+    );
     assert_eq!(step(&l), Ok(true));
+    std::fs::remove_file(&hook).unwrap();
     assert_eq!(of(&w, "snapshot")[0]["held"], json!([three]));
     let log = tier_review::read(&w.common);
     let voided: Vec<&Value> = log.iter().filter(|x| x["event"] == "voided").collect();
