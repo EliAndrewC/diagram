@@ -5,10 +5,13 @@
 //! do not lint (specs/462-efficiency-backlog/request.md lines 93 and 108) - so the mechanical part of the fix lives in the lane.
 //!
 //! Each crate in turn: every pass the lint runs ([`super::passes`]) with clippy's `--fix` (the machine-applicable suggestions only -
-//! clippy's own rule), then the format `make format` writes (`assertline::format_crate`). A pass that fails ends that crate's fix
-//! (its later passes and its format not run), the reply red and naming it, and the next crate is fixed all the same. No `-D
-//! warnings`: under it a lint is an error, and cargo's fix backs out a file whose fixed build still errs. Every call takes the small
-//! lane, as a lint pass does (461 T258; one crate alone measured 0.08-0.66 GiB, `dev/measurements/2026-11-27/lint-memory/`).
+//! clippy's own rule), then the format `make format` writes (`assertline::format_crate`), then THE STRICT LINT, the gate's own
+//! passes under `-D warnings` ([`super::linted`], 468 T93). A step that fails ends that crate's fix (its later steps not run), the
+//! reply red and naming it, and the next crate is fixed all the same. No `-D warnings` in the fix passes: under it a lint is an
+//! error, and cargo's fix backs out a file whose fixed build still errs - so their exit 0 says nothing of what clippy left, and the
+//! strict lint after the format is what does: a call's exit 0 says its crates now lint clean and are formatted, which the lane's
+//! head start reads to take its commit as the batch's fix-up with no builder (the lane crate's `fixup/head.rs`). Every call takes
+//! the small lane, as a lint pass does (461 T258; one crate alone measured 0.08-0.66 GiB, `dev/measurements/2026-11-27/lint-memory/`).
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -32,7 +35,8 @@ pub(in crate::rustc) fn allowed(held: &[&str]) -> Vec<String> {
         .collect()
 }
 
-/// One crate's fix: its passes with `--fix`, then its format; the exit and the words of the first that failed, 0 where none did.
+/// One crate's fix: its passes with `--fix`, then its format, then its strict lint; the exit and the words of the first that failed,
+/// 0 where none did.
 fn fixed(world: &World, manifest: &Path) -> (i32, String) {
     let after = allowed(&HELD_BACK);
     let after: Vec<&str> = after.iter().map(String::as_str).collect();
@@ -53,6 +57,17 @@ fn fixed(world: &World, manifest: &Path) -> (i32, String) {
             format!("format exit {})\n{}{}", ran.code, ran.stdout, ran.stderr),
         );
     }
+    // the strict lint (468 T93, the module's doc): what the fix passes' exit cannot say
+    let (ran, _) = super::linted(world, manifest, None);
+    if ran.code != 0 {
+        return (
+            ran.code,
+            format!(
+                "still red under -D warnings after the fixes: clippy exit {})\n{}{}",
+                ran.code, ran.stdout, ran.stderr
+            ),
+        );
+    }
     (0, String::new())
 }
 
@@ -66,7 +81,7 @@ pub(in crate::rustc) fn run(world: &World, named: &[String]) -> Reply {
         if code == 0 {
             let _ = writeln!(
                 stdout,
-                "rust-checks: lint --fix on {dir}: clippy's machine fixes applied, then formatted"
+                "rust-checks: lint --fix on {dir}: clippy's machine fixes applied, then formatted, and the crate lints clean"
             );
         } else {
             bad += 1;

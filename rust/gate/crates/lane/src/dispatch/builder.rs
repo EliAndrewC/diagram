@@ -20,7 +20,7 @@
 //!
 //! NOT BUILT HERE (468 T92): the guards keyed on `agent_id` (the context cap, its handoff, the claims split) do not know a
 //! headless builder, which has none; reds appended after the builder started still wake the session, which cannot message it.
-//! And a lint red the head start fixes whole still starts a builder (468 T93).
+//! A lint red the head start fixes whole starts no builder at all: its commit is the fix-up's (468 T93, `fixup/head.rs`).
 //!
 //! THE PROMPT IS A LIST OF WHAT TO MEND ([`prompt`]'s `mend`): today the `owed` line alone; 468 T91 adds a tier review's minor
 //! findings as further items of that list.

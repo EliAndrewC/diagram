@@ -517,9 +517,16 @@ pub(super) fn owed(
         // the attempt has ended, so the lane's lint head start is made now (468 T73, `head`); an early line names its repair
         // (`early_at` takes no other)
         let r = line["repair"].as_str().unwrap_or_default();
-        let words = head::start(l, (id, r), tree, &out.lint, &out.attempt)?;
+        // no builder can be at work only where the runner holds its brief: the early `owed` line woke no session (468 T93)
+        let free = builder::deferred(l.common, (id, r));
+        let head::Head::Words(words) =
+            head::start(l, (id, r), (tree, &out.lint), &out.attempt, free)?
+        else {
+            // 468 T93: the head start taken whole as the fix-up's commit, no builder owed
+            return Ok(true);
+        };
         // 468 T87: the runner's builder, its brief held to the gate's end (`dispatch::builder`, BEFORE THE GATE ENDS), started now
-        if builder::deferred(l.common, (id, r)) {
+        if free {
             let said = format!(
                 "lane: batch {id}'s fix-up (repair {r}), its gate ended ({}): {}{words}",
                 shown(&out.units),
@@ -567,8 +574,13 @@ pub(super) fn owed(
     else {
         return Ok(false);
     };
-    // the lane's lint head start, made before the builder is asked (468 T73, `head`)
-    let head = head::start(l, (id, &r), tree, &out.lint, &out.attempt)?;
+    // the lane's lint head start, made before the builder is asked (468 T73, `head`); taken whole, no builder is (468 T93)
+    fix.spent = true;
+    fix.waiting = true;
+    let head::Head::Words(head) = head::start(l, (id, &r), (tree, &out.lint), &out.attempt, true)?
+    else {
+        return Ok(true);
+    };
     let line = format!(
         "lane: batch {id} red at attempt {} only in what one pass fixes ({}) - nothing ejected, the batch open with its {} change(s) carried at {name}: ONE fix-up builder is owed (repair {r}, kind fixup), its one commit on top of that ref the batch's next attempt: {} - brief it: {brief}{head}",
         out.n,
@@ -578,8 +590,6 @@ pub(super) fn owed(
     );
     // 468 T87: started by the runner where the knob says so, its lint head start made above
     builder::owe(l.common, l.env, (id, &r), &brief_of(l, &r), &line)?;
-    fix.spent = true;
-    fix.waiting = true;
     Ok(true)
 }
 

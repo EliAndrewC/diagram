@@ -148,3 +148,101 @@ fn a_lint_red_at_the_attempts_end_names_the_head_start_on_its_owed_line_its_cap_
     );
     assert!(owed.ends_with(&format!("; the lane's clippy --fix and format of 2 crate(s) committed at {} ({}lane-1, 1 crate(s) past its cap left whole): its builder takes it first - git cherry-pick -n {sha} - and mends only what is still red", &sha[..10], linted::KEPT)), "{owed}");
 }
+
+/// A crate of the tooling's (468 T93, `fixup::head::WHOLE`), its tracked file a change of the set holds.
+const TOOL: &str = "rust/gate/crates/x";
+
+/// 468 T93: a batch red only in a tooling crate's lint, which the lane's lint fix leaves clean, takes the head start as its fix-up's
+/// commit at the batch's ref - no `owed` line, no builder - and the ref reads as the one commit the runner's next step takes.
+#[test]
+fn a_lint_red_the_head_start_fixes_whole_is_the_fix_up_s_commit_and_no_builder_is_owed() {
+    let quick = format!("{}; exit 1; fi\n", STREAM.split("; i=0;").next().unwrap());
+    let w = world("lane-head-whole");
+    let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
+    put(
+        &w.clone,
+        "Makefile",
+        &makefile.replacen("land:\n", &quick, 1),
+    );
+    git(&w.clone, &["commit", "-qam", "the quick landing"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    std::fs::write(w.common.join("stream-red"), phase_of(TOOL, "lint")).unwrap();
+    lint_fix(&w, false);
+    w.hand_in("461", "T01", &format!("{TOOL}/a.txt"), "a\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(w.events(), ["batch", "carry", "run", "fixup", "linted"]);
+    let lines = w.lane();
+    let base = lines[3]["base"].as_str().unwrap().to_owned();
+    let sha = lines[4]["commit"].as_str().unwrap().to_owned();
+    let name = "refs/l7r/batch/lane-1";
+    assert_eq!(lines[4]["fixup"], name);
+    assert_eq!(git(&w.clone, &["rev-parse", name]), sha);
+    assert_eq!(git(&w.clone, &["rev-parse", &format!("{sha}^")]), base);
+    assert_eq!(
+        git(&w.clone, &["show", &format!("{sha}:{TOOL}/a.txt")]),
+        "a\nlinted"
+    );
+    assert!(git(&w.clone, &["log", "-1", "--format=%B", &sha])
+        .contains("taken whole as the fix-up (468 T93)"));
+    assert!(fixup::holds(&w.common, &lines[3], "lane-1")
+        .contains("ONE commit on the batch as carried: taken at the runner's next step"));
+    assert!(l7r_shared::lane_wake::take_unread(&w.common).is_empty());
+}
+
+/// 468 T93: at the knob's `runner` a lint red owed while the gate ran, the head start clean, starts no builder at the gate's end.
+#[test]
+fn at_lane_dispatch_runner_an_early_lint_red_the_head_start_fixes_whole_starts_no_builder() {
+    let w = streaming("lane-head-whole-runner", &phase_of(TOOL, "lint"));
+    lint_fix(&w, false);
+    w.hand_in("461", "T01", &format!("{TOOL}/a.txt"), "a\n");
+    l7r_shared::tiers::set(
+        &w.clone,
+        l7r_shared::tiers::LANE_DISPATCH,
+        "runner",
+        l7r_shared::tiers::By {
+            why: "468 T93's test",
+            who: "test",
+            utc: "2026-12-03T12:00:00Z",
+        },
+    )
+    .unwrap();
+    let l = Lane {
+        env: &fast,
+        ..lane_of(&w)
+    };
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(seen(&w), "early");
+    assert_eq!(
+        w.events(),
+        ["batch", "carry", "fixup", "owed", "run", "fixup", "linted"]
+    );
+    let lines = w.lane();
+    let sha = lines[6]["commit"].as_str().unwrap();
+    assert_eq!(git(&w.clone, &["rev-parse", "refs/l7r/batch/lane-1"]), sha);
+}
+
+/// 468 T93: the same red owed while the gate ran at the knob's `session` - whose early `owed` line woke the session, so a builder
+/// may be at work - keeps the head start a head start.
+#[test]
+fn at_lane_dispatch_session_an_early_lint_red_keeps_the_head_start_a_head_start() {
+    let w = streaming("lane-head-whole-session", &phase_of(TOOL, "lint"));
+    lint_fix(&w, false);
+    w.hand_in("461", "T01", &format!("{TOOL}/a.txt"), "a\n");
+    let l = Lane {
+        env: &fast,
+        ..lane_of(&w)
+    };
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(
+        w.events(),
+        ["batch", "carry", "fixup", "owed", "run", "fixup", "linted", "owed"]
+    );
+    let lines = w.lane();
+    assert!(lines[6].get("fixup").is_none());
+    assert_eq!(
+        git(&w.clone, &["rev-parse", "refs/l7r/batch/lane-1"]),
+        lines[6]["base"].as_str().unwrap()
+    );
+}

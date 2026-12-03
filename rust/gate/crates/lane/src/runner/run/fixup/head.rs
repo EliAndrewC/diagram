@@ -8,9 +8,17 @@
 //! names it, the tree is put back at the base, and the `owed` line and the brief (`make builder-brief KIND=fixup`, 468 T60's head
 //! start line) name `git cherry-pick -n <sha>` as the builder's first step: the builder is asked only for what is still red.
 //!
-//! A DECISION: the commit is a head start, never the fix-up's commit at the batch's ref - the lane cannot tell, short of another
-//! gate, that the machine fixes left nothing red, and a commit at the ref is taken as the batch's next attempt. The cost: a batch
-//! whose lint clippy fixes whole still waits for a builder, who picks the commit, sees the crates green and hands in.
+//! TAKEN WHOLE (468 T93): `make lint-fix` lints each crate strictly after its fixes (the rustc crate's `lint/fix.rs`), so a call's
+//! exit 0 says that crate now lints clean and is formatted. Where every call so exited, no crate was left past [`CAP`], every crate
+//! lies in the tooling ([`WHOLE`]), every unit of the repair's entry is one of this attempt's red `lint` and `format` lines, and no
+//! builder can be at work yet (the attempt's end asks the fix-up, or the runner holds its brief, `dispatch::builder::deferred`), the
+//! commit IS the fix-up's: it is put at the batch's ref by compare-and-swap from the `fixup` line's base ([`super::REF`], exactly
+//! what [`super::arrived`] reads), the [`EVENT`] line names the ref (`fixup`), and no `owed` line is written and no builder started -
+//! the runner's next step takes it as the batch's next attempt. WHY: lane-84 to lane-93 each went red on lint at attempt 1, and a
+//! batch clippy fixed whole still waited for a builder who picked the commit, saw the crates green and handed in. THE COST: the
+//! batch's ONE fix-up is spent on it (`Fix::spent`), so a red its next gate still shows - a crate built on a fixed one, a test the
+//! fix broke - is read by today's rules (placed, ejected) where a builder would have mended it; the strict lint narrows that to
+//! what the fixed crates' own lint cannot see. Else the commit stays a head start, as before.
 //!
 //! Nothing is made where no crate is red in lint or format, where the tree holds uncommitted tracked changes (the gate's own, never
 //! mixed into the head start), or where the fixes changed nothing; each call's output is kept beside the attempt's file
@@ -25,6 +33,7 @@ use serde_json::json;
 use l7r_shared::builder_queue::repairs::linted::{EVENT, KEPT};
 
 use crate::attribute::Red;
+use crate::log;
 use crate::runner::run::{git, in_tree, short, Lane};
 
 /// THE CAP ON CRATES A RUN (a GUESS knob, 468 T73): the red crates past it are left to the builder whole. Each crate is two or three
@@ -35,15 +44,73 @@ pub(in crate::runner::run) const CAP: usize = 8;
 /// The environment's word for [`CAP`], a count; unset or unread, [`CAP`].
 pub(in crate::runner::run) const CAP_KNOB: &str = "L7R_LANE_LINT_CAP";
 
-/// Each crate of `reds`' red `lint` and `format` lines, once, in order.
-pub(in crate::runner::run) fn crates(reds: &[Red]) -> Vec<String> {
-    let mut out: Vec<String> = Vec::new();
-    for c in reds.iter().flat_map(Red::lint_crates) {
-        if !out.contains(c) {
-            out.push(c.clone());
+/// THE CRATES WHOSE HEAD START MAY BE TAKEN WHOLE (a GUESS knob, 468 T93): the tooling's, each a directory and every crate under it.
+/// WHY not the engine's: an engine edit owes what the fix-up builder's hand-in asks its first pass for (an owed research claim, a
+/// review-gate declaration; `land/hand_in/fixup.rs`, step 3), which a commit the lane makes never asks - such a row at the landing
+/// drops the commit and the red comes back with the one fix-up spent. Of the lane log's red `lint` lines to 2026-12-02, all but
+/// `rust/mode_a`'s 4 were the tooling's. What would move it: the engine's lint reds measured common, and the first pass asked here.
+pub(in crate::runner::run) const WHOLE: [&str; 2] = ["rust/gate", "rust/guard"];
+
+/// The red `lint` and `format` lines of an attempt (468 T73, T93): their crates, each once, in order, and their units.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(in crate::runner::run) struct Lint {
+    pub crates: Vec<String>,
+    pub units: Vec<String>,
+}
+
+/// `reds`' red `lint` and `format` lines ([`Lint`]).
+pub(in crate::runner::run) fn of(reds: &[Red]) -> Lint {
+    let mut out = Lint::default();
+    for r in reds.iter().filter(|r| !r.lint_crates().is_empty()) {
+        out.units.push(r.unit.clone());
+        for c in r.lint_crates() {
+            if !out.crates.contains(c) {
+                out.crates.push(c.clone());
+            }
         }
     }
     out
+}
+
+/// What the head start came to: the words its `owed` line adds ("" where none was made), or the commit taken whole as the fix-up's.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(in crate::runner::run) enum Head {
+    Words(String),
+    Taken,
+}
+
+/// Whether crate `dir` lies in the tooling ([`WHOLE`]).
+fn tooling(dir: &str) -> bool {
+    WHOLE.iter().any(|w| {
+        dir.strip_prefix(w)
+            .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
+    })
+}
+
+/// Whether fix-up `r` of batch `id` may take its head start over `now` whole (the module's doc, TAKEN WHOLE), `free` saying no
+/// builder can be at work and `base` the head start's base: its entry's every unit among `lint`'s, every crate the tooling's, and
+/// the batch's `fixup` line at that base and its ref.
+fn whole_ok(
+    l: &Lane,
+    (id, r): (&str, &str),
+    lint: &Lint,
+    now: &[String],
+    (free, base): (bool, &str),
+) -> bool {
+    let entry = super::entry_of(l, r);
+    let units: Vec<&str> = entry["units"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(serde_json::Value::as_str)
+        .collect();
+    let lines = log::read(l.common);
+    let asked = super::asked(&lines, id);
+    free && !now.is_empty()
+        && now.iter().all(|c| tooling(c))
+        && !units.is_empty()
+        && units.iter().all(|u| lint.units.iter().any(|x| x == u))
+        && asked.is_some_and(|a| a["base"] == base && a["ref"] == format!("{}{id}", super::REF))
 }
 
 /// `git` in `tree` with its index at `index`: true where it exited 0, with its stdout.
@@ -91,8 +158,9 @@ fn committed(tree: &Path, base: &str, message: &str) -> Option<String> {
     (code == Some(0)).then(|| sha.trim().to_owned())
 }
 
-/// THE HEAD START (the module's doc) for fix-up `r` of batch `id`, over `red` crates of its attempt `attempt` in the lane's `tree`:
-/// the words its `owed` line adds, "" where none was made.
+/// THE HEAD START (the module's doc) for fix-up `r` of batch `id`, over `lint`'s crates of its attempt `attempt` in the lane's `tree`,
+/// `free` where no builder of it can be at work: the words its `owed` line adds, "" where none was made, or [`Head::Taken`] where
+/// the commit was taken whole as the fix-up's (TAKEN WHOLE).
 ///
 /// # Errors
 ///
@@ -100,16 +168,18 @@ fn committed(tree: &Path, base: &str, message: &str) -> Option<String> {
 pub(in crate::runner::run) fn start(
     l: &Lane,
     (id, r): (&str, &str),
-    tree: &Path,
-    red: &[String],
+    (tree, lint): (&Path, &Lint),
     attempt: &str,
-) -> Result<String, String> {
+    free: bool,
+) -> Result<Head, String> {
+    let none = Ok(Head::Words(String::new()));
+    let red = &lint.crates;
     let dirty = !git(tree, &["status", "--porcelain", "--untracked-files=no"])
         .1
         .trim()
         .is_empty();
     if red.is_empty() || dirty {
-        return Ok(String::new());
+        return none;
     }
     let base = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
     let cap = (l.env)(CAP_KNOB)
@@ -133,29 +203,41 @@ pub(in crate::runner::run) fn start(
         }
     }
     let _ = std::fs::write(format!("{attempt}.lint-fix"), said);
-    let message = format!(
+    let whole =
+        failed.is_empty() && left.is_empty() && whole_ok(l, (id, r), lint, now, (free, &base));
+    let mut message = format!(
         "lane: clippy --fix and format of {} - the head start of fix-up {r} (batch {id}, 468 T73)",
         now.join(" ")
     );
+    if whole {
+        message.push_str(", taken whole as the fix-up (468 T93): every crate lints clean after it\n\nGUARD_EDIT_OK: 468 T93 - clippy's machine fixes and the format alone, made by the lane");
+    }
     let made = committed(tree, &base, &message);
     let _ = git(tree, &["reset", "-q", "--hard", &base]);
     let Some(sha) = made else {
-        return Ok(String::new());
+        return none;
     };
     let name = format!("{KEPT}{id}");
     let _ = git(l.common, &["update-ref", &name, &sha]);
-    l.append(
-        EVENT,
-        &json!({"repair": r, "batch": id, "commit": sha, "base": base, "crates": now, "failed": failed, "left": left}),
-    )?;
+    // taken whole: the batch's ref moved from the `fixup` line's base onto the commit, compare-and-swap (`hand_in/fixup.rs`, step 5)
+    let at = format!("{}{id}", super::REF);
+    let taken = whole && git(l.common, &["update-ref", &at, &sha, &base]).0 == Some(0);
+    let mut fields = json!({"repair": r, "batch": id, "commit": sha, "base": base, "crates": now, "failed": failed, "left": left});
+    if taken {
+        fields["fixup"] = json!(at);
+    }
+    l.append(EVENT, &fields)?;
+    if taken {
+        return Ok(Head::Taken);
+    }
     let rest = if left.is_empty() {
         String::new()
     } else {
         format!(", {} crate(s) past its cap left whole", left.len())
     };
-    Ok(format!(
+    Ok(Head::Words(format!(
         "; the lane's clippy --fix and format of {} crate(s) committed at {} ({name}{rest}): its builder takes it first - git cherry-pick -n {sha} - and mends only what is still red",
         now.len(),
         short(&sha)
-    ))
+    )))
 }

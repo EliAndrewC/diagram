@@ -104,7 +104,7 @@ pub(super) fn land(
         let one_pass = fixup::one_pass(&reds);
         let own = fixup::own(l, id, tree, &reds, &changes);
         let stray = fixup::stray(&reds, &changes);
-        let lint = fixup::head::crates(&reds);
+        let lint = fixup::head::of(&reds);
         let units = reds.into_iter().map(|r| r.unit).collect::<Vec<_>>();
         ((units, one_pass, own, stray, lint), verdict, refused)
     });

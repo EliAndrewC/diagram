@@ -959,7 +959,7 @@ fn an_owed_line_already_written_is_not_written_again_and_the_review_s_units_go_o
         ],
         own: Vec::new(),
         stray: Verdict::Placed(Vec::new()),
-        lint: Vec::new(),
+        lint: crate::runner::run::fixup::head::Lint::default(),
     };
     assert_eq!(
         first_out(&r),

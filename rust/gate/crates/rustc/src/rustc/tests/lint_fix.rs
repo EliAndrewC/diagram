@@ -1,5 +1,6 @@
 //! THE LANE'S LINT FIX (feature 468 T73): `l7r-gate rust lint --fix --crate DIR...` runs every lint pass of each crate with clippy's
-//! `--fix`, then formats it, one crate after another; a crate whose fix fails is red and the next is still fixed.
+//! `--fix`, then formats it, then lints it strictly (468 T93), one crate after another; a crate whose fix fails, or that is still red
+//! under `-D warnings` after it, is red and the next is still fixed.
 
 use super::{calls, dispatch, parse, two_crates, world_with};
 
@@ -21,7 +22,8 @@ fn asked(world: &crate::rustc::World) -> Vec<String> {
 }
 
 #[test]
-fn a_fix_runs_every_lint_pass_with_clippys_fix_then_formats_each_crate_in_turn() {
+fn a_fix_runs_every_lint_pass_with_clippys_fix_then_formats_then_lints_each_crate_strictly_in_turn()
+{
     let (root, ..) = two_crates();
     let world = world_with(&root, "exit 0");
     let fix = ["lint", "--fix", "--crate", "rust/a rust/b"];
@@ -39,11 +41,14 @@ fn a_fix_runs_every_lint_pass_with_clippys_fix_then_formats_each_crate_in_turn()
             format!("clippy --quiet --all-targets {with} @{c}"),
             format!("clippy --quiet --all-targets --all-features {with} @{c}"),
             format!("fmt @{c}"),
+            // the strict lint after it (468 T93): its exit 0 says the crate is clean, which the lane's head start reads
+            format!("clippy --quiet --all-targets --message-format=json-render-diagnostics @{c}"),
+            format!("clippy --quiet --all-targets --all-features --message-format=json-render-diagnostics @{c}"),
         ]
     };
     assert_eq!(asked(&world), [each("a"), each("b")].concat());
     assert!(done.stdout.contains(
-        "rust-checks: lint --fix on rust/a: clippy's machine fixes applied, then formatted\n"
+        "rust-checks: lint --fix on rust/a: clippy's machine fixes applied, then formatted, and the crate lints clean\n"
     ));
     assert!(done
         .stdout
@@ -71,8 +76,34 @@ fn a_crate_clippy_cannot_fix_is_red_and_the_next_crate_is_still_fixed() {
     assert_eq!(a.len(), 1);
     assert_eq!(
         asked(&world).iter().filter(|c| c.ends_with("@b")).count(),
-        3
+        5
     );
+    assert!(done.stdout.contains("rust-checks: lint --fix on rust/b:"));
+}
+
+#[test]
+fn a_crate_still_red_under_deny_warnings_after_its_fixes_is_red_and_named() {
+    // 468 T93: clippy's fix passes run without `-D warnings`, so a lint it cannot fix by machine leaves them green; the strict
+    // pass after the format is what says the crate is clean
+    let (root, ..) = two_crates();
+    let body = "case \"$*\" in *--fix*) exit 0;; clippy*json*/rust/a/*) echo 'error: this function has too many lines' >&2; exit 101;; esac\nexit 0";
+    let world = world_with(&root, body);
+    let done = dispatch(
+        &world,
+        &words(&["lint", "--fix", "--crate", "rust/a rust/b"]),
+    );
+    assert_eq!(done.code, 1);
+    assert!(
+        done.stderr.contains("rust-checks: lint --fix FAILED on rust/a (still red under -D warnings after the fixes: clippy exit 101)\nerror: this function has too many lines"),
+        "{}",
+        done.stderr
+    );
+    // its fixes and format ran, then its first strict pass, red, ended it; the next crate was fixed and linted whole
+    let a = asked(&world)
+        .into_iter()
+        .filter(|c| c.ends_with("@a"))
+        .count();
+    assert_eq!(a, 4);
     assert!(done.stdout.contains("rust-checks: lint --fix on rust/b:"));
 }
 

@@ -733,9 +733,9 @@ struct Redden {
     own: Vec<String>,
     /// The verdict on the reds no fix-up answers alone (461 T165, `fixup::stray`).
     stray: Verdict,
-    /// The crates of its red `lint` and `format` lines, each once (468 T73, `attribute::Red::lint_crates`): what the lane's lint fix
-    /// runs over before it asks the fix-up.
-    lint: Vec<String>,
+    /// Its red `lint` and `format` lines, their crates each once (468 T73, `attribute::Red::lint_crates`): what the lane's lint fix
+    /// runs over before it asks the fix-up - and their units, which say whether its head start may be the fix-up whole (468 T93).
+    lint: fixup::head::Lint,
 }
 
 mod again;
