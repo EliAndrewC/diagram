@@ -707,3 +707,52 @@ fn a_promise_an_open_item_holds_passes() {
     let got = stop(&d, &[start, says(said), says(other)], "Waiting.");
     assert!(refused(&got, "puts 1 one-off(s) off and the owed list holds 0 written this turn:\n  I'll tag the release"));
 }
+
+/// An item owed and closed in the same turn still answers that turn's promise (review f197): the items written this turn are
+/// counted open or closed, as `owed::list` counted them before 468 T132.
+#[test]
+fn an_item_owed_and_done_this_turn_still_counts() {
+    let d = world("owed-done");
+    let start = user("1970-01-12T13:46:40Z", "go");
+    let said = says("I'll tag the release once that lands.");
+    run(&d, &["owe", "tag the release", "later"]);
+    run(&d, &["owed-done", "1", "tagged"]);
+    assert!(stop(&d, &[start.clone(), said.clone()], "Waiting.").is_empty());
+    // an item of an earlier turn, closed, answers nothing
+    let e = world("owed-done-earlier");
+    crate::shared::env::set("L7R_OWED_NOW", "999000");
+    run(&e, &["owe", "tag the release", "later"]);
+    run(&e, &["owed-done", "1", "tagged"]);
+    crate::shared::env::set("L7R_OWED_NOW", "1000000");
+    assert!(refused(
+        &stop(&e, &[start, said], "Waiting."),
+        "holds 0 written this turn"
+    ));
+}
+
+/// A name in the final message holds whatever the words left (review f198): line A shares its words with #2 and line B with
+/// none, the message names #1; A goes to #2 and B to #1, though #1 comes first in the list and would hold A too.
+#[test]
+fn a_named_item_takes_only_what_the_words_left() {
+    let d = world("named-last");
+    crate::shared::env::set("L7R_OWED_NOW", "999000");
+    run(&d, &["owe", "an older thing", "later"]);
+    let note = "Once T129 and T130 (both halves) are on main, brief round two's nine at the full builder count and record per-task stage times";
+    run(&d, &["owe", note, "468 T129 and T130 on main"]);
+    crate::shared::env::set("L7R_OWED_NOW", "1000000");
+    let start = user("1970-01-12T13:46:40Z", "go");
+    let a =
+        says("Once T129 and T130 are on main I'll record the round-two hold and start round two.");
+    let b = says("I'll tag the release once that lands.");
+    assert!(stop(
+        &d,
+        &[start.clone(), a.clone(), b.clone()],
+        "Waiting; owed #1 holds the tag."
+    )
+    .is_empty());
+    // with no name in the message, B is still held alone
+    assert!(refused(
+        &stop(&d, &[start, a, b], "Waiting."),
+        "puts 1 one-off(s) off and the owed list holds 0 written this turn:\n  I'll tag the release"
+    ));
+}

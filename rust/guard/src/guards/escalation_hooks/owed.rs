@@ -228,31 +228,52 @@ fn names(text: &str, id: usize) -> bool {
 }
 
 /// THE PROMISES THE LIST ALREADY HOLDS (468 T132; on 2026-12-03 12:24Z and 12:25Z a Stop was held twice for a promise item #142
-/// recorded half an hour before, each answered by an `OWED_OK`): each of `lines` is held by the first open item not yet taken
-/// whose `#<id>` the line or `message` names, or whose note and trigger share [`SHARED`] significant words with it. Returns the
-/// indices of the lines no item holds, and how many items written at or after `start` are left to answer them.
+/// recorded half an hour before, each answered by an `OWED_OK`): each of `lines` is held by an open item not yet taken, in two
+/// passes - first one whose `#<id>` the line names or whose note and trigger share [`SHARED`] significant words with it, then,
+/// for the lines still unheld, one `message` names (a name in the final message holds any line, so it takes only what the words
+/// left; review f198). Returns the indices of the lines no item holds, and how many items written at or after `start`, open or
+/// closed (an item owed and done in one turn still counts; review f197), the matching did not take.
 pub(crate) fn unheld(
     clone: &Path,
     lines: &[&str],
     message: &str,
     start: &str,
 ) -> (Vec<usize>, usize) {
-    let mut open = open_rows(clone);
-    let mut loose = Vec::new();
-    for (i, line) in lines.iter().enumerate() {
-        let mine = words(line);
-        let holds = |(id, row): &(usize, Value)| {
-            let about = words(&format!("{} {}", field(row, "note"), field(row, "when")));
-            let shared = mine.iter().filter(|w| about.contains(w)).count();
-            names(line, *id) || names(message, *id) || shared >= SHARED
-        };
-        match open.iter().position(holds) {
-            Some(at) => drop(open.remove(at)),
-            None => loose.push(i),
+    let all = list(clone);
+    let open: Vec<usize> = (0..all.len())
+        .filter(|&i| field(&all[i], "state") == "open")
+        .collect();
+    let mut taken = vec![false; all.len()];
+    let mut held = vec![false; lines.len()];
+    let holds = |i: usize, line: &str, named: bool| {
+        if named {
+            return names(message, i + 1);
+        }
+        let about = words(&format!(
+            "{} {}",
+            field(&all[i], "note"),
+            field(&all[i], "when")
+        ));
+        let shared = words(line).iter().filter(|w| about.contains(w)).count();
+        names(line, i + 1) || shared >= SHARED
+    };
+    for named in [false, true] {
+        for (l, line) in lines.iter().enumerate() {
+            if held[l] {
+                continue;
+            }
+            if let Some(&i) = open.iter().find(|&&i| !taken[i] && holds(i, line, named)) {
+                taken[i] = true;
+                held[l] = true;
+            }
         }
     }
-    let rows: Vec<Value> = open.into_iter().map(|(_, r)| r).collect();
-    (loose, written(&rows, start))
+    let loose = (0..lines.len()).filter(|&l| !held[l]).collect();
+    let left: Vec<Value> = (0..all.len())
+        .filter(|&i| !taken[i])
+        .map(|i| all[i].clone())
+        .collect();
+    (loose, written(&left, start))
 }
 
 fn open_items(clone: &Path) -> Vec<String> {
