@@ -6,6 +6,7 @@ use serde_json::{json, Value};
 
 use super::{done_refs, git, named, Lane};
 use crate::log::{self, HandIn};
+use l7r_shared::lane_wake::INFO;
 
 /// The batch's end: each landed change's done ref deleted, the `landed` line (carrying a hold's `hold`, 461 T123) and its one `owed`
 /// line (`said`, an `integrate` repair's, else the landed line's, ending with the suites the batch filed flaky, 461 T127; none for a
@@ -46,6 +47,8 @@ pub(super) fn ended_batch(
     if quiet {
         return Ok(());
     }
+    // 468 T129: the landed line's own form owes the session nothing (an ejection's repair says itself); a `said` names an action
+    let info = said.is_none();
     let words = said.unwrap_or_else(|| {
         let on: Vec<&HandIn> = changes
             .iter()
@@ -53,7 +56,11 @@ pub(super) fn ended_batch(
             .collect();
         ended(id, &on, ejected, runs, minutes)
     }) + &log::flaky_said(&lines);
-    l.append("owed", &json!({"batch": id, "line": words}))
+    let mut fields = json!({"batch": id, "line": words});
+    if info {
+        fields[INFO] = json!(true);
+    }
+    l.append("owed", &fields)
 }
 
 /// THE `landed` LINE of batch `id` (its `lines`, from its `batch` line on) ended with `landed`: every change its `eject` lines name

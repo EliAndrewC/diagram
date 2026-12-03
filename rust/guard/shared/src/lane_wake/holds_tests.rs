@@ -216,3 +216,28 @@ fn in_the_new_layout_the_base_is_the_coordinator_s_record() {
     knob(t.path(), "staged");
     assert_eq!(holds(&common), None);
 }
+
+/// RED FIRST (468 T129): a hand-in `origin/main` already holds by ancestry - landed by a develop snapshot while its done ref stands
+/// (461 T169's c464a1de97, on main since 2026-11-29, held the coordinator's Stop on 2026-12-03) - waits on nothing, so it holds no
+/// Stop; one main does not hold still does.
+#[test]
+fn a_hand_in_origin_main_already_holds_holds_nothing() {
+    let t = TempDir::new("lane-holds-on-main");
+    let shas = repo(&t, &["one", "two"]);
+    let common = t.path().join(".git");
+    git(t.path(), &["update-ref", "refs/l7r/done/461-T12", &shas[0]]);
+    git(t.path(), &["update-ref", "refs/l7r/done/461-T13", &shas[1]]);
+    let log = done(&shas[0], "461 T12") + &done(&shas[1], "461 T13");
+    std::fs::write(common.join("builder-pool.log"), log).unwrap();
+    git(
+        t.path(),
+        &["update-ref", "refs/remotes/origin/main", &shas[0]],
+    );
+    let want = format!("hand-in 461 T13 ({}) waiting", &shas[1][..10]);
+    assert_eq!(holds_at(&common, true), Some(want));
+    git(
+        t.path(),
+        &["update-ref", "refs/remotes/origin/main", &shas[1]],
+    );
+    assert_eq!(holds_at(&common, true), None);
+}

@@ -58,6 +58,22 @@ pub fn unread(common: &Path) -> bool {
 /// holds the lock past [`LOCK_S`].
 #[must_use]
 pub fn take_unread(common: &Path) -> Vec<String> {
+    take_unread_split(common)
+        .into_iter()
+        .map(|(l, _)| l)
+        .collect()
+}
+
+// GUARD_EDIT_OK: feature 468 T129 - adding an operation, the owed line that owes the session nothing and the wait's reading of it
+/// THE FIELD OF AN `owed` LINE THAT OWES THE SESSION NOTHING (468 T129; the GM 2026-12-03, of five wakes in 14 minutes on landed and
+/// fast-forward lines: "That is sooooooo much output and so many turns!"): written `true` on a batch landed, main fast-forwarded and
+/// a heartbeat while the lane's log still moves. `make lane-wait` ends on none of them ([`owes`]); each is kept past the mark and
+/// summed up in one line before the next line that owes an action ([`wake_lines`]). The prompt's reader shows it whole as ever.
+pub const INFO: &str = "info";
+
+/// [`take_unread`] with each line's [`INFO`] mark beside it.
+#[must_use]
+pub fn take_unread_split(common: &Path) -> Vec<(String, bool)> {
     if !unread(common) {
         return Vec::new();
     }
@@ -70,33 +86,62 @@ pub fn take_unread(common: &Path) -> Vec<String> {
     taken
 }
 
-/// [`take_unread`] under the lock: the log read from the mark, its complete lines' owed lines, the mark moved past them.
-fn take(dir: &Path) -> Vec<String> {
-    let bytes = std::fs::read(dir.join(FILE)).unwrap_or_default();
+/// Whether any line past the mark owes the session an action: an `owed` line [`take_unread`] would take that is not [`INFO`]. Read
+/// without the lock and the mark not moved, as `wake.rs`'s settle window reads it.
+#[must_use]
+pub fn owes(common: &Path) -> bool {
+    unread(common)
+        && past_mark(&dir(common)).is_some_and(|(b, _)| owed(&b).iter().any(|(_, info)| !info))
+}
+
+/// The lines a wake prints from `taken` ([`take_unread_split`]): the [`INFO`] lines summed up in ONE line ahead (each less its
+/// `lane: `, joined by `; `), then the lines that owe an action, in the log's order.
+#[must_use]
+pub fn wake_lines(taken: Vec<(String, bool)>) -> Vec<String> {
+    let (info, owe): (Vec<_>, Vec<_>) = taken.into_iter().partition(|(_, i)| *i);
+    let said: Vec<&str> = info
+        .iter()
+        .map(|(l, _)| l.strip_prefix("lane: ").unwrap_or(l))
+        .collect();
+    let head =
+        (!said.is_empty()).then(|| format!("lane: meanwhile, owing nothing: {}", said.join("; ")));
+    head.into_iter()
+        .chain(owe.into_iter().map(|(l, _)| l))
+        .collect()
+}
+
+/// The log's complete lines past the mark and the offset just past them; none where no complete line lies there.
+fn past_mark(dir: &Path) -> Option<(Vec<u8>, usize)> {
+    let bytes = std::fs::read(dir.join(FILE)).ok()?;
     let from = mark_of(dir)
         .and_then(|m| usize::try_from(m).ok())
         .filter(|m| *m <= bytes.len())
         .unwrap_or(0);
-    let rest = &bytes[from..];
-    let Some(end) = rest.iter().rposition(|b| *b == b'\n') else {
+    let end = bytes[from..].iter().rposition(|b| *b == b'\n')?;
+    Some((bytes[from..from + end].to_vec(), from + end + 1))
+}
+
+/// [`take_unread`] under the lock: the log read from the mark, its complete lines' owed lines, the mark moved past them.
+fn take(dir: &Path) -> Vec<(String, bool)> {
+    let Some((rest, to)) = past_mark(dir) else {
         return Vec::new();
     };
-    let lines = owed(&rest[..end]);
+    let lines = owed(&rest);
     let tmp = dir.join(format!("{MARK}.{}", std::process::id()));
-    let to = (from + end + 1).to_string();
-    let _ = std::fs::write(&tmp, to).and_then(|()| std::fs::rename(&tmp, dir.join(MARK)));
+    let _ =
+        std::fs::write(&tmp, to.to_string()).and_then(|()| std::fs::rename(&tmp, dir.join(MARK)));
     lines
 }
 
-/// The `line` of each `owed` event among `bytes`' lines; a line that does not parse is skipped, as the log's reader skips it, and
-/// one written `shown` (464 T168: the Stop rule's block showed it) is passed over.
-fn owed(bytes: &[u8]) -> Vec<String> {
+/// The `line` of each `owed` event among `bytes`' lines, with its [`INFO`] mark; a line that does not parse is skipped, as the log's
+/// reader skips it, and one written `shown` (464 T168: the Stop rule's block showed it) is passed over.
+fn owed(bytes: &[u8]) -> Vec<(String, bool)> {
     String::from_utf8_lossy(bytes)
         .lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         // 468 T78: a line the lane's runner moved is its own agent's, no wake (`agent`)
         .filter(|l| l["event"] == "owed" && l[heartbeat::SHOWN] != true && l[agent::MOVED] != true)
-        .filter_map(|l| l["line"].as_str().map(str::to_owned))
+        .filter_map(|l| l["line"].as_str().map(|s| (s.to_owned(), l[INFO] == true)))
         .collect()
 }
 
@@ -106,8 +151,10 @@ fn owed(bytes: &[u8]) -> Vec<String> {
 // `lane_log::batches`' open one, a waiting hand-in `lane_log::state`'s `waiting` (`lane_log::waiting_unasked`), so a change to a
 // batch's or a hand-in's state moves this rule with it. Two of its parts are read the easier way, each labeled:
 // - "landed" is a `landed` line listing the hand-in, or its done ref gone; `origin/main` holding it (the lane's `held_by`) is not
-//   asked, a git walk a Stop hook would pay every turn. Cost: a hand-in landed on `origin/main` by hand while its done ref still
-//   stands reads as waiting - which `make carry` (the ref deleted at its end) does not leave.
+//   asked, a git walk a Stop hook would pay every turn - but since 468 T129 [`holds_at`] asks plain ancestry of each WAITING one
+//   (`merge-base --is-ancestor`, no walk where none waits), so a hand-in landed on `origin/main` while its done ref still stands
+//   (461 T169's, held the Stop four days after it landed) holds nothing. Cost left: one landed as a different commit (a cherry-pick
+//   by hand) still reads as waiting.
 // - in PHASE 1 a waiting hand-in counts ONLY WHILE THE RUNNER LIVES (a deliberate deviation from D9's literal "a waiting hand-in"):
 //   before T22 flips `HAND_IN_BASE` no hand-in starts the runner (T12 Decision 6), the coordinator lands each by hand, and a wait
 //   over it could never wake (`wake::unserved` is quiet there on purpose). From PHASE 2'S BASE ([`serves_hand_ins`], 461 T64, T130) it counts
@@ -163,14 +210,28 @@ pub fn holds_at(common: &Path, origin: bool) -> Option<String> {
     if !origin && (lane.is_empty() || !runner_lives(common)) {
         return None;
     }
-    waiting(common, &lane).first().map(|h| {
-        let short = h.commit.get(..10).unwrap_or(&h.commit);
-        format!(
-            "hand-in {} {} ({short}) waiting",
-            h.feature,
-            h.tasks.join(",")
+    // 468 T129: a hand-in `origin/main` already holds by ancestry waits on nothing (461 T169's c464a1de97, landed 2026-11-29, held
+    // the Stop on 2026-12-03) - asked of the waiting ones alone, one git a hand-in, as the heartbeat's `standing` asks it
+    let on_main = |c: &str| {
+        crate::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(common)
+                .args(["merge-base", "--is-ancestor", c, "refs/remotes/origin/main"]),
         )
-    })
+        .is_ok_and(|o| o.status.success())
+    };
+    waiting(common, &lane)
+        .into_iter()
+        .find(|h| !on_main(&h.commit))
+        .map(|h| {
+            let short = h.commit.get(..10).unwrap_or(&h.commit);
+            format!(
+                "hand-in {} {} ({short}) waiting",
+                h.feature,
+                h.tasks.join(",")
+            )
+        })
 }
 
 // GUARD_EDIT_OK: feature 461 T152 - the waiting hand-ins assembled once for the Stop rule and the hold's rule (`lane_hold::standing`)

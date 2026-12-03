@@ -5,7 +5,7 @@
 use std::io::Write as _;
 use std::path::Path;
 
-use super::{dir, take_unread, unread, FILE, MARK, MARK_LOCK};
+use super::{dir, owes, take_unread, take_unread_split, unread, wake_lines, FILE, MARK, MARK_LOCK};
 use crate::tempdir::TempDir;
 
 fn append(common: &Path, text: &str) {
@@ -113,4 +113,28 @@ fn an_owed_line_the_runner_moved_is_never_taken_but_its_wake_is() {
     append(t.path(), &format!("{moved}\n"));
     append(t.path(), &owed("lane: woke"));
     assert_eq!(take_unread(t.path()), ["lane: woke"]);
+}
+
+/// RED FIRST (468 T129): an `owed` line written `info` owes the session nothing - [`owes`] is false over it alone - and is taken
+/// with the next owed line, summed up before it by [`wake_lines`]; the prompt's reader ([`take_unread`]) still shows it whole.
+#[test]
+fn an_info_line_owes_nothing_and_is_summed_up_with_the_next() {
+    let t = TempDir::new("lane-wake-info");
+    let info = serde_json::json!({"utc": "2026-12-03T11:11:45Z", "event": "owed", "batch": "lane-130", "info": true, "line": "lane: batch lane-130 landed"});
+    append(t.path(), &format!("{info}\n"));
+    assert!(unread(t.path()));
+    assert!(!owes(t.path()));
+    append(t.path(), &owed("lane: r1 owed"));
+    assert!(owes(t.path()));
+    let taken = take_unread_split(t.path());
+    assert_eq!(
+        wake_lines(taken),
+        [
+            "lane: meanwhile, owing nothing: batch lane-130 landed",
+            "lane: r1 owed"
+        ]
+    );
+    assert!(!owes(t.path()));
+    append(t.path(), &format!("{info}\n"));
+    assert_eq!(take_unread(t.path()), ["lane: batch lane-130 landed"]);
 }

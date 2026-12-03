@@ -90,6 +90,13 @@ fn engine_code_with_no_hand_in_lands_alone_as_a_batch_gated_by_make_done_and_mai
     assert_eq!(owed.len(), 1, "{owed:?}");
     assert!(owed[0].contains("no hand-in"), "{owed:?}");
     assert!(owed[0].contains("gated"), "{owed:?}");
+    // 468 T129: develop's own commits landed owe the session nothing
+    let said = w
+        .lane()
+        .into_iter()
+        .rfind(|x| x["event"] == "owed")
+        .unwrap();
+    assert_eq!(said["info"], true, "{said}");
     // main taken into staging; the candidate's ref gone
     assert!(w.holds_main("refs/heads/staging"));
     assert_eq!(

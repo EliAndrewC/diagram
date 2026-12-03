@@ -316,7 +316,9 @@ fn pushed(l: &Lane, id: &str, d: &str, tree: &Path, n: usize) -> Result<(), Stri
         "lane: batch {id} moved main to develop {} - develop's own commits with no hand-in, reviewed and gated ({n} run(s), {minutes} minutes; no tick)",
         short(d)
     );
-    l.append("owed", &json!({"batch": id, "line": line}))
+    // 468 T129: develop's own commits landed owe the session nothing
+    let info = l7r_shared::lane_wake::INFO;
+    l.append("owed", &json!({"batch": id, "line": line, info: true}))
 }
 
 /// Batch `id`'s lines in the lane's log.

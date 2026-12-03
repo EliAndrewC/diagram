@@ -49,6 +49,12 @@
 //! by main's tip and the ceiling's count - said once a ceiling, so an hourly wake while the stall lasts, never one a poll. The
 //! pool-idle Stop rule holds the session's Stop over the same stall where no wait runs.
 //!
+//! WAKES THAT OWE NOTHING (468 T129; the GM 2026-12-03: "That is sooooooo much output and so many turns!" - five wakes in 14
+//! minutes after the morning report, each a landed batch or a fast-forward): an `owed` line written `info`
+//! (`l7r_shared::lane_wake::INFO` - a batch landed in the landed line's own form, main fast-forwarded by filings, develop's own
+//! commits landed, a heartbeat while the lane's log still moves, [`moving`]) ends no wait. It stays past the mark and is printed,
+//! summed up in ONE line, ahead of the next line that owes an action (`lane_wake::wake_lines`).
+//!
 //! Its command line is exactly `<dir>/l7r-gate lane wait`, no flag (its knobs from the environment), because the stall watchdog's
 //! `waits_on_lane` (`stall_watchdog_hooks/pass.rs`, 461 T12) matches that argv.
 
@@ -60,7 +66,7 @@ use std::time::{Duration, SystemTime};
 use l7r_gate_core::Reply;
 use l7r_gate_task::builder_done::REFS;
 use l7r_shared::lane_hold::Hold;
-use l7r_shared::lane_wake::{heartbeat, take_unread};
+use l7r_shared::lane_wake::{heartbeat, owes, take_unread_split, wake_lines, INFO};
 use serde_json::json;
 
 use crate::log::{self, Batch, HandIn};
@@ -411,7 +417,13 @@ fn settling(common: &Path, now: f64, settle: f64) -> bool {
     let owed: Vec<serde_json::Value> = String::from_utf8_lossy(&rest[..end])
         .lines()
         .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
-        .filter(|l| l["event"] == "owed" && l[heartbeat::SHOWN] != true)
+        // 468 T129: a line that owes nothing, or one the runner moved to its own agent (468 T78), holds no window open nor shut
+        .filter(|l| {
+            l["event"] == "owed"
+                && l[heartbeat::SHOWN] != true
+                && l[INFO] != true
+                && l[l7r_shared::lane_wake::agent::MOVED] != true
+        })
         .collect();
     let oldest = owed
         .iter()
@@ -426,6 +438,18 @@ fn settling(common: &Path, now: f64, settle: f64) -> bool {
     oldest.is_some_and(|t| (0.0..settle).contains(&(now - t)))
 }
 
+/// WHETHER THE LANE'S LOG STILL MOVES (468 T129): a line of `lane` that is no `owed` one - a batch's, a carry's, a run's, a take of
+/// main - written within `bound` seconds of `now` ([`STALL_S`], the silence at which a live runner's batch is called stalled). A
+/// heartbeat over a moving log is written [`INFO`]: the GM's "heartbeat while batches move" kept out of the wakes. Label: a DECISION,
+/// the easier route - the log's own times, no reading of the runner's processes; a silent log past the bound wakes as ever, so
+/// lane-43's 12 hours (no line said) still wake. A line whose `utc` does not parse is no move.
+fn moving(lane: &[serde_json::Value], now: f64, bound: f64) -> bool {
+    lane.iter()
+        .filter(|l| l["event"] != "owed")
+        .filter_map(|l| l7r_shared::iso::parse(l["utc"].as_str()?))
+        .any(|t| now - t < bound)
+}
+
 /// The wait itself: the owed lines past the mark once there are any, a dead runner's line written first where it is owed.
 ///
 /// # Errors
@@ -436,11 +460,13 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
     let mut since: Option<f64> = None;
     let stops_before = error_stops(&lane_only(log::read(w.common))).len();
     loop {
-        // appended-red wakes alone, the oldest younger than the window, are held for another to join them (468 T45)
-        if !settling(w.common, (w.now)(), w.settle_s) {
-            let lines = take_unread(w.common);
-            if !lines.is_empty() {
-                return Ok(lines);
+        // appended-red wakes alone, the oldest younger than the window, are held for another to join them (468 T45); lines that
+        // owe nothing wait past the mark for one that owes an action, summed up before it (468 T129, [`INFO`])
+        if !settling(w.common, (w.now)(), w.settle_s) && owes(w.common) {
+            let taken = take_unread_split(w.common);
+            // the prompt's reader may have taken the owing line between the two reads: nothing owed is no wake
+            if taken.iter().any(|(_, info)| !info) {
+                return Ok(wake_lines(taken));
             }
         }
         // a batch awaiting its fix-up past its own bound: said once, the runner alive or ended (461 T120)
@@ -530,7 +556,12 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
                 if !q.said(&all) {
                     if let Some(s) = heartbeat::standing(w.common, q, (w.now)()) {
                         let now = l7r_gate_core::record::repo::utc_now();
-                        log::append(w.common, &now, "owed", &s.fields())?;
+                        let mut fields = s.fields();
+                        // 468 T129: while the lane's log still moves the lane works, not stalls - kept, no wake of its own
+                        if moving(&all, (w.now)(), w.stall_s) {
+                            fields[INFO] = json!(true);
+                        }
+                        log::append(w.common, &now, "owed", &fields)?;
                         continue;
                     }
                 }

@@ -119,6 +119,8 @@ pub(in crate::runner::run) fn step(l: &Lane, d: &str, lane: &[Value]) -> Result<
         "lane: batch {id} fast-forwarded main to develop {} - {n} filing commit(s), no hand-in (no gate, no tick)",
         short(d)
     );
-    l.append("owed", &json!({"batch": id, "line": owed}))?;
+    // 468 T129: a fast-forward of filings owes the session nothing
+    let info = l7r_shared::lane_wake::INFO;
+    l.append("owed", &json!({"batch": id, "line": owed, info: true}))?;
     Ok(true)
 }

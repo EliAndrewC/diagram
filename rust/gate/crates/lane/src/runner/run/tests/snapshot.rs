@@ -135,6 +135,13 @@ fn develop_is_frozen_as_one_batch_its_candidate_landed_main_taken_into_staging_a
         w.owed(),
         ["lane: batch lane-1 landed - 461 T01 T02 (2 change(s), 1 run(s), 0 minutes)"]
     );
+    // 468 T129: a landed batch owes the session nothing - kept for the next wake's summary, never a wake of its own
+    let said = w
+        .lane()
+        .into_iter()
+        .rfind(|x| x["event"] == "owed")
+        .unwrap();
+    assert_eq!(said["info"], true, "{said}");
     let run = lines.iter().find(|x| x["event"] == "run").unwrap();
     let attempt = std::fs::read_to_string(run["attempt"].as_str().unwrap()).unwrap();
     assert!(attempt.contains("land F=461 T=T01 T02 "), "{attempt}");
@@ -270,6 +277,13 @@ fn a_hold_on_the_first_change_ends_the_batch_with_one_owed_line_a_hold_rechecked
         owed[0].contains("make land F=461 T=\"T01 T09\""),
         "{owed:?}"
     );
+    // 468 T129: a line that names what the session must do stays a wake
+    let said = w
+        .lane()
+        .into_iter()
+        .rfind(|x| x["event"] == "owed")
+        .unwrap();
+    assert!(said.get("info").is_none(), "{said}");
     // develop unmoved and the recheck not yet due: no batch
     let lines = w.lane().len();
     assert_eq!(step(&l), Ok(false));

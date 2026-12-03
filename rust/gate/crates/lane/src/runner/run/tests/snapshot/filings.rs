@@ -56,6 +56,13 @@ fn a_develop_ahead_of_main_by_filings_alone_is_fast_forwarded_onto_main_as_a_fil
     let owed = w.owed();
     assert_eq!(owed.len(), 1, "{owed:?}");
     assert!(owed[0].contains("2 filing commit(s)"), "{owed:?}");
+    // 468 T129: a fast-forward of filings owes the session nothing
+    let said = w
+        .lane()
+        .into_iter()
+        .rfind(|x| x["event"] == "owed")
+        .unwrap();
+    assert_eq!(said["info"], true, "{said}");
     // main holds develop now: nothing more to do
     let before = w.lane().len();
     assert_eq!(step(&l), Ok(false));

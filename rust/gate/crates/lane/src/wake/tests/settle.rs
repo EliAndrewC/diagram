@@ -51,3 +51,31 @@ fn appended_wakes_written_together_wake_the_session_once() {
     assert_eq!(got.unwrap().len(), 1);
     assert_eq!(sleeps, 0);
 }
+
+/// 468 T129: a line that owes nothing (`info`) past the mark neither shuts the window nor wakes: the appended wake is still held
+/// its window and printed after the informational line's summary.
+#[test]
+fn an_informational_line_does_not_shut_the_window() {
+    let t = TempDir::new("lane-wake-settle-info");
+    let c = t.path();
+    let at = |s: u64| format!("1970-01-01T00:{:02}:{:02}Z", s / 60, s % 60);
+    log::append(
+        c,
+        &at(990),
+        "owed",
+        &json!({"batch": "lane-83", "info": true, "line": "lane: batch lane-83 landed"}),
+    )
+    .unwrap();
+    log::append(c, &at(1000), "owed",
+        &json!({"batch": "lane-84", "repair": "r129", "appended": ["a.rs cover-run"], "line": "lane: appended a.rs cover-run"}))
+    .unwrap();
+    let (got, sleeps) = run(c, true, &nothing);
+    assert_eq!(
+        got.unwrap(),
+        [
+            "lane: meanwhile, owing nothing: batch lane-83 landed",
+            "lane: appended a.rs cover-run"
+        ]
+    );
+    assert!(sleeps >= 6, "{sleeps}");
+}
