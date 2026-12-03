@@ -102,8 +102,9 @@ fn alike(tree: &Path, a: &str, b: &str, p: &str) -> bool {
 }
 
 /// A BISECTION'S PREFIX (the module's doc, 465 T16): true where batch `id` is a snapshot's, `tree` stands off its ref, and for every
-/// row of `rows` the candidate at the ref holds some part the row names otherwise than `tree` does - a later commit of the chain
-/// fixed it, so the row is no red of the prefix.
+/// row of `rows` the candidate at the ref holds some part the row names otherwise than `tree` does, or settles every question the
+/// gm-questions row refused on (468 T118, [`super::gm_later`]) - a later commit of the chain fixed it, so the row is no red of the
+/// prefix.
 pub(super) fn fixed_later(l: &Lane, id: &str, tree: &Path, rows: &[String]) -> bool {
     if frozen(&log::read(l.common), id).is_none() {
         return false;
@@ -122,10 +123,12 @@ pub(super) fn fixed_later(l: &Lane, id: &str, tree: &Path, rows: &[String]) -> b
     if at.is_empty() || git(tree, &["rev-parse", "HEAD"]).1.trim() == at {
         return false;
     }
+    // a gm-questions row whose owed questions the candidate holds settled is fixed later too (468 T118, `gm_later`)
     !rows.is_empty()
         && rows.iter().all(|r| {
             let n = named(r);
-            !n.is_empty() && n.iter().any(|p| !alike(tree, "HEAD", at, p))
+            (!n.is_empty() && n.iter().any(|p| !alike(tree, "HEAD", at, p)))
+                || (super::gm_later::is_row(r) && super::gm_later::settled_later(tree, at))
         })
 }
 
