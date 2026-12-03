@@ -30,7 +30,7 @@ static PATH: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?:^|[\s'"=<>])(?:\S*/)?RESEARCH-CLAIMS\.md(?![\w.-])"#));
 static VERB: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"(?:^|[\s;&|(])(?:cat|head|tail|less|more|sed|awk|grep|egrep|rg|tee|cp|mv|rm|wc|vi|vim|nano|python3?|perl|truncate|touch)\b|>|<",
+        r#"(?:^|[\s;&|('"`])(?:cat|head|tail|less|more|sed|awk|grep|egrep|rg|tee|cp|mv|rm|wc|vi|vim|nano|python3?|perl|truncate|touch)\b|>|<"#,
     )
 });
 
@@ -46,7 +46,7 @@ fn makes_a_touch(piece: &str) -> bool {
 /// is git's however git is spelled (451 T453: `\git mv` and `command git rm` were read as a touch the bare `git` is not).
 fn piece_touches(piece: &str) -> bool {
     let words: Vec<&str> = piece.split_whitespace().collect();
-    let mut text = piece.to_owned();
+    let mut text = unquoted(piece);
     if words
         .first()
         .is_some_and(|w| ["grep", "egrep", "rg"].contains(w))
@@ -59,6 +59,54 @@ fn piece_touches(piece: &str) -> bool {
     PATH.is_match(&text).unwrap_or(false)
         && crate::shared::spelled::program_of(piece) != "git"
         && (VERB.is_match(&rest).unwrap_or(false) || makes_a_touch(piece))
+}
+
+/// `piece` with each quoted argument of words blanked (475 T05): a `make task-add` TITLE naming the sheet's file and the word cp is a
+/// mention, as the root CLAUDE.md's match invocations, not mentions asks (463 T102's builder was refused one, 2026-12-01). A quoted
+/// lone word (`cat "<the sheet>"`) is still an argument, a quoted script is read ([`a_script`]), and so is a double quote holding `$(`
+/// or a backtick, which runs a command (`echo "$(cat <the sheet>)"`): all three are kept.
+fn unquoted(piece: &str) -> String {
+    let spans = crate::shared::shape::quoted_spans(piece);
+    let mut masked = piece.as_bytes().to_vec();
+    for &(at, end) in &spans {
+        masked[at + 1..end].fill(b' ');
+    }
+    let mut bytes = piece.as_bytes().to_vec();
+    for (at, end) in spans {
+        let inner = &piece[at + 1..end];
+        let runs = piece.as_bytes()[at] == b'"' && (inner.contains("$(") || inner.contains('`'));
+        if !runs && !a_script(&masked[..at]) && inner.contains(char::is_whitespace) {
+            bytes[at..=end].fill(b' ');
+        }
+    }
+    String::from_utf8_lossy(&bytes).into_owned()
+}
+
+/// The programs whose quoted argument is a program of its own, and `eval`, which runs its quote (lane-124's finding f174).
+const SCRIPTED: &[&str] = &[
+    "awk", "gawk", "mawk", "sed", "perl", "python", "python3", "ruby", "node", "eval",
+];
+
+/// Whether a quote after `before` (the piece up to it, every quote's inside blanked) is a script: a word of the pipeline segment it
+/// stands in - after the last `|`, `(` or backtick, so `echo x | awk '...'`, `find -exec awk '...'` and `xargs sed '...'` are read,
+/// never the piece's first word alone (lane-124's finding f174) - names a [`SCRIPTED`] program, or the quote follows a flag that takes
+/// a script: `-e`, `-c` or a combined short flag ending in `c` (`python3 -c "..."`, `bash -lc "..."`).
+fn a_script(before: &[u8]) -> bool {
+    let from = before
+        .iter()
+        .rposition(|&c| matches!(c, b'|' | b'(' | b'`'))
+        .map_or(0, |p| p + 1);
+    let segment = String::from_utf8_lossy(&before[from..]);
+    let words: Vec<&str> = segment.split_whitespace().collect();
+    let last = words.last().copied().unwrap_or("");
+    words
+        .iter()
+        .any(|w| SCRIPTED.contains(&crate::shared::spelled::name_of(w)))
+        || last == "-e"
+        || (last.len() > 1
+            && last.starts_with('-')
+            && !last.starts_with("--")
+            && last.ends_with('c'))
 }
 
 /// The tool that would touch the sheet, or None.

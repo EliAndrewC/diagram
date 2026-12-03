@@ -103,3 +103,47 @@ fn a_quoted_make_lines_is_no_touch() {
         Some("Bash")
     );
 }
+
+/// 475 T05 (463 T106): a quoted argument of words is a mention, never a touch - 463 T102's builder's `make task-add` whose TITLE named
+/// the sheet's file and the word cp was refused (2026-12-01); a quoted lone path, and a `-c` script, are still read.
+#[test]
+fn a_quoted_title_naming_the_sheet_is_a_mention() {
+    let title =
+        format!("make task-add F=463 TITLE=\"the guard refused a cp of {F} by hand, paths: x\"");
+    assert_eq!(bash(&title), None);
+    assert_eq!(bash(&format!("make task-add F=1 TITLE='cp to {F}'")), None);
+    assert_eq!(bash(&format!("cat \"{F}\"")).as_deref(), Some("Bash"));
+    assert_eq!(bash(&format!("cp x '{F}'")).as_deref(), Some("Bash"));
+    assert_eq!(
+        bash(&format!("python3 -c \"print(open('{F}').read())\"")).as_deref(),
+        Some("Bash")
+    );
+    assert_eq!(bash(&format!("bash -c 'cat {F}'")).as_deref(), Some("Bash"));
+    assert_eq!(
+        bash(&format!("echo \"a title\" && cp x {F}")).as_deref(),
+        Some("Bash")
+    );
+}
+
+/// lane-124's finding f174: a multi-word quoted program is a script, never a mention, judged by the pipeline segment the quote stands
+/// in (after the last `|`, `(` or backtick), not by the piece's first word; a double quote holding `$(` or a backtick runs a command.
+#[test]
+fn a_quoted_script_is_a_touch_wherever_it_stands() {
+    let touch = |cmd: String| assert_eq!(bash(&cmd).as_deref(), Some("Bash"), "{cmd}");
+    touch(format!("awk 'BEGIN{{print \"x\" > \"{F}\"}}'"));
+    touch(format!("perl -e 'open my $f, \">>\", \"{F}\"'"));
+    touch(format!("bash -lc \"cat {F}\""));
+    touch(format!("echo x | awk 'BEGIN{{print \"x\" > \"{F}\"}}'"));
+    touch(format!(
+        "find . -exec awk 'BEGIN{{print \"x\" > \"{F}\"}}' \\;"
+    ));
+    touch(format!("echo \"$(cat {F})\""));
+    touch(format!("echo \"`cat {F}`\""));
+    touch(format!("eval \"cat {F}\""));
+    touch(format!("ls | xargs sed -i 's/a b/c/' {F}"));
+    assert_eq!(bash(&format!("make task-add F=1 --desc 'cat {F}'")), None);
+    let piped = format!("echo x | make task-add F=1 TITLE=\"awk wrote {F} | cp\"");
+    assert_eq!(bash(&piped), None);
+    let after = format!("make task-add F=1 TITLE=\"x | awk\" MSG='cp to {F}'");
+    assert_eq!(bash(&after), None);
+}
