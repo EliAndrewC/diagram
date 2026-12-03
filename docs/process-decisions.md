@@ -1154,3 +1154,17 @@ The GM, leaving for work, asked whether to run round two, 470 T59 and the rest w
 ## Round two passed; the rest runs, its stop rule read as filed-and-open (the session, 2026-12-03 ~15:30Z)
 
 Round two (the 12 of owed #142/#143; 470 T59 outside it, "either way") met all four bars: 10 of 11 through the lane (468 T120 a duplicate; 464 T178 already on main, ticked by hand: the one hand step), develop to main median 45.2 min (n=14), and 4 tasks filed by its own builders (468 T133 T134, 471 T26, 473 T10) against 12 closed, 0.33. Counting T59's three (470 T86 T87 T88) gives 7 of 13, 0.54. The stop rule ("filed/closed >= 0.5 over the last 10 closes") is silent on the session's own tooling bugs; the four it filed mid-run (470 T85, 468 T135 T136 T137) were all fixed within the run, so the session counts a task still OPEN, the easier reading and the one that measures running in circles: 7 open of 15 closed, 0.47. DECIDED: the rest (468 T95 T125; 472 T11 T25 T35; 474 T51) runs; the 7 follow-ups stay held for the GM; the run stops if the six file more than 3 open tasks between them. The integrate repairs r189 r192 r193 were no hand step: the lane filed each and settled it itself (468 T136 now prevents them).
+
+## The lane's cover step costs compile, not the slot; four families into one build is the lever (472 T25, measured by its builder, 2026-12-03)
+
+472 T25 split the lane's cover step - five family builds one after another, each in its own `cover-<family>` directory with its
+own slot take - into slot wait and compile, from the land tree's `cover-build` and `slot-wait` Phase lines (the record:
+`dev/measurements/2026-12-03/472-t25-cover-family-builds/results.md`, its `family_builds.py` and `out.txt`). Since 470 T76, over
+10 five-family steps: compile 286.7 s a step at the median, slot wait 31.5 s, 10.7% of the two summed (27.5% under T48's
+every-slot hold, 9.3% before it). The five families are one workspace and compile only workspace code each step, `l7r_shared`
+in every one of the five directories. **Filed** as 472 T37: one cargo call for browser, embed, gate and mode_a (guard apart, for
+`l7r_shared`'s `test-env` feature), about 75-85 s a step (GUESS on contention), 20-23 min of lane wall a day. **Declined:**
+sharing the check tier's artifacts (instrumented workspace code is all a step compiles, and no outside crate is rebuilt: about
+nothing to win); the families side by side in two wide slots (134 s a step at best, uncontended, but it holds a second wide slot,
+two holders peaked at 7.82 GiB, and still compiles `l7r_shared` five times). **Reopens** the side-by-side if 472 T37's joined
+build fails its falsifier, or if the slot wait's share passes 25% over 10 five-family steps.

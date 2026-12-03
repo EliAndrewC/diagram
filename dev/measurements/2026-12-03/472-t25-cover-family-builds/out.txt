@@ -1,0 +1,219 @@
+##### window [, 2026-12-02T11:00:52) all
+steps with a 10+ crate family build, land tree, make done, the logs begin to 2026-12-02T11:00:52: 40
+
+t0 (UTC)            fam  compile  slot-wait  other-pre  log-sum  wall(first t0..last t1)  log
+2026-11-21T17:48:23  5     505.7        0.0        nan      nan     506.8   -
+2026-11-21T18:02:25  5      74.3        0.0        nan      nan      74.7   -
+2026-11-29T10:59:03  5     154.4        0.0        nan      nan     158.3   -
+2026-11-29T14:54:20  5     235.4       12.0        nan      nan     255.3   -
+2026-11-29T15:58:50  5     469.9        0.0        nan      nan     488.2   -
+2026-11-29T17:01:49  5     142.0        0.0        nan      nan     147.1   -
+2026-11-29T18:06:43  5     132.6        0.0        nan      nan     136.6   -
+2026-11-29T20:58:59  5     156.3        0.0        nan      nan     160.2   -
+2026-11-29T23:31:27  5     228.8       10.1        nan      nan     252.0   -
+2026-11-30T01:37:18  5     174.3        0.0        nan      nan     179.7   -
+2026-11-30T05:32:32  6     597.8       10.7        nan      nan     617.5   -
+2026-11-30T06:12:03  5     458.1      145.4        nan      nan     607.6   -
+2026-11-30T07:57:19  5     469.7       98.0        nan      nan     569.9   -
+2026-11-30T08:37:37  5     499.3       98.0        nan      nan     599.4   -
+2026-11-30T09:30:20  5     474.5       84.6        nan      nan     561.9   -
+2026-11-30T10:03:59  1      84.5       68.7        nan      nan     153.2   -
+2026-11-30T10:37:22  5     410.3        0.5        nan      nan     412.6   -
+2026-11-30T11:40:41  5     472.8       40.5        nan      nan     518.4   -
+2026-11-30T12:20:14  6     159.6        0.0        nan      nan     161.3   -
+2026-12-01T05:34:38  5     350.9       17.9        nan      nan     370.5   -
+2026-12-01T06:27:30  5     323.7        0.0        nan      nan     325.8   -
+2026-12-01T07:25:49  5     144.4        0.0        nan      nan     145.9   -
+2026-12-01T08:07:43  5      71.6        0.0        nan      nan      73.1   -
+2026-12-01T11:23:21  5     120.7        0.0        nan      nan     122.6   -
+2026-12-01T11:53:39  5     280.3        0.0        nan      nan     281.9   -
+2026-12-01T16:44:37  5     282.0      120.8        nan      nan     404.6   -
+2026-12-01T19:23:33  3     314.6       70.8        nan      nan     385.8   -
+2026-12-01T21:33:40  1      82.6      278.3        nan      nan     360.9   -
+2026-12-02T02:06:44  5     507.4        0.0        nan      nan     511.6   -
+2026-12-02T03:04:10  2     108.3       42.8        nan      nan     152.9   -
+2026-12-02T03:56:30  5     351.3      112.9        nan      nan     466.4   -
+2026-12-02T04:21:20  3     141.9       70.6        nan      nan     214.8   -
+2026-12-02T04:40:59  4     215.0       76.4        nan      nan     293.4   -
+2026-12-02T05:24:07  4     391.7       89.0        nan      nan     482.9   -
+2026-12-02T06:20:39  3     217.2       33.3        nan      nan     252.3   -
+2026-12-02T07:04:47  5     292.8       79.9        nan      nan     377.0   -
+2026-12-02T07:24:31  4     291.6      144.0        nan      nan     438.7   -
+2026-12-02T08:37:36  3     464.2       59.5        nan      nan     524.6   -
+2026-12-02T09:45:29  3     292.2       88.2        nan      nan     381.2   -
+2026-12-02T10:17:29  5     376.6       13.8        nan      nan     394.7   -
+
+median a step: compile 286.8 s, slot wait 15.8 s, other pre-compile (log matched, 0) nan s, wall 365.7 s
+summed over 40 steps: compile 11521.4 s, slot wait 1866.7 s (13.9% of wait+compile), other pre-compile 0.0 s over the 0 log-matched, wall 13522.3 s
+the 10+ crate family's compile: median 137.6 s; the other families' compiles summed: median 143.7 s
+SIDE BY SIDE IN TWO WIDE SLOTS (no contention): max(big, sum of rest) median 171.1 s against sequential 286.8 s; summed 7067.9 against 11521.4 s (saves 4453.5 s over 40 steps, 111.3 s a step)
+
+per family: builds, compile median / p90 / max, crates, compiled median
+  rust/browser                  33    29.8 /   55.6 /   97.2 s   crates 1  compiled 2
+  rust/embed                    36    30.1 /   59.3 /   74.2 s   crates 1  compiled 2
+  rust/gate                     40   137.6 /  251.6 /  309.5 s   crates 29  compiled 30
+  rust/guard                    34    74.8 /  119.8 /  122.3 s   crates 2  compiled 2
+  rust/mode_a                   32    37.8 /   66.4 /  120.6 s   crates 1  compiled 6
+  rust/phases                    3     0.4 /    3.8 /    3.8 s   crates 1  compiled 0
+
+##### window [, 2026-12-02T11:00:52) five
+steps with a 10+ crate family build, land tree, make done, the logs begin to 2026-12-02T11:00:52, five-family steps only: 27
+
+t0 (UTC)            fam  compile  slot-wait  other-pre  log-sum  wall(first t0..last t1)  log
+2026-11-21T17:48:23  5     505.7        0.0        nan      nan     506.8   -
+2026-11-21T18:02:25  5      74.3        0.0        nan      nan      74.7   -
+2026-11-29T10:59:03  5     154.4        0.0        nan      nan     158.3   -
+2026-11-29T14:54:20  5     235.4       12.0        nan      nan     255.3   -
+2026-11-29T15:58:50  5     469.9        0.0        nan      nan     488.2   -
+2026-11-29T17:01:49  5     142.0        0.0        nan      nan     147.1   -
+2026-11-29T18:06:43  5     132.6        0.0        nan      nan     136.6   -
+2026-11-29T20:58:59  5     156.3        0.0        nan      nan     160.2   -
+2026-11-29T23:31:27  5     228.8       10.1        nan      nan     252.0   -
+2026-11-30T01:37:18  5     174.3        0.0        nan      nan     179.7   -
+2026-11-30T06:12:03  5     458.1      145.4        nan      nan     607.6   -
+2026-11-30T07:57:19  5     469.7       98.0        nan      nan     569.9   -
+2026-11-30T08:37:37  5     499.3       98.0        nan      nan     599.4   -
+2026-11-30T09:30:20  5     474.5       84.6        nan      nan     561.9   -
+2026-11-30T10:37:22  5     410.3        0.5        nan      nan     412.6   -
+2026-11-30T11:40:41  5     472.8       40.5        nan      nan     518.4   -
+2026-12-01T05:34:38  5     350.9       17.9        nan      nan     370.5   -
+2026-12-01T06:27:30  5     323.7        0.0        nan      nan     325.8   -
+2026-12-01T07:25:49  5     144.4        0.0        nan      nan     145.9   -
+2026-12-01T08:07:43  5      71.6        0.0        nan      nan      73.1   -
+2026-12-01T11:23:21  5     120.7        0.0        nan      nan     122.6   -
+2026-12-01T11:53:39  5     280.3        0.0        nan      nan     281.9   -
+2026-12-01T16:44:37  5     282.0      120.8        nan      nan     404.6   -
+2026-12-02T02:06:44  5     507.4        0.0        nan      nan     511.6   -
+2026-12-02T03:56:30  5     351.3      112.9        nan      nan     466.4   -
+2026-12-02T07:04:47  5     292.8       79.9        nan      nan     377.0   -
+2026-12-02T10:17:29  5     376.6       13.8        nan      nan     394.7   -
+
+median a step: compile 292.8 s, slot wait 0.0 s, other pre-compile (log matched, 0) nan s, wall 370.5 s
+summed over 27 steps: compile 8160.1 s, slot wait 834.3 s (9.3% of wait+compile), other pre-compile 0.0 s over the 0 log-matched, wall 9102.7 s
+the 10+ crate family's compile: median 144.6 s; the other families' compiles summed: median 165.7 s
+SIDE BY SIDE IN TWO WIDE SLOTS (no contention): max(big, sum of rest) median 179.2 s against sequential 292.8 s; summed 4780.7 against 8160.1 s (saves 3379.4 s over 27 steps, 125.2 s a step)
+
+per family: builds, compile median / p90 / max, crates, compiled median
+  rust/browser                  26    24.2 /   45.4 /   55.6 s   crates 1  compiled 2
+  rust/embed                    27    23.8 /   56.0 /   74.2 s   crates 1  compiled 2
+  rust/gate                     27   144.6 /  246.1 /  273.9 s   crates 29  compiled 30
+  rust/guard                    27    77.9 /  111.3 /  121.9 s   crates 2  compiled 2
+  rust/mode_a                   27    37.0 /   66.4 /  120.6 s   crates 1  compiled 6
+  rust/phases                    1     3.8 /    3.8 /    3.8 s   crates 1  compiled 1
+
+##### window [2026-12-02T11:00:52, 2026-12-03T00:47:39) all
+steps with a 10+ crate family build, land tree, make done, 2026-12-02T11:00:52 to 2026-12-03T00:47:39: 17
+
+t0 (UTC)            fam  compile  slot-wait  other-pre  log-sum  wall(first t0..last t1)  log
+2026-12-02T11:03:32  3     157.2       66.1        nan      nan     224.9   -
+2026-12-02T11:30:59  5     280.8      196.6        nan      nan     479.8   -
+2026-12-02T12:19:14  3     170.4      131.9        nan      nan     304.4   -
+2026-12-02T12:42:45  3     147.0      139.7        nan      nan     291.8   -
+2026-12-02T13:31:19  1      46.2      140.3        nan      nan     186.5   -
+2026-12-02T14:06:42  1     118.2      352.9        nan      nan     471.2   -
+2026-12-02T15:04:32  2     713.3      108.1        nan      nan     822.4   -
+2026-12-02T16:07:39  5     624.5      163.7        nan      nan     728.2   -
+2026-12-02T16:52:13  3     146.9      109.8        nan      nan     258.1   -
+2026-12-02T18:12:46  1      40.7      367.7        nan      nan     408.4   -
+2026-12-02T18:41:01  5     230.7       61.0        nan      nan     294.0   -
+2026-12-02T20:14:33  4     693.9      750.8        nan      nan    1446.7   -
+2026-12-02T21:04:40  5     238.6      100.4        0.2    339.1     342.2   lane-113.beside-1.log
+2026-12-02T21:54:15  1      72.2      163.0        nan      nan     235.2   -
+2026-12-02T22:50:42  1     163.4       89.4        nan      nan     252.8   -
+2026-12-02T23:20:49  3     434.2      136.6        nan      nan     572.3   -
+2026-12-03T00:31:18  2     263.6       87.1        nan      nan     351.9   -
+
+median a step: compile 170.4 s, slot wait 136.6 s, other pre-compile (log matched, 1) 0.2 s, wall 342.2 s
+summed over 17 steps: compile 4541.6 s, slot wait 3165.1 s (41.1% of wait+compile), other pre-compile 0.2 s over the 1 log-matched, wall 7670.8 s
+the 10+ crate family's compile: median 87.0 s; the other families' compiles summed: median 96.9 s
+SIDE BY SIDE IN TWO WIDE SLOTS (no contention): max(big, sum of rest) median 150.3 s against sequential 170.4 s; summed 2988.7 against 4541.6 s (saves 1552.9 s over 17 steps, 91.3 s a step)
+
+per family: builds, compile median / p90 / max, crates, compiled median
+  rust/browser                   6    40.0 /   67.0 /   67.0 s   crates 1  compiled 2
+  rust/embed                     6    37.1 /   84.4 /   84.4 s   crates 1  compiled 2
+  rust/gate                     17    87.0 /  354.9 /  542.0 s   crates 29  compiled 30
+  rust/guard                    10    92.5 /  173.2 /  173.2 s   crates 2  compiled 2
+  rust/mode_a                    8    42.1 /  146.6 /  146.6 s   crates 1  compiled 6
+  rust/phases                    1    19.2 /   19.2 /   19.2 s   crates 1  compiled 1
+
+##### window [2026-12-02T11:00:52, 2026-12-03T00:47:39) five
+steps with a 10+ crate family build, land tree, make done, 2026-12-02T11:00:52 to 2026-12-03T00:47:39, five-family steps only: 4
+
+t0 (UTC)            fam  compile  slot-wait  other-pre  log-sum  wall(first t0..last t1)  log
+2026-12-02T11:30:59  5     280.8      196.6        nan      nan     479.8   -
+2026-12-02T16:07:39  5     624.5      163.7        nan      nan     728.2   -
+2026-12-02T18:41:01  5     230.7       61.0        nan      nan     294.0   -
+2026-12-02T21:04:40  5     238.6      100.4        0.2    339.1     342.2   lane-113.beside-1.log
+
+median a step: compile 259.7 s, slot wait 132.0 s, other pre-compile (log matched, 1) 0.2 s, wall 411.0 s
+summed over 4 steps: compile 1374.5 s, slot wait 521.7 s (27.5% of wait+compile), other pre-compile 0.2 s over the 1 log-matched, wall 1844.3 s
+the 10+ crate family's compile: median 83.7 s; the other families' compiles summed: median 194.0 s
+SIDE BY SIDE IN TWO WIDE SLOTS (no contention): max(big, sum of rest) median 194.0 s against sequential 259.7 s; summed 881.4 against 1374.5 s (saves 493.0 s over 4 steps, 123.3 s a step)
+
+per family: builds, compile median / p90 / max, crates, compiled median
+  rust/browser                   4    51.3 /   67.0 /   67.0 s   crates 1  compiled 2
+  rust/embed                     4    26.6 /   84.4 /   84.4 s   crates 1  compiled 2
+  rust/gate                      4    83.7 /  281.3 /  281.3 s   crates 29  compiled 30
+  rust/guard                     4    80.5 /  118.5 /  118.5 s   crates 2  compiled 2
+  rust/mode_a                    4    42.1 /   73.3 /   73.3 s   crates 1  compiled 6
+
+##### window [2026-12-03T00:47:39, 9) all
+steps with a 10+ crate family build, land tree, make done, 2026-12-03T00:47:39 to 9: 16
+
+t0 (UTC)            fam  compile  slot-wait  other-pre  log-sum  wall(first t0..last t1)  log
+2026-12-03T00:58:05  5     298.0       46.1        0.1    343.2     345.8   lane-117.beside-1.log
+2026-12-03T02:11:43  5     228.0       64.7        nan      nan     296.3   -
+2026-12-03T02:57:13  5     352.0       26.9        nan      nan     380.7   -
+2026-12-03T04:24:13  4     208.0      133.9        nan      nan     344.0   -
+2026-12-03T05:10:57  4     396.5      202.1        nan      nan     601.3   -
+2026-12-03T06:15:55  5     254.2       88.0        0.1    342.3     344.9   lane-124.beside-1.log
+2026-12-03T06:35:23  3     279.6       92.2        nan      nan     372.2   -
+2026-12-03T07:26:53  5     237.2       17.8        0.1    255.0     256.5   lane-125-2.log
+2026-12-03T08:02:52  2     148.3       37.9        0.0    186.2     186.9   lane-125-11.log
+2026-12-03T08:19:12  2     388.5      119.1        nan      nan     508.4   -
+2026-12-03T09:21:11  1     160.0        0.0        0.0    160.0     160.0   lane-126-5.log
+2026-12-03T09:29:02  5     337.3       67.8        nan      nan     406.8   -
+2026-12-03T12:10:33  5     237.5        8.6        nan      nan     247.9   -
+2026-12-03T12:44:43  5     642.7       24.6        0.2    667.4     670.2   lane-137.beside-1.log
+2026-12-03T14:24:12  5     348.6        3.1        0.2    351.8     353.8   lane-142.beside-1.log
+2026-12-03T14:47:59  5     275.4       36.1        nan      nan     313.2   -
+
+median a step: compile 277.5 s, slot wait 42.0 s, other pre-compile (log matched, 7) 0.1 s, wall 345.4 s
+summed over 16 steps: compile 4791.7 s, slot wait 968.7 s (16.8% of wait+compile), other pre-compile 0.7 s over the 7 log-matched, wall 5789.1 s
+the 10+ crate family's compile: median 141.7 s; the other families' compiles summed: median 144.6 s
+SIDE BY SIDE IN TWO WIDE SLOTS (no contention): max(big, sum of rest) median 168.4 s against sequential 277.5 s; summed 3004.4 against 4791.7 s (saves 1787.3 s over 16 steps, 111.7 s a step)
+
+per family: builds, compile median / p90 / max, crates, compiled median
+  rust/browser                  11    34.9 /   38.0 /   47.8 s   crates 1  compiled 2
+  rust/embed                    13    31.5 /   56.4 /   68.1 s   crates 1  compiled 2
+  rust/gate                     16   141.7 /  320.9 /  340.3 s   crates 29  compiled 30
+  rust/guard                    14    66.3 /  107.4 /  111.4 s   crates 2  compiled 2
+  rust/mode_a                   12    29.9 /   67.3 /   90.8 s   crates 1  compiled 6
+
+##### window [2026-12-03T00:47:39, 9) five
+steps with a 10+ crate family build, land tree, make done, 2026-12-03T00:47:39 to 9, five-family steps only: 10
+
+t0 (UTC)            fam  compile  slot-wait  other-pre  log-sum  wall(first t0..last t1)  log
+2026-12-03T00:58:05  5     298.0       46.1        0.1    343.2     345.8   lane-117.beside-1.log
+2026-12-03T02:11:43  5     228.0       64.7        nan      nan     296.3   -
+2026-12-03T02:57:13  5     352.0       26.9        nan      nan     380.7   -
+2026-12-03T06:15:55  5     254.2       88.0        0.1    342.3     344.9   lane-124.beside-1.log
+2026-12-03T07:26:53  5     237.2       17.8        0.1    255.0     256.5   lane-125-2.log
+2026-12-03T09:29:02  5     337.3       67.8        nan      nan     406.8   -
+2026-12-03T12:10:33  5     237.5        8.6        nan      nan     247.9   -
+2026-12-03T12:44:43  5     642.7       24.6        0.2    667.4     670.2   lane-137.beside-1.log
+2026-12-03T14:24:12  5     348.6        3.1        0.2    351.8     353.8   lane-142.beside-1.log
+2026-12-03T14:47:59  5     275.4       36.1        nan      nan     313.2   -
+
+median a step: compile 286.7 s, slot wait 31.5 s, other pre-compile (log matched, 5) 0.1 s, wall 345.4 s
+summed over 10 steps: compile 3210.8 s, slot wait 383.5 s (10.7% of wait+compile), other pre-compile 0.6 s over the 5 log-matched, wall 3616.2 s
+the 10+ crate family's compile: median 139.4 s; the other families' compiles summed: median 156.9 s
+SIDE BY SIDE IN TWO WIDE SLOTS (no contention): max(big, sum of rest) median 168.3 s against sequential 286.7 s; summed 1867.4 against 3210.8 s (saves 1343.5 s over 10 steps, 134.3 s a step)
+
+per family: builds, compile median / p90 / max, crates, compiled median
+  rust/browser                  10    34.4 /   47.8 /   47.8 s   crates 1  compiled 2
+  rust/embed                    10    33.1 /   68.1 /   68.1 s   crates 1  compiled 2
+  rust/gate                     10   139.4 /  340.3 /  340.3 s   crates 29  compiled 30
+  rust/guard                    10    65.7 /  107.4 /  107.4 s   crates 2  compiled 2
+  rust/mode_a                   10    26.2 /   90.8 /   90.8 s   crates 1  compiled 6
+
