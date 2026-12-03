@@ -103,24 +103,3 @@ fn a_quoted_make_lines_is_no_touch() {
         Some("Bash")
     );
 }
-
-/// 475 T05 (463 T106): a quoted argument of words is a mention, never a touch - 463 T102's builder's `make task-add` whose TITLE named
-/// the sheet's file and the word cp was refused (2026-12-01); a quoted lone path, and a `-c` script, are still read.
-#[test]
-fn a_quoted_title_naming_the_sheet_is_a_mention() {
-    let title =
-        format!("make task-add F=463 TITLE=\"the guard refused a cp of {F} by hand, paths: x\"");
-    assert_eq!(bash(&title), None);
-    assert_eq!(bash(&format!("make task-add F=1 TITLE='cp to {F}'")), None);
-    assert_eq!(bash(&format!("cat \"{F}\"")).as_deref(), Some("Bash"));
-    assert_eq!(bash(&format!("cp x '{F}'")).as_deref(), Some("Bash"));
-    assert_eq!(
-        bash(&format!("python3 -c \"print(open('{F}').read())\"")).as_deref(),
-        Some("Bash")
-    );
-    assert_eq!(bash(&format!("bash -c 'cat {F}'")).as_deref(), Some("Bash"));
-    assert_eq!(
-        bash(&format!("echo \"a title\" && cp x {F}")).as_deref(),
-        Some("Bash")
-    );
-}

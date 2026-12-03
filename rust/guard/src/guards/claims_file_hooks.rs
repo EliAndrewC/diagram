@@ -30,7 +30,7 @@ static PATH: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?:^|[\s'"=<>])(?:\S*/)?RESEARCH-CLAIMS\.md(?![\w.-])"#));
 static VERB: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r#"(?:^|[\s;&|('"])(?:cat|head|tail|less|more|sed|awk|grep|egrep|rg|tee|cp|mv|rm|wc|vi|vim|nano|python3?|perl|truncate|touch)\b|>|<"#,
+        r"(?:^|[\s;&|(])(?:cat|head|tail|less|more|sed|awk|grep|egrep|rg|tee|cp|mv|rm|wc|vi|vim|nano|python3?|perl|truncate|touch)\b|>|<",
     )
 });
 
@@ -46,7 +46,7 @@ fn makes_a_touch(piece: &str) -> bool {
 /// is git's however git is spelled (451 T453: `\git mv` and `command git rm` were read as a touch the bare `git` is not).
 fn piece_touches(piece: &str) -> bool {
     let words: Vec<&str> = piece.split_whitespace().collect();
-    let mut text = unquoted(piece);
+    let mut text = piece.to_owned();
     if words
         .first()
         .is_some_and(|w| ["grep", "egrep", "rg"].contains(w))
@@ -59,21 +59,6 @@ fn piece_touches(piece: &str) -> bool {
     PATH.is_match(&text).unwrap_or(false)
         && crate::shared::spelled::program_of(piece) != "git"
         && (VERB.is_match(&rest).unwrap_or(false) || makes_a_touch(piece))
-}
-
-/// `piece` with each quoted argument of words blanked (475 T05): a `make task-add` TITLE naming the sheet's file and the word cp is a
-/// mention, as the root CLAUDE.md's match invocations, not mentions asks (463 T102's builder was refused one, 2026-12-01). A quoted
-/// lone word (`cat "<the sheet>"`) is still an argument, and a quote just after `-c` is a script (`python3 -c "open('...')"`), so both
-/// are kept.
-fn unquoted(piece: &str) -> String {
-    let mut bytes = piece.as_bytes().to_vec();
-    for (at, end) in crate::shared::shape::quoted_spans(piece) {
-        let script = piece[..at].trim_end().ends_with("-c");
-        if !script && piece[at + 1..end].contains(char::is_whitespace) {
-            bytes[at..=end].fill(b' ');
-        }
-    }
-    String::from_utf8_lossy(&bytes).into_owned()
 }
 
 /// The tool that would touch the sheet, or None.
