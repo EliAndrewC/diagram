@@ -169,39 +169,21 @@ pub const CHECK_GOAL: &str = "check-tier";
 
 /// The correctness tier's `Phase` lines of `aside` booked into `l` over `(lo, hi)`: the UNION of their spans (its checks' lines nest -
 /// a crate's build inside its test step - and run side by side, so a sum would count a second more than once), as minutes of
-/// ([`CHECK_TIER`], key `("-", CHECK_TIER)`), no blocking.
-pub fn check_tier(l: &mut super::Ledger, aside: &[super::Event], (lo, hi): (f64, f64)) {
-    use super::super::super::events::{get, is, ts};
-    let mut spans: Vec<(f64, f64)> = aside
+/// ([`CHECK_TIER`], key `("-", CHECK_TIER)`), no blocking - its `slot-wait` lines' union apart, as `waiting on a build slot` under
+/// the same key ([`super::lane::book_split`], 472 T35).
+pub fn check_tier(l: &mut super::Ledger, aside: &[super::Event], window: (f64, f64)) {
+    use super::super::super::events::is;
+    let lines: Vec<&super::Event> = aside
         .iter()
         .filter(|p| is(p, "ev", "Phase") && is(p, "make", CHECK_GOAL))
-        .filter_map(|p| {
-            let at = |k: &str| get(p, k).as_str().and_then(|t| ts(t).ok());
-            Some((at("t0")?.max(lo), at("t1")?.min(hi)))
-        })
-        .filter(|(a, b)| b > a)
         .collect();
-    spans.sort_by(|a, b| a.0.total_cmp(&b.0));
-    let mut secs = 0.0;
-    let mut reach = f64::NEG_INFINITY;
-    for (a, b) in spans {
-        let from = a.max(reach);
-        if b > from {
-            secs += b - from;
-        }
-        reach = reach.max(b);
-    }
-    if secs > 0.0 {
-        l.add(
-            &("-".to_owned(), CHECK_TIER.to_owned()),
-            CHECK_TIER,
-            "",
-            super::Cell {
-                min: secs,
-                ..super::Cell::default()
-            },
-        );
-    }
+    super::lane::book_split(
+        l,
+        &("-".to_owned(), CHECK_TIER.to_owned()),
+        CHECK_TIER,
+        &lines,
+        window,
+    );
 }
 
 /// What a run blocks when it is waited on with no clue of its own.

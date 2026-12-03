@@ -236,3 +236,29 @@ fn the_lane_s_own_moves_are_counted_by_move_inside_the_window() {
     ];
     assert_eq!(moves_of(&bases).len(), 4);
 }
+
+#[test]
+fn a_lane_runs_slot_waits_are_booked_as_waiting_on_a_build_slot_the_rest_its_gate() {
+    use super::super::super::where_time::columns::SLOT_WAIT;
+    // 472 T35: a wait inside the gate's span is the slot's, not the gate's, as a session's own run books it
+    let runs = [run("lane-21", 1, "10:00:00", "10:05:00")];
+    let mut lines = vec![
+        phase("c-land", "10:00:00", "10:04:00"),
+        phase("c-land", "10:01:00", "10:02:00"),
+    ];
+    lines[1].insert("step".to_owned(), json!("slot-wait"));
+    for p in &mut lines {
+        p.insert(TAG.to_owned(), json!("lane-21 1"));
+    }
+    let mut l = Ledger::default();
+    book(&mut l, &lines, &runs, &[], (t("09:00:00"), t("12:00:00")));
+    let key = ("-".to_owned(), "second tier: lane-21".to_owned());
+    let gate = l.cells[&(key.clone(), LANE_GATE.to_owned(), String::new())];
+    let waits = l.cells[&(key, SLOT_WAIT.to_owned(), String::new())];
+    assert!((gate.min - 180.0).abs() < 1e-6, "{}", gate.min);
+    assert!((waits.min - 60.0).abs() < 1e-6, "{}", waits.min);
+    assert!(is_tier(&(
+        "-".to_owned(),
+        "second tier: lane-21".to_owned()
+    )));
+}

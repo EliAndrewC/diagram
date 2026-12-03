@@ -47,6 +47,7 @@ pub mod program;
 pub mod progress;
 pub mod reuse;
 pub mod sized;
+mod slots;
 pub mod ticked;
 pub mod tiers;
 mod top;
@@ -703,6 +704,13 @@ pub fn render(
     let (c, tg) = sums(l, &|x| !is_tier(x));
     tables(&mut out, &c, &tg, &d, false);
     footnote(&mut out, landed, (from, starts), runs, window.0);
+    let waited: f64 = l
+        .cells
+        .iter()
+        .filter(|((_, c, _), _)| c == columns::SLOT_WAIT)
+        .map(|(_, c)| c.min)
+        .sum();
+    out.push_str(&slots::note(runs, waited, window));
     out
 }
 
@@ -970,6 +978,8 @@ mod own_tests;
 mod pool_tests;
 #[cfg(test)]
 mod sized_tests;
+#[cfg(test)]
+mod slots_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

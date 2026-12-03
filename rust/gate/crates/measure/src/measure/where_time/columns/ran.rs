@@ -201,6 +201,16 @@ pub(super) fn tie(
     for (i, r) in out.runs.iter().enumerate() {
         by_sid.entry(r.sid.as_str()).or_default().push(i);
     }
+    // every slot wait, wherever it is booked: the footnote's total (472 T35)
+    for p in aside
+        .iter()
+        .filter(|p| is(p, "ev", "Phase") && is(p, "step", "slot-wait"))
+    {
+        let at = |k: &str| get(p, k).as_str().and_then(|t| ts(t).ok());
+        if let (Some(a), Some(b)) = (at("t0"), at("t1")) {
+            out.waits.push((a, b));
+        }
+    }
     // the correctness tier's lines are its runner's, no session's run (`task_time::book::tier::check_tier` books them, 464 T04); the
     // lane's runs' lines, tagged `lane_run`, the lane runner's (`task_time::book::lane::book`, 461 T100)
     for p in aside.iter().filter(|p| {
@@ -278,6 +288,9 @@ pub(super) fn tie(
             (None, Some(_)) if !scratch && !matches!(get(p, "nested"), Value::Bool(true)) => {
                 out.loose.0 += 1;
                 out.loose.1 += b - a;
+                if is(p, "step", "slot-wait") {
+                    out.loose_waits.push((a, b));
+                }
             }
             _ => {}
         }

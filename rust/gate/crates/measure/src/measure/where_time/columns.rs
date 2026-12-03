@@ -539,6 +539,10 @@ pub struct Runs {
     pub scratch: Vec<(f64, f64)>,
     /// The pool trees' pre-warm builds ([`ran::PREWARM`], 451 T522): held by no run, each counted under its line's own task.
     pub prewarm: Vec<Ran>,
+    /// Every `slot-wait` line's span, whoever wrote it (472 T35): the total `make task-time`'s footnote reconciles its booked waits to.
+    pub waits: Vec<(f64, f64)>,
+    /// The `slot-wait` lines' spans tied to no run, among [`Runs::loose`] (472 T35).
+    pub loose_waits: Vec<(f64, f64)>,
 }
 
 /// What the runs are cut and ended by.

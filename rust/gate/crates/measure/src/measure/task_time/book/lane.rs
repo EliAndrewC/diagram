@@ -19,6 +19,7 @@ use std::path::PathBuf;
 use serde_json::Value;
 
 use super::super::super::events::{get, is, or_s, ts, Event};
+use super::super::super::where_time::columns::SLOT_WAIT;
 use super::super::tiers::dir_name;
 use super::tier::{Batch, TIER};
 use super::{Cell, Key, Ledger};
@@ -152,21 +153,42 @@ pub fn book(
         let Some(lines) = tagged.get(r.id().as_str()) else {
             continue;
         };
-        let spans: Vec<(f64, f64)> = lines
+        let own: Vec<&Event> = lines
             .iter()
+            .copied()
             .filter(|p| r.tree == dir_name(&or_s(p, "clone")))
-            .filter_map(|p| {
-                let at = |k: &str| get(p, k).as_str().and_then(|t| ts(t).ok());
-                Some((at("t0")?.max(lo), at("t1")?.min(hi)))
-            })
             .collect();
-        let secs = union(spans);
+        book_split(l, &key_of(r, runs, batches), LANE_GATE, &own, (lo, hi));
+    }
+}
+
+/// `lines` booked into `l` under `key` over `(lo, hi)` as minutes, no blocking: the UNION of their `slot-wait` lines' spans as
+/// [`SLOT_WAIT`], the rest of their spans' union as `cat` (472 T35). A wait on a build slot is the slot's, whichever runner waited:
+/// a session's own run takes it out of its step the same way ([`super::super::super::where_time::columns::PHASE_COLUMNS`]), and
+/// over 2026-12-02T06:00Z-12-03T06:00Z the correctness tier's 528.0 min of waits were booked inside its own category, `make
+/// task-time`'s `waiting on a build slot` 805.0 of the window's 1,923.2 min of `slot-wait` lines.
+pub fn book_split(l: &mut Ledger, key: &Key, cat: &str, lines: &[&Event], (lo, hi): (f64, f64)) {
+    let mut all = Vec::new();
+    let mut waits = Vec::new();
+    for p in lines {
+        let at = |k: &str| get(p, k).as_str().and_then(|t| ts(t).ok());
+        let (Some(a), Some(b)) = (at("t0"), at("t1")) else {
+            continue;
+        };
+        let span = (a.max(lo), b.min(hi));
+        all.push(span);
+        if is(p, "step", "slot-wait") {
+            waits.push(span);
+        }
+    }
+    let waited = union(waits);
+    for (c, secs) in [(SLOT_WAIT, waited), (cat, union(all) - waited)] {
         if secs > 0.0 {
-            let c = Cell {
+            let cell = Cell {
                 min: secs,
                 ..Cell::default()
             };
-            l.add(&key_of(r, runs, batches), LANE_GATE, "", c);
+            l.add(key, c, "", cell);
         }
     }
 }
