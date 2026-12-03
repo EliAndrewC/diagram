@@ -11,12 +11,12 @@ use super::{two_crates, world_with, World};
 use crate::checks::scratch;
 use crate::rustc::slot::mark::FILE;
 use crate::rustc::slot::room::{Room, EXTRA, NEED_GIB};
-use crate::rustc::slot::{around, free_now, spare, take, Slots};
+use crate::rustc::slot::{around, around_small, free_now, spare, take, Slots, SMALL};
 
-const GIB: u64 = 1 << 30;
+pub(super) const GIB: u64 = 1 << 30;
 
 /// A samples file under `dir` whose newest row reads `used` of a 10 GiB shared cap.
-fn samples(dir: &Path, used: u64) -> PathBuf {
+pub(super) fn samples(dir: &Path, used: u64) -> PathBuf {
     let path = dir.join("mem-samples.jsonl");
     let row = serde_json::json!({"shared": {"used": used, "max": 10 * GIB}});
     std::fs::write(&path, format!("{{\"shared\": {{}}}}\n{row}\n")).unwrap();
@@ -24,7 +24,7 @@ fn samples(dir: &Path, used: u64) -> PathBuf {
 }
 
 /// `count` quick slots under `dir` with one room slot read from `samples`.
-fn roomy(dir: &Path, count: usize, samples: PathBuf) -> Slots {
+pub(super) fn roomy(dir: &Path, count: usize, samples: PathBuf) -> Slots {
     Slots {
         room: Some(Room { extra: 1, samples }),
         ..quick(dir, count)
@@ -71,6 +71,11 @@ fn a_third_wide_slot_is_taken_only_while_the_shared_cap_has_a_wide_build_s_room(
     assert!(take(&tight, "five\n", &mut quiet).hold.is_none());
     assert!(free_now(&tight, "six\n").is_none());
     // just at the need, taken; a stale file, a row with no shared figure or no file at all is no room
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "the need is a few positive GiB in bytes, far inside u64"
+    )]
     let need = (NEED_GIB * f64::from(1u32 << 30)).ceil() as u64;
     let edge = at_once(roomy(&dir, 2, samples(&data, 10 * GIB - need)));
     assert!(take(&edge, "seven\n", &mut quiet).hold.is_some());
@@ -151,4 +156,50 @@ fn a_room_slot_s_hold_marks_itself_room() {
         .collect();
     let slots: Vec<&str> = marks.iter().map(|m| m["slot"].as_str().unwrap()).collect();
     assert_eq!(slots, ["wide", "room"]);
+}
+
+/// The marks' `slot` and `step` fields under `dir`, in order.
+pub(super) fn marked(dir: &Path) -> Vec<(String, String)> {
+    std::fs::read_to_string(dir.join(FILE))
+        .unwrap()
+        .lines()
+        .map(|l| serde_json::from_str::<Value>(l).unwrap())
+        .map(|m| {
+            (
+                m["slot"].as_str().unwrap().to_owned(),
+                m["step"].as_str().unwrap().to_owned(),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn the_lane_s_overflow_into_a_room_slot_marks_itself_room() {
+    // lane-147's review f203: the lane held and the one counted wide slot held, a build told alone overflows into the room slot -
+    // its start mark says `room`, not `overflow`, so the trial counts it
+    let dir = scratch("room-overflow");
+    let data = scratch("room-overflow-samples");
+    let (root, a, _) = two_crates();
+    let lane = Slots {
+        stem: "small",
+        knob: SMALL,
+        ..quick(&dir, 1)
+    };
+    let world = world_with(&root, "exit 0").map(|w| World {
+        slots: roomy(&dir, 1, samples(&data, GIB)),
+        small: lane,
+        ..w
+    });
+    let held_lane = take(&world.small, "lane\n", &mut quiet).hold;
+    let held_wide = take(&quick(&dir, 1), "one\n", &mut quiet).hold;
+    assert!(held_lane.is_some() && held_wide.is_some());
+    let args = ["test".to_owned(), "--no-run".to_owned()];
+    let hold = around_small(&world, &a, &args, &mut BTreeMap::new());
+    assert!(hold.as_ref().is_some_and(super::super::slot::Hold::room));
+    assert_eq!(marked(&dir), [("room".to_owned(), "build".to_owned())]);
+    // with the counted slot free the same overflow is an ordinary one, marked `overflow`
+    drop((hold, held_wide));
+    let plain = around_small(&world, &a, &args, &mut BTreeMap::new());
+    assert!(plain.as_ref().is_some_and(|h| !h.room()));
+    assert_eq!(marked(&dir)[1].0, "overflow");
 }

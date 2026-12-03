@@ -248,9 +248,20 @@ impl Hold {
         }
     }
 
-    /// Whether this is a room slot's hold (`room.rs`).
+    /// Whether this is a room slot's hold (`room.rs`); the checks read it through `mark_as`.
+    #[cfg(test)]
     pub(super) fn room(&self) -> bool {
         self.room
+    }
+
+    /// The start mark's `slot` for this hold: `room` for a room slot's, whichever path took it (the checks' wide take, the lane's
+    /// overflow, the pre-warm - lane-147's review f203), so the trial counts every room take; else `plain`, the taker's own name.
+    pub(super) fn mark_as<'a>(&self, plain: &'a str) -> &'a str {
+        if self.room {
+            "room"
+        } else {
+            plain
+        }
     }
 }
 
@@ -551,8 +562,7 @@ fn around_marked(
     })
     .0;
     if let Some(h) = &hold {
-        let slot = if h.room() { "room" } else { "wide" };
-        mark::held(world, &world.slots.dir, slot, step, crates);
+        mark::held(world, &world.slots.dir, h.mark_as("wide"), step, crates);
     }
     hold
 }
@@ -616,10 +626,11 @@ pub(super) fn around_small(
         (Some(_), true) => OVERFLOW,
         (Some(_), false) => 0,
     };
-    // its start mark (470 T49): the lane's directory and `small`, or the wide slot's and `overflow`
-    if hold.is_some() {
+    // its start mark (470 T49): the lane's directory and `small`, or the wide slot's and `overflow` - `room` where the slot it
+    // overflowed into is a room slot (472 T11)
+    if let Some(h) = &hold {
         let (dir, slot) = if overflowed {
-            (&world.slots.dir, "overflow")
+            (&world.slots.dir, h.mark_as("overflow"))
         } else {
             (&world.small.dir, "small")
         };
