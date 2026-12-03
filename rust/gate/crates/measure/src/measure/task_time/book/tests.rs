@@ -413,6 +413,22 @@ fn the_kinds_and_the_runs_are_named() {
             &["crate-checks"][..],
             ("tests", "make crate-checks"),
         ),
+        // 471 T19: the first tier in a compound run ranks as tests, ahead of docs and review, behind gate and land
+        (
+            "docs",
+            &["docs", "builder-checks"][..],
+            ("tests", "make builder-checks"),
+        ),
+        (
+            "review",
+            &["decide", "crate-checks"][..],
+            ("tests", "make crate-checks"),
+        ),
+        (
+            "gate",
+            &["done", "builder-checks"][..],
+            ("gate", "make done"),
+        ),
         (
             "other",
             &["source-pages"][..],

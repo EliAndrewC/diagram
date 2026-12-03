@@ -61,6 +61,9 @@ pub const CARRY: &str = "carry into the clone";
 /// The targets a main session runs before a push, not for a task: under the mark alone they are the batch's whose span holds them,
 /// else the session's own (451 T298: "the session's own make quick before a push is booked to a task").
 pub const SESSION_CHECKS: [&str; 2] = ["quick", "done"];
+/// The first tier's targets, which the guard's table leaves unbooked: a run's remainder (its lint and format; its builds and tests
+/// are its own Phase lines, split out before it) is booked tests, alone or beside a target ranked after tests (471 T19).
+pub const FIRST_TIER: [&str; 2] = ["crate-checks", "builder-checks"];
 
 /// The review kind an agent's whole span is booked to, `None` for a builder (451 T243 (f)).
 #[must_use]
@@ -140,15 +143,22 @@ pub fn run_cat(r: &Run, commands: &HashMap<String, String>) -> (String, String) 
     } else {
         (&r.makes[..], r.bucket)
     };
+    // the first tier ranks as tests in a compound run (471 T19: `make docs; make builder-checks` booked its remainder to docs,
+    // since the guard's table leaves the first tier `other`), behind a gate or a landing, ahead of review and docs
+    let rank = |b: &str| PRECEDENCE.iter().position(|p| *p == b);
+    let first_tier = makes.iter().find(|m| FIRST_TIER.contains(&m.as_str()));
+    let (bucket, first_tier) = match first_tier {
+        Some(t) if rank(bucket) > rank("tests") => ("tests", Some(t)),
+        _ => (bucket, None),
+    };
     // a landing is a landing whatever its command line ran first (451 T298: `make format && make land` was booked `make format`,
     // tests; `make task-start && make land` a spec-kit step, measured 2026-11-26)
     if makes.iter().any(|m| m == "land") {
         return ("landing".to_owned(), "make land".to_owned());
     }
     if bucket != "other" {
-        let t = makes
-            .iter()
-            .find(|m| bucket_of(m) == bucket)
+        let t = first_tier
+            .or_else(|| makes.iter().find(|m| bucket_of(m) == bucket))
             .map_or("", String::as_str);
         let cat = match bucket {
             _ if MAP_TARGETS.contains(&t) => MAPS,
@@ -161,8 +171,6 @@ pub fn run_cat(r: &Run, commands: &HashMap<String, String>) -> (String, String) 
     }
     if let Some(m) = makes.first() {
         let cat = match m.as_str() {
-            // the first tier's remainder (its lint and format; its builds and tests are its own Phase lines, split out before it)
-            "crate-checks" | "builder-checks" => "tests",
             "builder-tree" | "builder-tree-release" | "builder-trees" => POOL,
             "carry" => CARRY,
             _ => BOOKED_ELSEWHERE,

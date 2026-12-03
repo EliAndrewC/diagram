@@ -241,6 +241,10 @@ fn a_compound_command_is_named_by_every_target_it_runs() {
     std::fs::write(&log, out).unwrap();
     let v = seen(&d);
     assert_eq!(v.blocks[0].steps, ["aaaaaaaa now: make docs then make builder-checks, 2.0 min in; its last finished phase: rust test, ended 20:29:30"]);
+    // 471 T19: the open run's remainder stays tests, not docs
+    let row = |cat: &str| v.blocks[0].rows.iter().find(|r| r.0 == cat).map(|r| r.1);
+    assert_eq!(row("tests"), Some(60.0));
+    assert!(row("record builds and docs").is_none());
 }
 
 #[test]
