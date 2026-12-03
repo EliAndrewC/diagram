@@ -11,9 +11,16 @@
 //! THE RULE. A line's repair is its own task where that is an id `r<n>`, else the entry its dispatch's brief names (`Repair r<n>`,
 //! any case). Where the entry is filed and its feature has a spec directory here, the line belongs to that feature: its task stays
 //! where it is one of the entry's tasks, else becomes the entry's first, else - an entry naming no task, as the taking of main files
-//! (`land/take_main.rs`) - stays as written. An entry naming no feature (the taking of main's own) places nothing, its lines left and
-//! counted. A line already in its entry's feature's log stays (idempotent), and a line carrying its own `T=` of its log's feature is
-//! left to the rules after, as the pool's hold leaves it. It holds whenever the line was written: the writer files by no repair.
+//! (`land/take_main.rs`) - stays as written. A line already in its entry's feature's log stays (idempotent), and a line carrying its
+//! own `T=` of its log's feature is left to the rules after, as the pool's hold leaves it. It holds whenever the line was written: the
+//! writer files by no repair.
+//!
+//! THE TAKING OF MAIN'S OWNER (471 T25). The taking of main files its entry with no feature (`why` `main`), so 53 lines booked to
+//! r104, r106, r145 and r170 were left (DRY on the mirror's logs, 2026-12-03); they go to [`OWNER`], 464 T03, the task that built the
+//! staged setting's integrate repairs `why` `main` and their handout, as the tools refresh's lines go to 464 T62 (`by_tools.rs`). Any
+//! other entry naming no feature places nothing, its lines left and counted. A fix-up's brief names its repair too (`Fix-up r154 for
+//! lane-104`), read as `Repair r<n>` is. A line booked to a repair's id already in its entry's feature's log is home ([`home`]): kept
+//! as written and not counted left.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -24,8 +31,13 @@ use serde_json::{Map, Value};
 use super::{first, text_m, Facts};
 use crate::measure::task_time::held;
 
-/// One repair entry: its feature's spec directory name (empty where it names none) and its tasks as filed.
-pub(super) type Entry = (String, Vec<String>);
+/// One repair entry: its feature's spec directory name (empty where it names none), its tasks as filed and its `why`.
+pub(super) type Entry = (String, Vec<String>, String);
+
+/// The owner of the taking of main's repairs (471 T25): 464 T03, the staged setting's integrate repairs `why` `main`.
+pub(super) const OWNER: (&str, &str) = ("464", "T03");
+/// The `why` of the taking of main's entries (`land/take_main.rs`).
+const MAIN: &str = "main";
 
 /// The entries of the git common directory over `root` (its `.git` where none is found), by id; none where no file is.
 pub(super) fn entries(root: &Path) -> HashMap<String, Entry> {
@@ -47,7 +59,7 @@ pub(super) fn entries(root: &Path) -> HashMap<String, Entry> {
                         .collect()
                 })
                 .unwrap_or_default();
-            (field("repair"), (field("feature"), tasks))
+            (field("repair"), (field("feature"), tasks, field("why")))
         })
         .collect()
 }
@@ -57,9 +69,27 @@ pub(super) fn id_pattern() -> Regex {
     super::re(r"^r\d+$")
 }
 
-/// The pattern of a brief naming its repair (`Repair r56: ...`).
+/// The pattern of a brief naming its repair (`Repair r56: ...`, `Fix-up r154 for lane-104`).
 pub(super) fn brief_pattern() -> Regex {
-    super::re(r"(?i)\brepair (r\d+)\b")
+    super::re(r"(?i)\b(?:repair|fix-up) (r\d+)\b")
+}
+
+/// Entry `id`'s feature and tasks, the taking of main's its [`OWNER`] where this clone has it; None for no entry or no feature.
+fn owned(facts: &mut Facts, id: &str) -> Option<(String, Vec<String>)> {
+    let (to, tasks, why) = facts.repairs.get(id)?.clone();
+    if !to.is_empty() {
+        return Some((to, tasks));
+    }
+    let owner = facts.named(OWNER.0).filter(|_| why == MAIN)?;
+    facts
+        .has(&owner, OWNER.1)
+        .then(|| (owner, vec![OWNER.1.to_owned()]))
+}
+
+/// Is `task` a repair's id whose entry's feature (or owner) is `feature`: a line booked to it in that log is home.
+pub(super) fn home(facts: &mut Facts, feature: &str, task: &str) -> bool {
+    facts.repair_id.is_match(task).unwrap_or(false)
+        && owned(facts, task).is_some_and(|(to, _)| to == feature)
 }
 
 /// Where the lane's repair places line `e` of `feature`'s log: None to leave it to the rules after (no repair named, its entry not
@@ -76,8 +106,8 @@ pub(super) fn place(
         let brief = facts.brief(e);
         first(&facts.repair_named, &brief)?
     };
-    let (to, tasks) = facts.repairs.get(&id)?.clone();
-    if to.is_empty() || to == feature || !facts.specs.contains(&to) {
+    let (to, tasks) = owned(facts, &id)?;
+    if to == feature || !facts.specs.contains(&to) {
         return None;
     }
     let tasks: Vec<&str> = tasks.iter().map(|t| held::plain(t, &to)).collect();
