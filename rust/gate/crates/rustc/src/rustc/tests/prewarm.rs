@@ -599,7 +599,7 @@ fn the_pre_warm_keeps_the_keys_a_builders_first_test_build_and_lint_are_told_alo
     // the pre-warm asked the test build, then each pass of the lint in the words the lint asks
     let m = root.join("rust/a/Cargo.toml").display().to_string();
     let lint_of = |pass: &str| {
-        format!("clippy --quiet {pass} --message-format=json-render-diagnostics --manifest-path {m} -- -D warnings")
+        format!("clippy --quiet {pass} --message-format=json-render-diagnostics --manifest-path {m} -- -D warnings --no-deps")
     };
     assert_eq!(
         warmed,

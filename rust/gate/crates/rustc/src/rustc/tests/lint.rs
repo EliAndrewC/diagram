@@ -85,7 +85,7 @@ fn a_crate_that_names_itself_is_linted_a_third_time_with_no_dev_dependency_read(
             "clippy --quiet --lib --message-format=json-render-diagnostics"
         ]
     );
-    assert!(calls(&world)[4].ends_with("rust/a/Cargo.toml -- -D warnings"));
+    assert!(calls(&world)[4].ends_with("rust/a/Cargo.toml -- -D warnings --no-deps"));
     // a pass that fails is the answer, and no later pass runs
     let red = world_with(&root, "exit 1");
     assert_eq!(check(&red, "lint", &a, false).code, 1);
@@ -113,7 +113,7 @@ fn a_lint_told_alone_takes_the_lane_at_each_pass_while_both_wide_slots_are_held(
     assert_eq!(said.len(), 4);
     assert!(said
         .iter()
-        .all(|c| c.ends_with("rust/a/Cargo.toml -- -D warnings")));
+        .all(|c| c.ends_with("rust/a/Cargo.toml -- -D warnings --no-deps")));
     assert_eq!(phases(&root).pop().unwrap()["step"], "lint");
     // a pass's key is its own words': the test build's key in the same directory tells a lint nothing
     std::fs::remove_dir_all(&keys).unwrap();
@@ -294,4 +294,28 @@ fn a_red_lints_line_names_each_clippy_lint_that_fired_with_its_count() {
         phases(&root).pop().unwrap()["lints"],
         serde_json::Value::Null
     );
+}
+
+/// A fake clippy over crate `a` built on a red `b` (468 T109): asked for the dependencies' lints too (no `--no-deps` after `--`), it
+/// stops at `b`'s own denials as clippy 0.1.87 did (observed 2026-12-03 on a scratch workspace: `b` under `[lints.clippy] pedantic =
+/// deny` with a `doc_markdown`, `a` with a seeded `needless_return`), and `a`'s lint is never reached; with the crate alone, `a`'s own.
+const BEHIND_A_RED_ROOT: &str = r#"[ "$1" = clippy ] || exit 0
+case " $* " in
+  *" -- "*" --no-deps "*) printf '%s\n' 'error: unneeded `return` statement' '  = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_return' 'error: could not compile `a` (lib) due to 1 previous error' >&2 ;;
+  *) printf '%s\n' 'error: item in documentation is missing backticks' '  = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#doc_markdown' 'error: could not compile `b` (lib) due to 1 previous error' >&2 ;;
+esac
+exit 101"#;
+
+#[test]
+fn a_crate_s_lint_names_its_own_lints_while_a_crate_it_builds_on_is_red() {
+    // lane-124: ~40 crates 'could not compile' behind l7r_shared's own denials, and a seeded needless_return never showed
+    let (root, ..) = kept_crates();
+    let world = world_with(&root, BEHIND_A_RED_ROOT);
+    assert_eq!(lint(&world, &root, "one").0, 1);
+    let last = phases(&root).pop().unwrap();
+    assert_eq!(last["lints"], serde_json::json!({"needless_return": 1}));
+    // the dependency's lints are its own lint's to name, never its dependents'
+    assert!(clippy(&world)
+        .iter()
+        .all(|c| c.ends_with("rust/a/Cargo.toml -- -D warnings --no-deps")));
 }

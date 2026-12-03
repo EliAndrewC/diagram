@@ -13,7 +13,7 @@
 //!   (`kept/alone.rs`'s `keeping`), told as the checks tell it - the test build by the binary key's words (`binary_args`), so a
 //!   builder's first test build after a handout is told alone and never waits for a wide slot. Measured 2026-11-27 from the clone's
 //!   event log over the three hours after T347 landed: 28 of the 29 first test builds of a crate in a tree after a handout were
-//!   told wide. Then, after every test build, EACH PASS OF EACH CRATE'S LINT (`lint.rs`'s `passes` and `told`, `-D warnings`
+//!   told wide. Then, after every test build, EACH PASS OF EACH CRATE'S LINT (`lint.rs`'s `passes` and `told`, `-D warnings --no-deps`
 //!   handed on): clippy's check units are not the test build's, so without them a builder's first lint compiled 2.5 to 28.9 s in a
 //!   wide slot (451 T355's record). A red pass is its crate's last, as in the lint, and keeps no key. `L7R_PREWARM_LINT=0` warms
 //!   the test builds alone.
@@ -195,7 +195,10 @@ impl Job {
     fn words(self, manifest: &Path) -> (Vec<String>, &'static [&'static str]) {
         match self {
             Self::Test => (test_args("test", manifest, true), &[]),
-            Self::Lint(words) => (words.iter().map(|w| (*w).to_owned()).collect(), &lint::DENY),
+            Self::Lint(words) => (
+                words.iter().map(|w| (*w).to_owned()).collect(),
+                &lint::STRICT,
+            ),
         }
     }
 

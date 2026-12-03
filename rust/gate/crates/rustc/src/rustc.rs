@@ -1,6 +1,7 @@
 //! The Rust crates' checks (feature 444 T17, FR-011; feature 449 T067, from `rust_checks.py`; `dev/rust-tooling.md` "lint", "format",
-//! "function cap"). Lint is clippy with `-D warnings`, the crates' `[lints.clippy]` denying `all` and `pedantic`; format is rustfmt; test
-//! is `cargo test`; cover is 100% of a crate's lines by its own tests, `cargo llvm-cov`. No crate is no work.
+//! "function cap"). Lint is clippy with `-D warnings` over each crate alone (`--no-deps`, 468 T109), the crates' `[lints.clippy]`
+//! denying `all` and `pedantic`; format is rustfmt; test is `cargo test`;
+//! cover is 100% of a crate's lines by its own tests, `cargo llvm-cov`. No crate is no work.
 //!
 //! The build goes outside the tree, one directory a clone: cargo keys a path package's build by its name, so every clone sharing one
 //! directory shared one test binary, and `make rust-test` once passed a test written to fail (feature 444 T16, 2026-11-01).

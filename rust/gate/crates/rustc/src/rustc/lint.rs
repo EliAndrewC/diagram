@@ -12,7 +12,7 @@
 //! and a green test build, which kept ITS key, the lint compiled the dependency again (clippy's check units have their own
 //! fingerprints); and the `--lib` pass compiled the dependencies again straight after the `--all-targets` pass had (the crate's
 //! test-only feature off: other units). So a pass is told alone only by what that pass last built: its key is named by its words
-//! (`<crate>-lint--all-targets`, `...--all-features`, `...--lib`) and holds them with `-D warnings`, beside what every such key
+//! (`<crate>-lint--all-targets`, `...--all-features`, `...--lib`) and holds them with `-D warnings --no-deps`, beside what every such key
 //! holds - the dependencies' content ids (dev-dependencies too), the workspace's files (`clippy.toml` among them), the crate's
 //! manifest (its `[lints]`), the compiler - and the times. A pass told alone leaves its key as it is, red or green; a wide pass
 //! keeps its key where it passes, so a red wide pass and each pass after it are wide at the next lint too. A pool tree's pre-warm
@@ -48,8 +48,16 @@ use super::{names_itself, phase, Kept, Ran, Told, World};
 
 pub(super) mod fix;
 
-/// What every pass denies.
-pub(super) const DENY: [&str; 2] = ["-D", "warnings"];
+/// What every pass is told after `--`: warnings denied, and clippy's lints run over the crate alone (`--no-deps`, 468 T109).
+///
+/// WHY THE CRATE ALONE: clippy lints every workspace crate it compiles, so a dependency's own denials (its `[lints.clippy]`
+/// `pedantic = deny`, or `-D warnings`) stopped each crate built on it before that crate was linted - lane-124's gate named ~40 crates
+/// 'could not compile' behind `l7r_shared`'s, and a seeded `needless_return` in one of them never showed. Observed 2026-12-03 on a
+/// scratch workspace, clippy 0.1.87: a crate with a `needless_return` over a dependency with a `doc_markdown` named the dependency's
+/// lint and exit 101; with `--no-deps` its own `needless_return`. The dependency compiles unlinted, and its lints are its own lint's
+/// to name (each crate of a gate is linted in its turn). `--no-deps` after `--` is clippy's as before it (cargo-clippy passes both to
+/// the driver); clippy's `--fix` implies it, so the fix passes (`fix.rs`) needed nothing.
+pub(super) const STRICT: [&str; 3] = ["-D", "warnings", "--no-deps"];
 
 /// What clippy writes before a diagnostic's link to its lint's page, and what the link's lint follows.
 const LINK: (&str, &str) = ("= help: for further information visit ", "/index.html#");
@@ -107,7 +115,7 @@ pub(super) fn passes(manifest: &Path) -> Vec<&'static [&'static str]> {
 pub(super) fn words(manifest: &Path) -> String {
     passes(manifest)
         .iter()
-        .map(|p| format!("{} -- {}\n", p.join(" "), DENY.join(" ")))
+        .map(|p| format!("{} -- {}\n", p.join(" "), STRICT.join(" ")))
         .collect::<Vec<_>>()
         .concat()
 }
@@ -116,7 +124,7 @@ pub(super) fn words(manifest: &Path) -> String {
 /// this too (`prewarm.rs`, feature 451 T411), so the key its passing pass keeps is the one the builder's lint is told by.
 pub(super) fn told(world: &World, words: &[&str], manifest: &Path, kept: &Kept) -> Told {
     let name = format!("lint{}", words[2..].concat());
-    let keyed = [words, &["--"], &DENY].concat();
+    let keyed = [words, &["--"], &STRICT].concat();
     Told::of(world, &name, manifest, kept, &keyed)
 }
 
@@ -132,7 +140,7 @@ fn pass(
         .filter(|k| !k.git_dir.is_empty())
         .map_or_else(Told::wide, |k| told(world, words, manifest, k));
     let counted = [words, &[phase::JSON]].concat();
-    phase::counted(told.lane_with(world, &counted, manifest, &DENY))
+    phase::counted(told.lane_with(world, &counted, manifest, &STRICT))
 }
 
 /// The lint of `manifest`'s crate: a pass that fails is the answer, and no later pass runs. Its count is the passes' crates compiled
