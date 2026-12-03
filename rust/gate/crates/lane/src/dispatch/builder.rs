@@ -25,6 +25,7 @@
 //! THE PROMPT IS A LIST OF WHAT TO MEND ([`prompt`]'s `mend`): today the `owed` line alone; 468 T91 adds a tier review's minor
 //! findings as further items of that list.
 
+use std::fmt::Write as _;
 use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -40,6 +41,8 @@ use crate::moves;
 pub const FIELD: &str = "builder";
 /// The `owed` line's field, true where its builder is the runner's to start at the gate's end.
 pub const DEFERRED: &str = "deferred";
+/// The `owed` line's field naming the pool tree the runner's brief claimed where its builder then failed to start (f168).
+pub const CLAIMED: &str = "claimed";
 /// The environment variable naming the shell the brief's command runs under, `sh` where unset: a test's stand-in.
 pub const SHELL: &str = "L7R_LANE_SHELL";
 
@@ -79,7 +82,10 @@ pub fn command(program: &str, prompt: &str) -> Vec<String> {
 /// each item of `mend`, one a line.
 #[must_use]
 pub fn prompt(block: &str, (batch, repair): (&str, &str), mend: &[String]) -> String {
-    let items: String = mend.iter().map(|m| format!("- {m}\n")).collect();
+    let items = mend.iter().fold(String::new(), |mut acc, m| {
+        let _ = writeln!(acc, "- {m}");
+        acc
+    });
     format!(
         "{}\nTHE TASK: batch {batch}'s one fix-up, repair {repair}, started headless by the lane's runner (468 T87): no session reads your final message - your report file is the record, and an end with nothing handed in wakes the coordinator. Mend:\n{items}",
         block.trim_end()
@@ -112,24 +118,30 @@ pub fn brief(
 }
 
 /// THE DISPATCH, where the knob is `runner`: the brief `brief` run ([`brief`]) and the builder started in its tree on [`prompt`]
-/// over `mend`, for repair `repair` of batch `batch` in the clone of `common` (`env` names the programs, [`PROGRAM`] and [`SHELL`]);
-/// none where the knob is `session`, the brief refused or the start failed - the `owed` line is then written unmoved.
-#[must_use]
+/// over `mend`, for repair `repair` of batch `batch` in the clone of `common` (`env` names the programs, [`PROGRAM`] and [`SHELL`]).
+///
+/// # Errors
+///
+/// None where the knob is `session` or the brief refused; the tree the brief claimed where the start then failed (468 T87, f168) -
+/// the `owed` line is then written unmoved, naming it.
 pub fn send(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,
     (batch, repair): (&str, &str),
     brief_cmd: &str,
     mend: &[String],
-) -> Option<Built> {
+) -> Result<Built, Option<PathBuf>> {
     if !l7r_shared::tiers::runner_dispatches(common) {
-        return None;
+        return Err(None);
     }
-    let (block, tree) = brief(common, env, brief_cmd)?;
-    let program = env(PROGRAM).unwrap_or_else(|| "claude".to_owned());
-    let cmd = command(&program, &prompt(&block, (batch, repair), mend));
-    let sent = start_in(common, &tree, batch, &cmd)?;
-    Some(Built { sent, tree })
+    let (block, tree) = brief(common, env, brief_cmd).ok_or(None)?;
+    let program = env(PROGRAM);
+    let program = program.as_deref().unwrap_or("claude");
+    let cmd = command(program, &prompt(&block, (batch, repair), mend));
+    match start_in(common, &tree, batch, &cmd) {
+        Some(sent) => Ok(Built { sent, tree }),
+        None => Err(Some(tree)),
+    }
 }
 
 /// THE OWED LINE OF A FIX-UP, WRITTEN: `line` for repair `repair` of batch `batch`, its builder started by the runner where the knob
@@ -145,11 +157,19 @@ pub fn owe(
     brief_cmd: &str,
     line: &str,
 ) -> Result<Option<Built>, String> {
-    let built = send(common, env, (batch, repair), brief_cmd, &[line.to_owned()]);
+    let sent = send(common, env, (batch, repair), brief_cmd, &[line.to_owned()]);
     let mut fields = json!({"batch": batch, "line": line, "repair": repair});
-    if let (Some(b), Some(m)) = (&built, fields.as_object_mut()) {
-        m.extend(b.fields());
+    match (&sent, fields.as_object_mut()) {
+        (Ok(b), Some(m)) => m.extend(b.fields()),
+        // the start failed after the brief claimed its tree (f168): the session's line names the tree it is to brief into
+        (Err(Some(tree)), Some(m)) => {
+            let said = format!("{line} - the runner's brief claimed the pool tree {} but its builder did not start: that tree is held for this fix-up", tree.display());
+            m.insert("line".to_owned(), json!(said));
+            m.insert(CLAIMED.to_owned(), json!(tree.to_string_lossy()));
+        }
+        _ => {}
     }
+    let built = sent.ok();
     let now = l7r_gate_core::record::repo::utc_now();
     log::append(common, &now, "owed", &fields)?;
     if let Some(b) = &built {
@@ -160,10 +180,21 @@ pub fn owe(
 }
 
 /// Whether a wake of batch `batch`'s repair `repair` is the runner's to hold (the module's doc, BEFORE THE GATE ENDS): the knob is
-/// `runner` and no builder of that repair started yet - its line then written moved, [`DEFERRED`], so no session is woken.
+/// `runner` and the gate's end has not yet written that repair's line ([`ended_for`]) - its line then written moved, [`DEFERRED`],
+/// so no session is woken.
 #[must_use]
 pub fn deferred(common: &Path, (batch, repair): (&str, &str)) -> bool {
-    l7r_shared::tiers::runner_dispatches(common) && !started_for(&log::read(common), batch, repair)
+    l7r_shared::tiers::runner_dispatches(common) && !ended_for(&log::read(common), batch, repair)
+}
+
+/// Whether `lines` (the lane's log) hold an `owed` line of batch `batch`'s repair `repair` not [`DEFERRED`]: the gate's end has
+/// written it, whether its builder started or its brief or start failed (468 T87, f169: "no builder started yet" alone held a
+/// repair whose brief failed deferred for good, so a later red's wake was never read).
+#[must_use]
+pub fn ended_for(lines: &[Value], batch: &str, repair: &str) -> bool {
+    lines.iter().any(|l| {
+        l["event"] == "owed" && l["batch"] == batch && l["repair"] == repair && l[DEFERRED] != true
+    })
 }
 
 /// `fields` marked as the runner's to brief at the gate's end ([`DEFERRED`]).
@@ -172,14 +203,6 @@ pub fn defer(fields: &mut Value) {
         m.insert(MOVED.to_owned(), json!(true));
         m.insert(DEFERRED.to_owned(), json!(true));
     }
-}
-
-/// Whether `lines` (the lane's log) hold an `owed` line of batch `batch`'s repair `repair` whose builder the runner started.
-#[must_use]
-pub fn started_for(lines: &[Value], batch: &str, repair: &str) -> bool {
-    lines.iter().any(|l| {
-        l["event"] == "owed" && l["batch"] == batch && l["repair"] == repair && l[FIELD].is_string()
-    })
 }
 
 /// Whether batch `id`'s fix-up has nothing at its ref yet: its last `fixup` line's `ref` at that line's `base` (or missing).
@@ -197,10 +220,9 @@ fn nothing_arrived(common: &Path, lines: &[Value], id: &str) -> bool {
         .arg(common)
         .args(["rev-parse", "--verify", "-q", name])
         .output();
-    let tip = out.map_or_else(
-        |_| String::new(),
-        |o| String::from_utf8_lossy(&o.stdout).trim().to_owned(),
-    );
+    let tip = out
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
+        .unwrap_or_default();
     tip.is_empty() || asked["base"].as_str() == Some(tip.as_str())
 }
 
@@ -230,10 +252,11 @@ pub fn stranded(common: &Path, proc: &Path) -> Vec<Value> {
 #[must_use]
 pub fn wake(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
     let mut made = Vec::new();
-    for line in stranded(common, proc) {
-        let Some(mut m) = line.as_object().cloned() else {
-            continue;
-        };
+    // a stranded line is an `owed` event's, an object
+    let objects = stranded(common, proc)
+        .into_iter()
+        .filter_map(|l| l.as_object().cloned());
+    for mut m in objects {
         let out = m
             .get(LOG)
             .and_then(Value::as_str)
