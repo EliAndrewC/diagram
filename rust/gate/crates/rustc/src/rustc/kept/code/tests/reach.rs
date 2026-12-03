@@ -430,6 +430,11 @@ fn a_compiled_in_path_is_read_as_the_pattern_read_it() {
             "include_str!(\"one\")include_str!(\"two\")",
             vec!["r/s/one", "r/s/two"],
         ),
+        // a macro named inside a literal or a comment compiles nothing in (474 T18)
+        (
+            "[\"include_str!(\", \"include_bytes!(\"] r#\"include!(\"x\")\"# // include!(\"c\")\n/* include!(\"b\") */ '\"' include!(\"w\")",
+            vec!["r/s/w"],
+        ),
     ] {
         assert_eq!(included(at, text), paths, "{text}");
     }

@@ -118,21 +118,41 @@ impl View {
 /// The paths a Rust file at `path` (from the root) compiles in - each string a compiling-in macro opens with, on one line - resolved
 /// from its directory. A path is on one line: a string that only names the macro (`core`'s reader of these lines) once ran to the
 /// next quote, lines and all, and the kept views, a line a file, gave that "path" back cut short, so a key moved after each rebuild
-/// (feature 451 T347). Read by hand, not by a pattern, so the views reach no regex crate (451 T434).
+/// (feature 451 T347). Only code is read (474 T18): a macro named inside a string, char literal or comment compiles nothing in, so
+/// each is stepped over as `code_text` reads it - `core`'s list of the macros as strings had given its file a compiled-in `, `. Read
+/// by hand, not by a pattern, so the views reach no regex crate (451 T434).
 fn included(path: &str, text: &str) -> Vec<String> {
     let chars: Vec<char> = text.chars().collect();
     let dir: Vec<&str> = path.split('/').collect();
     let mut found = Vec::new();
     let mut i = 0;
     while i < chars.len() {
+        let next = chars.get(i + 1).copied();
         if let Some((name, end)) = include_at(&chars, i) {
             found.push(joined(&dir[..dir.len() - 1], &name));
             i = end;
+        } else if chars[i] == '/' && next == Some('/') {
+            i = chars[i..]
+                .iter()
+                .position(|&x| x == '\n')
+                .map_or(chars.len(), |p| i + p);
+        } else if chars[i] == '/' && next == Some('*') {
+            i = block(
+                &chars,
+                i,
+                &mut String::new(),
+                &mut String::new(),
+                &mut false,
+            );
+        } else if chars[i] == '"' || raw_start(&chars, i) {
+            i = literal_end(&chars, i);
+        } else if chars[i] == '\'' {
+            i = char_end(&chars, i);
         } else {
             i += 1;
         }
     }
-    found
+    return found;
 }
 
 /// `rel` resolved from the directory whose parts are `dir`: `..` steps up, `.` stays.
