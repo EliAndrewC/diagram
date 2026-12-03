@@ -40,6 +40,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T135 [bugfix] make pool-hold's usage line says TASKS="<feature> T<n> ...", read as one feature and its tasks, but each task needs its own feature (TASKS="463 T032 463 T033"); '463:T032' is refused, and '463 T032 T033' presumably too - accept a feature followed by several T<n>, or say the pairs form in the refusal (2026-12-03, two refused tries)
       research: rendering
+- [ ] T136 [bugfix] the lane forms a batch from develop while develop lacks main's last landing that staging has already taken (take-main), so the batch cannot merge and is filed as an integrate repair that the correctness tier then settles by itself: 3 times on 2026-12-03 (lane-138 r189 13:14Z, lane-140 r192 14:03Z, lane-141 r193 14:08Z; each main's own tick of 468 tasks.md/plan.md against develop's newer edits), each a dead batch and a lane-wait wake to the session. Wait for develop to hold staging's taken main before forming (or skip forming while a take-main is in the tier), and file no repair - nor wake the session - for a conflict a take-main in flight settles
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
