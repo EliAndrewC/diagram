@@ -38,7 +38,7 @@ ps -o sid= -p $$ | tr -d ' ' > "$CALLS.sid"
 # 'slow: the call returns at its limit ... got [waited 2.88696]' on a 0.3 s limit against a 3 s sleep, load 17, 2026-11-28)
 hold() { local n=0; [ -n "${HOLD:-}" ] || { sleep "$1"; return; }; until [ -e "$HOLD" ] || [ "$n" -ge 1200 ]; do sleep 0.05; n=$((n+1)); done; }
 [ "$BUILD" = broken ] && { echo "error[E0308]: mismatched types" >&2; exit 101; }
-[ "$BUILD" = slowbroken ] && { sleep "${SLOW_SECS:-1}"; echo "error[E0308]: mismatched types" >&2; exit 101; }
+[ "$BUILD" = slowbroken ] && { hold "${SLOW_SECS:-1}"; echo "error[E0308]: mismatched types" >&2; exit 101; }
 # slowok: a build that outlasts a short limit, its last line written as it ends
 [ "$BUILD" = slowok ] && { hold "${SLOW_SECS:-1}"; echo "Finished late" >&2; }
 # BUILD=link*: rust-lld's undefined hidden symbol while the stale rlib is there (linkalways: whatever is there); linkslow's rebuild sleeps
@@ -47,8 +47,10 @@ case $BUILD in link*)
     printf 'error: linking with `cc` failed: exit status: 1\n  = note: rust-lld: error: undefined hidden symbol: anon.0b.1.llvm.17\n' >&2; exit 101
   fi
   [ "$BUILD" = linkslow ] && hold 3
-  # linkloop: the rebuild writes the bad rlib again and is cut at the limit - a heal that never takes
-  [ "$BUILD" = linkloop ] && { : > "$CARGO_TARGET_DIR/tool/deps/libl7r_guard-0bad.rlib"; sleep 3; } ;;
+  # linkloop: the rebuild writes the bad rlib again and is cut at the limit - a heal that never takes. The cut is its exit 124,
+  # `timeout`'s own status for one, never a ceiling a loaded machine outruns (474 T49: a 1 s ceiling cut the FIRST build there, so the
+  # heal began a call late, 'wanted [3], got [4]' 4 of 24 under bursty load)
+  [ "$BUILD" = linkloop ] && { : > "$CARGO_TARGET_DIR/tool/deps/libl7r_guard-0bad.rlib"; exit 124; } ;;
 esac
 [ "$2 $3" = "--profile tool" ] || { echo "fake cargo: built $2 $3, not --profile tool (T95)" >&2; exit 101; }
 mkdir -p "$CARGO_TARGET_DIR/tool"
@@ -72,6 +74,16 @@ touch_sources() { sleep 0.01; touch "$T/rust/guard/src/main.rs"; }
 building() { ! flock -n "$1/guard.lock" true 2>/dev/null; }
 H="$W/hold"
 await_calls() { local n=0; until [ "$(calls)" -ge "$1" ] 2>/dev/null || [ "$n" -ge 600 ]; do sleep 0.05; n=$((n+1)); done; }
+# hold_lock <lock file>: a process of its own holds that lock, as another call's build would, until let_go - or 20 s at most, under the
+# 30 s and 45 s a call would wait, so a call that WAITED on it ends only after it is let go. "No wait" is then read from the lock still
+# held when the call returned, never from a clock (474 T49; 469 T14 and 474 T48's pattern): the calibrated bound, 3x the slowest of three
+# unlocked calls, went red under bursty load 2 of 24 ('locked: no wait') - a burst that lands on the case and not on the calibration
+hold_lock() {
+  local n=0; rm -f "$W/letgo" "$W/held"
+  ( exec 8> "$1"; flock 8; : > "$W/held"; n=0; until [ -e "$W/letgo" ] || [ "$n" -ge 400 ]; do sleep 0.05; n=$((n+1)); done ) & holder=$!
+  until [ -e "$W/held" ] || [ "$n" -ge 600 ]; do sleep 0.05; n=$((n+1)); done
+}
+let_go() { touch "$W/letgo"; wait "$holder"; rm -f "$W/letgo" "$W/held"; }
 
 # 0. none built yet and the build is slow or already running elsewhere: through at once, said and logged, nothing stamped failed -
 # and the slow build is NOT CUT (451 T452): left running detached, it finishes, and the next call runs what it built
@@ -90,25 +102,16 @@ grep -q "Finished late" "$W/target/build.log" && ok || bad "slow: the detached b
 grep -q "the build took [0-9.]* s, past the hook's 0.3 s limit; it finished detached (feature 451 T452)" "$W/target/build.log" && ok || bad "slow: the overrun recorded [$(cat "$W/target/build.log")]"
 sid=$(cat "$CALLS.sid" 2>/dev/null); [ -n "$sid" ] && [ "$sid" != "$(ps -o sid= -p $$ | tr -d ' ')" ] && ok || bad "slow: the build ran in a session of its own, not the hook's [$sid]"
 rm -rf "$W/target"; mkdir -p "$W/target"; : > "$CALLS"; echo "the running build's log" > "$W/target/build.log"
-# THE BOUND IS CALIBRATED (451 T172): the locked call's own work - its notice and the real gate's guard-log entry - timed on the same
-# path with no lock to meet (a failed build stamped, so nothing is built and the lock is never asked), the slowest of three, the bound
-# three times that and never under the 1 s it was. The hard-coded 1 s failed at load average about 22 (2026-11-23) where nothing waited
-# (l7r/diagram/CLAUDE.md: a time bound in a test is scaled by a calibration loop, as 449 T391's diff-run timeout).
-touch "$W/target/guard.failed"; slowest=0
-for _ in 1 2 3; do
-  c0=${EPOCHREALTIME/,/.}; run ok v0 > /dev/null 2>&1
-  slowest=$(awk -v a="$c0" -v b="${EPOCHREALTIME/,/.}" -v s="$slowest" 'BEGIN { d = b - a; print (d > s) ? d : s }')
-done
-rm -f "$W/target/guard.failed" "$W"/log/*.json
-bound=$(awk -v s="$slowest" 'BEGIN { b = 3 * s; print (b > 1) ? b : 1 }')
-exec 8> "$W/target/guard.lock"; flock 8  # this shell holds the build lock, as a call mid-build would
-t0=${EPOCHREALTIME/,/.}; out=$(run ok v0 2>/dev/null)
-gone=$(awk -v a="$t0" -v b="${EPOCHREALTIME/,/.}" -v n="$bound" 'BEGIN { print (b - a < n) ? "fast" : "waited" }')
-check "locked: no wait on another call's build (bound $bound s)" "$gone" fast
+# THE CALL'S OWN WORK UNDER ANOTHER'S LOCK - its notice and the real gate's guard-log entry - and no wait for the lock (hold_lock above)
+hold_lock "$W/target/guard.lock"
+out=$(run ok v0 2>/dev/null)
+building "$W/target" && gone=fast || gone=waited
+let_go
+check "locked: no wait on another call's build (it returned while the lock was held)" "$gone" fast
 check "locked: no build" "$(calls)" 0
 case "$out" in *"went through unguarded"*) ok ;; *) bad "locked: notice [$out]" ;; esac
 check "locked: the running build's log left alone" "$(cat "$W/target/build.log")" "the running build's log"
-exec 8>&-; : > "$CALLS"; rm -f "$W"/log/*.json
+: > "$CALLS"; rm -f "$W"/log/*.json
 
 # 1. none ever built: the build fails, the call goes through with its notice and a guard-log line
 out=$(run broken v0 2>/dev/null); rc=$?
@@ -230,11 +233,11 @@ check "cold, the bound passed: exit 1, within the bound" "$rc:$gone" "1:bounded"
 [ ! -e "$CT/guard.failed" ] && ok || bad "cold, the bound passed: not stamped failed"
 touch "$H"; settle; rm -f "$H"
 cold ok > /dev/null 2>&1; touch_sources
-exec 8> "$CT/guard.lock"; flock 8; t0=${EPOCHREALTIME/,/.}
+hold_lock "$CT/guard.lock"
 out=$(L7R_GUARD_COLD_SECS=30 cold ok 2>/dev/null)
-gone=$(awk -v a="$t0" -v b="${EPOCHREALTIME/,/.}" -v n="$bound" 'BEGIN { print (b - a < n) ? "fast" : "waited" }')
-check "a good binary, stale, another build running: no wait, the good one runs" "$out:$gone" "vc --scratch-sweep floor:fast"
-exec 8>&-
+building "$CT" && gone=fast || gone=waited
+let_go
+check "a good binary, stale, another build running: no wait (returned while the lock was held), the good one runs" "$out:$gone" "vc --scratch-sweep floor:fast"
 grep -Eq '^DISK_FLOOR = .*L7R_GUARD_COLD_SECS=' "$ROOT/Makefile" && ok || bad "the Makefile's DISK_FLOOR passes L7R_GUARD_COLD_SECS to the floor's call"
 
 # 6f. A LINK FAILURE (451 T449): rust-lld's undefined hidden symbol from a crate whose rlib is bad and whose fingerprint is fresh failed every
@@ -278,16 +281,19 @@ settle
 # ...ONCE A SOURCE CHANGE, not once a call: a heal whose rebuild is cut and leaves the link broken is not tried again until the sources
 # move - the second call's failed link is stamped, the third builds nothing (without the mark: two builds a call, the limit each time)
 rm -f "$W/target/guard.failed"; seed_bad; touch_sources; : > "$CALLS"
-# (the rebuild cut at the detached build's ceiling, L7R_GUARD_DETACHED_SECS, the one cut left: 451 T452)
-for _ in 1 2 3; do L7R_GUARD_BUILD_SECS=1 L7R_GUARD_DETACHED_SECS=1 run linkloop v15 >/dev/null 2>&1; settle; done
+# (the rebuild cut as at the detached build's ceiling, L7R_GUARD_DETACHED_SECS, the one cut left (451 T452): the fake's exit 124)
+for _ in 1 2 3; do L7R_GUARD_BUILD_SECS=1 run linkloop v15 >/dev/null 2>&1; settle; done
 check "link failure, heal that never takes: three builds over three calls" "$(calls)" 3
 [ -e "$W/target/guard.failed" ] && ok || bad "link failure, heal that never takes: stamped failed"
 grep -q "its heal was tried since the sources last changed: stamped failed" "$W/target/build.log" && ok || bad "link failure, heal that never takes: said [$(cat "$W/target/build.log")]"
-# ...cargo's lock of tool/ held (a gate build in the profile) to the limit: nothing dropped, the call inside its bound, not stamped
+# ...cargo's lock of tool/ held (a gate build in the profile) to the limit: nothing dropped, the call inside its own limit, not stamped.
+# "Inside its limit" is the heal still waiting (the build holding guard.lock) when the call returned, not a clock: the 2.5 s bound on a
+# 1 s limit went red under bursty load 1 of 24 in each copy ('got [waited 2.72]', 474 T49). The heal's ceiling (4 s) is the margin a
+# loaded call's return has over its 0.3 s limit, and the first build's link failure over its start
 rm -f "$W/target/guard.failed" "$W/target/guard.healed"; seed_bad; touch_sources
-exec 7> "$TD/.cargo-lock"; flock 7; t0=${EPOCHREALTIME/,/.}
-L7R_GUARD_BUILD_SECS=1 L7R_GUARD_DETACHED_SECS=1 run linkonce v16 >/dev/null 2>&1
-took=$(awk -v a="$t0" -v b="${EPOCHREALTIME/,/.}" 'BEGIN { print (b - a < 2.5) ? "bounded" : "waited " b - a }')
+exec 7> "$TD/.cargo-lock"; flock 7
+L7R_GUARD_BUILD_SECS=0.3 L7R_GUARD_DETACHED_SECS=4 run linkonce v16 >/dev/null 2>&1
+building "$W/target" && took=bounded || took="waited for the heal"
 settle; exec 7>&-
 check "link failure, cargo's lock held: inside the limit" "$took" bounded
 [ -e "$TD/deps/libl7r_guard-0bad.rlib" ] && ok || bad "link failure, cargo's lock held: nothing dropped"
@@ -296,10 +302,10 @@ grep -q "cargo's lock of tool/ stayed held to the limit: dropped nothing" "$W/ta
 # ...held past the call's limit but let go before the detached build's ceiling (451 T452): the heal waits it out and links - the lock
 # the test holds on fd 7, which the detached build inherits, is closed there, or it would wait on itself to the ceiling
 rm -f "$W/target/guard.healed"; seed_bad; touch_sources
-exec 7> "$TD/.cargo-lock"; flock 7; t0=${EPOCHREALTIME/,/.}
+exec 7> "$TD/.cargo-lock"; flock 7
 L7R_GUARD_BUILD_SECS=0.5 run linkonce v16b >/dev/null 2>&1
-took=$(awk -v a="$t0" -v b="${EPOCHREALTIME/,/.}" 'BEGIN { print (b - a < 2.5) ? "bounded" : "waited " b - a }')
-sleep 0.3; exec 7>&-; settle
+building "$W/target" && took=bounded || took="waited for the heal"
+exec 7>&-; settle
 check "link failure, cargo's lock let go after the call: the call inside its limit" "$took" bounded
 check "link failure, cargo's lock let go after the call: healed detached, the next call runs it" "$(run broken v16c 2>/dev/null)" "v16b PreToolUse"
 [ ! -e "$TD/deps/libl7r_guard-0bad.rlib" ] && ok || bad "link failure, cargo's lock let go after the call: the bad rlib dropped"
@@ -316,22 +322,26 @@ check "print-fresh: a lock held past the limit said" "$err" "another call's buil
 # breaking the next link 16 of 31 times (dev/measurements/2026-11-26/prewarm-link/). A call whose build outlasts its limit runs the last
 # good binary at the limit, as before; the build finishes detached under guard.lock, and the next call runs what it built
 touch_sources; check "past the limit: a good binary first" "$(run ok v19)" "v19 PreToolUse"
-touch_sources; : > "$CALLS"; t0=${EPOCHREALTIME/,/.}
-out=$(SLOW_SECS=3 L7R_GUARD_BUILD_SECS=0.3 run slowok v20 2>/dev/null)
-gone=$(awk -v a="$t0" -v b="${EPOCHREALTIME/,/.}" -v n="$bound" 'BEGIN { print (b - a < 0.3 + n) ? "bounded" : "waited " b - a }')
-check "past the limit: the call returns at its limit (bound 0.3 + $bound s)" "$gone" bounded
+# (the build held to an event, HOLD=$H, and each call's return read from the lock it still holds - no clock, 474 T49)
+touch_sources; : > "$CALLS"
+out=$(HOLD=$H L7R_GUARD_BUILD_SECS=0.3 run slowok v20 2>/dev/null)
+building "$W/target" && gone=bounded || gone="waited for its build"
+check "past the limit: the call returns at its limit, its build still running" "$gone" bounded
 check "past the limit: the last good runs" "$out" "v19 PreToolUse"
 await_calls 1
-t0=${EPOCHREALTIME/,/.}; out=$(run ok v21 2>/dev/null)
-gone=$(awk -v a="$t0" -v b="${EPOCHREALTIME/,/.}" -v n="$bound" 'BEGIN { print (b - a < n) ? "fast" : "waited " b - a }')
+# (its limit past the held build's 60 s: a call that waited on the lock would see the build end)
+out=$(L7R_GUARD_BUILD_SECS=90 run ok v21 2>/dev/null)
+building "$W/target" && gone=fast || gone=waited
 check "past the limit, a second call mid-build: no wait, no second build, the last good runs" "$out:$gone:$(calls)" "v19 PreToolUse:fast:1"
-settle
+touch "$H"; settle; rm -f "$H"
 check "past the limit: not cut - the next call runs what it built" "$(run ok v22)" "v20 PreToolUse"
 check "past the limit: one build in all" "$(calls)" 1
-# ...A SOURCE EDITED WHILE IT RAN is newer than what it built: the result is stamped at the build's start, so the next call builds again
-touch_sources; SLOW_SECS=1 L7R_GUARD_BUILD_SECS=0.2 run slowok v23 > /dev/null 2>&1; touch_sources; settle
+# ...A SOURCE EDITED WHILE IT RAN is newer than what it built: the result is stamped at the build's start, so the next call builds again.
+# The edit lands once the fake cargo has run (its call counted, so the start stamped) and before the held build ends - events, not the
+# 1 s sleep against a 0.2 s limit that let a loaded build start after the edit, 1 of 24 each under bursty load (474 T49)
+touch_sources; HOLD=$H L7R_GUARD_BUILD_SECS=0.2 run slowok v23 > /dev/null 2>&1; await_calls 2; touch_sources; touch "$H"; settle; rm -f "$H"
 check "edited mid-build: the next call builds again" "$(run ok v24):$(calls)" "v24 PreToolUse:3"
-touch_sources; SLOW_SECS=1 L7R_GUARD_BUILD_SECS=0.2 run slowbroken v25 > /dev/null 2>&1; touch_sources; settle
+touch_sources; HOLD=$H L7R_GUARD_BUILD_SECS=0.2 run slowbroken v25 > /dev/null 2>&1; await_calls 4; touch_sources; touch "$H"; settle; rm -f "$H"
 check "edited mid-build, the build failed: the next call builds again" "$(run ok v26):$(calls)" "v26 PreToolUse:5"
 # ...the ceiling is never under the call's own limit: a caller that waits longer (`make builder-tree`'s 1800 s) is not cut at it
 touch_sources
