@@ -174,6 +174,18 @@ pub fn counts<'a>(rans: impl IntoIterator<Item = &'a Ran>) -> Counts {
     c
 }
 
+/// Every slot wait's span in `aside`, wherever it is booked: the footnote's total (472 T35); a line whose span is unreadable is
+/// left out.
+fn slot_waits(aside: &[Event]) -> impl Iterator<Item = (f64, f64)> + '_ {
+    aside
+        .iter()
+        .filter(|p| is(p, "ev", "Phase") && is(p, "step", "slot-wait"))
+        .filter_map(|p| {
+            let at = |k: &str| get(p, k).as_str().and_then(|t| ts(t).ok());
+            Some((at("t0")?, at("t1")?))
+        })
+}
+
 /// Each phase of `aside` with a [`category`] or a [`kind`] tied to its run (the module's doc of `columns.rs`), the loose counted; a
 /// page session's booked by its task, a pre-warm's counted by its own.
 ///
@@ -201,16 +213,7 @@ pub(super) fn tie(
     for (i, r) in out.runs.iter().enumerate() {
         by_sid.entry(r.sid.as_str()).or_default().push(i);
     }
-    // every slot wait, wherever it is booked: the footnote's total (472 T35)
-    for p in aside
-        .iter()
-        .filter(|p| is(p, "ev", "Phase") && is(p, "step", "slot-wait"))
-    {
-        let at = |k: &str| get(p, k).as_str().and_then(|t| ts(t).ok());
-        if let (Some(a), Some(b)) = (at("t0"), at("t1")) {
-            out.waits.push((a, b));
-        }
-    }
+    out.waits.extend(slot_waits(aside));
     // the correctness tier's lines are its runner's, no session's run (`task_time::book::tier::check_tier` books them, 464 T04); the
     // lane's runs' lines, tagged `lane_run`, the lane runner's (`task_time::book::lane::book`, 461 T100)
     for p in aside.iter().filter(|p| {
