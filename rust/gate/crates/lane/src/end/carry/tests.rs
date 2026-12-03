@@ -80,3 +80,29 @@ fn the_fix_up_is_carried_in_the_coordinator_s_tree_in_either_layout() {
     builder_pool::write(&common, &[entry]).unwrap();
     assert_eq!(super::tree_of(&common), coordinator);
 }
+
+/// 468 T111: the fix-up's delta held on a rev but for the named files is read so, those files named; one the rev lacks elsewhere, or
+/// holds whole, is not.
+#[test]
+fn a_fix_up_held_but_for_the_ejected_files_names_only_those() {
+    use std::collections::BTreeSet;
+    let (dir, fix) = world("lane-end-carry-outside");
+    let p: &Path = dir.path();
+    let files = |f: &[&str]| {
+        f.iter()
+            .map(|x| (*x).to_owned())
+            .collect::<BTreeSet<String>>()
+    };
+    // staging lacks rust/fix.rs: held but for it, not held but for another file
+    let got = super::held_outside(p, STAGING, &fix.commit, &files(&["rust/fix.rs"]));
+    assert_eq!(got, Some(vec!["rust/fix.rs".to_owned()]));
+    assert_eq!(
+        super::held_outside(p, STAGING, &fix.commit, &files(&["rust/a.rs"])),
+        None
+    );
+    // the fix-up's own commit holds it whole: nothing differs, so nothing is named
+    assert_eq!(
+        super::held_outside(p, &fix.commit, &fix.commit, &files(&["rust/fix.rs"])),
+        None
+    );
+}

@@ -27,6 +27,7 @@
 //! other route) - holding waits on a fix-up whose changes main already took by a route that will never bring it, where the carry
 //! is the road `make lane-end` already runs.
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use l7r_gate_land::land::branches::{self, Swap, STAGING};
@@ -68,6 +69,51 @@ fn held(clone: &Path, rev: &str, commit: &str) -> bool {
     rc == Some(0) && out.lines().next().map(str::trim) == Some(tree.trim())
 }
 
+/// The files the batch's ejected changes (its `eject` lines, each a commit) touch.
+fn ejected_files(clone: &Path, lines: &[serde_json::Value]) -> BTreeSet<String> {
+    lines
+        .iter()
+        .filter(|x| x["event"] == "eject")
+        .filter_map(|x| x["change"].as_str())
+        .flat_map(|c| {
+            let args = [
+                "diff-tree",
+                "--no-commit-id",
+                "--name-only",
+                "-r",
+                "--root",
+                c,
+            ];
+            git(clone, &args)
+                .1
+                .lines()
+                .map(str::to_owned)
+                .collect::<Vec<_>>()
+        })
+        .collect()
+}
+
+/// Whether `rev` holds the fix-up `commit`'s delta outside `files` (468 T111): merged onto `rev` against the commit's parent, a
+/// conflict or not, the result differs from `rev` only in some of `files` - those paths, or None where it differs elsewhere or
+/// nowhere (where [`held`] reads it held whole).
+fn held_outside(
+    clone: &Path,
+    rev: &str,
+    commit: &str,
+    files: &BTreeSet<String>,
+) -> Option<Vec<String>> {
+    let base = format!("--merge-base={commit}^");
+    let (rc, out) = git(clone, &["merge-tree", "--write-tree", &base, rev, commit]);
+    let tree = out
+        .lines()
+        .next()
+        .map(str::trim)
+        .filter(|_| matches!(rc, Some(0 | 1)))?;
+    let (rc, diff) = git(clone, &["diff-tree", "-r", "--name-only", rev, tree]);
+    let paths: Vec<String> = diff.lines().map(str::to_owned).collect();
+    (rc == Some(0) && !paths.is_empty() && paths.iter().all(|p| files.contains(p))).then_some(paths)
+}
+
 /// THE RUNNER'S END OF BATCH `id` (the module's doc, 464 T175), its `lines` read before its ref is deleted: where `origin/main`
 /// lacks its fix-up's delta, the fix-up carried or kept as [`carried`] does - the words of the `owed` line to write, "" where no
 /// fix-up arrived or main holds it. A batch that landed nothing (every change ejected, a hold, a stop, an ejection whose revert on
@@ -98,6 +144,24 @@ pub(crate) fn at_end(common: &Path, lines: &[serde_json::Value], id: &str) -> St
         };
         let words = keep(&clone, &fix, id, why);
         return format!("lane: batch {id} ended{words}");
+    }
+    // HELD BUT FOR THE EJECTED CHANGES' FILES (468 T111, lane-124's r175): a fix-up re-picked onto a candidate rebuilt without an
+    // ejected change (468 T110) lands all but its mend of that change's files, so main lacks only that part - a carry would stop
+    // in conflict on those files as the merge onto main does, so none is owed: kept, for the ejected change's repair to read
+    if let Some(mend) = held_outside(
+        &clone,
+        "origin/main",
+        &fix.commit,
+        &ejected_files(&clone, lines),
+    ) {
+        let kept = format!("{KEPT}{id}");
+        let _ = git(&clone, &["update-ref", &kept, &fix.commit]);
+        return format!(
+            "lane: batch {id} ended; its fix-up {} ({}) is on origin/main but for the ejected change's files - the commit kept at {kept} holds only the ejected change's mend ({}), no carry owed, kept for the ejected change's repair to read",
+            fix.repair,
+            short(&fix.commit),
+            mend.join(", ")
+        );
     }
     let how = "by the lane's runner with its fix-up not on origin/main (its changes there by another route, 464 T175)";
     let words = carry(common, &clone, &fix, id, how);

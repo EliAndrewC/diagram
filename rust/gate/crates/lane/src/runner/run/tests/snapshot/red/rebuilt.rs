@@ -56,8 +56,14 @@ fn lane_124_a_fix_up_mending_the_ejected_change_s_lines_is_rebuilt_and_the_rest_
     );
     // the fix-up's own commit is kept whole (its mend of T01 is the repair's to read): main lacks only that part of it
     assert!(
-        said.contains("is kept at refs/l7r/fixup-ended/lane-1"),
+        said.contains("kept at refs/l7r/fixup-ended/lane-1"),
         "{said}"
     );
     assert_eq!(tip(&w, "refs/l7r/fixup-ended/lane-1"), fix);
+    // ... and main holds the rest of it, so no hand carry is owed - one would conflict on T01's own file (468 T111)
+    assert!(!said.contains("carry it onto staging by hand"), "{said}");
+    assert!(
+        said.contains("holds only the ejected change's mend (x.txt)"),
+        "{said}"
+    );
 }
