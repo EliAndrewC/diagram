@@ -6,6 +6,7 @@ use std::path::Path;
 
 pub mod audit;
 pub mod census;
+pub mod cover_builds;
 pub mod event_log;
 pub mod events;
 pub mod feature_report;
@@ -103,6 +104,8 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("holders") => holders::cli(rest, tool_yield::now()),
         // each builder tree's busy and idle minutes, the idle classed by what the session was doing (472 T16, 472 T04's tree-idle.py)
         Some("tree-idle") => tree_idle::cli(rest),
+        // the workspace coverage builds of a window, with its peak memory and kills (470 T73, 470 T51's script)
+        Some("cover-builds") => cover_builds::cli(rest, tool_yield::now()),
         // the past features' measurement scripts that still run (feature 449 T139, `ask:449-phase3-remainder` Q4), from the tree's
         // top and the working directory, as each script read one or the other
         Some("spec") => spec::cli(rest, root, &std::env::current_dir().unwrap_or_default()),
@@ -115,7 +118,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         ),
         _ => reply(
             String::new(),
-            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | compare | tier-counts | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | reads | pool-count | holders | tree-idle | audit | spec\n"
+            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | compare | tier-counts | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | reads | pool-count | holders | tree-idle | cover-builds | audit | spec\n"
                 .to_owned(),
             2,
         ),
@@ -175,5 +178,6 @@ mod tests {
         assert_eq!(ask(&["census"]), 2);
         assert_eq!(ask(&["reads"]), 2);
         assert_eq!(ask(&["pool-count"]), 2);
+        assert_eq!(ask(&["cover-builds"]), 2);
     }
 }
