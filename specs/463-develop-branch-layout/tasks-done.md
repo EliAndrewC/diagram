@@ -379,3 +379,6 @@
 - [x] T143 [bugfix] The land gate's scratch-worktree notice (lane-110-2's attempt log, 2026-12-02) names step 7's eleven new-layout trees (/diagram/.worktrees/coordinator, b1 to b6, check, land, review, pages) as idle scratch and prints git -C /diagram worktree remove --force for each - a command that would delete the layout step 8 cuts over to. Read /diagram/.git/builder-pool.json's registered trees and leave them out of the notice, with a test on a registered tree
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-762): develop 865adf5d63 fast-forwarded onto main, its checks green
+- [x] T144 [blocking] make file-staged refuses the coordinator's tree after the cutover ('/diagram/.worktrees/coordinator is a linked tree, not the clone - file from the clone', 2026-12-02 20:00Z), yet T140 (3) files its record through it from that tree and the old clone is parked; let file-staged run from the registry's coordinator tree (a linked tree of /diagram), with a test, so the coordinator's commits (queue lines, ticks, task-adds) reach staging
+      research: rendering
+      verify: DONE. landed: the coordinator's filing deadlock fixed (f6b9c2e73e) and the cutover's ledger-settled merge (b0d9820d61), both on origin/main
