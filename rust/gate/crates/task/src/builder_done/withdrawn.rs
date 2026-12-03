@@ -23,7 +23,10 @@ impl Found {
         let line = json!({"utc": env.now, "event": "withdrawn", "tree": tree, "detail": self.holder(), "commit": sha, "evidence": evidence});
         builder_tree::log_line(p, &line);
         let freed = builder_tree::release(p, &self.tasks, &self.feature, &env);
-        l7r_shared::speckit::marks::end_in(&p.common, tree, &self.feature, &self.tasks);
+        // how many starts ended is not reported: the withdrawal's reply is ONE line (468 T104), and a start left (0 ended) holds
+        // nothing once the tasks are withdrawn - answered.rs's hand-in drops the count the same way
+        let _ended =
+            l7r_shared::speckit::marks::end_in(&p.common, tree, &self.feature, &self.tasks);
         let out = one_line(&self.feature, &self.tasks, sha, said, tree);
         reply(out, freed.stderr, freed.code)
     }
