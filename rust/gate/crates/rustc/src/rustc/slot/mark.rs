@@ -7,7 +7,8 @@
 //! slot directory, so it is machine-wide as the slots are, and a scratch directory's holds (a test's, a measurement script's) stay in
 //! that directory: `{"ev": "Hold", "src", "t0", "clone", "make", "step", "crates", "pid", "slot"}`, `slot` one of `wide`, `every` (a
 //! workspace coverage build's every wide slot, 470 T48), `small` (the lane), `overflow` (a wide slot the lane overflowed into) or
-//! `room` (a room slot past the count, 472 T11, `room.rs`); a pre-warm's build marks its wide slot as step `prewarm` (`prewarm.rs`). The shell's tool builds write the same line
+//! `room` (a room slot past the count, 472 T11, `room.rs`, whichever path took it - a wide take, the lane's overflow or the pre-warm,
+//! `Hold::mark_as`); a pre-warm's build marks its slot as step `prewarm` (`prewarm.rs`). The shell's tool builds write the same line
 //! (`scripts/hooks/lib/build-slot.sh`: step `tool-build`, `name` the binary, `who` the slot's signature). THE JOIN: a mark is closed by the first `Phase` line of its `clone`, `make`, `step` and `crates` (a tool build's by its
 //! `name`) whose `t1` is at or after the mark's `t0`; a mark no such line closes is a holder killed, or one still running. A call
 //! that holds no slot (past the ceiling, no slots, under a holder's mark) writes none: the mark is a hold's, not a compile's.

@@ -461,10 +461,16 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
             std::thread::sleep(knobs.poll);
             continue;
         }
-        // its start mark (470 T49, `slot/mark.rs`), closed by its `prewarm` line
-        if hold.is_some() {
+        // its start mark (470 T49, `slot/mark.rs`), closed by its `prewarm` line - `room` where `free_now` took a room slot (472 T11)
+        if let Some(h) = &hold {
             let crates = [shown(world, &manifest)];
-            slot::mark::held(world, &world.slots.dir, "wide", "prewarm", &crates);
+            slot::mark::held(
+                world,
+                &world.slots.dir,
+                h.mark_as("wide"),
+                "prewarm",
+                &crates,
+            );
         }
         let began = Instant::now();
         let told = job.told(world, &manifest, &kept);
