@@ -441,3 +441,45 @@ fn the_fix_up_rides_with_each_hunk_that_applies() {
     assert_eq!(read("del.txt"), "d changed\n");
     assert_eq!(git(&w.root, &["status", "--porcelain"]), "");
 }
+
+/// A crate's file, its fix-up mending lines 1 and 9 where the set rewrote line 9 (lane-127's r181 at red.rs: its signature's hunk
+/// rode, the `let` lines' did not), and the tree's `make rust-compiles` as `rule` gives it: the fix-up's sha, and the set's.
+fn crate_carry(w: &World, rule: &str) -> (String, String) {
+    reset(w, &w.y);
+    put(&w.root, "rust/c/Cargo.toml", "[package]\nname = \"c\"\n");
+    put(&w.root, "rust/c/src/lib.rs", &ten("1", "9"));
+    put(&w.root, "notes.txt", "n\n");
+    put(
+        &w.root,
+        "Makefile",
+        &format!("done:\n\t@true\nrust-compiles:\n\t{rule}\n"),
+    );
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "the base"]);
+    let b = git(&w.root, &["rev-parse", "HEAD"]);
+    put(&w.root, "rust/c/src/lib.rs", &ten("1 mended", "9 mended"));
+    put(&w.root, "notes.txt", "n mended\n");
+    git(&w.root, &["commit", "-qam", "the fix-up"]);
+    let fix = git(&w.root, &["rev-parse", "HEAD"]);
+    reset(w, &b);
+    put(&w.root, "rust/c/src/lib.rs", &ten("1", "9 theirs"));
+    git(&w.root, &["commit", "-qam", "the set"]);
+    (fix, git(&w.root, &["rev-parse", "HEAD"]))
+}
+
+/// 468 T124 (lane-127, repair r182): a fix-up taken hunk by hunk that does not compile is not committed - the tree back at the set,
+/// clean, the carry false (the fix-up dropped, code 1, never a red blamed on a change or main); one that compiles rides, its crates
+/// checked once each.
+#[test]
+fn a_fix_up_taken_hunk_by_hunk_that_does_not_compile_is_not_carried() {
+    let w = world("lane-red-hunks-build");
+    let (fix, set) = crate_carry(&w, "@exit 1");
+    assert!(!repick(&w.root, &fix));
+    assert_eq!(git(&w.root, &["rev-parse", "HEAD"]), set);
+    assert_eq!(git(&w.root, &["status", "--porcelain"]), "");
+    let (fix, set) = crate_carry(&w, "@printf '%s\\n' '$(CRATE)' >> ../checked");
+    assert!(repick(&w.root, &fix));
+    assert_eq!(git(&w.root, &["rev-parse", "HEAD^"]), set);
+    let checked = std::fs::read_to_string(w.root.join("../checked")).unwrap();
+    assert_eq!(checked, "rust/c\n");
+}
