@@ -754,3 +754,83 @@ fn a_tree_with_no_git_of_its_own_takes_the_event_log_s_common_directory() {
         crate::guards::event_log_hooks::common_git_dir(&bare)
     );
 }
+
+/// THE HEADLESS BUILDER (468 T92): the lane runner's fix-up builder is a top-level `claude -p` - no `agent_id`, its transcript the
+/// session's, its brief the first prompt after rows that carry no message - started with `L7R_LANE_AGENT`. Past the cap it is held
+/// as a dispatched builder is, its handoff named for its session id; in the band it finishes its stop point; its dispatch of a claims
+/// agent is refused. The same session without the marker (the main session), or a lane agent whose prompt holds no `BUILDER-BRIEF`
+/// marker (the tier-cycle agent), passes.
+#[test]
+fn a_headless_lane_builder_is_held_as_a_dispatched_one() {
+    const SID: &str = "9dc7a22a-f5b1-4da4-a5dd-a0d377bb604a";
+    let brief = "BUILDER-BRIEF 468 T92 KIND=fixup JOBS=1 TREE=/pool/b1\nSTOP POINT (fixup): the checks\nTHE TASK: x";
+    let f = Fixture::new("headless", &[], None);
+    let write = |first: &str, tokens: u64| {
+        let rows = [
+            json!({"type": "session-owner", "sessionId": SID}),
+            json!({"type": "queue-operation", "operation": "enqueue"}),
+            json!({"type": "user", "message": {"content": first}}),
+            call(tokens),
+        ];
+        let text: String = rows.iter().map(|r| r.to_string() + "\n").collect();
+        std::fs::write(f.session(), text).unwrap();
+    };
+    std::fs::create_dir_all(f.dir.join("proj")).unwrap();
+    write(brief, 350_000);
+    let lane = |k: &str| (k == "L7R_LANE_AGENT").then(|| "lane-9".to_owned());
+    let at = |input: &Value, env: &dyn Fn(&str) -> Option<String>| {
+        judge(input, Path::new("/"), env, CONTEXT_CAP_TOKENS, &no_clone)
+    };
+    let headless = |tool: &str, ti: Value| {
+        let mut p = f.input("main", tool, ti);
+        p["session_id"] = json!(SID);
+        p
+    };
+    let handoff = f.handoffs().join(format!("{SID}.md"));
+    let quick = headless("Bash", json!({"command": "make quick"}));
+    assert_eq!(
+        at(&quick, &lane),
+        Some(Said::Refused {
+            agent: SID.to_owned(),
+            tokens: 350_000,
+            handoff: handoff.clone(),
+            code: true
+        })
+    );
+    let exit = headless("Write", json!({"file_path": handoff, "content": "left"}));
+    assert_eq!(
+        at(&exit, &lane),
+        Some(Said::Handoff(handoff.display().to_string()))
+    );
+    // not the runner's (the main session), or no marker in its first prompt (the tier-cycle agent): nothing read, nothing said
+    assert_eq!(at(&quick, &none), None);
+    write("Run the tier review of lane-9", 350_000);
+    assert_eq!(at(&quick, &lane), None);
+    // in its wrap-up band: its stop point's make target through, a source edit refused
+    write(brief, CONTEXT_CAP_TOKENS + 10_000);
+    assert!(matches!(
+        at(
+            &headless(
+                "Bash",
+                json!({"command": "make builder-done T=T92 F=468 MSG=x"})
+            ),
+            &lane
+        ),
+        Some(Said::Band(_))
+    ));
+    assert!(matches!(
+        at(
+            &headless("Edit", json!({"file_path": f.clone().join("x.rs")})),
+            &lane
+        ),
+        Some(Said::BandRefused { .. })
+    ));
+    // under the cap: the split refuses its claims agent's dispatch
+    write(brief, 100_000);
+    let claims = headless(
+        "Agent",
+        json!({"subagent_type": "claims-triage", "prompt": "triage"}),
+    );
+    assert!(matches!(at(&claims, &lane), Some(Said::Split(_))));
+    assert_eq!(at(&claims, &none), None);
+}

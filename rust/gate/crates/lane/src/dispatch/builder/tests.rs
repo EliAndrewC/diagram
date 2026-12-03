@@ -12,8 +12,8 @@ use l7r_shared::tiers::{set, By, LANE_DISPATCH};
 use serde_json::json;
 
 use super::{
-    brief, command, defer, deferred, owe, prompt, send, started_for, stranded, wake, DEFERRED,
-    FIELD, SHELL,
+    brief, command, defer, deferred, owe, prompt, ride, send, started_for, stranded, wake,
+    DEFERRED, FIELD, SHELL,
 };
 use crate::dispatch::PROGRAM;
 use crate::log;
@@ -243,4 +243,60 @@ fn a_builder_that_ended_with_nothing_handed_in_is_written_again_unmoved_once() {
 fn a_batch_with_no_fixup_line_has_nothing_arrived_read_as_false() {
     let (_t, common, _) = repo("t87-none");
     assert!(!super::nothing_arrived(&common, &[], "lane-9"));
+}
+
+/// 468 T92: an appended red's line rides the runner's builder's own only where the repair's last `owed` line is that builder's (moved,
+/// its tree); it then is the line [`stranded`] finds once the builder ends with nothing handed in.
+#[test]
+fn an_appended_red_rides_the_started_builder_s_line_and_wakes_at_its_end() {
+    let (t, common, base) = repo("t92-ride");
+    let proc = t.path().join("proc");
+    let at = |utc: &str, event: &str, fields: serde_json::Value| {
+        log::append(&common, utc, event, &fields).unwrap();
+    };
+    let mut fields = json!({"batch": "lane-9", "repair": "r7", "line": "appended"});
+    // nothing owed yet, or a line no builder of the runner's took: no ride
+    assert!(!ride(&common, ("lane-9", "r7"), &mut fields));
+    at(
+        "2026-12-03T10:00:00Z",
+        "batch",
+        json!({"batch": "lane-9", "changes": ["a"]}),
+    );
+    at(
+        "2026-12-03T10:01:00Z",
+        "fixup",
+        json!({"batch": "lane-9", "n": 1, "repair": "r7", "base": base, "ref": "refs/l7r/batch/lane-9"}),
+    );
+    at(
+        "2026-12-03T10:02:00Z",
+        "owed",
+        json!({"batch": "lane-9", "repair": "r7", "line": "unmoved"}),
+    );
+    assert!(!ride(&common, ("lane-9", "r7"), &mut fields));
+    at(
+        "2026-12-03T10:03:00Z",
+        "owed",
+        json!({"batch": "lane-9", "repair": "r7", "line": "started", "moved": true, "pid": 4242, "agent_log": "/a/l.log", FIELD: "/pool/t5"}),
+    );
+    // another repair's line, and a value that is no object, take nothing
+    assert!(!ride(&common, ("lane-9", "r8"), &mut fields));
+    assert!(!ride(&common, ("lane-9", "r7"), &mut json!("x")));
+    assert!(ride(&common, ("lane-9", "r7"), &mut fields));
+    assert_eq!(
+        (
+            fields["moved"].clone(),
+            fields["pid"].clone(),
+            fields[FIELD].clone()
+        ),
+        (json!(true), json!(4242), json!("/pool/t5"))
+    );
+    at("2026-12-03T10:04:00Z", "owed", fields.clone());
+    let made = wake(&common, "2026-12-03T10:30:00Z", &proc);
+    assert_eq!(made.len(), 1);
+    let owed = log::read(&common)
+        .into_iter()
+        .rev()
+        .find(|l| l["event"] == "owed")
+        .unwrap();
+    assert!(owed["line"].as_str().unwrap().ends_with("- appended"));
 }

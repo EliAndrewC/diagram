@@ -868,4 +868,24 @@ fn at_lane_dispatch_runner_an_appended_red_s_wake_is_held_until_the_builder_star
     log::append(&w.common, "2026-12-03T12:00:00Z", "owed", &fields).unwrap();
     fixup::wake(&l, "lane-1", "r1", (&added, "its gate still running"), None).unwrap();
     assert!(w.lane().pop().unwrap().get("moved").is_none());
+    // 468 T92: once the runner's builder started (its line moved, its pid, output and tree), a later wake rides its line - no session
+    // woken - and says the builder cannot be told
+    let fields = json!({"batch": "lane-1", "repair": "r1", "line": "x", "builder": "/pool/t1", "moved": true, "pid": 4242, "agent_log": "/a/lane-1.log"});
+    log::append(&w.common, "2026-12-03T12:01:00Z", "owed", &fields).unwrap();
+    fixup::wake(&l, "lane-1", "r1", (&added, "its gate still running"), None).unwrap();
+    let last = w.lane().pop().unwrap();
+    assert_eq!(
+        (
+            last["moved"].clone(),
+            last["pid"].clone(),
+            last["builder"].clone(),
+            last.get("deferred").is_none()
+        ),
+        (json!(true), json!(4242), json!("/pool/t1"), true)
+    );
+    assert!(last["line"]
+        .as_str()
+        .unwrap()
+        .contains("after the runner's builder started, which cannot be told"));
+    assert_eq!(last["appended"], json!(added));
 }

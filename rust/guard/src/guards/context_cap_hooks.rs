@@ -8,7 +8,9 @@
 //! words) - whose `agent_type` names no `.claude/agents/<agent_type>.md` in the clone. Measured 2026-11-20 (the payloads pinned in
 //! `context_cap_hooks/payloads.json`, captured from Claude Code 2.1.325 by a `PreToolUse` hook writing its stdin): a builder's call carries
 //! `agent_type` `general-purpose`, a defined agent's its own name, the main session's neither key. The main session and a defined agent
-//! return before any file is read, so a review agent finishing is never held.
+//! return before any file is read, so a review agent finishing is never held. A HEADLESS BUILDER (468 T92, [`builder_of`]): the lane
+//! runner's fix-up builder is a top-level `claude -p` with no `agent_id`, known by `L7R_LANE_AGENT` on its process and the
+//! `BUILDER-BRIEF` marker in its first prompt; its id is its `session_id`, its transcript the payload's own.
 //!
 //! ITS CONTEXT (D9): its own transcript, `<transcript_path without .jsonl>/subagents/agent-<agent_id>.jsonl` (the payload's
 //! `transcript_path` is the SESSION's, R2 - the same capture), read backwards to the last `assistant` row with a `message.usage`:
@@ -55,10 +57,11 @@ use crate::guards::event_log_hooks::read::read_jsonl;
 use crate::guards::event_log_hooks::{common_git_dir, filed_at};
 use crate::guards::guard_file_hooks::permit_reason;
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::context::{context, own_transcript};
+use crate::shared::context::{builder_transcript, context, own_transcript};
 #[cfg(test)]
 use crate::shared::context::{usage_of, TAIL_BYTES};
 use crate::shared::escape::{escape_or_refuse, Escape};
+use crate::shared::lane_wake::agent::{started_by, ENV as LANE_ENV};
 use crate::shared::log::fire;
 use crate::shared::session::Session;
 use crate::shared::speckit::tasks::{all_text, archived};
@@ -278,10 +281,7 @@ fn judge(
     }
     // THE SPLIT (451 T237): a claims agent's dispatch, named before anything is read, from a code builder
     if let Some((kind, text)) = split::dispatch(input) {
-        if builder_tree(input, here).is_some()
-            && own_transcript(field(input, "transcript_path"), field(input, "agent_id"))
-                .is_some_and(|t| split::code_builder(&t))
-        {
+        if builder_of(input, here, env).is_some_and(|b| split::code_builder(&b.own)) {
             return Some(Said::Split(split::judge(kind, &text)));
         }
     }
@@ -291,10 +291,23 @@ fn judge(
     resume(input, here, env, cap, clone)
 }
 
-/// The working tree of a builder's call (D8): None for the main session (no `agent_id`), an id no path can take, a call in no tree,
-/// or a defined agent (its type names a file of the tree's `.claude/agents/`, a stat and no read).
-fn builder_tree(input: &Value, here: &Path) -> Option<PathBuf> {
-    if !plain(field(input, "agent_id")) {
+/// A builder's call (D8; 468 T92): the working tree it stands in, its id and its own transcript.
+struct Builder {
+    tree: PathBuf,
+    agent: String,
+    own: PathBuf,
+}
+
+/// The builder behind a call (D8): None for the main session (no `agent_id`), an id no path can take, a call in no tree, or a defined
+/// agent (its type names a file of the tree's `.claude/agents/`, a stat and no read). A HEADLESS BUILDER (468 T92,
+/// `shared::context::headless`) is one too: a session the lane's runner started (`L7R_LANE_AGENT` in `env`) with no `agent_id`, whose
+/// first prompt holds the `BUILDER-BRIEF` marker - its id the session's, its own transcript the session's. WHY: the runner's fix-up
+/// builder (468 T87) is a top-level `claude -p`, which carries no `agent_id`, so the cap, its band and exit and the split never saw
+/// it. Only such a session's transcript is read before the agent type is asked; the main session returns with nothing read.
+fn builder_of(input: &Value, here: &Path, env: &dyn Fn(&str) -> Option<String>) -> Option<Builder> {
+    let lane = started_by(env(LANE_ENV).as_deref());
+    let (agent, own) = builder_transcript(input, lane)?;
+    if !plain(&agent) {
         return None;
     }
     let tree = tree_of(&match field(input, "cwd") {
@@ -307,7 +320,7 @@ fn builder_tree(input: &Value, here: &Path) -> Option<PathBuf> {
             .join(".claude/agents")
             .join(format!("{kind}.md"))
             .is_file();
-    (!defined).then_some(tree)
+    (!defined).then_some(Builder { tree, agent, own })
 }
 
 /// The verdict on a call against its own builder's cap (D8, D9).
@@ -319,9 +332,8 @@ fn own_cap(
     clone: &dyn Fn() -> Option<PathBuf>,
 ) -> Option<Said> {
     // THE MAIN SESSION, AN ID NO PATH CAN TAKE AND A DEFINED AGENT (D8): every call of the main thread ends here, nothing read
-    let tree = builder_tree(input, here)?;
-    let agent = field(input, "agent_id");
-    let own = own_transcript(field(input, "transcript_path"), agent)?;
+    let Builder { tree, agent, own } = builder_of(input, here, env)?;
+    let agent = agent.as_str();
     let tokens = context(&own)?;
     if tokens <= cap {
         return None;

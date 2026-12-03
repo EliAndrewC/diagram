@@ -4,7 +4,10 @@ use std::path::PathBuf;
 
 use serde_json::json;
 
-use super::{brief, call_of, context, own_transcript, usage_of, Call, TAIL_BYTES};
+use super::{
+    brief, builder_transcript, call_of, context, headless, own_transcript, usage_of, Call,
+    TAIL_BYTES,
+};
 use crate::tempdir::TempDir;
 
 /// An assistant row of one model call whose context is `tokens`.
@@ -140,4 +143,61 @@ fn a_brief_is_the_first_rows_text() {
     assert_eq!(brief(&own), "the brief");
     std::fs::write(&own, "not json\n").unwrap();
     assert_eq!(brief(&own), "");
+}
+
+/// A headless session's transcript (`claude -p`, 468 T92) opens with rows carrying no `message` (the session's owner, the queue's
+/// operations, measured 2026-12-02 on the scratchpad probes' sdk-cli transcripts): its brief is the first row that carries one.
+#[test]
+fn a_headless_transcripts_brief_is_its_first_message_row() {
+    let d = TempDir::new("context-brief-headless");
+    let own = d.path().join("t.jsonl");
+    let rows = [
+        json!({"type": "session-owner", "sessionId": "s"}),
+        json!({"type": "queue-operation", "operation": "enqueue"}),
+        json!({"type": "user", "message": {"content": "BUILDER-BRIEF here"}}),
+        json!({"type": "assistant", "message": {"content": [{"type": "text", "text": "later"}]}}),
+    ];
+    let text: String = rows.iter().map(|r| r.to_string() + "\n").collect();
+    std::fs::write(&own, text).unwrap();
+    assert_eq!(brief(&own), "BUILDER-BRIEF here");
+    // a first message row with no text is no brief: later rows are never read as one
+    let rows = [
+        json!({"type": "user", "message": {"content": [{"type": "image"}]}}),
+        json!({"type": "user", "message": {"content": "later"}}),
+    ];
+    let text: String = rows.iter().map(|r| r.to_string() + "\n").collect();
+    std::fs::write(&own, text).unwrap();
+    assert_eq!(brief(&own), "");
+}
+
+/// THE BUILDER BEHIND A CALL (468 T92): a subagent's id and its own transcript; a session the lane's runner started (`lane`) with no
+/// `agent_id`, its session id and the session's transcript, only where its first prompt holds a `BUILDER-BRIEF` marker.
+#[test]
+fn a_headless_lane_builder_is_known_by_its_marker_and_its_first_prompt() {
+    let d = TempDir::new("context-headless");
+    let own = d.path().join("s.jsonl");
+    let marker = "BUILDER-BRIEF 468 T92 KIND=fixup JOBS=1 TREE=/pool/b1";
+    let row = |text: &str| json!({"type": "user", "message": {"content": text}}).to_string() + "\n";
+    std::fs::write(&own, row(&format!("{marker}\nSTOP POINT (fixup): x"))).unwrap();
+    let input = json!({"session_id": "9dc7a22a-f5b1", "transcript_path": own});
+    let want = Some(("9dc7a22a-f5b1".to_owned(), own.clone()));
+    assert_eq!(headless(&input, true), want);
+    assert_eq!(builder_transcript(&input, true), want);
+    // not the runner's: the main session; a subagent's call is its own
+    assert_eq!(headless(&input, false), None);
+    assert_eq!(builder_transcript(&input, false), None);
+    let mut sub = input.clone();
+    sub["agent_id"] = json!("a1");
+    assert_eq!(headless(&sub, true), None);
+    assert_eq!(
+        builder_transcript(&sub, true),
+        Some(("a1".to_owned(), d.path().join("s/subagents/agent-a1.jsonl")))
+    );
+    // the runner's tier-cycle agent: no marker in its first prompt
+    std::fs::write(&own, row("Run the tier review of lane-9")).unwrap();
+    assert_eq!(headless(&input, true), None);
+    // no session id, no transcript
+    std::fs::write(&own, row(marker)).unwrap();
+    assert_eq!(headless(&json!({"transcript_path": own}), true), None);
+    assert_eq!(headless(&json!({"session_id": "s"}), true), None);
 }

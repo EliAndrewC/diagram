@@ -353,3 +353,38 @@ fn a_plan_file_in_conflict_is_read_freely() {
     let sed = format!("sed -n 1,40p {}", plan.display());
     assert!(w.bash(&sed).is_empty());
 }
+
+/// 468 T92: the lane runner's headless builder - no `agent_id`, `L7R_LANE_AGENT` on its process, its marker in its session
+/// transcript's first prompt after rows that carry no message - is confined as a dispatched one; without the lane's marker the same
+/// call is the main session's and passes.
+#[test]
+fn the_lane_runner_s_headless_builder_is_confined() {
+    let w = world("headless", &["T06"], "");
+    let brief = format!(
+        "BUILDER-BRIEF 470 T06 KIND=fixup JOBS=1 TREE={}\nSTOP POINT (fixup)",
+        w.tree.display()
+    );
+    let rows = [
+        json!({"type": "queue-operation", "operation": "enqueue"}),
+        json!({"type": "user", "message": {"role": "user", "content": brief}}),
+    ];
+    put(
+        &w.base.join("s.jsonl"),
+        &rows.iter().map(|r| format!("{r}\n")).collect::<String>(),
+    );
+    let ask = || {
+        crate::shared::log::quiet();
+        let input = json!({"file_path": w.clone.join("x.txt"), "content": "x"});
+        let e = Event {
+            name: "PreToolUse".to_owned(),
+            input: json!({"tool_name": "Write", "tool_input": input, "cwd": w.clone,
+                "session_id": "9dc7a22a", "transcript_path": w.base.join("s.jsonl")}),
+        };
+        judge(&e, &Session::from_input(&e.input), &w.open(), "/home/x")
+    };
+    assert!(ask().is_empty());
+    crate::shared::env::set("L7R_LANE_AGENT", "lane-9");
+    let refused = ask();
+    crate::shared::env::unset("L7R_LANE_AGENT");
+    assert!(refusal(&refused).is_some_and(|t| t.contains(&w.tree.display().to_string())));
+}

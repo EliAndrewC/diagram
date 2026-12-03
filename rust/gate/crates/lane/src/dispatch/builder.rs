@@ -18,8 +18,9 @@
 //! before the start ([`deferred`]), are written moved with [`DEFERRED`] and no process - the runner briefs at the gate's end. A
 //! decision, the easier route: one brief a fix-up, never two builders for one repair.
 //!
-//! NOT BUILT HERE (468 T92): the guards keyed on `agent_id` (the context cap, its handoff, the claims split) do not know a
-//! headless builder, which has none; reds appended after the builder started still wake the session, which cannot message it.
+//! AFTER THE START (468 T92): the guards keyed on `agent_id` (the context cap, its band and handoff, the claims split, the
+//! confinement) know the headless builder by `L7R_LANE_AGENT` and the marker in its first prompt (`l7r_shared::context::headless`);
+//! reds appended to its repair after it started ride its own line ([`ride`]) and wake no session, which cannot message it.
 //! A lint red the head start fixes whole starts no builder at all: its commit is the fix-up's (468 T93, `fixup/head.rs`).
 //!
 //! THE PROMPT IS A LIST OF WHAT TO MEND ([`prompt`]'s `mend`): today the `owed` line alone; 468 T91 adds a tier review's minor
@@ -172,6 +173,35 @@ pub fn defer(fields: &mut Value) {
         m.insert(MOVED.to_owned(), json!(true));
         m.insert(DEFERRED.to_owned(), json!(true));
     }
+}
+
+/// THE WAKE FOR REDS APPENDED AFTER THE RUNNER'S BUILDER STARTED (468 T92): where batch `batch`'s repair `repair` was last owed on
+/// a line whose builder the runner started (moved, its [`FIELD`]), `fields` - the appended reds' `owed` line - carry that builder's
+/// own fields (moved, its pid, output and tree), so no session is woken for reds it cannot tell a headless builder; true where they
+/// do. The reds are already in the repair's entry: if the builder hands in, the batch's next attempt (its gate, the fix-up check)
+/// shows any it left, and that red owes the next fix-up; if it ends with nothing handed in, [`stranded`] finds THIS line, the last
+/// owed, and [`wake`] says it unmoved, its brief the entry as it now stands. A decision, the easier route over restarting the
+/// builder (its work so far lost) or re-briefing it (a `claude -p` takes no second prompt).
+#[must_use]
+pub fn ride(common: &Path, (batch, repair): (&str, &str), fields: &mut Value) -> bool {
+    let lines = log::read(common);
+    let Some(last) = lines
+        .iter()
+        .rev()
+        .find(|l| l["event"] == "owed" && l["batch"] == batch && l["repair"] == repair)
+        .filter(|l| l[MOVED] == true && l[FIELD].is_string())
+    else {
+        return false;
+    };
+    let Some(m) = fields.as_object_mut() else {
+        return false;
+    };
+    for k in [MOVED, PID, LOG, FIELD] {
+        if let Some(v) = last.get(k) {
+            m.insert(k.to_owned(), v.clone());
+        }
+    }
+    true
 }
 
 /// Whether `lines` (the lane's log) hold an `owed` line of batch `batch`'s repair `repair` whose builder the runner started.

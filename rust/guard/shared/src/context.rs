@@ -22,17 +22,24 @@ pub const CAP_TOKENS: u64 = 300_000;
 /// The bytes read a step, backwards.
 const CHUNK: u64 = 64 << 10;
 
-/// The brief of the builder whose own transcript is `own`: its first row's text, the prompt it was dispatched with; empty where it
-/// will not read (451 T237's reader, moved here from `context_cap_hooks/split.rs` by 470 T06: the confinement guard reads the
-/// brief's marker for the builder's task and tree).
+/// The brief of the builder whose own transcript is `own`: its first row carrying a `message` - the prompt it was dispatched with -
+/// its text; empty where it will not read (451 T237's reader, moved here from `context_cap_hooks/split.rs` by 470 T06: the
+/// confinement guard reads the brief's marker for the builder's task and tree). The first row with a `message`, within
+/// [`PREAMBLE_ROWS`], not the first row (468 T92): a headless session's transcript (`claude -p`, the lane runner's builder) opens with
+/// rows that carry none - its owner, its queue's operations (measured 2026-12-02: four such rows before the prompt in each sdk-cli
+/// transcript of the scratchpad's probes) - where a subagent's opens with its prompt. A row that will not parse ends the search.
 #[must_use]
 pub fn brief(own: &Path) -> String {
     let Ok(file) = File::open(own) else {
         return String::new();
     };
-    let mut first = String::new();
-    let _ = BufReader::new(file).read_line(&mut first);
-    let row: Value = serde_json::from_str(&first).unwrap_or(Value::Null);
+    let row = BufReader::new(file)
+        .lines()
+        .take(PREAMBLE_ROWS)
+        .map_while(Result::ok)
+        .map(|l| serde_json::from_str::<Value>(&l).unwrap_or(Value::Null))
+        .find(|r| r.get("message").is_some() || !r.is_object())
+        .unwrap_or(Value::Null);
     let content = &row["message"]["content"];
     content
         .as_str()
@@ -43,6 +50,36 @@ pub fn brief(own: &Path) -> String {
         })
         .unwrap_or_default()
         .to_owned()
+}
+
+/// How many rows [`brief`] reads for the first that carries a `message`: four preamble rows measured, sixteen allowed (a GUESS).
+const PREAMBLE_ROWS: usize = 16;
+
+/// THE HEADLESS BUILDER (468 T92): a session the lane's runner started (`lane`: its marker `lane_wake::agent::ENV` set on the hook's
+/// process) with no `agent_id` - a top-level `claude -p` - whose first prompt, the session's own transcript's [`brief`], holds the
+/// `BUILDER-BRIEF` marker: its session id and that transcript. None for the main session, a subagent, the runner's tier-cycle agent
+/// (no marker) and a payload missing either field. WHY: the guards that know a builder by `agent_id` (the context cap, its band and
+/// exit, the claims split, the confinement) let the runner's fix-up builder (468 T87) run unbounded.
+#[must_use]
+pub fn headless(input: &Value, lane: bool) -> Option<(String, PathBuf)> {
+    let text = |k: &str| input.get(k).and_then(Value::as_str).unwrap_or_default();
+    if !lane || !text("agent_id").is_empty() || text("session_id").is_empty() {
+        return None;
+    }
+    let own = PathBuf::from(Some(text("transcript_path")).filter(|t| !t.is_empty())?);
+    crate::builder_brief::parse(&brief(&own))?;
+    Some((text("session_id").to_owned(), own))
+}
+
+/// The builder behind a call and its own transcript: a subagent's `agent_id` and [`own_transcript`], else a [`headless`] builder's
+/// session id and the session's transcript; None where neither reads.
+#[must_use]
+pub fn builder_transcript(input: &Value, lane: bool) -> Option<(String, PathBuf)> {
+    let text = |k: &str| input.get(k).and_then(Value::as_str).unwrap_or_default();
+    match text("agent_id") {
+        "" => headless(input, lane),
+        a => Some((a.to_owned(), own_transcript(text("transcript_path"), a)?)),
+    }
 }
 
 /// The subagent's own transcript, derived from the session's (D9; R2).

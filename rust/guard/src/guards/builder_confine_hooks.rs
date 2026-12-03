@@ -5,7 +5,9 @@
 //! mistaken T270 landing, whose "uncommitted, nobody's" work was the task's own code.
 //!
 //! WHO IS CONFINED: a subagent (a payload with `agent_id`) whose brief - the first row of its own transcript, `shared::context::brief` -
-//! holds the `BUILDER-BRIEF` marker `make builder-brief` prints (`shared::builder_brief::parse`). Its tree is the one the pool's
+//! holds the `BUILDER-BRIEF` marker `make builder-brief` prints (`shared::builder_brief::parse`); and the lane runner's HEADLESS
+//! builder (468 T92, `shared::context::headless`): a session with `L7R_LANE_AGENT` and no `agent_id`, the marker in its first
+//! prompt. Its tree is the one the pool's
 //! registry (`shared::builder_pool`, the common git directory of the marker's tree) holds for the marker's feature and any of its
 //! tasks - never the marker's word alone: a tree released at the hand-in and handed to another task is no longer this builder's. The
 //! main session, a defined agent and an ad-hoc agent with no marker pass before anything else is read; a brief that will not read, a
@@ -35,7 +37,7 @@ use serde_json::Value;
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::builder_brief;
 use crate::shared::builder_pool;
-use crate::shared::context::{brief, own_transcript};
+use crate::shared::context::{brief, builder_transcript};
 use crate::shared::escape::{enough, escape_or_refuse, Escape};
 use crate::shared::layout;
 use crate::shared::log;
@@ -85,8 +87,8 @@ struct Builder {
 
 /// The builder behind `input`, or None where the call is no pool builder's or its pool cannot be read.
 fn builder(input: &Value) -> Option<Builder> {
-    let agent = Some(field(input, "agent_id")).filter(|a| !a.is_empty())?;
-    let own = own_transcript(field(input, "transcript_path"), agent)?;
+    // a subagent's own transcript, or the lane runner's headless builder's session transcript (468 T92)
+    let (_, own) = builder_transcript(input, crate::shared::lane_wake::agent::started())?;
     let text = brief(&own);
     let marker = builder_brief::parse(&text)?;
     let common = layout::common_dir(&marker.tree)?;
@@ -215,8 +217,8 @@ pub(crate) fn judge(event: &Event, session: &Session, open: &[String], home: &st
     let input = event.input.get("tool_input").unwrap_or(&null);
     let shell = event.tool() == "Bash";
     let cmd = field(input, "command");
-    // the cheap screen: no subagent reads no file
-    if field(&event.input, "agent_id").is_empty() {
+    // the cheap screen: no subagent, and no session the lane's runner started (468 T92's headless builder), reads no file
+    if field(&event.input, "agent_id").is_empty() && !crate::shared::lane_wake::agent::started() {
         return Vec::new();
     }
     let read = plan::read(event.tool(), input);

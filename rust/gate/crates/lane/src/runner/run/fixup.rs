@@ -778,9 +778,15 @@ pub(super) fn wake(
     if let Some(c) = root {
         fields["root"] = json!(c);
     }
-    // 468 T87: reds appended before the runner's builder starts go into its one brief at the gate's end
+    // 468 T87: reds appended before the runner's builder starts go into its one brief at the gate's end; 468 T92: after it
+    // started, they ride its line - the next attempt shows what it leaves, its end with nothing handed in wakes with this line
     if builder::deferred(l.common, (id, r)) {
         builder::defer(&mut fields);
+    } else if builder::ride(l.common, (id, r), &mut fields) {
+        fields["line"] = json!(format!(
+            "lane: batch {id} red again in what one pass fixes ({}), {how}{hint} - appended to its one fix-up (repair {r}) after the runner's builder started, which cannot be told: the batch's next attempt shows any it leaves; brief it: {brief}",
+            shown(added),
+        ));
     }
     l.append("owed", &fields)
 }
