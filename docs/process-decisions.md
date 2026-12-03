@@ -1111,3 +1111,7 @@ A later session reopening one starts from its task's record and its results file
   but one `make record` (5.9 s cold); its marker reaches no reader (a top-level `claude -p`, no `agent_id`); a replay of 201 page
   sessions found 0 of 4,790 writes a confinement would catch and 1,575 `/tmp` writes it would refuse. **Left for the session**: the
   confinement as 470 T79 (build or withdraw); the page sessions' scratch moved off named `/tmp` paths **filed** as 470 T80.
+
+## Round two runs unattended under fixed stop rules (the GM, 2026-12-03)
+
+The GM, leaving for work, asked whether to run round two, 470 T59 and the rest without him looking, or wait ("I don't want to waste my token budget on running in circles"). ADOPTED, his words: "please proceed with your proposal". Round two (12 small process tasks) passes on: at least 10 of 12 on main through the lane, a task closed as a duplicate not counting against it ("we shouldn't penalize ourselves if some of them turn out to be duplicates"); under 1 task filed per 2 closed (his bar); at most 2 session hand steps; develop to main median under 60 min (the three others the session's, GUESS). 470 T59 runs either way in one build; the rest (468 T95, T125; 472 T11, T25, T35; 474 T51) only on a pass. Everything stops with a report on filed/closed of 0.5 or more over the last 10 closes, the lane stuck an hour with no fix in hand, the weekly soft cap, or the round arbiter called twice on one subject. DECLINED: waiting for his review of round two (a day's idle pool; the stop rules bound the cost). Owed #144.
