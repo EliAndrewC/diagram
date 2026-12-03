@@ -38,6 +38,10 @@
 //!   by no task in the mirror clone's fallback feature, go to 464 T62, whenever written.
 //! - BY THE POOL'S HOLD (471 T13, `refile/by_hold.rs`), first: a pool tree's `Phase` line goes to the feature its tree's holder was
 //!   held for at the line's start, its task the holder's (648 of diagram-backlog-b1's lines in `_unassigned.jsonl`, 2026-11-27).
+//! - BY THE LANE'S REPAIR (471 T23, `refile/by_repair.rs`), next, whenever written: a line booked to a repair id `r<n>`, or of a
+//!   dispatch whose brief names `Repair r<n>`, goes to the feature that entry of `l7r-lane/repairs.jsonl` names, its task the entry's.
+//! - BY A BARE ID (471 T23, `refile/by_bare.rs`), last, whenever written: a line whose task its log's feature lacks, of a dispatch
+//!   whose brief names that task bare, goes to the one other feature that has it.
 //!
 //! `--from <events dir>` (451 T76): the logs re-filed are read from that directory and their kept lines written back there, the moved
 //! lines appended to `--dir`'s logs. WHY: the mirror's `.git/l7r-events/_unassigned.jsonl`, written from /diagram before 451 T74 filed a
@@ -76,6 +80,9 @@ const START_SLACK: f64 = 60.0;
 /// (467 -> 461 2,577, 468 -> 461 1,556, 462 -> 451 617), lines feature.json's guess would misfile. CONVENTION: the commit's time, the
 /// clones' hooks rebuilt from main within minutes of it; the 451 T47 lines that motivated T56 (2026-11-20T23:56Z) fall before it.
 const WRITER_SINCE: &str = "2026-11-21T08:32:51Z";
+/// The branch whose tasks a feature's are read from beside the tree's (471 T23, [`Facts::has`]): the tools' own, where hand-ins and
+/// filings land first (`land/branches.rs`'s `STAGING`, which this crate does not build on).
+const STAGING: &str = "refs/heads/staging";
 
 fn re(p: &str) -> Regex {
     l7r_shared::regex::build(p).unwrap_or_else(|e| unreachable!("a fixed pattern: {e}"))
@@ -150,6 +157,12 @@ struct Facts {
     subagents: HashMap<String, Option<PathBuf>>,
     /// the pool's holds of its trees (471 T13, [`by_hold`])
     holds: Vec<Hold>,
+    /// the lane's repair entries by id (471 T23, [`by_repair`])
+    repairs: HashMap<String, by_repair::Entry>,
+    /// the one feature each bare task id names, as asked so far (471 T23, [`by_bare`])
+    bare: by_bare::Known,
+    repair_id: Regex,
+    repair_named: Regex,
     /// [`WRITER_SINCE`] in UTC seconds: a line at or after it is not moved by task id or the fallback (471 T16)
     since: f64,
     task_box: Regex,
@@ -171,6 +184,10 @@ impl Facts {
             briefs: HashMap::new(),
             subagents: HashMap::new(),
             holds: held::holds(&[root.to_path_buf()]),
+            repairs: by_repair::entries(root),
+            bare: by_bare::Known::new(),
+            repair_id: by_repair::id_pattern(),
+            repair_named: by_repair::brief_pattern(),
             since: ts(WRITER_SINCE).unwrap_or_else(|e| unreachable!("a fixed time: {e:?}")),
             task_box: re(r"^- \[[ xX]\] (T\d+[a-z]?)\b"),
             task_named: re(r"\b(T\d+[a-z]?)\b"),
@@ -188,13 +205,21 @@ impl Facts {
         }
     }
 
-    /// Does `feature` have task `task`, open or archived? A `<number>:T<n>` of its own number is its `T<n>` (471 T22, `held::plain`,
-    /// which `make task-time` reads it by).
+    /// Does `feature` have task `task`, open or archived, in this tree or on `staging`? A `<number>:T<n>` of its own number is its
+    /// `T<n>` (471 T22, `held::plain`, which `make task-time` reads it by). WHY `staging` too (471 T23): a tree's tasks.md lags the
+    /// branch every hand-in and filing lands on, and a task filed there since read as no task of its feature - on 2026-12-02 the
+    /// fallback rule moved 127 lines of 471's own T22 to 461, which has a T22 (observed by `make events-refile DRY=1` in a pool tree
+    /// whose 471 tasks.md predated T22's filing). A feature's ids only grow, so the union is safe; no `staging` here reads as none.
     fn has(&mut self, feature: &str, task: &str) -> bool {
         let task = held::plain(task, feature);
         if !self.ids.contains_key(feature) {
             let d = self.root.join("specs").join(feature);
-            let all = l7r_shared::speckit::tasks::all_text(&d).unwrap_or_default();
+            let mut all = l7r_shared::speckit::tasks::all_text(&d).unwrap_or_default();
+            let number = feature.split('-').next().unwrap_or(feature);
+            all.push('\n');
+            all.push_str(&l7r_shared::speckit::tasks::all_text_at(
+                &self.root, STAGING, number,
+            ));
             let ids = all
                 .lines()
                 .filter_map(|l| first(&self.task_box, l))
@@ -319,6 +344,8 @@ enum Rule {
     Fallback,
     Held,
     Tools,
+    Repair,
+    Bare,
 }
 
 /// Where one line of `feature`'s log belongs: None to stay, else the feature, the rule and the line as written there.
@@ -352,6 +379,11 @@ fn verdict(
             }
             by_hold::Placed::None => {}
         }
+        if let Some((to, t)) = by_repair::place(facts, feature, &e) {
+            e.insert("task".into(), Value::from(t));
+            e.remove("fallback");
+            return Some((to, Rule::Repair, Value::Object(e).to_string()));
+        }
     }
     let brief = facts.brief(&e);
     let briefed = brief_feature(&brief, &|n| facts.named(n), &|f| {
@@ -378,16 +410,22 @@ fn verdict(
         };
         return Some((to, Rule::Brief, Value::Object(e).to_string()));
     }
-    if task.is_empty() || facts.has(feature, &task) || at >= facts.since {
+    if task.is_empty() || facts.has(feature, &task) {
         return None;
     }
-    let (to, rule) = match facts.started(&task, at) {
-        Some(to) => (to, Rule::TaskId),
-        None => (facts.fallback(at)?, Rule::Fallback),
+    let placed = (at < facts.since)
+        .then(|| match facts.started(&task, at) {
+            Some(to) => Some((to, Rule::TaskId)),
+            None => facts.fallback(at).map(|to| (to, Rule::Fallback)),
+        })
+        .flatten()
+        .filter(|(to, _)| to != feature && facts.has(to, &task));
+    let Some((to, rule)) = placed else {
+        // 471 T23: a bare id its brief names, which one other feature has
+        let to = by_bare::place(facts, &task, &e)?;
+        e.remove("fallback");
+        return Some((to, Rule::Bare, Value::Object(e).to_string()));
     };
-    if to == feature || !facts.has(&to, &task) {
-        return None;
-    }
     if let Rule::Fallback = rule {
         e.insert("fallback".into(), Value::Bool(true));
         return Some((to, rule, Value::Object(e).to_string()));
@@ -399,8 +437,9 @@ fn verdict(
 #[derive(Default)]
 struct Tally {
     read: usize,
-    /// by source and target: the lines moved by brief, by task id, by the fallback, by the pool's hold, by the tools' owner
-    moved: BTreeMap<(String, String), [usize; 5]>,
+    /// by source and target: the lines moved by brief, by task id, by the fallback, by the pool's hold, by the tools' owner, by the
+    /// lane's repair, by a bare id
+    moved: BTreeMap<(String, String), [usize; 7]>,
     /// by log: the owner's own lines re-tasked in place to its task (470 T81, [`by_tools`])
     owned: BTreeMap<String, usize>,
     /// by log: the lines re-booked within it to their builder's task (471 T01, [`by_builder`])
@@ -547,8 +586,9 @@ pub fn cli_in(args: &[String], env: &Reader) -> Reply {
         g.from.display()
     );
     let mut all = 0;
-    for ((from, to), [brief, id, fallback, hold, tools]) in &tally.moved {
-        all += brief + id + fallback + hold + tools;
+    for ((from, to), [brief, id, fallback, hold, tools, repair, bare]) in &tally.moved {
+        let sum = brief + id + fallback + hold + tools + repair + bare;
+        all += sum;
         // the fallback's count only where it moved a line, so a run with none reads as it did before 451 T56
         let fell = if *fallback > 0 {
             format!(", {fallback} by the fallback")
@@ -567,10 +607,20 @@ pub fn cli_in(args: &[String], env: &Reader) -> Reply {
         } else {
             String::new()
         };
+        // the lane's repair's likewise (471 T23)
+        let repaired = if *repair > 0 {
+            format!(", {repair} by the lane's repair")
+        } else {
+            String::new()
+        };
+        let bared = if *bare > 0 {
+            format!(", {bare} by a bare id")
+        } else {
+            String::new()
+        };
         let _ = writeln!(
             out,
-            "refile: {from} -> {to}: {} lines ({brief} by brief, {id} by task id{fell}{pooled}{owner})",
-            brief + id + fallback + hold + tools
+            "refile: {from} -> {to}: {sum} lines ({brief} by brief, {id} by task id{fell}{pooled}{owner}{repaired}{bared})"
         );
     }
     for (log, n) in &tally.owned {
@@ -649,12 +699,20 @@ fn left_line(log: &str, tasks: &BTreeMap<String, usize>) -> String {
     )
 }
 
+#[cfg(test)]
+mod bare_tests;
+mod by_bare;
 mod by_builder;
 mod by_hold;
+mod by_repair;
 mod by_tools;
 #[cfg(test)]
 mod hold_tests;
+#[cfg(test)]
+mod repair_tests;
 mod retask;
+#[cfg(test)]
+mod staging_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

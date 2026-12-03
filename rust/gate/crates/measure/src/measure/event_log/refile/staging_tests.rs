@@ -1,0 +1,79 @@
+//! A task the tree's tasks.md lacks but `staging`'s holds is the feature's own (471 T23's last part): the shape of 2026-12-02, a
+//! pool tree whose 471 tasks.md predated the filing of T22 on `staging`, so the fallback rule read 471's own T22 lines as 461's.
+
+use std::path::Path;
+use std::process::Command;
+
+use l7r_shared::env::Rooted;
+
+fn put(path: &Path, text: &str) {
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(path, text).unwrap();
+}
+
+fn git(d: &Path, args: &[&str]) {
+    let ok = Command::new("git")
+        .arg("-C")
+        .arg(d)
+        .args([
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "commit.gpgsign=false",
+        ])
+        .args(args)
+        .output()
+        .unwrap()
+        .status
+        .success();
+    assert!(ok, "git {args:?}");
+}
+
+#[test]
+fn a_task_staging_holds_is_its_feature_s_though_the_tree_lacks_it() {
+    let d = crate::checks::scratch("measure-refile-staging");
+    git(&d, &["init", "-q", "-b", "main"]);
+    put(&d.join("specs/471-a/tasks.md"), "- [ ] T21 x\n");
+    put(&d.join("specs/461-b/tasks.md"), "- [ ] T22 y\n");
+    git(&d, &["add", "specs"]);
+    git(&d, &["commit", "-qm", "base"]);
+    git(&d, &["checkout", "-qb", "staging"]);
+    put(
+        &d.join("specs/471-a/tasks.md"),
+        "- [ ] T21 x\n- [ ] T22 z\n",
+    );
+    git(&d, &["commit", "-qam", "471 T22 filed"]);
+    git(&d, &["checkout", "-q", "main"]);
+    // 461 started last before the line: the fallback's feature, which has a T22 of its own
+    put(
+        &d.join(".git/task-starts.jsonl"),
+        "{\"feature\": \"461-b\", \"task\": \"T22\", \"utc\": \"2026-11-10T00:00:00Z\"}\n",
+    );
+    let ev = d.join("events");
+    put(
+        &ev.join("471-a.jsonl"),
+        "{\"id\":\"x\",\"ev\":\"PreToolUse\",\"t\":\"2026-11-20T00:00:00Z\",\"task\":\"T22\"}\n",
+    );
+    let a: Vec<String> = [
+        "--root",
+        &d.display().to_string(),
+        "--dir",
+        &ev.display().to_string(),
+        "--projects",
+        &d.join("projects").display().to_string(),
+        "--dry-run",
+    ]
+    .iter()
+    .map(|s| (*s).to_owned())
+    .collect();
+    let r = super::cli_in(&a, Rooted::with(".", &[]).reader());
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(r.stdout.contains("refile: 0 lines moved"), "{}", r.stdout);
+    assert!(
+        r.stdout.contains("refile: 0 lines left whose task"),
+        "{}",
+        r.stdout
+    );
+}
