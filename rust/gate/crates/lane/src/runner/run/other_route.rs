@@ -55,7 +55,7 @@ fn open_on(
     dir: &Path,
     (rev, staging): (&str, Option<&str>),
     (hand_ins, all): (&[HandIn], &[HandIn]),
-    landed: &BTreeSet<String>,
+    (landed, repaired): (&BTreeSet<String>, &BTreeSet<String>),
 ) -> Vec<HandIn> {
     let on: Vec<&HandIn> = hand_ins
         .iter()
@@ -64,7 +64,8 @@ fn open_on(
     let commits: Vec<String> = on.iter().map(|h| h.commit.clone()).collect();
     let held = held_by(dir, rev, &commits);
     on.into_iter()
-        .filter(|h| held.contains(&h.commit))
+        // a repaired one (468 T127) is held by its repair's commit, which [`repaired`] asked: its own may be off main (reverted)
+        .filter(|h| held.contains(&h.commit) || repaired.contains(&h.commit))
         // only what its message completes (461 T247): a measurement's left-open task asks no tree and no tick at each step
         .map(|h| direct::completed(dir, h))
         // a task `staging` ticks is the snapshot's to carry to main (465 T18)
@@ -100,16 +101,27 @@ pub(super) fn tick(
 ) -> Result<(), String> {
     let all = all_hand_ins(l.common);
     let staging = staging_tip(l, tree);
-    let open = open_on(tree, ("HEAD", staging.as_deref()), (hand_ins, &all), landed);
+    let lane = log::read(l.common);
+    let fixed = repaired(landed, &lane);
+    let open = open_on(
+        tree,
+        ("HEAD", staging.as_deref()),
+        (hand_ins, &all),
+        (landed, &fixed),
+    );
     if open.is_empty() {
         return Ok(());
     }
     let on: Vec<&HandIn> = open.iter().collect();
-    let note = format!("landed on main by another route (a hand push or the direct route) - ticked by the lane ({at}), no gate");
+    let by_repair = if open.iter().any(|h| fixed.contains(&h.commit)) {
+        ", or its lane repair's commit"
+    } else {
+        ""
+    };
+    let note = format!("landed on main by another route (a hand push or the direct route{by_repair}) - ticked by the lane ({at}), no gate");
     let how = format!("the lane, on main by another route: {at}");
     let (_, gave, _) = direct::tick_held_by(tree, &on, &note, &how, &direct::push);
     // each refusal said once a key of the hand-ins that gave it (465 T18, f91; f92): those an earlier line gave for them dropped
-    let lane = log::read(l.common);
     let keys = keys(&lane, &on);
     let mut said: Vec<(String, BTreeSet<String>, BTreeSet<String>)> = Vec::new();
     for (w, from) in gave {
@@ -206,11 +218,27 @@ pub(super) fn at_step(
 ) -> Result<(), String> {
     let all = all_hand_ins(l.common);
     let clone = l.coordinator_tree();
+    // AN EJECTED HAND-IN ITS REPAIR LANDED (468 T127, `log::repaired_on`): read landed here, by its repair's id, and ticked
+    let pool = log::lines_of(&l.common.join(l7r_shared::builder_queue::LOG));
+    let lane = log::read(l.common);
+    let mut landed = landed.clone();
+    landed.extend(log::repaired_on(&clone, "origin/main", hand_ins, &lane, &pool).into_keys());
+    let fixed = repaired(&landed, &lane);
     let staging = staging_tip(l, &clone);
     let at_main = ("origin/main", staging.as_deref());
-    if open_on(&clone, at_main, (hand_ins, &all), landed).is_empty() {
+    if open_on(&clone, at_main, (hand_ins, &all), (&landed, &fixed)).is_empty() {
         return Ok(());
     }
     let tree = super::bring::reset(l, "the step")?;
-    tick(l, &tree, "the step", hand_ins, landed)
+    tick(l, &tree, "the step", hand_ins, &landed)
+}
+
+/// Those of `landed` the lane's log reads ejected: put there only by [`at_step`] for their repair's landing (468 T127), every
+/// other reader's set leaving the ejected out (`log::landed_on`, 461 T136).
+fn repaired(landed: &BTreeSet<String>, lane: &[serde_json::Value]) -> BTreeSet<String> {
+    landed
+        .iter()
+        .filter(|c| l7r_shared::lane_log::ejected(c, lane))
+        .cloned()
+        .collect()
 }

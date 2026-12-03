@@ -61,6 +61,48 @@ pub fn landed_on(dir: &Path, rev: &str, hand_ins: &[HandIn], log: &[Value]) -> B
     l7r_shared::lane_log::less_ejected(out, log)
 }
 
+/// THE EJECTED HAND-INS OF `hand_ins` THEIR REPAIR LANDED ON `rev` (468 T127), each with that repair's id: ejected by `log` (the
+/// lane's), whose last `eject` line names a repair a `done` line of `pool` (the pool's log) answers (`repair_of`) with a commit `rev`
+/// holds (`builder_done::held_by`) - whatever route the repair took: forward over the change or in place of it, handed in or an
+/// integrate repair with no `handed_in` and no done ref. WHY: such an answer is no change of any batch (`snapshot::review_only`, never
+/// ticked), so 468 T93's hand-in 1160ebd1a2, repaired forward by r179's 9da3564294 and landed with it by lane-129, stayed
+/// `ejected -> repair r179` and unticked on main until the session ticked it by hand. One git walk, asked only where one is ejected.
+#[must_use]
+pub fn repaired_on(
+    dir: &Path,
+    rev: &str,
+    hand_ins: &[HandIn],
+    log: &[Value],
+    pool: &[Value],
+) -> BTreeMap<String, String> {
+    let ejected: Vec<(&HandIn, &str)> = hand_ins
+        .iter()
+        .filter(|h| l7r_shared::lane_log::ejected(&h.commit, log))
+        .filter_map(|h| {
+            let eject = log.iter().rev().find(|l| {
+                l["event"] == "eject" && l["change"].as_str().is_some_and(|c| names(&h.commit, c))
+            })?;
+            Some((h, eject["repair"].as_str().filter(|r| !r.is_empty())?))
+        })
+        .collect();
+    let answers: Vec<(&str, String)> = pool
+        .iter()
+        .filter(|x| x["event"] == "done")
+        .filter_map(|x| Some((x["repair_of"].as_str()?, x["commit"].as_str()?.to_owned())))
+        .filter(|(r, _)| ejected.iter().any(|(_, e)| e == r))
+        .collect();
+    if answers.is_empty() {
+        return BTreeMap::new();
+    }
+    let commits: Vec<String> = answers.iter().map(|(_, c)| c.clone()).collect();
+    let held = l7r_gate_task::builder_done::held_by(dir, rev, &commits);
+    ejected
+        .into_iter()
+        .filter(|(_, r)| answers.iter().any(|(a, c)| a == r && held.contains(c)))
+        .map(|(h, r)| (h.commit.clone(), r.to_owned()))
+        .collect()
+}
+
 /// THE `flaky` LINES READ (461 T127; their writer `runner::run::flaky`): before it nothing read them, so a suite filed flaky stayed
 /// unfixed until someone read the log. A batch's lines (`lines`, from its `batch` line on), one indented row each for `make lane`:
 /// its attempt, the suites green alone, whether the set ran again, the kept logs.

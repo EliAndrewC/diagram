@@ -977,6 +977,7 @@ mod layout;
 mod mixed;
 mod other_route;
 mod outrun;
+mod repaired;
 mod snapshot;
 mod stream;
 mod switch;
