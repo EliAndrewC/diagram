@@ -171,3 +171,55 @@ fn the_lines_t23_left_are_placed_once() {
     let again = run(&[]).stdout;
     assert!(again.contains("refile: 0 lines moved\n"), "{again}");
 }
+
+/// 471 T25's dispatcher rule where its builder's brief names its feature by a bare number alone (`Audit for feature 474`): that
+/// number counts only for a feature some task-start worked: with none started the dispatch stays where it was filed, with 474's
+/// started it moves there.
+#[test]
+fn a_dispatchers_bare_number_counts_only_for_a_worked_feature() {
+    let d = crate::checks::scratch("measure-refile-left-bare");
+    world(&d);
+    let subagents = d.join("projects/p/s/subagents");
+    put(
+        &subagents.join("agent-A7.meta.json"),
+        "{\"description\":\"Audit for feature 474\",\"toolUseId\":\"tu-A7\"}",
+    );
+    put(
+        &subagents.join("agent-A7.jsonl"),
+        "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Audit.\"}]}}\n",
+    );
+    let ev = d.join("events");
+    put(
+        &ev.join("475-g.jsonl"),
+        &line("sub", "A7", "T24", ",\"tool\":\"Agent\",\"aid\":\"A6\""),
+    );
+    let a: Vec<String> = [
+        "--root",
+        &d.display().to_string(),
+        "--dir",
+        &ev.display().to_string(),
+        "--projects",
+        &d.join("projects").display().to_string(),
+        "--dry-run",
+    ]
+    .iter()
+    .map(|s| (*s).to_owned())
+    .collect();
+    let run = || super::cli_in(&a, Rooted::with(".", &[]).reader());
+    let unworked = run();
+    assert_eq!(unworked.code, 0, "{}", unworked.stderr);
+    let left = unworked
+        .stdout
+        .contains("refile: left in 475-g: 1 lines by task - T24 1\n");
+    assert!(left, "{}", unworked.stdout);
+    put(
+        &d.join(".git/task-starts.jsonl"),
+        "{\"feature\": \"474-f\", \"task\": \"T24\", \"utc\": \"2026-11-10T00:00:00Z\"}\n",
+    );
+    let worked = run();
+    assert_eq!(worked.code, 0, "{}", worked.stderr);
+    let moved = worked
+        .stdout
+        .contains("refile: 475-g -> 474-f: 1 lines (1 by brief, 0 by task id)\n");
+    assert!(moved, "{}", worked.stdout);
+}

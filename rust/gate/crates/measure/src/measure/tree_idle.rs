@@ -168,7 +168,7 @@ fn read_logs(logs: &[PathBuf], agents: &HashMap<String, String>, session: &str) 
             ("SubagentStart", Some(a)) => l.starts.entry(a.to_owned()).or_default().push(t),
             ("SubagentStop", Some(a)) => l.stops.entry(a.to_owned()).or_default().push(t),
             ("UserPromptSubmit" | "Stop", _) if e["sid"] == session => {
-                l.marks.push((t, ev == "Stop"))
+                l.marks.push((t, ev == "Stop"));
             }
             _ => {}
         }
@@ -202,10 +202,10 @@ fn inside(spans: &[(f64, f64)], t: f64) -> bool {
     reason = "a window's epoch second, positive"
 )]
 fn civil(t: f64) -> (String, String) {
-    let (y, mo, d, h, mi, s) = l7r_shared::log::civil(t as u64);
+    let (year, month, day, hour, min, sec) = l7r_shared::log::civil(t as u64);
     (
-        format!("{h:02}:{mi:02}"),
-        format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z"),
+        format!("{hour:02}:{min:02}"),
+        format!("{year:04}-{month:02}-{day:02}T{hour:02}:{min:02}:{sec:02}Z"),
     )
 }
 
