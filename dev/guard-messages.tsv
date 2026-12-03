@@ -490,6 +490,7 @@ c916d77692a2f8db	BASELINE	1246	main-tree-hooks	refuse	unreviewed - stood before 
 c91b3477e0191643	BASELINE	276	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this make call sets Q twice, and make silently keeps only
 c997198336fec401	BASELINE	256	workflow-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: check-wave unit N - a guard of its type refused it:
 c9c5826237d99d7d	PASS	560	spec-commit-hooks	refuse	message-check a430dd1274c665e91		BLOCKED: a spec-cycle commit carries only its own feature's files. Outside feature
+c9ccb3c356ca0c26	PASS	814	pool-idle-hooks	block	message-check a225339cb0f607fce		pool-idle: <path> is free and N TN is READY, overlapping no task
 caf321ee8e44ba80	PASS	180	readme-hooks	refuse	message-check a4beff929301454d7		BLOCKED: README_OK with no reason given. Give one where the token is,
 cb89d15665249389	PASS	388	pool-idle-hooks	block	message-check ae2df0072802c83d4		pool-idle: batch N-N is open on the lane, and no make lane-wait
 cbfeaa3ae6de4122	PASS	882	context-cap-hooks	refuse	ab7bffa0599f317c4		BLOCKED: this builder's context is N tokens, past the cap of N:

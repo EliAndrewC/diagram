@@ -812,6 +812,14 @@ fn a_gm_wait_with_no_question_is_refused_and_a_waiting_line_says_how_long() {
     let why =
         "queue-add: refused - waits=GM: no open GM question names T01 (make gm-review lists them)";
     assert_eq!((said.code, said.stderr.starts_with(why)), (2, true));
+    // 468 T102: a lane condition is sent to `waits=lane:`, in the refusal and the usage line both
+    let lane = "a lane condition is no GM wait: WAITS=\"lane:lane-<n>\" or WAITS=\"lane:r<n>\"";
+    assert!(said.stderr.contains(lane), "{}", said.stderr);
+    assert!(
+        said.stderr.contains(" lane:<batch|repair> alone session>"),
+        "{}",
+        said.stderr
+    );
     assert!(!root.join("specs/9001-x/queue.txt").exists());
     // by id: the row must be an open question
     put(&root, "specs/9001-x/gm-review.jsonl", ASKED);

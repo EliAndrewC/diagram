@@ -38,7 +38,7 @@ use crate::builder_brief::{feature_dir, task_line};
 use crate::builder_tree::{self, feature_key, refused, Pool};
 use crate::reply;
 
-const ADD_USAGE: &str = "usage: make queue-add T=<task(s)> KIND=fix|measurement|build-half|closing-half [F=<feature>] [JOBS=<1-3>] [MEASURES=<things measured>] [LOAD=1] [CRATE=\"<crate dirs>\"] [FILES=\"<paths or prefixes>\"] [WAITS=\"<T<n> GM:<f>#<row> alone session>\"] [NOTE=\"<a note>\"]\n";
+const ADD_USAGE: &str = "usage: make queue-add T=<task(s)> KIND=fix|measurement|build-half|closing-half [F=<feature>] [JOBS=<1-3>] [MEASURES=<things measured>] [LOAD=1] [CRATE=\"<crate dirs>\"] [FILES=\"<paths or prefixes>\"] [WAITS=\"<T<n> GM:<f>#<row> lane:<batch|repair> alone session>\"] [NOTE=\"<a note>\"]\n";
 const HEADER: &str = "# The builders' queue of this feature: one entry a line, in the order to hand out. make queue lists it with each entry's state\n# computed (landed, built, in flight, waiting, READY); make builder-next names the next; make queue-add appends, and a plain edit\n# does as well. A line STAYS until its task is landed; a task that needs another builder gets another line. The format and the\n# rules: rust/guard/shared/src/builder_queue.rs.\n# <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]\n";
 const RULE: &str = "  (two entries overlap where a crate or path of one is the other's, or lies under it by whole path components)\n";
 
@@ -573,7 +573,7 @@ fn unmet_waits(
     }
     // 468 T90: a GM wait holds only while an open GM question names it - refused here, flagged and not held where a plain edit wrote it
     if entry.gm && queue::gm::asked(&p.clone, key, entry).is_none() {
-        return Some(format!("waits=GM: no open GM question names {} (make gm-review lists them) - ask it first (make gm-question F={key} Q=\"<the question, naming the task>\" SOURCE=\"<what raised it>\") and write WAITS=\"GM:<feature>#<the row it prints>\"; a lane condition is no GM wait: WAITS=\"T<n>\", the task whose landing ends it, or WAITS=session", entry.name()));
+        return Some(format!("waits=GM: no open GM question names {} (make gm-review lists them) - ask it first (make gm-question F={key} Q=\"<the question, naming the task>\" SOURCE=\"<what raised it>\") and write WAITS=\"GM:<feature>#<the row it prints>\"; a lane condition is no GM wait: WAITS=\"lane:lane-<n>\" or WAITS=\"lane:r<n>\", ended when that batch lands; a task wait WAITS=\"T<n>\"", entry.name()));
     }
     // 468 T94: a lane wait holds only while the lane's log forms its batch - refused here, flagged and not held where a plain edit wrote it
     let lane = l7r_shared::lane_log::lines_of(&l7r_shared::lane_log::write::path(&p.common));

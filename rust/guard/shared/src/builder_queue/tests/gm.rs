@@ -37,6 +37,11 @@ fn a_gm_wait_with_no_open_question_holds_nothing_and_is_flagged() {
     let flag = flagged(&b, 0, &BTreeSet::new(), "  ");
     let want = "  FLAG: T3 waits=GM but no open GM question names it, so it is READY.";
     assert!(flag.starts_with(want), "{flag}");
+    // 468 T102: a lane condition is sent to its own word, never to `waits=session` only an edit ends
+    assert!(
+        flag.contains("a lane condition waits=lane:lane-<n> or waits=lane:r<n>"),
+        "{flag}"
+    );
     // the Stop guard's block names it, flagged
     let Verdict::Idle(i) = idle(&clone, 3) else {
         panic!("idle")

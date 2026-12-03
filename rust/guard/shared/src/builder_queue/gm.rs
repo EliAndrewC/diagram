@@ -5,7 +5,7 @@
 //! gm-question` prints it, from 0, an unparsed line no row); a bare `waits=GM` is held by an open question of its own feature whose
 //! text names one of its tasks. With none, the word holds NOTHING - the entry is READY and flagged ([`flag`]), so `make
 //! builder-next` and the pool-idle Stop guard hand it out - and `make queue-add` refuses it. A lane condition is no GM wait: it
-//! waits on the task whose landing ends it (`waits=T<n>`) or on the session (`waits=session`).
+//! waits on the lane batch or repair whose landing ends it (`waits=lane:<batch|repair>`, 468 T94; named in both messages, 468 T102).
 // GUARD_EDIT_OK: feature 468 T90 - a GM wait held only by an open GM question
 
 use std::path::Path;
@@ -136,5 +136,5 @@ pub fn flag(e: &Entry, unasked: bool, pad: &str) -> String {
     if !e.gm || !unasked {
         return String::new();
     }
-    format!("{pad}FLAG: {} waits=GM but no open GM question names it, so it is READY. Ask one (make gm-question F= Q= SOURCE=, which prints its row) and write waits=GM:<feature>#<row>, or drop the word; or use waits=T<n> / waits=session\n", e.name())
+    format!("{pad}FLAG: {} waits=GM but no open GM question names it, so it is READY. Ask one (make gm-question F= Q= SOURCE=, which prints its row) and write waits=GM:<feature>#<row>, or drop the word; a task wait waits=T<n>; a lane condition waits=lane:lane-<n> or waits=lane:r<n>, ended when that batch lands\n", e.name())
 }
