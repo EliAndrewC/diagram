@@ -26,6 +26,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T138 find why rust/gate/crates/lane/src/runner/check/moved/tests.rs's moved::tests::under_the_staged_tiers_the_ask_follows_develop_not_the_lane_tree is intermittently red and fix it: the fix-up 00fae0fc49's Decision 3 saw it fail in one of three coverage runs (left unfiled there; filed by T125 from the tier review of lane-128's finding f191) - reproduce by running the test in a loop, alone and under the coverage run, and name the race or shared state before the fix
       research: rendering
+- [ ] T139 the headless tier-cycle (lane-dispatch=runner) still leaves its writes uncommitted or the clone behind staging when the session holds uncommitted edits in the coordinator tree: 3 of 15 passes lane-129..144 on 2026-12-03 - lane-137 (12:45Z) and lane-144 (15:22Z) left /diagram/.worktrees/coordinator at its old HEAD, its checkout blocked by the session's specs/470-builder-throughput/plan.md and tasks.md; lane-143's check (15:15Z) exited DO=fixed 1 with f201/f202 (470 T88, T89) written uncommitted, filed by hand with make file-staged - the hand step 468 T117 removed for a clean tree; read from /diagram/.git/l7r-lane/agents/lane-1{37,43,44}-*.log; rust/gate/crates/lane/src/dispatch.rs, the tier-review DO=fixed/record filing step
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
