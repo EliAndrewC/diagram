@@ -659,19 +659,10 @@ fn folder_key(folder: &Path, sheet: &str) -> String {
 }
 
 /// [`content_key`] of a sheet whose drawing and notes are these bytes (an absent file's are none), wherever they were read from: the
-/// folder, or a version in git history (451 T214, `scoped::recover`).
+/// folder, or a version in git history (451 T214, `scoped::recover`). The formula is `l7r_shared`'s, which the scratch sweep reads too
+/// (473 T09).
 fn files_key(sheet: &str, svg: &[u8], notes: &[u8]) -> String {
-    let mut data = Vec::new();
-    for (name, bytes) in [
-        (format!("{sheet}.svg"), svg),
-        (format!("{sheet}.notes.md"), notes),
-    ] {
-        data.extend_from_slice(name.as_bytes());
-        data.push(0);
-        data.extend_from_slice(bytes);
-        data.push(0);
-    }
-    l7r_shared::sha256::hex(&data)[..16].to_owned()
+    l7r_shared::sha256::sheet_key(sheet, svg, notes)
 }
 
 /// A unit's content key, its sheet looked up (`content-key`): what the review gate and the round arbiter ask.

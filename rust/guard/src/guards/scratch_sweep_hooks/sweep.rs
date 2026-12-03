@@ -139,6 +139,7 @@ fn aged(c: &Config, root: &Path, now: SystemTime) -> Vec<(PathBuf, &'static str)
     );
     out.extend(leftovers::snapshots(c, ago(c.snapshot_age)));
     out.extend(leftovers::dead_stores(c, cutoff));
+    out.extend(leftovers::event_copies(c, cutoff));
     out
 }
 

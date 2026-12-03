@@ -6,8 +6,8 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use super::{
-    credentials_kept, dead_stores, feature_named, git_dirs, landed, number, open_elsewhere,
-    scratchpad, snapshots, CREDENTIALS,
+    credentials_kept, dead_stores, event_copies, feature_named, git_dirs, landed, number,
+    open_elsewhere, scratchpad, snapshots, CREDENTIALS,
 };
 use crate::guards::scratch_sweep_hooks::Config;
 use crate::shared::tempdir::TempDir;
@@ -60,14 +60,25 @@ fn names(found: &[(PathBuf, &str)], top: &Path) -> Vec<String> {
 }
 
 #[test]
-fn a_snapshot_goes_idle_a_week_unless_the_review_tree_took_it() {
+fn a_snapshot_goes_idle_a_week_unless_it_carries_a_verdict() {
     let (base, c) = world();
     let top = &*base;
     let clone = c.clones.join("clone/.git/review-snapshot");
     put(top, &clone.join("building-review--old/dispatch.md"), 8);
     put(top, &clone.join("building-review--fresh/dispatch.md"), 1);
-    // the review tree's: its copy keys the unit's content key after its review (`tree::of_unit`), kept whatever its age
-    put(top, &clone.join("glyph-check--tree/tree.json"), 30);
+    // the review tree's, its verdict carried by its copy: its copy keys the unit's content key after its review (`tree::of_unit`),
+    // kept whatever its age (473 T09)
+    let carried = format!(
+        r#"{{"verdict": "PASS", "content_key": "{}"}}"#,
+        sheet_key("s", "x", "x")
+    );
+    tree_snap(
+        top,
+        &c.clones.join("clone/.git"),
+        "glyph-check--tree",
+        30,
+        Some(&carried),
+    );
     put(
         top,
         &c.mirror
@@ -86,6 +97,100 @@ fn a_snapshot_goes_idle_a_week_unless_the_review_tree_took_it() {
     // the worktree's .git is a file: no git directory of its own
     let gits = git_dirs(&c).len();
     assert_eq!(gits, 2);
+}
+
+/// The content key of a sheet's drawing and notes, as the reviews crate's `files_key` hashes them, written out here so the test pins
+/// the formula rather than calling the code it checks.
+fn sheet_key(sheet: &str, svg: &str, notes: &str) -> String {
+    let data = format!("{sheet}.svg\0{svg}\0{sheet}.notes.md\0{notes}\0");
+    crate::shared::sha256::hex(data.as_bytes())[..16].to_owned()
+}
+
+/// A review tree's snapshot of `unit` on sheet `s` (its copy's drawing and notes both `x`), `days` idle, and its verdict where given.
+fn tree_snap(top: &Path, git: &Path, unit: &str, days: u64, verdict: Option<&str>) {
+    let dir = git.join("review-snapshot").join(unit);
+    put(top, &dir.join("clone/s.svg"), days);
+    put(top, &dir.join("clone/s.notes.md"), days);
+    std::fs::write(
+        dir.join("tree.json"),
+        r#"{"commit": "c", "key": "k", "on": "s"}"#,
+    )
+    .unwrap();
+    File::open(dir.join("tree.json"))
+        .unwrap()
+        .set_modified(ago(days))
+        .unwrap();
+    File::open(&dir).unwrap().set_modified(ago(days)).unwrap();
+    if let Some(v) = verdict {
+        let file = git.join("review-verdicts").join(format!("{unit}.json"));
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(&file, v).unwrap();
+    }
+}
+
+/// 473 T09: a review tree's snapshot is kept, whatever its age, only while a verdict is carried by its copy (`prereq::carried`: a
+/// PASS or NEEDS-WORK whose content key, or whose clean change-scoped round's `to`, is the copy's key); one carrying none goes idle
+/// past the snapshot age like any other - 33 of the mirror's 58 had no verdict at all and 10 a verdict on another key (2026-12-03).
+#[test]
+fn a_review_tree_s_snapshot_goes_idle_once_it_carries_no_verdict() {
+    let (base, c) = world();
+    let top = &*base;
+    let git = c.mirror.join(".git");
+    let key = sheet_key("s", "x", "x");
+    let pass = |k: &str| format!(r#"{{"verdict": "PASS", "content_key": "{k}"}}"#);
+    tree_snap(top, &git, "glyph-check--carried", 30, Some(&pass(&key)));
+    let scoped = format!(
+        r#"{{"verdict": "NEEDS-WORK", "content_key": "old", "scoped": {{"clean": true, "from": "old", "to": "{key}"}}}}"#
+    );
+    tree_snap(top, &git, "glyph-check--scoped", 30, Some(&scoped));
+    let unclean = format!(
+        r#"{{"verdict": "PASS", "content_key": "old", "scoped": {{"clean": false, "from": "old", "to": "{key}"}}}}"#
+    );
+    tree_snap(top, &git, "glyph-check--unclean", 30, Some(&unclean));
+    tree_snap(top, &git, "glyph-check--moved", 30, Some(&pass("other")));
+    tree_snap(top, &git, "glyph-check--none", 30, None);
+    let nr = format!(r#"{{"verdict": "NOT-REVIEWABLE", "content_key": "{key}"}}"#);
+    tree_snap(top, &git, "glyph-check--nr", 30, Some(&nr));
+    tree_snap(top, &git, "glyph-check--torn", 30, Some("{"));
+    // a review in progress: no verdict yet, taken a day ago
+    tree_snap(top, &git, "glyph-check--fresh", 1, None);
+    assert_eq!(
+        names(&snapshots(&c, ago(7)), top),
+        [
+            "diagram/.git/review-snapshot/glyph-check--moved",
+            "diagram/.git/review-snapshot/glyph-check--none",
+            "diagram/.git/review-snapshot/glyph-check--nr",
+            "diagram/.git/review-snapshot/glyph-check--torn",
+            "diagram/.git/review-snapshot/glyph-check--unclean",
+        ]
+    );
+}
+
+/// 473 T09: a hand-made copy of an event log beside it (`449-rust-codebase.jsonl.pre-t168`, 27 MB, made before a refile on
+/// 2026-11-23 and read by nothing since) goes idle past the sweep's age; the logs themselves, and the layout cutover's `.pre-463`
+/// files outside the event logs' directory, never.
+#[test]
+fn an_event_log_s_copy_goes_idle_and_the_log_never() {
+    let (base, c) = world();
+    let top = &*base;
+    let events = c.mirror.join(".git/l7r-events");
+    put(top, &events.join("449-rust-codebase.jsonl.pre-t168"), 10);
+    put(top, &events.join("449-rust-codebase.jsonl"), 10);
+    put(top, &events.join("450-x.jsonl.pre-t9"), 1);
+    put(
+        top,
+        &c.clones
+            .join("clone/.git/l7r-events/400-y.jsonl.pre-refile"),
+        10,
+    );
+    put(top, &c.mirror.join(".git/pairing-key.pre-463"), 10);
+    assert_eq!(
+        names(&event_copies(&c, ago(3)), top),
+        [
+            "diagram/.clones/clone/.git/l7r-events/400-y.jsonl.pre-refile",
+            "diagram/.git/l7r-events/449-rust-codebase.jsonl.pre-t168"
+        ]
+    );
 }
 
 #[test]

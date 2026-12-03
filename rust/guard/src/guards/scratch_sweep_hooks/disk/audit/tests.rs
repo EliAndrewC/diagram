@@ -161,13 +161,27 @@ fn the_audit_sizes_the_clones_leftovers_within_them_and_counts_only_this_project
     );
     // a name that only begins like the mirror's slug is another project's
     put(&c.projects.join(format!("{slug}x")).join("s.jsonl"), 8_000);
+    // the review tree's snapshot of sheet `s` (no copy, so its key is the empty sheet's), its verdict carried by it (473 T09)
+    let work = base.join("diagram/.clones/work/.git");
+    std::fs::write(
+        work.join("review-snapshot/glyph-check--a/tree.json"),
+        r#"{"on": "s"}"#,
+    )
+    .unwrap();
+    std::fs::create_dir_all(work.join("review-verdicts")).unwrap();
+    let key = crate::shared::sha256::sheet_key("s", b"", b"");
+    std::fs::write(
+        work.join("review-verdicts/glyph-check--a.json"),
+        format!(r#"{{"verdict": "PASS", "content_key": "{key}"}}"#),
+    )
+    .unwrap();
     let out = audit(&c, SystemTime::now()).stdout;
     for want in [
         "the tasks' scratch in the git directories <tree>/.git/t<N>* (1 entries; within the clones and the mirror above, not added again)",
         "/t204  (a task's scratch: make land takes its directory",
         "/T432-scratch  (a handoff's scratch: make land takes a folder",
         "/T432-a1.md  (a builder's handoff note",
-        "/glyph-check--a  (the review tree's: kept until taken again",
+        "/glyph-check--a  (the review tree's, carrying its verdict: kept until taken again",
         "/building-review--b  (the sweep takes it idle 7 days",
         "/rust  (the live cache",
         "/rolls  (a dead store: the sweep takes it idle",

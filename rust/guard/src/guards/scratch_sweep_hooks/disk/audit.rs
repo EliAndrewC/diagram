@@ -299,8 +299,9 @@ fn within_places(c: &Config) -> Vec<Place> {
                 .flat_map(|g| {
                     let snaps = g.join("review-snapshot");
                     dirs(&snaps, &|_, _| true, &|n| {
-                        if snaps.join(n).join("tree.json").exists() {
-                            "the review tree's: kept until taken again".to_owned()
+                        if sweep::leftovers::carries_verdict(g, &snaps.join(n)) {
+                            "the review tree's, carrying its verdict: kept until taken again"
+                                .to_owned()
                         } else {
                             format!(
                                 "the sweep takes it idle {} days",

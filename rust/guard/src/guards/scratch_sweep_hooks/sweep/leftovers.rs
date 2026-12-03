@@ -15,14 +15,24 @@
 //!   `dispatch.md` on disk and 53 taken again since. A snapshot without `tree.json` is read only by its unit's dispatch (`prereq.rs`'s
 //!   `stale_maps`, the pair guard's prompt file), so a week idle is 16 times the oldest read. One WITH `tree.json` (the review tree's,
 //!   451 T164: 58, all of 2026-11-23) is read after its review too - `tree::of_unit` keys the unit's content key, its verdict's carry,
-//!   the checkpoint and the arbiter's round count to its copy, and without it they read the live pool - so it is KEPT whatever its age,
-//!   until its unit is snapshotted again. Cost: those snapshots' bytes (about 0.9 GB on the day) held; the alternative priced, taking
-//!   one whose copy matches the live pool's sheet, needs the pool walk this crate does not have. Chosen by the T246 builder.
+//!   the checkpoint and the arbiter's round count to its copy, and without it they read the live pool - so it is KEPT whatever its age
+//!   while it CARRIES A VERDICT ([`carries_verdict`], 473 T09): its unit's verdict a PASS or NEEDS-WORK whose content key, or whose
+//!   clean change-scoped round's `to`, is the copy's key - `prereq::carried`'s test, the one way a reader's answer hangs on the copy.
+//!   One carrying none - no verdict yet, a NOT-REVIEWABLE, a verdict keyed to another copy - goes idle past the snapshot age as any
+//!   other: a review in progress is read within hours (the measurement above), and `make verify` takes it again. MEASURED 2026-12-03
+//!   over the mirror's 58 (218 MB, all the review tree's): 33 with no verdict, 10 a verdict on another key, 12 carried by the copy
+//!   alone (the live sheet moved since) and 3 whose copy is the live sheet; so 43 (about 170 MB) go and 15 (about 60 MB) stay. Cost
+//!   kept: a carried snapshot stays until its unit is snapshotted again, even once its unit is owed nowhere; telling that needs the
+//!   owed units of every tree, which this crate does not have.
 //! - A DEAD STORE of the generation cache, `<tree>/.gencache/<store>` other than `rust` ([`dead_stores`]): the Python engine's roll
 //!   store and per-map entries (6.1 GB of `rolls` in one clone, unwritten since that engine was deleted on 2026-11-07, which
 //!   `sync-with-main.sh` already calls a dead store; no code reads `.gencache/` but `.gencache/rust`, `rg '\.gencache'` 2026-11-25),
 //!   taken once idle past `SCRATCH_SWEEP_DAYS`. The live cache, `.gencache/rust` (16 MB), holds its own lock and read table and is
 //!   never taken.
+//! - AN EVENT LOG'S COPY, `.git/l7r-events/<log>.jsonl.pre-<what>` ([`event_copies`], 473 T09): a hand-made copy kept before a
+//!   rewrite of the log (`449-rust-codebase.jsonl.pre-t168`, 27 MB, before 451 T168's refile on 2026-11-23), which no reader opens -
+//!   they read `*.jsonl`, and `measure audit` passes the copy over by name - taken once idle past `SCRATCH_SWEEP_DAYS`. The layout
+//!   cutover's `.pre-463` files sit in the git directory itself, not here, and are never taken.
 //!
 //! The trees are the mirror and every directory under the clones directory (and, in the develop branch layout, under the main
 //! checkout's `.worktrees/`, 463 T023); a git directory is a tree's own `.git` directory (a
@@ -91,13 +101,71 @@ pub(crate) fn live_store(name: &str) -> bool {
     name == LIVE_STORE
 }
 
-/// The review snapshots without `tree.json`, idle since `cutoff`.
+/// The review snapshots idle since `cutoff` that carry no verdict: every one without `tree.json`, and a review tree's whose copy no
+/// verdict is carried by ([`carries_verdict`], 473 T09).
 pub(super) fn snapshots(c: &Config, cutoff: SystemTime) -> Vec<(PathBuf, &'static str)> {
     git_dirs(c)
         .iter()
-        .flat_map(|g| children(&g.join("review-snapshot")))
-        .filter(|(p, _, m)| m.is_dir() && !p.join("tree.json").exists() && idle(p, cutoff))
-        .map(|(p, _, _)| (p, "a review snapshot idle past its age, no review tree's"))
+        .flat_map(|g| {
+            children(&g.join("review-snapshot"))
+                .into_iter()
+                .filter(|(p, _, m)| m.is_dir() && !carries_verdict(g, p) && idle(p, cutoff))
+                .map(|(p, _, _)| {
+                    (
+                        p,
+                        "a review snapshot idle past its age, carrying no verdict",
+                    )
+                })
+        })
+        .collect()
+}
+
+/// A JSON file's object, or `Null` where it is missing or torn.
+fn json_at(path: &Path) -> serde_json::Value {
+    std::fs::read_to_string(path)
+        .ok()
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or_default()
+}
+
+/// Whether the review snapshot `snap` in the git directory `git` is the review tree's (`tree.json`) and its unit's verdict is carried
+/// by its copy, as `prereq::carried` reads one (473 T09): a PASS or NEEDS-WORK whose content key is the copy's, or whose clean
+/// change-scoped round moved it to the copy's - so a reader's answer would change were it taken.
+pub(crate) fn carries_verdict(git: &Path, snap: &Path) -> bool {
+    let tree = json_at(&snap.join("tree.json"));
+    let Some(on) = tree.get("on").and_then(serde_json::Value::as_str) else {
+        return false;
+    };
+    let unit = snap.file_name().unwrap_or_default().to_string_lossy();
+    let v = json_at(&git.join("review-verdicts").join(format!("{unit}.json")));
+    let text = |v: &serde_json::Value, k: &str| {
+        v.get(k)
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or_default()
+            .to_owned()
+    };
+    let at = text(&v, "content_key");
+    if !matches!(text(&v, "verdict").as_str(), "PASS" | "NEEDS-WORK") || at.is_empty() {
+        return false;
+    }
+    let read = |ext: &str| {
+        std::fs::read(snap.join("clone").join(format!("{on}.{ext}"))).unwrap_or_default()
+    };
+    let copy = crate::shared::sha256::sheet_key(on, &read("svg"), &read("notes.md"));
+    let scoped = v.get("scoped").cloned().unwrap_or_default();
+    at == copy
+        || (scoped.get("clean") == Some(&serde_json::Value::Bool(true))
+            && text(&scoped, "from") == at
+            && text(&scoped, "to") == copy)
+}
+
+/// The event logs' hand-made copies (`<log>.jsonl.pre-<what>`) in every git directory, idle since `cutoff` (473 T09).
+pub(super) fn event_copies(c: &Config, cutoff: SystemTime) -> Vec<(PathBuf, &'static str)> {
+    git_dirs(c)
+        .iter()
+        .flat_map(|g| children(&g.join("l7r-events")))
+        .filter(|(p, name, _)| name.contains(".jsonl.pre-") && idle(p, cutoff))
+        .map(|(p, _, _)| (p, "an event log's hand-made copy, idle"))
         .collect()
 }
 

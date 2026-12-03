@@ -209,6 +209,24 @@ pub fn hex(data: &[u8]) -> String {
     hex_with(data, sha_ni())
 }
 
+/// A review's content key of a sheet whose drawing and notes are these bytes (an absent file's are none): the first 16 hex digits of
+/// each file's name, a NUL, its bytes and a NUL, the drawing first. The reviews crate keys a verdict to it (`prereq::files_key`) and
+/// the scratch sweep reads it to tell a review snapshot that still carries a verdict (473 T09), so the two never drift apart.
+#[must_use]
+pub fn sheet_key(sheet: &str, svg: &[u8], notes: &[u8]) -> String {
+    let mut data = Vec::new();
+    for (name, bytes) in [
+        (format!("{sheet}.svg"), svg),
+        (format!("{sheet}.notes.md"), notes),
+    ] {
+        data.extend_from_slice(name.as_bytes());
+        data.push(0);
+        data.extend_from_slice(bytes);
+        data.push(0);
+    }
+    hex(&data)[..16].to_owned()
+}
+
 /// [`hex`], on the SHA instructions or not as `fast` says.
 fn hex_with(data: &[u8], fast: bool) -> String {
     const DIGITS: &[u8; 16] = b"0123456789abcdef";
@@ -243,7 +261,16 @@ fn hex_with(data: &[u8], fast: bool) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{hex, hex_with};
+    use super::{hex, hex_with, sheet_key};
+
+    #[test]
+    fn a_sheet_s_key_hashes_its_two_files_named() {
+        assert_eq!(
+            sheet_key("s", b"x", b"x"),
+            hex(b"s.svg\0x\0s.notes.md\0x\0")[..16]
+        );
+        assert_eq!(sheet_key("s", b"", b"").len(), 16);
+    }
 
     #[test]
     fn the_standards_vectors() {
