@@ -500,12 +500,19 @@ fn a_task_qualified_by_its_log_s_own_number_is_its_own() {
 /// 471 T16: the task-id and fallback rules re-file only lines written before 451 T56's writer landed (2026-11-21T08:32:51Z); a later
 /// line was filed by the writer's own chain (and since 451 T161 and T529 by its own words), so it is left where it is, counted apart.
 /// On 2026-12-01 the unbounded rules, run DRY over the clone's 49 logs, would have moved 5,977 such lines by the fallback alone.
+/// 471 T24: the brief rule is bounded the same way. On 2026-12-02 its 161 moves (DRY, the clone's 53 logs) were all written after both
+/// writers (2026-11-24 to 12-02), 147 of them 451 T420 lines sent to 452, which has no T420, by a brief naming `(T420, T425, 452)`.
 #[test]
-fn a_line_the_writer_filed_is_not_moved_by_task_id_or_the_fallback() {
+fn a_line_the_writer_filed_is_not_moved_by_brief_task_id_or_the_fallback() {
     let d = crate::checks::scratch("measure-refile-bound");
     put(&d.join("specs/385-c/tasks.md"), "- [ ] T03 old\n");
     put(&d.join("specs/449-b/tasks.md"), "- [ ] T236 y\n");
     put(&d.join("specs/451-a/tasks-done.md"), "- [x] T47 flake\n");
+    put(&d.join("specs/452-d/tasks.md"), "- [ ] T1 plan\n");
+    put(
+        &d.join("projects/p/s1/subagents/agent-a452.meta.json"),
+        r#"{"description":"452 T1: the briefs"}"#,
+    );
     put(
         &d.join(".git/task-starts.jsonl"),
         concat!(
@@ -520,9 +527,13 @@ fn a_line_the_writer_filed_is_not_moved_by_task_id_or_the_fallback() {
         concat!(
             // before the bound: moved by the fallback (451-a's T45 the clone's last start)
             "{\"t\":\"2026-11-21T08:00:00Z\",\"sid\":\"m\",\"ev\":\"Stop\",\"id\":\"o1\",\"task\":\"T47\"}\n",
+            // by brief before the bound: moved, its task the brief's
+            "{\"t\":\"2026-11-21T08:00:00Z\",\"sid\":\"s1\",\"ev\":\"PreToolUse\",\"id\":\"o2\",\"by\":\"a452\"}\n",
             // after it: a task-id move (449-b's fresh T236 start) and a fallback move, both left
             "{\"t\":\"2026-11-22T12:00:00Z\",\"sid\":\"m\",\"ev\":\"Stop\",\"id\":\"n1\",\"task\":\"T236\"}\n",
             "{\"t\":\"2026-11-22T12:00:00Z\",\"sid\":\"m\",\"ev\":\"Stop\",\"id\":\"n2\",\"task\":\"T47\"}\n",
+            // by brief after it (471 T24): left, counted apart
+            "{\"t\":\"2026-11-22T12:00:00Z\",\"sid\":\"s1\",\"ev\":\"PreToolUse\",\"id\":\"n3\",\"by\":\"a452\"}\n",
         ),
     );
     let (root, dir) = (d.display().to_string(), ev.display().to_string());
@@ -538,12 +549,15 @@ fn a_line_the_writer_filed_is_not_moved_by_task_id_or_the_fallback() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     for want in [
         "refile: 385-c -> 451-a: 1 lines (0 by brief, 0 by task id, 1 by the fallback)\n",
-        "refile: 1 lines moved\n",
+        "refile: 385-c -> 452-d: 1 lines (1 by brief, 0 by task id)\n",
+        "refile: 2 lines moved\n",
         "refile: 2 lines left whose task",
         "refile: 2 of them written since 451 T56's writer (2026-11-21T08:32:51Z), which the task-id and fallback rules leave where the writer filed them (471 T16)\n",
+        "refile: 1 lines written since 451 T56's writer (2026-11-21T08:32:51Z) whose dispatch's brief names another feature, which the brief rule leaves where the writer filed them (471 T24)\n",
     ] {
         assert!(r.stdout.contains(want), "{want:?} in {}", r.stdout);
     }
-    assert_eq!(ids(&ev.join("385-c.jsonl")), ["n1:T236", "n2:T47"]);
+    assert_eq!(ids(&ev.join("385-c.jsonl")), ["n1:T236", "n2:T47", "n3:-"]);
     assert_eq!(ids(&ev.join("451-a.jsonl")), ["o1:T47"]);
+    assert_eq!(ids(&ev.join("452-d.jsonl")), ["o2:T1"]);
 }

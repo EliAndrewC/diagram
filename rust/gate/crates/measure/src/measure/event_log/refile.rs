@@ -15,6 +15,8 @@
 //!   72 h before the line names none (451 T53's `STALE_START_S`).
 //! - BOUNDED (471 T16): the task-id and fallback rules take only a line written before 451 T56's writer landed ([`WRITER_SINCE`]); a
 //!   later line was filed by the writer's own chain, is left where it is and counted apart.
+//!   The brief rule likewise (471 T24): its 161 moves of 2026-12-02 were all of lines written after it, 147 of them a 451 T420 builder's
+//!   lines sent to 452, which has no T420, by a brief naming `(T420, T425, 452)`.
 //! - BY THE FALLBACK (451 T56): where no start names the task, the writer's next link - feature.json at the line's time, which
 //!   `make task-start` rewrites to the feature it starts, so the feature of the clone's last start by then - when that feature has the
 //!   id, the line marked `"fallback": true` as the writer marks it. WHY: 451 T47's three spec-fidelity rounds, briefed `T47 plan review`,
@@ -66,7 +68,8 @@ const CARRYING: [&str; 4] = ["tick", "task-start", "decide", "land"];
 /// `task-start` `PostToolUse` line); a longer call's `PreToolUse` finds no start of its own and is left, counted.
 const START_SLACK: f64 = 60.0;
 /// The writer of 451 T56 (61edde981d, landed 2026-11-21T03:32:51-05:00) runs the task-id and fallback rules itself as it files a line,
-/// and since 451 T161 and T529 files a line by its own words first, so those two rules re-file only a line written before it (471 T16).
+/// and since 451 T161 and T529 files a line by its own words first, so those two rules re-file only a line written before it (471 T16),
+/// and the brief rule too (471 T24: T26's writer already filed by brief).
 /// WHY: on 2026-12-01, run DRY over the clone's 49 logs without this bound, they would have moved 7,018 lines, 5,977 by the fallback
 /// (467 -> 461 2,577, 468 -> 461 1,556, 462 -> 451 617), lines feature.json's guess would misfile. CONVENTION: the commit's time, the
 /// clones' hooks rebuilt from main within minutes of it; the 451 T47 lines that motivated T56 (2026-11-20T23:56Z) fall before it.
@@ -316,7 +319,12 @@ enum Rule {
 }
 
 /// Where one line of `feature`'s log belongs: None to stay, else the feature, the rule and the line as written there.
-fn verdict(facts: &mut Facts, feature: &str, raw: &str) -> Option<(String, Rule, String)> {
+fn verdict(
+    facts: &mut Facts,
+    feature: &str,
+    raw: &str,
+    briefed_newer: &mut usize,
+) -> Option<(String, Rule, String)> {
     let Ok(Value::Object(mut e)) = serde_json::from_str::<Value>(raw) else {
         return None;
     };
@@ -341,6 +349,11 @@ fn verdict(facts: &mut Facts, feature: &str, raw: &str) -> Option<(String, Rule,
         facts.starts.iter().any(|(s, _, _)| s == f)
     });
     if let Some(to) = briefed.filter(|g| g != feature && !carried) {
+        // 471 T24: the writer filed a later line by this brief already, or by a word it puts first (a `T=`, a correction)
+        if at >= facts.since {
+            *briefed_newer += 1;
+            return None;
+        }
         // a `T=` the line carries is its own task, kept where the new feature has it; then the brief's
         let own = CARRYING.contains(&text_m(&e, "make").as_str())
             && !task.is_empty()
@@ -385,6 +398,8 @@ struct Tally {
     left: BTreeMap<String, BTreeMap<String, usize>>,
     /// of the left lines, those written at or after [`WRITER_SINCE`], which the task-id and fallback rules leave (471 T16)
     newer: usize,
+    /// the lines written at or after [`WRITER_SINCE`] whose dispatch's brief names another feature, which the brief rule leaves (471 T24)
+    briefed_newer: usize,
 }
 
 /// One source log (in `from`) re-filed: its moves appended to their targets (in `dir`), its kept lines written back.
@@ -405,7 +420,7 @@ fn refile_log(
         let placed = if g.by_builder {
             None
         } else {
-            verdict(facts, feature, line)
+            verdict(facts, feature, line, &mut tally.briefed_newer)
         };
         if let Some((to, rule, written)) = placed {
             let c = tally
@@ -561,6 +576,13 @@ pub fn cli_in(args: &[String], env: &Reader) -> Reply {
             out,
             "refile: {} of them written since 451 T56's writer ({WRITER_SINCE}), which the task-id and fallback rules leave where the writer filed them (471 T16)",
             tally.newer
+        );
+    }
+    if tally.briefed_newer > 0 {
+        let _ = writeln!(
+            out,
+            "refile: {} lines written since 451 T56's writer ({WRITER_SINCE}) whose dispatch's brief names another feature, which the brief rule leaves where the writer filed them (471 T24)",
+            tally.briefed_newer
         );
     }
     for (log, tasks) in &tally.left {
