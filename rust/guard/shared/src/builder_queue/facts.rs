@@ -31,6 +31,8 @@ pub struct Reads {
     /// to five times, each a `git show` at `staged` - 65 of a `make builder-next`'s 118 git starts, for 33 files (472 T13, observed
     /// 2026-12-02 by a git shim on PATH logging every call).
     texts: std::cell::RefCell<BTreeMap<std::path::PathBuf, String>>,
+    /// The git common directory, where a lane wait's repair entries are read (468 T94, [`super::lane::all`]).
+    pub(super) common: std::path::PathBuf,
 }
 
 impl Reads {
@@ -48,7 +50,13 @@ impl Reads {
             refs,
             on_main: std::cell::OnceCell::new(),
             texts: std::cell::RefCell::default(),
+            common: common.to_path_buf(),
         }
+    }
+
+    /// The lane's log, as read once a ranking (468 T94: a lane wait's batch).
+    pub(super) fn lane(&self) -> &[Value] {
+        &self.lane
     }
 
     /// [`spec_text`] of `name` in the feature directory `dir`, read once a ranking: a later ask is answered from the first.
@@ -221,6 +229,7 @@ pub fn facts_in(clone: &Path, dir: &Path, trees: &[Tree], reads: &Reads) -> Fact
         unlanded: BTreeMap::new(),
         unboxed: BTreeSet::new(),
         gm_asked: BTreeMap::new(), // GUARD_EDIT_OK: feature 468 T90 - the board fills it
+        lane: BTreeMap::new(),     // GUARD_EDIT_OK: feature 468 T94 - the board fills it
     }
 }
 

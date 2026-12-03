@@ -10,7 +10,7 @@
 //! THE FILE is `specs/<feature>/queue.txt`, ONE ENTRY A LINE IN THE ORDER TO HAND OUT, a `#` line a comment:
 //!
 //! ```text
-//! <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [waits=<T<n>,GM[:<f>#<row>],alone,session>] [note=<the rest of the line>]
+//! <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]
 //! ```
 //!
 //! WHY THIS FORM AND NOT TAB-SEPARATED COLUMNS OR A FENCED BLOCK OF `queue.md`: a tab is the hand edit's hazard - it cannot be seen,
@@ -32,7 +32,8 @@
 //! 4. `in flight` - a pool tree is held for one of its tasks;
 //! 5. `waiting` on a task its `waits=` names that is neither ticked nor carried, or whose last done commit is not yet on origin/main
 //!    (named with it; 470 T19 - the carry onto `staging` is no landing), or on the GM (`waits=GM`, ended by editing the
-//!    word out - and only while an open GM question names it, 468 T90, [`gm`]), or on the coordinating session (`waits=session`, 470 T72: a task the session runs itself - 463 T139's pause and
+//!    word out - and only while an open GM question names it, 468 T90, [`gm`]), or on a lane batch not yet landed (`waits=lane:<batch|repair>`,
+//!    468 T94, [`lane`]: ended on its own when the batch, or the repair entry's batch, lands), or on the coordinating session (`waits=session`, 470 T72: a task the session runs itself - 463 T139's pause and
 //!    drain and T140's cutover, plan D7, every pool tree free - never READY to `make builder-next` whatever lands, listed by
 //!    `make queue` as the session's, ended by editing the word out), or on a task its own feature has no box for, named so (470 T37: a bare id is the line's feature's) - never on the carry of a done commit of one of its own tasks: `make builder-tree` applies that commit onto the
 //!    handout uncommitted and the entry's done supersedes its ref (461 T09, T48; 451 T398 made it wait);
@@ -72,8 +73,13 @@ pub mod policy;
 pub mod unqueued;
 // GUARD_EDIT_OK: feature 468 T90 - a GM wait held only by an open GM question
 pub mod gm;
+// GUARD_EDIT_OK: feature 468 T94 - a lane-condition wait the tool checks
+pub mod lane;
+// GUARD_EDIT_OK: feature 468 T94 - the entry flags moved out under the file-scale bar
+mod flags;
 pub use facts::{facts, filed_in, Reads};
 use facts::{key_of, perf_of};
+pub use flags::{flag, flagged};
 
 /// The queue's file, in a feature's directory.
 pub const FILE: &str = "queue.txt";
@@ -94,7 +100,7 @@ pub const KINDS: [&str; 4] = ["fix", "measurement", "build-half", "closing-half"
 pub const SESSION: &str =
     "the coordinating session (waits=session: it runs this itself, never a builder)";
 
-const SHAPE: &str = "<task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [waits=<T<n>,GM[:<f>#<row>],alone,session>] [note=<the rest of the line>]";
+const SHAPE: &str = "<task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]";
 const EMPTY: &str = "the queue is empty: each entry is landed, built or in flight";
 
 /// One entry: a dispatch of `tasks` as `kind`.
@@ -120,6 +126,8 @@ pub struct Entry {
     /// It waits on a decision of the GM's: the open question `gm_row` names (`<feature>#<row>`), or with none one naming its task.
     pub gm: bool,
     pub gm_row: String,
+    /// It waits on the lane (468 T94): each batch or repair id whose batch must land first ([`lane`]).
+    pub lane: Vec<String>,
     /// It runs with no other task in flight.
     pub alone: bool,
     /// The coordinating session runs it itself, never a builder (470 T72): it waits on [`SESSION`] until the word is edited out.
@@ -181,6 +189,7 @@ impl Entry {
         );
         let mut waits = self.waits.clone();
         waits.extend(gm::word(self));
+        waits.extend(lane::words(self));
         waits.extend(self.alone.then(|| "alone".to_owned()));
         waits.extend(self.session.then(|| "session".to_owned()));
         if !waits.is_empty() {
@@ -265,10 +274,14 @@ fn entry(line: usize, raw: &str) -> Result<Entry, String> {
             "files" => e.files = waits,
             "waits"
                 if waits.iter().all(|t| {
-                    is_task(t) || gm::is_word(t) || matches!(t.as_str(), "alone" | "session")
+                    is_task(t)
+                        || gm::is_word(t)
+                        || lane::is_word(t)
+                        || matches!(t.as_str(), "alone" | "session")
                 }) =>
             {
                 (e.gm, e.gm_row) = gm::of(&waits);
+                e.lane = lane::of(&waits);
                 e.alone = waits.iter().any(|t| t == "alone");
                 e.session = waits.iter().any(|t| t == "session");
                 e.waits = waits.into_iter().filter(|t| is_task(t)).collect();
@@ -370,6 +383,8 @@ pub struct Facts {
     pub perf: BTreeSet<String>,
     /// Each GM wait's open question by its entry's line, none where none holds it ([`gm::all`], 468 T90).
     pub gm_asked: BTreeMap<usize, Option<String>>,
+    /// Each lane wait's batch and its state by its id, none where the lane's log forms no such batch ([`lane::all`], 468 T94).
+    pub lane: BTreeMap<String, lane::Resolved>,
 }
 
 /// HOW FAR EACH TASK'S ENTRIES ARE ENDED (451 T313's review, round 1, the T416 case): a done line naming its entry ends that
@@ -472,6 +487,7 @@ fn state(
         .collect();
     on.extend(filed);
     on.extend(gm::waits(e, f));
+    on.extend(lane::waits(e, f));
     on.extend(e.session.then(|| SESSION.to_owned()));
     if on.is_empty() {
         State::Ready
@@ -677,6 +693,7 @@ pub fn board_in(
         .filter(|t| !facts.open.contains_key(t))
         .collect();
     facts.gm_asked = gm::all(clone, &facts.key, &entries);
+    facts.lane = lane::all(&reads.common, reads.lane(), &entries);
     let states = states(&entries, &facts);
     facts.perf = perf_of(dir, &entries, &states, &facts);
     let next = next(&entries, &states, &facts);
@@ -765,56 +782,6 @@ pub fn unlisted(clone: &Path, common: &Path, prefer: &str) -> Vec<Unlisted> {
         });
     }
     out
-}
-
-/// THE FLAG ON A FIX ENTRY ITS BRIEF WOULD REFUSE (451 T412): `make builder-brief` refuses `KIND=fix` for a task whose line names a
-/// new mechanism, so such an entry read READY and the commands named a brief that is refused (T302 and T296, found by hand). Each
-/// of `e`'s tasks' lines (`line_of`: its open box, whole) is asked the brief's own test, [`crate::builder_brief::mechanism`], and
-/// the first that names one is said, `pad` before each line: what the test read, the `KIND=build-half` command for the feature keyed
-/// `key`, and the route a misread line takes. Nothing for another kind, or where no line names one. Here, not in the gate, so the
-/// pool-idle Stop block says the same flag under the command it names (451 T481).
-///
-/// WHY A NOTICE AND NEVER A SKIP: the test misfires (it took T437, T412 and T431 on 2026-11-27 for a quoted refusal phrase and a
-/// `make -C`; 451 T431 mends the `make -` half). A flag that hid or retyped the entry would hold back a task the brief takes with
-/// `SIZING_OK=`; this one leaves the state and the pick alone and quotes what it read, so a misread is told at a glance and costs a
-/// line, and a true one names the command that runs. It goes quiet for a misread when T431's fix lands, since it asks the one test.
-#[must_use]
-pub fn flag(
-    e: &Entry,
-    key: &str,
-    line_of: &dyn Fn(&String) -> Option<String>,
-    known: &BTreeSet<String>,
-    pad: &str,
-) -> String {
-    let read = |t: &String| {
-        Some((
-            t.clone(),
-            crate::builder_brief::mechanism(&line_of(t)?, known)?,
-        ))
-    };
-    let Some((t, what)) = e.tasks.iter().find_map(read).filter(|_| e.kind == "fix") else {
-        return String::new();
-    };
-    let half = Entry {
-        kind: "build-half".to_owned(),
-        ..e.clone()
-    };
-    // GUARD_EDIT_OK: feature 461 T82 - reworded on message-check's brevity finding (its line number and repeated subject cut)
-    format!("{pad}FLAG: {t} is typed fix but names a new mechanism ({what}), which KIND=fix refuses. Retype its line in queue.txt build-half and add a closing-half line after it, then\n{pad}  {}\n{pad}  or, where the test misreads the line (a quoted refusal phrase, `make -C`):\n{pad}  {} SIZING_OK=\"<why, two words or more>\"\n", half.command(key), e.command(key))
-}
-
-/// [`flag`] for entry `i` of `b`, read from its open boxes; only an entry not yet in flight, built or landed is flagged.
-#[must_use]
-pub fn flagged(b: &Board, i: usize, known: &BTreeSet<String>, pad: &str) -> String {
-    let line_of = |t: &String| Some(format!("- [ ] {t} {}", b.facts.open.get(t)?));
-    let open = matches!(b.states[i], State::Ready | State::Waiting(_));
-    let e = &b.entries[i];
-    if open {
-        flag(e, &b.key, &line_of, known, pad)
-            + &gm::flag(e, b.facts.gm_asked.get(&e.line) == Some(&None), pad)
-    } else {
-        String::new()
-    }
 }
 
 /// The settled builder count of the clone holding `at`: `L7R_BUILDERS`, else the count recorded there ([`recorded`]), else

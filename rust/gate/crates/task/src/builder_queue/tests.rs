@@ -838,3 +838,40 @@ fn a_gm_wait_with_no_question_is_refused_and_a_waiting_line_says_how_long() {
     let why = listed.contains("m, by its line's last change)\n");
     assert!(aged && why, "{listed}");
 }
+
+/// 468 T94: a lane wait holds while its batch (a repair's, its own) is not landed, ends on its own, and says how long it has held.
+#[test]
+fn a_lane_wait_on_no_batch_is_refused_and_one_on_an_open_batch_waits_and_says_how_long() {
+    let (_dir, root) = world("queue-lane");
+    let args = ["T01", "9001", "fix", "", "", "", "", "lane:r7", ""];
+    let said = ask("queue-add", &args, &root);
+    let why = "queue-add: refused - waits=lane:r7: the lane's log names no such batch or repair";
+    let got = (said.code, said.stderr.starts_with(why));
+    assert_eq!(got, (2, true), "{}", said.stderr);
+    let common = root.join(".git");
+    put(
+        &common,
+        "l7r-lane/repairs.jsonl",
+        "{\"repair\":\"r7\",\"batch\":\"lane-3\"}\n",
+    );
+    put(
+        &common,
+        "l7r-lane/lane.jsonl",
+        "{\"event\":\"batch\",\"batch\":\"lane-3\",\"changes\":[]}\n",
+    );
+    let said = ask("queue-add", &args, &root).stdout;
+    assert!(said.ends_with(" waits=lane:r7\n"), "{said}");
+    let git = |a: &[&str]| {
+        let mut c = std::process::Command::new("git");
+        c.arg("-C")
+            .arg(&root)
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(a);
+        assert!(c.status().unwrap().success());
+    };
+    git(&["add", "specs/9001-x/queue.txt"]);
+    git(&["commit", "-q", "-m", "queue"]);
+    let listed = ask("queue", &["9001"], &root).stdout;
+    let aged = listed.contains("on the lane (repair r7's batch lane-3 carrying) (held 0h0");
+    assert!(aged, "{listed}");
+}

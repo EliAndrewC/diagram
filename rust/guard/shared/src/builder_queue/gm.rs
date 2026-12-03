@@ -114,13 +114,15 @@ pub fn waits(e: &Entry, f: &Facts) -> Option<String> {
 }
 
 /// THE STOP BLOCK'S FLAG for entry `i` of `b` ([`super::Idle::flag`]): the block says a flag IN PLACE of the command, since the
-/// mechanism flag (451 T481) names the commands to run; a GM wait's flag alone refuses no brief, so `command` is put above it.
+/// mechanism flag (451 T481) names the commands to run; a GM wait's flag alone refuses no brief, so `command` is put above it - and
+/// a lane wait's (468 T94), which refuses none either.
 /// GUARD_EDIT_OK: feature 468 T90 - the command kept where only the GM flag stands
 #[must_use]
 pub fn at_stop(b: &super::Board, i: usize, known: &BTreeSet<String>, command: &str) -> String {
     let flagged = super::flagged(b, i, known, "  ");
     let e = &b.entries[i];
-    let own = flag(e, b.facts.gm_asked.get(&e.line) == Some(&None), "  ");
+    let own = flag(e, b.facts.gm_asked.get(&e.line) == Some(&None), "  ")
+        + &super::lane::flag(e, &b.facts, "  ");
     if !own.is_empty() && flagged == own {
         format!("  {command}\n{own}")
     } else {

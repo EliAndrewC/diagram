@@ -39,7 +39,7 @@ use crate::builder_tree::{self, feature_key, refused, Pool};
 use crate::reply;
 
 const ADD_USAGE: &str = "usage: make queue-add T=<task(s)> KIND=fix|measurement|build-half|closing-half [F=<feature>] [JOBS=<1-3>] [MEASURES=<things measured>] [LOAD=1] [CRATE=\"<crate dirs>\"] [FILES=\"<paths or prefixes>\"] [WAITS=\"<T<n> GM:<f>#<row> alone session>\"] [NOTE=\"<a note>\"]\n";
-const HEADER: &str = "# The builders' queue of this feature: one entry a line, in the order to hand out. make queue lists it with each entry's state\n# computed (landed, built, in flight, waiting, READY); make builder-next names the next; make queue-add appends, and a plain edit\n# does as well. A line STAYS until its task is landed; a task that needs another builder gets another line. The format and the\n# rules: rust/guard/shared/src/builder_queue.rs.\n# <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [waits=<T<n>,GM[:<f>#<row>],alone,session>] [note=<the rest of the line>]\n";
+const HEADER: &str = "# The builders' queue of this feature: one entry a line, in the order to hand out. make queue lists it with each entry's state\n# computed (landed, built, in flight, waiting, READY); make builder-next names the next; make queue-add appends, and a plain edit\n# does as well. A line STAYS until its task is landed; a task that needs another builder gets another line. The format and the\n# rules: rust/guard/shared/src/builder_queue.rs.\n# <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]\n";
 const RULE: &str = "  (two entries overlap where a crate or path of one is the other's, or lies under it by whole path components)\n";
 
 /// `dir` as a reader names it: its path under the clone.
@@ -136,7 +136,7 @@ fn ages(p: &Pool, at: &str) -> Vec<Option<u64>> {
 
 /// ` (held <h>h<m>m)` for a waiting entry whose line names `waits=`, its line committed `since` (unix seconds); nothing otherwise.
 fn held(e: &queue::Entry, s: &State, since: Option<u64>, now: u64) -> String {
-    let waits = !e.waits.is_empty() || e.gm || e.alone || e.session;
+    let waits = !e.waits.is_empty() || e.gm || !e.lane.is_empty() || e.alone || e.session;
     match (s, since) {
         (State::Waiting(_), Some(t)) if waits => {
             let m = now.saturating_sub(t) / 60;
@@ -613,6 +613,16 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
     // 468 T90: a GM wait holds only while an open GM question names it - refused here, flagged and not held where a plain edit wrote it
     if entry.gm && queue::gm::asked(&p.clone, &key, &entry).is_none() {
         return no(format!("waits=GM: no open GM question names {} (make gm-review lists them) - ask it first (make gm-question F={key} Q=\"<the question, naming the task>\" SOURCE=\"<what raised it>\") and write WAITS=\"GM:<feature>#<the row it prints>\"; a lane condition is no GM wait: WAITS=\"T<n>\", the task whose landing ends it, or WAITS=session", entry.name()));
+    }
+    // 468 T94: a lane wait holds only while the lane's log forms its batch - refused here, flagged and not held where a plain edit wrote it
+    let lane = l7r_shared::lane_log::lines_of(&l7r_shared::lane_log::write::path(&p.common));
+    let repairs = l7r_shared::lane_log::write::repairs(&p.common);
+    if let Some(id) = entry
+        .lane
+        .iter()
+        .find(|id| queue::lane::resolve(id, &lane, &repairs).is_none())
+    {
+        return no(format!("waits=lane:{id}: the lane's log names no such batch or repair (make lane lists them) - name a batch (lane-<n>) or a repair (r<n>) whose batch must land first"));
     }
     let path = dir.join(queue::FILE);
     let mut text = std::fs::read_to_string(&path).unwrap_or_else(|_| HEADER.to_owned());

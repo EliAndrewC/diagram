@@ -73,6 +73,17 @@ queue 'T5 fix crates=rust/guard files=-\nT4 fix files=docs/a.md waits=GM\n'
 expect_block 'a GM wait with no question is handed out' '451 T4 is READY'
 expect_block 'and flagged' 'FLAG: T4 waits=GM but no open GM question names it, so it is READY.'
 expect_block 'its command kept above the flag' 'make builder-brief T=T4 F=451 KIND=fix'
+# --- 468 T94: a waits=lane:<batch|repair> holds while that batch is open in the lane's log; naming none, it is READY and flagged
+queue 'T5 fix crates=rust/guard files=-\nT4 fix files=docs/a.md waits=lane:lane-3\n'
+expect_block 'a lane wait on no batch is handed out' '451 T4 is READY'
+expect_block 'and flagged' "FLAG: T4 waits=lane:lane-3 but the lane's log names no such batch or repair, so it is READY."
+expect_block 'its command kept above the lane flag' 'make builder-brief T=T4 F=451 KIND=fix'
+mkdir -p "$C/.git/l7r-lane"
+printf '{"event":"batch","batch":"lane-3","changes":[]}\n' > "$C/.git/l7r-lane/lane.jsonl"
+expect_allow 'a lane wait on an open batch holds' $'Stopping.\nLANE_WAIT_OK: the suite starts no lane-wait'
+printf '{"event":"landed","batch":"lane-3"}\n' >> "$C/.git/l7r-lane/lane.jsonl"
+expect_block 'the batch landed, the wait ends on its own' '451 T4 is READY'
+rm -r "$C/.git/l7r-lane"
 queue 'T1 fix files=-\n'
 expect_allow 'every entry landed'
 # a task whose box the tick archived to tasks-done.md is landed too, and a wait on it is over
