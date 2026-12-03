@@ -34,9 +34,10 @@ const SESSION: &str = r#"{"message":{"content":[{"type":"tool_use","name":"Agent
 {"message":{"content":[{"type":"tool_result","tool_use_id":"u5","content":"agentId: a555555555555"}]}}
 {"message":{"content":[{"type":"tool_use","name":"Agent","id":"u6","input":{"prompt":"BUILDER-BRIEF 472 T4 KIND=fix JOBS=1 TREE=/d/.worktrees/b2\n"}}]}}
 {"message":{"content":[{"type":"tool_result","tool_use_id":"u6","content":"agentId: a666666666666"}]}}
-{"message":{"content":[{"type":"tool_result","tool_use_id":"u1","content":"no agent named"}]}}
+{"message":{"content":[{"type":"tool_result","tool_use_id":"u1","content":"no agentId: named"},{"type":"text","text":"agentId"}]}}
 {"message":{"content":"an agentId: in no list"}}
-{"message":"Agent not json
+{"message":"Agent" not json
+{"message":"a plain line, never parsed"}
 "#;
 
 const LOG_A: &str = r#"{"t":"2026-12-01T09:00:00.000Z","sid":"sess1","ev":"UserPromptSubmit"}
@@ -52,6 +53,7 @@ const LOG_A: &str = r#"{"t":"2026-12-01T09:00:00.000Z","sid":"sess1","ev":"UserP
 {"sid":"sess1","ev":"Stop"}
 {"t":"2026-12-01T10:00:00.000Z","sid":"sess1","ev":"SubagentStop","aid":"a444444444444"}
 not json
+{"aid": not json
 "#;
 
 const LOG_B: &str = r#"{"t":"2026-12-01T10:05:00.000Z","sid":"sess1","ev":"SubagentStart","aid":"a444444444444"}
