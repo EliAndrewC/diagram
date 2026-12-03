@@ -618,9 +618,9 @@ fn the_session_waiting_on_its_clone_s_live_lane_runner_is_exempt_and_nothing_els
     assert!(judge(&w.p, &e, t).is_some());
 }
 
-/// RED FIRST (461 T47): the coordinator's backgrounded `make lane-wait` runs for as long as a batch does, by design (D9), so the
-/// long-run warning passes it over while the session's lane works (`lane_works`: the runner live, the wait the session's) - and
-/// only it: a long `make static` beside it is still told, and with the runner gone the wait is told too.
+/// RED FIRST (461 T47, 468 T137): the coordinator's backgrounded `make lane-wait` runs as long as the lane owes it nothing, by design
+/// (D9, 468 T129), so the long-run warning passes it over whether or not the lane's runner lives - and only it: a long `make static`
+/// beside it is still told.
 #[test]
 fn a_long_make_lane_wait_is_not_told_while_the_session_s_lane_works() {
     let mut w = world("long-lane");
@@ -648,10 +648,11 @@ fn a_long_make_lane_wait_is_not_told_while_the_session_s_lane_works() {
     let said = run_pass(&w.p, now());
     assert!(said.len() == 1 && said[0].contains("make static (pid 8)"));
     std::fs::remove_dir_all(w.p.proc.join("8")).unwrap();
-    // the runner gone: the wait is a long make like any other
+    // 468 T137: the runner gone (an idle lane between batches) the wait is still passed over - since 468 T129 it returns only on
+    // an owed action, a dead runner over an open batch among them, so its length says nothing (pid 2653527 told at 44m and 1h09m)
     std::fs::remove_dir_all(&runner).unwrap();
-    let said = run_pass(&w.p, now());
-    assert!(said.len() == 1 && said[0].contains("make lane-wait (pid 7)"));
+    std::fs::remove_dir_all(&waits).unwrap();
+    assert!(run_pass(&w.p, now()).is_empty());
 }
 
 #[test]

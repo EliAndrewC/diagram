@@ -672,8 +672,8 @@ fn make_in(dir: &Path, clone: &str, boot: u64, now: f64) -> Option<LongRun> {
     })
 }
 
-/// The oldest `make` in the clone that has run past the limit; a `make lane-wait` passed over where `waits` (461 T47).
-fn long_run(p: &Paths, clone: &str, now: f64, waits: bool) -> Option<LongRun> {
+/// The oldest `make` in the clone that has run past the limit; a `make lane-wait` always passed over (461 T47, 468 T137).
+fn long_run(p: &Paths, clone: &str, now: f64) -> Option<LongRun> {
     let stat = std::fs::read_to_string(p.proc.join("stat")).ok()?;
     let boot: u64 = stat
         .lines()
@@ -685,7 +685,7 @@ fn long_run(p: &Paths, clone: &str, now: f64, waits: bool) -> Option<LongRun> {
         .iter()
         .filter_map(|d| make_in(d, clone, boot, now))
         .filter(|r| r.seconds >= whole(p.long_run))
-        .filter(|r| !(waits && lane_wait_make(&r.argv)))
+        .filter(|r| !lane_wait_make(&r.argv))
         .max_by_key(|r| r.seconds)
 }
 
@@ -731,11 +731,12 @@ fn long_run_line(p: &Paths, entry: &Value, regs: &[Value], now: f64) -> Option<S
     if clone.is_empty() {
         return None;
     }
-    // THE COORDINATOR'S `make lane-wait` RUNS AS LONG AS A BATCH, BY DESIGN (461 T47, D9): passed over while its lane works - the
-    // runner live and the wait the session's own (T12's `lane_works`) - or each long batch would cost a wake FR-005 does not list
-    // (540k-966k tokens a wake, D9). Only that make: another long make beside it is told, and with the runner gone the wait is too.
-    let waits = lane_works(p, &clone, entry.get("pid").and_then(Value::as_u64));
-    let run = long_run(p, &clone, now, waits)?;
+    // THE COORDINATOR'S `make lane-wait` RUNS UNTIL THE LANE OWES IT AN ACTION, BY DESIGN (461 T47, D9; 468 T129), so it is always
+    // passed over: each wake costs 540k-966k tokens (D9). 461 T47 passed it over only while the lane's runner lived; since 468 T129
+    // the wait outlives an idle lane between batches and reports a dead runner over an open batch itself, so the runner's absence
+    // made the warning fire on a healthy wait (468 T137: pid 2653527 told at 44m and 1h09m on 2026-12-03). Only that make: another
+    // long make beside it is told.
+    let run = long_run(p, &clone, now)?;
     if p.dry {
         return Some(format!(
             "would warn {} of {} (pid {})",
