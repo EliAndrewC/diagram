@@ -63,7 +63,7 @@ use super::{bring, ended_batch, fixup, git, land, named, outrun, spec_of, Attemp
 mod alone;
 mod filings;
 mod recheck;
-pub(in crate::runner::run) mod red;
+pub(crate) mod red;
 pub(crate) mod review;
 use crate::log::{self, Batch, HandIn};
 use crate::{batch, repairs};

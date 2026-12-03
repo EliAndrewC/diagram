@@ -22,9 +22,11 @@
 //! snapshot run's ALREADY ON MAIN, 464 T77), its ref deleted: the fix-up reached neither `staging` nor main, and its two lint errors
 //! charged 464 T169/T170 at lane-47. So the runner's end of a batch (`fixup::ended`) carries the fix-up the same way, wherever
 //! `origin/main` lacks its delta ([`held`]: the delta merged onto main changes nothing) - a fix-up the batch's own push landed is held
-//! there and said nothing of; one whose batch landed nothing having ejected a change is kept and said (465 T19, the ejection whose
-//! revert on the candidate cannot be made among those ends: lane-54's r94 was kept nowhere), one whose batch landed nothing and
-//! ejected nothing carried (468 T122). A DECISION: carry, not hold the batch open (the task line's
+//! there and said nothing of; one whose batch landed nothing having ejected a change is carried but for the ejected changes' files
+//! and kept whole for that change's repair (468 T123, [`outside_carry`]), one whose batch landed nothing and ejected nothing carried
+//! (468 T122). 465 T19 kept the first whole (lane-54's r94 had been kept nowhere), for it "may fix an ejected change `staging` no
+//! longer holds"; RESTATED (constitution XIV): only its hunks in that change's files can - the rest mends what `staging` still holds,
+//! and lane-124's r175, kept whole, cost a hand carry that conflicted in 5 files. A DECISION: carry, not hold the batch open (the task line's
 //! other route) - holding waits on a fix-up whose changes main already took by a route that will never bring it, where the carry
 //! is the road `make lane-end` already runs.
 
@@ -118,9 +120,10 @@ fn held_outside(
 /// THE RUNNER'S END OF BATCH `id` (the module's doc, 464 T175), its `lines` read before its ref is deleted: where `origin/main`
 /// lacks its fix-up's delta, the fix-up carried or kept as [`carried`] does - the words of the `owed` line to write, "" where no
 /// fix-up arrived or main holds it. A batch that landed nothing having ejected a change (every change ejected, an ejection whose
-/// revert on the candidate cannot be made) carries nothing - its fix-up may fix an ejected change `staging` no longer holds - but
-/// KEEPS it and says so (465 T19: lane-54 ended so, and its fix-up r94 was kept nowhere until then, so lane-55 met the same lint
-/// reds); one that landed nothing and ejected nothing (a hold, a stop) carries it (468 T122).
+/// revert on the candidate cannot be made) carries its fix-up's hunks outside the ejected changes' files and KEEPS the commit whole,
+/// saying so (465 T19 kept it whole and carried nothing - lane-54's r94 had been kept nowhere, so lane-55 met the same lint reds -
+/// restated by 468 T123: only the hunks in the ejected files may mend a change `staging` no longer holds); one that landed nothing
+/// and ejected nothing (a hold, a stop) carries it (468 T122); one a run dropped is kept.
 pub(crate) fn at_end(common: &Path, lines: &[serde_json::Value], id: &str) -> String {
     let Some(fix) = of_ended(common, lines, id) else {
         return String::new();
@@ -135,19 +138,19 @@ pub(crate) fn at_end(common: &Path, lines: &[serde_json::Value], id: &str) -> St
     if held(&clone, "origin/main", &fix.commit) {
         return String::new();
     }
-    // LANDED NOTHING (465 T19, lane-54's r94): kept, never carried, where the batch ejected a change - it may fix the ejected
-    // change too, which `staging` no longer holds - and said, so the changes left on `staging` meet its fixes in their next batch.
-    // One that EJECTED NOTHING (468 T122: a hold's cut red only in what its fix-up fixed, 468 T119) left every change on `staging`,
-    // so that reason does not hold: carried as below, kept only where the carry cannot be made
+    // LANDED NOTHING (465 T19, lane-54's r94): a fix-up a run dropped is kept, never carried (carrying it would bring its red
+    // back). One that EJECTED NOTHING (468 T122: a hold's cut red only in what its fix-up fixed, 468 T119) left every change on
+    // `staging`: carried as below, kept only where the carry cannot be made
     let landed = l7r_gate_task::builder_done::held_by(&clone, "origin/main", &changes);
     let ejected = lines.iter().any(|x| x["event"] == "eject");
-    if landed.is_empty() && (fix.dropped || ejected) {
-        let why = if fix.dropped {
-            "a run of the batch dropped it"
-        } else {
-            "the batch landed nothing and ejected a change it may mend"
-        };
-        let words = keep(&clone, &fix, id, why);
+    if landed.is_empty() && fix.dropped {
+        let words = keep(&clone, &fix, id, "a run of the batch dropped it");
+        return format!("lane: batch {id} ended{words}");
+    }
+    // EJECTED A CHANGE (468 T123, lane-124's r175 kept whole for a hand carry that conflicted in 5 files): every hunk outside the
+    // ejected changes' files carried, the commit kept whole for the ejected change's repair to read its mend
+    if landed.is_empty() && ejected {
+        let words = outside_carry(common, &clone, &fix, id, &ejected_files(&clone, lines));
         return format!("lane: batch {id} ended{words}");
     }
     if landed.is_empty() {
@@ -202,24 +205,35 @@ fn tree_of(common: &Path) -> std::path::PathBuf {
 
 /// The fix-up `fix` of batch `id`, ended `how`, carried onto `staging` or kept: the words the `owed` line adds.
 fn carry(common: &Path, clone: &Path, fix: &Ended, id: &str, how: &str) -> String {
-    let why = if fix.dropped {
-        "a run of the batch dropped it".to_owned()
-    } else if l7r_shared::tiers::hand_in_base(common) != Ok(Base::Staged) {
-        "hand-in-base is not staged".to_owned()
-    } else {
-        match onto(clone, fix, id, how, &|| ()) {
-            Ok(to) => {
-                return format!(
-                    "; its fix-up {} ({}) carried onto staging as {}",
-                    fix.repair,
-                    short(&fix.commit),
-                    short(&to)
-                )
-            }
-            Err(why) => why,
-        }
-    };
-    keep(clone, fix, id, &why)
+    match to_staging(common, clone, fix, &fix.commit, false, id, how) {
+        Ok(to) => format!(
+            "; its fix-up {} ({}) carried onto staging as {}",
+            fix.repair,
+            short(&fix.commit),
+            short(&to)
+        ),
+        Err(why) => keep(clone, fix, id, &why),
+    }
+}
+
+/// The `delta` of the fix-up `fix` (its commit, or part of it) carried onto `staging` by [`put`] where it can be: the new tip, or why
+/// not - a run dropped it, or no `staging` setting.
+fn to_staging(
+    common: &Path,
+    clone: &Path,
+    fix: &Ended,
+    delta: &str,
+    hunks: bool,
+    id: &str,
+    how: &str,
+) -> Result<String, String> {
+    if fix.dropped {
+        return Err("a run of the batch dropped it".to_owned());
+    }
+    if l7r_shared::tiers::hand_in_base(common) != Ok(Base::Staged) {
+        return Err("hand-in-base is not staged".to_owned());
+    }
+    put(clone, fix, delta, hunks, id, how, &|| ())
 }
 
 /// The fix-up `fix` of batch `id` kept at [`KEPT`], not carried for `why`: the words the `owed` line adds.
@@ -242,6 +256,20 @@ fn onto(
     how: &str,
     between: &dyn Fn(),
 ) -> Result<String, String> {
+    put(clone, fix, &fix.commit, false, id, how, between)
+}
+
+/// [`onto`] with the delta of `delta` (the fix-up's commit, or one on its parent holding part of it, [`outside`]); with `hunks`, a
+/// path in conflict resolved to `staging`'s side hunk by hunk as a cut takes the fix-up (468 T119's `hunks::take`), never a stop.
+fn put(
+    clone: &Path,
+    fix: &Ended,
+    delta: &str,
+    hunks: bool,
+    id: &str,
+    how: &str,
+    between: &dyn Fn(),
+) -> Result<String, String> {
     let subject = git(clone, &["log", "-1", "--format=%s", &fix.commit]).1;
     let message = format!(
         "lane-end: batch {id}'s fix-up {} ({}) carried onto staging - {}\n\nThe batch ended {how}; its fix-up's delta alone, against the batch as carried (464 T69).\n",
@@ -249,29 +277,40 @@ fn onto(
         short(&fix.commit),
         subject.trim()
     );
-    let base = format!("--merge-base={}^", fix.commit);
+    let base = format!("--merge-base={delta}^");
     for _ in 0..TRIES {
         let tip =
             branches::tip(clone, STAGING)?.ok_or_else(|| format!("{STAGING} does not exist"))?;
-        let (rc, out) = git(
-            clone,
-            &[
-                "merge-tree",
-                "--write-tree",
-                "--name-only",
-                &base,
-                &tip,
-                &fix.commit,
-            ],
-        );
+        let (rc, out) = git(clone, &["merge-tree", "--write-tree", &base, &tip, delta]);
         let mut said = out.lines();
-        let tree = said.next().unwrap_or_default().trim().to_owned();
+        let mut tree = said.next().unwrap_or_default().trim().to_owned();
+        // the conflicted file info: `<mode> <blob> <stage>\t<path>`, up to the blank line
+        let stops: Vec<(String, String, String, String)> = said
+            .take_while(|l| !l.is_empty())
+            .filter_map(|l| {
+                let (m, p) = l.split_once('\t')?;
+                let m: Vec<&str> = m.split_whitespace().collect();
+                Some((
+                    m.first()?.to_string(),
+                    m.get(1)?.to_string(),
+                    m.get(2)?.to_string(),
+                    p.to_owned(),
+                ))
+            })
+            .collect();
         if rc != Some(0) {
-            let paths: Vec<&str> = said.take_while(|l| !l.is_empty()).collect();
-            return Err(format!(
-                "its carry onto staging stops in conflict on {}",
-                paths.join(", ")
-            ));
+            let resolved = (hunks && rc == Some(1))
+                .then(|| resolve(clone, &tree, &stops))
+                .flatten();
+            let Some(resolved) = resolved else {
+                let mut paths: Vec<&str> = stops.iter().map(|s| s.3.as_str()).collect();
+                paths.dedup();
+                return Err(format!(
+                    "its carry onto staging stops in conflict on {}",
+                    paths.join(", ")
+                ));
+            };
+            tree = resolved;
         }
         let (rc, new) = git(clone, &["commit-tree", &tree, "-p", &tip, "-m", &message]);
         let new = new.trim().to_owned();
@@ -284,6 +323,150 @@ fn onto(
         }
     }
     Err(format!("{STAGING} moved under each of {TRIES} swaps"))
+}
+
+/// `git -C dir args` against the index file `index` (a scratch index, so no work tree or real index moves): the exit code and stdout.
+fn indexed(dir: &Path, index: &Path, args: &[&str]) -> (Option<i32>, String) {
+    l7r_gate_core::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(dir)
+            .env("GIT_INDEX_FILE", index)
+            .args(args),
+    )
+    .map_or((None, String::new()), |o| {
+        (
+            o.status.code(),
+            String::from_utf8_lossy(&o.stdout).into_owned(),
+        )
+    })
+}
+
+/// Merge-tree's `tree` (its conflicted paths written with markers) with each of `stops` (mode, blob, stage, path) taken hunk by hunk
+/// - `staging`'s side where the two conflict, the fix-up's where only it changed, a path `staging` lacks left absent: the tree, or
+/// None where a path cannot be taken.
+fn resolve(clone: &Path, tree: &str, stops: &[(String, String, String, String)]) -> Option<String> {
+    let dir = l7r_shared::tempdir::TempDir::new("l7r-lane-carry-hunks");
+    let index = dir.path().join("index");
+    (indexed(clone, &index, &["read-tree", tree]).0 == Some(0)).then_some(())?;
+    let mut paths: Vec<&str> = stops.iter().map(|s| s.3.as_str()).collect();
+    paths.dedup();
+    for p in paths {
+        let side = |n: &str| stops.iter().find(|s| s.3 == p && s.2 == n);
+        let blob = |n: &str| side(n).map(|s| s.1.as_str());
+        let taken =
+            crate::runner::run::snapshot::red::hunks::take(clone, blob("1"), blob("2"), blob("3"))?;
+        let done = match (taken, side("2")) {
+            (Some(text), Some(mine)) => {
+                let at = dir.path().join("blob");
+                std::fs::write(&at, text).ok()?;
+                let sha = git(clone, &["hash-object", "-w", &at.to_string_lossy()]).1;
+                let info = format!("{},{},{p}", mine.0, sha.trim());
+                indexed(
+                    clone,
+                    &index,
+                    &["update-index", "--add", "--cacheinfo", &info],
+                )
+                .0
+            }
+            _ => indexed(clone, &index, &["update-index", "--force-remove", "--", p]).0,
+        };
+        (done == Some(0)).then_some(())?;
+    }
+    let (rc, out) = indexed(clone, &index, &["write-tree"]);
+    (rc == Some(0)).then(|| out.trim().to_owned())
+}
+
+/// The fix-up `commit`'s delta with `files` taken out (468 T123): a commit on its parent whose tree is the commit's but for `files`,
+/// which are the parent's - None where nothing is left outside them or git fails.
+fn outside(clone: &Path, commit: &str, files: &[String]) -> Option<String> {
+    let parent = format!("{commit}^");
+    let dir = l7r_shared::tempdir::TempDir::new("l7r-lane-carry-outside");
+    let index = dir.path().join("index");
+    (indexed(clone, &index, &["read-tree", commit]).0 == Some(0)).then_some(())?;
+    for f in files {
+        let entry = git(clone, &["ls-tree", &parent, "--", f]).1;
+        let rc = match entry
+            .split_once('\t')
+            .map(|(m, _)| m.split_whitespace().collect::<Vec<_>>())
+        {
+            Some(m) if m.len() == 3 => {
+                let info = format!("{},{},{f}", m[0], m[2]);
+                indexed(
+                    clone,
+                    &index,
+                    &["update-index", "--add", "--cacheinfo", &info],
+                )
+                .0
+            }
+            _ => indexed(clone, &index, &["update-index", "--force-remove", "--", f]).0,
+        };
+        (rc == Some(0)).then_some(())?;
+    }
+    let (rc, tree) = indexed(clone, &index, &["write-tree"]);
+    let tree = tree.trim();
+    let was = git(clone, &["rev-parse", &format!("{parent}^{{tree}}")]).1;
+    (rc == Some(0) && tree != was.trim()).then_some(())?;
+    let (rc, made) = git(
+        clone,
+        &["commit-tree", tree, "-p", &parent, "-m", "outside"],
+    );
+    (rc == Some(0)).then(|| made.trim().to_owned())
+}
+
+/// A batch that landed nothing having ejected a change (468 T123; 465 T19's keep restated): the fix-up `fix`'s hunks outside the
+/// ejected changes' `files` carried onto `staging` (a path in conflict taken hunk by hunk, `staging`'s side where the two conflict),
+/// the commit kept whole at [`KEPT`] for the ejected change's repair to read its mend: the words the `owed` line adds.
+fn outside_carry(
+    common: &Path,
+    clone: &Path,
+    fix: &Ended,
+    id: &str,
+    files: &BTreeSet<String>,
+) -> String {
+    let changed = git(
+        clone,
+        &[
+            "diff-tree",
+            "--no-commit-id",
+            "--name-only",
+            "-r",
+            &format!("{}^", fix.commit),
+            &fix.commit,
+        ],
+    )
+    .1;
+    let mend: Vec<String> = changed
+        .lines()
+        .filter(|p| files.contains(*p))
+        .map(str::to_owned)
+        .collect();
+    let how = "by the lane's runner having landed nothing and ejected a change, its fix-up carried but for that change's files (468 T123)";
+    if mend.is_empty() {
+        return carry(common, clone, fix, id, how);
+    }
+    let kept = format!("{KEPT}{id}");
+    let named = format!("{} ({})", fix.repair, short(&fix.commit));
+    let holds = format!(
+        "the commit kept at {kept} holds the ejected change's mend ({}), kept for the ejected change's repair to read",
+        mend.join(", ")
+    );
+    let Some(delta) = outside(clone, &fix.commit, &mend) else {
+        let _ = git(clone, &["update-ref", &kept, &fix.commit]);
+        return format!(
+            "; its fix-up {named} mends only the ejected change's files - {holds}, no carry owed"
+        );
+    };
+    match to_staging(common, clone, fix, &delta, true, id, how) {
+        Ok(to) => {
+            let _ = git(clone, &["update-ref", &kept, &fix.commit]);
+            format!(
+                "; its fix-up {named} carried onto staging as {} but for the ejected change's files - {holds}",
+                short(&to)
+            )
+        }
+        Err(why) => keep(clone, fix, id, &why),
+    }
 }
 
 #[cfg(test)]

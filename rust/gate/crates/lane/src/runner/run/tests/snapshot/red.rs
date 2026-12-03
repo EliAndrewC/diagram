@@ -586,6 +586,7 @@ fn a_cut_prefix_that_cannot_merge_main_is_quiet_until_the_hold_s_recheck() {
 
 mod busy_gate;
 mod edges;
+mod ejected;
 mod gm_cut;
 mod hunks;
 mod own;

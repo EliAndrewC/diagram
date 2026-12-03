@@ -42,7 +42,7 @@ use super::super::{
 use crate::log;
 use crate::tripwire;
 
-mod hunks;
+pub(crate) mod hunks;
 
 /// The pool log's event of a tree that started on code a later tier ejected.
 pub const BUILT_ON_REFUSED: &str = "built-on-refused";

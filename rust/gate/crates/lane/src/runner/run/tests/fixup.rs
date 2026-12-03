@@ -218,7 +218,8 @@ fn a_red_the_fix_up_s_own_gate_shows_again_ejects_by_the_rules_before_it_and_ask
             "owed"
         ]
     );
-    // the batch landed nothing: its fix-up kept and said (465 T19)
+    // the batch landed nothing having ejected a change: its fix-up, outside the ejected files, owed a carry onto staging (468
+    // T123), but this world is not staged, so kept and said
     let said: Vec<String> = of(&w, "owed")
         .iter()
         .map(|x| x["line"].as_str().unwrap_or_default().to_owned())
@@ -226,7 +227,7 @@ fn a_red_the_fix_up_s_own_gate_shows_again_ejects_by_the_rules_before_it_and_ask
     let said = said.join("\n");
     assert!(
         said.contains(
-            "is kept at refs/l7r/fixup-ended/lane-1, not carried: the batch landed nothing and ejected a change it may mend"
+            "is kept at refs/l7r/fixup-ended/lane-1, not carried: hand-in-base is not staged"
         ),
         "{said}"
     );

@@ -46,15 +46,33 @@ fn ours(tree: &Path, p: &str) -> bool {
             .and_then(|m| m.get(1).map(|s| (*s).to_owned()))
     };
     let (base, mine, theirs) = (blob("1"), blob("2"), blob("3"));
-    let Some(mine) = mine else {
+    match take(tree, base.as_deref(), mine.as_deref(), theirs.as_deref()) {
+        Some(Some(text)) => {
+            std::fs::write(tree.join(p), text).is_ok() && git(tree, &["add", "--", p]).0 == Some(0)
+        }
         // HEAD lacks the path (a change the set does not hold made it): it stays absent
-        return git(tree, &["rm", "-q", "-f", "--", p]).0 == Some(0);
+        Some(None) => git(tree, &["rm", "-q", "-f", "--", p]).0 == Some(0),
+        None => false,
+    }
+}
+
+/// One conflicted path's text from its three sides' blobs in `repo` (`base`, HEAD's `mine`, the fix-up's `theirs`), resolved as the
+/// module's doc says: Some(None) where it stays absent (HEAD lacks it), None where a blob cannot be read or `merge-file` fails. Shared
+/// with the carry of an ended batch's fix-up onto `staging` (`end::carry`, 468 T123).
+pub(crate) fn take(
+    repo: &Path,
+    base: Option<&str>,
+    mine: Option<&str>,
+    theirs: Option<&str>,
+) -> Option<Option<Vec<u8>>> {
+    let Some(mine) = mine else {
+        return Some(None);
     };
     let read = |sha: &str| {
         l7r_gate_core::spawn::output(
             Command::new("git")
                 .arg("-C")
-                .arg(tree)
+                .arg(repo)
                 .args(["cat-file", "blob", sha]),
         )
         .ok()
@@ -67,12 +85,12 @@ fn ours(tree: &Path, p: &str) -> bool {
     let text = match (base, theirs) {
         (Some(base), Some(theirs)) => {
             let dir = l7r_shared::tempdir::TempDir::new("l7r-lane-hunks");
-            let sides = [("ours", &mine), ("base", &base), ("theirs", &theirs)];
+            let sides = [("ours", mine), ("base", base), ("theirs", theirs)];
             let mut paths = Vec::new();
             for (name, sha) in sides {
                 let at = dir.path().join(name);
                 if !read(sha).is_some_and(|b| std::fs::write(&at, b).is_ok()) {
-                    return false;
+                    return None;
                 }
                 paths.push(at);
             }
@@ -86,10 +104,7 @@ fn ours(tree: &Path, p: &str) -> bool {
             .filter(|o| o.status.code().is_some_and(|c| (0..=127).contains(&c)))
             .map(|o| o.stdout)
         }
-        _ => read(&mine),
+        _ => read(mine),
     };
-    let Some(text) = text else {
-        return false;
-    };
-    std::fs::write(tree.join(p), text).is_ok() && git(tree, &["add", "--", p]).0 == Some(0)
+    text.map(Some)
 }

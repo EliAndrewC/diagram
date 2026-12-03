@@ -88,10 +88,11 @@ fn a_fix_up_the_batch_s_own_push_landed_is_carried_nowhere() {
 }
 
 /// LANE-54'S SHAPE (465 T19): a batch red only in what one pass fixes, its fix-up arrived on the ref; its next attempt refused on its
-/// first change, ejected from `staging` but not revertible on the candidate, so the batch ends with nothing landed. Its fix-up is
-/// kept at `refs/l7r/fixup-ended/<id>` and the `owed` line says so - r94 (0b31645d3b) was kept nowhere and lane-55 met its reds.
+/// first change, ejected from `staging` but not revertible on the candidate, so the batch ends with nothing landed - r94 (0b31645d3b)
+/// was kept nowhere and lane-55 met its reds. Its fix-up, which touches none of the ejected change's files, is carried onto `staging`
+/// and the `owed` line says so (468 T123; 465 T19 kept it whole, `ejected.rs` has a fix-up that mends the ejected files too).
 #[test]
-fn lane_54_a_batch_ended_by_an_unrevertible_ejection_keeps_its_fix_up_and_says_so() {
+fn lane_54_a_batch_ended_by_an_unrevertible_ejection_carries_its_fix_up_and_says_so() {
     let w = bad_world("lane-snapshot-fixup-unrevertible");
     std::fs::write(w.common.join("gap"), "x.txt - lines no test reaches: 3\n").unwrap();
     w.on_develop("T01", "x.txt", "x\n");
@@ -120,10 +121,10 @@ fn lane_54_a_batch_ended_by_an_unrevertible_ejection_keeps_its_fix_up_and_says_s
         "{said}"
     );
     assert_eq!(of(&w, "landed")[0]["landed"], json!([]));
-    let kept = format!(
-        "its fix-up r1 ({}) is kept at refs/l7r/fixup-ended/lane-1",
-        &fix[..10]
+    let carried = format!("its fix-up r1 ({}) carried onto staging as", &fix[..10]);
+    assert!(said.contains(&carried), "{said}");
+    assert_eq!(
+        git(&w.clone, &["show", "refs/heads/staging:fixed.txt"]),
+        "fixed"
     );
-    assert!(said.contains(&kept), "{said}");
-    assert_eq!(tip(&w, "refs/l7r/fixup-ended/lane-1"), fix);
 }

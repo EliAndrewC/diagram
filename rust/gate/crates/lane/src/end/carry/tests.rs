@@ -106,3 +106,101 @@ fn a_fix_up_held_but_for_the_ejected_files_names_only_those() {
         None
     );
 }
+
+/// Ten numbered lines, line `at` replaced by `with` where given.
+fn ten(edits: &[(usize, &str)]) -> String {
+    (1..=10)
+        .map(|i| {
+            edits
+                .iter()
+                .find(|(at, _)| *at == i)
+                .map_or_else(|| format!("{i}\n"), |(_, t)| format!("{t}\n"))
+        })
+        .collect()
+}
+
+/// 468 T123: a carry with `hunks` takes each hunk of the fix-up that applies and leaves `staging`'s side where the two conflict, a
+/// path `staging` deleted left absent; without `hunks` the same carry stops naming the paths. The ejected files are taken out of the
+/// delta first ([`super::outside`]): a file the fix-up added as the parent's absence, one it changed as the parent's text.
+#[test]
+fn a_carry_outside_the_ejected_files_takes_the_fix_up_hunk_by_hunk() {
+    let dir = repo("lane-end-carry-hunks");
+    let p: &Path = dir.path();
+    commit(p, "m.txt", &ten(&[]));
+    commit(p, "gone.txt", "g\n");
+    commit(p, "x.txt", "x\n");
+    let base = git(p, &["rev-parse", "HEAD"]);
+    // staging: line 9 changed, gone.txt deleted
+    commit(p, "m.txt", &ten(&[(9, "9 staging")]));
+    git(p, &["rm", "-q", "gone.txt"]);
+    git(p, &["commit", "-qm", "gone"]);
+    git(p, &["update-ref", STAGING, "HEAD"]);
+    // the fix-up on the batch: lines 1 and 9 of m.txt, gone.txt, the ejected x.txt and a new ejected y.txt
+    git(p, &["checkout", "-q", "--detach", &base]);
+    std::fs::write(p.join("m.txt"), ten(&[(1, "1 mended"), (9, "9 mended")])).unwrap();
+    std::fs::write(p.join("gone.txt"), "g mended\n").unwrap();
+    std::fs::write(p.join("x.txt"), "x mended\n").unwrap();
+    std::fs::write(p.join("y.txt"), "y\n").unwrap();
+    git(p, &["add", "-A"]);
+    git(p, &["commit", "-qm", "the fix-up"]);
+    let fix = Ended {
+        commit: git(p, &["rev-parse", "HEAD"]),
+        repair: "r9".to_owned(),
+        dropped: false,
+    };
+    let ejected = ["x.txt".to_owned(), "y.txt".to_owned()];
+    let delta = super::outside(p, &fix.commit, &ejected).unwrap();
+    let names = git(p, &["diff", "--name-only", &format!("{delta}^"), &delta]);
+    assert_eq!(names, "gone.txt\nm.txt");
+    // nothing outside: none
+    assert_eq!(
+        super::outside(
+            p,
+            &fix.commit,
+            &[
+                "gone.txt".to_owned(),
+                "m.txt".to_owned(),
+                "x.txt".to_owned(),
+                "y.txt".to_owned()
+            ]
+        ),
+        None
+    );
+    let quiet = || ();
+    let why = super::put(p, &fix, &delta, false, "lane-9", "t", &quiet).unwrap_err();
+    assert_eq!(
+        why,
+        "its carry onto staging stops in conflict on gone.txt, m.txt"
+    );
+    let to = super::put(p, &fix, &delta, true, "lane-9", "t", &quiet).unwrap();
+    assert_eq!(git(p, &["rev-parse", STAGING]), to);
+    assert_eq!(
+        git(p, &["show", &format!("{to}:m.txt")]) + "\n",
+        ten(&[(1, "1 mended"), (9, "9 staging")])
+    );
+    let files = git(p, &["ls-tree", "--name-only", "-r", &to]);
+    let gone = files.contains("gone.txt") || files.contains("y.txt");
+    assert!(!gone, "{files}");
+    assert_eq!(git(p, &["show", &format!("{to}:x.txt")]), "x");
+}
+
+/// 468 T123: an outside carry that cannot be made (here no `staged` setting) keeps the fix-up whole and says why, as any carry does.
+#[test]
+fn an_outside_carry_that_cannot_be_made_keeps_the_fix_up_and_says_why() {
+    use std::collections::BTreeSet;
+    let (dir, _) = world("lane-end-carry-outside-kept");
+    let p: &Path = dir.path();
+    std::fs::write(p.join("rust/a.rs"), "a mended\n").unwrap();
+    std::fs::write(p.join("rust/fix.rs"), "mended too\n").unwrap();
+    git(p, &["commit", "-qam", "the fix-up"]);
+    let fix = Ended {
+        commit: git(p, &["rev-parse", "HEAD"]),
+        repair: "r9".to_owned(),
+        dropped: false,
+    };
+    let files: BTreeSet<String> = ["rust/a.rs".to_owned()].into();
+    let said = super::outside_carry(&p.join(".git"), p, &fix, "lane-9", &files);
+    let kept = git(p, &["rev-parse", "refs/l7r/fixup-ended/lane-9"]);
+    assert_eq!(kept, fix.commit);
+    assert!(said.ends_with("not carried: hand-in-base is not staged - carry it onto staging by hand, then make file-staged"), "{said}");
+}
