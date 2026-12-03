@@ -70,6 +70,11 @@
 //! THE TARGET LOCK FIRST (feature 461 T253, `target_lock.rs`). A call whose tree's build directory another cargo of the tree holds -
 //! its pre-warm finishing a crate - held a wide slot with no thread running while its cargo waited (24 s of 63 in 461 T249's run A),
 //! so `around` and `around_small` wait out that lock first, holding nothing, by these knobs, and only then take a slot.
+//!
+//! THE ROOM SLOT (feature 472 T11, a trial, `slot/room.rs`): past the count, `L7R_BUILD_SLOTS_ROOM` wide slots (one) open only while
+//! the containers' shared memory cap, as the sampler's fresh row reads it, leaves a wide build's 2.54 GiB plus 0.5; taken only where
+//! every counted slot is held, its start mark `room`. 461 T249 found CPU, not memory, binding two slots; the shared cap is the room's
+//! gate, never a fixed third.
 
 use std::collections::BTreeMap;
 use std::fs::File;
@@ -82,6 +87,7 @@ use super::runlock::{Clock, Wall};
 use super::World;
 
 pub(super) mod mark;
+pub(super) mod room;
 
 /// How many compiling cargo calls run at once on the machine; `0` is no slot.
 pub(super) const COUNT: &str = "L7R_BUILD_SLOTS";
@@ -102,7 +108,8 @@ pub(super) const USE: &str = "slot-small";
 /// load median 42 on 22 cores, so the third added no throughput), and one cargo call already asks for a job a core (`-j` 22, left as
 /// it is): at the peaks each of three ran about 15 rustc, so two fill the cores. Two at once was the measured state at two builders
 /// (peak 6.3 GiB only where a landing's gate made a third). One would also hold memory, and queue every tree behind every other;
-/// unmeasured. Retuned from `make task-time`'s `waiting on a build slot` minutes against the compile minutes beside them.
+/// unmeasured. Retuned from `make task-time`'s `waiting on a build slot` minutes against the compile minutes beside them. A third
+/// opens with the shared cap's room alone (`slot/room.rs`, 472 T11's trial), never by this count.
 const DEFAULT: usize = 2;
 /// THE LANE'S WIDTH (GUESS, a knob: `L7R_BUILD_SLOTS_SMALL`): one. The room beside two wide builds at their p90s is about 1.0 GiB
 /// on 470 T45's measured base (the module's words), a build of one crate alone 1.42 GiB at the most measured and 0.64 after a body
@@ -138,6 +145,9 @@ pub(super) struct Slots {
     /// to hold slots on purpose (451 T355's `lint-wait.sh`). Its waits are the script's, not the machine's: the `slot-wait` and
     /// `slot-small` lines say `"scratch": true` (`phase.rs`), and the readers book them to no category.
     pub(super) scratch: bool,
+    /// The room slots past `count` (feature 472 T11, `room.rs`): open only while the containers' shared memory cap has a wide
+    /// build's room; none on the lane, a test's world or a run under a holder.
+    pub(super) room: Option<room::Room>,
 }
 
 impl Slots {
@@ -159,7 +169,24 @@ impl Slots {
             stem: "slot",
             knob: COUNT,
             scratch: false,
+            room: None,
         }
+    }
+
+    /// These slots with the room slots the environment gives for the tree `tree` (feature 472 T11); a set with no slots stays off.
+    pub(super) fn with_room(self, env: &dyn Fn(&str) -> Option<String>, tree: &Path) -> Self {
+        if self.count == 0 {
+            return self;
+        }
+        Self {
+            room: room::Room::of(env, tree),
+            ..self
+        }
+    }
+
+    /// The slots open at this instant: the count, and the room slots where the shared cap has room (`room.rs`).
+    fn open(&self) -> usize {
+        self.count + self.room.as_ref().map_or(0, room::Room::open)
     }
 
     /// The small lane (feature 451 T347) as the run's environment has it: `L7R_BUILD_SLOTS_SMALL` files `small-<i>` beside the
@@ -176,6 +203,7 @@ impl Slots {
             count,
             stem: "small",
             knob: SMALL,
+            room: None,
             ..wide
         }
     }
@@ -208,11 +236,21 @@ impl Slots {
 /// (`take_every`, feature 470 T48).
 pub(super) struct Hold {
     _files: Vec<File>,
+    /// Whether the slot held is a room slot past the count (feature 472 T11), which its start mark names `room`.
+    room: bool,
 }
 
 impl Hold {
     fn of(file: File) -> Self {
-        Self { _files: vec![file] }
+        Self {
+            _files: vec![file],
+            room: false,
+        }
+    }
+
+    /// Whether this is a room slot's hold (`room.rs`).
+    pub(super) fn room(&self) -> bool {
+        self.room
     }
 }
 
@@ -250,11 +288,20 @@ fn slot_file(slots: &Slots, i: usize) -> PathBuf {
     slots.dir.join(format!("{}-{i}", slots.stem))
 }
 
-/// The first free slot, taken and signed with `who`; none where every one is held; an error where there are no slots to ask.
-fn first_free(slots: &Slots, who: &str) -> Result<Option<File>, String> {
+/// The first free slot, taken and signed with `who` - a room slot past the count only where every counted one is held and the
+/// shared cap has room (feature 472 T11); none where every one is held; an error where there are no slots to ask.
+fn first_free(slots: &Slots, who: &str) -> Result<Option<Hold>, String> {
     for i in 0..slots.count {
         if let Some(file) = lock_at(slots, i, who)? {
-            return Ok(Some(file));
+            return Ok(Some(Hold::of(file)));
+        }
+    }
+    for i in slots.count..slots.open() {
+        if let Some(file) = lock_at(slots, i, who)? {
+            return Ok(Some(Hold {
+                _files: vec![file],
+                room: true,
+            }));
         }
     }
     Ok(None)
@@ -285,7 +332,7 @@ pub(super) fn lock_at(slots: &Slots, i: usize, who: &str) -> Result<Option<File>
 
 /// Who signed each slot, for a waiter's line.
 fn holders(slots: &Slots) -> String {
-    (0..slots.count)
+    (0..slots.open())
         .filter_map(|i| std::fs::read_to_string(slot_file(slots, i)).ok())
         .map(|s| s.trim().to_owned())
         .filter(|s| !s.is_empty())
@@ -299,7 +346,7 @@ fn holders(slots: &Slots) -> String {
 /// is the file's. The look holds the slot for the length of one `flock` start, so a call looking at that instant may wait a poll
 /// more.
 pub(super) fn spare(slots: &Slots) -> bool {
-    (0..slots.count).any(|i| {
+    (0..slots.open()).any(|i| {
         std::fs::OpenOptions::new()
             .read(true)
             .write(true)
@@ -313,7 +360,7 @@ pub(super) fn spare(slots: &Slots) -> bool {
 /// A slot where one is free at this instant, never a wait (feature 451 T316, the pre-warm's take): none where every
 /// one is held or there is none to ask.
 pub(super) fn free_now(slots: &Slots, who: &str) -> Option<Hold> {
-    first_free(slots, who).ok().flatten().map(Hold::of)
+    first_free(slots, who).ok().flatten()
 }
 
 /// Take a slot for `who`, waiting while every one is held (said through `say` each `notice`); without one where there are none to
@@ -352,10 +399,10 @@ pub(super) fn take_or(
     loop {
         let so_far = first.clock.now().saturating_sub(began);
         let got = match first_free(first, who) {
-            Ok(Some(file)) => Some((file, false)),
+            Ok(Some(hold)) => Some((hold, false)),
             Ok(None) => also
                 .and_then(|wide| first_free(wide, who).ok().flatten())
-                .map(|file| (file, true)),
+                .map(|hold| (hold, true)),
             Err(reason) => {
                 say(&format!(
                     "rust-checks: no build slot to take ({reason}) - this cargo call runs without one (feature 451 T284)\n"
@@ -363,9 +410,9 @@ pub(super) fn take_or(
                 return (Taken { hold: None, waited }, false);
             }
         };
-        if let Some((file, wide)) = got {
+        if let Some((hold, wide)) = got {
             let taken = Taken {
-                hold: Some(Hold::of(file)),
+                hold: Some(hold),
                 waited: waited.map(|_| so_far),
             };
             return (taken, wide);
@@ -403,7 +450,12 @@ pub(super) fn take_every(slots: &Slots, who: &str, say: &mut dyn FnMut(&str)) ->
     let mut waited = None;
     let began = slots.clock.now();
     let mut next = slots.notice;
-    let held = |files: Vec<File>| (!files.is_empty()).then_some(Hold { _files: files });
+    let held = |files: Vec<File>| {
+        (!files.is_empty()).then_some(Hold {
+            _files: files,
+            room: false,
+        })
+    };
     for i in 0..slots.count {
         loop {
             let so_far = slots.clock.now().saturating_sub(began);
@@ -498,8 +550,9 @@ fn around_marked(
         take_or(&world.slots, None, who, say)
     })
     .0;
-    if hold.is_some() {
-        mark::held(world, &world.slots.dir, "wide", step, crates);
+    if let Some(h) = &hold {
+        let slot = if h.room() { "room" } else { "wide" };
+        mark::held(world, &world.slots.dir, slot, step, crates);
     }
     hold
 }
