@@ -580,11 +580,13 @@ fn main_red(t: &Tier, snap: &Snap, merge: &str, d: &str) -> Result<(), String> {
         short(d),
         snap.attempt.display()
     );
-    line(
+    // 468 T98: its builder started by the runner at lane-dispatch=runner
+    crate::dispatch::builder::tier::owe(
         t.common,
-        "owed",
+        t.env,
         &json!({"id": snap.id, "snapshot": snap.s, "why": RED, "repair": repair, "line": said}),
     )
+    .map(|_| ())
 }
 
 /// The change `sha` ejected from `staging` (step 3) and its one owed line: true where `staging` moved. `own`: the red is `develop`'s
@@ -635,7 +637,10 @@ fn one(
     };
     let now = l7r_gate_core::record::repo::utc_now();
     let whose = format!("{feature} {} ({})", tasks.join(" "), short(sha));
-    let (moved, said) = match eject(&tree, &now, &e)? {
+    // the repair this ejection filed, whose builder the runner starts (468 T98): none for a held change, nor for a develop red
+    // attached to its repair already filed (that builder's brief did not name this change: the line stays the session's)
+    let filed = |r: &str| own.is_none_or(|o| o.repair.is_none()).then(|| r.to_owned());
+    let (moved, said, repair) = match eject(&tree, &now, &e)? {
         Ejected::Reverted { revert, repair, .. } if own.is_some() => (
             true,
             format!(
@@ -649,6 +654,7 @@ fn one(
                 if own.is_some_and(|o| o.repair.is_some()) { "attached" } else { "filed" },
                 snap.attempt.display()
             ),
+            filed(&repair),
         ),
         Ejected::Reverted { revert, repair, .. } => (
             true,
@@ -661,6 +667,7 @@ fn one(
                 short(d),
                 snap.attempt.display()
             ),
+            Some(repair),
         ),
         Ejected::Held {
             revert, trigger, ..
@@ -677,6 +684,7 @@ fn one(
                 revert: &revert,
                 d,
             })?,
+            None,
         ),
         Ejected::Cannot { repair, stops } => (
             false,
@@ -689,13 +697,16 @@ fn one(
                 short(d),
                 snap.attempt.display()
             ),
+            Some(repair),
         ),
     };
-    line(
-        t.common,
-        "owed",
-        &json!({"id": snap.id, "snapshot": snap.s, "why": RED, "change": sha, "line": said}),
-    )?;
+    let mut fields =
+        json!({"id": snap.id, "snapshot": snap.s, "why": RED, "change": sha, "line": said});
+    // 468 T98: a repair this ejection filed carries its id, its builder started by the runner at lane-dispatch=runner
+    if let Some(r) = repair {
+        fields["repair"] = json!(r);
+    }
+    crate::dispatch::builder::tier::owe(t.common, t.env, &fields)?;
     Ok(moved)
 }
 

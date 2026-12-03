@@ -1,0 +1,214 @@
+//! The correctness tier's repair builder (468 T98): nothing briefed at the knob's default; at `runner` the very command
+//! `make builder-next` prints for the open entry run, and the builder started in its tree with the snapshot's and repair's marker on
+//! the pinned prompt; a builder that ended with nothing handed in written again unmoved, once, and none once its hand-in answers the
+//! entry. No real `claude` is ever started.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::time::Duration;
+
+use l7r_shared::lane_log::write::{file, Entry};
+use l7r_shared::lane_wake::take_unread;
+use l7r_shared::tempdir::TempDir;
+use l7r_shared::tiers::{set, By, LANE_DISPATCH};
+use serde_json::json;
+
+use super::{brief_of, marker, owe, prompt, stranded, wake, BRIEF};
+use crate::dispatch::builder::{CLAIMED, FIELD, SHELL};
+use crate::dispatch::PROGRAM;
+use crate::log;
+
+const BY: By = By {
+    why: "the trial of 468 T98",
+    who: "test",
+    utc: "2026-12-03T12:00:00Z",
+};
+
+/// A git repository at a scratch directory, one commit made, with repair `r1` filed for 468 T5 and ejected: the directory and its
+/// common directory.
+fn repo(tag: &str) -> (TempDir, PathBuf) {
+    let t = TempDir::new(tag);
+    let git = |args: &[&str]| {
+        Command::new("git")
+            .arg("-C")
+            .arg(t.path())
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(args)
+            .output()
+            .unwrap();
+    };
+    git(&["init", "-q"]);
+    git(&["commit", "-q", "--allow-empty", "-m", "base"]);
+    let common = t.path().join(".git");
+    let e = Entry {
+        feature: "468-landing-lane-pipeline".to_owned(),
+        tasks: vec!["T5".to_owned()],
+        kind: "fix".to_owned(),
+        ejected: vec!["abc".to_owned()],
+        batch: "check-7".to_owned(),
+        why: "red".to_owned(),
+        units: Vec::new(),
+        attempt: "a.log".to_owned(),
+    };
+    assert_eq!(file(&common, "2026-12-03T10:00:00Z", &e).unwrap(), "r1");
+    let eject = json!({"repair": "r1", "change": "abc", "branch": "staging", "batch": "check-7"});
+    log::append(&common, "2026-12-03T10:00:01Z", "eject", &eject).unwrap();
+    (t, common)
+}
+
+/// Whether `done` holds within five seconds, asked every 20 ms.
+fn within(done: impl Fn() -> bool) -> bool {
+    (0..250).any(|_| {
+        std::thread::sleep(Duration::from_millis(20));
+        done()
+    })
+}
+
+/// A shell stand-in for `make builder-brief`: it records the command it was given in `asked` and prints a block naming `tree`.
+fn shell(dir: &Path, asked: &Path, tree: &Path) -> String {
+    let stub = dir.join("shell");
+    let body = format!(
+        "#!/bin/sh\nprintf '%s' \"$2\" > {}\nprintf 'BUILDER-BRIEF 468 T5 KIND=fix JOBS=1 TREE={}\\nSTOP POINT (fix): x\\n'\n",
+        asked.display(),
+        tree.display()
+    );
+    l7r_gate_core::write_executable(&stub, &body);
+    stub.to_string_lossy().into_owned()
+}
+
+#[test]
+fn the_prompt_marker_and_brief_are_the_tier_s_own() {
+    assert_eq!(marker("check-7", "r1"), "check-7-r1");
+    let p = prompt("BUILDER-BRIEF x\nSTOP\n\n", ("check-7", "r1"), "lane: red");
+    assert_eq!(p, "BUILDER-BRIEF x\nSTOP\nTHE TASK: the correctness tier's repair r1 (snapshot check-7), started headless by the tier's runner (468 T98): no session reads your final message - your report file is the record, and an end with nothing handed in wakes the coordinator. Mend:\n- lane: red\n");
+    let (_t, common) = repo("t98-brief");
+    assert_eq!(
+        brief_of(&common, "r1").as_deref(),
+        Some("make builder-brief T=T5 F=468 KIND=fix REPAIR=r1")
+    );
+    assert_eq!(brief_of(&common, "r2"), None);
+}
+
+#[test]
+fn nothing_is_briefed_at_the_default_and_the_builder_starts_in_its_tree_at_runner() {
+    let (t, common) = repo("t98-owe");
+    let tree = t.path().join("pool-t5");
+    std::fs::create_dir_all(&tree).unwrap();
+    let asked = t.path().join("asked");
+    let sh = shell(t.path(), &asked, &tree);
+    let stub = t.path().join("claude");
+    l7r_gate_core::write_executable(
+        &stub,
+        "#!/bin/sh\necho \"started $L7R_LANE_AGENT in $PWD: $2\"\nexec sleep 30\n",
+    );
+    let program = stub.to_string_lossy().into_owned();
+    let env = |k: &str| match k {
+        PROGRAM => Some(program.clone()),
+        SHELL => Some(sh.clone()),
+        _ => None,
+    };
+    let fields = json!({"id": "check-7", "snapshot": "s", "why": "red", "repair": "r1", "line": "lane: check-7 red"});
+    // the default: the line the session's, the tier's, its repair named, nothing briefed
+    assert_eq!(owe(&common, &env, &fields), Ok(None));
+    assert!(!asked.exists());
+    let last = log::read(&common).pop().unwrap();
+    assert_eq!(last["tier"], "check");
+    assert_eq!(last["repair"], "r1");
+    assert!(last.get("moved").is_none() && last.get(BRIEF).is_none());
+    assert_eq!(take_unread(&common), ["lane: check-7 red"]);
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    let built = owe(&common, &env, &fields).unwrap().unwrap();
+    assert_eq!(built.tree, tree);
+    assert_eq!(
+        std::fs::read_to_string(&asked).unwrap(),
+        "make builder-brief T=T5 F=468 KIND=fix REPAIR=r1"
+    );
+    let lines = log::read(&common);
+    let owed = &lines[lines.len() - 2];
+    assert_eq!(owed["moved"], true);
+    assert_eq!(owed["tier"], "check");
+    assert_eq!(owed[FIELD], tree.to_string_lossy().as_ref());
+    assert_eq!(
+        owed[BRIEF],
+        "make builder-brief T=T5 F=468 KIND=fix REPAIR=r1"
+    );
+    let mv = &lines[lines.len() - 1];
+    assert_eq!(
+        (&mv["move"], &mv["batch"], &mv["repair"]),
+        (&json!("dispatch"), &json!("check-7"), &json!("r1"))
+    );
+    assert!(take_unread(&common).is_empty());
+    let want = format!(
+        "started check-7-r1 in {}: BUILDER-BRIEF 468 T5",
+        tree.display()
+    );
+    assert!(within(
+        || std::fs::read_to_string(&built.sent.log).is_ok_and(|t| t.contains(&want))
+    ));
+    // a live builder is not stranded
+    assert!(stranded(&common, Path::new("/proc")).is_empty());
+    let _ = Command::new("kill")
+        .arg(built.sent.pid.to_string())
+        .status();
+    // no repair, or one no longer open: nothing briefed, the session's line
+    let none = json!({"id": "check-8", "line": "lane: check-8 red"});
+    assert_eq!(owe(&common, &env, &none), Ok(None));
+    let closed = json!({"id": "check-8", "repair": "r9", "line": "lane: r9"});
+    assert_eq!(owe(&common, &env, &closed), Ok(None));
+    assert_eq!(take_unread(&common), ["lane: check-8 red", "lane: r9"]);
+    // a start that fails once the brief claimed its tree: the line unmoved, naming that tree
+    let gone = |k: &str| match k {
+        PROGRAM => Some("/no/such/claude".to_owned()),
+        SHELL => Some(sh.clone()),
+        _ => None,
+    };
+    assert_eq!(owe(&common, &gone, &fields), Ok(None));
+    let want = format!("lane: check-7 red - the runner's brief claimed the pool tree {} but its builder did not start: that tree is held for this repair", tree.display());
+    assert_eq!(take_unread(&common), [want]);
+    let last = log::read(&common).pop().unwrap();
+    assert_eq!(last[CLAIMED], tree.to_string_lossy().as_ref());
+}
+
+#[test]
+fn a_builder_ended_with_nothing_handed_in_wakes_once_and_a_hand_in_wakes_none() {
+    let (t, common) = repo("t98-wake");
+    let tree = t.path().join("pool-t5");
+    std::fs::create_dir_all(&tree).unwrap();
+    let asked = t.path().join("asked");
+    let sh = shell(t.path(), &asked, &tree);
+    let env = |k: &str| match k {
+        PROGRAM => Some("true".to_owned()),
+        SHELL => Some(sh.clone()),
+        _ => None,
+    };
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    let fields = json!({"id": "check-7", "repair": "r1", "line": "lane: check-7 red"});
+    let built = owe(&common, &env, &fields).unwrap().unwrap();
+    let proc = Path::new("/proc");
+    assert!(within(|| !stranded(&common, proc).is_empty()));
+    let made = wake(&common, "2026-12-03T11:00:00Z", proc);
+    assert_eq!(made.len(), 1);
+    assert_eq!(made[0]["move"], "woke");
+    assert_eq!(made[0]["repair"], "r1");
+    let want = format!(
+        "lane: the correctness tier's repair builder ended with nothing handed in (its output: {}; its tree {} still held; its brief: make builder-brief T=T5 F=468 KIND=fix REPAIR=r1) - lane: check-7 red",
+        built.sent.log.display(),
+        tree.display()
+    );
+    assert_eq!(take_unread(&common), [want]);
+    let again = log::read(&common);
+    let owed = &again[again.len() - 2];
+    assert_eq!(owed["tier"], "check");
+    assert!(owed.get("moved").is_none() && owed.get(FIELD).is_none());
+    // once: its last line is now unmoved
+    assert!(wake(&common, "2026-12-03T11:01:00Z", proc).is_empty());
+    // a second builder whose hand-in answered the entry wakes none
+    let _ = owe(&common, &env, &fields).unwrap().unwrap();
+    let pool = common.join(l7r_shared::builder_queue::LOG);
+    let done =
+        json!({"event": "done", "repair_of": "r1", "commit": "def", "utc": "2026-12-03T11:02:00Z"});
+    std::fs::write(&pool, format!("{done}\n")).unwrap();
+    std::thread::sleep(Duration::from_millis(300));
+    assert!(stranded(&common, proc).is_empty());
+    assert!(wake(&common, "2026-12-03T11:03:00Z", proc).is_empty());
+}

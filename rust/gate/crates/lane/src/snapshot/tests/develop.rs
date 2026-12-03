@@ -68,6 +68,7 @@ fn stepped_over(w: &World, step_name: &str, crates: &[&str]) -> bool {
         push: &|_: &Path, _: &str| Err("no push in this test".to_owned()),
         mirror: &|_: &Path| Ok(()),
         refresh: &|_: &Path| {},
+        env: &|_: &str| None,
     };
     step(&tier, &mut None).unwrap()
 }

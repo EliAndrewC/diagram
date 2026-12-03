@@ -165,14 +165,32 @@ pub fn send(
     brief_cmd: &str,
     mend: &[String],
 ) -> Result<Built, Option<PathBuf>> {
+    send_as(common, env, batch, brief_cmd, |block| {
+        prompt(block, (batch, repair), mend)
+    })
+}
+
+/// [`send`] with the agent's environment marker `marker` and its prompt made from the brief's block by `prompt` - the correctness
+/// tier's repair ([`tier`], 468 T98) as the lane's fix-up.
+///
+/// # Errors
+///
+/// [`send`]'s.
+pub fn send_as(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    marker: &str,
+    brief_cmd: &str,
+    prompt: impl FnOnce(&str) -> String,
+) -> Result<Built, Option<PathBuf>> {
     if !l7r_shared::tiers::runner_dispatches(common) {
         return Err(None);
     }
     let (block, tree) = brief(common, env, brief_cmd).ok_or(None)?;
     let program = env(PROGRAM);
     let program = program.as_deref().unwrap_or("claude");
-    let cmd = command(program, &prompt(&block, (batch, repair), mend));
-    match start_in(common, &tree, batch, &cmd) {
+    let cmd = command(program, &prompt(&block));
+    match start_in(common, &tree, marker, &cmd) {
         Some(sent) => Ok(Built { sent, tree }),
         None => Err(Some(tree)),
     }
@@ -354,6 +372,8 @@ pub fn wake(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
     }
     made
 }
+
+pub mod tier;
 
 #[cfg(test)]
 mod tests;

@@ -93,6 +93,7 @@ pub(super) fn stepped(
         push,
         mirror,
         refresh: &|_: &Path| {},
+        env: &|_: &str| None,
     };
     step(&tier, &mut None).unwrap()
 }

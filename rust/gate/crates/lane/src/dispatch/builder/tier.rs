@@ -1,0 +1,181 @@
+//! THE CORRECTNESS TIER'S REPAIR BUILDER (468 T98; the GM 2026-12-03, of the lane's fix-up builder: "Should that also apply for the
+//! staging -> develop promotion too?"): where the clone's `lane-dispatch` knob is `runner`, a repair the correctness tier files - a
+//! change its red snapshot ejected from `staging` (a bisection's or a placed red's, `snapshot/red.rs`'s `one`; a red of develop's
+//! own whose ONE repair this ejection files), a change whose revert cannot be made, a merge that took main found red (the integrate
+//! entries) - is started by the tier's runner itself, as the lane's runner starts a batch's fix-up ([`super`], 468 T87): the very
+//! command `make builder-next` prints for that entry ([`brief_of`]: `make builder-brief T= F= KIND=fix [CRATE=] REPAIR=r<n>`) run in
+//! the coordinator's tree ([`super::brief`]), and a headless `claude -p` started in the pool tree its block names, on the block and
+//! the task ([`prompt`]), its environment marker the snapshot's id and the repair ([`marker`]). Its `owed` line is written MOVED,
+//! the tree and the brief beside it: no wake. A brief refused or a start failed writes the line unmoved at once, the session's as
+//! before the knob (a claimed tree named, as [`super::owe`] names it).
+//!
+//! THE COORDINATOR IS WOKEN ONLY WHERE THE BUILDER ENDS WITH NOTHING HANDED IN ([`wake`], swept by the tier's own runner after each
+//! step, `runner/check.rs`): the repair's last `owed` line moved, its process gone, the entry still open (`repairs::open`: no done
+//! line's `repair_of` answers it) - the line written again unmoved, naming the output file, the tree still held and the brief.
+//! WHY its own reading: [`super::wake`] reads the lane's batches awaiting a fix-up, and a tier's repair is no batch's.
+//!
+//! NOT STARTED HERE (decisions, the easier route): an ejection ATTACHED to a develop red's repair already filed - that repair's
+//! builder may be running on a brief that did not name this change, so its line stays the session's, as before; a change the
+//! tripwire holds (no repair, the round arbiter's); a red the tier cannot eject (no repair, `red/stuck.rs`).
+
+use std::collections::BTreeMap;
+use std::path::Path;
+
+use l7r_shared::builder_queue::repairs;
+use l7r_shared::lane_wake::agent::{self, LOG, MOVED, PID};
+use serde_json::{json, Value};
+
+use super::{send_as, Built, CLAIMED, FIELD};
+use crate::dispatch::{DISPATCH, WOKE};
+use crate::log;
+use crate::moves;
+use crate::snapshot::TIER;
+
+/// The `owed` line's field holding the command that briefs its repair's builder (the one the runner ran).
+pub const BRIEF: &str = "brief";
+
+/// The command `make builder-next` prints for repair `repair`'s open entry under `common`; none where it is not open.
+#[must_use]
+pub fn brief_of(common: &Path, repair: &str) -> Option<String> {
+    repairs::open(common)
+        .into_iter()
+        .find(|r| r.id == repair)
+        .map(|r| r.command())
+}
+
+/// The environment marker of repair `repair`'s builder, snapshot `id`'s: one snapshot may eject (and file) more than one, and the
+/// marker names its output file too.
+#[must_use]
+pub fn marker(id: &str, repair: &str) -> String {
+    format!("{id}-{repair}")
+}
+
+/// THE BUILDER'S PROMPT: the `block` `make builder-brief` printed, then the task - repair `repair` of snapshot `id` - and `line`,
+/// the tier's `owed` line, to mend.
+#[must_use]
+pub fn prompt(block: &str, (id, repair): (&str, &str), line: &str) -> String {
+    format!(
+        "{}\nTHE TASK: the correctness tier's repair {repair} (snapshot {id}), started headless by the tier's runner (468 T98): no session reads your final message - your report file is the record, and an end with nothing handed in wakes the coordinator. Mend:\n- {line}\n",
+        block.trim_end()
+    )
+}
+
+/// THE TIER'S OWED LINE OF A REPAIR, WRITTEN: `fields` (its `id`, `repair` and `line` among them) as a line of the tier's, its
+/// builder started by the runner where the knob says so (the line moved, its [`BRIEF`], and the dispatch logged as a move), else
+/// as it stood, the session's wake; `env` names the programs ([`crate::dispatch::PROGRAM`], [`super::SHELL`]).
+///
+/// # Errors
+///
+/// A line that cannot be written.
+pub fn owe(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    fields: &Value,
+) -> Result<Option<Built>, String> {
+    let mut v = json!({ "tier": TIER });
+    for (k, x) in fields.as_object().into_iter().flatten() {
+        v[k] = x.clone();
+    }
+    let text = |k: &str| v[k].as_str().unwrap_or_default().to_owned();
+    let (id, repair, line) = (text("id"), text("repair"), text("line"));
+    let cmd = (!repair.is_empty() && l7r_shared::tiers::runner_dispatches(common))
+        .then(|| brief_of(common, &repair))
+        .flatten();
+    let sent = cmd.as_deref().map_or(Err(None), |c| {
+        send_as(common, env, &marker(&id, &repair), c, |block| {
+            prompt(block, (&id, &repair), &line)
+        })
+    });
+    match (&sent, v.as_object_mut()) {
+        (Ok(b), Some(m)) => {
+            m.extend(b.fields());
+            m.insert(BRIEF.to_owned(), json!(cmd));
+        }
+        // the start failed after the brief claimed its tree (f168, as the lane's): the line names the tree it is to brief into
+        (Err(Some(tree)), Some(m)) => {
+            let said = format!("{line} - the runner's brief claimed the pool tree {} but its builder did not start: that tree is held for this repair", tree.display());
+            m.insert("line".to_owned(), json!(said));
+            m.insert(CLAIMED.to_owned(), json!(tree.to_string_lossy()));
+        }
+        _ => {}
+    }
+    let built = sent.ok();
+    let now = l7r_gate_core::record::repo::utc_now();
+    log::append(common, &now, "owed", &v)?;
+    if let Some(b) = &built {
+        let mv = json!({"move": DISPATCH, "batch": id, "repair": repair, "pid": b.sent.pid, "agent_log": b.sent.log.to_string_lossy(), FIELD: b.tree.to_string_lossy()});
+        log::append(common, &now, moves::MOVE, &mv)?;
+    }
+    Ok(built)
+}
+
+/// The last `owed` line of each repair of the tier's whose builder the runner started (moved, its [`FIELD`]), whose process no
+/// longer lives ([`agent::lives`], `proc`) and whose entry is still open - nothing handed in.
+#[must_use]
+pub fn stranded(common: &Path, proc: &Path) -> Vec<Value> {
+    let lane = log::read(common);
+    let mut last: BTreeMap<&str, &Value> = BTreeMap::new();
+    for l in lane
+        .iter()
+        .filter(|l| l["event"] == "owed" && l["tier"] == TIER)
+    {
+        if let Some(r) = l["repair"].as_str() {
+            last.insert(r, l);
+        }
+    }
+    let text = |l: &Value, k: &str| l[k].as_str().unwrap_or_default().to_owned();
+    let gone: Vec<&Value> = last
+        .into_values()
+        .filter(|l| l[MOVED] == true && l[FIELD].is_string())
+        .filter(|l| {
+            let at = marker(&text(l, "id"), &text(l, "repair"));
+            !agent::lives(proc, l[PID].as_u64().unwrap_or(0), &at)
+        })
+        .collect();
+    // the entries read only where a builder is gone: one read of the repairs, the pool's log and the lane's
+    if gone.is_empty() {
+        return Vec::new();
+    }
+    let open: Vec<String> = repairs::open(common).into_iter().map(|r| r.id).collect();
+    gone.into_iter()
+        .filter(|l| open.contains(&text(l, "repair")))
+        .cloned()
+        .collect()
+}
+
+/// THE WAKE (the module's doc): each [`stranded`] line written again unmoved at `now`, and a `woke` move logged; the move lines
+/// written.
+#[must_use]
+pub fn wake(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
+    let mut made = Vec::new();
+    // a stranded line is an `owed` event's, an object
+    let objects = stranded(common, proc)
+        .into_iter()
+        .filter_map(|l| l.as_object().cloned());
+    for mut m in objects {
+        let text = |k: &str| {
+            m.get(k)
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_owned()
+        };
+        let (out, tree, brief, said) = (text(LOG), text(FIELD), text(BRIEF), text("line"));
+        for k in ["utc", "event", MOVED, PID, LOG, FIELD] {
+            m.remove(k);
+        }
+        let woke = format!(
+            "lane: the correctness tier's repair builder ended with nothing handed in (its output: {out}; its tree {tree} still held; its brief: {brief}) - {said}"
+        );
+        m.insert("line".to_owned(), json!(woke));
+        let mv = json!({"move": WOKE, "batch": m.get("id").cloned().unwrap_or_default(), "repair": m.get("repair").cloned().unwrap_or_default(), "agent_log": out, FIELD: tree});
+        let written = log::append(common, now, "owed", &Value::Object(m))
+            .and_then(|()| log::append(common, now, moves::MOVE, &mv));
+        if written.is_ok() {
+            made.extend(log::read(common).pop());
+        }
+    }
+    made
+}
+
+#[cfg(test)]
+mod tests;

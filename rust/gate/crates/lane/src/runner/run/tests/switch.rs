@@ -140,6 +140,7 @@ fn checked(w: &World) -> bool {
         push: &|_: &Path, _: &str| Err("no push in this test".to_owned()),
         mirror: &|_: &Path| Ok(()),
         refresh: &|_: &Path| {},
+        env: &|_: &str| None,
     };
     let mut seen: Option<Seen> = None;
     check::step(&tier, &mut seen).unwrap()

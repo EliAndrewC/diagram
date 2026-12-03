@@ -428,8 +428,16 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: supe
             push: &snapshot::direct::push,
             mirror: &snapshot::direct::mirror,
             refresh: &snapshot::tools,
+            env,
         };
-        snapshot::step(&t, &mut seen)
+        let ran = snapshot::step(&t, &mut seen);
+        // 468 T98: a repair builder this runner started that ended with nothing handed in - its owed line written again, a wake
+        let _ = crate::dispatch::builder::tier::wake(
+            common,
+            &l7r_gate_core::record::repo::utc_now(),
+            Path::new("/proc"),
+        );
+        ran
     };
     let (tree, own) = (moved::lane_tree(common), env(l7r_gate_core::build::ENV));
     let (mut seen, found) = (None, std::cell::RefCell::new(None));

@@ -199,6 +199,7 @@ fn one_step(w: &World, m: &Make, wait_s: f64, now: f64, seen: &mut Option<Seen>)
         push: &no_push,
         mirror: &no_mirror,
         refresh: &refreshed,
+        env: &|_: &str| None,
     };
     step(&tier, seen).unwrap()
 }
@@ -321,6 +322,7 @@ fn a_missing_branch_or_a_tree_that_cannot_be_brought_is_an_error() {
         push: &no_push,
         mirror: &no_mirror,
         refresh: &refreshed,
+        env: &|_: &str| None,
     };
     assert_eq!(step(&tier, &mut None), Err("no tree".to_owned()));
     git(&w.root, &["update-ref", "-d", DEVELOP]);
@@ -429,6 +431,7 @@ fn step_by(w: &World, m: &ByFile, seen: &mut Option<Seen>) -> bool {
         push: &no_push,
         mirror: &no_mirror,
         refresh: &refreshed,
+        env: &|_: &str| None,
     };
     step(&tier, seen).unwrap()
 }
@@ -538,6 +541,8 @@ fn one_bad_among(n: usize, bad: usize) {
         said.contains(repair),
     );
     assert!(by && names, "{said}");
+    // 468 T98: the line carries the repair's id, which the runner's headless builder (lane-dispatch=runner) is briefed for
+    assert_eq!(owed[0]["repair"], repair);
     // run again without it: green, develop at staging's tip, the revert
     assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
     assert_eq!(w.tip(DEVELOP), of(&w, "revert")[0]["to"].as_str().unwrap());

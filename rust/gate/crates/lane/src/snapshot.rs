@@ -97,6 +97,9 @@ pub struct Tier<'a> {
     /// The tools' refresh started each time the tier moves `develop` (464 T71), given the clone's git common directory: [`tools`] in
     /// production.
     pub refresh: &'a dyn Fn(&Path),
+    /// The runner's environment, naming the programs a repair's headless builder is briefed and started with (468 T98,
+    /// `crate::dispatch::builder::tier`): the process's own in production.
+    pub env: &'a dyn Fn(&str) -> Option<String>,
 }
 
 /// The tip of `staging` the tier last saw move, and when: the wait's clock.

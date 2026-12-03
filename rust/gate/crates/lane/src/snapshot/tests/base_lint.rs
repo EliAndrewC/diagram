@@ -61,6 +61,7 @@ fn stepped(w: &World, record: bool) {
         push: &|_: &Path, _: &str| Err("no push in this test".to_owned()),
         mirror: &|_: &Path| Ok(()),
         refresh: &|_: &Path| {},
+        env: &|_: &str| None,
     };
     step(&tier, &mut None).unwrap();
 }
