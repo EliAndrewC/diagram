@@ -7,8 +7,9 @@
 //! later set ran without it, its lint came back and was blamed on 468 T93 - 1 of 28 landed after 13 runs and 41.6 minutes.
 //!
 //! A CARRY TAKEN HUNK BY HUNK MUST COMPILE (468 T124): before it is committed, each crate the fix-up's `.rs` files lie in is checked
-//! by the tree's `make rust-compiles` (`cargo check`, one crate after another); a red one is not committed, the tree back at HEAD and
-//! the carry false - the fix-up DROPPED (code 1, the batch's one fix-up spent), its red read as its own. WHY: lane-127 (2026-12-03):
+//! by the tree's `make rust-compiles` (`cargo check --all-targets`: test code too, as the gate's `clippy --all-targets` builds it, review
+//! f192; one crate after another); a red one is not committed, the tree back at HEAD and the carry false - the fix-up DROPPED (code
+//! 1, the batch's one fix-up spent), its red read as its own. WHY: lane-127 (2026-12-03):
 //! its cut repicked r181 (1e65c8b68f) taking its `onto_candidate` signature and `Ok((first, gained, dropped))` hunks but not the two
 //! `let` lines binding `dropped` (E0308 and 2x E0425 at red.rs:225/253/349); the candidate did not build, the bisection placed the red
 //! on the take-main merge, and it was filed as integrate repair r182 on main. A whole pick (no stop) is not checked: it is the fix-up

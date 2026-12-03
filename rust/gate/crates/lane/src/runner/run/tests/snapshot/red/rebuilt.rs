@@ -133,3 +133,69 @@ fn a_rebuilt_candidate_that_cannot_take_the_fix_up_again_records_its_drop() {
     assert_eq!(of(&w, "eject")[0]["change"], json!(one));
     assert!(!tree_holds(&w, "origin/main", "fixed.txt"));
 }
+
+/// REVIEW f193: one reading's two ejections each rebuilding the candidate. The first cannot take the fix-up again (a hook refuses its
+/// first commit) and drops it, but its code-1 `fixed` line is written only once the reading ends - so the second rebuild, the hook
+/// passing by then, picked it again: the candidate held the fix-up the log records dropped. Now a rebuild after a drop leaves it off.
+#[test]
+fn a_second_rebuilding_ejection_after_a_drop_does_not_pick_the_fix_up_again() {
+    let w = bad_world("lane-snapshot-rebuilt-twice");
+    std::fs::write(w.common.join("gap"), "b.txt - lines no test reaches: 3\n").unwrap();
+    let one = w.on_develop("T01", "x.txt", "x\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let three = w.on_develop("T03", "f/T03.txt", "3\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let fix = fix_up(&w, &[("x.txt", "x, mended\n"), ("fixed.txt", "fixed\n")]);
+    // the fix-up's attempt refused on T01 and T03 at once: one reading, two ejections
+    let rows = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  T01: owes its claims round\n  T03: owes its claims round\n";
+    std::fs::write(w.common.join("refuse"), rows).unwrap();
+    std::fs::write(w.common.join("refuse-once"), "").unwrap();
+    // the fix-up's first commit refused, any later one let through
+    let hook = w.common.join("hooks/commit-msg");
+    let spent = w.common.join("hook-spent").to_string_lossy().into_owned();
+    l7r_gate_core::write_executable(
+        &hook,
+        &format!("#!/bin/sh\nhead -1 \"$1\" | grep -qx 'the fix-up' || exit 0\n[ -f '{spent}' ] && exit 0\ntouch '{spent}'\nexit 1\n"),
+    );
+    // the second ejection's candidate moved past T03's revert (a commit over its file), so it too is rebuilt from the snapshot
+    let clone = w.clone.clone();
+    let side = w.dir.path().join("side").to_string_lossy().into_owned();
+    crate::runner::run::snapshot::red::AFTER_EJECT.with(|s| {
+        *s.borrow_mut() = Some(Box::new(move || {
+            let (clone, side) = (clone.clone(), side.clone());
+            crate::runner::run::snapshot::red::AFTER_EJECT.with(|s| {
+                *s.borrow_mut() = Some(Box::new(move || {
+                    let name = "refs/l7r/batch/lane-1";
+                    git(&clone, &["worktree", "add", "-q", "--detach", &side, name]);
+                    let moved = std::path::Path::new(&side);
+                    put(moved, "f/T03.txt", "3, moved\n");
+                    git(moved, &["commit", "-qam", "a commit over T03's file"]);
+                    let sha = git(moved, &["rev-parse", "HEAD"]);
+                    git(&clone, &["update-ref", name, &sha]);
+                }));
+            });
+        }));
+    });
+    assert_eq!(step(&l), Ok(true));
+    std::fs::remove_file(&hook).unwrap();
+    let said = w.owed().join("\n");
+    let ejected: Vec<Value> = of(&w, "eject")
+        .iter()
+        .map(|x| x["change"].clone())
+        .collect();
+    // T01 and T03 by the refusal; then T02, red again in what the dropped fix-up fixed - never a set run with it on
+    assert_eq!(ejected, [json!(one), json!(three), json!(two)], "{said}");
+    // the drop on the log, once
+    let fixed = of(&w, "fixed");
+    let codes: Vec<Value> = fixed.iter().map(|x| x["code"].clone()).collect();
+    assert_eq!(codes, [json!(0), json!(1)], "{said}");
+    assert_eq!(fixed[1]["commit"], json!(fix));
+    // each ejection reverted on the candidate (T01's, T03's, then T02's), and the dropped fix-up's work never reaches main
+    let on = of(&w, "revert")
+        .iter()
+        .filter(|x| x["branch"] == "refs/l7r/batch/lane-1")
+        .count();
+    assert_eq!(on, 3, "{:?}", w.events());
+    assert!(!tree_holds(&w, "origin/main", "fixed.txt"));
+}
