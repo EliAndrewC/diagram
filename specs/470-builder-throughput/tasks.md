@@ -36,3 +36,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T81 The develop tools refresh's tool-build and slot-wait Phase lines written before 470 T74 stay in the mirror clone's fallback logs (358: 95, 464: 252, 471: 109, 474: 34, 475: 28 and 4 more, 2026-12-02): make events-refile moves no line after WRITER_SINCE by the fallback, so a rule that moves a fallback Phase line named l7r-tools (or its slot-wait beside it) to 464 T62 is owed - rust/gate/crates/measure/src/measure/event_log/refile.rs
       research: rendering
+- [ ] T82 Re-read 470 T69's REFUSE_FRAC 0.7 handout line now that 470 T76 frees the second wide slot (rust/gate/crates/rustc/src/rustc/cover.rs EVERY_SLOT default 0): T69's entry in docs/process-decisions.md names this as its reopening - the workspace build's holders now add to the same peak (T76: 7.70 GiB max in 67 samples of a cold build beside a tool build); rerun T69's price.py over a window after T76 lands
+      research: rendering

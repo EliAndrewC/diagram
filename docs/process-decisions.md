@@ -846,6 +846,32 @@ reached 8.0 GiB (highest 7.41, with no coverage build live), and no memguard kil
 **Reopens** if 20 or more -j 10 lane builds give a median past 115 s (1.25 times the lane's -j 22 median), or a memguard kill
 falls with a workspace build live.
 
+## The workspace coverage build takes one wide slot, not both (470 T76, decided by its builder, 2026-12-03)
+
+470 T48 had the workspace coverage build (10 or more crates, -j 10) hold BOTH wide slots. T76 priced the change on observed sums
+first, then ran a cold 29-crate build in one slot beside other trees' wide holders. The record is
+`dev/measurements/2026-12-03/470-t76-one-wide-slot/results.md`, audit entry `dev/audits/cover-one-wide-slot.md` (its `470-t76-pairs.py`, `470-t76-waits.py`, `470-t76-run.sh`,
+`pairs-history.txt`, `pairs-run1.txt`, `run1-samples.txt`, `waits.txt`, `holder-peaks.txt`).
+
+- **Observed.** After T48, samples with a workspace build alone peaked at 7.32 GiB shared, and samples with two other wide holders
+  peaked at 7.82. With no other wide holder, the build added 1.63 GiB at the median and 3.29 at most. Before T48, the -j 22 build
+  beside another wide holder reached 9.78.
+- **Live.** A cold build ran in one slot for 718 s, with another wide holder beside it (mostly a `l7r-gate` tool build) in 67
+  samples: p50 5.48, max 7.70 GiB. No kill fell.
+- **The cost of the hold.** 20 builds held both slots for 49.6 minutes, and inside those spans other trees waited 177.3 of the
+  window's 1,007.4 slot-wait minutes.
+
+**DECIDED.** The build takes one wide slot at -j 10. `L7R_COVER_EVERY_SLOT=1` (default 0) gives back T48's hold.
+
+**Declined.**
+
+- **Keep the hold.** It prices past the kill only on a sum of maxima (7.32 + 3.21). The same sum prices any two wide holders past
+  the kill, and they peaked at 7.82 in 2,271 samples.
+- **Delete `take_every`.** It is kept as the knob's path.
+
+**Reopens** if a memguard kill falls, or a sample passes 8.6 GiB, while a workspace build and another wide holder are live. This
+change is itself the reopening that 470 T69's entry below names, and that re-read is filed as 470 T82.
+
 ## The handout's memory line moves to 0.7 of the cap (470 T69, decided by its builder, 2026-12-02)
 
 470 T25 set `REFUSE_FRAC` at 0.6, a GUESS, and 470 T40/T41 priced the line on samples that held the workspace coverage build's

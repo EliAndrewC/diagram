@@ -404,18 +404,19 @@ fn an_instrumented_binary_that_passed_coverage_clean_runs_no_test() {
     );
 }
 
-/// A WORKSPACE COVERAGE BUILD HOLDS EVERY WIDE SLOT AT ITS OWN -j (feature 470 T48; 470 T45: the one holder past the wide slot's
-/// 2.0 GiB, 4.85-5.23 GiB at its peak at cargo's -j 22): a group of `L7R_COVER_WIDE_CRATES` crates or more holds both wide slots for
-/// its build, which runs at `-j L7R_COVER_JOBS`; a smaller group holds one and gets cargo's own -j; `0` turns either off.
+/// A WORKSPACE COVERAGE BUILD HOLDS ONE WIDE SLOT AT ITS OWN -j (feature 470 T48, T76; 470 T45: past the wide slot's 2.0 GiB at
+/// cargo's -j 22, 4.85-5.23 GiB at its peak): a group of `L7R_COVER_WIDE_CRATES` crates or more runs at `-j L7R_COVER_JOBS` in one
+/// wide slot, as any build - every wide slot only under `L7R_COVER_EVERY_SLOT=1` (T48's hold, freed by T76's measurement); a smaller
+/// group holds one and gets cargo's own -j; `0` turns either count knob off.
 #[test]
-fn a_workspace_coverage_build_holds_every_wide_slot_at_its_own_jobs() {
-    use super::super::cover::{JOBS, WIDE_CRATES};
+fn a_workspace_coverage_build_holds_one_wide_slot_at_its_own_jobs() {
+    use super::super::cover::{EVERY_SLOT, JOBS, WIDE_CRATES};
     use super::slot::quick;
     let (root, g, mid, low) = nested_crates();
     // each world's slot files are its own, never opened before: a slot this test binary just let go can read held a moment (a fork
     // elsewhere in it holds a copy of the file until it execs), so on shared files the narrow build, which takes the FIRST free slot,
     // signed slot 1 under load (468 T79: 2 of 39 crate runs red at the narrow look; 468 T73 r146 the same in tests/slot.rs)
-    let dirs: Vec<_> = (0..5)
+    let dirs: Vec<_> = (0..6)
         .map(|i| super::scratch(&format!("rustc-cover-wide-{i}")))
         .collect();
     let with = |dir: &std::path::Path, vars: &[(&str, &str)]| {
@@ -452,11 +453,19 @@ fn a_workspace_coverage_build_holds_every_wide_slot_at_its_own_jobs() {
             .find(|c| c.starts_with("test --no-run --lib"))
             .unwrap_or_default()
     };
-    // three crates at a threshold of three: both slots held, -j 10
+    // three crates at a threshold of three: one slot held, -j 10; every slot held only with the knob set
     let wide = with(&dirs[0], &[(WIDE_CRATES, "3")]);
     let _ = uncovered_each(&wide, &[&g, &mid, &low]);
-    assert_eq!(free(&wide), "end\n", "both wide slots held");
+    assert_eq!(free(&wide), "free-1\nend\n", "one wide slot held");
     assert!(build(&wide).ends_with("-p g_low -j 10"), "{}", build(&wide));
+    let every = with(&dirs[5], &[(WIDE_CRATES, "3"), (EVERY_SLOT, "1")]);
+    let _ = uncovered_each(&every, &[&g, &mid, &low]);
+    assert_eq!(free(&every), "end\n", "both wide slots held");
+    assert!(
+        build(&every).ends_with("-p g_low -j 10"),
+        "{}",
+        build(&every)
+    );
     let jobs = with(&dirs[1], &[(WIDE_CRATES, "3"), (JOBS, "4")]);
     let _ = uncovered_each(&jobs, &[&g, &mid, &low]);
     assert!(build(&jobs).ends_with("-p g_low -j 4"), "{}", build(&jobs));

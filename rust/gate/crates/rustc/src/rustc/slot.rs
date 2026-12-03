@@ -58,9 +58,11 @@
 //! the readers book the line to no category, as before, and its wait is a `slot-wait` line like any other. A lane two wide was
 //! priced and left: 4.5 + 4.0 + 2 x 1.42 = 11.3 GiB against the 9.3 kill (restated on 470 T45's base; first priced at 8.2 of 7).
 //!
-//! THE WORKSPACE COVERAGE BUILD HOLDS EVERY WIDE SLOT (feature 470 T48, `cover.rs`): the one holder past a wide slot's 2.0 GiB,
-//! 4.85-5.23 GiB at cargo's -j 22 (470 T45), takes them all in order (`take_every`, `around_every`) and runs at a -j of its own,
-//! priced at 4.5 + 2.9 + 1.42 = 8.8 GiB with the small lane beside it.
+//! THE WORKSPACE COVERAGE BUILD (feature 470 T48, T76, `cover.rs`): the one holder past a wide slot's 2.0 GiB, 4.85-5.23 GiB at
+//! cargo's -j 22 (470 T45), runs at a -j of its own (10) and under T48 took every wide slot in order (`take_every`, `around_every`),
+//! priced at 4.5 + 2.9 + 1.42 = 8.8 GiB with the small lane beside it. At -j 10 it measured as a wide build like the others (470
+//! T76: 1.63 GiB added at the median with no other wide holder; a cold build beside a tool build peaked at 7.70 GiB shared), so it
+//! takes ONE wide slot; `L7R_COVER_EVERY_SLOT=1` gives back the hold of every one.
 //!
 //! THE HOLD'S START MARK (feature 470 T49, `slot/mark.rs`): each slot taken writes one line to `holds.jsonl` beside the slot files
 //! at its take, since a holder the memguard kills writes no `Phase` line; the line names the step and crates its `Phase` line will.

@@ -119,9 +119,10 @@ pub(super) fn cover_dir(world: &World, manifest: &Path) -> PathBuf {
 /// 470-t45-holder-peaks/results.md`): a group of ten or more crates - the lane gate's 29-30, a coverage-repair builder's - is the one
 /// slot holder past a wide slot's 2.0 GiB, adding 3.3-4.7 GiB at the median and 4.85-5.23 at its peak at cargo's default -j 22
 /// (18-20 rustc, 0.24-0.29 GiB each), live in 7 of the 8 samples at or past memguard's 9.3 GiB; every other wide kind's p90 is
-/// 1.18-1.90 GiB and a group of 1-9 crates peaked at 1.86. So such a group holds EVERY wide slot for its build (`slot::around_every`)
-/// and runs at `-j` [`JOBS`]: priced at the 4.5 GiB base under the bursts + 10 rustc at 0.29 (2.9) + the small lane's 1.42 = 8.8 GiB.
-/// Declined there: both slots at -j 22 (11.2 GiB), -j 6 in one slot (10.3 at maxima). `0` is off for either knob.
+/// 1.18-1.90 GiB and a group of 1-9 crates peaked at 1.86. So such a group runs at `-j` [`JOBS`], and T48 had it hold EVERY wide
+/// slot for its build (`slot::around_every`): priced at the 4.5 GiB base under the bursts + 10 rustc at 0.29 (2.9) + the small lane's
+/// 1.42 = 8.8 GiB. Declined there: both slots at -j 22 (11.2 GiB), -j 6 in one slot (10.3 at maxima). `0` is off for either knob.
+/// 470 T76 measured the -j 10 build as a wide build like the others and gave the second slot back ([`EVERY_SLOT`]).
 ///
 /// THE THRESHOLD (GUESS, a knob: `L7R_COVER_WIDE_CRATES`): ten. The measured groups split at it - 1-9 crates under 2.0 GiB, the
 /// workspace's 29-30 over it, nothing between measured; ten is the task's line.
@@ -136,6 +137,15 @@ const WIDE_CRATES_DEFAULT: usize = 10;
 /// own -j back.
 pub(super) const JOBS: &str = "L7R_COVER_JOBS";
 const JOBS_DEFAULT: usize = 10;
+/// EVERY WIDE SLOT OR ONE (MEASURED, a knob: `L7R_COVER_EVERY_SLOT`; feature 470 T76, 2026-12-03,
+/// `dev/measurements/2026-12-03/470-t76-one-wide-slot/results.md`): `0`, the default, a workspace build takes ONE wide slot as any
+/// build does; `1` gives back T48's hold of every one. At -j 10 it is a wide build like the others - after T48 it added 1.63 GiB
+/// at the median over its base with no other wide holder beside it (3.29 at most, 11 builds) - and a cold build of all 29 gate
+/// crates in one slot beside a `l7r-gate` tool build peaked at 7.70 GiB of the shared 9.3 (67 samples with both live). The second
+/// slot it idled held 177 of the 1,007 minutes of slot waits from 2026-12-02T11:00Z to 2026-12-03T00:12Z, inside 50 minutes of
+/// builds. Set it to 1 if a memguard kill falls with a workspace build and another wide holder live.
+pub(super) const EVERY_SLOT: &str = "L7R_COVER_EVERY_SLOT";
+const EVERY_SLOT_DEFAULT: usize = 0;
 
 /// A count knob of the run's environment: its default where unset or no number.
 fn knob(world: &World, name: &str, default: usize) -> usize {
@@ -216,9 +226,10 @@ fn build(
     }
     // the coverage build is the compile the build slot was made for (feature 451 T284, `slot.rs`): taken before the phase's clock
     // starts, so a wait is its own line, and let go before a failed group is asked again a crate at a time; a workspace's holds
-    // every wide slot (470 T48, above)
+    // one wide slot, every one only under `L7R_COVER_EVERY_SLOT` (470 T48, T76, above)
+    let every = workspace && knob(world, EVERY_SLOT, EVERY_SLOT_DEFAULT) > 0;
     let mut env = env.clone();
-    let slot = if workspace {
+    let slot = if every {
         super::slot::around_every(world, "cover-build", group, &args, &mut env)
     } else {
         super::slot::around_as(world, "cover-build", group, &args, &mut env)
