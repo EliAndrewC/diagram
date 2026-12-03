@@ -5,7 +5,7 @@
 use std::collections::HashMap;
 use std::path::Path;
 
-use super::super::events::{is, s, ts, Event, Raised};
+use super::super::events::{is, or_s, s, ts, Event, Raised};
 use super::super::where_time::columns::{self, spent};
 use super::book::{self, Batch, Ledger, Page};
 use super::{all_logs, bases, cross, held, iso_of, load, pages, tiers, Loaded};
@@ -176,6 +176,13 @@ pub(super) fn booked(g: &Gathered) -> Result<Booked, Raised> {
     // the lane's batch runs, by the lane log's spans, on the landings' side, never blocking (461 T100)
     book::lane::book(&mut whole, &got.aside, &g.lanes, batches, got.window);
     book::lane::book(&mut l, &got.aside, &g.lanes, batches, window);
+    // a handout held past the memory line, blocking of its task from the refusal to its next handout (472 T30)
+    let held = book::memheld::holds_in(&g.pools);
+    let mut features: Vec<String> = got.stream.iter().map(|e| or_s(e, "feature")).collect();
+    features.sort();
+    features.dedup();
+    book::memheld::book(&mut whole, &held, &features, got.window);
+    book::memheld::book(&mut l, &held, &features, window);
     Ok(Booked {
         l,
         whole,

@@ -876,6 +876,7 @@ mod gates;
 pub mod loops;
 pub use loops::Loop;
 pub mod lane;
+pub mod memheld;
 pub mod tier;
 pub use cats::*;
 mod segments;
@@ -894,6 +895,8 @@ mod lane_tests;
 mod listings_tests;
 #[cfg(test)]
 mod loops_tests;
+#[cfg(test)]
+mod memheld_tests;
 #[cfg(test)]
 mod resumed_tests;
 #[cfg(test)]

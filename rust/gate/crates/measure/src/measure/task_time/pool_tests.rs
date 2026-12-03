@@ -96,6 +96,11 @@ fn lines() -> Vec<Value> {
 }
 
 fn report(name: &str) -> String {
+    report_with(name, "")
+}
+
+/// The report with `extra` rows written after the pool log's two handouts.
+fn report_with(name: &str, extra: &str) -> String {
     let d = crate::checks::scratch(name);
     let git = d.join("root/.git");
     std::fs::create_dir_all(git.join("l7r-events")).unwrap();
@@ -108,7 +113,7 @@ fn report(name: &str) -> String {
     std::fs::write(
         git.join("builder-pool.log"),
         format!(
-            "{}\n{}\n",
+            "{}\n{}\n{extra}",
             hand("take", "/x/pool-a", "451 T1,T3"),
             // a tree made for its task: its first holder is written so, never as a take
             hand("make", "/x/pool-b", "451 T2")
@@ -185,4 +190,23 @@ fn a_bundle_s_carry_is_each_of_its_tasks() {
     }
     assert!(section(&out, "T1").contains("| make carry | carry into the clone | 1 | 0.2 | "));
     assert!(!out.contains("T1,T3"), "{out}");
+}
+
+/// 472 T30: T3 refused past the memory line at 10:00:30 and again at 10:01:00, handed out at 10:02:00 - 1.5 blocking minutes of
+/// its own, in a category of its own, where the report booked it nowhere.
+#[test]
+fn a_handout_held_past_the_memory_line_is_its_task_s_blocking() {
+    let row = |t: &str, event: &str| json!({"utc": at(t), "event": event, "tree": "/x/pool-c", "detail": "451 T3"});
+    let extra = format!(
+        "{}\n{}\n{}\n",
+        row("00:30", "memory-refused"),
+        row("01:00", "memory-refused"),
+        row("02:00", "take")
+    );
+    let out = report_with("task-time-pool-memheld", &extra);
+    let three = section(&out, "T3");
+    let row = "| builder pool: a handout held past the memory line | 0.0 | ";
+    let held = three.contains(row) && three.contains("| 1.5 | ");
+    assert!(held, "{three}");
+    assert!(!section(&out, "T2").contains("memory line"), "{out}");
 }
