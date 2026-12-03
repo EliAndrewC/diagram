@@ -16,11 +16,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
-- [ ] T02 (462 T326) (451 T326) one real test run that ended a pool tree's pre-warm failed in its tests and passed when run again: 2026-11-26 in diagram-backlog-t269, guard/shared's lib.rs touched, l7r-gate rust prewarm started, make rust-test CRATE=rust/gate/crates/land FRESH=1 started 12 s in while the pre-warm built rust/guard - its build Phase green in 4.0 s, its test Phase code 101 after 1.7 s, output not kept; 8 further tries (3 the same recipe) passed; reproduce with the run's output kept, name the failing test, and say whether a killed cargo, the guard's rebuild under the test or the land suite itself is the cause (rust/gate/crates/rustc/src/rustc/prewarm.rs)
-      research: rendering
-- [x] T06 (462 T557) tests/hooks/test-l7r-guard.sh's case 'past the limit, a second call mid-build: no wait, no second build, the last good runs' is red under load: wanted [v19 PreToolUse:fast:1], got [v19 PreToolUse:fast:0], 1 of 119 in make hooks-test at load average 33 on 22 cores (2026-11-28T01:46Z, log .git/l7r-hooks-failed/20261128T014621*-l7r-guard.sh-*.log), then 119 of 119 twice alone at load 23; find whether the case's 'mid-build' window is a fixed sleep the build outruns or outlasts under load, and pin it to an event instead Withdrawn 2026-12-02: already done by 462 T573 (5c5e966ecd: await_calls 1 before the mid-build call)
-      research: rendering
-- [x] T07 (462 T618) (check first: possibly done by 464 T153 (1b01f8e8a4: lint leaves the builder; BUILDER_LINT=1 only on a lint-repair brief)) lint red on HEAD in rust/gate/crates/reviews/src/reviews/tier_review.rs:254 (clippy many_single_char_names: 6 and 7 bindings, last touched by d4a827d581): every crate built on reviews (claims among them) fails make builder-checks BUILDER_LINT=1, found by T605 2026-11-29 Withdrawn 2026-12-02: already done: no many_single_char_names at tier_review.rs on develop d5c6027ed9 (469 T07's builder, BUILDER_LINT=1)
-      research: rendering
 - [ ] T15 A red make rust-test keeps no output: 469 T02's builder (2026-12-02) could not name the failing test of the red it was filed for because nothing of the run survived; keep each red rust-test run's failing test names and panics in a log the next session can read, with a test
       research: rendering
