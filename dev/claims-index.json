@@ -298,23 +298,23 @@
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#dedication knob": {
-  "body": "6049597e872e1257",
-  "claim": "dedication knob - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing: no default dedication - each plan names its shrine's, designed with the GM; the record shows a village's own shrine served one of several kami (Hikawa, Hachiman, Inari among the Nerima villages, Inari's mostly the lesser shrines beside it), none ordinary everywhere, so the Inari fallback, once this project's default and never the GM's (451 T265), was dropped (474 T27)",
-  "code": "1695d7f4584b36b1",
+  "body": "f89d095652da8683",
+  "claim": "dedication knob - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing: the knob decides which kami the shrine serves and so its furniture; no default dedication - each plan names its shrine's, designed with the GM, and only the name written at the sanctuary is a map drawing convention; the record shows a village's own shrine served one of several kami (Hikawa, Hachiman, Inari among the Nerima villages, Inari's mostly the lesser shrines beside it), none ordinary everywhere, so the Inari fallback, once this project's default and never the GM's (451 T265), was dropped (474 T27)",
+  "code": "c7fc6ae767ce392b",
   "core": "7c62337c34b69528",
-  "date": "2026-12-02",
-  "note": "the knob decides which kami the shrine serves, and so what its furniture is (tigers at a Bishamon shrine); it rests on the finding that the dedication varied from village to village and Inari's were mostly the lesser shrines, so it is not purely how something is shown. The label should be the question claim `research/questions/0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html#shrine-s-dedication-named` (no default, each plan names its own with the GM), with only the name written at the sanctuary being the page's map drawing convention",
+  "date": "2026-12-03",
+  "note": "the drawing page sets no default dedication: each plan names its shrine's, chosen with the GM, and the name at the sanctuary is a convention. Its Nerima evidence (Hikawa, Hachiman, Inari, with Inari mostly the lesser shrines) matches the claim. The furniture follows the dedication: Bishamon tigers, and nothing beyond the name at average wealth",
   "pages": {
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html": "3a5eb7c8fc3a2cfc"
   },
   "research": "2ad47bd4f7350cb7",
   "rests": [
-   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html:6adc19fda2bb7a80"
+   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html:6adc19fda2bb7a80",
+   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html:7456483548172dfa",
+   "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html:75a349e961295614"
   ],
-  "said": "dedication knob - CONVENTION inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing: no default dedication - each plan names its shrine's, designed with the GM; the record shows a village's own shrine served one of several kami (Hikawa, Hachiman, Inari among the Nerima villages, Inari's mostly the lesser shrines beside it), none ordinary everywhere, so the Inari fallback, once this project's default and never the GM's (451 T265), was dropped (474 T27)",
   "section": "7c62337c34b69528",
-  "siblings": "485f1f8dc4fea62b",
-  "verdict": "MISLABELED"
+  "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#donated stonework": {
   "body": "ac6bdec997dbc2ce",
@@ -537,18 +537,22 @@
   "verdict": "IN-STEP"
  },
  "docs/building-programs.md::Country shrine (a village district's shrine)#hall-and-dwelling form knob": {
-  "body": "6049597e872e1257",
-  "claim": "hall-and-dwelling form knob - DEVIATION the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri: one roof default, set against the sources' rare on the GM's word (specs/254-country-shrine/request.md)",
-  "code": "ac5d20a8a979fdc7",
+  "body": "f89d095652da8683",
+  "claim": "hall-and-dwelling form knob - DEVIATION the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri, the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.drawing: one roof default, set against the sources' rare on the GM's word (specs/254-country-shrine/request.md)",
+  "code": "3f4c4da15d6a7a46",
   "core": "7c62337c34b69528",
-  "date": "2026-12-02",
-  "note": "one roof is attested once and called unusual; the drawing page records making it the default as this project's choice, and two buildings stays a knob",
+  "date": "2026-12-03",
+  "note": "the research page attests one roof once, at Kaie-ji, and calls it \"unusual\". The drawing page records the one-roof default as this project's own choice against \"accurate but rare\", with two buildings as the hand-chosen other form. So the DEVIATION is recorded",
   "pages": {
+   "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.drawing.html": "525956dbcdd62ed8",
    "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.html": "53e6b30a3e84d65c"
   },
-  "research": "f7696f7745e7b6c1",
+  "research": "bb32b66c5ded21bf",
   "rests": [
-   "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.html:2c7b940b515976a0"
+   "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.drawing.html:3c6c34f741caa79c",
+   "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.drawing.html:af5c5711ed65b6c0",
+   "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.html:2c7b940b515976a0",
+   "0221-the-country-monk-who-keeps-a-village-shrine-and-their-dwelling-kuri.html:8fedbcfb447d4dc1"
   ],
   "section": "7c62337c34b69528",
   "verdict": "IN-STEP"
