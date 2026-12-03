@@ -870,7 +870,7 @@ first, then ran a cold 29-crate build in one slot beside other trees' wide holde
 - **Delete `take_every`.** It is kept as the knob's path.
 
 **Reopens** if a memguard kill falls, or a sample passes 8.6 GiB, while a workspace build and another wide holder are live. This
-change is itself the reopening that 470 T69's entry below names, and that re-read is filed as 470 T82.
+change is itself the reopening that 470 T69's entry below names; 470 T82 re-read it and kept 0.7 (that entry).
 
 ## The handout's memory line moves to 0.7 of the cap (470 T69, decided by its builder, 2026-12-02)
 
@@ -893,8 +893,13 @@ samples open to a handout rises from 77.5% to 95.3%. The sampler's 180 s step-do
   show never happens. It refuses even 0.6 (9.35).
 - **The observed peak after a handout.** It is 8.12 at every f, so it cannot choose between them.
 
-**Reopens** if a memguard kill falls with the line at 0.7, or a sample passes 8.6 GiB, or 470 T76 frees the second wide slot
-for other work (its holders then add to the same peak).
+**Re-read after 470 T76** (470 T82, 2026-12-03). T76 freed the second wide slot at 00:47Z. T82 ran T69's `price.py` over the
+4,365 samples from 00:48Z to 13:27Z: `dev/measurements/2026-12-03/470-t82-refuse-frac-reread/results.md` (`out.txt`, `pairs.txt`).
+A workspace build ran beside one or two other wide holders in 136 samples, at most 7.09 GiB. The window's peak was 7.39 (T69:
+7.82), and no kill fell. Every band's top plus its max rise plus one tree stays at or under 8.18, and 0.7 opens 97.7% of samples.
+**Kept at 0.7.** Declined: 0.75, which adds 1.1 points of open samples on a 7.0-7.5 band of 15.
+
+**Reopens** if a memguard kill falls with the line at 0.7, or a sample passes 8.6 GiB.
 
 ## An informational lane line wakes no wait; it saves wakes, not bytes (468 T129, measured by its fix-up r187, 2026-12-03)
 

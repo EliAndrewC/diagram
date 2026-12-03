@@ -1,0 +1,36 @@
+rows 4365 2026-12-03T00:48:10Z .. 2026-12-03T13:27:24Z; cap 10.00 GiB
+
+1. PEAKS BY TREES HELD: samples | shared p50 / p99 / max GiB (samples over 8.6) | at the max
+  held 0: 1313 | 3.06 / 6.39 / 7.39 (0) | 2026-12-03T12:34:49Z rustc 24
+  held 1: 1273 | 3.27 / 5.55 / 6.82 (0) | 2026-12-03T08:22:05Z rustc 14
+  held 2: 1015 | 3.48 / 6.68 / 7.14 (0) | 2026-12-03T12:48:54Z rustc 12
+  held 3: 477 | 3.28 / 7.09 / 7.23 (0) | 2026-12-03T13:22:45Z rustc 26
+  held 4: 287 | 3.41 / 6.17 / 6.40 (0) | 2026-12-03T04:23:53Z rustc 17
+
+2. ONE MORE TREE: the medians' slope over held (counts with 50+ samples) 0.07 GiB; priced at 0.30
+
+3. REFUSE_FRAC PRICED (line = cap * f - the sample's reserve; worst = a handout's next 900 s peak + 0.30)
+  f | line, both idle (reserve 1.80) | open | step (180 s past) | worst after a handout | at | near the line (0.5 under) | shifted to the line
+  0.60 | 4.20 | 92.6% | 0.1% | 7.69 | 2026-12-03T12:19:50Z (read 4.32, held 2) | 7.69 (369 samples) | 10.17
+  0.62 | 4.40 | 94.2% | 0.0% | 7.69 | 2026-12-03T12:19:50Z (read 4.32, held 2) | 7.69 (265 samples) | 10.37
+  0.65 | 4.70 | 96.2% | 0.0% | 7.69 | 2026-12-03T12:19:50Z (read 4.32, held 2) | 7.69 (159 samples) | 10.67
+  0.68 | 5.00 | 97.3% | 0.0% | 7.69 | 2026-12-03T12:19:50Z (read 4.32, held 2) | 7.69 (97 samples) | 10.97
+  0.70 | 5.20 | 97.7% | 0.0% | 7.69 | 2026-12-03T12:19:50Z (read 4.32, held 2) | 7.69 (67 samples) | 11.17
+  0.72 | 5.40 | 98.2% | 0.0% | 7.69 | 2026-12-03T12:19:50Z (read 4.32, held 2) | 7.69 (50 samples) | 11.37
+  0.75 | 5.70 | 98.8% | 0.0% | 7.69 | 2026-12-03T12:19:50Z (read 4.32, held 2) | 7.69 (45 samples) | 11.67
+  0.80 | 6.20 | 99.5% | 0.0% | 7.69 | 2026-12-03T12:19:50Z (read 4.32, held 2) | 7.69 (33 samples) | 12.17
+  0.85 | 6.70 | 99.7% | 0.0% | 7.69 | 2026-12-03T12:19:50Z (read 4.32, held 2) | 7.69 (10 samples) | 12.67
+
+4. THE RISE: a sample's next 900 s peak less its reading, p50 1.98 p99 4.78 max 5.53 GiB; the line a handout at it can reach the ceiling from: 9.3 - max rise - one tree = 3.47 GiB, i.e. f = 0.527 with both runners idle (reserve 1.80)
+
+5. THE RISE BY THE READING IT STARTS FROM (a handout at a reading sees the rise that follows such readings):
+  reading band GiB | samples | rise p50 / p99 / max | reading + max rise + one tree
+  3.0-3.5 | 1094 | 2.06 / 4.08 / 4.37 | 7.69
+  3.5-4.0 | 684 | 1.73 / 3.76 / 3.84 | 7.69
+  4.0-4.5 | 450 | 1.39 / 3.19 / 3.37 | 7.69
+  4.5-5.0 | 257 | 0.88 / 2.77 / 2.81 | 7.69
+  5.0-5.5 | 118 | 0.60 / 2.28 / 2.34 | 7.69
+  5.5-6.0 | 53 | 0.19 / 1.88 / 1.88 | 7.69
+  6.0-6.5 | 37 | 0.23 / 1.18 / 1.18 | 7.69
+  6.5-7.0 | 32 | 0.26 / 0.71 / 0.71 | 7.69
+  7.0-7.5 | 15 | 0.01 / 0.22 / 0.22 | 7.69
