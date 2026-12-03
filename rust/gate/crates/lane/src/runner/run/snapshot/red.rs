@@ -439,7 +439,8 @@ fn retake(tree: &Path, id: &str, d: &str, lines: &[Value]) -> Result<Vec<String>
 /// THE FIX-UP PICKED AGAIN onto `tree`'s HEAD (468 T110), each hunk that applies (468 T119, [`hunks`]): its edits of code that has
 /// left the candidate - lane-124's r175 rewrote 475 T05's lines for the review's finding f174, lane-125's r177 the lines of the
 /// changes a hold cut off - taken as HEAD has them, and the rest of its work (r175's lint over 37 crates, r177's in six) still
-/// rides. False, the tree back at HEAD, where it cannot be committed.
+/// rides. False, the tree back at HEAD, where it cannot be committed or, taken hunk by hunk, does not compile (468 T124, lane-127's
+/// r181: the fix-up dropped, code 1, never a red the bisection places on a change or main).
 fn repick(tree: &Path, fix: &str) -> bool {
     hunks::carry(tree, fix)
 }

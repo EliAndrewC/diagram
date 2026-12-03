@@ -1499,6 +1499,16 @@ rust-recheck:    ## [project] the landing lane's re-check of a snapshot batch's 
 	@if [ -z "$(CRATE)" ] || [ -z "$(filter lint format test cover,$(STEP))" ]; then printf 'make rust-recheck: STEP=lint|format|test|cover and CRATE="<crate dir> ..." are required - e.g. make rust-recheck STEP=lint CRATE="rust/gate/crates/lane"\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" rust $(if $(filter format,$(STEP)),format --check,$(STEP)) $(foreach c,$(CRATE),--crate "$(c)")
 
+# THE LANE'S COMPILE CHECK OF A FIX-UP TAKEN HUNK BY HUNK (468 T124): lane-127's cut repicked fix-up r181 in part (its signature's hunks
+# rode, the `let` lines binding their value did not), the candidate did not build and the red was filed on main as integrate r182.
+# `cargo check` alone, no lint or test: a partial carry's leftover lint is the next gate's to read; only a build it broke drops it.
+rust-compiles:    ## [project] the landing lane's compile check of a fix-up carried hunk by hunk (468 T124): `cargo check` of each crate CRATE= names, red if one does not build; run by the lane's runner in its tree, not by hand   CRATE="<dir> ..."
+	@if [ -z "$(CRATE)" ]; then printf 'make rust-compiles: CRATE="<crate dir> ..." is required - e.g. make rust-compiles CRATE="rust/gate/crates/lane"\n' >&2; exit 2; fi
+	@top=$$(git rev-parse --show-toplevel); real=$$(getent passwd "$$(id -u)" | cut -d: -f6); cargo=$$real/.cargo/bin/cargo; [ -x "$$cargo" ] || cargo=cargo; \
+	cd "$$top" && for c in $(CRATE); do env -u RUSTFLAGS -u CARGO_ENCODED_RUSTFLAGS -u RUSTC_WRAPPER -u RUSTC_WORKSPACE_WRAPPER \
+	  RUSTUP_HOME="$${RUSTUP_HOME:-$$real/.rustup}" CARGO_HOME="$${CARGO_HOME:-$$real/.cargo}" \
+	  CARGO_TARGET_DIR="$${L7R_GATE_TARGET:-$$real/.cache/l7r-cargo-target/$${top##*/}}" "$$cargo" check --quiet --manifest-path "$$top/$$c/Cargo.toml" || exit 1; done
+
 # THE FIRST TIER (feature 451 T308, the GM 2026-11-26: the full rigor belongs where work reaches main, not where a builder's tree
 # reaches the session clone). A builder's tree runs this and nothing heavier: the changed crates' tests, lint and format - no coverage
 # build, no hook-suite fan-out. Measured 2026-11-26: of a three-builder run's compile minutes coverage builds were 57.9 and coverage
