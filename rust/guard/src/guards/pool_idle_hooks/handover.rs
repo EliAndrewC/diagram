@@ -7,10 +7,14 @@
 //! Every coordinator Stop also notes the session's id, transcript and context (`shared::handover::note`): only a hook's payload names
 //! the transcript, and `make coordinator-handover`, which reads the GM's messages from it, is a `make` run with none.
 //!
-//! IT DOES NOT FIRE in a subagent (its payload's `agent_id`), outside a clone, on a transcript whose context cannot be read (a guard
+//! IT DOES NOT FIRE, NOR NOTES, in any session that is not the coordinator (review f199): a subagent (its payload's `agent_id`), a
+//! page session (a top-level `claude -p` of the clone carrying `L7R_PAGE_SESSION`, `pages::runner::work`), a session whose clone
+//! has no builder's pool tree (no feature's coordinator, as the pool rule's `judge`) - a page session's Stop noted would overwrite
+//! the coordinator's `session.json`, and its handover be written from the wrong transcript. Nor outside a clone, on a transcript whose context cannot be read (a guard
 //! that cannot see the context does not guess it, as `context_cap_hooks`), or below the knob. THE ESCAPE: a line of the final
 //! message that STARTS `HANDOVER_OK: <reason of two words or more>`, recorded.
 // GUARD_EDIT_OK: feature 470 T59 - adding a rule, the coordinator handover Stop rule past handover-at
+// GUARD_EDIT_OK: feature 470 T59 review f199 - a page session and a clone with no builder's tree pass unnoted
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -22,6 +26,9 @@ use super::{re, reason};
 use crate::shared::escape::enough;
 use crate::shared::handover::{self, Seen};
 use crate::shared::state::field;
+
+/// A page session's environment marker (`make page-session`'s runner sets it): a top-level session that is no coordinator.
+const PAGE_SESSION: &str = "L7R_PAGE_SESSION";
 
 /// The escape's token.
 pub(crate) const TOKEN: &str = "HANDOVER_OK";
@@ -45,10 +52,16 @@ pub(crate) enum Handover {
 
 /// The verdict on one stop of the session whose clone's git common directory is `common`, at `now` (seconds since the epoch).
 pub(crate) fn judge_handover(input: &Value, common: Option<&Path>, now: u64) -> Handover {
-    if !field(input, "agent_id").is_empty() {
+    if !field(input, "agent_id").is_empty()
+        || crate::shared::env::opt(PAGE_SESSION).is_some_and(|s| !s.is_empty())
+    {
         return Handover::Quiet;
     }
-    let Some(common) = common else {
+    let Some(common) = common.filter(|c| {
+        crate::shared::builder_pool::read_all(c)
+            .iter()
+            .any(|t| !t.coordinator())
+    }) else {
         return Handover::Quiet;
     };
     let transcript = field(input, "transcript_path");
@@ -109,6 +122,16 @@ mod tests {
         path.display().to_string()
     }
 
+    /// A clone's git common directory whose pool holds one builder's tree: a feature's coordinator's clone.
+    fn pooled(dir: &Path) -> std::path::PathBuf {
+        let common = dir.join(".git");
+        std::fs::create_dir_all(&common).unwrap();
+        let pool =
+            json!({"trees": [{"tree": dir.join("c-b1"), "feature": "", "tasks": [], "since": ""}]});
+        std::fs::write(common.join("builder-pool.json"), pool.to_string()).unwrap();
+        common
+    }
+
     fn stop(transcript: &str, message: &str) -> Value {
         json!({"hook_event_name": "Stop", "session_id": "s1", "transcript_path": transcript, "last_assistant_message": message})
     }
@@ -116,7 +139,7 @@ mod tests {
     #[test]
     fn a_stop_past_the_threshold_is_held_until_the_session_has_handed_over() {
         let t = TempDir::new("guard-handover-held");
-        let common = t.path().join(".git");
+        let common = pooled(t.path());
         let path = transcript(t.path(), 250_000);
         let said = judge_handover(&stop(&path, "Done."), Some(&common), 1_764_705_600);
         assert_eq!(
@@ -147,7 +170,7 @@ mod tests {
     #[test]
     fn the_escape_a_subagent_no_clone_an_unread_context_and_a_small_one_pass() {
         let t = TempDir::new("guard-handover-pass");
-        let common = t.path().join(".git");
+        let common = pooled(t.path());
         let path = transcript(t.path(), 250_000);
         let said = judge_handover(
             &stop(&path, "HANDOVER_OK: the GM is mid-review"),
@@ -176,5 +199,40 @@ mod tests {
             Handover::Quiet
         );
         assert_eq!(handover_refusal(&Handover::Quiet), None);
+    }
+
+    /// Review f199: a page session (its `L7R_PAGE_SESSION`) and a session of a clone with no builder's tree are no coordinator -
+    /// past the threshold they pass, and neither overwrites the coordinator's noted session.
+    #[test]
+    fn a_page_session_and_a_session_of_a_clone_with_no_pool_pass_unnoted() {
+        let t = TempDir::new("guard-handover-not-coordinator");
+        let common = pooled(t.path());
+        let path = transcript(t.path(), 250_000);
+        crate::shared::env::set("L7R_PAGE_SESSION", "page-1");
+        let said = judge_handover(&stop(&path, "Done."), Some(&common), 0);
+        crate::shared::env::unset("L7R_PAGE_SESSION");
+        assert_eq!(said, Handover::Quiet);
+        assert!(handover::seen(&common).is_none());
+        // a clone whose git directory holds no pool, and one whose pool holds only the coordinator's own tree
+        let bare = t.path().join("bare/.git");
+        std::fs::create_dir_all(&bare).unwrap();
+        assert_eq!(
+            judge_handover(&stop(&path, "Done."), Some(&bare), 0),
+            Handover::Quiet
+        );
+        assert!(handover::seen(&bare).is_none());
+        let pool = json!({"trees": [{"tree": "/c", "feature": "", "tasks": [crate::shared::builder_pool::COORDINATOR], "since": ""}]});
+        std::fs::write(bare.join("builder-pool.json"), pool.to_string()).unwrap();
+        assert_eq!(
+            judge_handover(&stop(&path, "Done."), Some(&bare), 0),
+            Handover::Quiet
+        );
+        assert!(handover::seen(&bare).is_none());
+        // the coordinator's own stop is still held and noted
+        assert!(matches!(
+            judge_handover(&stop(&path, "Done."), Some(&common), 0),
+            Handover::Held { .. }
+        ));
+        assert!(handover::seen(&common).is_some());
     }
 }

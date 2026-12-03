@@ -62,9 +62,12 @@ fn files(dir: &Path, keep: impl Fn(&str) -> bool) -> Vec<PathBuf> {
         .flatten()
         .map(|e| e.path())
         .filter(|p| {
-            p.file_name()
-                .and_then(|n| n.to_str())
-                .is_some_and(|n| n.ends_with(".jsonl") && keep(n))
+            p.file_name().and_then(|n| n.to_str()).is_some_and(|n| {
+                Path::new(n)
+                    .extension()
+                    .is_some_and(|x| x.eq_ignore_ascii_case("jsonl"))
+                    && keep(n)
+            })
         })
         .collect();
     out.sort();
@@ -75,9 +78,8 @@ fn files(dir: &Path, keep: impl Fn(&str) -> bool) -> Vec<PathBuf> {
 fn builds(events: &Path, window: (f64, f64)) -> Vec<Build> {
     let (mut out, mut seen) = (Vec::new(), HashSet::new());
     for path in files(events, |_| true) {
-        let Ok(text) = std::fs::read_to_string(&path) else {
-            continue;
-        };
+        // a log that cannot be read holds no build
+        let text = std::fs::read_to_string(&path).unwrap_or_default();
         for line in text.lines().filter(|l| l.contains("\"cover-build\"")) {
             let Ok(e) = serde_json::from_str::<Value>(line) else {
                 continue;
@@ -118,9 +120,7 @@ fn builds(events: &Path, window: (f64, f64)) -> Vec<Build> {
 fn samples(events: &Path, window: (f64, f64)) -> Vec<(f64, String, Option<f64>, Option<u64>)> {
     let mut out = Vec::new();
     for path in files(&events.join("samples"), |n| n.starts_with("mem-samples")) {
-        let Ok(text) = std::fs::read_to_string(&path) else {
-            continue;
-        };
+        let text = std::fs::read_to_string(&path).unwrap_or_default();
         for v in text
             .lines()
             .filter_map(|l| serde_json::from_str::<Value>(l).ok())
@@ -179,8 +179,8 @@ fn stamp(t: f64) -> String {
         clippy::cast_sign_loss,
         reason = "epoch seconds of the window, whole and after 1970"
     )]
-    let (y, m, d, h, mi, s) = l7r_shared::log::civil(t as u64);
-    format!("{y:04}-{m:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
+    let (year, month, day, hour, minute, second) = l7r_shared::log::civil(t as u64);
+    format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}Z")
 }
 
 /// The report over the window.

@@ -209,3 +209,67 @@ fn a_bad_ask_is_refused_with_its_usage_and_an_unwritable_record_fails() {
     assert_eq!(r.code, 1);
     assert!(r.stderr.contains("not written: "), "{}", r.stderr);
 }
+
+/// Review f200: the GM's standing directions outlive a `/clear` - session s2's handover (a new id, a new transcript) carries s1's
+/// handover's messages ahead of its own, under the same bound; a third with no transcript read still carries them.
+#[test]
+fn the_previous_handover_s_gm_messages_are_carried_into_the_next_session_s() {
+    let t = crate::checks::scratch("handover-carried");
+    let root = t.path().join("clone");
+    std::fs::create_dir_all(root.join(".git")).unwrap();
+    let gone = t.path().join("no-make").display().to_string();
+    let run = |transcript: &Path, session: &str, now: u64| {
+        let r = cli(
+            &words(&[
+                "--root",
+                &root.display().to_string(),
+                "--make",
+                &gone,
+                "--transcript",
+                &transcript.display().to_string(),
+                "--session",
+                session,
+            ]),
+            now,
+        );
+        assert_eq!(r.code, 0, "{}", r.stderr);
+        let name = format!("{}.md", handover::utc(now).replace([':', '-'], ""));
+        std::fs::read_to_string(handover::dir(&root.join(".git")).join(name)).unwrap()
+    };
+    let first = t.path().join("s1.jsonl");
+    put(
+        &first,
+        &(user("keep the builders at four", "2026-12-02T12:00:00Z") + "\n"),
+    );
+    let doc = run(&first, "s1", 10);
+    assert!(doc.ends_with("\n\n- keep the builders at four\n"));
+    // after /clear: a new session, a new transcript holding only its own words
+    let second = t.path().join("s2.jsonl");
+    let many: Vec<String> = (0..GM_MESSAGES - 1)
+        .map(|i| user(&format!("n{i}"), "2026-12-02T13:00:00Z"))
+        .collect();
+    put(&second, &(many.join("\n") + "\n"));
+    let doc = run(&second, "s2", 20);
+    let want =
+        "(the first 1 carried from the previous handover)\n\n- keep the builders at four\n- n0\n";
+    assert!(doc.contains(want));
+    // the next session's one message pushes the oldest carried one past the bound
+    let third = t.path().join("s3.jsonl");
+    put(&third, &(user("n-last", "2026-12-02T14:00:00Z") + "\n"));
+    let doc = run(&third, "s3", 30);
+    let want = "(1 earlier messages left out)\n\n(the first 29 carried from the previous handover)\n\n- n0\n";
+    assert!(doc.contains(want));
+    assert!(doc.ends_with("- n28\n- n-last\n"));
+    assert!(!doc.contains("keep the builders at four"));
+    // no transcript read: the carried messages still stand
+    let doc = run(&t.path().join("none.jsonl"), "s4", 40);
+    let want = "none read: no transcript of the session was noted (its Stop writes it; --transcript names one).\n\n(the first 30 carried from the previous handover)\n\n- n0\n";
+    assert!(doc.contains(want));
+    assert_eq!(
+        handover::log(&root.join(".git")).last().unwrap()["gm"]
+            .as_array()
+            .unwrap()
+            .len(),
+        GM_MESSAGES
+    );
+}
