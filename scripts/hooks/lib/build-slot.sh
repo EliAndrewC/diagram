@@ -88,10 +88,14 @@ build_slot_drop() {
 # `make task-time` books the nested span compile and the holder's step only the rest, and never counts it loose beside its holder.
 # WHY (461 T219): T207 wrote none here, so 461 T218's land test, which rebuilt the tree's l7r-gate inside `make rust-test` (136 s, 15
 # rustc, 3.61 GiB, T214's census 2026-11-30), was booked as that test step and never showed as tool-build.
+# AN OWNER (470 T74): <feature> [<task>] as the sixth and seventh words file the lines there (`--feature`, `--task`) - a SHARED build's,
+# whose root's feature.json names whichever feature started last; a tree's own build passes none and is filed by the writer's chain.
 build_slot_phase() {
-  local gate=$1 root=$2 t0=$3 code=$4 name=$5 spans=() nested=()
+  local gate=$1 root=$2 t0=$3 code=$4 name=$5 owner=${6:-} task=${7:-} spans=() nested=()
   [ -n "$gate" ] && [ -x "$gate" ] || return 0
   [ -n "${BUILD_SLOT_UNDER:-}" ] && nested=(--nested)
+  [ -n "$owner" ] && nested+=(--feature "$owner")
+  [ -n "$owner" ] && [ -n "$task" ] && nested+=(--task "$task")
   [ -n "$BUILD_SLOT_T0" ] && spans+=("slot-wait:$BUILD_SLOT_T0:${BUILD_SLOT_T1:-$BUILD_SLOT_T0}:$([ "$BUILD_SLOT_KIND" = none ] && echo 1 || echo 0)")
   spans+=("tool-build:$t0:$(_build_slot_s "${EPOCHREALTIME/[.,]/}"):$code:$name")
   "$gate" measure event-log phase --root "$root" --src rust "${nested[@]}" "${spans[@]}" < /dev/null > /dev/null 2>&1 || true

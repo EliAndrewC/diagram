@@ -55,6 +55,7 @@ is "gate build: under the mark, in a wide slot" "mark=1 small-0:free slot-0:held
 is "gate build: the tool it runs holds no slot" "ran small-0:free slot-0:free slot-1:free" "$out"
 has "gate build: its Phase line, src rust, step tool-build, named l7r-gate" "measure event-log phase --root $C --src rust tool-build:" "$(last "$PHASES")"
 has "gate build: the line's code and name" ":0:l7r-gate" "$(last "$PHASES")"
+case $(last "$PHASES") in *--feature*) is "gate build: a tree's own build names no owner (470 T74)" none named ;; *) is "gate build: a tree's own build names no owner (470 T74)" 1 1 ;; esac
 case $(last "$PHASES") in *slot-wait*) is "gate build: no wait, no slot-wait line" none waited ;; *) is "gate build: no wait, no slot-wait line" 1 1 ;; esac
 # its hold's start mark beside the slots, written at the take (470 T49): a killed build writes no Phase line, the mark stays
 m=$(last "$SLOTS/holds.jsonl")
@@ -144,8 +145,11 @@ R="$TMP/clone"; git init -q -b main "$R"; echo v > "$R/VERSION"; git -C "$R" add
 fresh
 out10=$(L7R_TOOLS_DIR="$TMP/tools" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" 2>&1)
 is "tools refresh: under the mark, in a wide slot" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
-has "tools refresh: its Phase line, rooted at the clone" "--root $R --src rust tool-build:" "$(last "$PHASES")"
+has "tools refresh: its Phase line, rooted at the clone" "--root $R --src rust " "$(last "$PHASES")"
 has "tools refresh: named for the tools" ":0:l7r-tools" "$(last "$PHASES")"
+# its one owner (470 T74): filed in 464's log as T62's, never by the mirror clone's fallback (feature.json, 9 logs on 2026-12-02)
+has "tools refresh: filed under its owner, 464 T62" "--feature 464 --task T62 " "$(last "$PHASES")"
+has "tools refresh: the owner a knob" "--feature 999 --task T9 " "$(rm -f "$TMP/tools/failed" "$TMP/tools/good"; L7R_TOOLS_OWNER="999 T9" L7R_TOOLS_DIR="$TMP/tools" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" > /dev/null 2>&1; last "$PHASES")"
 has "tools refresh: its start mark, rooted at the clone and named for the tools" "\"clone\":\"$R\"" "$(grep '"name":"l7r-tools"' "$SLOTS/holds.jsonl" | tail -n 1)"
 has "tools refresh: build.log names the cargo that ran" "with cargo $TMP/cargo" "$out10"
 

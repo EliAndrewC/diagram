@@ -229,7 +229,11 @@ tools_refresh() {
     rc=$?
     build_slot_drop
     if [ -z "$gate" ] && [ -z "$seam" ]; then gate=$tgt/tool/l7r-gate; [ -x "$gate" ] || gate=$TOOLS/good/l7r-gate; fi
-    build_slot_phase "$gate" "$clone" "$t0" "$rc" l7r-tools
+    # ONE OWNER (470 T74): the refresh is 464 T62's shared build, filed there - by the mirror clone's fallback (its feature.json) its
+    # lines sat in 9 features' logs on 2026-12-02 (358: 95, 464: 252, 471: 109, 474: 34, 475: 28, ...), so a one-feature census missed
+    # dc7abca978's and `make task-time F=` booked it to whatever feature started last. `L7R_TOOLS_OWNER` ("<feature> <task>") moves it
+    local owner=(${L7R_TOOLS_OWNER:-464 T62})
+    build_slot_phase "$gate" "$clone" "$t0" "$rc" l7r-tools "${owner[0]:-}" "${owner[1]:-}"
     if [ "$rc" -ne 0 ]; then why="did not build (cargo exit $rc; $TOOLS/build.log)"
     elif ! "$tgt/tool/l7r-guard" --self-check < /dev/null > /dev/null 9>&-; then why="failed l7r-guard --self-check"
     elif ! "$tgt/tool/l7r-gate" --version < /dev/null > /dev/null 9>&-; then why="failed l7r-gate --version"

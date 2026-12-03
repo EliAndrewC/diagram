@@ -42,3 +42,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T80 page sessions' scratch files in their session scratchpad, not named /tmp paths: of 547 /tmp names 201 page sessions wrote (2026-11-03..26), 33 were written by more than one session (/tmp/owed.txt by 16, /tmp/pb-checks by 12), 26 of them on the same day - harmless while the runner ran briefs one after another, a clobber once 455 runs page sessions side by side; one line in scripts/container/page-session-rules.md (dev/measurements/2026-12-02/470-t21-page-session-tree/results.md)
       research: rendering
+- [ ] T81 The develop tools refresh's tool-build and slot-wait Phase lines written before 470 T74 stay in the mirror clone's fallback logs (358: 95, 464: 252, 471: 109, 474: 34, 475: 28 and 4 more, 2026-12-02): make events-refile moves no line after WRITER_SINCE by the fallback, so a rule that moves a fallback Phase line named l7r-tools (or its slot-wait beside it) to 464 T62 is owed - rust/gate/crates/measure/src/measure/event_log/refile.rs
+      research: rendering
