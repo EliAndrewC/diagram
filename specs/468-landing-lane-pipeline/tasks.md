@@ -24,6 +24,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T134 the after-figure of 468 T130 (pool-idle's standing over a freed tree with the same next picks, on main since 2026-12-03 13:12Z): Stop blocks over the coordinator session's next 3 h with dev/measurements/2026-12-03/468-t115-hook-cost-after/measure.py - 5 of T107's 12 after-window blocks (10:58Z-13:20Z) re-held a pick the session had passed over by POOL_IDLE_OK because a tree was freed since; T130's case, not measurable in its 3 minutes on main (found by 468 T115)
       research: rendering
+- [ ] T138 find why rust/gate/crates/lane/src/runner/check/moved/tests.rs's moved::tests::under_the_staged_tiers_the_ask_follows_develop_not_the_lane_tree is intermittently red and fix it: the fix-up 00fae0fc49's Decision 3 saw it fail in one of three coverage runs (left unfiled there; filed by T125 from the tier review of lane-128's finding f191) - reproduce by running the test in a loop, alone and under the coverage run, and name the race or shared state before the fix
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
