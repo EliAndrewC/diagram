@@ -205,9 +205,9 @@ fn an_outside_carry_that_cannot_be_made_keeps_the_fix_up_and_says_why() {
     assert!(said.ends_with("not carried: hand-in-base is not staged - carry it onto staging by hand, then make file-staged"), "{said}");
 }
 
-/// A crate `rust/c` whose file the fix-up mends at lines 1 and 9 where `staging` rewrote line 9 (so the carry stops on it and is
-/// taken hunk by hunk) and, with `whole`, a second file only the fix-up changed; the carried tree's `make rust-compiles` as `rule`
-/// gives it: the repository and the fix-up.
+/// A crate `rust/c` whose file the fix-up mends at lines 1 and 9: with `conflict`, `staging` rewrote line 9 (so the carry stops on
+/// it and is taken hunk by hunk); without, `staging` changed only an unrelated `notes.txt` (so the fix-up is carried whole). The
+/// carried tree's `make rust-compiles` as `rule` gives it: the repository and the fix-up.
 fn crate_carry(tag: &str, rule: &str, conflict: bool) -> (l7r_shared::tempdir::TempDir, Ended) {
     let dir = repo(tag);
     let p: &Path = dir.path();
