@@ -250,7 +250,7 @@ out=$(owe_cmd owe "$FIX" "tag T117 [bugfix]" "r9's hand-in lands")
 seen out -q "owed #1: tag T117" && [ -s "$FIX/.git/l7r-owed.jsonl" ] && ok "make owe writes it into the clone's git directory" || no "make owe" "$out"
 rc=0; final_stop 'Briefed the repair.' || rc=$?
 [ "$rc" -eq 0 ] && ok "owed this turn, the Stop passes" || no "an owed promise was still held" "(rc=$rc) $(cat "$HOOK_ERR")"
-out=$(prompt_call); [ "$out" = 'owed: 1 open, none due - `make owed`' ] && ok "with none due, every prompt carries one short count, holding nothing (468 T106)" || no "the prompt's note" "$out"
+out=$(prompt_call); seen out -q "OWED, OPEN" && seen out -q "#1 tag T117 \[bugfix\] (when: r9's hand-in lands" && ok "every prompt names the open items on one line, holding nothing" || no "the prompt's note" "$out"
 : > "$TR"; turn_starts "1970-01-12T13:46:41.000Z"; said_mid "I'll file the deadlock as a bug afterwards."; ran f1 "make task-add F=461 TITLE=deadlock" failed
 rc=0; final_stop 'Carried on.' || rc=$?
 [ "$rc" -eq 2 ] && ok "a filing put off, tried and REFUSED in the same turn is still held" || no "a refused filing released the promise" "(rc=$rc)"
@@ -288,22 +288,17 @@ OWED_OK:" || rc=$?
 [ "$rc" -eq 2 ] && grep -q "OWED_OK WITH NO REASON" "$HOOK_ERR" && ok "...and with none is held" || no "a bare OWED_OK passed" "(rc=$rc)"
 rc=0; jq -nc '{"session_id":"t1","agent_id":"a1","transcript_path":$ARGS.positional[0],"last_assistant_message":"I'"'"'ll file the gap afterwards. From now on, I check."}' --args -- "$TR" | ( cd "$FIX" && "$HOOK" stop 2>"$HOOK_ERR" ) || rc=$?
 [ "$rc" -eq 0 ] && ok "a subagent's message is never read" || no "a subagent was held" "(rc=$rc)"
+export L7R_OWED_NOW=1003599
+rc=0; final_stop 'Waiting on the lane.' || rc=$?
+[ "$rc" -eq 0 ] && ok "an open item under an hour old holds no Stop" || no "held before the interval" "(rc=$rc) $(cat "$HOOK_ERR")"
 export L7R_OWED_NOW=1003600
 rc=0; final_stop 'Waiting on the lane.' || rc=$?
-[ "$rc" -eq 0 ] && ok "an item whose when names an event holds no Stop, however long it waits (468 T106)" || no "an event item held the Stop" "(rc=$rc) $(cat "$HOOK_ERR")"
-owe_cmd owe "$FIX" "the three-week check" "1970-01-12" >/dev/null
-out=$(prompt_call); seen out -q "OWED, DUE" && seen out -q "#2 the three-week check (when: 1970-01-12" && ! seen out -q "#1 tag" && seen out -q "2 open - \`make owed\`" && ok "a dated item at its date is named at every prompt, the event one not" || no "the prompt's due note" "$out"
-rc=0; final_stop 'Waiting on the lane.' || rc=$?
-[ "$rc" -eq 0 ] && ok "a due item under an hour old holds no Stop" || no "held before the interval" "(rc=$rc) $(cat "$HOOK_ERR")"
-export L7R_OWED_NOW=1007200
-rc=0; final_stop 'Waiting on the lane.' || rc=$?
-[ "$rc" -eq 2 ] && grep -q "OWED, DUE" "$HOOK_ERR" && grep -q "#2 the three-week check (when: 1970-01-12; owed 1970-01-12T14:46:40Z)" "$HOOK_ERR" && ! grep -q "#1 tag" "$HOOK_ERR" && ok "past the interval a due item holds the Stop, named with its trigger" || no "an hour-old due item passed" "(rc=$rc) $(cat "$HOOK_ERR")"
+[ "$rc" -eq 2 ] && grep -q "OWED, STILL OPEN" "$HOOK_ERR" && grep -q "#1 tag T117 \[bugfix\] (when: r9's hand-in lands; owed 1970-01-12T13:46:40Z)" "$HOOK_ERR" && ok "past the interval the Stop is held, the item named with its trigger" || no "an hour-old open item passed" "(rc=$rc) $(cat "$HOOK_ERR")"
 grep -q "make owed-done ID=<n>" "$HOOK_ERR" && grep -q "make owed" "$HOOK_ERR" && ok "...with the two commands" || no "the commands" "$(cat "$HOOK_ERR")"
 rc=0; final_stop 'Waiting on the lane.' || rc=$?
 [ "$rc" -eq 0 ] && ok "...and ONCE an interval, never every Stop of a long wait" || no "named twice within the interval" "(rc=$rc)"
 out=$(owe_cmd owed "$FIX"); seen out -q "#1 tag T117" && ok "make owed lists it" || no "make owed" "$out"
 out=$(owe_cmd owed-done "$FIX" 1 "tagged"); seen out -q "closed #1" && ok "make owed-done closes it" || no "make owed-done" "$out"
-owe_cmd owed-done "$FIX" 2 "measured" >/dev/null
 export L7R_OWED_NOW=2000000
 rc=0; final_stop 'Waiting on the lane.' || rc=$?
 [ "$rc" -eq 0 ] && ok "a closed item holds nothing" || no "a closed item held" "(rc=$rc)"

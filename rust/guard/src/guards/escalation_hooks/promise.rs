@@ -405,7 +405,7 @@ fn owed_rule(
         &event.input,
         session,
     );
-    Some(format!("OWED, DUE:\n  {}\nDo each and close it: make owed-done ID=<n> [NOTE=\"<what was done>\"]\nOne left open is named again in {} minutes; `make owed` lists them.", late.join("\n  "), owed::hold_minutes()))
+    Some(format!("OWED, STILL OPEN:\n  {}\nDo each whose trigger has come, and close it: make owed-done ID=<n> [NOTE=\"<what was done>\"]\nOne that still waits is named again in {} minutes; `make owed` lists them.", late.join("\n  "), owed::hold_minutes()))
 }
 
 /// The filter's own dispatch and return, kept for the promise rule: its return is a task notification, a NEW turn, so the turn's

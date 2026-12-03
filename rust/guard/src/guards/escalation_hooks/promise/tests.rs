@@ -262,37 +262,37 @@ fn the_owed_escape_takes_a_reason() {
     ));
 }
 
-/// A Stop names an open item only once its trigger has come (468 T106, the GM 2026-12-03: "I'm seeing this pop up so much that I
-/// expect it will be costing us a lot of tokens"): a `when` that names an event never, however long it waits (`make owed` lists
-/// it); a dated `when` from its date on, then once an interval; closed, nothing.
+/// An open item holds a Stop once an interval, named with the two commands; closed, it holds nothing.
 #[test]
-fn an_open_item_is_named_once_its_date_has_come() {
+fn an_open_item_is_named_once_an_interval() {
     let d = world("late");
     let rows = [user("1970-01-12T13:46:40Z", json!("go"))];
     run(&d, &["owe", "file the deadlock", "T125 lands"]);
-    run(&d, &["owe", "add .gitignore", "1970-01-13"]);
-    run(&d, &["owe", "the three-week check", "1970-01-13T06:00"]);
+    run(&d, &["owe", "add .gitignore", "the restart"]);
     assert!(stop(&d, &rows, "Waiting.").is_empty());
-    crate::shared::env::set("L7R_OWED_NOW", "1036799");
+    crate::shared::env::set("L7R_OWED_NOW", "1003599");
     assert!(stop(&d, &rows, "Waiting.").is_empty());
-    crate::shared::env::set("L7R_OWED_NOW", "1036800");
+    crate::shared::env::set("L7R_OWED_NOW", "1003600");
+    assert_eq!(
+        run(&d, &["owed-done", "2", "added"]).stdout,
+        "closed #2: add .gitignore\n"
+    );
     let got = stop(&d, &rows, "Waiting.");
     assert!(refused(
         &got,
-        "OWED, DUE:\n  #2 add .gitignore (when: 1970-01-13; owed 1970-01-12T13:46:40Z)\n"
+        "OWED, STILL OPEN:\n  #1 file the deadlock (when: T125 lands; owed 1970-01-12T13:46:40Z)\n"
     ));
-    assert!(!refused(&got, "#1") && !refused(&got, "#3"));
     assert!(refused(&got, "make owed-done ID=<n>"));
     assert!(refused(&got, "named again in 60 minutes"));
     assert!(stop(&d, &rows, "Waiting.").is_empty());
     crate::shared::env::set("L7R_OWED_HOLD_MINUTES", "1");
-    crate::shared::env::set("L7R_OWED_NOW", "1058400");
-    let got = stop(&d, &rows, "Waiting.");
-    assert!(refused(&got, "#2 add") && refused(&got, "#3 the three-week"));
-    assert!(refused(&got, "named again in 1 minutes") && !refused(&got, "#1"));
-    run(&d, &["owed-done", "2"]);
-    run(&d, &["owed-done", "3"]);
-    crate::shared::env::set("L7R_OWED_NOW", "9000000");
+    crate::shared::env::set("L7R_OWED_NOW", "1003660");
+    assert!(refused(
+        &stop(&d, &rows, "Waiting."),
+        "named again in 1 minutes"
+    ));
+    run(&d, &["owed-done", "1"]);
+    crate::shared::env::set("L7R_OWED_NOW", "2000000");
     assert!(stop(&d, &rows, "Waiting.").is_empty());
 }
 
@@ -565,10 +565,9 @@ fn a_filing_done_in_its_own_turn_is_released() {
     assert!(refused(&stop(&d, &none, "Done."), "NOT OWED"));
 }
 
-/// Every prompt of the session carries ONE short line while nothing owed is due, and names the due items alone otherwise - three,
-/// then a count (468 T106: three items' full text rode every prompt and every task notification); a subagent's prompt, nothing.
+/// Every prompt of the session names the open owed items on one line - three, then a count - and a subagent's none.
 #[test]
-fn a_prompt_names_the_due_items() {
+fn a_prompt_names_the_open_items() {
     let d = world("note");
     let prompt = |agent: &str| {
         let e = Event {
@@ -580,16 +579,16 @@ fn a_prompt_names_the_due_items() {
     assert!(prompt("").is_empty());
     run(&d, &["owe", "file the deadlock", "T125 lands"]);
     run(&d, &["owe", "add .gitignore", "the restart"]);
-    run(&d, &["owe", "the check", "1970-01-20"]);
     run(&d, &["owed-done", "1"]);
-    let none = "owed: 2 open, none due - `make owed`";
-    assert_eq!(prompt(""), [Answer::Print(none.to_owned())]);
-    assert!(prompt("a1").is_empty());
-    for n in ["three", "four", "five", "six"] {
-        run(&d, &["owe", n, "1970-01-12"]);
-    }
-    let want = "OWED, DUE - do each, then `make owed-done ID=<n>`:\n  #4 three (when: 1970-01-12; owed 1970-01-12T13:46:40Z); #5 four (when: 1970-01-12; owed 1970-01-12T13:46:40Z); #6 five (when: 1970-01-12; owed 1970-01-12T13:46:40Z); and 1 more due; 6 open - `make owed`";
+    let want = "OWED, OPEN - do each whose trigger has come, then `make owed-done ID=<n>`:\n  #2 add .gitignore (when: the restart; owed 1970-01-12T13:46:40Z)";
     assert_eq!(prompt(""), [Answer::Print(want.to_owned())]);
+    assert!(prompt("a1").is_empty());
+    for n in ["three", "four", "five"] {
+        run(&d, &["owe", n, "later"]);
+    }
+    assert!(
+        matches!(&prompt("")[..], [Answer::Print(t)] if t.contains("#4 four (when: later; owed 1970-01-12T13:46:40Z); and 1 more (`make owed`)") && !t.contains("#5"))
+    );
 }
 
 /// One owed item a deferred line, and one `I'll file` line a filing: neither a single `make owe` nor a single filing answers for
