@@ -520,10 +520,15 @@ pub(super) fn owed(
         let words = head::start(l, (id, r), tree, &out.lint, &out.attempt)?;
         // 468 T87: the runner's builder, its brief held to the gate's end (`dispatch::builder`, BEFORE THE GATE ENDS), started now
         if builder::deferred(l.common, (id, r)) {
+            // the one line a session may read where the runner's brief or start fails (f168): the early line's brief and fold
+            // words, deferred and so never read, said again here with the head start's
             let said = format!(
-                "lane: batch {id}'s fix-up (repair {r}), its gate ended ({}): {}{words}",
+                "lane: batch {id}'s fix-up (repair {r}), its gate ended ({}): {} - ONE fix-up builder is owed (repair {r}, kind fixup), its one commit on top of {} the batch's next attempt - brief it: {}{}{words}",
                 shown(&out.units),
-                out.attempt
+                out.attempt,
+                line["ref"].as_str().unwrap_or_default(),
+                brief_of(l, r),
+                line[FOLDED].as_str().unwrap_or_default(),
             );
             builder::owe(l.common, l.env, (id, r), &brief_of(l, r), &said)?;
         } else if let Some(words) = words.strip_prefix("; ") {
@@ -585,6 +590,8 @@ pub(super) fn owed(
 
 /// The `fixup` line's field of a fix-up owed while the gate ran (468 T18, `stream`).
 pub(super) const EARLY: &str = "early";
+/// The early `fixup` line's field holding the words its fold added (`fold::fold`), said again at the gate's end (468 T87, f168).
+pub(super) const FOLDED: &str = "folded";
 
 /// Batch `id`'s `fixup` line owed while its attempt `n`'s gate ran, among the log of the clone's `common` directory: the line's
 /// `attempt`, where it names one, that attempt's file `attempt` (468 T25: the gate beside a tier review shares its number with the
@@ -665,13 +672,15 @@ fn ask(
         ..Default::default()
     }
     .command();
-    let brief = format!("{brief}{folded}");
     let carried: Vec<&str> = todo.iter().map(|h| h.commit.as_str()).collect();
     let mut fields = json!({"batch": id, "n": n, "repair": r, "base": base, "ref": name, "units": units, "carried": carried});
     if early {
         fields[EARLY] = json!(true);
         fields["attempt"] = json!(attempt);
+        // kept for the line said at the gate's end (468 T87, f168): the early line that said it is the runner's, read by no session
+        fields[FOLDED] = json!(folded);
     }
+    let brief = format!("{brief}{folded}");
     l.append(KIND, &fields)?;
     Ok(Some((r, name, brief)))
 }

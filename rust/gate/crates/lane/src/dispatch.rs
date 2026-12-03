@@ -119,9 +119,9 @@ pub fn start(common: &Path, batch: &str, cmd: &[String]) -> Option<Sent> {
     start_in(common, &coordinator, batch, cmd)
 }
 
-/// [`start`] with `cmd` run in the tree `cwd` (468 T87: a fix-up builder in its pool tree).
+/// [`start`] with `cmd` run in the tree `tree` (468 T87: a fix-up builder in its pool tree).
 #[must_use]
-pub fn start_in(common: &Path, cwd: &Path, batch: &str, cmd: &[String]) -> Option<Sent> {
+pub fn start_in(common: &Path, tree: &Path, batch: &str, cmd: &[String]) -> Option<Sent> {
     let (program, args) = cmd.split_first()?;
     let dir = common.join(log::DIR).join(DIR);
     std::fs::create_dir_all(&dir).ok()?;
@@ -131,7 +131,7 @@ pub fn start_in(common: &Path, cwd: &Path, batch: &str, cmd: &[String]) -> Optio
     let err = out.try_clone().ok()?;
     let mut child = Command::new(program)
         .args(args)
-        .current_dir(cwd)
+        .current_dir(tree)
         .env(ENV, batch)
         .stdin(Stdio::null())
         .stdout(out)
