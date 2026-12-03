@@ -687,6 +687,23 @@ fn explain_row(
             width,
         ));
         out.extend(para("Its reason: ", &text(r, "why")?, width));
+    } else if is(r, "kind", "known-drift")? {
+        // a known drift has no trigger and no ruling: its claim, finding and fixing task are the row (468 T108)
+        out.extend(para(
+            "What happened: ",
+            "A claims check found the code drifting from a research claim, and the session landed it as a known drift on the open task that fixes it (feature 430).",
+            width,
+        ));
+        out.extend(para("The claim: ", &text(r, "claim")?, width));
+        out.extend(para("The finding: ", &text(r, "finding")?, width));
+        let task = text(r, "task")?;
+        if !task.is_empty() {
+            out.extend(para(
+                "Its fixing task: ",
+                &format!("feature {f} {task}"),
+                width,
+            ));
+        }
     } else {
         out.extend(para("What happened: ", &happened(root, r)?, width));
         out.extend(para("Where: ", &where_(root, &text(r, "trigger")?), width));
