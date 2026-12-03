@@ -348,7 +348,7 @@ fn the_list_to_mend_is_the_line_then_each_open_review_finding_with_its_text() {
         json!({"event": "reviewed", "batch": "lane-8", "changes": [c], "findings": ["f3"], "verdict": "FINDINGS"}),
         json!({"event": "fixed", "batch": "lane-9", "ids": ["f1"], "open": [], "findings": [], "commit": "d".repeat(40), "checked": true}),
     ];
-    let text: String = rows.iter().map(|r| format!("{r}\n")).collect();
+    let text = rows.each_ref().map(ToString::to_string).join("\n") + "\n";
     std::fs::write(&file, text).unwrap();
     assert_eq!(
         mend(&common, "lane-9", line),
@@ -397,7 +397,13 @@ fn an_appended_red_restarts_the_builder_but_never_across_its_hand_in() {
     assert_eq!(appended(&common, &proc, key), Appended::Restart(Vec::new()));
     // alive, a shell and its make under it, another batch's process beside
     let marker = "L7R_LANE_AGENT=lane-9 HOME=/h";
-    fake(&proc, 4242, 1, marker, "claude -p x");
+    // the builder's own command line is its prompt, whose block names the hand-in (f177): never read as one under way
+    let asked = prompt(
+        "STOP POINT (fix-up)\nHAND IN last: `make builder-done T=r7 F=468`",
+        key,
+        &[],
+    );
+    fake(&proc, 4242, 1, marker, &format!("claude -p {asked}"));
     fake(&proc, 5000, 4242, marker, "bash -c make builder-checks");
     fake(&proc, 5001, 5000, marker, "make builder-checks");
     fake(
@@ -409,11 +415,11 @@ fn an_appended_red_restarts_the_builder_but_never_across_its_hand_in() {
     );
     std::fs::create_dir_all(proc.join("self")).unwrap();
     std::fs::write(proc.join("7000"), "a file, not a process").unwrap();
-    let Appended::Restart(mut under) = appended(&common, &proc, key) else {
-        panic!("a live builder is restarted")
-    };
-    under.sort_unstable();
-    assert_eq!(under, [4242, 5000, 5001]);
+    let mut restarted = appended(&common, &proc, key);
+    if let Appended::Restart(under) = &mut restarted {
+        under.sort_unstable();
+    }
+    assert_eq!(restarted, Appended::Restart(vec![4242, 5000, 5001]));
     // its hand-in under way: never cut
     fake(&proc, 5001, 5000, marker, "make builder-done T=r7 F=468");
     assert_eq!(appended(&common, &proc, key), Appended::Rides);

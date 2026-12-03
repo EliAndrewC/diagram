@@ -183,6 +183,9 @@ is "check, staged: back at once, the refresh detached" 1 "$(( SECONDS - t0 <= 3 
 for _ in $(seq 200); do [ -e "$T12/good/commit" ] && break; sleep 0.1; done
 is "check, staged: develop's tip is the tools' build" "$(git -C "$R" rev-parse refs/heads/develop)" "$(cat "$T12/good/commit" 2>/dev/null)"
 is "check, staged: the tools are on for the clone" "$R" "$(cat "$T12/on" 2>/dev/null)"
+# the refresh names good/commit before it reads develop again and frees the lock: section 13's first check must find it free, or
+# under load it leaves at the held lock and the first tip is never built (hooks-test red at lane-125's gate, 2026-12-03)
+flock -w 30 "$T12/lock" true
 
 # 13. A MOVE WHILE A REFRESH BUILDS IS NOT LOST (464 T71, lane-40 f70): the tier's `check` after a second move finds the lock held by
 # the first tip's refresh (`flock -n`) and exits; the running refresh reads develop again when its build ends and builds the newer tip

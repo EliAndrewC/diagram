@@ -34,7 +34,7 @@ fn free(clone: &Path) -> Vec<String> {
 }
 
 /// The pick as the block names it: the unlisted work first, else the READY entry or repair, with its command.
-fn pick(i: &Idle) -> String {
+pub(super) fn pick(i: &Idle) -> String {
     i.unlisted.first().map_or_else(
         || format!("{} {}", i.tasks, i.command),
         |u| format!("{} {}", u.tasks, u.command),

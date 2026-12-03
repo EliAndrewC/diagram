@@ -68,3 +68,6 @@ pub(super) fn settled_later(tree: &Path, at: &str) -> bool {
     }
     any
 }
+
+#[cfg(test)]
+mod tests;

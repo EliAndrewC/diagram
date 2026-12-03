@@ -51,9 +51,9 @@ pub(super) fn sweep(world: &World, proc: &Path, hung: Duration) -> String {
         let Some(by) = var(proc, pid, BY) else {
             continue;
         };
-        let stat =
+        let line =
             std::fs::read_to_string(proc.join(pid.to_string()).join("stat")).unwrap_or_default();
-        let Some((_, ppid, start)) = alive::stat(&stat) else {
+        let Some((_, ppid, start)) = alive::stat(&line) else {
             continue;
         };
         if ppid.to_string() == by || var(proc, ppid, BY).is_some() {

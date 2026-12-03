@@ -267,6 +267,12 @@ fn a_builder_s_own_tree_withdraws_its_own_held_and_started_task() {
     let missing = super::in_own_tree(&root, "9001", &words(&["T77"]), WHY).unwrap_err();
     let named = missing.contains("  T77 is no open task of 9001-x/tasks.md\n");
     assert!(named, "{missing}");
+    // a file that cannot be read raises, its traceback the refusal's text
+    let plan = std::fs::read(root.join("specs/9001-x/plan.md")).unwrap();
+    std::fs::write(root.join("specs/9001-x/plan.md"), [0xff]).unwrap();
+    let raised = super::in_own_tree(&root, "9001", &words(&["T02"]), WHY).unwrap_err();
+    assert!(raised.contains("Traceback"), "{raised}");
+    std::fs::write(root.join("specs/9001-x/plan.md"), plan).unwrap();
     let text = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
     assert!(text.contains("- [x] T02 the second Withdrawn "), "{text}");
     let elsewhere = dir.join("elsewhere");

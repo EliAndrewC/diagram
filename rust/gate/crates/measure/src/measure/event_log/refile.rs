@@ -585,44 +585,7 @@ pub fn cli_in(args: &[String], env: &Reader) -> Reply {
         logs.len(),
         g.from.display()
     );
-    let mut all = 0;
-    for ((from, to), [brief, id, fallback, hold, tools, repair, bare]) in &tally.moved {
-        let sum = brief + id + fallback + hold + tools + repair + bare;
-        all += sum;
-        // the fallback's count only where it moved a line, so a run with none reads as it did before 451 T56
-        let fell = if *fallback > 0 {
-            format!(", {fallback} by the fallback")
-        } else {
-            String::new()
-        };
-        // the hold's likewise (471 T13)
-        let pooled = if *hold > 0 {
-            format!(", {hold} by the pool's hold")
-        } else {
-            String::new()
-        };
-        // the tools' owner's likewise (470 T81)
-        let owner = if *tools > 0 {
-            format!(", {tools} by the tools' owner")
-        } else {
-            String::new()
-        };
-        // the lane's repair's likewise (471 T23)
-        let repaired = if *repair > 0 {
-            format!(", {repair} by the lane's repair")
-        } else {
-            String::new()
-        };
-        let bared = if *bare > 0 {
-            format!(", {bare} by a bare id")
-        } else {
-            String::new()
-        };
-        let _ = writeln!(
-            out,
-            "refile: {from} -> {to}: {sum} lines ({brief} by brief, {id} by task id{fell}{pooled}{owner}{repaired}{bared})"
-        );
-    }
+    let all = moved_lines(&mut out, &tally.moved);
     for (log, n) in &tally.owned {
         let _ = writeln!(
             out,
@@ -672,6 +635,49 @@ pub fn cli_in(args: &[String], env: &Reader) -> Reply {
         let _ = writeln!(out, "{}", left_line(log, tasks));
     }
     reply(out, String::new(), 0)
+}
+
+/// One line a moved pair of logs onto `out` (each rule's count named only where it moved a line), and how many lines moved in all.
+fn moved_lines(out: &mut String, moved: &BTreeMap<(String, String), [usize; 7]>) -> usize {
+    let mut all = 0;
+    for ((from, to), [brief, id, fallback, hold, tools, repair, bare]) in moved {
+        let sum = brief + id + fallback + hold + tools + repair + bare;
+        all += sum;
+        // the fallback's count only where it moved a line, so a run with none reads as it did before 451 T56
+        let fell = if *fallback > 0 {
+            format!(", {fallback} by the fallback")
+        } else {
+            String::new()
+        };
+        // the hold's likewise (471 T13)
+        let pooled = if *hold > 0 {
+            format!(", {hold} by the pool's hold")
+        } else {
+            String::new()
+        };
+        // the tools' owner's likewise (470 T81)
+        let owner = if *tools > 0 {
+            format!(", {tools} by the tools' owner")
+        } else {
+            String::new()
+        };
+        // the lane's repair's likewise (471 T23)
+        let repaired = if *repair > 0 {
+            format!(", {repair} by the lane's repair")
+        } else {
+            String::new()
+        };
+        let bared = if *bare > 0 {
+            format!(", {bare} by a bare id")
+        } else {
+            String::new()
+        };
+        let _ = writeln!(
+            out,
+            "refile: {from} -> {to}: {sum} lines ({brief} by brief, {id} by task id{fell}{pooled}{owner}{repaired}{bared})"
+        );
+    }
+    all
 }
 
 /// How many task ids a log's left line names before it sums the rest. CONVENTION: 8, a line a terminal shows whole.

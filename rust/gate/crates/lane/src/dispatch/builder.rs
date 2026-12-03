@@ -108,20 +108,20 @@ pub fn mend(common: &Path, batch: &str, line: &str) -> Vec<String> {
         return out;
     };
     let log = tier_review::read(common);
+    // `standing` reads its open findings from these same lines, so each has its line here.
     for (id, class) in open {
-        let Some(f) = log
+        let found = log
             .iter()
-            .find(|l| l["event"] == "finding" && l["batch"] == batch && l["id"] == id.as_str())
-        else {
-            continue;
-        };
-        let on = f["commit"].as_str().unwrap_or_default();
-        let text = f["text"].as_str().unwrap_or_default();
-        out.push(format!(
-            "review {id} ({}, on {}): {text}",
-            class.word(),
-            on.get(..10).unwrap_or(on)
-        ));
+            .find(|l| l["event"] == "finding" && l["batch"] == batch && l["id"] == id.as_str());
+        if let Some(f) = found {
+            let on = f["commit"].as_str().unwrap_or_default();
+            let text = f["text"].as_str().unwrap_or_default();
+            out.push(format!(
+                "review {id} ({}, on {}): {text}",
+                class.word(),
+                on.get(..10).unwrap_or(on)
+            ));
+        }
     }
     out
 }
@@ -320,20 +320,22 @@ pub fn appended(common: &Path, proc: &Path, (batch, repair): (&str, &str)) -> Ap
     let Some(pid) = pid.filter(|p| agent::lives(proc, u64::from(*p), batch)) else {
         return Appended::Restart(Vec::new());
     };
-    let mut under = vec![pid];
-    under.extend(descendants(proc, pid));
-    let handing_in = under.iter().any(|p| {
+    // only the processes under the builder: its own `claude -p <prompt>` carries the block's HAND IN line, `make builder-done`
+    // and all, so read with it every live builder seemed to be handing in (tier review finding f177 of lane-125)
+    let below = descendants(proc, pid);
+    let handing_in = below.iter().any(|p| {
         let cmd = std::fs::read(proc.join(p.to_string()).join("cmdline")).unwrap_or_default();
         cmd.windows(HAND_IN.len()).any(|w| w == HAND_IN.as_bytes())
     });
     if handing_in {
         Appended::Rides
     } else {
-        Appended::Restart(under)
+        Appended::Restart([vec![pid], below].concat())
     }
 }
 
-/// The word of a hand-in's command line (`make builder-done`, `l7r-gate builder-done`): a builder running it is not stopped.
+/// The word of a hand-in's command line (`make builder-done`, `l7r-gate builder-done`): a builder with a process under it running
+/// it is not stopped (the builder's own command line, its prompt, names it too, so it is never read for it).
 pub const HAND_IN: &str = "builder-done";
 
 /// Every process under `pid` in `proc` (`/proc`), by each one's parent in its `stat`.

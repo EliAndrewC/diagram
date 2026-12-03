@@ -106,13 +106,13 @@ fn the_candidate_s_revert_falls_back_to_the_change_alone_and_each_way_it_cannot_
         tree: &w.root,
     };
     // no candidate
-    let e = onto_candidate(&l, &s, &h, &[], "r").unwrap_err();
-    assert!(e.contains("names no commit"), "{e}");
+    let err = onto_candidate(&l, &s, &h, &[], "r").unwrap_err();
+    assert!(err.contains("names no commit"), "{err}");
     // a candidate that is no commit: it cannot be checked out
     let tree_obj = git(&w.root, &["rev-parse", &format!("{}^{{tree}}", w.base)]);
     git(&w.root, &["update-ref", &name, &tree_obj]);
-    let e = onto_candidate(&l, &s, &h, &[], "r").unwrap_err();
-    assert!(e.contains("could not be checked out"), "{e}");
+    let err = onto_candidate(&l, &s, &h, &[], "r").unwrap_err();
+    assert!(err.contains("could not be checked out"), "{err}");
     // at e: r1 (made at y) does not pick, so e is reverted alone and committed
     git(&w.root, &["update-ref", &name, &w.e]);
     let (first, gained) = onto_candidate(&l, &s, &h, &[w.r1.clone()], &w.r1).unwrap();
@@ -122,22 +122,22 @@ fn the_candidate_s_revert_falls_back_to_the_change_alone_and_each_way_it_cannot_
     // at y: neither r2 (made at z) nor a revert of e applies
     reset(&w, &w.base);
     git(&w.root, &["update-ref", &name, &w.y]);
-    let e = onto_candidate(&l, &s, &h, &[w.r2.clone()], &w.r2).unwrap_err();
-    assert!(e.starts_with("neither "), "{e}");
+    let err = onto_candidate(&l, &s, &h, &[w.r2.clone()], &w.r2).unwrap_err();
+    assert!(err.starts_with("neither "), "{err}");
     // at e again, the commit refused by a hook
     reset(&w, &w.base);
     git(&w.root, &["update-ref", &name, &w.e]);
     let hook = w.common.join("hooks/pre-commit");
     l7r_gate_core::write_executable(&hook, "#!/bin/sh\nexit 1\n");
-    let e = onto_candidate(&l, &s, &h, &[w.r1.clone()], &w.r1).unwrap_err();
-    assert!(e.contains("could not be committed"), "{e}");
+    let err = onto_candidate(&l, &s, &h, &[w.r1.clone()], &w.r1).unwrap_err();
+    assert!(err.contains("could not be committed"), "{err}");
     std::fs::remove_file(&hook).unwrap();
     // the ref locked by another writer: it cannot be moved
     reset(&w, &w.base);
     let lock = w.common.join(format!("{name}.lock"));
     std::fs::write(&lock, "").unwrap();
-    let e = onto_candidate(&l, &s, &h, &[w.r1.clone()], &w.r1).unwrap_err();
-    assert!(e.contains("moved while it was reverted"), "{e}");
+    let err = onto_candidate(&l, &s, &h, &[w.r1.clone()], &w.r1).unwrap_err();
+    assert!(err.contains("moved while it was reverted"), "{err}");
     std::fs::remove_file(&lock).unwrap();
 }
 

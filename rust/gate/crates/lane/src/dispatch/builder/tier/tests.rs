@@ -57,6 +57,21 @@ fn repo(tag: &str) -> (TempDir, PathBuf) {
 }
 
 /// Whether `done` holds within five seconds, asked every 20 ms.
+/// The runner's environment naming `program` and `sh`, nothing else.
+fn env_of(program: String, sh: String) -> impl Fn(&str) -> Option<String> {
+    move |k: &str| match k {
+        PROGRAM => Some(program.clone()),
+        SHELL => Some(sh.clone()),
+        _ => None,
+    }
+}
+
+#[test]
+fn the_environment_names_nothing_but_the_program_and_the_shell() {
+    let env = env_of("p".to_owned(), "s".to_owned());
+    assert_eq!(env("HOME"), None);
+}
+
 fn within(done: impl Fn() -> bool) -> bool {
     (0..250).any(|_| {
         std::thread::sleep(Duration::from_millis(20));
@@ -102,11 +117,7 @@ fn nothing_is_briefed_at_the_default_and_the_builder_starts_in_its_tree_at_runne
         "#!/bin/sh\necho \"started $L7R_LANE_AGENT in $PWD: $2\"\nexec sleep 30\n",
     );
     let program = stub.to_string_lossy().into_owned();
-    let env = |k: &str| match k {
-        PROGRAM => Some(program.clone()),
-        SHELL => Some(sh.clone()),
-        _ => None,
-    };
+    let env = env_of(program.clone(), sh.clone());
     let fields = json!({"id": "check-7", "snapshot": "s", "why": "red", "repair": "r1", "line": "lane: check-7 red"});
     // the default: the line the session's, the tier's, its repair named, nothing briefed
     assert_eq!(owe(&common, &env, &fields), Ok(None));
@@ -157,11 +168,7 @@ fn nothing_is_briefed_at_the_default_and_the_builder_starts_in_its_tree_at_runne
     assert_eq!(owe(&common, &env, &closed), Ok(None));
     assert_eq!(take_unread(&common), ["lane: check-8 red", "lane: r9"]);
     // a start that fails once the brief claimed its tree: the line unmoved, naming that tree
-    let gone = |k: &str| match k {
-        PROGRAM => Some("/no/such/claude".to_owned()),
-        SHELL => Some(sh.clone()),
-        _ => None,
-    };
+    let gone = env_of("/no/such/claude".to_owned(), sh.clone());
     assert_eq!(owe(&common, &gone, &fields), Ok(None));
     let want = format!("lane: check-7 red - the runner's brief claimed the pool tree {} but its builder did not start: that tree is held for this repair", tree.display());
     assert_eq!(take_unread(&common), [want]);
@@ -176,11 +183,7 @@ fn a_builder_ended_with_nothing_handed_in_wakes_once_and_a_hand_in_wakes_none() 
     std::fs::create_dir_all(&tree).unwrap();
     let asked = t.path().join("asked");
     let sh = shell(t.path(), &asked, &tree);
-    let env = |k: &str| match k {
-        PROGRAM => Some("true".to_owned()),
-        SHELL => Some(sh.clone()),
-        _ => None,
-    };
+    let env = env_of("true".to_owned(), sh.clone());
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
     let fields = json!({"id": "check-7", "repair": "r1", "line": "lane: check-7 red"});
     let built = owe(&common, &env, &fields).unwrap().unwrap();
@@ -224,11 +227,7 @@ fn a_started_builder_runs_until_its_process_ends() {
     let stub = t.path().join("claude");
     l7r_gate_core::write_executable(&stub, "#!/bin/sh\nexec sleep 30\n");
     let program = stub.to_string_lossy().into_owned();
-    let env = |k: &str| match k {
-        PROGRAM => Some(program.clone()),
-        SHELL => Some(sh.clone()),
-        _ => None,
-    };
+    let env = env_of(program.clone(), sh.clone());
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
     let fields = json!({"id": "check-7", "repair": "r1", "line": "lane: check-7 red"});
     let built = owe(&common, &env, &fields).unwrap().unwrap();

@@ -372,6 +372,15 @@ pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     work_cli_with(common, env, moved::exec_live)
 }
 
+/// The repair builders this runner started, after a step (468 T98, T99): one that ended with nothing handed in has its owed line
+/// written again, a wake; whether one still runs, which is work - the runner stays to wake for it, never idling out under it.
+fn repair_builders(common: &Path) -> bool {
+    let proc = Path::new("/proc");
+    let now = l7r_gate_core::record::repo::utc_now();
+    let _ = crate::dispatch::builder::tier::wake(common, &now, proc);
+    crate::dispatch::builder::tier::running(common, proc)
+}
+
 /// [`work_cli`] with its `exec` (`runner::Exec`, 461 T184).
 fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: super::Exec) -> Reply {
     let knobs_s = super::knob(env, "LANE_IDLE_S", super::LANE_IDLE_S)
@@ -432,15 +441,8 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: supe
             env,
         };
         let ran = snapshot::step(&t, &mut seen);
-        // 468 T98: a repair builder this runner started that ended with nothing handed in - its owed line written again, a wake
-        let proc = Path::new("/proc");
-        let _ = crate::dispatch::builder::tier::wake(
-            common,
-            &l7r_gate_core::record::repo::utc_now(),
-            proc,
-        );
-        // 468 T99: one still running is work - the runner stays to wake for it, never idling out under it
-        ran.map(|r| r || crate::dispatch::builder::tier::running(common, proc))
+        let busy = repair_builders(common);
+        ran.map(|r| r || busy)
     };
     let (tree, own) = (moved::lane_tree(common), env(l7r_gate_core::build::ENV));
     let (mut seen, found) = (None, std::cell::RefCell::new(None));

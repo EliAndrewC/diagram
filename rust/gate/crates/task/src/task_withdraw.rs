@@ -55,8 +55,9 @@ struct Read {
 
 /// Whether `tree` is the withdrawer's own tree, by path as given or as resolved.
 fn is_own(own: Option<&Path>, tree: &Path) -> bool {
-    let real = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
-    own.is_some_and(|o| o == tree || real(o) == real(tree))
+    // a path that does not resolve is compared as given alone
+    let real = |p: &Path| std::fs::canonicalize(p).ok();
+    own.is_some_and(|o| o == tree || real(o).is_some_and(|r| real(tree) == Some(r)))
 }
 
 /// Does a commit subject name the task as its own: its head, before the first colon, opening with the feature's number and holding
@@ -329,8 +330,9 @@ pub fn in_own_tree(
     why: &str,
 ) -> Result<String, String> {
     let env = |k: &str| std::env::var(k).ok();
+    let raise = |r: String| raised("task-withdraw", String::new(), "", &r).stderr;
     withdraw(own, feature, tasks, strip(why), &env, Some(own))
-        .map_err(|raise| raised("task-withdraw", String::new(), "", &raise).stderr)?
+        .map_err(raise)?
         .map_err(|refused| refused.stderr)
 }
 

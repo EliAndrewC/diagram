@@ -152,7 +152,7 @@ fn included(path: &str, text: &str) -> Vec<String> {
             i += 1;
         }
     }
-    return found;
+    found
 }
 
 /// `rel` resolved from the directory whose parts are `dir`: `..` steps up, `.` stays.

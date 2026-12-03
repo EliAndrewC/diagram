@@ -162,13 +162,17 @@ pub(super) type FirstPass<'a> = &'a dyn Fn(&Asked) -> Vec<String>;
 /// `l7r-gate land --hand-in <tasks> <feature>`, `MSG`, `GUARD` and the arbiter's fix (`ARBITER_FIX`, `NOTE`, `TEST`) from the
 /// environment, the base from the clone's switch record ([`base`], 461 T130); the first pass T06's hand-in mode (461 T08).
 pub(super) fn cli(args: &[String], cwd: &Path) -> Reply {
-    let var = |n: &str| std::env::var(n).unwrap_or_default();
+    cli_with(args, cwd, &|n: &str| std::env::var(n).unwrap_or_default())
+}
+
+/// [`cli`] reading its variables from `var` (a test's own, never the process's).
+pub(super) fn cli_with(args: &[String], cwd: &Path, var: &dyn Fn(&str) -> String) -> Reply {
     let (msg, guard) = (var("MSG"), var("GUARD"));
     // 468 T104: a task its builder found already built, withdrawn onto `staging` from its own tree (`already_built.rs`)
     if !var("ALREADY_BUILT").trim().is_empty() {
         return built(args, cwd, &var("ALREADY_BUILT"), &base(cwd));
     }
-    run(args, cwd, &msg, &guard, &base(cwd), &asking(fix_of(&var)))
+    run(args, cwd, &msg, &guard, &base(cwd), &asking(fix_of(var)))
 }
 
 /// The first pass as the process asks it, the fix it was given kept beside it.

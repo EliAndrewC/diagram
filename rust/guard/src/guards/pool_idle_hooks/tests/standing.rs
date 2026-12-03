@@ -101,3 +101,25 @@ fn the_guard_passes_a_stop_under_a_standing_escape() {
     crate::shared::env::unset("POOL_IDLE_ROOT");
     assert_eq!(again, "");
 }
+
+/// The pick an escape stands over: the first unlisted task where the policy names one, else the READY entry.
+#[test]
+fn the_pick_is_the_first_unlisted_task_else_the_entry() {
+    use crate::guards::pool_idle_hooks::standing::pick;
+    use crate::shared::builder_queue::{Idle, Unlisted};
+    let mut i = Idle {
+        tree: "t".into(),
+        tasks: "451 T3".to_owned(),
+        command: "make builder-brief T=T3".to_owned(),
+        flag: String::new(),
+        why: String::new(),
+        unlisted: Vec::new(),
+    };
+    assert_eq!(pick(&i), "451 T3 make builder-brief T=T3");
+    i.unlisted.push(Unlisted {
+        tasks: "451 T7".to_owned(),
+        kind: "fix".to_owned(),
+        command: "make queue-add F=451 T=T7 KIND=fix".to_owned(),
+    });
+    assert_eq!(pick(&i), "451 T7 make queue-add F=451 T=T7 KIND=fix");
+}

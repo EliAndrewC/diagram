@@ -700,14 +700,25 @@ fn one(
             Some(repair),
         ),
     };
+    owe_ejected(t, snap, sha, &said, repair)?;
+    Ok(moved)
+}
+
+/// The owed line of change `sha`'s ejection, `said`; a repair it filed carries its id, its builder started by the runner at
+/// lane-dispatch=runner (468 T98).
+fn owe_ejected(
+    t: &Tier,
+    snap: &Snap,
+    sha: &str,
+    said: &str,
+    repair: Option<String>,
+) -> Result<(), String> {
     let mut fields =
         json!({"id": snap.id, "snapshot": snap.s, "why": RED, "change": sha, "line": said});
-    // 468 T98: a repair this ejection filed carries its id, its builder started by the runner at lane-dispatch=runner
     if let Some(r) = repair {
         fields["repair"] = json!(r);
     }
-    crate::dispatch::builder::tier::owe(t.common, t.env, &fields)?;
-    Ok(moved)
+    crate::dispatch::builder::tier::owe(t.common, t.env, &fields).map(|_| ())
 }
 
 /// A change the tripwire holds (461 T180): what [`held`] says and asks of it.

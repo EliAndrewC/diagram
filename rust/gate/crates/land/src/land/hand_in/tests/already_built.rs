@@ -188,3 +188,101 @@ fn a_lost_swap_writes_the_withdrawal_again_on_the_tip_that_stands() {
     let text = git(&root, &["show", &format!("{now}:{SPEC}")]);
     has(&text, "- [x] T01 one Withdrawn ");
 }
+
+/// The hand-in's arm: `ALREADY_BUILT` set sends `make builder-done` here, the base read from the clone's switch record.
+#[test]
+fn the_hand_in_s_already_built_variable_takes_this_path() {
+    let (_dir, root, tree) = world("built-cli");
+    let (was, head) = (tip(&root), git(&tree, &["rev-parse", "HEAD"]));
+    let args = ["--hand-in".to_owned(), "T01".to_owned(), "9001".to_owned()];
+    let var = |n: &str| {
+        if n == "ALREADY_BUILT" {
+            "commit 0123abcd".to_owned()
+        } else {
+            String::new()
+        }
+    };
+    let said = crate::land::hand_in::cli_with(&args[1..], &tree, &var);
+    refused(&root, &tree, &said, "refused - nothing done", (&was, &head));
+}
+
+/// No base, no task named, and no staging branch: each refused, nothing done.
+#[test]
+fn an_unread_base_no_task_and_no_staging_are_refused_with_nothing_done() {
+    let (_dir, root, tree) = world("built-unread");
+    let (was, head) = (tip(&root), git(&tree, &["rev-parse", "HEAD"]));
+    let no_base = built(
+        &["T01".to_owned(), "9001".to_owned()],
+        &tree,
+        "c",
+        &Err("no switch record".to_owned()),
+    );
+    refused(
+        &root,
+        &tree,
+        &no_base,
+        "hand-in: refused - nothing done: no switch record",
+        (&was, &head),
+    );
+    let no_task = built(
+        &[String::new(), "9001".to_owned()],
+        &tree,
+        "c",
+        &Ok(Base::Staged),
+    );
+    assert_eq!(no_task.code, 2, "{}", no_task.stderr);
+    has(&no_task.stderr, "usage: make builder-done");
+    git(&root, &["update-ref", "-d", STAGING]);
+    let said = ran(&tree, "c", Base::Staged);
+    assert_eq!((said.code, said.stdout.as_str()), (2, ""));
+    has(&said.stderr, "refs/heads/staging does not exist");
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), head);
+    assert!(held(&root));
+}
+
+/// A commit git refuses (a failing pre-commit hook): an error, the tree put back at its HEAD and still held.
+#[test]
+fn a_refused_commit_puts_the_tree_back_and_holds_it() {
+    let (_dir, root, tree) = world("built-hook");
+    let (was, head) = (tip(&root), git(&tree, &["rev-parse", "HEAD"]));
+    l7r_gate_core::write_executable(&root.join(".git/hooks/pre-commit"), "#!/bin/sh\nexit 1\n");
+    let said = ran(&tree, "c", Base::Staged);
+    assert_eq!((said.code, said.stdout.as_str()), (1, ""));
+    has(
+        &said.stderr,
+        "nothing committed, the tree back at its HEAD and still held",
+    );
+    assert_eq!(tip(&root), was);
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), head);
+    assert!(held(&root));
+}
+
+/// Every swap lost: STOPPED, the tree back at its HEAD and still held.
+#[test]
+fn a_swap_lost_every_time_stops_with_the_tree_held() {
+    let (_dir, root, tree) = world("built-lost");
+    let head = git(&tree, &["rev-parse", "HEAD"]);
+    let other = root.clone();
+    let n = Rc::new(Cell::new(0));
+    let n_ = Rc::clone(&n);
+    BETWEEN.with(|b| {
+        *b.borrow_mut() = Some(Box::new(move || {
+            n_.set(n_.get() + 1);
+            commit(
+                &other,
+                "another",
+                &[("specs/9001-x/notes.md", &format!("{}\n", n_.get()))],
+            );
+            git(&other, &["update-ref", STAGING, "HEAD"]);
+        }));
+    });
+    let said = ran(&tree, "c", Base::Staged);
+    BETWEEN.with(|b| *b.borrow_mut() = None);
+    assert_eq!((said.code, said.stdout.as_str()), (1, ""));
+    has(
+        &said.stderr,
+        "builder-done: STOPPED - nothing done: the swap of refs/heads/staging was lost",
+    );
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), head);
+    assert!(held(&root));
+}

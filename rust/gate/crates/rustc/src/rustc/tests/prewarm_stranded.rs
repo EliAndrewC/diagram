@@ -67,9 +67,39 @@ fn cargo_s_json_goes_to_a_file_read_after_it_ends_never_a_pipe() {
         .unwrap()
         .flatten()
         .map(|e| e.file_name().to_string_lossy().into_owned())
-        .filter(|n| n.ends_with(".json"))
+        .filter(|n| Path::new(n).extension().is_some_and(|x| x == "json"))
         .collect();
     assert!(left.is_empty(), "{left:?}");
+}
+
+#[test]
+fn a_json_file_that_cannot_be_made_leaves_cargo_s_stdout_null_and_the_build_uncounted() {
+    let (root, _) = fixture();
+    let from = super::prewarm::handed_out(&root);
+    let dir = scratch("prewarm-json-blocked");
+    let world = lane_world(&root, PIPE_TELLING_CARGO, &dir);
+    // a directory where this pre-warm's JSON file would go
+    let json = world
+        .target
+        .join(format!("prewarm-{}.json", std::process::id()));
+    std::fs::create_dir_all(&json).unwrap();
+    let none = scratch("prewarm-json-blocked-proc");
+    let said = run(
+        &world,
+        &since(&from),
+        &knobs(Duration::from_secs(60), &none),
+    );
+    assert_eq!(said.code, 0, "{}", said.stdout);
+    assert!(!world.target.join("piped").exists());
+    let counted: Vec<serde_json::Value> = phases(&root)
+        .iter()
+        .filter(|l| l["step"] == STEP)
+        .map(|l| l["compiled"].clone())
+        .collect();
+    assert!(
+        !counted.is_empty() && counted.iter().all(|c| *c != 1),
+        "{counted:?}"
+    );
 }
 
 /// `sleep 30` in a process group of its own, marked as the pre-warm `by`'s build.
@@ -164,4 +194,79 @@ fn a_marked_build_whose_pre_warm_is_gone_is_recorded_and_killed_past_the_hung_bo
     );
     let _ = owned.kill();
     let _ = owned.wait();
+}
+
+/// A `/proc` entry of `pid` under `dir`, written (not the kernel's): its environment `env` and a stat line naming `ppid` and a start
+/// at boot, so it is as old as the machine.
+fn entry(dir: &Path, pid: u32, env: &[(&str, &str)], parent: u32) {
+    let at = dir.join(pid.to_string());
+    std::fs::create_dir_all(&at).unwrap();
+    let environ: String = env.iter().map(|(k, v)| format!("{k}={v}\0")).collect();
+    std::fs::write(at.join("environ"), environ).unwrap();
+    std::fs::write(
+        at.join("stat"),
+        format!("{pid} (sleep) S {parent}{}\n", " 0".repeat(18)),
+    )
+    .unwrap();
+}
+
+#[test]
+fn a_sweep_skips_an_unmarked_or_unreadable_entry_reads_each_build_s_own_target_and_says_when_no_record_could_be_written(
+) {
+    let (root, from) = super::prewarm::moved_tree("b");
+    let world = world_with(&root, "exit 0");
+    // the records' directory cannot be made: a file stands where it goes
+    let records = crate::rustc::alive::dir(&world);
+    std::fs::create_dir_all(records.parent().unwrap()).unwrap();
+    std::fs::write(&records, "").unwrap();
+    let strays = scratch("prewarm-strays-written");
+    proc_of(&strays, &[]);
+    // the pre-warm each names, gone, and a parent no marked build is
+    let (gone, parent) = (u32::MAX - 1, u32::MAX - 5);
+    let by = gone.to_string();
+    // unmarked, and marked with a stat no one can read: both passed over (no such pid runs, and none is killed)
+    entry(&strays, u32::MAX - 2, &[("X", "1")], gone);
+    std::fs::create_dir_all(strays.join((u32::MAX - 3).to_string())).unwrap();
+    std::fs::write(
+        strays.join((u32::MAX - 3).to_string()).join("environ"),
+        format!("{BY}={by}\0"),
+    )
+    .unwrap();
+    // two real builds stranded, one naming its own target directory and one the world's
+    let mut own = marked(gone);
+    let mut plain = marked(gone);
+    let target = scratch("prewarm-strays-target");
+    let target_s = target.to_string_lossy().into_owned();
+    entry(
+        &strays,
+        own.id(),
+        &[(BY, &by), ("CARGO_TARGET_DIR", &target_s)],
+        parent,
+    );
+    entry(&strays, plain.id(), &[(BY, &by)], parent);
+    let said = run(
+        &world,
+        &since(&from),
+        &knobs(Duration::from_millis(50), &strays),
+    );
+    let (own_killed, plain_killed) = (killed(&mut own), killed(&mut plain));
+    for child in [&mut own, &mut plain] {
+        let _ = child.kill();
+        let _ = child.wait();
+    }
+    assert_eq!(
+        said.stdout
+            .matches("read before the kill: none written")
+            .count(),
+        2,
+        "{}",
+        said.stdout
+    );
+    assert!(!said.stdout.contains(&format!("pid {} (", u32::MAX - 2)));
+    assert!(!said.stdout.contains(&format!("pid {} (", u32::MAX - 3)));
+    assert!(own_killed, "the build with its own target was not killed");
+    assert!(
+        plain_killed,
+        "the build on the world's target was not killed"
+    );
 }

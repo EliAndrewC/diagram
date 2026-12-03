@@ -125,6 +125,16 @@ fn no_mirror(_: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// A runner environment that names nothing.
+fn no_env(_: &str) -> Option<String> {
+    None
+}
+
+#[test]
+fn the_empty_environment_names_nothing() {
+    assert_eq!(no_env("PATH"), None);
+}
+
 #[test]
 fn the_stand_ins_refuse_the_push_and_pass_the_mirror_and_the_lane_s_io_error_names_its_file() {
     assert_eq!(
@@ -199,7 +209,7 @@ fn one_step(w: &World, m: &Make, wait_s: f64, now: f64, seen: &mut Option<Seen>)
         push: &no_push,
         mirror: &no_mirror,
         refresh: &refreshed,
-        env: &|_: &str| None,
+        env: &no_env,
     };
     step(&tier, seen).unwrap()
 }
@@ -322,7 +332,7 @@ fn a_missing_branch_or_a_tree_that_cannot_be_brought_is_an_error() {
         push: &no_push,
         mirror: &no_mirror,
         refresh: &refreshed,
-        env: &|_: &str| None,
+        env: &no_env,
     };
     assert_eq!(step(&tier, &mut None), Err("no tree".to_owned()));
     git(&w.root, &["update-ref", "-d", DEVELOP]);
@@ -431,7 +441,7 @@ fn step_by(w: &World, m: &ByFile, seen: &mut Option<Seen>) -> bool {
         push: &no_push,
         mirror: &no_mirror,
         refresh: &refreshed,
-        env: &|_: &str| None,
+        env: &no_env,
     };
     step(&tier, seen).unwrap()
 }
