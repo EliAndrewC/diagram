@@ -21,5 +21,3 @@ adds passages to 0140 and 0001. Every task's `research:` line is as it moved fro
 
 ## Tasks
 
-- [ ] T51 the tier review of batch lane-124: the fix-up ee42b338c8's own finding f176 (prose, stops: no; carried as the round arbiter's ask:lane-24-fixup reads) - In rust/gate/crates/lane/src/dispatch/builder/tier/tests.rs, `env_of` and its test were put between `within`'s doc line and `within`. So "Whether `done` holds within five seconds, asked every 20 ms." now documents `env_of`, and `within` has no doc. Move `env_of`, with its own doc line and its test, above that line, so the line stays on `within`.
-      research: rendering
