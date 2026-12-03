@@ -14,7 +14,7 @@
 FREE_TEXT = UNITS WITH KEYS KEY CLASS KIND SUBJECT REASON GROWTH_REASON SPREAD NOTE WHY WORDS TITLE MSG FINDING OLD NEW RESULT \
 	FIXED_BY OUTCOME SOUGHT SOURCE STATUS WRITE LINE Q Q_JA Q_ZH Q_KO QUESTION TERMS K MARK URL REVIEW APPROVED REREAD \
 	ARBITER_OK PREFLIGHT_OK REF_WHY SET_DOWN_OK HOLD_OK MISSING_OK COVER_OK NOT_OWED_OK PLAN_REVIEW_OK KEY_CAP_OK WRITE_CAP_OK \
-	CHECK_ORDER_OK URLS MATCH NONE SHARD EXTRA IMAGES DIRS LAND SUITES PERF_LATER_OK DEFER_FORM_OK QUICK_OK BY OVER
+	CHECK_ORDER_OK URLS MATCH NONE SHARD EXTRA IMAGES DIRS LAND SUITES PERF_LATER_OK DEFER_FORM_OK QUICK_OK BY OVER NAME ALSO
 $(foreach v,$(FREE_TEXT),$(if $(filter command line environment,$(origin $(v))),$(eval override $(v) := $$(value $(v)))$(eval export $(v))))
 
 .PHONY: rust-changed lint-changed hooks-changed closing-checks audits state-push state-restore modal-bundle modal-prepass done docs static format guard _reference _quick bypass-audit quick page-check tick claim speckit-todo audit guard-edit context-ok guard-log scratch-sweep cache-clean disk-audit hooks-test guard-messages citations fragment-move \
@@ -612,7 +612,7 @@ tool-yield:     ## [project] every tool measured: how often it runs, how often i
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure tool-yield --root "$$(git rev-parse --show-toplevel)" $(if $(KIND),--kind "$$KIND")
 
 reads:          ## [project] the bytes builders' tool calls return from named files, whole-output and line-matched (the lines found in those files now and in their history), by UTC day (472 T24; the method: dev/measurements/2026-12-01/472-t05-plan-reads/results.md)   NAME=<path regex> DAY=<YYYY-MM-DD[,...]> [ALSO=<command regex>] [BEFORE=<ISO>] [SKIP="<feature> T<n>"] [TOP=10]
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure reads --root "$$(git rev-parse --show-toplevel)" $(if $(NAME),--name "$(NAME)",) $(if $(DAY),--day "$(DAY)",) $(if $(ALSO),--also "$(ALSO)",) $(if $(BEFORE),--before "$(BEFORE)",) $(if $(SKIP),--skip "$(SKIP)",) $(if $(TOP),--top "$(TOP)",)
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure reads --root "$$(git rev-parse --show-toplevel)" $(if $(NAME),--name "$$NAME",) $(if $(DAY),--day "$(DAY)",) $(if $(ALSO),--also "$$ALSO",) $(if $(BEFORE),--before "$(BEFORE)",) $(if $(SKIP),--skip "$(SKIP)",) $(if $(TOP),--top "$(TOP)",)
 
 pool-count:     ## [project] the builders' trees held against the builder count, replayed from the pool's log over a window: each take against the count it read, by its brief's class (repair or fix-up, measurement, SCHED_OK, ordinary), a tree held past its hand-in, and the trees held time-weighted by the count in force - actual, and under 470 T66's rule (a new tree only under the count, a repair or fix-up excepted) with the takes it would defer (470 T67; the method: dev/measurements/2026-12-02/470-t66-held-vs-count/results.md)   [SINCE=<ISO UTC>, default UNTIL less 48 h] [UNTIL=<ISO UTC>, default now] [LOG=<builder-pool.log>, default the git common directory's]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure pool-count --log "$(or $(LOG),$$(git rev-parse --path-format=absolute --git-common-dir)/builder-pool.log)" $(if $(SINCE),--since "$(SINCE)",) $(if $(UNTIL),--until "$(UNTIL)",)
@@ -1192,7 +1192,7 @@ apply-edits: ## [project] apply a quote-check or record-format report's EDIT and
 
 page-session: ## [project] start ONE page's work in a FRESH headless session, detached, from written briefs, one after another - absolute paths; a then:<script> step queues the briefs it prints (feature 250 D7, R3); a write brief over four questions is refused (feature 274)   BRIEF="<file> then:<script>" [NAME=<session name, default this clone's>] [MODEL=<model>] [EFFORT=<level>] [AGENTS=<agents.json>] [WRITE_CAP_OK='<reason>']
 	@if [ -z "$(BRIEF)" ]; then printf 'make page-session: BRIEF=<file> is required - e.g. make page-session BRIEF=specs/250-close-the-record-checks/briefs/homesteads.md\n' >&2; exit 2; fi
-	@cd "$$(git rev-parse --show-toplevel)" && scripts/pages/page-session.sh "$(BRIEF)" "$(NAME)" "$(MODEL)" "$(EFFORT)" "$(AGENTS)"
+	@cd "$$(git rev-parse --show-toplevel)" && scripts/pages/page-session.sh "$(BRIEF)" "$$NAME" "$(MODEL)" "$(EFFORT)" "$(AGENTS)"
 
 modal-bundle: ## [project] the files a modal check reads (modal-form, modal-research or modal-depiction), copied out of the repository with the prepass and, for modal-research, the Entry pages, the candidates and the question record for grep; for modal-depiction, the drawing pages, the claims citing them and a crop of the glyph - feature 319; refused while a check before it in the order (form, research, depiction) is owed - feature 375 amendment 3   KIND=<class or key> FOR=modal-form|modal-research|modal-depiction [OUT=<dir>] [CHECK_ORDER_OK="<why>"]
 	@if [ -z "$$KIND" ]; then printf 'make modal-bundle: KIND=<class name or key> is required - e.g. make modal-bundle KIND=Farmhouse FOR=modal-form\n' >&2; exit 2; fi

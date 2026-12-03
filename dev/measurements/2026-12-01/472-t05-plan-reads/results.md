@@ -82,3 +82,33 @@ the file).
   only. At most 337 KB a day (1.4 KB a builder mean, about 85,000 tokens a day, ESTIMATE), concentrated in a few builders.
 - **This analysis as a `measure` subcommand** (filed: 472 T24): it is the third copy (plan-reads.py, t536-builder-reads.py, this
   task's scratch script); the line-matched count is the new part.
+
+## Re-measured by `make reads` at the fixed history bound (472 T28, 2026-12-03)
+
+472 T24 rebuilt this analysis as `l7r-gate measure reads` (`make reads`) and checked it on 2026-11-29 against the row above
+(280,757): 280,467, and its commit called the window's first day "the exact bound". Its tier review (lane-83, finding f130)
+showed that bound was a bare date, read by git as local time on the day of the run (2026-11-30 04:55Z for that check), and from a
+Python re-implementation estimated 281,655 at that bound, 313,500 at 2026-11-29T00:00Z and 321,375 at 2026-11-20, so it called
+the 0.1% agreement an artifact of the bug. T24's fix-up r128 (`d94dc7b775`) moved the bound to the day's UTC midnight.
+
+Re-run on 2026-12-03 at develop `945a565896`, the same 143 builders and 215 counted calls the review read, with
+`--name 'plan(-done)?\.md' --name 'archive/plan-done/' --also plan-section --day 2026-11-29`; the bound moved by a scratch env
+override (not committed) to price it:
+
+| history bound | distinct lines known | whole-output mean | line-matched sum | vs T05's 280,757 |
+|---|---|---|---|---|
+| 2026-11-30T04:55Z (the bug's) | 64,906 | 7,099 | 280,421 | -0.12% |
+| 2026-11-29T00:00Z (the tool now) | 64,914 | 7,099 | 280,613 | -0.05% |
+| 2026-11-20T00:00Z (T05's) | 65,602 | 7,099 | 280,711 | -0.02% |
+
+**Restated:** the tool's 2026-11-29 line-matched sum is 280,613 at the fixed bound, 0.05% under T05's 280,757; at T05's own
+bound it is 280,711 (the 46 bytes left are T05's script counting a newline after a result's last line, the defect T24 fixed). The
+bound moves this day's sum by 0.1%, not 11%: the review's 313,500 and 321,375 came from its own re-implementation, which the tool
+does not reproduce, so the 0.1% agreement was not the bug's - but "exact" was wrong. A line read from a tree on an older base, or
+text moved in from another file, is known at no bound, and the earlier bound already finds 98 bytes more: **the line-matched sum
+is a lower bound** (stated so in `reads.rs` and in its output since T28).
+
+Found on the way, fixed in T28: `make reads NAME=` with an end anchor before an alternation (`plan\.md$|...`) lost `$|` to make's
+expansion and printed "0 distinct lines known" with exit 0; `NAME` and `ALSO` are now FREE_TEXT, read by the recipe as `"$$NAME"`
+(pinned in `tests/hooks/test-make-only-hooks.sh` section 6). A path regex matched against a Bash command should stay unanchored:
+`plan\.md$` misses `sed ... plan.md | head` (250,013 at the same bound, 127 calls).

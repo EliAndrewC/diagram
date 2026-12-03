@@ -356,6 +356,7 @@ fn the_report_and_the_command_line() {
         r.stdout.contains("left out 1 T3")
             && r.stdout.contains("before 2026-12-02")
             && r.stdout.contains("also plan-section")
+            && r.stdout.contains("line-matched is a lower bound")
     );
     assert!(
         r.stdout.contains("| plan-section | 2 |")

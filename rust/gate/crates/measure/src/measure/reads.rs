@@ -10,8 +10,9 @@
 //! that prints the files' text without naming them, as `make plan-section` does). Two counts a call:
 //! - WHOLE-OUTPUT: every byte of its result, an upper bound when one Bash also ran something else;
 //! - LINE-MATCHED: only the result's lines found in the named files - the tracked files at `--root` a `--name` matches, now, and every
-//!   line added or removed in any file a `--name` matches since the window's first day (`git log --all -p`), so a line read that day
-//!   and changed since still counts. A line of 20 characters or more counts when found (after a `grep -n` or Read line-number prefix
+//!   line added or removed in any file a `--name` matches since the window's first day's UTC midnight (`git log --all -p`), so a line
+//!   read that day and changed since still counts. A LOWER BOUND, not exact: a line read from a tree on an older base, or text moved
+//!   in from another file, is in neither (472 T28: on 2026-11-29 the sum was 280,613 at that day's bound and 280,711 at 2026-11-20). A line of 20 characters or more counts when found (after a `grep -n` or Read line-number prefix
 //!   is stripped); a shorter or blank one only inside a matched run; a `==> ` header naming a matched file counts.
 //!
 //! Bytes are UTF-8 bytes of the tool result's text; tokens an ESTIMATE at about 4 bytes a token.
@@ -399,7 +400,7 @@ pub fn report(builders: &[Builder], ask: &Ask, known: usize, top: usize) -> Stri
     );
     let _ = writeln!(
         out,
-        "\nestimate only (about 4 bytes a token): {} line-matched tokens, {} a builder mean",
+        "\nline-matched is a lower bound (a line from a tree on an older base, or moved in, is not known)\nestimate only (about 4 bytes a token): {} line-matched tokens, {} a builder mean",
         thousands(ms / 4),
         thousands(ms / 4 / n.max(1)),
     );

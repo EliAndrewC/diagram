@@ -390,6 +390,10 @@ arrives "through a sub-make: make claims-clean REASON= (the switch's --why)" "$V
 # holds no space, so its backtick and $( create their file by a bare redirection.
 U1='http://a.example/p?'; U2='http://a.example/`>ran1`*?q=$z&r=$(>ran2)'
 arrives "a list of URLs, split unglobbed: make source-pages URLS=" "$U1"$'\n'"$U2"$'\n'"--question" source-pages OUT=out URLS="$U1 $U2" Q=0001
+# A path regex's end anchor before an alternation: make read `$|` in `plan\.md$|x` as its own variable and dropped it, so
+# `make reads NAME=` matched no file and printed "0 distinct lines known" with exit 0 (found by 472 T28).
+R='(^|/)plan\.md$|archive/`>ran1`$(>ran2)'
+arrives "a regex with \$| and the shell's own: make reads NAME= ALSO=" "--name"$'\n'"$R"$'\n'"--day"$'\n'"2026-11-29"$'\n'"--also"$'\n'"$R" reads NAME="$R" DAY=2026-11-29 ALSO="$R"
 M1='a$b.pdf=k1'; M2='c`>ran1`d*.pdf=k2,k3'
 arrives "a list made into flags: make archive-inbox MATCH= (--match per word)" "--match"$'\n'"$M1"$'\n'"--match"$'\n'"$M2" archive-inbox MATCH="$M1 $M2"
 # A multi-line MSG given as make's argument reaches the hand-in whole (464 T122: 461 T194's builder was refused "MSG ... required"
