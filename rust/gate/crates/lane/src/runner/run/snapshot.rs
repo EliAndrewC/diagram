@@ -222,6 +222,26 @@ fn quiet(l: &Lane, lane: &[Value], d: &str) -> bool {
     }
 }
 
+/// A TAKE-MAIN IN FLIGHT (468 T136): `staging` holds `origin/main` (step 3's take-main merged it), `develop`'s tip `d` does not yet -
+/// the correctness tier has not moved it there - and `d` does not merge clean with main, so no batch forms: its candidate would meet
+/// the conflict the take-main already settled and file a repair the tier then settles by itself (lane-138 r189, lane-140 r192,
+/// lane-141 r193 on 2026-12-03, each a dead batch and a wake). The step forms the batch once `develop` moves past the taken main. A `d`
+/// that merges clean still forms at once, as before (the batch after a landing is not held for the tier). Read from the tips alone, not
+/// the log's `take-main` lines, the easier route: a take-main that could not be made leaves `staging` without main, and the merge's
+/// own repair stands.
+fn main_in_flight(clone: &Path, d: &str) -> bool {
+    let main = git(clone, &["rev-parse", "-q", "--verify", branches::MAIN]).1;
+    let main = main.trim();
+    !main.is_empty()
+        && !holds(clone, d, main)
+        && holds(clone, branches::STAGING, main)
+        && git(
+            clone,
+            &["merge-tree", "--write-tree", "--no-messages", d, main],
+        )
+        .0 != Some(0)
+}
+
 /// The last snapshot batch's last cut (its tip and when it was made), where that batch froze `d` (464 T29).
 fn last_cut(lane: &[Value], d: &str) -> Option<(String, f64)> {
     let b = log::batches(lane).into_iter().rev().find(|b| {
@@ -260,7 +280,7 @@ pub(super) fn step(
     if changes.is_empty() {
         return filings::step(l, &d, lane);
     }
-    if quiet(l, lane, &d) {
+    if quiet(l, lane, &d) || main_in_flight(&clone, &d) {
         return Ok(false);
     }
     let id = batch::next_id(lane);

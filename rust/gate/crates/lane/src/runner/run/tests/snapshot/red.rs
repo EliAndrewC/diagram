@@ -566,6 +566,55 @@ fn a_snapshot_that_cannot_merge_main_waits_until_develop_or_main_moves() {
     assert_eq!(step(&l), Ok(false));
 }
 
+/// A TAKE-MAIN IN FLIGHT (468 T136): `staging` has taken `origin/main` (a merge settling the conflict) and `develop` has not yet - the
+/// correctness tier has not moved it - so no batch is formed, no repair filed and no line written (lane-138 r189, lane-140 r192,
+/// lane-141 r193 on 2026-12-03, each a dead batch and a wake); once `develop` holds the taken main its snapshot lands.
+#[test]
+fn a_snapshot_waits_while_staging_holds_a_taken_main_develop_does_not_yet() {
+    let w = world("lane-snapshot-take-main-in-flight");
+    w.staged();
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    put(&w.clone, "a.txt", "z\n");
+    git(&w.clone, &["add", "-A"]);
+    git(&w.clone, &["commit", "-qm", "main writes a.txt too"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    // the take-main: main merged into staging, the conflict settled as develop has it
+    let taken = git(
+        &w.clone,
+        &[
+            "commit-tree",
+            &format!("{one}^{{tree}}"),
+            "-p",
+            &one,
+            "-p",
+            "origin/main",
+            "-m",
+            "take main",
+        ],
+    );
+    git(
+        &w.clone,
+        &["update-ref", "refs/heads/staging", taken.trim()],
+    );
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(false));
+    assert!(
+        repairs::read(&w.common).is_empty(),
+        "{:?}",
+        repairs::read(&w.common)
+    );
+    assert!(w.lane().is_empty(), "{:?}", w.lane());
+    // the correctness tier moves develop to the taken main: the snapshot forms and lands
+    git(
+        &w.clone,
+        &["update-ref", "refs/heads/develop", taken.trim()],
+    );
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(of(&w, "landed")[0]["landed"], json!([one]));
+    assert!(repairs::read(&w.common).is_empty());
+}
+
 /// A hold's cut whose prefix cannot merge `origin/main` (464 T29: its entry keyed by the cut's tip, the quiet rule asking develop's, so
 /// a batch formed and ended on every poll) is quiet while develop and main stand, until the hold's own recheck is due: then the batch
 /// forms again at develop's tip, and with the hold cleared the whole snapshot - which merges clean - lands.
