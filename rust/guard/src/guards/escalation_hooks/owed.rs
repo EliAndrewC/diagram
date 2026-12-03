@@ -18,6 +18,7 @@
 //! one short count while none is due: a `UserPromptSubmit`'s output is read by the session, where a Stop's word holds the turn.
 // GUARD_EDIT_OK: feature 461 T143 - the promise check and the owed list, a new module of the escalation Stop hook
 // GUARD_EDIT_OK: feature 468 T106 - a Stop and a prompt name only a due owed item
+// GUARD_EDIT_OK: feature 468 T132 - a promise an open owed item already holds passes the Stop
 
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
@@ -40,6 +41,36 @@ const HOLD_MINUTES: u64 = 60;
 const WAIT_MINUTES: u64 = 10;
 /// CONVENTION: how many due items the prompt's note names before `and <n> more due`.
 const NOTED: usize = 3;
+/// GUESS knob (468 T132): how many significant words a promise's line shares with an open item's note and trigger for the item
+/// to hold it. The block of 2026-12-03 12:24Z shared five with #142 (t129, t130, record, round, start).
+const SHARED: usize = 3;
+/// CONVENTION: words of four letters or more that say nothing of what a promise is about.
+const PLAIN: [&str; 24] = [
+    "once",
+    "that",
+    "this",
+    "then",
+    "when",
+    "with",
+    "after",
+    "will",
+    "have",
+    "been",
+    "both",
+    "from",
+    "into",
+    "there",
+    "their",
+    "them",
+    "what",
+    "which",
+    "later",
+    "afterwards",
+    "each",
+    "lands",
+    "land",
+    "main",
+];
 const RULINGS: [&str; 4] = ["ALREADY-ENFORCED", "EXTEND", "FILE", "NOT-ENFORCED"];
 
 pub(crate) fn hold_minutes() -> u64 {
@@ -169,6 +200,59 @@ fn open_rows(clone: &Path) -> Vec<(usize, Value)> {
         .filter(|(_, r)| field(r, "state") == "open")
         .map(|(i, r)| (i + 1, r))
         .collect()
+}
+
+/// A text's significant words, lowercased: four letters or more and not [`PLAIN`], or a word with a digit and a letter (a task
+/// id, `t129`).
+fn words(text: &str) -> Vec<String> {
+    let lower = text.to_lowercase();
+    let mut out: Vec<String> = lower
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .filter(|w| {
+            let digit = w.chars().any(|c| c.is_ascii_digit());
+            let letter = w.chars().any(|c| c.is_ascii_alphabetic());
+            (digit && letter) || (!digit && w.len() >= 4 && !PLAIN.contains(w))
+        })
+        .map(str::to_owned)
+        .collect();
+    out.sort();
+    out.dedup();
+    out
+}
+
+/// Whether `text` names `#<id>`, the id not the start of a longer number.
+fn names(text: &str, id: usize) -> bool {
+    let tag = format!("#{id}");
+    text.match_indices(&tag)
+        .any(|(at, _)| !text[at + tag.len()..].starts_with(|c: char| c.is_ascii_digit()))
+}
+
+/// THE PROMISES THE LIST ALREADY HOLDS (468 T132; on 2026-12-03 12:24Z and 12:25Z a Stop was held twice for a promise item #142
+/// recorded half an hour before, each answered by an `OWED_OK`): each of `lines` is held by the first open item not yet taken
+/// whose `#<id>` the line or `message` names, or whose note and trigger share [`SHARED`] significant words with it. Returns the
+/// indices of the lines no item holds, and how many items written at or after `start` are left to answer them.
+pub(crate) fn unheld(
+    clone: &Path,
+    lines: &[&str],
+    message: &str,
+    start: &str,
+) -> (Vec<usize>, usize) {
+    let mut open = open_rows(clone);
+    let mut loose = Vec::new();
+    for (i, line) in lines.iter().enumerate() {
+        let mine = words(line);
+        let holds = |(id, row): &(usize, Value)| {
+            let about = words(&format!("{} {}", field(row, "note"), field(row, "when")));
+            let shared = mine.iter().filter(|w| about.contains(w)).count();
+            names(line, *id) || names(message, *id) || shared >= SHARED
+        };
+        match open.iter().position(holds) {
+            Some(at) => drop(open.remove(at)),
+            None => loose.push(i),
+        }
+    }
+    let rows: Vec<Value> = open.into_iter().map(|(_, r)| r).collect();
+    (loose, written(&rows, start))
 }
 
 fn open_items(clone: &Path) -> Vec<String> {

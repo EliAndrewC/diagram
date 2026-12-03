@@ -379,7 +379,10 @@ fn owed_rule(
         Gate::Pass => {}
         Gate::Refuse(text) => return Some(text),
         Gate::Check => {
-            let written = owed::written(&owed::list(clone), &turn.start);
+            let lines: Vec<&str> = mine.iter().map(|h| h.line.as_str()).collect();
+            let message = field(&event.input, "last_assistant_message");
+            let (loose, written) = owed::unheld(clone, &lines, message, &turn.start);
+            let mine: Vec<&Hit> = loose.iter().map(|&i| mine[i]).collect();
             if written < mine.len() {
                 log::fire(
                     "owed",

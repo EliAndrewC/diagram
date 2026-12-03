@@ -660,3 +660,50 @@ fn a_filing_whose_status_is_hidden_releases_nothing() {
         assert!(turn(plain).is_empty(), "{plain}");
     }
 }
+
+/// A promise an open item of an earlier turn already holds passes (468 T132): the item's words overlap the line's, or the line
+/// or the final message names its `#<id>`. Each item answers one promise, and an unrelated one is still held. The words are the
+/// coordinator's of 2026-12-03 12:24Z, held twice over owed item #142.
+#[test]
+fn a_promise_an_open_item_holds_passes() {
+    let d = world("held");
+    crate::shared::env::set("L7R_OWED_NOW", "999000");
+    let note = "Once T129 and T130 (both halves) are on main, brief round two's nine at the full builder count and record per-task stage times";
+    run(&d, &["owe", note, "468 T129 and T130 on main"]);
+    run(&d, &["owe", "an older thing", "later"]);
+    crate::shared::env::set("L7R_OWED_NOW", "1000000");
+    let start = user("1970-01-12T13:46:40Z", "go");
+    let said = "T129 is in batch 136, whose fix-up the runner started itself at 12:16Z. T130 goes in the batch after it. Once both are on main I'll record the round-two hold and start round two.";
+    assert!(stop(&d, &[start.clone(), says(said)], "Waiting on batch 136.").is_empty());
+    // named by its id, in the line or in the final message
+    let other = "I'll tag the release once that lands.";
+    assert!(refused(
+        &stop(&d, &[start.clone(), says(other)], "Waiting."),
+        "NOT OWED"
+    ));
+    assert!(stop(
+        &d,
+        &[start.clone(), says(other)],
+        "Waiting; owed #2 holds the tag."
+    )
+    .is_empty());
+    assert!(stop(
+        &d,
+        &[start.clone(), says("I'll tag it (#2) once that lands.")],
+        "Waiting."
+    )
+    .is_empty());
+    // a closed item, or an id no item has, holds nothing
+    assert!(refused(
+        &stop(&d, &[start.clone(), says(other)], "Waiting; #9 holds it."),
+        "NOT OWED"
+    ));
+    run(&d, &["owed-done", "2", "tagged"]);
+    assert!(refused(
+        &stop(&d, &[start.clone(), says(other)], "Waiting; #2 holds it."),
+        "NOT OWED"
+    ));
+    // one item answers one promise: the second, unrelated, is still held and alone listed
+    let got = stop(&d, &[start, says(said), says(other)], "Waiting.");
+    assert!(refused(&got, "puts 1 one-off(s) off and the owed list holds 0 written this turn:\n  I'll tag the release"));
+}
