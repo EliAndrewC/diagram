@@ -59,6 +59,9 @@
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
 - [x] T22 shared::tree's walk reads quotes flat across a double-quoted substitution: MSG="$(printf '%s\n' "... D=/s/y; touch \$D/f ..." ...)" walks the inner double-quoted words as code (rust/guard/shared/src/tree/quoted.rs pairs_within, shape::shell_quoted_spans) - 470 T06's replay of 2026-12-01's 260 builders: 1 of its 3 remaining builder-confine refusals (agent a692cab9, a hand-in's message refused as writes of /x and /s/y/f), and spurious writes <tree>/\ and <tree>/, in 3 passing hand-ins; the coordinator guard reads the same walk. Fix: a $( inside double quotes opens its own quoting until its ) (467 guard-hook-correctness's domain) Withdrawn 2026-12-02: overtaken by 467 T12 (962693b60b, on staging): its nested-quote case no longer reproduces on a tree holding T12 (470 T06's closing builder, 2026-12-02)
       research: rendering
+- [x] T23 shared::tree::program names a Python literal written when the program writes anything, though the literal is only read through a loop variable: for path in ["/home/agent/.claude/projects/x.jsonl"]: open(path) beside json.dump(out, open("t.json","w")) is a write of the transcript (rust/guard/shared/src/tree/program/uses.rs) - 470 T06's replay: 1 of its 3 remaining builder-confine refusals (agent a40c2e70, 2026-12-01); the coordinator and make-only read the same reader (467's domain)
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
 - [x] T24 [bugfix] make builder-brief's scratch prefix names the task alone ('Prefix scratch files t01-'), so two features' same-numbered tasks share scratch files: 471 T01 and 473 T01, briefed side by side on 2026-12-02, wrote into the same t01-*.log (473 T01's builder) - the prefix carries the feature (471-t01-), as a repair's brief already does (464-t169-)
       research: rendering
       verify: DONE. covered by 473 T05 (44c8170792, on main f62f974d71): the brief's scratch prefix names the feature
@@ -197,9 +200,18 @@
 - [x] T72 A queue line has no hold for a task the coordinating session runs itself (463 T139's pause and drain and T140's cutover, D7: every pool tree free): once their waits land the scheduler names them to a builder; add waits=session (never READY to builder-next, listed by make queue as the session's), with a test
       research: rendering
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+- [x] T74 The develop tools refresh's Phase lines are filed by the mirror clone's fallback feature, not one owner: l7r-tools tool-build lines sit in 358 (95), 464 (252), 471 (109), 474 (34), 475 (28) and 4 more logs, each marked fallback - dc7abca978's of 2026-12-02T08:35:34Z (slot-wait from 08:35:01) is in 475-layout-followups.jsonl, so a one-feature census reads it absent (470 T46 found it present) and make task-time F=<n> books the shared refresh to whatever feature.json names - scripts/hooks/lib/tool-source.sh tools_refresh's build_slot_phase, rust/guard/shared/src/guards/event_log_hooks/filed.rs
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
 - [x] T75 Join ~/.cache/l7r-build-slots/holds.jsonl (470 T49's start marks) in dev/measurements/2026-12-02/470-t45-holder-peaks/holders.py, or a measure census, so a killed holder's span reads from its mark to the kill (470 T49's builder, 2026-12-02: the writer side is built, the reader is not)
       research: rendering
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
 - [x] T77 make task-time and the fiftieth entry's measure do not yet READ the coordinator's calls-per-wake lines 470 T60 writes (event log Phase lines src coordinator-wake, step = wake kind, turns, calls, t0 and the writer's t (no t1), sid): a per-window line of wakes by kind with median and mean turns and calls per wake belongs in rust/gate/crates/measure/src/measure/task_time.rs beside the soft-cap reader, so the reviewer sees calls per wake fall or not without a hand script
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+- [x] T78 A guard-cases build holds a wide slot and writes a start mark but no Phase line ever closes it (scripts/hooks/lib/build-slot.sh), so make holder-peaks cannot span it: 24 of 1,271 marks 2026-12-02 19:00Z-23:15Z (470 T75's tally); write a Phase line at its end so the census reads its span and a kill
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+- [x] T80 page sessions' scratch files in their session scratchpad, not named /tmp paths: of 547 /tmp names 201 page sessions wrote (2026-11-03..26), 33 were written by more than one session (/tmp/owed.txt by 16, /tmp/pb-checks by 12), 26 of them on the same day - harmless while the runner ran briefs one after another, a clobber once 455 runs page sessions side by side; one line in scripts/container/page-session-rules.md (dev/measurements/2026-12-02/470-t21-page-session-tree/results.md)
       research: rendering
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
