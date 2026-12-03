@@ -174,8 +174,8 @@ full").
 The full spec and every failure mode: `docs/session-clones.md`.
 
 - Every session that modifies this repo works in `/diagram/.clones/<session-name>` (the session's
-  name, kebab-cased; `diagram` and `gm-assistant` are forbidden; an unnamed session asks the GM to
-  `/rename` it). Create it with `git clone /diagram .clones/<name>`; reuse it on resume.
+  name, kebab-cased; `diagram` and `gm-assistant` are forbidden clone names; an unnamed session asks the GM to
+  `/rename` it; in the develop branch layout a session may carry any name, the repository's own included). Create it with `git clone /diagram .clones/<name>`; reuse it on resume.
 - GitHub `main` is main; `/diagram` is a mirror that fast-forwards from it and is never a workspace
   (render-sync is the one thing that runs there). `scripts/sync-with-main.sh sync-in` at the start of
   every piece of work; the prompt hook runs it.

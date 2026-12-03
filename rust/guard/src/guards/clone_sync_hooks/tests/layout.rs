@@ -213,6 +213,20 @@ fn the_coordinators_tree_is_routed_by_the_registry_never_the_sessions_name() {
     );
 }
 
+/// 463 T146 (the GM, 2026-12-03, naming his coordinating session `Diagram`): in the layout a session may carry any name, the
+/// repository's own included - its first prompt says neither of the unnamed-session notices (the old clones layout keeps both,
+/// `an_unnamed_session_is_told_once`).
+#[test]
+fn a_session_named_after_the_repository_is_not_told_to_rename_in_the_layout() {
+    let w = World::new("layout-unnamed");
+    switched(&w);
+    solo(&w);
+    for (sid, title) in [("g", w.titled("diagram")), ("u", String::new())] {
+        let said = w.prompt(sid, &title);
+        assert!(!said.contains("/rename"), "{said}");
+    }
+}
+
 /// `develop` one commit past the coordinator's tree and main (the correctness tier promoted work the tree lacks), the tree left clean
 /// at main's tip.
 fn developed(w: &World, tree: &Path) -> String {
