@@ -2,9 +2,11 @@
 //! work introduced - an unlabeled figure in a `specs/*/research.md` - met only the lane's push-checks, each stalling a batch's first
 //! pass: 358 T05 handed in 3 and 358 T01 11 (observed 2026-12-01, method: the lane's push-checks output on 462 T627's batch). The
 //! lint takes seconds (no lint, no gate: the GM's ruling of 462 T592 stands), so it is asked here, over the WHOLE of each spec file
-//! the work touches (`--touched`, against the base the work was applied onto, `L7R_DELTA_BASE`, 461 T37): `--delta` subtracted a
-//! figure `staging` already held, and 358 T03's tree ran it clean over 11 findings the push-checks, judging from `origin/main`,
-//! refused (observed 2026-12-01, method: its full lint beside the push-check's output). A spec file the work leaves alone is not its.
+//! the work touches minus what main's merge base (`git merge-base HEAD origin/main`, the push-checks' own base) already holds in it
+//! (`--touched`). The base the work was applied onto (`L7R_DELTA_BASE`, 461 T37) only chooses which files count as touched, never
+//! the base whose findings are removed: `--delta` subtracted a figure `staging` already held, and 358 T03's tree ran it clean over 11
+//! findings the push-checks, judging from `origin/main`, refused (observed 2026-12-01, method: its full lint beside the push-check's
+//! output). A spec file the work leaves alone is not its.
 
 use l7r_gate_core::delta_base::VAR as DELTA_BASE;
 
