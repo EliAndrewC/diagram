@@ -94,3 +94,12 @@ fn a_gm_wait_by_id_holds_while_that_row_is_an_open_question() {
     );
     assert_eq!(board_of(&clone).states[0], State::Ready);
 }
+
+#[test]
+fn an_entry_with_no_gm_wait_is_asked_nothing() {
+    let q = parse("T3 fix files=a waits=T1\n").unwrap();
+    assert_eq!(
+        crate::builder_queue::gm::asked(Path::new("/nonexistent"), "451", &q[0]),
+        None
+    );
+}

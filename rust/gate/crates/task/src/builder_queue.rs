@@ -123,11 +123,9 @@ fn ages(p: &Pool, at: &str) -> Vec<Option<u64>> {
     ask.arg("-C")
         .arg(&p.clone)
         .args(["blame", "--line-porcelain", "--", at]);
-    let Ok(out) = l7r_gate_core::spawn::output(&mut ask) else {
-        return Vec::new();
-    };
+    let out = l7r_gate_core::spawn::output(&mut ask).map(|o| o.stdout);
     let (mut ages, mut time, mut ours) = (Vec::new(), None, false);
-    for l in String::from_utf8_lossy(&out.stdout).lines() {
+    for l in String::from_utf8_lossy(&out.unwrap_or_default()).lines() {
         if l.starts_with('\t') {
             ages.push(time.filter(|_| !ours));
         } else if let Some(t) = l.strip_prefix("committer-time ") {
@@ -551,6 +549,42 @@ pub(crate) fn overlapping(p: &Pool, tasks: &[String], feature: &str, staged: boo
     out
 }
 
+/// Why `make queue-add` refuses entry `e`'s waits, if it does: a waited-on task with no box, a GM wait no open question names, or a
+/// lane wait the lane's log names no batch for.
+fn unmet_waits(
+    p: &Pool,
+    dir: &Path,
+    key: &str,
+    at: &str,
+    entry: &queue::Entry,
+    boxed: &dyn Fn(&String) -> bool,
+) -> Option<String> {
+    // a waited-on task is the line's own feature's (470 T37): 472 T23's `waits=T27` named a T27 472 never filed, read as 470's
+    let done = l7r_shared::speckit::tasks::done_text(dir).unwrap_or_default();
+    let archived = |t: &String| {
+        done.lines()
+            .any(|l| format!("{} ", l.trim_start()).starts_with(&format!("- [x] {t} ")))
+    };
+    if let Some(t) = entry.waits.iter().find(|t| !boxed(t) && !archived(t)) {
+        return Some(format!(
+            "waits={t}: {t} has no box in {} or tasks-done.md - a waits= task is its own feature's: file it first (make task-add F={key}), or name the task meant",
+            at.replace(queue::FILE, "tasks.md")
+        ));
+    }
+    // 468 T90: a GM wait holds only while an open GM question names it - refused here, flagged and not held where a plain edit wrote it
+    if entry.gm && queue::gm::asked(&p.clone, key, entry).is_none() {
+        return Some(format!("waits=GM: no open GM question names {} (make gm-review lists them) - ask it first (make gm-question F={key} Q=\"<the question, naming the task>\" SOURCE=\"<what raised it>\") and write WAITS=\"GM:<feature>#<the row it prints>\"; a lane condition is no GM wait: WAITS=\"T<n>\", the task whose landing ends it, or WAITS=session", entry.name()));
+    }
+    // 468 T94: a lane wait holds only while the lane's log forms its batch - refused here, flagged and not held where a plain edit wrote it
+    let lane = l7r_shared::lane_log::lines_of(&l7r_shared::lane_log::write::path(&p.common));
+    let repairs = l7r_shared::lane_log::write::repairs(&p.common);
+    let id = entry
+        .lane
+        .iter()
+        .find(|id| queue::lane::resolve(id, &lane, &repairs).is_none())?;
+    Some(format!("waits=lane:{id}: the lane's log names no such batch or repair (make lane lists them) - name a batch (lane-<n>) or a repair (r<n>) whose batch must land first"))
+}
+
 /// `make queue-add`: one entry appended to the feature's queue.
 fn add(p: &Pool, args: &[String], note: &str) -> Reply {
     let arg = |i: usize| args.get(i).map_or("", String::as_str);
@@ -607,31 +641,8 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
             at.replace(queue::FILE, "tasks.md")
         ));
     }
-    // a waited-on task is the line's own feature's (470 T37): 472 T23's `waits=T27` named a T27 472 never filed, read as 470's
-    let done = l7r_shared::speckit::tasks::done_text(&dir).unwrap_or_default();
-    let archived = |t: &String| {
-        done.lines()
-            .any(|l| format!("{} ", l.trim_start()).starts_with(&format!("- [x] {t} ")))
-    };
-    if let Some(t) = entry.waits.iter().find(|t| !boxed(t) && !archived(t)) {
-        return no(format!(
-            "waits={t}: {t} has no box in {} or tasks-done.md - a waits= task is its own feature's: file it first (make task-add F={key}), or name the task meant",
-            at.replace(queue::FILE, "tasks.md")
-        ));
-    }
-    // 468 T90: a GM wait holds only while an open GM question names it - refused here, flagged and not held where a plain edit wrote it
-    if entry.gm && queue::gm::asked(&p.clone, &key, &entry).is_none() {
-        return no(format!("waits=GM: no open GM question names {} (make gm-review lists them) - ask it first (make gm-question F={key} Q=\"<the question, naming the task>\" SOURCE=\"<what raised it>\") and write WAITS=\"GM:<feature>#<the row it prints>\"; a lane condition is no GM wait: WAITS=\"T<n>\", the task whose landing ends it, or WAITS=session", entry.name()));
-    }
-    // 468 T94: a lane wait holds only while the lane's log forms its batch - refused here, flagged and not held where a plain edit wrote it
-    let lane = l7r_shared::lane_log::lines_of(&l7r_shared::lane_log::write::path(&p.common));
-    let repairs = l7r_shared::lane_log::write::repairs(&p.common);
-    if let Some(id) = entry
-        .lane
-        .iter()
-        .find(|id| queue::lane::resolve(id, &lane, &repairs).is_none())
-    {
-        return no(format!("waits=lane:{id}: the lane's log names no such batch or repair (make lane lists them) - name a batch (lane-<n>) or a repair (r<n>) whose batch must land first"));
+    if let Some(why) = unmet_waits(p, &dir, &key, &at, &entry, &boxed) {
+        return no(why);
     }
     let path = dir.join(queue::FILE);
     let mut text = std::fs::read_to_string(&path).unwrap_or_else(|_| HEADER.to_owned());

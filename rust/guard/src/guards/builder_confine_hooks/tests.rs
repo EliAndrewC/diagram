@@ -370,7 +370,10 @@ fn the_lane_runner_s_headless_builder_is_confined() {
     ];
     put(
         &w.base.join("s.jsonl"),
-        &rows.iter().map(|r| format!("{r}\n")).collect::<String>(),
+        &rows
+            .iter()
+            .map(|r| r.to_string() + "\n")
+            .collect::<String>(),
     );
     let ask = || {
         crate::shared::log::quiet();

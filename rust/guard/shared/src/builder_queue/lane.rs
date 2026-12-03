@@ -8,6 +8,7 @@
 // GUARD_EDIT_OK: feature 468 T94 - a lane-condition wait the tool checks
 
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 use std::path::Path;
 
 use serde_json::Value;
@@ -76,8 +77,7 @@ pub fn all(common: &Path, lane: &[Value], entries: &[Entry]) -> BTreeMap<String,
 pub fn waits(e: &Entry, f: &Facts) -> Vec<String> {
     let on = |id: &String| match f.lane.get(id) {
         None => Some(format!("the lane ({id})")),
-        Some(None) => None,
-        Some(Some((_, BatchState::Landed))) => None,
+        Some(None | Some((_, BatchState::Landed))) => None,
         Some(Some((b, s))) if b == id => Some(format!("the lane (batch {b} {s})")),
         Some(Some((b, s))) => Some(format!("the lane (repair {id}'s batch {b} {s})")),
     };
@@ -88,7 +88,8 @@ pub fn waits(e: &Entry, f: &Facts) -> Vec<String> {
 #[must_use]
 pub fn flag(e: &Entry, f: &Facts, pad: &str) -> String {
     let unknown = e.lane.iter().filter(|id| f.lane.get(*id) == Some(&None));
-    unknown
-        .map(|id| format!("{pad}FLAG: {} waits=lane:{id} but the lane's log names no such batch or repair, so it is READY. Name a batch (lane-<n>) or a repair (r<n>) of make lane, or drop the word\n", e.name()))
-        .collect()
+    unknown.fold(String::new(), |mut out, id| {
+        let _ = writeln!(out, "{pad}FLAG: {} waits=lane:{id} but the lane's log names no such batch or repair, so it is READY. Name a batch (lane-<n>) or a repair (r<n>) of make lane, or drop the word", e.name());
+        out
+    })
 }

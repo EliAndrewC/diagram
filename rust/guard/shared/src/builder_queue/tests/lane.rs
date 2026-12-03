@@ -105,3 +105,12 @@ fn a_lane_wait_on_a_repair_holds_until_its_batch_lands() {
     );
     assert_eq!(board_of(&clone).states[0], State::Ready);
 }
+
+#[test]
+fn a_lane_wait_the_facts_never_read_is_named_by_its_id() {
+    let q = parse("T3 fix files=a waits=lane:lane-9\n").unwrap();
+    assert_eq!(
+        crate::builder_queue::lane::waits(&q[0], &Facts::default()),
+        ["the lane (lane-9)"]
+    );
+}

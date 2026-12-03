@@ -846,8 +846,8 @@ fn a_lane_wait_on_no_batch_is_refused_and_one_on_an_open_batch_waits_and_says_ho
     let args = ["T01", "9001", "fix", "", "", "", "", "lane:r7", ""];
     let said = ask("queue-add", &args, &root);
     let why = "queue-add: refused - waits=lane:r7: the lane's log names no such batch or repair";
-    let got = (said.code, said.stderr.starts_with(why));
-    assert_eq!(got, (2, true), "{}", said.stderr);
+    let first = (said.code, said.stderr.starts_with(why));
+    assert_eq!(first, (2, true), "{}", said.stderr);
     let common = root.join(".git");
     put(
         &common,
