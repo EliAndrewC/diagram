@@ -535,6 +535,8 @@ fn a_carry_is_the_task_s_that_held_the_tree_when_it_began() {
         bg: false,
         open: false,
         split: Split::default(),
+        failed: false,
+        tree: String::new(),
     };
     let runs = Runs {
         runs: vec![run("cy"), run("c2")],
@@ -600,6 +602,8 @@ fn a_carry_is_the_task_whose_done_row_it_names() {
         bg: false,
         open: false,
         split: Split::default(),
+        failed: false,
+        tree: String::new(),
     };
     let runs = Runs {
         runs: ["from", "sha", "ref", "late", "none", "short"]

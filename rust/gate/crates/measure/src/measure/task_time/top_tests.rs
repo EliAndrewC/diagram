@@ -22,6 +22,7 @@ fn batch(tasks: &[&str], t0: &str, t1: &str) -> Batch {
             gate: 60.0,
             open: false,
             gates: Vec::new(),
+            tree: String::new(),
         }],
         carried: Vec::new(),
     }

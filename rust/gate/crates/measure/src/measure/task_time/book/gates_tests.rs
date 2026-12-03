@@ -25,6 +25,7 @@ fn batch(tasks: &[&str], (t0, t1): (&str, &str), gate: (&str, &str)) -> Batch {
             gate: ts(&at(gate.1)).unwrap() - ts(&at(gate.0)).unwrap(),
             open: false,
             gates: vec![(ts(&at(gate.0)).unwrap(), ts(&at(gate.1)).unwrap())],
+            tree: "c".to_owned(),
         }],
         carried: Vec::new(),
     }
@@ -70,30 +71,96 @@ fn cell(l: &Ledger, task: &str, cat: &str) -> (f64, f64) {
         .fold((0.0, 0.0), |(m, b), (_, c)| (m + c.min, b + c.block))
 }
 
-fn none() -> serde_json::Value {
-    json!({})
-}
-
-/// A session that carries T5 from 01:00 to 01:30 while the T1 batch's gate runs from 00:50 to 02:00: the carry is held behind the
-/// gate (or refused by it: nothing merges into a tree while its gate runs), so it is the batch's, minutes and blocking - never T5's.
+/// A session that carries T5 from 01:00 to 01:30 while the T1 batch's gate runs in the clone `c` from 00:50 to 02:00: a carry the
+/// gate refused (nothing merges into a tree while its gate runs; the refusal writes no carry line, so its tree is unknown) or one whose
+/// own line names the gate's tree is the batch's, minutes and blocking - never T5's.
 #[test]
 fn a_carry_held_behind_a_running_gate_is_the_batch_s() {
     let carry = json!({"make": "carry", "task": "T5"});
-    let stream = vec![
-        line(&json!({"t": at("00:00"), "sid": "s", "ev": "UserPromptSubmit", "task": "T5"})),
-        pre("01:00", "Bash", "cy", "", &carry),
-        post("01:30", "Bash", "cy", "", &carry),
-        line(&json!({"t": at("01:40"), "sid": "s", "ev": "Stop", "task": "T5"})),
-    ];
+    let stream = |end: &str| {
+        let mut out = post("01:30", "Bash", "cy", "", &carry);
+        out.insert("ev".to_owned(), json!(end));
+        vec![
+            line(&json!({"t": at("00:00"), "sid": "s", "ev": "UserPromptSubmit", "task": "T5"})),
+            pre("01:00", "Bash", "cy", "", &carry),
+            out,
+            line(&json!({"t": at("01:40"), "sid": "s", "ev": "Stop", "task": "T5"})),
+        ]
+    };
+    let refused = stream("PostToolUseFailure");
     let carried = HashMap::from([("cy".to_owned(), "451 T5".to_owned())]);
     let batches = [batch(&["T1"], ("00:45", "02:10"), ("00:50", "02:00"))];
-    let l = booked(&stream, &[], &batches, &carried, &[]);
+    let l = booked(&refused, &[], &batches, &carried, &[]);
     assert_eq!(cell(&l, &format!("{TIER}T1"), CARRY), (30.0, 30.0));
     assert_eq!(cell(&l, "T5", CARRY), (0.0, 0.0));
+    // a carry that ran, its line naming the gate's own tree
+    let ran = stream("PostToolUse");
+    let l = booked(&ran, &[carried_into("/x/c")], &batches, &carried, &[]);
+    assert_eq!(cell(&l, &format!("{TIER}T1"), CARRY), (30.0, 30.0));
     // a carry with no gate in flight stays the task's it carried
     let free = [batch(&["T1"], ("02:45", "04:10"), ("02:50", "04:00"))];
-    let l = booked(&stream, &[], &free, &carried, &[]);
+    let l = booked(&refused, &[], &free, &carried, &[]);
     assert_eq!(cell(&l, "T5", CARRY), (30.0, 30.0));
+}
+
+/// The carry's own line, written at its end (01:29): it carried into the tree `clone`.
+fn carried_into(clone: &str) -> Event {
+    line(
+        &json!({"t": at("01:29"), "ev": "Phase", "src": "overlap", "step": "carry", "t0": at("01:10"), "t1": at("01:29"),
+        "make": "carry", "sid": "s", "clone": clone, "code": 0}),
+    )
+}
+
+/// 471 T17: a carry that ran (no failure) beside a gate in another tree - a lane run's, which holds the lane's tree `c-land`, not
+/// the clone `c` the session carries into - was held by nothing and stays the task's it carried; so does one with no line of its
+/// own (its tree unknown) that did not fail, and one that failed with its line naming another tree (a carry stopped on a conflict).
+#[test]
+fn a_carry_no_gate_held_stays_the_task_s() {
+    let carry = json!({"make": "carry", "task": "T5"});
+    let stream = |end: &str| {
+        let mut out = post("01:30", "Bash", "cy", "", &carry);
+        out.insert("ev".to_owned(), json!(end));
+        vec![
+            line(&json!({"t": at("00:00"), "sid": "s", "ev": "UserPromptSubmit", "task": "T5"})),
+            pre("01:00", "Bash", "cy", "", &carry),
+            out,
+            line(&json!({"t": at("01:40"), "sid": "s", "ev": "Stop", "task": "T5"})),
+        ]
+    };
+    let carried = HashMap::from([("cy".to_owned(), "451 T5".to_owned())]);
+    let lanes = [LaneRun {
+        tree: "c-land".to_owned(),
+        batch: "lane-1".to_owned(),
+        n: 1,
+        t0: ts(&at("00:50")).unwrap(),
+        t1: ts(&at("02:00")).unwrap(),
+    }];
+    let t7 = batch(&["T7"], ("00:55", "02:00"), ("05:00", "05:01"));
+    let lane_key = format!("{TIER}T7");
+    for (end, aside) in [
+        ("PostToolUse", vec![carried_into("/x/c")]),
+        ("PostToolUse", Vec::new()),
+        ("PostToolUseFailure", vec![carried_into("/x/c")]),
+    ] {
+        let l = booked(
+            &stream(end),
+            &aside,
+            std::slice::from_ref(&t7),
+            &carried,
+            &lanes,
+        );
+        assert_eq!(cell(&l, "T5", CARRY), (30.0, 30.0), "{end} {aside:?}");
+        assert_eq!(cell(&l, &lane_key, CARRY), (0.0, 0.0), "{end} {aside:?}");
+    }
+    // the lane's own tree named: held
+    let l = booked(
+        &stream("PostToolUse"),
+        &[carried_into("/x/c-land")],
+        &[t7],
+        &carried,
+        &lanes,
+    );
+    assert_eq!(cell(&l, &lane_key, CARRY), (30.0, 30.0));
 }
 
 /// A test run of T1's from 01:00 to 02:00 waits for a build slot from 01:10 to 01:40 while the T7 batch's gate - here a lane run,
@@ -178,16 +245,18 @@ fn an_attempt_keeps_its_gate_spans() {
         v.as_object().unwrap().clone()
     };
     let aside = vec![
-        phase("gate", "00:50", "01:20", &none()),
+        phase("gate", "00:50", "01:20", &json!({"clone": "/x/c"})),
         phase(
             "end",
             "00:45",
             "01:30",
-            &json!({"tasks": ["T1"], "landed": true}),
+            &json!({"tasks": ["T1"], "landed": true, "clone": "/x/c"}),
         ),
     ];
     let runs = columns::Runs::default();
     let got = super::super::tiers::batches((&[], &aside), &runs, &HashMap::new(), &[]).unwrap();
     let span = |a: &str, b: &str| (ts(&at(a)).unwrap(), ts(&at(b)).unwrap());
     assert_eq!(got[0].attempts[0].gates, vec![span("00:50", "01:20")]);
+    // the tree its gate held: its clone's directory name (471 T17)
+    assert_eq!(got[0].attempts[0].tree, "c");
 }

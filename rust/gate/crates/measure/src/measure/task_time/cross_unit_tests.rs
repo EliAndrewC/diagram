@@ -222,6 +222,8 @@ fn run(id: &str, by: &str, make: &str) -> Run {
         bg: false,
         open: false,
         split: Split::default(),
+        failed: false,
+        tree: String::new(),
     }
 }
 

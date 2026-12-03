@@ -235,6 +235,7 @@ pub fn batches(
             gate: gate_in(&feature, t0, t1),
             open: false,
             gates: spans_in(&feature, t0, t1),
+            tree: dir_name(&or_s(e, "clone")),
         };
         found.push((feature, tasks, attempt));
     }
@@ -272,6 +273,7 @@ pub fn batches(
             gate: gate_in(&feature, r.t0, r.t1),
             open: true,
             gates: held,
+            tree: String::new(),
         };
         found.push((feature, tasks, attempt));
     }

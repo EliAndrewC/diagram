@@ -454,3 +454,63 @@ fn a_phase_s_category_by_its_tool_and_step() {
     let empty = Split::default();
     assert!(empty.spans("compile").is_empty());
 }
+
+/// 471 T17: a run keeps whether it failed - a foreground run's `PostToolUseFailure`, a background run's `BgEnd` with a non-zero
+/// `exit` - and a `make carry` the tree its own `overlap` line names it carried into (that line's `clone`, its directory name).
+#[test]
+fn a_run_keeps_its_failure_and_a_carry_its_tree() {
+    let bash = |t: &str, e: &str, id: &str, more: Value| {
+        let mut v = json!({"t": at(t), "sid": "s", "ev": e, "tool": "Bash", "id": id, "make": "carry", "makes": ["carry"]});
+        for (k, x) in more.as_object().unwrap() {
+            v[k] = x.clone();
+        }
+        ev(&v)
+    };
+    let stream = [
+        bash("08:00:00", "PreToolUse", "fail", json!({})),
+        bash("08:00:10", "PostToolUseFailure", "fail", json!({})),
+        bash("08:01:00", "PreToolUse", "ok", json!({})),
+        bash("08:01:10", "PostToolUse", "ok", json!({})),
+        bash("08:02:00", "PreToolUse", "bg1", json!({})),
+        bash("08:02:01", "PostToolUse", "bg1", json!({"bg": "b1"})),
+        bash("08:03:00", "PreToolUse", "bg0", json!({})),
+        bash("08:03:01", "PostToolUse", "bg0", json!({"bg": "b0"})),
+    ];
+    let aside = [
+        ev(&json!({"t": at("08:02:30"), "ev": "BgEnd", "id": "bg1", "bg": "b1", "exit": 1})),
+        ev(&json!({"t": at("08:03:30"), "ev": "BgEnd", "id": "bg0", "bg": "b0", "exit": 0})),
+        // the carry's own line, inside its run: its tree
+        ev(
+            &json!({"t": at("08:01:09"), "ev": "Phase", "src": "overlap", "step": "carry", "sid": "s", "make": "carry",
+            "t0": at("08:01:02"), "t1": at("08:01:09"), "clone": "/x/.clones/c", "code": 0}),
+        ),
+        // another session's carry line in the same span names no tree of this one's
+        ev(
+            &json!({"t": at("08:00:09"), "ev": "Phase", "src": "overlap", "step": "carry", "sid": "other", "make": "carry",
+            "t0": at("08:00:02"), "t1": at("08:00:09"), "clone": "/x/.clones/d", "code": 0}),
+        ),
+    ];
+    let (none, no_stops) = (HashMap::new(), HashMap::new());
+    let w = Window {
+        stopped: &no_stops,
+        queued: &HashMap::new(),
+        end: ts(&at("09:00:00")).unwrap(),
+        enqueued: &none,
+        goal: "done",
+    };
+    let r = runs(&stream, &aside, &[], &w).unwrap();
+    let got: Vec<(&str, bool, &str)> = r
+        .runs
+        .iter()
+        .map(|x| (x.id.as_str(), x.failed, x.tree.as_str()))
+        .collect();
+    assert_eq!(
+        got,
+        [
+            ("fail", true, ""),
+            ("ok", false, "c"),
+            ("bg1", true, ""),
+            ("bg0", false, "")
+        ]
+    );
+}

@@ -24,6 +24,8 @@ fn run(id: &str, bg: &str, by: &str, bucket: &'static str, (t0, t1): (f64, f64))
         bg: !bg.is_empty(),
         open: false,
         split: Split::default(),
+        failed: false,
+        tree: String::new(),
     }
 }
 

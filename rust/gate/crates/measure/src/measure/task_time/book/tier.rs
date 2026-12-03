@@ -52,6 +52,9 @@ pub struct Attempt {
     /// Its gate in flight: each `gate` step's span, or, an attempt in flight with no gate line yet, its own span (471 T02,
     /// [`super::gates`]).
     pub gates: Vec<(f64, f64)>,
+    /// The tree its gate held, its directory's name (471 T17): the `clone` of its landing's lines; empty for an attempt with no line
+    /// yet (in flight, or killed).
+    pub tree: String,
 }
 
 /// A batch: the tasks one `make land` named, and each attempt at landing them.

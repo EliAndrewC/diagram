@@ -5,8 +5,12 @@
 //!
 //! - A CARRY behind a running gate: a main session's `make carry` whose run overlaps a gate in flight - held behind it or refused by
 //!   it, since nothing may merge into a tree while its gate runs (`l7r_gate_tree::lock`, feature 385 T30) - is that batch's, its
-//!   minutes and what it blocks. The run says neither "held" nor "refused" (a run keeps no exit code), so any overlap is read as one:
-//!   a GUESS. The task's own table still ends at its carry (`Batch::from`).
+//!   minutes and what it blocks. A gate holds ITS OWN TREE only (471 T17): a landing's, its lines' `clone`; a lane run's, the lane's
+//!   tree (`<clone>-land`), never the clone a session carries into. So a carry is the batch's where its own line names the gate's
+//!   tree ([`Run::tree`]), or, where it wrote none (refused before it carried), where it FAILED ([`Run::failed`]) - read as refused by
+//!   the first gate it overlaps, a GUESS. A carry that ran in another tree, or wrote no line and did not fail, nothing held: it stays
+//!   the task's it carried. Before T17 any overlap was read as held - a run kept no exit code, a gate no tree - so a clone carry
+//!   beside a lane gate was booked to that batch. The task's own table still ends at its carry (`Batch::from`).
 //! - A BUILD SLOT the gate holds: another run's `slot-wait` seconds spent while a gate is in flight are that batch's, minutes and,
 //!   where the run blocked a task, blocking. Which holder the wait queued behind is logged nowhere, so a gate in flight is read as
 //!   holding a slot (every gate compiles): a GUESS. A batch's own landing run's waits are its own already.
@@ -18,7 +22,7 @@
 //! tier's, under a key of its own, `second tier: <task> (carried, no landing yet)` - "a task's own table ends at its carry into the
 //! clone" (T298's line) whether or not its landing is read. Before this it stayed in its own table until a landing named it.
 
-use super::super::super::where_time::columns::{overlap, SLOT_WAIT};
+use super::super::super::where_time::columns::{overlap, Run, SLOT_WAIT};
 use super::super::held;
 use super::tier::TIER;
 use super::{lane, Ix, Key};
@@ -27,23 +31,33 @@ use super::{lane, Ix, Key};
 pub const PENDING: &str = " (carried, no landing yet)";
 
 impl Ix<'_> {
-    /// Each gate in flight (the module's doc): its span and its batch's key.
-    pub(super) fn gates(&self) -> Vec<(f64, f64, Key)> {
-        let mut out: Vec<(f64, f64, Key)> = Vec::new();
+    /// Each gate in flight (the module's doc): its span, its batch's key and the tree it holds (empty where no line named it).
+    pub(super) fn gates(&self) -> Vec<(f64, f64, Key, &str)> {
+        let mut out: Vec<(f64, f64, Key, &str)> = Vec::new();
         for b in self.w.batches {
             let k = b.key();
             for a in &b.attempts {
-                out.extend(a.gates.iter().map(|g| (g.0, g.1, k.clone())));
+                out.extend(
+                    a.gates
+                        .iter()
+                        .map(|g| (g.0, g.1, k.clone(), a.tree.as_str())),
+                );
             }
         }
         for r in self.w.lanes {
-            out.push((r.t0, r.t1, lane::key_of(r, self.w.lanes, self.w.batches)));
+            out.push((
+                r.t0,
+                r.t1,
+                lane::key_of(r, self.w.lanes, self.w.batches),
+                r.tree.as_str(),
+            ));
         }
         out.sort_by(|a, b| a.0.total_cmp(&b.0));
         out
     }
 
-    /// The batch a main session's `make carry`, the run `i` running `makes`, was held behind: the first gate in flight it overlaps.
+    /// The batch a main session's `make carry`, the run `i` running `makes`, was held behind (the module's doc): the first gate in
+    /// flight it overlaps that holds its tree, or, a carry with no tree of its own that failed, the first it overlaps.
     pub(super) fn held_carry(&self, i: usize, makes: &[String]) -> Option<Key> {
         let r = &self.w.runs.runs[i];
         if !r.by.is_empty() || !makes.iter().any(|m| m == "carry") {
@@ -51,7 +65,7 @@ impl Ix<'_> {
         }
         self.gates()
             .into_iter()
-            .find(|(a, b, _)| *a <= r.t1 && r.t0 < *b)
+            .find(|(a, b, _, tree)| *a <= r.t1 && r.t0 < *b && held_by(r, tree))
             .map(|g| g.2)
     }
 
@@ -64,14 +78,15 @@ impl Ix<'_> {
         }
         let gates = self.gates();
         let mut cuts = vec![x, y];
-        for (a, b, _) in &gates {
+        for (a, b, ..) in &gates {
             cuts.extend([*a, *b].into_iter().filter(|t| x < *t && *t < y));
         }
         cuts.sort_by(f64::total_cmp);
         cuts.dedup();
         let mut out: Vec<(Key, f64)> = Vec::new();
         for w in cuts.windows(2) {
-            let Some((_, _, k)) = gates.iter().find(|(a, b, _)| *a <= w[0] && w[1] <= *b) else {
+            let Some((_, _, k, _)) = gates.iter().find(|(a, b, ..)| *a <= w[0] && w[1] <= *b)
+            else {
                 continue;
             };
             let secs = overlap(spans, w[0], w[1]);
@@ -102,5 +117,14 @@ impl Ix<'_> {
     pub(super) fn pending(&self, key: &Key, number: &str, t: f64) -> Option<Key> {
         let at = self.carried_at(number, &key.1)?;
         (at <= t && key.1 != "-").then(|| (key.0.clone(), format!("{TIER}{}{PENDING}", key.1)))
+    }
+}
+
+/// Whether a gate holding `tree` held the carry `r` (the module's doc): its own line names that tree, or it named none and failed.
+fn held_by(r: &Run, tree: &str) -> bool {
+    if r.tree.is_empty() {
+        r.failed
+    } else {
+        r.tree == tree
     }
 }

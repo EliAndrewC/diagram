@@ -355,6 +355,11 @@ pub struct Run {
     pub open: bool,
     /// The phases it holds, by category ([`Split`]).
     pub split: Split,
+    /// Whether it failed (471 T17): a foreground run's end a `PostToolUseFailure`, a background run's `BgEnd` a non-zero `exit`.
+    pub failed: bool,
+    /// The tree a `make carry` carried into, its directory's name, read from its own `overlap` line's `clone` ([`carry_trees`]);
+    /// empty for any other run, and for a carry that wrote none (refused before it carried).
+    pub tree: String,
 }
 
 impl Run {
@@ -582,18 +587,23 @@ pub fn runs(
     starts: &[(f64, String)],
     w: &Window,
 ) -> Result<Runs, Raised> {
-    let mut ends: HashMap<String, (f64, String)> = HashMap::new();
+    // id -> its end, its background task id, and whether it failed
+    let mut ends: HashMap<String, (f64, String, bool)> = HashMap::new();
     for e in stream {
-        if (is(e, "ev", "PostToolUse") || is(e, "ev", "PostToolUseFailure"))
-            && is(e, "tool", "Bash")
-        {
+        let failed = is(e, "ev", "PostToolUseFailure");
+        if (is(e, "ev", "PostToolUse") || failed) && is(e, "tool", "Bash") {
             ends.entry(or_s(e, "id"))
-                .or_insert((t_of(e)?, or_s(e, "bg")));
+                .or_insert((t_of(e)?, or_s(e, "bg"), failed));
         }
     }
     let mut bg_ends: HashMap<String, f64> = HashMap::new();
+    // a background run's exit, where its notice named one
+    let mut bg_failed: HashMap<String, bool> = HashMap::new();
     for e in aside.iter().filter(|e| is(e, "ev", "BgEnd")) {
         bg_ends.entry(or_s(e, "id")).or_insert(t_of(e)?);
+        if let Some(code) = get(e, "exit").as_i64() {
+            bg_failed.entry(or_s(e, "id")).or_insert(code != 0);
+        }
     }
     // background task id -> when a `TaskStop` call stopped it
     let mut stops: HashMap<&str, f64> = HashMap::new();
@@ -628,7 +638,7 @@ pub fn runs(
         if t0 > w.end {
             continue;
         }
-        let Some((post, bg_id)) = ends.get(&id) else {
+        let Some((post, bg_id, post_failed)) = ends.get(&id) else {
             out.refused += 1;
             continue;
         };
@@ -645,6 +655,11 @@ pub fn runs(
             Some(*post)
         };
         let task = or_s(e, "task");
+        let failed = if bg {
+            bg_failed.get(&id).copied().unwrap_or(false)
+        } else {
+            *post_failed
+        };
         out.runs.push(Run {
             t0,
             t1: found.unwrap_or(w.end).min(w.end).max(t0),
@@ -661,11 +676,47 @@ pub fn runs(
             bg,
             open: found.is_none(),
             split: Split::default(),
+            failed,
+            tree: String::new(),
             id,
         });
     }
     tie(&mut out, aside, starts, w.end)?;
+    carry_trees(&mut out, aside)?;
     Ok(out)
+}
+
+/// Each `make carry` run's tree (471 T17): the `clone` of the `overlap` `carry` line its session wrote inside its span, by its
+/// directory's name. `make task-time` reads a carry beside a gate in flight as held behind it only where this tree is the gate's
+/// (`task_time::book::gates`): a lane run's gate holds the lane's tree, never the clone a session carries into.
+///
+/// # Errors
+///
+/// A carry line's `t0` or `t1` the reader cannot read.
+fn carry_trees(out: &mut Runs, aside: &[Event]) -> Result<(), Raised> {
+    for p in aside
+        .iter()
+        .filter(|p| is(p, "ev", "Phase") && is(p, "src", "overlap") && is(p, "step", "carry"))
+    {
+        let (a, b) = (ts(&or_s(p, "t0"))?, ts(&or_s(p, "t1"))?);
+        let sid = or_s(p, "sid");
+        if let Some(r) = out.runs.iter_mut().find(|r| {
+            r.sid == sid
+                && r.tree.is_empty()
+                && r.makes.iter().any(|m| m == "carry")
+                && r.t0 <= a
+                && b <= r.t1
+        }) {
+            let clone = or_s(p, "clone");
+            r.tree = clone
+                .trim_end_matches('/')
+                .rsplit('/')
+                .next()
+                .unwrap_or("")
+                .to_owned();
+        }
+    }
+    Ok(())
 }
 
 /// When background run `bg_id` of session `sid`, its launch returned at `launched`, is known gone: the first of its session's stop
