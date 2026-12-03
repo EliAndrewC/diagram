@@ -26,6 +26,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T136 [bugfix] the lane forms a batch from develop while develop lacks main's last landing that staging has already taken (take-main), so the batch cannot merge and is filed as an integrate repair that the correctness tier then settles by itself: 3 times on 2026-12-03 (lane-138 r189 13:14Z, lane-140 r192 14:03Z, lane-141 r193 14:08Z; each main's own tick of 468 tasks.md/plan.md against develop's newer edits), each a dead batch and a lane-wait wake to the session. Wait for develop to hold staging's taken main before forming (or skip forming while a take-main is in the tier), and file no repair - nor wake the session - for a conflict a take-main in flight settles
       research: rendering
+- [ ] T137 [bugfix] the stall watchdog (rust/guard/src/guards/stall_watchdog_hooks/pass.rs) flags make lane-wait as running 'past any recorded gate run' and re-fires every ~25 min (44m, 1h09m on 2026-12-03, pid 2653527), but since 468 T129 lane-wait is a deliberate long waiter that returns only on an owed action - each firing is a forced coordinator turn answered by one line. Exempt lane-wait (and other known waiters) from the gate-run comparison, or judge it by the lane's own progress (lane.jsonl's last event age)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
