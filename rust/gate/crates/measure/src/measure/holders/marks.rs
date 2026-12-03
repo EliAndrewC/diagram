@@ -60,7 +60,7 @@ pub(super) fn join(
     rows: &[Row],
     (lo, hi): (f64, f64),
 ) -> Joined {
-    let mut closes: HashMap<(String, Vec<String>), Vec<Close>> = HashMap::new();
+    let mut by_key: HashMap<(String, Vec<String>), Vec<Close>> = HashMap::new();
     let mut by_step: HashMap<&str, Vec<Close>> = HashMap::new();
     for r in logs
         .iter()
@@ -79,7 +79,7 @@ pub(super) fn join(
             .entry(WORK.iter().find(|s| **s == k.0).copied().unwrap_or(""))
             .or_default()
             .push(close.clone());
-        closes.entry(k).or_default().push(close);
+        by_key.entry(k).or_default().push(close);
     }
     let longest = |step: &str| {
         spans
@@ -108,7 +108,7 @@ pub(super) fn join(
                 .get(k.0.as_str())
                 .is_some_and(|v| v.iter().any(shut))
         } else {
-            closes.get(&k).is_some_and(|v| v.iter().any(shut))
+            by_key.get(&k).is_some_and(|v| v.iter().any(shut))
         };
         if is_closed {
             closed += 1;

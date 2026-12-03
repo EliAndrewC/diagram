@@ -85,6 +85,12 @@ struct Wait {
     code: Option<i64>,
 }
 
+/// The slot waits by tree (`clone`) and `make`.
+type Waits = HashMap<(String, String), Vec<Wait>>;
+
+/// The work steps by tree and `make`: each one's start, end and index.
+type ByTree = HashMap<(String, String), Vec<(f64, f64, usize)>>;
+
 fn text<'a>(v: &'a Value, key: &str) -> &'a str {
     v[key].as_str().unwrap_or_default()
 }
@@ -129,12 +135,9 @@ fn kind(r: &Value) -> String {
 
 /// The work steps and the waits (by tree and make) of the logs' `Phase` lines ending inside the window, a line copied into two logs
 /// read once, a scratch run's left out.
-fn phases(
-    logs: &[String],
-    (lo, hi): (f64, f64),
-) -> (Vec<Value>, HashMap<(String, String), Vec<Wait>>) {
+fn phases(logs: &[String], (lo, hi): (f64, f64)) -> (Vec<Value>, Waits) {
     let mut seen = std::collections::HashSet::new();
-    let (mut work, mut waits) = (Vec::new(), HashMap::<_, Vec<Wait>>::new());
+    let (mut work, mut waits) = (Vec::new(), Waits::new());
     for line in logs
         .iter()
         .flat_map(|t| t.lines())
@@ -178,9 +181,9 @@ fn phases(
 }
 
 /// Each work step's span: its start past the waits it owns, its slot by its step and its small-lane wait's code.
-fn spans(work: &[Value], mut waits: HashMap<(String, String), Vec<Wait>>) -> Vec<Span> {
+fn spans(work: &[Value], mut waits: Waits) -> Vec<Span> {
     let at = |r: &Value| (epoch_iso(text(r, "t0")), epoch_iso(text(r, "t1")));
-    let mut by_tree: HashMap<(String, String), Vec<(f64, f64, usize)>> = HashMap::new();
+    let mut by_tree: ByTree = HashMap::new();
     for (idx, r) in work.iter().enumerate() {
         let (a, b) = at(r);
         by_tree
@@ -290,6 +293,11 @@ fn files(dir: &Path, keep: impl Fn(&str) -> bool) -> Vec<PathBuf> {
     out
 }
 
+/// A file name ending `.jsonl`, as written.
+fn is_jsonl(name: &str) -> bool {
+    Path::new(name).extension().is_some_and(|e| e == "jsonl")
+}
+
 /// An epoch second as `YYYY-MM-DDTHH:MM:SSZ`.
 #[expect(
     clippy::cast_possible_truncation,
@@ -354,10 +362,10 @@ pub fn cli(args: &[String], now: f64) -> Reply {
         p.all("--samples").into_iter().map(PathBuf::from).collect()
     } else {
         files(&events.join("samples"), |n| {
-            n.starts_with("mem-samples") && n.ends_with(".jsonl")
+            n.starts_with("mem-samples") && is_jsonl(n)
         })
     };
-    let logs = files(&events, |n| n.ends_with(".jsonl"));
+    let logs = files(&events, is_jsonl);
     if logs.is_empty() || samples.is_empty() {
         return usage(&format!(
             "no event logs or no samples under {} (give --common, or --events and --samples)",
@@ -384,14 +392,13 @@ pub fn cli(args: &[String], now: f64) -> Reply {
         spans.sort_by(|x, y| x.a.total_cmp(&y.a));
         joined.line
     });
-    let out = match p.pair("--at") {
-        Some((a, b)) => report::at(&spans, &rows, (epoch_iso(a), epoch_iso(b))),
-        None => {
-            let out = report::report(&spans, &rows, (&stamp(from), &stamp(to)));
-            match (holds, out.split_once('\n')) {
-                (Some(line), Some((window, rest))) => format!("{window}\n{line}{rest}"),
-                _ => out,
-            }
+    let out = if let Some((a, b)) = p.pair("--at") {
+        report::at(&spans, &rows, (epoch_iso(a), epoch_iso(b)))
+    } else {
+        let out = report::report(&spans, &rows, (&stamp(from), &stamp(to)));
+        match (holds, out.split_once('\n')) {
+            (Some(line), Some((window, rest))) => format!("{window}\n{line}{rest}"),
+            _ => out,
         }
     };
     reply(out, String::new(), 0)

@@ -50,6 +50,11 @@ fn used(t: f64) -> f64 {
     }
 }
 
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "a fixed positive epoch second"
+)]
 fn samples() -> String {
     let mut out = String::new();
     for i in 0..=258_u32 {
@@ -170,13 +175,13 @@ fn the_regression_reads_a_floor_and_each_group_by_its_live_spans() {
     let out = got.stdout;
     let reg = out.split("\nREGRESSION over 259 samples (residual sd 0.49 GiB): GiB a live span adds, on the mean\n").nth(1).unwrap();
     // the floor the 2.00 most samples read; A's 4.00 and its one 9.50 over 27 samples, C's beside it taken out
-    opens(&reg, "  floor              2.00   (live on the mean 1.00, at most 1)\n  coverage build workspace   2.26   (live on the mean 0.11, at most 1)\n");
+    opens(reg, "  floor              2.00   (live on the mean 1.00, at most 1)\n  coverage build workspace   2.26   (live on the mean 0.11, at most 1)\n");
     has(
-        &reg,
+        reg,
         "\n  test build         1.00   (live on the mean 0.02, at most 1)\n",
     );
     has(
-        &reg,
+        reg,
         "\n  pre-warm           0.00   (live on the mean 0.00, at most 0)\n",
     );
     // no sample in the window: said, no solve
@@ -348,4 +353,33 @@ fn a_guard_cases_line_closes_its_mark_and_is_a_wide_span() {
     has(&out, "\nholds: 7 marks; 3 closed by a Phase line, 1 killed (a span from its mark to the kill), 2 open (no Phase line, no kill in reach), 1 of a step no Phase line closes\n");
     has(&out, "\nguard cases (tier) ");
     has(&out, " 35s wide [l7r_guard]\n");
+}
+
+/// A second builder test build in `-b2` (its `slot-wait`, wide), before B and adding less, (two waits and two steps on one tree and make, each matched
+/// to its own), a builder's coverage build of 3 crates and a lane gate's of 20: a kind read in two slots, a kind's two readings
+/// told apart, and the by-size line's `workspace` (lane-115's fix-up, its coverage).
+#[test]
+fn two_spans_of_a_kind_on_one_tree_and_each_coverage_build_size_are_read() {
+    let dir = common();
+    let twenty: Vec<String> = (1..=20).map(|i| format!("\"w{i}\"")).collect();
+    let more = format!(
+        r#"{{"ev":"Phase","step":"build","t0":"2026-12-01T10:06:00.000Z","t1":"2026-12-01T10:07:00.000Z","make":"builder-checks","clone":"/c/diagram-backlog-b2","crates":["rust/gate/crates/lane"]}}
+{{"ev":"Phase","step":"slot-wait","t0":"2026-12-01T10:06:00.000Z","t1":"2026-12-01T10:06:20.000Z","make":"builder-checks","clone":"/c/diagram-backlog-b2"}}
+{{"ev":"Phase","step":"cover-build","t0":"2026-12-01T10:22:00.000Z","t1":"2026-12-01T10:23:00.000Z","make":"crate-checks","clone":"/c/y","crates":["a","b","c"]}}
+{{"ev":"Phase","step":"cover-build","t0":"2026-12-01T10:34:00.000Z","t1":"2026-12-01T10:35:00.000Z","make":"land","clone":"/c/z","crates":[{}]}}
+"#,
+        twenty.join(",")
+    );
+    std::fs::write(dir.join("l7r-events/472-z.jsonl"), more).unwrap();
+    let got = run(&["--from", "2026-12-01T09:59"], &dir);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    let out = got.stdout;
+    has(&out, "; 8 spans of 20 s or more\n");
+    has(&out, "\ntest build (builder)             2 wide 1 small 1");
+    has(&out, "\ncoverage build workspace (lane gate)     2 wide 2");
+    has(&out, "\ncoverage build 1-9 crates (builder)");
+    ends(
+        &out,
+        "  coverage builds by size: coverage build 1-9 crates (builder) 3 crates 1; coverage build workspace (lane gate) 12 crates 1; coverage build workspace (lane gate) workspace 1\n",
+    );
 }

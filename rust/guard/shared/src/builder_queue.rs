@@ -97,6 +97,10 @@ const EMPTY: &str = "the queue is empty: each entry is landed, built or in fligh
 
 /// One entry: a dispatch of `tasks` as `kind`.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "load, gm, alone and session are four independent words of a queue line, each read alone; 470 T72's session made the fourth"
+)]
 pub struct Entry {
     /// Its line in the file, from 1.
     pub line: usize,

@@ -14,37 +14,43 @@ fn float(n: usize) -> f64 {
 
 /// The least-squares coefficients of `y` on the columns of `x` (a column all zero, or one the others span, gets 0).
 fn solve(x: &[Vec<f64>], y: &[f64]) -> Vec<f64> {
-    let n = x.first().map_or(0, Vec::len);
-    let mut m: Vec<Vec<f64>> = (0..n)
+    let width = x.first().map_or(0, Vec::len);
+    let mut aug: Vec<Vec<f64>> = (0..width)
         .map(|i| {
-            let mut line: Vec<f64> = (0..n)
+            let mut line: Vec<f64> = (0..width)
                 .map(|j| x.iter().map(|r| r[i] * r[j]).sum())
                 .collect();
             line.push(x.iter().zip(y).map(|(r, v)| r[i] * v).sum());
             line
         })
         .collect();
-    for c in 0..n {
-        // the FIRST largest pivot: a column all zero keeps its own row in place (a later row moved there is never solved)
-        let p = (c..n).fold(c, |p, r| if m[r][c].abs() > m[p][c].abs() { r } else { p });
-        m.swap(c, p);
-        if m[c][c] == 0.0 {
+    for col in 0..width {
+        // the FIRST largest pivot (`max_by` keeps the last of a tie, so the range runs backward): a column all zero keeps its own row in
+        // place (a later row moved there is never solved)
+        let at = (col..width)
+            .rev()
+            .max_by(|&a, &b| aug[a][col].abs().total_cmp(&aug[b][col].abs()))
+            .unwrap_or(col);
+        aug.swap(col, at);
+        if aug[col][col] == 0.0 {
             continue;
         }
-        let pivot = m[c].clone();
-        for (r, line) in m.iter_mut().enumerate() {
-            if r != c {
-                let f = line[c] / pivot[c];
-                line.iter_mut().zip(&pivot).for_each(|(a, b)| *a -= f * b);
+        let pivot = aug[col].clone();
+        for (r, line) in aug.iter_mut().enumerate() {
+            if r != col {
+                let factor = line[col] / pivot[col];
+                line.iter_mut()
+                    .zip(&pivot)
+                    .for_each(|(a, b)| *a -= factor * b);
             }
         }
     }
-    (0..n)
+    (0..width)
         .map(|i| {
-            if m[i][i] == 0.0 {
+            if aug[i][i] == 0.0 {
                 0.0
             } else {
-                m[i][n] / m[i][i]
+                aug[i][width] / aug[i][i]
             }
         })
         .collect()
@@ -71,14 +77,14 @@ pub(super) fn write<'a>(
     let x: Vec<Vec<f64>> = rows
         .iter()
         .map(|r| {
-            let mut line = vec![0.0; groups.len() + 1];
-            line[0] = 1.0;
+            let mut cols = vec![0.0; groups.len() + 1];
+            cols[0] = 1.0;
             for h in live(r.t) {
                 if let Ok(g) = groups.binary_search(&group(&h.kind)) {
-                    line[g + 1] += 1.0;
+                    cols[g + 1] += 1.0;
                 }
             }
-            line
+            cols
         })
         .collect();
     let y: Vec<f64> = rows.iter().map(|r| r.used).collect();

@@ -139,8 +139,11 @@ fn reading(spans: &[Span], rows: &[Row], i: usize) -> Option<Reading> {
     })
 }
 
+/// A reading's name and the class of span beside it that keeps a span out of it.
+type Rule = (&'static str, fn(&Span) -> bool);
+
 /// The three readings, each a span counted only where no span beside it is of the class named.
-const READS: [(&str, fn(&Span) -> bool); 3] = [
+const READS: [Rule; 3] = [
     ("ALONE", |_| true),
     ("NO-WIDE", |o| o.slot == "wide"),
     ("ANY", |_| false),

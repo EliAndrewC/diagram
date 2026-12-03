@@ -39,10 +39,15 @@ fn hand(w: &World, task: &str, files: &[(&str, &str)], built_on: &[String]) -> S
 }
 
 /// Red where the tree holds T58's red `bad.txt` or another change's red `worse.txt`, or T62's `uses.txt` without T58's `mod.txt`
-/// (the module T62 was built on).
+/// (the module T62 was built on), or `uses2.txt` without T59's `mod2.txt`.
 fn checks(tree: &Path, _: &str) -> i32 {
     let has = |f: &str| tree.join(f).exists();
-    i32::from(has("bad.txt") || has("worse.txt") || (has("uses.txt") && !has("mod.txt"))) * 2
+    i32::from(
+        has("bad.txt")
+            || has("worse.txt")
+            || (has("uses.txt") && !has("mod.txt"))
+            || (has("uses2.txt") && !has("mod2.txt")),
+    ) * 2
 }
 
 fn step_once(w: &World) -> bool {
@@ -262,9 +267,13 @@ fn a_bisection_prefix_between_a_dependent_and_its_dependency_s_repair_runs_with_
     assert!(!step_once(&w));
     assert_eq!(w.tip(DEVELOP), revert);
     let r = hand(&w, "T58", &[("mod.txt", "m\n")], &[]);
-    let o = hand(&w, "T65", &[("worse.txt", "w\n")], &[]);
+    let other = hand(&w, "T65", &[("worse.txt", "w\n")], &[]);
     assert!(step_once(&w));
-    assert_eq!(ejected(&w), [x, o], "the dependent {d} is never charged");
+    assert_eq!(
+        ejected(&w),
+        [x, other],
+        "the dependent {d} is never charged"
+    );
     // the bisection moved develop to the repair, never to the dependent alone; the snapshot after the ejection took the rest
     let moved: Vec<Value> = of(&w, "moved")
         .into_iter()
@@ -277,4 +286,107 @@ fn a_bisection_prefix_between_a_dependent_and_its_dependency_s_repair_runs_with_
     let at_d = runs.iter().find(|l| l["prefix"] == d.as_str()).unwrap();
     assert_eq!(at_d["code"], 0, "{at_d}");
     assert_eq!(at_d["repaired"], serde_json::json!([r]));
+}
+
+/// Lane-115's tier review, f167: the first red prefix ran with the dependency's repair, and the repair is itself red (it carries
+/// `bad.txt` again). Run alone on `develop`, just before the dependent, the repair is red: the repair is charged, never the
+/// dependent held under 470 T36.
+#[test]
+fn a_red_repair_the_first_red_prefix_ran_with_is_charged_and_never_its_dependent() {
+    let w = world("waits-bisect-red-repair");
+    let x = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
+    assert!(step_once(&w));
+    let d = hand(&w, "T62", &[("uses.txt", "u\n")], &[x.clone()]);
+    assert!(!step_once(&w));
+    let r = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
+    step_once(&w);
+    assert_eq!(ejected(&w), [x, r], "the dependent {d} is never charged");
+    let alone: Vec<Value> = of(&w, "run")
+        .into_iter()
+        .filter(|l| l["alone"] == true)
+        .collect();
+    assert_eq!(alone.len(), 1, "{alone:?}");
+    assert_eq!(alone[0]["k"], 0);
+    assert_eq!(alone[0]["code"], 2);
+}
+
+/// f167's second arm, and a prefix's second repair failing after its first applied: T62 is built on T58 and T59, both ejected; T58's
+/// repair applies at the first red prefix, T59's does not (it changes `q.txt`, which T66 made after T62), so that prefix ran without
+/// it and is red for the missing T59 - T59's repair is charged, never the dependent.
+#[test]
+fn a_repair_that_does_not_apply_at_the_first_red_prefix_is_charged_and_never_its_dependent() {
+    let w = world("waits-bisect-unapplied");
+    let x = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
+    assert!(step_once(&w));
+    let y = hand(&w, "T59", &[("mod2.txt", "m\n"), ("bad.txt", "b\n")], &[]);
+    assert!(step_once(&w));
+    assert_eq!(ejected(&w), [x.clone(), y.clone()]);
+    let d = hand(
+        &w,
+        "T62",
+        &[("uses.txt", "u\n"), ("uses2.txt", "u\n")],
+        &[x.clone(), y.clone()],
+    );
+    assert!(!step_once(&w));
+    hand(&w, "T65", &[("worse.txt", "w\n")], &[]);
+    hand(&w, "T67", &[("e.txt", "e\n")], &[]);
+    hand(&w, "T66", &[("q.txt", "q\n")], &[]);
+    hand(&w, "T58", &[("mod.txt", "m\n")], &[]);
+    let ry = hand(&w, "T59", &[("mod2.txt", "m\n"), ("q.txt", "q2\n")], &[]);
+    step_once(&w);
+    let out = ejected(&w);
+    assert!(
+        !out.contains(&d),
+        "the dependent {d} is never charged: {out:?}"
+    );
+    assert_eq!(out[..3], [x, y, ry], "{:?}", of(&w, "run"));
+}
+
+/// Two dependents of one ejected change wait on its one repair; a prefix holding both runs with the repair once.
+#[test]
+fn two_dependents_of_one_repair_run_with_it_once_and_neither_is_charged() {
+    let w = world("waits-bisect-two");
+    let x = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
+    assert!(step_once(&w));
+    let d = hand(&w, "T62", &[("uses.txt", "u\n")], &[x.clone()]);
+    let later = hand(&w, "T64", &[("uses.txt", "u2\n")], &[x.clone()]);
+    assert!(!step_once(&w));
+    let r = hand(&w, "T58", &[("mod.txt", "m\n")], &[]);
+    let other = hand(&w, "T65", &[("worse.txt", "w\n")], &[]);
+    step_once(&w);
+    assert_eq!(
+        ejected(&w),
+        [x, other],
+        "neither {d} nor {later} is charged"
+    );
+    let runs = of(&w, "run");
+    let at_later = runs.iter().find(|l| l["prefix"] == later.as_str()).unwrap();
+    assert_eq!(at_later["repaired"], serde_json::json!([r]), "{at_later}");
+}
+
+/// A dependency ejected with no revert on `staging` names no repair, and a dependent built on two ejected changes that one later
+/// hand-in repairs (it shares both's tasks) names that repair once.
+#[test]
+fn a_dependency_with_no_revert_names_nothing_and_one_repair_of_two_is_named_once() {
+    use crate::snapshot::waits::repaired;
+    let done = |c: &str, built_on: &[&str]| serde_json::json!({"event": "done", "handed_in": true, "commit": c, "detail": "77 T58", "built_on": built_on});
+    let pool = vec![
+        done("aaaaaaa", &[]),
+        done("bbbbbbb", &[]),
+        done("ccccccc", &["aaaaaaa", "bbbbbbb"]),
+        done("ddddddd", &[]),
+    ];
+    let chain = ["ccccccc".to_owned(), "ddddddd".to_owned()];
+    let ejects = vec![
+        serde_json::json!({"event": "eject", "change": "aaaaaaa", "repair": "r1"}),
+        serde_json::json!({"event": "eject", "change": "bbbbbbb", "repair": "r2"}),
+    ];
+    assert!(repaired(Path::new("/nonexistent"), &chain, &pool, &ejects).is_empty());
+    let mut lane = ejects;
+    lane.push(serde_json::json!({"event": "revert", "branch": STAGING, "reverted": "aaaaaaa", "to": "rev1"}));
+    lane.push(serde_json::json!({"event": "revert", "branch": STAGING, "reverted": "bbbbbbb", "to": "rev2"}));
+    assert_eq!(
+        repaired(Path::new("/nonexistent"), &chain, &pool, &lane),
+        [(0, 1, "ddddddd".to_owned())]
+    );
 }
