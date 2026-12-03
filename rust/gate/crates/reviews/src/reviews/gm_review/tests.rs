@@ -606,6 +606,60 @@ fn at_a_hand_in_the_push_asks_the_questions_the_work_adds() {
     assert!(got.stderr.contains("541#0: the work's") && !got.stderr.contains("staged"));
 }
 
+/// 468 T105 (the lane-123 livelock, 2026-12-03): a batch frozen with a question owed is settled by the verdict the session recorded
+/// after it on develop or staging - the same row of the same feature asking the same question, no longer owed - so the lane's first
+/// pass does not refuse it on every restart; a verdict on another question, or none, still refuses.
+#[test]
+fn a_verdict_recorded_on_develop_or_staging_after_the_snapshot_settles_the_question() {
+    let d = dir("gm-owed-settled");
+    sh(
+        &d,
+        "git init -q -b main && git config user.email x@y && git config user.name x",
+    );
+    put(&d, "specs/540-a/tasks.md", "x\n");
+    commit(&d, "base");
+    sh(&d, "git update-ref refs/remotes/origin/main HEAD");
+    let row = |q: &str, status: &str| json!({"kind": "question", "status": status, "question": q});
+    put(
+        &d,
+        "specs/540-a/gm-review.jsonl",
+        &jl(&[row("asked", "owed")]),
+    );
+    commit(&d, "the frozen batch");
+    let batch = l7r_gate_core::record::repo::git(&d, &["rev-parse", "HEAD"]);
+    let later = |reff: &str, rows: &[Value]| {
+        sh(&d, &format!("git checkout -q --detach {}", batch.trim()));
+        put(&d, "specs/540-a/gm-review.jsonl", &jl(rows));
+        commit(&d, "the verdict, recorded later");
+        sh(
+            &d,
+            &format!(
+                "git update-ref {reff} HEAD && git checkout -q --detach {}",
+                batch.trim()
+            ),
+        );
+    };
+    assert_eq!(run(&d, &["owed-check"]).code, 1);
+    later("refs/heads/develop", &[row("another question", "kept")]);
+    assert_eq!(run(&d, &["owed-check"]).code, 1);
+    later("refs/heads/develop", &[row("asked", "owed")]);
+    assert_eq!(run(&d, &["owed-check"]).code, 1);
+    later("refs/heads/staging", &[row("asked", "kept")]);
+    let got = run(&d, &["owed-check"]);
+    assert_eq!((got.code, got.stderr.as_str()), (0, ""));
+    sh(&d, "git update-ref -d refs/heads/staging");
+    later("refs/heads/develop", &[row("asked", "cut")]);
+    assert_eq!(run(&d, &["owed-check"]).code, 0);
+    put(
+        &d,
+        "specs/540-a/gm-review.jsonl",
+        &jl(&[row("asked", "owed"), row("new", "owed")]),
+    );
+    let got = run(&d, &["owed-check"]);
+    assert_eq!(got.code, 1);
+    assert!(got.stderr.contains("540#1: new") && !got.stderr.contains("540#0"));
+}
+
 #[test]
 fn a_broken_queue_or_ranking_fails_where_the_python_raised() {
     let d = dir("gm-broken");

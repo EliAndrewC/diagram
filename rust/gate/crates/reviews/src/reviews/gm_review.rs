@@ -534,9 +534,26 @@ fn feature(root: &Path, f: &str) -> R<PathBuf> {
         .ok_or_else(|| Raised::Exit(format!("gm-review: no specs/{f}* directory")))
 }
 
+/// Where a verdict recorded after a batch was frozen stands (468 T105): `make gm-escalated` files onto staging, the correctness tier
+/// moves it to develop, and neither ever reaches a batch frozen before it - so a lane batch carrying the question owed was refused on
+/// every restart (lane-123, 2026-12-03 04:36Z-04:56Z) until the round arbiter ended the lane. Asking these two refs was chosen over the
+/// lane re-batching from develop: one read here, no new lane state, and the verdict reaches main with develop's next snapshot.
+const SETTLED_ON: [&str; 2] = ["refs/heads/develop", "refs/heads/staging"];
+
+/// Whether `later`, the same row of the same feature on a ref of [`SETTLED_ON`], settles `owed`: the same question, judged there.
+fn settled(later: Option<&Value>, owed: &Value) -> bool {
+    let field = |r: &Value, k: &str| r.get(k).cloned();
+    later.is_some_and(|l| {
+        field(l, "kind") == field(owed, "kind")
+            && field(l, "question") == field(owed, "question")
+            && (l.get("status").and_then(Value::as_str) != Some("owed")
+                || l.get("reviewed").is_some())
+    })
+}
+
 /// The questions still owed escalation-check in the features this push changes (`specs/<f>/gm-review.jsonl` in the delta against
 /// `origin/main`, committed or not; at a hand-in, against the base it names, `l7r_gate_core::delta_base`, 461 T37): a feature does not
-/// land with one unjudged (feature 432, FR-002).
+/// land with one unjudged (feature 432, FR-002). A question judged on develop or staging since is not owed ([`SETTLED_ON`], 468 T105).
 fn owed_in_delta(root: &Path) -> R<Vec<String>> {
     let git = |args: &[&str]| {
         Command::new("git")
@@ -573,10 +590,20 @@ fn owed_in_delta(root: &Path) -> R<Vec<String>> {
     let mut out = Vec::new();
     for f in feats {
         let d = root.join("specs").join(&f);
+        let later: Vec<Vec<Value>> = SETTLED_ON
+            .iter()
+            .filter_map(|reff| git(&["show", &format!("{reff}:specs/{f}/{ROWS}")]))
+            .map(|t| {
+                t.lines()
+                    .filter_map(|l| serde_json::from_str(l).ok())
+                    .collect()
+            })
+            .collect();
         for (i, r) in rows(&d)?.iter().enumerate() {
             if get(r, "kind")?.and_then(Value::as_str) == Some(QUESTION)
                 && get(r, "status")?.and_then(Value::as_str) == Some("owed")
                 && !has(r, "reviewed")?
+                && !later.iter().any(|rs| settled(rs.get(i), r))
             {
                 out.push(format!("{}#{i}: {}", num(&d)?, text(r, "question")?));
             }
