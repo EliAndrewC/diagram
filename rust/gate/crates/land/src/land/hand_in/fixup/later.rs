@@ -48,7 +48,12 @@ fn running(common: &Path, r: &Repair, lines: &[&Value]) -> Option<String> {
     let ends = |l: &&&Value| {
         matches!(l["event"].as_str(), Some("run" | "beside" | "fixup")) && l["attempt"] == at
     };
-    let ended = lines[i + 1..].iter().any(|l| ends(&l));
+    // a `run` or `beside` line of the attempt ends it wherever it stands: a fix-up owed again on top of its commit after the gate
+    // ended (a tier review's red) writes a `fixup` line still marked early naming the same attempt (lane-147's r196, held after
+    // its gate's `beside` line of 15:37:58 by the re-owed line of 15:42:46, a wait no later line would end)
+    let gate_end =
+        |l: &&Value| matches!(l["event"].as_str(), Some("run" | "beside")) && l["attempt"] == at;
+    let ended = lines[i + 1..].iter().any(|l| ends(&l)) || lines.iter().any(gate_end);
     (!ended && lane_wake::runner_lives(common)).then(|| at.to_owned())
 }
 
