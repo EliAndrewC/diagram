@@ -12,7 +12,8 @@
 //! THE COORDINATOR IS WOKEN ONLY WHERE THE BUILDER ENDS WITH NOTHING HANDED IN ([`wake`], swept by the tier's own runner after each
 //! step, `runner/check.rs`): the repair's last `owed` line moved, its process gone, the entry still open (`repairs::open`: no done
 //! line's `repair_of` answers it) - the line written again unmoved, naming the output file, the tree still held and the brief.
-//! WHY its own reading: [`super::wake`] reads the lane's batches awaiting a fix-up, and a tier's repair is no batch's.
+//! A builder still running counts as the runner's work ([`running`], 468 T99), so the runner never idles out under one it must wake
+//! for. WHY its own reading: [`super::wake`] reads the lane's batches awaiting a fix-up, and a tier's repair is no batch's.
 //!
 //! NOT STARTED HERE (decisions, the easier route): an ejection ATTACHED to a develop red's repair already filed - that repair's
 //! builder may be running on a brief that did not name this change, so its line stays the session's, as before; a change the
@@ -109,28 +110,47 @@ pub fn owe(
     Ok(built)
 }
 
+/// The last `owed` line of each repair of the tier's under `common` whose builder the runner started (moved, its [`FIELD`]).
+fn started(common: &Path) -> Vec<Value> {
+    let mut last: BTreeMap<String, Value> = BTreeMap::new();
+    for l in log::read(common)
+        .into_iter()
+        .filter(|l| l["event"] == "owed" && l["tier"] == TIER)
+    {
+        if let Some(r) = l["repair"].as_str() {
+            last.insert(r.to_owned(), l);
+        }
+    }
+    last.into_values()
+        .filter(|l| l[MOVED] == true && l[FIELD].is_string())
+        .collect()
+}
+
+/// Whether the builder that owed line `l` names still lives ([`agent::lives`], `proc`).
+fn alive(proc: &Path, l: &Value) -> bool {
+    let text = |k: &str| l[k].as_str().unwrap_or_default().to_owned();
+    agent::lives(
+        proc,
+        l[PID].as_u64().unwrap_or(0),
+        &marker(&text("id"), &text("repair")),
+    )
+}
+
+/// Whether a repair builder the tier's runner started still runs (468 T99): the runner counts it as work, so it does not idle out
+/// ([`crate::runner::LANE_IDLE_S`]) while one runs and is there to [`wake`] the coordinator if it ends with nothing handed in.
+#[must_use]
+pub fn running(common: &Path, proc: &Path) -> bool {
+    started(common).iter().any(|l| alive(proc, l))
+}
+
 /// The last `owed` line of each repair of the tier's whose builder the runner started (moved, its [`FIELD`]), whose process no
 /// longer lives ([`agent::lives`], `proc`) and whose entry is still open - nothing handed in.
 #[must_use]
 pub fn stranded(common: &Path, proc: &Path) -> Vec<Value> {
-    let lane = log::read(common);
-    let mut last: BTreeMap<&str, &Value> = BTreeMap::new();
-    for l in lane
-        .iter()
-        .filter(|l| l["event"] == "owed" && l["tier"] == TIER)
-    {
-        if let Some(r) = l["repair"].as_str() {
-            last.insert(r, l);
-        }
-    }
     let text = |l: &Value, k: &str| l[k].as_str().unwrap_or_default().to_owned();
-    let gone: Vec<&Value> = last
-        .into_values()
-        .filter(|l| l[MOVED] == true && l[FIELD].is_string())
-        .filter(|l| {
-            let at = marker(&text(l, "id"), &text(l, "repair"));
-            !agent::lives(proc, l[PID].as_u64().unwrap_or(0), &at)
-        })
+    let gone: Vec<Value> = started(common)
+        .into_iter()
+        .filter(|l| !alive(proc, l))
         .collect();
     // the entries read only where a builder is gone: one read of the repairs, the pool's log and the lane's
     if gone.is_empty() {
@@ -139,7 +159,6 @@ pub fn stranded(common: &Path, proc: &Path) -> Vec<Value> {
     let open: Vec<String> = repairs::open(common).into_iter().map(|r| r.id).collect();
     gone.into_iter()
         .filter(|l| open.contains(&text(l, "repair")))
-        .cloned()
         .collect()
 }
 

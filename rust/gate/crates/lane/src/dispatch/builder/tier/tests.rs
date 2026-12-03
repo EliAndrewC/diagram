@@ -212,3 +212,29 @@ fn a_builder_ended_with_nothing_handed_in_wakes_once_and_a_hand_in_wakes_none() 
     assert!(stranded(&common, proc).is_empty());
     assert!(wake(&common, "2026-12-03T11:03:00Z", proc).is_empty());
 }
+
+#[test]
+fn a_started_builder_runs_until_its_process_ends() {
+    let (t, common) = repo("t99-running");
+    let proc = Path::new("/proc");
+    assert!(!super::running(&common, proc));
+    let tree = t.path().join("pool-t5");
+    std::fs::create_dir_all(&tree).unwrap();
+    let sh = shell(t.path(), &t.path().join("asked"), &tree);
+    let stub = t.path().join("claude");
+    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nexec sleep 30\n");
+    let program = stub.to_string_lossy().into_owned();
+    let env = |k: &str| match k {
+        PROGRAM => Some(program.clone()),
+        SHELL => Some(sh.clone()),
+        _ => None,
+    };
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    let fields = json!({"id": "check-7", "repair": "r1", "line": "lane: check-7 red"});
+    let built = owe(&common, &env, &fields).unwrap().unwrap();
+    assert!(within(|| super::running(&common, proc)));
+    let _ = Command::new("kill")
+        .arg(built.sent.pid.to_string())
+        .status();
+    assert!(within(|| !super::running(&common, proc)));
+}

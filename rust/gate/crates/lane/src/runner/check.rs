@@ -12,8 +12,9 @@
 //!
 //! ITS LOOP ([`work`]), each [`super::POLL_S`]: a stop request naming this runner ends it (`check-stop-request`, read between
 //! snapshots, so a snapshot in flight finishes first); one step ([`crate::snapshot::step`]); and [`super::LANE_IDLE_S`] with no
-//! snapshot run ends it (`idle`). Every line it writes carries `"tier": "check"` - its `start` and `stop` lines too, which the
-//! lane's wake therefore never reads as the lane runner's ([`crate::wake`]).
+//! snapshot run and no repair builder of its own running ends it (`idle`; 468 T99: [`crate::dispatch::builder::tier::running`]).
+//! Every line it writes carries `"tier": "check"` - its `start` and `stop` lines too, which the lane's wake therefore never reads
+//! as the lane runner's ([`crate::wake`]).
 //!
 //! `NOW=1` ends its process group at once (TERM, then KILL past the wait), and the STOPPER writes its `stop` line.
 //!
@@ -285,7 +286,7 @@ pub struct Run<'a> {
     pub poll_s: f64,
     pub now: &'a dyn Fn() -> f64,
     pub sleep: &'a dyn Fn(f64),
-    /// One step: true when it ran a snapshot.
+    /// One step: true when it ran a snapshot, or a repair builder the runner started still runs (468 T99).
     pub step: &'a mut dyn FnMut() -> Result<bool, String>,
     /// Asked before each step (461 T184, [`moved`]): the `stop` line's why where the lane tree's tool is no longer this runner's
     /// build - the loop ends there, its step not run.
@@ -432,12 +433,14 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: supe
         };
         let ran = snapshot::step(&t, &mut seen);
         // 468 T98: a repair builder this runner started that ended with nothing handed in - its owed line written again, a wake
+        let proc = Path::new("/proc");
         let _ = crate::dispatch::builder::tier::wake(
             common,
             &l7r_gate_core::record::repo::utc_now(),
-            Path::new("/proc"),
+            proc,
         );
-        ran
+        // 468 T99: one still running is work - the runner stays to wake for it, never idling out under it
+        ran.map(|r| r || crate::dispatch::builder::tier::running(common, proc))
     };
     let (tree, own) = (moved::lane_tree(common), env(l7r_gate_core::build::ENV));
     let (mut seen, found) = (None, std::cell::RefCell::new(None));

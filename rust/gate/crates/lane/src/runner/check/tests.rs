@@ -413,3 +413,26 @@ fn the_detached_runner_sleeps_its_poll_between_steps_until_idle() {
         "lane: the correctness tier's runner stopped (idle)\n"
     );
 }
+
+/// 468 T99: a repair builder the runner started (its tier `owed` line moved, its tree named) that still runs counts as work, so the
+/// runner does not idle out under it - it is there to wake the coordinator if the builder ends with nothing handed in.
+#[test]
+fn the_runner_does_not_idle_out_while_a_repair_builder_it_started_runs() {
+    use l7r_shared::lane_wake::agent::{ENV, LOG, MOVED, PID};
+    let w = world("check-runner-builder", true);
+    let mut builder = std::process::Command::new("sleep")
+        .arg("2.5")
+        .env(ENV, "check-7-r1")
+        .spawn()
+        .unwrap();
+    let owed = json!({"tier": TIER, "id": "check-7", "repair": "r1", "line": "lane: red", MOVED: true, PID: builder.id(), LOG: "out.log", crate::dispatch::builder::FIELD: "/pool/t5"});
+    crate::log::append(&w.common, "2026-12-03T10:00:00Z", "owed", &owed).unwrap();
+    let env = |k: &str| Some(if k == "LANE_IDLE_S" { "0.5" } else { "0.1" }.to_owned());
+    let began = std::time::Instant::now();
+    let said = work_cli(&w.common, &env);
+    let took = began.elapsed().as_secs_f64();
+    let _ = builder.wait();
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    // it stayed until its builder ended (2.5 s), never idling out at 0.5 s
+    assert!(took >= 2.4, "{took}");
+}
