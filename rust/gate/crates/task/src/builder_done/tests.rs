@@ -648,3 +648,34 @@ fn a_tree_git_cannot_name_refuses_its_commit_with_nothing_done() {
     let said = super::unfit(&lone, &ask).unwrap_or_default();
     assert!(said.contains("refused - nothing done"), "{said}");
 }
+
+/// RED FIRST (468 T104): a task its builder found already built ends with a `withdrawn` line on the pool's log, no done ref, the
+/// tree released and one line for the session (`Found::withdrawn`, which the land crate's `hand_in/already_built.rs` calls).
+#[test]
+fn a_withdrawn_task_s_tree_is_logged_released_and_said_in_one_line() {
+    let (_dir, root, e, tree) = held("builder-done-withdrawn", "T01");
+    let f = super::found(&words(&["T01", "9001"]), &tree, "withdrawn", "").unwrap();
+    let said = f.withdrawn(
+        "0123456789abcdef",
+        "commit 0123abcd holds it",
+        ", staging moved to it",
+    );
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    let want = format!("builder-done: 9001 T01 withdrawn as already built, committed as 0123456789, staging moved to it; {} freed - nothing owed\n", tree.display());
+    assert_eq!(said.stdout, want);
+    assert!(refs(&root).is_empty());
+    assert!(!list(&root, &e).contains("9001 T01"), "{}", list(&root, &e));
+    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let line = log
+        .lines()
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .rfind(|l| l["event"] == "withdrawn")
+        .unwrap();
+    assert_eq!(
+        (&line["commit"], &line["evidence"]),
+        (
+            &json!("0123456789abcdef"),
+            &json!("commit 0123abcd holds it")
+        )
+    );
+}

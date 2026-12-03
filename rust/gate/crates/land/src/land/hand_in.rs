@@ -164,6 +164,10 @@ pub(super) type FirstPass<'a> = &'a dyn Fn(&Asked) -> Vec<String>;
 pub(super) fn cli(args: &[String], cwd: &Path) -> Reply {
     let var = |n: &str| std::env::var(n).unwrap_or_default();
     let (msg, guard) = (var("MSG"), var("GUARD"));
+    // 468 T104: a task its builder found already built, withdrawn onto `staging` from its own tree (`already_built.rs`)
+    if !var("ALREADY_BUILT").trim().is_empty() {
+        return built(args, cwd, &var("ALREADY_BUILT"), &base(cwd));
+    }
     run(args, cwd, &msg, &guard, &base(cwd), &asking(fix_of(&var)))
 }
 
@@ -908,6 +912,8 @@ fn committed(hand: &mut Hand, first: FirstPass, began: SystemTime) -> Result<Rep
     Ok(kept)
 }
 
+mod already_built;
+use already_built::built;
 mod audit_register;
 mod completes;
 pub use completes::ticked as completed;

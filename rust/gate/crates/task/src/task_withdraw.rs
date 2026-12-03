@@ -49,6 +49,14 @@ struct Read {
     marks: Vec<Value>,
     pool: Vec<builder_pool::Tree>,
     subjects: String,
+    /// The builder's own pool tree, whose hold and start are the withdrawer's own (468 T104: `make builder-done ALREADY_BUILT=`).
+    own: Option<PathBuf>,
+}
+
+/// Whether `tree` is the withdrawer's own tree, by path as given or as resolved.
+fn is_own(own: Option<&Path>, tree: &Path) -> bool {
+    let real = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    own.is_some_and(|o| o == tree || real(o) == real(tree))
 }
 
 /// Does a commit subject name the task as its own: its head, before the first colon, opening with the feature's number and holding
@@ -96,8 +104,11 @@ fn refusal(read: &Read, task: &str) -> Option<String> {
     if boxed {
         return Some(format!("{task} holds an open box under its line (a `research: physical` task's): a ticked task with one open is never archived - close it by hand"));
     }
+    let own = read.own.as_deref();
     let started = read.marks.iter().find(|m| {
-        m["feature"].as_str() == Some(name) && marks::tasks_of(m).iter().any(|t| t == task)
+        m["feature"].as_str() == Some(name)
+            && marks::tasks_of(m).iter().any(|t| t == task)
+            && !is_own(own, Path::new(m["tree"].as_str().unwrap_or_default()))
     });
     if let Some(mark) = started {
         let tree = mark["tree"].as_str().unwrap_or_default();
@@ -107,7 +118,9 @@ fn refusal(read: &Read, task: &str) -> Option<String> {
     // a builder's pool tree held for it, whatever start was or was not made there (451 T366): the registry keys a feature by its
     // number, and a hold naming no feature is any feature's, as the pool itself reads one
     let pooled = read.pool.iter().find(|t| {
-        t.tasks.iter().any(|held| held == task) && (t.feature.is_empty() || t.feature == *number)
+        t.tasks.iter().any(|held| held == task)
+            && (t.feature.is_empty() || t.feature == *number)
+            && !is_own(own, &t.tree)
     });
     if let Some(tree) = pooled {
         return Some(format!("{task} is held by a builder's pool tree ({}, held for {} since {}): its builder may be working it - free the tree first: make builder-tree-release T={task} F={number}", tree.tree.display(), tree.holder(), tree.since));
@@ -173,6 +186,7 @@ fn withdraw(
     tasks: &[String],
     why: &str,
     env: Env,
+    own: Option<&Path>,
 ) -> Raise<Result<String, Reply>> {
     let root = repo_root(cwd);
     let Some(d) = spec_dir(&root, feature).filter(|d| d.join("tasks.md").is_file()) else {
@@ -221,6 +235,7 @@ fn withdraw(
         plan,
         name,
         number,
+        own: own.map(Path::to_path_buf),
     };
     let (name, number) = (&read.name, &read.number);
     let mut why_not: Vec<String> = tasks.iter().filter_map(|t| refusal(&read, t)).collect();
@@ -294,11 +309,29 @@ pub(crate) fn cli_with(args: &[String], cwd: &Path, why: &str, env: Env) -> Repl
     if !enough(why) {
         return reply(String::new(), format!("task-withdraw: WHY needs a REASON - two words and eight characters: the task it duplicates, or why it is no defect\n{USAGE}"), 2);
     }
-    match withdraw(cwd, &args[0], &tasks, why, env) {
+    match withdraw(cwd, &args[0], &tasks, why, env, None) {
         Ok(Ok(out)) => reply(out, String::new(), 0),
         Ok(Err(refused)) => refused,
         Err(raise) => raised("task-withdraw", String::new(), "", &raise),
     }
+}
+
+/// THE WITHDRAWAL A BUILDER MAKES OF ITS OWN TASK (468 T104, `make builder-done ALREADY_BUILT=`): the tasks withdrawn in the tree
+/// `own`, as `make task-withdraw` withdraws them, but for the hold and the start that are `own`'s - the builder's own, which the
+/// hand-in releases and ends after; every other refusal stands. What was printed, or the refusal's text.
+///
+/// # Errors
+/// The refusal, nothing written, or a step that failed.
+pub fn in_own_tree(
+    own: &Path,
+    feature: &str,
+    tasks: &[String],
+    why: &str,
+) -> Result<String, String> {
+    let env = |k: &str| std::env::var(k).ok();
+    withdraw(own, feature, tasks, strip(why), &env, Some(own))
+        .map_err(|raise| raised("task-withdraw", String::new(), "", &raise).stderr)?
+        .map_err(|refused| refused.stderr)
 }
 
 #[cfg(test)]

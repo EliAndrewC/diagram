@@ -15,6 +15,7 @@ use super::super::tests::{fx, has, key, push_call, tool, Fx};
 use super::super::unfinished::tests::{repo, TASKS};
 use super::{base_of, io, must, none as clear, pass, run, Asked, FirstPass};
 
+mod already_built;
 mod copied;
 mod direct;
 mod fix;

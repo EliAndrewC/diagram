@@ -244,6 +244,37 @@ fn a_task_a_builder_holds_a_pool_tree_for_is_refused() {
     assert!(named);
 }
 
+/// RED FIRST (468 T104): the withdrawal a builder makes of its own task from its own tree (`make builder-done ALREADY_BUILT=`) passes
+/// over the hold and the start that are that tree's - which `make task-withdraw` refuses - and every other refusal stands.
+#[test]
+fn a_builder_s_own_tree_withdraws_its_own_held_and_started_task() {
+    let dir = repo("withdraw-own");
+    let root = root_of(&dir);
+    put(&root, "specs/9001-x/plan.md", &stub("T02", false));
+    let held = l7r_shared::builder_pool::Tree {
+        tree: root.clone(),
+        feature: "9001".to_owned(),
+        tasks: words(&["T02"]),
+        since: "2026-12-03T00:00:00Z".to_owned(),
+    };
+    l7r_shared::builder_pool::write(&root.join(".git"), &[held]).unwrap();
+    let start_env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let started = crate::task_start::cli_with(&words(&["9001", "T02"]), &root, &start_env);
+    assert_eq!(started.code, 0, "{}", started.stderr);
+    // the hold and the start are the tree's own: withdrawn; a missing task is still refused from its own tree
+    let own = super::in_own_tree(&root, "9001", &words(&["T02"]), WHY).map(|_| ());
+    assert!(own.is_ok(), "{own:?}");
+    let missing = super::in_own_tree(&root, "9001", &words(&["T77"]), WHY).unwrap_err();
+    let named = missing.contains("  T77 is no open task of 9001-x/tasks.md\n");
+    assert!(named, "{missing}");
+    let text = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    assert!(text.contains("- [x] T02 the second Withdrawn "), "{text}");
+    let elsewhere = dir.join("elsewhere");
+    std::fs::create_dir_all(&elsewhere).unwrap();
+    // another tree is not the own one, by path or resolved
+    assert!(!super::is_own(Some(&elsewhere), &root));
+}
+
 /// The two readings by themselves: a commit subject that names a task as its own, and a plan without a task's stub.
 #[test]
 fn a_subject_names_its_task_and_a_stub_is_the_template_alone() {

@@ -89,6 +89,13 @@ kind that changes source stops at the FIRST TIER's checks (TWO TIERS, below): th
   re-read what the builder already knew (found by T08's builder). Past the context cap the wrap-up band lets `make builder-done`
   through (`context_cap_hooks/band.rs`'s `MAKE`) but no edit: a conflict there goes to the handoff. When a `build-half` or a
   `measurement` builder hands in is in its kind's file. Every other ask stands, and the landing asks all three whatever the kind.
+- A TASK FOUND ALREADY BUILT (468 T104; the GM 2026-12-03 asked it prioritized): check develop (and `staging`) first - `git -C
+  <tree> log develop`/`staging` for a commit doing the task's work. Where one does, change NOTHING in the tree and end with
+  `make builder-done T=<task> F=<feature> ALREADY_BUILT="<commit, or where it is built>"` in place of `MSG=`: it withdraws the task
+  onto `staging` (WHY the evidence), frees the tree and prints one line; report `stopped before building: already built (<evidence>)`.
+  It refuses, nothing done, a tree carrying any change (hand that work in with `MSG=`) or a base off `staging` (it names the steps
+  by hand). WHY: on 2026-12-03 3 of the first 9 verification tasks, and 7+ handouts the day before, ended "already built", each
+  costing the session `make builder-tree-release`, `make task-withdraw` and `make file-staged`.
   Never a hand `git commit` in a pool tree (nor a hand `git add` but a hand-in's conflict's paths).
 - A builder that ABSORBS a filed task - builds its work inside its own task's section - writes, in that section, a line of its own
   `Built here: T<n> - <what was built>` (451 T307 part 2), leaves T<n>'s plan stub unfilled and names T<n> in its report's FOR THE
