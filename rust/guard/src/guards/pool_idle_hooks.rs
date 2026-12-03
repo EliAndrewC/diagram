@@ -427,7 +427,11 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     }
     // GUARD_EDIT_OK: feature 470 T59 - the handover rule: past handover-at, held until make coordinator-handover has written
     let now = crate::shared::checks::now();
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "epoch seconds, whole and after 1970"
+    )]
     let handover_said = judge_handover(&event.input, clone.map(common_of).as_deref(), now as u64);
     match &handover_said {
         Handover::Quiet => {}
@@ -438,7 +442,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
             "HANDOVER_OK-no-reason",
         ),
         Handover::Held { tokens, at } => {
-            log("blocked", &format!("{tokens} past {at}"), "handover-owed")
+            log("blocked", &format!("{tokens} past {at}"), "handover-owed");
         }
     }
     // ONE block for every rule: each refused stop is a wake of the coordinator's whole context (540k-966k tokens, D9)

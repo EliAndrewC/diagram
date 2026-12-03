@@ -8,7 +8,8 @@ use std::path::Path;
 
 /// Two logs: workspace build A (12 crates, 25 compiled, 10:10:00 to 10:12:00, the lane's tree) in both - counted once; build B
 /// (10 crates, 20 compiled - at both bounds, 10:30:00 to 10:31:30, a pool tree); a one-crate build, a 10-crate one that compiled 5,
-/// a workspace build at 09:00 (before the window), a `Phase` line of another step and a line that is not JSON - none counted.
+/// a workspace build at 09:00 (before the window), a `Phase` line of another step, a `cover-build` line of another event and lines
+/// that are not JSON - none counted; and build C (10 crates, 20 compiled, 10:56:00 to 10:57:00, after the last sample: peak `-`).
 const LOG_A: &str = r#"{"ev":"Phase","step":"cover-build","t0":"2026-12-01T10:10:00.000Z","t1":"2026-12-01T10:12:00.000Z","clone":"/t/land","crates":["c1","c2","c3","c4","c5","c6","c7","c8","c9","c10","c11","c12"],"compiled":25}
 {"ev":"Phase","step":"cover-build","t0":"2026-12-01T10:20:00.000Z","t1":"2026-12-01T10:20:30.000Z","clone":"/t/b2","crates":["c1"],"compiled":1}
 {"ev":"Phase","step":"cover-build","t0":"2026-12-01T09:00:00.000Z","t1":"2026-12-01T09:02:00.000Z","clone":"/t/land","crates":["c1","c2","c3","c4","c5","c6","c7","c8","c9","c10"],"compiled":30}
@@ -18,6 +19,9 @@ const LOG_B: &str = r#"{"ev":"Phase","step":"cover-build","t0":"2026-12-01T10:10
 {"ev":"Phase","step":"cover-build","t0":"2026-12-01T10:30:00.000Z","t1":"2026-12-01T10:31:30.000Z","clone":"/t/b1","crates":["c1","c2","c3","c4","c5","c6","c7","c8","c9","c10"],"compiled":20}
 {"ev":"Phase","step":"cover-build","t0":"2026-12-01T10:35:00.000Z","t1":"2026-12-01T10:36:00.000Z","clone":"/t/b1","crates":["c1","c2","c3","c4","c5","c6","c7","c8","c9","c10"],"compiled":5}
 {"ev":"Phase","step":"cover-run","t0":"2026-12-01T10:40:00.000Z","t1":"2026-12-01T10:45:00.000Z","clone":"/t/b1","crates":["c1","c2","c3","c4","c5","c6","c7","c8","c9","c10"],"compiled":20}
+{"ev":"Slot","step":"cover-build","t0":"2026-12-01T10:41:00.000Z","t1":"2026-12-01T10:45:00.000Z","clone":"/t/b1","crates":["c1","c2","c3","c4","c5","c6","c7","c8","c9","c10"],"compiled":20}
+not json "cover-build"
+{"ev":"Phase","step":"cover-build","t0":"2026-12-01T10:56:00.000Z","t1":"2026-12-01T10:57:00.000Z","clone":"/t/b2","crates":["c1","c2","c3","c4","c5","c6","c7","c8","c9","c10"],"compiled":20}
 "#;
 
 const GIB: u64 = 1_073_741_824;
@@ -55,7 +59,7 @@ fn samples(dir: &Path) {
 }
 
 /// memwatch's notices, each at its file's time: 1.txt a kill at 10:15Z; 2.txt a warning at 10:20Z (no kill); 3.txt a kill at
-/// 08:00Z (before the window); 1.mine.txt the killed session's own copy (not the notice - never counted).
+/// 08:00Z (before the window); 4.txt a kill at 10:45Z; 1.mine.txt the killed session's own copy (not the notice - never counted).
 fn memwatch(dir: &Path) {
     let e = dir.join("events");
     std::fs::create_dir_all(&e).unwrap();
@@ -82,6 +86,7 @@ fn memwatch(dir: &Path) {
         "2026-12-01T10:20:00Z",
     );
     at("3.txt", "MEMGUARD at 03:00: ... so memguard killed rustc in the diagram container (1.1 GB), which ...", "2026-12-01T08:00:00Z");
+    at("4.txt", "MEMGUARD at 05:45: ... so memguard killed cargo in the diagram container (2.0 GB), which ...", "2026-12-01T10:45:00Z");
     at(
         "1.mine.txt",
         "MEMGUARD KILLED ONE OF YOUR PROCESSES at 05:15: l7r-gate ... memguard killed x (1 GB)",
@@ -118,15 +123,17 @@ fn the_workspace_builds_their_peaks_and_the_kills_are_counted() {
     let out = report(&dirs, window());
     assert_eq!(
         out,
-        "workspace coverage builds 2026-12-01T10:00:00Z..2026-12-01T11:00:00Z (a cover-build Phase line, 10 or more crates and 20 or more compiled: 470 T51's definition): 2\n\
+        "workspace coverage builds 2026-12-01T10:00:00Z..2026-12-01T11:00:00Z (a cover-build Phase line, 10 or more crates and 20 or more compiled: 470 T51's definition): 3\n\
          \x20 t0                         wall s  peak GiB  tree\n\
          \x20 2026-12-01T10:10:00.000Z    120.0      7.50  land\n\
          \x20 2026-12-01T10:30:00.000Z     90.0      8.00  b1\n\
-         wall time: median 105.0 s, range 90.0-120.0 s\n\
+         \x20 2026-12-01T10:56:00.000Z     60.0         -  b2\n\
+         wall time: median 90.0 s, range 60.0-120.0 s\n\
          peak memory (the samples' shared.used, memguard's reading): 8.00 GiB at 2026-12-01T10:30:30Z, over 6 samples\n\
          OOM kills (the samples' oom_kill counter's rises): 3\n\
-         memguard kills (memwatch's notices, by their files' times): 1\n\
-         \x20 2026-12-01T10:15:00Z  l7r-gate in the diagram container (1.6 GB)\n"
+         memguard kills (memwatch's notices, by their files' times): 2\n\
+         \x20 2026-12-01T10:15:00Z  l7r-gate in the diagram container (1.6 GB)\n\
+         \x20 2026-12-01T10:45:00Z  cargo in the diagram container (2.0 GB)\n"
     );
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -178,7 +185,7 @@ fn the_cli_reads_its_window_and_refuses_a_bad_one() {
         0.0,
     );
     assert_eq!(r.code, 0);
-    assert!(r.stdout.contains("): 2\n"), "{}", r.stdout);
+    assert!(r.stdout.contains("): 3\n"), "{}", r.stdout);
     // the default window opens at 470 T48's arrival on the lane and ends now: the fixture's builds are all before it
     let r = cli(&args(&[]), epoch_iso("2026-12-03T00:00:00Z"));
     assert!(

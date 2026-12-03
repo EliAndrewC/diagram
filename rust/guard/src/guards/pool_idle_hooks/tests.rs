@@ -892,5 +892,32 @@ fn a_session_the_lane_s_runner_started_is_never_held() {
     assert!(!out.contains("\"decision\":\"block\""), "{out}");
 }
 
+/// 470 T59: the handover rule through the guard - a coordinator's Stop past handover-at held with `make coordinator-handover`, its
+/// escape with no reason held, with one passed and recorded.
+#[test]
+fn the_guard_holds_a_stop_past_handover_at_and_records_each_verdict() {
+    crate::shared::log::quiet();
+    let (dir, clone) = world("handover", "");
+    let transcript = dir.join("t.jsonl");
+    let row = json!({"type": "assistant", "message": {"usage": {"input_tokens": 250_000, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}}});
+    put(&transcript, &format!("{row}\n"));
+    crate::shared::env::set("POOL_IDLE_ROOT", &clone);
+    let ask = |message: &str| {
+        let mut event = Event {
+            name: "Stop".to_owned(),
+            input: json!({"hook_event_name": "Stop", "session_id": "s1", "transcript_path": transcript, "last_assistant_message": message}),
+        };
+        run(&mut event, &[GUARD]).stdout
+    };
+    let held = ask("done");
+    let escaped = ask("HANDOVER_OK: the GM is mid-review");
+    let bare = ask("HANDOVER_OK:");
+    crate::shared::env::unset("POOL_IDLE_ROOT");
+    let blocked = held.contains("\"decision\":\"block\"");
+    assert!(blocked && held.contains("make coordinator-handover"));
+    assert!(!escaped.contains("coordinator-handover"), "{escaped}");
+    assert!(bare.contains("HANDOVER_OK with no reason"), "{bare}");
+}
+
 // GUARD_EDIT_OK: feature 468 T107 - the standing escape's tests, a module of their own
 mod standing;
