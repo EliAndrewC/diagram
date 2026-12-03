@@ -1,0 +1,87 @@
+window 2026-12-02T06:00:00Z to 2026-12-03T06:00:00Z; slot-wait lines 3603 (scratch left out)
+
+wide: 3167 lines, 103131.0 s; median 9.8 s, 90th 85.5, max 758.8
+  check-tier          1639 lines   29536.5 s  median    4.1  90th   47.2  max  509.5
+  done                 320 lines   18303.7 s  median   27.3  90th  145.0  max  685.6
+  -                    242 lines   14044.6 s  median   29.3  90th  139.0  max  468.4
+  rust-test            212 lines   10017.4 s  median   21.8  90th  113.1  max  658.5
+  task-add             152 lines    7216.5 s  median   24.1  90th  129.7  max  371.3
+  builder-checks       147 lines    7150.0 s  median   24.0  90th  127.6  max  758.8
+  crate-checks         174 lines    6148.6 s  median   15.9  90th   70.5  max  499.7
+  plan-section          59 lines    2577.0 s  median   25.3  90th  117.7  max  152.9
+  land                  37 lines    1962.4 s  median   16.4  90th  213.2  max  473.0
+  format                16 lines    1392.2 s  median   44.0  90th  310.2  max  330.5
+  render-sync           23 lines    1069.6 s  median   26.8  90th   85.8  max  343.8
+  guard-messages        23 lines     550.7 s  median   12.5  90th   36.3  max  208.5
+  builder-next           9 lines     511.6 s  median   22.5  90th  229.4  max  229.4
+  rust-cover            15 lines     425.7 s  median   14.3  90th   76.3  max  126.4
+  guard-edit            30 lines     380.8 s  median   12.3  90th   28.1  max   30.4
+  events-refile          8 lines     380.7 s  median   51.6  90th  109.7  max  109.7
+  under-load             6 lines     339.0 s  median   87.5  90th   97.1  max   97.1
+  lane-wait              6 lines     310.8 s  median   22.4  90th  164.6  max  164.6
+  docs                   6 lines     144.0 s  median   19.1  90th   51.0  max   51.0
+  pool-count             1 lines     137.0 s  median  137.0  90th  137.0  max  137.0
+  builder-brief          7 lines      93.7 s  median    4.8  90th   49.2  max   49.2
+  tier-review            5 lines      85.0 s  median    3.7  90th   51.7  max   51.7
+  lane-start             1 lines      51.6 s  median   51.6  90th   51.6  max   51.6
+  building-programs      2 lines      43.5 s  median   24.3  90th   24.3  max   24.3
+  gm-review              1 lines      43.4 s  median   43.4  90th   43.4  max   43.4
+  owe                    3 lines      42.9 s  median   16.6  90th   22.4  max   22.4
+  owed-done              4 lines      28.8 s  median    4.6  90th   21.4  max   21.4
+  holder-peaks           1 lines      25.0 s  median   25.0  90th   25.0  max   25.0
+  builder-done           4 lines      24.0 s  median    9.2  90th   12.7  max   12.7
+  repair-moot            1 lines      22.4 s  median   22.4  90th   22.4  max   22.4
+  audits                 1 lines      13.0 s  median   13.0  90th   13.0  max   13.0
+  rust-uncovered         1 lines      10.8 s  median   10.8  90th   10.8  max   10.8
+  modal-bundle           1 lines      10.6 s  median   10.6  90th   10.6  max   10.6
+  tick                   1 lines       9.6 s  median    9.6  90th    9.6  max    9.6
+  rust-recheck           2 lines       6.7 s  median    6.2  90th    6.2  max    6.2
+  tiers                  1 lines       6.4 s  median    6.4  90th    6.4  max    6.4
+  lane                   1 lines       3.8 s  median    3.8  90th    3.8  max    3.8
+  ledger-owed            1 lines       3.4 s  median    3.4  90th    3.4  max    3.4
+  file-staged            1 lines       2.8 s  median    2.8  90th    2.8  max    2.8
+  task-tag               1 lines       2.0 s  median    2.0  90th    2.0  max    2.0
+  carry-stacked          1 lines       1.8 s  median    1.8  90th    1.8  max    1.8
+  layout-check           1 lines       1.0 s  median    1.0  90th    1.0  max    1.0
+
+lane: 436 lines, 12261.8 s; median 14.3 s, 90th 66.1, max 823.9
+  done                 115 lines    4514.4 s  median   14.2  90th   92.5  max  823.9
+  check-tier            72 lines    2145.6 s  median   16.7  90th   78.4  max  187.4
+  builder-checks        88 lines    2098.4 s  median   15.1  90th   60.3  max  159.2
+  rust-test             76 lines    1791.2 s  median   16.6  90th   53.4  max  103.9
+  crate-checks          40 lines     890.1 s  median    6.6  90th   73.4  max   94.3
+  under-load            36 lines     562.8 s  median    6.3  90th   48.5  max   66.1
+  rust-lint              6 lines     112.4 s  median   20.5  90th   46.7  max   46.7
+  land                   1 lines      99.1 s  median   99.1  90th   99.1  max   99.1
+  task-add               1 lines      30.0 s  median   30.0  90th   30.0  max   30.0
+  lint-fix               1 lines      17.7 s  median   17.7  90th   17.7  max   17.7
+
+lane waits by the slot-small code that ended them (0 the lane, 2 a free wide slot, 1 none): {0: 246, 2: 190}
+
+by hour (UTC): wide s, lane s
+  2026-12-02T06   10802.1    428.8
+  2026-12-02T07   15905.8    900.9
+  2026-12-02T08    4661.4   1063.2
+  2026-12-02T09    2036.3    305.6
+  2026-12-02T10    2401.2    493.4
+  2026-12-02T11    4259.9    668.1
+  2026-12-02T12    4565.7    857.3
+  2026-12-02T13    3612.6   1649.0
+  2026-12-02T14    3781.0    218.4
+  2026-12-02T15    4211.3    294.3
+  2026-12-02T16    5328.8    655.4
+  2026-12-02T17     165.2     75.1
+  2026-12-02T18    1270.1    256.4
+  2026-12-02T19    2329.7     27.1
+  2026-12-02T20    7114.4    551.9
+  2026-12-02T21    7938.7   1583.7
+  2026-12-02T22    4631.9    415.0
+  2026-12-02T23    3453.6    243.3
+  2026-12-03T00    4606.4    314.9
+  2026-12-03T01     909.2    218.0
+  2026-12-03T02    2672.2    257.4
+  2026-12-03T03     180.4      0.0
+  2026-12-03T04    3485.8     86.1
+  2026-12-03T05    2807.2    698.3
+
+holds taken (holds.jsonl) by slot and step: {'small/lint': 1110, 'wide/tool-build': 811, 'wide/prewarm': 608, 'wide/build': 534, 'small/build': 331, 'overflow/lint': 154, 'wide/cover-build': 122, 'overflow/build': 91, 'wide/guard-cases': 68, 'wide/run': 14, 'every/cover-build': 11, 'wide/test': 7}

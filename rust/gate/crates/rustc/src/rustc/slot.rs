@@ -107,8 +107,9 @@ const DEFAULT: usize = 2;
 /// THE LANE'S WIDTH (GUESS, a knob: `L7R_BUILD_SLOTS_SMALL`): one. The room beside two wide builds at their p90s is about 1.0 GiB
 /// on 470 T45's measured base (the module's words), a build of one crate alone 1.42 GiB at the most measured and 0.64 after a body
 /// edit: one after a body edit fits, two do not.
-/// What would widen it: the wide slots' holders measured under 2.0 GiB each with the slot on, or a lane wait showing in `make
-/// task-time`.
+/// What would widen it: every wide holder kind's NO-WIDE p90 under 1.76 GiB in a `make holder-peaks` day with the lane's waits past
+/// 60 s a task landed (472 T15: on 2026-12-02..03 the lane waited 64.5 s a task, but the wide p90s reached 3.23-3.29 GiB, so it
+/// stays one; `dev/audits/build-slot.md`).
 const SMALL_DEFAULT: usize = 1;
 /// THE CEILING (GUESS, a knob: `L7R_BUILD_SLOT_CEILING` seconds): past it the call runs without a slot. Fifteen minutes outlasts the
 /// longest coverage build measured under three-way load (589 s), and is half the run lock's 1,800 s ceiling, which a slot's waiter

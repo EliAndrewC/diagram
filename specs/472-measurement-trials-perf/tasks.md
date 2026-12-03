@@ -32,3 +32,9 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T31 [benefit: 0.02 min/day, GUESS: about 15 git starts of 5-10 ms a make builder-next] keep:next after T13 (118 -> 44 git starts, observed 2026-12-02 by a git shim on PATH): the 11 git show of tasks.md/plan.md left are policy::asked's spec_text outside the ranking's Reads (rust/guard/shared/src/builder_queue/policy.rs asked, called from rust/gate/crates/task/src/builder_queue.rs's picks), and said() asks repairs::offer a second time after ranked (its lane log and repairs read again, 4 rev-list starts) - keep the Offer on the Ranking and let asked take the ranking's Reads
       research: rendering
+- [ ] T34 make task-add waits on a build slot for the gate tool's own build: 152 slot-wait lines, 7,216.5 s (median 24.1 s) over 2026-12-02T06:00Z-12-03T06:00Z (dev/measurements/2026-12-03/472-t15-lane-width/waits.txt) - read on a prebuilt binary as 470 T83 (e4578b2ef3) did for make plan-section (Makefile task-add)
+      research: rendering
+- [ ] T35 make task-time booked 805.0 of 1,923.2 min of slot-wait lines over 2026-12-02T06:00Z-12-03T06:00Z: the correctness tier's check-tier waits (528.0 min) and lines naming no make (234.1 min) are among those left out, where 472 T03 found every wait booked - book them or say where (rust/gate/crates/measure/src/measure/where_time/columns.rs; dev/measurements/2026-12-03/472-t15-lane-width/results.md)
+      research: rendering
+- [ ] T36 unused #[must_use] return of marks::end_in at rust/gate/crates/task/src/builder_done/withdrawn.rs:26 (468 T104, ba9424f8a6) warns at every build of the task crate - a lint red at the correctness tier; bind or handle it
+      research: rendering

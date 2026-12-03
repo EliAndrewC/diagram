@@ -1,0 +1,8 @@
+window 2026-12-02T06:00:00Z to 2026-12-03T06:00:00Z
+slot-wait lines 3603, 115392.8 s (1923.21 min)
+  wide: 3167 lines, 103131.0 s (1718.85 min)
+  lane: 436 lines, 12261.8 s (204.36 min)
+  scratch: 0 lines, 0.0 s (0.00 min)
+  no task field: 2410 lines, 66436.5 s
+slot-tell by code: {0: 2173, 1: 4750}
+slot-small by code: {0: 3781, 2: 703} lane wait spans 10165.05 s
