@@ -8,11 +8,16 @@
 //! named by a held Stop), and once closed `done` and `done_note`; an item's id is its line number. `l7r-promises.jsonl` - `utc`,
 //! `ruling`, `promise`, `named`.
 //!
-//! THE HOLD INTERVAL: the hook cannot know a trigger has come, so a Stop is held over an open item only when the item was written,
-//! or last named, [`HOLD_MINUTES`] or more ago - once an item an interval, never every turn of a long wait.
-//! Between two holds the open items are named, holding nothing, on one line at every prompt ([`note`]): a `UserPromptSubmit`'s
-//! output is read by the session, where a Stop has no word that does not hold the turn or keep it going.
+//! ONLY A DUE ITEM IS NAMED (468 T106, the GM 2026-12-03: "I'm seeing this pop up so much that I expect it will be costing us a
+//! lot of tokens"): an item is due once its `when` is a date, `YYYY-MM-DD` with an optional `THH:MM`, at or past ([`due`]). A `when`
+//! that names an event is the session's to act on when the event comes - the hook cannot see it - and `make owed` lists it; a Stop
+//! never names it. Before 468 T106 every open item held a Stop hourly (a whole extra turn; 5,289 bytes for the nine open on
+//! 2026-12-03) and three items' full text rode every prompt and task notification (1,185 bytes).
+//! THE HOLD INTERVAL: a Stop is held over a due item only when it was written, or last named, [`HOLD_MINUTES`] or more ago - once
+//! an item an interval, never every turn of a long wait. The prompt's line ([`note`]) names the due items, holding nothing, or is
+//! one short count while none is due: a `UserPromptSubmit`'s output is read by the session, where a Stop's word holds the turn.
 // GUARD_EDIT_OK: feature 461 T143 - the promise check and the owed list, a new module of the escalation Stop hook
+// GUARD_EDIT_OK: feature 468 T106 - a Stop and a prompt name only a due owed item
 
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
@@ -33,7 +38,7 @@ const HOLD_MINUTES: u64 = 60;
 /// promise before the check is taken as lost. Five times the longest of the session's 76 escalation-check runs (median 32 s, 90th
 /// percentile 65 s, longest 110 s: each agent transcript's first to last record, read 2026-11-28).
 const WAIT_MINUTES: u64 = 10;
-/// CONVENTION: how many open items the prompt's note names before `and <n> more`.
+/// CONVENTION: how many due items the prompt's note names before `and <n> more due`.
 const NOTED: usize = 3;
 const RULINGS: [&str; 4] = ["ALREADY-ENFORCED", "EXTEND", "FILE", "NOT-ENFORCED"];
 
@@ -117,15 +122,37 @@ fn shown(id: usize, row: &Value) -> String {
     format!("#{id} {note} (when: {when}; owed {utc})")
 }
 
-/// The open items written, or last named, a hold interval or more before `now`: each is marked named at `now` and returned as its
-/// line.
+/// Whether `row`'s trigger has come by `now`: its `when` opens with a date (`YYYY-MM-DD`, optionally `THH:MM` or ` HH:MM`) at or
+/// before `now`'s stamp. A `when` that names an event is never due here - the hook cannot see an event come.
+pub(crate) fn due(row: &Value, now: u64) -> bool {
+    let when = field(row, "when").trim().as_bytes();
+    let digit = |i: usize| when.get(i).is_some_and(u8::is_ascii_digit);
+    let shape = |n: &[usize], sep: &[(usize, u8)]| {
+        n.iter().all(|&i| digit(i)) && sep.iter().all(|&(i, c)| when.get(i) == Some(&c))
+    };
+    if !shape(&[0, 1, 2, 3, 5, 6, 8, 9], &[(4, b'-'), (7, b'-')]) {
+        return false;
+    }
+    let timed =
+        matches!(when.get(10), Some(b'T' | b' ')) && shape(&[11, 12, 14, 15], &[(13, b':')]);
+    let mut at = String::from_utf8_lossy(&when[..10]).into_owned();
+    if timed {
+        at.push('T');
+        at.push_str(&String::from_utf8_lossy(&when[11..16]));
+    }
+    let today = stamp(now);
+    at.as_str() <= &today[..at.len()]
+}
+
+/// The due open items written, or last named, a hold interval or more before `now`: each is marked named at `now` and returned
+/// as its line.
 pub(crate) fn remind(clone: &Path, now: u64) -> Vec<String> {
     let mut items = list(clone);
     let hold = hold_minutes() * 60;
     let mut late = Vec::new();
     for (i, row) in items.iter_mut().enumerate() {
         let last = secs(row, "at").max(secs(row, "reminded"));
-        if field(row, "state") == "open" && now >= last + hold {
+        if field(row, "state") == "open" && due(row, now) && now >= last + hold {
             late.push(shown(i + 1, row));
             row["reminded"] = json!(now);
         }
@@ -136,29 +163,48 @@ pub(crate) fn remind(clone: &Path, now: u64) -> Vec<String> {
     late
 }
 
-fn open_items(clone: &Path) -> Vec<String> {
-    let items = list(clone);
-    let open = items.iter().enumerate();
-    open.filter(|(_, r)| field(r, "state") == "open")
-        .map(|(i, r)| shown(i + 1, r))
+fn open_rows(clone: &Path) -> Vec<(usize, Value)> {
+    let items = list(clone).into_iter().enumerate();
+    items
+        .filter(|(_, r)| field(r, "state") == "open")
+        .map(|(i, r)| (i + 1, r))
         .collect()
 }
 
-/// THE PROMPT'S NOTE: the open items on one line, printed at every prompt (a `UserPromptSubmit`'s output is read by the session;
-/// a Stop has no word that does not hold it, so between two hourly holds an item was named nowhere).
+fn open_items(clone: &Path) -> Vec<String> {
+    open_rows(clone)
+        .iter()
+        .map(|(id, r)| shown(*id, r))
+        .collect()
+}
+
+/// THE PROMPT'S NOTE (468 T106): one short count while no open item is due; else the due items on one line - [`NOTED`], then a
+/// count - and the open count. Nothing while nothing is open.
 pub(crate) fn note(clone: &Path) -> Option<String> {
-    let open = open_items(clone);
-    let more = open.len().saturating_sub(NOTED);
-    let mut named: Vec<String> = open.into_iter().take(NOTED).collect();
-    if more > 0 {
-        named.push(format!("and {more} more (`make owed`)"));
+    let open = open_rows(clone);
+    if open.is_empty() {
+        return None;
     }
-    (!named.is_empty()).then(|| {
-        format!(
-            "OWED, OPEN - do each whose trigger has come, then `make owed-done ID=<n>`:\n  {}",
-            named.join("; ")
-        )
-    })
+    let now = now();
+    let due: Vec<String> = open
+        .iter()
+        .filter(|(_, r)| due(r, now))
+        .map(|(id, r)| shown(*id, r))
+        .collect();
+    let n = open.len();
+    if due.is_empty() {
+        return Some(format!("owed: {n} open, none due - `make owed`"));
+    }
+    let more = due.len().saturating_sub(NOTED);
+    let mut named: Vec<String> = due.into_iter().take(NOTED).collect();
+    if more > 0 {
+        named.push(format!("and {more} more due"));
+    }
+    named.push(format!("{n} open - `make owed`"));
+    Some(format!(
+        "OWED, DUE - do each, then `make owed-done ID=<n>`:\n  {}",
+        named.join("; ")
+    ))
 }
 
 fn record(guard: &str, event: &str, detail: &str, rule: &str) {
@@ -191,7 +237,7 @@ fn no(text: &str) -> Reply {
 
 fn owe(clone: &Path, note: &str, when: &str) -> Reply {
     if note.trim().is_empty() || when.trim().is_empty() {
-        return no("make owe: NOTE=\"<what is owed>\" and WHEN=\"<its trigger, in words>\" are both required");
+        return no("make owe: NOTE=\"<what is owed>\" and WHEN=\"<YYYY-MM-DD[THH:MM], or its trigger in words>\" are both required - only a dated WHEN is ever reminded");
     }
     let (mut items, at) = (list(clone), now());
     items.push(json!({"utc": stamp(at), "at": at, "note": note, "when": when, "state": "open", "reminded": 0}));

@@ -146,6 +146,7 @@ key	verdict	chars	guard	kind	by	over	head
 362dc7d1dfc04ec0	PASS	956	context-cap-hooks	refuse	ab7bffa0599f317c4		BLOCKED: this builder's context is N tokens, past the cap of N:
 36b624977e72b8cb	BASELINE	329	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a make driven by a named makefile. This project's targets are
 3798a4ec22a3cf50	BASELINE	144	idle-tests-hooks	notice	unreviewed - stood before 451 T170		idle-tests: ran NTNZ in Ns on N (make idle-tests; suspends N, deferrals
+37acd0bffa27dde7	PASS	219	escalation-hooks	refuse	a69ec4127820996d5		OWED, DUE: <the line> Do each and close it: make owed-done ID=<n>
 386f9fb8c2dc7f36	BASELINE	412	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this settlement-review would spend its round on work that has not
 3a133e4e5aab6458	BASELINE	839	measure-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (once): this tree's last full gate was GREEN N min ago.
 3a7aebecb09d29c8	BASELINE	162	idle-tests-hooks	notice	unreviewed - stood before 451 T170		idle-tests: ran NTNZ in Ns on N (<path>; suspends N, deferrals N):
@@ -336,6 +337,7 @@ key	verdict	chars	guard	kind	by	over	head
 899dad22d3b491e6	PASS	609	workflow-hooks	refuse	ac1df8d661090ad85		BLOCKED: an agent() call with no agentType: agent('x', {label: 'a'}) A default
 89f1e765dc3d1467	BASELINE	891	shell-check-hooks	refuse	unreviewed - shell-check's -m newline refusal: 5 shown a session, 4,455 characters - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		BLOCKED: a newline inside a -m message. Use the heredoc form, whose
 8a49f17b4b67dd64	PASS	353	no-poll-hooks	notice	ad-hoc sonnet message-check a47c24f9aada2922f (round 2), 2026-11-23		POLL_OK permitted this wait, and its process-match pattern was bracketed for you:
+8a5a3fd425ba8f54	PASS	144	escalation-hooks	notice	a69ec4127820996d5		OWED, DUE - do each, then `make owed-done ID=<n>`: <the line>
 8aed69c3f5028504	PASS	644	coordinator-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: <path> - a spec or plan is drafted by an agent,
 8b13cace90b4e733	PASS	363	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): a git commit or add of a change the gate
 8b65be9059e56665	BASELINE	200	new-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a new glossary file takes a RESERVED prefix, so parallel queues
@@ -397,6 +399,7 @@ a2b2e03a22787179	BASELINE	517	pair-hooks	refuse	unreviewed - stood before 451 T1
 a2e9e5c146e655bf	BASELINE	581	check-bundle-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this `entry-drift` dispatch points the agent at files IN the repository.
 a32f392b4fbbfd80	PASS	379	coordinator-hooks	refuse	message-check a86b8c8350a9b5e20		BLOCKED: <path> - the coordinating session's own code changes go to a
 a3a77719478f0198	BASELINE	719	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over <path> prints lines of <path> - the old
+a3d4c8b5bef67a59	PASS	36	escalation-hooks	notice	a69ec4127820996d5		owed: N open, none due - `make owed`
 a42fc44e26d0ee36	PASS	638	finished-run-hooks	refuse	message-check a020dd8baee5397e8		A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NOTHING WILL WAKE
 a4e8b33d776c3911	PASS	376	set-down-hooks	refuse	message-check a8e44cf51fbc35f55		BLOCKED: a builder slot is free - N of N builders running
 a518b7ae8b6d7fa0	PASS	410	no-branch-hooks	refuse	ab037abd616379837		BLOCKED (no-branch): the guard cannot read `$NEW` as a commit in <path>,

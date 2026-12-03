@@ -668,7 +668,7 @@ fn fixed(
     if c.open.is_empty() && stops.is_empty() {
         said.push_str(" - the review green\n");
         return Ok(carry(
-            &tier_review::read(common),
+            (&tier_review::read(common), common, now),
             batch,
             commit,
             &c,
@@ -685,7 +685,7 @@ fn fixed(
     );
     // 464 T126: the `fixed` line carries its `stops: no` findings red or green, which answers them - filed here too, or lost.
     let (said, _) = carry(
-        &tier_review::read(common),
+        (&tier_review::read(common), common, now),
         batch,
         commit,
         &c,
@@ -700,9 +700,10 @@ fn fixed(
 /// and where a filing failed, the `make task-add` to run by hand - exit 1, a green batch still green. The open findings it left
 /// open stopping nothing (464 T124) are filed after its own, each under its change's feature (else [`HOME`]) with its first words.
 /// Asked on a red check too (464 T126): its `fixed` line carries them as well, which answers them, so filed only on green they
-/// vanished from the record; its own `stops: yes` findings stay the batch's red and are filed as nothing.
+/// vanished from the record; its own `stops: yes` findings stay the batch's red and are filed as nothing. Each one filed is
+/// recorded DEFERRED to its task (`tier_review::defer`, 468 T106), the answer a later void of the fix-up leaves standing.
 fn carry(
-    log: &[serde_json::Value],
+    (log, common, now): (&[serde_json::Value], &Path, &str),
     batch: &str,
     commit: &str,
     c: &tier_review::Checked,
@@ -741,6 +742,12 @@ fn carry(
         match file(tree, &feature, &title) {
             Ok(task) => {
                 let _ = writeln!(said, "  carried: {id} filed as {feature} {task}");
+                if let Err(why) =
+                    tier_review::defer(common, now, batch, &id, &format!("{feature} {task}"))
+                {
+                    code = 1;
+                    let _ = write!(said, "  deferred: {id} NOT recorded - {why}");
+                }
             }
             Err(why) => {
                 code = 1;

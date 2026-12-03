@@ -757,3 +757,78 @@ fn the_tier_cycle_agent_file_waits_for_its_reviewer_in_its_own_turn() {
     let promised = text.contains("in the FOREGROUND - never `run_in_background`");
     assert!(!promised, "a foreground dispatch promised");
 }
+
+/// A FINDING DEFERRED TO A FILED TASK OUTLIVES ITS FIX-UP'S VOID (468 T106; lane-125, 2026-12-03 07:32Z): the fix-up check left
+/// f180 - the before/after hook-cost figure, measurable only once 468 T106 runs on main - `OPEN ... | stops: no`, and it was filed
+/// as a task; a cut then voided the fix-up, its `fixed` line answering nothing, so f180 read red again and ejected T106, the
+/// change the GM most wanted landed. The filing is recorded as the finding's answer (`deferred`, the task's id) and a void leaves
+/// it standing; the finding the voided fix-up answered in its code (f179) is red again, its fix gone with the commit.
+#[test]
+fn a_finding_the_fix_up_deferred_to_a_filed_task_stays_answered_when_the_fix_up_is_voided() {
+    let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-deferred-void");
+    let common = dir.path();
+    let changes = [Change {
+        commit: "93b9c6eb54".to_owned(),
+        feature: "468".to_owned(),
+        tasks: vec!["T106".to_owned()],
+    }];
+    let review = "FINDING 93b9c6eb54 | prose | dependent: no | occurred: no | docs/guards.md still says hourly\n\
+                  FINDING 93b9c6eb54 | scope | dependent: no | occurred: yes | no after figure\nVERDICT: FINDINGS\n";
+    tier_review::record(common, "t", "lane-125", &changes, review).unwrap();
+    let file = |_: &Path, _: &str, _: &str| Ok("T116".to_owned());
+    let check = common.join("c1");
+    let reply = "ANSWERED f1 | the row restated\nOPEN f2 | stops: no | the after figure needs T106 live\nVERDICT: FINDINGS\nSTOPS: no\n";
+    std::fs::write(&check, reply).unwrap();
+    let (said, code) = super::fixed(
+        (common, common),
+        "u",
+        "lane-125",
+        "48c4a2da2d",
+        &check,
+        &file,
+    )
+    .unwrap();
+    assert_eq!(code, 0, "{said}");
+    assert!(said.contains("  carried: f2 filed as 468 T116\n"), "{said}");
+    let log = tier_review::read(common);
+    let deferred: Vec<_> = log.iter().filter(|l| l["event"] == "deferred").collect();
+    assert_eq!(deferred.len(), 1, "{log:?}");
+    assert_eq!(
+        (&deferred[0]["id"], &deferred[0]["task"]),
+        (&json!("f2"), &json!("468 T116"))
+    );
+    tier_review::void(common, "v", "lane-125", "48c4a2da2d").unwrap();
+    let units = tier_review::state(&tier_review::read(common), "lane-125").units();
+    assert_eq!(units, ["review f1 prose"]);
+}
+
+/// 468 T106: a deferral the log cannot take is said with the filing, exit 1 - the task filed, its answer unrecorded.
+#[test]
+fn a_deferral_the_log_cannot_take_is_said() {
+    let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-deferred-unwritable");
+    let common = dir.path();
+    let changes = [Change {
+        commit: "aaa111".to_owned(),
+        feature: "468".to_owned(),
+        tasks: vec!["T106".to_owned()],
+    }];
+    let review = "FINDING aaa | scope | dependent: no | occurred: no | a line\nVERDICT: FINDINGS\n";
+    tier_review::record(common, "t", "lane-1", &changes, review).unwrap();
+    let log = tier_review::path(common);
+    let file = |_: &Path, _: &str, _: &str| {
+        std::fs::remove_file(&log).unwrap();
+        std::fs::create_dir(&log).unwrap();
+        Ok("T9".to_owned())
+    };
+    let check = common.join("c1");
+    std::fs::write(
+        &check,
+        "OPEN f1 | stops: no | left\nVERDICT: FINDINGS\nSTOPS: no\n",
+    )
+    .unwrap();
+    let (said, code) =
+        super::fixed((common, common), "u", "lane-1", "fff999", &check, &file).unwrap();
+    assert_eq!(code, 1, "{said}");
+    let both = "  carried: f1 filed as 468 T9\n  deferred: f1 NOT recorded - tier review: ";
+    assert!(said.contains(both), "{said}");
+}

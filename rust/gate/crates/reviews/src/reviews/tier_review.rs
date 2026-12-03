@@ -9,7 +9,9 @@
 //! - `fixed` - `batch`, `ids` (the findings the fix-up answered), `open` (those it left open), `findings` (the ids filed on the
 //!   fix-up's own commit), `commit` (the fix-up's commit), `checked` true;
 //! - `voided` - `batch`, `commit`: the fix-up's commit dropped from the batch (a cut's candidate could not take it again), so its
-//!   `fixed` line answers nothing, and the findings filed on that commit are moot (464 T72: its code is out of the batch).
+//!   `fixed` line answers nothing, and the findings filed on that commit are moot (464 T72: its code is out of the batch);
+//! - `deferred` - `batch`, `id`, `task` (`<feature> T<n>`): a finding a fix-up check carried (`stops: no`) filed as that follow-up
+//!   task, which is its answer whatever becomes of the fix-up ([`defer`], 468 T106).
 //!
 //! A FINDING IS A RED of the tier (FR-012: "`main` moves only on a green batch, the review included"), fixed by FR-004's one fix-up
 //! builder on top of the batch as a coverage or lint red is: [`state`] reads a batch as `Owed` (no `reviewed` line), `Red` (a
@@ -562,6 +564,27 @@ pub fn void(common: &Path, now: &str, batch: &str, commit: &str) -> Result<(), S
     )
 }
 
+/// Batch `batch`'s finding `id` DEFERRED to the follow-up `task` filed for it (`<feature> T<n>`; the module's doc): one line, where
+/// none defers it yet. WHY its own line and not the `fixed` line's `carried` alone (468 T106; lane-125, 2026-12-03 07:32Z): a cut
+/// voided the fix-up whose check carried f180 - a before/after figure measurable only once 468 T106 ran on main, already filed as
+/// a task - so the void undid the carry, f180 read red again and ejected T106. The filed task answers a deferred finding, not the
+/// fix-up's code, so a void leaves it standing; the findings the fix-up's code answered are red again as before.
+///
+/// # Errors
+///
+/// The log that cannot be written.
+pub fn defer(common: &Path, now: &str, batch: &str, id: &str, task: &str) -> Result<(), String> {
+    let log = read(common);
+    let deferred = |l: &Value| l["event"] == "deferred" && l["batch"] == batch && l["id"] == id;
+    if log.iter().any(deferred) {
+        return Ok(());
+    }
+    append(
+        common,
+        &[json!({"utc": now, "event": "deferred", "batch": batch, "id": id, "task": task})],
+    )
+}
+
 /// Each open finding of `batch` with the commit it is on and its text, for the fix-up check's bundle.
 #[must_use]
 pub fn open_findings(log: &[Value], batch: &str) -> Vec<(String, String, String)> {
@@ -661,7 +684,8 @@ pub fn state_less(log: &[Value], batch: &str, ejected: &[String]) -> State {
 }
 
 /// The ids one batch's lines `own` settle: those its `fixed` lines answer - their `ids` and the `stops: no` findings they `carried`
-/// (464 T64), a voided fix-up's none - and every finding filed ON a voided fix-up's commit, MOOT (464 T72). WHY moot and not red: a
+/// (464 T64), a voided fix-up's none - every finding deferred to a filed task ([`defer`]), voided or not (468 T106) - and every finding
+/// filed ON a voided fix-up's commit, MOOT (464 T72). WHY moot and not red: a
 /// cut dropped that commit from the batch, so the code a finding on it names is no longer the batch's; read red, the next fix-up was
 /// briefed to fix code the candidate does not hold. The findings the voided fix-up answered stay red: their changes are still there.
 fn answered<'a>(own: &[&'a Value]) -> Vec<&'a str> {
@@ -682,6 +706,11 @@ fn answered<'a>(own: &[&'a Value]) -> Vec<&'a str> {
             l["ids"].as_array().into_iter().flatten().chain(carried)
         })
         .chain(moot)
+        .chain(
+            own.iter()
+                .filter(|l| l["event"] == "deferred")
+                .map(|l| &l["id"]),
+        )
         .filter_map(Value::as_str)
         .collect()
 }

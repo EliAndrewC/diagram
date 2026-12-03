@@ -38,7 +38,7 @@ fn the_list_s_commands() {
     crate::shared::env::set("L7R_OWED_NOW", "86400");
     assert_eq!(run(&["owed", &at]).0, "nothing is owed\n");
     let (_, err, code) = run(&["owe", &at, "file it", " "]);
-    assert_eq!((err.as_str(), code), ("make owe: NOTE=\"<what is owed>\" and WHEN=\"<its trigger, in words>\" are both required\n", 2));
+    assert_eq!((err.as_str(), code), ("make owe: NOTE=\"<what is owed>\" and WHEN=\"<YYYY-MM-DD[THH:MM], or its trigger in words>\" are both required - only a dated WHEN is ever reminded\n", 2));
     assert_eq!(run(&["owe", &at, "", "later"]).2, 2);
     assert_eq!(run(&["owe", &at, "file it", "the landing"]).2, 0);
     assert_eq!(run(&["owe", &at, "tag T117", "r9 lands"]).2, 0);

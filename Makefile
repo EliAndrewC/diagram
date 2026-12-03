@@ -1021,7 +1021,7 @@ gm-escalated:   ## [project] record escalation-check's verdict on an owed questi
 	@if [ -z "$(F)" ] || [ -z "$(ROW)" ] || [ -z "$(VERDICT)" ] || [ -z "$$REASON" ]; then printf 'make gm-escalated: F=, ROW=, VERDICT= and REASON= are required\n' >&2; exit 2; fi
 	@cd "$$(git rev-parse --show-toplevel)" && scripts/gates/l7r-gate.sh gm-review escalated "$(F)" "$(ROW)" "$(VERDICT)" "$$REASON" "$(SUPERSEDED_BY)"
 
-owe:            ## [project] write a one-off you have put off onto the owed list, which a Stop hook reads - a file of the clone's git directory, so it works while a gate runs (461 T143)   NOTE="<what is owed>" WHEN="<its trigger, in words>"
+owe:            ## [project] write a one-off you have put off onto the owed list, which a Stop hook reads - a file of the clone's git directory, so it works while a gate runs (461 T143)   NOTE="<what is owed>" WHEN="<YYYY-MM-DD[THH:MM], or its trigger in words: only a date is reminded>"
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation owe "$$root" "$$NOTE" "$$WHEN"
 owed:           ## [project] the owed list's open items, each with its id, its trigger and when it was owed (461 T143)
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation owed "$$root"

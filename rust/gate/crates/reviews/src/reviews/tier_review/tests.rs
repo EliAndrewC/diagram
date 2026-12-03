@@ -645,3 +645,22 @@ fn the_fix_up_check_judges_a_small_behavior_fix_and_keeps_the_reason_one_pass_co
         assert!(text.contains(asked), "{asked}: {text}");
     }
 }
+
+/// 468 T106 (lane-125's f180): a `deferred` line - a carried finding filed as a follow-up task, the task its answer - answers the
+/// finding though the fix-up that carried it is voided; the voided fix-up's code answers nothing, and a deferral of another batch
+/// none of this one's.
+#[test]
+fn a_deferred_finding_is_answered_by_its_task_through_a_void_of_its_fix_up() {
+    let dir = scratch("tier-review-deferred");
+    let common = dir.path();
+    record(common, "t", "464-1", &three(), REPLY).unwrap();
+    let reply = "ANSWERED f1 | x\nOPEN f2 | stops: no | measurable once live\nVERDICT: FINDINGS\nSTOPS: no\n";
+    fixed(common, "u", "464-1", "fff999", reply).unwrap();
+    super::defer(common, "w", "464-2", "f1", "464 T9").unwrap();
+    super::defer(common, "w", "464-1", "f2", "464 T8").unwrap();
+    super::defer(common, "w", "464-1", "f2", "464 T8").unwrap();
+    void(common, "v", "464-1", "fff999").unwrap();
+    let log = read(common);
+    assert_eq!(log.iter().filter(|l| l["event"] == "deferred").count(), 2);
+    assert_eq!(state(&read(common), "464-1").units(), ["review f1 edge"]);
+}
