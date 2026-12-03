@@ -52,7 +52,7 @@ that command.
    `run_in_background` (it launches in the background whatever you ask; the wait above is yours) - its prompt exactly:
    - review: `MODE 4, batched: read <BUNDLE> and reply as it says`
    - check: `MODE 4, the fix-up check: read <BUNDLE> and reply as it says`
-   A refusal by a guard is answered as its message says and the dispatch sent again once; a second refusal ends the cycle (step 6).
+   A refusal by a guard is answered as its message says and the dispatch sent again once; a second refusal ends the cycle (step 7).
 3. **The reply, saved.** `make tier-review DO=reply` (the wait above) writes it WHOLE to `<BUNDLE without its .md>.reply.md`, beside
    the bundle in the lane's reviews directory; you never retype it.
 4. **The record**, one command:
@@ -63,23 +63,30 @@ that command.
    prompt the step-2 prompt followed by `Your earlier reply was refused by make tier-review: <its message, verbatim>. Reply again,
    in the bundle's form.` and the earlier reply; wait for it, save and record it as above. Never `SendMessage` the first reviewer: measured
    2026-11-29 (464 T84's probe), a resumed agent's reply comes only as a later notice, after your turn has ended. A second refusal
-   ends the cycle (step 6).
+   ends the cycle (step 7).
    WHAT GOES TO THE FIX-UP AND WHAT IS FILED (468 T91; the GM 2026-12-03: "if we discover simple things which need to be fixed,
    like linting or some minor comment tweak or something at the develop -> main stage, why can't the tooling spawn an agent to do
    it without filing a task?"): `DO=record` files NO task. Every finding it records - prose, a comment, a stale task line, and a
    small behavior fix with its test - is a red of the batch that its ONE fix-up mends in its one commit (the runner's headless
    builder is handed each finding's text). Only `DO=fixed` files, and only what that one pass left: an `OPEN ... | stops: no`
    line (the fix-up's Decisions list saying why one pass could not fix it, carried in the task's title) and the fix-up's own
-   `stops: no` findings. Never `make task-add` a finding yourself: the record files it, and a second filing doubles it.
+   `stops: no` findings - save one a task line already carries, which it names (`already carried as <task>`, 468 T117). Never
+   `make task-add` a finding yourself: the record files it, and a second filing doubles it.
 5. **The ledger row.** `cd <CLONE> && make ledger-owed WRITE="the tier review of <BATCH>, recorded with make tier-review
    DO=record" SUBJECT="<your step-2 prompt, exactly>"` (check: `WRITE="the fix-up check of <BATCH>, recorded with make tier-review
    DO=fixed"`). `SUBJECT=` writes only the passes whose prompt opens with it - your dispatches, the re-dispatch's too - and leaves the
    session's other owed passes to their own writes (464 T87); never run `WRITE=` without it, which writes every owed pass of the
-   session with your words. Commit nothing: the ledger's row is carried by the session's next commit, as its hand-written rows are.
-6. **Return ONE line** and stop, nothing before or after it:
+   session with your words. Add `COMMIT="the ledger row of <BATCH>'s tier review"` (check: `"... fix-up check"`) to the same
+   command: it commits your rows alone on the clone's HEAD (467 T42), the session's own uncommitted rows left in the tree.
+6. **The filing.** `cd <CLONE> && make file-staged COMMITTED=1` - it files the clone's HEAD onto `staging`, committing nothing:
+   your ledger commit and, for a check, the carried task lines `DO=fixed` committed alone (its `committed alone on the tree's HEAD`
+   line). WHY (468 T117): the cycle left lane-125's carried task lines and its ledger row uncommitted in the coordinator's tree, and
+   the session filed them by hand twice in one night (2026-12-03 ~07:40Z, ~08:25Z). Never `make file-staged` without `COMMITTED=1`:
+   a plain filing commits the session's own uncommitted edits with yours. A refusal or a stop is said in your line, never retried.
+7. **Return ONE line** and stop, nothing before or after it:
 
 ```
-tier-cycle <BATCH> <review|check>: recorded - <DO=state's line>; reply <the reply's file>; ledger <n> written
+tier-cycle <BATCH> <review|check>: recorded - <DO=state's line>; reply <the reply's file>; ledger <n> written; filed <file-staged's first line, one clause>
 tier-cycle <BATCH> <review|check>: STOPPED at <step> - <the refusal or error, verbatim, one clause>; reply <file or "none">
 ```
 
@@ -88,4 +95,4 @@ tier-cycle <BATCH> <review|check>: STOPPED at <step> - <the refusal or error, ve
 - Judge the batch, edit the reply, or add a finding of your own.
 - Dispatch any agent but `spec-fidelity`, or more than two.
 - Start, step or resume the lane (`make lane-start`): its runner takes the batch at its next poll.
-- Push, land, commit or rewrite history.
+- Push, land or rewrite history, or commit but through step 5's `COMMIT=` and step 6's filing.

@@ -426,6 +426,36 @@ fn run(
     Ok(reply)
 }
 
+/// THE CLONE'S HEAD FILED, NOTHING COMMITTED (468 T117; `make file-staged COMMITTED=1`): the commits a tool made on the clone's HEAD
+/// alone - the fix-up check's carry (`make tier-review DO=fixed`, the lane crate's `review::own`) and the ledger's rows (`make
+/// ledger-owed COMMIT=`, 467 T42) - brought under `staging` by steps 3 to 5, step 2 skipped: every uncommitted change, the session's own
+/// tasks.md edit too, is left as it stands and named. WHY: the headless `tier-cycle` wrote lane-125's carried task lines and its ledger
+/// row in the coordinator's tree and left them, and the session filed them by hand twice in one night (2026-12-03 ~07:40Z, ~08:25Z);
+/// a plain filing would have swept the session's own uncommitted edits into the tier-cycle's commit.
+#[must_use]
+pub fn file_committed(tree: &Path, between: Option<&dyn Fn()>) -> Reply {
+    match committed_only(tree, between) {
+        Ok(reply) => reply,
+        Err(why) => said(String::new(), format!("file-staged: {why}\n"), 1),
+    }
+}
+
+fn committed_only(tree: &Path, between: Option<&dyn Fn()>) -> Result<Reply, String> {
+    if let Some(why) = ground(tree)? {
+        return Ok(refused(&why));
+    }
+    let left = lines(&git(tree, &["diff", "HEAD", "--no-renames", "--name-only"])?.1);
+    let mut reply = filing(tree, &left, false, between)?;
+    if !left.is_empty() {
+        let _ = writeln!(
+            reply.stdout,
+            "file-staged: COMMITTED=1 committed nothing - left uncommitted as it stands: {}",
+            left.join("; ")
+        );
+    }
+    Ok(reply)
+}
+
 /// Steps 3 to 5 and their reply, `made` whether step 2 committed and `left` the paths it left uncommitted.
 fn filing(
     tree: &Path,
@@ -566,7 +596,8 @@ fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
     })
 }
 
-/// `l7r-gate land --file-staged` (`make file-staged`), from the clone: `MSG` and `FILES` read from the environment, as
+/// `l7r-gate land --file-staged` (`make file-staged`), from the clone: `MSG`, `FILES` and `COMMITTED` ([`file_committed`]) read from
+/// the environment, as
 /// `make builder-done` reads MSG.
 #[must_use]
 pub fn cli(tree: &Path) -> Reply {
@@ -576,7 +607,21 @@ pub fn cli(tree: &Path) -> Reply {
         .split_whitespace()
         .map(str::to_owned)
         .collect();
-    file(tree, &msg, &files, None)
+    chosen(
+        tree,
+        &msg,
+        &files,
+        &std::env::var("COMMITTED").unwrap_or_default(),
+    )
+}
+
+/// The filing `COMMITTED` chooses: a set value files HEAD alone ([`file_committed`]), refused beside a `MSG` or `FILES`.
+fn chosen(tree: &Path, msg: &str, files: &[String], committed: &str) -> Reply {
+    match (!committed.trim().is_empty(), msg.trim().is_empty() && files.is_empty()) {
+        (true, true) => file_committed(tree, None),
+        (true, false) => refused("COMMITTED=1 files the clone's HEAD and commits nothing, so MSG= and FILES= name nothing to it - give one or the other"),
+        (false, _) => file(tree, msg, files, None),
+    }
 }
 
 mod held;

@@ -876,3 +876,47 @@ fn a_report_path_is_a_feature_s_report_or_under_its_report_directory() {
 }
 
 mod held;
+
+/// 468 T117, RED FIRST: the headless tier-cycle's commits - its carried task lines and its ledger row, each committed alone on the
+/// clone's HEAD - are filed by `COMMITTED=1` with nothing committed: the session's own uncommitted tasks.md edit stays in the tree,
+/// named; refused beside a MSG or FILES; nothing new is nothing to file.
+#[test]
+fn committed_files_the_clone_s_head_alone_and_leaves_every_uncommitted_edit() {
+    let w = World::new("file-staged-committed", STAGED);
+    let tool_s =
+        "the tier review of lane-125: the fix-up's carried findings filed as 451 T10 (468 T117)";
+    put(&w.root, TASKS_MD, &with_task("T10"));
+    git(&w.root, &["commit", "-qam", tool_s]);
+    let made = w.rev("HEAD");
+    put(
+        &w.root,
+        TASKS_MD,
+        &with_task("T10").replace("T1 ", "T1 edited "),
+    );
+    let said = super::chosen(&w.root, "", &[], "1");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(w.rev(STAGING), made);
+    assert_eq!(git(&w.root, &["log", "-1", "--format=%s"]), tool_s);
+    let left = format!(
+        "file-staged: COMMITTED=1 committed nothing - left uncommitted as it stands: {TASKS_MD}"
+    );
+    assert!(said.stdout.contains(&left), "{}", said.stdout);
+    assert_eq!(
+        git(&w.root, &["status", "--porcelain", "--untracked-files=no"]),
+        format!("M {TASKS_MD}")
+    );
+    let again = super::chosen(&w.root, "", &[], "1");
+    assert!(again.stdout.contains("nothing to file"), "{}", again.stdout);
+    let both = super::chosen(&w.root, "451: x", &[], "1");
+    assert_eq!(both.code, 2);
+    assert!(
+        both.stderr
+            .contains("COMMITTED=1 files the clone's HEAD and commits nothing"),
+        "{}",
+        both.stderr
+    );
+    let off = World::new("file-staged-committed-off", "{}\n");
+    assert_eq!(super::file_committed(&off.root, None).code, 2);
+    let nowhere = off.dir.join("nowhere");
+    assert_eq!(super::file_committed(&nowhere, None).code, 1);
+}

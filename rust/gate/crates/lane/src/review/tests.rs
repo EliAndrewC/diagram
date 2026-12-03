@@ -751,6 +751,8 @@ fn the_tier_cycle_agent_file_waits_for_its_reviewer_in_its_own_turn() {
         "make tier-review DO=reply OUTPUT=",
         "Never end your turn while the reviewer runs",
         "468 T26",
+        "make file-staged COMMITTED=1",
+        "COMMIT=\"the ledger row of",
     ] {
         assert!(text.contains(rule), "{} lost {rule:?}", file.display());
     }

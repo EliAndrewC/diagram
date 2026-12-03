@@ -457,6 +457,10 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
     };
     let title = estimated.as_str();
     let root = repo_root(cwd);
+    // a finding of a batch already carried as a task (468 T117): that line named, nothing written
+    if let Some(refused) = carried::refusal(&root, title, env) {
+        return refused;
+    }
     let Some(d) = spec_dir(&root, &args[0]).filter(|d| d.join("tasks.md").is_file()) else {
         return reply(
             String::new(),
@@ -775,6 +779,7 @@ fn file<'a>(
     Ok((out, err, filing, placed))
 }
 
+pub mod carried;
 mod held;
 pub mod in_flight;
 mod quick;

@@ -22,7 +22,10 @@
 //!   stays green for it, so the runner lands it, and each is filed as a task line (`make task-add`'s own code, [`file_task`]) under
 //!   the feature the answered findings share, else [`HOME`] - in place of the hand-written `fixed` line of 2026-11-29 (lane-24).
 //!   An open finding the check leaves `OPEN ... | stops: no` (464 T124: a stale task line, a scope point; lane-34's f56) is carried
-//!   the same way, filed under its own change's feature.
+//!   the same way, filed under its own change's feature. A finding a task line already carries - its deferral, or an open line of
+//!   the tree or of `staging` naming the batch and the finding - is named, never filed again (468 T117,
+//!   `l7r_gate_task::task_add::carried`), and what the carry wrote is committed alone on the tree's HEAD ([`own`]), for the
+//!   `tier-cycle`'s `make file-staged COMMITTED=1` to file onto `staging`, so no filing is left to the session's hand.
 //! - `reply <output-file> <reply-file>` waits, at most [`wait_reply::WAIT`] a call, for the reviewer's final reply in its transcript
 //!   and saves it whole (468 T26): the `tier-cycle` agent's wait in its own turn, exit 3 while it is owed. It IS the general
 //!   `make wait-reply FORM=verdict` ([`wait_reply::await_reply`] in [`Form::Verdict`], 468 T33), its saved line pointing on to the
@@ -701,7 +704,8 @@ fn fixed(
 /// open stopping nothing (464 T124) are filed after its own, each under its change's feature (else [`HOME`]) with its first words.
 /// Asked on a red check too (464 T126): its `fixed` line carries them as well, which answers them, so filed only on green they
 /// vanished from the record; its own `stops: yes` findings stay the batch's red and are filed as nothing. Each one filed is
-/// recorded DEFERRED to its task (`tier_review::defer`, 468 T106), the answer a later void of the fix-up leaves standing.
+/// recorded DEFERRED to its task (`tier_review::defer`, 468 T106), the answer a later void of the fix-up leaves standing. One already
+/// carried is named and deferred to its line, and the filings are committed alone on the tree's HEAD (468 T117, [`own`]).
 fn carry(
     (log, common, now): (&[serde_json::Value], &Path, &str),
     batch: &str,
@@ -738,13 +742,30 @@ fn carry(
         (id.clone(), feature, title)
     });
     let mut code = 0;
+    let mut before = own::Before::default();
+    let mut filed = Vec::new();
     for (id, feature, title) in own.chain(left).collect::<Vec<_>>() {
-        match file(tree, &feature, &title) {
+        // a finding already carried as a task (468 T117: lane-125's f180, T114 beside repair r178's T116) is named, not filed again
+        let task = match l7r_gate_task::task_add::carried::line(Some(common), tree, batch, &id) {
+            Some(task) => {
+                let _ = writeln!(
+                    said,
+                    "  carried: {id} already carried as {task} - named, not filed again (468 T117)"
+                );
+                Ok(task)
+            }
+            None => {
+                before.take(tree, &feature);
+                file(tree, &feature, &title).map(|task| {
+                    let _ = writeln!(said, "  carried: {id} filed as {feature} {task}");
+                    filed.push(format!("{feature} {task}"));
+                    format!("{feature} {task}")
+                })
+            }
+        };
+        match task {
             Ok(task) => {
-                let _ = writeln!(said, "  carried: {id} filed as {feature} {task}");
-                if let Err(why) =
-                    tier_review::defer(common, now, batch, &id, &format!("{feature} {task}"))
-                {
+                if let Err(why) = tier_review::defer(common, now, batch, &id, &task) {
                     code = 1;
                     let _ = write!(said, "  deferred: {id} NOT recorded - {why}");
                 }
@@ -753,6 +774,24 @@ fn carry(
                 code = 1;
                 let _ = writeln!(said, "  carried: {id} NOT filed ({why}) - file it by hand: make task-add F={feature} TITLE=\"{}\"", title.replace('"', "'"));
             }
+        }
+    }
+    if filed.is_empty() {
+        return (said, code);
+    }
+    // what the carry wrote committed alone on the tree's HEAD (468 T117), which the tier-cycle's make file-staged COMMITTED=1 files
+    let message = format!(
+        "the tier review of {batch}: the fix-up {short}'s carried findings filed as {} (468 T117)",
+        filed.join(", ")
+    );
+    match own::commit(tree, &before, &message) {
+        Ok(Some(sha)) => {
+            let _ = writeln!(said, "  committed alone on the tree's HEAD as {sha}: make file-staged COMMITTED=1 files it onto staging");
+        }
+        Ok(None) => {}
+        Err(why) => {
+            code = 1;
+            let _ = writeln!(said, "  NOT committed ({why}) - the lines stay written in {}: make file-staged MSG=\"{message}\"", tree.display());
         }
     }
     (said, code)
@@ -813,6 +852,8 @@ fn out(stdout: String, stderr: String, code: i32) -> Reply {
         code,
     }
 }
+
+mod own;
 
 #[cfg(test)]
 mod tests;
