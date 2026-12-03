@@ -24,8 +24,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T134 the after-figure of 468 T130 (pool-idle's standing over a freed tree with the same next picks, on main since 2026-12-03 13:12Z): Stop blocks over the coordinator session's next 3 h with dev/measurements/2026-12-03/468-t115-hook-cost-after/measure.py - 5 of T107's 12 after-window blocks (10:58Z-13:20Z) re-held a pick the session had passed over by POOL_IDLE_OK because a tree was freed since; T130's case, not measurable in its 3 minutes on main (found by 468 T115)
       research: rendering
-- [ ] T136 [bugfix] the lane forms a batch from develop while develop lacks main's last landing that staging has already taken (take-main), so the batch cannot merge and is filed as an integrate repair that the correctness tier then settles by itself: 3 times on 2026-12-03 (lane-138 r189 13:14Z, lane-140 r192 14:03Z, lane-141 r193 14:08Z; each main's own tick of 468 tasks.md/plan.md against develop's newer edits), each a dead batch and a lane-wait wake to the session. Wait for develop to hold staging's taken main before forming (or skip forming while a take-main is in the tier), and file no repair - nor wake the session - for a conflict a take-main in flight settles
-      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
