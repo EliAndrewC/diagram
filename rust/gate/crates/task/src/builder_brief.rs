@@ -315,7 +315,7 @@ fn plan_read(task: &str) -> String {
 }
 
 /// The words that take the brief's tree: an integrate repair's handout leaves its conflict in the tree, resolving it that builder's
-/// job (461 T95).
+/// job (461 T95), and so does any brief that is no repair, over its task's own done commit (470 T85).
 fn take(a: &Ask, key: &str, repair: Option<&Repair>, staged: bool) -> Vec<String> {
     let mut words = vec!["take".to_owned(), a.task.to_owned(), key.to_owned()];
     // a measurement's warm tree takes a small share past the memory line (470 T47)
@@ -335,7 +335,10 @@ fn take(a: &Ask, key: &str, repair: Option<&Repair>, staged: bool) -> Vec<String
         words.push(pick);
         return words;
     }
-    if repair.is_some_and(|r| r.kind == repairs::INTEGRATE) {
+    // ...and a brief that is no repair keeps its task's own done commit's conflict too (470 T85): a build half kept off `staging`
+    // meets the work that landed since by its closing half's handout, whose builder is the one to resolve it - refused, the tree was
+    // put back and no builder could be given it (470 T73 and T59, 2026-12-03)
+    if repair.is_none() || repair.is_some_and(|r| r.kind == repairs::INTEGRATE) {
         words.push(builder_tree::CONFLICT_KEPT.to_owned());
     }
     // a batch's fix-up starts at the batch as carried, building on no done commit (461 T155)

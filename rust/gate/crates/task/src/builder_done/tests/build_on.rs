@@ -229,3 +229,53 @@ fn the_commits_a_landing_carries_are_its_tasks_uncarried_ones_once_and_oldest_fi
         .unwrap()
         .is_empty());
 }
+
+/// 470 T85: a task's own done commit that no longer applies clean - its build half handed in a day before, the clone moved under it
+/// (470 T73 and T59, 2026-12-03 ~13:25Z and 13:44Z) - is handed out by its BRIEF with the conflict left in the tree for its builder,
+/// as an integrate repair's is (461 T95): before, the brief's handout put the tree back and refused, so no builder could be given the
+/// tree to resolve it. A measurement's words carry the keep beside its share; a bare `make builder-tree` is still refused, the carry
+/// named.
+#[test]
+fn a_brief_over_its_task_s_own_done_commit_in_conflict_hands_the_tree_out_with_the_conflict_in_it()
+{
+    let (dir, root, mut e, b1) = held("done-own-conflict", "T01");
+    e.apply = applier(&dir, "exec git cherry-pick -n \"$5\"");
+    put(&b1, "scripts/n.py", "n = 1\n");
+    assert_eq!(
+        done(&root, &e, "T01", "9001 T01: the build half", "").code,
+        0
+    );
+    let first = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
+    // the clone moved under it: the build half no longer applies clean
+    commit(&root, "scripts/n.py", "n = 3\n");
+    let plain = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!(plain.code, 2, "{}", plain.stderr);
+    assert_eq!(git(&b1, &["status", "--porcelain"]), "");
+    // RED FIRST: refused as the bare handout is, the tree put back free
+    let r = crate::builder_brief::run(&words(&["T01", "9001", "closing-half"]), &root, &e, "");
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(r.stderr.contains(&format!("builder-tree: it builds on refs/l7r/done/9001-T01 ({}, \"9001 T01: the build half\"), not yet carried: applied onto the clone's HEAD uncommitted, IN CONFLICT - left unmerged for the builder: scripts/n.py (resolve each, `git add` it; the builder's done supersedes it)\n", &first[..10])), "{}", r.stderr);
+    assert_eq!(git(&b1, &["status", "--porcelain"]), "AA scripts/n.py");
+    // resolved and added, the closing half's done supersedes the build half's ref: one ref, one commit of both
+    put(&b1, "scripts/n.py", "n = 4\n");
+    git(&b1, &["add", "--", "scripts/n.py"]);
+    let closed = done(&root, &e, "T01", "9001 T01: the closing half", "");
+    assert_eq!(closed.code, 0, "{}", closed.stderr);
+    assert_eq!(refs(&root), "refs/l7r/done/9001-T01");
+    let second = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
+    assert_ne!(second, first);
+    // a measurement's handout: the keep read past its share's word
+    commit(&root, "scripts/n.py", "n = 5\n");
+    let kept = builder_tree::run(
+        &words(&["take", "T01", "9001", "measurement", "conflict-kept"]),
+        &root,
+        &e,
+    );
+    assert_eq!(kept.code, 0, "{}", kept.stderr);
+    assert!(
+        kept.stderr
+            .contains("IN CONFLICT - left unmerged for the builder: scripts/n.py"),
+        "{}",
+        kept.stderr
+    );
+}

@@ -151,8 +151,9 @@ pub(crate) fn apply_one(tree: &Path, sha: &str, stacked: bool, env: &Env) -> Opt
 /// task>` commits the tree once, and each `builds-on` line's ref is superseded by it.
 ///
 /// AN INTEGRATE REPAIR'S CONFLICT IS KEPT (`kept`, 461 T95): where a commit's apply stops with paths unmerged, they are left in the
-/// tree for its builder, whose job is that conflict, and the `builds-on` line is logged as for a clean apply; for any other
-/// handout the refusal stands. A commit before the last stops the stack there (461 T102: git picks nothing over unmerged paths, so
+/// tree for its builder, whose job is that conflict, and the `builds-on` line is logged as for a clean apply - and so is every
+/// brief's handout that is no repair (470 T85: a build half kept off `staging` meets what landed since at its closing half's
+/// handout); a bare `make builder-tree` is still refused. A commit before the last stops the stack there (461 T102: git picks nothing over unmerged paths, so
 /// only the last's conflict was kept and an earlier one refused): the rest are logged `builds-on` too, so the one done supersedes
 /// every ref, and named for the builder to apply stacked once it is resolved ([`rest`]).
 pub(crate) fn build_on(

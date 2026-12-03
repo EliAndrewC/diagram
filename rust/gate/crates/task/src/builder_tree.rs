@@ -901,7 +901,8 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
             let at = arg(3).strip_prefix(AT);
             let keep = arg(4).strip_prefix(KEEP).filter(|_| at.is_some());
             let how = How {
-                kept: arg(3) == CONFLICT_KEPT,
+                // read past a measurement's share word (470 T85)
+                kept: args.iter().skip(3).any(|w| w == CONFLICT_KEPT),
                 measurement: args.iter().skip(3).any(|w| w == MEASUREMENT),
             };
             let mut r = take(&p, &tasks, &feature, how, at, keep, env);
