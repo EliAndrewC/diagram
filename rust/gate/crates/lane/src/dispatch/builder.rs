@@ -209,14 +209,31 @@ pub fn owe(
     brief_cmd: &str,
     line: &str,
 ) -> Result<Option<Built>, String> {
+    let fields = json!({"batch": batch, "line": line, "repair": repair});
+    owe_with(common, env, (batch, repair), brief_cmd, fields)
+}
+
+/// [`owe`] of `fields`, the `owed` line's own (its `line` the first item to mend), kept whole: a restart's `appended` and `root`
+/// with them (468 T100).
+///
+/// # Errors
+///
+/// A line that cannot be written.
+pub fn owe_with(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    (batch, repair): (&str, &str),
+    brief_cmd: &str,
+    mut fields: Value,
+) -> Result<Option<Built>, String> {
+    let line = fields["line"].as_str().unwrap_or_default().to_owned();
     let sent = send(
         common,
         env,
         (batch, repair),
         brief_cmd,
-        &mend(common, batch, line),
+        &mend(common, batch, &line),
     );
-    let mut fields = json!({"batch": batch, "line": line, "repair": repair});
     match (&sent, fields.as_object_mut()) {
         (Ok(b), Some(m)) => m.extend(b.fields()),
         // the start failed after the brief claimed its tree (f168): the session's line names the tree it is to brief into
@@ -263,13 +280,103 @@ pub fn defer(fields: &mut Value) {
     }
 }
 
-/// THE WAKE FOR REDS APPENDED AFTER THE RUNNER'S BUILDER STARTED (468 T92): where batch `batch`'s repair `repair` was last owed on
-/// a line whose builder the runner started (moved, its [`FIELD`]), `fields` - the appended reds' `owed` line - carry that builder's
-/// own fields (moved, its pid, output and tree), so no session is woken for reds it cannot tell a headless builder; true where they
-/// do. The reds are already in the repair's entry: if the builder hands in, the batch's next attempt (its gate, the fix-up check)
-/// shows any it left, and that red owes the next fix-up; if it ends with nothing handed in, [`stranded`] finds THIS line, the last
-/// owed, and [`wake`] says it unmoved, its brief the entry as it now stands. A decision, the easier route over restarting the
-/// builder (its work so far lost) or re-briefing it (a `claude -p` takes no second prompt).
+/// THE RUNNER'S BUILDER, WHEN REDS ARE APPENDED TO ITS REPAIR AFTER IT STARTED (468 T92, T100): what the appended reds' wake does.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Appended {
+    /// The repair's last `owed` line is no builder's of the runner's: the line is the session's as it stands.
+    Unowned,
+    /// Its hand-in is in (the batch's ref holds a commit) or under way (a `builder-done` runs under it), or the knob is no longer
+    /// `runner`: the line rides its own ([`ride`]), no builder stopped.
+    Rides,
+    /// It is restarted on the repair's entry as it now stands, in its own tree ([`stop`] these processes - none where it has ended -
+    /// then [`owe_with`]).
+    Restart(Vec<u32>),
+}
+
+/// WHAT BECOMES OF THE RUNNER'S BUILDER when reds are appended to batch `batch`'s repair `repair` after it started (468 T100, tier
+/// review finding f171 of lane-123): RESTARTED - the builder at work stopped and one started again on the entry as it now stands,
+/// in the tree it held, its uncommitted edits kept there - where its last `owed` line is that builder's (moved, its [`FIELD`]), the
+/// knob still `runner`, nothing has arrived at the batch's ref and no hand-in runs under it (`proc`, the `/proc` read). WHY: ONE
+/// FIX-UP A BATCH (`runner/run/fixup.rs`) - a red the fix-up's own gate shows again is read by the rules beside it, a placed red
+/// ejecting its change - so a red its builder never learned of costs the change the fix-up exists to keep; a `claude -p` takes no
+/// second prompt, so telling it is a restart. The work it loses is its context alone, and the reds come early (the tier review's
+/// reply, minutes after the start). A hand-in under way is never cut (its apply and commit half done): those reds ride, as do
+/// reds after its hand-in, and the next attempt reads them by those rules.
+#[must_use]
+pub fn appended(common: &Path, proc: &Path, (batch, repair): (&str, &str)) -> Appended {
+    let lines = log::read(common);
+    let Some(last) = lines
+        .iter()
+        .rev()
+        .find(|l| l["event"] == "owed" && l["batch"] == batch && l["repair"] == repair)
+        .filter(|l| l[MOVED] == true && l[FIELD].is_string())
+    else {
+        return Appended::Unowned;
+    };
+    if !l7r_shared::tiers::runner_dispatches(common) || !nothing_arrived(common, &lines, batch) {
+        return Appended::Rides;
+    }
+    let pid = last[PID].as_u64().and_then(|p| u32::try_from(p).ok());
+    let Some(pid) = pid.filter(|p| agent::lives(proc, u64::from(*p), batch)) else {
+        return Appended::Restart(Vec::new());
+    };
+    let mut under = vec![pid];
+    under.extend(descendants(proc, pid));
+    let handing_in = under.iter().any(|p| {
+        let cmd = std::fs::read(proc.join(p.to_string()).join("cmdline")).unwrap_or_default();
+        cmd.windows(HAND_IN.len()).any(|w| w == HAND_IN.as_bytes())
+    });
+    if handing_in {
+        Appended::Rides
+    } else {
+        Appended::Restart(under)
+    }
+}
+
+/// The word of a hand-in's command line (`make builder-done`, `l7r-gate builder-done`): a builder running it is not stopped.
+pub const HAND_IN: &str = "builder-done";
+
+/// Every process under `pid` in `proc` (`/proc`), by each one's parent in its `stat`.
+#[must_use]
+pub fn descendants(proc: &Path, pid: u32) -> Vec<u32> {
+    let parents: Vec<(u32, u32)> = std::fs::read_dir(proc)
+        .into_iter()
+        .flatten()
+        .filter_map(Result::ok)
+        .filter_map(|e| e.file_name().to_str()?.parse::<u32>().ok())
+        .filter_map(|p| {
+            let stat = std::fs::read_to_string(proc.join(p.to_string()).join("stat")).ok()?;
+            let after = &stat[stat.rfind(')')? + 1..];
+            Some((p, after.split_whitespace().nth(1)?.parse().ok()?))
+        })
+        .collect();
+    let mut out = Vec::new();
+    let mut todo = vec![pid];
+    while let Some(at) = todo.pop() {
+        let new: Vec<u32> = parents
+            .iter()
+            .filter(|(p, pp)| *pp == at && !out.contains(p))
+            .map(|(p, _)| *p)
+            .collect();
+        out.extend(&new);
+        todo.extend(new);
+    }
+    out
+}
+
+/// `pids` sent TERM, the first's process group with them (the runner starts each agent leading a group of its own).
+pub fn stop(pids: &[u32]) {
+    let Some(first) = pids.first() else { return };
+    let mut args = vec!["-TERM".to_owned(), "--".to_owned(), format!("-{first}")];
+    args.extend(pids.iter().map(u32::to_string));
+    let _ = l7r_gate_core::spawn::output(Command::new("kill").args(&args).stdin(Stdio::null()));
+}
+
+/// REDS THAT RIDE THE RUNNER'S BUILDER'S LINE ([`Appended::Rides`]): `fields` - the appended reds' `owed` line - carry the repair's
+/// last owed line's builder fields (moved, its pid, output and tree), so no session is woken; true where they do. Its hand-in is
+/// in or under way, so the reds are the next attempt's to show, read by ONE FIX-UP A BATCH's rules (a placed red ejects its
+/// change); if it ends with nothing handed in after all, [`stranded`] finds THIS line, the last owed, and [`wake`] says it unmoved,
+/// its brief the entry as it now stands.
 #[must_use]
 pub fn ride(common: &Path, (batch, repair): (&str, &str), fields: &mut Value) -> bool {
     let lines = log::read(common);

@@ -873,8 +873,8 @@ fn at_lane_dispatch_runner_an_appended_red_s_wake_is_held_until_the_builder_star
     log::append(&w.common, "2026-12-03T12:00:00Z", "owed", &fields).unwrap();
     fixup::wake(&l, "lane-1", "r1", (&added, "its gate still running"), None).unwrap();
     assert!(w.lane().pop().unwrap().get("moved").is_none());
-    // 468 T92: once the runner's builder started (its line moved, its pid, output and tree), a later wake rides its line - no session
-    // woken - and says the builder cannot be told
+    // 468 T92: once the runner's builder started (its line moved, its pid, output and tree) and its hand-in is in - here no `fixup`
+    // line names a ref still at its base - a later wake rides its line, no session woken (468 T100: else it restarts, below)
     let fields = json!({"batch": "lane-1", "repair": "r1", "line": "x", "builder": "/pool/t1", "moved": true, "pid": 4242, "agent_log": "/a/lane-1.log"});
     log::append(&w.common, "2026-12-03T12:01:00Z", "owed", &fields).unwrap();
     fixup::wake(&l, "lane-1", "r1", (&added, "its gate still running"), None).unwrap();
@@ -891,6 +891,110 @@ fn at_lane_dispatch_runner_an_appended_red_s_wake_is_held_until_the_builder_star
     assert!(last["line"]
         .as_str()
         .unwrap()
-        .contains("after the runner's builder started, which cannot be told"));
+        .contains("after the runner's builder handed in or began to"));
     assert_eq!(last["appended"], json!(added));
+}
+
+/// 468 T100 (tier review finding f171 of lane-123): reds appended to the repair after the runner's builder started RESTART it - the
+/// running builder stopped and one started again in its own tree on the entry as it now stands, its uncommitted edits kept there -
+/// so the one fix-up mends them; under ONE FIX-UP A BATCH a red it never learned of ejects its change at the next attempt.
+#[test]
+fn at_lane_dispatch_runner_an_appended_red_restarts_the_started_builder_in_its_tree() {
+    let w = world("lane-stream-runner-restart");
+    l7r_shared::tiers::set(
+        &w.clone,
+        l7r_shared::tiers::LANE_DISPATCH,
+        "runner",
+        l7r_shared::tiers::By {
+            why: "468 T100's test",
+            who: "test",
+            utc: "2026-12-03T12:00:00Z",
+        },
+    )
+    .unwrap();
+    let pool = w.dir.path().join("pool-t1");
+    std::fs::create_dir_all(&pool).unwrap();
+    let shell = w.dir.path().join("shell");
+    l7r_gate_core::write_executable(
+        &shell,
+        &format!(
+            "#!/bin/sh\necho 'BUILDER-BRIEF 461 T01 KIND=fixup JOBS=1 TREE={}'\n",
+            pool.display()
+        ),
+    );
+    let claude = w.dir.path().join("claude");
+    l7r_gate_core::write_executable(&claude, "#!/bin/sh\necho \"$2\"\nexec sleep 30\n");
+    let (shell, claude) = (
+        shell.to_string_lossy().into_owned(),
+        claude.to_string_lossy().into_owned(),
+    );
+    // the first builder, as the gate's end started it: alive, in the pool tree, the batch's marker on it
+    let old = crate::dispatch::start_in(
+        &w.common,
+        &pool,
+        "lane-1",
+        &["sleep".to_owned(), "30".to_owned()],
+    )
+    .unwrap();
+    let asked = json!({"batch": "lane-1", "n": 1, "repair": "r1", "base": "b", "ref": "refs/l7r/batch/lane-1"});
+    log::append(&w.common, "2026-12-03T12:00:00Z", "fixup", &asked).unwrap();
+    let fields = json!({"batch": "lane-1", "repair": "r1", "line": "x", "builder": pool.to_string_lossy(), "moved": true, "pid": old.pid, "agent_log": old.log.to_string_lossy()});
+    log::append(&w.common, "2026-12-03T12:01:00Z", "owed", &fields).unwrap();
+    let env = move |k: &str| match k {
+        crate::dispatch::builder::SHELL => Some(shell.clone()),
+        crate::dispatch::PROGRAM => Some(claude.clone()),
+        _ => fast(k),
+    };
+    let l = Lane {
+        env: &env,
+        ..lane_of(&w)
+    };
+    let added = ["lib cover-run".to_owned()];
+    fixup::wake(
+        &l,
+        "lane-1",
+        "r1",
+        (&added, "its tier review's reply"),
+        None,
+    )
+    .unwrap();
+    let proc = std::path::Path::new("/proc");
+    let gone = (0..250).any(|_| {
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        !l7r_shared::lane_wake::agent::lives(proc, u64::from(old.pid), "lane-1")
+    });
+    let lines = w.lane();
+    let owed = lines
+        .iter()
+        .rev()
+        .find(|l| l["event"] == "owed")
+        .unwrap()
+        .clone();
+    let new = owed["pid"].as_u64().unwrap_or(0);
+    let _ = std::process::Command::new("kill")
+        .args(["-KILL", &old.pid.to_string(), &new.to_string()])
+        .status();
+    assert!(gone, "the builder at work is stopped");
+    assert_ne!(new, u64::from(old.pid));
+    assert_eq!(owed["builder"], pool.to_string_lossy().as_ref());
+    assert_eq!(owed["appended"], json!(added));
+    assert!(owed["line"]
+        .as_str()
+        .unwrap()
+        .contains("restarted in its tree"));
+    assert_eq!(lines.last().unwrap()["move"], "dispatch");
+    // the new builder's prompt is the entry as it now stands: the appended red named
+    let out = owed["agent_log"].as_str().unwrap().to_owned();
+    assert!(within_s(|| std::fs::read_to_string(&out)
+        .unwrap_or_default()
+        .contains("lib cover-run")));
+    assert!(l7r_shared::lane_wake::take_unread(&w.common).is_empty());
+}
+
+/// Whether `done` holds within five seconds, asked every 20 ms.
+fn within_s(done: impl Fn() -> bool) -> bool {
+    (0..250).any(|_| {
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        done()
+    })
 }

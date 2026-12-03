@@ -790,17 +790,31 @@ pub(super) fn wake(
     if let Some(c) = root {
         fields["root"] = json!(c);
     }
-    // 468 T87: reds appended before the runner's builder starts go into its one brief at the gate's end; 468 T92: after it
-    // started, they ride its line - the next attempt shows what it leaves, its end with nothing handed in wakes with this line
+    // 468 T87: reds appended before the runner's builder starts go into its one brief at the gate's end; 468 T100: after it
+    // started, it is restarted in its tree on the entry as it now stands, but where its hand-in is in or under way (468 T92's ride)
     if builder::deferred(l.common, (id, r)) {
         builder::defer(&mut fields);
-    } else if builder::ride(l.common, (id, r), &mut fields) {
-        fields["line"] = json!(format!(
-            "lane: batch {id} red again in what one pass fixes ({}), {how}{hint} - appended to its one fix-up (repair {r}) after the runner's builder started, which cannot be told: the batch's next attempt shows any it leaves; brief it: {brief}",
-            shown(added),
-        ));
+        return l.append("owed", &fields);
     }
-    l.append("owed", &fields)
+    match builder::appended(l.common, Path::new("/proc"), (id, r)) {
+        builder::Appended::Restart(running) => {
+            builder::stop(&running);
+            fields["line"] = json!(format!(
+                "lane: batch {id} red again in what one pass fixes ({}), {how}{hint} - appended to its one fix-up (repair {r}) after the runner's builder started: that builder stopped and restarted in its tree on the entry as it now stands - the tree's uncommitted edits are its earlier run's work on this repair, carried on, not undone; brief it: {brief}",
+                shown(added),
+            ));
+            builder::owe_with(l.common, l.env, (id, r), &brief, fields).map(|_| ())
+        }
+        builder::Appended::Rides => {
+            let _ = builder::ride(l.common, (id, r), &mut fields);
+            fields["line"] = json!(format!(
+                "lane: batch {id} red again in what one pass fixes ({}), {how}{hint} - appended to its one fix-up (repair {r}) after the runner's builder handed in or began to: the batch's next attempt shows any it leaves; brief it: {brief}",
+                shown(added),
+            ));
+            l.append("owed", &fields)
+        }
+        builder::Appended::Unowned => l.append("owed", &fields),
+    }
 }
 
 /// The command that briefs repair `r`'s builder, from its entry as `repairs.jsonl` now holds it (461 T155: the queue's own wording).

@@ -2,6 +2,7 @@
 //! its marker's tree taken and the builder started there with the batch's marker on the prompt pinned here; the wakes held to the
 //! gate's end; and a builder that ended with nothing handed in written again unmoved, once. No real `claude` is ever started.
 
+use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Duration;
@@ -12,8 +13,8 @@ use l7r_shared::tiers::{set, By, LANE_DISPATCH};
 use serde_json::json;
 
 use super::{
-    brief, command, defer, deferred, ended_for, mend, owe, prompt, ride, send, stranded, wake,
-    CLAIMED, DEFERRED, FIELD, SHELL,
+    appended, brief, command, defer, deferred, descendants, ended_for, mend, owe, prompt, ride,
+    send, stop, stranded, wake, Appended, CLAIMED, DEFERRED, FIELD, SHELL,
 };
 use crate::dispatch::PROGRAM;
 use crate::log;
@@ -356,4 +357,108 @@ fn the_list_to_mend_is_the_line_then_each_open_review_finding_with_its_text() {
             "review f2 (edge, on cccccccccc): an empty path is read as the root".to_owned()
         ]
     );
+}
+
+/// A process `pid` of a scratch `/proc`: its parent `parent`, its environment `env` and its command line `cmd`.
+fn fake(proc: &Path, pid: u32, parent: u32, env: &str, cmd: &str) {
+    let at = proc.join(pid.to_string());
+    std::fs::create_dir_all(&at).unwrap();
+    std::fs::write(at.join("stat"), format!("{pid} (x y) S {parent} {pid} 0")).unwrap();
+    std::fs::write(at.join("environ"), env.replace(' ', "\0")).unwrap();
+    std::fs::write(at.join("cmdline"), cmd.replace(' ', "\0")).unwrap();
+}
+
+/// 468 T100 (f171): reds appended after the runner's builder started restart it - the processes under it named to stop, or none
+/// where it has ended - but it rides where no builder of the runner's owns the line (unowned), the knob is the session's, the
+/// batch's ref holds its hand-in, or a `builder-done` runs under it.
+#[test]
+fn an_appended_red_restarts_the_builder_but_never_across_its_hand_in() {
+    let (t, common, base) = repo("t100-appended");
+    let proc = t.path().join("proc");
+    let at = |utc: &str, event: &str, fields: serde_json::Value| {
+        log::append(&common, utc, event, &fields).unwrap();
+    };
+    let key = ("lane-9", "r7");
+    assert_eq!(appended(&common, &proc, key), Appended::Unowned);
+    at(
+        "2026-12-03T10:00:00Z",
+        "fixup",
+        json!({"batch": "lane-9", "n": 1, "repair": "r7", "base": base, "ref": "refs/heads/master"}),
+    );
+    at(
+        "2026-12-03T10:01:00Z",
+        "owed",
+        json!({"batch": "lane-9", "repair": "r7", "line": "x", "moved": true, "pid": 4242, FIELD: "/pool/t5"}),
+    );
+    // the knob still the session's
+    assert_eq!(appended(&common, &proc, key), Appended::Rides);
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    // the builder ended (no such process): restarted, nothing to stop
+    assert_eq!(appended(&common, &proc, key), Appended::Restart(Vec::new()));
+    // alive, a shell and its make under it, another batch's process beside
+    let marker = "L7R_LANE_AGENT=lane-9 HOME=/h";
+    fake(&proc, 4242, 1, marker, "claude -p x");
+    fake(&proc, 5000, 4242, marker, "bash -c make builder-checks");
+    fake(&proc, 5001, 5000, marker, "make builder-checks");
+    fake(
+        &proc,
+        6000,
+        1,
+        "L7R_LANE_AGENT=lane-9",
+        "claude -p --agent tier-cycle",
+    );
+    std::fs::create_dir_all(proc.join("self")).unwrap();
+    std::fs::write(proc.join("7000"), "a file, not a process").unwrap();
+    let Appended::Restart(mut under) = appended(&common, &proc, key) else {
+        panic!("a live builder is restarted")
+    };
+    under.sort_unstable();
+    assert_eq!(under, [4242, 5000, 5001]);
+    // its hand-in under way: never cut
+    fake(&proc, 5001, 5000, marker, "make builder-done T=r7 F=468");
+    assert_eq!(appended(&common, &proc, key), Appended::Rides);
+    // its hand-in arrived at the batch's ref (the ref moved past the `fixup` line's base)
+    let git = |args: &[&str]| {
+        Command::new("git")
+            .arg("-C")
+            .arg(t.path())
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(args)
+            .output()
+            .unwrap();
+    };
+    git(&["commit", "-q", "--allow-empty", "-m", "fix"]);
+    fake(&proc, 5001, 5000, marker, "make builder-checks");
+    assert_eq!(appended(&common, &proc, key), Appended::Rides);
+}
+
+/// The processes under a pid, by their parents: a broken `stat` read as no process.
+#[test]
+fn the_processes_under_a_builder_are_read_by_their_parents() {
+    let t = TempDir::new("t100-under");
+    let proc = t.path().join("proc");
+    fake(&proc, 10, 1, "", "a");
+    fake(&proc, 11, 10, "", "b");
+    fake(&proc, 12, 11, "", "c");
+    fake(&proc, 13, 1, "", "d");
+    std::fs::create_dir_all(proc.join("14")).unwrap();
+    std::fs::write(proc.join("14").join("stat"), "14 no paren").unwrap();
+    let mut under = descendants(&proc, 10);
+    under.sort_unstable();
+    assert_eq!(under, [11, 12]);
+    assert!(descendants(&t.path().join("none"), 10).is_empty());
+}
+
+/// [`stop`] ends a process and its group; nothing named, nothing sent.
+#[test]
+fn a_stop_ends_the_builder_s_group() {
+    stop(&[]);
+    let mut child = Command::new("sleep")
+        .arg("30")
+        .process_group(0)
+        .spawn()
+        .unwrap();
+    stop(&[child.id()]);
+    let status = child.wait().unwrap();
+    assert!(!status.success());
 }
