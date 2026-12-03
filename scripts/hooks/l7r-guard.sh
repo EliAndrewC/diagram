@@ -46,8 +46,11 @@ if [ -n "$HOOK" ] && [ -z "${L7R_GUARD_PRINT_FRESH:-}${L7R_GUARD_BUILD_SECS:-}" 
   tools=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}
   # (`on` names the tree the tools come from: one that is gone, a fixture's, turns nothing on. A tree stands where its `.git` does, a
   # directory in a clone or a file in a worktree - the develop branch layout's coordinator tree (feature 463 T073, D2). No layout call
-  # here: whether a named tree stands needs none, and every hook call pays a process)
-  if [ -r "$tools/on" ] && read -r on < "$tools/on" && [ -e "$on/.git" ] && [ -x "$tools/good/l7r-guard" ]; then
+  # here: whether a named tree stands needs none, and every hook call pays a process). The good build must be that tree's develop's,
+  # by its `clone` stamp (463 T147, `tools_use`'s rule): 'on' taken at the layout cutover with a build from before it served a guard
+  # that did not know the new layout
+  if [ -r "$tools/on" ] && read -r on < "$tools/on" && [ -e "$on/.git" ] && [ -x "$tools/good/l7r-guard" ] \
+    && read -r built < "$tools/good/clone" 2>/dev/null && [ "$built" = "$on" ]; then
     export L7R_GUARD_TREE="$TREE"
     exec "$tools/good/l7r-guard" "$@"
   fi

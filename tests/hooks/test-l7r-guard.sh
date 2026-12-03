@@ -417,15 +417,20 @@ touch_sources; run ok d0 > /dev/null; : > "$CALLS"
 check "tools off: a hook's call runs its own guard" "$(L7R_TOOLS_DIR="$TD" hook ok d1)" "d0 PreToolUse"
 echo "$W/gone-clone" > "$TD/on"
 check "tools on for a clone that is gone: a hook's call runs its own" "$(L7R_TOOLS_DIR="$TD" hook ok d1b)" "d0 PreToolUse"
-mkdir -p "$W/clone/.git"; echo "$W/clone" > "$TD/on"; settle; touch_sources; : > "$CALLS"
+mkdir -p "$W/clone/.git"; echo "$W/clone" > "$TD/on"
+# a good build made from ANOTHER clone's develop is not served (463 T147: 'on' taken at the layout cutover while 'good' was built
+# before it put every hook on a guard that did not know the new layout); the build's `clone` stamp names where it came from
+echo "$W/old-clone" > "$TD/good/clone"
+check "tools on, the good build another clone's: a hook's call runs its own" "$(L7R_TOOLS_DIR="$TD" hook ok d1c)" "d0 PreToolUse"
+echo "$W/clone" > "$TD/good/clone"; settle; touch_sources; : > "$CALLS"
 check "tools on: a hook's call runs develop's guard" "$(L7R_TOOLS_DIR="$TD" hook ok d2)" "develop PreToolUse"
 check "tools on: and builds nothing here" "$(calls)" 0
 # ...and for a WORKTREE, the develop branch layout's coordinator tree (feature 463 T073, D2): its `.git` is a file naming its git
 # directory, and a tree that stands is one with a `.git` of either kind - read as a directory, every hook ran its own guard there
-mkdir -p "$W/wt"; printf 'gitdir: %s\n' "$W/clone/.git/worktrees/wt" > "$W/wt/.git"; echo "$W/wt" > "$TD/on"
+mkdir -p "$W/wt"; printf 'gitdir: %s\n' "$W/clone/.git/worktrees/wt" > "$W/wt/.git"; echo "$W/wt" > "$TD/on"; echo "$W/wt" > "$TD/good/clone"
 check "tools on for a worktree (a .git file): a hook's call runs develop's guard" "$(L7R_TOOLS_DIR="$TD" hook ok d2w)" "develop PreToolUse"
 check "tools on for a worktree: and builds nothing here" "$(calls)" 0
-echo "$W/clone" > "$TD/on"
+echo "$W/clone" > "$TD/on"; echo "$W/clone" > "$TD/good/clone"
 check "tools on: an unmarked call (a suite, a make target) runs this tree's" "$(L7R_TOOLS_DIR="$TD" run ok d3)" "d3 PreToolUse"
 check "tools on: a print-fresh call names this tree's" "$(L7R_TOOLS_DIR="$TD" L7R_GUARD_PRINT_FRESH=1 hook ok d4)" "$GOOD"
 mv "$TD/good" "$TD/none"

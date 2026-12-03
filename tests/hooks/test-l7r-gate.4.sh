@@ -168,5 +168,43 @@ record staged  # (under origin tools_check returns before it reads `on` at all)
 record origin
 is "an 'on' naming a standing coordinator's tree (a .git file) is not taken" "$CO" "$(cat "$T9/on")"
 
+# 10. A CLONE THAT IS NOT THE SWITCH HOME DOES NOT HOLD `on` (463 T147): after step 8's cutover `on` kept naming the PARKED clone - it
+# stood, so tools_check would not take it - and develop's shared build froze for ~11 h (2026-12-02 19:50Z to 2026-12-03 06:38Z) while
+# every tree built its own. A clone whose common directory holds the cutover's parked-pending marker holds nothing; against a
+# registry's switch home (the coordinator's tree), a clone whose registry names no coordinator holds nothing either.
+sed -i '/"T9"/d; s/"coordinator",$/"coordinator"/' "$NR/.git/builder-pool.json"
+is "(the registry's coordinator again, as the cutover reserves it)" "$CO $NR/.git" "$(ts "$B1")"
+record staged
+T10="$TMP/t10"; mkdir -p "$T10"; printf '%s\n' "$CR" > "$T10/on"; git -C "$N" rev-parse develop > "$T10/failed"
+( . "$C/scripts/hooks/lib/tool-source.sh"; TOOLS=$T10; tools_check "$CO" )
+is "the switch home takes 'on' from a standing clone whose registry names no coordinator" "$CO" "$(cat "$T10/on")"
+P="$TMP/parked"; git clone -q "$C" "$P" 2>/dev/null; PR=$(cd "$P" && pwd -P)
+printf '{"since":"t","coordinator":"%s"}' "$CO" > "$PR/.git/layout-parked-pending"
+printf '%s\n' "$PR" > "$T10/on"; git -C "$C" rev-parse develop > "$T10/failed"
+( . "$C/scripts/hooks/lib/tool-source.sh"; TOOLS=$T10; tools_check "$CR" )
+is "a clone takes 'on' from a parked clone (the cutover's marker in its .git)" "$CR" "$(cat "$T10/on")"
+# ...while a standing registry's switch home still holds it against another
+printf '%s\n' "$CO" > "$T10/on"
+( . "$C/scripts/hooks/lib/tool-source.sh"; TOOLS=$T10; tools_check "$CR" )
+is "a standing coordinator's tree still holds 'on' against an old-shape clone" "$CO" "$(cat "$T10/on")"
+# THE NEW CLONE IS NOT SERVED ANOTHER CLONE'S GOOD BUILD (463 T147's hazard): 'on' taken while 'good' was built before the cutover put
+# every session on a tool that did not know the new layout. Until a build of the new clone's develop passes, each tree runs its own.
+dn=$(git -C "$N" rev-parse develop); old=0000000000000000000000000000000000000001
+mkdir -p "$T10/good.$old"; printf '%s\n' "$old" > "$T10/good.$old/commit"; printf '%s\n' "$PR" > "$T10/good.$old/clone"
+printf '#!/usr/bin/env bash\n' > "$T10/good.$old/l7r-gate"; chmod +x "$T10/good.$old/l7r-gate"; ln -sfn "good.$old" "$T10/good"
+printf '%s\n' "$PR" > "$T10/on"; printf '%s\n' "$dn" > "$T10/failed"  # (no refresh started: develop's tip stamped failed)
+got=$(. "$C/scripts/hooks/lib/tool-source.sh"; TOOLS=$T10; tools_check "$CO"; tools_use "$CO" l7r-gate; printf %s "$TOOLS_BIN")
+is "'on' taken from another clone: the old clone's good build is not served" "" "$got"
+is "...'on' is the new clone's" "$CO" "$(cat "$T10/on")"
+# a good build of the very commit the new clone's develop holds is the same program: it is served, and stamped the new clone's
+mkdir -p "$T10/good.$dn"; printf '%s\n' "$dn" > "$T10/good.$dn/commit"; printf '%s\n' "$PR" > "$T10/good.$dn/clone"
+printf '#!/usr/bin/env bash\n' > "$T10/good.$dn/l7r-gate"; chmod +x "$T10/good.$dn/l7r-gate"; ln -sfn "good.$dn" "$T10/good"
+got=$(. "$C/scripts/hooks/lib/tool-source.sh"; TOOLS=$T10; tools_check "$CO"; tools_use "$CO" l7r-gate; printf %s "$TOOLS_BIN")
+is "a good build of the new clone's develop tip: served" "$T10/good/l7r-gate" "$got"
+is "...and stamped the new clone's" "$CO" "$(cat "$T10/good/clone" 2>/dev/null)"
+# the refresh stamps the clone it built from (case 2's build, in the clone above)
+is "the refresh stamps its build with the clone it came from" "$(cat "$TOOLS/on" 2>/dev/null || echo "$C")" "$(cat "$TOOLS/good/clone" 2>/dev/null)"
+record origin
+
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.4.sh: all passed"
 exit "$FAILED"

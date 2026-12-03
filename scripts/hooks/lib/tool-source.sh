@@ -18,9 +18,10 @@
 # THE LAYOUT, under TOOLS (`L7R_TOOLS_DIR`, a test seam; else <home>/.cache/l7r-tools): `src/` develop's checkout, kept by a
 # private index (`src.index`) and `read-tree -u`, so a move rewrites only the files it changes and the incremental build stays warm
 # (an archive's fresh times rebuilt every crate); `target/` its cargo target; `good` a link to `good.<sha>/`, the last build that
-# passed (`l7r-guard`, `l7r-gate`, `l7r-rust`, each gate binary's `.build.json` naming the commit, `commit`); `failed` the sha whose
-# build did not pass, never retried until develop moves; `on` the clone the tools come from, present while its record reads
-# `staged`; `notice` the failed build's one line, said once by the next gate call; `lock` one refresh at a time; `build.log`.
+# passed (`l7r-guard`, `l7r-gate`, `l7r-rust`, each gate binary's `.build.json` naming the commit, `commit`, and `clone` the clone it
+# was built from, 463 T147); `failed` the sha whose build did not pass, never retried until develop moves; `on` the clone the tools
+# come from, present while its record reads `staged`; `notice` the failed build's one line, said once by the next gate call; `lock`
+# one refresh at a time; `build.log`.
 #
 # KEEP THE LAST GOOD BUILD: a develop that does not compile, or whose `l7r-guard --self-check` or `l7r-gate --version` fails, is
 # stamped `failed` and leaves `good` where it was; with no good build yet every call runs its tree's own build, as before.
@@ -109,6 +110,24 @@ tools_develop() {
 # tools_first <file>: TOOLS_LINE, the file's first line, empty where it is missing
 tools_first() { TOOLS_LINE=; [ -r "$1" ] && read -r TOOLS_LINE < "$1"; return 0; }
 
+# tools_holds <holder> <clone>: true where the clone named by `on`, <holder>, keeps the tools against <clone>, the switch home asking
+# (463 T147). A holder holds while it stands (`-e`: the new layout's coordinator holds a `.git` file, 463 T071) - but never one whose
+# common directory holds the cutover's parked-pending marker (`layout::PARKED_PENDING`, written by step 8), and, against a registry's
+# switch home (the coordinator's tree), never one that is not its own registry's switch home: a clone whose registry names no
+# coordinator. WHY: after step 8's cutover `on` kept naming the parked clone /diagram/.clones/diagram-backlog, which stood, so the
+# coordinator never took it and develop's shared build froze at 754dc45abc for ~11 h (2026-12-02 19:50Z to 2026-12-03 06:38Z) while
+# every tree built its own tools (472 T15: 12,261.8 s waited on build slots in 24 h). Read with no process started.
+tools_holds() {
+  local holder=$1 clone=$2 hc
+  [ -e "$holder/.git" ] || return 1
+  tools_common_of "$holder"; hc=$TOOLS_COMMON
+  [ -n "$hc" ] && [ -e "$hc/layout-parked-pending" ] && return 1
+  tools_common_of "$clone"; [ -n "$TOOLS_COMMON" ] || return 0
+  tools_coordinator "$TOOLS_COMMON"; [ "$TOOLS_COORD" = "$clone" ] || return 0
+  [ -n "$hc" ] || return 1
+  tools_coordinator "$hc"; [ "$TOOLS_COORD" = "$holder" ]
+}
+
 # tools_check <clone> [wait]: the tools kept in step with the clone's record. Off (not staged, or no develop): an `on` naming this
 # clone is removed, and every call is its tree's own again. On: `on` names the clone, and where develop's tip is neither the good
 # build's nor the failed one's, the refresh runs - detached (the gate's call goes on with the last good build), or with `wait`
@@ -121,13 +140,18 @@ tools_check() {
     [ "$TOOLS_LINE" = "$clone" ] && rm -f "$TOOLS/on"
     return 0
   fi
-  # ONE CLONE'S TOOLS: another clone's `on` is not taken while that clone stands (a second staged clone, or a fixture with the
-  # real launcher, would else move every session's tools); one whose clone is gone is (`-e`: the new layout's coordinator holds a
-  # `.git` file, 463 T071)
-  [ -n "$TOOLS_LINE" ] && [ "$TOOLS_LINE" != "$clone" ] && [ -e "$TOOLS_LINE/.git" ] && return 0
+  # ONE CLONE'S TOOLS: another clone's `on` is not taken while that clone holds it (a second staged clone, or a fixture with the
+  # real launcher, would else move every session's tools); one whose clone is gone, parked, or no switch home against one is
+  # (`tools_holds`, 463 T147)
+  [ -n "$TOOLS_LINE" ] && [ "$TOOLS_LINE" != "$clone" ] && tools_holds "$TOOLS_LINE" "$clone" && return 0
   mkdir -p "$TOOLS" || return 0
   [ "$TOOLS_LINE" = "$clone" ] || printf '%s\n' "$clone" > "$TOOLS/on"
-  tools_first "$TOOLS/good/commit"; [ "$TOOLS_LINE" = "$TOOLS_WANT" ] && return 0
+  # a good build of develop's very tip is the same program whichever clone built it: stamped this clone's, so `tools_use` serves it
+  tools_first "$TOOLS/good/commit"
+  if [ "$TOOLS_LINE" = "$TOOLS_WANT" ]; then
+    tools_first "$TOOLS/good/clone"; [ "$TOOLS_LINE" = "$clone" ] || printf '%s\n' "$clone" > "$TOOLS/good/clone"
+    return 0
+  fi
   tools_first "$TOOLS/failed"; [ "$TOOLS_LINE" = "$TOOLS_WANT" ] && return 0
   if [ -n "${2:-}" ]; then
     L7R_TOOLS_DIR="$TOOLS" flock -w "${L7R_TOOLS_WAIT_SECS:-1800}" "$TOOLS/lock" bash "$lib" refresh "$clone" "$TOOLS_WANT" >> "$TOOLS/build.log" 2>&1
@@ -137,11 +161,15 @@ tools_check() {
   return 0
 }
 
-# tools_use <clone> <name>: TOOLS_BIN, the good build's binary <name> where the tools are on for that clone; empty otherwise
+# tools_use <clone> <name>: TOOLS_BIN, the good build's binary <name> where the tools are on for that clone and the good build is one
+# of that clone's develop (its `clone` stamp); empty otherwise. WHY THE STAMP (463 T147): `on` taken at the layout cutover while `good`
+# was a build from before it put every session on a tool that did not know the new layout (`make file-staged` refused 'a linked
+# tree, not the clone'); until a build of the new clone's develop passes, each tree runs its own. `l7r-guard.sh`'s hook reads the same.
 tools_use() {
   TOOLS_BIN=
   tools_first "$TOOLS/on"
-  [ -n "$TOOLS_LINE" ] && [ "$TOOLS_LINE" = "$1" ] && [ -x "$TOOLS/good/$2" ] && TOOLS_BIN=$TOOLS/good/$2
+  [ -n "$TOOLS_LINE" ] && [ "$TOOLS_LINE" = "$1" ] && [ -x "$TOOLS/good/$2" ] || return 0
+  tools_first "$TOOLS/good/clone"; [ "$TOOLS_LINE" = "$1" ] && TOOLS_BIN=$TOOLS/good/$2
   return 0
 }
 
@@ -203,7 +231,7 @@ tools_cargo() {
 tools_refresh() {
   local clone=$1 sha=$2 src="$TOOLS/src" tgt="$TOOLS/target" cargo why= good= new rc
   tools_first "$TOOLS/good/commit"; good=$TOOLS_LINE
-  [ "$good" = "$sha" ] && return 0
+  [ "$good" = "$sha" ] && { printf '%s\n' "$clone" > "$TOOLS/good/clone"; return 0; }
   tools_first "$TOOLS/failed"; [ "$TOOLS_LINE" = "$sha" ] && return 0
   tools_cargo; cargo=$TOOLS_CARGO
   echo "l7r-tools: building develop's ${sha:0:10} from $clone ($(date -u +%FT%TZ)) with cargo $cargo"
@@ -252,6 +280,7 @@ tools_refresh() {
   printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/l7r-gate.build.json"
   printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/l7r-rust.build.json"
   printf '%s\n' "$sha" > "$new/commit"
+  printf '%s\n' "$clone" > "$new/clone"
   # the link swapped in one rename: a call never finds no good build mid-move; the build before is kept (a runner may still run it)
   ln -sfn "good.$sha" "$TOOLS/good.link" && mv -T "$TOOLS/good.link" "$TOOLS/good" || return 1
   # THE KEPT BUILDS (461 T213): the newest L7R_TOOLS_KEEP (a GUESS knob, 8; never under the two above) stay, so a pool tree whose base

@@ -135,8 +135,10 @@ no landing ticks the batch's tasks for it.
 come from develop"): a hook's guard, the clone's own `l7r-gate` and `l7r-rust`, and the lane's and the correctness tier's runners
 run one build of `develop`'s tip (`scripts/hooks/lib/tool-source.sh`; a build that fails to compile, `l7r-guard --self-check` or
 `l7r-gate --version` is kept off and the last good one stays in use); a builder's, check or lane tree's own make, and every test
-of a tool, still build their own tree. The accepted trade: a tooling bug that passes the self-check and the correctness tier
-reaches every session in minutes, mended by a revert on develop in minutes.
+of a tool, still build their own tree. `~/.cache/l7r-tools/on` names the clone they come from; the layout cutover (463 step 8)
+moves it to the coordinator's tree (its parked-pending marker releases the old clone's hold, 463 T147), and a good build from
+another clone's develop is not served until the new one's builds. The accepted trade: a tooling bug that passes the self-check
+and the correctness tier reaches every session in minutes, mended by a revert on develop in minutes.
 
 **The switch sets both bases at once** - where a builder's tree starts (`start-base`) and where its hand-in lands
 (`hand-in-base`) - and commits `dev/switches.json` once:

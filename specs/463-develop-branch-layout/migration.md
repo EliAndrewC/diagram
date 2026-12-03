@@ -157,6 +157,14 @@ the parked clone, read back by step 8's restore.
   (state-sync.sh's own path). Never a force push or a rewrite. The old branch `diagram-backlog` stays as it stood, readable by
   `make state-restore FROM=diagram-backlog`. Pinned by `tests/hooks/test-state-sync.sh` case 19. Step 10's
   `dev/audits/tooling-state.md` says so (its "a branch a clone" line and `FROM=<clone>`).
+- **the shared tools' `on` - moved by step 8's cutover, through its parked-pending marker** (463 T147): `~/.cache/l7r-tools/on`
+  names the clone the account's one build of develop comes from (464 T62, `scripts/hooks/lib/tool-source.sh`). The marker the
+  cutover writes in the clone's `.git` releases the clone's hold, so the coordinator's first gate call takes `on` (`tools_holds`:
+  a parked clone, or one whose registry names no coordinator, never holds it against the registry's switch home); until a build of
+  the new layout's develop passes, every tree runs its own tools (`tools_use`, the good build's `clone` stamp), never a build
+  from before the cutover, which knows no new layout. Before T147 `on` stayed on the parked clone for ~11 h (2026-12-02 19:50Z to
+  2026-12-03 06:38Z) and was moved by hand. Step 8's rollback does not move it back (the coordinator's tree still stands and
+  holds it): there `on` is moved aside by hand, as on 2026-12-03.
 - **a cache - not moved, rebuilt on first use** (1, 84 MB): `l7r-cache/` (a namesake in `/diagram/.git`).
 - **a credential - set per worktree by S4, never copied into a tracked file** (1): `github-credentials`. None of step 4's
   scripts writes it, and `/diagram/.git` has none today (observed 2026-12-01, method: `test -f`; the clone's and its pool trees'
