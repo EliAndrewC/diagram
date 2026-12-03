@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use serde_json::json;
 
 use super::runs::Procs;
-use super::{cli, decide, human, judge, report, with, Ctx};
+use super::{cli, decide, hold, human, judge, report, with, Ctx};
 use crate::protocol::{Answer, Event};
 use crate::shared::session::Session;
 
@@ -101,6 +101,25 @@ impl World {
             log.join(name).display().to_string(),
         )
         .unwrap();
+    }
+}
+
+impl World {
+    /// A Stop over runs that will wake the session: it says nothing (468 T131) - and the line each run's pass is recorded with.
+    fn quiet_stop(&self, transcript: Option<&Path>) -> String {
+        let tr = transcript.unwrap_or_else(|| Path::new(""));
+        let got = transcript.map_or_else(|| self.run("Stop"), |t| self.stop_in(t));
+        assert_eq!(got, Vec::new());
+        let (mut lines, mut waits) = (Vec::new(), Vec::new());
+        let held = hold(
+            &self.clone,
+            &self.ctx(),
+            (tr, "t"),
+            (&mut lines, &mut waits),
+            &|_, _, _| {},
+        );
+        assert_eq!((held, lines), (None, Vec::new()));
+        waits.join("\n")
     }
 }
 
@@ -228,7 +247,7 @@ fn a_run_the_harness_tracks_or_a_waiter_watches_lets_the_turn_close() {
     w.add(50, "claude", 1, Path::new("/"), &["claude"], None);
     w.add(60, "bash", 50, Path::new("/"), &["bash"], Some(&out));
     w.add(100, "make", 60, &w.clone, &["make", "done"], None);
-    let got = printed(&w.run("Stop"));
+    let got = w.quiet_stop(None);
     assert!(
         got.contains("the harness will wake this session")
             && got.contains(&out.to_string_lossy().into_owned())
@@ -236,7 +255,9 @@ fn a_run_the_harness_tracks_or_a_waiter_watches_lets_the_turn_close() {
     let direct = world("direct");
     direct.add(50, "claude", 1, Path::new("/"), &["claude"], None);
     direct.add(100, "make", 50, &direct.clone, &["make", "done"], None);
-    assert!(printed(&direct.run("Stop")).contains("(its output: the harness)"));
+    assert!(direct
+        .quiet_stop(None)
+        .contains("(its output: the harness)"));
     let w2 = world("watched");
     let log = w2.root.join("watched.log");
     std::fs::write(&log, "").unwrap();
@@ -250,7 +271,7 @@ fn a_run_the_harness_tracks_or_a_waiter_watches_lets_the_turn_close() {
         &["bash", "-c", &loop_cmd],
         None,
     );
-    let said = printed(&w2.run("Stop"));
+    let said = w2.quiet_stop(None);
     assert!(
         said.contains("a waiter (pid 200) is watching") && said.contains("will wake this session")
     );
@@ -354,7 +375,7 @@ fn a_harness_named_by_its_version_tracks_the_session_s_own_run() {
     let out = w.held_run(50, "bmain", "land");
     w.launched("bmain", None);
     let tr = w.transcript(&[]);
-    let said = printed(&w.stop_in(&tr));
+    let said = w.quiet_stop(Some(&tr));
     let woke = said.contains("the harness will wake this session")
         && said.contains(&out.to_string_lossy().into_owned());
     assert!(woke); // said names the harness's wake and the run's output
@@ -373,7 +394,7 @@ fn a_run_its_still_running_builder_started_lets_the_turn_close_until_the_builder
     w.launched("bbuild", Some("abuild"));
     let launched = r#"{"toolUseResult": {"agentId": "abuild"}}"#.to_owned();
     let tr = w.transcript(&[launched.clone()]);
-    let said = printed(&w.stop_in(&tr));
+    let said = w.quiet_stop(Some(&tr));
     assert!(
         said.contains(
             "`make rust-test` (pid 100) is still going; its builder abuild is still running"
@@ -394,7 +415,9 @@ fn a_run_its_still_running_builder_started_lets_the_turn_close_until_the_builder
         r#"Agent \"T85\" is waiting on its own background work"#,
     );
     let tr = w.transcript(&[launched.clone(), waiting.clone()]);
-    assert!(printed(&w.stop_in(&tr)).contains("its builder abuild is still running"));
+    assert!(w
+        .quiet_stop(Some(&tr))
+        .contains("its builder abuild is still running"));
     // its final notice: the builder has stopped, and nothing will wake the session for its run
     let tr = w.transcript(&[
         launched,
@@ -411,7 +434,9 @@ fn a_run_its_still_running_builder_started_lets_the_turn_close_until_the_builder
     std::fs::remove_file(w.clone.join(".git/live-run.told")).unwrap();
     let wait = format!("until grep -q X {}; do sleep 3; done", out.display());
     w.add(200, "bash", 1, Path::new("/"), &["bash", "-c", &wait], None);
-    assert!(printed(&w.stop_in(&tr)).contains("a waiter (pid 200) is watching"));
+    assert!(w
+        .quiet_stop(Some(&tr))
+        .contains("a waiter (pid 200) is watching"));
 }
 
 /// 451 T85: under a harness named `claude` too, a stopped builder's run is refused; a launch whose agent the session's transcript
@@ -428,7 +453,9 @@ fn a_stopped_or_unknown_builder_s_run_refuses_and_an_unlogged_one_stays_tracked(
         r#"{"toolUseResult": {"agentId": "agone"}}"#.to_owned(),
         notice("agone", r#"Agent \"T84\" completed"#),
     ]);
-    assert!(printed(&w.stop_in(&tr)).contains("the harness will wake this session"));
+    assert!(w
+        .quiet_stop(Some(&tr))
+        .contains("the harness will wake this session"));
     w.launched("bgone", Some("agone"));
     assert!(refused(&w.stop_in(&tr)).contains("pid 100 `make static`"));
     std::fs::remove_file(w.clone.join(".git/live-run.told")).unwrap();
@@ -474,7 +501,7 @@ fn another_session_s_run_or_a_builder_s_sub_agent_s_is_left_to_its_starter() {
     let out = w.held_run(50, "bpage", "lines");
     w.launched_in("page", "bpage", Some("apage"));
     let tr = w.transcript(&[]);
-    let said = printed(&w.stop_in(&tr));
+    let said = w.quiet_stop(Some(&tr));
     assert!(said.contains(
         "`make lines` (pid 100) is still going; session page started it, and that session's own Stop names it"
     ) && said.contains(&out.to_string_lossy().into_owned()));
@@ -491,7 +518,7 @@ fn another_session_s_run_or_a_builder_s_sub_agent_s_is_left_to_its_starter() {
     std::fs::write(own.join("agent-asub.meta.json"), meta).unwrap();
     let launch = "{\"agentId\":\"abuild\",\"toolUseResult\":{\"agentId\":\"asub\"}}\n";
     std::fs::write(own.join("agent-abuild.jsonl"), launch).unwrap();
-    let said = printed(&sub.stop_in(&tr));
+    let said = sub.quiet_stop(Some(&tr));
     let waits = "`make rust-test` (pid 100) is still going; its builder asub is still running";
     assert!(said.contains(waits), "{said}");
     // the sub-agent has stopped: refused in full, and again in one line
@@ -506,7 +533,9 @@ fn another_session_s_run_or_a_builder_s_sub_agent_s_is_left_to_its_starter() {
     let out = sub.root.join("tmp/-diagram/s/tasks/bsub.output");
     let wait = format!("until grep -q X {}; do sleep 3; done", out.display());
     sub.add(200, "bash", 1, Path::new("/"), &["bash", "-c", &wait], None);
-    assert!(printed(&sub.stop_in(&tr)).contains("a waiter (pid 200) is watching"));
+    assert!(sub
+        .quiet_stop(Some(&tr))
+        .contains("a waiter (pid 200) is watching"));
     std::fs::remove_dir_all(sub.proc.join("200")).unwrap();
     assert!(refused(&sub.stop_in(&tr))
         .contains("pid 100 `make rust-test`: wait on it in the background"));
@@ -874,4 +903,33 @@ fn the_real_context_reads_its_tree_from_the_test_s_own_environment() {
     crate::shared::env::unset("L7R_GUARD_TREE");
     assert_eq!(tree, Path::new("/t145-tree"));
     assert_eq!(Ctx::real().tree, Path::new("/diagram"));
+}
+
+/// 468 T131: A RUN THAT WILL WAKE THE SESSION ASKS NOTHING, so a Stop says nothing of it. On 2026-12-03 12:00-12:45Z each pool-idle
+/// block carried one `... is still going; the harness will wake this session ... Nothing more to arm.` line per running lane-wait or
+/// tier review, about 250 bytes each, appended to another hook's block (the GM: "I'm still seeing a LOT of hook and tool chatter").
+/// The pass is still recorded under its own rule; only an unwatched run, which nothing will wake the session for, is said.
+#[test]
+fn a_run_that_will_wake_the_session_is_silent_at_stop() {
+    let w = world("silent-tracked");
+    let out = w.root.join("task.output");
+    std::fs::write(&out, "").unwrap();
+    w.add(50, "claude", 1, Path::new("/"), &["claude"], None);
+    w.add(60, "bash", 50, Path::new("/"), &["bash"], Some(&out));
+    w.add(100, "make", 60, &w.clone, &["make", "done"], None);
+    assert_eq!(w.run("Stop"), Vec::new());
+    let watched = world("silent-watched");
+    let log = watched.root.join("watched.log");
+    std::fs::write(&log, "").unwrap();
+    watched.add(
+        100,
+        "make",
+        1,
+        &watched.clone,
+        &["make", "done"],
+        Some(&log),
+    );
+    let wait = format!("until grep -q X {}; do sleep 3; done", log.display());
+    watched.add(200, "bash", 1, Path::new("/"), &["bash", "-c", &wait], None);
+    assert_eq!(watched.run("Stop"), Vec::new());
 }

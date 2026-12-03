@@ -216,7 +216,10 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
         let me = field(&event.input, "session_id");
         // AN UNCHANGED REFUSAL IS SAID ONCE (451 T171): in full, then in one line until it changes or a Stop passes without it
         let said = crate::shared::once::file(&common_of(&clone), &event.input);
-        if let Some(refusal) = hold(&clone, c, (transcript, me), &mut lines, &fire) {
+        // A RUN THAT WILL WAKE THE SESSION ASKS NOTHING (468 T131): its pass is recorded, never said - its line rode on every other
+        // hook's block, one a running wait, about 250 bytes each (2026-12-03)
+        let mut waits = Vec::new();
+        if let Some(refusal) = hold(&clone, c, (transcript, me), (&mut lines, &mut waits), &fire) {
             let words = crate::shared::once::say(said.as_deref(), "finished-run", &refusal, c.now);
             return vec![Answer::Refuse(words)];
         }
@@ -316,7 +319,7 @@ fn hold(
     clone: &Path,
     c: &Ctx,
     (transcript, me): (&Path, &str),
-    lines: &mut Vec<String>,
+    (lines, waits): (&mut Vec<String>, &mut Vec<String>),
     fire: &dyn Fn(&str, &str, &str),
 ) -> Option<String> {
     // the TREE's mark (451 T441): the runs it lists are this tree's, and another tree's empty list would clear a shared one
@@ -347,7 +350,7 @@ fn hold(
         .filter(|r| matches!(r.status, Status::Unwatched(_)))
         .collect();
     if unwatched.is_empty() {
-        roots.iter().for_each(|r| woken(r, lines, fire));
+        waits.extend(roots.iter().map(|r| woken(r, fire)));
         return None;
     }
     let earlier = std::fs::read_to_string(&told).unwrap_or_default();
@@ -366,8 +369,8 @@ fn hold(
     Some(refusal(&unwatched, &common_of(clone)))
 }
 
-/// One line for a run that will wake the session, recorded.
-fn woken(r: &Root, lines: &mut Vec<String>, fire: &dyn Fn(&str, &str, &str)) {
+/// One line for a run that will wake the session, recorded; the caller says it nowhere (468 T131) - the tests read it.
+fn woken(r: &Root, fire: &dyn Fn(&str, &str, &str)) -> String {
     let (pid, target) = (r.pid, &r.target);
     let (line, rule) = if let Status::Watched(waiter, file) = &r.status {
         (format!("finished-run: `make {target}` (pid {pid}) is still going; a waiter (pid {waiter}) is watching {file} and will wake this session. Nothing more to arm."), "waiter-armed")
@@ -378,8 +381,8 @@ fn woken(r: &Root, lines: &mut Vec<String>, fire: &dyn Fn(&str, &str, &str)) {
     } else {
         (format!("finished-run: `make {target}` (pid {pid}) is still going; the harness will wake this session when it finishes (its output: {}). Nothing more to arm.", r.detail()), "tracked-run")
     };
-    lines.push(line);
     fire("permitted", &format!("{pid} {target} {}", r.detail()), rule);
+    line
 }
 
 fn refusal(unwatched: &[&Root], git_dir: &Path) -> String {

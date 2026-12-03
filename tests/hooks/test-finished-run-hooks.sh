@@ -140,7 +140,7 @@ mkdir -p "$T/tasks"; cp "$(command -v bash)" "$T/claude"
 check "the judge sees the run as tracked" yes "$(has "$("$HOOK" judge "$LV")" ' sleeper tracked ')"
 OUT=$(printf '{"session_id":"t","cwd":"%s"}' "$LV" | "$HOOK" stop 2>"$T/fr.err"); RC=$?
 check "stop lets a tracked run through" 0 "$RC"
-check "...with one line of context saying the harness will wake the session" yes "$(has "$OUT" 'harness will wake this session')"
+check "...and says nothing of it (468 T131: it asks nothing; the pass is only recorded)" yes "$([ -z "$OUT" ] && echo yes || echo no)"
 check "...and no refusal text" no "$(has "$(cat "$T/fr.err")" 'STILL GOING')"
 endruns "$LV"; pkill -f "$T/claude" 2>/dev/null; settle '[ -z "$("$HOOK" live "$LV")" ]'
 
@@ -160,7 +160,7 @@ rm -f "$LV/.git/live-run.told"
 check "the judge sees the run as watched, with its waiter" yes "$(has "$("$HOOK" judge "$LV")" " sleeper watched ")"
 OUT=$(printf '{"session_id":"t","cwd":"%s"}' "$LV" | "$HOOK" stop 2>"$T/fr.err"); RC=$?
 check "stop lets a watched run through" 0 "$RC"
-check "...with one line naming the waiter" yes "$(has "$OUT" 'a waiter (pid')"
+check "...and says nothing of it (468 T131)" yes "$([ -z "$OUT" ] && echo yes || echo no)"
 pkill -f "$NEVER" 2>/dev/null; endruns "$LV"; settle '[ -z "$("$HOOK" live "$LV")" ] && ! pgrep -f "$NEVER" >/dev/null'
 
 echo "--- 6d. ONCE PER ROOT RUN: a phase child appearing does not refuse again (the R1 shape) ---"
@@ -309,7 +309,7 @@ printf '{"t":"T","sid":"t","ev":"PostToolUse","tool":"Bash","id":"u","by":"abuil
 printf '{"toolUseResult": {"agentId": "abuild"}}\n' > "$TR"
 OUT=$(vstop); RC=$?
 check "a run its still-running builder started lets the turn close" 0 "$RC"
-check "...naming the builder" yes "$(has "$OUT" 'its builder abuild is still running')"
+check "...saying nothing of it (468 T131)" yes "$([ -z "$OUT" ] && echo yes || echo no)"
 printf '%s\n' '{"type":"user","message":{"role":"user","content":"<task-notification>\n<task-id>abuild</task-id>\n<summary>Agent \"T85\" completed</summary>\n</task-notification>"}}' >> "$TR"
 vstop >/dev/null; check "...and once its builder has stopped, the run is refused" 2 "$?"
 check "...naming its output" yes "$(has "$(cat "$T/fr.err")" "$TO; do sleep 20; done")"
@@ -328,7 +328,7 @@ settle 'o=$("$HOOK" live "$LV") && seen o -q sleeper'
 printf '{"t":"T","sid":"page","ev":"PostToolUse","tool":"Bash","id":"u","by":"apage","ms":4,"bg":"bt85"}\n' > "$T/ev/451-x.jsonl"
 OUT=$(vstop); RC=$?
 check "another session's run lets this session's turn close" 0 "$RC"
-check "...naming that session" yes "$(has "$OUT" 'session page started it')"
+check "...saying nothing of it (468 T131)" yes "$([ -z "$OUT" ] && echo yes || echo no)"
 printf '{"t":"T","sid":"t","ev":"PostToolUse","tool":"Bash","id":"u","by":"asub","ms":4,"bg":"bt85"}\n' > "$T/ev/451-x.jsonl"
 printf '{"toolUseResult": {"agentId": "abuild"}}\n' > "$TR"
 SUB="$T/session/subagents"; mkdir -p "$SUB"
@@ -336,7 +336,7 @@ printf '{"agentId":"abuild","toolUseResult":{"agentId":"asub"}}\n' > "$SUB/agent
 printf '{"spawnDepth": 2, "parentAgentId": "abuild"}\n' > "$SUB/agent-asub.meta.json"
 OUT=$(vstop); RC=$?
 check "a run a builder's own sub-agent started lets the turn close while it runs" 0 "$RC"
-check "...naming the sub-agent" yes "$(has "$OUT" 'its builder asub is still running')"
+check "...saying nothing of it (468 T131)" yes "$([ -z "$OUT" ] && echo yes || echo no)"
 printf '%s\n' '{"type":"user","message":{"role":"user","content":"<task-notification>\n<task-id>asub</task-id>\n<summary>Agent \"review\" completed</summary>\n</task-notification>"}}' >> "$SUB/agent-abuild.jsonl"
 vstop >/dev/null; check "...and once it has stopped, the run is refused" 2 "$?"
 check "...in full" yes "$(has "$(cat "$T/fr.err")" "$TO; do sleep 20; done")"
