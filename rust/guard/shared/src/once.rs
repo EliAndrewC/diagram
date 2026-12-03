@@ -70,6 +70,24 @@ pub fn repeat(file: Option<&Path>, guard: &str, text: &str, now: i64) -> Option<
     None
 }
 
+// GUARD_EDIT_OK: feature 468 T107 - adding an operation: a value kept beside the blocks' hashes, pool-idle's standing escape
+/// The value kept for `key` in the session's record; none where nothing is kept, or there is no record (468 T107: a guard whose "the
+/// same thing" is not its text - pool-idle's standing escape - keeps its own value beside the blocks' hashes).
+#[must_use]
+pub fn kept(file: Option<&Path>, key: &str) -> Option<Value> {
+    record(file?).get(key).cloned()
+}
+
+/// `value` kept for `key` in the session's record; nothing where there is no record (a payload with no session id).
+pub fn keep(file: Option<&Path>, key: &str, value: Value) {
+    let Some(file) = file else {
+        return;
+    };
+    let mut kept = record(file);
+    kept.insert(key.to_owned(), value);
+    let _ = std::fs::write(file, Value::Object(kept).to_string());
+}
+
 /// `HH:MM` (UTC) of `at`, seconds past the epoch.
 #[must_use]
 pub fn hhmm(at: i64) -> String {
@@ -146,6 +164,23 @@ mod tests {
         assert_eq!(repeat(Some(&f), "clone-sync", "OTHER", 990), Some(960));
         assert_eq!(repeat(None, "clone-sync", "MID", 0), None);
         assert_eq!(hhmm(3_660), "01:01");
+    }
+
+    // GUARD_EDIT_OK: feature 468 T107 - the kept value's test
+    #[test]
+    fn a_value_is_kept_beside_the_blocks_and_none_without_a_record() {
+        let d = crate::tempdir::TempDir::new("guard-once-kept");
+        let f = file(&d, &json!({"session_id": "s1"})).unwrap();
+        assert_eq!(super::kept(Some(&f), "pool-idle"), None);
+        assert_eq!(say(Some(&f), "set-down", BLOCK, 0), BLOCK);
+        super::keep(Some(&f), "pool-idle", json!({"pick": "451 T3"}));
+        assert_eq!(
+            super::kept(Some(&f), "pool-idle"),
+            Some(json!({"pick": "451 T3"}))
+        );
+        assert!(say(Some(&f), "set-down", BLOCK, 0).starts_with("still: "));
+        super::keep(None, "pool-idle", json!(1));
+        assert_eq!(super::kept(None, "pool-idle"), None);
     }
 
     #[test]

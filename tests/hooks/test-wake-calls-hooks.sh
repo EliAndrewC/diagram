@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test-wake-calls-hooks.sh - prove wake-calls-hooks still bites (feature 470 T60): the coordinating session's fifth tool-calling turn
-# since a task-notification is noticed, naming the count and the one-call batch; its fourth turn, a turn's second parallel call, a
-# subagent and a clone with no pool pass; a Stop writes the wake's Phase line. Red when the guard is deleted: no notice, no line.
+# since a task-notification is noticed, naming the count and the one-call batch, once a wake (468 T107); its fourth turn, a turn's
+# second parallel call, a subagent and a clone with no pool pass; a Stop writes the wake's Phase line. Red when the guard is deleted: no notice, no line.
 set -u
 HOOK="$(cd "$(dirname "$0")" && pwd)/wake-calls-hooks.sh"
 pass=0 fail=0
@@ -47,8 +47,12 @@ transcript 4
 expect_quiet "" u4
 transcript 5
 expect_notice "" u5 'WAKE NOTICE: turn 5 since the 11:22Z task-notification woke you (bar 4)'
-expect_notice "" u5 '(reads, brief, dispatch) as parallel calls in ONE message'
+grep -qF -- '(reads, brief, dispatch) as parallel calls in ONE message' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the notice lacks its batch: $OUT"; }
 expect_quiet "" u5b
+# 468 T107: said once a wake - the wake's next turn past the bar is quiet
+transcript 6
+expect_quiet "" u6
+transcript 5
 expect_quiet a1 u5
 WAKE_CALLS_BAR=9 expect_quiet "" u5
 

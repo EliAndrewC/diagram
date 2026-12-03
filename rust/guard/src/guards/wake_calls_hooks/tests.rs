@@ -162,6 +162,26 @@ fn the_notice_speaks_past_the_bar_on_a_turns_first_call_alone() {
     assert!(pre(&clone, &past, "u5").is_empty());
 }
 
+/// RED FIRST (468 T107; the GM 2026-12-03: "make each say a thing once until it changes"): the notice is said on the first turn
+/// past the bar of a wake, and not on the wake's later turns; a new wake past the bar is said again.
+// GUARD_EDIT_OK: feature 468 T107 - the notice said once a wake
+#[test]
+fn the_notice_is_said_once_a_wake() {
+    let (_dir, clone) = world("once");
+    let five = transcript(&clone, "<task-notification>", 5);
+    assert_eq!(pre(&clone, &five, "u5").len(), 1);
+    let six = transcript(&clone, "<task-notification>", 6);
+    assert!(pre(&clone, &six, "u6").is_empty());
+    let seven = transcript(&clone, "<task-notification>", 7);
+    assert!(pre(&clone, &seven, "u7").is_empty());
+    // the next wake, at another time, past the bar: said again
+    let text = std::fs::read_to_string(&seven).unwrap();
+    put(Path::new(&seven), &text.replace("11:22:33", "12:00:00"));
+    let said = format!("{:?}", pre(&clone, &seven, "u7"));
+    let want = "WAKE NOTICE: turn 7 since the 12:00Z";
+    assert!(said.contains(want), "{said}");
+}
+
 #[test]
 fn the_notice_names_the_count_the_wake_and_the_batch() {
     let w = Wake {

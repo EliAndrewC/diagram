@@ -363,15 +363,16 @@ OUT=$(printf '{"session_id":"sid-run"}' \
       | L7R_SOLO=1 CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
 case $OUT in *"lane:"*) printf 'FAIL  the lane line was printed twice\n      out: %s\n' "$OUT"; FAILED=1 ;;
              *) printf 'ok    ...once: the read mark moved past it\n' ;; esac
-# 461 T152: a standing hold on the lane (make lane-hold) is named in one line at EVERY prompt until make lane-release - the only
-# session's too; a subagent's prompt, and a lane with no hold, say nothing of it
+# 461 T152: a standing hold on the lane (make lane-hold) is named in one line at the prompt - the only session's too; 468 T107: once
+# until another hold stands; a subagent's prompt, and a lane with no hold, say nothing of it
 printf '{"utc": "%s", "reason": "the hand landing of T101", "who": "the tree c"}\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$RUNC/.git/l7r-lane/hold.json"
 HELD="lane: the lane is HELD (0 min, by the tree c: the hand landing of T101), 0 hand-in(s) waiting under it - no runner starts until: make -C $RUNC lane-release"
-for n in first next; do
-  OUT=$(printf '{"session_id":"sid-run"}' \
-        | L7R_SOLO=1 CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
-  check "a standing lane hold is named on the $n prompt (461 T152)" "$HELD" "$OUT"
-done
+OUT=$(printf '{"session_id":"sid-run"}' \
+      | L7R_SOLO=1 CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
+check "a standing lane hold is named on the prompt (461 T152)" "$HELD" "$OUT"
+OUT=$(printf '{"session_id":"sid-run"}' \
+      | L7R_SOLO=1 CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
+check "...and not again while it is unchanged (468 T107)" "" "$OUT"
 OUT=$(printf '{"session_id":"sid-run","agent_id":"a1b2"}' \
       | L7R_SOLO=1 CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
 check "...and not on a subagent's prompt" "" "$OUT"
@@ -381,8 +382,8 @@ OUT=$(printf '{"session_id":"sid-run"}' \
 check "...nor once the hold is released" "" "$OUT"
 rm -rf "$RUNC/.git/l7r-lane"
 
-# 451 T170: an unchanged mid-task notice is said in full once, then in one line - rendered here so the message budget check holds
-# both wordings (the guard's own test pins the rule). The clone's sync script is a stub that succeeds, so the mirror refresh is
+# 451 T170, 468 T107: an unchanged mid-task notice is said in full once, then not again - rendered here so the message budget check
+# holds its wording (the guard's own test pins the rule). The clone's sync script is a stub that succeeds, so the mirror refresh is
 # reported done; the stub, untracked, makes the clone mid-task.
 git clone -q "$FMAIN4" "$FMAIN4/.clones/midclone"
 MIDC=$FMAIN4/.clones/midclone
@@ -394,8 +395,8 @@ case $OUT in *"has uncommitted work (mid-task) - clone merge skipped; mirror ref
              *) printf 'FAIL  the first mid-task prompt did not say the notice in full\n      out: %s\n' "$OUT"; FAILED=1 ;; esac
 OUT=$(printf '{"session_id":"sid-mid"}' \
       | CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
-case $OUT in "clone-sync: still mid-task since "[0-9][0-9]:[0-9][0-9]", merge skipped") printf 'ok    ...and the unchanged notice on the next prompt in one line\n' ;;
-             *) printf 'FAIL  the unchanged mid-task notice was not said in one line\n      out: %s\n' "$OUT"; FAILED=1 ;; esac
+case $OUT in *"mid-task"*) printf 'FAIL  the unchanged mid-task notice was said again\n      out: %s\n' "$OUT"; FAILED=1 ;;
+             *) printf 'ok    ...and the unchanged notice not again on the next prompt (468 T107)\n' ;; esac
 
 # 467 T21: A SYNC SCRIPT THAT FAILS SILENTLY IS SAID AS WHICH SILENCE (451 T268), rendered here so the message check reads every
 # wording; the guard's own test pins the rule. Each of the four, in both notices: the clean clone's sync-in and, mid-task (a tracked

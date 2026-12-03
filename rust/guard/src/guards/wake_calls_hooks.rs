@@ -17,7 +17,9 @@
 //! once more where it is not.
 //!
 //! THE NOTICE (`PreToolUse`): past the bar - `WAKE_CALLS_BAR`, a GUESS knob starting at 4 (the task line's) - on the FIRST tool call
-//! of a turn only (a turn's parallel calls are one turn, so are told once), naming the count, the wake and the one-call batch. It
+//! of a turn only (a turn's parallel calls are one turn, so are told once), and on the first such turn of a wake only (468 T107, the
+//! wake's time kept in the session's said-once record, `shared::once`), naming the count, the wake and the one-call batch. It
+// GUARD_EDIT_OK: feature 468 T107 - the doc names the once-a-wake rule
 //! never refuses: a long wake can be right (a GM's question that needs reading), and the count is what the reviewer reads.
 //!
 //! THE LOG (`Stop`): one event-log line a wake end - a `Phase` line of `src` [`SRC`], `step` the wake's kind, `t0` the wake, `t` now
@@ -226,6 +228,12 @@ pub(crate) fn judge(
         .unwrap_or(BAR);
     let w = read(path, field(&event.input, "tool_use_id"));
     if w.kind.is_empty() || w.turns <= bar || !w.first {
+        return Vec::new();
+    }
+    // GUARD_EDIT_OK: feature 468 T107 - the notice said once a wake (the GM 2026-12-03: "make each say a thing once until it
+    // changes"): 50 notices in the coordinator's three hours to 2026-12-03 05:20Z, 8,465 bytes, over 10 wakes
+    let said = crate::shared::once::file(&common_of(clone), &event.input);
+    if crate::shared::once::repeat(said.as_deref(), "wake-calls", &w.at, 0).is_some() {
         return Vec::new();
     }
     let detail = format!("turn {} since the {} at {}", w.turns, w.kind, w.at);

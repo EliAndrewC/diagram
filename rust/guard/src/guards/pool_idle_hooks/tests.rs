@@ -890,3 +890,6 @@ fn a_session_the_lane_s_runner_started_is_never_held() {
     crate::shared::env::unset("POOL_IDLE_ROOT");
     assert!(!out.contains("\"decision\":\"block\""), "{out}");
 }
+
+// GUARD_EDIT_OK: feature 468 T107 - the standing escape's tests, a module of their own
+mod standing;

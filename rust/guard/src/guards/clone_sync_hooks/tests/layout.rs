@@ -94,10 +94,7 @@ fn the_coordinators_mid_task_notice_is_said_once_and_its_test_run_told_behind_ma
         "{full}"
     );
     let again = w.prompt("s", "");
-    assert!(
-        again.starts_with("clone-sync: still mid-task since "),
-        "{again}"
-    );
+    assert!(!again.contains("mid-task"), "{again}");
     assert!(w.main.join(".git/l7r-said").is_dir());
     // main moves on: the dirty coordinator tree's test run is told it is behind
     std::fs::write(w.main.join("b.txt"), "x").unwrap();

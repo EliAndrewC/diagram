@@ -20,7 +20,9 @@
 //! THE ESCAPE, checked first: a line of the session's final message that STARTS `POOL_IDLE_OK: <reason of two words or more>` (the
 //! queue's next entries wait on a decision of the GM's; the count is held for a measurement), recorded. A line of its own, as
 //! `BUILDER_BRIEF_OK` is: a message that mentions the token in a sentence, after a bullet or in backticks has not taken it, and
-//! the block says "start a line".
+//! the block says "start a line". AN ESCAPE STANDS (468 T107, `standing`): a later stop of the session over no tree freed since
+//! and the same pick is not held again, nor needs the line again.
+// GUARD_EDIT_OK: feature 468 T107 - the module's doc names the standing escape
 //!
 //! THE LANE'S HOLD (461 T152; `shared::lane_hold`): where hand-ins wait under a `make lane-hold` older than `LANE_HOLD_STALE_S` (30
 //! minutes, a GUESS knob) the coordinator's Stop is HELD with `make lane-release`, so a hold placed for a hand landing is not
@@ -106,6 +108,9 @@ pub(crate) enum Said {
     Unread(String),
     /// Held: the free tree and the entry that would fill it.
     Held(Idle),
+    // GUARD_EDIT_OK: feature 468 T107 - an escape standing over the same free trees and pick passes the stop, recorded
+    /// Not held, recorded: an escape of this session stands over the same free trees and pick (`standing`) - the pick's name.
+    Standing(String),
 }
 
 /// The lane rule's escape, which starts its line as [`ESCAPE`] does.
@@ -379,6 +384,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         ),
         Said::NoGround => log("blocked", "SCHED_OK with no ground", "SCHED_OK-no-ground"),
         Said::Unread(why) => log("passed", why, "queue-unread"),
+        // GUARD_EDIT_OK: feature 468 T107 - a standing escape's pass recorded
+        Said::Standing(pick) => log("passed", pick, "standing-escape"),
         Said::Held(i) => log(
             "blocked",
             &format!("{} free, {} READY", i.tree.display(), i.tasks),
@@ -446,7 +453,9 @@ pub(crate) fn judge(input: &Value, clone: Option<&Path>, builders: usize) -> Sai
         return Said::Quiet;
     };
     if let Some(why) = reason(&ESCAPE, field(input, "last_assistant_message")) {
+        // GUARD_EDIT_OK: feature 468 T107 - an escape that passes keeps the free trees and the pick it passed over
         return if enough(&why) {
+            standing::keep(input, clone, builders);
             Said::Escaped(why)
         } else {
             Said::NoReason
@@ -457,9 +466,18 @@ pub(crate) fn judge(input: &Value, clone: Option<&Path>, builders: usize) -> Sai
     if !skip.is_empty() && !enough(&skip) {
         return Said::NoGround;
     }
+    // GUARD_EDIT_OK: feature 468 T107 - a SCHED_OK leaving nothing keeps what it passed over; a standing escape holds no stop
     match builder_queue::idle_past(clone, builders, &skip) {
-        Verdict::Quiet => Said::Quiet,
+        Verdict::Quiet => {
+            if !skip.is_empty() {
+                standing::keep(input, clone, builders);
+            }
+            Said::Quiet
+        }
         Verdict::Unread(why) => Said::Unread(why),
+        Verdict::Idle(i) if skip.is_empty() && standing::stands(input, clone, &i) => {
+            Said::Standing(i.tasks)
+        }
         Verdict::Idle(i) => Said::Held(i),
     }
 }
@@ -467,7 +485,8 @@ pub(crate) fn judge(input: &Value, clone: Option<&Path>, builders: usize) -> Sai
 /// The block a held stop reads; none where the stop passes.
 pub(crate) fn refusal(said: &Said) -> Option<String> {
     match said {
-        Said::Quiet | Said::Escaped(_) | Said::Unread(_) => None,
+        // GUARD_EDIT_OK: feature 468 T107 - a standing escape says no block
+        Said::Quiet | Said::Escaped(_) | Said::Unread(_) | Said::Standing(_) => None,
         Said::NoReason => Some(format!(
             "pool-idle: {TOKEN} with no reason. Start a line with: {TOKEN}: <why the free tree stays free, two words or more>\n"
         )),
@@ -513,6 +532,8 @@ fn held(i: &Idle) -> String {
 
 // GUARD_EDIT_OK: feature 470 T33 - the transcript's reading of a background lane-wait, its own module
 mod launched;
+// GUARD_EDIT_OK: feature 468 T107 - the standing escape, its own module
+mod standing;
 
 #[cfg(test)]
 mod tests;

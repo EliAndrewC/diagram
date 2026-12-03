@@ -665,19 +665,18 @@ fn an_unnamed_session_is_told_once() {
     assert!(w.prompt("gone", "").is_empty());
 }
 
+// GUARD_EDIT_OK: feature 468 T107 - RED FIRST: the unchanged mid-task notice said once, then nothing (was one line)
 #[test]
-fn an_unchanged_mid_task_notice_is_said_once_then_in_one_line() {
-    // 451 T170: the coordinator's 1,870 prompts each carried the 172-character mid-task notice, measured 2026-11-23
+fn an_unchanged_mid_task_notice_is_said_once_then_not_again() {
+    // 451 T170: the coordinator's 1,870 prompts each carried the 172-character mid-task notice, measured 2026-11-23; 468 T107 (the
+    // GM 2026-12-03, "make each say a thing once until it changes"): its one-line repeat, on every prompt and task notification, goes
     let w = World::new("midtask-once");
     w.claim("s", &w.clone);
     std::fs::write(w.clone.join("wip.txt"), "mid-task").unwrap();
     let full = w.prompt("s", "");
     assert!(full.contains("has uncommitted work (mid-task) - clone merge skipped; mirror refreshed from GitHub main. Finish and run"), "{full}");
     let again = w.prompt("s", "");
-    let first = again.lines().next().unwrap();
-    let short = first.starts_with("clone-sync: still mid-task since ")
-        && first.ends_with(", merge skipped");
-    assert!(short && first.len() < 60, "{again}");
+    assert!(!again.contains("mid-task"), "{again}");
     // another session in the same clone is told in full
     w.claim("t", &w.clone);
     assert!(w.prompt("t", "").contains("Finish and run"));
@@ -688,7 +687,7 @@ fn an_unchanged_mid_task_notice_is_said_once_then_in_one_line() {
             json!({"session_id": "s", "source": "startup"})
         )
         .is_empty());
-    assert!(w.prompt("s", "").contains("clone-sync: still mid-task"));
+    assert!(!w.prompt("s", "").contains("mid-task"));
     assert!(w
         .run(
             "SessionStart",
@@ -931,48 +930,9 @@ fn an_unread_lane_line_is_printed_once_and_marked() {
     assert!(lane.join("read-mark").is_file());
 }
 
-// GUARD_EDIT_OK: feature 461 T152 - adding an operation: RED FIRST, a standing hold on the lane named at every prompt
-/// RED FIRST (461 T152): while `make lane-hold` stands over the clone's lane, EVERY prompt of the coordinator names it in one line -
-/// its age, holder and reason, the hand-ins waiting under it and the release command - after the lane's unread lines and before
-/// the only-session return; a subagent's prompt, and a lane with no hold, say nothing of it.
-#[test]
-fn a_standing_hold_on_the_lane_is_named_at_every_prompt_until_it_is_released() {
-    let w = World::new("lane-hold");
-    w.claim("s", &w.clone);
-    std::fs::create_dir_all(w.tree.join("scripts/hooks/lib")).unwrap();
-    std::fs::write(w.tree.join("scripts/hooks/lib/solo"), "").unwrap();
-    let lane = w.clone.join(".git/l7r-lane");
-    std::fs::create_dir_all(&lane).unwrap();
-    // a hold placed after this clock reads zero minutes old, whenever the test runs
-    std::fs::write(
-        lane.join("hold.json"),
-        "{\"utc\": \"2999-01-01T00:00:00Z\", \"reason\": \"the hand landing of T101\", \"who\": \"the tree c\"}\n",
-    )
-    .unwrap();
-    let want = format!("lane: the lane is HELD (0 min, by the tree c: the hand landing of T101), 0 hand-in(s) waiting under it - no runner starts until: make -C {} lane-release", w.clone.display());
-    assert_eq!(w.prompt("s", ""), want);
-    // not once: it stands, so the next prompt says it again, after a line the lane owes
-    std::fs::write(
-        lane.join("lane.jsonl"),
-        "{\"event\": \"owed\", \"batch\": \"461-1\", \"line\": \"lane: batch 461-1 landed\"}\n",
-    )
-    .unwrap();
-    assert_eq!(
-        w.prompt("s", ""),
-        format!("lane: batch 461-1 landed\n{want}")
-    );
-    assert_eq!(w.prompt("s", ""), want);
-    // a subagent's prompt is not the session's
-    let sub = w.run(
-        "UserPromptSubmit",
-        json!({"session_id": "s", "agent_id": "a1"}),
-    );
-    assert!(sub.is_empty());
-    std::fs::remove_file(lane.join("hold.json")).unwrap();
-    assert!(w.prompt("s", "").is_empty());
-}
-
 mod layout;
+// GUARD_EDIT_OK: feature 468 T107 - the lane hold's prompt test moved to its own file for the file-scale bar
+mod hold;
 mod parked;
 
 /// RED FIRST (468 T78): a session the lane's runner started (its environment marker set) is no session of the clone: its prompt

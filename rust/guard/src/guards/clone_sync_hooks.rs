@@ -709,9 +709,24 @@ sessions')",
     // GUARD_EDIT_OK: feature 461 T152 - adding an operation: a standing hold on the lane (`make lane-hold`) named in one line at
     // EVERY prompt of the coordinator until `make lane-release`, beside the lane's own lines and by their mechanism - at the prompt
     // because a Stop hook's plain output is not read by the model (461 T143's finding); a subagent's prompt is not the session's
+    // GUARD_EDIT_OK: feature 468 T107 - the hold named once until another stands or it is released (was at every prompt; the GM
+    // 2026-12-03: "make each say a thing once until it changes"): 33 hold lines, 13,663 bytes, 2026-12-02 12:35Z to 12-03 05:20Z
     if cx.input("agent_id").is_empty() {
         let standing = crate::shared::lane_hold::standing(&git_dir, crate::shared::checks::now());
-        lines.extend(standing.map(|s| format!("lane: {}", s.line(&clone))));
+        let record = said(cx, &clone);
+        let new = |s: &crate::shared::lane_hold::Standing| {
+            let h = &s.hold;
+            let key = format!("{}\n{}\n{}", h.utc, h.who, h.reason);
+            crate::shared::once::repeat(record.as_deref(), "lane-hold", &key, 0).is_none()
+        };
+        if standing.is_none() {
+            crate::shared::once::clear(record.as_deref(), "lane-hold");
+        }
+        lines.extend(
+            standing
+                .filter(new)
+                .map(|s| format!("lane: {}", s.line(&clone))),
+        );
     }
     if solo::alone(
         cx.solo_forced.as_deref(),
@@ -882,16 +897,10 @@ fn refresh_mirror(cx: &Ctx, clone: &Path, midtask: &str) -> Vec<String> {
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(0));
-    let mut lines =
-        vec![
-            match crate::shared::once::repeat(record.as_deref(), GUARD.name, &full, now) {
-                Some(since) => format!(
-                    "clone-sync: still mid-task since {}, merge skipped",
-                    crate::shared::once::hhmm(since)
-                ),
-                None => full,
-            },
-        ];
+    // GUARD_EDIT_OK: feature 468 T107 - the unchanged notice's repeat says nothing (was one line on every prompt and task
+    // notification; the GM 2026-12-03: "make each say a thing once until it changes")
+    let repeat = crate::shared::once::repeat(record.as_deref(), GUARD.name, &full, now);
+    let mut lines: Vec<String> = repeat.is_none().then_some(full).into_iter().collect();
     if git(
         clone,
         &[
