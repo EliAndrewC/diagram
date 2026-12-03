@@ -120,7 +120,9 @@ pub(in crate::runner::run) fn placed(
         } else {
             Vec::new()
         };
-        let one = eject_twice(l, s, h, why, units, &r.attempt, record_red)?;
+        // a fix-up an earlier ejection of this call dropped is not picked again by a later rebuild: its code-1 `fixed` line is written
+        // only once `placed` returns (review f193)
+        let one = eject_twice(l, s, h, why, units, &r.attempt, record_red, out.dropped)?;
         out.gone.extend(one.gone);
         out.carried.extend(one.carried);
         out.dropped |= one.dropped;
@@ -146,7 +148,12 @@ fn record_named(tree: &Path, sha: &str, rows: &[String]) -> Vec<String> {
 }
 
 /// THE EJECTION, MADE TWICE (the module's doc): `h` reverted on `staging`'s tip with its repair, then the same commits picked onto the
-/// candidate; the changes that left the batch, or the batch's end line where the revert cannot be made.
+/// candidate; the changes that left the batch, or the batch's end line where the revert cannot be made. `spent`: the fix-up already
+/// dropped by an earlier ejection of the same reading, so a rebuild leaves it off ([`onto_candidate`]).
+#[expect(
+    clippy::too_many_arguments,
+    reason = "an ejection reads the batch, its tree, the change, its why, units, attempt and record rows, and whether the fix-up is already dropped (review f193), each its caller's own"
+)]
 fn eject_twice(
     l: &Lane,
     s: &Snap,
@@ -155,6 +162,7 @@ fn eject_twice(
     units: &[String],
     attempt: &str,
     record_red: Vec<String>,
+    spent: bool,
 ) -> Result<Out, String> {
     let tree = s.tree;
     clean(tree);
@@ -225,7 +233,7 @@ fn eject_twice(
     // never `staging`'s whole span since before it, which a hand-in reaching `staging` meanwhile would join
     let mut made = vec![revert.clone()];
     made.extend(carried(&with).into_iter().map(|(_, new)| new));
-    let (on_candidate, commits, dropped) = match onto_candidate(l, s, h, &made, &revert) {
+    let (on_candidate, commits, dropped) = match onto_candidate(l, s, h, &made, &revert, spent) {
         Ok(picked) => picked,
         Err(why) => {
             let said = format!("lane: batch {} (develop's snapshot {}): {whose} ejected from staging by the revert {} {repair}, but its revert on the candidate cannot be made ({why}) - the batch ends with what landed: {attempt}", s.id, short(s.d), short(&revert));
@@ -295,13 +303,15 @@ fn carried(with: &[Back]) -> Vec<(String, String)> {
 /// and the ref moved there. WHY: lane-124's fix-up r175 (ee42b338c8) rewrote 475 T05's own lines for the review's
 /// finding f174, so on the candidate neither T05's revert on `staging` nor `git revert` of T05 applied, and the batch ended with
 /// landed [] - 14 green changes and 47 minutes of fix-up dropped. Only the commits taking `h` out are `gained` (the fix-up's pick is
-/// no ejection's: a cut picks it again itself).
+/// no ejection's: a cut picks it again itself). `spent` (review f193): an earlier ejection of the same reading dropped the fix-up, its
+/// code-1 line not yet written, so it is not picked again - else the candidate held the fix-up the log records dropped.
 fn onto_candidate(
     l: &Lane,
     s: &Snap,
     h: &HandIn,
     made: &[String],
     revert: &str,
+    spent: bool,
 ) -> Result<(String, Vec<String>, bool), String> {
     let tree = s.tree;
     let name = ref_of(s.id);
@@ -320,7 +330,9 @@ fn onto_candidate(
     if !take_out(s, h, made, revert)? {
         // THE FIX-UP IS THE BATCH'S BY THE LOG, NOT BY ANCESTRY (lane-127's review f187): a cut or an earlier rebuild re-picks it as a
         // new commit, so the candidate never holds the `fixed` line's sha; `Fix::read` already gives none once a code-1 line dropped it
-        let fix = super::super::fixup::Fix::read(l, s.id).commit;
+        let fix = (!spent)
+            .then(|| super::super::fixup::Fix::read(l, s.id).commit)
+            .flatten();
         let lines: Vec<Value> = log::read(l.common)
             .into_iter()
             .filter(|x| x["batch"] == s.id)
@@ -744,7 +756,7 @@ pub(in crate::runner::run) fn bisect(
         out.end = Some(format!("lane: batch {} (develop's snapshot {}) red in {}; its bisection ends on {}, which it cannot eject (an earlier ejection or its revert: a flaky red?) - the batch ends with what landed: {}", s.id, short(s.d), r.units.join(", "), short(bad), r.attempt));
         return Ok(out);
     };
-    let one = eject_twice(l, s, h, "red", &r.units, &r.attempt, Vec::new())?;
+    let one = eject_twice(l, s, h, "red", &r.units, &r.attempt, Vec::new(), false)?;
     out.gone = one.gone;
     out.carried = one.carried;
     out.end = one.end;
