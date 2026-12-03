@@ -30,7 +30,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T28 Re-run make reads for 2026-11-29 with the UTC-midnight history bound (472 T24 fix-up r128, f130) and restate T24's comparison with T05 (280,757): the tier review measured 281,655 at the old bound, 313,500 at 2026-11-29T00:00Z, 321,375 at 2026-11-20 - the 0.1% agreement was the bug's; state the line-matched sum as a lower bound (rust/gate/crates/measure/src/measure/reads.rs)
       research: rendering
-- [ ] T30 make task-time counts 470 T32's new 'memory-refused' lines in the pool's log (2026-12-02): each handout held past the memory line, booked as blocking minutes from the refusal to that task's next handout, so a held handout's cost shows in the breakdown
-      research: rendering
 - [ ] T31 [benefit: 0.02 min/day, GUESS: about 15 git starts of 5-10 ms a make builder-next] keep:next after T13 (118 -> 44 git starts, observed 2026-12-02 by a git shim on PATH): the 11 git show of tasks.md/plan.md left are policy::asked's spec_text outside the ranking's Reads (rust/guard/shared/src/builder_queue/policy.rs asked, called from rust/gate/crates/task/src/builder_queue.rs's picks), and said() asks repairs::offer a second time after ranked (its lane log and repairs read again, 4 rev-list starts) - keep the Offer on the Ranking and let asked take the ranking's Reads
       research: rendering
