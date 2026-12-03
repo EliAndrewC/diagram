@@ -36,6 +36,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T133 promote dev/measurements/2026-12-03/468-t116-owed-after/replay.py (a session transcript's hook-output firings and bytes per window: UserPromptSubmit notes, Stop holds) to a measure subcommand in rust/gate/crates/measure/ with a make target - the hand-in flagged it as the same shape as 2026-11-26/builder-brief-replay/t334-replay.py (461 T211)
       research: rendering
+- [ ] T134 the after-figure of 468 T130 (pool-idle's standing over a freed tree with the same next picks, on main since 2026-12-03 13:12Z): Stop blocks over the coordinator session's next 3 h with dev/measurements/2026-12-03/468-t115-hook-cost-after/measure.py - 5 of T107's 12 after-window blocks (10:58Z-13:20Z) re-held a pick the session had passed over by POOL_IDLE_OK because a tree was freed since; T130's case, not measurable in its 3 minutes on main (found by 468 T115)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

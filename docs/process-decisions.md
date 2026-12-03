@@ -1129,6 +1129,15 @@ A later session reopening one starts from its task's record and its results file
   sessions found 0 of 4,790 writes a confinement would catch and 1,575 `/tmp` writes it would refuse. **Left for the session**: the
   confinement as 470 T79 (build or withdraw); the page sessions' scratch moved off named `/tmp` paths **filed** as 470 T80.
 
+### 2026-12-03
+
+- `dev/measurements/2026-12-03/468-t115-hook-cost-after/` - 468 T115 and T120: 468 T107's before and after hook output in the
+  coordinating session, one blocked turn per Stop blocking entry (the unlanded first count gave 189 for 77 blocks). T107's four
+  outputs fell from 5,423 to 2,788 bytes an hour (clone-sync's mid-task notice and the lane hold line 0, the wake notice 50 firings
+  in 3 h to 5 in 2 h 22 min); blocked turns did not fall (11 in 3 h before, 12 after), every one pool-idle's, 5 of the 12 a pick
+  passed over and re-held for a tree freed since. **Adopted** (T107 as built); **left for more data**: that case is 468 T130's, on
+  main from 13:12Z, its after-figure **filed** as 468 T134.
+
 ## Round two runs unattended under fixed stop rules (the GM, 2026-12-03)
 
 The GM, leaving for work, asked whether to run round two, 470 T59 and the rest without him looking, or wait ("I don't want to waste my token budget on running in circles"). ADOPTED, his words: "please proceed with your proposal". Round two (12 small process tasks) passes on: at least 10 of 12 on main through the lane, a task closed as a duplicate not counting against it ("we shouldn't penalize ourselves if some of them turn out to be duplicates"); under 1 task filed per 2 closed (his bar); at most 2 session hand steps; develop to main median under 60 min (the three others the session's, GUESS). 470 T59 runs either way in one build; the rest (468 T95, T125; 472 T11, T25, T35; 474 T51) only on a pass. Everything stops with a report on filed/closed of 0.5 or more over the last 10 closes, the lane stuck an hour with no fix in hand, the weekly soft cap, or the round arbiter called twice on one subject. DECLINED: waiting for his review of round two (a day's idle pool; the stop rules bound the cost). Owed #144.
