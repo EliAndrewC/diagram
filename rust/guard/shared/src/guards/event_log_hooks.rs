@@ -407,28 +407,23 @@ pub fn own_git_dir(root: &Path) -> PathBuf {
     std::fs::canonicalize(root.join(dir.trim())).unwrap_or_else(|_| root.join(dir.trim()))
 }
 
-// GUARD_EDIT_OK: feature 463 T007 - why the common directory is not yet the layout resolver's walk
+// GUARD_EDIT_OK: feature 475 T01 - the common directory of a `.git` file is the layout resolver's
 /// The git dir a worktree shares with its clone (`common_git_dir`): `<clone>/.git` today, `/diagram/.git` from any tree under
-/// `/diagram/.worktrees/` in the new layout - both shapes already, since it follows the tree's own `.git` file and `commondir` and
-/// takes no parent (463 T007, the test `the_common_dir_and_the_log_resolve_in_either_layout`). NOT YET `crate::layout::common_dir`
-/// (463 T007, measured): that walk leaves a `commondir` naming nothing un-normalized (`<tree>/../g/nowhere` for this one's
-/// `<clone>/g/nowhere`, the case `the_edges_of_a_value_and_a_path` pins), and it walks up past a root with no `.git`, where this keeps
-/// `<root>/.git`. Filed for the resolver's unit to normalize; this then delegates for a `.git` file.
+/// `/diagram/.worktrees/` in the new layout - both shapes, since it follows the tree's own `.git` file and `commondir` (463 T007, the
+/// test `the_common_dir_and_the_log_resolve_in_either_layout`). A `.git` file is read by `crate::layout::common_dir`, the one
+/// resolver (475 T01, once it normalized a `commondir` naming nothing, the case `the_edges_of_a_value_and_a_path` pins); anything
+/// else keeps `<root>/.git` and never walks up past a root with no `.git`, as that walk would.
 #[must_use]
 pub fn common_git_dir(root: &Path) -> PathBuf {
     let g = root.join(".git");
-    let Some(dir) = std::fs::read_to_string(&g)
+    if std::fs::read_to_string(&g)
         .ok()
         .and_then(|t| first_group(&GITDIR, t.trim()))
-    else {
+        .is_none()
+    {
         return g;
-    };
-    let dir =
-        std::fs::canonicalize(root.join(dir.trim())).unwrap_or_else(|_| root.join(dir.trim()));
-    match std::fs::read_to_string(dir.join("commondir")) {
-        Ok(c) => std::fs::canonicalize(dir.join(c.trim())).unwrap_or_else(|_| dir.join(c.trim())),
-        Err(_) => dir,
     }
+    crate::layout::common_dir(root).unwrap_or(g)
 }
 
 /// The active feature's directory name, or "" (`feature_of`).

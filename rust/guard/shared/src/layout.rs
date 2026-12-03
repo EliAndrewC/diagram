@@ -210,7 +210,8 @@ impl Layout {
 /// The git common directory of the tree holding `path`, from the files alone: the nearest `.git` above the path's real form - a
 /// directory is the answer; a file names its git directory (`gitdir:`, relative to the file or absolute), whose `commondir`
 /// (relative to it, `../..`) names the common one, or, with no `commondir`, is the answer. None where no `.git` stands above, or a
-/// `.git` file names no `gitdir:`. The answer is canonical where it exists.
+/// `.git` file names no `gitdir:`. The answer is canonical where it exists; a `commondir` naming nothing is joined onto the git
+/// directory's real form, so it reads `<clone>/g/nowhere`, never `<tree>/../g/nowhere` (475 T01).
 #[must_use]
 pub fn common_dir(path: &Path) -> Option<PathBuf> {
     let start = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
@@ -221,7 +222,8 @@ pub fn common_dir(path: &Path) -> Option<PathBuf> {
     if found.is_dir() {
         return Some(found);
     }
-    let dir = named_by(&found)?;
+    let named = named_by(&found)?;
+    let dir = named.canonicalize().unwrap_or(named);
     let common = match std::fs::read_to_string(dir.join("commondir")) {
         Ok(common) => dir.join(common.trim()),
         Err(_) => dir,

@@ -198,6 +198,13 @@ fn the_common_directory_is_read_from_the_files_alone() {
     std::fs::create_dir_all(&gone).unwrap();
     std::fs::write(gone.join(".git"), "gitdir: /no/such/gitdir\n").unwrap();
     assert_eq!(common_dir(&gone), Some(PathBuf::from("/no/such/gitdir")));
+    // a `commondir` naming nothing: joined onto the gitdir's real form, so `<tree>/../g/nowhere` reads `<root>/g/nowhere` (475 T01)
+    let wt = root.join("wt");
+    std::fs::create_dir_all(root.join("g")).unwrap();
+    std::fs::create_dir_all(&wt).unwrap();
+    std::fs::write(root.join("g/commondir"), "nowhere\n").unwrap();
+    std::fs::write(wt.join(".git"), "gitdir: ../g\n").unwrap();
+    assert_eq!(common_dir(&wt), Some(root.join("g/nowhere")));
     // a common directory with no parent: its own path is its owner (the root, as `tiers::clone_of` answers)
     let top = Layout::from_common(Path::new("/"));
     assert_eq!(
