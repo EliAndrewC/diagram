@@ -56,7 +56,6 @@ fn repo(tag: &str) -> (TempDir, PathBuf) {
     (t, common)
 }
 
-/// Whether `done` holds within five seconds, asked every 20 ms.
 /// The runner's environment naming `program` and `sh`, nothing else.
 fn env_of(program: String, sh: String) -> impl Fn(&str) -> Option<String> {
     move |k: &str| match k {
@@ -72,6 +71,7 @@ fn the_environment_names_nothing_but_the_program_and_the_shell() {
     assert_eq!(env("HOME"), None);
 }
 
+/// Whether `done` holds within five seconds, asked every 20 ms.
 fn within(done: impl Fn() -> bool) -> bool {
     (0..250).any(|_| {
         std::thread::sleep(Duration::from_millis(20));
