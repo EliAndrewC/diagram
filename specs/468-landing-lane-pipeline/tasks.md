@@ -34,6 +34,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T132 the 'PROMISED FOR LATER, NOT OWED' Stop check fires again on a turn whose plan an existing owed item already holds: 2026-12-03 ~12:25Z it blocked twice for 'once both are on main I'll ... start round two', which owed #142 (written ~12:05Z, the GM's go) already holds, and it alternated with the pool-idle block so each final message had to answer both. Match a promise to the open owed items (by their words or a named #id) before blocking, and let a final message name '#142' to pass
       research: rendering
+- [ ] T133 promote dev/measurements/2026-12-03/468-t116-owed-after/replay.py (a session transcript's hook-output firings and bytes per window: UserPromptSubmit notes, Stop holds) to a measure subcommand in rust/gate/crates/measure/ with a make target - the hand-in flagged it as the same shape as 2026-11-26/builder-brief-replay/t334-replay.py (461 T211)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
