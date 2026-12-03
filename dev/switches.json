@@ -34,5 +34,11 @@
     "why": "470 T48 holds a workspace coverage build to both wide slots: post-T48 its peak added 1.97 GiB (budget 2.0), no sample at 8 GiB or more of 352, no memguard kill, cover builds 82.5 s median vs 80.2 s; only 2 workspace builds so far, so a step to 4 not 5",
     "who": "Eli Courtwright",
     "utc": "2026-12-02T11:48:48Z"
+  },
+  "lane-dispatch": {
+    "state": "runner",
+    "why": "468 T87 live trial, brought forward by the GM 2026-12-03 ('Yeah, doing that trial early seems good')",
+    "who": "Eli Courtwright",
+    "utc": "2026-12-03T01:46:02Z"
   }
 }
