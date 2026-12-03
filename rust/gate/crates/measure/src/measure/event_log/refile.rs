@@ -34,6 +34,8 @@
 //! appended to (`O_APPEND`, as the hooks write - both readers sort by `t`, and `reversal` reads a log as a set); the source is rewritten
 //! through a temporary file, any line a live hook appended meanwhile carried over before the rename.
 //!
+//! - BY THE TOOLS' OWNER (470 T81, `refile/by_tools.rs`), before all: the develop tools refresh's `l7r-tools` build and its wait, filed
+//!   by no task in the mirror clone's fallback feature, go to 464 T62, whenever written.
 //! - BY THE POOL'S HOLD (471 T13, `refile/by_hold.rs`), first: a pool tree's `Phase` line goes to the feature its tree's holder was
 //!   held for at the line's start, its task the holder's (648 of diagram-backlog-b1's lines in `_unassigned.jsonl`, 2026-11-27).
 //!
@@ -316,11 +318,13 @@ enum Rule {
     TaskId,
     Fallback,
     Held,
+    Tools,
 }
 
 /// Where one line of `feature`'s log belongs: None to stay, else the feature, the rule and the line as written there.
 fn verdict(
     facts: &mut Facts,
+    builds: &by_tools::Builds,
     feature: &str,
     raw: &str,
     briefed_newer: &mut usize,
@@ -328,6 +332,11 @@ fn verdict(
     let Ok(Value::Object(mut e)) = serde_json::from_str::<Value>(raw) else {
         return None;
     };
+    if let Some(to) = by_tools::place(facts, builds, &e) {
+        e.insert("task".into(), Value::from(by_tools::OWNER.1));
+        e.remove("fallback");
+        return Some((to, Rule::Tools, Value::Object(e).to_string()));
+    }
     let at = ts(&text_m(&e, "t")).ok()?;
     let task = text_m(&e, "task");
     let carried = CARRYING.contains(&text_m(&e, "make").as_str())
@@ -390,8 +399,10 @@ fn verdict(
 #[derive(Default)]
 struct Tally {
     read: usize,
-    /// by source and target: the lines moved by brief, by task id, by the fallback, by the pool's hold
-    moved: BTreeMap<(String, String), [usize; 4]>,
+    /// by source and target: the lines moved by brief, by task id, by the fallback, by the pool's hold, by the tools' owner
+    moved: BTreeMap<(String, String), [usize; 5]>,
+    /// by log: the owner's own lines re-tasked in place to its task (470 T81, [`by_tools`])
+    owned: BTreeMap<String, usize>,
     /// by log: the lines re-booked within it to their builder's task (471 T01, [`by_builder`])
     retasked: BTreeMap<String, usize>,
     /// by log, then task id: the lines no rule places (471 T22: named, so their source is seen, not only their sum)
@@ -414,15 +425,20 @@ fn refile_log(
     let body = String::from_utf8_lossy(&bytes);
     let mut kept = String::new();
     let mut out: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    let builds = by_tools::Builds::of(&body);
     for raw in body.split_inclusive('\n') {
         let line = raw.trim_end_matches('\n');
         tally.read += 1;
         let placed = if g.by_builder {
             None
         } else {
-            verdict(facts, feature, line, &mut tally.briefed_newer)
+            verdict(facts, &builds, feature, line, &mut tally.briefed_newer)
         };
-        if let Some((to, rule, written)) = placed {
+        if let Some((_, _, written)) = placed.as_ref().filter(|(to, _, _)| to == feature) {
+            *tally.owned.entry(feature.to_owned()).or_default() += 1;
+            kept.push_str(written);
+            kept.push('\n');
+        } else if let Some((to, rule, written)) = placed {
             let c = tally
                 .moved
                 .entry((feature.to_owned(), to.clone()))
@@ -454,7 +470,11 @@ fn refile_log(
             kept.push_str(raw);
         }
     }
-    if g.dry || (out.is_empty() && !tally.retasked.contains_key(feature)) {
+    if g.dry
+        || (out.is_empty()
+            && !tally.retasked.contains_key(feature)
+            && !tally.owned.contains_key(feature))
+    {
         return Ok(());
     }
     for (to, lines) in &out {
@@ -527,8 +547,8 @@ pub fn cli_in(args: &[String], env: &Reader) -> Reply {
         g.from.display()
     );
     let mut all = 0;
-    for ((from, to), [brief, id, fallback, hold]) in &tally.moved {
-        all += brief + id + fallback + hold;
+    for ((from, to), [brief, id, fallback, hold, tools]) in &tally.moved {
+        all += brief + id + fallback + hold + tools;
         // the fallback's count only where it moved a line, so a run with none reads as it did before 451 T56
         let fell = if *fallback > 0 {
             format!(", {fallback} by the fallback")
@@ -541,10 +561,23 @@ pub fn cli_in(args: &[String], env: &Reader) -> Reply {
         } else {
             String::new()
         };
+        // the tools' owner's likewise (470 T81)
+        let owner = if *tools > 0 {
+            format!(", {tools} by the tools' owner")
+        } else {
+            String::new()
+        };
         let _ = writeln!(
             out,
-            "refile: {from} -> {to}: {} lines ({brief} by brief, {id} by task id{fell}{pooled})",
-            brief + id + fallback + hold
+            "refile: {from} -> {to}: {} lines ({brief} by brief, {id} by task id{fell}{pooled}{owner})",
+            brief + id + fallback + hold + tools
+        );
+    }
+    for (log, n) in &tally.owned {
+        let _ = writeln!(
+            out,
+            "refile: {log}: {n} lines re-tasked within the log to the tools refresh's owner, {} (470 T81)",
+            by_tools::OWNER.1
         );
     }
     for (log, n) in &tally.retasked {
@@ -618,8 +651,11 @@ fn left_line(log: &str, tasks: &BTreeMap<String, usize>) -> String {
 
 mod by_builder;
 mod by_hold;
+mod by_tools;
 #[cfg(test)]
 mod hold_tests;
 mod retask;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tools_tests;
