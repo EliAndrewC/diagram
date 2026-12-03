@@ -73,6 +73,10 @@ on. The research record's own `CLAUDE.md` still loads when you touch `research/`
   `research/source-tags.json`; period follows the evidence, not the publication), and its limits paragraph states only
   what is specific to the work - its labels carry the category's standard limits (feature 305).
 - Send the lookups you already know you need in one message.
+- Scratch files go in the scratchpad directory your system prompt names, never a named `/tmp` path (`/tmp/owed.txt`): page
+  sessions run side by side, and of 547 `/tmp` names 201 sessions wrote, 33 were written by more than one, 26 on the same day
+  (470 T80; `dev/measurements/2026-12-02/470-t21-page-session-tree/results.md`). The check bundles' `/tmp/l7r-check` is the
+  tools' and stays.
 
 ## Agents
 
