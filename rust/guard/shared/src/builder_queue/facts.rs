@@ -59,6 +59,18 @@ impl Reads {
         &self.lane
     }
 
+    /// The features the pool's hand-ins name, by key: those `policy::on_main::read` asks the open boxes of (472 T31).
+    pub(super) fn hand_in_keys(&self) -> BTreeSet<&str> {
+        self.all.iter().map(|h| h.feature.as_str()).collect()
+    }
+
+    /// Every spec file this ranking read, by its path in the clone: kept on the ranking so `policy::asked` reads no file again
+    /// (472 T31).
+    #[must_use]
+    pub fn into_texts(self) -> BTreeMap<std::path::PathBuf, String> {
+        self.texts.into_inner()
+    }
+
     /// [`spec_text`] of `name` in the feature directory `dir`, read once a ranking: a later ask is answered from the first.
     pub fn spec(&self, dir: &Path, name: &str) -> String {
         let at = dir.join(name);

@@ -143,5 +143,5 @@ fn a_bugfix_line_naming_a_stopped_lane_runner_or_landing_ranks_as_blocking() {
         (r.work[0].work.name(), r.work[0].class),
         ("464 T150".to_owned(), Some(Class::Blocking))
     );
-    assert!(asked(&clone, "464", &["T150".to_owned()]).blocking);
+    assert!(asked(&clone, "464", &["T150".to_owned()], &BTreeMap::new()).blocking);
 }

@@ -31,12 +31,14 @@ pub(super) fn boxes_by(read: &dyn Fn(&str) -> String) -> (Vec<(String, String)>,
     (open, read("plan.md"))
 }
 
-/// The directories a ranking reads first: the queues', `queues`, and those of the record's features and the held trees.
+/// The directories a ranking reads first: the queues', `queues`, and those of the record's features, the held trees and the pool's
+/// hand-ins (472 T31: `on_main::read` asks each hand-in's feature, 10 `git show`s a `make builder-next` outside this set).
 pub(super) fn first(
     clone: &Path,
     queues: &[PathBuf],
     policy: &Policy,
     held: &[Tree],
+    reads: &super::super::Reads,
 ) -> Vec<PathBuf> {
     let mut out = queues.to_vec();
     out.extend(
@@ -45,6 +47,7 @@ pub(super) fn first(
             .keys()
             .map(String::as_str)
             .chain(held.iter().map(|t| t.feature.as_str()))
+            .chain(reads.hand_in_keys())
             .filter_map(|k| dir_of(clone, k)),
     );
     out

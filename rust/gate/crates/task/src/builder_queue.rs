@@ -73,12 +73,20 @@ fn dirs(p: &Pool, feature: &str) -> Result<Vec<PathBuf>, String> {
 /// The boards of the queues `feature` names, each with its file's path under the clone, and a line for each file passed over. A
 /// queue named by `feature` that cannot be read or parsed is the error; with no feature named, such a file is passed over (451
 /// T418: features 269 and 280 hold a page session's `queue.txt`), and only where none parses is the first one's error the answer.
-fn boards(p: &Pool, feature: &str) -> Result<(Vec<(Board, String)>, String), String> {
+///
+/// A board the ranking `r` read is taken from it, not read again (472 T31: 4 git starts a `make builder-next F=`).
+fn boards(
+    p: &Pool,
+    feature: &str,
+    r: &policy::Ranking,
+) -> Result<(Vec<(Board, String)>, String), String> {
     let trees = builder_pool::read(&p.common);
     let (mut out, mut passed, mut first) = (Vec::new(), String::new(), None);
     let named = !feature_key(feature).is_empty();
     for dir in dirs(p, feature)? {
-        match queue::board(&p.clone, &p.common, &dir, &trees) {
+        let key = feature_key(&dir.file_name().unwrap_or_default().to_string_lossy());
+        let ranked = r.boards.iter().find(|b| b.key == key).cloned();
+        match ranked.map_or_else(|| queue::board(&p.clone, &p.common, &dir, &trees), Ok) {
             Ok(b) => out.push((b, under(p, &dir))),
             Err(why) if named => return Err(why),
             Err(why) => {
@@ -333,7 +341,8 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str) -> Said {
             u.why
         );
     }
-    let offered = queue::repairs::offer(&p.common, &r.held);
+    // 472 T31: the ranking's own offer, never a second read of the lane's log and repairs
+    let offered = &r.offered;
     // 461 T225: the pick is owned, a small unlisted one bundled with its small related neighbors
     let pick = pick.as_ref().map(|w| match &w.work.source {
         policy::Source::Repair(id) => repair_pick(w, id, &offered.ready),
@@ -418,7 +427,7 @@ pub(crate) fn dispatch(p: &Pool, feature: &str) -> String {
         );
     }
     if own.is_none() && !unqueued {
-        let why = boards(p, feature).err().unwrap_or_default();
+        let why = boards(p, feature, &r).err().unwrap_or_default();
         let pad = lead(&out);
         let _ = writeln!(
             out,
@@ -699,7 +708,7 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
         .pick
         .as_ref()
         .map_or_else(String::new, |pick| pick.block(verb) + &s.more);
-    let (all, passed) = match boards(&p, feature) {
+    let (all, passed) = match boards(&p, feature, &r) {
         Ok(all) => all,
         Err(why) if s.pick.is_some() => {
             return reply(handout + &s.rest, format!("{verb}: {why}\n"), 0)

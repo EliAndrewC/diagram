@@ -325,7 +325,11 @@ fn at_staged_the_queue_reads_staging_s_tasks_as_the_brief_does_and_the_clone_s_o
         "- [x] T1 promoted\n- [ ] T2 [bugfix] filed onto staging, not promoted\n- [ ] T3 [bugfix] only in the clone\n",
     );
     // no record: the clone's own file
-    assert!(policy::asked(&clone, "451", &["T3".to_owned()]).bugfix);
+    let none = std::collections::BTreeMap::new();
+    assert!(policy::asked(&clone, "451", &["T3".to_owned()], &none).bugfix);
+    // 472 T31: a ranking's held text is read before the file
+    let held = [(dir.join("tasks.md"), "- [ ] T3 held\n".to_owned())].into();
+    assert!(!policy::asked(&clone, "451", &["T3".to_owned()], &held).bugfix);
     assert!(facts::spec_text(&dir, "tasks.md").contains("only in the clone"));
     let common = clone.join(".git");
     assert!(facts(&clone, &common, &dir, &[]).ticked.contains("T1"));
@@ -341,9 +345,9 @@ fn at_staged_the_queue_reads_staging_s_tasks_as_the_brief_does_and_the_clone_s_o
     assert_eq!(facts::spec_text(&dir, "plan.md"), "### T1\n");
     assert!(facts(&clone, &common, &dir, &[]).ticked.contains("T1"));
     assert_eq!(facts::spec_text(&dir, "nothing.md"), "");
-    let w = policy::asked(&clone, "451", &["T2".to_owned()]);
+    let w = policy::asked(&clone, "451", &["T2".to_owned()], &none);
     assert!(w.bugfix, "{w:?}");
-    let w = policy::asked(&clone, "451", &["T3".to_owned()]);
+    let w = policy::asked(&clone, "451", &["T3".to_owned()], &none);
     assert!(!w.bugfix, "{w:?}");
 }
 

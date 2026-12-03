@@ -783,15 +783,21 @@ pub struct Ranking {
     pub oversized: Vec<Unsized>,
     /// The open tasks the ranking would offer but for one reason, with why (470 T68, [`passed`]).
     pub passed: Vec<Passed>,
+    /// The lane's repairs as offered when it was read: a handout path says them with no second read (472 T31, 7 git starts).
+    pub offered: super::repairs::Offer,
+    /// Every spec file read, by its path in the clone, which [`asked`] reads before the file (472 T31).
+    pub specs: BTreeMap<PathBuf, String>,
 }
 
 /// THE WORK A BRIEF OR A START ASKS FOR (461 T82), as the ranking would hold it: `tasks` of the feature keyed `key` in the clone at
-/// `clone`, its classes read from their open boxes (a task with no open box is in no class). Its source is the feature's first.
+/// `clone`, its classes read from their open boxes (a task with no open box is in no class), a file `specs` (a ranking's) holds
+/// not read again (472 T31). Its source is the feature's first.
 #[must_use]
-pub fn asked(clone: &Path, key: &str, tasks: &[String]) -> Work {
+pub fn asked(clone: &Path, key: &str, tasks: &[String], specs: &BTreeMap<PathBuf, String>) -> Work {
+    let read = |d: &Path, n: &str| specs.get(&d.join(n)).cloned();
     let (open, plan) = dir_of(clone, key)
         .as_deref()
-        .map(|d| boxes_by(&|n| super::facts::spec_text(d, n)))
+        .map(|d| boxes_by(&|n| read(d, n).unwrap_or_else(|| super::facts::spec_text(d, n))))
         .unwrap_or_default();
     let title = |t: &String| open.iter().find(|(id, _)| id == t).map(|(_, x)| x.clone());
     let any = |f: &dyn Fn(&String, &str) -> bool| {
@@ -854,7 +860,7 @@ pub fn departs_from<'a>(
         return None;
     }
     let member = |t: &String| {
-        let w = asked(clone, key, std::slice::from_ref(t));
+        let w = asked(clone, key, std::slice::from_ref(t), &r.specs);
         rank(&r.read.policy, vec![w], &r.held, "").pop()
     };
     tasks
@@ -916,7 +922,13 @@ pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
     let read = read(clone);
     // 472 T13: the spec files the boards, the record's features and the held trees ask, read in one git call at `staged`
     let queues = super::queues(clone);
-    reads.preload(&spec_reads::first(clone, &queues, &read.policy, &held));
+    reads.preload(&spec_reads::first(
+        clone,
+        &queues,
+        &read.policy,
+        &held,
+        &reads,
+    ));
     for dir in queues {
         match super::board_in(clone, &dir, &trees, &reads) {
             Ok(b) => boards.push(b),
@@ -937,6 +949,7 @@ pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
             .unwrap_or_default()
     };
     let owed = on_main::read(clone, &common, &open_of);
+    let offered = super::repairs::offer(&common, &held);
     let ground = Ground {
         clone,
         held: &held,
@@ -945,7 +958,7 @@ pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
             .filter_map(|r| r.strip_prefix(DONE_REFS))
             .map(str::to_owned)
             .collect(),
-        repairs: super::repairs::offer(&common, &held).ready,
+        repairs: offered.ready.clone(),
         unlisted: super::unlisted(clone, &common, prefer),
         bugfixes: crate::guards::set_down_hooks::open_bugfix(clone, &common, &prefer_dir)
             .unwrap_or_default()
@@ -971,6 +984,8 @@ pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
         work: rank(&read.policy, work, &held, prefer),
         oversized,
         passed,
+        offered,
+        specs: reads.into_texts(),
         read,
         unread,
         boards,

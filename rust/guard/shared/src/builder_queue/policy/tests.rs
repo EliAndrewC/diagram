@@ -786,5 +786,5 @@ fn the_one_reader_names_an_unlisted_blocking_task_first() {
     );
     let (pick, me) = departs(&r, &clone, "462", &["T533".to_owned()]).unwrap();
     assert_eq!((pick.work.name(), me.class), ("464 T113".to_owned(), None));
-    assert!(asked(&clone, "464", &["T113".to_owned()]).blocking);
+    assert!(asked(&clone, "464", &["T113".to_owned()], &BTreeMap::new()).blocking);
 }
