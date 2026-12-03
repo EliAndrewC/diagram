@@ -33,9 +33,11 @@
 //! DECISION, the record being silent on who holds it: no task is the fix-up's own, and the batch's tasks are what it works on. So
 //! no task's line is read (another feature's is in no tasks.md of this one). Its tree is handed out AT `refs/l7r/batch/<id>`,
 //! the batch as carried (`builder_tree`'s `at=`), and its block says what it owes: every red the entry names fixed - each placed
-//! coverage gap, lint and format, and each guard message owed its review (464 T142) - and nothing else, in ONE commit on that
-//! base, which its hand-in makes and moves the ref onto (`land/hand_in/fixup.rs`). It is the builder whose job is a red gate's
-//! coverage, so its checks are `make crate-checks`; it writes no plan section and files nothing against the batch's tasks. It
+//! coverage gap, lint and format, each guard message owed its review (464 T142), and each tier review finding, a small behavior
+//! fix with its test among them (468 T91, the GM 2026-12-03: "Changing behavior in small ways seems okay if it's small for these
+//! kinds of things to me"; what one pass cannot fix said in its Decisions list, filed by the fix-up check's record, never by
+//! it), and nothing else, in ONE commit on that base, which its hand-in makes and moves the ref onto (`land/hand_in/fixup.rs`).
+//! It is the builder whose job is a red gate's coverage, so its checks are `make crate-checks`; it writes no plan section and files nothing against the batch's tasks. It
 //! may RESTATE a task line a tier review's finding names (464 T124, constitution XIV: a claim the code does not match, the
 //! behavior fine, is fixed by restating the claim): lane-34's f56, a box still claiming a part split to another task, stayed
 //! open through its fix-up, whose block forbade any task edit.

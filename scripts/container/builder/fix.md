@@ -10,3 +10,8 @@ The block's CHECKS line names the coverage-repair exception in a fix's block alo
 hand-in line, a build half's block with every option given ran past the 2,000-character cap (2,256 in the test, 2026-11-27).
 A builder whose JOB is the coverage repair of a red batch gate runs `make crate-checks CRATE="<the crates its brief names>"` -
 coverage is what it was sent to mend (`common.md`, TWO TIERS).
+
+A CORRECTNESS-TIER REPAIR (staging -> develop; the REPAIR line names a `check-<n>` batch) mends small things beside its red in its
+one commit as a fix-up does (468 T91, the GM 2026-12-03: "Should that also apply for the staging -> develop promotion too?"): a
+lint, a format, a comment, a doc line or a small behavior fix the gate's output names in the repair's own files, with its test,
+in one pass - filed (`make task-add`, its reason in the title) only where one pass cannot fix it.

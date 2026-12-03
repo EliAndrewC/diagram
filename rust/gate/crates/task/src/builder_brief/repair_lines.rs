@@ -116,9 +116,18 @@ pub(super) fn repair_line(r: &Repair, tree: &Path) -> String {
 /// may be restated (464 T124, constitution XIV: lane-34's f56 stayed open through a fix-up told to reopen no task). A guard message
 /// owed its review is one pass's too (464 T142, the lane's `attribute::Red::rides`): its verdicts recorded in the fix-up's one commit
 /// reach the batch's candidate, which a record made anywhere else does not. The block names it in no word of its own - its unit
-/// is on the RED line and its `fix:` line in the gate's output, which the first clause covers: the block stood at 1,990 of the
-/// prefix guard's 2,000 characters (the fix-up test's, 2026-11-30), and a 39-character clause took it to 2,032.
-pub(super) const FIXUP_STOP: &str = "STOP POINT (fix-up): fix EVERY red REPAIR and the gate's output name - a test per unreached line, each lint, each format (`make format FILE=`) - and NOTHING else: no behavior changed, no task reopened (a task line a finding names may be restated to match the code, constitution XIV). No plan section, decide, review, claims or task-start. A red past one pass: report it.";
+/// is on the RED line and its `fix:` line in the gate's output, which the first clause covers.
+///
+/// SMALL FINDINGS ARE THE FIX-UP'S, NOT FILED (468 T91; the GM 2026-12-03: "if we discover simple things which need to be fixed,
+/// like linting or some minor comment tweak or something at the develop -> main stage, why can't the tooling spawn an agent to do
+/// it without filing a task?" and "Changing behavior in small ways seems okay if it's small for these kinds of things to me"): each
+/// review finding - a wording, a comment, a doc line, AND a small behavior fix it names (an error path's give-back, a regex edge, a
+/// missed read), with its test, in the batch's own files - is mended in the one commit, `make lint-fix` first for a lint the lane's
+/// head start left; the fix-up check reviews it (`tier_review::check_text`). What one pass cannot fix is said, with why, in the
+/// Decisions list and filed by no builder: the check leaves it `OPEN` with that reason and `make tier-review DO=fixed` files it (a
+/// builder's own `make task-add` would file it twice). Worded to the old line's length: the block stood at 1,990 of the prefix
+/// guard's 2,000 characters (the fix-up test's, 2026-11-30).
+pub(super) const FIXUP_STOP: &str = "STOP POINT (fix-up): fix EVERY red REPAIR and the gate's output name - lint first by `make lint-fix CRATE=`; a test per unreached line; each review finding, a small behavior fix too, with its test. A finding's task line may be restated to match the code, constitution XIV. No plan section, decide, review, claims or task-start. One pass cannot: say why in Decisions, file nothing.";
 
 /// The reds a fix-up's line names before "(+k more, in the gate's output)": the block stays under the prefix guard's 2,000
 /// characters however many files a batch left unreached (a GUESS knob, a reading aid; the gate's output names every one).

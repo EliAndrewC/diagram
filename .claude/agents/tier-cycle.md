@@ -64,6 +64,13 @@ that command.
    in the bundle's form.` and the earlier reply; wait for it, save and record it as above. Never `SendMessage` the first reviewer: measured
    2026-11-29 (464 T84's probe), a resumed agent's reply comes only as a later notice, after your turn has ended. A second refusal
    ends the cycle (step 6).
+   WHAT GOES TO THE FIX-UP AND WHAT IS FILED (468 T91; the GM 2026-12-03: "if we discover simple things which need to be fixed,
+   like linting or some minor comment tweak or something at the develop -> main stage, why can't the tooling spawn an agent to do
+   it without filing a task?"): `DO=record` files NO task. Every finding it records - prose, a comment, a stale task line, and a
+   small behavior fix with its test - is a red of the batch that its ONE fix-up mends in its one commit (the runner's headless
+   builder is handed each finding's text). Only `DO=fixed` files, and only what that one pass left: an `OPEN ... | stops: no`
+   line (the fix-up's Decisions list saying why one pass could not fix it, carried in the task's title) and the fix-up's own
+   `stops: no` findings. Never `make task-add` a finding yourself: the record files it, and a second filing doubles it.
 5. **The ledger row.** `cd <CLONE> && make ledger-owed WRITE="the tier review of <BATCH>, recorded with make tier-review
    DO=record" SUBJECT="<your step-2 prompt, exactly>"` (check: `WRITE="the fix-up check of <BATCH>, recorded with make tier-review
    DO=fixed"`). `SUBJECT=` writes only the passes whose prompt opens with it - your dispatches, the re-dispatch's too - and leaves the

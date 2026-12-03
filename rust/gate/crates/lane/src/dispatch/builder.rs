@@ -23,8 +23,10 @@
 //! reds appended to its repair after it started ride its own line ([`ride`]) and wake no session, which cannot message it.
 //! A lint red the head start fixes whole starts no builder at all: its commit is the fix-up's (468 T93, `fixup/head.rs`).
 //!
-//! THE PROMPT IS A LIST OF WHAT TO MEND ([`prompt`]'s `mend`): today the `owed` line alone; 468 T91 adds a tier review's minor
-//! findings as further items of that list.
+//! THE PROMPT IS A LIST OF WHAT TO MEND ([`prompt`]'s `mend`, made by [`mend`]): the `owed` line, then each tier review finding the
+//! batch has open, its text whole (468 T91) - the builder fixes the small ones in its one commit, a small behavior fix with its test
+//! among them, and says in its Decisions list why one pass cannot fix any it leaves; the fix-up check reviews both, and only what
+//! it leaves open is filed, by `make tier-review DO=fixed` (`scripts/container/builder/fixup.md`).
 
 use std::fmt::Write as _;
 use std::os::unix::process::CommandExt as _;
@@ -93,6 +95,37 @@ pub fn prompt(block: &str, (batch, repair): (&str, &str), mend: &[String]) -> St
     )
 }
 
+/// WHAT THE BUILDER MENDS (468 T91; the GM 2026-12-03: "if we discover simple things which need to be fixed, like linting or some
+/// minor comment tweak or something at the develop -> main stage, why can't the tooling spawn an agent to do it without filing a
+/// task?"): `line`, the `owed` line, then each tier review finding batch `batch` has open as it stands (`tier_review::standing`: one
+/// on a change the batch ejected or holds out answers nothing here) - `review <id> (<class>, on <change>): <text>`. WHY the text:
+/// the block's RED line names a finding by its unit alone (`review f2 edge`), and the headless builder has no session to ask.
+#[must_use]
+pub fn mend(common: &Path, batch: &str, line: &str) -> Vec<String> {
+    use l7r_gate_reviews::reviews::tier_review::{self, State};
+    let mut out = vec![line.to_owned()];
+    let State::Red(open) = tier_review::standing(common, batch) else {
+        return out;
+    };
+    let log = tier_review::read(common);
+    for (id, class) in open {
+        let Some(f) = log
+            .iter()
+            .find(|l| l["event"] == "finding" && l["batch"] == batch && l["id"] == id.as_str())
+        else {
+            continue;
+        };
+        let on = f["commit"].as_str().unwrap_or_default();
+        let text = f["text"].as_str().unwrap_or_default();
+        out.push(format!(
+            "review {id} ({}, on {}): {text}",
+            class.word(),
+            on.get(..10).unwrap_or(on)
+        ));
+    }
+    out
+}
+
 /// THE BRIEF: `brief` (the `owed` line's `make builder-brief` command) run under the shell (`env`'s [`SHELL`], else `sh`) in the
 /// coordinator's tree of `common`, with what the lane's `make` never inherits removed; its block and the pool tree its marker
 /// names, none where it refused or printed no marker.
@@ -158,7 +191,13 @@ pub fn owe(
     brief_cmd: &str,
     line: &str,
 ) -> Result<Option<Built>, String> {
-    let sent = send(common, env, (batch, repair), brief_cmd, &[line.to_owned()]);
+    let sent = send(
+        common,
+        env,
+        (batch, repair),
+        brief_cmd,
+        &mend(common, batch, line),
+    );
     let mut fields = json!({"batch": batch, "line": line, "repair": repair});
     match (&sent, fields.as_object_mut()) {
         (Ok(b), Some(m)) => m.extend(b.fields()),

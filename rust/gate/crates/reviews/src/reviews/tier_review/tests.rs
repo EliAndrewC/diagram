@@ -630,3 +630,18 @@ fn a_fix_up_check_on_a_voided_commit_is_refused_and_writes_nothing() {
     // another batch's void refuses nothing
     assert!(fixed(common, "u", "464-1", "ggg8880abc", reply).is_ok());
 }
+
+/// 468 T91 (the GM 2026-12-03: "Changing behavior in small ways seems okay if it's small for these kinds of things to me"): the
+/// fix-up check is told a small behavior fix a finding names is the fix-up's to make and the check's to judge, and that a finding
+/// the fix-up says one pass cannot fix is left open with that reason, which its filed task carries.
+#[test]
+fn the_fix_up_check_judges_a_small_behavior_fix_and_keeps_the_reason_one_pass_could_not() {
+    let text = check_text("468-1", "fff999", &[], "");
+    for asked in [
+        "a small behavior fix a finding names",
+        "judge it as the batch's review judges a change",
+        "says one pass cannot fix",
+    ] {
+        assert!(text.contains(asked), "{asked}: {text}");
+    }
+}

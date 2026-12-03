@@ -4,8 +4,8 @@ Load this file when: your brief's marker says `KIND=fixup`; read `common.md` bes
 
 A FIFTH kind, never chosen by hand: `fixup` (461 T155), a red batch's ONE fix-up builder, briefed only by the command the lane's
 `owed` line and `make builder-next` print (`KIND=fixup REPAIR=r<n>`, `T=` every task of the batch). Its tree stands at the batch
-as the lane carried it (`refs/l7r/batch/<id>`); it fixes every coverage gap, lint and format the entry names and nothing else, runs
-`make crate-checks` (coverage is its job), writes no plan section and starts no task, and its `make builder-done` makes its one
+as the lane carried it (`refs/l7r/batch/<id>`); it fixes every red the entry names - each coverage gap, lint and format, each guard message owed
+its review, and each tier review finding (SMALL FINDINGS, below) - and nothing else, runs `make crate-checks` (coverage is its job), writes no plan section and starts no task, and its `make builder-done` makes its one
 commit on the batch's base and moves the ref onto it - the batch's next attempt, not a hand-in the lane batches. That hand-in
 asks the landing's first pass over the fix-up's own delta (the gates and the push's table; no task's rows) - a refusal is answered
 and the hand-in rerun. An engine edit (a test closing an engine crate's gap, a lint fixed in its code) is ruled on by that pass's
@@ -15,3 +15,19 @@ lane drops the commit and runs the set again, ejecting no change for it (461 T16
 crate's gap had a fix-up nobody could hand in).
 
 A repair's or a fix-up's builder stays fresh, never a reused one (461 T16).
+
+SMALL FINDINGS ARE MENDED HERE, NOT FILED (468 T91; the GM 2026-12-03: "if we discover simple things which need to be fixed, like
+linting or some minor comment tweak or something at the develop -> main stage, why can't the tooling spawn an agent to do it
+without filing a task?", and "Changing behavior in small ways seems okay if it's small for these kinds of things to me"):
+
+- A lint still red after the lane's head start: `make lint-fix CRATE=<dir>` first, then mend by hand what it leaves.
+- Every tier review finding the RED line names (`review f<n> <class>`) is yours: a wording, a comment, a doc line, a task line
+  restated (constitution XIV), AND a small behavior fix the finding names - an error path's give-back, a regex edge case, a missed
+  read - with its test, in the batch's own files, in one pass. Its text is its `finding` line in `<git common dir>/l7r-lane/
+  findings.jsonl` (`"id":"f<n>"`); the runner's headless builder is handed each one's text under `Mend:`.
+- The fix-up check (`tier-cycle` MODE check, `spec-fidelity` MODE 4) reviews every fix you make, a behavior fix as the batch's
+  review judges a change.
+- WHAT ONE PASS CANNOT FIX (a mechanism redone, an interface others use, a file outside the batch, a fix that needs a second
+  round): leave it, and say which finding and why in your commit's `Decisions:` list. FILE NOTHING yourself - no `make task-add`:
+  the check leaves it `OPEN ... | stops: no` with your reason, and `make tier-review DO=fixed` files it as a task carrying that text
+  (a builder's own filing would file it twice). A finding whose wrong outcome stops the batch (`stops: yes`) ejects its change.

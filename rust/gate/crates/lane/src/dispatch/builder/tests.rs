@@ -12,8 +12,8 @@ use l7r_shared::tiers::{set, By, LANE_DISPATCH};
 use serde_json::json;
 
 use super::{
-    brief, command, defer, deferred, ended_for, owe, prompt, ride, send, stranded, wake, CLAIMED,
-    DEFERRED, FIELD, SHELL,
+    brief, command, defer, deferred, ended_for, mend, owe, prompt, ride, send, stranded, wake,
+    CLAIMED, DEFERRED, FIELD, SHELL,
 };
 use crate::dispatch::PROGRAM;
 use crate::log;
@@ -326,4 +326,34 @@ fn an_appended_red_rides_the_started_builder_s_line_and_wakes_at_its_end() {
         .find(|l| l["event"] == "owed")
         .unwrap();
     assert!(owed["line"].as_str().unwrap().ends_with("- appended"));
+}
+
+/// 468 T91 (the GM 2026-12-03: "why can't the tooling spawn an agent to do it without filing a task?"): the headless builder's list
+/// of what to mend is the owed line, then each review finding the batch has open - its id, class, change and text, which the
+/// block's RED line names by id alone - so it fixes them in its one commit; an answered finding, another batch's, none.
+#[test]
+fn the_list_to_mend_is_the_line_then_each_open_review_finding_with_its_text() {
+    let (_t, common, _) = repo("t91-mend");
+    let line = "lane: batch lane-9 red - brief it: make builder-brief ...";
+    assert_eq!(mend(&common, "lane-9", line), [line]);
+    let file = l7r_gate_reviews::reviews::tier_review::path(&common);
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    let c = "c".repeat(40);
+    let rows = [
+        json!({"event": "finding", "id": "f1", "batch": "lane-9", "commit": c, "class": "prose", "text": "the doc says three, the code four"}),
+        json!({"event": "finding", "id": "f2", "batch": "lane-9", "commit": c, "class": "edge", "text": "an empty path is read as the root"}),
+        json!({"event": "finding", "id": "f3", "batch": "lane-8", "commit": c, "class": "prose", "text": "another batch's"}),
+        json!({"event": "reviewed", "batch": "lane-9", "changes": [c], "findings": ["f1", "f2"], "verdict": "FINDINGS"}),
+        json!({"event": "reviewed", "batch": "lane-8", "changes": [c], "findings": ["f3"], "verdict": "FINDINGS"}),
+        json!({"event": "fixed", "batch": "lane-9", "ids": ["f1"], "open": [], "findings": [], "commit": "d".repeat(40), "checked": true}),
+    ];
+    let text: String = rows.iter().map(|r| format!("{r}\n")).collect();
+    std::fs::write(&file, text).unwrap();
+    assert_eq!(
+        mend(&common, "lane-9", line),
+        [
+            line.to_owned(),
+            "review f2 (edge, on cccccccccc): an empty path is read as the root".to_owned()
+        ]
+    );
 }

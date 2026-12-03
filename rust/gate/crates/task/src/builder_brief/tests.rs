@@ -634,6 +634,22 @@ fn a_fix_up_may_restate_a_task_line_a_finding_names() {
     assert!(restated);
 }
 
+/// 468 T91 (the GM 2026-12-03): a fix-up's block lets it make a small behavior fix a finding names, with its test, runs the lane's
+/// lint fix first, and has it say why of what one pass cannot fix rather than file it - the fix-up check carries that as a task.
+#[test]
+fn a_fix_up_fixes_small_findings_and_behavior_and_says_why_of_the_rest() {
+    for said in [
+        "lint first by `make lint-fix CRATE=`",
+        "each review finding",
+        "a small behavior fix too, with its test",
+        "One pass cannot: say why in Decisions, file nothing",
+    ] {
+        let stop = super::FIXUP_STOP;
+        assert!(stop.contains(said), "{said}: {stop}");
+    }
+    assert!(!super::FIXUP_STOP.contains("no behavior changed"));
+}
+
 /// 464 T153: lint leaves the builder (the GM for feature 462: "any amount of time that we spend fixing lint errors in the builders
 /// affects our task throughput"; 2026-11-30: "every time we do linting in the builders it ends up being a bad idea"). A brief's
 /// CHECKS line runs `make builder-checks` without lint - 464 T123's `BUILDER_LINT=1` reversed - but for a lint-repair brief, whose
