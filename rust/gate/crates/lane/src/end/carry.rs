@@ -22,8 +22,9 @@
 //! snapshot run's ALREADY ON MAIN, 464 T77), its ref deleted: the fix-up reached neither `staging` nor main, and its two lint errors
 //! charged 464 T169/T170 at lane-47. So the runner's end of a batch (`fixup::ended`) carries the fix-up the same way, wherever
 //! `origin/main` lacks its delta ([`held`]: the delta merged onto main changes nothing) - a fix-up the batch's own push landed is held
-//! there and said nothing of; one whose batch landed nothing is kept and said (465 T19, the ejection whose revert on the candidate
-//! cannot be made among those ends: lane-54's r94 was kept nowhere). A DECISION: carry, not hold the batch open (the task line's
+//! there and said nothing of; one whose batch landed nothing having ejected a change is kept and said (465 T19, the ejection whose
+//! revert on the candidate cannot be made among those ends: lane-54's r94 was kept nowhere), one whose batch landed nothing and
+//! ejected nothing carried (468 T122). A DECISION: carry, not hold the batch open (the task line's
 //! other route) - holding waits on a fix-up whose changes main already took by a route that will never bring it, where the carry
 //! is the road `make lane-end` already runs.
 
@@ -116,9 +117,10 @@ fn held_outside(
 
 /// THE RUNNER'S END OF BATCH `id` (the module's doc, 464 T175), its `lines` read before its ref is deleted: where `origin/main`
 /// lacks its fix-up's delta, the fix-up carried or kept as [`carried`] does - the words of the `owed` line to write, "" where no
-/// fix-up arrived or main holds it. A batch that landed nothing (every change ejected, a hold, a stop, an ejection whose revert on
-/// the candidate cannot be made) carries nothing - its fix-up may fix an ejected change `staging` no longer holds - but KEEPS it
-/// and says so (465 T19: lane-54 ended so, and its fix-up r94 was kept nowhere until then, so lane-55 met the same lint reds).
+/// fix-up arrived or main holds it. A batch that landed nothing having ejected a change (every change ejected, an ejection whose
+/// revert on the candidate cannot be made) carries nothing - its fix-up may fix an ejected change `staging` no longer holds - but
+/// KEEPS it and says so (465 T19: lane-54 ended so, and its fix-up r94 was kept nowhere until then, so lane-55 met the same lint
+/// reds); one that landed nothing and ejected nothing (a hold, a stop) carries it (468 T122).
 pub(crate) fn at_end(common: &Path, lines: &[serde_json::Value], id: &str) -> String {
     let Some(fix) = of_ended(common, lines, id) else {
         return String::new();
@@ -133,16 +135,24 @@ pub(crate) fn at_end(common: &Path, lines: &[serde_json::Value], id: &str) -> St
     if held(&clone, "origin/main", &fix.commit) {
         return String::new();
     }
-    // LANDED NOTHING (465 T19, lane-54's r94): kept, never carried - it may fix the ejected change too, which `staging` no
-    // longer holds - and said, so the changes left on `staging` meet its fixes in their next batch
+    // LANDED NOTHING (465 T19, lane-54's r94): kept, never carried, where the batch ejected a change - it may fix the ejected
+    // change too, which `staging` no longer holds - and said, so the changes left on `staging` meet its fixes in their next batch.
+    // One that EJECTED NOTHING (468 T122: a hold's cut red only in what its fix-up fixed, 468 T119) left every change on `staging`,
+    // so that reason does not hold: carried as below, kept only where the carry cannot be made
     let landed = l7r_gate_task::builder_done::held_by(&clone, "origin/main", &changes);
-    if landed.is_empty() {
+    let ejected = lines.iter().any(|x| x["event"] == "eject");
+    if landed.is_empty() && (fix.dropped || ejected) {
         let why = if fix.dropped {
             "a run of the batch dropped it"
         } else {
-            "the batch landed nothing"
+            "the batch landed nothing and ejected a change it may mend"
         };
         let words = keep(&clone, &fix, id, why);
+        return format!("lane: batch {id} ended{words}");
+    }
+    if landed.is_empty() {
+        let how = "by the lane's runner having landed nothing and ejected nothing (468 T122)";
+        let words = carry(common, &clone, &fix, id, how);
         return format!("lane: batch {id} ended{words}");
     }
     // HELD BUT FOR THE EJECTED CHANGES' FILES (468 T111, lane-124's r175): a fix-up re-picked onto a candidate rebuilt without an

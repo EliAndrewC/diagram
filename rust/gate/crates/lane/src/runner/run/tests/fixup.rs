@@ -226,7 +226,7 @@ fn a_red_the_fix_up_s_own_gate_shows_again_ejects_by_the_rules_before_it_and_ask
     let said = said.join("\n");
     assert!(
         said.contains(
-            "is kept at refs/l7r/fixup-ended/lane-1, not carried: the batch landed nothing"
+            "is kept at refs/l7r/fixup-ended/lane-1, not carried: the batch landed nothing and ejected a change it may mend"
         ),
         "{said}"
     );

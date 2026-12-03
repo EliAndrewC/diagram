@@ -138,4 +138,12 @@ fn lane_125_a_set_red_only_in_what_the_fix_up_fixed_ejects_nothing() {
         "{said}"
     );
     assert_eq!(of(&w, "landed")[0]["ejected"], json!([]));
+    // 468 T122: the batch landed nothing but ejected nothing, so no change the fix-up may mend left `staging`: its end carries the
+    // fix-up onto `staging` itself, no hand carry owed
+    assert!(said.contains("carried onto staging"), "{said}");
+    assert!(!said.contains("by hand"), "{said}");
+    assert_eq!(
+        git(&w.clone, &["show", "refs/heads/staging:fixed.txt"]),
+        "fixed"
+    );
 }
