@@ -249,6 +249,7 @@ fn keep(clone: &Path, fix: &Ended, id: &str, why: &str) -> String {
 
 /// The fix-up's delta committed on `staging`'s tip and `staging` moved there, the batch ended `how`: the new tip, or why not.
 /// `between` runs after each commit and before its swap (a test's other hand-in, a lost swap's stand-in; a no-op in use).
+#[cfg(test)]
 fn onto(
     clone: &Path,
     fix: &Ended,
@@ -291,9 +292,9 @@ fn put(
                 let (m, p) = l.split_once('\t')?;
                 let m: Vec<&str> = m.split_whitespace().collect();
                 Some((
-                    m.first()?.to_string(),
-                    m.get(1)?.to_string(),
-                    m.get(2)?.to_string(),
+                    (*m.first()?).to_owned(),
+                    (*m.get(1)?).to_owned(),
+                    (*m.get(2)?).to_owned(),
                     p.to_owned(),
                 ))
             })
@@ -342,9 +343,9 @@ fn indexed(dir: &Path, index: &Path, args: &[&str]) -> (Option<i32>, String) {
     })
 }
 
-/// Merge-tree's `tree` (its conflicted paths written with markers) with each of `stops` (mode, blob, stage, path) taken hunk by hunk
-/// - `staging`'s side where the two conflict, the fix-up's where only it changed, a path `staging` lacks left absent: the tree, or
-/// None where a path cannot be taken.
+/// Merge-tree's `tree` (its conflicted paths written with markers) with each of `stops` (mode, blob, stage, path) taken hunk by
+/// hunk: `staging`'s side where the two conflict, the fix-up's where only it changed, a path `staging` lacks left absent. The tree,
+/// or None where a path cannot be taken.
 fn resolve(clone: &Path, tree: &str, stops: &[(String, String, String, String)]) -> Option<String> {
     let dir = l7r_shared::tempdir::TempDir::new("l7r-lane-carry-hunks");
     let index = dir.path().join("index");
@@ -357,7 +358,7 @@ fn resolve(clone: &Path, tree: &str, stops: &[(String, String, String, String)])
         let taken =
             crate::runner::run::snapshot::red::hunks::take(clone, blob("1"), blob("2"), blob("3"))?;
         let done = match (taken, side("2")) {
-            (Some(text), Some(mine)) => {
+            (crate::runner::run::snapshot::red::hunks::Taken::Text(text), Some(mine)) => {
                 let at = dir.path().join("blob");
                 std::fs::write(&at, text).ok()?;
                 let sha = git(clone, &["hash-object", "-w", &at.to_string_lossy()]).1;

@@ -64,6 +64,9 @@ pub(in crate::runner::run) struct Out {
     pub landed: Vec<String>,
     pub carried: Vec<(String, String)>,
     pub end: Option<String>,
+    /// The fix-up the rebuilt candidate could not take again (lane-127's review f187): the run writes its code-1 `fixed` line and
+    /// voids its review.
+    pub dropped: bool,
 }
 
 fn rev_list(dir: &Path, args: &[&str]) -> Vec<String> {
@@ -120,6 +123,7 @@ pub(in crate::runner::run) fn placed(
         let one = eject_twice(l, s, h, why, units, &r.attempt, record_red)?;
         out.gone.extend(one.gone);
         out.carried.extend(one.carried);
+        out.dropped |= one.dropped;
         if one.end.is_some() {
             out.end = one.end;
             break;
@@ -221,7 +225,7 @@ fn eject_twice(
     // never `staging`'s whole span since before it, which a hand-in reaching `staging` meanwhile would join
     let mut made = vec![revert.clone()];
     made.extend(carried(&with).into_iter().map(|(_, new)| new));
-    let (on_candidate, commits) = match onto_candidate(l, s, h, &made, &revert) {
+    let (on_candidate, commits, dropped) = match onto_candidate(l, s, h, &made, &revert) {
         Ok(picked) => picked,
         Err(why) => {
             let said = format!("lane: batch {} (develop's snapshot {}): {whose} ejected from staging by the revert {} {repair}, but its revert on the candidate cannot be made ({why}) - the batch ends with what landed: {attempt}", s.id, short(s.d), short(&revert));
@@ -249,6 +253,7 @@ fn eject_twice(
     Ok(Out {
         gone,
         carried: carried(&with),
+        dropped,
         ..Out::default()
     })
 }
@@ -286,7 +291,8 @@ fn carried(with: &[Back]) -> Vec<(String, String)> {
 ///
 /// REBUILT FROM THE SNAPSHOT where neither applies on the candidate (468 T110): the candidate formed again at the snapshot `s.d` -
 /// the batch's own earlier reverts taken again ([`retake`]), `h` taken out as above, then the fix-up's commit picked again
-/// ([`repick`]) - and the ref moved there. WHY: lane-124's fix-up r175 (ee42b338c8) rewrote 475 T05's own lines for the review's
+/// ([`repick`]; one that cannot be committed even hunk by hunk dropped, the third value true, for the run to record, 464 T21) -
+/// and the ref moved there. WHY: lane-124's fix-up r175 (ee42b338c8) rewrote 475 T05's own lines for the review's
 /// finding f174, so on the candidate neither T05's revert on `staging` nor `git revert` of T05 applied, and the batch ended with
 /// landed [] - 14 green changes and 47 minutes of fix-up dropped. Only the commits taking `h` out are `gained` (the fix-up's pick is
 /// no ejection's: a cut picks it again itself).
@@ -296,7 +302,7 @@ fn onto_candidate(
     h: &HandIn,
     made: &[String],
     revert: &str,
-) -> Result<(String, Vec<String>), String> {
+) -> Result<(String, Vec<String>, bool), String> {
     let tree = s.tree;
     let name = ref_of(s.id);
     let cand = git(tree, &["rev-parse", "--verify", "-q", &name])
@@ -310,12 +316,11 @@ fn onto_candidate(
     if !checkout(&cand) {
         return Err(format!("{name} could not be checked out"));
     }
-    let (mut base, mut upto) = (cand.clone(), None);
+    let (mut base, mut upto, mut dropped) = (cand.clone(), None, false);
     if !take_out(s, h, made, revert)? {
-        // the fix-up rides the rebuilt candidate where the candidate held it (a dropped one is no longer the batch's)
-        let fix = super::super::fixup::Fix::read(l, s.id)
-            .commit
-            .filter(|c| holds(tree, &cand, c));
+        // THE FIX-UP IS THE BATCH'S BY THE LOG, NOT BY ANCESTRY (lane-127's review f187): a cut or an earlier rebuild re-picks it as a
+        // new commit, so the candidate never holds the `fixed` line's sha; `Fix::read` already gives none once a code-1 line dropped it
+        let fix = super::super::fixup::Fix::read(l, s.id).commit;
         let lines: Vec<Value> = log::read(l.common)
             .into_iter()
             .filter(|x| x["batch"] == s.id)
@@ -327,7 +332,9 @@ fn onto_candidate(
         let taken = match out {
             Some(_) if take_out(s, h, made, revert)? => {
                 upto = Some(head(tree));
-                fix.as_deref().is_none_or(|c| repick(tree, c))
+                // one that cannot be committed even hunk by hunk is dropped, the run's to record (464 T21, as [`reform`]'s)
+                dropped = fix.as_deref().is_some_and(|c| !repick(tree, c));
+                true
             }
             _ => false,
         };
@@ -350,7 +357,7 @@ fn onto_candidate(
     }
     // never empty past the move (its commit is new), so `to` stands in only as the type asks (464 T42: no closure left unreached)
     let first = gained.first().cloned().unwrap_or(to);
-    Ok((first, gained))
+    Ok((first, gained, dropped))
 }
 
 /// `h` taken out of `s.tree`'s HEAD: the commits `made` picked, else `h` reverted alone with its record put back and committed. False,
@@ -740,6 +747,7 @@ pub(in crate::runner::run) fn bisect(
     out.gone = one.gone;
     out.carried = one.carried;
     out.end = one.end;
+    out.dropped = one.dropped;
     Ok(out)
 }
 

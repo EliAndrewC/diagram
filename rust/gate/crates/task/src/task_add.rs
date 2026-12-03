@@ -435,6 +435,23 @@ fn quick_reason(env: Env) -> Result<String, Reply> {
     Ok(quick_ok)
 }
 
+/// The tree the filing is made in: a pool tree no task holds (464 T147), its filing committed and filed onto staging at the end, or
+/// refused here where nothing would; a held tree whose hand-in keeps its filing off staging (464 T173), refused before the id is read.
+fn tree_of(root: &Path, feature: &str, title: &str) -> Result<Option<released::Released>, Reply> {
+    let released = released::of(root);
+    if let Some(refused) = released
+        .as_ref()
+        .and_then(|r| released::refusal(r, root, feature))
+    {
+        return Err(refused);
+    }
+    released
+        .is_none()
+        .then(|| held::refusal(root, feature, title))
+        .flatten()
+        .map_or(Ok(released), Err)
+}
+
 /// [`cli`] with the environment's variables read through `env` (a closure in the tests).
 pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> Reply {
     let (physical, performance, args, section, tagged) = flags(words, title);
@@ -488,22 +505,10 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
         Ok(lines) => lines,
         Err(why) => return reply(String::new(), format!("task-add: refused, nothing written - make quick's checks cannot be listed, so what it writes cannot be checked (feature 451 T19): {why}\nRun it from the repository, whose Makefile has `quick:`.\n"), 2),
     };
-    // a pool tree no task holds (464 T147): its filing committed and filed onto staging below, or refused here where nothing would
-    let released = released::of(&root);
-    if let Some(refused) = released
-        .as_ref()
-        .and_then(|r| released::refusal(r, &root, &args[0]))
-    {
-        return refused;
-    }
-    // a held tree whose hand-in keeps its filing off staging (464 T173): refused before the id is read
-    if let Some(refused) = released
-        .is_none()
-        .then(|| held::refusal(&root, &args[0], title))
-        .flatten()
-    {
-        return refused;
-    }
+    let released = match tree_of(&root, &args[0], title) {
+        Ok(released) => released,
+        Err(refused) => return refused,
+    };
     let _held = match lock(&root, &d, env) {
         Ok(held) => held,
         Err(refused) => return refused,

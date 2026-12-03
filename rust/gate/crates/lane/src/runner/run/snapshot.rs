@@ -490,6 +490,11 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                 }
             }
         };
+        // a fix-up the rebuilt candidate could not take again: dropped on the log and its review voided (lane-127's review f187, as a cut's)
+        if out.dropped {
+            review::dropped(l, id, fix.commit.as_deref())?;
+            fix.drop_off(l, id)?;
+        }
         landed.extend(out.landed.iter().cloned());
         moved.extend(out.carried.iter().cloned());
         // a change carried back by an earlier ejection is named by a later one at its new commit
@@ -517,7 +522,38 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
         _ if unowned && said.is_none() && landed.is_empty() => {
             super::unowned::quiet_end(l, id, runs)
         }
-        _ => ended_batch(l, id, changes, &landed, said, runs, None),
+        _ => {
+            ended_batch(l, id, changes, &landed, said, runs, None)?;
+            hold.as_ref().map_or(Ok(()), |h| cut_said(l, id, &d, h))
+        }
+    }
+}
+
+/// THE HOLD A CUT BATCH ENDED BY ANOTHER ROAD: one `owed` line naming the cut's snapshot `d` and the held change its first pass
+/// refused, with the hold's rows and commands. WHY: lane-125, lane-126 and lane-127 (2026-12-03) were each cut at 474 T50's hold
+/// to its parent 93b9c6eb54 and then ended red or with a fix-up kept, so [`ended_by_hold`] never ran and the rows that held 28
+/// changes off main (a claims round, 475's feature report) were said nowhere; the end lines named 93b9c6eb54, which read as a
+/// stale snapshot.
+fn cut_said(l: &Lane, id: &str, d: &str, h: &Held) -> Result<(), String> {
+    let set: Vec<&HandIn> = h.changes.iter().collect();
+    let line = format!(
+        "lane: batch {id} was cut to develop's {} - its changes from {} on held ({}), {} change(s) left for the next snapshot's batch{}: {}",
+        short(d),
+        named(&set[..1]),
+        h.rows.join("; "),
+        set.len(),
+        land_said(&h.commands),
+        h.attempt
+    );
+    l.append("owed", &json!({"batch": id, "line": line}))
+}
+
+/// A hold's commands as an owed line carries them: ` (<each>; ...)`, nothing where it has none.
+fn land_said(commands: &[String]) -> String {
+    if commands.is_empty() {
+        String::new()
+    } else {
+        format!(" ({})", commands.join("; "))
     }
 }
 
@@ -645,11 +681,7 @@ fn ended_by_hold(
         &json!({"batch": id, "landed": [], "ejected": [], "runs": runs, "minutes": minutes, "hold": hold}),
     )?;
     let set: Vec<&HandIn> = h.changes.iter().collect();
-    let land = if h.commands.is_empty() {
-        String::new()
-    } else {
-        format!(" ({})", h.commands.join("; "))
-    };
+    let land = land_said(&h.commands);
     if earlier.is_empty() {
         let line = format!("lane: batch {id} (develop's snapshot {}) ended - nothing landed: its first change, {}, is held ({}) - the next snapshot forms when develop moves or the hold clears{land}: {}", short(d), named(&set[..1]), h.rows.join("; "), h.attempt);
         return l.append("owed", &json!({"batch": id, "line": line}));

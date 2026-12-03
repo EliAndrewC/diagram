@@ -115,8 +115,9 @@ fn the_candidate_s_revert_falls_back_to_the_change_alone_and_each_way_it_cannot_
     assert!(err.contains("could not be checked out"), "{err}");
     // at e: r1 (made at y) does not pick, so e is reverted alone and committed
     git(&w.root, &["update-ref", &name, &w.e]);
-    let (first, gained) = onto_candidate(&l, &s, &h, &[w.r1.clone()], &w.r1).unwrap();
+    let (first, gained, dropped) = onto_candidate(&l, &s, &h, &[w.r1.clone()], &w.r1).unwrap();
     assert_eq!(gained, [first.clone()]);
+    assert!(!dropped);
     assert_eq!(git(&w.root, &["rev-parse", &name]), first);
     assert!(!w.root.join("f.txt").exists());
     // at y: neither r2 (made at z) nor a revert of e applies
@@ -208,6 +209,33 @@ fn a_span_s_revert_at_a_prefix_s_gate_falls_back_to_the_change_s_and_else_reads_
     assert_eq!(
         gate(&l, "lane-1", &w.root, &todo, &[&span], &w.y, (1, 2), &[]),
         Ok(false)
+    );
+}
+
+#[test]
+fn a_prefix_red_only_in_what_the_fix_up_fixed_is_green_and_any_other_red_is_red() {
+    let w = world("lane-red-gate-fixed");
+    let l = lane(&w);
+    let h = hand_in(&w.e);
+    let todo = [&h];
+    let red = "done:\n\t@echo 'f.txt - lines no test reaches: 1'; exit 1\n";
+    // red in f.txt's coverage: its unit on the run line, and no fix-up's
+    reset(&w, &w.e);
+    put(&w.root, "Makefile", red);
+    assert_eq!(
+        gate(&l, "lane-1", &w.root, &todo, &[], &w.e, (1, 1), &[]),
+        Ok(false)
+    );
+    let run = crate::log::read(&w.common).pop().unwrap();
+    let units: Vec<String> = serde_json::from_value(run["red"].clone()).unwrap();
+    assert_eq!(units.len(), 1, "{run}");
+    assert!(units[0].ends_with("f.txt cover-run"), "{units:?}");
+    // the same red where the fix-up fixed that unit: no red prefix
+    reset(&w, &w.e);
+    put(&w.root, "Makefile", red);
+    assert_eq!(
+        gate(&l, "lane-1", &w.root, &todo, &[], &w.e, (1, 2), &units),
+        Ok(true)
     );
 }
 

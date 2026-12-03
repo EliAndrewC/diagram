@@ -46,27 +46,33 @@ fn ours(tree: &Path, p: &str) -> bool {
             .and_then(|m| m.get(1).map(|s| (*s).to_owned()))
     };
     let (base, mine, theirs) = (blob("1"), blob("2"), blob("3"));
-    match take(tree, base.as_deref(), mine.as_deref(), theirs.as_deref()) {
-        Some(Some(text)) => {
+    // none where it cannot be taken
+    take(tree, base.as_deref(), mine.as_deref(), theirs.as_deref()).is_some_and(|t| match t {
+        Taken::Text(text) => {
             std::fs::write(tree.join(p), text).is_ok() && git(tree, &["add", "--", p]).0 == Some(0)
         }
         // HEAD lacks the path (a change the set does not hold made it): it stays absent
-        Some(None) => git(tree, &["rm", "-q", "-f", "--", p]).0 == Some(0),
-        None => false,
-    }
+        Taken::Absent => git(tree, &["rm", "-q", "-f", "--", p]).0 == Some(0),
+    })
+}
+
+/// One conflicted path as [`take`] resolves it: its text, or absent (HEAD lacks it).
+pub(crate) enum Taken {
+    Text(Vec<u8>),
+    Absent,
 }
 
 /// One conflicted path's text from its three sides' blobs in `repo` (`base`, HEAD's `mine`, the fix-up's `theirs`), resolved as the
-/// module's doc says: Some(None) where it stays absent (HEAD lacks it), None where a blob cannot be read or `merge-file` fails. Shared
+/// module's doc says: [`Taken::Absent`] where it stays absent (HEAD lacks it), None where a blob cannot be read or `merge-file` fails. Shared
 /// with the carry of an ended batch's fix-up onto `staging` (`end::carry`, 468 T123).
 pub(crate) fn take(
     repo: &Path,
     base: Option<&str>,
     mine: Option<&str>,
     theirs: Option<&str>,
-) -> Option<Option<Vec<u8>>> {
+) -> Option<Taken> {
     let Some(mine) = mine else {
-        return Some(None);
+        return Some(Taken::Absent);
     };
     let read = |sha: &str| {
         l7r_gate_core::spawn::output(
@@ -83,28 +89,30 @@ pub(crate) fn take(
     // sides as files: `merge-file --object-id` in a linked worktree stops on git's own BUG (2.53, "cannot reinitialize an
     // already-initialized object directory")
     let text = match (base, theirs) {
-        (Some(base), Some(theirs)) => {
-            let dir = l7r_shared::tempdir::TempDir::new("l7r-lane-hunks");
-            let sides = [("ours", mine), ("base", base), ("theirs", theirs)];
-            let mut paths = Vec::new();
-            for (name, sha) in sides {
-                let at = dir.path().join(name);
-                if !read(sha).is_some_and(|b| std::fs::write(&at, b).is_ok()) {
-                    return None;
-                }
-                paths.push(at);
-            }
-            // merge-file's exit is its conflicts' count, at most 127, and past that an error
-            l7r_gate_core::spawn::output(
-                Command::new("git")
-                    .args(["merge-file", "--ours", "-p"])
-                    .args(&paths),
-            )
-            .ok()
-            .filter(|o| o.status.code().is_some_and(|c| (0..=127).contains(&c)))
-            .map(|o| o.stdout)
-        }
+        (Some(base), Some(theirs)) => merged(&read, [mine, base, theirs]),
         _ => read(mine),
     };
-    text.map(Some)
+    text.map(Taken::Text)
+}
+
+/// The `sides` (HEAD's, the base, the fix-up's blobs) merged, the fix-up's change laid on HEAD's and a conflict's hunks HEAD's
+/// (`git merge-file --ours`), each side read by `read` into a file of its own; none where one cannot be read or written, or
+/// merge-file fails.
+fn merged(read: &dyn Fn(&str) -> Option<Vec<u8>>, sides: [&str; 3]) -> Option<Vec<u8>> {
+    let dir = l7r_shared::tempdir::TempDir::new("l7r-lane-hunks");
+    let mut paths = Vec::new();
+    for (name, sha) in ["ours", "base", "theirs"].into_iter().zip(sides) {
+        let at = dir.path().join(name);
+        std::fs::write(&at, read(sha)?).ok()?;
+        paths.push(at);
+    }
+    // merge-file's exit is its conflicts' count, at most 127, and past that an error
+    l7r_gate_core::spawn::output(
+        Command::new("git")
+            .args(["merge-file", "--ours", "-p"])
+            .args(&paths),
+    )
+    .ok()
+    .filter(|o| o.status.code().is_some_and(|c| (0..=127).contains(&c)))
+    .map(|o| o.stdout)
 }

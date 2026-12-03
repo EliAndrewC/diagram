@@ -67,3 +67,69 @@ fn lane_124_a_fix_up_mending_the_ejected_change_s_lines_is_rebuilt_and_the_rest_
         "{said}"
     );
 }
+
+/// LANE-127'S REVIEW f187: a hold's cut picks the fix-up onto the cut's candidate again as a NEW commit, so an ejection after it that
+/// rebuilds the candidate must still take the fix-up (the batch's by its log, not by the candidate holding the `fixed` line's sha) -
+/// before, it was left off with no drop recorded, and the rebuilt candidate ran red again in what the fix-up fixed.
+#[test]
+fn a_hold_cut_then_a_rebuilding_ejection_keeps_the_fix_up_on_the_rebuilt_candidate() {
+    let w = bad_world("lane-snapshot-cut-rebuilt");
+    std::fs::write(w.common.join("gap"), "b.txt - lines no test reaches: 3\n").unwrap();
+    let one = w.on_develop("T01", "x.txt", "x\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let three = w.on_develop("T03", "f/T03.txt", "3\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(of(&w, "fixup").len(), 1);
+    let fix = fix_up(&w, &[("x.txt", "x, mended\n"), ("fixed.txt", "fixed\n")]);
+    // the fix-up's attempt held on T03 (once), the cut's then refused on T01, whose revert the fix-up's mend of x.txt stops
+    std::fs::write(w.common.join("refuse"), HOLD.replace("@T@", "T03")).unwrap();
+    std::fs::write(w.common.join("refuse-once"), "").unwrap();
+    let row = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  T01: owes its claims round\n";
+    std::fs::write(w.common.join("refuse-T01"), row).unwrap();
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(of(&w, "snapshot")[0]["held"], json!([three]));
+    let said = w.owed().join("\n");
+    assert!(!said.contains("cannot be made"), "{said}");
+    // the fix-up never dropped: no code-1 `fixed` line
+    let codes: Vec<Value> = of(&w, "fixed").iter().map(|x| x["code"].clone()).collect();
+    assert_eq!(codes, [json!(0)], "{said}");
+    let landed = of(&w, "landed");
+    assert_eq!(landed[0]["ejected"], json!([one]), "{:?}", w.events());
+    assert_eq!(landed[0]["landed"], json!([two]), "{said}");
+    // its one-pass fix rode the rebuilt candidate to main
+    assert_eq!(w.origin_holds("fixed.txt"), "fixed");
+    assert!(!tree_holds(&w, "origin/main", "x.txt"));
+    assert_eq!(fix.len(), 40);
+}
+
+/// A rebuilt candidate that cannot take the fix-up again even hunk by hunk (a hook refuses its message) drops it ON THE LOG, as a
+/// cut does (464 T21): one code-1 `fixed` line, so no later set takes it and its red is read by the rules before it - never the
+/// batch ended with the ejection unmade.
+#[test]
+fn a_rebuilt_candidate_that_cannot_take_the_fix_up_again_records_its_drop() {
+    let w = bad_world("lane-snapshot-rebuilt-dropped");
+    std::fs::write(w.common.join("gap"), "b.txt - lines no test reaches: 3\n").unwrap();
+    let one = w.on_develop("T01", "x.txt", "x\n");
+    w.on_develop("T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let fix = fix_up(&w, &[("x.txt", "x, mended\n"), ("fixed.txt", "fixed\n")]);
+    let row = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  T01: owes its claims round\n";
+    std::fs::write(w.common.join("refuse-T01"), row).unwrap();
+    let hook = w.common.join("hooks/commit-msg");
+    l7r_gate_core::write_executable(
+        &hook,
+        "#!/bin/sh\nhead -1 \"$1\" | grep -qx 'the fix-up' && exit 1\nexit 0\n",
+    );
+    assert_eq!(step(&l), Ok(true));
+    std::fs::remove_file(&hook).unwrap();
+    let said = w.owed().join("\n");
+    assert!(!said.contains("cannot be made"), "{said}");
+    let fixed = of(&w, "fixed");
+    let codes: Vec<Value> = fixed.iter().map(|x| x["code"].clone()).collect();
+    assert_eq!(codes, [json!(0), json!(1)], "{said}");
+    assert_eq!(fixed[1]["commit"], json!(fix));
+    assert_eq!(of(&w, "eject")[0]["change"], json!(one));
+    assert!(!tree_holds(&w, "origin/main", "fixed.txt"));
+}

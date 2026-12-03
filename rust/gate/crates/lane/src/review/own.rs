@@ -50,10 +50,11 @@ fn git(dir: &Path, args: &[&str], stdin: &str, index: Option<&Path>) -> Result<S
         .stderr(Stdio::piped());
     let said = |e: std::io::Error| format!("git {}: {e}", args.join(" "));
     let mut child = cmd.spawn().map_err(said)?;
-    if let Some(mut input) = child.stdin.take() {
-        std::io::Write::write_all(&mut input, stdin.as_bytes()).map_err(said)?;
-    }
-    let done = child.wait_with_output().map_err(said)?;
+    let fed = child.stdin.take().map_or(Ok(()), |mut i| {
+        std::io::Write::write_all(&mut i, stdin.as_bytes())
+    });
+    let done = child.wait_with_output().and_then(|d| fed.map(|()| d));
+    let done = done.map_err(said)?;
     if done.status.success() {
         return Ok(String::from_utf8_lossy(&done.stdout).into_owned());
     }
@@ -127,37 +128,8 @@ pub(super) fn commit(
     if blobs.is_empty() {
         return Ok(None);
     }
-    let index = gitdir.join(format!("l7r-carry-{}.index", std::process::id()));
-    let built = git(&top, &["read-tree", &head], "", Some(&index)).and_then(|_| {
-        for (rel, blob) in &blobs {
-            let info = format!("100644,{blob},{rel}");
-            git(
-                &top,
-                &["update-index", "--add", "--cacheinfo", &info],
-                "",
-                Some(&index),
-            )?;
-        }
-        git(&top, &["write-tree"], "", Some(&index))
-    });
-    let _ = std::fs::remove_file(&index);
-    let made = git(
-        &top,
-        &["commit-tree", built?.trim(), "-p", &head, "-F", "-"],
-        message,
-        None,
-    )?;
+    let made = on_head(&top, &gitdir, &head, &blobs, message)?;
     let made = made.trim();
-    // a compare-and-swap: a HEAD another writer moved meanwhile is left as it stands, the lines written, uncommitted
-    let swap = [
-        "update-ref",
-        "-m",
-        "tier review: the carry's own filings (468 T117)",
-        "HEAD",
-        made,
-        &head,
-    ];
-    git(&top, &swap, "", None).map_err(|_| "HEAD moved under the commit".to_owned())?;
     // the shared index follows where it held HEAD's text; one staged by another writer stays theirs
     for (rel, blob) in &blobs {
         let staged = git(
@@ -181,6 +153,49 @@ pub(super) fn commit(
             .transpose()?;
     }
     git(&top, &["rev-parse", "--short", made], "", None).map(|s| Some(s.trim().to_owned()))
+}
+
+/// `blobs` (each path and its blob) committed on `head` through a private index, and HEAD moved there from `head` alone (a
+/// compare-and-swap): the commit.
+fn on_head(
+    top: &Path,
+    gitdir: &Path,
+    head: &str,
+    blobs: &[(&str, String)],
+    message: &str,
+) -> Result<String, String> {
+    let index = gitdir.join(format!("l7r-carry-{}.index", std::process::id()));
+    let built = git(top, &["read-tree", head], "", Some(&index)).and_then(|_| {
+        for (rel, blob) in blobs {
+            let info = format!("100644,{blob},{rel}");
+            git(
+                top,
+                &["update-index", "--add", "--cacheinfo", &info],
+                "",
+                Some(&index),
+            )?;
+        }
+        git(top, &["write-tree"], "", Some(&index))
+    });
+    let _ = std::fs::remove_file(&index);
+    let made = built.and_then(|tree| {
+        let parent = ["commit-tree", tree.trim(), "-p", head, "-F", "-"];
+        git(top, &parent, message, None)
+    })?;
+    // a HEAD another writer moved meanwhile is left as it stands, the lines written, uncommitted
+    let swap = [
+        "update-ref",
+        "-m",
+        "tier review: the carry's own filings (468 T117)",
+        "HEAD",
+        made.trim(),
+        head,
+    ];
+    let moved = git(top, &swap, "", None);
+    moved.map_or_else(
+        |_| Err("HEAD moved under the commit".to_owned()),
+        |_| Ok(made),
+    )
 }
 
 #[cfg(test)]

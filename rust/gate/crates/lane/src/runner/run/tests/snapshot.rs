@@ -223,6 +223,26 @@ fn a_hold_on_a_later_change_cuts_the_batch_at_it_and_the_prefix_lands() {
     assert!(repairs::read(&w.common).is_empty());
 }
 
+// lane-125 to lane-127 (2026-12-03): each cut at 474 T50's hold to 93b9c6eb54 and ended some other way, the hold said nowhere
+#[test]
+fn a_cut_batch_that_ends_with_its_prefix_says_the_hold_it_was_cut_for() {
+    let w = world("lane-snapshot-cut-said");
+    w.staged();
+    let one = w.on_develop("T01", "f/T01.txt", "1\n");
+    w.on_develop("T02", "f/T02.txt", "2\n");
+    w.held("T02");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let owed = w.owed();
+    let cut: Vec<&String> = owed.iter().filter(|x| x.contains("was cut")).collect();
+    assert_eq!(cut.len(), 1, "{owed:?}");
+    let (said, at) = (cut[0], format!("was cut to develop's {}", &one[..10]));
+    assert!(said.contains(&at), "{owed:?}");
+    let held = "its changes from 461 T02 on held";
+    assert!(said.contains(held), "{owed:?}");
+    assert!(said.contains("make land F=461 T=\"T02"), "{owed:?}");
+}
+
 #[test]
 fn a_hold_on_the_first_change_ends_the_batch_with_one_owed_line_a_hold_rechecked_then_filed_once_past_the_bound(
 ) {

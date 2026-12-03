@@ -329,6 +329,27 @@ fn one_bad_change_among_four_is_found_by_prefix_the_green_prefix_pushed_at_once_
     assert!(w.holds_main("refs/heads/staging"));
 }
 
+/// A bisection that ends on a commit no change of the batch owns - a coordinator's filing on `develop` - ejects nothing: the batch
+/// ends with what landed, saying why.
+#[test]
+fn a_bisection_ending_on_a_filing_ejects_nothing_and_ends_the_batch() {
+    let w = bad_world("lane-snapshot-bisect-filing");
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let filing = w.filing("z.txt", "z\n");
+    w.on_develop("T02", "b.txt", "b\n");
+    std::fs::write(w.common.join("bad"), "z.txt\n").unwrap();
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let said = w.owed().join("\n");
+    let ends = format!(
+        "its bisection ends on {}, which it cannot eject",
+        &filing[..10]
+    );
+    assert!(said.contains(&ends), "{said}");
+    assert!(of(&w, "eject").is_empty(), "{said}");
+    assert_eq!(of(&w, "landed")[0]["landed"], json!([one]), "{said}");
+}
+
 #[test]
 fn a_prefix_inside_a_span_is_gated_with_that_ejection_s_revert_applied_and_never_pushed() {
     let w = bad_world("lane-snapshot-span");

@@ -746,22 +746,21 @@ fn carry(
     let mut filed = Vec::new();
     for (id, feature, title) in own.chain(left).collect::<Vec<_>>() {
         // a finding already carried as a task (468 T117: lane-125's f180, T114 beside repair r178's T116) is named, not filed again
-        let task = match l7r_gate_task::task_add::carried::line(Some(common), tree, batch, &id) {
-            Some(task) => {
-                let _ = writeln!(
-                    said,
-                    "  carried: {id} already carried as {task} - named, not filed again (468 T117)"
-                );
-                Ok(task)
-            }
-            None => {
-                before.take(tree, &feature);
-                file(tree, &feature, &title).map(|task| {
-                    let _ = writeln!(said, "  carried: {id} filed as {feature} {task}");
-                    filed.push(format!("{feature} {task}"));
-                    format!("{feature} {task}")
-                })
-            }
+        let task = if let Some(task) =
+            l7r_gate_task::task_add::carried::line(Some(common), tree, batch, &id)
+        {
+            let _ = writeln!(
+                said,
+                "  carried: {id} already carried as {task} - named, not filed again (468 T117)"
+            );
+            Ok(task)
+        } else {
+            before.take(tree, &feature);
+            file(tree, &feature, &title).map(|task| {
+                let _ = writeln!(said, "  carried: {id} filed as {feature} {task}");
+                filed.push(format!("{feature} {task}"));
+                format!("{feature} {task}")
+            })
         };
         match task {
             Ok(task) => {

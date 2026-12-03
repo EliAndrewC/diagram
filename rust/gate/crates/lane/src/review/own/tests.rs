@@ -37,6 +37,10 @@ fn tree(tag: &str) -> l7r_shared::tempdir::TempDir {
 }
 
 /// A stand-in for task-add: its box before the GM's, its section at the plan's end.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the carry's filer, `fixed`'s `file`, answers a Result"
+)]
 fn file_box(tree: &Path, _: &str, title: &str) -> Result<String, String> {
     let tasks = tree.join("specs/468-x/tasks.md");
     let text = std::fs::read_to_string(&tasks).unwrap();
@@ -138,16 +142,64 @@ fn a_finding_a_task_line_already_carries_is_named_and_deferred_never_filed_again
         "- [ ] T116 measure T106's after-figure once it runs on main (lane-125 review f2, scope)\n";
     put(&dir, "specs/468-x/tasks.md", &format!("{TASKS}{line}"));
     let head = git(&dir, &["rev-parse", "HEAD"]);
-    let file =
-        |_: &Path, _: &str, _: &str| -> Result<String, String> { unreachable!("filed again") };
-    let (said, code) =
-        super::super::fixed((&common, &dir), "u", "lane-125", "fff999", &check, &file).unwrap();
+    // the filer, were it asked, would file T09: said beside the name, which it is not
+    let (said, code) = super::super::fixed(
+        (&common, &dir),
+        "u",
+        "lane-125",
+        "fff999",
+        &check,
+        &file_box,
+    )
+    .unwrap();
     assert_eq!(code, 0, "{said}");
     let named = "  carried: f2 already carried as 468 T116 - named, not filed again (468 T117)\n";
-    let ok = said.contains(named) && !said.contains("committed");
+    let ok = said.contains(named) && !said.contains("committed") && !said.contains("T09");
     assert!(ok, "{said}");
     assert_eq!(git(&dir, &["rev-parse", "HEAD"]), head);
     let log = tier_review::read(&common);
     let deferred = log.iter().find(|l| l["event"] == "deferred").unwrap();
     assert_eq!(deferred["task"], "468 T116");
+}
+
+#[test]
+fn a_feature_with_no_spec_directory_is_read_as_nothing_and_an_unchanged_file_commits_nothing() {
+    let dir = tree("carry-own-unchanged");
+    let mut before = super::Before::default();
+    before.take(&dir, "999");
+    assert!(before.0.is_empty());
+    // read, then left as it was: nothing to commit, HEAD where it stood
+    before.take(&dir, "468");
+    let head = git(&dir, &["rev-parse", "HEAD"]);
+    assert_eq!(super::commit(&dir, &before, "m"), Ok(None));
+    assert_eq!(git(&dir, &["rev-parse", "HEAD"]), head);
+}
+
+#[test]
+fn each_git_step_that_fails_is_said_never_committed() {
+    let dir = tree("carry-own-fails");
+    // a git that exits without reading its input: the feed's broken pipe is said
+    let big = "x".repeat(1 << 20);
+    let fed = super::git(&dir, &["rev-parse", "HEAD"], &big, None);
+    assert!(fed.unwrap_err().starts_with("git rev-parse HEAD: "));
+    // three sides with nowhere to be written
+    let nowhere = dir.join("no/such/dir");
+    let why = super::merged(&nowhere, "a", "b", "c").unwrap_err();
+    assert!(why.contains("no/such/dir"), "{why}");
+    let gitdir = dir.join(".git");
+    let blob = git(&dir, &["rev-parse", "HEAD:specs/468-x/tasks.md"]);
+    let blobs = [("specs/468-x/tasks.md", blob)];
+    // a parent that is no commit (HEAD's tree): commit-tree refuses it
+    let tree = git(&dir, &["rev-parse", "HEAD^{tree}"]);
+    let why = super::on_head(&dir, &gitdir, &tree, &blobs, "m").unwrap_err();
+    assert!(why.starts_with("git commit-tree"), "{why}");
+    // HEAD moved past the commit's parent meanwhile: the swap refused, HEAD left where it stands
+    let old = git(&dir, &["rev-parse", "HEAD"]);
+    put(&dir, "moved.txt", "m\n");
+    git(&dir, &["add", "-A"]);
+    git(&dir, &["commit", "-qm", "another writer"]);
+    let now = git(&dir, &["rev-parse", "HEAD"]);
+    let why = super::on_head(&dir, &gitdir, &old, &blobs, "m").unwrap_err();
+    assert_eq!(why, "HEAD moved under the commit");
+    assert_eq!(git(&dir, &["rev-parse", "HEAD"]), now);
 }
