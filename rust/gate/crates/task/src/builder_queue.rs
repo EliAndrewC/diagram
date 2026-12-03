@@ -119,7 +119,7 @@ fn word(s: &State) -> String {
 /// HOW LONG EACH LINE HAS STOOD (468 T90: 468 T87's `waits=GM` held ~4 h unseen): each line's last change by `git blame` of the
 /// clone's file at `at`, a committed line its committer time, an uncommitted one none; empty where git cannot blame the file.
 fn ages(p: &Pool, at: &str) -> Vec<Option<u64>> {
-    let mut ask = std::process::Command::new("git");
+    let mut ask = crate::git_command();
     ask.arg("-C")
         .arg(&p.clone)
         .args(["blame", "--line-porcelain", "--", at]);

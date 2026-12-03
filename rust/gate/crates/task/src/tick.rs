@@ -22,7 +22,6 @@ pub mod text;
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use l7r_shared::py_text::strip;
 use l7r_shared::pyjson::dumps;
@@ -48,7 +47,7 @@ const LAND_USAGE: &str = "usage: tick-task.py --land-check <feature> <note> <tas
 #[must_use]
 pub fn repo_root(start: &Path) -> PathBuf {
     let out = l7r_gate_core::spawn::output(
-        Command::new("git")
+        crate::git_command()
             .args(["rev-parse", "--show-toplevel"])
             .current_dir(start),
     );

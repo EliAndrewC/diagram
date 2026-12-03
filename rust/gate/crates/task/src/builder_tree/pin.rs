@@ -7,7 +7,6 @@
 //! `refs/l7r/keep/472-T23-parked`. A pin that does not end with the ref written refuses as before, saying why.
 
 use std::path::Path;
-use std::process::Command;
 
 use super::{git, note, some, text, tree_git_dir, Env, Pool, LOG};
 
@@ -56,7 +55,7 @@ pub(super) fn pin(p: &Pool, tree: &Path, lost: &[String], env: &Env) -> Result<S
 /// `git <args>` in `tree` on the scratch index `index`: its stdout, or what failed.
 fn scratch(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
     let asked = l7r_gate_core::spawn::output(
-        Command::new("git")
+        crate::git_command()
             .arg("-C")
             .arg(tree)
             .env("GIT_INDEX_FILE", index)

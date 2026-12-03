@@ -134,3 +134,23 @@ fn a_config_setting_git_could_not_read_is_left_never_rewritten() {
     assert!(owed(ran(1, ""), "true"));
     assert!(owed(ran(0, "false\n"), "true"));
 }
+
+#[test]
+fn a_git_directory_git_could_not_start_to_name_is_said_never_guessed() {
+    // 475 T06: the crate's git given as a program that cannot start ([`crate::with_git`])
+    let dir = l7r_shared::tempdir::TempDir::new("gate-task-no-git");
+    let named = crate::with_git(dir.path().join("no-such-git"), || {
+        super::super::tree_git_dir(dir.path())
+    });
+    let why = named.unwrap_err();
+    assert!(
+        why.starts_with(&format!(
+            "git did not start to name {}'s git directory: ",
+            dir.path().display()
+        )),
+        "{why}"
+    );
+    // outside a repository git starts and says so: its own words, never a guessed directory
+    let outside = super::super::tree_git_dir(dir.path()).unwrap_err();
+    assert!(outside.starts_with("git could not name "), "{outside}");
+}

@@ -68,10 +68,33 @@ fn read_strict(path: &Path) -> Result<String, String> {
     Ok(text.replace("\r\n", "\n").replace('\r', "\n"))
 }
 
+// THE GIT PROGRAM, GIVEN on this thread in place of `git` (475 T06): a test names a program that cannot start, so the crate's
+// git-did-not-start and could-not-name-the-git-directory paths are reached without breaking the host's git.
+thread_local! {
+    static GIT: std::cell::RefCell<Option<std::ffi::OsString>> = const { std::cell::RefCell::new(None) };
+}
+
+/// A `git` command, unstarted: the program given on this thread ([`with_git`]), else `git`. Every git this crate starts is made here.
+pub(crate) fn git_command() -> Command {
+    Command::new(
+        GIT.with(|g| g.borrow().clone())
+            .unwrap_or_else(|| "git".into()),
+    )
+}
+
+/// `f` run with `program` as this thread's git ([`git_command`]); the program given before is restored after.
+#[cfg(test)]
+pub(crate) fn with_git<R>(program: impl Into<std::ffi::OsString>, f: impl FnOnce() -> R) -> R {
+    let prior = GIT.with(|g| g.borrow_mut().replace(program.into()));
+    let out = f();
+    GIT.with(|g| *g.borrow_mut() = prior);
+    out
+}
+
 /// `git <args>` in `root`, a start that failed for a passing reason made again (`l7r_gate_core::spawn`, 462 T640): its output, or why
 /// it did not start - an error, never an empty answer.
 pub(crate) fn git_out(root: &Path, args: &[&str]) -> std::io::Result<std::process::Output> {
-    l7r_gate_core::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
+    l7r_gate_core::spawn::output(git_command().arg("-C").arg(root).args(args))
 }
 
 /// `git <args>` in `root` ([`git_out`]): its exit code (`None` when git could not start, its tries spent) and its stdout as text.
@@ -96,7 +119,7 @@ fn rev_parse(root: &Path, args: &[&str]) -> Result<String, String> {
     let asked = format!("git rev-parse {} in {}", args.join(" "), root.display());
     let o = unstarted(
         l7r_gate_core::spawn::output(
-            Command::new("git")
+            crate::git_command()
                 .env("LC_ALL", "C")
                 .arg("-C")
                 .arg(root)

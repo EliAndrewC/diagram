@@ -875,3 +875,20 @@ fn a_lane_wait_on_no_batch_is_refused_and_one_on_an_open_batch_waits_and_says_ho
     let aged = listed.contains("on the lane (repair r7's batch lane-3 carrying) (held 0h0");
     assert!(aged, "{listed}");
 }
+
+#[test]
+fn a_blame_whose_git_did_not_start_ages_no_line() {
+    // 475 T06: the crate's git given as a program that cannot start ([`crate::with_git`]), so the blame's unstarted arm is reached
+    let (_dir, root, _e, _tree) = queued("queue-ages-unstarted");
+    let p = builder_tree::pool(&root).unwrap();
+    let at = "specs/9001-x/queue.txt";
+    let mut add = std::process::Command::new("git");
+    add.arg("-C").arg(&root).args(["add", at]);
+    assert!(add.status().unwrap().success());
+    // a tracked file git starts to blame: a line's age each, uncommitted ones none
+    assert!(!super::ages(&p, at).is_empty());
+    let none = crate::with_git(root.join("no-such-git"), || super::ages(&p, at));
+    assert!(none.is_empty());
+    // the program given is this thread's alone, and put back after
+    assert!(!super::ages(&p, at).is_empty());
+}

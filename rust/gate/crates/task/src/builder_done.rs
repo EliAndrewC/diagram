@@ -56,7 +56,6 @@ use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::time::SystemTime;
 
 use l7r_gate_core::Reply;
@@ -90,7 +89,7 @@ const OPS: [(&str, &str); 6] = [
 fn git(dir: &Path, args: &[&str]) -> (bool, String, String) {
     // its start retried (462 T640); a start that still failed is no success, its error said where git's stderr would be (462 T647: a
     // commit that did not start was refused with nothing after "git commit failed")
-    let done = l7r_gate_core::spawn::output(Command::new("git").arg("-C").arg(dir).args(args));
+    let done = l7r_gate_core::spawn::output(crate::git_command().arg("-C").arg(dir).args(args));
     answered(done)
 }
 
