@@ -261,6 +261,12 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
             continue;
         }
         match plans.find(task) {
+            Some((file, text)) if only_stub(task, &text) => {
+                _ = writeln!(
+                    out,
+                    "{task}: no plan section for {task} ({file} holds only its unfilled stub; the task line is the brief)"
+                );
+            }
             Some((file, text)) => {
                 out += &section(&format!("{task} ({file})"), &text, &mut printed);
                 found.push((task, cited(&text, feature, &tasks)));
@@ -306,6 +312,23 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
         }
     }
     out
+}
+
+/// Whether `task`'s section `text` is its unfilled stub alone - every block one of `make task-add`'s template blocks byte for byte
+/// ([`super::template::stub_block`], the one stub test) - so it has no plan section to print (470 T83: the stub's placeholders were
+/// printed as if they were the section, 2026-12-03). A section with any block filled in is printed whole.
+fn only_stub(task: &str, text: &str) -> bool {
+    let mut any = false;
+    for (key, block, _) in blocks(text) {
+        if key == "preamble" && block.trim().is_empty() {
+            continue;
+        }
+        if !super::template::stub_block(task, &block) {
+            return false;
+        }
+        any = true;
+    }
+    any
 }
 
 /// `text`'s blocks under the line `==> <label>`, but a block already printed for another task (a bundle's shared heading), the archive's

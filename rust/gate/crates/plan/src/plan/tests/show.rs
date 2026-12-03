@@ -256,3 +256,34 @@ fn a_heading_s_text_prints_its_section() {
         "{cited}"
     );
 }
+
+/// 470 T83: a task whose plan holds only the unfilled stub `make task-add` wrote has no plan section - said in one plain line, not the
+/// stub's placeholders printed as if they were its section (474 T21's and 472 T19's builders, 2026-12-03); a filled-in block beside a
+/// stub's is a section, printed whole.
+#[test]
+fn a_task_with_only_its_unfilled_stub_has_no_plan_section() {
+    let mut plan = format!(
+        "{PLAN}\n{}",
+        super::super::template::stubs("T12")[0].clone()
+    );
+    let root = repo();
+    let dir = feature_at(&root, Some(&plan), None, "451-x");
+    let out = run(&root, &["section", "451", "T12"]).stdout;
+    assert_eq!(
+        out,
+        "T12: no plan section for T12 (plan.md holds only its unfilled stub; the task line is the brief)\n"
+    );
+    // the other tasks of a line still print
+    let both = run(&root, &["section", "451", "T12,T08"]).stdout;
+    assert!(both.starts_with("T12: no plan section for T12"), "{both}");
+    assert!(both.contains("==> T08 (plan.md)\n"), "{both}");
+    // a stub with one block filled is a section
+    plan = plan.replacen(
+        "<what changes, where, and how it was measured",
+        "the build lock, measured",
+        1,
+    );
+    std::fs::write(dir.join("plan.md"), &plan).unwrap();
+    let out = run(&root, &["section", "451", "T12"]).stdout;
+    assert!(out.starts_with("==> T12 (plan.md)\n### T12 ("), "{out}");
+}
