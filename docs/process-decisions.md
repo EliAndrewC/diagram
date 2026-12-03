@@ -911,6 +911,23 @@ line that owes an action. The record, which `python3 -I replay.py /diagram/.git/
 **DECIDED** (by the task, the GM's complaint its ground): kept. **Reopens** if the bytes the session is shown, not its wakes,
 become the cost to cut: then the summary line itself would have to shrink.
 
+## An owed item is named only once it is due: 78,758 owed bytes and 8 held Stops in 2 h became 890 and none (468 T116, 2026-12-03)
+
+The GM, 2026-12-03, of the hourly owed holds: *"I'm seeing this pop up so much that I expect it will be costing us a lot of tokens"*.
+468 T106 names an owed item at a Stop and at a prompt only once its dated `when` has come, and a prompt otherwise carries one count
+line. 468 T116 measured it in the coordinating session's own transcript, two hours of the old code (04:41-06:41Z) against the
+session's last two hours (11:16-13:16Z, T106 on main since 10:58Z): `dev/measurements/2026-12-03/468-t116-owed-after/results.md`,
+reproduced by its `replay.py`.
+
+- **Prompt notes.** 42 notes, 69,132 bytes (1,186 or 1,876 a prompt) -> 24 notes, 890 bytes (37 or 38 a prompt).
+- **Stop holds.** 8 (each the Stop's only text, so 8 turns), 9,626 bytes -> 0. The interval was per item, so nine items held a
+  Stop about every 15 minutes.
+- **Not seen live:** a due item's note and hold - none was due after.
+
+**DECIDED** (by the task): T106 kept. Declined: dropping the count line too (890 bytes in 2 h; it is where an undated item stays
+visible). **Reopens** if a due item's hourly hold proves as frequent as the old ones once dated items fall due (the first,
+2026-12-04).
+
 ## The measurements saved before the push's measurement check, each with its decision (474 T30, backfilled 2026-12-02)
 
 474 T15 made the push refuse a measurement under `dev/measurements/` that no entry here or in `dev/audits/` names (451 T320's rule).
