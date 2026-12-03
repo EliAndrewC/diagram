@@ -1,0 +1,180 @@
+//! THE HANDOVER RULE (feature 470 T59): the coordinating session's Stop past the knob `handover-at` (`shared::tiers::handover_at`,
+//! a GUESS of 200k tokens) is held until `make coordinator-handover` has written the state a fresh session restarts from
+//! (`shared::handover`). WHY: on 2026-12-02 the session's context stood at 400k-590k tokens, re-read on every call, cache reads
+//! 87-93% of its input-equivalent cost (the reviewer notes' fiftieth entry). Held ONCE a session: a handover it wrote at the
+//! threshold or past it passes every later Stop - the restart (`/clear`, then the line the command prints) is the GM's.
+//!
+//! Every coordinator Stop also notes the session's id, transcript and context (`shared::handover::note`): only a hook's payload names
+//! the transcript, and `make coordinator-handover`, which reads the GM's messages from it, is a `make` run with none.
+//!
+//! IT DOES NOT FIRE in a subagent (its payload's `agent_id`), outside a clone, on a transcript whose context cannot be read (a guard
+//! that cannot see the context does not guess it, as `context_cap_hooks`), or below the knob. THE ESCAPE: a line of the final
+//! message that STARTS `HANDOVER_OK: <reason of two words or more>`, recorded.
+// GUARD_EDIT_OK: feature 470 T59 - adding a rule, the coordinator handover Stop rule past handover-at
+
+use std::path::Path;
+use std::sync::LazyLock;
+
+use fancy_regex::Regex;
+use serde_json::Value;
+
+use super::{re, reason};
+use crate::shared::escape::enough;
+use crate::shared::handover::{self, Seen};
+use crate::shared::state::field;
+
+/// The escape's token.
+pub(crate) const TOKEN: &str = "HANDOVER_OK";
+
+/// The escape, which STARTS its line, its reason captured.
+static ESCAPE: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?m)^[ \t]*HANDOVER_OK[ \t]*[=:][ \t]*(.*)$"));
+
+/// What the handover rule says of one stop.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum Handover {
+    /// Not held, nothing recorded.
+    Quiet,
+    /// Not held, recorded: the escape's reason.
+    Escaped(String),
+    /// The escape with no reason: held.
+    NoReason,
+    /// Held: the context and the threshold it passed.
+    Held { tokens: u64, at: u64 },
+}
+
+/// The verdict on one stop of the session whose clone's git common directory is `common`, at `now` (seconds since the epoch).
+pub(crate) fn judge_handover(input: &Value, common: Option<&Path>, now: u64) -> Handover {
+    if !field(input, "agent_id").is_empty() {
+        return Handover::Quiet;
+    }
+    let Some(common) = common else {
+        return Handover::Quiet;
+    };
+    let transcript = field(input, "transcript_path");
+    let Some(tokens) = crate::shared::context::context(Path::new(transcript)) else {
+        return Handover::Quiet;
+    };
+    let session = field(input, "session_id");
+    handover::note(
+        common,
+        &Seen {
+            session: session.to_owned(),
+            transcript: transcript.to_owned(),
+            tokens,
+            utc: handover::utc(now),
+        },
+    );
+    let at = crate::shared::tiers::handover_at(common);
+    if tokens < at || handover::handed_over(common, session, at) {
+        return Handover::Quiet;
+    }
+    match reason(&ESCAPE, field(input, "last_assistant_message")) {
+        Some(why) if enough(&why) => Handover::Escaped(why),
+        Some(_) => Handover::NoReason,
+        None => Handover::Held { tokens, at },
+    }
+}
+
+/// The block a held stop reads; none where it passes.
+pub(crate) fn handover_refusal(said: &Handover) -> Option<String> {
+    match said {
+        Handover::Quiet | Handover::Escaped(_) => None,
+        Handover::NoReason => Some(format!(
+            "pool-idle: {TOKEN} with no reason. Start a line with: {TOKEN}: <why not now, two words or more>\n"
+        )),
+        Handover::Held { tokens, at } => Some(format!(
+            "pool-idle: the session's context is {}k tokens, past handover-at ({}k). Before this turn ends run:\n  make coordinator-handover\nand end the turn asking the GM to /clear and paste the line it prints.\nOr start a line of your final message with: {TOKEN}: <why not now, two words or more>\n",
+            tokens / 1000,
+            at / 1000
+        )),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+
+    use serde_json::{json, Value};
+
+    use super::{handover_refusal, judge_handover, Handover};
+    use crate::shared::handover;
+    use crate::shared::tempdir::TempDir;
+
+    /// A transcript whose last call read `tokens`.
+    fn transcript(dir: &Path, tokens: u64) -> String {
+        let path = dir.join("s1.jsonl");
+        let row = json!({"type": "assistant", "message": {"usage": {"input_tokens": tokens, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}}});
+        std::fs::write(&path, format!("{row}\n")).unwrap();
+        path.display().to_string()
+    }
+
+    fn stop(transcript: &str, message: &str) -> Value {
+        json!({"hook_event_name": "Stop", "session_id": "s1", "transcript_path": transcript, "last_assistant_message": message})
+    }
+
+    #[test]
+    fn a_stop_past_the_threshold_is_held_until_the_session_has_handed_over() {
+        let t = TempDir::new("guard-handover-held");
+        let common = t.path().join(".git");
+        let path = transcript(t.path(), 250_000);
+        let said = judge_handover(&stop(&path, "Done."), Some(&common), 1_764_705_600);
+        assert_eq!(
+            said,
+            Handover::Held {
+                tokens: 250_000,
+                at: 200_000
+            }
+        );
+        assert_eq!(
+            handover_refusal(&said).unwrap(),
+            "pool-idle: the session's context is 250k tokens, past handover-at (200k). Before this turn ends run:\n  make coordinator-handover\nand end the turn asking the GM to /clear and paste the line it prints.\nOr start a line of your final message with: HANDOVER_OK: <why not now, two words or more>\n"
+        );
+        // the Stop noted the session for the command
+        let seen = handover::seen(&common).unwrap();
+        assert_eq!(
+            (seen.session.as_str(), seen.tokens, seen.utc.as_str()),
+            ("s1", 250_000, "2025-12-02T20:00:00Z")
+        );
+        // once handed over at the threshold or past it, it passes
+        handover::logged(&common, &json!({"session": "s1", "tokens": 240_000})).unwrap();
+        assert_eq!(
+            judge_handover(&stop(&path, "x"), Some(&common), 0),
+            Handover::Quiet
+        );
+    }
+
+    #[test]
+    fn the_escape_a_subagent_no_clone_an_unread_context_and_a_small_one_pass() {
+        let t = TempDir::new("guard-handover-pass");
+        let common = t.path().join(".git");
+        let path = transcript(t.path(), 250_000);
+        let said = judge_handover(
+            &stop(&path, "HANDOVER_OK: the GM is mid-review"),
+            Some(&common),
+            0,
+        );
+        assert_eq!(said, Handover::Escaped("the GM is mid-review".to_owned()));
+        assert_eq!(handover_refusal(&said), None);
+        let said = judge_handover(&stop(&path, "HANDOVER_OK: soon"), Some(&common), 0);
+        assert_eq!(said, Handover::NoReason);
+        assert!(handover_refusal(&said)
+            .unwrap()
+            .starts_with("pool-idle: HANDOVER_OK with no reason."));
+        let mut sub = stop(&path, "x");
+        sub["agent_id"] = json!("a1");
+        assert_eq!(judge_handover(&sub, Some(&common), 0), Handover::Quiet);
+        assert_eq!(judge_handover(&stop(&path, "x"), None, 0), Handover::Quiet);
+        let gone = t.path().join("none.jsonl").display().to_string();
+        assert_eq!(
+            judge_handover(&stop(&gone, "x"), Some(&common), 0),
+            Handover::Quiet
+        );
+        let small = transcript(t.path(), 120_000);
+        assert_eq!(
+            judge_handover(&stop(&small, "x"), Some(&common), 0),
+            Handover::Quiet
+        );
+        assert_eq!(handover_refusal(&Handover::Quiet), None);
+    }
+}

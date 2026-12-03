@@ -174,6 +174,23 @@ expect_block 'a young hold ends the lane rule'"'"'s block' 'pool-idle: the lane 
 expect_block '...its one line, with the release command' "1 hand-in(s) waiting under it - no runner starts until: make -C $C lane-release"
 rm "$C/.git/l7r-lane/hold.json" "$C/.git/builder-pool.log"; git -C "$C" update-ref -d refs/l7r/done/461-T12
 expect_allow 'released: nothing said'
+# --- the handover rule (470 T59): past handover-at (200k) the coordinator's Stop is held until make coordinator-handover has run
+printf '%s\n' '{"type":"assistant","message":{"usage":{"input_tokens":250000}}}' > "$W/s1.jsonl"
+HO=$(jq -nc --arg t "$W/s1.jsonl" '{session_id: "s1", transcript_path: $t}')
+handover_case() {  # <what the case is> <block|allow> <words the block holds> <final message>
+  run "$4" "$HO"
+  if [ "$2" = allow ]; then
+    if [ "$RC" -eq 0 ] && [ -z "$OUT" ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected ALLOW ($1), got rc=$RC: $OUT"; fi
+  elif grep -qF -- '"decision":"block"' <<< "$OUT" && grep -qF -- "$3" <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected BLOCK naming '$3' ($1), got rc=$RC: $OUT"; fi
+}
+handover_case 'past the threshold, held' block "pool-idle: the session's context is 250k tokens, past handover-at (200k). Before this turn ends run:" 'Done.'
+handover_case '...naming the command' block '  make coordinator-handover' 'Done.'
+handover_case 'the bare escape' block 'pool-idle: HANDOVER_OK with no reason.' 'HANDOVER_OK: soon'
+handover_case 'the escape passes' allow '' $'Done.\nHANDOVER_OK: the GM is mid-review'
+grep -rqs '"rule": *"HANDOVER_OK"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the handover escape's use is not in the guard log"; }
+[ -s "$C/.git/l7r-handover/session.json" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the Stop did not note the session"; }
+printf '%s\n' '{"session": "s1", "tokens": 250000}' > "$C/.git/l7r-handover/log.jsonl"
+handover_case 'handed over: it passes' allow '' 'Done.'
 unset POOL_IDLE_PROC
 printf '{}' | "$HOOK" stop >/dev/null 2>&1
 [ $? -eq 0 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }

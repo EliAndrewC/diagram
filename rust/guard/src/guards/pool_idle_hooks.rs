@@ -425,11 +425,28 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         ),
         Hold::Held { said, .. } => log("blocked", said, "lane-held-stale"),
     }
+    // GUARD_EDIT_OK: feature 470 T59 - the handover rule: past handover-at, held until make coordinator-handover has written
+    let now = crate::shared::checks::now();
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let handover_said = judge_handover(&event.input, clone.map(common_of).as_deref(), now as u64);
+    match &handover_said {
+        Handover::Quiet => {}
+        Handover::Escaped(why) => log("escaped", why, handover::TOKEN),
+        Handover::NoReason => log(
+            "blocked",
+            "HANDOVER_OK with no reason",
+            "HANDOVER_OK-no-reason",
+        ),
+        Handover::Held { tokens, at } => {
+            log("blocked", &format!("{tokens} past {at}"), "handover-owed")
+        }
+    }
     // ONE block for every rule: each refused stop is a wake of the coordinator's whole context (540k-966k tokens, D9)
     let mut block: String = [
         refusal(&said),
         lane_refusal(&lane),
         hold_refusal(&hold_said),
+        handover_refusal(&handover_said),
     ]
     .into_iter()
     .flatten()
@@ -536,6 +553,10 @@ fn held(i: &Idle) -> String {
 mod launched;
 // GUARD_EDIT_OK: feature 468 T107 - the standing escape, its own module
 mod standing;
+
+// GUARD_EDIT_OK: feature 470 T59 - the handover rule, its own module
+mod handover;
+use handover::{handover_refusal, judge_handover, Handover};
 
 #[cfg(test)]
 mod tests;

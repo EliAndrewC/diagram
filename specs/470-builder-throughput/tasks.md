@@ -24,3 +24,7 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T85 [bugfix] a task whose own build half was handed in long ago cannot be handed out again: 470 T73's build half (refs/l7r/done/470-T73, 5f9ccd8e15, 2026-12-02 23:02Z) was never carried onto staging; on 2026-12-03 ~13:25Z make builder-brief T=T73 F=470 (KIND=build-half and closing-half) carried it onto the new tree, stopped in conflict (rust/gate/CLAUDE.md a table row both sides added; rust/gate/crates/measure/src/measure.rs both sides added lines at one place; Makefile, docs/make-targets.html its rules would resolve), put the tree back and refused - so no builder can be given the tree to resolve it. Hand the tree out with the conflict left in it for the builder to resolve (as an integrate repair does), or offer a carry-only brief
       research: rendering
+- [ ] T86 T59's measurement: the coordinator's cost per closed task before and after the handover-at rule (200k GUESS knob), cut at the handovers logged in <git common dir>/l7r-handover/log.jsonl; needs live sessions after T59 lands - the task line's 'measured by', not done in its build
+      research: rendering
+- [ ] T87 after /clear the fresh coordinator gets the latest handover file (<git common dir>/l7r-handover/<utc>.md) injected by a SessionStart hook in place of the GM pasting the line make coordinator-handover prints (T59 left it manual: rust/guard/src/guards/pool_idle_hooks/handover.rs, rust/gate/crates/measure/src/measure/handover.rs)
+      research: rendering

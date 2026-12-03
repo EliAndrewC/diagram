@@ -1,0 +1,307 @@
+//! `make coordinator-handover` (feature 470 T59): THE STATE A FRESH COORDINATING SESSION RESTARTS FROM. The session's context grew past
+//! 400k-590k tokens, re-read on every call (2026-12-02: cache reads 87-93% of its input-equivalent cost; the reviewer notes' fiftieth
+//! entry), so past the knob `handover-at` (`l7r_shared::tiers::handover_at`, a GUESS of 200k) the pool-idle Stop rule holds the
+//! session until this has written, under `<git common dir>/l7r-handover/<utc>.md`:
+//!
+//! - the open owed items (`make owed`) and what waits on the GM (`make gm-review`);
+//! - the builders in flight (`make task-progress`), each held pool tree's task with its brief's file (the newest brief in the
+//!   session's scratchpad whose marker line names that task), and the pool (`make builder-trees`);
+//! - the landing lane's batches and repairs (`make lane`), the queues (`make queue`) and the knobs (`make tiers`);
+//! - the GM's own messages to the session since its last handover (`l7r_shared::transcript::gm_messages`), his standing directions
+//!   as he gave them - the fresh session reads his words, never a summary of them.
+//!
+//! Each section is the make target's own output, read whole by the fresh session as the old one read it: one reading of each state,
+//! never a second. A section is cut at [`SECTION_LINES`] lines (a GUESS), the GM's messages at the last [`GM_MESSAGES`] of them.
+//! The session is found from the Stop rule's note (`l7r_shared::handover::seen`; `--transcript` and `--session` over it). Each
+//! handover is a line of `log.jsonl` - its time, session, context and threshold - which the Stop rule reads to pass, and where the
+//! cost per closed task before and after is cut.
+
+use std::fmt::Write as _;
+use std::path::{Path, PathBuf};
+
+use l7r_shared::handover;
+use serde_json::json;
+
+use super::reply;
+use crate::Reply;
+
+/// The sections: a heading and the make target that prints it.
+pub const SECTIONS: [(&str, &str); 7] = [
+    ("Owed items", "owed"),
+    ("Waiting on the GM", "gm-review"),
+    ("Builders in flight", "task-progress"),
+    ("The pool", "builder-trees"),
+    ("The landing lane: batches and repairs", "lane"),
+    ("The queues", "queue"),
+    ("The knobs", "tiers"),
+];
+
+/// A section's lines at most (a GUESS: the largest of these on 2026-12-02 was under it).
+pub const SECTION_LINES: usize = 150;
+
+/// The GM's last messages kept (a GUESS).
+pub const GM_MESSAGES: usize = 30;
+
+/// One message's characters at most.
+const MESSAGE_CHARS: usize = 2000;
+
+/// What the command reads, each with its default.
+struct Ask {
+    root: PathBuf,
+    transcript: Option<String>,
+    session: Option<String>,
+    make: String,
+    tmp: PathBuf,
+}
+
+fn ask_of(args: &[String]) -> Result<Ask, String> {
+    let mut ask = Ask {
+        root: PathBuf::new(),
+        transcript: None,
+        session: None,
+        make: "make".to_owned(),
+        tmp: PathBuf::from("/tmp"),
+    };
+    let mut it = args.iter();
+    while let Some(flag) = it.next() {
+        let value = it
+            .next()
+            .ok_or_else(|| format!("{flag} wants a value"))?
+            .clone();
+        match flag.as_str() {
+            "--root" => ask.root = PathBuf::from(value),
+            "--transcript" => ask.transcript = Some(value),
+            "--session" => ask.session = Some(value),
+            "--make" => ask.make = value,
+            "--tmp" => ask.tmp = PathBuf::from(value),
+            other => return Err(format!("no flag {other}")),
+        }
+    }
+    if ask.root.as_os_str().is_empty() {
+        return Err("--root is required".to_owned());
+    }
+    Ok(ask)
+}
+
+/// `l7r-gate measure handover --root <clone> [--transcript <path>] [--session <id>] [--make <program>] [--tmp <dir>]`.
+pub fn cli(args: &[String], now: u64) -> Reply {
+    let ask = match ask_of(args) {
+        Ok(ask) => ask,
+        Err(why) => return reply(String::new(), format!("l7r-gate measure handover: {why}\nusage: l7r-gate measure handover --root <clone> [--transcript <path>] [--session <id>] [--make <program>] [--tmp <dir>]\n"), 2),
+    };
+    let common = l7r_shared::layout::common_dir(&ask.root).unwrap_or_else(|| ask.root.join(".git"));
+    let seen = handover::seen(&common);
+    let session = ask
+        .session
+        .clone()
+        .or_else(|| seen.as_ref().map(|s| s.session.clone()))
+        .unwrap_or_default();
+    let transcript = ask
+        .transcript
+        .clone()
+        .or_else(|| seen.as_ref().map(|s| s.transcript.clone()))
+        .unwrap_or_default();
+    let tokens = l7r_shared::context::context(Path::new(&transcript)).unwrap_or(0);
+    let at = l7r_shared::tiers::handover_at(&common);
+    let utc = handover::utc(now);
+    let since = handover::last_of(&common, &session)
+        .and_then(|l| l["utc"].as_str().map(str::to_owned))
+        .unwrap_or_default();
+    let mut doc = format!(
+        "# Coordinator handover, {utc}\n\nThe coordinating session {session} handed over at {}k tokens of context (handover-at {}k). You are its fresh session: \
+read this file whole, then coordinate from it - each section below is its make target's output as it stood, run the target again for the state now.\n",
+        tokens / 1000,
+        at / 1000
+    );
+    for (heading, target) in SECTIONS {
+        let _ = write!(
+            doc,
+            "\n## {heading} (make {target})\n\n```\n{}```\n",
+            section(&ask, target)
+        );
+    }
+    let _ = write!(
+        doc,
+        "\n## Briefs of the builders in flight\n\n{}",
+        briefs(&common, &ask.tmp, &session)
+    );
+    let _ = write!(
+        doc,
+        "\n## The GM's messages to the session{}\n\n{}",
+        since_words(&since),
+        gm_words(&transcript, &since)
+    );
+    let file = handover::dir(&common).join(format!("{}.md", utc.replace([':', '-'], "")));
+    let wrote = std::fs::create_dir_all(handover::dir(&common))
+        .and_then(|()| std::fs::write(&file, &doc))
+        .and_then(|()| {
+            handover::logged(
+                &common,
+                &json!({"utc": utc, "session": session, "tokens": tokens, "at": at, "file": file}),
+            )
+        });
+    if let Err(e) = wrote {
+        return reply(
+            String::new(),
+            format!(
+                "l7r-gate measure handover: {} not written: {e}\n",
+                file.display()
+            ),
+            1,
+        );
+    }
+    reply(
+        format!(
+            "handover written: {}\nNow end the turn asking the GM to /clear and paste:\n  Read {} whole - the coordinator handover - and resume coordinating from it.\n",
+            file.display(),
+            file.display()
+        ),
+        String::new(),
+        0,
+    )
+}
+
+fn since_words(since: &str) -> String {
+    if since.is_empty() {
+        String::new()
+    } else {
+        format!(" since its last handover ({since})")
+    }
+}
+
+/// The make target `target`'s output in the root, cut at [`SECTION_LINES`]; the failure to run it said in its place.
+fn section(ask: &Ask, target: &str) -> String {
+    let out = std::process::Command::new(&ask.make)
+        .args(["--no-print-directory", "-C"])
+        .arg(&ask.root)
+        .arg(target)
+        // every queue of the clone, never the one feature the session's environment names
+        .env_remove("SPECIFY_FEATURE")
+        .output();
+    let text = match out {
+        Ok(o) => format!(
+            "{}{}",
+            String::from_utf8_lossy(&o.stdout),
+            String::from_utf8_lossy(&o.stderr)
+        ),
+        Err(e) => format!("({} {target} did not run: {e})\n", ask.make),
+    };
+    let lines: Vec<&str> = text.lines().collect();
+    let mut kept = lines
+        .iter()
+        .take(SECTION_LINES)
+        .fold(String::new(), |mut s, l| {
+            let _ = writeln!(s, "{l}");
+            s
+        });
+    if lines.len() > SECTION_LINES {
+        let _ = writeln!(
+            kept,
+            "({} more lines: make {target})",
+            lines.len() - SECTION_LINES
+        );
+    }
+    kept
+}
+
+/// Each held pool tree's task and the newest brief in the session's scratchpad whose marker line names it.
+fn briefs(common: &Path, tmp: &Path, session: &str) -> String {
+    let held: Vec<_> = l7r_shared::builder_pool::read(common)
+        .into_iter()
+        .filter(|t| !t.free())
+        .collect();
+    if held.is_empty() {
+        return "none: no pool tree is held.\n".to_owned();
+    }
+    let all = brief_files(tmp, session);
+    held.iter().fold(String::new(), |mut out, t| {
+        let named = format!("BUILDER-BRIEF {} {} ", t.feature, t.tasks.join(","));
+        let file = all
+            .iter()
+            .find(|(_, first)| first.starts_with(&named))
+            .map_or_else(
+                || "no brief file found in the session's scratchpad".to_owned(),
+                |(p, _)| p.display().to_string(),
+            );
+        let _ = writeln!(
+            out,
+            "- {} {} on {}, since {}: {file}",
+            t.feature,
+            t.tasks.join(","),
+            t.tree.display(),
+            t.since
+        );
+        out
+    })
+}
+
+/// The session's brief files, `<tmp>/claude-*/*/<session>/scratchpad/briefs/*.txt`, newest first, each with its first line.
+fn brief_files(tmp: &Path, session: &str) -> Vec<(PathBuf, String)> {
+    let dirs = |p: &Path| -> Vec<PathBuf> {
+        std::fs::read_dir(p)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|e| e.path())
+            .collect()
+    };
+    let mut found: Vec<(std::time::SystemTime, PathBuf, String)> = Vec::new();
+    let users = dirs(tmp).into_iter().filter(|p| {
+        p.file_name()
+            .is_some_and(|n| n.to_string_lossy().starts_with("claude-"))
+    });
+    for project in users.flat_map(|u| dirs(&u)) {
+        for file in dirs(&project.join(session).join("scratchpad/briefs")) {
+            let Ok(text) = std::fs::read_to_string(&file) else {
+                continue;
+            };
+            let first = text.lines().next().unwrap_or("").to_owned() + " ";
+            let when = std::fs::metadata(&file)
+                .and_then(|m| m.modified())
+                .unwrap_or(std::time::UNIX_EPOCH);
+            found.push((when, file, first));
+        }
+    }
+    found.sort_by(|a, b| b.0.cmp(&a.0));
+    found.into_iter().map(|(_, p, f)| (p, f)).collect()
+}
+
+/// The GM's messages in the transcript since `since` (ISO UTC; all where empty), the last [`GM_MESSAGES`], each cut at
+/// [`MESSAGE_CHARS`].
+fn gm_words(transcript: &str, since: &str) -> String {
+    let Ok(text) = std::fs::read_to_string(transcript) else {
+        return "none read: no transcript of the session was noted (its Stop writes it; --transcript names one).\n".to_owned();
+    };
+    let kept: String = text
+        .lines()
+        .filter(|l| {
+            since.is_empty()
+                || serde_json::from_str::<serde_json::Value>(l)
+                    .ok()
+                    .and_then(|v| v["timestamp"].as_str().map(|t| t >= since))
+                    .unwrap_or(true)
+        })
+        .fold(String::new(), |mut s, l| {
+            let _ = writeln!(s, "{l}");
+            s
+        });
+    let all = l7r_shared::transcript::gm_messages(&kept);
+    if all.is_empty() {
+        return "none.\n".to_owned();
+    }
+    let skip = all.len().saturating_sub(GM_MESSAGES);
+    let mut out = if skip > 0 {
+        format!("({skip} earlier messages left out)\n\n")
+    } else {
+        String::new()
+    };
+    for m in &all[skip..] {
+        let cut: String = m.chars().take(MESSAGE_CHARS).collect();
+        let more = if cut.len() < m.len() { " (cut)" } else { "" };
+        let _ = writeln!(out, "- {cut}{more}");
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests;
