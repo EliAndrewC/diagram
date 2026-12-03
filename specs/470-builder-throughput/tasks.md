@@ -22,3 +22,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T82 Re-read 470 T69's REFUSE_FRAC 0.7 handout line now that 470 T76 frees the second wide slot (rust/gate/crates/rustc/src/rustc/cover.rs EVERY_SLOT default 0): T69's entry in docs/process-decisions.md names this as its reopening - the workspace build's holders now add to the same peak (T76: 7.70 GiB max in 67 samples of a cold build beside a tool build); rerun T69's price.py over a window after T76 lands
       research: rendering
+- [ ] T83 make plan-section T= waits on a cargo build slot held by pre-warm and make done builds (~3 min, 474 T21's builder 2026-12-03 ~04:25Z) though a read needs no compile, then printed an empty stub for a task with no plan section; serve plan-section from a prebuilt binary or without the build lock, and say 'no plan section for T<n>' plainly
+      research: rendering
