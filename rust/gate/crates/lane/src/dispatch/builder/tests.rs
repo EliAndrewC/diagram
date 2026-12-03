@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use l7r_shared::lane_wake::take_unread;
 use l7r_shared::tempdir::TempDir;
@@ -12,7 +12,7 @@ use l7r_shared::tiers::{set, By, LANE_DISPATCH};
 use serde_json::json;
 
 use super::{
-    brief, command, defer, deferred, owe, prompt, ride, send, started_for, stranded, wake,
+    brief, command, defer, deferred, ended_for, owe, prompt, ride, send, stranded, wake, CLAIMED,
     DEFERRED, FIELD, SHELL,
 };
 use crate::dispatch::PROGRAM;
@@ -46,13 +46,10 @@ fn repo(tag: &str) -> (TempDir, PathBuf, String) {
 
 /// Whether `done` holds within five seconds, asked every 20 ms.
 fn within(done: impl Fn() -> bool) -> bool {
-    let start = Instant::now();
-    let mut held = done();
-    while !held && start.elapsed() < Duration::from_secs(5) {
+    (0..250).any(|_| {
         std::thread::sleep(Duration::from_millis(20));
-        held = done();
-    }
-    held
+        done()
+    })
 }
 
 /// The brief's command a test runs in `make builder-brief`'s place: a block whose marker names `tree`.
@@ -121,7 +118,7 @@ fn nothing_is_briefed_at_the_knob_s_default_and_the_builder_starts_in_its_tree_a
     // the brief's command leaves a mark, so its run at the default is seen not to happen
     let cmd = format!("touch {}; {}", marker.display(), block_of(&tree));
     let line = "lane: batch lane-9 red - brief it: make builder-brief ...";
-    assert_eq!(send(&common, &env, ("lane-9", "r7"), &cmd, &[]), None);
+    assert_eq!(send(&common, &env, ("lane-9", "r7"), &cmd, &[]), Err(None));
     assert_eq!(owe(&common, &env, ("lane-9", "r7"), &cmd, line), Ok(None));
     assert!(!marker.exists());
     // the default's line is the session's: unmoved, its repair named, no move logged
@@ -155,12 +152,26 @@ fn nothing_is_briefed_at_the_knob_s_default_and_the_builder_starts_in_its_tree_a
     let _ = Command::new("kill")
         .arg(built.sent.pid.to_string())
         .status();
-    assert!(started_for(&log::read(&common), "lane-9", "r7"));
-    assert!(!started_for(&log::read(&common), "lane-9", "r8"));
-    // a refused brief: the line unmoved, the session's
+    assert!(ended_for(&log::read(&common), "lane-9", "r7"));
+    assert!(!ended_for(&log::read(&common), "lane-9", "r8"));
+    // a refused brief: the line unmoved, the session's, and the repair no longer held (f169)
     let refused = owe(&common, &env, ("lane-9", "r8"), "exit 1", "lane: r8").unwrap();
     assert_eq!(refused, None);
     assert_eq!(take_unread(&common), ["lane: r8"]);
+    assert!(!deferred(&common, ("lane-9", "r8")));
+    // a start that fails once the brief claimed its tree: the line unmoved, naming that tree (f168)
+    let gone = |k: &str| (k == PROGRAM).then(|| "/no/such/claude".to_owned());
+    let failed = owe(&common, &gone, ("lane-9", "r9"), &cmd, "lane: r9").unwrap();
+    assert_eq!(failed, None);
+    let want = format!(
+        "lane: r9 - the runner's brief claimed the pool tree {} but its builder did not start: that tree is held for this fix-up",
+        tree.display()
+    );
+    assert_eq!(take_unread(&common), [want]);
+    let last = log::read(&common).pop().unwrap();
+    assert_eq!(last[CLAIMED], tree.to_string_lossy().as_ref());
+    assert!(last.get("moved").is_none() && last.get(FIELD).is_none());
+    assert!(!deferred(&common, ("lane-9", "r9")));
 }
 
 #[test]
@@ -184,6 +195,22 @@ fn a_wake_is_held_for_the_gate_s_end_only_at_runner_and_before_the_builder_start
     )
     .unwrap();
     assert!(!deferred(&common, ("lane-9", "r7")));
+}
+
+/// f169: a deferred line keeps its repair held; any line not deferred - the gate's end written, whatever its outcome - frees it.
+#[test]
+fn only_a_line_not_deferred_ends_the_hold() {
+    let (t, common, _) = repo("t87-ended");
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    let mut held = json!({"batch": "lane-9", "repair": "r7", "line": "early"});
+    defer(&mut held);
+    log::append(&common, "2026-12-03T10:00:00Z", "owed", &held).unwrap();
+    assert!(deferred(&common, ("lane-9", "r7")));
+    let unmoved = json!({"batch": "lane-9", "repair": "r7", "line": "the gate ended"});
+    log::append(&common, "2026-12-03T10:05:00Z", "owed", &unmoved).unwrap();
+    assert!(!deferred(&common, ("lane-9", "r7")));
+    assert!(ended_for(&log::read(&common), "lane-9", "r7"));
+    assert!(!ended_for(&log::read(&common), "lane-8", "r7"));
 }
 
 #[test]

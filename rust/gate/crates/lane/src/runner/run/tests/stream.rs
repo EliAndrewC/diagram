@@ -78,7 +78,7 @@ fn a_lint_red_owes_the_fix_up_while_the_gate_still_runs_and_its_end_owes_nothing
     assert_eq!(
         lines[2],
         json!({"utc": lines[2]["utc"], "event": "fixup", "batch": "lane-1", "n": 1, "repair": "r1", "base": base, "ref": name,
-            "units": ["lib lint"], "carried": [one], "early": true, "attempt": attempt})
+            "units": ["lib lint"], "carried": [one], "early": true, "attempt": attempt, "folded": ""})
     );
     assert_eq!(
         lines[3]["line"],
@@ -837,6 +837,10 @@ fn at_lane_dispatch_runner_the_early_fix_up_is_held_and_its_builder_started_at_t
         .as_str()
         .unwrap()
         .starts_with("lane: batch lane-1's fix-up (repair r1), its gate ended (lib lint): "));
+    // the early line's brief said again, as the line the session reads where the start fails (f168)
+    assert!(lines[6]["line"].as_str().unwrap().contains(
+        " - ONE fix-up builder is owed (repair r1, kind fixup), its one commit on top of refs/l7r/batch/lane-1 the batch's next attempt - brief it: make builder-brief T=T01 F=461 KIND=fixup"
+    ));
     assert_eq!(lines[7]["move"], "dispatch");
     assert!(l7r_shared::lane_wake::take_unread(&w.common).is_empty());
 }
