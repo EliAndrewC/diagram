@@ -39,7 +39,7 @@ use std::path::{Path, PathBuf};
 use l7r_gate_core::Reply;
 use l7r_gate_reviews::reviews::ledger_passes::SETTLED;
 use l7r_shared::builder_pool::{self, Tree, CHECK, COORDINATOR, LANE};
-use l7r_shared::layout::{own_git_dir, Layout, PARKED_PENDING, TREE_RECORDS};
+use l7r_shared::layout::{Layout, PARKED_PENDING, TREE_RECORDS};
 use l7r_shared::{lane_hold, lane_log, lane_wake};
 use serde_json::{json, Map, Value};
 
@@ -63,17 +63,17 @@ const BRANCHES: &[&str] = &["refs/heads/staging", "refs/heads/develop"];
 /// How an entry of the clone's git directory is carried (migration.md, "The inventory").
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Rule {
-    /// Copied into the checkout's common directory, a namesake there renamed `<name>.pre-463`.
+    /// Copied to its home ([`Cut::home`]), a namesake there renamed `<name>.pre-463`.
     MoveIn,
-    /// Append-only, merged: the clone's rows appended to the checkout's file of the same name, a file it lacks copied.
+    /// Append-only, merged: the clone's rows appended to its home's file of the same name, a file it lacks copied.
     Merge,
-    /// A tree's own record: into the coordinator's own git directory (463 T91), a namesake there renamed `<name>.pre-463`.
-    Tree,
 }
 
 /// THE ENTRIES MOVED, in order - the lane's log first (place 1) - by the inventory's buckets: append-only both copies written, and
 /// the clone's live and `/diagram`'s dead, merged; append-only the clone's only, state with a namesake, and state the clone's only,
-/// moved in; the per-tree records into the coordinator's git directory ([`TREE_RECORDS`], appended in [`entries`]). Beside the
+/// moved in; the per-tree records ([`TREE_RECORDS`], appended in [`entries`]) too. WHERE each goes is never this list's word but
+/// [`Layout::home_of`]'s for the layout it moves into ([`Cut::home`], 463 T97): a tree's own record the coordinator's own git
+/// directory (463 T91), every other entry the checkout's common one. Beside the
 /// inventory's: `layout-pause` (463 T117's marker, made after the inventory was taken), moved in so handouts from the new registry
 /// stay paused and `make layout-unpause` in the coordinator's tree ends the pause and says its minutes (step 8's V2 job (2)).
 const ENTRIES: &[(&str, Rule)] = &[
@@ -169,35 +169,39 @@ const ENTRIES: &[(&str, Rule)] = &[
     ("l7r-static-failed", Rule::MoveIn),
 ];
 
-/// Every entry the move carries, in order: [`ENTRIES`], then each of [`TREE_RECORDS`] by [`Rule::Tree`].
+/// Every entry the move carries, in order: [`ENTRIES`], then each of [`TREE_RECORDS`], moved in to [`Layout::home_of`]'s answer.
 pub(crate) fn entries() -> Vec<(&'static str, Rule)> {
     let mut all = ENTRIES.to_vec();
-    all.extend(TREE_RECORDS.iter().map(|n| (*n, Rule::Tree)));
+    all.extend(TREE_RECORDS.iter().map(|n| (*n, Rule::MoveIn)));
     all
 }
 
-/// The cutover's world: the clone (its tree and common directory), the main checkout's common directory, and the coordinator's tree.
+/// The cutover's world: the clone (its tree and common directory), the main checkout's common directory, and the layout the state
+/// moves into - that directory with the coordinator's tree, before the registry names it ([`Layout::moving_in`], 463 T97).
 struct Cut {
     clone: PathBuf,
     dest: PathBuf,
-    coordinator: PathBuf,
+    layout: Layout,
 }
 
 impl Cut {
     fn of(w: &World) -> Self {
+        let dest = common_of(w);
         Self {
             clone: w.common.parent().unwrap_or(&w.common).to_path_buf(),
-            dest: common_of(w),
-            coordinator: w.tree(COORDINATOR),
+            layout: Layout::moving_in(&dest, &w.tree(COORDINATOR)),
+            dest,
         }
     }
 
-    /// Where an entry of `rule` goes.
-    fn home(&self, rule: Rule) -> PathBuf {
-        match rule {
-            Rule::MoveIn | Rule::Merge => self.dest.clone(),
-            Rule::Tree => own_git_dir(&self.coordinator),
-        }
+    /// The coordinator's tree.
+    fn coordinator(&self) -> PathBuf {
+        self.layout.coordinator()
+    }
+
+    /// Where the entry `name` goes: [`Layout::home_of`]'s answer for the layout it moves into (463 T97), never a rule beside it.
+    fn home(&self, name: &str) -> PathBuf {
+        self.layout.home_of(name)
     }
 }
 
@@ -365,7 +369,7 @@ fn tree_grounds(w: &World, cut: &Cut) -> Vec<Ground> {
         .filter(|r| !w.made(r, &trees))
         .collect();
     let coordinator_dirty = missing.is_empty()
-        && !matches!(git_in(&cut.coordinator, &["status", "--porcelain"]), Some(s) if s.trim().is_empty());
+        && !matches!(git_in(&cut.coordinator(), &["status", "--porcelain"]), Some(s) if s.trim().is_empty());
     out.push(if !missing.is_empty() {
         Ground::not(
             format!(
@@ -378,7 +382,7 @@ fn tree_grounds(w: &World, cut: &Cut) -> Vec<Ground> {
         Ground::not(
             format!(
                 "the coordinator's tree {} is not clean",
-                cut.coordinator.display()
+                cut.coordinator().display()
             ),
             "it is checked out at the clone's HEAD: move its paths aside first".to_owned(),
         )
@@ -453,13 +457,13 @@ pub(crate) fn actions(w: &World) -> Vec<String> {
         if std::fs::symlink_metadata(&src).is_err() {
             continue;
         }
-        let to = cut.home(rule).join(name);
+        let to = cut.home(name).join(name);
         let how = match rule {
             Rule::Merge => "merge the clone's rows onto",
-            Rule::MoveIn | Rule::Tree if std::fs::symlink_metadata(&to).is_ok() => {
+            Rule::MoveIn if std::fs::symlink_metadata(&to).is_ok() => {
                 "move in (its namesake renamed `.pre-463`)"
             }
-            Rule::MoveIn | Rule::Tree => "move in",
+            Rule::MoveIn => "move in",
         };
         out.push(format!("{how} {} - checked by rows and SHA-256, the clone's renamed `{name}{MOVED}`, read-only", to.display()));
     }
@@ -471,7 +475,7 @@ pub(crate) fn actions(w: &World) -> Vec<String> {
     }
     out.push(format!(
         "check out {} detached at the clone's HEAD ({head})",
-        cut.coordinator.display()
+        cut.coordinator().display()
     ));
     out.push(match pages_clone(w) {
         Some(p) => format!("fetch the pages clone {}'s HEAD into {PAGES_REF}, without `+`; the page sessions' role is {}'s", p.display(), w.tree("pages").display()),
@@ -799,14 +803,14 @@ fn steps(w: &World, cut: &Cut, env: &Env, done: &mut Vec<String>) -> Result<(), 
     for (name, rule) in entries() {
         let src = w.common.join(name);
         if std::fs::symlink_metadata(&src).is_ok() {
-            done.push(carry(&src, &cut.home(rule).join(name), rule)?);
+            done.push(carry(&src, &cut.home(name).join(name), rule)?);
         }
     }
     if let Some(line) = settle_in(&w.common.join(SETTLED), &cut.dest.join(SETTLED))? {
         done.push(line);
     }
-    let coordinator = cut.coordinator.to_string_lossy().into_owned();
-    git_ok(&cut.coordinator, &["checkout", "-q", "--detach", &head])?;
+    let coordinator = cut.coordinator().to_string_lossy().into_owned();
+    git_ok(&cut.coordinator(), &["checkout", "-q", "--detach", &head])?;
     done.push(format!(
         "checked out {coordinator} detached at the clone's HEAD ({})",
         short(&head)
@@ -833,7 +837,7 @@ fn steps(w: &World, cut: &Cut, env: &Env, done: &mut Vec<String>) -> Result<(), 
         cut.dest.join(builder_pool::FILE).display()
     ));
     let marker = w.common.join(PARKED_PENDING);
-    let text = json!({"since": env.now, "coordinator": cut.coordinator}).to_string() + "\n";
+    let text = json!({"since": env.now, "coordinator": cut.coordinator()}).to_string() + "\n";
     std::fs::write(&marker, text).map_err(io(&marker.display()))?;
     done.push(format!(
         "marked the clone parked-pending: {}",

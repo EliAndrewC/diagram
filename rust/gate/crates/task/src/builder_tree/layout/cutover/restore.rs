@@ -35,7 +35,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_core::Reply;
 use l7r_shared::builder_pool::{self, COORDINATOR};
-use l7r_shared::layout::{own_git_dir, Layout, PARKED_PENDING};
+use l7r_shared::layout::{Layout, PARKED_PENDING};
 use l7r_shared::{lane_hold, lane_log};
 use serde_json::json;
 
@@ -48,12 +48,13 @@ use super::{
 };
 use crate::reply;
 
-/// The restore's world: the clone (its tree and common directory), the checkout's common directory, the coordinator's tree.
+/// The restore's world: the clone (its tree and common directory), the checkout's common directory, and the layout the cutover
+/// moved the state into - that directory with the coordinator's tree ([`Layout::moving_in`], 463 T97).
 struct Back {
     clone: PathBuf,
     common: PathBuf,
     dest: PathBuf,
-    coordinator: PathBuf,
+    layout: Layout,
 }
 
 impl Back {
@@ -79,17 +80,19 @@ impl Back {
         Ok(Self {
             common: clone.join(".git"),
             clone,
+            layout: Layout::moving_in(&dest, &w.tree(COORDINATOR)),
             dest,
-            coordinator: w.tree(COORDINATOR),
         })
     }
 
-    /// Where the move put an entry of `rule`.
-    fn home(&self, rule: Rule) -> PathBuf {
-        match rule {
-            Rule::MoveIn | Rule::Merge => self.dest.clone(),
-            Rule::Tree => own_git_dir(&self.coordinator),
-        }
+    /// The coordinator's tree.
+    fn coordinator(&self) -> PathBuf {
+        self.layout.coordinator()
+    }
+
+    /// Where the move put the entry `name`: [`Layout::home_of`]'s answer, as the cutover's [`super::Cut`] asks it (463 T97).
+    fn home(&self, name: &str) -> PathBuf {
+        self.layout.home_of(name)
     }
 
     /// The common directory whose lane log stands: the checkout's until the restore carries it back, then the clone's.
@@ -441,12 +444,12 @@ fn keep_coordinator(w: &World, b: &Back, done: &mut Vec<String>) -> Result<(), S
             .trim()
             .is_empty()
     };
-    let head = match sha_in(&b.coordinator, "HEAD") {
+    let head = match sha_in(&b.coordinator(), "HEAD") {
         Some(head) if !reached(&head) => head,
         _ => return Ok(()),
     };
     let kept = format!("{KEPT}/{}", short(&head));
-    let tree = b.coordinator.to_string_lossy().into_owned();
+    let tree = b.coordinator().to_string_lossy().into_owned();
     let spec = format!("HEAD:{kept}");
     git_ok(
         &b.clone,
@@ -523,7 +526,7 @@ fn steps(
         done.push(back(
             &old,
             &b.common.join(name),
-            &b.home(rule).join(name),
+            &b.home(name).join(name),
             rule,
         )?);
     }

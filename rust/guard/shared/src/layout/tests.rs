@@ -287,6 +287,16 @@ fn a_tree_s_own_records_move_in_where_the_coordinator_s_tree_reads_them() {
     for shared in ["l7r-lane", "builder-pool.json", "task-starts.jsonl"] {
         assert_eq!(l.home_of(shared), common, "{shared}");
     }
+    // 463 T97: the move-in asks before the registry names the coordinator, and gets the same answers as once it does
+    let moving = Layout::moving_in(&common, &coord);
+    assert_eq!(moving, Layout::from_common(&common));
+    assert_eq!(moving.shape(), Shape::Layout);
+    for name in TREE_RECORDS
+        .iter()
+        .chain(&["l7r-lane", "task-starts.jsonl"])
+    {
+        assert_eq!(moving.home_of(name), l.home_of(name), "{name}");
+    }
 }
 
 /// THE RESEARCH CLAIMS SHEET'S HOME (463 T92, D1): the main checkout's, shared by every session and tree - `<mirror>/.clones/` today,

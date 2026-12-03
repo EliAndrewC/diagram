@@ -719,3 +719,40 @@ fn the_settled_costs_merge_copies_into_an_absent_file_adds_nothing_twice_and_nam
     let err = super::settle_in(&src, &dst).unwrap_err();
     assert!(err.contains("not a JSON object"), "{err}");
 }
+
+/// 463 T97: every entry the move-in carries goes where [`Layout::home_of`] says for the layout it moves into - a tree's own record
+/// into the coordinator's own git directory, the rest into the checkout's common one - never by a rule spelled beside it.
+#[test]
+fn every_moved_in_entry_s_home_is_home_of_s_answer() {
+    let dir = l7r_shared::tempdir::TempDir::new("cutover-home");
+    let root = std::fs::canonicalize(dir.path()).unwrap();
+    let dest = root.join("diagram/.git");
+    let coordinator = root.join("diagram/.worktrees/coordinator");
+    let gd = dest.join("worktrees/coordinator");
+    std::fs::create_dir_all(&gd).unwrap();
+    std::fs::create_dir_all(&coordinator).unwrap();
+    std::fs::write(
+        coordinator.join(".git"),
+        format!("gitdir: {}\n", gd.display()),
+    )
+    .unwrap();
+    let cut = super::Cut {
+        clone: root.join("diagram/.clones/sess"),
+        dest: dest.clone(),
+        layout: Layout::moving_in(&dest, &coordinator),
+    };
+    let (mut own, mut common) = (0, 0);
+    let moving = Layout::moving_in(&dest, &coordinator);
+    for (name, _) in super::entries() {
+        let (home, want) = (cut.home(name), moving.home_of(name));
+        assert_eq!(home, want, "{name}");
+        if home == gd {
+            own += 1;
+        } else {
+            assert_eq!(home, dest, "{name}");
+            common += 1;
+        }
+    }
+    assert_eq!(own, l7r_shared::layout::TREE_RECORDS.len());
+    assert!(common > 80, "{common}");
+}

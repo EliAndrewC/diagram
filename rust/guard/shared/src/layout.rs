@@ -101,6 +101,19 @@ impl Layout {
         }
     }
 
+    /// The new layout of the repository whose git common directory is `common`, its coordinator's tree `coordinator`, the registry
+    /// not read: for the cutover and its restore (463 step 8), which move the state in BEFORE the registry names that tree (it is
+    /// written last, since it switches the resolver, 463 T122), so every moved-in entry's home is [`Self::home_of`]'s answer for the
+    /// layout it moves into, never a rule spelled by hand (463 T97).
+    // GUARD_EDIT_OK: feature 463 T97 - adding an operation, the layout the move-in asks home_of of before the registry names it
+    #[must_use]
+    pub fn moving_in(common: &Path, coordinator: &Path) -> Self {
+        Self {
+            common: common.to_path_buf(),
+            coordinator: Some(coordinator.to_path_buf()),
+        }
+    }
+
     /// Which shape: [`Shape::Layout`] where the registry names the coordinator's tree, else [`Shape::Clone`].
     #[must_use]
     pub fn shape(&self) -> Shape {
