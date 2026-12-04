@@ -1,8 +1,8 @@
 //! THE CORRECTNESS TIER'S REPAIR BUILDER (468 T98; the GM 2026-12-03, of the lane's fix-up builder: "Should that also apply for the
 //! staging -> develop promotion too?"): where the clone's `lane-dispatch` knob is `runner`, a repair the correctness tier files - a
 //! change its red snapshot ejected from `staging` (a bisection's or a placed red's, `snapshot/red.rs`'s `one`; a red of develop's
-//! own whose ONE repair this ejection files), a change whose revert cannot be made, a merge that took main found red (the integrate
-//! entries) - is started by the tier's runner itself, as the lane's runner starts a batch's fix-up ([`super`], 468 T87): the very
+//! own whose ONE repair this ejection files), a change whose revert cannot be made, a merge that took main found red, a taking of main
+//! stopped in conflict (468 T150, `snapshot.rs`'s `conflict`; the integrate entries) - is started by the tier's runner itself, as the lane's runner starts a batch's fix-up ([`super`], 468 T87): the very
 //! command `make builder-next` prints for that entry ([`brief_of`]: `make builder-brief T= F= KIND=fix [CRATE=] REPAIR=r<n>`) run in
 //! the coordinator's tree ([`super::brief`]), and a headless `claude -p` started in the pool tree its block names, on the block and
 //! the task ([`prompt`]), its environment marker the snapshot's id and the repair ([`marker`]). Its `owed` line is written MOVED,

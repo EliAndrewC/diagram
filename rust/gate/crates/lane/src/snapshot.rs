@@ -161,7 +161,12 @@ pub fn step(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
     let _ = crate::lane::git(&tree, &["fetch", "-q", "origin", "main"]);
     let now = l7r_gate_core::record::repo::utc_now();
     match take_main(&tree, &now) {
-        Ok(Took::Held | Took::Merged { .. } | Took::Conflict { .. }) => {}
+        Ok(Took::Held | Took::Merged { .. }) => {}
+        Ok(Took::Conflict {
+            main,
+            files,
+            repair,
+        }) => conflict(t, &main, &files, &repair)?,
         Err(e) => return Err(format!("the correctness tier could not take main: {e}")),
     }
     let tip = |name: &str| {
@@ -215,6 +220,28 @@ pub fn step(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
     }
     *seen = None;
     Ok(true)
+}
+
+/// A TAKING OF MAIN STOPPED IN CONFLICT (468 T150): its repair - the `integrate` entry `why` `main` the taking filed - owed on ONE
+/// line of the tier's through the tier's repair builder ([`crate::dispatch::builder::tier::owe`]), so at `lane-dispatch=runner` its
+/// builder is started headless as a red snapshot's is (468 T98); none where a line of the tier's already names that repair (the
+/// conflict meets every step until the repair lands). 2026-12-04 06:36Z r204 was filed and started by neither runner, the session
+/// briefing it by hand. Its `id` is `take-main-<main>`, no snapshot's: the builder's marker and output file are named by it.
+fn conflict(t: &Tier, main: &str, files: &[String], repair: &str) -> Result<(), String> {
+    let owed = lines(t.common)
+        .iter()
+        .any(|l| l["event"] == "owed" && l["repair"] == repair);
+    if owed {
+        return Ok(());
+    }
+    let id = format!("take-main-{}", branches::short(main));
+    let said = format!(
+        "lane: the correctness tier could not take origin/main {} into staging - the merge stops in {} - filed as integrate repair {repair}; staging and develop stand without it until the repair is handed in",
+        branches::short(main),
+        files.join(", ")
+    );
+    let fields = json!({"id": id, "main": main, "why": "main", "repair": repair, "line": said});
+    crate::dispatch::builder::tier::owe(t.common, t.env, &fields).map(|_| ())
 }
 
 fn tip_of(tree: &Path, name: &str) -> Result<String, String> {

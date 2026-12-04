@@ -229,17 +229,26 @@ fn quiet(l: &Lane, lane: &[Value], d: &str) -> bool {
 /// that merges clean still forms at once, as before (the batch after a landing is not held for the tier). Read from the tips alone, not
 /// the log's `take-main` lines, the easier route: a take-main that could not be made leaves `staging` without main, and the merge's
 /// own repair stands.
-fn main_in_flight(clone: &Path, d: &str) -> bool {
+///
+/// 468 T150: the same while the correctness tier's TAKING of that main stopped in conflict and its repair is open (`staging` without
+/// main, the repair's `main` this tip): `d`'s merge meets the conflict the repair is settling, and the batch filed an integrate repair
+/// behind it (2026-12-04 lane-154's r205 behind r204). The open repairs are read only once `d` is found not to merge clean.
+fn main_in_flight(common: &Path, clone: &Path, d: &str) -> bool {
     let main = git(clone, &["rev-parse", "-q", "--verify", branches::MAIN]).1;
     let main = main.trim();
+    let taking = || {
+        l7r_shared::builder_queue::repairs::open(common)
+            .iter()
+            .any(|r| r.main == main && r.snapshot.is_empty())
+    };
     !main.is_empty()
         && !holds(clone, d, main)
-        && holds(clone, branches::STAGING, main)
         && git(
             clone,
             &["merge-tree", "--write-tree", "--no-messages", d, main],
         )
         .0 != Some(0)
+        && (holds(clone, branches::STAGING, main) || taking())
 }
 
 /// The last snapshot batch's last cut (its tip and when it was made), where that batch froze `d` (464 T29).
@@ -280,7 +289,7 @@ pub(super) fn step(
     if changes.is_empty() {
         return filings::step(l, &d, lane);
     }
-    if quiet(l, lane, &d) || main_in_flight(&clone, &d) {
+    if quiet(l, lane, &d) || main_in_flight(l.common, &clone, &d) {
         return Ok(false);
     }
     let id = batch::next_id(lane);

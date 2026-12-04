@@ -615,6 +615,56 @@ fn a_snapshot_waits_while_staging_holds_a_taken_main_develop_does_not_yet() {
     assert!(repairs::read(&w.common).is_empty());
 }
 
+/// A TAKE-MAIN CONFLICT OPEN (468 T150): the correctness tier's taking of `origin/main` stopped in a conflict and filed its repair
+/// (2026-12-04 r204), so `staging` lacks main; `develop`'s snapshot, which does not merge clean with main either, forms no batch and
+/// files no integrate repair behind it (r205) while that repair is open - once it is answered, the lane's own reading stands again.
+#[test]
+fn a_snapshot_files_no_integrate_repair_while_a_take_main_conflict_is_open() {
+    let w = world("lane-snapshot-take-main-open");
+    w.staged();
+    w.on_develop("T01", "a.txt", "a\n");
+    put(&w.clone, "a.txt", "z\n");
+    git(&w.clone, &["add", "-A"]);
+    git(&w.clone, &["commit", "-qm", "main writes a.txt too"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    let main = git(&w.clone, &["rev-parse", "origin/main"]);
+    let main = main.trim();
+    // the tier's taking filed its conflict: the entry and its take-main line, as take_main's `filed` writes them
+    let e = l7r_shared::lane_log::write::Entry {
+        feature: String::new(),
+        tasks: Vec::new(),
+        kind: "integrate".to_owned(),
+        ejected: Vec::new(),
+        batch: format!("main-{main}"),
+        why: "main".to_owned(),
+        units: vec!["a.txt (both sides)".to_owned()],
+        attempt: "git merge of origin/main into staging, aborted".to_owned(),
+    };
+    let now = "2026-12-04T06:36:15Z";
+    let r = l7r_shared::lane_log::write::file(&w.common, now, &e).unwrap();
+    let took = json!({"main": main, "conflict": ["a.txt"], "repair": r});
+    l7r_shared::lane_log::write::append(&w.common, now, "take-main", &took).unwrap();
+    let l = lane_of(&w);
+    let lines = w.lane().len();
+    assert_eq!(step(&l), Ok(false));
+    assert_eq!(step(&l), Ok(false));
+    assert_eq!(
+        repairs::read(&w.common).len(),
+        1,
+        "{:?}",
+        repairs::read(&w.common)
+    );
+    assert_eq!(w.lane().len(), lines, "{:?}", w.lane());
+    // the repair answered (mooted): the lane files its own entry as before
+    let moot = json!({"utc": now, "event": "moot", "repair_of": r});
+    let pool = w.common.join("builder-pool.log");
+    let text = std::fs::read_to_string(&pool).unwrap_or_default();
+    std::fs::write(&pool, format!("{text}{moot}\n")).unwrap();
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(repairs::read(&w.common).len(), 2);
+}
+
 /// A hold's cut whose prefix cannot merge `origin/main` (464 T29: its entry keyed by the cut's tip, the quiet rule asking develop's, so
 /// a batch formed and ended on every poll) is quiet while develop and main stand, until the hold's own recheck is due: then the batch
 /// forms again at develop's tip, and with the hold cleared the whole snapshot - which merges clean - lands.

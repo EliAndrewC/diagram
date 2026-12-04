@@ -311,6 +311,42 @@ fn main_is_taken_into_staging_before_the_snapshot() {
     assert!(all.iter().any(|l| l["event"] == "take-main"));
 }
 
+/// A TAKING OF MAIN STOPPED IN CONFLICT (468 T150; 2026-12-04 06:36Z r204, which neither runner started): its repair is owed on ONE
+/// line of the tier's - through the tier's repair builder (468 T98), so at `lane-dispatch=runner` its builder starts headless - and
+/// not again while the conflict stands.
+#[test]
+fn a_take_main_conflict_owes_its_repair_once_through_the_tier_s_builder() {
+    let w = World::new("check-take-main-conflict");
+    let m = Make {
+        codes: Vec::new(),
+        calls: RefCell::new(Vec::new()),
+    };
+    // both sides write a.txt over its first line
+    w.hand_in("a.txt");
+    commit(&w.root, "a.txt", "main\n");
+    git(&w.root, &["update-ref", MAIN, "HEAD"]);
+    let mut seen = None;
+    one_step(&w, &m, 0.0, 100.0, &mut seen);
+    let repairs = crate::repairs::read(&w.common);
+    assert_eq!(repairs.len(), 1, "{repairs:?}");
+    let r = repairs[0]["repair"].as_str().unwrap().to_owned();
+    let owed = |w: &World| -> Vec<Value> {
+        of(w, "owed")
+            .into_iter()
+            .filter(|l| l["repair"] == r.as_str())
+            .collect()
+    };
+    let first = owed(&w);
+    assert_eq!(first.len(), 1, "{:?}", lines(&w.common));
+    assert_eq!(first[0]["tier"], TIER);
+    assert_eq!(first[0]["why"], "main");
+    let said = first[0]["line"].as_str().unwrap();
+    let named = said.contains("could not take origin/main") && said.contains("a.txt");
+    assert!(named, "{said}");
+    one_step(&w, &m, 0.0, 200.0, &mut seen);
+    assert_eq!(owed(&w).len(), 1);
+}
+
 #[test]
 fn a_missing_branch_or_a_tree_that_cannot_be_brought_is_an_error() {
     let w = World::new("check-errors");
