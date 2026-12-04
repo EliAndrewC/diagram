@@ -20,6 +20,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T148 [bugfix] the lane's own tick of a feature's last box is refused for a missing report.md ('tick: refused - this tick would close the feature, and: <feature> has no report.md') and the lane cuts the batch there and holds the change: 2026-12-04 lane-155 cut at 471 T26, the session wrote make feature-report F=471 WRITE=1 by hand (the 3rd such hand step in two days: 474 T51, 464 T178 too). The lane (and builder-done ALREADY_BUILT, 468 T143) writes the feature report itself before a closing tick
       research: rendering
+- [ ] T150 [bugfix] a take-main conflict in the correctness tier is filed as a repair nothing starts: 2026-12-04 06:36Z the tier's take-main of origin/main 20331648f3 conflicted in rust/gate/crates/task/src/pool_hold/tests.rs (468 T140 and T146 both added tests) and filed repair r204, which neither runner started; pool-idle offered it to the session, which briefed it by hand (a hand step; the fix took the builder 2 min). The tier's runner starts a take-main repair headless as it does its check repairs (468 T97/T98), and the lane files no integrate repair (r205) behind it while it is open
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
