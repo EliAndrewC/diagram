@@ -133,32 +133,54 @@ impl Reads {
 /// nothing, as `--is-ancestor` refuses it), then `rev-list ^rev` those commits names the ones `rev` lacks. A `rev` git cannot read
 /// holds none: `--ignore-missing` drops `^rev`, so every commit reads as lacking. Each is returned as it was asked.
 pub(super) fn held_by(clone: &Path, commits: &[&str], rev: &str) -> BTreeSet<String> {
-    let asked: Vec<&str> = commits.iter().copied().filter(|c| !c.is_empty()).collect();
-    if asked.is_empty() {
-        return BTreeSet::new();
-    }
+    held_by_each(clone, &[(rev, commits.to_vec())])
+        .pop()
+        .unwrap_or_default()
+}
+
+/// [`held_by`] for several revs, each with its own commits, in one more git call a rev (470 T97): the commits the clone has named by
+/// ONE `rev-list --no-walk` over every rev's asks, then one `rev-list ^rev` a rev - `make lane`'s repairs asked `staging` and
+/// `origin/main` in four calls, now three. Each rev's held set in `asks`' order.
+pub(super) fn held_by_each(clone: &Path, asks: &[(&str, Vec<&str>)]) -> Vec<BTreeSet<String>> {
     let run = |head: &[&str], tail: &[&str]| {
         let args: Vec<&str> = head.iter().chain(tail).copied().collect();
         git_ok(clone, &args).unwrap_or_default()
     };
-    let known = run(&["rev-list", "--no-walk", "--ignore-missing"], &asked);
-    let known: Vec<&str> = known.lines().collect();
-    if known.is_empty() {
-        return BTreeSet::new();
+    let mut every: Vec<&str> = Vec::new();
+    for c in asks.iter().flat_map(|(_, cs)| cs.iter().copied()) {
+        if !c.is_empty() && !every.contains(&c) {
+            every.push(c);
+        }
     }
-    let lacks = run(
-        &["rev-list", "--ignore-missing", "--not", rev, "--not"],
-        &known,
-    );
-    let lacks: BTreeSet<&str> = lacks.lines().collect();
-    asked
-        .into_iter()
-        .filter(|c| {
-            known
+    let known = if every.is_empty() {
+        String::new()
+    } else {
+        run(&["rev-list", "--no-walk", "--ignore-missing"], &every)
+    };
+    let known: Vec<&str> = known.lines().collect();
+    asks.iter()
+        .map(|(rev, commits)| {
+            let asked: Vec<&str> = commits.iter().copied().filter(|c| !c.is_empty()).collect();
+            // the clone's names for this rev's own asks alone
+            let mine: Vec<&str> = known
                 .iter()
-                .any(|k| k.starts_with(*c) && !lacks.contains(k))
+                .copied()
+                .filter(|k| asked.iter().any(|c| k.starts_with(c)))
+                .collect();
+            if mine.is_empty() {
+                return BTreeSet::new();
+            }
+            let lacks = run(
+                &["rev-list", "--ignore-missing", "--not", rev, "--not"],
+                &mine,
+            );
+            let lacks: BTreeSet<&str> = lacks.lines().collect();
+            asked
+                .into_iter()
+                .filter(|c| mine.iter().any(|k| k.starts_with(*c) && !lacks.contains(k)))
+                .map(str::to_owned)
+                .collect()
         })
-        .map(str::to_owned)
         .collect()
 }
 

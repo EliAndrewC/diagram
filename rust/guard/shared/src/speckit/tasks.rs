@@ -125,36 +125,116 @@ pub fn all_text(d: &Path) -> Result<String, String> {
 /// a rev no tree has checked out (461 T79: the lane and the repair entries asking what `origin/main` ticks).
 #[must_use]
 pub fn all_text_at(dir: &Path, rev: &str, key: &str) -> String {
-    let git = |args: &[&str]| {
-        // its start retried (462 T640: under a shim failing every 300th start, an empty read here dropped a lane test's set)
-        crate::spawn::output(
-            std::process::Command::new("git")
-                .arg("-C")
-                .arg(dir)
-                .args(args),
-        )
-        .ok()
-        .filter(|o| o.status.success())
-        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
-    };
-    let listed = git(&["ls-tree", "-d", "--name-only", rev, "specs/"]).unwrap_or_default();
-    let prefix = format!("specs/{key}-");
-    let named: Vec<&str> = listed
-        .lines()
-        .filter(|l| *l == format!("specs/{key}") || l.starts_with(&prefix))
-        .collect();
-    let [spec] = named[..] else {
-        return String::new();
-    };
-    // 472 T08: the files read in two `git cat-file --batch` calls - the index and both tails, then the parts it names - where a `git
-    // show` a file cost 130 starts a `make builder-done` for 461's 127 parts (0.57-0.80 s of its keep:next, observed 2026-12-01,
-    // method: a git shim on PATH counting calls, and a timed copy of policy::ranked against the clone, load average 32)
-    let first = blobs(dir, rev, spec, &[super::archive::INDEX, OPEN, DONE]);
-    let parts = super::archive::part_paths(&|rel| first.get(rel).cloned().flatten(), DONE);
-    let more = blobs(dir, rev, spec, &parts);
-    let read = |rel: &str| first.get(rel).or_else(|| more.get(rel)).cloned().flatten();
-    let done = super::archive::text(&read, DONE);
-    joined(&read(OPEN).unwrap_or_default(), &done)
+    TextsAt::new(dir, rev).get(key).to_owned()
+}
+
+/// [`all_text_at`] for many features of one `rev`, each read once and kept (470 T97): ONE `ls-tree` of `specs/` whatever the count,
+/// and the features asked together by [`TextsAt::prefetch`] read in two `git cat-file --batch` calls between them (the indexes and
+/// tails of all, then the parts they name), where each feature asked alone cost those three. WHY: `make lane` read origin/main's
+/// tasks for 4 features in 4 `ls-tree` and 6 `cat-file` calls (2026-12-04, `GIT_TRACE`), `landed_on` and `repairs::open` apart.
+pub struct TextsAt {
+    dir: std::path::PathBuf,
+    rev: String,
+    listed: Option<Vec<String>>,
+    texts: std::collections::BTreeMap<String, String>,
+}
+
+impl TextsAt {
+    /// A reader of `rev`'s tasks under `dir`, nothing read yet.
+    #[must_use]
+    pub fn new(dir: &Path, rev: &str) -> Self {
+        Self {
+            dir: dir.to_path_buf(),
+            rev: rev.to_owned(),
+            listed: None,
+            texts: std::collections::BTreeMap::new(),
+        }
+    }
+
+    /// Feature `key`'s text ([`all_text_at`]'s), read now unless already read.
+    pub fn get(&mut self, key: &str) -> &str {
+        self.prefetch([key]);
+        self.texts.get(key).map_or("", String::as_str)
+    }
+
+    /// The one directory under `specs/` that `key` names (`specs/<key>` or the one `specs/<key>-*`), its name without `specs/`.
+    fn spec_of(&mut self, key: &str) -> Option<String> {
+        let listed = self.listed.get_or_insert_with(|| {
+            // its start retried (462 T640: under a shim failing every 300th start, an empty read here dropped a lane test's set)
+            crate::spawn::output(
+                std::process::Command::new("git")
+                    .arg("-C")
+                    .arg(&self.dir)
+                    .args(["ls-tree", "-d", "--name-only", &self.rev, "specs/"]),
+            )
+            .ok()
+            .filter(|o| o.status.success())
+            .map(|o| {
+                String::from_utf8_lossy(&o.stdout)
+                    .lines()
+                    .map(str::to_owned)
+                    .collect()
+            })
+            .unwrap_or_default()
+        });
+        let prefix = format!("specs/{key}-");
+        let named: Vec<&String> = listed
+            .iter()
+            .filter(|l| **l == format!("specs/{key}") || l.starts_with(&prefix))
+            .collect();
+        let [spec] = named[..] else {
+            return None;
+        };
+        spec.strip_prefix("specs/").map(str::to_owned)
+    }
+
+    /// Reads every one of `keys` not yet read, together.
+    pub fn prefetch<'k>(&mut self, keys: impl IntoIterator<Item = &'k str>) {
+        let mut specs: Vec<(String, String)> = Vec::new();
+        for key in keys {
+            if self.texts.contains_key(key) || specs.iter().any(|(k, _)| k == key) {
+                continue;
+            }
+            match self.spec_of(key) {
+                Some(spec) => specs.push((key.to_owned(), spec)),
+                None => {
+                    self.texts.insert(key.to_owned(), String::new());
+                }
+            }
+        }
+        if specs.is_empty() {
+            return;
+        }
+        // 472 T08: the files read in two `git cat-file --batch` calls - the index and both tails, then the parts it names - where a
+        // `git show` a file cost 130 starts a `make builder-done` for 461's 127 parts (0.57-0.80 s of its keep:next, observed
+        // 2026-12-01, method: a git shim on PATH counting calls, and a timed copy of policy::ranked against the clone, load average 32)
+        let firsts: Vec<String> = specs
+            .iter()
+            .flat_map(|(_, s)| [super::archive::INDEX, OPEN, DONE].map(|r| format!("{s}/{r}")))
+            .collect();
+        let first = blobs(&self.dir, &self.rev, "specs", &firsts);
+        let parts: Vec<String> = specs
+            .iter()
+            .flat_map(|(_, s)| {
+                super::archive::part_paths(
+                    &|rel| first.get(&format!("{s}/{rel}")).cloned().flatten(),
+                    DONE,
+                )
+                .into_iter()
+                .map(move |p| format!("{s}/{p}"))
+            })
+            .collect();
+        let more = blobs(&self.dir, &self.rev, "specs", &parts);
+        for (key, s) in specs {
+            let read = |rel: &str| {
+                let at = format!("{s}/{rel}");
+                first.get(&at).or_else(|| more.get(&at)).cloned().flatten()
+            };
+            let done = super::archive::text(&read, DONE);
+            self.texts
+                .insert(key, joined(&read(OPEN).unwrap_or_default(), &done));
+        }
+    }
 }
 
 /// The files `rels` of `spec` (a directory path in the repository) as `rev` holds them, read by ONE `git cat-file --batch` under

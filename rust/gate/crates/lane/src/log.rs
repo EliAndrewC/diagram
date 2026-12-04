@@ -43,22 +43,37 @@ pub fn read(common: &Path) -> Vec<Value> {
 #[must_use]
 pub fn landed_on(dir: &Path, rev: &str, hand_ins: &[HandIn], log: &[Value]) -> BTreeSet<String> {
     let commits: Vec<String> = hand_ins.iter().map(|h| h.commit.clone()).collect();
-    let mut out = l7r_gate_task::builder_done::held_by(dir, rev, &commits);
-    let mut texts: BTreeMap<String, String> = BTreeMap::new();
+    let held = l7r_gate_task::builder_done::held_by(dir, rev, &commits);
+    let mut texts = l7r_shared::speckit::tasks::TextsAt::new(dir, rev);
+    landed_given(&held, &mut texts, hand_ins, log)
+}
+
+/// [`landed_on`] over `held` (those of a superset of `hand_ins`' commits `rev` holds, `builder_done::held_by`'s) and `texts` (`rev`'s
+/// tasks, read once a feature and shared with the caller's other readers) - `make lane`'s, which asks git once for every commit it
+/// reads (470 T97). The features of every hand-in not held are read together, one `ls-tree` and two `cat-file`s for all.
+pub fn landed_given(
+    held: &BTreeSet<String>,
+    texts: &mut l7r_shared::speckit::tasks::TextsAt,
+    hand_ins: &[HandIn],
+    log: &[Value],
+) -> BTreeSet<String> {
+    let mut out: BTreeSet<String> = hand_ins
+        .iter()
+        .filter(|h| held.contains(&h.commit))
+        .map(|h| h.commit.clone())
+        .collect();
     // a hand-in already held is not asked its ticks: a feature's tasks read only for one that may need them (470 T95)
     let asked: Vec<&HandIn> = hand_ins
         .iter()
         .filter(|h| !h.tasks.is_empty() && !out.contains(&h.commit))
         .collect();
-    for h in asked {
+    let owned: Vec<Vec<(String, String)>> = asked.iter().map(|h| h.owned()).collect();
+    texts.prefetch(owned.iter().flatten().map(|(f, _)| f.as_str()));
+    for (h, owned) in asked.into_iter().zip(owned) {
         // each task in its own feature's tasks.md (464 T129: a repair spanning features names another's `<feature>:<task>`)
-        let mut all = true;
-        for (f, t) in h.owned() {
-            let text = texts
-                .entry(f.clone())
-                .or_insert_with(|| l7r_shared::speckit::tasks::all_text_at(dir, rev, &f));
-            all &= l7r_shared::speckit::tasks::archived(text, &t);
-        }
+        let all = owned
+            .iter()
+            .all(|(f, t)| l7r_shared::speckit::tasks::archived(texts.get(f), t));
         if all {
             out.insert(h.commit.clone());
         }
@@ -80,34 +95,64 @@ pub fn repaired_on(
     log: &[Value],
     pool: &[Value],
 ) -> BTreeMap<String, String> {
-    // one index of the log, not a scan of it a hand-in (470 T95: 0.56 s of `make lane` at 1,044 hand-ins)
-    let index = Mentions::new(log);
-    let ejected: Vec<(&HandIn, &str)> = hand_ins
-        .iter()
-        .filter(|h| index.ejected(&h.commit, log))
-        .filter_map(|h| {
-            let eject = index.lines(&h.commit, log).rev().find(|l| {
-                l["event"] == "eject" && l["change"].as_str().is_some_and(|c| names(&h.commit, c))
-            })?;
-            Some((h, eject["repair"].as_str().filter(|r| !r.is_empty())?))
-        })
-        .collect();
-    let answers: Vec<(&str, String)> = pool
-        .iter()
-        .filter(|x| x["event"] == "done")
-        .filter_map(|x| Some((x["repair_of"].as_str()?, x["commit"].as_str()?.to_owned())))
-        .filter(|(r, _)| ejected.iter().any(|(_, e)| e == r))
-        .collect();
-    if answers.is_empty() {
+    let r = Repaired::of(hand_ins, log, pool);
+    if r.answers.is_empty() {
         return BTreeMap::new();
     }
-    let commits: Vec<String> = answers.iter().map(|(_, c)| c.clone()).collect();
-    let held = l7r_gate_task::builder_done::held_by(dir, rev, &commits);
-    ejected
-        .into_iter()
-        .filter(|(_, r)| answers.iter().any(|(a, c)| a == r && held.contains(c)))
-        .map(|(h, r)| (h.commit.clone(), r.to_owned()))
-        .collect()
+    let held = l7r_gate_task::builder_done::held_by(dir, rev, &r.commits());
+    r.on(&held)
+}
+
+/// [`repaired_on`] read in two steps (470 T97): the ejected hand-ins and their repairs' answering commits first, from the logs
+/// alone; then, given the commits a rev holds ([`Repaired::on`]), those answered there - so `make lane` asks git once for these and
+/// its hand-ins together.
+pub struct Repaired<'a> {
+    ejected: Vec<(&'a HandIn, &'a str)>,
+    answers: Vec<(&'a str, String)>,
+}
+
+impl<'a> Repaired<'a> {
+    /// The ejected of `hand_ins` by `log` (the lane's) and the `done` lines of `pool` answering their repairs.
+    #[must_use]
+    pub fn of(hand_ins: &'a [HandIn], log: &'a [Value], pool: &'a [Value]) -> Self {
+        // one index of the log, not a scan of it a hand-in (470 T95: 0.56 s of `make lane` at 1,044 hand-ins)
+        let index = Mentions::new(log);
+        let ejected: Vec<(&HandIn, &str)> = hand_ins
+            .iter()
+            .filter(|h| index.ejected(&h.commit, log))
+            .filter_map(|h| {
+                let eject = index.lines(&h.commit, log).rev().find(|l| {
+                    l["event"] == "eject"
+                        && l["change"].as_str().is_some_and(|c| names(&h.commit, c))
+                })?;
+                Some((h, eject["repair"].as_str().filter(|r| !r.is_empty())?))
+            })
+            .collect();
+        let answers: Vec<(&str, String)> = pool
+            .iter()
+            .filter(|x| x["event"] == "done")
+            .filter_map(|x| Some((x["repair_of"].as_str()?, x["commit"].as_str()?.to_owned())))
+            .filter(|(r, _)| ejected.iter().any(|(_, e)| e == r))
+            .collect();
+        Self { ejected, answers }
+    }
+
+    /// The answering commits, the ones to ask a rev for.
+    #[must_use]
+    pub fn commits(&self) -> Vec<String> {
+        self.answers.iter().map(|(_, c)| c.clone()).collect()
+    }
+
+    /// Each ejected hand-in whose repair an answer of `held` (the commits the rev holds) answered, with that repair's id.
+    #[must_use]
+    pub fn on(self, held: &BTreeSet<String>) -> BTreeMap<String, String> {
+        let answers = self.answers;
+        self.ejected
+            .into_iter()
+            .filter(|(_, r)| answers.iter().any(|(a, c)| a == r && held.contains(c)))
+            .map(|(h, r)| (h.commit.clone(), r.to_owned()))
+            .collect()
+    }
 }
 
 /// THE `flaky` LINES READ (461 T127; their writer `runner::run::flaky`): before it nothing read them, so a suite filed flaky stayed

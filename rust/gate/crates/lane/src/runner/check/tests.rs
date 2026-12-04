@@ -8,10 +8,20 @@ use std::path::{Path, PathBuf};
 use l7r_gate_core::ci::fixtures::{commit, git};
 use serde_json::json;
 
-use super::{argv, holder, lock_path, ready, start, status, stop, stop_path, work, work_cli, Run};
+use super::{
+    argv, holder, lock_path, ready, snapshot_ref, start, stop, stop_path, work, work_cli, Run,
+};
 use crate::snapshot::{lines, TIER};
 
 const WAIT_S: f64 = 3.0;
+
+/// `make lane`'s lines of the tier, each branch's tip read as `make lane`'s one `for-each-ref` reads it: its commit, or none.
+fn status(common: &Path) -> String {
+    super::status(common, &|r| {
+        crate::lane::git(common, &["rev-parse", "-q", "--verify", &snapshot_ref(r)])
+            .map(|s| s.trim().to_owned())
+    })
+}
 
 struct World {
     _dir: l7r_shared::tempdir::TempDir,

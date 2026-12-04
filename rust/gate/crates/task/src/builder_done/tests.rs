@@ -569,8 +569,25 @@ fn held_by_asks_the_carried_rule_of_any_rev() {
     git(root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     let missing = "0123456789abcdef0123456789abcdef01234567".to_owned();
     let short = picked.get(..10).unwrap().to_owned();
-    let held = super::held_by(root, "origin/main", &[short.clone(), side, missing.clone()]);
-    assert_eq!(held.into_iter().collect::<Vec<_>>(), vec![short]);
+    let held = super::held_by(
+        root,
+        "origin/main",
+        &[short.clone(), side.clone(), missing.clone()],
+    );
+    assert_eq!(held.into_iter().collect::<Vec<_>>(), vec![short.clone()]);
+    // 470 T97: the subjects come from the same reads, under each full sha; a commit asked by its sha and its prefix held under both
+    let (held, subjects) = super::held_and_subjects(
+        root,
+        "origin/main",
+        &[short.clone(), picked.clone(), side.clone()],
+    );
+    assert_eq!(held, [short, picked.clone()].into_iter().collect());
+    assert_eq!(
+        subjects.get(&side).map(String::as_str),
+        Some("only on the side")
+    );
+    assert_eq!(subjects.len(), 2, "{subjects:?}");
+    assert!(subjects.contains_key(&picked));
     assert!(super::held_by(root, "origin/main", &[missing]).is_empty());
     assert!(super::held_by(root, "origin/main", &[]).is_empty());
 }

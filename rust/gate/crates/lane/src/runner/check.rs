@@ -487,8 +487,11 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: supe
 
 /// `make lane`'s lines of the correctness tier: its runner, `develop` against `staging`, and its last snapshot's state. Empty where
 /// the tier has never written a line and its branches do not stand.
+///
+/// Each branch's tip is read by `tip` (`develop`, `staging`: its commit, where it stands): `make lane` reads every ref it shows in
+/// one `for-each-ref` (470 T97), where this asked `rev-parse` once a branch.
 #[must_use]
-pub fn status(common: &Path) -> String {
+pub fn status<T: AsRef<str>>(common: &Path, tip: &dyn Fn(&str) -> Option<T>) -> String {
     let own = snapshot::lines(common);
     if own.is_empty() && !ready(common) {
         return String::new();
@@ -498,9 +501,9 @@ pub fn status(common: &Path) -> String {
         |pid| format!("its runner pid {pid}"),
     );
     let tip = |r: &str| {
-        crate::lane::git(common, &["rev-parse", "-q", "--verify", &snapshot_ref(r)]).map_or_else(
+        tip(r).map_or_else(
             || "none".to_owned(),
-            |s| s.trim().get(..10).unwrap_or("").to_owned(),
+            |s| s.as_ref().get(..10).unwrap_or("").to_owned(),
         )
     };
     let mut out = format!(

@@ -80,13 +80,16 @@ impl<'a> Ancestry<'a> {
                 v.push(c.clone());
             }
         }
+        // every branch's asks in one existence read and one ancestry read a branch (470 T97)
+        let each: Vec<(&str, Vec<&str>)> = by
+            .iter()
+            .map(|(b, cs)| (*b, cs.iter().map(String::as_str).collect()))
+            .collect();
+        let held = super::super::facts::held_by_each(common, &each);
         let asked = by
             .into_iter()
-            .map(|(b, cs)| {
-                let refs: Vec<&str> = cs.iter().map(String::as_str).collect();
-                let held = super::super::facts::held_by(common, &refs, b);
-                (b, (cs, held))
-            })
+            .zip(held)
+            .map(|((b, cs), held)| (b, (cs, held)))
             .collect();
         Self { common, asked }
     }

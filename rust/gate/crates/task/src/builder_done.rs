@@ -53,7 +53,7 @@
 //! `origin/main` from then on.
 
 use std::cell::RefCell;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
@@ -205,6 +205,22 @@ fn keys_since(clone: &Path, rev: &str, oldest: u64) -> BTreeSet<String> {
 /// longer holds is in none.
 #[must_use]
 pub fn held_by(clone: &Path, rev: &str, commits: &[String]) -> BTreeSet<String> {
+    held_and_subjects(clone, rev, commits).0
+}
+
+/// [`held_by`], and beside it each of `commits`' subject under its full sha (`%H`, as `git log --no-walk` names it), from the same
+/// two git calls (470 T97: `make lane` asked `held_by` twice and the subjects a third time, three `git log`s and two walks of
+/// origin/main, about 0.8 s of its 1.4 s in git at load 32, 2026-12-04, `GIT_TRACE2_PERF`). A commit two asked names (a sha and its
+/// prefix) is held under each.
+#[must_use]
+pub fn held_and_subjects(
+    clone: &Path,
+    rev: &str,
+    commits: &[String],
+) -> (BTreeSet<String>, BTreeMap<String, String>) {
+    if commits.is_empty() {
+        return (BTreeSet::new(), BTreeMap::new());
+    }
     let mut args = vec![
         "log",
         "--no-walk",
@@ -221,19 +237,24 @@ pub fn held_by(clone: &Path, rev: &str, commits: &[String]) -> BTreeSet<String> 
         })
         .collect();
     let Some(oldest) = keyed.iter().map(|k| k.1).min() else {
-        return BTreeSet::new();
+        return (BTreeSet::new(), BTreeMap::new());
     };
     let held = keys_since(clone, rev, oldest);
-    keyed
+    let subjects = keyed
+        .iter()
+        .map(|(sha, _, subject)| ((*sha).to_owned(), (*subject).to_owned()))
+        .collect();
+    let held = keyed
         .iter()
         .filter(|(_, at, subject)| held.contains(&format!("{at}\t{subject}")))
-        .filter_map(|(sha, ..)| {
+        .flat_map(|(sha, ..)| {
             commits
                 .iter()
-                .find(|c| sha.starts_with(c.as_str()))
+                .filter(|c| sha.starts_with(c.as_str()))
                 .cloned()
         })
-        .collect()
+        .collect();
+    (held, subjects)
 }
 
 /// Does `tree`'s HEAD hold `commit` by that rule ([`held_by`])? What a landing asks of the commit a hand-in's pending arbiter fix

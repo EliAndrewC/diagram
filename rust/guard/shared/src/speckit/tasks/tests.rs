@@ -218,6 +218,42 @@ fn all_text_at_reads_the_revs_parts_in_order_then_its_tails() {
     assert_eq!(all_text_at(&root, "no-such-rev", "9"), "");
     assert_eq!(all_text_at(&root, "HEAD", "11"), "");
     assert_eq!(all_text_at(&root, "HEAD", "10"), "");
+    // 470 T97: the features read together answer as each read alone does, a second feature with parts of its own beside the first
+    put(&root, "specs/12-more/tasks.md", "- [ ] T9 more\n");
+    put(
+        &root,
+        "specs/12-more/archive/index.json",
+        r#"{"parts": {"tasks-done.md": ["1-T8.md"]}}"#,
+    );
+    put(
+        &root,
+        "specs/12-more/archive/1-T8.md",
+        "# part 1\n\n- [x] T8 eighth\n",
+    );
+    git_at(&root, &["add", "-A"]);
+    git_at(
+        &root,
+        &[
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "user.name=t",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "-q",
+            "-m",
+            "more",
+        ],
+    );
+    let keys = ["9", "12", "10", "11", "9"];
+    let mut texts = super::TextsAt::new(&root, "HEAD");
+    texts.prefetch(keys);
+    for k in keys {
+        assert_eq!(texts.get(k), all_text_at(&root, "HEAD", k), "{k}");
+    }
+    assert_eq!(texts.get("12"), "- [ ] T9 more\n- [x] T8 eighth\n");
+    assert_eq!(super::TextsAt::new(&root, "no-such-rev").get("12"), "");
 }
 
 #[test]

@@ -479,6 +479,17 @@ fn names(tasks: &[String], key: &str, feature: &str, t: &str) -> bool {
 /// module's 1-3), in the order filed.
 #[must_use]
 pub fn open(common: &Path) -> Vec<Repair> {
+    open_with(
+        common,
+        &mut crate::speckit::tasks::TextsAt::new(common, "origin/main"),
+    )
+}
+
+/// [`open`], rule 4 reading `origin/main`'s tasks from `ticks` (a reader of that rev under the same repository): `make lane`'s, whose
+/// own landed reading has already read most of the features this asks (470 T97: one `ls-tree` and the `cat-file`s a feature each
+/// asked twice, 2026-12-04).
+#[must_use]
+pub fn open_with(common: &Path, ticks: &mut crate::speckit::tasks::TextsAt) -> Vec<Repair> {
     let dir = common.join(crate::lane_wake::DIR);
     let entries = lines(&dir.join(FILE));
     if entries.is_empty() {
@@ -501,7 +512,6 @@ pub fn open(common: &Path) -> Vec<Repair> {
     }
     let known = staged::Ancestry::of(common, &asks);
     let mut out = Vec::new();
-    let mut ticks: std::collections::BTreeMap<String, String> = std::collections::BTreeMap::new();
     // each repair's `eject` lines, in the log's order, gathered in one pass, not a scan of the lane's log an entry (470 T95)
     let mut ejects_of: std::collections::BTreeMap<&str, Vec<&Value>> =
         std::collections::BTreeMap::new();
@@ -563,7 +573,7 @@ pub fn open(common: &Path) -> Vec<Repair> {
         }
         // 4. LANDED (461 T79): every task ticked on `origin/main`, asked only of an entry rules 1-3 left open and no arbiter's, one
         // git read a feature; a `<feature>:<task>` (464 T111) asked of its own feature's tasks
-        if e["why"] != "arbiter" && landed(common, &mut ticks, &tasks, &key) {
+        if e["why"] != "arbiter" && landed(ticks, &tasks, &key) {
             continue;
         }
         // 468 T54 (r121, 2026-12-02): a TASKLESS entry - its change a session's hand carry, no done line naming it, the entry naming
@@ -598,19 +608,11 @@ pub fn open(common: &Path) -> Vec<Repair> {
 
 /// Whether every one of `tasks` (a bare id of the feature `key`, or `<feature>:<task>`) is ticked on `origin/main` - [`open`]'s rule
 /// 4, each feature's tasks text read once into `ticks` (out of [`open`] for its length, 468 T65). No task is not landed.
-fn landed(
-    common: &Path,
-    ticks: &mut std::collections::BTreeMap<String, String>,
-    tasks: &[String],
-    key: &str,
-) -> bool {
+fn landed(ticks: &mut crate::speckit::tasks::TextsAt, tasks: &[String], key: &str) -> bool {
     !tasks.is_empty()
         && tasks.iter().all(|t| {
             let (k, id) = t.split_once(':').unwrap_or((key, t.as_str()));
-            let text = ticks
-                .entry(k.to_owned())
-                .or_insert_with(|| crate::speckit::tasks::all_text_at(common, "origin/main", k));
-            crate::speckit::tasks::archived(text, id)
+            crate::speckit::tasks::archived(ticks.get(k), id)
         })
 }
 
