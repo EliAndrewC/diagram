@@ -499,6 +499,7 @@ fn an_ejected_change_is_not_landed_though_the_ref_holds_it() {
 fn the_indexed_reads_answer_as_the_plain_scans_do() {
     use super::{ejected, less_ejected, states, superseded, Mentions};
     const D: &str = "aaaaaaaaaa4444444444444444444444444444444";
+    const F: &str = "ffffffffff6666666666666666666666666666666";
     let log = [
         json!({"event": "batch", "batch": "461-1", "changes": [A, &B[..10]]}),
         json!({"event": "eject", "batch": "461-1", "change": A, "repair": "r1", "why": "red"}),
@@ -508,6 +509,8 @@ fn the_indexed_reads_answer_as_the_plain_scans_do() {
         json!({"event": "eject", "batch": "461-2", "change": &D[..10], "arbiter": "ask:lane-T04"}),
         json!({"event": "landed", "batch": "461-3", "landed": [A], "ejected": []}),
         json!({"event": "stop", "batch": "461-2", "why": "arbiter"}),
+        // an open batch: the indexed read's in-batch step (lane_log.rs's `state_by`, as `states` asks it) is reached
+        json!({"event": "batch", "batch": "461-4", "changes": [&F[..10]]}),
     ];
     let all = vec![
         hand_in("461", &["T01"], A),
@@ -520,6 +523,7 @@ fn the_indexed_reads_answer_as_the_plain_scans_do() {
             "eeeeeeeeee5555555555555555555555555555555",
         ),
         hand_in("461", &["T02"], B),
+        hand_in("461", &["T06"], F),
     ];
     let on_main: BTreeSet<String> = [C.to_owned()].into();
     let b = batches(&log);
@@ -567,6 +571,7 @@ fn the_indexed_reads_answer_as_the_plain_scans_do() {
     };
     let seen: BTreeSet<String> = states(&w).iter().map(ToString::to_string).collect();
     assert!(seen.len() >= 3, "{seen:?}");
+    assert!(seen.contains("in batch 461-4"), "{seen:?}");
 }
 
 /// 461 T136, D21 step 3's rules (i)-(iii): a task's NEWEST hand-in, ejected, with its repair; a later hand-in of the task answers it.

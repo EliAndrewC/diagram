@@ -475,6 +475,19 @@ fn names(tasks: &[String], key: &str, feature: &str, t: &str) -> bool {
     }
 }
 
+/// Each repair's `eject` lines of the lane's log `lane`, in the log's order, gathered in one pass, not a scan of the log an entry
+/// (470 T95).
+fn ejects_by_repair(lane: &[Value]) -> std::collections::BTreeMap<&str, Vec<&Value>> {
+    let mut ejects_of: std::collections::BTreeMap<&str, Vec<&Value>> =
+        std::collections::BTreeMap::new();
+    for l in lane.iter().filter(|l| l["event"] == "eject") {
+        if let Some(r) = l["repair"].as_str() {
+            ejects_of.entry(r).or_default().push(l);
+        }
+    }
+    ejects_of
+}
+
 /// The open repair entries under the git common directory `common`, every one: ejected, unanswered and not superseded (the
 /// module's 1-3), in the order filed.
 #[must_use]
@@ -502,14 +515,7 @@ pub fn open(common: &Path) -> Vec<Repair> {
     let known = staged::Ancestry::of(common, &asks);
     let mut out = Vec::new();
     let mut ticks: std::collections::BTreeMap<String, String> = std::collections::BTreeMap::new();
-    // each repair's `eject` lines, in the log's order, gathered in one pass, not a scan of the lane's log an entry (470 T95)
-    let mut ejects_of: std::collections::BTreeMap<&str, Vec<&Value>> =
-        std::collections::BTreeMap::new();
-    for l in lane.iter().filter(|l| l["event"] == "eject") {
-        if let Some(r) = l["repair"].as_str() {
-            ejects_of.entry(r).or_default().push(l);
-        }
-    }
+    let ejects_of = ejects_by_repair(&lane);
     for e in entries {
         if e["kind"] == FIXUP {
             out.extend(fixup(common, &e, &lane, &dones));
