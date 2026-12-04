@@ -9,7 +9,9 @@ use crate::log;
 
 /// The launcher `exe` run as `L7R_GATE_PRINT_FRESH=1 <exe>` and waited for ([`super::prebuild`]'s doc): it builds its tree's `l7r-gate`
 /// where stale and prints the binary's path - or, with the tools from develop on (464 T62, [`super::TOOLS`]), waits for develop's
-/// tools build and prints that.
+/// tools build and prints that. Its start is made again where it failed for a passing reason (`l7r_shared::spawn`, 468 T138): an
+/// EAGAIN at a full process table read as a failed build marked the tree's HEAD asked, and the runner stayed on its old build until
+/// the HEAD moved again - the flake of `moved::tests::under_the_staged_tiers_the_ask_follows_develop_not_the_lane_tree`.
 pub(super) fn build(exe: &Path) -> std::io::Result<std::process::Output> {
     let mut c = std::process::Command::new(exe);
     c.env("L7R_GATE_PRINT_FRESH", "1")
@@ -20,7 +22,7 @@ pub(super) fn build(exe: &Path) -> std::io::Result<std::process::Output> {
     }
     // the tools' build, not the tree's (464 T62, `super::TOOLS`), set after the strip
     c.env(super::TOOLS, "1");
-    c.stdin(std::process::Stdio::null()).output()
+    l7r_shared::spawn::output(&mut c)
 }
 
 /// A failed build's `words` kept in [`super::BUILD_LOG`] of `common`'s lane directory: the file's path.

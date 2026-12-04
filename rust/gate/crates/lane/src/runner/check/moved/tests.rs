@@ -14,9 +14,11 @@ use crate::snapshot::lines;
 
 /// The lane tree's launcher stand-in: it "builds" - failing where `<common>/build-fails` exists - and prints its binary,
 /// `<common>/tool`, whose id the test writes beside it (`tool.build.json`); run as a runner handed its lock (`L7R_LANE_LOCK_FD`) it
-/// writes the descriptor and its words to `<common>/handed-down` and sleeps, the descriptor kept.
+/// writes the descriptor and its words to `<common>/handed-down` and sleeps, the descriptor kept. It finds the common directory
+/// from its tree's `.git` file with shell builtins alone, forking nothing (468 T138): a `$(git ...)` whose fork failed at a full
+/// process table left it empty, so the stand-in printed `/tool` - no id, the ask `None` - and the tests asking `Some` went red.
 const STAMPED: &str = "#!/bin/sh\n\
-    c=$(git -C \"$(dirname \"$0\")\" rev-parse --path-format=absolute --git-common-dir)\n\
+    read -r _ g < \"${0%/scripts/gates/*}/.git\"; c=${g%/worktrees/*}\n\
     [ -e \"$c/build-fails\" ] && { echo 'error[E0425]: cannot find value `x`' >&2; exit 1; }\n\
     [ -n \"$L7R_GATE_PRINT_FRESH\" ] && { echo \"$c/tool\"; exit 0; }\n\
     [ -n \"$L7R_LANE_LOCK_FD\" ] && { echo \"$L7R_LANE_LOCK_FD $*\" > \"$c/handed-down\"; exec sleep 30; }\n\
@@ -126,9 +128,11 @@ fn a_tier_runner_whose_lane_tree_s_tool_moved_goes_on_as_that_build_same_pid_loc
         .spawn()
         .unwrap();
     let down = w.common.join("handed-down");
+    // the stand-in's `echo >` makes the file before it writes the line: wait for the whole line (468 T138: read empty once in 800 runs)
     let _ = (0..1500).find(|_| {
         std::thread::sleep(Duration::from_millis(20));
-        down.exists() || returned(&w.common).exists()
+        std::fs::read_to_string(&down).is_ok_and(|s| s.ends_with('\n'))
+            || returned(&w.common).exists()
     });
     let why = std::fs::read_to_string(returned(&w.common)).unwrap_or_default();
     assert!(!returned(&w.common).exists(), "{why}");
