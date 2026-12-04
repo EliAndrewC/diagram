@@ -92,16 +92,13 @@ fn commit(tree: &Path, report: &Path, message: &str) -> Result<(), String> {
         .unwrap_or(report)
         .to_string_lossy()
         .into_owned();
-    for args in [vec!["add", "--", &dir], vec!["commit", "-q", "-m", message]] {
-        let out = l7r_gate_core::spawn::output(
-            std::process::Command::new("git")
-                .arg("-C")
-                .arg(tree)
-                .args(&args),
-        )
-        .map_err(|e| e.to_string())?;
-        if !out.status.success() {
-            return Err(String::from_utf8_lossy(&out.stderr).trim().to_owned());
+    for args in [
+        &["add", "--", dir.as_str()][..],
+        &["commit", "-q", "-m", message],
+    ] {
+        let (code, said) = super::unfinished::git(tree, args)?;
+        if code != 0 {
+            return Err(said.trim().to_owned());
         }
     }
     Ok(())
