@@ -30,6 +30,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T142 [bugfix] the OWED, DUE Stop check fired on #140 at ~16:20Z 2026-12-03 though its WHEN says 2026-12-04 (the item's machine due date and its stated date disagree), and fired again while the work was in flight (a measurement agent running): honor the stated date, and pass a due item whose work a running agent of this session holds
       research: rendering
+- [ ] T143 [bugfix] a builder cannot close work it finds already built when that work is a feature's last open box or a lane repair: make builder-done ALREADY_BUILT= runs task-withdraw, which refuses the feature's last box (its closing check runs only on a tick, which needs the feature report) and finds no specs/main* for a repair (F=main) - 3 session hand steps on 2026-12-03 (464 T178 and 474 T51 ticked by hand with a feature report; r199 and r198 mooted by hand with make repair-moot). ALREADY_BUILT closes each itself: the last box by tick (writing the feature report), a repair by repair-moot
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
