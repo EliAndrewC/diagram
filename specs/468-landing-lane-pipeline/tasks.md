@@ -16,6 +16,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
+- [ ] T151 [bugfix] the lane's fix-ups introduce most of what the tier review carries: of 20 carried findings filed since 2026-12-03 02:00Z, 15 were defects a fix-up itself introduced (scratchpad filed-closed-by-round.md and filed-list.txt; the GM's filed-per-closed bar, 1 per 2, missed in every round: 0.87 overall, 0.60 counting only defects and split halves). Read those 15 findings and their fix-up commits first: say for each why the fix-up's own checks did not catch it (a check the fix-up brief does not run that a builder's does, a check that cannot see it, or a judgment only a review makes); then close the gap the most of them share - the fix-up runs the builder's checks over the crates it changed before it commits, or its brief carries the reviewed finding's acceptance test - red-first on one of the 15 replayed; report the count it would have caught
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
