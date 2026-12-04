@@ -83,8 +83,6 @@ Written 2026-12-04 (UTC), once step 8 landed (T140) and a hand-in landed through
 
 ### Steps 7 to 13 - one line each, written in full when the step's precondition stands
 
-- [ ] T032 (waits: T140 lands) Write step 9's tasks when step 9's precondition stands (step 8 done and a hand-in landed through it): units B1, B2, B3, task branches in place of the done refs (D5), in the order B2, B3, B1, each landing alone (B3 HELD: `no_branch_hooks.rs`). Pipeline after: builders on task branches. Rollback: `make tiers SET=hand-in-ref=done-ref REASON="<why>"`, then a revert if wanted. Answered 2026-12-04: T148 to T159 (the plan's B2 as nine units B2a to B2i, B3, B1, and the switch, the session's own run), under Step 9's heading.
-      research: rendering
 - [ ] T033 (waits: T148-T159 land) Write step 10's tasks when step 10's precondition stands (step 9 landed): units D1 to D13 and D14 onward (the `dev/audits/` files step 1 classes current, three to a unit), the documents (US1), only those step 1 classed current. Verify: the narrow census finds no current document; `make static`'s document checks. Pipeline after: unchanged. Rollback: the plan writes no rollback line for step 10 and its rule is for code units; a revert filed onto `staging` is the drafter's reading.
       research: rendering
 - [ ] T034 (waits: T033 lands) Write step 11's tasks when step 11's precondition stands (step 10 landed; nothing has read the clone since step 8, shown by `make layout-check`): units R-G1 to R-G8, R-H1 to R-H15, R-T1 to R-T28, R-S1 to R-S6, R-X1 to R-X10, and R0 last, the old shape's arms removed. Pipeline after: unchanged. Rollback: a revert (step 8's restore then works again).
