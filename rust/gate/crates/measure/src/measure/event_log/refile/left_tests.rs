@@ -173,10 +173,10 @@ fn the_lines_t23_left_are_placed_once() {
 }
 
 /// 471 T25's dispatcher rule where its builder's brief names its feature by a bare number alone (`Audit for feature 474`): that
-/// number counts only for a feature some task-start worked: with none started the dispatch stays where it was filed, with 474's
-/// started it moves there.
+/// number counts for a feature some task-start worked or, since 471 T26, for one that has the line's task - with none started the
+/// dispatch booked to 474's T24 moves there, and one booked to T03, which 474 lacks, stays; with 474's started the same.
 #[test]
-fn a_dispatchers_bare_number_counts_only_for_a_worked_feature() {
+fn a_dispatchers_bare_number_counts_for_a_worked_feature_or_one_with_the_task() {
     let d = crate::checks::scratch("measure-refile-left-bare");
     world(&d);
     let subagents = d.join("projects/p/s/subagents");
@@ -191,7 +191,11 @@ fn a_dispatchers_bare_number_counts_only_for_a_worked_feature() {
     let ev = d.join("events");
     put(
         &ev.join("475-g.jsonl"),
-        &line("sub", "A7", "T24", ",\"tool\":\"Agent\",\"aid\":\"A6\""),
+        &[
+            line("sub", "A7", "T24", ",\"tool\":\"Agent\",\"aid\":\"A6\""),
+            line("lacks", "A7", "T03", ",\"tool\":\"Agent\",\"aid\":\"A6\""),
+        ]
+        .concat(),
     );
     let a: Vec<String> = [
         "--root",
@@ -206,20 +210,22 @@ fn a_dispatchers_bare_number_counts_only_for_a_worked_feature() {
     .map(|s| (*s).to_owned())
     .collect();
     let run = || super::cli_in(&a, Rooted::with(".", &[]).reader());
-    let unworked = run();
-    assert_eq!(unworked.code, 0, "{}", unworked.stderr);
-    let left = unworked
-        .stdout
-        .contains("refile: left in 475-g: 1 lines by task - T24 1\n");
-    assert!(left, "{}", unworked.stdout);
-    put(
-        &d.join(".git/task-starts.jsonl"),
-        "{\"feature\": \"474-f\", \"task\": \"T24\", \"utc\": \"2026-11-10T00:00:00Z\"}\n",
-    );
-    let worked = run();
-    assert_eq!(worked.code, 0, "{}", worked.stderr);
-    let moved = worked
-        .stdout
-        .contains("refile: 475-g -> 474-f: 1 lines (1 by brief, 0 by task id)\n");
-    assert!(moved, "{}", worked.stdout);
+    for started in [false, true] {
+        if started {
+            put(
+                &d.join(".git/task-starts.jsonl"),
+                "{\"feature\": \"474-f\", \"task\": \"T24\", \"utc\": \"2026-11-10T00:00:00Z\"}\n",
+            );
+        }
+        let r = run();
+        assert_eq!(r.code, 0, "{}", r.stderr);
+        let moved = r
+            .stdout
+            .contains("refile: 475-g -> 474-f: 1 lines (1 by brief, 0 by task id)\n");
+        assert!(moved, "{}", r.stdout);
+        let left = r
+            .stdout
+            .contains("refile: left in 475-g: 1 lines by task - T03 1\n");
+        assert!(left, "{}", r.stdout);
+    }
 }

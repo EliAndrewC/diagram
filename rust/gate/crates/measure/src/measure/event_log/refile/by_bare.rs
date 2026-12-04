@@ -25,52 +25,84 @@ use serde_json::{Map, Value};
 
 use super::Facts;
 
-/// The one feature that has `task` - the caller's log's feature lacks it - where line `e`'s brief names that task bare; None otherwise.
+/// The one feature that has `task` - the caller's log's feature lacks it - where line `e`'s brief names that task bare; else the one
+/// its dispatch's prompt (and the scratch files it names) names it with; else, where that prompt names it bare, the one feature that
+/// has it (471 T26). None otherwise.
 pub(super) fn place(facts: &mut Facts, task: &str, e: &Map<String, Value>) -> Option<String> {
     let brief = facts.brief(e);
-    if !brief
-        .split(|c: char| !c.is_ascii_alphanumeric())
-        .any(|w| w == task)
+    if let Some(one) = Some(())
+        .filter(|()| bare(&brief, task))
+        .and_then(|()| only(facts, task))
     {
-        return None;
+        return Some(one);
     }
-    // every feature that has it is another than the log's: the caller asks only of a task its log's feature lacks
-    let one = if let Some(known) = facts.bare.get(task) {
-        known.clone()
-    } else {
-        let specs = facts.specs.clone();
-        let having: Vec<&String> = specs
-            .iter()
-            .filter(|f| facts.has(f, task))
-            .take(2)
-            .collect();
-        let one = match having[..] {
-            [f] => Some(f.clone()),
-            _ => None,
-        };
-        facts.bare.insert(task.to_owned(), one.clone());
-        one
-    };
-    one.or_else(|| by_prompt(facts, task, e))
+    let text = told(facts, e)?;
+    by_prompt(facts, task, &text).or_else(|| {
+        Some(())
+            .filter(|()| bare(&text, task))
+            .and_then(|()| only(facts, task))
+    })
 }
 
-/// The one feature that has `task` among those line `e`'s dispatch's prompt names it with (`463-t144`, `463 T144`, `463:T144`).
-fn by_prompt(facts: &mut Facts, task: &str, e: &Map<String, Value>) -> Option<String> {
-    // an agent's dispatch is found by its meta file, so its agent id and session are never empty here
+/// Does `text` name `task` as a whole word?
+fn bare(text: &str, task: &str) -> bool {
+    text.split(|c: char| !c.is_ascii_alphanumeric())
+        .any(|w| w == task)
+}
+
+/// The one feature that has `task`, none where several or none do; every one is another than the caller's log's, which lacks it.
+fn only(facts: &mut Facts, task: &str) -> Option<String> {
+    if let Some(known) = facts.bare.get(task) {
+        return known.clone();
+    }
+    let specs = facts.specs.clone();
+    let having: Vec<&String> = specs
+        .iter()
+        .filter(|f| facts.has(f, task))
+        .take(2)
+        .collect();
+    let one = match having[..] {
+        [f] => Some(f.clone()),
+        _ => None,
+    };
+    facts.bare.insert(task.to_owned(), one.clone());
+    one
+}
+
+/// The prompt of line `e`'s dispatch, each scratch file it names appended (471 T26: `message-check T129's rewording` was told only
+/// `Judge the two guard messages in <scratchpad>/msg-t129.md`, whose text names `463 T129`); None where no dispatch is on disk.
+fn told(facts: &mut Facts, e: &Map<String, Value>) -> Option<String> {
     let (_, aid) = facts.dispatch(e);
+    if aid.is_empty() {
+        return None;
+    }
     let sid = super::text_m(e, "sid");
     let dir = facts
         .subagents
         .entry(sid.clone())
         .or_insert_with(|| super::by_builder::subagents(&facts.projects, &sid))
         .clone()?;
-    let text = prompt(&dir.join(format!("agent-{aid}.jsonl")));
+    let mut text = prompt(&dir.join(format!("agent-{aid}.jsonl")));
+    let files: Vec<String> = super::re(r"(/[\w./-]*/scratchpad/[\w./-]+\.(?:md|txt))")
+        .captures_iter(&text)
+        .map_while(std::result::Result::ok)
+        .map(|c| c[1].to_owned())
+        .collect();
+    for f in files {
+        text.push('\n');
+        text.push_str(&std::fs::read_to_string(f).unwrap_or_default());
+    }
+    Some(text)
+}
+
+/// The one feature that has `task` among those `text` names it with (`463-t144`, `463 T144`, `463:T144`).
+fn by_prompt(facts: &mut Facts, task: &str, text: &str) -> Option<String> {
     let pattern = super::re(&format!(
         r"(?i)\b(\d{{3}})[- :]{}\b",
         fancy_regex::escape(task)
     ));
     let numbers: BTreeSet<String> = pattern
-        .captures_iter(&text)
+        .captures_iter(text)
         .map_while(std::result::Result::ok)
         .map(|c| c[1].to_owned())
         .collect();

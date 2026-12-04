@@ -46,6 +46,10 @@
 //!   another whose brief names no feature goes by its own agent's brief ([`dispatcher`]); the taking of main's repairs go to 464 T03
 //!   and a fix-up's brief names its repair (`refile/by_repair.rs`); a bare id several features have goes to the one its prompt names
 //!   with its feature (`refile/by_bare.rs`). DRY on the mirror's logs, 2026-12-03: 506 lines left -> 86, 1,087 moved -> 1,712.
+//! - 471 T26: a brief's bare number counts for a feature that has the line's task its log's lacks, not only for one a task-start
+//!   worked ([`briefed`]: the staged tiers start no task); a bare id is placed by its dispatch's prompt whether or not the brief names
+//!   it - with its feature, else bare where one feature has it - the scratch files the prompt names read with it (`refile/by_bare.rs`).
+//!   DRY on the mirror's logs, 2026-12-04: 86 lines left -> 25, each of the 61 to the feature its brief, prompt or scratch file names.
 //!
 //! `--from <events dir>` (451 T76): the logs re-filed are read from that directory and their kept lines written back there, the moved
 //! lines appended to `--dir`'s logs. WHY: the mirror's `.git/l7r-events/_unassigned.jsonl`, written from /diagram before 451 T74 filed a
@@ -395,9 +399,7 @@ fn verdict(
         }
     }
     let brief = facts.brief(&e);
-    let briefed = brief_feature(&brief, &|n| facts.named(n), &|f| {
-        facts.starts.iter().any(|(s, _, _)| s == f)
-    });
+    let briefed = briefed(facts, &brief, feature, &task);
     if let Some(to) = briefed.filter(|g| g != feature && !carried) {
         // 471 T24: the writer filed a later line by this brief already, or by a word it puts first (a `T=`, a correction) - but
         // (471 T25) a later line whose task its log's feature lacks and the brief's has moves there, its task kept
@@ -434,7 +436,10 @@ fn verdict(
         .filter(|(to, _)| to != feature && facts.has(to, &task));
     let Some((to, rule)) = placed else {
         // 471 T25: an agent's own dispatch of another (a builder's Agent call), whose dispatched brief names no feature, by its own
-        if let Some(to) = (!carried).then(|| dispatcher(facts, &e, &task)).flatten() {
+        if let Some(to) = (!carried)
+            .then(|| dispatcher(facts, &e, feature, &task))
+            .flatten()
+        {
             e.remove("fallback");
             return Some((to, Rule::Brief, Value::Object(e).to_string()));
         }
@@ -453,7 +458,12 @@ fn verdict(
 /// The feature the brief of line `e`'s own agent (its `by`) names, where that feature has `task` (471 T25). WHY: a builder's Agent
 /// call is read by the brief of the agent it dispatches (`Read agent files batch 1`), which names no feature, so its lines stayed
 /// where feature.json's fallback filed them: 475's log held `Build 474 T24`'s 10 and `Build 463 T100`'s 6 (DRY, 2026-12-03).
-fn dispatcher(facts: &mut Facts, e: &Map<String, Value>, task: &str) -> Option<String> {
+fn dispatcher(
+    facts: &mut Facts,
+    e: &Map<String, Value>,
+    feature: &str,
+    task: &str,
+) -> Option<String> {
     let by = text_m(e, "by");
     if by.is_empty() {
         return None;
@@ -462,10 +472,26 @@ fn dispatcher(facts: &mut Facts, e: &Map<String, Value>, task: &str) -> Option<S
     own.insert("sid".into(), Value::from(text_m(e, "sid")));
     own.insert("by".into(), Value::from(by));
     let brief = facts.brief(&own);
-    brief_feature(&brief, &|n| facts.named(n), &|f| {
-        facts.starts.iter().any(|(s, _, _)| s == f)
+    briefed(facts, &brief, feature, task).filter(|to| facts.has(to, task))
+}
+
+/// The feature `brief` names (the writer's `brief_feature`): a bare number counts for a feature some task-start worked, or - for a
+/// line whose `task` its log's `feature` lacks - for one that has that task (471 T26). WHY: the staged tiers start no task, so no
+/// feature from 463 on has a start, and `463 plan amendment (#105)`, `spec-cycle: 463 SC for withdrawn FR-003` and
+/// `spec-fidelity: 358 plan review` named nothing: 475's log kept 8 of 463's T79 lines, 474's 14 of 463's T026 and 2 of its T001,
+/// 465's 2 of 358's T00 (DRY on the mirror's logs, 2026-12-03, each left line's agent joined to its meta). The task held by the
+/// feature is the guard the start gave: a stray number names no feature that lacks the line's task.
+fn briefed(facts: &mut Facts, brief: &str, feature: &str, task: &str) -> Option<String> {
+    let stray = !task.is_empty() && !facts.has(feature, task);
+    let named: Vec<String> = brief
+        .split(|c: char| !c.is_ascii_digit())
+        .filter(|w| stray && !w.is_empty())
+        .filter_map(|n| facts.named(n))
+        .collect();
+    let having: Vec<String> = named.into_iter().filter(|f| facts.has(f, task)).collect();
+    brief_feature(brief, &|n| facts.named(n), &|f| {
+        having.iter().any(|h| h == f) || facts.starts.iter().any(|(s, _, _)| s == f)
     })
-    .filter(|to| facts.has(to, task))
 }
 
 /// Counts of one run.
@@ -754,6 +780,8 @@ mod by_tools;
 mod hold_tests;
 #[cfg(test)]
 mod left_tests;
+#[cfg(test)]
+mod prompt_tests;
 #[cfg(test)]
 mod repair_tests;
 mod retask;
