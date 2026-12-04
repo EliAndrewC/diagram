@@ -106,12 +106,29 @@ pub fn handed_over(common: &Path, session: &str, at: u64) -> bool {
     })
 }
 
-/// The latest handover's file, where it exists and no fresh session was handed it yet - then marked taken (`taken`, its path), so a
-/// later `/clear` is handed nothing until a new handover is written (470 T87). A mark that cannot be written hands it again: a
-/// pointer said twice costs less than a restart left without one.
+/// How far the coordinating session's noted context may stand past its latest handover's and the handover still be its last state
+/// (review f212): the turn that wrote it ends at its next Stop a few thousand tokens on - the command's output and the closing
+/// message. A GUESS knob; the live record that asked for it stood 49k past (285k handed over, 334k at its last Stop).
+pub const FRESH_MARGIN: u64 = 20_000;
+
+/// The latest handover's file, where it exists, no fresh session was handed it yet, and it is still the coordinating session's last
+/// state - then marked taken (`taken`, its path), so a later `/clear` is handed nothing until a new handover is written (470 T87).
+/// A mark that cannot be written hands it again: a pointer said twice costs less than a restart left without one.
+///
+/// STILL ITS LAST STATE (review f212): the log line names the session `session.json` notes and that session's noted context stands
+/// within [`FRESH_MARGIN`] of the handover's tokens. A session that handed over and worked on (its Stops pass the handover rule
+/// once it has handed over) left a file that no longer says where it stands, so a `/clear` after that is handed nothing.
 #[must_use]
 pub fn take(common: &Path) -> Option<PathBuf> {
-    let file = PathBuf::from(log(common).last()?["file"].as_str()?);
+    let last = log(common).pop()?;
+    let file = PathBuf::from(last["file"].as_str()?);
+    let now = seen(common)?;
+    let tokens = last["tokens"].as_u64().unwrap_or(0);
+    if last["session"].as_str() != Some(now.session.as_str())
+        || now.tokens.saturating_sub(tokens) > FRESH_MARGIN
+    {
+        return None;
+    }
     let mark = dir(common).join(TAKEN);
     let taken = std::fs::read_to_string(&mark).unwrap_or_default();
     if !file.is_file() || taken.trim() == file.display().to_string() {
@@ -196,15 +213,53 @@ mod tests {
         assert_eq!(take(&common), None, "a line naming no file");
         let file = t.path().join("h.md");
         std::fs::write(&file, "x").unwrap();
-        logged(&common, &json!({"session": "s1", "file": file})).unwrap();
+        logged(
+            &common,
+            &json!({"session": "s1", "tokens": 250_000, "file": file}),
+        )
+        .unwrap();
+        assert_eq!(take(&common), None, "no session noted");
+        noted(&common, "s1", 252_000);
         assert_eq!(take(&common), Some(file.clone()));
         assert_eq!(take(&common), None, "taken");
         logged(
             &common,
-            &json!({"session": "s2", "file": t.path().join("gone.md")}),
+            &json!({"session": "s1", "tokens": 252_000, "file": t.path().join("gone.md")}),
         )
         .unwrap();
         assert_eq!(take(&common), None, "its file gone");
+    }
+
+    /// `session.json` noting the session `session` at `tokens`.
+    fn noted(common: &std::path::Path, session: &str, tokens: u64) {
+        let s = Seen {
+            session: session.to_owned(),
+            transcript: "x".to_owned(),
+            tokens,
+            utc: String::new(),
+        };
+        note(common, &s);
+    }
+
+    /// Review f212: a handover followed by later Stops of the session that wrote it - its context noted well past the handover's -
+    /// is no longer its last state and is handed to no fresh session; nor is one another session wrote.
+    #[test]
+    fn a_handover_the_session_worked_past_is_handed_to_no_fresh_session() {
+        let t = TempDir::new("handover-stale");
+        let common = t.path().join(".git");
+        let file = t.path().join("h.md");
+        std::fs::write(&file, "x").unwrap();
+        logged(
+            &common,
+            &json!({"session": "s1", "tokens": 285_000, "file": file}),
+        )
+        .unwrap();
+        noted(&common, "s1", 334_000);
+        assert_eq!(take(&common), None, "worked on 49k past it");
+        noted(&common, "s2", 285_000);
+        assert_eq!(take(&common), None, "another session noted");
+        noted(&common, "s1", 285_000 + super::FRESH_MARGIN);
+        assert_eq!(take(&common), Some(file), "within the margin");
     }
 
     #[test]

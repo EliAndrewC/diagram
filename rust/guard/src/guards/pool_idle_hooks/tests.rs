@@ -935,6 +935,8 @@ fn the_sessions_own_tree_is_the_work_tree_its_cwd_stands_in() {
 
 // GUARD_EDIT_OK: feature 468 T107 - the standing escape's tests, a module of their own
 mod standing;
+// GUARD_EDIT_OK: lane-161 fix-up r210 - the SessionStart hand-off through the guard, a module of its own (the file-scale bar)
+mod resume;
 
 /// 468 T140: under the pool's pause (`make pool-pause`) the coordinator's Stop over a free tree and a READY entry says nothing; a
 /// subagent's stop reads no pause; the resume holds it again.

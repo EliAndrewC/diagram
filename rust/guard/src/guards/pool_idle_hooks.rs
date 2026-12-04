@@ -395,6 +395,78 @@ fn paused(event: &Event, session: &Session, clone: Option<&Path>) -> Option<pool
     paused
 }
 
+/// 470 T87: a `SessionStart` - the coordinator's fresh session after `/clear` is handed the latest handover file, the hand-off
+/// recorded; any other start says nothing. (Out of `decide`, which outgrew clippy's line bar: lane-161's fix-up r210.)
+fn started(
+    event: &Event,
+    session: &Session,
+    root: Option<&Path>,
+    clone: Option<&Path>,
+) -> Vec<Answer> {
+    let here = root
+        .map(Path::to_path_buf)
+        .or(own_tree(field(&event.input, "cwd")));
+    let said = resume(
+        &event.input,
+        clone.map(common_of).as_deref(),
+        here.as_deref(),
+    );
+    if let Some(line) = &said {
+        fire(
+            "pool-idle",
+            "passed",
+            line.trim_end(),
+            "handover-resumed",
+            &event.input,
+            session,
+        );
+    }
+    said.map(Answer::Notice).into_iter().collect()
+}
+
+/// The handover rule's verdict on one Stop, recorded. (Out of `decide`, which outgrew clippy's line bar: lane-161's fix-up r210.)
+fn handover_stop(
+    event: &Event,
+    session: &Session,
+    root: Option<&Path>,
+    clone: Option<&Path>,
+) -> Handover {
+    let log = |kind: &str, detail: &str, rule: &str| {
+        fire("pool-idle", kind, detail, rule, &event.input, session);
+    };
+    // GUARD_EDIT_OK: feature 470 T59 - the handover rule: past handover-at, held until make coordinator-handover has written
+    let now = crate::shared::checks::now();
+    // GUARD_EDIT_OK: feature 470 T88 - the session's own tree, the work tree its `cwd` stands in (a suite's: its named clone): in the
+    // new layout `clone_dir` answers the coordinator's tree from every tree, so it cannot tell the coordinator from another session
+    let here = root
+        .map(Path::to_path_buf)
+        .or(own_tree(field(&event.input, "cwd")));
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "epoch seconds, whole and after 1970"
+    )]
+    let said = judge_handover(
+        &event.input,
+        clone.map(common_of).as_deref(),
+        here.as_deref(),
+        now as u64,
+    );
+    match &said {
+        Handover::Quiet => {}
+        Handover::Escaped(why) => log("escaped", why, handover::TOKEN),
+        Handover::NoReason => log(
+            "blocked",
+            "HANDOVER_OK with no reason",
+            "HANDOVER_OK-no-reason",
+        ),
+        Handover::Held { tokens, at } => {
+            log("blocked", &format!("{tokens} past {at}"), "handover-owed");
+        }
+    }
+    said
+}
+
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     // GUARD_EDIT_OK: feature 468 T78 - a session the lane's runner started (its environment marker) is no coordinator, as a
     // subagent is not: its Stop held over the pool, the lane or the heartbeat would hold the runner's own dispatch
@@ -407,23 +479,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let clone = root.as_deref().or(session.clone_dir());
     // GUARD_EDIT_OK: feature 470 T87 - a fresh coordinator's SessionStart after /clear is handed the latest handover file, recorded
     if event.name == "SessionStart" {
-        let here = root.clone().or(own_tree(field(&event.input, "cwd")));
-        let said = resume(
-            &event.input,
-            clone.map(common_of).as_deref(),
-            here.as_deref(),
-        );
-        if let Some(line) = &said {
-            fire(
-                "pool-idle",
-                "passed",
-                line.trim_end(),
-                "handover-resumed",
-                &event.input,
-                session,
-            );
-        }
-        return said.map(Answer::Notice).into_iter().collect();
+        return started(event, session, root.as_deref(), clone);
     }
     let paused = paused(event, session, clone);
     // the rules the pause silences read no clone (each is quiet without one)
@@ -487,34 +543,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         ),
         Hold::Held { said, .. } => log("blocked", said, "lane-held-stale"),
     }
-    // GUARD_EDIT_OK: feature 470 T59 - the handover rule: past handover-at, held until make coordinator-handover has written
-    let now = crate::shared::checks::now();
-    // GUARD_EDIT_OK: feature 470 T88 - the session's own tree, the work tree its `cwd` stands in (a suite's: its named clone): in the
-    // new layout `clone_dir` answers the coordinator's tree from every tree, so it cannot tell the coordinator from another session
-    let here = root.clone().or(own_tree(field(&event.input, "cwd")));
-    #[expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "epoch seconds, whole and after 1970"
-    )]
-    let handover_said = judge_handover(
-        &event.input,
-        clone.map(common_of).as_deref(),
-        here.as_deref(),
-        now as u64,
-    );
-    match &handover_said {
-        Handover::Quiet => {}
-        Handover::Escaped(why) => log("escaped", why, handover::TOKEN),
-        Handover::NoReason => log(
-            "blocked",
-            "HANDOVER_OK with no reason",
-            "HANDOVER_OK-no-reason",
-        ),
-        Handover::Held { tokens, at } => {
-            log("blocked", &format!("{tokens} past {at}"), "handover-owed");
-        }
-    }
+    let handover_said = handover_stop(event, session, root.as_deref(), clone);
     // ONE block for every rule: each refused stop is a wake of the coordinator's whole context (540k-966k tokens, D9)
     let mut block: String = [
         refusal(&said),
