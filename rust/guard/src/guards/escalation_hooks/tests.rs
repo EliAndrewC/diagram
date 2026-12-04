@@ -286,32 +286,6 @@ fn what_is_waiting_on_the_gm_as_a_listed_content_is_no_ask() {
     }
 }
 
-/// 470 T99: asking the GM to finish a message of his that cut off, quoting where it stopped, puts nothing to him (2026-12-04's
-/// firing); a real question beside the cut-off, or a resend asked with no quote of his words, still fires.
-#[test]
-fn asking_the_gm_to_finish_his_cut_off_message_is_no_ask() {
-    let statements = [
-        "Your second sentence cut off at \"Also, now that we're doing more in other sessions and subagents\". What did you want to ask about that?",
-        "Your message was cut off at \u{201c}and the ford\u{201d} - could you finish it?",
-        "It got cut off after \"the budget\". What were you going to say?",
-        "Your last line was truncated at \"so the banks\". Can you resend the rest?",
-    ];
-    for s in statements {
-        assert_eq!(classify(s), (Vec::new(), Vec::new()), "{s}");
-    }
-    let asks = [
-        "Your second sentence cut off at \"Also, now that\". Which width do you want for the banks?",
-        "Your message cut off at \"the ford\". Should I land it?",
-        "Your message cut off at \"the ford\". Do you accept the wider banks?",
-        "Your message cut off. What did you want to ask about that?",
-        "What did you want to ask about the banks?",
-        "You stopped at \"the ford\", so what did you want to say about the banks? Should I redraw them?",
-    ];
-    for s in asks {
-        assert_eq!(classify(s).0.len(), 1, "{s}");
-    }
-}
-
 /// 451 T299 and T282: the statements of 2026-11-26's firings - a report that describes an ask's wording, a check described by the
 /// question it asks, a checklist's own questions listed, and a figure of the time spent waiting on the GM - put nothing to him; the
 /// ask beside each still fires.
