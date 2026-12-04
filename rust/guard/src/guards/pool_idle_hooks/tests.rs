@@ -919,6 +919,20 @@ fn the_guard_holds_a_stop_past_handover_at_and_records_each_verdict() {
     assert!(bare.contains("HANDOVER_OK with no reason"), "{bare}");
 }
 
+/// 470 T88: the handover rule's session tree is the work tree its `cwd` stands in - from a subdirectory too - and none for an
+/// empty `cwd` or one with no `.git` above it.
+#[test]
+fn the_sessions_own_tree_is_the_work_tree_its_cwd_stands_in() {
+    let dir = TempDir::new("guard-pool-idle-own-tree");
+    let tree = dir.join("coordinator");
+    put(&tree.join(".git"), "gitdir: /x\n");
+    let sub = tree.join("rust/guard");
+    std::fs::create_dir_all(&sub).unwrap();
+    assert_eq!(super::own_tree(&sub.display().to_string()), Some(tree));
+    assert_eq!(super::own_tree(""), None);
+    assert_eq!(super::own_tree("/proc/self"), None);
+}
+
 // GUARD_EDIT_OK: feature 468 T107 - the standing escape's tests, a module of their own
 mod standing;
 

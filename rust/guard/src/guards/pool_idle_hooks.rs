@@ -240,6 +240,16 @@ fn common_of(clone: &Path) -> PathBuf {
     layout::common_dir(clone).unwrap_or_else(|| clone.join(".git"))
 }
 
+/// The work tree the directory `cwd` stands in (the nearest ancestor holding a `.git`), or None for an empty `cwd` or none above it.
+// GUARD_EDIT_OK: feature 470 T88 - the handover rule's reading of the session's own tree
+fn own_tree(cwd: &str) -> Option<PathBuf> {
+    Path::new(cwd)
+        .ancestors()
+        .filter(|_| !cwd.is_empty())
+        .find(|d| d.join(".git").exists())
+        .map(Path::to_path_buf)
+}
+
 /// Whether a `make lane-wait`, or the `l7r-gate lane wait` it runs, works in `clone` (461 T47's and T12's matchers).
 fn waits(proc: &Path, clone: &Path) -> bool {
     let all = std::fs::read_dir(proc).into_iter().flatten().flatten();
@@ -458,12 +468,20 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     }
     // GUARD_EDIT_OK: feature 470 T59 - the handover rule: past handover-at, held until make coordinator-handover has written
     let now = crate::shared::checks::now();
+    // GUARD_EDIT_OK: feature 470 T88 - the session's own tree, the work tree its `cwd` stands in (a suite's: its named clone): in the
+    // new layout `clone_dir` answers the coordinator's tree from every tree, so it cannot tell the coordinator from another session
+    let here = root.clone().or(own_tree(field(&event.input, "cwd")));
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
         reason = "epoch seconds, whole and after 1970"
     )]
-    let handover_said = judge_handover(&event.input, clone.map(common_of).as_deref(), now as u64);
+    let handover_said = judge_handover(
+        &event.input,
+        clone.map(common_of).as_deref(),
+        here.as_deref(),
+        now as u64,
+    );
     match &handover_said {
         Handover::Quiet => {}
         Handover::Escaped(why) => log("escaped", why, handover::TOKEN),
