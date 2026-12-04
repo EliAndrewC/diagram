@@ -28,3 +28,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T97 [bugfix] make lane still makes 30 git subprocess calls (after 470 T95: 0.74 s, ~0.5-0.7 s of it git; landed_on 0.23 s, repairs::open 0.25 s, repaired_on 0.07 s): the GM, 2026-12-04, '30 git calls seems like a lot! No way to cut that down?' - batch them (one git for-each-ref for every ref read, one git cat-file --batch / --batch-check for object and ancestry reads, git merge-base --independent or rev-list once for many is-ancestor checks) and report the count and time before and after
       research: rendering
+- [ ] T98 [bugfix] parts.sh flaky in the lane's gate: test-parts.2.sh's check 'a TERM of the runner leaves nothing' failed once in lane-161's run 1 (11:45Z, 81 passed 1 failed; log /diagram/.git/l7r-hooks-failed/20261204T114509.290859766Z-parts.sh.2-p197875.log) and was green alone, costing an 11.4-min red run and a rerun; parts.sh flaked before (469 T12, a network check). Find the race (likely a TERM landing before the child's trap or cleanup is set) and fix it, red-first by repeating the check under load
+      research: rendering
