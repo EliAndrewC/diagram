@@ -12,8 +12,8 @@ use l7r_shared::builder_pool::{self, Base, Started};
 use l7r_shared::tempdir::TempDir;
 
 use super::super::super::tests::has;
-use super::super::built;
 use super::super::staged::BETWEEN;
+use super::super::{built, Close};
 use super::{commit, held, holds, pool, DONE};
 
 const STAGING: &str = "refs/heads/staging";
@@ -29,9 +29,30 @@ fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     (dir, root, tree)
 }
 
+/// A feature report written as `make feature-report WRITE=1` writes it: report.md in the feature's directory.
+#[expect(clippy::unnecessary_wraps, reason = "a `Close::report`")]
+fn reported(tree: &Path, feature: &str) -> Result<(), String> {
+    put(tree, &format!("specs/{feature}-x/report.md"), "# report\n");
+    Ok(())
+}
+
+/// No lane here: a test that reaches the moot fails.
+fn no_moot(r: &str, _: &str) -> Reply {
+    panic!("moot asked of {r}")
+}
+
+const CLOSE: Close = Close {
+    moot: &no_moot,
+    report: &reported,
+};
+
 fn ran(tree: &Path, evidence: &str, knob: Base) -> Reply {
+    ran_with(tree, evidence, knob, &CLOSE)
+}
+
+fn ran_with(tree: &Path, evidence: &str, knob: Base, close: &Close) -> Reply {
     let args = ["T01".to_owned(), "9001".to_owned()];
-    built(&args, tree, evidence, &Ok(knob))
+    built(&args, tree, evidence, &Ok(knob), close)
 }
 
 fn tip(root: &Path) -> String {
@@ -127,22 +148,211 @@ fn no_evidence_and_a_withdrawal_task_withdraw_refuses_are_refused_with_nothing_d
         "ALREADY_BUILT names the commit or the evidence",
         (&was, &head),
     );
-    // the feature's last open box: task-withdraw's own refusal, the tree put back where it stood
+    // a box already ticked: task-withdraw's own refusal, the tree put back where it stood
     commit(
         &root,
-        "T02 done",
-        &[(SPEC, "# Tasks\n\n- [ ] T01 one\n- [x] T02 two\n")],
+        "T01 ticked",
+        &[(
+            SPEC,
+            "# Tasks\n\n- [x] T01 one\n- [ ] T02 two\n- [ ] T03 three\n",
+        )],
     );
     git(&root, &["update-ref", STAGING, "HEAD"]);
     let was = tip(&root);
     let said = ran(&tree, "commit 0123abcd holds it", Base::Staged);
+    refused(&root, &tree, &said, "T01 is already ticked", (&was, &head));
+}
+
+/// The staging that holds T01 as 9001's last open box.
+fn last_box(root: &Path) -> String {
+    commit(
+        root,
+        "T02 done",
+        &[(SPEC, "# Tasks\n\n- [ ] T01 one\n- [x] T02 two\n")],
+    );
+    git(root, &["update-ref", STAGING, "HEAD"]);
+    tip(root)
+}
+
+/// RED FIRST (468 T143): the feature's last open box, which a withdrawal refuses (its last tick runs the closing check), is TICKED -
+/// its report written first - committed onto staging and the tree freed. Old code: refused "would leave 9001-x no open box".
+#[test]
+fn the_feature_s_last_open_box_is_ticked_with_its_report_written() {
+    let (_dir, root, tree) = world("built-last");
+    let was = last_box(&root);
+    let said = ran(&tree, "commit 0123abcd holds it", Base::Staged);
+    assert_eq!(
+        (said.code, said.stderr.as_str()),
+        (0, ""),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(said.stdout.lines().count(), 1, "{}", said.stdout);
+    has(&said.stdout, "the feature's last box, its report written");
+    let now = tip(&root);
+    assert_eq!(git(&root, &["rev-parse", &format!("{now}^")]), was);
+    let subject = git(&root, &["log", "-1", "--format=%s", &now]);
+    has(&subject, "ticked as already built: 9001 T01");
+    let files = git(&root, &["show", "--name-only", "--format=", &now]);
+    has(&files, "specs/9001-x/report.md");
+    // the box ticked with the evidence as its verify note, wherever the tick's archive put it
+    let ticked = git(
+        &root,
+        &["grep", "-h", "-A1", "T01 one", &now, "--", "specs/9001-x"],
+    );
+    has(&ticked, "- [x] T01 one");
+    has(
+        &ticked,
+        "verify: DONE. already built - commit 0123abcd holds it",
+    );
+    assert!(!held(&root));
+    assert!(!holds(&root, DONE));
+}
+
+/// A report that cannot be written, or a tick the closing check refuses: nothing done, and what was written cleaned from the tree.
+#[test]
+fn a_last_box_whose_report_or_tick_is_refused_leaves_nothing_behind() {
+    let (_dir, root, tree) = world("built-last-refused");
+    let was = last_box(&root);
+    let head = git(&tree, &["rev-parse", "HEAD"]);
+    let unwritten = |_: &Path, _: &str| Err("no event log\n".to_owned());
+    let close = Close {
+        moot: &no_moot,
+        report: &unwritten,
+    };
+    let said = ran_with(&tree, "c 0123", Base::Staged, &close);
     refused(
         &root,
         &tree,
         &said,
-        "would leave 9001-x no open box",
+        "the feature report could not be written: no event log",
         (&was, &head),
     );
+    // a report written where the closing check does not find it: the tick refused, the stray file gone
+    let stray = |t: &Path, _: &str| {
+        put(t, "specs/9001-x/stray.md", "x\n");
+        Ok(())
+    };
+    let close = Close {
+        moot: &no_moot,
+        report: &stray,
+    };
+    let said = ran_with(&tree, "c 0123", Base::Staged, &close);
+    refused(
+        &root,
+        &tree,
+        &said,
+        "T01 is the feature's last open box, and its tick refused",
+        (&was, &head),
+    );
+    has(&said.stderr, "report.md");
+    assert_eq!(git(&tree, &["status", "--porcelain", "-uall"]), "");
+}
+
+/// A pool tree held for the lane's repair r9 (`main r9`), briefed with `REPAIR=r9`.
+fn repair_world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
+    let (dir, root, tree) = world(tag);
+    let held = builder_pool::Tree {
+        tree: tree.clone(),
+        feature: "main".to_owned(),
+        tasks: vec!["r9".to_owned()],
+        since: String::new(),
+    };
+    builder_pool::write(&root.join(".git"), &[held]).unwrap();
+    let brief = serde_json::json!({"utc": "2026-12-03T00:00:00Z", "event": "brief", "tree": tree, "detail": "main r9", "kind": "fix", "repair": "r9"});
+    put(&root, ".git/builder-pool.log", &format!("{brief}\n"));
+    (dir, root, tree)
+}
+
+fn repair_ran(tree: &Path, moot: &dyn Fn(&str, &str) -> Reply) -> Reply {
+    let close = Close {
+        moot,
+        report: &reported,
+    };
+    let args = ["r9".to_owned(), "main".to_owned()];
+    built(
+        &args,
+        tree,
+        "fixed by 9b15 (r197)",
+        &Ok(Base::Staged),
+        &close,
+    )
+}
+
+/// RED FIRST (468 T143): a lane repair found already built is answered MOOT, as `make repair-moot` answers it - no commit, staging
+/// unmoved - and its tree freed. Old code: refused "no single specs/main* directory with a tasks.md".
+#[test]
+fn an_already_built_repair_is_answered_moot_and_its_tree_freed() {
+    let (_dir, root, tree) = repair_world("built-repair");
+    let was = tip(&root);
+    let asked = std::cell::RefCell::new(Vec::new());
+    let moot = |r: &str, why: &str| {
+        asked.borrow_mut().push(format!("{r}: {why}"));
+        Reply {
+            stdout: "repair-moot: r9 answered moot (on staging), a moot line of x\n".to_owned(),
+            stderr: String::new(),
+            code: 0,
+        }
+    };
+    let said = repair_ran(&tree, &moot);
+    assert_eq!(
+        (said.code, said.stderr.as_str()),
+        (0, ""),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(said.stdout.lines().count(), 1, "{}", said.stdout);
+    has(
+        &said.stdout,
+        "repair r9 answered moot as already built (repair-moot: r9 answered moot (on staging)",
+    );
+    assert_eq!(
+        *asked.borrow(),
+        ["r9: already built - fixed by 9b15 (r197)"]
+    );
+    assert_eq!(tip(&root), was);
+    assert!(!held(&root));
+    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    assert!(log.contains("\"moot\":\"r9\""), "{log}");
+}
+
+/// The moot refused (its change on neither main nor staging): said, nothing done, the tree still held.
+#[test]
+fn a_repair_the_lane_will_not_moot_is_refused_with_its_tree_held() {
+    let (_dir, root, tree) = repair_world("built-repair-refused");
+    let was = tip(&root);
+    let moot = |_: &str, _: &str| Reply {
+        stdout: String::new(),
+        stderr: "repair-moot: r9 is not moot - its change is not on origin/main\n".to_owned(),
+        code: 1,
+    };
+    let said = repair_ran(&tree, &moot);
+    assert_eq!((said.code, said.stdout.as_str()), (1, ""));
+    has(&said.stderr, "refused - nothing done");
+    has(&said.stderr, "r9 is not moot");
+    assert_eq!(tip(&root), was);
+    assert!(held(&root));
+}
+
+/// A tree a stopped hand-in left at staging's tip (r198): the commits since its start that staging holds are no change of its own.
+#[test]
+fn commits_since_the_start_that_staging_holds_are_no_change() {
+    let (_dir, root, tree) = world("built-at-tip");
+    let start = git(&tree, &["rev-parse", "HEAD"]);
+    let at = Started {
+        start: "develop".to_owned(),
+        base: start,
+    };
+    builder_pool::set_started(&root.join(".git"), &tree, &at).unwrap();
+    git(&tree, &["checkout", "-q", "--detach", STAGING]);
+    let said = ran(&tree, "commit 0123abcd holds it", Base::Staged);
+    assert_eq!(
+        (said.code, said.stderr.as_str()),
+        (0, ""),
+        "{}",
+        said.stdout
+    );
+    has(&said.stdout, "9001 T01 withdrawn as already built");
 }
 
 #[test]
@@ -202,7 +412,7 @@ fn the_hand_in_s_already_built_variable_takes_this_path() {
             String::new()
         }
     };
-    let said = crate::land::hand_in::cli_with(&args[1..], &tree, &var);
+    let said = crate::land::hand_in::cli_with(&args[1..], &tree, &var, &CLOSE);
     refused(&root, &tree, &said, "refused - nothing done", (&was, &head));
 }
 
@@ -216,6 +426,7 @@ fn an_unread_base_no_task_and_no_staging_are_refused_with_nothing_done() {
         &tree,
         "c",
         &Err("no switch record".to_owned()),
+        &CLOSE,
     );
     refused(
         &root,
@@ -229,6 +440,7 @@ fn an_unread_base_no_task_and_no_staging_are_refused_with_nothing_done() {
         &tree,
         "c",
         &Ok(Base::Staged),
+        &CLOSE,
     );
     assert_eq!(no_task.code, 2, "{}", no_task.stderr);
     has(&no_task.stderr, "usage: make builder-done");
@@ -285,4 +497,25 @@ fn a_swap_lost_every_time_stops_with_the_tree_held() {
     );
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), head);
     assert!(held(&root));
+}
+
+/// The seam's own answer where no lane is reached (`NoHold`, a landing asked of the land crate alone): refused, naming the command.
+#[test]
+fn no_lane_answers_a_moot_through_no_hold() {
+    use crate::land::HandHold as _;
+    let said = crate::land::NoHold.moot("r9", "already built - x y");
+    assert_eq!(said.code, 2);
+    has(&said.stderr, "make repair-moot R=r9 REASON=");
+}
+
+/// The process's report is `make feature-report F= WRITE=1`'s, written into the tree; a feature with no directory is its refusal.
+#[test]
+fn the_process_s_report_is_the_feature_report_written_into_the_tree() {
+    let (_dir, _root, tree) = world("built-report");
+    git(&tree, &["checkout", "-q", "--detach", STAGING]);
+    let wrote = super::super::already_built::report(&tree, "9001");
+    assert_eq!(wrote, Ok(()));
+    assert!(tree.join("specs/9001-x/report.md").is_file());
+    let none = super::super::already_built::report(&tree, "9404").unwrap_err();
+    has(&none, "no specs/9404-* directory");
 }

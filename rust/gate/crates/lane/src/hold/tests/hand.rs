@@ -230,3 +230,33 @@ fn a_stopped_hand_landing_s_hold_is_lifted_and_no_other() {
     hand(None, root, true, &start, &say).lift_stopped();
     assert_eq!(calls.get(), 1);
 }
+
+/// RED FIRST (468 T143): the hand-in's seam answers a repair moot as `make repair-moot R= REASON=` answers it, over the clone's
+/// common directory - an entry the lane does not hold refused by name - and outside a repository says so.
+#[test]
+fn the_seam_s_moot_is_make_repair_moot_s_and_outside_a_repository_an_error() {
+    let dir = repo("lane-hand-moot");
+    let root = dir.path();
+    let start = || Reply {
+        stdout: String::new(),
+        stderr: String::new(),
+        code: 0,
+    };
+    let say = |_: &str| {};
+    let h = hand(Some(&root.join(".git")), root, true, &start, &say);
+    let said = h.moot("r404", "already built - fixed elsewhere");
+    assert_eq!(said.code, 1, "{said:?}");
+    assert!(
+        said.stderr
+            .contains("repair-moot: no repair entry r404 in "),
+        "{}",
+        said.stderr
+    );
+    let none = hand(None, root, true, &start, &say).moot("r404", "already built - x y");
+    assert_eq!(none.code, 1);
+    assert!(
+        none.stderr.contains("is in no git repository"),
+        "{}",
+        none.stderr
+    );
+}

@@ -281,6 +281,23 @@ impl l7r_gate_land::land::HandHold for Hand<'_> {
             None => {}
         }
     }
+
+    // 468 T143: a repair's builder that found it already built answers it moot from its own tree (`make builder-done ALREADY_BUILT=`)
+    fn moot(&self, repair: &str, reason: &str) -> Reply {
+        let Some(common) = &self.common else {
+            return Reply {
+                stdout: String::new(),
+                stderr: format!("lane: {} is in no git repository\n", self.cwd.display()),
+                code: 1,
+            };
+        };
+        crate::moot::moot(
+            common,
+            Some(repair),
+            Some(reason),
+            &l7r_gate_core::record::repo::utc_now(),
+        )
+    }
 }
 
 #[cfg(test)]

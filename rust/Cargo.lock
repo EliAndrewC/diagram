@@ -869,6 +869,7 @@ dependencies = [
  "l7r_gate_claims",
  "l7r_gate_cohort",
  "l7r_gate_core",
+ "l7r_gate_measure",
  "l7r_gate_owed",
  "l7r_gate_plan",
  "l7r_gate_registry",

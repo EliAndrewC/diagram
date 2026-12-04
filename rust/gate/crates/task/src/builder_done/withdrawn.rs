@@ -32,6 +32,27 @@ impl Found {
     }
 }
 
+impl Found {
+    /// A LANE REPAIR FOUND ALREADY BUILT (468 T143), answered moot as `make repair-moot` answers it (`said` its line): a `withdrawn`
+    /// line on the pool's log naming the repair, no commit and no done ref, the tree released, the starts ended, ONE line.
+    #[must_use]
+    pub fn mooted(&self, repair: &str, evidence: &str, said: &str) -> Reply {
+        let env = Env::live();
+        let (p, tree) = (&self.p, &self.tree);
+        let line = json!({"utc": env.now, "event": "withdrawn", "tree": tree, "detail": self.holder(), "moot": repair, "evidence": evidence});
+        builder_tree::log_line(p, &line);
+        let freed = builder_tree::release(p, &self.tasks, &self.feature, &env);
+        let _ended =
+            l7r_shared::speckit::marks::end_in(&p.common, tree, &self.feature, &self.tasks);
+        let out = format!(
+            "builder-done: repair {repair} answered moot as already built ({}); {} freed - nothing owed\n",
+            said.trim(),
+            tree.display()
+        );
+        reply(out, freed.stderr, freed.code)
+    }
+}
+
 /// The one line: what was withdrawn, where the commit went, and that the tree is free.
 fn one_line(feature: &str, tasks: &[String], sha: &str, said: &str, tree: &Path) -> String {
     format!(
