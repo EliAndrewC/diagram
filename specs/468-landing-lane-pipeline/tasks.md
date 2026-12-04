@@ -36,6 +36,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T145 [bugfix] the lane's stall line (464 T160) counts from main's last move, not from when the waiting work arrived: at 2026-12-04 04:3xZ it woke the coordinator with 'origin/main (2d250df243) has not moved for 742 minutes while the lane has work - it waits on: 1 hand-in(s) waiting (468 T143)' though T143 had been handed in minutes before and the lane was forming its batch (main idle overnight because nothing was handed in). Count the stall from the oldest waiting hand-in's arrival, and wake no one while a batch is forming
       research: rendering
+- [ ] T146 pool-idle blocks once per task filed during a RUN whose rule holds every follow-up: 4 of the coordinator's 11 Stop blocks 2026-12-03 13:12Z-15:40Z (470 T86-T89, each answered by make pool-hold alone; 1.6 forced turns an hour) - 468 T140's pause holds filings only while the pool is paused, which also stops handouts. A hold-on-file setting (filings held as filed while handouts run) would cut them; figures dev/measurements/2026-12-04/468-t134-pool-idle-after-t130/results.md
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
