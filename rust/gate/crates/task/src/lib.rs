@@ -38,7 +38,7 @@ use std::process::Command;
 use l7r_gate_core::Reply;
 use l7r_shared::py_text::strip;
 
-/// `l7r-gate tick|task-start|task-unstart|task-withdraw|task-add|task-tag|set-down|phase-read|builder-tree|builder-brief|builder-done|queue|queue-add|builder-next|closing-split|own-split|pool-hold <args>` from `cwd`, as the binary dispatches them.
+/// `l7r-gate tick|task-start|task-unstart|task-withdraw|task-add|task-tag|set-down|phase-read|builder-tree|builder-brief|builder-done|queue|queue-add|builder-next|closing-split|own-split|pool-hold|pool-pause|pool-resume <args>` from `cwd`, as the binary dispatches them.
 #[must_use]
 pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
     match verb {
@@ -59,6 +59,9 @@ pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
         "set-down" => set_down::cli(args, cwd),
         // 468 T130: the picks held for the GM's go, which the scheduling policy passes over
         "pool-hold" => pool_hold::cli(cwd),
+        // 468 T140: the pool's pause, under which the pool-idle Stop says nothing and each filing is held as it is filed
+        "pool-pause" => pool_hold::pause_cli(cwd),
+        "pool-resume" => pool_hold::resume(cwd),
         _ => phase_sources::cli(args, cwd),
     }
 }

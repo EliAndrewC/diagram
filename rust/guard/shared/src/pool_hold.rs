@@ -121,8 +121,13 @@ fn is_task(w: &str) -> bool {
 }
 
 fn write(common: &Path, held: &[Held]) -> Result<(), String> {
+    write_all(common, paused(common).as_ref(), held)
+}
+
+/// The hold's file written whole: the pause (if any) and the tasks; removed where neither stands.
+fn write_all(common: &Path, pause: Option<&Pause>, held: &[Held]) -> Result<(), String> {
     let p = path(common);
-    if held.is_empty() {
+    if held.is_empty() && pause.is_none() {
         return match std::fs::remove_file(&p) {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
                 Err(format!("{}: {e}", p.display()))
@@ -134,8 +139,20 @@ fn write(common: &Path, held: &[Held]) -> Result<(), String> {
         .iter()
         .map(|h| json!({"name": h.name, "reason": h.reason, "utc": h.utc}))
         .collect();
-    std::fs::write(&p, json!({ "tasks": tasks }).to_string() + "\n")
+    let mut v = json!({ "tasks": tasks });
+    if let Some(z) = pause {
+        v["paused"] = json!({"reason": z.reason, "utc": z.utc});
+    }
+    // through a scratch file and a rename (468 T140): a Stop hook reading it never meets a torn file
+    let scratch = scratch(common);
+    std::fs::write(&scratch, v.to_string() + "\n")
+        .and_then(|()| std::fs::rename(&scratch, &p))
         .map_err(|e| format!("{}: {e}", p.display()))
+}
+
+/// The scratch file a write goes through, this process's own.
+fn scratch(common: &Path) -> PathBuf {
+    common.join(format!("{FILE}.{}.tmp", std::process::id()))
 }
 
 /// `names` held for `reason` at `utc`, beside the tasks already held; a task held again takes the new reason.
@@ -165,6 +182,82 @@ pub fn clear(common: &Path, names: &[String]) -> Vec<String> {
         return Vec::new();
     }
     gone.into_iter().map(|h| h.name).collect()
+}
+
+// GUARD_EDIT_OK: feature 468 T140 - adding an operation, the pool's pause (make pool-pause / pool-resume) beside the hold
+/// THE POOL'S PAUSE (468 T140; the GM 2026-12-03: "Why am I still seeing so many stop hook messages?! ... Most of that looks wasteful
+/// and/or unnecessary"): while the GM has stopped the run, `make pool-pause REASON=` records it here, in the hold's own file as
+/// `"paused": {"reason", "utc"}`; the pool-idle Stop says nothing while it stands, and each task `make task-add` files meanwhile is
+/// held as it is filed ([`hold_filed`]), so `make pool-resume` brings back no burst of new picks - the filings stay held for the GM's
+/// go, listed by the resume with the command that lifts them. WHY: from 15:40Z on 2026-12-03, the run stopped, every newly filed task
+/// (470 T86-T89, T91; 472 T37-T39; 468 T138, T139) blocked the coordinator's Stop once each, ~10 forced turns spent on
+/// `make pool-hold` alone. A damaged file is no pause (as it holds no task: [`read`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Pause {
+    /// Why, in the session's words.
+    pub reason: String,
+    /// When it was paused.
+    pub utc: String,
+}
+
+/// The reason a task filed under the pause is held for, its pause's reason after it.
+pub const FILED: &str = "filed under the pool's pause";
+
+/// The pause standing under `common`, if any.
+#[must_use]
+pub fn paused(common: &Path) -> Option<Pause> {
+    let text = std::fs::read_to_string(path(common)).ok()?;
+    let v: Value = serde_json::from_str(&text).ok()?;
+    let z = &v["paused"];
+    Some(Pause {
+        reason: z["reason"].as_str()?.to_owned(),
+        utc: z["utc"].as_str().unwrap_or_default().to_owned(),
+    })
+}
+
+/// The pool paused for `reason` at `utc`, the tasks held kept; a pause again takes the new reason.
+///
+/// # Errors
+/// The hold file's path and the write's error, where it cannot be written.
+pub fn pause(common: &Path, reason: &str, utc: &str) -> Result<(), String> {
+    let z = Pause {
+        reason: reason.to_owned(),
+        utc: utc.to_owned(),
+    };
+    write_all(common, Some(&z), &read(common))
+}
+
+/// The pause lifted, the tasks held kept: the pause that stood, none where none did.
+///
+/// # Errors
+/// The hold file's path and the write's error, where it cannot be written.
+pub fn resume(common: &Path) -> Result<Option<Pause>, String> {
+    let Some(z) = paused(common) else {
+        return Ok(None);
+    };
+    write_all(common, None, &read(common))?;
+    Ok(Some(z))
+}
+
+/// A task named `name` (`468 T140`), filed at `utc`, held as it is filed where the pool is paused: its line, none where no pause
+/// stands.
+///
+/// # Errors
+/// The hold file's path and the write's error, where it cannot be written.
+pub fn hold_filed(common: &Path, name: &str, utc: &str) -> Result<Option<String>, String> {
+    let Some(z) = paused(common) else {
+        return Ok(None);
+    };
+    set(
+        common,
+        &[name.to_owned()],
+        &format!("{FILED} - {}", z.reason),
+        utc,
+    )?;
+    Ok(Some(format!(
+        "pool-hold: {name} held as it is filed - the pool is paused ({}); make pool-resume keeps it held, make pool-hold CLEAR=1 TASKS=\"{name}\" lifts it\n",
+        z.reason
+    )))
 }
 
 #[cfg(test)]

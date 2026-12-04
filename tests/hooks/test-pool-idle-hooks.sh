@@ -52,6 +52,12 @@ expect_block 'a mention is no escape' '451 T4 is READY' 'I could write POOL_IDLE
 expect_block 'the block says where the token goes' 'Or start a line of your final message with: POOL_IDLE_OK: '
 expect_block 'a bulleted token is no escape' '451 T4 is READY' $'Stopping.\n- POOL_IDLE_OK: the next entries wait on the GM'
 expect_block 'a backticked token is no escape' '451 T4 is READY' '`POOL_IDLE_OK: the next entries wait on the GM`'
+# --- the pool's pause (468 T140, make pool-pause): the same stop says nothing, the pass recorded; lifted, it blocks again
+printf '{"tasks": [], "paused": {"reason": "the GM stopped the run", "utc": "t"}}\n' > "$C/.git/pool-hold.json"
+expect_allow 'the pool paused'
+grep -rqs '"rule": *"pool-paused"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the pause's pass is not in the guard log"; }
+rm -f "$C/.git/pool-hold.json"
+expect_block 'the pause lifted' '451 T4 is READY'
 expect_block 'the bare escape says where it goes' 'Start a line with: POOL_IDLE_OK: <why the free tree stays free, two words or more>' 'POOL_IDLE_OK:'
 
 # --- allowed: the escape on a line of the final message, with its reason (recorded)
@@ -187,6 +193,10 @@ handover_case 'past the threshold, held' block "pool-idle: the session's context
 handover_case '...naming the command' block '  make coordinator-handover' 'Done.'
 handover_case 'the bare escape' block 'pool-idle: HANDOVER_OK with no reason.' 'HANDOVER_OK: soon'
 handover_case 'the escape passes' allow '' $'Done.\nHANDOVER_OK: the GM is mid-review'
+# the pool's pause (468 T140) leaves the handover rule standing
+printf '{"tasks": [], "paused": {"reason": "the GM stopped the run", "utc": "t"}}\n' > "$C/.git/pool-hold.json"
+handover_case 'paused, still held past the threshold' block '  make coordinator-handover' 'Done.'
+rm -f "$C/.git/pool-hold.json"
 grep -rqs '"rule": *"HANDOVER_OK"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the handover escape's use is not in the guard log"; }
 [ -s "$C/.git/l7r-handover/session.json" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the Stop did not note the session"; }
 printf '%s\n' '{"session": "s1", "tokens": 250000}' > "$C/.git/l7r-handover/log.jsonl"

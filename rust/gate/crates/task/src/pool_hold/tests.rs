@@ -91,3 +91,66 @@ fn a_tree_taken_for_a_held_task_lifts_it() {
     // a task not held says nothing
     assert_eq!(super::go(&common, &["T09".to_owned()], "9001"), "");
 }
+
+/// 468 T140: `make pool-pause` refused without a reason and outside a repository, set and listed; `make pool-resume` lifts it once,
+/// naming the tasks filed under it, which stay held.
+#[test]
+fn the_pool_is_paused_listed_and_resumed() {
+    let (_dir, root) = world("pool-pause-verb");
+    let common = root.join(".git");
+    let no = super::pause(&root, "stop", "t");
+    assert!(
+        no.code == 2 && no.stderr.contains("REASON=\"<why the run is stopped"),
+        "{}",
+        no.stderr
+    );
+    assert!(super::resume(&root).stdout.contains("not paused"));
+    let paused = super::pause(&root, "the GM stopped the run", "2026-12-03T15:40:00Z");
+    assert_eq!(paused.code, 0, "{}", paused.stderr);
+    assert!(paused.stdout.contains("PAUSED"), "{}", paused.stdout);
+    assert_eq!(
+        run(&root, "", "", false, "t").stdout,
+        "pool-hold: the pool is PAUSED since 2026-12-03T15:40:00Z - the GM stopped the run (make pool-resume ends it)\npool-hold: nothing held\n"
+    );
+    pool_hold::hold_filed(&common, "9001 T05", "t").unwrap();
+    pool_hold::set(&common, &["9001 T06".to_owned()], "the GM's go", "t").unwrap();
+    let resumed = super::resume(&root);
+    assert_eq!(resumed.code, 0, "{}", resumed.stderr);
+    assert!(
+        resumed.stdout.contains("lifted (the GM stopped the run)"),
+        "{}",
+        resumed.stdout
+    );
+    assert!(
+        resumed.stdout.contains("9001 T05 filed under it, still held for the GM's go - make pool-hold CLEAR=1 TASKS=\"9001 T05\""),
+        "{}",
+        resumed.stdout
+    );
+    assert_eq!(pool_hold::read(&common).len(), 2);
+    // a resume with nothing filed under the pause names none
+    super::pause(&root, "the GM stopped the run", "t");
+    pool_hold::clear(&common, &[]);
+    assert!(!super::resume(&root).stdout.contains("filed under it"));
+    // the binary's verbs (no POOL_PAUSE_REASON in a test: refused)
+    assert_eq!(crate::cli("pool-pause", &[], &root).code, 2);
+    assert_eq!(crate::cli("pool-resume", &[], &root).code, 0);
+    // unwritable: said
+    super::pause(&root, "the GM stopped the run", "t");
+    pool_hold::set(&common, &["9001 T06".to_owned()], "the GM's go", "t").unwrap();
+    let scratch = common.join(format!("{}.{}.tmp", pool_hold::FILE, std::process::id()));
+    std::fs::create_dir_all(scratch.join("x")).unwrap();
+    let stuck = super::resume(&root);
+    assert!(
+        stuck.code == 1 && stuck.stderr.contains("not written"),
+        "{}",
+        stuck.stderr
+    );
+    std::fs::remove_dir_all(&scratch).unwrap();
+    std::fs::remove_file(pool_hold::path(&common)).unwrap();
+    std::fs::create_dir_all(pool_hold::path(&common).join("x")).unwrap();
+    assert_eq!(super::pause(&root, "the GM stopped the run", "t").code, 1);
+    // no repository: refused
+    let none = l7r_shared::tempdir::TempDir::new("pool-pause-none");
+    assert_eq!(super::pause(&none, "the GM stopped the run", "t").code, 2);
+    assert_eq!(super::resume(&none).code, 2);
+}

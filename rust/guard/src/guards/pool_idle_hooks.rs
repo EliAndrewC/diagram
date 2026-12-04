@@ -23,6 +23,13 @@
 //! the block says "start a line". AN ESCAPE STANDS (468 T107, `standing`): a later stop of the session over the same pick - with no
 //! tree freed since, or the same next picks (468 T130) - is not held again, nor needs the line again; a pick held across turns is
 //! held once by `make pool-hold` (`shared::pool_hold`), which the policy passes over.
+//!
+//! THE POOL'S PAUSE (468 T140; `shared::pool_hold::paused`): while `make pool-pause REASON=` stands - the GM has stopped the run - the
+//! coordinator's Stop is not held by the pool, lane or hold rule, the pass recorded (`pool-paused`); `make pool-resume` ends it. WHY: from
+//! 15:40Z on 2026-12-03, the run stopped, each newly filed task held a Stop once, ~10 forced turns of the coordinator's whole context.
+//! The HANDOVER rule still holds under it: a long context costs tokens whether or not the run is stopped, and a handover is no
+//! decision the pause waits on.
+// GUARD_EDIT_OK: feature 468 T140 - the module's doc names the pool's pause
 // GUARD_EDIT_OK: feature 468 T130 - the module's doc names the next picks and make pool-hold
 // GUARD_EDIT_OK: feature 468 T107 - the module's doc names the standing escape
 //!
@@ -66,6 +73,7 @@ use crate::shared::lane_hold;
 use crate::shared::lane_wake;
 use crate::shared::layout;
 use crate::shared::log::fire;
+use crate::shared::pool_hold;
 use crate::shared::session::Session;
 use crate::shared::state::field;
 
@@ -366,8 +374,25 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let root = crate::shared::env::opt("POOL_IDLE_ROOT").map(std::path::PathBuf::from);
     // (said eagerly: the suites always name their clone, so a closure here is a line no test reaches)
     let clone = root.as_deref().or(session.clone_dir());
+    // GUARD_EDIT_OK: feature 468 T140 - the pool's pause (make pool-pause): the pool, lane and hold rules say nothing while it stands, recorded; the handover rule still holds
+    let coordinator = field(&event.input, "agent_id").is_empty();
+    let paused = clone
+        .filter(|_| coordinator)
+        .and_then(|c| pool_hold::paused(&common_of(c)));
+    if let Some(z) = &paused {
+        fire(
+            "pool-idle",
+            "passed",
+            &z.reason,
+            "pool-paused",
+            &event.input,
+            session,
+        );
+    }
+    // the rules the pause silences read no clone (each is quiet without one)
+    let ruled = clone.filter(|_| paused.is_none());
     // the clone's recorded count (make builders-set, 461 T161), L7R_BUILDERS over it
-    let said = judge(&event.input, clone, builder_queue::builders(clone));
+    let said = judge(&event.input, ruled, builder_queue::builders(clone));
     // GUARD_EDIT_OK: feature 461 T82 - every SCHED_OK ground recorded, whatever the verdict it leads to (FR-011: "stated with the reason")
     let ground = reason(&SCHED_ESCAPE, field(&event.input, "last_assistant_message"));
     if let Some(why) = ground.filter(|w| enough(w) && field(&event.input, "agent_id").is_empty()) {
@@ -396,7 +421,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     }
     // the lane rule (461 T21, D9): a suite names its `/proc`
     let proc = crate::shared::env::opt("POOL_IDLE_PROC").unwrap_or_else(|| "/proc".to_owned());
-    let lane = judge_lane(&event.input, clone, Path::new(&proc));
+    let lane = judge_lane(&event.input, ruled, Path::new(&proc));
     match &lane {
         Lane::Quiet => {}
         Lane::Escaped(why) => log("escaped", why, LANE_TOKEN),
@@ -410,7 +435,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         Lane::Stalled { line, .. } => log("blocked", line, "lane-stalled"),
     }
     // GUARD_EDIT_OK: feature 461 T152 - the hold rule: the stop held once hand-ins wait under an old hold, a standing one's line ending another rule's block
-    let hold_said = judge_hold(&event.input, clone, crate::shared::checks::now(), stale_s());
+    let hold_said = judge_hold(&event.input, ruled, crate::shared::checks::now(), stale_s());
     let named = match &hold_said {
         Hold::Quiet | Hold::NoReason | Hold::Held { .. } => None,
         Hold::Named(one) | Hold::Escaped { line: one, .. } => Some(one),

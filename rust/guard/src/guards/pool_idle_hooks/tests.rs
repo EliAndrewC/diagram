@@ -921,3 +921,49 @@ fn the_guard_holds_a_stop_past_handover_at_and_records_each_verdict() {
 
 // GUARD_EDIT_OK: feature 468 T107 - the standing escape's tests, a module of their own
 mod standing;
+
+/// 468 T140: under the pool's pause (`make pool-pause`) the coordinator's Stop over a free tree and a READY entry says nothing; a
+/// subagent's stop reads no pause; the resume holds it again.
+#[test]
+fn the_pools_pause_silences_the_stop() {
+    crate::shared::log::quiet();
+    let (_dir, clone) = world("pause", "T3 fix crates=rust/guard files=-\n");
+    crate::shared::env::set("POOL_IDLE_ROOT", &clone);
+    let ask = |input: Value| {
+        let mut event = Event {
+            name: "Stop".to_owned(),
+            input,
+        };
+        run(&mut event, &[GUARD]).stdout
+    };
+    let common = clone.join(".git");
+    crate::shared::pool_hold::pause(&common, "the GM stopped the run", "t").unwrap();
+    assert_eq!(ask(stop("done")), "");
+    let mut sub = stop("done");
+    sub["agent_id"] = json!("a1");
+    assert_eq!(ask(sub), "");
+    crate::shared::pool_hold::resume(&common).unwrap();
+    assert!(ask(stop("done")).contains("\"decision\":\"block\""));
+    crate::shared::env::unset("POOL_IDLE_ROOT");
+}
+
+/// 468 T140: the pause silences the pool, lane and hold rules only - past handover-at the coordinator's Stop is still held with
+/// `make coordinator-handover` (a long context costs tokens whether or not the run is stopped).
+#[test]
+fn the_pools_pause_keeps_the_handover_rule() {
+    crate::shared::log::quiet();
+    let (dir, clone) = world("pause-handover", "T3 fix crates=rust/guard files=-\n");
+    let transcript = dir.join("t.jsonl");
+    let row = json!({"type": "assistant", "message": {"usage": {"input_tokens": 250_000, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}}});
+    put(&transcript, &format!("{row}\n"));
+    crate::shared::env::set("POOL_IDLE_ROOT", &clone);
+    crate::shared::pool_hold::pause(&clone.join(".git"), "the GM stopped the run", "t").unwrap();
+    let mut event = Event {
+        name: "Stop".to_owned(),
+        input: json!({"hook_event_name": "Stop", "session_id": "s1", "transcript_path": transcript, "last_assistant_message": "done"}),
+    };
+    let out = run(&mut event, &[GUARD]).stdout;
+    crate::shared::env::unset("POOL_IDLE_ROOT");
+    assert!(out.contains("make coordinator-handover"), "{out}");
+    assert!(!out.contains("READY"), "{out}");
+}

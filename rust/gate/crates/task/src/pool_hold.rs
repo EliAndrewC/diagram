@@ -57,6 +57,13 @@ pub fn run(cwd: &Path, tasks: &str, reason: &str, clear: bool, utc: &str) -> Rep
     if names.is_empty() {
         let held = pool_hold::read(&p.common);
         let mut out = String::new();
+        if let Some(z) = pool_hold::paused(&p.common) {
+            let _ = writeln!(
+                out,
+                "pool-hold: the pool is PAUSED since {} - {} (make pool-resume ends it)",
+                z.utc, z.reason
+            );
+        }
         for h in &held {
             let _ = writeln!(
                 out,
@@ -83,6 +90,74 @@ pub fn run(cwd: &Path, tasks: &str, reason: &str, clear: bool, utc: &str) -> Rep
         String::new(),
         0,
     )
+}
+
+/// `l7r-gate pool-pause` from `cwd` (468 T140): `make pool-pause REASON="<why>"`, its reason read from `POOL_PAUSE_REASON`.
+#[must_use]
+pub fn pause_cli(cwd: &Path) -> Reply {
+    pause(
+        cwd,
+        &std::env::var("POOL_PAUSE_REASON").unwrap_or_default(),
+        &l7r_gate_core::record::repo::utc_now(),
+    )
+}
+
+/// THE POOL PAUSED (468 T140, `l7r_shared::pool_hold::pause`): the pool-idle Stop says nothing and each task filed is held as it is
+/// filed, until `make pool-resume`; refused without a reason of two words or more.
+#[must_use]
+pub fn pause(cwd: &Path, reason: &str, utc: &str) -> Reply {
+    let p = match pool(cwd) {
+        Ok(p) => p,
+        Err(no) => return refused(format!("pool-pause: {no}\n")),
+    };
+    if !l7r_shared::escape::enough(reason.trim()) {
+        return refused("pool-pause: a pause states why - make pool-pause REASON=\"<why the run is stopped, two words or more>\"\n".to_owned());
+    }
+    if let Err(e) = pool_hold::pause(&p.common, reason.trim(), utc) {
+        return reply(String::new(), format!("pool-pause: not written - {e}\n"), 1);
+    }
+    reply(
+        "pool-pause: the pool is PAUSED - the pool-idle Stop says nothing and each task make task-add files is held as it is filed, until make pool-resume\n".to_owned(),
+        String::new(),
+        0,
+    )
+}
+
+/// `l7r-gate pool-resume` from `cwd` (468 T140): the pause lifted; the tasks filed under it stay held, listed with the command that
+/// lifts them.
+#[must_use]
+pub fn resume(cwd: &Path) -> Reply {
+    let p = match pool(cwd) {
+        Ok(p) => p,
+        Err(no) => return refused(format!("pool-resume: {no}\n")),
+    };
+    match pool_hold::resume(&p.common) {
+        Err(e) => reply(
+            String::new(),
+            format!("pool-resume: not written - {e}\n"),
+            1,
+        ),
+        Ok(None) => reply(
+            "pool-resume: the pool is not paused - nothing to resume\n".to_owned(),
+            String::new(),
+            0,
+        ),
+        Ok(Some(z)) => {
+            let filed: Vec<String> = pool_hold::read(&p.common)
+                .into_iter()
+                .filter(|h| h.reason.starts_with(pool_hold::FILED))
+                .map(|h| h.name)
+                .collect();
+            let mut out = format!(
+                "pool-resume: the pause since {} lifted ({})\n",
+                z.utc, z.reason
+            );
+            if !filed.is_empty() {
+                let _ = writeln!(out, "pool-resume: {} filed under it, still held for the GM's go - make pool-hold CLEAR=1 TASKS=\"{}\" lifts them", filed.join(", "), filed.join(" "));
+            }
+            reply(out, String::new(), 0)
+        }
+    }
 }
 
 /// THE GM'S GO ACTED ON: `tasks` of `feature` taken into a builder's tree are lifted from the hold under `common`; the line saying

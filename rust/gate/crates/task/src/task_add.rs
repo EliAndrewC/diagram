@@ -546,10 +546,29 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
                 _ => said,
             };
             drop(tree);
-            ended
+            paused(&root, &d, &filing.tid, ended)
         }
         Err((err, why)) => raised("task-add", String::new(), &err, &why),
     }
+}
+
+/// A filing kept (`said` green) while the pool is paused (468 T140, `make pool-pause`): the task held as it is filed, its line after
+/// `said`'s; a hold that cannot be written said too, the filing kept.
+fn paused(root: &Path, d: &Path, tid: &str, mut said: Reply) -> Reply {
+    let Some(common) = common_dir(root).filter(|_| said.code == 0) else {
+        return said;
+    };
+    let name = d.file_name().unwrap_or_default().to_string_lossy();
+    let number: String = name.chars().take_while(char::is_ascii_digit).collect();
+    let utc = l7r_gate_core::record::repo::utc_now();
+    match l7r_shared::pool_hold::hold_filed(&common, &format!("{number} {tid}"), &utc) {
+        Ok(Some(line)) => said.stdout.push_str(&line),
+        Ok(None) => {}
+        Err(e) => {
+            let _ = writeln!(said.stderr, "task-add: {tid} filed, but not held under the pool's pause - {e}; make pool-hold TASKS=\"{number} {tid}\" REASON=\"<why>\" holds it");
+        }
+    }
+    said
 }
 
 /// How long a filing waits for another's lock, in seconds (GUESS, a knob: `L7R_TASK_ADD_LOCK_WAIT`, unmeasured): a filing holds it for

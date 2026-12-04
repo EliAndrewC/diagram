@@ -871,3 +871,48 @@ mod benefit;
 mod in_flight;
 mod regresses;
 mod released;
+
+/// 468 T140: a task filed while the pool is paused (`make pool-pause`) is held as it is filed, its line said; none without a pause;
+/// a hold that cannot be written is said, the filing kept.
+#[test]
+fn a_filing_under_the_pools_pause_is_held_as_it_is_filed() {
+    use l7r_shared::pool_hold;
+    let (_dir, root) = quick_repo("task-add-paused");
+    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
+    landed(&root);
+    let common = root.join(".git");
+    let plain = cli(&words(&["9001"]), &root, "a plain task");
+    assert!(
+        plain.code == 0 && !plain.stdout.contains("held as it is filed"),
+        "{}",
+        plain.stdout
+    );
+    assert!(pool_hold::read(&common).is_empty());
+    pool_hold::pause(&common, "the GM stopped the run", "t").unwrap();
+    let held = cli(&words(&["9001"]), &root, "a task filed under the pause");
+    assert_eq!(held.code, 0, "{}", held.stderr);
+    assert!(
+        held.stdout
+            .contains(" held as it is filed - the pool is paused"),
+        "{}",
+        held.stdout
+    );
+    let h = pool_hold::read(&common);
+    assert_eq!(h.len(), 1);
+    assert!(h[0].reason.starts_with(pool_hold::FILED), "{}", h[0].reason);
+    // the scratch file the hold's write goes through blocked: the filing kept, the hold's failure said with the command that holds it
+    let scratch = common.join(format!("{}.{}.tmp", pool_hold::FILE, std::process::id()));
+    std::fs::create_dir_all(scratch.join("x")).unwrap();
+    let unheld = cli(
+        &words(&["9001"]),
+        &root,
+        "another task filed under the pause",
+    );
+    std::fs::remove_dir_all(&scratch).unwrap();
+    assert_eq!(unheld.code, 0, "{}", unheld.stderr);
+    assert!(
+        unheld.stderr.contains("not held under the pool's pause"),
+        "{}",
+        unheld.stderr
+    );
+}
