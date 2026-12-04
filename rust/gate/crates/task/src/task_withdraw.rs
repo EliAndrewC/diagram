@@ -240,12 +240,7 @@ fn withdraw(
     };
     let (name, number) = (&read.name, &read.number);
     let mut why_not: Vec<String> = tasks.iter().filter_map(|t| refusal(&read, t)).collect();
-    let open = read
-        .tasks
-        .lines()
-        .filter(|l| l.starts_with("- [ ] "))
-        .count();
-    if why_not.is_empty() && open <= tasks.len() {
+    if why_not.is_empty() && open_boxes(&read.tasks) <= tasks.len() {
         why_not.push(format!("{} would leave {name} no open box: the feature's last tick runs the closing check, which a withdrawal does not - close it with make tick F={number}", tasks.join(" ")));
     }
     if !why_not.is_empty() {
@@ -289,6 +284,21 @@ fn withdraw(
         "task-withdraw: changed {changed} - nothing staged or committed{recorded}"
     );
     Ok(Ok(out))
+}
+
+/// The open boxes of a tasks.md's `text`.
+fn open_boxes(text: &str) -> usize {
+    text.lines().filter(|l| l.starts_with("- [ ] ")).count()
+}
+
+/// WHETHER `tasks` ARE THE LAST OPEN BOXES of `feature`'s tasks.md in `cwd`'s repository (468 T143): what a withdrawal refuses, since
+/// the feature's last tick runs the closing check and a withdrawal does not - so `make builder-done ALREADY_BUILT=` ticks them in its
+/// place. False where no single spec directory holds a tasks.md (the withdrawal's own refusal says so).
+#[must_use]
+pub fn last_boxes(cwd: &Path, feature: &str, tasks: &[String]) -> bool {
+    spec_dir(&repo_root(cwd), feature)
+        .and_then(|d| std::fs::read_to_string(d.join("tasks.md")).ok())
+        .is_some_and(|text| open_boxes(&text) <= tasks.len())
 }
 
 /// `l7r-gate task-withdraw <feature> <task(s)>` from `cwd`, `why` what `TASK_WHY` says.

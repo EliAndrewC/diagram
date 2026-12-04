@@ -328,3 +328,19 @@ fn a_withdrawal_where_git_fails_is_not_recorded_and_says_so() {
         said.starts_with("; not recorded in the event log - ") && said.contains("bad config");
     assert!(words, "{said}");
 }
+
+/// RED FIRST (468 T143): whether the tasks named are the feature's last open boxes - which a withdrawal refuses and `make builder-done
+/// ALREADY_BUILT=` ticks in its place; no spec directory is never the last.
+#[test]
+fn the_last_open_boxes_are_told_from_the_rest() {
+    let dir = repo("withdraw-last");
+    let root = root_of(&dir);
+    put(
+        &root,
+        "specs/9001-x/tasks.md",
+        "# Tasks\n\n- [ ] T01 one\n- [x] T02 two\n- [ ] T03 three\n",
+    );
+    assert!(!super::last_boxes(&root, "9001", &words(&["T01"])));
+    assert!(super::last_boxes(&root, "9001", &words(&["T01", "T03"])));
+    assert!(!super::last_boxes(&root, "9002", &words(&["T01", "T03"])));
+}

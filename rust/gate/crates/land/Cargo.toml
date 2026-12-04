@@ -14,6 +14,8 @@ l7r_gate_ci = { path = "../ci" }
 l7r_gate_claims = { path = "../claims" }
 l7r_gate_cohort = { path = "../cohort" }
 l7r_gate_core = { path = "../core" }
+# `make builder-done ALREADY_BUILT=` writes the feature report before it ticks a feature's last box (468 T143)
+l7r_gate_measure = { path = "../measure" }
 # a carried plan-review.json is merged in process (451 T292)
 l7r_gate_plan = { path = "../plan" }
 l7r_gate_reviews = { path = "../reviews" }

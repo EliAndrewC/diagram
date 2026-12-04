@@ -776,7 +776,7 @@ pub fn cli_held(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Reply {
             return unfinished::cli(&l7r_gate_task::tick::repo_root(tree));
         }
         Some("--carry") => return carry::cli(&args[1..], &l7r_gate_task::tick::repo_root(cwd)),
-        Some("--hand-in") => return hand_in::cli(&args[1..], cwd),
+        Some("--hand-in") => return hand_in::cli(&args[1..], cwd, hold),
         // git's union driver for the pulls of main (461 T187): the review ledger by row, every other union file git's union
         Some("--merge-union") => return carry::ledger::driver(&args[1..]),
         // git's tasks driver for the pulls of main (461 T240): a tasks.md by the carry's rules
