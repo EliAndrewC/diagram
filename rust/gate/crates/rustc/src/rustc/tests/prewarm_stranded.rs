@@ -254,14 +254,15 @@ fn a_sweep_skips_an_unmarked_or_unreadable_entry_reads_each_build_s_own_target_a
         let _ = child.kill();
         let _ = child.wait();
     }
-    assert_eq!(
-        said.stdout
-            .matches("read before the kill: none written")
-            .count(),
-        2,
-        "{}",
-        said.stdout
-    );
+    // the sweep's own lines alone: the 50 ms bound holds the fake cargo's builds too, and under load one of them runs past it
+    // and is killed as hung, its line ending "none written" as well (470 T91: 5 of 12 parallel runs red on that third line)
+    let stranded = said
+        .stdout
+        .lines()
+        .filter(|l| l.starts_with("prewarm: a stranded pre-warm build, pid "))
+        .filter(|l| l.ends_with("read before the kill: none written"))
+        .count();
+    assert_eq!(stranded, 2, "{}", said.stdout);
     assert!(!said.stdout.contains(&format!("pid {} (", u32::MAX - 2)));
     assert!(!said.stdout.contains(&format!("pid {} (", u32::MAX - 3)));
     assert!(own_killed, "the build with its own target was not killed");

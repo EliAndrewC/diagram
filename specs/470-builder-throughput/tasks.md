@@ -26,3 +26,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T91 [bugfix] prewarm_stranded test is flaky: 4 of 25 parallel runs red (found by lane repair r198, 2026-12-03, report /diagram/.git/l7r-reports/main-r198.md; its first filing, 470 T90, was lost when the tree was restored)
       research: rendering
+- [ ] T92 [bugfix] rustc test room::a_third_wide_slot_is_taken_only_while_the_shared_cap_has_a_wide_build_s_room still flakes after r197's fix (9b1523030d): 'taken at once' at rust/gate/crates/rustc/src/rustc/tests/room.rs:56, red 1 of 12 runs of the crate's test binary at --test-threads=64 (found by 470 T91, 2026-12-04)
+      research: rendering
