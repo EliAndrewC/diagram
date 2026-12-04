@@ -142,7 +142,6 @@ fn command(a: &Ask, key: &str, kind: &str) -> String {
     format!("make builder-brief T={} F={key} KIND={kind}", a.task)
 }
 
-/// The sizing refusal `a` earns from its own words, before any file is read; none where it is sized.
 /// `ENTRY=` as the queue entry's ordinal; none where it is not given or is no number above 0.
 fn entry(a: &Ask) -> Option<u64> {
     a.entry.parse::<u64>().ok().filter(|k| *k > 0)
@@ -174,6 +173,7 @@ fn logged(
     builder_tree::log_in(common, &line);
 }
 
+/// The sizing refusal `a` earns from its own words, before any file is read; none where it is sized.
 fn sizing(a: &Ask, key: &str) -> Option<String> {
     if !a.entry.is_empty() && entry(a).is_none() {
         return Some(format!("builder-brief: refused - ENTRY={} is no entry's number: give it as make builder-next prints it (ENTRY=1 is the task's first line of the queue), or leave it out\n{USAGE}", a.entry));

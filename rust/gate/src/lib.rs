@@ -115,7 +115,6 @@ fn gate_tree() -> PathBuf {
     std::env::var_os("L7R_GATE_TREE").map_or_else(top, PathBuf::from)
 }
 
-/// `L7R_CACHE_OFF` set to anything but empty or `0` turns the content cache off.
 /// The working directory, where the landing, the lane (feature 461 T11: `make lane`, from any tree of the clone), `claim` and
 /// `make-docs` start.
 fn here() -> PathBuf {
@@ -147,6 +146,7 @@ fn land_or_hand_in(args: &[String]) -> Reply {
     reply
 }
 
+/// `L7R_CACHE_OFF` set to anything but empty or `0` turns the content cache off.
 fn cache_off(value: Option<&str>) -> bool {
     value.is_some_and(|v| !v.is_empty() && v != "0")
 }

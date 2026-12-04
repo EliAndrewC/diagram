@@ -239,7 +239,6 @@ fn the_single_answers_come_first_in_mains_order() {
     assert_eq!(run(&dir, &["--nonsense"]).code, 2);
 }
 
-/// A clone beside the tree, `origin/main` at its first commit, its session's event log written `hours` ago.
 /// A copy of `from`, file for file.
 fn copy_tree(from: &Path, to: &Path) {
     std::fs::create_dir_all(to).unwrap();

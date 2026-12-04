@@ -292,7 +292,6 @@ fn glyph(cx: &Ctx, atype: &str, ptext: &str, named: &[String]) -> Result<bool, A
     Ok(false)
 }
 
-/// The round is not spent on unverified work (feature 240), unless `REVIEW_PREREQ_OK="<why>"`.
 /// The paired gate of `unit` (`reviews prereq gate-state`): its snapshot's where the review tree took it, else the clone's (451 T164).
 fn snap_gate(cx: &Ctx, unit: &str) -> String {
     let clone = cx.clone.to_string_lossy();
@@ -303,6 +302,7 @@ fn snap_gate(cx: &Ctx, unit: &str) -> String {
     reviews(cx, &args).out.trim().to_owned()
 }
 
+/// The round is not spent on unverified work (feature 240), unless `REVIEW_PREREQ_OK="<why>"`.
 fn prerequisites(
     cx: &Ctx,
     atype: &str,

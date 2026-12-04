@@ -11,7 +11,8 @@
 //!
 //! 1. REFUSES WITH NOTHING DONE where the tree holds an operation git left unfinished (a cherry-pick, merge, revert, rebase), an
 //!    unmerged path, a conflict's markers in a changed file (`conflict_marker_hooks::has_conflict`, its exemption kept), nothing
-//!    to commit, a changed guard file with no `GUARD=` (the refusal prints the exact re-run), or a done commit of one of the tasks
+//!    to commit, a scratch file at the repository's root or an item inserted under another's doc comment ([`delta`], 468 T151),
+//!    a changed guard file with no `GUARD=` (the refusal prints the exact re-run), or a done commit of one of the tasks
 //!    that is not yet carried and that the tree's handout did not build on (the ref is never written over while its commit waits;
 //!    since 461 T09, plan D14, `make builder-tree` applies such a commit onto the task's next tree uncommitted, [`build_on`], logged
 //!    `builds-on`, and that hold's commit supersedes the ref; with no apply program it refuses the handout, [`handout_waits`], 451
@@ -350,6 +351,30 @@ fn unfit(tree: &Path, a: &Ask) -> Option<String> {
         |path: &String| std::fs::read_to_string(tree.join(path)).is_ok_and(|t| has_conflict(&t));
     if let Some((_, path)) = paths.iter().find(|(_, path)| marked(path)) {
         return Some(format!("builder-done: refused - nothing done: a conflict's markers stand in {path} of {at}; resolve them, then run this again\n"));
+    }
+    let strays = delta::stray(&paths);
+    if !strays.is_empty() {
+        let each: Vec<String> = strays
+            .iter()
+            .map(|s| format!("{s} (rm {})", tree.join(s).display()))
+            .collect();
+        return Some(format!("builder-done: refused - nothing done: a scratch file at the repository's root: {} - a builder's scratch goes in the scratchpad, never the tree (468 T151); remove each, then run this again\n", each.join("; ")));
+    }
+    let (_, diff, _) = git(
+        tree,
+        &[
+            "diff",
+            "HEAD",
+            "--no-color",
+            "--no-ext-diff",
+            "-U1",
+            "--",
+            "*.rs",
+        ],
+    );
+    let docs = delta::displaced(&diff);
+    if !docs.is_empty() {
+        return Some(format!("builder-done: refused - nothing done: an item inserted between another item's doc comment and that item takes its doc (468 T151): {} - move the inserted item above that doc comment, then run this again\n", docs.join("; ")));
     }
     if let Some(why) = rest::unapplied(tree, &paths) {
         return Some(why);
@@ -712,6 +737,7 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env, msg: &str, guard: &str
 
 mod answered;
 mod build_on;
+mod delta;
 mod found;
 mod listing;
 mod parts;

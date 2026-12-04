@@ -1,0 +1,113 @@
+//! THE HAND-IN READS ITS OWN DELTA (468 T151) for the two defects the lane's fix-ups carried into the tier review that no check of
+//! theirs could see - the tests, the lint, the format, the coverage and the line bar all pass them:
+//!
+//! - AN ITEM INSERTED UNDER ANOTHER'S DOC COMMENT ([`displaced`]): a new `fn` put between an existing item's `///` lines and that
+//!   item, so the doc now documents the new item and the old one has none (f176 in lane-124's fix-up ee42b338c8, again as f183 in
+//!   lane-125's 48c4a2da2d). Measured over develop's 4,895 commits since 2026-11-15 (the rule as written here): 8 commits did it,
+//!   all 8 real, 2 of them found by a review;
+//! - A SCRATCH FILE AT THE REPOSITORY'S ROOT ([`stray`]): a builder's marker or log written by a relative path into its tree (f211,
+//!   lane-160's fix-up f216bf13f9 committed another task's empty `468-t147-done.log`). Every root file added since 2026-11-01 that
+//!   was no project file was one of three such: `468-t147-done.log`, `.git-468-t133-done.log` and `l7r-guard-permits.jsonl`.
+//!
+//! Both are asked in [`super::unfit`], so a fix-up's hand-in (`land`'s `hand_in/fixup.rs`, `Found::unfit`) and a builder's alike are
+//! refused with nothing done. Of the 12 findings the tier review filed as a fix-up's own from 2026-12-03 to 2026-12-04, these catch 3
+//! (f176, f183, f211); the rest are a judgment only a review makes (`specs/468-landing-lane-pipeline`, T151's report).
+
+/// What starts a Rust item, after any `pub`, `pub(...)` and qualifier.
+const ITEMS: [&str; 10] = [
+    "fn ",
+    "struct ",
+    "enum ",
+    "impl",
+    "mod ",
+    "trait ",
+    "type ",
+    "const ",
+    "static ",
+    "macro_rules!",
+];
+
+/// Whether `line` starts an item (not an attribute, a doc line or a statement).
+fn item(line: &str) -> bool {
+    let mut rest = line.trim_start();
+    if let Some(after) = rest.strip_prefix("pub") {
+        rest = after
+            .strip_prefix('(')
+            .map_or(after, |a| a.split_once(')').map_or(a, |(_, r)| r));
+        rest = rest.trim_start();
+    }
+    for word in ["async ", "unsafe ", "extern \"C\" "] {
+        rest = rest.strip_prefix(word).unwrap_or(rest);
+    }
+    ITEMS.iter().any(|k| rest.starts_with(k))
+}
+
+/// Each `.rs` file of `diff` (`git diff -U1` text) where a run of added lines directly under an unchanged `///` line holds a new
+/// item and ends at an unchanged line: `<path>: the doc comment `<line>` now stands on the inserted `<item>``. A doc line, an
+/// attribute added on the old item, or the old item's own line rewritten (a removed line breaks the run) is none.
+pub(super) fn displaced(diff: &str) -> Vec<String> {
+    let lines: Vec<&str> = diff.lines().collect();
+    let mut file = "";
+    let mut found = Vec::new();
+    for (i, line) in lines.iter().enumerate() {
+        if let Some(path) = line.strip_prefix("+++ ") {
+            file = path.strip_prefix("b/").unwrap_or(path);
+            continue;
+        }
+        let Some(doc) = line
+            .strip_prefix(' ')
+            .map(str::trim)
+            .filter(|l| l.starts_with("///"))
+        else {
+            continue;
+        };
+        if !file.ends_with(".rs") {
+            continue;
+        }
+        let run: Vec<&str> = lines[i + 1..]
+            .iter()
+            .map_while(|l| l.strip_prefix('+').filter(|_| !l.starts_with("+++ ")))
+            .collect();
+        let after = lines
+            .get(i + 1 + run.len())
+            .is_some_and(|l| l.starts_with(' '));
+        let first = run
+            .iter()
+            .map(|l| l.trim())
+            .find(|l| !l.starts_with("///") && !l.starts_with("#["));
+        if let Some(new) = first.filter(|l| after && item(l)) {
+            found.push(format!(
+                "{file}: the doc comment `{doc}` now stands on the inserted `{new}`"
+            ));
+        }
+    }
+    found
+}
+
+/// Whether `name`, a root file's, has a scratch file's shape: a log (`.log`, `.jsonl`) or a builder's `<feature>-t<n>-` prefix.
+fn scratch(name: &str) -> bool {
+    if name.ends_with(".log") || name.ends_with(".jsonl") {
+        return true;
+    }
+    name.match_indices("-t").any(|(at, _)| {
+        let digits: String = name[at + 2..]
+            .chars()
+            .take_while(char::is_ascii_digit)
+            .collect();
+        at > 0
+            && name[..at].ends_with(|c: char| c.is_ascii_digit())
+            && !digits.is_empty()
+            && name[at + 2 + digits.len()..].starts_with('-')
+    })
+}
+
+/// The new files at the repository's root (`changed`'s untracked or added paths with no `/`) that have a scratch file's shape.
+pub(super) fn stray(changed: &[(String, String)]) -> Vec<String> {
+    changed
+        .iter()
+        .filter(|(xy, path)| {
+            (xy == "??" || xy.starts_with('A')) && !path.contains('/') && scratch(path)
+        })
+        .map(|(_, path)| path.clone())
+        .collect()
+}
