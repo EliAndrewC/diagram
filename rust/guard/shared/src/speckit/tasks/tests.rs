@@ -248,7 +248,7 @@ fn all_text_at_reads_the_revs_parts_in_order_then_its_tails() {
     );
     let keys = ["9", "12", "10", "11", "9"];
     let mut texts = super::TextsAt::new(&root, "HEAD");
-    texts.prefetch(keys);
+    texts.prefetch(&keys);
     for k in keys {
         assert_eq!(texts.get(k), all_text_at(&root, "HEAD", k), "{k}");
     }

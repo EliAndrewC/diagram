@@ -41,10 +41,17 @@ fn read(clone: &Path, file: &str, agent: &str, at: f64) -> Vec<Answer> {
 }
 
 fn refused(answers: &[Answer]) -> String {
-    match answers {
-        [Answer::Refuse(text)] => text.clone(),
-        other => panic!("expected one refusal, got {other:?}"),
-    }
+    let [Answer::Refuse(text)] = answers else {
+        panic!("expected one refusal, got {answers:?}")
+    };
+    text.clone()
+}
+
+/// The helper's own miss, so its panic is a line a test reaches (repair r214).
+#[test]
+#[should_panic(expected = "expected one refusal, got []")]
+fn the_helper_panics_where_no_refusal_came() {
+    refused(&[]);
 }
 
 #[test]

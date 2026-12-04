@@ -14,8 +14,8 @@
 //! session's own included): a name does not follow the next switch, which is what the GM asked for; the allowed names are a list, so a model alias
 //! the harness adds later is refused until someone decides its tier. WHY haiku is second to sonnet (measured, feature 251 R7): sonnet extracted a
 //! table exactly as an opus reader had, haiku misread its columns - the message keeps only the rule that follows from it, and names
-//! neither this file nor the rulings' dates (message-check, 451 T216: a reader of the refusal acts on none of them). A DEFINED type passes whatever it names: its file pins its tier, and it is
-//! judged before the model is read.
+//! neither this file nor the rulings' dates (message-check, 451 T216: a reader of the refusal acts on none of them). A DEFINED type passes whatever it names where its file pins its tier, judged
+//! before the model is read; one whose file pins none (`builder`, [`session_type`]) runs on the session's model, and a model named on it is refused.
 //!
 //! THE LINE PASSES ONLY ON A TYPE MEASURED TO INHERIT (feature 451 T217): a built-in type's own definition can set a model, and the harness then
 //! runs that one whatever the prompt says - so a marked `Explore` was recorded `session-model` while it ran Opus under a Fable session. The types
@@ -56,6 +56,22 @@ pub(crate) const READING: [&str; 2] = ["sonnet", "haiku"];
 /// with no `model` ran Fable 5.2; `Explore` with no `model` ran Opus 5.5 (its built-in definition's) and with `model: sonnet` ran Sonnet 5.5, so
 /// it is not here. Matched exactly, as the harness names them. A type joins this list by the same probe, its date beside it.
 pub(crate) const INHERITS: [&str; 3] = ["general-purpose", "Plan", "claude"];
+
+/// Whether the agent file `file` pins no `model:` (or pins `model: inherit`), so its DEFINED type runs on the session's model: `builder`
+/// (470 T103, the checks crate's `SESSION_TIER`). PROBED 2026-12-04 on an Opus 5.5 session (repair r214, review f214): a model-less
+/// `builder` Agent dispatch ran `claude-opus-5-5`, and so did the lane's headless `claude -p --agent builder` (no `--model`, the user's
+/// default `opus[1m]`). A model named on its dispatch would override the file and not follow the GM's switch, so [`judge`] refuses it.
+pub(crate) fn session_type(file: &Path) -> bool {
+    let text = std::fs::read_to_string(file).unwrap_or_default();
+    let mut lines = text.lines();
+    if lines.next().map(str::trim) != Some("---") {
+        return false;
+    }
+    !lines
+        .take_while(|l| l.trim() != "---")
+        .filter_map(|l| l.split_once(':'))
+        .any(|(k, v)| k.trim() == "model" && v.trim() != "inherit")
+}
 
 /// `INHERITS` as a refusal says it: `` `general-purpose`, `Plan` and `claude` ``.
 pub(crate) fn inheriting() -> String {
@@ -124,13 +140,15 @@ pub(crate) fn judge(event: &Event, session: &Session, tree: &Path) -> Vec<Answer
         );
         return Vec::new();
     }
-    if root_of(event, session, tree)
+    let file = root_of(event, session, tree)
         .join(".claude/agents")
-        .join(format!("{kind}.md"))
-        .is_file()
-    {
+        .join(format!("{kind}.md"));
+    if file.is_file() && !session_type(&file) {
         note(&format!("{kind} pins its tier in its file"), "pinned-type");
         return Vec::new();
+    }
+    if file.is_file() {
+        return session_typed(event, session, kind, model);
     }
     if READING.contains(&model) {
         note(&format!("{kind} on {model}"), "model-named");
@@ -194,6 +212,31 @@ pub(crate) fn judge(event: &Event, session: &Session, tree: &Path) -> Vec<Answer
     );
     vec![Answer::Refuse(format!(
         "\n\u{1b}[1mBLOCKED: {head}\u{1b}[0m\n{RULE}"
+    ))]
+}
+
+/// A dispatch of a defined type whose file pins no model ([`session_type`]): with none named it runs on the session's and passes, no
+/// `SESSION_MODEL:` line owed (its file decided); a model named is refused.
+fn session_typed(event: &Event, session: &Session, kind: &str, model: &str) -> Vec<Answer> {
+    let (verdict, detail, rule) = if model.is_empty() {
+        (
+            "permitted",
+            format!("{kind} on the session's model: its file pins none"),
+            "session-type",
+        )
+    } else {
+        (
+            "blocked",
+            format!("{kind} on {model}"),
+            "session-type-named",
+        )
+    };
+    log::fire("agent-model", verdict, &detail, rule, &event.input, session);
+    if model.is_empty() {
+        return Vec::new();
+    }
+    vec![Answer::Refuse(format!(
+        "\n\u{1b}[1mBLOCKED: this `{kind}` agent names `{model}`, but its file pins no model so that it runs on the session's - omit `model`.\u{1b}[0m"
     ))]
 }
 

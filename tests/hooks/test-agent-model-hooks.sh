@@ -86,6 +86,14 @@ dispatch '{"subagent_type":"quote-check","model":"opus","prompt":"check hamlets"
 dispatch '{"subagent_type":"quote-check","prompt":"check hamlets","description":"x"}'
 [ "$(rc)" -eq 0 ] && ok "a type with an agent file passes with no model - its file pins its tier" || no "a pinned type was refused" "(rc=$(rc))"
 logged pinned-type && ok "...recorded permitted/pinned-type" || no "pinned-type not recorded"
+printf -- '---\nname: builder\nomitClaudeMd: true\n---\nbody\n' > "$FIX/.claude/agents/builder.md"
+dispatch '{"subagent_type":"builder","model":"opus","prompt":"BUILDER-BRIEF x","description":"x"}'
+[ "$(rc)" -eq 2 ] && ok "a defined type whose file pins no model refuses a named one (repair r214, f214)" || no "a builder naming opus passed" "(rc=$(rc))"
+grep -q 'names `opus`, but its file pins no model' "$T/err" && ok "...the message says its file pins none and to omit model" || no "the message does not say why"
+logged session-type-named && ok "...recorded blocked/session-type-named" || no "session-type-named not recorded"
+dispatch '{"subagent_type":"builder","prompt":"BUILDER-BRIEF x","description":"x"}'
+[ "$(rc)" -eq 0 ] && ok "...and with no model it passes, no SESSION_MODEL line owed" || no "a model-less builder was refused" "(rc=$(rc))"
+logged session-type && ok "...recorded permitted/session-type" || no "session-type not recorded"
 dispatch '{"subagent_type":"fork","prompt":"continue this","description":"x"}'
 [ "$(rc)" -eq 0 ] && ok "a fork passes: a model on it is ignored by the harness" || no "a fork was refused" "(rc=$(rc))"
 logged fork-inherits && ok "...and is RECORDED permitted/fork-inherits, so the spend shows in the audit" || no "fork-inherits not recorded"
