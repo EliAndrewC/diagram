@@ -308,6 +308,24 @@ export L7R_OWED_NOW=2000000
 rc=0; final_stop 'Waiting on the lane.' || rc=$?
 [ "$rc" -eq 0 ] && ok "a closed item holds nothing" || no "a closed item held" "(rc=$rc)"
 out=$(owe_cmd owed "$FIX"); seen out -q "nothing is owed" && ok "...and the list is empty" || no "make owed after the close" "$out"
+# 468 T142: #140's WHEN said 2026-12-04 and its Stop was held at 2026-12-04T04:08:25Z, 23:08 on the 3rd by the GM's clock (UTC-5)
+owe_cmd owe "$FIX" "the tick-route count" "1970-01-24" >/dev/null   # #3, written at 2000000, 1970-01-24T03:33:20Z
+out=$(prompt_call); [ "$out" = 'owed: 1 open, none due - `make owed`' ] && ok "a dated WHEN is the GM's date: at 03:33Z, 22:33 the day before by his clock, it is not due (468 T142)" || no "due by the UTC date" "$out"
+export L7R_OWED_NOW=2018000   # 1970-01-24T08:33:20Z, 00:33 on the 24th by his clock... written over 5 h ago
+TRD="$FIX/../transcript/subagents"; mkdir -p "$TRD"
+jq -nc '{agentType:"general-purpose",description:"Measure tick routes to main",spawnDepth:1}' > "$TRD/agent-ag142.meta.json"
+jq -nc '{type:"user",message:{content:"Read-only, for owed #3: count the ticks by their route."}}' > "$TRD/agent-ag142.jsonl"
+: > "$TR"; turn_starts "1970-01-24T08:33:00.000Z"
+jq -nc '{type:"user",message:{content:[{type:"tool_result",content:"launched"}]},toolUseResult:{status:"async_launched",agentId:"ag142"}}' >> "$TR"
+rc=0; final_stop 'Measuring the routes.' || rc=$?
+[ "$rc" -eq 0 ] && ok "a due item whose work a running agent of the session holds (its prompt names #3) passes the Stop (468 T142)" || no "held while its agent ran" "(rc=$rc) $(cat "$HOOK_ERR")"
+out=$(jq -nc '{session_id:"t1",prompt:"go",transcript_path:$ARGS.positional[0]}' --args -- "$TR" | ( cd "$FIX" && "$HOOK" prompt 2>/dev/null ))
+[ "$out" = 'owed: 1 open, none due - `make owed`' ] && ok "...and the prompt's line does not name it as due while that agent runs" || no "named due while in hand" "$out"
+printf '{"type":"user","message":{"content":"<task-notification><task-id>ag142</task-id><status>completed</status></task-notification>"}}\n' >> "$TR"
+rc=0; final_stop 'Measured.' || rc=$?
+[ "$rc" -eq 2 ] && grep -q "#3 the tick-route count" "$HOOK_ERR" && ok "...and once that agent has ended, the due item holds the Stop" || no "not held after its agent ended" "(rc=$rc) $(cat "$HOOK_ERR")"
+grep -q "names #<n>" "$HOOK_ERR" && ok "...its message saying how an agent's work holds an item" || no "the message names no in-flight pass" "$(cat "$HOOK_ERR")"
+owe_cmd owed-done "$FIX" 3 "counted" >/dev/null; rm -rf "$FIX/../transcript"
 
 echo "15. a STANDING CHANGE in how the session works is held until escalation-check has ruled it (461 T143)"
 export L7R_OWED_NOW=3000000   # 1970-02-04T17:20:00Z

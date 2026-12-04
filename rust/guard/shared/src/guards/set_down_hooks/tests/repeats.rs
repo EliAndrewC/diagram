@@ -136,3 +136,26 @@ fn a_builder_s_own_sub_agent_runs_while_its_dispatcher_does() {
     append(&tr, &notice("b1", FINISHED));
     assert!(!still_running(&tr, "c3").unwrap());
 }
+
+/// 468 T142: the owed list's in-flight pass reads each running agent's description and prompt; an ended one and a missing transcript
+/// give none.
+#[test]
+fn the_running_agents_briefs_are_their_descriptions_and_prompts() {
+    use super::super::running_briefs;
+    let (_dir, _c, tr) = world("briefs", "no");
+    super::agent(&tr, "m1", 1, "Measure tick routes to main");
+    let dir = tr.with_extension("").join("subagents");
+    let first = json!({"type": "user", "message": {"content": "for owed #140: count them"}});
+    std::fs::write(dir.join("agent-m1.jsonl"), format!("{first}\n")).unwrap();
+    super::agent(&tr, "m2", 1, "ended");
+    append(
+        &tr,
+        "<task-notification><task-id>m2</task-id></task-notification>",
+    );
+    let briefs = running_briefs(&tr).unwrap();
+    assert_eq!(
+        briefs,
+        vec!["Measure tick routes to main\nfor owed #140: count them".to_owned()]
+    );
+    assert!(running_briefs(&tr.with_extension("gone")).is_err());
+}

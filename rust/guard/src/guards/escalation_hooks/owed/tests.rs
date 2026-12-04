@@ -276,3 +276,23 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
     assert!(err.contains("cannot be written"));
     assert_eq!(rulings_since(&d, "").len(), 5);
 }
+
+/// 468 T142: a date alone is the GM's date (UTC-5, the knob's seam beside it); a time is UTC; an agent of the session holds an item
+/// whose `#<id>` its description or prompt names, and nothing else.
+#[test]
+fn a_date_is_the_gm_s_and_a_running_agent_s_named_item_is_in_hand() {
+    use super::{due, in_hand, running, utc_offset_hours};
+    let day = json!({"when": "1970-01-02"});
+    assert_eq!(utc_offset_hours(), -5);
+    // 04:00Z is the 1st by the GM's clock, 05:00Z his midnight; a time is UTC
+    assert!(!due(&day, 86_400 + 4 * 3600));
+    assert!(due(&day, 86_400 + 5 * 3600));
+    let timed = json!({"when": "1970-01-02T00:30"});
+    assert!(due(&timed, 86_400 + 1800) && !due(&timed, 86_400 + 1799));
+    crate::shared::env::set("L7R_OWED_UTC_OFFSET_HOURS", "0");
+    assert!(due(&day, 86_400));
+    let briefs = vec!["Measure tick routes\nfor owed #140: count them".to_owned()];
+    assert!(in_hand(&briefs, 140));
+    assert!(!in_hand(&briefs, 14) && !in_hand(&briefs, 1400) && !in_hand(&[], 140));
+    assert!(running("").is_empty() && running("/nonexistent/t.jsonl").is_empty());
+}

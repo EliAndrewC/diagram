@@ -396,7 +396,8 @@ fn owed_rule(
             }
         }
     }
-    let late = owed::remind(clone, owed::now());
+    // GUARD_EDIT_OK: feature 468 T142 - a due item a running agent of the session holds passes
+    let late = owed::remind(clone, owed::now(), field(&event.input, "transcript_path"));
     if late.is_empty() {
         return None;
     }
@@ -408,7 +409,7 @@ fn owed_rule(
         &event.input,
         session,
     );
-    Some(format!("OWED, DUE:\n  {}\nDo each and close it: make owed-done ID=<n> [NOTE=\"<what was done>\"]\nOne left open is named again in {} minutes; `make owed` lists them.", late.join("\n  "), owed::hold_minutes()))
+    Some(format!("OWED, DUE:\n  {}\nDo each and close it: make owed-done ID=<n> [NOTE=\"<what was done>\"]\nIts work out already? A Stop passes while an agent whose prompt names #<n> runs.\nOne left open is named again in {} minutes; `make owed` lists them.", late.join("\n  "), owed::hold_minutes()))
 }
 
 /// The filter's own dispatch and return, kept for the promise rule: its return is a task notification, a NEW turn, so the turn's

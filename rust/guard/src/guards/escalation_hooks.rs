@@ -676,7 +676,9 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
     } else if event.name == "UserPromptSubmit" {
         // GUARD_EDIT_OK: feature 461 T143 - the open owed items, one line a prompt; a subagent's prompt is not the session's
         let mine = field(&event.input, "agent_id").is_empty();
-        let note = mine.then(|| owed::note(&clone)).flatten();
+        // GUARD_EDIT_OK: feature 468 T142 - a due item a running agent holds is not named
+        let transcript = field(&event.input, "transcript_path");
+        let note = mine.then(|| owed::note(&clone, transcript)).flatten();
         note.map(Answer::Print).into_iter().collect()
     } else {
         pretool(event, session, &clone)

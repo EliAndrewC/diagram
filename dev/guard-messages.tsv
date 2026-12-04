@@ -502,6 +502,7 @@ ce0f272918914000	BASELINE	314	make-only-hooks	refuse	unreviewed - stood before 4
 ce34fe125942135e	BASELINE	330	clone-sync-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: <path> is already occupied by another live session (sid-live-other) - two
 ce525931d0870695	PASS	1274	static-runs-hooks	refuse	ab4ce3468df812919		BLOCKED: TN of N-rust-codebase has run `make static` N times since its
 ce80c5112e13be26	PASS	266	record-edit-hooks	refuse	a321d8220347ee8b7		BLOCKED: q:N's checks have returned, and this edit is none of the
+cf26de6bd3348b80	PASS	300	escalation-hooks	refuse	adc1e032097a11c3a		OWED, DUE: <the line> Do each and close it: make owed-done ID=<n>
 cf2b8bf2b62d3c5e	BASELINE	472	engine-freeze-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine edit while a map review is still running -
 cf70b6da25710e2b	BASELINE	798	claims-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: the research claims sheet is not opened by hand (Bash). Ask
 cf9256af62d1e048	PASS	597	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): this move of `staging` gives git no <old> commit id

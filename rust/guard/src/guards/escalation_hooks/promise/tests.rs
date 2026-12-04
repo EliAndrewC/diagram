@@ -273,9 +273,10 @@ fn an_open_item_is_named_once_its_date_has_come() {
     run(&d, &["owe", "add .gitignore", "1970-01-13"]);
     run(&d, &["owe", "the three-week check", "1970-01-13T06:00"]);
     assert!(stop(&d, &rows, "Waiting.").is_empty());
-    crate::shared::env::set("L7R_OWED_NOW", "1036799");
+    // a date alone is the GM's (468 T142): the 13th begins at 05:00Z
+    crate::shared::env::set("L7R_OWED_NOW", "1054799");
     assert!(stop(&d, &rows, "Waiting.").is_empty());
-    crate::shared::env::set("L7R_OWED_NOW", "1036800");
+    crate::shared::env::set("L7R_OWED_NOW", "1054800");
     let got = stop(&d, &rows, "Waiting.");
     assert!(refused(
         &got,

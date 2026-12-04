@@ -294,6 +294,22 @@ fn runs(
     }
 }
 
+// GUARD_EDIT_OK: feature 468 T142 - the owed list's Stop passes a due item a running agent's brief names
+/// The brief of each agent the session's transcript `path` reads as running ([`running`]'s reading): its description and its prompt
+/// (`builders::brief_text`), a bare line for a running id with neither (a background shell). The owed list's in-flight pass reads it
+/// (468 T142).
+///
+/// # Errors
+/// The transcript, or an agent's own, cannot be read.
+pub fn running_briefs(path: &Path) -> std::io::Result<Vec<String>> {
+    let dir = subagents(path);
+    let ids = running(path)?;
+    Ok(ids
+        .iter()
+        .map(|id| builders::brief_text(&dir, id))
+        .collect())
+}
+
 /// The session's `subagents` directory, beside its transcript.
 fn subagents(path: &Path) -> PathBuf {
     path.with_extension("").join("subagents")

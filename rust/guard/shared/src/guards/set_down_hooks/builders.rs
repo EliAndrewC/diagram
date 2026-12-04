@@ -182,6 +182,18 @@ pub(super) fn task_ids(text: &str) -> Vec<String> {
     out
 }
 
+// GUARD_EDIT_OK: feature 468 T142 - an agent's description and prompt, for the owed list's in-flight pass
+/// Agent `id`'s description (its meta's) and prompt as one text, in the session's `subagents` directory `dir` (468 T142).
+pub(super) fn brief_text(dir: &Path, id: &str) -> String {
+    let meta = meta(dir, id).unwrap_or(Value::Null);
+    let description = meta
+        .get("description")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let prompt = prompt_text(&dir.join(format!("agent-{id}.jsonl")));
+    format!("{description}\n{prompt}")
+}
+
 /// An agent's prompt: its own transcript's first record's text, "" where it has none.
 fn prompt_text(transcript: &Path) -> String {
     let Ok(file) = File::open(transcript) else {

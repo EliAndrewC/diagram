@@ -19,6 +19,7 @@
 // GUARD_EDIT_OK: feature 461 T143 - the promise check and the owed list, a new module of the escalation Stop hook
 // GUARD_EDIT_OK: feature 468 T106 - a Stop and a prompt name only a due owed item
 // GUARD_EDIT_OK: feature 468 T132 - a promise an open owed item already holds passes the Stop
+// GUARD_EDIT_OK: feature 468 T142 - a dated item is due by the GM's date, and one a running agent holds is not named
 
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
@@ -153,8 +154,19 @@ fn shown(id: usize, row: &Value) -> String {
     format!("#{id} {note} (when: {when}; owed {utc})")
 }
 
+/// CONVENTION knob (`L7R_OWED_UTC_OFFSET_HOURS` overrides): the GM's clock against UTC, his standard time (America/New_York, UTC-5).
+/// A date-only `when` is his date (468 T142: #140's `2026-12-04` held a Stop at 2026-12-04T04:08:25Z, 23:08 on the 3rd by his clock).
+/// Standard time all year: under daylight time an item comes due an hour late, never early.
+const UTC_OFFSET_HOURS: i64 = -5;
+
+pub(crate) fn utc_offset_hours() -> i64 {
+    let set = crate::shared::env::opt("L7R_OWED_UTC_OFFSET_HOURS");
+    set.and_then(|v| v.parse().ok()).unwrap_or(UTC_OFFSET_HOURS)
+}
+
 /// Whether `row`'s trigger has come by `now`: its `when` opens with a date (`YYYY-MM-DD`, optionally `THH:MM` or ` HH:MM`) at or
-/// before `now`'s stamp. A `when` that names an event is never due here - the hook cannot see an event come.
+/// before `now`'s stamp - a date alone read on the GM's clock ([`utc_offset_hours`], 468 T142), a time as UTC, the clock of every
+/// stamp the list writes. A `when` that names an event is never due here - the hook cannot see an event come.
 pub(crate) fn due(row: &Value, now: u64) -> bool {
     let when = field(row, "when").trim().as_bytes();
     let digit = |i: usize| when.get(i).is_some_and(u8::is_ascii_digit);
@@ -167,26 +179,52 @@ pub(crate) fn due(row: &Value, now: u64) -> bool {
     let timed =
         matches!(when.get(10), Some(b'T' | b' ')) && shape(&[11, 12, 14, 15], &[(13, b':')]);
     let mut at = String::from_utf8_lossy(&when[..10]).into_owned();
+    let mut clock = now;
     if timed {
         at.push('T');
         at.push_str(&String::from_utf8_lossy(&when[11..16]));
+    } else {
+        let shifted = i64::try_from(now).unwrap_or(i64::MAX) + utc_offset_hours() * 3600;
+        clock = u64::try_from(shifted).unwrap_or(0);
     }
-    let today = stamp(now);
+    let today = stamp(clock);
     at.as_str() <= &today[..at.len()]
 }
 
-/// The due open items written, or last named, a hold interval or more before `now`: each is marked named at `now` and returned
-/// as its line.
-pub(crate) fn remind(clone: &Path, now: u64) -> Vec<String> {
+/// WORK IN HAND (468 T142: #140 was named again while the agent measuring it ran): an item is held by a running agent of the
+/// session whose description or prompt names `#<id>`. Its words alone hold nothing: over the session's 3,029 dispatches #140's note
+/// shared 18 significant words with its own agent's prompt and 17 and 14 with unrelated ones, so only the id is read.
+fn in_hand(briefs: &[String], id: usize) -> bool {
+    briefs.iter().any(|b| names(b, id))
+}
+
+/// The briefs of the agents the session's `transcript` reads as running; none where it cannot be read.
+fn running(transcript: &str) -> Vec<String> {
+    if transcript.is_empty() {
+        return Vec::new();
+    }
+    let read = crate::shared::guards::set_down_hooks::running_briefs(Path::new(transcript));
+    read.unwrap_or_default()
+}
+
+/// The due open items written, or last named, a hold interval or more before `now`, but those a running agent of the session at
+/// `transcript` holds ([`in_hand`]): each is marked named at `now` and returned as its line. The transcript is read only once an
+/// item would be named.
+pub(crate) fn remind(clone: &Path, now: u64, transcript: &str) -> Vec<String> {
     let mut items = list(clone);
     let hold = hold_minutes() * 60;
     let mut late = Vec::new();
+    let mut briefs: Option<Vec<String>> = None;
     for (i, row) in items.iter_mut().enumerate() {
         let last = secs(row, "at").max(secs(row, "reminded"));
-        if field(row, "state") == "open" && due(row, now) && now >= last + hold {
-            late.push(shown(i + 1, row));
-            row["reminded"] = json!(now);
+        if field(row, "state") != "open" || !due(row, now) || now < last + hold {
+            continue;
         }
+        if in_hand(briefs.get_or_insert_with(|| running(transcript)), i + 1) {
+            continue;
+        }
+        late.push(shown(i + 1, row));
+        row["reminded"] = json!(now);
     }
     if !late.is_empty() {
         write_rows(&owed_file(clone), &items);
@@ -284,16 +322,23 @@ fn open_items(clone: &Path) -> Vec<String> {
 }
 
 /// THE PROMPT'S NOTE (468 T106): one short count while no open item is due; else the due items on one line - [`NOTED`], then a
-/// count - and the open count. Nothing while nothing is open.
-pub(crate) fn note(clone: &Path) -> Option<String> {
+/// count - and the open count. Nothing while nothing is open. A due item a running agent of the session at `transcript` holds is
+/// not named ([`in_hand`], 468 T142).
+pub(crate) fn note(clone: &Path, transcript: &str) -> Option<String> {
     let open = open_rows(clone);
     if open.is_empty() {
         return None;
     }
     let now = now();
-    let due: Vec<String> = open
-        .iter()
-        .filter(|(_, r)| due(r, now))
+    let dated: Vec<&(usize, Value)> = open.iter().filter(|(_, r)| due(r, now)).collect();
+    let briefs = if dated.is_empty() {
+        Vec::new()
+    } else {
+        running(transcript)
+    };
+    let due: Vec<String> = dated
+        .into_iter()
+        .filter(|(id, _)| !in_hand(&briefs, *id))
         .map(|(id, r)| shown(*id, r))
         .collect();
     let n = open.len();
