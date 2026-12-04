@@ -369,7 +369,7 @@ fn the_guard_reads_its_clone_and_its_clock_from_their_seams() {
     assert!(refused(&got, "BLOCKED: scripts/x.sh"));
     assert_eq!(
         (GUARD.name, GUARD.matcher),
-        ("coordinator-hooks", "Bash|Edit|Write|NotebookEdit")
+        ("coordinator-hooks", "Bash|Edit|Write|NotebookEdit|Read")
     );
 }
 

@@ -284,6 +284,7 @@ key	verdict	chars	guard	kind	by	over	head
 73e5b27008fce832	BASELINE	202	new-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a new glossary file takes a RESERVED prefix, so parallel queues
 73edcfe9bf82d354	PASS	396	coordinator-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: <path> - the coordinating session's own code changes go to a
 748b12af8931ff12	PASS	391	builder-brief-hooks	refuse	message-check a557cb52cdb56de63		BLOCKED (builder-brief): this dispatch works in a pool tree and its prompt
+74c0e68db282d620	PASS	432	coordinator-hooks	refuse	a96519bff8a286870		BLOCKED: a Read of <path> - a scratchpad file the Read tool
 74c4d393fb8648b1	PASS	192	static-runs-hooks	refuse	message-check a4beff929301454d7		BLOCKED: CLOSING_BARE_OK with no reason given. Give one where the token is,
 7520144d33f01717	PASS	541	spec-commit-hooks	refuse	message-check a430dd1274c665e91		BLOCKED: a spec-amend commit carries only its own feature's files. Outside feature
 752cae025105de73	PASS	241	clone-sync-hooks	notice	message-check a45937b4bf96d917b		clone-sync: <path> has a make run going (a gate or a roll)
@@ -426,6 +427,7 @@ acf076cf0fba8245	BASELINE	1130	shell-check-hooks	refuse	unreviewed - shell-check
 ad76e4890d7a9252	BASELINE	1133	clone-sync-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: the mirror <path> is carrying a commit GitHub main does not
 adf50a4bc1524316	BASELINE	497	escalation-hooks	refuse	unreviewed - stood before 451 T170		FINDINGS UNFILTERED: settlement-review returned and no escalation-check has read what you are
 ae71f4082bad7cc6	PASS	555	pool-idle-hooks	block	message-check a7965903e6044297b		pool-idle: <path> is free and N TN is READY, overlapping no task
+aec4f3125d1fbcc9	PASS	444	coordinator-hooks	refuse	a96519bff8a286870		BLOCKED: a Read of <path> - a scratchpad file the Read tool
 af1e090768d0825f	FAIL	675	spec-commit-hooks	refuse	message-check a45937b4bf96d917b		BLOCKED: a spec-amend commit carries only its own feature's files (N TN).
 af8b8e506bdc01c2	PASS	661	coordinator-hooks	refuse	message-check a8ae789dc03ba1876		BLOCKED: <path> - the coordinating session writes only a feature's tasks.md and
 afd1a548fd00711e	PASS	625	coordinator-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: <path> - a spec or plan is drafted by an agent,
@@ -540,6 +542,7 @@ d972b43b7f98d916	BASELINE	1008	agent-model-hooks	refuse	unreviewed - stood befor
 d9935f6360641cae	PASS	296	pool-idle-hooks	block	ac036fe6c7f77c2e2		pool-idle: <path> is free and N TN is READY, overlapping no task
 d99594404fe99e9d	PASS	836	context-cap-hooks	refuse	ae10733670bca1dd3		BLOCKED: this builder's context is N tokens, past the cap of N:
 d9979b11ff788329	PASS	419	pair-hooks	refuse	ace1afc5bc6430da1		BLOCKED: N dispatch(es) a guard refused this turn were neither sent again
+d9ca7a18ed132312	PASS	169	coordinator-hooks	refuse	a96519bff8a286870		BLOCKED: SCRATCH_READ_OK with no reason given. Give one where the token is,
 d9f116a975186ba7	BASELINE	244	engine-freeze-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine edit while a map review is still running -
 da0d5d7ee40f054c	PASS	443	no-branch-hooks	refuse	message-check afd187fa02308ded7		BLOCKED (no-branch): `git push origin HEAD:<path>` pushes `staging`. staging and develop are
 da7d5fa4f8518fbe	BASELINE	1263	readme-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: writing a README (> <path>). A README is not loaded into

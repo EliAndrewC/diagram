@@ -199,5 +199,31 @@ rm -rf "$W/sess"
 check "a subagent whose brief cannot be read" ok "$(sub_ev "$C/rust/guard/src/lib.rs")"
 
 echo
+echo "10. (g) THE MAIN SESSION'S READ OF A SCRATCHPAD FILE (470 T102): re-attached whole after every compaction"
+PAD=/tmp/claude-1000/-diagram/c6fd72d1/scratchpad
+read_ev() { jq -nc --arg f "$1" --arg c "$C" --arg a "${2:-}" '{tool_name: "Read", cwd: $c, tool_input: {file_path: $f}} + (if $a == "" then {} else {agent_id: $a} end)'; }
+SPERMIT="$C/.git/l7r-scratch-read-permit.json"; rm -f "$SPERMIT"
+check "a Read of a scratchpad file"        blocked "$(read_ev "$PAD/handover-12-03.md")" "BLOCKED: a Read of $PAD/handover-12-03.md"
+check "it names the Bash read"             blocked "$(read_ev "$PAD/handover-12-03.md")" "cat $PAD/handover-12-03.md"
+check "a part read names its lines"        blocked "$(read_ev "$PAD/b.txt" | jq -c '.tool_input += {offset: 40, limit: 20}')" "sed -n '40,59p' $PAD/b.txt"
+check "it names the escape"                blocked "$(read_ev "$PAD/x.md")" 'SCRATCH_READ_OK="<why, two words or more>" true'
+check "a builder reads its brief"          ok "$(read_ev "$PAD/briefs/470-T1.txt" a5dd43c87068bca07)"
+check "a Read of the clone's tasks.md"     ok "$(read_ev "$C/specs/461-lane/tasks.md")"
+check "a Read of a task's output"          ok "$(read_ev /tmp/claude-1000/-diagram/c6fd72d1/tasks/b1.output)"
+check "cat through Bash"                   ok "$(bash_ev "cat $PAD/x.md")"
+check "SCRATCH_READ_OK bare"               blocked "$(bash_ev 'SCRATCH_READ_OK=x true')" 'SCRATCH_READ_OK with no reason given'
+L7R_PERMIT_NOW=20000 check "SCRATCH_READ_OK with a reason" ok "$(bash_ev 'SCRATCH_READ_OK="an image to view" true')"
+L7R_PERMIT_NOW=20001 check "the permit: a Read"  ok "$(read_ev "$PAD/x.png")"
+L7R_PERMIT_NOW=20700 check "the permit ended"    blocked "$(read_ev "$PAD/x.png")" 'BLOCKED: a Read of'
+L7R_PERMIT_NOW=20700 chain "in the full chain"   blocked "$(read_ev "$PAD/x.md")" "cat $PAD/x.md"
+L7R_PERMIT_NOW=21000 chain "the permit command in the full chain" ok "$(bash_ev 'SCRATCH_READ_OK="an image to view" true')"
+L7R_PERMIT_NOW=21001 chain "its Read in the full chain" ok "$(read_ev "$PAD/x.png")"
+for row in "escaped|scratch-read-ok|an image to view" "escaped|scratch-permit|$PAD/x.png: an image to view" "blocked|scratch|$PAD/handover-12-03.md" "blocked|SCRATCH_READ_OK-no-reason|SCRATCH_READ_OK=x"; do
+  IFS='|' read -r ev rule detail <<<"$row"
+  if logged "$ev" "$rule" "$detail"; then echo "  ok      the guard log holds $ev $rule ($detail)"; PASS=$((PASS+1))
+  else echo "  FAIL    the guard log holds no $ev $rule ($detail)"; FAIL=$((FAIL+1)); fi
+done
+
+echo
 echo "passed $PASS, failed $FAIL"
 [ "$FAIL" -eq 0 ]

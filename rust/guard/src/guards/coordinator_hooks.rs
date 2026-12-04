@@ -43,7 +43,10 @@
 //! - (f) `unbriefed` (`unbriefed.rs`, 470 T13): an ad-hoc SUBAGENT's Edit, Write or `NotebookEdit` of a file (d) holds, where its
 //!   dispatch carried no `BUILDER-BRIEF` line - a builder briefed by hand, building in the coordinator's tree.
 //!
-//! Scratch, a pool tree's files and the four kept files match no rule.
+//! - (g) `scratch` (`scratch.rs`, 470 T102): the main session's Read of a file under a Claude scratchpad, re-attached whole after
+//!   every compaction, naming its `cat` or `sed -n` through Bash; `SCRATCH_READ_OK="<reason>" true` opens a permit for the Read tool.
+//!
+//! Scratch (but for (g)'s Read), a pool tree's files and the four kept files match no rule.
 //!
 //! THE ESCAPES, each a reason of two words or more, each recorded as `coordinator` in the guard log (`make audit`):
 //! `COORDINATOR_EDIT_OK="<reason>"` for (a), (b), (d) and (e) - in the Bash command that writes, or, for the Edit and Write tools (which
@@ -66,7 +69,7 @@ use crate::shared::tree::realpath;
 pub const GUARD: Guard = Guard {
     name: "coordinator-hooks",
     events: &["PreToolUse"],
-    matcher: "Bash|Edit|Write|NotebookEdit",
+    matcher: "Bash|Edit|Write|NotebookEdit|Read",
     decide,
 };
 
@@ -316,11 +319,13 @@ pub(crate) fn judge(
         .unwrap_or(field(input, "notebook_path"));
     // the cheap screen, before the pool's registry is read: an Edit's file is held by where it lies (461 T255); a shell write of any
     // file may be (461 T260), so the shell's word screen went with it and a command is walked whenever the clone has a pool
-    let tool = event.tool() != "Bash";
+    // (g) 470 T102: a Read is judged only where its file lies under a scratchpad
+    let read = event.tool() == "Read";
+    let tool = !read && event.tool() != "Bash";
     let edit_hit = Some(file)
         .filter(|f| tool && f.starts_with('/'))
         .and_then(|f| held_edit(f, clone));
-    if tool && edit_hit.is_none() {
+    if (tool && edit_hit.is_none()) || (read && !scratch::scratch(file)) {
         return Vec::new();
     }
     // a clone with no builder pool has no builder to hand the work to; the coordinator's own entry in the registry (463 T016, the
@@ -335,6 +340,12 @@ pub(crate) fn judge(
         let detail: String = detail.chars().take(400).collect();
         log::fire("coordinator", what, &detail, rule, &event.input, session);
     };
+    if read {
+        return scratch::read(file, input, clone, at, &record);
+    }
+    if let Some(answers) = scratch::escape(cmd, clone, at, &record) {
+        return answers;
+    }
     if let Some((rule, rel)) = edit_hit {
         if let Some(why) = permit(clone, at) {
             record("escaped", &format!("{rel}: {why}"), "coordinator-permit");
@@ -443,6 +454,7 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
 }
 
 mod logs;
+mod scratch;
 mod unbriefed;
 
 #[cfg(test)]
