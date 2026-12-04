@@ -909,3 +909,19 @@ The case (measured 2026-12-02 from the coordinating session's own transcript, by
 The reviewer's measure, repeated on its occasion: per hour, the coordinator's calls, calls per wake by kind, mean context re-read per call, and input-equivalent cost, against tasks closed in the same window - the coordinator's cost per closed task. Lower is better only while the work keeps its checks; a coordinator that batches its reads into one call per wake, runs in a fresh session past a context threshold, and is woken only for decisions (not for the lane's routine moves) should show it.
 
 The reviewer's questions: what is the coordinator's cost per closed task, and is it falling? How many calls does a routine wake take - is the session batching? How large is its context when it calls - is it handed over before it bloats? Which wakes need its judgment, and which could the lane or a script answer?
+
+## His fifty-first message (2026-12-03, afternoon): HOOK CHATTER, THE THIRD TIME - wasteful Stop-hook output he keeps having to point out
+
+<!-- SOURCE: GM NOTES -->
+> Why am I still seeing so many stop hook messages?! [a paste of the session's blocks: OWED, DUE on #140; pool-idle offering repair r198 twice; pool-idle for 472 T38 and T39, each answered by one hold] etc.  Most of that looks wasteful and/or unnecessary.
+
+> Also, this is at least the third time I've had to point out obviously wasteful hook output, so please pass this exchange along to our process reviewer notes.
+<!-- END SOURCE -->
+
+The earlier two, the same day: "That is sooooooo much output and so many turns! I thought we'd made the hook fixes, but this makes me deeply concerned." (morning), and "I'm still seeing a LOT of hook and tool chatter FWIW ... In general lots and lots of tool chatter." (midday). Each time the session fixed the sources named (468 T129-T132, T137; all landed 2026-12-03) and each time other sources remained, found by the GM, not by the session.
+
+The case (measured 2026-12-03 from the coordinating session's transcript, 10:11Z-12:47Z, a reader agent; scratchpad chatter.md): 37 forced turns with no GM message, about 14 needing no decision; afterwards, while the run was stopped (15:40Z-), about 10 more Stop blocks each answered only by a make pool-hold of a newly filed task, two offering the session a lane repair the runner owned (the session then hand-started a duplicate, ~17 builder-minutes wasted), an OWED, DUE firing a day early and again while its work was in flight, and a PROMISED FOR LATER firing on a promise owed #149 already held (the #id match 468 T132 added did not take). Filed: 468 T140 (a pool pause), T141 (runner-owned repairs not offered; one repair per failure), T142 (owed due date and in-flight work), T143 (already-built work closed by its builder).
+
+What the session did wrong, in its own account: it fixed each named source and declared the problem handled, instead of measuring every block against the one test that matters - did it need a decision only this session could make - and treating any block that did not as a defect of the hook. It found none of the later sources itself.
+
+The reviewer's questions: per day, how many Stop blocks and hook-forced turns did the coordinator take, and what share needed a decision (it then ran a tool other than an escape or a hold)? Does each new guard or hook state what decision it asks for, and is that tested? Is the session finding chatter sources before the GM does? A fourth complaint from him is the sign that fixing sources one at a time has failed, and the design rule - a hook blocks only on a new decision, at most once a turn - is owed instead.
