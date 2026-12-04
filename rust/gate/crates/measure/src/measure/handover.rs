@@ -9,7 +9,9 @@
 //! - the landing lane's batches and repairs (`make lane`), the queues (`make queue`) and the knobs (`make tiers`);
 //! - the GM's own messages to the session since its last handover (`l7r_shared::transcript::gm_messages`), his standing directions
 //!   as he gave them - the fresh session reads his words, never a summary of them - after the previous handover's own (its log
-//!   line's `gm`, any session's), so a direction outlives a `/clear` (review f200), newest last under the same bounds.
+//!   line's `gm`, any session's), so a direction outlives a `/clear` (review f200), then - where that line is another
+//!   session's - that session's transcript from its handover on (the line's `transcript`, 470 T89: words given between a handover and
+//!   `/clear`), newest last under the same bounds.
 //!
 //! Each section is the make target's own output, read whole by the fresh session as the old one read it: one reading of each state,
 //! never a second. A section is cut at [`SECTION_LINES`] lines (a GUESS), the GM's messages at the last [`GM_MESSAGES`] of them.
@@ -132,15 +134,7 @@ read this file whole, then coordinate from it - each section below is its make t
         "\n## Briefs of the builders in flight\n\n{}",
         briefs(&common, &ask.tmp, &session)
     );
-    // review f200: the GM's standing directions reach past one generation - the previous handover's messages (any session's: a
-    // fresh session after `/clear` has a new id) are carried ahead of this session's own
-    let carried: Vec<String> = handover::log(&common)
-        .last()
-        .and_then(|l| l["gm"].as_array().cloned())
-        .unwrap_or_default()
-        .iter()
-        .filter_map(|m| m.as_str().map(str::to_owned))
-        .collect();
+    let carried = carried(&common, &session);
     let (words, gm) = gm_words(&transcript, &since, &carried);
     let _ = write!(
         doc,
@@ -153,7 +147,7 @@ read this file whole, then coordinate from it - each section below is its make t
         .and_then(|()| {
             handover::logged(
                 &common,
-                &json!({"utc": utc, "session": session, "tokens": tokens, "at": at, "file": file, "gm": gm}),
+                &json!({"utc": utc, "session": session, "tokens": tokens, "at": at, "file": file, "gm": gm, "transcript": transcript}),
             )
         });
     if let Err(e) = wrote {
@@ -175,6 +169,47 @@ read this file whole, then coordinate from it - each section below is its make t
         String::new(),
         0,
     )
+}
+
+/// The GM's messages the previous handover carries forward (review f200: his standing directions reach past one generation; the
+/// last log line is any session's, since a fresh session after `/clear` has a new id): its line's `gm`, oldest first, then - where
+/// that line is another session's - its transcript from the line's `utc` on (470 T89, review f202: the words given to it after its
+/// handover was written and before `/clear`, which no handover held). A line with no `transcript` (one written before T89) adds none.
+fn carried(common: &Path, session: &str) -> Vec<String> {
+    let Some(last) = handover::log(common).pop() else {
+        return Vec::new();
+    };
+    let mut out: Vec<String> = last["gm"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|m| m.as_str().map(str::to_owned))
+        .collect();
+    if last["session"].as_str() != Some(session) {
+        if let Some(path) = last["transcript"].as_str() {
+            out.extend(transcript_gm(path, last["utc"].as_str().unwrap_or("")).unwrap_or_default());
+        }
+    }
+    out
+}
+
+/// The GM's messages in the transcript at `path` from `since` (ISO UTC; all where empty) on; `None` where it cannot be read.
+fn transcript_gm(path: &str, since: &str) -> Option<Vec<String>> {
+    let text = std::fs::read_to_string(path).ok()?;
+    let kept = text
+        .lines()
+        .filter(|l| {
+            since.is_empty()
+                || serde_json::from_str::<serde_json::Value>(l)
+                    .ok()
+                    .and_then(|v| v["timestamp"].as_str().map(|t| t >= since))
+                    .unwrap_or(true)
+        })
+        .fold(String::new(), |mut s, l| {
+            let _ = writeln!(s, "{l}");
+            s
+        });
+    Some(l7r_shared::transcript::gm_messages(&kept))
 }
 
 fn since_words(since: &str) -> String {
@@ -286,30 +321,11 @@ fn brief_files(tmp: &Path, session: &str) -> Vec<(PathBuf, String)> {
 /// where empty), the last [`GM_MESSAGES`] of them, each cut at [`MESSAGE_CHARS`] - the section's text, and the kept messages for the
 /// log line the next handover carries.
 fn gm_words(transcript: &str, since: &str, carried: &[String]) -> (String, Vec<String>) {
-    let read = std::fs::read_to_string(transcript);
-    let own = read.as_ref().map_or_else(
-        |_| Vec::new(),
-        |text| {
-            let kept = text
-                .lines()
-                .filter(|l| {
-                    since.is_empty()
-                        || serde_json::from_str::<serde_json::Value>(l)
-                            .ok()
-                            .and_then(|v| v["timestamp"].as_str().map(|t| t >= since))
-                            .unwrap_or(true)
-                })
-                .fold(String::new(), |mut s, l| {
-                    let _ = writeln!(s, "{l}");
-                    s
-                });
-            l7r_shared::transcript::gm_messages(&kept)
-        },
-    );
+    let own = transcript_gm(transcript, since);
     let all: Vec<String> = carried
         .iter()
         .cloned()
-        .chain(own)
+        .chain(own.clone().unwrap_or_default())
         .map(|m| {
             let cut: String = m.chars().take(MESSAGE_CHARS).collect();
             if cut.len() < m.len() {
@@ -321,7 +337,7 @@ fn gm_words(transcript: &str, since: &str, carried: &[String]) -> (String, Vec<S
         .collect();
     let skip = all.len().saturating_sub(GM_MESSAGES);
     let kept = all[skip..].to_vec();
-    let mut out = if read.is_err() {
+    let mut out = if own.is_none() {
         "none read: no transcript of the session was noted (its Stop writes it; --transcript names one).\n".to_owned()
     } else {
         String::new()
