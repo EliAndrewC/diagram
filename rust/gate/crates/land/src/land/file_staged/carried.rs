@@ -5,7 +5,7 @@
 //! text, the tip checked out, and the laid text written: the clone at the tip, the edits still uncommitted. A file staged, gone
 //! from the tree, the tip or HEAD, or one that does not lay leaves everything as it stands, and the caller says so. An error once a
 //! file was put back to HEAD's text (a write, or the checkout's start) writes each file's own text back, as far as it can, before it
-//! is returned (review f206).
+//! is returned (review f206) - the laid text once the checkout moved the clone, the error then saying it moved (review f207).
 
 use std::path::Path;
 
@@ -47,18 +47,24 @@ pub(super) fn carried(tree: &Path, head: &str, to: &str) -> Result<bool, String>
         .iter()
         .try_for_each(|(p, _, base, _)| write(p, base))
         .and_then(|()| Ok(git(tree, &["checkout", "-q", "--detach", to])?.0 == 0));
+    let at_to = moved == Ok(true);
     let put = moved.and_then(|moved| {
         laid.iter()
             .try_for_each(|(p, ours, _, text)| write(p, if moved { text } else { ours }))
             .map(|()| moved)
     });
-    if put.is_err() {
-        // an error once the first base was written gives each file the session's own text back, as far as it can (review f206)
-        for (p, ours, _, _) in &laid {
-            let _ = write(p, ours);
+    put.map_err(|e| {
+        // an error once the first base was written gives each file its own text back, as far as it can (review f206): the
+        // session's where the clone stayed, the laid text where it moved, so no file undoes the tip's change (review f207)
+        for (p, ours, _, text) in &laid {
+            let _ = write(p, if at_to { text } else { ours });
         }
-    }
-    put
+        if at_to {
+            format!("{e} - the clone moved to {to}: that file's edit is not written, the other files' laid on it")
+        } else {
+            e
+        }
+    })
 }
 
 /// `path` as commit `rev` holds it, None where it does not.
