@@ -256,11 +256,15 @@ export PARTS_MAX=${PARTS_MAX:-2}
 # (the GM 2026-11-11: "don't touch dirs younger than a few hours (a running gate may own them)" - a killed runner's suite can still be
 # running in it); directories of the form before T101 are left to the GM's laptop session.
 [ -n "$SWEPT" ] || sweep_gone
-SUITE_TMP=$(mktemp -d "${TMPDIR:-/tmp}/l7r-hooks-suite-$GUARD-p$$.XXXXXX")
-trap 'rm -rf "$SUITE_TMP"' EXIT
-SUITE_PID=""
+# The traps are set BEFORE the mktemp, and the EXIT trap removes this runner's own directory by its pid-named prefix, not by
+# $SUITE_TMP (470 T98): a TERM that came after mktemp made the directory but before the traps were set (or before the assignment
+# returned) killed the runner by the default action and left the directory - parts.2's "a TERM of the runner leaves nothing" failed
+# 12 of 400 runs, 16 loops side by side at load 40-67 (2026-12-04), 0 of 800 with this order.
+SUITE_TMP=""; SUITE_PID=""
+trap 'rm -rf "${TMPDIR:-/tmp}/l7r-hooks-suite-$GUARD-p$$."*' EXIT
 trap '[ -n "$SUITE_PID" ] && kill_tree "$SUITE_PID"; pkill -P $$ 2>/dev/null; exit 130' INT
 trap '[ -n "$SUITE_PID" ] && kill_tree "$SUITE_PID"; pkill -P $$ 2>/dev/null; exit 143' TERM
+SUITE_TMP=$(mktemp -d "${TMPDIR:-/tmp}/l7r-hooks-suite-$GUARD-p$$.XXXXXX")
 # GUARD_EDIT_OK: feature 383 amendment 3 (plan D27), adding an operation - under the C-library recorder when make hooks-test built
 # it, so a green suite's reads are kept (`l7r-guard trace`): a fixture's copy of scripts/ counts as the file it copies,
 # the fixture's cp does not
