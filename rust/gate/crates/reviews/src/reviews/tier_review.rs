@@ -684,7 +684,7 @@ pub fn state_less(log: &[Value], batch: &str, ejected: &[String]) -> State {
 }
 
 /// The ids one batch's lines `own` settle: those its `fixed` lines answer - their `ids` and the `stops: no` findings they `carried`
-/// (464 T64), a voided fix-up's none - every finding deferred to a filed task ([`defer`]), voided or not (468 T106) - and every finding
+/// (464 T64), a voided fix-up's none - every finding deferred to a filed task ([`defer`]) or folded into a later fix-up ([`fold::fold`], 468 T152), voided or not (468 T106) - and every finding
 /// filed ON a voided fix-up's commit, MOOT (464 T72). WHY moot and not red: a
 /// cut dropped that commit from the batch, so the code a finding on it names is no longer the batch's; read red, the next fix-up was
 /// briefed to fix code the candidate does not hold. The findings the voided fix-up answered stay red: their changes are still there.
@@ -708,7 +708,7 @@ fn answered<'a>(own: &[&'a Value]) -> Vec<&'a str> {
         .chain(moot)
         .chain(
             own.iter()
-                .filter(|l| l["event"] == "deferred")
+                .filter(|l| l["event"] == "deferred" || l["event"] == "folded")
                 .map(|l| &l["id"]),
         )
         .filter_map(Value::as_str)
@@ -851,6 +851,8 @@ pub fn figures(log: &[Value]) -> String {
     }
     out
 }
+
+pub mod fold;
 
 #[cfg(test)]
 mod tests;

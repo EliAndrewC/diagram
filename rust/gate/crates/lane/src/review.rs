@@ -705,7 +705,9 @@ fn fixed(
 /// Asked on a red check too (464 T126): its `fixed` line carries them as well, which answers them, so filed only on green they
 /// vanished from the record; its own `stops: yes` findings stay the batch's red and are filed as nothing. Each one filed is
 /// recorded DEFERRED to its task (`tier_review::defer`, 468 T106), the answer a later void of the fix-up leaves standing. One already
-/// carried is named and deferred to its line, and the filings are committed alone on the tree's HEAD (468 T117, [`own`]).
+/// carried is named and deferred to its line, and the filings are committed alone on the tree's HEAD (468 T117, [`own`]). One whose
+/// title `task_add::trivial::class` reads as trivial (a prose finding, a lint) is FOLDED, no task: `tier_review::fold`, the next
+/// fix-up handed it to mend (468 T152).
 fn carry(
     (log, common, now): (&[serde_json::Value], &Path, &str),
     batch: &str,
@@ -754,6 +756,18 @@ fn carry(
                 "  carried: {id} already carried as {task} - named, not filed again (468 T117)"
             );
             Ok(task)
+        } else if let Some(word) = l7r_gate_task::task_add::trivial::class(&title) {
+            // a trivial one (468 T152: a prose finding, a lint) is no task: folded into the next fix-up's list to mend
+            match tier_review::fold::fold(common, now, batch, &id) {
+                Ok(()) => {
+                    let _ = writeln!(said, "  folded: {id} (trivial: `{word}`) into the next fix-up's list to mend - no task (468 T152)");
+                }
+                Err(why) => {
+                    code = 1;
+                    let _ = writeln!(said, "  folded: {id} NOT recorded - {why}");
+                }
+            }
+            continue;
         } else {
             before.take(tree, &feature);
             file(tree, &feature, &title).map(|task| {

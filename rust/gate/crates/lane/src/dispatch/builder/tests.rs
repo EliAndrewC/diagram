@@ -471,3 +471,52 @@ fn a_stop_ends_the_builder_s_group() {
     let status = child.wait().unwrap();
     assert!(!status.success());
 }
+
+/// 468 T152 (the GM 2026-12-04: a defect counts "only if defect means a real defect and not a lint error we're trivially fixing
+/// which shouldn't even be its own task"): lane-125's f183 (468 T113, a doc line put above the wrong function), folded by its
+/// fix-up check's carry, is in the next fix-up's list to mend - another batch's - with its text; that builder started, it is
+/// handed to that batch and so in no later batch's list, a restart of that same fix-up's list still naming it.
+#[test]
+fn a_folded_finding_is_in_the_next_fix_up_s_list_and_handed_to_that_batch_alone() {
+    use l7r_gate_reviews::reviews::tier_review::{self, fold, Change};
+    let (t, common, _) = repo("t152-folded");
+    let changes = [Change {
+        commit: "48c4a2da2d".to_owned(),
+        feature: "468".to_owned(),
+        tasks: vec!["T106".to_owned()],
+    }];
+    let f183 = "`env_of` and its test sit between `within`'s doc comment and `fn within`";
+    let review = format!(
+        "FINDING 48c4a2da2d | prose | dependent: no | occurred: no | {f183}\nVERDICT: FINDINGS\n"
+    );
+    tier_review::record(&common, "t", "lane-125", &changes, &review).unwrap();
+    fold::fold(&common, "u", "lane-125", "f1").unwrap();
+    let line = "lane: batch lane-130 red - brief it: make builder-brief ...";
+    let want = format!("folded f1 of lane-125 (prose, a trivial finding folded here in place of a task, 468 T152): {f183} - mend it");
+    let listed = mend(&common, "lane-130", line);
+    assert_eq!(listed.len(), 2, "{listed:?}");
+    assert!(listed[1].starts_with(&want), "{listed:?}");
+    // the runner's builder started on it: handed to lane-130
+    let tree = t.path().join("pool-t5");
+    std::fs::create_dir_all(&tree).unwrap();
+    let stub = t.path().join("stub");
+    l7r_gate_core::write_executable(&stub, "#!/bin/sh\necho \"$2\"\nexec sleep 30\n");
+    let program = stub.to_string_lossy().into_owned();
+    let env = |k: &str| (k == PROGRAM).then(|| program.clone());
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    let built = owe(&common, &env, ("lane-130", "r9"), &block_of(&tree), line)
+        .unwrap()
+        .unwrap();
+    assert!(within(
+        || std::fs::read_to_string(&built.sent.log).is_ok_and(|t| t.contains(&want))
+    ));
+    let _ = Command::new("kill")
+        .arg(built.sent.pid.to_string())
+        .status();
+    let log = tier_review::read(&common);
+    let handed: Vec<_> = log.iter().filter(|l| l["event"] == "folded-to").collect();
+    assert_eq!(handed.len(), 1);
+    assert_eq!(handed[0]["to"], "lane-130");
+    assert_eq!(mend(&common, "lane-131", line), [line]);
+    assert_eq!(mend(&common, "lane-130", line).len(), 2);
+}

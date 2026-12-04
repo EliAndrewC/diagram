@@ -478,6 +478,10 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
     if let Some(refused) = carried::refusal(&root, title, env) {
         return refused;
     }
+    // a lint, a wording, a doc line (468 T152): fixed in the filer's own commit, nothing written
+    if let Some(refused) = trivial::refusal(title, env) {
+        return refused;
+    }
     let Some(d) = spec_dir(&root, &args[0]).filter(|d| d.join("tasks.md").is_file()) else {
         return reply(
             String::new(),
@@ -808,6 +812,7 @@ mod held;
 pub mod in_flight;
 mod quick;
 mod released;
+pub mod trivial;
 
 #[cfg(test)]
 mod tests;

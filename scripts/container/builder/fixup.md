@@ -31,3 +31,7 @@ without filing a task?", and "Changing behavior in small ways seems okay if it's
   round): leave it, and say which finding and why in your commit's `Decisions:` list. FILE NOTHING yourself - no `make task-add`:
   the check leaves it `OPEN ... | stops: no` with your reason, and `make tier-review DO=fixed` files it as a task carrying that text
   (a builder's own filing would file it twice). A finding whose wrong outcome stops the batch (`stops: yes`) ejects its change.
+- FOLDED FINDINGS OF EARLIER BATCHES (468 T152; the GM 2026-12-04: a lint error we're trivially fixing "shouldn't even be its own
+  task"): a trivial finding (a prose finding, a lint) an earlier fix-up check found is folded into the next fix-up in place of a
+  task, under `Mend:` as `folded f<n> of lane-<m>`. Mend each where it still stands, outside the batch's files too, in your one
+  commit; for one that no longer stands or one pass cannot fix, say which and why in your `Decisions:` list.

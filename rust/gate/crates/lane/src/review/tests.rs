@@ -455,7 +455,7 @@ fn a_fix_up_check_whose_own_findings_all_stop_nothing_is_green_and_files_each_as
     let check = reply(
         "c1",
         "ANSWERED f1 | done\nFINDING fff | edge | dependent: no | occurred: yes | stops: no | an over-refusal; escape X_OK\n\
-         FINDING fff | prose | dependent: no | occurred: no | stops: no | a \"stale\" box, refused\nVERDICT: FINDINGS\nSTOPS: no\n",
+         FINDING fff | scope | dependent: no | occurred: no | stops: no | a \"stale\" box, refused\nVERDICT: FINDINGS\nSTOPS: no\n",
     );
     let (said, code) = super::fixed((common, common), "u", "b1", "fff999", &check, &file).unwrap();
     assert_eq!(code, 1, "{said}");
@@ -517,7 +517,7 @@ fn a_red_fix_up_checks_carried_finding_is_filed_beside_the_one_that_stops() {
         &check,
         "ANSWERED f1 | done\nOPEN f2 | stops: no | the box is not restated\n\
          FINDING fff | edge | dependent: no | occurred: no | stops: yes | a guard lets it through\n\
-         FINDING fff | prose | dependent: no | occurred: no | stops: no | a stale box\nVERDICT: FINDINGS\nSTOPS: yes\n",
+         FINDING fff | scope | dependent: no | occurred: no | stops: no | a stale box\nVERDICT: FINDINGS\nSTOPS: yes\n",
     )
     .unwrap();
     let asked = RefCell::new(Vec::new());
@@ -532,7 +532,7 @@ fn a_red_fix_up_checks_carried_finding_is_filed_beside_the_one_that_stops() {
     assert!(said.contains("  carried: f2 filed as 461 T9\n"), "{said}");
     let asked = asked.into_inner();
     assert_eq!(asked.len(), 2, "{asked:?}");
-    let own = asked[0].1.contains("own finding f4 (prose, stops: no");
+    let own = asked[0].1.contains("own finding f4 (scope, stops: no");
     let left = asked[1]
         .1
         .contains("finding f2 (scope, left open by the fix-up");
@@ -833,4 +833,94 @@ fn a_deferral_the_log_cannot_take_is_said() {
     assert_eq!(code, 1, "{said}");
     let both = "  carried: f1 filed as 468 T9\n  deferred: f1 NOT recorded - tier review: ";
     assert!(said.contains(both), "{said}");
+}
+
+/// 468 T152 (the GM 2026-12-04: a defect counts "only if defect means a real defect and not a lint error we're trivially fixing
+/// which shouldn't even be its own task"), replaying lane-125: its fix-up 48c4a2da2d's own prose finding f183 (filed as 468 T113, a
+/// doc line put above the wrong function) and a prose finding the fix-up left open (lane-123's f172, filed as 468 T101) are FOLDED -
+/// no task filed, a `folded` line each, answered - while a scope finding beside them is filed exactly as before.
+#[test]
+fn a_fix_up_check_s_trivial_findings_are_folded_into_the_next_fix_up_and_a_real_one_still_filed() {
+    use std::cell::RefCell;
+    let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-fold-carry");
+    let common = dir.path();
+    let changes = [Change {
+        commit: "93b9c6eb54".to_owned(),
+        feature: "468".to_owned(),
+        tasks: vec!["T106".to_owned()],
+    }];
+    let review = "FINDING 93b9c6eb54 | edge | dependent: no | occurred: no | x\n\
+                  FINDING 93b9c6eb54 | prose | dependent: no | occurred: no | GUARD_EDIT_OK sits unbackticked in a doc comment\nVERDICT: FINDINGS\n";
+    tier_review::record(common, "t", "lane-125", &changes, review).unwrap();
+    let asked = RefCell::new(Vec::new());
+    let file = |_: &Path, f: &str, t: &str| {
+        asked.borrow_mut().push((f.to_owned(), t.to_owned()));
+        Ok("T200".to_owned())
+    };
+    let check = common.join("c1");
+    std::fs::write(
+        &check,
+        "ANSWERED f1 | done\nOPEN f2 | stops: no | left: a doc line\n\
+         FINDING 48c4a2da2d | prose | dependent: no | occurred: no | stops: no | `env_of` sits between `within`'s doc comment and `fn within`\n\
+         FINDING 48c4a2da2d | scope | dependent: no | occurred: no | stops: no | a behavior fix no finding names\nVERDICT: FINDINGS\nSTOPS: no\n",
+    )
+    .unwrap();
+    let (said, code) = super::fixed(
+        (common, common),
+        "u",
+        "lane-125",
+        "48c4a2da2d",
+        &check,
+        &file,
+    )
+    .unwrap();
+    assert_eq!(code, 0, "{said}");
+    let f3 = "  folded: f3 (trivial: `prose`) into the next fix-up's list to mend - no task (468 T152)\n";
+    assert!(said.contains(f3), "{said}");
+    assert!(said.contains("  folded: f2 (trivial: "), "{said}");
+    assert!(said.contains("  carried: f4 filed as 468 T200\n"), "{said}");
+    let asked = asked.into_inner();
+    assert_eq!(asked.len(), 1, "{asked:?}");
+    let scope = asked[0].1.contains("own finding f4 (scope, stops: no");
+    assert!(scope, "{asked:?}");
+    let log = tier_review::read(common);
+    let folded: Vec<&str> = log
+        .iter()
+        .filter(|l| l["event"] == "folded")
+        .filter_map(|l| l["id"].as_str())
+        .collect();
+    assert_eq!(folded, ["f3", "f2"]);
+    assert_eq!(run(&["state", "lane-125"], common, common).code, 0);
+}
+
+/// A fold the log cannot take (468 T152) is said, exit 1: the log made a directory by the filing of the scope finding before it.
+#[test]
+fn a_fold_the_log_cannot_take_is_said() {
+    let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-fold-unwritable");
+    let common = dir.path();
+    let changes = [Change {
+        commit: "aaa111".to_owned(),
+        feature: "468".to_owned(),
+        tasks: vec!["T106".to_owned()],
+    }];
+    let review =
+        "FINDING aaa | prose | dependent: no | occurred: no | a doc line\nVERDICT: FINDINGS\n";
+    tier_review::record(common, "t", "lane-1", &changes, review).unwrap();
+    let log = tier_review::path(common);
+    let file = |_: &Path, _: &str, _: &str| {
+        std::fs::remove_file(&log).unwrap();
+        std::fs::create_dir(&log).unwrap();
+        Err("refused".to_owned())
+    };
+    let check = common.join("c1");
+    std::fs::write(
+        &check,
+        "OPEN f1 | stops: no | left\nFINDING fff | scope | dependent: no | occurred: no | stops: no | a scope point\nVERDICT: FINDINGS\nSTOPS: no\n",
+    )
+    .unwrap();
+    let (said, code) =
+        super::fixed((common, common), "u", "lane-1", "fff999", &check, &file).unwrap();
+    assert_eq!(code, 1, "{said}");
+    let said_so = said.contains("  folded: f1 NOT recorded - tier review: ");
+    assert!(said_so, "{said}");
 }

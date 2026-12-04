@@ -103,30 +103,50 @@ pub fn prompt(block: &str, (batch, repair): (&str, &str), mend: &[String]) -> St
 /// task?"): `line`, the `owed` line, then each tier review finding batch `batch` has open as it stands (`tier_review::standing`: one
 /// on a change the batch ejected or holds out answers nothing here) - `review <id> (<class>, on <change>): <text>`. WHY the text:
 /// the block's RED line names a finding by its unit alone (`review f2 edge`), and the headless builder has no session to ask.
+/// Then each trivial finding an earlier fix-up check FOLDED (468 T152, `tier_review::fold`) - `folded <id> of <batch> ...` - which
+/// [`owe_with`] hands to this batch once its builder starts.
 #[must_use]
 pub fn mend(common: &Path, batch: &str, line: &str) -> Vec<String> {
-    use l7r_gate_reviews::reviews::tier_review::{self, State};
+    mend_folding(common, batch, line).0
+}
+
+/// [`mend`]'s list and the folds it names, which a started builder is handed (`tier_review::fold::hand`).
+fn mend_folding(
+    common: &Path,
+    batch: &str,
+    line: &str,
+) -> (
+    Vec<String>,
+    Vec<l7r_gate_reviews::reviews::tier_review::fold::Folded>,
+) {
+    use l7r_gate_reviews::reviews::tier_review::{self, fold, State};
     let mut out = vec![line.to_owned()];
-    let State::Red(open) = tier_review::standing(common, batch) else {
-        return out;
-    };
     let log = tier_review::read(common);
-    // `standing` reads its open findings from these same lines, so each has its line here.
-    for (id, class) in open {
-        let found = log
-            .iter()
-            .find(|l| l["event"] == "finding" && l["batch"] == batch && l["id"] == id.as_str());
-        if let Some(f) = found {
-            let on = f["commit"].as_str().unwrap_or_default();
-            let text = f["text"].as_str().unwrap_or_default();
-            out.push(format!(
-                "review {id} ({}, on {}): {text}",
-                class.word(),
-                on.get(..10).unwrap_or(on)
-            ));
+    if let State::Red(open) = tier_review::standing(common, batch) {
+        // `standing` reads its open findings from these same lines, so each has its line here.
+        for (id, class) in open {
+            let found = log
+                .iter()
+                .find(|l| l["event"] == "finding" && l["batch"] == batch && l["id"] == id.as_str());
+            if let Some(f) = found {
+                let on = f["commit"].as_str().unwrap_or_default();
+                let text = f["text"].as_str().unwrap_or_default();
+                out.push(format!(
+                    "review {id} ({}, on {}): {text}",
+                    class.word(),
+                    on.get(..10).unwrap_or(on)
+                ));
+            }
         }
     }
-    out
+    let folds = fold::pending(&log, batch);
+    for f in &folds {
+        out.push(format!(
+            "folded {} of {} ({}, a trivial finding folded here in place of a task, 468 T152): {} - mend it in this commit where it still stands, outside the batch's files too; your Decisions list says why for one you leave",
+            f.id, f.batch, f.class, f.text
+        ));
+    }
+    (out, folds)
 }
 
 /// THE BRIEF: `brief` (the `owed` line's `make builder-brief` command) run under the shell (`env`'s [`SHELL`], else `sh`) in the
@@ -230,13 +250,8 @@ pub fn owe_with(
     mut fields: Value,
 ) -> Result<Option<Built>, String> {
     let line = fields["line"].as_str().unwrap_or_default().to_owned();
-    let sent = send(
-        common,
-        env,
-        (batch, repair),
-        brief_cmd,
-        &mend(common, batch, &line),
-    );
+    let (items, folds) = mend_folding(common, batch, &line);
+    let sent = send(common, env, (batch, repair), brief_cmd, &items);
     match (&sent, fields.as_object_mut()) {
         (Ok(b), Some(m)) => m.extend(b.fields()),
         // the start failed after the brief claimed its tree (f168): the session's line names the tree it is to brief into
@@ -253,6 +268,8 @@ pub fn owe_with(
     if let Some(b) = &built {
         let mv = json!({"move": DISPATCH, "batch": batch, "repair": repair, "pid": b.sent.pid, "agent_log": b.sent.log.to_string_lossy(), FIELD: b.tree.to_string_lossy()});
         log::append(common, &now, moves::MOVE, &mv)?;
+        // the folds its list named handed to this batch (468 T152): no later fix-up is handed them again
+        l7r_gate_reviews::reviews::tier_review::fold::hand(common, &now, batch, &folds)?;
     }
     Ok(built)
 }
