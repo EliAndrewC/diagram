@@ -579,7 +579,7 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
                 if !q.said(&all) {
                     // 468 T145: its clock counted again from the oldest work's arrival, the ceiling said is the standing one's
                     if let Some(s) =
-                        heartbeat::standing(w.common, q, (w.now)()).filter(|s| !s.quiet.said(&all))
+                        heartbeat::standing(w.common, &q, (w.now)()).filter(|s| !s.quiet.said(&all))
                     {
                         let now = l7r_gate_core::record::repo::utc_now();
                         let mut fields = s.fields();

@@ -27,6 +27,11 @@ fn a_clean_merge_is_the_merge_and_an_insertion_beside_the_other_writer_s_is_put_
     // nowhere to write the sides
     let why = lay(&dir.join("no/such"), "a", "b", "c").unwrap_err();
     assert!(why.contains("no/such"), "{why}");
+    // git merge-file that cannot be started: said
+    let why =
+        super::super::unfinished::unstartable("merge-file", || lay(&dir, "a\n", "a\n", "a\n"))
+            .unwrap_err();
+    assert!(why.starts_with("git merge-file: "), "{why}");
 }
 
 #[test]

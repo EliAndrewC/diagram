@@ -311,6 +311,7 @@ fn a_red_merge_s_repair_is_started_by_the_runner_and_its_batch_end_line_is_moved
         SHELL => Some(sh.clone()),
         _ => None,
     };
+    assert_eq!(env("OTHER"), None);
     let l = Lane {
         env: &env,
         ..lane(&w)
@@ -343,9 +344,9 @@ fn a_red_merge_s_repair_is_started_by_the_runner_and_its_batch_end_line_is_moved
     // the batch's end line moved: the session is woken by neither
     super::super::super::landed::ended_batch(&l, "lane-1", &[h.clone()], &[], Some(said), 1, None)
         .unwrap();
-    let end = crate::log::read(&w.common).pop().unwrap();
+    let ended = crate::log::read(&w.common).pop().unwrap();
     assert_eq!(
-        (&end["batch"], &end["moved"]),
+        (&ended["batch"], &ended["moved"]),
         (&json!("lane-1"), &json!(true))
     );
     assert!(l7r_shared::lane_wake::take_unread(&w.common).is_empty());

@@ -3,7 +3,9 @@
 //! so the clone's plain checkout of the tip stopped and the clone stayed behind `staging` until the session committed by hand.
 //! Where each such file's change - HEAD's text to the tree's - lays onto the tip's text (`lay`), the file is put back to HEAD's
 //! text, the tip checked out, and the laid text written: the clone at the tip, the edits still uncommitted. A file staged, gone
-//! from the tree, the tip or HEAD, or one that does not lay leaves everything as it stands, and the caller says so.
+//! from the tree, the tip or HEAD, or one that does not lay leaves everything as it stands, and the caller says so. An error once a
+//! file was put back to HEAD's text (a write, or the checkout's start) writes each file's own text back, as far as it can, before it
+//! is returned (review f206).
 
 use std::path::Path;
 
@@ -41,14 +43,22 @@ pub(super) fn carried(tree: &Path, head: &str, to: &str) -> Result<bool, String>
     }
     let write =
         |p: &str, text: &str| std::fs::write(tree.join(p), text).map_err(|e| format!("{p}: {e}"));
-    for (p, _, base, _) in &laid {
-        write(p, base)?;
+    let moved = laid
+        .iter()
+        .try_for_each(|(p, _, base, _)| write(p, base))
+        .and_then(|()| Ok(git(tree, &["checkout", "-q", "--detach", to])?.0 == 0));
+    let put = moved.and_then(|moved| {
+        laid.iter()
+            .try_for_each(|(p, ours, _, text)| write(p, if moved { text } else { ours }))
+            .map(|()| moved)
+    });
+    if put.is_err() {
+        // an error once the first base was written gives each file the session's own text back, as far as it can (review f206)
+        for (p, ours, _, _) in &laid {
+            let _ = write(p, ours);
+        }
     }
-    let moved = git(tree, &["checkout", "-q", "--detach", to])?.0 == 0;
-    for (p, ours, _, text) in &laid {
-        write(p, if moved { text } else { ours })?;
-    }
-    Ok(moved)
+    put
 }
 
 /// `path` as commit `rev` holds it, None where it does not.

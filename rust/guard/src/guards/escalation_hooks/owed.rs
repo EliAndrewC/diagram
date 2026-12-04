@@ -154,7 +154,7 @@ fn shown(id: usize, row: &Value) -> String {
     format!("#{id} {note} (when: {when}; owed {utc})")
 }
 
-/// CONVENTION knob (`L7R_OWED_UTC_OFFSET_HOURS` overrides): the GM's clock against UTC, his standard time (America/New_York, UTC-5).
+/// CONVENTION knob (`L7R_OWED_UTC_OFFSET_HOURS` overrides): the GM's clock against UTC, his standard time (`America/New_York`, UTC-5).
 /// A date-only `when` is his date (468 T142: #140's `2026-12-04` held a Stop at 2026-12-04T04:08:25Z, 23:08 on the 3rd by his clock).
 /// Standard time all year: under daylight time an item comes due an hour late, never early.
 const UTC_OFFSET_HOURS: i64 = -5;

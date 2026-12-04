@@ -128,14 +128,14 @@ fn the_pool_is_paused_listed_and_resumed() {
     );
     assert_eq!(pool_hold::read(&common).len(), 2);
     // a resume with nothing filed under the pause names none
-    super::pause(&root, "the GM stopped the run", "t");
-    pool_hold::clear(&common, &[]);
+    let _ = super::pause(&root, "the GM stopped the run", "t");
+    let _ = pool_hold::clear(&common, &[]);
     assert!(!super::resume(&root).stdout.contains("filed under it"));
     // the binary's verbs (no POOL_PAUSE_REASON in a test: refused)
     assert_eq!(crate::cli("pool-pause", &[], &root).code, 2);
     assert_eq!(crate::cli("pool-resume", &[], &root).code, 0);
     // unwritable: said
-    super::pause(&root, "the GM stopped the run", "t");
+    let _ = super::pause(&root, "the GM stopped the run", "t");
     pool_hold::set(&common, &["9001 T06".to_owned()], "the GM's go", "t").unwrap();
     let scratch = common.join(format!("{}.{}.tmp", pool_hold::FILE, std::process::id()));
     std::fs::create_dir_all(scratch.join("x")).unwrap();
