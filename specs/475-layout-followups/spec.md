@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01
 
-**Status**: Open - a container for nine of feature 463's open tasks, filed at the GM's asking (2026-12-01)
+**Status**: Done 2026-12-04 - every task ticked or moved, its report.md written; it was: Open - a container for nine of feature 463's open tasks, filed at the GM's asking (2026-12-01)
 
 **Affects**: tooling
 

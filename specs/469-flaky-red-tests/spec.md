@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01
 
-**Status**: Open - one of eight features splitting 462's open tasks by category (the GM 2026-12-01)
+**Status**: Done 2026-12-04 - every task ticked or moved, its report.md written; it was: Open - one of eight features splitting 462's open tasks by category (the GM 2026-12-01)
 
 **Affects**: tooling
 

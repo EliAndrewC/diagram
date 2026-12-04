@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-27
 
-**Status**: Open - a placeholder: the tasks feature 451 filed for later, moved here when 451 closes
+**Status**: Done 2026-12-04 - every task ticked or moved, its report.md written; it was: Open - a placeholder: the tasks feature 451 filed for later, moved here when 451 closes
 
 **Affects**: tooling
 
