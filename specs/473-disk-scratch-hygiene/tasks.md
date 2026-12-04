@@ -16,5 +16,3 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
-- [ ] T10 a review tree's snapshot carried by its verdict stays until its unit is snapshotted again, even owed nowhere: 12 of the mirror's 58 (about 48 MB, live sheet moved since) on 2026-12-03 - take one whose unit no tree owes, which needs every tree's owed units (rust/guard/src/guards/scratch_sweep_hooks/sweep/leftovers.rs carries_verdict, rust/gate/crates/reviews/src/reviews/snapshot.rs)
-      research: rendering
