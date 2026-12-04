@@ -90,7 +90,10 @@ fn main_unmoved_past_the_ceiling_with_develop_ahead_stands_naming_what_it_waits_
         (f["why"].as_str(), f["period"].as_u64()),
         (Some(WHY), Some(2))
     );
-    let owed = json!({"event": "owed", "why": WHY, "main": main, "period": 2, "line": line});
+    let owed = json!({"event": "owed", "why": WHY, "main": main, "period": 2, "since": f["since"], "line": line});
+    // 468 T145: a line of another clock start, or one written before the start was keyed, is not this ceiling's
+    let other = json!({"event": "owed", "why": WHY, "main": main, "period": 2, "line": line});
+    assert!(!s.quiet.said(&[other]));
     assert!(s.quiet.said(&[owed.clone()]));
     let next = Quiet {
         period: 3,
@@ -182,6 +185,8 @@ fn a_shown_stall_is_recorded_once_a_ceiling() {
             main: "abcdef0123456789".to_owned(),
             quiet_s: 7200.0,
             period: 2,
+            since: 0.0,
+            bound: 3600.0,
         },
         waits_on: vec!["the runner is not running".to_owned()],
     };
@@ -201,4 +206,58 @@ fn a_shown_stall_is_recorded_once_a_ceiling() {
     assert!(s.quiet.said(&lines));
     s.record_shown(t.path(), 1e9).unwrap();
     assert_eq!(log().len(), 1);
+}
+
+/// `s` epoch seconds as a log line's `utc`.
+fn utc(s: f64) -> String {
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a test's clock, positive"
+    )]
+    let (y, mo, d, h, mi, s) = crate::log::civil(s as u64);
+    format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
+}
+
+/// RED FIRST (468 T145): main idle overnight because nothing was handed in, then a hand-in minutes ago - the stall counts from the
+/// oldest waiting work's arrival, not main's last move, so it is quiet until that work has waited the ceiling; then it stands, its
+/// minutes and its ceiling counted from the arrival, and its key carries that arrival.
+#[test]
+fn a_hand_in_that_arrived_minutes_ago_does_not_stand_as_main_s_long_idle() {
+    let t = TempDir::new("heartbeat-arrival");
+    let (main, at) = repo(&t, 0);
+    git(t.path(), &["commit", "-q", "--allow-empty", "-m", "T143"]);
+    let tip = git(t.path(), &["rev-parse", "HEAD"]);
+    git(t.path(), &["update-ref", "refs/l7r/done/468-T143", &tip]);
+    // main moved at `at`; T143 handed in 742 minutes later, five minutes before `now`
+    let arrived = at + 737.0 * 60.0;
+    let done = json!({"event": "done", "handed_in": true, "detail": "468 T143", "commit": tip, "utc": utc(arrived)});
+    std::fs::write(
+        t.path().join(crate::builder_queue::LOG),
+        done.to_string() + "\n",
+    )
+    .unwrap();
+    lane(t.path(), &[json!({"event": "start"})]);
+    assert_eq!(stall(t.path(), at + 742.0 * 60.0, 3600.0), None);
+    // the hand-in has waited 65 minutes: it stands, counted from its arrival
+    let s = stall(t.path(), arrived + 65.0 * 60.0, 3600.0).unwrap();
+    assert_eq!((s.quiet.main.as_str(), s.quiet.period), (main.as_str(), 1));
+    let line = s.line();
+    assert!(line.contains("has not moved for 65 minutes"), "{line}");
+    assert_eq!(s.fields()["since"].as_f64(), Some(arrived));
+}
+
+/// 468 T145: a batch forming - open and carrying, opened within the ceiling - wakes no one, though the work it gathers is older; a
+/// batch carrying past the ceiling is stuck, and stands.
+#[test]
+fn a_batch_forming_wakes_no_one() {
+    let t = TempDir::new("heartbeat-forming");
+    let (_main, at) = repo(&t, 1);
+    let opened = at + 3.0 * 3600.0;
+    let batch =
+        json!({"event": "batch", "batch": "lane-150", "changes": ["abcdef1"], "utc": utc(opened)});
+    lane(t.path(), &[batch]);
+    assert_eq!(stall(t.path(), opened + 600.0, 3600.0), None);
+    let s = stall(t.path(), opened + 3700.0, 3600.0).unwrap();
+    assert_eq!(s.waits_on[0], "batch lane-150 carrying");
 }

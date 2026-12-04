@@ -577,7 +577,10 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
             // ceiling
             if let Some(q) = heartbeat::quiet(w.common, (w.now)(), w.heartbeat_s) {
                 if !q.said(&all) {
-                    if let Some(s) = heartbeat::standing(w.common, q, (w.now)()) {
+                    // 468 T145: its clock counted again from the oldest work's arrival, the ceiling said is the standing one's
+                    if let Some(s) =
+                        heartbeat::standing(w.common, q, (w.now)()).filter(|s| !s.quiet.said(&all))
+                    {
                         let now = l7r_gate_core::record::repo::utc_now();
                         let mut fields = s.fields();
                         // 468 T129: while the lane's log still moves the lane works, not stalls - kept, no wake of its own

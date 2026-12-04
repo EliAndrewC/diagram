@@ -17,6 +17,13 @@
 //! a push) and its tip's committer time; a clone with no such ref says nothing. Two parts read the easier way, each labeled:
 //! - a clone that has not fetched reads a main that moved elsewhere as unmoved: a wake too many, never one missed (the lane's own
 //!   runner fetches before it lands, and `sync-in` at every prompt);
+//! - THE CLOCK (468 T145): the stall counts from the later of main's move and the ARRIVAL of the oldest work the lane holds - an
+//!   open batch's `batch` line, a waiting hand-in's `done` line, the oldest committer time of `develop`'s lead (the easier reading:
+//!   a commit carried onto `develop` keeps the time it was made, so a lead of old builders' commits reads older - a wake early, never
+//!   one missed) - so main idle overnight because nothing was handed in is no stall, and the hand-in that ends the night starts it;
+//!   on 2026-12-04 the line woke the session "742 minutes" after main's last move, minutes after 468 T143's hand-in. A work line
+//!   whose time does not read counts from main's move. And a batch FORMING - open, carrying, its `batch` line within the ceiling -
+//!   wakes no one: the lane is moving; carrying past the ceiling it is stuck, and stands;
 //! - a waiting hand-in is one the Stop rule reads waiting (`super::waiting`) whose commit `origin/main` does not contain by plain
 //!   ancestry; a hand-in the direct route cherry-picked onto main while its done ref stands still reads waiting - a wake too many.
 // GUARD_EDIT_OK: feature 464 T160 - adding an operation, the coordinator's heartbeat over a stalled origin/main
@@ -88,16 +95,22 @@ pub fn main_moved(common: &Path) -> Option<(String, f64)> {
     Some((sha.to_owned(), committed.max(logged)))
 }
 
-/// Main unmoved past the ceiling: its tip, how long, and which ceiling of the stall this is (1 from the first).
+/// Main unmoved past the ceiling: its tip, how long, which ceiling of the stall this is (1 from the first), and when the stall's
+/// clock started (seconds): main's move, or past [`standing`] the later of it and the oldest work's arrival (468 T145).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Quiet {
     pub main: String,
     pub quiet_s: f64,
     pub period: u64,
+    pub since: f64,
+    /// The ceiling it was read against (seconds).
+    pub bound: f64,
 }
 
 impl Quiet {
-    /// Whether `lane` (the lane's log) already holds this ceiling's line: an `owed` line of [`WHY`] for this tip and period.
+    /// Whether `lane` (the lane's log) already holds this ceiling's line: an `owed` line of [`WHY`] for this tip, clock start and
+    /// period. The start is in the key (468 T145) so a later stall over the same main, its clock started again by new work, is
+    /// said from its own first ceiling; a line written before it carried none reads as unsaid - a wake too many, never one missed.
     #[must_use]
     pub fn said(&self, lane: &[Value]) -> bool {
         lane.iter().any(|l| {
@@ -105,8 +118,32 @@ impl Quiet {
                 && l["why"] == WHY
                 && l["main"] == self.main.as_str()
                 && l["period"] == self.period
+                && l["since"].as_f64() == Some(self.since)
         })
     }
+
+    /// The stall's clock started at `since` instead, at `now`: none where it has not yet lasted its ceiling.
+    fn from(&self, since: f64, now: f64) -> Option<Self> {
+        let quiet_s = now - since;
+        (quiet_s >= self.bound).then(|| Self {
+            main: self.main.clone(),
+            quiet_s,
+            period: ceilings(quiet_s, self.bound),
+            since,
+            bound: self.bound,
+        })
+    }
+}
+
+/// The count of whole ceilings `bound` in `quiet_s`, where `quiet_s >= bound > 0`.
+fn ceilings(quiet_s: f64, bound: f64) -> u64 {
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "quiet_s >= bound > 0 here, so the floored ratio is a small positive count"
+    )]
+    let period = (quiet_s / bound).floor() as u64;
+    period
 }
 
 /// Main unmoved for `bound` seconds or more at `now` (two git spawns): none where it moved within it, or there is no `origin/main`.
@@ -118,16 +155,12 @@ pub fn quiet(common: &Path, now: f64, bound: f64) -> Option<Quiet> {
         return None;
     }
     // the count of whole ceilings, at least one past the test above
-    #[allow(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "quiet_s >= bound > 0 here, so the floored ratio is a small positive count"
-    )]
-    let period = (quiet_s / bound).floor() as u64;
     Some(Quiet {
         main,
         quiet_s,
-        period,
+        period: ceilings(quiet_s, bound),
+        since: at,
+        bound,
     })
 }
 
@@ -154,7 +187,7 @@ impl Stall {
     /// The fields of its `owed` line: [`WHY`], main's tip and the ceiling's count (the key of "said once a ceiling"), the line.
     #[must_use]
     pub fn fields(&self) -> Value {
-        json!({"why": WHY, "main": self.quiet.main, "period": self.quiet.period, "line": self.line()})
+        json!({"why": WHY, "main": self.quiet.main, "period": self.quiet.period, "since": self.quiet.since, "line": self.line()})
     }
 }
 
@@ -202,23 +235,37 @@ fn batch_said(b: &Batch) -> String {
     format!("batch {} {}{repair}", b.id, b.state)
 }
 
+/// A work line's `utc` as epoch seconds; none where it does not read.
+fn arrived(utc: Option<&str>) -> Option<f64> {
+    Some(crate::checks::arbiter::epoch(utc?)).filter(|s| *s > 0.0)
+}
+
 /// The stall `q` stands where the lane under `common` has work at `now`: a batch open, a hand-in waiting that `origin/main` does not
 /// contain, or `develop` ahead of `origin/main`; its words name each, a stopped runner and a standing hold beside them. None where the
-/// lane has no work: an idle lane's main may stand still for days.
+/// lane has no work: an idle lane's main may stand still for days. Its clock is counted again from the oldest work's arrival where
+/// that is later than main's move (468 T145, the module's doc), against `q`'s ceiling: none where the work has not waited it, or a
+/// batch is forming.
 #[must_use]
 pub fn standing(common: &Path, q: Quiet, now: f64) -> Option<Stall> {
     let lane = lines_of(&super::dir(common).join(super::FILE));
-    let mut work: Vec<String> = batches(&lane)
+    let open: Vec<Batch> = batches(&lane).into_iter().filter(Batch::open).collect();
+    let opened = |b: &Batch| arrived(b.lines.first().and_then(|l| l["utc"].as_str()));
+    // a batch forming wakes no one: the lane is moving
+    if open
         .iter()
-        .filter(|b| b.open())
-        .map(batch_said)
-        .collect();
+        .any(|b| b.state == BatchState::Carrying && opened(b).is_some_and(|t| now - t < q.bound))
+    {
+        return None;
+    }
+    let mut arrivals: Vec<f64> = open.iter().filter_map(opened).collect();
+    let mut work: Vec<String> = open.iter().map(batch_said).collect();
     let contained = |c: &str| {
         run(common, &["merge-base", "--is-ancestor", c, MAIN]).is_some_and(|o| o.status.success())
     };
     let waiting: Vec<String> = super::waiting(common, &lane)
         .into_iter()
         .filter(|h| !contained(&h.commit))
+        .inspect(|h| arrivals.extend(arrived(Some(&h.at))))
         .map(|h| {
             let short = h.commit.get(..10).unwrap_or(&h.commit);
             format!("{} {} ({short})", h.feature, h.tasks.join(","))
@@ -237,10 +284,22 @@ pub fn standing(common: &Path, q: Quiet, now: f64) -> Option<Stall> {
         .unwrap_or(0);
     if ahead > 0 {
         work.push(format!("develop {ahead} commit(s) ahead of origin/main"));
+        arrivals.extend(
+            git(common, &["log", "--format=%ct", &range, "--"]).and_then(|t| {
+                t.lines()
+                    .filter_map(|l| l.parse::<f64>().ok())
+                    .reduce(f64::min)
+            }),
+        );
     }
     if work.is_empty() {
         return None;
     }
+    let since = arrivals
+        .into_iter()
+        .reduce(f64::min)
+        .map_or(q.since, |a| a.max(q.since));
+    let q = q.from(since, now)?;
     if !super::runner_lives(common) {
         work.push("the runner is not running".to_owned());
     }

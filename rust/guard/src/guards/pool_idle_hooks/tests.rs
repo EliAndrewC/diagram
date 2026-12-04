@@ -797,13 +797,13 @@ fn a_held_stall_records_its_ceiling_as_shown_so_the_wait_it_asks_for_stays_quiet
     assert_eq!(beats.len(), 1, "{log:?}");
     assert_eq!(beats[0]["event"], "owed");
     assert_eq!(beats[0]["shown"], true);
-    let q = crate::shared::lane_wake::heartbeat::quiet(
+    let s = crate::shared::lane_wake::heartbeat::stall(
         &common,
         crate::shared::checks::now(),
         crate::shared::lane_wake::heartbeat::bound(),
     )
     .unwrap();
-    assert!(q.said(&log), "{log:?}");
+    assert!(s.quiet.said(&log), "{log:?}");
     // never taken: the prompt hook and the wait show nothing the block already showed
     assert!(crate::shared::lane_wake::take_unread(&common).is_empty());
     // held again with no wait running, the ceiling not written twice
