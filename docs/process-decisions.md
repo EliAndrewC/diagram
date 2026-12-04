@@ -1168,3 +1168,7 @@ sharing the check tier's artifacts (instrumented workspace code is all a step co
 nothing to win); the families side by side in two wide slots (134 s a step at best, uncontended, but it holds a second wide slot,
 two holders peaked at 7.82 GiB, and still compiles `l7r_shared` five times). **Reopens** the side-by-side if 472 T37's joined
 build fails its falsifier, or if the slot wait's share passes 25% over 10 five-family steps.
+
+## The held follow-ups: the fixes, the defects, the trial and the measurements released (the GM, 2026-12-03, 468#1)
+
+The run's stop rule held 18 follow-ups. The GM, asked which to release: "yes please file and include that in (a), then do both a and b." Released: (a) the Stop-hook chatter fixes 468 T140 T141 T142, the already-built closing gap 468 T143 (filed on his word), and the defects 468 T139 T138, 470 T91; (b) the trial 472 T37 and the measurements 468 T133 T134, 470 T86, 471 T26, owed #148 (472 T11, a day after it lands). Still held: the review edge cases 470 T87 T88 T89, 472 T38 T39, 473 T10, and the 463 migration chain.
