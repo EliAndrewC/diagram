@@ -32,6 +32,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T143 [bugfix] a builder cannot close work it finds already built when that work is a feature's last open box or a lane repair: make builder-done ALREADY_BUILT= runs task-withdraw, which refuses the feature's last box (its closing check runs only on a tick, which needs the feature report) and finds no specs/main* for a repair (F=main) - 3 session hand steps on 2026-12-03 (464 T178 and 474 T51 ticked by hand with a feature report; r199 and r198 mooted by hand with make repair-moot). ALREADY_BUILT closes each itself: the last box by tick (writing the feature report), a repair by repair-moot
       research: rendering
+- [ ] T145 [bugfix] the lane's stall line (464 T160) counts from main's last move, not from when the waiting work arrived: at 2026-12-04 04:3xZ it woke the coordinator with 'origin/main (2d250df243) has not moved for 742 minutes while the lane has work - it waits on: 1 hand-in(s) waiting (468 T143)' though T143 had been handed in minutes before and the lane was forming its batch (main idle overnight because nothing was handed in). Count the stall from the oldest waiting hand-in's arrival, and wake no one while a batch is forming
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
