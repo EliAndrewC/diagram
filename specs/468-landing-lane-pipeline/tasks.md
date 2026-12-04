@@ -24,6 +24,12 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T139 the headless tier-cycle (lane-dispatch=runner) still leaves its writes uncommitted or the clone behind staging when the session holds uncommitted edits in the coordinator tree: 3 of 15 passes lane-129..144 on 2026-12-03 - lane-137 (12:45Z) and lane-144 (15:22Z) left /diagram/.worktrees/coordinator at its old HEAD, its checkout blocked by the session's specs/470-builder-throughput/plan.md and tasks.md; lane-143's check (15:15Z) exited DO=fixed 1 with f201/f202 (470 T88, T89) written uncommitted, filed by hand with make file-staged - the hand step 468 T117 removed for a clean tree; read from /diagram/.git/l7r-lane/agents/lane-1{37,43,44}-*.log; rust/gate/crates/lane/src/dispatch.rs, the tier-review DO=fixed/record filing step
       research: rendering
+- [ ] T140 [bugfix] pool-idle has no 'run stopped' state: while the GM has stopped the run (2026-12-03 15:40Z-, owed #144's stop rule) every newly filed task (470 T86-T89, T91; 472 T37-T39; 468 T138 T139...) blocked the coordinator's Stop once each, ~10 forced turns spent on 'make pool-hold' alone. Add a pool pause (make pool-pause REASON= / pool-resume) under which pool-idle stays silent and new filings are held as they are filed
+      research: rendering
+- [ ] T141 [bugfix] pool-idle offers the session a lane repair the runner owns under lane-dispatch=runner (main r198, 2026-12-03 15:57Z-16:05Z, twice) and the runner files duplicate repairs for one red (lane-147: r197, r198, r199 the same failure) - the session hand-briefed r198 (~17 builder-min wasted) and mooted r198 and r199 by hand. pool-idle never offers a runner-owned repair; the runner files one repair per failure, and moots its own duplicates
+      research: rendering
+- [ ] T142 [bugfix] the OWED, DUE Stop check fired on #140 at ~16:20Z 2026-12-03 though its WHEN says 2026-12-04 (the item's machine due date and its stated date disagree), and fired again while the work was in flight (a measurement agent running): honor the stated date, and pass a due item whose work a running agent of this session holds
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
