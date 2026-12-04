@@ -195,7 +195,7 @@ fn a_fix_up_check_leaving_a_finding_open_or_filing_one_keeps_the_batch_red_and_a
             "an empty batch is not reviewed".to_owned()
         )
     );
-    let text = check_text("464-1", "fff999", &open, "## fff999 - the fix-up\n");
+    let text = check_text("464-1", "fff999", &open, &[], "## fff999 - the fix-up\n");
     let named = text.contains("- f2 (on bbb222): the run line's red renamed");
     assert!(named, "{text}");
     let form = text.contains("ANSWERED <id>") && text.contains("FINDING fff999 |");
@@ -290,6 +290,7 @@ fn a_fix_up_check_whose_own_findings_all_stop_nothing_carries_them_and_the_batch
         "464-1",
         "fff999",
         &open_findings(&read(common), "464-1"),
+        &[],
         "",
     );
     let asked = text.contains("| stops: yes|no |")
@@ -516,7 +517,7 @@ fn a_fix_up_check_always_says_stops_and_an_open_finding_that_stops_nothing_is_ca
     assert_eq!(stops.open, ["f2"]);
     assert!(stops.carried.is_empty());
     // the text asks both
-    let text = check_text("464-1", "fff999", &[], "");
+    let text = check_text("464-1", "fff999", &[], &[], "");
     let asked = text.contains("OPEN <id> | stops: yes|no | <what is still wrong>")
         && text.contains("`STOPS: yes` or `STOPS: no`")
         && text.contains("restated task line");
@@ -636,7 +637,7 @@ fn a_fix_up_check_on_a_voided_commit_is_refused_and_writes_nothing() {
 /// the fix-up says one pass cannot fix is left open with that reason, which its filed task carries.
 #[test]
 fn the_fix_up_check_judges_a_small_behavior_fix_and_keeps_the_reason_one_pass_could_not() {
-    let text = check_text("468-1", "fff999", &[], "");
+    let text = check_text("468-1", "fff999", &[], &[], "");
     for asked in [
         "a small behavior fix a finding names",
         "judge it as the batch's review judges a change",

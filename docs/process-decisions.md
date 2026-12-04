@@ -1185,7 +1185,7 @@ A later session reopening one starts from its task's record and its results file
   2.1.333, request bodies read through a logging proxy). The one shared cache point is the end of the system prompt; the user
   CLAUDE.md, git status and the brief follow it, and the working directory sits AFTER the brief, in a system-role message with the
   skills and agent lists. So a fixed launch directory, the brief's line order and `--exclude-dynamic-system-prompt-sections` (read
-  12,967 -> 12,672) buy nothing: **declined**. Moving `~/.claude/CLAUDE.md` into the system prompt and trimming the skills list and
+  12,967 -> 12,672, subdirectory launches both) buy nothing: **declined**. Moving `~/.claude/CLAUDE.md` into the system prompt and trimming the skills list and
   claude.ai connectors takes a builder's first request from 12,967 read / 18,899 written to 20,844 / 8,126 (weighted -53%), a
   tier-cycle's to 17,917 / 7,584 (-23%): **filed** as 470 T109. A pool-tree launch loads no project CLAUDE.md at all (excludes),
   and is held ~300 s at its end by a project Stop hook: **filed** as 470 T110.

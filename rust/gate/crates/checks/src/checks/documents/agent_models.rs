@@ -68,8 +68,8 @@ const TIERS: [(&str, &str, &str); 33] = [
 ];
 
 /// The agents that run on the SESSION's model and effort, pinning neither: the one exception to "nothing is inherited", for an agent
-/// that BUILDS rather than checks. `builder` (470 T103): the builder's defined agent, made so a builder launches without the CLAUDE.md
-/// files; a builder ran on the session's model before it (root CLAUDE.md: "no `model` and a prompt line `SESSION_MODEL: ...` - the
+/// that BUILDS rather than checks. `builder` (470 T103): the builder's defined agent, made so a builder launches without the root
+/// CLAUDE.md; a builder ran on the session's model before it (root CLAUDE.md: "no `model` and a prompt line `SESSION_MODEL: ...` - the
 /// session's model, following the GM's switch - for anything that judges or builds"), so its file pins neither key and the GM's
 /// switch still moves it. A row here owes no TIERS row, and its file is held to carry neither key.
 const SESSION_TIER: [&str; 1] = ["builder"];

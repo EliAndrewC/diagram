@@ -17,7 +17,9 @@ request (`usage` of its first `assistant` message in `--output-format stream-jso
   z1; the proxy changes the cache figures of its own launches, so no proxied launch is used as a figure below).
 - A pair is a launch in `/diagram/.worktrees/coordinator`, then the same shape in `/diagram/.worktrees/b3`: the second
   launch's read is what a launch in another tree reads from the first. Launches from a subdirectory (`b3/dev`, `b3/specs`) load
-  no project settings, so they were used only for structure, never for a figure below.
+  no project settings, so they were used for structure and for the two declines below (corrections 1 and 2, the d and f
+  launches, each compared only with launches of the same kind), never for a figure of the levers' table; neither decline was
+  re-run at a pool tree root.
 
 ## What the request holds, in order (read from the saved bodies)
 
@@ -36,10 +38,10 @@ So the only cache point a launch can share with another is the end of the system
 fresh by every launch, whatever it holds. Three corrections to the task line follow from this:
 
 1. **The working directory is NOT early.** It sits in the system-role message after the brief (7). Measured: two launches in the
-   SAME directory read the same as two in different directories (d1/d2/d3: 12,967 each). Launching from one fixed directory
-   buys nothing.
+   SAME directory read the same as two in different directories (d1/d2/d3: 12,967 each, all subdirectory launches, `b3/dev`
+   and `b3/specs`). Launching from one fixed directory buys nothing.
 2. **`--exclude-dynamic-system-prompt-sections`** (the one flag for this) only moves ~300 tokens of session guidance out of the
-   system prompt in this version, so a launch reads LESS: 12,672 against 12,967 (f2/f3 against d2/d3). Declined.
+   system prompt in this version, so a launch reads LESS: 12,672 against 12,967 (f2/f3 against d2/d3, all subdirectory launches). Declined.
 3. **The order inside the brief does not matter** for a headless launch: no cache point falls inside the prompt, so fixed
    brief text ahead of task lines is still written every launch. Only text moved INTO the system prompt (2) is read.
 
@@ -57,7 +59,7 @@ environment message (7).
 | builder, user CLAUDE.md moved into the system prompt (g2) | `--settings '{"claudeMdExcludes":["/home/agent/.claude/CLAUDE.md",...]}' --append-system-prompt-file <that block>` | 15,228 | 16,758 | 35,039 | -10% |
 | builder, moved + trimmed (h2) | the above + `--disable-slash-commands --strict-mcp-config` | 20,844 | 8,126 | 18,336 | **-53%** |
 | tier-cycle today (r6) | `--agent tier-cycle` | 7,437 | 10,689 | 22,122 | - |
-| tier-cycle, both CLAUDE.md files appended (r8) | `--agent tier-cycle` + a 28,046-char append | 17,917 | 8,437 | 17,666 | -20% |
+| tier-cycle, both CLAUDE.md files appended (r8) | `--agent tier-cycle` + a 28,046-char append | 17,917 | 8,437 | 18,666 | -16% |
 | tier-cycle, the same + trimmed (r12) | the above + `--disable-slash-commands --strict-mcp-config` | 17,917 | 7,584 | 16,960 | -23% |
 
 The weights are the API's cache prices against base input: a 1-hour write 2x, a read 0.1x. A cold first launch of a new shape

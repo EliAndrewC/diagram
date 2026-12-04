@@ -523,8 +523,8 @@ pub fn check_path(common: &Path, batch: &str) -> PathBuf {
         .join(format!("{batch}-fixup.md"))
 }
 
-/// THE FIX-UP CHECK'S BUNDLE written (the module's doc): batch `batch`'s open findings and its fix-up's `commit`, read in `tree`; its
-/// file.
+/// THE FIX-UP CHECK'S BUNDLE written (the module's doc): batch `batch`'s open findings, the folds handed to its fix-up
+/// (`tier_review::fold::handed`, review f221 of lane-164) and its fix-up's `commit`, read in `tree`; its file.
 ///
 /// # Errors
 ///
@@ -535,10 +535,12 @@ pub fn write_check(
     batch: &str,
     commit: &str,
 ) -> Result<PathBuf, String> {
-    let open = tier_review::open_findings(&tier_review::read(common), batch);
+    let log = tier_review::read(common);
+    let open = tier_review::open_findings(&log, batch);
     if open.is_empty() {
         return Err(format!("tier review: batch {batch} has no finding open\n"));
     }
+    let folds = tier_review::fold::handed(&log, batch);
     let mut shown_text = String::new();
     for s in shown(common, tree, &[commit.to_owned()])? {
         section(&mut shown_text, &s);
@@ -548,7 +550,7 @@ pub fn write_check(
         .and_then(|()| {
             std::fs::write(
                 &file,
-                tier_review::check_text(batch, commit, &open, &shown_text),
+                tier_review::check_text(batch, commit, &open, &folds, &shown_text),
             )
         })
         .map_err(|e| format!("tier review: {}: {e}\n", file.display()))?;
