@@ -833,7 +833,22 @@ fn gate(
     Ok(code == 0 || super::super::fixup::fixed::only(fixed, &red))
 }
 
+/// The words a red merge's end line says where the runner started its repair's builder (468 T144): the batch's end line is written
+/// moved ([`super::super::landed`]), the tier's own `owed` line, moved, naming the builder.
+pub(in crate::runner::run) const STARTED: &str =
+    "its builder started by the lane's runner (468 T144)";
+
+/// The words a red merge's end line says where the runner asked its repair's builder and none started (468 T144): the tier's own
+/// `owed` line, unmoved, is the session's; the batch's end line owes nothing beside it.
+pub(in crate::runner::run) const APART: &str =
+    "its builder not started: the repair's own owed line asks it (468 T144)";
+
 /// A merge that took main found red: ONE `integrate` entry `why` `main` (its `batch` `main-<the merge>`), the batch's end line.
+///
+/// STARTED BY THE RUNNER (468 T144; lane-147's r198, 2026-12-03 15:56:49Z, which no runner started): at `lane-dispatch=runner` the
+/// repair's builder is started through the tier's [`crate::dispatch::builder::tier::owe`], as the tier's own red merge starts it -
+/// its `owed` line moved, its wake when it hands in nothing the tier's `wake`, swept by both runners - and the end line says
+/// [`STARTED`], written moved; a builder that did not start leaves the tier's line the session's and the end line says [`APART`].
 fn main_red(
     l: &Lane,
     s: &Snap,
@@ -858,7 +873,20 @@ fn main_red(
     if let Some(first) = crate::moot::duplicate::same_red(l.common, &repair, &now)? {
         return Ok(format!("lane: batch {} (develop's snapshot {}) turns red at {}, the merge that took main, in {} - the same red as open repair {first}: repair {repair} {}; the batch ends with what landed: {}", s.id, short(s.d), short(merge), r.units.join(", "), crate::moot::duplicate::SAID, r.attempt));
     }
-    Ok(format!("lane: batch {} (develop's snapshot {}) turns red at {}, the merge that took main, in {} - filed as integrate repair {repair}; the batch ends with what landed: {}", s.id, short(s.d), short(merge), r.units.join(", "), r.attempt))
+    let said = |how: &str| {
+        format!("lane: batch {} (develop's snapshot {}) turns red at {}, the merge that took main, in {} - filed as integrate repair {repair}{how}; the batch ends with what landed: {}", s.id, short(s.d), short(merge), r.units.join(", "), r.attempt)
+    };
+    // at the session's dispatch the end line alone is its line, as before the knob
+    if !l7r_shared::tiers::runner_dispatches(l.common) {
+        return Ok(said(""));
+    }
+    let fields =
+        json!({"id": s.id, "snapshot": s.d, "why": "main", "repair": repair, "line": said("")});
+    let built = crate::dispatch::builder::tier::owe(l.common, l.env, &fields)?;
+    Ok(said(&format!(
+        ", {}",
+        if built.is_some() { STARTED } else { APART }
+    )))
 }
 
 /// A green snapshot whose push failed twice: ONE `integrate` entry `why` `push`, no `eject` line (nothing was reverted); the batch's

@@ -50,6 +50,12 @@ pub(super) fn ended_batch(
     // 468 T129: the landed line's own form owes the session nothing (an ejection's repair says itself); a `said` names an action
     // 468 T141: nor does a red merge's end whose repair was mooted as an open one's duplicate (`moot::duplicate`)
     let info = crate::moot::duplicate::owes_nothing(said.as_deref());
+    // 468 T144: a red merge's repair whose builder the runner started (moved: no wake), or whose own line asks it (owes nothing)
+    let has = |w: &str| said.as_deref().is_some_and(|s| s.contains(w));
+    let (moved, apart) = (
+        has(super::snapshot::red::STARTED),
+        has(super::snapshot::red::APART),
+    );
     let words = said.unwrap_or_else(|| {
         let on: Vec<&HandIn> = changes
             .iter()
@@ -58,8 +64,11 @@ pub(super) fn ended_batch(
         ended(id, &on, ejected, runs, minutes)
     }) + &log::flaky_said(&lines);
     let mut fields = json!({"batch": id, "line": words});
-    if info {
+    if info || apart {
         fields[INFO] = json!(true);
+    }
+    if moved {
+        fields[l7r_shared::lane_wake::agent::MOVED] = json!(true);
     }
     l.append("owed", &fields)
 }

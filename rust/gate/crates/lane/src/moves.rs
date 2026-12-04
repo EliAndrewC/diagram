@@ -50,6 +50,13 @@ pub fn sweep(common: &Path, now: &str) -> Vec<Value> {
         now,
         Path::new("/proc"),
     ));
+    // 468 T144: a red merge's repair builder the lane's batch started through the tier's owe, ended with nothing handed in - the
+    // same, swept here too, since the tier's runner, which sweeps its own, may have idled out
+    made.extend(crate::dispatch::builder::tier::wake(
+        common,
+        now,
+        Path::new("/proc"),
+    ));
     made
 }
 

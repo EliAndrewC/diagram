@@ -273,6 +273,133 @@ fn a_merge_that_took_main_found_red_files_one_integrate_entry() {
     assert_eq!(pool.last().unwrap()["duplicate_of"], entry["repair"]);
 }
 
+/// A red merge's [`Redden`] of `units`.
+fn red_of(units: &[&str]) -> Redden {
+    Redden {
+        n: 1,
+        attempt: "/a/lane-1-1.log".to_owned(),
+        units: units.iter().map(|u| (*u).to_owned()).collect(),
+        one_pass: Vec::new(),
+        verdict: Verdict::Unplaced,
+        review: Vec::new(),
+        own: Vec::new(),
+        stray: Verdict::Unplaced,
+        lint: crate::runner::run::fixup::head::Lint::default(),
+    }
+}
+
+#[test]
+fn a_red_merge_s_repair_is_started_by_the_runner_and_its_batch_end_line_is_moved() {
+    use crate::dispatch::builder::{tier::BRIEF, FIELD, SHELL};
+    use l7r_shared::tiers::{set, By, LANE_DISPATCH};
+    let w = world("lane-red-main-runner");
+    let pool = w.root.with_file_name("pool-r1");
+    std::fs::create_dir_all(&pool).unwrap();
+    let asked = w.root.with_file_name("asked");
+    // the stand-ins of `make builder-brief` (a block naming the pool tree) and `claude` (one that ends at once)
+    let sh = w.root.with_file_name("shell");
+    let body = format!("#!/bin/sh\nprintf '%s' \"$2\" > {}\nprintf 'BUILDER-BRIEF main r1 KIND=fix JOBS=1 TREE={}\\nSTOP POINT (fix): x\\n'\n", asked.display(), pool.display());
+    l7r_gate_core::write_executable(&sh, &body);
+    let claude = w.root.with_file_name("claude");
+    l7r_gate_core::write_executable(&claude, "#!/bin/sh\nexit 0\n");
+    let (sh, claude) = (
+        sh.to_string_lossy().into_owned(),
+        claude.to_string_lossy().into_owned(),
+    );
+    let env = move |k: &str| match k {
+        crate::dispatch::PROGRAM => Some(claude.clone()),
+        SHELL => Some(sh.clone()),
+        _ => None,
+    };
+    let l = Lane {
+        env: &env,
+        ..lane(&w)
+    };
+    let h = hand_in(&w.e);
+    let snap = Snap {
+        id: "lane-1",
+        d: &w.y,
+        tree: &w.root,
+    };
+    let by = By {
+        why: "the trial of 468 T144",
+        who: "test",
+        utc: "2026-12-04T00:00:00Z",
+    };
+    set(&w.root, LANE_DISPATCH, "runner", by).unwrap();
+    let said = main_red(&l, &snap, &[&h], &w.y, &red_of(&["lib/two test"])).unwrap();
+    // the runner briefed the repair's builder through the tier's owe: its line moved, naming the tree and the brief
+    let brief = std::fs::read_to_string(&asked).unwrap();
+    assert!(brief.ends_with("REPAIR=r1"), "{brief}");
+    let lines = crate::log::read(&w.common);
+    let owed = lines.iter().rev().find(|x| x["event"] == "owed").unwrap();
+    assert_eq!(
+        (&owed["repair"], &owed["moved"]),
+        (&json!("r1"), &json!(true))
+    );
+    assert_eq!(owed[FIELD], pool.to_string_lossy().as_ref());
+    assert_eq!(owed[BRIEF], brief.as_str());
+    assert!(said.contains(STARTED), "{said}");
+    // the batch's end line moved: the session is woken by neither
+    super::super::super::landed::ended_batch(&l, "lane-1", &[h.clone()], &[], Some(said), 1, None)
+        .unwrap();
+    let end = crate::log::read(&w.common).pop().unwrap();
+    assert_eq!(
+        (&end["batch"], &end["moved"]),
+        (&json!("lane-1"), &json!(true))
+    );
+    assert!(l7r_shared::lane_wake::take_unread(&w.common).is_empty());
+    assert_eq!(
+        l7r_shared::builder_queue::repairs::runner_owned(&w.common),
+        ["r1"]
+    );
+    // its builder ended with nothing handed in: the lane's own sweep wakes the session for it, the tier's runner idle or not
+    let stranded =
+        || !crate::dispatch::builder::tier::stranded(&w.common, Path::new("/proc")).is_empty();
+    assert!((0..250).any(|_| {
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        stranded()
+    }));
+    let made = crate::moves::sweep(&w.common, "2026-12-04T00:01:00Z");
+    let woke = made
+        .iter()
+        .any(|m| m["move"] == "woke" && m["repair"] == "r1");
+    assert!(woke);
+    assert!(l7r_shared::builder_queue::repairs::runner_owned(&w.common).is_empty());
+}
+
+#[test]
+fn a_red_merge_s_builder_that_does_not_start_leaves_one_line_the_session_s() {
+    use l7r_shared::tiers::{set, By, LANE_DISPATCH};
+    let w = world("lane-red-main-nostart");
+    let by = By {
+        why: "the trial of 468 T144",
+        who: "test",
+        utc: "2026-12-04T00:00:00Z",
+    };
+    set(&w.root, LANE_DISPATCH, "runner", by).unwrap();
+    let l = lane(&w);
+    let h = hand_in(&w.e);
+    let snap = Snap {
+        id: "lane-1",
+        d: &w.y,
+        tree: &w.root,
+    };
+    // no shell to brief with: the tier's owed line written unmoved, the session's; the end line owes nothing beside it
+    let said = main_red(&l, &snap, &[&h], &w.y, &red_of(&["lib/two test"])).unwrap();
+    assert!(said.contains(APART), "{said}");
+    super::super::super::landed::ended_batch(&l, "lane-1", &[h.clone()], &[], Some(said), 1, None)
+        .unwrap();
+    let taken = l7r_shared::lane_wake::take_unread_split(&w.common);
+    let owing: Vec<&String> = taken
+        .iter()
+        .filter(|(_, info)| !info)
+        .map(|(t, _)| t)
+        .collect();
+    assert_eq!(owing.len(), 1, "{taken:?}");
+    assert!(owing[0].contains("filed as integrate repair r1"));
+}
+
 #[test]
 fn the_pool_s_line_that_cannot_be_written_and_the_trees_no_ejection_touches() {
     let w = world("lane-red-pool");
