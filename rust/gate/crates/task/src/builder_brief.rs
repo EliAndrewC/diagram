@@ -847,7 +847,7 @@ pub(crate) fn hinted(
     );
     // 470 T35: the brief's crates kept on its tree's entry, which the overlap rule reads where the task's line names no path
     notes.push_str(&builder_tree::record_crates(&common, env, &tree, a.crates));
-    // 470 T103: the builder's defined agent, whose file omits the CLAUDE.md files (~27.9 KB a launch); an ad-hoc type loads both
+    // 470 T103: the builder's defined agent, whose file omits the root CLAUDE.md (8,284 bytes, 470 T101); an ad-hoc type loads it
     let _ = writeln!(notes, "builder-brief: dispatch it as subagent_type \"{AGENT}\" (.claude/agents/{AGENT}.md: no CLAUDE.md loaded), no model");
     if reuse == Reuse::Warm {
         let _ = writeln!(notes, "builder-brief: builder-reuse is warm (make tiers): this block may go whole by SendMessage to a builder that has reported and holds no tree, its cached context kept; a fresh dispatch where none has");

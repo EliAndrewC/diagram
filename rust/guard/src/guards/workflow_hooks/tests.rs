@@ -71,6 +71,19 @@ fn a_scripts_agent_calls_are_held_to_the_rules() {
         "GUARDED quote-check"
     );
     assert_eq!(script("agent('x', {agentType: t})", &d, &ctx), "GUARDED ?");
+    // repair r214, review f214: a defined type whose file pins no model (`builder`) is refused in a script whatever it names, so no
+    // named model passes here either
+    std::fs::write(
+        d.join(".claude/agents/builder.md"),
+        "---\nname: builder\n---\n",
+    )
+    .unwrap();
+    for call in [
+        "agent('x', {agentType: 'builder', model: 'opus'})",
+        "agent('x', {agentType: 'builder'})",
+    ] {
+        assert_eq!(script(call, &d, &ctx), "GUARDED builder", "{call}");
+    }
     assert_eq!(
         script("agent('x', {agentType: 'Plan', model: 'haiku'})", &d, &ctx),
         ""

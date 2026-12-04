@@ -489,9 +489,10 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: supe
 /// the tier has never written a line and its branches do not stand.
 ///
 /// Each branch's tip is read by `tip` (`develop`, `staging`: its commit, where it stands): `make lane` reads every ref it shows in
-/// one `for-each-ref` (470 T97), where this asked `rev-parse` once a branch.
+/// one `for-each-ref` (470 T97), where this asked `rev-parse` once a branch. Its tip is an owned `String`, not a generic `AsRef<str>`:
+/// a second instantiation's closures were lines no test reached (repair r214).
 #[must_use]
-pub fn status<T: AsRef<str>>(common: &Path, tip: &dyn Fn(&str) -> Option<T>) -> String {
+pub fn status(common: &Path, tip: &dyn Fn(&str) -> Option<String>) -> String {
     let own = snapshot::lines(common);
     if own.is_empty() && !ready(common) {
         return String::new();
@@ -503,7 +504,7 @@ pub fn status<T: AsRef<str>>(common: &Path, tip: &dyn Fn(&str) -> Option<T>) -> 
     let tip = |r: &str| {
         tip(r).map_or_else(
             || "none".to_owned(),
-            |s| s.as_ref().get(..10).unwrap_or("").to_owned(),
+            |s| s.get(..10).unwrap_or("").to_owned(),
         )
     };
     let mut out = format!(

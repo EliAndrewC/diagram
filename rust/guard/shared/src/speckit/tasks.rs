@@ -153,7 +153,7 @@ impl TextsAt {
 
     /// Feature `key`'s text ([`all_text_at`]'s), read now unless already read.
     pub fn get(&mut self, key: &str) -> &str {
-        self.prefetch([key]);
+        self.prefetch(&[key]);
         self.texts.get(key).map_or("", String::as_str)
     }
 
@@ -189,9 +189,10 @@ impl TextsAt {
     }
 
     /// Reads every one of `keys` not yet read, together.
-    pub fn prefetch<'k>(&mut self, keys: impl IntoIterator<Item = &'k str>) {
+    /// A slice, not a generic iterator: each caller's own instantiation of the loop's closure was a line no test reached (repair r214).
+    pub fn prefetch(&mut self, keys: &[&str]) {
         let mut specs: Vec<(String, String)> = Vec::new();
-        for key in keys {
+        for &key in keys {
             if self.texts.contains_key(key) || specs.iter().any(|(k, _)| k == key) {
                 continue;
             }

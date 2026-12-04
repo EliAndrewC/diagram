@@ -27,7 +27,8 @@ refuses with the commands to run instead; then takes the task's tree from the po
 block for that kind: the marker line `BUILDER-BRIEF <feature> <task> KIND= JOBS= TREE=`, the tree and its exports, the kind's STOP
 POINT, the first-tier checks, the filing and report lines. Paste it at the head of the brief, then write the task's own text.
 Dispatch it as `subagent_type: "builder"` (the command's own note says so; 470 T103): that defined agent carries
-`omitClaudeMd: true`, so the builder loads neither CLAUDE.md file (~27.9 KB a launch as general-purpose), the lane's headless
+`omitClaudeMd: true`, so the builder loads no root CLAUDE.md (8,284 bytes since 470 T101; 2,193 tokens less a first call than
+general-purpose, measured 2026-12-04, `dev/audits/builder-agent.md`), the lane's headless
 builder starts on it too (`--agent builder`), and a read-only measurement goes to `measure-reader` in place of a general-purpose
 reader. A
 builder's dispatch without that marker, with a marker the pool does not bear out, or a measurement that orders a source edit, is

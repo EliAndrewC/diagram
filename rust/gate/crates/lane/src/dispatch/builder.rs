@@ -67,7 +67,7 @@ impl Built {
 }
 
 /// The command the runner starts for `prompt`: `program` (`claude`) headless on the builder's defined agent
-/// (`l7r_shared::builder_brief::AGENT`, 470 T103: its file carries `omitClaudeMd: true`, so the builder loads neither CLAUDE.md),
+/// (`l7r_shared::builder_brief::AGENT`, 470 T103: its file carries `omitClaudeMd: true`, so the builder loads no root CLAUDE.md),
 /// its permissions those every lane session runs under.
 #[must_use]
 pub fn command(program: &str, prompt: &str) -> Vec<String> {

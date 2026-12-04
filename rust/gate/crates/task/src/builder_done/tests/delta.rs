@@ -113,6 +113,15 @@ fn the_diff_reader_names_each_displaced_doc_and_passes_a_replaced_item() {
     );
     // an insertion that runs to the hunk's end has no old item after it
     assert!(delta::displaced("+++ b/a.rs\n /// Doc.\n+fn a() {}\n").is_empty());
+    // a `pub`, `pub(...)` and qualified item is an item too
+    for new in ["pub fn a() {}", "pub(crate) async fn a() {}", "pub(super)"] {
+        let diff = format!("+++ b/a.rs\n /// Doc.\n+{new}\n fn b() {{}}\n");
+        assert_eq!(
+            delta::displaced(&diff).len(),
+            usize::from(new != "pub(super)"),
+            "{new}"
+        );
+    }
     assert!(delta::stray(&[
         ("??".to_owned(), "x/468-t1-a.log".to_owned()),
         (" M".to_owned(), "468-t1-a.log".to_owned())

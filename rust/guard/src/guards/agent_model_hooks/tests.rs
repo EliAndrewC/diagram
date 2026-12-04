@@ -100,6 +100,50 @@ fn the_sessions_model_is_asked_for_by_the_prompts_line_never_by_name() {
     .is_empty());
 }
 
+/// Repair r214, review f214: a defined type whose file pins no model (`builder`) runs on the session's - none named passes with no
+/// `SESSION_MODEL:` line, any model named is refused; a file pinning `model: inherit` is the same, one pinning a model passes all.
+#[test]
+fn a_defined_type_whose_file_pins_no_model_refuses_a_named_one() {
+    let at = world("session-type");
+    let agents = at.join(".claude/agents");
+    std::fs::write(
+        agents.join("builder.md"),
+        "---\nname: builder\nomitClaudeMd: true\n---\n\nmodel: opus in the body\n",
+    )
+    .unwrap();
+    std::fs::write(
+        agents.join("heir.md"),
+        "---\nname: heir\nmodel: inherit\n---\n",
+    )
+    .unwrap();
+    std::fs::write(
+        agents.join("pinned.md"),
+        "---\nname: pinned\nmodel: opus\n---\n",
+    )
+    .unwrap();
+    let send = |kind: &str, model: &str| {
+        run(
+            "Agent",
+            &json!({"subagent_type": kind, "model": model, "prompt": "BUILDER-BRIEF x"}),
+            &at,
+        )
+    };
+    assert!(send("builder", "").is_empty());
+    assert!(send("heir", "").is_empty());
+    for named in ["opus", "sonnet"] {
+        for kind in ["builder", "heir"] {
+            assert!(refused(
+                &send(kind, named),
+                &format!("this `{kind}` agent names `{named}`, but its file pins no model")
+            ));
+        }
+        assert!(send("pinned", named).is_empty());
+    }
+    // a file with no frontmatter (quote-check's "x") is read as pinned, as before
+    assert!(send("quote-check", "opus").is_empty());
+    assert!(!super::session_type(&agents.join("absent.md")));
+}
+
 /// 451 T217: the line passes only on a type measured to run on the session's model; any other ad-hoc type is refused with the two routes.
 #[test]
 fn the_line_passes_only_on_a_type_measured_to_inherit() {
