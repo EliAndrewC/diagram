@@ -11,7 +11,11 @@
 //!
 //! Both are asked in [`super::unfit`], so a fix-up's hand-in (`land`'s `hand_in/fixup.rs`, `Found::unfit`) and a builder's alike are
 //! refused with nothing done. Of the 12 findings the tier review filed as a fix-up's own from 2026-12-03 to 2026-12-04, these catch 3
-//! (f176, f183, f211); the rest are a judgment only a review makes (`specs/468-landing-lane-pipeline`, T151's report).
+//! (f176, f183, f211); the rest are a judgment only a review makes. The accounting of each is 468 T151's commit message
+//! (`git log --grep="^468 T151:"`), its task line's 15 reconciled in repair r214's: the 3 beyond the 12 (f171, f172,
+//! f173, 468 T100-T102) were lane-123's batch findings its fix-up 3c310de61b left open, not defects that fix-up introduced.
+
+use std::path::Path;
 
 /// What starts a Rust item, after any `pub`, `pub(...)` and qualifier.
 const ITEMS: [&str; 10] = [
@@ -43,7 +47,7 @@ fn item(line: &str) -> bool {
 }
 
 /// Each `.rs` file of `diff` (`git diff -U1` text) where a run of added lines directly under an unchanged `///` line holds a new
-/// item and ends at an unchanged line: `<path>: the doc comment `<line>` now stands on the inserted `<item>``. A doc line, an
+/// item and ends at an unchanged line, said as "<path>: the doc comment <line> now stands on the inserted <item>". A doc line, an
 /// attribute added on the old item, or the old item's own line rewritten (a removed line breaks the run) is none.
 pub(super) fn displaced(diff: &str) -> Vec<String> {
     let lines: Vec<&str> = diff.lines().collect();
@@ -61,7 +65,7 @@ pub(super) fn displaced(diff: &str) -> Vec<String> {
         else {
             continue;
         };
-        if !file.ends_with(".rs") {
+        if Path::new(file).extension().is_none_or(|e| e != "rs") {
             continue;
         }
         let run: Vec<&str> = lines[i + 1..]
@@ -86,7 +90,10 @@ pub(super) fn displaced(diff: &str) -> Vec<String> {
 
 /// Whether `name`, a root file's, has a scratch file's shape: a log (`.log`, `.jsonl`) or a builder's `<feature>-t<n>-` prefix.
 fn scratch(name: &str) -> bool {
-    if name.ends_with(".log") || name.ends_with(".jsonl") {
+    if Path::new(name)
+        .extension()
+        .is_some_and(|e| e == "log" || e == "jsonl")
+    {
         return true;
     }
     name.match_indices("-t").any(|(at, _)| {

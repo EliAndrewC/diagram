@@ -131,8 +131,9 @@ fn a_tier_runner_whose_lane_tree_s_tool_moved_goes_on_as_that_build_same_pid_loc
     // the stand-in's `echo >` makes the file before it writes the line: wait for the whole line (468 T138: read empty once in 800 runs)
     let _ = (0..1500).find(|_| {
         std::thread::sleep(Duration::from_millis(20));
-        std::fs::read_to_string(&down).is_ok_and(|s| s.ends_with('\n'))
-            || returned(&w.common).exists()
+        // both read every poll: a `||` whose first read held at once left its second a line no run reached (repair r214)
+        let back = returned(&w.common).exists();
+        std::fs::read_to_string(&down).is_ok_and(|s| s.ends_with('\n')) || back
     });
     let why = std::fs::read_to_string(returned(&w.common)).unwrap_or_default();
     assert!(!returned(&w.common).exists(), "{why}");

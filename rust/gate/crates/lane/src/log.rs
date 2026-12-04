@@ -68,7 +68,8 @@ pub fn landed_given(
         .filter(|h| !h.tasks.is_empty() && !out.contains(&h.commit))
         .collect();
     let owned: Vec<Vec<(String, String)>> = asked.iter().map(|h| h.owned()).collect();
-    texts.prefetch(owned.iter().flatten().map(|(f, _)| f.as_str()));
+    let keys: Vec<&str> = owned.iter().flatten().map(|(f, _)| f.as_str()).collect();
+    texts.prefetch(&keys);
     for (h, owned) in asked.into_iter().zip(owned) {
         // each task in its own feature's tasks.md (464 T129: a repair spanning features names another's `<feature>:<task>`)
         let all = owned

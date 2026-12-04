@@ -304,7 +304,9 @@ fn status(cwd: &Path) -> Reply {
     let held = hold::status_line(&common, hold::now());
     let built = runner::built_line(&common, &lane, name, tips.at(&tools));
     // the correctness tier's lines (461 T135, plan D20), after the lane's
-    let check = runner::check::status(&common, &|r| tips.at(&format!("refs/heads/{r}")));
+    let check = runner::check::status(&common, &|r| {
+        tips.at(&format!("refs/heads/{r}")).map(str::to_owned)
+    });
     // the lane's tree's lock held by another (461 T116): why a hand-in shows waiting with no batch formed
     let tree = crate::tree_lock::status_line(&common);
     reply(

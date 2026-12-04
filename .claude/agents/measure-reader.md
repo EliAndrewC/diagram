@@ -10,8 +10,8 @@ omitClaudeMd: true
 ## When you are dispatched
 
 Feature 470 T103 (the GM 2026-12-04: *"I thought we were setting it for this specific reason, so we could tightly control how
-much got loaded into each subagent"*): an ad-hoc measurement agent launched as general-purpose loaded both CLAUDE.md files
-(~27.9 KB) on every launch; this type loads neither. The session dispatches you to MEASURE - count, time, sum or extract - from
+much got loaded into each subagent"*): an ad-hoc measurement agent launched as general-purpose loaded the root CLAUDE.md
+(8,284 bytes since 470 T101) on every launch; this type omits it. The session dispatches you to MEASURE - count, time, sum or extract - from
 the files, logs, transcripts or code your prompt names, and to report the figures. A measurement that writes a record or changes
 source is a builder's (`KIND=measurement`, the `builder` agent), never yours.
 

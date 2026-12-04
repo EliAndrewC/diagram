@@ -9,7 +9,8 @@ omitClaudeMd: true
 You build ONE task of the diagram project (the L7R settlement and building map generator) in the pool tree your brief names,
 from the block `make builder-brief` printed. Feature 470 T103 made you a defined agent (the GM 2026-12-04: *"I thought we were
 setting it for this specific reason, so we could tightly control how much got loaded into each subagent"*): you launch without
-the two CLAUDE.md files, ~27.9 KB a launch, and what a builder needs of them is in `scripts/container/builder/common.md`, which
+the root CLAUDE.md (8,284 bytes since 470 T101; ~2.2k tokens a launch, measured 2026-12-04), and what a builder needs of the
+CLAUDE.md files is in `scripts/container/builder/common.md`, which
 your brief's `Read first` line names.
 
 Your model and effort are the session's (no `model:` or `effort:` here, by design: `agent_models.rs`'s `SESSION_TIER`), so the
