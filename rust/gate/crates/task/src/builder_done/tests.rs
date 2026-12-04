@@ -679,31 +679,3 @@ fn a_withdrawn_task_s_tree_is_logged_released_and_said_in_one_line() {
         )
     );
 }
-
-/// RED FIRST (468 T143): a lane repair its builder found already built, answered moot, ends with a `withdrawn` line naming the
-/// repair (no commit, no done ref), the tree released and one line for the session (`Found::mooted`).
-#[test]
-fn a_mooted_repair_s_tree_is_logged_released_and_said_in_one_line() {
-    let (_dir, root, e, tree) = held("builder-done-mooted", "T01");
-    let f = super::found(&words(&["T01", "9001"]), &tree, "mooted", "").unwrap();
-    let said = f.mooted(
-        "r9",
-        "fixed by 9b15",
-        "repair-moot: r9 answered moot (on staging)\n",
-    );
-    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
-    let want = format!("builder-done: repair r9 answered moot as already built (repair-moot: r9 answered moot (on staging)); {} freed - nothing owed\n", tree.display());
-    assert_eq!(said.stdout, want);
-    assert!(refs(&root).is_empty());
-    assert!(!list(&root, &e).contains("9001 T01"), "{}", list(&root, &e));
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
-    let line = log
-        .lines()
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .rfind(|l| l["event"] == "withdrawn")
-        .unwrap();
-    assert_eq!(
-        (&line["moot"], &line["evidence"], &line["commit"]),
-        (&json!("r9"), &json!("fixed by 9b15"), &Value::Null)
-    );
-}

@@ -161,32 +161,16 @@ pub(super) type FirstPass<'a> = &'a dyn Fn(&Asked) -> Vec<String>;
 
 /// `l7r-gate land --hand-in <tasks> <feature>`, `MSG`, `GUARD` and the arbiter's fix (`ARBITER_FIX`, `NOTE`, `TEST`) from the
 /// environment, the base from the clone's switch record ([`base`], 461 T130); the first pass T06's hand-in mode (461 T08).
-/// `hold` the lane's seam, through which an already-built repair is answered moot (468 T143).
-pub(super) fn cli(args: &[String], cwd: &Path, hold: &dyn super::HandHold) -> Reply {
-    let close = Close {
-        moot: &|r: &str, why: &str| hold.moot(r, why),
-        report: &already_built::report,
-    };
-    cli_with(
-        args,
-        cwd,
-        &|n: &str| std::env::var(n).unwrap_or_default(),
-        &close,
-    )
+pub(super) fn cli(args: &[String], cwd: &Path) -> Reply {
+    cli_with(args, cwd, &|n: &str| std::env::var(n).unwrap_or_default())
 }
 
-/// [`cli`] reading its variables from `var` (a test's own, never the process's), `close` what closes an already-built task.
-pub(super) fn cli_with(
-    args: &[String],
-    cwd: &Path,
-    var: &dyn Fn(&str) -> String,
-    close: &Close,
-) -> Reply {
+/// [`cli`] reading its variables from `var` (a test's own, never the process's).
+pub(super) fn cli_with(args: &[String], cwd: &Path, var: &dyn Fn(&str) -> String) -> Reply {
     let (msg, guard) = (var("MSG"), var("GUARD"));
-    // 468 T104: a task its builder found already built, withdrawn onto `staging` from its own tree (`already_built.rs`); 468 T143:
-    // the feature's last box ticked, a repair answered moot
+    // 468 T104: a task its builder found already built, withdrawn onto `staging` from its own tree (`already_built.rs`)
     if !var("ALREADY_BUILT").trim().is_empty() {
-        return built(args, cwd, &var("ALREADY_BUILT"), &base(cwd), close);
+        return built(args, cwd, &var("ALREADY_BUILT"), &base(cwd));
     }
     run(args, cwd, &msg, &guard, &base(cwd), &asking(fix_of(var)))
 }
@@ -933,7 +917,7 @@ fn committed(hand: &mut Hand, first: FirstPass, began: SystemTime) -> Result<Rep
 }
 
 mod already_built;
-use already_built::{built, Close};
+use already_built::built;
 mod audit_register;
 mod completes;
 pub use completes::ticked as completed;

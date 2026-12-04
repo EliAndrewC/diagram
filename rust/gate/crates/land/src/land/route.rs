@@ -41,15 +41,6 @@ pub trait HandHold {
     /// After `make land-stop` stopped this tree's landing and it ended (461 T186): the hold standing lifted where a hand landing
     /// of this tree placed it ([`HAND_HOLD`] its reason's start), and nothing else; nothing where no hold is placed.
     fn lift_stopped(&self) {}
-    /// A lane repair answered moot on `reason`, as `make repair-moot R=<repair> REASON=` answers it (468 T143: `make builder-done
-    /// ALREADY_BUILT=` from a repair's tree): the lane's verb, which this crate cannot reach (the lane depends on it); refused here.
-    fn moot(&self, repair: &str, _reason: &str) -> l7r_gate_core::Reply {
-        l7r_gate_core::Reply {
-            stdout: String::new(),
-            stderr: format!("repair-moot: no lane answers {repair} here - make repair-moot R={repair} REASON=\"<why>\" in the clone\n"),
-            code: 2,
-        }
-    }
 }
 
 /// The start of the reason a hand landing's hold carries: `the hand landing of <feature> <tasks>`.

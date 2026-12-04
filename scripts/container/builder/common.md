@@ -93,8 +93,6 @@ kind that changes source stops at the FIRST TIER's checks (TWO TIERS, below): th
   <tree> log develop`/`staging` for a commit doing the task's work. Where one does, change NOTHING in the tree and end with
   `make builder-done T=<task> F=<feature> ALREADY_BUILT="<commit, or where it is built>"` in place of `MSG=`: it withdraws the task
   onto `staging` (WHY the evidence), frees the tree and prints one line; report `stopped before building: already built (<evidence>)`.
-  The feature's last open box it ticks instead, its report written; a lane repair (`T=r<n> F=main`) it answers as `make repair-moot`
-  does (468 T143).
   It refuses, nothing done, a tree carrying any change (hand that work in with `MSG=`) or a base off `staging` (it names the steps
   by hand). WHY: on 2026-12-03 3 of the first 9 verification tasks, and 7+ handouts the day before, ended "already built", each
   costing the session `make builder-tree-release`, `make task-withdraw` and `make file-staged`.
