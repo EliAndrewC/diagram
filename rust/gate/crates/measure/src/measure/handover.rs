@@ -11,7 +11,8 @@
 //!   as he gave them - the fresh session reads his words, never a summary of them - after the previous handover's own (its log
 //!   line's `gm`, any session's), so a direction outlives a `/clear` (review f200), then - where that line is another
 //!   session's - that session's transcript from its handover on (the line's `transcript`, 470 T89: words given between a handover and
-//!   `/clear`), newest last under the same bounds.
+//!   `/clear`), newest last under the same bounds; where a session's own last handover is followed by another session's, its own
+//!   transcript is read from that line's `utc` on, the words before it already in that line's `gm` (review f209).
 //!
 //! Each section is the make target's own output, read whole by the fresh session as the old one read it: one reading of each state,
 //! never a second. A section is cut at [`SECTION_LINES`] lines (a GUESS), the GM's messages at the last [`GM_MESSAGES`] of them.
@@ -113,9 +114,19 @@ fn write(ask: &Ask, now: u64) -> Reply {
     let tokens = l7r_shared::context::context(Path::new(&transcript)).unwrap_or(0);
     let at = l7r_shared::tiers::handover_at(&common);
     let utc = handover::utc(now);
-    let since = handover::last_of(&common, &session)
-        .and_then(|l| l["utc"].as_str().map(str::to_owned))
+    let log = handover::log(&common);
+    let own = log
+        .iter()
+        .rposition(|l| l["session"].as_str() == Some(session.as_str()));
+    let since = own
+        .and_then(|i| log[i]["utc"].as_str().map(str::to_owned))
         .unwrap_or_default();
+    // review f209: the line after the session's own last handover is another session's, which read this transcript up to its
+    // own `utc` (470 T89) and passed those words on in its `gm` - so the session's own read starts there, never twice (A, B, A)
+    let from = own
+        .and_then(|i| log.get(i + 1))
+        .and_then(|l| l["utc"].as_str().map(str::to_owned))
+        .unwrap_or_else(|| since.clone());
     let mut doc = format!(
         "# Coordinator handover, {utc}\n\nThe coordinating session {session} handed over at {}k tokens of context (handover-at {}k). You are its fresh session: \
 read this file whole, then coordinate from it - each section below is its make target's output as it stood, run the target again for the state now.\n",
@@ -135,7 +146,7 @@ read this file whole, then coordinate from it - each section below is its make t
         briefs(&common, &ask.tmp, &session)
     );
     let carried = carried(&common, &session);
-    let (words, gm) = gm_words(&transcript, &since, &carried);
+    let (words, gm) = gm_words(&transcript, &from, &carried);
     let _ = write!(
         doc,
         "\n## The GM's messages to the session{}\n\n{words}",
