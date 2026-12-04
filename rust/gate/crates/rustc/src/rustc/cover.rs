@@ -107,7 +107,7 @@ fn cover_env(world: &World, manifest: &Path, work: &Path) -> BTreeMap<String, St
 /// THE JOINED FAMILIES (TRIAL, a knob: `L7R_COVER_JOINED`, family names apart by spaces; feature 472 T37, measured by 472 T25,
 /// `dev/measurements/2026-12-03/472-t25-cover-family-builds/results.md`): the five families were five cover directories and five
 /// cargo calls, 286.7 s of compile a five-family step at the median since 470 T76 against 31.5 s of slot wait, `l7r_shared` compiled
-/// instrumented in each of the five and four gate crates in both gate's and mode_a's. The families named here share ONE cover
+/// instrumented in each of the five and four gate crates in both gate's and `mode_a`'s. The families named here share ONE cover
 /// directory (`cover-joined`), so `covered_each` groups their owed crates into one cargo call, one slot take; T25's guess is about
 /// 80 s a step saved. THE GUARD STAYS APART: its dev-dependency names `l7r_shared` with `test-env`, which resolver 2 would unify onto
 /// every joined crate's tests. Empty gives every family its own directory again (the build before T37). The trial's falsifier (the

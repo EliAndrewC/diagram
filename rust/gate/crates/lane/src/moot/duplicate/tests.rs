@@ -93,3 +93,28 @@ fn a_batch_end_owes_nothing_only_unsaid_or_for_a_duplicate_mooted() {
         "lane: batch lane-147 ... filed as integrate repair r198"
     )));
 }
+
+#[test]
+fn a_duplicate_whose_moot_line_cannot_be_written_says_so() {
+    let dir = repo("lane-moot-duplicate-unwritable");
+    let common = dir.join(".git");
+    let entries = [
+        entry(
+            "r197",
+            &format!("main-{}", "c".repeat(40)),
+            r#""rust-changed""#,
+        ),
+        entry(
+            "r198",
+            &format!("main-{}", "9".repeat(40)),
+            r#""rust-changed""#,
+        ),
+    ]
+    .join("\n");
+    put(&dir, ".git/l7r-lane/repairs.jsonl", &format!("{entries}\n"));
+    // the pool's log a directory: the moot line cannot be appended
+    std::fs::create_dir_all(common.join(l7r_shared::builder_queue::LOG)).unwrap();
+    let err = same_red(&common, "r198", NOW).unwrap_err();
+    let said = err.starts_with("repair-moot: ") && !err.ends_with('\n');
+    assert!(said, "{err}");
+}

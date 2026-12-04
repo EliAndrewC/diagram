@@ -364,17 +364,9 @@ fn reason(escape: &Regex, message: &str) -> Option<String> {
     Some(why.trim_matches(['"', '\'']).to_owned())
 }
 
-fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    // GUARD_EDIT_OK: feature 468 T78 - a session the lane's runner started (its environment marker) is no coordinator, as a
-    // subagent is not: its Stop held over the pool, the lane or the heartbeat would hold the runner's own dispatch
-    if lane_wake::agent::started() {
-        return Vec::new();
-    }
-    // a suite names its clone; a session's is the one it resolves to
-    let root = crate::shared::env::opt("POOL_IDLE_ROOT").map(std::path::PathBuf::from);
-    // (said eagerly: the suites always name their clone, so a closure here is a line no test reaches)
-    let clone = root.as_deref().or(session.clone_dir());
-    // GUARD_EDIT_OK: feature 468 T140 - the pool's pause (make pool-pause): the pool, lane and hold rules say nothing while it stands, recorded; the handover rule still holds
+// GUARD_EDIT_OK: feature 468 T140 - the pool's pause (make pool-pause): the pool, lane and hold rules say nothing while it stands, recorded; the handover rule still holds
+/// The pool's pause standing under the coordinator's `clone` (none for a subagent), its pass recorded.
+fn paused(event: &Event, session: &Session, clone: Option<&Path>) -> Option<pool_hold::Pause> {
     let coordinator = field(&event.input, "agent_id").is_empty();
     let paused = clone
         .filter(|_| coordinator)
@@ -389,6 +381,20 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
             session,
         );
     }
+    paused
+}
+
+fn decide(event: &Event, session: &Session) -> Vec<Answer> {
+    // GUARD_EDIT_OK: feature 468 T78 - a session the lane's runner started (its environment marker) is no coordinator, as a
+    // subagent is not: its Stop held over the pool, the lane or the heartbeat would hold the runner's own dispatch
+    if lane_wake::agent::started() {
+        return Vec::new();
+    }
+    // a suite names its clone; a session's is the one it resolves to
+    let root = crate::shared::env::opt("POOL_IDLE_ROOT").map(std::path::PathBuf::from);
+    // (said eagerly: the suites always name their clone, so a closure here is a line no test reaches)
+    let clone = root.as_deref().or(session.clone_dir());
+    let paused = paused(event, session, clone);
     // the rules the pause silences read no clone (each is quiet without one)
     let ruled = clone.filter(|_| paused.is_none());
     // the clone's recorded count (make builders-set, 461 T161), L7R_BUILDERS over it

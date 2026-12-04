@@ -707,6 +707,34 @@ fn a_merge_that_took_main_found_red_is_an_integrate_entry_why_main() {
     let _ = RED;
 }
 
+#[test]
+fn a_merge_that_took_main_found_red_while_an_earlier_red_merge_is_open_is_mooted() {
+    let w = World::new("check-main-red-dup");
+    let m = ByFile::new(&["m.txt"]);
+    let _a = w.hand_in("a.txt");
+    commit(&w.root, "m.txt", "main\n");
+    git(&w.root, &["update-ref", MAIN, "HEAD"]);
+    // an earlier red merge's repair, still open (468 T141)
+    let first = format!(
+        r#"{{"utc": "2026-12-03T15:56:33Z", "repair": "r1", "feature": "", "tasks": [], "kind": "integrate", "ejected": [], "batch": "main-{}", "why": "main", "units": ["rust-changed"], "attempt": "/a/r1.log"}}"#,
+        "c".repeat(40)
+    );
+    let file = crate::repairs::path(&w.common);
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    std::fs::write(&file, format!("{first}\n")).unwrap();
+    assert!(step_by(&w, &m, &mut None));
+    let owed: Vec<Value> = lines(&w.common)
+        .into_iter()
+        .filter(|l| l["event"] == "owed")
+        .collect();
+    assert_eq!(owed.len(), 1);
+    assert_eq!(owed[0]["duplicate_of"], "r1");
+    assert_eq!(owed[0]["info"], true);
+    let said = owed[0]["line"].as_str().unwrap();
+    let dup = said.contains("the same red as open repair r1");
+    assert!(dup && said.contains(crate::moot::duplicate::SAID), "{said}");
+}
+
 mod base_lint;
 mod develop;
 mod direct;

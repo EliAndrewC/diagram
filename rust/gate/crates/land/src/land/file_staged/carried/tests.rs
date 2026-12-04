@@ -79,3 +79,30 @@ fn a_checkout_another_file_stops_puts_the_edit_back_and_one_that_lays_moves_the_
     assert_eq!(git(&root, &["rev-parse", "HEAD"]), to);
     assert_eq!(text(&root, F), "s\na\nt\n");
 }
+
+#[test]
+fn a_checkout_that_cannot_start_gives_the_session_its_edit_back() {
+    // review f206: the base was written over the edit before the checkout; its start failing returned with the edit lost
+    let (_d, root, head, to) = world("carried-unstartable");
+    put(&root, F, "s\na\n");
+    let out =
+        super::super::super::unfinished::unstartable("checkout", || carried(&root, &head, &to));
+    let said = out.as_ref().is_err_and(|e| e.starts_with("git: "));
+    assert!(said, "{out:?}");
+    assert_eq!(text(&root, F), "s\na\n");
+    assert_eq!(git(&root, &["rev-parse", "HEAD"]), head);
+}
+
+#[test]
+fn a_file_that_cannot_be_written_is_said_and_its_edit_kept() {
+    use std::os::unix::fs::PermissionsExt;
+    let (_d, root, head, to) = world("carried-unwritable");
+    put(&root, F, "s\na\n");
+    let file = root.join(F);
+    std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o444)).unwrap();
+    let out = carried(&root, &head, &to);
+    std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o644)).unwrap();
+    assert!(out.as_ref().is_err_and(|e| e.starts_with(F)), "{out:?}");
+    assert_eq!(text(&root, F), "s\na\n");
+    assert_eq!(git(&root, &["rev-parse", "HEAD"]), head);
+}

@@ -246,7 +246,7 @@ fn arrived(utc: Option<&str>) -> Option<f64> {
 /// that is later than main's move (468 T145, the module's doc), against `q`'s ceiling: none where the work has not waited it, or a
 /// batch is forming.
 #[must_use]
-pub fn standing(common: &Path, q: Quiet, now: f64) -> Option<Stall> {
+pub fn standing(common: &Path, q: &Quiet, now: f64) -> Option<Stall> {
     let lane = lines_of(&super::dir(common).join(super::FILE));
     let open: Vec<Batch> = batches(&lane).into_iter().filter(Batch::open).collect();
     let opened = |b: &Batch| arrived(b.lines.first().and_then(|l| l["utc"].as_str()));
@@ -315,7 +315,7 @@ pub fn standing(common: &Path, q: Quiet, now: f64) -> Option<Stall> {
 /// The stall standing in the lane under `common` at `now`, the ceiling `bound`: [`quiet`], then [`standing`].
 #[must_use]
 pub fn stall(common: &Path, now: f64, bound: f64) -> Option<Stall> {
-    standing(common, quiet(common, now, bound)?, now)
+    standing(common, &quiet(common, now, bound)?, now)
 }
 
 #[cfg(test)]

@@ -113,6 +113,38 @@ thread_local! {
     static ASKED: std::cell::RefCell<Option<Vec<Vec<String>>>> = const { std::cell::RefCell::new(None) };
 }
 
+#[cfg(test)]
+thread_local! {
+    /// The git subcommand whose start this thread's [`program`] makes fail while [`unstartable`] names it.
+    static UNSTARTABLE: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
+}
+
+/// The program git subcommand `sub` is started as: `git`.
+#[cfg(not(test))]
+pub(super) fn program(_sub: &str) -> &'static str {
+    "git"
+}
+
+/// The program git subcommand `sub` is started as: `git`, or a path that cannot start while [`unstartable`] names `sub`.
+#[cfg(test)]
+pub(super) fn program(sub: &str) -> &'static str {
+    if UNSTARTABLE.with(|u| u.borrow().as_deref() == Some(sub)) {
+        "/nonexistent/l7r-git"
+    } else {
+        "git"
+    }
+}
+
+/// What `run` returned, every start of git subcommand `sub` on this thread failing while it ran (468 r203: a start's failure
+/// mid-step, which no real git gives on demand).
+#[cfg(test)]
+pub(super) fn unstartable<T>(sub: &str, run: impl FnOnce() -> T) -> T {
+    UNSTARTABLE.with(|u| *u.borrow_mut() = Some(sub.to_owned()));
+    let out = run();
+    UNSTARTABLE.with(|u| *u.borrow_mut() = None);
+    out
+}
+
 /// What `run` returned, and every git command [`git`] asked on this thread while it ran, each its arguments after `-C <root>`.
 #[cfg(test)]
 pub(super) fn asked<T>(run: impl FnOnce() -> T) -> (T, Vec<Vec<String>>) {
@@ -133,8 +165,13 @@ pub(super) fn git(root: &Path, args: &[&str]) -> Result<(i32, String), String> {
         }
     });
     // a start that failed for a passing reason is made again (462 T638)
-    let out = l7r_gate_core::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
-        .map_err(|e| format!("git: {e}"))?;
+    let out = l7r_gate_core::spawn::output(
+        Command::new(program(args.first().copied().unwrap_or_default()))
+            .arg("-C")
+            .arg(root)
+            .args(args),
+    )
+    .map_err(|e| format!("git: {e}"))?;
     Ok((
         out.status.code().unwrap_or(-1),
         String::from_utf8_lossy(&out.stdout).into_owned() + &String::from_utf8_lossy(&out.stderr),

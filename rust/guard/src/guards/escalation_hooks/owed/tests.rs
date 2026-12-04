@@ -296,3 +296,28 @@ fn a_date_is_the_gm_s_and_a_running_agent_s_named_item_is_in_hand() {
     assert!(!in_hand(&briefs, 14) && !in_hand(&briefs, 1400) && !in_hand(&[], 140));
     assert!(running("").is_empty() && running("/nonexistent/t.jsonl").is_empty());
 }
+
+/// 468 T142: the reminder passes over a due item a running agent of the session names, and names the one no agent holds.
+#[test]
+fn the_reminder_passes_an_item_a_running_agent_holds() {
+    use super::remind;
+    let d = world("in-hand");
+    let row = |note: &str| json!({"utc": "1970-01-01T00:00:00Z", "at": 0, "note": note, "when": "1970-01-01T00:00", "state": "open", "reminded": 0});
+    std::fs::write(
+        d.join(".git/l7r-owed.jsonl"),
+        format!("{}\n{}\n", row("measured"), row("unheld")),
+    )
+    .unwrap();
+    let tr = d.join("session.jsonl");
+    std::fs::write(&tr, "{\"toolUseResult\": {\"agentId\": \"m1\"}}\n").unwrap();
+    let agents = d.join("session/subagents");
+    std::fs::create_dir_all(&agents).unwrap();
+    std::fs::write(
+        agents.join("agent-m1.meta.json"),
+        json!({"spawnDepth": 1, "description": "Measure it for owed #1"}).to_string(),
+    )
+    .unwrap();
+    let late = remind(&d, 86_400 * 30, &tr.to_string_lossy());
+    assert_eq!(late.len(), 1, "{late:?}");
+    assert!(late[0].starts_with("#2 unheld"), "{late:?}");
+}

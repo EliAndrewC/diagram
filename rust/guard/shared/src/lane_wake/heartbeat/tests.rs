@@ -112,7 +112,7 @@ fn an_open_batch_awaiting_its_fix_up_stands_with_main_level_and_an_idle_lane_doe
     let fixup = json!({"event": "fixup", "batch": "lane-43", "repair": "r80"});
     lane(t.path(), &[batch, fixup]);
     let q = quiet(t.path(), at + 7200.0, 3600.0).unwrap();
-    let s = standing(t.path(), q, at + 7200.0).unwrap();
+    let s = standing(t.path(), &q, at + 7200.0).unwrap();
     assert_eq!(
         s.waits_on[0],
         "batch lane-43 awaiting its fix-up, repair r80"
