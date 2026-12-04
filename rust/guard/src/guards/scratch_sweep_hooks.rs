@@ -79,6 +79,8 @@ pub(crate) struct Config {
     /// How long a review snapshot without the review tree's record sits idle before the sweep takes it (`SCRATCH_SWEEP_SNAPSHOT_DAYS`,
     /// 451 T246).
     pub snapshot_age: Duration,
+    /// The gate asked which review units every tree owes (`SCRATCH_SWEEP_GATE`, 473 T10); None: the newest any tree has built.
+    pub gate: Option<PathBuf>,
     /// This process's uid: only its own `/tmp` entries are judged.
     pub uid: u32,
     /// Below this share of the disk free, a prompt starts the cache's eviction (`L7R_DISK_FREE_PCT`, 451 T245), as a fraction.
@@ -176,6 +178,7 @@ impl Config {
             snapshot_age: Duration::from_secs_f64(
                 knob("SCRATCH_SWEEP_SNAPSHOT_DAYS", disk::SNAPSHOT_DAYS) * DAY,
             ),
+            gate: set("SCRATCH_SWEEP_GATE").map(PathBuf::from),
             uid,
             free_at: knob("L7R_DISK_FREE_PCT", disk::FREE_PCT) / 100.0,
             space: set("SCRATCH_SWEEP_DF").and_then(|v| {

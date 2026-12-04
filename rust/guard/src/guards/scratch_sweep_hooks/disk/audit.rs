@@ -300,7 +300,7 @@ fn within_places(c: &Config) -> Vec<Place> {
                     let snaps = g.join("review-snapshot");
                     dirs(&snaps, &|_, _| true, &|n| {
                         if sweep::leftovers::carries_verdict(g, &snaps.join(n)) {
-                            "the review tree's, carrying its verdict: kept until taken again"
+                            "the review tree's, carrying its verdict: kept while a tree owes its unit"
                                 .to_owned()
                         } else {
                             format!(

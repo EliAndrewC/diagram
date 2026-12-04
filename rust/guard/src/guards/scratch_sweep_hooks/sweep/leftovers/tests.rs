@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use super::{
-    credentials_kept, dead_stores, event_copies, feature_named, git_dirs, landed, number,
+    credentials_kept, dead_stores, event_copies, feature_named, gate, git_dirs, landed, number,
     open_elsewhere, scratchpad, snapshots, CREDENTIALS,
 };
 use crate::guards::scratch_sweep_hooks::Config;
@@ -164,6 +164,77 @@ fn a_review_tree_s_snapshot_goes_idle_once_it_carries_no_verdict() {
             "diagram/.git/review-snapshot/glyph-check--unclean",
         ]
     );
+}
+
+/// A stand-in for the gate at `<base>/gate`: `reviews owed --root <tree> --units --landing` prints, one a line, the units the file
+/// `<tree>/owes` lists (none where it is missing), and exits `<tree>/rc`'s code where that file is there.
+fn stub_gate(base: &Path) -> PathBuf {
+    use std::os::unix::fs::PermissionsExt;
+    let gate = base.join("gate");
+    std::fs::write(
+        &gate,
+        "#!/bin/sh\n[ \"$1 $2 $3 $5 $6\" = 'reviews owed --root --units --landing' ] || exit 9\n\
+         [ -f \"$4/rc\" ] && exit \"$(cat \"$4/rc\")\"\n\
+         [ -f \"$4/owes\" ] && sed 's/$/\\tsize-audit\\tx\\ts\\twhy/' \"$4/owes\"\nexit 0\n",
+    )
+    .unwrap();
+    std::fs::set_permissions(&gate, std::fs::Permissions::from_mode(0o755)).unwrap();
+    gate
+}
+
+/// 473 T10: a review tree's snapshot carried by its verdict goes idle past the snapshot age once no tree owes its unit (12 of the
+/// mirror's 58 on 2026-12-03, about 48 MB, their live sheets moved since): every tree is asked `reviews owed --units --landing`, the
+/// mirror (never a workspace) excepted; a tree that cannot answer keeps every carried one, and so does no gate to ask.
+#[test]
+fn a_carried_snapshot_goes_idle_once_no_tree_owes_its_unit() {
+    let (base, mut c) = world();
+    let top = &*base;
+    let git = c.mirror.join(".git");
+    let key = sheet_key("s", "x", "x");
+    let pass = format!(r#"{{"verdict": "PASS", "content_key": "{key}"}}"#);
+    for unit in [
+        "glyph-check--owed",
+        "glyph-check--owed-nowhere",
+        "glyph-check--mirror-owes",
+    ] {
+        tree_snap(top, &git, unit, 30, Some(&pass));
+    }
+    // a carried snapshot still fresh is not asked about at all
+    tree_snap(top, &git, "glyph-check--fresh", 1, Some(&pass));
+    std::fs::write(c.clones.join("clone/owes"), "glyph-check--owed\n").unwrap();
+    // the mirror's answer is not asked: it is never a workspace
+    std::fs::write(c.mirror.join("owes"), "glyph-check--mirror-owes\n").unwrap();
+    // no gate built: nothing carried is taken
+    c.gate = None;
+    c.cargo = base.join("no-cargo");
+    assert!(names(&snapshots(&c, ago(7)), top).is_empty());
+    c.gate = Some(stub_gate(top));
+    assert_eq!(
+        names(&snapshots(&c, ago(7)), top),
+        [
+            "diagram/.git/review-snapshot/glyph-check--mirror-owes",
+            "diagram/.git/review-snapshot/glyph-check--owed-nowhere",
+        ]
+    );
+    // a tree whose ask fails: owed unknown, every carried one kept
+    std::fs::write(c.clones.join("wt/rc"), "1").unwrap();
+    assert!(names(&snapshots(&c, ago(7)), top).is_empty());
+}
+
+/// 473 T10: with no gate named, the newest gate any tree has built (`<cargo>/<tree>/tool/l7r-gate`) is the one asked - never a
+/// launcher, which would build one.
+#[test]
+fn the_gate_asked_is_the_newest_built() {
+    let (base, mut c) = world();
+    c.cargo = base.join("cargo");
+    c.gate = None;
+    assert_eq!(gate(&c), None);
+    put(&base, &c.cargo.join("old/tool/l7r-gate"), 3);
+    put(&base, &c.cargo.join("new/tool/l7r-gate"), 1);
+    put(&base, &c.cargo.join("none/tool/other"), 0);
+    assert_eq!(gate(&c), Some(c.cargo.join("new/tool/l7r-gate")));
+    c.gate = Some(base.join("named"));
+    assert_eq!(gate(&c), Some(base.join("named")));
 }
 
 /// 473 T09: a hand-made copy of an event log beside it (`449-rust-codebase.jsonl.pre-t168`, 27 MB, made before a refile on

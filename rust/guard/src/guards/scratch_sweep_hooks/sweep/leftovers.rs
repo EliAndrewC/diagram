@@ -21,9 +21,10 @@
 //!   One carrying none - no verdict yet, a NOT-REVIEWABLE, a verdict keyed to another copy - goes idle past the snapshot age as any
 //!   other: a review in progress is read within hours (the measurement above), and `make verify` takes it again. MEASURED 2026-12-03
 //!   over the mirror's 58 (218 MB, all the review tree's): 33 with no verdict, 10 a verdict on another key, 12 carried by the copy
-//!   alone (the live sheet moved since) and 3 whose copy is the live sheet; so 43 (about 170 MB) go and 15 (about 60 MB) stay. Cost
-//!   kept: a carried snapshot stays until its unit is snapshotted again, even once its unit is owed nowhere; telling that needs the
-//!   owed units of every tree, which this crate does not have.
+//!   alone (the live sheet moved since) and 3 whose copy is the live sheet; so 43 (about 170 MB) go and 15 (about 60 MB) stay. A
+//!   carried one goes too, idle past the same age, once NO TREE OWES ITS UNIT ([`owed_units`], 473 T10: 12 of those 15, about
+//!   48 MB, their live sheets moved since): every tree but the mirror is asked `reviews owed --units --landing` by the newest gate
+//!   built, and where none is built or a tree cannot answer, every carried one stays.
 //! - A DEAD STORE of the generation cache, `<tree>/.gencache/<store>` other than `rust` ([`dead_stores`]): the Python engine's roll
 //!   store and per-map entries (6.1 GB of `rolls` in one clone, unwritten since that engine was deleted on 2026-11-07, which
 //!   `sync-with-main.sh` already calls a dead store; no code reads `.gencache/` but `.gencache/rust`, `rg '\.gencache'` 2026-11-25),
@@ -38,7 +39,9 @@
 //! checkout's `.worktrees/`, 463 T023); a git directory is a tree's own `.git` directory (a
 //! worktree's `.git` is a file, its scratch in its clone's).
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
 use std::time::SystemTime;
 
 use crate::shared::layout::Layout;
@@ -101,23 +104,80 @@ pub(crate) fn live_store(name: &str) -> bool {
     name == LIVE_STORE
 }
 
-/// The review snapshots idle since `cutoff` that carry no verdict: every one without `tree.json`, and a review tree's whose copy no
-/// verdict is carried by ([`carries_verdict`], 473 T09).
+/// The review snapshots idle since `cutoff` that carry no verdict - every one without `tree.json`, and a review tree's whose copy no
+/// verdict is carried by ([`carries_verdict`], 473 T09) - and those carrying one whose unit no tree owes ([`owed_units`], 473 T10).
 pub(super) fn snapshots(c: &Config, cutoff: SystemTime) -> Vec<(PathBuf, &'static str)> {
-    git_dirs(c)
-        .iter()
-        .flat_map(|g| {
-            children(&g.join("review-snapshot"))
-                .into_iter()
-                .filter(|(p, _, m)| m.is_dir() && !carries_verdict(g, p) && idle(p, cutoff))
-                .map(|(p, _, _)| {
-                    (
-                        p,
-                        "a review snapshot idle past its age, carrying no verdict",
-                    )
-                })
-        })
-        .collect()
+    // asked once, and only where an idle snapshot carries a verdict: a tree's ask takes about 0.7 s (2026-12-04)
+    let mut owed: Option<Option<BTreeSet<String>>> = None;
+    let mut out = Vec::new();
+    for g in git_dirs(c) {
+        for (p, name, m) in children(&g.join("review-snapshot")) {
+            if !m.is_dir() || !idle(&p, cutoff) {
+                continue;
+            }
+            if !carries_verdict(&g, &p) {
+                out.push((
+                    p,
+                    "a review snapshot idle past its age, carrying no verdict",
+                ));
+            } else if owed
+                .get_or_insert_with(|| owed_units(c))
+                .as_ref()
+                .is_some_and(|units| !units.contains(&name))
+            {
+                out.push((
+                    p,
+                    "a review snapshot idle past its age, its verdict carried but its unit owed in no tree",
+                ));
+            }
+        }
+    }
+    out
+}
+
+/// Every review unit any tree owes, at landing (`l7r-gate reviews owed --root <tree> --units --landing`, the glyph units not yet due
+/// among them), asked of the newest gate built ([`gate`]) - every tree but the mirror, which is never a workspace (its ask listed 110
+/// units on 2026-12-04, main at origin/main). None where no gate is built or a tree's ask fails: owed unknown, every carried snapshot
+/// kept (473 T10).
+fn owed_units(c: &Config) -> Option<BTreeSet<String>> {
+    let gate = gate(c)?;
+    let mut units = BTreeSet::new();
+    for tree in trees(c) {
+        if tree == c.mirror || std::fs::symlink_metadata(tree.join(".git")).is_err() {
+            continue;
+        }
+        let out = Command::new(&gate)
+            .args(["reviews", "owed", "--root"])
+            .arg(&tree)
+            .args(["--units", "--landing"])
+            .current_dir(&tree)
+            .stdin(Stdio::null())
+            .stderr(Stdio::null())
+            .output()
+            .ok()
+            .filter(|o| o.status.success())?;
+        units.extend(
+            String::from_utf8_lossy(&out.stdout)
+                .lines()
+                .filter_map(|l| l.split('\t').next())
+                .filter(|u| !u.is_empty())
+                .map(str::to_owned),
+        );
+    }
+    Some(units)
+}
+
+/// The gate asked which units every tree owes (473 T10): `SCRATCH_SWEEP_GATE`, else the newest any tree has built
+/// (`<cargo>/<tree>/tool/l7r-gate`) - a built binary, never a tree's launcher, which would build one from a detached sweep.
+pub(super) fn gate(c: &Config) -> Option<PathBuf> {
+    c.gate.clone().or_else(|| {
+        children(&c.cargo)
+            .into_iter()
+            .map(|(p, _, _)| p.join("tool/l7r-gate"))
+            .filter_map(|p| Some((std::fs::metadata(&p).ok()?.modified().ok()?, p)))
+            .max()
+            .map(|(_, p)| p)
+    })
 }
 
 /// A JSON file's object, or `Null` where it is missing or torn.

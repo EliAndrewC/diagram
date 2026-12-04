@@ -181,7 +181,7 @@ fn the_audit_sizes_the_clones_leftovers_within_them_and_counts_only_this_project
         "/t204  (a task's scratch: make land takes its directory",
         "/T432-scratch  (a handoff's scratch: make land takes a folder",
         "/T432-a1.md  (a builder's handoff note",
-        "/glyph-check--a  (the review tree's, carrying its verdict: kept until taken again",
+        "/glyph-check--a  (the review tree's, carrying its verdict: kept while a tree owes its unit",
         "/building-review--b  (the sweep takes it idle 7 days",
         "/rust  (the live cache",
         "/rolls  (a dead store: the sweep takes it idle",
