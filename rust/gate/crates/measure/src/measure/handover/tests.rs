@@ -328,4 +328,20 @@ fn the_previous_session_s_words_after_its_handover_are_carried_too() {
     // s2 handing over again reads its own transcript since its handover, never s1's a second time
     let doc = run(&second, "s2", 1_796_252_400);
     assert!(doc.ends_with("(the first 3 carried from the previous handover)\n\n- keep the builders at four\n- and land nothing tonight\n- s2's own\n"), "{doc}");
+    // review f209, A, B, A: s1 resumed hands over again - its words up to s2's first handover (22:00) came in s2's `gm`, so its own
+    // read starts there: its 20:30 words once, its 22:30 ones (after s2's first handover, before its second) and 23:30 ones kept
+    put(
+        &first,
+        &[
+            user("keep the builders at four", "2026-12-02T19:00:00Z"),
+            user("and land nothing tonight", "2026-12-02T20:30:00Z"),
+            user("between s2's handovers", "2026-12-02T22:30:00Z"),
+            user("after s2's last", "2026-12-02T23:30:00Z"),
+        ]
+        .join("\n"),
+    );
+    let doc = run(&first, "s1", 1_796_256_000);
+    let since = "since its last handover (2026-12-02T20:00:00Z)";
+    assert!(doc.contains(since), "{doc}");
+    assert!(doc.ends_with("(the first 3 carried from the previous handover)\n\n- keep the builders at four\n- and land nothing tonight\n- s2's own\n- between s2's handovers\n- after s2's last\n"), "{doc}");
 }
