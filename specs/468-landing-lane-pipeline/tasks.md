@@ -16,10 +16,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
-- [x] T149 [bugfix] the hand-in's fix-up hold releases on any run or beside line of its attempt: `rust/gate/crates/land/src/land/hand_in/fixup/later.rs` running() treats a `run` or `beside` line naming the attempt as its end wherever it stands, not only after the last early line - r196's hand-in was refused 'its gate still runs' by a fix-up re-owed early at 15:42:46 after its attempt's beside line at 15:37:58; built in lane-147 fix-up r196 (352300657f) with its test later/tests.rs a_fix_up_owed_again_after_its_gate_ended_is_not_held_for_that_gate, filed as its own task by 472 T38 (tier review f204); the beside-file reuse edge is 472 T39 Withdrawn 2026-12-04: already built by 352300657f (lane-147 fix-up r196); filed by 472 T38 only to record the scope
-      research: rendering
-- [ ] T150 [bugfix] a take-main conflict in the correctness tier is filed as a repair nothing starts: 2026-12-04 06:36Z the tier's take-main of origin/main 20331648f3 conflicted in rust/gate/crates/task/src/pool_hold/tests.rs (468 T140 and T146 both added tests) and filed repair r204, which neither runner started; pool-idle offered it to the session, which briefed it by hand (a hand step; the fix took the builder 2 min). The tier's runner starts a take-main repair headless as it does its check repairs (468 T97/T98), and the lane files no integrate repair (r205) behind it while it is open
-      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
