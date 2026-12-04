@@ -203,3 +203,49 @@ fn each_git_step_that_fails_is_said_never_committed() {
     assert_eq!(why, "HEAD moved under the commit");
     assert_eq!(git(&dir, &["rev-parse", "HEAD"]), now);
 }
+
+/// 468 T139, RED FIRST: lane-143 (2026-12-03 15:15Z) - the session's own uncommitted task box sat just before where the carry put its
+/// own (tasks.md), and its own section ended the plan the carry appended to, so `git merge-file` called the carry's insertion a
+/// conflict with the session's and the carry committed nothing, `DO=fixed` exiting 1. An insertion is laid onto HEAD beside the line
+/// it was inserted before (or at HEAD's end), the session's lines staying in the tree, uncommitted.
+#[test]
+fn a_carry_inserted_beside_the_session_s_own_uncommitted_lines_is_committed_alone() {
+    let common = scratch("carry-own-beside-common");
+    let check = checked(&common);
+    let dir = tree("carry-own-beside");
+    let own_box = "- [ ] T08 the session's own\n";
+    put(
+        &dir,
+        "specs/468-x/tasks.md",
+        &TASKS.replace("- [ ] GM review", &format!("{own_box}- [ ] GM review")),
+    );
+    put(
+        &dir,
+        "specs/468-x/plan.md",
+        "## T01 a\n\n## T08 the session's\n",
+    );
+    let (said, code) = super::super::fixed(
+        (&common, &dir),
+        "u",
+        "lane-125",
+        "fff999",
+        &check,
+        &file_box,
+    )
+    .unwrap();
+    assert_eq!(code, 0, "{said}");
+    let ok = said.contains("  committed alone on the tree's HEAD as ");
+    assert!(ok, "{said}");
+    let head = git(&dir, &["show", "HEAD:specs/468-x/tasks.md"]);
+    let want = "- [ ] T01 a\n- [ ] T02 b\n- [ ] T09 the tier review of batch lane-125: finding f2";
+    let ok = head.starts_with(want) && head.ends_with("\n- [ ] GM review");
+    assert!(ok, "{head}");
+    assert!(!head.contains("T08"), "{head}");
+    let plan = git(&dir, &["show", "HEAD:specs/468-x/plan.md"]);
+    assert_eq!(plan, "## T01 a\n\n## T09 its section");
+    // the session's lines stay in the tree, uncommitted, beside the carry's
+    let left = git(&dir, &["diff", "HEAD", "--", "specs"]);
+    let own = left.contains("+- [ ] T08 the session's own");
+    let ok = own && left.contains("+## T08 the session's") && !left.contains("+- [ ] T09");
+    assert!(ok && !left.contains("+## T09"), "{left}");
+}

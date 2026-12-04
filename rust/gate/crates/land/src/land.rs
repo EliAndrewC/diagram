@@ -46,6 +46,7 @@ pub use hand_in::followed_base as hand_in_followed_base;
 pub use hand_in::lane_started as hand_in_lane_started;
 mod inproc;
 mod keep;
+pub mod lay;
 mod long_runs;
 mod memory;
 mod named;

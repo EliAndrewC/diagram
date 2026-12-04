@@ -5,7 +5,8 @@
 //! then files that HEAD onto `staging` (or the session's next filing does, where the session ran the record itself).
 //!
 //! WHAT IT WROTE, NOT THE FILE: each file it touches is read before its first filing ([`Before::take`]) and its change since -
-//! before to now - laid onto HEAD's text by `git merge-file` (a three-way merge: HEAD's, the text before, the text now), so another
+//! before to now - laid onto HEAD's text by `git merge-file` (a three-way merge: HEAD's, the text before, the text now; where that
+//! calls an insertion beside the other writer's a conflict, the inserted lines put beside their line, `land`'s `lay`, 468 T139), so another
 //! writer's uncommitted edit of the same tasks.md stays in the tree, uncommitted, as `make ledger-owed COMMIT=` leaves another
 //! cycle's rows (467 T42, `own_commit.rs`, whose private index and compare-and-swap of HEAD this follows). A merge that does not
 //! apply cleanly commits nothing and says so; the lines stay written.
@@ -71,24 +72,10 @@ fn top(tree: &Path) -> Option<PathBuf> {
     Some(PathBuf::from(out.trim()))
 }
 
-/// HEAD's `ours` with `base` -> `theirs` laid on it, by `git merge-file` over three files in `scratch`; why not, where it conflicts.
+/// HEAD's `ours` with `base` -> `theirs` laid on it (`land`'s `lay`: a three-way merge, else the carry's inserted lines put beside
+/// their line, 468 T139), its sides written in `scratch`; why not, where neither lays it.
 fn merged(scratch: &Path, ours: &str, base: &str, theirs: &str) -> Result<String, String> {
-    let files = ["ours", "base", "theirs"]
-        .map(|n| scratch.join(format!("l7r-carry-{}-{n}", std::process::id())));
-    for (f, text) in files.iter().zip([ours, base, theirs]) {
-        std::fs::write(f, text).map_err(|e| format!("{}: {e}", f.display()))?;
-    }
-    let names = files.each_ref().map(|f| f.to_string_lossy().into_owned());
-    let out = git(
-        scratch,
-        &["merge-file", "-p", &names[0], &names[1], &names[2]],
-        "",
-        None,
-    );
-    for f in &files {
-        let _ = std::fs::remove_file(f);
-    }
-    out.map_err(|_| {
+    l7r_gate_land::land::lay::lay(scratch, ours, base, theirs)?.ok_or_else(|| {
         "its lines do not lay cleanly onto HEAD's text beside another uncommitted edit".to_owned()
     })
 }

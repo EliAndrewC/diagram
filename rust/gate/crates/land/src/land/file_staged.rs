@@ -25,7 +25,8 @@
 //!      such directory as its tip had it, and the clone stays at its own commit, keeping the drafts, until the spec-cycle records
 //!      FAITHFUL and a later filing files them; the held-tree filing below ([`file_from`], 468 T10's door) holds the same back;
 //! 4. a lost swap (a hand-in moved `staging` first) is done again on the tip that stands, at most [`take_main::TAKE_TRIES`] times;
-//! 5. the clone left detached at `staging`'s new tip.
+//! 5. the clone left detached at `staging`'s new tip - carrying the session's uncommitted edits of a file the tip changed too, laid
+//!    onto the tip's text, where they lay ([`carried`], 468 T139).
 //!
 //! Before the swap (step 3) the commit `staging` would move to is asked for a task id on a second task line that `staging`'s tip
 //! did not have (`taken_ids`, 464 T131: spec-lint's check 7, which only the landing gate asked under the tiers); one stops the filing,
@@ -275,8 +276,9 @@ fn committed(
 
 /// Steps 3 to 5 where another agent's uncommitted work stands in the clone (462 T626): the swap run in a scratch tree of the clone
 /// at `head`, so a merge's checkout and a stopped merge's `reset --hard` (`take_main::merge_as`) never reach those files, then the
-/// clone moved to the tip by a plain checkout, which carries them; where that checkout would overwrite one, the clone is left at
-/// `head`, which `staging` holds, and the second value says so.
+/// clone moved to the tip by a plain checkout, which carries them; where that checkout would overwrite one, the edits are laid onto
+/// the tip's text ([`carried`], 468 T139), and where they do not lay, the clone is left at `head`, which `staging` holds, and the
+/// second value says so.
 fn filed_aside(
     tree: &Path,
     head: &str,
@@ -297,7 +299,8 @@ fn filed_aside(
         .map(|d| &d.to)
     {
         let (rc, out) = git(tree, &["checkout", "-q", "--detach", to])?;
-        if rc != 0 {
+        // the session's own edits of a file the tip changed too carried onto it where they lay (468 T139)
+        if rc != 0 && !carried::carried(tree, head, to)? {
             note = Some(format!(
                 "file-staged: the clone left at its commit {}, which {STAGING} holds: its checkout of {} stops on another agent's uncommitted work ({}) - once that is committed: git -C {} checkout --detach {STAGING}\n",
                 short(head),
@@ -624,6 +627,7 @@ fn chosen(tree: &Path, msg: &str, files: &[String], committed: &str) -> Reply {
     }
 }
 
+mod carried;
 mod held;
 mod sections;
 

@@ -1,0 +1,81 @@
+//! The session's uncommitted edits carried onto the tip a filing moved to (468 T139): each ground that leaves the clone where it
+//! stands, its edits as they were.
+
+use std::path::Path;
+
+use l7r_gate_core::ci::fixtures::{git, put};
+
+use super::super::super::unfinished::tests::repo;
+use super::carried;
+
+const F: &str = "notes.md";
+
+/// A repository at a commit holding `F`, a second commit `to` beside it that appends a line: (its dir, its top, head, to).
+fn world(
+    tag: &str,
+) -> (
+    l7r_shared::tempdir::TempDir,
+    std::path::PathBuf,
+    String,
+    String,
+) {
+    let (dir, root) = repo(tag);
+    put(&root, F, "a\n");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "head"]);
+    let head = git(&root, &["rev-parse", "HEAD"]);
+    put(&root, F, "a\nt\n");
+    put(&root, "gone.md", "g\n");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "to"]);
+    let to = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["checkout", "-q", "--detach", &head]);
+    (dir, root, head, to)
+}
+
+fn text(root: &Path, rel: &str) -> String {
+    std::fs::read_to_string(root.join(rel)).unwrap()
+}
+
+#[test]
+fn each_ground_that_does_not_carry_leaves_the_clone_and_its_edits_as_they_stand() {
+    let (_d, root, head, to) = world("carried-grounds");
+    // nothing both changed
+    assert_eq!(carried(&root, &head, &to), Ok(false));
+    // staged
+    put(&root, F, "a\ns\n");
+    git(&root, &["add", F]);
+    assert_eq!(carried(&root, &head, &to), Ok(false));
+    git(&root, &["reset", "-q"]);
+    // a rewrite that does not lay
+    put(&root, F, "b\n");
+    assert_eq!(carried(&root, &head, &to), Ok(false));
+    assert_eq!(text(&root, F), "b\n");
+    // gone from the tree
+    std::fs::remove_file(root.join(F)).unwrap();
+    assert_eq!(carried(&root, &head, &to), Ok(false));
+    git(&root, &["checkout", "-q", "--", F]);
+    // gone from the tip
+    git(&root, &["rm", "-q", F]);
+    git(&root, &["commit", "-qm", "without"]);
+    let without = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["checkout", "-q", "--detach", &head]);
+    put(&root, F, "a\ns\n");
+    assert_eq!(carried(&root, &head, &without), Ok(false));
+    assert_eq!(git(&root, &["rev-parse", "HEAD"]), head);
+}
+
+#[test]
+fn a_checkout_another_file_stops_puts_the_edit_back_and_one_that_lays_moves_the_clone() {
+    let (_d, root, head, to) = world("carried-stopped");
+    put(&root, F, "s\na\n");
+    // an untracked file the tip would overwrite stops the checkout after the edit was put back
+    put(&root, "gone.md", "mine\n");
+    assert_eq!(carried(&root, &head, &to), Ok(false));
+    assert_eq!(text(&root, F), "s\na\n");
+    assert_eq!(git(&root, &["rev-parse", "HEAD"]), head);
+    std::fs::remove_file(root.join("gone.md")).unwrap();
+    assert_eq!(carried(&root, &head, &to), Ok(true));
+    assert_eq!(git(&root, &["rev-parse", "HEAD"]), to);
+    assert_eq!(text(&root, F), "s\na\nt\n");
+}

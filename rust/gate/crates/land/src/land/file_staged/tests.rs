@@ -920,3 +920,49 @@ fn committed_files_the_clone_s_head_alone_and_leaves_every_uncommitted_edit() {
     let nowhere = off.dir.join("nowhere");
     assert_eq!(super::file_committed(&nowhere, None).code, 1);
 }
+
+/// 468 T139, RED FIRST: lane-144 (2026-12-03 15:22Z) - the headless tier-cycle's `COMMITTED=1` filing moved `staging`, but the
+/// session held uncommitted lines in a tasks.md and a plan.md the tip had also changed, so the clone's checkout of the tip stopped
+/// and the clone stayed behind `staging`. Where the session's own change lays onto the tip's text - a clean three-way merge, or
+/// lines inserted, even at the very end another writer appended to - the clone moves to the tip carrying it, uncommitted.
+#[test]
+fn the_session_s_uncommitted_lines_are_carried_onto_the_tip_the_filing_moved_to() {
+    let w = World::new("file-staged-carried-over", STAGED);
+    put(&w.root, PLAN_MD, "# Plan\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "the plan"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    put(&w.root, TASKS_MD, &with_task("T10"));
+    git(&w.root, &["commit", "-qam", "the tier-cycle's carried T10"]);
+    let tip_tasks = TASKS.replace("# Tasks\n", "# Tasks\n\nA hand-in's line.\n");
+    w.hand_in(&[
+        (TASKS_MD, &tip_tasks),
+        (PLAN_MD, "# Plan\n\n## T11 handed\n"),
+    ]);
+    // the session's own lines, uncommitted, at the end of each file
+    let own_box = "- [ ] T12 the session's\n";
+    put(&w.root, TASKS_MD, &format!("{}{own_box}", with_task("T10")));
+    put(&w.root, PLAN_MD, "# Plan\n\n## T12 the session's\n");
+    let said = super::chosen(&w.root, "", &[], "1");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(said.stdout.contains("(merged)"), "{}", said.stdout);
+    assert!(
+        said.stdout.contains("the clone stands at it"),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(w.rev("HEAD"), w.rev(STAGING));
+    let tasks = std::fs::read_to_string(w.root.join(TASKS_MD)).unwrap();
+    let want = format!(
+        "{}{own_box}",
+        with_task("T10").replace("# Tasks\n", "# Tasks\n\nA hand-in's line.\n")
+    );
+    assert_eq!(tasks, want);
+    let plan = std::fs::read_to_string(w.root.join(PLAN_MD)).unwrap();
+    assert_eq!(plan, "# Plan\n\n## T11 handed\n\n## T12 the session's\n");
+    let left = git(&w.root, &["diff", "HEAD"]);
+    let own = left.contains("+- [ ] T12 the session's") && left.contains("+## T12 the session's");
+    let ok = own && !left.contains("+## T11") && !left.contains("+- [ ] T10");
+    assert!(ok, "{left}");
+    assert_eq!(git(&w.root, &["diff", "--cached", "--name-only"]), "");
+}
