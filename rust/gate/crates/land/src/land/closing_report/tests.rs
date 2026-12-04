@@ -27,7 +27,8 @@ fn stub(calls: &Cell<u32>) -> impl Fn(&Path, &str) -> Result<(), String> + '_ {
     move |tree: &Path, feature: &str| {
         calls.set(calls.get() + 1);
         assert_eq!(feature, "9001");
-        std::fs::write(tree.join("specs/9001-x/report.md"), "# r\n").map_err(|e| e.to_string())
+        std::fs::write(tree.join("specs/9001-x/report.md"), "# r\n").unwrap();
+        Ok(())
     }
 }
 
@@ -90,5 +91,18 @@ fn a_report_not_written_or_not_committed_is_said_and_leaves_the_tree_clean() {
     let empty = |_: &Path, _: &str| Ok(());
     let said = committed(&dir, &d, &ids(&["T1"]), &empty);
     assert!(said.contains("could not be committed"), "{said}");
+    assert_eq!(git(&dir, &["status", "--porcelain"]), "");
+}
+
+#[test]
+fn a_git_that_cannot_start_is_said_and_the_report_removed() {
+    let dir = tree("closing-report-unstartable", "- [ ] T1 a\n");
+    let d = dir.join("specs/9001-x");
+    let calls = Cell::new(0);
+    let w = stub(&calls);
+    let said =
+        super::super::unfinished::unstartable("add", || committed(&dir, &d, &ids(&["T1"]), &w));
+    assert!(said.contains("could not be committed (git: "), "{said}");
+    assert!(!d.join("report.md").exists());
     assert_eq!(git(&dir, &["status", "--porcelain"]), "");
 }
