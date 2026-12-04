@@ -573,13 +573,7 @@ pub(super) fn owed(
         }
         return Ok(false);
     }
-    let Some((r, name, brief)) = ask(
-        l,
-        (id, tree),
-        todo,
-        (out.n, &out.units, &out.attempt),
-        false,
-    )?
+    let Some((r, name, brief)) = ask(l, (id, tree), todo, (out.n, &out.units, &out.attempt), None)?
     else {
         return Ok(false);
     };
@@ -606,6 +600,8 @@ pub(super) fn owed(
 pub(super) const EARLY: &str = "early";
 /// The early `fixup` line's field holding the words its fold added (`fold::fold`), said again at the gate's end (468 T87, f168).
 pub(super) const FOLDED: &str = "folded";
+/// The early `fixup` line's field naming its gate's start, that gate's `t0` (472 T39).
+pub(super) const T0: &str = "t0";
 
 /// Batch `id`'s `fixup` line owed while its attempt `n`'s gate ran, among the log of the clone's `common` directory: the line's
 /// `attempt`, where it names one, that attempt's file `attempt` (468 T25: the gate beside a tier review shares its number with the
@@ -635,7 +631,7 @@ fn ask(
     (id, tree): (&str, &Path),
     todo: &[&HandIn],
     (n, units, attempt): (usize, &[String], &str),
-    early: bool,
+    early: Option<&str>,
 ) -> Result<Option<(String, String, String)>, String> {
     let base = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
     let name = format!("{REF}{id}");
@@ -688,9 +684,12 @@ fn ask(
     .command();
     let carried: Vec<&str> = todo.iter().map(|h| h.commit.as_str()).collect();
     let mut fields = json!({"batch": id, "n": n, "repair": r, "base": base, "ref": name, "units": units, "carried": carried});
-    if early {
+    if let Some(t0) = early {
         fields[EARLY] = json!(true);
         fields["attempt"] = json!(attempt);
+        // its gate's start, the `t0` of the `beside` line that gate writes: a beside file is reused by the fix-up check's gate, so
+        // the hand-in reads which gate ended by it (472 T39, `land`'s `hand_in/fixup/later.rs`)
+        fields[T0] = json!(t0);
         // kept for the line said at the gate's end (468 T87, f168): the early line that said it is the runner's, read by no session
         fields[FOLDED] = json!(folded);
     }
@@ -712,10 +711,10 @@ pub(super) fn early(
     todo: &[&HandIn],
     n: usize,
     units: &[String],
-    attempt: &str,
+    (attempt, t0): (&str, &str),
 ) -> Result<(), String> {
     // a ref that cannot be kept owes nothing now: the attempt's end asks as before
-    ask(l, (id, tree), todo, (n, units, attempt), true)?.map_or(Ok(()), |(r, name, brief)| {
+    ask(l, (id, tree), todo, (n, units, attempt), Some(t0))?.map_or(Ok(()), |(r, name, brief)| {
         let line = format!(
             "lane: batch {id} red at attempt {n} in what one pass fixes ({}), its gate still running - nothing ejected, the batch open with its {} change(s) carried at {name}: ONE fix-up builder is owed now (repair {r}, kind fixup), its one commit on top of that ref the batch's next attempt, taken once this attempt ends: {attempt} - brief it: {brief}",
             shown(units),

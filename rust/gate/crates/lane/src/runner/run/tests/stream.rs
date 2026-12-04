@@ -78,7 +78,7 @@ fn a_lint_red_owes_the_fix_up_while_the_gate_still_runs_and_its_end_owes_nothing
     assert_eq!(
         lines[2],
         json!({"utc": lines[2]["utc"], "event": "fixup", "batch": "lane-1", "n": 1, "repair": "r1", "base": base, "ref": name,
-            "units": ["lib lint"], "carried": [one], "early": true, "attempt": attempt, "folded": ""})
+            "units": ["lib lint"], "carried": [one], "early": true, "attempt": attempt, "t0": lines[2]["t0"], "folded": ""})
     );
     assert_eq!(
         lines[3]["line"],
@@ -197,7 +197,7 @@ fn a_lint_red_in_the_gate_beside_the_owed_review_owes_the_fix_up_while_that_gate
     let lines = w.lane();
     assert_eq!(lines[2]["early"], true);
     assert_eq!(lines[2]["units"], json!(["lib lint"]));
-    assert_eq!(lines[2]["attempt"], lines[4]["attempt"]);
+    assert!(["attempt", "t0"].iter().all(|k| lines[2][k] == lines[4][k]));
     assert!(lines[3]["line"]
         .as_str()
         .unwrap()

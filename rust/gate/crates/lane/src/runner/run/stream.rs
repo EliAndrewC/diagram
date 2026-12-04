@@ -273,7 +273,7 @@ fn early(l: &Lane, w: &Watch) -> Result<bool, String> {
     }
     units.extend(w.also.iter().cloned());
     let at = w.attempt.to_string_lossy();
-    fixup::early(l, (w.id, w.tree), w.todo, w.n, &units, &at)?;
+    fixup::early(l, (w.id, w.tree), w.todo, w.n, &units, (&at, w.t0))?;
     Ok(true)
 }
 

@@ -67,3 +67,38 @@ fn a_fix_up_owed_again_after_its_gate_ended_is_not_held_for_that_gate() {
     assert!(why.contains("its gate still runs (/a.log)"), "{why}");
     drop(lock);
 }
+
+/// A fix-up owed early during a SECOND gate on the same attempt file (lane-108 to lane-143 reused `<batch>.beside-1.log` for the
+/// fix-up check's beside gate, 472 T39): the first gate's `beside` line, its `t0` not the early line's, ends nothing - held while
+/// the runner lives; the second gate's `beside` line, its `t0` the early line's, ends it. A `run` line of the file ends it wherever.
+#[test]
+fn an_earlier_gate_on_the_same_file_does_not_end_a_later_gates_early_fix_up() {
+    let d = l7r_shared::tempdir::TempDir::new("land-fixup-second-gate");
+    let common = d.path().join("common");
+    let lane = lane_wake::dir(&common);
+    std::fs::create_dir_all(&lane).unwrap();
+    let first = r#"{"event": "beside", "batch": "b1", "attempt": "/a.log", "t0": "T1"}"#;
+    let early = r#"{"event": "fixup", "batch": "b1", "repair": "r1", "early": true, "attempt": "/a.log", "t0": "T2"}"#;
+    let second = r#"{"event": "beside", "batch": "b1", "attempt": "/a.log", "t0": "T2"}"#;
+    let run = r#"{"event": "run", "batch": "b1", "attempt": "/a.log"}"#;
+    let lock = std::fs::File::create(lane.join(lane_wake::RUNNER_LOCK)).unwrap();
+    assert!(l7r_shared::tool::flock(&lock, "-x") && lane_wake::runner_lives(&common));
+    let r = Repair {
+        id: "r1".to_owned(),
+        batch: "b1".to_owned(),
+        ..Repair::default()
+    };
+    let git_dir = d.path().join("git");
+    std::fs::create_dir_all(&git_dir).unwrap();
+    let write = |lines: &[&str]| {
+        std::fs::write(lane.join(lane_wake::FILE), lines.join("\n") + "\n").unwrap();
+    };
+    write(&[first, early]);
+    let why = held(&common, &git_dir, &r, None).unwrap().unwrap();
+    assert!(why.contains("its gate still runs (/a.log)"), "{why}");
+    write(&[first, second, early]);
+    assert_eq!(held(&common, &git_dir, &r, None).unwrap(), None);
+    write(&[run, early]);
+    assert_eq!(held(&common, &git_dir, &r, None).unwrap(), None);
+    drop(lock);
+}

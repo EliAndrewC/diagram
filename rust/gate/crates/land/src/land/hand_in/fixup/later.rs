@@ -10,7 +10,8 @@
 //! costs the batch nothing):
 //!
 //! 1. WHILE THE GATE STILL RUNS: the repair's last `fixup` line marked early names its attempt's file, no `run`, `beside` or
-//!    ended `fixup` line of the batch names that file after it, and a runner holds the lane's lock. A runner gone mid-gate appends
+//!    ended `fixup` line of the batch names that file after it, no line before it ended its own gate (a `run` line of the file, a
+//!    `beside` line of its `t0`; 472 T39), and a runner holds the lane's lock. A runner gone mid-gate appends
 //!    nothing more, so its absence lets the hand-in through (no line would ever end the wait).
 //! 2. WHILE A RED APPENDED SINCE THE BRIEF IS UNSHOWN: an `owed` wake of the repair whose `appended` units the builder was not
 //!    briefed with (stamped at or after the tree's last brief line; every one where that line has no time) and no refusal of this
@@ -48,11 +49,17 @@ fn running(common: &Path, r: &Repair, lines: &[&Value]) -> Option<String> {
     let ends = |l: &&&Value| {
         matches!(l["event"].as_str(), Some("run" | "beside" | "fixup")) && l["attempt"] == at
     };
-    // a `run` or `beside` line of the attempt ends it wherever it stands: a fix-up owed again on top of its commit after the gate
-    // ended (a tier review's red) writes a `fixup` line still marked early naming the same attempt (lane-147's r196, held after
-    // its gate's `beside` line of 15:37:58 by the re-owed line of 15:42:46, a wait no later line would end)
-    let gate_end =
-        |l: &&Value| matches!(l["event"].as_str(), Some("run" | "beside")) && l["attempt"] == at;
+    // a line that ended the early line's own gate ends it wherever it stands: a fix-up owed again on top of its commit after the
+    // gate ended (a tier review's red) writes a `fixup` line still marked early naming the same attempt (lane-147's r196, held
+    // after its gate's `beside` line of 15:37:58 by the re-owed line of 15:42:46, a wait no later line would end). A `run` line's
+    // file is its one gate's; a `beside` file is not - 13 batches (lane-108 to lane-143) reused `<batch>.beside-1.log` for the
+    // fix-up check's gate - so before the early line a `beside` line counts only where its `t0` is the early line's, the gate's
+    // start the lane stamps on it (472 T39); an early line with no `t0` (written before it) takes any, as it did
+    let t0 = &lines[i]["t0"];
+    let gate_end = |l: &&Value| {
+        l["attempt"] == at
+            && (l["event"] == "run" || (l["event"] == "beside" && (t0.is_null() || l["t0"] == *t0)))
+    };
     let ended = lines[i + 1..].iter().any(|l| ends(&l)) || lines.iter().any(gate_end);
     (!ended && lane_wake::runner_lives(common)).then(|| at.to_owned())
 }
