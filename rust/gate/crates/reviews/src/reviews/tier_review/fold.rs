@@ -4,14 +4,15 @@
 //! prose finding: a comment, a doc, a message; a lint) it FOLDS: a `folded` line ([`fold`]) in place of a task, which answers it as a
 //! deferral does. The next fix-up the lane's runner starts, of any batch, is handed each fold still [`pending`] in its list to mend
 //! (the lane crate's `dispatch::builder::mend`), and a `folded-to` line ([`hand`]) names that batch, so no later fix-up is handed it
-//! again; a restart of that same fix-up is handed it once more.
+//! again; a restart of that same fix-up is handed it once more, and a fold handed to a fix-up later voided is handed out again.
 //!
 //! WHY the next fix-up and not this batch's: the carry runs after the batch's ONE fix-up was checked (the lane's rule, one fix-up a
 //! batch), so the only pass left that makes small fixes in place is the next batch's - the 468 T91 builder that already mends
 //! lint, wordings and doc lines. WHY handed once and not checked: the next fix-up check judges that builder's whole diff and its
-//! `Decisions:` list, which says why for a fold it left; a fold its builder skipped is still in this log (`make tier-review`), a
-//! trivial wording, never a wrong outcome (the route chosen as the easier one: a second answer per fold would add a verb to the
-//! check's reply grammar).
+//! `Decisions:` list, which says why for a fold it left - told which folds were handed ([`handed`], its bundle's own heading, review
+//! f221 of lane-164), so a fold mended outside the batch's files is no scope finding; a fold its builder skipped is still in this
+//! log (`make tier-review`), a trivial wording, never a wrong outcome (the route chosen as the easier one: a second answer per fold
+//! would add a verb to the check's reply grammar).
 
 use std::path::Path;
 
@@ -45,31 +46,58 @@ pub fn fold(common: &Path, now: &str, batch: &str, id: &str) -> Result<(), Strin
     )
 }
 
-/// The folds of `log` a fix-up of batch `to` is handed: each `folded` finding no `folded-to` line hands to another batch, in the
-/// log's order.
+/// The folds of `log` a fix-up of batch `to` is handed: each `folded` finding no live `folded-to` line hands to another batch, in
+/// the log's order. A `folded-to` line is dead once a `voided` line of its batch follows it (review f221 of lane-164): that fix-up
+/// was dropped, so the fold was never mended and goes to the next fix-up again.
 #[must_use]
 pub fn pending(log: &[Value], to: &str) -> Vec<Folded> {
-    let is = |l: &Value, event: &str, f: &Value| {
-        l["event"] == event && l["batch"] == f["batch"] && l["id"] == f["id"]
-    };
     let mut out: Vec<Folded> = Vec::new();
     for f in log.iter().filter(|l| l["event"] == "folded") {
-        let elsewhere = log.iter().any(|l| is(l, "folded-to", f) && l["to"] != to);
-        let Some(found) = log.iter().find(|l| is(l, "finding", f)) else {
+        let elsewhere = log.iter().enumerate().any(|(i, l)| {
+            same(l, "folded-to", f)
+                && l["to"] != to
+                && !log[i..]
+                    .iter()
+                    .any(|v| v["event"] == "voided" && v["batch"] == l["to"])
+        });
+        if elsewhere {
             continue;
-        };
-        let field = |v: &Value, k: &str| v[k].as_str().unwrap_or_default().to_owned();
-        let fold = Folded {
-            batch: field(f, "batch"),
-            id: field(f, "id"),
-            class: field(found, "class"),
-            text: field(found, "text"),
-        };
-        if !elsewhere && !out.contains(&fold) {
-            out.push(fold);
+        }
+        if let Some(fold) = of(log, f) {
+            if !out.contains(&fold) {
+                out.push(fold);
+            }
         }
     }
     out
+}
+
+/// The folds of `log` handed to batch `to`'s fix-up (its `folded-to` lines), in the log's order: what its fix-up check is told it
+/// was asked to mend outside the batch's files (review f221 of lane-164).
+#[must_use]
+pub fn handed(log: &[Value], to: &str) -> Vec<Folded> {
+    // [`hand`] writes one `folded-to` line a fold and batch, so no fold is listed twice
+    log.iter()
+        .filter(|l| l["event"] == "folded-to" && l["to"] == to)
+        .filter_map(|l| of(log, l))
+        .collect()
+}
+
+/// Whether `l` is an `event` line of the same batch and finding id as `f`.
+fn same(l: &Value, event: &str, f: &Value) -> bool {
+    l["event"] == event && l["batch"] == f["batch"] && l["id"] == f["id"]
+}
+
+/// The fold `f` (a `folded` or `folded-to` line) names, read with its `finding` line; none where no finding line holds its id.
+fn of(log: &[Value], f: &Value) -> Option<Folded> {
+    let found = log.iter().find(|l| same(l, "finding", f))?;
+    let field = |v: &Value, k: &str| v[k].as_str().unwrap_or_default().to_owned();
+    Some(Folded {
+        batch: field(f, "batch"),
+        id: field(f, "id"),
+        class: field(found, "class"),
+        text: field(found, "text"),
+    })
 }
 
 /// The folds `folds` handed to batch `to`'s fix-up: a `folded-to` line each, where none hands it there yet.

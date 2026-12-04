@@ -1,6 +1,6 @@
 ---
 name: builder
-description: A code builder for one task of the diagram project, briefed by the block `make builder-brief` prints (its first line `BUILDER-BRIEF`) - dispatch every builder as this type, never general-purpose, so it launches without the CLAUDE.md files.
+description: A code builder for one task of the diagram project, briefed by the block `make builder-brief` prints (its first line `BUILDER-BRIEF`) - dispatch every builder as this type, never general-purpose, so it launches without the root CLAUDE.md.
 omitClaudeMd: true
 ---
 

@@ -63,7 +63,7 @@ fn block_of(tree: &Path) -> String {
 
 #[test]
 fn the_command_is_a_headless_builder_agent_and_the_prompt_the_block_then_the_task() {
-    // 470 T103: on the builder's defined agent, which omits the CLAUDE.md files
+    // 470 T103: on the builder's defined agent, which omits the root CLAUDE.md
     assert_eq!(
         command("claude", "P"),
         [

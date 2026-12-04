@@ -461,13 +461,15 @@ pub fn check(reply: &str, open: &[(String, Class)], commit: &str) -> Result<Chec
     ))
 }
 
-/// The fix-up check of batch `batch` (the module's doc) for its open findings `open` and the fix-up's commit, `commit`, `shown` its
-/// subject, Decisions list and diff as the batch's bundle shows a change: the text its one dispatch reads.
+/// The fix-up check of batch `batch` (the module's doc) for its open findings `open`, the folds of earlier batches handed to its
+/// fix-up `folds` ([`fold::handed`], 468 T152) and the fix-up's commit, `commit`, `shown` its subject, Decisions list and diff as
+/// the batch's bundle shows a change: the text its one dispatch reads.
 #[must_use]
 pub fn check_text(
     batch: &str,
     commit: &str,
     open: &[(String, String, String)],
+    folds: &[fold::Folded],
     shown: &str,
 ) -> String {
     let mut out = format!("# The fix-up check of batch {batch}\n\n");
@@ -484,6 +486,18 @@ pub fn check_text(
     out.push_str("## The open findings\n\n");
     for (id, on, text) in open {
         let _ = writeln!(out, "- {id} (on {}): {text}", &on[..on.len().min(10)]);
+    }
+    // review f221 of lane-164: a fold mended outside the batch's files is the fix-up's ask, never a scope finding
+    if !folds.is_empty() {
+        out.push_str("\n## The folds handed to this fix-up
+\nTrivial findings of earlier batches (468 T152), folded here in place of a task: the fix-up was asked to mend each where it still stands, OUTSIDE the batch's own files too - an edit mending one is in scope, no `scope` finding. One left unmended needs a line in its `Decisions:` list saying why; one left with no such line is a `prose` finding, `stops: no`. They are no open finding: give them no ANSWERED or OPEN line.\n\n");
+        for f in folds {
+            let _ = writeln!(
+                out,
+                "- folded {} of {} ({}): {}",
+                f.id, f.batch, f.class, f.text
+            );
+        }
     }
     let _ = writeln!(out, "\n{shown}");
     out

@@ -8,11 +8,15 @@
 //!
 //! WHY THE TITLE'S HEAD ONLY ([`HEAD`] characters, its leading `[tag]`s dropped): a real defect names a lint in passing - 468 T93
 //! ("a fix-up red only in lint/format ... waits for a builder"), T100 (a redo finding) and T109 ("a gate's lint list understates a
-//! batch", `doc_markdown` deep in it) each say `clippy` past the head - while a trivial one opens with it (T96 "clippy doc_markdown
-//! red in ...", 472 T36 "unused #[must_use] return ...", T135 "make pool-hold's usage line says ..."), and the carry's title states
+//! batch", `doc_markdown` deep in it) each say `clippy` past the head - while a trivial one opens with it (T96 "clippy `doc_markdown`
+//! red in ...", 472 T36 "unused #[`must_use`] return ...", T135 "make pool-hold's usage line says ..."), and the carry's title states
 //! its class within the head (`finding f172 (prose, ...`). Over the 103 lines as filed on `staging` (T152's builder, 2026-12-04):
 //! 8 of the 14 trivial read so, none of the 89 others. The other six (T125, T128, T149, 470 T94, T96, 472 T38) are judgments no word
 //! decides: their escape is the filer's own reading.
+//!
+//! WHY `typo` AND `wording` ONLY AS THE TITLE'S SUBJECT (`a typo in`, `the wording of`; 468 T152's fix-up, review f222): matched
+//! anywhere in the head they refused real work - over every box in `specs/*/tasks.md` on 2026-12-04, 10 matched and at least 7 were
+//! real (375 T05, 385 T65, T118, 405 T87, 311 T10, 318 T15 and 468 T152 itself, "wording" in its list of nits).
 
 use std::sync::LazyLock;
 
@@ -31,7 +35,7 @@ pub const ESCAPE: &str = "TRIVIAL_TASK_OK";
 
 static WORDS: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"(?i)\b(?:clippy|doc_markdown|must_use|rustfmt|lint red|warns? at every build|typo|doc comments?|doc line|wording|usage (?:line|text))\b|\(prose, ",
+        r"(?i)^(?:an? |the )?(?:typos? (?:in|at)|wording (?:of|in))\b|\b(?:clippy|doc_markdown|must_use|rustfmt|lint red|warns? at every build|doc comments?|doc line|usage (?:line|text))\b|\(prose, ",
     )
 });
 static TAGS: LazyLock<Regex> = LazyLock::new(|| re(r"^(?:\s*\[[^\]]*\])*\s*"));
