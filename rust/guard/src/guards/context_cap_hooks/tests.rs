@@ -236,6 +236,10 @@ fn a_builder_past_the_cap_is_refused_but_for_its_handoff() {
     let mut defined = f.bash("builder", "make quick");
     defined["agent_type"] = json!("review-x");
     assert_eq!(verdict(&defined), None);
+    // 470 T103: the builder's own defined agent is a builder whatever its file, held to the cap
+    std::fs::write(f.clone().join(".claude/agents/builder.md"), "---\n").unwrap();
+    defined["agent_type"] = json!("builder");
+    assert!(matches!(verdict(&defined), Some(Said::Refused { .. })));
     // the escape, and a bare one
     assert_eq!(
         verdict(&f.bash("builder", "CONTEXT_OK=\"the landing needs it\" make land")),

@@ -98,6 +98,11 @@ fn a_builder_whose_section_is_not_decided_is_held_and_told_the_review() {
             && reason.contains("STOP_OK=\"<reason>\"; past the context cap it needs none - write the handoff and stop.")
             && !reason.contains("(recorded)")
             && detail.starts_with("451 T84: 451-x T84: its plan section")));
+    // 470 T103: the builder's own defined agent is held as an ad-hoc builder is
+    put(&w.tree.join(".claude/agents/builder.md"), "agent\n");
+    let mut typed = w.input("done");
+    typed["agent_type"] = json!("builder");
+    assert!(matches!(w.judged(&typed, 1, NOT_DECIDED), Said::Held(..)));
     assert_eq!(w.judged(&w.input("done"), 0, ""), Said::Quiet);
     assert_eq!(
         w.judged(&w.input("done"), 2, "usage"),

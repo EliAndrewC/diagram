@@ -73,9 +73,9 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-/// The ad-hoc types a builder is dispatched as: the ones that can edit and run. `Explore` and `Plan` cannot edit, and a defined
-/// agent's file says what it is.
-const BUILDERS: [&str; 3] = ["", "general-purpose", "claude"];
+/// The types a builder is dispatched as: the ad-hoc ones that can edit and run, and the builder's own defined agent
+/// (`builder_brief::AGENT`, 470 T103). `Explore` and `Plan` cannot edit, and any other defined agent's file says what it is.
+const BUILDERS: [&str; 4] = ["", "general-purpose", "claude", builder_brief::AGENT];
 
 /// The escape's token.
 const TOKEN: &str = "BUILDER_BRIEF_OK";

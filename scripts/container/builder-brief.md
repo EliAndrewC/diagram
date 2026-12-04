@@ -25,7 +25,11 @@ instructions in the right place"):
 It SIZES the brief first - one task or one bundle (`T=a,b`), at most three jobs, a measurement's things measured, a new mechanism never one `fix` - and
 refuses with the commands to run instead; then takes the task's tree from the pool (`make builder-tree`'s own step) and prints the
 block for that kind: the marker line `BUILDER-BRIEF <feature> <task> KIND= JOBS= TREE=`, the tree and its exports, the kind's STOP
-POINT, the first-tier checks, the filing and report lines. Paste it at the head of the brief, then write the task's own text. A
+POINT, the first-tier checks, the filing and report lines. Paste it at the head of the brief, then write the task's own text.
+Dispatch it as `subagent_type: "builder"` (the command's own note says so; 470 T103): that defined agent carries
+`omitClaudeMd: true`, so the builder loads neither CLAUDE.md file (~27.9 KB a launch as general-purpose), the lane's headless
+builder starts on it too (`--agent builder`), and a read-only measurement goes to `measure-reader` in place of a general-purpose
+reader. A
 builder's dispatch without that marker, with a marker the pool does not bear out, or a measurement that orders a source edit, is
 refused (`rust/guard/src/guards/builder_brief_hooks.rs`; a dispatch that is no builder's takes a prompt line
 `BUILDER_BRIEF_OK: <reason>`). Why a command: on 2026-11-26 the session broke the sizing rules below five times with nothing

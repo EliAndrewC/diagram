@@ -31,7 +31,7 @@ const MODELS: [&str; 2] = ["opus", "sonnet"];
 const EFFORTS: [&str; 5] = ["low", "medium", "high", "xhigh", "max"];
 
 /// agent, model, effort.
-const TIERS: [(&str, &str, &str); 32] = [
+const TIERS: [(&str, &str, &str); 33] = [
     ("record-format", "opus", "medium"), // Sonnet missed at medium (R5) and at high (R7); opus/medium hit everything
     ("source-reader", "opus", "high"),   // Sonnet tried and missed: research R5
     ("quote-check", "opus", "medium"),
@@ -64,7 +64,30 @@ const TIERS: [(&str, &str, &str); 32] = [
     ("spec-amend", "opus", "high"), // 461 T129: drafts the amendment spec-fidelity judges, on its tier; no lower tier tried (a GUESS)
     ("spec-cycle", "opus", "medium"), // 464 T84: runs the amend-judge loop, judging nothing itself; no tier measured (a GUESS)
     ("tier-cycle", "opus", "medium"), // 464 T84: runs one tier review to its recorded reply, judging nothing itself (a GUESS)
+    ("measure-reader", "sonnet", "medium"), // 470 T103: a read-only measurement - reads and counts (CLAUDE.md: sonnet to read or extract)
 ];
+
+/// The agents that run on the SESSION's model and effort, pinning neither: the one exception to "nothing is inherited", for an agent
+/// that BUILDS rather than checks. `builder` (470 T103): the builder's defined agent, made so a builder launches without the CLAUDE.md
+/// files; a builder ran on the session's model before it (root CLAUDE.md: "no `model` and a prompt line `SESSION_MODEL: ...` - the
+/// session's model, following the GM's switch - for anything that judges or builds"), so its file pins neither key and the GM's
+/// switch still moves it. A row here owes no TIERS row, and its file is held to carry neither key.
+const SESSION_TIER: [&str; 1] = ["builder"];
+
+/// `pinned` without the [`SESSION_TIER`] agents, which the tier rules do not hold.
+fn tiered(mut pinned: Pinned) -> Pinned {
+    pinned.retain(|a, _| !SESSION_TIER.contains(&a.as_str()));
+    pinned
+}
+
+/// Each [`SESSION_TIER`] agent that has no file or pins a model or an effort.
+fn session_pinned(pinned: &Pinned) -> Vec<String> {
+    SESSION_TIER
+        .iter()
+        .filter(|a| pinned.get(**a).is_none_or(|fm| fm.contains_key("model") || fm.contains_key("effort")))
+        .map(|a| format!("{a}: a SESSION_TIER agent has a file and pins neither `model:` nor `effort:` (it runs on the session's) - drop the keys, or the row"))
+        .collect()
+}
 
 /// agent -> why it KEEPS the CLAUDE.md files. An entry here is a MEASURED case the GM approved, never a session's convenience: the
 /// session shows what the field cost that check on recorded findings and recommends, the GM answers, and the row quotes both.
@@ -241,22 +264,37 @@ fn the_agents_directory_was_found() {
 
 #[test]
 fn every_agent_file_has_a_tier_and_every_tier_has_a_file() {
-    assert_eq!(untiered(&real(), &TIERS), Vec::<String>::new());
+    assert_eq!(untiered(&tiered(real()), &TIERS), Vec::<String>::new());
 }
 
 #[test]
 fn no_agent_inherits_its_model() {
-    assert_eq!(inherited_model(&real()), Vec::<String>::new());
+    assert_eq!(inherited_model(&tiered(real())), Vec::<String>::new());
 }
 
 #[test]
 fn no_agent_inherits_its_effort() {
-    assert_eq!(inherited_effort(&real()), Vec::<String>::new());
+    assert_eq!(inherited_effort(&tiered(real())), Vec::<String>::new());
 }
 
 #[test]
 fn every_agent_file_agrees_with_the_tier_table() {
     assert_eq!(disagreeing(&real(), &TIERS), Vec::<String>::new());
+}
+
+/// 470 T103: the builder's agent runs on the session's model and effort - its file pins neither, and the tier rules pass it alone.
+#[test]
+fn a_session_tier_agent_pins_neither_key() {
+    assert_eq!(session_pinned(&real()), Vec::<String>::new());
+    let mut seeded = Pinned::new();
+    seeded.insert(
+        "builder".to_owned(),
+        [("model".to_owned(), "opus".to_owned())].into(),
+    );
+    seeded.insert("x".to_owned(), BTreeMap::new());
+    assert!(session_pinned(&seeded)[0].starts_with("builder: a SESSION_TIER agent"));
+    assert!(session_pinned(&Pinned::new())[0].starts_with("builder: "));
+    assert_eq!(tiered(seeded).keys().collect::<Vec<_>>(), ["x"]);
 }
 
 #[test]

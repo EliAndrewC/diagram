@@ -49,3 +49,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
+- [ ] T107 builder-brief-hooks refuses a marked builder dispatch sent as general-purpose/claude/no type, naming subagent_type builder (rust/guard/src/guards/builder_brief_hooks.rs; T103 made .claude/agents/builder.md but only a note of make builder-brief asks for it, so a general-purpose builder still loads both CLAUDE.md files, 27,859 bytes)
+      research: rendering

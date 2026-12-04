@@ -315,11 +315,7 @@ fn builder_of(input: &Value, here: &Path, env: &dyn Fn(&str) -> Option<String>) 
         c => PathBuf::from(c),
     })?;
     let kind = field(input, "agent_type");
-    let defined = plain(kind)
-        && tree
-            .join(".claude/agents")
-            .join(format!("{kind}.md"))
-            .is_file();
+    let defined = plain(kind) && crate::shared::builder_brief::defined_check(&tree, kind);
     (!defined).then_some(Builder { tree, agent, own })
 }
 
@@ -428,12 +424,7 @@ fn resume(
         return Some(Said::ResumeNoMeta(to.to_owned()));
     };
     let kind = field(&meta, "agentType");
-    if plain(kind)
-        && tree
-            .join(".claude/agents")
-            .join(format!("{kind}.md"))
-            .is_file()
-    {
+    if plain(kind) && crate::shared::builder_brief::defined_check(&tree, kind) {
         return None;
     }
     let past = context(&own).filter(|&n| n > cap);

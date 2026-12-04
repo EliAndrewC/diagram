@@ -11,7 +11,7 @@
 // GUARD_EDIT_OK: feature 451 T334 - a new operation, the builder brief's marker, which the gate writes and the new guard reads
 
 use std::collections::BTreeSet;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 /// The marker line's first word.
 pub const MARKER: &str = "BUILDER-BRIEF";
@@ -247,6 +247,24 @@ fn first_target(rest: &str) -> &str {
     ""
 }
 
+/// THE BUILDER'S DEFINED AGENT (470 T103; the GM 2026-12-04: "I thought we were setting it for this specific reason, so we could
+/// tightly control how much got loaded into each subagent"): `.claude/agents/builder.md`, which carries `omitClaudeMd: true` so a
+/// builder no longer loads both CLAUDE.md files. A builder's dispatch names it (`subagent_type`), and the lane's headless builder
+/// starts on it (`claude -p --agent builder`). Every guard that tells a builder from a defined check by its agent file asks
+/// [`defined_check`], so this one file never turns a builder into a check.
+pub const AGENT: &str = "builder";
+
+/// Whether `kind` is a defined CHECK in `tree`: its `.claude/agents/<kind>.md` exists and it is not [`AGENT`], which is a builder
+/// whatever its file. `kind` is a plain name (the caller has screened it).
+#[must_use]
+pub fn defined_check(tree: &Path, kind: &str) -> bool {
+    kind != AGENT
+        && tree
+            .join(".claude/agents")
+            .join(format!("{kind}.md"))
+            .is_file()
+}
+
 /// The first words of the block's STOP POINT line, which every kind's block holds (`rust/gate/crates/task/src/builder_brief.rs`).
 pub const STOP: &str = "STOP POINT";
 
@@ -267,6 +285,20 @@ pub fn parse(prompt: &str) -> Option<Marker> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// 470 T103: the builder's own agent file makes no check of it; another agent file does, and no file none.
+    #[test]
+    fn the_builder_agent_is_no_defined_check() {
+        let dir = std::env::temp_dir().join(format!("l7r-470-t103-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join(".claude/agents")).unwrap();
+        for name in ["builder", "spec-fidelity"] {
+            std::fs::write(dir.join(format!(".claude/agents/{name}.md")), "---\n").unwrap();
+        }
+        assert!(!defined_check(&dir, AGENT));
+        assert!(defined_check(&dir, "spec-fidelity"));
+        assert!(!defined_check(&dir, "general-purpose"));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn a_marker_round_trips_and_a_mention_is_none() {

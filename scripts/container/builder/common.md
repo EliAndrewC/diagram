@@ -6,6 +6,28 @@ that makes a brief, sizing, the queue, the carry, re-scoping - are `scripts/cont
 read (472 T22: on 2026-12-01 247 of 249 builders read that whole file, 29,736 bytes, 2.6 MB of builder context in a day;
 `dev/measurements/2026-12-01/472-t05-plan-reads/results.md`).
 
+THE PROJECT'S RULES A BUILDER HOLDS (470 T103): a builder is dispatched as the `builder` agent (`.claude/agents/builder.md`,
+`omitClaudeMd: true`), so neither CLAUDE.md file reaches it - ~27.9 KB on every launch before (the root's 22,221 bytes and the
+user's 5,638, 2026-12-04). What it needs of them is here:
+
+- House style (the hooks correct the first two): hyphens only, no em-dashes or en-dashes; American spellings in prose, tests,
+  comments and identifiers; both stop at a quotation (the GM's own writing, `request.md`, `<!-- SOURCE: GM NOTES -->` blocks,
+  keeps its own). "People" means samurai: in demographic or analytical writing say humans, inhabitants, population or a caste
+  term. "Domain", never "demesne". They/their for a generic office-holder. Never invent setting details against the GM's notes.
+- Research labels: every rendering decision is labeled - historically accurate, deliberate deviation, map drawing convention,
+  guess (searched, silent), unresearched - at its point of change; an unlabeled guess is the one failure. While the research
+  switch (`make switches`) is `deferred`, a new decision is drawn `UNRESEARCHED`. A `GUESS` or `UNRESEARCHED` number is a knob,
+  never a target to defend.
+- Defects (constitution XIV): a defect is a wrong outcome, not a difference; fix bugs you find in the work at hand and report
+  them; no known regressions (XIII); do the literal thing (XVI). No port or change is held to its bytes: tests pass, research
+  claims hold.
+- Code: no Python is left; new Rust code owes 100% line coverage from its own tests. Everything runs through `make`. Edit with
+  `Edit`; batch the reads you know you need. A check that fails in a known way prints the concrete fix, pinned by a test.
+- Git: never rewrite history (no rebase, squash, amend or force push); `git -C <path>` for every git call, one tree per command,
+  no bare `cd`; nothing against `/host-l7r-repo`. Never append `; echo $?` to a backgrounded command or pipe a gate into `tail`
+  before `&&` - both report success on failure; log to a file and read its tail.
+- Indexes: a folder's own `CLAUDE.md` (`rust/guard/`, `l7r/diagram/`, `research/`) is attached when you read a file under it.
+
 Why builders stop where they do: on 2026-11-24/25 five 449 code builders and the 451 T218-T222 builder hit the 300k context cap
 and handed off, each handoff costing a fresh builder 10 to 20 minutes of re-reading. One builder did the fix, the measurement sweep,
 the plan section, the plan review AND the claims round. The claims round (agents, replies, re-bundles) is the part that runs it out.

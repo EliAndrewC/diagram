@@ -929,6 +929,12 @@ fn an_unbriefed_subagents_edit_of_the_coordinators_tree_is_refused() {
     let marked = "BUILDER-BRIEF 461 T1 KIND=fix JOBS=1 TREE=/x/c-t1\nbuild it";
     assert!(sub_edit(&clone, "rust/guard/src/lib.rs", "", Some(marked), 0.0).is_empty());
     put(&clone.join(".claude/agents/spec-amend.md"), "x\n");
+    // 470 T103: the builder's own defined agent, unbriefed, is held as an ad-hoc one is
+    put(&clone.join(".claude/agents/builder.md"), "x\n");
+    assert!(refused(
+        &sub_edit(&clone, "rust/guard/src/lib.rs", "builder", Some(hand), 0.0),
+        "BLOCKED: rust/guard/src/lib.rs"
+    ));
     assert!(sub_edit(
         &clone,
         "rust/guard/src/lib.rs",

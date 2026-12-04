@@ -51,7 +51,8 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_core::Reply;
 use l7r_shared::builder_brief::{
-    measurement, mechanism, oversize, targets, Marker, Oversize, JOBS_MAX, KINDS, MEASURES_MAX,
+    measurement, mechanism, oversize, targets, Marker, Oversize, AGENT, JOBS_MAX, KINDS,
+    MEASURES_MAX,
 };
 use l7r_shared::builder_pool;
 use l7r_shared::builder_queue::policy;
@@ -846,6 +847,8 @@ pub(crate) fn hinted(
     );
     // 470 T35: the brief's crates kept on its tree's entry, which the overlap rule reads where the task's line names no path
     notes.push_str(&builder_tree::record_crates(&common, env, &tree, a.crates));
+    // 470 T103: the builder's defined agent, whose file omits the CLAUDE.md files (~27.9 KB a launch); an ad-hoc type loads both
+    let _ = writeln!(notes, "builder-brief: dispatch it as subagent_type \"{AGENT}\" (.claude/agents/{AGENT}.md: no CLAUDE.md loaded), no model");
     if reuse == Reuse::Warm {
         let _ = writeln!(notes, "builder-brief: builder-reuse is warm (make tiers): this block may go whole by SendMessage to a builder that has reported and holds no tree, its cached context kept; a fresh dispatch where none has");
     }

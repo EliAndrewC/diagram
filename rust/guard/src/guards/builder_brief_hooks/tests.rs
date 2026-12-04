@@ -58,8 +58,8 @@ fn brief(kind: &str, body: &str) -> String {
 #[test]
 fn only_a_builder_s_dispatch_is_judged() {
     let named = format!("Build 451 T334 in the pool worktree {T271} (work only there).");
-    // a builder: no type, general-purpose or claude, naming a pool tree
-    for kind in ["", "general-purpose", "claude"] {
+    // a builder: no type, general-purpose, claude or the builder's own defined agent (470 T103), naming a pool tree
+    for kind in ["", "general-purpose", "claude", "builder"] {
         let v = verdict(&call(kind, &named), &pool());
         let want = Said::NoMarker("T334".to_owned(), "451".to_owned());
         assert_eq!(v, want, "{kind}");

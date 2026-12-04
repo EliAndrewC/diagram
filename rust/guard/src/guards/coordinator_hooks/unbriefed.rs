@@ -65,11 +65,7 @@ pub(super) fn judge(
         return Vec::new();
     };
     let kind = field(&event.input, "agent_type");
-    let defined = plain(kind)
-        && clone
-            .join(".claude/agents")
-            .join(format!("{kind}.md"))
-            .is_file();
+    let defined = plain(kind) && builder_brief::defined_check(clone, kind);
     let agent = field(&event.input, "agent_id");
     if defined || !plain(agent) {
         return Vec::new();

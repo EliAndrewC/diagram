@@ -174,6 +174,8 @@ fn real_length(out: &str, dir: &Path) -> usize {
 fn checked(dir: &Path, root: &Path, e: &Env, a: &[&str]) -> l7r_gate_core::Reply {
     let r = run(&words(a), root, e, "");
     assert_eq!(r.code, 0, "{}", r.stderr);
+    // 470 T103: the dispatch names the builder's defined agent, which omits the CLAUDE.md files
+    assert!(r.stderr.contains("builder-brief: dispatch it as subagent_type \"builder\" (.claude/agents/builder.md: no CLAUDE.md loaded), no model\n"), "{}", r.stderr);
     // shorter than the block `agent-prefix-hooks` refuses a repeat of (its `SHARED`, 2,000 characters), counted as a real brief
     let n = real_length(&r.stdout, dir);
     assert!(n < 2000, "{n}");

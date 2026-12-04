@@ -171,12 +171,7 @@ pub(crate) fn judge_at(
         return Said::Quiet;
     };
     let kind = field(input, "agent_type");
-    if plain(kind)
-        && tree
-            .join(".claude/agents")
-            .join(format!("{kind}.md"))
-            .is_file()
-    {
+    if plain(kind) && crate::shared::builder_brief::defined_check(&tree, kind) {
         return Said::Quiet;
     }
     let own = match field(input, "agent_transcript_path") {
