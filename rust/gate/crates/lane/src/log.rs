@@ -16,8 +16,8 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 pub use l7r_shared::lane_log::{
-    batches, hand_ins, lines_of, names, on_lane, state, state_of, superseded, Batch, BatchState,
-    HandIn, HandInState, World,
+    batches, hand_ins, lines_of, names, on_lane, state, state_of, states, superseded, Batch,
+    BatchState, HandIn, HandInState, Mentions, World,
 };
 use serde_json::Value;
 
@@ -45,7 +45,12 @@ pub fn landed_on(dir: &Path, rev: &str, hand_ins: &[HandIn], log: &[Value]) -> B
     let commits: Vec<String> = hand_ins.iter().map(|h| h.commit.clone()).collect();
     let mut out = l7r_gate_task::builder_done::held_by(dir, rev, &commits);
     let mut texts: BTreeMap<String, String> = BTreeMap::new();
-    for h in hand_ins.iter().filter(|h| !h.tasks.is_empty()) {
+    // a hand-in already held is not asked its ticks: a feature's tasks read only for one that may need them (470 T95)
+    let asked: Vec<&HandIn> = hand_ins
+        .iter()
+        .filter(|h| !h.tasks.is_empty() && !out.contains(&h.commit))
+        .collect();
+    for h in asked {
         // each task in its own feature's tasks.md (464 T129: a repair spanning features names another's `<feature>:<task>`)
         let mut all = true;
         for (f, t) in h.owned() {
@@ -75,11 +80,13 @@ pub fn repaired_on(
     log: &[Value],
     pool: &[Value],
 ) -> BTreeMap<String, String> {
+    // one index of the log, not a scan of it a hand-in (470 T95: 0.56 s of `make lane` at 1,044 hand-ins)
+    let index = Mentions::new(log);
     let ejected: Vec<(&HandIn, &str)> = hand_ins
         .iter()
-        .filter(|h| l7r_shared::lane_log::ejected(&h.commit, log))
+        .filter(|h| index.ejected(&h.commit, log))
         .filter_map(|h| {
-            let eject = log.iter().rev().find(|l| {
+            let eject = index.lines(&h.commit, log).rev().find(|l| {
                 l["event"] == "eject" && l["change"].as_str().is_some_and(|c| names(&h.commit, c))
             })?;
             Some((h, eject["repair"].as_str().filter(|r| !r.is_empty())?))

@@ -37,7 +37,7 @@
 //!   resumed (data-model.md, "Recovery"), not stopped - the data model's "or the runner killed" read as Recovery reads it.
 //! - the hand-in scratch refs (`refs/l7r/hand-in/`) mark a hand-in not yet made, which is no lane entry: they add no state.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt;
 use std::path::Path;
 
@@ -154,9 +154,66 @@ pub fn hand_ins(pool: &[Value]) -> Vec<HandIn> {
 /// Those of `all` still the lane's: a done ref names the commit (`refs` holds the refs' commits), or a line of `log` does.
 #[must_use]
 pub fn on_lane(all: Vec<HandIn>, refs: &BTreeSet<String>, log: &[Value]) -> Vec<HandIn> {
+    let index = Mentions::new(log);
     all.into_iter()
-        .filter(|h| refs.contains(&h.commit) || log.iter().any(|l| mentions(l, &h.commit)))
+        .filter(|h| {
+            refs.contains(&h.commit) || index.lines(&h.commit, log).any(|l| mentions(l, &h.commit))
+        })
         .collect()
+}
+
+/// THE LOG'S LINES BY THE COMMITS THEY NAME (470 T95): each line's index under the first seven bytes of every commit it
+/// [`mentions`], so a question about one commit reads only the lines that could name it ([`names`] needs those seven to agree), in
+/// the log's order - never the whole log once a hand-in. WHY: `make lane` asked [`mentions`] and [`ejected`] once a hand-in over
+/// every line - 1,044 hand-ins by 7,355 lines, in `on_lane`, `repaired_on`, `landed_on`'s [`less_ejected`] and [`state`] - about
+/// 2.2 s of its 4.2 s on 2026-12-04 (`l7r-gate lane status` timed by phase). Every line that names a commit is among its lines here.
+pub struct Mentions {
+    by: HashMap<[u8; 7], Vec<usize>>,
+}
+
+impl Mentions {
+    /// One pass over `log`.
+    #[must_use]
+    pub fn new(log: &[Value]) -> Self {
+        let mut by: HashMap<[u8; 7], Vec<usize>> = HashMap::new();
+        for (i, line) in log.iter().enumerate() {
+            let named = MENTIONS
+                .into_iter()
+                .flat_map(|k| listed(line, k))
+                .chain(line["change"].as_str());
+            for key in named.filter_map(key_of) {
+                let at = by.entry(key).or_default();
+                if at.last() != Some(&i) {
+                    at.push(i);
+                }
+            }
+        }
+        Self { by }
+    }
+
+    /// The lines of `log` - the log this was built from - that may name `commit`, in its order: every line that does is among them.
+    pub fn lines<'l>(
+        &self,
+        commit: &str,
+        log: &'l [Value],
+    ) -> impl DoubleEndedIterator<Item = &'l Value> + use<'l, '_> {
+        key_of(commit)
+            .and_then(|k| self.by.get(&k))
+            .map_or(&[][..], Vec::as_slice)
+            .iter()
+            .map(move |&i| &log[i])
+    }
+
+    /// [`ejected`] read through the index: `log` is the log this was built from.
+    #[must_use]
+    pub fn ejected(&self, commit: &str, log: &[Value]) -> bool {
+        ejected_in(commit, self.lines(commit, log))
+    }
+}
+
+/// A commit's first seven bytes, the key [`Mentions`] files it under; none for one shorter, which [`names`] matches to nothing.
+fn key_of(sha: &str) -> Option<[u8; 7]> {
+    sha.as_bytes().get(..7)?.try_into().ok()
 }
 
 /// Whether `named`, a commit as a line writes it (whole, or the short sha of a `run`'s `set`), is `sha`: the shorter a prefix of
@@ -176,10 +233,13 @@ fn listed<'a>(line: &'a Value, key: &str) -> impl Iterator<Item = &'a str> {
         .filter_map(Value::as_str)
 }
 
-/// Whether a line of the log names `commit`: a batch's `changes`, a run's or a push's `set`, an ejection's `change`, a `landed`
+/// The list keys [`mentions`] reads, beside the one commit under `change`.
+const MENTIONS: [&str; 4] = ["changes", "set", "landed", "ejected"];
+
+/// Whether a line of the log names `commit`:a batch's `changes`, a run's or a push's `set`, an ejection's `change`, a `landed`
 /// line's `landed` or `ejected`.
 fn mentions(line: &Value, commit: &str) -> bool {
-    let mut all = ["changes", "set", "landed", "ejected"]
+    let mut all = MENTIONS
         .into_iter()
         .flat_map(|k| listed(line, k))
         .chain(line["change"].as_str());
@@ -348,22 +408,52 @@ pub struct World<'a> {
 /// A hand-in's state, the first of the module doc's order that holds (data-model.md's, `in batch` moved before `superseded`).
 #[must_use]
 pub fn state(h: &HandIn, w: &World) -> HandInState {
-    let landed_line = w
-        .log
+    state_by(h, w, |_| Box::new(w.log.iter()), superseded(h, w.all))
+}
+
+/// [`state`] of each of `w.hand_ins`, in its order, the log read through one [`Mentions`] and [`superseded`] through one pass of
+/// `w.all` (470 T95): `make lane`, the batch's forming and the Stop rule ask every hand-in's state, and each [`state`] read the
+/// whole log three times and `w.all` once with two allocations a pair - O(hand-ins x lines), 0.9 s of `make lane` at 1,044
+/// hand-ins and 7,355 lines (2026-12-04).
+#[must_use]
+pub fn states(w: &World) -> Vec<HandInState> {
+    let index = Mentions::new(w.log);
+    let later = superseded_all(w.all);
+    w.hand_ins
         .iter()
+        .map(|h| {
+            state_by(
+                h,
+                w,
+                |c| Box::new(index.lines(c, w.log)),
+                later.contains(h.commit.as_str()),
+            )
+        })
+        .collect()
+}
+
+/// The lines of the log that may name a commit, in its order (the whole log, or a [`Mentions`]' lines of it).
+type Lines<'l> = Box<dyn DoubleEndedIterator<Item = &'l Value> + 'l>;
+
+/// [`state`]'s rule, the log's lines naming `h` read through `lines` and whether a later hand-in supersedes it given.
+fn state_by<'l>(
+    h: &HandIn,
+    w: &World<'l>,
+    lines: impl Fn(&str) -> Lines<'l>,
+    superseded: bool,
+) -> HandInState {
+    let landed_line = lines(&h.commit)
         .any(|l| l["event"] == "landed" && listed(l, "landed").any(|s| names(&h.commit, s)));
+    // [`ejected`], read through `lines`
+    let ejected = ejected_in(&h.commit, lines(&h.commit));
     // EJECTED IS ASKED BEFORE LANDED (461 T136, plan D21's table): a change reverted on a shared branch stays in its ancestry
-    if held_and_not_ejected(
-        &h.commit,
-        w.on_main.contains(&h.commit) || landed_line,
-        w.log,
-    ) {
+    // ([`held_and_not_ejected`]'s reading)
+    if (w.on_main.contains(&h.commit) || landed_line) && !ejected {
         return HandInState::Landed;
     }
     // the last line settling it an `eject`, or the `landed` line that ended its batch listing it as ejected (461 T15: read as
     // `waiting` there, an ejected hand-in formed a batch again) - [`ejected`], whose later batch or snapshot line listing the chain
     // undoes nothing (461 T136: the last line merely NAMING it was asked until then)
-    let ejected = ejected(&h.commit, w.log);
     let open = w
         .batches
         .iter()
@@ -371,7 +461,7 @@ pub fn state(h: &HandIn, w: &World) -> HandInState {
     if let (Some(b), false) = (open, ejected) {
         return HandInState::InBatch(b.id.clone());
     }
-    if superseded(h, w.all) {
+    if superseded {
         return HandInState::Superseded;
     }
     // 461 T90: a build half batched alone was refused at its tick for the plan section its closing half writes, and the refusal,
@@ -384,9 +474,7 @@ pub fn state(h: &HandIn, w: &World) -> HandInState {
         };
     }
     // to the repair its last `eject` line names, or the round arbiter's trigger it waits on (461 T18: the tripwire files no repair)
-    let ejection = w
-        .log
-        .iter()
+    let ejection = lines(&h.commit)
         .rev()
         .find(|l| l["event"] == "eject" && mentions(l, &h.commit));
     HandInState::Ejected(
@@ -405,7 +493,12 @@ pub fn state(h: &HandIn, w: &World) -> HandInState {
 /// commit ejected and then landed whole by its own sha: the later line wins.
 #[must_use]
 pub fn ejected(commit: &str, log: &[Value]) -> bool {
-    log.iter()
+    ejected_in(commit, log.iter())
+}
+
+/// [`ejected`]'s rule over `lines`, in the log's order: the whole log, or a [`Mentions`]' lines of `commit`.
+fn ejected_in<'l>(commit: &str, lines: impl DoubleEndedIterator<Item = &'l Value>) -> bool {
+    lines
         .rev()
         .find_map(|l| match l["event"].as_str().unwrap_or_default() {
             "eject" if l["change"].as_str().is_some_and(|c| names(commit, c)) => Some(true),
@@ -430,8 +523,9 @@ pub fn held_and_not_ejected(commit: &str, held: bool, log: &[Value]) -> bool {
 /// [`held_and_not_ejected`] over a set the reader read held: those of `held` not [`ejected`].
 #[must_use]
 pub fn less_ejected(held: BTreeSet<String>, log: &[Value]) -> BTreeSet<String> {
+    let index = Mentions::new(log);
     held.into_iter()
-        .filter(|c| held_and_not_ejected(c, true, log))
+        .filter(|c| !index.ejected(c, log))
         .collect()
 }
 
@@ -500,6 +594,23 @@ pub fn superseded(h: &HandIn, all: &[HandIn]) -> bool {
         .any(|o| o.shares(h))
 }
 
+/// The commits of `all` [`superseded`] reads superseded, in one pass from its end (470 T95): a commit's first hand-in is, where a
+/// later one shares a task.
+fn superseded_all(all: &[HandIn]) -> BTreeSet<&str> {
+    let mut later: BTreeSet<(String, String)> = BTreeSet::new();
+    let mut first: BTreeMap<&str, bool> = BTreeMap::new();
+    for o in all.iter().rev() {
+        let owned = o.owned();
+        first.insert(&o.commit, owned.iter().any(|p| later.contains(p)));
+        later.extend(owned);
+    }
+    first
+        .into_iter()
+        .filter(|(_, s)| *s)
+        .map(|(c, _)| c)
+        .collect()
+}
+
 /// The hand-ins of `all` (the pool log's, [`hand_ins`]) on the lane (`refs`, the done refs' commits; `lane`, its log) whose state is
 /// `waiting` with `origin/main` NOT ASKED: the caller asks it of these alone, or not at all (the Stop rule, which pays no git walk
 /// a turn). One assembly the Stop rule's [`crate::lane_wake::holds`] and the lane crate's `wake::waiting_on` share (461 T63).
@@ -517,8 +628,9 @@ pub fn waiting_unasked(all: &[HandIn], refs: &BTreeSet<String>, lane: &[Value]) 
     };
     hand_ins
         .iter()
-        .filter(|h| state(h, &world) == HandInState::Waiting)
-        .cloned()
+        .zip(states(&world))
+        .filter(|(_, s)| *s == HandInState::Waiting)
+        .map(|(h, _)| h.clone())
         .collect()
 }
 

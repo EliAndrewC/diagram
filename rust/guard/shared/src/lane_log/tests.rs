@@ -492,6 +492,83 @@ fn an_ejected_change_is_not_landed_though_the_ref_holds_it() {
     assert_eq!(state(&a, &w), HandInState::Ejected("r7".to_owned()));
 }
 
+/// 470 T95: the reads through one [`super::Mentions`] and one pass for `superseded` - `states`, `Mentions::ejected`, `on_lane`,
+/// `less_ejected` - answer as the plain scans of the whole log do, over a log naming its commits whole, by a ten-character prefix,
+/// by a prefix shorter than seven (which names nothing) and under every key `mentions` reads, with a commit handed in twice.
+#[test]
+fn the_indexed_reads_answer_as_the_plain_scans_do() {
+    use super::{ejected, less_ejected, states, superseded, Mentions};
+    const D: &str = "aaaaaaaaaa4444444444444444444444444444444";
+    let log = [
+        json!({"event": "batch", "batch": "461-1", "changes": [A, &B[..10]]}),
+        json!({"event": "eject", "batch": "461-1", "change": A, "repair": "r1", "why": "red"}),
+        json!({"event": "run", "batch": "461-1", "set": [&B[..7], "aaaaa"]}),
+        json!({"event": "landed", "batch": "461-1", "landed": [&B[..10]], "ejected": [A]}),
+        json!({"event": "batch", "batch": "461-2", "changes": [C]}),
+        json!({"event": "eject", "batch": "461-2", "change": &D[..10], "arbiter": "ask:lane-T04"}),
+        json!({"event": "landed", "batch": "461-3", "landed": [A], "ejected": []}),
+        json!({"event": "stop", "batch": "461-2", "why": "arbiter"}),
+    ];
+    let all = vec![
+        hand_in("461", &["T01"], A),
+        hand_in("461", &["T02"], B),
+        hand_in("461", &["T03"], C),
+        hand_in("461", &["T04"], D),
+        hand_in(
+            "461",
+            &["T03", "T05"],
+            "eeeeeeeeee5555555555555555555555555555555",
+        ),
+        hand_in("461", &["T02"], B),
+    ];
+    let on_main: BTreeSet<String> = [C.to_owned()].into();
+    let b = batches(&log);
+    for cut in 0..=log.len() {
+        let log = &log[..cut];
+        let w = World {
+            hand_ins: &all,
+            all: &all,
+            on_main: &on_main,
+            log,
+            batches: &b,
+        };
+        let plain: Vec<HandInState> = all.iter().map(|h| state(h, &w)).collect();
+        assert_eq!(states(&w), plain, "the log cut at {cut}");
+        let index = Mentions::new(log);
+        for h in &all {
+            for c in [&h.commit[..], &h.commit[..10], &h.commit[..5]] {
+                assert_eq!(index.ejected(c, log), ejected(c, log), "{c} at {cut}");
+            }
+            let later = all
+                .iter()
+                .skip_while(|o| o.commit != h.commit)
+                .skip(1)
+                .any(|o| o.shares(h));
+            assert_eq!(superseded(h, &all), later);
+        }
+        let plain_lane: Vec<HandIn> = all
+            .iter()
+            .filter(|h| log.iter().any(|l| super::mentions(l, &h.commit)))
+            .cloned()
+            .collect();
+        assert_eq!(on_lane(all.clone(), &BTreeSet::new(), log), plain_lane);
+        let held: BTreeSet<String> = all.iter().map(|h| h.commit.clone()).collect();
+        let plain_held: BTreeSet<String> =
+            held.iter().filter(|c| !ejected(c, log)).cloned().collect();
+        assert_eq!(less_ejected(held, log), plain_held);
+    }
+    // the states differ across the cases the log holds, so the comparison above is not of one state alone
+    let w = World {
+        hand_ins: &all,
+        all: &all,
+        on_main: &on_main,
+        log: &log,
+        batches: &b,
+    };
+    let seen: BTreeSet<String> = states(&w).iter().map(ToString::to_string).collect();
+    assert!(seen.len() >= 3, "{seen:?}");
+}
+
 /// 461 T136, D21 step 3's rules (i)-(iii): a task's NEWEST hand-in, ejected, with its repair; a later hand-in of the task answers it.
 #[test]
 fn a_task_s_ejected_hand_in_is_its_newest_one_ejected() {

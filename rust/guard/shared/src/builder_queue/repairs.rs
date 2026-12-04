@@ -502,6 +502,14 @@ pub fn open(common: &Path) -> Vec<Repair> {
     let known = staged::Ancestry::of(common, &asks);
     let mut out = Vec::new();
     let mut ticks: std::collections::BTreeMap<String, String> = std::collections::BTreeMap::new();
+    // each repair's `eject` lines, in the log's order, gathered in one pass, not a scan of the lane's log an entry (470 T95)
+    let mut ejects_of: std::collections::BTreeMap<&str, Vec<&Value>> =
+        std::collections::BTreeMap::new();
+    for l in lane.iter().filter(|l| l["event"] == "eject") {
+        if let Some(r) = l["repair"].as_str() {
+            ejects_of.entry(r).or_default().push(l);
+        }
+    }
     for e in entries {
         if e["kind"] == FIXUP {
             out.extend(fixup(common, &e, &lane, &dones));
@@ -523,10 +531,7 @@ pub fn open(common: &Path) -> Vec<Repair> {
             continue;
         }
         let id = e["repair"].as_str().unwrap_or_default();
-        let ejects: Vec<&Value> = lane
-            .iter()
-            .filter(|l| l["event"] == "eject" && l["repair"] == id)
-            .collect();
+        let ejects: Vec<&Value> = ejects_of.get(id).cloned().unwrap_or_default();
         let changes: Vec<String> = ejects
             .iter()
             .filter_map(|l| l["change"].as_str().map(str::to_owned))

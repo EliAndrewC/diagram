@@ -69,7 +69,9 @@ fn held(h: &HandIn, w: &World) -> bool {
 pub fn form<'a>(w: &World<'a>, max: usize) -> Vec<&'a HandIn> {
     w.hand_ins
         .iter()
-        .filter(|h| log::state(h, w) == HandInState::Waiting)
+        .zip(log::states(w))
+        .filter(|(_, s)| *s == HandInState::Waiting)
+        .map(|(h, _)| h)
         .take_while(|h| !held(h, w))
         .take(max)
         .collect()

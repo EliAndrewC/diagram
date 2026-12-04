@@ -28,6 +28,10 @@ fn archived_reads_a_ticked_id_alone() {
     assert!(archived(done, "T1a"));
     assert!(!archived(done, "T1"));
     assert!(!archived("- [ ] T5 open\n", "T5"));
+    // the literal prefilter (470 T95): an upper-case tick, a line too short, a box not at column 0
+    assert!(archived("- [X] T7\n", "T7"));
+    assert!(!archived("- [x] \n- [x]\n", "T7"));
+    assert!(!archived(" - [x] T7 indented\n", "T7"));
 }
 
 #[test]

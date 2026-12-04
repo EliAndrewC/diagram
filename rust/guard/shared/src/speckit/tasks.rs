@@ -242,7 +242,17 @@ fn parse_batch(
 /// Does the archived text hold `task` ticked?
 #[must_use]
 pub fn archived(done: &str, task: &str) -> bool {
-    done.lines().any(|l| {
+    // only a line opening `- [x] <task>` or `- [X] <task>` can match, so the regex reads those alone (470 T95): asked a hand-in over
+    // a feature's whole task text, its run on every line was 1.3 s of `make lane`'s 4.2 s at 1,044 hand-ins (2026-12-04)
+    let could = |l: &str| {
+        let b = l.as_bytes();
+        b.len() > 6
+            && b.starts_with(b"- [")
+            && matches!(b[3], b'x' | b'X')
+            && b[4..6] == *b"] "
+            && b[6..].starts_with(task.as_bytes())
+    };
+    done.lines().filter(|l| could(l)).any(|l| {
         TICKED
             .captures(l)
             .ok()

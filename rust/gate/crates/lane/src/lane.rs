@@ -317,7 +317,7 @@ pub fn report(w: &World, subjects: &BTreeMap<String, String>, repairs: &[Repair]
     let live: Vec<_> = w
         .hand_ins
         .iter()
-        .map(|h| (h, log::state(h, w)))
+        .zip(log::states(w))
         .filter(|(_, s)| !matches!(s, HandInState::Landed | HandInState::Superseded))
         .collect();
     let waiting = live
