@@ -925,3 +925,21 @@ The case (measured 2026-12-03 from the coordinating session's transcript, 10:11Z
 What the session did wrong, in its own account: it fixed each named source and declared the problem handled, instead of measuring every block against the one test that matters - did it need a decision only this session could make - and treating any block that did not as a defect of the hook. It found none of the later sources itself.
 
 The reviewer's questions: per day, how many Stop blocks and hook-forced turns did the coordinator take, and what share needed a decision (it then ran a tool other than an escape or a hold)? Does each new guard or hook state what decision it asks for, and is that tested? Is the session finding chatter sources before the GM does? A fourth complaint from him is the sign that fixing sources one at a time has failed, and the design rule - a hook blocks only on a new decision, at most once a turn - is owed instead.
+
+## His fifty-second message (2026-12-04, afternoon): THE PROMPT CACHE - what never changes goes first, what changes goes last
+
+<!-- SOURCE: GM NOTES -->
+> Do headless builders also get the benefits we get from workflows w.r.t. caching the system prompt?  That's a pretty big deal for token savings.  If a subagent gets to reuse the cache for its system prompt but a headless builder does not, then that's a huge issue.
+
+> I mean, it sounds like these headless builders might bypass a LOT of the token savings we've implemented, if I understand you correctly.  And it sounds like the system prompt is being populated with things which can invalidate it because they change from agent to agent?  That seems really bad!
+
+> Like, in general, we need to make esure that everything is putting asmuch as it can into the system promopt, where "as much as it can" means all of the content that dosesn't change.  Or if anything does change it goes at the very end.  This should all get passed along to the process reviewer notes since this is a hugely important thing for that to keep an eye on when we build it.
+<!-- END SOURCE -->
+
+The case (2026-12-04): the prompt cache is keyed on an exact prefix (tool definitions, then the system prompt, then the messages), so the first byte that differs between two launches ends what the second can read from cache, and everything after it is written fresh. A `claude -p` launch puts its working directory, git status and the date in the system prompt's environment section; the lane's headless agents (22 launched on 12-04: tier reviews, fix-ups, repairs) each start in their own tree, so their prefixes part there, and both CLAUDE.md files (~28 KB) follow. In-session builders share the coordinator's directory and status. Not yet measured: a sonnet reader agent is comparing first-request cache_creation vs cache_read for both kinds (scratchpad cache-headless-vs-subagent.md); 470 T103 (a defined builder agent with omitClaudeMd) is filed.
+
+The rule he set: every launch - a subagent, a headless `claude -p`, a workflow agent, a check wave - puts all content that does not change between launches at the front, as one shared prefix (tools, system prompt, the agent file, the fixed brief text), and anything per-launch (the tree, the task, the date, git status, the batch) at the very end.
+
+The reviewer's measure, on its occasion: per kind of launch, the first request's cache_read share of its prefix (cache_read / (cache_read + cache_creation + input)), its median and its worst; the byte offset where two launches of one kind first differ, and what sits there.
+
+The reviewer's questions: does every kind of launch read its fixed prefix from cache - headless builders as well as subagents? What per-launch content sits before fixed content anywhere (an environment section, a date, a path, a task id in an agent file or a brief's opening)? When a new launch path or agent is built, is its prefix order checked before it ships?
