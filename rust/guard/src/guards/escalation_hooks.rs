@@ -147,6 +147,28 @@ static CHECKLIST: LazyLock<Regex> = LazyLock::new(|| {
         r"(?i)\b(checklist\b|(has|asks|holds|lists|poses|carries|answers)\b[^.?!]*\bquestions\b)[^.?!]*:$",
     )
 });
+/// A request that the GM FINISH a message of his that cut off (470 T99: `Your second sentence cut off at "Also, now that ...". What
+/// did you want to ask about that?`, 2026-12-04): the line quotes where his words stopped (a quoted span, read before blanking), says
+/// they stopped (`CUT_OFF`), and its one question, its last sentence, asks only for the rest (`FINISH`). No decision waits in it; an
+/// ask in a question's own words beside it (`ASK`, `STATED`) fires wherever it stands, and so does a second question.
+static CUT_OFF: LazyLock<Regex> = LazyLock::new(|| {
+    re(
+        r"(?i)\b(cut off|got cut|was cut|cuts off|truncated|trailed off|broke off|stopped (at|after|mid)|ended (at|after|mid))\b",
+    )
+});
+static FINISH: LazyLock<Regex> = LazyLock::new(|| {
+    re(
+        r"(?i)(^|[.!:;,]\s+|\s-\s+|\bso\s+)(what (did|do|were) you (want|mean|going|intend)\w* to (ask|say|add|write)( about (that|it|this))?|what was the rest( of it)?|how did (it|that|the (sentence|message|line)) end|(could|can|would) you (please )?(finish|resend|re-send|complete|repeat|retype) (it|that|the (rest|sentence|message|line))|(could|can|would) you (please )?(send|give) (me )?the rest( of it)?)\?$",
+    )
+});
+
+/// Does line `s` (blanked; `raw` as written) only ask the GM to finish his cut-off words (`FINISH`)?
+fn finish_asked(s: &str, raw: &str) -> bool {
+    s.matches('?').count() == 1
+        && matches_any(&QUOTED, raw)
+        && matches_any(&CUT_OFF, s)
+        && matches_any(&FINISH, s)
+}
 static OWN: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\b(you|your|I|my|me|we|our)\b"));
 static OFFER: LazyLock<Regex> = LazyLock::new(|| {
     re(
@@ -238,7 +260,8 @@ fn sorted(text: &str) -> (Pairs, Pairs) {
             && s.ends_with('?')
             && matches_any(&ADDRESSED, s)
             && !matches_any(&REPORTED, s)
-            && !checklist_item(&lines, at);
+            && !checklist_item(&lines, at)
+            && !finish_asked(s, &raws[at]);
         let pair = (s.clone(), raws[at].clone());
         if matches_any(&ASK, s) || stated_ask(s) || question {
             asks.push(pair);

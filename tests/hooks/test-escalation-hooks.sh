@@ -39,6 +39,8 @@ returned() { # returned <subagent_type> <id> [spawnDepth] -> its SubagentStop, i
   jq -nc --arg k "$1" --arg i "$2" --arg t "$FIX/tr.jsonl" '{session_id: "t1", agent_id: $i, agent_type: $k, transcript_path: $t}' \
     | ( cd "$FIX" && "$HOOK" SubagentStop >/dev/null 2>&1 ); }
 
+echo "0. no lane runner's marker reaches the suite (470 T99)"
+[ -z "${L7R_LANE_AGENT:-}" ] && ok "L7R_LANE_AGENT is clear" || no "L7R_LANE_AGENT=$L7R_LANE_AGENT reached the suite: every hook reads its fixture as a runner-started agent" "- fix: tests/hooks/hookrun.sh unsets it beside the *_OK escapes"
 echo "1. a review dispatch ARMS the requirement, and says so for free"
 out=$(agent settlement-review "DELTA review of Inashiro")
 [ "$(armed_by)" = "settlement-review" ] && ok "settlement-review arms it" || no "settlement-review did not arm it"

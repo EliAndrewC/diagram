@@ -169,16 +169,15 @@ fn a_review_tree_s_snapshot_goes_idle_once_it_carries_no_verdict() {
 /// A stand-in for the gate at `<base>/gate`: `reviews owed --root <tree> --units --landing` prints, one a line, the units the file
 /// `<tree>/owes` lists (none where it is missing), and exits `<tree>/rc`'s code where that file is there.
 fn stub_gate(base: &Path) -> PathBuf {
-    use std::os::unix::fs::PermissionsExt;
     let gate = base.join("gate");
-    std::fs::write(
+    // written by `install`, never this process: a parallel test's fork can hold this process's write descriptor open, and the
+    // stub's run then fails `Text file busy` - every tree's ask unanswered, nothing taken (the correctness tier's check-1005, 470 T99)
+    crate::guards::write_executable(
         &gate,
         "#!/bin/sh\n[ \"$1 $2 $3 $5 $6\" = 'reviews owed --root --units --landing' ] || exit 9\n\
          [ -f \"$4/rc\" ] && exit \"$(cat \"$4/rc\")\"\n\
          [ -f \"$4/owes\" ] && sed 's/$/\\tsize-audit\\tx\\ts\\twhy/' \"$4/owes\"\nexit 0\n",
-    )
-    .unwrap();
-    std::fs::set_permissions(&gate, std::fs::Permissions::from_mode(0o755)).unwrap();
+    );
     gate
 }
 
