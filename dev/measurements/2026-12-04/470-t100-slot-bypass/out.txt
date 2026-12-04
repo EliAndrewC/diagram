@@ -1,0 +1,38 @@
+1. slot marks 10687 (2026-12-02T19:13:09.112Z .. 2026-12-04T12:38:26.198Z), 153 unclosed; samples in window 10880
+   tol  5 s: rustc>0 samples 4240, outside every slot span 12 (max rustc 2, max used 3.54 GiB)
+   tol 20 s: rustc>0 samples 4240, outside every slot span 7 (max rustc 2, max used 3.45 GiB)
+     2026-12-03T10:47:49Z rustc 2 used 3.29 top ['claude', 'l7r-gate', 'bash', 'rustc', 'cargo']
+     2026-12-03T10:47:59Z rustc 1 used 3.45 top ['claude', 'l7r-gate', 'bash', 'sh', 'sleep']
+     2026-12-03T11:05:34Z rustc 1 used 2.94 top ['claude', 'l7r-gate', 'bash', 'sh', 'make']
+     2026-12-03T11:05:45Z rustc 2 used 3.01 top ['claude', 'l7r-gate', 'bash', 'sh', 'rustc']
+     2026-12-03T11:05:55Z rustc 1 used 3.07 top ['claude', 'l7r-gate', 'bash', 'sh', 'make']
+     2026-12-03T15:08:39Z rustc 1 used 3.29 top ['claude', 'bash', 'l7r-gate', 'rustc', 'sleep']
+     2026-12-04T07:12:26Z rustc 1 used 3.17 top ['claude', 'l7r-gate', 'bash', 'sh', 'cargo']
+   rustc>0 with no pool tree held (the sampler's `held`, pool trees): 1000; of them outside every slot span at 20 s: 1
+   peak 2026-12-04T07:01:50Z 8.50 GiB rustc 29 trees []
+      wide  /tmp/sfr-lane155-fixup rust-test tool-build 0 crates l7r-gate
+      wide  /diagram/.worktrees/land done cover-build 6 crates 
+      small /diagram/.worktrees/land done lint 1 crates 
+   peak 2026-12-04T12:11:11Z 8.37 GiB rustc 11 trees ['470 T97']
+      room  /diagram/.worktrees/land done cover-build 32 crates 
+      wide  /diagram/.worktrees/b1 prewarm prewarm 1 crates 
+      wide  /diagram/.worktrees/coordinator owed-done tool-build 0 crates l7r-guard
+      small /diagram/.worktrees/land done lint 1 crates 
+   peak 2026-12-04T06:00:22Z 7.45 GiB rustc 11 trees []
+      room  /diagram/.worktrees/land done cover-build 32 crates 
+      wide  /diagram/.worktrees/check check-tier tool-build 0 crates l7r-gate
+      small /diagram/.worktrees/land done lint 1 crates 
+2. handout memory refusals (memory-refused) in window, and the minutes to the task's take:
+   2026-12-03T05:17:31Z 468 T104   yield used 3.53 line 5.79  took after 5.0 min
+   2026-12-03T12:15:11Z 468 T130   yield used 3.62 line 6.13  took after 1.0 min
+   2026-12-03T13:22:45Z 470 T73    line  used 6.41 line 5.51  took after 2.9 min
+   2026-12-04T12:09:39Z 463 T032   line  used 6.33 line 6.14  took after 2.0 min
+   count refusals (count-refused), the builders-auto move before each, and the minutes to the take:
+   2026-12-03T04:37:57Z 471 T23    held 3 count 3 (04:34:15: build-slot waits over 6 min a tree-hour for 10 min (13.8 n)  took after 13.9 min
+   2026-12-03T05:25:29Z 468 T103   held 3 count 3 (05:13:54: a memory step given back (470 T61): shared memory room ove)  took after 10.1 min
+   2026-12-03T06:49:32Z 470 T84    held 2 count 2 (06:48:05: build-slot waits over 6 min a tree-hour for 10 min (12.1 n)  took after 6.4 min
+   2026-12-03T13:30:20Z 472 T16    held 3 count 3 (13:22:35: the containers' shared memory cap: 7.21 of 10.00 GiB in us)  took after 10.6 min
+   2026-12-03T14:09:39Z 468 T136   held 2 count 2 (14:02:48: build-slot waits over 6 min a tree-hour for 10 min (14.8 n)  took after 4.3 min
+   2026-12-04T05:04:35Z 468 T133   held 3 count 3 (05:04:14: the container's process slots: 1860 of 2048 tasks in use ()  took after 8.3 min
+   2026-12-04T05:10:19Z 468 T133   held 3 count 3 (05:04:14: the container's process slots: 1860 of 2048 tasks in use ()  took after 2.6 min
+   builders-auto hours at each count: {'2': 0.52, '3': 3.44, '4': 28.66}; step-downs by reason {'build-slot waits over 6 ': 4, 'memory': 9, "the container's process ": 1, 'another container (44211': 1}

@@ -664,7 +664,8 @@ slots, and rose from about 6 GiB to the kill within 86 to 96 s. That is faster t
 - **A shorter `MEM_LINE_DOWN_S`.** The bursts are under 100 s, and a window short enough to catch them would chase every compile.
 
 **Reopens** if a kill comes with 2 or fewer trees held and the reserve at 0.97e9, or if 470 T42 lands and a burst past the slots
-still reaches 9.3 GiB.
+still reaches 9.3 GiB. 470 T100 (2026-12-04) found no burst past the slots in 32.6 h, the peak 8.50 GiB, every holder slotted
+(its entry below).
 
 ## The workspace coverage build is the one holder past the wide slot's budget; the slot count stays (470 T45, decided by the measuring session, 2026-12-02)
 
@@ -899,7 +900,36 @@ A workspace build ran beside one or two other wide holders in 136 samples, at mo
 7.82), and no kill fell. Every band's top plus its max rise plus one tree stays at or under 8.18, and 0.7 opens 97.7% of samples.
 **Kept at 0.7.** Declined: 0.75, which adds 1.1 points of open samples on a 7.0-7.5 band of 15.
 
-**Reopens** if a memguard kill falls with the line at 0.7, or a sample passes 8.6 GiB.
+**Reopens** if a memguard kill falls with the line at 0.7, or a sample passes 8.6 GiB. 470 T100 re-read it over 2026-12-03T03:43Z
+to 12-04T12:20Z: peak 8.50 GiB, no kill, so 0.7 is kept (the next entry).
+
+## No compile runs outside the build slots; the tree-level memory lines are not the throughput lever (470 T100, decided by its builder, 2026-12-04)
+
+The GM, 2026-12-04: *"I'm just wondering what our RAM usage is if not compiling"*. The session's reading of 32.6 h of samples
+found idle flat at 3.08 GiB, and every rise over 0.5 GiB came with rustc. It also found 7% of the samples "with no slot held"
+running rustc, among them the largest rise: 2.87 to 8.50 GiB, 2026-12-04 06:58-07:01Z. 470 T100 asked which compiles bypass the
+slots, and whether the handout's line should then limit compiles rather than trees. The record is
+`dev/measurements/2026-12-04/470-t100-slot-bypass/results.md` (its `bypass.py`, `out.txt`).
+
+- **No bypass.** The sampler's `held` is the pool trees held, not the build slots. Joined to the slots' start marks (470 T49),
+  4,233 of the window's 4,240 compiling samples fell inside a holder's span. The 7 others were 1 or 2 rustc at 3.45 GiB at most:
+  cargo's probes at a build's end. The 8.50 GiB burst was the `land` tree's gate (a lane fix-up's `beside` run, which `lane.jsonl`
+  logs as `beside`, not `run`) with two wide holders and the small lane. 470 T42/T44/T46 closed the bypasses there were.
+- **The lines on trees cost little.** The handout's line refused 2 handouts, which were taken 2.9 and 2.0 min later. The sampler's
+  memory step-down of `builders-auto` held 2 more, by 10.1 and 10.6 min. That is 25.6 task-minutes in 32.6 h, with the count at its
+  ceiling of 4 for 28.66 h. The slot-wait step-down held 3 tasks for 24.6 min.
+
+**DECIDED.** Nothing is put under a slot, since nothing runs outside one. `REFUSE_FRAC` stays at 0.7. Moving the line from a
+tree's handout to a slot's start is not built here, because it can win at most those 25.6 minutes. It is filed as 470 T104
+with these figures, for the session to keep or withdraw.
+
+**Declined.**
+
+- **A slot census in each sample.** The marks plus the `Phase` lines already give it (`make holder-peaks`, `bypass.py`). The
+  misreading was of the field's name, which the sampler's own note gives.
+
+**Reopens** if a compiling sample past 5 GiB falls outside every slot span, or if the tree-level memory refusals and step-downs pass
+an hour of task delay a day.
 
 ## An informational lane line wakes no wait; it saves wakes, not bytes (468 T129, measured by its fix-up r187, 2026-12-03)
 
