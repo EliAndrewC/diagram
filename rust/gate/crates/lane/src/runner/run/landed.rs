@@ -48,7 +48,8 @@ pub(super) fn ended_batch(
         return Ok(());
     }
     // 468 T129: the landed line's own form owes the session nothing (an ejection's repair says itself); a `said` names an action
-    let info = said.is_none();
+    // 468 T141: nor does a red merge's end whose repair was mooted as an open one's duplicate (`moot::duplicate`)
+    let info = crate::moot::duplicate::owes_nothing(said.as_deref());
     let words = said.unwrap_or_else(|| {
         let on: Vec<&HandIn> = changes
             .iter()

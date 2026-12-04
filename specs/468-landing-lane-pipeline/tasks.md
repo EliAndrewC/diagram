@@ -32,6 +32,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T143 [bugfix] a builder cannot close work it finds already built when that work is a feature's last open box or a lane repair: make builder-done ALREADY_BUILT= runs task-withdraw, which refuses the feature's last box (its closing check runs only on a tick, which needs the feature report) and finds no specs/main* for a repair (F=main) - 3 session hand steps on 2026-12-03 (464 T178 and 474 T51 ticked by hand with a feature report; r199 and r198 mooted by hand with make repair-moot). ALREADY_BUILT closes each itself: the last box by tick (writing the feature report), a repair by repair-moot
       research: rendering
+- [ ] T144 [bugfix] the lane batch's own main_red (rust/gate/crates/lane/src/runner/run/snapshot/red.rs) files a why-main integrate repair that no runner starts at lane-dispatch=runner (lane-147's r198, 2026-12-03 15:56:49Z: no move line), so a red merge the lane finds first is still the session's to hand-brief; start it through dispatch::builder::tier::owe as the tier's main_red does, and write its batch end line moved (468 T141 left it: T141 moots it only where an earlier red merge's repair is open)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

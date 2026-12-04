@@ -797,5 +797,7 @@ pub fn moot_change(common: &Path, change: Option<&str>, reason: Option<&str>, no
     }
 }
 
+pub mod duplicate;
+
 #[cfg(test)]
 mod tests;

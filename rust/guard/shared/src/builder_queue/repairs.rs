@@ -618,6 +618,8 @@ pub fn offer(common: &Path, held: &[Tree]) -> Offer {
     // 472 T13: each `with` entry's revert asked of `develop` in one read
     let asks: Vec<_> = open.iter().filter_map(staged::waits_ask).collect();
     let known = staged::Ancestry::of(common, &asks);
+    // GUARD_EDIT_OK: feature 468 T141 - a repair the lane's runner owns passed over, never handed to the session
+    let owned = runner_owned(common);
     for r in open {
         let holds = |t: &&Tree| t.feature == r.key && t.tasks.iter().any(|x| r.tasks.contains(x));
         let why = if let Some(t) = held.iter().find(holds) {
@@ -626,6 +628,8 @@ pub fn offer(common: &Path, held: &[Tree]) -> Offer {
                 t.holder(),
                 t.tree.display()
             ))
+        } else if owned.contains(&r.id) {
+            Some(RUNNER_OWNS.to_owned())
         } else if crate::builder_brief::KINDS.contains(&r.brief_kind()) {
             // a `with` entry waits until its failing change's revert is on `develop` (464 T03); one whose handout would apply nothing
             // is passed over naming make repair-moot (468 T53)
@@ -642,6 +646,39 @@ pub fn offer(common: &Path, held: &[Tree]) -> Offer {
         }
     }
     o
+}
+
+// GUARD_EDIT_OK: feature 468 T141 - a repair the lane's runner owns is passed over by the queue and the pool-idle guard
+/// Why [`offer`] passes over an entry the lane's runner owns ([`runner_owned`]).
+pub const RUNNER_OWNS: &str = "the lane's runner owns it (lane-dispatch=runner): its builder started or due - it wakes the session if that builder hands in nothing";
+
+/// THE REPAIRS THE LANE'S RUNNER OWNS under `common` (468 T141): at `lane-dispatch` `runner` (`tiers::runner_dispatches`), each
+/// entry whose LAST `owed` line naming it (`repair`) is moved - its builder started by the runner, or due at its gate's end (a
+/// deferred fix-up) - so a hand brief would start a second builder for it. A line naming it written unmoved after (the runner's wake:
+/// its builder ended with nothing handed in, or its brief refused) gives it back to the session. WHY: on 2026-12-03 pool-idle offered
+/// the deferred fix-ups r187 and r188 while the runner was to brief them at their gate's end, and main r198 twice (15:57Z, 15:58Z);
+/// its tree held, a started builder was already passed over as in flight, but a deferred one holds no tree yet. None at the
+/// session's dispatch, read for nothing.
+#[must_use]
+pub fn runner_owned(common: &Path) -> Vec<String> {
+    if !crate::tiers::runner_dispatches(common) {
+        return Vec::new();
+    }
+    let lane = lines(
+        &common
+            .join(crate::lane_wake::DIR)
+            .join(crate::lane_wake::FILE),
+    );
+    let mut last: std::collections::BTreeMap<&str, bool> = std::collections::BTreeMap::new();
+    for l in lane.iter().filter(|l| l["event"] == "owed") {
+        if let Some(r) = l["repair"].as_str().filter(|r| !r.is_empty()) {
+            last.insert(r, l[crate::lane_wake::agent::MOVED] == true);
+        }
+    }
+    last.into_iter()
+        .filter(|(_, moved)| *moved)
+        .map(|(r, _)| r.to_owned())
+        .collect()
 }
 
 pub mod alone;

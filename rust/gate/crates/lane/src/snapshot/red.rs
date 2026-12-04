@@ -571,6 +571,24 @@ fn main_red(t: &Tier, snap: &Snap, merge: &str, d: &str) -> Result<(), String> {
             attempt: snap.attempt.to_string_lossy().into_owned(),
         },
     )?;
+    // 468 T141: the same red as an earlier red merge's repair still open - this one mooted, no builder, a line that owes nothing
+    if let Some(first) = crate::moot::duplicate::same_red(t.common, &repair, &now)? {
+        let said = format!(
+            "lane: the correctness tier's snapshot {} ({}) turns red at {}, the merge that took main, in {} - the same red as open repair {first}: repair {repair} {}; develop stays at {}; its output {}",
+            snap.id,
+            short(snap.s),
+            short(merge),
+            snap.red.join(", "),
+            crate::moot::duplicate::SAID,
+            short(d),
+            snap.attempt.display()
+        );
+        return line(
+            t.common,
+            "owed",
+            &json!({"id": snap.id, "snapshot": snap.s, "why": RED, "repair": repair, "duplicate_of": first, "line": said, "info": true}),
+        );
+    }
     let said = format!(
         "lane: the correctness tier's snapshot {} ({}) turns red at {}, the merge that took main, in {} - filed as integrate repair {repair}; develop stays at {}; its output {}",
         snap.id,

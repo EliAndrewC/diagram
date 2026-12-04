@@ -266,6 +266,11 @@ fn a_merge_that_took_main_found_red_files_one_integrate_entry() {
     let entry = &crate::repairs::read(&w.common)[0];
     assert_eq!(entry["why"], "main");
     assert_eq!(entry["batch"], format!("main-{}", w.y).as_str());
+    // 468 T141: a second red merge while that repair is open is its duplicate - filed, mooted at once, said as owing nothing
+    let again = main_red(&l, &snap, &[&h], &w.e, &red).unwrap();
+    assert!(again.contains(crate::moot::duplicate::SAID), "{again}");
+    let pool = l7r_shared::lane_log::lines_of(&w.common.join(l7r_shared::builder_queue::LOG));
+    assert_eq!(pool.last().unwrap()["duplicate_of"], entry["repair"]);
 }
 
 #[test]

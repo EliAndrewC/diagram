@@ -852,7 +852,12 @@ fn main_red(
         units: r.units.clone(),
         attempt: r.attempt.clone(),
     };
-    let repair = crate::repairs::file(l.common, &l7r_gate_core::record::repo::utc_now(), &entry)?;
+    let now = l7r_gate_core::record::repo::utc_now();
+    let repair = crate::repairs::file(l.common, &now, &entry)?;
+    // 468 T141: the same red as an earlier red merge's repair still open - this one mooted; the batch's end line owes nothing
+    if let Some(first) = crate::moot::duplicate::same_red(l.common, &repair, &now)? {
+        return Ok(format!("lane: batch {} (develop's snapshot {}) turns red at {}, the merge that took main, in {} - the same red as open repair {first}: repair {repair} {}; the batch ends with what landed: {}", s.id, short(s.d), short(merge), r.units.join(", "), crate::moot::duplicate::SAID, r.attempt));
+    }
     Ok(format!("lane: batch {} (develop's snapshot {}) turns red at {}, the merge that took main, in {} - filed as integrate repair {repair}; the batch ends with what landed: {}", s.id, short(s.d), short(merge), r.units.join(", "), r.attempt))
 }
 
