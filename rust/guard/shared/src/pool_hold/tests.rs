@@ -164,3 +164,76 @@ fn a_pause_stands_beside_the_hold_and_holds_each_filing() {
     std::fs::create_dir_all(path(&common).join("x")).unwrap();
     assert!(pause(&common, "the GM stopped the run", "t").is_err());
 }
+
+/// 468 T146: the hold on filing stands beside the pause and the hold and is lifted alone; while it stands a task filed is held as it
+/// is filed with its reason, the pool not paused; a pause over it gives the pause's reason; a damaged one is none.
+#[test]
+fn the_hold_on_filing_holds_each_filing_while_handouts_run() {
+    let dir = TempDir::new("pool-hold-filings");
+    let common = dir.join("git");
+    std::fs::create_dir_all(&common).unwrap();
+    assert_eq!(filings(&common), None);
+    assert_eq!(filings_off(&common).unwrap(), None);
+    set(&common, &parse("468 T2").unwrap(), "the GM's go", "t0").unwrap();
+    filings_on(
+        &common,
+        "the GM decides each filing",
+        "2026-12-04T09:00:00Z",
+    )
+    .unwrap();
+    let f = filings(&common).unwrap();
+    assert_eq!(
+        (f.reason.as_str(), f.utc.as_str()),
+        ("the GM decides each filing", "2026-12-04T09:00:00Z")
+    );
+    // the pool is not paused: handouts run
+    assert_eq!(paused(&common), None);
+    let line = hold_filed(&common, "470 T86", "t1").unwrap().unwrap();
+    assert!(line.contains("470 T86 held as it is filed"), "{line}");
+    assert!(line.contains("FILINGS=off"), "{line}");
+    assert!(line.contains("TASKS=\"470 T86\""), "{line}");
+    assert_eq!(
+        holding(&read(&common), "470 T86").unwrap().reason,
+        format!("{FILED_ON} - the GM decides each filing")
+    );
+    // a pause over it: the pause's reason; its resume keeps the hold on filing
+    pause(&common, "the GM stopped the run", "t2").unwrap();
+    hold_filed(&common, "470 T87", "t2").unwrap();
+    assert_eq!(
+        holding(&read(&common), "470 T87").unwrap().reason,
+        format!("{FILED} - the GM stopped the run")
+    );
+    resume(&common).unwrap();
+    assert!(filings(&common).is_some());
+    // lifting every task keeps it; lifting it keeps the tasks
+    assert_eq!(clear(&common, &[]).len(), 3);
+    assert!(filings(&common).is_some());
+    hold_filed(&common, "470 T88", "t3").unwrap();
+    assert_eq!(
+        filings_off(&common).unwrap().unwrap().reason,
+        "the GM decides each filing"
+    );
+    assert_eq!(filings(&common), None);
+    assert_eq!(hold_filed(&common, "470 T89", "t4").unwrap(), None);
+    assert_eq!(clear(&common, &[]), ["470 T88"]);
+    assert!(!path(&common).exists());
+    // one with no reason, or a damaged file, is none
+    std::fs::write(
+        path(&common),
+        r#"{"tasks": [], "hold_filings": {"utc": "t"}}"#,
+    )
+    .unwrap();
+    assert_eq!(filings(&common), None);
+    std::fs::write(path(&common), "{not json").unwrap();
+    assert_eq!(filings(&common), None);
+    std::fs::remove_file(path(&common)).unwrap();
+    std::fs::create_dir_all(path(&common).join("x")).unwrap();
+    assert!(filings_on(&common, "the GM decides each filing", "t").is_err());
+    std::fs::remove_dir_all(path(&common)).unwrap();
+    filings_on(&common, "the GM decides each filing", "t").unwrap();
+    set(&common, &parse("468 T2").unwrap(), "the GM's go", "t").unwrap();
+    // the scratch file a write goes through blocked by a directory: the file read, its rewrite fails
+    std::fs::create_dir_all(scratch(&common).join("x")).unwrap();
+    assert!(filings_off(&common).is_err());
+    assert!(hold_filed(&common, "470 T90", "t").is_err());
+}

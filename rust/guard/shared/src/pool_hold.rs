@@ -121,13 +121,23 @@ fn is_task(w: &str) -> bool {
 }
 
 fn write(common: &Path, held: &[Held]) -> Result<(), String> {
-    write_all(common, paused(common).as_ref(), held)
+    write_all(
+        common,
+        paused(common).as_ref(),
+        filings(common).as_ref(),
+        held,
+    )
 }
 
-/// The hold's file written whole: the pause (if any) and the tasks; removed where neither stands.
-fn write_all(common: &Path, pause: Option<&Pause>, held: &[Held]) -> Result<(), String> {
+/// The hold's file written whole: the pause and the hold on filing (each if any) and the tasks; removed where none stands.
+fn write_all(
+    common: &Path,
+    pause: Option<&Pause>,
+    on_file: Option<&Pause>,
+    held: &[Held],
+) -> Result<(), String> {
     let p = path(common);
-    if held.is_empty() && pause.is_none() {
+    if held.is_empty() && pause.is_none() && on_file.is_none() {
         return match std::fs::remove_file(&p) {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
                 Err(format!("{}: {e}", p.display()))
@@ -142,6 +152,9 @@ fn write_all(common: &Path, pause: Option<&Pause>, held: &[Held]) -> Result<(), 
     let mut v = json!({ "tasks": tasks });
     if let Some(z) = pause {
         v["paused"] = json!({"reason": z.reason, "utc": z.utc});
+    }
+    if let Some(f) = on_file {
+        v[ON_FILE] = json!({"reason": f.reason, "utc": f.utc});
     }
     // through a scratch file and a rename (468 T140): a Stop hook reading it never meets a torn file
     let scratch = scratch(common);
@@ -206,9 +219,14 @@ pub const FILED: &str = "filed under the pool's pause";
 /// The pause standing under `common`, if any.
 #[must_use]
 pub fn paused(common: &Path) -> Option<Pause> {
+    setting(common, "paused")
+}
+
+/// The setting `key` of the hold's file under `common` (the pause, the hold on filing), if it stands with a reason.
+fn setting(common: &Path, key: &str) -> Option<Pause> {
     let text = std::fs::read_to_string(path(common)).ok()?;
     let v: Value = serde_json::from_str(&text).ok()?;
-    let z = &v["paused"];
+    let z = &v[key];
     Some(Pause {
         reason: z["reason"].as_str()?.to_owned(),
         utc: z["utc"].as_str().unwrap_or_default().to_owned(),
@@ -224,7 +242,7 @@ pub fn pause(common: &Path, reason: &str, utc: &str) -> Result<(), String> {
         reason: reason.to_owned(),
         utc: utc.to_owned(),
     };
-    write_all(common, Some(&z), &read(common))
+    write_all(common, Some(&z), filings(common).as_ref(), &read(common))
 }
 
 /// The pause lifted, the tasks held kept: the pause that stood, none where none did.
@@ -235,28 +253,81 @@ pub fn resume(common: &Path) -> Result<Option<Pause>, String> {
     let Some(z) = paused(common) else {
         return Ok(None);
     };
-    write_all(common, None, &read(common))?;
+    write_all(common, None, filings(common).as_ref(), &read(common))?;
     Ok(Some(z))
 }
 
-/// A task named `name` (`468 T140`), filed at `utc`, held as it is filed where the pool is paused: its line, none where no pause
-/// stands.
+// GUARD_EDIT_OK: feature 468 T146 - adding an operation, the hold on filing (make pool-hold FILINGS=on|off) beside the pause
+/// THE HOLD ON FILING (468 T146): `make pool-hold FILINGS=on REASON=` records, in the hold's own file as `"hold_filings": {"reason",
+/// "utc"}`, that each task `make task-add` files is held as it is filed ([`hold_filed`]) while handouts RUN - the pause's filing rule
+/// without the pause; `FILINGS=off` lifts it, the tasks held kept. WHY: in the run of 2026-12-03 13:12Z-15:40Z 4 of the coordinator's
+/// 11 pool-idle Stop blocks were tasks filed mid-run (470 T86-T89), each answered by `make pool-hold` alone, 1.6 forced turns an hour
+/// (`dev/measurements/2026-12-04/468-t134-pool-idle-after-t130/results.md`); the pause holds filings only while it also stops handouts.
+/// A damaged file is no hold on filing (as it holds no task: [`read`]).
+const ON_FILE: &str = "hold_filings";
+
+/// The reason a task filed under the hold on filing is held for, its setting's reason after it.
+pub const FILED_ON: &str = "filed under make pool-hold FILINGS=on";
+
+/// The hold on filing standing under `common`, if any.
+#[must_use]
+pub fn filings(common: &Path) -> Option<Pause> {
+    setting(common, ON_FILE)
+}
+
+/// The hold on filing set for `reason` at `utc`, the pause and the tasks held kept; set again, it takes the new reason.
+///
+/// # Errors
+/// The hold file's path and the write's error, where it cannot be written.
+pub fn filings_on(common: &Path, reason: &str, utc: &str) -> Result<(), String> {
+    let f = Pause {
+        reason: reason.to_owned(),
+        utc: utc.to_owned(),
+    };
+    write_all(common, paused(common).as_ref(), Some(&f), &read(common))
+}
+
+/// The hold on filing lifted, the pause and the tasks held kept: the one that stood, none where none did.
+///
+/// # Errors
+/// The hold file's path and the write's error, where it cannot be written.
+pub fn filings_off(common: &Path) -> Result<Option<Pause>, String> {
+    let Some(f) = filings(common) else {
+        return Ok(None);
+    };
+    write_all(common, paused(common).as_ref(), None, &read(common))?;
+    Ok(Some(f))
+}
+
+// GUARD_EDIT_OK: feature 468 T146 - a filing held under the hold on filing as under the pause
+/// A task named `name` (`468 T140`), filed at `utc`, held as it is filed where the pool is paused, or the hold on filing stands
+/// (468 T146; the pause's reason first): its line, none where neither stands.
 ///
 /// # Errors
 /// The hold file's path and the write's error, where it cannot be written.
 pub fn hold_filed(common: &Path, name: &str, utc: &str) -> Result<Option<String>, String> {
-    let Some(z) = paused(common) else {
+    let (why, stands) = if let Some(z) = paused(common) {
+        (
+            format!("{FILED} - {}", z.reason),
+            format!(
+                "the pool is paused ({}); make pool-resume keeps it held",
+                z.reason
+            ),
+        )
+    } else if let Some(f) = filings(common) {
+        (
+            format!("{FILED_ON} - {}", f.reason),
+            format!(
+                "make pool-hold FILINGS=on stands ({}); FILINGS=off holds no later filing",
+                f.reason
+            ),
+        )
+    } else {
         return Ok(None);
     };
-    set(
-        common,
-        &[name.to_owned()],
-        &format!("{FILED} - {}", z.reason),
-        utc,
-    )?;
+    set(common, &[name.to_owned()], &why, utc)?;
     Ok(Some(format!(
-        "pool-hold: {name} held as it is filed - the pool is paused ({}); make pool-resume keeps it held, make pool-hold CLEAR=1 TASKS=\"{name}\" lifts it\n",
-        z.reason
+        "pool-hold: {name} held as it is filed - {stands}, make pool-hold CLEAR=1 TASKS=\"{name}\" lifts it\n"
     )))
 }
 

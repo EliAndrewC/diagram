@@ -911,8 +911,32 @@ fn a_filing_under_the_pools_pause_is_held_as_it_is_filed() {
     std::fs::remove_dir_all(&scratch).unwrap();
     assert_eq!(unheld.code, 0, "{}", unheld.stderr);
     assert!(
-        unheld.stderr.contains("not held under the pool's pause"),
+        unheld.stderr.contains("not held as it is filed"),
         "{}",
         unheld.stderr
     );
+}
+
+/// 468 T146: a task filed while `make pool-hold FILINGS=on` stands, the pool NOT paused, is held as it is filed too.
+#[test]
+fn a_filing_under_the_hold_on_filing_is_held_as_it_is_filed() {
+    use l7r_shared::pool_hold;
+    let (_dir, root) = quick_repo("task-add-on-file");
+    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
+    landed(&root);
+    let common = root.join(".git");
+    pool_hold::filings_on(&common, "the GM decides each filing", "t").unwrap();
+    let held = cli(&words(&["9001"]), &root, "a task filed mid-run");
+    assert_eq!(held.code, 0, "{}", held.stderr);
+    assert!(
+        held.stdout
+            .contains(" held as it is filed - make pool-hold FILINGS=on stands"),
+        "{}",
+        held.stdout
+    );
+    assert_eq!(pool_hold::paused(&common), None);
+    let h = pool_hold::read(&common);
+    assert_eq!(h.len(), 1);
+    let why = &h[0].reason;
+    assert!(why.starts_with(pool_hold::FILED_ON), "{why}");
 }

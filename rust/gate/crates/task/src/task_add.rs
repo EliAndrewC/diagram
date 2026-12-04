@@ -552,8 +552,8 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
     }
 }
 
-/// A filing kept (`said` green) while the pool is paused (468 T140, `make pool-pause`): the task held as it is filed, its line after
-/// `said`'s; a hold that cannot be written said too, the filing kept.
+/// A filing kept (`said` green) while the pool is paused (468 T140, `make pool-pause`) or `make pool-hold FILINGS=on` stands (468
+/// T146): the task held as it is filed, its line after `said`'s; a hold that cannot be written said too, the filing kept.
 fn paused(root: &Path, d: &Path, tid: &str, mut said: Reply) -> Reply {
     let Some(common) = common_dir(root).filter(|_| said.code == 0) else {
         return said;
@@ -565,7 +565,7 @@ fn paused(root: &Path, d: &Path, tid: &str, mut said: Reply) -> Reply {
         Ok(Some(line)) => said.stdout.push_str(&line),
         Ok(None) => {}
         Err(e) => {
-            let _ = writeln!(said.stderr, "task-add: {tid} filed, but not held under the pool's pause - {e}; make pool-hold TASKS=\"{number} {tid}\" REASON=\"<why>\" holds it");
+            let _ = writeln!(said.stderr, "task-add: {tid} filed, but not held as it is filed - {e}; make pool-hold TASKS=\"{number} {tid}\" REASON=\"<why>\" holds it");
         }
     }
     said

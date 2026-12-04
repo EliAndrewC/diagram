@@ -13,11 +13,20 @@ use l7r_shared::pool_hold;
 use crate::builder_tree::{feature_key, pool, refused};
 use crate::reply;
 
-/// `l7r-gate pool-hold` from `cwd`, its words read from `POOL_HOLD_TASKS`, `POOL_HOLD_REASON` and `POOL_HOLD_CLEAR` (the Makefile's
-/// `TASKS=`, `REASON=` and `CLEAR=`).
+/// `l7r-gate pool-hold` from `cwd`, its words read from `POOL_HOLD_TASKS`, `POOL_HOLD_REASON`, `POOL_HOLD_CLEAR` and
+/// `POOL_HOLD_FILINGS` (the Makefile's `TASKS=`, `REASON=`, `CLEAR=` and `FILINGS=`, the last [`filings`]).
 #[must_use]
 pub fn cli(cwd: &Path) -> Reply {
     let var = |k: &str| std::env::var(format!("POOL_HOLD_{k}")).unwrap_or_default();
+    let word = var("FILINGS");
+    if !word.trim().is_empty() {
+        return filings(
+            cwd,
+            &word,
+            &var("REASON"),
+            &l7r_gate_core::record::repo::utc_now(),
+        );
+    }
     run(
         cwd,
         &var("TASKS"),
@@ -64,6 +73,13 @@ pub fn run(cwd: &Path, tasks: &str, reason: &str, clear: bool, utc: &str) -> Rep
                 z.utc, z.reason
             );
         }
+        if let Some(f) = pool_hold::filings(&p.common) {
+            let _ = writeln!(
+                out,
+                "pool-hold: FILINGS=on since {} - {} (make pool-hold FILINGS=off ends it)",
+                f.utc, f.reason
+            );
+        }
         for h in &held {
             let _ = writeln!(
                 out,
@@ -90,6 +106,51 @@ pub fn run(cwd: &Path, tasks: &str, reason: &str, clear: bool, utc: &str) -> Rep
         String::new(),
         0,
     )
+}
+
+/// THE HOLD ON FILING (468 T146, `l7r_shared::pool_hold::filings_on`): `make pool-hold FILINGS=on REASON="<why>"` holds each task
+/// `make task-add` files as it is filed while handouts run, until `FILINGS=off`; refused without a reason of two words or more, or a
+/// word neither `on` nor `off`.
+#[must_use]
+pub fn filings(cwd: &Path, word: &str, reason: &str, utc: &str) -> Reply {
+    let p = match pool(cwd) {
+        Ok(p) => p,
+        Err(no) => return refused(format!("pool-hold: {no}\n")),
+    };
+    match word.trim() {
+        "on" => {
+            if !l7r_shared::escape::enough(reason.trim()) {
+                return refused("pool-hold: a hold on filing states why - make pool-hold FILINGS=on REASON=\"<why each filing waits, two words or more>\"\n".to_owned());
+            }
+            if let Err(e) = pool_hold::filings_on(&p.common, reason.trim(), utc) {
+                return reply(String::new(), format!("pool-hold: not written - {e}\n"), 1);
+            }
+            reply(
+                "pool-hold: FILINGS=on - each task make task-add files is held as it is filed, handouts running, until make pool-hold FILINGS=off\n".to_owned(),
+                String::new(),
+                0,
+            )
+        }
+        "off" => match pool_hold::filings_off(&p.common) {
+            Err(e) => reply(String::new(), format!("pool-hold: not written - {e}\n"), 1),
+            Ok(None) => reply(
+                "pool-hold: no hold on filing stands - nothing to lift\n".to_owned(),
+                String::new(),
+                0,
+            ),
+            Ok(Some(f)) => reply(
+                format!(
+                    "pool-hold: the hold on filing since {} lifted ({}); the tasks it held stay held - make pool-hold lists them\n",
+                    f.utc, f.reason
+                ),
+                String::new(),
+                0,
+            ),
+        },
+        other => refused(format!(
+            "pool-hold: FILINGS={other} - give FILINGS=on or FILINGS=off\n"
+        )),
+    }
 }
 
 /// `l7r-gate pool-pause` from `cwd` (468 T140): `make pool-pause REASON="<why>"`, its reason read from `POOL_PAUSE_REASON`.

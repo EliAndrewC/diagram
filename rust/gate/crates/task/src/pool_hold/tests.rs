@@ -154,3 +154,62 @@ fn the_pool_is_paused_listed_and_resumed() {
     assert_eq!(super::pause(&none, "the GM stopped the run", "t").code, 2);
     assert_eq!(super::resume(&none).code, 2);
 }
+
+/// 468 T146: `make pool-hold FILINGS=on REASON=` set and listed, refused without a reason, a word neither on nor off, or outside a
+/// repository; `FILINGS=off` lifts it once, the tasks held kept; unwritable, said.
+#[test]
+fn the_hold_on_filing_is_set_listed_and_lifted() {
+    let (_dir, root) = world("pool-hold-filings-verb");
+    let common = root.join(".git");
+    let f = |word: &str, reason: &str| super::filings(&root, word, reason, "2026-12-04T09:00:00Z");
+    let no = f("on", "go");
+    assert!(
+        no.code == 2 && no.stderr.contains("FILINGS=on REASON=\"<why"),
+        "{}",
+        no.stderr
+    );
+    let odd = f("yes", "the GM decides each filing");
+    assert!(
+        odd.code == 2 && odd.stderr.contains("FILINGS=on or FILINGS=off"),
+        "{}",
+        odd.stderr
+    );
+    assert!(f("off", "").stdout.contains("no hold on filing stands"));
+    let on = f("on", "the GM decides each filing");
+    assert_eq!(on.code, 0, "{}", on.stderr);
+    assert!(on.stdout.contains("held as it is filed"), "{}", on.stdout);
+    assert_eq!(
+        run(&root, "", "", false, "t").stdout,
+        "pool-hold: FILINGS=on since 2026-12-04T09:00:00Z - the GM decides each filing (make pool-hold FILINGS=off ends it)\npool-hold: nothing held\n"
+    );
+    assert!(pool_hold::hold_filed(&common, "9001 T05", "t")
+        .unwrap()
+        .is_some());
+    let off = f("off", "");
+    assert_eq!(off.code, 0, "{}", off.stderr);
+    assert!(
+        off.stdout.contains("lifted (the GM decides each filing)"),
+        "{}",
+        off.stdout
+    );
+    assert_eq!(pool_hold::read(&common).len(), 1);
+    // the binary's verb: FILINGS= read from the environment it is not given in a test, so a bare list
+    assert_eq!(crate::cli("pool-hold", &[], &root).code, 0);
+    // unwritable: said
+    std::fs::remove_file(pool_hold::path(&common)).unwrap();
+    std::fs::create_dir_all(pool_hold::path(&common).join("x")).unwrap();
+    assert_eq!(f("on", "the GM decides each filing").code, 1);
+    std::fs::remove_dir_all(pool_hold::path(&common)).unwrap();
+    assert_eq!(f("on", "the GM decides each filing").code, 0);
+    pool_hold::set(&common, &["9001 T06".to_owned()], "the GM's go", "t").unwrap();
+    let scratch = common.join(format!("{}.{}.tmp", pool_hold::FILE, std::process::id()));
+    std::fs::create_dir_all(scratch.join("x")).unwrap();
+    assert_eq!(f("off", "").code, 1);
+    std::fs::remove_dir_all(&scratch).unwrap();
+    // no repository: refused
+    let none = l7r_shared::tempdir::TempDir::new("pool-hold-filings-none");
+    assert_eq!(
+        super::filings(&none, "on", "the GM decides each filing", "t").code,
+        2
+    );
+}
