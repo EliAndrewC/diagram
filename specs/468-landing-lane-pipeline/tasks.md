@@ -34,6 +34,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T144 [bugfix] the lane batch's own main_red (rust/gate/crates/lane/src/runner/run/snapshot/red.rs) files a why-main integrate repair that no runner starts at lane-dispatch=runner (lane-147's r198, 2026-12-03 15:56:49Z: no move line), so a red merge the lane finds first is still the session's to hand-brief; start it through dispatch::builder::tier::owe as the tier's main_red does, and write its batch end line moved (468 T141 left it: T141 moots it only where an earlier red merge's repair is open)
       research: rendering
+- [ ] T145 [bugfix] the lane's stall line (464 T160) counts from main's last move, not from when the waiting work arrived: at 2026-12-04 04:3xZ it woke the coordinator with 'origin/main (2d250df243) has not moved for 742 minutes while the lane has work - it waits on: 1 hand-in(s) waiting (468 T143)' though T143 had been handed in minutes before and the lane was forming its batch (main idle overnight because nothing was handed in). Count the stall from the oldest waiting hand-in's arrival, and wake no one while a batch is forming
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
