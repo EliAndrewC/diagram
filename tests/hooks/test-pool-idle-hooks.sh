@@ -201,6 +201,17 @@ grep -rqs '"rule": *"HANDOVER_OK"' "$W/log" && pass=$((pass+1)) || { fail=$((fai
 [ -s "$C/.git/l7r-handover/session.json" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the Stop did not note the session"; }
 printf '%s\n' '{"session": "s1", "tokens": 250000}' > "$C/.git/l7r-handover/log.jsonl"
 handover_case 'handed over: it passes' allow '' 'Done.'
+# 470 T87: after /clear the fresh coordinator's SessionStart is handed the latest handover file, once
+start() { OUT=$(printf '{"hook_event_name": "SessionStart", "session_id": "s2", "source": "%s"}' "$1" | "$HOOK" SessionStart 2>&1); RC=$?; }
+printf '# handover\n' > "$W/h1.md"
+printf '%s\n' "{\"session\": \"s1\", \"tokens\": 250000, \"file\": \"$W/h1.md\"}" >> "$C/.git/l7r-handover/log.jsonl"
+start compact
+[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a compaction's start is handed nothing, got rc=$RC: $OUT"; }
+start clear
+[ "$RC" -eq 0 ] && grep -qF -- "\"additionalContext\":\"pool-idle: the coordinator handed over before this /clear. Read $W/h1.md whole" <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the start after /clear is not handed the handover, got rc=$RC: $OUT"; }
+start clear
+[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a second /clear is handed the same handover again, got rc=$RC: $OUT"; }
+grep -rqs '"rule": *"handover-resumed"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the handover handed is not in the guard log"; }
 unset POOL_IDLE_PROC
 printf '{}' | "$HOOK" stop >/dev/null 2>&1
 [ $? -eq 0 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }

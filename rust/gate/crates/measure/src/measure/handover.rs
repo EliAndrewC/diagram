@@ -162,7 +162,7 @@ read this file whole, then coordinate from it - each section below is its make t
     }
     reply(
         format!(
-            "handover written: {}\nNow end the turn asking the GM to /clear and paste:\n  Read {} whole - the coordinator handover - and resume coordinating from it.\n",
+            "handover written: {}\nNow end the turn asking the GM to /clear: the fresh session's start is handed this file (470 T87). Where it is not, paste:\n  Read {} whole - the coordinator handover - and resume coordinating from it.\n",
             file.display(),
             file.display()
         ),

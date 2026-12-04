@@ -80,7 +80,8 @@ use crate::shared::state::field;
 /// The guard.
 pub const GUARD: Guard = Guard {
     name: "pool-idle-hooks",
-    events: &["Stop"],
+    // GUARD_EDIT_OK: feature 470 T87 - SessionStart: a fresh coordinator after /clear is handed its handover file
+    events: &["Stop", "SessionStart"],
     matcher: "*",
     decide,
 };
@@ -404,6 +405,26 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let root = crate::shared::env::opt("POOL_IDLE_ROOT").map(std::path::PathBuf::from);
     // (said eagerly: the suites always name their clone, so a closure here is a line no test reaches)
     let clone = root.as_deref().or(session.clone_dir());
+    // GUARD_EDIT_OK: feature 470 T87 - a fresh coordinator's SessionStart after /clear is handed the latest handover file, recorded
+    if event.name == "SessionStart" {
+        let here = root.clone().or(own_tree(field(&event.input, "cwd")));
+        let said = resume(
+            &event.input,
+            clone.map(common_of).as_deref(),
+            here.as_deref(),
+        );
+        if let Some(line) = &said {
+            fire(
+                "pool-idle",
+                "passed",
+                line.trim_end(),
+                "handover-resumed",
+                &event.input,
+                session,
+            );
+        }
+        return said.map(Answer::Notice).into_iter().collect();
+    }
     let paused = paused(event, session, clone);
     // the rules the pause silences read no clone (each is quiet without one)
     let ruled = clone.filter(|_| paused.is_none());
@@ -609,7 +630,7 @@ mod standing;
 
 // GUARD_EDIT_OK: feature 470 T59 - the handover rule, its own module
 mod handover;
-use handover::{handover_refusal, judge_handover, Handover};
+use handover::{handover_refusal, judge_handover, resume, Handover};
 
 #[cfg(test)]
 mod tests;

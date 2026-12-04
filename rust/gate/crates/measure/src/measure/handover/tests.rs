@@ -89,7 +89,7 @@ fn the_handover_holds_every_section_the_briefs_and_the_gm_s_words_and_is_logged(
     let file = handover::dir(&common).join("20251202T200000Z.md");
     assert_eq!(
         r.stdout,
-        format!("handover written: {0}\nNow end the turn asking the GM to /clear and paste:\n  Read {0} whole - the coordinator handover - and resume coordinating from it.\n", file.display())
+        format!("handover written: {0}\nNow end the turn asking the GM to /clear: the fresh session's start is handed this file (470 T87). Where it is not, paste:\n  Read {0} whole - the coordinator handover - and resume coordinating from it.\n", file.display())
     );
     let doc = std::fs::read_to_string(&file).unwrap();
     assert!(doc.starts_with("# Coordinator handover, 2025-12-02T20:00:00Z\n\nThe coordinating session s1 handed over at 230k tokens of context (handover-at 200k)."), "{doc}");

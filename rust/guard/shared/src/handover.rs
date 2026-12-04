@@ -7,7 +7,8 @@
 //! - `session.json`: the coordinating session's id, transcript and context at its last Stop, written by the Stop rule - only a
 //!   hook's payload names the session's transcript, and the command that writes the handover is a `make` run, which has none;
 //! - `log.jsonl`: a line a handover written (its time, session, context, the threshold and the file), which the Stop rule reads to
-//!   pass once the session has handed over, and which the measurement of cost per closed task before and after cuts its windows at.
+//!   pass once the session has handed over, and which the measurement of cost per closed task before and after cuts its windows at;
+//! - `taken`: the handover file last handed to a fresh coordinator by its `SessionStart` after `/clear` (470 T87, [`take`]).
 // GUARD_EDIT_OK: feature 470 T59 - a new operation, the coordinator handover record shared by its Stop rule and its make target
 
 use std::path::{Path, PathBuf};
@@ -18,6 +19,8 @@ use serde_json::{json, Value};
 pub const DIR: &str = "l7r-handover";
 const SESSION: &str = "session.json";
 const LOG: &str = "log.jsonl";
+/// The handover file last handed to a fresh session (470 T87).
+const TAKEN: &str = "taken";
 
 /// The coordinating session as its last Stop saw it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -103,6 +106,21 @@ pub fn handed_over(common: &Path, session: &str, at: u64) -> bool {
     })
 }
 
+/// The latest handover's file, where it exists and no fresh session was handed it yet - then marked taken (`taken`, its path), so a
+/// later `/clear` is handed nothing until a new handover is written (470 T87). A mark that cannot be written hands it again: a
+/// pointer said twice costs less than a restart left without one.
+#[must_use]
+pub fn take(common: &Path) -> Option<PathBuf> {
+    let file = PathBuf::from(log(common).last()?["file"].as_str()?);
+    let mark = dir(common).join(TAKEN);
+    let taken = std::fs::read_to_string(&mark).unwrap_or_default();
+    if !file.is_file() || taken.trim() == file.display().to_string() {
+        return None;
+    }
+    let _ = std::fs::write(mark, file.display().to_string());
+    Some(file)
+}
+
 /// `secs` since the epoch as ISO UTC, `2026-12-02T20:00:00Z`.
 #[must_use]
 pub fn utc(secs: u64) -> String {
@@ -114,7 +132,7 @@ pub fn utc(secs: u64) -> String {
 mod tests {
     use serde_json::json;
 
-    use super::{dir, handed_over, last_of, log, logged, note, seen, utc, Seen};
+    use super::{dir, handed_over, last_of, log, logged, note, seen, take, utc, Seen};
 
     #[test]
     fn a_time_is_written_iso_utc() {
@@ -167,6 +185,26 @@ mod tests {
         assert!(handed_over(&common, "s1", 200_000));
         assert_eq!(log(&common).len(), 3);
         assert_eq!(last_of(&common, "s1").unwrap()["file"], "f");
+    }
+
+    #[test]
+    fn the_latest_handover_is_taken_once_and_a_missing_file_never() {
+        let t = TempDir::new("handover-take");
+        let common = t.path().join(".git");
+        assert_eq!(take(&common), None);
+        logged(&common, &json!({"session": "s1"})).unwrap();
+        assert_eq!(take(&common), None, "a line naming no file");
+        let file = t.path().join("h.md");
+        std::fs::write(&file, "x").unwrap();
+        logged(&common, &json!({"session": "s1", "file": file})).unwrap();
+        assert_eq!(take(&common), Some(file.clone()));
+        assert_eq!(take(&common), None, "taken");
+        logged(
+            &common,
+            &json!({"session": "s2", "file": t.path().join("gone.md")}),
+        )
+        .unwrap();
+        assert_eq!(take(&common), None, "its file gone");
     }
 
     #[test]
