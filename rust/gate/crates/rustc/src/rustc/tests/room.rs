@@ -52,8 +52,24 @@ fn a_third_wide_slot_is_taken_only_while_the_shared_cap_has_a_wide_build_s_room(
         spare(&slots),
         "the room slot is spare while the reading has room"
     );
-    let three = take(&slots, "three\n", &mut quiet);
-    assert!(three.waited.is_none(), "taken at once");
+    // `spare`'s look locked the room slot for an instant, and a sibling test's spawn can hold that lock a moment past the look (fork
+    // before exec; 470 T92, 1 of 12 runs red at "taken at once") - so the third waits that moment out under a ceiling past nothing,
+    // never asked to be taken at once; `racer` stands in for the inherited copy, holding the room slot 50 ms into the take
+    let patient = Slots {
+        ceiling: std::time::Duration::from_secs(10),
+        ..roomy(&dir, 2, samples(&data, 6 * GIB))
+    };
+    // the racer waits that moment out too: taken at once, it met `spare`'s own lingering lock (2 of 12 runs)
+    let racer = take(&patient, "racer\n", &mut quiet).hold;
+    assert!(racer.as_ref().is_some_and(super::super::slot::Hold::room));
+    let three = std::thread::scope(|s| {
+        s.spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(50));
+            drop(racer);
+        });
+        take(&patient, "three\n", &mut quiet)
+    });
+    assert!(three.hold.is_some(), "taken once the moment passes");
     assert!(three
         .hold
         .as_ref()
