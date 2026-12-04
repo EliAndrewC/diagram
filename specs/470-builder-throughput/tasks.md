@@ -44,3 +44,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T105 the prompt cache order (the GM's rule, docs/process-decisions.md 2026-12-04): every launch writes ~20k tokens of prefix fresh - builders read 11.7-13.0k of system prompt and tools, then write the rest (environment and working directory, both CLAUDE.md files, gitStatus, the brief); defined agents often read 0 and write 7-14k (scratchpad cache-headless-vs-subagent.md, cache.py). Put what is stable first: find the Claude Code settings or launch shape that keep the working directory and git status out of the early prompt or after CLAUDE.md (disabling the git status block; launching from one fixed directory and naming the tree in the brief's last line), apply it to the lane's headless launches (rust/gate/crates/lane/src/dispatch.rs, dispatch/builder.rs) and to the in-session dispatch, keep each brief's fixed text ahead of its task-specific lines, and measure first-request cache_read before and after per launch kind
       research: rendering
+- [ ] GM review (make gm-reviewed F=470) [lands-open]
+      research: rendering
+      verify: the GM reviewed every row (make gm-review lists them)

@@ -1223,3 +1223,17 @@ The run's stop rule held 18 follow-ups. The GM, asked which to release: "yes ple
 ## The prompt cache, measured (2026-12-04, a reader agent; scratchpad cache-headless-vs-subagent.md)
 
 Headless builders DO read the fixed prefix from cache: 29 builder launches over two days each read 11.7-13.0k tokens (the system prompt and tools) on their first request and wrote ~20k. In-session general-purpose subagents read a median 18.7k and wrote ~23k; defined-agent subagents (spec-fidelity, escalation-check, ...) usually read 0 and wrote 7-14k. The ~20k each launch writes is per-launch content placed before stable content: the working directory and environment, then both CLAUDE.md files, the git status and the brief. Under the prompt-cache rule above, the fix is order - the stable text ahead of the tree and git status - filed as a 470 task (the cache order).
+
+## The tooling run before the process reviewer and the Rust port, under stop rules (the GM, 2026-12-04, 470#0)
+
+**DECIDED** (the GM, 2026-12-04, ~13:10Z: "Okay, please raise the soft cap to 70% and proceed with starting the run under those rules now. You are pre-approved to permanently delete the parked old clone and trees when the time comes."). The run builds every tooling task we said we want before the process reviewer and the port resume: feature 463's chain (steps 9-13), 470's and 468's open tasks, and what they file. Engine and map work stay out. Soft cap 70% (hard stop 75%), Julie's account.
+
+**The evidence it converges** (scratchpad filed-closed-by-round.md, defect-severity.md, 2026-12-04, reader agents): 103 filed against 119 closed since 12-03 02:00Z (0.87); REAL defects (a wrong outcome, not lint, wording or a nit) per closed: overnight and round one 0.43, round two 0.21, the rest run 0.65 (coordinator-found lane and hook bugs), round three 0.20. 54 of the 103 were real, 14 trivial ones became their own task, 35 were not defects (planned steps, measurements, speed-ups).
+
+**Stop rules** (the run stops and reports through escalation-check if either trips):
+1. REAL-defect filings per closed task over the last 20 closes reach 0.6 or more.
+2. The open tooling list fails to shrink across a 6-hour window.
+
+**463 step 13** (the park deleted, the point of no return): pre-approved by the GM in the words above; it still waits for its own precondition (a day of landing on the new layout since step 12, `make layout-check` clean).
+
+Declined: holding the run for the GM's 1-per-2 bar on every filing (all counts miss it, 0.87 and 0.60; the real-defect count is the one that measures circling, his words: "only if 'defect' means a real defect and not a lint error we're trivially fixing").
