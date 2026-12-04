@@ -943,3 +943,15 @@ The rule he set: every launch - a subagent, a headless `claude -p`, a workflow a
 The reviewer's measure, on its occasion: per kind of launch, the first request's cache_read share of its prefix (cache_read / (cache_read + cache_creation + input)), its median and its worst; the byte offset where two launches of one kind first differ, and what sits there.
 
 The reviewer's questions: does every kind of launch read its fixed prefix from cache - headless builders as well as subagents? What per-launch content sits before fixed content anywhere (an environment section, a date, a path, a task id in an agent file or a brief's opening)? When a new launch path or agent is built, is its prefix order checked before it ships?
+
+## His fifty-third message (2026-12-04, afternoon): A TRIAL JUDGED ON THE METRIC WE CARE ABOUT
+
+<!-- SOURCE: GM NOTES -->
+> Yes please start the trial. Th9ugh we've done this before and I suspect we end up measuring the wrong thing, so I'm worried that we'll end  up seeinga higher task completion throughput but going back down to 4 builders anyway because some other metric gets worse evenif it's not the one we actually care about. That's another good note to pass along to the process reviewew notes.
+<!-- END SOURCE -->
+
+The case: the builder count has been tried above 4 before and brought back on a secondary metric (a memory peak, room under a line) while task throughput was not the deciding number. On 2026-12-04 470 T100 measured the count at its ceiling of 4 for 28.66 of 32.6 h (86%), the handout memory line refusing 2 handouts.
+
+The rule he set: a trial names its ONE deciding metric before it starts - for the builder count, tasks reaching develop per hour - and every other number (memory peaks, slot waits, step-downs) is a guard with a stated hard limit (a memguard kill, a stall), not a vote. A trial is not reverted on a guard metric that stays inside its limit while the deciding metric improved.
+
+The reviewer's questions: did each trial name its deciding metric before it started? Was any setting reverted on a number other than that one, with no hard limit crossed? Does the decision record give the deciding metric's before and after?
