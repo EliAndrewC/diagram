@@ -479,3 +479,55 @@ fn a_workspace_coverage_build_holds_one_wide_slot_at_its_own_jobs() {
         assert!(!build(&narrow).contains(" -j "), "{}", build(&narrow));
     }
 }
+
+/// THE JOINED FAMILIES' ONE COVERAGE BUILD (feature 472 T37, measured by 472 T25): the families `L7R_COVER_JOINED` names (by default
+/// browser, embed, gate and mode_a) share one cover directory and one cargo call, and a family it does not name - the guard, whose
+/// dev-dependency turns on `l7r_shared`'s `test-env` - keeps its own; the knob empty gives every family its own again.
+#[test]
+fn the_joined_families_build_in_one_call_and_the_guard_apart() {
+    use super::super::cover::{cover_dir, JOINED};
+    let root = scratch("rustc-cover-joined");
+    for name in ["browser", "embed", "guard"] {
+        std::fs::create_dir_all(root.join(format!("rust/{name}/src"))).unwrap();
+        let manifest = format!("[package]\nname = \"l7r_{name}\"\n");
+        std::fs::write(root.join(format!("rust/{name}/Cargo.toml")), manifest).unwrap();
+        std::fs::write(root.join(format!("rust/{name}/src/lib.rs")), "//! x\n").unwrap();
+    }
+    std::fs::write(root.join("rust/Cargo.toml"), "[workspace]\n").unwrap();
+    let m = |d: &str| root.join(format!("rust/{d}/Cargo.toml"));
+    let (browser, embed, guard) = (m("browser"), m("embed"), m("guard"));
+    let builds = |world: &super::World| -> Vec<String> {
+        calls(world)
+            .into_iter()
+            .filter(|c| c.starts_with("test --no-run --lib"))
+            .collect()
+    };
+    let world = world_with(&root, "exit 0");
+    let joined = world.target.join("cover-joined");
+    assert_eq!(cover_dir(&world, &browser), joined);
+    assert_eq!(cover_dir(&world, &embed), joined);
+    assert_eq!(cover_dir(&world, &guard), world.target.join("cover-guard"));
+    let _ = uncovered_each(&world, &[&browser, &embed, &guard]);
+    let got = builds(&world);
+    assert_eq!(got.len(), 2, "{got:?}");
+    assert!(
+        got.iter()
+            .any(|c| c.ends_with("-p l7r_browser -p l7r_embed")),
+        "{got:?}"
+    );
+    assert!(
+        got.iter()
+            .any(|c| c.ends_with("guard/Cargo.toml -p l7r_guard")),
+        "{got:?}"
+    );
+    let apart = world_with(&root, "exit 0").map(|w| super::World {
+        root: l7r_shared::env::Rooted::with(&root, &[(JOINED, "")]),
+        ..w
+    });
+    assert_eq!(
+        cover_dir(&apart, &browser),
+        apart.target.join("cover-browser")
+    );
+    let _ = uncovered_each(&apart, &[&browser, &embed, &guard]);
+    assert_eq!(builds(&apart).len(), 3, "{:?}", builds(&apart));
+}
