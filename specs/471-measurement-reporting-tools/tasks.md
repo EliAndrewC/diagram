@@ -16,5 +16,3 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
-- [ ] T26 make events-refile still leaves 86 lines after 471 T25 (2026-12-03, DRY=1 on /diagram/.git/l7r-events): 475's log 30 (message-check T129/T23/T33 briefs whose prompts name a scratch file, no feature; T79 8 of 463 plan-amendment drafts), 464 T63 14, 474 T026 14 (a three-digit id no feature has), 461 T591/T601/T611 - each needs its source read before a rule (rust/gate/crates/measure/src/measure/event_log/refile.rs, refile/by_bare.rs)
-      research: rendering
