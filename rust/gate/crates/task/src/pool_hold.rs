@@ -17,7 +17,13 @@ use crate::reply;
 /// `POOL_HOLD_FILINGS` (the Makefile's `TASKS=`, `REASON=`, `CLEAR=` and `FILINGS=`, the last [`filings`]).
 #[must_use]
 pub fn cli(cwd: &Path) -> Reply {
-    let var = |k: &str| std::env::var(format!("POOL_HOLD_{k}")).unwrap_or_default();
+    cli_with(cwd, &|k: &str| {
+        std::env::var(format!("POOL_HOLD_{k}")).unwrap_or_default()
+    })
+}
+
+/// [`cli`] reading its words from `var` (`TASKS`, `REASON`, `CLEAR`, `FILINGS`: a test's own, never the process's).
+fn cli_with(cwd: &Path, var: &dyn Fn(&str) -> String) -> Reply {
     let word = var("FILINGS");
     if !word.trim().is_empty() {
         return filings(

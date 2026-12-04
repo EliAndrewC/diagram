@@ -43,9 +43,8 @@ fn line(id: &str, by: &str, task: &str, extra: &str) -> String {
     )
 }
 
-#[test]
-fn the_lines_t25_left_are_placed_by_their_source() {
-    let d = crate::checks::scratch("measure-refile-prompt");
+/// The features' task lists, the two scratch notes and the eight subagents' briefs and prompts the test's lines name.
+fn world(d: &Path) {
     put(
         &d.join("specs/463-c/tasks.md"),
         "- [ ] T79 x\n- [ ] T129 y\n",
@@ -108,6 +107,12 @@ fn the_lines_t25_left_are_placed_by_their_source() {
             ),
         );
     }
+}
+
+#[test]
+fn the_lines_t25_left_are_placed_by_their_source() {
+    let d = crate::checks::scratch("measure-refile-prompt");
+    world(&d);
     let ev = d.join("events");
     put(
         &ev.join("475-g.jsonl"),

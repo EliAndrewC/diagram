@@ -163,16 +163,26 @@ pub(super) type FirstPass<'a> = &'a dyn Fn(&Asked) -> Vec<String>;
 /// environment, the base from the clone's switch record ([`base`], 461 T130); the first pass T06's hand-in mode (461 T08).
 /// `hold` the lane's seam, through which an already-built repair is answered moot (468 T143).
 pub(super) fn cli(args: &[String], cwd: &Path, hold: &dyn super::HandHold) -> Reply {
+    cli_held(
+        args,
+        cwd,
+        &|n: &str| std::env::var(n).unwrap_or_default(),
+        hold,
+    )
+}
+
+/// [`cli`] reading its variables from `var` (a test's own, never the process's), a repair's moot answered through `hold`.
+pub(super) fn cli_held(
+    args: &[String],
+    cwd: &Path,
+    var: &dyn Fn(&str) -> String,
+    hold: &dyn super::HandHold,
+) -> Reply {
     let close = Close {
         moot: &|r: &str, why: &str| hold.moot(r, why),
         report: &already_built::report,
     };
-    cli_with(
-        args,
-        cwd,
-        &|n: &str| std::env::var(n).unwrap_or_default(),
-        &close,
-    )
+    cli_with(args, cwd, var, &close)
 }
 
 /// [`cli`] reading its variables from `var` (a test's own, never the process's), `close` what closes an already-built task.

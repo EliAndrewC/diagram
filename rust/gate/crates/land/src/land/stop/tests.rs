@@ -25,6 +25,13 @@ impl crate::land::HandHold for Lifts {
     }
 }
 
+/// The stopped landings' hold answers no moot: the default's refusal, its own copy reached.
+#[test]
+fn the_stopped_landing_s_hold_refuses_a_moot() {
+    let said = crate::land::HandHold::moot(&Lifts::default(), "r9", "x");
+    assert_eq!(said.code, 2, "{}", said.stderr);
+}
+
 /// A `stop` that prints nothing a test reads.
 fn quiet(_: &str) {}
 

@@ -195,6 +195,21 @@ fn the_hold_on_filing_is_set_listed_and_lifted() {
     assert_eq!(pool_hold::read(&common).len(), 1);
     // the binary's verb: FILINGS= read from the environment it is not given in a test, so a bare list
     assert_eq!(crate::cli("pool-hold", &[], &root).code, 0);
+    // and FILINGS= read where it is given: the hold on filing asked, not a hold of tasks
+    let given = |k: &str| {
+        (if k == "FILINGS" {
+            "on"
+        } else {
+            "the GM decides each filing"
+        })
+        .to_owned()
+    };
+    let verb = super::cli_with(&root, &given);
+    assert!(
+        verb.code == 0 && verb.stdout.contains("held as it is filed"),
+        "{}",
+        verb.stdout
+    );
     // unwritable: said
     std::fs::remove_file(pool_hold::path(&common)).unwrap();
     std::fs::create_dir_all(pool_hold::path(&common).join("x")).unwrap();

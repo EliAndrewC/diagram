@@ -195,6 +195,18 @@ impl super::HandHold for Asked {
     }
 }
 
+/// A hold that does not answer a moot refuses it with the clone's command (468 T143's default, each hold its own copy).
+#[test]
+fn a_hold_with_no_moot_of_its_own_refuses_it_naming_the_command() {
+    let said = super::HandHold::moot(&Asked::default(), "r9", "already built - x");
+    assert_eq!((said.code, said.stdout.as_str()), (2, ""));
+    assert!(
+        said.stderr.contains("make repair-moot R=r9 REASON="),
+        "{}",
+        said.stderr
+    );
+}
+
 #[test]
 fn a_hand_landing_places_the_hold_at_its_start_and_lifts_it_at_its_end_red_or_green() {
     let fx = fx("route-hold");

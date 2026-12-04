@@ -247,6 +247,24 @@ fn a_last_box_whose_report_or_tick_is_refused_leaves_nothing_behind() {
     );
     has(&said.stderr, "report.md");
     assert_eq!(git(&tree, &["status", "--porcelain", "-uall"]), "");
+    // a second specs/9001-* directory beside the feature's: no single one to tick in, refused, the stray directory gone
+    let twin = |t: &Path, _: &str| {
+        put(t, "specs/9001-y/tasks.md", "# Tasks\n");
+        Ok(())
+    };
+    let close = Close {
+        moot: &no_moot,
+        report: &twin,
+    };
+    let said = ran_with(&tree, "c 0123", Base::Staged, &close);
+    refused(
+        &root,
+        &tree,
+        &said,
+        "no single specs/9001* directory under",
+        (&was, &head),
+    );
+    assert_eq!(git(&tree, &["status", "--porcelain", "-uall"]), "");
 }
 
 /// A pool tree held for the lane's repair r9 (`main r9`), briefed with `REPAIR=r9`.
@@ -330,6 +348,26 @@ fn a_repair_the_lane_will_not_moot_is_refused_with_its_tree_held() {
     assert_eq!((said.code, said.stdout.as_str()), (1, ""));
     has(&said.stderr, "refused - nothing done");
     has(&said.stderr, "r9 is not moot");
+    assert_eq!(tip(&root), was);
+    assert!(held(&root));
+}
+
+/// The process's path for a repair: `ALREADY_BUILT` set, the moot asked of the lane's hold - here none, so refused, the tree held.
+#[test]
+fn the_process_asks_a_repair_s_moot_of_the_lane_s_hold() {
+    let (_dir, root, tree) = repair_world("built-repair-cli");
+    let was = tip(&root);
+    let args = ["r9".to_owned(), "main".to_owned()];
+    let var = |n: &str| {
+        if n == "ALREADY_BUILT" {
+            "fixed by 9b15 (r197)".to_owned()
+        } else {
+            String::new()
+        }
+    };
+    let said = crate::land::hand_in::cli_held(&args, &tree, &var, &crate::land::NoHold);
+    assert_eq!((said.code, said.stdout.as_str()), (2, ""));
+    has(&said.stderr, "no lane answers r9 here");
     assert_eq!(tip(&root), was);
     assert!(held(&root));
 }
