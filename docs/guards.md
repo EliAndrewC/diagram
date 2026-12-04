@@ -280,6 +280,16 @@ watching a test go red.
 | at push, in `sync-with-main.sh` | the Python checks in ONE process, each self-test once per version of its code (`l7r-gate push-checks`, feature 383): `l7r-gate stamp` (a green gate saw it), `review-gate.sh`, `plan-gate.sh`, `entry-gate.sh` (the record gate: every record check a delta owes answered, feature 311), `claims-gate.sh` (feature 316), `l7r-gate check file-scale`, `l7r-gate check spec-lint` (a spec directory that existed before the push is judged on what the push adds), `l7r-gate check research-pointers`, `l7r-gate record downloads check` (the download list append-only), `make record CHECK=1` (the record builds cleanly), `l7r-gate check conflict --tracked`, `perf_review.py --check` (prints a performance FLAG to mention at landing, never refuses - feature 375 amendment 5), `l7r-gate close-check --push` (a touched feature that reads closed has its report and its carried keys, feature 375; `CLOSE_OK`), the open-task refusal (a `[lands-open]` box only where the tooling or a reviewed plan's `**Lands open**:` put it, feature 375); at push and sync-in, a clone whose history shares no commit with main's; then the record, claims and (on a GATED route) cohort gates SIDE BY SIDE, every refusal reported, each skipping a delta that holds nothing it judges or that it passed already on the same committed content (`push_gates.py`, feature 430 T04) | per script, each with a reason |
 | the gate | the PREFLIGHT first (`make preflight`: the derived files, the record, its pointers, `make quick`, the changed engine lines a quick test runs; feature 375), the 100% floor, the 1,000-line bar, the 100-statement function cap (`check-function-cap.py`, first in `static` and `quick` and at the push - feature 370), `ratchet.py` (a target that gets slower fails), `rust/gate/crates/checks/src/checks/documents/agent_models.rs` (the pinned tiers, and `omitClaudeMd` on every agent file but the one the test names) | `FILE_SIZE_OK` in the file, `PREFLIGHT_OK`; no green when the tree moved during the run |
 
+### What the root CLAUDE.md said of the guards, as of 2026-12-04
+
+(moved VERBATIM from the root CLAUDE.md by feature 470 T101)
+
+Every escape states a reason of two words or more, and every firing is recorded (`make audit`,
+`make guard-log GUARD=<name>`). A guard that can produce the compliant command produces it; a refusal
+is for a destructive action or a decision only the session can supply. When you add one: match
+invocations, not mentions; check the escape first; prove it fires by deleting it and watching a test
+go red.
+
 ## The knob table (451 plan D14)
 
 When retuning a guard's or the gate's threshold, or adding one, read this. Each knob is labeled at its constant too; `make

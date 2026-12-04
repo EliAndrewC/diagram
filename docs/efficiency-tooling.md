@@ -1,5 +1,8 @@
 # The efficiency tooling, in one picture
 
+**Load this file when:** you need the full verification and iteration rules (`make quick`, `make done`, the closing step,
+`make task-time`, work budgets, coverage), or why a make target, cache or refusal costs what it does.
+
 Everything this repository does, at the tool level, to stop a session paying five minutes for an
 answer worth four seconds. Written 2026-08-30 at the GM's request, because the machinery was spread
 across `CLAUDE.md`'s guard table, [`iteration-loop.md`](iteration-loop.md) and
@@ -313,3 +316,21 @@ The machinery in one picture, with the GM's rulings and the measurements: `docs/
   re-running the generator.
 - Batch: send the lookups you already know you need in one message; the batching hook blocks a run
   of single-call recon turns.
+
+### Added since 2026-10-17
+
+(moved VERBATIM from the root CLAUDE.md on 2026-12-04 by feature 470 T101, which slimmed the root to what every session needs every time; lines this section already held in fuller form were not repeated; the Python line supersedes the Python bullet above)
+
+- **The task time breakdown** is `make task-time [SINCE=24h]`: each landed task's minutes and blocking minutes by category and make
+  target, with percentages; every place that gathers timings feeds it (451 T243). `SINCE=last` runs from where the last report so
+  asked ended; it opens with the window's table and a line a task, a batch landing (the second tier) booked to no task (451 T298).
+- **A task's closing step, in order** (451 T55): the code done, `make closing-checks T=<task>` (static, hooks-test and quick at once;
+  T= judges that task's files and crates, another task's red in the clone reported apart, 451 T86) with `run_in_background`; the
+  plan section and `make decide` written while it runs; `make quick` again if the section moved after it started.
+  `make decide` is told this order and a foreground closing check refused (`static_runs_hooks/order.rs`, `FOREGROUND_OK=`).
+- **Work budgets** (feature 443): each stage's counted operations (`make work-budget`, the record `dev/work-budget.md`) against a
+  budget derived on paper (`.specify/templates/derivation.md`, judged by the `work-budget` agent; `docs/work-budget-rubric.md`); a
+  first budget needs its SOUND, a change the GM's words (`make budget-change`) - but a budget is an estimate (444 FR-022, the GM
+  2026-11-03: "even twice as high"): a stage lands at up to 2x it on the audit's LEEWAY, work the derivation missed raises it on a
+  SOUND re-derivation (`RAISE=1`; past 2x its first, two independent SOUNDs; past 10x, his words), and growth gets no leeway; an accepted stage is held at the push.
+- Python: none is left - ruff, `pyproject.toml` and the lockfiles went with the last of it (feature 449 T158); the Python unit tests, their planner, the coverage floor over Python and the Python-only static checks were deleted (feature 449 FR-001b, the GM 2026-11-10: "Yes delete everything except that group, please."), the tests readable at the tag `python-tests-before-removal`. New Rust code owes 100% line coverage from its own tests.

@@ -162,3 +162,32 @@ hand-in reads its tree's registry start, 461 plan D18 and D24's row; a tree hand
 there); an open snapshot batch is resumed and lands; then the lane batches every hand-in still waiting by its done ref - those on
 `staging` the correctness tier has not run among them, gated by the lane's own full gate - and the correctness tier takes main into `staging` and moves `develop` until all three hold the same
 hand-ins. `staging` and `develop` are left standing; `make tiers-staged` later finds them holding main.
+
+## The session-clone rules of the root CLAUDE.md, as they stood on 2026-12-04
+
+(moved VERBATIM from the root CLAUDE.md by feature 470 T101, which slimmed the root to what every session needs every time)
+
+- Every session that modifies this repo works in `/diagram/.clones/<session-name>` (the session's
+  name, kebab-cased; `diagram` and `gm-assistant` are forbidden clone names; an unnamed session asks the GM to
+  `/rename` it; in the develop branch layout a session may carry any name, the repository's own included). Create it with `git clone /diagram .clones/<name>`; reuse it on resume.
+- GitHub `main` is main; `/diagram` is a mirror that fast-forwards from it and is never a workspace
+  (render-sync is the one thing that runs there). `scripts/sync-with-main.sh sync-in` at the start of
+  every piece of work; the prompt hook runs it.
+- Stop-work procedure, every time you stop: commit in the clone, then `scripts/sync-with-main.sh
+  done` from inside it - under the staged tiers (`make tiers`: `hand-in-base` `staged`), `make file-staged MSG=` in its
+  place, which files onto `staging` and never pushes to main (464 T61, T71). The route is chosen from the delta, never by you: no engine code -> DIRECT (a
+  locked fast-forward push); engine code (`l7r/**/*.py`, `l7r/diagram/buildings/types.json`, `rust/**/*.rs`, `pool/*.json|*.svg|*.notes.md` - a map's spec, a hand sheet and its notes; any edit
+  counts, a comment's too, since 449 T247) -> GATED on a green local `make done`. **`make land F= T=<task(s)> NOTE=` lands a task and ticks it**: every
+  cheap refusal first and together, then `make done` and `make cohort-landing` only where needed (side by side, 405 T48) with the claims round beside them, the
+  tick and ONE push carrying both (405 T50, T51).
+  A started task (`make task-start`, one mark a task in its own tree, 451 T254) holds a push only where the push carries its edits, and a started task whose plan section is CLEAR and whose files are its own lands beside another (451 T101); a task nobody has started holds nothing. A feature's TOOLING
+  also lands alone: `make land-tooling FILES="<paths>"` lands the named `scripts/`,
+  `tests/`, agent-instruction, Makefile or settings files as a new commit on main, so a guard fix made mid-feature reaches
+  every session's hooks (feature 379; an arbiter's fix is not done until it has).
+- **The three branches** (461 plan D16 to D24, 464 T05): at `hand-in-base` `staged` a hand-in lands on the tools' own `staging`,
+  the correctness tier moves `develop`, and the lane lands `develop`'s snapshot on main; nobody commits to either by hand.
+  There the coordinator never pushes to main: it files with `make file-staged MSG=`, and a brief reads the task's line from `staging` at once, its tree still at `develop` (464 T144).
+  `make tiers-staged REASON=` and `make tiers-origin REASON=` switch both bases together; `make tiers` shows them (full text:
+  `docs/session-clones.md`, "The three branches and the switch").
+- Never rewrite history (no rebase, squash, amend or force push); never commit or push against
+  `/host-l7r-repo`. `git -C <path>` for every git call, one tree per command, no bare `cd`.

@@ -467,3 +467,15 @@ auto-loads when a session edits the record; the archive and the download list ar
   and `make reserve`'s eleventh key sends the rest to a continuation brief. Coordination files are read by line
   (`make lines`) and written without reading (`make append`); a page session loads `scripts/container/page-session-rules.md`
   in place of this file.
+
+### Added since 2026-10-17
+
+(moved VERBATIM from the root CLAUDE.md on 2026-12-04 by feature 470 T101, which slimmed the root to what every session needs every time; lines this section already held in fuller form were not repeated)
+
+- Whether a finding APPLIES to a case, form or map is the record's and the reviewers' to rule, never the GM's; where the record is
+  silent on a choice, take a knob or the algorithmically easier route and say which (GM 2026-10-25; `escalation-check` tests 4-5).
+- **A defect is a wrong outcome, not a difference** (constitution XIV, v2.36.0; GM 2026-11-19): a claim the code does not
+  literally match where the behavior is fine is fixed by restating the claim, not the code.
+- **The claims switch is at `report`** (feature 445, the GM 2026-10-28): a claims finding refuses no landing and files no task while
+  it is checked and listed by `make claims-report`; only an owed claim or a form problem refuses - except a feature-444 phase task (a Rust stage), refused while any finding is open in a file its delta changes (444 FR-021). `make claims-clean REASON=` throws
+  it to the long-run rule - no landing while the report lists an open finding - when the claims feature after the rewrite closes.
