@@ -118,7 +118,7 @@ fn coordinator<'a>(
 }
 
 /// THE FRESH SESSION IS HANDED ITS HANDOVER (470 T87): a coordinator's `SessionStart` after `/clear` is told the latest handover file
-/// not yet handed to one (`shared::handover::take`), in place of the GM pasting the line `make coordinator-handover` printed (T59 left
+/// not yet handed to one and still its writer's last state (`shared::handover::take`, review f212), in place of the GM pasting the line `make coordinator-handover` printed (T59 left
 /// that manual). Only at source `clear`, the restart the Stop rule asks for: a compaction or a resume keeps its own context, and a
 /// fresh `claude` start may be any session of the clone.
 pub(crate) fn resume(input: &Value, common: Option<&Path>, here: Option<&Path>) -> Option<String> {
@@ -267,6 +267,7 @@ mod tests {
             &json!({"session": "s1", "tokens": 250_000, "file": file}),
         )
         .unwrap();
+        noted(&common, 252_000);
         // a compaction, a resume or a fresh start is no restart from a handover; a page session and a poolless clone are no coordinator
         for source in ["compact", "resume", "startup"] {
             let said = resume(&start(source), Some(&common), None);
@@ -294,6 +295,51 @@ mod tests {
         )
         .unwrap();
         assert_eq!(resume(&start("clear"), Some(&common), None), None);
+    }
+
+    /// `session.json` noting the coordinator `s1` at `tokens`, as its Stop does.
+    fn noted(common: &Path, tokens: u64) {
+        let seen = handover::Seen {
+            session: "s1".to_owned(),
+            transcript: "x".to_owned(),
+            tokens,
+            utc: String::new(),
+        };
+        handover::note(common, &seen);
+    }
+
+    /// Review f212: a handover followed by later Stops of the session that wrote it - each passing, the session handed over - is
+    /// no longer its last state, so the `/clear` after them is handed nothing; one just past the handover's own Stop still is.
+    #[test]
+    fn a_handover_followed_by_later_stops_is_handed_to_no_fresh_session() {
+        let t = TempDir::new("guard-handover-stale");
+        let common = pooled(t.path());
+        let clear =
+            json!({"hook_event_name": "SessionStart", "session_id": "s2", "source": "clear"});
+        let file = t.path().join("20261204T054043Z.md");
+        std::fs::write(&file, "# handover").unwrap();
+        handover::logged(
+            &common,
+            &json!({"session": "s1", "tokens": 285_000, "file": file}),
+        )
+        .unwrap();
+        let path = transcript(t.path(), 290_000);
+        assert_eq!(
+            judge_handover(&stop(&path, "Done."), Some(&common), None, 0),
+            Handover::Quiet
+        );
+        let path = transcript(t.path(), 334_000);
+        assert_eq!(
+            judge_handover(&stop(&path, "Done."), Some(&common), None, 0),
+            Handover::Quiet
+        );
+        assert_eq!(resume(&clear, Some(&common), None), None);
+        transcript(t.path(), 290_000);
+        assert_eq!(
+            judge_handover(&stop(&path, "Done."), Some(&common), None, 0),
+            Handover::Quiet
+        );
+        assert!(resume(&clear, Some(&common), None).is_some());
     }
 
     /// Review f199: a page session (its `L7R_PAGE_SESSION`) and a session of a clone with no builder's tree are no coordinator -

@@ -17,6 +17,7 @@ covers: DEFAULT_HANDOVER_AT
 covers: SECTION_LINES
 covers: GM_MESSAGES
 covers: MESSAGE_CHARS
+covers: FRESH_MARGIN
 ---
 
 The task line (470 T59): "a handover at a context threshold - make coordinator-handover writes the state a fresh session needs (open
@@ -26,3 +27,9 @@ from it; the threshold a GUESS knob (start 200k), measured by cost per closed ta
 Weighed: compaction in place (the harness's own summary) loses the GM's exact words and the lane's state as a summary rewrites them;
 the handover keeps each state as its make target prints it and the GM's messages verbatim. SECTION_LINES (150), GM_MESSAGES (30) and
 MESSAGE_CHARS (2000) are GUESS bounds that keep the file a few thousand tokens; the smoke run's sections all fit under the first.
+
+FRESH_MARGIN (20k tokens, a GUESS; review f212, lane-161's fix-up r210): a fresh session after `/clear` is handed the latest
+handover only while its writer's noted context (`session.json`, its last Stop) stands within this margin of the handover's tokens -
+the turn that wrote it ends a few thousand tokens on. The live record that asked for it: session c6fd72d1 handed over at 285k and
+worked on to 334k, 49k past, with no newer handover. Falsifier: a handover's own closing Stop measured past 20k beyond its tokens
+(the fresh session then handed nothing it should have), or a session that worked on within 20k and left a file that misled.
