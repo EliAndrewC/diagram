@@ -12,6 +12,10 @@ use super::super::tests::{fx, has, Fx, NOTE};
 /// The fixture's feature, as `make builder-done` keys its refs.
 const F: &str = "449";
 
+/// The landing of the fixture's T1 and T2 closes 449-x, so it writes and commits the feature report after the carry (468 T148).
+const REPORT: &str =
+    "449-x: its feature report, so T1 T2' tick can close the feature (written by the landing, 468 T148)\n";
+
 /// A builder's linked worktree beside the clone, detached at its HEAD.
 fn side(fx: &Fx) -> PathBuf {
     let tree = fx.dir.join("side");
@@ -94,7 +98,10 @@ fn done_commits_are_carried_oldest_first_and_a_held_one_is_left() {
     kept(&fx, &tree, "T2", "notes/older.txt", 1_600_000_000);
     *fx.answers.holding.borrow_mut() = "T9 nine  <- the active task\n".to_owned();
     assert_eq!(landed(&fx, &["T1", "T2"]), Ok(2));
-    assert_eq!(fx.subjects(), "notes/newer.txt\nnotes/older.txt");
+    assert_eq!(
+        fx.subjects(),
+        format!("{REPORT}notes/newer.txt\nnotes/older.txt")
+    );
     has(&fx.said().0, "land: carrying 2 done commit(s) of T1 T2");
     // a ref whose commit HEAD holds (finished by hand, its author's time and subject in HEAD) carries nothing and is left
     let again = super::super::tests::fx("carry-done-held");
@@ -171,7 +178,7 @@ fn a_lane_batch_carries_only_the_commits_its_batch_line_names() {
     fx.land.root = l7r_shared::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "449-1")]);
     *fx.answers.holding.borrow_mut() = "T9 nine  <- the active task\n".to_owned();
     assert_eq!(landed(&fx, &["T1", "T2"]), Ok(2));
-    assert_eq!(fx.subjects(), "notes/named.txt");
+    assert_eq!(fx.subjects(), format!("{REPORT}notes/named.txt"));
     let out = fx.said().0;
     has(&out, &format!("land: lane batch 449-1: left 1 done commit(s) its batch line does not name, for a later batch (461 T52, D14): {}\n", &later[..10]));
     has(&out, "land: carrying 1 done commit(s) of T1 T2");
@@ -199,7 +206,7 @@ fn a_batch_no_line_names_carries_as_before() {
     fx.land.root = l7r_shared::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "449-9")]);
     *fx.answers.holding.borrow_mut() = "T9 nine  <- the active task\n".to_owned();
     assert_eq!(landed(&fx, &["T1", "T2"]), Ok(2));
-    assert_eq!(fx.subjects(), "notes/b.txt\nnotes/a.txt");
+    assert_eq!(fx.subjects(), format!("{REPORT}notes/b.txt\nnotes/a.txt"));
     assert!(!fx.said().0.contains("lane batch"));
     // a batch a `landed` line ended is no lane batch either: a by-hand run naming it carries every waiting commit
     let mut done = super::super::tests::fx("carry-done-lane-landed");
@@ -219,7 +226,10 @@ fn a_batch_no_line_names_carries_as_before() {
         l7r_shared::env::Rooted::with(done.root.clone(), &[("L7R_LANE_BATCH", "449-1")]);
     *done.answers.holding.borrow_mut() = "T9 nine  <- the active task\n".to_owned();
     assert_eq!(landed(&done, &["T1", "T2"]), Ok(2));
-    assert_eq!(done.subjects(), "notes/two.txt\nnotes/one.txt");
+    assert_eq!(
+        done.subjects(),
+        format!("{REPORT}notes/two.txt\nnotes/one.txt")
+    );
     assert!(!done.said().0.contains("lane batch"));
 }
 

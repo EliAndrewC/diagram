@@ -84,3 +84,29 @@ fn a_landing_whose_every_task_is_ticked_is_refused_as_before() {
     has(&err, "T3: T3 is already ticked");
     has(&err, "T4: T4 is already ticked");
 }
+
+/// 468 T148: a landing of the feature's last open boxes with no report.md writes the report and commits it on its own before the first
+/// pass, so its closing check does not refuse the batch for it (lane-155 cut at 471 T26 on 2026-12-04 for that alone).
+#[test]
+fn a_landing_of_the_last_boxes_writes_and_commits_the_feature_report_first() {
+    let fx = fx("land-closing-report");
+    let d = fx.root.join("specs/449-x");
+    assert!(!d.join("report.md").exists());
+    assert_eq!(
+        fx.land.land(&d, &tasks(&["T1", "T2"]), NOTE),
+        Ok(0),
+        "{:?}",
+        fx.said()
+    );
+    let (out, _) = fx.said();
+    assert!(
+        out.contains(
+            "land: 449-x's feature report written and committed - T1 T2 close the feature"
+        ),
+        "{out}"
+    );
+    assert!(fx
+        .subjects()
+        .contains("449-x: its feature report, so T1 T2' tick can close the feature"));
+    assert!(git(&fx.root, &["ls-files", "specs/449-x/report.md"]).contains("report.md"));
+}

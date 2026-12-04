@@ -35,6 +35,18 @@ pub(super) fn world(tag: &str) -> (World, PathBuf) {
 /// A hand-in of feature 77's `task`: a commit on `staging` holding the feature's tasks.md with `box_line`, its `done` line on the
 /// pool's log.
 pub(super) fn handed_in(w: &World, task: &str, box_line: &str, extra: &str) -> String {
+    handed_in_to(w, "77-x", task, box_line, extra)
+}
+
+/// [`handed_in`] of the feature whose spec directory is `spec` (`<feature>-<slug>`).
+pub(super) fn handed_in_to(
+    w: &World,
+    spec: &str,
+    task: &str,
+    box_line: &str,
+    extra: &str,
+) -> String {
+    let feature = spec.split('-').next().unwrap_or_default();
     let side = w.root.with_file_name("hand");
     if !side.is_dir() {
         git(
@@ -43,17 +55,18 @@ pub(super) fn handed_in(w: &World, task: &str, box_line: &str, extra: &str) -> S
         );
     }
     git(&side, &["checkout", "-q", "--detach", STAGING]);
-    let path = side.join("specs/77-x/tasks.md");
+    let tasks = format!("specs/{spec}/tasks.md");
+    let path = side.join(&tasks);
     let mut text = std::fs::read_to_string(&path).unwrap_or_default();
     text.push_str(box_line);
     text.push('\n');
     if !extra.is_empty() {
         std::fs::write(side.join(extra), "x\n").unwrap();
     }
-    commit(&side, "specs/77-x/tasks.md", &text);
+    commit(&side, &tasks, &text);
     let sha = git(&side, &["rev-parse", "HEAD"]);
     git(&w.root, &["update-ref", STAGING, &sha]);
-    let line = serde_json::json!({"utc": "2026-11-30T00:00:00Z", "event": "done", "tree": "t", "detail": format!("77 {task}"),
+    let line = serde_json::json!({"utc": "2026-11-30T00:00:00Z", "event": "done", "tree": "t", "detail": format!("{feature} {task}"),
         "commit": sha, "handed_in": true});
     let log = w.common.join(l7r_shared::builder_queue::LOG);
     let all = format!(
@@ -343,6 +356,36 @@ fn the_direct_route_ticks_every_hand_in_it_put_on_main_and_drops_their_done_refs
     assert_eq!(l["ticked"], serde_json::json!(["77 T02", "77 T01"]));
     assert!(l["tick_why"].is_null(), "{l}");
     assert_eq!(done_refs_left(&w), "");
+}
+
+/// 468 T148: the direct route's tick of the feature's last open box, with no report.md, writes the report first and its tick commit
+/// carries it to main (the tick refused "has no report.md" before, the batch's session writing it by hand: 471 T26, 474 T51, 464 T178).
+#[test]
+fn the_direct_routes_tick_of_the_last_box_writes_the_feature_report_into_its_tick_commit() {
+    let (w, origin) = world("direct-tick-report");
+    // a three-digit feature, as `make feature-report` finds a spec directory (`specs/<NNN>-*`)
+    let s = handed_in_to(&w, "770-x", "T01", BLOCKING, "");
+    let done = format!("{}770-T01", l7r_gate_task::builder_done::REFS);
+    git(&w.root, &["update-ref", &done, &s]);
+    assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
+    let l = &of(&w, direct::EVENT)[0];
+    assert_eq!(l["ticked"], serde_json::json!(["770 T01"]), "{l}");
+    let files = git(
+        &origin,
+        &[
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "refs/heads/main",
+            "specs/770-x/",
+        ],
+    );
+    assert!(files.contains("specs/770-x/report.md"), "{files}");
+    let ticked = git(
+        &origin,
+        &["show", "refs/heads/main:specs/770-x/tasks-done.md"],
+    );
+    assert!(ticked.contains("- [x] T01 [blocking]"), "{ticked}");
 }
 
 /// 464 T129: a repair spanning features (`77 T02,78:T01`, filed under 77 once 78's T01 was ejected, 464 T111) is read per

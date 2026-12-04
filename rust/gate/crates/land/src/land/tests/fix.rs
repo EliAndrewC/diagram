@@ -130,7 +130,11 @@ fn a_landing_that_does_not_push_settles_nothing() {
     let d = one.root.join("specs/449-x");
     pending_fix(&one, "448-y", "T2");
     let before = std::fs::read_to_string(one.root.join("specs/448-y/arbiter.jsonl")).unwrap();
-    // T2's tick would close the feature, which has no report: refused
+    // T2's tick would close the feature, whose report is gone since the first pass asked (468 T148 writes a missing one first): refused
+    super::after_first_pass(
+        &one,
+        "git rm -q specs/449-x/report.md; git commit -qm 'the report gone'\n",
+    );
     assert_eq!(one.land.land(&d, &tasks(&["T1", "T2"]), NOTE), Ok(2));
     assert_eq!(
         std::fs::read_to_string(one.root.join("specs/448-y/arbiter.jsonl")).unwrap(),

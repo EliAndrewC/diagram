@@ -53,20 +53,9 @@ pub(in super::super) struct Close<'a> {
     pub report: &'a dyn Fn(&Path, &str) -> Result<(), String>,
 }
 
-/// `make feature-report F=<feature> WRITE=1` run in process over `tree` (the tick that closes a feature asks its report.md).
-///
-/// # Errors
-/// The report's refusal, as it said it.
-pub(in super::super) fn report(tree: &Path, feature: &str) -> Result<(), String> {
-    use l7r_gate_measure::measure::{events, feature_report};
-    let args: Vec<String> = [feature, "--write", "--root", &tree.to_string_lossy()]
-        .iter()
-        .map(|a| (*a).to_owned())
-        .collect();
-    let env = l7r_gate_reviews::reviews::ledger_passes::Env::of_process();
-    let r = feature_report::cli(&args, &env, Path::new(events::CLONES));
-    (r.code == 0).then_some(()).ok_or(r.stderr)
-}
+/// `make feature-report F=<feature> WRITE=1` run in process over `tree` (468 T148 moved it to [`crate::land::closing_report`], which
+/// the landing shares).
+pub(in super::super) use crate::land::closing_report::write as report;
 
 /// `make builder-done T= F= ALREADY_BUILT="<evidence>"`: `args` the hand-in's (`<tasks> <feature>`), `base` the knob's reading.
 pub(in super::super) fn built(

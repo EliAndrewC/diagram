@@ -39,6 +39,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use l7r_gate_land::land::branches::{self, short, MAIN};
+use l7r_gate_land::land::closing_report;
 use l7r_gate_reviews::reviews::closing::landing;
 use serde_json::{json, Value};
 
@@ -328,6 +329,10 @@ fn tick_attempt(
                     None
                 }
             };
+            // A CLOSING TICK'S FEATURE REPORT WRITTEN FIRST (468 T148, `land::closing_report`): the tick commit's add of the spec
+            // directory takes it; one that cannot be written leaves the closing check's refusal to say what is owed
+            let ticking: Vec<String> = open.iter().map(|t| (*t).clone()).collect();
+            let _ = closing_report::written(tree, feature, &ticking, &closing_report::write);
             let mut all_ticked = true;
             for task in open {
                 match tick_one(tree, &dir, task, &own, note) {
