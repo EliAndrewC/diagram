@@ -324,6 +324,29 @@ fn guard_file_is_the_guard_s_own_list() {
 }
 
 #[test]
+fn a_task_built_here_beside_the_held_one_gets_its_done_ref_and_the_done_line_s_also() {
+    // 468 T161: a `Built here: T02` line (what `ALSO=T02` writes) keeps T02 under its own done ref, on the done line's `also`
+    let (dir, root) = world("done-also");
+    let mut e = env(&dir);
+    e.prewarm = false;
+    let took = builder_tree::run(&words(&["take", "T01", "77"]), &root, &e);
+    let b1 = PathBuf::from(took.stdout.trim());
+    put(&b1, "scripts/n.py", "n = 1\n");
+    let msg = "77 T01: the fix\n\nBuilt here: T02 - its flag";
+    let said = run(&words(&["T01", "77"]), &root, &e, msg, "");
+    assert_eq!(said.code, 0, "{}", said.stdout);
+    let sha = git(&root, &["rev-parse", "refs/l7r/done/77-T01"]);
+    assert_eq!(git(&root, &["rev-parse", "refs/l7r/done/77-T02"]), sha);
+    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let done: Value = log
+        .lines()
+        .map(|l| serde_json::from_str::<Value>(l).unwrap())
+        .rfind(|l| l["event"] == "done")
+        .unwrap();
+    assert_eq!(done["also"], json!(["T02"]));
+}
+
+#[test]
 fn a_bundle_is_one_commit_under_a_ref_for_each_task() {
     let (dir, root) = world("done-bundle");
     let mut e = env(&dir);

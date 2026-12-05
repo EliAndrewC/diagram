@@ -143,3 +143,6 @@ pub(super) fn waits(common: &Path, clone: &Path, lane: &[Value], d: &str) -> boo
             .any(|r| r.id == repair),
     }
 }
+
+#[cfg(test)]
+mod tests;
