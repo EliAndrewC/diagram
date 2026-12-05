@@ -80,8 +80,11 @@ pub const SLOT_WAIT_REPORT_ONLY: &str = "slot-wait-report-only";
 /// Whether the host's io full only reports, stepping no builder down and holding none up (470 T119): [`host_io_report_only`].
 pub const HOST_IO_REPORT_ONLY: &str = "host-io-report-only";
 
+/// Where a hand-in's commit is kept: under a done ref a task, or on its handout's task branch (463 T158, D5): [`hand_in_branch`].
+pub const HAND_IN_REF: &str = "hand-in-ref";
+
 /// The record's knobs, plan D19's table: each a recorded setting or a GUESS, its label there.
-pub const KNOBS: [Knob; 13] = [
+pub const KNOBS: [Knob; 14] = [
     Knob {
         name: HAND_IN_BASE,
         takes: Takes::Words(&["clone", "origin", "staged"]),
@@ -177,7 +180,22 @@ pub const KNOBS: [Knob; 13] = [
         default: "off",
         sets: "whether the sampler's host io full avg300 reading steps the builder count (off), or is only reported - on each sample's row and in the step-up's words - stepping nothing down and holding nothing up, while memory, the process slots and a busy container still step it (on)",
     },
+    // 463 T158 (step 9, unit B1): its default the rule before the knob; the session sets `branch` once B1, B2 and B3 have landed
+    // (463 T159), so the guard's rule (B3) and the branches it guards come into force from the one switch
+    Knob {
+        name: HAND_IN_REF,
+        takes: Takes::Words(&["done-ref", "branch"]),
+        default: "done-ref",
+        sets: "where a hand-in's commit is kept: under refs/l7r/done/<feature>-<task>, one ref a task (done-ref), or on the task branch task/<feature>-<tasks> its handout made and checked its tree out on, the tree detached at its release (branch)",
+    },
 ];
+
+/// Whether a hand-in's commit is kept on its handout's task branch ([`HAND_IN_REF`] `branch`, 463 T158) in the clone whose git
+/// common directory is `common`; a record that does not read is the done refs, the rule before the knob.
+#[must_use]
+pub fn hand_in_branch(common: &Path) -> bool {
+    value(&clone_of(common), HAND_IN_REF).is_ok_and(|v| v == "branch")
+}
 
 /// Whether the lane's runner dispatches a batch's tier-cycle agent itself ([`LANE_DISPATCH`] `runner`); a record that does not
 /// read is the session's dispatch, the rule before the knob.

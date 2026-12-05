@@ -8,11 +8,12 @@ use serde_json::{json, Value};
 
 use super::{
     builder_reuse, builder_reuse_at, builders_at, clone_of, common_of, describe, env_refusal,
-    hand_in_base, handover_at, host_io_report_only, knob, review_tier, review_tier_at,
-    runner_dispatches, seconds, set, slot_wait_report_only, start_base, targets, value, By, Reuse,
-    ReviewTier, Start, BUILDER_COUNT, BUILDER_REUSE, CHECK_TIER_CHECKS, CHECK_TIER_WAIT_S,
-    DEFAULT_HANDOVER_AT, HANDOVER_AT, HAND_IN_BASE, HOST_IO_REPORT_ONLY, KNOBS, LAND_TIER_CHECKS,
-    LAND_TIER_WAIT_S, LANE_DISPATCH, REVIEW_TIER, SLOT_WAIT_REPORT_ONLY, START_BASE,
+    hand_in_base, hand_in_branch, handover_at, host_io_report_only, knob, review_tier,
+    review_tier_at, runner_dispatches, seconds, set, slot_wait_report_only, start_base, targets,
+    value, By, Reuse, ReviewTier, Start, BUILDER_COUNT, BUILDER_REUSE, CHECK_TIER_CHECKS,
+    CHECK_TIER_WAIT_S, DEFAULT_HANDOVER_AT, HANDOVER_AT, HAND_IN_BASE, HAND_IN_REF,
+    HOST_IO_REPORT_ONLY, KNOBS, LAND_TIER_CHECKS, LAND_TIER_WAIT_S, LANE_DISPATCH, REVIEW_TIER,
+    SLOT_WAIT_REPORT_ONLY, START_BASE,
 };
 use crate::builder_pool::Base;
 use crate::switches::FILE;
@@ -60,7 +61,8 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             "session",
             "200000",
             "off",
-            "off"
+            "off",
+            "done-ref"
         ]
     );
     // 462 T588: no record is a fresh builder a task, the rule before the knob
@@ -148,7 +150,7 @@ fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
     }
     // a name that is no knob lists the knobs
     let err = value(t.path(), "tier").unwrap_err();
-    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, builder-reuse, lane-dispatch, handover-at, slot-wait-report-only, host-io-report-only");
+    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, builder-reuse, lane-dispatch, handover-at, slot-wait-report-only, host-io-report-only, hand-in-ref");
 }
 
 #[test]
@@ -239,7 +241,7 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     );
     let shown = describe(t.path());
     let lines: Vec<&str> = shown.lines().collect();
-    assert_eq!(lines.len(), 27);
+    assert_eq!(lines.len(), 29);
     assert_eq!(
         lines[13],
         "  review-tier        develop-to-main        (default)"
@@ -533,4 +535,20 @@ fn host_io_report_only_reads_on_and_anything_else_is_the_rule_before_it() {
     }
     let none = TempDir::new("tiers-host-io-none");
     assert!(!host_io_report_only(&none.path().join(".git")));
+}
+
+/// 463 T158 (step 9, unit B1): the hand-in kept on its handout's task branch where the knob reads `branch`; no record, `done-ref`
+/// or a record that does not read is the done refs, the rule before the knob.
+#[test]
+fn hand_in_ref_reads_branch_and_anything_else_is_the_done_refs() {
+    for (state, branch) in [("branch", true), ("done-ref", false), ("task", false)] {
+        let (_t, common) = clone("tiers-hand-in-ref", &json!({HAND_IN_REF: {"state": state}}));
+        assert_eq!(hand_in_branch(&common), branch);
+    }
+    let none = TempDir::new("tiers-hand-in-ref-none");
+    assert!(!hand_in_branch(&none.path().join(".git")));
+    assert_eq!(
+        knob(HAND_IN_REF).unwrap().takes("tag"),
+        Err("hand-in-ref takes done-ref, branch, not \"tag\"".to_owned())
+    );
 }

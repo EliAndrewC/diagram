@@ -17,6 +17,7 @@ use super::{base_of, io, must, none as clear, pass, run, Asked, FirstPass};
 
 mod already_built;
 mod also;
+mod branch;
 mod copied;
 mod direct;
 mod fix;

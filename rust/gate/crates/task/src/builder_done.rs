@@ -648,7 +648,17 @@ impl Found {
             git(&p.clone, &["update-ref", "-d", refname]);
         }
         let mut kept = Vec::new();
-        for task in a.tasks.iter().chain(&self.also) {
+        // 463 T158: at `hand-in-ref` `branch` the held tasks' commit is kept on their handout's task branch in place of their done
+        // refs; an `ALSO=` task, which no handout named, keeps its done ref (every reader reads both)
+        let mut tasks: Vec<&String> = a.tasks.iter().collect();
+        if l7r_shared::tiers::hand_in_branch(&p.common) {
+            let names: Vec<&str> = a.tasks.iter().map(String::as_str).collect();
+            let name = format!("refs/heads/{}", task_refs::branch_of(a.feature, &names));
+            git(&p.clone, &["update-ref", &name, sha]);
+            kept.push(name);
+            tasks.clear();
+        }
+        for task in tasks.into_iter().chain(&self.also) {
             let name = format!("{REFS}{}", a.ref_of(task));
             git(&p.clone, &["update-ref", &name, sha]);
             kept.push(name);

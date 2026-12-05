@@ -830,6 +830,7 @@ pub(crate) fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> R
         let (lost, parked) = if gone {
             (Vec::new(), None)
         } else {
+            task_branch::detached(&t.tree);
             park::park(p, &t.tree, env)
         };
         note(p, env, "release", &t.tree, &was);
@@ -903,6 +904,12 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
             };
             let mut r = take(&p, &tasks, &feature, how, at, keep, env);
             if r.code == 0 {
+                r.stderr.push_str(&task_branch::made(
+                    &p,
+                    Path::new(r.stdout.trim()),
+                    &tasks,
+                    &feature,
+                ));
                 // the held trees its queue entry or task line overlaps, said and never refused (451 T408, 470 T30)
                 r.stderr.push_str(&crate::builder_queue::overlapping(
                     &p, &tasks, &feature, env.staged,
@@ -956,6 +963,7 @@ mod pushed;
 mod settled;
 mod standing;
 mod start;
+mod task_branch;
 
 pub(crate) use base::record_crates;
 use standing::{adopt, drop_tree, lane_start, list};

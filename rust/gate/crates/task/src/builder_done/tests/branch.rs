@@ -49,3 +49,92 @@ fn a_two_task_branch_at_an_uncarried_commit_is_waited_on_listed_carried_once_and
     assert_eq!(git(&root, &["for-each-ref", "refs/heads/task/"]), "");
     assert_eq!(refs(&root), "refs/l7r/done/9001-T03");
 }
+
+/// The clone's knob `hand-in-ref` set to `value`, as `make tiers SET=` sets it.
+fn hand_in_ref(root: &Path, value: &str) {
+    let by = l7r_shared::tiers::By {
+        why: "463 T158's test",
+        who: "test",
+        utc: "2026-12-05T04:00:00Z",
+    };
+    l7r_shared::tiers::set(root, l7r_shared::tiers::HAND_IN_REF, value, by).unwrap();
+}
+
+/// The ref `tree`'s HEAD names, "" where it stands detached.
+fn on(tree: &Path) -> String {
+    let mut cmd = std::process::Command::new("git");
+    cmd.arg("-C").arg(tree).args(["symbolic-ref", "-q", "HEAD"]);
+    let out = l7r_gate_core::spawn::output(&mut cmd).unwrap();
+    String::from_utf8_lossy(&out.stdout).trim().to_owned()
+}
+
+const TWO: &str = "refs/heads/task/9001-T01+T02";
+
+/// 463 T158 (step 9, unit B1): at `hand-in-ref` `branch` a handout stands on its task branch at its base, a hand-in keeps its
+/// commit there in place of the done refs, and its release leaves the tree detached.
+#[test]
+fn at_branch_a_handout_stands_on_its_branch_and_a_hand_in_keeps_its_commit_there() {
+    let (dir, root) = world("done-at-branch");
+    hand_in_ref(&root, "branch");
+    let mut e = env(&dir);
+    e.prewarm = false;
+    let took = builder_tree::run(&words(&["take", "T01,T02", "9001"]), &root, &e);
+    assert_eq!(took.code, 0, "{}", took.stderr);
+    let tree = PathBuf::from(took.stdout.trim());
+    assert_eq!(on(&tree), TWO);
+    let head = git(&root, &["rev-parse", "HEAD"]);
+    assert_eq!(git(&root, &["rev-parse", TWO]), head);
+    assert!(
+        took.stderr.contains("on its task branch task/9001-T01+T02"),
+        "{}",
+        took.stderr
+    );
+    put(&tree, "scripts/n.py", "n = 1\n");
+    let said = done(&root, &e, "T01,T02", "9001 T01: on its branch", "");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let sha = git(&root, &["rev-parse", TWO]);
+    assert_ne!(sha, head);
+    assert_eq!(
+        git(&root, &["log", "-1", "--format=%s", &sha]),
+        "9001 T01: on its branch"
+    );
+    assert!(
+        said.stdout.contains(&format!("kept at {TWO}\n")),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(refs(&root), "");
+    assert_eq!(on(&tree), "");
+}
+
+/// 463 T158: a release at `branch` detaches the tree even where it is left holding uncommitted work, so no free tree stands on a
+/// branch the carry deletes.
+#[test]
+fn a_release_detaches_a_tree_left_on_its_branch() {
+    let (dir, root) = world("release-at-branch");
+    hand_in_ref(&root, "branch");
+    let mut e = env(&dir);
+    e.prewarm = false;
+    let took = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
+    let tree = PathBuf::from(took.stdout.trim());
+    assert_eq!(on(&tree), "refs/heads/task/9001-T01");
+    put(&tree, "scripts/a.py", "x = 9\n");
+    let freed = builder_tree::run(&words(&["release", "T01", "9001"]), &root, &e);
+    assert!(freed.stdout.contains("left as it is"), "{}", freed.stdout);
+    assert_eq!(on(&tree), "");
+    assert_eq!(git(&tree, &["status", "--porcelain"]), "M scripts/a.py");
+}
+
+/// 463 T158: at `done-ref`, the knob's default, today's - the tree detached, the commit under its done refs, no task branch.
+#[test]
+fn at_done_ref_a_handout_is_detached_and_a_hand_in_keeps_its_done_refs() {
+    let (_dir, root, e, tree) = held("done-at-done-ref", "T01,T02");
+    assert_eq!(on(&tree), "");
+    put(&tree, "scripts/n.py", "n = 1\n");
+    assert_eq!(done(&root, &e, "T01,T02", "9001 T01: today's", "").code, 0);
+    assert_eq!(
+        refs(&root),
+        "refs/l7r/done/9001-T01\nrefs/l7r/done/9001-T02"
+    );
+    assert_eq!(git(&root, &["for-each-ref", "refs/heads/task/"]), "");
+}
