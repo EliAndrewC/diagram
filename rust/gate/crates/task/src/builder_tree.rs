@@ -364,6 +364,8 @@ const BUILT: &str = "prewarm-built";
 /// The tree's store of rendered guard messages, under its own git directory (the guard's `suite_tools::messages::store`).
 const MESSAGES: &str = "hooks-test/messages";
 const PREWARM_LOG: &str = "prewarm.log";
+/// The pre-warm's word for the coverage builds too (`rustc/prewarm.rs`'s `COVER`; each crate's tests pin it), a fix-up's (468 T229).
+const PREWARM_COVER: &str = "--cover";
 /// What a crate's build reads: the crates and the workspace's manifests, cargo's configuration and the toolchain's pin.
 const BUILT_FROM: [&str; 4] = ["rust", ".cargo", "rust-toolchain", "rust-toolchain.toml"];
 
@@ -404,7 +406,7 @@ fn moved_none(diff: &std::io::Result<std::process::Output>) -> bool {
 /// THE PRE-WARM, STARTED (451 T316): where the commits `base..head` moved a file a crate's build reads, the tree's own gate starts
 /// `rust prewarm --since <base>` in a process group of its own, its output to the tree's `prewarm.log`, and is not waited for - the
 /// handout returns at once. The line said of it; nothing here fails the handout.
-fn prewarm(p: &Pool, tree: &Path, base: &str, head: &str, env: &Env) -> String {
+fn prewarm(p: &Pool, tree: &Path, (base, head): (&str, &str), cover: bool, env: &Env) -> String {
     if !env.prewarm {
         return "builder-tree: no pre-warm (L7R_PREWARM=0)\n".to_owned();
     }
@@ -427,6 +429,7 @@ fn prewarm(p: &Pool, tree: &Path, base: &str, head: &str, env: &Env) -> String {
         let out = std::fs::File::create(log)?;
         Command::new(tree.join("scripts/gates/l7r-gate.sh"))
             .args(["rust", "prewarm", "--since", base])
+            .args(cover.then_some(PREWARM_COVER))
             .current_dir(tree)
             // the handout's own tree, target directory and make are not the pre-warm's: it builds in the tree it warms, as that
             // tree's checks will, and outlives the make that started it
@@ -445,7 +448,8 @@ fn prewarm(p: &Pool, tree: &Path, base: &str, head: &str, env: &Env) -> String {
         Ok(child) => {
             note(p, env, "prewarm", tree, &format!("since {base}, pid {}", child.id()));
             format!(
-                "builder-tree: pre-warming it in the background - the test builds of the crates moved since its cache was last warm ({}); log {} (L7R_PREWARM=0 for none)\n",
+                "builder-tree: pre-warming it in the background - {} of the crates moved since its cache was last warm ({}); log {} (L7R_PREWARM=0 for none)\n",
+                if cover { "the test and coverage builds" } else { "the test builds" },
                 base.get(..10).unwrap_or(base),
                 log.unwrap_or_default().display()
             )
@@ -706,9 +710,11 @@ fn take(
             return refused(format!("{notes}{why}"));
         }
         let base = last_handout(&tree, &was, &based);
+        // a batch's fix-up runs `make crate-checks`: its pre-warm warms the coverage builds too (468 T229)
+        let fixup = at.is_some_and(|r| r.starts_with(start::BATCH));
         match &share {
             Some(share) => notes.push_str(&share.said),
-            None => notes.push_str(&prewarm(p, &tree, &base, &based, env)),
+            None => notes.push_str(&prewarm(p, &tree, (&base, &based), fixup, env)),
         }
         return reply(format!("{}\n", tree.display()), notes, 0);
     }

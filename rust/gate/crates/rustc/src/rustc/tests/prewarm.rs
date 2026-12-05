@@ -487,7 +487,10 @@ fn it_is_off_at_the_knob_one_a_tree_and_a_crate_that_does_not_build_fails_nothin
     let wrong = run(&world, &["--from".to_owned(), from.clone()], &knobs(1000));
     assert_eq!(
         (wrong.code, wrong.stdout.as_str()),
-        (2, "usage: l7r-gate rust prewarm --since <commit>\n")
+        (
+            2,
+            "usage: l7r-gate rust prewarm --since <commit> [--cover]\n"
+        )
     );
     // another pre-warm of the tree at work: nothing started
     let one = l7r_shared::tool::flock_within(&world.target.join("prewarm.lock"), 30.0).unwrap();
@@ -859,4 +862,116 @@ fn a_hung_build_s_kill_targets_no_group_but_a_child_s() {
         [Target::Group(4242), Target::Process(4242)]
     );
     assert_eq!(kill_targets(2).map(arg), [Some(-2), Some(2)]);
+}
+
+/// `--since <commit> --cover`: a fix-up's pre-warm (468 T229).
+fn covered(commit: &str) -> Vec<String> {
+    vec![
+        "--since".to_owned(),
+        commit.to_owned(),
+        "--cover".to_owned(),
+    ]
+}
+
+/// A fake cargo that notes each build's target directory in `targets` beside itself, then does `rest`.
+fn noting_targets(rest: &str) -> String {
+    format!(
+        "[ \"$1\" = test ] && echo \"$CARGO_TARGET_DIR\" >> \"$(dirname \"$0\")/targets\"\n{rest}"
+    )
+}
+
+/// 468 T229: a fix-up's tree is handed out at its batch's commit and its first `make crate-checks` compiled the coverage build cold
+/// (20 to 38 crates, 218-432 s, 11 fix-ups on 2026-12-05) - so `--cover` warms each moved crate's coverage build too, after the test
+/// builds and before the lint passes, in the crate's cover directory and with the coverage run's own words, so that run finds it fresh.
+#[test]
+fn a_fixup_s_pre_warm_warms_the_moved_crates_coverage_builds_where_the_coverage_run_builds_them() {
+    let (root, from) = moved_tree("b");
+    let world = world_with(&root, &noting_targets("exit 0"));
+    let done = run(&world, &covered(&from), &knobs(60_000));
+    assert_eq!(done.code, 0, "{}", done.stdout);
+    let b = root.join("rust/b/Cargo.toml");
+    assert_eq!(
+        builds(&world),
+        [
+            format!(
+                "test --no-run --quiet --message-format=json-render-diagnostics --manifest-path {}",
+                b.display()
+            ),
+            format!(
+                "test --no-run --lib --quiet -j 10 --message-format=json-render-diagnostics --manifest-path {}",
+                b.display()
+            )
+        ]
+    );
+    let targets = std::fs::read_to_string(world.target.join("targets")).unwrap();
+    assert_eq!(
+        targets,
+        format!(
+            "{}\n{}\n",
+            world.target.display(),
+            world.target.join("cover-b/target").display()
+        )
+    );
+    let said = done.stdout;
+    let test = said
+        .find("prewarm: rust/b - its test build is warm (")
+        .unwrap();
+    let cover = said
+        .find("prewarm: rust/b - its coverage build is warm (")
+        .unwrap();
+    let lint = said.find("prewarm: rust/b - its lint pass").unwrap();
+    assert!(test < cover && cover < lint, "{said}");
+    // its line booked as the pre-warm's, as every build of it is
+    assert_eq!(codes(&root), vec![0; 4]);
+}
+
+#[test]
+fn a_red_coverage_build_is_left_to_the_builder_s_coverage_run_and_what_is_left_counts_it() {
+    let (root, from) = moved_tree("b");
+    let world = world_with(
+        &root,
+        &noting_targets("case \"$*\" in *--lib*) exit 101;; esac\nexit 0"),
+    );
+    let done = run(&world, &covered(&from), &knobs(60_000));
+    assert_eq!(done.code, 0);
+    assert!(
+        done.stdout.contains("prewarm: rust/b - cargo test --no-run --lib (coverage) exited 101; left to the builder's own coverage run, which says why\n"),
+        "{}",
+        done.stdout
+    );
+    // a coverage build left by a ceiling is said with the rest
+    let (root, from) = moved_tree("b");
+    let world = world_with(&root, SLOW);
+    let done = std::thread::scope(|s| {
+        let slow = Slow::lay(&world);
+        let going = s.spawn(|| run(&world, &covered(&from), &knobs(50)));
+        until_calls(&world, 1);
+        still_building(&root);
+        drop(slow);
+        going.join().unwrap()
+    });
+    assert!(
+        done.stdout.contains(
+            "- 0 crate(s) not built, 1 coverage build(s) not run, and 2 lint pass(es) not run\n"
+        ),
+        "{}",
+        done.stdout
+    );
+}
+
+#[test]
+fn a_flag_after_since_other_than_cover_is_a_usage_error() {
+    let (root, from) = moved_tree("b");
+    let world = world_with(&root, "exit 0");
+    let mut args = since(&from);
+    args.push("--lint".to_owned());
+    let done = run(&world, &args, &knobs(60_000));
+    assert_eq!(done.code, 2);
+    assert!(
+        done.stdout
+            .starts_with("usage: l7r-gate rust prewarm --since <commit> [--cover]"),
+        "{}",
+        done.stdout
+    );
+    assert!(builds(&world).is_empty());
 }

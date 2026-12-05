@@ -104,6 +104,30 @@ fn cover_env(world: &World, manifest: &Path, work: &Path) -> BTreeMap<String, St
     env
 }
 
+/// THE COVERAGE BUILD A FIX-UP'S PRE-WARM ASKS (468 T229, `prewarm.rs`): one crate's instrumented test build, its words as [`build`]
+/// asks them - so the coverage run after it finds the build fresh (`--quiet`, `-j` and the JSON move no fingerprint) - at `-j`
+/// [`JOBS`] whatever the group, a pre-warm compiling a crate's whole family cold as a workspace build does.
+pub(super) fn warm_words(world: &World, manifest: &Path) -> Vec<String> {
+    let mut args = own(&["test", "--no-run", "--lib", "--quiet"]);
+    let jobs = knob(world, JOBS, JOBS_DEFAULT);
+    if jobs > 0 {
+        args.extend(["-j".to_owned(), jobs.to_string()]);
+    }
+    args.extend(
+        package_name(manifest)
+            .into_iter()
+            .flat_map(|n| ["-p".to_owned(), n]),
+    );
+    args
+}
+
+/// The environment of [`warm_words`]' build: its family's coverage build's ([`cover_env`]), in its cover directory, made first.
+pub(super) fn warm_env(world: &World, manifest: &Path) -> BTreeMap<String, String> {
+    let work = cover_dir(world, manifest);
+    let _ = std::fs::create_dir_all(&work);
+    cover_env(world, manifest, &work)
+}
+
 /// THE JOINED FAMILIES (TRIAL, a knob: `L7R_COVER_JOINED`, family names apart by spaces; feature 472 T37, measured by 472 T25,
 /// `dev/measurements/2026-12-03/472-t25-cover-family-builds/results.md`): the five families were five cover directories and five
 /// cargo calls, 286.7 s of compile a five-family step at the median since 470 T76 against 31.5 s of slot wait, `l7r_shared` compiled

@@ -36,7 +36,7 @@ pub(super) fn read(
     pid: u32,
 ) -> Option<PathBuf> {
     let name = shown(world, manifest);
-    let (words, _) = job.words(manifest);
+    let (words, _) = job.words(world, manifest);
     let head = format!(
         "prewarm: {name} - {} hung, read before its kill",
         job.what(&words)

@@ -31,6 +31,9 @@ pub(super) struct Start {
     pub staging: Option<String>,
 }
 
+/// The refs a batch's fix-up is handed out at (461 T155).
+pub(super) const BATCH: &str = "refs/l7r/batch/";
+
 /// `staging`'s branch.
 pub(super) const STAGING: &str = "refs/heads/staging";
 
@@ -83,7 +86,7 @@ pub(super) fn start_of(
     Ok(Start {
         sha: text(&out),
         // a fix-up's batch, or (464 T03) `staging`, where a staged integrate repair's handout stands
-        name: if name.starts_with("refs/l7r/batch/") {
+        name: if name.starts_with(BATCH) {
             format!("{name}, the batch as the lane carried it")
         } else {
             format!("{name}'s tip")

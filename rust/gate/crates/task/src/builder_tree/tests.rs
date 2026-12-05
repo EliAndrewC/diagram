@@ -751,6 +751,7 @@ mod pause;
 mod pids;
 mod pin;
 mod prewarm_built;
+mod prewarm_cover;
 mod repair;
 mod staging_start;
 mod unstarted;

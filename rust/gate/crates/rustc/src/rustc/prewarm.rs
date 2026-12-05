@@ -8,7 +8,9 @@
 //!   from, the workspace's manifests (`Kept::reads_any` over the lint key's inputs, `Reads::Source`) - fewest dependencies first. The
 //!   build is the one a real run asks first (`stepped`, 449 T93's `binary_key`): `cargo test --no-run`, its words and environment from
 //!   the builder every cargo call of the checks uses (`cargo_call`), so the run then finds it fresh. Nothing is run and no result is
-//!   kept: a kept result is a real run's alone. A coverage build and the counting build (`test-counters`) are not warmed.
+//!   kept: a kept result is a real run's alone. The counting build (`test-counters`) is not warmed, and a coverage
+//!   build only on a fix-up's handout (`--cover`, 468 T229: its first `make crate-checks` compiled 20 to 38 crates cold, 218-432 s), each
+//!   moved crate's after the test builds, in its family's cover directory with the coverage run's own words (`cover::warm_words`).
 //! - IT KEEPS THE SMALL LANE'S KEYS (feature 451 T367, T411). A passing build keeps the key a wide build of the checks keeps
 //!   (`kept/alone.rs`'s `keeping`), told as the checks tell it - the test build by the binary key's words (`binary_args`), so a
 //!   builder's first test build after a handout is told alone and never waits for a wide slot. Measured 2026-11-27 from the clone's
@@ -80,7 +82,7 @@ use std::process::{Command, Stdio};
 use std::time::{Duration, Instant, SystemTime};
 
 use super::kept::{binary_args, git_z, Kept, Reads, Told};
-use super::{cargo_call, crates, lint, phase, runlock, shown, slot, test_args, World};
+use super::{cargo_call, cover, crates, lint, phase, runlock, shown, slot, test_args, World};
 use crate::Reply;
 
 pub(super) mod hung;
@@ -111,7 +113,9 @@ const HUNG_S: u64 = 900;
 const POLL: Duration = Duration::from_millis(500);
 /// The variable every pre-warm build carries, naming its pre-warm's pid (470 T84): how a sweep knows a build whose pre-warm is gone.
 pub(super) const BY: &str = "L7R_PREWARM_BY";
-const USAGE: &str = "usage: l7r-gate rust prewarm --since <commit>\n";
+const USAGE: &str = "usage: l7r-gate rust prewarm --since <commit> [--cover]\n";
+/// The word after `--since <commit>` that warms each moved crate's coverage build too: a fix-up's handout (468 T229, `jobs`).
+const COVER: &str = "--cover";
 /// The commit the tree's build cache is warm for, under its own git directory (470 T08): written here, where a pre-warm built
 /// everything it was asked, and read by the next handout as what to count the moved crates from (`task`'s `builder_tree.rs`, its
 /// `BUILT`, the same name: the two crates share no module, and each one's tests pin it).
@@ -183,26 +187,30 @@ pub(super) fn kill_targets(pid: u32) -> [l7r_shared::signal::Target; 2] {
     [Target::Group(pid), Target::Process(pid)]
 }
 
-/// One build the pre-warm asks of a crate: its test build, or one pass of its lint (its words).
+/// One build the pre-warm asks of a crate: its test build, its coverage build (a fix-up's, 468 T229), or one pass of its lint (its
+/// words).
 #[derive(Clone, Copy, PartialEq)]
 pub(super) enum Job {
     Test,
+    Cover,
     Lint(&'static [&'static str]),
 }
 
 impl Job {
-    /// What it is, as a line says it: its test build, or its lint pass and the pass's words.
+    /// What it is, as a line says it: its test build, its coverage build, or its lint pass and the pass's words.
     fn what(self, words: &[String]) -> String {
         match self {
             Self::Test => "its test build".to_owned(),
+            Self::Cover => "its coverage build".to_owned(),
             Self::Lint(_) => format!("its lint pass {}", words[2..].join(" ")),
         }
     }
 
     /// Its words to cargo, and the words handed on to what cargo runs.
-    fn words(self, manifest: &Path) -> (Vec<String>, &'static [&'static str]) {
+    fn words(self, world: &World, manifest: &Path) -> (Vec<String>, &'static [&'static str]) {
         match self {
             Self::Test => (test_args("test", manifest, true), &[]),
+            Self::Cover => (cover::warm_words(world, manifest), &[]),
             Self::Lint(words) => (
                 words.iter().map(|w| (*w).to_owned()).collect(),
                 &lint::STRICT,
@@ -210,11 +218,12 @@ impl Job {
         }
     }
 
-    /// Its telling, as the checks tell the same build. (Outside a repository, where the checks tell nothing, no commit moved any
-    /// crate, so nothing is asked.)
+    /// Its telling, as the checks tell the same build - a coverage build none, as its run tells none (`cover.rs`'s `build` takes its
+    /// slot by `around_as`). (Outside a repository, where the checks tell nothing, no commit moved any crate, so nothing is asked.)
     fn told(self, world: &World, manifest: &Path, kept: &Kept) -> Told {
         match self {
             Self::Test => Told::of(world, "test", manifest, kept, &binary_args("test")),
+            Self::Cover => Told::wide(),
             Self::Lint(words) => lint::told(world, words, manifest, kept),
         }
     }
@@ -262,7 +271,7 @@ fn build(
     hold: Option<slot::Hold>,
     until: Instant,
 ) -> End {
-    let (mut words, after) = job.words(manifest);
+    let (mut words, after) = job.words(world, manifest);
     // counted, as the checks' own builds are (feature 451 T528, `phase::compiled`): cargo's JSON on stdout, written to a file of
     // this pre-warm's and read once cargo has ended (470 T84: a pipe strands cargo when its reader goes); the format moves no
     // fingerprint, so the run after it still finds it fresh
@@ -275,6 +284,10 @@ fn build(
         .map_or_else(|_| Stdio::null(), Stdio::from);
     let args: Vec<&str> = words.iter().map(String::as_str).collect();
     let (all, mut env) = cargo_call(world, &args, manifest, after, None);
+    // a coverage build in its family's cover directory, under the coverage run's own settings (468 T229)
+    if job == Job::Cover {
+        env = cover::warm_env(world, manifest);
+    }
     // as under any holder (`slot::around`): nothing the build starts takes a second slot
     env.insert(slot::MARK.to_owned(), "1".to_owned());
     // the mark a later pre-warm's sweep knows it by, should this one go first (470 T84, `stranded.rs`)
@@ -332,13 +345,26 @@ fn build(
     }
 }
 
-/// What is left of the queue, as a line's end says it: the crates whose test build is left, and the lint passes after them.
+/// What is left of the queue, as a line's end says it: the crates whose test build is left, and the coverage builds and lint passes
+/// after them.
 fn left(todo: &VecDeque<(PathBuf, Job)>, what: &str, passes: &str) -> String {
-    let tests = todo.iter().filter(|(_, j)| *j == Job::Test).count();
-    let lints = todo.len() - tests;
+    let count = |job: Job| todo.iter().filter(|(_, j)| *j == job).count();
+    let (tests, covers) = (count(Job::Test), count(Job::Cover));
+    let lints = todo.len() - tests - covers;
+    let after: Vec<String> = [(covers, "coverage build(s)"), (lints, "lint pass(es)")]
+        .into_iter()
+        .filter(|(n, _)| *n > 0)
+        .map(|(n, kind)| format!("{n} {kind} {passes}"))
+        .collect();
     let mut said = format!("{tests} crate(s) {what}");
-    if lints > 0 {
-        let _ = write!(said, ", and {lints} lint pass(es) {passes}");
+    match after.as_slice() {
+        [one] => {
+            let _ = write!(said, ", and {one}");
+        }
+        [first, second] => {
+            let _ = write!(said, ", {first}, and {second}");
+        }
+        _ => {}
     }
     said
 }
@@ -384,15 +410,23 @@ pub(super) fn said_of(
     match (job, end.code) {
         (Job::Test, 0) => format!("prewarm: {name} - its test build is warm ({secs:.1} s{past})\n"),
         (Job::Test, code) => format!("prewarm: {name} - cargo test --no-run exited {code}; left to the builder's own run, which says why\n"),
+        (Job::Cover, 0) => format!("prewarm: {name} - its coverage build is warm ({secs:.1} s{past})\n"),
+        (Job::Cover, code) => format!("prewarm: {name} - cargo test --no-run --lib (coverage) exited {code}; left to the builder's own coverage run, which says why\n"),
         (Job::Lint(_), 0) => format!("prewarm: {name} - its lint pass {named} is warm ({secs:.1} s{past})\n"),
         (Job::Lint(_), code) => format!("prewarm: {name} - cargo clippy {named} exited {code}; its later passes left to the builder's own lint, which says why\n"),
     }
 }
 
-/// The jobs of a pre-warm over `crates`, in order: each crate's test build, then each crate's lint passes unless `LINT` is 0.
-fn jobs(world: &World, crates: &[PathBuf]) -> VecDeque<(PathBuf, Job)> {
+/// The jobs of a pre-warm over `crates`, in order: each crate's test build, then where `cover` (a fix-up's handout, 468 T229) each
+/// crate's coverage build, then each crate's lint passes unless `LINT` is 0. The coverage build before the lint: a fix-up's first
+/// `make crate-checks` compiled 20 to 38 crates cold, 218-432 s (11 fix-ups, 2026-12-05), and the pre-warm warmed no coverage build,
+/// while a lint pass is serial and seconds (451 T355's record).
+fn jobs(world: &World, crates: &[PathBuf], cover: bool) -> VecDeque<(PathBuf, Job)> {
     let mut todo: VecDeque<(PathBuf, Job)> =
         crates.iter().map(|m| (m.clone(), Job::Test)).collect();
+    if cover {
+        todo.extend(crates.iter().map(|m| (m.clone(), Job::Cover)));
+    }
     if world.root.opt(LINT).as_deref() != Some("0") {
         for m in crates {
             todo.extend(
@@ -405,10 +439,11 @@ fn jobs(world: &World, crates: &[PathBuf]) -> VecDeque<(PathBuf, Job)> {
     todo
 }
 
-/// `l7r-gate rust prewarm --since <commit>`: what it did, a line a crate, exit 0 but for a usage error.
+/// `l7r-gate rust prewarm --since <commit> [--cover]`: what it did, a line a crate, exit 0 but for a usage error.
 pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
-    let since = match args {
-        [flag, since] if flag == "--since" => since,
+    let (since, cover) = match args {
+        [flag, since] if flag == "--since" => (since, false),
+        [flag, since, more] if flag == "--since" && more == COVER => (since, true),
         _ => return said(USAGE.to_owned(), 2),
     };
     if world.root.opt(OFF).as_deref() == Some("0") {
@@ -425,7 +460,7 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
     // the commit it builds for, named once: a commit the builder makes meanwhile is not one it built
     let head = crate::plan::git_line(&world.root, &["rev-parse", "HEAD"]);
     let (crates, kept) = moved(world, since, &head);
-    let mut todo = jobs(world, &crates);
+    let mut todo = jobs(world, &crates, cover);
     let mut green = true;
     let _ = writeln!(
         out,
@@ -453,7 +488,7 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
             );
             break;
         }
-        let (words, _) = job.words(&manifest);
+        let (words, _) = job.words(world, &manifest);
         let who = format!(
             "{tree} (pid {}, pre-warm): cargo {}\n",
             std::process::id(),

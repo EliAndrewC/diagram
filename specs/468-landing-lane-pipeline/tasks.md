@@ -48,6 +48,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T234 the tier review of batch lane-219: finding f276 (edge, on 60dd48165c, 468 T217; carried, not fixed in place, 468 T165) - The task line says to decide red "as `review::reply_units` does". The runner's version (`snapshot/review.rs` `unejected`) answers a finding by an ejection anywhere in the lane log (`lane_log::ejected` over the whole log). `reply_red` reads only the batch's own lines (`tier_review::ejected_from(own, id)`), and the new test pins the difference (`red(&[eject("lane-8")], &on_c1)` is true). Example: a change ejected in one batch, then mooted and carried again under the same hash. The segment reads `fix-up` while the runner pushes. Fix: read ejection over the lane log as the runner does (the segment can parse just the eject and landed lines), or record the difference as a deliberate exception against the task line.
       research: rendering
+- [ ] T235 measure 468 T229's fix-up coverage pre-warm on the next fix-ups: each fix-up's first make crate-checks cover-build Phase line (crates compiled, seconds) against the 11 cold ones of 2026-12-05 (20-38 crates, 218-432 s), and the prewarm.log's 'its coverage build is warm' lines (rust/gate/crates/rustc/src/rustc/prewarm.rs, builder_tree.rs)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
