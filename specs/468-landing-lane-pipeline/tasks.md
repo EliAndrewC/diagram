@@ -40,6 +40,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T220 measure where a validation fix-up builder's time goes (the GM, 2026-12-05: 27 fix-ups today, median 11.0 min start to hand-in, 346 min in all, against 1.7 min median to start): from the runner-started fix-up builders' own transcripts (l7r-lane/agents/*.log) and the Phase events of their trees, split each into the agent's startup and reading of the brief and findings, its thinking and edits, its compiles (warm or cold tree), its checks (make builder-checks and others), and its hand-in; per class of red (lint, coverage, review prose or edge, test); the 3 largest shares with figures, and the levers they point to, each filed
       research: rendering
+- [ ] T221 log the handout's main-merge refusals so they can be counted (the GM's question, 2026-12-05: how often does main conflicting with develop block the handout, and what does it cost): today builder-tree's refusal 'origin/main could not be merged onto develop's tip ... merge-main: origin/main NOT merged' writes no event - a measure-reader found only take-then-release pairs in builder-pool.log and one surviving brief output, so no episode count, duration or cost could be read; write one event when a handout refuses on it (the files the merge stops in, main's and develop's tips) and one when a later handout succeeds past it, and add the episode count and minutes blocked to make tier-counts
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
