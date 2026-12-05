@@ -57,8 +57,8 @@ last efficient stage parked in `rust/parked/`), and the stage-by-stage reference
 | [`dev/interactive-page.md`](../../dev/interactive-page.md) | page or raster performance, or the wet-paddy modal's two tint rules |
 
 Deferred engineering is filed as spec-kit features; `make speckit-todo` lists the open ones. The append-only run
-records (run, perf, bypass and cohort logs) are the clone's store, `<git common dir>/l7r-records/`, outside the tree (462 T595);
-their documentation is `docs/records/`.
+records (run, perf, bypass and cohort logs) are the repository's store, `<git common dir>/l7r-records/`
+(`/diagram/.git/l7r-records/`, which every tree shares), outside the tree (462 T595); their documentation is `docs/records/`.
 
 ## The always-on rules
 
@@ -102,8 +102,9 @@ diagnosed and the tooling improved.
   never unchanged. Record that, never a scratch copy, which a test or `make map` may already have regenerated (feature 328
   wave 68 recorded Sawada unchanged after its board moved 76 degrees).
 - **No engine edit in the tree a running map review reads** (the `engine_freeze_hooks` guard, feature 429): a review's verdict is
-  keyed to the engine it read. One reading its own review tree (`<clone>-review`, 451 T164) leaves the clone free (451 T175); one
-  naming no tree, or a roll in the clone, freezes the clone, so draft a fix outside it until they have returned.
+  keyed to the engine it read. One reading its own review tree (`/diagram/.worktrees/review`, 451 T164) leaves every other tree
+  free (451 T175); one naming no tree freezes every tree the session owns, and a roll freezes the tree it runs in, so draft a fix
+  outside it until they have returned.
 - **Deleting a repair step** is measured on a fresh block rolled BEFORE the change, seed by seed
   (`make cohort N=48 SEED=<that block's first seed> FRESH=0 JOBS=3`), bisecting any new failure: the landing cohort's
   fixed seeds passed feature 417 T41's deletion while a fresh seed regressed.

@@ -91,11 +91,11 @@ Given that feature description, do this:
 
    **Resolution order for `SPECIFY_FEATURE_DIRECTORY`**:
    1. If the user explicitly provided `SPECIFY_FEATURE_DIRECTORY` (e.g., via environment variable, argument, or configuration), use it as-is
-   2. Otherwise **CLAIM THE NUMBER WITH `make claim SLUG=<short-name>`** from the clone root (feature 197,
+   2. Otherwise **CLAIM THE NUMBER WITH `make claim SLUG=<short-name>`** from your tree's root (feature 197,
       GM 2026-09-07). NEVER compute the number yourself by scanning `specs/` - that is exactly what two
       concurrent sessions did to produce the same number (fourteen times in this repository's history).
-      The target takes the host-wide lock, reads every clone's unpushed claims as well as main's, creates
-      `specs/NNN-<short-name>/` in this clone, writes `.specify/feature.json`, and prints the directory
+      The target takes the host-wide lock, reads every tree's unpushed claims as well as main's, creates
+      `specs/NNN-<short-name>/` in this tree, writes `.specify/feature.json`, and prints the directory
       name on stdout with the two `export` lines on stderr. Take its answer:
       - `SPECIFY_FEATURE_DIRECTORY` = `specs/<the name it printed>`; run the two `export` lines it printed
       - a slug it refuses (not lower-case kebab, or already in use) is renamed, not forced
