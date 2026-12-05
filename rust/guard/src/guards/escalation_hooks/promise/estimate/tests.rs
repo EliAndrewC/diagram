@@ -1,0 +1,92 @@
+//! The hour-range Stop rule (470 T123), on the words of 2026-12-05's ruling and the shapes beside them.
+
+use std::path::{Path, PathBuf};
+
+use serde_json::json;
+
+use super::{estimate, rule};
+use crate::protocol::Event;
+use crate::shared::session::Session;
+
+fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
+    crate::shared::log::quiet();
+    let d = crate::shared::tempdir::TempDir::new(&format!("guard-estimate-{tag}"));
+    std::fs::create_dir_all(d.join(".git")).unwrap();
+    let held = d.canonicalize().unwrap();
+    d.hold(held)
+}
+
+fn stop(d: &Path, last: &str) -> Option<String> {
+    let event = Event {
+        name: "Stop".to_owned(),
+        input: json!({"session_id": "t", "last_assistant_message": last}),
+    };
+    let session = Session::from_input(&event.input);
+    rule(&[], &super::super::read(&[]), &event, &session, d)
+}
+
+/// An hour range on a line of work left is an estimate; one of time spent, or with no work left named, is none.
+#[test]
+fn what_an_estimate_is() {
+    for s in [
+        "463 is about 6 to 12 hours from done.",
+        "Roughly 6-12h of work remaining.",
+        "Between 4 and 8 hours left.",
+        "1.5 - 3 hrs to go on step 9.",
+    ] {
+        assert!(estimate(s), "{s}");
+    }
+    for s in [
+        "The gate took 2 to 3 hours until it finished.",
+        "Each landing runs 1 to 2 hours.",
+        "Step 11 is left; no figure.",
+    ] {
+        assert!(!estimate(s), "{s}");
+    }
+}
+
+/// With no list of what remains the Stop is held, its line quoted, the unfiled steps and the escape named.
+#[test]
+fn an_unlisted_estimate_is_held() {
+    let d = world("held");
+    for last in [
+        "463 is about 6 to 12 hours from done.",
+        "463 is about 6 to 12 hours from done.\n- one piece",
+        "Landed today:\n- T1\n- T2\n\n463 is about 6 to 12 hours from done.",
+    ] {
+        let got = stop(&d, last).unwrap();
+        let head = got.starts_with("AN HOUR RANGE, NO LIST OF WHAT REMAINS:");
+        assert!(head, "{got}");
+        let quoted = got.contains("  463 is about 6 to 12 hours from done.");
+        assert!(quoted, "{got}");
+        let unfiled = got.contains("no task box covers") && got.contains("placeholder task");
+        assert!(unfiled, "{got}");
+        assert!(got.contains("ESTIMATE_OK: <reason>"), "{got}");
+    }
+}
+
+/// A list of two or more under the estimate, or under a lead-in naming what remains, passes; so do no estimate, quoted or
+/// fenced words and the escape with a reason.
+#[test]
+fn what_passes() {
+    let d = world("passes");
+    for last in [
+        "Roughly 6-12 hours of work remaining:\n- step 9's last unit\n- step 11, ~68 units",
+        "463 is 6 to 12 hours from done.\n\nWhat remains:\n1. step 9\n2. step 11",
+        "Nothing estimated.",
+        "The GM asked: \"is it 6 to 12 hours from done\"",
+        "> 6 to 12 hours left",
+        "```\n6 to 12 hours left\n```",
+        "6 to 12 hours left.\nESTIMATE_OK: the GM asked for the range alone",
+    ] {
+        assert_eq!(stop(&d, last), None, "{last}");
+    }
+}
+
+/// The escape with no reason is held.
+#[test]
+fn a_bare_escape_is_held() {
+    let d = world("bare");
+    let got = stop(&d, "6 to 12 hours left.\nESTIMATE_OK:").unwrap();
+    assert!(got.starts_with("ESTIMATE_OK WITH NO REASON"), "{got}");
+}
