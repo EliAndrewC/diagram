@@ -58,5 +58,11 @@
     "why": "463 step 9: B1, B2 and B3 landed (T158, T161, T162), E1a's world at branch landed (T163, lane-189)",
     "who": "Eli Courtwright",
     "utc": "2026-12-05T12:54:17Z"
+  },
+  "check-tier-checks": {
+    "state": "rust-changed hooks-changed",
+    "why": "the GM's question 2026-12-05: lint-changed at promotion is report-only (464 T153) yet runs in sequence before develop moves - 955 s of 8,339 s over check-1101..1202 (11.5%, p90 23.8 s), 8 reported reds all mended later by the validation batch's lint fix-up (7 batches); blocking minutes with no benefit, the audit's own reopen condition (dev/audits/check-tier-checks.md)",
+    "who": "Eli Courtwright",
+    "utc": "2026-12-05T17:40:33Z"
   }
 }
