@@ -380,6 +380,24 @@ rc=0; final_stop "The check is back." || rc=$?
 unset L7R_OWED_NOW
 rm -f "$TR" "$FIX/.git/l7r-owed.jsonl" "$FIX/.git/l7r-promises.jsonl"
 
+echo "16. an HOUR RANGE for the work left is held unless the remaining pieces are listed (470 T123: a week of '6 to 12 hours' that missed 463's unfiled steps)"
+: > "$TR"; turn_starts "1970-02-04T18:00:00.000Z"
+rc=0; final_stop "463 is about 6 to 12 hours from done." || rc=$?
+[ "$rc" -eq 2 ] && grep -q "AN HOUR RANGE, NO LIST OF WHAT REMAINS" "$HOOK_ERR" && grep -q "6 to 12 hours from done" "$HOOK_ERR" && ok "an hour range for the work left with no list is held, its line quoted" || no "an unlisted estimate passed" "(rc=$rc) $(cat "$HOOK_ERR")"
+grep -q "no task box covers" "$HOOK_ERR" && grep -q "ESTIMATE_OK: <reason>" "$HOOK_ERR" && ok "...naming the unfiled steps and the escape" || no "the refusal" "$(cat "$HOOK_ERR")"
+rc=0; final_stop "Roughly 6-12 hours of work remaining:
+- step 9's last unit (T150)
+- step 11, ~68 units no task box covers yet" || rc=$?
+[ "$rc" -eq 0 ] && ok "...and with the remaining pieces listed under it, it passes" || no "a listed estimate was held" "(rc=$rc) $(cat "$HOOK_ERR")"
+rc=0; final_stop "463 is about 6 to 12 hours from done.
+ESTIMATE_OK: the GM asked for the range alone" || rc=$?
+[ "$rc" -eq 0 ] && grep -rlq "ESTIMATE_OK" "$GUARD_LOG_ROOT" && ok "ESTIMATE_OK with a reason passes, recorded" || no "the estimate escape" "(rc=$rc)"
+for s in "The gate took 2 to 3 hours until it finished." "Each landing runs 1 to 2 hours."; do
+  rc=0; final_stop "$s" || rc=$?
+  [ "$rc" -eq 0 ] && ok "no estimate of the work left passes: ${s:0:40}" || no "a statement was held as an estimate" "(rc=$rc) $s"
+done
+rm -f "$TR"
+
 echo "8. outside a work tree the hook does nothing"
 OUT=$(mktemp -d)
 rc=0; printf '{"session_id":"t1"}' | ( cd "$OUT" && "$HOOK" stop 2>/dev/null ) || rc=$?

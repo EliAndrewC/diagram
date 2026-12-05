@@ -519,7 +519,8 @@ pub(crate) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer
         );
     }
     // GUARD_EDIT_OK: feature 461 T229 - a known defect deferred in the final message, held beside the promise
-    let rules = [owed_rule, promise_rule, defer::rule];
+    // GUARD_EDIT_OK: feature 470 T123 - an hour range for the work left, held until its remaining pieces are listed
+    let rules = [owed_rule, promise_rule, defer::rule, estimate::rule];
     rules
         .iter()
         .filter_map(|rule| rule(&hits, &turn, event, session, clone))
@@ -528,6 +529,8 @@ pub(crate) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer
 }
 
 mod defer;
+// GUARD_EDIT_OK: feature 470 T123 - the hour-range rule's module
+mod estimate;
 
 #[cfg(test)]
 mod tests;
