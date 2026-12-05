@@ -29,9 +29,9 @@ foreground; one that outlives a call (moved to the background at 180 s, or start
 with `timeout 170 tail --pid=<its pid> -f /dev/null`, repeated until it ends (the builders' wait, 464 T86), then read its output and
 finish, the verdict in your last message.
 
-Everything you read and run is in the CLONE the dispatch names, never in `/diagram`, which is a read-only mirror that
-may not carry this session's work. Use absolute paths under that clone - a Bash call keeps no working directory - and
-write every git call as `git -C <clone>`.
+Everything you read and run is in the TREE the dispatch names (a worktree under `/diagram/.worktrees/`), never in
+`/diagram`, the one checkout, which holds landed `main` only and may not carry this session's work. Use absolute paths under
+that tree - a Bash call keeps no working directory - and write every git call as `git -C <tree>`.
 
 You did not write the specification and you are not here to improve it. A better idea that the GM did
 not ask for is out of scope, and saying so is part of your job rather than a failure of imagination.
@@ -157,7 +157,7 @@ run`).
   they stand. Do not review the substance. A NOT-REVIEWABLE return does **not** consume one of the five
   rounds - nothing was reviewed - and the session records the figures and re-dispatches.
 - **Where a figure carries a key, verify it by RE-RUNNING the entry's `command`**, not by reading the
-  number: `make figures SPEC=specs/NNN-slug` (from the clone's root) re-runs every recorded
+  number: `make figures SPEC=specs/NNN-slug` (from the tree's root) re-runs every recorded
   command and restores the file. A COUNT that moved is a finding. A TIMING carries `varies` and a band:
   one outside its band is worth a sentence, not a verdict, because this container is shared.
 - **You remain free to measure independently.** The contract removes your having to REBUILD an

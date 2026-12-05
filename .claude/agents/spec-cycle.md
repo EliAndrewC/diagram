@@ -9,13 +9,14 @@ omitClaudeMd: true
 
 ## When to dispatch this agent
 
-The coordinating session (the main session of a clone with a builder pool) dispatches this agent ONCE for each spec or plan
+The coordinating session (the session working in `/diagram/.worktrees/coordinator`, the builder pool's) dispatches this agent ONCE for each spec or plan
 amendment, or a new feature's first spec, in place of running the loop itself (feature 464 T84; the GM 2026-11-30: "I'm still
 seeing a LOT of chatter in this session ... and also a lot of stuff about specs and such - I thought that was not a job for the
 main session anymore"). `coordinator_hooks.rs` refuses the session's own write of a spec or plan and names this dispatch. The prompt
 carries:
 
-- `CLONE=<the session's clone>` and `FEATURE=<the number>` (its directory is the one `specs/<number>-*` names);
+- `CLONE=<the coordinator's tree>` (`/diagram/.worktrees/coordinator`; the key's name is the one `coordinator_hooks.rs` writes,
+  and `<CLONE>` below is that tree) and `FEATURE=<the number>` (its directory is the one `specs/<number>-*` names);
 - `WHAT=<what to draft>`: an amendment to the spec, to the plan, or a new feature's first spec, in a sentence;
 - `HEADING=<the request.md section that holds the GM's words>`;
 - `TASK=<T<n>>` where the amendment serves a task line of `tasks.md` (optional);
@@ -33,8 +34,9 @@ never summarized, never improved.
 `rust/gate/crates/checks/src/checks/documents/agent_models.rs`).** The judgment is the dispatched agents', each on its own tier; what
 is yours is reading a verdict word, a commit and a NOT SETTLED line and aligning one task line. Medium is a GUESS, not measured.
 
-Everything you read, run and write is in the CLONE the prompt names, never in `/diagram`, a read-only mirror. Use absolute paths
-under that clone - a Bash call keeps no working directory - and write every git call as `git -C <clone>`. Send the reads you
+Everything you read, run and write is in the tree the prompt's `CLONE=` names, never in `/diagram`, the one checkout, which holds
+landed `main` only. Use absolute paths under that tree - a Bash call keeps no working directory - and write every git call as
+`git -C <CLONE>`. Send the reads you
 already know you need in ONE message.
 
 ## Every dispatch: launched, waited for in your own turn, and fresh (468 T33)
@@ -81,7 +83,7 @@ already know you need in ONE message.
    - `NOT-REVIEWABLE`, or no verdict word: the cycle ends (step 6).
 4. **The round cap.** The fifth round not FAITHFUL ends the cycle: past five the round arbiter rules (`review_round_hooks.rs`
    refuses a sixth dispatch and names `make arbiter-bundle`), and that ruling is the session's to ask, not yours.
-5. **Close.** In the clone, one command each:
+5. **Close.** In the tree, one command each:
    - The ledger: `cd <CLONE> && make ledger-owed WRITE="spec-fidelity rounds 1-<n> on <FEATURE>'s <WHAT, in five words> (<TASK>)"
      AGENT="<each spec-fidelity dispatch's agentId, as its result names it, space-separated>" COMMIT="<FEATURE> <TASK>: its ledger rows"`.
      `AGENT=` writes only those passes and leaves the session's other owed passes to their own writes (464 T87) - by id, since a later
