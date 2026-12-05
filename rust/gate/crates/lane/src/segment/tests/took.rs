@@ -105,7 +105,8 @@ fn lane_211_reads_each_landing_that_took_the_gate_beside_it_as_no_gate_run() {
         if line[REPLY] == true {
             let mut l = line.clone();
             l.as_object_mut().unwrap().remove(REPLY);
-            found.push_str(&format!("{l}\n"));
+            found.push_str(&l.to_string());
+            found.push('\n');
             put(root, ".git/l7r-lane/findings.jsonl", &found);
         } else {
             lane.push(line.clone());

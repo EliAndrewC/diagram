@@ -919,7 +919,8 @@ fn lane_214_reads_its_review_ended_at_its_reply_and_each_gate_run_after_the_firs
         if line[REPLY] == true {
             let mut l = line.clone();
             l.as_object_mut().unwrap().remove(REPLY);
-            found.push_str(&format!("{l}\n"));
+            found.push_str(&l.to_string());
+            found.push('\n');
             put(root, ".git/l7r-lane/findings.jsonl", &found);
         } else {
             lane.push(line.clone());
