@@ -13,12 +13,16 @@
 //! the output file and the tree still held. A brief the command refuses (no free tree, an entry no longer open) or a start that
 //! fails writes the line unmoved at once, the session's as before the knob.
 //!
-//! BEFORE THE GATE ENDS (468 T18's early fix-up): the builder is started only once the attempt has ended and its lint head start is
-//! made, so it is briefed once with every red the gate showed; under the knob the early `owed` line, and each wake for reds appended
-//! before the start ([`deferred`]), are written moved with [`DEFERRED`] and no process - the runner briefs at the gate's end. A
-//! decision, the easier route: one brief a fix-up, never two builders for one repair. BUT A GATE BESIDE THE OWED REVIEW (468 T206)
-//! makes no head start at its end, so its early line starts the builder at once (`runner/run/fixup.rs`, `early`), and the gate's
-//! later reds reach it as AFTER THE START says.
+//! BEFORE THE GATE ENDS (468 T18's early fix-up; T227): the early `owed` line STARTS THE BUILDER, whatever gate runs - its lint head
+//! start made first in a tree of its own (`runner/run/fixup.rs`, `early`; `fixup/head.rs`, `beside`), and the gate's later reds
+//! reaching it as AFTER THE START says; the gate's end makes no second head start for it ([`started`]). WHY: over the 27 runner
+//! fix-ups of 2026-12-05 the wait from the `fixup` line to the builder's launch held 66.1 of 426.6 minutes (median 1.7; the lint
+//! and coverage batches' median 3.8, 40.3 minutes), while the builder's own median was 11.0 (468 T220,
+//! `dev/measurements/2026-12-05/468-t220-fixup-time/results.md`). Until T227 only a gate beside the owed review (468 T206) started
+//! it there and every other gate held it for its end, one brief with every red: that cost is the restart's now. ONE LINE IS STILL
+//! HELD: a head start the side tree would take whole (468 T93, T207) starts no builder, and its line and each wake for reds
+//! appended before a start ([`deferred`]) are written moved with [`DEFERRED`] and no process - the gate's end (an attempt's, in the
+//! lane's tree) or the poll beside the review (`head::held`) takes it whole or briefs the builder.
 //!
 //! AFTER THE START (468 T92): the guards keyed on `agent_id` (the context cap, its band and handoff, the claims split, the
 //! confinement) know the headless builder by `L7R_LANE_AGENT` and the marker in its first prompt (`l7r_shared::context::headless`);
@@ -299,6 +303,17 @@ pub fn ended_for(lines: &[Value], batch: &str, repair: &str) -> bool {
     })
 }
 
+/// Batch `batch`'s repair `repair`, its last `owed` line among `lines` where that line is a builder the runner started (moved, its
+/// [`FIELD`]): what [`appended`] and [`ride`] read, and the gate's end, which makes no second head start for it (468 T227).
+#[must_use]
+pub fn started<'a>(lines: &'a [Value], batch: &str, repair: &str) -> Option<&'a Value> {
+    lines
+        .iter()
+        .rev()
+        .find(|l| l["event"] == "owed" && l["batch"] == batch && l["repair"] == repair)
+        .filter(|l| l[MOVED] == true && l[FIELD].is_string())
+}
+
 /// `fields` marked as the runner's to brief at the gate's end ([`DEFERRED`]).
 pub fn defer(fields: &mut Value) {
     if let Some(m) = fields.as_object_mut() {
@@ -332,12 +347,7 @@ pub enum Appended {
 #[must_use]
 pub fn appended(common: &Path, proc: &Path, (batch, repair): (&str, &str)) -> Appended {
     let lines = log::read(common);
-    let Some(last) = lines
-        .iter()
-        .rev()
-        .find(|l| l["event"] == "owed" && l["batch"] == batch && l["repair"] == repair)
-        .filter(|l| l[MOVED] == true && l[FIELD].is_string())
-    else {
+    let Some(last) = started(&lines, batch, repair) else {
         return Appended::Unowned;
     };
     if !l7r_shared::tiers::runner_dispatches(common) || !nothing_arrived(common, &lines, batch) {
@@ -435,12 +445,7 @@ pub use l7r_shared::signal::{Target, SIGKILL, SIGTERM};
 #[must_use]
 pub fn ride(common: &Path, (batch, repair): (&str, &str), fields: &mut Value) -> bool {
     let lines = log::read(common);
-    let Some(last) = lines
-        .iter()
-        .rev()
-        .find(|l| l["event"] == "owed" && l["batch"] == batch && l["repair"] == repair)
-        .filter(|l| l[MOVED] == true && l[FIELD].is_string())
-    else {
+    let Some(last) = started(&lines, batch, repair) else {
         return false;
     };
     let Some(m) = fields.as_object_mut() else {

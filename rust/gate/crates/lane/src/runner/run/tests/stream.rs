@@ -729,10 +729,12 @@ mod head;
 mod reply;
 mod unbriefed;
 
-/// 468 T87: at the knob's `runner` the fix-up owed while the gate runs wakes no session - its line written moved and deferred -
-/// and the runner briefs and starts its builder once the attempt has ended, the one brief holding every red the gate showed.
+/// 468 T87, T227: at the knob's `runner` the fix-up owed while the gate runs wakes no session - and since 468 T227 its builder
+/// is started at that early red, its lint head start made in a tree of its own (`fixup::head::beside`), not held for the gate's end:
+/// the attempt's end makes no second head start and writes no second owed line (468 T220: the wait to the builder's launch held
+/// 66.1 of 426.6 fix-up minutes on 2026-12-05).
 #[test]
-fn at_lane_dispatch_runner_the_early_fix_up_is_held_and_its_builder_started_at_the_gate_s_end() {
+fn at_lane_dispatch_runner_the_early_fix_up_starts_its_builder_while_the_gate_still_runs() {
     let w = streaming("lane-stream-runner", &phase("lint"));
     w.hand_in("461", "T01", "lib/a.txt", "a\n");
     l7r_shared::tiers::set(
@@ -773,26 +775,28 @@ fn at_lane_dispatch_runner_the_early_fix_up_is_held_and_its_builder_started_at_t
     };
     assert_eq!(step(&l), Ok(true));
     assert_eq!(seen(&w), "early");
+    // the builder started at the early red, before the attempt's `run` line; the attempt's end owes nothing again
     assert_eq!(
         w.events(),
-        ["batch", "carry", "fixup", "owed", "run", "fixup", "owed", "move"]
+        ["batch", "carry", "fixup", "owed", "move", "run", "fixup"]
     );
     let lines = w.lane();
+    assert_eq!(lines[3]["repair"], "r1");
     assert_eq!(lines[3]["moved"], true);
-    assert_eq!(lines[3]["deferred"], true);
-    assert!(lines[3].get("pid").is_none());
-    assert_eq!(lines[6]["repair"], "r1");
-    assert_eq!(lines[6]["builder"], pool.to_string_lossy().as_ref());
-    assert!(lines[6]["line"]
+    assert!(lines[3].get("deferred").is_none());
+    assert_eq!(lines[3]["builder"], pool.to_string_lossy().as_ref());
+    assert!(lines[3]["line"]
         .as_str()
         .unwrap()
-        .starts_with("lane: batch lane-1's fix-up (repair r1), its gate ended (lib lint): "));
-    // the early line's brief said again, as the line the session reads where the start fails (f168)
-    assert!(lines[6]["line"].as_str().unwrap().contains(
-        " - ONE fix-up builder is owed (repair r1, kind fixup), its one commit on top of refs/l7r/batch/lane-1 the batch's next attempt - brief it: make builder-brief T=T01 F=461 KIND=fixup"
-    ));
-    assert_eq!(lines[7]["move"], "dispatch");
+        .contains("(lib lint), its gate still running"));
+    assert!(lines[3]["line"]
+        .as_str()
+        .unwrap()
+        .contains("brief it: make builder-brief T=T01 F=461 KIND=fixup"));
+    assert_eq!(lines[4]["move"], "dispatch");
+    assert_eq!(lines[6]["ended"], true);
     assert!(l7r_shared::lane_wake::take_unread(&w.common).is_empty());
+    assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
 }
 
 /// 468 T87: a wake for reds appended before the runner's builder starts is held for its one brief; once it started, said as before.

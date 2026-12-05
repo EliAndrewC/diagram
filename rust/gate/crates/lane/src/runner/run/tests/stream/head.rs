@@ -192,6 +192,8 @@ fn a_lint_red_the_head_start_fixes_whole_is_the_fix_up_s_commit_and_no_builder_i
 }
 
 /// 468 T93: at the knob's `runner` a lint red owed while the gate ran, the head start clean, starts no builder at the gate's end.
+/// Since 468 T227 the head start is made first at the early red, in a tree of its own: whole, it is held (no builder started then
+/// either), and made again at the gate's end in the lane's tree and taken.
 #[test]
 fn at_lane_dispatch_runner_an_early_lint_red_the_head_start_fixes_whole_starts_no_builder() {
     let w = streaming("lane-head-whole-runner", &phase_of(TOOL, "lint"));
@@ -216,11 +218,15 @@ fn at_lane_dispatch_runner_an_early_lint_red_the_head_start_fixes_whole_starts_n
     assert_eq!(seen(&w), "early");
     assert_eq!(
         w.events(),
-        ["batch", "carry", "fixup", "owed", "run", "fixup", "linted"]
+        ["batch", "carry", "fixup", "linted", "owed", "run", "fixup", "linted"]
     );
     let lines = w.lane();
-    let sha = lines[6]["commit"].as_str().unwrap();
+    assert_eq!(lines[3]["held"], true);
+    assert_eq!(lines[4]["deferred"], true);
+    assert!(!w.dir.path().join(fixup::head::SIDE).exists());
+    let sha = lines[7]["commit"].as_str().unwrap();
     assert_eq!(git(&w.clone, &["rev-parse", "refs/l7r/batch/lane-1"]), sha);
+    assert!(lines.iter().all(|x| x["move"] != "dispatch"));
 }
 
 /// 468 T93: the same red owed while the gate ran at the knob's `session` - whose early `owed` line woke the session, so a builder

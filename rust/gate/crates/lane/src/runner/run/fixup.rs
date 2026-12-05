@@ -526,6 +526,11 @@ pub(super) fn owed(
         let r = line["repair"].as_str().unwrap_or_default();
         // no builder can be at work only where the runner holds its brief: the early `owed` line woke no session (468 T93)
         let free = builder::deferred(l.common, (id, r));
+        // 468 T227: the runner's builder started at the early red, its head start made then in a tree of its own - none again
+        // here, where its cherry-pick would meet the builder's own fixes
+        if !free && builder::started(&log::read(l.common), id, r).is_some() {
+            return Ok(true);
+        }
         let head::Head::Words(words) =
             head::start(l, (id, r), (tree, &out.lint), &out.attempt, free)?
         else {
@@ -713,8 +718,11 @@ fn ask(
 /// as below, and the poll takes it once the gate and the review's reply are in with no other red joined (`head::held`), else
 /// briefs the builder (`unbriefed`). Else the builder starts now, its line naming the head start. The gate's later reds join the
 /// builder at work as a red review's late reply does (468 T30, [`reply_after`]): [`wake`] restarts it on the entry as it then
-/// stands, or they ride its hand-in. Any other gate's line is still held for its end (`dispatch::builder`, BEFORE THE GATE ENDS),
-/// where the head start - taken whole, no builder at all (468 T93) - is made in the lane's tree.
+/// stands, or they ride its hand-in. SINCE 468 T227 every gate's line does the same where the runner starts the builder (the stream
+/// passes `beside` then; T220: 66.1 of 426.6 fix-up minutes of 2026-12-05 were the wait to the builder's launch), and the attempt's
+/// end ([`owed`]) makes no second head start for a builder so started; a head start held whole there is made again at the attempt's
+/// end in the lane's tree and taken (468 T93), as before T227. At the knob's `session` a gate not beside the review passes `None`:
+/// its line wakes the session, and the head start comes at its end.
 ///
 /// # Errors
 ///
@@ -734,8 +742,8 @@ pub(super) fn early(
             shown(units),
             todo.len(),
         );
-        // 468 T206, T207: beside the review no head start comes at the gate's end, so it is made now in a tree of its own and the
-        // builder started for what it leaves (the doc above)
+        // 468 T206, T207, T227: the head start made now in a tree of its own and the builder started for what it leaves (the doc
+        // above) - beside the review, whose gate makes none at its end, and wherever the runner starts the builder
         if let Some(lint) = beside {
             let free = l7r_shared::tiers::runner_dispatches(l.common);
             // else held (`free` takes none whole), its line deferred below, as `free` says the knob is `runner`
