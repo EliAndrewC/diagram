@@ -64,5 +64,11 @@
     "why": "the GM's question 2026-12-05: lint-changed at promotion is report-only (464 T153) yet runs in sequence before develop moves - 955 s of 8,339 s over check-1101..1202 (11.5%, p90 23.8 s), 8 reported reds all mended later by the validation batch's lint fix-up (7 batches); blocking minutes with no benefit, the audit's own reopen condition (dev/audits/check-tier-checks.md)",
     "who": "Eli Courtwright",
     "utc": "2026-12-05T17:40:33Z"
+  },
+  "land-tier-checks": {
+    "state": "fixup-partial",
+    "why": "the GM 2026-12-05, Validation re-runs only what the fix-up touched (468 T203)",
+    "who": "Eli Courtwright",
+    "utc": "2026-12-05T18:48:33Z"
   }
 }
