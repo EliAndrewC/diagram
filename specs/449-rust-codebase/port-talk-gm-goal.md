@@ -1004,3 +1004,28 @@ bisection. The reviewer's question stands as he put it: is a bisection by prefix
 the established practice for a merge or promotion queue, or is there an established better one (other queues' strategies -
 splitting the batch, testing halves in parallel, or the like) to copy, or is practice unsettled so that we must work it out?
 
+For the process reviewer, 2026-12-05 - one repair builder for several ejected commits, or one each? (the GM, dictated)
+
+<!-- SOURCE: GM NOTES -->
+> Let's say that we eject two commits. ... if we eject two commits, does a single builder end up handling both of them, or does that end up being two different tasks or whatever? I think it probably should be just one, right? Like, that does seem optimal to me. But what is the current behavior, and why?
+<!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> Well, I mean, if the thing that is broken is that there are failing unit tests, for example, then I guess just all of the correctness checks are fundamentally things that have the same shape of repair, which is keep iterating on them until failing correctness checks pass. So even if the two tasks that produce the commits are from completely different features, which are completely unrelated and from different parts of the code base, it still seems like a single builder feels intuitively right to me, because the only thing that that builder is really doing is getting the checks to pass. So why is two ever better than one then? Obviously, all of this, this question and our exchange here, is good context to pass along to our process reviewer notes, regardless of what we end up settling here and now.
+<!-- END SOURCE -->
+
+Today's behavior (read from the code 2026-12-05): each commit promotion ejects is ONE repair entry with its own builder, which
+the promotion runner starts itself (`rust/gate/crates/lane/src/dispatch/builder/tier.rs`); validation files each attribution
+group as its own repair (`runner/run/eject.rs` `file_groups`), but a batch's in-place reds go to ONE fix-up builder, so the two
+stages differ; two repairs of the same red collapse into one (468 T141, "one repair a failure"). The session's account of why
+two, for the reviewer to weigh against his: (a) promotion finds the second bad commit only after ejecting the first, so the
+first repair has usually started; (b) a failing test is not always mechanical to fix - whether the test or the code is wrong
+rests on that task's intent, so a repair reads its own task's spec and Decisions, and one builder would load both; (c) one
+commit fixing two unrelated tasks couples them - if either fix is still red, both are ejected again; (d) two run in parallel.
+For one, his side: the repair's shape is the same ("keep iterating until the correctness checks pass"); one builder's startup
+and context instead of two (token cost, which the GM ranks with throughput); and consistency with validation's single fix-up.
+Unmeasured: tokens and minutes per repair builder, and how often two ejections of one snapshot share a crate. The session's
+own lean: the GM's one builder, handing in one commit per ejected task (`make builder-done T=` takes several tasks, ALSO=),
+the second ejection appended to the running repair as the fix-up's late units are (`runner/run/fixup/late.rs`) - the
+reviewer's to measure and rule.
+
