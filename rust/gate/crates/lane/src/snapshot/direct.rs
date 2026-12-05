@@ -407,8 +407,27 @@ fn run_group(
 /// Each group of the move run ([`run_group`]), a refused group run again while ticks went since its last run - so a home whose
 /// ticks a fix pending on a later hand-in's task held goes once that task's tick has (468 T167) - until a round runs none; each
 /// group's ticks, last refusals and triggers, in group order.
+///
+/// THE MOVE'S TASKS ALREADY TICKED AT `tree`'s HEAD START AS GONE (468 T171, f236): such a task is never ticked again, so it would
+/// never enter `gone`, and a fix it carries for another feature's home would hold that home on every later step though its carrier
+/// is on main (an over-refusal the parent code excused); counted gone, the home's hold is excused and its fix settled.
 fn run_groups(tree: &Path, groups: &[Group], note: &str, homes: &mut Vec<PathBuf>) -> Vec<Ran> {
     let mut gone: Vec<landing::Ticked> = Vec::new();
+    for g in groups {
+        let Some(dir) = &g.dir else { continue };
+        let name = l7r_gate_reviews::reviews::gm_review::name(dir);
+        let text = l7r_shared::speckit::tasks::all_text_at(tree, "HEAD", &g.feature);
+        for t in g
+            .own
+            .iter()
+            .filter(|t| l7r_shared::speckit::tasks::archived(&text, t))
+        {
+            let ticked = (name.clone(), t.clone());
+            if !gone.contains(&ticked) {
+                gone.push(ticked);
+            }
+        }
+    }
     let mut ran: Vec<Option<Ran>> = groups.iter().map(|_| None).collect();
     loop {
         let mut moved = false;

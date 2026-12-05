@@ -874,6 +874,30 @@ fn a_carrier_s_refused_tick_leaves_no_row_in_its_home_s_log_and_the_fix_pending(
     assert_eq!(landing::pending(&w.root).len(), 1);
 }
 
+/// 468 T171 (f236): a carrier whose box is already ticked at the tree's HEAD (ticked in an earlier step, archived, so never ticked
+/// again and never in the move's ticks gone) still counts as gone - its home's hold is excused and its fix settled, once.
+#[test]
+fn a_carrier_already_ticked_on_main_excuses_its_home_s_hold_and_settles_the_fix() {
+    use l7r_gate_reviews::reviews::closing::landing;
+    let (w, origin) = world("direct-carrier-ticked");
+    let side = home_and_carrier(&w);
+    let both = handed_in_as(
+        &w,
+        &side,
+        &[("78-y", BLOCKING), ("77-x", "- [x] T02 the carrier")],
+        "78 T01,77:T02",
+    );
+    pend_home_fix(&w, "T02", &both);
+    assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
+    let l = &of(&w, direct::EVENT)[0];
+    assert_eq!(l["ticked"], serde_json::json!(["78 T01"]), "{l}");
+    assert!(l["tick_why"].is_null(), "{l}");
+    let log = home_log_on_main(&origin);
+    assert_eq!(log.matches("\"fix_of\":\"ask:home\"").count(), 1, "{log}");
+    assert!(log.contains("landed with 77-x T02"), "{log}");
+    assert!(landing::pending(&w.root).is_empty());
+}
+
 /// 465 T01: a log the refused tick's undo cannot put back is said in `why`, beside the feature; a settled fix whose ticks all went
 /// hands its triggers on, and no fix does nothing.
 #[test]
