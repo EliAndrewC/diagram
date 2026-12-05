@@ -16,3 +16,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
+- [ ] T60 [bugfix] the no-poll guard's ceiling rewrite breaks a for loop: a POLL_OK wait of the shape bash -c 'for i in $(seq 1 30); do ...; sleep 30; done' was rewritten to 'for i in $(seq 1 30) || { [ ... -ge 5400 ] && { echo WAIT TIMED OUT ...; exit 4; }; }; do', a bash syntax error (exit 2; 2026-12-05 ~18:55Z, the coordinator's retry of make tiers SET=land-tier-checks=fixup-partial); insert the ceiling inside the loop body (or into a while condition only), never into a for header; red-first on that exact command
+      research: rendering
