@@ -1279,6 +1279,13 @@ Declined: holding the run for the GM's 1-per-2 bar on every filing (all counts m
 
 **Amended** (the GM, 2026-12-05 ~15:05Z: "also please raise the soft cap to 90%"). The weekly soft cap goes from 70% to 90%, so the hard stop moves from 75% to 95% (`usage_cap.py cap 90`; the account read 58% when it was raised). The run carries on under the new figure. What would lower it again: another word from the GM.
 
+**463 reordered: delete the old clone before step 11** (the session, 2026-12-05 ~15:25Z). This answers the GM's "I do want to delete the old clone and trees Before we begin" (the process reviewer). The escalation check ruled the order the session's own call (MERGE: the GM's ruling ties the deletion to "confirmed to work" and "no unsaved work", never to step 11).
+- **The new order.** Steps 12 (park) and 13 (delete) of `diagram-backlog` and its 9 old trees now run before step 11. Step 11 (the old layout's code arms and about 68 test units, plan.md:608-622) follows the reviewer's start, or becomes its test material.
+- **Why it is safe.** `make layout-check STEP=park` shows 5 of 6 preconditions standing. The tool asks nothing of step 11. The sixth is 3 commit tips no ref reaches: 470 T59's build half b3a5937115, superseded on main by a9104c663a; a stash of 451 plan edits from 11-23; the old review tree's 11-25 gate record.
+- **The route.** That clone has 3 stashes (10-28, 11-03, 11-23), one of them among the 3 tips. Those tips, the other 2 stashes and diagram-research's 30 commits (T37) are pushed to archive refs on origin, so nothing is lost. Then park, land one batch, delete. Rollback is easier with step 11 not yet done (plan.md, Step 12's Rollback).
+- **What stays until step 11.** `.clones/.tools`, `.session-clones` and `diagram-backlog-pages`: live code still reads RESEARCH-CLAIMS.md, the session map and render-sync.log there.
+- **What would reopen it.** A park or delete precondition that fails because of a live reader of `diagram-backlog`.
+
 ## The host's io is reported, not deciding; its owed steps given back (470 T119, from 470 T118's measurement, 2026-12-05)
 
 **DECIDED** (on the GM's ask, 2026-12-05, with the count held at 2 by "host io full avg300 over 5% for 10 min (13.6% now)": "see
