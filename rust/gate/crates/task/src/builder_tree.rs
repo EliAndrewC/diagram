@@ -39,8 +39,8 @@
 //!   tree freed, it and its build cache left in place, brought to HEAD where nothing holds it - parked at the shared tools' good
 //!   build's commit instead where the tools are on for the clone, so its next make runs that build (461 T216, `park.rs`); a task
 //!   holding no tree is a quiet exit 0, and `landed` exits 0 whatever happens, saying so - a release never fails a landing. A tree
-//!   whose every holding task is ticked in its feature's `tasks.md` (or archived in `tasks-done.md`) is free at the next handout
-//!   whatever landed it.
+//!   whose every holding task is ticked in its feature's `tasks.md` (or archived in `tasks-done.md`) is named with its release at
+//!   each handout and left held, never freed under a working builder (468 T172).
 //! - `list` (`make builder-trees`): each tree, who holds it, since when, its cache's size, and `LANDED` beside a held tree whose
 //!   work `origin/main` holds (461 T174).
 //! - `pushed` (`scripts/sync-with-main.sh done`, after its push; 461 T174, `pushed.rs`): each builder's tree whose work the push
