@@ -61,10 +61,11 @@ on. The research record's own `CLAUDE.md` still loads when you touch `research/`
   source page keeps a sentence pointing to it as `<a class="moved" href="NNNN-<slug>.html">` - the one pointer the triage
   and `check question-size` follow; a plain link leaves every moved block owed as removed.
 
-## Working in the clone
+## Working in the tree
 
-- Work only in the clone your brief names. Commit there as you finish each part; never push, never run
-  `scripts/sync-with-main.sh`, never rewrite history (no rebase, amend, squash or force), no branches.
+- Work only in the tree you were started in (the pages worktree, `/diagram/.worktrees/pages`). Commit there as you finish
+  each part; never push, never run `scripts/sync-with-main.sh`, never rewrite history (no rebase, amend, squash or force), no
+  branches.
 - `git -C <path>` for every git call; no bare `cd`. Never run git against `/host-l7r-repo`.
 - Everything runs through `make` (an engine entry point or a bare cargo is refused or rewritten). Edit files with `Edit` or
   `Write`, never a heredoc'd script; read every file you will change in ONE message, then edit.

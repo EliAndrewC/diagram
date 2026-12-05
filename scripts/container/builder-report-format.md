@@ -13,8 +13,8 @@ session, even though it's supposed to be for orchestration, with most of the stu
 that?"). On 2026-11-30 each of 30+ builder reports was 40-80 lines, read and relayed in the coordinating session and re-read on its
 every later turn - its largest share of tokens. So the full report below is WRITTEN, with the Write tool, to the file your block's
 REPORT line names: `<git common dir>/l7r-reports/<feature>-<task>.md` (a bundle's first task; the common dir is
-`git -C <tree> rev-parse --path-format=absolute --git-common-dir`, the clone's `.git` beside `l7r-handoffs/`; the context cap's
-exit and its wrap-up band let that Write through as they do the handoff's). Write it after the hand-in, so STATE carries its outcome.
+`git -C <tree> rev-parse --path-format=absolute --git-common-dir`, `/diagram`'s `.git` that every worktree shares, beside
+`l7r-handoffs/`; the context cap's exit and its wrap-up band let that Write through as they do the handoff's). Write it after the hand-in, so STATE carries its outcome.
 Your FINAL MESSAGE is then these three lines and nothing else:
 
     STATE: <the task>; STOP POINT met | NOT met: <what is open> | stopped before building: <why>; handed in: <the done ref> <its commit> | refused: <first reason> | conflict: <paths> | nothing staged or committed
@@ -36,5 +36,5 @@ The file, in this FIXED FORMAT (agenda item 14, measured 2026-11-26 on 38 report
  CLAIMS: `none owed, none touched`, or the keys touched or restated, what `make claims-owed` lists, and the bundle's path.
  COMMIT: handed in, `make builder-done`'s next-dispatch line as it printed it, and nothing else; otherwise the tree; each NEW (untracked) file or directory by path; `modified: <n> tracked files` (not listed: `git add -u` takes them); a file to leave out, with why; words the commit message must carry.
  FOR THE SESSION: one line for each thing the session must do, decide or know that no other field says - a command to run after the landing, a section not to edit again, words to confirm, a friction for the parallel-work notes, a note addressed to it. No cap.
- CANDIDATES: one line for each thing you found and left, which YOU FILED from your tree (`make task-add F=<feature> TITLE="..."`, 451 T289: its id is one no other tree of the clone can take) - `filed: T<n>`, then its title with its paths and figures. One the command refused is `NOT filed: <its refusal>`, then the title. No cap.
+ CANDIDATES: one line for each thing you found and left, which YOU FILED from your tree (`make task-add F=<feature> TITLE="..."`, 451 T289: its id is one no other worktree of the repository can take) - `filed: T<n>`, then its title with its paths and figures. One the command refused is `NOT filed: <its refusal>`, then the title. No cap.
 No other section in the file: no "how to test", no list of modified paths, no passing check, no restatement of the plan section.
