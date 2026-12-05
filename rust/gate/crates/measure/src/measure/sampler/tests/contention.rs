@@ -8,12 +8,13 @@ use crate::measure::sampler::{host_diag, utc, work, DIR, PID};
 use l7r_shared::builder_auto;
 
 /// A stand-in `host-diag`: a script printing a reading of two scopes, this container's (its fixture `memory.current`, 8 GiB) and
-/// one busy other; the host's command is its first argument, which it ignores.
+/// one busy other, its CPU 3 cores a 10-second sample (its `usage_usec` up 30 s a run, counted in a file beside it; an io wait
+/// alone is no busy container since 470 T144); the host's command is its first argument, which it ignores.
 fn stand_in(dir: &std::path::Path) -> String {
     let path = dir.join("host-diag");
     put(
         &path,
-        "#!/bin/sh\necho 'scope aaaaaaaaaaaaaaaaaaaa'\necho 'mem 8589934592'\necho 'scope bbbbbbbbbbbbbbbbbbbb'\necho 'mem 1000'\necho 'io full avg10=20.00 avg60=16.50 avg300=10.00 total=1'\necho 'usage_usec 5'\n",
+        "#!/bin/sh\necho 'scope aaaaaaaaaaaaaaaaaaaa'\necho 'mem 8589934592'\necho 'scope bbbbbbbbbbbbbbbbbbbb'\necho 'mem 1000'\necho 'io full avg10=20.00 avg60=16.50 avg300=10.00 total=1'\nn=$(($(cat \"$0.n\" 2>/dev/null || echo 0) + 30000000)); echo $n > \"$0.n\"; echo \"usage_usec $n\"\n",
     );
     l7r_gate_core::write_executable(&path, &std::fs::read_to_string(&path).unwrap());
     path.to_string_lossy().into_owned()
@@ -39,11 +40,11 @@ fn the_loop_reads_the_others_steps_the_count_down_and_takes_its_step_away_at_its
     assert_eq!(first["own_scope"], "aaaaaaaaaaaa");
     assert_eq!(
         first["others"],
-        json!([{"id": "bbbbbbbbbbbb", "mem": 1000, "io_full": [20.0, 16.5, 10.0], "cpu_us": 5, "rbytes": 0, "wbytes": 0}])
+        json!([{"id": "bbbbbbbbbbbb", "mem": 1000, "io_full": [20.0, 16.5, 10.0], "cpu_us": 30_000_000, "rbytes": 0, "wbytes": 0}])
     );
     assert_eq!(during.unwrap()["count"], 3);
     let log = super::super::read(&env.common.join(DIR).join("sampler.log"));
-    assert!(log.contains("2026-11-26T12:00:10Z builders 4 -> 3 (ceiling 4): another container (bbbbbbbbbbbb) busy"), "{log}");
+    assert!(log.contains("2026-11-26T12:00:20Z builders 4 -> 3 (ceiling 4): another container (bbbbbbbbbbbb) busy"), "{log}");
     // the sampler's end removed its pid file and its stepped count with it
     assert!(!stepped.exists() && !env.common.join(PID).exists());
     // the ceiling read from the tiers where no test names it: no clone holds the fixture, so the default

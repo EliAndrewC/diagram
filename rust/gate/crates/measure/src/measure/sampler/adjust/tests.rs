@@ -29,7 +29,7 @@ fn calm(at: u64) -> Seen {
 
 fn busy(at: u64) -> Seen {
     Seen {
-        busy: vec![("d0f463e1a723".to_owned(), 16.5, 0.4)],
+        busy: vec![("d0f463e1a723".to_owned(), 16.5, 2.4)],
         ..calm(at)
     }
 }
@@ -41,7 +41,7 @@ fn another_busy_container_steps_down_at_once_but_never_under_two_nor_within_the_
     assert_eq!(step.to, 3);
     assert_eq!(
         step.why,
-        "another container (d0f463e1a723) busy: io full avg60 16.5% (over 3), 0.40 cores (over 2)"
+        "another container (d0f463e1a723) busy: 2.40 cores (over 2), io full avg60 16.5% (reported only)"
     );
     assert_eq!(decide(&h, 2, 4, None, 10), None);
     assert_eq!(decide(&h, 3, 4, Some(10_000 - STEP_GAP_S + 10), 10), None);
@@ -124,6 +124,7 @@ fn the_count_steps_back_up_once_quiet_and_calm_for_their_windows_never_past_the_
 fn a_row_is_read_for_its_host_and_its_busy_others() {
     let row = json!({"host": {"io_full": [1.0, 2.0, 7.5]}, "others": [
         {"id": "a", "io_full": [0.0, 1.0, 0.0], "cpu_cores": 0.5},
+        // b's io wait alone is reported, not busy (470 T144)
         {"id": "b", "io_full": [0.0, 3.5, 0.0]},
         {"id": "c", "cpu_cores": 2.5}]});
     assert_eq!(
@@ -131,7 +132,7 @@ fn a_row_is_read_for_its_host_and_its_busy_others() {
         Seen {
             at: 5,
             host300: Some(7.5),
-            busy: vec![("b".to_owned(), 3.5, 0.0), ("c".to_owned(), 0.0, 2.5)],
+            busy: vec![("c".to_owned(), 0.0, 2.5)],
             held: 0,
             slot: None,
             mem: None,
@@ -160,9 +161,9 @@ fn a_step_is_written_where_the_queue_reads_it_and_on_the_lane_s_log() {
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     let mut a = Adjuster::new();
-    let mut hot = json!({"host": {"io_full": [1.0, 2.0, 1.0]}, "others": [{"id": "d0f463e1a723", "io_full": [9.0, 9.0, 9.0]}]});
+    let mut hot = json!({"host": {"io_full": [1.0, 2.0, 1.0]}, "others": [{"id": "d0f463e1a723", "io_full": [9.0, 9.0, 9.0], "cpu_cores": 3.0}]});
     let said = a.after(&common, &mut hot, 1_795_694_400, 4, 10).unwrap();
-    assert_eq!(said, "2026-11-26T12:00:00Z builders 4 -> 3 (ceiling 4): another container (d0f463e1a723) busy: io full avg60 9.0% (over 3), 0.00 cores (over 2)");
+    assert_eq!(said, "2026-11-26T12:00:00Z builders 4 -> 3 (ceiling 4): another container (d0f463e1a723) busy: 3.00 cores (over 2), io full avg60 9.0% (reported only)");
     let rec = builder_auto::record(&common).unwrap();
     assert_eq!(
         (
@@ -566,6 +567,7 @@ fn a_row_s_shared_cap_is_read_in_gib_and_a_step_on_it_records_its_figures() {
 }
 
 mod host_report_only;
+mod idle_io;
 mod mirror;
 mod pids;
 mod reasons;
