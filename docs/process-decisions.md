@@ -1294,6 +1294,16 @@ The run's stop rule held 18 follow-ups. The GM, asked which to release: "yes ple
 
 Headless builders DO read the fixed prefix from cache: 29 builder launches over two days each read 11.7-13.0k tokens (the system prompt and tools) on their first request and wrote ~20k. In-session general-purpose subagents read a median 18.7k and wrote ~23k; defined-agent subagents (spec-fidelity, escalation-check, ...) usually read 0 and wrote 7-14k. The ~20k each launch writes is per-launch content placed before stable content: the working directory and environment, then both CLAUDE.md files, the git status and the brief. Under the prompt-cache rule above, the fix is order - the stable text ahead of the tree and git status - filed as a 470 task (the cache order).
 
+## The park is deleted without an archive (the GM, 2026-12-05)
+
+**DECIDED** (the GM, ~17:20Z, dictated): "while I understand the desire to back those things up j- as a just-in-case measure,
+um, I think we can just delete them because at this point, we have progressed so far that even if it turned out that there was
+work that we ended up duplicating because we lost it there, I think it will be less effort to duplicate it than it would be to
+look it up in the archive. So I think we can just straightforwardly get rid of those old clones and stuff without archiving
+them". It replaces the session's ruling of ~17:10Z (a local bundle of the park's 2,189 + 8 + 32 + 4 unreached commits and a tar
+of its 955 MB of non-git files, two unsaved patches among them, before 463 T193 deletes the park). T193 quotes the tips'
+reachability (step 12's check) and deletes. Nothing reopens it: the deletion is the point of no return.
+
 ## The two stages are PROMOTION and VALIDATION; "land" stays generic (the GM, 2026-12-05)
 
 **DECIDED** (the GM, 2026-12-05, dictated): "we say that things land on any branch. So something can land from a builder onto
