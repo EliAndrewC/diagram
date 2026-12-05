@@ -637,7 +637,7 @@ rule separates a regression from a pre-existing defect found nearby); the tag al
 warned of). Reopens if the untagged sha-named count runs above the tagged count for a week, or the unclassified list exceeds a fifth
 of the filed.
 
-### For the process reviewer: four kinds of new task, counted apart (the GM, 2026-12-05)
+### For the process reviewer: kinds of new task, counted apart - four examples, the reviewer's own categories (the GM, 2026-12-05)
 
 The GM, 2026-12-05 (dictated), for the process reviewer's notes: "oftentimes, we will have a feature or a set of tasks within
 a feature where one or more of the initial tasks is to perform an assessment or a review or take some measurements or do some
@@ -653,7 +653,12 @@ more tasks that the feature had asked to be filed once we were at the appropriat
 whatever measurements we're taking or metrics that we are using to decide what is us doing well versus doing poorly kind of
 recognizes the inherent differences between these things."
 
-The four kinds, and what tells them apart today:
+The GM, the same afternoon: "To be clear, I am NOT saying those are the ONLY categories - those were examples. The process
+reviewer might need to periodically assess the categories for itself, including when creating them in the first place!" So
+the four below are his EXAMPLES, not a fixed list: the reviewer sets its categories itself when it first builds its metrics,
+and reassesses them periodically.
+
+The four examples, and what tells them apart today:
 1. **A regression**: a defect a change we landed introduced. The `[regresses: <ref>]` tag and its cross-check above (471 T18)
    already count it apart.
 2. **A landing finding of no defect**: a lint, a wording or a format red met at the gate or a tier review and mended in a
