@@ -637,6 +637,38 @@ rule separates a regression from a pre-existing defect found nearby); the tag al
 warned of). Reopens if the untagged sha-named count runs above the tagged count for a week, or the unclassified list exceeds a fifth
 of the filed.
 
+### For the process reviewer: four kinds of new task, counted apart (the GM, 2026-12-05)
+
+The GM, 2026-12-05 (dictated), for the process reviewer's notes: "oftentimes, we will have a feature or a set of tasks within
+a feature where one or more of the initial tasks is to perform an assessment or a review or take some measurements or do some
+design work or gather requirements or whatever it is in order to be able to file a bunch of other tasks. so anytime that
+happens, we're gonna find ourselves in a situation where we completed one task and then we opened 10, or sometimes more than
+that. sometimes we complete a task and then file a new feature that has 50 tasks already filed." ... "if we make five bug
+fixes, and in the course of making those five bug fixes, we realize as part of landing on main that we introduced two new
+bugs, then that is an important ratio to understand. but that is different from us fixing five bugs and then having a linting
+error. And that situation, as well as the other one, are different from us fixing five bugs and then realizing that there is
+another bug that was already present that we had never noticed. and all of those situations are extremely categorically
+different from fixing five bugs as the initial part of a feature and then as the initial part of that same feature, filing 10
+more tasks that the feature had asked to be filed once we were at the appropriate place for it. So we should make sure that
+whatever measurements we're taking or metrics that we are using to decide what is us doing well versus doing poorly kind of
+recognizes the inherent differences between these things."
+
+The four kinds, and what tells them apart today:
+1. **A regression**: a defect a change we landed introduced. The `[regresses: <ref>]` tag and its cross-check above (471 T18)
+   already count it apart.
+2. **A landing finding of no defect**: a lint, a wording or a format red met at the gate or a tier review and mended in a
+   fix-up. Most never become a task (468 T152 refuses a trivial filing), but a carried review finding does (468 T178, T192,
+   T195 and T196 are tier-review findings, a mix of this kind and the first).
+3. **A pre-existing defect found nearby**: present before the change, never noticed (463 T180-T186, old "clone" wording that
+   step 10's builders found). Nothing marks it yet.
+4. **A planned filing**: tasks a feature asked to be filed once an assessment, measurement, design or earlier step reached
+   the right place, e.g. 463 T034-T036 (write steps 11-13's tasks; step 11 alone is about 68 units) or a feature filed with
+   its tasks. Nothing marks it yet, so today's opened-against-closed counts treat it as growth.
+
+So the open-against-closed ratio this session has quoted (2026-12-05: 463, 18 open at the day's start, 13 closed, 9 filed and
+still open) mixes all four. What would change it: the process reviewer's metrics, which this entry hands it; a task to tag the
+third and fourth kinds at `make task-add` (as REGRESSES= tags the first) is the reviewer's to file or decline.
+
 ## The memory line reserves less than the runners' whole peaks; the count is not the peak's lever (470 T40, decided by the measuring session, 2026-12-02)
 
 Memguard killed the correctness tier's runner twice on 2026-12-02. The first kill came at 01:40Z, at 9.53 GiB shared on the
