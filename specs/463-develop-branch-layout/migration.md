@@ -655,3 +655,40 @@ fixup-ended 40, hand-in 3, held 1, keep 11, kept 1; `staging` `8b8e7e0771`, `dev
 SC-005 closed: the old clone, its parked `.git` and the two old clones are gone, and nothing reads them.
 
 **Rollback.** None: a restore would need only a clone of `origin`, which holds every commit a ground read.
+
+## The decisions of 2026-12-05 on steps 11-13's order and the park (moved here from docs/process-decisions.md, the GM's question that day: one-time decisions of this feature, not standing process)
+
+**463 reordered: delete the old clone before step 11** (the session, 2026-12-05 ~15:25Z). This answers the GM's "I do want to delete the old clone and trees Before we begin" (the process reviewer). The escalation check ruled the order the session's own call (MERGE: the GM's ruling ties the deletion to "confirmed to work" and "no unsaved work", never to step 11).
+- **The new order.** Steps 12 (park) and 13 (delete) of `diagram-backlog` and its 9 old trees now run before step 11. Step 11 (the old layout's code arms and about 68 test units, plan.md:608-622) follows the reviewer's start, or becomes its test material.
+- **Why it is safe.** `make layout-check STEP=park` shows 5 of 6 preconditions standing. The tool asks nothing of step 11. The sixth is 3 commit tips no ref reaches: 470 T59's build half b3a5937115, superseded on main by a9104c663a; a stash of 451 plan edits from 11-23; the old review tree's 11-25 gate record.
+- **The route.** That clone has 3 stashes (10-28, 11-03, 11-23), one of them among the 3 tips. Those tips, the other 2 stashes and diagram-research's 30 commits (T37) are pushed to archive refs on origin, so nothing is lost. Then park, land one batch, delete. Rollback is easier with step 11 not yet done (plan.md, Step 12's Rollback).
+- **What stays until step 11.** Only the `.clones/` entries live code still reads: `.clones/RESEARCH-CLAIMS.md` (`pages/src/research_claims.rs:49`), `.clones/.session-clones` (`guard/shared/src/session.rs:183`), `.clones/.tools` (`record/src/record/sources.rs:32`) and `.clones/.render-sync.log` (`measure/maps_moved.rs:218`). `diagram-backlog-pages` has no live reader: it is parked at step 12 and deleted at 13 with the rest (plan amendment, round 2 FAITHFUL, 00775f0296).
+- **What would reopen it.** A park or delete precondition that fails because of a live reader of `diagram-backlog`.
+
+**The park is deleted without an archive (the GM, 2026-12-05).**
+
+**DECIDED** (the GM, ~17:20Z, dictated): "while I understand the desire to back those things up j- as a just-in-case measure,
+um, I think we can just delete them because at this point, we have progressed so far that even if it turned out that there was
+work that we ended up duplicating because we lost it there, I think it will be less effort to duplicate it than it would be to
+look it up in the archive. So I think we can just straightforwardly get rid of those old clones and stuff without archiving
+them". It replaces the session's ruling of ~17:10Z (a local bundle of the park's 2,189 + 8 + 32 + 4 unreached commits and a tar
+of its 955 MB of non-git files, two unsaved patches among them, before 463 T193 deletes the park). T193 quotes the tips'
+reachability (step 12's check) and deletes. Nothing reopens it: the deletion is the point of no return.
+
+**Step 11 is the first shakedown run, on the GM's go (the GM, 2026-12-05).**
+
+**DECIDED** (the GM, ~20:00Z, dictated): before the process reviewer, run a set of ordinary tasks through the current system "to
+make sure that everything basically works", because past runs of a dozen tasks at once found "really ... basic issues where
+things were not able to land, or they had to be rescued and fixed by hand, or they got stuck". The set: 463 step 11 (T034 writes
+its units, about 68; R0 lands last). Its conditions, in his words: it starts only after the lint changes land (468 T212, T213's
+verdict, T214) and then "explicitly give the go-ahead rather than just having you start this on your own" - the session tells
+him when they are done and waits for his go. He may check in partway, and a run going poorly stops for a talk. His preference
+for what follows: "get the system stable first" before the process reviewer, abandoned if that proves "prohibitively and
+unexpectedly difficult" - the reviewer would help stabilize the system, but "will be much more effective if it is working on a
+system that is already reasonably stable".
+
+Measured against a recorded start time: wall time per task (hand-in to main) and tasks landed per hour; batches, fix-ups,
+ejections and repair builders; every stall and every intervention by hand, logged as it happens; tasks filed during the run by
+kind (a regression the run caused, a pre-existing defect it found, a review finding, a planned filing - step 11's own units are
+planned); and the GM's queued-message waits. The report compares these to the run's start.
+

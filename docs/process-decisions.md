@@ -1294,22 +1294,20 @@ The run's stop rule held 18 follow-ups. The GM, asked which to release: "yes ple
 
 Headless builders DO read the fixed prefix from cache: 29 builder launches over two days each read 11.7-13.0k tokens (the system prompt and tools) on their first request and wrote ~20k. In-session general-purpose subagents read a median 18.7k and wrote ~23k; defined-agent subagents (spec-fidelity, escalation-check, ...) usually read 0 and wrote 7-14k. The ~20k each launch writes is per-launch content placed before stable content: the working directory and environment, then both CLAUDE.md files, the git status and the brief. Under the prompt-cache rule above, the fix is order - the stable text ahead of the tree and git status - filed as a 470 task (the cache order).
 
-## A shakedown run before the process reviewer: 463 step 11, on the GM's go (the GM, 2026-12-05)
+## How a shakedown run is measured (the GM, 2026-12-05)
 
-**DECIDED** (the GM, ~20:00Z, dictated): before the process reviewer, run a set of ordinary tasks through the current system "to
-make sure that everything basically works", because past runs of a dozen tasks at once found "really ... basic issues where
-things were not able to land, or they had to be rescued and fixed by hand, or they got stuck". The set: 463 step 11 (T034 writes
-its units, about 68; R0 lands last). Its conditions, in his words: it starts only after the lint changes land (468 T212, T213's
-verdict, T214) and then "explicitly give the go-ahead rather than just having you start this on your own" - the session tells
-him when they are done and waits for his go. He may check in partway, and a run going poorly stops for a talk. His preference
-for what follows: "get the system stable first" before the process reviewer, abandoned if that proves "prohibitively and
-unexpectedly difficult" - the reviewer would help stabilize the system, but "will be much more effective if it is working on a
-system that is already reasonably stable".
-
-Measured against a recorded start time: wall time per task (hand-in to main) and tasks landed per hour; batches, fix-ups,
-ejections and repair builders; every stall and every intervention by hand, logged as it happens; tasks filed during the run by
-kind (a regression the run caused, a pre-existing defect it found, a review finding, a planned filing - step 11's own units are
-planned); and the GM's queued-message waits. The report compares these to the run's start.
+A SHAKEDOWN is a set of ordinary tasks run through the system end to end to see that it basically works - landings, no rescues
+by hand, nothing stuck - before a change of course that needs a stable system (the first: 463 step 11, before the process
+reviewer; the GM, 2026-12-05: "every time in the past that we have attempted to Run through a dozen tasks or so at a time, it has
+resulted in us finding just really ... basic issues where things were not able to land, or they had to be rescued and fixed by
+hand, or they got stuck"). It starts on the GM's explicit go, once the tooling it depends on has landed, and a run going poorly
+stops for a talk. Measured against a recorded start time:
+- wall time per task (hand-in to main) and tasks landed per hour;
+- batches, fix-ups, ejections and repair builders;
+- every stall and every intervention by hand, logged as it happens;
+- tasks filed during the run by kind - a regression the run caused, a pre-existing defect it found, a review finding, a planned
+  filing (the run's own planned units are not growth);
+- the GM's queued-message waits (the coordinator is busier during one).
 
 ## Validation skips the hook tests when no hook changed (the GM, 2026-12-05)
 
@@ -1346,16 +1344,6 @@ commit per task; a late ejection joins the running repair as validation's fix-up
 promotion's critical path. Built as 468 T200. Not measured: tokens and minutes per repair builder; the process reviewer's notes
 (`specs/449-rust-codebase/port-talk-gm-goal.md`) hold the exchange. What would reopen it: a measured cost of the combined repair
 (re-ejections from coupled fixes, or a repair's context past its budget).
-
-## The park is deleted without an archive (the GM, 2026-12-05)
-
-**DECIDED** (the GM, ~17:20Z, dictated): "while I understand the desire to back those things up j- as a just-in-case measure,
-um, I think we can just delete them because at this point, we have progressed so far that even if it turned out that there was
-work that we ended up duplicating because we lost it there, I think it will be less effort to duplicate it than it would be to
-look it up in the archive. So I think we can just straightforwardly get rid of those old clones and stuff without archiving
-them". It replaces the session's ruling of ~17:10Z (a local bundle of the park's 2,189 + 8 + 32 + 4 unreached commits and a tar
-of its 955 MB of non-git files, two unsaved patches among them, before 463 T193 deletes the park). T193 quotes the tips'
-reachability (step 12's check) and deletes. Nothing reopens it: the deletion is the point of no return.
 
 ## The two stages are PROMOTION and VALIDATION; "land" stays generic (the GM, 2026-12-05)
 
@@ -1405,13 +1393,6 @@ Declined: holding the run for the GM's 1-per-2 bar on every filing (all counts m
 **Amended again** (the GM, 2026-12-05 ~13:05Z: "we can stop worrying about that 6 hour window, since I'm home all day today."). The 6-hour checks end: no further TOOLING RUN CHECK is owed, and neither rule stops the run while he is home and watching. The last check (owed #171, 13:00Z) passed: open tooling tasks at develop 14 -> 10 (463 7, 468 2, 470 1, 472 0, 473 0), main 10; its rule 1 measurement was stopped unfinished, being reported only. What would reopen a window: an unattended run again (overnight or away).
 
 **Amended** (the GM, 2026-12-05 ~15:05Z: "also please raise the soft cap to 90%"). The weekly soft cap goes from 70% to 90%, so the hard stop moves from 75% to 95% (`usage_cap.py cap 90`; the account read 58% when it was raised). The run carries on under the new figure. What would lower it again: another word from the GM.
-
-**463 reordered: delete the old clone before step 11** (the session, 2026-12-05 ~15:25Z). This answers the GM's "I do want to delete the old clone and trees Before we begin" (the process reviewer). The escalation check ruled the order the session's own call (MERGE: the GM's ruling ties the deletion to "confirmed to work" and "no unsaved work", never to step 11).
-- **The new order.** Steps 12 (park) and 13 (delete) of `diagram-backlog` and its 9 old trees now run before step 11. Step 11 (the old layout's code arms and about 68 test units, plan.md:608-622) follows the reviewer's start, or becomes its test material.
-- **Why it is safe.** `make layout-check STEP=park` shows 5 of 6 preconditions standing. The tool asks nothing of step 11. The sixth is 3 commit tips no ref reaches: 470 T59's build half b3a5937115, superseded on main by a9104c663a; a stash of 451 plan edits from 11-23; the old review tree's 11-25 gate record.
-- **The route.** That clone has 3 stashes (10-28, 11-03, 11-23), one of them among the 3 tips. Those tips, the other 2 stashes and diagram-research's 30 commits (T37) are pushed to archive refs on origin, so nothing is lost. Then park, land one batch, delete. Rollback is easier with step 11 not yet done (plan.md, Step 12's Rollback).
-- **What stays until step 11.** Only the `.clones/` entries live code still reads: `.clones/RESEARCH-CLAIMS.md` (`pages/src/research_claims.rs:49`), `.clones/.session-clones` (`guard/shared/src/session.rs:183`), `.clones/.tools` (`record/src/record/sources.rs:32`) and `.clones/.render-sync.log` (`measure/maps_moved.rs:218`). `diagram-backlog-pages` has no live reader: it is parked at step 12 and deleted at 13 with the rest (plan amendment, round 2 FAITHFUL, 00775f0296).
-- **What would reopen it.** A park or delete precondition that fails because of a live reader of `diagram-backlog`.
 
 ## The host's io is reported, not deciding; its owed steps given back (470 T119, from 470 T118's measurement, 2026-12-05)
 
