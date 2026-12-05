@@ -665,3 +665,32 @@ fn a_deferred_finding_is_answered_by_its_task_through_a_void_of_its_fix_up() {
     assert_eq!(log.iter().filter(|l| l["event"] == "deferred").count(), 2);
     assert_eq!(state(&read(common), "464-1").units(), ["review f1 edge"]);
 }
+
+/// 468 T180 (lane-178's f245): the carrying record marks an `edge` finding on its own line, answered at once, so no poll reads it red
+/// while the lane files it; an `interface` one beside it stays red; an `uncarried` line, written once, makes the edge red again; and
+/// the plain record marks nothing.
+#[test]
+fn a_carrying_record_answers_its_edge_finding_at_once_until_it_is_uncarried() {
+    use super::{carrying, record_carrying};
+    let dir = scratch("tier-review-carrying");
+    let common = dir.path();
+    record_carrying(common, "t", "464-1", &three(), REPLY).unwrap();
+    let log = read(common);
+    let marked: Vec<bool> = log
+        .iter()
+        .filter(|l| l["event"] == "finding")
+        .map(|l| l[carrying::FIELD] == true)
+        .collect();
+    assert_eq!(marked, [true, false]);
+    assert_eq!(state(&log, "464-1").units(), ["review f2 interface"]);
+    carrying::uncarry(common, "u", "464-1", "f1").unwrap();
+    carrying::uncarry(common, "u", "464-1", "f1").unwrap();
+    let log = read(common);
+    assert_eq!(log.iter().filter(|l| l["event"] == "uncarried").count(), 1);
+    assert_eq!(
+        state(&log, "464-1").units(),
+        ["review f1 edge", "review f2 interface"]
+    );
+    record(common, "t", "464-2", &three(), REPLY).unwrap();
+    assert_eq!(state(&read(common), "464-2").units().len(), 2);
+}

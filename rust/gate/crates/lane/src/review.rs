@@ -626,7 +626,7 @@ fn fixup_commit(common: &Path, tree: &Path, batch: &str, commit: &str) -> Result
 
 /// A carried finding filed as a task (464 T64): the tree it is filed in, `feature` and the task's `title`; the id it was filed
 /// under, or why not.
-type FileTask<'a> = &'a dyn Fn(&Path, &str, &str) -> Result<String, String>;
+pub(crate) type FileTask<'a> = &'a dyn Fn(&Path, &str, &str) -> Result<String, String>;
 
 /// `make task-add F=<feature> TITLE=<title>`'s own code run in `tree` (the session's clone, where `make tier-review` runs): the id
 /// its reply names, or the reply's words where it filed nothing.
@@ -772,7 +772,8 @@ fn carry(
 /// Each carried finding of `batch` - its id, the feature it is filed under and its task's title - filed as a task and DEFERRED to
 /// it (`tier_review::defer`, 468 T106), one already carried named and deferred to its line (468 T117), a trivial one FOLDED (468
 /// T152); the filings committed alone on the tree's HEAD under `message` of the tasks filed (468 T117, [`own`]). `said` gets a line
-/// each; exit 1 where a filing, a deferral, a fold or the commit failed - the finding then stays as the log read it.
+/// each; exit 1 where a filing, a deferral, a fold or the commit failed - the finding then red, uncarried where its record marked
+/// it carrying (468 T180, [`uncarry`]), else as the log read it.
 fn file_each(
     (common, now): (&Path, &str),
     batch: &str,
@@ -803,6 +804,7 @@ fn file_each(
                 Err(why) => {
                     code = 1;
                     let _ = writeln!(said, "  folded: {id} NOT recorded - {why}");
+                    uncarry((common, now), batch, &id, &mut said);
                 }
             }
             continue;
@@ -818,12 +820,14 @@ fn file_each(
             Ok(task) => {
                 if let Err(why) = tier_review::defer(common, now, batch, &id, &task) {
                     code = 1;
-                    let _ = write!(said, "  deferred: {id} NOT recorded - {why}");
+                    let _ = writeln!(said, "  deferred: {id} NOT recorded - {why}");
+                    uncarry((common, now), batch, &id, &mut said);
                 }
             }
             Err(why) => {
                 code = 1;
                 let _ = writeln!(said, "  carried: {id} NOT filed ({why}) - file it by hand: make task-add F={feature} TITLE=\"{}\"", title.replace('"', "'"));
+                uncarry((common, now), batch, &id, &mut said);
             }
         }
     }
@@ -845,6 +849,14 @@ fn file_each(
     (said, code)
 }
 
+/// A carry of finding `id` that failed: the finding red again (`tier_review::carrying::uncarry`, 468 T180), the fix-in-place route
+/// - a finding the record marked carrying would otherwise read answered with no task. `said` gets a line where that write failed.
+fn uncarry((common, now): (&Path, &str), batch: &str, id: &str, said: &mut String) {
+    if let Err(why) = tier_review::carrying::uncarry(common, now, batch, id) {
+        let _ = writeln!(said, "  uncarried: {id} NOT recorded - {why}");
+    }
+}
+
 fn list(ids: &[String]) -> String {
     if ids.is_empty() {
         "none".to_owned()
@@ -853,7 +865,7 @@ fn list(ids: &[String]) -> String {
     }
 }
 
-fn record(
+pub(crate) fn record(
     common: &Path,
     tree: &Path,
     now: &str,
@@ -868,7 +880,7 @@ fn record(
         .into_iter()
         .map(|s| s.change)
         .collect();
-    let ids = tier_review::record(common, now, batch, &changes, &text)?;
+    let ids = tier_review::record_carrying(common, now, batch, &changes, &text)?;
     if ids.is_empty() {
         return Ok((format!("tier review: {batch} CLEAR - recorded\n"), 0));
     }

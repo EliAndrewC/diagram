@@ -925,6 +925,9 @@ fn a_fold_the_log_cannot_take_is_said() {
     assert_eq!(code, 1, "{said}");
     let said_so = said.contains("  folded: f1 NOT recorded - tier review: ");
     assert!(said_so, "{said}");
+    // 468 T180: the uncarry that follows it cannot be written either, and is said too
+    let uncarried = said.contains("  uncarried: f1 NOT recorded - tier review: ");
+    assert!(uncarried, "{said}");
 }
 
 mod record_carry;

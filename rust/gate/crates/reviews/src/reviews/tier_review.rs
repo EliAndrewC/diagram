@@ -18,6 +18,8 @@
 //! finding no `fixed` line answers) or `Green`.
 //! A finding of a class [`CARRIED`] names (`edge`; 468 T165, a trial, `prose` held back by its guard) is no red once carried: the
 //! lane's record files it as a task and writes its `deferred` (or `folded`) line at once, which answers it, so its batch draws no fix-up for it.
+//! Its `finding` line is written marked `carrying`, which answers it from that line on, so no poll reads it red while it is filed;
+//! a carry that fails writes `uncarried` and it is red again (468 T180, [`carrying`]).
 //!
 //! THE FIX-UP IS CHECKED BEFORE IT ANSWERS ANYTHING (464 T28, the tier review's 5bd10f8d1c): a `fixed` line is written only from a
 //! reply to the fix-up check ([`check_text`], one smaller read than the batch's review: the open findings, then the fix-up's own
@@ -320,8 +322,37 @@ pub fn record(
     changes: &[Change],
     reply: &str,
 ) -> Result<Vec<String>, String> {
+    recorded(common, (now, batch), changes, reply, false)
+}
+
+/// [`record`] by a caller that carries each finding of a [`CARRIED`] class (the lane's record): those findings written marked
+/// carrying, answered from that line on (468 T180, [`carrying`]).
+///
+/// # Errors
+///
+/// [`record`]'s.
+pub fn record_carrying(
+    common: &Path,
+    now: &str,
+    batch: &str,
+    changes: &[Change],
+    reply: &str,
+) -> Result<Vec<String>, String> {
+    recorded(common, (now, batch), changes, reply, true)
+}
+
+fn recorded(
+    common: &Path,
+    (now, batch): (&str, &str),
+    changes: &[Change],
+    reply: &str,
+    carry: bool,
+) -> Result<Vec<String>, String> {
     let found = parse(reply, changes)?;
     let (mut lines, ids) = filed(&read(common), now, batch, changes, &found);
+    if carry {
+        carrying::mark(&mut lines);
+    }
     let verdict = if ids.is_empty() { "CLEAR" } else { "FINDINGS" };
     let commits: Vec<&str> = changes.iter().map(|c| c.commit.as_str()).collect();
     lines.push(json!({"utc": now, "event": "reviewed", "batch": batch, "changes": commits, "findings": ids, "verdict": verdict}));
@@ -736,6 +767,7 @@ fn answered<'a>(own: &[&'a Value]) -> Vec<&'a str> {
                 .filter(|l| l["event"] == "deferred" || l["event"] == "folded")
                 .map(|l| &l["id"]),
         )
+        .chain(carrying::held(own))
         .filter_map(Value::as_str)
         .collect()
 }
@@ -877,6 +909,7 @@ pub fn figures(log: &[Value]) -> String {
     out
 }
 
+pub mod carrying;
 pub mod fold;
 
 #[cfg(test)]

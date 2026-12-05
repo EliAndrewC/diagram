@@ -360,58 +360,6 @@ fn a_red_written_as_the_gate_ends_is_appended_by_the_reading_at_its_end_once() {
     );
 }
 
-#[test]
-fn a_lint_red_then_a_coverage_red_then_a_red_review_reply_end_in_one_repair_naming_all_three() {
-    let w = streaming_later("lane-stream-three", "done");
-    std::fs::write(w.common.join("stream-wait"), "").unwrap();
-    let one = w.on_develop("T01", "lib/a.txt", "a\n");
-    let l = Lane {
-        env: &fast,
-        ..lane_of(&w)
-    };
-    // the gate beside the owed review: lint owes the fix-up, the coverage red joins it while that gate runs
-    assert_eq!(step(&l), Ok(true));
-    assert_eq!(seen(&w), "early");
-    assert_eq!(seen2(&w), "early");
-    assert_eq!(
-        w.events(),
-        ["batch", "owed", "fixup", "owed", "owed", "beside"]
-    );
-    // the reply comes in red while the builder works: its finding joins the same repair, with one wake
-    record(
-        &w,
-        "lane-1",
-        &format!("FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
-    );
-    assert_eq!(step(&l), Ok(false));
-    let lines = w.lane();
-    let last = lines.last().unwrap();
-    assert_eq!(last["event"], "owed");
-    assert_eq!(last["appended"], json!(["review f1 scope"]));
-    assert!(last["line"]
-        .as_str()
-        .unwrap()
-        .contains("its tier review's reply recorded red"));
-    let entries = repairs::read(&w.common);
-    assert_eq!(entries.len(), 1);
-    assert_eq!(
-        entries[0]["units"],
-        json!(["lib lint", "lib/a.txt cover-run", "review f1 scope"])
-    );
-    // the next poll says nothing again, and the batch still awaits its fix-up
-    let before = w.lane().len();
-    assert_eq!(step(&l), Ok(false));
-    assert_eq!(w.lane().len(), before);
-    assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
-    // the fix-up builder's brief names all three
-    let offered = l7r_shared::builder_queue::repairs::open(&w.common);
-    assert_eq!(offered.len(), 1);
-    assert_eq!(
-        offered[0].units,
-        ["lib lint", "lib/a.txt cover-run", "review f1 scope"]
-    );
-}
-
 /// ONE WAKE FOR REDS THAT COME TOGETHER (468 T37): put in before [`STREAM`]'s red `exit 1`, once the fix-up is owed - each line of
 /// the common directory's `stream-more` (a Phase line) written to the event log 0.3 s after the one before, then the gate goes on
 /// until the lane's log holds an `appended` wake (`seen2` early or late).
@@ -778,6 +726,7 @@ fn a_poll_whose_log_reads_as_nothing_after_settle_stops_and_takes_nothing() {
 }
 
 mod head;
+mod reply;
 mod unbriefed;
 
 /// 468 T87: at the knob's `runner` the fix-up owed while the gate runs wakes no session - its line written moved and deferred -

@@ -22,6 +22,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T180 [bugfix] a carried edge or prose finding is also put in the batch's fix-up (468 T165's carry is half-applied): lane-178's review f245 (edge, 08:45:20Z) was recorded 'deferred' to 468 T179, yet fix-up r236's units (repairs.jsonl, 08:43:15Z, the beside-gate fix-up for lint and cover-run) list 'review f245 edge', and r236 (034ad5a1d9) fixed it - so T179 was briefed and withdrawn as already built (0f1e7ca2b8). Cost each time: the fix-up's build on a finding meant not to hold the batch, plus a builder dispatch on a task already done. In rust/gate/crates/lane, a finding deferred to a task must not join a fix-up's units (nor a fix-up check's); red-first on lane-178's sequence (fix-up formed beside the gate, review deferring after)
       research: rendering
+- [ ] T181 make builder-checks and make rust-test read rust/gate/crates/reviews 'test unchanged - its last green result stands' after an edit of src/reviews/tier_review.rs and a new src/reviews/tier_review/carrying.rs (untracked) in pool tree b1 (468 T180, 2026-12-05): the crate's key did not move, so its new test never ran until FRESH=1 (279 passed) - find why the key missed the edit
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
