@@ -38,6 +38,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T143 [bugfix] the pool-idle Stop's full rule (470 T140) parses the lane log twice more a Stop: pool_idle_hooks/full.rs before -> builder_queue::repairs::runner_held 654M of a 913M-instruction Stop after 470 T141 (callgrind 2026-12-05, count reached): runner_owned_why parses lane.jsonl (172M), open_with parses lane.jsonl, repairs.jsonl and the pool log again (482M) - share 470 T141's lane_wake::Reading (lane and pool logs) with runner_held; rust/guard/shared/src/builder_queue/repairs.rs, rust/guard/src/guards/pool_idle_hooks/full.rs
       research: rendering
+- [ ] T144 [bugfix] the builder count steps down for an idle container's io wait alone: on 2026-12-05 the sampler stepped 5 to 2 at 22:04:36Z (another container io full avg60 7.0%, 0.11 cores) and 5 to 4 at 22:36:06Z (another container 3.4%, 0.02 cores) while the GM says no other container was active, and the count stays down 20 min a step after (HOST_UP_S); the rule (rust/gate/crates/measure/src/measure/sampler/adjust.rs, OTHER_IO_FULL60_PCT 3.0 OR OTHER_CPU_CORES 2.0) reads either alone - step down for another container only when its CPU is over its line (an idle container's io wait is report-only, as the host's own io line is since 470 T118), red-first on the two readings above
+      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
