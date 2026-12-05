@@ -23,7 +23,8 @@
 //!   hold-out picked onto the candidate is read as the change it was picked from (468 T170, `out::origin_of`).
 //! - A PUSH THAT FAILS TWICE is ONE `integrate` entry `why` `push` and the batch's end - with no `eject` line: under the staged setting
 //!   an `eject` line reads a change reverted, and nothing was.
-//! - A REVERT THAT CANNOT BE MADE on `staging` is `eject_revert`'s `integrate` entry `why` `revert`, and ends the batch.
+//! - A REVERT THAT CANNOT BE MADE on `staging` is `eject_revert`'s `integrate` entry `why` `revert`, and the change and those built on
+//!   it are held out of the candidate (468 T175, `out::hold_out`), the rest run again in the batch.
 //!
 //! BUILT-ON-REFUSED LINES (461 plan D23's "what broke on work a later tier refused"): at each ejection, one line on the pool's log for
 //! each held tree whose start base (the registry's `base`, 461 T134) holds the ejected commit, `at` `eject`; and at that tree's
@@ -101,7 +102,7 @@ pub(in crate::runner::run) fn ref_of(id: &str) -> String {
     format!("{BATCH_REF}{id}")
 }
 
-/// A placed red, a refusal's named changes: each change ejected twice ([`eject_twice`]), the batch ended where one cannot be.
+/// A placed red, a refusal's named changes: each change ejected twice ([`eject_twice`]), held out where its revert cannot be made.
 pub(in crate::runner::run) fn placed(
     l: &Lane,
     s: &Snap,
@@ -221,10 +222,18 @@ fn eject_twice(
                 with,
             )
         }
+        // A REVERT THAT CANNOT BE MADE HOLDS ITS CHANGE OUT (468 T175, `out::hold_out`): the change and those built on it leave the
+        // candidate, nothing reverted there, and the rest runs again in this batch
         Ejected::Cannot { repair, stops } => {
-            let said = format!("lane: batch {} (develop's snapshot {}) red in {} on {whose}, whose revert on staging cannot be made ({}) - filed as integrate repair {repair}; the batch ends with what landed: {attempt}", s.id, short(s.d), units.join(", "), stops.join("; "));
+            let held = [h.commit.clone()];
+            let mut gone = held.to_vec();
+            gone.extend(super::out::hold_out(l, s.id, tree, &held)?);
+            let all = super::super::all_hand_ins(l.common);
+            let set: Vec<&HandIn> = all.iter().filter(|x| gone.contains(&x.commit)).collect();
+            let said = format!("lane: batch {} (develop's snapshot {}) red in {} on {whose}, whose revert on staging cannot be made ({}) - filed as integrate repair {repair}; {} held out of the candidate, left on develop, and the rest runs again: {attempt}", s.id, short(s.d), units.join(", "), stops.join("; "), super::super::named(&set));
+            l.append("owed", &json!({"batch": s.id, "line": said}))?;
             return Ok(Out {
-                end: Some(said),
+                gone,
                 ..Out::default()
             });
         }

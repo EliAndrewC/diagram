@@ -20,8 +20,12 @@
 //! bisected over the copies as over the changes they carry - each prefix landed by its hand-ins, the failing copy ejected as its change
 //! - where the copies' shas, which no hand-in names, ended the batch on a commit the tier read as one it cannot eject.
 //!
-//! Left for 468 T175 (filed): an ejection whose revert cannot be made, a land refusal and a hold of another kind still stop
-//! or cut the batch.
+//! AN EJECTION WHOSE REVERT ON STAGING CANNOT BE MADE (468 T175, `red::eject_twice`; lane-170's r224 ended the batch with nothing
+//! landed): its integrate repair filed, the change is held out the same way - a placed red's or a land refusal's alike - and the rest
+//! runs again. A copy an earlier hold-out picked is held, and named built on, as the change it was picked from ([`origin_of`]).
+//!
+//! Left for 468 T176 (filed): a hold of a task or a filing still cuts the batch, and a revert made on `staging` but not on the
+//! candidate still ends it.
 
 use std::path::Path;
 
@@ -63,9 +67,12 @@ pub(in crate::runner::run) fn hold_out(
     let mut built_on: Vec<String> = Vec::new();
     // each commit picked and its copy (468 T170, [`origin_of`])
     let mut picked: Vec<[String; 2]> = Vec::new();
+    // a copy an earlier hold-out of the batch picked is read as its change (468 T175): held by its change's sha, built on as it
+    let lines = crate::log::read(l.common);
     for c in chain.lines() {
         let merge = git(tree, &["rev-parse", "-q", "--verify", &format!("{c}^2")]).0 == Some(0);
-        if merge || held.iter().any(|h| h == c) {
+        let from = origin_of(&lines, id, c);
+        if merge || held.contains(&from) {
             continue;
         }
         let pick = git(
@@ -85,7 +92,7 @@ pub(in crate::runner::run) fn hold_out(
         } else {
             let _ = git(tree, &["cherry-pick", "--abort"]);
             let _ = git(tree, &["reset", "-q", "--hard"]);
-            built_on.push(c.to_owned());
+            built_on.push(from);
         }
     }
     let candidate = git(tree, &["rev-parse", "HEAD"]).1;

@@ -148,11 +148,15 @@ fn a_task_pinned_red_before_is_ejected_and_held_for_the_round_arbiter() {
     assert!(!ejected(&w).contains(&two));
 }
 
-#[test]
-fn a_change_whose_revert_on_staging_cannot_be_made_ends_the_batch() {
-    let w = bad_world("lane-snapshot-cannot");
+/// A CHANGE WHOSE REVERT ON STAGING CANNOT BE MADE IS HELD OUT (468 T175; lane-170's r224 ended the batch with nothing landed): its
+/// integrate repair filed, it and the changes built on it are held out of the candidate, and the rest lands in the same batch.
+fn cannot_be_reverted(tag: &str, refuse: fn(&World)) {
+    let w = bad_world(tag);
     let one = w.on_develop("T01", "lib/two/x.rs", "x\n");
-    placed_on(&w, "T01");
+    // T02 is built on T01 (its file), T03 stands apart
+    let two = w.on_develop("T02", "lib/two/x.rs", "x and y\n");
+    let three = w.on_develop("T03", "c.txt", "c\n");
+    refuse(&w);
     // on staging past the snapshot: a merge bringing main's own change to the same file, which no revert is made with
     let side = w.dir.path().join("side-cannot");
     git(
@@ -163,28 +167,54 @@ fn a_change_whose_revert_on_staging_cannot_be_made_ends_the_batch() {
             "-q",
             "--detach",
             &side.to_string_lossy(),
-            &one,
+            &three,
         ],
     );
     put(&side, "lib/two/x.rs", "m\n");
     git(&side, &["commit", "-qam", "main's own"]);
     let s = git(&side, &["rev-parse", "HEAD"]);
-    git(&side, &["checkout", "-q", "--detach", &one]);
+    git(&side, &["checkout", "-q", "--detach", &three]);
     git(&side, &["merge", "-q", "--no-ff", "-m", "take main", &s]);
     let merge = git(&side, &["rev-parse", "HEAD"]);
     git(&w.clone, &["update-ref", "refs/heads/staging", &merge]);
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
     let eject = of(&w, "eject");
+    assert_eq!(eject.len(), 1, "{eject:?}");
     assert_eq!(eject[0]["why"], "revert", "{eject:?}");
+    let out = of(&w, "held-out");
+    assert_eq!(out.len(), 1, "{:?}", w.lane());
+    assert_eq!(out[0]["held"], json!([one]));
+    assert_eq!(out[0]["built_on"], json!([two]));
+    let landed = of(&w, "landed");
+    assert_eq!(landed.len(), 1, "{:?}", w.lane());
+    assert_eq!(landed[0]["landed"], json!([three]), "{:?}", w.lane());
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    assert!(tree_holds(&w, "origin/main", "c.txt"));
+    assert!(!tree_holds(&w, "origin/main", "lib/two/x.rs"));
     let owed = of(&w, "owed");
     assert!(
         owed.iter().any(|x| x["line"]
             .as_str()
             .unwrap()
-            .contains("whose revert on staging cannot be made")),
+            .contains("whose revert on staging cannot be made (",)
+            && x["line"].as_str().unwrap().contains("held out")),
         "{owed:?}"
     );
+}
+
+#[test]
+fn a_change_whose_revert_on_staging_cannot_be_made_is_held_out_and_the_rest_lands() {
+    cannot_be_reverted("lane-snapshot-cannot", |w| placed_on(w, "T01"));
+}
+
+/// A land refusal's named change is ejected by the same revert, so its revert that cannot be made holds it out too.
+#[test]
+fn a_refused_change_whose_revert_on_staging_cannot_be_made_is_held_out_and_the_rest_lands() {
+    cannot_be_reverted("lane-snapshot-cannot-refused", |w| {
+        let row = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  T01: owes its claims round (lib/two/x.rs)\n";
+        std::fs::write(w.common.join("refuse-T01"), row).unwrap();
+    });
 }
 
 #[test]

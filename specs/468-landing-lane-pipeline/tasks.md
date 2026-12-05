@@ -26,6 +26,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T175 T170's rest: a lane snapshot batch lands every change its stop does not touch for the other stops - an ejection whose revert on staging cannot be made (eject_twice's Ejected::Cannot, which ended lane-170 with nothing landed, r224), a land refusal (Attempt::Refused, ejected by revert) and a hold of a task or a filing (snapshot.rs's cut at the first held change, attribute::Refusal::Held out set only for ordering waits) hold back only the changes they name and those built on them, through rust/gate/crates/lane/src/runner/run/snapshot/out.rs's hold-out; ten pinned cut tests (tests/snapshot.rs, snapshot/red.rs, red/rebuilt.rs, red/hunks.rs, review.rs) read the cut. Over 2026-11-28 to 12-05, 74 of 146 batches landed nothing (3,031 of 5,071 batch minutes)
       research: rendering
+- [ ] T176 T175's rest: a task's or a filing's first-pass hold holds out only the changes it names and those built on them (rust/gate/crates/lane/src/runner/run/snapshot.rs's cut at the first held change, attribute.rs's Refusal::Held out set only for ordering waits), and a change reverted on staging whose revert on the candidate cannot be made (snapshot/red.rs onto_candidate's Err) is held out of the candidate in place of ending the batch; ten pinned cut tests (tests/snapshot.rs, snapshot/red.rs, red/rebuilt.rs, red/hunks.rs, review.rs) and the quiet rule's last_cut read the cut. Over 2026-11-28 to 12-05, 74 of 146 batches landed nothing (3,031 of 5,071 batch minutes)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
