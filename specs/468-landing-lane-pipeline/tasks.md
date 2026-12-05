@@ -28,6 +28,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T205 Measure 468 T203's partial re-run on the first fix-up batches at land-tier-checks fixup-partial (after make tiers SET=land-tier-checks=fixup-partial): for each, the attempt after the fix-up's wall minutes, its 'kept across fix-up' lines (rust-checks and hooks-test) and guard suites run, against the fix-up attempts before it (lane-196-1: 7.9 min, 0 kept, 36 suites run, cover over 5 crates for a one-file fix of rust/gate/crates/measure); and whether the next landing's gate went red in a kept crate or suite (dev/audits/land-tier-checks.md)
       research: rendering
+- [ ] T206 [bugfix] a batch's fix-up builder starts only when the whole gate ends, not at its first one-pass red: lane-213 (2026-12-05) - static red on lint at 18:33:08 (its fixup owed), the builder r254 dispatched 18:39:19 once hooks-test and the rest ended, 6.2 min lost; over the day 23 fix-ups waited a median 11.1 min fixup-to-fixed (341 min, a measure-reader over lane.jsonl and l7r-events Phase lines, scratchpad p1.py); start the fix-up builder at the owed line, the gate's later reds joining it as the review's late reply already does (468 T30)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
