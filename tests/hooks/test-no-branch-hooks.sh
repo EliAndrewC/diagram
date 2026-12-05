@@ -90,6 +90,19 @@ expect_allow "echo 'git switch -c x'"
 # 464 T54: ~ and $HOME read as the home
 expect_block "cd ~ && git -C $(realpath --relative-to="$HOME" "$LANE") update-ref refs/heads/staging $c  # NO_BRANCH_OK: a hand repair"
 
+# --- 463 T157: a task/ branch is a handout's, made by make builder-tree alone: a hand-made one refused, the tools and a mention not
+expect_block 'git checkout -b task/463-T157'
+expect_block 'git switch -c task/463-T157+T158'
+expect_block 'git branch task/463-T157'
+expect_block 'git -C /diagram/.worktrees/b2 branch -f refs/heads/task/463-T157 HEAD'
+expect_block 'git worktree add -b task/463-T157 /tmp/w HEAD'
+expect_allow 'make builder-tree'
+expect_allow 'make builder-done T=T157 F=463 MSG="its commit kept on task/463-T157"'
+expect_allow 'make task-add F=463 TITLE="git branch task/463-T157 by hand"'
+expect_allow 'git log --oneline task/463-T157'
+expect_allow 'git branch -D task/463-T157'
+expect_allow 'git branch task/463-T157 HEAD  # NO_BRANCH_OK: a hand repair of a handout'
+
 # --- allowed: the visible escape hatch, and other repos
 expect_allow 'git checkout -b bisect-tmp   # NO_BRANCH_OK throwaway bisect'
 expect_allow 'git -C /host-l7r-repo checkout -b whatever'

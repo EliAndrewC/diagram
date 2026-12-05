@@ -210,6 +210,7 @@ key	verdict	chars	guard	kind	by	over	head
 4f92fb478504cae2	BASELINE	331	guard-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this edit adds a GUARD_EDIT_OK comment to the root Makefile, which
 5095c5b061c660df	BASELINE	1016	agent-model-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this `general-purpose` agent names no model, so it would run on
 51d381c38dbde546	BASELINE	388	budget-change-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a work budget changes only with the GM's own words (feature
+521877e2543746fb	PASS	238	no-branch-hooks	refuse	a2ee8991108985901		BLOCKED (no-branch): a <path> branch is made by `make builder-tree T=<task>` (when
 5253e1fa79f3ee8b	PASS	683	pair-hooks	refuse	ab27eab0ddbc290ad		BLOCKED: round N of settlement-review--testmap for glyph-check in this feature - the
 5264ad5cb4b57743	PASS	167	spec-commit-hooks	refuse	message-check a45937b4bf96d917b		BLOCKED: SPEC_COMMIT_OK with no reason given. Give one where the token is,
 526aff7b07d65070	PASS	331	no-poll-hooks	refuse	message-check ad4efe4ad7dc44b1f		BLOCKED (no-poll): this is a busy-wait loop (a loop containing `sleep`). Do

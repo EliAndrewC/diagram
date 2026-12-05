@@ -3,10 +3,12 @@
 //! it broke the stop-work push for a whole session. This is the backstop for a branch made by hand; `NO_BRANCH_OK` with a reason is the
 //! escape (a throwaway bisect, another session's work), and another repository under `/host-l7r-repo` is not this guard's business.
 //! It also keeps the lane's two branches, `staging` and `develop`, the tools' alone (feature 461 T132, plan D16: [`tiers`]), and,
-//! while `hand-in-base` is `staged`, main the lane's alone (464 T61: [`main_push`]).
+//! while `hand-in-base` is `staged`, main the lane's alone (464 T61: [`main_push`]), and a handout's `task/` branch
+//! `make builder-tree`'s alone (463 T157: [`task`]).
 // GUARD_EDIT_OK: feature 464 T61 - a new operation: a session's push to main refused at hand-in-base staged, naming make file-staged
 // GUARD_EDIT_OK: feature 464 T125 - fixing a guard that fired on correct work: a branch creation matched per simple command
 // GUARD_EDIT_OK: feature 464 T128 - lane-36's review: an unescaped update-ref --stdin of an unreadable input judged as an escaped one
+// GUARD_EDIT_OK: feature 463 T157 - a new operation: a hand-made task/ branch refused, naming make builder-tree as its one maker
 
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::escape::{escape_or_refuse, Escape};
@@ -117,7 +119,22 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     if let Some(refused) = rewound(cmd, &shown, event, session) {
         return vec![refused];
     }
-    if !creates(cmd) || cmd.contains("/host-l7r-repo") {
+    if cmd.contains("/host-l7r-repo") {
+        return Vec::new();
+    }
+    // 463 T157: a task/ branch is a handout's, made by make builder-tree alone
+    if task::made(cmd) {
+        log::fire(
+            "no-branch",
+            "blocked",
+            &shown,
+            "task-branch-creation",
+            &event.input,
+            session,
+        );
+        return vec![Answer::Refuse(task::REFUSAL.to_owned())];
+    }
+    if !creates(cmd) {
         return Vec::new();
     }
     log::fire(
@@ -179,6 +196,7 @@ fn to_main(cmd: &str, shown: &str, event: &Event, session: &Session) -> Option<A
 
 pub mod descent;
 pub mod main_push;
+pub mod task;
 pub mod tiers;
 
 #[cfg(test)]

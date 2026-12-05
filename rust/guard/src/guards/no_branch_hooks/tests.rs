@@ -644,3 +644,61 @@ fn every_refusal_spells_its_escape_whole() {
     let whole = "NO_BRANCH_OK=\"<why, two words or more>\" git -C /the/clone update-ref refs/heads/staging <new> <old>";
     assert!(refused(&norepo, whole), "{norepo:?}");
 }
+
+/// 463 T157: a `task/` branch is a handout's, made by `make builder-tree` alone - every hand spelling that makes one is refused naming
+/// that maker, and the escape still lets one through.
+#[test]
+fn a_hand_made_task_branch_is_refused_naming_make_builder_tree() {
+    let (whose, maker) = (
+        "a task/ branch is made by",
+        "`make builder-tree T=<task>` (when hand-in-ref=branch), not by hand",
+    );
+    let escape = "NO_BRANCH_OK=\"<why, two words or more>\"";
+    for cmd in [
+        "git checkout -b task/463-T157",
+        "git checkout -B task/463-T157 HEAD",
+        "git switch -c task/463-T157+T158",
+        "git switch --create task/464-T82",
+        "git branch task/463-T157",
+        "git branch -f refs/heads/task/463-T157 HEAD",
+        "git branch -m task/463-T157",
+        "git branch -c old heads/task/463-T157",
+        "git worktree add -b task/463-T157 /tmp/w HEAD",
+        "cd /tmp && git -C /diagram/.worktrees/b2 branch task/463-T157",
+    ] {
+        let got = run(cmd);
+        assert!(refused(&got, whose) && refused(&got, maker), "{cmd}");
+        assert!(refused(&got, escape), "{cmd}");
+    }
+    assert!(
+        run("git branch task/463-T157 HEAD  # NO_BRANCH_OK: a hand repair of a handout").is_empty()
+    );
+}
+
+/// 463 T157: the tools, a mention in a quoted argument, a read, a delete and another repository pass; a branch of another name made by
+/// hand keeps the feature-branch refusal.
+#[test]
+fn the_tools_a_mention_a_read_and_a_delete_of_a_task_branch_pass() {
+    for cmd in [
+        "make builder-tree",
+        "make builder-done T=T157 F=463 MSG=\"its commit kept on task/463-T157\"",
+        "make task-add F=463 TITLE=\"git branch task/463-T157 by hand\"",
+        "git log --oneline task/463-T157",
+        "git branch -D task/463-T157",
+        "git branch --list task/*",
+        "git branch -m task/463-T157 old-name",
+        "git checkout task/463-T157",
+        "git worktree add /tmp/w task/463-T157",
+        "git -C /host-l7r-repo branch task/x",
+    ] {
+        assert!(run(cmd).is_empty(), "{cmd}");
+    }
+    assert!(refused(
+        &run("git checkout -b tasks/x"),
+        "does not use feature branches"
+    ));
+    assert!(refused(
+        &run("git switch -c x"),
+        "does not use feature branches"
+    ));
+}
