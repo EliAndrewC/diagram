@@ -40,6 +40,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T215 [bugfix] a lane run line that took the gate beside its review says so nowhere: review::gated (rust/gate/crates/lane/src/runner/run/snapshot/review.rs) copies the beside attempt into <batch>-<n>.log and adds the beside's minutes as 'earlier', and attempt::land's run after a green standing beside (make land on its stamp, the push checks alone) is marked the same as a gating run - lane-211's run n=1 read 2.2 min (1.9 of it beside n=1's) and was filed as a second gate (468 T214, found no gate ran twice); mark such run lines (a 'took' field, the beside's n) and keep the beside's minutes off them
       research: rendering
+- [ ] T216 [bugfix] a second make lane-wait of the same tree starts beside a running one: on 2026-12-05 the coordinator started one at ~17:55Z (after 468 T199's hand-in) and another at ~18:05Z (after briefing T200) while the first still waited, and the GM saw two in his task list; the pool-idle Stop guard already finds a running lane-wait of this clone - refuse a new one at PreToolUse while one runs, naming its pid and saying it already wakes the session (escape LANE_WAIT_OK), red-first on two starts
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
