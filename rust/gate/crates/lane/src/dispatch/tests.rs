@@ -10,7 +10,7 @@ use l7r_shared::tempdir::TempDir;
 use l7r_shared::tiers::{set, By, LANE_DISPATCH};
 use serde_json::json;
 
-use super::{cache_flags, command, logged, moved, send, start, wake, PROGRAM};
+use super::{cache_flags, command, logged, moved, program, send, start, wake, PROGRAM, TEST};
 use crate::log;
 
 const BY: By = By {
@@ -232,4 +232,26 @@ fn the_cache_s_flags_trim_always_and_move_the_user_claude_md_only_where_it_is() 
         settings["claudeMdExcludes"][2],
         tree.join("CLAUDE.md").to_string_lossy().as_ref()
     );
+}
+
+#[test]
+fn a_test_s_runner_dispatch_names_its_program_or_starts_none() {
+    // 468 T158: a test at `runner` whose environment names no program started the real `claude` (468 T157's kept-carry test, twice)
+    let (t, common) = clone("t158-send");
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    let none = |_: &str| None;
+    assert_eq!(send(&common, &none, "lane-9", "MODE review: x"), None);
+    assert!(!common.join("l7r-lane/agents").exists());
+}
+
+#[test]
+fn the_program_is_the_named_one_else_claude_but_never_claude_under_a_test() {
+    let named = |k: &str| (k == PROGRAM).then(|| "/stub".to_owned());
+    let marked = |k: &str| (k == TEST).then(|| "1".to_owned());
+    let none = |_: &str| None;
+    assert_eq!(program(&named, true).as_deref(), Some("/stub"));
+    assert_eq!(program(&named, false).as_deref(), Some("/stub"));
+    assert_eq!(program(&none, false).as_deref(), Some("claude"));
+    assert_eq!(program(&none, true), None);
+    assert_eq!(program(&marked, false), None);
 }
