@@ -16,8 +16,6 @@
 //!    entry's `ejected` alone; its tasks are those changes' done lines' tasks (the entry's `tasks` where no done line names one).
 //! 2. ANSWERED - a `done` line of the pool's log names it in `repair_of` (`make builder-done` copies it from the `brief` line that
 //!    `make builder-brief REPAIR=` wrote): built; or a `moot` line does (`make repair-moot`, 464 T97): its change already on main.
-//!    An entry a later ejection JOINED (468 T200, [`unanswered`]) is answered task by task: a done line answers the tasks it names,
-//!    and the entry stays open, its tasks the ones left.
 //! 3. SUPERSEDED - a hand-in (a `done` line with `"handed_in": true`) of its feature sharing one of its tasks, later than its
 //!    changes' own hand-ins (their done lines; the last `eject` line where none names them), so one made while the batch was still
 //!    open, before the eject, counts (461 T26, plan D14: the later hand-in waits for the open batch, then supersedes the ejected
@@ -483,38 +481,6 @@ fn tasks_of(changes: &[String], dones: &[&Value], e: &Value, key: &str) -> Vec<S
     tasks
 }
 
-// GUARD_EDIT_OK: feature 468 T200 - one hand-in a task of a joined promotion repair
-/// ONE HAND-IN A TASK (468 T200; the GM 2026-12-05, `docs/process-decisions.md`, "One repair builder for promotion's ejected
-/// commits"): the tasks of entry `id` (under `key`) no hand-in answers - none where it is answered whole. A done line naming it in
-/// `repair_of` answers the tasks its own detail names; a `moot` line, or a done line naming no task, answers it whole. WHY: the
-/// correctness tier's later ejection JOINS the open repair (the lane's `snapshot/red.rs`), so an entry's tasks can grow after its
-/// builder was briefed; that builder's hand-in answers what it was briefed for and the entry stays open for the rest, never closed
-/// over a change no one repaired. An entry that never grew is answered whole by its one hand-in, as before: its brief's `T=` is
-/// its tasks.
-fn unanswered(tasks: Vec<String>, dones: &[&Value], id: &str, key: &str) -> Option<Vec<String>> {
-    let answers: Vec<&&Value> = dones.iter().filter(|d| d["repair_of"] == id).collect();
-    if answers.is_empty() {
-        return Some(tasks);
-    }
-    let named: Vec<(&str, Vec<String>)> = answers
-        .iter()
-        .filter(|d| d["event"] == "done")
-        .filter_map(|d| done_of(d))
-        .collect();
-    if named.len() < answers.len() {
-        return None;
-    }
-    let left: Vec<String> = tasks
-        .into_iter()
-        .filter(|t| {
-            !named
-                .iter()
-                .any(|(f, ts)| ts.iter().any(|x| names(std::slice::from_ref(t), key, f, x)))
-        })
-        .collect();
-    (!left.is_empty()).then_some(left)
-}
-
 /// A feature's key, the digits its spec directory or `F=` opens with: `464` of `464-develop-to-main-tier`.
 fn key_of(feature: &str) -> String {
     feature.chars().take_while(char::is_ascii_digit).collect()
@@ -608,15 +574,12 @@ pub fn open_with(common: &Path, ticks: &mut crate::speckit::tasks::TextsAt) -> V
             .iter()
             .filter_map(|l| l["change"].as_str().map(str::to_owned))
             .collect();
-        if id.is_empty() || changes.is_empty() {
+        if id.is_empty() || changes.is_empty() || dones.iter().any(|d| d["repair_of"] == id) {
             continue;
         }
         let feature = e["feature"].as_str().unwrap_or_default();
         let key = key_of(feature);
-        // GUARD_EDIT_OK: feature 468 T200 - a joined entry answered task by task, the tasks its hand-ins left its tasks now
-        let Some(tasks) = unanswered(tasks_of(&changes, &dones, &e, &key), &dones, id, &key) else {
-            continue;
-        };
+        let tasks = tasks_of(&changes, &dones, &e, &key);
         // later than the ejected changes' own hand-ins, else than the last `eject` line where no done line names them (461 T26, D14):
         // a hand-in of the task made while the batch was still open, before the eject, supersedes it as one made after does
         let own = changes

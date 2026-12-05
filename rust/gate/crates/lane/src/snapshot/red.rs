@@ -36,9 +36,6 @@
 //!    `why` `main` (its `batch` `main-<the merge>`) and its owed line, `develop` left at the last green prefix. A red the bisection
 //!    lands on a change it cannot eject (an earlier ejected commit or a tier's revert) ejects nothing: its reds' own sources are named,
 //!    the round arbiter asked once, and no later snapshot whose chain holds that change is bisected again (468 T76, `stuck.rs`).
-//!    ONE REPAIR FOR PROMOTION'S EJECTIONS (468 T200, [`joinable`]): while a red ejection's repair is open, a later one - the same
-//!    snapshot's re-check or a later snapshot's - JOINS it (its `eject` line naming it, its units appended), no second entry or
-//!    builder; each task is handed in on its own, the entry open until all are.
 //!
 //! 4. A RED THAT IS DEVELOP'S OWN (464 T103; the GM 2026-11-30: "a single builder tasked with \"do everything necessary to reconcile
 //!    these issues and land everything\""): before any placement's ejection or bisection, each crate the snapshot's red `test` units
@@ -728,24 +725,17 @@ fn one(
         hold: (!trips.is_empty()).then(|| format!("ask:{subject}")),
         repair: None,
     };
-    // 468 T200: an open repair of the tier's red ejections is joined, its units grown, no second entry or builder
-    let joined = trips.is_empty().then(|| joinable(t.common)).flatten();
-    let e = Ejection {
-        repair: joined.clone(),
-        ..e
-    };
     let now = l7r_gate_core::record::repo::utc_now();
     let whose = format!("{feature} {} ({})", tasks.join(" "), short(sha));
     let (moved, said, repair) = match eject(&tree, &now, &e)? {
         Ejected::Reverted { revert, repair, .. } => (
             true,
             format!(
-                "lane: the correctness tier's snapshot {} ({}) is red in {} - {whose} ejected from staging by the revert {} {} - make builder-next hands it to a fresh builder; develop at {}; its output {}",
+                "lane: the correctness tier's snapshot {} ({}) is red in {} - {whose} ejected from staging by the revert {} as repair {repair} - make builder-next hands it to a fresh builder; develop at {}; its output {}",
                 snap.id,
                 short(snap.s),
                 units.join(", "),
                 short(&revert),
-                join(t.common, joined.as_deref(), &repair, units)?,
                 short(d),
                 snap.attempt.display()
             ),
@@ -784,43 +774,6 @@ fn one(
     };
     owe_ejected(t, snap, sha, &said, repair)?;
     Ok(moved)
-}
-
-/// ONE REPAIR FOR PROMOTION'S EJECTIONS (468 T200; the GM 2026-12-05, `docs/process-decisions.md`, "One repair builder for
-/// promotion's ejected commits": "all of the correctness checks are fundamentally things that have the same shape of repair"): the
-/// open repair a later red ejection of the tier's joins - the newest open `fix` entry `why` `red` of a tier snapshot (`check-<n>`),
-/// the same snapshot's re-check or a later snapshot's. Its entry's changes are its `eject` lines' (`builder_queue::repairs`), so
-/// the ejection made under it ([`Ejection::repair`]) names its task in the entry's brief; each task's hand-in answers its own,
-/// the entry open until every one is in. None where no such entry is open: a repair whose builder handed in every task is closed
-/// and the ejection files a new one. DECISION (the easier route): joined while the entry is OPEN, whether or not its builder runs,
-/// since one not yet briefed, or ended with the entry open, is briefed on the entry as it then stands.
-fn joinable(common: &Path) -> Option<String> {
-    l7r_shared::builder_queue::repairs::open(common)
-        .into_iter()
-        .rev()
-        .find(|r| r.kind == "fix" && r.why == "red" && r.batch.starts_with("check-"))
-        .map(|r| r.id)
-}
-
-/// The owed line's words for the repair an ejection was made under: the new `repair`, or the open one `joined` with `units`
-/// appended to its entry (468 T200).
-///
-/// # Errors
-///
-/// The entry that could not be amended.
-fn join(
-    common: &Path,
-    joined: Option<&str>,
-    repair: &str,
-    units: &[String],
-) -> Result<String, String> {
-    let Some(r) = joined else {
-        return Ok(format!("as repair {repair}"));
-    };
-    crate::repairs::amend(common, r, units)?;
-    Ok(format!(
-        "and joined repair {r}, open for an earlier ejection (468 T200: one repair builder for promotion's ejections; its brief now names this task too, each task handed in on its own)"
-    ))
 }
 
 /// The owed line of change `sha`'s ejection, `said`; a repair it filed carries its id, its builder started by the runner at
