@@ -78,6 +78,20 @@ fn a_measurement_pick_is_held_on_its_share_and_passes_past_it() {
     ));
 }
 
+/// 470 T146 (lane-219's f273): past the line a measurement's handout takes only a warm tree - a free one on disk - and refuses a cold
+/// one (`builder_tree/memuse.rs`, `Share::cold`), so with only cold trees free the Stop holds nothing over the measurement pick. Never
+/// red: the pick is ranked only beside a free tree on disk (`builder_queue::idle_past`), the handout's warm one, so `full::after` needs
+/// no reading of its own; pinned here so a pick ranked without one is caught.
+#[test]
+fn a_measurement_pick_past_the_line_with_only_cold_trees_free_holds_no_stop() {
+    let (dir, clone) = world("full-cold", "T3 measurement measures=1 files=-\n");
+    std::fs::remove_dir(dir.join("c-b1")).unwrap();
+    memory(&clone, 6.0);
+    let said = judge(&stop("done"), Some(&clone), 3);
+    assert_eq!(refusal(&said), None);
+    assert!(!matches!(&said, Said::Held(_)), "{said:?}");
+}
+
 /// RED FIRST, the one `SCHED_OK`: it named the tool's refusal for one pick, and the old code named the next (1 of 1 stops held, the
 /// list walked a Stop a pick); now, while the refusal stands in the pool's log - no tree released since - the one line passes them all.
 /// A release after it is a slot freed: the next pick is held as before, as at 21:46Z.
