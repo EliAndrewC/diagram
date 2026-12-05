@@ -844,14 +844,19 @@ fn a_hung_build_s_kill_starts_no_process_and_ends_its_group() {
     assert!(!member.wait().unwrap().success());
 }
 
-/// 468 T189: no pid that is not a child's is ever a target - 0 (the caller's own group), 1 (init, its group everything), past
-/// `i32` (the old program's -1) - asked of the targets alone, so no signal is sent whatever the answer.
+/// 468 T189, T193: no pid that is not a child's is ever sent a signal - 0 (the caller's own group), 1 (init, its group everything),
+/// past `i32` (the old program's -1) - the targets asked of `kill_targets` and read through the shared guard's `arg`, so no signal
+/// is sent whatever the answer.
 #[test]
 fn a_hung_build_s_kill_targets_no_group_but_a_child_s() {
     use crate::rustc::prewarm::kill_targets;
+    use l7r_shared::signal::{arg, Target};
     for refused in [0, 1, u32::MAX, 1 << 31] {
-        assert_eq!(kill_targets(refused), Vec::<i32>::new(), "{refused}");
+        assert_eq!(kill_targets(refused).map(arg), [None, None], "{refused}");
     }
-    assert_eq!(kill_targets(2), vec![-2, 2]);
-    assert_eq!(kill_targets(4242), vec![-4242, 4242]);
+    assert_eq!(
+        kill_targets(4242),
+        [Target::Group(4242), Target::Process(4242)]
+    );
+    assert_eq!(kill_targets(2).map(arg), [Some(-2), Some(2)]);
 }

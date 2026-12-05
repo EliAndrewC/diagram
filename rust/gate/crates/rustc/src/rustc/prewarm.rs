@@ -167,26 +167,20 @@ pub(super) struct End {
 const KILLED: i32 = 137;
 
 /// SIGKILL to the process group `pid` leads (cargo's own), so the rustc under it goes too, and to `pid` itself, should it lead none -
-/// by kill(2) itself, no process started (468 T189): the `kill` program it started before cannot start at the container's process
-/// limit (`pids.max` 2,048, reached 587 times by 2026-12-05), and a hung build then ran on, holding its slot, with nothing said. A
-/// pid that is not a child's - 0 (this process's own group), 1 (init; its group the whole container's) or one no `i32` holds - is sent
-/// nothing: the old program read 4294967295 as -1 and sent KILL to every process, which ended the container twice on 2026-12-05. A
-/// target gone reads ESRCH, ignored as the program's failure was.
+/// by kill(2) through `l7r_shared::signal` (468 T189, T193), no process started: the `kill` program it started before cannot start at
+/// the container's process limit (`pids.max` 2,048, reached 587 times by 2026-12-05), and a hung build then ran on, holding its slot,
+/// with nothing said. A pid that is not a child's - 0 (this process's own group), 1 (init; its group the whole container's) or one no
+/// `i32` holds - the shared guard sends nothing and says so once: the old program read 4294967295 as -1 and sent KILL to every process,
+/// which ended the container twice on 2026-12-05. A target gone reads ESRCH, ignored as the program's failure was.
 pub(super) fn kill_group(pid: u32) {
-    const SIGKILL: i32 = 9;
-    for target in kill_targets(pid) {
-        // SAFETY: kill(2) only sends a signal, to a target `kill_targets` holds to a child's pid and its group
-        let _ = unsafe { super::left::kill(target, SIGKILL) };
-    }
+    l7r_shared::signal::send_all(&kill_targets(pid), l7r_shared::signal::SIGKILL);
 }
 
-/// What [`kill_group`] signals for `pid`: its group and itself, or nothing for 0, 1 or a pid no `i32` holds - kept apart so a test
-/// holds the refusal without a signal sent (a wrong answer here, sent, is kill(0) or kill(-1) from the test run).
-pub(super) fn kill_targets(pid: u32) -> Vec<i32> {
-    i32::try_from(pid)
-        .ok()
-        .filter(|p| *p > 1)
-        .map_or_else(Vec::new, |p| vec![-p, p])
+/// What [`kill_group`] signals for `pid`: its group, then itself - kept apart so a test reads the shared guard's refusal of each
+/// (`l7r_shared::signal::arg`) without a signal sent (a wrong answer here, sent, is kill(0) or kill(-1) from the test run).
+pub(super) fn kill_targets(pid: u32) -> [l7r_shared::signal::Target; 2] {
+    use l7r_shared::signal::Target;
+    [Target::Group(pid), Target::Process(pid)]
 }
 
 /// One build the pre-warm asks of a crate: its test build, or one pass of its lint (its words).

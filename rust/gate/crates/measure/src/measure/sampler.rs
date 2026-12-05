@@ -578,27 +578,19 @@ fn close_inherited() {
     }
 }
 
-/// The sampler `pid` sent `TERM` by kill(2) itself, no process started (468 T189): the `kill` program started here before cannot
-/// start at the container's process limit (`pids.max` 2,048, reached 587 times by 2026-12-05), and the sampler then ran on - beside a
-/// new one at a start, for its twelve hours at a stop - with nothing said. A target gone reads ESRCH, ignored as the program's
-/// failure was.
+/// The sampler `pid` sent `TERM` by kill(2) through `l7r_shared::signal` (468 T189, T193), no process started: the `kill` program
+/// started here before cannot start at the container's process limit (`pids.max` 2,048, reached 587 times by 2026-12-05), and the
+/// sampler then ran on - beside a new one at a start, for its twelve hours at a stop - with nothing said. A target gone reads ESRCH,
+/// ignored as the program's failure was.
 fn term(pid: u32) {
-    extern "C" {
-        fn kill(pid: i32, sig: i32) -> i32;
-    }
-    const SIGTERM: i32 = 15;
-    if let Some(pid) = term_target(pid) {
-        // SAFETY: kill(2) only sends a signal, to a pid `term_target` holds to a process of its own; one line, as the pre-warm's
-        // `kill_group` puts it: the block form's call line read 0 in the coverage run while every line around it read 4 (lane-196)
-        let _ = unsafe { kill(pid, SIGTERM) };
-    }
+    l7r_shared::signal::send(term_target(pid), l7r_shared::signal::SIGTERM);
 }
 
-/// What [`term`] signals for `pid`: itself, or nothing for 0 (the caller's own group), 1 (init) or a pid no `i32` holds (the
-/// `kill` program read 4294967295 as -1, every process) - a pid file can name any of them. Kept apart so a test holds the refusal
-/// without a signal sent.
-fn term_target(pid: u32) -> Option<i32> {
-    i32::try_from(pid).ok().filter(|p| *p > 1)
+/// What [`term`] signals for `pid`: the process itself, never its group. The shared guard sends nothing to 0 (the caller's own
+/// group), 1 (init) or a pid no `i32` holds (the `kill` program read 4294967295 as -1, every process) - a pid file can name any of
+/// them. Kept apart so a test reads that refusal (`l7r_shared::signal::arg`) without a signal sent.
+fn term_target(pid: u32) -> l7r_shared::signal::Target {
+    l7r_shared::signal::Target::Process(pid)
 }
 
 /// Whether process `pid`'s program is deleted - the kernel's link to it reads ` (deleted)` - as a versioned tools' build is once pruned

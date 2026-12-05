@@ -664,12 +664,15 @@ mod mem_use;
 mod pids;
 mod stale;
 
-/// 468 T189: a stop or a start's replacement sends TERM to no pid that is not a sampler's - 0 (the caller's own group), 1 (init), past
-/// `i32` (the `kill` program's -1, every process) - asked of the target alone, so no signal is sent whatever the answer.
+/// 468 T189, T193: a stop or a start's replacement sends TERM to no pid that is not a sampler's - 0 (the caller's own group), 1 (init),
+/// past `i32` (the `kill` program's -1, every process) - the target asked of `term_target` and read through the shared guard's `arg`,
+/// so no signal is sent whatever the answer.
 #[test]
 fn a_sampler_s_term_targets_no_pid_but_its_own() {
+    use l7r_shared::signal::{arg, Target};
     for refused in [0, 1, u32::MAX, 1 << 31] {
-        assert_eq!(super::term_target(refused), None, "{refused}");
+        assert_eq!(arg(super::term_target(refused)), None, "{refused}");
     }
-    assert_eq!(super::term_target(4242), Some(4242));
+    assert_eq!(super::term_target(4242), Target::Process(4242));
+    assert_eq!(arg(super::term_target(4242)), Some(4242));
 }

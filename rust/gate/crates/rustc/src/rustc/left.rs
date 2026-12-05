@@ -22,12 +22,6 @@ const GRACE: Duration = Duration::from_secs(1);
 /// SIGKILL: a process a test left is ended outright, since nothing of it is wanted.
 const SIGKILL: i32 = 9;
 
-extern "C" {
-    /// kill(2), for the pre-warm's own guarded kill (468 T189); every other send of the crate goes through `l7r_shared::signal`
-    /// (468 T190).
-    pub(super) fn kill(pid: i32, sig: i32) -> i32;
-}
-
 /// Each process of `proc` but `me`, alive and not a zombie, whose environment holds `TMPDIR=<tmp>` exactly, as its pid and
 /// `pid N (its command line)`, in pid order.
 pub(super) fn marked(proc: &Path, tmp: &Path, me: u32) -> Vec<(u32, String)> {
