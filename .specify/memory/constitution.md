@@ -2350,7 +2350,7 @@ mirror's `.specify/` (gitignored, on the volume, derivable), so a fresh
 container needs nothing regenerated. `PEEK=1` looks without claiming. The
 old "renumber the unpushed spec on collision" rule survives only for a spec
 pushed to GitHub from outside the container between the last `sync-in` and
-the claim. Protocol: `docs/session-clones.md` "Concurrent sessions".
+the claim. Protocol: `docs/worktrees.md` "Concurrent sessions".
 
 **Map review workflow (mandatory before a map ships)**
 The verification described in Principle VI: each review check its
