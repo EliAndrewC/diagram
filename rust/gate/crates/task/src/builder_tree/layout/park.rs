@@ -28,6 +28,10 @@
 //! whose `.git` still stands or a tree still standing is left, so a restore after a move stopped part way finishes it. Step 11 not
 //! yet run (steps 12 and 13 run before it since 2026-12-05), the tools still read the old shape: step 8's restore follows directly -
 //! said, not done.
+//!
+//! AFTER STEP 13 (463 T194): step 13 deletes the parked `.git`, the record and `.parked/` by hand, writing no line. Where the park's
+//! last `layout` line is a move that did not stop and none of the three stands, the check reads the park done and deleted - one NOT,
+//! so the move still refuses - and lists no action, and the restore refuses saying so, in place of reading as if the park never ran.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -208,6 +212,26 @@ fn unreached<'a>(w: &World, tips: &'a [(String, Vec<String>)]) -> Vec<&'a (Strin
     tips.iter().filter(|(s, _)| !none(&[s.as_str()])).collect()
 }
 
+/// THE PARK DONE AND DELETED (463 T194): the time of the park's last `layout` line on the checkout's lane log where that line is a
+/// move that did not stop and neither the clone, its parked `.git` nor its record stands - step 13 deleted the park by hand, no
+/// command writing a line for it, so this is the one shape the world is left in.
+fn deleted(park: &Park) -> Option<String> {
+    if park.clone.exists() || park.parked.exists() || park.record.exists() {
+        return None;
+    }
+    let log = lane_log::lines_of(&lane_log::write::path(&park.dest));
+    let last = log.iter().rev().find(|l| {
+        l["event"] == "layout"
+            && l["step"] == "park"
+            && l["clone"].as_str().map(PathBuf::from).as_deref() == Some(park.clone.as_path())
+    })?;
+    (last["verb"] == "move" && last["failed"].is_null())
+        .then(|| last["utc"].as_str().unwrap_or_default().to_owned())
+}
+
+/// The words a deleted park is read by (463 T194): the check's, the move's refusal and the restore's.
+const DELETED: &str = "step 12 is done and step 13 deleted its park";
+
 /// `n` thing`s`.
 fn plural(n: usize, one: &str, many: &str) -> String {
     format!("{n} {}", if n == 1 { one } else { many })
@@ -260,6 +284,16 @@ pub(crate) fn grounds(w: &World) -> Vec<Ground> {
                 park.record.display()
             ),
             "make layout-restore STEP=park undoes it before it runs again".to_owned(),
+        ));
+        return out;
+    }
+    if let Some(at) = deleted(&park) {
+        out.push(Ground::not(
+            format!(
+                "the park ran (its `layout` line of {at}) and step 13 deleted it: neither the clone {}, its parked .git nor its record stands",
+                park.clone.display()
+            ),
+            format!("nothing to run - {DELETED} (migration.md, Step 13's deletion); the step retires with step 11's R0"),
         ));
         return out;
     }
@@ -351,6 +385,9 @@ pub(crate) fn actions(w: &World) -> Vec<String> {
         return vec!["nothing: no clone is named to park".to_owned()];
     };
     let park = Park::of(w, clone);
+    if deleted(&park).is_some() {
+        return vec![format!("nothing: {DELETED}")];
+    }
     let (_, olds) = listed(w, &park.git_dir());
     let mut out = vec![format!(
         "write the park's record {}: the clone and each old tree's commit, which make layout-restore STEP=park reads",
@@ -678,6 +715,11 @@ pub(crate) fn restore(p: &Pool, env: &Env) -> Reply {
         }
     };
     let park = Park::of(&w, clone);
+    if deleted(&park).is_some() {
+        return refused(format!(
+            "layout-restore: refused - nothing written: the park ran and step 13 deleted it - {DELETED}; nothing stands to put back, and a clone of origin holds every commit its grounds read\n"
+        ));
+    }
     let Some(record) = std::fs::read_to_string(&park.record)
         .ok()
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())

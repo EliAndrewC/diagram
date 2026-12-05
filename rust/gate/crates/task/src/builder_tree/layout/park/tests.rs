@@ -531,3 +531,54 @@ fn every_entry_of_the_clones_stash_list_is_a_tip() {
     let kept = layout(&root, &dir, "check");
     assert_eq!(kept.code, 0, "{}{}", kept.stdout, kept.stderr);
 }
+
+#[test]
+fn after_step_13_deleted_the_park_the_check_reads_it_done_and_the_move_and_restore_refuse() {
+    let (dir, root) = world("park-deleted");
+    let (clone, _) = after_cutover(&root);
+    let r = layout(&root, &dir, "move");
+    assert_eq!(r.code, 0, "{}{}", r.stdout, r.stderr);
+    // step 13's deletion: the parked `.git`, the record and `.parked/` itself, removed by hand (no command deletes)
+    std::fs::remove_dir_all(root.join(".worktrees/.parked")).unwrap();
+    let before = files(&dir);
+    let check = layout(&root, &dir, "check");
+    assert_eq!(check.code, 1, "{}{}", check.stdout, check.stderr);
+    let gone = format!(
+        "neither the clone {}, its parked .git nor its record stands",
+        clone.display()
+    );
+    has(
+        &check.stdout,
+        &[
+            "2 of 3 preconditions stand",
+            "ok   the cutover's clone is",
+            "NOT  the park ran (its `layout` line of 2026-",
+            &gone,
+            "step 12 is done and step 13 deleted its park",
+            "- nothing: step 12 is done and step 13 deleted its park",
+        ],
+    );
+    for stale in [
+        "parked-pending",
+        "gone from disk",
+        "not parked yet",
+        "worktree remove",
+        "remove the clone's directory",
+    ] {
+        assert!(!check.stdout.contains(stale), "{stale}: {}", check.stdout);
+    }
+    let again = layout(&root, &dir, "move");
+    assert_eq!(again.code, 2, "{}{}", again.stdout, again.stderr);
+    has(
+        &again.stderr,
+        &["waits on 1 precondition", "step 13 deleted its park"],
+    );
+    let back = layout(&root, &dir, "restore");
+    assert_eq!(back.code, 2, "{}{}", back.stdout, back.stderr);
+    has(
+        &back.stderr,
+        &["the park ran and step 13 deleted it", "a clone of origin"],
+    );
+    assert!(!back.stderr.contains("has not run"), "{}", back.stderr);
+    assert_eq!(files(&dir), before);
+}
