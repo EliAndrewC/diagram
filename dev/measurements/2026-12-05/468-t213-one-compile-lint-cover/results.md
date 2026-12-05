@@ -13,7 +13,7 @@ The GM, 2026-12-05: can the cover step's instrumented test build lint at the sam
   `core`) it adds 33 s wall and 122 CPU s, because clippy re-lints all 32 crates the cover build recompiles.
   - Against a whole-family lint (every crate, every pass), the combined build plus its leftover passes saves time: 275 s becomes
     192 s warm (-30%), and cold saves most of the lint's 445 s.
-  - Against the own-crate lint validation runs now (`lint --own`: after a `core` touch, `core`'s three passes, 2.1-4.7 s warm), it
+  - Against the own-crate lint validation runs now (`lint --own`: after a `core` touch, `core`'s three passes, 1.9-4.7 s warm), it
     costs more CPU: 238 and 193 CPU s in the two warm rounds against the cover build's 82 and 105, plus the own-crate lint's few
     seconds - the combined build lints every crate the change rebuilds, not only the changed ones. The wall time is not settled:
     the two rounds overlap and the warm difference changes sign with the load at each start (r1 combined 102.4 s against cover

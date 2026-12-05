@@ -1,32 +1,32 @@
-repair class        whole  tolaunch sess  span      model      read      edit  lint-run lint-run(  test-run test-run(    checks checks(wa   hand-in make-othe shell-oth      wait  pre-edit turns
-r216 review             5.6   0.3   1    5.5        0.7       0.1       0.1       0.0       0.0       0.1       0.0       4.3       0.0       0.3       0.0       0.1       0.0    5.4   21
+repair class        whole  tolaunch sess  span      model      read      edit  lint-run lint-run(  test-run test-run(    checks checks(wa   hand-in make-othe shell-oth      wait  pre-edit turns  compile warmth(pre-warm crates) reuse since
+r216 review             5.6   0.3   1    5.5        0.7       0.1       0.1       0.0       0.0       0.1       0.0       4.3       0.0       0.3       0.0       0.1       0.0    5.4   21    1.9  warm(1) fresh 35de964b1e
 r218 lint             (no runner transcript: session-dispatched)
-r221 lint+coverage     28.3   7.3   1   21.3        5.3       0.3       0.1       4.4       0.0       1.4       0.0       8.9       0.0       0.6       0.1       0.1       0.0    5.6  131
-r222 lint+coverage     17.0   3.8   1   13.4        2.5       1.0       0.0       0.0       0.0       0.1       0.0       2.9       4.7       0.5       1.5       0.1       0.0    0.7   85
-r225 lint+coverage     24.0   6.3   1   17.8        1.9       0.3       0.1       0.0       0.0       0.0       0.0       2.2      12.6       0.6       0.0       0.1       0.0    0.6   66
-r229 coverage          11.1   0.4   1   10.9        2.4       0.2       0.0       2.0       1.2       1.1       0.0       3.8       0.0       0.2       0.0       0.1       0.0    0.9   71
-r230 review            28.6   0.6   1   28.0        5.0       0.9       0.1       0.0       0.0      11.6       0.0       8.7       0.0       0.2       0.0       1.5       0.0    3.4   80
-r231 lint+coverage     26.5   4.1   1   22.5        5.0       0.3       0.0       2.6       0.0       1.0       0.0       4.2       8.7       0.7       0.0       0.0       0.0    6.6  134
-r233 review            11.1   0.1   1   11.0        1.0       0.2       0.3       0.0       0.0       0.0       0.0       2.0       3.2       0.3       2.9       0.9       0.0    0.4   37
-r234 coverage          16.6   1.7   1   14.9        2.1       0.3       0.0       0.5       0.0       0.1       0.0      10.6       0.0       1.2       0.0       0.1       0.0    1.9   60
-r236 lint+coverage     15.6   1.6   2   14.2        4.5       0.2       0.0       2.0       0.0       3.9       0.0       3.3       0.0       0.2       0.0       0.0       0.0    1.3  118
-r237 coverage           9.0   3.0   1    6.1        0.8       0.1       0.0       0.0       0.0       2.1       0.0       2.4       0.0       0.8       0.0       0.0       0.0    6.1   26
-r239 lint+coverage     17.9   1.4   1   16.7        6.0       1.7       0.0       0.0       0.0       0.0       0.0       6.5       0.0       0.2       0.0       2.3       0.0   16.7  125
-r240 lint               4.8   2.0   1    2.9        0.5       0.0       0.0       0.0       0.0       0.0       0.0       2.2       0.0       0.2       0.0       0.0       0.0    2.8   16
-r241 lint               9.9   1.5   2    8.5        0.9       0.3       0.0       0.0       0.0       0.0       0.0       6.3       0.0       0.2       0.7       0.1       0.0    0.5   33
-r242 lint+coverage     30.4   5.4   1   11.2        2.1       0.3       0.0       1.5       0.0       4.4       1.0       2.0       0.0       0.0       0.0       0.0       0.0   11.2   52
-r243 coverage          11.1   0.6   1   10.6        2.4       2.4       0.0       0.0       0.0       0.1       0.0       4.1       0.0       0.3       0.0       1.1       0.0    7.7   68
-r244 review             4.0   0.2   1    4.0        0.6       0.2       0.1       0.0       0.0       0.0       0.0       1.7       0.0       0.4       1.2       0.0       0.0    0.3   22
-r245 lint+coverage     23.2   3.8   1   19.6        4.0       0.3       0.1       0.8       0.0       2.1       0.2       0.0       9.0       0.8       0.2       2.1       0.0    1.2  111
-r246 lint               9.6   1.7   1    8.0        0.6       0.0       0.0       2.7       0.0       0.0       0.0       4.4       0.0       0.2       0.0       0.0       0.0    2.9   23
-r247 lint               4.0   1.1   1    2.9        0.5       0.0       0.0       1.0       0.0       0.0       0.0       1.1       0.0       0.2       0.0       0.0       0.0    1.2   20
-r248 lint               7.9   0.7   1    7.4        0.7       0.2       0.0       2.7       0.0       0.0       0.0       2.9       0.0       0.8       0.0       0.0       0.0    3.3   20
-r252 review             0.7   0.1   1    0.8        0.6       0.0       0.0       0.0       0.0       0.0       0.0       0.0       0.0       0.1       0.0       0.0       0.0    0.7   19
-r254 lint              15.4   6.2   1    9.2        0.5       0.1       0.0       3.2       0.0       0.0       0.0       5.1       0.0       0.2       0.0       0.0       0.0    9.1   18
-r255 lint+coverage     20.4   3.4   2   17.2        7.2       0.2       0.0       2.2       0.0       0.9       0.0       4.2       0.0       0.2       0.0       2.2       0.0    9.2  147
-r256 lint+coverage     27.6   0.2   3   27.4        8.4       4.3       0.1       3.6       0.0       2.0       0.0       0.1       8.6       0.3       0.0       0.1       0.0    0.9  171
-r258 lint              16.8   5.8   2   10.9        0.7       0.2       0.0       2.7       0.0       0.0       0.0       6.2       0.0       1.1       0.0       0.1       0.0   10.7   28
-r261 lint+coverage     29.7   3.1   1   26.7        1.8       0.5       0.1       5.0       0.0       2.3       0.0      13.5       2.9       0.6       0.0       0.1       0.0    6.2   64
+r221 lint+coverage     28.3   7.3   1   21.3        5.3       0.3       0.1       4.4       0.0       1.4       0.0       8.9       0.0       0.6       0.1       0.1       0.0    5.6  131    6.3  warm(8) fresh fd0d66fe84
+r222 lint+coverage     17.0   3.8   1   13.4        2.5       1.0       0.0       0.0       0.0       0.1       0.0       2.9       4.7       0.5       1.5       0.1       0.0    0.7   85    7.0  warming(5) fresh fd0d66fe84
+r225 lint+coverage     24.0   6.3   1   17.8        1.9       0.3       0.1       0.0       0.0       0.0       0.0       2.2      12.6       0.6       0.0       0.1       0.0    0.6   66   10.2  warming(1) fresh 454d97c622
+r229 coverage          11.1   0.4   1   10.9        2.4       0.2       0.0       2.0       1.2       1.1       0.0       3.8       0.0       0.2       0.0       0.1       0.0    0.9   71    2.9  warm(14) fresh 35de964b1e
+r230 review            28.6   0.6   1   28.0        5.0       0.9       0.1       0.0       0.0      11.6       0.0       8.7       0.0       0.2       0.0       1.5       0.0    3.4   80   16.1  warming(22) fresh 454d97c622
+r231 lint+coverage     26.5   4.1   1   22.5        5.0       0.3       0.0       2.6       0.0       1.0       0.0       4.2       8.7       0.7       0.0       0.0       0.0    6.6  134    7.9  warm(1) fresh 35de964b1e
+r233 review            11.1   0.1   1   11.0        1.0       0.2       0.3       0.0       0.0       0.0       0.0       2.0       3.2       0.3       2.9       0.9       0.0    0.4   37    7.8  warming(1) fresh 454d97c622
+r234 coverage          16.6   1.7   1   14.9        2.1       0.3       0.0       0.5       0.0       0.1       0.0      10.6       0.0       1.2       0.0       0.1       0.0    1.9   60    7.5  warming(19) fresh fd0d66fe84
+r236 lint+coverage     15.6   1.6   2   14.2        4.5       0.2       0.0       2.0       0.0       3.9       0.0       3.3       0.0       0.2       0.0       0.0       0.0    1.3  118    2.9  warm(8) fresh 35de964b1e
+r237 coverage           9.0   3.0   1    6.1        0.8       0.1       0.0       0.0       0.0       2.1       0.0       2.4       0.0       0.8       0.0       0.0       0.0    6.1   26    3.2  warming(1) fresh 454d97c622
+r239 lint+coverage     17.9   1.4   1   16.7        6.0       1.7       0.0       0.0       0.0       0.0       0.0       6.5       0.0       0.2       0.0       2.3       0.0   16.7  125    2.5  warming(21) fresh 35de964b1e
+r240 lint               4.8   2.0   1    2.9        0.5       0.0       0.0       0.0       0.0       0.0       0.0       2.2       0.0       0.2       0.0       0.0       0.0    2.8   16    1.1  warming(1) fresh 830279cbed
+r241 lint               9.9   1.5   2    8.5        0.9       0.3       0.0       0.0       0.0       0.0       0.0       6.3       0.0       0.2       0.7       0.1       0.0    0.5   33    4.8  warming(1) fresh 454d97c622
+r242 lint+coverage     30.4   5.4   1   11.2        2.1       0.3       0.0       1.5       0.0       4.4       1.0       2.0       0.0       0.0       0.0       0.0       0.0   11.2   52    4.2  none(0) fresh f84b9989e8
+r243 coverage          11.1   0.6   1   10.6        2.4       2.4       0.0       0.0       0.0       0.1       0.0       4.1       0.0       0.3       0.0       1.1       0.0    7.7   68    3.8  warming(2) fresh f84b9989e8
+r244 review             4.0   0.2   1    4.0        0.6       0.2       0.1       0.0       0.0       0.0       0.0       1.7       0.0       0.4       1.2       0.0       0.0    0.3   22    1.9  warming(9) fresh f84b9989e8
+r245 lint+coverage     23.2   3.8   1   19.6        4.0       0.3       0.1       0.8       0.0       2.1       0.2       0.0       9.0       0.8       0.2       2.1       0.0    1.2  111   10.8  warming(36) fresh f84b9989e8
+r246 lint               9.6   1.7   1    8.0        0.6       0.0       0.0       2.7       0.0       0.0       0.0       4.4       0.0       0.2       0.0       0.0       0.0    2.9   23    2.7  warm(1) fresh a7283c5a3c
+r247 lint               4.0   1.1   1    2.9        0.5       0.0       0.0       1.0       0.0       0.0       0.0       1.1       0.0       0.2       0.0       0.0       0.0    1.2   20    0.7  warm(1) fresh a7283c5a3c
+r248 lint               7.9   0.7   1    7.4        0.7       0.2       0.0       2.7       0.0       0.0       0.0       2.9       0.0       0.8       0.0       0.0       0.0    3.3   20    2.4  warm(1) fresh a7283c5a3c
+r252 review             0.7   0.1   1    0.8        0.6       0.0       0.0       0.0       0.0       0.0       0.0       0.0       0.0       0.1       0.0       0.0       0.0    0.7   19    0.0  warm(4) fresh 6f907d392b
+r254 lint              15.4   6.2   1    9.2        0.5       0.1       0.0       3.2       0.0       0.0       0.0       5.1       0.0       0.2       0.0       0.0       0.0    9.1   18    2.9  warm(1) fresh b2cd8713e9
+r255 lint+coverage     20.4   3.4   2   17.2        7.2       0.2       0.0       2.2       0.0       0.9       0.0       4.2       0.0       0.2       0.0       2.2       0.0    9.2  147    2.1  warm(5) fresh a230a543e4
+r256 lint+coverage     27.6   0.2   3   27.4        8.4       4.3       0.1       3.6       0.0       2.0       0.0       0.1       8.6       0.3       0.0       0.1       0.0    0.9  171    5.5  warm(1) fresh 454d97c622
+r258 lint              16.8   5.8   2   10.9        0.7       0.2       0.0       2.7       0.0       0.0       0.0       6.2       0.0       1.1       0.0       0.1       0.0   10.7   28    3.7  warm(5) fresh 454d97c622
+r261 lint+coverage     29.7   3.1   1   26.7        1.8       0.5       0.1       5.0       0.0       2.3       0.0      13.5       2.9       0.6       0.0       0.1       0.0    6.2   64   12.7  warm(1) fresh 454d97c622
 
 == coverage: n=4 whole= 47.8 to_launch=  5.7 launch->transcript=  0.2 span= 42.5 pre-first-edit= 16.5 (min)
    model=7.7  read=2.9  edit=0.1  lint-run=2.5  lint-run(wait)=1.2  test-run=3.3  checks=20.9  hand-in=2.5  shell-other=1.2  wait=0.0
@@ -38,6 +38,13 @@ r261 lint+coverage     29.7   3.1   1   26.7        1.8       0.5       0.1     
    model=7.9  read=1.4  edit=0.5  test-run=11.7  checks=16.7  checks(wait)=3.2  hand-in=1.3  make-other=4.1  shell-other=2.5
 == ALL: n=27 whole=426.6 to_launch= 66.1 span=349.6 pre-first-edit=117.6
    model=68.9  read=14.7  edit=1.3  lint-run=36.8  lint-run(wait)=1.2  test-run=33.0  test-run(wait)=1.2  checks=113.7  checks(wait)=49.6  hand-in=11.5  make-other=6.5  shell-other=10.9  wait=0.1
+
+Compile share (min: the union of the builder's build, cover-build and tool-build spans), by class and pre-warm state:
+-- coverage: compile=17.4 of span=42.5 (41%)  warm: n=1 compile=2.9 span=10.9  warming: n=3 compile=14.5 span=31.6
+-- lint: compile=18.3 of span=49.7 (37%)  warm: n=5 compile=12.4 span=38.3  warming: n=2 compile=5.9 span=11.4
+-- lint+coverage: compile=72.0 of span=208.1 (35%)  warm: n=6 compile=37.3 span=129.3  warming: n=4 compile=30.5 span=67.5  none: n=1 compile=4.2 span=11.2
+-- review: compile=27.8 of span=49.3 (56%)  warm: n=2 compile=1.9 span=6.3  warming: n=3 compile=25.9 span=43.0
+-- ALL: compile=135.6 of span=349.6 (39%)  warm: n=14 compile=54.6 span=184.8  warming: n=12 compile=76.8 span=153.6  none: n=1 compile=4.2 span=11.2
 
 Phases (min, summed over sessions), by class:
 -- coverage: crate-checks/cover-build=8.6  crate-checks/build=3.9  crate-checks/cover-run=3.9  crate-checks/lint=3.2  rust-test/build=2.9  crate-checks/test=2.4  builder-done/end=2.3  builder-done/first-pass=2.0  builder-done/pass:review-gate.sh=1.0  builder-done/tool-build=0.8  /tool-build=0.8  guard-edit/tool-build=0.4  /slot-wait=0.3  builder-done/pass:claims-gate.sh=0.3

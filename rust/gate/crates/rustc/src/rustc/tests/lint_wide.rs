@@ -165,3 +165,27 @@ fn a_width_of_none_and_a_lint_with_no_flag_keep_the_lane() {
     assert_eq!(test.code, 2);
     assert!(test.stderr.starts_with("usage:"), "{}", test.stderr);
 }
+
+#[test]
+fn a_crate_s_answer_is_its_first_red_pass_though_a_later_one_ran_beside_it() {
+    use crate::rustc::lint::wide::joined;
+    use crate::rustc::run::Ran;
+    let ran = |code: i32, said: &str| Ran {
+        code,
+        stdout: String::new(),
+        stderr: said.to_owned(),
+    };
+    // a pass already running when its crate's earlier pass ended red ends as it would: the red one stays the answer
+    let (got, count) = joined(vec![
+        (ran(0, "first"), Some(1)),
+        (ran(101, "second red"), Some(2)),
+        (ran(0, "third"), Some(4)),
+    ]);
+    assert_eq!(
+        (got.code, got.stderr.as_str(), count),
+        (101, "second red", Some(3))
+    );
+    // all green: the last pass, its counts summed, none where one gave none
+    let (got, count) = joined(vec![(ran(0, "a"), Some(1)), (ran(0, "b"), None)]);
+    assert_eq!((got.stderr.as_str(), count), ("b", None));
+}

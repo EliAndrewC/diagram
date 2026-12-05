@@ -1,5 +1,7 @@
 //! 470 T135: the pool-idle Stop's ranking reads the lane's log through its index, not once a hand-in.
 
+use std::fmt::Write as _;
+
 use super::*;
 
 /// 470 T135: a board's ejection reading asks the lane's log of each hand-in through one index by commit
@@ -12,27 +14,28 @@ fn a_board_reads_the_lane_log_once_through_its_index_not_once_a_hand_in() {
     let common = clone.join(".git");
     let (hand_ins, filler) = (200_usize, 2_000_usize);
     let commit = |i: usize| format!("{i:07x}{}", "a".repeat(33));
-    let pool: String = (0..hand_ins)
-        .map(|i| {
-            format!(
-                "{{\"event\":\"done\",\"detail\":\"451 T{}\",\"commit\":\"{}\",\"handed_in\":true}}\n",
-                i + 10,
-                commit(i)
-            )
-        })
-        .collect();
+    let pool = (0..hand_ins).fold(String::new(), |mut out, i| {
+        let _ = writeln!(
+            out,
+            "{{\"event\":\"done\",\"detail\":\"451 T{}\",\"commit\":\"{}\",\"handed_in\":true}}",
+            i + 10,
+            commit(i)
+        );
+        out
+    });
     put(&common.join(LOG), &pool);
     // one ejection, of the first hand-in, among batches naming other commits
-    let mut lane: String = (0..filler)
-        .map(|i| {
-            format!(
-                "{{\"event\":\"batch\",\"batch\":\"b{i}\",\"changes\":[\"{}\"]}}\n",
-                commit(hand_ins + i)
-            )
-        })
-        .collect();
-    lane += &format!(
-        "{{\"event\":\"eject\",\"batch\":\"b0\",\"change\":\"{}\",\"repair\":\"r1\"}}\n",
+    let mut lane = (0..filler).fold(String::new(), |mut out, i| {
+        let _ = writeln!(
+            out,
+            "{{\"event\":\"batch\",\"batch\":\"b{i}\",\"changes\":[\"{}\"]}}",
+            commit(hand_ins + i)
+        );
+        out
+    });
+    let _ = writeln!(
+        lane,
+        "{{\"event\":\"eject\",\"batch\":\"b0\",\"change\":\"{}\",\"repair\":\"r1\"}}",
         commit(0)
     );
     put(&common.join("l7r-lane/lane.jsonl"), &lane);
