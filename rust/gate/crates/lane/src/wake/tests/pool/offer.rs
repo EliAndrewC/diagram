@@ -107,13 +107,12 @@ fn the_pick_offered_as_the_wait_started_or_one_that_goes_within_its_grace_wakes_
     let pick = || offered.borrow().clone();
     let (lines, sleeps) = run(c, &pick, &|n| {
         let now = match n {
-            // a builder takes it, hands in, the same pick offered again
-            10 => None,
+            // at 10 a builder takes the first pick and at 250 one takes the new pick within its grace
+            10 | 250 => None,
+            // at 20 the builder hands in and the same pick is offered again
             20 => Some("468 T184"),
-            // a new pick, gone within its grace (a builder handed it), then back: its clock starts again at 300
-            200 => Some("463 T163"),
-            250 => None,
-            300 => Some("463 T163"),
+            // a new pick at 200, gone at 250 and back at 300: its clock starts again at 300
+            200 | 300 => Some("463 T163"),
             _ => return,
         };
         *offered.borrow_mut() = now.map(ToOwned::to_owned);
