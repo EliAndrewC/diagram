@@ -4,6 +4,12 @@ One binary, `l7r-guard`, replaces the repository's 44 shell guards one task at a
 T006-T049): Claude Code calls it once a hook event through `scripts/hooks/l7r-guard.sh` (T004), it reads the input once and runs
 every guard's check in a fixed order, and merges their answers by `specs/449-rust-codebase/contracts/guard-protocol.md`.
 
+**Reading the rows in the develop branch layout** (feature 463, cut over 2026-12-02; `docs/worktrees.md`): a row written before
+it says "the clone" or "the session's clone" for the coordinating session's tree, now `/diagram/.worktrees/coordinator`, which
+the guards resolve from the pool's registry; "the clone's git directory" for `/diagram/.git`, which every tree shares; and "the
+mirror" or "main's tree" for `/diagram`, the one checkout, clean on `main`. Code names that keep the old word (`clone_sync_hooks`,
+`session`'s clone fact) and a guard's message quoted as it prints it are 463 step 11's to reword.
+
 One entry a line (468 T03): a row's further modules, commands or guards are rows of their own with the first cell empty,
 so two tasks noting different entries edit different lines; add an entry as its own row, never inside another's.
 
@@ -30,7 +36,7 @@ so two tasks noting different entries edit different lines; add an entry as its 
 |  | `wait` (the shapes of a wait, `hm_shape.py`'s wait half), |
 |  | `tree` (where a command's writes land, `hm_tree.py`; `tree::program`, the files a Python program's literals name, make-only's reader moved there for the event log, 451 T96, its parse on the mask in `tree/program/parse.rs` and a literal only read, run or tested in `tree/program/uses.rs`, split out for file-scale by 451 T118; `tree::quoted`, a quoted string as the one word its quotes make, and `tree::split`, a command split at its separators, an arithmetic read as one word, both moved out of `tree.rs` by 451 T83), `sha1`, |
 |  | `switches` (the research switch's one reader, which the guard, the tick and `l7r-gate switches` share, 451 T244), |
-|  | `tiers` (461 T130: the knobs of the three branches, axes of the clone's `dev/switches.json` read from the clone's file by every tree - `hand_in_base`, `start_base`, `seconds`, `targets`, the one `set` behind `make tiers`, `env_refusal` for a `HAND_IN_BASE=` given), |
+|  | `tiers` (461 T130: the knobs of the three branches, axes of the coordinator's tree's `dev/switches.json` (the layout resolver's switch home, 463 T003) read from that one file by every tree - `hand_in_base`, `start_base`, `seconds`, `targets`, the one `set` behind `make tiers`, `env_refusal` for a `HAND_IN_BASE=` given), |
 |  | `handover` (470 T59: the coordinator's handover record under `<git common dir>/l7r-handover/` - the session its Stop noted and the log of handovers written - which the pool-idle Stop rule and `make coordinator-handover` share), |
 |  | `regex` (every `fancy_regex` pattern of the Rust tools built with no step limit, `build` and `builder`, its scans ending with `.map_while(Result::ok)`, T185), `consulted` and `attempts` (the sources-consulted ledger and the attempts log, `sources.py`'s ledger half and `attempts.py`, which `blocked_fetch_hooks` asks in process and the gate's `record sources`, `attempts` and `source-pages` share, T145), |
 |  | `usage` (the tool-usage log's one writer, `usage_log.py`'s port, which the guards and the gate's subcommands call in process and the shell and Python through `l7r-gate log usage`, T129), |
@@ -66,7 +72,7 @@ so two tasks noting different entries edit different lines; add an entry as its 
 |  | `coordinator_hooks` (461 T129) - the thin coordinator: the main session of a clone with a pool refused a write of `specs/<feature>/spec.md` or `plan.md` (naming the ONE `spec-cycle` dispatch, 464 T84), a write under `rust/` or `scripts/` (naming `make builder-brief`) and `make carry`, `git merge <rev>` or `git cherry-pick <rev>` in its clone (461 T148), an Edit, Write or (461 T260) shell write of any other file of its clone but `tasks.md`, `request.md`, the reviewer notes and the ledger - a git discard of one free - and a script over the lane's logs (`logs.rs`, a one-line read free wherever it sits, T260) (461 T255), a Bash command's writes read by `shared::tree::written` (`tree/written.rs`, the event log's `writes` reader, moved there; a git `checkout <rev> -- <paths>`, `restore`, `apply`'s patch and `stash pop` read by the files they name since 461 T148), |
 |  | `COORDINATOR_EDIT_OK` (in the command, or stated first for a ten-minute permit of the Edit and Write tools) and `CARRY_HERE_OK` escape; |
 |  | `coordinator_hooks/scratch.rs` (470 T102) - the coordinator's Read of a scratchpad file refused, naming its `cat` or `sed -n` through Bash, `SCRATCH_READ_OK` a permit for the Read tool; |
-|  | `main_tree_hooks` (T010) - a write landing in the mirror moved to the clone; |
+|  | `main_tree_hooks` (T010) - a write landing in `/diagram`, the checkout, moved to the session's own tree; |
 |  | `event_log_hooks` (T012) - a line of the feature's event log on every event, filed by `filed.rs` under the feature of the task it carries (451 T26), its tool's fields from `fields.rs` (a Bash call's write targets, `writes` on its end's line, the closing checks' split, 451 T93, T96), a subagent's first start, before its meta file exists, by the Agent call it came from through `dispatches.rs` and its side file `<events dir>-dispatches/<sid>.jsonl` (451 T53), and `read.rs`, the one reader of a log or a transcript the gate's `measure feature-report`, `where-time` and the arbiter's bundle share (T119), and `reversal.rs`, the reversal tripwire's read of the feature's log, each line screened as text before it is parsed (451 T383), and `reversal/index.rs` its derived index of the log's Edit lines, `<events dir>/reversal/<feature>.idx`, the reader's alone and rebuilt on any mismatch with the log (451 T443); |
 |  | `clone_sync_hooks` (T013) - the session's clone synced on a prompt (an unchanged mid-task notice said once, 468 T107, a SessionStart forgetting it, 451 T170), an edit routed to its own clone on a current base, another live session's claim waived only for its dispatcher (`L7R_DISPATCHER`, a `--fork-session` job's parent, or the session whose record's `parkedJobId` is a `claude bg-spare` job's `jobId`, 451 T62) (`resolve` is `shared::session`'s since T143, the shell's guard log naming its session through `l7r-gate log guard`; `clone-resolve.sh` deleted); |
 |  | `idle_tests_hooks` (T014) - a Stop arms the idle run, disabled by the GM's switch, a prompt disarms it; |
@@ -79,7 +85,7 @@ so two tasks noting different entries edit different lines; add an entry as its 
 |  | `batching_hooks` (T020) - a run of single bare reads refused; |
 |  | `no_branch_hooks` (T021) - no git branch created; |
 |  | `discard_hooks` (T022) - no checkout or restore that throws away uncommitted work; |
-|  | `builder_pool_hooks` (451 T285) - no worktree made by hand under the clones directory, no pool tree or its build cache removed by hand (`shared::builder_pool`, the pool's registry, which the gate's `builder-tree` writes); |
+|  | `builder_pool_hooks` (451 T285) - no worktree made by hand under `/diagram/.worktrees/` (or the parked session clone's directory, while it stands: 463 T013), no pool tree or its build cache removed by hand (`shared::builder_pool`, the pool's registry, which the gate's `builder-tree` writes); |
 |  | `conflict_marker_hooks` (T023) - no staging of an unresolved merge conflict; |
 |  | `spec_commit_hooks` (467 T32) - a `spec-amend` or `spec-cycle` commit carries only its own feature's `specs/` paths (the cycle's ledger rows by `make ledger-owed COMMIT=`, never by git, 467 T42), `SPEC_COMMIT_OK` escapes; `gate_write_hooks` (T024) - no write the gate would see while it runs; |
 |  | `feature_approval_hooks` (T025) - no new feature without the GM's quoted approval; |
