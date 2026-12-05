@@ -1,6 +1,6 @@
-//! A RED THAT IS DEVELOP'S OWN (feature 464 T103, `red.rs`'s step 4): a crate's test red on `develop` alone too ejects each change
-//! it is placed on `why` `develop` under ONE repair - the first ejection files it, a later one for the same red attaches to it - and
-//! pins no task; a crate's red that `develop` alone does not show is the change's own, as before.
+//! A RED THAT IS DEVELOP'S OWN (feature 464 T103, `red.rs`'s step 4; 468 T156): a crate's test red on `develop` alone too ejects no
+//! change and bisects none - it files ONE `develop` repair, a later snapshot's same red attaching to it, and the next snapshot is cut
+//! with every staging change; a crate's red that `develop` alone does not show is the change's own, as before.
 
 use super::*;
 
@@ -73,8 +73,10 @@ fn stepped_over(w: &World, step_name: &str, crates: &[&str]) -> bool {
     step(&tier, &mut None).unwrap()
 }
 
+/// 468 T156 (the ruling ask:tier-463-T149-T153-T155-stuck): develop red alone in the snapshot's red unit - nothing ejected, nothing
+/// bisected, ONE `develop` repair filed, and the next snapshot holds every staging change.
 #[test]
-fn a_red_develop_shows_alone_ejects_each_change_under_one_repair_and_pins_no_task() {
+fn a_red_develop_shows_alone_ejects_nothing_and_owes_one_repair() {
     let w = world(
         "check-develop-red",
         &["crate_b/lib.rs", "crate_b/broken.rs"],
@@ -84,31 +86,22 @@ fn a_red_develop_shows_alone_ejects_each_change_under_one_repair_and_pins_no_tas
     assert!(stepped(&w));
     let two = w.hand_in("crate_b/t2.rs");
     assert!(stepped(&w));
-    // one repair, develop's red, filed by the first ejection
+    // nothing ejected: staging keeps both changes, develop unmoved
+    assert!(of(&w, "eject").is_empty(), "{:?}", of(&w, "eject"));
+    assert!(holds(&w, &w.tip(STAGING), "crate_b/t1.rs"));
+    assert!(holds(&w, &w.tip(STAGING), "crate_b/t2.rs"));
+    assert_eq!(w.tip(DEVELOP), d);
+    // the second snapshot is cut with every staging change
+    let snaps = of(&w, "snapshot");
+    assert_eq!(snaps.len(), 2, "{snaps:?}");
+    assert_eq!(snaps[1]["changes"], serde_json::json!([one, two]));
+    // ONE repair, develop's red, with no change of its own
     let repairs = crate::repairs::read(&w.common);
     assert_eq!(repairs.len(), 1, "{repairs:?}");
     assert_eq!(repairs[0]["why"], "develop");
+    assert_eq!(repairs[0]["kind"], "integrate");
     assert_eq!(repairs[0]["units"], serde_json::json!(["crate_b test"]));
-    // each change ejected under it, why develop - no pin
-    let ejects = of(&w, "eject");
-    let got: Vec<(&str, &str, &str)> = ejects
-        .iter()
-        .map(|l| {
-            (
-                l["change"].as_str().unwrap(),
-                l["repair"].as_str().unwrap(),
-                l["why"].as_str().unwrap(),
-            )
-        })
-        .collect();
-    assert_eq!(
-        got,
-        [
-            (one.as_str(), "r1", "develop"),
-            (two.as_str(), "r1", "develop")
-        ]
-    );
-    assert!(!holds(&w, &w.tip(STAGING), "crate_b/t2.rs"));
+    assert_eq!(repairs[0]["ejected"], serde_json::json!([]));
     // crate_b probed red on develop alone, once a snapshot
     let probes = of(&w, "probe");
     assert_eq!(probes.len(), 2, "{probes:?}");
@@ -119,23 +112,49 @@ fn a_red_develop_shows_alone_ejects_each_change_under_one_repair_and_pins_no_tas
         .as_str()
         .unwrap()
         .ends_with("check-1-develop.log"));
-    // the queue offers ONE repair naming both changes
+    // the queue offers it, held under main, briefed with its crate
     let open = l7r_shared::builder_queue::repairs::open(&w.common);
-    assert_eq!(open.len(), 1);
-    assert_eq!(open[0].changes, [one, two]);
-    // the owed lines say so: filed, then attached
-    let owed: Vec<String> = of(&w, "owed")
-        .iter()
-        .filter(|l| !l["change"].is_null())
-        .map(|l| l["line"].as_str().unwrap().to_owned())
-        .collect();
-    assert_eq!(owed.len(), 2, "{owed:?}");
-    assert!(
-        owed[0].contains("develop's own red") && owed[0].contains("ONE repair r1, filed"),
-        "{}",
-        owed[0]
+    assert_eq!(open.len(), 1, "{open:?}");
+    assert_eq!(
+        (open[0].id.as_str(), open[0].why.as_str()),
+        ("r1", "develop")
     );
-    assert!(owed[1].contains("ONE repair r1, attached"), "{}", owed[1]);
+    assert_eq!(open[0].crates(), ["crate_b"]);
+    assert!(
+        open[0].read().contains("the gate's output"),
+        "{}",
+        open[0].read()
+    );
+    // the owed lines say so: filed, then attached owing nothing
+    let owed = of(&w, "owed");
+    assert_eq!(owed.len(), 2, "{owed:?}");
+    let said = |i: usize| owed[i]["line"].as_str().unwrap().to_owned();
+    assert!(
+        said(0).contains("develop's own red")
+            && said(0).contains("nothing ejected")
+            && said(0).contains("ONE repair r1"),
+        "{}",
+        said(0)
+    );
+    assert_eq!(owed[0]["repair"], "r1");
+    assert!(said(1).contains("open repair r1"), "{}", said(1));
+    assert_eq!(owed[1]["info"], true);
+}
+
+/// 468 T156: a red no change's files place (the bisection's road) is probed on develop first - red there, nothing is bisected.
+#[test]
+fn a_red_develop_shows_alone_is_not_bisected() {
+    let w = world(
+        "check-develop-unplaced",
+        &["crate_b/lib.rs", "crate_b/broken.rs"],
+    );
+    w.hand_in("crate_c/t1.rs");
+    w.hand_in("crate_c/t2.rs");
+    assert!(stepped(&w));
+    assert!(of(&w, "eject").is_empty(), "{:?}", of(&w, "eject"));
+    assert!(of(&w, "run").iter().all(|l| l["prefix"].is_null()));
+    assert_eq!(of(&w, "probe").len(), 1);
+    assert_eq!(crate::repairs::read(&w.common)[0]["why"], "develop");
 }
 
 #[test]
@@ -184,6 +203,11 @@ fn a_red_over_two_crates_probes_each_in_one_tree() {
     );
     w.hand_in("crate_b/t1.rs");
     assert!(stepped_over(&w, "test", &["crate_b", "crate_a"]));
-    let crates: Vec<Value> = of(&w, "probe").iter().map(|p| p["crate"].clone()).collect();
+    // the first snapshot's probes (468 T156: the one after its ejection, still red over develop's crate_b, is probed too)
+    let crates: Vec<Value> = of(&w, "probe")
+        .iter()
+        .filter(|p| p["id"] == "check-1")
+        .map(|p| p["crate"].clone())
+        .collect();
     assert_eq!(crates, ["crate_b", "crate_a"]);
 }

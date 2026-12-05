@@ -36,6 +36,9 @@ use super::Repair;
 
 /// The feature word a `why` `main` entry is held under: it has none of its own (the module's doc).
 pub const MAIN_KEY: &str = "main";
+/// The `why` of the correctness tier's repair of a red that is develop's own (468 T156, the lane's `snapshot/red.rs` step 4): filed
+/// with no `eject` line and no task, held and briefed as a red merge's `why` `main` entry is.
+pub const WHY_DEVELOP: &str = "develop";
 
 /// The branch a `with` entry's revert must be on before it is ready.
 const DEVELOP: &str = "refs/heads/develop";
@@ -168,9 +171,9 @@ pub(super) fn hold_open(known: &Ancestry, e: &Value, dones: &[&Value]) -> Option
     })
 }
 
-/// Whether `e` is a `why` `main` entry.
+/// Whether `e` is a `why` `main` entry, or a `why` [`WHY_DEVELOP`] one (468 T156), read by the same rule.
 pub(super) fn is_main(e: &Value) -> bool {
-    e["kind"] == super::INTEGRATE && e["why"] == "main"
+    e["kind"] == super::INTEGRATE && (e["why"] == "main" || e["why"] == WHY_DEVELOP)
 }
 
 /// A `why` `main` entry `e`, where it is open (the module's doc): its id its task, [`MAIN_KEY`] its feature, and for a conflict the

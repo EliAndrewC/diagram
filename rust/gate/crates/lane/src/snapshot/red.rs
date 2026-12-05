@@ -38,14 +38,19 @@
 //!    the round arbiter asked once, and no later snapshot whose chain holds that change is bisected again (468 T76, `stuck.rs`).
 //!
 //! 4. A RED THAT IS DEVELOP'S OWN (464 T103; the GM 2026-11-30: "a single builder tasked with \"do everything necessary to reconcile
-//!    these issues and land everything\""): before a placed change is ejected, each crate its red `test` units name is run again on
-//!    `develop` alone (`rust-test CRATE=<dir>`, a `probe` line each, the output `check-<n>-develop.log`).
-//!    Where every one is red there too, the red is no change's own: the change is ejected `why` `develop` - no pin of its task, no
-//!    tripwire's hold - under ONE `develop` repair entry, the open one whose units meet its own where it stands (the eject line
-//!    naming it, no new entry: [`Ejection::repair`]), else filed by this ejection; its builder fixes the cause and hands every
-//!    change it names in again unchanged. WHY: 464 T90's two land tests, red on `develop` since T81, charged T621 at check-192 and
-//!    T82 at check-195, a repair each. Only a crate's `test` unit is probed (a lint, a failing test's file, a hook suite or a red the
-//!    bisection finds is read as before), and only a crate `develop` holds.
+//!    these issues and land everything\""): before any placement's ejection or bisection, each crate the snapshot's red `test` units
+//!    name is run again on `develop` alone (`rust-test CRATE=<dir>`, a `probe` line each, once a snapshot, the output
+//!    `check-<n>-develop.log`). A unit whose every crate is red there too is no change's own, and NO CHANGE IS EJECTED OR BISECTED for
+//!    it (468 T156, the round arbiter's ruling `ask:tier-463-T149-T153-T155-stuck`): its red is owed as ONE `develop` repair - an
+//!    `integrate` entry `why` `develop`, nothing ejected, held under `main` by the queue - the open one whose units meet its own where
+//!    it stands (a line that owes nothing), else filed; its builder fixes develop's red and hands it in on `staging`, and the next
+//!    snapshot is cut with every staging change. A placed change is ejected for its other units alone; with any unit develop's own,
+//!    nothing is bisected (a bisection rests on a green `develop`). WHY: 464 T90's two land tests, red on `develop` since T81, charged
+//!    T621 at check-192 and T82 at check-195, a repair each; then 464 T103's ejection under one repair still took innocent changes
+//!    out - 2026-12-05 check-1027/1028, develop red alone on land's carry_done pin, ejected 463 T149-T155 (r219) and T154 (r220),
+//!    held the staged cure behind the ejected T154 and bisected onto the first ejection, about 21 minutes and an arbiter ask. Only
+//!    a crate's `test` unit is probed (a lint, a failing test's file or a hook suite is read as before), and only a crate `develop`
+//!    holds.
 //!
 //! After an ejection the caller runs the snapshot again over `staging` as it now stands, without the change (`super::step`).
 
@@ -62,7 +67,7 @@ use crate::attribute::{self, Change, Red, Verdict};
 use crate::log;
 use crate::tripwire::{self, Trip};
 
-/// The `why` of a red that is `develop`'s own (the module's doc, step 4): its `eject` lines' and its one repair entry's.
+/// The `why` of a red that is `develop`'s own (the module's doc, step 4): its one repair entry's (`eject` lines' too before 468 T156).
 pub const DEVELOP_RED: &str = "develop";
 
 /// The events directory of the clone's common git directory (`event_log_hooks::log_path_in` with no `L7R_EVENTS_DIR`).
@@ -227,21 +232,25 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
         "attribute",
         &json!({"id": snap.id, "snapshot": snap.s, "how": how, "candidates": named}),
     )?;
+    // step 4 (468 T156): develop's own red owes its one repair and ejects and bisects nothing for its units
+    let own = develops(t, snap, &reds)?;
+    if let Some(o) = &own {
+        owe_develop(t, snap, o)?;
+    }
+    let mine = |u: &String| own.as_ref().is_some_and(|o| o.units.contains(u));
     if let Verdict::Placed(placed) = verdict {
         let mut moved = false;
         for (i, units) in placed {
-            let own = develops(t, snap, &reds, &units)?;
-            moved |= one(
-                t,
-                snap,
-                &hand_ins,
-                &snap.chain[i],
-                &units,
-                snap.d,
-                own.as_ref(),
-            )?;
+            let units: Vec<String> = units.into_iter().filter(|u| !mine(u)).collect();
+            if !units.is_empty() {
+                moved |= one(t, snap, &hand_ins, &snap.chain[i], &units, snap.d)?;
+            }
         }
         return Ok(moved);
+    }
+    // a bisection rests on a green develop: with develop red in the snapshot's red unit it would charge the chain's first change
+    if own.is_some() {
+        return Ok(false);
     }
     // a chain that holds a change an earlier bisection was stuck on is not bisected again (468 T76, `stuck.rs`)
     if let Some(stuck) = stuck::standing(&lane, snap.chain) {
@@ -251,33 +260,31 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     bisect(t, snap, &lane, &hand_ins, &repairs)
 }
 
-/// A red found on `develop` alone (step 4): the probe's output, and the open `develop` repair the ejection attaches to.
+/// A red found on `develop` alone (step 4): its units, the probe's output, and the open `develop` repair it attaches to.
 struct Own {
+    units: Vec<String>,
     attempt: String,
     repair: Option<String>,
 }
 
-/// STEP 4's PROBE: whether every crate the red `test` units `units` name is red on `develop` alone too; none where a unit is no
-/// crate's `test`, or a crate `develop` does not hold, or a probe is green. A unit placed names one change, so no crate is probed
-/// twice a snapshot.
-fn develops(t: &Tier, snap: &Snap, reds: &[Red], units: &[String]) -> Result<Option<Own>, String> {
-    let crates: Vec<&[String]> = units
-        .iter()
-        .map(|u| {
-            reds.iter()
-                .find(|r| &r.unit == u)
-                .map_or(&[][..], Red::tested_crates)
-        })
-        .collect();
-    if crates.iter().any(|c| c.is_empty()) {
-        return Ok(None);
-    }
+/// STEP 4's PROBE: the red `test` units of the snapshot whose every crate is red on `develop` alone too (468 T156: asked before
+/// placement and bisection alike); none where no unit is - a unit no crate's `test`, a crate `develop` does not hold, a probe green.
+/// Each crate is probed once a snapshot, in one tree brought once.
+fn develops(t: &Tier, snap: &Snap, reds: &[Red]) -> Result<Option<Own>, String> {
     let attempt = snap
         .attempt
         .with_file_name(format!("{}-develop.log", snap.id));
     let at = attempt.to_string_lossy().into_owned();
     let mut tree: Option<PathBuf> = None;
-    for dir in crates.iter().flat_map(|c| c.iter()) {
+    // every crate a red `test` unit names, once, in the order the reds name them
+    let mut dirs: Vec<&String> = Vec::new();
+    for d in reds.iter().flat_map(Red::tested_crates) {
+        if !dirs.contains(&d) {
+            dirs.push(d);
+        }
+    }
+    let mut red: Vec<&String> = Vec::new();
+    for dir in dirs {
         let here = match &tree {
             Some(p) => p.clone(),
             None => tree.insert((t.tree)(snap.d)?).clone(),
@@ -293,18 +300,80 @@ fn develops(t: &Tier, snap: &Snap, reds: &[Red], units: &[String]) -> Result<Opt
             "probe",
             &json!({"id": snap.id, "develop": snap.d, "crate": dir, "code": code, "attempt": at}),
         )?;
-        if code == 0 {
-            return Ok(None);
+        if code != 0 {
+            red.push(dir);
         }
+    }
+    let mut units: Vec<String> = Vec::new();
+    for r in reds {
+        let crates = r.tested_crates();
+        if !crates.is_empty() && crates.iter().all(|c| red.contains(&c)) && !units.contains(&r.unit)
+        {
+            units.push(r.unit.clone());
+        }
+    }
+    if units.is_empty() {
+        return Ok(None);
     }
     let repair = l7r_shared::builder_queue::repairs::open(t.common)
         .into_iter()
         .find(|r| r.why == DEVELOP_RED && r.units.iter().any(|u| units.contains(u)))
         .map(|r| r.id);
     Ok(Some(Own {
+        units,
         attempt: at,
         repair,
     }))
+}
+
+/// STEP 4's REPAIR (468 T156): develop's own red `own` owed as its ONE repair - an `integrate` entry `why` `develop`, no change
+/// ejected, held under `main` by the queue (`staged::main_open`), its builder handing in one ordinary commit on `staging` - filed
+/// with its owed line, its builder started by the runner (468 T98); where an open `develop` repair already names one of its units,
+/// a line that owes nothing (`info`), no second builder.
+fn owe_develop(t: &Tier, snap: &Snap, own: &Own) -> Result<(), String> {
+    let head = format!(
+        "lane: the correctness tier's snapshot {} ({}) is red in {} - and develop {} is red there alone (develop's own red, {}): nothing ejected, nothing bisected",
+        snap.id,
+        short(snap.s),
+        own.units.join(", "),
+        short(snap.d),
+        own.attempt
+    );
+    if let Some(r) = &own.repair {
+        let said = format!(
+            "{head} - the red stands on develop's open repair {r}, whose hand-in the next snapshot holds with every staging change; its output {}",
+            snap.attempt.display()
+        );
+        return line(
+            t.common,
+            "owed",
+            &json!({"id": snap.id, "snapshot": snap.s, "why": RED, "repair": r, "line": said, "info": true}),
+        );
+    }
+    let repair = write::file(
+        t.common,
+        &l7r_gate_core::record::repo::utc_now(),
+        &write::Entry {
+            feature: String::new(),
+            tasks: Vec::new(),
+            kind: l7r_shared::builder_queue::repairs::INTEGRATE.to_owned(),
+            ejected: Vec::new(),
+            batch: snap.id.to_owned(),
+            why: DEVELOP_RED.to_owned(),
+            units: own.units.clone(),
+            attempt: snap.attempt.to_string_lossy().into_owned(),
+        },
+    )?;
+    let said = format!(
+        "{head} - filed as develop's ONE repair {repair}: its builder fixes the cause and hands it in on staging, and the next snapshot holds it with every staging change; its output {}",
+        snap.attempt.display()
+    );
+    crate::dispatch::builder::tier::owe(
+        t.common,
+        t.env,
+        &json!({"id": snap.id, "snapshot": snap.s, "why": RED, "repair": repair, "line": said}),
+    )
+    .map(|_| ())
 }
 
 /// A dependent's chain index, its dependency's repair's, and the repair's commit (step 2b).
@@ -393,7 +462,7 @@ fn bisect(
     if !ejectable(snap.tree, bad, lane) {
         return stuck::first(t, snap, hand_ins, bad, &d).map(|()| false);
     }
-    one(t, snap, hand_ins, bad, snap.red, &d, None)
+    one(t, snap, hand_ins, bad, snap.red, &d)
 }
 
 /// Step 2b's charge: the first red prefix, of length `found + 1`, ran with a dependency's repair - the red is the repair's where the
@@ -607,8 +676,8 @@ fn main_red(t: &Tier, snap: &Snap, merge: &str, d: &str) -> Result<(), String> {
     .map(|_| ())
 }
 
-/// The change `sha` ejected from `staging` (step 3) and its one owed line: true where `staging` moved. `own`: the red is `develop`'s
-/// (step 4) - ejected `why` `develop` under its one repair, no task pinned.
+/// The change `sha` ejected from `staging` (step 3) and its one owed line: true where `staging` moved. A red of `develop`'s own never
+/// reaches here (step 4, 468 T156).
 fn one(
     t: &Tier,
     snap: &Snap,
@@ -616,7 +685,6 @@ fn one(
     sha: &str,
     units: &[String],
     d: &str,
-    own: Option<&Own>,
 ) -> Result<bool, String> {
     let h = hand_in(hand_ins, sha);
     let tasks = h.map_or(Vec::new(), |h| h.tasks.clone());
@@ -625,9 +693,8 @@ fn one(
         .and_then(|h| l7r_gate_task::tick::spec_dir(&tree, &h.feature))
         .and_then(|p| Some(p.file_name()?.to_string_lossy().into_owned()))
         .unwrap_or_default();
-    // the tripwire by task (461 T180): a task this ejection pins a second time is held for the round arbiter, not filed again -
-    // but a red of develop's own pins no task (464 T103)
-    let trips: Vec<Trip> = h.filter(|_| own.is_none()).map_or_else(Vec::new, |h| {
+    // the tripwire by task (461 T180): a task this ejection pins a second time is held for the round arbiter, not filed again
+    let trips: Vec<Trip> = h.map_or_else(Vec::new, |h| {
         tripwire::trips(
             &log::read(t.common),
             &crate::repairs::read(t.common),
@@ -645,35 +712,17 @@ fn one(
         tasks: tasks.clone(),
         snapshot: snap.s.to_owned(),
         batch: snap.id.to_owned(),
-        why: if own.is_some() { DEVELOP_RED } else { "red" }.to_owned(),
+        why: "red".to_owned(),
         units: units.to_vec(),
         attempt: snap.attempt.to_string_lossy().into_owned(),
         record_red: Vec::new(),
         owners: Vec::new(),
         hold: (!trips.is_empty()).then(|| format!("ask:{subject}")),
-        repair: own.and_then(|o| o.repair.clone()),
+        repair: None,
     };
     let now = l7r_gate_core::record::repo::utc_now();
     let whose = format!("{feature} {} ({})", tasks.join(" "), short(sha));
-    // the repair this ejection filed, whose builder the runner starts (468 T98): none for a held change, nor for a develop red
-    // attached to its repair already filed (that builder's brief did not name this change: the line stays the session's)
-    let filed = |r: &str| own.is_none_or(|o| o.repair.is_none()).then(|| r.to_owned());
     let (moved, said, repair) = match eject(&tree, &now, &e)? {
-        Ejected::Reverted { revert, repair, .. } if own.is_some() => (
-            true,
-            format!(
-                "lane: the correctness tier's snapshot {} ({}) is red in {} - and develop {} is red there alone (develop's own red, {}): {whose} ejected from staging by the revert {} under the develop red's ONE repair {repair}, {} - its builder fixes the cause and hands every change it names in again unchanged; its output {}",
-                snap.id,
-                short(snap.s),
-                units.join(", "),
-                short(d),
-                own.map_or("", |o| o.attempt.as_str()),
-                short(&revert),
-                if own.is_some_and(|o| o.repair.is_some()) { "attached" } else { "filed" },
-                snap.attempt.display()
-            ),
-            filed(&repair),
-        ),
         Ejected::Reverted { revert, repair, .. } => (
             true,
             format!(

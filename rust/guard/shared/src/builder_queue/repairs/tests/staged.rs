@@ -129,6 +129,39 @@ fn a_red_merge_that_took_main_is_open_until_answered() {
     assert_eq!(all[0].crates(), ["rust/gate/crates/land"]);
 }
 
+/// A red of develop's own (468 T156, the lane's `snapshot/red.rs` step 4): no `eject` line, no task - held under `main` as a red
+/// merge's entry is, open until answered, read from the gate's output and briefed with its red crate.
+#[test]
+fn a_red_of_develop_s_own_is_held_under_main_until_answered() {
+    let (_dir, common, _base, _main) = clone("develop");
+    let entry = main_entry(
+        "r4",
+        "check-9",
+        r#""rust/gate/crates/land test""#,
+        "/a/check-9.log",
+    )
+    .replace(r#""why": "main""#, r#""why": "develop""#);
+    put(
+        &common.join("l7r-lane/repairs.jsonl"),
+        &format!("{entry}\n"),
+    );
+    let all = open(&common);
+    assert_eq!(ids(&all), ["r4"]);
+    assert_eq!(
+        (all[0].key.as_str(), all[0].why.as_str()),
+        ("main", "develop")
+    );
+    assert_eq!(all[0].tasks, ["r4"]);
+    assert_eq!(all[0].read(), "the gate's output /a/check-9.log");
+    assert_eq!(all[0].crates(), ["rust/gate/crates/land"]);
+    put(
+        &common.join("builder-pool.log"),
+        r#"{"utc": "2026-11-29T02:00:00Z", "event": "done", "detail": "main r4", "commit": "fff", "repair_of": "r4"}
+"#,
+    );
+    assert!(open(&common).is_empty());
+}
+
 /// A revert that cannot be made (D21 step 5): its `eject` line opens it as any other; briefed as a fix, read from the revert's
 /// output with its stopping paths.
 #[test]

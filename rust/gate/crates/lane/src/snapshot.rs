@@ -16,7 +16,8 @@
 //!    it) and a `moved` line - and NO `owed` line (FR-012: "a green move to `develop` is no wake"). RED: the
 //!    red is placed from the record, else bisected by prefix, and its change ejected from `staging` by a revert, ONE `owed` line an
 //!    ejection (plan D21 steps 1 and 2, 461 T137: `red.rs`), and the snapshot is run again at once over `staging` as the ejection
-//!    left it - so `develop` is not left behind while a red waits on its repair. A red of a [`REPORTED`] check (lint-changed, 464
+//!    left it - so `develop` is not left behind while a red waits on its repair. A red `develop` shows alone ejects and bisects no
+//!    change: its one repair is owed and the next snapshot holds every staging change (468 T156, `red.rs` step 4). A red of a [`REPORTED`] check (lint-changed, 464
 //!    T153) is no red: named under `reported` on the `run` and `moved` lines, `develop` moved over it. A snapshot that ended red with nothing ejected (a
 //!    merge that took main, a change that cannot be ejected) is not run again: the tier waits for `staging` to move.
 //!

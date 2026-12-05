@@ -152,9 +152,11 @@ impl Repair {
         let mut out: Vec<String> = Vec::new();
         // an arbiter's units are its ruling's words (`continue: fix the test`), and an integrate entry's its conflicting files, its
         // carry's stop lines or its push line (461 T95) - never red units, whatever their last word
-        // ... save a red merge that took main (464 T03) and a red alone batch's gate (465 T03), whose units are the gate's red units
-        let red_main =
-            (self.why == "main" && self.main.is_empty()) || (self.alone() && self.why == "red");
+        // ... save a red merge that took main (464 T03), a red alone batch's gate (465 T03) and a red of develop's own (468 T156),
+        // whose units are the gate's red units
+        let red_main = (self.why == "main" && self.main.is_empty())
+            || (self.alone() && self.why == "red")
+            || self.why == staged::WHY_DEVELOP;
         let units = if self.why == "arbiter" || (self.kind == INTEGRATE && !red_main) {
             &[][..]
         } else {
@@ -251,6 +253,8 @@ impl Repair {
         // cannot be made from its revert, each with its stopping paths as a carry's conflict is
         let log = match self.why.as_str() {
             "main" if self.main.is_empty() => return format!("the gate's output {}", self.attempt),
+            // 468 T156: a red of develop's own, read from the snapshot's output as a red merge's is
+            staged::WHY_DEVELOP => return format!("the gate's output {}", self.attempt),
             // 464 T51: develop's snapshot that did not merge clean with main - the lane's tree keeps no conflict, so it is redone
             "main" if !self.snapshot.is_empty() => format!(
                 "the merge of origin/main {} into develop's snapshot {}, which did not end clean (no conflict is kept: merge them again in your tree)",
