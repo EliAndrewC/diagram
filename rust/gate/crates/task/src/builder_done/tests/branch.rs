@@ -210,3 +210,21 @@ fn a_same_tasks_handout_leaves_an_uncarried_commit_on_its_task_branch() {
         "9001 T01: again"
     );
 }
+
+/// 463 T158: a task branch git cannot check out (its ref locked) leaves the handout detached, said on its line, the handout given.
+#[test]
+fn a_branch_git_cannot_check_out_leaves_the_handout_detached_and_says_so() {
+    let (dir, root) = world("locked-branch");
+    hand_in_ref(&root, "branch");
+    let mut e = env(&dir);
+    e.prewarm = false;
+    let lock = root.join(".git/refs/heads/task/9001-T01.lock");
+    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
+    std::fs::write(&lock, "").unwrap();
+    let took = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!(took.code, 0, "{}", took.stderr);
+    let tree = PathBuf::from(took.stdout.trim());
+    assert_eq!(on(&tree), "");
+    let said = "could NOT be checked out on its task branch task/9001-T01 (git checkout -B failed)";
+    assert!(took.stderr.contains(said), "{}", took.stderr);
+}
