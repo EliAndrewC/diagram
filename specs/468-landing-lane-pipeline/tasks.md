@@ -30,6 +30,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T160 [bugfix] a builder brief for a round arbiter's tooling fix does not carry ARBITER_FIX=: 468 T156 (ask:tier-463-T149-T153-T155-stuck) and T157 (ask:468-lane-169-stopped) both cite their ruling in the task line, yet their briefs never named make builder-done ARBITER_FIX=, so neither hand-in recorded the fix; at 04:05Z 2026-12-05 batch lane-170 then refused 463's ticks ('the round arbiter's tooling fix is open') and ejected 463's chain (1 run, 9.2 min), and the coordinator recorded both by hand (make arbiter-fix-done LANDING=). make builder-brief, for a task whose line names an ask:<trigger> with an open tooling fix, puts ARBITER_FIX=<trigger> in the brief's builder-done line; red-first on a task line citing an open ask
       research: rendering
+- [ ] T161 [bugfix] the pool-idle Stop offers a task already built under another task's hand-in: 470 T122 (7e34483491, handed in 2026-12-05 ~04:12Z) reopened and built 470 T115, but make builder-done accepts only the held task, so T115's box stays open until T122 lands and every Stop names T115 as the pick - a SCHED_OK each turn (hook chatter that needs no decision). Let make builder-done take ALSO=<Tnn> for a task the hand-in builds in full (recorded in its MSG and the lane's hand-in line), and make builder-next and the pool-idle guard pass over a task an unlanded hand-in names so; red-first on this sequence
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
