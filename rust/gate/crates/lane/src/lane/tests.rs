@@ -553,3 +553,32 @@ fn status_drops_an_ejected_hand_in_whose_repair_landed_on_main() {
         )
     );
 }
+
+/// RED FIRST (463 T156, step 9's unit B2i): a hand-in kept on its handout's task branch (D5), no done ref beside it, is on the lane
+/// and waiting, as one under a done ref is.
+#[test]
+fn status_lists_a_hand_in_kept_on_a_task_branch_as_waiting() {
+    let dir = repo("lane-status-branch");
+    let root = dir.path();
+    put(root, "w.txt", "w");
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", "461 T01: on its branch"]);
+    let sha = git(root, &["rev-parse", "HEAD"]);
+    let line = json!({"utc": "2026-11-28T01:00:00Z", "event": "done", "detail": "461 T01,T02", "commit": sha, "handed_in": true});
+    std::fs::write(
+        root.join(".git").join(l7r_shared::builder_queue::LOG),
+        format!("{line}\n"),
+    )
+    .unwrap();
+    git(root, &["update-ref", "refs/heads/task/461-T01+T02", &sha]);
+    let said = ask(&["status"], root);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout.starts_with(&format!(
+            "lane: 1 hand-in(s) on the lane, 1 waiting\n  461 T01,T02  {}  waiting",
+            &sha[..10]
+        )),
+        "{}",
+        said.stdout
+    );
+}

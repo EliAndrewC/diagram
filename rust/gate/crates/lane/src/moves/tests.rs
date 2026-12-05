@@ -160,3 +160,21 @@ fn after_a_step_the_moves_are_made_and_the_step_s_result_kept() {
     assert_eq!(w.lane().last().unwrap()["event"], "move");
     assert_eq!(super::after(&w.common, Ok(true)), Ok(true));
 }
+
+/// RED FIRST (463 T156, step 9's unit B2i): a fix-up whose commit is kept on its handout's task branch alone (D5), no done ref
+/// standing, is closed moot by the runner as one under its done refs is.
+#[test]
+fn an_ended_batch_s_carried_fix_up_kept_on_a_task_branch_is_closed_moot() {
+    let w = world("move-moot-branch", true, true);
+    for r in REFS {
+        git(w.root(), &["update-ref", "-d", r]);
+    }
+    git(
+        w.root(),
+        &["update-ref", "refs/heads/task/463-T115+468-T55", &w.fix],
+    );
+    let made = sweep(&w.common, NOW);
+    assert_eq!(made.len(), 1, "{made:?}");
+    assert!(mooted(&w.pool(), "r124").is_some_and(|why| why.contains("468 T77")));
+    assert_eq!(w.lane().last().unwrap()["move"], "moot");
+}
