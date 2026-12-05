@@ -26,6 +26,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T134 the status segment shows 'promotion: 5 waiting' with nothing named while the correctness tier's runner rebuilds its tools after develop moved (2026-12-05 20:23:55Z-20:27Z+: check-1249 moved develop, the runner held the lane's tree 'comparing its build with the lane's tree's tool' before its next snapshot, the GM asked why nothing ran); name that state ('promotion: 5 waiting (rebuilding tools since 3:24)') from the runner's own tool-refresh or restart lines, and the lane's likewise ('validation: ... (rebuilding tools)'); a sample line in the report, and the rebuild's duration over the day measured from those lines
       research: rendering
+- [ ] T137 the lane's landed line's minutes sum its run lines alone, not the gates beside a review or a fix-up check: lane-214 (2026-12-05) landed as '1.4 minutes' after gates of 9.9 and 3.4 minutes beside (rust/gate/crates/lane/src/runner/run/landed.rs landed_line, snapshot.rs ended_by_hold); sum each beside line's minutes too, as 470 T132 counts its runs
+      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

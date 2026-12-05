@@ -153,7 +153,7 @@ fn ended(common: &Path, id: &str, reason: &str, trigger: &str) -> Reply {
 /// The batch `b`'s `landed` and `owed` lines written and its candidate's ref deleted; the `owed` line's words.
 fn write(common: &Path, b: &log::Batch, reason: &str, trigger: &str) -> Result<String, String> {
     let runs = b.lines.iter().filter(|x| x["event"] == "run").count();
-    let (mut line, ejected, minutes) = runner::run::landed_line(&b.lines, &b.id, &[], runs);
+    let (mut line, ejected, minutes, runs) = runner::run::landed_line(&b.lines, &b.id, &[], runs);
     line["ended"] = json!({"by": "make lane-end", "reason": reason, "ruling": trigger});
     let utc = l7r_gate_core::record::repo::utc_now();
     log::append(common, &utc, "landed", &line)?;

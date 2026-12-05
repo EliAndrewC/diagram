@@ -187,7 +187,7 @@ pub(super) fn quiet_end(l: &Lane, id: &str, runs: usize) -> Result<(), String> {
         .rev()
         .find(|b| b.id == id)
         .map_or(Vec::new(), |b| b.lines);
-    let (fields, _, _) = super::landed_line(&lines, id, &[], runs);
+    let (fields, _, _, _) = super::landed_line(&lines, id, &[], runs);
     l.append("landed", &fields)
 }
 

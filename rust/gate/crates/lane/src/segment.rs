@@ -522,7 +522,7 @@ fn validating(own: &[Value], replies: &[Value]) -> Option<String> {
 /// again or `fixed` (the head moved) after it. WHY: a landing after a gate beside its review gates nothing again - lane-211
 /// (2026-12-05) gated twice and read `gate run #4`, its first landing `review::gated` reading beside 1's output, its second
 /// `make land` on beside 2's stamp, the push checks alone.
-fn gate_runs(own: &[Value]) -> (usize, Option<i64>) {
+pub(crate) fn gate_runs(own: &[Value]) -> (usize, Option<i64>) {
     let (mut ran, mut runs, mut unread) = (0, 0, None);
     for x in own {
         match x["event"].as_str().unwrap_or_default() {

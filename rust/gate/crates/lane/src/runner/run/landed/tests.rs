@@ -1,0 +1,52 @@
+//! The landed line's run count (470 T132): every gate run of the batch, as the status segment counts them (`crate::segment`).
+
+use serde_json::{json, Value};
+
+use super::landed_line;
+
+/// Lane-214's lines (2026-12-05) that bear on its runs: a gate beside its review (18:57-19:07Z), the fix-up, the re-run beside the
+/// fix-up check (19:24-19:27Z), the review taken and the landing's `run` on that gate's stamp (19:27-19:29Z).
+fn lane_214() -> Vec<Value> {
+    vec![
+        json!({"event": "batch", "batch": "lane-214"}),
+        json!({"event": "owed", "batch": "lane-214", "review": "lane-214"}),
+        json!({"event": "fixup", "batch": "lane-214", "n": 1}),
+        json!({"event": "beside", "batch": "lane-214", "n": 1, "done": 2, "minutes": 9.9}),
+        json!({"event": "taken", "batch": "lane-214", "why": "fixup"}),
+        json!({"event": "fixed", "batch": "lane-214", "code": 0}),
+        json!({"event": "beside", "batch": "lane-214", "n": 1, "done": 0, "minutes": 3.4}),
+        json!({"event": "taken", "batch": "lane-214", "why": "review"}),
+        json!({"event": "run", "batch": "lane-214", "n": 1, "code": 0, "minutes": 1.4}),
+        json!({"event": "push", "batch": "lane-214", "code": 0}),
+    ]
+}
+
+#[test]
+fn a_re_run_after_a_fix_up_is_counted_on_the_landed_line() {
+    // the runner counted its one `run` line; the two gates beside the review and the fix-up check are the batch's runs
+    let (fields, _, _, _) = landed_line(&lane_214(), "lane-214", &[], 1);
+    assert_eq!(fields["runs"], 2);
+}
+
+#[test]
+fn a_batch_with_no_gate_beside_counts_its_run_lines() {
+    let lines = [
+        json!({"event": "batch"}),
+        json!({"event": "run", "n": 1, "code": 1, "minutes": 2.0}),
+        json!({"event": "run", "n": 2, "code": 0, "minutes": 2.0}),
+    ];
+    let (fields, _, minutes, _) = landed_line(&lines, "lane-1", &[], 2);
+    assert_eq!((fields["runs"].clone(), minutes), (json!(2), 4.0));
+}
+
+#[test]
+fn an_attempt_the_runner_counted_with_no_run_line_yet_still_counts() {
+    // a gate beside, then an attempt counted by the runner whose `run` line is not on the log
+    let lines = [
+        json!({"event": "batch"}),
+        json!({"event": "beside", "n": 1, "done": 1}),
+        json!({"event": "carry"}),
+    ];
+    let (fields, _, _, _) = landed_line(&lines, "lane-1", &[], 1);
+    assert_eq!(fields["runs"], 2);
+}

@@ -305,7 +305,7 @@ fn pushed(l: &Lane, id: &str, d: &str, tree: &Path, n: usize) -> Result<(), Stri
     super::after_push(l, id, tree)?;
     fixup::ended(l, id);
     let lines = batch_lines(l, id);
-    let (mut fields, _, minutes) = landed_line(&lines, id, &[], n);
+    let (mut fields, _, minutes, n) = landed_line(&lines, id, &[], n);
     fields[ALONE] = json!(true);
     fields["mirror"] = json!(mirror.is_ok());
     if let Err(e) = mirror {
@@ -360,7 +360,7 @@ fn repair(
 fn end(l: &Lane, id: &str, d: &str, runs: usize, line: &str) -> Result<(), String> {
     fixup::ended(l, id);
     let lines = batch_lines(l, id);
-    let (mut fields, _, _) = landed_line(&lines, id, &[], runs);
+    let (mut fields, _, _, _) = landed_line(&lines, id, &[], runs);
     fields[ALONE] = json!(true);
     l.append("landed", &fields)?;
     l.append(

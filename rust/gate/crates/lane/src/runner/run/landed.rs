@@ -34,7 +34,7 @@ pub(super) fn ended_batch(
         .rev()
         .find(|b| b.id == id)
         .map_or(Vec::new(), |b| b.lines);
-    let (mut fields, ejected, minutes) = landed_line(&lines, id, landed, runs);
+    let (mut fields, ejected, minutes, runs) = landed_line(&lines, id, landed, runs);
     // a hold's recheck held again, nothing landed or ejected, says nothing new (461 T123, `held.rs`)
     let quiet = hold.is_some_and(|h| h["again"] == true)
         && landed.is_empty()
@@ -74,14 +74,16 @@ pub(super) fn ended_batch(
 }
 
 /// THE `landed` LINE of batch `id` (its `lines`, from its `batch` line on) ended with `landed`: every change its `eject` lines name
-/// listed as ejected, its `runs` and the sum of its runs' minutes - with that count of ejected and those minutes. The one form
-/// [`ended_batch`] and `make lane-end` (`crate::end`, 464 T44) both write, so every reader of the lane's log reads either ended.
+/// listed as ejected, its runs ([`counted`]) and the sum of its runs' minutes - with that count of ejected, those minutes and those
+/// runs. The one form [`ended_batch`] and `make lane-end` (`crate::end`, 464 T44) both write, so every reader of the lane's log reads
+/// either ended.
 pub(crate) fn landed_line(
     lines: &[Value],
     id: &str,
     landed: &[String],
     runs: usize,
-) -> (Value, usize, f64) {
+) -> (Value, usize, f64, usize) {
+    let runs = counted(lines, runs);
     let ejected: Vec<String> = lines
         .iter()
         .filter(|x| x["event"] == "eject")
@@ -99,7 +101,17 @@ pub(crate) fn landed_line(
         json!({"batch": id, "landed": landed, "ejected": ejected, "runs": runs, "minutes": minutes}),
         n,
         minutes,
+        runs,
     )
+}
+
+/// The batch's runs (470 T132): every gate run its `lines` hold as the status segment counts them ([`crate::segment::gate_runs`]:
+/// each `beside` and each `run` but a landing's on a gate beside it), and each attempt of the runner's own count `runs` (its `run`
+/// lines' and its own steps') that no `run` line holds yet. WHY: lane-214 (2026-12-05) gated beside its review and again beside its
+/// fix-up's check, then landed on that gate's stamp, and its landed line read `1 run(s)`, the `run` lines alone.
+pub(crate) fn counted(lines: &[Value], runs: usize) -> usize {
+    let logged = lines.iter().filter(|x| x["event"] == "run").count();
+    crate::segment::gate_runs(lines).0 + runs.saturating_sub(logged)
 }
 
 /// The `owed` line of batch `id` ended with `on` landed and `ejected` changes ejected.
@@ -120,3 +132,6 @@ fn ended(id: &str, on: &[&HandIn], ejected: usize, runs: usize, minutes: f64) ->
         on.len()
     )
 }
+
+#[cfg(test)]
+mod tests;

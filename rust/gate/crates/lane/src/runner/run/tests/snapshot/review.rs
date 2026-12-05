@@ -169,7 +169,8 @@ fn a_batch_whose_every_change_reached_main_while_it_waited_ends_at_once_never_ga
     assert_eq!(step(&l), Ok(true));
     let landed = of(&w, "landed");
     assert_eq!(landed[0]["landed"], json!([one, two]));
-    assert_eq!(landed[0]["runs"], 0);
+    // its one gate run, beside the review, counted (470 T132), its red never read
+    assert_eq!(landed[0]["runs"], 1);
     assert!(of(&w, "run").is_empty() && of(&w, "eject").is_empty());
     assert!(repairs::read(&w.common).is_empty());
     // staging gains no revert: it holds what it held, main taken in

@@ -663,11 +663,13 @@ fn ended_by_hold(
         .first()
         .and_then(|(_, x)| x["since"].as_f64())
         .unwrap_or(now);
-    let minutes: f64 = log::batches(&log_lines)
+    let lines = log::batches(&log_lines)
         .into_iter()
         .rev()
         .find(|b| b.id == id)
-        .map_or(Vec::new(), |b| b.lines)
+        .map_or(Vec::new(), |b| b.lines);
+    let runs = super::landed::counted(&lines, runs);
+    let minutes: f64 = lines
         .iter()
         .filter(|x| x["event"] == "run")
         .filter_map(|x| x["minutes"].as_f64())

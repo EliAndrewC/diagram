@@ -98,7 +98,7 @@ pub(in crate::runner::run) fn superseded_after(
         return Ok(false);
     }
     let runs = b.lines.iter().filter(|x| x["event"] == "run").count();
-    let (mut line, ejected, minutes) = landed_line(&b.lines, &b.id, &[], runs);
+    let (mut line, ejected, minutes, runs) = landed_line(&b.lines, &b.id, &[], runs);
     line["ended"] = json!({"by": "the lane's runner", "why": SUPERSEDED, "on_main": changes});
     l.append("landed", &line)?;
     super::ended(l, &b.id);
