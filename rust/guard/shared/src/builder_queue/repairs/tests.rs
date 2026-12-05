@@ -798,3 +798,50 @@ fn an_empty_apply_repair_moot_would_refuse_stays_offered() {
     assert!(super::staged::deletions_only(&common, &deletes));
     assert!(!super::staged::deletions_only(&common, &adds));
 }
+
+/// 468 T200: an entry a later ejection joined (two eject lines, two tasks) is answered task by task - a hand-in naming one task
+/// leaves it open for the other, its brief that task alone; the second closes it; a done line naming no task answers it whole.
+#[test]
+fn a_joined_repair_is_answered_task_by_task() {
+    let (_dir, common) = world("joined");
+    let entries = concat!(
+        r#"{"utc": "2026-12-05T03:00:00Z", "repair": "r9", "feature": "462-x", "tasks": ["T621"], "kind": "fix", "ejected": ["p1"], "batch": "check-9", "why": "red", "units": [], "attempt": "/a9.log"}"#,
+        "\n",
+    );
+    let lane = concat!(
+        r#"{"utc": "2026-12-05T03:00:05Z", "event": "eject", "batch": "check-9", "change": "p1", "repair": "r9", "why": "red"}"#,
+        "\n",
+        r#"{"utc": "2026-12-05T03:10:05Z", "event": "eject", "batch": "check-10", "change": "p2", "repair": "r9", "why": "red"}"#,
+        "\n",
+    );
+    let dones = concat!(
+        r#"{"utc": "2026-12-05T02:00:00Z", "event": "done", "detail": "462 T621", "commit": "p1", "handed_in": true}"#,
+        "\n",
+        r#"{"utc": "2026-12-05T02:00:01Z", "event": "done", "detail": "464 T82", "commit": "p2", "handed_in": true}"#,
+        "\n",
+    );
+    put(&common.join("l7r-lane/repairs.jsonl"), entries);
+    put(&common.join("l7r-lane/lane.jsonl"), lane);
+    let log = common.join("builder-pool.log");
+    let first = r#"{"utc": "2026-12-05T04:00:00Z", "event": "done", "detail": "462 T621", "commit": "f1", "repair_of": "r9", "handed_in": true}"#;
+    put(&log, &format!("{dones}{first}\n"));
+    let all = open(&common);
+    assert_eq!(ids(&all), ["r9"]);
+    assert_eq!(all[0].tasks, ["464:T82"]);
+    assert_eq!(
+        all[0].command(),
+        "make builder-brief T=464:T82 F=462 KIND=fix REPAIR=r9"
+    );
+    let second = r#"{"utc": "2026-12-05T04:10:00Z", "event": "done", "detail": "462 464:T82", "commit": "f2", "repair_of": "r9", "handed_in": true}"#;
+    put(&log, &format!("{dones}{first}\n{second}\n"));
+    assert!(open(&common).is_empty());
+    // a done line naming no task answers the entry whole
+    let bare =
+        r#"{"utc": "2026-12-05T04:00:00Z", "event": "done", "commit": "f3", "repair_of": "r9"}"#;
+    put(&log, &format!("{dones}{bare}\n"));
+    assert!(open(&common).is_empty());
+    // a done line naming none of its tasks answers it whole, as before 468 T200: no entry left open for good (check-1211)
+    let stray = r#"{"utc": "2026-12-05T04:00:00Z", "event": "done", "detail": "462 T09", "commit": "f4", "repair_of": "r9"}"#;
+    put(&log, &format!("{dones}{stray}\n"));
+    assert!(open(&common).is_empty());
+}
