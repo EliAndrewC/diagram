@@ -940,6 +940,8 @@ mod standing;
 mod base;
 // GUARD_EDIT_OK: lane-161 fix-up r210 - the SessionStart hand-off through the guard, a module of its own (the file-scale bar)
 mod resume;
+// GUARD_EDIT_OK: feature 468 T163 - a SCHED_OK remembered until its pick changes, its own module (the file-scale bar)
+mod sched;
 
 /// 468 T140: under the pool's pause (`make pool-pause`) the coordinator's Stop over a free tree and a READY entry says nothing; a
 /// subagent's stop reads no pause; the resume holds it again.

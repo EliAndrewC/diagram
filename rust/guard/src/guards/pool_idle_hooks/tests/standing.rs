@@ -90,8 +90,10 @@ fn an_escaped_pick_holds_no_later_stop_until_a_tree_frees_or_the_pick_changes() 
     // a SCHED_OK that passes over the only pick stands as POOL_IDLE_OK does
     assert_eq!(at("SCHED_OK: 451 T4 waits on the GM's word"), Said::Quiet);
     assert_eq!(refusal(&at("done")), None);
-    // a compaction forgets what was said: held in full again
+    // GUARD_EDIT_OK: feature 468 T163 - a SCHED_OK is remembered in make pool-hold's record, which a compaction does not forget
+    // the SCHED_OK is remembered beyond the session (468 T163): lifted, and a compaction forgets what was said: held in full again
     let common = clone.join(".git");
+    assert_eq!(crate::shared::pool_hold::clear(&common, &[]), ["451 T4"]);
     let file = crate::shared::once::file(&common, &of("s1", "")).unwrap();
     crate::shared::once::forget(Some(&file), "compact");
     assert!(held(&at("done")));

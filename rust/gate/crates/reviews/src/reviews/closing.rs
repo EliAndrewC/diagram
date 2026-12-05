@@ -29,7 +29,6 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::checks;
 use l7r_shared::py_text::{split, strip};
 use serde_json::Value;
 
@@ -193,34 +192,9 @@ pub fn open_fixes(d: &Path) -> Vec<(String, String)> {
     open_fixes_in(&std::fs::read_to_string(d.join("arbiter.jsonl")).unwrap_or_default())
 }
 
-/// [`open_fixes`] of an `arbiter.jsonl` read elsewhere: `make builder-brief` reads it at `staging` (468 T160).
-#[must_use]
-pub fn open_fixes_in(rows: &str) -> Vec<(String, String)> {
-    let text = |r: &Value, k: &str| r.get(k).and_then(Value::as_str).unwrap_or("").to_owned();
-    let py = |v: Option<&Value>| match v {
-        None | Some(Value::Null) => String::new(),
-        Some(Value::String(s)) => s.clone(),
-        Some(other) => other.to_string(),
-    };
-    let mut fixes: Vec<(String, String)> = Vec::new();
-    for line in rows.lines() {
-        let Ok(r) = serde_json::from_str::<Value>(line) else {
-            continue;
-        };
-        if text(&r, "fix") == "open" && !checks::falsy(r.get("tooling_fix")) {
-            let t = py(r.get("trigger"));
-            let fix = py(r.get("tooling_fix"));
-            match fixes.iter_mut().find(|(k, _)| *k == t) {
-                Some(slot) => slot.1 = fix,
-                None => fixes.push((t, fix)),
-            }
-        } else if matches!(text(&r, "status").as_str(), "done" | "declined") {
-            let of = py(r.get("fix_of"));
-            fixes.retain(|(k, _)| *k != of);
-        }
-    }
-    fixes
-}
+/// [`open_fixes`] of an `arbiter.jsonl` read elsewhere: `make builder-brief` reads it at `staging` (468 T160); the builders' queue
+/// reads it too, so it lives in the shared crate since 468 T163.
+pub use l7r_shared::checks::arbiter::open_fixes_in;
 
 /// Why feature `d` may not move on while an arbiter tooling fix is open, or "" (feature 379 FR-004).
 #[must_use]

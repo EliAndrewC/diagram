@@ -8,7 +8,15 @@
 //! REASON="<why>"` adds to it ([`set`]); `make pool-hold CLEAR=1 [TASKS=...]` lifts the named tasks, or every one ([`clear`]); a
 //! builder's tree taken for a held task (`make builder-brief`, the GM's go acted on) lifts that task too. The policy's gather
 //! (`builder_queue::policy::gather_passed`) passes a held task's queue entry or unlisted task over, said as `passed` with its reason;
-//! a lane repair is never held (the lane's critical path, 461 T234).
+//! a lane repair is held by its id alone, `TASKS=r224` (468 T163; until then never held, the lane's critical path, 461 T234), and the
+//! repairs' offer passes it over (`builder_queue::repairs::set_aside`) - so the memory line's yield and the count no longer hold room
+//! for a repair the session cannot work. A task's name still holds no repair of it.
+//!
+//! A `SCHED_OK` REMEMBERED (468 T163, [`aside`]): each pick a Stop's `SCHED_OK` line names is kept here with that line as its reason
+//! and the pick's STATE - a task's handout command, a repair's command and ejected changes - and passed over while the pick reads the
+//! same ([`Held::stands`]); a changed pick, `make pool-hold CLEAR=1` or a tree taken for it ends it. WHY: a `SCHED_OK` satisfied one
+//! Stop only - from ~04:10Z on 2026-12-05 463 T151 (repair r224) and 470 T115 were named at alternate Stops, each a forced turn.
+// GUARD_EDIT_OK: feature 468 T163 - the doc names a repair held by its id and the remembered SCHED_OK
 //!
 //! A FILE THAT DOES NOT PARSE HOLDS NOTHING ([`read`]): a hold only silences a nudge, so failing open costs one block naming the pick,
 //! never work kept back unseen - the opposite of the lane's hold, whose damaged file holds (a runner started under a hand landing).
@@ -21,15 +29,27 @@ use serde_json::{json, Value};
 /// The hold's file, in the git common directory.
 pub const FILE: &str = "pool-hold.json";
 
+// GUARD_EDIT_OK: feature 468 T163 - a hold may carry its pick's state (a remembered SCHED_OK) and name a lane repair by its id
 /// A task held, as recorded.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Held {
-    /// As a reader names it: `468 T108`.
+    /// As a reader names it: `468 T108`, or a lane repair's id, `r224` (468 T163).
     pub name: String,
     /// Why, in the session's words.
     pub reason: String,
     /// When it was held.
     pub utc: String,
+    /// The pick's state when a `SCHED_OK` set it aside (468 T163, [`aside`]): the hold stands only while the pick reads the same
+    /// ([`Held::stands`]); empty for a `make pool-hold`, which stands until lifted.
+    pub state: String,
+}
+
+impl Held {
+    /// Whether the hold stands over a pick now in `state`: a plain hold always, a remembered `SCHED_OK` while its pick is unchanged.
+    #[must_use]
+    pub fn stands(&self, state: &str) -> bool {
+        self.state.is_empty() || self.state == state
+    }
 }
 
 /// The hold's path under the git common directory `common`.
@@ -52,6 +72,7 @@ pub fn read(common: &Path) -> Vec<Held> {
                         name: t["name"].as_str()?.to_owned(),
                         reason: t["reason"].as_str().unwrap_or_default().to_owned(),
                         utc: t["utc"].as_str().unwrap_or_default().to_owned(),
+                        state: t["state"].as_str().unwrap_or_default().to_owned(),
                     })
                 })
                 .collect()
@@ -87,6 +108,9 @@ pub fn parse(words: &str) -> Result<Vec<String>, String> {
             let rest = &w[digits.len()..];
             if !digits.is_empty() && (rest.is_empty() || rest.starts_with('-')) {
                 feature = Some(digits);
+            } else if is_repair(w) {
+                // a lane repair by its id, which names its feature itself (468 T163)
+                out.push(w.to_owned());
             } else if is_task(w) {
                 let f = feature.as_ref().ok_or_else(|| {
                     format!("{w} names no feature: give the feature's number before it, as TASKS=\"468 {w}\"")
@@ -109,7 +133,13 @@ pub fn parse(words: &str) -> Result<Vec<String>, String> {
 
 /// The forms [`parse`] reads, said in its refusals.
 const FORMS: &str =
-    "give each feature's number before its tasks, TASKS=\"468 T108 T109 451 T3\", or each pair as 468:T108";
+    "give each feature's number before its tasks, TASKS=\"468 T108 T109 451 T3\", or each pair as 468:T108, or a lane repair by its id, r224";
+
+/// A lane repair's id, `r224` (468 T163).
+fn is_repair(w: &str) -> bool {
+    w.strip_prefix('r')
+        .is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))
+}
 
 /// `T108`, `T12a`.
 fn is_task(w: &str) -> bool {
@@ -147,7 +177,13 @@ fn write_all(
     }
     let tasks: Vec<Value> = held
         .iter()
-        .map(|h| json!({"name": h.name, "reason": h.reason, "utc": h.utc}))
+        .map(|h| {
+            let mut v = json!({"name": h.name, "reason": h.reason, "utc": h.utc});
+            if !h.state.is_empty() {
+                v["state"] = json!(h.state);
+            }
+            v
+        })
         .collect();
     let mut v = json!({ "tasks": tasks });
     if let Some(z) = pause {
@@ -179,6 +215,29 @@ pub fn set(common: &Path, names: &[String], reason: &str, utc: &str) -> Result<(
         name: n.clone(),
         reason: reason.to_owned(),
         utc: utc.to_owned(),
+        state: String::new(),
+    }));
+    write(common, &held)
+}
+
+/// `picks`, each a name and its pick's state, set aside for `reason` (the `SCHED_OK` line that named them) at `utc`: remembered while
+/// each reads the same (the module's doc), beside the tasks already held; a name already held takes the new reason and state.
+///
+/// # Errors
+/// The hold file's path and the write's error, where it cannot be written.
+pub fn aside(
+    common: &Path,
+    picks: &[(String, String)],
+    reason: &str,
+    utc: &str,
+) -> Result<(), String> {
+    let mut held = read(common);
+    held.retain(|h| !picks.iter().any(|(n, _)| *n == h.name));
+    held.extend(picks.iter().map(|(n, state)| Held {
+        name: n.clone(),
+        reason: reason.to_owned(),
+        utc: utc.to_owned(),
+        state: state.clone(),
     }));
     write(common, &held)
 }

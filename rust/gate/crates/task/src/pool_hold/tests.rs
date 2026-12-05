@@ -39,6 +39,18 @@ fn a_hold_is_set_listed_and_lifted() {
         r("", "", false).stdout,
         "pool-hold: 9001 T01 held since 2026-12-03T11:10:00Z - a round-two pick, the GM's go\npool-hold: 9001 T02 held since 2026-12-03T11:10:00Z - a round-two pick, the GM's go\n"
     );
+    // a SCHED_OK remembered (468 T163) listed with its condition, and a lane repair held by its id
+    pool_hold::aside(
+        &common,
+        &[("r5".to_owned(), "cmd".to_owned())],
+        "SCHED_OK: r5 waits",
+        "2026-12-05T05:00:00Z",
+    )
+    .unwrap();
+    assert!(r("", "", false)
+        .stdout
+        .ends_with("pool-hold: r5 held since 2026-12-05T05:00:00Z - SCHED_OK: r5 waits (until the pick changes)\n"));
+    assert!(r("r5", "", true).stdout.contains("lifted r5"));
     assert!(r("9001 T02", "", true).stdout.contains("lifted 9001 T02"));
     assert!(r("9001 T02", "", true).stdout.contains("nothing lifted"));
     assert!(r("", "", true).stdout.contains("lifted 9001 T01"));

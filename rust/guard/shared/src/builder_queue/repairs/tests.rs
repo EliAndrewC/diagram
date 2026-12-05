@@ -360,7 +360,7 @@ fn an_integrate_entry_is_briefed_as_a_fix_with_its_log_and_its_conflicting_files
 }
 
 /// A clone whose pool has one free tree, a queue with a READY entry, and the lane's repair entries.
-fn clone_with_queue(tag: &str) -> (TempDir, std::path::PathBuf) {
+pub(super) fn clone_with_queue(tag: &str) -> (TempDir, std::path::PathBuf) {
     let (dir, common) = world(tag);
     let clone = common.parent().unwrap().to_path_buf();
     put(&clone.join("specs/451-x/tasks.md"), "- [ ] T3 open\n");
@@ -533,6 +533,8 @@ fn a_rest_line_carries_its_change_through_make() {
 }
 
 mod alone;
+// GUARD_EDIT_OK: feature 468 T163 - a repair held, set aside or waiting on a tooling fix, its own module (the file-scale bar)
+mod held;
 mod runner;
 mod staged;
 

@@ -900,11 +900,11 @@ pub fn idle_past(clone: &Path, builders: usize, skip: &str) -> Verdict {
     // GUARD_EDIT_OK: feature 461 T82 - the pick is the scheduling policy's (FR-011), its one reader asked only past the cheap exits
     // above (72-79 ms on the live clone, a debug test build at load 34, 2026-11-28); LANE_REPAIR_FIRST retired with it (T81 D6)
     let r = policy::ranked(clone, "");
-    // a name said whole: `461 T8` passes over no `461 T83`
-    let said = |n: String| {
-        skip.match_indices(&n)
-            .any(|(i, _)| !skip[i + n.len()..].starts_with(|c: char| c.is_ascii_alphanumeric()))
-    };
+    let said = |n: String| named(skip, &n);
+    // GUARD_EDIT_OK: feature 468 T163 - the picks a SCHED_OK names remembered until each changes
+    if !skip.is_empty() {
+        remember(&common, &r, skip);
+    }
     let passed = |w: &&policy::Ranked| said(w.work.name());
     let work: Vec<&policy::Ranked> = r.work.iter().filter(|w| !passed(w)).collect();
     // GUARD_EDIT_OK: feature 461 T82 - the split the gate's commands share (policy::handout): listed work an unlisted task above it
@@ -981,6 +981,10 @@ pub fn idle_past(clone: &Path, builders: usize, skip: &str) -> Verdict {
             .collect(),
     })
 }
+
+// GUARD_EDIT_OK: feature 468 T163 - the remembered SCHED_OK, its own module (the file-scale bar)
+mod remember;
+use remember::{named, remember};
 
 #[cfg(test)]
 mod tests;

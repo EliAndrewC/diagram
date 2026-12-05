@@ -47,6 +47,39 @@ fn group(text_at: &str, pattern: &Regex) -> Option<String> {
         .and_then(|c| c.get(1).map(|m| m.as_str().to_owned()))
 }
 
+// GUARD_EDIT_OK: feature 468 T163 - the open tooling fixes' reading moved here from the gate's reviews crate, the queue's to read
+/// `(trigger, tooling_fix)` of every open arbiter tooling fix in an `arbiter.jsonl`'s `rows` (`hm_arbiter.open_fixes`): a `fix` `open`
+/// row with a tooling fix, until a `done` or `declined` row names it in `fix_of`. Moved from the gate's `reviews::closing` (468 T163),
+/// which re-exports it, so the builders' queue reads the same rows: a lane repair waits while its feature's fix is open on
+/// `origin/main` (`builder_queue::repairs::fixed`).
+#[must_use]
+pub fn open_fixes_in(rows: &str) -> Vec<(String, String)> {
+    let text = |r: &Value, k: &str| r.get(k).and_then(Value::as_str).unwrap_or("").to_owned();
+    let py = |v: Option<&Value>| match v {
+        None | Some(Value::Null) => String::new(),
+        Some(Value::String(s)) => s.clone(),
+        Some(other) => other.to_string(),
+    };
+    let mut fixes: Vec<(String, String)> = Vec::new();
+    for line in rows.lines() {
+        let Ok(r) = serde_json::from_str::<Value>(line) else {
+            continue;
+        };
+        if text(&r, "fix") == "open" && !super::falsy(r.get("tooling_fix")) {
+            let t = py(r.get("trigger"));
+            let fix = py(r.get("tooling_fix"));
+            match fixes.iter_mut().find(|(k, _)| *k == t) {
+                Some(slot) => slot.1 = fix,
+                None => fixes.push((t, fix)),
+            }
+        } else if matches!(text(&r, "status").as_str(), "done" | "declined") {
+            let of = py(r.get("fix_of"));
+            fixes.retain(|(k, _)| *k != of);
+        }
+    }
+    fixes
+}
+
 /// The directories under `root/specs` whose name starts with `prefix`, sorted (`sorted(specs.glob("<prefix>*/"))`).
 #[must_use]
 pub fn spec_dirs(root: &Path, prefix: &str) -> Vec<PathBuf> {

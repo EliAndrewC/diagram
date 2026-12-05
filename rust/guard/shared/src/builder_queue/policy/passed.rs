@@ -22,7 +22,8 @@ pub struct Passed {
 
 // GUARD_EDIT_OK: feature 468 T130 - a task the session holds for the GM's go (make pool-hold) is passed over, said with its reason
 /// THE GM'S GO NOT YET GIVEN (468 T130): each piece of `out` with a task the clone at `clone` holds by `make pool-hold`
-/// ([`crate::pool_hold`]) dropped, said in `passed` with its reason; a lane repair stays, the lane's critical path (461 T234).
+/// ([`crate::pool_hold`]) dropped, said in `passed` with its reason - a `SCHED_OK` remembered there while the work's command reads the
+/// same (468 T163); a lane repair stays, held by its id alone in the repairs' offer (`repairs::set_aside`).
 pub(super) fn held_over(
     out: &mut Vec<super::Work>,
     clone: &std::path::Path,
@@ -30,10 +31,11 @@ pub(super) fn held_over(
 ) {
     let hold = crate::pool_hold::read(&super::super::common_of(clone));
     out.retain(|w| {
-        let found = w
-            .tasks
-            .iter()
-            .find_map(|t| crate::pool_hold::holding(&hold, &format!("{} {t}", w.key)));
+        // GUARD_EDIT_OK: feature 468 T163 - a remembered SCHED_OK stands while the work's command reads the same
+        let found = w.tasks.iter().find_map(|t| {
+            crate::pool_hold::holding(&hold, &format!("{} {t}", w.key))
+                .filter(|h| h.stands(&w.command))
+        });
         let Some(h) = found.filter(|_| !matches!(w.source, super::Source::Repair(_))) else {
             return true;
         };

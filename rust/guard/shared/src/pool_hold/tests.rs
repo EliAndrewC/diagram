@@ -19,6 +19,9 @@ fn the_tasks_are_read_with_their_feature() {
     assert!(parse("468 T1ab").is_err());
     assert!(parse("468 T1A").is_err());
     assert!(parse("468").unwrap_err().contains("no task named"));
+    // GUARD_EDIT_OK: feature 468 T163 - a lane repair held by its id
+    assert_eq!(parse("r224 468 T1").unwrap(), ["r224", "468 T1"]);
+    assert!(parse("r").unwrap_err().contains("r224"));
     assert!(parse("  ").is_err());
     // 468 T135: a feature before several tasks, and the pair joined by a colon, both read; a bad word's refusal shows the forms
     assert_eq!(
@@ -91,7 +94,8 @@ fn a_damaged_file_holds_nothing() {
         [Held {
             name: "468 T1".to_owned(),
             reason: String::new(),
-            utc: String::new()
+            utc: String::new(),
+            state: String::new(),
         }]
     );
     // a write that fails lifts nothing
@@ -236,4 +240,28 @@ fn the_hold_on_filing_holds_each_filing_while_handouts_run() {
     std::fs::create_dir_all(scratch(&common).join("x")).unwrap();
     assert!(filings_off(&common).is_err());
     assert!(hold_filed(&common, "470 T90", "t").is_err());
+}
+
+// GUARD_EDIT_OK: feature 468 T163 - a SCHED_OK's picks set aside with their state, standing while the pick reads the same
+#[test]
+fn a_pick_set_aside_stands_while_its_state_is_unchanged() {
+    let dir = crate::tempdir::TempDir::new("pool-hold-aside");
+    let common = dir.join("git");
+    std::fs::create_dir_all(&common).unwrap();
+    set(&common, &parse("468 T1").unwrap(), "the GM's go", "t").unwrap();
+    let picks = [
+        ("r9".to_owned(), "cmd a".to_owned()),
+        ("468 T1".to_owned(), "cmd b".to_owned()),
+    ];
+    aside(&common, &picks, "SCHED_OK: r9 waits on its fix", "u").unwrap();
+    let held = read(&common);
+    assert_eq!(held.len(), 2);
+    let r9 = holding(&held, "r9").unwrap();
+    assert!(r9.stands("cmd a") && !r9.stands("cmd z"));
+    assert_eq!(holding(&held, "468 T1").unwrap().state, "cmd b");
+    // a plain hold stands whatever the state
+    set(&common, &parse("468 T1").unwrap(), "the GM's go", "t").unwrap();
+    assert!(holding(&read(&common), "468 T1")
+        .unwrap()
+        .stands("anything"));
 }

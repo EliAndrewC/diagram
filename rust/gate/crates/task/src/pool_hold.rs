@@ -87,9 +87,15 @@ pub fn run(cwd: &Path, tasks: &str, reason: &str, clear: bool, utc: &str) -> Rep
             );
         }
         for h in &held {
+            // a remembered SCHED_OK (468 T163) stands only while its pick reads the same
+            let until = if h.state.is_empty() {
+                ""
+            } else {
+                " (until the pick changes)"
+            };
             let _ = writeln!(
                 out,
-                "pool-hold: {} held since {} - {}",
+                "pool-hold: {} held since {} - {}{until}",
                 h.name, h.utc, h.reason
             );
         }

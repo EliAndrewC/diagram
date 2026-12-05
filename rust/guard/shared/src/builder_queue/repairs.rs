@@ -51,6 +51,8 @@
 //!   read first from its push's output or its carry's log with its conflicting files ([`Repair::read`]), its handout leaving the
 //!   conflict in the tree for its builder (`builder_brief.rs`).
 //! - WAITING - a `with` entry whose revert is not on `develop` yet ([`staged::waits`], 464 T03);
+//! - HELD, SET ASIDE OR WAITING ON A TOOLING FIX - `make pool-hold TASKS=r<n>`, a remembered `SCHED_OK` while the entry is
+//!   unchanged, or a round-arbiter tooling fix open on `origin/main` in its feature ([`set_aside`], 468 T163);
 //! - ITS APPLY EMPTY - at `staged`, every ejected change already on `staging`, so its handout would apply nothing
 //!   ([`staged::empty_apply`], 468 T53): named with the `make repair-moot` that closes it.
 //!
@@ -313,6 +315,14 @@ impl Repair {
             self.brief_kind(),
             self.id
         )
+    }
+
+    // GUARD_EDIT_OK: feature 468 T163 - a repair's state, which a remembered SCHED_OK stands over
+    /// Its state as a `SCHED_OK` remembers it (468 T163, `crate::pool_hold::aside`): its command and its ejected changes - an entry
+    /// read otherwise since (another attempt, another change) is a new decision.
+    #[must_use]
+    pub fn state(&self) -> String {
+        format!("{} {}", self.command(), self.changes.join(" "))
     }
 }
 
@@ -645,6 +655,8 @@ pub fn offer(common: &Path, held: &[Tree]) -> Offer {
     let known = staged::Ancestry::of(common, &asks);
     // GUARD_EDIT_OK: feature 468 T141 - a repair the lane's runner owns passed over, never handed to the session
     let owned = runner_owned_why(common);
+    // GUARD_EDIT_OK: feature 468 T163 - a repair held, set aside by a SCHED_OK or waiting on a tooling fix passed over
+    let mut aside = set_aside::Reader::new(common);
     for r in open {
         let owns = owned.iter().find(|(o, _)| *o == r.id).map(|(_, w)| *w);
         let holds = |t: &&Tree| t.feature == r.key && t.tasks.iter().any(|x| r.tasks.contains(x));
@@ -656,6 +668,8 @@ pub fn offer(common: &Path, held: &[Tree]) -> Offer {
             ))
         } else if let Some(w) = owns {
             Some(w.to_owned())
+        } else if let Some(w) = aside.why(&r) {
+            Some(w)
         } else if crate::builder_brief::KINDS.contains(&r.brief_kind()) {
             // a `with` entry waits until its failing change's revert is on `develop` (464 T03); one whose handout would apply nothing
             // is passed over naming make repair-moot (468 T53)
@@ -748,6 +762,8 @@ pub fn runner_owned_why(common: &Path) -> Vec<(String, &'static str)> {
 pub mod alone;
 pub mod folded;
 pub mod linted;
+// GUARD_EDIT_OK: feature 468 T163 - the repairs passed over as held, set aside or waiting on a tooling fix
+mod set_aside;
 pub mod staged;
 
 #[cfg(test)]

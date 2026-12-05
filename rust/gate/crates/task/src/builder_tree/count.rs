@@ -44,6 +44,9 @@ pub(crate) fn held(trees: &[Tree]) -> Vec<&Tree> {
 /// is written `owed` moved and deferred, so the queue passed it over and the count read it as no repair: at lane-168's gate's end
 /// (2026-12-05 01:54:11Z, 2 trees held, 2 builders) the runner's own brief of r218 was count-refused, its owed line fell to the
 /// session, and the fix-up was briefed only at 02:00:52Z, once a tree freed. The memory line's yield reads the same (470 T28).
+/// A repair the offer passes over as held (`make pool-hold TASKS=r<n>`), set aside by a remembered `SCHED_OK` or waiting on a
+/// tooling fix (468 T163, `repairs::set_aside`) is owed nothing here: on 2026-12-05 the room kept for r224, which could not be worked,
+/// refused every other tree.
 pub(super) fn owed(common: &Path, held: &[Tree]) -> Vec<Repair> {
     let offer = repairs::offer(common, held);
     let runners = repairs::runner_owned(common);

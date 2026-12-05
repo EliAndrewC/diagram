@@ -388,6 +388,31 @@ fn a_measurement_s_cold_tree_is_made_under_the_line_with_no_repair_owed() {
     );
 }
 
+/// RED FIRST (468 T163): a lane repair the session holds (`make pool-hold TASKS=r<n>`) or set aside by a remembered `SCHED_OK` is no
+/// repair owed, so no ordinary handout yields to it - on 2026-12-05 the room held for r224, which could not be worked until 468 T156's
+/// tooling fix landed, refused every other tree and gave the coordinator no way to set it aside.
+#[test]
+fn an_ordinary_handout_yields_to_no_repair_the_session_holds() {
+    let (dir, root) = world("pool-memuse-held");
+    let mut e = env(&dir);
+    at_peak(&e.proc, &root);
+    e.cap = 4;
+    put(&e.cgroup.join("memory.max"), &format!("{}\n", 10 * GIB));
+    put(
+        &e.cgroup.join("memory.stat"),
+        &format!("anon {}\nkernel 0\n", 5 * GIB),
+    );
+    owe(&root, "r1", "T02");
+    let ordinary = run(&words(&["take", "T03", "9001-x"]), &root, &e);
+    assert_eq!(ordinary.code, 2);
+    put(
+        &root.join(".git/pool-hold.json"),
+        r#"{"tasks": [{"name": "r1", "reason": "waits on its tooling fix", "utc": "2026-12-05T05:00:00Z"}]}"#,
+    );
+    let after = run(&words(&["take", "T03", "9001-x"]), &root, &e);
+    assert_eq!(after.code, 0, "{}", after.stderr);
+}
+
 #[test]
 fn an_ordinary_handout_yields_to_a_fix_up_the_runner_holds_for_its_gate_s_end() {
     // 468 T155: a fix-up filed early is written `owed` moved and deferred, the lane's runner's to brief; the queue passes it over
