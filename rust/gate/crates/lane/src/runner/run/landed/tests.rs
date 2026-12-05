@@ -1,4 +1,5 @@
-//! The landed line's run count (470 T132): every gate run of the batch, as the status segment counts them (`crate::segment`).
+//! The landed line's run count (470 T132) and minutes (470 T137): every gate run of the batch, as the status segment counts them
+//! (`crate::segment`), and every gate's minutes.
 
 use serde_json::{json, Value};
 
@@ -26,6 +27,24 @@ fn a_re_run_after_a_fix_up_is_counted_on_the_landed_line() {
     // the runner counted its one `run` line; the two gates beside the review and the fix-up check are the batch's runs
     let (fields, _, _, _) = landed_line(&lane_214(), "lane-214", &[], 1);
     assert_eq!(fields["runs"], 2);
+}
+
+#[test]
+fn the_landed_line_sums_the_gates_beside_with_its_run_lines() {
+    // 470 T137: 9.9 and 3.4 minutes of gates beside, then the landing's 1.4-minute `run` on the second's stamp
+    let (fields, _, minutes, _) = landed_line(&lane_214(), "lane-214", &[], 1);
+    assert_eq!((fields["minutes"].clone(), minutes), (json!(14.7), 14.7));
+}
+
+#[test]
+fn a_beside_line_with_no_minutes_adds_none() {
+    let lines = [
+        json!({"event": "batch"}),
+        json!({"event": "beside", "n": 1, "done": 1}),
+        json!({"event": "run", "n": 1, "code": 0, "minutes": 0.5}),
+    ];
+    assert_eq!(super::batch_minutes(&lines), 0.5);
+    assert_eq!(super::batch_minutes(&[]).to_string(), "0");
 }
 
 #[test]

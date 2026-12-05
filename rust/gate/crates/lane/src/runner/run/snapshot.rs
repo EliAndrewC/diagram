@@ -669,12 +669,7 @@ fn ended_by_hold(
         .find(|b| b.id == id)
         .map_or(Vec::new(), |b| b.lines);
     let runs = super::landed::counted(&lines, runs);
-    let minutes: f64 = lines
-        .iter()
-        .filter(|x| x["event"] == "run")
-        .filter_map(|x| x["minutes"].as_f64())
-        .sum();
-    let minutes = (minutes * 10.0).round() / 10.0;
+    let minutes = super::landed::batch_minutes(&lines);
     let hold = json!({"rows": h.rows, "held": shas, "commands": h.commands, "snapshot": d, "since": since, "at": now});
     l.append(
         "landed",

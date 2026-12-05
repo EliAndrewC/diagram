@@ -10,8 +10,9 @@ use l7r_shared::lane_wake::INFO;
 
 /// The batch's end: each landed change's done ref deleted, the `landed` line (carrying a hold's `hold`, 461 T123) and its one `owed`
 /// line (`said`, an `integrate` repair's, else the landed line's, ending with the suites the batch filed flaky, 461 T127; none for a
-/// hold's recheck held again). Its minutes are the batch's run minutes - the sum of its `run` lines, an earlier runner's too -
-/// never the time since this runner took it up, which read 0.1 for a batch of 12.9 run minutes once resumed (461 T99).
+/// hold's recheck held again). Its minutes are the batch's gate minutes - the sum of its `run` and `beside` lines (470 T137), an
+/// earlier runner's too - never the time since this runner took it up, which read 0.1 for a batch of 12.9 run minutes once resumed
+/// (461 T99).
 pub(super) fn ended_batch(
     l: &Lane,
     id: &str,
@@ -74,9 +75,9 @@ pub(super) fn ended_batch(
 }
 
 /// THE `landed` LINE of batch `id` (its `lines`, from its `batch` line on) ended with `landed`: every change its `eject` lines name
-/// listed as ejected, its runs ([`counted`]) and the sum of its runs' minutes - with that count of ejected, those minutes and those
-/// runs. The one form [`ended_batch`] and `make lane-end` (`crate::end`, 464 T44) both write, so every reader of the lane's log reads
-/// either ended.
+/// listed as ejected, its runs ([`counted`]) and its minutes ([`batch_minutes`]: its `run` and `beside` lines') - with that count
+/// of ejected, those minutes and those runs. The one form [`ended_batch`] and `make lane-end` (`crate::end`, 464 T44) both write,
+/// so every reader of the lane's log reads either ended.
 pub(crate) fn landed_line(
     lines: &[Value],
     id: &str,
@@ -89,13 +90,7 @@ pub(crate) fn landed_line(
         .filter(|x| x["event"] == "eject")
         .filter_map(|x| x["change"].as_str().map(str::to_owned))
         .collect();
-    let minutes: f64 = lines
-        .iter()
-        .filter(|x| x["event"] == "run")
-        .filter_map(|x| x["minutes"].as_f64())
-        // a fold from 0.0: an empty `sum` is -0.0, which prints `-0 minutes`
-        .fold(0.0, |a, m| a + m);
-    let minutes = (minutes * 10.0).round() / 10.0;
+    let minutes = batch_minutes(lines);
     let n = ejected.len();
     (
         json!({"batch": id, "landed": landed, "ejected": ejected, "runs": runs, "minutes": minutes}),
@@ -103,6 +98,19 @@ pub(crate) fn landed_line(
         minutes,
         runs,
     )
+}
+
+/// THE BATCH'S MINUTES (470 T137): the sum of its `run` lines' and its `beside` lines' minutes, to a tenth - every gate it ran, as
+/// [`counted`] counts its runs. WHY: lane-214 (2026-12-05) gated 9.9 and 3.4 minutes beside its review and its fix-up check, then
+/// landed by a 1.4-minute `run` on the second's stamp, and its landed line read `1.4 minutes`, the `run` lines alone.
+pub(crate) fn batch_minutes(lines: &[Value]) -> f64 {
+    let minutes: f64 = lines
+        .iter()
+        .filter(|x| x["event"] == "run" || x["event"] == "beside")
+        .filter_map(|x| x["minutes"].as_f64())
+        // a fold from 0.0: an empty `sum` is -0.0, which prints `-0 minutes`
+        .fold(0.0, |a, m| a + m);
+    (minutes * 10.0).round() / 10.0
 }
 
 /// The batch's runs (470 T132): every gate run its `lines` hold as the status segment counts them ([`crate::segment::gate_runs`]:
