@@ -2,7 +2,7 @@
 //! one too - while a tree the tasks hold is handed back and a repair the lane owes takes one past the count; each refusal a line of
 //! the pool's log.
 
-use super::{env, words, world};
+use super::{env, pool_of, words, world};
 use crate::builder_tree::run;
 
 /// The lane's repair `id` of 9001 `task`, ejected from lane-1 and owed, written into `root`'s lane files (as `memuse.rs`'s).
@@ -78,8 +78,9 @@ fn a_new_tree_waits_at_the_stepped_count_a_free_warm_one_too_and_an_owed_repair_
 }
 
 #[test]
-fn a_tree_freed_as_landed_before_the_count_refuses_is_saved_and_named_first() {
-    // the fixture's T09 is ticked: its tree is freed at the next handout, which the count still refuses with T01 and T02 held
+fn a_ticked_task_s_tree_is_named_held_before_the_count_refuses() {
+    // 468 T172: the fixture's T09 is ticked, its tree left held (its builder may still be working) and named with its release
+    // ahead of the count's refusal, which counts it with T01 and T02
     let (dir, root) = world("pool-count-landed");
     let mut e = env(&dir);
     e.cap = 4;
@@ -87,17 +88,11 @@ fn a_tree_freed_as_landed_before_the_count_refuses_is_saved_and_named_first() {
         let r = run(&words(&["take", t, "9001-x"]), &root, &e);
         assert_eq!(r.code, 0, "{}", r.stderr);
     }
-    e.builders = 2;
+    e.builders = 3;
     let refused = run(&words(&["take", "T04", "9001-x"]), &root, &e);
     assert_eq!(refused.code, 2, "{}", refused.stderr);
-    assert!(refused.stderr.starts_with("builder-tree: ") && refused.stderr.contains("was held by 9001 T09, which has landed: free\nbuilder-tree: refused - no tree handed out: 2 builders' trees are held"), "{}", refused.stderr);
-    // the freeing was saved: the next handout of T09's tree finds it free, not landed again
-    let again = run(&words(&["take", "T04", "9001-x"]), &root, &e);
-    assert!(
-        !again.stderr.contains("which has landed"),
-        "{}",
-        again.stderr
-    );
+    assert!(refused.stderr.starts_with("builder-tree: ") && refused.stderr.contains("is held by 9001 T09, whose tasks are all ticked: left held - its builder's make builder-done frees it, or make builder-tree-release T=T09 F=9001 once that builder has ended\nbuilder-tree: refused - no tree handed out: 3 builders' trees are held"), "{}", refused.stderr);
+    assert_eq!(pool_of(&root).iter().filter(|t| !t.free()).count(), 3);
 }
 
 #[test]

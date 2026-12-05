@@ -401,45 +401,52 @@ fn what_cannot_be_done_says_so_and_a_landing_s_release_never_fails() {
 }
 
 #[test]
-fn a_tree_whose_tasks_landed_by_any_route_is_free_at_the_next_handout() {
+fn a_tree_whose_tasks_are_ticked_under_it_stays_held_across_a_handout() {
+    // RED FIRST (468 T172, tier review f237): a ticked task's tree was freed at the next handout, so a repair or ALREADY_BUILT
+    // builder still working on it - its task ticked by the lane, by hand or by a moot tick - was refused its hand-in ("holds no
+    // pool tree"), as b2 and b3 were on 2026-12-05. A held tree is freed only by its builder's make builder-done or by make
+    // builder-tree-release; the handout names it with that release and leaves it held.
     let (dir, root) = world("pool-landed");
     let e = env(&dir);
-    // T09 is ticked in the fixture's tasks.md, as a land-batch or a hand tick leaves it, and nothing released its tree
+    // T09 is ticked in the fixture's tasks.md, as a land-batch, a hand tick or a moot tick leaves it while its builder works
     let first = run(&words(&["take", "T09", "9001"]), &root, &e);
     put(&root, "specs/9001-x/tasks-done.md", "- [X] T08 archived\n");
     // 451 T537: the archive split into parts, T08 is read there
     l7r_shared::speckit::archive::fold(&root.join("specs/9001-x"), true).unwrap();
     assert!(!root.join("specs/9001-x/tasks-done.md").exists());
-    // (461 T151) the round arbiter's fix its builder's hand-in kept pending and never carried goes with the hold, said
+    // (461 T151) the round arbiter's fix its builder's hand-in kept pending stays while the tree is held
     let pending = root.join(".git/arbiter-fix-landing.json");
     let entry = serde_json::json!([{"trigger": "ask:f", "feature": "9001-x", "task": "T09", "tree": first.stdout.trim()}]);
     std::fs::write(&pending, entry.to_string()).unwrap();
     let again = run(&words(&["take", "T02", "9001"]), &root, &e);
-    assert_eq!(again.stdout, first.stdout);
+    assert_eq!(again.code, 0, "{}", again.stderr);
+    assert_eq!(again.stdout, format!("{}\n", dir.join("repo-b2").display()));
+    assert!(again.stderr.contains(&format!("builder-tree: {} is held by 9001 T09, whose tasks are all ticked: left held - its builder's make builder-done frees it, or make builder-tree-release T=T09 F=9001 once that builder has ended\n", first.stdout.trim())), "{}", again.stderr);
+    assert!(pending.exists());
+    assert_eq!(pool_of(&root)[0].holder(), "9001 T09");
+    // the release the line names frees it, and drops the fix its hand-in never carried
+    let freed = run(&words(&["release", "T09", "9001"]), &root, &e);
+    assert_eq!(freed.code, 0, "{}", freed.stderr);
     assert!(
-        again.stderr.contains(&format!(
-            "arbiter-fix: ask:f is no longer pending on 9001-x T09 - {} was released with the hand-in that asked it never ended; ",
-            first.stdout.trim()
-        )),
+        freed
+            .stdout
+            .contains("arbiter-fix: ask:f is no longer pending on 9001-x T09"),
         "{}",
-        again.stderr
+        freed.stdout
     );
     assert!(!pending.exists());
+    // an archived task's tree is named and held alike, and the freed tree is the next handout's
+    let other = run(&words(&["release", "T02", "9001"]), &root, &e);
+    assert_eq!(other.code, 0, "{}", other.stderr);
+    let b2 = run(&words(&["take", "T08", "9001"]), &root, &e);
+    assert_eq!(b2.stdout, first.stdout);
+    let next = run(&words(&["take", "T03", "9001"]), &root, &e);
+    assert_eq!(next.stdout, format!("{}\n", dir.join("repo-b2").display()));
     assert!(
-        again
-            .stderr
-            .contains("was held by 9001 T09, which has landed: free"),
+        next.stderr
+            .contains("is held by 9001 T08, whose tasks are all ticked: left held"),
         "{}",
-        again.stderr
-    );
-    assert_eq!(pool_of(&root)[0].holder(), "9001 T02");
-    // an open task's tree is not: the next handout makes another
-    let other = run(&words(&["take", "T08", "9001"]), &root, &e);
-    assert_eq!(other.stdout, format!("{}\n", dir.join("repo-b2").display()));
-    // ... and T08, archived as done, frees that one in its turn
-    assert_eq!(
-        run(&words(&["take", "T03", "9001"]), &root, &e).stdout,
-        other.stdout
+        next.stderr
     );
     // a held tree gone from disk is released as gone, never called at the clone's HEAD
     std::fs::remove_dir_all(dir.join("repo-b2")).unwrap();

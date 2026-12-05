@@ -297,8 +297,8 @@ fn build_guard(tree: &Path, secs: &str) -> bool {
 }
 
 /// Every task holding `tree` has landed in the clone - ticked in its feature's `tasks.md` or archived in `tasks-done.md` - by
-/// whatever route (`make land`, `make land-batch`, a tick by hand): a tree so held is free at the next handout with no hand step
-/// (the plan review of 2026-11-26: a held tree nobody releases is the next builder's cold tree). A hold naming no feature is
+/// whatever route (`make land`, `make land-batch`, a tick by hand): a tree so held is named with its release at each handout and
+/// left held (468 T172: its builder may still be working, and its hand-in needs the tree). A hold naming no feature is
 /// read by nothing here and waits for its release.
 fn landed(p: &Pool, tree: &Tree) -> bool {
     let prefix = format!("{}-", tree.feature);
@@ -516,7 +516,7 @@ fn at_cap(trees: &[Tree], cap: usize, mut notes: String) -> Reply {
             t.since
         );
     }
-    notes.push_str("builder-tree: free one with make builder-tree-release T=<task> (make land frees a landed task's), or raise the cap\n");
+    notes.push_str("builder-tree: free one with make builder-tree-release T=<task> (a hand-in frees its own), or raise the cap\n");
     refused(notes)
 }
 
@@ -598,7 +598,7 @@ fn starting(
     Ok(start)
 }
 
-/// The refusal at the stepped builder count (470 T66), the trees freed as landed before it saved and named first.
+/// The refusal at the stepped builder count (470 T66), the landed trees left held named first.
 fn counted(
     p: &Pool,
     env: &Env,
@@ -608,12 +608,7 @@ fn counted(
     notes: &str,
 ) -> Option<Reply> {
     let mut refusal = count::refusal(env, &p.common, trees, tasks, feature)?;
-    let saved = if notes.is_empty() {
-        String::new()
-    } else {
-        save(p, trees)
-    };
-    refusal.stderr = format!("{notes}{saved}{}", refusal.stderr);
+    refusal.stderr = format!("{notes}{}", refusal.stderr);
     Some(refusal)
 }
 
@@ -648,7 +643,7 @@ fn take(
         Err(refusal) => return refusal,
     };
     let kept = how.kept;
-    let mut notes = freed_landed(p, &mut trees, env);
+    let mut notes = landed_held(p, &trees);
     // and the builders' trees held at the stepped count, a lane repair owed taking one past it (470 T66)
     if let Some(refusal) = counted(p, env, &trees, tasks, feature, &notes) {
         return refusal;
@@ -812,7 +807,7 @@ fn make_cold(
 /// pending before the hand-in's first pass and across a refusal (461 T144), so a tree released with no done commit left an entry
 /// the task's later landing settled with that builder's note and test, for work that never landed. Each entry so dropped is a line
 /// here; a hand-in that ended named its commit first (`builder_done`'s `kept_in`), and its entry stays. `make builder-tree-drop`
-/// asks nothing more: it takes only a free tree, and a tree is freed here or at a landed hold's handout, both of which ask this.
+/// asks nothing more: it takes only a free tree, and a tree is freed only here, which asks this.
 fn unended_fixes(p: &Pool, tree: &Path) -> String {
     let (Ok(said) | Err(said)) = landing::released(&p.clone, tree);
     said
@@ -965,7 +960,7 @@ mod start;
 pub(crate) use base::record_crates;
 use standing::{adopt, drop_tree, lane_start, list};
 pub(crate) use start::staging_start;
-use start::{cold_at, freed_landed, start_of};
+use start::{cold_at, landed_held, start_of};
 
 pub(crate) use env::Env;
 #[cfg(test)]

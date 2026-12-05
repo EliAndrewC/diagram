@@ -1,6 +1,6 @@
 //! WHERE A HANDOUT STARTS, and the take's small steps beside it (split from `builder_tree.rs`, at the file-scale bar with 461
 //! T155): the clone's HEAD or, for a batch's fix-up, the commit its ref names ([`Start`], [`start_of`], [`cold_at`]); and the trees
-//! whose tasks landed, freed before a handout ([`freed_landed`]).
+//! whose tasks landed, named and left held at a handout ([`landed_held`], 468 T172).
 //!
 //! AT `staging`'S TIP (468 T49): at start-base `develop`, a task whose line `staging` holds is `[blocking]` - it repairs what
 //! `staging` holds - or names a commit `staging` holds and `develop` lacks starts at `staging`'s tip ([`staging_start`]), main
@@ -21,7 +21,7 @@ use std::path::{Path, PathBuf};
 use l7r_gate_core::Reply;
 use l7r_shared::builder_pool::Tree;
 
-use super::{git, landed, note, refused, text, Env, Pool};
+use super::{git, landed, refused, text, Env, Pool};
 
 /// Where a handout starts: the clone's HEAD, `develop`'s tip at `start-base` = `develop` (461 T134), or for a batch's fix-up the
 /// commit its ref names (461 T155).
@@ -247,24 +247,20 @@ pub(super) fn start_of(
     })
 }
 
-/// Each tree of `trees` whose every holding task has landed, freed: what is said of them.
-pub(super) fn freed_landed(p: &Pool, trees: &mut [Tree], env: &Env) -> String {
+/// Each tree of `trees` whose every holding task has landed (ticked), named with its release and LEFT HELD (468 T172): a ticked
+/// task's builder may still be working - a repair or `ALREADY_BUILT` builder whose task the lane, a hand or a moot tick ticked
+/// under it - and its `make builder-done` needs the tree, so only that or `make builder-tree-release` frees it (`pushed.rs`).
+pub(super) fn landed_held(p: &Pool, trees: &[Tree]) -> String {
     let mut notes = String::new();
-    for t in trees {
-        if landed(p, t) {
-            let _ = writeln!(
-                notes,
-                "builder-tree: {} was held by {}, which has landed: free",
-                t.tree.display(),
-                t.holder()
-            );
-            note(p, env, "landed", &t.tree, &t.holder());
-            notes.push_str(&super::unended_fixes(p, &t.tree));
-            super::base::unbase(p, &t.feature, &t.tasks);
-            t.feature.clear();
-            t.tasks.clear();
-            t.since.clone_from(&env.now);
-        }
+    for t in trees.iter().filter(|t| landed(p, t)) {
+        let _ = writeln!(
+            notes,
+            "builder-tree: {} is held by {}, whose tasks are all ticked: left held - its builder's make builder-done frees it, or make builder-tree-release T={} F={} once that builder has ended",
+            t.tree.display(),
+            t.holder(),
+            t.tasks.join(","),
+            t.feature
+        );
     }
     notes
 }

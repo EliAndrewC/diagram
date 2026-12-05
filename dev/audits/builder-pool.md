@@ -27,7 +27,7 @@ cold tree when a free one is held by uncommitted work (the cold tree is the fail
 exempting the landing's and the review's trees by name (a hand command could take the name - they are exempt because their
 scripts' git calls are not tool calls). The cache's budget (`sweep/evict.rs`) skips a pool tree's build directory, since a free pool
 tree is idle by its ranking and would be emptied first - since 451 T526 only the trees a handout can take (the first `L7R_BUILDERS` of
-the registry on disk), a held tree and the landing lane's tree (feature 461 D1), a free tree past the count evicted like any idle tree; a tree whose holding tasks are all ticked is freed at the next handout.
+the registry on disk), a held tree and the landing lane's tree (feature 461 D1), a free tree past the count evicted like any idle tree; a tree whose holding tasks are all ticked is named at each handout with its release and left held (468 T172).
 
 474 T24 read scripts/container/builder-brief.md whole on 2026-12-02: its rule this entry holds is the `rule of scripts/container/builder-brief.md` covers line.
 

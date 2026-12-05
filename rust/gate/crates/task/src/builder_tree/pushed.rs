@@ -10,8 +10,9 @@
 //! `make builder-tree-release` (468 T168): the pool cannot tell a running builder from one that stopped short, and at 05:08:00Z
 //! 2026-12-05 lane-172's push released b2 (463 T150, repair r226) and b3 (463 T156, r227) from under their running builders - each
 //! handout had re-applied a change `origin/main` already held, so the trees' work read as landed - b2 went to r228 four seconds
-//! later, and both hand-ins were refused ("holds no pool tree"). A landed task's tree is still freed at the next handout once its
-//! task is ticked (`start.rs`'s `freed_landed`), which the lane does at its landing. WHAT IS A
+//! later, and both hand-ins were refused ("holds no pool tree"). A ticked task's tree is not freed either (468 T172): each handout
+//! names it with the same release and leaves it held (`start.rs`'s `landed_held`), since a repair or `ALREADY_BUILT` builder can
+//! still be working on a task the lane, a hand or a moot tick ticked under it. WHAT IS A
 //! TREE'S WORK: its uncommitted paths and its commits since its last handout (`prewarm-base`, its own git directory). It is landed
 //! when there is some, every such path's content is `origin/main`'s and every such commit is carried there by the carry's one rule
 //! (`builder_done::held_by`: the author's time and subject). A tree with no work - just handed out, its builder still reading - is

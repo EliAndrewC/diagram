@@ -385,7 +385,7 @@ fn a_bundle_is_briefed_as_one_builder_on_the_tree_held_for_it() {
 }
 
 /// 470 T26: a TICKED TASK IS REFUSED before any tree is taken, open in tasks.md or archived, alone or in a bundle - the pool
-/// counts a tree held only by ticked tasks free at the next handout, so its builder's edits would go to the next builder's reset (the
+/// counted a tree held only by ticked tasks free at the next handout until 468 T172, so its builder's edits would go to the next builder's reset (the
 /// session briefed integrate repair r122's fix as 468 T49, ticked, and t269 went to 473 T09 minutes later). The refusal names the
 /// lane repair's route and the filing of new work.
 #[test]
@@ -394,7 +394,7 @@ fn a_ticked_task_is_refused_before_any_tree_is_taken_naming_the_repair_route() {
     let mut e = env(&dir);
     e.cap = 2;
     let said = |t: &str| {
-        format!("builder-brief: refused - {t} is ticked: a tree held only by ticked tasks is free at the pool's next handout, so another builder's take would reset this one's edits (470 T26). A lane repair is briefed for its entry: make builder-next prints its command whole, with REPAIR=<r<n>>. New work on a landed task is filed first: make task-add F=9001 TITLE=\"...\", then brief that task\n")
+        format!("builder-brief: refused - {t} is ticked: its work has landed, and a builder's tree for it would build beside that landing (470 T26). A lane repair is briefed for its entry: make builder-next prints its command whole, with REPAIR=<r<n>>. New work on a landed task is filed first: make task-add F=9001 TITLE=\"...\", then brief that task\n")
     };
     for (t, ticked) in [
         ("T09", "T09"),
