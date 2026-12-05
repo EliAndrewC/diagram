@@ -153,7 +153,7 @@ fn the_cut_s_candidate_takes_an_ejection_again_by_reverting_it_alone_and_says_wh
         crate::log::append(&w.common, "2026-11-29T00:00:00Z", "revert", &v).unwrap();
     };
     // a cut that cannot be checked out
-    let e = reform(&l, "lane-1", &w.root, "nosuchcommit", None).unwrap_err();
+    let e = reform(&l, "lane-1", &w.root, "nosuchcommit").unwrap_err();
     assert!(e.contains("could not be checked out"), "{e}");
     // at e: a revert line of a change the cut does not hold passed by; e's line, with no `commits`, its `to` r1 - which does not
     // pick at e, so e is reverted alone
@@ -165,7 +165,7 @@ fn the_cut_s_candidate_takes_an_ejection_again_by_reverting_it_alone_and_says_wh
         "lane-2",
         json!({"branch": ref_of("lane-2"), "reverted": w.e, "to": w.r1}),
     );
-    assert_eq!(reform(&l, "lane-2", &w.root, &w.e, None), Ok(false));
+    assert_eq!(reform(&l, "lane-2", &w.root, &w.e), Ok(()));
     let formed = git(&w.root, &["rev-parse", &ref_of("lane-2")]);
     assert_eq!(git(&w.root, &["rev-parse", &format!("{formed}^")]), w.e);
     // at y: neither r2 nor e's revert applies - the ejected code would return
@@ -173,7 +173,7 @@ fn the_cut_s_candidate_takes_an_ejection_again_by_reverting_it_alone_and_says_wh
         "lane-3",
         json!({"branch": ref_of("lane-3"), "reverted": w.e, "commits": [w.r2]}),
     );
-    let e = reform(&l, "lane-3", &w.root, &w.y, None).unwrap_err();
+    let e = reform(&l, "lane-3", &w.root, &w.y).unwrap_err();
     assert!(e.contains("cannot be made again at its cut"), "{e}");
     // the ref locked: the cut's candidate cannot be moved
     line(
@@ -183,7 +183,7 @@ fn the_cut_s_candidate_takes_an_ejection_again_by_reverting_it_alone_and_says_wh
     let lock = w.common.join(format!("{}.lock", ref_of("lane-4")));
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
     std::fs::write(&lock, "").unwrap();
-    let e = reform(&l, "lane-4", &w.root, &w.e, None).unwrap_err();
+    let e = reform(&l, "lane-4", &w.root, &w.e).unwrap_err();
     assert!(e.contains("could not be moved"), "{e}");
 }
 

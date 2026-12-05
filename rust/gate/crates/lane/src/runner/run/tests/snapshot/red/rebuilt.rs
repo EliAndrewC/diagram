@@ -100,6 +100,8 @@ fn a_hold_out_then_a_rebuilding_ejection_keeps_the_fix_up_on_the_rebuilt_candida
     // its one-pass fix rode the rebuilt candidate to main
     assert_eq!(w.origin_holds("fixed.txt"), "fixed");
     assert!(!tree_holds(&w, "origin/main", "x.txt"));
+    // review f245: the rebuild at the snapshot keeps the held change out - it never lands past its hold
+    assert!(!tree_holds(&w, "origin/main", "f/T03.txt"));
     assert_eq!(fix.len(), 40);
 }
 
