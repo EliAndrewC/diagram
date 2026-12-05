@@ -159,7 +159,7 @@ fn a_round_trip_parks_the_clone_and_the_restore_makes_it_again() {
             "made again",
             "; its build cache warm",
             "1 old tree made again: 0 of its build caches cold",
-            "step 11's units are reverted",
+            "step 11 not yet run, the tools still read the old shape: make layout-restore STEP=cutover follows directly",
             "a `layout` line written",
         ],
     );

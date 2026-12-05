@@ -25,8 +25,9 @@
 //! its files checked out at its HEAD (`git reset --hard`, the index it kept); each old tree made again at its commit (`git worktree
 //! add`, on its branch where it held one and the branch stands, else detached), a tree that stands already left; each one's build
 //! cache counted warm or COLD (cold caches, counted: step 12's rollback); the record removed; one `layout` line. A clone restored
-//! whose `.git` still stands or a tree still standing is left, so a restore after a move stopped part way finishes it. The tools read
-//! the old shape again only once step 11's units are reverted, and step 8's restore after that - said, not done.
+//! whose `.git` still stands or a tree still standing is left, so a restore after a move stopped part way finishes it. Step 11 not
+//! yet run (steps 12 and 13 run before it since 2026-12-05), the tools still read the old shape: step 8's restore follows directly -
+//! said, not done.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -715,7 +716,7 @@ pub(crate) fn restore(p: &Pool, env: &Env) -> Reply {
             plural(made, "old tree", "old trees"),
             if made == 1 { "its" } else { "their" }
         );
-        out.push_str("layout-restore: the clone stands again; the tools read the old shape only once step 11's units are reverted (R0 first), and make layout-restore STEP=cutover after that\n");
+        out.push_str("layout-restore: the clone stands again; step 11 not yet run, the tools still read the old shape: make layout-restore STEP=cutover follows directly\n");
     }
     let _ = writeln!(
         out,
