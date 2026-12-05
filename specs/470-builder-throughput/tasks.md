@@ -18,10 +18,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 - [ ] T86 T59's measurement: the coordinator's cost per closed task before and after the handover-at rule (200k GUESS knob), cut at the handovers logged in <git common dir>/l7r-handover/log.jsonl; needs live sessions after T59 lands - the task line's 'measured by', not done in its build
       research: rendering
-- [ ] T129 the status segment's STATES, the GM's format of 2026-12-05 (after 470 T127; docs/process-decisions.md 'The two stages are PROMOTION and VALIDATION'): no batch id, no builder count; promotion '<n> promoting since HH:MM (<state>)' with state checking, finding the bad commit, rechecking (after an ejection), or stuck (a red no change can be ejected for, waiting for staging to move), 'promotion queue empty' when idle; validation '<k> validating since HH:MM (<state>)' with state gate, review, or gate + review while both run, fix-up, fix-up check, rechecking (the partial re-run after a fix-up, 468 T203) - with '+ fix-up check' when both run, pushing, ejecting or splitting when the fix-up did not clear it, 'validation queue empty' when idle; ', <m> waiting' only where m > 0 (the GM: no '0 waiting'); each state read from the runners' own log lines (snapshot, run, attribute, eject, batch, fixup, fixed, reviewed, push), never ps; a sample line per state in the report
-      research: rendering
-- [ ] T130 the status segment's 'stuck' names its cause (the GM, 2026-12-05: 'If it's different things, then I probably would want to see that'): promotion's stuck (an owed line, nothing ejected; segment.rs promoting) reads 'stuck: <cause>' from the run/owed lines' units and the integrate entry - main's merge red, main's merge in conflict, a revert that cannot be made, develop red alone, a task id taken twice (464 T131's TAKEN) - each with what clears it named in the code's doc (the runner's repair builder, or the coordinator's fix for a taken id); a sample line per cause in the report
-      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
