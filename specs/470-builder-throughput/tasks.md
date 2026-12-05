@@ -18,8 +18,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 - [ ] T86 T59's measurement: the coordinator's cost per closed task before and after the handover-at rule (200k GUESS knob), cut at the handovers logged in <git common dir>/l7r-handover/log.jsonl; needs live sessions after T59 lands - the task line's 'measured by', not done in its build
       research: rendering
-- [ ] T128 the GM's terms in the docs' definitions (docs/process-decisions.md 'The two stages are PROMOTION and VALIDATION', amended 2026-12-05): CLAUDE.md:98 'The three branches' and docs/worktrees.md 'The three branches and the switch' (:120-145) and :20's table row say PROMOTION for staging -> develop (the correctness tier's checks run in order to promote) and VALIDATION for develop -> main (the lane's batch, its gate and review checks part of it); 'land' and 'check' used generically; no rename of a command, knob or code name; the correctness tier keeps its name for the checks
-      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
