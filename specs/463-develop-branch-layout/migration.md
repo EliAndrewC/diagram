@@ -300,11 +300,33 @@ files; each hit line read by field):
   his (the record silent on where such work is kept, and a route that loses nothing open), and the session told him so. **The
   session's route, the algorithmically easier one** (the rule of the GM 2026-10-25: where the record is silent, take the easier
   route and say which): keep them on a named ref, `archive/diagram-research` at `6514ef010a` (its 34 commits since `2ec64a1e48`,
-  the merge base), pushed to `origin` before that clone is parked (step 12; T37, held by its queue line until T035, step 11,
-  lands). Its cost: one more branch on `origin`, carrying 97 files' changes no tree checks out. Priced against it: parking the
-  clone unpushed loses the 30 commits with the clone; carrying them onto `main` is an engine-code landing (25 files of
-  `l7r/diagram`) through the gate, a feature of its own, which the push leaves open to a later choice. Not pushed by this step:
-  records only.
+  the merge base), pushed to `origin` before that clone is parked (step 12; T37, held by its queue line until step 10's T177
+  to T179 landed, steps 12 and 13 running before step 11 since 2026-12-05). Its cost: one more branch on `origin`, carrying 97
+  files' changes no tree checks out. Priced against it: parking the clone unpushed loses the 30 commits with the clone;
+  carrying them onto `main` is an engine-code landing (25 files of `l7r/diagram`) through the gate, a feature of its own, which
+  the push leaves open to a later choice. **Pushed 2026-12-05 (T37)**: the row of the archive table below.
+- **The archive pushes of 2026-12-05 (T37, T187)** - each a new branch on `origin`, pushed unforced from the clone that holds
+  the commit (`git -C <clone> push origin <sha>:refs/heads/archive/<name>`), then fetched into `/diagram` as
+  `refs/remotes/origin/archive/*` alone, the remote-tracking refs `make layout-check STEP=park` reads for `origin` (park.rs, its
+  module doc). The research clone's git directory holds no `github-credentials` file, so its push read `/diagram/.git`'s through
+  a get-only helper given on the command line; nothing was written into either clone but the remote-tracking refs its own push
+  sets. The stashes were pushed as their stash commits, each carrying its index commit and base as parents (none has an
+  untracked-files parent), so `git stash apply <sha>` restores each from the branch; the clone's stash list is untouched.
+
+  | ref on `origin` | commit | what it holds |
+  |---|---|---|
+  | `archive/diagram-research` | `6514ef010a` | `/diagram/.clones/diagram-research`'s `main`: the 30 non-merge commits found nowhere else and 4 sync-in merges, above (T37) |
+  | `archive/diagram-backlog-b3a5937115` | `b3a5937115` | `refs/l7r/done/470-T59` of `/diagram/.clones/diagram-backlog`: 470 T59's build half, 2026-12-02 ("make coordinator-handover and the handover-at Stop rule"), superseded on `main` by `a9104c663a` (T187) |
+  | `archive/diagram-backlog-5a0d9118fa` | `5a0d9118fa` | that clone's `stash@{0}` (`refs/stash`), 2026-11-23: "T184/T193 uncommitted 451 plan edits" (T187) |
+  | `archive/diagram-backlog-eee909ad1d` | `eee909ad1d` | the HEAD of `/diagram/.clones/diagram-backlog-review`, 2026-11-25: the old review tree's gate run record (green) (T187) |
+  | `archive/diagram-backlog-b095056a7c` | `b095056a7c` | that clone's `stash@{1}`, 2026-11-03: "T26 the field clipped to the reeds' reach - measured worse (948 against 919 at 40), kept for the record" (T187) |
+  | `archive/diagram-backlog-f3890e9148` | `f3890e9148` | that clone's `stash@{2}`, 2026-10-28: "405 amendment 12 (moot if 405 closes)" (T187) |
+
+  After them `make layout-check STEP=park` stood 6 of 6, its last line "every commit of the clone and its old trees is
+  reachable from a ref of /diagram (49 tips)"; before them, 5 of 6, three tips unreached (`b3a5937115`, `5a0d9118fa`,
+  `eee909ad1d`) (observed 2026-12-05, method: `make layout-check STEP=park` before and after, `git ls-remote origin
+  'refs/heads/archive/*'`). The check counts `refs/stash` alone of the stash list, so `stash@{1}` and `stash@{2}` reached it
+  only as the clone's own `refs/remotes/origin/archive/*` once pushed.
 - **`/diagram/.clones/diagram-backlog-pages`** - clean (71 ignored files, renders and caches), on `main` at `b6b6dc4a0`
   (2026-10-25 14:20), no stash, no other local ref. Its 19 commits not on its `backlog/main` (2026-10-25 12:59 to 14:20) are
   every one in the session clone's objects and an ancestor of its `origin/main` (observed 2026-12-01, method: `git cat-file -e`
