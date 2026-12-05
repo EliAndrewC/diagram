@@ -497,3 +497,37 @@ fn a_record_the_restore_cannot_remove_stops_it() {
     has(&r.stderr, &["layout-restore: STOPPED", "sess.json"]);
     assert!(parked.join("sess.json").is_file());
 }
+
+/// 463 T189: a stash below the top of the clone's stash list is on no ref (`refs/stash` names only the top), so the reachability
+/// ground reads the stash list's reflog too - on 2026-12-05 a clone's `stash@{1}` and `stash@{2}` were carried nowhere and not named.
+#[test]
+fn every_entry_of_the_clones_stash_list_is_a_tip() {
+    let (dir, root) = world("park-stash");
+    let (clone, _) = after_cutover(&root);
+    put(&clone, "work.txt", "set aside first\n");
+    git(&clone, &["stash", "push", "-q", "-m", "older"]);
+    put(&clone, "work.txt", "set aside second\n");
+    git(&clone, &["stash", "push", "-q", "-m", "newer"]);
+    let older = git(&clone, &["rev-parse", "stash@{1}"]).trim().to_owned();
+    let check = layout(&root, &dir, "check");
+    assert_eq!(check.code, 1, "{}{}", check.stdout, check.stderr);
+    let named = format!("{} (stash@{{1}})", &older[..10]);
+    has(
+        &check.stdout,
+        &["NOT  2 commit tips of the clone", "refs/stash", &named],
+    );
+    // carried into the checkout, both stashes are reached
+    let r = root.to_string_lossy();
+    git(
+        &clone,
+        &[
+            "push",
+            "-q",
+            &r,
+            "refs/stash:refs/kept/top",
+            &format!("{older}:refs/kept/older"),
+        ],
+    );
+    let kept = layout(&root, &dir, "check");
+    assert_eq!(kept.code, 0, "{}{}", kept.stdout, kept.stderr);
+}

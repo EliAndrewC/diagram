@@ -7,7 +7,7 @@
 //! the command run from a tree of the main checkout (the park removes the clone, so the clone is no place to run it from); the
 //! clone named; not parked already; the cutover's parked-pending marker in the clone; the clone's tree and each old worktree of it
 //! clean (`git status --porcelain`), a tree gone from disk named for `git worktree prune`; and every commit tip of the clone - each
-//! ref and each worktree's HEAD - reachable from a ref of the main checkout (`git rev-list --not --glob=refs/*`, its remote-tracking
+//! ref, each entry of its stash list (T189) and each worktree's HEAD - reachable from a ref of the main checkout (`git rev-list --not --glob=refs/*`, its remote-tracking
 //! refs standing for `origin` as last fetched). A clone of `.clones/` other than this one is no ground: one the GM has not ruled on
 //! is left standing (D8) and the list says so; parking the pages clone and the rest are step 12's run, V3's jobs (2) and (3).
 //!
@@ -133,7 +133,8 @@ fn listed(w: &World, git: &Path) -> (Option<String>, Vec<Old>) {
     (own, all)
 }
 
-/// Every commit tip of the clone - each ref and each worktree's HEAD - by commit, with the names that point at it.
+/// Every commit tip of the clone - each ref, each entry of its stash list (its reflog: `refs/stash` names only the top, 463 T189)
+/// and each worktree's HEAD - by commit, with the names that point at it.
 fn tips(w: &World, park: &Park, own: Option<&str>, olds: &[Old]) -> Vec<(String, Vec<String>)> {
     let git = park.git_dir().to_string_lossy().into_owned();
     let refs = git_in(
@@ -159,6 +160,23 @@ fn tips(w: &World, park: &Park, own: Option<&str>, olds: &[Old]) -> Vec<(String,
             }
         })
         .collect();
+    let stashes = git_in(
+        &w.checkout,
+        &[
+            "--git-dir",
+            &git,
+            "log",
+            "-g",
+            "--format=%H|%gd",
+            "refs/stash",
+            "--",
+        ],
+    )
+    .unwrap_or_default();
+    pairs.extend(stashes.lines().filter_map(|l| {
+        l.split_once('|')
+            .map(|(sha, name)| (sha.to_owned(), name.to_owned()))
+    }));
     pairs.extend(own.map(|h| (h.to_owned(), format!("HEAD of {}", park.clone.display()))));
     pairs.extend(
         olds.iter()
