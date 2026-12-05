@@ -9,6 +9,13 @@ it.
 Before red-first, check develop first: a task already built there ends at `make builder-done T= F= ALREADY_BUILT="<commit or
 evidence>"`, the tree unchanged (`common.md`, A TASK FOUND ALREADY BUILT; 468 T104).
 
+A RED-FIRST THAT SENDS SIGNALS (468 T190) runs its case only with the pids of children its test spawned itself - never a computed,
+out-of-range, 0 or 1 pid handed to the old code, which may have no guard: show that red without a send (the old target computation
+pulled out as a pure function, its output asserted; or signal 0, which reaches no process), and test the guard on the new code.
+WHY: on 2026-12-05 at 14:04:14Z and 14:08:04Z 468 T189's red-first handed the old pre-warm kill 4294967295, which procps-ng's
+`/bin/kill` read as -1, and kill(-1, SIGKILL) ended every process in the container, twice. Every send since goes through
+`l7r_shared::signal` (a pid above 1 or its group, refused otherwise and said once).
+
 The block's CHECKS line names the coverage-repair exception in a fix's block alone (a repair is briefed as a fix): with the
 hand-in line, a build half's block with every option given ran past the 2,000-character cap (2,256 in the test, 2026-11-27).
 A builder whose JOB is the coverage repair of a red batch gate runs `make crate-checks CRATE="<the crates its brief names>"` -

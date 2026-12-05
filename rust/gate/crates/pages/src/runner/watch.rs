@@ -206,16 +206,11 @@ pub fn session_pids(sid: &str, proc: &Path) -> Vec<i32> {
         .collect()
 }
 
-extern "C" {
-    fn kill(pid: i32, sig: i32) -> i32;
-}
-
-/// `os.kill(pid, SIGTERM)`, a failure ignored (the process gone already). The crate's one signal; std has no safe form of `kill(2)`.
+/// `os.kill(pid, SIGTERM)`, a failure ignored (the process gone already). The crate's one signal, sent through `l7r_shared::signal`:
+/// a pid of 1 or under, negative or 0 included, is sent nothing (468 T190).
 pub(crate) fn terminate(pid: i32) {
-    // SAFETY: kill(2) with a positive pid signals that one process and touches no memory of this one
-    unsafe {
-        kill(pid, 15);
-    }
+    use l7r_shared::signal::{send, Target, SIGTERM};
+    send(Target::Process(u32::try_from(pid).unwrap_or(0)), SIGTERM);
 }
 
 /// A watch started beside one session: stopped by [`Watch::stop`], which says whether it stalled and how long it was quiet.

@@ -61,6 +61,8 @@ pub mod session;
 pub mod sha1;
 pub mod sha256;
 pub mod shape;
+// GUARD_EDIT_OK: feature 468 T190 - adding an operation, the one signal guard every kill(2) site shares
+pub mod signal;
 pub mod spawn;
 pub mod speckit;
 pub mod spelled;

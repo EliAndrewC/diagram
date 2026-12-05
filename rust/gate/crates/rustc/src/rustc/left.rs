@@ -23,7 +23,8 @@ const GRACE: Duration = Duration::from_secs(1);
 const SIGKILL: i32 = 9;
 
 extern "C" {
-    /// kill(2), which the ceiling's kill shares (`alive.rs`, 461 T107).
+    /// kill(2), for the pre-warm's own guarded kill (468 T189); every other send of the crate goes through `l7r_shared::signal`
+    /// (468 T190).
     pub(super) fn kill(pid: i32, sig: i32) -> i32;
 }
 
@@ -71,10 +72,8 @@ pub(super) fn ended(tmp: &Path) -> Vec<String> {
         .filter(|p| first.contains(p))
         .collect();
     for (pid, _) in &left {
-        if let Ok(pid) = i32::try_from(*pid) {
-            // SAFETY: kill(2) with a positive pid signals that one process, one the run's own tests started
-            let _ = unsafe { kill(pid, SIGKILL) };
-        }
+        // one process the run's own tests started, through `l7r_shared::signal`: never pid 0 or 1 (468 T190)
+        l7r_shared::signal::send(l7r_shared::signal::Target::Process(*pid), SIGKILL);
     }
     left.into_iter().map(|p| p.1).collect()
 }

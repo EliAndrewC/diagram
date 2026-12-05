@@ -252,11 +252,10 @@ pub fn within(dir: &Path, program: &str, args: &[&str], limit: Duration) -> bool
             return done.success();
         }
         if start.elapsed() >= limit {
-            let _ = ask(
-                dir,
-                "kill",
-                &["-TERM", "--", &format!("-{}", child.id())],
-                "",
+            // the group it leads, by kill(2): no `kill` program to fail at the process limit, never group 0 or 1 (468 T190)
+            crate::signal::send(
+                crate::signal::Target::Group(child.id()),
+                crate::signal::SIGTERM,
             );
             let _ = child.wait();
             return false;

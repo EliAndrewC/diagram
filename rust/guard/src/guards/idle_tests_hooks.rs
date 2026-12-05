@@ -21,6 +21,8 @@ use serde_json::{json, Value};
 use crate::protocol::{Answer, Event, Guard, Reply};
 use crate::shared::log::civil;
 use crate::shared::session::Session;
+// GUARD_EDIT_OK: feature 468 T190 - fixing a guard: its kills by kill(2) through the one signal guard, never a pid 0 or 1
+use crate::shared::signal::{send, Target, SIGKILL, SIGTERM};
 use crate::shared::state::field;
 use crate::shared::tool::{ask, flock};
 
@@ -360,7 +362,7 @@ fn prompt(c: &Config, clone: &Path, session: &str) -> Option<String> {
         if running.is_file() {
             abort(c, clone, session, &pid, &running);
         } else if !pid.is_empty() && Path::new(&format!("/proc/{pid}")).is_dir() {
-            let _ = ask(Path::new("/"), "kill", &[&pid], "");
+            send(Target::Process(timer_pid(&pid)), SIGTERM);
         }
     }
     let latest = latest_record(clone, session)?;
@@ -375,11 +377,11 @@ fn prompt(c: &Config, clone: &Path, session: &str) -> Option<String> {
 
 /// A run in progress is ABORTED (D9): nothing of the session's ever waits on it.
 fn abort(c: &Config, clone: &Path, session: &str, pid: &str, running: &Path) {
-    let group = format!("-{pid}");
-    let _ = ask(Path::new("/"), "kill", &["-TERM", "--", &group], "");
-    let _ = ask(Path::new("/"), "kill", &["-TERM", pid], "");
+    let [group, one] = abort_targets(pid);
+    send(group, SIGTERM);
+    send(one, SIGTERM);
     std::thread::sleep(c.grace);
-    let _ = ask(Path::new("/"), "kill", &["-KILL", "--", &group], "");
+    send(group, SIGKILL);
     let _ = std::fs::remove_file(running);
     let at = utc();
     let dir = clone.join("dev/idle-log");
@@ -757,3 +759,15 @@ pub fn cli(args: &[String]) -> Reply {
 
 #[cfg(test)]
 mod tests;
+
+/// The timer's pid as its state file holds it: 0, which the signal guard refuses, where it is no pid (468 T190: the `kill` program
+/// it was handed to read 4294967295 as -1, every process, and a 1 as init).
+fn timer_pid(pid: &str) -> u32 {
+    pid.trim().parse().unwrap_or(0)
+}
+
+/// What an abort signals: the group the run leads, then the run itself - each held to a pid above 1 by `shared::signal`.
+fn abort_targets(pid: &str) -> [Target; 2] {
+    let p = timer_pid(pid);
+    [Target::Group(p), Target::Process(p)]
+}

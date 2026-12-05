@@ -6,7 +6,7 @@
 //! background job's INT - stays ignored. Only a SIGKILL, which no process can catch, leaves them to the next process's first `TempDir`
 //! (`sweep_dead`).
 //!
-//! The crate's one use of `unsafe`: `pipe(2)`, `write(2)` and `signal(2)` from the C library std already links, there being no safe
+//! The module's one use of `unsafe` (`signal.rs`'s kill(2) is the crate's other, 468 T190): `pipe(2)`, `write(2)` and `signal(2)` from the C library std already links, there being no safe
 //! form of them in std.
 
 use std::io::Read;

@@ -8,8 +8,11 @@
 //! in-process call made its first `TempDir` (the differential's stopped landing, 2026-11-12: exit 143 with its gate left running). An INT
 //! (a Ctrl-C) stops nothing more than the guard's handler does: `land.py`'s `KeyboardInterrupt` ran no `_stopped` either.
 //!
-//! The crate's one use of `unsafe`: `signal(2)` and `kill(2)` from the C library std already links, there being no safe form of them in
-//! std.
+//! Every TERM is sent through `l7r_shared::signal` (468 T190): a group by its id - this process's own by `getpgrp(2)`, never kill(0)
+//! - and never to pid 0, 1 or one past `i32`.
+//!
+//! The crate's one use of `unsafe`: `signal(2)` and `getpgrp(2)` from the C library std already links, there being no safe form of
+//! them in std.
 
 use std::path::Path;
 use std::sync::Mutex;
@@ -17,22 +20,19 @@ use std::sync::Mutex;
 /// The process groups this landing started and still runs: its gates and its cohort.
 static RUNNING: Mutex<Vec<u32>> = Mutex::new(Vec::new());
 
-const SIGTERM: i32 = 15;
+use l7r_shared::signal::{Target, SIGTERM};
+
 /// `SIG_IGN`.
 const IGNORE: usize = 1;
 
 extern "C" {
     fn signal(signum: i32, handler: usize) -> usize;
-    fn kill(pid: i32, sig: i32) -> i32;
+    fn getpgrp() -> i32;
 }
 
 /// The process group `pgid` (a child started in its own) sent TERM; false where none is left to signal.
 pub(super) fn kill_group(pgid: u32) -> bool {
-    let Ok(group) = i32::try_from(pgid) else {
-        return false;
-    };
-    // SAFETY: kill(2) with a negative pid signals that process group, and only that
-    unsafe { kill(-group, SIGTERM) == 0 }
+    l7r_shared::signal::send(Target::Group(pgid), SIGTERM)
 }
 
 /// A process group the landing started, stopped with it.
@@ -73,10 +73,9 @@ fn stop_groups() {
     for pgid in held {
         kill_group(pgid);
     }
-    // SAFETY: kill(2) with pid 0 signals the caller's own process group
-    unsafe {
-        kill(0, SIGTERM);
-    }
+    // SAFETY: getpgrp(2) only reads the caller's process group id
+    let own = unsafe { getpgrp() };
+    l7r_shared::signal::send(Target::Group(own.unsigned_abs()), SIGTERM);
 }
 
 /// This tree's running landings: the `l7r-gate land` processes whose working directory is `root`, never this one - nor the `sh -c`
@@ -141,8 +140,7 @@ pub(super) fn stop_within(
 ) -> Result<i32, String> {
     let pids = landing_pids(root, proc);
     for pid in &pids {
-        // SAFETY: kill(2) on one process id
-        if unsafe { kill(*pid, SIGTERM) } != 0 {
+        if !l7r_shared::signal::send(Target::Process(pid.unsigned_abs()), SIGTERM) {
             return Err(format!(
                 "ProcessLookupError: [Errno 3] No such process: {pid}"
             ));

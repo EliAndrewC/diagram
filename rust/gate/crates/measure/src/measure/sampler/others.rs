@@ -224,17 +224,10 @@ pub fn call(argv: &[String], timeout: Duration) -> Result<String, String> {
     Ok(text)
 }
 
-/// The process group `pgid` sent `KILL`: the call's `ssh` and its proxy alike.
+/// The process group `pgid` sent `KILL`: the call's `ssh` and its proxy alike - through `l7r_shared::signal`, never group 0 or 1 (468 T190).
 fn kill_group(pgid: u32) {
-    extern "C" {
-        fn kill(pid: i32, sig: i32) -> i32;
-    }
-    if let Ok(pid) = i32::try_from(pgid) {
-        // SAFETY: kill(2) on the negated group id the call's child leads (process_group(0)); SIGKILL is 9
-        unsafe {
-            kill(-pid, 9);
-        }
-    }
+    use l7r_shared::signal::{send, Target, SIGKILL};
+    send(Target::Group(pgid), SIGKILL);
 }
 
 /// The last reading's CPU of each scope: when (seconds), and its `usage_usec`.

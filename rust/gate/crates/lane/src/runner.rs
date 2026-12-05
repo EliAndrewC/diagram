@@ -552,10 +552,15 @@ fn start_built(
 }
 
 /// The runner's whole process group, its gate's children with it, sent `sig` by kill(2) itself (468 T188: a `kill` program cannot
-/// start at the container's process limit; 462 T639 found one not started left the runner alive with nothing said).
+/// start at the container's process limit; 462 T639 found one not started left the runner alive with nothing said) - never group 0
+/// (this process's own) or 1, nor a pid past `i32` (468 T190, `l7r_shared::signal`).
 fn kill_group(sig: i32, pid: u32) {
-    let group = i32::try_from(pid).map_or(Vec::new(), |g| vec![-g]);
-    crate::dispatch::builder::signal(&group, sig);
+    crate::dispatch::builder::signal(&[group_target(pid)], sig);
+}
+
+/// What [`kill_group`] signals: the group `pid` leads.
+fn group_target(pid: u32) -> crate::dispatch::builder::Target {
+    crate::dispatch::builder::Target::Group(pid)
 }
 
 /// GUESS: how long a `NOW=1` stop waits after its KILL for the lock to be let go, at the least. A KILL cannot be caught, so the wait

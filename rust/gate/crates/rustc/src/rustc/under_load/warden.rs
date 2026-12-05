@@ -70,12 +70,11 @@ pub(in crate::rustc) fn sentinel(shell: &str, after: f64) -> std::io::Result<Chi
         .spawn()
 }
 
-/// `sig` to every process of `group`.
-pub(super) fn signal(shell: &str, group: i32, sig: &str) {
-    let _ = Command::new(shell)
-        .args(["-c", "kill -s \"$0\" -- \"-$1\"", sig, &group.to_string()])
-        .stderr(Stdio::null())
-        .status();
+/// `sig` to every process of `group`, by kill(2) through `l7r_shared::signal` (468 T190): no `kill` program, which cannot start at the
+/// container's process limit, and never group 0 (ours), 1 or one past `i32` - a group of 1 was the program's `kill -- -1`, every process.
+pub(super) fn signal(group: i32, sig: i32) {
+    let target = l7r_shared::signal::Target::Group(u32::try_from(group).unwrap_or(0));
+    l7r_shared::signal::send(target, sig);
 }
 
 /// A run's standard output and error, both its log; nowhere where the log cannot be made.
@@ -187,13 +186,13 @@ fn end(
         *g = true;
     }
     if ended != Ended::Done {
-        signal(&knobs.shell, group, "TERM");
+        signal(group, l7r_shared::signal::SIGTERM);
         let until = Instant::now() + knobs.grace;
         while !copies.iter().all(JoinHandle::is_finished) && Instant::now() < until {
             std::thread::sleep(knobs.poll);
         }
     }
-    signal(&knobs.shell, group, "KILL");
+    signal(group, l7r_shared::signal::SIGKILL);
     copies
         .into_iter()
         .flat_map(|h| h.join().unwrap_or_default())

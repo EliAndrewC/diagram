@@ -86,20 +86,15 @@ fn env(
     out.into_iter().collect()
 }
 
-extern "C" {
-    fn kill(pid: i32, sig: i32) -> i32;
-}
-
-const SIGKILL: i32 = 9;
-
 fn kill_group(pid: u32) {
     // the whole process group: a step's own children (a loopback server, a browser) die with it, so none outlives its world. kill(2)
     // itself, where a `kill` program was started twice a command - its start and the 5 ms poll beside it were most of a side's time,
     // 230 to 540 ms a test of this crate against FR-008's tenth of a second (feature 449 T167, measured 2026-11-17)
-    if let Ok(group) = i32::try_from(pid) {
-        // SAFETY: kill(2) with a negative pid signals that process group alone; it reads and writes no memory of ours
-        unsafe { kill(-group, SIGKILL) };
-    }
+    // through `l7r_shared::signal`, never group 0 or 1 (468 T190)
+    l7r_shared::signal::send(
+        l7r_shared::signal::Target::Group(pid),
+        l7r_shared::signal::SIGKILL,
+    );
 }
 
 fn reader(pipe: Option<impl Read + Send + 'static>) -> std::thread::JoinHandle<Vec<u8>> {

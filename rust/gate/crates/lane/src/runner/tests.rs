@@ -888,3 +888,17 @@ fn the_start_brings_the_lane_s_tree_from_the_coordinator_s_tree_in_either_layout
     builder_pool::write(&common, &[entry]).unwrap();
     assert_eq!(super::home(&common), coordinator);
 }
+
+/// 468 T190: a runner pid of 0, 1 or past `i32` sends nothing - the target read through the guard's `arg`, nothing sent (the old
+/// group kill sent kill(0), the runner's own group, for 0 and kill(-1), every process, for 1).
+#[test]
+fn a_group_kill_never_targets_init_or_every_process() {
+    for pid in [0_u32, 1, u32::MAX] {
+        let sent = l7r_shared::signal::arg(super::group_target(pid));
+        assert_eq!(sent, None, "{pid}");
+    }
+    assert_eq!(
+        l7r_shared::signal::arg(super::group_target(4242)),
+        Some(-4242)
+    );
+}

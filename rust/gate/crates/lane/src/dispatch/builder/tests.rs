@@ -632,3 +632,20 @@ fn a_test_s_builder_dispatch_names_its_program_or_briefs_and_starts_none() {
     assert_eq!(send(&common, &none, ("lane-9", "r7"), &cmd, &[]), Err(None));
     assert!(!marker.exists());
 }
+
+/// 468 T190: no pid list makes the stop's kill(2) reach init, every process or the runner's own group - the targets read through
+/// the guard's `arg`, nothing sent (the old stop sent [-1, 1, 4242] for [1, 4242]).
+#[test]
+fn a_stop_never_targets_init_every_process_or_its_own_group() {
+    let sent = |pids: &[u32]| -> Vec<i32> {
+        super::stop_targets(pids)
+            .into_iter()
+            .filter_map(l7r_shared::signal::arg)
+            .collect()
+    };
+    assert_eq!(sent(&[1, 4242]), [4242]);
+    assert_eq!(sent(&[0, 4242]), [4242]);
+    assert_eq!(sent(&[u32::MAX, 4242]), [4242]);
+    assert_eq!(sent(&[4242, 1]), [-4242, 4242]);
+    assert!(sent(&[]).is_empty());
+}

@@ -395,33 +395,30 @@ pub fn descendants(proc: &Path, pid: u32) -> Vec<u32> {
 /// itself, no process started. WHY (468 T188): the `kill` program it started before failed to start where the container stood at its
 /// process limit (`pids.max` 2,048, reached 587 times by 2026-12-05) - three starts in 150 ms, then nothing sent and nothing said -
 /// so the builder at work ran on beside the one restarted in its tree (`runner::run::tests::stream`'s restart test red at its
-/// 5 s wait for the old builder's end, in a whole-crate run beside other builds).
+/// 5 s wait for the old builder's end, in a whole-crate run beside other builds). Each target is held by `l7r_shared::signal` to a
+/// pid above 1 (468 T190: a 1 first in the list was kill(-1), every process; a 0 the runner's own group).
 pub fn stop(pids: &[u32]) {
-    let Some(first) = pids.first() else { return };
-    let group = i32::try_from(*first).map_or(Vec::new(), |g| vec![-g]);
-    let each = pids.iter().filter_map(|p| i32::try_from(*p).ok());
-    signal(&[group, each.collect()].concat(), SIGTERM);
+    signal(&stop_targets(pids), SIGTERM);
 }
 
-/// Each of `targets` sent `sig` by `kill(2)` - a negative target a process group - never through a `kill` program, which cannot
-/// start at the container's process limit (468 T188, [`stop`]); the lane's other stops (`runner.rs`'s group, `stream.rs`'s gate)
-/// send through it too. A target gone reads ESRCH, ignored as the program's failure was.
-pub fn signal(targets: &[i32], sig: i32) {
-    for t in targets {
-        // SAFETY: kill(2) only sends a signal
-        let _ = unsafe { kill(*t, sig) };
-    }
+/// What [`stop`] signals: the first pid's group, then each pid.
+fn stop_targets(pids: &[u32]) -> Vec<Target> {
+    let group = pids.first().map(|f| Target::Group(*f));
+    group
+        .into_iter()
+        .chain(pids.iter().map(|p| Target::Process(*p)))
+        .collect()
 }
 
-/// `SIGTERM` (Linux's number).
-pub const SIGTERM: i32 = 15;
-/// `SIGKILL` (Linux's number).
-pub const SIGKILL: i32 = 9;
-
-extern "C" {
-    /// kill(2), from the C library std already links (no safe form of it in std; `runner/term.rs` does the same).
-    fn kill(pid: i32, sig: i32) -> i32;
+/// Each of `targets` sent `sig` by `kill(2)` through `l7r_shared::signal`, never a `kill` program, which cannot start at the
+/// container's process limit (468 T188, [`stop`]), and never to pid 0, 1 or one past `i32` (468 T190: refused and said once); the
+/// lane's other stops (`runner.rs`'s group, `stream.rs`'s gate) send through it too. A target gone reads ESRCH, ignored as the
+/// program's failure was.
+pub fn signal(targets: &[Target], sig: i32) {
+    l7r_shared::signal::send_all(targets, sig);
 }
+
+pub use l7r_shared::signal::{Target, SIGKILL, SIGTERM};
 
 /// REDS THAT RIDE THE RUNNER'S BUILDER'S LINE ([`Appended::Rides`]): `fields` - the appended reds' `owed` line - carry the repair's
 /// last owed line's builder fields (moved, its pid, output and tree), so no session is woken; true where they do. Its hand-in is

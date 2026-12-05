@@ -259,13 +259,13 @@ pub(super) fn overtaken(l: &Lane, todo: &[&HandIn], fetch: Option<&Path>) -> boo
 /// The gate `pid` stopped: it and every process under it sent TERM (`dispatch::builder::descendants`), never its process group,
 /// which is the runner's own.
 fn stop(pid: u32) {
-    use crate::dispatch::builder::{descendants, signal, SIGTERM};
+    use crate::dispatch::builder::{descendants, signal, Target, SIGTERM};
     let below = descendants(Path::new("/proc"), pid);
-    let pids: Vec<i32> = std::iter::once(pid)
+    let pids: Vec<Target> = std::iter::once(pid)
         .chain(below)
-        .filter_map(|p| i32::try_from(p).ok())
+        .map(Target::Process)
         .collect();
-    // by kill(2), no `kill` program to fail at the process limit (468 T188)
+    // by kill(2), no `kill` program to fail at the process limit (468 T188), never to pid 0 or 1 (468 T190)
     signal(&pids, SIGTERM);
 }
 

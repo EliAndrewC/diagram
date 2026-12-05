@@ -183,8 +183,8 @@ fn killed(proc: &Path, root: u32, ceiling: Duration, record: Option<&Path>) -> S
     let pids = tree(proc, root);
     let (threads, procs) = running(proc, &pids);
     for pid in &pids {
-        // SAFETY: kill(2) with a positive pid signals that one process: the run's own program, or one under it this instant
-        let _ = unsafe { super::left::kill(i32::try_from(*pid).unwrap_or(i32::MAX), SIGKILL) };
+        // the run's own program, or one under it this instant, through `l7r_shared::signal`: never pid 0 or 1 (468 T190)
+        l7r_shared::signal::send(l7r_shared::signal::Target::Process(*pid), SIGKILL);
     }
     let none = || "none named".to_owned();
     format!(

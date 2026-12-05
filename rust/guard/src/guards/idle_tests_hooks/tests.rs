@@ -578,3 +578,22 @@ fn in_the_develop_branch_layout_a_session_is_located_at_the_coordinator_s_tree()
     assert_eq!(records(&coordinator).len(), 1);
     assert!(!sf.exists() && common.join("idle-tests.run.log").is_file());
 }
+
+/// 468 T190: a state file's pid of 1, 0, nothing, junk or 4294967295 (procps read it as -1) never becomes a kill target - the
+/// targets read through the signal guard's `arg`, nothing sent (the old abort handed `kill -- -1` the program for a 1).
+#[test]
+fn an_abort_never_targets_init_or_every_process() {
+    use crate::shared::signal::arg;
+    for pid in ["1", "0", "", "x", "-1", "4294967295"] {
+        let sent: Vec<i32> = super::abort_targets(pid)
+            .into_iter()
+            .filter_map(arg)
+            .collect();
+        assert!(sent.is_empty(), "{pid:?} -> {sent:?}");
+    }
+    let sent: Vec<i32> = super::abort_targets("4242\n")
+        .into_iter()
+        .filter_map(arg)
+        .collect();
+    assert_eq!(sent, [-4242, 4242]);
+}
