@@ -8,6 +8,8 @@
 # where it had rerun all: 83 s against 151 s, 2026-10-12), so two more cases hold the fix to them: a fresh tree still skips every suite
 # and ends with its store filled, and a tree skipping on another tree's stamp reads the rendering at THAT key, never its own stale one.
 set -u
+# run always as under a lane fix-up's attempt that keeps hooks, its red attempt the same (470 T117): the fixture's recipes must not see it
+export L7R_LANE_ATTEMPT=lane-1-1 L7R_KEPT_ACROSS="abc1234 lane-1-1 hooks"
 HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$HERE/../.." && pwd)"
 pass=0 fail=0
 check() { if eval "$2"; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "FAIL: $1"; fi; }
@@ -47,8 +49,11 @@ printf 'key\tverdict\tchars\tguard\tkind\tby\tover\thead\n' > "$A/dev/guard-mess
 uk=$(cat "$HOME/.claude/hooks/test-missing-program-hook.sh" "$HOME/.claude/hooks/missing-program-hook.sh" 2>/dev/null | sha256sum | cut -c1-16)
 mkdir -p "$A/.git/hooks-test" && printf '%s' "$uk" > "$A/.git/hooks-test/missing-program-hook"
 # the recipes, as a session's shell runs them: none of the outer run's make state, never every suite forced, and never the outer run's
-# HOOKS_OWN - a `make hooks-test HOOKS_OWN=<rev>` exports it to every recipe, and the fixture has no such rev (464 T116: 8 passed, 16 failed)
-mk() { ( cd "$1" && env -u MAKEFLAGS -u MAKELEVEL -u MFLAGS -u HOOKS_ALL -u HOOKS_OWN make --no-print-directory -f "$ROOT/Makefile" "${@:2}" 2>&1 ); }
+# HOOKS_OWN - a `make hooks-test HOOKS_OWN=<rev>` exports it to every recipe, and the fixture has no such rev (464 T116: 8 passed, 16 failed) -
+# nor the lane's attempt (470 T117): a fix-up's `make land` that keeps hooks exports L7R_LANE_ATTEMPT and L7R_KEPT_ACROSS to every
+# suite, the fixture's first runs marked its suites green at that attempt and its later runs held them there unrun, so the changed
+# wordings were never rendered (lane-168's fix-up r218, 2026-12-05 02:16Z: 10 failed, green alone). This suite runs under both (above).
+mk() { ( cd "$1" && env -u MAKEFLAGS -u MAKELEVEL -u MFLAGS -u HOOKS_ALL -u HOOKS_OWN -u L7R_LANE_ATTEMPT -u L7R_KEPT_ACROSS make --no-print-directory -f "$ROOT/Makefile" "${@:2}" 2>&1 ); }
 runs() { if [ -f "$1/runs-$2" ]; then wc -l < "$1/runs-$2"; else echo 0; fi; }
 owed() { printf '%s\n' "$1" | grep -c "NOT REVIEWED: $2 "; }
 
