@@ -200,3 +200,25 @@ fn a_task_branch_staging_lacks_is_listed_once_by_its_full_name() {
         super::super::off_staging(&root)
     );
 }
+
+#[test]
+fn a_build_half_s_branch_across_two_features_names_the_other_s_task_with_its_feature() {
+    // 463 T152: a task branch's second task of another feature is named `<feature>:<task>` in the closing half's brief
+    let (_dir, root, _e, tree) = held("done-off-two-features", "T01");
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    put(&tree, "scripts/e.py", "v = 2\n");
+    git(&tree, &["add", "-A"]);
+    git(&tree, &["commit", "-qm", "9001 T01, 9002 T05: half"]);
+    let half = git(&tree, &["rev-parse", "HEAD"]);
+    git(
+        &root,
+        &["update-ref", "refs/heads/task/9001-T01+9002-T05", &half],
+    );
+    let line = json!({"event": "done", "tree": tree, "detail": "9001 T01", "commit": half, "base": "start"});
+    builder_tree::log_in(&root.join(".git"), &line);
+    let said = super::super::off_staging(&root);
+    assert!(
+        said.contains(&format!("  refs/heads/task/9001-T01+9002-T05 {} (a build half) - waits on its closing half: make builder-brief T=T01,9002:T05 F=9001 KIND=closing-half\n", &half[..10])),
+        "{said}"
+    );
+}

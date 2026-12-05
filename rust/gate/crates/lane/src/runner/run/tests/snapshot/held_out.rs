@@ -90,3 +90,36 @@ fn a_tick_held_for_an_open_arbiter_fix_holds_out_its_change_and_those_built_on_i
     assert_eq!(git(&w.clone, &["show", "origin/main:f/T02.txt"]), "2 and 3");
     assert!(lines_of(&w, "eject").is_empty());
 }
+
+/// Two ordering holds met one after the other in one run: the second holds its change out beside the first's, and the rest lands.
+#[test]
+fn a_second_ordering_hold_in_the_same_run_holds_its_change_out_beside_the_first_s() {
+    let w = world("lane-snapshot-held-out-twice");
+    w.staged();
+    let one = w.on_develop("T01", "f/T01.txt", "1\n");
+    let two = w.on_develop("T02", "f/T02.txt", "2\n");
+    let four = w.on_develop("T04", "f/T04.txt", "4\n");
+    std::fs::write(w.common.join("refuse-T02"), ORDERING).unwrap();
+    std::fs::write(
+        w.common.join("refuse-T04"),
+        ORDERING.replace("  T02: tick", "  T04: tick"),
+    )
+    .unwrap();
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert!(lines_of(&w, "eject").is_empty(), "{:?}", w.lane());
+    let landed = lines_of(&w, "landed");
+    assert_eq!(landed.len(), 1, "{:?}", w.lane());
+    assert_eq!(landed[0]["landed"], json!([one]));
+    let out = lines_of(&w, "held-out");
+    assert_eq!(out.len(), 2, "{:?}", w.lane());
+    assert_eq!(out[0]["held"], json!([two]));
+    assert_eq!(out[1]["held"], json!([four]));
+    let said: Vec<String> = w
+        .owed()
+        .into_iter()
+        .filter(|x| x.contains("held out"))
+        .collect();
+    assert_eq!(said.len(), 1, "{:?}", w.owed());
+    assert!(said[0].contains("461 T02 T04 held out"), "{said:?}");
+}

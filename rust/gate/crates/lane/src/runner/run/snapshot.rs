@@ -465,11 +465,11 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                 out,
                 ..
             } if !out.is_empty() => {
-                let held: Vec<String> = out.iter().map(|&i| todo[i].commit.clone()).collect();
-                let built_on = out::hold_out(l, id, &tree, &held)?;
+                let stopped: Vec<String> = out.iter().map(|&i| todo[i].commit.clone()).collect();
+                let built_on = out::hold_out(l, id, &tree, &stopped)?;
                 let (gone, kept): (Vec<HandIn>, Vec<HandIn>) = todo
                     .drain(..)
-                    .partition(|h| held.contains(&h.commit) || built_on.contains(&h.commit));
+                    .partition(|h| stopped.contains(&h.commit) || built_on.contains(&h.commit));
                 todo = kept;
                 let mut changes = hold.take().map_or(Vec::new(), |h| h.changes);
                 changes.extend(gone);

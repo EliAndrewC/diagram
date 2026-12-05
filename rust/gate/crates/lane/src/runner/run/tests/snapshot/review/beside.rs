@@ -195,3 +195,23 @@ fn a_gate_beside_the_review_stops_once_main_takes_every_change_and_the_batch_end
     assert!(of(&w, "run").is_empty() && of(&w, "push").is_empty());
     assert!(log::batches(&w.lane()).pop().is_some_and(|b| !b.open()));
 }
+
+/// The gate's stand-in that runs 0.5 s and passes, main read beside it the while.
+const SLOW: &str = "\t@sleep 0.5\n";
+
+/// Main read while the gate beside the review runs, but holding none of the batch's changes: the gate runs to its end and is read,
+/// the batch still awaiting its review (468 T166's other side).
+#[test]
+fn a_gate_beside_the_review_runs_on_while_main_holds_not_every_change() {
+    let w = review_world_with("lane-beside-not-overtaken", SLOW);
+    w.on_develop("T01", "a.txt", "a\n");
+    let l = Lane {
+        env: &main_fast,
+        ..lane_of(&w)
+    };
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(w.events(), ["batch", "owed", "beside"]);
+    let beside = &of(&w, "beside")[0];
+    assert_ne!(beside["dropped"], true);
+    assert_eq!(open(&w).state.to_string(), "awaiting its tier review");
+}

@@ -13,8 +13,8 @@
 //!   answered, and shown whole with them listed where any is open. WHY: a batch formed after an ended one re-bundled the ended
 //!   batch's changes - lane-14 to lane-17 each re-read lane-13's 14 (lane-16: 29 changes, 26 reviewed before, 766 KB).
 //! - `record <batch> <reply> [<commit>...]` records the reviewer's reply: each finding with its class, dependent and occurred
-//!   answers, refused whole where any finding is unclassified. A finding of a class `tier_review::CARRIED` names (`edge`, `prose`;
-//!   468 T165, a trial, the GM 2026-12-05: fix-in-place applied past its use) is CARRIED there and then, as the fix-up check's
+//!   answers, refused whole where any finding is unclassified. A finding of a class `tier_review::CARRIED` names (`edge`; `prose` held
+//!   back by its guard, review f239; 468 T165, a trial, the GM 2026-12-05: fix-in-place applied past its use) is CARRIED there and then, as the fix-up check's
 //!   `stops: no` findings are ([`file_each`]): filed as a task tied to its commit under its change's feature, or folded where
 //!   trivial, deferred to it - so it holds nothing and the batch's fix-up is never asked for it. A filing that fails leaves the
 //!   finding red, the fix-in-place route, its `make task-add` named.
@@ -877,7 +877,7 @@ fn record(
         log.iter()
             .find(|l| l["event"] == "finding" && l["batch"] == batch && l["id"] == id)
     };
-    // 468 T165: an `edge` or `prose` finding is carried as a task tied to its commit, holding nothing; the rest stay red
+    // 468 T165: a finding of a class `tier_review::CARRIED` names (`edge`) is carried as a task tied to its commit, holding nothing; the rest stay red
     let (carried, red): (Vec<&String>, Vec<&String>) = ids.iter().partition(|id| {
         line(id)
             .and_then(|l| Class::of(l["class"].as_str()?))

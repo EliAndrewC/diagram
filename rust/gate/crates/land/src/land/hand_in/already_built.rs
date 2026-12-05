@@ -149,13 +149,8 @@ fn closed(f: &Found, knob: Base, evidence: &str, close: &Close) -> Result<Reply,
     Ok(match onto_staging(f, &write)? {
         Onto::Moved(sha, moved) => f.withdrawn(&sha, evidence, &moved),
         Onto::Refused(refusal) => said(refusal, 2),
-        Onto::Nothing => said(
-            format!(
-                "builder-done: refused - nothing done: nothing to write for {feature} {tasks}\n"
-            ),
-            2,
-        ),
-        Onto::Lost => lost(),
+        // a withdrawal always has its box to write, so `Nothing` never comes here: it reads as the lost swap it cannot be
+        Onto::Lost | Onto::Nothing => lost(),
         Onto::Base(refusal) => refusal,
     })
 }
@@ -179,13 +174,14 @@ fn lost() -> Reply {
     said(format!("builder-done: STOPPED - nothing done: the swap of {STAGING} was lost {} times running; the tree is back at its HEAD and still held - run it again\n", HAND_IN_TRIES + 1), 1)
 }
 
+/// What [`onto_staging`] asks at the tip: the commit's message and what the reply says of the move, none where nothing is to be
+/// written, or the refusal.
+type Write<'a> = dyn Fn(&Path) -> Result<Option<(String, String)>, String> + 'a;
+
 /// STEPS 2 AND 3 (the module's doc): the tree of `f` detached at `staging`'s tip, `write` asked there (the commit's message and what
 /// the reply says of the move, or none where it has nothing to write), committed and `staging` swapped to it; a lost swap writes
 /// again on the tip that stands, at most [`HAND_IN_TRIES`] times. Anything but a move puts the tree back at its HEAD.
-fn onto_staging(
-    f: &Found,
-    write: &dyn Fn(&Path) -> Result<Option<(String, String)>, String>,
-) -> Result<Onto, String> {
+fn onto_staging(f: &Found, write: &Write) -> Result<Onto, String> {
     let tree = f.tree();
     let head = must(tree, &["rev-parse", "HEAD"])?;
     let file = git_dir(tree)?.join("already-built-message");
