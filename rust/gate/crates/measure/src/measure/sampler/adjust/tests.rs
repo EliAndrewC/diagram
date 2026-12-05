@@ -568,6 +568,7 @@ fn a_row_s_shared_cap_is_read_in_gib_and_a_step_on_it_records_its_figures() {
 mod mirror;
 mod pids;
 mod reasons;
+mod report_only;
 
 /// A calm sample whose handout reading is `used` GiB against a 4.19 GiB line, a fixture value: the line 470 T41 set at 0.6 of 10 GiB less both runners' 0.97e9 bytes reserved, kept
 /// though 470 T69's 0.7 puts the live line at 5.19 - the step judges a reading against whatever line the sample carries.

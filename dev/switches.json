@@ -40,5 +40,11 @@
     "why": "468 T87 live trial, brought forward by the GM 2026-12-03 ('Yeah, doing that trial early seems good')",
     "who": "Eli Courtwright",
     "utc": "2026-12-03T01:46:02Z"
+  },
+  "slot-wait-report-only": {
+    "state": "on",
+    "why": "470 T106, for the GM's 5-builder trial (2026-12-04: 'Yes please start the trial'), judged on task throughput alone - slot waits and step-downs reported, not deciding (docs/process-decisions.md); the sampler stepped 5 to 4 on slot waits at 12:55:47Z",
+    "who": "Eli Courtwright",
+    "utc": "2026-12-04T13:40:00Z"
   }
 }

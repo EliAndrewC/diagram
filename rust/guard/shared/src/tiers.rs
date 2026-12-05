@@ -74,8 +74,11 @@ pub const LANE_DISPATCH: &str = "lane-dispatch";
 /// The coordinating session's context at which it writes its handover and is restarted from it (470 T59): [`handover_at`].
 pub const HANDOVER_AT: &str = "handover-at";
 
+/// Whether the build-slot waits only report, stepping no builder down and holding none up (470 T106): [`slot_wait_report_only`].
+pub const SLOT_WAIT_REPORT_ONLY: &str = "slot-wait-report-only";
+
 /// The record's knobs, plan D19's table: each a recorded setting or a GUESS, its label there.
-pub const KNOBS: [Knob; 11] = [
+pub const KNOBS: [Knob; 12] = [
     Knob {
         name: HAND_IN_BASE,
         takes: Takes::Words(&["clone", "origin", "staged"]),
@@ -154,6 +157,14 @@ pub const KNOBS: [Knob; 11] = [
         takes: Takes::Tokens,
         default: "200000",
         sets: "the coordinating session's context, in tokens, past which its Stop is held until make coordinator-handover has written the state a fresh session restarts from",
+    },
+    // 470 T106: the GM's 5-builder trial is judged on task throughput alone, "slot waits and step-downs are reported, not deciding"
+    // (docs/process-decisions.md, "The 5-builder trial"); its default the rule before the knob, the slot waits a step-down reason
+    Knob {
+        name: SLOT_WAIT_REPORT_ONLY,
+        takes: Takes::Words(&["off", "on"]),
+        default: "off",
+        sets: "whether the sampler's build-slot wait reading steps the builder count (off), or is only reported - on each sample's row and in make sampler-report - stepping nothing down and holding nothing up, while memory, the process slots, the host's io and a busy container still step it (on)",
     },
 ];
 
@@ -401,6 +412,13 @@ pub fn builder_reuse_at(path: &Path) -> Reuse {
     common_of(path)
         .and_then(|common| builder_reuse(&common).ok())
         .unwrap_or(Reuse::Fresh)
+}
+
+/// THE BUILD-SLOT WAITS ONLY REPORTED ([`SLOT_WAIT_REPORT_ONLY`] `on`, 470 T106) in the clone whose git common directory is
+/// `common`; a record that does not read is `off`, the rule before the knob.
+#[must_use]
+pub fn slot_wait_report_only(common: &Path) -> bool {
+    value(&clone_of(common), SLOT_WAIT_REPORT_ONLY).is_ok_and(|v| v == "on")
 }
 
 /// A seconds knob's value ([`CHECK_TIER_WAIT_S`], [`LAND_TIER_WAIT_S`]); a knob that is none of seconds reads 0.

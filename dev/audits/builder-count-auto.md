@@ -55,6 +55,11 @@ past it adds waiting, not throughput. Each sample carries `slot_wait`: the pool 
 hold, not the lane's nor the correctness tier's tree - `make sampler-report`'s column's waits) in the last ten minutes, over the
 tree-hours its samples held. DOWN one when it has stayed over 3 min a tree-hour for ten minutes; an UP also needs it under the
 line for ten. No tree held is no reading, never over. A wait's line is written at its end, so a long wait counts once it ends.
+The tiers' knob `slot-wait-report-only` (470 T106; `off` the rule above, `on` set for the GM's 5-builder trial, judged on task
+throughput alone: "slot waits and step-downs are reported, not deciding") makes the reading report only - still on each row and
+in `make sampler-report`'s slot-wait column - stepping nothing down and holding no up, so an owed slot step is given back at the
+next sample past the step gap; memory, the process slots, the host's io and a busy container still step the count down. Its
+falsifier is the trial's own: tasks reaching develop an hour at 5 no better than the 32.6 h before at 4.
 
 **The shared memory cap (461 T256, T257).** Every Claude container sits in one slice whose `memory.max` is the 10.0 GB cap the
 laptop's memwatch warns at and memguard kills at; each sample reads it through host-diag as `shared` (`max`, and `used`: the

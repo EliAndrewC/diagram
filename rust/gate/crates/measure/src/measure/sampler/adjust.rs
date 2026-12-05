@@ -10,6 +10,9 @@
 //!   T244): under the three tiers the host runs at its build-slot ceiling - 672 min of slot waits in the 14.8 h after the switch
 //!   against 16.5 min in the night's 10 h (461 T242) - so a builder past it adds waiting, not throughput. The reading is the
 //!   waits of the last [`SLOT_RATE_S`] (`slots.rs`) over the trees held in its samples, put on the sample's row as `slot_wait`.
+//!   With the tiers' knob `slot-wait-report-only` on (470 T106; the GM's 5-builder trial, judged on task throughput alone, "slot
+//!   waits and step-downs are reported, not deciding") the reading is only reported - on the row and in `make sampler-report` -
+//!   stepping nothing down and holding no up, so a slot step owed is given back at once ([`decide_rule`]).
 //! - DOWN ONE, too, at once, while the containers' shared memory cap (461 T257; `others.rs`'s `shared`: the slice's `memory.max`
 //!   less its anon + kernel) leaves less room than a compile's measured peak, [`COMPILE_PEAK_GIB`], plus [`MEM_MARGIN_GIB`]: at
 //!   2026-11-30 12:45Z character-sheet's 8.3 GB took the 10.0 GB cap to 9.8 and memguard killed this container's l7r-guard - a
@@ -358,10 +361,6 @@ pub fn decide(
 /// setting, `last_step` when the last step was (none: never), `every` the interval, `owed` the steps down not yet given back, by
 /// reason.
 #[must_use]
-#[expect(
-    clippy::too_many_lines,
-    reason = "one rule read top to bottom: the down's readings and words, then the up's (470 T61)"
-)]
 pub fn decide_owed(
     hist: &[Seen],
     count: usize,
@@ -369,6 +368,25 @@ pub fn decide_owed(
     last_step: Option<u64>,
     every: u64,
     owed: Owed,
+) -> Option<Step> {
+    decide_rule(hist, count, ceiling, last_step, every, owed, true)
+}
+
+/// [`decide_owed`] with `slot_decides` false where the tiers' knob `slot-wait-report-only` is on (470 T106): the build-slot
+/// waits then step nothing down and hold nothing up - an owed slot step is given back at once - and are only reported.
+#[must_use]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one rule read top to bottom: the down's readings and words, then the up's (470 T61)"
+)]
+pub fn decide_rule(
+    hist: &[Seen],
+    count: usize,
+    ceiling: usize,
+    last_step: Option<u64>,
+    every: u64,
+    owed: Owed,
+    slot_decides: bool,
 ) -> Option<Step> {
     let now = hist.last()?;
     if last_step.is_some_and(|t| now.at < t + STEP_GAP_S) {
@@ -378,9 +396,10 @@ pub fn decide_owed(
     let host_hot = held(hist, now.at, HOST_DOWN_S, every, |s| {
         s.host300.is_some_and(|h| h > HOST_DOWN_PCT)
     });
-    let slot_hot = held(hist, now.at, SLOT_DOWN_S, every, |s| {
-        s.slot.is_some_and(|r| r > SLOT_LINE)
-    });
+    let slot_hot = slot_decides
+        && held(hist, now.at, SLOT_DOWN_S, every, |s| {
+            s.slot.is_some_and(|r| r > SLOT_LINE)
+        });
     let mem_short = now.mem_short();
     let pids_short = now.pids_short();
     let past_line = held(hist, now.at, MEM_LINE_DOWN_S, every, Seen::past_line);
@@ -460,9 +479,10 @@ pub fn decide_owed(
     let host_calm = held(hist, now.at, HOST_UP_S, every, |s| {
         s.host300.is_some_and(|h| h < HOST_UP_PCT)
     });
-    let slot_calm = held(hist, now.at, SLOT_UP_S, every, |s| {
-        !s.slot.is_some_and(|r| r > SLOT_LINE)
-    });
+    let slot_calm = !slot_decides
+        || held(hist, now.at, SLOT_UP_S, every, |s| {
+            !s.slot.is_some_and(|r| r > SLOT_LINE)
+        });
     let mem_roomy = held(hist, now.at, MEM_UP_S, every, |s| {
         !s.mem_short() && !s.past_line()
     });
@@ -477,6 +497,15 @@ pub fn decide_owed(
     let slot_now = now
         .slot
         .map_or_else(|| "none".to_owned(), |r| format!("{r:.1}"));
+    // 470 T106: the slot waits' words where they decide nothing
+    let slot_said = if slot_decides {
+        format!(
+            "build-slot waits under {SLOT_LINE} min a tree-hour for {} min ({slot_now} now)",
+            SLOT_UP_S / 60
+        )
+    } else {
+        format!("build-slot waits only reported, slot-wait-report-only on ({slot_now} now)")
+    };
     if count >= ceiling {
         return None;
     }
@@ -490,7 +519,7 @@ pub fn decide_owed(
             (Reason::Pids, pids_roomy, format!("a process-slot step given back (470 T62): process slots under {} of pids.max for {} min ({pids_now} now)", pids::DOWN_FRAC, PIDS_UP_S / 60)),
             (Reason::Host, host_calm, format!("a host-io step given back (470 T62): host io full avg300 under {HOST_UP_PCT}% for {} min ({:.1}% now)", HOST_UP_S / 60, now.host300.unwrap_or(0.0))),
             (Reason::Busy, quiet, format!("a busy-container step given back (470 T62): no other container busy for {} min", QUIET_S / 60)),
-            (Reason::Slot, slot_calm, format!("a build-slot step given back (470 T62): build-slot waits under {SLOT_LINE} min a tree-hour for {} min ({slot_now} now)", SLOT_UP_S / 60)),
+            (Reason::Slot, slot_calm, format!("a build-slot step given back (470 T62): {slot_said}")),
         ];
         return own
             .into_iter()
@@ -507,7 +536,7 @@ pub fn decide_owed(
         .unwrap_or(Reason::Mem);
     Some(Step {
         to: count + 1,
-        why: format!("no other container busy for {} min, host io full avg300 under {HOST_UP_PCT}% for {} min ({:.1}% now), build-slot waits under {SLOT_LINE} min a tree-hour for {} min ({slot_now} now) and shared memory room over {:.2} GiB for {} min ({room_now} now), the handout's memory reading under its line as long (470 T38), process slots under {} of pids.max for {} min ({pids_now} now)", QUIET_S / 60, HOST_UP_S / 60, now.host300.unwrap_or(0.0), SLOT_UP_S / 60, COMPILE_PEAK_GIB + MEM_MARGIN_GIB, MEM_UP_S / 60, pids::DOWN_FRAC, PIDS_UP_S / 60),
+        why: format!("no other container busy for {} min, host io full avg300 under {HOST_UP_PCT}% for {} min ({:.1}% now), {slot_said} and shared memory room over {:.2} GiB for {} min ({room_now} now), the handout's memory reading under its line as long (470 T38), process slots under {} of pids.max for {} min ({pids_now} now)", QUIET_S / 60, HOST_UP_S / 60, now.host300.unwrap_or(0.0), COMPILE_PEAK_GIB + MEM_MARGIN_GIB, MEM_UP_S / 60, pids::DOWN_FRAC, PIDS_UP_S / 60),
         owed: owed.less(first),
     })
 }
@@ -619,7 +648,16 @@ impl Adjuster {
             .as_ref()
             .map_or_else(Owed::default, owed_of)
             .capped(ceiling - count);
-        let step = decide_owed(&self.hist, count, ceiling, last_step, every, owed)?;
+        let slot_decides = !l7r_shared::tiers::slot_wait_report_only(common);
+        let step = decide_rule(
+            &self.hist,
+            count,
+            ceiling,
+            last_step,
+            every,
+            owed,
+            slot_decides,
+        )?;
         Some(write(common, row, at, count, ceiling, &step))
     }
 }
