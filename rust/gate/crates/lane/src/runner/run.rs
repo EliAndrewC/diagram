@@ -30,6 +30,13 @@
 //! event log's writer files a check's Phase line under that variable's feature before `SPECIFY_FEATURE`'s, so a caller's stale one
 //! would file the attempt's lines where the attribution never reads them.
 //!
+//! EVERY GATE OF THE LANE LINTS ITS OWN CRATES (468 T212; the GM 2026-12-05): `LINT_OWN=origin/main` on every `make` in the tree
+//! ([`in_tree`]), so `make static` runs `rust lint --own origin/main` - `make land`'s gate has set it since 462 T609, but the lane's
+//! own `make done` (the gate beside a tier review, an alone batch's, a red's re-check) linted the whole workspace: over 13 runs to
+//! 2026-12-05 the whole lint's median was 203 s against `--own`'s 44.5 s, on the static group's critical path. A change to the
+//! toolchain, `clippy.toml`, `rust/Cargo.toml` (`[workspace.lints]`) or `Cargo.lock` is every crate's own input
+//! (`l7r_gate_rustc`'s `kept::WORKSPACE`), so `--own` lints every crate there - the whole lint; a crate's own `[lints]` is its own.
+//!
 //! A RED ATTEMPT (461 T15, D6 step 2 and "By phase", D7): its output and the gate's Phase lines of its span in the lane's tree are
 //! read by [`crate::attribute`]; the `run` line names the red units, an `attribute` line the candidates, and the ejection follows -
 //! each change the record places a repair entry of its own (`why` `red`) - written to `l7r-lane/repairs.jsonl` ([`crate::repairs`]) before the change's `eject` line, one `owed` line an entry.
@@ -87,6 +94,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::SystemTime;
 
+use l7r_gate_land::land::branches;
 use l7r_gate_task::builder_done::held_by;
 use l7r_shared::guards::event_log_hooks::{log_path_in, now_stamp};
 use serde_json::{json, Value};
@@ -352,6 +360,8 @@ fn in_tree(tree: &Path, args: &[&str], env: &[(&str, &str)]) -> Command {
     for k in STRIPPED {
         c.env_remove(k);
     }
+    // the gate's lint of the batch's own crates (the module's doc, 468 T212)
+    c.env("LINT_OWN", branches::MAIN);
     c.envs(env.iter().copied());
     c
 }
