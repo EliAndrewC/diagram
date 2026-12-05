@@ -6,6 +6,11 @@
 //!
 //! - DOWN ONE while another container is busy - any `others` entry's io full avg60 over [`OTHER_IO_FULL60_PCT`] or its CPU over
 //!   [`OTHER_CPU_CORES`] - or while the host's io full avg300 has stayed over [`HOST_DOWN_PCT`] for [`HOST_DOWN_S`] (461 T159's stop).
+//!   With the tiers' knob `host-io-report-only` on (470 T119) the host's io is only reported - on the row and in the up's words -
+//!   stepping nothing down and holding no up, so a host step owed is given back at once ([`decide_rule`]): 470 T118 measured
+//!   that the line predicts no slower builder (check spans 0.98 of their group's median over it, task minutes Spearman 0.02
+//!   over 170 tasks) and that a step-down does not lower it - the io is this container's own lane gate and tier
+//!   (`dev/measurements/2026-12-04/470-t118-host-io-line/`).
 //! - DOWN ONE, too, while the pool trees' build-slot waits a tree-hour have stayed over [`SLOT_LINE`] for [`SLOT_DOWN_S`] (461
 //!   T244): under the three tiers the host runs at its build-slot ceiling - 672 min of slot waits in the 14.8 h after the switch
 //!   against 16.5 min in the night's 10 h (461 T242) - so a builder past it adds waiting, not throughput. The reading is the
@@ -369,11 +374,38 @@ pub fn decide_owed(
     every: u64,
     owed: Owed,
 ) -> Option<Step> {
-    decide_rule(hist, count, ceiling, last_step, every, owed, true)
+    decide_rule(hist, count, ceiling, last_step, every, owed, Deciding::ALL)
 }
 
-/// [`decide_owed`] with `slot_decides` false where the tiers' knob `slot-wait-report-only` is on (470 T106): the build-slot
-/// waits then step nothing down and hold nothing up - an owed slot step is given back at once - and are only reported.
+/// Which readings decide a step ([`decide_rule`]); a reading that does not is only reported, stepping nothing down and holding
+/// nothing up, so a step owed to it is given back at once.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Deciding {
+    /// The build-slot waits: false where the tiers' knob `slot-wait-report-only` is on (470 T106).
+    pub slot: bool,
+    /// The host's io full avg300: false where the tiers' knob `host-io-report-only` is on (470 T119).
+    pub host: bool,
+}
+
+impl Deciding {
+    /// Every reading deciding, the rule before the knobs.
+    pub const ALL: Self = Self {
+        slot: true,
+        host: true,
+    };
+
+    /// The knobs' setting in the clone whose git common directory is `common`.
+    #[must_use]
+    pub fn of(common: &Path) -> Self {
+        Self {
+            slot: !l7r_shared::tiers::slot_wait_report_only(common),
+            host: !l7r_shared::tiers::host_io_report_only(common),
+        }
+    }
+}
+
+/// [`decide_owed`] with the readings `deciding` names: a build-slot or host-io reading the tiers' knobs report only (470 T106,
+/// T119) steps nothing down and holds nothing up - a step owed to it is given back at once.
 #[must_use]
 #[expect(
     clippy::too_many_lines,
@@ -386,17 +418,18 @@ pub fn decide_rule(
     last_step: Option<u64>,
     every: u64,
     owed: Owed,
-    slot_decides: bool,
+    deciding: Deciding,
 ) -> Option<Step> {
     let now = hist.last()?;
     if last_step.is_some_and(|t| now.at < t + STEP_GAP_S) {
         return None;
     }
     let floor = builder_auto::FLOOR.min(ceiling);
-    let host_hot = held(hist, now.at, HOST_DOWN_S, every, |s| {
-        s.host300.is_some_and(|h| h > HOST_DOWN_PCT)
-    });
-    let slot_hot = slot_decides
+    let host_hot = deciding.host
+        && held(hist, now.at, HOST_DOWN_S, every, |s| {
+            s.host300.is_some_and(|h| h > HOST_DOWN_PCT)
+        });
+    let slot_hot = deciding.slot
         && held(hist, now.at, SLOT_DOWN_S, every, |s| {
             s.slot.is_some_and(|r| r > SLOT_LINE)
         });
@@ -476,10 +509,11 @@ pub fn decide_rule(
         });
     }
     let quiet = held(hist, now.at, QUIET_S, every, |s| s.busy.is_empty());
-    let host_calm = held(hist, now.at, HOST_UP_S, every, |s| {
-        s.host300.is_some_and(|h| h < HOST_UP_PCT)
-    });
-    let slot_calm = !slot_decides
+    let host_calm = !deciding.host
+        || held(hist, now.at, HOST_UP_S, every, |s| {
+            s.host300.is_some_and(|h| h < HOST_UP_PCT)
+        });
+    let slot_calm = !deciding.slot
         || held(hist, now.at, SLOT_UP_S, every, |s| {
             !s.slot.is_some_and(|r| r > SLOT_LINE)
         });
@@ -498,13 +532,23 @@ pub fn decide_rule(
         .slot
         .map_or_else(|| "none".to_owned(), |r| format!("{r:.1}"));
     // 470 T106: the slot waits' words where they decide nothing
-    let slot_said = if slot_decides {
+    let slot_said = if deciding.slot {
         format!(
             "build-slot waits under {SLOT_LINE} min a tree-hour for {} min ({slot_now} now)",
             SLOT_UP_S / 60
         )
     } else {
         format!("build-slot waits only reported, slot-wait-report-only on ({slot_now} now)")
+    };
+    // 470 T119: the host's io words where it decides nothing
+    let host_now = now.host300.unwrap_or(0.0);
+    let host_said = if deciding.host {
+        format!(
+            "host io full avg300 under {HOST_UP_PCT}% for {} min ({host_now:.1}% now)",
+            HOST_UP_S / 60
+        )
+    } else {
+        format!("host io full avg300 only reported, host-io-report-only on ({host_now:.1}% now)")
     };
     if count >= ceiling {
         return None;
@@ -517,7 +561,7 @@ pub fn decide_rule(
         let own = [
             (Reason::Mem, mem_roomy, format!("a memory step given back (470 T61): shared memory room over {:.2} GiB and the handout's reading under its line for {} min ({room_now} now)", COMPILE_PEAK_GIB + MEM_MARGIN_GIB, MEM_UP_S / 60)),
             (Reason::Pids, pids_roomy, format!("a process-slot step given back (470 T62): process slots under {} of pids.max for {} min ({pids_now} now)", pids::DOWN_FRAC, PIDS_UP_S / 60)),
-            (Reason::Host, host_calm, format!("a host-io step given back (470 T62): host io full avg300 under {HOST_UP_PCT}% for {} min ({:.1}% now)", HOST_UP_S / 60, now.host300.unwrap_or(0.0))),
+            (Reason::Host, host_calm, format!("a host-io step given back (470 T62): {host_said}")),
             (Reason::Busy, quiet, format!("a busy-container step given back (470 T62): no other container busy for {} min", QUIET_S / 60)),
             (Reason::Slot, slot_calm, format!("a build-slot step given back (470 T62): {slot_said}")),
         ];
@@ -536,7 +580,7 @@ pub fn decide_rule(
         .unwrap_or(Reason::Mem);
     Some(Step {
         to: count + 1,
-        why: format!("no other container busy for {} min, host io full avg300 under {HOST_UP_PCT}% for {} min ({:.1}% now), {slot_said} and shared memory room over {:.2} GiB for {} min ({room_now} now), the handout's memory reading under its line as long (470 T38), process slots under {} of pids.max for {} min ({pids_now} now)", QUIET_S / 60, HOST_UP_S / 60, now.host300.unwrap_or(0.0), COMPILE_PEAK_GIB + MEM_MARGIN_GIB, MEM_UP_S / 60, pids::DOWN_FRAC, PIDS_UP_S / 60),
+        why: format!("no other container busy for {} min, {host_said}, {slot_said} and shared memory room over {:.2} GiB for {} min ({room_now} now), the handout's memory reading under its line as long (470 T38), process slots under {} of pids.max for {} min ({pids_now} now)", QUIET_S / 60, COMPILE_PEAK_GIB + MEM_MARGIN_GIB, MEM_UP_S / 60, pids::DOWN_FRAC, PIDS_UP_S / 60),
         owed: owed.less(first),
     })
 }
@@ -648,7 +692,6 @@ impl Adjuster {
             .as_ref()
             .map_or_else(Owed::default, owed_of)
             .capped(ceiling - count);
-        let slot_decides = !l7r_shared::tiers::slot_wait_report_only(common);
         let step = decide_rule(
             &self.hist,
             count,
@@ -656,7 +699,7 @@ impl Adjuster {
             last_step,
             every,
             owed,
-            slot_decides,
+            Deciding::of(common),
         )?;
         Some(write(common, row, at, count, ceiling, &step))
     }

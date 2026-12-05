@@ -60,6 +60,14 @@ throughput alone: "slot waits and step-downs are reported, not deciding") makes 
 in `make sampler-report`'s slot-wait column - stepping nothing down and holding no up, so an owed slot step is given back at the
 next sample past the step gap; memory, the process slots, the host's io and a busy container still step the count down. Its
 falsifier is the trial's own: tasks reaching develop an hour at 5 no better than the 32.6 h before at 4.
+The tiers' knob `host-io-report-only` (470 T119; `off` the rule above, `on` set from 470 T118's measurement,
+`dev/measurements/2026-12-04/470-t118-host-io-line/`) makes the host's io full avg300 report only - still on each row and in the
+step-up's words - stepping nothing down and holding no up, so an owed host step is given back at the next sample past the step
+gap; memory, the process slots and a busy container still step the count down. Why: over 43.5 h the host's avg300 was this
+container's own io (0.93 of it where over 5%), over 5% 4.0% of the time, mostly under the lane's gate and the tier; builder check
+spans ran 0.98 of their group's median over the line against 1.00 under it, task minutes did not follow it (Spearman 0.02 over 170
+tasks), and the three step-downs sampled left as many builders at work or more and the io at 10-12% with none at work. Its
+falsifier: builder check spans or task minutes measured slower while the host's io is high, or a step-down measured lowering it.
 
 **The shared memory cap (461 T256, T257).** Every Claude container sits in one slice whose `memory.max` is the 10.0 GB cap the
 laptop's memwatch warns at and memguard kills at; each sample reads it through host-diag as `shared` (`max`, and `used`: the

@@ -77,8 +77,11 @@ pub const HANDOVER_AT: &str = "handover-at";
 /// Whether the build-slot waits only report, stepping no builder down and holding none up (470 T106): [`slot_wait_report_only`].
 pub const SLOT_WAIT_REPORT_ONLY: &str = "slot-wait-report-only";
 
+/// Whether the host's io full only reports, stepping no builder down and holding none up (470 T119): [`host_io_report_only`].
+pub const HOST_IO_REPORT_ONLY: &str = "host-io-report-only";
+
 /// The record's knobs, plan D19's table: each a recorded setting or a GUESS, its label there.
-pub const KNOBS: [Knob; 12] = [
+pub const KNOBS: [Knob; 13] = [
     Knob {
         name: HAND_IN_BASE,
         takes: Takes::Words(&["clone", "origin", "staged"]),
@@ -165,6 +168,14 @@ pub const KNOBS: [Knob; 12] = [
         takes: Takes::Words(&["off", "on"]),
         default: "off",
         sets: "whether the sampler's build-slot wait reading steps the builder count (off), or is only reported - on each sample's row and in make sampler-report - stepping nothing down and holding nothing up, while memory, the process slots, the host's io and a busy container still step it (on)",
+    },
+    // 470 T119: 470 T118 measured that the host's io line predicts no slower builder and that a step-down does not lower it - the
+    // io is this container's own lane gate and tier (dev/measurements/2026-12-04/470-t118-host-io-line/); the default the rule before
+    Knob {
+        name: HOST_IO_REPORT_ONLY,
+        takes: Takes::Words(&["off", "on"]),
+        default: "off",
+        sets: "whether the sampler's host io full avg300 reading steps the builder count (off), or is only reported - on each sample's row and in the step-up's words - stepping nothing down and holding nothing up, while memory, the process slots and a busy container still step it (on)",
     },
 ];
 
@@ -419,6 +430,13 @@ pub fn builder_reuse_at(path: &Path) -> Reuse {
 #[must_use]
 pub fn slot_wait_report_only(common: &Path) -> bool {
     value(&clone_of(common), SLOT_WAIT_REPORT_ONLY).is_ok_and(|v| v == "on")
+}
+
+/// THE HOST'S IO ONLY REPORTED ([`HOST_IO_REPORT_ONLY`] `on`, 470 T119) in the clone whose git common directory is `common`; a
+/// record that does not read is `off`, the rule before the knob.
+#[must_use]
+pub fn host_io_report_only(common: &Path) -> bool {
+    value(&clone_of(common), HOST_IO_REPORT_ONLY).is_ok_and(|v| v == "on")
 }
 
 /// A seconds knob's value ([`CHECK_TIER_WAIT_S`], [`LAND_TIER_WAIT_S`]); a knob that is none of seconds reads 0.

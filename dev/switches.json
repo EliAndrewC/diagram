@@ -46,5 +46,11 @@
     "why": "470 T106, for the GM's 5-builder trial (2026-12-04: 'Yes please start the trial'), judged on task throughput alone - slot waits and step-downs reported, not deciding (docs/process-decisions.md); the sampler stepped 5 to 4 on slot waits at 12:55:47Z",
     "who": "Eli Courtwright",
     "utc": "2026-12-04T13:40:00Z"
+  },
+  "host-io-report-only": {
+    "state": "on",
+    "why": "470 T119, from 470 T118's measurement (dev/measurements/2026-12-04/470-t118-host-io-line/): the host io line predicts no slower builder and a step-down does not lower it - the io is this container's lane gate and tier; the GM 2026-12-05 asked builders back up unless the disk line was a real and important number (docs/process-decisions.md)",
+    "who": "Eli Courtwright",
+    "utc": "2026-12-05T03:20:00Z"
   }
 }

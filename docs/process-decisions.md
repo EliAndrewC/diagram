@@ -1256,3 +1256,21 @@ Headless builders DO read the fixed prefix from cache: 29 builder launches over 
 Declined: holding the run for the GM's 1-per-2 bar on every filing (all counts miss it, 0.87 and 0.60; the real-defect count is the one that measures circling, his words: "only if 'defect' means a real defect and not a lint error we're trivially fixing").
 
 **Amended** (the GM, 2026-12-05 ~01:00Z, answering 470#1 after rule 1 tripped at 0.60: "I thought we had relaxed that rule about the ratio"; earlier, 12-04: "I am okay relaxing the specific 1 per 2 requirement so long as we are converging"). The run resumes. Rule 1 (real defects per closed) is REPORTED at each 6-hour check, not a stop; rule 2 (the open tooling list shrinking across 6 hours) is the one that stops the run, as the measure of converging.
+
+## The host's io is reported, not deciding; its owed steps given back (470 T119, from 470 T118's measurement, 2026-12-05)
+
+**DECIDED** (on the GM's ask, 2026-12-05, with the count held at 2 by "host io full avg300 over 5% for 10 min (13.6% now)": "see
+if there's a way to raise builders back up by making sure your disk threshold is a real and important number and not something
+misleading or mistaken"). 470 T118 measured that it is neither (`dev/measurements/2026-12-04/470-t118-host-io-line/`, the
+sampler's 43.5 h, 2026-12-03T03:43Z to 2026-12-05T02:40Z): the host's io full avg300 is this container's own (0.93 of it where
+over 5%; the other containers' avg60 max 3.4%), driven by the lane's gate and the tier, not builders (builder checks alone 0.25%
+avg10 mean; 1.71 to 1.75 with 1 to 3 trees at work). It was over 5% in 4.0% of samples, and over it builder check spans ran 0.98
+of their group's median against 1.00 under; task minutes have Spearman 0.02 with it over 170 tasks (median 9.4 min over 5%
+against 9.3 under 1%). The three step-downs sampled left as many trees at work or more, and the io at 9.7-13.8% with none at work.
+So the tiers' knob `host-io-report-only` (as 470 T106's `slot-wait-report-only`) is set **on** in `dev/switches.json`: the
+host's io still lands on each sample's row and in the step-up's words, but steps nothing down and holds no up, and an owed host
+step is given back at the next sample past the step gap (`rust/gate/crates/measure/src/measure/sampler/adjust.rs`, `Deciding`).
+Memory (the shared cap and the handout's line) and the process slots stay hard step-down reasons, and a busy other container
+stays deciding (its io is not this container's). **Declined:** a raised line - no level of the reading predicted a slower
+builder, so any line would be a GUESS standing in for one. **Reopens** if builder check spans or task minutes are measured slower
+while the host's io is high, or a step-down is measured lowering it (`dev/audits/builder-count-auto.md`).

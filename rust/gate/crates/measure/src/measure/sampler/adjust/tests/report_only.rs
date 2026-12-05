@@ -7,7 +7,8 @@
 use serde_json::json;
 
 use super::super::{
-    decide_rule, Adjuster, Owed, Reason, Seen, HOST_DOWN_S, HOST_UP_S, SLOT_DOWN_S, SLOT_LINE,
+    decide_rule, Adjuster, Deciding, Owed, Reason, Seen, HOST_DOWN_S, HOST_UP_S, SLOT_DOWN_S,
+    SLOT_LINE,
 };
 use l7r_shared::builder_auto;
 
@@ -95,20 +96,34 @@ fn hist(end: u64, secs: u64, f: impl Fn(u64) -> Seen) -> Vec<Seen> {
     (0..=secs / 10).map(|i| f(end - secs + i * 10)).collect()
 }
 
+const SLOT_ONLY_REPORTED: Deciding = Deciding {
+    slot: false,
+    host: true,
+};
+
 #[test]
 fn a_slot_step_owed_is_given_back_at_once_and_the_hard_reasons_still_step_down() {
     let h = hist(10_000, HOST_UP_S, slow);
     // the slot waits deciding: down, and nothing given back
     assert_eq!(
-        decide_rule(&h, 5, 5, None, 10, Owed::default(), true).map(|s| s.to),
+        decide_rule(&h, 5, 5, None, 10, Owed::default(), Deciding::ALL).map(|s| s.to),
         Some(4)
     );
     // reported only: no step down at the ceiling, and the trial's step given back at the next sample past the gap
     assert_eq!(
-        decide_rule(&h, 5, 5, None, 10, Owed::default(), false),
+        decide_rule(&h, 5, 5, None, 10, Owed::default(), SLOT_ONLY_REPORTED),
         None
     );
-    let up = decide_rule(&h, 4, 5, None, 10, Owed::of(Reason::Slot, 1), false).unwrap();
+    let up = decide_rule(
+        &h,
+        4,
+        5,
+        None,
+        10,
+        Owed::of(Reason::Slot, 1),
+        SLOT_ONLY_REPORTED,
+    )
+    .unwrap();
     assert_eq!((up.to, up.owed), (5, Owed::default()));
     assert!(up.why.starts_with("no other container busy for 10 min, host io full avg300 under 3% for 20 min (1.0% now), build-slot waits only reported, slot-wait-report-only on (26.0 now) and shared memory room"), "{}", up.why);
     // the own reading's give-back, the host's io between its lines so the all-calm up does not hold
@@ -116,7 +131,16 @@ fn a_slot_step_owed_is_given_back_at_once_and_the_hard_reasons_still_step_down()
         host300: Some(4.0),
         ..slow(at)
     });
-    let up = decide_rule(&between, 4, 5, None, 10, Owed::of(Reason::Slot, 1), false).unwrap();
+    let up = decide_rule(
+        &between,
+        4,
+        5,
+        None,
+        10,
+        Owed::of(Reason::Slot, 1),
+        SLOT_ONLY_REPORTED,
+    )
+    .unwrap();
     assert_eq!(up.why, "a build-slot step given back (470 T62): build-slot waits only reported, slot-wait-report-only on (26.0 now), no step-down reading held (1 owed)");
     // memory, the process slots and the host's io still step it down
     let short = hist(10_000, 30, |at| Seen {
@@ -136,7 +160,7 @@ fn a_slot_step_owed_is_given_back_at_once_and_the_hard_reasons_still_step_down()
         (pids, Reason::Pids),
         (host, Reason::Host),
     ] {
-        let down = decide_rule(&h, 5, 5, None, 10, Owed::default(), false).unwrap();
+        let down = decide_rule(&h, 5, 5, None, 10, Owed::default(), SLOT_ONLY_REPORTED).unwrap();
         assert_eq!((down.to, down.owed), (4, Owed::of(reason, 1)));
         assert!(!down.why.contains("build-slot"), "{}", down.why);
     }

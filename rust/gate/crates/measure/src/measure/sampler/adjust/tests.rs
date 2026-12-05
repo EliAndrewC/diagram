@@ -565,6 +565,7 @@ fn a_row_s_shared_cap_is_read_in_gib_and_a_step_on_it_records_its_figures() {
     assert_eq!(rec["figures"]["shared"]["used"], 10_522_669_875_u64);
 }
 
+mod host_report_only;
 mod mirror;
 mod pids;
 mod reasons;
