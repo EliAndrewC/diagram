@@ -74,3 +74,6 @@ Written 2026-12-05 (UTC), once step 12 landed and a batch through it (plan.md St
       research: rendering
 - [ ] T94 (waits: T034 lands) step 11, 463 T81's second part (its builder, 2026-12-01: 'its tick won't show it'): author's claim.rs 'is the MIRROR' refusal still names only the old layout's mirror; name the new layout's .worktrees/ trees in it too, when step 11 removes the old shape's arms
       research: rendering
+- [ ] GM review (make gm-reviewed F=463) [lands-open]
+      research: rendering
+      verify: the GM reviewed every row (make gm-review lists them)
