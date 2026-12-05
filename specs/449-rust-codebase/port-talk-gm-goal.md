@@ -1067,3 +1067,15 @@ calls of its own (builder briefs at up to 100 s, `make` runs, waits) when he wro
 properly per session and per day, which calls held the session while a message waited, and what to move off the coordinator's
 thread (into the background or to an agent) to keep his waits under 5 s.
 
+His follow-up the same evening, on that metric and on every trade-off the reviewer weighs:
+
+<!-- SOURCE: GM NOTES -->
+> Okay, yeah. And I mean, one thing you should add to the process reviewer notes is that as with all things, while I do consider this to be suboptimal, like the current state of affairs is suboptimal from a user experience perspective, if it turns out that the costs of doing things differently are significant, then everything is about trade-offs, and it might be that what we are doing now is actually the best combination for my needs. So as an example, if we made this specific problem better by massively increasing the number of sub-agents that we use, but those sub-agents consume a lot more tokens and also do a worse job because they lack the context that the main session has, then I would not want that. Now, on the other hand, if the sub-agents take longer in wall clock time and use a very small marginal increase in the number of tokens that is below the threshold of something that I would notice or care about, and in exchange for that, the main session is available to me considerably more, then that is a good trade-off, even though neither one is strictly better than the other. So, this kind of thing is inherent to everything that the process reviewer needs to care about, but I felt that I should mention these specific sensibilities here to make sure that they are part of the notes in particular.
+<!-- END SOURCE -->
+
+So the queued-wait metric is weighed, not maximized: a fix that frees the coordinator by sending its work to many more agents
+fails where those agents cost many more tokens or do worse work for lacking the coordinator's context; a fix that costs agent
+wall-clock time and a token increase below what he would notice, for a coordinator considerably more available to him, passes.
+The reviewer prices each candidate on all three - his wait, tokens, and the quality lost to missing context - and weighs them
+as he does, never one alone.
+
