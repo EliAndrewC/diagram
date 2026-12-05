@@ -10,9 +10,16 @@ helper), carried to the PRIVATE tooling-state repository by `scripts/state-sync.
 
 One JSON file per snapshot. **Never edit these; never delete one to make a trend look better.**
 
-    make perf LABEL=<NNN>-start          # record a snapshot (and <NNN>-end before shipping)
-    make perf-report                     # print the trend, latest vs the one before
-    make perf-report AGAINST=<NNN>-start # the newest snapshot against a bookend
+HISTORY: nothing writes or reads a snapshot now. The commands that did - `make perf LABEL=<NNN>-start` (and `-end` before
+shipping), `make perf-report` (the trend, newest against the one before) and `make perf-report AGAINST=<NNN>-start` - timed the
+Python engine and were deleted with it (feature 444 T39, ea5638968e; their names removed by 449 T223). The newest JSON snapshot
+kept is `20261031T173305Z-444-start-diagram-backlog.json`. What replaced them measures counted work, not time (feature 443,
+constitution VI as restated by v2.37.0):
+
+    make work-budget                    # each hamlet stage's counted operations at 10/20/40/80 households against its budget
+    make work-budget WRITE=1            # the same, replacing the standing record dev/work-budget.md (runs under dev/work-budget/)
+    make budget-sheets PHASE= COUNTS=   # a Mode A stage's counted operations against its per-sheet budget
+    make work-budget-review ROUTE=      # the push's ratchet: every accepted stage held to its accepted figure and twice its budget
 
 ## Why a directory and not one log file
 
@@ -36,19 +43,24 @@ snapshot kept was written before 463's cutover (2026-12-02), each naming the ses
 snapshot now (the Python engine's `make perf` went with it, 444 T39), so a name for a worktree in its place is unwritten
 ([`docs/worktrees.md`](../worktrees.md), "History: the session clone").
 
-## What a snapshot measures
+## What a snapshot measured
 
 The REFERENCE HAMLET - Inashiro's spec, held fixed - rolled across a fixed set of seeds, timed per
 stage. Seeds rather than maps, because one map proves nothing about performance: a seed can be
-pathologically good as easily as bad. The seed set deliberately includes the slowest seeds known
-when it was chosen, so a comfortable average cannot hide a stalled outlier.
+pathologically good as easily as bad. The seed set deliberately included the slowest seeds known
+when it was chosen, so a comfortable average could not hide a stalled outlier. The work budget keeps
+the rule: `make work-budget` counts the same reference spec over seeds 4, 25, 39 and 47 (`dev/work-budget.md`'s header).
 
-This does NOT replace `GEN_TIME_BUDGETS` in `tests/test_villages.py`. That is a per-gen CEILING that
-fires when one pool map goes pathological. This is a TREND, and it answers the other question: is
-the generator getting slower, and since when.
+It did NOT replace `GEN_TIME_BUDGETS` in `tests/test_villages.py`, the Python sweep's per-gen CEILING
+that fired when one pool map went pathological (gone with the Python engine too). A snapshot was a
+TREND, and it answered the other question: is the generator getting slower, and since when.
 
-## The bookends
+## The bookends (history)
 
-Constitution VI requires a diagram spec-kit feature to record `<NNN>-start` before it changes
-anything and `<NNN>-end` before it ships, and to diagnose any seed more than 5% slower. The 5% is
-the project's own threshold for a whole-process speedup mattering, applied in the other direction.
+Constitution VI required a diagram spec-kit feature to record `<NNN>-start` before it changed
+anything and `<NNN>-end` before it shipped, and to diagnose any seed more than 5% slower (the 5% the
+project's own threshold for a whole-process speedup mattering, applied in the other direction); 375
+amendment 5 made the comparison a flag and 427 T03 its timings information only. Since v2.37.0 (449 T228) VI's
+bookends are counted work instead - `make work-budget` (a Mode A stage: `make budget-sheets`) before
+the first edit and again before the push, the plan template's performance table - and its snapshot
+rules are kept in the constitution, labeled RETIRED, as the record of what the GM ruled and why.

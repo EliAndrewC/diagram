@@ -59,7 +59,7 @@ const SECTIONS: [(&str, &str, &str); 6] = [
     ("tests", "Tests", "The four tiers, cheapest first. Where a test LIVES decides when it runs, so these differ by scope rather than by filter."),
     ("maps", "Maps", "Generating and checking the pool. `maps` picks its own scope - each tier's reference map alone after a failure, every tier whole after a clean run."),
     ("diagnostics", "Diagnostics", "Read-only questions about a finished map or a generator's decisions. None of these decides what ships."),
-    ("performance", "Performance", "The bookends and the three bands. A run that got slower owes records before the push."),
+    ("performance", "Performance", "The work budgets: each stage's counted operations against a budget derived on paper, before and after a change; the push holds every accepted stage to its figure."),
     ("static", "Static checks", "What the gate runs before it spends anything on a map roll."),
     ("project", "Project state", "Switches, audits and the records that make the tooling's own behavior reviewable."),
 ];
