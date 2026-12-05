@@ -1,7 +1,7 @@
 ---
 kind: adopted
 title: the landing refuses an unfinished carry-over, and make carry carries a builder's commit
-for: no task is ticked and pushed without its code because a cherry-pick, merge or revert stood unfinished in the clone, and a builder worktree's commit reaches the clone by one command that resolves the two conflicts every carry-over meets and verifies its end
+for: no task is ticked and pushed without its code because a cherry-pick, merge or revert stood unfinished in the tree the landing runs in, and a builder worktree's commit reaches that tree by one command that resolves the two conflicts every carry-over meets and verifies its end
 measured: 2026-11-26
 measurement: three landings ran over an unfinished hand cherry-pick (451 T235, T262, T270; T270's pushed its tick without its code, 0526d8b7df, repaired by 83f65718d7). The check through the launcher, three runs on the builder worktree at load: 0.06 s each (three git processes); a carry with one both-sides-added tasks.md conflict on a scratch clone and worktree, 0.08 s. Red first on T270's state built by a real cherry-pick: the unfixed landing answered 0 with land-alone.sh started, the fixed one 2 with nothing run; the unfixed push met a stopped pick with a line naming no command and did not refuse a merge standing on a clean status; the unfixed land-tooling landed from HEAD over a stopped pick
 command: make rust-test CRATE=rust/gate/crates/land (land/unfinished/tests.rs, land/carry/tests.rs); bash tests/hooks/test-sync-with-main.sh (case Z3); bash tests/hooks/test-land-tooling.sh (case 8); time scripts/gates/l7r-gate.sh land --unfinished "$PWD"
@@ -16,9 +16,9 @@ covers: landing refusal land/unfinished.rs #3
 covers: landing refusal land/unfinished.rs #4
 ---
 
-451 T292. `rust/gate/crates/land/src/land/unfinished.rs` is the one copy of the check (its header holds T270's landing and why the
-refusal comes first and apart: a dirty clone is sent to land alone, which lands HEAD without the uncommitted work, and the first
-pass's own commits would conclude a stopped pick); `l7r-gate land --unfinished <tree>` asks it for `scripts/sync-with-main.sh`'s
+451 T292. `rust/gate/crates/land/src/land/unfinished.rs` is the one copy of the check (its header holds T270's landing - history: a
+dirty session clone was then sent to land alone, which landed HEAD without the uncommitted work, retired by 461 T30 - and why the
+refusal comes first and apart: the first pass's own commits would conclude a stopped pick); `l7r-gate land --unfinished <tree>` asks it for `scripts/sync-with-main.sh`'s
 push and `scripts/land-tooling.sh`. `carry.rs` is `make carry`.
 
 Chosen (this builder, 2026-11-26): no escape - each refusal prints the command that finishes the work, and nothing a landing does
