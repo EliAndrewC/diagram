@@ -1294,6 +1294,23 @@ The run's stop rule held 18 follow-ups. The GM, asked which to release: "yes ple
 
 Headless builders DO read the fixed prefix from cache: 29 builder launches over two days each read 11.7-13.0k tokens (the system prompt and tools) on their first request and wrote ~20k. In-session general-purpose subagents read a median 18.7k and wrote ~23k; defined-agent subagents (spec-fidelity, escalation-check, ...) usually read 0 and wrote 7-14k. The ~20k each launch writes is per-launch content placed before stable content: the working directory and environment, then both CLAUDE.md files, the git status and the brief. Under the prompt-cache rule above, the fix is order - the stable text ahead of the tree and git status - filed as a 470 task (the cache order).
 
+## A shakedown run before the process reviewer: 463 step 11, on the GM's go (the GM, 2026-12-05)
+
+**DECIDED** (the GM, ~20:00Z, dictated): before the process reviewer, run a set of ordinary tasks through the current system "to
+make sure that everything basically works", because past runs of a dozen tasks at once found "really ... basic issues where
+things were not able to land, or they had to be rescued and fixed by hand, or they got stuck". The set: 463 step 11 (T034 writes
+its units, about 68; R0 lands last). Its conditions, in his words: it starts only after the lint changes land (468 T212, T213's
+verdict, T214) and then "explicitly give the go-ahead rather than just having you start this on your own" - the session tells
+him when they are done and waits for his go. He may check in partway, and a run going poorly stops for a talk. His preference
+for what follows: "get the system stable first" before the process reviewer, abandoned if that proves "prohibitively and
+unexpectedly difficult" - the reviewer would help stabilize the system, but "will be much more effective if it is working on a
+system that is already reasonably stable".
+
+Measured against a recorded start time: wall time per task (hand-in to main) and tasks landed per hour; batches, fix-ups,
+ejections and repair builders; every stall and every intervention by hand, logged as it happens; tasks filed during the run by
+kind (a regression the run caused, a pre-existing defect it found, a review finding, a planned filing - step 11's own units are
+planned); and the GM's queued-message waits. The report compares these to the run's start.
+
 ## Validation skips the hook tests when no hook changed (the GM, 2026-12-05)
 
 **DECIDED** (the GM, ~18:55Z, dictated, then "So please make that change now"): "we want to run all hook tests if any hook has
