@@ -16,8 +16,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
-- [ ] T199 [bugfix] a [blocking] task's direct route carries every change on develop with it, unreviewed: on 2026-12-05 468 T198's hand-in (d681c9d5ed, blocking) landed by the direct route after check-1199 (355e4f9188 'the direct route'), and main took develop's whole tip, so 463 T194 (8f3624d40d, Rust) reached main with no validation gate and no batch review, and lane-208 (3 changes, its gate 2.2 minutes in) was ended as superseded with its review 'owed no more'; hold the direct route to the blocking change alone (the rest left for the next batch), or owe the carried changes a review batch of their own
-      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
