@@ -36,6 +36,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T216 [bugfix] a second make lane-wait of the same tree starts beside a running one: on 2026-12-05 the coordinator started one at ~17:55Z (after 468 T199's hand-in) and another at ~18:05Z (after briefing T200) while the first still waited, and the GM saw two in his task list; the pool-idle Stop guard already finds a running lane-wait of this clone - refuse a new one at PreToolUse while one runs, naming its pid and saying it already wakes the session (escape LANE_WAIT_OK), red-first on two starts
       research: rendering
+- [ ] T217 the tier review of batch lane-216: finding f264 (edge, on 38e625311c, 468 T214; carried, not fixed in place, 468 T165) - `reply_red` (rust/gate/crates/lane/src/segment.rs) treats any `reviewed` verdict other than CLEAR, and any non-empty `findings` on a `fixed` line, as owing a fix-up. The runner reads red by `tier_review::state` (rust/gate/crates/reviews/src/reviews/tier_review.rs), where a carried `edge` finding is answered by its `deferred` line and draws no fix-up. So after an edge-only FINDINGS reply (47 in findings.jsonl, among them lane-213 on 2026-12-05) with an unread green beside, the segment reads `fix-up` while the runner takes that gate and pushes. Fix: decide red by `tier_review::state` (`State::Red` with its findings on unejected changes, as `review::reply_units` does), and add a replay case of an edge-only reply that reads `pushing`.
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
