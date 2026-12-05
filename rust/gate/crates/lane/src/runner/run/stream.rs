@@ -25,6 +25,11 @@
 //! commit only once the review's reply is recorded (`review::waits`), so the next attempt reads both. Each early `fixup` line names
 //! its attempt's file, which is how its end finds it (`fixup::early_at`): the beside gate's attempt number is the next attempt's.
 //!
+//! MAIN READ BESIDE THE REVIEW (468 T166): a gate beside an owed review ([`Watch::beside`]) also reads `origin/main`, fetched, every
+//! [`MAIN_S`] seconds (the environment's [`MAIN_KNOB`] over it); once main holds every change of the set ([`overtaken`]) the gate
+//! and every process under it are stopped, and `beside_if` ends the batch as superseded (`fixup/stuck.rs`). WHY: the runner, inside
+//! the gate, read nothing of main, so four gates ran 28.6 minutes in all after the direct route had taken their batches (468 T162).
+//!
 //! THE LATER REDS OF THE SAME ATTEMPT (468 T20; lane-71's review finding f111; 461 FR-004, the GM 2026-11-28: "let's fix all the
 //! coverage issues all at once"): once the fix-up is owed the reading goes on, every [`EVERY_S`] and once more at the gate's end
 //! ([`later`]), and each red one pass fixes that its repair lacks - another crate's lint, the cover step's files, which always come
@@ -64,6 +69,11 @@ pub const WAKE_KNOB: &str = "L7R_APPEND_WAKE_S";
 /// Its default (a GUESS knob, `dev/audits/lane-append-wake.md`): lane-72's 16 appended wakes came 5 to 70 s apart (median 12 s),
 /// so 90 s held them as one; the cost is up to that long before a builder at work hears of the first red held.
 pub const WAKE_S: f64 = 90.0;
+/// The environment's knob: the seconds between two readings of `origin/main` while a gate runs beside an owed review (468 T166).
+pub const MAIN_KNOB: &str = "L7R_LANE_MAIN_S";
+/// Its default (a GUESS knob: a reading is one `git fetch` of main and one `git log` over the batch's changes, about a second; the
+/// four beside gates main overtook ran on 2.3 to 11.2 minutes past its move, 468 T162's report, so 30 s keeps nearly all of that).
+pub const MAIN_S: f64 = 30.0;
 /// A later reading's words for a red read while the gate runs.
 const RUNNING: &str = "its gate still running";
 /// Its words for a red read at the gate's end.
@@ -85,6 +95,9 @@ pub(super) struct Watch<'a> {
     pub spec: &'a str,
     pub mixed: bool,
     pub also: &'a [String],
+    /// The gate beside an owed tier review or fix-up check (`snapshot::review::beside_if`): `origin/main` read as it runs, and the
+    /// gate stopped once main holds every change of `todo` (468 T166, [`overtaken`]).
+    pub beside: bool,
 }
 
 /// The seconds the environment's `knob` reads as, else `default`: between readings ([`KNOB`], [`EVERY_S`]), or a wake held
@@ -175,6 +188,13 @@ pub(super) fn wait(l: &Lane, w: &Watch, mut child: Child) -> std::io::Result<Exi
     };
     let mut pending = Held::default();
     let mut last = Instant::now();
+    // a gate beside the review read against `origin/main` (468 T166): none other is
+    let main_every = if w.beside {
+        seconds(l, MAIN_KNOB, MAIN_S)
+    } else {
+        f64::INFINITY
+    };
+    let mut main_last = Instant::now();
     loop {
         if let Some(status) = child.try_wait()? {
             // the reds written between the last reading and the gate's end (468 T20), said with any held (468 T37)
@@ -187,6 +207,16 @@ pub(super) fn wait(l: &Lane, w: &Watch, mut child: Child) -> std::io::Result<Exi
             return Ok(status);
         }
         std::thread::sleep(TICK);
+        // main took every change while the gate beside the review ran: the gate stopped, its batch's end the caller's (468 T166)
+        if main_last.elapsed().as_secs_f64() >= main_every {
+            main_last = Instant::now();
+            if overtaken(l, w.todo, Some(w.tree)) {
+                stop(child.id());
+                let status = child.wait()?;
+                let _ = pending.say(l, w);
+                return Ok(status);
+            }
+        }
         // the held wake said once no red has joined it for `hold` seconds (468 T37)
         if pending.quiet(hold) {
             at = pending.say(l, w).map_or(Reading::Done, |()| at);
@@ -210,6 +240,33 @@ pub(super) fn wait(l: &Lane, w: &Watch, mut child: Child) -> std::io::Result<Exi
             }),
         };
     }
+}
+
+/// MAIN OVERTOOK THE GATE (468 T166; 468 T162's report: lane-72, -73, -100 and -103's gates beside their reviews ran on 2.3 to 11.2
+/// minutes, 28.6 in all, after `origin/main` took their every change by the direct route, since nothing read main while they ran):
+/// whether `origin/main` holds every change of `todo` by the lane's one rule of carried (`builder_done::held_by`, as a batch awaiting
+/// its fix-up is read superseded, `fixup/stuck.rs`) - fetched first in `fetch` where one is given, since the runner, inside the gate,
+/// fetches nothing else meanwhile. None of an empty set.
+pub(super) fn overtaken(l: &Lane, todo: &[&HandIn], fetch: Option<&Path>) -> bool {
+    if let Some(tree) = fetch {
+        let _ = super::git(tree, &["fetch", "-q", "origin", "main"]);
+    }
+    let commits: Vec<String> = todo.iter().map(|h| h.commit.clone()).collect();
+    let held = l7r_gate_task::builder_done::held_by(&l.coordinator_tree(), "origin/main", &commits);
+    !commits.is_empty() && commits.iter().all(|c| held.contains(c))
+}
+
+/// The gate `pid` stopped: it and every process under it sent TERM (`dispatch::builder::descendants`), never its process group,
+/// which is the runner's own.
+fn stop(pid: u32) {
+    let below = crate::dispatch::builder::descendants(Path::new("/proc"), pid);
+    let pids = std::iter::once(pid).chain(below).map(|p| p.to_string());
+    let args: Vec<String> = std::iter::once("-TERM".to_owned()).chain(pids).collect();
+    let _ = l7r_gate_core::spawn::output(
+        std::process::Command::new("kill")
+            .args(&args)
+            .stdin(std::process::Stdio::null()),
+    );
 }
 
 /// Whether `r` is a red the fix-up is owed for while the gate runs (the module's doc), read against `changes`.

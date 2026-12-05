@@ -73,7 +73,7 @@ pub(super) mod fixed;
 mod fold;
 pub(super) mod head;
 pub(super) mod late;
-mod stuck;
+pub(super) mod stuck;
 mod unbriefed;
 
 /// Where a batch as carried is kept, its id after it (plan D22's candidate ref).

@@ -141,3 +141,54 @@ fn the_second_gate_runs_beside_the_fix_up_check_and_an_ejecting_reply_reads_it()
     assert_eq!(of(&w, "eject")[0]["change"], json!(two));
     assert_eq!(of(&w, "landed")[0]["landed"], json!([one]));
 }
+
+/// The gate's stand-in whose run main overtakes (468 T166): where the common directory names a commit in `main-takes`, it is pushed
+/// to `origin/main` (the GM's direct route mid-gate) and the gate "runs" on for up to 20 s, writing `ran-out` if nothing stops it.
+const OVERTAKEN: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/main-takes\" ]; then git push -q origin \"$$(cat \"$$c/main-takes\"):main\"; i=0; while [ $$i -lt 200 ]; do sleep 0.1; i=$$((i+1)); done; echo out > \"$$c/ran-out\"; fi\n";
+
+/// The lane's environment: origin/main read every 0.1 s while a gate runs beside the review.
+fn main_fast(key: &str) -> Option<String> {
+    (key == crate::runner::run::stream::MAIN_KNOB).then(|| "0.1".to_owned())
+}
+
+/// RED FIRST (468 T166; lane-72, -73, -100 and -103 gated 2.3 to 11.2 minutes past main's move, 468 T162's report): main takes the
+/// batch's every change while the gate beside its owed review runs - the gate is stopped and the batch ends as superseded, its
+/// `beside` line dropped, no `run` line, nothing landed by the lane.
+#[test]
+fn a_gate_beside_the_review_stops_once_main_takes_every_change_and_the_batch_ends_superseded() {
+    let w = review_world_with("lane-beside-overtaken", OVERTAKEN);
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    std::fs::write(w.common.join("main-takes"), &two).unwrap();
+    let l = Lane {
+        env: &main_fast,
+        ..lane_of(&w)
+    };
+    let began = std::time::Instant::now();
+    assert_eq!(step(&l), Ok(true));
+    assert!(
+        began.elapsed().as_secs_f64() < 15.0,
+        "{:?}",
+        began.elapsed()
+    );
+    std::thread::sleep(std::time::Duration::from_millis(300));
+    assert!(!w.common.join("ran-out").exists());
+    assert_eq!(w.events(), ["batch", "owed", "beside", "landed", "owed"]);
+    let beside = &of(&w, "beside")[0];
+    assert_eq!(beside["dropped"], true);
+    assert_eq!(beside["superseded"], true);
+    let landed = &of(&w, "landed")[0];
+    assert_eq!(landed["landed"], json!([]));
+    assert_eq!(landed["ended"]["why"], "superseded");
+    assert_eq!(landed["ended"]["on_main"], json!([one, two]));
+    let owed = w.owed();
+    let last = owed.last().unwrap();
+    assert!(
+        last.contains("ended by the lane's runner as superseded")
+            && last.contains("its tier review is owed no more")
+            && last.contains("its gate beside the review stopped"),
+        "{owed:?}"
+    );
+    assert!(of(&w, "run").is_empty() && of(&w, "push").is_empty());
+    assert!(log::batches(&w.lane()).pop().is_some_and(|b| !b.open()));
+}

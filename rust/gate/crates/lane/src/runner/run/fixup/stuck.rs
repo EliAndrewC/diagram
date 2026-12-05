@@ -75,6 +75,20 @@ fn kept(l: &Lane, brief: Option<&Value>) -> String {
 ///
 /// A line that could not be written.
 pub(super) fn superseded(l: &Lane, b: &Batch) -> Result<bool, String> {
+    superseded_after(l, b, None)
+}
+
+/// [`superseded`], where `gate` is the minutes of a gate beside the batch's owed review that main overtook (468 T166, `stream`'s
+/// `overtaken`): said on the `owed` line. A batch with no fix-up asked is owed its tier review no more.
+///
+/// # Errors
+///
+/// A line that could not be written.
+pub(in crate::runner::run) fn superseded_after(
+    l: &Lane,
+    b: &Batch,
+    gate: Option<f64>,
+) -> Result<bool, String> {
     let changes = crate::runner::remaining(b, &std::collections::BTreeSet::new());
     if changes.is_empty() {
         return Ok(false);
@@ -88,18 +102,28 @@ pub(super) fn superseded(l: &Lane, b: &Batch) -> Result<bool, String> {
     line["ended"] = json!({"by": "the lane's runner", "why": SUPERSEDED, "on_main": changes});
     l.append("landed", &line)?;
     super::ended(l, &b.id);
-    let repair = asked(&b.lines, &b.id)
-        .and_then(|x| x["repair"].as_str())
-        .unwrap_or("its repair")
-        .to_owned();
-    let freed = kept(l, brief_of(l.common, &repair).as_ref());
+    let repair = asked(&b.lines, &b.id).and_then(|x| x["repair"].as_str());
+    // a batch whose fix-up was asked names it and its tree; one stopped beside its owed review, the review (468 T166)
+    let owed = repair.map_or_else(
+        || "its tier review is owed no more".to_owned(),
+        |r| format!("its fix-up {r} is owed no more"),
+    );
+    let tree = repair.map_or_else(String::new, |r| {
+        format!(
+            "; its fix-up's tree: {}",
+            kept(l, brief_of(l.common, r).as_ref())
+        )
+    });
     let out = if ejected == 0 {
         String::new()
     } else {
         format!(", its {ejected} earlier ejection(s) standing")
     };
+    let stopped = gate.map_or_else(String::new, |m| {
+        format!(", its gate beside the review stopped at {m} minutes")
+    });
     let words = format!(
-        "lane: batch {} ended by the lane's runner as superseded - its {} change(s) are all on origin/main (landed by another route), so its fix-up {repair} is owed no more: nothing landed by the lane{out} ({runs} run(s), {minutes} minutes); its fix-up's tree: {freed}; the next step ticks any task they leave open",
+        "lane: batch {} ended by the lane's runner as superseded - its {} change(s) are all on origin/main (landed by another route), so {owed}: nothing landed by the lane{out} ({runs} run(s), {minutes} minutes){stopped}{tree}; the next step ticks any task they leave open",
         b.id,
         changes.len()
     );

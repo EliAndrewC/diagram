@@ -179,6 +179,7 @@ pub(in crate::runner::run) fn beside_if(
         spec,
         mixed: args.mixed,
         also: &[],
+        beside: true,
     };
     let done = in_tree(s.tree, &["--no-print-directory", "done"], &env)
         .stdout(file)
@@ -192,12 +193,29 @@ pub(in crate::runner::run) fn beside_if(
     let refused = done != 0
         && super::super::gate_lock::refusal(&std::fs::read_to_string(&attempt).unwrap_or_default())
             .is_some();
+    // MAIN TOOK EVERY CHANGE while it ran (468 T166, `stream::overtaken`, which stopped it): read neither green nor red, and the
+    // batch ended as superseded at once, as a batch awaiting its fix-up is (`fixup/stuck.rs`) - its review owed no more
+    let over = stream::overtaken(l, todo, None);
     let mut line = json!({"batch": s.id, "n": n, "head": head(s.tree), "done": done, "t0": t0, "t1": t1, "minutes": minutes,
                 "attempt": attempt.to_string_lossy()});
-    if refused {
+    if refused || over {
         line["dropped"] = json!(true);
     }
-    l.append(BESIDE, &line)
+    if over {
+        line["superseded"] = json!(true);
+    }
+    l.append(BESIDE, &line)?;
+    let batch = over
+        .then(|| {
+            log::batches(&log::read(l.common))
+                .into_iter()
+                .rev()
+                .find(|x| x.id == s.id)
+        })
+        .flatten();
+    batch.map_or(Ok(()), |b| {
+        fixup::stuck::superseded_after(l, &b, Some(minutes)).map(|_| ())
+    })
 }
 
 /// The candidate's commit in `tree`.
@@ -541,6 +559,7 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
         spec,
         mixed,
         also: &also,
+        beside: false,
     };
     let done = gate_done(beside.as_ref(), (l, &watch), &env, file2, err2);
     let t1 = now_stamp(SystemTime::now());
