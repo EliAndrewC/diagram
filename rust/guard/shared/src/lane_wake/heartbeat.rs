@@ -223,8 +223,8 @@ impl Stall {
             clippy::cast_sign_loss,
             reason = "the clock's seconds past the epoch, positive and far inside u64"
         )]
-        let (y, mo, d, h, mi, s) = crate::log::civil(now.max(0.0) as u64);
-        let utc = format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z");
+        let (year, month, day, hour, minute, second) = crate::log::civil(now.max(0.0) as u64);
+        let utc = format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}Z");
         crate::lane_log::write::append(common, &utc, "owed", &fields)
     }
 }

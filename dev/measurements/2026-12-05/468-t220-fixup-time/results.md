@@ -39,8 +39,15 @@ Next come the model's own time (68.9 min, 20%) and the wait before the builder s
   - `model`: the rest of the span, where no tool was open. This is the model's thinking and writing between calls.
   - Overlapping calls give each moment to the highest-priority class open.
 - **Inside each `make`:** the Phase events (`make`/`step`, t0 to t1) of the same sessions.
-- **Commands:** `python3 -I dev/measurements/2026-12-05/468-t220-fixup-time/split.py 2026-12-05 <rows.json>`. Its output is
-  `split.txt`, beside this file.
+- **Compiles:** the union of the builder's own Phase spans `build`, `cover-build` and `tool-build`, overlaps counted once. A
+  compile runs inside a check or a test run, so it is a share of the span, not a column beside `checks`.
+- **Warm or cold tree:** read at the brief from the pool log (`/diagram/.git/builder-pool.log`). The `brief` line's `reuse` is
+  `fresh` for all 27, so no fix-up reused a builder. Every take wrote a `prewarm` line. Its builds are the `prewarm` Phase lines
+  of that tree from the take on. WARM: all of them ended before the builder's first compile. WARMING: one was still running
+  then. NONE: the pre-warm wrote no Phase line.
+- **Commands:** `python3 -I dev/measurements/2026-12-05/468-t220-fixup-time/split.py 2026-12-05 - 2026-12-05T22:03:10Z`. The
+  third argument keeps the fix-ups before this record's commit, as later ones are in the log now. `-` writes no rows file.
+  Its output is `split.txt`, beside this file.
 
 ## Figures (minutes, 2026-12-05, 27 runner fix-ups)
 
@@ -70,6 +77,29 @@ Inside the checks, by Phase (all classes):
 | crate-checks test | 23.8 |
 
 Coverage's build and run alone are 90.3 min, 26% of every builder minute.
+
+### Compiles, by class and by the tree's pre-warm state (review f277)
+
+| class | n | span | compile | share | warm: n, compile, span | warming: n, compile, span | none: n, compile, span |
+|---|---|---|---|---|---|---|---|
+| lint | 7 | 49.7 | 18.3 | 37% | 5, 12.4, 38.3 | 2, 5.9, 11.4 | - |
+| lint+coverage | 11 | 208.1 | 72.0 | 35% | 6, 37.3, 129.3 | 4, 30.5, 67.5 | 1, 4.2, 11.2 |
+| coverage | 4 | 42.5 | 17.4 | 41% | 1, 2.9, 10.9 | 3, 14.5, 31.6 | - |
+| review | 5 | 49.3 | 27.8 | 56% | 2, 1.9, 6.3 | 3, 25.9, 43.0 | - |
+| **all** | 27 | 349.6 | 135.6 | 39% | 14, 54.6, 184.8 | 12, 76.8, 153.6 | 1, 4.2, 11.2 |
+
+- **Compiling is 39% of the builders' time** (135.6 of 349.6 min). It is the largest part of `checks`, `lint-run` and
+  `test-run` above, and most of it is `cover-build` (61.1 min).
+- **A tree still pre-warming costs more.** A fix-up whose tree was still pre-warming at its first compile spent 6.4 min
+  compiling (76.8 / 12) against 3.9 min (54.6 / 14) on a warm tree: 50% of its span against 30%. 12 of the 27 started
+  compiling while the pre-warm still ran.
+- **What no pre-warm covers:** the pre-warm builds the test builds and the lint passes, never the coverage build (`rustc/prewarm.rs`),
+  and `cover-build` is the largest compile share. Trees b3, b4 and b5 also kept the same pre-warm base, `454d97c622`, all day
+  (8 of the 27 fix-ups), so each of their pre-warms built from that commit again.
+- **The lever, not filed here:** warm a fix-up's tree for its coverage build too, since coverage is its job, and start its
+  pre-warm early enough to end before the builder's first compile (a pre-warm ends at a real run, after the crate in flight,
+  so a WARMING tree leaves the rest to the builder's build). A fix-up's tree cannot file a task (`make task-add` refuses a
+  fix-up's held tree, `task_add/held.rs`), so the fix-up's `Decisions:` list names it for the fix-up check to file.
 
 ## The three largest shares, and their levers
 

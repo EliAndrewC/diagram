@@ -12,11 +12,14 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
+/// A reading kept: what it is and where it was read, to the reading.
+type Kept = HashMap<(&'static str, PathBuf), Box<dyn Any>>;
+
 thread_local! {
     /// How many scopes stand on this thread: a ranking inside a ranking keeps the outer one's memo.
     static DEPTH: Cell<usize> = const { Cell::new(0) };
     /// Each reading kept, by what it is and where it was read.
-    static KEPT: RefCell<HashMap<(&'static str, PathBuf), Box<dyn Any>>> = RefCell::new(HashMap::new());
+    static KEPT: RefCell<Kept> = RefCell::new(HashMap::new());
 }
 
 /// A ranking's length: readings are kept while it stands, and dropped with the outermost.

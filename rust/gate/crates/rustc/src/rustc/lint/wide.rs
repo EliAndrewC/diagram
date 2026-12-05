@@ -68,7 +68,7 @@ type Crate = (
 );
 
 /// A crate's answer from its passes' outcomes, in order: the first red, else the last; the count summed, none where one gave none.
-fn joined(mut done: Vec<(Ran, Option<usize>)>) -> (Ran, Option<usize>) {
+pub(in crate::rustc) fn joined(mut done: Vec<(Ran, Option<usize>)>) -> (Ran, Option<usize>) {
     let first = done.remove(0);
     done.into_iter().fold(first, |(ran, count), (next, more)| {
         if ran.code == 0 {

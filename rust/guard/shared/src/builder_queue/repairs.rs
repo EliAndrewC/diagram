@@ -629,8 +629,8 @@ fn open_in(
     let mut asks = Vec::new();
     for e in &entries {
         staged::asks(e, lane, &|id| answers_of.contains_key(id), &mut asks);
-        if alone::is(e, &lane) && !dones.iter().any(|d| d["repair_of"] == e["repair"]) {
-            asks.extend(alone::ask(e, &lane));
+        if alone::is(e, lane) && !dones.iter().any(|d| d["repair_of"] == e["repair"]) {
+            asks.extend(alone::ask(e, lane));
         }
     }
     let known = staged::Ancestry::of(common, &asks);
@@ -644,12 +644,12 @@ fn open_in(
         }
         // a `why` `main` entry is filed with no eject line and no task (464 T03, `staged.rs`)
         if staged::is_main(&e) {
-            out.extend(staged::main_open(&known, &e, &lane, &dones));
+            out.extend(staged::main_open(&known, &e, lane, &dones));
             continue;
         }
         // a red alone batch's entry is filed with no eject line: nothing is ejected (465 T03, `alone.rs`)
-        if alone::is(&e, &lane) {
-            out.extend(alone::open(&known, &e, &lane, &dones));
+        if alone::is(&e, lane) {
+            out.extend(alone::open(&known, &e, lane, &dones));
             continue;
         }
         // a `why` `hold` entry is filed with no eject line by design (464 T07, `staged.rs`)
@@ -719,9 +719,9 @@ fn open_in(
             ..Repair::default()
         };
         if r.why == "arbiter" {
-            ruled(&mut r, common, &lane, feature);
+            ruled(&mut r, common, lane, feature);
         }
-        r.revert = staged::revert_of(&r, &lane);
+        r.revert = staged::revert_of(&r, lane);
         out.push(r);
     }
     out

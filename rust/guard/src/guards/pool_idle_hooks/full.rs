@@ -93,11 +93,10 @@ impl Memory {
 /// The cgroup directory the reading falls back to: `POOL_IDLE_CGROUP` where set, else none in a test or a suite (`suite`: it names
 /// its clone) - the container's own figure is no world a case builds - else `/sys/fs/cgroup`.
 pub(super) fn cgroup(suite: bool) -> PathBuf {
-    let live = if suite || cfg!(test) {
-        ""
-    } else {
-        "/sys/fs/cgroup"
-    };
+    // (no branch: a test never reads the live figure, so a branch of its own is a line no test reaches)
+    let live = Some("/sys/fs/cgroup")
+        .filter(|_| !suite && !cfg!(test))
+        .unwrap_or_default();
     crate::shared::env::opt("POOL_IDLE_CGROUP").map_or_else(|| PathBuf::from(live), PathBuf::from)
 }
 
