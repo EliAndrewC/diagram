@@ -22,6 +22,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T186 [bugfix] builder-next offers a task whose line is not yet on develop, and builder-brief starts its tree at develop without it (start-base develop): 2026-12-05 12:40Z 468 T184 and 463 T163 (filed by make file-staged, on staging not develop) were offered and briefed into b1/b2 at develop 830279cbed lacking their lines, released and re-briefed by hand at 12:37Z; again 13:2xZ 463 T164 (written by T033's hand-in 0adcdaa3ff, not yet on develop) offered. builder-next reads the coordinator clone's tasks.md, the tree starts at develop. Fix: builder-next offers (and builder-brief briefs) a task only when the start-base holds its line, naming the wait (on staging / on a hand-in) otherwise; the part of 468 T184's line its build did not take
       research: rendering
+- [ ] T187 the tier review of batch lane-193: finding f249 (edge, on b633f57de9, 468 T185; carried, not fixed in place, 468 T165) - `named` takes a repair pick's decorated `Idle::tasks` ("<name> (repair <id>), a FRESH builder") while `Idle::next` carries `w.work.name()`, so a repair offered at the wait's start that moves between pick and next reads as a new name and wakes the wait, against the task line's "not there at the start" and the commit's own claim that a reorder wakes nothing. Fix: compare one name form (take the pick's `work.name()` for a repair, or strip the decoration in `named`) and add a test with a repair moving from next to pick.
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
