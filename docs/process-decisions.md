@@ -1,9 +1,15 @@
 # How we work, and why: the process decisions with their reasoning and numbers
 
 **Load this file when:** you are about to change how work is organized - running builders, landings, claims rounds or page
-sessions in parallel; clones against worktrees; starting work before a plan review is final; the tooling's run time;
-long-running against small features; what must be a spec-kit feature - or the GM asks why we work the way we do, or
-reopens one of these questions.
+sessions in parallel; clones against worktrees (decided 2026-11-26, superseded by 463's layout); starting work before a plan
+review is final; the tooling's run time; long-running against small features; what must be a spec-kit feature - or the GM
+asks why we work the way we do, or reopens one of these questions.
+
+*Reading the dated records (463 T165):* each entry keeps the words of its day. Where one written before 2026-12-02 names the
+session clone as the place work is carried into and landed from - its builders' trees, `make carry` into it, its backup
+branch, a gate repaired in it - that is history: since 463's cutover (2026-12-02, T140) every tree is a worktree of the
+checkout `/diagram` at `/diagram/.worktrees/<role>`, and work reaches main through `staging`, `develop` and `main` by name
+([`worktrees.md`](worktrees.md), "The layout" and "The three branches and the switch").
 
 The GM, 2026-11-25: *"we also want to make sure that these decisions are stored somewhere that the next time we talk about
 them, then it will be obvious to that new other session where it is that they can go in order to [look] up this reasoning
@@ -113,7 +119,9 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
   one writer a tree, not everything in a worktree - the clone is the session's tree and must exist as the place work is carried
   into and landed from; a tree for a one-line edit would add a handout, a carry and a release to the cheapest changes; the
   danger was two writers in one tree, which one writer a tree removes (451 T302). Reopens if the session's own edits come to
-  collide with carries or gates in the clone.
+  collide with carries or gates in the clone. *(History: since 463's cutover, 2026-12-02, the session's own tree is itself a
+  worktree, `/diagram/.worktrees/coordinator`, the pool's reserved `coordinator` entry; the session still edits there, never in a
+  pool tree, so one writer a tree stands.)*
 - **Keeping a builder alive for follow-up** (declined 2026-11-26 by the GM: *"being able to close out builders as they
   complete has some advantages from a simplicity and design perspective. So I want to be wary of needing to keep them around for
   any reason"*): a later fix, a gate failure or even a design that proved wrong, goes to a fresh agent briefed from the plan
@@ -173,12 +181,15 @@ at 3 builders with a batch of 4 if the first goes well."*
 **The arrangement.** FIRST TIER, in a builder's pool tree: `make builder-checks CRATE="..."` - the changed crates' tests, lint
 and format; a changed guard's own hook suite; no coverage build, no hook-suite fan-out. The builder ENDS at its report and is
 not kept (*"being able to close out builders as they complete has some advantages from a simplicity and design perspective. So
-I want to be wary of needing to keep them around for any reason"*). STAGING: `make carry` brings each finished commit into the
-session clone, and `scripts/sync-with-main.sh backup` pushes the clone's head to `backup/<session>` after every carry, deleted
-when its work lands on main (*"pushing to a `diagram-backlog` branch to ensure work is not lost"*). SECOND TIER: `make land`
-over the batch - one full gate, one push. A gate failure is repaired in the clone by whoever is cheapest (the tooling for
-format, the session or a small fresh agent for a lint finding or an uncovered line, a fresh builder briefed from the plan
-section, the commit and the failure for anything larger). The plan review stays where it is.
+I want to be wary of needing to keep them around for any reason"*). STAGING *(history, the session clone's)*: `make carry`
+brought each finished commit into the session clone, and `scripts/sync-with-main.sh backup` pushed the clone's head to
+`backup/<session>` after every carry, deleted when its work landed on main, the GM's words of that day:
+*(history)* (*"pushing to a `diagram-backlog` branch to ensure work is not lost"*). SECOND TIER: `make land` over the batch - one full gate, one push. A
+gate failure is repaired by whoever is cheapest (the tooling for format, the session or a small fresh agent for a lint finding
+or an uncovered line, a fresh builder briefed from the plan section, the commit and the failure for anything larger). The plan
+review stays where it is. *Since 463's cutover (2026-12-02) the staging is the branch `staging`: a hand-in goes onto it, the
+correctness tier promotes it to `develop` and the lane lands `develop` on `main` ([`worktrees.md`](worktrees.md), "The three
+branches and the switch").*
 
 **The second tier's threshold** (the GM: *"your suggestion for the threshold seems sensible for now"*): the gate runs when the
 pipeline DRAINS - a batch of builders has reported and been carried in - with the next batch started beside it; always before
@@ -229,7 +240,12 @@ minutes a task and tasks landed a wall hour no better, or gate failures a batch 
 they replaced, or a defect reaching main that a builder's closing checks would have caught.
 
 
-### Clones for sessions, pooled worktrees for builders (decided 2026-11-26)
+### Clones for sessions, pooled worktrees for builders (decided 2026-11-26; superseded by 463's layout, history)
+
+**Superseded.** The GM's variant (b) of 2026-11-28 (feature 463: *"we are simply just going to be working out of our main
+checkout, and ... all of the work trees are created off of that"*), cut over 2026-12-02 (463 T140): the session and its builders
+all work in worktrees of `/diagram`, at `/diagram/.worktrees/<role>` ([`worktrees.md`](worktrees.md), "The layout"); the session
+clone is parked (463 step 12). The record below is kept as it was decided, history.
 
 **Question.** Worktrees against clones as the working copies (the talk's item 8).
 
@@ -421,7 +437,7 @@ measured cheaper than the band for the same remaining steps; either is `dev/audi
 items 1-5 and 7)?
 
 **Decided, and to be re-measured** - two code builders at once is what was measured to shorten total time, in worktrees
-that are REUSED so their build caches are warm. The reuse is now the tooling's (451 T285): `make builder-tree` hands a builder a tree of the clone's standing pool, `make land` frees it with its cache in place, and a guard refuses a hand-made worktree and the removal of a pool tree or its cache. Two is NOT a memory cap (three fit; below) and not the conclusion: the GM,
+that are REUSED so their build caches are warm. The reuse is now the tooling's (451 T285): `make builder-tree` hands a builder a tree of the standing pool (`/diagram/.worktrees/b<N>` since 463's cutover; the session clone's, history), `make land` frees it with its cache in place, and a guard refuses a hand-made worktree and the removal of a pool tree or its cache. Two is NOT a memory cap (three fit; below) and not the conclusion: the GM,
 2026-11-26, *"wouldn't it be better to address that with some synchronization rather than pre-emptively limiting builders just
 in case?"* - so the count is re-measured at three and four once the warm pool (451 T285) and the build slot (451 T284) are in,
 and the number recorded then is the largest that still shortens total time. Both halves of the
@@ -503,7 +519,7 @@ build slot` minutes with the lane live are not yet read.
 
 **What followed.** `scripts/container/builder-brief.md`'s SIZING paragraph names the count; the frictions of running several
 were fixed by 451 T245-T247 and T252-T257, with T271 (shared scratch and plan-review bundle directory) open. 451 T274 keeps the sampler as
-tooling (the first run was a hand-started loop): every `make builder-tree` starts the clone's sampler where none runs, and
+tooling (the first run was a hand-started loop): every `make builder-tree` starts the repository's one sampler (its pid file in the git common directory) where none runs, and
 `make sampler-report` gives a window's figures by the count of pool trees held (`dev/audits/memory-sampler.md`). The audit entry is
 `dev/audits/parallel-builder-count.md`. **Falsifiers:** down to one - over the next 20 code tasks at two in warm trees, tasks
 landed per wall hour at or under 1.71, or a later closing-checks run over 1.5x its one-builder median; up to three - a planned

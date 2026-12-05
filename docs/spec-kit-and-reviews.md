@@ -16,7 +16,7 @@
 
 **Gotcha (harness behavior)**: agent definitions are snapshotted when the session registers them - mid-session edits to `.claude/agents/*.md` do NOT reach agents launched by type, which silently invalidates the TDD run. When iterating on an agent definition, launch a `general-purpose` agent instructed to Read the definition file and adopt it; the registered type picks up the changes next session.
 
-**Spec-kit hooks**: `.specify/extensions.yml` defines auto-commit hooks before each spec-kit step. Under the session-clone workflow (below), spec-kit work happens inside the session's clone, where committing is the session's job - the auto-commit hooks may run there. Never run them against main `/diagram` or `/host-l7r-repo`.
+**Spec-kit hooks**: `.specify/extensions.yml` defines auto-commit hooks before each spec-kit step. Spec-kit work happens inside the session's own worktree (`/diagram/.worktrees/coordinator`; [`worktrees.md`](worktrees.md), "The layout"), where committing is the session's job - the auto-commit hooks may run there. Never run them against the checkout `/diagram` or `/host-l7r-repo`.
 
 ---
 
@@ -73,11 +73,11 @@ before a performance trial, `make work-budget` reads each stage's counted operat
 
 **NO KNOWN REGRESSIONS - and nothing merges to main carrying one** (constitution Principle XIII, NON-NEGOTIABLE, GM 2026-08-17: *"never count our work as being done when there are known regressions. Nothing should EVER be merged back into main if even one single new regression was added."*). Two separate bars, and work routinely clears the first and fails the second:
 
-- **A regression is measured, not remembered.** It is anything that passed before your change and fails after it - a test, a pool artifact, a cohort seed, a rate. Take the baseline on unmodified code in a **detached worktree** (`git worktree add --detach /tmp/base HEAD`), never by stashing - a stash mutates the tree under any review agent currently reading it. **And check each failure the worktree reports against your clone before calling it pre-existing**: a fresh worktree carries no GITIGNORED artifacts, so tests that read them fail there for reasons that have nothing to do with the code. The reverse is the dangerous half - the same gap can make a test pass ONLY in the worktree, hiding a real regression from the moment the baseline is taken.
+- **A regression is measured, not remembered.** It is anything that passed before your change and fails after it - a test, a pool artifact, a cohort seed, a rate. Take the baseline on unmodified code in a **detached worktree** (`git worktree add --detach /tmp/base HEAD`), never by stashing - a stash mutates the tree under any review agent currently reading it. **And check each failure the baseline worktree reports against your own tree before calling it pre-existing**: a fresh worktree carries no GITIGNORED artifacts, so tests that read them fail there for reasons that have nothing to do with the code. The reverse is the dangerous half - the same gap can make a test pass ONLY in the worktree, hiding a real regression from the moment the baseline is taken.
 - **Pre-existing failures are NOT regressions** - they do not block your push, and that distinction is exactly why the baseline is mandatory. They are NOT left alone either: one you find is fixed in the work at hand (Principle XIV). The old wording here - "they stay ledgered and are not fixed under someone else's feature" - was struck by the GM on 2026-10-01 (*"I didn't think that we had a rule about not fixing someone else's pre-existing failure under your feature ... We should strike that as a rule ... We should definitely fix the pre-existing failure"*), after it led a session to escalate a bug it had already traced instead of fixing it.
 - **A differing output is not a regression** (constitution XIII, the GM 2026-11-18: *"remove any references to things needing to be bitwise identical or anything like that as an exactness standard"*). A port or change whose bytes, pixels, wording or order differ from what it replaces regresses nothing while everything works - its tests pass, it does its job for its callers, its research claims hold, a drawn output passes its checks, and a ported check still does its job (its red fixtures still fail, the sheets it passed still pass; one fixed on purpose changes as fixed). A review, a check or the round arbiter that holds work to byte-for-byte agreement is applying a standard the project does not have; a differential's difference is a signal to read, not a refusal. Reproducibility (the same code and seed, the same output) and integrity hashes are not this standard and stay.
 - **None of these excuses one**: it is small; it is "only" a cohort seed or a fixture; you documented it (a ledger entry tracks a regression, it does not permit one); the change fixes more than it breaks; or the residue "ROTATED" because a re-roll moved which seeds fail. On rotation specifically - where per-seed comparison survives, a check that passed on a seed and now fails is a regression; where the re-roll makes per-seed comparison meaningless, the pass RATE must not drop **and** every newly-failing check must be individually diagnosed.
-- **Three exits only: fix it, revert it, or get the round arbiter's waiver** (`make arbiter-ask` - feature 379) for that specific regression. If you cannot fix it, STOP and say so - the work stays in the clone, **unpushed**. `sync-with-main.sh done` is not run on a regressed state; committing inside your own clone is still fine and correct (mid-task work is sacred).
+- **Three exits only: fix it, revert it, or get the round arbiter's waiver** (`make arbiter-ask` - feature 379) for that specific regression. If you cannot fix it, STOP and say so - the work stays in your tree, **unfiled and unpushed**. Neither `make file-staged` nor `sync-with-main.sh done` is run on a regressed state; committing inside your own tree is still fine and correct (mid-task work is sacred).
 
 **FIX DEFECTS WHERE YOU FIND THEM - bugs before new code** (constitution Principle XIV, NON-NEGOTIABLE, GM 2026-08-17: *"anytime we are working on the diagram skill and you in the course of implementing a feature come across some new defect - even if it is a defect that did not have anything to do with what you were working on - I would like you to fix it as part of that work ... in general, we should fix bugs before writing new code."*). A defect you find while doing something else is fixed IN that work, with the same verification anything else gets - not filed, not deferred to "its own pass". The **only** exception is a fix that would be a complete overhaul or a giant architectural change (a stage reordering, a new subsystem, a placement engine rewritten), and deferring one is a deliverable rather than a shrug: it carries the MEASUREMENT that establishes the defect, the mechanism, and an implementation sketch. **A defect is a wrong outcome, never a difference** (constitution XIV v2.36.0, feature 449 T196; the GM 2026-11-19: *"don't spent a lot of time 'fixing' things which are not actually wrong like things which are different than you expected but still work perfectly well and are in line with our research and produce maps which look fine"*): a map that reads wrong, a research finding contradicted, a check that passes bad work or refuses good work, a tool that crashes, hangs or answers wrongly - not a difference from what was expected, from the Python or from a convention's wording, nor a gap no reader of the map would see. A claim the code does not literally match where the behavior is fine is fixed by restating the claim.
 
@@ -102,8 +102,8 @@ A ruling's `tooling_fix` is made, not lost (feature 379, the GM 2026-10-10: *"al
 when recommended by the arbiter"*): it is an open item that holds every `make tick` and the closing check until `make
 arbiter-fix-done` (what was built, its test), which stays in the arbiter's log, or, for an overhaul of a process, `make
 arbiter-fix-declined`, a question for the GM owed escalation-check (feature 432) - never a feature filed. A fix built in `rust/`
-inside the task being landed (which `make land-tooling` refuses) takes `LANDING=<the task> FILES="<the fix's files>"`: pending in
-the clone until `make land` of that task writes its done row into its own tick commit, fix and tick in one push (451 T182).
+inside the task being landed (which `make land-tooling` refuses) takes `LANDING=<the task> FILES="<the fix's files>"`: pending on
+that task until `make land` of it writes its done row into its own tick commit, fix and tick in one push (451 T182).
 
 ## Review subagents
 
@@ -132,7 +132,7 @@ session starts: a change to one reaches a session's dispatches after it restarts
 Load this section when: someone proposes running a review check on a cheaper model, or asks whether one was tried. The GM,
 2026-10-17, on finding no record of these trials: *"I have checked and I cannot find any record of us having tried those"* - so
 every trial, either way, is a row here. The method is `scripts/gates/l7r-gate.sh measure model-trial` (a recorded Opus run with known
-findings re-run in a clone at the commit it read, three runs a leg); a check moves only when every run finds every known
+findings re-run in a scratch clone of its own at the commit it read, three runs a leg); a check moves only when every run finds every known
 finding and raises no false alarm. The tier each check runs on is `rust/gate/crates/checks/src/checks/documents/agent_models.rs`.
 
 | check | tried | when | result | record |
@@ -156,10 +156,11 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/spec-ki
 - Feature work (a new generator, tier, tool or guard) is a spec-kit feature: `/speckit-specify` ->
   plan -> tasks -> implement. A tweak (a wording fix, one bug, one regenerated map) is done directly.
   Ask before chain-firing on an ambiguous case.
-- A spec number comes from `make claim SLUG=<slug>` (one lock over every clone; `PEEK=1` looks
+- A spec number comes from `make claim SLUG=<slug>` (one lock over every tree; `PEEK=1` looks
   without claiming). It prints the `SPECIFY_FEATURE` and `SPECIFY_FEATURE_DIRECTORY` exports; export
-  BOTH. Commit and push the spec directory as soon as `spec.md` exists. No feature branches: commit on
-  `main` inside the clone.
+  BOTH. Commit the spec directory and land it (`make file-staged` under the staged tiers) as soon as
+  `spec.md` exists. No feature branches: commit in your own tree (`/diagram/.worktrees/coordinator`);
+  `staging`, `develop` and the task branches are the tools' (`docs/worktrees.md`).
 - Open work lives in `specs/` only (feature 330: the old backlog directory became features). **A feature is filed only
   with the GM's approval** (feature 377, GM 2026-10-10: *"spec kit features should not be filed without my explicit
   approval"*): propose it in the turn's FINAL message, never only mid-stream, and prefer extending and reopening the
@@ -256,11 +257,11 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/spec-ki
   round is handed the previous verdict and the diff by `rust/guard/src/guards/review_round_hooks.rs`.
 - No known regressions (constitution XIII). A regression is measured, never remembered: the baseline
   is taken in a detached worktree (`git worktree add --detach /tmp/base HEAD`, never a stash) and
-  each failure is checked against the clone, because a worktree carries no gitignored artifacts.
+  each failure is checked against your own tree, because a fresh worktree carries no gitignored artifacts.
   A pre-existing failure does not block a push, but one you find is fixed in the work at hand
   (XIV; GM 2026-10-01: "We should definitely fix the pre-existing failure"). Three exits: fix it,
   revert it with a written impossibility investigation, or the round arbiter's waiver (`make arbiter-ask`; the GM
-  reviews it after landing); fixing is the expected one. A regressed state stays in the clone, unpushed.
+  reviews it after landing); fixing is the expected one. A regressed state stays in your tree, unfiled and unpushed.
 - Fix defects where you find them (constitution XIV; a defect is a wrong outcome, never a difference), in the same work with the same verification.
   The only deferrable fix is a complete overhaul, and deferring one delivers the measurement, the
   mechanism and a sketch. Record a fix that FAILED at the point of change.
