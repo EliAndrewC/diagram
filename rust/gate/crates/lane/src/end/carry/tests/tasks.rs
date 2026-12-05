@@ -141,3 +141,29 @@ fn with_hunks_a_tasks_md_the_union_cannot_settle_is_taken_hunk_by_hunk() {
     assert!(!names.lines().any(|l| l == TASKS), "{names}");
     assert_eq!(git(p, &["show", &format!("{to}:rust/b.rs")]), "b mended");
 }
+
+/// Git's own failure is no conflict: a fix-up with no parent (its merge base `<commit>^` unread) is said as merge-tree's failure; a
+/// tree the scratch index cannot read leaves every conflicted path to a hand.
+#[test]
+fn a_merge_tree_or_index_git_refuses_is_said() {
+    let ours = three() + "- [ ] T4 filed on staging\n";
+    let theirs = three() + "- [ ] T5 filed by the fix-up\n";
+    let (dir, mut fix) = world("lane-end-carry-git-fails", &ours, &theirs, false);
+    let p: &Path = dir.path();
+    let tree = git(p, &["rev-parse", "HEAD^{tree}"]);
+    fix.commit = git(p, &["commit-tree", &tree, "-m", "root"]);
+    let quiet = || ();
+    let why = super::super::put(p, &fix, &fix.commit, false, "lane-177", "t", &quiet).unwrap_err();
+    assert!(why.starts_with("git merge-tree failed ("), "{why}");
+    let stop = |path: &str| {
+        (
+            "100644".to_owned(),
+            "0".repeat(40),
+            "2".to_owned(),
+            path.to_owned(),
+        )
+    };
+    let stops = [stop(TASKS), stop(TASKS), stop("rust/b.rs")];
+    let left = super::super::resolve(p, &"f".repeat(40), &stops, false).unwrap_err();
+    assert_eq!(left, format!("{TASKS}, rust/b.rs"));
+}

@@ -307,14 +307,10 @@ fn put(
         if rc != Some(0) {
             // a conflict (code 1) resolved where its rules reach (468 T174: a tasks.md always, the rest with `hunks`); git's own
             // failure, or what they leave, stops
-            let resolved = if rc == Some(1) {
-                resolve(clone, &tree, &stops, hunks)
-            } else {
-                let mut paths: Vec<&str> = stops.iter().map(|s| s.3.as_str()).collect();
-                paths.dedup();
-                Err(paths.join(", "))
-            };
-            let (resolved, took) = resolved
+            (rc == Some(1))
+                .then_some(())
+                .ok_or_else(|| format!("git merge-tree failed ({rc:?})"))?;
+            let (resolved, took) = resolve(clone, &tree, &stops, hunks)
                 .map_err(|left| format!("its carry onto staging stops in conflict on {left}"))?;
             if took {
                 builds(clone, &resolved, delta)?;

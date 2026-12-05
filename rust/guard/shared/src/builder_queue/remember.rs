@@ -4,6 +4,7 @@
 //! names is now kept in `make pool-hold`'s record with its state, and passed over until it changes ([`remember`]).
 // GUARD_EDIT_OK: feature 468 T163 - adding an operation, the SCHED_OK remembered for each pick it names
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use super::policy;
@@ -79,8 +80,11 @@ impl<'a> HandIns<'a> {
         let mut out = command.to_owned();
         for r in refs.iter().filter(|r| r.name == name) {
             let moves = crate::lane_log::mentioned(&r.commit, log);
-            out.push_str(&format!(" hand-in {} {} {moves}", r.refname, r.commit));
+            let _ = write!(out, " hand-in {} {} {moves}", r.refname, r.commit);
         }
         out
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -169,7 +169,7 @@ pub fn tasks_union(root: &Path, base: &str, ours: &str, theirs: &str) -> Result<
     let mut files = Vec::new();
     for (name, text) in [("1", base), ("2", ours), ("3", theirs)] {
         let file = dir.path().join(name);
-        std::fs::write(&file, text).map_err(|e| e.to_string())?;
+        std::fs::write(&file, text).map_err(super::io)?;
         files.push(file.to_string_lossy().into_owned());
     }
     let kept = keep_both(&merge_file(root, &files)?, Kind::Tasks)?;
