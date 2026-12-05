@@ -16,7 +16,6 @@ use std::process::Command;
 use l7r_gate_core::Reply;
 use l7r_gate_task::builder_done::REFS;
 use l7r_shared::builder_queue::repairs::{Repair, FIXUP};
-use l7r_shared::builder_queue::task_refs::{self, TASK_BRANCHES};
 
 use crate::hold;
 use crate::log::{self, HandInState, World};
@@ -260,8 +259,7 @@ fn status(cwd: &Path) -> Reply {
     };
     let pool = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
     let lane = log::read(&common);
-    // 470 T97: every ref `make lane` reads in ONE `for-each-ref` - the hand-in refs (the done refs and the task branches, 463 T156),
-    // the tools' branch and the correctness tier's two
+    // 470 T97: every ref `make lane` reads in ONE `for-each-ref` - the done refs, the tools' branch and the correctness tier's two
     let (name, rev) = runner::tools_ref(&common);
     let tools = if rev.starts_with("refs/") {
         rev.to_owned()
@@ -270,15 +268,9 @@ fn status(cwd: &Path) -> Reply {
     };
     let tips = Tips::read(
         cwd,
-        &[
-            REFS,
-            TASK_BRANCHES,
-            &tools,
-            "refs/heads/develop",
-            "refs/heads/staging",
-        ],
+        &[REFS, &tools, "refs/heads/develop", "refs/heads/staging"],
     );
-    let refs: BTreeSet<String> = tips.hand_ins();
+    let refs: BTreeSet<String> = tips.under(REFS);
     let all = log::hand_ins(&pool);
     let hand_ins = log::on_lane(all.clone(), &refs, &lane);
     // 470 T97: what origin/main holds, of the hand-ins and of the repairs answering the ejected among them, and every hand-in's
@@ -343,11 +335,11 @@ impl Tips {
         )
     }
 
-    /// The commits the hand-in refs keep - a done ref or a task branch, read by `task_refs::names` as its reader does (463 T156).
-    fn hand_ins(&self) -> BTreeSet<String> {
+    /// The objects of every ref under the prefix `prefix`.
+    fn under(&self, prefix: &str) -> BTreeSet<String> {
         self.0
             .iter()
-            .filter(|(r, _)| !task_refs::names(r).is_empty())
+            .filter(|(r, _)| r.starts_with(prefix))
             .map(|(_, o)| o.clone())
             .collect()
     }

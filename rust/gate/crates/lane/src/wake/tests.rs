@@ -973,25 +973,3 @@ mod settle;
 mod info;
 // 470 T114: the pool idle over a handout that would now succeed, and an owed item come due
 mod pool;
-
-/// RED FIRST (463 T156, step 9's unit B2i): a hand-in kept on its handout's task branch (D5), no done ref beside it, waits as one
-/// under a done ref does, and waits no more once its branch is deleted.
-#[test]
-fn a_hand_in_kept_on_a_task_branch_waits() {
-    let t = TempDir::new("lane-wake-task-branch");
-    git(t.path(), &["init", "-q"]);
-    git(
-        t.path(),
-        &["commit", "-q", "--allow-empty", "-m", "461 T12: one"],
-    );
-    let sha = git(t.path(), &["rev-parse", "HEAD"]);
-    let common = t.path().join(".git");
-    let done = json!({"event": "done", "handed_in": true, "detail": "461 T12", "commit": sha, "utc": "2026-11-28T04:00:00Z"});
-    std::fs::write(common.join("builder-pool.log"), format!("{done}\n")).unwrap();
-    assert!(waiting_on(&common).is_empty());
-    git(t.path(), &["update-ref", "refs/heads/task/461-T12", &sha]);
-    let waits: Vec<String> = waiting_on(&common).into_iter().map(|h| h.commit).collect();
-    assert_eq!(waits, [sha]);
-    git(t.path(), &["update-ref", "-d", "refs/heads/task/461-T12"]);
-    assert!(waiting_on(&common).is_empty());
-}

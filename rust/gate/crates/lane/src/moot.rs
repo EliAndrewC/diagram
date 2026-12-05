@@ -582,11 +582,17 @@ pub struct Closed {
 /// handed-in commits (none standing: history, its carry spent them or a moot parked them), and EVERY such commit carried (a copy of
 /// its patch with its code standing on `origin/main` or `staging`, [`on_main`] - the evidence `make repair-moot` asks of any other
 /// kind). A commit no base carries may be lost work, so its entry is left to the session. One `for-each-ref` a call where no done
-/// ref or task branch stands, the case of nearly every poll.
+/// ref stands, the case of nearly every poll.
 #[must_use]
 pub fn routine(common: &Path, reason: &str, now: &str) -> Vec<Closed> {
-    // a done ref or a task branch (463 T156) keeps a commit standing; a read that failed none, as before
-    let standing = l7r_shared::builder_queue::task_refs::commits(common).unwrap_or_default();
+    let standing: BTreeSet<String> = git(
+        common,
+        &["for-each-ref", "--format=%(objectname)", "refs/l7r/done/"],
+    )
+    .unwrap_or_default()
+    .lines()
+    .map(str::to_owned)
+    .collect();
     if standing.is_empty() {
         return Vec::new();
     }
