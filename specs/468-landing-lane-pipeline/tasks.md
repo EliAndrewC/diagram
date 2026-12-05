@@ -32,6 +32,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T161 [bugfix] the pool-idle Stop offers a task already built under another task's hand-in: 470 T122 (7e34483491, handed in 2026-12-05 ~04:12Z) reopened and built 470 T115, but make builder-done accepts only the held task, so T115's box stays open until T122 lands and every Stop names T115 as the pick - a SCHED_OK each turn (hook chatter that needs no decision). Let make builder-done take ALSO=<Tnn> for a task the hand-in builds in full (recorded in its MSG and the lane's hand-in line), and make builder-next and the pool-idle guard pass over a task an unlanded hand-in names so; red-first on this sequence
       research: rendering
+- [ ] T162 [bugfix] the lane forms and gates batches whose every change is already on main by another route: over 2026-11-28 to 12-05, 27 of 146 lane batches landed nothing because their changes were superseded, 780 wall minutes of gate runs for nothing (measurement: scratchpad batches.csv, lane.jsonl; the GM's fifty-fourth message). Before forming a batch (and before each run), drop every change whose content is already on origin/main as last fetched (patch-id or tree match, as make repair-moot judges 'already on main'), record it answered, and form no batch when none remains; red-first on a batch of superseded changes
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
