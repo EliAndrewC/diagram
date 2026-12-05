@@ -24,6 +24,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T181 make builder-checks and make rust-test read rust/gate/crates/reviews 'test unchanged - its last green result stands' after an edit of src/reviews/tier_review.rs and a new src/reviews/tier_review/carrying.rs (untracked) in pool tree b1 (468 T180, 2026-12-05): the crate's key did not move, so its new test never ran until FRESH=1 (279 passed) - find why the key missed the edit
       research: rendering
+- [ ] T182 [bugfix] a tier-review record killed between writing a carried (deferred) finding and filing its task leaves the finding answered with no task - lost silently (468 T180's report, accepted in its Decisions list at 153915769b; before T180 it stayed red). In rust/gate/crates/lane's review record, make the carry recoverable: a deferred finding with no task line naming it is filed (or left red) on the next run, never counted answered; red-first by killing the record between the two writes
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
