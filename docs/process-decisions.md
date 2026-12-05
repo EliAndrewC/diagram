@@ -1294,6 +1294,22 @@ The run's stop rule held 18 follow-ups. The GM, asked which to release: "yes ple
 
 Headless builders DO read the fixed prefix from cache: 29 builder launches over two days each read 11.7-13.0k tokens (the system prompt and tools) on their first request and wrote ~20k. In-session general-purpose subagents read a median 18.7k and wrote ~23k; defined-agent subagents (spec-fidelity, escalation-check, ...) usually read 0 and wrote 7-14k. The ~20k each launch writes is per-launch content placed before stable content: the working directory and environment, then both CLAUDE.md files, the git status and the brief. Under the prompt-cache rule above, the fix is order - the stable text ahead of the tree and git status - filed as a 470 task (the cache order).
 
+## The two stages are PROMOTION and VALIDATION; "land" stays generic (the GM, 2026-12-05)
+
+**DECIDED** (the GM, 2026-12-05, dictated): "we say that things land on any branch. So something can land from a builder onto
+staging, it can land on develop from staging, and it can land on main from develop, and that's all fine. However, something is
+promoted from staging to develop, and it is validated from develop to main. I think that promotion and validation more closely
+match what we are talking about in terms of what those steps are doing, and then that allows us to use words like landing or
+land more generically."
+
+- **Promotion** (`staging` -> `develop`): what the docs called the correctness tier (the code's tier `check`, `check-tier-*`).
+- **Validation** (`develop` -> main): what the docs called the lane or the landing lane (`make lane`, `land-tier-*`, batches
+  `lane-<n>`).
+- **Land** is generic: a hand-in lands on `staging`, a promotion lands on `develop`, a validation lands on main.
+- The status segment says "promotion queue empty" for an idle promotion (the GM, the same afternoon; 470 T127).
+- Not yet changed: the docs' and the tools' existing words; command, knob and code names (`make lane`, `check-tier-*`,
+  `lane-<n>`) stay as they are until a rename is filed and reviewed for its cost. What would reopen this: the GM.
+
 ## The tooling run before the process reviewer and the Rust port, under stop rules (the GM, 2026-12-04, 470#0)
 
 **DECIDED** (the GM, 2026-12-04, ~13:10Z: "Okay, please raise the soft cap to 70% and proceed with starting the run under those rules now. You are pre-approved to permanently delete the parked old clone and trees when the time comes."). The run builds every tooling task we said we want before the process reviewer and the port resume: feature 463's chain (steps 9-13), 470's and 468's open tasks, and what they file. Engine and map work stay out. Soft cap 70% (hard stop 75%), Julie's account.
