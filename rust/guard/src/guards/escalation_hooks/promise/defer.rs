@@ -12,10 +12,11 @@
 //! boxes are the clone's own `tasks.md`, where `make task-add` files and where a `[blocking]` tag is written first.
 //!
 //! BUILT IS NOT DEFERRED (461 T241): a task whose hand-in commit (its last, the pool log's `done` line, as
-//! [`on_main`] reads it) or done ref is on origin/main or staging is built and waits only on its tick or its landing, and passes as a
+//! [`on_main`] reads it), done ref or task branch (463 T150) is on origin/main or staging is built and waits only on its tick or its landing, and passes as a
 //! briefed one does. Found 2026-11-30 ~09:20Z: after repair r70 the final message named 464 T124/T72/T78 and 461 T237/T92 as owed
 //! their ticks, and each was held as a deferred open defect. Read once a Stop, and only where a deferring line names an open task.
 // GUARD_EDIT_OK: feature 461 T229 - the deferred-defect Stop rule beside the promise rule
+// GUARD_EDIT_OK: feature 463 T150 - a task branch read where a done ref is (step 9, unit B2c)
 
 use std::cell::OnceCell;
 use std::collections::BTreeSet;
@@ -27,7 +28,7 @@ use fancy_regex::Regex;
 use super::{blank, gate, matches_any, re, short, Gate, Hit, Turn, FENCE, QUOTED};
 use crate::protocol::Event;
 use crate::shared::builder_queue::policy::{self, on_main};
-use crate::shared::builder_queue::DONE_REFS;
+use crate::shared::builder_queue::task_refs;
 use crate::shared::log;
 use crate::shared::session::Session;
 use crate::shared::state::field;
@@ -98,7 +99,8 @@ fn holds(clone: &Path, rev: &str, commit: &str) -> bool {
 }
 
 /// THE TASKS OF [`FEATURES`] ALREADY BUILT (461 T241), as `<feature> T<n>`: each whose last hand-in [`on_main::read`] places on
-/// origin/main, staging or develop, and each whose done ref (`refs/l7r/done/<feature>-T<n>`) origin/main or staging holds.
+/// origin/main, staging or develop, and each whose done ref (`refs/l7r/done/<feature>-T<n>`) or task branch
+/// (`refs/heads/task/<feature>-T<n>[+...]`, 463 T150) origin/main or staging holds.
 fn built(clone: &Path) -> BTreeSet<String> {
     // the pool's log in the git common directory the resolver reads, in either layout (463 T017); none outside a repository
     let common = crate::shared::layout::common_dir(clone);
@@ -113,22 +115,12 @@ fn built(clone: &Path) -> BTreeSet<String> {
         .flat_map(|c| on_main::read(clone, c, &open_of))
         .map(|o| o.name())
         .collect();
-    let refs = std::process::Command::new("git")
-        .arg("-C")
-        .arg(clone)
-        .args([
-            "for-each-ref",
-            "--format=%(refname) %(objectname)",
-            DONE_REFS,
-        ])
-        .output()
-        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
-        .unwrap_or_default();
-    // each done ref as its feature, task and commit; a name with no `<feature>-` is none
+    // each hand-in ref, a done ref or a task branch (463 T150, by `task_refs::read`), as its tasks' features, ids and commit; a
+    // ref unread is none, as before
+    let refs = task_refs::read(clone).unwrap_or_default();
     let done = refs
-        .lines()
-        .filter_map(|line| line.strip_prefix(DONE_REFS)?.split_once(' '))
-        .filter_map(|(name, commit)| Some((name.split_once('-')?, commit)));
+        .iter()
+        .filter_map(|r| Some((r.name.split_once('-')?, r.commit.as_str())));
     for ((key, id), commit) in done {
         if FEATURES.contains(&key)
             && [on_main::MAIN, on_main::STAGING]
