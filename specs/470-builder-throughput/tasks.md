@@ -22,6 +22,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T132 the lane's landed line counts only its run lines, not the gates beside a review or the re-run after a fix-up: lane-214 (2026-12-05) landed as '1 run(s)' after 3 gate runs (beside 18:57-19:07Z, the re-run beside the fix-up check 19:24-19:27Z, the landing's 19:27-19:29Z); count every gate run as the status segment does since 470 T131 (rust/gate/crates/lane/src/segment.rs validating), or say the runs apart
       research: rendering
+- [ ] T133 [blocking] [bugfix] the pool-idle Stop guard trusts the coordinator's POOL_IDLE_OK reason: on 2026-12-05 from ~18:40Z the coordinator ended turns with 'POOL_IDLE_OK: ... nothing else can be briefed' while builder-next offered tasks builders had filed since (468 T209, T211, 470 T132), and they sat unbriefed until the GM asked; the guard must compute the answer itself - run builder-next's pick (its no-pick reasons and refusals: memory over the line, no free tree, every queue waiting) at the Stop and refuse the stop naming the pick and its make builder-brief command whenever a pick stands with a free slot; POOL_IDLE_OK passes only where the tool's own reading says nothing can be briefed (its reason quoted back), never on the coordinator's word alone; red-first on a Stop with POOL_IDLE_OK and a standing pick
+      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
