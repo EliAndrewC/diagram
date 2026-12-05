@@ -887,7 +887,9 @@ pub fn idle(clone: &Path, builders: usize) -> Verdict {
 pub fn idle_past(clone: &Path, builders: usize, skip: &str) -> Verdict {
     let common = common_of(clone);
     let trees = crate::builder_pool::read(&common);
-    let held = trees.iter().filter(|t| !t.free()).count();
+    // GUARD_EDIT_OK: feature 468 T219 - the lane's runners' own builders are outside the builder count
+    let outside = repairs::runner_held(&common, &trees).len();
+    let held = trees.iter().filter(|t| !t.free()).count() - outside;
     let Some(free) = trees.iter().find(|t| t.free() && t.tree.is_dir()) else {
         return Verdict::Quiet;
     };

@@ -16,6 +16,14 @@
 //! trees held at or past the count the handout read - 150 ordinary, 137 on `SCHED_OK`, 34 repairs or fix-ups - and at a count
 //! of 2 the pool held 3.90 trees time-weighted; no tree stayed held past its hand-in.
 //!
+//! THE LANE'S RUNNERS' OWN BUILDERS STAND OUTSIDE THE COUNT (468 T219; the GM 2026-12-05: the builder's start and non-compile work
+//! are light, its CPU and RAM go to compiles and tests that are already rationed): a fix-up or repair builder the lane's runner or
+//! the correctness tier's runner starts (its brief run under `L7R_LANE_AGENT`, `env.lane_agent`) is never refused for the count,
+//! and the tree it then holds ([`held`] passes over `repairs::runner_held`'s) is no builder's place of the count's. It still meets
+//! the memory line like any handout (`memuse.rs`), and its compiles and tests take the build slots, so a busy machine holds it at
+//! its first compile, not at its start. WHY: a fix-up the runner briefs on a full pool waited for an ordinary builder's hand-in,
+//! and the lane with it.
+//!
 //! No escape: the count steps back up by itself as its readings allow (`make sampler` shows them), a hand-in frees a tree, and
 //! `make builders-set` is the recorded count's own door. Each refusal is a `count-refused` line of the pool's log.
 
@@ -29,12 +37,13 @@ use serde_json::json;
 use super::{log_in, refused, Env};
 use crate::Reply;
 
-/// The builders' trees held in `trees`: not free, not reserved - the trees the handout's bound counts (and `make builder-next`'s
-/// at-the-count line, 470 T67).
-pub(crate) fn held(trees: &[Tree]) -> Vec<&Tree> {
+/// The builders' trees held in `trees` under `common`: not free, not reserved, not a tree the lane's runners' own builders hold
+/// (`repairs::runner_held`, 468 T219) - the trees the handout's bound counts (and `make builder-next`'s at-the-count line, 470 T67).
+pub(crate) fn held<'a>(common: &Path, trees: &'a [Tree]) -> Vec<&'a Tree> {
+    let theirs = repairs::runner_held(common, trees);
     trees
         .iter()
-        .filter(|t| !t.free() && !t.reserved())
+        .filter(|t| !t.free() && !t.reserved() && !theirs.iter().any(|r| r.tree == t.tree))
         .collect()
 }
 
@@ -66,7 +75,8 @@ pub(super) fn owed(common: &Path, held: &[Tree]) -> Vec<Repair> {
 }
 
 /// The refusal of a new tree for `tasks` of `feature` while the builders' trees held in `trees` are at `env.builders` or past it
-/// and the tasks are no repair the lane owes (the module's note); none otherwise. `common` is the pool's git common directory.
+/// and the tasks are no repair the lane owes (the module's note); none otherwise, and none for the lane's runner's own brief
+/// (`env.lane_agent`, 468 T219). `common` is the pool's git common directory.
 pub(super) fn refusal(
     env: &Env,
     common: &Path,
@@ -74,7 +84,10 @@ pub(super) fn refusal(
     tasks: &[String],
     feature: &str,
 ) -> Option<Reply> {
-    let held = held(trees);
+    if env.lane_agent {
+        return None;
+    }
+    let held = held(common, trees);
     if held.len() < env.builders {
         return None;
     }

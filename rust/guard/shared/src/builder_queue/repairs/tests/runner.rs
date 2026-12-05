@@ -4,6 +4,7 @@
 
 use super::super::*;
 use super::{put, world};
+use crate::builder_queue::{idle, Verdict};
 
 const OWED_MOVED: &str = r#"{"utc": "2026-11-28T03:00:10Z", "event": "owed", "batch": "461-7", "repair": "r1", "line": "lane: owed r1", "moved": true, "deferred": true}"#;
 const OWED_WOKE: &str = r#"{"utc": "2026-11-28T03:00:20Z", "event": "owed", "batch": "461-7", "repair": "r1", "line": "lane: r1's builder ended with nothing handed in"}"#;
@@ -107,4 +108,57 @@ fn a_taking_of_main_s_conflict_is_the_tier_runner_s_before_its_owed_line_while_i
     lane_with(&common, &[took]);
     assert!(runner_owned(&common).is_empty());
     drop(lock);
+}
+
+#[test]
+fn the_runner_s_builders_trees_are_named_outside_the_count_until_it_gives_them_up() {
+    // 468 T219: a tree held by a repair the runner owns is its builder's, outside the builder count; another tree, a free one, or
+    // the same repair given back to the session (its line unmoved) is not
+    let (_dir, common) = world("runner-held");
+    let tree = |path: &str, tasks: &[&str]| Tree {
+        tree: std::path::PathBuf::from(path),
+        feature: "461".to_owned(),
+        tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
+        since: String::new(),
+    };
+    let trees = [
+        tree("/b1", &["T13"]),
+        tree("/b2", &["T14"]),
+        tree("/b3", &[]),
+    ];
+    let named = |trees: &[Tree]| -> Vec<String> {
+        runner_held(&common, trees)
+            .iter()
+            .map(|t| t.tree.display().to_string())
+            .collect()
+    };
+    // the session's dispatch: no runner, nothing outside the count
+    runner(&common, "session");
+    lane_with(&common, &[OWED_MOVED]);
+    assert!(named(&trees).is_empty());
+    runner(&common, "runner");
+    assert_eq!(named(&trees), ["/b1"]);
+    lane_with(&common, &[OWED_MOVED, OWED_WOKE]);
+    assert!(named(&trees).is_empty());
+}
+
+#[test]
+fn pool_idle_counts_no_tree_the_runner_s_builder_holds() {
+    // 468 T219: at a count of 1 the one tree held is the runner's fix-up builder's, outside the count - a free tree is still idle
+    let (dir, clone) = super::clone_with_queue("runner-idle");
+    let common = clone.join(".git");
+    std::fs::create_dir_all(dir.join("c-b2")).unwrap();
+    put(
+        &common.join("builder-pool.json"),
+        &format!(
+            r#"{{"trees": [{{"tree": "{0}/c-b1", "feature": "", "tasks": [], "since": ""}}, {{"tree": "{0}/c-b2", "feature": "461", "tasks": ["T13"], "since": "2026-12-05T12:00:00Z"}}]}}"#,
+            dir.display()
+        ),
+    );
+    runner(&common, "runner");
+    lane_with(&common, &[OWED_MOVED]);
+    assert!(matches!(idle(&clone, 1), Verdict::Idle(_)));
+    // the session's dispatch: the tree counts, the pool is at its count
+    runner(&common, "session");
+    assert_eq!(idle(&clone, 1), Verdict::Quiet);
 }

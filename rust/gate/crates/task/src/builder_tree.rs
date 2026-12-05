@@ -716,7 +716,10 @@ fn take(
         notes.push_str("builder-tree: refused - no tree handed out. Carry that work to the clone, or take the tree over it: make builder-tree T=<task> DISCARD=\"<why it may go>\" (a new cold tree is not made while a warm one waits)\n");
         return refused(notes);
     }
-    if builders(&trees) >= env.cap {
+    // 468 T219: the lane's runners' own builders stand outside the cap as outside the count - their trees are not counted, and
+    // the runner's brief takes a new tree past a full pool
+    let outside = l7r_shared::builder_queue::repairs::runner_held(&p.common, &trees).len();
+    if !env.lane_agent && builders(&trees).saturating_sub(outside) >= env.cap {
         return at_cap(&trees, env.cap, notes);
     }
     if let Some(refusal) = share.and_then(|s| s.cold(&p.common)) {

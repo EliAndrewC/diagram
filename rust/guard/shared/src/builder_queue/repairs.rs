@@ -800,6 +800,35 @@ pub fn runner_owned_why(common: &Path) -> Vec<(String, &'static str)> {
     out
 }
 
+// GUARD_EDIT_OK: feature 468 T219 - the lane's runners' own builders stand outside the builder count (the GM, 2026-12-05)
+/// THE TREES THE LANE'S RUNNERS' OWN BUILDERS HOLD under `common`, of `trees` (468 T219; the GM 2026-12-05: a runner-started fix-up
+/// or repair builder is outside the builder count, its start and non-compile work light, its compiles and tests rationed by the
+/// build slots and the memory line already): each held tree whose holder is an open repair [`runner_owned`] names - the lane's
+/// fix-up builders and the correctness tier's repair builders alike, both writing their `owed` line moved once started. The
+/// handout's count and cap, `make builder-next`'s "N of M in flight" and the pool-idle Stop's idle rule pass these over. A repair
+/// the runner gives back (its line written unmoved) is the session's again, and its tree counts as any. Matched by holder, never by
+/// the tree an `owed` line names: a moved line outlives its repair's hand-in, and the tree it names is handed out again.
+#[must_use]
+pub fn runner_held<'a>(common: &Path, trees: &'a [Tree]) -> Vec<&'a Tree> {
+    let runners = runner_owned(common);
+    if runners.is_empty() {
+        return Vec::new();
+    }
+    let theirs: Vec<Repair> = open(common)
+        .into_iter()
+        .filter(|r| runners.contains(&r.id))
+        .collect();
+    trees
+        .iter()
+        .filter(|t| {
+            !t.free()
+                && theirs
+                    .iter()
+                    .any(|r| t.feature == r.key && t.tasks.iter().any(|x| r.tasks.contains(x)))
+        })
+        .collect()
+}
+
 pub mod alone;
 pub mod folded;
 pub mod linted;

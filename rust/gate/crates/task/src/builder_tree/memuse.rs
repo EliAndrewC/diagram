@@ -6,13 +6,18 @@
 //! is handed back as ever; unread or uncapped is no reading, never refused. No escape: the reading clears itself as compiles end.
 //!
 //! THE LANE'S REPAIR FIRST (470 T28): while a repair the lane owes (`repairs::offer`'s ready entries: open, holding no tree, a kind
-//! `make builder-brief` takes; and one the lane's runner is to brief, `count::owed`, 468 T155) waits for its tree, an ORDINARY
+//! `make builder-brief` takes; one the lane's runner briefs, which 468 T155 added, no longer since 468 T219) waits for its tree, an ORDINARY
 //! handout yields to it from one compile's room ([`COMPILE_GIB`]) under the line, so the room a running compile frees is the
 //! repair's; the repair's own handout keeps the line itself, memguard's, and
 //! is told the ordinary ones yield. WHY: r129 (lane-84, 2026-12-02) was refused at 6.33 and 6.05 GiB as any task was, while five
 //! ordinary builders held the memory, and the lane waited on work any of them could have yielded to. The task line offered a
 //! reserved headroom too; raising the repair's line was declined, since 6.33 GiB plus a compile's peak passes the 9.3 GB kill.
 //! The lane's files are read only near the line, where a refusal is possible.
+//! NO ROOM KEPT FOR THE RUNNER'S OWN (468 T219): a repair the lane's runner briefs itself (`repairs::runner_owned`: its builder
+//! started, or due at its gate's end) is yielded to no longer, and the runner's own brief (`env.lane_agent`) yields to no repair:
+//! its builder starts at once outside the builder count, so it never waits for the session's brief the room was kept for - on
+//! 2026-12-05 an ordinary brief was refused "the lane's owed repair ... holds no tree yet" (the coordinator's report). Both still keep
+//! the line itself. A repair the session must brief (the knob at `session`, or a line the runner gave back) is yielded to as ever.
 //!
 //! EACH REFUSAL A LINE OF THE POOL'S LOG (470 T32): `memory-refused`, its `detail` the tasks refused as a holder reads, its `why`
 //! `line` (past the line) or `yield` (an ordinary handout yielding to a lane repair), with the reading that refused them as
@@ -35,7 +40,7 @@
 use std::path::Path;
 
 use l7r_shared::builder_pool::Tree;
-use l7r_shared::builder_queue::repairs::Repair;
+use l7r_shared::builder_queue::repairs::{self, Repair};
 use l7r_shared::memuse::{self, Use};
 use serde_json::json;
 
@@ -98,6 +103,16 @@ pub(super) fn refusal(
     let mine = owed
         .iter()
         .find(|r| r.key == feature && tasks.iter().any(|t| r.tasks.contains(t)));
+    // 468 T219: no room is kept for a repair the lane's runner briefs itself, and the runner's own brief yields to none
+    let runners = repairs::runner_owned(common);
+    let owed: Vec<Repair> = if env.lane_agent {
+        Vec::new()
+    } else {
+        owed.iter()
+            .filter(|r| !runners.contains(&r.id))
+            .cloned()
+            .collect()
+    };
     let line_log = |why: &str| {
         let holder = format!("{feature} {}", tasks.join(","));
         json!({"utc": env.now, "event": "memory-refused", "detail": holder.trim(), "why": why, "builders": env.builders, "mem_use": at.json(reserve)})

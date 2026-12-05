@@ -132,3 +132,85 @@ fn a_fix_up_the_runner_holds_for_its_gate_s_end_takes_a_tree_past_the_count() {
     // an ordinary task still waits at the count
     assert_eq!(run(&words(&["take", "T04", "9001-x"]), &root, &e).code, 2);
 }
+
+/// The knob `lane-dispatch` at `runner` in `root`.
+fn runner_knob(root: &std::path::Path) {
+    l7r_shared::tiers::set(
+        root,
+        l7r_shared::tiers::LANE_DISPATCH,
+        "runner",
+        l7r_shared::tiers::By {
+            why: "468 T219's test",
+            who: "test",
+            utc: "2026-12-05T12:00:00Z",
+        },
+    )
+    .unwrap();
+}
+
+/// The runner's `owed` line for repair `id`, moved, its builder started in `tree`.
+fn started(root: &std::path::Path, id: &str, tree: &str) {
+    let lane = root.join(".git/l7r-lane/lane.jsonl");
+    let was = std::fs::read_to_string(&lane).unwrap();
+    std::fs::write(&lane, format!("{was}{{\"utc\": \"2026-12-05T12:00:01Z\", \"event\": \"owed\", \"batch\": \"lane-1\", \"repair\": \"{id}\", \"line\": \"lane: ...\", \"moved\": true, \"builder\": \"{tree}\"}}\n")).unwrap();
+}
+
+#[test]
+fn the_runner_s_fix_up_builder_starts_on_a_full_pool_and_holds_no_place_of_the_count() {
+    // RED FIRST (468 T219; the GM 2026-12-05): a fix-up or repair builder the lane's runner starts is outside the builder count -
+    // on a full pool its brief was refused at the cap, and once started its tree took an ordinary builder's place
+    let (dir, root) = world("pool-count-runner");
+    let mut e = env(&dir);
+    e.cap = 2;
+    e.builders = 2;
+    for t in ["T01", "T02"] {
+        let r = run(&words(&["take", t, "9001-x"]), &root, &e);
+        assert_eq!(r.code, 0, "{}", r.stderr);
+    }
+    runner_knob(&root);
+    owe(&root, "r1", "T05");
+    // the runner's own brief of r1 (its marker set): a new tree past the full pool
+    e.lane_agent = true;
+    let fixup = run(&words(&["take", "T05", "9001-x"]), &root, &e);
+    assert_eq!(fixup.code, 0, "{}", fixup.stderr);
+    started(&root, "r1", fixup.stdout.trim());
+    assert_eq!(pool_of(&root).iter().filter(|t| !t.free()).count(), 3);
+    // and one no entry owes (set aside, held) is never refused for the count either
+    let past = run(&words(&["take", "T06", "9001-x"]), &root, &e);
+    assert_eq!(past.code, 0, "{}", past.stderr);
+    assert_eq!(
+        run(&words(&["release", "T06", "9001-x"]), &root, &e).code,
+        0
+    );
+    // an ordinary builder hands in: one ordinary tree held of the count of 2, the fix-up's not counted - handed out
+    e.lane_agent = false;
+    assert_eq!(
+        run(&words(&["release", "T02", "9001-x"]), &root, &e).code,
+        0
+    );
+    let ordinary = run(&words(&["take", "T03", "9001-x"]), &root, &e);
+    assert_eq!(ordinary.code, 0, "{}", ordinary.stderr);
+    // T01 and T03 hold the count: the next ordinary one waits
+    let waits = run(&words(&["take", "T04", "9001-x"]), &root, &e);
+    assert_eq!(waits.code, 2, "{}", waits.stderr);
+    assert!(
+        waits
+            .stderr
+            .contains("2 builders' trees are held, at or past the builder count of 2")
+            && !waits.stderr.contains("held by 9001 T05"),
+        "{}",
+        waits.stderr
+    );
+    // the count up to 3 and the cap with it: the fix-up's tree counts toward neither, so a new tree is made
+    e.builders = 3;
+    e.cap = 3;
+    let up = run(&words(&["take", "T04", "9001-x"]), &root, &e);
+    assert_eq!(up.code, 0, "{}", up.stderr);
+    // every tree held, 3 ordinary at a count and cap of 4: the fix-up's tree not counted toward the cap, one more is made
+    e.builders = 4;
+    e.cap = 4;
+    assert!(pool_of(&root).iter().all(|t| !t.free()));
+    let more = run(&words(&["take", "T07", "9001-x"]), &root, &e);
+    assert_eq!(more.code, 0, "{}", more.stderr);
+    assert_eq!(pool_of(&root).len(), 5);
+}

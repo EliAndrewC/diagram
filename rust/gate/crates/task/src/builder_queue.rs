@@ -754,10 +754,17 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
     if verb == "builder-next" {
         let trees = builder_pool::read(&p.common);
         let free = trees.iter().filter(|t| t.free()).count();
-        let _ = writeln!(out, "builder-next: {} of {builders} builders in flight (L7R_BUILDERS), {free} pool tree(s) free", trees.len() - free);
+        // 468 T219: the lane's runners' own builders are outside the count, said apart
+        let outside = l7r_shared::builder_queue::repairs::runner_held(&p.common, &trees).len();
+        let beside = if outside == 0 {
+            String::new()
+        } else {
+            format!(" (+{outside} the lane's runners started, outside the count)")
+        };
+        let _ = writeln!(out, "builder-next: {} of {builders} builders in flight (L7R_BUILDERS){beside}, {free} pool tree(s) free", trees.len() - free - outside);
         // 470 T67: at the count the handout refuses a tree to tasks holding none (470 T66's count-refused) - said here, so a session
         // sees it before it briefs
-        let held = builder_tree::count::held(&trees).len();
+        let held = builder_tree::count::held(&p.common, &trees).len();
         if held >= builders {
             let _ = writeln!(out, "builder-next: at the count - {held} builders' tree(s) held, the count {builders}: the next handout to tasks holding no tree is refused until a builder hands in (make builder-done), a repair or fix-up the lane owes excepted (470 T66)");
         }
