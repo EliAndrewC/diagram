@@ -26,6 +26,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T189 [bugfix] three more stops send their signal through a started kill program, which cannot start at the container's pids.max (2,048, hit 587 times by 2026-12-05) and fails silently - rust/gate/crates/measure/src/measure/sampler.rs:596 and :663, rust/gate/crates/rustc/src/rustc/prewarm.rs:172; 468 T188 moved the lane crate's three to kill(2) (dispatch::builder::signal)
       research: rendering
+- [ ] T190 [bugfix] the lane's and the tools' signal sends can reach kill(-1) or init: a test of 468 T189 (rustc prewarm kill_group(u32::MAX), red-first against the old 'kill -s KILL -- -<pid> <pid>' program) killed every process in the container twice, 2026-12-05 14:04:14Z and 14:08:04Z (host journal: container died, no OOM; procps-ng 4.0.4 /bin/kill wraps 4294967295 to -1, shown with signal 0: '/bin/kill -s 0 -- 4294967295' exits 0). 468 T188's dispatch::builder::signal and stop (develop) send kill(-first) with first from a pid list - a 1 there is kill(-1), a 0 is the runner's own group. Fix: one guard every signal site shares (lane dispatch::builder::signal, runner.rs kill_group, runner/term.rs, measure sampler, rustc prewarm): a target pid must be > 1 and a group target < -1, anything else sent nothing and said once; tests of it on the new code only; and scripts/container/builder/fix.md gains: a red-first that sends signals runs its case only with pids of children it spawned, never a computed, out-of-range, 0 or 1 pid against the old code
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
