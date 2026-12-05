@@ -51,3 +51,13 @@ on. Machine minutes on both sides are the wrong comparison: the measure is BLOCK
 once it leaves the builder and the correctness tier stops ejecting on it. An ejection at the correctness tier is blocking (the
 task leaves `develop` until its repair lands), which is why the tier reports rather than ejects. What would reopen it: blocking
 minutes measured per landed task that lint, as now placed, still adds - not a sum of machine minutes.
+
+**REOPENED AND DECIDED (2026-12-05, the session on the GM's question):** lint leaves promotion altogether - `check-tier-checks`
+is `rust-changed hooks-changed` (`make tiers`, committed with its reason). The GM asked whether running the linter at promotion
+without enforcing it paid its cost for none of its benefit ("the worst of both worlds"). Measured over check-1101 to check-1202
+(2026-12-05 10:07Z-17:39Z; a measure-reader over the tier's Phase events in `.git/l7r-events/*.jsonl` and `lane.jsonl`):
+lint-changed ran in SEQUENCE before `develop` moved (snapshot.rs step 3), 955 s of the attempts' 8,339 s (11.5%; median 0 s
+where no crate changed, p90 23.8 s) - blocking minutes, since every promotion that changed a crate held `develop` that long;
+8 reported reds, and each one's batch was mended by validation's lint fix-up anyway (7 batches), nothing ever acting on the
+report. Validation's landing gate still lints every batch and its fix-up mends it, so nothing is lost. What would reopen it: a
+consumer of an early lint report that saves validation's fix-up rounds, measured.
