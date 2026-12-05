@@ -19,10 +19,10 @@ fn lines(dir: &Path, lines: &[serde_json::Value]) {
     put(dir, ".git/l7r-lane/lane.jsonl", &text);
 }
 
-/// `utc`'s local HH:MM as `date` reads it, the machine's zone: the line's own reading, asked here of `date` alone.
+/// `utc`'s local 12-hour H:MM as `date` reads it, the machine's zone: the line's own reading, asked here of `date` alone.
 fn local(utc: &str) -> String {
     let done = std::process::Command::new("date")
-        .args(["-d", utc, "+%H:%M"])
+        .args(["-d", utc, "+%-I:%M"])
         .output()
         .unwrap();
     String::from_utf8_lossy(&done.stdout).trim().to_owned()
@@ -211,13 +211,13 @@ fn promotion_reads_its_state_checking_finding_stuck_or_rechecking_and_empty_once
         json!({"event": "eject", "batch": "check-1", "change": "p", "why": "red"}),
         owed,
     ];
-    // 470 T130: the re-check its run 2, past the first said
+    // 470 T130: the re-check its run 2, past the first said (`run #2`, the GM's form, 470 T131)
     lines(root, &ejected);
-    assert!(segment(root).starts_with(&reads("rechecking, run 2")));
+    assert!(segment(root).starts_with(&reads("rechecking run #2")));
     let mut again = ejected.to_vec();
     again.push(tier("check-2", "snapshot", 0));
     lines(root, &again);
-    assert!(segment(root).starts_with(&reads("rechecking, run 2")));
+    assert!(segment(root).starts_with(&reads("rechecking run #2")));
     // the re-check red and ejecting again: run 3 to come, and run 3 once cut; its bisection is no further run
     let mut third = again.clone();
     third.push(tier("check-2", "run", 1));
@@ -225,13 +225,13 @@ fn promotion_reads_its_state_checking_finding_stuck_or_rechecking_and_empty_once
         json!({"event": "run", "tier": "check", "id": "check-2", "code": 1, "prefix": "abc"}),
     );
     lines(root, &third);
-    assert!(segment(root).starts_with(&reads("finding the bad commit, run 2")));
+    assert!(segment(root).starts_with(&reads("finding the bad commit run #2")));
     third.push(json!({"event": "eject", "batch": "check-2", "change": "q", "why": "red"}));
     lines(root, &third);
-    assert!(segment(root).starts_with(&reads("rechecking, run 3")));
+    assert!(segment(root).starts_with(&reads("rechecking run #3")));
     third.push(tier("check-3", "snapshot", 0));
     lines(root, &third);
-    assert!(segment(root).starts_with(&reads("rechecking, run 3")));
+    assert!(segment(root).starts_with(&reads("rechecking run #3")));
     // the snapshot after that one checks as any other: the ejection was two snapshots back
     again.push(tier("check-2", "run", 0));
     again.push(tier("check-2", "moved", 0));
@@ -349,9 +349,10 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
             vec![review.clone(), fixup.clone()],
             "gate + review + fix-up",
         ),
+        // the landing's gate after the gate beside the review: its second run (470 T131: every gate run counted)
         (
             vec![review.clone(), beside.clone(), taken("review")],
-            "gate",
+            "gate run #2",
         ),
         (
             vec![
@@ -363,13 +364,14 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
             ],
             "fix-up",
         ),
+        // a re-run after a fix-up is never the first (470 T131)
         (
             vec![fixup.clone(), taken("fixup"), fixed.clone()],
-            "rechecking",
+            "rechecking run #2",
         ),
         (
             vec![fixup.clone(), taken("fixup"), fixed.clone(), check.clone()],
-            "rechecking + fix-up check",
+            "rechecking run #2 + fix-up check",
         ),
         (
             vec![fixup.clone(), fixed.clone(), check.clone(), beside.clone()],
@@ -382,7 +384,7 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
                 beside.clone(),
                 taken("review"),
             ],
-            "gate",
+            "gate run #2",
         ),
         (vec![run(0)], "pushing"),
         (vec![at("push", json!({}))], "pushing"),
@@ -390,7 +392,7 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
         (vec![run(1), at("attribute", json!({}))], "splitting"),
         (
             vec![run(1), at("run", json!({"n": 2, "code": 0, "prefix": "a"}))],
-            "splitting, run 2",
+            "splitting run #2",
         ),
         (
             vec![run(1), at("eject", json!({"change": "a"}))],
@@ -402,16 +404,16 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
                 at("eject", json!({"change": "a"})),
                 at("again", json!({})),
             ],
-            "gate, run 2",
+            "gate run #2",
         ),
         (
             vec![run(1), at("flaky", json!({"again": true}))],
-            "gate, run 2",
+            "gate run #2",
         ),
         // 470 T130: the attempt under way past the first - a re-run after a fix-up, a third gate
         (
             vec![run(1), fixup.clone(), fixed.clone()],
-            "rechecking, run 2",
+            "rechecking run #2",
         ),
         (
             vec![
@@ -420,16 +422,16 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
                 run(1),
                 at("again", json!({})),
             ],
-            "gate, run 3",
+            "gate run #3",
         ),
         (
             vec![run(1), run(1), at("push", json!({}))],
-            "pushing, run 2",
+            "pushing run #2",
         ),
         (vec![run(1), at("flaky", json!({}))], "splitting"),
         (vec![at("owed", json!({"line": "info"}))], "gate"),
-        // the gate ended beside nothing else under way: the runner between its steps
-        (vec![beside.clone()], "gate"),
+        // the gate ended beside nothing else under way: the runner between its steps, its next gate the second run
+        (vec![beside.clone()], "gate run #2"),
     ] {
         let mut all = vec![formed.clone()];
         all.extend(then.clone());
@@ -439,6 +441,28 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
             format!("promotion queue empty · 2 validating since {since} ({state})\n")
         );
     }
+    // 470 T131: a review whose reply is recorded runs no more - a line with no time read as replied to, a check by its commit's
+    // reply, `fixed` or `voided`; another batch's reply is none of its
+    put(
+        root,
+        ".git/l7r-lane/findings.jsonl",
+        &format!(
+            "{}\n{}\n",
+            json!({"event": "reviewed", "batch": "lane-7", "verdict": "FINDINGS"}),
+            json!({"event": "voided", "batch": "lane-7", "commit": "f"})
+        ),
+    );
+    lines(root, &[formed.clone(), review.clone(), check.clone()]);
+    assert!(segment(root).ends_with(" (gate)\n"));
+    put(
+        root,
+        ".git/l7r-lane/findings.jsonl",
+        &format!(
+            "{}\n",
+            json!({"event": "reviewed", "batch": "lane-70", "verdict": "CLEAR"})
+        ),
+    );
+    assert!(segment(root).ends_with(" (gate + review + fix-up check)\n"));
     lines(
         root,
         &[
@@ -482,16 +506,26 @@ fn hand_ins_on_develop_with_no_batch_read_waiting_or_held_waiting() {
 }
 
 #[test]
-fn a_start_reads_in_the_zone_given_with_no_date_or_am_pm_and_none_where_date_cannot_read_it() {
+fn a_start_reads_in_the_zone_given_in_12_hour_form_with_no_date_or_am_pm_and_none_where_date_cannot_read_it(
+) {
     assert_eq!(
         super::clock(AT, Some("America/New_York")).as_deref(),
         Some("11:55")
     );
+    // 470 T131 (the GM: "I would like to see 12-hour time instead of 24-hour time"): no leading zero, no am/pm
     assert_eq!(
         super::clock("2026-12-05T23:05:00Z", Some("America/New_York")).as_deref(),
-        Some("18:05")
+        Some("6:05")
     );
-    assert_eq!(super::clock(AT, Some("UTC")).as_deref(), Some("16:55"));
+    assert_eq!(
+        super::clock("2026-12-05T18:57:05Z", Some("America/New_York")).as_deref(),
+        Some("1:57")
+    );
+    assert_eq!(
+        super::clock("2026-12-05T05:30:00Z", Some("America/New_York")).as_deref(),
+        Some("12:30")
+    );
+    assert_eq!(super::clock(AT, Some("UTC")).as_deref(), Some("4:55"));
     assert_eq!(super::clock("not a time", None), None);
 }
 
@@ -568,7 +602,7 @@ fn a_stuck_promotion_names_its_cause_from_its_owed_lines_and_the_repair_entries(
         owed(json!({"why": "check-red", "repair": "r2"})),
     ]));
     lines(root, &rechecked);
-    assert!(segment(root).starts_with(&reads5("stuck - develop red: r2 queued, run 2")));
+    assert!(segment(root).starts_with(&reads5("stuck run #2 - develop red: r2 queued")));
     // a revert that cannot be made: its `eject` line `why` revert ejects nothing - no recheck
     let mut cannot = red5(&[
         json!({"event": "eject", "batch": "check-5", "change": "p", "repair": "r3", "why": "revert"}),
@@ -739,4 +773,136 @@ fn a_taking_of_main_in_conflict_reads_stuck_main_conflict_until_staging_holds_th
     git(root, &["update-ref", "refs/heads/develop", &main]);
     lines(root, &[conflict]);
     assert!(segment(root).starts_with("promotion queue empty · "));
+}
+
+/// A line of the tier review's replies (`l7r-lane/findings.jsonl`), not of the lane's log: marked by [`REPLY`].
+fn reply(mut v: serde_json::Value) -> serde_json::Value {
+    v[REPLY] = json!(true);
+    v
+}
+
+/// The mark [`reply`] puts on a line, taken off before it is written.
+const REPLY: &str = "to-findings";
+
+/// 470 T131: lane-214's own lines (2026-12-05) in the order written, each with the reading after it - `None` where none is asked.
+fn lane_214() -> Vec<(serde_json::Value, Option<&'static str>)> {
+    let b = "lane-214";
+    let fix = "66608815f9e54df1b411cd01613bc6c249ec6e07";
+    let owed = |utc: &str| json!({"utc": utc, "event": "owed", "batch": b, "line": "lane: ...", "moved": true});
+    let dispatch =
+        |utc: &str| json!({"utc": utc, "event": "move", "move": "dispatch", "batch": b, "pid": 1});
+    vec![
+        (
+            json!({"utc": "2026-12-05T18:57:05Z", "event": "batch", "batch": b, "mode": "snapshot", "changes": ["c1", "c2", "c3", "c4"]}),
+            Some("gate"),
+        ),
+        (
+            json!({"utc": "2026-12-05T18:57:13Z", "event": "owed", "batch": b, "line": "waits", "review": "/r/lane-214.md", "moved": true}),
+            None,
+        ),
+        (dispatch("2026-12-05T18:57:13Z"), Some("gate + review")),
+        (
+            json!({"utc": "2026-12-05T19:03:59Z", "event": "fixup", "batch": b, "n": 1, "repair": "r255", "early": true}),
+            None,
+        ),
+        (owed("2026-12-05T19:03:59Z"), None),
+        (owed("2026-12-05T19:06:59Z"), Some("gate + review + fix-up")),
+        (
+            json!({"utc": "2026-12-05T19:07:05Z", "event": "beside", "batch": b, "n": 1, "done": 2, "t0": "2026-12-05T18:57:13.176Z", "t1": "2026-12-05T19:07:05.033Z", "minutes": 9.9}),
+            Some("review + fix-up"),
+        ),
+        (owed("2026-12-05T19:07:23Z"), None),
+        (dispatch("2026-12-05T19:07:23Z"), Some("review + fix-up")),
+        // the review's reply recorded red: the review has ended
+        (
+            reply(
+                json!({"utc": "2026-12-05T19:08:57Z", "event": "reviewed", "batch": b, "findings": ["f260", "f261"], "verdict": "FINDINGS"}),
+            ),
+            Some("fix-up"),
+        ),
+        (owed("2026-12-05T19:09:10Z"), None),
+        (dispatch("2026-12-05T19:09:10Z"), Some("fix-up")),
+        (
+            json!({"utc": "2026-12-05T19:24:25Z", "event": "taken", "batch": b, "why": "fixup"}),
+            None,
+        ),
+        // the re-run after the fix-up: the gate's second run (the GM's '(gate run #2)')
+        (
+            json!({"utc": "2026-12-05T19:24:25Z", "event": "fixed", "batch": b, "commit": fix, "code": 0}),
+            Some("rechecking run #2"),
+        ),
+        (
+            json!({"utc": "2026-12-05T19:24:26Z", "event": "owed", "batch": b, "line": "waits", "review": "/r/lane-214-fixup.md", "fixup": fix, "moved": true}),
+            None,
+        ),
+        // ~19:25Z: it read '(rechecking + review + fix-up check)', the review long ended
+        (
+            dispatch("2026-12-05T19:24:26Z"),
+            Some("rechecking run #2 + fix-up check"),
+        ),
+        // the fix-up check's reply recorded
+        (
+            reply(
+                json!({"utc": "2026-12-05T19:25:27Z", "event": "fixed", "batch": b, "ids": ["f261"], "open": [], "commit": fix, "checked": true}),
+            ),
+            Some("rechecking run #2"),
+        ),
+        // the re-run ended, the landing's gate to come
+        (
+            json!({"utc": "2026-12-05T19:27:50Z", "event": "beside", "batch": b, "n": 1, "head": fix, "done": 0, "minutes": 3.4}),
+            Some("gate run #3"),
+        ),
+        // the landing's gate: it read a bare '(gate)', as if the first run had run all along
+        (
+            json!({"utc": "2026-12-05T19:27:59Z", "event": "taken", "batch": b, "why": "review"}),
+            Some("gate run #3"),
+        ),
+        (
+            json!({"utc": "2026-12-05T19:29:27Z", "event": "run", "batch": b, "n": 1, "code": 0, "minutes": 1.4, "red": []}),
+            Some("pushing run #3"),
+        ),
+        (
+            json!({"utc": "2026-12-05T19:29:27Z", "event": "push", "batch": b, "code": 0}),
+            Some("pushing run #3"),
+        ),
+        (
+            json!({"utc": "2026-12-05T19:29:29Z", "event": "landed", "batch": b, "runs": 1}),
+            Some(""),
+        ),
+    ]
+}
+
+#[test]
+fn lane_214_reads_its_review_ended_at_its_reply_and_each_gate_run_after_the_first_numbered() {
+    let dir = repo("lane-segment-lane-214");
+    let root = dir.path();
+    let since = local("2026-12-05T18:57:05Z");
+    let (mut lane, mut found) = (Vec::new(), String::new());
+    // every reading at once, so a red names each line read wrong
+    let (mut got, mut want) = (Vec::new(), Vec::new());
+    for (line, reads) in lane_214() {
+        if line[REPLY] == true {
+            let mut l = line.clone();
+            l.as_object_mut().unwrap().remove(REPLY);
+            found.push_str(&format!("{l}\n"));
+            put(root, ".git/l7r-lane/findings.jsonl", &found);
+        } else {
+            lane.push(line.clone());
+        }
+        lines(root, &lane);
+        let Some(state) = reads else { continue };
+        want.push(if state.is_empty() {
+            format!(
+                "{}: promotion queue empty · validation queue empty\n",
+                line["utc"]
+            )
+        } else {
+            format!(
+                "{}: promotion queue empty · 4 validating since {since} ({state})\n",
+                line["utc"]
+            )
+        });
+        got.push(format!("{}: {}", line["utc"], segment(root)));
+    }
+    assert_eq!(got, want);
 }
