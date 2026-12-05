@@ -19,6 +19,7 @@ pub mod moves;
 pub mod repairs;
 pub mod review;
 pub mod runner;
+pub mod segment;
 pub mod snapshot;
 pub mod tiers;
 pub mod tree_lock;

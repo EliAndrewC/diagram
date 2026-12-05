@@ -23,7 +23,7 @@ use crate::log::{self, HandInState, World};
 use crate::runner;
 use crate::wake;
 
-const USAGE: &str = "usage: l7r-gate lane status|start|stop [--now]|wait|hold|release|end|tiers [set <knob>=<value> --why <reason> | staged --why <reason> | origin --why <reason>]|review <verb> <batch> ... (make lane, make lane-start, make lane-stop [NOW=1], make lane-wait, make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make tiers [SET=<knob>=<value> REASON=], make tiers-staged REASON=, make tiers-origin REASON=, make tier-review)\n";
+const USAGE: &str = "usage: l7r-gate lane status|start|stop [--now]|wait|hold|release|end|segment|tiers [set <knob>=<value> --why <reason> | staged --why <reason> | origin --why <reason>]|review <verb> <batch> ... (make lane, make lane-start, make lane-stop [NOW=1], make lane-wait, make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make tiers [SET=<knob>=<value> REASON=], make tiers-staged REASON=, make tiers-origin REASON=, make tier-review, scripts/statusline-segment)\n";
 
 /// `l7r-gate lane <args>` from `cwd`, any tree of the clone; `exe` is this binary, which `start` runs again as the runner, and `env`
 /// the process's environment (the runner's knobs).
@@ -35,6 +35,8 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     match words.as_slice() {
         ["status", ..] => status(cwd),
+        // the status line's one line (470 T124), nothing outside a repository
+        ["segment"] => crate::segment::cli(cwd),
         // both tiers' runners (461 T135, plan D20): the lane's first, whose start builds the program the correctness tier's runs
         // under a standing hold the correctness tier's runner alone, which the hold does not hold (461 T184)
         ["start"] => in_clone(&|c| {
