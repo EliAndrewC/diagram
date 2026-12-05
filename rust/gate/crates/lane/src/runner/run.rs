@@ -87,7 +87,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::SystemTime;
 
-use l7r_gate_task::builder_done::held_by;
+use l7r_gate_task::builder_done::{held_by, REFS};
 use l7r_shared::guards::event_log_hooks::{log_path_in, now_stamp};
 use serde_json::{json, Value};
 
@@ -162,16 +162,17 @@ fn git(dir: &Path, args: &[&str]) -> (Option<i32>, String, String) {
     )
 }
 
-/// The hand-in refs' full names and commits, one a ref: the done refs and the task branches (463 T155,
-/// [`l7r_shared::builder_queue::task_refs::read`]), none where the read failed, as before.
-pub(crate) fn done_refs(common: &Path) -> Vec<(String, String)> {
-    let mut refs: Vec<(String, String)> = l7r_shared::builder_queue::task_refs::read(common)
-        .unwrap_or_default()
-        .into_iter()
-        .map(|r| (r.refname, r.commit))
-        .collect();
-    refs.dedup();
-    refs
+/// The done refs' names and commits.
+fn done_refs(common: &Path) -> Vec<(String, String)> {
+    git(
+        common,
+        &["for-each-ref", "--format=%(refname) %(objectname)", REFS],
+    )
+    .1
+    .lines()
+    .filter_map(|l| l.split_once(' '))
+    .map(|(r, s)| (r.to_owned(), s.to_owned()))
+    .collect()
 }
 
 /// Every hand-in of the pool's log.

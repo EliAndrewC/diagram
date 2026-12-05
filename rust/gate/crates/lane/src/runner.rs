@@ -792,11 +792,21 @@ pub(crate) fn knob(
     })
 }
 
-/// The commits of every hand-in on the lane of `common`, read as `make lane` reads them: kept by a done ref or a task branch
-/// (`task_refs`, 463 T155), a read that failed none.
+/// The commits of every hand-in on the lane of `common`, read as `make lane` reads them.
 fn on_lane(common: &Path) -> BTreeSet<String> {
     let pool = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
-    let refs = l7r_shared::builder_queue::task_refs::commits(common).unwrap_or_default();
+    let refs = crate::lane::git(
+        common,
+        &[
+            "for-each-ref",
+            "--format=%(objectname)",
+            l7r_gate_task::builder_done::REFS,
+        ],
+    )
+    .unwrap_or_default()
+    .lines()
+    .map(str::to_owned)
+    .collect();
     log::on_lane(log::hand_ins(&pool), &refs, &log::read(common))
         .into_iter()
         .map(|h| h.commit)

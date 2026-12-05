@@ -12,11 +12,12 @@
 //!
 //! It creates nothing where the lane has no log: a clone with no lane prints nothing and is left as it was.
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use crate::builder_queue::LOG as POOL_LOG;
+use crate::builder_queue::{DONE_REFS, LOG as POOL_LOG};
 use crate::lane_log::{batches, hand_ins, lines_of, waiting_unasked, Batch};
 use crate::tool::{flock, flock_within};
 
@@ -253,8 +254,16 @@ pub fn waiting(common: &Path, lane: &[Value]) -> Vec<crate::lane_log::HandIn> {
     if all.is_empty() {
         return all;
     }
-    // the done refs and the task branches (463 T149), a read that failed none, as before
-    let refs = crate::builder_queue::task_refs::commits(common).unwrap_or_default();
+    // its start retried (462 T647)
+    let refs = crate::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(common)
+            .args(["for-each-ref", "--format=%(objectname)", DONE_REFS]),
+    )
+    .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+    .unwrap_or_default();
+    let refs: BTreeSet<String> = refs.lines().map(str::to_owned).collect();
     waiting_unasked(&all, &refs, lane)
 }
 

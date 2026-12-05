@@ -392,13 +392,6 @@ fn the_facts_are_read_from_the_clone() {
             .collect()
     );
     assert_eq!(f.uncarried, set(&["T6"]));
-    // 463 T149: a task branch's tasks are uncarried as a done ref's are, another feature's left out
-    git(
-        &clone,
-        &["update-ref", "refs/heads/task/451-T10+T11+9-T12", "HEAD"],
-    );
-    let f = facts(&clone, &common, &clone.join("specs/451-x"), &trees);
-    assert_eq!(f.uncarried, set(&["T6", "T10", "T11"]));
     assert_eq!(queues(&clone), vec![clone.join("specs/451-x")]);
     assert!(queues(&clone.join("none")).is_empty());
     let b = board(&clone, &common, &clone.join("specs/451-x"), &trees).unwrap();

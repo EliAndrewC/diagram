@@ -7,7 +7,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use super::{is_task, list, Entry, Facts, State, LOG};
+use super::{is_task, list, Entry, Facts, State, DONE_REFS, LOG};
 use crate::builder_pool::Tree;
 
 /// A feature directory's key: the number its name opens with.
@@ -24,9 +24,8 @@ pub struct Reads {
     pool: Vec<Value>,
     lane: Vec<Value>,
     all: Vec<crate::lane_log::HandIn>,
-    /// The done-ref names `<feature>-<task>` the hand-in refs stand for, done refs and task branches ([`super::task_refs::read`],
-    /// 463 T149); a read that failed, none.
-    pub refs: BTreeSet<String>,
+    /// `for-each-ref`'s lines under [`DONE_REFS`].
+    pub refs: String,
     on_main: std::cell::OnceCell<BTreeSet<String>>,
     /// Each spec file read ([`Reads::spec`]), by its path in the clone: a ranking asked `tasks.md` and `plan.md` of one feature up
     /// to five times, each a `git show` at `staged` - 65 of a `make builder-next`'s 118 git starts, for 33 files (472 T13, observed
@@ -42,11 +41,8 @@ impl Reads {
     pub fn of(clone: &Path, common: &Path) -> Self {
         let pool = crate::lane_log::lines_of(&common.join(LOG));
         let all = crate::lane_log::hand_ins(&pool);
-        let refs = super::task_refs::read(clone)
-            .unwrap_or_default()
-            .into_iter()
-            .map(|r| r.name)
-            .collect();
+        let refs =
+            git_ok(clone, &["for-each-ref", "--format=%(refname)", DONE_REFS]).unwrap_or_default();
         Self {
             lane: crate::lane_log::lines_of(&crate::lane_log::write::path(common)),
             pool,
@@ -245,10 +241,10 @@ pub fn facts_in(clone: &Path, dir: &Path, trees: &[Tree], reads: &Reads) -> Fact
             }
         }
     }
-    let ours = format!("{key}-");
+    let ours = format!("{DONE_REFS}{key}-");
     let uncarried = reads
         .refs
-        .iter()
+        .lines()
         .filter_map(|r| r.strip_prefix(&ours))
         .map(str::to_owned)
         .collect();

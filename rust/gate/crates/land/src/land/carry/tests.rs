@@ -617,24 +617,6 @@ fn a_done_commit_is_carried_by_its_ref_after_its_tree_went_to_the_next_task() {
     );
 }
 
-/// RED FIRST (463 T153, step 9's unit B2f): a commit kept on its handout's two-task branch (D5) waits on its carry as one under a
-/// done ref does - the carry's verified end deletes the branch where it deletes the done ref, and says so.
-#[test]
-fn a_carry_s_verified_end_deletes_the_task_branch_that_kept_its_commit() {
-    let (_dir, root, _builder) = trees("carry-branch");
-    git(
-        &root,
-        &["update-ref", "refs/heads/task/9001-T05+T06", "HEAD"],
-    );
-    let said = cli(&[String::new(), "HEAD".to_owned()], &root);
-    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
-    has(
-        &said.stdout,
-        "history - nothing to carry; no longer waiting on its carry: refs/heads/task/9001-T05+T06\n",
-    );
-    assert_eq!(git(&root, &["for-each-ref", "refs/heads/task/"]), "");
-}
-
 /// RED FIRST (451 T404): a carry run in a linked worktree - a pool tree, a builder's scratch - kept the ref of a done commit the
 /// clone still waits on only until its verified end, which deleted it in every worktree (refs are shared), so `make builder-trees`
 /// lost sight of the commit. It is spent only where the carry runs in the clone.

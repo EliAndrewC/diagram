@@ -54,7 +54,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use super::{Board, Unlisted};
+use super::{Board, Unlisted, DONE_REFS};
 use crate::builder_pool::Tree;
 
 // GUARD_EDIT_OK: feature 464 T37 - work whose hand-in is already on origin/main is passed over and named owed its tick
@@ -570,7 +570,7 @@ fn listed(boards: &[Board]) -> BTreeMap<&str, BTreeSet<&String>> {
 pub struct Ground<'a> {
     pub clone: &'a Path,
     pub held: &'a [Tree],
-    /// The hand-in refs' names, `<key>-<task>` ([`super::Reads::refs`]).
+    /// The done refs' names after [`DONE_REFS`]: `<key>-<task>`.
     pub uncarried: BTreeSet<String>,
     pub repairs: Vec<super::repairs::Repair>,
     /// The open performance tasks no queue line names ([`super::unlisted`]).
@@ -941,6 +941,7 @@ pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
         .filter(|_| !prefer.is_empty())
         .and_then(|d| d.file_name().map(|n| n.to_string_lossy().into_owned()))
         .unwrap_or_default();
+    let refs = &reads.refs;
     // GUARD_EDIT_OK: feature 464 T37 - the tasks whose hand-in is on origin/main, read once for the ground and the list
     let open_of = |k: &str| -> Vec<String> {
         let dir = dir_of(clone, k);
@@ -953,7 +954,11 @@ pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
     let ground = Ground {
         clone,
         held: &held,
-        uncarried: reads.refs.clone(),
+        uncarried: refs
+            .lines()
+            .filter_map(|r| r.strip_prefix(DONE_REFS))
+            .map(str::to_owned)
+            .collect(),
         repairs: offered.ready.clone(),
         unlisted: super::unlisted(clone, &common, prefer),
         bugfixes: crate::guards::set_down_hooks::open_bugfix(clone, &common, &prefer_dir)

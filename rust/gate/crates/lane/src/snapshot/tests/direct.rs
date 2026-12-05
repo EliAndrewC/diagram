@@ -338,8 +338,6 @@ fn the_direct_route_ticks_every_hand_in_it_put_on_main_and_drops_their_done_refs
     let s = handed_in(&w, "T01", BLOCKING, "");
     done_ref(&w, "T02", &ahead);
     done_ref(&w, "T01", &s);
-    // 463 T155: and T01's handout's task branch, dropped as its done ref is
-    git(&w.root, &["update-ref", "refs/heads/task/77-T01", &s]);
     let mirrored = Cell::new(0);
     let mirror = |_: &Path| {
         mirrored.set(mirrored.get() + 1);
@@ -358,7 +356,6 @@ fn the_direct_route_ticks_every_hand_in_it_put_on_main_and_drops_their_done_refs
     assert_eq!(l["ticked"], serde_json::json!(["77 T02", "77 T01"]));
     assert!(l["tick_why"].is_null(), "{l}");
     assert_eq!(done_refs_left(&w), "");
-    assert_eq!(git(&w.root, &["for-each-ref", "refs/heads/task/"]), "");
 }
 
 /// 468 T148: the direct route's tick of the feature's last open box, with no report.md, writes the report first and its tick commit

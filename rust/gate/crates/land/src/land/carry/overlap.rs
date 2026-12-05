@@ -96,7 +96,7 @@ pub(in super::super) fn by_class(paths: &[String]) -> Map<String, Value> {
         .collect()
 }
 
-/// The feature and task a done or hand-in ref at `sha` names (`refs/l7r/done/<n>-<task>`; a task branch's first), where one does - read before the pick, since
+/// The feature and task a done or hand-in ref at `sha` names (`refs/l7r/done/<n>-<task>`), where one does - read before the pick, since
 /// a carry's verified end deletes the done ref ([`super::spent`]).
 pub(super) fn owner(root: &Path, sha: &str) -> Result<Option<(String, String)>, String> {
     let refs = git(
@@ -106,12 +106,11 @@ pub(super) fn owner(root: &Path, sha: &str) -> Result<Option<(String, String)>, 
             "--format=%(refname:lstrip=3)",
             "--points-at",
             sha,
+            "refs/l7r/done/",
             "refs/l7r/hand-in/",
         ],
     )?;
-    // a done ref's or a task branch's name first (463 T153: a branch's first task), then a hand-in's
-    let kept = super::kept_at(root, sha)?.into_iter().map(|r| r.name);
-    Ok(kept.chain(lines(&refs.1)).find_map(|name| {
+    Ok(lines(&refs.1).into_iter().find_map(|name| {
         let (n, task) = name.split_once('-')?;
         Some((n.to_owned(), task.to_owned()))
     }))
