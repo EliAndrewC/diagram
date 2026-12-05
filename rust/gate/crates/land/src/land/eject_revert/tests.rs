@@ -929,5 +929,3 @@ fn a_layout_tree_ejects_into_the_common_directory_and_no_tree_is_refused() {
     let no = eject(&none, NOW, &w.ejection(&c)).unwrap_err();
     assert!(no.contains(" is no git tree"), "{no}");
 }
-
-mod task_branch;

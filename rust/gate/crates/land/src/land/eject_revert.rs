@@ -37,7 +37,6 @@ use std::path::Path;
 
 use l7r_gate_task::builder_done::REFS as DONE_REFS;
 use l7r_shared::builder_queue::repairs::INTEGRATE;
-use l7r_shared::builder_queue::task_refs::{self, TASK_BRANCHES};
 use l7r_shared::lane_log::write;
 use serde_json::json;
 
@@ -367,7 +366,7 @@ fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
     Ok(Ok((to, withs)))
 }
 
-/// The hand-in refs naming `sha`: its done refs and its task branches (463 T154, `task_refs`).
+/// The done refs naming `sha`.
 fn done_refs(tree: &Path, sha: &str) -> Result<Vec<String>, String> {
     Ok(lines(&must(
         tree,
@@ -377,21 +376,18 @@ fn done_refs(tree: &Path, sha: &str) -> Result<Vec<String>, String> {
             "--points-at",
             sha,
             DONE_REFS,
-            TASK_BRANCHES,
         ],
     )?))
 }
 
-/// `sha`'s feature and tasks: its owner's, else its hand-in refs' tasks (a task branch names each of its own).
+/// `sha`'s feature and tasks: its owner's, else its done refs' tasks.
 fn owner(tree: &Path, e: &Ejection, sha: &str) -> Result<(String, Vec<String>), String> {
     if let Some(o) = e.owners.iter().find(|o| o.commit == sha) {
         return Ok((o.feature.clone(), o.tasks.clone()));
     }
     let tasks = done_refs(tree, sha)?
         .iter()
-        .map(String::as_str)
-        .flat_map(task_refs::names)
-        .filter_map(|n| n.rsplit_once('-').map(|(_, t)| t.to_owned()))
+        .filter_map(|r| r.rsplit('-').next().map(str::to_owned))
         .collect();
     Ok((String::new(), tasks))
 }
