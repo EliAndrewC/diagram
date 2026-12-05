@@ -168,3 +168,51 @@ fn an_untouched_keep_runs_the_crate_the_fix_up_s_commit_touches_and_keeps_the_ot
         .contains("kept across"));
     assert_eq!(test_runs(&world), 7);
 }
+
+/// The fix-up's commit of `file` in `root`, `text` written there: its sha.
+fn fix_up(root: &Path, file: &str, text: &str) -> String {
+    std::fs::write(root.join(file), text).unwrap();
+    git(root, &["add", file]);
+    git(root, &["commit", "-qm", "the fix-up"]);
+    git(root, &["rev-parse", "HEAD"])
+}
+
+/// RED FIRST (468 T203; the GM 2026-12-05, "Validation re-runs only what the fix-up touched"): at `land-tier-checks`
+/// `fixup-partial` the lane tells the fix-up's attempt the scope `reach` - a crate's check runs again where the fix-up's commit
+/// reaches it, its own inputs or a crate it builds from (the kept key's reading, `Kept::reads_any`), and stands on its red
+/// attempt's green elsewhere. rust/b builds from rust/a: a commit to rust/a runs both, one to rust/b runs rust/b alone. Before it
+/// `reach` was a scope the run did not know, and kept nothing.
+#[test]
+fn a_reach_keep_runs_the_crates_the_fix_up_s_commit_reaches_and_keeps_the_rest() {
+    let (root, world) = binary_world();
+    let b = root.join("rust/b/Cargo.toml");
+    let manifest =
+        "[package]\n[features]\ncounters = []\n[dependencies]\na = { path = \"../a\" }\n";
+    std::fs::write(&b, manifest).unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "the red attempt's tree"]);
+    let world = told(world, &[(ATTEMPT, "lane-1-1")]);
+    assert_eq!(answer(&world, "test", &[], false).code, 0);
+    assert_eq!(test_runs(&world), 2);
+    // a commit to rust/b alone: rust/a, which builds from nothing it touched, stands on its red attempt's green, though its key
+    // moved outside the commit (a stand-in for a key the batch moves)
+    let sha = fix_up(&root, "rust/b/src/lib.rs", "//! b's fix\n");
+    std::fs::write(root.join("rust/a/src/lib.rs"), "//! moved beside it\n").unwrap();
+    test_binary(&world.target.join("exe"), "b's fix");
+    let across = format!("{sha} lane-1-1 test,cover reach");
+    let world = told(world, &[(ATTEMPT, "lane-1-2"), (ACROSS, across.as_str())]);
+    let kept = answer(&world, "test", &[], false);
+    assert_eq!(kept.code, 0);
+    assert_eq!(test_runs(&world), 3, "rust/b alone run: {}", kept.stdout);
+    let on = |c: &str| format!("test kept across fix-up {sha} on {c}");
+    assert!(kept.stdout.contains(&on("rust/a")), "{}", kept.stdout);
+    assert!(!kept.stdout.contains(&on("rust/b")));
+    // a commit to rust/a reaches rust/b, which builds from it: both run, where `untouched` kept rust/b
+    let sha = fix_up(&root, "rust/a/src/lib.rs", "//! a's fix\n");
+    test_binary(&world.target.join("exe"), "a's fix");
+    let across = format!("{sha} lane-1-1 test,cover reach");
+    let world = told(world, &[(ATTEMPT, "lane-1-3"), (ACROSS, across.as_str())]);
+    let ran = answer(&world, "test", &[], false);
+    assert_eq!(test_runs(&world), 5, "both run: {}", ran.stdout);
+    assert!(!ran.stdout.contains("kept across"));
+}

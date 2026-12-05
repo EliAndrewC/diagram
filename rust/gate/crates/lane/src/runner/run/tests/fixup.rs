@@ -569,6 +569,36 @@ fn a_coverage_fix_up_s_attempt_keeps_the_crates_its_commit_does_not_touch() {
     assert_eq!(told(&w), ["lane-1-1|".to_owned(), kept]);
 }
 
+/// RED FIRST (468 T203; the GM 2026-12-05, docs/process-decisions.md "Validation re-runs only what the fix-up touched"): at
+/// `land-tier-checks` `fixup-partial` the fix-up's attempt keeps every check its commit does not reach, whatever its reds' classes
+/// - the crate checks, lint, dead, format and the guard suites, scope `reach`; before it the value was refused and the class
+/// table alone kept (a coverage gap's: the tests and coverage of the untouched crates).
+#[test]
+fn at_fixup_partial_a_fix_up_s_attempt_keeps_every_check_its_commit_does_not_reach() {
+    let w = gapped(
+        "lane-fixup-across-partial",
+        "a.txt - lines no test reaches: 3\n",
+    );
+    telling(&w);
+    let by = l7r_shared::tiers::By {
+        why: "468 T203's test",
+        who: "test",
+        utc: "2026-12-05T18:30:00Z",
+    };
+    let knob = l7r_shared::tiers::LAND_TIER_CHECKS;
+    l7r_shared::tiers::set(&w.clone, knob, "fixup-partial", by).unwrap();
+    w.hand_in("461", "T01", "a.txt", "a\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let fixed = fix(&w, "lane-1", "fixed.txt");
+    assert_eq!(step(&l), Ok(true));
+    let kept = format!(
+        "lane-1-2|{} lane-1-1 test,test-counters,cover,lint,dead,format,hooks reach",
+        &fixed[..10]
+    );
+    assert_eq!(told(&w), ["lane-1-1|".to_owned(), kept]);
+}
+
 /// 468 T87: at the knob's `runner` the fix-up's builder is started by the runner itself - the brief's command (`make builder-brief
 /// ... REPAIR=r1`, here a stand-in shell that prints a block) run, the builder (a stand-in `claude`) started in the tree its marker
 /// names on the block and the task, the `owed` line moved, so no session is woken for it.

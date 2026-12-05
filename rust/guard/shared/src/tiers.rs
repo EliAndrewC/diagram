@@ -112,9 +112,11 @@ pub const KNOBS: [Knob; 14] = [
     },
     Knob {
         name: LAND_TIER_CHECKS,
-        takes: Takes::Words(&["full"]),
+        // 468 T203, the GM 2026-12-05 ("Validation re-runs only what the fix-up touched"): `fixup-partial` is his words moving it;
+        // the default the rule before the value, the session's to set
+        takes: Takes::Words(&["full", "fixup-partial"]),
         default: "full",
-        sets: "the landing tier's checks: the gate and the push checks whole (FR-008), moved only on the GM's words",
+        sets: "the landing tier's checks: the gate and the push checks whole on every attempt (full), or whole on the first and, on the attempt after a batch's fix-up over the same main, only what the fix-up's commit reaches - its crates and those built on them, the guard suites its paths select - every other check standing on the red attempt's green (fixup-partial)",
     },
     Knob {
         name: LAND_TIER_WAIT_S,
@@ -202,6 +204,13 @@ pub fn hand_in_branch(common: &Path) -> bool {
 #[must_use]
 pub fn runner_dispatches(common: &Path) -> bool {
     value(&clone_of(common), LANE_DISPATCH).is_ok_and(|v| v == "runner")
+}
+
+/// Whether a batch's attempt after its fix-up re-runs only what the fix-up's commit reaches ([`LAND_TIER_CHECKS`] `fixup-partial`,
+/// 468 T203); a record that does not read is the whole gate, the rule before the value.
+#[must_use]
+pub fn fixup_partial(common: &Path) -> bool {
+    value(&clone_of(common), LAND_TIER_CHECKS).is_ok_and(|v| v == "fixup-partial")
 }
 
 impl Knob {

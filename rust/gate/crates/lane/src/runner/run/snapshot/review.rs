@@ -161,11 +161,14 @@ pub(in crate::runner::run) fn beside_if(
     let spec = args.spec.as_str();
     let spec_dir = format!("specs/{spec}");
     let (attempt, file, err) = attempt_file(l, &format!("{}.{BESIDE}", s.id), n)?;
-    let env = [
+    // its attempt and, after the fix-up, what it keeps (468 T203, `fixup::across::told`)
+    let told = told(l, s, todo, n);
+    let mut env = vec![
         ("SPECIFY_FEATURE", spec),
         ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
         ("L7R_LANE_BATCH", s.id),
     ];
+    env.extend(told.iter().map(|(k, v)| (*k, v.as_str())));
     let t0 = now_stamp(SystemTime::now());
     // read as it runs (468 T25, `stream`): a red one pass fixes owes the batch's fix-up before this gate ends
     let watch = stream::Watch {
@@ -528,11 +531,13 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
     let (spec, mixed) = (args.spec.as_str(), args.mixed);
     let spec_dir = format!("specs/{spec}");
     let (attempt, file, err) = attempt_file(l, s.id, n)?;
-    let env = [
+    let told = told(l, s, todo, n);
+    let mut env = vec![
         ("SPECIFY_FEATURE", spec),
         ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
         ("L7R_LANE_BATCH", s.id),
     ];
+    env.extend(told.iter().map(|(k, v)| (*k, v.as_str())));
     let clone = |f: &std::fs::File| crate::snapshot::at(&attempt, f.try_clone());
     let (file2, err2) = (clone(&file)?, clone(&err)?);
     let beside = standing(l, s, n);
@@ -624,6 +629,12 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
         return Ok(Attempt::Red(red));
     }
     read_refusal(l, (s.id, s.tree), (n, false), &output, refused, red)
+}
+
+/// What snapshot `s`'s gate of attempt `n` over `todo` is told (468 T203): `fixup::across::told`.
+fn told(l: &Lane, s: &Snap, todo: &[&HandIn], n: usize) -> Vec<(&'static str, String)> {
+    let shas: Vec<&str> = todo.iter().map(|h| h.commit.as_str()).collect();
+    fixup::across::told(l, s.id, s.tree, &shas, n)
 }
 
 /// The gate beside the review read where it stands (464 T66), its output after the first pass's; else `make done` run now in

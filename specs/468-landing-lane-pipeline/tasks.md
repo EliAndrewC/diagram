@@ -26,6 +26,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T204 the tier review of batch lane-213: finding f259 (edge, on 920331aba5, 468 T200; carried, not fixed in place, 468 T165) - `tier.rs` `owe`'s ride copies the live builder's `pid` onto the joined line, but `alive()` checks it against the marker made from the joined line's own `id`, so `running()` reads a live builder as ended and `wake` alerts the session while it still runs; fix: keep the builder's own marker (`AGENT`) on the riding line and have `alive()` read it - already done by ca20cfe436 (468 T201), so the carried task can be closed against that commit.
       research: rendering
+- [ ] T205 Measure 468 T203's partial re-run on the first fix-up batches at land-tier-checks fixup-partial (after make tiers SET=land-tier-checks=fixup-partial): for each, the attempt after the fix-up's wall minutes, its 'kept across fix-up' lines (rust-checks and hooks-test) and guard suites run, against the fix-up attempts before it (lane-196-1: 7.9 min, 0 kept, 36 suites run, cover over 5 crates for a one-file fix of rust/gate/crates/measure); and whether the next landing's gate went red in a kept crate or suite (dev/audits/land-tier-checks.md)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

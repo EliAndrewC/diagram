@@ -100,10 +100,13 @@ mark_attempt() { # <gitdir> <guard> <key>: the suite green at L7R_LANE_ATTEMPT, 
   mkdir -p "${f%/*}" && { if [ -f "$f" ]; then awk -v a="$a" '$1 != a' "$f"; fi; printf '%s %s\n' "$a" "$3"; } | tail -n "$k" > "$f.$$.part" && mv -f "$f.$$.part" "$f"
 }
 across_of() { # <gitdir> <guard>: `<key> <sha> <attempt>` where the fix-up keeps hooks and the suite is marked at its red attempt
-  local sha at checks key
-  read -r sha at checks _ <<< "${L7R_KEPT_ACROSS:-}"
+  local sha at checks scope key
+  read -r sha at checks scope _ <<< "${L7R_KEPT_ACROSS:-}"
   [ -n "${checks:-}" ] || return 1
   case ",$checks," in *,hooks,*) ;; *) return 1 ;; esac
+  # the scope `reach` (468 T203, land-tier-checks fixup-partial): a suite the fix-up's paths select (HOOKS_REACHED, make
+  # hooks-test's `deps --own` over its commit's files) runs, and every suite where that selection was not read (`!` or unset)
+  if [ "${scope:-}" = reach ]; then case "${HOOKS_REACHED:-!}" in '!' | *" $2 "*) return 1 ;; esac; fi
   key=$(awk -v a="$at" '$1 == a && NF >= 2 { k = $2 } END { if (k != "") print k; else exit 1 }' "$1/hooks-test/$2.attempts" 2>/dev/null) || return 1
   printf '%s %s %s\n' "$key" "$sha" "$at"
 }

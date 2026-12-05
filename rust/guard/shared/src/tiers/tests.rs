@@ -8,12 +8,12 @@ use serde_json::{json, Value};
 
 use super::{
     builder_reuse, builder_reuse_at, builders_at, clone_of, common_of, describe, env_refusal,
-    hand_in_base, hand_in_branch, handover_at, host_io_report_only, knob, review_tier,
-    review_tier_at, runner_dispatches, seconds, set, slot_wait_report_only, start_base, targets,
-    value, By, Reuse, ReviewTier, Start, BUILDER_COUNT, BUILDER_REUSE, CHECK_TIER_CHECKS,
-    CHECK_TIER_WAIT_S, DEFAULT_HANDOVER_AT, HANDOVER_AT, HAND_IN_BASE, HAND_IN_REF,
-    HOST_IO_REPORT_ONLY, KNOBS, LAND_TIER_CHECKS, LAND_TIER_WAIT_S, LANE_DISPATCH, REVIEW_TIER,
-    SLOT_WAIT_REPORT_ONLY, START_BASE,
+    fixup_partial, hand_in_base, hand_in_branch, handover_at, host_io_report_only, knob,
+    review_tier, review_tier_at, runner_dispatches, seconds, set, slot_wait_report_only,
+    start_base, targets, value, By, Reuse, ReviewTier, Start, BUILDER_COUNT, BUILDER_REUSE,
+    CHECK_TIER_CHECKS, CHECK_TIER_WAIT_S, DEFAULT_HANDOVER_AT, HANDOVER_AT, HAND_IN_BASE,
+    HAND_IN_REF, HOST_IO_REPORT_ONLY, KNOBS, LAND_TIER_CHECKS, LAND_TIER_WAIT_S, LANE_DISPATCH,
+    REVIEW_TIER, SLOT_WAIT_REPORT_ONLY, START_BASE,
 };
 use crate::builder_pool::Base;
 use crate::switches::FILE;
@@ -131,7 +131,7 @@ fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
         (START_BASE, "start-base takes origin, develop, not \"staging\""),
         (CHECK_TIER_CHECKS, "check-tier-checks takes make targets, a space between (rust-test hooks-test), not \"rust-test  hooks-test\""),
         (CHECK_TIER_WAIT_S, "check-tier-wait-s takes a whole number of seconds, not \"-1\""),
-        (LAND_TIER_CHECKS, "land-tier-checks takes full, not \"quick\""),
+        (LAND_TIER_CHECKS, "land-tier-checks takes full, fixup-partial, not \"quick\""),
         (LAND_TIER_WAIT_S, "land-tier-wait-s takes a whole number of seconds, not \"a while\""),
     ];
     for (name, said) in want {
@@ -464,6 +464,24 @@ fn the_new_layout_reads_the_switch_record_from_the_coordinator_s_tree() {
     crate::builder_pool::write(&common, &[entry]).unwrap();
     assert_eq!(clone_of(&common), coord);
     assert_eq!(hand_in_base(&common).unwrap(), Base::Staged);
+}
+
+/// RED FIRST (468 T203; the GM 2026-12-05, docs/process-decisions.md "Validation re-runs only what the fix-up touched"): the
+/// landing tier's re-run after a fix-up is partial only where the record says `fixup-partial`; no record, `full`, or one that does
+/// not read is the whole gate, the rule before the value.
+#[test]
+fn a_fix_up_s_re_run_is_partial_only_where_the_record_says_fixup_partial() {
+    let (t, common) = clone("tiers-partial", &json!({}));
+    assert!(!fixup_partial(&common));
+    set(t.path(), LAND_TIER_CHECKS, "fixup-partial", BY).unwrap();
+    assert!(fixup_partial(&common));
+    set(t.path(), LAND_TIER_CHECKS, "full", BY).unwrap();
+    assert!(!fixup_partial(&common));
+    let (_t, bad) = clone(
+        "tiers-partial-bad",
+        &json!({"land-tier-checks": {"state": "partial"}}),
+    );
+    assert!(!fixup_partial(&bad));
 }
 
 /// 468 T78: the lane's runner dispatches only where the record says `runner`; no record, or one that does not read, is the session's.

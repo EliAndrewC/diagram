@@ -145,6 +145,46 @@ fn the_second_gate_runs_beside_the_fix_up_check_and_an_ejecting_reply_reads_it()
     assert_eq!(of(&w, "landed")[0]["landed"], json!([one]));
 }
 
+/// [`COUNTED`] with what each gate was told: `<target>|<its attempt>|<what it keeps across a fix-up>`.
+const TOLD: &str = concat!(
+    "\t",
+    r#"@c=$$(git rev-parse --path-format=absolute --git-common-dir); echo "$@|$$L7R_LANE_ATTEMPT|$$L7R_KEPT_ACROSS" >> "$$c/gates""#,
+    "\n\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/gap\" ] && [ ! -f fixed.txt ]; then cat \"$$c/gap\"; exit 1; fi\n",
+);
+
+/// RED FIRST (468 T203; batch lane-196, 2026-12-05: its fix-up touched one file of rust/gate/crates/measure, yet the attempt after
+/// it kept nothing across the fix-up, 0 `kept across` lines, and ran 36 guard suites again): a snapshot batch's gates are told
+/// their attempt too, the gate beside the review marking its greens at `<batch>-<n>`, and the gate after the fix-up told what it
+/// keeps. Before it only `make land`'s attempt was told either, so the red attempt of a snapshot batch - the gate beside its
+/// review - marked nothing for a fix-up's attempt to stand on. At `fixup-partial`, so the review's finding, a red of no class in
+/// the class table, keeps every check the fix-up does not reach.
+#[test]
+fn a_snapshot_batch_s_gates_are_told_their_attempt_and_the_gate_after_its_fix_up_what_it_keeps() {
+    let w = review_world_with("lane-beside-told", TOLD);
+    let by = l7r_shared::tiers::By {
+        why: "468 T203's test",
+        who: "test",
+        utc: "2026-12-05T18:30:00Z",
+    };
+    let knob = l7r_shared::tiers::LAND_TIER_CHECKS;
+    l7r_shared::tiers::set(&w.clone, knob, "fixup-partial", by).unwrap();
+    std::fs::write(w.common.join("gap"), "a.txt - lines no test reaches: 3\n").unwrap();
+    w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(gates(&w), "done|lane-1-1|\n");
+    record(&w, "lane-1", &finding(&two));
+    assert_eq!(step(&l), Ok(true));
+    let fixed = fix_up(&w, "lane-1");
+    assert_eq!(step(&l), Ok(true));
+    let kept = format!(
+        "done|lane-1-2|{} lane-1-1 test,test-counters,cover,lint,dead,format,hooks reach",
+        &fixed[..10]
+    );
+    assert_eq!(gates(&w), format!("done|lane-1-1|\n{kept}\n"));
+}
+
 /// The gate's stand-in whose run main overtakes (468 T166): where the common directory names a commit in `main-takes`, it is pushed
 /// to `origin/main` (the GM's direct route mid-gate) and the gate "runs" on for up to 20 s, writing `ran-out` if nothing stops it.
 const OVERTAKEN: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/main-takes\" ]; then git push -q origin \"$$(cat \"$$c/main-takes\"):main\"; i=0; while [ $$i -lt 200 ]; do sleep 0.1; i=$$((i+1)); done; echo out > \"$$c/ran-out\"; fi\n";
