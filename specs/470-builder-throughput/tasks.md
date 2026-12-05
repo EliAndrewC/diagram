@@ -40,6 +40,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T144 [bugfix] the builder count steps down for an idle container's io wait alone: on 2026-12-05 the sampler stepped 5 to 2 at 22:04:36Z (another container io full avg60 7.0%, 0.11 cores) and 5 to 4 at 22:36:06Z (another container 3.4%, 0.02 cores) while the GM says no other container was active, and the count stays down 20 min a step after (HOST_UP_S); the rule (rust/gate/crates/measure/src/measure/sampler/adjust.rs, OTHER_IO_FULL60_PCT 3.0 OR OTHER_CPU_CORES 2.0) reads either alone - step down for another container only when its CPU is over its line (an idle container's io wait is report-only, as the host's own io line is since 470 T118), red-first on the two readings above
       research: rendering
+- [ ] T145 the ranking parses the pool and lane logs a second time where a remembered SCHED_OK holds a pick: builder_queue::remember's on_lane (rust/guard/shared/src/builder_queue/remember.rs, lines_of of both logs) under policy::passed::held_over, beside facts::Reads' own parse - pass the ranking's Reads in; found by 470 T142
+      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

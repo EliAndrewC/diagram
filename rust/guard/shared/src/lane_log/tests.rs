@@ -683,3 +683,69 @@ fn a_repair_spanning_features_answers_the_other_feature_s_ejected_task() {
     assert!(ejected_task(&after, &again, "462", "T621").is_some());
     assert_eq!(ejected_task(&after, &again, "462", "464:T82"), None);
 }
+
+// GUARD_EDIT_OK: feature 470 T142 - the split parse's tests
+/// A JSON-lines text past two parts: objects, a torn line, a line not an object, a blank, CRLF ends and a multi-byte character.
+fn log_text(lines: usize) -> String {
+    let mut text = String::new();
+    for i in 0..lines {
+        let line = match i % 7 {
+            3 => "{\"event\": \"done\", \"detail\": \"torn".to_owned(),
+            4 => "[1, 2]".to_owned(),
+            5 => String::new(),
+            6 => format!("{{\"i\": {i}, \"why\": \"stra\u{df}e\"}}\r"),
+            _ => format!(
+                "{{\"i\": {i}, \"event\": \"done\", \"detail\": \"461 T{i:02}\", \"pad\": \"{}\"}}",
+                "x".repeat(i % 40)
+            ),
+        };
+        text.push_str(&line);
+        text.push('\n');
+    }
+    text
+}
+
+#[test]
+fn the_split_parse_reads_the_lines_and_their_order_the_one_thread_reads() {
+    let one = |t: &str| -> Vec<Value> {
+        t.lines()
+            .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+            .filter(Value::is_object)
+            .collect()
+    };
+    let text = log_text(20_000);
+    assert!(text.len() > 4 * super::PART_BYTES, "{}", text.len());
+    assert!(super::parts(&text, super::PART_BYTES, 8).len() > 2);
+    let got = super::parse_lines(&text);
+    assert_eq!(got.len(), 11_429);
+    assert_eq!(got, one(&text));
+    // below two parts' bytes, the caller's thread alone
+    let small = log_text(50);
+    assert_eq!(super::parts(&small, super::PART_BYTES, 8).len(), 1);
+    assert_eq!(super::parse_lines(&small), one(&small));
+    assert!(super::parse_lines("").is_empty());
+    let file = std::env::temp_dir().join(format!("470-t142-lines-{}.jsonl", std::process::id()));
+    std::fs::write(&file, &text).unwrap();
+    assert_eq!(super::lines_of(&file), got);
+    std::fs::remove_file(&file).unwrap();
+}
+
+#[test]
+fn every_part_ends_at_a_line_s_end_and_the_parts_are_the_text() {
+    let text = "aaaa\nbb\ncccccc\nd\neeeeeeee\nf";
+    for (least, most) in [(1, 8), (3, 3), (5, 2), (100, 8), (0, 0)] {
+        let parts = super::parts(text, least, most);
+        assert_eq!(parts.concat(), text, "{least} {most}");
+        let ended = parts.iter().rev().skip(1).all(|p| p.ends_with('\n'));
+        assert!(ended && parts.len() <= most.max(1), "{parts:?}");
+    }
+    assert_eq!(
+        super::parts(text, 1, 8),
+        ["aaaa\n", "bb\ncccccc\n", "d\neeeeeeee\n", "f"]
+    );
+    // a last line past the cut, no `\n` after it: one part
+    assert_eq!(super::parts("ab\ncdefghij", 5, 2), ["ab\ncdefghij"]);
+    // a text ending at a line's end: no empty part after it
+    assert_eq!(super::parts("abc\nde\n", 1, 8), ["abc\n", "de\n"]);
+    assert!(super::parts("", 1, 8).is_empty());
+}

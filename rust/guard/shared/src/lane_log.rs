@@ -46,17 +46,81 @@ use serde_json::Value;
 pub mod write;
 
 /// A JSON-lines file's objects: none for a missing file, and a line that does not parse - the torn last line of a killed writer -
-/// skipped.
+/// skipped. A file past [`PART_BYTES`] is parsed in parts on threads of their own ([`parse_lines`]).
 #[must_use]
 pub fn lines_of(file: &Path) -> Vec<Value> {
     #[cfg(test)]
     PARSED.with_borrow_mut(|p| p.push(file.to_path_buf())); // GUARD_EDIT_OK: feature 470 T141 - a test build counts the parses
-    std::fs::read_to_string(file)
-        .unwrap_or_default()
-        .lines()
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .filter(Value::is_object)
-        .collect()
+    parse_lines(&std::fs::read_to_string(file).unwrap_or_default())
+}
+
+// GUARD_EDIT_OK: feature 470 T142 - the logs' parse split across threads, the same lines in the same order
+/// The least bytes a part of [`parse_lines`] holds (a GUESS knob, 470 T142): below twice this a text is parsed on the caller's
+/// thread, where a thread's start (tens of microseconds) is not worth it.
+pub const PART_BYTES: usize = 128 * 1024;
+
+/// The most parts [`parse_lines`] splits a text into (a GUESS knob, 470 T142): eight parts parsed the logs 4 to 8 times faster
+/// than one thread (2026-12-05).
+const MOST_PARTS: usize = 8;
+
+/// [`lines_of`]'s parse of `text`: each line's object, in order. THE PARSE IS SPLIT ACROSS THREADS (470 T142): the pool's log
+/// (1.6 MB, 9,342 lines) and the lane's (3.0 MB, 9,692) parsed into `serde_json` values were 0.31 of `make builder-next`'s 1.17
+/// billion instructions (callgrind 2026-12-05); timed in the test build on 2026-12-05, 16.8 to 34.2 ms and 22.7 to 32.5 ms on
+/// one thread, 3.5 to 4.3 ms and 4.9 to 6.0 ms in eight parts. Each part ends at a line's end ([`parts`]), so the lines and their
+/// order are the one thread's; a part whose thread cannot start is parsed on the caller's.
+#[must_use]
+pub fn parse_lines(text: &str) -> Vec<Value> {
+    let each = |part: &str| -> Vec<Value> {
+        part.lines()
+            .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+            .filter(Value::is_object)
+            .collect()
+    };
+    let parts = parts(text, PART_BYTES, MOST_PARTS);
+    if parts.len() < 2 {
+        return each(text);
+    }
+    std::thread::scope(|s| {
+        let started: Vec<_> = parts
+            .iter()
+            .map(|&p| {
+                (
+                    p,
+                    std::thread::Builder::new().spawn_scoped(s, move || each(p)),
+                )
+            })
+            .collect();
+        started
+            .into_iter()
+            .flat_map(|(p, h)| h.map_or_else(|_| each(p), joined))
+            .collect()
+    })
+}
+
+/// A part's lines from its thread, its panic raised again on the caller's.
+fn joined(h: std::thread::ScopedJoinHandle<'_, Vec<Value>>) -> Vec<Value> {
+    h.join().unwrap_or_else(|e| std::panic::resume_unwind(e))
+}
+
+/// `text` cut into at most `most` parts of at least `least` bytes each, every cut just past a `\n`, so each line lies whole in
+/// one part and the parts, in order, are `text`.
+fn parts(text: &str, least: usize, most: usize) -> Vec<&str> {
+    let count = (text.len() / least.max(1)).clamp(1, most.max(1));
+    let size = text.len().div_ceil(count);
+    let mut out = Vec::with_capacity(count);
+    let mut rest = text;
+    while rest.len() > size {
+        let Some(cut) = memchr::memchr(b'\n', &rest.as_bytes()[size..]) else {
+            break;
+        };
+        let (part, after) = rest.split_at(size + cut + 1);
+        out.push(part);
+        rest = after;
+    }
+    if !rest.is_empty() {
+        out.push(rest);
+    }
+    out
 }
 
 // GUARD_EDIT_OK: feature 470 T141 - the JSON-lines files parsed on a thread, kept in a test build
