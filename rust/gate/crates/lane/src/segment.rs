@@ -9,7 +9,11 @@
 //!   state `checking`, `finding the bad commit` (a red's placing or bisection), `rechecking` (the snapshot after an ejection),
 //!   `stuck` (a red no change can be ejected for, waiting for staging to move) or `stopped` (its runner's `stop` line, 470 T126)
 //!   (`promoting`); once develop moved, or before any snapshot, `promotion queue empty` - or `promotion: <m> waiting` while
-//!   staging holds changes no snapshot froze yet;
+//!   staging holds changes no snapshot froze yet; a stuck snapshot names each cause and where its repair stands, `stuck - <cause>:
+//!   <repair state>` (470 T130, [`stuck`]), a taking of main in conflict among them whatever the state;
+//! - EACH STAGE'S RUN past the first ends its state (470 T130; the GM 2026-12-05, "which iteration are we on"): `(rechecking, run
+//!   2)` - promotion's each re-check after an ejection since the snapshot first frozen ([`promotion_run`]), validation's the batch's
+//!   attempt number ([`validating`]);
 //! - VALIDATION (develop -> main), the last batch formed while it is open: `<k> validating since HH:MM (<state>), <j> waiting`, its
 //!   state what runs - `gate`, `review`, `gate + review`, `fix-up`, `fix-up check`, `rechecking` (the re-run after a fix-up),
 //!   `rechecking + fix-up check` - or its end stage, `pushing`, `ejecting` or `splitting` (`validating`); else `validation queue
@@ -76,7 +80,7 @@ pub fn line(common: &Path, cwd: &Path) -> String {
         &in_flight(common),
     );
     [
-        promotion(&lines, cwd),
+        promotion(&lines, common, cwd),
         validation(&lines, &developed, hold::standing(common).is_some()),
     ]
     .join(SEP)
@@ -172,6 +176,34 @@ fn waiting(m: usize) -> String {
     }
 }
 
+/// The state's run tail (470 T130; the GM 2026-12-05, "which iteration are we on"): `, run <k>`, nothing for the first run.
+fn run_no(k: usize) -> String {
+    if k > 1 {
+        format!(", run {k}")
+    } else {
+        String::new()
+    }
+}
+
+/// PROMOTION'S RUN: the snapshot `from[0]` (the tier's lines from it back, newest first) is run 1 plus one for each re-check
+/// after an ejection - each snapshot, back from it, cut after an ejection of its own snapshot before ([`tier_eject`]) - counted
+/// back to the snapshot first frozen, the first one cut after no ejection.
+fn promotion_run(from: &[Value]) -> usize {
+    let mut runs = 1;
+    let mut rest = from.get(1..).unwrap_or_default();
+    loop {
+        let before = rest
+            .iter()
+            .position(|x| x["event"] == "snapshot")
+            .unwrap_or(rest.len());
+        if !rest[..before].iter().any(tier_eject) {
+            return runs;
+        }
+        runs += 1;
+        rest = rest.get(before + 1..).unwrap_or_default();
+    }
+}
+
 /// Whether `l` is a line of the promotion's: the correctness tier's own, or an `eject` of one of its snapshots (`batch` `check-<n>`,
 /// written with no `tier`).
 fn promotion_line(l: &str) -> bool {
@@ -179,13 +211,20 @@ fn promotion_line(l: &str) -> bool {
         || (l.contains("\"event\":\"eject\"") && l.contains("\"batch\":\"check-"))
 }
 
-/// An `eject` line of a correctness tier's snapshot.
+/// An `eject` line of a correctness tier's snapshot that took a change out of `staging` - a revert that could not be made, whose
+/// `eject` line ejected nothing (470 T130), is none.
 fn tier_eject(v: &Value) -> bool {
-    v["event"] == "eject" && v["batch"].as_str().is_some_and(|b| b.starts_with("check-"))
+    v["event"] == "eject"
+        && v["why"] != stuck::NO_REVERT
+        && v["batch"].as_str().is_some_and(|b| b.starts_with("check-"))
 }
 
-/// PROMOTION (staging -> develop) from the lane's log read from its end (`lines`, newest first).
-fn promotion(lines: &[&str], cwd: &Path) -> String {
+/// PROMOTION (staging -> develop) from the lane's log read from its end (`lines`, newest first), the repairs under `common`. A
+/// taking of main in conflict ([`stuck`]) is said in the state's parentheses whatever the state: among a stuck snapshot's causes,
+/// else after its state (`checking; stuck - main conflict: r4 queued`), else after the queue's words.
+fn promotion(lines: &[&str], common: &Path, cwd: &Path) -> String {
+    let mut repairs = stuck::Repairs::new(common);
+    let conflict = repairs.conflict(lines, cwd);
     let ours: Vec<Value> = lines
         .iter()
         .filter(|l| promotion_line(l))
@@ -194,31 +233,71 @@ fn promotion(lines: &[&str], cwd: &Path) -> String {
     if let Some(at) = ours.iter().position(|v| v["event"] == "snapshot") {
         let v = &ours[at];
         // the ejection a snapshot was cut after: between it and the snapshot before
-        let after = ours[at + 1..]
-            .iter()
-            .take_while(|x| x["event"] != "snapshot")
-            .any(tier_eject);
-        if let Some(state) = promoting(v, &ours[..at], after) {
+        let mut runs = promotion_run(&ours[at..]);
+        let after = runs > 1;
+        if let Some(p) = promoting(v, &ours[..at], after) {
+            // an ejection of its own: the re-check to come is the next run
+            let ejected = ours[..at]
+                .iter()
+                .any(|x| x["batch"] == v["id"] && tier_eject(x));
+            if ejected && matches!(p, Promoting::Is("rechecking")) {
+                runs += 1;
+            }
+            let state = match (p, conflict) {
+                (Promoting::Stuck(owed), c) => {
+                    let mut causes: Vec<String> = Vec::new();
+                    for x in owed.iter().filter_map(|x| repairs.cause(x)).chain(c) {
+                        if !causes.contains(&x) {
+                            causes.push(x);
+                        }
+                    }
+                    if causes.is_empty() {
+                        "stuck".to_owned()
+                    } else {
+                        format!("stuck - {}", causes.join("; "))
+                    }
+                }
+                (Promoting::Is(s), Some(c)) => format!("{s}; stuck - {c}"),
+                (Promoting::Is(s), None) => s.to_owned(),
+            };
             let n = v["changes"].as_array().map_or(0, Vec::len);
             let m = staged_after(cwd, v["snapshot"].as_str().unwrap_or("develop"));
-            return format!("{n} promoting{} ({state}){}", since(v), waiting(m));
+            return format!(
+                "{n} promoting{} ({state}{}){}",
+                since(v),
+                run_no(runs),
+                waiting(m)
+            );
         }
     }
-    match staged_after(cwd, "develop") {
+    let queue = match staged_after(cwd, "develop") {
         0 => "promotion queue empty".to_owned(),
         m => format!("promotion: {m} waiting"),
+    };
+    match conflict {
+        Some(c) => format!("{queue} (stuck - {c})"),
+        None => queue,
     }
+}
+
+/// A snapshot's state as [`promoting`] reads it: a state's words, or stuck with its `owed` lines, oldest first, whose causes
+/// [`stuck::Repairs::cause`] names.
+enum Promoting<'a> {
+    Is(&'static str),
+    Stuck(Vec<&'a Value>),
 }
 
 /// The state of snapshot `v` from the tier's lines after it (`newer`, newest first), `after` an ejection or not; none once it moved
 /// `develop`. Its checks under way `checking` (`rechecking` after an ejection); a red of its own run, or any bisection line of its
 /// (`attribute`, `probe`, a prefix's run or move), `finding the bad commit`; an ejection of its `rechecking`, the snapshot again
-/// coming; its `owed` line with nothing ejected `stuck` (a red no change can be ejected for: the runner waits for staging to move);
-/// and, but where stuck, the runner's own `stop` after the newest `start` `stopped` (470 T126; an arbiter's `stop`, which names the
-/// snapshot, is none).
-fn promoting(v: &Value, newer: &[Value], after: bool) -> Option<&'static str> {
+/// coming; its `owed` line with nothing ejected `stuck` (a red no change can be ejected for: the runner waits for staging to move),
+/// with every owed line of its since its last ejection (470 T130: each names a cause); and, but where stuck, the runner's own
+/// `stop` after the newest `start` `stopped` (470 T126; an arbiter's `stop`, which names the snapshot, is none). A revert that
+/// could not be made writes an `eject` line that ejected nothing ([`tier_eject`]): no recheck (470 T130).
+fn promoting<'a>(v: &Value, newer: &'a [Value], after: bool) -> Option<Promoting<'a>> {
     let id = &v["id"];
     let mut state = if after { "rechecking" } else { "checking" };
+    let mut owed: Vec<&Value> = Vec::new();
     let mut stopped = false;
     for x in newer.iter().rev() {
         let mine = x["id"] == *id;
@@ -234,17 +313,22 @@ fn promoting(v: &Value, newer: &[Value], after: bool) -> Option<&'static str> {
             "attribute" | "probe" if mine && state != "rechecking" => {
                 state = "finding the bad commit"
             }
-            "eject" if x["batch"] == *id => state = "rechecking",
-            "owed" if mine && state == "finding the bad commit" => state = "stuck",
+            "eject" if x["batch"] == *id && tier_eject(x) => {
+                (state, owed) = ("rechecking", Vec::new());
+            }
+            "owed" if mine && matches!(state, "finding the bad commit" | "stuck") => {
+                state = "stuck";
+                owed.push(x);
+            }
             "stop" if x["id"].is_null() && x["batch"].is_null() => stopped = true,
             "start" => stopped = false,
             _ => {}
         }
     }
-    Some(if stopped && state != "stuck" {
-        "stopped"
-    } else {
-        state
+    Some(match (state, stopped) {
+        ("stuck", _) => Promoting::Stuck(owed),
+        (_, false) => Promoting::Is(state),
+        (_, true) => Promoting::Is("stopped"),
     })
 }
 
@@ -313,6 +397,8 @@ struct Running {
 ///   `ejecting`, each until a line of the others.
 ///
 /// A batch whose lines say nothing runs (none of the above standing) reads `gate`: the runner is between its steps.
+///
+/// Its RUN (470 T130), past the first, ends the state - `gate, run 3` - the batch's attempt number, `attempts/<batch>-<k>.log`'s `k`.
 fn validating(own: &[Value]) -> Option<String> {
     let mut r = Running {
         gate: true,
@@ -367,12 +453,19 @@ fn validating(own: &[Value]) -> Option<String> {
             parts.push(word);
         }
     }
-    Some(match (r.end, parts.is_empty()) {
+    // the attempt under way: the runner numbers each the batch's `run` lines so far plus one (`runner/run.rs`), so while a gate
+    // runs it is one past them, else the last run's
+    let ran = own.iter().filter(|x| x["event"] == "run").count();
+    let under_way = r.end.is_none() && (r.gate || r.recheck);
+    let state = match (r.end, parts.is_empty()) {
         (Some(end), _) => end.to_owned(),
         (None, true) => "gate".to_owned(),
         (None, false) => parts.join(" + "),
-    })
+    };
+    Some(format!("{state}{}", run_no(ran + usize::from(under_way))))
 }
+
+mod stuck;
 
 #[cfg(test)]
 mod tests;

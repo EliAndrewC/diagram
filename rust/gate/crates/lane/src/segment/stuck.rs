@@ -1,0 +1,157 @@
+//! WHY PROMOTION IS STUCK, AND WHERE ITS REPAIR STANDS (470 T130; the GM 2026-12-05: "If it's different things, then I probably
+//! would want to see that"; the format the coordinator relayed the same day): a stuck promotion reads `(stuck - <cause>: <repair
+//! state>)`, from the snapshot's `owed` lines, the repair entry each names (`repairs.jsonl`), the take-main line, the pool's log
+//! and the registry - files and refs alone, never `ps` or `/proc`. THE CAUSES, each with what clears it:
+//!
+//! - `main merge red` - the merge that took main into `staging` fails the checks (`snapshot/red.rs`'s `main_red`: its `integrate`
+//!   entry `why` `main`);
+//! - `main conflict` - main's merge into `staging` conflicts (`land`'s `take_main`: its `take-main` line names a `conflict`, its
+//!   entry `why` `main`). It holds no snapshot - the tier goes on over `staging` without main - so it stands until `staging` holds
+//!   that tip of main, or a later tip merges clean (a `take-main` line with `to`), beside whatever state the promotion is in;
+//! - `revert failed` - the change the red was placed on cannot be reverted (`eject_revert`'s `cannot`: its entry `why` `revert`);
+//! - `develop red` - `develop` red alone, no change to blame (`snapshot/red.rs` step 4: its entry `why` `develop`);
+//!
+//!   each of these four CLEARED AUTOMATICALLY at `lane-dispatch=runner`: the repair is owed through the tier's repair builder
+//!   (`dispatch::builder::tier::owe`), started headless by the tier's runner (468 T98, 468 T150), whose hand-in moves `staging`, and
+//!   the next snapshot runs it (at `session`, the coordinator briefs it). Where that builder ends with nothing handed in, the runner
+//!   wakes the coordinator (`tier::wake`), and nothing more is automatic;
+//! - `task ID clash` - the snapshot puts a task id on a second task line (464 T131, `snapshot::TAKEN`): NOTHING CLEARS IT
+//!   AUTOMATICALLY - its owed line alerts the coordinator, who removes the second line and runs `make file-staged`;
+//! - `can't eject` - the bisection ends on an earlier ejection or its revert (468 T76, `snapshot/red/stuck.rs`: its owed line's
+//!   `stuck` or `sources`; not in the GM's four, kept so it is not read as no cause): the round arbiter is asked once; NOTHING
+//!   CLEARS IT AUTOMATICALLY but a fix on `staging` whose snapshot runs green through it.
+//!
+//! THE REPAIR STATE ([`Repairs::state`]), the newest of the repair's own lines deciding: `r<n> handed in` (a `done` line of the
+//! pool's log answers it, `repair_of`: on `staging`, waiting for the next snapshot), `r<n> ended, coordinator alerted` (the lane's
+//! `woke` move for it: its builder ended with nothing handed in), `r<n> running in b<k>` (a `brief` line naming it, its tree still
+//! held in the registry), else `r<n> queued` (filed, no builder started). The clash reads `coordinator alerted` and the bisection's
+//! end `arbiter asked`, having no repair.
+
+use std::path::Path;
+
+use l7r_shared::builder_pool;
+use serde_json::Value;
+
+/// The `why` of an `eject` line that ejected nothing: a revert that could not be made (`eject_revert`'s `cannot`).
+pub(super) const NO_REVERT: &str = "revert";
+
+/// What a stuck cause's repair state is read from, each file read once and only where a cause needs it.
+pub(super) struct Repairs<'a> {
+    common: &'a Path,
+    entries: Option<Vec<Value>>,
+    pool: Option<Vec<Value>>,
+    lane: Option<Vec<Value>>,
+}
+
+impl<'a> Repairs<'a> {
+    pub(super) fn new(common: &'a Path) -> Self {
+        Self {
+            common,
+            entries: None,
+            pool: None,
+            lane: None,
+        }
+    }
+
+    fn entries(&mut self) -> &[Value] {
+        let common = self.common;
+        self.entries
+            .get_or_insert_with(|| crate::repairs::read(common))
+    }
+
+    /// The `why` of repair `repair`'s entry; none where no entry holds it.
+    fn why(&mut self, repair: &str) -> Option<String> {
+        let e = self
+            .entries()
+            .iter()
+            .rev()
+            .find(|e| e["repair"] == repair)?;
+        e["why"].as_str().map(str::to_owned)
+    }
+
+    /// Repair `repair`'s state (the module's doc).
+    pub(super) fn state(&mut self, repair: &str) -> String {
+        let common = self.common;
+        let pool = self.pool.get_or_insert_with(|| {
+            crate::log::lines_of(&common.join(l7r_shared::builder_queue::LOG))
+        });
+        // the newest of its own lines: (utc, what, tree)
+        let mut newest: Option<(String, &str, String)> = None;
+        let mut see = |utc: &Value, what: &'static str, tree: &Value| {
+            let utc = utc.as_str().unwrap_or_default().to_owned();
+            if newest.as_ref().is_none_or(|(u, _, _)| utc >= *u) {
+                newest = Some((utc, what, tree.as_str().unwrap_or_default().to_owned()));
+            }
+        };
+        for l in pool.iter() {
+            if l["event"] == "brief" && l["repair"] == repair {
+                see(&l["utc"], "brief", &l["tree"]);
+            } else if l["event"] == "done" && l["repair_of"] == repair {
+                see(&l["utc"], "done", &Value::Null);
+            }
+        }
+        let lane = self.lane.get_or_insert_with(|| crate::log::read(common));
+        for l in lane.iter() {
+            if l["event"] == crate::moves::MOVE
+                && l["move"] == crate::dispatch::WOKE
+                && l["repair"] == repair
+            {
+                see(&l["utc"], "woke", &Value::Null);
+            }
+        }
+        match newest {
+            Some((_, "done", _)) => format!("{repair} handed in"),
+            Some((_, "woke", _)) => format!("{repair} ended, coordinator alerted"),
+            Some((_, _, tree)) if held(common, &tree) => {
+                let name = Path::new(&tree)
+                    .file_name()
+                    .map_or(tree.clone(), |n| n.to_string_lossy().into_owned());
+                format!("{repair} running in {name}")
+            }
+            _ => format!("{repair} queued"),
+        }
+    }
+
+    /// The cause of owed line `x` with its repair state (the module's doc): none for a line naming nothing this reads.
+    pub(super) fn cause(&mut self, x: &Value) -> Option<String> {
+        if x["why"] == crate::snapshot::TAKEN {
+            return Some("task ID clash: coordinator alerted".to_owned());
+        }
+        if x["stuck"].is_string() || x["sources"].is_array() {
+            return Some("can't eject: arbiter asked".to_owned());
+        }
+        let repair = x["repair"].as_str()?;
+        let cause = match self.why(repair)?.as_str() {
+            "main" => "main merge red",
+            w if w == crate::snapshot::DEVELOP_RED => "develop red",
+            NO_REVERT => "revert failed",
+            _ => return None,
+        };
+        Some(format!("{cause}: {}", self.state(repair)))
+    }
+
+    /// A TAKING OF MAIN IN CONFLICT that stands (the module's doc): `main conflict: <repair state>`, from `lines` (the lane's log,
+    /// newest first) and `staging` read from `cwd`; none where the newest `take-main` line names no conflict or `staging` holds
+    /// that tip of main.
+    pub(super) fn conflict(&mut self, lines: &[&str], cwd: &Path) -> Option<String> {
+        let v = lines
+            .iter()
+            .filter(|l| l.contains("\"event\":\"take-main\""))
+            .find_map(|l| serde_json::from_str::<Value>(l).ok())?;
+        let main = v["main"].as_str().filter(|_| v["conflict"].is_array())?;
+        if crate::lane::git(cwd, &["merge-base", "--is-ancestor", main, "staging"]).is_some() {
+            return None;
+        }
+        Some(match v["repair"].as_str() {
+            Some(r) => format!("main conflict: {}", self.state(r)),
+            None => "main conflict".to_owned(),
+        })
+    }
+}
+
+/// Whether the registry under `common` holds `tree` for a task.
+fn held(common: &Path, tree: &str) -> bool {
+    builder_pool::read(common)
+        .iter()
+        .any(|t| !t.free() && t.tree == Path::new(tree))
+}

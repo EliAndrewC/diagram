@@ -211,12 +211,27 @@ fn promotion_reads_its_state_checking_finding_stuck_or_rechecking_and_empty_once
         json!({"event": "eject", "batch": "check-1", "change": "p", "why": "red"}),
         owed,
     ];
+    // 470 T130: the re-check its run 2, past the first said
     lines(root, &ejected);
-    assert!(segment(root).starts_with(&reads("rechecking")));
+    assert!(segment(root).starts_with(&reads("rechecking, run 2")));
     let mut again = ejected.to_vec();
     again.push(tier("check-2", "snapshot", 0));
     lines(root, &again);
-    assert!(segment(root).starts_with(&reads("rechecking")));
+    assert!(segment(root).starts_with(&reads("rechecking, run 2")));
+    // the re-check red and ejecting again: run 3 to come, and run 3 once cut; its bisection is no further run
+    let mut third = again.clone();
+    third.push(tier("check-2", "run", 1));
+    third.push(
+        json!({"event": "run", "tier": "check", "id": "check-2", "code": 1, "prefix": "abc"}),
+    );
+    lines(root, &third);
+    assert!(segment(root).starts_with(&reads("finding the bad commit, run 2")));
+    third.push(json!({"event": "eject", "batch": "check-2", "change": "q", "why": "red"}));
+    lines(root, &third);
+    assert!(segment(root).starts_with(&reads("rechecking, run 3")));
+    third.push(tier("check-3", "snapshot", 0));
+    lines(root, &third);
+    assert!(segment(root).starts_with(&reads("rechecking, run 3")));
     // the snapshot after that one checks as any other: the ejection was two snapshots back
     again.push(tier("check-2", "run", 0));
     again.push(tier("check-2", "moved", 0));
@@ -371,7 +386,7 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
         (vec![run(1), at("attribute", json!({}))], "splitting"),
         (
             vec![run(1), at("run", json!({"n": 2, "code": 0, "prefix": "a"}))],
-            "splitting",
+            "splitting, run 2",
         ),
         (
             vec![run(1), at("eject", json!({"change": "a"}))],
@@ -383,9 +398,30 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
                 at("eject", json!({"change": "a"})),
                 at("again", json!({})),
             ],
-            "gate",
+            "gate, run 2",
         ),
-        (vec![run(1), at("flaky", json!({"again": true}))], "gate"),
+        (
+            vec![run(1), at("flaky", json!({"again": true}))],
+            "gate, run 2",
+        ),
+        // 470 T130: the attempt under way past the first - a re-run after a fix-up, a third gate
+        (
+            vec![run(1), fixup.clone(), fixed.clone()],
+            "rechecking, run 2",
+        ),
+        (
+            vec![
+                run(1),
+                at("again", json!({})),
+                run(1),
+                at("again", json!({})),
+            ],
+            "gate, run 3",
+        ),
+        (
+            vec![run(1), run(1), at("push", json!({}))],
+            "pushing, run 2",
+        ),
         (vec![run(1), at("flaky", json!({}))], "splitting"),
         (vec![at("owed", json!({"line": "info"}))], "gate"),
     ] {
@@ -451,4 +487,250 @@ fn a_start_reads_in_the_zone_given_with_no_date_or_am_pm_and_none_where_date_can
     );
     assert_eq!(super::clock(AT, Some("UTC")).as_deref(), Some("16:55"));
     assert_eq!(super::clock("not a time", None), None);
+}
+
+/// 470 T130: the repair entries, one a line, `repair` and `why` each.
+fn repairs(dir: &Path, entries: &[(&str, &str)]) {
+    let text: String = entries
+        .iter()
+        .map(|(r, why)| json!({"repair": r, "kind": "integrate", "why": why}).to_string() + "\n")
+        .collect();
+    put(dir, ".git/l7r-lane/repairs.jsonl", &text);
+}
+
+/// 470 T130: the pool's log, one line a value.
+fn pool_log(dir: &Path, lines: &[serde_json::Value]) {
+    let text: String = lines.iter().map(|l| l.to_string() + "\n").collect();
+    put(dir, ".git/builder-pool.log", &text);
+}
+
+/// A line of snapshot `check-5`'s, `event` with `extra`.
+fn tier5(event: &str, extra: serde_json::Value) -> serde_json::Value {
+    let mut v =
+        json!({"utc": AT, "event": event, "tier": "check", "id": "check-5", "changes": ["p", "q"]});
+    for (k, x) in extra.as_object().into_iter().flatten() {
+        v[k] = x.clone();
+    }
+    v
+}
+
+/// Snapshot `check-5` run red, then `more`.
+fn red5(more: &[serde_json::Value]) -> Vec<serde_json::Value> {
+    let mut v = vec![
+        tier5("snapshot", json!({})),
+        tier5("run", json!({"code": 1})),
+    ];
+    v.extend_from_slice(more);
+    v
+}
+
+fn reads5(state: &str) -> String {
+    format!("2 promoting since {} ({state}) · ", local(AT))
+}
+
+#[test]
+fn a_stuck_promotion_names_its_cause_from_its_owed_lines_and_the_repair_entries() {
+    let dir = repo("lane-segment-stuck-cause");
+    let root = dir.path();
+    let owed = |extra: serde_json::Value| tier5("owed", extra);
+    repairs(root, &[("r1", "main"), ("r2", "develop"), ("r3", "revert")]);
+    // the merge that took main found red by the bisection: its integrate entry's `why` main
+    lines(
+        root,
+        &red5(&[
+            tier5("attribute", json!({})),
+            owed(json!({"why": "check-red", "repair": "r1"})),
+        ]),
+    );
+    assert!(segment(root).starts_with(&reads5("stuck - main merge red: r1 queued")));
+    // develop red alone: its probe, its one repair's `why` develop (a line that owes nothing, the repair already open, the same)
+    lines(
+        root,
+        &red5(&[
+            tier5("probe", json!({"code": 1})),
+            owed(json!({"why": "check-red", "repair": "r2", "info": true})),
+        ]),
+    );
+    assert!(segment(root).starts_with(&reads5("stuck - develop red: r2 queued")));
+    // stuck on its re-check: the run ends the state
+    let mut rechecked = vec![
+        json!({"utc": AT, "event": "snapshot", "tier": "check", "id": "check-4", "changes": ["o", "p", "q"]}),
+        json!({"event": "eject", "batch": "check-4", "change": "o", "why": "red"}),
+    ];
+    rechecked.extend(red5(&[
+        tier5("probe", json!({"code": 1})),
+        owed(json!({"why": "check-red", "repair": "r2"})),
+    ]));
+    lines(root, &rechecked);
+    assert!(segment(root).starts_with(&reads5("stuck - develop red: r2 queued, run 2")));
+    // a revert that cannot be made: its `eject` line `why` revert ejects nothing - no recheck
+    let mut cannot = red5(&[
+        json!({"event": "eject", "batch": "check-5", "change": "p", "repair": "r3", "why": "revert"}),
+        owed(json!({"why": "check-red", "change": "p", "repair": "r3"})),
+    ]);
+    lines(root, &cannot);
+    assert!(segment(root).starts_with(&reads5("stuck - revert failed: r3 queued")));
+    // nor does it make the next snapshot a recheck
+    cannot.push(
+        json!({"utc": AT, "event": "snapshot", "tier": "check", "id": "check-6", "changes": ["q"]}),
+    );
+    lines(root, &cannot);
+    assert!(segment(root).starts_with(&format!("1 promoting since {} (checking) · ", local(AT))));
+    // a task id taken twice (464 T131): the coordinator's to fix
+    lines(root, &red5(&[owed(json!({"why": "taken-ids"}))]));
+    assert!(segment(root).starts_with(&reads5("stuck - task ID clash: coordinator alerted")));
+    // a bisection ending on a change it cannot eject (468 T76): `stuck`, or a later snapshot's `sources`
+    lines(
+        root,
+        &red5(&[owed(
+            json!({"why": "check-red", "stuck": "p", "sources": []}),
+        )]),
+    );
+    assert!(segment(root).starts_with(&reads5("stuck - can't eject: arbiter asked")));
+    lines(
+        root,
+        &red5(&[owed(json!({"why": "check-red", "sources": ["x.rs:1"]}))]),
+    );
+    assert!(segment(root).starts_with(&reads5("stuck - can't eject: arbiter asked")));
+    // two causes of one snapshot: each once, in the order owed
+    lines(
+        root,
+        &red5(&[
+            owed(json!({"why": "taken-ids"})),
+            tier5("probe", json!({"code": 1})),
+            owed(json!({"why": "check-red", "repair": "r2"})),
+            owed(json!({"why": "check-red", "repair": "r2", "info": true})),
+        ]),
+    );
+    assert!(segment(root).starts_with(&reads5(
+        "stuck - task ID clash: coordinator alerted; develop red: r2 queued"
+    )));
+    // a repair no entry holds, or an entry of no cause this names: stuck, no cause to name
+    repairs(root, &[("r8", "red")]);
+    for r in ["r9", "r8"] {
+        lines(
+            root,
+            &red5(&[owed(json!({"why": "check-red", "repair": r}))]),
+        );
+        assert!(segment(root).starts_with(&reads5("stuck")));
+    }
+}
+
+#[test]
+fn a_stuck_cause_reads_its_repair_queued_running_ended_or_handed_in_from_the_logs_and_the_registry()
+{
+    let dir = repo("lane-segment-stuck-repair");
+    let root = dir.path();
+    pool(root, "x");
+    repairs(root, &[("r2", "develop")]);
+    let tier = red5(&[
+        tier5("probe", json!({"code": 1})),
+        tier5("owed", json!({"why": "check-red", "repair": "r2"})),
+    ]);
+    lines(root, &tier);
+    assert!(segment(root).starts_with(&reads5("stuck - develop red: r2 queued")));
+    let b1 = root.join("b1").display().to_string();
+    let b3 = root.join("b3").display().to_string();
+    let brief = |tree: &str, at: &str| json!({"utc": at, "event": "brief", "tree": tree, "repair": "r2", "kind": "fix"});
+    // briefed into b1, which the registry holds
+    pool_log(root, &[brief(&b1, "2026-12-05T17:00:00Z")]);
+    assert!(segment(root).starts_with(&reads5("stuck - develop red: r2 running in b1")));
+    // a brief whose tree is free again, nothing handed in: queued
+    pool_log(root, &[brief(&b3, "2026-12-05T17:00:00Z")]);
+    assert!(segment(root).starts_with(&reads5("stuck - develop red: r2 queued")));
+    // its builder ended with nothing handed in: the runner's `woke` move
+    pool_log(root, &[brief(&b1, "2026-12-05T17:00:00Z")]);
+    let mut woke = tier.clone();
+    woke.push(
+        json!({"utc": "2026-12-05T17:10:00Z", "event": "move", "move": "woke", "repair": "r2"}),
+    );
+    woke.push(
+        json!({"utc": "2026-12-05T17:11:00Z", "event": "move", "move": "woke", "repair": "r7"}),
+    );
+    lines(root, &woke);
+    assert!(segment(root).starts_with(&reads5(
+        "stuck - develop red: r2 ended, coordinator alerted"
+    )));
+    // briefed again after the alert: running
+    pool_log(
+        root,
+        &[
+            brief(&b1, "2026-12-05T17:00:00Z"),
+            brief(&b1, "2026-12-05T17:20:00Z"),
+        ],
+    );
+    assert!(segment(root).starts_with(&reads5("stuck - develop red: r2 running in b1")));
+    // handed in: on staging, the next snapshot to come
+    pool_log(
+        root,
+        &[
+            brief(&b1, "2026-12-05T17:20:00Z"),
+            json!({"utc": "2026-12-05T17:30:00Z", "event": "done", "repair_of": "r2", "handed_in": true}),
+            json!({"utc": "2026-12-05T17:40:00Z", "event": "done", "repair_of": "r5"}),
+        ],
+    );
+    assert!(segment(root).starts_with(&reads5("stuck - develop red: r2 handed in")));
+}
+
+#[test]
+fn a_taking_of_main_in_conflict_reads_stuck_main_conflict_until_staging_holds_that_main_or_main_is_taken(
+) {
+    let dir = repo("lane-segment-conflict");
+    let root = dir.path();
+    let base = git(root, &["rev-parse", "HEAD"]);
+    git(root, &["update-ref", "refs/heads/develop", &base]);
+    git(root, &["update-ref", "refs/heads/staging", &base]);
+    git(root, &["checkout", "-qb", "side"]);
+    commit(root, "m.txt", "m\n");
+    let main = git(root, &["rev-parse", "HEAD"]);
+    git(root, &["checkout", "-q", "main"]);
+    let conflict =
+        json!({"event": "take-main", "main": main, "conflict": ["a.rs"], "repair": "r4"});
+    lines(root, std::slice::from_ref(&conflict));
+    assert_eq!(
+        segment(root),
+        "promotion queue empty (stuck - main conflict: r4 queued) · validation queue empty\n"
+    );
+    // a conflict line naming no repair: the cause alone
+    let bare = json!({"event": "take-main", "main": main, "conflict": ["a.rs"]});
+    lines(root, &[bare]);
+    assert!(segment(root).starts_with("promotion queue empty (stuck - main conflict) · "));
+    // beside a snapshot under way: its own state, then the conflict
+    lines(
+        root,
+        &[
+            conflict.clone(),
+            json!({"utc": AT, "event": "snapshot", "tier": "check", "id": "check-7", "changes": ["p"]}),
+        ],
+    );
+    assert!(segment(root).starts_with(&format!(
+        "1 promoting since {} (checking; stuck - main conflict: r4 queued) · ",
+        local(AT)
+    )));
+    // beside a stuck snapshot: one more cause
+    repairs(root, &[("r2", "develop")]);
+    let mut both = vec![conflict.clone()];
+    both.extend(red5(&[tier5(
+        "owed",
+        json!({"why": "check-red", "repair": "r2"}),
+    )]));
+    lines(root, &both);
+    assert!(segment(root).starts_with(&format!(
+        "2 promoting since {} (stuck - develop red: r2 queued; main conflict: r4 queued) · ",
+        local(AT)
+    )));
+    // a later tip of main taken clean: the conflict no longer stands
+    lines(
+        root,
+        &[
+            conflict.clone(),
+            json!({"event": "take-main", "main": "x", "to": "y"}),
+        ],
+    );
+    assert!(segment(root).starts_with("promotion queue empty · "));
+    // the repair handed in: staging holds that tip of main, though no later take-main line was written
+    git(root, &["update-ref", "refs/heads/staging", &main]);
+    git(root, &["update-ref", "refs/heads/develop", &main]);
+    lines(root, &[conflict]);
+    assert!(segment(root).starts_with("promotion queue empty · "));
 }

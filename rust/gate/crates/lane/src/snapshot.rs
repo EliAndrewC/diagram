@@ -58,6 +58,8 @@ mod first;
 mod red;
 pub mod waits;
 
+pub(crate) use red::DEVELOP_RED;
+
 /// Every line of the correctness tier carries this as its `tier`.
 pub const TIER: &str = "check";
 /// The goal every check of the tier is run under, first (the module's doc, step 3): the Makefile's do-nothing `check-tier`.
