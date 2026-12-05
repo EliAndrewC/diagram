@@ -1034,3 +1034,20 @@ process reviewer notes know that that is what we decided."): one repair builder 
 later ejection joining the running repair, one commit handed in per task - 468 T200; `docs/process-decisions.md`, "One repair
 builder for promotion's ejected commits". The reviewer's part is to measure it after it lands, not to decide it.
 
+For the process reviewer, 2026-12-05 - validation's fix-up rounds, and A/B trials of the process (the GM, dictated):
+
+<!-- SOURCE: GM NOTES -->
+> Okay. Well, I feel like the rerun gate should be partial, right? I mean, even if they rerun fast, that's not guaranteed to be the case because we will always have some tests and checks which are inherently slow. So being able to skip them probably massively speeds up the process, right? And then as for one fix-up per batch, that seems fine for now, and I don't want to change that part now, even though I do want to change the rerun gate to be partial now. But I think that the question of whether one fix-up per batch or multiple fix-ups per batch are better is something that I would like the process reviewer to look at. I would similarly like the process reviewer to look at whether or not the fix-up starting immediately and doing things iteratively seems to be better or worse in practice. Like, we could try it both ways and then check, which again, I don't want to do now, but that's the kind of thing that the process reviewer should be able to, to check. And in fact, to be honest, um, here's an idea that I think the process reviewer should generally be able to do for this kind of thing, which is tunable or configurable, which is that we could A/B test this in the sense of having some random percentage of executions do things one way, and then other times it is done a different way, and then our measurements can tell us over a large sample size which one seems to work better. And even ideally, we would look at not only the overall numbers on what seemed to work better, but perhaps what degenerative cases we had, where when it worked a lot better in one case than another, then was that for a specific class of types of changes? Because that is the kind of thing that we could perhaps detect and optimize around if it turned out to be the case that some categories of changes had very different behaviors in terms of how their problems are most efficiently fixed. Like, if some of our static checks benefit from one type of approach, but then lint errors or unit test failures benefit from a different type of approach than the checks which read the code and enforce research citations being a certain way, then that would be a good thing to know. So please pass all of that along to the process reviewer for when we start it so that the notes reflect this, and then go ahead and make that change to make reruns partial, unless there's some reason why we aren't doing that that I'm unaware of.
+<!-- END SOURCE -->
+
+What the reviewer owes from it:
+- **One fix-up per batch, or several** (`runner/run/fixup.rs`, `Fix::spent`): which is better in practice. Kept at one for now.
+- **The fix-up's start**: today it starts at the gate's first one-pass red, and a review reply arriving later joins it (468
+  T30); against waiting for both the gate and the review. Kept as is for now.
+- **A/B trials as a general tool**: a tunable or configurable choice run one way in a random share of executions and the other
+  way in the rest, the measurements telling over a large sample which works better - and not only overall: the degenerate
+  cases, where one way was far better, read for the CLASS of change or red behind them (static checks, lint, unit tests, the
+  research-citation checks), so the process can route by class where classes behave differently.
+- Decided the same message and built now, not the reviewer's: validation's re-run after a fix-up is partial - 468 T203;
+  `docs/process-decisions.md`, "Validation re-runs only what the fix-up touched".
+

@@ -1294,6 +1294,18 @@ The run's stop rule held 18 follow-ups. The GM, asked which to release: "yes ple
 
 Headless builders DO read the fixed prefix from cache: 29 builder launches over two days each read 11.7-13.0k tokens (the system prompt and tools) on their first request and wrote ~20k. In-session general-purpose subagents read a median 18.7k and wrote ~23k; defined-agent subagents (spec-fidelity, escalation-check, ...) usually read 0 and wrote 7-14k. The ~20k each launch writes is per-launch content placed before stable content: the working directory and environment, then both CLAUDE.md files, the git status and the brief. Under the prompt-cache rule above, the fix is order - the stable text ahead of the tree and git status - filed as a 470 task (the cache order).
 
+## Validation re-runs only what the fix-up touched (the GM, 2026-12-05)
+
+**DECIDED** (the GM, ~18:15Z, dictated): "I feel like the rerun gate should be partial, right? I mean, even if they rerun fast,
+that's not guaranteed to be the case because we will always have some tests and checks which are inherently slow. So being able
+to skip them probably massively speeds up the process ... go ahead and make that change to make reruns partial, unless there's
+some reason why we aren't doing that that I'm unaware of." The reason it was whole: 461 FR-008 ("Nothing of the existing checks
+is dropped: a change lands only through the same gate") and the knob `land-tier-checks` = `full`, "moved only on the GM's
+words" - these are those words. Nothing is dropped: the first attempt ran every check over the batch, and the re-run covers
+everything the fix-up's commit can reach (its crates and their reverse dependents, its files' lint, the hook suites its paths
+select, spec-lint and the push checks over its delta); a main that moved meanwhile reruns whole. Built as 468 T203. Kept as he
+said: ONE fix-up per batch, and a fix-up that starts at the first one-pass red - both handed to the process reviewer.
+
 ## One repair builder for promotion's ejected commits (the GM, 2026-12-05)
 
 **DECIDED** (the GM, ~18:00Z, dictated: "I actually would like you to make this change now before we move forward"), after he
