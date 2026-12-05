@@ -185,8 +185,8 @@ pub(crate) fn verdict(input: &Value, pool: &[Tree]) -> Said {
 }
 
 /// An `Agent` call's verdict (470 T107): [`verdict`], and a marker it passes refused unless its type is the builder's own agent
-/// (`builder_brief::AGENT`), which loads no CLAUDE.md. A workflow's `agent()` call is held to [`verdict`] alone: a defined type is
-/// its `GUARDED` rule's there, so the builder's type has no road through a script.
+/// (`builder_brief::AGENT`), which loads no CLAUDE.md. A workflow's `agent()` call is held to it too (470 T116), its `builder` type
+/// let through the `GUARDED` rule.
 pub(crate) fn dispatched(input: &Value, pool: &[Tree]) -> Said {
     let said = verdict(input, pool);
     let kind = input

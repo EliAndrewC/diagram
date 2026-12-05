@@ -2,8 +2,8 @@
 //! HELD TO THE GUARDS ITS AGENTS WOULD MEET AS AGENT CALLS, because no Agent hook fires for an agent a workflow spawns (research R20). An untyped `agent(` is
 //! refused (`GP_OK` with a reason is the escape, its model decided as an ad-hoc Agent call's is: a reading tier named - an untyped stage may only read; a typed ad-hoc call the same, or no model and `SESSION_MODEL:` in the call where its type is measured to inherit, 451 T216, T217); a defined agent of this project runs through the saved `check-wave` workflow; and each unit of
 //! `check-wave` is put through every `PreToolUse` hook an Agent call meets, the first refusal refusing the whole run. A script the
-//! other rules pass has each ad-hoc `agent()` call put through `builder_brief_hooks::verdict` (451 T360), so a builder sent into a pool
-//! tree from a workflow carries the brief's marker as an Agent dispatch must: its prompt is the call's first argument, read where it
+//! other rules pass has each ad-hoc `agent()` call put through `builder_brief_hooks::dispatched` (451 T360, 470 T116), so a builder sent into a pool
+//! tree from a workflow carries the brief's marker, and goes as the `builder` agent (no model, the one defined type not `GUARDED`), as an Agent dispatch must: its prompt is the call's first argument, read where it
 //! is a string literal or literals joined by `+`, escapes unescaped. NOT read: a prompt held in a variable or built by a call, and a
 //! tree or marker interpolated as `${...}` - such a call passes unseen.
 
@@ -13,7 +13,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::{json, Value};
 
-use crate::guards::agent_model_hooks::{decided, inheriting, INHERITS, READING};
+use crate::guards::agent_model_hooks::{decided, inheriting, session_type, INHERITS, READING};
 use crate::guards::builder_brief_hooks::{self, Said};
 use crate::guards::finished_run_hooks::runs::realpath;
 use crate::protocol::{Answer, Event, Guard};
@@ -201,6 +201,16 @@ fn script_verdict(script: &str, root: &Path) -> String {
             return format!("UNTYPED {}", short(&call));
         }
         used = used || kind.is_none();
+        // 470 T116: the builder's own agent is no check - a script sends it as an Agent dispatch does, on the session's model where its
+        // file pins none (`agent_model_hooks::session_typed`'s rule), its brief held by `briefs` below
+        let builder = kind.as_deref() == Some(builder_brief::AGENT)
+            && session_type(&root.join(format!(".claude/agents/{}.md", builder_brief::AGENT)));
+        if builder {
+            match model_of(&call) {
+                Some(m) => return format!("SESSION {} {m} {}", builder_brief::AGENT, short(&call)),
+                None => continue,
+            }
+        }
         if let Some(k) = kind.as_ref().filter(|k| *k == "?" || ours.contains(k)) {
             return format!("GUARDED {k}");
         }
@@ -271,7 +281,8 @@ fn prompt_of(call: &str) -> Option<String> {
 }
 
 /// What `builder_brief_hooks` says of each ad-hoc `agent()` call whose prompt is a literal (451 T360): a builder sent from a workflow
-/// is held to the marker as an Agent dispatch is - a defined type is the `GUARDED` rule's. None of the pool's registries is read for
+/// is held to the marker and to the builder agent's type as an Agent dispatch is (`dispatched`, 470 T116) - any other defined type is
+/// the `GUARDED` rule's. None of the pool's registries is read for
 /// a script that names no clone's tree, no marker and no STOP POINT line.
 fn briefs(script: &str, clones: &Path) -> Vec<(Said, String)> {
     // a pool tree stands under the resolver's `.clones/` today and `.worktrees/` in the develop branch layout (463 T025, FR-008: a
@@ -293,7 +304,7 @@ fn briefs(script: &str, clones: &Path) -> Vec<(Said, String)> {
             let prompt = prompt_of(call)?;
             let label = opening(&prompt);
             let input = json!({"tool_name": "Agent", "tool_input": {"subagent_type": kind, "prompt": prompt}});
-            Some((builder_brief_hooks::verdict(&input, &pool), label))
+            Some((builder_brief_hooks::dispatched(&input, &pool), label))
         })
         .filter(|(said, _)| *said != Said::Pass)
         .collect()
@@ -323,6 +334,10 @@ fn brief_answers(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> {
                 &event.input,
                 session,
             );
+            // a script names the type `agentType` (470 T116): the Agent tool's words, said in the script's
+            let text = text
+                .replace("Send the same prompt", "Send the same call")
+                .replace("subagent_type", "agentType");
             return vec![Answer::Refuse(format!(
                 "{text}\n(Workflow agent() call: '{call}')"
             ))];
@@ -576,6 +591,11 @@ fn refusal(got: &str) -> String {
             };
             format!("{}Only {} inherit it. To read, fetch, translate or extract, name model: \"sonnet\"; for anything that judges or\nbuilds, agentType: \"general-purpose\" with NO model and `SESSION_MODEL: <what it judges or builds, two words or more>`\ninside the call - in its prompt or a comment.\n", bold(&head), inheriting())
         }
+        "SESSION" => {
+            let (typ, rest) = rest.split_once(' ').unwrap_or((rest, ""));
+            let (model, call) = rest.split_once(' ').unwrap_or((rest, ""));
+            format!("{}Its file pins no model so that it runs on the session's: omit model.\n", bold(&format!("an agent() call of type `{typ}` names the model `{model}`: {call}")))
+        }
         "GUARDED" => format!("{}No Agent hook fires inside a workflow, so a defined check is held to its guards (bundle, owed, freeze, round caps,\ndecide-first) only when its units are known before the run - as check-wave's args are:\n  Workflow({{name: \"check-wave\", args: {{agentType: \"<job>\", units: [{{label: \"<unit>\", prompt: \"<its prompt>\"}}, ...]}}}})\nAn agentType computed at run time is refused the same way: name it literally.\n", bold(&format!("`{rest}` runs through the check-wave workflow, not a script of its own."))),
         "UNIT" => {
             let (label, why) = rest.split_once('\n').unwrap_or((rest, ""));
@@ -584,7 +604,7 @@ fn refusal(got: &str) -> String {
         _ => bold(rest),
     };
     // The model rule's refusals name no source: message-check (451 T216) ruled the trailer a word their reader can spare.
-    if matches!(kind, "UNTYPED" | "MODEL" | "NAMED" | "PINNED") {
+    if matches!(kind, "UNTYPED" | "MODEL" | "NAMED" | "PINNED" | "SESSION") {
         return body.trim_end().to_owned();
     }
     format!("{body}{TRAILER}")

@@ -5,7 +5,8 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{
-    agent_hooks, agent_type, call_end, calls, decide, judge, literal, prompt_of, verdict, Ctx,
+    agent_hooks, agent_type, call_end, calls, decide, judge, literal, prompt_of, refusal, verdict,
+    Ctx,
 };
 use crate::protocol::{Answer, Event};
 use crate::shared::session::Session;
@@ -71,19 +72,31 @@ fn a_scripts_agent_calls_are_held_to_the_rules() {
         "GUARDED quote-check"
     );
     assert_eq!(script("agent('x', {agentType: t})", &d, &ctx), "GUARDED ?");
-    // repair r214, review f214: a defined type whose file pins no model (`builder`) is refused in a script whatever it names, so no
-    // named model passes here either
+    // 470 T116: the builder's own agent, its file pinning no model, is no check - a script sends it with no model, as an Agent
+    // dispatch does, and a model named on it is refused (repair r214 refused it as GUARDED whatever it named, leaving no road)
     std::fs::write(
         d.join(".claude/agents/builder.md"),
         "---\nname: builder\n---\n",
     )
     .unwrap();
-    for call in [
+    assert_eq!(script("agent('x', {agentType: 'builder'})", &d, &ctx), "");
+    assert!(script(
         "agent('x', {agentType: 'builder', model: 'opus'})",
-        "agent('x', {agentType: 'builder'})",
-    ] {
-        assert_eq!(script(call, &d, &ctx), "GUARDED builder", "{call}");
-    }
+        &d,
+        &ctx
+    )
+    .starts_with("SESSION builder opus agent('x'"));
+    assert!(refusal("SESSION builder opus agent('x')").contains("omit model"));
+    // a builder file that pins a model is a defined agent as any other
+    std::fs::write(
+        d.join(".claude/agents/builder.md"),
+        "---\nname: builder\nmodel: opus\n---\n",
+    )
+    .unwrap();
+    assert_eq!(
+        script("agent('x', {agentType: 'builder'})", &d, &ctx),
+        "GUARDED builder"
+    );
     assert_eq!(
         script("agent('x', {agentType: 'Plan', model: 'haiku'})", &d, &ctx),
         ""
@@ -446,9 +459,27 @@ fn a_builder_s_agent_call_is_held_to_the_builder_brief() {
         assert!(refused(&got, "(Workflow agent() call: '"), "{prompt}");
     }
     let marker = format!("BUILDER-BRIEF 451 T334 KIND=fix JOBS=1 TREE={t}");
-    // the marker on its own line after the quote, or after an escaped newline, and borne out by the pool: passes
-    assert!(run(&format!("agent(`{marker}\nWork in {t}.`, {opts})")).is_empty());
-    assert!(run(&format!("agent('Brief:\\n{marker}', {opts})")).is_empty());
+    // the marker on its own line after the quote, or after an escaped newline, borne out by the pool and sent as the builder agent:
+    // passes
+    std::fs::write(
+        d.join(".claude/agents/builder.md"),
+        "---\nname: builder\n---\n",
+    )
+    .unwrap();
+    let typed = "{agentType: 'builder'}";
+    assert!(run(&format!("agent(`{marker}\nWork in {t}.`, {typed})")).is_empty());
+    assert!(run(&format!("agent('Brief:\\n{marker}', {typed})")).is_empty());
+    // 470 T116: a marker borne out is refused on any other type, as an Agent dispatch is (470 T107), in the script's words
+    let gp = run(&format!("agent(`{marker}`, {opts})"));
+    assert!(refused(&gp, "sent as agentType \"general-purpose\""));
+    assert!(refused(
+        &gp,
+        "Send the same call with agentType \"builder\""
+    ));
+    let none = run(&format!(
+        "// GP_OK: a deliberate stage\nagent(`{marker}`, {{model: 'sonnet'}})"
+    ));
+    assert!(refused(&none, "sent with no agentType"));
     // a marker for another task's tree is refused; the escape on its own line passes, and is logged
     let other = format!("BUILDER-BRIEF 451 T335 KIND=fix JOBS=1 TREE={t}");
     assert!(refused(
@@ -521,7 +552,16 @@ fn the_new_layout_s_pool_trees_are_read_from_a_workflow() {
     let held = matches!(&got[..], [Answer::Refuse(r)] if r.contains("make builder-brief T=T334 F=451 KIND="));
     assert!(held);
     let marker = format!("BUILDER-BRIEF 451 T334 KIND=fix JOBS=1 TREE={t}");
-    assert!(run(&format!("agent(`{marker}\nWork in {t}.`, {opts})")).is_empty());
+    // sent as the builder agent (470 T116)
+    std::fs::write(
+        d.join(".claude/agents/builder.md"),
+        "---\nname: builder\n---\n",
+    )
+    .unwrap();
+    assert!(run(&format!(
+        "agent(`{marker}\nWork in {t}.`, {{agentType: 'builder'}})"
+    ))
+    .is_empty());
     // the coordinator's own tree is no builder's: naming it is no dispatch into the pool
     let own = format!("agent('Summarize {}/x.md', {opts})", coordinator.display());
     assert!(run(&own).is_empty());
