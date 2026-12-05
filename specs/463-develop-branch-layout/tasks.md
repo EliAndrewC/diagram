@@ -77,3 +77,5 @@ Written 2026-12-05 (UTC), once step 12 landed and a batch through it (plan.md St
       research: rendering
 - [ ] T94 (waits: T034 lands) step 11, 463 T81's second part (its builder, 2026-12-01: 'its tick won't show it'): author's claim.rs 'is the MIRROR' refusal still names only the old layout's mirror; name the new layout's .worktrees/ trees in it too, when step 11 removes the old shape's arms
       research: rendering
+- [ ] T194 make layout-check STEP=park after step 13's deletion (T193) reads as if the park never ran: exit 2, '4 of 6', NOTs that /diagram/.clones/diagram-backlog/.git holds no layout-parked-pending and 'the old tree /diagram/.clones/diagram-backlog is gone from disk - git worktree prune' for a clone no longer there, and it lists the park's moves as actions; it should read the park done and deleted (rust/gate/crates/task/src/builder_tree/layout/park.rs grounds), or the step retired with step 11's R0 - output in migration.md, Step 13's deletion
+      research: rendering

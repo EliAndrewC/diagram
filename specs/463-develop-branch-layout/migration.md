@@ -586,3 +586,72 @@ After it the check reads "2 of 3 preconditions stand", its NOT "the clone is par
 **Rollback.** `make layout-restore STEP=park` (the caches cold, counted above), then step 8's restore directly, step 11 not yet
 run; (b) by moving the two files back; (c) by one `mv` back per clone, `/diagram/.worktrees/.parked/<name>` to
 `/diagram/.clones/<name>`, nothing else to restore.
+
+## Step 13's deletion (463 T193; 2026-12-05)
+
+Run by a builder from its pool tree `/diagram/.worktrees/b1`. Outputs: scratchpad `463-t193-grounds-a.txt`,
+`463-t193-grounds-bcde.txt`, `463-t193-layout-check-before.txt`, `463-t193-delete.txt`, `463-t193-after.txt`,
+`463-t193-layout-check-after.txt`, `463-t193-layout-check-park-after.txt`.
+
+**The ruling** (the GM, 2026-12-05 ~17:20Z, on T193's line, replacing the session's archive ruling): "I think we can just
+straightforwardly get rid of those old clones and stuff without archiving them". So no archive, no bundle, no tar: every tip
+reachable from `/diagram` is quoted once below; the commits no tip reaches (reflog-only, `git fsck` unreachable, dropped stash
+entries, `lost-found/`) and every non-git file of the park (the three patches, the `.moved-463` copies, the logs) went with it,
+not re-counted (the job's (f) lists, which only fed the archive the ruling withdrew).
+
+**The grounds (job 0), each standing before anything was deleted.**
+
+- (a) The layout working: T191 and T192 ticked on `origin/main` (`- [x] T191`, `- [x] T192` in its `tasks-done.md`, after
+  `git -C /diagram fetch origin`); lane-201's `1982d7ff37` ("463-develop-branch-layout: T035 T190 T191 T192 ticked (make
+  land)") an ancestor of `origin/main`. `make layout-check`, exit 0: "step trees (463 step 7) - 5 of 5 preconditions stand",
+  among them "nothing but the layout's own trees stands under /diagram/.worktrees". `git -C /diagram worktree list`: `/diagram`
+  on `main` and the 11 trees under `/diagram/.worktrees/` (`b1` to `b6`, `check`, `coordinator`, `land`, `pages`, `review`),
+  no path under `.parked`.
+- (b) The parked `.git`, `/diagram/.worktrees/.parked/diagram-backlog.git`: 57 refs, 3 stash entries, "45 of 45 reachable from a
+  ref of /diagram; unreached: none" (each distinct tip - each ref, each stash entry, HEAD - `git -C /diagram cat-file -e` and
+  `git -C /diagram rev-list --count <tip> --not --glob='refs/*'` 0); `worktrees/` entries 0.
+- (c) The two whole clones: `diagram-backlog-pages` - status lines 0 (`--untracked-files=all`), stash 0, worktrees 1, "5 of 5
+  reachable", ignored 71, HEAD `b6b6dc4a05`; `diagram-research` - status lines 0, stash 0, worktrees 1, "8 of 8 reachable",
+  ignored 53, HEAD `6514ef010a`. The ignored files deleted with them (T192's ruling: each regenerable).
+- (d) Nothing reads the park: `/diagram/.git/objects/info/` holds `commit-graph` and `packs`, no `alternates`, and no tree's git
+  directory has one; processes with a cwd under `.parked` 0 (`ls -l /proc/*/cwd`), with an open file under it 0
+  (`ls -l /proc/*/fd`), both re-read just before the first `rm`; `git grep -n '\.parked'` over `rust`, `scripts` and the
+  `Makefile`, tests left out: `rust/gate/crates/task/src/builder_tree/layout/park.rs` and the `Makefile`'s `layout-move` help
+  line alone.
+- (e) The parked `.git`'s `github-credentials` byte-equal to `/diagram/.git`'s (`cmp`). Its other entries - git's own, the
+  `.moved-463` copies step 8 left, the logs, locks and three patches of step 8's inventory - deleted by the ruling, not classed.
+
+**The deletion (job 1)**, sizes by `du -sm` first: `diagram-backlog.git` 1,423 MB, `diagram-backlog.json` 1 MB,
+`diagram-backlog-pages` 776 MB, `diagram-research` 1,085 MB. One at a time, each exit 0:
+
+- 2026-12-05T17:20:43Z `rm -rf "/diagram/.worktrees/.parked/diagram-backlog.git"`
+- 2026-12-05T17:20:45Z `rm -rf "/diagram/.worktrees/.parked/diagram-backlog.json"`
+- 2026-12-05T17:20:45Z `rm -rf "/diagram/.worktrees/.parked/diagram-backlog-pages"`
+- 2026-12-05T17:20:45Z `rm -rf "/diagram/.worktrees/.parked/diagram-research"`
+- 2026-12-05T17:20:46Z `rmdir "/diagram/.worktrees/.parked"`
+
+`df -m /diagram` used 246,248 MB before, 242,979 after: 3,269 MB freed. No path outside `.parked` touched: `/diagram/.clones/`
+still holds `.render-sync.log`, `.render-sync.running`, `.render-sync.status`, `.session-clones`, `.sync.lock`, `.tools`,
+`RESEARCH-CLAIMS.md` and its lock. No layout line (no command deletes).
+
+**After.** `git -C /diagram fsck --connectivity-only` exit 0, nothing but dangling objects. `git -C /diagram worktree list` the
+same 12 lines as in (a), no `.parked` path. `git -C /diagram status --porcelain` empty, on `main`. `make layout-check`, exit 0,
+"5 of 5 preconditions stand". `make layout-check STEP=park`, exit 2, "4 of 6 preconditions stand": with the park gone it reads
+"the clone is not parked yet: /diagram/.worktrees/.parked/diagram-backlog.git is free" as ok and its two NOTs are that
+`/diagram/.clones/diagram-backlog/.git` holds no `layout-parked-pending` and that "the old tree /diagram/.clones/diagram-backlog"
+is not gone from disk's wording for a clone no longer there - the step's own reading, not a ground; filed as T194.
+`make layout-restore STEP=park` is not run: with neither the clone's `.git` nor the parked one standing, `park.rs`'s
+`restore_grounds` holds it, "nothing to put back".
+
+**FR-007's four places, as `make layout-check` prints them after:** (1) the lane's log, `/diagram/.git/l7r-lane`: `lane.jsonl`
+9,022 rows sha256 `088099fd1deb0653`, `repairs.jsonl` 248 rows sha256 `59c928c71b14d080`, `findings.jsonl` 510 rows sha256
+`28a00aca8185203e`, `attempts/` 1,754 files; (2) the pool's trees: 11 in the registry, each "stands" (`coordinator`, `b1` 463
+T193, `b2` to `b6`, `check`, `land` lane, `review`, `pages`); (3) the build caches: the 11 trees' caches under
+`/home/agent/.cache/l7r-cargo-target/`, each present. The old trees' 11 caches (79,596 MB at step 12), left to the sweep, counted
+again by hand (`du -sm`, the check does not print them): 5 stand, 62 MB - `diagram-backlog`, `-b2` and `-b3` 13 each,
+`-land-tooling` 12, `-tooling` 11; the six large ones (`-t269`, `-b1`, `-t270`, `-land`, `-t271`, `-check`, 79,539 MB) are gone,
+the sweep's; (4) the hand-ins in flight: `refs/l7r` base 1, batch 1, done 9,
+fixup-ended 40, hand-in 3, held 1, keep 11, kept 1; `staging` `8b8e7e0771`, `develop` `09329729cb`, `main` `1492548cac`.
+SC-005 closed: the old clone, its parked `.git` and the two old clones are gone, and nothing reads them.
+
+**Rollback.** None: a restore would need only a clone of `origin`, which holds every commit a ground read.
