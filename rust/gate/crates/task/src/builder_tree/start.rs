@@ -122,7 +122,7 @@ fn subject_tasks(subject: &str) -> Vec<(String, String)> {
 }
 
 /// The first task `line` names (other than `id` of `key`) whose done commit `staging` holds and `develop` lacks (470 T34): by its
-/// done ref (`refs/l7r/done/<feature>-<task>`) at a commit so held, else by a commit of `develop..staging` whose subject is that
+/// done ref (`refs/l7r/done/<feature>-<task>`) or a task branch naming it (463 T152) at a commit so held, else by a commit of `develop..staging` whose subject is that
 /// task's hand-in (`subject_tasks`): `(<feature> <task>, its short sha)`. WHY: 470 T30's line named T27, whose done commit sat on
 /// staging alone, and its tree was handed out at develop without it - its builder brought T27 in by hand.
 fn staging_task(clone: &Path, key: &str, id: &str, line: &str) -> Option<(String, String)> {
@@ -133,19 +133,25 @@ fn staging_task(clone: &Path, key: &str, id: &str, line: &str) -> Option<(String
     let range = format!("{}..{STAGING}", super::base::DEVELOP);
     let log = text(&git(clone, &["log", "--format=%H%x09%s", &range]).1);
     let short = |sha: &str| sha.get(..10).unwrap_or(sha).to_owned();
+    // its done ref or a task branch naming it (463 T152, by T148's reader); an unreadable read finds none, as a failed rev-parse did
+    let refs = l7r_shared::builder_queue::task_refs::read(clone).unwrap_or_default();
     named.into_iter().find_map(|(f, t)| {
-        let by_ref = format!("{}{f}-{t}^{{commit}}", l7r_shared::builder_queue::DONE_REFS);
-        let (code, out) = git(clone, &["rev-parse", "-q", "--verify", &by_ref]);
-        let sha = text(&out);
-        let held = code == Some(0)
-            && git(clone, &["merge-base", "--is-ancestor", &sha, STAGING]).0 == Some(0)
-            && git(
-                clone,
-                &["merge-base", "--is-ancestor", &sha, super::base::DEVELOP],
-            )
-            .0 != Some(0);
-        let found = if held {
-            Some(sha)
+        let name = format!("{f}-{t}");
+        let held = refs.iter().filter(|r| r.name == name).find(|r| {
+            git(clone, &["merge-base", "--is-ancestor", &r.commit, STAGING]).0 == Some(0)
+                && git(
+                    clone,
+                    &[
+                        "merge-base",
+                        "--is-ancestor",
+                        &r.commit,
+                        super::base::DEVELOP,
+                    ],
+                )
+                .0 != Some(0)
+        });
+        let found = if let Some(r) = held {
+            Some(r.commit.clone())
         } else {
             log.lines().find_map(|l| {
                 let (sha, subject) = l.split_once('\t')?;

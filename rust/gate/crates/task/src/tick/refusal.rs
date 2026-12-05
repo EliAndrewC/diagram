@@ -274,17 +274,20 @@ fn off_main(root: &Path, f: &str) -> bool {
 
 /// The files of THIS task's own commits that HEAD holds and origin/main does not, one a line (464 T109): a commit ahead of
 /// origin/main, no commit of the same patch on main (`--cherry-pick`), and either kept under the task's done ref
-/// (`refs/l7r/done/<key>-<task>`) or naming the feature's key and the task in its subject (`461 T194, T199: ...`). WHY: under the
+/// (`refs/l7r/done/<key>-<task>`) or a task branch naming it (463 T152), or naming the feature's key and the task in its subject (`461 T194, T199: ...`). WHY: under the
 /// staged tiers the coordinator's clone stands at staging's tip, ahead of main with every other task's hand-in, and the whole of
 /// `origin/main..HEAD` refused 13 ticks on 2026-11-30 ~05:20Z over other tasks' files (`Makefile`).
 fn own_ahead(root: &Path, feature: &str, task: &str) -> String {
     let key = crate::builder_tree::feature_key(feature);
-    let done = format!("{}{key}-{task}", crate::builder_done::REFS);
-    let (_, sha) = git(
-        root,
-        &["rev-parse", "-q", "--verify", &format!("{done}^{{commit}}")],
-    );
-    let done = String::from_utf8_lossy(&sha).trim().to_owned();
+    // its done ref's commit and each task branch's naming it (463 T152, by T148's reader); an unreadable read keeps none, as a
+    // failed rev-parse did
+    let name = format!("{key}-{task}");
+    let done: Vec<String> = l7r_shared::builder_queue::task_refs::read(root)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|r| r.name == name)
+        .map(|r| r.commit)
+        .collect();
     let own_subject = |subject: &str| {
         let words: Vec<&str> = subject
             .split(|c: char| !c.is_ascii_alphanumeric())
@@ -305,7 +308,7 @@ fn own_ahead(root: &Path, feature: &str, task: &str) -> String {
     let mut files = String::new();
     for line in String::from_utf8_lossy(&out).lines() {
         let (sha, subject) = line.split_once(' ').unwrap_or((line, ""));
-        if sha == done || own_subject(subject) {
+        if done.iter().any(|d| d == sha) || own_subject(subject) {
             let (_, names) = git(root, &["show", "--name-only", "--format=", sha]);
             files.push_str(&String::from_utf8_lossy(&names));
         }

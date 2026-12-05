@@ -173,3 +173,30 @@ fn a_hand_in_names_each_task_built_here_after_its_handed_in_line() {
     );
     assert_eq!(got, want);
 }
+
+#[test]
+fn a_task_branch_staging_lacks_is_listed_once_by_its_full_name() {
+    // 463 T152 (step 9, unit B2e): a hand-in kept on a two-task branch is one ref, named in full, not `refs/l7r/done/` and a name
+    let (_dir, root, _e, tree) = held("done-off-branch", "T01");
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    put(&tree, "scripts/e.py", "v = 1\n");
+    git(&tree, &["add", "-A"]);
+    git(&tree, &["commit", "-qm", "9001 T01, T02: lost"]);
+    let lost = git(&tree, &["rev-parse", "HEAD"]);
+    git(
+        &root,
+        &["update-ref", "refs/heads/task/9001-T01+T02", &lost],
+    );
+    assert_eq!(
+        super::super::off_staging(&root),
+        format!("builder-done: 1 done commit(s) refs/heads/staging does not hold:\n  refs/heads/task/9001-T01+T02 {} - NEVER REACHED STAGING (lost work): make carry COMMIT={lost} in a tree at staging, then make file-staged\n", &lost[..10])
+    );
+    // a build half's branch waits on the closing half of both its tasks
+    let line = json!({"event": "done", "tree": tree, "detail": "9001 T01,T02", "commit": lost, "base": "start"});
+    builder_tree::log_in(&root.join(".git"), &line);
+    assert!(
+        super::super::off_staging(&root).contains(&format!("  refs/heads/task/9001-T01+T02 {} (a build half) - waits on its closing half: make builder-brief T=T01,T02 F=9001 KIND=closing-half\n", &lost[..10])),
+        "{}",
+        super::super::off_staging(&root)
+    );
+}

@@ -292,3 +292,21 @@ fn an_ejection_unreadable_where_git_fails_refuses() {
         said.contains("cannot be read against the lane's log") && said.contains("bad config");
     assert!(words, "{said}");
 }
+
+#[test]
+fn a_landed_note_over_a_commit_its_task_branch_keeps_refuses_as_its_done_ref_s() {
+    // 463 T152 (step 9, unit B2e): a hand-in kept on its handout's task branch, here as its second task, is the task's own commit
+    // as its done ref is, whatever its subject says
+    let dir = repo("landed-branch");
+    let root = root_of(&dir);
+    put(&root, "scripts/c.py", "z = 1\n");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "a hand-in"]);
+    let landed = || landed_refusal(&root, "9001-x", "T01", "landed").unwrap();
+    assert_eq!(landed(), "");
+    git(
+        &root,
+        &["update-ref", "refs/heads/task/9001-T02+T01", "HEAD"],
+    );
+    assert!(landed().starts_with("the NOTE says landed, but scripts/c.py is committed"));
+}

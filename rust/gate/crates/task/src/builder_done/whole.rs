@@ -53,6 +53,34 @@ fn closing(feature: &str, tasks: &str) -> String {
     format!("make builder-brief T={tasks} F={feature} KIND=closing-half")
 }
 
+/// The closing half's brief for the tasks the ref `refname` stands for in `all` (a task branch's each, 463 T152), the first's
+/// feature the brief's and another feature's task named `<feature>:<task>` as `lane_log::own` reads it.
+fn closing_of(all: &[Done], refname: &str) -> String {
+    let split = |n: &str| {
+        n.rsplit_once('-')
+            .map_or((n.to_owned(), String::new()), |(f, t)| {
+                (f.to_owned(), t.to_owned())
+            })
+    };
+    let own: Vec<(String, String)> = all
+        .iter()
+        .filter(|d| d.refname == refname)
+        .map(|d| split(&d.name))
+        .collect();
+    let lead = own.first().map_or(String::new(), |(f, _)| f.clone());
+    let tasks: Vec<String> = own
+        .iter()
+        .map(|(f, t)| {
+            if *f == lead {
+                t.clone()
+            } else {
+                format!("{f}:{t}")
+            }
+        })
+        .collect();
+    closing(&lead, &tasks.join(","))
+}
+
 /// The line where `handed in to the lane` stands (rule 2): a build half's (`base` `start`) says it waits off `staging`; each task of
 /// `also` built in full by the hand-in (468 T161) is named after it, passed over by `make builder-next` and the pool-idle Stop.
 pub(super) fn lane_line(
@@ -119,7 +147,13 @@ pub(super) fn off_staging_of(clone: &Path, read: Result<Vec<Done>, String>) -> S
     let shas: Vec<String> = all.iter().map(|d| d.sha.clone()).collect();
     let mut held = held_by(clone, STAGING, &shas);
     held.extend(held_by(clone, "origin/main", &shas));
-    let off: Vec<_> = all.iter().filter(|d| !held.contains(&d.sha)).collect();
+    // one line a ref (463 T152): a task branch stands for each of its tasks, `dones` giving one `Done` a task
+    let mut off: Vec<&Done> = Vec::new();
+    for d in all.iter().filter(|d| !held.contains(&d.sha)) {
+        if !off.iter().any(|o| o.refname == d.refname) {
+            off.push(d);
+        }
+    }
     if off.is_empty() {
         return String::new();
     }
@@ -133,31 +167,28 @@ pub(super) fn off_staging_of(clone: &Path, read: Result<Vec<Done>, String>) -> S
         let last = lines.iter().rev().find(|l| l["commit"] == d.sha.as_str());
         let field = |k: &str| last.and_then(|l| l[k].as_str());
         let base = field("base");
-        let (feature, task) = d.name.rsplit_once('-').unwrap_or((&d.name, ""));
         let short = d.sha.get(..10).unwrap_or(&d.sha);
+        let name = &d.refname;
         let _ = if base == Some("start") {
             writeln!(
                 out,
-                "  refs/l7r/done/{} {short} (a build half) - waits on its closing half: {}",
-                d.name,
-                closing(feature, task)
+                "  {name} {short} (a build half) - waits on its closing half: {}",
+                closing_of(&all, name)
             )
         } else if let Some(r) = field("repair_of").filter(|_| base != Some("staged")) {
             if let Some(batch) = ended(common.as_deref(), r) {
                 writeln!(
                     out,
-                    "  refs/l7r/done/{} {short} (the lane's repair {r}) - its batch {batch} has ended, so none carries it: close it with make repair-moot R={r} REASON=\"<why it is moot, two words or more>\"",
-                    d.name
+                    "  {name} {short} (the lane's repair {r}) - its batch {batch} has ended, so none carries it: close it with make repair-moot R={r} REASON=\"<why it is moot, two words or more>\""
                 )
             } else {
                 writeln!(
                 out,
-                "  refs/l7r/done/{} {short} (the lane's repair {r}) - waits on its batch, which carries it: make lane",
-                d.name
+                "  {name} {short} (the lane's repair {r}) - waits on its batch, which carries it: make lane"
             )
             }
         } else {
-            writeln!(out, "  refs/l7r/done/{} {short} - NEVER REACHED STAGING (lost work): make carry COMMIT={} in a tree at staging, then make file-staged", d.name, d.sha)
+            writeln!(out, "  {name} {short} - NEVER REACHED STAGING (lost work): make carry COMMIT={} in a tree at staging, then make file-staged", d.sha)
         };
     }
     out

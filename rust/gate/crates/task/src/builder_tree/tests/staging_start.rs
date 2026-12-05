@@ -231,3 +231,32 @@ fn a_line_naming_a_task_whose_done_commit_only_staging_holds_starts_at_staging_s
     on_staging(&root, "9001 T01: an earlier part");
     assert_eq!(at(), None);
 }
+
+#[test]
+fn a_line_naming_a_task_its_task_branch_keeps_at_a_staging_only_commit_starts_at_staging_s_tip() {
+    // 463 T152 (step 9, unit B2e): a done commit kept on its handout's task branch, here as its second task, is found as by its
+    // done ref, whatever its subject says
+    let (_dir, root) = world("pool-staging-branch");
+    let (develop, _) = three(&root, "- [ ] T02 another task\n");
+    let at = || crate::builder_tree::staging_start(&root, "9001", &["T01".to_owned()]);
+    let done = on_staging(&root, "a hand-in");
+    filed(&root, &done, "- [ ] T01 after T09\n");
+    assert_eq!(at(), None);
+    git(
+        &root,
+        &["update-ref", "refs/heads/task/9001-T08+T09", &done],
+    );
+    assert_eq!(
+        at(),
+        Some(format!(
+            "T01's line names 9001 T09, whose done commit {} staging holds and develop lacks",
+            &done[..10]
+        ))
+    );
+    // a branch develop holds too: none
+    git(
+        &root,
+        &["update-ref", "refs/heads/task/9001-T08+T09", &develop],
+    );
+    assert_eq!(at(), None);
+}
