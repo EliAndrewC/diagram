@@ -19,7 +19,7 @@ use super::super::{line, tick, HOLD_S};
 /// `pick` says, `at_sleep` run at each sleep; the lines it returned and the sleeps it took.
 fn run(
     common: &Path,
-    pick: &dyn Fn() -> Option<String>,
+    pick: &dyn Fn() -> Vec<String>,
     at_sleep: &dyn Fn(usize),
 ) -> (Vec<String>, usize) {
     let clock = Cell::new(1000.0);
@@ -70,14 +70,14 @@ fn landed(common: &Path, b: &str) {
 fn a_pick_offered_with_no_builder_in_flight_wakes_the_wait_once_it_stands() {
     let t = TempDir::new("lane-wake-offer");
     let c = t.path();
-    let offered: RefCell<Option<String>> = RefCell::new(None);
+    let offered: RefCell<Vec<String>> = RefCell::new(Vec::new());
     let pick = || offered.borrow().clone();
     let (lines, sleeps) = run(c, &pick, &|n| match n {
         10 => landed(c, "lane-183"),
         20 => landed(c, "lane-184"),
         30 => {
             landed(c, "lane-185");
-            *offered.borrow_mut() = Some("463 T159".to_owned());
+            *offered.borrow_mut() = vec!["463 T159".to_owned()];
         }
         _ => {}
     });
@@ -103,7 +103,7 @@ fn the_pick_offered_as_the_wait_started_or_one_that_goes_within_its_grace_wakes_
     // 1000 s is 00:16:40; the item is due at 00:50, the 400th sleep (3000 s)
     let row = json!({"utc": "1970-01-01T00:00:00Z", "at": 0, "note": "ends it", "when": "1970-01-01T00:50", "state": "open", "reminded": 0});
     std::fs::write(c.join(owed_due::FILE), format!("{row}\n")).unwrap();
-    let offered: RefCell<Option<String>> = RefCell::new(Some("468 T184".to_owned()));
+    let offered: RefCell<Vec<String>> = RefCell::new(vec!["468 T184".to_owned()]);
     let pick = || offered.borrow().clone();
     let (lines, sleeps) = run(c, &pick, &|n| {
         let now = match n {
@@ -115,7 +115,56 @@ fn the_pick_offered_as_the_wait_started_or_one_that_goes_within_its_grace_wakes_
             200 | 300 => Some("463 T163"),
             _ => return,
         };
-        *offered.borrow_mut() = now.map(ToOwned::to_owned);
+        *offered.borrow_mut() = now.into_iter().map(ToOwned::to_owned).collect();
+    });
+    assert_eq!(sleeps, 400, "{lines:?}");
+    assert_eq!(lines.len(), 1, "{lines:?}");
+    assert!(lines[0].starts_with("owed: #1 ends it"), "{lines:?}");
+}
+
+/// RED FIRST (468 T185, the tier review of lane-190's f248): a pick X offered from the start stands, and a task Y the policy ranks
+/// below it becomes offerable (its waits met, or newly filed) - `make builder-next` would hand Y to a second free tree, so the wait
+/// wakes once Y has stood its grace, though the top pick never changed.
+#[test]
+fn a_task_offered_below_a_standing_pick_wakes_the_wait_once_it_stands() {
+    let t = TempDir::new("lane-wake-offer-below");
+    let c = t.path();
+    let offered: RefCell<Vec<String>> = RefCell::new(vec!["468 T184".to_owned()]);
+    let pick = || offered.borrow().clone();
+    let (lines, sleeps) = run(c, &pick, &|n| {
+        if n == 30 {
+            *offered.borrow_mut() = vec!["468 T184".to_owned(), "463 T163".to_owned()];
+        }
+    });
+    // Y first seen at sleep 30, said once it has stood GRACE_S (120 sleeps of 5 s)
+    assert_eq!(sleeps, 150, "{lines:?}");
+    assert_eq!(
+        lines.last().unwrap(),
+        "lane: make builder-next offers 463 T163 with no builder in flight (10 minutes; as this wait started it offered 468 T184) - make builder-next names it"
+    );
+}
+
+/// The work offered as the wait started, pick and next alike, is the session's already: their order changing wakes nothing, nor
+/// does a next pick that goes and comes back. Ended by an owed item, so the test does not spin.
+#[test]
+fn the_pick_and_next_offered_as_the_wait_started_wake_nothing_in_any_order() {
+    let t = TempDir::new("lane-wake-offer-order");
+    let c = t.path();
+    // 1000 s is 00:16:40; the item is due at 00:50, the 400th sleep (3000 s)
+    let row = json!({"utc": "1970-01-01T00:00:00Z", "at": 0, "note": "ends it", "when": "1970-01-01T00:50", "state": "open", "reminded": 0});
+    std::fs::write(c.join(owed_due::FILE), format!("{row}\n")).unwrap();
+    let both = vec!["468 T184".to_owned(), "463 T163".to_owned()];
+    let offered: RefCell<Vec<String>> = RefCell::new(both.clone());
+    let pick = || offered.borrow().clone();
+    let (lines, sleeps) = run(c, &pick, &|n| {
+        let now = match n {
+            // the order swaps at 50, the next goes at 100 and comes back at 150
+            50 => vec!["463 T163".to_owned(), "468 T184".to_owned()],
+            100 => vec!["468 T184".to_owned()],
+            150 => both.clone(),
+            _ => return,
+        };
+        *offered.borrow_mut() = now;
     });
     assert_eq!(sleeps, 400, "{lines:?}");
     assert_eq!(lines.len(), 1, "{lines:?}");

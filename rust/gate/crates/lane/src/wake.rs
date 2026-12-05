@@ -143,8 +143,8 @@ pub struct Wait<'a> {
     /// Whether a builder could be handed work now - a pool tree free under the count and a pick (`l7r_shared::builder_queue::idle`,
     /// 470 T114) - asked only once a handout refusal this wait saw standing stands no more; none where the clone has no pool.
     pub pool_idle: Option<&'a dyn Fn() -> bool>,
-    /// The pick `make builder-next` would offer with no builder in flight and how long a new one must stand before it wakes the wait
-    /// (468 T184, [`offer`]); none where the clone has no pool.
+    /// The pick and next picks `make builder-next` would offer with no builder in flight and how long a new one must stand before
+    /// it wakes the wait (468 T184, T185, [`offer`]); none where the clone has no pool.
     pub offer: Option<offer::Offer<'a>>,
 }
 
@@ -508,8 +508,8 @@ fn secs(now: f64) -> u64 {
 ///   more - `develop` or `origin/main` moved - and the pool is idle (`Wait::pool_idle`: a tree free under the count, a pick), asked
 ///   once at that moment and the refusal then forgotten, so a builder freed later (which wakes the session itself) wakes nothing
 ///   here. A record already stale when the wait starts is the pool-idle Stop's, never a wake of every wait armed after it.
-/// - A PICK OFFERED (468 T184, [`offer`]): with no refusal standing, a pick `make builder-next` would offer with no builder in
-///   flight, other than the one offered as the wait started, that has stood `LANE_OFFER_GRACE_S` - the 10:03Z-12:33Z stall of
+/// - A PICK OFFERED (468 T184, T185, [`offer`]): with no refusal standing, a pick or next pick `make builder-next` would offer
+///   with no builder in flight, not offered as the wait started, that has stood `LANE_OFFER_GRACE_S` - the 10:03Z-12:33Z stall of
 ///   2026-12-05, when tasks had waited on landings and no refusal stood.
 ///
 /// The moved pair is merged first with no side effect ([`pair`], the tier review's f226): every lane landing moves `origin/main`,

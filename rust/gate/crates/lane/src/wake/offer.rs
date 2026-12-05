@@ -6,7 +6,8 @@
 //! what `make builder-next` would offer while no builder is in flight ([`Offer::pick`]), and wakes once where that pick is not the
 //! one offered as the wait started (nothing, or another) and has stood [`Offer::grace_s`] - whatever kept it from being offered
 //! before. A session's own run (463 T159) is offered by `make builder-next` as any task is once its waits are met, so it wakes the
-//! same way. Asked only while no handout refusal stands: that is [`super::served`]'s wake.
+//! same way. Asked only while no handout refusal stands: that is [`super::served`]'s wake. Since 468 T185 the comparison is of the
+//! pick and its next picks (`Idle::next`) alike, so a task offered below a pick that stood from the start wakes too ([`Seen`]).
 
 use std::path::Path;
 
@@ -14,8 +15,9 @@ use std::path::Path;
 #[derive(Clone, Copy)]
 pub struct Offer<'a> {
     /// The pick `make builder-next` would offer now with no builder in flight - every tree of the pool free, no pause of the GM's
-    /// (468 T140) - by name; `None` while a builder is in flight, under a pause, or with no pick.
-    pub pick: &'a dyn Fn() -> Option<String>,
+    /// (468 T140) - by name, then the policy's next picks (`Idle::next`, what the other free trees would be offered; 468 T185);
+    /// empty while a builder is in flight, under a pause, or with no pick.
+    pub pick: &'a dyn Fn() -> Vec<String>,
     /// [`GRACE_S`], or its knob `LANE_OFFER_GRACE_S`.
     pub grace_s: f64,
 }
@@ -26,11 +28,14 @@ pub struct Offer<'a> {
 /// a builder's report-writing after its hand-in (unmeasured, a GUESS) and small against the 2.5-hour stall it ends.
 pub const GRACE_S: f64 = 10.0 * 60.0;
 
-/// One wait's reading of the offer: the pick as the wait started (the session has seen it, and the pool-idle Stop names it), and
-/// a new one with the time it was first seen.
+/// One wait's reading of the offer: the work offered as the wait started - the pick and its next picks (the session has seen them,
+/// and the pool-idle Stop's standing escape compares both, 468 T130) - and each name offered since that was not, with the time it
+/// was first seen. WHY the next picks too (468 T185, the tier review of lane-190's f248): with pick X standing from the start, a
+/// task Y ranked below it becoming offerable - its waits met, or newly filed - left the top pick X, so a wait comparing only the
+/// top never woke, though `make builder-next` would hand Y to a second free tree.
 pub struct Seen {
-    before: Option<String>,
-    since: Option<(String, f64)>,
+    before: Vec<String>,
+    since: Vec<(String, f64)>,
 }
 
 impl Seen {
@@ -38,47 +43,52 @@ impl Seen {
     #[must_use]
     pub fn start(o: Option<&Offer>) -> Self {
         Self {
-            before: o.and_then(|o| (o.pick)()),
-            since: None,
+            before: o.map(|o| (o.pick)()).unwrap_or_default(),
+            since: Vec::new(),
         }
     }
 
-    /// The line owed at `now` where a pick other than the starting one has stood `o.grace_s`, no builder in flight; the clock
-    /// started again whenever the pick changes or goes.
+    /// The line owed at `now` where a name offered - the pick or a next pick - that was not as the wait started has stood
+    /// `o.grace_s`, no builder in flight; a name's clock started again whenever it goes. The longest-standing such name is said.
     pub fn poll(&mut self, o: &Offer, now: f64) -> Option<String> {
-        let Some(pick) = (o.pick)().filter(|p| self.before.as_ref() != Some(p)) else {
-            self.since = None;
-            return None;
-        };
-        let first = match &self.since {
-            Some((p, t)) if *p == pick => *t,
-            _ => {
-                self.since = Some((pick.clone(), now));
-                now
+        let new: Vec<String> = (o.pick)()
+            .into_iter()
+            .filter(|p| !self.before.contains(p))
+            .collect();
+        self.since.retain(|(p, _)| new.contains(p));
+        for p in new {
+            if !self.since.iter().any(|(q, _)| *q == p) {
+                self.since.push((p, now));
             }
-        };
-        (now - first >= o.grace_s).then(|| line(self.before.as_deref(), &pick, now - first))
+        }
+        // pushed in the order first seen, so the first is the longest-standing
+        let (pick, first) = self.since.first()?;
+        (now - first >= o.grace_s).then(|| line(&self.before, pick, now - first))
     }
 }
 
-/// The line a newly offered pick owes.
-fn line(before: Option<&str>, pick: &str, stood: f64) -> String {
+/// The line a newly offered name owes.
+fn line(before: &[String], pick: &str, stood: f64) -> String {
+    let before = if before.is_empty() {
+        "nothing".to_owned()
+    } else {
+        before.join(", ")
+    };
     format!(
-        "lane: make builder-next offers {pick} with no builder in flight ({:.0} minutes; as this wait started it offered {}) - make builder-next names it",
+        "lane: make builder-next offers {pick} with no builder in flight ({:.0} minutes; as this wait started it offered {before}) - make builder-next names it",
         stood / 60.0,
-        before.unwrap_or("nothing")
     )
 }
 
 /// The pick `make builder-next` would offer in the coordinator's tree ([`super::pool_tree`]) with no tree of the pool held and no
 /// pause: the name the pool-idle Stop names (an unlisted pick's from its brief list).
-pub fn pick(common: &Path) -> impl Fn() -> Option<String> + '_ {
+pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
     move || {
         let in_flight = l7r_shared::builder_pool::read(common)
             .iter()
             .any(|t| !t.free());
         if in_flight || l7r_shared::pool_hold::paused(common).is_some() {
-            return None;
+            return Vec::new();
         }
         let tree = super::pool_tree(common);
         let builders = l7r_shared::builder_queue::builders(Some(&tree));
@@ -86,12 +96,17 @@ pub fn pick(common: &Path) -> impl Fn() -> Option<String> + '_ {
     }
 }
 
-/// The pick an idle verdict names: an unlisted pick's from its brief list, else the entry's; none for any other verdict.
-fn named(v: l7r_shared::builder_queue::Verdict) -> Option<String> {
+/// The work an idle verdict names: its pick - an unlisted pick's from its brief list, else the entry's - then its next picks
+/// (`Idle::next`, 468 T185); none for any other verdict.
+fn named(v: l7r_shared::builder_queue::Verdict) -> Vec<String> {
     let l7r_shared::builder_queue::Verdict::Idle(i) = v else {
-        return None;
+        return Vec::new();
     };
-    Some(i.unlisted.first().map_or(i.tasks, |u| u.tasks.clone())).filter(|n| !n.is_empty())
+    let pick = i.unlisted.first().map_or(i.tasks, |u| u.tasks.clone());
+    std::iter::once(pick)
+        .chain(i.next)
+        .filter(|n| !n.is_empty())
+        .collect()
 }
 
 #[cfg(test)]

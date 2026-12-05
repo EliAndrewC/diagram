@@ -9,6 +9,10 @@ use l7r_shared::tempdir::TempDir;
 use super::{named, pick};
 
 fn idle(tasks: &str, unlisted: &[&str]) -> Verdict {
+    idle_next(tasks, unlisted, &[])
+}
+
+fn idle_next(tasks: &str, unlisted: &[&str], next: &[&str]) -> Verdict {
     Verdict::Idle(Idle {
         tree: PathBuf::from("/b1"),
         tasks: tasks.to_owned(),
@@ -23,21 +27,24 @@ fn idle(tasks: &str, unlisted: &[&str]) -> Verdict {
                 command: String::new(),
             })
             .collect(),
-        next: Vec::new(),
+        next: next.iter().map(|n| (*n).to_owned()).collect(),
         blocking: false,
     })
 }
 
 #[test]
-fn an_idle_verdict_names_its_pick_and_any_other_names_none() {
-    assert_eq!(named(Verdict::Quiet), None);
-    assert_eq!(named(Verdict::Unread("q".to_owned())), None);
-    assert_eq!(named(idle("468 T184", &[])).as_deref(), Some("468 T184"));
+fn an_idle_verdict_names_its_pick_then_its_next_and_any_other_names_none() {
+    let none: Vec<String> = Vec::new();
+    assert_eq!(named(Verdict::Quiet), none);
+    assert_eq!(named(Verdict::Unread("q".to_owned())), none);
+    assert_eq!(named(idle("468 T184", &[])), ["468 T184"]);
+    assert_eq!(named(idle("", &["463 T159", "463 T163"])), ["463 T159"]);
+    assert_eq!(named(idle("", &[])), none);
+    // 468 T185: the next picks follow the pick
     assert_eq!(
-        named(idle("", &["463 T159", "463 T163"])).as_deref(),
-        Some("463 T159")
+        named(idle_next("468 T184", &[], &["468 T185", "470 T120"])),
+        ["468 T184", "468 T185", "470 T120"]
     );
-    assert_eq!(named(idle("", &[])), None);
 }
 
 #[test]
@@ -46,10 +53,10 @@ fn no_pick_is_offered_with_a_builder_in_flight_under_a_pause_or_with_no_queue() 
     let common = t.path().join("repo").join(".git");
     std::fs::create_dir_all(&common).unwrap();
     // no pool, no queue: nothing offered
-    assert_eq!(pick(&common)(), None);
+    assert!(pick(&common)().is_empty());
     // a pause of the GM's
     l7r_shared::pool_hold::pause(&common, "the GM's pause", "2026-12-05T12:00:00Z").unwrap();
-    assert_eq!(pick(&common)(), None);
+    assert!(pick(&common)().is_empty());
     // a builder in flight
     let held = Tree {
         tree: t.path().join("b1"),
@@ -58,5 +65,5 @@ fn no_pick_is_offered_with_a_builder_in_flight_under_a_pause_or_with_no_queue() 
         since: "2026-12-05T12:00:00Z".to_owned(),
     };
     builder_pool::write(&common, &[held]).unwrap();
-    assert_eq!(pick(&common)(), None);
+    assert!(pick(&common)().is_empty());
 }
