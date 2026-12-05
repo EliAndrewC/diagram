@@ -40,6 +40,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T165 a tier review finding of class edge or prose is carried as a task tied to its commit, not fixed in place by a fix-up, and does not hold the batch (the GM, 2026-12-05, fifty-fourth message: fix-in-place applied past its use; follow-up: "Your other ideas are all good"). Over 2026-11-28 to 12-05, 93 findings were fixed in place (edge 56, prose 23, scope 11, redo 2, interface 1), only 3 carried; a fix-up build takes a median 14 min and 21 of 47 checked fix-ups drew new findings. Scope, redo, interface and every gate red stay fix-in-place. A trial (the fifty-third message's rule): its deciding metric is landing throughput (changes reaching main per hour); its guard is the tooling class's filed-to-closed ratio (the forty-ninth message's 0.7 bar) - if it nears 0.7, prose goes back to fix-in-place. Record the trial and both numbers before and after in docs/process-decisions.md
       research: rendering
+- [ ] T166 [bugfix] a lane batch's beside gate (run while its tier review is owed) keeps running after origin/main has taken every change in the batch by the direct route: nothing polls main during it - lane-72 2.3 min, lane-73 6.5, lane-100 11.2, lane-103 8.6 (28.6 min over 2026-11-28 to 12-05; 468 T162's report). Poll origin/main during the beside gate and stop it, ending the batch as superseded, once main holds every change; red-first on a batch whose changes land on main mid-gate
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
