@@ -562,8 +562,27 @@ After it the check reads "2 of 3 preconditions stand", its NOT "the clone is par
   `.claude/settings.local.json`, `.specify/feature.json`, the `pool/` driver JSON, SVG and PNG renders, `scripts/record/`). The
   coordinator's ruling for this run was "never delete anything", so both clones stand as they were; T192 owes the ruling on
   those files and the move.
+- (c), done by T192 (2026-12-05 16:33:42Z). **The ruling** (the session, 2026-12-05 ~16:40Z, on T192's line): keep the ignored
+  files - the session read every one and found all of them regenerable (caches, `__pycache__`, pool renders, `research/site/`,
+  a fixture `Cargo.lock`; `scripts/record/` holds only `__pycache__`; `settings.local.json` holds only `claudeMdExcludes`) - by
+  moving each clone's WHOLE directory, tree, ignored files and `.git` together, so nothing is deleted at step 12; step 13 deletes
+  the park with them. **Re-checked first**, by the hand method above: each clean (`git status --porcelain` empty), one worktree,
+  no stash, every distinct tip reachable from a ref of `/diagram` (pages 5 of 5, research 8 of 8); no process with its cwd inside
+  either (`ls -l /proc/*/cwd | grep .clones/<name>`, 0 each); no alternates in `/diagram`. **Moved**, one `mv` each, the target
+  checked absent first:
+  - `/diagram/.clones/diagram-backlog-pages` to `/diagram/.worktrees/.parked/diagram-backlog-pages/` - 776 MB (`du -sm`), HEAD
+    `b6b6dc4a05`, clean after the move, its 71 ignored entries with it;
+  - `/diagram/.clones/diagram-research` to `/diagram/.worktrees/.parked/diagram-research/` - 1,085 MB, HEAD `6514ef010a`, clean
+    after the move, its 53 ignored entries with it.
+
+  After the moves `make layout-check STEP=park` reads as after job 1 ("2 of 3 preconditions stand", NOT "the clone is parked
+  already"), its left-standing list now `.session-clones` and `.tools` alone; `make layout-check` stands 5 of 5;
+  `git -C /diagram status --porcelain` is empty, on `main`. Note for step 13: these two park entries are whole clones, not the
+  `<name>.git` form of `diagram-backlog.git`, so its deletion and `make layout-check`'s unsaved-work reading of the park take them
+  as directories with a tree.
 - (d) `.clones/` holds `.render-sync.log`, `.render-sync.running`, `.render-sync.status`, `.session-clones/`, `.sync.lock`,
-  `.tools/`, `RESEARCH-CLAIMS.md` and its lock (untouched, live readers, step 11's to move), and the two clones of (c).
+  `.tools/`, `RESEARCH-CLAIMS.md` and its lock (untouched, live readers, step 11's to move), and, since T192, nothing else.
 
 **Rollback.** `make layout-restore STEP=park` (the caches cold, counted above), then step 8's restore directly, step 11 not yet
-run; (b) by moving the two files back.
+run; (b) by moving the two files back; (c) by one `mv` back per clone, `/diagram/.worktrees/.parked/<name>` to
+`/diagram/.clones/<name>`, nothing else to restore.
