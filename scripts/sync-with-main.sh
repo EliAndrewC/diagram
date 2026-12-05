@@ -512,8 +512,8 @@ push_cmd() {
       || die "gated route: nothing landed (the conditions refused - see above; the work stays in this clone)"
   fi
   flock "$LOCK" sh -c 'pre=$(git rev-parse HEAD) && { git -c merge.union.driver="$1" -c merge.tasks.driver="$2" pull --no-rebase origin main || eval "$3"; } && { eval "$4 $pre" || :; } && git push origin HEAD:main' sh "$UNION_BY_ROW" "$TASKS_BY_BLOCK" "$MERGE_ARCHIVE" "$PULL_STUBS"
-  # A HOLD THIS PUSH LANDED IS RELEASED (461 T174): a builder's pool tree whose work origin/main now holds - carried by the session
-  # from a builder stopped short of make builder-done - is freed, one line a tree; it never fails the push (nothing held: silent)
+  # A HOLD THIS PUSH LANDED IS NAMED (461 T174, 468 T168): a builder's pool tree whose work origin/main now holds is named with its
+  # release, one line a tree, and left held - its builder may still be running; it never fails the push (nothing held: silent)
   "$ROOT/scripts/gates/l7r-gate.sh" builder-tree pushed >&2 || :
   mirror_refresh
   theirs=$(git diff --name-only "$before"..HEAD | sort -u)

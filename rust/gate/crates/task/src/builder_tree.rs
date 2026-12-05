@@ -44,7 +44,8 @@
 //! - `list` (`make builder-trees`): each tree, who holds it, since when, its cache's size, and `LANDED` beside a held tree whose
 //!   work `origin/main` holds (461 T174).
 //! - `pushed` (`scripts/sync-with-main.sh done`, after its push; 461 T174, `pushed.rs`): each builder's tree whose work the push
-//!   landed on `origin/main` released, a line each; exit 0 whatever happens.
+//!   landed on `origin/main` named with its release and left held - a held tree is freed only by its builder's `make builder-done` or
+//!   `make builder-tree-release` (468 T168); exit 0 whatever happens.
 //! - `pause` and `unpause` (`make layout-pause`, `make layout-unpause`; 463 T117, plan D7): the cutover's handout pause, under
 //!   which a take for tasks holding no tree is refused naming the cutover (`pause.rs`).
 //! - `drop <tree>` with `REASON` (`make builder-tree-drop`): the ONE way a pool tree and its cache are removed.
@@ -928,7 +929,7 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
             r
         }
         ("list", _) => list(&p, env),
-        ("pushed", _) => pushed::pushed(&p, env),
+        ("pushed", _) => pushed::pushed(&p),
         ("drop", t) if !t.is_empty() => drop_tree(&p, t, env),
         ("adopt", t) if !t.is_empty() => {
             adopt(&p, t, &task_list(arg(2)), &feature_key(arg(3)), env)
