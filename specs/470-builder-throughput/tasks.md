@@ -20,6 +20,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T123 [bugfix] escalation_hooks.rs Stop hold: a final message giving the GM an hour range for remaining work (e.g. '\d+ (to|-) \d+ hours' near left/remaining/until/done) is held unless it carries a list of the remaining pieces; the hold message says the list names the plan steps no task box covers yet (placeholder tasks such as 463 T034-T036 that only write later steps' tasks; step 11 alone ~68 units, plan.md:608-622); escape line ESTIMATE_OK. From the escalation check's PROMISE ruling EXTEND, 2026-12-05: a week of '6 to 12 hours' answers that missed the unfiled steps
       research: rendering
+- [ ] T124 the status line's lane segment (the GM, 2026-12-05: builders and the lane now run as separate processes, so the session cannot see at a glance what runs): scripts/statusline-segment prints ONE short line for ~/.claude/hooks/usage_cap.py's statusline to append - builders in flight (the pool registry), the correctness tier (idle / promoting, hand-ins on staging not yet on develop), the lane (idle / the batch, its state and size, hand-ins on develop not yet on main), each from files and refs alone (no make, no cargo, no network); measured under 100 ms at refreshInterval 15 s; prints nothing outside the diagram's checkout; e.g. 'b 2 · tier promoting 3 · lane lane-198 gating 6'. The user-level half (usage_cap.py runs the segment, timeout 0.5 s, and drops the '(resets ...)' note when it prints) is the session's, outside the repository
+      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
