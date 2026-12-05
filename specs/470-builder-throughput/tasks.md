@@ -40,6 +40,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T116 workflow-hooks lets a marked builder through an agent() call typed general-purpose/claude/none, which loads the root CLAUDE.md, while agentType 'builder' is refused as GUARDED (a defined agent), so no script can send a builder the right way (rust/guard/src/guards/workflow_hooks.rs briefs() calls builder_brief_hooks::verdict, not dispatched; 470 T107 left it)
       research: rendering
+- [ ] T117 [bugfix] parts.sh flaky again in lane-168 (2026-12-05 02:16Z, green alone): test-parts.3.sh failed 'the changed wording fails its tree's run', '(a) another tree's run leaves this tree's unreviewed wording owed' and 'the tree holding the new guard owes its wording' (log /diagram/.git/l7r-hooks-failed/20261205T021648.106774328Z-parts.sh.3-p2201138.log) - a different part and different checks from 470 T98's TERM race, the third parts.sh flake (469 T12, 470 T98). Find the shared state these guard-message checks race on under load (a shared owed-wording record across trees?), fix it red-first by repeating them under load, and say whether parts.sh has more of the same
+      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
