@@ -30,6 +30,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T206 [bugfix] a batch's fix-up builder starts only when the whole gate ends, not at its first one-pass red: lane-213 (2026-12-05) - static red on lint at 18:33:08 (its fixup owed), the builder r254 dispatched 18:39:19 once hooks-test and the rest ended, 6.2 min lost; over the day 23 fix-ups waited a median 11.1 min fixup-to-fixed (341 min, a measure-reader over lane.jsonl and l7r-events Phase lines, scratchpad p1.py); start the fix-up builder at the owed line, the gate's later reds joining it as the review's late reply already does (468 T30)
       research: rendering
+- [ ] T207 [benefit: 90 min/day, GUESS from 2026-12-05: lint named in 8 of 10 fix-ups, fix-up waits median 11.1 min, 341 min in all] mend lint and format mechanically before a fix-up builder: where a batch's only one-pass reds are format or machine-fixable lint, the lane runs rustfmt and cargo clippy --fix (and the repo's own auto-fixers) on the carried tree, commits the result as the batch's fix-up commit, and re-runs (partial, 468 T203) - a builder is dispatched only for what the tools leave red; red-first on a batch red only on a format diff: no builder, one mechanical fix-up commit
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
