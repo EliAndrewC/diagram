@@ -90,9 +90,9 @@ pub fn owe(
     let proc = Path::new("/proc");
     match joined(common, proc, &repair) {
         // 468 T200: a joined repair whose builder hands in starts no second one - its line rides that builder's, waking no session
-        Join::Rides(live) => {
+        Join::Rides(running) => {
             for k in [MOVED, PID, LOG, FIELD, BRIEF, AGENT] {
-                if let (Some(x), Some(m)) = (live.get(k), v.as_object_mut()) {
+                if let (Some(x), Some(m)) = (running.get(k), v.as_object_mut()) {
                     m.insert(k.to_owned(), x.clone());
                 }
             }
@@ -101,10 +101,10 @@ pub fn owe(
             return Ok(None);
         }
         // 468 T201: one at work is stopped, then started again below in its tree on the entry as it now stands
-        Join::Restart(live, pids) => {
+        Join::Restart(running, pids) => {
             super::stop(&pids);
-            ended(proc, &live);
-            let said = |k: &str| live[k].as_str().unwrap_or_default().to_owned();
+            ended(proc, &running);
+            let said = |k: &str| running[k].as_str().unwrap_or_default().to_owned();
             line = format!(
                 "{line} - the runner's builder of repair {repair}, briefed before this join, was stopped and restarted in its tree {} on the entry as it now stands (468 T201): the tree's uncommitted edits are its earlier run's work, carried on, not undone; hand in each task on its own, `make builder-done T=<that task>` (468 T202) - each hand-in commits the whole tree, so set the other tasks' changes aside first; the earlier line: {}",
                 said(FIELD),

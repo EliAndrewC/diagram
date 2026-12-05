@@ -305,13 +305,13 @@ fn promoting<'a>(v: &Value, newer: &'a [Value], after: bool) -> Option<Promoting
         match event {
             "moved" if mine && x["prefix"].is_null() => return None,
             "run" if mine && x["prefix"].is_null() && x["code"] != 0 => {
-                state = "finding the bad commit"
+                state = "finding the bad commit";
             }
             "run" | "moved" if mine && x["prefix"].is_string() && state != "rechecking" => {
                 state = "finding the bad commit";
             }
             "attribute" | "probe" if mine && state != "rechecking" => {
-                state = "finding the bad commit"
+                state = "finding the bad commit";
             }
             "eject" if x["batch"] == *id && tier_eject(x) => {
                 (state, owed) = ("rechecking", Vec::new());
@@ -375,6 +375,10 @@ fn validation(lines: &[&str], developed: &BTreeSet<String>, held: bool) -> Strin
 
 /// What of an open batch runs at once, read from its lines in order.
 #[derive(Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the gate, the re-check, the review, the fix-up and its check run independently of one another, each read alone"
+)]
 struct Running {
     gate: bool,
     recheck: bool,

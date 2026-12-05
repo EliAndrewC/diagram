@@ -295,7 +295,7 @@ fn a_joined_ejection_rides_a_builder_handing_in() {
         .windows(12)
         .any(|w| w == b"builder-done"))));
     std::fs::remove_file(&asked).unwrap();
-    take_unread(&common);
+    let _ = take_unread(&common);
     let joined =
         json!({"id": "check-8", "repair": "r1", "line": "lane: check-8 red, joined repair r1"});
     assert_eq!(owe(&common, &env, &joined), Ok(None));

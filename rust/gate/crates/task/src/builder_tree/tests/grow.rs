@@ -16,10 +16,15 @@ const STAGING: &str = "refs/heads/staging";
 
 /// The gate binary's doors: main already taken, and the keep's `resolve` form leaving every unmerged path, exit 3.
 fn doors(dir: &Path) -> Vec<String> {
+    doors_keeping(dir, "left=$(git diff --name-only --diff-filter=U); echo \"$left\"; echo \"keep: IN CONFLICT\" >&2; exit 3")
+}
+
+/// [`doors`] with the keep's `resolve` form `keep`.
+fn doors_keeping(dir: &Path, keep: &str) -> Vec<String> {
     let script = dir.join("land-doors");
     write_executable(
         &script,
-        "#!/bin/sh\ncase \"$2\" in\n--take-main) echo \"take-main: nothing to take\"; exit 0;;\n--merge-main) git checkout -q -f --detach \"$3\" || exit 2; git rev-parse HEAD; exit 0;;\n--keep) left=$(git diff --name-only --diff-filter=U); echo \"$left\"; echo \"keep: IN CONFLICT\" >&2; exit 3;;\nesac\nexit 2\n",
+        &format!("#!/bin/sh\ncase \"$2\" in\n--take-main) echo \"take-main: nothing to take\"; exit 0;;\n--merge-main) git checkout -q -f --detach \"$3\" || exit 2; git rev-parse HEAD; exit 0;;\n--keep) {keep};;\nesac\nexit 2\n"),
     );
     vec![script.to_string_lossy().into_owned(), "land".to_owned()]
 }
@@ -264,5 +269,102 @@ fn work_that_conflicts_with_staging_s_tip_is_kept_for_the_builder_and_the_joined
     assert_eq!(
         git(&tree, &["diff", "--name-only", "--diff-filter=U"]),
         "scripts/n.py"
+    );
+}
+
+/// The hold under `tree` in `root`'s registry.
+fn hold(root: &Path, tree: &Path) -> Vec<String> {
+    pool_of(root)
+        .into_iter()
+        .find(|t| t.tree == tree)
+        .unwrap()
+        .tasks
+}
+
+#[test]
+fn a_tree_with_no_work_and_no_change_new_to_it_is_grown_at_staging_s_tip_with_nothing_carried() {
+    let (dir, root, tree, [c1, _, _]) = joined("pool-grow-bare", false);
+    // nothing uncommitted: not the builder's work, nor the change its handout applied
+    git(&tree, &["reset", "-q", "--hard"]);
+    git(&tree, &["clean", "-fdq"]);
+    // the join named a task but no change the tree does not build on
+    put(
+        &root.join(".git/l7r-lane"),
+        "lane.jsonl",
+        &format!("{{\"utc\": \"2026-12-05T10:00:01Z\", \"event\": \"eject\", \"batch\": \"check-1\", \"change\": \"{c1}\", \"repair\": \"r1\", \"why\": \"red\"}}\n"),
+    );
+    let r = brief(&root, "T01,T02", &staged(&dir));
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(
+        r.stderr.contains("grown from 9001 T01 to 9001 T01,T02"),
+        "{}",
+        r.stderr
+    );
+    assert!(!r.stderr.contains("its uncommitted work ("), "{}", r.stderr);
+    assert_eq!(
+        git(&tree, &["rev-parse", "HEAD"]),
+        git(&root, &["rev-parse", STAGING])
+    );
+    assert_eq!(git(&tree, &["status", "--porcelain"]), "");
+    assert_eq!(hold(&root, &tree), ["T01", "T02"]);
+}
+
+#[test]
+fn work_whose_conflict_its_rules_resolve_is_carried_uncommitted_and_the_joined_change_applied_after_it(
+) {
+    let (dir, root, tree, _) = joined("pool-grow-resolved", true);
+    // after `staged`, whose doors are written to the same file
+    let mut e = staged(&dir);
+    e.land = doors_keeping(&dir, "git add -A; exit 0");
+    let r = brief(&root, "T01,T02", &e);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(!r.stderr.contains("IN CONFLICT"), "{}", r.stderr);
+    assert!(r.stderr.contains(") carried onto "), "{}", r.stderr);
+    assert_eq!(git(&tree, &["diff", "--name-only", "--diff-filter=U"]), "");
+    assert_eq!(
+        std::fs::read_to_string(tree.join("scripts/m.py")).unwrap(),
+        "m = 1\n"
+    );
+    assert_eq!(hold(&root, &tree), ["T01", "T02"]);
+}
+
+#[test]
+fn work_that_cannot_be_kept_as_a_commit_is_refused_and_grows_no_hold() {
+    // the tree gone from under its registry line: git runs but writes no commit of its work
+    let (dir, root, tree, _) = joined("pool-grow-gone", false);
+    let away = dir.path().join("away");
+    std::fs::rename(&tree, &away).unwrap();
+    let r = brief(&root, "T01,T02", &staged(&dir));
+    std::fs::rename(&away, &tree).unwrap();
+    assert_eq!(r.code, 2, "{}", r.stderr);
+    assert!(
+        r.stderr
+            .contains("'s uncommitted work could not be kept (git commit-tree failed), so it was not grown to 9001 T01,T02"),
+        "{}",
+        r.stderr
+    );
+    assert_eq!(hold(&root, &tree), ["T01"]);
+    assert_eq!(
+        std::fs::read_to_string(tree.join("scripts/n.py")).unwrap(),
+        "n = 1\nfixed\n"
+    );
+}
+
+#[test]
+fn unmerged_paths_git_could_not_read_refuse_the_growth() {
+    use crate::builder_tree::grow::unmerged_refusal;
+    let tree = Path::new("/t");
+    assert_eq!(
+        unmerged_refusal(Ok(Vec::new()), tree, "9001 T01", "9001 T01,T02"),
+        None
+    );
+    assert_eq!(
+        unmerged_refusal(
+            Err("\n  unread".to_owned()),
+            tree,
+            "9001 T01",
+            "9001 T01,T02"
+        ),
+        Some("builder-tree: refused - /t cannot grow to 9001 T01,T02:\n  unread\n".to_owned())
     );
 }

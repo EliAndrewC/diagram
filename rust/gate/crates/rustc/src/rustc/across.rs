@@ -19,6 +19,10 @@
 //! fix-up's commit does not reach - none of the inputs its kept key reads (`Kept::reads_any`: its own files, the crates it builds
 //! from, the workspace's manifests, its declared reads) is a file the commit changes; the crates it touches and those built on
 //! them run again.
+//!
+//! A CHECK'S OWN SCOPE (review f261 of batch lane-214): a check may carry its scope, `<check>:<scope>`, over the fourth word - at
+//! `fixup-partial` the lane keeps a lint fix-up's tests and coverage everywhere (`test`, bare) and its other checks in `reach`
+//! (`lint:reach`), what either the class table or the partial re-run keeps.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -82,9 +86,10 @@ pub(super) fn stands(
     let (sha, attempt, checks) = (words.next()?, words.next()?, words.next()?);
     let inputs = inputs?;
     let at = marks(inputs, cmd, manifest)?;
-    let kept = checks.split(',').any(|c| c == cmd) && lines(&at).iter().any(|l| l == attempt);
-    let kept = kept
-        && match words.next() {
+    // a check's own scope (`<check>:<scope>`, review f261) over the fourth word's
+    let (every, own) = (words.next(), scope_of(checks, cmd)?);
+    let kept = lines(&at).iter().any(|l| l == attempt)
+        && match Some(own).filter(|o| !o.is_empty()).or(every) {
             None => true,
             Some(UNTOUCHED) => touched(&world.root, sha).is_some_and(|files| {
                 !super::changed::owns(inputs, (&world.root, cmd), manifest, &files)
@@ -100,6 +105,14 @@ pub(super) fn stands(
             "rust-checks: {cmd} kept across fix-up {sha} on {shown} - green at attempt {attempt}, not run again; no green kept for the fixed code, so the next landing's gate runs it"
         );
         line
+    })
+}
+
+/// `cmd`'s entry among `checks` (`<check>[:<scope>],...`): its own scope, empty where it names none; not there, none.
+fn scope_of<'a>(checks: &'a str, cmd: &str) -> Option<&'a str> {
+    checks.split(',').find_map(|c| {
+        let (name, scope) = c.split_once(':').unwrap_or((c, ""));
+        (name == cmd).then_some(scope)
     })
 }
 
