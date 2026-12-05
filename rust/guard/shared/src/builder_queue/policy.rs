@@ -74,6 +74,7 @@ pub use passed::{set_aside, Passed, Unsized};
 
 mod spec_reads;
 use spec_reads::{boxes, boxes_by};
+pub mod unpromoted; // GUARD_EDIT_OK: feature 468 T186 - work whose line develop lacks, passed over at start-base develop
 
 /// The record, relative to the clone's top.
 pub const FILE: &str = "dev/builder-policy.txt";
@@ -759,6 +760,7 @@ pub fn gather_passed(p: &Policy, g: &Ground, boards: &[Board]) -> (Vec<Work>, Ve
     };
     out.retain(|w| matches!(w.source, Source::Repair(_)) || !done(w));
     passed::held_over(&mut out, g.clone, &mut passed); // GUARD_EDIT_OK: feature 468 T130 - make pool-hold's tasks passed over
+    unpromoted::held_back(&mut out, g, &mut passed); // GUARD_EDIT_OK: feature 468 T186 - a line its tree's start lacks
     (out, passed)
 }
 

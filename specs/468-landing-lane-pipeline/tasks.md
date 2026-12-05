@@ -22,6 +22,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T187 the tier review of batch lane-193: finding f249 (edge, on b633f57de9, 468 T185; carried, not fixed in place, 468 T165) - `named` takes a repair pick's decorated `Idle::tasks` ("<name> (repair <id>), a FRESH builder") while `Idle::next` carries `w.work.name()`, so a repair offered at the wait's start that moves between pick and next reads as a new name and wakes the wait, against the task line's "not there at the start" and the commit's own claim that a reorder wakes nothing. Fix: compare one name form (take the pick's `work.name()` for a repair, or strip the decoration in `named`) and add a test with a repair moving from next to pick.
       research: rendering
+- [ ] T188 [bugfix] lane test runner::run::tests::stream::at_lane_dispatch_runner_an_appended_red_restarts_the_started_builder_in_its_tree is flaky: failed once (stream.rs:926, 'the builder at work is stopped', its 250x20 ms wait for the old builder's exit) in a whole-crate rust/gate/crates/lane run on 2026-12-05 beside other builds, passed on rerun of the stream module; found by 468 T186's builder, no lane code changed
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

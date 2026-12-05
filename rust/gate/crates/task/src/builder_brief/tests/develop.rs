@@ -118,3 +118,30 @@ fn a_blocking_filing_is_briefed_at_staging_s_tip_with_no_line_saying_where_to_re
         said.stdout
     );
 }
+
+/// 468 T186, red first: on 2026-12-05 12:40Z 468 T184 and 463 T163, filed onto `staging` and not yet on `develop`, were briefed into
+/// trees at `develop`'s tip lacking their lines and released by hand. At start-base `develop` such a brief is refused before any
+/// tree is taken, its wait named as `make builder-next` names it; the tree held for none.
+#[test]
+fn at_start_base_develop_a_task_whose_line_develop_lacks_is_refused_with_its_wait() {
+    let (dir, root) = world("brief-develop-unpromoted");
+    let mut e = env(&dir);
+    e.staged = true;
+    e.develop = true;
+    git(&root, &["update-ref", DEVELOP, "HEAD"]);
+    let filed = format!("{TASKS}- [ ] T50 filed onto staging\n      research: rendering\n");
+    put(&root, "specs/9001-x/tasks.md", &filed);
+    git(&root, &["commit", "-qam", "file-staged: T50 filed"]);
+    let tip = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", STAGING, &tip]);
+    let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
+    assert_eq!(
+        (said.code, said.stdout.as_str()),
+        (2, ""),
+        "{}",
+        said.stderr
+    );
+    let wait = format!("builder-brief: refused - T50: its line is on staging, not yet on develop, where its tree would start - filed by {} (file-staged: T50 filed); it waits for the correctness tier to promote staging (468 T186). At start-base develop", &tip[..10]);
+    assert!(said.stderr.contains(&wait), "{}", said.stderr);
+    assert!(pool_of(&root).is_empty());
+}

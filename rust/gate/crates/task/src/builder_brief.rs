@@ -726,6 +726,24 @@ fn unpromoted(clone: &Path, key: &str, name: &str, lines: &[(&String, String)]) 
     )
 }
 
+/// The refusal of a brief whose tree would start at `develop` lacking a task's line (468 T186): the first task of `lines` (feature
+/// `key`; another feature's as `<feature>:<task>`) whose line `develop` lacks, with its wait as the ranking names it; none where
+/// `develop` holds them all, or does not stand (the handout refuses that on its own).
+fn unpromoted_wait(clone: &Path, key: &str, lines: &[(&String, String)]) -> Option<String> {
+    let verify = format!("{DEVELOP}^{{commit}}");
+    if crate::git(clone, &["rev-parse", "-q", "--verify", &verify]).0 != Some(0) {
+        return None;
+    }
+    lines.iter().find_map(|(t, _)| {
+        let (f, id) = t.split_once(':').unwrap_or((key, t.as_str()));
+        let on = tasks::all_text_at(clone, DEVELOP, f);
+        task_line(&on, id).is_none().then(|| {
+            let wait = l7r_shared::builder_queue::policy::unpromoted::wait(clone, f, id);
+            format!("builder-brief: refused - {t}: {wait}. At start-base develop a tree starts at develop's tip, so a task is briefed once develop holds its line (468 T186); make builder-next offers the work it holds\n")
+        })
+    })
+}
+
 /// [`hinted`] with no sweep hint, as the crate's tests ask it.
 #[cfg(test)]
 pub(crate) fn run(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str) -> Reply {
@@ -850,6 +868,13 @@ pub(crate) fn hinted(
     // 464 T144: a line read from `staging` that the tree's start, `develop`, lacks yet - the builder told where to read it; none
     // where the tree starts at `staging`'s tip, which holds it (468 T49)
     let at_staging = env.develop && builder_tree::staging_start(&clone, &key, &bundle).is_some();
+    // 468 T186: ...and a task, no repair, whose tree would start at `develop` lacking its line is refused, its wait named, as the
+    // ranking passes it over - on 2026-12-05 468 T184 and 463 T163 were briefed so and released by hand
+    if env.develop && !main && repair.is_none() && !at_staging {
+        if let Some(why) = unpromoted_wait(&clone, &key, &lines) {
+            return refused(why);
+        }
+    }
     if env.staged && !main && !at_staging {
         tools.push_str(&unpromoted(&clone, &key, &name, &lines));
     }
