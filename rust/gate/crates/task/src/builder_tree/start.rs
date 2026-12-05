@@ -8,7 +8,7 @@
 //! the ranking passes over a task whose line `develop` lacks only where its tree would start at `develop`.
 
 use std::fmt::Write as _;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use l7r_gate_core::Reply;
 use l7r_shared::builder_pool::Tree;
