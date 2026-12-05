@@ -300,11 +300,11 @@ files; each hit line read by field):
   his (the record silent on where such work is kept, and a route that loses nothing open), and the session told him so. **The
   session's route, the algorithmically easier one** (the rule of the GM 2026-10-25: where the record is silent, take the easier
   route and say which): keep them on a named ref, `archive/diagram-research` at `6514ef010a` (its 34 commits since `2ec64a1e48`,
-  the merge base), pushed to `origin` before that clone is parked (step 12; T37, held by its queue line until T035, step 11,
-  lands). Its cost: one more branch on `origin`, carrying 97 files' changes no tree checks out. Priced against it: parking the
-  clone unpushed loses the 30 commits with the clone; carrying them onto `main` is an engine-code landing (25 files of
-  `l7r/diagram`) through the gate, a feature of its own, which the push leaves open to a later choice. Not pushed by this step:
-  records only.
+  the merge base), pushed to `origin` before that clone is parked (step 12; T37, held by its queue line until step 10
+  lands (`waits=T177,T178,T179`), before the park). Its cost: one more branch on `origin`, carrying 97 files' changes no tree
+  checks out. Priced against it: parking the clone unpushed loses the 30 commits with the clone; carrying them onto `main` is
+  an engine-code landing (25 files of `l7r/diagram`) through the gate, a feature of its own, which the push leaves open to a
+  later choice. Not pushed by this step: records only.
 - **`/diagram/.clones/diagram-backlog-pages`** - clean (71 ignored files, renders and caches), on `main` at `b6b6dc4a0`
   (2026-10-25 14:20), no stash, no other local ref. Its 19 commits not on its `backlog/main` (2026-10-25 12:59 to 14:20) are
   every one in the session clone's objects and an ancestor of its `origin/main` (observed 2026-12-01, method: `git cat-file -e`

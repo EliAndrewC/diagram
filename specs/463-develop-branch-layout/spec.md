@@ -236,3 +236,6 @@ has a log, the pool has trees, the build caches are warm and builders may have h
   86ce855dc6): FAITHFUL.
 - 2026-12-02, the plan.md Q1 amendment's round 1 (Q1 restated to T79, D8's diagram-research exception, T37's step-12 clause,
   spec-fidelity, on 6e0c2150af): FAITHFUL.
+- 2026-12-05, the steps 12 and 13 reorder amendment's round 1 (plan.md, tasks.md and migration.md, spec-fidelity, on
+  1d0138d7e3): CHANGES REQUIRED, 3 items (kept list: live readers only; park.rs restore message, T188; migration.md T37 hold
+  restated), applied.

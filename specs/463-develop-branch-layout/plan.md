@@ -177,7 +177,7 @@ No gate is DEFERRED.
 | the correctness tier | `<clone>-check` | `/diagram/.worktrees/check` |
 | the lane (`develop` to `main`) | `<clone>-land` | `/diagram/.worktrees/land` |
 | the review trees | `<clone>-review` | `/diagram/.worktrees/review` |
-| the page sessions' workspace | `/diagram/.clones/diagram-backlog-pages`, a clone whose remote `backlog` is the session clone | `/diagram/.worktrees/pages`, a worktree, detached; the clone parked at step 12 (D8), but left standing until step 11 since 2026-12-05 (Step 12's exception) |
+| the page sessions' workspace | `/diagram/.clones/diagram-backlog-pages`, a clone whose remote `backlog` is the session clone | `/diagram/.worktrees/pages`, a worktree, detached; the clone parked at step 12 by V3's job (2) (D8) and deleted with the park at step 13, no live code reading it (Step 12) |
 | host state | `/diagram/.clones/.<name>` | `/diagram/.worktrees/.<name>`, each moved in the step that moves its last reader |
 
 `.worktrees/` is gitignored as `.clones/` is, by unit S1 (step 4), so `/diagram` stays clean when step 7 makes the first tree
@@ -293,10 +293,11 @@ The pages clone is not kept as a clone (FR-002's "no clone at all", SC-002): its
 `pull-queue.sh`'s `<clone>-<n>` clone today, is not kept a clone either: S6 makes it a worktree, `/diagram/.worktrees/queue-<n>`,
 whose commits `pull-queue.sh` merges from its HEAD in the one repository (no queue clone stands today, observed 2026-12-01,
 method: `ls -d /diagram/.clones/*/`). Label: the easier route, for the same reason. The
-clone is then read by nothing and is parked at step 12 by this section's rule (since 2026-12-05 left standing until step 11, while live code
-still reads `RESEARCH-CLAIMS.md` and `render-sync.log` there - Step 12's exception): only when all its work is reachable from
-`origin` or `/diagram` (it held 19 commits not on its `backlog/main` as last fetched, observed 2026-12-01, method: `git log
---oneline backlog/main..HEAD | wc -l` in that clone; step 1 settles where each is), else named to the GM and left standing.
+clone is then read by nothing and is parked at step 12 by this section's rule, and deleted with the park at step 13 (no live
+code reads it: observed 2026-12-05, method: `git grep backlog-pages` over `rust`, `scripts` and the `Makefile`, tests left
+out): only when all its work is reachable from `origin` or `/diagram` (it held 19 commits not on its `backlog/main` as last
+fetched, observed 2026-12-01, method: `git log --oneline backlog/main..HEAD | wc -l` in that clone; step 1 settles where each
+is), else named to the GM and left standing.
 Label: the easier route - the one reading that needs no exception to FR-002.
 
 ### D9 - handout priority: 463 first, as far as the record ranks it; the rest is his to rule (Q3)
@@ -611,9 +612,9 @@ built from `develop` within minutes (464 T62).
 
 - **Precondition**: step 13 landed (the clone and its old trees parked and deleted first, Step 12's precondition says why); nothing
   reads the parked or deleted clone, `diagram-backlog` and its old trees (the guard's and the lane's logs show no path in them),
-  shown by `make layout-check`; the paths of `/diagram/.clones/` still read, `.clones/.tools`, `.session-clones` and
-  `diagram-backlog-pages`, are what step 11 moves (Step 12's "Except, until step 11"). Restated 2026-12-05 for the new order at
-  the session's ruling, in place of "nothing has read the clone since step 8".
+  shown by `make layout-check`; the entries of `/diagram/.clones/` that have a live reader, which step 12's job (2) leaves, are
+  what step 11 moves, each in the unit that moves its last reader (Step 12's "Except, until step 11"). Restated 2026-12-05 for
+  the new order at the session's ruling, in place of "nothing has read the clone since step 8".
 - **Units R-G1 to R-G8, R-H1 to R-H15, R-T1 to R-T28, R-S1 to R-S6**: one for each unit of steps 2 to 4, the same files: their
   old-shape test cases removed and their test worlds built in the new shape.
 - **Units R-X1 to R-X10**: the tests no unit owns - `tests/hooks/` (27 suites that build an old-shaped world, by suite, three to
@@ -642,22 +643,28 @@ built from `develop` within minutes (464 T62).
   `refs/heads/archive/...` on `origin` - the 3 unreachable tips `make layout-check STEP=park` names (`b3a5937115`, 470 T59's build
   half; `5a0d9118fa`, `refs/stash`; `eee909ad1d`, the old review tree's gate record) and all 3 of the clone's stashes (`5a0d9118fa`,
   one of the 3 tips, and `b095056a7c` and `f3890e9148`; observed 2026-12-05, method: `git stash list` in that clone), five
-  commits in all; with `diagram-research`'s commits (T37). Then, for each old tree and each clone D8 parks, `make layout-check`
+  commits in all; with `diagram-research`'s commits (T37). **The restore's message first** (task T188, from spec-fidelity's
+  round 1 on `1d0138d7e3`): `park.rs`'s restore says step 8's restore follows directly, step 11 not yet run, since it prints only
+  between step 12 and step 13. Then, for each old tree and each clone D8 parks, `make layout-check`
   shows its tree clean and its every commit reachable from a ref of `/diagram` or `origin`.
 - **Unit V3** (three jobs): (1) `make layout-move STEP=park`: each old worktree removed from the clone (`git worktree remove`, its
   work everywhere else by the precondition), the clone's `.git` moved to `/diagram/.worktrees/.parked/diagram-backlog.git`, the
-  clone's directory removed; (2) the old caches left to the sweep's dead-tree rule, the host state of `/diagram/.clones/` moved to
-  `/diagram/.worktrees/`, the pages clone parked beside the session clone's `.git` by D8's rule, `.clones/` emptied but for
-  clones the GM has not ruled on (D8); (3) the record. **Except, until step 11** (an exception for spec-fidelity to rule on; the
-  session's, in the same entry's "What stays until step 11", not the GM's): `/diagram/.clones/.tools`, `.session-clones` and
-  `diagram-backlog-pages` stay where they are, since live code still reads `RESEARCH-CLAIMS.md`, the session map and
-  `render-sync.log` there; job (2) leaves them, and step 11 moves or parks them as its units remove those readers - which unit
-  of step 11 takes them is the drafter's choice, left to whoever writes step 11's tasks (T034).
+  clone's directory removed; (2) the old caches left to the sweep's dead-tree rule, the host state of `/diagram/.clones/` that
+  no live code reads moved to `/diagram/.worktrees/`, the pages clone parked beside the session clone's `.git` by D8's rule, `.clones/` emptied but
+  for clones the GM has not ruled on (D8) and the entries the exception below leaves; (3) the record. **Except, until step 11**
+  (an exception for spec-fidelity to rule on; the session's, from the same entry's "What stays until step 11", narrowed
+  2026-12-05 at spec-fidelity's round 1 on `1d0138d7e3` to the entries that have a live reader; not the GM's): job (2) leaves
+  every entry of `/diagram/.clones/` that has a live reader - `.tools/`, `.session-clones/`, `.render-sync.log`,
+  `.render-sync.running` and `.render-sync.status` (read by `scripts/sync-with-main.sh`), `.sync.lock` (that script's lock) and
+  the sealed `RESEARCH-CLAIMS.md` with its lock (`layout.rs`'s `claims_sheet` fallback) - and each moves in the step that moves
+  its last reader, step 11, by `migration.md`'s rule; which unit of step 11 takes each is the drafter's choice, left to whoever
+  writes step 11's tasks (T034). `diagram-backlog-pages` is no such entry: no live code reads it (D8; `page-session.sh` runs the
+  pages role in `/diagram/.worktrees/pages`), so job (2) parks it by D8's rule and step 13 deletes it with the park.
 - **Verification**: `git -C /diagram worktree list` the whole layout; `git -C /diagram status --porcelain` empty, on `main`; a
   hand-in lands after.
-- **Pipeline after**: the new layout alone (SC-002), but for the three left in `.clones/` until step 11 (above). **Rollback**:
-  `make layout-restore STEP=park` puts the parked `.git` back and re-makes the old worktrees at their commits (cold caches,
-  counted); with step 11 not yet run, the tools still read the old shape, so step 8's restore follows directly. Once step 13 has
+- **Pipeline after**: the new layout alone (SC-002), but for the `.clones/` entries a live reader still reads, left until step
+  11 (above). **Rollback**: `make layout-restore STEP=park` puts the parked `.git` back and re-makes the old worktrees at their
+  commits (cold caches, counted); with step 11 not yet run, the tools still read the old shape, so step 8's restore follows directly. Once step 13 has
   run there is no rollback (Step 13).
 
 ### Step 13 - the park deleted (one unit; the point of no return)
@@ -1317,6 +1324,35 @@ tests/tooling/fixtures/brief_load/ (3): g1-check-a.md owed-buildings-1.md s-writ
 |---|---|---|---|---|
 
 ### T187 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
+
+### T188 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T188 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
