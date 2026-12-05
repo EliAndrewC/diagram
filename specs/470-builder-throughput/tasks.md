@@ -44,6 +44,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T146 the tier review of batch lane-219: finding f273 (edge, on 1526901ba8, 470 T140; carried, not fixed in place, 468 T165) - `full::after` judges memory for a measurement pick against the line plus its share, but ignores the other condition `make builder-tree` applies past the line: a measurement gets only a warm tree there (`builder_tree/memuse.rs` `refusal` → `Share::cold`). So when no warm tree is free, the Stop is still held over a pick the tool will refuse. That is the extra turn 470 T140 exists to remove. Fix: past the line, return `Refused` for a measurement pick unless the pool has a free warm tree, and add a test for a measurement pick past the line with only cold trees free.
       research: rendering
+- [ ] T148 [bugfix] the pool-idle Stop's ranking parses the lane log and the pool log again beside the Stop's one reading: builder_queue::policy::ranked (facts::Reads::of) 905M of a 1.79G-instruction Stop after 470 T143 (callgrind 2026-12-05, a passing Stop of the coordinator's clone) - let facts::Reads take lane_wake::Reading's parsed logs (or the reading take the ranking's); rust/guard/shared/src/builder_queue/facts.rs, rust/guard/shared/src/builder_queue/idle.rs, rust/guard/shared/src/lane_wake/reading.rs
+      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

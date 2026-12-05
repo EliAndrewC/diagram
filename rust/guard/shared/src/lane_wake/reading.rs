@@ -1,24 +1,30 @@
-//! ONE READING OF THE LANE A STOP (feature 470 T141): the lane's log and the hand-ins waiting on it, each read at its first use and
-//! kept for the rest of the Stop. WHY: the pool-idle Stop's lane and hold rules asked the owed dispatch ([`super::owed`]), the
-//! heartbeat's stall ([`super::heartbeat`]), what the lane holds ([`super::holds`]) and the standing hold
+//! ONE READING OF THE LANE A STOP (feature 470 T141): the lane's log, the pool's log and the hand-ins waiting on the lane, each read
+//! at its first use and kept for the rest of the Stop. WHY: the pool-idle Stop's lane and hold rules asked the owed dispatch
+//! ([`super::owed`]), the heartbeat's stall ([`super::heartbeat`]), what the lane holds ([`super::holds`]) and the standing hold
 //! ([`crate::lane_hold::standing`]) one after another, and each parsed the lane's log (9,677 lines on 2026-12-05) and the pool's log
 //! again: 6 parses of the one and 3 of the other where a stall and a hold stood, 424M of a 1.08G-instruction Stop with neither
-//! (callgrind, 2026-12-05). A reading is a Stop's alone: a long-lived process makes a new one, so nothing it keeps grows stale.
+//! (callgrind, 2026-12-05). 470 T143 shares it with the full rule's and the idle rule's count of the runners' trees
+//! ([`crate::builder_queue::repairs::runner_held_in`]), which parsed the lane's log twice more and the pool's once a call (654M of
+//! a 913M-instruction Stop). A reading is a Stop's alone: a long-lived process makes a new one, so nothing it keeps grows stale.
+// GUARD_EDIT_OK: feature 470 T143 - the pool's log kept in the Stop's one reading, for the runners' trees' count
 
 use std::cell::OnceCell;
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use super::{dir, FILE};
+use super::{dir, FILE, POOL_LOG};
+use crate::builder_queue::repairs::Repair;
 use crate::lane_log::{lines_of, HandIn};
 
-/// The lane under one git common directory, read once: its log and its waiting hand-ins, each at its first use.
+/// The lane under one git common directory, read once: its log, the pool's log and its waiting hand-ins, each at its first use.
 #[derive(Debug)]
 pub struct Reading {
     common: PathBuf,
     lane: OnceCell<Vec<Value>>,
+    pool: OnceCell<Vec<Value>>,
     waiting: OnceCell<Vec<HandIn>>,
+    runners: OnceCell<Vec<Repair>>,
 }
 
 impl Reading {
@@ -28,7 +34,9 @@ impl Reading {
         Self {
             common,
             lane: OnceCell::new(),
+            pool: OnceCell::new(),
             waiting: OnceCell::new(),
+            runners: OnceCell::new(),
         }
     }
 
@@ -45,10 +53,23 @@ impl Reading {
             .get_or_init(|| lines_of(&dir(&self.common).join(FILE)))
     }
 
+    /// The pool's log, parsed at the first ask (470 T143).
+    #[must_use]
+    pub fn pool(&self) -> &[Value] {
+        self.pool
+            .get_or_init(|| lines_of(&self.common.join(POOL_LOG)))
+    }
+
     /// The hand-ins waiting on the lane, `origin/main` not asked ([`super::waiting`]), assembled at the first ask.
     #[must_use]
     pub fn waiting(&self) -> &[HandIn] {
         self.waiting
-            .get_or_init(|| super::waiting(&self.common, self.lane()))
+            .get_or_init(|| super::waiting_over(&self.common, self.pool(), self.lane()))
+    }
+
+    /// The open repairs the lane's runners own, made by `open` at the first ask ([`crate::builder_queue::repairs::runner_held_in`],
+    /// 470 T143): the full rule's and the idle rule's count of the runners' trees ask them once a Stop.
+    pub(crate) fn runners(&self, open: impl FnOnce() -> Vec<Repair>) -> &[Repair] {
+        self.runners.get_or_init(open)
     }
 }

@@ -142,6 +142,42 @@ fn the_runner_s_builders_trees_are_named_outside_the_count_until_it_gives_them_u
     assert!(named(&trees).is_empty());
 }
 
+/// The parses of the file named `name` on this thread since the last clear (`lane_log::PARSED`, 470 T141).
+fn parsed(name: &str) -> usize {
+    crate::lane_log::PARSED.with_borrow(|p| {
+        p.iter()
+            .filter(|f| f.file_name().is_some_and(|n| n == name))
+            .count()
+    })
+}
+
+#[test]
+fn a_stop_s_runner_held_and_lane_rule_parse_each_log_once() {
+    // 470 T143: the pool-idle Stop's full rule asked runner_held, which parsed the lane log twice (runner_owned_why, open) and the
+    // pool log and the repairs once more, beside the lane rule's own reading (470 T141)
+    let (_dir, common) = world("runner-reads");
+    runner(&common, "runner");
+    lane_with(&common, &[OWED_MOVED]);
+    let trees = [Tree {
+        tree: std::path::PathBuf::from("/b1"),
+        feature: "461".to_owned(),
+        tasks: vec!["T13".to_owned()],
+        since: String::new(),
+    }];
+    crate::lane_log::PARSED.with_borrow_mut(Vec::clear);
+    // the Stop's one reading: the full rule's count, the idle rule's, then the lane rule's logs and waiting hand-ins
+    let r = crate::lane_wake::Reading::new(common.clone());
+    assert_eq!(runner_held_in(&r, &trees).len(), 1);
+    assert_eq!(runner_held_in(&r, &trees).len(), 1);
+    let _ = (r.lane().len(), r.waiting().len());
+    let counts = (
+        parsed("lane.jsonl"),
+        parsed(super::super::super::LOG.rsplit('/').next().unwrap()),
+        parsed("repairs.jsonl"),
+    );
+    assert_eq!(counts, (1, 1, 1));
+}
+
 #[test]
 fn pool_idle_counts_no_tree_the_runner_s_builder_holds() {
     // 468 T219: at a count of 1 the one tree held is the runner's fix-up builder's, outside the count - a free tree is still idle

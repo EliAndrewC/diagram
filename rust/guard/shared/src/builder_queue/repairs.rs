@@ -339,11 +339,7 @@ pub struct Offer {
 
 /// A JSON-lines file's objects: none for a missing file, a torn line skipped.
 fn lines(file: &Path) -> Vec<Value> {
-    std::fs::read_to_string(file)
-        .unwrap_or_default()
-        .lines()
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .collect()
+    crate::lane_log::lines_of(file)
 }
 
 fn strings(v: &Value) -> Vec<String> {
@@ -826,18 +822,20 @@ pub const RUNNER_DUE: &str = "the correctness tier's runner owns it (lane-dispat
 /// and the runner's builder came to the same tree. Where that runner does not live no step comes: the entry is the session's.
 #[must_use]
 pub fn runner_owned_why(common: &Path) -> Vec<(String, &'static str)> {
-    if !crate::tiers::runner_dispatches(common) {
-        return Vec::new();
-    }
-    let lane = lines(
-        &common
-            .join(crate::lane_wake::DIR)
-            .join(crate::lane_wake::FILE),
-    );
-    runner_owned_in(common, &lane)
+    runner_owned_read(&crate::lane_wake::Reading::new(common.to_path_buf()))
 }
 
 // GUARD_EDIT_OK: feature 470 T135 - the runner's repairs read over the offer's lane log
+// GUARD_EDIT_OK: feature 470 T143 - the lane's log parsed only where the runner dispatches, from the caller's one reading
+/// [`runner_owned_why`] over the caller's reading `read` (470 T143), its lane's log parsed only where the runner dispatches.
+fn runner_owned_read(read: &crate::lane_wake::Reading) -> Vec<(String, &'static str)> {
+    let common = read.common();
+    if !crate::tiers::runner_dispatches(common) {
+        return Vec::new();
+    }
+    runner_owned_in(common, read.lane())
+}
+
 /// [`runner_owned_why`] over the lane's log `lane` as the caller parsed it (470 T135).
 fn runner_owned_in(common: &Path, lane: &[Value]) -> Vec<(String, &'static str)> {
     if !crate::tiers::runner_dispatches(common) {
@@ -885,14 +883,17 @@ fn runner_owned_in(common: &Path, lane: &[Value]) -> Vec<(String, &'static str)>
 /// the tree an `owed` line names: a moved line outlives its repair's hand-in, and the tree it names is handed out again.
 #[must_use]
 pub fn runner_held<'a>(common: &Path, trees: &'a [Tree]) -> Vec<&'a Tree> {
-    let runners = runner_owned(common);
-    if runners.is_empty() {
-        return Vec::new();
-    }
-    let theirs: Vec<Repair> = open(common)
-        .into_iter()
-        .filter(|r| runners.contains(&r.id))
-        .collect();
+    runner_held_in(&crate::lane_wake::Reading::new(common.to_path_buf()), trees)
+}
+
+// GUARD_EDIT_OK: feature 470 T143 - the runners' trees counted over the Stop's one reading of the lane's and the pool's logs
+/// [`runner_held`] over the reading `read` of its git common directory: the pool-idle Stop's, which its full rule, its idle rule
+/// and its lane and hold rules share (470 T143: this parsed the lane's log twice and the pool's once a call, 654M of a
+/// 913M-instruction Stop on 2026-12-05). The runners' open repairs are kept in the reading, so the idle rule after the full rule
+/// asks the repairs and their git reads no second time.
+#[must_use]
+pub fn runner_held_in<'a>(read: &crate::lane_wake::Reading, trees: &'a [Tree]) -> Vec<&'a Tree> {
+    let theirs = read.runners(|| runners_open(read));
     trees
         .iter()
         .filter(|t| {
@@ -901,6 +902,24 @@ pub fn runner_held<'a>(common: &Path, trees: &'a [Tree]) -> Vec<&'a Tree> {
                     .iter()
                     .any(|r| t.feature == r.key && t.tasks.iter().any(|x| r.tasks.contains(x)))
         })
+        .collect()
+}
+
+/// The open repairs the lane's runners own ([`runner_owned`], [`open`]) over the reading `read`: none read where no runner owns one.
+fn runners_open(read: &crate::lane_wake::Reading) -> Vec<Repair> {
+    let common = read.common();
+    let runners: Vec<String> = runner_owned_read(read)
+        .into_iter()
+        .map(|(r, _)| r)
+        .collect();
+    if runners.is_empty() {
+        return Vec::new();
+    }
+    let entries = lines(&common.join(crate::lane_wake::DIR).join(FILE));
+    let mut ticks = crate::speckit::tasks::TextsAt::new(common, "origin/main");
+    open_in(common, &mut ticks, entries, read.lane(), read.pool())
+        .into_iter()
+        .filter(|r| runners.contains(&r.id))
         .collect()
 }
 

@@ -544,7 +544,13 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     // the rules the pause silences read no clone (each is quiet without one)
     let ruled = clone.filter(|_| paused.is_none());
     // the clone's recorded count (make builders-set, 461 T161), L7R_BUILDERS over it
-    let said = judge(&event.input, ruled, builder_queue::builders(clone));
+    // GUARD_EDIT_OK: feature 470 T143 - one reading of the clone's lane and pool logs for every rule of the Stop, the pool rule's first
+    let read = ruled.map(|c| lane_wake::Reading::new(common_of(c)));
+    let said = judge_in(
+        &event.input,
+        ruled.zip(read.as_ref()),
+        builder_queue::builders(clone),
+    );
     // GUARD_EDIT_OK: feature 461 T82 - every SCHED_OK ground recorded, whatever the verdict it leads to (FR-011: "stated with the reason")
     let ground = reason(&SCHED_ESCAPE, field(&event.input, "last_assistant_message"));
     if let Some(why) = ground.filter(|w| enough(w) && field(&event.input, "agent_id").is_empty()) {
@@ -582,7 +588,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     // the lane rule (461 T21, D9): a suite names its `/proc`
     let proc = crate::shared::env::opt("POOL_IDLE_PROC").unwrap_or_else(|| "/proc".to_owned());
     // GUARD_EDIT_OK: feature 470 T141 - the lane and hold rules share one reading of the clone's lane, its logs parsed once a Stop
-    let read = ruled.map(|c| lane_wake::Reading::new(common_of(c)));
+    // (470 T143: the pool rule's, made above)
     let lane = judge_lane_in(&event.input, ruled, Path::new(&proc), read.as_ref());
     match &lane {
         Lane::Quiet => {}
@@ -658,12 +664,25 @@ fn waits_once(input: &Value, said: &Said) -> Option<String> {
 }
 
 /// The verdict on one stop of the session whose clone is `clone`, the settled count `builders`.
+#[cfg(test)]
 pub(crate) fn judge(input: &Value, clone: Option<&Path>, builders: usize) -> Said {
+    let read = clone.map(|c| lane_wake::Reading::new(common_of(c)));
+    judge_in(input, clone.zip(read.as_ref()), builders)
+}
+
+// GUARD_EDIT_OK: feature 470 T143 - the full and idle rules count the runners' trees over the Stop's one reading of the logs
+/// [`judge`] over the Stop's one reading of the clone's lane and pool logs (`ruled`: the clone and its reading), which the lane and
+/// hold rules share after it (470 T141, T143).
+pub(crate) fn judge_in(
+    input: &Value,
+    ruled: Option<(&Path, &lane_wake::Reading)>,
+    builders: usize,
+) -> Said {
     // a builder or any subagent is not the coordinator
     if !field(input, "agent_id").is_empty() {
         return Said::Quiet;
     }
-    let Some(clone) = clone else {
+    let Some((clone, read)) = ruled else {
         return Said::Quiet;
     };
     // GUARD_EDIT_OK: feature 470 T133 - POOL_IDLE_OK is no decision: the policy's pick is read first, the escape passing only where none stands
@@ -688,10 +707,10 @@ pub(crate) fn judge(input: &Value, clone: Option<&Path>, builders: usize) -> Sai
         &full::cgroup(env("POOL_IDLE_ROOT").is_some()),
         &proc,
     );
-    if let Some(why) = full::before(&common, builders, &skip, memory.as_ref()) {
+    if let Some(why) = full::before(read, builders, &skip, memory.as_ref()) {
         return Said::Refused(why);
     }
-    match builder_queue::idle_past(clone, builders, &skip) {
+    match builder_queue::idle_past_in(clone, builders, &skip, read) {
         Verdict::Quiet => passed(Said::Quiet),
         Verdict::Unread(why) => passed(Said::Unread(why)),
         // GUARD_EDIT_OK: feature 470 T140 - past the memory line the pick's handout is refused (a measurement's on its share held)

@@ -24,6 +24,7 @@ use serde_json::Value;
 
 use crate::shared::builder_pool;
 use crate::shared::builder_queue::{self, repairs, Idle};
+use crate::shared::lane_wake::Reading;
 use crate::shared::memuse::{self, Use};
 
 /// The bytes read back from the pool's log's end for its newest release or refusal. GUESS: about 40 lines of 400 bytes (a `done`
@@ -103,14 +104,18 @@ pub(super) fn cgroup(suite: bool) -> PathBuf {
 
 /// Before the ranking (the slow part), under the git common directory `common`: the count reached with a tree free, the memory line
 /// passed by a measurement's share, or a `SCHED_OK` ground (`skip`) naming the tool's refusal that stands - each refuses every pick.
+/// The runners' trees are counted over the Stop's one reading `read` of the lane's and the pool's logs (470 T143: they parsed the
+/// lane's log twice and the pool's once more, 654M of a 913M-instruction Stop on 2026-12-05).
+// GUARD_EDIT_OK: feature 470 T143 - the runners' trees counted over the Stop's one reading of the logs
 pub(super) fn before(
-    common: &Path,
+    read: &Reading,
     builders: usize,
     skip: &str,
     memory: Option<&Memory>,
 ) -> Option<String> {
+    let common = read.common();
     let trees = builder_pool::read(common);
-    let outside = repairs::runner_held(common, &trees).len();
+    let outside = repairs::runner_held_in(read, &trees).len();
     let held = trees.iter().filter(|t| !t.free()).count() - outside;
     let free = trees.iter().any(|t| t.free() && t.tree.is_dir());
     if free && held >= builders {

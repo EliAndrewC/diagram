@@ -258,7 +258,13 @@ fn holds_at_in(r: &Reading, origin: bool) -> Option<String> {
 /// (`crate::lane_hold::standing`, 461 T152).
 #[must_use]
 pub fn waiting(common: &Path, lane: &[Value]) -> Vec<crate::lane_log::HandIn> {
-    let all = hand_ins(&lines_of(&common.join(POOL_LOG)));
+    waiting_over(common, &lines_of(&common.join(POOL_LOG)), lane)
+}
+
+// GUARD_EDIT_OK: feature 470 T143 - the waiting hand-ins over a Stop's one parse of the pool's log
+/// [`waiting`] over the pool's log `pool` as the caller parsed it ([`Reading::pool`], 470 T143).
+fn waiting_over(common: &Path, pool: &[Value], lane: &[Value]) -> Vec<crate::lane_log::HandIn> {
+    let all = hand_ins(pool);
     // no hand-in ever: no git spawned, a Stop of every phase-2 coordinator asks this
     if all.is_empty() {
         return all;
