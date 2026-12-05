@@ -51,12 +51,12 @@ impl Seen {
     /// The line owed at `now` where a name offered - the pick or a next pick - that was not as the wait started has stood
     /// `o.grace_s`, no builder in flight; a name's clock started again whenever it goes. The longest-standing such name is said.
     pub fn poll(&mut self, o: &Offer, now: f64) -> Option<String> {
-        let new: Vec<String> = (o.pick)()
+        let fresh: Vec<String> = (o.pick)()
             .into_iter()
             .filter(|p| !self.before.contains(p))
             .collect();
-        self.since.retain(|(p, _)| new.contains(p));
-        for p in new {
+        self.since.retain(|(p, _)| fresh.contains(p));
+        for p in fresh {
             if !self.since.iter().any(|(q, _)| *q == p) {
                 self.since.push((p, now));
             }
