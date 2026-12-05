@@ -54,7 +54,8 @@ impl Land {
         let mut failed = Vec::new();
         for g in groups {
             for task in &g.tasks {
-                let rc = self.tick((g, &batch), task, &format!("{how}: {note}"))?;
+                let own = note_for(note, &name_of(&g.d));
+                let rc = self.tick((g, &batch), task, &format!("{how}: {own}"))?;
                 if rc != 0 {
                     failed.push(g.token(task));
                 }
@@ -178,4 +179,44 @@ impl Land {
         }
         Ok(said)
     }
+}
+
+/// The lane's tail on a batch's note (`lane`'s `runner/run/attempt.rs`, `note_of`): every feature's note keeps it.
+const LANE_TAIL: &str = " - landed by the lane, batch ";
+
+/// FEATURE `feature`'s OWN NOTE (468 T198): the lane's note is every change's subject joined by `"; "`, and one note ticked into
+/// every feature's tasks-done.md made 470's quote 463 T193's requirement id, which spec-lint refused as undefined in 470's spec
+/// (lane-205, pushed twice in vain). A subject opening `<number> T<n>` is that feature's; it runs to the next `"; "` before
+/// another such opening, so a subject's own `;` stays inside it. Each feature keeps its own subjects, the text before the first
+/// owned one and the lane's tail; a note with no owned subject (a hand landing's) is kept whole.
+pub(super) fn note_for(note: &str, feature: &str) -> String {
+    let number = feature.split('-').next().unwrap_or(feature);
+    let (body, tail) = note
+        .rfind(LANE_TAIL)
+        .map_or((note, ""), |at| note.split_at(at));
+    let mut parts: Vec<(Option<&str>, &str)> = Vec::new();
+    let mut start = 0;
+    for (at, _) in body.match_indices("; ") {
+        if owner(&body[at + 2..]).is_some() {
+            parts.push((owner(&body[start..]), &body[start..at]));
+            start = at + 2;
+        }
+    }
+    parts.push((owner(&body[start..]), &body[start..]));
+    if parts.iter().all(|(o, _)| o.is_none()) {
+        return note.to_owned();
+    }
+    let kept: Vec<&str> = parts
+        .into_iter()
+        .filter(|(o, _)| o.is_none_or(|o| o == number))
+        .map(|(_, text)| text)
+        .collect();
+    format!("{}{tail}", kept.join("; "))
+}
+
+/// The feature number a subject opens with (`470 T128: ...`, `463 T035, T190: ...`), or `None`.
+fn owner(subject: &str) -> Option<&str> {
+    let digits = subject.find(|c: char| !c.is_ascii_digit())?;
+    let rest = subject[digits..].strip_prefix(" T")?;
+    (digits > 0 && rest.starts_with(|c: char| c.is_ascii_digit())).then(|| &subject[..digits])
 }

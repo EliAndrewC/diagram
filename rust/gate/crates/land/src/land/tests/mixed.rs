@@ -291,3 +291,35 @@ fn main_reads_several_features_and_refuses_a_task_of_none_or_a_feature_it_cannot
     let raised = main(&["449 450", "449:T1 450:T1"]).unwrap_err();
     has(&raised, "450-y");
 }
+
+/// 468 T198: lane-205's batch (470 T128, 463 T193) was green, but each feature's tick took the one note of every subject, so 470's
+/// tasks-done.md quoted 463 T193's requirement id and spec-lint refused the push twice; each feature's note now carries its own
+/// subjects, the lane's batch tail on every one, and text no feature prefix owns on each.
+#[test]
+fn a_two_feature_batch_note_gives_each_feature_only_its_own_subjects() {
+    let fx = several("mixed-note", &["450-y"]);
+    let both = groups(&fx, &[("449", &["T1"]), ("450", &["T1"])]);
+    let note = "449 T1: the first thing; 450 T1: cites FR-007's counts; and more - landed by the lane, batch lane-9";
+    assert_eq!(fx.land.landing_of(&both, note, SystemTime::now()), Ok(0));
+    let x = read(&fx, "specs/449-x/tasks-done.md");
+    has(&x, "verify: DONE. landed in batch 449:T1+450:T1: 449 T1: the first thing - landed by the lane, batch lane-9\n");
+    assert!(!x.contains("FR-007"), "{x}");
+    let y = read(&fx, "specs/450-y/tasks-done.md");
+    has(&y, "landed in batch 449:T1+450:T1: 450 T1: cites FR-007's counts; and more - landed by the lane, batch lane-9\n");
+}
+
+#[test]
+fn a_note_is_split_only_at_a_feature_prefix_and_kept_whole_where_none_is_found() {
+    use super::super::ticks::note_for;
+    let lane = " - landed by the lane, batch lane-1";
+    let note = format!("lead; 449 T1, T2: a; b; 450 T3: c{lane}");
+    assert_eq!(
+        note_for(&note, "449-x"),
+        format!("lead; 449 T1, T2: a; b{lane}")
+    );
+    assert_eq!(note_for(&note, "450-y"), format!("lead; 450 T3: c{lane}"));
+    assert_eq!(note_for(&note, "451-z"), format!("lead{lane}"));
+    // a hand note of no feature prefix, or no lane tail, is every feature's whole
+    assert_eq!(note_for("checked", "449-x"), "checked");
+    assert_eq!(note_for("449 T1: a; 450 T2: b", "450-y"), "450 T2: b");
+}
