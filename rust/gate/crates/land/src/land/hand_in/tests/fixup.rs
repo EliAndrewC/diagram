@@ -542,3 +542,31 @@ fn a_fix_up_owed_early_is_handed_in_where_no_runner_lives_to_append_to_it() {
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     assert_eq!(git(&root, &["rev-parse", &format!("{AT}^")]), base);
 }
+
+/// 468 T154: a fix-up ticks no task, so a message claiming one closed is refused with the work left in the tree (lane-125's
+/// 48c4a2da2d said `closes 472 T36's warning` and T36 stayed open on staging and develop until a tier review asked it); the
+/// claim dropped, it hands in.
+#[test]
+fn a_fix_up_whose_message_claims_a_task_closed_is_refused() {
+    let (_dir, root, tree, base) = awaiting("fixup-closes");
+    put(&tree, REACH, "fn reach() {}\n");
+    let args = ["T01".to_owned(), "9001".to_owned()];
+    let at = l7r_shared::builder_pool::hand_in_base(Some("origin"));
+    for (msg, claim) in [
+        (
+            "lane-125 fix-up r1: lint; closes 472 T36's warning",
+            "closes 472 T36",
+        ),
+        ("lane fix-up r1\n\nCloses T7.", "Closes T7"),
+    ] {
+        let said = super::run(&args, &tree, msg, "", &at, &clear);
+        let why = format!("a fix-up ticks no task, and its message says `{claim}`");
+        refused(&root, &tree, &base, &said, 2, &why);
+        has(&said.stderr, "name it in the report's FOR THE SESSION");
+    }
+    // a word that only starts like it, or `closes` naming no task, is no claim
+    let msg = "lane fix-up r1: the closest T36 case; closes the gap in T2x";
+    let said = super::run(&args, &tree, msg, "", &at, &clear);
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    assert_eq!(git(&root, &["rev-parse", &format!("{AT}^")]), base);
+}

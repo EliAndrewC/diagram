@@ -44,6 +44,7 @@ use l7r_shared::builder_queue::repairs;
 use super::super::unfinished::{git, git_dir};
 use super::{io, lined, must, said, stepped, Asked, FirstPass, Hand};
 
+mod claims;
 mod later;
 
 /// The file of the tree's own git directory the commit's message is written to.
@@ -86,6 +87,10 @@ pub(super) fn handed(f: &Found, first: FirstPass) -> Result<Reply, String> {
             return Ok(Err(said(format!("hand-in: refused - nothing done: a fix-up is ONE commit on the batch as carried ({} at {}), made by this command, and {at}'s HEAD is {} - a commit made by hand stands there. Put its work back uncommitted on the base (git -C {at} reset -q --soft {}), then run it again: {again}\n", r.at, Hand::short(&r.base), Hand::short(&head), r.base), 2)));
         }
         if let Some(why) = f.unfit() {
+            return Ok(Err(said(why, 2)));
+        }
+        // a fix-up ticks no task, so its message claims none closed (468 T154, [`claims`])
+        if let Some(why) = claims::refusal(&f.message(), &at.to_string(), &again) {
             return Ok(Err(said(why, 2)));
         }
         // a fix-up owed while its gate runs takes every red of that gate first (468 T28, [`later`])
