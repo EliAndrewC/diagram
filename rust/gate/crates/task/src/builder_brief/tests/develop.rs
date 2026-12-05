@@ -145,3 +145,24 @@ fn at_start_base_develop_a_task_whose_line_develop_lacks_is_refused_with_its_wai
     assert!(said.stderr.contains(&wait), "{}", said.stderr);
     assert!(pool_of(&root).is_empty());
 }
+
+/// 468 T186: at start-base `develop` a task whose line `develop` holds is briefed, and with no `develop` at all nothing is refused
+/// for its line (the handout refuses that on its own).
+#[test]
+fn at_start_base_develop_a_task_develop_holds_is_briefed_and_no_develop_refuses_nothing_for_its_line(
+) {
+    let (dir, root) = world("brief-develop-holds");
+    let mut e = env(&dir);
+    e.staged = true;
+    e.develop = true;
+    let filed = format!("{TASKS}- [ ] T50 filed and promoted\n      research: rendering\n");
+    put(&root, "specs/9001-x/tasks.md", &filed);
+    git(&root, &["commit", "-qam", "file-staged: T50 filed"]);
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    // no develop: no refusal for the line, whatever the handout then says
+    let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
+    assert!(!said.stderr.contains("468 T186"), "{}", said.stderr);
+    git(&root, &["update-ref", DEVELOP, "HEAD"]);
+    let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
+    assert!(!said.stderr.contains("468 T186"), "{}", said.stderr);
+}
