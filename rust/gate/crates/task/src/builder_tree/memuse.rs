@@ -6,8 +6,9 @@
 //! is handed back as ever; unread or uncapped is no reading, never refused. No escape: the reading clears itself as compiles end.
 //!
 //! THE LANE'S REPAIR FIRST (470 T28): while a repair the lane owes (`repairs::offer`'s ready entries: open, holding no tree, a kind
-//! `make builder-brief` takes) waits for its tree, an ORDINARY handout yields to it from one compile's room ([`COMPILE_GIB`]) under
-//! the line, so the room a running compile frees is the repair's; the repair's own handout keeps the line itself, memguard's, and
+//! `make builder-brief` takes; and one the lane's runner is to brief, `count::owed`, 468 T155) waits for its tree, an ORDINARY
+//! handout yields to it from one compile's room ([`COMPILE_GIB`]) under the line, so the room a running compile frees is the
+//! repair's; the repair's own handout keeps the line itself, memguard's, and
 //! is told the ordinary ones yield. WHY: r129 (lane-84, 2026-12-02) was refused at 6.33 and 6.05 GiB as any task was, while five
 //! ordinary builders held the memory, and the lane waited on work any of them could have yielded to. The task line offered a
 //! reserved headroom too; raising the repair's line was declined, since 6.33 GiB plus a compile's peak passes the 9.3 GB kill.
@@ -34,7 +35,7 @@
 use std::path::Path;
 
 use l7r_shared::builder_pool::Tree;
-use l7r_shared::builder_queue::repairs::{self, Repair};
+use l7r_shared::builder_queue::repairs::Repair;
 use l7r_shared::memuse::{self, Use};
 use serde_json::json;
 
@@ -93,7 +94,7 @@ pub(super) fn refusal(
         return Ok(None);
     }
     let held: Vec<Tree> = trees.iter().filter(|t| !t.free()).cloned().collect();
-    let owed = repairs::offer(common, &held).ready;
+    let owed = super::count::owed(common, &held);
     let mine = owed
         .iter()
         .find(|r| r.key == feature && tasks.iter().any(|t| r.tasks.contains(t)));

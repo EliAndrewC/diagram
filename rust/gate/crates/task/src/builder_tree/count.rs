@@ -1,9 +1,10 @@
 //! THE STEPPED COUNT BOUNDS THE TREES HELD (470 T66): a handout that would give a tree to tasks holding none is refused while the
 //! builders' trees held (the reserved ones not counted) are at or past the builder count the handout reads (`env.builders`:
 //! `l7r_shared::builder_queue::builders`, the recorded count lowered to the sampler's stepped one, `L7R_BUILDERS` over both) -
-//! unless the tasks are a repair or fix-up the lane owes (`repairs::offer`'s ready entries, as 470 T28's yield reads them), which
-//! takes the next tree past the count. A tree the tasks already hold is handed back as ever, and a builder already in flight
-//! keeps its tree: a step down is a builder fewer from the next handout, never a builder stopped.
+//! unless the tasks are a repair or fix-up the lane owes ([`owed`]: `repairs::offer`'s ready entries, as 470 T28's yield reads
+//! them, and those the lane's runner owns), which takes the next tree past the count. A tree the tasks already hold is handed back
+//! as ever, and a builder already in flight keeps its tree: a step down is a builder fewer from the next handout, never a builder
+//! stopped.
 //!
 //! WHAT IT BOUNDS, AND WHY TREES HELD: every reading that steps the count (memory, process slots, host io, another container, the
 //! build-slot waits) is caused by builders at work, and a builder at work is a tree held - a held tree's builder compiles when it
@@ -22,7 +23,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_shared::builder_pool::Tree;
-use l7r_shared::builder_queue::repairs;
+use l7r_shared::builder_queue::repairs::{self, Repair};
 use serde_json::json;
 
 use super::{log_in, refused, Env};
@@ -35,6 +36,30 @@ pub(crate) fn held(trees: &[Tree]) -> Vec<&Tree> {
         .iter()
         .filter(|t| !t.free() && !t.reserved())
         .collect()
+}
+
+/// THE REPAIRS THE LANE OWES A TREE NOW under `common`, `held` the trees not free: `repairs::offer`'s ready entries, then each
+/// entry it passes over only as the lane's runner's (`repairs::runner_owned`, 468 T141) that no tree in `held` holds - the runner
+/// briefs it, at its gate's end for a fix-up filed early, and that brief takes its tree here (468 T155). WHY: a fix-up filed early
+/// is written `owed` moved and deferred, so the queue passed it over and the count read it as no repair: at lane-168's gate's end
+/// (2026-12-05 01:54:11Z, 2 trees held, 2 builders) the runner's own brief of r218 was count-refused, its owed line fell to the
+/// session, and the fix-up was briefed only at 02:00:52Z, once a tree freed. The memory line's yield reads the same (470 T28).
+pub(super) fn owed(common: &Path, held: &[Tree]) -> Vec<Repair> {
+    let offer = repairs::offer(common, held);
+    let runners = repairs::runner_owned(common);
+    let holds = |r: &Repair| {
+        held.iter()
+            .any(|t| t.feature == r.key && t.tasks.iter().any(|x| r.tasks.contains(x)))
+    };
+    let mut owed = offer.ready;
+    owed.extend(
+        offer
+            .passed
+            .into_iter()
+            .map(|(r, _)| r)
+            .filter(|r| runners.contains(&r.id) && !holds(r)),
+    );
+    owed
 }
 
 /// The refusal of a new tree for `tasks` of `feature` while the builders' trees held in `trees` are at `env.builders` or past it
@@ -51,8 +76,7 @@ pub(super) fn refusal(
         return None;
     }
     let holding: Vec<Tree> = held.iter().map(|t| (*t).clone()).collect();
-    let owed = repairs::offer(common, &holding).ready;
-    if owed
+    if owed(common, &holding)
         .iter()
         .any(|r| r.key == feature && tasks.iter().any(|t| r.tasks.contains(t)))
     {

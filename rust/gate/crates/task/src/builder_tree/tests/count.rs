@@ -99,3 +99,41 @@ fn a_tree_freed_as_landed_before_the_count_refuses_is_saved_and_named_first() {
         again.stderr
     );
 }
+
+#[test]
+fn a_fix_up_the_runner_holds_for_its_gate_s_end_takes_a_tree_past_the_count() {
+    // RED FIRST (468 T155; lane-168's r218, 2026-12-05): a fix-up filed early is written `owed` moved and deferred - the runner's
+    // to brief at its gate's end - so the queue passed it over as the runner's (468 T141) and the count did not read it as owed:
+    // the runner's brief at 01:54:11Z was count-refused (2 held, 2 builders) and the fix-up fell to the session
+    let (dir, root) = world("pool-count-deferred");
+    let mut e = env(&dir);
+    e.cap = 4;
+    for t in ["T01", "T02"] {
+        let r = run(&words(&["take", t, "9001-x"]), &root, &e);
+        assert_eq!(r.code, 0, "{}", r.stderr);
+    }
+    e.builders = 2;
+    l7r_shared::tiers::set(
+        &root,
+        l7r_shared::tiers::LANE_DISPATCH,
+        "runner",
+        l7r_shared::tiers::By {
+            why: "468 T155's test",
+            who: "test",
+            utc: "2026-12-05T01:40:00Z",
+        },
+    )
+    .unwrap();
+    owe(&root, "r1", "T05");
+    let lane = root.join(".git/l7r-lane/lane.jsonl");
+    let was = std::fs::read_to_string(&lane).unwrap();
+    std::fs::write(&lane, format!("{was}{{\"utc\": \"2026-12-05T01:48:16Z\", \"event\": \"owed\", \"batch\": \"lane-1\", \"repair\": \"r1\", \"line\": \"lane: ...\", \"moved\": true, \"deferred\": true}}\n")).unwrap();
+    assert!(
+        l7r_shared::builder_queue::repairs::runner_owned(&root.join(".git"))
+            .contains(&"r1".to_owned())
+    );
+    let repair = run(&words(&["take", "T05", "9001-x"]), &root, &e);
+    assert_eq!(repair.code, 0, "{}", repair.stderr);
+    // an ordinary task still waits at the count
+    assert_eq!(run(&words(&["take", "T04", "9001-x"]), &root, &e).code, 2);
+}

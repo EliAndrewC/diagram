@@ -387,3 +387,44 @@ fn a_measurement_s_cold_tree_is_made_under_the_line_with_no_repair_owed() {
         cold.stderr
     );
 }
+
+#[test]
+fn an_ordinary_handout_yields_to_a_fix_up_the_runner_holds_for_its_gate_s_end() {
+    // 468 T155: a fix-up filed early is written `owed` moved and deferred, the lane's runner's to brief; the queue passes it over
+    // as the runner's (468 T141), and the yield read it as no repair owed
+    let (dir, root) = world("pool-memuse-deferred");
+    let mut e = env(&dir);
+    at_peak(&e.proc, &root);
+    e.cap = 4;
+    put(&e.cgroup.join("memory.max"), &format!("{}\n", 10 * GIB));
+    put(
+        &e.cgroup.join("memory.stat"),
+        &format!("anon {}\nkernel 0\n", 5 * GIB),
+    );
+    l7r_shared::tiers::set(
+        &root,
+        l7r_shared::tiers::LANE_DISPATCH,
+        "runner",
+        l7r_shared::tiers::By {
+            why: "468 T155's test",
+            who: "test",
+            utc: "2026-12-05T01:40:00Z",
+        },
+    )
+    .unwrap();
+    owe(&root, "r1", "T02");
+    let lane = root.join(".git/l7r-lane/lane.jsonl");
+    let was = std::fs::read_to_string(&lane).unwrap();
+    put(&lane, &format!("{was}{{\"utc\": \"2026-12-05T01:48:16Z\", \"event\": \"owed\", \"batch\": \"lane-1\", \"repair\": \"r1\", \"line\": \"lane: ...\", \"moved\": true, \"deferred\": true}}\n"));
+    let ordinary = run(&words(&["take", "T03", "9001-x"]), &root, &e);
+    assert_eq!(ordinary.code, 2, "{}", ordinary.stderr);
+    assert!(
+        ordinary.stderr.starts_with("builder-tree: refused - no tree handed out: the lane's owed repair 9001 T02 (repair r1) holds no tree yet"),
+        "{}",
+        ordinary.stderr
+    );
+    // the runner's brief takes it; held, the ordinary handout goes ahead
+    assert_eq!(run(&words(&["take", "T02", "9001-x"]), &root, &e).code, 0);
+    let after = run(&words(&["take", "T03", "9001-x"]), &root, &e);
+    assert_eq!(after.code, 0, "{}", after.stderr);
+}
