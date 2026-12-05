@@ -4,10 +4,12 @@
 //! names is now kept in `make pool-hold`'s record with its state, and passed over until it changes ([`remember`]).
 // GUARD_EDIT_OK: feature 468 T163 - adding an operation, the SCHED_OK remembered for each pick it names
 
+use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::Path;
 
 use super::policy;
+use crate::lane_log;
 
 /// Whether `skip` names `n` whole: `461 T8` passes over no `461 T83`.
 pub(super) fn named(skip: &str, n: &str) -> bool {
@@ -51,14 +53,17 @@ pub(super) fn remember(common: &Path, r: &policy::Ranking, skip: &str) {
     let _ = crate::pool_hold::aside(common, &picks, &format!("SCHED_OK: {skip}"), &utc);
 }
 
-// GUARD_EDIT_OK: feature 468 T173 - a task's remembered state carries its hand-in refs and their moves on the lane (tier finding f238)
+// GUARD_EDIT_OK: feature 468 T178 - a task's remembered state carries its hand-ins' lane states, not a count of the lines naming them (tier finding f244)
 /// A TASK'S STATE as a remembered `SCHED_OK` stands over it (468 T173, tier finding f238 on T163): its handout command, then each
-/// hand-in ref naming it ([`super::task_refs::read`], a done ref or a task branch) with its commit and how many lines of the lane's
-/// log name that commit ([`crate::lane_log::mentioned`]) - so the memory ends when its hand-in moves (a ref made or deleted at a
-/// carry, a batch, a run, an ejection, a landing), which the command alone never showed. Both read once, asked.
+/// hand-in ref naming it ([`super::task_refs::read`], a done ref or a task branch) with its commit and its hand-in's state on the lane
+/// ([`lane_log::HandInState`], `origin/main` not asked: the Stop rule's reading, [`lane_log::waiting_unasked`]) - so the memory ends
+/// when its hand-in moves (a ref made or deleted, a batch formed over it, an ejection, a landing), which the command alone never
+/// showed. WHY THE STATE, NOT A COUNT (468 T178, tier finding f244): T173 kept how many lines of the lane's log named the commit, and
+/// every `run` and `push` of the batch holding it named it again while its state stood, so a task set aside as waiting on its
+/// hand-in's batch was named again at the Stop after each. All read once, asked.
 pub(super) struct HandIns<'a> {
     common: &'a Path,
-    read: Option<(Vec<super::task_refs::TaskRef>, Vec<serde_json::Value>)>,
+    read: Option<Vec<(super::task_refs::TaskRef, lane_log::HandInState)>>,
 }
 
 impl<'a> HandIns<'a> {
@@ -69,21 +74,49 @@ impl<'a> HandIns<'a> {
     /// `key`'s task `task`, handed out by `command`, as the module's doc states it; refs that cannot be read read as none.
     pub(super) fn state(&mut self, key: &str, task: &str, command: &str) -> String {
         let common = self.common;
-        let (refs, log) = self.read.get_or_insert_with(|| {
-            (
-                super::task_refs::read(common).unwrap_or_default(),
-                crate::lane_log::lines_of(&common.join("l7r-lane/lane.jsonl")),
-            )
-        });
-        let (f, t) = crate::lane_log::own(key, task);
+        let refs = self.read.get_or_insert_with(|| on_lane(common));
+        let (f, t) = lane_log::own(key, task);
         let name = format!("{f}-{t}");
         let mut out = command.to_owned();
-        for r in refs.iter().filter(|r| r.name == name) {
-            let moves = crate::lane_log::mentioned(&r.commit, log);
-            let _ = write!(out, " hand-in {} {} {moves}", r.refname, r.commit);
+        for (r, state) in refs.iter().filter(|(r, _)| r.name == name) {
+            let _ = write!(out, " hand-in {} {} {state}", r.refname, r.commit);
         }
         out
     }
+}
+
+/// Each hand-in ref under `common` with its commit's state on the lane, read through one [`lane_log::states`]: the pool log's
+/// hand-in of the commit, or one naming no task where the log holds none (its state then read from the lane's log alone).
+fn on_lane(common: &Path) -> Vec<(super::task_refs::TaskRef, lane_log::HandInState)> {
+    let refs = super::task_refs::read(common).unwrap_or_default();
+    let log = lane_log::lines_of(&common.join("l7r-lane/lane.jsonl"));
+    let all = lane_log::hand_ins(&lane_log::lines_of(&common.join(super::LOG)));
+    let mine: Vec<lane_log::HandIn> = refs
+        .iter()
+        .map(|r| {
+            all.iter()
+                .find(|h| h.commit == r.commit)
+                .cloned()
+                .unwrap_or_else(|| lane_log::HandIn {
+                    feature: String::new(),
+                    tasks: Vec::new(),
+                    commit: r.commit.clone(),
+                    at: String::new(),
+                    repair_of: None,
+                    build_half: false,
+                })
+        })
+        .collect();
+    let batches = lane_log::batches(&log);
+    let none = BTreeSet::new();
+    let states = lane_log::states(&lane_log::World {
+        hand_ins: &mine,
+        all: &all,
+        on_main: &none,
+        log: &log,
+        batches: &batches,
+    });
+    refs.into_iter().zip(states).collect()
 }
 
 #[cfg(test)]
