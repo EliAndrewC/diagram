@@ -61,14 +61,15 @@ A container (`request.md`): the tasks of this category open in feature 462 on 20
 <!-- plan-archive: T127 to T127 moved to plan-done.md, 2026-12-05 (feature 375 FR-044) -->
 <!-- plan-archive: T128 to T128 moved to plan-done.md, 2026-12-05 (feature 375 FR-044) -->
 
-### T131 (<why: the finding or measurement that files it>)
+<!-- plan-archive: T131 to T131 moved to plan-done.md, 2026-12-05 (feature 375 FR-044) -->
+### T132 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T131 Approach (checklist part A)
+### T132 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
