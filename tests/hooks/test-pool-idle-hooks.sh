@@ -58,6 +58,16 @@ expect_allow 'the pool paused'
 grep -rqs '"rule": *"pool-paused"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the pause's pass is not in the guard log"; }
 rm -f "$C/.git/pool-hold.json"
 expect_block 'the pause lifted' '451 T4 is READY'
+# --- the handout's base refused over develop and main as they are (470 T108): no block, the wait named once a session
+D=1111111111111111111111111111111111111111 M=2222222222222222222222222222222222222222
+mkdir -p "$C/.git/refs/remotes/origin"
+echo "$D" > "$C/.git/refs/heads/develop"; echo "$M" > "$C/.git/refs/remotes/origin/main"
+printf '{"develop": "%s", "main": "%s", "said": "merge-main: stops in scripts/both.py"}\n' "$D" "$M" > "$C/.git/pool-base-refused.json"
+run 'The builders are running.' '{"session_id": "s-base"}'
+if [ "$RC" -eq 0 ] && ! grep -qF '"decision"' <<< "$OUT" && grep -qF 'every handout is refused while origin/main 2222222222' <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the wait named (a refused base), got rc=$RC: $OUT"; fi
+expect_allow 'a refused base, its wait said already' 'The builders are running.' '{"session_id": "s-base"}'
+rm -f "$C/.git/pool-base-refused.json" "$C/.git/refs/heads/develop" "$C/.git/refs/remotes/origin/main"
+expect_block 'the refused base gone' '451 T4 is READY'
 expect_block 'the bare escape says where it goes' 'Start a line with: POOL_IDLE_OK: <why the free tree stays free, two words or more>' 'POOL_IDLE_OK:'
 
 # --- allowed: the escape on a line of the final message, with its reason (recorded)

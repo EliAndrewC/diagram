@@ -48,6 +48,7 @@ fn a_stop_over_a_free_tree_and_a_ready_entry_is_held_with_the_one_command() {
         why: "share".to_owned(),
         unlisted: Vec::new(),
         next: Vec::new(),
+        blocking: false,
     };
     assert_eq!(said, Said::Held(idle));
     let want = format!(
@@ -935,6 +936,8 @@ fn the_sessions_own_tree_is_the_work_tree_its_cwd_stands_in() {
 
 // GUARD_EDIT_OK: feature 468 T107 - the standing escape's tests, a module of their own
 mod standing;
+// GUARD_EDIT_OK: feature 470 T108 - the handout's refused base holds no Stop, its own module (the file-scale bar)
+mod base;
 // GUARD_EDIT_OK: lane-161 fix-up r210 - the SessionStart hand-off through the guard, a module of its own (the file-scale bar)
 mod resume;
 

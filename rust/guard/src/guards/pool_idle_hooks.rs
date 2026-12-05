@@ -29,6 +29,12 @@
 //! 15:40Z on 2026-12-03, the run stopped, each newly filed task held a Stop once, ~10 forced turns of the coordinator's whole context.
 //! The HANDOVER rule still holds under it: a long context costs tokens whether or not the run is stopped, and a handover is no
 //! decision the pause waits on.
+//!
+//! A REFUSED BASE (470 T108; `shared::base_refused`): where `make builder-tree` recorded that `origin/main` does not merge onto
+//! `develop`'s tip and both tips are unchanged, every handout at `develop` would be refused, so a free tree and a pick that must
+//! start there hold no Stop; the pass is recorded (`base-refused`) and the wait printed once a session. A lane repair or blocking
+//! pick, which may start at `staging`'s tip, still holds it.
+// GUARD_EDIT_OK: feature 470 T108 - the module's doc names the refused base
 // GUARD_EDIT_OK: feature 468 T140 - the module's doc names the pool's pause
 // GUARD_EDIT_OK: feature 468 T130 - the module's doc names the next picks and make pool-hold
 // GUARD_EDIT_OK: feature 468 T107 - the module's doc names the standing escape
@@ -66,6 +72,7 @@ use serde_json::Value;
 
 use crate::guards::stall_watchdog_hooks::pass;
 use crate::protocol::{Answer, Event, Guard};
+use crate::shared::base_refused::{self, Refused};
 use crate::shared::builder_queue::{self, Idle, Verdict};
 use crate::shared::escape::enough;
 use crate::shared::guards::event_log_hooks;
@@ -122,6 +129,11 @@ pub(crate) enum Said {
     // GUARD_EDIT_OK: feature 468 T107 - an escape standing over the same free trees and pick passes the stop, recorded
     /// Not held, recorded: an escape of this session stands over the same free trees and pick (`standing`) - the pick's name.
     Standing(String),
+    // GUARD_EDIT_OK: feature 470 T108 - the handout's base refused over develop and main as they are: no handout can serve the tree
+    /// Not held, recorded and named once: a tree is free and a pick READY, but the handout's own base check stands refused over
+    /// `develop` and `origin/main` as they are (`shared::base_refused`), so every handout would be refused - the refusal, and the git
+    /// common directory whose said-once record names it once.
+    Waits(Refused, PathBuf),
 }
 
 /// The lane rule's escape, which starts its line as [`ESCAPE`] does.
@@ -506,6 +518,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         Said::Unread(why) => log("passed", why, "queue-unread"),
         // GUARD_EDIT_OK: feature 468 T107 - a standing escape's pass recorded
         Said::Standing(pick) => log("passed", pick, "standing-escape"),
+        // GUARD_EDIT_OK: feature 470 T108 - a refused base's pass recorded
+        Said::Waits(r, _) => log("passed", r.said.trim(), "base-refused"),
         Said::Held(i) => log(
             "blocked",
             &format!("{} free, {} READY", i.tree.display(), i.tasks),
@@ -559,10 +573,27 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     if let Some(one) = named.filter(|_| !block.is_empty()) {
         let _ = writeln!(block, "{one}");
     }
+    // GUARD_EDIT_OK: feature 470 T108 - the wait named once a pair of tips (printed: a passing Stop's line forces no turn)
+    let wait = waits_once(&event.input, &said).map(Answer::Print);
     (!block.is_empty())
         .then_some(Answer::StopBlock(block))
         .into_iter()
+        .chain(wait)
         .collect()
+}
+
+/// A refused base's wait line, said once while its text is unchanged (`shared::once`: the same pair of tips says nothing again).
+fn waits_once(input: &Value, said: &Said) -> Option<String> {
+    let Said::Waits(r, common) = said else {
+        return None;
+    };
+    let line = r.line();
+    #[expect(clippy::cast_possible_truncation, reason = "epoch seconds")]
+    let now = crate::shared::checks::now() as i64;
+    let file = crate::shared::once::file(common, input);
+    crate::shared::once::repeat(file.as_deref(), "pool-idle-base", &line, now)
+        .is_none()
+        .then_some(line)
 }
 
 /// The verdict on one stop of the session whose clone is `clone`, the settled count `builders`.
@@ -600,7 +631,12 @@ pub(crate) fn judge(input: &Value, clone: Option<&Path>, builders: usize) -> Sai
         Verdict::Idle(i) if skip.is_empty() && standing::stands(input, clone, &i) => {
             Said::Standing(i.tasks)
         }
-        Verdict::Idle(i) => Said::Held(i),
+        // GUARD_EDIT_OK: feature 470 T108 - a refused base holds no stop over a pick that must start at develop's base
+        Verdict::Idle(i) => match base_refused::standing(&common_of(clone)).filter(|_| !i.blocking)
+        {
+            Some(r) => Said::Waits(r, common_of(clone)),
+            None => Said::Held(i),
+        },
     }
 }
 
@@ -608,7 +644,8 @@ pub(crate) fn judge(input: &Value, clone: Option<&Path>, builders: usize) -> Sai
 pub(crate) fn refusal(said: &Said) -> Option<String> {
     match said {
         // GUARD_EDIT_OK: feature 468 T107 - a standing escape says no block
-        Said::Quiet | Said::Escaped(_) | Said::Unread(_) | Said::Standing(_) => None,
+        // GUARD_EDIT_OK: feature 470 T108 - a refused base says no block
+        Said::Quiet | Said::Escaped(_) | Said::Unread(_) | Said::Standing(_) | Said::Waits(..) => None,
         Said::NoReason => Some(format!(
             "pool-idle: {TOKEN} with no reason. Start a line with: {TOKEN}: <why the free tree stays free, two words or more>\n"
         )),

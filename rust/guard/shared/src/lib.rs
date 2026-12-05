@@ -3,6 +3,8 @@
 //! (`guardlog.sh`), written in today's format.
 
 pub mod attempts;
+// GUARD_EDIT_OK: feature 470 T108 - adding an operation, the handout's base refusal recorded for the pool-idle Stop
+pub mod base_refused;
 pub mod blocked;
 // GUARD_EDIT_OK: feature 461 T231 - adding an operation, the builder count the sampler steps
 pub mod builder_auto;

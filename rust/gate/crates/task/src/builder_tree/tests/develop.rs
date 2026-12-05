@@ -172,6 +172,16 @@ fn a_develop_handout_is_refused_released_where_develop_is_missing_or_its_base_wi
     );
     assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
     assert!(crate::git(&root, &["rev-parse", "-q", "--verify", BASE]).0 != Some(0));
+    // 470 T108: the refusal recorded over develop's and main's tips, which the pool-idle Stop reads
+    let kept = l7r_shared::base_refused::standing(&root.join(".git")).unwrap();
+    assert_eq!(
+        (kept.develop, kept.main),
+        (
+            git(&root, &["rev-parse", DEVELOP]),
+            git(&root, &["rev-parse", MAIN])
+        )
+    );
+    assert!(kept.said.contains("merge-main: stops in scripts/both.py"));
     // a take of main that is refused refuses the handout too; one that conflicts (its repair filed) is said and passed
     let refused = run(
         &words(&["take", "T01", "9001"]),

@@ -391,6 +391,7 @@ fn a_free_tree_is_idle_over_an_open_repair_where_the_policy_ranks_it() {
         why: "an owed repair (r1) first of all, then share".to_owned(),
         unlisted: Vec::new(),
         next: ["461 T14", "461 T16", "451 T3"].map(str::to_owned).to_vec(),
+        blocking: true,
     };
     assert_eq!(idle(&clone, 3), Verdict::Idle(want.clone()));
     // GUARD_EDIT_OK: feature 468 T130 - a lane repair is never held by make pool-hold

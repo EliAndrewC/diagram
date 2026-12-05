@@ -837,6 +837,10 @@ pub struct Idle {
     /// The work the policy ranks after the pick, by name, at most the builder count: what the next free trees would be offered, which
     /// the pool-idle Stop's standing escape compares (468 T130) - a tree freed over the same pick and the same next is no new decision.
     pub next: Vec<String>,
+    // GUARD_EDIT_OK: feature 470 T108 - a pick whose handout may start past develop's base, which a refused base does not quiet
+    /// The pick is a lane repair or ranks blocking: its handout may start at `staging`'s tip (468 T49), past `develop`'s base, so a
+    /// refused base (`crate::base_refused`, 470 T108) does not quiet the pool-idle Stop over it.
+    pub blocking: bool,
 }
 
 /// What [`idle`] finds.
@@ -958,7 +962,10 @@ pub fn idle_past(clone: &Path, builders: usize, skip: &str) -> Verdict {
             )
         }
     };
+    // GUARD_EDIT_OK: feature 470 T108 - a repair or blocking pick, which a refused base does not quiet
+    let blocking = pick.work.blocking || matches!(pick.work.source, policy::Source::Repair(_));
     Verdict::Idle(Idle {
+        blocking,
         tree: free.tree.clone(),
         tasks,
         command,

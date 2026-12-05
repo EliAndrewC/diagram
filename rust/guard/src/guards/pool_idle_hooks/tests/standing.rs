@@ -200,6 +200,7 @@ fn the_pick_is_the_first_unlisted_task_else_the_entry() {
         why: String::new(),
         unlisted: Vec::new(),
         next: Vec::new(),
+        blocking: false,
     };
     assert_eq!(pick(&i), "451 T3 make builder-brief T=T3");
     i.unlisted.push(Unlisted {

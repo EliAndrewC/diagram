@@ -141,6 +141,13 @@ pub(super) fn develop(
         tip
     } else {
         let (code, out, err) = door(env, tree, &["--merge-main", DEVELOP]);
+        // 470 T108: a merge the rules cannot finish (exit 3) refuses every handout over the same pair of tips, so the pair is
+        // recorded for the pool-idle Stop, which holds no stop over a free tree while it stands (a record unwritten costs one block)
+        if code == 3 {
+            if let Some((develop, main)) = l7r_shared::base_refused::tips(&p.common) {
+                let _ = l7r_shared::base_refused::record(&p.common, &develop, &main, &err);
+            }
+        }
         if code != 0 {
             return Err(refused(
                 "origin/main could not be merged onto develop's tip as the tree's own base",
