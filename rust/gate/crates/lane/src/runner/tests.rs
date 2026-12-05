@@ -555,6 +555,11 @@ fn a_staged_hand_in_starts_the_correctness_tier_s_runner_and_nothing_else_does()
         .starts_with("handed in\nlane: the correctness tier has no staging and develop branches");
     assert!(none, "{said:?}");
     assert!(super::check::holder(&common_of(dir.path())).is_none());
+    // RED FIRST (468 T184): a filing onto `staging` starts the tier as a hand-in does - 2026-12-05 12:40Z, staging ahead of develop
+    // by the session's filings since 10:31Z, and no tier running to promote them
+    let filed = ask(&["--file-staged".to_owned()], done(), true);
+    let tier = "handed in\nlane: the correctness tier has no staging";
+    assert!(filed.stdout.starts_with(tier), "{filed:?}");
     let nowhere = l7r_gate_core::ci::fixtures::scratch("lane-hand-in-check-norepo");
     let lost = on_hand_in_check_tier(&hand_in, done(), true, nowhere.path(), &exe);
     assert_eq!(lost, done());

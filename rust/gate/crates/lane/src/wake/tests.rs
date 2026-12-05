@@ -79,6 +79,7 @@ fn run_on(
         alive: &alive,
         waiting,
         pool_idle: None,
+        offer: None,
     };
     (wait(&w), sleeps.get())
 }
@@ -354,6 +355,7 @@ fn a_runner_seen_inside_the_grace_starts_it_again() {
         alive: &alive,
         waiting: None,
         pool_idle: None,
+        offer: None,
     };
     assert!(wait(&w).unwrap()[0].contains("batch 461-1 is open"));
     assert!((clock.get() - 60.0).abs() < 1e-9);
@@ -659,6 +661,7 @@ fn run_live_at(common: &Path, start: f64, at_sleep: &dyn Fn(usize)) -> Result<Ve
         alive: &alive,
         waiting: None,
         pool_idle: None,
+        offer: None,
     };
     wait(&w)
 }

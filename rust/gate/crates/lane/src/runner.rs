@@ -953,8 +953,11 @@ pub fn on_hand_in(land: &[String], mut done: Reply, serves: bool, cwd: &Path, ex
 /// THE CORRECTNESS TIER'S RUNNER START AT HAND-IN (461 T133, plan D17 step 5, D20): at `staged` (`staged`, the caller's reading of
 /// the clone's `hand-in-base`) a hand-in that succeeded starts both tiers' runners - the lane's by [`on_hand_in`], the correctness
 /// tier's here ([`check::start`], 461 T135), through the same program as the lane's, its line after the hand-in's and the lane's.
-/// A hold does not stop it (the tier writes neither main nor the lane's tree: [`check`]'s doc). Any other verb, a refused hand-in or
-/// another base passes the reply through unchanged; the start's failure never changes the hand-in's exit.
+/// A hold does not stop it (the tier writes neither main nor the lane's tree: [`check`]'s doc). `make file-staged`
+/// (`--file-staged`) that succeeded starts it too (468 T184): on 2026-12-05 the session's filings onto `staging` from 10:31Z
+/// stood unpromoted at 12:40Z, no tier running, and `make builder-next` offered tasks whose lines no tree started at `develop`
+/// held. Any other verb, a refused hand-in or filing, or another base passes the reply through unchanged; the start's failure
+/// never changes the hand-in's exit.
 #[must_use]
 pub fn on_hand_in_check_tier(
     land: &[String],
@@ -963,7 +966,8 @@ pub fn on_hand_in_check_tier(
     cwd: &Path,
     exe: &Path,
 ) -> Reply {
-    if land.first().map(String::as_str) != Some("--hand-in") || done.code != 0 || !staged {
+    let verb = land.first().map(String::as_str);
+    if !matches!(verb, Some("--hand-in" | "--file-staged")) || done.code != 0 || !staged {
         return done;
     }
     let Some(common) =

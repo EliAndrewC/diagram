@@ -486,7 +486,7 @@ fn filing(
     match done {
         Ok(d) => Ok(said(
             format!(
-                "file-staged: {} commit(s) of the clone{} filed onto {STAGING}, {} -> {} ({}); {} - the correctness tier promotes it to develop (make lane-start where it is not running)\n{}{}",
+                "file-staged: {} commit(s) of the clone{} filed onto {STAGING}, {} -> {} ({}); {} - the correctness tier promotes it to develop (its runner started by this filing, 468 T184)\n{}{}",
                 unfiled,
                 if made { ", one just committed," } else { "" },
                 short(&d.from),

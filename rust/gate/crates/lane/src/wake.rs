@@ -56,7 +56,8 @@
 //! summed up in ONE line, ahead of the next line that owes an action (`lane_wake::wake_lines`).
 //!
 //! WAKES FROM OUTSIDE THE LOG (470 T114, [`outside`]): an owed item come due since the wait started, and a handout refusal the wait
-//! saw standing (470 T108) that stands no more while the pool is idle - each said once as the wait's own line, the lines owing
+//! saw standing (470 T108) that stands no more while the pool is idle, and (468 T184, [`offer`]) a pick `make builder-next` newly
+//! offers with no builder in flight - each said once as the wait's own line, the lines owing
 //! nothing that lie past the mark summed up before it. The tooling run of 2026-12-04 stalled 11 hours with neither said.
 //!
 //! Its command line is exactly `<dir>/l7r-gate lane wait`, no flag (its knobs from the environment), because the stall watchdog's
@@ -77,6 +78,7 @@ use serde_json::json;
 use crate::log::{self, Batch, HandIn};
 use crate::runner;
 
+pub mod offer;
 mod pair;
 
 /// GUESS knob (`LANE_WAIT_POLL_S`): the wait's period. A line waits at most this long to wake the coordinator, against a gate of
@@ -141,6 +143,9 @@ pub struct Wait<'a> {
     /// Whether a builder could be handed work now - a pool tree free under the count and a pick (`l7r_shared::builder_queue::idle`,
     /// 470 T114) - asked only once a handout refusal this wait saw standing stands no more; none where the clone has no pool.
     pub pool_idle: Option<&'a dyn Fn() -> bool>,
+    /// The pick `make builder-next` would offer with no builder in flight and how long a new one must stand before it wakes the wait
+    /// (468 T184, [`offer`]); none where the clone has no pool.
+    pub offer: Option<offer::Offer<'a>>,
 }
 
 /// The open batch a dead runner left, where the wait owes the coordinator that line (asked only once no runner holds the lock): the
@@ -503,11 +508,19 @@ fn secs(now: f64) -> u64 {
 ///   more - `develop` or `origin/main` moved - and the pool is idle (`Wait::pool_idle`: a tree free under the count, a pick), asked
 ///   once at that moment and the refusal then forgotten, so a builder freed later (which wakes the session itself) wakes nothing
 ///   here. A record already stale when the wait starts is the pool-idle Stop's, never a wake of every wait armed after it.
+/// - A PICK OFFERED (468 T184, [`offer`]): with no refusal standing, a pick `make builder-next` would offer with no builder in
+///   flight, other than the one offered as the wait started, that has stood `LANE_OFFER_GRACE_S` - the 10:03Z-12:33Z stall of
+///   2026-12-05, when tasks had waited on landings and no refusal stood.
 ///
 /// The moved pair is merged first with no side effect ([`pair`], the tier review's f226): every lane landing moves `origin/main`,
 /// and a pair whose files that stopped the handout still conflict is recorded over the new tips and waited on, never a wake a
 /// landing. No Stop block is added: the GM asked that this cost no extra turns or false alarms.
-fn outside(w: &Wait, due_before: &BTreeSet<usize>, refused: &mut Option<Refused>) -> Vec<String> {
+fn outside(
+    w: &Wait,
+    due_before: &BTreeSet<usize>,
+    refused: &mut Option<Refused>,
+    seen: &mut offer::Seen,
+) -> Vec<String> {
     let mut lines: Vec<String> = owed_due::due_open(w.common, secs((w.now)()))
         .into_iter()
         .filter(|(id, _)| !due_before.contains(id))
@@ -515,7 +528,13 @@ fn outside(w: &Wait, due_before: &BTreeSet<usize>, refused: &mut Option<Refused>
             format!("owed: {line} is due - make owed lists it, make owed-done ID={id} closes it")
         })
         .collect();
-    lines.extend(served(w, refused));
+    let served = served(w, refused);
+    // 468 T184: a pick offered with no builder in flight, no refusal standing ([`offer`]); a refusal's end is [`served`]'s wake
+    let offered = match (&served, refused.is_none(), w.offer) {
+        (None, true, Some(o)) => seen.poll(&o, (w.now)()),
+        _ => None,
+    };
+    lines.extend(served.into_iter().chain(offered));
     lines
 }
 
@@ -576,6 +595,8 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
         .map(|(id, _)| id)
         .collect();
     let mut refused = base_refused::standing(w.common);
+    // 468 T184: the pick offered as the wait starts (the session has seen it)
+    let mut seen = offer::Seen::start(w.offer.as_ref());
     loop {
         // appended-red wakes alone, the oldest younger than the window, are held for another to join them (468 T45); lines that
         // owe nothing wait past the mark for one that owes an action, summed up before it (468 T129, [`INFO`])
@@ -587,7 +608,7 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
             }
         }
         // 470 T114: what wakes the session from outside the lane's log - an owed item come due, a handout served again
-        let outside = outside(w, &due_before, &mut refused);
+        let outside = outside(w, &due_before, &mut refused, &mut seen);
         if !outside.is_empty() {
             let mut lines = wake_lines(take_unread_split(w.common));
             lines.extend(outside);
@@ -750,18 +771,20 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
             runner::knob(env, "LANE_HOLD_STALE_S", l7r_shared::lane_hold::STALE_S)?,
             runner::knob(env, heartbeat::KNOB, heartbeat::HEARTBEAT_S)?,
             runner::knob(env, "LANE_APPEND_SETTLE_S", SETTLE_S)?,
+            runner::knob(env, "LANE_OFFER_GRACE_S", offer::GRACE_S)?,
         ))
     });
-    let (poll_s, grace_s, stall_s, fixup_stall_s, hold_s, heartbeat_s, settle_s) = match knobs {
-        Ok(k) => k,
-        Err(stderr) => {
-            return Reply {
-                stdout: String::new(),
-                stderr,
-                code: 2,
+    let (poll_s, grace_s, stall_s, fixup_stall_s, hold_s, heartbeat_s, settle_s, offer_grace_s) =
+        match knobs {
+            Ok(k) => k,
+            Err(stderr) => {
+                return Reply {
+                    stdout: String::new(),
+                    stderr,
+                    code: 2,
+                }
             }
-        }
-    };
+        };
     let now = || {
         SystemTime::now()
             .duration_since(SystemTime::UNIX_EPOCH)
@@ -773,6 +796,8 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     let waiting = || waiting_on(common);
     // 470 T114: the pool idle as the pool-idle Stop reads it
     let idle = pool_idle(common);
+    // 468 T184: the pick offered with no builder in flight
+    let pick = offer::pick(common);
     let origin = l7r_shared::lane_wake::serves_hand_ins(&l7r_shared::tiers::hand_in_base(common));
     let w = Wait {
         common,
@@ -788,6 +813,10 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         alive: &alive,
         waiting: origin.then_some(&waiting as &dyn Fn() -> Vec<HandIn>),
         pool_idle: Some(&idle),
+        offer: Some(offer::Offer {
+            pick: &pick,
+            grace_s: offer_grace_s,
+        }),
     };
     match wait(&w) {
         Ok(lines) => {
