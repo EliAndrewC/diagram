@@ -8,7 +8,9 @@
 //! fixes ([`early`]: a crate's red `lint` or `format` line, or a file the cover step lists - never a first-pass row or an owed guard
 //! message, which the attempt's end routes by rules of their own), placed on a change of the set, no halving under way and the
 //! batch's one fix-up not yet asked, the fix-up is owed AT ONCE ([`super::fixup::early`]): its ref, its one entry, a `fixup` line
-//! (`"early": true`) and one `owed` line, so the session briefs its builder while the tests still run. Reading stops there; the gate
+//! (`"early": true`) and one `owed` line, so the session briefs its builder while the tests still run - at `lane-dispatch` `runner`
+//! the runner starts it then where the gate is beside the owed review, whose end makes no head start (468 T206), and else holds it
+//! for the attempt's end (`dispatch::builder`, BEFORE THE GATE ENDS). Reading stops there; the gate
 //! runs to its end, and the batch's next attempt waits for both - the runner is in this attempt until its last unit, and the fix-up's
 //! commit is taken only at a later step (`fixup::poll`).
 //!
@@ -330,7 +332,14 @@ fn early(l: &Lane, w: &Watch) -> Result<bool, String> {
     }
     units.extend(w.also.iter().cloned());
     let at = w.attempt.to_string_lossy();
-    fixup::early(l, (w.id, w.tree), w.todo, w.n, &units, (&at, w.t0))?;
+    fixup::early(
+        l,
+        (w.id, w.tree),
+        w.todo,
+        w.n,
+        &units,
+        (&at, w.t0, w.beside),
+    )?;
     Ok(true)
 }
 

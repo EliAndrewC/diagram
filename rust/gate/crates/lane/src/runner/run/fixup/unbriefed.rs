@@ -13,6 +13,10 @@
 //! repair's entry holds. Once written that line is not deferred, so a later poll briefs nothing. A DECISION, the easier route: no
 //! lint head start here (`head::start` reads the attempt's own reds and the lane's tree as the gate left it, which a later step may
 //! have moved): the builder lints what is red, as before T73.
+//!
+//! SINCE 468 T206 a gate beside the review starts its early fix-up's builder at the owed line (`super::early`), so no such line is
+//! deferred; this brief stands for a log an older runner left, and for a runner that ended between an attempt's `run` line and
+//! its end's brief.
 
 use serde_json::Value;
 

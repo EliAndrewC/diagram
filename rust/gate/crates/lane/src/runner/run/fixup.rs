@@ -702,6 +702,14 @@ fn ask(
 /// each one pass fixes and placed on a change - asked as [`owed`] asks it, the `fixup` line marked [`EARLY`], and one `owed` line
 /// saying the gate still runs. Nothing where the ref cannot be kept: the attempt's end asks as before.
 ///
+/// `beside`, a gate beside the owed tier review or fix-up check, STARTS THE RUNNER'S BUILDER AT THIS LINE (468 T206; lane-213's
+/// r254, 2026-12-05: its lint owed at 18:33:08Z, the builder started at 18:39:19Z once hooks-test and the rest ended): that gate's
+/// end makes no lint head start (468 T73's [`head`] runs at [`owed`], an attempt's end, alone; [`unbriefed`] only briefs), so
+/// holding the brief to it waited for nothing. The gate's later reds join the builder at work as a red review's late reply does
+/// (468 T30, [`reply_after`]): [`wake`] restarts it on the entry as it then stands, or they ride its hand-in. Any other gate's
+/// line is still held for its end (`dispatch::builder`, BEFORE THE GATE ENDS), where the head start - taken whole, no builder at
+/// all (468 T93) - comes first. A decision, the easier route: the head start's tree is the lane's, which the running gate holds.
+///
 /// # Errors
 ///
 /// [`ask`]'s.
@@ -711,7 +719,7 @@ pub(super) fn early(
     todo: &[&HandIn],
     n: usize,
     units: &[String],
-    (attempt, t0): (&str, &str),
+    (attempt, t0, beside): (&str, &str, bool),
 ) -> Result<(), String> {
     // a ref that cannot be kept owes nothing now: the attempt's end asks as before
     ask(l, (id, tree), todo, (n, units, attempt), Some(t0))?.map_or(Ok(()), |(r, name, brief)| {
@@ -720,6 +728,10 @@ pub(super) fn early(
             shown(units),
             todo.len(),
         );
+        // 468 T206: beside the review no head start comes at the gate's end, so the builder starts now (the doc above)
+        if beside {
+            return builder::owe(l.common, l.env, (id, &r), &brief_of(l, &r), &line).map(|_| ());
+        }
         let mut fields = json!({"batch": id, "line": line, "repair": r});
         // 468 T87: the runner briefs its builder once the gate ends, so no session is woken for it now
         if builder::deferred(l.common, (id, &r)) {

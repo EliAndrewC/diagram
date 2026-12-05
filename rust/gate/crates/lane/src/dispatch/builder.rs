@@ -16,7 +16,9 @@
 //! BEFORE THE GATE ENDS (468 T18's early fix-up): the builder is started only once the attempt has ended and its lint head start is
 //! made, so it is briefed once with every red the gate showed; under the knob the early `owed` line, and each wake for reds appended
 //! before the start ([`deferred`]), are written moved with [`DEFERRED`] and no process - the runner briefs at the gate's end. A
-//! decision, the easier route: one brief a fix-up, never two builders for one repair.
+//! decision, the easier route: one brief a fix-up, never two builders for one repair. BUT A GATE BESIDE THE OWED REVIEW (468 T206)
+//! makes no head start at its end, so its early line starts the builder at once (`runner/run/fixup.rs`, `early`), and the gate's
+//! later reds reach it as AFTER THE START says.
 //!
 //! AFTER THE START (468 T92): the guards keyed on `agent_id` (the context cap, its band and handoff, the claims split, the
 //! confinement) know the headless builder by `L7R_LANE_AGENT` and the marker in its first prompt (`l7r_shared::context::headless`);
