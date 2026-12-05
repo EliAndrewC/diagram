@@ -28,6 +28,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T159 [bugfix] a builder's task-withdraw can be lost on staging: 470 T115's builder withdrew it as already built (commit 8eace2cd27, on staging), yet at 03:57Z 2026-12-05 staging's 470 tasks.md still held '- [ ] T115' and the pool-idle Stop offered it again; the coordinator withdrew it a second time. Find what re-added the line after 8eace2cd27 (a merge of a tree whose tasks.md still had it - the take-main or a carry resolving tasks.md by one side?) and make a withdrawn or ticked line stay gone through every merge the tools make, red-first on that sequence
       research: rendering
+- [ ] T160 [bugfix] a builder brief for a round arbiter's tooling fix does not carry ARBITER_FIX=: 468 T156 (ask:tier-463-T149-T153-T155-stuck) and T157 (ask:468-lane-169-stopped) both cite their ruling in the task line, yet their briefs never named make builder-done ARBITER_FIX=, so neither hand-in recorded the fix; at 04:05Z 2026-12-05 batch lane-170 then refused 463's ticks ('the round arbiter's tooling fix is open') and ejected 463's chain (1 run, 9.2 min), and the coordinator recorded both by hand (make arbiter-fix-done LANDING=). make builder-brief, for a task whose line names an ask:<trigger> with an open tooling fix, puts ARBITER_FIX=<trigger> in the brief's builder-done line; red-first on a task line citing an open ask
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
