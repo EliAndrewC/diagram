@@ -46,6 +46,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T121 [bugfix] lane-169's ended fix-up and its open finding f228 (the round arbiter's ruling ask:468-lane-169-stopped, 2026-12-05): batch lane-169 was ended (make lane-end, nothing ejected) because tier review finding f228 (edge, stopping) sat on its fix-up r221's own commit cef69b6537 with the one fix-up spent. The end did not carry the fix-up onto staging (it is kept at refs/l7r/fixup-ended/lane-169; likely conflict in rust/gate/crates/lane/src/wake.rs with 463 T156 4579d6d2fb). In one commit on top of develop: (1) bring cef69b6537's changes in (r221's lint and cover-run fixes: task lint, lane lint), resolving any conflict for both sides' intent; (2) fix f228 as the tier review states it (its text: the lane's reviews for lane-169 under /diagram/.git/l7r-lane/reviews/ and the lane's log); red-first for f228. f229 is 470 T120's, not this task's. The lane is HELD until this is on develop (make lane-release then)
       research: rendering
+- [ ] T122 T115 was withdrawn a second time on staging by c9c6da7035 ('its builder's withdrawal 8eace2cd27 did not take'), but no merge lost 8eace2cd27: lane-169's fix-up r221 (cef69b6537, finding f227) reopened T115 on purpose, and 470 T121 (98187e573b) carried that reopen onto staging. f227's reason still holds: dispatch::cache_flags also passes --append-system-prompt-file with the user's 5,638-byte CLAUDE.md, so the -2,250 tokens are not saved. Reopen T115 on staging with f227's line (found by 468 T159)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
