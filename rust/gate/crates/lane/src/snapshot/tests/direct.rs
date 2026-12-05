@@ -730,6 +730,150 @@ fn a_refused_tick_leaves_its_pending_arbiter_fix_open_and_pending() {
     assert_eq!(landing::pending(&w.root).len(), 1);
 }
 
+/// 468 T167's fixture: feature 78's arbiter log holding the open fix `ask:home` and each feature's tasks.md with a box left open
+/// (no tick is its feature's last), committed on `staging`; the side tree's path.
+fn home_and_carrier(w: &World) -> PathBuf {
+    let side = w.root.with_file_name("hand");
+    git(
+        &w.root,
+        &["worktree", "add", "-q", "--detach", &side.to_string_lossy()],
+    );
+    git(&side, &["checkout", "-q", "--detach", STAGING]);
+    std::fs::create_dir_all(side.join("specs/78-y")).unwrap();
+    let open = serde_json::json!({"trigger": "ask:home", "fix": "open", "tooling_fix": "the fix"});
+    std::fs::write(side.join("specs/78-y/arbiter.jsonl"), format!("{open}\n")).unwrap();
+    std::fs::write(side.join("specs/78-y/tasks.md"), "- [ ] T08 still open\n").unwrap();
+    commit(&side, "specs/77-x/tasks.md", "- [ ] T08 still open\n");
+    git(
+        &w.root,
+        &["update-ref", STAGING, &git(&side, &["rev-parse", "HEAD"])],
+    );
+    side
+}
+
+/// A hand-in of one commit on `staging` holding each `(spec, box)`'s box, its `done` line's detail `detail`; its commit.
+fn handed_in_as(w: &World, side: &Path, boxes: &[(&str, &str)], detail: &str) -> String {
+    git(side, &["checkout", "-q", "--detach", STAGING]);
+    for (spec, line) in boxes {
+        let path = side.join(format!("specs/{spec}/tasks.md"));
+        let text = std::fs::read_to_string(&path).unwrap_or_default();
+        std::fs::write(&path, format!("{text}{line}\n")).unwrap();
+    }
+    commit(side, "hand.txt", detail);
+    let sha = git(side, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &sha]);
+    let line = serde_json::json!({"utc": "2026-11-30T00:00:00Z", "event": "done", "tree": "t", "detail": detail,
+        "commit": sha, "handed_in": true});
+    let log = w.common.join(l7r_shared::builder_queue::LOG);
+    let all = format!(
+        "{}{line}\n",
+        std::fs::read_to_string(&log).unwrap_or_default()
+    );
+    std::fs::write(log, all).unwrap();
+    sha
+}
+
+/// The fix `ask:home` pending on 77's `task`, its home 78, carried by `commit`.
+fn pend_home_fix(w: &World, task: &str, commit: &str) {
+    let entry = serde_json::json!({"trigger": "ask:home", "feature": "77-x", "task": task, "home": "78-y",
+        "note": "built", "test": "tests/t.rs", "files": ["f.rs"], "utc": "2026-12-05T02:40:00Z", "commit": commit});
+    l7r_gate_reviews::reviews::closing::landing::add(&w.root, entry).unwrap();
+}
+
+/// 78's arbiter log on main.
+fn home_log_on_main(origin: &Path) -> String {
+    git(
+        origin,
+        &["show", "refs/heads/main:specs/78-y/arbiter.jsonl"],
+    )
+}
+
+/// 468 T167 (f235): a home's hand-in that comes BEFORE its carrier's in the move is refused by the hold at first, then ticked
+/// again once the carrier's tick has gone - both ticked in one commit, chain order kept, the row written once and the fix forgotten.
+#[test]
+fn a_home_hand_in_before_its_carrier_s_is_ticked_once_the_carrier_s_tick_goes() {
+    use l7r_gate_reviews::reviews::closing::landing;
+    let (w, origin) = world("direct-home-first");
+    let side = home_and_carrier(&w);
+    // the blocking hand-in at the tip: a blocking one ahead of others is taken first, alone (468 T44)
+    handed_in_as(
+        &w,
+        &side,
+        &[("78-y", "- [ ] T01 the home's task")],
+        "78 T01",
+    );
+    let carrier = handed_in_as(
+        &w,
+        &side,
+        &[("77-x", "- [ ] T02 [blocking] the carrier")],
+        "77 T02",
+    );
+    pend_home_fix(&w, "T02", &carrier);
+    assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
+    let l = &of(&w, direct::EVENT)[0];
+    assert_eq!(l["ticked"], serde_json::json!(["78 T01", "77 T02"]), "{l}");
+    assert!(l["tick_why"].is_null(), "{l}");
+    let log = home_log_on_main(&origin);
+    assert_eq!(log.matches("\"fix_of\":\"ask:home\"").count(), 1, "{log}");
+    assert!(log.contains("landed with 77-x T02"), "{log}");
+    assert!(landing::pending(&w.root).is_empty());
+}
+
+/// 468 T167 (f235): one hand-in owning both features, its home's feature first - the home held until the carrier's tick goes in
+/// the same hand-in, then ticked; one row.
+#[test]
+fn a_hand_in_owning_home_and_carrier_ticks_the_home_after_the_carrier() {
+    use l7r_gate_reviews::reviews::closing::landing;
+    let (w, origin) = world("direct-home-same-hand-in");
+    let side = home_and_carrier(&w);
+    let both = handed_in_as(
+        &w,
+        &side,
+        &[("78-y", BLOCKING), ("77-x", "- [ ] T02 the carrier")],
+        "78 T01,77:T02",
+    );
+    pend_home_fix(&w, "T02", &both);
+    assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
+    let l = &of(&w, direct::EVENT)[0];
+    assert_eq!(l["ticked"], serde_json::json!(["78 T01", "77 T02"]), "{l}");
+    assert!(l["tick_why"].is_null(), "{l}");
+    let log = home_log_on_main(&origin);
+    assert_eq!(log.matches("\"fix_of\":\"ask:home\"").count(), 1, "{log}");
+    assert!(landing::pending(&w.root).is_empty());
+}
+
+/// 468 T167 (f235): one hand-in owning both features whose carrier's tick is refused (no box) - the home's hold is not excused, so
+/// no row for the fix is written into the home's log, on main or in the tree, and the fix stays pending; the home is held with it
+/// (379: a fix carried by no tick that goes holds the others).
+#[test]
+fn a_carrier_s_refused_tick_leaves_no_row_in_its_home_s_log_and_the_fix_pending() {
+    use l7r_gate_reviews::reviews::closing::landing;
+    let (w, origin) = world("direct-home-carrier-refused");
+    let side = home_and_carrier(&w);
+    let both = handed_in_as(&w, &side, &[("78-y", BLOCKING)], "78 T01,77:T09");
+    pend_home_fix(&w, "T09", &both);
+    assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
+    let l = &of(&w, direct::EVENT)[0];
+    assert_eq!(l["ticked"], serde_json::json!([]), "{l}");
+    let why: Vec<&str> = l["tick_why"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(Value::as_str)
+        .collect();
+    assert!(why.iter().any(|w| w.starts_with("78 T01: ")), "{why:?}");
+    assert!(why.iter().any(|w| w.starts_with("77 T09: ")), "{why:?}");
+    assert!(!home_log_on_main(&origin).contains("fix_of"));
+    let here = std::fs::read_to_string(
+        w.root
+            .with_file_name("clone-check")
+            .join("specs/78-y/arbiter.jsonl"),
+    )
+    .unwrap();
+    assert!(!here.contains("fix_of"), "{here}");
+    assert_eq!(landing::pending(&w.root).len(), 1);
+}
+
 /// 465 T01: a log the refused tick's undo cannot put back is said in `why`, beside the feature; a settled fix whose ticks all went
 /// hands its triggers on, and no fix does nothing.
 #[test]
