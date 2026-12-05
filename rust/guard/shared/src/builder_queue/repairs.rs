@@ -632,9 +632,8 @@ pub fn offer(common: &Path, held: &[Tree]) -> Offer {
     let asks: Vec<_> = open.iter().filter_map(staged::waits_ask).collect();
     let known = staged::Ancestry::of(common, &asks);
     // GUARD_EDIT_OK: feature 468 T141 - a repair the lane's runner owns passed over, never handed to the session
-    let owned = runner_owned_why(common);
+    let owned = runner_owned(common);
     for r in open {
-        let owns = owned.iter().find(|(o, _)| *o == r.id).map(|(_, w)| *w);
         let holds = |t: &&Tree| t.feature == r.key && t.tasks.iter().any(|x| r.tasks.contains(x));
         let why = if let Some(t) = held.iter().find(holds) {
             Some(format!(
@@ -642,8 +641,8 @@ pub fn offer(common: &Path, held: &[Tree]) -> Offer {
                 t.holder(),
                 t.tree.display()
             ))
-        } else if let Some(w) = owns {
-            Some(w.to_owned())
+        } else if owned.contains(&r.id) {
+            Some(RUNNER_OWNS.to_owned())
         } else if crate::builder_brief::KINDS.contains(&r.brief_kind()) {
             // a `with` entry waits until its failing change's revert is on `develop` (464 T03); one whose handout would apply nothing
             // is passed over naming make repair-moot (468 T53)
@@ -675,24 +674,6 @@ pub const RUNNER_OWNS: &str = "the lane's runner owns it (lane-dispatch=runner):
 /// session's dispatch, read for nothing.
 #[must_use]
 pub fn runner_owned(common: &Path) -> Vec<String> {
-    runner_owned_why(common)
-        .into_iter()
-        .map(|(r, _)| r)
-        .collect()
-}
-
-// GUARD_EDIT_OK: feature 468 T153 - a taking of main's conflict the correctness tier's runner will start is passed over too
-/// Why [`offer`] passes over a taking of main's conflict the correctness tier's runner has not owed yet ([`runner_owned_why`]).
-pub const RUNNER_DUE: &str = "the correctness tier's runner owns it (lane-dispatch=runner): it starts its builder at its next step, where its taking of main meets this conflict again - it wakes the session if that builder hands in nothing";
-
-/// [`runner_owned`], each id with why ([`RUNNER_OWNS`], [`RUNNER_DUE`]). 468 T153 adds the second rule: a TAKING OF MAIN'S CONFLICT
-/// (a `take-main` line naming the entry with its `conflict`) that no `owed` line names yet, while the correctness tier's runner lives
-/// (its lock, `lane_wake::CHECK_LOCK`) - that runner owes and starts it at its next step (the lane's `snapshot.rs`, `conflict`), so
-/// the entry is its from the filing, not from its `owed` line. WHY: on 2026-12-04 r213 was filed 13:06:29Z by a taking outside that
-/// runner, whose next step owed and started it at 13:12:05Z; between them pool-idle named it READY, the session briefed it into b2
-/// and the runner's builder came to the same tree. Where that runner does not live no step comes: the entry is the session's.
-#[must_use]
-pub fn runner_owned_why(common: &Path) -> Vec<(String, &'static str)> {
     if !crate::tiers::runner_dispatches(common) {
         return Vec::new();
     }
@@ -707,30 +688,10 @@ pub fn runner_owned_why(common: &Path) -> Vec<(String, &'static str)> {
             last.insert(r, l[crate::lane_wake::agent::MOVED] == true);
         }
     }
-    let mut out: Vec<(String, &'static str)> = last
-        .iter()
-        .filter(|(_, moved)| **moved)
-        .map(|(r, _)| ((*r).to_owned(), RUNNER_OWNS))
-        .collect();
-    // the lock asked once, and only where a taking's conflict no owed line names is found
-    let mut lives = None;
-    for l in lane
-        .iter()
-        .filter(|l| l["event"] == "take-main" && l.get("conflict").is_some())
-    {
-        let Some(r) = l["repair"].as_str().filter(|r| !r.is_empty()) else {
-            continue;
-        };
-        if last.contains_key(r) || out.iter().any(|(o, _)| o == r) {
-            continue;
-        }
-        if *lives.get_or_insert_with(|| {
-            crate::lane_wake::lock_held(common, crate::lane_wake::CHECK_LOCK)
-        }) {
-            out.push((r.to_owned(), RUNNER_DUE));
-        }
-    }
-    out
+    last.into_iter()
+        .filter(|(_, moved)| *moved)
+        .map(|(r, _)| r.to_owned())
+        .collect()
 }
 
 pub mod alone;

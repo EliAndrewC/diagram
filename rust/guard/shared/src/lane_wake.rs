@@ -167,16 +167,7 @@ pub const RUNNER_LOCK: &str = "lane.lock";
 /// Whether a runner holds the lane's lock: the file opened (never made) and the lock asked for at once, let go at once.
 #[must_use]
 pub fn runner_lives(common: &Path) -> bool {
-    lock_held(common, RUNNER_LOCK)
-}
-
-/// The correctness tier's runner's lock, in [`DIR`] (the lane crate's `runner::check::LOCK`, 461 T135).
-pub const CHECK_LOCK: &str = "check.lock";
-
-/// Whether a runner holds the lock file `name` of [`DIR`] (the lane's [`RUNNER_LOCK`], the correctness tier's [`CHECK_LOCK`]).
-#[must_use]
-pub fn lock_held(common: &Path, name: &str) -> bool {
-    std::fs::File::open(dir(common).join(name)).is_ok_and(|f| {
+    std::fs::File::open(dir(common).join(RUNNER_LOCK)).is_ok_and(|f| {
         let free = flock(&f, "-n");
         // let go by `flock -u`, not the close: a child another thread forks holds a copy of the descriptor (461 T14)
         let _ = free && flock(&f, "-u");

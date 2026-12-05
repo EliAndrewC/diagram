@@ -43,8 +43,6 @@ fn env(dir: &Path) -> Env {
         land: Vec::new(),
         knobs: String::new(),
         sched: String::new(),
-        repair_hand: String::new(),
-        lane_agent: false,
         tools: dir.join("tools"),
         cgroup: dir.join("cgroup"),
         proc: dir.join("proc"),
@@ -611,7 +609,6 @@ mod departs;
 mod develop;
 mod owed;
 mod repairs;
-mod runner;
 mod taskless;
 
 /// 462 T588: the brief's line of the pool's log records the builder-reuse it was briefed under, and at `warm` the session is told it

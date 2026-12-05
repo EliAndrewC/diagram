@@ -150,16 +150,13 @@ fn mend_folding(
 }
 
 /// THE BRIEF: `brief` (the `owed` line's `make builder-brief` command) run under the shell (`env`'s [`SHELL`], else `sh`) in the
-/// coordinator's tree of `common`, with what the lane's `make` never inherits removed and the agent's marker `marker` set
-/// ([`agent::ENV`], 468 T153: so `make builder-brief` reads the brief as the runner's own - a repair the runner owns passes, one
-/// whose tree a hand brief holds is refused); its block and the pool tree its marker names, none where it refused or printed no
-/// marker.
+/// coordinator's tree of `common`, with what the lane's `make` never inherits removed; its block and the pool tree its marker
+/// names, none where it refused or printed no marker.
 #[must_use]
 pub fn brief(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,
     brief: &str,
-    marker: &str,
 ) -> Option<(String, PathBuf)> {
     let shell = env(SHELL).unwrap_or_else(|| "sh".to_owned());
     let mut c = Command::new(shell);
@@ -167,7 +164,6 @@ pub fn brief(
         .arg(brief)
         .current_dir(l7r_shared::layout::Layout::from_common(common).coordinator())
         .stdin(Stdio::null())
-        .env(agent::ENV, marker)
         .process_group(0);
     for k in crate::runner::run::STRIPPED {
         c.env_remove(k);
@@ -213,7 +209,7 @@ pub fn send_as(
     if !l7r_shared::tiers::runner_dispatches(common) {
         return Err(None);
     }
-    let (block, tree) = brief(common, env, brief_cmd, marker).ok_or(None)?;
+    let (block, tree) = brief(common, env, brief_cmd).ok_or(None)?;
     let program = env(PROGRAM);
     let program = program.as_deref().unwrap_or("claude");
     let mut cmd = command(program, &prompt(&block));

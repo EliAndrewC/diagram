@@ -50,9 +50,6 @@ use crate::tick::text::re;
 use crate::tick::{repo_root, spec_dir, Env};
 use crate::{raised, read_strict, reply, write_file, Reply};
 
-/// The landing lane's feature, under which a `why` `main` repair's builder files what it finds (468 T153).
-const LANE_FEATURE: &str = "468";
-
 const PHYSICAL: &str = "      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited\n";
 
 // Python's `\s` (its whitespace) and `\d` read as ASCII digits, which every task id is
@@ -484,10 +481,6 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
     // a lint, a wording, a doc line (468 T152): fixed in the filer's own commit, nothing written
     if let Some(refused) = trivial::refusal(title, env) {
         return refused;
-    }
-    // 468 T153: a `why` `main` repair's builder is briefed `F=main`, which no specs directory holds - the feature to file under named
-    if args[0] == l7r_shared::builder_queue::repairs::staged::MAIN_KEY {
-        return reply(String::new(), format!("task-add: F=main is a lane repair's holder, no feature of its own: file a defect of the lane, its repairs or the builders' tooling under F={LANE_FEATURE} (the landing lane's), and one in a feature's own code under that feature (`git log -1 --format=%s -- <path>` names it)\n"), 2);
     }
     let Some(d) = spec_dir(&root, &args[0]).filter(|d| d.join("tasks.md").is_file()) else {
         return reply(

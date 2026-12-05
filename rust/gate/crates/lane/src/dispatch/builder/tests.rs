@@ -92,31 +92,18 @@ fn the_brief_gives_its_block_and_tree_and_none_where_refused_or_unmarked() {
     let (t, common, _) = repo("t87-brief");
     let tree = t.path().join("pool-t5");
     let none = |_: &str| None;
-    let (block, at) = brief(&common, &none, &block_of(&tree), "lane-9").unwrap();
+    let (block, at) = brief(&common, &none, &block_of(&tree)).unwrap();
     assert!(block.starts_with("BUILDER-BRIEF 468 T5") && block.contains("STOP POINT"));
     assert_eq!(at, tree);
     // the shell named by the environment
     let sh = |k: &str| (k == SHELL).then(|| "sh".to_owned());
-    assert_eq!(
-        brief(&common, &sh, &block_of(&tree), "lane-9").unwrap().1,
-        tree
-    );
+    assert_eq!(brief(&common, &sh, &block_of(&tree)).unwrap().1, tree);
     // a refusal, though it prints a marker; no marker; a shell that cannot start
     let refused = format!("{}; exit 2", block_of(&tree));
-    assert_eq!(brief(&common, &none, &refused, "lane-9"), None);
-    assert_eq!(
-        brief(&common, &none, "echo builder-brief: refused", "lane-9"),
-        None
-    );
+    assert_eq!(brief(&common, &none, &refused), None);
+    assert_eq!(brief(&common, &none, "echo builder-brief: refused"), None);
     let gone = |k: &str| (k == SHELL).then(|| "/no/such/shell".to_owned());
-    assert_eq!(brief(&common, &gone, &block_of(&tree), "lane-9"), None);
-    // 468 T153: the brief runs with the runner's marker, so make builder-brief reads it as the runner's own
-    let marked = format!(
-        "[ \"$L7R_LANE_AGENT\" = lane-9 ] || exit 2; {}",
-        block_of(&tree)
-    );
-    assert_eq!(brief(&common, &none, &marked, "lane-9").unwrap().1, tree);
-    assert_eq!(brief(&common, &none, &marked, "lane-8"), None);
+    assert_eq!(brief(&common, &gone, &block_of(&tree)), None);
 }
 
 #[test]
