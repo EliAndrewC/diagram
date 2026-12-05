@@ -973,3 +973,15 @@ fn waits(r: Refusal) -> (Vec<usize>, Vec<usize>) {
         _ => (Vec::new(), Vec::new()),
     }
 }
+
+/// An ordering wait is read from a row's first line alone: the open fix said on a later line of a row is no such wait.
+#[test]
+fn an_ordering_wait_is_read_from_the_row_s_first_line() {
+    let open = "468:T153: tick: refused - the round arbiter's tooling fix is open - make it";
+    assert!(super::ordering(open));
+    assert!(super::ordering(&format!("{open}\n      ask:x")));
+    assert!(!super::ordering(&format!(
+        "468:T153: tick: refused - \n      (1){}",
+        open.split_once(" -").map_or("", |(_, r)| r)
+    )));
+}

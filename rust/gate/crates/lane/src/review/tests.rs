@@ -71,7 +71,7 @@ fn a_batch_of_three_hand_ins_is_bundled_with_their_lists_recorded_red_on_two_cla
     assert!(bundled.contains("Feature 464, tasks T02."), "{bundled}");
     assert!(bundled.contains("+rust/c.rs"), "{bundled}");
     assert!(bundled.contains("- `interface`: an interface others use changed"));
-    let carried = "An `edge` or `prose` finding is carried as a task tied to its commit and holds nothing (468 T165); the other classes hold the batch for its one fix-up.\n\n`dependent`";
+    let carried = "An `edge` finding is carried as a task tied to its commit and holds nothing (468 T165); the other classes hold the batch for its one fix-up.\n\n`dependent`";
     assert!(bundled.contains(carried), "{bundled}");
 
     let reply = tree.join("reply.txt");

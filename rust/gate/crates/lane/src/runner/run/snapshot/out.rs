@@ -77,12 +77,12 @@ pub(in crate::runner::run) fn hold_out(
             built_on.push(c.to_owned());
         }
     }
-    let head = git(tree, &["rev-parse", "HEAD"]).1;
-    let head = head.trim();
-    git(l.common, &["update-ref", &name, head]);
+    let candidate = git(tree, &["rev-parse", "HEAD"]).1;
+    let candidate = candidate.trim();
+    git(l.common, &["update-ref", &name, candidate]);
     l.append(
         HELD_OUT,
-        &json!({"batch": id, "held": held, "built_on": built_on, "candidate": head, "at": (l.now)()}),
+        &json!({"batch": id, "held": held, "built_on": built_on, "candidate": candidate, "at": (l.now)()}),
     )?;
     Ok(built_on)
 }

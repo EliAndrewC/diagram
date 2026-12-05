@@ -610,3 +610,30 @@ fn a_worktree_reads_the_rulings_its_coordinator_holds() {
     .unwrap();
     assert_eq!(continues(&tree, "round:x|q:1@", 0), 3);
 }
+
+/// The open tooling fixes (468 T163, moved here from the reviews crate): a line not JSON skipped, a trigger missing or null read
+/// empty and a number read as its text, a later open row of the same trigger its fix, and a `done` or `declined` row closing it.
+#[test]
+fn open_fixes_read_each_trigger_s_last_open_fix_until_it_is_done() {
+    let rows = [
+        json!({"fix": "open", "trigger": "t1", "tooling_fix": "first"}),
+        json!({"fix": "open", "trigger": "t1", "tooling_fix": "second"}),
+        json!({"fix": "open", "tooling_fix": "no trigger"}),
+        json!({"fix": "open", "trigger": 7, "tooling_fix": "numbered"}),
+        json!({"fix": "open", "trigger": "t2", "tooling_fix": "closed"}),
+        json!({"status": "declined", "fix_of": "t2"}),
+        json!({"fix": "open", "trigger": "t3", "tooling_fix": ""}),
+    ];
+    let text: String = rows
+        .iter()
+        .map(|r| r.to_string() + "\nnot json\n")
+        .collect();
+    assert_eq!(
+        super::open_fixes_in(&text),
+        [
+            ("t1".to_owned(), "second".to_owned()),
+            (String::new(), "no trigger".to_owned()),
+            ("7".to_owned(), "numbered".to_owned()),
+        ]
+    );
+}

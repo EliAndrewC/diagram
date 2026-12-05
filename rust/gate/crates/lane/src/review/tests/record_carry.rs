@@ -1,123 +1,176 @@
-//! 468 T165: a batch review's edge and prose findings carried as tasks when the reply is recorded.
+//! 468 T165: a batch review's edge findings carried as tasks when the reply is recorded; a prose one stays fix-in-place, held back by
+//! the trial's guard (review f239: the filed-to-closed ratio read 0.92 before the trial, past the GM's 0.7 bar).
 
+use std::cell::RefCell;
 use std::fmt::Write as _;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::{put, repo};
+use l7r_shared::tempdir::TempDir;
 use serde_json::json;
 
 use super::{hand_in, run};
 
-/// 468 T165 (the GM, 2026-12-05, his fifty-fourth message and follow-up; a trial): a batch review's `edge` or `prose` finding is
-/// CARRIED as a task tied to its commit when the reply is recorded - an edge one filed under its change's feature and deferred to
-/// that task, a prose one folded (468 T152's trivial rule) - so it holds nothing and gets no fix-up; a `scope` one beside them stays
-/// the batch's red, fix-in-place. A filing that fails leaves its finding red, said with its `make task-add`.
-#[test]
-fn a_batch_review_s_edge_and_prose_findings_are_carried_as_tasks_and_only_the_others_hold_the_batch(
-) {
-    use std::cell::RefCell;
-    let dir = repo("lane-review-carry");
-    let tree = dir.path();
-    let common = tree.join(".git");
-    let a = hand_in(tree, "rust/a.rs", "468: T01 a\n\nDecisions: none");
-    let b = hand_in(tree, "rust/b.rs", "470: T02 b\n\nDecisions: none");
-    let pool = [(&a, "468 T01"), (&b, "470 T02")].iter().fold(
-        String::new(),
-        |mut out, (sha, t)| {
-            let _ = writeln!(
-                out,
-                "{}",
-                json!({"event": "done", "handed_in": true, "detail": t, "commit": sha, "utc": "u"})
-            );
-            out
-        },
-    );
-    put(&common, l7r_shared::builder_queue::LOG, &pool);
-    for id in ["lane-1", "lane-2", "lane-3"] {
-        crate::log::append(
-            &common,
-            "u",
-            "batch",
-            &json!({"batch": id, "changes": [a, b]}),
-        )
-        .unwrap();
-    }
-    let asked = RefCell::new(Vec::new());
-    let file = |_: &Path, f: &str, t: &str| {
-        asked.borrow_mut().push((f.to_owned(), t.to_owned()));
-        if t.contains("refused") {
-            Err("task-add: refused".to_owned())
-        } else {
-            Ok("T9".to_owned())
+/// The world: hand-ins `a` (468 T01) and `b` (470 T02) on the pool's log, `c` handed in with no `done` line, and batches lane-1 to
+/// lane-4 each holding all three.
+struct World {
+    dir: TempDir,
+    a: String,
+    b: String,
+    c: String,
+}
+
+impl World {
+    fn new(tag: &str) -> Self {
+        let dir = repo(tag);
+        let root = dir.path();
+        let a = hand_in(root, "rust/a.rs", "468: T01 a\n\nDecisions: none");
+        let b = hand_in(root, "rust/b.rs", "470: T02 b\n\nDecisions: none");
+        let c = hand_in(root, "rust/c.rs", "c, no done line\n\nDecisions: none");
+        let pool = [(&a, "468 T01"), (&b, "470 T02")].iter().fold(
+            String::new(),
+            |mut out, (sha, t)| {
+                let _ = writeln!(
+                    out,
+                    "{}",
+                    json!({"event": "done", "handed_in": true, "detail": t, "commit": sha, "utc": "u"})
+                );
+                out
+            },
+        );
+        put(&root.join(".git"), l7r_shared::builder_queue::LOG, &pool);
+        for id in ["lane-1", "lane-2", "lane-3", "lane-4"] {
+            crate::log::append(
+                &root.join(".git"),
+                "u",
+                "batch",
+                &json!({"batch": id, "changes": [a, b, c]}),
+            )
+            .unwrap();
         }
-    };
-    let reply = |name: &str, text: String| {
-        let p = tree.join(name);
+        Self { dir, a, b, c }
+    }
+
+    fn root(&self) -> &Path {
+        self.dir.path()
+    }
+
+    fn common(&self) -> PathBuf {
+        self.root().join(".git")
+    }
+
+    /// The reply `text` written as `name`, recorded for batch `id` with a filer that keeps each ask (a title with `refused` in it
+    /// refused): what the record said, its code, and the filings asked.
+    fn record(&self, id: &str, name: &str, text: &str) -> (String, i32, Vec<(String, String)>) {
+        let asked = RefCell::new(Vec::new());
+        let file = |_: &Path, f: &str, t: &str| {
+            asked.borrow_mut().push((f.to_owned(), t.to_owned()));
+            if t.contains("refused") {
+                Err("task-add: refused".to_owned())
+            } else {
+                Ok("T9".to_owned())
+            }
+        };
+        let p = self.root().join(name);
         std::fs::write(&p, text).unwrap();
-        p
-    };
-    let three = reply("r1", format!(
-        "FINDING {} | edge | dependent: no | occurred: no | an empty list passes\n\
-         FINDING {} | prose | dependent: no | occurred: no | a doc line names the wrong function\n\
-         FINDING {} | scope | dependent: no | occurred: no | did more than its line\nVERDICT: FINDINGS\n",
-        &a[..8], &a[..8], &b[..8]
-    ));
-    let (said, code) =
-        crate::review::record(&common, tree, "u", "lane-1", &three, &[], &file).unwrap();
+        let (said, code) =
+            crate::review::record(&self.common(), self.root(), "u", id, &p, &[], &file).unwrap();
+        (said, code, asked.into_inner())
+    }
+
+    fn state(&self, id: &str) -> l7r_gate_core::Reply {
+        run(&["state", id], &self.common(), self.root())
+    }
+}
+
+/// 468 T165 (the GM, 2026-12-05, his fifty-fourth message and follow-up; a trial): a batch review's `edge` finding is CARRIED as a
+/// task tied to its commit when the reply is recorded - filed under its change's feature and deferred to that task - so it holds
+/// nothing and gets no fix-up; a `prose` one (held back by the trial's guard, review f239) and a `scope` one beside it stay the
+/// batch's red, fix-in-place.
+#[test]
+fn a_batch_review_s_edge_findings_are_carried_as_tasks_and_prose_and_scope_hold_the_batch() {
+    let w = World::new("lane-review-carry");
+    let (said, code, asked) = w.record(
+        "lane-1",
+        "r1",
+        &format!(
+            "FINDING {} | edge | dependent: no | occurred: no | an empty list passes\n\
+             FINDING {} | prose | dependent: no | occurred: no | a doc line names the wrong function\n\
+             FINDING {} | scope | dependent: no | occurred: no | did more than its line\nVERDICT: FINDINGS\n",
+            &w.a[..8],
+            &w.a[..8],
+            &w.b[..8]
+        ),
+    );
     assert_eq!(code, 0, "{said}");
     assert!(
-        said.contains("3 finding(s), f1, f2, f3 - f3 a red of the tier"),
+        said.contains("3 finding(s), f1, f2, f3 - f2, f3 a red of the tier"),
         "{said}"
     );
+    assert!(said.contains("carried (edge, 468 T165): f1"), "{said}");
     assert!(said.contains("  carried: f1 filed as 468 T9\n"), "{said}");
-    assert!(said.contains("  folded: f2 (trivial: `prose`)"), "{said}");
-    let asked_now = asked.borrow().clone();
-    assert_eq!(asked_now.len(), 1, "{asked_now:?}");
-    assert_eq!(asked_now[0].0, "468");
-    let tied = asked_now[0]
+    assert!(!said.contains("folded"), "{said}");
+    assert_eq!(asked.len(), 1, "{asked:?}");
+    assert_eq!(asked[0].0, "468");
+    let tied = asked[0]
         .1
-        .contains(&format!("finding f1 (edge, on {}, 468 T01;", &a[..10]));
-    assert!(tied, "{asked_now:?}");
+        .contains(&format!("finding f1 (edge, on {}, 468 T01;", &w.a[..10]));
+    assert!(tied, "{asked:?}");
     assert_eq!(
-        run(&["state", "lane-1"], &common, tree).stdout,
-        "tier review: lane-1 red - review f3 scope\n"
+        w.state("lane-1").stdout,
+        "tier review: lane-1 red - review f2 prose; review f3 scope\n"
     );
-    // edge alone: green at once, no fix-up owed
-    let one = reply(
+}
+
+/// An edge finding alone: green at once, no fix-up owed; one on a change no `done` line names is filed under the lane's home
+/// feature; a filing refused leaves its finding red, said with its `make task-add`.
+#[test]
+fn an_edge_finding_alone_is_green_at_once_and_a_refused_filing_stays_red() {
+    let w = World::new("lane-review-carry-edge");
+    let (said, code, _) = w.record(
+        "lane-2",
         "r2",
-        format!(
+        &format!(
             "FINDING {} | edge | dependent: no | occurred: yes | x\nVERDICT: FINDINGS\n",
-            &b[..8]
+            &w.b[..8]
         ),
     );
-    let (said, code) =
-        crate::review::record(&common, tree, "u", "lane-2", &one, &[], &file).unwrap();
     assert_eq!(code, 0, "{said}");
     assert!(
-        said.contains("1 finding(s), f4 - each carried, the review green (468 T165: edge or prose"),
+        said.contains("1 finding(s), f1 - each carried, the review green (468 T165: edge is"),
         "{said}"
     );
-    assert!(said.contains("  carried: f4 filed as 470 T9\n"), "{said}");
-    assert_eq!(run(&["state", "lane-2"], &common, tree).code, 0);
-    // a filing refused: the finding stays red, its filing named
-    let refused = reply(
-        "r3",
-        format!(
-            "FINDING {} | edge | dependent: no | occurred: no | refused here\nVERDICT: FINDINGS\n",
-            &a[..8]
+    assert!(said.contains("  carried: f1 filed as 470 T9\n"), "{said}");
+    assert_eq!(w.state("lane-2").code, 0);
+    let (said, code, asked) = w.record(
+        "lane-4",
+        "r4",
+        &format!(
+            "FINDING {} | edge | dependent: no | occurred: no | homeless\nVERDICT: FINDINGS\n",
+            &w.c[..8]
         ),
     );
-    let (said, code) =
-        crate::review::record(&common, tree, "u", "lane-3", &refused, &[], &file).unwrap();
+    assert_eq!(code, 0, "{said}");
+    assert_eq!(asked[0].0, crate::review::HOME, "{asked:?}");
+    let home = format!("  carried: f2 filed as {} T9\n", crate::review::HOME);
+    assert!(said.contains(&home), "{said}");
+    let (said, code, _) = w.record(
+        "lane-3",
+        "r3",
+        &format!(
+            "FINDING {} | edge | dependent: no | occurred: no | refused here\nVERDICT: FINDINGS\n",
+            &w.a[..8]
+        ),
+    );
     assert_eq!(code, 1, "{said}");
     assert!(
         said.contains(
-            "  carried: f5 NOT filed (task-add: refused) - file it by hand: make task-add F=468"
+            "  carried: f3 NOT filed (task-add: refused) - file it by hand: make task-add F=468"
         ),
         "{said}"
     );
     assert_eq!(
-        run(&["state", "lane-3"], &common, tree).stdout,
-        "tier review: lane-3 red - review f5 edge\n"
+        w.state("lane-3").stdout,
+        "tier review: lane-3 red - review f3 edge\n"
     );
 }

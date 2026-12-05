@@ -2,12 +2,17 @@
 //! `make builder-done ALREADY_BUILT=` at ~05:08Z, their changes on origin/main, and their boxes stayed open until the session
 //! ticked all four by hand. A moot repair whose changes are all on origin/main has its open tasks ticked onto `staging`.
 
+use std::cell::Cell;
 use std::path::Path;
+use std::rc::Rc;
 
 use l7r_gate_core::ci::fixtures::git;
 use l7r_gate_core::Reply;
 
-use super::{built, has, held, repair_ran, repair_world, reported, tip, Close, SPEC};
+use super::{
+    built, commit, has, held, repair_ran, repair_world, reported, tip, Close, BETWEEN, SPEC,
+    STAGING,
+};
 
 const CHANGE: &str = "562ef8922f209e81cad0218252944feb4391d3f1";
 
@@ -150,4 +155,77 @@ fn a_base_off_staging_says_the_tick_owed() {
         "make tick owes 9001 T01: hand-in-base is origin",
     );
     assert_eq!(tip(&root), was);
+}
+
+/// A tick refused on a task that is not the feature's last box (here a `research: physical` task with a research box open): the
+/// moot stands, the refusal names it a moot repair's task, and the tick is owed.
+#[test]
+fn a_refused_tick_of_a_box_not_the_last_names_it_a_moot_repair_s_task() {
+    let (_dir, root, tree) = repair_world("moot-boxes");
+    commit(
+        &root,
+        "T01 a physical task",
+        &[(
+            SPEC,
+            "# Tasks\n\n- [ ] T01 one\n  research: physical\n  - [ ] a source read\n- [ ] T02 two\n",
+        )],
+    );
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    let was = tip(&root);
+    let said = repair_ran(&tree, &|_, _| moot_on(&root, "9001 T01", "origin/main"));
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    has(
+        &said.stdout,
+        "its tasks' tick refused (below), make tick owes 9001 T01",
+    );
+    has(
+        &said.stderr,
+        "T01 is a moot repair's task, and its tick refused",
+    );
+    assert_eq!(tip(&root), was);
+    assert!(!held(&root));
+}
+
+/// Every swap of staging lost while the moot's tasks are ticked: the moot stands, the tick owed.
+#[test]
+fn a_moot_whose_swap_is_lost_every_time_says_the_tick_owed() {
+    let (_dir, root, tree) = repair_world("moot-lost");
+    let other = root.clone();
+    let n = Rc::new(Cell::new(0));
+    let n_ = Rc::clone(&n);
+    BETWEEN.with(|b| {
+        *b.borrow_mut() = Some(Box::new(move || {
+            n_.set(n_.get() + 1);
+            commit(
+                &other,
+                "another",
+                &[("specs/9001-x/notes.md", &format!("{}\n", n_.get()))],
+            );
+            git(&other, &["update-ref", STAGING, "HEAD"]);
+        }));
+    });
+    let said = repair_ran(&tree, &|_, _| moot_on(&root, "9001 T01", "origin/main"));
+    BETWEEN.with(|b| *b.borrow_mut() = None);
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    has(&said.stdout, "times running, make tick owes 9001 T01");
+    assert!(n.get() > 1);
+    assert!(!held(&root));
+}
+
+/// Staging gone by the time the moot's tasks are ticked: the moot stands, staging's refusal said on stderr, the tick owed.
+#[test]
+fn a_moot_whose_staging_cannot_be_read_says_the_tick_owed() {
+    let (_dir, root, tree) = repair_world("moot-base");
+    let said = repair_ran(&tree, &|_, _| {
+        let r = moot_on(&root, "9001 T01", "origin/main");
+        git(&root, &["update-ref", "-d", STAGING]);
+        r
+    });
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    has(
+        &said.stdout,
+        "refs/heads/staging could not be read (below), make tick owes 9001 T01",
+    );
+    has(&said.stderr, "refs/heads/staging does not exist");
+    assert!(!held(&root));
 }
