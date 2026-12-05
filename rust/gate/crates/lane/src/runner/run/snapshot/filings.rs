@@ -12,11 +12,16 @@
 //!    `make done`, so FR-012 holds and the runner never waits on a hand-in that may not come. A tip whose batch ended red stands
 //!    held: THE STEP ANSWERS TRUE, holding the runner's idle clock, and an `owed` line [`HELD`] keyed by D is written again once
 //!    [`HOLD_WAIT_S`] has passed since the last - loud, never each poll.
-//! 3. Else a FILINGS BATCH: a `batch` line (`mode` `snapshot`, `changes` empty, [`super::FILINGS`] the commits' count), main
+//! 3. HELD FOR THE TIER (468 T194): D no correctness tier's `moved` line names as the tip it ran green and moved `develop` to
+//!    ([`ran`]) is not fast-forwarded - since 468 T192 a spec-only `make file-staged` filing goes onto `develop` at once with no tier
+//!    run (`l7r_gate_land::land::fast_track`), so its spec files met no check (spec-lint among them). Nothing is written: the tier owes
+//!    the run (the filing's merge put `staging` ahead of `develop`, so its next snapshot holds D), and THE STEP ANSWERS TRUE, holding
+//!    the runner's idle clock until it has moved `develop` to a tip of its own.
+//! 4. Else a FILINGS BATCH: a `batch` line (`mode` `snapshot`, `changes` empty, [`super::FILINGS`] the commits' count), main
 //!    fast-forwarded to D (`git push origin D:refs/heads/main`, never forced - the direct route's own push, `crate::snapshot::direct`),
 //!    the mirror refreshed as that route refreshes it, a `push` line, the `landed` line (nothing landed: no hand-in, so no tick) and
 //!    ONE `owed` line. No gate and no tier review: nothing in it is engine code or a change, and the correctness tier ran its checks
-//!    green on D before `develop` moved there. A push refused or failed ends the batch the same way, its `owed` line [`HELD`]'s, so
+//!    green on D before `develop` moved there (step 3). A push refused or failed ends the batch the same way, its `owed` line [`HELD`]'s, so
 //!    the same tip is not pushed again every poll - only once [`HOLD_WAIT_S`] has passed.
 
 use std::path::Path;
@@ -38,6 +43,23 @@ fn said(lane: &[Value], d: &str, now: f64) -> bool {
             && x["why"] == HELD
             && x["snapshot"] == d
             && now - x["at"].as_f64().unwrap_or(0.0) < HOLD_WAIT_S
+    })
+}
+
+/// Whether a correctness tier's `moved` line (`crate::snapshot`'s step 4) moved `develop` to `d` after a green run of `d` itself:
+/// its `ran` (a bisection's prefix, `red.rs`) or else its `snapshot`, with `to`, where written, the same - a `to` of its own is the
+/// snapshot merged with a filing made during the run (`fast_track::promote`, 468 T192), which no check ran.
+fn ran(lane: &[Value], d: &str) -> bool {
+    lane.iter().any(|x| {
+        let ran = if x["prefix"].is_null() {
+            &x["snapshot"]
+        } else {
+            &x["ran"]
+        };
+        x["tier"] == crate::snapshot::TIER
+            && x["event"] == "moved"
+            && ran == d
+            && x.get("to").is_none_or(|to| to == d)
     })
 }
 
@@ -86,6 +108,10 @@ pub(in crate::runner::run) fn step(l: &Lane, d: &str, lane: &[Value]) -> Result<
     let code = engine(&clone, d);
     if !review.is_empty() || !code.is_empty() {
         return super::alone::step(l, d, lane, &review, &code);
+    }
+    // 468 T194: a tip no tier run moved develop to (a spec-only filing put on it at once, 468 T192) waits for the tier, the clock held
+    if !ran(lane, d) {
+        return Ok(true);
     }
     let id = batch::next_id(lane);
     if super::outrun(l, &id)? {

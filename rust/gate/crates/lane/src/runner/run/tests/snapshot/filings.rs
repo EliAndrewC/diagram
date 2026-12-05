@@ -42,6 +42,7 @@ fn a_develop_ahead_of_main_by_filings_alone_is_fast_forwarded_onto_main_as_a_fil
     w.staged();
     w.filing("specs/464-z/tasks.md", "- [ ] T01 one\n");
     let tip = w.filing("specs/464-z/plan.md", "# plan\n");
+    w.tier_moved(&tip, &tip, false);
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true), "{:?}", w.lane());
     assert_eq!(w.origin_holds("specs/464-z/plan.md"), "# plan");
@@ -103,6 +104,7 @@ fn a_filings_push_that_fails_ends_its_batch_said_once_and_the_mirror_is_refreshe
     let w = world("lane-snapshot-filings-push");
     w.staged();
     let tip = w.filing("specs/464-z/tasks.md", "- [ ] T01 one\n");
+    w.tier_moved(&tip, &tip, false);
     // origin refuses every push
     let hook = w.dir.path().join("origin.git/hooks/pre-receive");
     std::fs::write(&hook, "#!/bin/sh\necho refused by origin >&2\nexit 1\n").unwrap();
@@ -133,6 +135,7 @@ fn a_filings_push_that_fails_ends_its_batch_said_once_and_the_mirror_is_refreshe
     put(&w.clone, "scripts/sync-with-main.sh", "#!/bin/sh\nexit 0\n");
     chmod(&w.clone.join("scripts/sync-with-main.sh"));
     let next = w.filing("specs/464-z/plan.md", "# plan\n");
+    w.tier_moved(&next, &next, false);
     assert_ne!(next, tip);
     assert_eq!(step(&l), Ok(true));
     let landed = w
@@ -155,7 +158,8 @@ fn a_runner_whose_tree_s_tool_moved_forms_no_filings_batch() {
         r#"{"commit": "bbbbbbbbbbbb2222", "dirty": {}}"#,
     );
     w.staged();
-    w.filing("specs/464-z/tasks.md", "- [ ] T01 one\n");
+    let tip = w.filing("specs/464-z/tasks.md", "- [ ] T01 one\n");
+    w.tier_moved(&tip, &tip, false);
     let moved = std::cell::RefCell::new(None);
     let l = Lane {
         common: &w.common,
@@ -178,6 +182,7 @@ fn in_the_new_layout_a_filings_batch_is_pushed_and_its_mirror_refreshed_from_the
     w.staged();
     let coordinator = super::super::layout::coordinated_staged(&w);
     let tip = w.filing("specs/464-z/plan.md", "# plan\n");
+    w.tier_moved(&tip, &tip, false);
     assert_eq!(step(&lane_of(&w)), Ok(true), "{:?}", w.lane());
     assert_eq!(git(&coordinator, &["rev-parse", "origin/main"]), tip);
     let landed = w
@@ -190,4 +195,59 @@ fn in_the_new_layout_a_filings_batch_is_pushed_and_its_mirror_refreshed_from_the
         super::super::layout::mirrored_in(&w),
         coordinator.canonicalize().unwrap()
     );
+}
+
+impl World {
+    /// The correctness tier's `moved` line (`crate::snapshot`'s step 4): `develop` moved to `to` after a green run of `ran`, `prefix`
+    /// where the move was a bisection's prefix (`red.rs`).
+    fn tier_moved(&self, ran: &str, to: &str, prefix: bool) {
+        let mut v =
+            json!({"tier": crate::snapshot::TIER, "id": "check-1", "snapshot": ran, "from": "x"});
+        if prefix {
+            v["prefix"] = json!(1);
+            v["ran"] = json!(ran);
+            v["to"] = json!(to);
+        } else if to != ran {
+            v["to"] = json!(to);
+        }
+        log::append(&self.common, "2026-12-05T00:00:00Z", "moved", &v).unwrap();
+    }
+}
+
+/// 468 T194: since 468 T192 a spec-only filing goes onto `develop` at once, with no tier run, so a `develop` of filings whose tip no
+/// tier `moved` line names holds files no check ran on - the filings batch waits for the tier, `main` unmoved, the idle clock held.
+#[test]
+fn a_develop_of_filings_no_tier_run_moved_to_is_not_fast_forwarded_onto_main() {
+    let w = world("lane-snapshot-filings-unchecked");
+    w.staged();
+    let main = git(&w.clone, &["rev-parse", "origin/main"]);
+    let tip = w.filing("specs/464-z/tasks.md", "- [ ] T01 one\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true), "{:?}", w.lane());
+    assert_eq!(git(&w.clone, &["rev-parse", "origin/main"]), main);
+    assert!(log::batches(&w.lane()).is_empty(), "{:?}", w.lane());
+    assert!(w.owed().is_empty(), "{:?}", w.owed());
+    // a green move of a snapshot merged with a filing made during its run (fast_track::promote): the merge ran no check
+    w.tier_moved("0123456789", &tip, false);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(git(&w.clone, &["rev-parse", "origin/main"]), main);
+    // a bisection's prefix move likewise: what it ran is not the tip
+    w.tier_moved("0123456789", &tip, true);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(git(&w.clone, &["rev-parse", "origin/main"]), main);
+    // the tier ran the tip itself green: fast-forwarded
+    w.tier_moved(&tip, &tip, false);
+    assert_eq!(step(&l), Ok(true), "{:?}", w.lane());
+    assert_eq!(git(&w.clone, &["rev-parse", "origin/main"]), tip);
+}
+
+/// 468 T194: a bisection's prefix run green and moved to as it ran (no filing merged in) is a tip the tier ran.
+#[test]
+fn a_develop_of_filings_a_green_prefix_moved_to_is_fast_forwarded_onto_main() {
+    let w = world("lane-snapshot-filings-prefix");
+    w.staged();
+    let tip = w.filing("specs/464-z/tasks.md", "- [ ] T01 one\n");
+    w.tier_moved(&tip, &tip, true);
+    assert_eq!(step(&lane_of(&w)), Ok(true), "{:?}", w.lane());
+    assert_eq!(git(&w.clone, &["rev-parse", "origin/main"]), tip);
 }

@@ -281,6 +281,8 @@ fn a_bisection_prefix_between_a_dependent_and_its_dependency_s_repair_runs_with_
         .collect();
     assert_eq!(moved.len(), 1, "{moved:?}");
     assert_eq!(moved[0]["to"], r.as_str());
+    // 468 T194: the prefix run green, which the filings batch reads
+    assert_eq!(moved[0]["ran"], r.as_str());
     assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
     let runs = of(&w, "run");
     let at_d = runs.iter().find(|l| l["prefix"] == d.as_str()).unwrap();

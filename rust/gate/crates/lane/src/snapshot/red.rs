@@ -437,7 +437,8 @@ fn bisect(
             line(
                 t.common,
                 "moved",
-                &json!({"id": snap.id, "snapshot": snap.s, "to": to, "from": d, "prefix": k}),
+                // `ran`, the prefix run green (468 T194): `to` differs where a filing's merge took it, which the filings batch reads
+                &json!({"id": snap.id, "snapshot": snap.s, "to": to, "from": d, "prefix": k, "ran": p}),
             )?;
             (t.refresh)(t.common);
             super::direct::after(t, &tree, snap.id, &d, &to)?;
