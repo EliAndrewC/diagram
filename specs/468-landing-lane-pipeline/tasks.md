@@ -48,6 +48,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T224 [bugfix] a fix-up's re-run beside its review writes over the red attempt's log: the beside gate shares its number with the next attempt (468 T25), so l7r-lane/attempts/<batch>.beside-1.log is rewritten by the re-run on the fix-up's commit - lane-214, 215 and 216's (2026-12-05) and lane-169, 170, 172, 174, 193 and 195's hold only the re-run, the red attempt's suites run, crates covered and reds gone, while its fixup line still names that path; keep the red attempt's log under a name of its own (found by 468 T205)
       research: rendering
+- [ ] T225 [benefit: 10 min/day, GUESS from 2026-12-05: rust lint the static group's critical path, its passes serial in the small lane] validation's lint passes run in parallel in a wide slot (the GM's option 2, 2026-12-05, after 468 T213 declined folding lint into the cover build: same findings for what it compiles but it misses binaries, four crates' plain libraries, the feature passes and cfg(not(coverage)), and no time saved - about 81 s against 51 s for the own-crate lint): at validation (the lane's make done and make land) rust lint's per-crate passes (default features, every feature, the self-dev-dependency --lib pass; rust/gate/crates/rustc/src/rustc/lint.rs) run concurrently in one wide build slot instead of one at a time in the small lane, which stays the builders'; measured before and after on the static group's wall time
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
