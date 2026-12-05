@@ -551,3 +551,16 @@ fn in_the_new_layout_engine_code_lands_alone_and_its_mirror_is_refreshed_from_th
         coordinator.canonicalize().unwrap()
     );
 }
+
+/// RED FIRST (468 T212): the lane's own `make done` - an alone batch's gate, as the gate beside a review and a red's - lints only the
+/// crates the batch changed since main, as `make land`'s gate has since 462 T609 (`LINT_OWN=origin/main`).
+#[test]
+fn the_lane_s_own_gate_lints_only_the_crates_the_batch_changed() {
+    let seen =
+        "\t@printf '%s' \"$$LINT_OWN\" > \"$$(git rev-parse --git-common-dir)/t212-lint-own\"\n";
+    let w = alone_world_with("lane-alone-lint-own", false, seen);
+    w.filing("rust/x/src/lib.rs", "pub fn x() {}\n");
+    assert_eq!(step(&lane_of(&w)), Ok(true), "{:?}", w.lane());
+    let got = std::fs::read_to_string(w.common.join("t212-lint-own")).unwrap();
+    assert_eq!(got, "origin/main");
+}

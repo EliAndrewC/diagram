@@ -186,6 +186,31 @@ fn linted(world: &World, from: usize) -> Vec<String> {
     got
 }
 
+/// The lane's gates lint `--own origin/main` (468 T212): a change to what clippy reads for every crate - the toolchain, `clippy.toml`,
+/// the workspace manifest's `[workspace.lints]`, the lockfile - is every crate's own input, so it lints the whole workspace.
+#[test]
+fn a_lint_setting_or_toolchain_change_lints_every_crate() {
+    let (root, world) = based("lint-whole");
+    for (file, text) in [
+        ("clippy.toml", "too-many-arguments-threshold = 9\n"),
+        ("rust-toolchain.toml", "[toolchain]\nchannel = \"1.90\"\n"),
+        (
+            "rust/Cargo.toml",
+            "[workspace]\n\n[workspace.lints.clippy]\npedantic = \"warn\"\n",
+        ),
+        ("rust/Cargo.lock", "# moved\n"),
+    ] {
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", "before", "--allow-empty"]);
+        git(&root, &["branch", "-f", "base"]);
+        std::fs::write(root.join(file), text).unwrap();
+        let before = calls(&world).len();
+        let done = answer(&world, "lint", &[], false);
+        assert_eq!(done.code, 0, "{file}: {}", done.stderr);
+        assert_eq!(linted(&world, before), ["a", "b"], "{file}");
+    }
+}
+
 #[test]
 fn a_crate_s_own_edit_lints_it_and_not_the_crate_built_on_it_nor_a_declared_read() {
     let (root, world) = based("lint-own");
