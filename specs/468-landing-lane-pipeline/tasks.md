@@ -16,6 +16,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
+- [ ] T200 ONE repair builder for promotion's ejections (the GM, 2026-12-05: 'I actually would like you to make this change now'; docs/process-decisions.md 'One repair builder for promotion's ejected commits'): today each commit promotion ejects is its own repair entry and builder (rust/gate/crates/lane/src/dispatch/builder/tier.rs; snapshot/red.rs); instead, while a promotion repair is open and its builder running, a further ejection (the same snapshot's re-check, or a later snapshot's) JOINS that repair - appended to its units as validation's fix-up takes late units (runner/run/fixup/late.rs), the builder told by the same route - and the builder hands in one commit per ejected task (make builder-done T= with each task, or ALSO=); a repair whose builder already handed in is closed and a new one opens; the duplicate rule (468 T141) stays; red-first on a snapshot ejecting two unrelated commits: one repair entry, one builder, two hand-ins
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

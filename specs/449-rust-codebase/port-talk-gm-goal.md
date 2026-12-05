@@ -1029,3 +1029,8 @@ own lean: the GM's one builder, handing in one commit per ejected task (`make bu
 the second ejection appended to the running repair as the fix-up's late units are (`runner/run/fixup/late.rs`) - the
 reviewer's to measure and rule.
 
+DECIDED the same evening (the GM: "I actually would like you to make this change now before we move forward. You can let the
+process reviewer notes know that that is what we decided."): one repair builder takes all of promotion's ejected commits, a
+later ejection joining the running repair, one commit handed in per task - 468 T200; `docs/process-decisions.md`, "One repair
+builder for promotion's ejected commits". The reviewer's part is to measure it after it lands, not to decide it.
+

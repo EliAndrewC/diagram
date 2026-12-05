@@ -1294,6 +1294,18 @@ The run's stop rule held 18 follow-ups. The GM, asked which to release: "yes ple
 
 Headless builders DO read the fixed prefix from cache: 29 builder launches over two days each read 11.7-13.0k tokens (the system prompt and tools) on their first request and wrote ~20k. In-session general-purpose subagents read a median 18.7k and wrote ~23k; defined-agent subagents (spec-fidelity, escalation-check, ...) usually read 0 and wrote 7-14k. The ~20k each launch writes is per-launch content placed before stable content: the working directory and environment, then both CLAUDE.md files, the git status and the brief. Under the prompt-cache rule above, the fix is order - the stable text ahead of the tree and git status - filed as a 470 task (the cache order).
 
+## One repair builder for promotion's ejected commits (the GM, 2026-12-05)
+
+**DECIDED** (the GM, ~18:00Z, dictated: "I actually would like you to make this change now before we move forward"), after he
+asked why two ejected commits get two repair builders ("all of the correctness checks are fundamentally things that have the
+same shape of repair, which is keep iterating on them until failing correctness checks pass ... So why is two ever better than
+one then?"). The session's account of the reasons for two - parallel repairs, each task's own intent, a combined commit coupling
+two fixes, the second ejection found only after the first repair began - was weighed in his favor: none is unavoidable (one
+commit per task; a late ejection joins the running repair as validation's fix-up takes late units), and repairs are not on
+promotion's critical path. Built as 468 T200. Not measured: tokens and minutes per repair builder; the process reviewer's notes
+(`specs/449-rust-codebase/port-talk-gm-goal.md`) hold the exchange. What would reopen it: a measured cost of the combined repair
+(re-ejections from coupled fixes, or a repair's context past its budget).
+
 ## The park is deleted without an archive (the GM, 2026-12-05)
 
 **DECIDED** (the GM, ~17:20Z, dictated): "while I understand the desire to back those things up j- as a just-in-case measure,
