@@ -1312,13 +1312,24 @@ promoted from staging to develop, and it is validated from develop to main. I th
 match what we are talking about in terms of what those steps are doing, and then that allows us to use words like landing or
 land more generically."
 
-- **Promotion** (`staging` -> `develop`): what the docs called the correctness tier (the code's tier `check`, `check-tier-*`).
-- **Validation** (`develop` -> main): what the docs called the lane or the landing lane (`make lane`, `land-tier-*`, batches
-  `lane-<n>`).
+**Amended** (the GM, the same afternoon, ~17:30Z, dictated): "I am not saying that we need to stop calling something a
+correctness tier or that I have any problem with that ... the correctness tier is the checks, and then promotion is the act of
+moving something. So you perform the correctness tier checks in order to promote something, and that's all just fine. We don't
+need a rename. ... I think that the word check should be generic ... we do checks within the builder and we do checks at the
+Correctness tier, and we do checks ... as part of the validation process ... correctness check can remain the thing that we
+perform in order to promote something." So, the terms:
+
+- **Promotion** (`staging` -> `develop`) is the ACT of moving; **the correctness tier** (the correctness checks; the code's tier
+  `check`, `check-tier-*`) is the CHECKS run in order to promote. Both names stay; they name different things.
+- **Validation** (`develop` -> main) is the act of moving a batch onto main, with its own checks (the gate, the review) as part
+  of it; the runner that does it stays "the lane" (`make lane`, `land-tier-*`, batches `lane-<n>`).
 - **Land** is generic: a hand-in lands on `staging`, a promotion lands on `develop`, a validation lands on main.
+- **Check** is generic: a builder's checks, the correctness checks, the validation's checks. "Correctness check" names the
+  promotion's.
 - The status segment says "promotion queue empty" for an idle promotion (the GM, the same afternoon; 470 T127).
-- Not yet changed: the docs' and the tools' existing words; command, knob and code names (`make lane`, `check-tier-*`,
-  `lane-<n>`) stay as they are until a rename is filed and reviewed for its cost. What would reopen this: the GM.
+- No rename of any command, knob or code name. The docs' definitions say promotion and validation where they describe the
+  moves (CLAUDE.md's three branches, `docs/worktrees.md`'s "The three branches and the switch"), filed as a task. What would
+  reopen this: the GM.
 
 ## The tooling run before the process reviewer and the Rust port, under stop rules (the GM, 2026-12-04, 470#0)
 
