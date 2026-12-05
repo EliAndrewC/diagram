@@ -905,7 +905,7 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
             let mut r = take(&p, &tasks, &feature, how, at, keep, env);
             if r.code == 0 {
                 r.stderr.push_str(&task_branch::made(
-                    &p,
+                    &p.common,
                     Path::new(r.stdout.trim()),
                     &tasks,
                     &feature,
@@ -963,7 +963,7 @@ mod pushed;
 mod settled;
 mod standing;
 mod start;
-mod task_branch;
+pub mod task_branch;
 
 pub(crate) use base::record_crates;
 use standing::{adopt, drop_tree, lane_start, list};

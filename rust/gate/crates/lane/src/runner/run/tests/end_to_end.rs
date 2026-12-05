@@ -14,12 +14,14 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_shared::builder_pool::{self, Started, Tree};
+use l7r_shared::builder_queue::task_refs;
 use l7r_shared::layout::{Layout, Shape, WORKTREES};
 use l7r_shared::tiers::{self, Start};
 
 use super::switch::{handed_in, holds_main};
 use super::*;
 use crate::lane::tests::ask;
+use crate::runner::run::done_refs;
 use crate::snapshot::{self as check, Seen, Tier};
 
 /// The world of the new shape, at the staged setting: the launcher committed to main; the coordinator's tree registered
@@ -81,9 +83,10 @@ fn new_shape(w: &World) -> PathBuf {
 }
 
 /// The handout of `task` to the builder's tree `.worktrees/b1` at `develop`, the start base the staged setting names: the tree added
-/// (or, freed by an earlier hand-in, brought there), held in the registry with its start recorded as the handout records it, `file`
-/// written and committed there.
-fn handed_out(w: &World, task: &str, file: &str) -> PathBuf {
+/// (or, freed by an earlier hand-in, brought there), held in the registry with its start recorded as the handout records it, and the
+/// handout's own task-branch step run there (`builder_tree::task_branch::made`, 463 T158, T162: nothing at `hand-in-ref` `done-ref`);
+/// the tree and that step's line.
+fn taken(w: &World, task: &str) -> (PathBuf, String) {
     let tree = Layout::from_common(&w.common).role_tree("b1");
     assert_eq!(tree, w.clone.join(WORKTREES).join("b1"));
     let develop = git(&w.clone, &["rev-parse", "refs/heads/develop"]);
@@ -109,6 +112,14 @@ fn handed_out(w: &World, task: &str, file: &str) -> PathBuf {
         base: develop,
     };
     builder_pool::set_started(&w.common, &tree, &started).unwrap();
+    let tasks = [task.to_owned()];
+    let said = l7r_gate_task::builder_tree::task_branch::made(&w.common, &tree, &tasks, "461");
+    (tree, said)
+}
+
+/// [`taken`], `file` written and committed in its tree; the tree.
+fn handed_out(w: &World, task: &str, file: &str) -> PathBuf {
+    let (tree, _) = taken(w, task);
     put(&tree, file, &format!("{task}\n"));
     git(&tree, &["add", "-A"]);
     git(&tree, &["commit", "-qm", &format!("461 {task}: work")]);
@@ -207,4 +218,83 @@ fn the_new_shape_hands_out_hands_in_checks_and_lands_with_the_checkout_left_clea
         assert!(listed.contains(&at), "{role}: {listed}");
     }
     assert_eq!(listed.matches("worktree ").count(), 5, "{listed}");
+}
+
+/// The branch `tree` stands on, `HEAD` where it stands detached.
+fn on(tree: &Path) -> String {
+    git(tree, &["rev-parse", "--abbrev-ref", "HEAD"])
+}
+
+/// 463 T163 (T159's step 1): the same world at `hand-in-ref` `branch` - a handout on its task branch, its hand-in onto `staging`
+/// kept on that branch, the correctness tier, the lane landing `main` and the branch deleted at the carry - with T161's fix (a task
+/// branch a worktree stands on is no hand-in, so the handout's branch at its base waits on nothing and wakes no lane) and T162's (a
+/// same-tasks handout leaves an uncarried hand-in on its branch, the tree detached) working in it.
+#[test]
+fn at_hand_in_ref_branch_a_task_branch_is_handed_out_handed_in_checked_landed_and_deleted() {
+    let w = world("end-to-end-branch");
+    let coordinator = new_shape(&w);
+    let by = tiers::By {
+        why: "463 T163: the switch's world",
+        who: "t",
+        utc: "2026-12-05T00:00:00Z",
+    };
+    tiers::set(&coordinator, tiers::HAND_IN_REF, "branch", by).unwrap();
+    assert!(tiers::hand_in_branch(&w.common));
+    let branch = "refs/heads/task/461-T01";
+    // the handout stands on task/461-T01 at develop: T161 - checked out, it is no hand-in to any reader, the lane's included
+    let (b1, said) = taken(&w, "T01");
+    assert!(
+        said.contains("stands on its task branch task/461-T01"),
+        "{said}"
+    );
+    assert_eq!(on(&b1), "task/461-T01");
+    let develop = git(&w.clone, &["rev-parse", "refs/heads/develop"]);
+    assert_eq!(git(&w.clone, &["rev-parse", branch]), develop);
+    assert_eq!(task_refs::read(&w.common), Ok(Vec::new()));
+    assert_eq!(done_refs(&w.common), Vec::new());
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(false));
+    // the work committed there moves the branch, still checked out and still no hand-in
+    put(&b1, "T01.txt", "T01\n");
+    git(&b1, &["add", "-A"]);
+    git(&b1, &["commit", "-qm", "461 T01: work"]);
+    assert_eq!(done_refs(&w.common), Vec::new());
+    // the hand-in: onto staging, kept on the branch in place of a done ref, the tree detached and released
+    let one = handed_in(&w, &b1, "T01");
+    assert_eq!(git(&w.clone, &["rev-parse", "refs/heads/staging"]), one);
+    assert_eq!(git(&w.clone, &["rev-parse", branch]), one);
+    assert_eq!(git(&w.clone, &["for-each-ref", "refs/l7r/done/"]), "");
+    assert_eq!(on(&b1), "HEAD");
+    assert_eq!(done_refs(&w.common), [(branch.to_owned(), one.clone())]);
+    // T162: a same-tasks handout at develop, which lacks the hand-in, leaves the branch where it stands and the tree detached
+    let (again, said) = taken(&w, "T01");
+    assert_eq!(again, b1);
+    assert!(
+        said.contains("is left detached: task/461-T01 keeps a commit its base lacks"),
+        "{said}"
+    );
+    assert_eq!(on(&b1), "HEAD");
+    assert_eq!(git(&w.clone, &["rev-parse", branch]), one);
+    // that hold released with no hand-in: the commit is still on its branch for the tier and the lane
+    let held: Vec<Tree> = builder_pool::read_all(&w.common)
+        .into_iter()
+        .filter(|t| t.tree != b1)
+        .collect();
+    builder_pool::write(&w.common, &held).unwrap();
+    assert_eq!(git(&w.clone, &["rev-parse", branch]), one);
+    // the correctness tier moves develop over T01
+    assert!(checked(&w, "none.txt"));
+    let develop = git(&w.clone, &["rev-parse", "refs/heads/develop"]);
+    assert!(holds(&w, &develop, "T01.txt"));
+    // the lane lands develop's snapshot on main, T01 ticked, and its branch is deleted at the carry
+    assert_eq!(step(&l), Ok(true));
+    let last = log::batches(&w.lane()).pop().unwrap();
+    assert_eq!(last.lines[0]["mode"], crate::runner::run::snapshot::MODE);
+    assert_eq!(w.origin_holds("T01.txt"), "T01");
+    let boxes = w.origin_holds("specs/461-x/tasks.md");
+    assert!(boxes.contains("- [x] T01 "), "{boxes}");
+    assert_eq!(git(&w.clone, &["for-each-ref", "refs/heads/task/"]), "");
+    assert_eq!(git(&w.clone, &["for-each-ref", "refs/l7r/done/"]), "");
+    // the main checkout, the stand-in for /diagram: clean
+    assert_eq!(git(&w.clone, &["status", "--porcelain"]), "");
 }

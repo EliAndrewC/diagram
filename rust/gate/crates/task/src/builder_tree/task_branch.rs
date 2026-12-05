@@ -9,7 +9,7 @@ use std::path::Path;
 
 use l7r_shared::builder_queue::task_refs;
 
-use super::{git, tree_git_dir, Pool};
+use super::{git, tree_git_dir};
 
 /// `tree`, handed out to `feature`'s `tasks`, checked out on its task branch at its HEAD where the knob reads `branch`: the
 /// handout's line saying so, that the branch keeps a commit its base lacks and the tree is left detached, or that git could not
@@ -17,9 +17,11 @@ use super::{git, tree_git_dir, Pool};
 /// none stands and moved (`-B`) only where the base holds its commit - a carried one, or the base itself - so nothing is lost: a
 /// branch these tasks left from an earlier handout at a commit the base lacks keeps it, applied to the tree uncommitted by
 /// `build_on`, until this hold's hand-in replaces it, as a done ref is (461 T09). WHY (463 T162, the tier review's f246): `-B`
-/// alone moved such a branch back to the base, its uncarried commit then on no ref.
-pub(super) fn made(p: &Pool, tree: &Path, tasks: &[String], feature: &str) -> String {
-    if !l7r_shared::tiers::hand_in_branch(&p.common) {
+/// alone moved such a branch back to the base, its uncarried commit then on no ref. The knob is read from the clone whose git common
+/// directory is `common`; public so the lane's end-to-end world runs this step of its handout stand-in (463 T163).
+#[must_use]
+pub fn made(common: &Path, tree: &Path, tasks: &[String], feature: &str) -> String {
+    if !l7r_shared::tiers::hand_in_branch(common) {
         return String::new();
     }
     let names: Vec<&str> = tasks.iter().map(String::as_str).collect();
