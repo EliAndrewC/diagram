@@ -610,7 +610,10 @@ built from `develop` within minutes (464 T62).
 ### Step 11 - the old shape's arms removed (run last, after step 13)
 
 - **Precondition**: step 13 landed (the clone and its old trees parked and deleted first, Step 12's precondition says why); nothing
-  has read the clone since step 8 (the guard's and the lane's logs show no path in it), shown by `make layout-check`.
+  reads the parked or deleted clone, `diagram-backlog` and its old trees (the guard's and the lane's logs show no path in them),
+  shown by `make layout-check`; the paths of `/diagram/.clones/` still read, `.clones/.tools`, `.session-clones` and
+  `diagram-backlog-pages`, are what step 11 moves (Step 12's "Except, until step 11"). Restated 2026-12-05 for the new order at
+  the session's ruling, in place of "nothing has read the clone since step 8".
 - **Units R-G1 to R-G8, R-H1 to R-H15, R-T1 to R-T28, R-S1 to R-S6**: one for each unit of steps 2 to 4, the same files: their
   old-shape test cases removed and their test worlds built in the new shape.
 - **Units R-X1 to R-X10**: the tests no unit owns - `tests/hooks/` (27 suites that build an old-shaped world, by suite, three to
