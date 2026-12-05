@@ -16,7 +16,8 @@
 //! the next task BEFORE its carry, so the holder at the run's start was the NEXT task's for a `make carry FROM=<tree>`, and a
 //! `make carry COMMIT=<sha>` (no `FROM`) was no carry at all (72 main-session carries over 2026-11-27T02:00Z to 14:29Z; found by
 //! 451 T510's builder). The pool's `done` rows name the commit and the tree each hand-in kept, so a carry is read from them first:
-//! `COMMIT=` names the done row whose commit it opens (or the done ref `refs/l7r/done/<feature>-<task>` names its task), and a
+//! `COMMIT=` names the done row whose commit it opens (or the done ref `refs/l7r/done/<feature>-<task>` names its task, or a task
+//! branch `task/<feature>-<T1>[+<T2>...]` its tasks, 463 T154), and a
 //! `FROM=` alone the tree's last done row at or before the run's start. The holder at the run's start stands only where neither
 //! is found (a tree with no done row yet: the log before 2026-11-27T01:59Z).
 
@@ -111,6 +112,9 @@ fn carried_by(command: &str, t0: f64, handed: &[HandIn]) -> Option<String> {
         if let Ok(Some(m)) = DONE_REF.captures(&commit) {
             return Some(format!("{} {}", &m[1], &m[2]));
         }
+        if let Some(detail) = branch_tasks(&commit) {
+            return Some(detail);
+        }
         let commit = commit.to_ascii_lowercase();
         return handed
             .iter()
@@ -122,6 +126,31 @@ fn carried_by(command: &str, t0: f64, handed: &[HandIn]) -> Option<String> {
         .iter()
         .rfind(|(at, name, _, _)| *at <= t0 && *name == tree)
         .map(|h| h.3.clone())
+}
+
+/// The tasks a `COMMIT=` naming a handout's task branch (`task/<feature>-<T1>[+<T2>...]`, whole or under `refs/heads/`) carried,
+/// as a `done` row's detail reads them (`<feature> T1,T2`; a task of another feature `464:T82`), read by `task_refs::names`
+/// (463 T154); `None` for any other name.
+fn branch_tasks(commit: &str) -> Option<String> {
+    let full = if commit.starts_with("refs/") {
+        commit.to_owned()
+    } else {
+        format!("refs/heads/{commit}")
+    };
+    let names = l7r_shared::builder_queue::task_refs::names(&full);
+    let (lead, _) = names.first()?.rsplit_once('-')?;
+    let tasks: Vec<String> = names
+        .iter()
+        .filter_map(|n| n.rsplit_once('-'))
+        .map(|(f, t)| {
+            if f == lead {
+                t.to_owned()
+            } else {
+                format!("{f}:{t}")
+            }
+        })
+        .collect();
+    Some(format!("{lead} {}", tasks.join(",")))
 }
 
 /// A carry found: its run's id, when it ended, and the pool's detail of what it carried (`451 T309`).
