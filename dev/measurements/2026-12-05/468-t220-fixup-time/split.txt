@@ -1,0 +1,46 @@
+repair class        whole  tolaunch sess  span      model      read      edit  lint-run lint-run(  test-run test-run(    checks checks(wa   hand-in make-othe shell-oth      wait  pre-edit turns
+r216 review             5.6   0.3   1    5.5        0.7       0.1       0.1       0.0       0.0       0.1       0.0       4.3       0.0       0.3       0.0       0.1       0.0    5.4   21
+r218 lint             (no runner transcript: session-dispatched)
+r221 lint+coverage     28.3   7.3   1   21.3        5.3       0.3       0.1       4.4       0.0       1.4       0.0       8.9       0.0       0.6       0.1       0.1       0.0    5.6  131
+r222 lint+coverage     17.0   3.8   1   13.4        2.5       1.0       0.0       0.0       0.0       0.1       0.0       2.9       4.7       0.5       1.5       0.1       0.0    0.7   85
+r225 lint+coverage     24.0   6.3   1   17.8        1.9       0.3       0.1       0.0       0.0       0.0       0.0       2.2      12.6       0.6       0.0       0.1       0.0    0.6   66
+r229 coverage          11.1   0.4   1   10.9        2.4       0.2       0.0       2.0       1.2       1.1       0.0       3.8       0.0       0.2       0.0       0.1       0.0    0.9   71
+r230 review            28.6   0.6   1   28.0        5.0       0.9       0.1       0.0       0.0      11.6       0.0       8.7       0.0       0.2       0.0       1.5       0.0    3.4   80
+r231 lint+coverage     26.5   4.1   1   22.5        5.0       0.3       0.0       2.6       0.0       1.0       0.0       4.2       8.7       0.7       0.0       0.0       0.0    6.6  134
+r233 review            11.1   0.1   1   11.0        1.0       0.2       0.3       0.0       0.0       0.0       0.0       2.0       3.2       0.3       2.9       0.9       0.0    0.4   37
+r234 coverage          16.6   1.7   1   14.9        2.1       0.3       0.0       0.5       0.0       0.1       0.0      10.6       0.0       1.2       0.0       0.1       0.0    1.9   60
+r236 lint+coverage     15.6   1.6   2   14.2        4.5       0.2       0.0       2.0       0.0       3.9       0.0       3.3       0.0       0.2       0.0       0.0       0.0    1.3  118
+r237 coverage           9.0   3.0   1    6.1        0.8       0.1       0.0       0.0       0.0       2.1       0.0       2.4       0.0       0.8       0.0       0.0       0.0    6.1   26
+r239 lint+coverage     17.9   1.4   1   16.7        6.0       1.7       0.0       0.0       0.0       0.0       0.0       6.5       0.0       0.2       0.0       2.3       0.0   16.7  125
+r240 lint               4.8   2.0   1    2.9        0.5       0.0       0.0       0.0       0.0       0.0       0.0       2.2       0.0       0.2       0.0       0.0       0.0    2.8   16
+r241 lint               9.9   1.5   2    8.5        0.9       0.3       0.0       0.0       0.0       0.0       0.0       6.3       0.0       0.2       0.7       0.1       0.0    0.5   33
+r242 lint+coverage     30.4   5.4   1   11.2        2.1       0.3       0.0       1.5       0.0       4.4       1.0       2.0       0.0       0.0       0.0       0.0       0.0   11.2   52
+r243 coverage          11.1   0.6   1   10.6        2.4       2.4       0.0       0.0       0.0       0.1       0.0       4.1       0.0       0.3       0.0       1.1       0.0    7.7   68
+r244 review             4.0   0.2   1    4.0        0.6       0.2       0.1       0.0       0.0       0.0       0.0       1.7       0.0       0.4       1.2       0.0       0.0    0.3   22
+r245 lint+coverage     23.2   3.8   1   19.6        4.0       0.3       0.1       0.8       0.0       2.1       0.2       0.0       9.0       0.8       0.2       2.1       0.0    1.2  111
+r246 lint               9.6   1.7   1    8.0        0.6       0.0       0.0       2.7       0.0       0.0       0.0       4.4       0.0       0.2       0.0       0.0       0.0    2.9   23
+r247 lint               4.0   1.1   1    2.9        0.5       0.0       0.0       1.0       0.0       0.0       0.0       1.1       0.0       0.2       0.0       0.0       0.0    1.2   20
+r248 lint               7.9   0.7   1    7.4        0.7       0.2       0.0       2.7       0.0       0.0       0.0       2.9       0.0       0.8       0.0       0.0       0.0    3.3   20
+r252 review             0.7   0.1   1    0.8        0.6       0.0       0.0       0.0       0.0       0.0       0.0       0.0       0.0       0.1       0.0       0.0       0.0    0.7   19
+r254 lint              15.4   6.2   1    9.2        0.5       0.1       0.0       3.2       0.0       0.0       0.0       5.1       0.0       0.2       0.0       0.0       0.0    9.1   18
+r255 lint+coverage     20.4   3.4   2   17.2        7.2       0.2       0.0       2.2       0.0       0.9       0.0       4.2       0.0       0.2       0.0       2.2       0.0    9.2  147
+r256 lint+coverage     27.6   0.2   3   27.4        8.4       4.3       0.1       3.6       0.0       2.0       0.0       0.1       8.6       0.3       0.0       0.1       0.0    0.9  171
+r258 lint              16.8   5.8   2   10.9        0.7       0.2       0.0       2.7       0.0       0.0       0.0       6.2       0.0       1.1       0.0       0.1       0.0   10.7   28
+r261 lint+coverage     29.7   3.1   1   26.7        1.8       0.5       0.1       5.0       0.0       2.3       0.0      13.5       2.9       0.6       0.0       0.1       0.0    6.2   64
+
+== coverage: n=4 whole= 47.8 to_launch=  5.7 launch->transcript=  0.2 span= 42.5 pre-first-edit= 16.5 (min)
+   model=7.7  read=2.9  edit=0.1  lint-run=2.5  lint-run(wait)=1.2  test-run=3.3  checks=20.9  hand-in=2.5  shell-other=1.2  wait=0.0
+== lint: n=7 whole= 68.3 to_launch= 19.0 launch->transcript=  0.2 span= 49.7 pre-first-edit= 30.6 (min)
+   model=4.5  read=0.8  edit=0.1  lint-run=12.2  checks=28.2  hand-in=3.0  make-other=0.7  shell-other=0.2
+== lint+coverage: n=11 whole=260.6 to_launch= 40.3 launch->transcript=  0.6 span=208.1 pre-first-edit= 60.3 (min)
+   model=48.8  read=9.5  edit=0.6  lint-run=22.1  lint-run(wait)=0.0  test-run=18.0  test-run(wait)=1.2  checks=47.9  checks(wait)=46.4  hand-in=4.8  make-other=1.8  shell-other=7.0  wait=0.0
+== review: n=5 whole= 50.0 to_launch=  1.1 launch->transcript=  0.4 span= 49.3 pre-first-edit= 10.3 (min)
+   model=7.9  read=1.4  edit=0.5  test-run=11.7  checks=16.7  checks(wait)=3.2  hand-in=1.3  make-other=4.1  shell-other=2.5
+== ALL: n=27 whole=426.6 to_launch= 66.1 span=349.6 pre-first-edit=117.6
+   model=68.9  read=14.7  edit=1.3  lint-run=36.8  lint-run(wait)=1.2  test-run=33.0  test-run(wait)=1.2  checks=113.7  checks(wait)=49.6  hand-in=11.5  make-other=6.5  shell-other=10.9  wait=0.1
+
+Phases (min, summed over sessions), by class:
+-- coverage: crate-checks/cover-build=8.6  crate-checks/build=3.9  crate-checks/cover-run=3.9  crate-checks/lint=3.2  rust-test/build=2.9  crate-checks/test=2.4  builder-done/end=2.3  builder-done/first-pass=2.0  builder-done/pass:review-gate.sh=1.0  builder-done/tool-build=0.8  /tool-build=0.8  guard-edit/tool-build=0.4  /slot-wait=0.3  builder-done/pass:claims-gate.sh=0.3
+-- lint: crate-checks/cover-build=11.1  crate-checks/build=5.3  crate-checks/test=3.8  crate-checks/lint=3.6  crate-checks/cover-run=3.3  builder-done/end=2.7  builder-done/first-pass=2.3  builder-done/pass:review-gate.sh=0.8  docs/tool-build=0.6  builder-done/tool-build=0.6  builder-done/pass:claims-gate.sh=0.5  crate-checks/tool-build=0.3  guard-edit/tool-build=0.3  crate-checks/format=0.2
+-- lint+coverage: crate-checks/cover-build=33.8  crate-checks/cover-run=19.7  crate-checks/lint=15.7  crate-checks/test=15.7  crate-checks/build=15.5  /tool-build=10.1  rust-test/build=9.0  /slot-wait=7.5  rust-test/slot-wait=6.6  builder-done/end=4.4  builder-done/first-pass=3.9  builder-done/pass:review-gate.sh=2.5  builder-done/tool-build=2.2  crate-checks/link-heal=1.4
+-- review: crate-checks/cover-build=7.6  rust-test/build=6.2  rust-test/tool-build=5.6  crate-checks/lint=3.2  crate-checks/build=3.1  docs/tool-build=2.9  crate-checks/cover-run=2.4  /tool-build=2.4  crate-checks/test=1.9  /slot-wait=1.5  rust-test/slot-wait=1.3  builder-done/end=1.1  builder-done/first-pass=0.9  docs/slot-wait=0.4

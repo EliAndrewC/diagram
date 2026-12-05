@@ -1266,6 +1266,21 @@ A later session reopening one starts from its task's record and its results file
     need `--cap-lints warn` and the step reading the warnings.
   - **Declined** as a replacement for validation's lint (slower than the own-crate lint it would replace), not filed. The third
     round was cut at the coordinator's word; the verdict does not turn on it.
+- `dev/measurements/2026-12-05/468-t220-fixup-time/` - 468 T220: where the 27 runner fix-up builders' time went on
+  2026-12-05, by class of red taken from each brief's `RED:` line. The sources were their transcripts and Phase events; nothing
+  was built.
+  - **Lint is not the cost.** The 7 lint-only fix-ups took 49.7 of the 349.6 builder minutes (median 8.0). The 11 red in both
+    lint and coverage took 208.1 (median 17.8).
+  - **The three largest shares:**
+    - The builders' own `make crate-checks`: 163.3 min (47%), 90.3 of it coverage's build and run.
+    - The model's own time: 68.9 min (20%), mostly writing tests for unreached lines.
+    - The wait before launch: 66.1 of the 426.6 whole minutes.
+  - **Filed:**
+    - A lint-only fix-up checked by `make lint` and `make format` alone: **468 T226**, 23.5 min/day.
+    - The builder started at the gate's early red: **468 T227**.
+    - The 6 builder sessions killed and restarted by an appended red, 10.5 min: **468 T228**.
+  - **Not filed:** the model's share. It is the coverage work, rooted in the GM's ruling that a builder's first tier runs no
+    coverage.
 
 ## Round two runs unattended under fixed stop rules (the GM, 2026-12-03)
 
