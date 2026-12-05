@@ -15,7 +15,9 @@
 //! [`promote`]: the correctness tier, `develop`'s other writer, moves `develop` to a snapshot it ran green; where a filing moved
 //! `develop` meanwhile by spec-only commits, the snapshot and `develop`'s tip are merged, `staging` takes the merge, and `develop`
 //! moves onto it - in place of the error a lost swap was (`develop was moved by another writer`). A move by anything else is still
-//! that error, the caller's to say.
+//! that error, the caller's to say. The merge is taken wherever the green commit lacks `develop`'s tip (468 T195), not only where
+//! `develop` moved during the run: a filing taken before the snapshot leaves a bisection's first prefix without it, and its
+//! spec-only test reads what the merge adds to the green commit.
 
 use std::path::Path;
 
@@ -210,7 +212,9 @@ pub fn promote(
 ) -> Result<Result<String, String>, String> {
     let mut now = now.to_owned();
     for _ in 0..=TAKE_TRIES {
-        let to = if now == base {
+        // 468 T195: by what `green` holds too, not by `now == base` alone - a filing put onto develop before the snapshot was taken
+        // leaves `base` at it and a bisection's first prefix without it
+        let to = if now == base && holds(tree, &now, green)? {
             green.to_owned()
         } else {
             if !holds(tree, base, &now)? || not_spec(tree, base, &now)?.is_some() {
@@ -219,7 +223,12 @@ pub fn promote(
             let Some(of) = merged(tree, None, green, &now)? else {
                 return Ok(Err(now));
             };
-            let msg = format!("develop: {} taken with the spec-only filings {} put onto develop while it ran (468 T192)", short(green), short(&now));
+            // what the merge adds to `green`, read from the trees: a criss-cross (a prefix and develop's earlier merge of the one
+            // before it with the filing) has two merge bases, and one of them reads the prefix's own code as develop's
+            if not_spec(tree, green, &of)?.is_some() {
+                return Ok(Err(now));
+            }
+            let msg = format!("develop: {} taken with the spec-only filings {} put onto develop beside it (468 T192)", short(green), short(&now));
             let m = commit(tree, &of, &[green, &now], &msg)?;
             if under_staging(tree, &m)?.is_err() {
                 return Ok(Err(now));

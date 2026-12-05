@@ -160,6 +160,38 @@ fn the_tier_s_move_takes_a_spec_only_filing_develop_took_meanwhile_and_a_move_by
     assert_eq!(promote(&root, &s3, &to, &c).unwrap(), Err(c));
 }
 
+#[test]
+fn a_green_prefix_lacking_a_filing_develop_took_before_the_snapshot_is_merged_with_it() {
+    // 468 T195: develop d0 took filing f before the snapshot, so base == now == f, and the prefix H1 (over d0) lacks it
+    let (_d, root) = tiers("fast-track-promote-before");
+    let d0 = git(&root, &["rev-parse", DEVELOP]);
+    let h1 = on(&root, &d0, &[("rust/x.rs", "fn x() {}\n")]);
+    git(&root, &["update-ref", STAGING, &h1]);
+    let f = on(&root, &d0, &[(TASKS_MD, &line("T10"))]);
+    git(&root, &["update-ref", DEVELOP, &f]);
+    let to = promote(&root, &h1, &f, &f).unwrap().unwrap();
+    assert_eq!(git(&root, &["rev-parse", DEVELOP]), to);
+    assert!(holds(&root, &h1, &to) && holds(&root, &f, &to));
+    assert!(holds(&root, &to, STAGING), "staging holds develop");
+    // the next prefix over H1, develop at that merge: a criss-cross whose merge adds the filing alone, so taken too
+    let h2 = on(&root, &h1, &[("rust/y.rs", "fn y() {}\n")]);
+    let to2 = promote(&root, &h2, &h1, &to).unwrap().unwrap();
+    assert!(holds(&root, &h2, &to2) && holds(&root, &to, &to2));
+    // develop unmoved and held by the prefix: develop goes to it as it stands
+    let h3 = on(&root, &to2, &[("rust/z.rs", "fn z() {}\n")]);
+    assert_eq!(promote(&root, &h3, &to2, &to2).unwrap(), Ok(h3.clone()));
+    // develop put aside, off the base: the caller's error
+    let aside = on(&root, &d0, &[("specs/451-x/aside.md", "a\n")]);
+    git(&root, &["update-ref", DEVELOP, &aside]);
+    let h4 = on(&root, &h3, &[("rust/w.rs", "fn w() {}\n")]);
+    assert_eq!(promote(&root, &h4, &h3, &aside).unwrap(), Err(aside));
+    // develop unmoved at code the prefix lacks: what the merge would add is not spec-only, the caller's error
+    let code = on(&root, &d0, &[("rust/v.rs", "fn v() {}\n")]);
+    git(&root, &["update-ref", DEVELOP, &code]);
+    let h5 = on(&root, &d0, &[("rust/u.rs", "fn u() {}\n")]);
+    assert_eq!(promote(&root, &h5, &code, &code).unwrap(), Err(code));
+}
+
 /// A reference-transaction hook: while `<git dir>/veto` stands, every move of the ref its first line names is refused, and on each
 /// refusal the hook moves that ref itself to whichever of its next two lines it does not stand at - a swap lost to another writer;
 /// a fourth line `once` lifts the veto after the first.

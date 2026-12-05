@@ -250,6 +250,29 @@ fn a_spec_only_filing_put_onto_develop_during_a_run_or_a_bisection_is_taken_with
 }
 
 #[test]
+fn a_spec_only_filing_put_onto_develop_before_the_snapshot_is_taken_with_a_green_prefix_and_the_red_is_ejected(
+) {
+    // 468 T195: the filing made between two hand-ins, so the chain is H1, staging's merge of the filing, H2 - and the first prefix,
+    // H1, lacks the filing develop stands at: develop takes H1 merged with it, and the red H2 is ejected
+    let w = World::new("check-edge-filed-before");
+    let m = ByFile::new(&["bad.txt"]);
+    let first = w.hand_in("a2.txt");
+    filing(&w, &Cell::new(false));
+    let f = w.tip(DEVELOP);
+    let bad = w.hand_in("bad.txt");
+    assert_eq!(hooked(&w, &m, &nothing, &no_make), Ok(true));
+    let moved = of(&w, "moved");
+    assert_eq!(moved[0]["ran"], first.as_str(), "{moved:?}");
+    assert_ne!(moved[0]["to"], first.as_str(), "{moved:?}");
+    let d = w.tip(DEVELOP);
+    for (a, b) in [(first.as_str(), d.as_str()), (&f, &d), (&d, STAGING)] {
+        git(&w.root, &["merge-base", "--is-ancestor", a, b]);
+    }
+    assert!(git(&w.root, &["show", &format!("{d}:specs/468-x/tasks.md")]).contains("T10 filed"));
+    assert_eq!(of(&w, "eject")[0]["change"], bad.as_str());
+}
+
+#[test]
 fn a_develop_deleted_during_a_run_or_a_bisection_is_the_step_s_error() {
     // develop gone while a green snapshot ran: read as standing where it stood, the swap's error then names the ref
     let w = World::new("check-edge-develop-gone");
