@@ -103,3 +103,5 @@ Written 2026-12-05 (UTC), once step 9 landed: sixteen tasks, T164 to T179, numbe
       research: rendering
 - [ ] T94 (waits: T035 lands) step 11, 463 T81's second part (its builder, 2026-12-01: 'its tick won't show it'): author's claim.rs 'is the MIRROR' refusal still names only the old layout's mirror; name the new layout's .worktrees/ trees in it too, when step 11 removes the old shape's arms
       research: rendering
+- [ ] T180 Step 10 follow-up (found by T167): 26 root Makefile ## help lines beyond D4's three still say 'the clone' for the coordinator's tree (tiers, builders-set, backup, events-refile, use-feature, state-push, state-restore, records-move, builder-tree, builder-trees, layout-move, layout-restore, sampler, sampler-start, sampler-stop, queue, lane-hold, repair-moot, lane-end, file-staged, carry, approach-withdraw, owe, research-claim, page-session, ledger-owed; method: grep of ## lines for the word clone, 2026-12-05) - outside the narrow census, so no unit held them; restate each (knob values like hand-in-base clone and layout-move's clone-side names kept), then make docs. HELD: the root Makefile.
+      research: rendering

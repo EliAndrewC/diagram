@@ -75,7 +75,7 @@ the side's `cmd`. Each process gets the runner's environment less make's own var
 {
   "vars": {"C": "{WORLD}/clone"},
   "world": {
-    "checkout": {"repo": "/diagram/.clones/x", "rev": "{REV}", "into": "clone", "sparse": ["docs", "l7r", "scripts"]},
+    "checkout": {"repo": "/diagram/.worktrees/b1", "rev": "{REV}", "into": "clone", "sparse": ["docs", "l7r", "scripts"]},
     "setup": [["python3", "-I", "{ROOT}/fixtures.py", "{WORLD}"]],
     "cwd": "{C}", "wrap": ["{ROOT}/ns.sh"],
     "files": ["clone/research/archive", "home", "server.log"], "ignore": [".git"],
@@ -86,10 +86,10 @@ the side's `cmd`. Each process gets the runner's environment less make's own var
   },
   "sides": {
     "old": {"label": "py", "cmd": ["python3", "{ROOT}/old_tool.py"], "vars": {"REV": "<old sha>"},
-            "fingerprint": [{"git": "/diagram/.clones/x", "rev": "<old sha>"}]},
+            "fingerprint": [{"git": "/diagram/.worktrees/b1", "rev": "<old sha>"}]},
     "new": {"label": "rs", "cmd": ["scripts/gates/l7r-gate.sh", "record", "archive"], "vars": {"REV": "<new sha>"},
-            "build": [["sh", "-c", "env -u L7R_GATE_STALE_OK /diagram/.clones/x/scripts/gates/l7r-gate.sh --version"]],
-            "fingerprint": ["/diagram/.clones/x/rust/gate", "/diagram/.clones/x/rust/guard"]}
+            "build": [["sh", "-c", "env -u L7R_GATE_STALE_OK /diagram/.worktrees/b1/scripts/gates/l7r-gate.sh --version"]],
+            "fingerprint": ["/diagram/.worktrees/b1/rust/gate", "/diagram/.worktrees/b1/rust/guard"]}
   },
   "normalizations": [
     {"name": "stamp", "regex": "\\d{8}T\\d{6}Z", "replace": "<stamp>"},
@@ -98,7 +98,7 @@ the side's `cmd`. Each process gets the runner's environment less make's own var
   ],
   "cases": [
     {"name": "url direct", "steps": [["{CMD}", "url", "http://www.site-a.test/p/p10.html"]],
-     "sources": ["/diagram/.clones/x/rust/gate/crates/archive"], "inputs": ["pages/p10.html"]},
+     "sources": ["/diagram/.worktrees/b1/rust/gate/crates/archive"], "inputs": ["pages/p10.html"]},
     {"name": "set up mid-case", "env": {"GM": "0"}, "norms": ["sorted-stdout"], "files": ["home"],
      "steps": [["{CMD}", "report"], {"argv": ["bash", "-c", "mkdir -p {WORLD}/gm"], "compare": false}, ["{CMD}", "report"]]}
   ]
