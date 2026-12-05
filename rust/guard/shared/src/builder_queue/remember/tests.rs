@@ -2,6 +2,7 @@
 //! so the memory ends when the hand-in moves on the lane.
 // GUARD_EDIT_OK: feature 468 fix-up r234 - a test of HandIns::state reaching its hand-in refs
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use super::HandIns;
@@ -91,9 +92,11 @@ fn a_run_or_push_over_a_held_hand_in_keeps_its_state_its_landing_moves_it() {
         lane.push_str(&line);
         assert_eq!(at(&lane), held, "{line}");
     }
-    lane.push_str(&format!(
-        "{{\"event\": \"landed\", \"batch\": \"lane-1\", \"landed\": [\"{sha}\"]}}\n"
-    ));
+    writeln!(
+        lane,
+        "{{\"event\": \"landed\", \"batch\": \"lane-1\", \"landed\": [\"{sha}\"]}}"
+    )
+    .unwrap();
     assert_eq!(
         at(&lane),
         format!("cmd hand-in refs/heads/task/468-T7 {sha} landed")
