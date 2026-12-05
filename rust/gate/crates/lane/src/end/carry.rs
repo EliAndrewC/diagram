@@ -264,7 +264,8 @@ fn onto(
 }
 
 /// [`onto`] with the delta of `delta` (the fix-up's commit, or one on its parent holding part of it, [`outside`]); with `hunks`, a
-/// path in conflict resolved to `staging`'s side hunk by hunk as a cut takes the fix-up (468 T119's `hunks::take`), never a stop - and
+/// path in conflict (a tasks.md by its union first, 468 T174) resolved to `staging`'s side hunk by hunk as a cut takes the fix-up
+/// (468 T119's `hunks::take`), never a stop - and
 /// the tree so resolved committed only where it compiles ([`builds`], 468 T126), else why, for the fix-up to be kept.
 fn put(
     clone: &Path,
@@ -352,10 +353,10 @@ fn indexed(dir: &Path, index: &Path, args: &[&str]) -> (Option<i32>, String) {
 
 /// Merge-tree's `tree` (its conflicted paths written with markers) with each of `stops` (mode, blob, stage, path) resolved: a feature's
 /// tasks.md as the UNION of its sides by the carry's own rules (`l7r_gate_land::land::tasks_union`, 468 T174), whatever `hunks`
-/// says; with `hunks`, any other path taken hunk by hunk - `staging`'s side where the two conflict, the fix-up's where only it
-/// changed, a path `staging` lacks left absent. The tree and whether a path was taken hunk by hunk (owing [`builds`]), or the paths
-/// left to a hand: each tasks.md the union cannot settle with its why, each other path without `hunks`, every path where one cannot
-/// be taken hunk by hunk or git fails.
+/// says; with `hunks`, any other path - and a tasks.md the union cannot settle or with a side missing (468 T177) - taken hunk by
+/// hunk: `staging`'s side where the two conflict, the fix-up's where only it changed, a path `staging` lacks left absent. The tree
+/// and whether a path was taken hunk by hunk (owing [`builds`]), or the paths left to a hand: without `hunks`, each tasks.md the
+/// union cannot settle with its why and each other path; every path where one cannot be taken hunk by hunk or git fails.
 fn resolve(
     clone: &Path,
     tree: &str,
@@ -391,19 +392,29 @@ fn resolve(
         let blob = |n: &str| side(n).map(|s| s.1.as_str());
         if l7r_gate_land::land::tasks_md(p) {
             let text = |n: &str| blob(n).map(|b| git(clone, &["cat-file", "blob", b]).1);
-            let (Some(base), Some(ours), Some(theirs), Some(mine)) =
-                (text("1"), text("2"), text("3"), side("2"))
-            else {
-                left.push(p.to_owned());
-                continue;
+            let union = match (text("1"), text("2"), text("3"), side("2")) {
+                (Some(base), Some(ours), Some(theirs), Some(mine)) => {
+                    l7r_gate_land::land::tasks_union(clone, &base, &ours, &theirs)
+                        .map(|union| (union, mine))
+                        .map_err(|why| format!("{p} ({why})"))
+                }
+                _ => Err(p.to_owned()),
             };
-            match l7r_gate_land::land::tasks_union(clone, &base, &ours, &theirs) {
-                Ok(union) => stage(p, &mine.0, union.as_bytes())
-                    .then_some(())
-                    .ok_or_else(all)?,
-                Err(why) => left.push(format!("{p} ({why})")),
+            match union {
+                Ok((union, mine)) => {
+                    stage(p, &mine.0, union.as_bytes())
+                        .then_some(())
+                        .ok_or_else(all)?;
+                    continue;
+                }
+                // 468 T177: with `hunks`, a tasks.md the union cannot settle (or a side missing) is taken hunk by hunk below, as
+                // before 468 T174, never a stop
+                Err(why) if !hunks => {
+                    left.push(why);
+                    continue;
+                }
+                Err(_) => {}
             }
-            continue;
         }
         if !hunks {
             left.push(p.to_owned());

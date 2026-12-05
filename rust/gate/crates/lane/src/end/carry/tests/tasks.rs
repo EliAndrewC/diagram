@@ -114,3 +114,30 @@ fn a_tasks_md_one_side_deleted_stops() {
         format!("its carry onto staging stops in conflict on {TASKS}")
     );
 }
+
+/// 468 T177 (f242): with `hunks` (an ejected change's partial carry), a tasks.md the union cannot settle is taken hunk by hunk as
+/// before 468 T174, never a stop - two edits of one box take `staging`'s side, and a tasks.md `staging` deleted stays absent.
+#[test]
+fn with_hunks_a_tasks_md_the_union_cannot_settle_is_taken_hunk_by_hunk() {
+    let quiet = || ();
+    let edited = three().replace("the task T2", "the task T2, edited");
+    let other = three().replace("the task T2", "the task T2, edited on staging");
+    let (dir, fix) = world("lane-end-carry-hunks-two-edits", &other, &edited, false);
+    let p: &Path = dir.path();
+    let to = super::super::put(p, &fix, &fix.commit, true, "lane-174", "t", &quiet).unwrap();
+    assert_eq!(git(p, &["rev-parse", STAGING]), to);
+    assert_eq!(git(p, &["show", &format!("{to}:{TASKS}")]) + "\n", other);
+    assert_eq!(git(p, &["show", &format!("{to}:rust/b.rs")]), "b mended");
+    let ours = three() + "- [ ] T4 filed on staging\n";
+    let (dir, fix) = world("lane-end-carry-hunks-gone", &ours, &edited, false);
+    let p: &Path = dir.path();
+    let tip = git(p, &["rev-parse", STAGING]);
+    git(p, &["checkout", "-q", "--detach", &tip]);
+    git(p, &["rm", "-q", TASKS]);
+    git(p, &["commit", "-qm", "gone"]);
+    git(p, &["update-ref", STAGING, "HEAD"]);
+    let to = super::super::put(p, &fix, &fix.commit, true, "lane-174", "t", &quiet).unwrap();
+    let names = git(p, &["ls-tree", "-r", "--name-only", &to]);
+    assert!(!names.lines().any(|l| l == TASKS), "{names}");
+    assert_eq!(git(p, &["show", &format!("{to}:rust/b.rs")]), "b mended");
+}
