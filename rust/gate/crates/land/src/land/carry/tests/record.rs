@@ -150,17 +150,15 @@ fn a_carry_takes_the_clones_side_of_every_entry_that_is_not_the_commits_own() {
             (REVIEW, &(theirs.to_string() + "\n")),
         ],
     );
-    // the commit is kept for T101 (handed in, on a task branch led by another feature's task, 463 T153) and T7 (a hand-in
-    // standing); another feature's T9 names nothing here
-    for name in [
-        "heads/task/462-T9+451-T101",
-        "hand-in/451-T7",
-        "done/462-T9",
+    // the commit is kept for T7 (handed in, on a task branch led by another feature's task, 463 T153) and T101 (a hand-in
+    // standing); another feature's T9 names nothing here. T7's section the commit does not change, so its verdict is the commit's
+    // own only through the branch (review f230: a branch under `refs/l7r/` no reader lists left this case unexercised)
+    for refname in [
+        "refs/heads/task/462-T9+451-T7",
+        "refs/l7r/hand-in/451-T101",
+        "refs/l7r/done/462-T9",
     ] {
-        git(
-            &builder,
-            &["update-ref", &format!("refs/l7r/{name}"), "HEAD"],
-        );
+        git(&builder, &["update-ref", refname, "HEAD"]);
     }
     // the clone meanwhile filled T94 under a new heading, landed it and archived it out of plan.md
     let mut ours = was.clone();

@@ -72,6 +72,12 @@ fn a_scripts_agent_calls_are_held_to_the_rules() {
         "GUARDED quote-check"
     );
     assert_eq!(script("agent('x', {agentType: t})", &d, &ctx), "GUARDED ?");
+}
+
+/// The rest of a script's agent calls held to the rules, split from the test above for its length (lane-170's lint).
+#[test]
+fn a_scripts_agent_calls_name_their_model_as_the_rules_say() {
+    let (d, ctx) = world("script-model", "exit 0");
     // 470 T116: the builder's own agent, its file pinning no model, is no check - a script sends it with no model, as an Agent
     // dispatch does, and a model named on it is refused (repair r214 refused it as GUARDED whatever it named, leaving no road)
     std::fs::write(

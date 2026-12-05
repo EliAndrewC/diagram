@@ -733,7 +733,7 @@ pub fn runner_owned_why(common: &Path) -> Vec<(String, &'static str)> {
         let Some(r) = l["repair"].as_str().filter(|r| !r.is_empty()) else {
             continue;
         };
-        if last.contains_key(r) || out.iter().any(|(o, _)| o == r) {
+        if last.contains_key(r) {
             continue;
         }
         if *lives.get_or_insert_with(|| {

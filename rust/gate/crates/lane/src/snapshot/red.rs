@@ -47,7 +47,7 @@
 //!    snapshot is cut with every staging change. A placed change is ejected for its other units alone; with any unit develop's own,
 //!    nothing is bisected (a bisection rests on a green `develop`). WHY: 464 T90's two land tests, red on `develop` since T81, charged
 //!    T621 at check-192 and T82 at check-195, a repair each; then 464 T103's ejection under one repair still took innocent changes
-//!    out - 2026-12-05 check-1027/1028, develop red alone on land's carry_done pin, ejected 463 T149-T155 (r219) and T154 (r220),
+//!    out - 2026-12-05 check-1027/1028, develop red alone on land's `carry_done` pin, ejected 463 T149-T155 (r219) and T154 (r220),
 //!    held the staged cure behind the ejected T154 and bisected onto the first ejection, about 21 minutes and an arbiter ask. Only
 //!    a crate's `test` unit is probed (a lint, a failing test's file or a hook suite is read as before), and only a crate `develop`
 //!    holds.

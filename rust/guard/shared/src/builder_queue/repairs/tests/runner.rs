@@ -88,6 +88,10 @@ fn a_taking_of_main_s_conflict_is_the_tier_runner_s_before_its_owed_line_while_i
         "the correctness tier's runner owns it (lane-dispatch=runner): it starts its builder at its next step, where its taking of main meets this conflict again - it wakes the session if that builder hands in nothing"
     );
     assert_eq!(runner_owned(&common), ["r213"]);
+    // a taking's conflict line that names no repair (none filed yet) gives the runner nothing
+    let unfiled = r#"{"utc": "2026-12-04T13:06:00Z", "event": "take-main", "main": "0eb4", "conflict": ["b.rs (a line)"], "repair": ""}"#;
+    lane_with(&common, &[unfiled, took]);
+    assert_eq!(runner_owned(&common), ["r213"]);
     // its builder started: moved, the runner's as T141 reads it
     let moved = r#"{"utc": "2026-12-04T13:12:05Z", "event": "owed", "id": "take-main-0eb5", "repair": "r213", "line": "lane: r213", "moved": true}"#;
     lane_with(&common, &[took, moved]);
