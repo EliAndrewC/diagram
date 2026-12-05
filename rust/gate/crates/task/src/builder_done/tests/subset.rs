@@ -24,9 +24,9 @@ fn a_repair_s_builder_hands_in_each_task_and_keeps_its_tree_for_the_rest() {
     let (dir, root, mut e, b1) = held("done-repair-subset", "T01");
     e.apply = stacking(&dir);
     let (one, two) = two_dones(&root, &e, &b1);
-    let lane = root.join(".git/l7r-lane");
-    put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\", \"T02\"], \"kind\": \"fix\", \"ejected\": [\"{one}\", \"{two}\"], \"batch\": \"9001-1\", \"why\": \"red\", \"units\": [], \"attempt\": \"/c/a.log\"}}\n"));
-    put(&lane, "lane.jsonl", &[&one, &two].map(|c| format!("{{\"utc\": \"2026-11-26T12:00:01Z\", \"event\": \"eject\", \"batch\": \"9001-1\", \"change\": \"{c}\", \"repair\": \"r1\", \"why\": \"red\"}}\n")).concat());
+    let lane_dir = root.join(".git/l7r-lane");
+    put(&lane_dir, "repairs.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\", \"T02\"], \"kind\": \"fix\", \"ejected\": [\"{one}\", \"{two}\"], \"batch\": \"9001-1\", \"why\": \"red\", \"units\": [], \"attempt\": \"/c/a.log\"}}\n"));
+    put(&lane_dir, "lane.jsonl", &[&one, &two].map(|c| format!("{{\"utc\": \"2026-11-26T12:00:01Z\", \"event\": \"eject\", \"batch\": \"9001-1\", \"change\": \"{c}\", \"repair\": \"r1\", \"why\": \"red\"}}\n")).concat());
     let r = crate::builder_brief::run(
         &words(&["T01,T02", "9001", "fix", "", "", "", "", "", "", "r1"]),
         &root,
@@ -75,7 +75,9 @@ fn a_repair_s_builder_hands_in_each_task_and_keeps_its_tree_for_the_rest() {
     let last = done(&root, &e, "T02", "9001 T02: the repair", "");
     assert_eq!(last.code, 0, "{}", last.stderr);
     assert!(!last.stdout.contains("stays held"), "{}", last.stdout);
-    assert!(pool_of(&root).iter().all(|t| t.free()));
+    assert!(pool_of(&root)
+        .iter()
+        .all(l7r_shared::builder_pool::Tree::free));
     assert!(last_done(&root).contains("\"detail\":\"9001 T02\""));
     let t02 = git(&root, &["rev-parse", "refs/l7r/done/9001-T02"]);
     assert_eq!(
