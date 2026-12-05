@@ -27,6 +27,12 @@ fn lane_211() -> Vec<(serde_json::Value, Option<&'static str>)> {
             None,
         ),
         (dispatch("2026-12-05T17:54:53Z"), Some("gate + review")),
+        (
+            reply(
+                json!({"utc": "2026-12-05T17:56:27Z", "event": "finding", "id": "f258", "batch": b, "commit": head, "class": "prose"}),
+            ),
+            None,
+        ),
         // the review's reply recorded red while the gate beside it ran
         (
             reply(
@@ -130,21 +136,105 @@ fn lane_211_reads_each_landing_that_took_the_gate_beside_it_as_no_gate_run() {
 }
 
 #[test]
-fn a_reply_is_red_by_the_batchs_last_reply_line_alone() {
+fn a_reply_is_red_as_the_runner_reads_its_review() {
     use crate::segment::reply_red;
-    let finding = json!({"event": "finding", "id": "f1"});
-    let reviewed = |v: &str| json!({"event": "reviewed", "verdict": v});
-    let fixed = |open: serde_json::Value, filed: serde_json::Value| json!({"event": "fixed", "open": open, "findings": filed});
-    assert!(!reply_red(&[]));
-    assert!(!reply_red(&[finding.clone()]));
-    assert!(reply_red(&[reviewed("FINDINGS"), finding.clone()]));
-    assert!(!reply_red(&[reviewed("CLEAR")]));
-    assert!(!reply_red(&[
+    let b = "lane-9";
+    let finding = |id: &str, class: &str, commit: &str| json!({"event": "finding", "batch": b, "id": id, "class": class, "commit": commit});
+    let reviewed = |v: &str| json!({"event": "reviewed", "batch": b, "verdict": v});
+    let fixed = |ids: serde_json::Value, commit: &str| json!({"event": "fixed", "batch": b, "ids": ids, "commit": commit});
+    let red = |own: &[serde_json::Value], replies: &[serde_json::Value]| reply_red(b, own, replies);
+    // no reply yet, a clear one: nothing open
+    assert!(!red(&[], &[]));
+    assert!(!red(&[], &[finding("f1", "redo", "c1")]));
+    assert!(!red(&[], &[reviewed("CLEAR")]));
+    // a finding no line answers is red; another batch's reply is none of this one's
+    assert!(red(
+        &[],
+        &[finding("f1", "redo", "c1"), reviewed("FINDINGS")]
+    ));
+    assert!(!red(
+        &[],
+        &[
+            json!({"event": "finding", "batch": "lane-8", "id": "f1", "class": "redo", "commit": "c1"}),
+            reviewed("FINDINGS")
+        ]
+    ));
+    // answered by its fix-up check; red again once that fix-up is voided; a finding filed on the fix-up's commit red (464 T28)
+    let answered = [
+        finding("f1", "redo", "c1"),
         reviewed("FINDINGS"),
-        fixed(json!([]), json!([]))
-    ]));
-    assert!(reply_red(&[fixed(json!(["f1"]), json!([]))]));
-    // a finding filed on the fix-up's own commit stays red (464 T28)
-    assert!(reply_red(&[fixed(json!([]), json!(["f2"]))]));
-    assert!(reply_red(&[reviewed("CLEAR"), json!({"event": "voided"})]));
+        fixed(json!(["f1"]), "fx"),
+    ];
+    assert!(!red(&[], &answered));
+    let mut voided = answered.to_vec();
+    voided.push(json!({"event": "voided", "batch": b, "commit": "fx"}));
+    assert!(red(&[], &voided));
+    let mut filed = answered.to_vec();
+    filed.push(finding("f2", "redo", "fx"));
+    assert!(red(&[], &filed));
+    // 468 T217: an edge finding carried - marked while its record runs, then deferred to its task - holds nothing
+    let edge = json!({"event": "finding", "batch": b, "id": "f1", "class": "edge", "commit": "c1", "carrying": true});
+    assert!(!red(&[], &[edge.clone(), reviewed("FINDINGS")]));
+    let deferred = json!({"event": "deferred", "batch": b, "id": "f1", "task": "468 T1"});
+    let mut plain = edge;
+    plain.as_object_mut().unwrap().remove("carrying");
+    assert!(!red(&[], &[plain, reviewed("FINDINGS"), deferred]));
+    // a finding on a change the batch ejected is answered by the ejection, as `review::reply_units` reads it
+    let on_c1 = [finding("f1", "redo", "c1"), reviewed("FINDINGS")];
+    let eject = |batch: &str| json!({"event": "eject", "batch": batch, "change": "c1"});
+    assert!(!red(&[eject(b)], &on_c1));
+    assert!(red(&[eject("lane-8")], &on_c1));
+}
+
+/// 468 T217 (review f264): lane-213's opening lines (2026-12-05) and its review's reply as recorded - one `edge` finding, carried
+/// and deferred to a filed task (468 T165) - with a gate beside it that ended `done` (lane-213's own ended red in a lint, its fix-up
+/// owed for that). The runner reads red by `tier_review::state`, where the deferred finding holds nothing, so it takes that gate and
+/// pushes on a green one (splits on a red one); the segment read `fix-up` from the `FINDINGS` verdict alone.
+fn lane_213(done: i64) -> Vec<serde_json::Value> {
+    let b = "lane-213";
+    let (c1, c2) = (
+        "c65894ca7a093e4db0f4bb2e859fcaea07b09bff",
+        "920331aba5acbf754b7bfe4ef3ee5fcb342f3421",
+    );
+    vec![
+        json!({"utc": "2026-12-05T18:28:59Z", "event": "batch", "batch": b, "mode": "snapshot", "changes": [c1, c2]}),
+        json!({"utc": "2026-12-05T18:29:09Z", "event": "owed", "batch": b, "line": "waits", "review": "/r/lane-213.md"}),
+        json!({"utc": "2026-12-05T18:29:09Z", "event": "move", "move": "dispatch", "batch": b, "pid": 1}),
+        reply(
+            json!({"utc": "2026-12-05T18:31:21Z", "event": "finding", "id": "f259", "batch": b, "commit": c2, "class": "edge", "carrying": true}),
+        ),
+        reply(
+            json!({"utc": "2026-12-05T18:31:21Z", "event": "reviewed", "batch": b, "changes": [c1, c2], "findings": ["f259"], "verdict": "FINDINGS"}),
+        ),
+        reply(
+            json!({"utc": "2026-12-05T18:31:21Z", "event": "deferred", "batch": b, "id": "f259", "task": "468 T204"}),
+        ),
+        json!({"utc": "2026-12-05T18:39:06Z", "event": "beside", "batch": b, "n": 1, "head": "2023307fa5df361d9e2e98124516006348588c72", "done": done, "minutes": 9.9}),
+    ]
+}
+
+#[test]
+fn an_edge_only_reply_carried_to_a_task_owes_no_fix_up_beside_an_unread_gate() {
+    for (done, end) in [(0, "pushing"), (2, "splitting")] {
+        let dir = repo("lane-segment-lane-213");
+        let root = dir.path();
+        let (mut lane, mut found) = (Vec::new(), String::new());
+        for line in lane_213(done) {
+            if line[REPLY] == true {
+                let mut l = line.clone();
+                l.as_object_mut().unwrap().remove(REPLY);
+                found.push_str(&l.to_string());
+                found.push('\n');
+            } else {
+                lane.push(line);
+            }
+        }
+        put(root, ".git/l7r-lane/findings.jsonl", &found);
+        lines(root, &lane);
+        let since = local("2026-12-05T18:28:59Z");
+        assert_eq!(
+            segment(root),
+            format!("promotion queue empty · 2 validating since {since} ({end})\n")
+        );
+    }
 }

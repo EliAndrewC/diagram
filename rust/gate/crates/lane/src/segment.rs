@@ -368,7 +368,7 @@ fn validation(lines: &[&str], replies: &str, developed: &BTreeSet<String>, held:
             .filter_map(|l| serde_json::from_str::<Value>(l).ok())
             .filter(|x| x["batch"] == id)
             .collect();
-        let Some(state) = validating(&own, &answers) else {
+        let Some(state) = validating(id, &own, &answers) else {
             break;
         };
         let changes: Vec<&str> = v["changes"]
@@ -431,7 +431,7 @@ struct Running {
 /// <batch>-<k>.log`'s `k`) counts `run` lines alone, so lane-214's re-run after its fix-up, a `beside`, read as the first - a bare
 /// `(gate)` - and it landed as `1 run(s)`. A re-run after a fix-up is never the first: run #2 at least. A state with no gate or end
 /// stage in it (`review + fix-up`) says no run.
-fn validating(own: &[Value], replies: &[Value]) -> Option<String> {
+fn validating(id: &str, own: &[Value], replies: &[Value]) -> Option<String> {
     let mut r = Running {
         gate: true,
         ..Running::default()
@@ -479,7 +479,7 @@ fn validating(own: &[Value], replies: &[Value]) -> Option<String> {
     r.gate &= unread.is_none();
     let mut idle = !(r.gate || r.recheck || r.review || r.fixup || r.check);
     if let Some(done) = unread.filter(|_| idle && r.end.is_none()) {
-        if reply_red(replies) {
+        if reply_red(id, own, replies) {
             (r.fixup, idle) = (true, false);
         } else {
             r.end = Some(if done == 0 { "pushing" } else { "splitting" });
@@ -544,20 +544,17 @@ pub(crate) fn gate_runs(own: &[Value]) -> (usize, Option<i64>) {
     (ran, unread)
 }
 
-/// Whether the batch's last reply in `replies` leaves a finding open (468 T214): a review's `reviewed` line not `CLEAR`, a fix-up
-/// check's `fixed` line with a finding open or filed on the fix-up, or a `voided` one; none, nothing open.
-fn reply_red(replies: &[Value]) -> bool {
-    let some = |v: &Value| v.as_array().is_some_and(|a| !a.is_empty());
-    replies
-        .iter()
-        .rev()
-        .find_map(|l| match l["event"].as_str() {
-            Some("reviewed") => Some(l["verdict"] != "CLEAR"),
-            Some("fixed") => Some(some(&l["open"]) || some(&l["findings"])),
-            Some("voided") => Some(true),
-            _ => None,
-        })
-        .unwrap_or(false)
+/// Whether batch `id`'s review, its lines of the tier review's log `replies`, leaves a finding open that owes a fix-up (468 T217):
+/// red as the runner reads it (`tier_review::state`, `review::reply_units`), each finding on a change the batch's own lines `own`
+/// ejected answered; no reply yet, nothing open. WHY (review f264): read from the last reply line alone - a `reviewed` verdict not
+/// `CLEAR`, a `fixed` line with a finding - an `edge` finding carried to a filed task (468 T165) read red, though its `deferred` line
+/// answers it and the runner takes the gate beside it and pushes: the segment said `fix-up` where none was owed.
+fn reply_red(id: &str, own: &[Value], replies: &[Value]) -> bool {
+    let ejected = tier_review::ejected_from(own, id);
+    matches!(
+        tier_review::state_less(replies, id, &ejected),
+        tier_review::State::Red(_)
+    )
 }
 
 /// Whether the review or fix-up check owed line `x` asks has its reply recorded in `replies` (the batch's lines of the tier review's
