@@ -697,7 +697,7 @@ fn a_carrying_record_answers_its_edge_finding_at_once_until_it_is_uncarried() {
 
 /// 468 T182 (T180's crash window): a carrying record KILLED between its finding and its filing - its lock dropped, no `deferred` line
 /// - leaves the edge finding red on the next read, never answered with no task; the next carrying record, of another batch, writes
-/// its `uncarried` line once; another record of the same batch waits for the lock, and is refused past the wait.
+///   its `uncarried` line once; another record of the same batch waits for the lock, and is refused past the wait.
 #[test]
 fn a_carrying_record_killed_before_its_carry_leaves_its_finding_red() {
     use super::{carrying, record_carrying};
@@ -740,7 +740,7 @@ fn a_carrying_record_killed_before_its_carry_leaves_its_finding_red() {
     let (_, hold) = record_carrying(common, "v", "464-3", &three(), "VERDICT: CLEAR\n").unwrap();
     assert_eq!(uncarried(&read(common)), ["464-1 f1", "464-2 f3"]);
     // a second record of a batch whose lock is held: refused past the wait, nothing written
-    let held = l7r_shared::tool::flock_within(
+    let locked = l7r_shared::tool::flock_within(
         &common
             .join(l7r_shared::lane_wake::DIR)
             .join(carrying::FIELD)
@@ -754,7 +754,7 @@ fn a_carrying_record_killed_before_its_carry_leaves_its_finding_red() {
     let said = refused.contains("another record of 464-4 holds");
     assert!(said, "{refused}");
     assert_eq!(read(common).len(), before);
-    drop((held, hold));
+    drop((locked, hold));
 }
 
 /// 468 T182: a batch's lock that cannot be taken (its directory a file) refuses the carrying record, naming the path, and reads as
@@ -770,11 +770,11 @@ fn a_carrying_lock_that_cannot_be_taken_refuses_the_record_and_reads_as_no_recor
     let refused = record_carrying(common, "t", "464-1", &three(), REPLY).unwrap_err();
     assert!(refused.contains("carrying/464-1.lock"), "{refused}");
     assert!(read(common).is_empty());
-    let line = serde_json::json!({"utc": "t", "event": "finding", "id": "f1", "batch": "464-1", "commit": "aaa111",
+    let finding = serde_json::json!({"utc": "t", "event": "finding", "id": "f1", "batch": "464-1", "commit": "aaa111",
         "class": "edge", "carrying": true});
     let reviewed =
         serde_json::json!({"utc": "t", "event": "reviewed", "batch": "464-1", "findings": ["f1"]});
-    std::fs::write(super::path(common), format!("{line}\n{reviewed}\n")).unwrap();
+    std::fs::write(super::path(common), format!("{finding}\n{reviewed}\n")).unwrap();
     assert_eq!(state(&read(common), "464-1").units(), ["review f1 edge"]);
 }
 

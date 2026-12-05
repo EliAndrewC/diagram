@@ -785,51 +785,17 @@ fn file_each(
     let mut code = 0;
     let mut before = own::Before::default();
     let mut filed = Vec::new();
-    for (id, feature, title) in items {
-        // a finding already carried as a task (468 T117: lane-125's f180, T114 beside repair r178's T116) is named, not filed again
-        let task = if let Some(task) =
-            l7r_gate_task::task_add::carried::line(Some(common), tree, batch, &id)
-        {
-            let _ = writeln!(
-                said,
-                "  carried: {id} already carried as {task} - named, not filed again (468 T117)"
-            );
-            Ok(task)
-        } else if let Some(word) = l7r_gate_task::task_add::trivial::class(&title) {
-            // a trivial one (468 T152: a prose finding, a lint) is no task: folded into the next fix-up's list to mend
-            match tier_review::fold::fold(common, now, batch, &id) {
-                Ok(()) => {
-                    let _ = writeln!(said, "  folded: {id} (trivial: `{word}`) into the next fix-up's list to mend - no task (468 T152)");
-                }
-                Err(why) => {
-                    code = 1;
-                    let _ = writeln!(said, "  folded: {id} NOT recorded - {why}");
-                    uncarry((common, now), batch, &id, &mut said);
-                }
-            }
-            continue;
-        } else {
-            before.take(tree, &feature);
-            file(tree, &feature, &title).map(|task| {
-                let _ = writeln!(said, "  carried: {id} filed as {feature} {task}");
-                filed.push(format!("{feature} {task}"));
-                format!("{feature} {task}")
-            })
-        };
-        match task {
-            Ok(task) => {
-                if let Err(why) = tier_review::defer(common, now, batch, &id, &task) {
-                    code = 1;
-                    let _ = writeln!(said, "  deferred: {id} NOT recorded - {why}");
-                    uncarry((common, now), batch, &id, &mut said);
-                }
-            }
-            Err(why) => {
-                code = 1;
-                let _ = writeln!(said, "  carried: {id} NOT filed ({why}) - file it by hand: make task-add F={feature} TITLE=\"{}\"", title.replace('"', "'"));
-                uncarry((common, now), batch, &id, &mut said);
-            }
-        }
+    for item in items {
+        let (task, red) = file_one(
+            (common, now),
+            batch,
+            item,
+            (tree, file),
+            &mut before,
+            &mut said,
+        );
+        code |= red;
+        filed.extend(task);
     }
     if filed.is_empty() {
         return (said, code);
@@ -847,6 +813,69 @@ fn file_each(
         }
     }
     (said, code)
+}
+
+/// One carried finding of `batch` (an item of [`file_each`]): named where a task line already carries it, folded where trivial, else
+/// filed - `before` taking its feature's files first - and deferred. The task filed, if any, and 1 where any step failed. Its own
+/// function, the arms before the filing: a filing that never returns (a record killed mid-carry, 468 T182's unwinding test) leaves
+/// those arms' counts whole under coverage, which counts no unwinding (repair r239: in the loop, that test read the named arm 0).
+fn file_one(
+    (common, now): (&Path, &str),
+    batch: &str,
+    (id, feature, title): (String, String, String),
+    (tree, file): (&Path, FileTask),
+    before: &mut own::Before,
+    said: &mut String,
+) -> (Option<String>, i32) {
+    // a finding already carried as a task (468 T117: lane-125's f180, T114 beside repair r178's T116) is named, not filed again
+    if let Some(task) = l7r_gate_task::task_add::carried::line(Some(common), tree, batch, &id) {
+        let _ = writeln!(
+            said,
+            "  carried: {id} already carried as {task} - named, not filed again (468 T117)"
+        );
+        return (None, deferred((common, now), batch, &id, &task, said));
+    }
+    if let Some(word) = l7r_gate_task::task_add::trivial::class(&title) {
+        // a trivial one (468 T152: a prose finding, a lint) is no task: folded into the next fix-up's list to mend
+        let Err(why) = tier_review::fold::fold(common, now, batch, &id) else {
+            let _ = writeln!(said, "  folded: {id} (trivial: `{word}`) into the next fix-up's list to mend - no task (468 T152)");
+            return (None, 0);
+        };
+        let _ = writeln!(said, "  folded: {id} NOT recorded - {why}");
+        uncarry((common, now), batch, &id, said);
+        return (None, 1);
+    }
+    before.take(tree, &feature);
+    match file(tree, &feature, &title) {
+        Ok(task) => {
+            let _ = writeln!(said, "  carried: {id} filed as {feature} {task}");
+            let task = format!("{feature} {task}");
+            let code = deferred((common, now), batch, &id, &task, said);
+            (Some(task), code)
+        }
+        Err(why) => {
+            let _ = writeln!(said, "  carried: {id} NOT filed ({why}) - file it by hand: make task-add F={feature} TITLE=\"{}\"", title.replace('"', "'"));
+            uncarry((common, now), batch, &id, said);
+            (None, 1)
+        }
+    }
+}
+
+/// Finding `id` of `batch` DEFERRED to `task` (`tier_review::defer`, 468 T106): 0, or 1 where the deferral failed - the finding then
+/// uncarried ([`uncarry`]) and `said` given its line.
+fn deferred(
+    (common, now): (&Path, &str),
+    batch: &str,
+    id: &str,
+    task: &str,
+    said: &mut String,
+) -> i32 {
+    let Err(why) = tier_review::defer(common, now, batch, id, task) else {
+        return 0;
+    };
+    let _ = writeln!(said, "  deferred: {id} NOT recorded - {why}");
+    uncarry((common, now), batch, id, said);
+    1
 }
 
 /// A carry of finding `id` that failed: the finding red again (`tier_review::carrying::uncarry`, 468 T180), the fix-in-place route
