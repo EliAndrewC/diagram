@@ -26,6 +26,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T174 [bugfix] an ended batch's fix-up carry onto staging stops in conflict on a feature's tasks.md: lane-172's r229 (5405ca032a, refs/l7r/fixup-ended/lane-172, specs/470-builder-throughput/tasks.md) and lane-174's r231 (64585bd5df, refs/l7r/fixup-ended/lane-174, specs/468-landing-lane-pipeline/tasks.md), 2026-12-05 - each left for a hand carry. A tasks.md conflict is two sides adding, ticking or archiving task lines: resolve it as their union (every line either side added, a tick or an archive winning over an open box), not a stop. In this task also carry both kept fix-ups onto staging (whatever of them staging lacks) and make file-staged; red-first on r231's conflict
       research: rendering
+- [ ] T175 T170's rest: a lane snapshot batch lands every change its stop does not touch for the other stops - an ejection whose revert on staging cannot be made (eject_twice's Ejected::Cannot, which ended lane-170 with nothing landed, r224), a land refusal (Attempt::Refused, ejected by revert) and a hold of a task or a filing (snapshot.rs's cut at the first held change, attribute::Refusal::Held out set only for ordering waits) hold back only the changes they name and those built on them, through rust/gate/crates/lane/src/runner/run/snapshot/out.rs's hold-out; ten pinned cut tests (tests/snapshot.rs, snapshot/red.rs, red/rebuilt.rs, red/hunks.rs, review.rs) read the cut. Over 2026-11-28 to 12-05, 74 of 146 batches landed nothing (3,031 of 5,071 batch minutes)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

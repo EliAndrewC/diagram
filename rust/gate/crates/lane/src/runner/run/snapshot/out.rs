@@ -15,13 +15,17 @@
 //! The `held-out` line of the batch names the held changes, those built on them and the candidate's new tip; the batch's end says the
 //! changes it landed past, in place of the cut's line ([`said`]).
 //!
-//! Left for 468 T170 (filed): a red after a hold-out is bisected over the picked commits, whose shas no hand-in names, so it ends the
-//! batch on a commit the tier cannot eject rather than ejecting; and an ejection, a land refusal or a hold of another kind still
-//! stops or cuts the batch.
+//! THE PICKED COPIES ARE READ AS THEIR CHANGES (468 T170): the `held-out` line pairs each commit picked with its copy (`picked`), and
+//! [`origin_of`] follows a copy back through every hold-out of the batch to the commit it was picked from, so a red after a hold-out is
+//! bisected over the copies as over the changes they carry - each prefix landed by its hand-ins, the failing copy ejected as its change
+//! - where the copies' shas, which no hand-in names, ended the batch on a commit the tier read as one it cannot eject.
+//!
+//! Left for 468 T175 (filed): an ejection whose revert cannot be made, a land refusal and a hold of another kind still stop
+//! or cut the batch.
 
 use std::path::Path;
 
-use serde_json::json;
+use serde_json::{json, Value};
 
 use super::super::{git, named, HandIn, Lane};
 use super::red::ref_of;
@@ -57,12 +61,14 @@ pub(in crate::runner::run) fn hold_out(
     let _ = git(tree, &["reset", "-q", "--hard"]);
     let _ = git(tree, &["checkout", "-q", "--detach", "origin/main"]);
     let mut built_on: Vec<String> = Vec::new();
+    // each commit picked and its copy (468 T170, [`origin_of`])
+    let mut picked: Vec<[String; 2]> = Vec::new();
     for c in chain.lines() {
         let merge = git(tree, &["rev-parse", "-q", "--verify", &format!("{c}^2")]).0 == Some(0);
         if merge || held.iter().any(|h| h == c) {
             continue;
         }
-        let picked = git(
+        let pick = git(
             tree,
             &[
                 "cherry-pick",
@@ -71,10 +77,15 @@ pub(in crate::runner::run) fn hold_out(
                 c,
             ],
         );
-        if picked.0 != Some(0) {
+        if pick.0 != Some(0) {
             let _ = git(tree, &["cherry-pick", "--abort"]);
             let _ = git(tree, &["reset", "-q", "--hard"]);
             built_on.push(c.to_owned());
+        } else {
+            picked.push([
+                c.to_owned(),
+                git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned(),
+            ]);
         }
     }
     let candidate = git(tree, &["rev-parse", "HEAD"]).1;
@@ -82,9 +93,25 @@ pub(in crate::runner::run) fn hold_out(
     git(l.common, &["update-ref", &name, candidate]);
     l.append(
         HELD_OUT,
-        &json!({"batch": id, "held": held, "built_on": built_on, "candidate": candidate, "at": (l.now)()}),
+        &json!({"batch": id, "held": held, "built_on": built_on, "picked": picked, "candidate": candidate, "at": (l.now)()}),
     )?;
     Ok(built_on)
+}
+
+/// The commit batch `id`'s copy `sha` was picked from by its hold-outs (`lines`, the lane's log), followed back through each, newest
+/// first; `sha` itself where no hold-out picked it.
+pub(in crate::runner::run) fn origin_of(lines: &[Value], id: &str, sha: &str) -> String {
+    lines
+        .iter()
+        .rev()
+        .filter(|x| x["event"] == HELD_OUT && x["batch"] == id)
+        .flat_map(|x| x["picked"].as_array().into_iter().flatten())
+        .fold(sha.to_owned(), |at, p| {
+            match (p[0].as_str(), p[1].as_str()) {
+                (Some(old), Some(new)) if new == at => old.to_owned(),
+                _ => at,
+            }
+        })
 }
 
 /// The batch's line where a hold-out let it land past `held` (its rows and commands, and the attempt file that refused them).
