@@ -14,7 +14,8 @@
 //! - EACH STAGE'S RUN past the first follows its state's word, in the GM's form `(gate run #2)` (470 T130, the GM 2026-12-05: "which
 //!   iteration are we on"; 470 T131, the GM the same evening: a run after the first must never read as the first) - promotion's
 //!   each re-check after an ejection since the snapshot first frozen ([`promotion_run`]), `(rechecking run #2)`; validation's every
-//!   gate run of the batch, the gate beside its review and the re-run after a fix-up included ([`validating`]);
+//!   gate run of the batch, the gate beside its review and the re-run after a fix-up included, a landing that takes the gate beside
+//!   it none (468 T214) ([`validating`]);
 //! - VALIDATION (develop -> main), the last batch formed while it is open: `<k> validating since HH:MM (<state>), <j> waiting`, its
 //!   state what runs - `gate`, `review`, `gate + review`, `fix-up`, `fix-up check`, `rechecking` (the re-run after a fix-up),
 //!   `rechecking + fix-up check` - or its end stage, `pushing`, `ejecting` or `splitting` (`validating`); a review or a fix-up check
@@ -413,7 +414,7 @@ struct Running {
 /// ended (`landed`, `stop`). What runs at once joined by ` + ` in one order - `gate` or `rechecking`, `review`, `fix-up`,
 /// `fix-up check` - else the end stage alone. Read from the runner's own lines (`run::snapshot::review`, `fixup`):
 /// - the gate runs from the `batch` line (and `carry`, `again`, a `flaky` run again, and a `taken` line, the landing's gate after a
-///   reply), beside an owed review until its `beside` line, and ends at a `run`;
+///   reply, but where it takes the gate beside it, 468 T214), beside an owed review until its `beside` line, and ends at a `run`;
 /// - the review from its `owed` line with `review`, the fix-up check from one with `fixup` too, both to their reply recorded
 ///   (`replies`, the batch's lines of the tier review's log, [`replied`]; 470 T131) or a `taken` `review`;
 /// - the fix-up from its `fixup` line to its `fixed` line, then `rechecking` (468 T203's re-run after a fix-up, read as the
@@ -424,8 +425,9 @@ struct Running {
 /// A batch whose lines say nothing runs (none of the above standing) reads `gate`: the runner is between its steps.
 ///
 /// Its RUN past the first follows the gate's word, or the end stage's - `gate run #3` (470 T130, in the GM's form since 470 T131) -
-/// counting EVERY gate run of the batch: each `beside` (the gate run beside a review or a fix-up check) and each `run` line, one more
-/// while a gate is under way (or the runner is between its steps, the next a gate). WHY: the runner's attempt number (`attempts/
+/// counting EVERY gate run of the batch: each `beside` (the gate run beside a review or a fix-up check) and each `run` line but one
+/// that took the gate beside it ([`gate_runs`], 468 T214), one more while a gate is under way (or the runner is between its steps,
+/// the next a gate - never a landing that takes the gate beside it). WHY: the runner's attempt number (`attempts/
 /// <batch>-<k>.log`'s `k`) counts `run` lines alone, so lane-214's re-run after its fix-up, a `beside`, read as the first - a bare
 /// `(gate)` - and it landed as `1 run(s)`. A re-run after a fix-up is never the first: run #2 at least. A state with no gate or end
 /// stage in it (`review + fix-up`) says no run.
@@ -469,12 +471,20 @@ fn validating(own: &[Value], replies: &[Value]) -> Option<String> {
             _ => {}
         }
     }
-    // every gate run of the batch so far: each `beside` and each `run` (a prefix's too, a halving's own gate)
-    let ran = own
-        .iter()
-        .filter(|x| x["event"] == "beside" || x["event"] == "run")
-        .count();
-    let idle = !(r.gate || r.recheck || r.review || r.fixup || r.check);
+    let (ran, unread) = gate_runs(own);
+    // THE LANDING THAT TAKES THE GATE BESIDE IT (468 T214): an unread `beside` is what the next step reads - `review::gated` its
+    // output, or `make land` its green stamp and the push checks alone - so no gate is under way after it (a `taken` line's gate
+    // with it): with nothing else running, the fix-up a red reply owes, else `pushing` on a green gate or `splitting` on a red one,
+    // as its `run` line will read
+    r.gate &= unread.is_none();
+    let mut idle = !(r.gate || r.recheck || r.review || r.fixup || r.check);
+    if let Some(done) = unread.filter(|_| idle && r.end.is_none()) {
+        if reply_red(replies) {
+            (r.fixup, idle) = (true, false);
+        } else {
+            r.end = Some(if done == 0 { "pushing" } else { "splitting" });
+        }
+    }
     let under_way = r.end.is_none() && (r.gate || r.recheck || idle);
     let k = ran + usize::from(under_way);
     let k = if r.recheck && r.end.is_none() {
@@ -504,6 +514,50 @@ fn validating(own: &[Value], replies: &[Value]) -> Option<String> {
         Some(end) => format!("{end}{}", run_no(k)),
         None => parts.join(" + "),
     })
+}
+
+/// The gate runs of a batch's lines `own` (468 T214): each `beside` and each `run` (a prefix's too, a halving's own gate) but a
+/// run that took the gate beside it; and that `beside`'s `done` while no line has read it yet - the batch's last `beside`, not
+/// dropped, of the attempt after the last `run` (`n`, as `review::standing` holds it), with no `run`, `carry`, `again`, `flaky` run
+/// again or `fixed` (the head moved) after it. WHY: a landing after a gate beside its review gates nothing again - lane-211
+/// (2026-12-05) gated twice and read `gate run #4`, its first landing `review::gated` reading beside 1's output, its second
+/// `make land` on beside 2's stamp, the push checks alone.
+fn gate_runs(own: &[Value]) -> (usize, Option<i64>) {
+    let (mut ran, mut runs, mut unread) = (0, 0, None);
+    for x in own {
+        match x["event"].as_str().unwrap_or_default() {
+            "carry" | "again" | "fixed" => unread = None,
+            "flaky" if x["again"] == true => unread = None,
+            "beside" => {
+                ran += 1;
+                unread = (x["dropped"] != true && x["n"] == runs + 1)
+                    .then(|| x["done"].as_i64().unwrap_or(-1));
+            }
+            "run" => {
+                let took = unread.take().is_some() && !x["prefix"].is_string();
+                ran += usize::from(!took);
+                runs += 1;
+            }
+            _ => {}
+        }
+    }
+    (ran, unread)
+}
+
+/// Whether the batch's last reply in `replies` leaves a finding open (468 T214): a review's `reviewed` line not `CLEAR`, a fix-up
+/// check's `fixed` line with a finding open or filed on the fix-up, or a `voided` one; none, nothing open.
+fn reply_red(replies: &[Value]) -> bool {
+    let some = |v: &Value| v.as_array().is_some_and(|a| !a.is_empty());
+    replies
+        .iter()
+        .rev()
+        .find_map(|l| match l["event"].as_str() {
+            Some("reviewed") => Some(l["verdict"] != "CLEAR"),
+            Some("fixed") => Some(some(&l["open"]) || some(&l["findings"])),
+            Some("voided") => Some(true),
+            _ => None,
+        })
+        .unwrap_or(false)
 }
 
 /// Whether the review or fix-up check owed line `x` asks has its reply recorded in `replies` (the batch's lines of the tier review's

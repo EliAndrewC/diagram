@@ -349,10 +349,11 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
             vec![review.clone(), fixup.clone()],
             "gate + review + fix-up",
         ),
-        // the landing's gate after the gate beside the review: its second run (470 T131: every gate run counted)
+        // the landing after the gate beside the review takes that gate, green, and gates nothing again (468 T214): pushing, no
+        // second run
         (
             vec![review.clone(), beside.clone(), taken("review")],
-            "gate run #2",
+            "pushing",
         ),
         (
             vec![
@@ -384,7 +385,34 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
                 beside.clone(),
                 taken("review"),
             ],
+            "pushing",
+        ),
+        // a red gate beside a clear review: the landing reads that red, gating nothing again (468 T214)
+        (
+            vec![
+                review.clone(),
+                at("beside", json!({"n": 1, "done": 2})),
+                taken("review"),
+            ],
+            "splitting",
+        ),
+        // a beside the landing cannot take - dropped, or of an attempt a run already read (`n` not the next) - and the landing gates
+        // again, its run counted
+        (
+            vec![
+                review.clone(),
+                at("beside", json!({"n": 1, "done": 0, "dropped": true})),
+                taken("review"),
+            ],
             "gate run #2",
+        ),
+        (
+            vec![
+                run(1),
+                at("beside", json!({"n": 1, "done": 0})),
+                taken("review"),
+            ],
+            "gate run #3",
         ),
         (vec![run(0)], "pushing"),
         (vec![at("push", json!({}))], "pushing"),
@@ -430,8 +458,15 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
         ),
         (vec![run(1), at("flaky", json!({}))], "splitting"),
         (vec![at("owed", json!({"line": "info"}))], "gate"),
-        // the gate ended beside nothing else under way: the runner between its steps, its next gate the second run
-        (vec![beside.clone()], "gate run #2"),
+        // the gate ended beside nothing else under way: the runner between its steps, its next the landing that takes that gate
+        // (468 T214)
+        (vec![beside.clone()], "pushing"),
+        // ... and its run that took it no second gate run
+        (vec![beside.clone(), taken("review"), run(0)], "pushing"),
+        (
+            vec![beside.clone(), at("carry", json!({})), taken("review")],
+            "gate run #2",
+        ),
     ] {
         let mut all = vec![formed.clone()];
         all.extend(then.clone());
@@ -847,23 +882,23 @@ fn lane_214() -> Vec<(serde_json::Value, Option<&'static str>)> {
             ),
             Some("rechecking run #2"),
         ),
-        // the re-run ended, the landing's gate to come
+        // the re-run ended green, the fix-up check answered: the landing that takes it comes next, no third gate (468 T214: the
+        // run that took it gated nothing, its 1.4 minutes the push checks)
         (
             json!({"utc": "2026-12-05T19:27:50Z", "event": "beside", "batch": b, "n": 1, "head": fix, "done": 0, "minutes": 3.4}),
-            Some("gate run #3"),
+            Some("pushing run #2"),
         ),
-        // the landing's gate: it read a bare '(gate)', as if the first run had run all along
         (
             json!({"utc": "2026-12-05T19:27:59Z", "event": "taken", "batch": b, "why": "review"}),
-            Some("gate run #3"),
+            Some("pushing run #2"),
         ),
         (
             json!({"utc": "2026-12-05T19:29:27Z", "event": "run", "batch": b, "n": 1, "code": 0, "minutes": 1.4, "red": []}),
-            Some("pushing run #3"),
+            Some("pushing run #2"),
         ),
         (
             json!({"utc": "2026-12-05T19:29:27Z", "event": "push", "batch": b, "code": 0}),
-            Some("pushing run #3"),
+            Some("pushing run #2"),
         ),
         (
             json!({"utc": "2026-12-05T19:29:29Z", "event": "landed", "batch": b, "runs": 1}),
@@ -906,3 +941,5 @@ fn lane_214_reads_its_review_ended_at_its_reply_and_each_gate_run_after_the_firs
     }
     assert_eq!(got, want);
 }
+
+mod took;
