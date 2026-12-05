@@ -172,9 +172,9 @@ fn the_hooks_area_holds_the_makefile_the_suites_drive() {
 }
 
 #[test]
-fn the_hooks_area_holds_the_guard_rust_the_suites_run() {
-    // 464 T75: the suites run the `l7r-guard` binary, so a guard module edited alone owes them, and since 468 T210 the gate's
-    // crates too (the suites exec `l7r-gate`); an engine crate's Rust (mode_a, phases, browser, embed) leaves the key where it was
+fn the_hooks_area_holds_the_guard_and_gate_rust_the_suites_run() {
+    // 464 T75, 468 T210: the hooks and the suites run the `l7r-guard` and `l7r-gate` binaries, so a guard or gate module edited
+    // alone owes them; an engine crate's Rust (mode_a, phases, browser, embed) is in neither binary and leaves the key where it was
     let dir = repo("hooks-rust");
     put(&dir, "Makefile", "land:\n");
     put(&dir, "rust/Cargo.toml", "[workspace]\n");
@@ -194,9 +194,9 @@ fn the_hooks_area_holds_the_guard_rust_the_suites_run() {
     let files = area_files(&dir, area_named("hooks").unwrap()).unwrap();
     assert_eq!(
         listing(&files, &dir),
-        "Makefile\nrust/Cargo.toml\nrust/gate/Cargo.toml\nrust/gate/crates/land/Cargo.toml\n\
-         rust/gate/crates/land/src/land.rs\nrust/gate/src/main.rs\nrust/guard/Cargo.toml\nrust/guard/shared/Cargo.toml\n\
-         rust/guard/shared/src/lib.rs\nrust/guard/src/guards/x_hooks.rs\n"
+        "Makefile\nrust/Cargo.toml\nrust/gate/Cargo.toml\nrust/gate/crates/land/Cargo.toml\nrust/gate/crates/land/src/land.rs\n\
+         rust/gate/src/main.rs\nrust/guard/Cargo.toml\nrust/guard/shared/Cargo.toml\nrust/guard/shared/src/lib.rs\n\
+         rust/guard/src/guards/x_hooks.rs\n"
     );
     let key = |dir: &Path| call(dir, &["--key", "hooks"]).stdout;
     let before = key(&dir);
@@ -213,7 +213,7 @@ fn the_hooks_area_holds_the_guard_rust_the_suites_run() {
 #[test]
 fn a_batch_touching_only_rust_gate_runs_hooks_test() {
     // 468 T210: 135 of the 146 tests/hooks/*.sh suites run l7r-gate or make targets, so a gate-only change can break a hook suite,
-    // and T208 skipped hooks-test for it
+    // and T208 skipped hooks-test for it; the push owes the hooks stamp for it
     let dir = repo("hooks-gate");
     put(&dir, "Makefile", "land:\n");
     put(&dir, "rust/gate/crates/land/src/land.rs", "fn l() {}\n");
@@ -228,11 +228,13 @@ fn a_batch_touching_only_rust_gate_runs_hooks_test() {
     let gate_only = call(&dir, &["--fresh", "hooks"]).code;
     assert_eq!(gate_only, 1, "a gate-only batch skipped hooks-test");
     commit(&dir);
-    let checked = call(&dir, &["--check", "base"]);
+    let refused = call(&dir, &["--check", "base"]);
     assert!(
-        checked.stderr.contains("make hooks-test"),
+        refused.code == 1
+            && refused.stderr.contains("hooks:")
+            && refused.stderr.contains("make hooks-test"),
         "{}",
-        checked.stderr
+        refused.stderr
     );
 }
 
@@ -241,7 +243,8 @@ fn validation_skips_hooks_test_when_no_hook_path_changed() {
     // 468 T208 (the GM 2026-12-05, "Validation skips the hook tests when no hook changed"; the gate and all of scripts/ hook paths
     // since 468 T210): a batch green at one hook content and
     // changing only paths outside the hook set leaves `--fresh hooks` true, so `make done` skips hooks-test and the landing's stamp
-    // check names no `make hooks-test`; any hook path changed reruns it whole
+    // check names no `make hooks-test`; any hook path changed reruns it whole - the gate's Rust and every file under scripts/ among
+    // them (468 T210: the guard's hooks and 44 suites run l7r-gate, and the gate scripts read their data files)
     let dir = repo("hooks-skip");
     let outside = [
         "l7r/diagram/sheet.rs",
@@ -253,13 +256,15 @@ fn validation_skips_hooks_test_when_no_hook_path_changed() {
         "specs/468/tasks.md",
     ];
     let hooks = [
-        "Makefile",
-        "rust/Cargo.toml",
         "rust/gate/crates/land/src/land.rs",
         "rust/gate/Cargo.toml",
-        "rust/gate/crates/archive/src/mimetypes.tsv",
         "scripts/statusline-segment",
         "scripts/gates/room_table.json",
+        "scripts/gates/closed-before-375.txt",
+        "scripts/container/builder/common.md",
+        "rust/gate/crates/archive/src/mimetypes.tsv",
+        "Makefile",
+        "rust/Cargo.toml",
         "rust/guard/Cargo.toml",
         "rust/guard/src/guards/x_hooks.rs",
         "rust/guard/shared/src/lib.rs",

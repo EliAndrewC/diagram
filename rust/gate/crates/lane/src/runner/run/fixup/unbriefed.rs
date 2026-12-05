@@ -15,8 +15,10 @@
 //! have moved): the builder lints what is red, as before T73.
 //!
 //! SINCE 468 T206 a gate beside the review starts its early fix-up's builder at the owed line (`super::early`), so no such line is
-//! deferred; this brief stands for a log an older runner left, and for a runner that ended between an attempt's `run` line and
-//! its end's brief.
+//! deferred but one whose lint head start, made beside it, would be taken whole (468 T207, `head::beside`): `head::held` takes it
+//! once that gate and the review's reply are in, and this brief starts the builder where a later red or a red reply joined the
+//! repair, the head start its first pick by its brief. It stands too for a log an older runner left, and for a runner that ended
+//! between an attempt's `run` line and its end's brief.
 
 use serde_json::Value;
 
@@ -35,11 +37,7 @@ fn unbriefed<'a>(l: &Lane, b: &'a Batch) -> Option<(&'a Value, &'a str)> {
     }
     let line = asked(&b.lines, &b.id).filter(|x| x[EARLY] == true)?;
     let r = line["repair"].as_str()?;
-    let attempt = line["attempt"].as_str()?;
-    let ended = b.lines.iter().any(|x| {
-        ENDS.contains(&x["event"].as_str().unwrap_or_default()) && x["attempt"] == attempt
-    });
-    (ended && !builder::ended_for(&b.lines, &b.id, r)).then_some((line, r))
+    (ended(&b.lines, line) && !builder::ended_for(&b.lines, &b.id, r)).then_some((line, r))
 }
 
 /// THE BRIEF MISSED AT THE GATE'S END, MADE (the module's doc): true where batch `b`'s builder was owed now.
@@ -69,4 +67,14 @@ pub(in crate::runner::run) fn brief(l: &Lane, b: &Batch) -> Result<bool, String>
     );
     builder::owe(l.common, l.env, (id, r), &brief, &said)?;
     Ok(true)
+}
+
+/// Whether the gate that owed the early `fixup` line `early` has ended among `lines`: a `beside` or `run` line naming its attempt
+/// file.
+pub(super) fn ended(lines: &[Value], early: &Value) -> bool {
+    early["attempt"].is_string()
+        && lines.iter().any(|x| {
+            ENDS.contains(&x["event"].as_str().unwrap_or_default())
+                && x["attempt"] == early["attempt"]
+        })
 }

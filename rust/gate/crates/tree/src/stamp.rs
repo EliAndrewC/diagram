@@ -72,11 +72,12 @@ const AREAS: [Area; 4] = [
         // a green run; any change reruns it whole. WHY THIS SET: the hook tests are "just a different project" - the map's code and its
         // records (l7r/, pool/, research/, the engine crates), the docs and the specs are out ("I am not concerned about map generation
         // code breaking our hook tests"), a hooks-test red one of them causes being what reopens the decision. The gate is in (468
-        // T210, reversing T208's leaving it out): 135 of the 146 tests/hooks/*.sh suites run l7r-gate or make targets (grep,
-        // 2026-12-05). Hashed by code, so a comment edit moves nothing.
+        // T210, reversing T208's leaving it out): its binary is one the hooks and the suites run - 135 of the 146 tests/hooks/*.sh
+        // suites run l7r-gate or make targets (grep, 2026-12-05). Hashed by code, so a comment edit moves nothing.
         patterns: &[
-            // everything under scripts/: the hook launchers (scripts/hooks/l7r-hook among them), the gate scripts and their tables
-            // (scripts/gates/*), sync-with-main, land-tooling and the rest - the tools the suites call, each on hooks-test's roster
+            // everything under scripts/: the hook launchers (scripts/hooks/l7r-hook among them), every shell script on hooks-test's
+            // roster (the gate scripts, sync-with-main, land-tooling), and the data files and briefs they and the guards read
+            // (scripts/gates/closed-before-375.txt, scripts/container/*; 468 T210)
             "scripts/*",
             // the suites and their fixtures
             "tests/hooks/*",
@@ -85,16 +86,18 @@ const AREAS: [Area; 4] = [
             // the suites drive make targets throughout (feature 449 T186) and no list of them is kept, so the Makefile whole stands for
             // "the Makefile's hooks targets"
             "Makefile",
-            // the `l7r-guard` binary's sources (464 T75: a guard module edited alone owes the run)
+            // the `l7r-guard` and `l7r-gate` binaries' sources (464 T75: a guard module edited alone owes the run; 468 T210: the
+            // guard's hooks run `scripts/gates/l7r-gate.sh` - review_round_hooks.rs, builder_stop_hooks.rs, pool_idle_hooks.rs and
+            // more - and 44 of the 148 files under tests/hooks/ call l7r-gate, so a gate-only edit changes a hook). An engine crate's
+            // Rust stays out: of 1,236 commits over 2026-11-26..29, 394 touched guard or gate Rust and 1 another crate's
             "rust/guard/*.rs",
-            "rust/guard/*Cargo.toml",
-            // the `l7r-gate` binary's sources, which the suites exec through scripts/gates/l7r-gate.sh (468 T210)
             "rust/gate/*.rs",
+            "rust/guard/*Cargo.toml",
             "rust/gate/*Cargo.toml",
-            // the tables compiled into it (`include_str!`: mimetypes, codecs, casefold, html5 entities); its CLAUDE.md and test
+            // the tables compiled into the gate (`include_str!`: mimetypes, codecs, casefold, html5 entities); its CLAUDE.md and test
             // fixtures stay out
             "rust/gate/*.tsv",
-            // the workspace's dependency versions and build profile, which the guard and the gate build under (the lockfile is not tracked)
+            // the workspace's dependency versions and build profile, which both binaries build under (the lockfile is not tracked)
             "rust/Cargo.toml",
         ],
         raw: false,

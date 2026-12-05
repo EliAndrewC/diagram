@@ -9,8 +9,9 @@
 //! message, which the attempt's end routes by rules of their own), placed on a change of the set, no halving under way and the
 //! batch's one fix-up not yet asked, the fix-up is owed AT ONCE ([`super::fixup::early`]): its ref, its one entry, a `fixup` line
 //! (`"early": true`) and one `owed` line, so the session briefs its builder while the tests still run - at `lane-dispatch` `runner`
-//! the runner starts it then where the gate is beside the owed review, whose end makes no head start (468 T206), and else holds it
-//! for the attempt's end (`dispatch::builder`, BEFORE THE GATE ENDS). Reading stops there; the gate
+//! the runner starts it then where the gate is beside the owed review, whose end makes no head start (468 T206), once the lint
+//! head start made in a tree of its own leaves something red (468 T207, `fixup::head::beside`), and else holds it for the
+//! attempt's end (`dispatch::builder`, BEFORE THE GATE ENDS). Reading stops there; the gate
 //! runs to its end, and the batch's next attempt waits for both - the runner is in this attempt until its last unit, and the fix-up's
 //! commit is taken only at a later step (`fixup::poll`).
 //!
@@ -322,6 +323,8 @@ fn so_far(l: &Lane, w: &Watch) -> (Vec<Red>, Vec<Change>) {
 /// One reading of the running attempt: true where it owed the fix-up.
 fn early(l: &Lane, w: &Watch) -> Result<bool, String> {
     let (reds, changes) = so_far(l, w);
+    // the reds so far as the head start reads them, for a gate beside the review (468 T207, `fixup::early`)
+    let lint = fixup::head::of(&reds);
     let mut units: Vec<String> = reds
         .into_iter()
         .filter(|r| owes(r, &changes))
@@ -338,7 +341,7 @@ fn early(l: &Lane, w: &Watch) -> Result<bool, String> {
         w.todo,
         w.n,
         &units,
-        (&at, w.t0, w.beside),
+        (&at, w.t0, w.beside.then_some(&lint)),
     )?;
     Ok(true)
 }
