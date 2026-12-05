@@ -190,6 +190,12 @@ fn measured(d: &Path) -> Result<Vec<String>, String> {
 /// 449 T127 so the closing check reads it in process).
 #[must_use]
 pub fn open_fixes(d: &Path) -> Vec<(String, String)> {
+    open_fixes_in(&std::fs::read_to_string(d.join("arbiter.jsonl")).unwrap_or_default())
+}
+
+/// [`open_fixes`] of an `arbiter.jsonl` read elsewhere: `make builder-brief` reads it at `staging` (468 T160).
+#[must_use]
+pub fn open_fixes_in(rows: &str) -> Vec<(String, String)> {
     let text = |r: &Value, k: &str| r.get(k).and_then(Value::as_str).unwrap_or("").to_owned();
     let py = |v: Option<&Value>| match v {
         None | Some(Value::Null) => String::new(),
@@ -197,10 +203,7 @@ pub fn open_fixes(d: &Path) -> Vec<(String, String)> {
         Some(other) => other.to_string(),
     };
     let mut fixes: Vec<(String, String)> = Vec::new();
-    for line in std::fs::read_to_string(d.join("arbiter.jsonl"))
-        .unwrap_or_default()
-        .lines()
-    {
+    for line in rows.lines() {
         let Ok(r) = serde_json::from_str::<Value>(line) else {
             continue;
         };

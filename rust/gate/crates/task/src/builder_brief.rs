@@ -451,7 +451,7 @@ fn block(
     (key, name): (&str, &str),
     tree: &Path,
     handoff: &Path,
-    (fixing, tools, measures): (Option<&Repair>, &str, bool),
+    (fixing, tools, measures, asks): (Option<&Repair>, &str, bool, &[String]),
 ) -> String {
     // a bundle's scratch files carry its first task's prefix, and the feature's (473 T05, 470 T24: `t01-` alone put 471 T01's and
     // 473 T01's builders, briefed side by side on 2026-12-02, into one t01-*.log, and left the landing's scratchpad sweep unable to
@@ -616,7 +616,16 @@ fn block(
         } else {
             ""
         };
-        let _ = writeln!(out, "HAND IN last, {after}, your one commit: `make builder-done T={} F={key} MSG=\"<subject>\"` [GUARD=\"<why>\"].{account} A conflict: resolve, `git add`, rerun; a refusal: answer, rerun, or report a claims one verbatim.", a.task);
+        // 468 T160: a task building the round arbiter's open tooling fix hands it in with it (461 T144), its ask cited in its line
+        let fix = if asks.is_empty() {
+            String::new()
+        } else {
+            format!(
+                " ARBITER_FIX=\"{}\" NOTE=\"<what was built>\" TEST=<its test>",
+                asks.join(" ")
+            )
+        };
+        let _ = writeln!(out, "HAND IN last, {after}, your one commit: `make builder-done T={} F={key} MSG=\"<subject>\"{fix}` [GUARD=\"<why>\"].{account} A conflict: resolve, `git add`, rerun; a refusal: answer, rerun, or report a claims one verbatim.", a.task);
     }
     // 464 T104 (the GM 2026-11-30: "I still see a ton of chatter in this main session, even though it's supposed to be for
     // orchestration"): the full report goes to a file beside the handoffs, the final message a three-line headline
@@ -921,6 +930,11 @@ pub(crate) fn hinted(
                 repair.as_ref(),
                 &tools,
                 lines.iter().any(|(_, l)| measurement(l).is_some()),
+                &arbiter::open_asks(
+                    &clone,
+                    env.staged.then_some(STAGING),
+                    lines.iter().map(|(_, l)| l.as_str()),
+                ),
             ),
         ),
         format!("{}{notes}", took.stderr),
@@ -928,6 +942,7 @@ pub(crate) fn hinted(
     )
 }
 
+mod arbiter;
 mod repair_lines;
 #[cfg(test)]
 mod tests;

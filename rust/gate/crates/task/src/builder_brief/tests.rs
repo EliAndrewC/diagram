@@ -577,7 +577,7 @@ fn the_checks_line_names_the_170_s_wait_and_a_repair_s_coverage_note_only_on_a_c
             ("9001", "9001-x"),
             &dir.join("repo-b1"),
             &dir.join("h.md"),
-            (Some(&r), "", false),
+            (Some(&r), "", false, &[]),
         )
     };
     let wait =
@@ -607,6 +607,7 @@ fn ask_of(t: &str) -> super::Ask<'_> {
     }
 }
 
+mod arbiter;
 mod departs;
 mod develop;
 mod owed;
@@ -673,7 +674,7 @@ fn only_a_lint_repair_s_checks_line_turns_lint_on() {
             ("9001", "9001-x"),
             &dir.join("repo-b1"),
             &dir.join("h.md"),
-            (r.as_ref(), "", false),
+            (r.as_ref(), "", false, &[]),
         )
     };
     for plain in [
