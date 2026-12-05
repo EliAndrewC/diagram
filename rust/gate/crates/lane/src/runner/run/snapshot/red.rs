@@ -19,7 +19,8 @@
 //!   PUSHED AT ONCE, as gated. A prefix INSIDE A SPAN (between an ejected commit and its revert, on `staging` or the candidate) is
 //!   gated alone (`make done`) with that revert applied uncommitted, and never pushed; so is a prefix holding no change not yet
 //!   landed. The first red prefix's last commit is the failing change: ejected as above; a merge that took main is ONE `integrate`
-//!   entry `why` `main`; a commit the tier cannot eject (an earlier ejection, a revert) owes its line and ends the batch.
+//!   entry `why` `main`; a commit the tier cannot eject (an earlier ejection, a revert) owes its line and ends the batch. A copy a
+//!   hold-out picked onto the candidate is read as the change it was picked from (468 T170, `out::origin_of`).
 //! - A PUSH THAT FAILS TWICE is ONE `integrate` entry `why` `push` and the batch's end - with no `eject` line: under the staged setting
 //!   an `eject` line reads a change reverted, and nothing was.
 //! - A REVERT THAT CANNOT BE MADE on `staging` is `eject_revert`'s `integrate` entry `why` `revert`, and ends the batch.
@@ -599,9 +600,16 @@ pub(in crate::runner::run) fn hand_ins_built_on(common: &Path) -> Result<(), Str
     owed.iter().try_for_each(|x| pool_line(common, x))
 }
 
-/// The spans of `chain`: each `revert` line (of `staging` or a candidate) whose reverted commit and revert both lie on it.
-fn spans(chain: &[String], lane: &[Value]) -> Vec<(usize, String, usize, String)> {
-    let at = |sha: &str| chain.iter().position(|c| log::names(c, sha));
+/// The spans of `chain`: each `revert` line (of `staging` or a candidate) whose reverted commit and revert both lie on it - each of
+/// `chain` read as the commit it was picked from by a hold-out of batch `id` too (`origin`, 468 T170).
+fn spans(
+    chain: &[String],
+    origin: &[String],
+    lane: &[Value],
+) -> Vec<(usize, String, usize, String)> {
+    let at = |sha: &str| {
+        (0..chain.len()).find(|&k| log::names(&chain[k], sha) || log::names(&origin[k], sha))
+    };
     lane.iter()
         .filter(|x| x["event"] == "revert")
         .filter_map(|x| {
@@ -692,8 +700,17 @@ pub(in crate::runner::run) fn bisect(
     .filter(|c| fix != Some(c.as_str()))
     .collect();
     let lane = log::read(l.common);
-    let spans = spans(&chain, &lane);
-    let of = |c: &str| todo.iter().copied().find(|h| log::names(&h.commit, c));
+    // A COPY A HOLD-OUT PICKED IS READ AS ITS CHANGE (468 T170, `out::origin_of`): no hand-in names the copy's own sha
+    let origin: Vec<String> = chain
+        .iter()
+        .map(|c| super::out::origin_of(&lane, s.id, c))
+        .collect();
+    let spans = spans(&chain, &origin, &lane);
+    let of = |k: usize| {
+        todo.iter()
+            .copied()
+            .find(|h| log::names(&h.commit, &origin[k]))
+    };
     let mut out = Out::default();
     // a prefix red only in what the fix-up fixed is no red prefix (468 T119, `fixup::fixed`)
     let fixed = super::super::fixup::fixed::units(l, s.id);
@@ -703,9 +720,8 @@ pub(in crate::runner::run) fn bisect(
             .iter()
             .filter(|(i, _, j, _)| *i <= last && last < *j)
             .collect();
-        let set: Vec<&HandIn> = chain[..k]
-            .iter()
-            .filter_map(|c| of(c))
+        let set: Vec<&HandIn> = (0..k)
+            .filter_map(of)
             .filter(|h| !out.landed.contains(&h.commit))
             .collect();
         let Some(tree) = brought(l, s.id, &chain[last], fix, runs)? else {
@@ -752,7 +768,7 @@ pub(in crate::runner::run) fn bisect(
         out.end = Some(main_red(l, s, todo, bad, r)?);
         return Ok(out);
     }
-    let Some(h) = of(bad).filter(|h| !out.landed.contains(&h.commit)) else {
+    let Some(h) = of(found).filter(|h| !out.landed.contains(&h.commit)) else {
         out.end = Some(format!("lane: batch {} (develop's snapshot {}) red in {}; its bisection ends on {}, which it cannot eject (an earlier ejection or its revert: a flaky red?) - the batch ends with what landed: {}", s.id, short(s.d), r.units.join(", "), short(bad), r.attempt));
         return Ok(out);
     };

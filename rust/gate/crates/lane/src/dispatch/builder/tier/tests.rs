@@ -156,8 +156,9 @@ fn nothing_is_briefed_at_the_default_and_the_builder_starts_in_its_tree_at_runne
     assert!(within(
         || std::fs::read_to_string(&built.sent.log).is_ok_and(|t| t.contains(&want))
     ));
-    // a live builder is not stranded
-    assert!(stranded(&common, Path::new("/proc")).is_empty());
+    // a live builder is not stranded - asked until it reads so: the stub's `exec sleep` follows its echo, and `/proc/<pid>/environ`
+    // reads empty while that exec swaps its memory (snapshot check-1074 red once on it); a dead builder never reads live
+    assert!(within(|| stranded(&common, Path::new("/proc")).is_empty()));
     let _ = Command::new("kill")
         .arg(built.sent.pid.to_string())
         .status();

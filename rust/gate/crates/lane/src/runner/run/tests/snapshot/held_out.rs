@@ -123,3 +123,52 @@ fn a_second_ordering_hold_in_the_same_run_holds_its_change_out_beside_the_first_
     assert_eq!(said.len(), 1, "{:?}", w.owed());
     assert!(said[0].contains("461 T02 T04 held out"), "{said:?}");
 }
+
+/// A RED AFTER A HOLD-OUT IS BISECTED OVER THE PICKED COMMITS (468 T170): the candidate a hold-out formed again holds cherry-picked
+/// copies of the batch's changes, whose shas no hand-in names, so the bisection read every prefix as holding no change and ended on
+/// the bad change's copy as a commit it cannot eject. Each copy is read as the change it was picked from: the bad change is ejected,
+/// the green prefix lands and the rest runs on.
+#[test]
+fn a_red_after_a_hold_out_is_bisected_over_the_picked_commits_and_ejects_its_change() {
+    let w = world("lane-snapshot-held-out-red");
+    // red while the tree holds a `bad` path - in the landing after its refusals (so the hold is met first) and in a prefix's gate
+    let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
+    let red = "\t@if [ -f \"$$(git rev-parse --git-common-dir)/red\" ]";
+    let bad = super::red::BAD;
+    let makefile = makefile.replacen(red, &format!("{bad}{red}"), 1);
+    put(&w.clone, "Makefile", &format!("{makefile}done:\n{bad}"));
+    git(&w.clone, &["commit", "-qam", "the bad paths' stand-in"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    w.staged();
+    let one = w.on_develop("T01", "f/T01.txt", "1\n");
+    let two = w.on_develop("T02", "f/T02.txt", "2\n");
+    let four = w.on_develop("T04", "f/T04.txt", "4\n");
+    let five = w.on_develop("T05", "f/T05.txt", "5\n");
+    std::fs::write(w.common.join("refuse-T02"), ORDERING).unwrap();
+    std::fs::write(w.common.join("bad"), "f/T04.txt\n").unwrap();
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(
+        lines_of(&w, "held-out")[0]["held"],
+        json!([two]),
+        "{:?}",
+        w.lane()
+    );
+    // the bad change is ejected by its own hand-in's sha, never read as a commit the tier cannot eject
+    let said = w.owed().join("\n");
+    assert!(!said.contains("which it cannot eject"), "{said}");
+    let landed = lines_of(&w, "landed");
+    assert_eq!(landed.len(), 1, "{:?}", w.lane());
+    assert_eq!(landed[0]["ejected"], json!([four]), "{said}");
+    assert_eq!(landed[0]["landed"], json!([one, five]), "{said}");
+    assert!(on_main(&w, "f/T01.txt") && on_main(&w, "f/T05.txt"));
+    assert!(!on_main(&w, "f/T02.txt") && !on_main(&w, "f/T04.txt"));
+    // the held-out line pairs each picked copy with the change it was picked from
+    let picked = &lines_of(&w, "held-out")[0]["picked"];
+    assert!(picked
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|p| p[0] == json!(four)));
+}

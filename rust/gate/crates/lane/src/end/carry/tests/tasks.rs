@@ -14,7 +14,15 @@ const TASKS: &str = "specs/468-x/tasks.md";
 fn three() -> String {
     ["T1", "T2", "T3"]
         .iter()
-        .map(|t| format!("- [ ] {t} the task {t}\n      research: rendering\n"))
+        .flat_map(|t| {
+            [
+                "- [ ] ",
+                *t,
+                " the task ",
+                *t,
+                "\n      research: rendering\n",
+            ]
+        })
         .collect()
 }
 
