@@ -16,3 +16,4 @@ T139 fix crates=- files=- waits=session note=DONE by the session 2026-12-02 (ste
 T144 fix crates=- files=- waits=session note=BUILT by the session as the arbiter's fix (f6b9c2e73e, on staging 84ce37d517) - never a builder's; ticked by make land F=463 T=T144 (owed)
 T159 fix crates=- files=- waits=T163
 T188 fix crates=rust/gate/crates/task files=rust/gate/crates/task/src/builder_tree/layout/park.rs,rust/gate/crates/task/src/builder_tree/layout/park/tests.rs note=the park restore's message restated before the park runs; T035 waits on it (after T188)
+T034 fix crates=- files=- waits=GM:463#0
