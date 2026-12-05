@@ -597,3 +597,17 @@ fn the_builder_launch_carries_the_prompt_cache_s_flags() {
         user.to_string_lossy().as_ref()
     );
 }
+
+#[test]
+fn a_test_s_builder_dispatch_names_its_program_or_briefs_and_starts_none() {
+    // 468 T158: no real `claude` started, nor the brief's command run for it
+    let (t, common, _) = repo("t158-send");
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    let tree = t.path().join("pool-t5");
+    std::fs::create_dir_all(&tree).unwrap();
+    let marker = t.path().join("briefed");
+    let cmd = format!("touch {}; {}", marker.display(), block_of(&tree));
+    let none = |_: &str| None;
+    assert_eq!(send(&common, &none, ("lane-9", "r7"), &cmd, &[]), Err(None));
+    assert!(!marker.exists());
+}

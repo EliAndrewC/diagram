@@ -30,6 +30,9 @@ pub mod builder;
 
 /// The environment variable naming the program the runner starts in `claude`'s place: a test's stand-in.
 pub const PROGRAM: &str = "L7R_LANE_CLAUDE";
+/// The environment marker of a test run (468 T158): set, no dispatch starts `claude` itself ([`program`]); `tests/hooks/hookrun.sh`
+/// sets it for every suite.
+pub const TEST: &str = "L7R_TEST";
 /// The directory of the agents' output files, in the lane's directory.
 pub const DIR: &str = "agents";
 /// The move a dispatch logs.
@@ -73,8 +76,17 @@ pub fn command(program: &str, prompt: &str) -> Vec<String> {
     .to_vec()
 }
 
+/// THE PROGRAM A DISPATCH STARTS (468 T158): the one `env` names ([`PROGRAM`], a test's stand-in), else `claude` - none under a test
+/// (`tested`, the crate's own tests, or [`TEST`] in `env`), where the dispatch is then refused as a start that failed. WHY: on
+/// 2026-12-05 468 T157's kept-carry test set the knob to `runner` with no program named, and two of its runs started the real
+/// `claude` for a tier-cycle review in a scratch repository (`/diagram/.git/l7r-reports/468-T157.md`), spending tokens from a test.
+#[must_use]
+pub fn program(env: &dyn Fn(&str) -> Option<String>, tested: bool) -> Option<String> {
+    env(PROGRAM).or_else(|| (!tested && env(TEST).is_none()).then(|| "claude".to_owned()))
+}
+
 /// THE DISPATCH, where the knob is `runner`: the agent for batch `batch` started on `prompt` in the clone of `common` (`env`, the
-/// runner's environment, names the program, [`PROGRAM`], `claude` where it is unset); none where the knob is `session` or the start
+/// runner's environment, names the program, [`program`]); none where the knob is `session`, the program is refused or the start
 /// failed - the `owed` line is then written unmoved, the session's to dispatch.
 #[must_use]
 pub fn send(
@@ -86,9 +98,9 @@ pub fn send(
     if !l7r_shared::tiers::runner_dispatches(common) {
         return None;
     }
-    let program = env(PROGRAM);
+    let program = program(env, cfg!(test))?;
     let tree = l7r_shared::layout::Layout::from_common(common).coordinator();
-    let mut cmd = command(program.as_deref().unwrap_or("claude"), prompt);
+    let mut cmd = command(&program, prompt);
     cmd.extend(cache_flags(env("HOME").as_deref(), &tree, true));
     start_in(common, &tree, batch, &cmd)
 }

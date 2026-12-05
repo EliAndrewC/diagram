@@ -194,7 +194,10 @@ chmod +x "$TMP/cargo13"; rm -f "$TMP/go13"
 git -C "$R" commit -q --allow-empty -m first13; git -C "$R" update-ref refs/heads/develop HEAD
 first13=$(git -C "$R" rev-parse HEAD)
 L7R_TOOLS_DIR="$T12" L7R_TOOLS_CARGO="$TMP/cargo13" bash "$C/scripts/hooks/lib/tool-source.sh" check "$R"
-for _ in $(seq 100); do flock -n "$T12/lock" true 2>/dev/null || break; sleep 0.05; done
+# wait for the first tip's refresh to be BUILDING, not for the lock alone: its "building" line is written under the lock before its
+# cargo waits on go13, so the lock is held from that line to go13. A 5 s poll of the lock gave up under load (check-1040, 2026-12-05:
+# the detached refresh had not taken the lock in 5 s, the second check's refresh took it first, and the first tip was never built)
+for _ in $(seq 600); do grep -qF "building develop's ${first13:0:10}" "$T12/build.log" 2>/dev/null && break; sleep 0.1; done
 git -C "$R" commit -q --allow-empty -m second13; git -C "$R" update-ref refs/heads/develop HEAD
 second13=$(git -C "$R" rev-parse HEAD)
 L7R_TOOLS_DIR="$T12" L7R_TOOLS_CARGO="$TMP/cargo13" bash "$C/scripts/hooks/lib/tool-source.sh" check "$R"
