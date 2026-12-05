@@ -26,6 +26,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T158 [bugfix] a lane test can start the real claude program: while 468 T157's kept-carry test ran with lane-dispatch=runner (2026-12-05), two of its runs launched the real claude for a tier-cycle review in a scratch test repo (report /diagram/.git/l7r-reports/468-T157.md) - spending tokens and leaving stray state, from a test. Make the test harness (the lane crate's test support and tests/hooks/) put a stub claude first on PATH that records its args and exits, and make the runner's dispatch refuse to exec a real claude when a test marker (e.g. L7R_TEST) is set; a test that sets lane-dispatch=runner then asserts the stub's recorded call. Red-first: a test that would have launched the real one
       research: rendering
+- [ ] T159 [bugfix] a builder's task-withdraw can be lost on staging: 470 T115's builder withdrew it as already built (commit 8eace2cd27, on staging), yet at 03:57Z 2026-12-05 staging's 470 tasks.md still held '- [ ] T115' and the pool-idle Stop offered it again; the coordinator withdrew it a second time. Find what re-added the line after 8eace2cd27 (a merge of a tree whose tasks.md still had it - the take-main or a carry resolving tasks.md by one side?) and make a withdrawn or ticked line stay gone through every merge the tools make, red-first on that sequence
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
