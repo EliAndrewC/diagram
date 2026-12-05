@@ -88,7 +88,8 @@ use crate::shared::state::field;
 pub const GUARD: Guard = Guard {
     name: "pool-idle-hooks",
     // GUARD_EDIT_OK: feature 470 T87 - SessionStart: a fresh coordinator after /clear is handed its handover file
-    events: &["Stop", "SessionStart"],
+    // GUARD_EDIT_OK: feature 468 T216 - PreToolUse: a second make lane-wait of the clone refused while one runs
+    events: &["Stop", "SessionStart", "PreToolUse"],
     matcher: "*",
     decide,
 };
@@ -265,13 +266,18 @@ fn own_tree(cwd: &str) -> Option<PathBuf> {
 
 /// Whether a `make lane-wait`, or the `l7r-gate lane wait` it runs, works in `clone` (461 T47's and T12's matchers).
 fn waits(proc: &Path, clone: &Path) -> bool {
+    waiter(proc, clone).is_some()
+}
+
+// GUARD_EDIT_OK: feature 468 T216 - the running wait's pid, which a second start's refusal names
+/// The lowest pid of a `make lane-wait`, or the `l7r-gate lane wait` it runs, working in `clone` (the make, which starts first).
+fn waiter(proc: &Path, clone: &Path) -> Option<u64> {
     let all = std::fs::read_dir(proc).into_iter().flatten().flatten();
-    all.filter(|d| {
-        d.file_name()
-            .to_string_lossy()
-            .starts_with(|c: char| c.is_ascii_digit())
+    all.filter_map(|d| {
+        let pid = d.file_name().to_string_lossy().parse::<u64>().ok()?;
+        Some((pid, d))
     })
-    .any(|d| {
+    .filter(|(_, d)| {
         let bytes = std::fs::read(d.path().join("cmdline")).unwrap_or_default();
         let argv: Vec<String> = bytes
             .split(|c| *c == 0)
@@ -280,6 +286,8 @@ fn waits(proc: &Path, clone: &Path) -> bool {
         (pass::waits_on_lane(&argv) || pass::lane_wait_make(&argv))
             && std::fs::read_link(d.path().join("cwd")).is_ok_and(|c| c.starts_with(clone))
     })
+    .map(|(pid, _)| pid)
+    .min()
 }
 
 /// The lane rule's block; none where the stop passes.
@@ -489,6 +497,10 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let root = crate::shared::env::opt("POOL_IDLE_ROOT").map(std::path::PathBuf::from);
     // (said eagerly: the suites always name their clone, so a closure here is a line no test reaches)
     let clone = root.as_deref().or(session.clone_dir());
+    // GUARD_EDIT_OK: feature 468 T216 - a second make lane-wait of the clone refused while one runs
+    if event.name == "PreToolUse" {
+        return again::decide(event, session, clone);
+    }
     // GUARD_EDIT_OK: feature 470 T87 - a fresh coordinator's SessionStart after /clear is handed the latest handover file, recorded
     if event.name == "SessionStart" {
         return started(event, session, root.as_deref(), clone);
@@ -689,6 +701,8 @@ fn held(i: &Idle) -> String {
     )
 }
 
+// GUARD_EDIT_OK: feature 468 T216 - a second lane-wait's refusal, its own module
+mod again;
 // GUARD_EDIT_OK: feature 470 T33 - the transcript's reading of a background lane-wait, its own module
 mod launched;
 // GUARD_EDIT_OK: feature 468 T107 - the standing escape, its own module

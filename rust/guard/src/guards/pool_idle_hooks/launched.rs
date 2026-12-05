@@ -26,8 +26,14 @@ const NEWEST: usize = 3;
 
 /// Whether the session's transcript holds a background Bash call running a `make lane-wait` of `clone` that has not yet ended.
 pub(crate) fn launched(transcript: &Path, clone: &Path) -> bool {
+    running(transcript, clone).is_some()
+}
+
+// GUARD_EDIT_OK: feature 468 T216 - the running wait's task id, which a second start's refusal names
+/// The background task id of the newest such call still running, if any.
+pub(crate) fn running(transcript: &Path, clone: &Path) -> Option<String> {
     let Ok(file) = File::open(transcript) else {
-        return false;
+        return None;
     };
     let mut reader = BufReader::new(file);
     let (mut calls, mut tasks) = (HashSet::new(), Vec::new());
@@ -43,11 +49,12 @@ pub(crate) fn launched(transcript: &Path, clone: &Path) -> bool {
         }
         raw.clear();
     }
+    // GUARD_EDIT_OK: feature 468 T216 - the newest running task's id returned, not only whether one runs
     tasks
-        .iter()
+        .into_iter()
         .rev()
         .take(NEWEST)
-        .any(|t| still_running(transcript, t).unwrap_or(false))
+        .find(|t| still_running(transcript, t).unwrap_or(false))
 }
 
 /// The record's content blocks.
@@ -100,7 +107,8 @@ fn started(record: &Value, calls: &HashSet<String>) -> Vec<String> {
 /// Whether `command`, run in `cwd`, runs a `make lane-wait` whose directory lies in `clone`: its words split at `|`, `||`, `&&`, `;`
 /// and `&`, a redirection and a leading `VAR=` word dropped, a `cd <dir>` before it moving where it runs, its `-C <dir>` (or
 /// `--directory <dir>`) taken from there.
-fn runs_wait(command: &str, cwd: &Path, clone: &Path) -> bool {
+// GUARD_EDIT_OK: feature 468 T216 - the matcher shared with a second start's refusal (`again`)
+pub(crate) fn runs_wait(command: &str, cwd: &Path, clone: &Path) -> bool {
     let Some(words) = shlex(command) else {
         return false;
     };

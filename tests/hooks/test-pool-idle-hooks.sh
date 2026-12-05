@@ -159,7 +159,24 @@ mkdir -p "$P/12"; printf 'make\0lane-wait\0' > "$P/12/cmdline"; ln -s /elsewhere
 expect_block 'a wait of another tree' 'batch 461-1 is open on the lane'
 rm "$P/12/cwd"; ln -s "$C" "$P/12/cwd"
 expect_allow 'the wait runs in the clone'
+# --- 468 T216: a second make lane-wait of the clone is refused at PreToolUse while one runs, its pid named; LANE_WAIT_OK passes it
+pre() {  # pre <command> -> sets RC and OUT
+  OUT=$(jq -nc --arg c "$1" --arg d "$W" '{hook_event_name: "PreToolUse", tool_name: "Bash", cwd: $d, tool_input: {command: $c}}' | "$HOOK" pretool 2>&1)
+  RC=$?
+}
+pre "make -C $C -s lane-wait"
+[ "$RC" -eq 2 ] && grep -qF 'a make lane-wait of this clone already runs (pid 12)' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a second lane-wait is not refused naming the first's pid, got rc=$RC: $OUT"; }
+pre "LANE_WAIT_OK=\"the first one is stuck\" make -C $C -s lane-wait"
+[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: LANE_WAIT_OK with its reason does not pass a second lane-wait, got rc=$RC: $OUT"; }
+grep -rqs '"rule": *"lane-wait-again-ok"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the second lane-wait's escape is not in the guard log"; }
+pre "LANE_WAIT_OK=x make -C $C -s lane-wait"
+[ "$RC" -eq 2 ] && grep -qF 'LANE_WAIT_OK with no reason given' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a bare LANE_WAIT_OK passes a second lane-wait, got rc=$RC: $OUT"; }
+rm "$P/12/cwd"; ln -s /elsewhere "$P/12/cwd"
+pre "make -C $C -s lane-wait"
+[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a lane-wait is refused while only another tree's runs, got rc=$RC: $OUT"; }
 rm -r "$P/12"
+pre "make -C $C -s lane-wait"
+[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the first lane-wait is refused, got rc=$RC: $OUT"; }
 printf '{"event": "landed", "batch": "461-1"}\n' >> "$C/.git/l7r-lane/lane.jsonl"
 expect_allow 'the batch landed'
 # --- 461 T152: the lane's hold (make lane-hold). Hand-ins waiting under a hold older than LANE_HOLD_STALE_S (30 minutes) hold the
