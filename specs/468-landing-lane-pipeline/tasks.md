@@ -20,6 +20,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T182 [bugfix] a tier-review record killed between writing a carried (deferred) finding and filing its task leaves the finding answered with no task - lost silently (468 T180's report, accepted in its Decisions list at 153915769b; before T180 it stayed red). In rust/gate/crates/lane's review record, make the carry recoverable: a deferred finding with no task line naming it is filed (or left red) on the next run, never counted answered; red-first by killing the record between the two writes
       research: rendering
+- [ ] T183 the tier review of batch lane-184: finding f247 (edge, on d925bdafc2, 468 T182; carried, not fixed in place, 468 T165) - A record that re-records a batch whose earlier record was killed holds that batch's lock, so the killed carry's open mark (e.g. f1) reads live, and its finding counts as answered with no task while the new record runs. `stranded_lines` skips the batch it records (`*b != own`), so that record never writes f1's `uncarried` line either. Fix: in `record_carrying`, the log is read after the lock is taken and before its own marks are written, so every open carry of its own batch in that log belongs to a dead record. Write `uncarried` for those too (treat `own` as dead instead of excluding it), and add a test: kill a carrying record of 464-1, record 464-1 again, and read f1 red during the second record and after it.
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
