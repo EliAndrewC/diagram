@@ -51,19 +51,36 @@ fn value<'a>(args: &[&'a str], opts: &[&str]) -> Option<&'a str> {
     args.get(i + 1).copied()
 }
 
-/// The branch a `git branch` makes: its first name with no option or a force (`git branch <new> [<start>]`), its last with a move or
-/// a copy (`git branch -m [<old>] <new>`); none with any other option (a delete, a listing, an upstream).
+/// The branch a `git branch` makes: its first name with no option, or only options that leave what is made unchanged
+/// (`git branch [-f] [--track] [-q] <new> [<start>]`), its last with a move or a copy (`git branch -m [<old>] <new>`); none with any
+/// other option (a delete, a listing, an upstream).
 fn branch_new<'a>(args: &[&'a str]) -> Option<&'a str> {
-    const FORCE: [&str; 2] = ["-f", "--force"];
     const MOVES: [&str; 6] = ["-m", "-M", "-c", "-C", "--move", "--copy"];
     let (opts, names): (Vec<&str>, Vec<&str>) = args.iter().partition(|a| a.starts_with('-'));
-    if opts.iter().all(|o| FORCE.contains(o)) {
+    if opts.iter().all(|o| unchanging(o)) {
         names.first().copied()
-    } else if opts.iter().all(|o| FORCE.contains(o) || MOVES.contains(o)) {
+    } else if opts.iter().all(|o| unchanging(o) || MOVES.contains(o)) {
         names.last().copied()
     } else {
         None
     }
+}
+
+/// Is `opt` a `git branch` option that leaves what is made unchanged - a force, a tracking choice, quiet, a reflog or submodules
+/// (463 T160: `git branch --track task/x origin/main` made a `task/` branch past the refusal)?
+fn unchanging(opt: &str) -> bool {
+    const SAME: [&str; 9] = [
+        "-f",
+        "--force",
+        "-t",
+        "--track",
+        "--no-track",
+        "-q",
+        "--quiet",
+        "--create-reflog",
+        "--recurse-submodules",
+    ];
+    SAME.contains(&opt) || opt.starts_with("--track=")
 }
 
 #[cfg(test)]

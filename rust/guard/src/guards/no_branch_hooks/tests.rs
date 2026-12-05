@@ -665,6 +665,15 @@ fn a_hand_made_task_branch_is_refused_naming_make_builder_tree() {
         "git branch -c old heads/task/463-T157",
         "git worktree add -b task/463-T157 /tmp/w HEAD",
         "cd /tmp && git -C /diagram/.worktrees/b2 branch task/463-T157",
+        "git branch --track task/463-T157 origin/main",
+        "git branch -t task/463-T157 origin/main",
+        "git branch --track=direct task/463-T157 origin/main",
+        "git branch --no-track task/463-T157 origin/main",
+        "git branch -q task/463-T157",
+        "git branch --quiet -f task/463-T157 HEAD",
+        "git branch --create-reflog task/463-T157",
+        "git branch --recurse-submodules task/463-T157",
+        "git branch -q -m old task/463-T157",
     ] {
         let got = run(cmd);
         assert!(refused(&got, whose) && refused(&got, maker), "{cmd}");
@@ -687,6 +696,11 @@ fn the_tools_a_mention_a_read_and_a_delete_of_a_task_branch_pass() {
         "git branch -D task/463-T157",
         "git branch --list task/*",
         "git branch -m task/463-T157 old-name",
+        "git branch -u origin/main task/463-T157",
+        "git branch --set-upstream-to=origin/main task/463-T157",
+        "git branch --unset-upstream task/463-T157",
+        "git branch -d task/463-T157",
+        "git branch -q -D task/463-T157",
         "git checkout task/463-T157",
         "git worktree add /tmp/w task/463-T157",
         "git -C /host-l7r-repo branch task/x",
