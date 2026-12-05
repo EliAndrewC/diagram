@@ -46,6 +46,13 @@ pub(super) fn last_start(root: &Path) -> Result<Option<(PathBuf, String, String)
 /// `.claude/settings.json` (2,760 s: the two, and 60 s for the reads; 960 s before 451 T201).
 pub(super) const IDLE_SECS: u64 = 300;
 
+// GUARD_EDIT_OK: feature 470 T110 - fixing a guard that holds correct work: a headless session waited 300 s for a wake it cannot take
+/// The variable Claude Code sets on every hook's process to say how the session was started, and its value for a headless
+/// `claude -p` (470 T110; probed 2026-12-04, Claude Code 2.1.332: `cli` for an interactive session, `sdk-cli` under `-p`, set over
+/// an inherited `cli`).
+pub(super) const ENTRYPOINT: &str = "CLAUDE_CODE_ENTRYPOINT";
+const HEADLESS: &str = "sdk-cli";
+
 /// A Monitor's own cap, in seconds: its launch's result carries `"timeoutMs": 1800000` (all 214 Monitor launches in the transcripts
 /// of 2026-11-22 and 23, measured by 451 T193), after which the harness ends the watch.
 const MONITOR_SECS: u64 = 1_800;
@@ -117,7 +124,7 @@ const FRAGMENT: usize = 12;
 /// the context if we are still active, and only injects data into the session if we are stopped"): `l7r-guard --idle-check`, the Stop
 /// entry Claude Code runs with `asyncRewake` - in the background, waking the session only on exit 2, its stderr shown as a reminder
 /// (hooks reference, "Run hooks in the background", read 2026-11-23; a cron's fire always submits a prompt, and a `Notification`
-/// `idle_prompt` hook cannot inject, so neither can stay silent). Silent, at once, for a sub-agent's stop; else it waits [`IDLE_SECS`]
+/// `idle_prompt` hook cannot inject, so neither can stay silent). Silent, at once, for a sub-agent's stop, a runner-started session's and a headless `claude -p`'s (470 T110); else it waits [`IDLE_SECS`]
 /// and is silent where the session's transcript gained a turn since (it was active; that turn's Stop arms the next). Then, where the
 /// Stop's `background_tasks` was given, it RE-READS that list (451 T193, [`reread`]: a shell no process writes any more has ended, one
 /// that waits on a dead producer is named) and names a STALLED builder (`stalls`) - once while its notice is unchanged, through any
@@ -135,6 +142,11 @@ pub fn idle_check_with(input: &Value, procs: &dyn Procs) -> Option<String> {
     // GUARD_EDIT_OK: feature 468 T81 - a subagent, or a session the lane's runner started (its environment marker,
     // `crate::lane_wake::agent`), is no coordinator: its Stop wakes nobody
     if !field(input, "agent_id").is_empty() || crate::lane_wake::agent::started() {
+        return None;
+    }
+    // GUARD_EDIT_OK: feature 470 T110 - a headless `claude -p` ends with its turn, so nothing is left to wake, and its process
+    // waited out the whole wait for this hook (470 T105: 301-362 s a launch for about 1 s of API time)
+    if crate::env::opt(ENTRYPOINT).as_deref() == Some(HEADLESS) {
         return None;
     }
     let listed: Option<Vec<Value>> = input

@@ -319,3 +319,27 @@ fn a_session_the_lane_s_runner_started_is_not_woken_idle() {
     crate::env::unset(crate::lane_wake::agent::ENV);
     assert_eq!(said, None);
 }
+
+/// RED FIRST (470 T110): a headless `claude -p` session (`CLAUDE_CODE_ENTRYPOINT=sdk-cli`, probed 2026-12-04 on Claude Code 2.1.332:
+/// an interactive session's is `cli`, and `-p` sets `sdk-cli` over an inherited `cli`) ends when its turn does, so nothing is left to
+/// wake - yet the process waited the check's 300 s for it (470 T105: 14 launches from a pool tree root ran 301-362 s for about 1 s of
+/// API time). The check returns at once, its wait never asked of the clock; an interactive session's still waits and speaks.
+#[test]
+fn a_headless_session_is_neither_waited_for_nor_woken_idle() {
+    let (_dir, c, tr) = world("headless", "no");
+    crate::env::set("SET_DOWN_ROOT", &c);
+    crate::env::set("L7R_IDLE_CHECK_SECS", "7");
+    let input = json!({"transcript_path": tr.to_string_lossy(), "background_tasks": []});
+    crate::env::set(super::super::idle::ENTRYPOINT, "cli");
+    let attended = table(&[&[]], &[]);
+    assert!(idle_check_with(&input, &attended).is_some());
+    assert_eq!(attended.waits.borrow().len(), 1);
+    crate::env::set(super::super::idle::ENTRYPOINT, "sdk-cli");
+    let headless = table(&[&[]], &[]);
+    let said = idle_check_with(&input, &headless);
+    crate::env::unset(super::super::idle::ENTRYPOINT);
+    crate::env::unset("L7R_IDLE_CHECK_SECS");
+    crate::env::unset("SET_DOWN_ROOT");
+    assert_eq!(said, None);
+    assert!(headless.waits.borrow().is_empty());
+}
