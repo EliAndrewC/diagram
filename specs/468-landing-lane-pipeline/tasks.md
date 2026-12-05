@@ -16,8 +16,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
-- [ ] T198 [blocking] [bugfix] lane-205 (develop 01e2129034, 470 T128 + 463 T193) green but its push failed twice on spec-lint: the land's tick writes ONE batch verify note naming every task of the batch into each feature's tasks-done.md, so 470's tasks-done.md:367 quotes 463 T193's subject, which cites a requirement id of 463's spec, and spec-lint refuses it as undefined in 470's spec (attempt log l7r-lane/attempts/lane-205-2.log); the changes stay on develop and every later batch carrying them fails the same way. Fix: a feature's verify note names only that feature's tasks (or spec-lint reads a requirement id only where no task of another feature owns the sentence), red-first on a two-feature batch whose other feature's subject cites a requirement id
-      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
