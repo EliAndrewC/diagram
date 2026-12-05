@@ -23,13 +23,22 @@ fn tree_of(p: &Pool, sha: &str) -> PathBuf {
 /// The `event` lines the pool's log holds for `tree` since the tree was last taken, made or adopted, oldest first, whatever their
 /// detail.
 fn since_taken(p: &Pool, tree: &Path, event: &str) -> Vec<Value> {
+    since(p, tree, event, false)
+}
+
+/// [`since_taken`], but where `past_grown` a take a repair's grow wrote (`"grown": true`, `builder_tree/grow.rs`) ends no hold:
+/// a grow keeps the hold it extends (468 T211).
+fn since(p: &Pool, tree: &Path, event: &str, past_grown: bool) -> Vec<Value> {
     let log = std::fs::read_to_string(p.common.join("builder-pool.log")).unwrap_or_default();
     let ours: Vec<Value> = log
         .lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .filter(|e| e["tree"].as_str() == Some(&*tree.to_string_lossy()))
         .collect();
-    let held = |e: &&Value| matches!(e["event"].as_str(), Some("take" | "make" | "adopt"));
+    let held = |e: &&Value| {
+        matches!(e["event"].as_str(), Some("take" | "make" | "adopt"))
+            && !(past_grown && e["grown"] == true)
+    };
     let from = ours.iter().rposition(|e| held(&e)).unwrap_or(0);
     ours[from..]
         .iter()
@@ -47,9 +56,10 @@ fn since_held(p: &Pool, tree: &Path, holder: &str, event: &str) -> Vec<Value> {
 
 /// THE TASKS ALREADY HANDED IN FROM `tree`'s HOLD (468 T202): those its `done` lines since the take name (a done line's detail,
 /// `<feature> <task>[,<task>...]`). A repair's builder hands in a subset of its tasks and keeps the tree for the rest, so a hold
-/// can outlive a done line; every other done releases its tree, the next take starting the count again.
+/// can outlive a done line; every other done releases its tree, the next take starting the count again. A grow's take (468 T211) is
+/// no new hold: the count reads past it, so a task handed in before the grow stays handed in.
 pub(super) fn handed(p: &Pool, tree: &Path) -> Vec<String> {
-    since_taken(p, tree, "done")
+    since(p, tree, "done", true)
         .iter()
         .filter_map(|e| {
             e["detail"]

@@ -24,7 +24,7 @@ use l7r_gate_core::Reply;
 use l7r_shared::builder_pool::{self, Tree};
 
 use super::keep::{self, PICK};
-use super::{git, holds, lock, note, refused, save, text, Env, Pool};
+use super::{git, holds, lock, log_line, refused, save, text, Env, Pool};
 use crate::builder_done::{apply_one, builds_on, built_on, rest};
 use crate::reply;
 
@@ -75,15 +75,16 @@ pub(super) fn grow(
         .split(',')
         .filter(|s| !s.is_empty() && !before.iter().any(|b| b == s))
         .collect();
-    // the hold's take line first, so the hold's reading (since its last take) finds what it builds on under its new holder
-    note(p, env, "take", &tree, &holder);
+    // the hold's take line first, so the hold's reading (since its last take) finds what it builds on under its new holder; marked
+    // `grown` (468 T211), so the hand-in's reading of what was handed in (`pool_log::handed`) reads past it
+    grown_take(p, env, &tree, &holder);
     for sha in &before {
         builds_on(p, &tree, &holder, sha, env);
     }
     let said = match carried(p, &tree, start, &holder, &new, env) {
         Ok(said) => said,
         Err(why) => {
-            note(p, env, "take", &tree, &was);
+            grown_take(p, env, &tree, &was);
             for sha in &before {
                 builds_on(p, &tree, &was, sha, env);
             }
@@ -202,4 +203,15 @@ pub(super) fn unmerged_refusal(
 /// A commit's first ten characters.
 fn short(sha: &str) -> &str {
     sha.get(..10).unwrap_or(sha)
+}
+
+/// THE GROW'S TAKE LINE (468 T211, the tier review's f260): the `take` line of `tree`'s hold by `holder`, marked `"grown": true`.
+/// A grow keeps the hold, so the tasks handed in from it before stay handed in: `pool_log::handed` reads past such a line to the
+/// hold's first take, where a plain take would have dropped their `done` lines - T01 handed in again, and the last hand-in leaving
+/// it in the rest, the tree never released.
+fn grown_take(p: &Pool, env: &Env, tree: &Path, holder: &str) {
+    log_line(
+        p,
+        &serde_json::json!({"utc": env.now, "event": "take", "tree": tree, "detail": holder, "builders": env.builders, "grown": true}),
+    );
 }

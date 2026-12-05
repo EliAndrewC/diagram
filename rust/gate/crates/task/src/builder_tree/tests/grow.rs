@@ -368,3 +368,80 @@ fn unmerged_paths_git_could_not_read_refuse_the_growth() {
         Some("builder-tree: refused - /t cannot grow to 9001 T01,T02:\n  unread\n".to_owned())
     );
 }
+
+/// THE HAND-IN HISTORY KEPT ACROSS A GROW (468 T211, the tier review's f260): T01 handed in from a hold grown to T01,T02, then a
+/// third ejection joins T03 and the restart grows the hold again. RED FIRST: the grow's `take` line ended the hold's reading, so
+/// T01's `done` line was no longer counted - T01 handed in a second time, and the last hand-in left T01 in the rest, the tree never
+/// released.
+#[test]
+fn a_task_handed_in_before_a_grow_stays_handed_in_and_the_last_hand_in_releases_the_tree() {
+    let (dir, root, tree, _) = joined("pool-grow-handed", false);
+    let e = staged(&dir);
+    let r = brief(&root, "T01,T02", &e);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let done = |tasks: &str| {
+        crate::builder_done::run(
+            &words(&[tasks, "9001"]),
+            &root,
+            &e,
+            &format!("9001 {tasks}: the repair"),
+            "",
+        )
+    };
+    std::fs::write(tree.join("scripts/n.py"), "n = 2\n").unwrap();
+    let first = done("T01");
+    assert_eq!(first.code, 0, "{}", first.stderr);
+    assert_eq!(hold(&root, &tree), ["T01", "T02"]);
+    // a third ejection joins T03 to r1: its change reverted on staging, the restart's brief names every task
+    let back = git(&root, &["rev-parse", "--abbrev-ref", "HEAD"]);
+    git(&root, &["checkout", "-q", "--detach", STAGING]);
+    commit(&root, "scripts/k.py", "k = 1\n");
+    let c3 = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["revert", "--no-edit", &c3]);
+    let s3 = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", STAGING, &s3]);
+    git(&root, &["checkout", "-q", &back]);
+    let lane = root.join(".git/l7r-lane");
+    let repairs = std::fs::read_to_string(lane.join("repairs.jsonl")).unwrap();
+    put(
+        &lane,
+        "repairs.jsonl",
+        &repairs.replace("\"T01\", \"T02\"]", "\"T01\", \"T02\", \"T03\"]"),
+    );
+    let ejects = std::fs::read_to_string(lane.join("lane.jsonl")).unwrap();
+    put(&lane, "lane.jsonl", &format!("{ejects}{{\"utc\": \"2026-12-05T10:00:02Z\", \"event\": \"eject\", \"batch\": \"check-1\", \"change\": \"{c3}\", \"repair\": \"r1\", \"why\": \"red\"}}\n"));
+    // the restart names the entry as it now stands: T01 answered, T02 and T03 open
+    let r = brief(&root, "T02,T03", &e);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(
+        r.stderr
+            .contains("grown from 9001 T01,T02 to 9001 T01,T02,T03"),
+        "{}",
+        r.stderr
+    );
+    std::fs::write(tree.join("scripts/m.py"), "m = 2\n").unwrap();
+    let second = done("T02");
+    assert_eq!(second.code, 0, "{}", second.stderr);
+    assert!(
+        second
+            .stdout
+            .contains("stays held by 9001 T01,T02,T03 for T03 (repair r1)"),
+        "{}",
+        second.stdout
+    );
+    // T01 is not handed in twice
+    let again = done("T01");
+    assert_eq!(again.code, 2, "{}", again.stdout);
+    assert!(
+        again.stderr.contains("9001 T01 was handed in from"),
+        "{}",
+        again.stderr
+    );
+    std::fs::write(tree.join("scripts/k.py"), "k = 2\n").unwrap();
+    let last = done("T03");
+    assert_eq!(last.code, 0, "{}", last.stderr);
+    assert!(!last.stdout.contains("stays held"), "{}", last.stdout);
+    assert!(pool_of(&root)
+        .iter()
+        .all(l7r_shared::builder_pool::Tree::free));
+}
