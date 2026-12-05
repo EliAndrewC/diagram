@@ -30,7 +30,7 @@ lives.
 **The declaration.** Every feature that touches drawing or placement code carries an `## Occasions` section in its `tasks.md`,
 one `- <occasion>: <argument>` line each, or `- none: <why>` - whether a change is substantial is the feature's call to
 DECLARE; a delta that touches drawing or placement code is refused at push (`review-gate.sh`) until a declaration answers THAT
-delta: a line naming the task the landing holds (the clone's started task, `make task-start`, not ticked on main - `- none: T238 -
+delta: a line naming the task the landing holds (the tree's started task, `make task-start`, not ticked on main - `- none: T238 -
 <why>`, `- placement-changed: <element> on <map> - T238: <why>`, or a trailing `(... T238)`: the task the line's OWN, a mere
 mention inside another task's line answering nothing; a line already on main naming it counts), or a commit's `Occasion:`
 line owing a review someone can run. A section naming only other tasks, or another feature's, answers nothing (449 T238 round 2: before, any section did). The placement code
@@ -52,9 +52,9 @@ needs and when its answer changes, and what a placer or a test now holds instead
 
 **The shape, enforced** (the pair guard): one owed UNIT per agent (`<check>:<subject>`), each dispatched from the prompt file
 `make verify T=<task(s)>` writes (`.git/review-snapshot/<unit>/dispatch.md`, with its `UNIT:` line); dispatched once the gate is GREEN for the
-content - the REVIEW TREE's gate (feature 451 T164): the gate and the snapshot build in `<clone>-review`, a worktree at a temporary
+content - the REVIEW TREE's gate (feature 451 T164): the gate and the snapshot build in the review tree `/diagram/.worktrees/review`, set to a temporary
 commit of the bundle's own files on HEAD (`scripts/gates/review-tree.sh`), and each unit's gate, verdict key and content key are its
-snapshot's (`tree.json`, `reviews/prereq/tree.rs`), so another builder's edit to the clone neither blocks nor voids it (a review beside a running gate is refused - a gate going red mid-review cost ~36 NOT-REVIEWABLE runs, research R0); at
+snapshot's (`tree.json`, `reviews/prereq/tree.rs`), so another builder's edit to the tree `make verify` ran in neither blocks nor voids it (a review beside a running gate is refused - a gate going red mid-review cost ~36 NOT-REVIEWABLE runs, research R0); at
 most two rounds per unit per feature (one review and one fix-verification; a third waits for the round arbiter's ruling - feature 375, the GM's-words waiver retired by feature 379);
 the stop hook holds the turn while an owed unit has no dispatch, run or record. An engine change that moves things under rules
 already judged owes nothing and gets no report - the GM looks at the map.
@@ -73,7 +73,7 @@ not red) carries the verdict to the sheet as edited, for `make verify`, the chec
 **A glyph check runs on the feature's hour** (feature 375 amendment 9, the GM 2026-10-12: *"run periodically rather than every
 time a map changes ... every feature which takes longer than 1 hour to implement is 'due' to run it once after every hour and
 the address findings all at once"*). Its units are found as above but are DUE only when an hour of the feature's time has passed
-- from the feature's first event in the clone or its most recent reopening, whichever is later (375 amendment 10: the
+- from the feature's first event in its event log (`l7r-events/` under `/diagram/.git`, which every tree shares) or its most recent reopening, whichever is later (375 amendment 10: the
 GM did not want a reopened feature's first check due at once), and from each batch it opens - and then every owed glyph unit is due together and
 stays due until dispatched (one per agent; 4 or more go as one `check-wave` workflow, which wakes the session once - 383 amendment 7;
 `agent_prefix_hooks.rs` refuses a 4th hand launch within ten seconds); fix their findings together, and what a fix re-owes waits for the
@@ -99,7 +99,7 @@ check that never finds anything is a number. The row is OWED (feature 371): ever
 cells, a commit is told which passes have no row (`make ledger-owed` prints each row to add, its judgment cells `?`), and the
 push refuses until each has one (`LEDGER_ROWS_OK="<reason>"`). A resumed agent's `make review-cost` prints a line per return,
 one row each. A recorded plan review's row is the landing's own: `make land`, `make land-tooling` and the push each write it
-(`--write-plan-reviews`), so `make ledger-owed WRITE=` refuses it, as a row written first in the clone is written twice by a
+(`--write-plan-reviews`), so `make ledger-owed WRITE=` refuses it, as a row written first in the coordinator's tree is written twice by a
 landing alone (451 T105).
 
 ## Invoking a review agent: launch it EARLY, in the background, and never wait on it
