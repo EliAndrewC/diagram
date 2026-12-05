@@ -38,6 +38,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T217 the tier review of batch lane-216: finding f264 (edge, on 38e625311c, 468 T214; carried, not fixed in place, 468 T165) - `reply_red` (rust/gate/crates/lane/src/segment.rs) treats any `reviewed` verdict other than CLEAR, and any non-empty `findings` on a `fixed` line, as owing a fix-up. The runner reads red by `tier_review::state` (rust/gate/crates/reviews/src/reviews/tier_review.rs), where a carried `edge` finding is answered by its `deferred` line and draws no fix-up. So after an edge-only FINDINGS reply (47 in findings.jsonl, among them lane-213 on 2026-12-05) with an unread green beside, the segment reads `fix-up` while the runner takes that gate and pushes. Fix: decide red by `tier_review::state` (`State::Red` with its findings on unejected changes, as `review::reply_units` does), and add a replay case of an edge-only reply that reads `pushing`.
       research: rendering
+- [ ] T218 the lane names an empty red unit and ejects a change when make land's own stamp re-check refuses after green gates: lane-216 run 1 (code 2, red []) logged 'red in  on 468 T210' and ejected 068f7e80e9 as r259, the red being hooks-test keeping 35 suites across fix-up 5871c8ef87 with no hooks stamp (mended by r259) - a stamp refusal after green gates should read as the lane's own red (rust/gate/crates/lane attribute, land/long_runs.rs 'still refuses'), not a bisect to a change
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
