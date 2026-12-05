@@ -50,10 +50,8 @@ use crate::Reply;
 /// A wide compile's measured peak, GiB (461 T249): the room an ordinary handout leaves under the line while a lane repair waits.
 const COMPILE_GIB: f64 = 2.54;
 
-/// The share past the line a measurement's warm handout takes (470 T47), GiB. GUESS: a measurement session's own shell, its scripts
-/// and the gate binary reading logs, well under one; at a 10 GiB cap with nothing reserved, line and share are 7.00 GiB, 1.38 under
-/// memguard's 9.0 GB kill. A knob, never a target.
-const MEASURE_SHARE_GIB: f64 = 1.0;
+// The share past the line a measurement's warm handout takes (470 T47): `memuse::MEASURE_SHARE_GIB`, which the pool-idle Stop reads too.
+use memuse::MEASURE_SHARE_GIB;
 
 /// A measurement's pass on its share (470 T47): the note its handout says, and - past the line - the refusal it meets where no warm
 /// tree is free, with its log line.
@@ -83,7 +81,7 @@ pub(super) fn refusal(
     feature: &str,
     measurement: bool,
 ) -> Result<Option<Share>, Reply> {
-    let samples = common.join("l7r-events/samples/mem-samples.jsonl");
+    let samples = common.join(memuse::SAMPLES);
     let Some(at) = memuse::reading(&samples, &env.cgroup, crate::now_secs()) else {
         return Ok(None);
     };

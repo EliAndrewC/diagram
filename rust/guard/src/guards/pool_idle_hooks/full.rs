@@ -1,0 +1,164 @@
+//! THE HANDOUT WOULD REFUSE EVERY PICK (470 T140; the GM 2026-12-05, of a Stop held over 468 T221 at 21:46Z: "it makes me nervous
+//! that we are once again falling into the trap of making a hook to address a problem that we saw, but then having that hook create
+//! a whole bunch of extra turns"): where `make builder-tree` itself would refuse the pick the Stop names, the Stop passes on its first
+//! try, its reason recorded (`handout-refused`), as the handout reads it:
+//!
+//! - THE COUNT: the builders' trees held, the lane's runners' own left out (468 T219), at or past the builder count
+//!   (`builder_queue::builders`, the recorded count lowered to the sampler's stepped one, 470 T66) - `builder_queue::idle` already
+//!   passed it, unrecorded; now said with the handout's words.
+//! - THE MEMORY LINE (470 T25, T38): the reading (`memuse::reading`: the sampler's fresh shared row, else this container's own) past
+//!   `REFUSE_FRAC` of the cap less the runners' reserve - every ordinary handout refused; a measurement pick is held up to its share
+//!   past the line (470 T47), where its warm handout stands.
+//! - ONE `SCHED_OK` NAMING THE TOOL'S REFUSAL: its ground says `refused`, and the pool's log's newest line of a tree released or a
+//!   handout refused (`count-refused`, `memory-refused`) is a refusal - no tree freed since - so the one line passes every pick, not
+//!   one a Stop. A release after it is a slot freed, and the next pick is held: at 21:46Z 468 T222's hand-in (21:45:31) came after
+//!   the brief's count refusal (21:45:12), the slot was real, and 470 T140 took it at 21:48:22.
+//!
+//! The lane's yield (an ordinary handout yielding to an owed repair) is not read: the policy ranks that repair the pick.
+// GUARD_EDIT_OK: feature 470 T140 - the pool-idle Stop passes where the handout would refuse every pick (count, memory line, a standing refusal)
+
+use std::io::{Read as _, Seek as _, SeekFrom};
+use std::path::{Path, PathBuf};
+
+use serde_json::Value;
+
+use crate::shared::builder_pool;
+use crate::shared::builder_queue::{self, repairs, Idle};
+use crate::shared::memuse::{self, Use};
+
+/// The bytes read back from the pool's log's end for its newest release or refusal. GUESS: about 40 lines of 400 bytes (a `done`
+/// line with its `built_on` list runs to 3 KB); an hour of handouts on 2026-12-05.
+const TAIL: u64 = 16 << 10;
+
+/// The memory reading at the clone and the handout's line under it.
+pub(super) struct Memory {
+    at: Use,
+    line: u64,
+}
+
+impl Memory {
+    /// The handout's reading under the git common directory `common`: `cgroup` this container's own where the sampler's row is
+    /// stale, `proc` the runners' reserve's walk - taken only near the line, where a refusal is possible; none unread.
+    pub(super) fn read(common: &Path, cgroup: &Path, proc: &Path) -> Option<Self> {
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "epoch seconds"
+        )]
+        let now = crate::shared::checks::now() as u64;
+        let at = memuse::reading(&common.join(memuse::SAMPLES), cgroup, now)?;
+        let floor = at
+            .line(memuse::REFUSE_FRAC)
+            .saturating_sub(2 * memuse::RESERVE_BYTES);
+        let reserve = if at.used > floor {
+            memuse::reserve(proc, common)
+        } else {
+            0
+        };
+        Some(Self {
+            at,
+            line: at.handout_line(reserve),
+        })
+    }
+
+    /// The refusal past the line - every ordinary pick's, and past its share a measurement's - none under it.
+    fn past(&self, measurement: bool) -> Option<String> {
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "a positive GiB figure"
+        )]
+        let share = (memuse::MEASURE_SHARE_GIB * memuse::GIB) as u64;
+        let bar = if measurement {
+            self.line.saturating_add(share)
+        } else {
+            self.line
+        };
+        let past = if measurement {
+            " and a measurement's share past it"
+        } else {
+            ""
+        };
+        (self.at.used > bar).then(|| {
+            format!(
+                "builder-tree refuses every tree: memory in use is {} of {} GiB, past the line of {} GiB{past} (470 T25, T38)",
+                memuse::gib(self.at.used),
+                memuse::gib(self.at.max),
+                memuse::gib(self.line),
+            )
+        })
+    }
+}
+
+/// The cgroup directory the reading falls back to: `POOL_IDLE_CGROUP` where set, else none in a test or a suite (`suite`: it names
+/// its clone) - the container's own figure is no world a case builds - else `/sys/fs/cgroup`.
+pub(super) fn cgroup(suite: bool) -> PathBuf {
+    let live = if suite || cfg!(test) {
+        ""
+    } else {
+        "/sys/fs/cgroup"
+    };
+    crate::shared::env::opt("POOL_IDLE_CGROUP").map_or_else(|| PathBuf::from(live), PathBuf::from)
+}
+
+/// Before the ranking (the slow part), under the git common directory `common`: the count reached with a tree free, the memory line
+/// passed by a measurement's share, or a `SCHED_OK` ground (`skip`) naming the tool's refusal that stands - each refuses every pick.
+pub(super) fn before(
+    common: &Path,
+    builders: usize,
+    skip: &str,
+    memory: Option<&Memory>,
+) -> Option<String> {
+    let trees = builder_pool::read(common);
+    let outside = repairs::runner_held(common, &trees).len();
+    let held = trees.iter().filter(|t| !t.free()).count() - outside;
+    let free = trees.iter().any(|t| t.free() && t.tree.is_dir());
+    if free && held >= builders {
+        return Some(format!(
+            "builder-tree refuses every tree: {held} builders' trees are held, at or past the builder count of {builders} (470 T66)"
+        ));
+    }
+    memory
+        .and_then(|m| m.past(true))
+        .or_else(|| standing(common, skip))
+}
+
+/// After the ranking: the memory line passed for the pick `i`, a measurement held on its share.
+pub(super) fn after(i: &Idle, memory: Option<&Memory>) -> Option<String> {
+    let measurement = i.unlisted.first().map_or_else(
+        || i.command.contains("KIND=measurement"),
+        |u| u.kind == "measurement",
+    );
+    memory.and_then(|m| m.past(measurement))
+}
+
+/// A `SCHED_OK` ground that names the tool's refusal (`refused`), where the pool's log's newest release or refusal is a refusal.
+fn standing(common: &Path, skip: &str) -> Option<String> {
+    if !skip.to_lowercase().contains("refused") {
+        return None;
+    }
+    let mut file = std::fs::File::open(common.join(builder_queue::LOG)).ok()?;
+    let len = file.metadata().ok()?.len();
+    file.seek(SeekFrom::Start(len.saturating_sub(TAIL))).ok()?;
+    let mut tail = Vec::new();
+    file.read_to_end(&mut tail).ok()?;
+    let last = String::from_utf8_lossy(&tail)
+        .lines()
+        .rev()
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .find(|v| {
+            matches!(
+                v["event"].as_str(),
+                Some("release" | "count-refused" | "memory-refused")
+            )
+        })?;
+    let text = |k: &str| last[k].as_str().unwrap_or_default().to_owned();
+    let event = text("event");
+    (event != "release").then(|| {
+        format!(
+            "SCHED_OK: {skip} - the pool's log holds {event} of {} at {}, no tree released since",
+            text("detail"),
+            text("utc")
+        )
+    })
+}

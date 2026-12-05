@@ -55,6 +55,13 @@ pub const GIB: f64 = 1_073_741_824.0;
 /// builders' build slots, so reserving their whole peaks (the tier's 3.29, the gate's 4.28 GiB over the idle floor) on top of the
 /// builders' counted them twice.
 pub const RESERVE_BYTES: u64 = 970_000_000;
+// GUARD_EDIT_OK: feature 470 T140 - the samples file and a measurement's share, moved here so the pool-idle Stop reads the line as the handout does
+/// The clone's sampler's file under its git common directory, whose newest row is the reading where fresh.
+pub const SAMPLES: &str = "l7r-events/samples/mem-samples.jsonl";
+/// The share past the line a measurement's warm handout takes (470 T47), GiB. GUESS: a measurement session's own shell, its scripts
+/// and the gate binary reading logs, well under one; at a 10 GiB cap with nothing reserved, line and share are 7.00 GiB, 1.38 under
+/// memguard's 9.0 GB kill. A knob, never a target. Read by `make builder-tree` and the pool-idle Stop (470 T140).
+pub const MEASURE_SHARE_GIB: f64 = 1.0;
 
 /// Memory in use against a cap, in bytes, and whose it is: `shared` (the containers' slice, sampled) or `own` (this container).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

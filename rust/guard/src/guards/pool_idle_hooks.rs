@@ -140,6 +140,10 @@ pub(crate) enum Said {
     /// `develop` and `origin/main` as they are (`shared::base_refused`), so every handout would be refused - the refusal, and the git
     /// common directory whose said-once record names it once.
     Waits(Refused, PathBuf),
+    // GUARD_EDIT_OK: feature 470 T140 - the handout would refuse every pick (the count, the memory line, or a SCHED_OK naming a refusal that stands)
+    /// Not held, recorded: `make builder-tree` itself would refuse every pick - the builder count reached, the memory line passed, or
+    /// a `SCHED_OK` naming the tool's refusal that the pool's log holds with no tree released since ([`full`]) - its reason.
+    Refused(String),
 }
 
 /// The lane rule's escape, which starts its line as [`ESCAPE`] does.
@@ -541,6 +545,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         ),
         // GUARD_EDIT_OK: feature 470 T108 - a refused base's pass recorded
         Said::Waits(r, _) => log("passed", r.said.trim(), "base-refused"),
+        // GUARD_EDIT_OK: feature 470 T140 - the handout's own refusal of every pick recorded as the pass's reason
+        Said::Refused(why) => log("passed", why, "handout-refused"),
         Said::Held(i) => log(
             "blocked",
             &format!("{} free, {} READY", i.tree.display(), i.tasks),
@@ -639,17 +645,32 @@ pub(crate) fn judge(input: &Value, clone: Option<&Path>, builders: usize) -> Sai
     }
     // where nothing stands to hand out the escape passes, recorded with its reason
     let passed = |said: Said| escape.clone().map_or(said, Said::Escaped);
+    // GUARD_EDIT_OK: feature 470 T140 - the handout's own refusal of every pick (the count, the memory line, a SCHED_OK naming a refusal that stands) passes the Stop
+    let common = common_of(clone);
+    let env = |n: &str| crate::shared::env::opt(n);
+    let proc = PathBuf::from(env("POOL_IDLE_PROC").unwrap_or_else(|| "/proc".to_owned()));
+    let memory = full::Memory::read(
+        &common,
+        &full::cgroup(env("POOL_IDLE_ROOT").is_some()),
+        &proc,
+    );
+    if let Some(why) = full::before(&common, builders, &skip, memory.as_ref()) {
+        return Said::Refused(why);
+    }
     match builder_queue::idle_past(clone, builders, &skip) {
         Verdict::Quiet => passed(Said::Quiet),
         Verdict::Unread(why) => passed(Said::Unread(why)),
-        // GUARD_EDIT_OK: feature 470 T108 - a refused base holds no stop over a pick that must start at develop's base
-        Verdict::Idle(i) => match base_refused::standing(&common_of(clone)).filter(|_| !i.blocking)
-        {
-            Some(r) => passed(Said::Waits(r, common_of(clone))),
-            // GUARD_EDIT_OK: feature 470 T133 - a pick no decision holds is held over a POOL_IDLE_OK, its reason recorded
-            None => match escape {
-                Some(why) => Said::Undecided(i, why),
-                None => Said::Held(i),
+        // GUARD_EDIT_OK: feature 470 T140 - past the memory line the pick's handout is refused (a measurement's on its share held)
+        Verdict::Idle(i) => match full::after(&i, memory.as_ref()) {
+            Some(why) => Said::Refused(why),
+            // GUARD_EDIT_OK: feature 470 T108 - a refused base holds no stop over a pick that must start at develop's base
+            None => match base_refused::standing(&common).filter(|_| !i.blocking) {
+                Some(r) => passed(Said::Waits(r, common)),
+                // GUARD_EDIT_OK: feature 470 T133 - a pick no decision holds is held over a POOL_IDLE_OK, its reason recorded
+                None => match escape {
+                    Some(why) => Said::Undecided(i, why),
+                    None => Said::Held(i),
+                },
             },
         },
     }
@@ -659,7 +680,10 @@ pub(crate) fn judge(input: &Value, clone: Option<&Path>, builders: usize) -> Sai
 pub(crate) fn refusal(said: &Said) -> Option<String> {
     match said {
         // GUARD_EDIT_OK: feature 470 T108 - a refused base says no block
-        Said::Quiet | Said::Escaped(_) | Said::Unread(_) | Said::Waits(..) => None,
+        // GUARD_EDIT_OK: feature 470 T140 - the handout's refusal of every pick says no block
+        Said::Quiet | Said::Escaped(_) | Said::Unread(_) | Said::Waits(..) | Said::Refused(_) => {
+            None
+        }
         // GUARD_EDIT_OK: feature 470 T133 - a POOL_IDLE_OK over an undecided pick: the pick named, then the held block (its reason in the log alone, message-check r2)
         Said::Undecided(i, _) => Some(format!(
             "pool-idle: {TOKEN} does not clear {} - only a recorded decision does.\n{}",
@@ -733,6 +757,9 @@ fn pick(i: &Idle) -> &str {
 
 // GUARD_EDIT_OK: feature 470 T33 - the transcript's reading of a background lane-wait, its own module
 mod launched;
+
+// GUARD_EDIT_OK: feature 470 T140 - the handout's refusal of every pick read as the handout reads it, its own module
+mod full;
 
 // GUARD_EDIT_OK: feature 470 T59 - the handover rule, its own module
 mod handover;

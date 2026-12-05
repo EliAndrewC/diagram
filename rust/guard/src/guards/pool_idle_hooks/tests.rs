@@ -71,8 +71,11 @@ fn a_subagent_no_clone_the_count_reached_and_a_waiting_or_unread_queue_pass() {
         judge(&stop("done"), Some(&clone.join("specs")), 3),
         Said::Quiet
     );
-    // the settled count reached: one tree is held
-    assert_eq!(judge(&stop("done"), Some(&clone), 1), Said::Quiet);
+    // the settled count reached: one tree is held (passed, the handout's refusal recorded since 470 T140)
+    assert!(matches!(
+        judge(&stop("done"), Some(&clone), 1),
+        Said::Refused(_)
+    ));
     // the queue's one entry waits on the session (a GM wait holds only by an open question, 468 T90); the one READY entry runs
     // alone and a tree is held
     for waits in ["session", "alone"] {
@@ -910,6 +913,8 @@ fn the_sessions_own_tree_is_the_work_tree_its_cwd_stands_in() {
 
 // GUARD_EDIT_OK: feature 470 T108 - the handout's refused base holds no Stop, its own module (the file-scale bar)
 mod base;
+// GUARD_EDIT_OK: feature 470 T140 - the Stop passed where the handout would refuse every pick, its own module (the file-scale bar)
+mod full;
 // GUARD_EDIT_OK: lane-161 fix-up r210 - the SessionStart hand-off through the guard, a module of its own (the file-scale bar)
 mod resume;
 // GUARD_EDIT_OK: feature 468 T163 - a SCHED_OK remembered until its pick changes, its own module (the file-scale bar)
