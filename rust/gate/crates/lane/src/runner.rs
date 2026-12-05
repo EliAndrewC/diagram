@@ -551,16 +551,11 @@ fn start_built(
     )
 }
 
-/// `kill -<sig> -- -<pgid>`: the runner's whole process group, its gate's children with it; a start that failed for a passing
-/// reason made again (462 T639: a `kill` not started left the runner alive with nothing said).
-fn kill_group(sig: &str, pid: u32) {
-    let _ = l7r_gate_core::spawn::spawn(
-        std::process::Command::new("kill")
-            .args([&format!("-{sig}"), "--", &format!("-{pid}")])
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null()),
-    )
-    .and_then(|mut c| c.wait());
+/// The runner's whole process group, its gate's children with it, sent `sig` by kill(2) itself (468 T188: a `kill` program cannot
+/// start at the container's process limit; 462 T639 found one not started left the runner alive with nothing said).
+fn kill_group(sig: i32, pid: u32) {
+    let group = i32::try_from(pid).map_or(Vec::new(), |g| vec![-g]);
+    crate::dispatch::builder::signal(&group, sig);
 }
 
 /// GUESS: how long a `NOW=1` stop waits after its KILL for the lock to be let go, at the least. A KILL cannot be caught, so the wait
@@ -571,9 +566,9 @@ pub const KILL_WAIT_S: f64 = 10.0;
 /// `NOW=1`'s end of the runner `pid` holding the lock file `lock` (the lane's or the correctness tier's): its group sent TERM, then
 /// KILL where the lock is still held after `wait_s`, and the lock waited for again, at least [`KILL_WAIT_S`].
 fn end_now(pid: u32, lock: &Path, wait_s: f64) {
-    kill_group("TERM", pid);
+    kill_group(crate::dispatch::builder::SIGTERM, pid);
     if !within(wait_s, || !held_at(lock)) {
-        kill_group("KILL", pid);
+        kill_group(crate::dispatch::builder::SIGKILL, pid);
         within(wait_s.max(KILL_WAIT_S), || !held_at(lock));
     }
 }

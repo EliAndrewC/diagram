@@ -259,14 +259,14 @@ pub(super) fn overtaken(l: &Lane, todo: &[&HandIn], fetch: Option<&Path>) -> boo
 /// The gate `pid` stopped: it and every process under it sent TERM (`dispatch::builder::descendants`), never its process group,
 /// which is the runner's own.
 fn stop(pid: u32) {
-    let below = crate::dispatch::builder::descendants(Path::new("/proc"), pid);
-    let pids = std::iter::once(pid).chain(below).map(|p| p.to_string());
-    let args: Vec<String> = std::iter::once("-TERM".to_owned()).chain(pids).collect();
-    let _ = l7r_gate_core::spawn::output(
-        std::process::Command::new("kill")
-            .args(&args)
-            .stdin(std::process::Stdio::null()),
-    );
+    use crate::dispatch::builder::{descendants, signal, SIGTERM};
+    let below = descendants(Path::new("/proc"), pid);
+    let pids: Vec<i32> = std::iter::once(pid)
+        .chain(below)
+        .filter_map(|p| i32::try_from(p).ok())
+        .collect();
+    // by kill(2), no `kill` program to fail at the process limit (468 T188)
+    signal(&pids, SIGTERM);
 }
 
 /// Whether `r` is a red the fix-up is owed for while the gate runs (the module's doc), read against `changes`.

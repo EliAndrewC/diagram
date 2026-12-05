@@ -485,6 +485,27 @@ fn a_stop_ends_the_builder_s_group() {
     assert!(!status.success());
 }
 
+/// 468 T188: [`stop`] starts no process, so a container at its process limit still stops the builder - the group's member that
+/// is not its leader ended too, and a pid no `i32` holds sends nothing. Red before: the `kill` program it started could not start
+/// (absent from the PATH, as at `pids.max`), and the builder at work ran on.
+#[test]
+fn a_stop_starts_no_process_and_ends_the_group_s_members() {
+    let mut leader = Command::new("sleep")
+        .arg("30")
+        .process_group(0)
+        .spawn()
+        .unwrap();
+    let mut member = Command::new("sleep")
+        .arg("30")
+        .process_group(i32::try_from(leader.id()).unwrap())
+        .spawn()
+        .unwrap();
+    stop(&[u32::MAX]);
+    stop(&[leader.id()]);
+    assert!(!leader.wait().unwrap().success());
+    assert!(!member.wait().unwrap().success());
+}
+
 /// 468 T152 (the GM 2026-12-04: a defect counts "only if defect means a real defect and not a lint error we're trivially fixing
 /// which shouldn't even be its own task"): lane-125's f183 (468 T113, a doc line put above the wrong function), folded by its
 /// fix-up check's carry, is in the next fix-up's list to mend - another batch's - with its text; that builder started, it is

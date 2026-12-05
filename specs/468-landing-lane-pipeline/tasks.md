@@ -24,6 +24,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T188 [bugfix] lane test runner::run::tests::stream::at_lane_dispatch_runner_an_appended_red_restarts_the_started_builder_in_its_tree is flaky: failed once (stream.rs:926, 'the builder at work is stopped', its 250x20 ms wait for the old builder's exit) in a whole-crate rust/gate/crates/lane run on 2026-12-05 beside other builds, passed on rerun of the stream module; found by 468 T186's builder, no lane code changed
       research: rendering
+- [ ] T189 [bugfix] three more stops send their signal through a started kill program, which cannot start at the container's pids.max (2,048, hit 587 times by 2026-12-05) and fails silently - rust/gate/crates/measure/src/measure/sampler.rs:596 and :663, rust/gate/crates/rustc/src/rustc/prewarm.rs:172; 468 T188 moved the lane crate's three to kill(2) (dispatch::builder::signal)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
