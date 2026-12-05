@@ -2336,17 +2336,19 @@ gate via the *Constitution Check* section of `plan-template.md`.
 
 **The feature number is CLAIMED, never computed (feature 197, GM 2026-09-07)**
 A spec-kit feature's number comes from `make claim SLUG=<kebab-slug>`, run
-from the session's clone, and from nothing else - not from a scan of
-`specs/`, not from the highest number in a listing, not from a peer session.
-The target holds one `flock` on the mirror while it reads every place a
-claim can exist (main's `specs/`, its fetched `origin/main`, EVERY clone's
-`specs/`, its own ledger), creates `specs/NNN-<slug>/` in the clone before
+from the session's tree under `/diagram/.worktrees/` (never `/diagram`
+itself), and from nothing else - not from a scan of `specs/`, not from the
+highest number in a listing, not from a peer session. The target holds one
+`flock` under `/diagram/.specify/` while it reads every place a claim can
+exist (`/diagram`'s `specs/`, its fetched `origin/main`, EVERY tree's
+`specs/` under `/diagram/.worktrees/` and every parked session clone's,
+its own ledger), creates `specs/NNN-<slug>/` in the caller's tree before
 releasing, and prints the `SPECIFY_FEATURE` / `SPECIFY_FEATURE_DIRECTORY`
 exports the chain needs. Why: the GM runs several sessions at once, and a
 number read from a listing is stale the moment a sibling reads the same
 listing - fourteen numbers were claimed twice that way, and main carries two
-features numbered 195. The lock and the ledger are host state under the
-mirror's `.specify/` (gitignored, on the volume, derivable), so a fresh
+features numbered 195. The lock and the ledger are host state under
+`/diagram/.specify/` (gitignored, on the volume, derivable), so a fresh
 container needs nothing regenerated. `PEEK=1` looks without claiming. The
 old "renumber the unpushed spec on collision" rule survives only for a spec
 pushed to GitHub from outside the container between the last `sync-in` and
