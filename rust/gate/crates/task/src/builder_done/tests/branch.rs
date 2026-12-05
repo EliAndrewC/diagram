@@ -138,3 +138,37 @@ fn at_done_ref_a_handout_is_detached_and_a_hand_in_keeps_its_done_refs() {
     );
     assert_eq!(git(&root, &["for-each-ref", "refs/heads/task/"]), "");
 }
+
+/// 463 T161: at `branch` a held tree's task branch at its base is no hand-in - another tree's hand-in, reading it carried (the base
+/// is the clone's HEAD), leaves it and the tree on it; its own hand-in (`dones`) passes it over too; once handed in, it is read.
+#[test]
+fn a_task_branch_a_held_tree_stands_on_is_no_hand_in_and_is_never_deleted_under_it() {
+    let (dir, root) = world("branch-held");
+    hand_in_ref(&root, "branch");
+    let mut e = env(&dir);
+    e.prewarm = false;
+    let took = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
+    let b1 = PathBuf::from(took.stdout.trim());
+    assert_eq!(on(&b1), "refs/heads/task/9001-T01");
+    let names = |root: &Path| -> Vec<String> {
+        super::super::dones(root)
+            .unwrap()
+            .into_iter()
+            .map(|d| d.name)
+            .collect()
+    };
+    assert!(names(&root).is_empty(), "{:?}", names(&root));
+    let took = builder_tree::run(&words(&["take", "T03", "9001"]), &root, &e);
+    let b2 = PathBuf::from(took.stdout.trim());
+    put(&b2, "scripts/m.py", "m = 1\n");
+    let said = done(&root, &e, "T03", "9001 T03: beside a held tree", "");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(on(&b1), "refs/heads/task/9001-T01");
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    assert_eq!(git(&root, &["rev-parse", "refs/heads/task/9001-T01"]), base);
+    assert_eq!(names(&root), ["9001-T03"]);
+    put(&b1, "scripts/n.py", "n = 1\n");
+    let said = done(&root, &e, "T01", "9001 T01: its own", "");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(names(&root), ["9001-T01", "9001-T03"]);
+}

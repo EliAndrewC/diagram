@@ -120,3 +120,34 @@ fn a_git_that_did_not_start_or_failed_is_said_never_read_as_none() {
     assert!(err.contains("git failed"), "{err}");
     assert!(commits(&tmp).is_err());
 }
+
+/// 463 T161: a task branch a worktree's HEAD names - a held tree's handout branch at its base, before any hand-in - is passed over,
+/// whichever tree asks; detached (the hand-in, T158), it is read again. A done ref is never checked out, so is always read.
+#[test]
+fn read_passes_over_a_task_branch_a_worktree_stands_on() {
+    let tmp = TempDir::new("task-refs-checked-out");
+    let clone = tmp.join("clone");
+    std::fs::create_dir_all(&clone).unwrap();
+    git(&clone, &["init", "-q", "-b", "main"]);
+    git(&clone, &["commit", "-q", "--allow-empty", "-m", "a"]);
+    let a = git(&clone, &["rev-parse", "HEAD"]);
+    git(&clone, &["update-ref", &format!("{DONE_REFS}451-T5"), &a]);
+    git(&clone, &["branch", &branch_of("463", &["T7"]), &a]);
+    let tree = tmp.join("b1");
+    let at = tree.to_str().unwrap();
+    let six = branch_of("463", &["T6"]);
+    git(&clone, &["worktree", "add", "-q", "-b", &six, at, &a]);
+    let read_names =
+        |dir: &Path| -> Vec<String> { read(dir).unwrap().into_iter().map(|r| r.name).collect() };
+    // the clone, the held tree and the git common directory each read the branch the tree stands on as none
+    for dir in [clone.clone(), tree.clone(), clone.join(".git")] {
+        assert_eq!(read_names(&dir), ["463-T7", "451-T5"], "{}", dir.display());
+    }
+    // the clone's own HEAD on a task branch is passed over as well
+    git(&clone, &["checkout", "-q", &branch_of("463", &["T7"])]);
+    assert_eq!(read_names(&clone), ["451-T5"]);
+    git(&clone, &["checkout", "-q", "main"]);
+    // detached, the tree's branch is a hand-in again
+    git(&tree, &["checkout", "-q", "--detach"]);
+    assert_eq!(read_names(&clone), ["463-T6", "463-T7", "451-T5"]);
+}

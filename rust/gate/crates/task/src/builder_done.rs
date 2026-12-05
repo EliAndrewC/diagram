@@ -138,7 +138,9 @@ impl Done {
 /// for, or why they could not be read ([`dones_of`]). One `for-each-ref` over T148's two prefixes, each ref read back by its
 /// reader's [`task_refs::names`]: a carry's key (time and subject) is asked in the same read, which `task_refs::read` does not give.
 fn dones(clone: &Path) -> Result<Vec<Done>, String> {
-    let format = "--format=%(refname)%09%(objectname)%09%(authordate:unix)%09%(subject)";
+    // 463 T161: the worktree a task branch is checked out in, passed over (`task_refs::checked_out`)
+    let format =
+        "--format=%(refname)%09%(objectname)%09%(worktreepath)%09%(authordate:unix)%09%(subject)";
     dones_of(
         crate::git_out(
             clone,
@@ -164,8 +166,9 @@ fn dones_of(
     Ok(String::from_utf8_lossy(&o.stdout)
         .lines()
         .filter_map(|l| {
-            let mut parts = l.splitn(3, '\t');
-            Some((parts.next()?, parts.next()?, parts.next()?))
+            let mut parts = l.splitn(4, '\t');
+            let (refname, sha, at) = (parts.next()?, parts.next()?, parts.next()?);
+            (!task_refs::checked_out(at)).then_some((refname, sha, parts.next()?))
         })
         .flat_map(|(refname, sha, key)| {
             task_refs::names(refname).into_iter().map(|name| Done {

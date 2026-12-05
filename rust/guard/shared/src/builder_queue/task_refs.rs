@@ -18,6 +18,21 @@ use super::DONE_REFS;
 /// Where a handout's task branch is kept: `refs/heads/task/<feature>-<T1>[+<T2>...]` (D5).
 pub const TASK_BRANCHES: &str = "refs/heads/task/";
 
+/// [`read`]'s `for-each-ref` format: a ref's full name, its commit and the worktree its branch is checked out in, empty where none.
+pub const CHECKED_OUT_FORMAT: &str = "--format=%(refname)%09%(objectname)%09%(worktreepath)";
+
+/// A TASK BRANCH A WORKTREE STANDS ON IS NO HAND-IN YET (463 T161): at `hand-in-ref` `branch` a handout checks its tree out on its
+/// task branch at its base, before any hand-in (T158), and the hand-in detaches the tree before it keeps its commit there. Read as
+/// a hand-in, the branch at its base was the builder's own hand-in's `done and not yet carried` refusal where the base is not on
+/// `origin/main` (start-base `develop`), and where it is, read carried, any other hand-in or a carry deleted it under the held tree
+/// (`git update-ref -d` asks no worktree). So every reader passes over a ref git's `%(worktreepath)` names a worktree for - any
+/// worktree's HEAD, the main one's too: git's own reading of `<common>/worktrees/*/HEAD`, in the same `for-each-ref`. A done ref is
+/// never checked out.
+#[must_use]
+pub fn checked_out(worktreepath: &str) -> bool {
+    !worktreepath.trim().is_empty()
+}
+
 /// One name a hand-in ref stands for: the ref's full name, its commit, and the done-ref name `<feature>-<task>` (a branch gives
 /// one a task).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -94,7 +109,7 @@ pub fn read(dir: &Path) -> Result<Vec<TaskRef>, String> {
     read_of(
         crate::spawn::output(std::process::Command::new("git").arg("-C").arg(dir).args([
             "for-each-ref",
-            "--format=%(refname)%09%(objectname)",
+            CHECKED_OUT_FORMAT,
             DONE_REFS,
             TASK_BRANCHES,
         ])),
@@ -119,7 +134,11 @@ fn read_of(ran: std::io::Result<std::process::Output>, dir: &Path) -> Result<Vec
     }
     Ok(String::from_utf8_lossy(&o.stdout)
         .lines()
-        .filter_map(|l| l.split_once('\t'))
+        .filter_map(|l| {
+            let mut parts = l.splitn(3, '\t');
+            let (refname, commit) = (parts.next()?, parts.next()?);
+            (!checked_out(parts.next().unwrap_or(""))).then_some((refname, commit))
+        })
         .flat_map(|(refname, commit)| {
             names(refname).into_iter().map(|name| TaskRef {
                 refname: refname.to_owned(),

@@ -84,7 +84,8 @@ fn done_refs_git_could_not_read_are_said_never_read_as_none() {
     // a read that ran: its lines, each a done commit
     let ran = std::process::Output {
         status: std::os::unix::process::ExitStatusExt::from_raw(0),
-        stdout: b"refs/l7r/done/9001-T01\tabc\t17\tm\nbroken\nrefs/heads/main\tdef\t18\tn\nrefs/heads/task/9001-T02+T03\tfed\t19\to\n".to_vec(),
+        // 463 T161: a task branch a worktree stands on (its third field) is passed over
+        stdout: b"refs/l7r/done/9001-T01\tabc\t\t17\tm\nbroken\nrefs/heads/main\tdef\t\t18\tn\nrefs/heads/task/9001-T02+T03\tfed\t\t19\to\nrefs/heads/task/9001-T04\tbee\t/p/b1\t20\tq\n".to_vec(),
         stderr: Vec::new(),
     };
     let read = super::super::dones_of(Ok(ran), clone).unwrap();
