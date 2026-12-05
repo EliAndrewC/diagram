@@ -11,7 +11,7 @@ use l7r_gate_core::Reply;
 
 use serde_json::{json, Value};
 
-use super::{guard_file, quoted, run, TRAILER};
+use super::{guard_file, quoted, run, trailer};
 use crate::builder_tree::tests::{env, pool_of, words, world};
 use crate::builder_tree::{self, Env};
 
@@ -58,7 +58,7 @@ fn a_tree_is_committed_kept_and_released_in_one_call_and_its_commit_outlives_the
     let sha = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
     assert_eq!(
         git(&root, &["log", "-1", "--format=%P%n%B", &sha]),
-        format!("{head}\n9001 T01: the reader reads\n\n{TRAILER}")
+        format!("{head}\n9001 T01: the reader reads\n\n{}", trailer())
     );
     assert_eq!(
         git(&root, &["show", "--name-only", "--format=", &sha]),
@@ -268,7 +268,10 @@ fn a_guard_file_is_committed_only_with_its_reason_and_the_refusal_prints_the_re_
             &root,
             &["log", "-1", "--format=%B", "refs/l7r/done/9001-T01"]
         ),
-        format!("9001 T01: it's built\nGUARD_EDIT_OK: adding an operation\n\n{TRAILER}")
+        format!(
+            "9001 T01: it's built\nGUARD_EDIT_OK: adding an operation\n\n{}",
+            trailer()
+        )
     );
     assert_eq!(quoted("a b"), "'a b'");
     for held in [

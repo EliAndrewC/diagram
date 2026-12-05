@@ -159,10 +159,13 @@ pub(super) fn off_staging_of(clone: &Path, read: Result<Vec<Done>, String>) -> S
     }
     let common = l7r_shared::layout::common_dir(clone);
     let lines = done_lines(common.as_deref());
-    let mut out = format!(
-        "builder-done: {} done commit(s) {STAGING} does not hold:\n",
-        off.len()
-    );
+    let pool = common
+        .as_deref()
+        .map(l7r_shared::builder_pool::read)
+        .unwrap_or_default();
+    let off_count = off.len();
+    let mut shown = off_count;
+    let mut out = head(off_count);
     for d in off {
         let last = lines.iter().rev().find(|l| l["commit"] == d.sha.as_str());
         let field = |k: &str| last.and_then(|l| l[k].as_str());
@@ -187,9 +190,48 @@ pub(super) fn off_staging_of(clone: &Path, read: Result<Vec<Done>, String>) -> S
                 "  {name} {short} (the lane's repair {r}) - waits on its batch, which carries it: make lane"
             )
             }
-        } else {
+        } else if lost(clone, &all, d, &pool) {
             writeln!(out, "  {name} {short} - NEVER REACHED STAGING (lost work): make carry COMMIT={} in a tree at staging, then make file-staged", d.sha)
+        } else {
+            shown -= 1;
+            Ok(())
         };
     }
-    out
+    if shown == 0 {
+        return String::new();
+    }
+    out.replacen(&head(off_count), &head(shown), 1)
+}
+
+/// The check's first line, for `n` refs.
+fn head(n: usize) -> String {
+    format!("builder-done: {n} done commit(s) {STAGING} does not hold:\n")
+}
+
+/// Whether the ref `d` stands at is LOST WORK (468 T196): no task it stands for (`all`'s under its name) is held in `pool`, so no
+/// hand-in is still to come, and its tip carries a commit, a merge's aside, that neither `staging` nor `origin/main` reaches. WHY:
+/// 470 T125's hand-in named task/463-T035+T190 at 01670440b3, a take-main merge, as lost work while its builder was mid-hand-in
+/// (its tree detached, so 463 T161's checked-out pass did not hold), and that hand-in's 992e0eccd2 reached staging a minute later.
+/// A merge's own resolution is not read as a change: a take-main merge's content reaches staging through the hand-in. A git that
+/// cannot answer reads as lost, so the notice is said, never dropped.
+fn lost(clone: &Path, all: &[Done], d: &Done, pool: &[l7r_shared::builder_pool::Tree]) -> bool {
+    let held = all.iter().filter(|o| o.refname == d.refname).any(|o| {
+        let (f, t) = o.name.rsplit_once('-').unwrap_or_default();
+        pool.iter().any(|h| {
+            h.tasks
+                .iter()
+                .any(|x| *x == format!("{f}:{t}") || (h.feature == f && x == t))
+        })
+    });
+    if held {
+        return false;
+    }
+    let mut args = vec!["rev-list", "--no-merges", "-n1", d.sha.as_str(), "--not"];
+    for rev in [STAGING, "refs/remotes/origin/main"] {
+        if super::git(clone, &["rev-parse", "-q", "--verify", rev]).0 {
+            args.push(rev);
+        }
+    }
+    let (ok, carried, _) = super::git(clone, &args);
+    !ok || !carried.trim().is_empty()
 }

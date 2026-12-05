@@ -35,7 +35,10 @@ fn a_found_tree_s_commit_made_elsewhere_is_kept_as_a_hand_in() {
     );
     assert_eq!(
         f.message(),
-        format!("the subject\nGUARD_EDIT_OK: the reason given\n\n{TRAILER}\n")
+        format!(
+            "the subject\nGUARD_EDIT_OK: the reason given\n\n{}\n",
+            super::super::trailer()
+        )
     );
     // MSG's body after a blank line, the Decisions list (461 T171), kept between the subject and the guard line
     let listed = super::super::found(
@@ -47,7 +50,10 @@ fn a_found_tree_s_commit_made_elsewhere_is_kept_as_a_hand_in() {
     .unwrap();
     assert_eq!(
         listed.message(),
-        format!("the subject\n\nDecisions:\n- one: its why\n\n{TRAILER}\n")
+        format!(
+            "the subject\n\nDecisions:\n- one: its why\n\n{}\n",
+            super::super::trailer()
+        )
     );
     // 461 T176: a re-run carries MSG whole - the subject, a blank line and the body - so the Decisions list is not lost
     assert_eq!(

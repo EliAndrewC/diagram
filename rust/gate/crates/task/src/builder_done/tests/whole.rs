@@ -177,7 +177,7 @@ fn a_hand_in_names_each_task_built_here_after_its_handed_in_line() {
 #[test]
 fn a_task_branch_staging_lacks_is_listed_once_by_its_full_name() {
     // 463 T152 (step 9, unit B2e): a hand-in kept on a two-task branch is one ref, named in full, not `refs/l7r/done/` and a name
-    let (_dir, root, _e, tree) = held("done-off-branch", "T01");
+    let (_dir, root, _e, tree) = held("done-off-branch", "T09");
     git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
     put(&tree, "scripts/e.py", "v = 1\n");
     git(&tree, &["add", "-A"]);
@@ -220,5 +220,94 @@ fn a_build_half_s_branch_across_two_features_names_the_other_s_task_with_its_fea
     assert!(
         said.contains(&format!("  refs/heads/task/9001-T01+9002-T05 {} (a build half) - waits on its closing half: make builder-brief T=T01,9002:T05 F=9001 KIND=closing-half\n", &half[..10])),
         "{said}"
+    );
+}
+
+/// A take-main merge commit in `root`: `staging`'s tip merged with a commit `origin/main` holds (its subject `subject`), as a task
+/// branch's tip stands at its handout's base.
+fn take_main(root: &Path, tag: &str) -> String {
+    let base = git(root, &["rev-parse", "refs/heads/staging"]);
+    let tree = git(root, &["rev-parse", "HEAD^{tree}"]);
+    let main = git(
+        root,
+        &[
+            "commit-tree",
+            &tree,
+            "-p",
+            &base,
+            "-m",
+            &format!("main's own {tag}"),
+        ],
+    );
+    git(root, &["update-ref", "refs/remotes/origin/main", &main]);
+    git(
+        root,
+        &[
+            "commit-tree",
+            &tree,
+            "-p",
+            &base,
+            "-p",
+            &main,
+            "-m",
+            "take main: origin/main merged into develop",
+        ],
+    )
+}
+
+#[test]
+fn a_task_branch_whose_builder_still_holds_its_tree_is_no_lost_work() {
+    // 468 T196: 470 T125's hand-in named task/463-T035+T190 at 01670440b3, a take-main merge, NEVER REACHED STAGING (lost work) -
+    // its builder was mid-hand-in (its tree held, detached), and its own hand-in 992e0eccd2 reached staging a minute later
+    let (_dir, root, _e, tree) = held("done-off-held", "T01");
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    put(&tree, "scripts/f.py", "u = 1\n");
+    git(&tree, &["add", "-A"]);
+    git(&tree, &["commit", "-qm", "9001 T01: not yet handed in"]);
+    let tip = git(&tree, &["rev-parse", "HEAD"]);
+    git(&tree, &["checkout", "-q", "--detach"]);
+    git(&root, &["update-ref", "refs/heads/task/9001-T01+T07", &tip]);
+    assert_eq!(super::super::off_staging(&root), "");
+}
+
+#[test]
+fn a_released_task_branch_at_a_take_main_merge_carries_no_change_of_its_own() {
+    // 468 T196: a take-main merge's content reaches staging through the hand-in; only a change neither staging nor main holds is lost
+    let (_dir, root, _e, _tree) = held("done-off-merge", "T01");
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    let merge = take_main(&root, "one");
+    git(&root, &["update-ref", "refs/heads/task/9001-T05", &merge]);
+    assert_eq!(super::super::off_staging(&root), "");
+    // a merge whose side carries a commit neither holds still names it lost
+    let base = git(&root, &["rev-parse", "refs/heads/staging"]);
+    let tree = git(&root, &["rev-parse", "HEAD^{tree}"]);
+    let own = git(
+        &root,
+        &[
+            "commit-tree",
+            &tree,
+            "-p",
+            &base,
+            "-m",
+            "9001 T05: its own work",
+        ],
+    );
+    let lost = git(
+        &root,
+        &[
+            "commit-tree",
+            &tree,
+            "-p",
+            &base,
+            "-p",
+            &own,
+            "-m",
+            "take main: again",
+        ],
+    );
+    git(&root, &["update-ref", "refs/heads/task/9001-T05", &lost]);
+    assert_eq!(
+        super::super::off_staging(&root),
+        format!("builder-done: 1 done commit(s) refs/heads/staging does not hold:\n  refs/heads/task/9001-T05 {} - NEVER REACHED STAGING (lost work): make carry COMMIT={lost} in a tree at staging, then make file-staged\n", &lost[..10])
     );
 }

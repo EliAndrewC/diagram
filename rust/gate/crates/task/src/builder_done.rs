@@ -69,7 +69,11 @@ use crate::builder_tree::{self, refused, text, Env, Pool};
 use crate::reply;
 
 const USAGE: &str = "usage: make builder-done T=<task(s)> F=<n> MSG=\"<the commit's subject>\" [GUARD=\"<guard-edit reason>\"]\n";
-pub(crate) const TRAILER: &str = "Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>";
+/// The co-author trailer for the model the session runs (468 T197, `trailer.rs`), read from the process's environment.
+#[must_use]
+pub(crate) fn trailer() -> String {
+    trailer::of(&|k| std::env::var(k).ok())
+}
 /// Where a done commit is kept: `refs/l7r/done/<feature>-<task>`. The carry deletes the ref at its verified end (the land crate's
 /// `carry.rs`, `spent`).
 pub const REFS: &str = l7r_shared::builder_queue::DONE_REFS;
@@ -481,6 +485,8 @@ pub struct Found {
     /// The tasks MSG names built in full by this hand-in beside the held ones (`ALSO=`, 468 T161, `also.rs`).
     also: Vec<String>,
     dones: Vec<Done>,
+    /// The co-author trailer, read once at [`found`] (468 T197).
+    trailer: String,
     /// The parts of a step timed since its line was last written (`parts.rs`, 462 T604).
     spans: RefCell<Vec<Part>>,
 }
@@ -576,7 +582,7 @@ impl Found {
         } else {
             format!("\n{}\n", self.body)
         };
-        format!("{}\n{body}{guard}\n{TRAILER}\n", self.subject)
+        format!("{}\n{body}{guard}\n{}\n", self.subject, self.trailer)
     }
 
     /// The stray profile files removed (step 2).
@@ -774,6 +780,7 @@ mod found;
 mod listing;
 mod parts;
 mod pool_log;
+mod trailer;
 mod whole;
 mod withdrawn;
 pub use also::into_msg as also;
