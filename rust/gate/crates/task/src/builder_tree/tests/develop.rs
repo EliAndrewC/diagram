@@ -255,3 +255,73 @@ fn an_origin_handout_records_its_start_at_the_clone_s_head() {
     );
     assert!(crate::git(&root, &["rev-parse", "-q", "--verify", BASE]).0 != Some(0));
 }
+
+/// The pool's log's lines of `event`, parsed.
+fn events(root: &Path, event: &str) -> Vec<serde_json::Value> {
+    std::fs::read_to_string(root.join(".git/builder-pool.log"))
+        .unwrap_or_default()
+        .lines()
+        .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
+        .filter(|v| v["event"] == event)
+        .collect()
+}
+
+#[test]
+fn a_handout_refused_on_main_not_merging_is_logged_and_the_first_handout_past_it_logs_its_end() {
+    // 468 T221: each refusal one `base-refused` line (the files, both tips), the first handout that merges past it one `base-cleared`
+    let (dir, root) = world("pool-develop-episode");
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    commit(&root, "scripts/both.py", "a = 1\n");
+    let develop = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", DEVELOP, &develop]);
+    git(&root, &["reset", "-q", "--hard", "HEAD~1"]);
+    commit(&root, "scripts/both.py", "a = 2\n");
+    let main = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", MAIN, &main]);
+    let e = at_develop(&dir, 0);
+    // a success with no refusal before it logs nothing
+    assert!(events(&root, "base-cleared").is_empty());
+    for _ in 0..2 {
+        let r = run(&words(&["take", "T01", "9001"]), &root, &e);
+        assert_eq!(r.code, 2, "{}", r.stderr);
+    }
+    let refused = events(&root, "base-refused");
+    assert_eq!(refused.len(), 2);
+    assert_eq!(
+        (
+            &refused[0]["develop"],
+            &refused[0]["main"],
+            &refused[0]["stops"],
+            &refused[0]["detail"]
+        ),
+        (
+            &develop.clone().into(),
+            &main.clone().into(),
+            &"scripts/both.py".into(),
+            &"9001 T01".into()
+        )
+    );
+    // develop comes to hold main: the next handout merges, and its end is logged once
+    git(&root, &["update-ref", DEVELOP, &main]);
+    let passed = run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!(passed.code, 0, "{}", passed.stderr);
+    run(&words(&["release", "T01", "9001"]), &root, &e);
+    let again = run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!(again.code, 0, "{}", again.stderr);
+    let cleared = events(&root, "base-cleared");
+    assert_eq!(cleared.len(), 1);
+    assert_eq!(
+        (&cleared[0]["develop"], &cleared[0]["main"]),
+        (&main.clone().into(), &main.into())
+    );
+}
+
+#[test]
+fn a_refusals_stops_are_the_files_the_door_names() {
+    use crate::builder_tree::base::episode::stops;
+    assert_eq!(
+        stops("merge-main: origin/main NOT merged onto refs/heads/develop - the merge stops in Makefile (a file the carry has no rule for), dev/a.md - aborted, the tree back at refs/heads/develop\n"),
+        "Makefile (a file the carry has no rule for), dev/a.md"
+    );
+    assert_eq!(stops("merge-main: refused - no clean tree\n"), "");
+}
