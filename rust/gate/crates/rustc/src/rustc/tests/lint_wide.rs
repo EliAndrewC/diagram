@@ -102,6 +102,8 @@ fn validation_s_lint_runs_its_passes_side_by_side_in_one_wide_slot_and_never_the
         again.stdout
     );
     assert_eq!(lines(&world.target.join("seen")).len(), 4);
+    // nothing owed takes no slot: the all-kept run writes no second mark (468 T233)
+    assert_eq!(lines(&dir.join(FILE)).len(), 1);
 }
 
 #[test]

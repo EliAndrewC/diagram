@@ -91,6 +91,10 @@ pub(in crate::rustc) fn linted_side_by_side(
     owed: &[&PathBuf],
     width: usize,
 ) -> BTreeMap<PathBuf, Ran> {
+    // nothing owed takes no slot and writes no mark, as the lint a crate at a time makes no cargo call (468 T233)
+    if owed.is_empty() {
+        return BTreeMap::new();
+    }
     let mut jobs: Vec<(usize, usize, &[&str])> = owed
         .iter()
         .enumerate()
