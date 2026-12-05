@@ -248,3 +248,27 @@ fn a_spec_only_filing_put_onto_develop_during_a_run_or_a_bisection_is_taken_with
     git(&w.root, &["merge-base", "--is-ancestor", &d, STAGING]);
     assert!(git(&w.root, &["show", &format!("{d}:specs/468-x/tasks.md")]).contains("T10 filed"));
 }
+
+#[test]
+fn a_develop_deleted_during_a_run_or_a_bisection_is_the_step_s_error() {
+    // develop gone while a green snapshot ran: read as standing where it stood, the swap's error then names the ref
+    let w = World::new("check-edge-develop-gone");
+    let m = ByFile::new(&["bad.txt"]);
+    w.hand_in("a2.txt");
+    let drop = |_: &Path, _: &Path| {
+        git(&w.root, &["update-ref", "-d", DEVELOP]);
+    };
+    let e = hooked(&w, &m, &nothing, &drop).unwrap_err();
+    assert!(e.contains("update-ref refs/heads/develop"), "{e}");
+    // develop gone while a bisection's green prefix ran: the same, as the bisection's error
+    let w = World::new("check-edge-develop-gone-prefix");
+    w.hand_in("a2.txt");
+    w.hand_in("bad.txt");
+    let prefix_drops = |_: &Path, attempt: &Path| {
+        if attempt.to_string_lossy().ends_with("-p1.log") {
+            git(&w.root, &["update-ref", "-d", DEVELOP]);
+        }
+    };
+    let e = hooked(&w, &m, &nothing, &prefix_drops).unwrap_err();
+    assert!(e.contains("update-ref refs/heads/develop"), "{e}");
+}

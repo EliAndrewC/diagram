@@ -44,6 +44,10 @@ pub fn arg(target: Target) -> Option<i32> {
 
 /// `sig` sent to `target` by kill(2): true where it was sent. A refused target ([`arg`]) is sent nothing and said once; a target
 /// gone (ESRCH) is false, nothing said.
+#[expect(
+    clippy::must_use_candidate,
+    reason = "senders mostly send for the effect alone"
+)]
 pub fn send(target: Target, sig: i32) -> bool {
     let Some(pid) = arg(target) else {
         if let Some(line) = first_refusal(target, sig) {
