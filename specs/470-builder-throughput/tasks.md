@@ -42,6 +42,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T145 the ranking parses the pool and lane logs a second time where a remembered SCHED_OK holds a pick: builder_queue::remember's on_lane (rust/guard/shared/src/builder_queue/remember.rs, lines_of of both logs) under policy::passed::held_over, beside facts::Reads' own parse - pass the ranking's Reads in; found by 470 T142
       research: rendering
+- [ ] T146 the tier review of batch lane-219: finding f273 (edge, on 1526901ba8, 470 T140; carried, not fixed in place, 468 T165) - `full::after` judges memory for a measurement pick against the line plus its share, but ignores the other condition `make builder-tree` applies past the line: a measurement gets only a warm tree there (`builder_tree/memuse.rs` `refusal` → `Share::cold`). So when no warm tree is free, the Stop is still held over a pick the tool will refuse. That is the extra turn 470 T140 exists to remove. Fix: past the line, return `Refused` for a measurement pick unless the pool has a free warm tree, and add a test for a measurement pick past the line with only cold trees free.
+      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
