@@ -57,3 +57,21 @@ pub(super) fn before_ticks(
         format!("lane: batch {id}: make land refused before the ticks at attempt {n}, its gate green - no change's red, nothing ejected{rerun} ({line}) - answer it in the clone, then make lane-start resumes the batch: {at}"),
     )
 }
+
+/// THE GREEN-GATE STAMP STILL REFUSING AFTER GREEN GATES (468 T218, `attribute::STAMP`): its stale `areas` are the lane's own red -
+/// what the gates it ran left unstamped, no change's - so the runner stops with batch `id` open at attempt `n` (its file `at`),
+/// nothing halved or ejected. WHY: lane-216 attempt 1 read it as a red the record does not hold, halved, and ejected 068f7e80e9
+/// as r259, its hooks-test having kept 35 suites across a fix-up with no hooks stamp written.
+pub(super) fn stamp_refused(
+    l: &Lane,
+    id: &str,
+    n: usize,
+    areas: &[&str],
+    at: &str,
+) -> Result<Attempt, String> {
+    stopped(
+        l,
+        id,
+        format!("lane: batch {id}: make land's gates ran green, but the green-gate stamp still refused at attempt {n} - the lane's own red, no change's: nothing halved or ejected ({}) - stamp it in the clone (the gate it names, or its fix), then make lane-start resumes the batch: {at}", areas.join("; ")),
+    )
+}

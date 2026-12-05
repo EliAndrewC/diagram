@@ -229,6 +229,16 @@ pub(super) fn read_refusal(
     if fixup::early_at(l.common, id, n, &at).is_some() {
         return Ok(Attempt::Red(red));
     }
+    // THE STAMP STILL REFUSING AFTER GREEN GATES IS THE LANE'S OWN RED (468 T218, [`again::stamp_refused`]): never halved or ejected
+    let stamp: Vec<&str> = red
+        .units
+        .iter()
+        .filter_map(|u| u.strip_prefix(attribute::STAMP_UNIT))
+        .map(str::trim)
+        .collect();
+    if !stamp.is_empty() {
+        return again::stamp_refused(l, id, n, &stamp, &at);
+    }
     // A FIRST-PASS ROW OVER THE FIX-UP'S OWN DELTA IS THE FIX-UP'S (461 T168, `fixup`'s doc): read as its red, which drops it and runs
     // the set again (`flaky::red`), before any row is routed to a change or stops the runner
     if !matches!(refused, Refusal::None)

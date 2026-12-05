@@ -43,7 +43,12 @@
 //!   in, one unit `first-pass <row>`, with the lines after it indented deeper, which are the same refusal's (461 T76: `land.rs`'s
 //!   `rows` indents them so; batch 462-2's first pass, 2026-11-28, refused T278 over five lines - `T278: tick: refused - `, then its
 //!   two reasons, the plan gate's block list and its escape - and read a row a line, four named no change and the runner stopped
-//!   three times with the batch open, where the one refusal names T278 and ejects its change).
+//!   three times with the batch open, where the one refusal names T278 and ejects its change);
+//! - the green-gate stamp's refusal `make land` re-checks once every gate it named ran green (`land/long_runs.rs`, [`STAMP`]), one
+//!   unit a stale area its `gate-stamp` lines name two spaces in, `land-stamp <area>: <why>` (`land-stamp` and the line itself where
+//!   none is read): THE LANE'S OWN RED, naming no change - the runner stops with the batch open (468 T218: lane-216 attempt 1 read
+//!   no unit, was halved and ejected 068f7e80e9 as r259 under `red in  on 468 T210`, the stamp unwritten by the lane's own
+//!   hooks-test, which kept 35 suites across fix-up 5871c8ef87; `l7r-lane/attempts/lane-216-1.log`, 2026-12-05).
 //!
 //! WHICH CHANGE A UNIT NAMES (D6 step 2): a crate's (each crate's of a several-crate unit) every change whose delta has a path under its directory (`dir/`, the slash kept,
 //! so `rust/gate` is no prefix of `rust/gate2`; a crate's dependents are NOT counted - a change to `core` that reddens `lane`'s tests is
@@ -116,6 +121,13 @@ const REFUSING: &str = "sync-with-main: ";
 /// wrote (lane-63, 2026-12-01: three unlabeled timings in 358 T05's research.md). A knob: another row's refusal joins it once a
 /// fix-up is shown to answer it.
 const FIXABLE: [&str; 1] = ["spec-lint found something"];
+/// `make land`'s line for the green-gate stamp still refusing after the gates it named ran green (`land/long_runs.rs`, 468 T218), and
+/// the stamp's own line opening the stale areas, each [`ROW_INDENT`] in under it (`tree`'s `stamp.rs`).
+pub const STAMP: &str =
+    "land: the gates it named are green, but the green-gate stamp still refuses";
+const STAMP_LINE: &str = "gate-stamp:";
+/// A stamp refusal's unit opens with this, its stale area's line after it.
+pub const STAMP_UNIT: &str = "land-stamp";
 /// A several-crate unit names this many of its crates and counts the rest, so the owed line stays one line (GUESS knob, a reading aid).
 const NAMED: usize = 3;
 
@@ -233,6 +245,8 @@ enum Kind {
     Message { guard: String, owed: bool },
     /// A first-pass row, whole.
     Row(String),
+    /// A stale area of the green-gate stamp `make land` re-checked after green gates (468 T218): no change's.
+    Stamp,
 }
 
 /// A change as attribution reads it: the paths its delta touches and its tasks, each as the landing's `T=` named it - `T12`, or
@@ -402,7 +416,36 @@ pub fn reds(events: &[Value], span: (&str, &str), tree: &Path, output: &str) -> 
     if let Some(done) = open {
         add(row(done));
     }
+    stamp_units(&text, &mut add);
     out
+}
+
+/// The green-gate stamp's refusal after green gates (468 T218, [`STAMP`]): a unit each stale area its `gate-stamp` lines name, the
+/// refusal's own line where they name none.
+fn stamp_units(text: &str, add: &mut impl FnMut(Red)) {
+    let mut lines = text.lines().skip_while(|x| !x.contains(STAMP));
+    let Some(head) = lines.next() else {
+        return;
+    };
+    let stamp = |text: &str| Red {
+        unit: format!(
+            "{STAMP_UNIT} {}",
+            text.chars().take(ROW_CUT).collect::<String>()
+        ),
+        kind: Kind::Stamp,
+    };
+    let areas: Vec<&str> = lines
+        .take_while(|x| x.starts_with(STAMP_LINE) || x.starts_with(ROW_INDENT))
+        .filter_map(|x| x.strip_prefix(ROW_INDENT))
+        .map(str::trim)
+        .filter(|x| !x.is_empty())
+        .collect();
+    if areas.is_empty() {
+        add(stamp(head.trim()));
+    }
+    for area in areas {
+        add(stamp(area));
+    }
 }
 
 /// The units one line of the output names: a file no test reaches, a failing test's file, a red suite (the module's doc).
@@ -552,6 +595,7 @@ fn touches(red: &Red, change: &Change) -> bool {
                 && named.iter().any(|t| change.tasks.iter().any(|c| c == t));
             by_task || change.files.iter().any(|f| row.contains(f.as_str()))
         }
+        Kind::Stamp => false,
     }
 }
 
