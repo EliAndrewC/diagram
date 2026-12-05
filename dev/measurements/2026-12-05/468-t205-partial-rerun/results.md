@@ -18,7 +18,8 @@ once 6 or more batches have run at `fixup-partial` with T222 fixed.
 
 `full` before the knob, the same day, as the task line's baseline: the re-run on the fix-up's commit for the 15 fix-ups whose first
 red was lint took a median 3.7 min (1.3 to 11.9). All 19 lint or cover-run fix-ups: a median 5.2 min. Every one logged 0
-`kept across fix-up` lines and ran 35 to 70 guard suites. lane-196-1 took 7.9 min, kept 0 and ran 36 suites, as the task line says.
+`kept across fix-up` lines and ran 0 to 140 guard suites (`reruns.txt`): most 35 to 70, lane-168 and lane-171 0 and lane-170
+140. lane-196-1 took 7.9 min, kept 0 and ran 36 suites, as the task line says.
 WHY ZERO: until 468 T203 the gate beside a snapshot batch's review marked no green (`told`'s doc in `fixup/across.rs`), so no fix-up
 kept anything at any knob value. 468 T203 changed that for `full` as well. So a comparison with the morning's batches mixes two
 changes: greens now marked, and the reach rule.

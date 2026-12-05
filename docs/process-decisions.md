@@ -1261,11 +1261,14 @@ A later session reopening one starts from its task's record and its results file
     every-features pass and `cfg(not(coverage))` code.
   - **Cold cost:** nothing measurable (530 s against 552 s, 4,487 against 4,513 CPU s).
   - **Warm cost** (a `core` touch): +33 s wall. With its leftover passes it costs 192 s against 275 s for cover plus a
-    whole-family lint, but about 81 s against about 51 s for cover plus validation's own-crate lint.
+    whole-family lint. Against cover plus validation's own-crate lint it costs more CPU in both rounds (238 and 193 s against
+    82 and 105 s, plus the own lint's few seconds); the wall rounds overlap (r1 102.4 against 28.1 s, r2 59.5 against 67.8 s),
+    so the wall comparison is not settled.
   - **Uncapped, it breaks the cover step:** under `-D warnings` a red stops the cover build (exit 101 at 374.7 s), so it would
     need `--cap-lints warn` and the step reading the warnings.
-  - **Declined** as a replacement for validation's lint (slower than the own-crate lint it would replace), not filed. The third
-    round was cut at the coordinator's word; the verdict does not turn on it.
+  - **Declined** as a replacement for validation's lint, on the CPU figure (more than the own-crate lint it would replace in both
+    rounds), not filed. Two rounds of the three the task asked were run, the third cut at the coordinator's word; the CPU
+    verdict holds in both, the wall one is open.
 
 ## Round two runs unattended under fixed stop rules (the GM, 2026-12-03)
 
