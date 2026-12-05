@@ -266,7 +266,7 @@ fn a_red_review_files_one_integrate_repair_and_moves_no_main() {
     record(
         &w,
         "lane-1",
-        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &sha[..10]),
+        &format!("FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &sha[..10]),
     );
     assert_eq!(step(&l), Ok(true), "{:?}", w.lane());
     assert_eq!(main_at(&w), main);
@@ -283,7 +283,7 @@ fn a_red_review_files_one_integrate_repair_and_moves_no_main() {
     );
     assert_eq!(log::repairs_open(&w.common), ["r1"]);
     assert!(
-        entries[0]["units"].to_string().contains("review f1 edge"),
+        entries[0]["units"].to_string().contains("review f1 scope"),
         "{}",
         entries[0]
     );

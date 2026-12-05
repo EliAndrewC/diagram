@@ -1274,3 +1274,30 @@ Memory (the shared cap and the handout's line) and the process slots stay hard s
 stays deciding (its io is not this container's). **Declined:** a raised line - no level of the reading predicted a slower
 builder, so any line would be a GUESS standing in for one. **Reopens** if builder check spans or task minutes are measured slower
 while the host's io is high, or a step-down is measured lowering it (`dev/audits/builder-count-auto.md`).
+
+## A tier review's edge or prose finding is carried as a task, not fixed in place - a trial (468 T165, the GM, 2026-12-05)
+
+**DECIDED** (the GM, 2026-12-05, his fifty-fourth message: "is it that our 'fix in place' policy is too rigid ... we end up
+applying it to things like 'oh, this mostly works and we could just land this now, but let's go through a time-consuming new fix
+that could be a task'?", and his follow-up: "Your other ideas are all good though and I look forward to seeing them proposed";
+`specs/449-rust-codebase/port-talk-gm-goal.md`). A batch's own tier review finding of class `edge` or `prose` is carried when
+`make tier-review DO=record` records the reply: filed as a task tied to its commit under its change's feature (a trivial one -
+a prose title - folded into the next fix-up's list, 468 T152's rule), deferred to it, so it holds nothing and draws no fix-up.
+`scope`, `redo` and `interface` findings, and every gate red, stay fix-in-place (`tier_review::CARRIED`,
+`rust/gate/crates/lane/src/review.rs`'s `record`). Over 2026-11-28 04:10Z to 12-05 04:10Z, 93 findings were fixed in place
+(edge 56, prose 23, scope 11, redo 2, interface 1) and 3 carried; a fix-up build took a median 14 min and 21 of 47 checked fix-ups
+drew new findings (the session's measurement, 2026-12-05, scratchpad `batches.csv`).
+
+**The deciding metric** (the fifty-third message's rule): landing throughput, changes reaching main per hour through the lane.
+**Before:** 240 changes landed by 146 lane batches in the 168 h of 2026-11-28 04:10Z to 12-05 04:10Z, **1.43 an hour** (74 of the
+146 landed nothing, 3,031 of 5,071 batch minutes; `batches.csv`'s `landed` column, lane batches with changes).
+
+**The guard** (the forty-ninth message's bar): the tooling class's filed-to-closed ratio, task boxes of features 461-475 on
+`staging` (filed: a box first appearing in the window, open, on no tasks file before it; closed: its line ticked or removed; the
+method of scratchpad `filed-closed-by-round.md`, script `468-t165/fc.py`). **Before:** **0.92** over the same week (1,104 filed,
+1,194 closed, planned decompositions included), **1.53** over its last day (66 filed, 43 closed, 463 T148-T159's planned twelve
+among them). Read as the GM set it: if the ratio nears 0.7, prose goes back to fix-in-place. It stands above 0.7 before the trial
+begins, so the bar cannot be read as written; until the GM says otherwise the guard is read as the ratio rising past its
+before-figure (0.92 over a week) - prose returns to fix-in-place then, `edge` alone carried.
+
+**After:** owed - the same two numbers over the week after this lands, written here beside the before-figures.

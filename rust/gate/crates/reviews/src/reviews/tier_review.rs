@@ -16,6 +16,8 @@
 //! A FINDING IS A RED of the tier (FR-012: "`main` moves only on a green batch, the review included"), fixed by FR-004's one fix-up
 //! builder on top of the batch as a coverage or lint red is: [`state`] reads a batch as `Owed` (no `reviewed` line), `Red` (a
 //! finding no `fixed` line answers) or `Green`.
+//! A finding of a class [`CARRIED`] names (`edge`, `prose`; 468 T165, a trial) is no red once carried: the lane's record files it
+//! as a task and writes its `deferred` (or `folded`) line at once, which answers it, so its batch draws no fix-up for it.
 //!
 //! THE FIX-UP IS CHECKED BEFORE IT ANSWERS ANYTHING (464 T28, the tier review's 5bd10f8d1c): a `fixed` line is written only from a
 //! reply to the fix-up check ([`check_text`], one smaller read than the batch's review: the open findings, then the fix-up's own
@@ -123,6 +125,13 @@ impl Class {
         Self::ALL.into_iter().find(|c| c.word() == word)
     }
 }
+
+/// The classes a batch's OWN review carries as tasks rather than fixing in place (468 T165; the GM, 2026-12-05, his fifty-fourth
+/// message: fix-in-place applied past its use, and his follow-up: "Your other ideas are all good"): the lane's record files each
+/// as a task tied to its commit (a trivial one folded, 468 T152) and defers the finding to it, so it holds nothing and draws no
+/// fix-up; `redo`, `interface` and `scope` stay the batch's red. A TRIAL (`docs/process-decisions.md`): its deciding metric is
+/// landing throughput, its guard the tooling filed-to-closed ratio - nearing the forty-ninth message's 0.7 bar, `prose` leaves.
+pub const CARRIED: [Class; 2] = [Class::Edge, Class::Prose];
 
 /// A change the review read: its done commit, and the hand-in's feature and tasks.
 #[derive(Debug, Clone, PartialEq, Eq)]

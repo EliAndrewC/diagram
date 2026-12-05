@@ -71,20 +71,22 @@ fn a_batch_of_three_hand_ins_is_bundled_with_their_lists_recorded_red_on_two_cla
     assert!(bundled.contains("Feature 464, tasks T02."), "{bundled}");
     assert!(bundled.contains("+rust/c.rs"), "{bundled}");
     assert!(bundled.contains("- `interface`: an interface others use changed"));
+    let carried = "An `edge` or `prose` finding is carried as a task tied to its commit and holds nothing (468 T165); the other classes hold the batch for its one fix-up.\n\n`dependent`";
+    assert!(bundled.contains(carried), "{bundled}");
 
     let reply = tree.join("reply.txt");
-    std::fs::write(&reply, format!("FINDING {} | edge | dependent: no | occurred: no | empty batch\nFINDING {} | redo | dependent: yes | occurred: no | x\nVERDICT: FINDINGS\n", &a[..7], &c[..8])).unwrap();
+    std::fs::write(&reply, format!("FINDING {} | scope | dependent: no | occurred: no | empty batch\nFINDING {} | redo | dependent: yes | occurred: no | x\nVERDICT: FINDINGS\n", &a[..7], &c[..8])).unwrap();
     let reply = reply.to_string_lossy().into_owned();
     let said = run(&["record", "464-1", &reply], &common, tree);
     assert!(said
         .stdout
-        .contains("2 finding(s), f1, f2 - a red of the tier"));
+        .contains("2 finding(s), f1, f2 - f1, f2 a red of the tier"));
     let red = run(&["state", "464-1"], &common, tree);
     assert_eq!(
         (red.code, red.stdout.as_str()),
         (
             1,
-            "tier review: 464-1 red - review f1 edge; review f2 redo\n"
+            "tier review: 464-1 red - review f1 scope; review f2 redo\n"
         )
     );
     let log = l7r_gate_reviews::reviews::tier_review::read(&common);
@@ -924,3 +926,5 @@ fn a_fold_the_log_cannot_take_is_said() {
     let said_so = said.contains("  folded: f1 NOT recorded - tier review: ");
     assert!(said_so, "{said}");
 }
+
+mod record_carry;

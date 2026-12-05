@@ -22,7 +22,7 @@ fn a_first_pass_killed_under_a_red_review_stops_the_runner_naming_it() {
     assert_eq!(step(&l), Ok(true));
     std::fs::write(w.common.join("kill"), "").unwrap();
     let finding = format!(
-        "FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n",
+        "FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n",
         &two[..10]
     );
     record(&w, "lane-1", &finding);
@@ -89,7 +89,7 @@ fn a_first_pass_refused_on_spec_lint_beside_a_red_review_owes_the_one_fix_up_its
 
 /// lane-68's first pass (2026-12-01, `lane-68-1.log`), its batch id and spec paths the world's: the review gate red on two features'
 /// specs the session filed with no review history, beside the batch's own review row.
-const LANE_68: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  review-gate.sh: consistency, which a wrong spec passes), and record the verdict | in a \"## Review history\" section. | \u{1b}[1mreview-gate FAILED: specs/467-a/spec.md specs/468-b/spec.md\u{1b}[0m | If a case is genuinely exempt - a superseded spec, a mechanical sweep across every map - | set REVIEW_GATE_OK=\"<reason>\" so the reason ships with the push.\n  plan-gate.sh: h ticked tasks has no current CLEAR plan review.\u{1b}[0m | lane batch lane-1 (tier-review-red) | batch lane-1 has tier review findings open (review f1 edge; review f2 scope) - the batch's one fix-up builder's (FR-004); its commit then: make tier-review DO=fixed BATCH=lane-1 COMMIT=<sha>, which bundles the fix-up's check, and its reply with REPLY= (464 T28) | The reviewer reads the whole plan against request.md and spec.md, lists its decisions and rules on | each one that narrows what was asked. If a case is genuinely exempt, set | PLAN_REVIEW_OK=\"<reason>\" so the reason ships with the push.\n";
+const LANE_68: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  review-gate.sh: consistency, which a wrong spec passes), and record the verdict | in a \"## Review history\" section. | \u{1b}[1mreview-gate FAILED: specs/467-a/spec.md specs/468-b/spec.md\u{1b}[0m | If a case is genuinely exempt - a superseded spec, a mechanical sweep across every map - | set REVIEW_GATE_OK=\"<reason>\" so the reason ships with the push.\n  plan-gate.sh: h ticked tasks has no current CLEAR plan review.\u{1b}[0m | lane batch lane-1 (tier-review-red) | batch lane-1 has tier review findings open (review f1 scope; review f2 scope) - the batch's one fix-up builder's (FR-004); its commit then: make tier-review DO=fixed BATCH=lane-1 COMMIT=<sha>, which bundles the fix-up's check, and its reply with REPLY= (464 T28) | The reviewer reads the whole plan against request.md and spec.md, lists its decisions and rules on | each one that narrows what was asked. If a case is genuinely exempt, set | PLAN_REVIEW_OK=\"<reason>\" so the reason ships with the push.\n";
 
 /// A FIRST-PASS ROW ON FILES THE SESSION FILED ENDS THE BATCH, NAMING THEM (468 T11; batch lane-68, 2026-12-01: its first pass
 /// refused in the review gate on eight specs the session filed, a row naming no change, so the runner stopped and owed nothing until
@@ -106,7 +106,7 @@ fn a_first_pass_refused_on_specs_the_session_filed_ends_the_batch_naming_them_an
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
     let finding = format!(
-        "FINDING {0} | edge | dependent: no | occurred: no | the empty case\nFINDING {0} | scope | dependent: no | occurred: yes | taken out of order\nVERDICT: FINDINGS\n",
+        "FINDING {0} | scope | dependent: no | occurred: no | the empty case\nFINDING {0} | scope | dependent: no | occurred: yes | taken out of order\nVERDICT: FINDINGS\n",
         &two[..10]
     );
     record(&w, "lane-1", &finding);

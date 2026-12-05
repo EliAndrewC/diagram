@@ -18,7 +18,7 @@ fn gates(w: &World) -> String {
 
 fn finding(two: &str) -> String {
     format!(
-        "FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n",
+        "FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n",
         &two[..10]
     )
 }
@@ -51,12 +51,15 @@ fn the_first_gate_runs_beside_the_owed_review_and_the_red_reply_reads_it_with_no
     let runs = of(&w, "run");
     assert_eq!(runs.len(), 1);
     assert_eq!(runs[0]["n"], 1);
-    assert_eq!(runs[0]["red"], json!(["a.txt cover-run", "review f1 edge"]));
+    assert_eq!(
+        runs[0]["red"],
+        json!(["a.txt cover-run", "review f1 scope"])
+    );
     let fixups = of(&w, "fixup");
     assert_eq!(fixups.len(), 1);
     assert_eq!(
         fixups[0]["units"],
-        json!(["a.txt cover-run", "review f1 edge"])
+        json!(["a.txt cover-run", "review f1 scope"])
     );
 }
 

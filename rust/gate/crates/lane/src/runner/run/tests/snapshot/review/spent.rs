@@ -42,12 +42,12 @@ fn a_stopping_finding_on_the_spent_fix_up_s_own_commit_ends_the_batch_files_its_
     record(
         &w,
         "lane-1",
-        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
+        &format!("FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
     );
     assert_eq!(step(&l), Ok(true));
     let fixed = fix_up(&w, "lane-1");
     assert_eq!(step(&l), Ok(true));
-    let reply = format!("ANSWERED f1 | covered\nFINDING {} | edge | dependent: no | occurred: no | stops: yes | the fix-up's own empty case\nVERDICT: FINDINGS\nSTOPS: yes\n", &fixed[..10]);
+    let reply = format!("ANSWERED f1 | covered\nFINDING {} | scope | dependent: no | occurred: no | stops: yes | the fix-up's own empty case\nVERDICT: FINDINGS\nSTOPS: yes\n", &fixed[..10]);
     assert_eq!(check(&w, "lane-1", &fixed, &reply), 1);
     // the old code: `Err("... no ejection takes out ... the runner stopped, the batch open ...")`
     assert_eq!(step(&l), Ok(true));
@@ -70,11 +70,11 @@ fn a_stopping_finding_on_the_spent_fix_up_s_own_commit_ends_the_batch_files_its_
     assert_eq!(entry["kind"], "integrate");
     assert_eq!(entry["why"], "spent");
     assert_eq!(entry["batch"], "spent-lane-1");
-    assert_eq!(entry["units"], json!(["review f2 edge"]));
+    assert_eq!(entry["units"], json!(["review f2 scope"]));
     let open = queue::open(&w.common);
     let r = open.iter().find(|r| r.id == "r2").unwrap();
     assert_eq!((r.key.as_str(), r.brief_kind()), ("main", "fix"));
-    assert!(r.read().contains("review f2 edge"), "{}", r.read());
+    assert!(r.read().contains("review f2 scope"), "{}", r.read());
     let owed = w.owed();
     let said = owed.iter().find(|x| x.contains("repair r2")).unwrap();
     assert!(said.contains("the fix-up's own empty case"), "{owed:?}");
@@ -129,12 +129,12 @@ fn a_spent_end_whose_carry_stops_names_the_kept_fix_up_on_its_repair_and_a_moote
     record(
         &w,
         "lane-1",
-        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
+        &format!("FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
     );
     assert_eq!(step(&l), Ok(true));
     let fixed = fix_up(&w, "lane-1");
     assert_eq!(step(&l), Ok(true));
-    let reply = format!("ANSWERED f1 | covered\nFINDING {} | edge | dependent: no | occurred: no | stops: yes | its own case\nVERDICT: FINDINGS\nSTOPS: yes\n", &fixed[..10]);
+    let reply = format!("ANSWERED f1 | covered\nFINDING {} | scope | dependent: no | occurred: no | stops: yes | its own case\nVERDICT: FINDINGS\nSTOPS: yes\n", &fixed[..10]);
     assert_eq!(check(&w, "lane-1", &fixed, &reply), 1);
     // `staging` writes the fix-up's file otherwise: its carry stops in conflict
     on_staging(&w, "fixed.txt");
@@ -153,7 +153,7 @@ fn a_spent_end_whose_carry_stops_names_the_kept_fix_up_on_its_repair_and_a_moote
     let entry = repairs::read(&w.common).last().unwrap().clone();
     let unit =
         format!("carry refs/l7r/fixup-ended/lane-1: take it first, git cherry-pick -n {fixed}");
-    assert_eq!(entry["units"], json!(["review f2 edge", unit]));
+    assert_eq!(entry["units"], json!(["review f2 scope", unit]));
     let owed = w.owed();
     let said = owed.iter().rev().find(|x| x.contains("repair r2")).unwrap();
     assert!(

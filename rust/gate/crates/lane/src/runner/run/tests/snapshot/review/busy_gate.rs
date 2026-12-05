@@ -41,7 +41,7 @@ fn a_red_review_s_gated_attempt_the_gate_lock_refused_waits_its_holder_out_and_i
     record(
         &w,
         "lane-1",
-        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
+        &format!("FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
     );
     std::fs::write(w.common.join("lock-at"), "0").unwrap();
     assert_eq!(step(&l), Ok(true));

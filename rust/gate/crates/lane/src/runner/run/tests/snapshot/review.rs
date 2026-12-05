@@ -249,7 +249,7 @@ fn a_red_review_joins_the_gate_s_one_pass_reds_to_one_fix_up_whose_arrival_recor
     record(
         &w,
         "lane-1",
-        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
+        &format!("FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
     );
     assert_eq!(step(&l), Ok(true));
     // the gate alone (`make done`, nothing pushed), then ONE fix-up for its red and the review's
@@ -260,14 +260,17 @@ fn a_red_review_joins_the_gate_s_one_pass_reds_to_one_fix_up_whose_arrival_recor
     assert_eq!(fixups.len(), 1);
     assert_eq!(
         fixups[0]["units"],
-        json!(["a.txt cover-run", "review f1 edge"])
+        json!(["a.txt cover-run", "review f1 scope"])
     );
     assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
     assert!(of(&w, "push").is_empty());
     assert!(of(&w, "eject").is_empty());
     let entry = &repairs::read(&w.common)[0];
     assert_eq!(entry["kind"], "fixup");
-    assert_eq!(entry["units"], json!(["a.txt cover-run", "review f1 edge"]));
+    assert_eq!(
+        entry["units"],
+        json!(["a.txt cover-run", "review f1 scope"])
+    );
     // its commit arrives: its check owed (464 T28), nothing recorded fixed and nothing run until its reply answers the finding
     let fixed = fix_up(&w, "lane-1");
     assert_eq!(step(&l), Ok(true));
@@ -332,7 +335,7 @@ fn a_red_review_beside_a_gate_red_placed_on_no_change_goes_to_one_fix_up_not_a_b
     record(
         &w,
         "lane-1",
-        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
+        &format!("FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
     );
     assert_eq!(step(&l), Ok(true));
     assert_eq!(of(&w, "run").len(), 1);
@@ -340,7 +343,7 @@ fn a_red_review_beside_a_gate_red_placed_on_no_change_goes_to_one_fix_up_not_a_b
     assert_eq!(fixups.len(), 1);
     assert_eq!(
         fixups[0]["units"],
-        json!(["z.txt cover-run", "review f1 edge"])
+        json!(["z.txt cover-run", "review f1 scope"])
     );
     assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
     assert!(of(&w, "push").is_empty() && of(&w, "eject").is_empty());
@@ -362,7 +365,7 @@ fn a_spent_red_review_beside_a_gate_red_placed_on_no_change_ejects_the_finding_s
     record(
         &w,
         "lane-1",
-        &format!("FINDING {0} | edge | dependent: no | occurred: no | the empty case\nFINDING {0} | prose | dependent: no | occurred: no | the word\nVERDICT: FINDINGS\n", &two[..10]),
+        &format!("FINDING {0} | scope | dependent: no | occurred: no | the empty case\nFINDING {0} | redo | dependent: no | occurred: no | the word\nVERDICT: FINDINGS\n", &two[..10]),
     );
     assert_eq!(step(&l), Ok(true));
     let fixed = fix_up_with(&w, "lane-1", &[("other.txt", "x\n")]);
@@ -387,7 +390,7 @@ fn a_spent_red_review_beside_a_gate_red_placed_on_no_change_ejects_the_finding_s
         .into_iter()
         .find(|x| x["kind"] != "fixup")
         .unwrap();
-    assert_eq!(entry["units"], json!(["review f1 edge", "review f2 prose"]));
+    assert_eq!(entry["units"], json!(["review f1 scope", "review f2 redo"]));
     assert!(first("eject") < first("push"), "{lane:?}");
     let landed = of(&w, "landed");
     assert_eq!(landed[0]["landed"], json!([one]));
@@ -406,7 +409,7 @@ fn a_finding_on_a_change_the_batch_ejected_asks_no_fix_up() {
     record(
         &w,
         "lane-1",
-        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
+        &format!("FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
     );
     l.append(
         "eject",
@@ -458,7 +461,7 @@ fn a_red_review_s_gated_attempt_asks_the_first_pass_before_its_fix_up_is_owed() 
     record(
         &w,
         "lane-1",
-        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
+        &format!("FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
     );
     let row = "push-checks: an audit entry is owed";
     std::fs::write(w.common.join("refuse"), refusal.replace("@ROW@", row)).unwrap();
@@ -485,7 +488,7 @@ fn a_red_review_s_gated_attempt_asks_the_first_pass_before_its_fix_up_is_owed() 
     record(
         &w,
         "lane-1",
-        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
+        &format!("FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
     );
     let named = "T01: tick: refused - its host's section carries no current CLEAR verdict";
     std::fs::write(w.common.join("refuse-T01"), refusal.replace("@ROW@", named)).unwrap();
@@ -502,10 +505,10 @@ fn a_red_review_s_gated_attempt_asks_the_first_pass_before_its_fix_up_is_owed() 
 /// on a row naming no change; a plan-gate row that owes another entry beside it still stops it, as before.
 #[test]
 fn a_red_review_s_own_plan_gate_row_owes_its_fix_up_never_a_stop() {
-    let refusal = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  plan-gate.sh: with ticked tasks has no current CLEAR plan review.\u{1b}[0m | lane batch lane-1 (tier-review-red) | batch lane-1 has tier review findings open (review f1 edge; review f2 edge) - the batch's one fix-up builder's (FR-004); its commit then: make tier-review DO=fixed BATCH=lane-1 COMMIT=<sha>, which bundles the fix-up's check, and its reply with REPLY= (464 T28)@MORE@ | The reviewer reads the whole plan against request.md and spec.md, lists its decisions and rules on | each one that narrows what was asked. If a case is genuinely exempt, set | PLAN_REVIEW_OK=\"<reason>\" so the reason ships with the push.\n";
+    let refusal = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  plan-gate.sh: with ticked tasks has no current CLEAR plan review.\u{1b}[0m | lane batch lane-1 (tier-review-red) | batch lane-1 has tier review findings open (review f1 scope; review f2 scope) - the batch's one fix-up builder's (FR-004); its commit then: make tier-review DO=fixed BATCH=lane-1 COMMIT=<sha>, which bundles the fix-up's check, and its reply with REPLY= (464 T28)@MORE@ | The reviewer reads the whole plan against request.md and spec.md, lists its decisions and rules on | each one that narrows what was asked. If a case is genuinely exempt, set | PLAN_REVIEW_OK=\"<reason>\" so the reason ships with the push.\n";
     let findings = |one: &str, two: &str| {
         format!(
-            "FINDING {} | edge | dependent: no | occurred: no | the empty case\nFINDING {} | edge | dependent: no | occurred: no | the full case\nVERDICT: FINDINGS\n",
+            "FINDING {} | scope | dependent: no | occurred: no | the empty case\nFINDING {} | scope | dependent: no | occurred: no | the full case\nVERDICT: FINDINGS\n",
             &one[..10],
             &two[..10]
         )
@@ -526,7 +529,7 @@ fn a_red_review_s_own_plan_gate_row_owes_its_fix_up_never_a_stop() {
     assert_eq!(runs[0]["code"], 0);
     assert_eq!(
         of(&w, "fixup")[0]["units"],
-        json!(["review f1 edge", "review f2 edge"])
+        json!(["review f1 scope", "review f2 scope"])
     );
     assert!(of(&w, "push").is_empty());
     assert!(of(&w, "eject").is_empty());
@@ -561,7 +564,7 @@ fn a_red_review_s_own_plan_gate_row_owes_its_fix_up_never_a_stop() {
 #[test]
 fn a_red_review_s_own_row_cut_to_its_tail_owes_its_fix_up_never_a_stop() {
     // lane-36's row verbatim, but its batch id the world's
-    let refusal = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  plan-gate.sh: ew-red) | batch lane-36 has tier review findings open (review f57 edge; review f58 edge; review f59 edge; review f60 edge; review f61 prose; review f62 edge; review f63 scope) - the batch's one fix-up builder's (FR-004); its commit then: make tier-review DO=fixed BATCH=lane-36 COMMIT=<sha>, which bundles the fix-up's check, and its reply with REPLY= (464 T28) | The reviewer reads the whole plan against request.md and spec.md, lists its decisions and rules on | each one that narrows what was asked. If a case is genuinely exempt, set | PLAN_REVIEW_OK=\"<reason>\" so the reason ships with the push.\n"
+    let refusal = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  plan-gate.sh: ew-red) | batch lane-36 has tier review findings open (review f57 scope; review f58 scope; review f59 scope; review f60 scope; review f61 redo; review f62 scope; review f63 scope) - the batch's one fix-up builder's (FR-004); its commit then: make tier-review DO=fixed BATCH=lane-36 COMMIT=<sha>, which bundles the fix-up's check, and its reply with REPLY= (464 T28) | The reviewer reads the whole plan against request.md and spec.md, lists its decisions and rules on | each one that narrows what was asked. If a case is genuinely exempt, set | PLAN_REVIEW_OK=\"<reason>\" so the reason ships with the push.\n"
         .replace("lane-36", "lane-1");
     let w = review_world("lane-snapshot-review-own-row-cut");
     let one = w.on_develop("T01", "a.txt", "a\n");
@@ -572,7 +575,7 @@ fn a_red_review_s_own_row_cut_to_its_tail_owes_its_fix_up_never_a_stop() {
         &w,
         "lane-1",
         &format!(
-            "FINDING {} | edge | dependent: no | occurred: no | the empty case\nFINDING {} | edge | dependent: no | occurred: no | the full case\nVERDICT: FINDINGS\n",
+            "FINDING {} | scope | dependent: no | occurred: no | the empty case\nFINDING {} | scope | dependent: no | occurred: no | the full case\nVERDICT: FINDINGS\n",
             &one[..10],
             &two[..10]
         ),
@@ -584,7 +587,7 @@ fn a_red_review_s_own_row_cut_to_its_tail_owes_its_fix_up_never_a_stop() {
     assert_eq!(runs[0]["code"], 0);
     assert_eq!(
         of(&w, "fixup")[0]["units"],
-        json!(["review f1 edge", "review f2 edge"])
+        json!(["review f1 scope", "review f2 scope"])
     );
     assert!(of(&w, "push").is_empty());
     assert!(of(&w, "eject").is_empty());
@@ -608,12 +611,12 @@ fn a_finding_whose_change_the_batch_ejected_leaves_its_review_green() {
     record(
         &w,
         "lane-1",
-        &format!("FINDING {} | edge | dependent: no | occurred: no | the spanning repair\nVERDICT: FINDINGS\n", &two[..10]),
+        &format!("FINDING {} | scope | dependent: no | occurred: no | the spanning repair\nVERDICT: FINDINGS\n", &two[..10]),
     );
     let state = || review_cli(&["state", "lane-1"], &w.common, &w.clone, "t");
     assert_eq!(
         (state().code, state().stdout),
-        (1, "tier review: lane-1 red - review f1 edge\n".to_owned())
+        (1, "tier review: lane-1 red - review f1 scope\n".to_owned())
     );
     assert_eq!(step(&l), Ok(true));
     let fixed = fix_up(&w, "lane-1");
@@ -648,7 +651,7 @@ fn a_finding_the_fix_up_check_leaves_open_ejects_its_change_and_the_rest_lands()
     record(
         &w,
         "lane-1",
-        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
+        &format!("FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
     );
     assert_eq!(step(&l), Ok(true));
     let fixed = fix_up(&w, "lane-1");
@@ -731,7 +734,7 @@ fn a_fix_up_a_cut_drops_is_voided_and_its_finding_s_change_is_ejected() {
     record(
         &w,
         "lane-1",
-        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
+        &format!("FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
     );
     assert_eq!(step(&l), Ok(true));
     // the fix-up edits T03's file, which the cut's tip does not hold: its pick there stops, and its hunks that apply (468 T119)
@@ -813,7 +816,7 @@ fn an_integrate_repair_s_commit_in_the_snapshot_is_bundled_review_only_and_never
     record(
         &w,
         "lane-1",
-        &format!("FINDING {} | edge | dependent: no | occurred: no | the merge kept a marker\nVERDICT: FINDINGS\n", &merge[..10]),
+        &format!("FINDING {} | scope | dependent: no | occurred: no | the merge kept a marker\nVERDICT: FINDINGS\n", &merge[..10]),
     );
     assert_eq!(tier_review::read(&w.common)[0]["commit"], json!(merge));
     // its fix-up's check leaves it open: no ejection takes a review-only commit out, so the batch ends, nothing ejected, and the
@@ -859,14 +862,14 @@ fn a_finding_on_the_change_the_gate_s_red_is_placed_on_rides_with_it() {
     record(
         &w,
         "lane-1",
-        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
+        &format!("FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
     );
     assert_eq!(step(&l), Ok(true));
     let fixups = of(&w, "fixup");
     assert_eq!(fixups.len(), 1, "{:?}", w.lane());
     assert_eq!(
         fixups[0]["units"],
-        json!(["a.txt cover-run", "review f1 edge"])
+        json!(["a.txt cover-run", "review f1 scope"])
     );
 }
 
@@ -882,12 +885,15 @@ fn a_finding_beside_a_gate_red_two_changes_touch_joins_its_candidates() {
     record(
         &w,
         "lane-1",
-        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
+        &format!("FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
     );
     assert_eq!(step(&l), Ok(true));
     let runs = of(&w, "run");
     assert_eq!(runs[0]["gate"], "done", "{:?}", w.lane());
-    assert_eq!(runs[0]["red"], json!(["a.txt cover-run", "review f1 edge"]));
+    assert_eq!(
+        runs[0]["red"],
+        json!(["a.txt cover-run", "review f1 scope"])
+    );
 }
 
 /// `make done` killed beside the review (464 T66): no exit code, read at the red reply's step - the runner stopped with the batch
@@ -905,7 +911,7 @@ fn a_gate_killed_under_a_red_review_stops_the_runner_with_the_batch_open() {
     record(
         &w,
         "lane-1",
-        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
+        &format!("FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
     );
     let said = step(&l).unwrap_err();
     assert!(
@@ -962,10 +968,10 @@ fn an_owed_line_already_written_is_not_written_again_and_the_review_s_units_go_o
         one_pass: Vec::new(),
         verdict: Verdict::Placed(Vec::new()),
         review: vec![
-            (Some(1), "review f2 edge".to_owned()),
-            (None, "review f3 edge".to_owned()),
-            (Some(0), "review f1 edge".to_owned()),
-            (Some(1), "review f4 prose".to_owned()),
+            (Some(1), "review f2 scope".to_owned()),
+            (None, "review f3 scope".to_owned()),
+            (Some(0), "review f1 scope".to_owned()),
+            (Some(1), "review f4 redo".to_owned()),
         ],
         own: Vec::new(),
         stray: Verdict::Placed(Vec::new()),
@@ -974,10 +980,10 @@ fn an_owed_line_already_written_is_not_written_again_and_the_review_s_units_go_o
     assert_eq!(
         first_out(&r),
         [
-            (0, vec!["review f1 edge".to_owned()]),
+            (0, vec!["review f1 scope".to_owned()]),
             (
                 1,
-                vec!["review f2 edge".to_owned(), "review f4 prose".to_owned()]
+                vec!["review f2 scope".to_owned(), "review f4 redo".to_owned()]
             )
         ]
     );

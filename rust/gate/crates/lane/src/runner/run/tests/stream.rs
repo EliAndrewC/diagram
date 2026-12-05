@@ -247,7 +247,7 @@ fn a_lint_red_in_the_gate_a_red_review_runs_alone_owes_the_fix_up_with_the_findi
     record(
         &w,
         "lane-1",
-        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
+        &format!("FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
     );
     assert_eq!(step(&l), Ok(true));
     assert_eq!(seen(&w), "early");
@@ -255,12 +255,12 @@ fn a_lint_red_in_the_gate_a_red_review_runs_alone_owes_the_fix_up_with_the_findi
     assert_eq!(events[3..], ["taken", "fixup", "owed", "run", "fixup"]);
     let lines = w.lane();
     assert_eq!(lines[4]["early"], true);
-    assert_eq!(lines[4]["units"], json!(["lib lint", "review f1 edge"]));
+    assert_eq!(lines[4]["units"], json!(["lib lint", "review f1 scope"]));
     assert_eq!(lines[4]["attempt"], lines[6]["attempt"]);
     assert_eq!(lines[7]["ended"], true);
     let entries = repairs::read(&w.common);
     assert_eq!(entries.len(), 1);
-    assert_eq!(entries[0]["units"], json!(["lib lint", "review f1 edge"]));
+    assert_eq!(entries[0]["units"], json!(["lib lint", "review f1 scope"]));
     assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
     assert_eq!(step(&l), Ok(false));
 }
@@ -381,13 +381,13 @@ fn a_lint_red_then_a_coverage_red_then_a_red_review_reply_end_in_one_repair_nami
     record(
         &w,
         "lane-1",
-        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
+        &format!("FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
     );
     assert_eq!(step(&l), Ok(false));
     let lines = w.lane();
     let last = lines.last().unwrap();
     assert_eq!(last["event"], "owed");
-    assert_eq!(last["appended"], json!(["review f1 edge"]));
+    assert_eq!(last["appended"], json!(["review f1 scope"]));
     assert!(last["line"]
         .as_str()
         .unwrap()
@@ -396,7 +396,7 @@ fn a_lint_red_then_a_coverage_red_then_a_red_review_reply_end_in_one_repair_nami
     assert_eq!(entries.len(), 1);
     assert_eq!(
         entries[0]["units"],
-        json!(["lib lint", "lib/a.txt cover-run", "review f1 edge"])
+        json!(["lib lint", "lib/a.txt cover-run", "review f1 scope"])
     );
     // the next poll says nothing again, and the batch still awaits its fix-up
     let before = w.lane().len();
@@ -408,7 +408,7 @@ fn a_lint_red_then_a_coverage_red_then_a_red_review_reply_end_in_one_repair_nami
     assert_eq!(offered.len(), 1);
     assert_eq!(
         offered[0].units,
-        ["lib lint", "lib/a.txt cover-run", "review f1 edge"]
+        ["lib lint", "lib/a.txt cover-run", "review f1 scope"]
     );
 }
 
@@ -612,18 +612,18 @@ fn a_red_reply_after_the_fix_up_s_commit_arrived_is_appended_and_owed_again_on_t
     record(
         &w,
         "lane-1",
-        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
+        &format!("FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
     );
     assert_eq!(step(&l), Ok(false));
     let last = w.lane().last().cloned().unwrap();
     assert_eq!(last["event"], "owed");
-    assert_eq!(last["appended"], json!(["review f1 edge"]));
+    assert_eq!(last["appended"], json!(["review f1 scope"]));
     let said = last["line"].as_str().unwrap();
     assert!(said.contains("after its fix-up's commit arrived"), "{said}");
     assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
     let offered = l7r_shared::builder_queue::repairs::open(&w.common);
     assert_eq!(offered.len(), 1);
-    assert_eq!(offered[0].units, ["lib lint", "review f1 edge"]);
+    assert_eq!(offered[0].units, ["lib lint", "review f1 scope"]);
     assert_eq!(offered[0].base, first);
     // the next poll says nothing again, nothing run
     let before = w.lane().len();
@@ -671,7 +671,7 @@ fn a_resume_owes_the_late_reply_again_and_a_squash_onto_no_commit_is_refused() {
     record(
         &w,
         "lane-1",
-        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
+        &format!("FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
     );
     let b = open(&w);
     let before = w.lane().len();
@@ -719,7 +719,7 @@ fn unreadable_after_settle(tag: &str) -> (World, Batch, usize, std::path::PathBu
     record(
         &w,
         "lane-1",
-        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
+        &format!("FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
     );
     let b = open(&w);
     let before = w.lane().len();

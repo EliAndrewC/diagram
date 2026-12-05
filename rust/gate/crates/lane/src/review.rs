@@ -13,7 +13,11 @@
 //!   answered, and shown whole with them listed where any is open. WHY: a batch formed after an ended one re-bundled the ended
 //!   batch's changes - lane-14 to lane-17 each re-read lane-13's 14 (lane-16: 29 changes, 26 reviewed before, 766 KB).
 //! - `record <batch> <reply> [<commit>...]` records the reviewer's reply: each finding with its class, dependent and occurred
-//!   answers, refused whole where any finding is unclassified.
+//!   answers, refused whole where any finding is unclassified. A finding of a class `tier_review::CARRIED` names (`edge`, `prose`;
+//!   468 T165, a trial, the GM 2026-12-05: fix-in-place applied past its use) is CARRIED there and then, as the fix-up check's
+//!   `stops: no` findings are ([`file_each`]): filed as a task tied to its commit under its change's feature, or folded where
+//!   trivial, deferred to it - so it holds nothing and the batch's fix-up is never asked for it. A filing that fails leaves the
+//!   finding red, the fix-in-place route, its `make task-add` named.
 //! - `fixed <batch> <commit>` writes the FIX-UP CHECK's bundle (464 T28, the tier review's 5bd10f8d1c),
 //!   `l7r-lane/reviews/<batch>-fixup.md`: the open findings, then the fix-up's commit as a change is shown - and prints its ONE
 //!   dispatch, exit 3 (owed); `fixed <batch> <commit> <reply>` records that reply (`tier_review::fixed`): the findings it answered,
@@ -210,7 +214,8 @@ pub fn text(batch: &str, shown: &[Shown]) -> String {
     for c in Class::ALL {
         let _ = writeln!(out, "- `{}`: {}", c.word(), c.means());
     }
-    out.push_str("\n`dependent`: yes where a change built on this one (here or since) had to change with the fix. `occurred`: yes where the wrong case has already happened in the record, not only could. End the reply with ONE line ");
+    let _ = writeln!(out, "\nAn `{}` finding is carried as a task tied to its commit and holds nothing (468 T165); the other classes hold the batch for its one fix-up.\n", tier_review::CARRIED.map(Class::word).join("` or `"));
+    out.push_str("`dependent`: yes where a change built on this one (here or since) had to change with the fix. `occurred`: yes where the wrong case has already happened in the record, not only could. End the reply with ONE line ");
     let _ = writeln!(
         out,
         "`{VERDICT} CLEAR` (no finding line) or `{VERDICT} FINDINGS`.\n"
@@ -313,9 +318,15 @@ pub fn cli(args: &[&str], common: &Path, tree: &Path, now: &str) -> Reply {
     };
     let said = match args {
         ["bundle", batch, ..] => bundle(common, tree, batch, &rest(2)),
-        ["record", batch, reply, ..] => {
-            record(common, tree, now, batch, Path::new(reply), &rest(3))
-        }
+        ["record", batch, reply, ..] => record(
+            common,
+            tree,
+            now,
+            batch,
+            Path::new(reply),
+            &rest(3),
+            &file_task,
+        ),
         ["fixed", batch, commit] => check_bundle(common, tree, batch, commit),
         ["fixed", batch, commit, reply] => fixup_commit(common, tree, batch, commit)
             .and_then(|c| fixed((common, tree), now, batch, &c, Path::new(reply), &file_task)),
@@ -717,7 +728,7 @@ fn carry(
     c: &tier_review::Checked,
     ids: &[String],
     (tree, file): (&Path, FileTask),
-    mut said: String,
+    said: String,
 ) -> (String, i32) {
     let short = &commit[..commit.len().min(10)];
     let carried = ids
@@ -745,10 +756,35 @@ fn carry(
         );
         (id.clone(), feature, title)
     });
+    let message = |filed: &str| {
+        format!("the tier review of {batch}: the fix-up {short}'s carried findings filed as {filed} (468 T117)")
+    };
+    file_each(
+        (common, now),
+        batch,
+        own.chain(left).collect(),
+        (tree, file),
+        said,
+        &message,
+    )
+}
+
+/// Each carried finding of `batch` - its id, the feature it is filed under and its task's title - filed as a task and DEFERRED to
+/// it (`tier_review::defer`, 468 T106), one already carried named and deferred to its line (468 T117), a trivial one FOLDED (468
+/// T152); the filings committed alone on the tree's HEAD under `message` of the tasks filed (468 T117, [`own`]). `said` gets a line
+/// each; exit 1 where a filing, a deferral, a fold or the commit failed - the finding then stays as the log read it.
+fn file_each(
+    (common, now): (&Path, &str),
+    batch: &str,
+    items: Vec<(String, String, String)>,
+    (tree, file): (&Path, FileTask),
+    mut said: String,
+    message: &dyn Fn(&str) -> String,
+) -> (String, i32) {
     let mut code = 0;
     let mut before = own::Before::default();
     let mut filed = Vec::new();
-    for (id, feature, title) in own.chain(left).collect::<Vec<_>>() {
+    for (id, feature, title) in items {
         // a finding already carried as a task (468 T117: lane-125's f180, T114 beside repair r178's T116) is named, not filed again
         let task = if let Some(task) =
             l7r_gate_task::task_add::carried::line(Some(common), tree, batch, &id)
@@ -795,10 +831,7 @@ fn carry(
         return (said, code);
     }
     // what the carry wrote committed alone on the tree's HEAD (468 T117), which the tier-cycle's make file-staged COMMITTED=1 files
-    let message = format!(
-        "the tier review of {batch}: the fix-up {short}'s carried findings filed as {} (468 T117)",
-        filed.join(", ")
-    );
+    let message = message(&filed.join(", "));
     match own::commit(tree, &before, &message) {
         Ok(Some(sha)) => {
             let _ = writeln!(said, "  committed alone on the tree's HEAD as {sha}: make file-staged COMMITTED=1 files it onto staging");
@@ -827,6 +860,7 @@ fn record(
     batch: &str,
     reply: &Path,
     named: &[String],
+    file: FileTask,
 ) -> Result<(String, i32), String> {
     let text = std::fs::read_to_string(reply)
         .map_err(|e| format!("tier review: {}: {e}\n", reply.display()))?;
@@ -838,11 +872,59 @@ fn record(
     if ids.is_empty() {
         return Ok((format!("tier review: {batch} CLEAR - recorded\n"), 0));
     }
-    Ok((format!(
-        "tier review: {batch} has {} finding(s), {} - a red of the tier, the batch's fix-up builder's to fix (FR-004); its commit then: make tier-review DO=fixed BATCH={batch} COMMIT=<sha>, which bundles the fix-up's check (464 T28)\n",
+    let log = tier_review::read(common);
+    let line = |id: &str| {
+        log.iter()
+            .find(|l| l["event"] == "finding" && l["batch"] == batch && l["id"] == id)
+    };
+    // 468 T165: an `edge` or `prose` finding is carried as a task tied to its commit, holding nothing; the rest stay red
+    let (carried, red): (Vec<&String>, Vec<&String>) = ids.iter().partition(|id| {
+        line(id)
+            .and_then(|l| Class::of(l["class"].as_str()?))
+            .is_some_and(|c| tier_review::CARRIED.contains(&c))
+    });
+    let words = tier_review::CARRIED.map(Class::word).join(" or ");
+    let mut said = format!(
+        "tier review: {batch} has {} finding(s), {}",
         ids.len(),
         ids.join(", ")
-    ), 0))
+    );
+    if red.is_empty() {
+        let _ = writeln!(said, " - each carried, the review green (468 T165: {words} is carried as a task, not fixed in place)");
+    } else {
+        let _ = writeln!(said, " - {} a red of the tier, the batch's fix-up builder's to fix (FR-004); its commit then: make tier-review DO=fixed BATCH={batch} COMMIT=<sha>, which bundles the fix-up's check (464 T28){}",
+            red.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(", "),
+            if carried.is_empty() { String::new() } else { format!("; carried ({words}, 468 T165): {}", carried.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(", ")) });
+    }
+    let items = carried
+        .iter()
+        .filter_map(|id| {
+            let l = line(id)?;
+            let field = |k: &str| l[k].as_str().unwrap_or_default().to_owned();
+            let on = field("commit");
+            let tasks: Vec<&str> = l["tasks"].as_array().into_iter().flatten().filter_map(serde_json::Value::as_str).collect();
+            let feature = Some(field("feature")).filter(|f| !f.is_empty()).unwrap_or_else(|| HOME.to_owned());
+            let title = format!(
+                "the tier review of batch {batch}: finding {id} ({}, on {}, {feature} {}; carried, not fixed in place, 468 T165) - {}",
+                field("class"),
+                &on[..on.len().min(10)],
+                tasks.join(" "),
+                field("text")
+            );
+            Some(((*id).clone(), feature, title))
+        })
+        .collect();
+    let message = |filed: &str| {
+        format!("the tier review of {batch}: its carried findings filed as {filed} (468 T165)")
+    };
+    Ok(file_each(
+        (common, now),
+        batch,
+        items,
+        (tree, file),
+        said,
+        &message,
+    ))
 }
 
 /// `state`'s line and exit: 0 green, 1 red, 3 owed.

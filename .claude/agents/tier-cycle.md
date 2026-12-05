@@ -66,9 +66,11 @@ that command.
    ends the cycle (step 7).
    WHAT GOES TO THE FIX-UP AND WHAT IS FILED (468 T91; the GM 2026-12-03: "if we discover simple things which need to be fixed,
    like linting or some minor comment tweak or something at the develop -> main stage, why can't the tooling spawn an agent to do
-   it without filing a task?"): `DO=record` files NO task. Every finding it records - prose, a comment, a stale task line, and a
-   small behavior fix with its test - is a red of the batch that its ONE fix-up mends in its one commit (the runner's headless
-   builder is handed each finding's text). Only `DO=fixed` files, and only what that one pass left: an `OPEN ... | stops: no`
+   it without filing a task?"): a finding of class `scope`, `redo` or `interface` that `DO=record` records is a red of the batch
+   that its ONE fix-up mends in its one commit (the runner's headless builder is handed each finding's text). One of class
+   `edge` or `prose` `DO=record` itself CARRIES (468 T165, a trial; the GM 2026-12-05: fix-in-place applied past its use): filed
+   as a task tied to its commit (a trivial one folded, 468 T152), holding nothing, and committed alone on the clone's HEAD for
+   step 6. `DO=fixed` files only what the one fix-up pass left: an `OPEN ... | stops: no`
    line (the fix-up's Decisions list saying why one pass could not fix it, carried in the task's title) and the fix-up's own
    `stops: no` findings - save one a task line already carries, which it names (`already carried as <task>`, 468 T117). Never
    `make task-add` a finding yourself: the record files it, and a second filing doubles it.
@@ -79,7 +81,7 @@ that command.
    session with your words. Add `COMMIT="the ledger row of <BATCH>'s tier review"` (check: `"... fix-up check"`) to the same
    command: it commits your rows alone on the clone's HEAD (467 T42), the session's own uncommitted rows left in the tree.
 6. **The filing.** `cd <CLONE> && make file-staged COMMITTED=1` - it files the clone's HEAD onto `staging`, committing nothing:
-   your ledger commit and, for a check, the carried task lines `DO=fixed` committed alone (its `committed alone on the tree's HEAD`
+   your ledger commit and the carried task lines `DO=record` or `DO=fixed` committed alone (its `committed alone on the tree's HEAD`
    line). WHY (468 T117): the cycle left lane-125's carried task lines and its ledger row uncommitted in the coordinator's tree, and
    the session filed them by hand twice in one night (2026-12-03 ~07:40Z, ~08:25Z). Never `make file-staged` without `COMMITTED=1`:
    a plain filing commits the session's own uncommitted edits with yours. A refusal or a stop is said in your line, never retried.
