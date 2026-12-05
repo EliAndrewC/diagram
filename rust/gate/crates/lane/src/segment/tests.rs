@@ -104,8 +104,9 @@ fn a_promotion_and_an_open_batch_in_review_read_their_counts_and_starts_and_no_b
         ".git/l7r-lane/lane.jsonl",
         &format!("{text}{{\"tier\":\"check\",\n{{\"batch\":\"lane-\n"),
     );
+    // 470 T129: no batch id, the state in parentheses - the gate beside the owed review runs with it
     let want = format!(
-        "1 promoting since {}, 2 waiting · lane-5 review 1 since {}, 1 waiting\n",
+        "1 promoting since {} (checking), 2 waiting · 1 validating since {} (gate + review), 1 waiting\n",
         local(AT),
         local(BATCH_AT)
     );
@@ -147,10 +148,11 @@ fn promotion_waiting_counts_staging_first_parent_chain_a_merge_that_took_main_on
 }
 
 #[test]
-fn promotion_reads_empty_once_develop_moved_and_red_on_a_red_run() {
+fn promotion_reads_its_state_checking_finding_stuck_or_rechecking_and_empty_once_develop_moved() {
     let dir = repo("lane-segment-tier");
     let root = dir.path();
     let tier = |id: &str, event: &str, code: i32| json!({"utc": AT, "event": event, "tier": "check", "id": id, "code": code, "changes": ["p", "q", "r"]});
+    let reads = |state: &str| format!("3 promoting since {} ({state}) · ", local(AT));
     lines(
         root,
         &[
@@ -160,13 +162,26 @@ fn promotion_reads_empty_once_develop_moved_and_red_on_a_red_run() {
         ],
     );
     assert!(segment(root).starts_with("promotion queue empty · "));
+    // its checks under way; none waiting is said by no count (the GM: no '0 waiting')
+    lines(root, &[tier("check-1", "snapshot", 0)]);
+    assert!(segment(root).starts_with(&reads("checking")));
+    // red: placing and bisecting, until its ejection or its owed line
     lines(
         root,
         &[tier("check-1", "snapshot", 0), tier("check-1", "run", 1)],
     );
-    let since = local(AT);
-    assert!(segment(root).starts_with(&format!("3 red since {since}, 0 waiting · ")));
-    // a prefix's red run (the bisection's) is not the snapshot's own
+    assert!(segment(root).starts_with(&reads("finding the bad commit")));
+    lines(
+        root,
+        &[
+            tier("check-1", "snapshot", 0),
+            tier("check-1", "run", 1),
+            tier("check-1", "attribute", 0),
+            json!({"event": "run", "tier": "check", "id": "check-1", "code": 0, "prefix": "abc"}),
+        ],
+    );
+    assert!(segment(root).starts_with(&reads("finding the bad commit")));
+    // a prefix's red run (the bisection's) alone is the bisection's too, never a red of the snapshot's own run
     lines(
         root,
         &[
@@ -174,13 +189,55 @@ fn promotion_reads_empty_once_develop_moved_and_red_on_a_red_run() {
             json!({"event": "run", "tier": "check", "id": "check-2", "code": 1, "prefix": "abc"}),
         ],
     );
-    assert!(segment(root).starts_with(&format!("3 promoting since {since}, 0 waiting · ")));
+    assert!(segment(root).starts_with(&reads("finding the bad commit")));
+    // red, owed with nothing ejected: stuck until staging moves, a runner's later stop or start no matter
+    let owed = json!({"event": "owed", "tier": "check", "id": "check-1", "why": "check-red"});
+    let stuck = [
+        tier("check-1", "snapshot", 0),
+        tier("check-1", "run", 1),
+        owed.clone(),
+    ];
+    lines(root, &stuck);
+    assert!(segment(root).starts_with(&reads("stuck")));
+    let mut stopped = stuck.to_vec();
+    stopped.push(json!({"event": "stop", "tier": "check", "pid": 9}));
+    lines(root, &stopped);
+    assert!(segment(root).starts_with(&reads("stuck")));
+    // an ejection: rechecking, both before the next snapshot and through it
+    let ejected = [
+        tier("check-1", "snapshot", 0),
+        tier("check-1", "run", 1),
+        json!({"event": "revert", "branch": "refs/heads/staging"}),
+        json!({"event": "eject", "batch": "check-1", "change": "p", "why": "red"}),
+        owed,
+    ];
+    lines(root, &ejected);
+    assert!(segment(root).starts_with(&reads("rechecking")));
+    let mut again = ejected.to_vec();
+    again.push(tier("check-2", "snapshot", 0));
+    lines(root, &again);
+    assert!(segment(root).starts_with(&reads("rechecking")));
+    // the snapshot after that one checks as any other: the ejection was two snapshots back
+    again.push(tier("check-2", "run", 0));
+    again.push(tier("check-2", "moved", 0));
+    again.push(tier("check-3", "snapshot", 0));
+    lines(root, &again);
+    assert!(segment(root).starts_with(&reads("checking")));
+    // a batch's ejection is the validation's, not a recheck of the promotion's
+    lines(
+        root,
+        &[
+            json!({"event": "eject", "batch": "lane-3", "change": "p", "why": "red"}),
+            tier("check-4", "snapshot", 0),
+        ],
+    );
+    assert!(segment(root).starts_with(&reads("checking")));
     // a snapshot line with no time: no start to show
     lines(
         root,
         &[json!({"event": "snapshot", "tier": "check", "id": "check-3", "changes": ["p"]})],
     );
-    assert!(segment(root).starts_with("1 promoting, 0 waiting · "));
+    assert!(segment(root).starts_with("1 promoting (checking) · "));
 }
 
 #[test]
@@ -197,7 +254,7 @@ fn a_promotion_stopped_mid_snapshot_reads_stopped_until_its_runner_starts_again(
     };
     let stop = json!({"event": "stop", "tier": "check", "pid": 9, "why": "make lane-stop NOW=1"});
     let start = json!({"event": "start", "tier": "check", "pid": 10, "why": "make lane-start"});
-    let reads = |word: &str| format!("1 {word} since {}, 0 waiting · ", local(AT));
+    let reads = |state: &str| format!("1 promoting since {} ({state}) · ", local(AT));
     // f257: a snapshot with no run or move of its own, then the runner's stop - nothing runs
     lines(root, &[tier("snapshot", json!({})), stop.clone()]);
     assert!(segment(root).starts_with(&reads("stopped")));
@@ -206,11 +263,21 @@ fn a_promotion_stopped_mid_snapshot_reads_stopped_until_its_runner_starts_again(
         root,
         &[tier("snapshot", json!({})), stop.clone(), start.clone()],
     );
-    assert!(segment(root).starts_with(&reads("promoting")));
+    assert!(segment(root).starts_with(&reads("checking")));
     // a start before the snapshot is not the newest: the stop after it still reads stopped
     lines(root, &[start, tier("snapshot", json!({})), stop.clone()]);
     assert!(segment(root).starts_with(&reads("stopped")));
-    // a red run or a move of its own stands over a later stop
+    // the round arbiter's stop of the snapshot itself (`id`, `why` arbiter) is no runner's stop
+    lines(
+        root,
+        &[
+            tier("snapshot", json!({})),
+            tier("run", json!({"code": 1})),
+            tier("stop", json!({"batch": "check-3", "why": "arbiter"})),
+        ],
+    );
+    assert!(segment(root).starts_with(&reads("finding the bad commit")));
+    // a bisection stopped by the runner's stop reads stopped
     lines(
         root,
         &[
@@ -219,7 +286,7 @@ fn a_promotion_stopped_mid_snapshot_reads_stopped_until_its_runner_starts_again(
             stop.clone(),
         ],
     );
-    assert!(segment(root).starts_with(&reads("red")));
+    assert!(segment(root).starts_with(&reads("stopped")));
     lines(
         root,
         &[
@@ -233,27 +300,101 @@ fn a_promotion_stopped_mid_snapshot_reads_stopped_until_its_runner_starts_again(
 }
 
 #[test]
-fn a_batch_reads_validating_or_its_stage_word_and_a_landed_batch_or_a_hold_its_queue() {
+fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue() {
     let dir = repo("lane-segment-batch");
     let root = dir.path();
     let formed =
         json!({"utc": BATCH_AT, "event": "batch", "batch": "lane-7", "changes": ["a", "b"]});
     let since = local(BATCH_AT);
-    for (then, word) in [
-        (json!({"event": "carry", "batch": "lane-7"}), "validating"),
-        (json!({"event": "fixup", "batch": "lane-7"}), "fix-up"),
-        (json!({"event": "push", "batch": "lane-7"}), "pushing"),
+    let at = |event: &str, extra: serde_json::Value| {
+        let mut v = json!({"event": event, "batch": "lane-7"});
+        for (k, x) in extra.as_object().into_iter().flatten() {
+            v[k] = x.clone();
+        }
+        v
+    };
+    let review = at("owed", json!({"review": "lane-7.md"}));
+    let check = at("owed", json!({"review": "lane-7-fixup.md", "fixup": "f"}));
+    let beside = at("beside", json!({"n": 1, "done": 0}));
+    let fixup = at("fixup", json!({"n": 1}));
+    let fixed = at("fixed", json!({"commit": "f", "code": 0}));
+    let taken = |why: &str| at("taken", json!({ "why": why }));
+    let run = |code: i32| at("run", json!({ "n": 1, "code": code }));
+    // lane-211's own lines (2026-12-05), each prefix of them read in turn, and the other stages' ends
+    for (then, state) in [
+        (vec![], "gate"),
+        (vec![at("carry", json!({}))], "gate"),
+        (vec![review.clone()], "gate + review"),
+        (vec![review.clone(), beside.clone()], "review"),
         (
-            json!({"event": "run", "batch": "lane-7", "code": 1}),
-            "validating",
+            vec![review.clone(), fixup.clone()],
+            "gate + review + fix-up",
         ),
-        (json!({"event": "owed", "batch": "lane-7"}), "validating"),
+        (
+            vec![review.clone(), beside.clone(), taken("review")],
+            "gate",
+        ),
+        (
+            vec![
+                review.clone(),
+                beside.clone(),
+                taken("review"),
+                run(0),
+                fixup.clone(),
+            ],
+            "fix-up",
+        ),
+        (
+            vec![fixup.clone(), taken("fixup"), fixed.clone()],
+            "rechecking",
+        ),
+        (
+            vec![fixup.clone(), taken("fixup"), fixed.clone(), check.clone()],
+            "rechecking + fix-up check",
+        ),
+        (
+            vec![fixup.clone(), fixed.clone(), check.clone(), beside.clone()],
+            "fix-up check",
+        ),
+        (
+            vec![
+                fixed.clone(),
+                check.clone(),
+                beside.clone(),
+                taken("review"),
+            ],
+            "gate",
+        ),
+        (vec![run(0)], "pushing"),
+        (vec![at("push", json!({}))], "pushing"),
+        (vec![fixup.clone(), fixed.clone(), run(1)], "splitting"),
+        (vec![run(1), at("attribute", json!({}))], "splitting"),
+        (
+            vec![run(1), at("run", json!({"n": 2, "code": 0, "prefix": "a"}))],
+            "splitting",
+        ),
+        (
+            vec![run(1), at("eject", json!({"change": "a"}))],
+            "ejecting",
+        ),
+        (
+            vec![
+                run(1),
+                at("eject", json!({"change": "a"})),
+                at("again", json!({})),
+            ],
+            "gate",
+        ),
+        (vec![run(1), at("flaky", json!({"again": true}))], "gate"),
+        (vec![run(1), at("flaky", json!({}))], "splitting"),
+        (vec![at("owed", json!({"line": "info"}))], "gate"),
     ] {
-        lines(root, &[formed.clone(), then]);
-        let got = segment(root);
+        let mut all = vec![formed.clone()];
+        all.extend(then.clone());
+        lines(root, &all);
         assert_eq!(
-            got,
-            format!("promotion queue empty · lane-7 {word} 2 since {since}, 0 waiting\n")
+            segment(root),
+            format!("promotion queue empty · 2 validating since {since} ({state})\n")
         );
     }
     lines(
@@ -264,6 +405,11 @@ fn a_batch_reads_validating_or_its_stage_word_and_a_landed_batch_or_a_hold_its_q
         ],
     );
     assert!(segment(root).ends_with(" · validation queue empty\n"));
+    lines(
+        root,
+        &[formed.clone(), at("stop", json!({"why": "arbiter"}))],
+    );
+    assert!(segment(root).ends_with(" · validation queue empty\n"));
     put(
         root,
         ".git/l7r-lane/hold.json",
@@ -272,7 +418,7 @@ fn a_batch_reads_validating_or_its_stage_word_and_a_landed_batch_or_a_hold_its_q
     assert!(segment(root).ends_with(" · validation held\n"));
     // a hold over an open batch: the batch, which still finishes
     lines(root, &[formed, json!({"event": "push", "batch": "lane-7"})]);
-    assert!(segment(root).ends_with(&format!(" · lane-7 pushing 2 since {since}, 0 waiting\n")));
+    assert!(segment(root).ends_with(&format!(" · 2 validating since {since} (pushing)\n")));
 }
 
 #[test]

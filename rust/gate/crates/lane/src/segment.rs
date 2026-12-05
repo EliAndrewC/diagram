@@ -1,17 +1,22 @@
 //! `l7r-gate lane segment` (470 T124; the GM 2026-12-05: builders and the lane run as separate processes, so the session cannot see
 //! at a glance what runs): ONE short line for the status line's project segment (`scripts/statusline-segment`, run by the user-level
-//! `usage_cap.py` every 15 s in each tree), in the GM's words and shape (470 T127, `docs/process-decisions.md`, "The two stages are
-//! PROMOTION and VALIDATION") - e.g. `3 promoting since 11:55, 2 waiting · lane-201 validating 6 since 11:50, 1 waiting`. No builder
-//! count (the GM sees builders as subagents), never "tier", a tier number or "b <n>":
+//! `usage_cap.py` every 15 s in each tree), in the GM's words and shape (470 T127, T129; `docs/process-decisions.md`, "The two stages
+//! are PROMOTION and VALIDATION") - e.g. `3 promoting since 11:55 (checking), 2 waiting · 6 validating since 11:50 (gate + review)`.
+//! No batch id and no builder count (the GM sees builders as subagents), never "tier", a tier number or "b <n>"; `, <m> waiting`
+//! only where m > 0 (the GM: no `0 waiting`):
 //!
-//! - PROMOTION (staging -> develop), the correctness runner's last snapshot: `<n> promoting since HH:MM, <m> waiting` while it runs,
-//!   `red` or `stopped` in its word's place on its red run or where its runner's `stop` line came after a snapshot with none of these
-//!   and no `start` since (470 T126); once develop moved, or before any snapshot, `promotion queue empty` - or
-//!   `promotion: <m> waiting` while staging holds changes no snapshot froze yet;
-//! - VALIDATION (develop -> main), the last batch formed while it is open: `lane-<n> validating <k> since HH:MM, <j> waiting`, its
-//!   stage word in `validating`'s place in review, fix-up or push (`review`, `fix-up`, `pushing`; carrying, gating and halving are
-//!   all `validating`), from the lane log's one mapping (`l7r_shared::lane_log::state_of`); else `validation queue empty`,
-//!   `validation: <j> waiting`, or `validation held[, <j> waiting]` under `make lane-hold`.
+//! - PROMOTION (staging -> develop), the correctness runner's last snapshot: `<n> promoting since HH:MM (<state>), <m> waiting`, its
+//!   state `checking`, `finding the bad commit` (a red's placing or bisection), `rechecking` (the snapshot after an ejection),
+//!   `stuck` (a red no change can be ejected for, waiting for staging to move) or `stopped` (its runner's `stop` line, 470 T126)
+//!   (`promoting`); once develop moved, or before any snapshot, `promotion queue empty` - or `promotion: <m> waiting` while
+//!   staging holds changes no snapshot froze yet;
+//! - VALIDATION (develop -> main), the last batch formed while it is open: `<k> validating since HH:MM (<state>), <j> waiting`, its
+//!   state what runs - `gate`, `review`, `gate + review`, `fix-up`, `fix-up check`, `rechecking` (the re-run after a fix-up),
+//!   `rechecking + fix-up check` - or its end stage, `pushing`, `ejecting` or `splitting` (`validating`); else `validation queue
+//!   empty`, `validation: <j> waiting`, or `validation held[, <j> waiting]` under `make lane-hold`.
+//!
+//! EACH STATE IS READ FROM THE RUNNERS' OWN LOG LINES (the task line: `snapshot`, `run`, `attribute`, `eject`, `batch`, `fixup`,
+//! `fixed`, `push`, and the review's `owed`, `beside` and `taken` - the log has no `reviewed` event), never `ps`.
 //!
 //! HH:MM is the snapshot's or the batch line's `utc` in the machine's local time (`date`; the GM: "11:55 should be obvious"), no
 //! date, no am/pm, left out where the line has none; so the line changes only when a count or a start changes, never with a clock.
@@ -38,7 +43,6 @@ use std::process::Command;
 use l7r_gate_core::Reply;
 use l7r_shared::builder_pool;
 use l7r_shared::builder_queue::task_refs::{branch_of, TASK_BRANCHES};
-use l7r_shared::lane_log::{state_of, BatchState};
 use serde_json::Value;
 
 use crate::{hold, log};
@@ -159,42 +163,89 @@ fn clock(utc: &str, zone: Option<&str>) -> Option<String> {
     (done.status.success() && !said.is_empty()).then_some(said)
 }
 
+/// The waiting count's tail: `, <m> waiting`, nothing where none waits (the GM, 470 T129: no `0 waiting`).
+fn waiting(m: usize) -> String {
+    if m == 0 {
+        String::new()
+    } else {
+        format!(", {m} waiting")
+    }
+}
+
+/// Whether `l` is a line of the promotion's: the correctness tier's own, or an `eject` of one of its snapshots (`batch` `check-<n>`,
+/// written with no `tier`).
+fn promotion_line(l: &str) -> bool {
+    l.contains("\"tier\":\"check\"")
+        || (l.contains("\"event\":\"eject\"") && l.contains("\"batch\":\"check-"))
+}
+
+/// An `eject` line of a correctness tier's snapshot.
+fn tier_eject(v: &Value) -> bool {
+    v["event"] == "eject" && v["batch"].as_str().is_some_and(|b| b.starts_with("check-"))
+}
+
 /// PROMOTION (staging -> develop) from the lane's log read from its end (`lines`, newest first).
 fn promotion(lines: &[&str], cwd: &Path) -> String {
-    let mut own: Vec<Value> = Vec::new();
-    for l in lines.iter().filter(|l| l.contains("\"tier\":\"check\"")) {
-        let Ok(v) = serde_json::from_str::<Value>(l) else {
-            continue;
-        };
-        if v["event"] != "snapshot" {
-            own.push(v);
-            continue;
-        }
-        // a prefix's run or move (461 T137's bisection) is not the snapshot's own
-        let of = |e: &str| {
-            own.iter()
-                .find(|x| x["event"] == e && x["id"] == v["id"] && x["prefix"].is_null())
-        };
-        // f257 (470 T126): the runner's newest `start` or `stop` after the snapshot - a `stop` (`make lane-stop NOW=1`, a tool-moved
-        // restart's end) leaves nothing running until the next `start`
-        let stopped = own
+    let ours: Vec<Value> = lines
+        .iter()
+        .filter(|l| promotion_line(l))
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .collect();
+    if let Some(at) = ours.iter().position(|v| v["event"] == "snapshot") {
+        let v = &ours[at];
+        // the ejection a snapshot was cut after: between it and the snapshot before
+        let after = ours[at + 1..]
             .iter()
-            .find(|x| x["event"] == "start" || x["event"] == "stop")
-            .is_some_and(|x| x["event"] == "stop");
-        let word = match (of("moved"), of("run")) {
-            (Some(_), _) => break,
-            (None, Some(r)) if r["code"] != 0 => "red",
-            _ if stopped => "stopped",
-            _ => "promoting",
-        };
-        let n = v["changes"].as_array().map_or(0, Vec::len);
-        let waiting = staged_after(cwd, v["snapshot"].as_str().unwrap_or("develop"));
-        return format!("{n} {word}{}, {waiting} waiting", since(&v));
+            .take_while(|x| x["event"] != "snapshot")
+            .any(tier_eject);
+        if let Some(state) = promoting(v, &ours[..at], after) {
+            let n = v["changes"].as_array().map_or(0, Vec::len);
+            let m = staged_after(cwd, v["snapshot"].as_str().unwrap_or("develop"));
+            return format!("{n} promoting{} ({state}){}", since(v), waiting(m));
+        }
     }
     match staged_after(cwd, "develop") {
         0 => "promotion queue empty".to_owned(),
         m => format!("promotion: {m} waiting"),
     }
+}
+
+/// The state of snapshot `v` from the tier's lines after it (`newer`, newest first), `after` an ejection or not; none once it moved
+/// `develop`. Its checks under way `checking` (`rechecking` after an ejection); a red of its own run, or any bisection line of its
+/// (`attribute`, `probe`, a prefix's run or move), `finding the bad commit`; an ejection of its `rechecking`, the snapshot again
+/// coming; its `owed` line with nothing ejected `stuck` (a red no change can be ejected for: the runner waits for staging to move);
+/// and, but where stuck, the runner's own `stop` after the newest `start` `stopped` (470 T126; an arbiter's `stop`, which names the
+/// snapshot, is none).
+fn promoting(v: &Value, newer: &[Value], after: bool) -> Option<&'static str> {
+    let id = &v["id"];
+    let mut state = if after { "rechecking" } else { "checking" };
+    let mut stopped = false;
+    for x in newer.iter().rev() {
+        let mine = x["id"] == *id;
+        let event = x["event"].as_str().unwrap_or_default();
+        match event {
+            "moved" if mine && x["prefix"].is_null() => return None,
+            "run" if mine && x["prefix"].is_null() && x["code"] != 0 => {
+                state = "finding the bad commit"
+            }
+            "run" | "moved" if mine && x["prefix"].is_string() && state != "rechecking" => {
+                state = "finding the bad commit";
+            }
+            "attribute" | "probe" if mine && state != "rechecking" => {
+                state = "finding the bad commit"
+            }
+            "eject" if x["batch"] == *id => state = "rechecking",
+            "owed" if mine && state == "finding the bad commit" => state = "stuck",
+            "stop" if x["id"].is_null() && x["batch"].is_null() => stopped = true,
+            "start" => stopped = false,
+            _ => {}
+        }
+    }
+    Some(if stopped && state != "stuck" {
+        "stopped"
+    } else {
+        state
+    })
 }
 
 /// VALIDATION (develop -> main): the last batch formed, from the lane's log read from its end (`lines`, newest first), and
@@ -211,9 +262,8 @@ fn validation(lines: &[&str], developed: &BTreeSet<String>, held: bool) -> Strin
         }
         let id = v["batch"].as_str().unwrap_or_default();
         let mut own: Vec<Value> = seen.into_iter().filter(|x| x["batch"] == id).collect();
-        own.push(v.clone());
         own.reverse();
-        let Some(word) = word(&state_of(&own)) else {
+        let Some(state) = validating(&own) else {
             break;
         };
         let changes: Vec<&str> = v["changes"]
@@ -225,9 +275,10 @@ fn validation(lines: &[&str], developed: &BTreeSet<String>, held: bool) -> Strin
             .filter(|c| !changes.contains(&c.as_str()))
             .count();
         return format!(
-            "{id} {word} {}{}, {outside} waiting",
+            "{} validating{} ({state}){}",
             changes.len(),
-            since(&v)
+            since(&v),
+            waiting(outside)
         );
     }
     match (held, developed.len()) {
@@ -238,14 +289,88 @@ fn validation(lines: &[&str], developed: &BTreeSet<String>, held: bool) -> Strin
     }
 }
 
-/// An open batch's stage in the GM's word (`validating`, or the stage that replaces it); none for one ended.
-fn word(state: &BatchState) -> Option<&'static str> {
-    Some(match state {
-        BatchState::Carrying | BatchState::Gating(_) | BatchState::Halving => "validating",
-        BatchState::Fixing => "fix-up",
-        BatchState::Reviewing => "review",
-        BatchState::Pushing => "pushing",
-        BatchState::Landed | BatchState::Stopped => return None,
+/// What of an open batch runs at once, read from its lines in order.
+#[derive(Default)]
+struct Running {
+    gate: bool,
+    recheck: bool,
+    review: bool,
+    fixup: bool,
+    check: bool,
+    /// An end stage that stands alone: `pushing`, `splitting` or `ejecting`.
+    end: Option<&'static str>,
+}
+
+/// An open batch's state in the GM's words (470 T129) from its lines after its `batch` line (`own`, oldest first); none for one
+/// ended (`landed`, `stop`). What runs at once joined by ` + ` in one order - `gate` or `rechecking`, `review`, `fix-up`,
+/// `fix-up check` - else the end stage alone. Read from the runner's own lines (`run::snapshot::review`, `fixup`):
+/// - the gate runs from the `batch` line (and `carry`, `again`, a `flaky` run again, and a `taken` line, the landing's gate after a
+///   reply), beside an owed review until its `beside` line, and ends at a `run`;
+/// - the review from its `owed` line with `review`, the fix-up check from one with `fixup` too, both to a `taken` `review`;
+/// - the fix-up from its `fixup` line to its `fixed` line, then `rechecking` (468 T203's re-run after a fix-up, read as the
+///   `fixed` line and the run after it) to the next `beside` or `run`;
+/// - a green `run` or a `push` `pushing`; a red `run`, an `attribute` or a prefix's `run` (`halve.rs`) `splitting`; an `eject`
+///   `ejecting`, each until a line of the others.
+///
+/// A batch whose lines say nothing runs (none of the above standing) reads `gate`: the runner is between its steps.
+fn validating(own: &[Value]) -> Option<String> {
+    let mut r = Running {
+        gate: true,
+        ..Running::default()
+    };
+    for x in own {
+        let event = x["event"].as_str().unwrap_or_default();
+        match event {
+            "landed" | "stop" => return None,
+            "carry" | "again" => (r.gate, r.end) = (true, None),
+            "flaky" if x["again"] == true => (r.gate, r.end) = (true, None),
+            "taken" if x["why"] == "fixup" => r.fixup = false,
+            "taken" => (r.review, r.check, r.gate, r.end) = (false, false, !r.recheck, None),
+            "owed" if x[l7r_shared::lane_log::REVIEW_FIELD].is_string() => {
+                if x["fixup"].is_string() {
+                    r.check = true;
+                } else {
+                    r.review = true;
+                }
+                r.end = None;
+            }
+            "beside" => (r.gate, r.recheck) = (false, false),
+            "fixup" => (r.fixup, r.end) = (true, None),
+            "fixed" => (r.fixup, r.recheck, r.gate) = (false, true, false),
+            "run" if x["prefix"].is_string() => r.end = Some("splitting"),
+            "run" => {
+                (r.gate, r.recheck) = (false, false);
+                r.end = Some(if x["code"] == 0 {
+                    "pushing"
+                } else {
+                    "splitting"
+                });
+            }
+            "push" => r.end = Some("pushing"),
+            "attribute" => r.end = Some("splitting"),
+            "eject" => r.end = Some("ejecting"),
+            _ => {}
+        }
+    }
+    let mut parts: Vec<&str> = Vec::new();
+    if r.recheck {
+        parts.push("rechecking");
+    } else if r.gate {
+        parts.push("gate");
+    }
+    for (on, word) in [
+        (r.review, "review"),
+        (r.fixup, "fix-up"),
+        (r.check, "fix-up check"),
+    ] {
+        if on {
+            parts.push(word);
+        }
+    }
+    Some(match (r.end, parts.is_empty()) {
+        (Some(end), _) => end.to_owned(),
+        (None, true) => "gate".to_owned(),
+        (None, false) => parts.join(" + "),
     })
 }
 

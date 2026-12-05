@@ -3,8 +3,8 @@
 # scripts/statusline-segment - the status line's lane segment (470 T124; the GM 2026-12-05: builders and the lane run as separate
 # processes, so the session cannot see at a glance what runs). The user-level ~/.claude/hooks/usage_cap.py finds the nearest executable
 # file of this name at or above the session's directory, runs it with no arguments, its cwd that root, timeout 0.5 s, and shows its
-# first stdout line on exit 0 - e.g. `3 promoting since 11:55, 2 waiting · lane-201 validating 6 since 11:50, 1 waiting`, the GM's
-# words (470 T127; its parts: `rust/gate/crates/lane/src/segment.rs`, `l7r-gate lane segment`).
+# first stdout line on exit 0 - e.g. `3 promoting since 11:55 (checking), 2 waiting · 6 validating since 11:50 (gate + review)`,
+# the GM's words (470 T127, T129; its parts: `rust/gate/crates/lane/src/segment.rs`, `l7r-gate lane segment`).
 #
 # THE LOGIC IS THE GATE'S, RUN FROM THE BUILD ALREADY MADE: develop's last good build of `l7r-gate` (`scripts/hooks/lib/tool-source.sh`,
 # `<home>/.cache/l7r-tools/good/`), never cargo or make; no build there, or one from before the verb, prints nothing. It reads files
