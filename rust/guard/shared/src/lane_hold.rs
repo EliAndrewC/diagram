@@ -26,8 +26,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use crate::lane_log::lines_of;
-use crate::lane_wake::{dir, waiting, FILE as LOG};
+use crate::lane_wake::{dir, Reading};
 
 /// The hold's file, in the lane's directory.
 pub const FILE: &str = "hold.json";
@@ -153,11 +152,17 @@ impl Standing {
 /// file - where no hold stands.
 #[must_use]
 pub fn standing(common: &Path, now: f64) -> Option<Standing> {
-    let hold = read(common)?;
-    let lane = lines_of(&dir(common).join(LOG));
+    standing_in(&Reading::new(common.to_path_buf()), now)
+}
+
+// GUARD_EDIT_OK: feature 470 T141 - the standing hold's waiting hand-ins asked of the Stop's one reading of the lane
+/// [`standing`] asked of the reading `r` (470 T141: the Stop's one reading of the lane); the lane is read only where a hold stands.
+#[must_use]
+pub fn standing_in(r: &Reading, now: f64) -> Option<Standing> {
+    let hold = read(r.common())?;
     Some(Standing {
         age_s: hold.age_s(now),
-        waiting: waiting(common, &lane).len(),
+        waiting: r.waiting().len(),
         said: hold.said(now),
         hold,
     })

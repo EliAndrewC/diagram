@@ -101,9 +101,9 @@ fn the_owed_dispatch_is_the_open_batch_s_unanswered_review_or_fix_up_check() {
     let owed = json!({"event": "owed", "batch": "464-1", "line": "review it", "review": BUNDLE, "utc": SINCE})
         .to_string();
     // carrying: no review owed yet
-    put(&lane.join(super::FILE), &[batch.clone()]);
+    put(&lane.join(crate::lane_wake::FILE), &[batch.clone()]);
     assert_eq!(dispatch_owed(common), None);
-    put(&lane.join(super::FILE), &[batch.clone(), owed]);
+    put(&lane.join(crate::lane_wake::FILE), &[batch.clone(), owed]);
     let want = Owed {
         batch: "464-1".to_owned(),
         bundle: BUNDLE.to_owned(),
@@ -119,7 +119,7 @@ fn the_owed_dispatch_is_the_open_batch_s_unanswered_review_or_fix_up_check() {
     assert_eq!(dispatch_owed(common), None);
     // a fix-up's check: answered only by its own commit's `fixed` or `voided`
     let fixup = json!({"event": "owed", "batch": "464-1", "line": "check it", "review": BUNDLE, "fixup": "fff"}).to_string();
-    put(&lane.join(super::FILE), &[batch, fixup]);
+    put(&lane.join(crate::lane_wake::FILE), &[batch, fixup]);
     let check = Owed {
         line: "check it".to_owned(),
         since: String::new(),

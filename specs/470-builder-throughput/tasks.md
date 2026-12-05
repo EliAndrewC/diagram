@@ -36,6 +36,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T142 [bugfix] the ranking's log parse is its floor: facts::Reads::of parses builder-pool.log (9,290 lines) and l7r-lane/lane.jsonl (9,615) into serde_json Values, 246M instructions plus 64M to drop them, 0.31 of make builder-next's 1.17G after 470 T135 (callgrind 2026-12-05); under ~200 ms needs a typed parse of the fields read or a derived cache keyed by file size and mtime; rust/guard/shared/src/builder_queue/facts.rs, lane_log.rs lines_of
       research: rendering
+- [ ] T143 [bugfix] the pool-idle Stop's full rule (470 T140) parses the lane log twice more a Stop: pool_idle_hooks/full.rs before -> builder_queue::repairs::runner_held 654M of a 913M-instruction Stop after 470 T141 (callgrind 2026-12-05, count reached): runner_owned_why parses lane.jsonl (172M), open_with parses lane.jsonl, repairs.jsonl and the pool log again (482M) - share 470 T141's lane_wake::Reading (lane and pool logs) with runner_held; rust/guard/shared/src/builder_queue/repairs.rs, rust/guard/src/guards/pool_idle_hooks/full.rs
+      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

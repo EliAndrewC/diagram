@@ -203,16 +203,29 @@ pub fn serves_hand_ins(base: &Result<crate::builder_pool::Base, String>) -> bool
 /// [`serves_hand_ins`].
 #[must_use]
 pub fn holds(common: &Path) -> Option<String> {
-    holds_at(common, serves_hand_ins(&crate::tiers::hand_in_base(common)))
+    holds_in(&Reading::new(common.to_path_buf()))
+}
+
+// GUARD_EDIT_OK: feature 470 T141 - what the lane holds asked of the Stop's one reading
+/// [`holds`] asked of the reading `r` (470 T141: the Stop's one reading of the lane).
+#[must_use]
+pub fn holds_in(r: &Reading) -> Option<String> {
+    holds_at_in(r, serves_hand_ins(&crate::tiers::hand_in_base(r.common())))
 }
 
 /// [`holds`] on the base given, `origin` true from phase 2's base. In phase 1 a lane with no log holds nothing; from phase 2's a
 /// hand-in whose runner never started may have left none, so the hand-ins are read all the same.
 #[must_use]
 pub fn holds_at(common: &Path, origin: bool) -> Option<String> {
+    holds_at_in(&Reading::new(common.to_path_buf()), origin)
+}
+
+/// [`holds_at`] asked of the reading `r`.
+fn holds_at_in(r: &Reading, origin: bool) -> Option<String> {
+    let common = r.common();
     // GUARD_EDIT_OK: 461 T63 - the lane's states read through `lane_log`, the one reading the lane crate re-exports
-    let lane = lines_of(&dir(common).join(FILE));
-    if let Some(b) = batches(&lane).into_iter().find(Batch::open) {
+    let lane = r.lane();
+    if let Some(b) = batches(lane).into_iter().find(Batch::open) {
         return Some(format!("batch {} is open", b.id));
     }
     if !origin && (lane.is_empty() || !runner_lives(common)) {
@@ -229,17 +242,14 @@ pub fn holds_at(common: &Path, origin: bool) -> Option<String> {
         )
         .is_ok_and(|o| o.status.success())
     };
-    waiting(common, &lane)
-        .into_iter()
-        .find(|h| !on_main(&h.commit))
-        .map(|h| {
-            let short = h.commit.get(..10).unwrap_or(&h.commit);
-            format!(
-                "hand-in {} {} ({short}) waiting",
-                h.feature,
-                h.tasks.join(",")
-            )
-        })
+    r.waiting().iter().find(|h| !on_main(&h.commit)).map(|h| {
+        let short = h.commit.get(..10).unwrap_or(&h.commit);
+        format!(
+            "hand-in {} {} ({short}) waiting",
+            h.feature,
+            h.tasks.join(",")
+        )
+    })
 }
 
 // GUARD_EDIT_OK: feature 461 T152 - the waiting hand-ins assembled once for the Stop rule and the hold's rule (`lane_hold::standing`)
@@ -264,6 +274,10 @@ pub mod agent;
 // GUARD_EDIT_OK: feature 464 T66 - the dispatch the lane owes its coordinator, read by pool-idle-hooks' lane rule
 pub mod owed;
 
+// GUARD_EDIT_OK: feature 470 T141 - the lane's log and its waiting hand-ins read once a Stop
+pub mod reading;
+pub use reading::Reading;
+
 // GUARD_EDIT_OK: feature 464 T160 - the coordinator's heartbeat: origin/main unmoved past a ceiling while the lane has work
 pub mod heartbeat;
 
@@ -272,3 +286,6 @@ mod tests;
 
 #[cfg(test)]
 mod holds_tests;
+
+#[cfg(test)]
+mod stop_tests;

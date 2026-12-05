@@ -33,7 +33,7 @@ use std::process::Command;
 
 use serde_json::{json, Value};
 
-use crate::lane_log::{batches, lines_of, Batch, BatchState};
+use crate::lane_log::{batches, Batch, BatchState};
 
 /// GUESS knob (`LANE_HEARTBEAT_S`; `dev/audits/lane-heartbeat.md`): how long `origin/main` may stand unmoved while the lane has work
 /// before the stall is said - and the period it is said again. WHY an hour: the lane's honest attempts ran 0.3 to 28.5 minutes
@@ -202,10 +202,18 @@ impl Stall {
     ///
     /// The lane's log that cannot be written, as a line naming it.
     pub fn record_shown(&self, common: &Path, now: f64) -> Result<(), String> {
-        if self
-            .quiet
-            .said(&lines_of(&super::dir(common).join(super::FILE)))
-        {
+        self.record_shown_in(&super::Reading::new(common.to_path_buf()), now)
+    }
+
+    // GUARD_EDIT_OK: feature 470 T141 - the stall recorded as shown against the Stop's one reading of the lane
+    /// [`Self::record_shown`] against the reading `r` (470 T141): the ceiling said or not as the Stop read the lane.
+    ///
+    /// # Errors
+    ///
+    /// The lane's log that cannot be written, as a line naming it.
+    pub fn record_shown_in(&self, r: &super::Reading, now: f64) -> Result<(), String> {
+        let common = r.common();
+        if self.quiet.said(r.lane()) {
             return Ok(());
         }
         let mut fields = self.fields();
@@ -247,8 +255,15 @@ fn arrived(utc: Option<&str>) -> Option<f64> {
 /// batch is forming.
 #[must_use]
 pub fn standing(common: &Path, q: &Quiet, now: f64) -> Option<Stall> {
-    let lane = lines_of(&super::dir(common).join(super::FILE));
-    let open: Vec<Batch> = batches(&lane).into_iter().filter(Batch::open).collect();
+    standing_in(&super::Reading::new(common.to_path_buf()), q, now)
+}
+
+// GUARD_EDIT_OK: feature 470 T141 - the stall asked of the Stop's one reading of the lane
+/// [`standing`] asked of the reading `r` (470 T141: the Stop's one reading of the lane).
+#[must_use]
+pub fn standing_in(r: &super::Reading, q: &Quiet, now: f64) -> Option<Stall> {
+    let common = r.common();
+    let open: Vec<Batch> = batches(r.lane()).into_iter().filter(Batch::open).collect();
     let opened = |b: &Batch| arrived(b.lines.first().and_then(|l| l["utc"].as_str()));
     // a batch forming wakes no one: the lane is moving
     if open
@@ -262,8 +277,9 @@ pub fn standing(common: &Path, q: &Quiet, now: f64) -> Option<Stall> {
     let contained = |c: &str| {
         run(common, &["merge-base", "--is-ancestor", c, MAIN]).is_some_and(|o| o.status.success())
     };
-    let waiting: Vec<String> = super::waiting(common, &lane)
-        .into_iter()
+    let waiting: Vec<String> = r
+        .waiting()
+        .iter()
         .filter(|h| !contained(&h.commit))
         .inspect(|h| arrivals.extend(arrived(Some(&h.at))))
         .map(|h| {
@@ -303,7 +319,7 @@ pub fn standing(common: &Path, q: &Quiet, now: f64) -> Option<Stall> {
     if !super::runner_lives(common) {
         work.push("the runner is not running".to_owned());
     }
-    if let Some(h) = crate::lane_hold::standing(common, now) {
+    if let Some(h) = crate::lane_hold::standing_in(r, now) {
         work.push(format!("the lane is HELD ({})", h.said));
     }
     Some(Stall {
@@ -315,7 +331,13 @@ pub fn standing(common: &Path, q: &Quiet, now: f64) -> Option<Stall> {
 /// The stall standing in the lane under `common` at `now`, the ceiling `bound`: [`quiet`], then [`standing`].
 #[must_use]
 pub fn stall(common: &Path, now: f64, bound: f64) -> Option<Stall> {
-    standing(common, &quiet(common, now, bound)?, now)
+    stall_in(&super::Reading::new(common.to_path_buf()), now, bound)
+}
+
+/// [`stall`] asked of the reading `r` (470 T141): the lane read only where main stood still past the ceiling.
+#[must_use]
+pub fn stall_in(r: &super::Reading, now: f64, bound: f64) -> Option<Stall> {
+    standing_in(r, &quiet(r.common(), now, bound)?, now)
 }
 
 #[cfg(test)]

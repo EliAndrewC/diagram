@@ -49,12 +49,21 @@ pub mod write;
 /// skipped.
 #[must_use]
 pub fn lines_of(file: &Path) -> Vec<Value> {
+    #[cfg(test)]
+    PARSED.with_borrow_mut(|p| p.push(file.to_path_buf())); // GUARD_EDIT_OK: feature 470 T141 - a test build counts the parses
     std::fs::read_to_string(file)
         .unwrap_or_default()
         .lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .filter(Value::is_object)
         .collect()
+}
+
+// GUARD_EDIT_OK: feature 470 T141 - the JSON-lines files parsed on a thread, kept in a test build
+#[cfg(test)]
+thread_local! {
+    /// The files [`lines_of`] parsed on this thread, in order: a test's count of the log parses a Stop makes (470 T141).
+    pub(crate) static PARSED: std::cell::RefCell<Vec<std::path::PathBuf>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 /// A hand-in, as the lane reads it from its `done` line (data-model.md, "A hand-in").

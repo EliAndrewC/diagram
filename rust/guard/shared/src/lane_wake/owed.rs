@@ -20,7 +20,7 @@ use std::time::UNIX_EPOCH;
 
 use serde_json::Value;
 
-use super::{dir, FILE};
+use super::dir;
 use crate::lane_log::{batches, lines_of, Batch, BatchState, REVIEW_FIELD};
 
 /// The tier review's findings log, in the lane's directory (the reviews crate's `tier_review::FILE`).
@@ -40,8 +40,15 @@ pub struct Owed {
 /// review or check, or the reply is recorded.
 #[must_use]
 pub fn dispatch_owed(common: &Path) -> Option<Owed> {
-    let lane = lines_of(&dir(common).join(FILE));
-    let b = batches(&lane).into_iter().rev().find(Batch::open)?;
+    dispatch_owed_in(&super::Reading::new(common.to_path_buf()))
+}
+
+// GUARD_EDIT_OK: feature 470 T141 - the owed dispatch asked of the Stop's one reading of the lane
+/// [`dispatch_owed`] asked of the reading `r` (470 T141: the Stop's one reading of the lane).
+#[must_use]
+pub fn dispatch_owed_in(r: &super::Reading) -> Option<Owed> {
+    let common = r.common();
+    let b = batches(r.lane()).into_iter().rev().find(Batch::open)?;
     if b.state != BatchState::Reviewing {
         return None;
     }

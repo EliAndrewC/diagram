@@ -192,11 +192,24 @@ fn excuses(why: &str) -> bool {
 /// an open batch or a waiting hand-in (`shared::lane_wake::holds`) and no `make lane-wait` of the clone runs - its `make` (from its
 /// start, while `l7r-gate.sh` may still build the binary) or `l7r-gate lane wait` itself, its working directory in the clone. Any
 /// process of the clone counts, not only the session's own: one session a clone (the plan's Scale; several, feature 459).
+#[cfg(test)]
 pub(crate) fn judge_lane(input: &Value, clone: Option<&Path>, proc: &Path) -> Lane {
+    let read = clone.map(|c| lane_wake::Reading::new(common_of(c)));
+    judge_lane_in(input, clone, proc, read.as_ref())
+}
+
+// GUARD_EDIT_OK: feature 470 T141 - the lane rule asks the Stop's one reading of the lane (`read`, the clone's), parsed once a Stop
+/// [`judge_lane`] asking `read`, the Stop's one reading of the clone's lane (470 T141), which the hold rule shares.
+fn judge_lane_in(
+    input: &Value,
+    clone: Option<&Path>,
+    proc: &Path,
+    read: Option<&lane_wake::Reading>,
+) -> Lane {
     if !field(input, "agent_id").is_empty() {
         return Lane::Quiet;
     }
-    let Some(clone) = clone else {
+    let (Some(clone), Some(read)) = (clone, read) else {
         return Lane::Quiet;
     };
     // GUARD_EDIT_OK: feature 464 T66 - the owed dispatch read first: a lane-wait running does not pass it, the escape only on its ground
@@ -205,8 +218,7 @@ pub(crate) fn judge_lane(input: &Value, clone: Option<&Path>, proc: &Path) -> La
     let events = event_log_hooks::log_path(clone, "");
     let events = events.parent().unwrap_or(clone);
     // GUARD_EDIT_OK: feature 463 T021 - the common directory from the layout resolver: a tree of the new layout has a `.git` FILE
-    let common = common_of(clone);
-    let owed = lane_wake::owed::dispatch_owed(&common).filter(|o| {
+    let owed = lane_wake::owed::dispatch_owed_in(read).filter(|o| {
         !lane_wake::owed::dispatched(transcript, &o.bundle)
             && !lane_wake::owed::logged(events, &o.bundle, &o.since)
     });
@@ -215,15 +227,15 @@ pub(crate) fn judge_lane(input: &Value, clone: Option<&Path>, proc: &Path) -> La
     let stalled = |s: lane_wake::heartbeat::Stall| {
         // the block shows the line: that ceiling said, so the wait it asks for sleeps to the next (lane-45's f78); a log that cannot
         // be written costs only the wake the wait then gives
-        let _ = s.record_shown(&common, crate::shared::checks::now());
+        let _ = s.record_shown_in(read, crate::shared::checks::now());
         Lane::Stalled {
             line: s.line(),
             clone: clone.to_path_buf(),
         }
     };
     let stall = || {
-        lane_wake::heartbeat::stall(
-            &common,
+        lane_wake::heartbeat::stall_in(
+            read,
             crate::shared::checks::now(),
             lane_wake::heartbeat::bound(),
         )
@@ -245,7 +257,7 @@ pub(crate) fn judge_lane(input: &Value, clone: Option<&Path>, proc: &Path) -> La
     }
     // a lane-wait running passes the stall too: the wait writes its line each ceiling the stall lasts, and so wakes the session
     // (one match, r93: a `let ... else` after the checks above was a branch no input reaches)
-    match (stall(), lane_wake::holds(&common)) {
+    match (stall(), lane_wake::holds_in(read)) {
         (None, None) => Lane::Quiet,
         _ if waiting() => Lane::Quiet,
         (Some(s), _) => stalled(s),
@@ -358,14 +370,28 @@ fn stale_s() -> f64 {
 /// The verdict of the hold rule on one stop of the session whose clone is `clone`, at `now` (seconds since the epoch), the bound
 /// `bound` seconds: a standing hold (`shared::lane_hold::standing`, one read of a missing file where none stands) carries its one
 /// line for another rule's block, and where hand-ins wait under one past the bound the stop is held with the release command.
+#[cfg(test)]
 pub(crate) fn judge_hold(input: &Value, clone: Option<&Path>, now: f64, bound: f64) -> Hold {
+    let read = clone.map(|c| lane_wake::Reading::new(common_of(c)));
+    judge_hold_in(input, clone, now, bound, read.as_ref())
+}
+
+// GUARD_EDIT_OK: feature 470 T141 - the hold rule asks the Stop's one reading of the lane, the lane rule's
+/// [`judge_hold`] asking `read`, the Stop's one reading of the clone's lane (470 T141), the lane rule's.
+fn judge_hold_in(
+    input: &Value,
+    clone: Option<&Path>,
+    now: f64,
+    bound: f64,
+    read: Option<&lane_wake::Reading>,
+) -> Hold {
     if !field(input, "agent_id").is_empty() {
         return Hold::Quiet;
     }
-    let Some(clone) = clone else {
+    let (Some(clone), Some(read)) = (clone, read) else {
         return Hold::Quiet;
     };
-    let Some(s) = lane_hold::standing(&common_of(clone), now) else {
+    let Some(s) = lane_hold::standing_in(read, now) else {
         return Hold::Quiet;
     };
     let line = format!("pool-idle: {}", s.line(clone));
@@ -555,7 +581,9 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     }
     // the lane rule (461 T21, D9): a suite names its `/proc`
     let proc = crate::shared::env::opt("POOL_IDLE_PROC").unwrap_or_else(|| "/proc".to_owned());
-    let lane = judge_lane(&event.input, ruled, Path::new(&proc));
+    // GUARD_EDIT_OK: feature 470 T141 - the lane and hold rules share one reading of the clone's lane, its logs parsed once a Stop
+    let read = ruled.map(|c| lane_wake::Reading::new(common_of(c)));
+    let lane = judge_lane_in(&event.input, ruled, Path::new(&proc), read.as_ref());
     match &lane {
         Lane::Quiet => {}
         Lane::Escaped(why) => log("escaped", why, LANE_TOKEN),
@@ -569,7 +597,13 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         Lane::Stalled { line, .. } => log("blocked", line, "lane-stalled"),
     }
     // GUARD_EDIT_OK: feature 461 T152 - the hold rule: the stop held once hand-ins wait under an old hold, a standing one's line ending another rule's block
-    let hold_said = judge_hold(&event.input, ruled, crate::shared::checks::now(), stale_s());
+    let hold_said = judge_hold_in(
+        &event.input,
+        ruled,
+        crate::shared::checks::now(),
+        stale_s(),
+        read.as_ref(),
+    );
     let named = match &hold_said {
         Hold::Quiet | Hold::NoReason | Hold::Held { .. } => None,
         Hold::Named(one) | Hold::Escaped { line: one, .. } => Some(one),
