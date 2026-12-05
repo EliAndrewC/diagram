@@ -65,23 +65,30 @@ const AREAS: [Area; 4] = [
     Area {
         name: "hooks",
         root: "",
+        // THE HOOK PATHS, THE ONE PLACE THEY ARE NAMED (468 T208; the GM 2026-12-05, docs/process-decisions.md "Validation skips the
+        // hook tests when no hook changed": "we want to run all hook tests if any hook has changed since the last time we ran the full
+        // hook tests in a validation. However, if no hook has changed, then I think it is a waste of time"). A green `make hooks-test`
+        // keeps this key, so `make done` skips hooks-test and the landing's stamp check names none while no path here has changed since
+        // a green run; any change reruns it whole. WHY THIS SET: the hook tests are "just a different project" - the map's code, the
+        // gate's own crates (rust/gate, as the task line names the guard's alone; until 468 T208 here since 464 T75), the docs and the
+        // specs are out, a hooks-test red one of them causes being what reopens the decision. Hashed by code, so a comment edit moves
+        // nothing.
         patterns: &[
+            // the hook launchers, scripts/hooks/l7r-hook among them, and every shell script under scripts/: the gate scripts, sync-with-main,
+            // land-tooling and the rest are on hooks-test's roster, each with a suite of its own
+            "scripts/hooks/*",
             "scripts/*.sh",
-            "scripts/*.py",
-            "scripts/*.txt",
-            "tests/hooks/*.sh",
-            "tests/hooks/*.py",
-            // the suites drive make targets, so a Makefile-only edit owes the hooks run (feature 449 T186)
+            // the suites and their fixtures
+            "tests/hooks/*",
+            // which hook fires on which tool
+            ".claude/settings*.json",
+            // the suites drive make targets throughout (feature 449 T186) and no list of them is kept, so the Makefile whole stands for
+            // "the Makefile's hooks targets"
             "Makefile",
-            // the suites run the `l7r-guard` and `l7r-gate` binaries, built from these two trees alone (no gate or guard crate depends
-            // on `mode_a`, `phases`, `browser` or `embed`), so a guard module edited alone owes the run (464 T75: with none of it here the
-            // area stamp skipped `make hooks-test` whole, the per-suite keys never asked); hashed by code, so a comment edit moves nothing.
-            // An engine crate's Rust stays out: of 1,236 commits over 2026-11-26..29, 394 touched guard or gate Rust and 1 another crate's
+            // the `l7r-guard` binary's sources (464 T75: a guard module edited alone owes the run)
             "rust/guard/*.rs",
-            "rust/gate/*.rs",
             "rust/guard/*Cargo.toml",
-            "rust/gate/*Cargo.toml",
-            // the workspace's dependency versions and build profile, which both binaries build under (the lockfile is not tracked)
+            // the workspace's dependency versions and build profile, which the guard builds under (the lockfile is not tracked)
             "rust/Cargo.toml",
         ],
         raw: false,

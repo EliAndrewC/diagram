@@ -172,9 +172,9 @@ fn the_hooks_area_holds_the_makefile_the_suites_drive() {
 }
 
 #[test]
-fn the_hooks_area_holds_the_guard_and_gate_rust_the_suites_run() {
-    // 464 T75: the suites run the `l7r-guard` and `l7r-gate` binaries, so a guard module edited alone owes them; an engine crate's
-    // Rust (mode_a, phases, browser, embed) is in neither binary and leaves the key where it was
+fn the_hooks_area_holds_the_guard_rust_the_suites_run() {
+    // 464 T75: the suites run the `l7r-guard` binary, so a guard module edited alone owes them; an engine crate's Rust (mode_a,
+    // phases, browser, embed) and since 468 T208 the gate's leave the key where it was
     let dir = repo("hooks-rust");
     put(&dir, "Makefile", "land:\n");
     put(&dir, "rust/Cargo.toml", "[workspace]\n");
@@ -194,8 +194,7 @@ fn the_hooks_area_holds_the_guard_and_gate_rust_the_suites_run() {
     let files = area_files(&dir, area_named("hooks").unwrap()).unwrap();
     assert_eq!(
         listing(&files, &dir),
-        "Makefile\nrust/Cargo.toml\nrust/gate/Cargo.toml\nrust/gate/crates/land/Cargo.toml\nrust/gate/crates/land/src/land.rs\n\
-         rust/gate/src/main.rs\nrust/guard/Cargo.toml\nrust/guard/shared/Cargo.toml\nrust/guard/shared/src/lib.rs\n\
+        "Makefile\nrust/Cargo.toml\nrust/guard/Cargo.toml\nrust/guard/shared/Cargo.toml\nrust/guard/shared/src/lib.rs\n\
          rust/guard/src/guards/x_hooks.rs\n"
     );
     let key = |dir: &Path| call(dir, &["--key", "hooks"]).stdout;
@@ -208,7 +207,7 @@ fn the_hooks_area_holds_the_guard_and_gate_rust_the_suites_run() {
     assert_eq!(commented, before, "a comment-only guard edit leaves it");
     put(&dir, guard, "fn f() { let _ = 1; }\n");
     assert_ne!(key(&dir), before, "a guard's code edit moves it");
-    // the push owes the hooks stamp for a gate-only Rust change
+    // the push owes no hooks stamp for a gate-only Rust change (468 T208)
     commit(&dir);
     git(&dir, &["tag", "base"]);
     put(
@@ -217,12 +216,62 @@ fn the_hooks_area_holds_the_guard_and_gate_rust_the_suites_run() {
         "fn l() { let _ = 2; }\n",
     );
     commit(&dir);
-    let refused = call(&dir, &["--check", "base"]);
-    assert!(
-        refused.code == 1 && refused.stderr.contains("hooks:"),
-        "{}",
-        refused.stderr
-    );
+    let checked = call(&dir, &["--check", "base"]);
+    assert!(!checked.stderr.contains("hooks:"), "{}", checked.stderr);
+}
+
+#[test]
+fn validation_skips_hooks_test_when_no_hook_path_changed() {
+    // 468 T208 (the GM 2026-12-05, "Validation skips the hook tests when no hook changed"): a batch green at one hook content and
+    // changing only paths outside the hook set leaves `--fresh hooks` true, so `make done` skips hooks-test and the landing's stamp
+    // check names no `make hooks-test`; any hook path changed reruns it whole
+    let dir = repo("hooks-skip");
+    let outside = [
+        "l7r/diagram/sheet.rs",
+        "pool/hamlets/a/a.json",
+        "rust/gate/crates/land/src/land.rs",
+        "rust/gate/Cargo.toml",
+        "rust/mode_a/src/lib.rs",
+        "scripts/statusline-segment",
+        "scripts/gates/room_table.json",
+        "docs/process-decisions.md",
+        "specs/468/tasks.md",
+    ];
+    let hooks = [
+        "Makefile",
+        "rust/Cargo.toml",
+        "rust/guard/Cargo.toml",
+        "rust/guard/src/guards/x_hooks.rs",
+        "rust/guard/shared/src/lib.rs",
+        "scripts/hooks/l7r-hook",
+        "scripts/hooks/x-hooks.sh",
+        "scripts/sync-with-main.sh",
+        "tests/hooks/test-x-hooks.sh",
+        "tests/hooks/fixtures/x.json",
+        ".claude/settings.json",
+    ];
+    for rel in outside.iter().chain(&hooks) {
+        put(&dir, rel, "fn f() {}\n");
+    }
+    commit(&dir);
+    assert_eq!(call(&dir, &["--write", "hooks"]).code, 0);
+    git(&dir, &["tag", "green"]);
+    let fresh = |dir: &Path| call(dir, &["--fresh", "hooks"]).code;
+    for rel in outside {
+        put(&dir, rel, "fn f() { let _ = 9; }\n");
+    }
+    commit(&dir);
+    let outside_only = fresh(&dir);
+    assert_eq!(outside_only, 0, "an outside batch reran hooks-test");
+    let check = call(&dir, &["--check", "green"]);
+    assert!(!check.stderr.contains("hooks:"), "{}", check.stderr);
+    for rel in hooks {
+        put(&dir, rel, "fn f() { let _ = 7; }\n");
+        let changed = fresh(&dir);
+        assert_eq!(changed, 1, "{rel} is a hook path");
+        put(&dir, rel, "fn f() {}\n");
+        assert_eq!(fresh(&dir), 0, "{rel} restored");
+    }
 }
 
 #[test]
