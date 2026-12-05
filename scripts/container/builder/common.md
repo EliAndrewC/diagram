@@ -127,6 +127,10 @@ kind that changes source stops at the FIRST TIER's checks (TWO TIERS, below): th
   SESSION; `make decide` holds the line to an open box with an unfilled stub, the plan review rules on it, and the session lands both
   (`make land T="<own task> T<n>"`), which ticks T<n> `built inside` it. Without the line, T<n>'s tick is refused for its stub and
   `make task-withdraw` for its carried code (T393 in T391, T398 in T394, T366 in T359, T395 in T313, T410 in T308).
+  Past review-tier `builder` (no plan section), a hand-in that built such a task in full names it `ALSO=T<n>` on `make builder-done`
+  (468 T161): the commit's message gets its `Built here: T<n>` line, its own done ref and the done line's `also`, so `make
+  builder-next` and the pool-idle Stop pass it over until its tick. WHY: 470 T115, built in full under 470 T122's hand-in
+  (7e34483491), stayed the pool-idle Stop's pick, a `SCHED_OK` every turn, its box open with nothing naming it handed in.
 - A builder FILES what it found, from its own tree (451 T289; the block's `FILE what you find` line): `make task-add F=<feature>
   TITLE="<title, its paths and figures>"` prints its id; it writes `Not fixed here: <why>. Filed as T<n>; lands before T<m>.` in its
   plan section's item and lists it in the report's CANDIDATES as `filed: T<n>`. `make task-add` allots the id under the feature's

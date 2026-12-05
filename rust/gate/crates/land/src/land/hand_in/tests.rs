@@ -16,6 +16,7 @@ use super::super::unfinished::tests::{repo, TASKS};
 use super::{base_of, io, must, none as clear, pass, run, Asked, FirstPass};
 
 mod already_built;
+mod also;
 mod copied;
 mod direct;
 mod fix;

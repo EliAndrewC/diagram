@@ -53,12 +53,22 @@ fn closing(feature: &str, tasks: &str) -> String {
     format!("make builder-brief T={tasks} F={feature} KIND=closing-half")
 }
 
-/// The line where `handed in to the lane` stands (rule 2): a build half's (`base` `start`) says it waits off `staging`.
-pub(super) fn lane_line(base: Option<&str>, feature: &str, tasks: &[String]) -> String {
+/// The line where `handed in to the lane` stands (rule 2): a build half's (`base` `start`) says it waits off `staging`; each task of
+/// `also` built in full by the hand-in (468 T161) is named after it, passed over by `make builder-next` and the pool-idle Stop.
+pub(super) fn lane_line(
+    base: Option<&str>,
+    feature: &str,
+    tasks: &[String],
+    also: &[String],
+) -> String {
     if base == Some("start") {
         return format!("NOT on {STAGING}: a build half's commit waits on its closing half - {} - nothing reaches the lane until that hand-in; a build half that built the whole task says so in MSG (a Completes: line) and hands in again\n", closing(feature, &tasks.join(",")));
     }
-    "handed in to the lane (make lane for its place)\n".to_owned()
+    let mut line = "handed in to the lane (make lane for its place)\n".to_owned();
+    for t in also {
+        let _ = writeln!(line, "builder-done: {feature} {t} built in full by this hand-in (ALSO=): its own done ref and the commit's `Built here: {t}` line pass it over, its box open until its tick");
+    }
+    line
 }
 
 /// Each done commit's `done` lines on the pool's log under the git common directory `common`.

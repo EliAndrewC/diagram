@@ -475,6 +475,8 @@ pub struct Found {
     /// MSG's body after its subject's blank line: the Decisions list (461 T171), "" where none.
     body: String,
     guard: String,
+    /// The tasks MSG names built in full by this hand-in beside the held ones (`ALSO=`, 468 T161, `also.rs`).
+    also: Vec<String>,
     dones: Vec<Done>,
     /// The parts of a step timed since its line was last written (`parts.rs`, 462 T604).
     spans: RefCell<Vec<Part>>,
@@ -646,7 +648,7 @@ impl Found {
             git(&p.clone, &["update-ref", "-d", refname]);
         }
         let mut kept = Vec::new();
-        for task in a.tasks {
+        for task in a.tasks.iter().chain(&self.also) {
             let name = format!("{REFS}{}", a.ref_of(task));
             git(&p.clone, &["update-ref", &name, sha]);
             kept.push(name);
@@ -662,6 +664,10 @@ impl Found {
         // 461 T16: the lane's repair entry the brief named, which this done answers (the queue's and the lane's `repair_of`)
         if let Some(r) = self.repair() {
             line["repair_of"] = json!(r);
+        }
+        // 468 T161: the tasks built in full here beside the held ones, each kept under its own done ref above
+        if !self.also.is_empty() {
+            line["also"] = json!(self.also);
         }
         if let Some(base) = handed_in {
             line["handed_in"] = json!(true);
@@ -702,7 +708,7 @@ impl Found {
                 a.subject,
                 kept.join(", "),
                 freed.stdout,
-                whole::lane_line(handed_in, a.feature, a.tasks),
+                whole::lane_line(handed_in, a.feature, a.tasks, &self.also),
                 off_staging(&p.clone),
             )
         } else {
@@ -747,6 +753,7 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env, msg: &str, guard: &str
     commit(&f, env)
 }
 
+mod also;
 mod answered;
 mod build_on;
 mod delta;
@@ -756,6 +763,7 @@ mod parts;
 mod pool_log;
 mod whole;
 mod withdrawn;
+pub use also::into_msg as also;
 pub use build_on::to_carry;
 use build_on::waits;
 pub(crate) use build_on::{apply_one, build_on, builds_on, handout_waits};

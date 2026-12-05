@@ -198,6 +198,11 @@ pub(super) fn cli_with(
     if !var("ALREADY_BUILT").trim().is_empty() {
         return built(args, cwd, &var("ALREADY_BUILT"), &base(cwd), close);
     }
+    // 468 T161: each task ALSO names, built in full by this hand-in, written into the message as its `Built here:` line
+    let msg = match builder_done::also(&msg, &var("ALSO")) {
+        Ok(msg) => msg,
+        Err(why) => return said(why, 2),
+    };
     run(args, cwd, &msg, &guard, &base(cwd), &asking(fix_of(var)))
 }
 

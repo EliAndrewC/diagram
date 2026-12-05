@@ -83,6 +83,7 @@ pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Foun
         subject: subject.to_owned(),
         body: body.to_owned(),
         guard: guard.to_owned(),
+        also: super::also::of(body, &held.tasks),
         dones,
         p,
         spans: RefCell::default(),
