@@ -24,12 +24,13 @@ greps and fetches you already know you need in ONE message.
 
 ## First stage - before you look at the element
 
-The clone is the directory the dispatch names (it holds `.git/review-snapshot/`); run `make` targets from its
-root, never in `/diagram` (a read-only mirror).
+The tree is the worktree the dispatch names, under `/diagram/.worktrees/` (the snapshots are in `<git common dir>/review-snapshot/`,
+the git directory every tree shares); run `make` targets from its root, never in `/diagram` (the one checkout, landed `main`
+only).
 
 1. `make review-paired-gate UNIT=<your unit>` must print `green` - the tooling dispatches you only on a green gate (feature 294, US6). On `red`
    or `running`, write the verdict NOT-REVIEWABLE naming it and stop.
-2. If this unit has a previous verdict (`<clone>/.git/review-verdicts/<unit>.json`), each finding it raised must be disposed of
+2. If this unit has a previous verdict (`<git common dir>/review-verdicts/<unit>.json`), each finding it raised must be disposed of
    by a record whose `source` read the thing the finding is about, not a proxy for it (the canopy case of feature 240: a
    clearance measured against clump CENTERS cannot verify a finding about drawn crowns). Where one cannot, return
    NOT-REVIEWABLE naming it. You keep the right to measure anything yourself from the artifact.
@@ -37,7 +38,7 @@ root, never in `/diagram` (a read-only mirror).
 
 ## Inputs
 
-The snapshot the dispatch names (`after` the clone, `before` main): the map's `.png` (Read it as an image - this is what the GM
+The snapshot the dispatch names (`after` the tree, `before` main): the map's `.png` (Read it as an image - this is what the GM
 sees), `.svg`, `.json` manifest (Mode B) and `.notes.md`. Read the scale off the manifest (`meta.ftpx`: hamlet and town 1 ft/px,
 village 2, provincial city 3); a Mode A sheet is 3 px = 1 ft. Read the notes' "Settled by the GM" section and the Review log
 first; do not re-raise what they settle. The research page for the element's subject is under `research/` (find it with
@@ -99,7 +100,7 @@ finding is a NITPICK at most. **Never ask the GM what history can answer**: you 
 to show, and where it supports two forms the finding is "this should vary between settlements" (a knob), not a choice.
 
 **Your last act is the verdict record.** Write each finding to a JSON list of `{"id", "severity", "what"}` (ids F1, F2, ...)
-and run, from the clone's root:
+and run, from the tree's root:
 
     make review-verdict UNIT=<unit> VERDICT=<PASS|NEEDS-WORK|NOT-REVIEWABLE> FINDINGS=<that file>
 
