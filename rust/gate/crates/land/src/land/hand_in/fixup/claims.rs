@@ -5,11 +5,13 @@
 //! briefed it ticks what it truly finished; refusing is the algorithmically easier route and loses no work.
 
 /// The `close`, `closes` or `closed` words of `message` followed by a task (`T<n>`, a feature before it or not), each as written
-/// up to the task's id, in order.
+/// up to the task's id, the verb trimmed of the punctuation around it, in order.
 pub(super) fn claimed(message: &str) -> Vec<String> {
     let words: Vec<&str> = message.split_whitespace().collect();
     let mut out = Vec::new();
-    for (i, word) in words.iter().enumerate() {
+    for (i, raw) in words.iter().enumerate() {
+        // `(closes`, `Closes:` and `closes,` are the verb too (review f224)
+        let word = raw.trim_matches(|c: char| !c.is_ascii_alphanumeric());
         if !matches!(
             word.to_ascii_lowercase().as_str(),
             "close" | "closes" | "closed"
