@@ -177,7 +177,7 @@ No gate is DEFERRED.
 | the correctness tier | `<clone>-check` | `/diagram/.worktrees/check` |
 | the lane (`develop` to `main`) | `<clone>-land` | `/diagram/.worktrees/land` |
 | the review trees | `<clone>-review` | `/diagram/.worktrees/review` |
-| the page sessions' workspace | `/diagram/.clones/diagram-backlog-pages`, a clone whose remote `backlog` is the session clone | `/diagram/.worktrees/pages`, a worktree, detached; the clone parked at step 12 (D8) |
+| the page sessions' workspace | `/diagram/.clones/diagram-backlog-pages`, a clone whose remote `backlog` is the session clone | `/diagram/.worktrees/pages`, a worktree, detached; the clone parked at step 12 (D8), but left standing until step 11 since 2026-12-05 (Step 12's exception) |
 | host state | `/diagram/.clones/.<name>` | `/diagram/.worktrees/.<name>`, each moved in the step that moves its last reader |
 
 `.worktrees/` is gitignored as `.clones/` is, by unit S1 (step 4), so `/diagram` stays clean when step 7 makes the first tree
@@ -293,7 +293,8 @@ The pages clone is not kept as a clone (FR-002's "no clone at all", SC-002): its
 `pull-queue.sh`'s `<clone>-<n>` clone today, is not kept a clone either: S6 makes it a worktree, `/diagram/.worktrees/queue-<n>`,
 whose commits `pull-queue.sh` merges from its HEAD in the one repository (no queue clone stands today, observed 2026-12-01,
 method: `ls -d /diagram/.clones/*/`). Label: the easier route, for the same reason. The
-clone is then read by nothing and is parked at step 12 by this section's rule: only when all its work is reachable from
+clone is then read by nothing and is parked at step 12 by this section's rule (since 2026-12-05 left standing until step 11, while live code
+still reads `RESEARCH-CLAIMS.md` and `render-sync.log` there - Step 12's exception): only when all its work is reachable from
 `origin` or `/diagram` (it held 19 commits not on its `backlog/main` as last fetched, observed 2026-12-01, method: `git log
 --oneline backlog/main..HEAD | wc -l` in that clone; step 1 settles where each is), else named to the GM and left standing.
 Label: the easier route - the one reading that needs no exception to FR-002.
@@ -660,7 +661,9 @@ built from `develop` within minutes (464 T62).
 
 - **Precondition**: the new layout confirmed working - step 12 landed and a batch landed through it since - and nothing unsaved
   in the park: `make layout-check` shows every ref and every commit of the park reachable from `/diagram`'s refs or `origin`, and
-  no parked tree holds an uncommitted change, untracked file or stash entry, each one listed if any does. No waiting period: the
+  no parked tree holds an uncommitted change, untracked file or stash entry whose commit no ref of `origin` reaches (a stash
+  entry step 12's archive push has saved counts as saved: the drafter's reading of "no unsaved work", since the push leaves the
+  entries in the parked `.git`), each one listed if any does. No waiting period: the
   GM, 2026-12-05: "We don't need to wait a day." (the day's wait, a GUESS knob `PARK_DAYS` = 1 that no code held - observed
   2026-12-05, method: `git grep PARK_DAYS`, found in this plan alone - is gone).
 - **Unit V4** (two jobs): (1) the park deleted; (2) the record closed with FR-007's final counts (SC-005).
