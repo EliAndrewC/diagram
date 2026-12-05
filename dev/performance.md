@@ -1,6 +1,6 @@
 # Performance: the two shapes this engine keeps growing
 
-**Load this file when:** A gen or a check got slow (or "hangs"), you are about to optimize one, or a GEN_TIME_BUDGETS entry tripped.
+**Load this file when:** A gen or a check got slow (or "hangs"), you are about to optimize one, or `make work-budget-review` refused a push.
 
 The short always-on version of each rule is in the engine index, [`l7r/diagram/CLAUDE.md`](../l7r/diagram/CLAUDE.md);
 what a TEST costs is [`test-cost.md`](test-cost.md). The per-feature measurements are in each feature's spec; this file
@@ -119,10 +119,13 @@ and both guesses were wrong within a day. Prefer a registry that versions itself
 make sure the key is cheaper than the scan it guards - one fingerprint here cost more than the scan
 it replaced.
 
-Since 2026-08-03 the sweep ENFORCES a per-gen CPU budget (`GEN_TIME_BUDGETS` in
-`tests/test_villages.py`) so the next silent 45-minute-class regression fails loudly by name instead of
-being waited out; `DIAGRAM_ALLOW_SLOW_GENS=1` overrides once you are certain perf is fine, and a
-legitimately-outgrown map gets a bigger budget entry WITH its reason. **Budgets are calibrated
+**RETIRED - this paragraph and the next record a guard that is gone.** From 2026-08-03 until the Python engine was
+deleted (feature 444 T39) the sweep ENFORCED a per-gen CPU budget (`GEN_TIME_BUDGETS` in the Python
+`tests/test_villages.py`) so the next silent 45-minute-class regression failed loudly by name instead of
+being waited out; `DIAGRAM_ALLOW_SLOW_GENS=1` overrode it, and a legitimately-outgrown map got a bigger
+budget entry WITH its reason. Nothing times a gen now: the Rust stages' counted work is held to the budgets
+of feature 443 by the push's ratchet, `make work-budget-review` (and measured by `make work-budget`,
+`dev/work-budget.md`). The text is kept as the record of the shape and its calibration. **Budgets are calibrated
 against the GATE, not a solo run** - under `pytest -n auto` a gen's own CPU time inflates 2-4x
 through cache contention, which is why each entry is ~4x its recorded solo measurement.
 
