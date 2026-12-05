@@ -22,6 +22,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T130 the status segment's 'stuck' names its cause (the GM, 2026-12-05: 'If it's different things, then I probably would want to see that'): promotion's stuck (an owed line, nothing ejected; segment.rs promoting) reads 'stuck: <cause>' from the run/owed lines' units and the integrate entry - main's merge red, main's merge in conflict, a revert that cannot be made, develop red alone, a task id taken twice (464 T131's TAKEN) - each with what clears it named in the code's doc (the runner's repair builder, or the coordinator's fix for a taken id); a sample line per cause in the report
       research: rendering
+- [ ] T131 [bugfix] the status segment shows 'review' after the batch review ended: on 2026-12-05 ~19:25Z lane-214 read '4 validating since 13:57 (rechecking + review + fix-up check)' though its review's beside line (n=1) closed at 19:07:05Z (t1, 9.9 min, red: f261) and only the fix-up check was running; read a review as running only while its beside/dispatch has no t1 or reply recorded; red-first on lane-214's log lines - and times in 12-hour form without am/pm (the GM, same evening: 'I would like to see 12-hour time instead of 24-hour time'), e.g. 'since 1:57'
+      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
