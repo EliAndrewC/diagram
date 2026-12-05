@@ -60,38 +60,10 @@ fn blocks_env(command: &str) -> Option<String> {
 }
 
 pattern!(T_ARGS, r#"\bT=(?:"([^"]*)"|'([^']*)'|(\S+))"#);
-// GUARD_EDIT_OK: feature 463 T150 - a task branch named where a done ref is (step 9, unit B2c)
-// a done ref's name (1), or a task branch's (2), `task/<feature>-<T1>[+<T2>...]` bare or under `refs/heads/`, never a path's
-// `.../task/...`; each read back by `task_refs::names` (463 T150)
-pattern!(
-    HAND_IN_REF,
-    r"\brefs/l7r/done/(\d+[\w-]*)|(?:\brefs/heads/|(?<![\w/.-]))task/(\d+[\w+-]*)"
-);
-pattern!(A_TASK, r"^T\d+[a-z]?$");
-
-/// The task ids the hand-in refs `command` names: each done ref's, each task branch's in its order ([`task_refs::names`], the
-/// feature dropped); a name with no `T<n>` task, none.
-fn hand_in_tasks(command: &str) -> Vec<String> {
-    use crate::builder_queue::{task_refs, DONE_REFS};
-    HAND_IN_REF
-        .captures_iter(command)
-        .map_while(Result::ok)
-        .flat_map(|c| match (c.get(1), c.get(2)) {
-            (Some(done), _) => task_refs::names(&format!("{DONE_REFS}{}", done.as_str())),
-            (None, branch) => task_refs::names(&format!(
-                "{}{}",
-                task_refs::TASK_BRANCHES,
-                branch.map_or("", |m| m.as_str())
-            )),
-        })
-        .filter_map(|name| name.rsplit_once('-').map(|(_, t)| t.to_owned()))
-        .filter(|t| A_TASK.is_match(t).unwrap_or(false))
-        .collect()
-}
+pattern!(DONE_REF, r"\brefs/l7r/done/\d+[\w-]*?-(T\d+[a-z]?)\b");
 
 /// THE TASKS A MAIN-SESSION CALL NAMES ITSELF (451 T513), in order, each once: a Bash command's every `T=` value outside its heredocs
-/// (`T=T5`, `T=T5,T6`, `T="T5 T6"`), else the done refs it names (`refs/l7r/done/451-T5`, how `make carry COMMIT=` is fed) and
-/// the task branches' tasks (`task/451-T5+T6`, 463 T150); an
+/// (`T=T5`, `T=T5,T6`, `T="T5 T6"`), else the done refs it names (`refs/l7r/done/451-T5`, how `make carry COMMIT=` is fed); an
 /// Agent call's description's task ids, else its prompt's first line's (the `BUILDER-BRIEF 451 T5,T6` marker), else its `Blocks:`
 /// line's. None for a call naming none, and for any other tool. The writer puts them on the session's own line as `names`, and
 /// `make task-time` reads a call's tasks back from it - from the transcript's call by this same function, for a line written before
@@ -118,7 +90,11 @@ pub fn session_names(tool: &str, input: &Value) -> Vec<String> {
                 .flatten()
                 .collect();
             if given.is_empty() {
-                hand_in_tasks(&command)
+                DONE_REF
+                    .captures_iter(&command)
+                    .map_while(Result::ok)
+                    .filter_map(|c| c.get(1).map(|m| m.as_str().to_owned()))
+                    .collect()
             } else {
                 given
             }

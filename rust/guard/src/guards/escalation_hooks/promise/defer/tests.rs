@@ -227,34 +227,3 @@ fn in_the_develop_branch_layout_the_registry_and_log_are_the_checkout_s() {
     let got = stop(&coord, "T58 is still open.").unwrap();
     assert!(got.contains("461 T58"), "{got}");
 }
-
-/// 463 T150 (step 9, unit B2c): a task kept on its handout's task branch (`refs/heads/task/<feature>-<T1>[+<T2>...]`), the branch
-/// on staging, is built as one under a done ref is - each of the branch's tasks, another feature's too; a branch off both is held.
-#[test]
-fn a_task_kept_on_its_task_branch_on_staging_is_not_deferred() {
-    crate::shared::log::quiet();
-    let d = crate::shared::tempdir::TempDir::new("guard-defer-branch");
-    git(&d, &["init", "-q", "-b", "main"]);
-    std::fs::create_dir_all(d.join("specs/461-landing-lane")).unwrap();
-    std::fs::create_dir_all(d.join("specs/464-tiers")).unwrap();
-    std::fs::write(
-        d.join("specs/461-landing-lane/tasks.md"),
-        "- [ ] T92 on a branch on staging\n- [ ] T93 beside it\n- [ ] T58 on a branch off staging\n",
-    )
-    .unwrap();
-    std::fs::write(d.join("specs/464-tiers/tasks.md"), "- [ ] T124 beside it\n").unwrap();
-    let kept = commit(&d, "461 T92, T93, 464 T124: the fix");
-    git(&d, &["update-ref", "refs/heads/staging", "HEAD"]);
-    git(
-        &d,
-        &["update-ref", "refs/heads/task/461-T92+T93+464-T124", &kept],
-    );
-    let off = commit(&d, "461 T58: the fix");
-    git(&d, &["update-ref", "refs/heads/task/461-T58", &off]);
-    git(&d, &["checkout", "-q", "--detach", &kept]);
-    for last in ["T92 is still open.", "461 T93 and 464 T124 are still open."] {
-        assert_eq!(stop(&d, last), None, "{last}");
-    }
-    let got = stop(&d, "T58 is still open.").unwrap();
-    assert!(got.contains("461 T58"), "{got}");
-}

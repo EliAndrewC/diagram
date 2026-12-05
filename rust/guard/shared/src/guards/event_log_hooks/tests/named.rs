@@ -86,26 +86,3 @@ fn a_session_call_names_the_tasks_its_command_or_dispatch_names() {
         "tool_input": bash("make builder-done T=T5")});
     assert_eq!(line(&p, "T").get("task"), None);
 }
-
-/// 463 T150 (step 9, unit B2c): a handout's task branch, `task/<feature>-<T1>[+<T2>...]` or its full `refs/heads/task/...` name,
-/// names its tasks as a done ref does, read by `task_refs::names` - a bare segment its first's feature, another feature's whole;
-/// a `task/` path in a source tree names none.
-#[test]
-fn a_task_branch_names_its_tasks_as_a_done_ref_does() {
-    for (cmd, want) in [
-        ("git rev-parse task/451-T5+T6", vec!["T5", "T6"]),
-        (
-            "make carry COMMIT=refs/heads/task/451-T5+464-T82",
-            vec!["T5", "T82"],
-        ),
-        ("git log task/461-landing-T06+T7a", vec!["T06", "T7a"]),
-        (
-            "git rev-parse refs/l7r/done/451-T4 task/451-T5",
-            vec!["T4", "T5"],
-        ),
-        ("cat rust/gate/crates/task/src/builder_done.rs", vec![]),
-        ("ls specs/task/451-T5", vec![]),
-    ] {
-        assert_eq!(session_names("Bash", &bash(cmd)), want, "{cmd}");
-    }
-}
