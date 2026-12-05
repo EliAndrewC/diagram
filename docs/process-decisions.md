@@ -1252,6 +1252,21 @@ A later session reopening one starts from its task's record and its results file
   the host-io step report-only (a `host-io-report-only` knob as 470 T106's) and giving its owed steps back is **filed** as 470
   T119; the busy-container step stays deciding.
 
+### 2026-12-05
+
+- `dev/measurements/2026-12-05/468-t213-one-compile-lint-cover/` - 468 T213: clippy-driver as the cover build's workspace
+  wrapper (the GM's one compile for lint and coverage), over the 32-crate joined family, two cold and two warm runs a variant.
+  - **Findings:** the same as the lint passes for the code the cover build compiles. On base 0c8b665810 both name the same two
+    `lane` reds. It misses binaries, the four top crates' plain libraries, the `testkit`-off `--lib` pass, the `counters`
+    every-features pass and `cfg(not(coverage))` code.
+  - **Cold cost:** nothing measurable (530 s against 552 s, 4,487 against 4,513 CPU s).
+  - **Warm cost** (a `core` touch): +33 s wall. With its leftover passes it costs 192 s against 275 s for cover plus a
+    whole-family lint, but about 81 s against about 51 s for cover plus validation's own-crate lint.
+  - **Uncapped, it breaks the cover step:** under `-D warnings` a red stops the cover build (exit 101 at 374.7 s), so it would
+    need `--cap-lints warn` and the step reading the warnings.
+  - **Declined** as a replacement for validation's lint (slower than the own-crate lint it would replace), not filed. The third
+    round was cut at the coordinator's word; the verdict does not turn on it.
+
 ## Round two runs unattended under fixed stop rules (the GM, 2026-12-03)
 
 The GM, leaving for work, asked whether to run round two, 470 T59 and the rest without him looking, or wait ("I don't want to waste my token budget on running in circles"). ADOPTED, his words: "please proceed with your proposal". Round two (12 small process tasks) passes on: at least 10 of 12 on main through the lane, a task closed as a duplicate not counting against it ("we shouldn't penalize ourselves if some of them turn out to be duplicates"); under 1 task filed per 2 closed (his bar); at most 2 session hand steps; develop to main median under 60 min (the three others the session's, GUESS). 470 T59 runs either way in one build; the rest (468 T95, T125; 472 T11, T25, T35; 474 T51) only on a pass. Everything stops with a report on filed/closed of 0.5 or more over the last 10 closes, the lane stuck an hour with no fix in hand, the weekly soft cap, or the round arbiter called twice on one subject. DECLINED: waiting for his review of round two (a day's idle pool; the stop rules bound the cost). Owed #144.
