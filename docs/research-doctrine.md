@@ -371,7 +371,7 @@ with its tool in the same change.
 | 59 | The build makes every bare URL on a citation line a link opening in a new tab, so a citation line is written with its URL in plain text; no page of the built site shows a bare URL. | RC (A citation links ..., canon paragraph) | `rust/gate/crates/research/src/sources.rs::linkify`; `tests/interactive/test_citations.py::test_a_bare_url_becomes_a_link_opening_a_new_tab...`; `tests/interactive/test_record_site.py::test_no_page_of_the_built_site_shows_a_bare_url`. | yes |
 | 60 | House style stops at a quotation: a quoted passage keeps its source's own dashes and spellings (and the GM's own writing). | ROOT (House style); PS:10-12; RC (A reference QUOTES) | `rust/guard/shared/src/guards/house_style_hooks.rs` + `rust/guard/shared/src/guards/house_style_hooks.rs` (exempts 「」, quotes, GM blocks), `l7r-gate check house-style-delta`. | yes |
 | 61 | A research page is worked in two fresh sessions (write, then check-and-apply from briefs via `make page-session`); a report's findings are applied in one turn. | ROOT; RC (Checking) | out of FR-005's scope - a session-procedure rule | no |
-| 62 | Never push or commit against `/host-l7r-repo`; research session work stays in its clone. | ROOT (intro) ; PS:58-61 | `rust/guard/src/guards/repo_safety_hooks.rs` (git writes to `/host-l7r-repo` refused; escape `HOST_GIT_OK`). | yes |
+| 62 | Never push or commit against `/host-l7r-repo`; research session work stays in its worktree. | ROOT (intro) ; PS:58-61 | `rust/guard/src/guards/repo_safety_hooks.rs` (git writes to `/host-l7r-repo` refused; escape `HOST_GIT_OK`). | yes |
 
 ## The research rules of the root CLAUDE.md, in full
 

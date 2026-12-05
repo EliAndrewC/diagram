@@ -107,3 +107,5 @@ Written 2026-12-05 (UTC), once step 9 landed: sixteen tasks, T164 to T179, numbe
       research: rendering
 - [ ] T181 Makefile:1024 make claim's SLUG help line still says the directory is made 'in THIS clone' (a plain-word 'clone' the narrow census misses; found by T169): restate to 'in THIS tree' with the help-line sweep, docs/make-targets.html regenerated
       research: rendering
+- [ ] T182 rust/gate/crates/lane/src/review.rs:522,585 review_prompt and check_prompt still write the tier-cycle prompt key CLONE= (and the local fn clone_of, :504) though the value is Layout::coordinator's worktree (found by T172): rename the key to TREE= with its tests and .claude/agents/tier-cycle.md's MODE lines and its CLONE= note, together
+      research: rendering

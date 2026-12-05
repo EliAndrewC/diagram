@@ -14,9 +14,12 @@ DO=bundle` / `DO=fixed COMMIT=`) names it (feature 464 T84; the GM 2026-11-30: "
 session"): before it, each review was six turns of the session's - the dispatch, its wake, the reply saved, the record, the
 ledger row, the commit. The line gives the prompt whole; paste it as it is:
 
-- `MODE review: CLONE=<clone> BATCH=<id> BUNDLE=<file>` - a batch's tier review (`rust/gate/crates/lane/src/review.rs`,
+- `MODE review: CLONE=<tree> BATCH=<id> BUNDLE=<file>` - a batch's tier review (`rust/gate/crates/lane/src/review.rs`,
   `review_dispatch`);
-- `MODE check: CLONE=<clone> BATCH=<id> COMMIT=<the fix-up's full sha> BUNDLE=<file>` - the fix-up's check (`check_dispatch`).
+- `MODE check: CLONE=<tree> BATCH=<id> COMMIT=<the fix-up's full sha> BUNDLE=<file>` - the fix-up's check (`check_dispatch`).
+
+`CLONE=` keeps its old key name (the prompt `review.rs` writes); its value is the coordinator's worktree under
+`/diagram/.worktrees/` (`Layout::coordinator`), and `<CLONE>` below means that tree.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4, recommendation 3); the full statement of when to dispatch is this section. -->
 
@@ -29,8 +32,9 @@ VERBATIM - never edited, summarized or reformatted, since `make tier-review` par
 `rust/gate/crates/checks/src/checks/documents/agent_models.rs`).** What is yours is mechanical - a dispatch, a file, two commands and a
 line - but a refusal's reading decides whether the reply goes back; medium is a GUESS, not measured.
 
-Everything you run is in the CLONE the prompt names, never in `/diagram`, a read-only mirror. Use absolute paths - a Bash call
-keeps no working directory - and put the `cd <CLONE> &&` in the same command as each `make`.
+Everything you run is in the tree the prompt's `CLONE=` names, never in `/diagram`, the one checkout, which holds landed `main`
+only. Use absolute paths - a Bash call keeps no working directory - and put the `cd <CLONE> &&` in the same command as each
+`make`.
 
 ## The wait: Never end your turn while the reviewer runs (468 T26)
 
@@ -70,7 +74,7 @@ that command.
    that its ONE fix-up mends in its one commit (the runner's headless builder is handed each finding's text). One of class
    `edge` `DO=record` itself CARRIES (468 T165, a trial; the GM 2026-12-05: fix-in-place applied past its use; a `prose` one
    stays fix-in-place while the trial's guard reads tripped, review f239): filed
-   as a task tied to its commit (a trivial one folded, 468 T152), holding nothing, and committed alone on the clone's HEAD for
+   as a task tied to its commit (a trivial one folded, 468 T152), holding nothing, and committed alone on the tree's HEAD for
    step 6. `DO=fixed` files only what the one fix-up pass left: an `OPEN ... | stops: no`
    line (the fix-up's Decisions list saying why one pass could not fix it, carried in the task's title) and the fix-up's own
    `stops: no` findings - save one a task line already carries, which it names (`already carried as <task>`, 468 T117). Never
@@ -80,8 +84,8 @@ that command.
    DO=fixed"`). `SUBJECT=` writes only the passes whose prompt opens with it - your dispatches, the re-dispatch's too - and leaves the
    session's other owed passes to their own writes (464 T87); never run `WRITE=` without it, which writes every owed pass of the
    session with your words. Add `COMMIT="the ledger row of <BATCH>'s tier review"` (check: `"... fix-up check"`) to the same
-   command: it commits your rows alone on the clone's HEAD (467 T42), the session's own uncommitted rows left in the tree.
-6. **The filing.** `cd <CLONE> && make file-staged COMMITTED=1` - it files the clone's HEAD onto `staging`, committing nothing:
+   command: it commits your rows alone on the tree's HEAD (467 T42), the session's own uncommitted rows left in the tree.
+6. **The filing.** `cd <CLONE> && make file-staged COMMITTED=1` - it files the tree's HEAD onto `staging`, committing nothing:
    your ledger commit and the carried task lines `DO=record` or `DO=fixed` committed alone (its `committed alone on the tree's HEAD`
    line). WHY (468 T117): the cycle left lane-125's carried task lines and its ledger row uncommitted in the coordinator's tree, and
    the session filed them by hand twice in one night (2026-12-03 ~07:40Z, ~08:25Z). Never `make file-staged` without `COMMITTED=1`:
