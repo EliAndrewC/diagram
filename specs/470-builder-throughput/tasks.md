@@ -18,6 +18,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 - [ ] T86 T59's measurement: the coordinator's cost per closed task before and after the handover-at rule (200k GUESS knob), cut at the handovers logged in <git common dir>/l7r-handover/log.jsonl; needs live sessions after T59 lands - the task line's 'measured by', not done in its build
       research: rendering
+- [ ] T123 [bugfix] escalation_hooks.rs Stop hold: a final message giving the GM an hour range for remaining work (e.g. '\d+ (to|-) \d+ hours' near left/remaining/until/done) is held unless it carries a list of the remaining pieces; the hold message says the list names the plan steps no task box covers yet (placeholder tasks such as 463 T034-T036 that only write later steps' tasks; step 11 alone ~68 units, plan.md:608-622); escape line ESTIMATE_OK. From the escalation check's PROMISE ruling EXTEND, 2026-12-05: a week of '6 to 12 hours' answers that missed the unfiled steps
+      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
