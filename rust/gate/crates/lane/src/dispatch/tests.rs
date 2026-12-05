@@ -198,14 +198,14 @@ fn the_cache_s_flags_trim_always_and_move_the_user_claude_md_only_where_it_is() 
     let trim = ["--disable-slash-commands", "--strict-mcp-config"];
     let (t, _) = clone("t109-flags");
     let tree = t.path();
-    assert_eq!(cache_flags(None, tree), trim);
+    assert_eq!(cache_flags(None, tree, true), trim);
     let home = t.path().join("home");
     let home_s = home.to_string_lossy().into_owned();
-    assert_eq!(cache_flags(Some(&home_s), tree), trim);
+    assert_eq!(cache_flags(Some(&home_s), tree, true), trim);
     let user = home.join(".claude/CLAUDE.md");
     std::fs::create_dir_all(user.parent().unwrap()).unwrap();
     std::fs::write(&user, "x\n").unwrap();
-    let flags = cache_flags(Some(&home_s), tree);
+    let flags = cache_flags(Some(&home_s), tree, true);
     assert_eq!(flags[..2], trim);
     assert_eq!(flags[2], "--settings");
     let settings: serde_json::Value = serde_json::from_str(&flags[3]).unwrap();
@@ -219,10 +219,13 @@ fn the_cache_s_flags_trim_always_and_move_the_user_claude_md_only_where_it_is() 
             user.to_string_lossy().into_owned()
         ]
     );
+    // 470 T115: no append - the user file excluded alone
+    let bare = cache_flags(Some(&home_s), tree, false);
+    assert_eq!(bare[..], flags[..4]);
     // a pool tree under the main checkout: the main checkout's own CLAUDE.md excluded too
     let pool = tree.join(".worktrees/b1");
     std::fs::create_dir_all(&pool).unwrap();
-    let flags = cache_flags(Some(&home_s), &pool);
+    let flags = cache_flags(Some(&home_s), &pool, true);
     let settings: serde_json::Value = serde_json::from_str(&flags[3]).unwrap();
     assert_eq!(
         settings["claudeMdExcludes"].as_array().map(Vec::len),

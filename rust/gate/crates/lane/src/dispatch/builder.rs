@@ -68,7 +68,8 @@ impl Built {
 
 /// The command the runner starts for `prompt`: `program` (`claude`) headless on the builder's defined agent
 /// (`l7r_shared::builder_brief::AGENT`, 470 T103: its file carries `omitClaudeMd: true`, so the builder loads no root CLAUDE.md),
-/// its permissions those every lane session runs under; [`send_as`] adds [`super::cache_flags`] (470 T109).
+/// its permissions those every lane session runs under; [`send_as`] adds [`super::cache_flags`] (470 T109), the user CLAUDE.md
+/// excluded but not appended (470 T115).
 #[must_use]
 pub fn command(program: &str, prompt: &str) -> Vec<String> {
     [
@@ -217,7 +218,7 @@ pub fn send_as(
     let program = env(PROGRAM);
     let program = program.as_deref().unwrap_or("claude");
     let mut cmd = command(program, &prompt(&block));
-    cmd.extend(super::cache_flags(env("HOME").as_deref(), &tree));
+    cmd.extend(super::cache_flags(env("HOME").as_deref(), &tree, false));
     match start_in(common, &tree, marker, &cmd) {
         Some(sent) => Ok(Built { sent, tree }),
         None => Err(Some(tree)),

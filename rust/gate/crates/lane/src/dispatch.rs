@@ -89,7 +89,7 @@ pub fn send(
     let program = env(PROGRAM);
     let tree = l7r_shared::layout::Layout::from_common(common).coordinator();
     let mut cmd = command(program.as_deref().unwrap_or("claude"), prompt);
-    cmd.extend(cache_flags(env("HOME").as_deref(), &tree));
+    cmd.extend(cache_flags(env("HOME").as_deref(), &tree, true));
     start_in(common, &tree, batch, &cmd)
 }
 
@@ -98,11 +98,14 @@ pub fn send(
 /// The skills list and the claude.ai connectors are dropped (`--disable-slash-commands --strict-mcp-config`: no lane agent uses a
 /// skill or a connector), and the user CLAUDE.md under `home` is moved INTO the system prompt - excluded where it loads
 /// (`claudeMdExcludes`, beside the tree's own and the main checkout's, which the project settings already exclude, so a flag
-/// layer that replaces theirs loads nothing new) and appended from the live file (`--append-system-prompt-file`). Measured: a
-/// builder's first request 39,095 weighted base-input tokens to 18,336 (-53%), a tier-cycle's 22,122 to 16,960 (-23%). Where
-/// `home` holds no such file the move is skipped, the trim kept: the append of a missing file would fail the launch.
+/// layer that replaces theirs loads nothing new) and, where `append`, appended from the live file (`--append-system-prompt-file`).
+/// Measured: a builder's first request 39,095 weighted base-input tokens to 18,336 (-53%), a tier-cycle's 22,122 to 16,960 (-23%).
+/// Where `home` holds no such file the move is skipped, the trim kept: the append of a missing file would fail the launch. The
+/// builder's launch passes no `append` (470 T115, the tier review's f227 of lane-169): its defined agent makes the move moot (470
+/// T109's own line), so the user file is only excluded and its 5,638 bytes (T112's probe, -2,250 first-call tokens) stop reaching
+/// it; the tier-cycle's launch keeps the append.
 #[must_use]
-pub fn cache_flags(home: Option<&str>, tree: &Path) -> Vec<String> {
+pub fn cache_flags(home: Option<&str>, tree: &Path, append: bool) -> Vec<String> {
     let mut flags = ["--disable-slash-commands", "--strict-mcp-config"]
         .map(str::to_owned)
         .to_vec();
@@ -121,8 +124,10 @@ pub fn cache_flags(home: Option<&str>, tree: &Path) -> Vec<String> {
         .collect();
     flags.push("--settings".to_owned());
     flags.push(json!({ "claudeMdExcludes": excludes }).to_string());
-    flags.push("--append-system-prompt-file".to_owned());
-    flags.push(user.to_string_lossy().into_owned());
+    if append {
+        flags.push("--append-system-prompt-file".to_owned());
+        flags.push(user.to_string_lossy().into_owned());
+    }
     flags
 }
 

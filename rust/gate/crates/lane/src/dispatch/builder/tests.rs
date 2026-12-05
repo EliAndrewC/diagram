@@ -572,4 +572,28 @@ fn the_builder_launch_carries_the_prompt_cache_s_flags() {
     // no user CLAUDE.md under this HOME: nothing to move, so no append and no exclude
     let moved = has("--append-system-prompt-file") || has("--settings");
     assert!(!moved, "{argv:?}");
+    // 470 T115: a user CLAUDE.md under HOME is excluded and NOT appended - the builder's defined agent makes the move moot
+    let user = home.join(".claude/CLAUDE.md");
+    std::fs::create_dir_all(user.parent().unwrap()).unwrap();
+    std::fs::write(&user, "x\n").unwrap();
+    let built = send(&common, &env, ("lane-9", "r8"), &block_of(&tree), &[]).unwrap();
+    assert!(within(
+        || std::fs::read_to_string(&built.sent.log).is_ok_and(|t| t.lines().any(|l| l == "END"))
+    ));
+    let _ = Command::new("kill")
+        .arg(built.sent.pid.to_string())
+        .status();
+    let argv: Vec<String> = std::fs::read_to_string(&built.sent.log)
+        .unwrap()
+        .lines()
+        .map(str::to_owned)
+        .collect();
+    let has = |a: &str| argv.iter().any(|x| x == a);
+    assert!(!has("--append-system-prompt-file"), "{argv:?}");
+    let at = argv.iter().position(|x| x == "--settings").unwrap();
+    let settings: serde_json::Value = serde_json::from_str(&argv[at + 1]).unwrap();
+    assert_eq!(
+        settings["claudeMdExcludes"][0],
+        user.to_string_lossy().as_ref()
+    );
 }
