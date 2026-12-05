@@ -558,6 +558,9 @@ fn a_fix_up_whose_message_claims_a_task_closed_is_refused() {
             "closes 472 T36",
         ),
         ("lane fix-up r1\n\nCloses T7.", "Closes T7"),
+        ("lane fix-up r1: lint (closes 472 T36)", "closes 472 T36"),
+        ("lane fix-up r1\n\nCloses: T7", "Closes T7"),
+        ("lane fix-up r1: closes, T7", "closes T7"),
     ] {
         let said = super::run(&args, &tree, msg, "", &at, &clear);
         let why = format!("a fix-up ticks no task, and its message says `{claim}`");
