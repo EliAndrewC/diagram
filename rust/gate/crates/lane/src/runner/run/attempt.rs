@@ -39,13 +39,15 @@ pub(super) fn attempt_file(
 
 /// Step 3: `make land` in `tree` over `todo`, attempt `n`; its `run` line, and its `push` line where it pushed, or where its push
 /// failed after a green gate (`"failed": true`, 461 T19: no red to read, so no attribution); a red attempt read against the gate's
-/// record (`attribute`, T15) and handed back for its ejection.
+/// record (`attribute`, T15) and handed back for its ejection. `took`: the `n` of the green gate beside the review it stands on, named
+/// on its `run` line (468 T215).
 pub(super) fn land(
     l: &Lane,
     id: &str,
     tree: &Path,
     todo: &[&HandIn],
     (n, halving): (usize, bool),
+    took: Option<u64>,
 ) -> Result<Attempt, String> {
     // the run's own minutes, from here: the batch's are their sum (`ended_batch`, 461 T99)
     let began = (l.now)();
@@ -108,10 +110,12 @@ pub(super) fn land(
         ((units, one_pass, own, stray, lint), verdict, refused)
     });
     let units = red.as_ref().map_or(Vec::new(), |(u, _, _)| u.0.clone());
-    l.append(
-        "run",
-        &json!({"batch": id, "n": n, "set": set, "code": code, "minutes": minutes, "attempt": at, "red": units}),
-    )?;
+    let mut line = json!({"batch": id, "n": n, "set": set, "code": code, "minutes": minutes, "attempt": at, "red": units});
+    // the green gate beside the review this run stood on, `make land` on its stamp (468 T215, `review::TOOK`)
+    if let Some(b) = took {
+        line[super::snapshot::review::TOOK] = json!(b);
+    }
+    l.append("run", &line)?;
     if pushed {
         l.append("push", &json!({"batch": id, "set": set, "code": code}))?;
         return Ok(Attempt::Pushed);

@@ -407,9 +407,9 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                 stuck = Some(found);
                 break;
             }
-            review::Ask::Land => {
+            review::Ask::Land(took) => {
                 runs += 1;
-                land(l, id, &tree, &set, (runs, false))?
+                land(l, id, &tree, &set, (runs, false), took)?
             }
             review::Ask::Red(r) => {
                 runs += 1;

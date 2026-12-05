@@ -531,7 +531,7 @@ pub(in crate::runner::run) fn bisect(
             return Ok(false);
         };
         if inside.is_empty() && !set.is_empty() {
-            match land(l, s.id, &tree, &set, (*runs, true))? {
+            match land(l, s.id, &tree, &set, (*runs, true), None)? {
                 Attempt::Pushed => {
                     out.landed.extend(set.iter().map(|h| h.commit.clone()));
                     return Ok(true);

@@ -255,3 +255,74 @@ fn a_gate_beside_the_review_runs_on_while_main_holds_not_every_change() {
     assert_ne!(beside["dropped"], true);
     assert_eq!(open(&w).state.to_string(), "awaiting its tier review");
 }
+
+/// The `beside` line's `minutes` of batch `id` set to `m` in the lane's log, so a run line that added them would show it.
+fn beside_minutes(w: &World, m: f64) {
+    let path = log::path(&w.common);
+    let text = std::fs::read_to_string(&path).unwrap();
+    let out: Vec<String> = text
+        .lines()
+        .map(|x| {
+            let mut v: serde_json::Value = serde_json::from_str(x).unwrap();
+            if v["event"] == "beside" {
+                v["minutes"] = json!(m);
+            }
+            v.to_string()
+        })
+        .collect();
+    std::fs::write(&path, out.join("\n") + "\n").unwrap();
+}
+
+/// RED FIRST (468 T215; lane-211, 2026-12-05: its run n=1 read 2.2 minutes, 1.9 of them its beside gate's, and was filed as a
+/// second gate by 468 T214): a run line that took the gate beside its review names that gate's attempt in `took`, and its minutes
+/// are its own - the beside's stay on the `beside` line. Both roads: a red reply's attempt read off a red beside gate, and the
+/// landing after a CLEAR reply beside a green one (`make land` on the beside's stamp).
+#[test]
+fn a_run_line_that_took_the_gate_beside_its_review_says_so_and_keeps_its_minutes_off() {
+    let w = review_world_with("lane-beside-took-red", COUNTED);
+    std::fs::write(w.common.join("gap"), "a.txt - lines no test reaches: 3\n").unwrap();
+    w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    beside_minutes(&w, 1.9);
+    record(&w, "lane-1", &finding(&two));
+    assert_eq!(step(&l), Ok(true));
+    let run = &of(&w, "run")[0];
+    assert_eq!(run["took"], 1);
+    assert!(run["minutes"].as_f64().unwrap() < 1.9, "{run}");
+    let w = review_world_with("lane-beside-took-green", COUNTED);
+    w.on_develop("T01", "a.txt", "a\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    beside_minutes(&w, 1.9);
+    record(&w, "lane-1", "read it.\nVERDICT: CLEAR\n");
+    assert_eq!(step(&l), Ok(true));
+    let run = &of(&w, "run")[0];
+    assert_eq!(run["took"], 1);
+    assert!(run["minutes"].as_f64().unwrap() < 1.9, "{run}");
+}
+
+/// A run line that gated its own tree - the gate beside the review over a tree since moved - names no `took` (468 T215).
+#[test]
+fn a_run_line_that_gated_afresh_names_no_beside() {
+    let w = review_world_with("lane-beside-took-none", COUNTED);
+    w.on_develop("T01", "a.txt", "a\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let other = w.dir.path().join("other");
+    let at = other.to_string_lossy().into_owned();
+    git(
+        &w.clone,
+        &["worktree", "add", "-q", "--detach", &at, "origin/main"],
+    );
+    put(&other, "z.txt", "z\n");
+    git(&other, &["add", "-A"]);
+    git(&other, &["commit", "-qm", "another route"]);
+    git(&other, &["push", "-q", "origin", "HEAD:main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    record(&w, "lane-1", "read it.\nVERDICT: CLEAR\n");
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(gates(&w), "done\nland\n");
+    assert!(of(&w, "run")[0].get("took").is_none());
+}

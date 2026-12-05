@@ -430,7 +430,7 @@ fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
         }
         b.fix.top(l, id, &tree)?;
         runs += 1;
-        match land(l, id, &tree, &todo, (runs, b.halving.is_some()))? {
+        match land(l, id, &tree, &todo, (runs, b.halving.is_some()), None)? {
             Attempt::Pushed => b.pushed(&todo, runs),
             // THE LEDGER ROW'S REFUSAL BEFORE THE TICKS (461 T117): the set runs again, as a failed push's first time does; A GATE
             // THE TREE'S LOCK REFUSED (464 T88, [`gate_lock`]): its holder waited out, the same set runs again

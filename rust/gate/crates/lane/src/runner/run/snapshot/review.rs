@@ -65,8 +65,9 @@ pub const FIXUP: &str = "fixup";
 pub(in crate::runner::run) enum Ask {
     /// Owed: its line written, the batch held open.
     Owed,
-    /// Green: run the attempt.
-    Land,
+    /// Green: run the attempt - with the `n` of the green gate beside the review it stands on (`make land` on its stamp, the push
+    /// checks alone), its `run` line's `took` (468 T215).
+    Land(Option<u64>),
     /// Red: the candidate gated alone, its red with the review's units for the run's reading - or its first pass's refusal, read
     /// as `make land`'s is (464 T67).
     Red(Box<Attempt>),
@@ -98,7 +99,7 @@ pub(in crate::runner::run) fn ask(
     n: usize,
 ) -> Result<Ask, String> {
     if !asked_here(l.common) {
-        return Ok(Ask::Land);
+        return Ok(Ask::Land(None));
     }
     let log = tier_review::read(l.common);
     let state = tier_review::state(&log, s.id);
@@ -129,6 +130,9 @@ pub(in crate::runner::run) fn ask(
 
 /// The `beside` line's event: the gate run while a review or a fix-up check is owed (464 T66).
 pub const BESIDE: &str = "beside";
+/// The `run` line's field naming the attempt `n` of the gate beside the review that run took in place of a gate of its own (468
+/// T215): its red read off it ([`gated`]), or `make land` on its green stamp, the push checks alone ([`land_or_beside`]).
+pub const TOOK: &str = "took";
 
 /// Whether batch `id` already has its `owed` line for the review (`fixup` none) or for the fix-up `fixup`'s check.
 fn said(common: &Path, id: &str, fixup: Option<&str>) -> bool {
@@ -249,7 +253,7 @@ fn land_or_beside(l: &Lane, s: &Snap, todo: &[&HandIn], n: usize) -> Result<Ask,
         Some(b) if b["done"] != 0 => {
             gated(l, s, todo, &State::Green, n).map(|a| Ask::Red(Box::new(a)))
         }
-        _ => Ok(Ask::Land),
+        b => Ok(Ask::Land(b.and_then(|b| b["n"].as_u64()))),
     }
 }
 
@@ -594,17 +598,19 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
     units.extend(also.iter().cloned());
     one_pass.extend(also.iter().cloned());
     place(&mut verdict, placed);
-    let earlier = beside.map_or(0.0, |b| b["minutes"].as_f64().unwrap_or(0.0));
-    let minutes = (((l.now)() - began) / 6.0).round() / 10.0 + earlier;
+    // the run's own minutes: a gate beside the review it took keeps its minutes on its `beside` line, and the run names its `n` in
+    // `took` (468 T215: lane-211's run n=1 read 2.2 minutes, 1.9 of them its beside gate's, and was filed as a second gate)
+    let minutes = (((l.now)() - began) / 6.0).round() / 10.0;
     let set: Vec<String> = todo
         .iter()
         .map(|h| super::super::short(&h.commit))
         .collect();
-    l.append(
-        "run",
-        &json!({"batch": s.id, "n": n, "set": set, "code": code, "minutes": minutes, "attempt": at, "red": units,
-                "gate": "done", "first_pass": first, FIELD: also}),
-    )?;
+    let mut line = json!({"batch": s.id, "n": n, "set": set, "code": code, "minutes": minutes, "attempt": at, "red": units,
+                "gate": "done", "first_pass": first, FIELD: also});
+    if let Some(b) = &beside {
+        line[TOOK] = b["n"].clone();
+    }
+    l.append("run", &line)?;
     let red = Redden {
         n,
         attempt: at,
