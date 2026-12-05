@@ -11,6 +11,9 @@ use super::super::{
 };
 use l7r_shared::builder_auto;
 
+// The fixtures' 26.0 slot reading stands over the line, held at compile time (clippy's assertions_on_constants refuses it at run time).
+const _: () = assert!(SLOT_LINE < 26.0);
+
 /// A row with every reading calm, one pool tree held: its slot reading is the waits the adjuster holds.
 fn row() -> serde_json::Value {
     json!({"held": ["b1"], "host": {"io_full": [0.0, 0.0, 1.0]}, "others": [],
@@ -137,5 +140,4 @@ fn a_slot_step_owed_is_given_back_at_once_and_the_hard_reasons_still_step_down()
         assert_eq!((down.to, down.owed), (4, Owed::of(reason, 1)));
         assert!(!down.why.contains("build-slot"), "{}", down.why);
     }
-    assert!(SLOT_LINE < 26.0);
 }
