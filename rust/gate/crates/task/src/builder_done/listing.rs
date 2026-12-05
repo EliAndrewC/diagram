@@ -63,7 +63,7 @@ fn lane_listed(open: &BTreeMap<&str, Vec<&Done>>) -> String {
         open.len()
     );
     for (sha, kept) in open {
-        let names = names_of(&kept);
+        let names = names_of(kept);
         let _ = writeln!(
             out,
             "  {}  {}  {}",

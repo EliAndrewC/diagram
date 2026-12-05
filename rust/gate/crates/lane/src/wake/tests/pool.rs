@@ -177,7 +177,7 @@ fn a_landing_moving_main_over_a_refusal_that_still_stands_wakes_nothing() {
     let landed = commit(&repo, Some(&main), &[("other", "landing\n")]);
     git(&repo, &["update-ref", base_refused::DEVELOP, &dev]);
     git(&repo, &["update-ref", base_refused::MAIN, &main]);
-    let said = "merge-main: origin/main NOT merged onto develop - the merge stops in Makefile - aborted, the tree back at develop\n";
+    let said = "merge-main: origin/main NOT merged onto develop - the merge stops in Makefile (a file the carry has no rule for) - aborted, the tree back at develop\n";
     base_refused::record(&c, &dev, &main, said).unwrap();
     // main's next tip holds develop's side: a merge of develop onto the landing, its Makefile resolved
     git(&repo, &["checkout", "-q", "--detach", &landed]);

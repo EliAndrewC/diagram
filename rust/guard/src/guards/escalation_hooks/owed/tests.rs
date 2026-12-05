@@ -281,7 +281,8 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
 /// whose `#<id>` its description or prompt names, and nothing else.
 #[test]
 fn a_date_is_the_gm_s_and_a_running_agent_s_named_item_is_in_hand() {
-    use super::{due, in_hand, running, utc_offset_hours};
+    use super::{due, in_hand, running};
+    use crate::shared::owed_due::utc_offset_hours;
     let day = json!({"when": "1970-01-02"});
     assert_eq!(utc_offset_hours(), -5);
     // 04:00Z is the 1st by the GM's clock, 05:00Z his midnight; a time is UTC

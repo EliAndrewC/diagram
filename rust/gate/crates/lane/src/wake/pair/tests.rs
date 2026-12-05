@@ -7,7 +7,7 @@ use std::process::Command;
 use l7r_shared::base_refused::Refused;
 use l7r_shared::tempdir::TempDir;
 
-use super::{still_refused, stopped};
+use super::{still_refused, stopped, NO_RULE};
 
 /// `git` in `repo`, its trimmed stdout; a failure panics.
 pub(in crate::wake) fn git(repo: &Path, args: &[&str]) -> String {
@@ -67,9 +67,13 @@ fn refused(said: &str) -> Refused {
 
 #[test]
 fn the_files_a_refusal_stopped_in_are_read_from_what_it_said() {
-    let said = "merge-main: origin/main NOT merged onto develop - the merge stops in Makefile (both changed), dev/a.md - aborted, the tree back at develop\n";
-    let got: Vec<String> = stopped(said).into_iter().collect();
-    assert_eq!(got, ["Makefile", "dev/a.md"]);
+    let said = "merge-main: origin/main NOT merged onto develop - the merge stops in Makefile (a file the carry has no rule for), dev/a.md - aborted, the tree back at develop\n";
+    let got: Vec<(String, Option<String>)> = stopped(said).into_iter().collect();
+    let want = [
+        ("Makefile".to_owned(), Some(NO_RULE.to_owned())),
+        ("dev/a.md".to_owned(), None),
+    ];
+    assert_eq!(got, want);
     assert!(stopped("CONFLICT (content): Makefile").is_empty());
     assert_eq!(stopped("the merge stops in x").len(), 1);
 }
@@ -93,7 +97,7 @@ fn a_refusal_naming_no_file_reads_as_none_and_a_why_splits_nothing() {
     let got: Vec<String> = stopped(&line(
         "Makefile (both changed, no rule - a hand resolve), dev/a.md (x)",
     ))
-    .into_iter()
+    .into_keys()
     .collect();
     assert_eq!(got, ["Makefile", "dev/a.md"]);
 }
@@ -112,13 +116,16 @@ fn a_moved_pair_still_refuses_only_while_a_file_that_stopped_it_conflicts() {
     );
     let main = commit(&repo, Some(&base), &[("Makefile", "main\n")]);
     let landed = commit(&repo, Some(&main), &[("other", "landing\n")]);
-    let r = refused("merge-main: ... the merge stops in Makefile - aborted");
+    let r = refused(
+        "merge-main: ... the merge stops in Makefile (a file the carry has no rule for) - aborted",
+    );
     let still = still_refused(&common, &r, &develop, &landed).unwrap();
-    assert!(still.contains("the merge stops in Makefile - "), "{still}");
-    // the record's own form read back: the same file again
+    let held = "the merge stops in Makefile (a file the carry has no rule for) - ";
+    assert!(still.contains(held), "{still}");
+    // the record's own form read back: the same file again, its why kept
     assert_eq!(
         stopped(&still).into_iter().collect::<Vec<_>>(),
-        ["Makefile"]
+        [("Makefile".to_owned(), Some(NO_RULE.to_owned()))]
     );
     // a record naming no file: any conflict stands
     assert!(still_refused(&common, &refused("CONFLICT"), &develop, &landed).is_some());
@@ -146,4 +153,37 @@ fn a_moved_pair_still_refuses_only_while_a_file_that_stopped_it_conflicts() {
         ),
         None
     );
+}
+
+/// RED FIRST (the tier review's f228 of lane-169): a stop the door's rules govern (the prose rule's "a line that is not prose")
+/// can pass on the moved pair while git's plain merge still lists its file, so it wakes once the pair moves; only a stop no rule
+/// can flip (no rule for the file, added or deleted by one side) holds the pair, and the record over it keeps that reason, so the
+/// hold reads back on the next pair.
+#[test]
+fn only_a_stop_no_rule_can_flip_holds_a_moved_pair() {
+    let t = TempDir::new("lane-wake-pair-rule");
+    let (repo, base) = repo(&t);
+    let common = repo.join(".git");
+    let develop = commit(
+        &repo,
+        Some(&base),
+        &[("notes", "d\n"), ("Makefile", "develop\n")],
+    );
+    let main = commit(
+        &repo,
+        Some(&base),
+        &[("notes", "m\n"), ("Makefile", "main\n")],
+    );
+    // the door stopped in `notes` on a line, which the prose rule may merge on the moved pair: woken, though git still conflicts
+    let prose = refused("merge-main: origin/main NOT merged onto develop - the merge stops in notes (a line that is not prose: x = 1;) - aborted, the tree back at develop\n");
+    assert_eq!(still_refused(&common, &prose, &develop, &main), None);
+    // beside it a file the carry has no rule for: held, the record naming that stop with its reason
+    let both = refused("merge-main: ... the merge stops in notes (a line that is not prose: y), Makefile (a file the carry has no rule for) - aborted");
+    let still = still_refused(&common, &both, &develop, &main).unwrap();
+    let held = "the merge stops in Makefile (a file the carry has no rule for) - ";
+    assert!(still.contains(held), "{still}");
+    assert!(still_refused(&common, &refused(&still), &develop, &main).is_some());
+    // a file added or deleted by one side holds as well
+    let one_side = refused("the merge stops in Makefile (added or deleted by one side) - aborted");
+    assert!(still_refused(&common, &one_side, &develop, &main).is_some());
 }

@@ -32,8 +32,8 @@ use super::top_of;
 use crate::protocol::Reply;
 use crate::shared::log;
 // GUARD_EDIT_OK: feature 470 T114 - the due rule, its knob and the stamp moved to shared::owed_due, which make lane-wait asks too
+pub(crate) use crate::shared::owed_due::due;
 use crate::shared::owed_due::stamp;
-pub(crate) use crate::shared::owed_due::{due, utc_offset_hours};
 use crate::shared::state::field;
 
 /// GUESS knob (no measurement yet; `L7R_OWED_HOLD_MINUTES` overrides): how long an open item stands before a Stop is held over it,

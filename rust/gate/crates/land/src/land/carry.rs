@@ -94,6 +94,12 @@ const USAGE: &str =
 /// The pick's own continue, its editor answered.
 const CONTINUE: &str = "-c core.editor=true cherry-pick --continue";
 
+/// The two stops no rule of the carry can flip whatever the sides hold (470 T121, the tier review's f228 of lane-169): the file's
+/// path has no rule, or one side added or deleted it. Every other stop is a rule's, and may pass on another pair of sides.
+pub const NO_RULE: &str = "a file the carry has no rule for";
+/// See [`NO_RULE`].
+pub const ONE_SIDE: &str = "added or deleted by one side";
+
 /// The carry's two forms: the pick committed (`make carry`), or applied and left uncommitted ([`apply`], 461 T05).
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Form {
@@ -382,14 +388,14 @@ fn resolved(
     // a file of git's union merge stopped by the pick's failing driver (461 T149): never left to a hand, whatever its kind
     let union = ledger::is_union(root, path)?;
     if !named && !records && prose.is_none() && !union {
-        return Err("a file the carry has no rule for".to_owned());
+        return Err(NO_RULE.to_owned());
     }
     let mut files = Vec::new();
     let mut sides = Vec::new();
     for stage in ["1", "2", "3"] {
         let (rc, text) = git(root, &["show", &format!(":{stage}:{path}")])?;
         if rc != 0 {
-            return Err("added or deleted by one side".to_owned());
+            return Err(ONE_SIDE.to_owned());
         }
         let file = scratch.join(stage);
         std::fs::write(&file, &text).map_err(super::io)?;

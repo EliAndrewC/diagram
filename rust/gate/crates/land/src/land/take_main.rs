@@ -34,6 +34,9 @@ use l7r_gate_core::Reply;
 use l7r_shared::lane_log::write;
 use serde_json::json;
 
+/// The stops no rule can flip, read by the lane's wait over a moved pair (470 T121).
+pub use super::carry::{NO_RULE, ONE_SIDE};
+
 use super::branches::{self, short, Swap, MAIN, STAGING};
 use super::carry::{self, Form};
 use super::unfinished::{git, git_dir, lines, refusals};
@@ -93,7 +96,7 @@ fn records(tree: &Path, unmerged: &[String]) -> Result<Result<Vec<String>, Vec<S
             }
         }
         if files.len() < 3 {
-            stops.push(format!("{path} (added or deleted by one side)"));
+            stops.push(format!("{path} ({ONE_SIDE})"));
             continue;
         }
         let plan = path

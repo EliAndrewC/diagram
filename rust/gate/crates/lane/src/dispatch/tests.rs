@@ -172,6 +172,8 @@ fn the_tier_cycle_launch_carries_the_prompt_cache_s_flags() {
         "HOME" => Some(home_s.clone()),
         _ => None,
     };
+    // the launch reads no other variable here; the fixture's own answer for one
+    assert_eq!(env("L7R_UNSET"), None);
     let sent = send(&common, &env, "lane-9", "MODE review: x").unwrap();
     let argv = argv_of(&sent.log, "END");
     let _ = std::process::Command::new("kill")

@@ -16,6 +16,16 @@ fn a_date_is_the_gm_s_and_a_time_is_utc() {
     assert_eq!(stamp(86_400 + 61), "1970-01-02T00:01:01Z");
 }
 
+/// The knob `L7R_OWED_UTC_OFFSET_HOURS` moves the GM's clock; a value that is no number leaves the convention's -5.
+#[test]
+fn the_offset_knob_overrides_and_a_bad_value_keeps_the_convention() {
+    crate::env::set("L7R_OWED_UTC_OFFSET_HOURS", "0");
+    assert_eq!(utc_offset_hours(), 0);
+    assert!(due(&json!({"when": "1970-01-02"}), 86_400));
+    crate::env::set("L7R_OWED_UTC_OFFSET_HOURS", "east");
+    assert_eq!(utc_offset_hours(), -5);
+}
+
 #[test]
 fn the_open_due_items_by_their_line_numbers() {
     let t = TempDir::new("owed-due-open");

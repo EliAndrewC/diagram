@@ -9,7 +9,7 @@ read (472 T22: on 2026-12-01 247 of 249 builders read that whole file, 29,736 by
 THE PROJECT'S RULES A BUILDER HOLDS (470 T103): a builder is dispatched as the `builder` agent (`.claude/agents/builder.md`,
 `omitClaudeMd: true`), so the root CLAUDE.md does not reach it (8,284 bytes since 470 T101, 22,221 before; measured 2026-12-04, a
 first call 2,193 tokens under a general-purpose dispatch of the same prompt, `dev/audits/builder-agent.md`); the user's 5,638-byte
-file reaches a headless `--agent builder` launch, not an Agent dispatch (470 T112: `claudeMdExcludes` would drop it). What a builder needs of them is here:
+file reaches a headless `--agent builder` launch, not an Agent dispatch (470 T112: `claudeMdExcludes` would drop it; the lane's launch passes it since 470 T109 but appends the same file to the system prompt, so it still reaches the builder - 470 T115). What a builder needs of them is here:
 
 - House style (the hooks correct the first two): hyphens only, no em-dashes or en-dashes; American spellings in prose, tests,
   comments and identifiers; both stop at a quotation (the GM's own writing, `request.md`, `<!-- SOURCE: GM NOTES -->` blocks,
