@@ -451,14 +451,14 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                     fix.drop_off(l, id)?;
                 }
                 // the held changes first, then those built on them: a hold that ends the batch names its first held change
-                let (held, rest): (Vec<HandIn>, Vec<HandIn>) =
+                let (waits, rest): (Vec<HandIn>, Vec<HandIn>) =
                     todo.drain(..).partition(|h| stopped.contains(&h.commit));
                 let (built_on, kept): (Vec<HandIn>, Vec<HandIn>) = rest
                     .into_iter()
                     .partition(|h| made.built_on.contains(&h.commit));
                 todo = kept;
                 let mut changes = hold.take().map_or(Vec::new(), |h| h.changes);
-                changes.extend(held.into_iter().chain(built_on));
+                changes.extend(waits.into_iter().chain(built_on));
                 hold = Some(Held {
                     rows,
                     commands,
@@ -479,7 +479,7 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                 }
                 // a red the fix-up's own delta holds: the fix-up dropped, the candidate formed again without it (461 T156)
                 if let Some(dropped) = fix.own_red(l, id, &r.own)? {
-                    red::reform(l, id, &tree, &d, None)?;
+                    red::reform(l, id, &tree, &d)?;
                     review::dropped(l, id, Some(&dropped))?;
                     continue;
                 }

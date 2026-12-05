@@ -47,6 +47,8 @@ pub(super) fn onto_candidate(
         return Err(format!("{name} could not be checked out"));
     }
     let (mut base, mut upto, mut dropped) = (cand.clone(), None, false);
+    // the fix-up the rebuild took again, which a hold-out past it takes hunk by hunk where its pick stops (review f245)
+    let mut kept: Option<String> = None;
     if !take_out(s, h, made, revert)? {
         // THE FIX-UP IS THE BATCH'S BY THE LOG, NOT BY ANCESTRY (lane-127's review f187): a cut or an earlier rebuild re-picks it as a
         // new commit, so the candidate never holds the `fixed` line's sha; `Fix::read` already gives none once a code-1 line dropped it
@@ -66,6 +68,7 @@ pub(super) fn onto_candidate(
                 upto = Some(head(tree));
                 // one that cannot be committed even hunk by hunk is dropped, the run's to record (464 T21, as [`reform`]'s)
                 dropped = fix.as_deref().is_some_and(|c| !repick(tree, c));
+                kept = fix.filter(|_| !dropped);
                 true
             }
             _ => false,
@@ -86,6 +89,11 @@ pub(super) fn onto_candidate(
     let gained = rev_list(tree, &["--first-parent", "--reverse", &span]);
     if git(tree, &["update-ref", &name, &to, &cand]).0 != Some(0) {
         return Err(format!("{name} moved while it was reverted"));
+    }
+    // A REBUILD AT THE SNAPSHOT HOLDS OUT AGAIN WHAT THE BATCH HELD OUT (review f245): `s.d` holds the held changes, which else landed
+    // past their hold
+    if upto.is_some() {
+        dropped |= super::super::out::hold_again(l, s.id, tree, kept.as_deref())?;
     }
     // never empty past the move (its commit is new), so `to` stands in only as the type asks (464 T42: no closure left unreached)
     let first = gained.first().cloned().unwrap_or(to);
@@ -193,25 +201,23 @@ pub(in crate::runner::run) fn revert_alone(tree: &Path, id: &str, h: &str, why: 
     git(tree, &["commit", "-q", "--allow-empty", "-m", &msg]).0 == Some(0)
 }
 
-/// THE CANDIDATE FORMED AGAIN (464 T10; a hold's cut until 468 T176, now a fix-up's own red): batch `id`'s ref formed again at `d`
-/// with what the batch already put on it - in the
-/// lane log's order, each `revert` line of the ref whose reverted change `d` holds (its `commits` picked, else that change reverted
-/// alone, its record put back) and the fix-up's commit `fix` at its `fixup` line - so a change ejected earlier in the batch stays out,
-/// and the one pass stays fixed. Nothing to take again: the ref deleted, the cut formed at `d` as before. A pick that stops is
-/// undone; a revert that cannot be made at all is an error (the ejected code would return); the fix-up rides with each hunk that
-/// applies (468 T119, [`repick`]), and one that cannot be committed even so is dropped, its red the next gate's to read (the batch's one fix-up spent): true where it was (464 T21: the run records the drop, and
-/// voids the tier review's `fixed` line of it, 464 T28, so a review red is read again too).
+/// THE CANDIDATE FORMED AGAIN (464 T10; a hold's cut until 468 T176, now a fix-up's own red, the fix-up dropped): batch `id`'s ref
+/// formed again at `d` with what the batch already put on it - in the lane log's order, each `revert` line of the ref whose reverted
+/// change `d` holds (its `commits` picked, else that change reverted alone, its record put back), so a change ejected earlier in the
+/// batch stays out - and every change its hold-outs took off held out again (review f245, `out::hold_again`), so none lands past its
+/// hold. Nothing to take again or hold out: the ref deleted, the candidate formed at `d` as before. A pick that stops is undone; a
+/// revert that cannot be made at all is an error (the ejected code would return). The fix-up is not picked: its own red dropped it
+/// (461 T156), and since 468 T176 no other caller forms the candidate again here.
 ///
 /// # Errors
 ///
-/// `d` cannot be checked out, an ejected change's revert cannot be made at `d`, or the ref cannot be moved.
+/// `d` cannot be checked out, an ejected change's revert cannot be made at `d` or past the held changes, or the ref cannot be moved.
 pub(in crate::runner::run) fn reform(
     l: &Lane,
     id: &str,
     tree: &Path,
     d: &str,
-    fix: Option<&str>,
-) -> Result<bool, String> {
+) -> Result<(), String> {
     let name = ref_of(id);
     clean(tree);
     if git(tree, &["checkout", "-q", "--detach", d]).0 != Some(0) {
@@ -220,29 +226,13 @@ pub(in crate::runner::run) fn reform(
             short(d)
         ));
     }
-    let lines: Vec<Value> = log::read(l.common)
-        .into_iter()
-        .filter(|x| x["batch"] == id)
-        .collect();
-    // the batch's reverts first, then its fix-up (468 T110): a fix-up that mended a change ejected after it stops only on that change's
-    // files, which [`repick`] takes as the revert left them - picked in the log's order it came first and the revert then stopped
+    let all = log::read(l.common);
+    let lines: Vec<Value> = all.iter().filter(|x| x["batch"] == id).cloned().collect();
     let out = retake(tree, id, d, &lines)?;
-    let (mut took, mut dropped) = (!out.is_empty(), false);
-    // the fix-up's one commit, where the batch has a `fixup` line: a re-owed fix-up writes more (468 T40, `fixup::late`)
-    if let Some(c) = fix.filter(|_| {
-        lines
-            .iter()
-            .any(|x| x["event"] == super::super::super::fixup::KIND)
-    }) {
-        if repick(tree, c) {
-            took = true;
-        } else {
-            dropped = true;
-        }
-    }
-    if !took {
+    let held = super::super::out::held_all(&all, id);
+    if out.is_empty() && held.is_empty() {
         let _ = git(l.common, &["update-ref", "-d", &name]);
-        return Ok(dropped);
+        return Ok(());
     }
     let to = head(tree);
     if git(l.common, &["update-ref", &name, &to]).0 != Some(0) {
@@ -250,5 +240,5 @@ pub(in crate::runner::run) fn reform(
             "lane: {name} could not be moved to the cut's candidate"
         ));
     }
-    Ok(dropped)
+    super::super::out::hold_again(l, id, tree, None).map(|_| ())
 }

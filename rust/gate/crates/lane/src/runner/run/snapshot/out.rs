@@ -173,6 +173,49 @@ pub(in crate::runner::run) fn origin_of(lines: &[Value], id: &str, sha: &str) ->
         })
 }
 
+/// Every change batch `id`'s hold-outs took off its candidate (each `held-out` line's `held` and `built_on` among `lines`, read
+/// through [`origin_of`]), in the log's order.
+pub(in crate::runner::run) fn held_all(lines: &[Value], id: &str) -> Vec<String> {
+    let mut all: Vec<String> = Vec::new();
+    for x in lines
+        .iter()
+        .filter(|x| x["event"] == HELD_OUT && x["batch"] == id)
+    {
+        let shas = ["held", "built_on"]
+            .iter()
+            .flat_map(|k| x[*k].as_array().into_iter().flatten())
+            .filter_map(Value::as_str);
+        for sha in shas {
+            let from = origin_of(lines, id, sha);
+            if !all.contains(&from) {
+                all.push(from);
+            }
+        }
+    }
+    all
+}
+
+/// THE HOLD KEPT ON A CANDIDATE FORMED AGAIN AT THE SNAPSHOT (review f245): a rebuild from `d` - an ejection's
+/// (`red::candidate::onto_candidate`) or a fix-up's own red's (`red::reform`) - brings back every change the batch held out, so each
+/// is held out again ([`hold_out`] over [`held_all`]); else they and those built on them landed past their hold. Whether the fix-up
+/// `fix` could not be taken again; nothing done where the batch held nothing out.
+///
+/// # Errors
+///
+/// As [`hold_out`].
+pub(in crate::runner::run) fn hold_again(
+    l: &Lane,
+    id: &str,
+    tree: &Path,
+    fix: Option<&str>,
+) -> Result<bool, String> {
+    let held = held_all(&crate::log::read(l.common), id);
+    if held.is_empty() {
+        return Ok(false);
+    }
+    hold_out(l, id, tree, &held, fix).map(|made| made.dropped)
+}
+
 /// The batch's line where a hold-out let it land past `held` (its rows and commands, and the attempt file that refused them).
 pub(in crate::runner::run) fn said(
     id: &str,
@@ -188,3 +231,6 @@ pub(in crate::runner::run) fn said(
         rows.join("; ")
     )
 }
+
+#[cfg(test)]
+mod tests;

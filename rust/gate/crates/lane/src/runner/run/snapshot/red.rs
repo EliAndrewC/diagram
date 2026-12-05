@@ -134,11 +134,8 @@ pub(in crate::runner::run) fn placed(
         let one = eject_twice(l, s, h, why, units, &r.attempt, record_red, out.dropped)?;
         out.gone.extend(one.gone);
         out.carried.extend(one.carried);
+        // an ejection never ends the batch since 468 T175, T176: a revert that cannot be made holds its change out
         out.dropped |= one.dropped;
-        if one.end.is_some() {
-            out.end = one.end;
-            break;
-        }
     }
     Ok(out)
 }
