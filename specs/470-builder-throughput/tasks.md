@@ -22,6 +22,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T125 the tier review of batch lane-199: finding f255 (edge, on 7c8ee26c61, 470 T123; carried, not fixed in place, 468 T165) - `REMAINS` in `rust/guard/src/guards/escalation_hooks/promise/estimate.rs` accepts bare `pieces`/`steps` as a lead-in naming what remains, so an hour range followed by `Steps landed today:` and two bullets passes the hold with no remaining piece listed. Fix: drop bare `pieces` and `steps` from `REMAINS` (`remaining pieces` and `steps left` still match through `remaining` and `left`), and add that message to `an_unlisted_estimate_is_held`.
       research: rendering
+- [ ] T126 the tier review of batch lane-200: finding f257 (edge, on 158b650ee9, 470 T124; carried, not fixed in place, 468 T165) - segment.rs `tier()` reads "promoting" for a snapshot with no `run` or `moved` line of its own, even after the tier's runner logged `stop` (mid-run stop: make lane-stop NOW=1, or the tool-moved restart); nothing runs until the next start, yet the line says the tier is promoting. Fix: while scanning back from the end of the log, a `stop` line of the tier newer than the last snapshot, where that snapshot has no `moved` line of its own, should read `tier idle` (or `stopped`), with a test case: snapshot, then `stop`.
+      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
