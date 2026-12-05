@@ -1275,7 +1275,7 @@ stays deciding (its io is not this container's). **Declined:** a raised line - n
 builder, so any line would be a GUESS standing in for one. **Reopens** if builder check spans or task minutes are measured slower
 while the host's io is high, or a step-down is measured lowering it (`dev/audits/builder-count-auto.md`).
 
-## A tier review's edge or prose finding is carried as a task, not fixed in place - a trial (468 T165, the GM, 2026-12-05)
+## A tier review's edge finding is carried as a task, not fixed in place (a prose one fixed in place while its guard reads tripped) - a trial (468 T165, the GM, 2026-12-05)
 
 **DECIDED** (the GM, 2026-12-05, his fifty-fourth message: "is it that our 'fix in place' policy is too rigid ... we end up
 applying it to things like 'oh, this mostly works and we could just land this now, but let's go through a time-consuming new fix

@@ -214,8 +214,8 @@ pub fn built_on(root: &Path, tree: &Path, commit: &str) -> Result<(), String> {
     })
 }
 
-/// A POOL TREE'S HOLD ENDED (461 T151; `make builder-tree-release`, a hold found landed at the next handout): an entry its
-/// hand-in wrote and never ended is DROPPED, a line each returned - that work was never committed, and no landing may settle it;
+/// A POOL TREE'S HOLD ENDED (461 T151; `make builder-tree-release`, a builder's `make builder-done` or `make land`'s release): an
+/// entry its hand-in wrote and never ended is DROPPED, a line each returned - that work was never committed, and no landing may settle it;
 /// an entry whose commit stands keeps the commit and names the tree no longer.
 ///
 /// # Errors
