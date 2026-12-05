@@ -119,7 +119,25 @@ fn the_guard_blocks_a_stop_and_records_each_verdict() {
         "T3 fix files=- waits=session\n",
     );
     assert_eq!(ask("done"), "");
+    // no pick standing: a POOL_IDLE_OK with its reason passes, recorded as escaped
+    assert_eq!(ask("POOL_IDLE_OK: the one entry waits on the session"), "");
     crate::shared::env::unset("POOL_IDLE_ROOT");
+}
+
+/// A bundled unlisted pick (461 T225: two small tasks sharing a file) is recorded by one `make queue-add` naming both, quoted.
+#[test]
+fn a_bundled_unlisted_pick_s_queue_add_names_its_tasks_quoted() {
+    let (_dir, clone) = world(
+        "bundled",
+        "T3 fix crates=rust/guard files=- waits=session\n",
+    );
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [ ] T3 open\n- [ ] T6 [perf] the faster gate in scripts/gates/x.sh\n- [ ] T7 [perf] the quieter gate in scripts/gates/x.sh\n",
+    );
+    let block = refusal(&judge(&stop("done"), Some(&clone), 3)).unwrap();
+    let named = block.contains("  make queue-add F=451 T=\"T6 T7\" KIND=");
+    assert!(named, "{block}");
 }
 
 /// 451 T313's round-3 ruling (T421): an open performance task with no queue line is named FIRST, whether or not an entry is READY,

@@ -135,7 +135,7 @@ pub(super) fn land(
     if let Some(line) = lock {
         return gate_lock::wait(l, id, n, tree, line, &at).map(|()| Attempt::Waited);
     }
-    let Some(((units, one_pass, own, stray, lint), verdict, refused)) = red else {
+    let Some(((units, one_pass, own, stray, linted), verdict, refused)) = red else {
         return stopped(
             l,
             id,
@@ -157,7 +157,7 @@ pub(super) fn land(
             review: Vec::new(),
             own,
             stray,
-            lint,
+            lint: linted,
         },
     )
 }
