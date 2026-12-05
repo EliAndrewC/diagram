@@ -757,6 +757,31 @@ fn a_carrying_record_killed_before_its_carry_leaves_its_finding_red() {
     drop((locked, hold));
 }
 
+/// 468 T183 (lane-184's f247): a record that re-records a batch whose earlier carrying record was killed holds that batch's lock, so
+/// the killed carry's open mark would read live; the new record writes its `uncarried` line in its own append, so the stranded
+/// finding reads red while the new record runs and after it, and the new record's own marks hold.
+#[test]
+fn a_carrying_record_of_a_batch_whose_earlier_record_was_killed_leaves_that_finding_red() {
+    use super::record_carrying;
+    let dir = scratch("tier-review-carrying-rerecorded");
+    let common = dir.path();
+    let (_, hold) = record_carrying(common, "t", "464-1", &three(), REPLY).unwrap();
+    drop(hold);
+    freed(common, "464-1");
+    let (ids, hold) = record_carrying(common, "u", "464-1", &three(), REPLY).unwrap();
+    assert_eq!(ids, ["f3", "f4"]);
+    let during = state(&read(common), "464-1").units();
+    assert!(during.contains(&"review f1 edge".to_owned()), "{during:?}");
+    assert!(!during.contains(&"review f3 edge".to_owned()), "{during:?}");
+    drop(hold);
+    freed(common, "464-1");
+    let after = state(&read(common), "464-1").units();
+    assert!(after.contains(&"review f1 edge".to_owned()), "{after:?}");
+    let log = read(common);
+    let lines = log.iter().filter(|l| l["event"] == "uncarried").count();
+    assert_eq!(lines, 1);
+}
+
 /// 468 T182: a batch's lock that cannot be taken (its directory a file) refuses the carrying record, naming the path, and reads as
 /// no live record - the mark of an earlier line left off, its finding red.
 #[test]

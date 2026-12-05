@@ -13,7 +13,8 @@
 //! `l7r-lane/carrying/<batch>.lock`) before it writes the marks and keeps it to the end of its carry; the log's [`super::read`]
 //! reads a mark no `deferred`, `folded` or `uncarried` line closes as no mark where that lock is free ([`settle`]) - its record
 //! ended (killed) between the finding and its filing - so the finding is red, the fix-in-place route, never answered with no task.
-//! The next carrying record writes its `uncarried` line ([`stranded`]), so later reads take no lock for it. WHY a lock and not the
+//! The next carrying record writes its `uncarried` line ([`stranded`]), so later reads take no lock for it - a record of the same
+//! batch too, whose lock it holds, so its own read could never tell that mark dead (468 T183). WHY a lock and not the
 //! record's process id or an age: the kernel frees an `flock` with its holder however it dies, a pid is reused and is another
 //! namespace's in another container, and an age either opens T180's window again or leaves the finding answered for its length.
 
@@ -140,13 +141,14 @@ fn open(log: &[Value]) -> Vec<(String, String)> {
 }
 
 /// The `(batch, id)` of each finding of `log` whose carry STRANDED: open ([`open`]) and its batch's lock free - its record ended
-/// before its carry did - but batch `own`'s, whose lock the asking record holds.
+/// before its carry did - or of batch `own`, whose lock the asking record holds: it read `log` after taking that lock and before
+/// writing its own marks, so every open carry of its batch there is a dead record's (468 T183).
 fn stranded(common: &Path, log: &[Value], own: &str) -> Vec<(String, String)> {
     let found = open(log);
     let batches: BTreeSet<&str> = found.iter().map(|(b, _)| b.as_str()).collect();
     let dead: BTreeSet<&str> = batches
         .into_iter()
-        .filter(|b| *b != own && !live(common, b))
+        .filter(|b| *b == own || !live(common, b))
         .collect();
     found
         .iter()
@@ -155,8 +157,8 @@ fn stranded(common: &Path, log: &[Value], own: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-/// An `uncarried` line at `now` for each carry of `log` stranded ([`stranded`]) but batch `own`'s: the next carrying record writes
-/// them, so no later read takes a lock for them.
+/// An `uncarried` line at `now` for each carry of `log` stranded ([`stranded`]), batch `own`'s among them: the next carrying record
+/// writes them, so no later read takes a lock for them.
 pub(super) fn stranded_lines(common: &Path, now: &str, log: &[Value], own: &str) -> Vec<Value> {
     stranded(common, log, own)
         .into_iter()
