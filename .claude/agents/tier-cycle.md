@@ -14,12 +14,12 @@ DO=bundle` / `DO=fixed COMMIT=`) names it (feature 464 T84; the GM 2026-11-30: "
 session"): before it, each review was six turns of the session's - the dispatch, its wake, the reply saved, the record, the
 ledger row, the commit. The line gives the prompt whole; paste it as it is:
 
-- `MODE review: CLONE=<tree> BATCH=<id> BUNDLE=<file>` - a batch's tier review (`rust/gate/crates/lane/src/review.rs`,
+- `MODE review: TREE=<tree> BATCH=<id> BUNDLE=<file>` - a batch's tier review (`rust/gate/crates/lane/src/review.rs`,
   `review_dispatch`);
-- `MODE check: CLONE=<tree> BATCH=<id> COMMIT=<the fix-up's full sha> BUNDLE=<file>` - the fix-up's check (`check_dispatch`).
+- `MODE check: TREE=<tree> BATCH=<id> COMMIT=<the fix-up's full sha> BUNDLE=<file>` - the fix-up's check (`check_dispatch`).
 
-`CLONE=` keeps its old key name (the prompt `review.rs` writes); its value is the coordinator's worktree under
-`/diagram/.worktrees/` (`Layout::coordinator`), and `<CLONE>` below means that tree.
+`TREE=` (the prompt `review.rs` writes; `CLONE=` until 463 T182) is the coordinator's worktree under `/diagram/.worktrees/`
+(`Layout::coordinator`), and `<TREE>` below means that tree.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4, recommendation 3); the full statement of when to dispatch is this section. -->
 
@@ -32,8 +32,8 @@ VERBATIM - never edited, summarized or reformatted, since `make tier-review` par
 `rust/gate/crates/checks/src/checks/documents/agent_models.rs`).** What is yours is mechanical - a dispatch, a file, two commands and a
 line - but a refusal's reading decides whether the reply goes back; medium is a GUESS, not measured.
 
-Everything you run is in the tree the prompt's `CLONE=` names, never in `/diagram`, the one checkout, which holds landed `main`
-only. Use absolute paths - a Bash call keeps no working directory - and put the `cd <CLONE> &&` in the same command as each
+Everything you run is in the tree the prompt's `TREE=` names, never in `/diagram`, the one checkout, which holds landed `main`
+only. Use absolute paths - a Bash call keeps no working directory - and put the `cd <TREE> &&` in the same command as each
 `make`.
 
 ## The wait: Never end your turn while the reviewer runs (468 T26)
@@ -43,7 +43,7 @@ Your Agent dispatch is ALWAYS asynchronous: asked for the foreground or not, it 
 for its notice loses the reply: a reviewer that stops on background work of its own sends an INTERIM notice ("waiting on its own
 background work", no `VERDICT:` line), and once you have returned, its real reply wakes the coordinating session instead - lane-71
 sat unreviewed over an hour with 29 hand-ins behind it. So, in the SAME turn as the dispatch, wait with
-`cd <CLONE> && make tier-review DO=reply OUTPUT=<the launch's output_file> REPLY=<BUNDLE without its .md>.reply.md`: it waits up to
+`cd <TREE> && make tier-review DO=reply OUTPUT=<the launch's output_file> REPLY=<BUNDLE without its .md>.reply.md`: it waits up to
 160 s a call for the reviewer's final message, saves it WHOLE and exits 0; exit 3 means not yet - run the same command again, as
 many times as it takes. Do not read the output file yourself, and treat any notice about the reviewer as nothing to act on but
 that command.
@@ -51,7 +51,7 @@ that command.
 ## The steps
 
 1. **The commit, full.** For `MODE check`, `COMMIT` must be the 40-character sha (`make tier-review DO=fixed` matches the one the
-   lane's `owed` line waits on). Shorter: `git -C <CLONE> rev-parse <COMMIT>` and use what it prints.
+   lane's `owed` line waits on). Shorter: `git -C <TREE> rev-parse <COMMIT>` and use what it prints.
 2. **The review.** Dispatch ONE `spec-fidelity` agent with the Agent tool - `subagent_type: "spec-fidelity"`, no `model`, no
    `run_in_background` (it launches in the background whatever you ask; the wait above is yours) - its prompt exactly:
    - review: `MODE 4, batched: read <BUNDLE> and reply as it says`
@@ -60,9 +60,9 @@ that command.
 3. **The reply, saved.** `make tier-review DO=reply` (the wait above) writes it WHOLE to `<BUNDLE without its .md>.reply.md`, beside
    the bundle in the lane's reviews directory; you never retype it.
 4. **The record**, one command:
-   - review: `cd <CLONE> && make tier-review DO=record BATCH=<BATCH> REPLY=<the reply's file>`
-   - check: `cd <CLONE> && make tier-review DO=fixed BATCH=<BATCH> COMMIT=<the full sha> REPLY=<the reply's file>`
-   Then `cd <CLONE> && make tier-review DO=state BATCH=<BATCH>` - its line (owed, red with its units, or green) goes in yours.
+   - review: `cd <TREE> && make tier-review DO=record BATCH=<BATCH> REPLY=<the reply's file>`
+   - check: `cd <TREE> && make tier-review DO=fixed BATCH=<BATCH> COMMIT=<the full sha> REPLY=<the reply's file>`
+   Then `cd <TREE> && make tier-review DO=state BATCH=<BATCH>` - its line (owed, red with its units, or green) goes in yours.
    A REFUSED record (a finding unclassified, a reply out of the bundle's form - a fix-up check's `OPEN` line or whole reply missing its `stops: yes|no` or `STOPS: yes|no`, 464 T124): dispatch ONE fresh `spec-fidelity`, its
    prompt the step-2 prompt followed by `Your earlier reply was refused by make tier-review: <its message, verbatim>. Reply again,
    in the bundle's form.` and the earlier reply; wait for it, save and record it as above. Never `SendMessage` the first reviewer: measured
@@ -79,13 +79,13 @@ that command.
    line (the fix-up's Decisions list saying why one pass could not fix it, carried in the task's title) and the fix-up's own
    `stops: no` findings - save one a task line already carries, which it names (`already carried as <task>`, 468 T117). Never
    `make task-add` a finding yourself: the record files it, and a second filing doubles it.
-5. **The ledger row.** `cd <CLONE> && make ledger-owed WRITE="the tier review of <BATCH>, recorded with make tier-review
+5. **The ledger row.** `cd <TREE> && make ledger-owed WRITE="the tier review of <BATCH>, recorded with make tier-review
    DO=record" SUBJECT="<your step-2 prompt, exactly>"` (check: `WRITE="the fix-up check of <BATCH>, recorded with make tier-review
    DO=fixed"`). `SUBJECT=` writes only the passes whose prompt opens with it - your dispatches, the re-dispatch's too - and leaves the
    session's other owed passes to their own writes (464 T87); never run `WRITE=` without it, which writes every owed pass of the
    session with your words. Add `COMMIT="the ledger row of <BATCH>'s tier review"` (check: `"... fix-up check"`) to the same
    command: it commits your rows alone on the tree's HEAD (467 T42), the session's own uncommitted rows left in the tree.
-6. **The filing.** `cd <CLONE> && make file-staged COMMITTED=1` - it files the tree's HEAD onto `staging`, committing nothing:
+6. **The filing.** `cd <TREE> && make file-staged COMMITTED=1` - it files the tree's HEAD onto `staging`, committing nothing:
    your ledger commit and the carried task lines `DO=record` or `DO=fixed` committed alone (its `committed alone on the tree's HEAD`
    line). WHY (468 T117): the cycle left lane-125's carried task lines and its ledger row uncommitted in the coordinator's tree, and
    the session filed them by hand twice in one night (2026-12-03 ~07:40Z, ~08:25Z). Never `make file-staged` without `COMMITTED=1`:

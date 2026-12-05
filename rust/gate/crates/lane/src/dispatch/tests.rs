@@ -47,13 +47,13 @@ fn the_wait_gives_up_at_its_limit() {
 
 #[test]
 fn the_command_is_the_tier_cycle_agent_headless_on_the_prompt() {
-    let cmd = command("claude", "MODE review: CLONE=/c BATCH=lane-1 BUNDLE=/b.md");
+    let cmd = command("claude", "MODE review: TREE=/c BATCH=lane-1 BUNDLE=/b.md");
     assert_eq!(
         cmd,
         [
             "claude",
             "-p",
-            "MODE review: CLONE=/c BATCH=lane-1 BUNDLE=/b.md",
+            "MODE review: TREE=/c BATCH=lane-1 BUNDLE=/b.md",
             "--agent",
             "tier-cycle",
             "--permission-mode",

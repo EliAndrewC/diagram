@@ -499,9 +499,9 @@ fn bundle(
 }
 
 /// The tree `make tier-review` runs in for the git common directory `common`: the coordinator's, the layout resolver's word (463
-/// T049) - today the clone, the common directory's parent; in the develop branch layout the registry's entry, never the main
-/// checkout holding `common`.
-fn clone_of(common: &Path) -> PathBuf {
+/// T049) - with no registry entry the common directory's parent; in the develop branch layout the registry's entry, never the
+/// main checkout holding `common`. The prompts name it `TREE=` (463 T182; `CLONE=` before).
+fn tree_of(common: &Path) -> PathBuf {
     l7r_shared::layout::Layout::from_common(common).coordinator()
 }
 
@@ -519,8 +519,8 @@ pub fn review_dispatch(common: &Path, file: &Path, batch: &str) -> String {
 #[must_use]
 pub fn review_prompt(common: &Path, file: &Path, batch: &str) -> String {
     format!(
-        "MODE review: CLONE={} BATCH={batch} BUNDLE={}",
-        clone_of(common).display(),
+        "MODE review: TREE={} BATCH={batch} BUNDLE={}",
+        tree_of(common).display(),
         file.display()
     )
 }
@@ -582,8 +582,8 @@ pub fn check_dispatch(common: &Path, file: &Path, batch: &str, commit: &str) -> 
 #[must_use]
 pub fn check_prompt(common: &Path, file: &Path, batch: &str, commit: &str) -> String {
     format!(
-        "MODE check: CLONE={} BATCH={batch} COMMIT={commit} BUNDLE={}",
-        clone_of(common).display(),
+        "MODE check: TREE={} BATCH={batch} COMMIT={commit} BUNDLE={}",
+        tree_of(common).display(),
         file.display()
     )
 }

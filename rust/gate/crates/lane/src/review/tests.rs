@@ -59,7 +59,7 @@ fn a_batch_of_three_hand_ins_is_bundled_with_their_lists_recorded_red_on_two_cla
     assert!(said
         .stdout
         .contains("make tier-review DO=record BATCH=464-1"));
-    let cycle = format!("`tier-cycle` agent (run_in_background), its prompt `MODE review: CLONE={} BATCH=464-1 BUNDLE={}`", common.parent().unwrap().display(), bundle_path(&common, "464-1").display());
+    let cycle = format!("`tier-cycle` agent (run_in_background), its prompt `MODE review: TREE={} BATCH=464-1 BUNDLE={}`", common.parent().unwrap().display(), bundle_path(&common, "464-1").display());
     assert!(said.stdout.contains(&cycle), "{}", said.stdout);
     let bundled = std::fs::read_to_string(bundle_path(&common, "464-1")).unwrap();
     assert!(bundled.contains(
@@ -101,7 +101,7 @@ fn a_batch_of_three_hand_ins_is_bundled_with_their_lists_recorded_red_on_two_cla
     let owed = run(&["fixed", "464-1", &fx], &common, tree);
     assert_eq!(owed.code, 3, "{}", owed.stderr);
     assert!(owed.stdout.contains("owed its check"), "{}", owed.stdout);
-    let cycle = format!("`tier-cycle` agent (run_in_background), its prompt `MODE check: CLONE={} BATCH=464-1 COMMIT={fx} BUNDLE=", common.parent().unwrap().display());
+    let cycle = format!("`tier-cycle` agent (run_in_background), its prompt `MODE check: TREE={} BATCH=464-1 COMMIT={fx} BUNDLE=", common.parent().unwrap().display());
     assert!(owed.stdout.contains(&cycle), "{}", owed.stdout);
     assert!(
         owed.stdout.contains(&format!(
@@ -661,7 +661,7 @@ fn an_open_finding_of_no_change_s_commit_is_filed_under_the_home_feature() {
     assert_eq!(asked.into_inner(), [super::HOME.to_owned()]);
 }
 
-/// 463 T049: in the develop branch layout each dispatch's `CLONE=` is the coordinator's tree (the registry's entry), where
+/// 463 T049: in the develop branch layout each dispatch's `TREE=` is the coordinator's tree (the registry's entry), where
 /// `make tier-review` runs - never the main checkout that holds the git common directory; today's shape keeps the clone.
 #[test]
 fn in_the_new_layout_each_dispatch_names_the_coordinator_s_tree() {
@@ -670,7 +670,7 @@ fn in_the_new_layout_each_dispatch_names_the_coordinator_s_tree() {
     let common = dir.path().join(".git");
     std::fs::create_dir_all(&common).unwrap();
     let file = bundle_path(&common, "lane-9");
-    let today = format!("CLONE={} ", dir.path().display());
+    let today = format!("TREE={} ", dir.path().display());
     assert!(super::review_dispatch(&common, &file, "lane-9").contains(&today));
     let coordinator = dir.path().join(".worktrees").join(COORDINATOR);
     let entry = Tree {
@@ -680,7 +680,7 @@ fn in_the_new_layout_each_dispatch_names_the_coordinator_s_tree() {
         since: String::new(),
     };
     builder_pool::write(&common, &[entry]).unwrap();
-    let clone = format!("CLONE={} ", coordinator.display());
+    let clone = format!("TREE={} ", coordinator.display());
     assert!(super::review_dispatch(&common, &file, "lane-9").contains(&clone));
     assert!(super::check_dispatch(&common, &file, "lane-9", "abc").contains(&clone));
 }

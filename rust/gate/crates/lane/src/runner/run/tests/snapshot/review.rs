@@ -121,7 +121,7 @@ fn an_owed_review_holds_the_batch_before_its_gate_with_its_bundle_and_one_owed_l
     // the ONE dispatch is the tier-cycle agent's, which runs the review to its recorded reply (464 T84)
     let clone = w.common.parent().unwrap().to_string_lossy().into_owned();
     let prompt = format!(
-        "`tier-cycle` agent (run_in_background), its prompt `MODE review: CLONE={clone} BATCH=lane-1 BUNDLE={}`",
+        "`tier-cycle` agent (run_in_background), its prompt `MODE review: TREE={clone} BATCH=lane-1 BUNDLE={}`",
         bundle.display()
     );
     assert!(owed[0].contains(&prompt), "{owed:?}");
@@ -286,7 +286,7 @@ fn a_red_review_joins_the_gate_s_one_pass_reds_to_one_fix_up_whose_arrival_recor
     // its ONE dispatch is the tier-cycle agent's, the FULL commit in its prompt (464 T84)
     let check_at = crate::review::check_path(&w.common, "lane-1");
     let prompt = format!(
-        "its prompt `MODE check: CLONE={} BATCH=lane-1 COMMIT={fixed} BUNDLE={}`",
+        "its prompt `MODE check: TREE={} BATCH=lane-1 COMMIT={fixed} BUNDLE={}`",
         w.common.parent().unwrap().display(),
         check_at.display()
     );
