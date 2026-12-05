@@ -77,6 +77,8 @@ use serde_json::json;
 use crate::log::{self, Batch, HandIn};
 use crate::runner;
 
+mod pair;
+
 /// GUESS knob (`LANE_WAIT_POLL_S`): the wait's period. A line waits at most this long to wake the coordinator, against a gate of
 /// minutes; each tick probes the runner's lock and reads the log (461 T107, T120).
 pub const WAIT_POLL_S: f64 = 5.0;
@@ -480,7 +482,11 @@ fn moving(lane: &[serde_json::Value], now: f64, bound: f64) -> bool {
 /// Seconds since the epoch as the owed list counts them: `now` floored, a clock before the epoch 0.
 fn secs(now: f64) -> u64 {
     // a clock reading is whole seconds well inside u64; the cast floors it as the list's own `now` does
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a clock reading is whole seconds well inside u64, floored as the owed list's own now"
+    )]
     let s = now.max(0.0) as u64;
     s
 }
@@ -498,9 +504,9 @@ fn secs(now: f64) -> u64 {
 ///   once at that moment and the refusal then forgotten, so a builder freed later (which wakes the session itself) wakes nothing
 ///   here. A record already stale when the wait starts is the pool-idle Stop's, never a wake of every wait armed after it.
 ///
-/// Label: the easier route - the record's pair of tips moving is read as "a handout would now succeed" (the merge is not tried
-/// again here, as T108's guard does not try it); a pair that still does not merge is recorded again by the next handout, and its
-/// pool-idle Stop is quiet again. No Stop block is added: the GM asked that this cost no extra turns or false alarms.
+/// The moved pair is merged first with no side effect ([`pair`], the tier review's f226): every lane landing moves `origin/main`,
+/// and a pair whose files that stopped the handout still conflict is recorded over the new tips and waited on, never a wake a
+/// landing. No Stop block is added: the GM asked that this cost no extra turns or false alarms.
 fn outside(w: &Wait, due_before: &BTreeSet<usize>, refused: &mut Option<Refused>) -> Vec<String> {
     let mut lines: Vec<String> = owed_due::due_open(w.common, secs((w.now)()))
         .into_iter()
@@ -509,19 +515,32 @@ fn outside(w: &Wait, due_before: &BTreeSet<usize>, refused: &mut Option<Refused>
             format!("owed: {line} is due - make owed lists it, make owed-done ID={id} closes it")
         })
         .collect();
-    match base_refused::standing(w.common) {
-        Some(r) => *refused = Some(r),
-        None => {
-            let gone = refused.take();
-            let tips = base_refused::tips(w.common);
-            if let (Some(r), Some((develop, main))) = (gone, tips) {
-                if w.pool_idle.is_some_and(|idle| idle()) {
-                    lines.push(served_line(&r, &develop, &main));
-                }
-            }
-        }
-    }
+    lines.extend(served(w, refused));
     lines
+}
+
+/// A handout refusal this wait saw that stands no more (the pair moved), checked over the new pair first ([`pair`], f226): one that
+/// still refuses there is recorded over it and kept, waking nothing; one that passes is forgotten and said where the pool is idle.
+fn served(w: &Wait, refused: &mut Option<Refused>) -> Option<String> {
+    if let Some(r) = base_refused::standing(w.common) {
+        *refused = Some(r);
+        return None;
+    }
+    let r = refused.take()?;
+    let (develop, main) = base_refused::tips(w.common)?;
+    if let Some(said) = pair::still_refused(w.common, &r, &develop, &main) {
+        // the record unwritten costs one more check a poll, never a wake
+        let _ = base_refused::record(w.common, &develop, &main, &said);
+        *refused = Some(Refused {
+            develop,
+            main,
+            said,
+        });
+        return None;
+    }
+    w.pool_idle
+        .is_some_and(|idle| idle())
+        .then(|| served_line(&r, &develop, &main))
 }
 
 /// The line a handout served again owes: what moved, from the pair the refusal was recorded over, and the command that names the pick.
@@ -657,25 +676,55 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
             // only here, with nothing stranded, so a death or unserved line that names the stall's cause is said first, after
             // its grace, and the heartbeat fills only the silence (464 T169, lane-45's f79); its lane work read only past the
             // ceiling
-            if let Some(q) = heartbeat::quiet(w.common, (w.now)(), w.heartbeat_s) {
-                if !q.said(&all) {
-                    // 468 T145: its clock counted again from the oldest work's arrival, the ceiling said is the standing one's
-                    if let Some(s) =
-                        heartbeat::standing(w.common, &q, (w.now)()).filter(|s| !s.quiet.said(&all))
-                    {
-                        let now = l7r_gate_core::record::repo::utc_now();
-                        let mut fields = s.fields();
-                        // 468 T129: while the lane's log still moves the lane works, not stalls - kept, no wake of its own
-                        if moving(&all, (w.now)(), w.stall_s) {
-                            fields[INFO] = json!(true);
-                        }
-                        log::append(w.common, &now, "owed", &fields)?;
-                        continue;
-                    }
-                }
+            if beat(w, &all)? {
+                continue;
             }
         }
         (w.sleep)(w.poll_s);
+    }
+}
+
+/// The heartbeat's `owed` line written where one is owed ([`wait`]'s step, 464 T160): whether it was.
+fn beat(w: &Wait, all: &[serde_json::Value]) -> Result<bool, String> {
+    let Some(q) = heartbeat::quiet(w.common, (w.now)(), w.heartbeat_s) else {
+        return Ok(false);
+    };
+    if q.said(all) {
+        return Ok(false);
+    }
+    // 468 T145: its clock counted again from the oldest work's arrival, the ceiling said is the standing one's
+    let Some(s) = heartbeat::standing(w.common, &q, (w.now)()).filter(|s| !s.quiet.said(all))
+    else {
+        return Ok(false);
+    };
+    let now = l7r_gate_core::record::repo::utc_now();
+    let mut fields = s.fields();
+    // 468 T129: while the lane's log still moves the lane works, not stalls - kept, no wake of its own
+    if moving(all, (w.now)(), w.stall_s) {
+        fields[INFO] = json!(true);
+    }
+    log::append(w.common, &now, "owed", &fields)?;
+    Ok(true)
+}
+
+/// The tree whose queue and pool the wait's "pool idle" reads (the tier review's f225): the coordinator's
+/// (`Layout::coordinator`), which the pool-idle Stop reads through the session's clone, as `dispatch::send` does - never the common
+/// directory's parent, the main checkout, whose `tasks.md` lags the coordinator's filings.
+fn pool_tree(common: &Path) -> std::path::PathBuf {
+    l7r_shared::layout::Layout::from_common(common).coordinator()
+}
+
+/// The pool idle as the pool-idle Stop reads it, in [`pool_tree`], under no pause of the GM's (468 T140): a tree free under the
+/// count and a pick - the asking [`Wait::pool_idle`] holds.
+fn pool_idle(common: &Path) -> impl Fn() -> bool + '_ {
+    move || {
+        let tree = pool_tree(common);
+        let builders = l7r_shared::builder_queue::builders(Some(&tree));
+        l7r_shared::pool_hold::paused(common).is_none()
+            && matches!(
+                l7r_shared::builder_queue::idle(&tree, builders),
+                l7r_shared::builder_queue::Verdict::Idle(_)
+            )
     }
 }
 
@@ -722,16 +771,8 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     let sleep = |s: f64| std::thread::sleep(Duration::from_secs_f64(s.max(0.0)));
     let alive = || runner::held(common);
     let waiting = || waiting_on(common);
-    // 470 T114: the pool idle as the pool-idle Stop reads it, under no pause of the GM's (468 T140)
-    let clone = common.parent().unwrap_or(common);
-    let pool_idle = || {
-        let builders = l7r_shared::builder_queue::builders(Some(clone));
-        l7r_shared::pool_hold::paused(common).is_none()
-            && matches!(
-                l7r_shared::builder_queue::idle(clone, builders),
-                l7r_shared::builder_queue::Verdict::Idle(_)
-            )
-    };
+    // 470 T114: the pool idle as the pool-idle Stop reads it
+    let idle = pool_idle(common);
     let origin = l7r_shared::lane_wake::serves_hand_ins(&l7r_shared::tiers::hand_in_base(common));
     let w = Wait {
         common,
@@ -746,7 +787,7 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         sleep: &sleep,
         alive: &alive,
         waiting: origin.then_some(&waiting as &dyn Fn() -> Vec<HandIn>),
-        pool_idle: Some(&pool_idle),
+        pool_idle: Some(&idle),
     };
     match wait(&w) {
         Ok(lines) => {

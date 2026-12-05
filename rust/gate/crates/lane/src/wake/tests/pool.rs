@@ -162,3 +162,73 @@ fn a_refusal_stale_before_the_wait_wakes_nothing() {
         "{lines:?}"
     );
 }
+
+/// RED FIRST (the tier review's f226 of lane-169): a lane landing moves `origin/main` while `develop` still lacks the merge - the
+/// file that stopped the handout still conflicts, so the wait records the refusal over the new pair and wakes nothing; main then
+/// moving to a tip that holds develop's side merges cleanly, and the wait wakes once.
+#[test]
+fn a_landing_moving_main_over_a_refusal_that_still_stands_wakes_nothing() {
+    use super::super::pair::tests::{commit, git, repo};
+    let t = TempDir::new("lane-wake-landing");
+    let (repo, base) = repo(&t);
+    let c = repo.join(".git");
+    let dev = commit(&repo, Some(&base), &[("Makefile", "develop\n")]);
+    let main = commit(&repo, Some(&base), &[("Makefile", "main\n")]);
+    let landed = commit(&repo, Some(&main), &[("other", "landing\n")]);
+    git(&repo, &["update-ref", base_refused::DEVELOP, &dev]);
+    git(&repo, &["update-ref", base_refused::MAIN, &main]);
+    let said = "merge-main: origin/main NOT merged onto develop - the merge stops in Makefile - aborted, the tree back at develop\n";
+    base_refused::record(&c, &dev, &main, said).unwrap();
+    // main's next tip holds develop's side: a merge of develop onto the landing, its Makefile resolved
+    git(&repo, &["checkout", "-q", "--detach", &landed]);
+    git(&repo, &["merge", "-q", "--no-commit", "-s", "ours", &dev]);
+    git(&repo, &["commit", "-q", "-m", "develop taken"]);
+    let holds = git(&repo, &["rev-parse", "HEAD"]);
+    let asked = Cell::new(0);
+    let idle = || {
+        asked.set(asked.get() + 1);
+        true
+    };
+    let (lines, sleeps) = run(&c, &idle, &|n| {
+        if n == 3 {
+            git(&repo, &["update-ref", base_refused::MAIN, &landed]);
+        }
+        if n == 6 {
+            git(&repo, &["update-ref", base_refused::MAIN, &holds]);
+        }
+    });
+    assert_eq!(sleeps, 6, "{lines:?}");
+    assert_eq!(asked.get(), 1, "the pool asked only once the pair merged");
+    assert_eq!(lines.len(), 1, "{lines:?}");
+    let (was, now) = (
+        format!("origin/main {}", &landed[..10]),
+        format!("origin/main moved to {}", &holds[..10]),
+    );
+    assert!(lines[0].contains(&was) && lines[0].contains(&now));
+    // the landing's pair was recorded as still refused, so the pool-idle Stop stayed quiet meanwhile
+    let kept = std::fs::read_to_string(base_refused::path(&c)).unwrap();
+    assert!(kept.contains(&landed) && kept.contains("checked again by make lane-wait"));
+}
+
+/// The tier review's f225 of lane-169: the wait's "pool idle" reads the coordinator's tree the registry names, as the pool-idle
+/// Stop does, not the common directory's parent (the main checkout, whose tasks lag the coordinator's filings).
+#[test]
+fn the_pool_idle_reads_the_coordinator_s_tree() {
+    use l7r_shared::builder_pool::{self, Tree, COORDINATOR};
+    let t = TempDir::new("lane-wake-pool-tree");
+    let common = t.path().join("repo").join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    assert_eq!(super::super::pool_tree(&common), t.path().join("repo"));
+    let coordinator = t.path().join("repo").join(".worktrees").join(COORDINATOR);
+    std::fs::create_dir_all(&coordinator).unwrap();
+    let entry = Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![COORDINATOR.to_owned()],
+        since: "2026-12-04T00:00:00Z".to_owned(),
+    };
+    builder_pool::write(&common, &[entry]).unwrap();
+    assert_eq!(super::super::pool_tree(&common), coordinator);
+    // a tree with no queue and no pick is not idle
+    assert!(!super::super::pool_idle(&common)());
+}
