@@ -8,8 +8,16 @@ use serde_json::{json, Value};
 use super::super::super::tests::{dir, put};
 use super::super::open_fixes;
 use super::{
-    add, built_on, fix_hold_landing, forget, kept, pending, released, settle_landing, PENDING,
+    add, built_on, fix_hold_landing, forget, kept, of, pending, released, settle_landing, Ticked,
+    PENDING,
 };
+
+/// `t` of 200-a, as a landing of it ticks them.
+fn mine(t: &[&str]) -> Vec<Ticked> {
+    t.iter()
+        .map(|s| ("200-a".to_owned(), (*s).to_owned()))
+        .collect()
+}
 
 fn tasks(t: &[&str]) -> Vec<String> {
     t.iter().map(|s| (*s).to_owned()).collect()
@@ -54,7 +62,7 @@ fn a_pending_fix_lifts_its_landing_s_hold_and_settles_as_it_lands() {
     let root = clone("landing-hold");
     let a = root.join("specs/200-a");
     assert!(pending(&root).is_empty());
-    let hold = fix_hold_landing(&a, &root, &tasks(&["T1"]), &none);
+    let hold = fix_hold_landing(&a, &root, &mine(&["T1"]), &none);
     let both = hold.contains("    t1: one\n") && hold.contains("    t2: two\n");
     assert!(both, "{hold}");
     assert!(hold.contains("LANDING=<the task>"), "{hold}");
@@ -62,15 +70,14 @@ fn a_pending_fix_lifts_its_landing_s_hold_and_settles_as_it_lands() {
     add(&root, entry("t1", "T1", "200-a")).unwrap();
     add(&root, entry("t9", "T1", "201-gone")).unwrap();
     assert_eq!(pending(&root).len(), 2);
-    let hold = fix_hold_landing(&a, &root, &tasks(&["T1"]), &none);
+    let hold = fix_hold_landing(&a, &root, &mine(&["T1"]), &none);
     let t2_alone = !hold.contains("t1:") && hold.contains("    t2: two\n");
     assert!(t2_alone, "{hold}");
-    assert!(fix_hold_landing(&a, &root, &tasks(&["T2"]), &none).contains("    t1: one\n"));
+    assert!(fix_hold_landing(&a, &root, &mine(&["T2"]), &none).contains("    t1: one\n"));
     add(&root, entry("t2", "T1", "200-a")).unwrap();
-    assert_eq!(fix_hold_landing(&a, &root, &tasks(&["T1"]), &none), "");
+    assert_eq!(fix_hold_landing(&a, &root, &mine(&["T1"]), &none), "");
     let before = log(&root);
-    let settled =
-        settle_landing(&root, &a, &tasks(&["T1"]), "2026-11-23T00:00:00Z", &none).unwrap();
+    let settled = settle_landing(&root, &a, &mine(&["T1"]), "2026-11-23T00:00:00Z", &none).unwrap();
     assert_eq!(settled.triggers, ["t1", "t9", "t2"]);
     assert_eq!(
         settled.rows,
@@ -112,7 +119,7 @@ fn a_pending_file_unread_or_unwritten_is_said() {
     std::fs::remove_dir(root.join(".git").join(PENDING)).unwrap();
     add(&root, entry("t1", "T1", "200-a")).unwrap();
     let a = root.join("specs/200-a");
-    let settled = settle_landing(&root, &a, &tasks(&["T1"]), "now", &none).unwrap();
+    let settled = settle_landing(&root, &a, &mine(&["T1"]), "now", &none).unwrap();
     std::fs::remove_file(a.join("arbiter.jsonl")).unwrap();
     std::fs::create_dir(a.join("arbiter.jsonl")).unwrap();
     assert!(settled.undo().unwrap_err().starts_with(PENDING));
@@ -136,7 +143,7 @@ fn of_tree(trigger: &str, task: &str, tree: &Path) -> Value {
 
 fn rows(root: &Path, at: &Path, held: &str) -> Vec<(String, String)> {
     let a = root.join("specs/200-a");
-    let settled = settle_landing(at, &a, &tasks(&["T1"]), "now", &|_, c| c == held).unwrap();
+    let settled = settle_landing(at, &a, &mine(&["T1"]), "now", &|_, c| c == held).unwrap();
     settled.undo().unwrap();
     settled.rows
 }
@@ -149,7 +156,7 @@ fn a_hand_in_s_entry_is_carried_by_its_own_tree_then_by_the_landing_that_holds_i
     let (b1, b2) = (tree_of(&root, "b1"), tree_of(&root, "b2"));
     add(&root, of_tree("t1", "T1", &b1)).unwrap();
     // unended: its own tree's first pass is excused, no other landing is, and none settles it
-    let hold = |at: &Path, held: &str| fix_hold_landing(&a, at, &tasks(&["T1"]), &|_, c| c == held);
+    let hold = |at: &Path, held: &str| fix_hold_landing(&a, at, &mine(&["T1"]), &|_, c| c == held);
     assert!(!hold(&b1, "").contains("t1:"));
     assert!(hold(&root, "").contains("    t1: one\n"));
     assert!(hold(&b2, "c1").contains("    t1: one\n"));
@@ -158,7 +165,7 @@ fn a_hand_in_s_entry_is_carried_by_its_own_tree_then_by_the_landing_that_holds_i
     assert_eq!(kept(&root, &b1, "c1", &any).unwrap(), "");
     assert_eq!(pending(&root)[0]["commit"], "c1");
     assert!(pending(&root)[0].get("tree").is_none());
-    assert!(fix_hold_landing(&a, &root, &tasks(&["T1"]), &none).contains("    t1: one\n"));
+    assert!(fix_hold_landing(&a, &root, &mine(&["T1"]), &none).contains("    t1: one\n"));
     assert!(hold(&b1, "").contains("    t1: one\n"));
     assert!(!hold(&root, "c1").contains("t1:"));
     assert_eq!(rows(&root, &root, "c0"), []);
@@ -226,7 +233,7 @@ fn an_entry_follows_its_commit_into_the_tree_built_on_it() {
     built_on(&root, &b2, "c0").unwrap();
     assert!(pending(&root)[0].get("tree").is_none());
     built_on(&root, &b2, "c1").unwrap();
-    let hold = |at: &Path, held: &str| fix_hold_landing(&a, at, &tasks(&["T1"]), &|_, c| c == held);
+    let hold = |at: &Path, held: &str| fix_hold_landing(&a, at, &mine(&["T1"]), &|_, c| c == held);
     assert!(!hold(&b2, "").contains("t1:"));
     assert!(!hold(&root, "c1").contains("t1:"));
     // released with no commit of its own: the first commit's entry stands, the tree named no longer
@@ -238,4 +245,63 @@ fn an_entry_follows_its_commit_into_the_tree_built_on_it() {
     assert_eq!(kept(&root, &b2, "c2", &any).unwrap(), "");
     assert_eq!(pending(&root)[0]["commit"], "c2");
     assert!(pending(&root)[0].get("tree").is_none());
+}
+
+/// 468 T167 (ask:468-tick-guard-deadlock): a fix made in one feature's task for ANOTHER feature's ruling (the entry's `feature` and
+/// `task` 468 T156, its `home` 463) is carried for its home's hold by a landing that ticks 468:T156 beside 463's tasks and holds its
+/// commit - 463's hold passes and its done row is written once, into 463's log, whichever group settles first; a landing of 463's
+/// tasks alone is still refused, and writes nothing.
+#[test]
+fn a_fix_made_in_another_feature_s_task_is_carried_for_its_home_by_the_landing_that_ticks_it() {
+    let root = dir("landing-cross-feature");
+    std::fs::create_dir_all(root.join(".git")).unwrap();
+    let open = json!({"trigger": "ask:t", "fix": "open", "tooling_fix": "the fix"});
+    put(&root, "specs/463-a/arbiter.jsonl", &format!("{open}\n"));
+    put(&root, "specs/468-b/arbiter.jsonl", "");
+    let (a, b) = (root.join("specs/463-a"), root.join("specs/468-b"));
+    add(
+        &root,
+        json!({"trigger": "ask:t", "feature": "468-b", "task": "T156", "home": "463-a",
+        "note": "built in 468 T156", "test": "tests/t.rs", "commit": "c1"}),
+    )
+    .unwrap();
+    let held = |_: &Path, c: &str| c == "c1";
+    let both = [of(&a, &tasks(&["T154"])), of(&b, &tasks(&["T156"]))].concat();
+    let alone = of(&a, &tasks(&["T154"]));
+    // 463:T154 alone: refused, and nothing settles - nor where the commit is not held
+    assert!(fix_hold_landing(&a, &root, &alone, &held).contains("    ask:t: the fix\n"));
+    assert!(fix_hold_landing(&a, &root, &both, &none).contains("    ask:t: the fix\n"));
+    let nothing = settle_landing(&root, &a, &alone, "now", &held).unwrap();
+    assert!(nothing.rows.is_empty() && nothing.triggers.is_empty());
+    // 463:T154 and 468:T156: 463's hold passes; 463's group settles it into 463's log, and 468's group then writes no second row
+    assert_eq!(fix_hold_landing(&a, &root, &both, &held), "");
+    let first = settle_landing(&root, &a, &both, "now", &held).unwrap();
+    let second = settle_landing(&root, &b, &both, "now", &held).unwrap();
+    assert_eq!(first.rows, [("ask:t".to_owned(), "T156".to_owned())]);
+    assert!(second.rows.is_empty() && second.homes.is_empty());
+    assert_eq!(first.triggers, ["ask:t"]);
+    assert_eq!(second.triggers, ["ask:t"]);
+    assert_eq!(first.homes.len(), 1);
+    let rows: Vec<Value> = std::fs::read_to_string(a.join("arbiter.jsonl"))
+        .unwrap()
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .filter(|r: &Value| r.get("fix_of").is_some())
+        .collect();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(
+        rows[0]["note"],
+        "built in 468 T156 (landed with 468-b T156)"
+    );
+    assert!(open_fixes(&a).is_empty());
+    assert_eq!(
+        std::fs::read_to_string(b.join("arbiter.jsonl")).unwrap(),
+        ""
+    );
+    // the other order: 468's group settles first, into 463's log, and 463's then writes none
+    first.undo().unwrap();
+    let by_b = settle_landing(&root, &b, &both, "now", &held).unwrap();
+    let by_a = settle_landing(&root, &a, &both, "now", &held).unwrap();
+    assert_eq!(by_b.rows.len() + by_a.rows.len(), 1);
+    assert_eq!(by_b.homes[0].0, a.join("arbiter.jsonl"));
 }

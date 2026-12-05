@@ -40,18 +40,21 @@ impl Land {
         // arbiter-fix-done ... LANDING=`) gets its done row now, so the tick commit carries it and fix and tick reach main in one push;
         // before the ticks, because the closing check at a feature's last tick reads the open fixes too
         let now = l7r_gate_core::record::repo::utc_now();
+        // - every group told every group's tasks (468 T167): a fix pending on one group's task for another's ruling is settled into
+        // its home's log once, by whichever group comes first
+        let batch = groups::ticked(groups);
         let mut settled = Vec::new();
         for g in groups {
             // ...where this landing carries the work the entry was written for (461 T151: a hand-in's entry names its commit)
             let held = &l7r_gate_task::builder_done::holds;
             settled.push(landing::settle_landing(
-                &self.root, &g.d, &g.tasks, &now, held,
+                &self.root, &g.d, &batch, &now, held,
             )?);
         }
         let mut failed = Vec::new();
         for g in groups {
             for task in &g.tasks {
-                let rc = self.tick(g, task, &format!("{how}: {note}"))?;
+                let rc = self.tick((g, &batch), task, &format!("{how}: {note}"))?;
                 if rc != 0 {
                     failed.push(g.token(task));
                 }

@@ -354,8 +354,10 @@ impl Land {
         // the landing tree's HEAD, read once for every task's named files (451 T294, [`super::named`])
         let held = self.held()?;
         let mut stops: Vec<String> = Vec::new();
+        let batch = super::groups::ticked(groups);
         for g in groups {
-            stops.extend(self.pass_step("task-rows", || self.task_rows(g, note, section, &held))?);
+            let rows = || self.task_rows((g, &batch), note, section, &held);
+            stops.extend(self.pass_step("task-rows", rows)?);
         }
         self.pass_step("records", || self.records_on_the_way(groups))?;
         let stale = self.pass_step("coverage-exempt", || self.stale_exempt_refusal())?;
@@ -417,10 +419,14 @@ impl Land {
     }
 
     /// One group's tasks' rows: each task's tick refusal, its phase checklist, its open claims and the files its words name, a
-    /// refusal several tasks share said once, naming them all - each as `T=` named it ([`Group::token`]).
+    /// refusal several tasks share said once, naming them all - each as `T=` named it ([`Group::token`]). `batch` is the landing's
+    /// tasks of every group, qualified (468 T167, `groups::ticked`).
     fn task_rows(
         &self,
-        g: &Group,
+        (g, batch): (
+            &Group,
+            &[l7r_gate_reviews::reviews::closing::landing::Ticked],
+        ),
         note: &str,
         section: Section,
         held: &super::named::Held,
@@ -437,8 +443,9 @@ impl Land {
         // --land-check` by path): a raise there is the landing's, as the import's was; the plan section owed but at a build half's or a
         // measurement's hand-in (461 T44)
         let env = self.tick_env();
+        let landing = (tasks, batch);
         for checked in
-            l7r_gate_task::tick::checks(&self.root, d, note, tasks, self.boxes, &env, section)?
+            l7r_gate_task::tick::checks_of(&self.root, d, note, landing, self.boxes, &env, section)?
         {
             if checked.box_open {
                 self.box_open

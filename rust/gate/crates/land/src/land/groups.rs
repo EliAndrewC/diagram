@@ -69,6 +69,15 @@ pub(super) fn asked(groups: &[Group]) -> Vec<String> {
         .collect()
 }
 
+/// Every task of the landing qualified by its feature's directory name (468 T167): what each group's tick and fix hold are told, so a
+/// round-arbiter tooling fix pending on one group's task for another group's ruling is carried for that other group too.
+pub(super) fn ticked(groups: &[Group]) -> Vec<l7r_gate_reviews::reviews::closing::landing::Ticked> {
+    groups
+        .iter()
+        .flat_map(|g| l7r_gate_reviews::reviews::closing::landing::of(&g.d, &g.tasks))
+        .collect()
+}
+
 /// Every task of the landing by its plain id, in the groups' order: what a reader that knows no feature is told (an open handoff's
 /// task, [`super::writers`]).
 pub(super) fn plain(groups: &[Group]) -> Vec<String> {

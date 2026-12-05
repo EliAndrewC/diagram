@@ -176,12 +176,19 @@ fn on_chain<'h>(
 }
 
 /// One task ticked in `tree` by the landing's tick, in process; `Err` its refusal's last line.
-fn tick_one(tree: &Path, dir: &Path, task: &str, own: &[String], note: &str) -> Result<(), String> {
+fn tick_one(
+    tree: &Path,
+    dir: &Path,
+    task: &str,
+    (own, batch): (&[String], &[landing::Ticked]),
+    note: &str,
+) -> Result<(), String> {
     let at = tree.to_string_lossy().into_owned();
     // nothing of the runner's environment (a session's PLAN_REVIEW_OK) reaches the tick: its tools are the tier's tree's
     let env = move |k: &str| (k == "L7R_GATE_TREE").then(|| at.clone());
     let mut ask = l7r_gate_task::tick::Ask::with_env(tree, dir, task, note, &env);
     ask.landing = own.to_vec();
+    ask.batch = batch.to_vec();
     let said = l7r_gate_task::tick::tick(&ask, false, true);
     if said.code == 0 {
         return Ok(());
@@ -294,6 +301,9 @@ fn tick_attempt(
     let mut gave: Gave = Vec::new();
     let (mut homes, mut triggers): (Vec<PathBuf>, Vec<String>) = (Vec::new(), Vec::new());
     for h in hand_ins.iter().map(|h| completed(tree, h)) {
+        // the hand-in's tasks of every feature, qualified (468 T167): a fix pending on one for another feature's ruling is carried
+        // for both - never another hand-in's, whose tick may be refused while this one's goes (379: carried by no tick that goes)
+        let batch = ticked(tree, &h);
         // each task in its own feature's tasks.md (464 T129: a repair spanning features names another's `<feature>:<task>`)
         let owned = h.owned();
         let mut found = true;
@@ -320,7 +330,7 @@ fn tick_attempt(
                 .collect();
             // THE ARBITER'S FIX PENDING ON THESE TASKS SETTLED FIRST (464 T161), as `make land` does before its ticks (451 T182)
             let fix = (!open.is_empty())
-                .then(|| settle(tree, &dir, &own, &mut homes))
+                .then(|| settle(tree, &dir, &batch, &mut homes))
                 .transpose();
             let fix = match fix {
                 Ok(fix) => fix,
@@ -335,7 +345,7 @@ fn tick_attempt(
             let _ = closing_report::written(tree, feature, &ticking, &closing_report::write);
             let mut all_ticked = true;
             for task in open {
-                match tick_one(tree, &dir, task, &own, note) {
+                match tick_one(tree, &dir, task, (&own, &batch), note) {
                     Ok(()) => done.push(format!("{feature} {task}")),
                     Err(e) => {
                         all_ticked = false;
@@ -409,7 +419,20 @@ pub(crate) fn after_ticks(
     }
 }
 
-/// The done row of each round-arbiter tooling fix pending on one of `own` (feature `dir`) whose work `tree`'s HEAD holds, written
+/// Every task of `h`, qualified by its feature's spec directory in `tree` (468 T167); a feature with no single directory is
+/// left out - its ticks are refused on their own.
+fn ticked(tree: &Path, h: &log::HandIn) -> Vec<landing::Ticked> {
+    h.owned()
+        .into_iter()
+        .filter_map(|(f, t)| {
+            let dir = l7r_gate_task::tick::spec_dir(tree, &f)?;
+            Some((l7r_gate_reviews::reviews::gm_review::name(&dir), t))
+        })
+        .collect()
+}
+
+/// The done row of each round-arbiter tooling fix pending on one of `own` (the hand-in's tasks of every feature, qualified, 468 T167;
+/// for feature `dir`, its own or one whose home it is) whose work `tree`'s HEAD holds, written
 /// into its home's `arbiter.jsonl` in `tree` (`landing::settle_landing`, `make land`'s, 451 T182); each log written added to `homes`
 /// for the tick commit. WHY (464 T161): the direct route (461 T233) and the lane's tick of a hand-in main reached by another route
 /// (461 T235) ticked such a task, the tick leaving the fix out as carried, and never wrote the done row - so the fix stood open and
@@ -417,7 +440,7 @@ pub(crate) fn after_ticks(
 fn settle(
     tree: &Path,
     dir: &Path,
-    own: &[String],
+    own: &[landing::Ticked],
     homes: &mut Vec<PathBuf>,
 ) -> Result<landing::Settled, String> {
     let now = l7r_gate_core::record::repo::utc_now();

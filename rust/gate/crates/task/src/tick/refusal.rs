@@ -36,6 +36,9 @@ pub struct Ask<'a> {
     /// The tasks the land's first pass asks about (451 T182): a round-arbiter tooling fix pending on one of them (`make arbiter-fix-done
     /// ... LANDING=`) holds none of them, its done row going out in their tick commit; empty for a plain `make tick`, which it holds.
     pub landing: Vec<String>,
+    /// The landing's tasks of every feature, qualified (468 T167; empty outside a landing of several, `landing` then all of it): a
+    /// fix pending on another feature's task for THIS feature's ruling, carried by the landing, holds none of `landing` either.
+    pub batch: Vec<l7r_gate_reviews::reviews::closing::landing::Ticked>,
     /// What the process's environment says, kept for the event log's line of a task built inside another (451 T307 part 2).
     pub env: Env<'a>,
     /// The plan's task-free judgment, kept across the tasks of one first pass ([`super::checks`], 451 T464); None for a tick, which
@@ -84,6 +87,7 @@ impl<'a> Ask<'a> {
             escaped: env("PLAN_REVIEW_OK"),
             tree,
             landing: Vec::new(),
+            batch: Vec::new(),
             env,
             shared: None,
             section: Section::Owed,
@@ -477,12 +481,11 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
         waits(root, dir)?,
         ejected_refusal(root, dir, task),
         // 379: an open tooling fix, but one landing with this landing's tasks (451 T182); 383: the hour
-        l7r_gate_reviews::reviews::closing::landing::fix_hold_landing(
-            dir,
-            root,
-            &ask.landing,
-            &crate::builder_done::holds,
-        ),
+        {
+            use l7r_gate_reviews::reviews::closing::landing;
+            let all = [landing::of(dir, &ask.landing), ask.batch.clone()].concat();
+            landing::fix_hold_landing(dir, root, &all, &crate::builder_done::holds)
+        },
         l7r_gate_reviews::reviews::checkpoint::hold(root, None),
         match &host {
             Some(h) => inside_refusal(ask, h, &text, &plan_text)?,

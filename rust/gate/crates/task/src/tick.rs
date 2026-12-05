@@ -23,6 +23,7 @@ pub mod text;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_gate_reviews::reviews::closing::landing::{self, Ticked};
 use l7r_shared::py_text::strip;
 use l7r_shared::pyjson::dumps;
 use l7r_shared::speckit::{py_path, tasks};
@@ -114,6 +115,25 @@ pub fn checks(
     env: Env,
     section: Section,
 ) -> Raise<Vec<Checked>> {
+    checks_of(root, dir, note, (tasks, &[]), boxes, env, section)
+}
+
+/// [`checks`] of `tasks` in a landing that also ticks `batch`, its tasks of every feature qualified (468 T167): a round-arbiter
+/// tooling fix pending on one of them for THIS feature's ruling is carried by the landing (`landing::fix_hold_landing`), so this
+/// feature's hold excuses it - where only the fix's own feature's tasks were told, the home's ticks were refused in the very batch
+/// that carried the fix (ask:468-tick-guard-deadlock).
+///
+/// # Errors
+/// As [`checks`].
+pub fn checks_of(
+    root: &Path,
+    dir: &Path,
+    note: &str,
+    (tasks, batch): (&[String], &[Ticked]),
+    boxes: bool,
+    env: Env,
+    section: Section,
+) -> Raise<Vec<Checked>> {
     let text = read_strict(&dir.join("tasks.md"))?;
     let deferred = l7r_shared::switches::research(root).deferred();
     // the plan judged once for the pass, on its first task to reach the gate (451 T464): nothing below writes what it reads
@@ -131,6 +151,7 @@ pub fn checks(
             Ok(_) => {
                 let mut ask = Ask::with_env(root, dir, task, note, env);
                 ask.landing = tasks.to_vec();
+                ask.batch = batch.to_vec();
                 ask.shared = Some(&shared);
                 ask.section = section;
                 Checked {
@@ -145,7 +166,7 @@ pub fn checks(
     }
     // a build half's feature close is its closing half's to answer, as the section is (461 T60): put off with it, the landing asking
     if section != Section::Closing {
-        close_owed(root, dir, &text, note, env, &mut out)?;
+        close_owed(root, dir, (&text, note), env, batch, &mut out)?;
     }
     Ok(out)
 }
@@ -157,9 +178,9 @@ pub fn checks(
 fn close_owed(
     root: &Path,
     dir: &Path,
-    text: &str,
-    note: &str,
+    (text, note): (&str, &str),
     env: Env,
+    batch: &[Ticked],
     rows: &mut [Checked],
 ) -> Raise<()> {
     let open = l7r_shared::speckit::splitlines(text)
@@ -175,14 +196,10 @@ fn close_owed(
     }
     let mut reasons = closing_reasons(&Ask::with_env(root, dir, &last.task, note, env))?;
     // a tooling fix pending on one of these tasks is settled before the ticks and carried by them (451 T182): no reason here
-    let landing: Vec<String> = rows.iter().map(|r| r.task.clone()).collect();
-    let carried = l7r_gate_reviews::reviews::closing::landing::fix_hold_landing(
-        dir,
-        root,
-        &landing,
-        &crate::builder_done::holds,
-    )
-    .is_empty();
+    let own: Vec<String> = rows.iter().map(|r| r.task.clone()).collect();
+    let landing = [landing::of(dir, &own), batch.to_vec()].concat();
+    let carried =
+        landing::fix_hold_landing(dir, root, &landing, &crate::builder_done::holds).is_empty();
     reasons.retain(|r| !(carried && r.contains("tooling fix is open")));
     if let Some(last) = rows
         .iter_mut()

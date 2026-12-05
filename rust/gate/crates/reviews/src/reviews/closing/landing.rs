@@ -104,16 +104,32 @@ fn carries(e: &Value, root: &Path, held: Held) -> bool {
         || (!commit.is_empty() && held(root, &commit))
 }
 
-/// The pending entries that land with one of `tasks` of the feature named `feature`, in a landing rooted at `root` that carries
-/// their work ([`carries`]).
+/// One task a landing ticks: its feature's directory name and its plain id (468 T167).
+pub type Ticked = (String, String);
+
+/// `tasks` of the feature whose directory is `d`, each qualified by the directory's name.
+#[must_use]
+pub fn of(d: &Path, tasks: &[String]) -> Vec<Ticked> {
+    let feature = name(d);
+    tasks.iter().map(|t| (feature.clone(), t.clone())).collect()
+}
+
+/// The pending entries that land with the feature named `feature` in a landing rooted at `root` that carries their work
+/// ([`carries`]), `tasks` the landing's tasks of EVERY feature: an entry pending on one of them whose feature is `feature`, or whose
+/// home is (468 T167). WHY THE HOME: a fix made in one feature's task for another feature's ruling (464 T156 for 463's) is open in
+/// its home's log, so the home's hold refused every tick of the home - in the very batch that carried the fix, which then could not
+/// land (ask:468-tick-guard-deadlock: lane-170 and lane-171 landed nothing, 63.2 min, four ejection repairs).
 fn landing<'a>(
     all: &'a [Value],
     feature: &str,
-    tasks: &[String],
+    tasks: &[Ticked],
     (root, held): (&Path, Held),
 ) -> Vec<&'a Value> {
     all.iter()
-        .filter(|e| text(e, "feature") == feature && tasks.contains(&text(e, "task")))
+        .filter(|e| {
+            let on = (text(e, "feature"), text(e, "task"));
+            (on.0 == feature || text(e, "home") == feature) && tasks.contains(&on)
+        })
         .filter(|e| carries(e, root, held))
         .collect()
 }
@@ -216,10 +232,10 @@ pub fn released(root: &Path, tree: &Path) -> Result<String, String> {
     Ok(dropped(&out, &why))
 }
 
-/// [`super::fix_hold`] of `d`, the fixes pending on one of `tasks` (the landing's) left out: the landing, rooted at `root`,
-/// carries them ([`carries`], `held` its HEAD's answer).
+/// [`super::fix_hold`] of `d`, the fixes pending on one of `tasks` (the landing's, of every feature: [`landing`]) left out: the
+/// landing, rooted at `root`, carries them ([`carries`], `held` its HEAD's answer).
 #[must_use]
-pub fn fix_hold_landing(d: &Path, root: &Path, tasks: &[String], held: Held) -> String {
+pub fn fix_hold_landing(d: &Path, root: &Path, tasks: &[Ticked], held: Held) -> String {
     let all = pending(root);
     let carried: Vec<String> = landing(&all, &name(d), tasks, (root, held))
         .iter()
@@ -262,15 +278,17 @@ impl Settled {
     }
 }
 
-/// The done row of each fix pending on one of `tasks` of feature `d` whose work this landing carries ([`carries`]), appended to its home's `arbiter.jsonl` where it is still open
-/// there (one settled meanwhile by hand is only forgotten).
+/// The done row of each fix pending on one of `tasks` (the landing's, of every feature) for feature `d` ([`landing`]: its own, or
+/// one whose home it is) whose work this landing carries ([`carries`]), appended to its home's `arbiter.jsonl` where it is still
+/// open there - so a fix two groups of one landing carry gets ONE row, from whichever group settles first, and one settled
+/// meanwhile by hand is only forgotten.
 ///
 /// # Errors
 /// A log cannot be written.
 pub fn settle_landing(
     root: &Path,
     d: &Path,
-    tasks: &[String],
+    tasks: &[Ticked],
     when: &str,
     held: Held,
 ) -> Result<Settled, String> {
@@ -282,7 +300,7 @@ pub fn settle_landing(
         homes: Vec::new(),
     };
     for e in landing(&all, &feature, tasks, (root, held)) {
-        let (trigger, task) = (text(e, "trigger"), text(e, "task"));
+        let (trigger, task, of) = (text(e, "trigger"), text(e, "task"), text(e, "feature"));
         out.triggers.push(trigger.clone());
         let home = root.join("specs").join(text(e, "home"));
         if !open_fixes(&home).iter().any(|(t, _)| *t == trigger) {
@@ -296,7 +314,7 @@ pub fn settle_landing(
         let mut row = Map::new();
         row.insert("fix_of".to_owned(), Value::from(trigger.as_str()));
         row.insert("status".to_owned(), Value::from("done"));
-        let note = format!("{} (landed with {feature} {task})", text(e, "note"));
+        let note = format!("{} (landed with {of} {task})", text(e, "note"));
         row.insert("note".to_owned(), Value::from(note));
         row.insert("test".to_owned(), Value::from(text(e, "test")));
         row.insert("utc".to_owned(), Value::from(when));

@@ -112,6 +112,7 @@ pub(crate) fn ask<'a>(root: &'a Path, dir: &'a Path, task: &'a str, note: &'a st
         escaped: Some(REASON.to_owned()),
         tree: root.to_path_buf(),
         landing: Vec::new(),
+        batch: Vec::new(),
         env: &no_env,
         shared: None,
         section: crate::tick::Section::Owed,

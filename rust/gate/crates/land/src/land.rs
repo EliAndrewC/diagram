@@ -506,7 +506,12 @@ impl Land {
     /// open ([`Land::box_open`]), as `land.py`'s `_box_flag` chose (410 T01 was refused with a pointer to BOXES=1, which `make land` did not
     /// pass on). A raise in the tick (exit 1) ends the landing there, as the import's raise ended `land.py`, nothing put back. The tick is
     /// `--landing`'s: the landed check left out, the task one this landing names.
-    fn tick(&self, g: &Group, task: &str, note: &str) -> Result<i32, String> {
+    fn tick(
+        &self,
+        (g, batch): (&Group, &[landing::Ticked]),
+        task: &str,
+        note: &str,
+    ) -> Result<i32, String> {
         let d = g.d.as_path();
         let key = box_key(d, task);
         let boxes = self.boxes && self.box_open.borrow().contains(&key);
@@ -515,6 +520,8 @@ impl Land {
         // the landing's tasks of this feature, as the first pass told `tick::checks` them: a task built inside another (451 T307
         // part 2) ticks first in `T="B A"` with its host still open in this landing
         ask.landing.clone_from(&g.tasks);
+        // ...and every group's, qualified: a fix pending on another group's task for this one's ruling holds none of its ticks (468 T167)
+        ask.batch = batch.to_vec();
         let said = l7r_gate_task::tick::tick(&ask, boxes, true);
         self.pass_through(&said);
         match said.code {
