@@ -20,6 +20,13 @@
 //! fix broke - is read by today's rules (placed, ejected) where a builder would have mended it; the strict lint narrows that to
 //! what the fixed crates' own lint cannot see. Else the commit stays a head start, as before.
 //!
+//! A FORMAT RED ALONE, IN ANY CRATE (468 T207; benefit GUESS: lint or format named in 8 of 10 fix-ups of 2026-12-05, a fix-up's
+//! wait a median 11.1 minutes): where every unit of the repair's entry is one of this attempt's red `format` lines and the fixes
+//! changed whitespace alone (`git diff -w --ignore-blank-lines` empty), the commit is taken whole as above in an engine crate too.
+//! WHY that is safe where [`WHOLE`]'s engine worry is not met: what the first pass asks of an engine edit - an owed claim, a
+//! placement change undeclared - reads a unit's code by its tokens, whitespace collapsed (`codeid::rust_tokens`), so a change of
+//! whitespace alone moves none of them; a fix that moved a token (a trailing comma, an import reordered) stays a head start.
+//!
 //! Nothing is made where no crate is red in lint or format, where the tree holds uncommitted tracked changes (the gate's own, never
 //! mixed into the head start), or where the fixes changed nothing; each call's output is kept beside the attempt's file
 //! (`<attempt>.lint-fix`). A failing call is named on the [`EVENT`] line and the rest still run.
@@ -56,6 +63,8 @@ pub(in crate::runner::run) const WHOLE: [&str; 2] = ["rust/gate", "rust/guard"];
 pub(in crate::runner::run) struct Lint {
     pub crates: Vec<String>,
     pub units: Vec<String>,
+    /// The units of `format` lines alone (468 T207).
+    pub formats: Vec<String>,
 }
 
 /// `reds`' red `lint` and `format` lines ([`Lint`]).
@@ -63,6 +72,9 @@ pub(in crate::runner::run) fn of(reds: &[Red]) -> Lint {
     let mut out = Lint::default();
     for r in reds.iter().filter(|r| !r.lint_crates().is_empty()) {
         out.units.push(r.unit.clone());
+        if r.of_step("format") {
+            out.formats.push(r.unit.clone());
+        }
         for c in r.lint_crates() {
             if !out.crates.contains(c) {
                 out.crates.push(c.clone());
@@ -87,16 +99,25 @@ fn tooling(dir: &str) -> bool {
     })
 }
 
+/// Why a head start is taken whole (the module's doc): every crate the tooling's (468 T93), or a format red alone fixed by
+/// whitespace alone in any crate (468 T207).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Whole {
+    Tooling,
+    Spaces,
+}
+
 /// Whether fix-up `r` of batch `id` may take its head start over `now` whole (the module's doc, TAKEN WHOLE), `free` saying no
-/// builder can be at work and `base` the head start's base: its entry's every unit among `lint`'s, every crate the tooling's, and
-/// the batch's `fixup` line at that base and its ref.
+/// builder can be at work, `base` the head start's base and `spaces` that its fixes changed whitespace alone: its entry's every unit
+/// among `lint`'s, every crate the tooling's - or every unit a `format` line's and `spaces` - and the batch's `fixup` line at that
+/// base and its ref.
 fn whole_ok(
     l: &Lane,
     (id, r): (&str, &str),
     lint: &Lint,
     now: &[String],
-    (free, base): (bool, &str),
-) -> bool {
+    (free, base, spaces): (bool, &str, bool),
+) -> Option<Whole> {
     let entry = super::entry_of(l, r);
     let units: Vec<&str> = entry["units"]
         .as_array()
@@ -106,11 +127,29 @@ fn whole_ok(
         .collect();
     let lines = log::read(l.common);
     let asked = super::asked(&lines, id);
-    free && !now.is_empty()
-        && now.iter().all(|c| tooling(c))
+    let ok = free
+        && !now.is_empty()
         && !units.is_empty()
         && units.iter().all(|u| lint.units.iter().any(|x| x == u))
-        && asked.is_some_and(|a| a["base"] == base && a["ref"] == format!("{}{id}", super::REF))
+        && asked.is_some_and(|a| a["base"] == base && a["ref"] == format!("{}{id}", super::REF));
+    if !ok {
+        None
+    } else if now.iter().all(|c| tooling(c)) {
+        Some(Whole::Tooling)
+    } else if spaces && units.iter().all(|u| lint.formats.iter().any(|x| x == u)) {
+        Some(Whole::Spaces)
+    } else {
+        None
+    }
+}
+
+/// Whether `tree`'s tracked changes against HEAD are whitespace alone, blank lines too (468 T207): none of them moves a token.
+fn spaces_only(tree: &Path) -> bool {
+    git(
+        tree,
+        &["diff", "--quiet", "-w", "--ignore-blank-lines", "HEAD"],
+    )
+    .0 == Some(0)
 }
 
 /// `git` in `tree` with its index at `index`: true where it exited 0, with its stdout.
@@ -203,14 +242,19 @@ pub(in crate::runner::run) fn start(
         }
     }
     let _ = std::fs::write(format!("{attempt}.lint-fix"), said);
-    let whole =
-        failed.is_empty() && left.is_empty() && whole_ok(l, (id, r), lint, now, (free, &base));
+    let spaces = spaces_only(tree);
+    let how = (failed.is_empty() && left.is_empty())
+        .then(|| whole_ok(l, (id, r), lint, now, (free, &base, spaces)))
+        .flatten();
+    let whole = how.is_some();
     let mut message = format!(
         "lane: clippy --fix and format of {} - the head start of fix-up {r} (batch {id}, 468 T73)",
         now.join(" ")
     );
-    if whole {
-        message.push_str(", taken whole as the fix-up (468 T93): every crate lints clean after it\n\nGUARD_EDIT_OK: 468 T93 - clippy's machine fixes and the format alone, made by the lane");
+    match how {
+        Some(Whole::Tooling) => message.push_str(", taken whole as the fix-up (468 T93): every crate lints clean after it\n\nGUARD_EDIT_OK: 468 T93 - clippy's machine fixes and the format alone, made by the lane"),
+        Some(Whole::Spaces) => message.push_str(", taken whole as the fix-up (468 T207): a format red alone, its fix whitespace alone\n\nGUARD_EDIT_OK: 468 T207 - the format alone, whitespace alone, made by the lane"),
+        None => {}
     }
     let made = committed(tree, &base, &message);
     let _ = git(tree, &["reset", "-q", "--hard", &base]);

@@ -246,3 +246,72 @@ fn at_lane_dispatch_session_an_early_lint_red_keeps_the_head_start_a_head_start(
         lines[6]["base"].as_str().unwrap()
     );
 }
+
+/// The format fix's stand-in: a trailing space on every line of the crate's tracked `a.txt`, a change of whitespace alone.
+fn format_fix(w: &World) {
+    let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
+    let rule = "lint-fix:\n\t@sed -i 's/$$/ /' $(CRATE)/a.txt\n";
+    put(&w.clone, "Makefile", &format!("{makefile}{rule}"));
+    git(&w.clone, &["commit", "-qam", "the format fix's stand-in"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+}
+
+/// A world whose landing is red at once with `red`'s Phase line, the batch's one change at `lib/a.txt`, the lint fix `fix`'s.
+fn quick_red(tag: &str, red: &str, fix: fn(&World)) -> World {
+    let quick = format!("{}; exit 1; fi\n", STREAM.split("; i=0;").next().unwrap());
+    let w = world(tag);
+    let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
+    put(
+        &w.clone,
+        "Makefile",
+        &makefile.replacen("land:\n", &quick, 1),
+    );
+    git(&w.clone, &["commit", "-qam", "the quick landing"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    std::fs::write(w.common.join("stream-red"), red).unwrap();
+    fix(&w);
+    w.hand_in("461", "T01", "lib/a.txt", "a\n");
+    w
+}
+
+/// 468 T207: a batch red only on a format diff, in a crate outside the tooling, whose fix is whitespace alone, takes the lane's
+/// commit as its fix-up - no builder, one mechanical fix-up commit at the batch's ref.
+#[test]
+fn a_format_red_outside_the_tooling_fixed_by_whitespace_alone_is_the_fix_up_s_commit_and_no_builder_is_owed(
+) {
+    let w = quick_red("lane-head-format", &phase_of("lib", "format"), format_fix);
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(w.events(), ["batch", "carry", "run", "fixup", "linted"]);
+    let lines = w.lane();
+    let base = lines[3]["base"].as_str().unwrap().to_owned();
+    let sha = lines[4]["commit"].as_str().unwrap().to_owned();
+    let name = "refs/l7r/batch/lane-1";
+    assert_eq!(lines[4]["fixup"], name);
+    assert_eq!(git(&w.clone, &["rev-parse", name]), sha);
+    assert_eq!(git(&w.clone, &["rev-parse", &format!("{sha}^")]), base);
+    assert_eq!(git(&w.clone, &["show", &format!("{sha}:lib/a.txt")]), "a");
+    assert!(git(&w.clone, &["log", "-1", "--format=%B", &sha]).contains(
+        "taken whole as the fix-up (468 T207): a format red alone, its fix whitespace alone"
+    ));
+    assert!(l7r_shared::lane_wake::take_unread(&w.common).is_empty());
+}
+
+/// 468 T207: the same format red whose fix moves more than whitespace (a token a claim's fingerprint reads) outside the tooling stays
+/// a head start, a builder owed.
+#[test]
+fn a_format_red_outside_the_tooling_whose_fix_moves_tokens_keeps_the_head_start_a_head_start() {
+    let w = quick_red("lane-head-format-tokens", &phase_of("lib", "format"), |w| {
+        lint_fix(w, false)
+    });
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(
+        w.events(),
+        ["batch", "carry", "run", "fixup", "linted", "owed"]
+    );
+    let lines = w.lane();
+    assert!(lines[4].get("fixup").is_none());
+}

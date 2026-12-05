@@ -30,6 +30,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T208 [benefit: 40 min/day, GUESS from 2026-12-05: hooks-test median 119 s a full gate, 12 full gates measured, most batches touching no hook path] validation's gate skips hooks-test when no hook path changed since the last FULL green hooks-test of a validation (the GM, 2026-12-05, docs/process-decisions.md 'Validation skips the hook tests when no hook changed'): the landing gate keeps the commit at which hooks-test last ran whole and green in a validation (a ref or a lane log line), diffs it against the batch's tip, and runs hooks-test whole if any hook path changed - rust/guard/** (with the crates the guard binaries build from), scripts/hooks/**, tests/hooks/**, .claude/settings*.json, the Makefile's hooks targets - else skips it, the skip named on the run line with the base it diffed; the set of hook paths named in one place with its why; red-first on a batch touching only l7r/ or pool/: hooks-test not run
       research: rendering
+- [ ] T209 ask the landing's first pass of the lane's own head start commit so an engine crate's red is taken whole too (an owed claim, a placement declaration, as land/hand_in/fixup.rs step 3 asks) - rust/gate/crates/lane/src/runner/run/fixup/head.rs whole_ok; 468 T207 took only a format red fixed by whitespace alone; T93 counted 4 engine lines (rust/mode_a) of the lane log's red lines to 2026-12-02
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
