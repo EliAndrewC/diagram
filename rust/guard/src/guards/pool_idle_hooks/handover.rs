@@ -291,7 +291,7 @@ mod tests {
         let gone = t.path().join("gone.md");
         handover::logged(
             &common,
-            &json!({"session": "s2", "tokens": 250_000, "file": gone}),
+            &json!({"session": "s1", "tokens": 252_000, "file": gone}),
         )
         .unwrap();
         assert_eq!(resume(&start("clear"), Some(&common), None), None);
