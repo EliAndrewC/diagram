@@ -692,3 +692,5 @@ ejections and repair builders; every stall and every intervention by hand, logge
 kind (a regression the run caused, a pre-existing defect it found, a review finding, a planned filing - step 11's own units are
 planned); and the GM's queued-message waits. The report compares these to the run's start.
 
+**The shakedown's precondition, extended (the GM, 2026-12-05 ~22:30Z):** every tooling change already known is done before step 11 starts, not only the lint changes - "I'd like to knock out these tooling changes that we already know about before we start. That longer run ... I feel like that would make it a better test from my perspective, even though I imagine that we will end up filing and doing tooling fixes during that run." At that hour: in flight 470 T141, T142; open 468 T217, T218, T221, T226-T230, 470 T134, T136-T139; measurements 468 T223 and T231 wait on batches to measure and do not hold the start. His go (463#0) is still asked once these land.
+
