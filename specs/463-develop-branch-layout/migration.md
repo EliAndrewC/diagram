@@ -521,3 +521,49 @@ reader kept.
 `/diagram/.worktrees/b1` on `task/463-T159`. What proves it is read after it lands, not written here: the lane's `landed` row
 naming 463 T159 and its commit, and the branch `task/463-T159` gone after the carry (`git -C /diagram branch --list
 'task/463-T159'` empty).
+
+## Step 12's park (463 T191; 2026-12-05)
+
+Run by a builder from its pool tree `/diagram/.worktrees/b3` (the coordinator's ruling, the task line's reading: the park's grounds
+ask nothing of the pool). Outputs: scratchpad `463-t191-check-before.txt`, `463-t191-move.txt`, `463-t191-check-after.txt`.
+
+**The check before (job 1).** `make layout-check STEP=park`, exit 0: "6 of 6 preconditions stand" - run from a tree of the main
+checkout, the cutover's clone is `/diagram/.clones/diagram-backlog`, not parked yet, marked parked-pending, its tree and its 9 old
+trees clean, and "every commit of the clone and its old trees is reachable from a ref of /diagram (49 tips)". It listed
+`.session-clones`, `.tools`, `diagram-backlog-pages` and `diagram-research` as left standing.
+
+**The move (job 1).** `make layout-move STEP=park`, exit 0, at 2026-12-05T16:27:12Z:
+
+- the park's record `/diagram/.worktrees/.parked/diagram-backlog.json` written first (each old tree's commit);
+- the 9 old trees removed unforced: `-b1` (`a28375a6ca`), `-b2` (`a8fc652ba2`), `-b3` (`afb96f990e`), `-check` (`754dc45abc`),
+  `-land` (`1227e1d32a`), `-review` (`eee909ad1d`), `-t269` (`3924ec5ec1`), `-t270` (`942d0014c9`), `-t271` (`754dc45abc`);
+- the clone's `.git` moved to `/diagram/.worktrees/.parked/diagram-backlog.git` and its directory removed;
+- one `layout` line on the lane's log (`"verb":"move","step":"park"`, `"failed":null`, utc `2026-12-05T16:27:12Z`).
+
+After it the check reads "2 of 3 preconditions stand", its NOT "the clone is parked already", as it should. `make layout-check`
+(step 7's view) stands 5 of 5, "nothing but the layout's own trees stands under /diagram/.worktrees", 11 trees in the registry.
+`git -C /diagram worktree list` names `/diagram` on `main` and the 11 trees under `/diagram/.worktrees/`, no old tree;
+`git -C /diagram status --porcelain` is empty, on `main`.
+
+**The rest of `.clones/` (job 2).**
+
+- (a) The old trees' build caches, left to the sweep's dead-tree rule (`du -sm`, 2026-12-05 16:28Z): 11 caches,
+  79,596 MB in all - `diagram-backlog-t269` 15,962, `-b1` 15,370, `-t270` 13,224, `-land` 12,543, `-t271` 12,313, `-check`
+  10,127, `diagram-backlog`, `-b2` and `-b3` 13 each, `-land-tooling` 12, `-tooling` 11 (the task line's 79,601 MB the same
+  morning).
+- (b) Moved, unclobbered, to `/diagram/.worktrees/`: `.ritual.lock` (0 bytes) and `RESEARCH-PEER-CHECKS.log` (26,714 bytes).
+  No reader in `rust`, `scripts` or the `Makefile`, tests left out (`git grep`, re-run first: no hit for either name).
+- (c) **Not done: filed as T192.** `diagram-backlog-pages` and `diagram-research` pass the hand check of The other clones (D8)
+  re-run at the park: each clean (`git status --porcelain` empty), no stash, no other worktree, every distinct tip (each ref,
+  each stash entry, the HEAD) reachable from a ref of `/diagram` (`git -C /diagram rev-list --count <tip> --not
+  --glob='refs/*'` 0): pages 5 of 5, research 8 of 8 (the 7 and 11 above counted tips with repeats). But D8's move removes each
+  directory once its `.git` is moved, and that deletes its ignored files, which the moved `.git` cannot restore: 71 in pages
+  (776 MB with the tree; `__pycache__`, lint caches, `pool/` renders, `research/site/`) and 53 in research (1,085 MB; among them
+  `.claude/settings.local.json`, `.specify/feature.json`, the `pool/` driver JSON, SVG and PNG renders, `scripts/record/`). The
+  coordinator's ruling for this run was "never delete anything", so both clones stand as they were; T192 owes the ruling on
+  those files and the move.
+- (d) `.clones/` holds `.render-sync.log`, `.render-sync.running`, `.render-sync.status`, `.session-clones/`, `.sync.lock`,
+  `.tools/`, `RESEARCH-CLAIMS.md` and its lock (untouched, live readers, step 11's to move), and the two clones of (c).
+
+**Rollback.** `make layout-restore STEP=park` (the caches cold, counted above), then step 8's restore directly, step 11 not yet
+run; (b) by moving the two files back.
