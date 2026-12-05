@@ -557,7 +557,8 @@ fn a_carry_is_the_task_s_that_held_the_tree_when_it_began() {
 
 /// A carry is the task of the hand-in it carried (471 T11): since 451 T394 a tree is handed to the next task at `make builder-done`,
 /// before its carry, so a `FROM=` carry read by the holder at its start was the NEXT task's, and a `COMMIT=` carry with no `FROM`
-/// was no carry. Here T1's done commit is carried from its tree after T8 took it, T5's by its commit alone, T7's by its done ref;
+/// was no carry. Here T1's done commit is carried from its tree after T8 took it, T5's by its commit alone, T7's by its done ref,
+/// T3 and T4's by their task branch (463 T154);
 /// a done row after the run's start is not read (T9's tree keeps its holder), and a commit no done row names is no carry.
 #[test]
 fn a_carry_is_the_task_whose_done_row_it_names() {
@@ -583,6 +584,8 @@ fn a_carry_is_the_task_whose_done_row_it_names() {
         ("from", "make carry FROM=/x/pool-t1"),
         ("sha", "make carry COMMIT=CCCC2222"),
         ("ref", "make carry COMMIT=refs/l7r/done/451-T7"),
+        ("branch", "make carry COMMIT=task/451-T3+T4"),
+        ("cross", "make carry COMMIT=refs/heads/task/451-T6+464-T82"),
         ("late", "make carry FROM=/x/pool-t3/"),
         ("none", "make carry COMMIT=99998888"),
         ("short", "make carry COMMIT=cccc"),
@@ -606,9 +609,11 @@ fn a_carry_is_the_task_whose_done_row_it_names() {
         tree: String::new(),
     };
     let runs = Runs {
-        runs: ["from", "sha", "ref", "late", "none", "short"]
-            .map(run)
-            .to_vec(),
+        runs: [
+            "from", "sha", "ref", "branch", "cross", "late", "none", "short",
+        ]
+        .map(run)
+        .to_vec(),
         ..Runs::default()
     };
     let got: Vec<(String, String)> = super::tiers::carries(&runs, &commands, (&takes, &handed))
@@ -619,6 +624,8 @@ fn a_carry_is_the_task_whose_done_row_it_names() {
         ("from", "451 T1"),
         ("sha", "451 T5"),
         ("ref", "451 T7"),
+        ("branch", "451 T3,T4"),
+        ("cross", "451 T6,464:T82"),
         ("late", "451 T9"),
     ];
     assert_eq!(got, want.map(|(a, b)| (a.to_owned(), b.to_owned())));
