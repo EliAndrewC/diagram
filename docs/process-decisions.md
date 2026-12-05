@@ -1253,6 +1253,8 @@ Headless builders DO read the fixed prefix from cache: 29 builder launches over 
 
 **463 step 13** (the park deleted, the point of no return): pre-approved by the GM in the words above; it still waits for its own precondition (a day of landing on the new layout since step 12, `make layout-check` clean).
 
+**Amended** (the GM, 2026-12-05 ~09:20Z: "we can delete the old clone and old trees as soon as the new layout is confirmed to work and we know they have no unsaved work we want to keep. We don't need to wait a day."). Step 13's precondition is now: the new layout confirmed working (step 12 landed and a batch landed through it since) and nothing unsaved in the park (`make layout-check`: every parked ref and commit reachable from `/diagram`'s refs or `origin`, and no parked tree holding an uncommitted change, untracked file or stash entry). The one-day wait (GUESS: 24 hours) is dropped; 463 T036's line amended to match.
+
 Declined: holding the run for the GM's 1-per-2 bar on every filing (all counts miss it, 0.87 and 0.60; the real-defect count is the one that measures circling, his words: "only if 'defect' means a real defect and not a lint error we're trivially fixing").
 
 **Amended** (the GM, 2026-12-05 ~01:00Z, answering 470#1 after rule 1 tripped at 0.60: "I thought we had relaxed that rule about the ratio"; earlier, 12-04: "I am okay relaxing the specific 1 per 2 requirement so long as we are converging"). The run resumes. Rule 1 (real defects per closed) is REPORTED at each 6-hour check, not a stop; rule 2 (the open tooling list shrinking across 6 hours) is the one that stops the run, as the measure of converging.
