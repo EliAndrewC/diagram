@@ -136,5 +136,5 @@ pub fn flag(e: &Entry, unasked: bool, pad: &str) -> String {
     if !e.gm || !unasked {
         return String::new();
     }
-    format!("{pad}FLAG: {} waits=GM but no open GM question names it, so it is READY. Ask one (make gm-question F= Q= SOURCE=, which prints its row) and write waits=GM:<feature>#<row>, or drop the word; a task wait waits=T<n>; a lane condition waits=lane:lane-<n> or waits=lane:r<n>, ended when that batch lands\n", e.name())
+    format!("{pad}FLAG: {} waits=GM but no open GM question names it. Ask one (make gm-question F=<feature> Q=<question> SOURCE=<source>, which prints its row) and write waits=GM:<feature>#<row>, or drop the word; a task wait is waits=T<n>; a lane wait is waits=lane:lane-<n> or waits=lane:r<n>\n", e.name())
 }

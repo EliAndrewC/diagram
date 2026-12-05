@@ -52,7 +52,7 @@ fn a_stop_over_a_free_tree_and_a_ready_entry_is_held_with_the_one_command() {
     };
     assert_eq!(said, Said::Held(idle));
     let want = format!(
-        "pool-idle: {} is free and 451 T3 is READY, overlapping no task in flight - the policy's pick (share). Hand it out before this turn ends:\n  make builder-brief T=T3 F=451 KIND=fix CRATE=\"rust/guard\" ENTRY=1\nOr start a line of your final message with: POOL_IDLE_OK: <why not, two words or more>\nOr, where the pick cannot be worked yet for a reason the tool cannot see, with: SCHED_OK: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n",
+        "pool-idle: {} is free and 451 T3 is READY, overlapping no task in flight - the policy's pick (share). Hand it out before this turn ends:\n  make builder-brief T=T3 F=451 KIND=fix CRATE=\"rust/guard\" ENTRY=1\nOr, if the pick cannot be worked yet, start a final-message line with: SCHED_OK: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n",
         dir.join("c-b1").display()
     );
     assert_eq!(refusal(&said), Some(want));
@@ -92,53 +92,6 @@ fn a_subagent_no_clone_the_count_reached_and_a_waiting_or_unread_queue_pass() {
 }
 
 #[test]
-fn the_escape_is_a_line_of_the_final_message_with_a_reason() {
-    let (_dir, clone) = world("escape", "T3 fix crates=rust/guard files=-\n");
-    let escaped = judge(
-        &stop("Stopping here.\n  POOL_IDLE_OK: the next entries wait on the GM\n"),
-        Some(&clone),
-        3,
-    );
-    assert_eq!(
-        escaped,
-        Said::Escaped("the next entries wait on the GM".to_owned())
-    );
-    assert_eq!(refusal(&escaped), None);
-    let quoted = judge(
-        &stop("POOL_IDLE_OK=\"held for a measurement\""),
-        Some(&clone),
-        3,
-    );
-    assert_eq!(quoted, Said::Escaped("held for a measurement".to_owned()));
-    // no reason, or one word: held, with the form
-    for bare in ["POOL_IDLE_OK:", "POOL_IDLE_OK: later"] {
-        let said = judge(&stop(bare), Some(&clone), 3);
-        assert_eq!(said, Said::NoReason);
-        assert!(refusal(&said).unwrap().starts_with(
-            "pool-idle: POOL_IDLE_OK with no reason. Start a line with: POOL_IDLE_OK: <why"
-        ));
-    }
-    // a mention in a sentence is no escape
-    let mention = judge(
-        &stop("I did not write POOL_IDLE_OK: the tree is simply free"),
-        Some(&clone),
-        3,
-    );
-    assert!(matches!(mention, Said::Held(_)));
-    // the token starts its line: after a bullet or in backticks it is not taken, as the block says
-    for marked in [
-        "- POOL_IDLE_OK: the next entries wait on the GM",
-        "`POOL_IDLE_OK: the next entries wait on the GM`",
-    ] {
-        let said = judge(&stop(marked), Some(&clone), 3);
-        assert!(matches!(said, Said::Held(_)));
-        assert!(refusal(&said)
-            .unwrap()
-            .contains("Or start a line of your final message with: POOL_IDLE_OK: "));
-    }
-}
-
-#[test]
 fn the_guard_blocks_a_stop_and_records_each_verdict() {
     crate::shared::log::quiet();
     let (_dir, clone) = world("run", "T3 fix crates=rust/guard files=-\n");
@@ -156,7 +109,9 @@ fn the_guard_blocks_a_stop_and_records_each_verdict() {
             && held.contains("make builder-brief T=T3 F=451 KIND=fix")
     );
     assert!(ask("POOL_IDLE_OK:").contains("POOL_IDLE_OK with no reason"));
-    assert_eq!(ask("POOL_IDLE_OK: the count is held for a measurement"), "");
+    // GUARD_EDIT_OK: feature 470 T133 - a POOL_IDLE_OK over the standing pick is held
+    assert!(ask("POOL_IDLE_OK: the count is held for a measurement")
+        .contains("only a recorded decision does"));
     put(&clone.join("specs/451-x/queue.txt"), "T3 mend files=-\n");
     assert_eq!(ask("done"), "");
     put(
@@ -185,7 +140,7 @@ fn an_open_performance_task_with_no_queue_line_is_named_first() {
     let block = refusal(&judge(&stop("done"), Some(&clone), 3)).unwrap();
     // GUARD_EDIT_OK: feature 461 T82 - T3, classless, ranks below the unlisted performance work, so its brief would be a departure
     // make builder-brief refuses: the block names the lines owed and not T3 (policy::handout)
-    let want = format!("pool-idle: {} is free. 451 T6 has no queue line and is the scheduling policy's pick (1 more: make builder-next names them). Hand it out before this turn ends:\n  make builder-brief T=T6 F=451 KIND=fix\nOr start a line of your final message with: POOL_IDLE_OK: <why not, two words or more>\nOr, where the pick cannot be worked yet for a reason the tool cannot see, with: SCHED_OK: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n", tree.display());
+    let want = format!("pool-idle: {} is free. 451 T6 has no queue line and is the scheduling policy's pick (1 more: make builder-next names them). Hand it out before this turn ends:\n  make builder-brief T=T6 F=451 KIND=fix\nOr record what it waits on:\n  make queue-add F=451 T=T6 KIND=fix WAITS=\"<T<n>, GM:<f>#<row>, lane:<batch> or alone>\"\nOr, if the pick cannot be worked yet, start a final-message line with: SCHED_OK: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n", tree.display());
     assert_eq!(block, want);
     // T7 lined, waiting; T6 alone unlisted and nothing READY: named alone
     put(
@@ -193,7 +148,7 @@ fn an_open_performance_task_with_no_queue_line_is_named_first() {
         "T3 fix files=- waits=session\nT7 fix files=- waits=session\n",
     );
     let block = refusal(&judge(&stop("done"), Some(&clone), 3)).unwrap();
-    let want = format!("pool-idle: {} is free. 451 T6 has no queue line and is the scheduling policy's pick. Hand it out before this turn ends:\n  make builder-brief T=T6 F=451 KIND=fix\nOr start a line of your final message with: POOL_IDLE_OK: <why not, two words or more>\nOr, where the pick cannot be worked yet for a reason the tool cannot see, with: SCHED_OK: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n", tree.display());
+    let want = format!("pool-idle: {} is free. 451 T6 has no queue line and is the scheduling policy's pick. Hand it out before this turn ends:\n  make builder-brief T=T6 F=451 KIND=fix\nOr record what it waits on:\n  make queue-add F=451 T=T6 KIND=fix WAITS=\"<T<n>, GM:<f>#<row>, lane:<batch> or alone>\"\nOr, if the pick cannot be worked yet, start a final-message line with: SCHED_OK: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n", tree.display());
     assert_eq!(block, want);
     // its line written with waits=: quiet
     put(
@@ -214,7 +169,7 @@ fn a_ready_fix_entry_whose_line_names_a_mechanism_is_flagged_in_the_block() {
         "- [ ] T3 a new guard over the queue\n",
     );
     let block = refusal(&judge(&stop("done"), Some(&clone), 3)).unwrap();
-    let want = format!("pool-idle: {} is free and 451 T3 is READY, overlapping no task in flight - the policy's pick (share). Hand it out before this turn ends:\n  FLAG: T3 is typed fix but names a new mechanism (\"a new guard\"), which KIND=fix refuses. Retype its line in queue.txt build-half and add a closing-half line after it, then\n    make builder-brief T=T3 F=451 KIND=build-half CRATE=\"rust/guard\" ENTRY=1\n    or, where the test misreads the line (a quoted refusal phrase, `make -C`):\n    make builder-brief T=T3 F=451 KIND=fix CRATE=\"rust/guard\" ENTRY=1 SIZING_OK=\"<why, two words or more>\"\nOr start a line of your final message with: POOL_IDLE_OK: <why not, two words or more>\nOr, where the pick cannot be worked yet for a reason the tool cannot see, with: SCHED_OK: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n", dir.join("c-b1").display());
+    let want = format!("pool-idle: {} is free and 451 T3 is READY, overlapping no task in flight - the policy's pick (share). Hand it out before this turn ends:\n  FLAG: T3 is typed fix but names a new mechanism (\"a new guard\"), which KIND=fix refuses. Retype its line in queue.txt build-half and add a closing-half line after it, then\n    make builder-brief T=T3 F=451 KIND=build-half CRATE=\"rust/guard\" ENTRY=1\n    or, where the test misreads the line (a quoted refusal phrase, `make -C`):\n    make builder-brief T=T3 F=451 KIND=fix CRATE=\"rust/guard\" ENTRY=1 SIZING_OK=\"<why, two words or more>\"\nOr, if the pick cannot be worked yet, start a final-message line with: SCHED_OK: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n", dir.join("c-b1").display());
     assert_eq!(block, want);
     put(
         &clone.join("specs/451-x/queue.txt"),
@@ -337,14 +292,15 @@ fn the_guard_says_the_free_tree_and_the_lane_in_one_block_and_records_each() {
         };
         run(&mut event, &[GUARD]).stdout
     };
+    // GUARD_EDIT_OK: feature 470 T133 - the pick passed over by a SCHED_OK, a decision: POOL_IDLE_OK no longer clears it
     let both = ask("done");
     assert!(both.contains("make builder-brief T=T3") && both.contains("lane-wait"));
-    let lane = ask("POOL_IDLE_OK: the count is held for a measurement");
+    let lane = ask("SCHED_OK: 451 T3 held for a measurement");
     assert!(!lane.contains("builder-brief") && lane.contains("lane-wait"));
-    let lane = ask("POOL_IDLE_OK: the count is held\nLANE_WAIT_OK:");
+    let lane = ask("SCHED_OK: 451 T3 held for a measurement\nLANE_WAIT_OK:");
     assert!(lane.contains("LANE_WAIT_OK with no reason"));
     assert_eq!(
-        ask("POOL_IDLE_OK: the count is held\nLANE_WAIT_OK: the GM asked to stop"),
+        ask("SCHED_OK: 451 T3 held for a measurement\nLANE_WAIT_OK: the GM asked to stop"),
         ""
     );
     crate::shared::env::unset("POOL_IDLE_PROC");
@@ -934,14 +890,14 @@ fn the_sessions_own_tree_is_the_work_tree_its_cwd_stands_in() {
     assert_eq!(super::own_tree("/proc/self"), None);
 }
 
-// GUARD_EDIT_OK: feature 468 T107 - the standing escape's tests, a module of their own
-mod standing;
 // GUARD_EDIT_OK: feature 470 T108 - the handout's refused base holds no Stop, its own module (the file-scale bar)
 mod base;
 // GUARD_EDIT_OK: lane-161 fix-up r210 - the SessionStart hand-off through the guard, a module of its own (the file-scale bar)
 mod resume;
 // GUARD_EDIT_OK: feature 468 T163 - a SCHED_OK remembered until its pick changes, its own module (the file-scale bar)
 mod sched;
+// GUARD_EDIT_OK: feature 470 T133 - POOL_IDLE_OK over a standing undecided pick is held, its own module (the file-scale bar)
+mod undecided;
 
 /// 468 T140: under the pool's pause (`make pool-pause`) the coordinator's Stop over a free tree and a READY entry says nothing; a
 /// subagent's stop reads no pause; the resume holds it again.

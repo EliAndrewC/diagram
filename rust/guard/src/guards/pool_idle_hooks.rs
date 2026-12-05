@@ -17,12 +17,16 @@
 //! entries wait (on a task, a carry, the GM), or the only READY ones are `waits=alone` while a tree is held; on a queue that cannot
 //! be read - a malformed line is `make queue`'s error, recorded here and never a held session.
 //!
-//! THE ESCAPE, checked first: a line of the session's final message that STARTS `POOL_IDLE_OK: <reason of two words or more>` (the
-//! queue's next entries wait on a decision of the GM's; the count is held for a measurement), recorded. A line of its own, as
-//! `BUILDER_BRIEF_OK` is: a message that mentions the token in a sentence, after a bullet or in backticks has not taken it, and
-//! the block says "start a line". AN ESCAPE STANDS (468 T107, `standing`): a later stop of the session over the same pick - with no
-//! tree freed since, or the same next picks (468 T130) - is not held again, nor needs the line again; a pick held across turns is
-//! held once by `make pool-hold` (`shared::pool_hold`), which the policy passes over.
+//! THE GUARD PASSES A DECISION, NOT A WORD (470 T133; the GM 2026-12-05, his reading the session confirmed): a pick that is briefed,
+//! or held by a recorded decision - its queue line's `waits=` (a task, a GM question, a lane batch, `alone`), withdrawn, `make
+//! pool-hold`, a `SCHED_OK` naming why (remembered, 468 T163) - is no pick the policy names, so it holds nothing. A line of the final
+//! message that STARTS `POOL_IDLE_OK: <reason of two words or more>` is recorded where the policy names no pick, and never clears one
+//! it names: that stop is held, its reason recorded, with the pick's brief and the routes that record why not. WHY: on 2026-12-05
+//! from ~18:40Z the coordinator ended turns with `POOL_IDLE_OK: ... nothing else can be briefed` over tasks filed since (468 T209,
+//! T211, 470 T132), unbriefed until the GM asked. 468 T107's standing escape, which let one `POOL_IDLE_OK` pass every later stop over
+//! the same pick, is retired with it. The token starts its line, as `BUILDER_BRIEF_OK` does: a mention in a sentence, after a bullet
+//! or in backticks is not taken.
+// GUARD_EDIT_OK: feature 470 T133 - the module's doc: POOL_IDLE_OK passes no standing undecided pick
 //!
 //! THE POOL'S PAUSE (468 T140; `shared::pool_hold::paused`): while `make pool-pause REASON=` stands - the GM has stopped the run - the
 //! coordinator's Stop is not held by the pool, lane or hold rule, the pass recorded (`pool-paused`); `make pool-resume` ends it. WHY: from
@@ -127,9 +131,10 @@ pub(crate) enum Said {
     Unread(String),
     /// Held: the free tree and the entry that would fill it.
     Held(Idle),
-    // GUARD_EDIT_OK: feature 468 T107 - an escape standing over the same free trees and pick passes the stop, recorded
-    /// Not held, recorded: an escape of this session stands over the same free trees and pick (`standing`) - the pick's name.
-    Standing(String),
+    // GUARD_EDIT_OK: feature 470 T133 - a POOL_IDLE_OK over a pick no decision holds is held (468 T107's standing escape retired)
+    /// Held: a `POOL_IDLE_OK` over a pick no recorded decision holds (no `waits=`, `make pool-hold` or `SCHED_OK` passes it over) -
+    /// the free tree and the pick, and the escape's reason, recorded.
+    Undecided(Idle, String),
     // GUARD_EDIT_OK: feature 470 T108 - the handout's base refused over develop and main as they are: no handout can serve the tree
     /// Not held, recorded and named once: a tree is free and a pick READY, but the handout's own base check stands refused over
     /// `develop` and `origin/main` as they are (`shared::base_refused`), so every handout would be refused - the refusal, and the git
@@ -528,8 +533,12 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         ),
         Said::NoGround => log("blocked", "SCHED_OK with no ground", "SCHED_OK-no-ground"),
         Said::Unread(why) => log("passed", why, "queue-unread"),
-        // GUARD_EDIT_OK: feature 468 T107 - a standing escape's pass recorded
-        Said::Standing(pick) => log("passed", pick, "standing-escape"),
+        // GUARD_EDIT_OK: feature 470 T133 - a POOL_IDLE_OK over an undecided pick recorded as held
+        Said::Undecided(i, why) => log(
+            "blocked",
+            &format!("{} READY, {TOKEN}: {why}", pick(i)),
+            "POOL_IDLE_OK-undecided",
+        ),
         // GUARD_EDIT_OK: feature 470 T108 - a refused base's pass recorded
         Said::Waits(r, _) => log("passed", r.said.trim(), "base-refused"),
         Said::Held(i) => log(
@@ -617,37 +626,31 @@ pub(crate) fn judge(input: &Value, clone: Option<&Path>, builders: usize) -> Sai
     let Some(clone) = clone else {
         return Said::Quiet;
     };
-    if let Some(why) = reason(&ESCAPE, field(input, "last_assistant_message")) {
-        // GUARD_EDIT_OK: feature 468 T107 - an escape that passes keeps the free trees and the pick it passed over
-        return if enough(&why) {
-            standing::keep(input, clone, builders);
-            Said::Escaped(why)
-        } else {
-            Said::NoReason
-        };
+    // GUARD_EDIT_OK: feature 470 T133 - POOL_IDLE_OK is no decision: the policy's pick is read first, the escape passing only where none stands
+    let message = field(input, "last_assistant_message");
+    let escape = reason(&ESCAPE, message);
+    if escape.as_deref().is_some_and(|w| !enough(w)) {
+        return Said::NoReason;
     }
     // GUARD_EDIT_OK: feature 461 T82 - SCHED_OK's ground passes over the pick it names (FR-011), the next the policy ranks said instead
-    let skip = reason(&SCHED_ESCAPE, field(input, "last_assistant_message")).unwrap_or_default();
+    let skip = reason(&SCHED_ESCAPE, message).unwrap_or_default();
     if !skip.is_empty() && !enough(&skip) {
         return Said::NoGround;
     }
-    // GUARD_EDIT_OK: feature 468 T107 - a SCHED_OK leaving nothing keeps what it passed over; a standing escape holds no stop
+    // where nothing stands to hand out the escape passes, recorded with its reason
+    let passed = |said: Said| escape.clone().map_or(said, Said::Escaped);
     match builder_queue::idle_past(clone, builders, &skip) {
-        Verdict::Quiet => {
-            if !skip.is_empty() {
-                standing::keep(input, clone, builders);
-            }
-            Said::Quiet
-        }
-        Verdict::Unread(why) => Said::Unread(why),
-        Verdict::Idle(i) if skip.is_empty() && standing::stands(input, clone, &i) => {
-            Said::Standing(i.tasks)
-        }
+        Verdict::Quiet => passed(Said::Quiet),
+        Verdict::Unread(why) => passed(Said::Unread(why)),
         // GUARD_EDIT_OK: feature 470 T108 - a refused base holds no stop over a pick that must start at develop's base
         Verdict::Idle(i) => match base_refused::standing(&common_of(clone)).filter(|_| !i.blocking)
         {
-            Some(r) => Said::Waits(r, common_of(clone)),
-            None => Said::Held(i),
+            Some(r) => passed(Said::Waits(r, common_of(clone))),
+            // GUARD_EDIT_OK: feature 470 T133 - a pick no decision holds is held over a POOL_IDLE_OK, its reason recorded
+            None => match escape {
+                Some(why) => Said::Undecided(i, why),
+                None => Said::Held(i),
+            },
         },
     }
 }
@@ -655,9 +658,14 @@ pub(crate) fn judge(input: &Value, clone: Option<&Path>, builders: usize) -> Sai
 /// The block a held stop reads; none where the stop passes.
 pub(crate) fn refusal(said: &Said) -> Option<String> {
     match said {
-        // GUARD_EDIT_OK: feature 468 T107 - a standing escape says no block
         // GUARD_EDIT_OK: feature 470 T108 - a refused base says no block
-        Said::Quiet | Said::Escaped(_) | Said::Unread(_) | Said::Standing(_) | Said::Waits(..) => None,
+        Said::Quiet | Said::Escaped(_) | Said::Unread(_) | Said::Waits(..) => None,
+        // GUARD_EDIT_OK: feature 470 T133 - a POOL_IDLE_OK over an undecided pick: the pick named, then the held block (its reason in the log alone, message-check r2)
+        Said::Undecided(i, _) => Some(format!(
+            "pool-idle: {TOKEN} does not clear {} - only a recorded decision does.\n{}",
+            pick(i),
+            held(i)
+        )),
         Said::NoReason => Some(format!(
             "pool-idle: {TOKEN} with no reason. Start a line with: {TOKEN}: <why the free tree stays free, two words or more>\n"
         )),
@@ -696,17 +704,35 @@ fn held(i: &Idle) -> String {
         }
         out.push_str(&i.flag);
     }
+    // GUARD_EDIT_OK: feature 470 T133 - the routes are decisions recorded: an unlisted pick's waits= by make queue-add, or a SCHED_OK; POOL_IDLE_OK no longer one
+    if let Some(u) = i.unlisted.first() {
+        let (f, t) = u.tasks.split_once(' ').unwrap_or(("", &u.tasks));
+        let t = t.replace(',', " ");
+        let t = if t.contains(' ') {
+            format!("\"{t}\"")
+        } else {
+            t
+        };
+        let _ = writeln!(
+            out,
+            "Or record what it waits on:\n  make queue-add F={f} T={t} KIND={} WAITS=\"<T<n>, GM:<f>#<row>, lane:<batch> or alone>\"",
+            u.kind
+        );
+    }
     out + &format!(
-        "Or start a line of your final message with: {TOKEN}: <why not, two words or more>\nOr, where the pick cannot be worked yet for a reason the tool cannot see, with: {SCHED}: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n"
+        "Or, if the pick cannot be worked yet, start a final-message line with: {SCHED}: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n"
     )
 }
 
 // GUARD_EDIT_OK: feature 468 T216 - a second lane-wait's refusal, its own module
 mod again;
+/// The pick a held stop names: the first unlisted task, else the READY entry or repair.
+fn pick(i: &Idle) -> &str {
+    i.unlisted.first().map_or(&i.tasks, |u| &u.tasks)
+}
+
 // GUARD_EDIT_OK: feature 470 T33 - the transcript's reading of a background lane-wait, its own module
 mod launched;
-// GUARD_EDIT_OK: feature 468 T107 - the standing escape, its own module
-mod standing;
 
 // GUARD_EDIT_OK: feature 470 T59 - the handover rule, its own module
 mod handover;

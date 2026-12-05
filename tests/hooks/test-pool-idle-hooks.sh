@@ -2,7 +2,7 @@
 # test-pool-idle-hooks.sh - prove pool-idle-hooks still bites (feature 451 T313): the coordinating session's Stop over a free pool
 # tree and a READY queue entry that overlaps nothing in flight is blocked, naming the tree, the task and the one command; a builder
 # or any subagent, a clone with no pool, the settled count reached, a queue whose open entries wait or run alone, an overlapping
-# entry, a malformed queue and the escape with its reason pass. Red when the guard's block is removed: every expect_block then
+# entry, a malformed queue and the escape with its reason where no pick stands pass (470 T133: over a pick, it is held). Red when the guard's block is removed: every expect_block then
 # finds no decision.
 set -u
 HOOK="$(cd "$(dirname "$0")" && pwd)/pool-idle-hooks.sh"
@@ -40,7 +40,7 @@ pool '["T5"]'
 queue 'T5 fix crates=rust/guard files=-\nT3 fix files=rust/guard/src/lib.rs\nT4 fix jobs=2 crates=rust/gate/crates/task files=Makefile\n'
 expect_block 'the tree, the task and the command' "$W/c-b1 is free and 451 T4 is READY"
 expect_block 'the one command' 'make builder-brief T=T4 F=451 KIND=fix JOBS=2 CRATE=\"rust/gate/crates/task\"'
-expect_block 'the escape named' 'POOL_IDLE_OK: <why not, two words or more>'
+expect_block 'the departure named' 'start a final-message line with: SCHED_OK: <N TN>'
 # nothing held: the first READY entry
 pool '[]'
 expect_block 'nothing in flight' '451 T5 is READY'
@@ -49,7 +49,7 @@ pool '["T5"]'
 expect_block 'the escape bare' 'POOL_IDLE_OK with no reason' 'POOL_IDLE_OK: ok'
 expect_block 'a mention is no escape' '451 T4 is READY' 'I could write POOL_IDLE_OK: but the tree is simply free'
 # the token STARTS its line, and the block says so: after a bullet or in backticks it is not taken
-expect_block 'the block says where the token goes' 'Or start a line of your final message with: POOL_IDLE_OK: '
+expect_block 'the block says where the token goes' 'Or, if the pick cannot be worked yet, start a final-message line with: SCHED_OK: '
 expect_block 'a bulleted token is no escape' '451 T4 is READY' $'Stopping.\n- POOL_IDLE_OK: the next entries wait on the GM'
 expect_block 'a backticked token is no escape' '451 T4 is READY' '`POOL_IDLE_OK: the next entries wait on the GM`'
 # --- the pool's pause (468 T140, make pool-pause): the same stop says nothing, the pass recorded; lifted, it blocks again
@@ -70,9 +70,9 @@ rm -f "$C/.git/pool-base-refused.json" "$C/.git/refs/heads/develop" "$C/.git/ref
 expect_block 'the refused base gone' '451 T4 is READY'
 expect_block 'the bare escape says where it goes' 'Start a line with: POOL_IDLE_OK: <why the free tree stays free, two words or more>' 'POOL_IDLE_OK:'
 
-# --- allowed: the escape on a line of the final message, with its reason (recorded)
-expect_allow 'the escape' $'Stopping for now.\nPOOL_IDLE_OK: the next entries wait on the GM'
-grep -rqs '"rule": *"POOL_IDLE_OK"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the escape's use is not in the guard log"; }
+# --- 470 T133: the escape is no decision over a pick that stands - held, naming the pick (its reason recorded)
+expect_block 'the escape over a standing pick' 'POOL_IDLE_OK does not clear 451 T4 - only a recorded decision does' $'Stopping for now.\nPOOL_IDLE_OK: nothing else can be briefed'
+grep -rqs '"rule": *"POOL_IDLE_OK-undecided"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the undecided escape is not in the guard log"; }
 # --- allowed: a builder or any subagent
 expect_allow 'a subagent' 'done' '{"agent_id": "a1b2"}'
 # --- allowed: the settled count reached
@@ -82,12 +82,15 @@ queue 'T5 fix crates=rust/guard files=-\nT3 fix files=rust/guard/src/lib.rs\n'
 expect_allow 'the READY entry overlaps the task in flight'
 queue 'T5 fix crates=rust/guard files=-\nT3 fix files=docs/a.md waits=GM\nT4 fix files=docs/b.md waits=T3\n'
 expect_allow 'the open entries wait on the GM and on a task'
+# --- allowed: the escape on a line of the final message, with its reason (recorded), where no pick stands
+expect_allow 'the escape' $'Stopping for now.\nPOOL_IDLE_OK: the next entries wait on the GM'
+grep -rqs '"rule": *"POOL_IDLE_OK"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the escape's use is not in the guard log"; }
 queue 'T5 fix crates=rust/guard files=-\nT3 fix files=docs/a.md waits=alone\n'
 expect_allow 'the only READY entry runs alone and a tree is held'
 # --- 468 T90: a waits=GM no open GM question names holds nothing: READY, and the block flags it
 queue 'T5 fix crates=rust/guard files=-\nT4 fix files=docs/a.md waits=GM\n'
 expect_block 'a GM wait with no question is handed out' '451 T4 is READY'
-expect_block 'and flagged' 'FLAG: T4 waits=GM but no open GM question names it, so it is READY.'
+expect_block 'and flagged' 'FLAG: T4 waits=GM but no open GM question names it. Ask one'
 expect_block 'its command kept above the flag' 'make builder-brief T=T4 F=451 KIND=fix'
 # --- 468 T94: a waits=lane:<batch|repair> holds while that batch is open in the lane's log; naming none, it is READY and flagged
 queue 'T5 fix crates=rust/guard files=-\nT4 fix files=docs/a.md waits=lane:lane-3\n'
@@ -133,6 +136,7 @@ printf -- '- [ ] T3 open\n- [ ] T6 [perf] the faster gate\n' > "$C/specs/451-x/t
 printf '{"feature": "451-x", "task": "T3", "utc": "2026-11-27T01:00:00Z"}\n' > "$C/.git/task-starts.jsonl"
 expect_block 'an unlisted performance task is named the pick' "451 T6 has no queue line and is the scheduling policy's pick"
 expect_block 'with the command that hands it out' 'make builder-brief T=T6 F=451 KIND=fix'
+expect_block 'and the one that records what it waits on' 'make queue-add F=451 T=T6 KIND=fix WAITS='
 queue 'T3 fix files=docs/a.md waits=session\nT6 fix files=- waits=session\n'
 expect_allow 'its line with waits= quiets it'
 rm "$C/.git/task-starts.jsonl"

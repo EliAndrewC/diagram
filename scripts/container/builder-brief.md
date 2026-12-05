@@ -113,9 +113,10 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   logged beside the take, so the `make builder-done` line names the entry it ends (a successor on the same tree inherits it). An entry is ONE
   dispatch: a mechanism is two lines (its build half, its closing half), a line stays until its task is landed, and a task that
   needs another builder gets another line. A turn that ends with a pool tree free, fewer than the builder count (4; `make builders-set N=`, `L7R_BUILDERS` over it, 461 T161) held and a READY
-  entry is refused (`rust/guard/src/guards/pool_idle_hooks.rs`); where the tree should stay free, a line of the final message STARTS
-  `POOL_IDLE_OK: <reason>` (the next entries wait on the GM; the count is held for a measurement) - at the line's start, not after
-  a bullet or in backticks.
+  entry is refused (`rust/guard/src/guards/pool_idle_hooks.rs`); where the pick should wait, RECORD why (470 T133: the guard passes a
+  decision, not a word) - its queue line's `waits=` (`make queue-add ... WAITS=`), `make pool-hold`, or a final-message line that
+  STARTS `SCHED_OK: <the pick's name> <why>`; a `POOL_IDLE_OK: <reason>` line clears no pick that stands, and is recorded only where
+  none does.
 - A builder's commit reaches the carry's tree by `make carry FROM=<its worktree> [COMMIT=<sha>]` run in the carry's tree, the one
   `scripts/gates/l7r-gate.sh layout carry-tree` names (the coordinator's tree, `/diagram/.worktrees/coordinator`, since the cutover; 463 T069, 451 T292), never a hand `git cherry-pick`: `make land` refuses a carry-over left unfinished.
 - TWO code builders at once, each in a REUSED worktree (its build cache warm); three or four at once only for batches that

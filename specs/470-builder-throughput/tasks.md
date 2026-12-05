@@ -28,6 +28,10 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T137 the lane's landed line's minutes sum its run lines alone, not the gates beside a review or a fix-up check: lane-214 (2026-12-05) landed as '1.4 minutes' after gates of 9.9 and 3.4 minutes beside (rust/gate/crates/lane/src/runner/run/landed.rs landed_line, snapshot.rs ended_by_hold); sum each beside line's minutes too, as 470 T132 counts its runs
       research: rendering
+- [ ] T135 [bugfix] the pool-idle Stop's pick reading is slow: shared::builder_queue::idle_past (policy::ranked, the reading make builder-next does in-process) took 3.8-14.5 s a Stop on the coordinator tree 2026-12-05 ~20:40Z with a free tree and a standing pick (old and new binary alike; make builder-next 5.7 s), against 72-79 ms measured 2026-11-28; a quiet exit (count reached) 130-300 ms. Every coordinator Stop over a free tree pays it, and since 470 T133 a POOL_IDLE_OK stop too - profile the ranking (git spawns, done refs, staging_start, spec reads) and bring it back under ~200 ms; rust/guard/shared/src/builder_queue.rs, builder_queue/policy.rs
+      research: rendering
+- [ ] T136 shared::once::kept and once::keep have no caller left since 470 T133 retired pool-idle's standing escape (rust/guard/src/guards/pool_idle_hooks/standing.rs deleted): remove them and their test in rust/guard/shared/src/once.rs, or keep them named for a next user
+      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
