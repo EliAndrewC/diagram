@@ -345,3 +345,46 @@ fn the_previous_session_s_words_after_its_handover_are_carried_too() {
     assert!(doc.contains(since), "{doc}");
     assert!(doc.ends_with("(the first 3 carried from the previous handover)\n\n- keep the builders at four\n- and land nothing tonight\n- s2's own\n- between s2's handovers\n- after s2's last\n"), "{doc}");
 }
+
+/// 470 T93 (review f210): a session's own log line written before 470 T89 has no `transcript`, so the handover after it never read
+/// that session's transcript and carried none of its words - the session resumed reads its own from its own handover's time, not the
+/// later handover's, keeping its words between the two.
+#[test]
+fn a_resumed_session_whose_own_line_names_no_transcript_reads_from_its_own_handover() {
+    let t = crate::checks::scratch("handover-untranscribed");
+    let root = t.path().join("clone");
+    let common = root.join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    // s1's line from before T89 (no `transcript`), then s2's, which therefore carried none of s1's words after 20:00
+    handover::logged(&common, &json!({"utc": "2026-12-02T20:00:00Z", "session": "s1", "gm": ["keep the builders at four"]})).unwrap();
+    handover::logged(&common, &json!({"utc": "2026-12-02T22:00:00Z", "session": "s2", "gm": ["keep the builders at four"]})).unwrap();
+    let first = t.path().join("s1.jsonl");
+    put(
+        &first,
+        &[
+            user("keep the builders at four", "2026-12-02T19:00:00Z"),
+            user("and land nothing tonight", "2026-12-02T20:30:00Z"),
+            user("after s2's handover", "2026-12-02T22:30:00Z"),
+        ]
+        .join("\n"),
+    );
+    let gone = t.path().join("no-make").display().to_string();
+    let now = 1_796_256_000;
+    let r = cli(
+        &words(&[
+            "--root",
+            &root.display().to_string(),
+            "--make",
+            &gone,
+            "--transcript",
+            &first.display().to_string(),
+            "--session",
+            "s1",
+        ]),
+        now,
+    );
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let name = format!("{}.md", handover::utc(now).replace([':', '-'], ""));
+    let doc = std::fs::read_to_string(handover::dir(&common).join(name)).unwrap();
+    assert!(doc.ends_with("(the first 1 carried from the previous handover)\n\n- keep the builders at four\n- and land nothing tonight\n- after s2's handover\n"), "{doc}");
+}

@@ -122,8 +122,10 @@ fn write(ask: &Ask, now: u64) -> Reply {
         .and_then(|i| log[i]["utc"].as_str().map(str::to_owned))
         .unwrap_or_default();
     // review f209: the line after the session's own last handover is another session's, which read this transcript up to its
-    // own `utc` (470 T89) and passed those words on in its `gm` - so the session's own read starts there, never twice (A, B, A)
+    // own `utc` (470 T89) and passed those words on in its `gm` - so the session's own read starts there, never twice (A, B, A);
+    // review f210: only where the session's own line names this transcript, as `carried` reads it - a line from before T89 has none
     let from = own
+        .filter(|&i| log[i]["transcript"].as_str() == Some(transcript.as_str()))
         .and_then(|i| log.get(i + 1))
         .and_then(|l| l["utc"].as_str().map(str::to_owned))
         .unwrap_or_else(|| since.clone());
