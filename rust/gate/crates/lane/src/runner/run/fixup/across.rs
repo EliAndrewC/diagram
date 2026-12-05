@@ -7,7 +7,10 @@
 //! THE CLASS TABLE ([`KEEPS`], a GUESS table; `dev/audits/fixup-kept-results.md`): each class of red a fix-up answers, and the checks
 //! that passed beside it which its fix keeps. The batch's next attempt keeps a check where EVERY red the fix-up answered is of a class
 //! keeping it: the checks the classes share, none where any red is of no class (a build, a first-pass row, a guard message); where any
-//! red is a test or a coverage one, only in the crates the fix-up's commit does not touch (468 T23, [`UNTOUCHED`]).
+//! red is a test or a coverage one, only in the crates the fix-up's commit does not touch (468 T23, [`UNTOUCHED`]). The reds it
+//! answered are its `fixup` line's and every red appended to its one fix-up since, as its repair entry holds them ([`answered`],
+//! 468 T222: until then the line's first reds alone, so lane-215's lint fix-up with a cover-run appended kept cover on 15 crates,
+//! `rust/gate/crates/tree` among them though the fix changed `tree/src/stamp.rs`).
 //!
 //! WHEN ([`kept`]): that attempt is the fix-up's own - its commit not dropped, the set the fix-up was asked over, and the same main
 //! beneath it as the red attempt's (the merge base of the batch as carried and `origin/main`, against the tree's and `origin/main`'s).
@@ -35,7 +38,7 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::super::{git, short, Lane};
-use super::{asked, Fix};
+use super::{asked, entry_of, Fix};
 use crate::log;
 
 /// The variable every attempt's `make land` is told its own attempt in: `<batch>-<n>`.
@@ -138,27 +141,43 @@ pub(in crate::runner::run) fn partial(units: &[String]) -> Vec<String> {
         .collect()
 }
 
-/// [`ACROSS`]'s value for an attempt of batch `id` over the commits `shas` in `tree`, its fix-up's `fixup` line `line` and its
-/// `commit` (none where it was dropped): where the attempt is the fix-up's own (the module's doc) and its reds' classes keep a check
+/// The reds the fix-up of `fixup` line `line` answered, first and appended (468 T222): the line's own units, then each its repair
+/// `entry` gained since (the reds appended to the one fix-up are amended into that entry in place, `fixup::amend`); none where the
+/// line names no units.
+pub(in crate::runner::run) fn answered(line: &Value, entry: &Value) -> Option<Vec<String>> {
+    let strings = |v: &Value| -> Vec<String> {
+        v.as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|u| u.as_str().map(str::to_owned))
+            .collect()
+    };
+    line["units"].as_array()?;
+    let mut units = strings(&line["units"]);
+    for u in strings(&entry["units"]) {
+        if !units.contains(&u) {
+            units.push(u);
+        }
+    }
+    Some(units)
+}
+
+/// [`ACROSS`]'s value for an attempt of batch `id` over the commits `shas` in `tree`, its fix-up's `fixup` line `line`, the reds
+/// that fix-up answered `units` ([`answered`]) and its `commit` (none where it was dropped): where the attempt is the fix-up's own
+/// (the module's doc) and its reds' classes keep a check
 ///   - or, `partial` (`land-tier-checks` `fixup-partial`, 468 T203), every check of [`PARTIAL`], each at its own scope
 ///     ([`partial`]); else none.
 pub(in crate::runner::run) fn kept(
     tree: &Path,
-    id: &str,
-    line: &Value,
+    (id, line, units): (&str, &Value, &[String]),
     (commit, partial): (Option<&str>, bool),
     shas: &[&str],
 ) -> Option<String> {
     let commit = commit?;
-    let units: Vec<String> = line["units"]
-        .as_array()?
-        .iter()
-        .filter_map(|u| u.as_str().map(str::to_owned))
-        .collect();
     let checks = if partial {
-        self::partial(&units)
+        self::partial(units)
     } else {
-        keeps(&units).into_iter().map(str::to_owned).collect()
+        keeps(units).into_iter().map(str::to_owned).collect()
     };
     let carried: Vec<&str> = line["carried"]
         .as_array()?
@@ -175,7 +194,7 @@ pub(in crate::runner::run) fn kept(
     let same = carried == shas && !then.is_empty() && then == main("HEAD");
     let scope = if partial {
         String::new()
-    } else if untouched(&units) {
+    } else if untouched(units) {
         format!(" {UNTOUCHED}")
     } else {
         String::new()
@@ -190,16 +209,19 @@ pub(in crate::runner::run) fn kept(
     })
 }
 
-/// [`ACROSS`]'s value for attempt over `shas` of batch `id` in `tree`, read from the lane's log: [`kept`] of its fix-up, none where the
-/// batch asked none.
+/// [`ACROSS`]'s value for attempt over `shas` of batch `id` in `tree`, read from the lane's log and its fix-up's repair entry:
+/// [`kept`] of its fix-up over every red it answered ([`answered`]), none where the batch asked none.
 pub(in crate::runner::run) fn of(l: &Lane, id: &str, tree: &Path, shas: &[&str]) -> Option<String> {
     let lines = log::read(l.common);
     let line = asked(&lines, id)?;
+    let entry = line["repair"]
+        .as_str()
+        .map_or(Value::Null, |r| entry_of(l, r));
+    let units = answered(line, &entry)?;
     let partial = l7r_shared::tiers::fixup_partial(l.common);
     kept(
         tree,
-        id,
-        line,
+        (id, line, &units),
         (Fix::read(l, id).commit.as_deref(), partial),
         shas,
     )

@@ -595,6 +595,35 @@ fn a_lint_only_fix_up_s_attempt_is_told_to_keep_the_red_attempt_s_tests() {
     assert_eq!(of(&w, "landed").len(), 1);
 }
 
+/// RED FIRST (468 T222): a red appended to the fix-up after it was asked (a coverage gap, here) is answered by the same fix, so the
+/// attempt keeps only what the classes of the first reds AND the appended share - the crate checks, in the untouched crates alone.
+/// Before it the keep read the `fixup` line's first reds only (lane-215: a lint fix-up with a cover-run appended kept cover on 15
+/// crates, one of them touched by the fix).
+#[test]
+fn a_red_appended_to_the_fix_up_narrows_what_its_attempt_keeps() {
+    let w = world("lane-fixup-across-appended");
+    telling(&w);
+    w.hand_in("461", "T01", "lib/two/x.rs", "x\n");
+    let lint = PHASE.replace("\"test\"", "\"lint\"");
+    std::fs::write(w.common.join("phase-T01"), lint).unwrap();
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let r = of(&w, fixup::KIND)[0]["repair"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let gap = vec!["lib/two/x.rs cover-run".to_owned()];
+    assert_eq!(crate::repairs::amend(&w.common, &r, &gap), Ok(gap));
+    let fixed = fix(&w, "lane-1", "fixed.txt");
+    std::fs::remove_file(w.common.join("phase-T01")).unwrap();
+    assert_eq!(step(&l), Ok(true));
+    let kept = format!(
+        "lane-1-2|{} lane-1-1 test,test-counters,cover untouched",
+        &fixed[..10]
+    );
+    assert_eq!(told(&w), ["lane-1-1|".to_owned(), kept]);
+}
+
 /// RED FIRST (468 T23): a coverage gap's fix-up adds tests, so its attempt keeps the tests and coverage of the crates its commit does
 /// not touch (the class table's `untouched`); before it, told its attempt alone.
 #[test]
