@@ -1051,3 +1051,19 @@ What the reviewer owes from it:
 - Decided the same message and built now, not the reviewer's: validation's re-run after a fix-up is partial - 468 T203;
   `docs/process-decisions.md`, "Validation re-runs only what the fix-up touched".
 
+For the process reviewer, 2026-12-05 - how long the GM's messages wait, queued, before the coordinator sees them (the GM, dictated):
+
+<!-- SOURCE: GM NOTES -->
+> Oh, incidentally, one other thing I want the process reviewer to be able to look at, which I actually am not 100% sure is something that can be measured, but I hope it is, and it's how long my human messages to our Claude Code sessions stay queued and not delivered. Because I think that a big part of the design of our orchestrator process is that the orchestrator thread is for coordinating other things, and it does do some actions itself because it is more efficient for it to do certain things, especially things that involve updating some of our specs and docs and things, you know? Like what you've been doing here in this session, it makes sense for you to do, as far as I have seen, without passing it off to sub-agents, which would be less efficient, both in terms of time and tokens and everything. However, if we find that my messages to you are often queued for long periods of time, like not just a handful of seconds, like a single-digit number of seconds, especially if it's under five seconds, but for much longer periods of time than that, then that feels like it is likely to be a process issue, because it probably means that our main Claude Code session is just doing more stuff than it should be doing. If there are blocking calls that are happening that are making the session unavailable for me, the human, to be able to ask questions or things like that. So let's make sure that that is one of the many and ever-growing things that the process reviewer knows to look at and monitor, if it is even possible for it to track that.
+<!-- END SOURCE -->
+
+It is measurable. A session's transcript (`~/.claude/projects/<project>/<session id>.jsonl`) writes a `queue-operation` line
+for each queued input: `enqueue`, with the message's text and a timestamp, and later `remove` or `dequeue` when it is delivered.
+A human message is an enqueue whose text is not a `<task-notification>` or another tagged event. A first reading, by the
+coordinating session over its own transcript for 2026-12-05 (method: each human enqueue paired with the next remove or dequeue -
+a rough pairing, to be checked by the reviewer): 18 human messages queued, waits median 20.0 s, p90 58.3 s, max 71.1 s; 13 of
+18 over his 5 s, 1 over 60 s. By his own bar that is already the process issue he describes: the coordinator was busy with
+calls of its own (builder briefs at up to 100 s, `make` runs, waits) when he wrote. The reviewer owes: the metric measured
+properly per session and per day, which calls held the session while a message waited, and what to move off the coordinator's
+thread (into the background or to an agent) to keep his waits under 5 s.
+
