@@ -142,7 +142,8 @@ fn a_reply_is_red_as_the_runner_reads_its_review() {
     let finding = |id: &str, class: &str, commit: &str| json!({"event": "finding", "batch": b, "id": id, "class": class, "commit": commit});
     let reviewed = |v: &str| json!({"event": "reviewed", "batch": b, "verdict": v});
     let fixed = |ids: serde_json::Value, commit: &str| json!({"event": "fixed", "batch": b, "ids": ids, "commit": commit});
-    let red = |own: &[serde_json::Value], replies: &[serde_json::Value]| reply_red(b, own, replies);
+    let red =
+        |fates: &[serde_json::Value], replies: &[serde_json::Value]| reply_red(b, fates, replies);
     // no reply yet, a clear one: nothing open
     assert!(!red(&[], &[]));
     assert!(!red(&[], &[finding("f1", "redo", "c1")]));
@@ -179,11 +180,53 @@ fn a_reply_is_red_as_the_runner_reads_its_review() {
     let mut plain = edge;
     plain.as_object_mut().unwrap().remove("carrying");
     assert!(!red(&[], &[plain, reviewed("FINDINGS"), deferred]));
-    // a finding on a change the batch ejected is answered by the ejection, as `review::reply_units` reads it
-    let on_c1 = [finding("f1", "redo", "c1"), reviewed("FINDINGS")];
-    let eject = |batch: &str| json!({"event": "eject", "batch": batch, "change": "c1"});
+    // a finding on a change the lane's log ejected is answered by the ejection, as `review::reply_units` reads it (468 T234): the
+    // batch's own ejection, another batch's of the same hash, a `landed` line's - and red again once a later `landed` line lands it
+    let c = "c1c1c1c1c1";
+    let on_c1 = [finding("f1", "redo", c), reviewed("FINDINGS")];
+    let eject = |batch: &str| json!({"event": "eject", "batch": batch, "change": c});
+    let landed = |key: &str| json!({"event": "landed", "batch": "lane-7", key: [c]});
     assert!(!red(&[eject(b)], &on_c1));
-    assert!(red(&[eject("lane-8")], &on_c1));
+    assert!(!red(&[eject("lane-8")], &on_c1));
+    assert!(!red(&[landed("ejected")], &on_c1));
+    assert!(red(&[eject("lane-8"), landed("landed")], &on_c1));
+    assert!(red(
+        &[json!({"event": "eject", "batch": b, "change": "d2d2d2d2d2"})],
+        &on_c1
+    ));
+}
+
+/// 468 T234 (review f276): a change batch lane-8 ejected, carried again under the same hash into lane-9, whose review files a finding
+/// on it, the gate beside that review green. The runner answers the finding by the ejection anywhere in the lane's log
+/// (`review::unejected`, `lane_log::ejected`) and takes that gate and pushes; the segment read only lane-9's own lines and said
+/// `fix-up`.
+#[test]
+fn a_finding_on_a_change_another_batch_ejected_owes_no_fix_up_beside_an_unread_gate() {
+    let c = "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a";
+    let dir = repo("lane-segment-ejected-elsewhere");
+    let root = dir.path();
+    lines(
+        root,
+        &[
+            json!({"utc": "2026-12-05T18:00:00Z", "event": "batch", "batch": "lane-8", "mode": "snapshot", "changes": [c]}),
+            json!({"utc": "2026-12-05T18:05:00Z", "event": "eject", "batch": "lane-8", "change": c}),
+            json!({"utc": "2026-12-05T18:06:00Z", "event": "landed", "batch": "lane-8", "runs": 1, "landed": [], "ejected": [c]}),
+            json!({"utc": "2026-12-05T18:28:59Z", "event": "batch", "batch": "lane-9", "mode": "snapshot", "changes": [c]}),
+            json!({"utc": "2026-12-05T18:29:09Z", "event": "owed", "batch": "lane-9", "line": "waits", "review": "/r/lane-9.md"}),
+            json!({"utc": "2026-12-05T18:39:06Z", "event": "beside", "batch": "lane-9", "n": 1, "head": c, "done": 0, "minutes": 9.9}),
+        ],
+    );
+    let found = [
+        json!({"utc": "2026-12-05T18:31:21Z", "event": "finding", "id": "f1", "batch": "lane-9", "commit": c, "class": "redo"}),
+        json!({"utc": "2026-12-05T18:31:21Z", "event": "reviewed", "batch": "lane-9", "changes": [c], "findings": ["f1"], "verdict": "FINDINGS"}),
+    ];
+    let text: String = found.iter().map(|l| l.to_string() + "\n").collect();
+    put(root, ".git/l7r-lane/findings.jsonl", &text);
+    let since = local("2026-12-05T18:28:59Z");
+    assert_eq!(
+        segment(root),
+        format!("promotion queue empty · 1 validating since {since} (pushing)\n")
+    );
 }
 
 /// 468 T217 (review f264): lane-213's opening lines (2026-12-05) and its review's reply as recorded - one `edge` finding, carried

@@ -385,7 +385,7 @@ fn validation(lines: &[&str], replies: &str, developed: &BTreeSet<String>, held:
             .filter_map(|l| serde_json::from_str::<Value>(l).ok())
             .filter(|x| x["batch"] == id)
             .collect();
-        let Some(state) = validating(id, &own, &answers) else {
+        let Some(state) = validating(id, &own, &answers, lines) else {
             break;
         };
         let changes: Vec<&str> = v["changes"]
@@ -430,7 +430,8 @@ struct Running {
     end: Option<&'static str>,
 }
 
-/// An open batch's state in the GM's words (470 T129) from its lines after its `batch` line (`own`, oldest first); none for one
+/// An open batch's state in the GM's words (470 T129) from its lines after its `batch` line (`own`, oldest first) and the whole lane's
+/// log `log` (newest first, read for ejections, [`fates`]); none for one
 /// ended (`landed`, `stop`). What runs at once joined by ` + ` in one order - `gate` or `rechecking`, `review`, `fix-up`,
 /// `fix-up check` - else the end stage alone. Read from the runner's own lines (`run::snapshot::review`, `fixup`):
 /// - the gate runs from the `batch` line (and `carry`, `again`, a `flaky` run again, and a `taken` line, the landing's gate after a
@@ -451,7 +452,7 @@ struct Running {
 /// <batch>-<k>.log`'s `k`) counts `run` lines alone, so lane-214's re-run after its fix-up, a `beside`, read as the first - a bare
 /// `(gate)` - and it landed as `1 run(s)`. A re-run after a fix-up is never the first: run #2 at least. A state with no gate or end
 /// stage in it (`review + fix-up`) says no run.
-fn validating(id: &str, own: &[Value], replies: &[Value]) -> Option<String> {
+fn validating(id: &str, own: &[Value], replies: &[Value], log: &[&str]) -> Option<String> {
     let mut r = Running {
         gate: true,
         ..Running::default()
@@ -499,7 +500,7 @@ fn validating(id: &str, own: &[Value], replies: &[Value]) -> Option<String> {
     r.gate &= unread.is_none();
     let mut idle = !(r.gate || r.recheck || r.review || r.fixup || r.check);
     if let Some(done) = unread.filter(|_| idle && r.end.is_none()) {
-        if reply_red(id, own, replies) {
+        if reply_red(id, &fates(log), replies) {
             (r.fixup, idle) = (true, false);
         } else {
             r.end = Some(if done == 0 { "pushing" } else { "splitting" });
@@ -565,16 +566,37 @@ pub(crate) fn gate_runs(own: &[Value]) -> (usize, Option<i64>) {
 }
 
 /// Whether batch `id`'s review, its lines of the tier review's log `replies`, leaves a finding open that owes a fix-up (468 T217):
-/// red as the runner reads it (`tier_review::state`, `review::reply_units`), each finding on a change the batch's own lines `own`
-/// ejected answered; no reply yet, nothing open. WHY (review f264): read from the last reply line alone - a `reviewed` verdict not
-/// `CLEAR`, a `fixed` line with a finding - an `edge` finding carried to a filed task (468 T165) read red, though its `deferred` line
-/// answers it and the runner takes the gate beside it and pushes: the segment said `fix-up` where none was owed.
-fn reply_red(id: &str, own: &[Value], replies: &[Value]) -> bool {
-    let ejected = tier_review::ejected_from(own, id);
+/// red as the runner reads it (`tier_review::state`, `review::reply_units`), each finding on a change the lane's log ejects
+/// (`lane_log::ejected` over `fates`, [`fates`]) answered; no reply yet, nothing open. WHY (review f264): read from the last reply
+/// line alone - a `reviewed` verdict not `CLEAR`, a `fixed` line with a finding - an `edge` finding carried to a filed task (468
+/// T165) read red, though its `deferred` line answers it and the runner takes the gate beside it and pushes: the segment said
+/// `fix-up` where none was owed. WHY the whole log (468 T234, review f276): read over the batch's own `eject` lines alone, a change
+/// another batch ejected and carried again under the same hash read red here and answered in the runner (`review::unejected`).
+fn reply_red(id: &str, fates: &[Value], replies: &[Value]) -> bool {
+    let ejected: Vec<String> = replies
+        .iter()
+        .filter(|x| x["event"] == "finding" && x["batch"] == id)
+        .filter_map(|x| x["commit"].as_str())
+        .filter(|c| l7r_shared::lane_log::ejected(c, fates))
+        .map(str::to_owned)
+        .collect();
     matches!(
         tier_review::state_less(replies, id, &ejected),
         tier_review::State::Red(_)
     )
+}
+
+/// The lines of the lane's log `log` (newest first, as [`line`] reads it) that settle a change's ejection - each `eject` and
+/// `landed` line, oldest first, all `lane_log::ejected` reads - parsed only where a reply is asked.
+fn fates(log: &[&str]) -> Vec<Value> {
+    let mut out: Vec<Value> = log
+        .iter()
+        .filter(|l| l.contains("eject") || l.contains("landed"))
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .filter(|v| v["event"] == "eject" || v["event"] == "landed")
+        .collect();
+    out.reverse();
+    out
 }
 
 /// Whether the review or fix-up check owed line `x` asks has its reply recorded in `replies` (the batch's lines of the tier review's
