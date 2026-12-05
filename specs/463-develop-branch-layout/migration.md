@@ -327,6 +327,17 @@ files; each hit line read by field):
   `eee909ad1d`) (observed 2026-12-05, method: `make layout-check STEP=park` before and after, `git ls-remote origin
   'refs/heads/archive/*'`). The check counts `refs/stash` alone of the stash list, so `stash@{1}` and `stash@{2}` reached it
   only as the clone's own `refs/remotes/origin/archive/*` once pushed.
+- **The check names only the cutover clone** (463 T190, from lane-199's tier review, f256): `make layout-check STEP=park`
+  (`park.rs`) reads the clone the cutover moved out of, `diagram-backlog`, and lists every other clone of `.clones/` as "left
+  standing", so its 6 of 6 above did not reach `diagram-research`, whose push T37's clause asked it to show reachable; the
+  `ls-remote` above proves the push, not that clone's every tip. **Checked by hand instead, by the check's own method**: each
+  tip - each ref (`git for-each-ref`), each stash entry (`git log -g refs/stash`) and the HEAD - of the clone, then `git -C
+  /diagram rev-list --count <tip> --not --glob='refs/*'`, 0 for each, the object first found in `/diagram`
+  (`git cat-file -e`). Both other clones stand clean (`git status --porcelain` empty), with no stash and no other worktree, and
+  every tip reachable: `diagram-research` 11 of 11 (its `main` at `6514ef010a` through `/diagram`'s
+  `refs/remotes/origin/archive/diagram-research`), `diagram-backlog-pages` 7 of 7 (observed 2026-12-05, from
+  `/diagram/.worktrees/b1`, method: those commands). Step 12's unit V3 (T191) parks both by hand in its job (2)(c), no command
+  parking a clone but the cutover's, and re-runs this check on each first.
 - **`/diagram/.clones/diagram-backlog-pages`** - clean (71 ignored files, renders and caches), on `main` at `b6b6dc4a0`
   (2026-10-25 14:20), no stash, no other local ref. Its 19 commits not on its `backlog/main` (2026-10-25 12:59 to 14:20) are
   every one in the session clone's objects and an ancestor of its `origin/main` (observed 2026-12-01, method: `git cat-file -e`
