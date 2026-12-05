@@ -137,6 +137,49 @@ fn repair_of(
     Ok(Some(r))
 }
 
+/// The field of a `brief` line of the pool's log marking the lane's runner's own brief (468 T153).
+const RUNNER: &str = "runner";
+
+/// ONE REPAIR, ONE BUILDER (468 T153; r213 on 2026-12-04, r197/r198 on 12-03: the session and the lane's runner each briefed one
+/// repair into one tree, and both builders resolved its conflict): a hand brief of repair `r` the lane's runner owns
+/// (`repairs::runner_owned_why`: its builder started or due) is refused, `REPAIR_HAND_OK="<why>"` its escape, said in the note this
+/// returns; the runner's own brief (`env.lane_agent`, its marker set by the lane's `dispatch::builder::brief`) of a repair whose
+/// pool tree is held where the last brief of it was no runner's is refused - that builder is the session's. The runner's brief
+/// of a tree its own brief holds (a restart, 468 T100) passes.
+fn one_builder(r: &Repair, common: &Path, env: &Env) -> Result<String, String> {
+    if env.lane_agent {
+        let pool = l7r_shared::builder_pool::read(common);
+        let held = pool
+            .iter()
+            .find(|t| t.feature == r.key && t.tasks.iter().any(|x| r.tasks.contains(x)));
+        let Some(t) = held else {
+            return Ok(String::new());
+        };
+        let log = std::fs::read_to_string(common.join(l7r_shared::builder_queue::LOG))
+            .unwrap_or_default();
+        let last = log
+            .lines()
+            .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
+            .filter(|l| l["event"] == "brief" && l["repair"] == r.id.as_str())
+            .next_back();
+        if last.is_some_and(|l| l[RUNNER] == true) {
+            return Ok(String::new());
+        }
+        return Err(format!("builder-brief: refused - REPAIR={} is held by a hand brief in {} ({}): its builder is the session's, so the runner starts none (r213, 2026-12-04)\n", r.id, t.tree.display(), t.holder()));
+    }
+    let owned = repairs::runner_owned_why(common);
+    let Some((_, why)) = owned.iter().find(|(o, _)| *o == r.id) else {
+        return Ok(String::new());
+    };
+    if l7r_shared::escape::enough(&env.repair_hand) {
+        return Ok(format!(
+            "builder-brief: REPAIR={} is the lane's runner's; briefed by hand on REPAIR_HAND_OK: {}\n",
+            r.id, env.repair_hand
+        ));
+    }
+    Err(format!("builder-brief: refused - REPAIR={} is the lane's runner's: {why}. A hand brief would start a second builder for it (r213, 2026-12-04). Only where the runner cannot start it: REPAIR_HAND_OK=\"<why, two words or more>\"\n", r.id))
+}
+
 /// The command for one brief of `kind`.
 fn command(a: &Ask, key: &str, kind: &str) -> String {
     format!("make builder-brief T={} F={key} KIND={kind}", a.task)
@@ -168,6 +211,10 @@ fn logged(
     }
     if departed {
         line["sched_ok"] = json!(env.sched);
+    }
+    // 468 T153: the runner's own brief, so its next brief of the same repair (a restart) reads the tree as its own
+    if env.lane_agent {
+        line[RUNNER] = json!(true);
     }
     line["reuse"] = json!(reuse.word());
     builder_tree::log_in(common, &line);
@@ -742,6 +789,13 @@ pub(crate) fn hinted(
         Ok(r) => r,
         Err(why) => return refused(why),
     };
+    let mut notes = String::new();
+    if let Some(r) = &repair {
+        match one_builder(r, &common, env) {
+            Ok(note) => notes.push_str(&note),
+            Err(why) => return refused(why),
+        }
+    }
     // A `why` `main` repair (464 T03) is held under the word `main` with its own id as its task: no feature directory, no task line
     let main = repair.as_ref().is_some_and(|r| r.key == MAIN_KEY);
     let (name, all) = match spec_of(&clone, &key, main, env.staged) {
@@ -791,7 +845,6 @@ pub(crate) fn hinted(
         tools.push_str(&unpromoted(&clone, &key, &name, &lines));
     }
     let known = targets(&std::fs::read_to_string(clone.join("Makefile")).unwrap_or_default());
-    let mut notes = String::new();
     let named = lines
         .iter()
         .find_map(|(t, line)| mechanism(line, &known).map(|what| (*t, what)));

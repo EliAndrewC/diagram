@@ -61,6 +61,10 @@ pub(crate) struct Env {
     pub tools: PathBuf,
     /// `SCHED_OK`: the ground on which `make builder-brief` departs from the scheduling policy's pick (461 T82, FR-011).
     pub sched: String,
+    /// `REPAIR_HAND_OK`: the ground on which `make builder-brief` briefs by hand a repair the lane's runner owns (468 T153).
+    pub repair_hand: String,
+    /// The brief runs under the lane's runner (its marker `L7R_LANE_AGENT` set, 468 T153): the runner's own dispatch.
+    pub lane_agent: bool,
     /// The container's cgroup directory (`/sys/fs/cgroup`), whose process slots a new tree's handout reads (463 T108).
     pub cgroup: PathBuf,
     /// `/proc`, whose command names the process slots' refusal names (463 T108).
@@ -118,6 +122,10 @@ impl Env {
             develop,
             knobs,
             sched: var("SCHED_OK"),
+            repair_hand: var("REPAIR_HAND_OK"),
+            lane_agent: l7r_shared::lane_wake::agent::started_by(Some(&var(
+                l7r_shared::lane_wake::agent::ENV,
+            ))),
             cgroup: PathBuf::from("/sys/fs/cgroup"),
             proc: PathBuf::from("/proc"),
             tools: PathBuf::from(or(

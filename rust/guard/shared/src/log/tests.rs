@@ -214,3 +214,24 @@ fn a_child_keeps_only_a_test_processs_log() {
     assert!(!a_test_log(&super::dir().join("a-file-not-a-dir")));
     assert!(!a_test_log(std::path::Path::new("/")));
 }
+
+/// 468 T153 (r217, the correctness tier's snapshot check-1023): two entries placed in one microsecond by one process shared a name and
+/// a temporary, so the second rename lost one - `task_start`'s escape pin red once (its census 0 of 1) beside a crate of tests logging
+/// at once. Each entry is kept, the later one at the next free microsecond, the name's form unchanged.
+#[test]
+fn two_entries_placed_in_one_microsecond_are_both_kept() {
+    let d = crate::tempdir::TempDir::new("guard-log-same-instant");
+    let at = UNIX_EPOCH + Duration::from_micros(1_794_112_496_123_456);
+    let first = super::place(&d, "the first", at).unwrap();
+    let second = super::place(&d, "the second", at).unwrap();
+    assert_ne!(first, second);
+    assert_eq!(std::fs::read_to_string(&first).unwrap(), "the first");
+    assert_eq!(std::fs::read_to_string(&second).unwrap(), "the second");
+    let pid = std::process::id();
+    assert_eq!(
+        second.file_name().unwrap().to_string_lossy(),
+        format!("20261108T043456123457-{pid}.json")
+    );
+    // nothing but the two entries is left: no temporary
+    assert_eq!(std::fs::read_dir(&*d).unwrap().count(), 2);
+}

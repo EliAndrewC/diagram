@@ -1,5 +1,5 @@
 //! The guard log (`scripts/hooks/lib/guardlog.sh`'s `guard_log`): one JSON file a firing, `<UTC to the microsecond>-<pid>.json` in
-//! `GUARD_LOG_DIR` (else `~/.claude/guard-log`), written to a temporary beside it and renamed into place, its fields those
+//! `GUARD_LOG_DIR` (else `~/.claude/guard-log`), written to a temporary beside it and linked into place (never over another entry, [`place`]), its fields those
 //! `make audit` and `make guard-log` read. A write that fails is silent: an entry must never cost the guard its answer.
 //!
 //! ONE WRITER FOR THE GUARDS AND THE SHELL (feature 449 T143, `ask:449-phase4-slices` Q12): `guard_log`'s inline Python is this module's
@@ -163,23 +163,41 @@ fn python_surrogates(text: &str) -> String {
     out + rest
 }
 
-/// One entry's text put into `dir` at `now`: `<UTC to the microsecond>-<pid>.json`, written to a temporary beside it and renamed into
-/// place; the path, or None where a step failed. The one writer of the file's name and its rename, which the gate's `escape take`
-/// (`escape_log.py`'s port, feature 449 T137) shares with [`write_at`].
+/// How many later microseconds an entry whose name another entry holds tries before it is dropped (a GUESS knob: one process's
+/// writers meet in one microsecond by the handful, never the thousand).
+const PLACE_TRIES: u32 = 1000;
+
+/// One entry's text put into `dir` at `now`: `<UTC to the microsecond>-<pid>.json`, written to a temporary of its own beside it and
+/// linked into place; the path, or None where a step failed. The one writer of the file's name and its placing, which the gate's
+/// `escape take` (`escape_log.py`'s port, feature 449 T137) shares with [`write_at`].
+///
+/// NEVER OVER ANOTHER ENTRY (468 T153, r217): the name was the microsecond and the pid alone, the temporary its `.json.tmp`, and the
+/// rename replaced what stood - two writers of one process in one microsecond lost one entry, `task_start`'s escape pin red once in
+/// the correctness tier's snapshot check-1023 (its census 0 of 1). The temporary is now the writer's own (a process-wide count), the
+/// link refuses a name taken, and the entry takes the next free microsecond.
 #[must_use]
 pub fn place(dir: &Path, text: &str, now: SystemTime) -> Option<PathBuf> {
+    static WRITES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let since = now.duration_since(UNIX_EPOCH).ok()?;
-    let (year, month, day, hour, min, sec) = civil(since.as_secs());
-    let path = dir.join(format!(
-        "{year:04}{month:02}{day:02}T{hour:02}{min:02}{sec:02}{:06}-{}.json",
-        since.subsec_micros(),
-        std::process::id()
-    ));
+    let pid = std::process::id();
     std::fs::create_dir_all(dir).ok()?;
-    let tmp = path.with_extension("json.tmp");
+    let n = WRITES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let tmp = dir.join(format!(".{pid}-{n}.json.tmp"));
     std::fs::write(&tmp, text).ok()?;
-    std::fs::rename(&tmp, &path).ok()?;
-    Some(path)
+    let placed = (0..PLACE_TRIES).find_map(|step| {
+        let at = since + std::time::Duration::from_micros(u64::from(step));
+        let (year, month, day, hour, min, sec) = civil(at.as_secs());
+        let path = dir.join(format!(
+            "{year:04}{month:02}{day:02}T{hour:02}{min:02}{sec:02}{:06}-{pid}.json",
+            at.subsec_micros()
+        ));
+        match std::fs::hard_link(&tmp, &path) {
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => None,
+            linked => Some(linked.ok().map(|()| path)),
+        }
+    });
+    let _ = std::fs::remove_file(&tmp);
+    placed.flatten()
 }
 
 /// Write `e` into the log now (`guard_log`).
