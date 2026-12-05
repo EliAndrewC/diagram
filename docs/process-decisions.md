@@ -1335,6 +1335,17 @@ everything the fix-up's commit can reach (its crates and their reverse dependent
 select, spec-lint and the push checks over its delta); a main that moved meanwhile reruns whole. Built as 468 T203. Kept as he
 said: ONE fix-up per batch, and a fix-up that starts at the first one-pass red - both handed to the process reviewer.
 
+**Measured, too few batches** (468 T205, 2026-12-05 ~21:30Z; `dev/measurements/2026-12-05/468-t205-partial-rerun/results.md`,
+its table `reruns.txt`): of the four fix-up batches since the knob moved at 18:48Z, lane-213's runner predated T203's code,
+lane-214's fix-up touched the Makefile and `tests/hooks/hookrun.sh` (it reaches everything, 0 kept), and lane-215 and lane-216 kept
+only what the class table's lint row keeps (15 cover crates; 35 of 39 guard suites and 3 cover crates), through a defect - the
+keep reads only a fix-up's first red, not the reds appended later (filed 468 T222; lane-215 kept cover on a crate its fix-up
+changed). Re-runs on the fix-up's commit: 3.4, 4.5 and 2.1 min, against a median 3.7 min (1.3 to 11.9) for the day's 15 lint
+fix-ups at `full`. No later gate went red in a kept crate or suite. lane-216's landing run went red on the keep itself (no hooks
+stamp beside kept suites), cost 11.8 more gate minutes and a wrongful ejection, mended by c93861f36a (r259) and its
+misattribution filed as 468 T218. The reach rule's saving is unmeasured: measured again under 468 T223 once 6 or more batches run
+at `fixup-partial` with T222 fixed. What would reopen the value: a later gate red in a crate or suite a re-run kept.
+
 ## One repair builder for promotion's ejected commits (the GM, 2026-12-05)
 
 **DECIDED** (the GM, ~18:00Z, dictated: "I actually would like you to make this change now before we move forward"), after he
