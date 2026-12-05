@@ -2,6 +2,8 @@ use l7r_shared::tempdir::TempDir;
 
 use super::cli;
 
+mod worktree;
+
 /// `speckit <verb>` on a file holding `text`: (exit, stdout).
 fn run(d: &TempDir, verb: &str, text: &str) -> (i32, String) {
     let f = d.join("f.json");

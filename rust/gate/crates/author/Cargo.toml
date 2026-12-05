@@ -8,6 +8,9 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
+[package.metadata.l7r]
+reads = [".specify/scripts/bash/common.sh", ".specify/extensions/git/scripts/bash/create-new-feature.sh"]
+
 [dependencies]
 fancy-regex = { workspace = true }
 l7r_gate_core = { path = "../core" }

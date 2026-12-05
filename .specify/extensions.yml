@@ -13,19 +13,25 @@ hooks:
     condition: null
   before_specify:
   # DISABLED (GM 2026-07-27). This project does not use feature branches, spec-kit work included -
-  # every session already works in an isolated clone under .clones/, so a branch adds a second axis
-  # of isolation that buys nothing and breaks things (see the HEAD:main note in sync-with-main.sh).
+  # every session already works in its own worktree under /diagram/.worktrees/ (docs/worktrees.md,
+  # "The layout"), so a feature branch adds a second axis of isolation that buys nothing and, in
+  # 2026-07, broke things (history: the HEAD:main note in sync-with-main.sh). The branches a
+  # worktree carries are the tools' own - `coordinator`, `staging`, `develop`, `main` and a
+  # builder's `task/<feature>-<tasks>`, made by the handout's own command - never spec-kit's.
   # This hook is the ONLY thing that creates one: the core create-new-feature.sh has no --no-branch
   # flag and checks out unconditionally, but nothing else calls it. Downstream commands still need
-  # to know which feature is active - `export SPECIFY_FEATURE=NNN-slug`, which common.sh
-  # get_current_branch() returns AHEAD of asking git, so check_feature_branch() in setup-plan.sh
-  # and setup-tasks.sh is satisfied while you sit on main.
+  # to know which feature is active - `export SPECIFY_FEATURE=NNN-slug` (with
+  # SPECIFY_FEATURE_DIRECTORY=specs/NNN-slug), which common.sh get_current_branch() returns AHEAD
+  # of asking git, so check_feature_branch() in setup-plan.sh and setup-tasks.sh is satisfied on
+  # whatever branch the worktree carries. In a worktree `.git` is a file: common.sh's has_git()
+  # takes it, and get_repo_root() finds the worktree's own top by its .specify directory, never
+  # the checkout's (pinned by rust/gate/crates/author/src/speckit/tests/worktree.rs).
   - extension: git
     command: speckit.git.feature
     enabled: false
     optional: false
     prompt: Execute speckit.git.feature?
-    description: Create feature branch before specification (DISABLED - this project stays on main)
+    description: Create feature branch before specification (DISABLED - no feature branches; a session's worktree is its isolation)
     condition: null
   before_clarify:
   - extension: git
