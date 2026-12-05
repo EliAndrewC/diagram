@@ -11,19 +11,24 @@
 //!   (`promoting`); once develop moved, or before any snapshot, `promotion queue empty` - or `promotion: <m> waiting` while
 //!   staging holds changes no snapshot froze yet; a stuck snapshot names each cause and where its repair stands, `stuck - <cause>:
 //!   <repair state>` (470 T130, [`stuck`]), a taking of main in conflict among them whatever the state;
-//! - EACH STAGE'S RUN past the first ends its state (470 T130; the GM 2026-12-05, "which iteration are we on"): `(rechecking, run
-//!   2)` - promotion's each re-check after an ejection since the snapshot first frozen ([`promotion_run`]), validation's the batch's
-//!   attempt number ([`validating`]);
+//! - EACH STAGE'S RUN past the first follows its state's word, in the GM's form `(gate run #2)` (470 T130, the GM 2026-12-05: "which
+//!   iteration are we on"; 470 T131, the GM the same evening: a run after the first must never read as the first) - promotion's
+//!   each re-check after an ejection since the snapshot first frozen ([`promotion_run`]), `(rechecking run #2)`; validation's every
+//!   gate run of the batch, the gate beside its review and the re-run after a fix-up included ([`validating`]);
 //! - VALIDATION (develop -> main), the last batch formed while it is open: `<k> validating since HH:MM (<state>), <j> waiting`, its
 //!   state what runs - `gate`, `review`, `gate + review`, `fix-up`, `fix-up check`, `rechecking` (the re-run after a fix-up),
-//!   `rechecking + fix-up check` - or its end stage, `pushing`, `ejecting` or `splitting` (`validating`); else `validation queue
-//!   empty`, `validation: <j> waiting`, or `validation held[, <j> waiting]` under `make lane-hold`.
+//!   `rechecking + fix-up check` - or its end stage, `pushing`, `ejecting` or `splitting` (`validating`); a review or a fix-up check
+//!   runs until its reply is recorded (470 T131, [`replied`]); else `validation queue empty`, `validation: <j> waiting`, or
+//!   `validation held[, <j> waiting]` under `make lane-hold`.
 //!
 //! EACH STATE IS READ FROM THE RUNNERS' OWN LOG LINES (the task line: `snapshot`, `run`, `attribute`, `eject`, `batch`, `fixup`,
-//! `fixed`, `push`, and the review's `owed`, `beside` and `taken` - the log has no `reviewed` event), never `ps`.
+//! `fixed`, `push`, and the review's `owed`, `beside` and `taken` - the log has no `reviewed` event), never `ps`; and a review's or a
+//! fix-up check's end from its reply's line in the tier review's own log (`l7r-lane/findings.jsonl`, 470 T131: lane-214 read
+//! `review` for 19 minutes after its reply, the lane's log saying nothing until its `taken` line).
 //!
-//! HH:MM is the snapshot's or the batch line's `utc` in the machine's local time (`date`; the GM: "11:55 should be obvious"), no
-//! date, no am/pm, left out where the line has none; so the line changes only when a count or a start changes, never with a clock.
+//! H:MM is the snapshot's or the batch line's `utc` in the machine's local time, in 12-hour form (`date`'s `%-I:%M`; the GM: "11:55
+//! should be obvious", and 470 T131, "I would like to see 12-hour time instead of 24-hour time" - `since 1:57`), no date, no am/pm,
+//! left out where the line has none; so the line changes only when a count or a start changes, never with a clock.
 //!
 //! THE COUNTS ARE EACH STAGE'S OWN "CHANGES" (the task line): PROMOTION counts as the correctness runner does (`snapshot.rs`'s
 //! `chain`), the first-parent chain - `<n>` the snapshot line's `changes` (`develop`..S), `<m>` `git rev-list --first-parent S..staging`
@@ -45,6 +50,7 @@ use std::path::Path;
 use std::process::Command;
 
 use l7r_gate_core::Reply;
+use l7r_gate_reviews::reviews::tier_review;
 use l7r_shared::builder_pool;
 use l7r_shared::builder_queue::task_refs::{branch_of, TASK_BRANCHES};
 use serde_json::Value;
@@ -73,6 +79,7 @@ pub fn cli(cwd: &Path) -> Reply {
 pub fn line(common: &Path, cwd: &Path) -> String {
     let text = std::fs::read_to_string(log::path(common)).unwrap_or_default();
     let lines: Vec<&str> = text.lines().rev().collect();
+    let replies = std::fs::read_to_string(tier_review::path(common)).unwrap_or_default();
     let developed = hand_ins(
         cwd,
         "develop",
@@ -81,7 +88,12 @@ pub fn line(common: &Path, cwd: &Path) -> String {
     );
     [
         promotion(&lines, common, cwd),
-        validation(&lines, &developed, hold::standing(common).is_some()),
+        validation(
+            &lines,
+            &replies,
+            &developed,
+            hold::standing(common).is_some(),
+        ),
     ]
     .join(SEP)
 }
@@ -145,7 +157,7 @@ fn staged_after(cwd: &Path, from: &str) -> usize {
     .unwrap_or(0)
 }
 
-/// ` since HH:MM`: a log line's `utc` in local time ([`clock`]), or nothing where it has none `date` reads.
+/// ` since H:MM`: a log line's `utc` in local time ([`clock`]), or nothing where it has none `date` reads.
 fn since(v: &Value) -> String {
     v["utc"]
         .as_str()
@@ -154,11 +166,11 @@ fn since(v: &Value) -> String {
         .unwrap_or_default()
 }
 
-/// `utc`'s HH:MM in the machine's local time (the standard library reads no time zone, so `date` answers, as `reviews::local_time`
+/// `utc`'s 12-hour H:MM, no am/pm (470 T131), in the machine's local time (the standard library reads no time zone, so `date` answers, as `reviews::local_time`
 /// asks it), or in `zone` where one is given (a test's `TZ`); none where `date` did not read it.
 fn clock(utc: &str, zone: Option<&str>) -> Option<String> {
     let mut c = Command::new("date");
-    c.args(["-d", utc, "+%H:%M"]);
+    c.args(["-d", utc, "+%-I:%M"]);
     if let Some(z) = zone {
         c.env("TZ", z);
     }
@@ -176,10 +188,11 @@ fn waiting(m: usize) -> String {
     }
 }
 
-/// The state's run tail (470 T130; the GM 2026-12-05, "which iteration are we on"): `, run <k>`, nothing for the first run.
+/// The run tail of a state's word (470 T130; the GM 2026-12-05, "which iteration are we on"), in the GM's form (470 T131, `(gate
+/// run #2)`): ` run #<k>`, nothing for the first run.
 fn run_no(k: usize) -> String {
     if k > 1 {
-        format!(", run {k}")
+        format!(" run #{k}")
     } else {
         String::new()
     }
@@ -243,7 +256,8 @@ fn promotion(lines: &[&str], common: &Path, cwd: &Path) -> String {
             if ejected && matches!(p, Promoting::Is("rechecking")) {
                 runs += 1;
             }
-            let state = match (p, conflict) {
+            // the state's word, its run after it, then what it names: `stuck run #2 - develop red: r2 queued`
+            let (word, rest) = match (p, conflict) {
                 (Promoting::Stuck(owed), c) => {
                     let mut causes: Vec<String> = Vec::new();
                     for x in owed.iter().filter_map(|x| repairs.cause(x)).chain(c) {
@@ -252,18 +266,18 @@ fn promotion(lines: &[&str], common: &Path, cwd: &Path) -> String {
                         }
                     }
                     if causes.is_empty() {
-                        "stuck".to_owned()
+                        ("stuck", String::new())
                     } else {
-                        format!("stuck - {}", causes.join("; "))
+                        ("stuck", format!(" - {}", causes.join("; ")))
                     }
                 }
-                (Promoting::Is(s), Some(c)) => format!("{s}; stuck - {c}"),
-                (Promoting::Is(s), None) => s.to_owned(),
+                (Promoting::Is(s), Some(c)) => (s, format!("; stuck - {c}")),
+                (Promoting::Is(s), None) => (s, String::new()),
             };
             let n = v["changes"].as_array().map_or(0, Vec::len);
             let m = staged_after(cwd, v["snapshot"].as_str().unwrap_or("develop"));
             return format!(
-                "{n} promoting{} ({state}{}){}",
+                "{n} promoting{} ({word}{}{rest}){}",
                 since(v),
                 run_no(runs),
                 waiting(m)
@@ -332,9 +346,9 @@ fn promoting<'a>(v: &Value, newer: &'a [Value], after: bool) -> Option<Promoting
     })
 }
 
-/// VALIDATION (develop -> main): the last batch formed, from the lane's log read from its end (`lines`, newest first), and
-/// `developed`, the hand-ins on `develop` not on `origin/main`.
-fn validation(lines: &[&str], developed: &BTreeSet<String>, held: bool) -> String {
+/// VALIDATION (develop -> main): the last batch formed, from the lane's log read from its end (`lines`, newest first), the tier
+/// review's log (`replies`, its text) and `developed`, the hand-ins on `develop` not on `origin/main`.
+fn validation(lines: &[&str], replies: &str, developed: &BTreeSet<String>, held: bool) -> String {
     let mut seen: Vec<Value> = Vec::new();
     for l in lines.iter().filter(|l| l.contains("\"batch\":")) {
         let Ok(v) = serde_json::from_str::<Value>(l) else {
@@ -347,7 +361,13 @@ fn validation(lines: &[&str], developed: &BTreeSet<String>, held: bool) -> Strin
         let id = v["batch"].as_str().unwrap_or_default();
         let mut own: Vec<Value> = seen.into_iter().filter(|x| x["batch"] == id).collect();
         own.reverse();
-        let Some(state) = validating(&own) else {
+        let answers: Vec<Value> = replies
+            .lines()
+            .filter(|l| l.contains(id))
+            .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+            .filter(|x| x["batch"] == id)
+            .collect();
+        let Some(state) = validating(&own, &answers) else {
             break;
         };
         let changes: Vec<&str> = v["changes"]
@@ -394,7 +414,8 @@ struct Running {
 /// `fix-up check` - else the end stage alone. Read from the runner's own lines (`run::snapshot::review`, `fixup`):
 /// - the gate runs from the `batch` line (and `carry`, `again`, a `flaky` run again, and a `taken` line, the landing's gate after a
 ///   reply), beside an owed review until its `beside` line, and ends at a `run`;
-/// - the review from its `owed` line with `review`, the fix-up check from one with `fixup` too, both to a `taken` `review`;
+/// - the review from its `owed` line with `review`, the fix-up check from one with `fixup` too, both to their reply recorded
+///   (`replies`, the batch's lines of the tier review's log, [`replied`]; 470 T131) or a `taken` `review`;
 /// - the fix-up from its `fixup` line to its `fixed` line, then `rechecking` (468 T203's re-run after a fix-up, read as the
 ///   `fixed` line and the run after it) to the next `beside` or `run`;
 /// - a green `run` or a `push` `pushing`; a red `run`, an `attribute` or a prefix's `run` (`halve.rs`) `splitting`; an `eject`
@@ -402,8 +423,13 @@ struct Running {
 ///
 /// A batch whose lines say nothing runs (none of the above standing) reads `gate`: the runner is between its steps.
 ///
-/// Its RUN (470 T130), past the first, ends the state - `gate, run 3` - the batch's attempt number, `attempts/<batch>-<k>.log`'s `k`.
-fn validating(own: &[Value]) -> Option<String> {
+/// Its RUN past the first follows the gate's word, or the end stage's - `gate run #3` (470 T130, in the GM's form since 470 T131) -
+/// counting EVERY gate run of the batch: each `beside` (the gate run beside a review or a fix-up check) and each `run` line, one more
+/// while a gate is under way (or the runner is between its steps, the next a gate). WHY: the runner's attempt number (`attempts/
+/// <batch>-<k>.log`'s `k`) counts `run` lines alone, so lane-214's re-run after its fix-up, a `beside`, read as the first - a bare
+/// `(gate)` - and it landed as `1 run(s)`. A re-run after a fix-up is never the first: run #2 at least. A state with no gate or end
+/// stage in it (`review + fix-up`) says no run.
+fn validating(own: &[Value], replies: &[Value]) -> Option<String> {
     let mut r = Running {
         gate: true,
         ..Running::default()
@@ -417,10 +443,11 @@ fn validating(own: &[Value]) -> Option<String> {
             "taken" if x["why"] == "fixup" => r.fixup = false,
             "taken" => (r.review, r.check, r.gate, r.end) = (false, false, !r.recheck, None),
             "owed" if x[l7r_shared::lane_log::REVIEW_FIELD].is_string() => {
+                let open = !replied(x, replies);
                 if x["fixup"].is_string() {
-                    r.check = true;
+                    r.check = open;
                 } else {
-                    r.review = true;
+                    r.review = open;
                 }
                 r.end = None;
             }
@@ -442,11 +469,27 @@ fn validating(own: &[Value]) -> Option<String> {
             _ => {}
         }
     }
+    // every gate run of the batch so far: each `beside` and each `run` (a prefix's too, a halving's own gate)
+    let ran = own
+        .iter()
+        .filter(|x| x["event"] == "beside" || x["event"] == "run")
+        .count();
+    let idle = !(r.gate || r.recheck || r.review || r.fixup || r.check);
+    let under_way = r.end.is_none() && (r.gate || r.recheck || idle);
+    let k = ran + usize::from(under_way);
+    let k = if r.recheck && r.end.is_none() {
+        k.max(2)
+    } else {
+        k
+    };
+    let gate = format!(
+        "{}{}",
+        if r.recheck { "rechecking" } else { "gate" },
+        run_no(k)
+    );
     let mut parts: Vec<&str> = Vec::new();
-    if r.recheck {
-        parts.push("rechecking");
-    } else if r.gate {
-        parts.push("gate");
+    if r.recheck || r.gate || idle {
+        parts.push(&gate);
     }
     for (on, word) in [
         (r.review, "review"),
@@ -457,16 +500,24 @@ fn validating(own: &[Value]) -> Option<String> {
             parts.push(word);
         }
     }
-    // the attempt under way: the runner numbers each the batch's `run` lines so far plus one (`runner/run.rs`), so while a gate
-    // runs it is one past them, else the last run's
-    let ran = own.iter().filter(|x| x["event"] == "run").count();
-    let under_way = r.end.is_none() && (r.gate || r.recheck);
-    let state = match (r.end, parts.is_empty()) {
-        (Some(end), _) => end.to_owned(),
-        (None, true) => "gate".to_owned(),
-        (None, false) => parts.join(" + "),
+    Some(match r.end {
+        Some(end) => format!("{end}{}", run_no(k)),
+        None => parts.join(" + "),
+    })
+}
+
+/// Whether the review or fix-up check owed line `x` asks has its reply recorded in `replies` (the batch's lines of the tier review's
+/// log, `l7r_gate_reviews::reviews::tier_review`'s): a review by a `reviewed` line no older than `x`, a check by the `fixed` or
+/// `voided` line of its fix-up's commit. A line with no time to compare reads every `reviewed` line as after it.
+fn replied(x: &Value, replies: &[Value]) -> bool {
+    let after = |l: &Value| match (x["utc"].as_str(), l["utc"].as_str()) {
+        (Some(asked), Some(said)) => said >= asked,
+        _ => true,
     };
-    Some(format!("{state}{}", run_no(ran + usize::from(under_way))))
+    replies.iter().any(|l| match x["fixup"].as_str() {
+        Some(c) => (l["event"] == "fixed" || l["event"] == "voided") && l["commit"] == c,
+        None => l["event"] == "reviewed" && after(l),
+    })
 }
 
 mod stuck;
