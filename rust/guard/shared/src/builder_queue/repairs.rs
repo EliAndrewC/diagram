@@ -397,13 +397,22 @@ fn ruled(r: &mut Repair, common: &Path, lane: &[Value], feature: &str) {
 
 /// A BATCH'S FIX-UP ENTRY `e`, where it is open (the module's doc): unanswered, its batch awaiting its fix-up, the batch's ref
 /// still at the `fixup` line's base. Its changes are the batch's as carried.
-fn fixup(common: &Path, e: &Value, lane: &[Value], dones: &[&Value]) -> Option<Repair> {
+/// `batches` are the lane's lines by their batch, in the log's order ([`by_batch`]).
+// GUARD_EDIT_OK: feature 470 T135 - a fix-up's batch read from the lines gathered by batch once, not a pass of the lane an entry
+fn fixup(
+    common: &Path,
+    e: &Value,
+    lane: &[Value],
+    batches: &std::collections::BTreeMap<&str, Vec<&Value>>,
+    dones: &[&Value],
+) -> Option<Repair> {
     let id = e["repair"].as_str().filter(|i| !i.is_empty())?;
     let batch = e["batch"].as_str()?;
-    let own: Vec<Value> = lane
-        .iter()
-        .filter(|l| l["batch"] == batch)
-        .cloned()
+    let own: Vec<Value> = batches
+        .get(batch)
+        .into_iter()
+        .flatten()
+        .map(|l| (*l).clone())
         .collect();
     if crate::lane_log::state_of(&own) != crate::lane_log::BatchState::Fixing {
         return None;
@@ -492,8 +501,9 @@ fn tasks_of(changes: &[String], dones: &[&Value], e: &Value, key: &str) -> Vec<S
 /// builder was briefed; that builder's hand-in answers what it was briefed for and the entry stays open for the rest, never closed
 /// over a change no one repaired. An entry that never grew is answered whole by its one hand-in, as before: its brief's `T=` is
 /// its tasks.
-fn unanswered(tasks: Vec<String>, dones: &[&Value], id: &str, key: &str) -> Option<Vec<String>> {
-    let answers: Vec<&&Value> = dones.iter().filter(|d| d["repair_of"] == id).collect();
+/// `answers` are the done and moot lines naming the entry in `repair_of`, in the log's order (470 T135: gathered once by
+/// [`by_repair`], not a pass of the pool's log an entry).
+fn unanswered(tasks: Vec<String>, answers: &[&Value], key: &str) -> Option<Vec<String>> {
     if answers.is_empty() {
         return Some(tasks);
     }
@@ -517,6 +527,29 @@ fn unanswered(tasks: Vec<String>, dones: &[&Value], id: &str, key: &str) -> Opti
         .cloned()
         .collect();
     (!left.is_empty()).then_some(left)
+}
+
+// GUARD_EDIT_OK: feature 470 T135 - the lines answering each repair gathered in one pass
+/// The lines of `dones` answering each repair (their `repair_of`), in the log's order, gathered in one pass (470 T135).
+fn by_repair<'a>(dones: &[&'a Value]) -> std::collections::BTreeMap<&'a str, Vec<&'a Value>> {
+    let mut by: std::collections::BTreeMap<&str, Vec<&Value>> = std::collections::BTreeMap::new();
+    for d in dones {
+        if let Some(r) = d["repair_of"].as_str() {
+            by.entry(r).or_default().push(d);
+        }
+    }
+    by
+}
+
+/// The lane's lines by their `batch`, in the log's order, gathered in one pass (470 T135: [`fixup`] read the whole lane an entry).
+fn by_batch(lane: &[Value]) -> std::collections::BTreeMap<&str, Vec<&Value>> {
+    let mut by: std::collections::BTreeMap<&str, Vec<&Value>> = std::collections::BTreeMap::new();
+    for l in lane {
+        if let Some(b) = l["batch"].as_str() {
+            by.entry(b).or_default().push(l);
+        }
+    }
+    by
 }
 
 /// A feature's key, the digits its spec directory or `F=` opens with: `464` of `464-develop-to-main-tier`.
@@ -570,25 +603,43 @@ pub fn open_with(common: &Path, ticks: &mut crate::speckit::tasks::TextsAt) -> V
     }
     let lane = lines(&dir.join(crate::lane_wake::FILE));
     let pool = lines(&common.join(super::LOG));
+    open_in(common, ticks, entries, &lane, &pool)
+}
+
+// GUARD_EDIT_OK: feature 470 T135 - the repairs read over a ranking's own parsed logs
+/// [`open_with`] over the repair `entries` (none: none open), the lane's log `lane` and the pool's log `pool` as the caller parsed
+/// them: a ranking's [`super::facts::Reads`] (470 T135: the offer parsed both again, twice the lane's).
+fn open_in(
+    common: &Path,
+    ticks: &mut crate::speckit::tasks::TextsAt,
+    entries: Vec<Value>,
+    lane: &[Value],
+    pool: &[Value],
+) -> Vec<Repair> {
+    if entries.is_empty() {
+        return Vec::new();
+    }
     // a `moot` line (464 T97, `make repair-moot`) answers its entry as a done line's `repair_of` does, every kind alike (rule 2)
     let dones: Vec<&Value> = pool
         .iter()
         .filter(|l| l["event"] == "done" || l["event"] == crate::lane_log::MOOT)
         .collect();
+    let answers_of = by_repair(&dones);
     // 472 T13: every commit the entries below ask of a branch, answered in one read a branch
     let mut asks = Vec::new();
     for e in &entries {
-        staged::asks(e, &lane, &dones, &mut asks);
+        staged::asks(e, lane, &|id| answers_of.contains_key(id), &mut asks);
         if alone::is(e, &lane) && !dones.iter().any(|d| d["repair_of"] == e["repair"]) {
             asks.extend(alone::ask(e, &lane));
         }
     }
     let known = staged::Ancestry::of(common, &asks);
     let mut out = Vec::new();
-    let ejects_of = ejects_by_repair(&lane);
+    let ejects_of = ejects_by_repair(lane);
+    let batches = by_batch(lane);
     for e in entries {
         if e["kind"] == FIXUP {
-            out.extend(fixup(common, &e, &lane, &dones));
+            out.extend(fixup(common, &e, lane, &batches, &dones));
             continue;
         }
         // a `why` `main` entry is filed with no eject line and no task (464 T03, `staged.rs`)
@@ -618,7 +669,8 @@ pub fn open_with(common: &Path, ticks: &mut crate::speckit::tasks::TextsAt) -> V
         let feature = e["feature"].as_str().unwrap_or_default();
         let key = key_of(feature);
         // GUARD_EDIT_OK: feature 468 T200 - a joined entry answered task by task, the tasks its hand-ins left its tasks now
-        let Some(tasks) = unanswered(tasks_of(&changes, &dones, &e, &key), &dones, id, &key) else {
+        let answers = answers_of.get(id).map_or(&[][..], Vec::as_slice);
+        let Some(tasks) = unanswered(tasks_of(&changes, &dones, &e, &key), answers, &key) else {
             continue;
         };
         // later than the ejected changes' own hand-ins, else than the last `eject` line where no done line names them (461 T26, D14):
@@ -689,13 +741,27 @@ fn landed(ticks: &mut crate::speckit::tasks::TextsAt, tasks: &[String], key: &st
 /// held trees.
 #[must_use]
 pub fn offer(common: &Path, held: &[Tree]) -> Offer {
+    let lane = lines(
+        &common
+            .join(crate::lane_wake::DIR)
+            .join(crate::lane_wake::FILE),
+    );
+    offer_in(common, held, &lane, &lines(&common.join(super::LOG)))
+}
+
+// GUARD_EDIT_OK: feature 470 T135 - the offer over a ranking's own parsed logs
+/// [`offer`] over the lane's log `lane` and the pool's log `pool` as a ranking parsed them ([`super::facts::Reads`], 470 T135).
+#[must_use]
+pub(super) fn offer_in(common: &Path, held: &[Tree], lane: &[Value], pool: &[Value]) -> Offer {
     let mut o = Offer::default();
-    let open = open(common);
+    let entries = lines(&common.join(crate::lane_wake::DIR).join(FILE));
+    let mut ticks = crate::speckit::tasks::TextsAt::new(common, "origin/main");
+    let open = open_in(common, &mut ticks, entries, lane, pool);
     // 472 T13: each `with` entry's revert asked of `develop` in one read
     let asks: Vec<_> = open.iter().filter_map(staged::waits_ask).collect();
     let known = staged::Ancestry::of(common, &asks);
     // GUARD_EDIT_OK: feature 468 T141 - a repair the lane's runner owns passed over, never handed to the session
-    let owned = runner_owned_why(common);
+    let owned = runner_owned_in(common, lane);
     // GUARD_EDIT_OK: feature 468 T163 - a repair held, set aside by a SCHED_OK or waiting on a tooling fix passed over
     let mut aside = set_aside::Reader::new(common);
     for r in open {
@@ -768,6 +834,15 @@ pub fn runner_owned_why(common: &Path) -> Vec<(String, &'static str)> {
             .join(crate::lane_wake::DIR)
             .join(crate::lane_wake::FILE),
     );
+    runner_owned_in(common, &lane)
+}
+
+// GUARD_EDIT_OK: feature 470 T135 - the runner's repairs read over the offer's lane log
+/// [`runner_owned_why`] over the lane's log `lane` as the caller parsed it (470 T135).
+fn runner_owned_in(common: &Path, lane: &[Value]) -> Vec<(String, &'static str)> {
+    if !crate::tiers::runner_dispatches(common) {
+        return Vec::new();
+    }
     let mut last: std::collections::BTreeMap<&str, bool> = std::collections::BTreeMap::new();
     for l in lane.iter().filter(|l| l["event"] == "owed") {
         if let Some(r) = l["repair"].as_str().filter(|r| !r.is_empty()) {

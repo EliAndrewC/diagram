@@ -915,7 +915,8 @@ pub fn handout<'a>(work: &[&'a Ranked]) -> (Vec<&'a Ranked>, Option<Ranked>) {
 /// unlisted performance tasks, ranked by the policy, `prefer` the caller's feature key (empty for none).
 #[must_use]
 pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
-    // GUARD_EDIT_OK: feature 463 T006 - the common directory through the layout resolver, the coordinator's worktree's too
+    let _memo = super::memo::Scope::begin(); // GUARD_EDIT_OK: feature 470 T135 - reads kept a ranking
+                                             // GUARD_EDIT_OK: feature 463 T006 - the common directory through the layout resolver, the coordinator's worktree's too
     let common = super::common_of(clone);
     let trees = crate::builder_pool::read(&common);
     let held: Vec<Tree> = trees.iter().filter(|t| !t.free()).cloned().collect();
@@ -950,8 +951,8 @@ pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
             .map(|d| boxes(d, &reads).0.into_iter().map(|(id, _)| id).collect())
             .unwrap_or_default()
     };
-    let owed = on_main::read(clone, &common, &open_of);
-    let offered = super::repairs::offer(&common, &held);
+    let owed = on_main::read_from(clone, reads.pool(), reads.lane(), &open_of); // GUARD_EDIT_OK: 470 T135
+    let offered = super::repairs::offer_in(&common, &held, reads.lane(), reads.pool());
     let ground = Ground {
         clone,
         held: &held,

@@ -53,6 +53,12 @@ fn foreign_queue(dir: &Path) -> bool {
 /// The feature directories' names under `clone/specs` this module names, in name order (the module's doc).
 #[must_use]
 pub fn features(clone: &Path) -> Vec<String> {
+    // GUARD_EDIT_OK: feature 470 T135 - read once a ranking (three walks asked it)
+    super::memo::kept("unqueued", clone, || read_features(clone))
+}
+
+/// [`features`] read afresh.
+fn read_features(clone: &Path) -> Vec<String> {
     let dirs: Vec<_> = std::fs::read_dir(clone.join("specs"))
         .map(|d| {
             d.filter_map(Result::ok)

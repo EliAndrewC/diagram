@@ -553,14 +553,17 @@ fn active(
 
 /// The clone's features by their last task-start, the latest first: (feature, its last start).
 fn started(git_dir: &Path) -> Result<Vec<(String, String)>, String> {
-    let mut last: Vec<(String, String)> = Vec::new();
-    for row in rows(&git_dir.join("task-starts.jsonl"))? {
-        let (feature, utc) = (field(&row, "feature"), field(&row, "utc"));
-        last.retain(|(f, _)| f != feature);
-        last.push((feature.to_owned(), utc.to_owned()));
-    }
-    last.reverse();
-    Ok(last)
+    // GUARD_EDIT_OK: feature 470 T135 - read once a ranking (three walks asked it)
+    crate::builder_queue::memo::kept("started", git_dir, || {
+        let mut last: Vec<(String, String)> = Vec::new();
+        for row in rows(&git_dir.join("task-starts.jsonl"))? {
+            let (feature, utc) = (field(&row, "feature"), field(&row, "utc"));
+            last.retain(|(f, _)| f != feature);
+            last.push((feature.to_owned(), utc.to_owned()));
+        }
+        last.reverse();
+        Ok(last)
+    })
 }
 
 /// THE SCHEDULING POLICY'S CLASS PICK (461 T104, US6, FR-011: the policy replaces "`set_down_hooks`' `next_performance`", none left

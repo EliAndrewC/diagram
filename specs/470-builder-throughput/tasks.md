@@ -32,6 +32,10 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T140 [bugfix] 470 T133's pool-idle Stop guard names a pick while the builder count is full: on 2026-12-05 ~21:50Z it refused the Stop for 468 T221 ('/diagram/.worktrees/b3 is free') though 4 trees were held at the count of 4 and make builder-tree refused a brief for exactly that ('4 builders' trees are held, at or past the builder count of 4'), then after SCHED_OK for one pick named the next; read the count (the sampler's stepped one, 470 T66) and the memory line as builder-tree does, and pass the Stop when the tool itself would refuse every pick, quoting that reason; red-first on a full count with a free tree
       research: rendering
+- [ ] T141 [bugfix] the pool-idle Stop's lane rule parses lane.jsonl four more times a Stop: judge_lane's heartbeat::stall/standing 455M, lane_wake::waiting 235M, holds 211M, owed::dispatch_owed 210M of a 2.04G-instruction Stop with a free tree (callgrind, 2026-12-05, after 470 T135 cut idle_past to 1.16G) - parse the lane log once a Stop and share it; rust/guard/src/guards/pool_idle_hooks.rs judge_lane, rust/guard/shared/src/lane_wake/
+      research: rendering
+- [ ] T142 [bugfix] the ranking's log parse is its floor: facts::Reads::of parses builder-pool.log (9,290 lines) and l7r-lane/lane.jsonl (9,615) into serde_json Values, 246M instructions plus 64M to drop them, 0.31 of make builder-next's 1.17G after 470 T135 (callgrind 2026-12-05); under ~200 ms needs a typed parse of the fields read or a derived cache keyed by file size and mtime; rust/guard/shared/src/builder_queue/facts.rs, lane_log.rs lines_of
+      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

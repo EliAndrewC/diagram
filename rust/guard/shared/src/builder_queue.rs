@@ -71,6 +71,8 @@ mod facts;
 pub mod policy;
 // GUARD_EDIT_OK: feature 470 T16 - the open FAITHFUL features no queue or start names, walked by the policy
 pub mod unqueued;
+// GUARD_EDIT_OK: feature 470 T135 - one ranking's repeated reads kept for its length
+pub mod memo;
 // GUARD_EDIT_OK: feature 468 T90 - a GM wait held only by an open GM question
 pub mod gm;
 // GUARD_EDIT_OK: feature 468 T94 - a lane-condition wait the tool checks

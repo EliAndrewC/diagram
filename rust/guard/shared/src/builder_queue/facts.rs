@@ -16,6 +16,13 @@ pub(super) fn key_of(dir: &Path) -> String {
     name.chars().take_while(char::is_ascii_digit).collect()
 }
 
+/// The repairs answered moot, and each repair's `done` commits ([`Reads`]' `answered`).
+type Answered = (BTreeSet<String>, BTreeMap<String, Vec<String>>);
+
+/// A `done` line of the pool's log ([`Reads`]' `dones`): its tasks as (feature, task), each read by its own feature, and the entry
+/// it names (`"entry": k`), none where it names none.
+type Done = (Vec<(String, String)>, Option<usize>);
+
 /// THE READS EVERY BOARD OF A RANKING SHARES (472 T12): the pool's log, the lane's log, the hand-ins and the done refs, read once
 /// a ranking, and which repair-answering commits `origin/main` holds, asked once and only where a board asks it. Each board read
 /// them afresh - the lane's log (1.0 MB) and the pool's (0.64 MB, twice) parsed per board and a `git merge-base --is-ancestor` a
@@ -28,6 +35,16 @@ pub struct Reads {
     /// 463 T149); a read that failed, none.
     pub refs: BTreeSet<String>,
     on_main: std::cell::OnceCell<BTreeSet<String>>,
+    // GUARD_EDIT_OK: feature 470 T135 - the lane log's index by commit, built once a ranking where a board asks it
+    /// The lane's log by the commits its lines name ([`crate::lane_log::Mentions`]), built the first time a board asks (470 T135).
+    index: std::cell::OnceCell<crate::lane_log::Mentions>,
+    /// The repairs a `moot` line answers and each repair's `done` commits, from the pool's log in one pass the first time a board asks
+    /// ([`crate::lane_log::moots`], [`crate::lane_log::answers`]; 470 T135).
+    answered: std::cell::OnceCell<Answered>,
+    /// The pool log's `done` lines, each its tasks with their own features ([`crate::lane_log::own`]) and the entry it names, read
+    /// once a ranking the first time a board asks (470 T135: each board split every line of the log, 0.5 of the ranking's 2.5
+    /// billion instructions on 2026-12-05).
+    dones: std::cell::OnceCell<Vec<Done>>,
     /// Each spec file read ([`Reads::spec`]), by its path in the clone: a ranking asked `tasks.md` and `plan.md` of one feature up
     /// to five times, each a `git show` at `staged` - 65 of a `make builder-next`'s 118 git starts, for 33 files (472 T13, observed
     /// 2026-12-02 by a git shim on PATH logging every call).
@@ -53,6 +70,9 @@ impl Reads {
             all,
             refs,
             on_main: std::cell::OnceCell::new(),
+            index: std::cell::OnceCell::new(),
+            answered: std::cell::OnceCell::new(),
+            dones: std::cell::OnceCell::new(),
             texts: std::cell::RefCell::default(),
             common: common.to_path_buf(),
         }
@@ -61,6 +81,60 @@ impl Reads {
     /// The lane's log, as read once a ranking (468 T94: a lane wait's batch).
     pub(super) fn lane(&self) -> &[Value] {
         &self.lane
+    }
+
+    /// The pool's log, as read once a ranking (470 T135: `policy::on_main` parsed it again).
+    pub(super) fn pool(&self) -> &[Value] {
+        &self.pool
+    }
+
+    /// Whether the repair `r` is answered: a `moot` line of the pool's log answers it ([`crate::lane_log::mooted`]), or a `done`
+    /// line answering it names a commit `origin/main` holds ([`crate::lane_log::answered_on_main`]) - their rules, the pool's log
+    /// gathered once a ranking (470 T135: a pass of it an ejected hand-in, 0.5 of the ranking's 2.5 billion instructions).
+    fn answered(&self, clone: &Path, r: &str) -> bool {
+        let (moots, answers) = self.answered.get_or_init(|| {
+            let own = |s: &&str| (*s).to_owned();
+            let answers = crate::lane_log::answers(&self.pool);
+            (
+                crate::lane_log::moots(&self.pool).iter().map(own).collect(),
+                answers
+                    .into_iter()
+                    .map(|(r, cs)| (r.to_owned(), cs.iter().map(own).collect()))
+                    .collect(),
+            )
+        });
+        !r.is_empty()
+            && (moots.contains(r)
+                || answers
+                    .get(r)
+                    .is_some_and(|cs| cs.iter().any(|c| self.on_main(clone, c))))
+    }
+
+    /// The pool log's `done` lines read once a ranking ([`Reads`]' `dones`).
+    fn dones(&self) -> &[Done] {
+        self.dones.get_or_init(|| {
+            self.pool
+                .iter()
+                .filter(|row| row["event"] == "done")
+                .map(|row| {
+                    let detail = row["detail"].as_str().unwrap_or_default();
+                    let (feature, ids) = detail.split_once(' ').unwrap_or_default();
+                    let tasks = list(ids)
+                        .iter()
+                        .map(|t| crate::lane_log::own(feature, t))
+                        .map(|(f, t)| (f.to_owned(), t.to_owned()))
+                        .collect();
+                    let entry = row["entry"].as_u64().and_then(|k| usize::try_from(k).ok());
+                    (tasks, entry)
+                })
+                .collect()
+        })
+    }
+
+    /// The lane's log indexed by commit, built once a ranking (470 T135).
+    fn mentions(&self) -> &crate::lane_log::Mentions {
+        self.index
+            .get_or_init(|| crate::lane_log::Mentions::new(&self.lane))
     }
 
     /// The features the pool's hand-ins name, by key: those `policy::on_main::read` asks the open boxes of (472 T31).
@@ -222,20 +296,17 @@ pub fn facts_in(clone: &Path, dir: &Path, trees: &[Tree], reads: &Reads) -> Fact
         })
         .collect();
     let (mut dones, mut named): (BTreeMap<String, usize>, Vec<_>) = (BTreeMap::new(), Vec::new());
-    for row in &reads.pool {
-        let detail = row["detail"].as_str().unwrap_or_default();
-        let (feature, ids) = detail.split_once(' ').unwrap_or_default();
+    // GUARD_EDIT_OK: feature 470 T135 - the done lines split once a ranking, not once a board
+    for (owned, entry) in reads.dones() {
         // each task read by its own feature (470 T37): `472 472:T26,470:T27` is 472's T26 and 470's T27, never a T27 of 472's
-        let tasks: Vec<String> = list(ids)
+        let tasks: Vec<String> = owned
             .iter()
-            .map(|t| crate::lane_log::own(feature, t))
             .filter(|(f, _)| *f == key)
-            .map(|(_, t)| t.to_owned())
+            .map(|(_, t)| t.clone())
             .collect();
-        if row["event"] != "done" || tasks.is_empty() {
+        if tasks.is_empty() {
             continue;
         }
-        let entry = row["entry"].as_u64().and_then(|k| usize::try_from(k).ok());
         match entry.filter(|k| *k > 0) {
             Some(k) => named.push((tasks, k)),
             None => {
@@ -405,7 +476,7 @@ pub(super) fn ejections(
     ticked: &BTreeSet<String>,
 ) -> (BTreeMap<String, String>, BTreeMap<String, String>) {
     let (mut ejected, mut filed) = (BTreeMap::new(), BTreeMap::new());
-    let (lane, pool, all) = (&reads.lane, &reads.pool, &reads.all);
+    let (lane, all) = (&reads.lane, &reads.all);
     if !lane.iter().any(|l| l["event"] == "eject") {
         return (ejected, filed);
     }
@@ -426,20 +497,20 @@ pub(super) fn ejections(
     // 464 T97: a hand-in whose repair `make repair-moot` answered - its change already on origin/main - is ejected no more; nor
     // (465 T04) one whose repair's done commit is on origin/main, an integrate repair's, which hands nothing in to the lane
     // 472 T12: every such commit asked once a ranking ([`Reads::on_main`]), not a `git merge-base` each
-    let on_main = |c: &str| reads.on_main(clone, c);
+    // 470 T135: every lane line naming a commit read through the index (its 7-byte key, which `moot`'s commits, all read ejected
+    // first, have), never the whole log a hand-in; the repair's answers gathered once a ranking
+    let index = reads.mentions();
     let moot = |c: &str| {
-        lane.iter()
+        index
+            .lines(c, lane)
             .rev()
             .find(|l| l["event"] == "eject" && l["change"].as_str() == Some(c))
             .and_then(|l| l["repair"].as_str())
-            .is_some_and(|r| {
-                crate::lane_log::mooted(pool, r).is_some()
-                    || crate::lane_log::answered_on_main(pool, r, on_main)
-            })
+            .is_some_and(|r| reads.answered(clone, r))
     };
     for (_, tasks) in &ours {
         for t in tasks {
-            if let Some((e, repair)) = crate::lane_log::ejected_task(all, lane, key, t) {
+            if let Some((e, repair)) = index.ejected_task(all, lane, key, t) {
                 if !moot(&e.commit) {
                     ejected.insert(t.clone(), repair);
                 }
@@ -452,7 +523,7 @@ pub(super) fn ejections(
     // that could answer it, asked in one [`held_by`] (472 T12), not a `git merge-base` each
     let waiting: Vec<_> = ours
         .iter()
-        .filter(|(h, _)| crate::lane_log::ejected(&h.commit, lane) && !moot(&h.commit))
+        .filter(|(h, _)| index.ejected(&h.commit, lane) && !moot(&h.commit))
         .filter_map(|(h, tasks)| {
             let task = tasks.iter().find(|t| !ticked.contains(*t))?;
             let newest = ours
@@ -460,7 +531,7 @@ pub(super) fn ejections(
                 .rev()
                 .find(|(_, ts)| ts.contains(task))
                 .map_or(h.commit.as_str(), |(o, _)| o.commit.as_str());
-            let could = newest != h.commit && !crate::lane_log::ejected(newest, lane);
+            let could = newest != h.commit && !index.ejected(newest, lane);
             Some((h, tasks, task, newest, could))
         })
         .collect();

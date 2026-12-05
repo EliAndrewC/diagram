@@ -198,7 +198,24 @@ fn git(clone: &Path, args: &[&str], commits: &[&String]) -> Option<String> {
 /// pool's log and each key's open boxes by `open_of` (in `tasks.md`'s order, none for a key with no directory).
 pub fn read(clone: &Path, common: &Path, open_of: &dyn Fn(&str) -> Vec<String>) -> Vec<Owed> {
     let pool = crate::lane_log::lines_of(&common.join(super::super::LOG));
-    let all = crate::lane_log::hand_ins(&pool);
+    let lane = crate::lane_log::lines_of(
+        &common
+            .join(crate::lane_wake::DIR)
+            .join(crate::lane_wake::FILE),
+    );
+    read_from(clone, &pool, &lane, open_of)
+}
+
+// GUARD_EDIT_OK: feature 470 T135 - the ranking's own parsed logs, not a second parse of each
+/// [`read`] over the pool's log `pool` and the lane's log `lane` as a ranking already parsed them ([`super::super::Reads`], 470
+/// T135: this reader parsed both again, 0.2 of the ranking's 8.8 billion instructions on 2026-12-05).
+pub(super) fn read_from(
+    clone: &Path,
+    pool: &[serde_json::Value],
+    lane: &[serde_json::Value],
+    open_of: &dyn Fn(&str) -> Vec<String>,
+) -> Vec<Owed> {
+    let all = crate::lane_log::hand_ins(pool);
     let keys: BTreeSet<&str> = all.iter().map(|h| h.feature.as_str()).collect();
     let open: BTreeMap<String, Vec<String>> = keys
         .into_iter()
@@ -228,13 +245,8 @@ pub fn read(clone: &Path, common: &Path, open_of: &dyn Fn(&str) -> Vec<String>) 
         .map(|(h, b)| (h.to_owned(), b.to_owned()))
         .collect();
     // an EJECTED hand-in is on no branch (review f25 of lane-21): an eject by revert leaves the commit in the ancestry, reverted
-    let lane = crate::lane_log::lines_of(
-        &common
-            .join(crate::lane_wake::DIR)
-            .join(crate::lane_wake::FILE),
-    );
     // GUARD_EDIT_OK: feature 470 T56 - a moot answers its repair's eject: the mooted hand-in on staging is owed its landing
-    let lane = unmooted(lane, &pool);
+    let lane = unmooted(lane, pool);
     owed(&ours, &open, &messages, &placed(clone, &messages, &lane))
 }
 
@@ -249,13 +261,15 @@ pub fn read(clone: &Path, common: &Path, open_of: &dyn Fn(&str) -> Vec<String>) 
 /// answered moot, the list still read the hand-in ejected, and the pool-idle Stop offered the three as a fresh build. The list is
 /// the landing's record of the same eject, so the moot answers it too - for that batch and change alone: a change ejected beside it,
 /// or ejected again in a later batch, stays ejected.
+///
+/// ITS `eject` AND `landed` LINES ALONE (470 T135): all an ejection's reading ([`crate::lane_log::ejected`]) asks of it.
 // GUARD_EDIT_OK: feature 468 T169 - a moot answers its batch's landed line's ejected list too
-fn unmooted(lane: Vec<serde_json::Value>, pool: &[serde_json::Value]) -> Vec<serde_json::Value> {
+// GUARD_EDIT_OK: feature 470 T135 - the moots gathered in one pass of the pool's log, not one pass an eject line
+fn unmooted(lane: &[serde_json::Value], pool: &[serde_json::Value]) -> Vec<serde_json::Value> {
+    // the repairs some `moot` line answers, gathered once (470 T135)
+    let moots = crate::lane_log::moots(pool);
     let answered = |l: &serde_json::Value| {
-        l["event"] == "eject"
-            && l["repair"]
-                .as_str()
-                .is_some_and(|r| crate::lane_log::mooted(pool, r).is_some())
+        l["event"] == "eject" && l["repair"].as_str().is_some_and(|r| moots.contains(r))
     };
     // (batch, change) of each eject a moot answers
     let mooted: Vec<(String, String)> = lane
@@ -268,8 +282,12 @@ fn unmooted(lane: Vec<serde_json::Value>, pool: &[serde_json::Value]) -> Vec<ser
             ))
         })
         .collect();
-    lane.into_iter()
+    // only the `eject` and `landed` lines, the ones [`crate::lane_log::ejected`] reads - the reading [`placed`] asks of it (470 T135:
+    // the whole log was copied, some 10,000 lines, for the 1 in 10 it reads)
+    lane.iter()
+        .filter(|l| l["event"] == "eject" || l["event"] == "landed")
         .filter(|l| !answered(l))
+        .cloned()
         .map(|mut l| {
             let batch = l["batch"].as_str().unwrap_or_default().to_owned();
             let landed = l["event"] == "landed";
@@ -301,6 +319,8 @@ fn placed(
 ) -> BTreeMap<String, At> {
     let mut left: Vec<&String> = messages.keys().collect();
     let mut at = BTreeMap::new();
+    // GUARD_EDIT_OK: feature 470 T135 - the lane's log indexed once, not once a branch
+    let index = crate::lane_log::Mentions::new(lane);
     for (place, rev) in [
         (At::Main, MAIN),
         (At::Staging, STAGING),
@@ -330,7 +350,8 @@ fn placed(
             .map(|c| (*c).clone())
             .collect();
         left.retain(|c| !held.contains(*c));
-        for c in crate::lane_log::less_ejected(held, lane) {
+        // [`crate::lane_log::less_ejected`]'s reading
+        for c in held.into_iter().filter(|c| !index.ejected(c, lane)) {
             at.insert(c, place);
         }
     }

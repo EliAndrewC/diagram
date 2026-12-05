@@ -209,6 +209,19 @@ impl Mentions {
     pub fn ejected(&self, commit: &str, log: &[Value]) -> bool {
         ejected_in(commit, self.lines(commit, log))
     }
+
+    // GUARD_EDIT_OK: feature 470 T135 - a board's ejected tasks read through the index, not the whole log a hand-in
+    /// [`ejected_task`] read through the index: `log` is the log this was built from.
+    #[must_use]
+    pub fn ejected_task<'a>(
+        &self,
+        all: &'a [HandIn],
+        log: &[Value],
+        feature: &str,
+        task: &str,
+    ) -> Option<(&'a HandIn, String)> {
+        ejected_task_by(all, feature, task, |c| self.lines(c, log))
+    }
 }
 
 /// A commit's first seven bytes, the key [`Mentions`] files it under; none for one shorter, which [`names`] matches to nothing.
@@ -496,10 +509,24 @@ pub fn ejected(commit: &str, log: &[Value]) -> bool {
     ejected_in(commit, log.iter())
 }
 
+// GUARD_EDIT_OK: feature 470 T135 - the lane-log lines a ranking reads, counted in a test build
+#[cfg(test)]
+thread_local! {
+    /// The log lines [`ejected_in`] read on this thread: a test's count of the lane-log scans a ranking makes (470 T135).
+    pub(crate) static READ: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// One line read by [`ejected_in`], counted in a test build ([`READ`]); nothing otherwise.
+fn read_one() {
+    #[cfg(test)]
+    READ.set(READ.get() + 1);
+}
+
 /// [`ejected`]'s rule over `lines`, in the log's order: the whole log, or a [`Mentions`]' lines of `commit`.
 fn ejected_in<'l>(commit: &str, lines: impl DoubleEndedIterator<Item = &'l Value>) -> bool {
     lines
         .rev()
+        .inspect(|_| read_one()) // GUARD_EDIT_OK: feature 470 T135 - a test build counts the lines read
         .find_map(|l| match l["event"].as_str().unwrap_or_default() {
             "eject" if l["change"].as_str().is_some_and(|c| names(commit, c)) => Some(true),
             "landed" if listed(l, "ejected").any(|s| names(commit, s)) => Some(true),
@@ -541,16 +568,26 @@ pub fn ejected_task<'a>(
     feature: &str,
     task: &str,
 ) -> Option<(&'a HandIn, String)> {
+    ejected_task_by(all, feature, task, |_| log.iter())
+}
+
+// GUARD_EDIT_OK: feature 470 T135 - the ejected task read through the lane log's index, its rule unchanged
+/// [`ejected_task`]'s rule, the lines that may name a commit read by `lines`: the whole log, or a [`Mentions`]' lines of it.
+fn ejected_task_by<'a, 'l, I: DoubleEndedIterator<Item = &'l Value>>(
+    all: &'a [HandIn],
+    feature: &str,
+    task: &str,
+    lines: impl Fn(&str) -> I,
+) -> Option<(&'a HandIn, String)> {
     let newest = all.iter().rev().find(|h| {
         h.tasks
             .iter()
             .any(|t| own(&h.feature, t) == (feature, task))
     })?;
-    if !ejected(&newest.commit, log) {
+    if !ejected_in(&newest.commit, lines(&newest.commit)) {
         return None;
     }
-    let repair = log
-        .iter()
+    let repair = lines(&newest.commit)
         .rev()
         .find(|l| l["event"] == "eject" && mentions(l, &newest.commit))
         .and_then(|l| l["repair"].as_str())
@@ -568,6 +605,32 @@ pub fn mooted<'a>(pool: &'a [Value], repair: &str) -> Option<&'a str> {
     pool.iter()
         .filter(|l| !repair.is_empty() && l["event"] == MOOT && l["repair_of"] == repair)
         .find_map(|l| l["moot"].as_str().filter(|m| !m.trim().is_empty()))
+}
+
+// GUARD_EDIT_OK: feature 470 T135 - the moots and the repairs' done commits gathered in one pass of the pool's log
+/// Every repair a `moot` line of `pool` answers ([`mooted`]'s rule), gathered in one pass (470 T135: a ranking asked [`mooted`]
+/// once an ejected hand-in or eject line, a pass of the pool's log each).
+#[must_use]
+pub fn moots(pool: &[Value]) -> BTreeSet<&str> {
+    pool.iter()
+        .filter(|l| l["event"] == MOOT)
+        .filter(|l| l["moot"].as_str().is_some_and(|m| !m.trim().is_empty()))
+        .filter_map(|l| l["repair_of"].as_str())
+        .filter(|r| !r.is_empty())
+        .collect()
+}
+
+/// The commits of the `done` lines of `pool` answering each repair (their `repair_of`), in one pass: [`answered_on_main`]'s lines
+/// by repair (470 T135).
+#[must_use]
+pub fn answers(pool: &[Value]) -> BTreeMap<&str, Vec<&str>> {
+    let mut by: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for l in pool.iter().filter(|l| l["event"] == "done") {
+        if let (Some(r), Some(c)) = (l["repair_of"].as_str(), l["commit"].as_str()) {
+            by.entry(r).or_default().push(c);
+        }
+    }
+    by
 }
 
 /// THE REPAIR ANSWERED ON MAIN (465 T04): whether a `done` line of `pool` answering `repair` (its `repair_of`) names a commit

@@ -622,4 +622,5 @@ fn an_open_performance_task_s_entry_is_offered_before_an_earlier_one() {
 mod gm;
 mod lane;
 mod reads;
+mod scale;
 mod unlanded;

@@ -110,17 +110,18 @@ impl<'a> Ancestry<'a> {
     }
 }
 
-/// The commits [`hold_open`] and [`main_open`] will ask of the open entry `e` (unanswered by `dones`), each with its branch.
+/// The commits [`hold_open`] and [`main_open`] will ask of the open entry `e` (unanswered: `answered` is whether a done or moot
+/// line names a repair in `repair_of`, 470 T135), each with its branch.
 pub(super) fn asks(
     e: &Value,
     lane: &[Value],
-    dones: &[&Value],
+    answered: &dyn Fn(&str) -> bool,
     out: &mut Vec<(&'static str, String)>,
 ) {
     let Some(id) = e["repair"].as_str().filter(|i| !i.is_empty()) else {
         return;
     };
-    if dones.iter().any(|d| d["repair_of"] == id) {
+    if answered(id) {
         return;
     }
     if is_hold(e) {

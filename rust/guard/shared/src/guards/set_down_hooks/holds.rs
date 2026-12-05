@@ -85,6 +85,13 @@ fn newest(root: &Path, feature: &str) -> Option<Value> {
 /// The trigger of the ruling that holds `feature`'s new work, or None.
 #[must_use]
 pub fn held(root: &Path, feature: &str) -> Option<String> {
+    // GUARD_EDIT_OK: feature 470 T135 - read once a ranking (each walk asked it of every feature)
+    let at = root.join("specs").join(feature);
+    crate::builder_queue::memo::kept("held", &at, || read_held(root, feature))
+}
+
+/// [`held`] read afresh.
+fn read_held(root: &Path, feature: &str) -> Option<String> {
     let newest = newest(root, feature)?;
     HOLD.is_match(field(&newest, "what"))
         .unwrap_or(false)
