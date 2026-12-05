@@ -97,12 +97,17 @@ pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
 }
 
 /// The work an idle verdict names: its pick - an unlisted pick's from its brief list, else the entry's - then its next picks
-/// (`Idle::next`, 468 T185); none for any other verdict.
-fn named(v: l7r_shared::builder_queue::Verdict) -> Vec<String> {
+/// (`Idle::next`, 468 T185); none for any other verdict. A repair pick's `Idle::tasks` is decorated - `461 T13 (repair r3), a
+/// FRESH builder` - while `Idle::next` names it bare, so the decoration is dropped and a repair moving between the next picks and
+/// the pick reads as the one name it is (468 T187, the tier review of lane-193's f249).
+pub(super) fn named(v: l7r_shared::builder_queue::Verdict) -> Vec<String> {
     let l7r_shared::builder_queue::Verdict::Idle(i) = v else {
         return Vec::new();
     };
     let pick = i.unlisted.first().map_or(i.tasks, |u| u.tasks.clone());
+    let pick = pick
+        .split_once(" (repair ")
+        .map_or(pick.clone(), |(bare, _)| bare.to_owned());
     std::iter::once(pick)
         .chain(i.next)
         .filter(|n| !n.is_empty())

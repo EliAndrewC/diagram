@@ -170,3 +170,47 @@ fn the_pick_and_next_offered_as_the_wait_started_wake_nothing_in_any_order() {
     assert_eq!(lines.len(), 1, "{lines:?}");
     assert!(lines[0].starts_with("owed: #1 ends it"), "{lines:?}");
 }
+
+/// RED FIRST (468 T187, the tier review of lane-193's f249): a lane repair offered as a next pick as the wait started, which then
+/// moves up to the pick, is the same work - the pick names a repair decorated (`461 T13 (repair r3), a FRESH builder`) while the
+/// next picks carry its bare name - so the move wakes nothing. The offer is read through the verdicts `make builder-next` gives.
+/// Ended by an owed item, so the test does not spin.
+#[test]
+fn a_repair_moving_from_a_next_pick_to_the_pick_wakes_nothing() {
+    use l7r_shared::builder_queue::{Idle, Verdict};
+
+    use super::super::super::offer::named;
+    let t = TempDir::new("lane-wake-offer-repair");
+    let c = t.path();
+    // 1000 s is 00:16:40; the item is due at 00:50, the 400th sleep (3000 s)
+    let row = json!({"utc": "1970-01-01T00:00:00Z", "at": 0, "note": "ends it", "when": "1970-01-01T00:50", "state": "open", "reminded": 0});
+    std::fs::write(c.join(owed_due::FILE), format!("{row}\n")).unwrap();
+    let verdict = |tasks: &str, next: &[&str]| {
+        Verdict::Idle(Idle {
+            tree: c.join("b1"),
+            tasks: tasks.to_owned(),
+            command: String::new(),
+            flag: String::new(),
+            why: String::new(),
+            unlisted: Vec::new(),
+            next: next.iter().map(|n| (*n).to_owned()).collect(),
+            blocking: false,
+        })
+    };
+    let moved = Cell::new(false);
+    let pick = || {
+        named(if moved.get() {
+            verdict("461 T13 (repair r3), a FRESH builder", &["468 T184"])
+        } else {
+            verdict("468 T184", &["461 T13"])
+        })
+    };
+    let (lines, sleeps) = run(c, &pick, &|n| {
+        if n == 30 {
+            moved.set(true);
+        }
+    });
+    assert_eq!(sleeps, 400, "{lines:?}");
+    assert_eq!(lines.len(), 1, "{lines:?}");
+    assert!(lines[0].starts_with("owed: #1 ends it"), "{lines:?}");
+}

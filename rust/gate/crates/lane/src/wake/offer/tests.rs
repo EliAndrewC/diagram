@@ -45,6 +45,15 @@ fn an_idle_verdict_names_its_pick_then_its_next_and_any_other_names_none() {
         named(idle_next("468 T184", &[], &["468 T185", "470 T120"])),
         ["468 T184", "468 T185", "470 T120"]
     );
+    // 468 T187: a repair pick is named as the next picks name it, its decoration dropped
+    assert_eq!(
+        named(idle_next(
+            "461 T13 (repair r3), a FRESH builder",
+            &[],
+            &["468 T184"]
+        )),
+        ["461 T13", "468 T184"]
+    );
 }
 
 #[test]
