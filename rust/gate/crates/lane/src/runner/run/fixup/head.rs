@@ -89,7 +89,12 @@ pub(in crate::runner::run) fn of(reds: &[Red]) -> Lint {
 pub(in crate::runner::run) enum Head {
     Words(String),
     Taken,
+    /// Made beside the review and whole, its take held for the gate's end and the review's reply ([`beside`], [`held`]).
+    Held,
 }
+
+/// The [`EVENT`] line's field of a head start [`Head::Held`], beside its `units`, the reds it answers whole.
+pub(in crate::runner::run) const HELD: &str = "held";
 
 /// Whether crate `dir` lies in the tooling ([`WHOLE`]).
 fn tooling(dir: &str) -> bool {
@@ -211,6 +216,17 @@ pub(in crate::runner::run) fn start(
     attempt: &str,
     free: bool,
 ) -> Result<Head, String> {
+    make(l, (id, r), (tree, lint), attempt, (free, true))
+}
+
+/// [`start`]'s work, `take` false holding a commit it would take whole ([`Head::Held`], [`beside`]) in place of moving the ref.
+fn make(
+    l: &Lane,
+    (id, r): (&str, &str),
+    (tree, lint): (&Path, &Lint),
+    attempt: &str,
+    (free, take): (bool, bool),
+) -> Result<Head, String> {
     let none = Ok(Head::Words(String::new()));
     let red = &lint.crates;
     let dirty = !git(tree, &["status", "--porcelain", "--untracked-files=no"])
@@ -265,14 +281,22 @@ pub(in crate::runner::run) fn start(
     let _ = git(l.common, &["update-ref", &name, &sha]);
     // taken whole: the batch's ref moved from the `fixup` line's base onto the commit, compare-and-swap (`hand_in/fixup.rs`, step 5)
     let at = format!("{}{id}", super::REF);
-    let taken = whole && git(l.common, &["update-ref", &at, &sha, &base]).0 == Some(0);
+    let taken = whole && take && git(l.common, &["update-ref", &at, &sha, &base]).0 == Some(0);
     let mut fields = json!({"repair": r, "batch": id, "commit": sha, "base": base, "crates": now, "failed": failed, "left": left});
     if taken {
         fields["fixup"] = json!(at);
     }
+    let held = whole && !take;
+    if held {
+        fields[HELD] = json!(true);
+        fields["units"] = json!(lint.units);
+    }
     l.append(EVENT, &fields)?;
     if taken {
         return Ok(Head::Taken);
+    }
+    if held {
+        return Ok(Head::Held);
     }
     let rest = if left.is_empty() {
         String::new()
@@ -284,4 +308,108 @@ pub(in crate::runner::run) fn start(
         now.len(),
         short(&sha)
     )))
+}
+
+/// The side tree's name, beside the lane's tree (468 T207, f262): its own build directory is keyed by it (`l7r-gate.sh`'s
+/// `TARGET`), so a later head start beside a review builds warm though the tree is made anew each time.
+pub(in crate::runner::run) const SIDE: &str = "land-head";
+
+/// THE HEAD START BESIDE THE REVIEW (468 T207, review finding f262 of lane-215): a gate beside the owed tier review holds the lane's
+/// tree to its end, and that end makes no head start (468 T206), so until here a lint or format red there always started a builder:
+/// of 66 fix-ups from 2026-12-02T14:00Z, 48 were for lint or format reds alone, all from a beside gate, and the lane's log held 0
+/// `linted` lines. So at the early owed line the head start is made in a tree of its own - [`SIDE`], a detached worktree at the
+/// batch's ref beside `tree`, removed after - by [`start`]'s rules, `free` since no builder is owed yet. One it would take whole is
+/// [`Head::Held`] instead: the gate's later reds and the review's reply are still to come, so it is taken at the poll once both are
+/// in and the repair still holds no other red ([`held`]), and else is the builder's head start. A DECISION: the head start runs in
+/// the stream's reading (the gate goes on meanwhile; its later reds are read once it returns). Where the worktree cannot be made,
+/// no head start ("").
+///
+/// # Errors
+///
+/// [`start`]'s.
+pub(in crate::runner::run) fn beside(
+    l: &Lane,
+    (id, r): (&str, &str),
+    (tree, lint): (&Path, &Lint),
+    attempt: &str,
+    free: bool,
+) -> Result<Head, String> {
+    let side = tree.with_file_name(SIDE);
+    let at = side.to_string_lossy().into_owned();
+    let gone = |t: &Path| {
+        let _ = git(t, &["worktree", "remove", "--force", &at]);
+        let _ = std::fs::remove_dir_all(&side);
+        let _ = git(t, &["worktree", "prune"]);
+    };
+    gone(tree);
+    let name = format!("{}{id}", super::REF);
+    // no red crate (a cover red first), or no tree: no head start
+    let made = !lint.crates.is_empty()
+        && git(tree, &["worktree", "add", "-q", "--detach", &at, &name]).0 == Some(0);
+    let head = made.then(|| make(l, (id, r), (&side, lint), attempt, (free, false)));
+    gone(tree);
+    head.unwrap_or(Ok(Head::Words(String::new())))
+}
+
+/// THE HELD HEAD START TAKEN (468 T207, f262; [`beside`]): open batch `b`'s early fix-up whose head start is [`Head::Held`] - true
+/// while it stands: its repair's every unit among the reds it answers whole, the gate that owed it not yet ended or the review's reply
+/// not yet recorded; then put at the batch's ref by compare-and-swap from its base and named on an [`EVENT`] line (`fixup`), as
+/// [`start`] takes one whole. False where there is none, a later red or a red reply joined the repair, or the ref moved: the
+/// runner briefs its builder, the head start its first pick.
+///
+/// # Errors
+///
+/// The [`EVENT`] line that could not be written.
+pub(in crate::runner::run) fn held(l: &Lane, b: &log::Batch) -> Result<bool, String> {
+    let lines = log::read(l.common);
+    let Some(early) = super::asked(&lines, &b.id).filter(|x| x[super::EARLY] == true) else {
+        return Ok(false);
+    };
+    let r = early["repair"].as_str().unwrap_or_default();
+    let kept = lines
+        .iter()
+        .rev()
+        .find(|x| x["event"] == EVENT && x["repair"] == r)
+        .filter(|x| x[HELD] == true);
+    let Some(kept) = kept else {
+        return Ok(false);
+    };
+    let strings = |v: &serde_json::Value| -> Vec<String> {
+        v.as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(serde_json::Value::as_str)
+            .map(str::to_owned)
+            .collect()
+    };
+    let whole = strings(&kept["units"]);
+    if !strings(&super::entry_of(l, r)["units"])
+        .iter()
+        .all(|u| whole.contains(u))
+    {
+        return Ok(false);
+    }
+    if !super::unbriefed::ended(&lines, early) || super::super::snapshot::review::waits(l.common, b)
+    {
+        return Ok(true);
+    }
+    let at = format!("{}{}", super::REF, b.id);
+    let sha = kept["commit"].as_str().unwrap_or_default();
+    let base = kept["base"].as_str().unwrap_or_default();
+    // the line as the held one, but for its hold, naming the ref it was taken at
+    let mut fields: serde_json::Map<String, serde_json::Value> = kept
+        .as_object()
+        .into_iter()
+        .flatten()
+        .filter(|(k, _)| !["utc", "event", HELD, "units"].contains(&k.as_str()))
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect();
+    fields.insert("fixup".to_owned(), json!(at));
+    let fields = serde_json::Value::Object(fields);
+    Ok(
+        git(l.common, &["update-ref", &at, sha, base]).0 == Some(0) && {
+            l.append(EVENT, &fields)?;
+            true
+        },
+    )
 }

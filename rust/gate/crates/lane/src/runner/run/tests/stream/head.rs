@@ -304,7 +304,7 @@ fn a_format_red_outside_the_tooling_fixed_by_whitespace_alone_is_the_fix_up_s_co
 #[test]
 fn a_format_red_outside_the_tooling_whose_fix_moves_tokens_keeps_the_head_start_a_head_start() {
     let w = quick_red("lane-head-format-tokens", &phase_of("lib", "format"), |w| {
-        lint_fix(w, false)
+        lint_fix(w, false);
     });
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));

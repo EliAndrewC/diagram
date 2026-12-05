@@ -314,3 +314,25 @@ fn a_joined_ejection_rides_a_builder_handing_in() {
     crate::dispatch::builder::stop(&[pid]);
     assert!(within(|| !super::running(&common, proc)));
 }
+
+/// 468 T201: a restart waits for the builder it stopped to end - read alive at first, then a zombie - and returns once it has, long
+/// before its bound.
+#[test]
+fn a_restart_waits_for_the_stopped_builder_to_end() {
+    let t = TempDir::new("t201-ended");
+    let at = t.path().join("proc").join("4242");
+    std::fs::create_dir_all(&at).unwrap();
+    std::fs::write(at.join("environ"), "L7R_LANE_AGENT=m\0HOME=/h").unwrap();
+    std::fs::write(at.join("stat"), "4242 (claude) S 1 4242 0").unwrap();
+    let live = json!({"pid": 4242, super::AGENT: "m"});
+    let stat = at.join("stat");
+    let dies = std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(100));
+        std::fs::write(stat, "4242 (claude) Z 1 4242 0").unwrap();
+    });
+    let t0 = std::time::Instant::now();
+    super::ended(&t.path().join("proc"), &live);
+    dies.join().unwrap();
+    assert!(t0.elapsed() >= Duration::from_millis(100));
+    assert!(t0.elapsed() < Duration::from_millis(super::ENDED_MS));
+}

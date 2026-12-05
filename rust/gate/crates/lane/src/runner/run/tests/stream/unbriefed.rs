@@ -184,3 +184,97 @@ fn at_lane_dispatch_session_the_poll_briefs_nothing() {
         .iter()
         .all(|x| x["move"] != "dispatch" || x["repair"] != "r1"));
 }
+
+/// A crate of the tooling's (468 T93, `fixup::head::WHOLE`).
+const TOOL: &str = "rust/gate/crates/x";
+
+/// A world whose gate beside the owed review is red in [`TOOL`]'s lint, the lint fix's stand-in appending a line to the crate's
+/// `a.txt`, the batch's one change that file.
+fn beside_tool_lint(tag: &str) -> World {
+    let w = reviewed_streaming(tag);
+    std::fs::write(w.common.join("stream-red"), phase_of(TOOL, "lint")).unwrap();
+    let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
+    let rule = "lint-fix:\n\t@printf 'linted\\n' >> $(CRATE)/a.txt\n";
+    put(&w.clone, "Makefile", &format!("{makefile}{rule}"));
+    git(&w.clone, &["commit", "-qam", "the lint fix's stand-in"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    w.on_develop("T01", &format!("{TOOL}/a.txt"), "a\n");
+    w
+}
+
+/// 468 T207, review finding f262 of lane-215: beside the review a lint red in a tooling crate, which the lane's lint fix - made in a
+/// tree of its own while the gate runs - leaves clean, starts no builder: the head start is held through the gate's end and taken
+/// as the fix-up's commit once the review's reply is in.
+#[test]
+fn a_lint_red_beside_the_review_the_head_start_fixes_whole_starts_no_builder() {
+    let w = beside_tool_lint("lane-beside-whole");
+    let (_pool, env) = runner_dispatch(&w);
+    let l = Lane {
+        env: &env,
+        ..lane_of(&w)
+    };
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(seen(&w), "early");
+    let lines = w.lane();
+    assert!(dispatched(&lines, "r1").is_empty(), "{lines:?}");
+    let kept = lines.iter().find(|x| x["event"] == "linted").unwrap();
+    assert_eq!(kept["held"], true);
+    assert_eq!(kept["units"], json!([format!("{TOOL} lint")]));
+    let sha = kept["commit"].as_str().unwrap().to_owned();
+    let name = "refs/l7r/batch/lane-1";
+    assert_eq!(
+        git(&w.clone, &["rev-parse", name]),
+        kept["base"].as_str().unwrap()
+    );
+    assert_eq!(
+        git(&w.clone, &["show", &format!("{sha}:{TOOL}/a.txt")]),
+        "a\nlinted"
+    );
+    // made in a tree of its own, removed after
+    assert!(!w.dir.path().join(fixup::head::SIDE).exists());
+    // the gate has ended, the reply not in: still held, no builder
+    assert_eq!(step(&l), Ok(false));
+    assert!(dispatched(&w.lane(), "r1").is_empty());
+    assert_eq!(
+        git(&w.clone, &["rev-parse", name]),
+        kept["base"].as_str().unwrap()
+    );
+    // the reply clear: the head start taken as the fix-up's commit, its attempt green
+    std::fs::remove_file(w.common.join("stream-red")).unwrap();
+    record(&w, "lane-1", "read it.\nVERDICT: CLEAR\n");
+    assert_eq!(step(&l), Ok(true));
+    let lines = w.lane();
+    assert!(lines
+        .iter()
+        .any(|x| x["event"] == "linted" && x["fixup"] == name && x["commit"] == sha.as_str()));
+    assert!(dispatched(&lines, "r1").is_empty());
+    assert!(lines.iter().any(|x| x["event"] == "landed"), "{lines:?}");
+}
+
+/// The same head start held, a red reply joined to its repair: the builder is started, the head start its first pick.
+#[test]
+fn a_held_head_start_a_red_reply_joins_starts_the_builder() {
+    let w = beside_tool_lint("lane-beside-whole-red");
+    let (pool, env) = runner_dispatch(&w);
+    let l = Lane {
+        env: &env,
+        ..lane_of(&w)
+    };
+    assert_eq!(step(&l), Ok(true));
+    assert!(dispatched(&w.lane(), "r1").is_empty());
+    let one = git(&w.clone, &["rev-parse", "develop"]);
+    record(
+        &w,
+        "lane-1",
+        &format!("FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
+    );
+    assert!(step(&l).is_ok());
+    let lines = w.lane();
+    assert_eq!(dispatched(&lines, "r1").len(), 1, "{lines:?}");
+    let owed = ended(&w, "lane-1", "r1");
+    assert_eq!(owed[0]["builder"], pool.to_string_lossy().as_ref());
+    assert!(lines
+        .iter()
+        .all(|x| x["event"] != "linted" || x["fixup"].is_null()));
+}

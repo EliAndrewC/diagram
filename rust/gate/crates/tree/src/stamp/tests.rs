@@ -172,9 +172,9 @@ fn the_hooks_area_holds_the_makefile_the_suites_drive() {
 }
 
 #[test]
-fn the_hooks_area_holds_the_guard_rust_the_suites_run() {
-    // 464 T75: the suites run the `l7r-guard` binary, so a guard module edited alone owes them; an engine crate's Rust (mode_a,
-    // phases, browser, embed) and since 468 T208 the gate's leave the key where it was
+fn the_hooks_area_holds_the_guard_and_gate_rust_the_suites_run() {
+    // 464 T75, 468 T210: the hooks and the suites run the `l7r-guard` and `l7r-gate` binaries, so a guard or gate module edited
+    // alone owes them; an engine crate's Rust (mode_a, phases, browser, embed) is in neither binary and leaves the key where it was
     let dir = repo("hooks-rust");
     put(&dir, "Makefile", "land:\n");
     put(&dir, "rust/Cargo.toml", "[workspace]\n");
@@ -194,7 +194,8 @@ fn the_hooks_area_holds_the_guard_rust_the_suites_run() {
     let files = area_files(&dir, area_named("hooks").unwrap()).unwrap();
     assert_eq!(
         listing(&files, &dir),
-        "Makefile\nrust/Cargo.toml\nrust/guard/Cargo.toml\nrust/guard/shared/Cargo.toml\nrust/guard/shared/src/lib.rs\n\
+        "Makefile\nrust/Cargo.toml\nrust/gate/Cargo.toml\nrust/gate/crates/land/Cargo.toml\nrust/gate/crates/land/src/land.rs\n\
+         rust/gate/src/main.rs\nrust/guard/Cargo.toml\nrust/guard/shared/Cargo.toml\nrust/guard/shared/src/lib.rs\n\
          rust/guard/src/guards/x_hooks.rs\n"
     );
     let key = |dir: &Path| call(dir, &["--key", "hooks"]).stdout;
@@ -207,7 +208,7 @@ fn the_hooks_area_holds_the_guard_rust_the_suites_run() {
     assert_eq!(commented, before, "a comment-only guard edit leaves it");
     put(&dir, guard, "fn f() { let _ = 1; }\n");
     assert_ne!(key(&dir), before, "a guard's code edit moves it");
-    // the push owes no hooks stamp for a gate-only Rust change (468 T208)
+    // the push owes the hooks stamp for a gate-only Rust change (468 T210)
     commit(&dir);
     git(&dir, &["tag", "base"]);
     put(
@@ -216,28 +217,35 @@ fn the_hooks_area_holds_the_guard_rust_the_suites_run() {
         "fn l() { let _ = 2; }\n",
     );
     commit(&dir);
-    let checked = call(&dir, &["--check", "base"]);
-    assert!(!checked.stderr.contains("hooks:"), "{}", checked.stderr);
+    let refused = call(&dir, &["--check", "base"]);
+    assert!(
+        refused.code == 1 && refused.stderr.contains("hooks:"),
+        "{}",
+        refused.stderr
+    );
 }
 
 #[test]
 fn validation_skips_hooks_test_when_no_hook_path_changed() {
     // 468 T208 (the GM 2026-12-05, "Validation skips the hook tests when no hook changed"): a batch green at one hook content and
     // changing only paths outside the hook set leaves `--fresh hooks` true, so `make done` skips hooks-test and the landing's stamp
-    // check names no `make hooks-test`; any hook path changed reruns it whole
+    // check names no `make hooks-test`; any hook path changed reruns it whole - the gate's Rust and every file under scripts/ among
+    // them (468 T210: the guard's hooks and 44 suites run l7r-gate, and the gate scripts read their data files)
     let dir = repo("hooks-skip");
     let outside = [
         "l7r/diagram/sheet.rs",
         "pool/hamlets/a/a.json",
-        "rust/gate/crates/land/src/land.rs",
-        "rust/gate/Cargo.toml",
         "rust/mode_a/src/lib.rs",
-        "scripts/statusline-segment",
-        "scripts/gates/room_table.json",
         "docs/process-decisions.md",
         "specs/468/tasks.md",
     ];
     let hooks = [
+        "rust/gate/crates/land/src/land.rs",
+        "rust/gate/Cargo.toml",
+        "scripts/statusline-segment",
+        "scripts/gates/room_table.json",
+        "scripts/gates/closed-before-375.txt",
+        "scripts/container/builder/common.md",
         "Makefile",
         "rust/Cargo.toml",
         "rust/guard/Cargo.toml",
