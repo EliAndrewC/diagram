@@ -15,6 +15,10 @@
 //! A builder still running counts as the runner's work ([`running`], 468 T99), so the runner never idles out under one it must wake
 //! for. WHY its own reading: [`super::wake`] reads the lane's batches awaiting a fix-up, and a tier's repair is no batch's.
 //!
+//! A LATER EJECTION JOINED TO AN OPEN REPAIR (468 T200, `snapshot/red.rs`'s `joinable`) whose builder still runs starts no second
+//! builder: its line rides that builder's (moved, its pid, tree and brief), and the entry, answered task by task, stays open for the
+//! joined task once that builder hands in its own - [`wake`] then says so. Not yet told to the running builder (filed).
+//!
 //! NOT STARTED HERE (decisions, the easier route): an ejection ATTACHED to a develop red's repair already filed - that repair's
 //! builder may be running on a brief that did not name this change, so its line stays the session's, as before; a change the
 //! tripwire holds (no repair, the round arbiter's); a red the tier cannot eject (no repair, `red/stuck.rs`).
@@ -79,6 +83,17 @@ pub fn owe(
     }
     let text = |k: &str| v[k].as_str().unwrap_or_default().to_owned();
     let (id, repair, line) = (text("id"), text("repair"), text("line"));
+    // 468 T200: a joined repair whose builder still runs starts no second one - its line rides that builder's, waking no session
+    if let Some(live) = live_builder(common, Path::new("/proc"), &repair) {
+        for k in [MOVED, PID, LOG, FIELD, BRIEF] {
+            if let (Some(x), Some(m)) = (live.get(k), v.as_object_mut()) {
+                m.insert(k.to_owned(), x.clone());
+            }
+        }
+        let now = l7r_gate_core::record::repo::utc_now();
+        log::append(common, &now, "owed", &v)?;
+        return Ok(None);
+    }
     let cmd = (!repair.is_empty() && l7r_shared::tiers::runner_dispatches(common))
         .then(|| brief_of(common, &repair))
         .flatten();
@@ -124,6 +139,18 @@ fn started(common: &Path) -> Vec<Value> {
     last.into_values()
         .filter(|l| l[MOVED] == true && l[FIELD].is_string())
         .collect()
+}
+
+/// The last `owed` line of repair `repair` whose builder the runner started and which still lives (`proc`): a later ejection that
+/// joined it (468 T200) rides it. The builder briefed before the join hands in its own tasks; the entry stays open for the joined
+/// one, and [`wake`] says so once that builder ends.
+fn live_builder(common: &Path, proc: &Path, repair: &str) -> Option<Value> {
+    if repair.is_empty() {
+        return None;
+    }
+    started(common)
+        .into_iter()
+        .find(|l| l["repair"] == repair && alive(proc, l))
 }
 
 /// Whether the builder that owed line `l` names still lives ([`agent::lives`], `proc`).
@@ -183,7 +210,7 @@ pub fn wake(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
             m.remove(k);
         }
         let woke = format!(
-            "lane: the correctness tier's repair builder ended with nothing handed in (its output: {out}; its tree {tree} still held; its brief: {brief}) - {said}"
+            "lane: the correctness tier's repair builder ended with its repair still open - nothing handed in, or a task a later ejection joined left (468 T200) (its output: {out}; its tree {tree}; its brief then: {brief}; make builder-next briefs the entry as it now stands) - {said}"
         );
         m.insert("line".to_owned(), json!(woke));
         let mv = json!({"move": WOKE, "batch": m.get("id").cloned().unwrap_or_default(), "repair": m.get("repair").cloned().unwrap_or_default(), "agent_log": out, FIELD: tree});

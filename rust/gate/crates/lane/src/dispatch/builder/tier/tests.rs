@@ -162,6 +162,8 @@ fn nothing_is_briefed_at_the_default_and_the_builder_starts_in_its_tree_at_runne
     let _ = Command::new("kill")
         .arg(built.sent.pid.to_string())
         .status();
+    // its end awaited: a live builder's repair rides it (468 T200), so the owed lines below would start none
+    assert!(within(|| !super::running(&common, Path::new("/proc"))));
     // no repair, or one no longer open: nothing briefed, the session's line
     let none = json!({"id": "check-8", "line": "lane: check-8 red"});
     assert_eq!(owe(&common, &env, &none), Ok(None));
@@ -195,7 +197,7 @@ fn a_builder_ended_with_nothing_handed_in_wakes_once_and_a_hand_in_wakes_none() 
     assert_eq!(made[0]["move"], "woke");
     assert_eq!(made[0]["repair"], "r1");
     let want = format!(
-        "lane: the correctness tier's repair builder ended with nothing handed in (its output: {}; its tree {} still held; its brief: make builder-brief T=T5 F=468 KIND=fix REPAIR=r1) - lane: check-7 red",
+        "lane: the correctness tier's repair builder ended with its repair still open - nothing handed in, or a task a later ejection joined left (468 T200) (its output: {}; its tree {}; its brief then: make builder-brief T=T5 F=468 KIND=fix REPAIR=r1; make builder-next briefs the entry as it now stands) - lane: check-7 red",
         built.sent.log.display(),
         tree.display()
     );
@@ -233,6 +235,24 @@ fn a_started_builder_runs_until_its_process_ends() {
     let fields = json!({"id": "check-7", "repair": "r1", "line": "lane: check-7 red"});
     let built = owe(&common, &env, &fields).unwrap().unwrap();
     assert!(within(|| super::running(&common, proc)));
+    // 468 T200: a later ejection joined to its repair while it runs starts no second builder - its line rides this one's, no wake
+    let asked = t.path().join("asked");
+    std::fs::remove_file(&asked).unwrap();
+    take_unread(&common);
+    let joined =
+        json!({"id": "check-8", "repair": "r1", "line": "lane: check-8 red, joined repair r1"});
+    assert_eq!(owe(&common, &env, &joined), Ok(None));
+    assert!(!asked.exists());
+    let rode = log::read(&common).pop().unwrap();
+    assert_eq!(rode["line"], "lane: check-8 red, joined repair r1");
+    assert_eq!(rode["moved"], true);
+    assert_eq!(rode["pid"], built.sent.pid);
+    assert_eq!(rode[FIELD], tree.to_string_lossy().as_ref());
+    assert_eq!(
+        rode[BRIEF],
+        "make builder-brief T=T5 F=468 KIND=fix REPAIR=r1"
+    );
+    assert!(take_unread(&common).is_empty());
     let _ = Command::new("kill")
         .arg(built.sent.pid.to_string())
         .status();
