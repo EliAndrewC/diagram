@@ -458,3 +458,33 @@ git directory written since the inventory in one of its classes. Output: scratch
 **What the cutover broke, and how it was settled.** `make file-staged` refused the coordinator's tree; the round arbiter ruled
 `ask:463-coordinator-filing-deadlock` a process fault, fixed as 463 T144 (`f6b9c2e73e`). The scheduler offered T139 and T140 to
 builders; queue holds were set with waits=GM.
+
+## Step 9's switch - hand-in-ref at branch (463 T159; 2026-12-05)
+
+**The switch.** `make tiers SET=hand-in-ref=branch` was run by the session at 2026-12-05T12:54:17Z (the lane's `knob` row,
+`done-ref` to `branch`; commit `b3c376df7d`), its reason "463 step 9: B1, B2 and B3 landed (T158, T161, T162), E1a's world at
+branch landed (T163, lane-189)". From then on a handout checks its tree out on `task/<feature>-<tasks>` and a hand-in keeps its
+commit there in place of the done refs.
+
+**What preceded it, each with its lane batch** (method: the `landed` rows of `/diagram/.git/l7r-lane/lane.jsonl` and the tick
+commits of `tasks.md`):
+
+- B2, the readers of a task branch (T148 to T156, units B2a to B2i): T148 in lane-167 (2026-12-05T01:38Z); T149, T151, T153,
+  T154 and T155 in lane-172 (05:08Z; T149, T151, T153 and T155 ticked by hand, `652dcfa337`, as on main through it); T150, T152
+  and T156 in lane-174 (07:19Z).
+- B3 (T157): lane-177 (08:32Z).
+- B1, the knob itself (T158): lane-182 (09:49Z), after its one fix-up (repair r237, `1d624b4dcb`).
+- The two fixes the switch waited on, found after B1: T161 (a task branch a worktree stands on is no hand-in) and T162 (a handout
+  never moves a task branch holding an uncarried hand-in, the tier review of lane-182's finding f246): both in lane-183 (10:03Z).
+- T159's step (1), E1a's world run at `branch` (T163, a case in `rust/gate/crates/lane/src/runner/run/tests/end_to_end.rs`):
+  lane-189 (12:53:44Z), 33 seconds before the switch.
+
+The reason's own list names B1 by its task and the two fixes beside it; B2 and B3 are the units above.
+
+**Rollback.** `make tiers SET=hand-in-ref=done-ref REASON="<why>"`, then a revert if wanted; a branch in flight still lands, its
+reader kept.
+
+**Step (3)'s proof - the first real hand-in from a task branch.** It is this very hand-in: 463 T159's own record, handed in from
+`/diagram/.worktrees/b1` on `task/463-T159`. What proves it is read after it lands, not written here: the lane's `landed` row
+naming 463 T159 and its commit, and the branch `task/463-T159` gone after the carry (`git -C /diagram branch --list
+'task/463-T159'` empty).
