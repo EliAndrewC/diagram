@@ -264,3 +264,5 @@ fn a_carry_taken_hunk_by_hunk_that_does_not_compile_is_not_committed() {
     let to = super::put(p, &fix, &fix.commit, true, "lane-9", "t", &quiet).unwrap();
     assert_eq!(git(p, &["rev-parse", STAGING]), to);
 }
+
+mod tasks;

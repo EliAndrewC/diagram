@@ -14,7 +14,10 @@
 //! NOT CARRIED, the batch ended all the same (the round arbiter's ruling is carried out either way) and the commit KEPT at
 //! `refs/l7r/fixup-ended/<id>` ([`KEPT`]) and named in the `owed` line with why: a fix-up a run dropped (its own red, or a carry
 //! of it that stopped - carrying it would bring that back), a setting other than `staged` (no `staging` to carry onto), no
-//! `staging`, a merge that stops in conflict (its paths named), or past the tries. A decision: the easier route, no done line
+//! `staging`, a merge that stops in conflict (its paths named), or past the tries. A conflict in a feature's `tasks.md` is no stop
+//! (468 T174: lane-172's r229 and lane-174's r231 were each kept for a hand carry on one): it is two sides adding, ticking or
+//! archiving task lines, merged as their union by the hand-in's own rules (`l7r_gate_land::land::tasks_union`) - only a tasks.md
+//! those rules leave to a hand (two edits of one box) stops, named with why. A decision: the easier route, no done line
 //! written - the commit reaches `staging` as `make file-staged`'s filings do, so no landing ticks the batch's tasks for it.
 //!
 //! EVERY BATCH'S END, NOT ONLY THE VERB'S (464 T175, [`at_end`]): lane-45's fix-up r84 (e0c5c5af22) arrived on its ref, the
@@ -301,18 +304,20 @@ fn put(
             })
             .collect();
         if rc != Some(0) {
-            let resolved = (hunks && rc == Some(1))
-                .then(|| resolve(clone, &tree, &stops))
-                .flatten();
-            let Some(resolved) = resolved else {
+            // a conflict (code 1) resolved where its rules reach (468 T174: a tasks.md always, the rest with `hunks`); git's own
+            // failure, or what they leave, stops
+            let resolved = if rc == Some(1) {
+                resolve(clone, &tree, &stops, hunks)
+            } else {
                 let mut paths: Vec<&str> = stops.iter().map(|s| s.3.as_str()).collect();
                 paths.dedup();
-                return Err(format!(
-                    "its carry onto staging stops in conflict on {}",
-                    paths.join(", ")
-                ));
+                Err(paths.join(", "))
             };
-            builds(clone, &resolved, delta)?;
+            let (resolved, took) = resolved
+                .map_err(|left| format!("its carry onto staging stops in conflict on {left}"))?;
+            if took {
+                builds(clone, &resolved, delta)?;
+            }
             tree = resolved;
         }
         let (rc, new) = git(clone, &["commit-tree", &tree, "-p", &tip, "-m", &message]);
@@ -345,39 +350,84 @@ fn indexed(dir: &Path, index: &Path, args: &[&str]) -> (Option<i32>, String) {
     })
 }
 
-/// Merge-tree's `tree` (its conflicted paths written with markers) with each of `stops` (mode, blob, stage, path) taken hunk by
-/// hunk: `staging`'s side where the two conflict, the fix-up's where only it changed, a path `staging` lacks left absent. The tree,
-/// or None where a path cannot be taken.
-fn resolve(clone: &Path, tree: &str, stops: &[(String, String, String, String)]) -> Option<String> {
-    let dir = l7r_shared::tempdir::TempDir::new("l7r-lane-carry-hunks");
-    let index = dir.path().join("index");
-    (indexed(clone, &index, &["read-tree", tree]).0 == Some(0)).then_some(())?;
+/// Merge-tree's `tree` (its conflicted paths written with markers) with each of `stops` (mode, blob, stage, path) resolved: a feature's
+/// tasks.md as the UNION of its sides by the carry's own rules (`l7r_gate_land::land::tasks_union`, 468 T174), whatever `hunks`
+/// says; with `hunks`, any other path taken hunk by hunk - `staging`'s side where the two conflict, the fix-up's where only it
+/// changed, a path `staging` lacks left absent. The tree and whether a path was taken hunk by hunk (owing [`builds`]), or the paths
+/// left to a hand: each tasks.md the union cannot settle with its why, each other path without `hunks`, every path where one cannot
+/// be taken hunk by hunk or git fails.
+fn resolve(
+    clone: &Path,
+    tree: &str,
+    stops: &[(String, String, String, String)],
+    hunks: bool,
+) -> Result<(String, bool), String> {
     let mut paths: Vec<&str> = stops.iter().map(|s| s.3.as_str()).collect();
     paths.dedup();
-    for p in paths {
+    let all = || paths.join(", ");
+    let dir = l7r_shared::tempdir::TempDir::new("l7r-lane-carry-hunks");
+    let index = dir.path().join("index");
+    (indexed(clone, &index, &["read-tree", tree]).0 == Some(0))
+        .then_some(())
+        .ok_or_else(all)?;
+    // the text written as a blob at `p` in the scratch index, with `mode`
+    let stage = |p: &str, mode: &str, text: &[u8]| -> bool {
+        let at = dir.path().join("blob");
+        std::fs::write(&at, text).is_ok() && {
+            let sha = git(clone, &["hash-object", "-w", &at.to_string_lossy()]).1;
+            let info = format!("{mode},{},{p}", sha.trim());
+            indexed(
+                clone,
+                &index,
+                &["update-index", "--add", "--cacheinfo", &info],
+            )
+            .0 == Some(0)
+        }
+    };
+    let mut left: Vec<String> = Vec::new();
+    let mut took = false;
+    for &p in &paths {
         let side = |n: &str| stops.iter().find(|s| s.3 == p && s.2 == n);
         let blob = |n: &str| side(n).map(|s| s.1.as_str());
+        if l7r_gate_land::land::tasks_md(p) {
+            let text = |n: &str| blob(n).map(|b| git(clone, &["cat-file", "blob", b]).1);
+            let (Some(base), Some(ours), Some(theirs), Some(mine)) =
+                (text("1"), text("2"), text("3"), side("2"))
+            else {
+                left.push(p.to_owned());
+                continue;
+            };
+            match l7r_gate_land::land::tasks_union(clone, &base, &ours, &theirs) {
+                Ok(union) => stage(p, &mine.0, union.as_bytes())
+                    .then_some(())
+                    .ok_or_else(all)?,
+                Err(why) => left.push(format!("{p} ({why})")),
+            }
+            continue;
+        }
+        if !hunks {
+            left.push(p.to_owned());
+            continue;
+        }
+        took = true;
         let taken =
-            crate::runner::run::snapshot::red::hunks::take(clone, blob("1"), blob("2"), blob("3"))?;
+            crate::runner::run::snapshot::red::hunks::take(clone, blob("1"), blob("2"), blob("3"))
+                .ok_or_else(all)?;
         let done = match (taken, side("2")) {
             (crate::runner::run::snapshot::red::hunks::Taken::Text(text), Some(mine)) => {
-                let at = dir.path().join("blob");
-                std::fs::write(&at, text).ok()?;
-                let sha = git(clone, &["hash-object", "-w", &at.to_string_lossy()]).1;
-                let info = format!("{},{},{p}", mine.0, sha.trim());
-                indexed(
-                    clone,
-                    &index,
-                    &["update-index", "--add", "--cacheinfo", &info],
-                )
-                .0
+                stage(p, &mine.0, &text)
             }
-            _ => indexed(clone, &index, &["update-index", "--force-remove", "--", p]).0,
+            _ => indexed(clone, &index, &["update-index", "--force-remove", "--", p]).0 == Some(0),
         };
-        (done == Some(0)).then_some(())?;
+        done.then_some(()).ok_or_else(all)?;
     }
+    left.is_empty()
+        .then_some(())
+        .ok_or_else(|| left.join(", "))?;
     let (rc, out) = indexed(clone, &index, &["write-tree"]);
-    (rc == Some(0)).then(|| out.trim().to_owned())
+    (rc == Some(0))
+        .then(|| (out.trim().to_owned(), took))
+        .ok_or_else(all)
 }
 
 /// The paths of a carried tree a compile check reads: the Makefile's `rust-compiles`, the crates, and the pins `rust/embed` compiles in.

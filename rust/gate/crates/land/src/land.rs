@@ -64,6 +64,7 @@ mod ticks;
 pub mod unfinished;
 mod writers;
 
+pub use carry::{tasks_md, tasks_union};
 pub use cheap::Pass;
 use groups::Group;
 pub use route::{HandHold, NoHold, HAND_HOLD};

@@ -149,6 +149,33 @@ pub(super) fn spec_file(path: &str, name: &str) -> bool {
     parts.len() == 3 && parts[0] == "specs" && parts[2] == name
 }
 
+/// Is `path` a feature's `specs/<feature>/tasks.md`?
+#[must_use]
+pub fn tasks_md(path: &str) -> bool {
+    spec_file(path, "tasks.md")
+}
+
+/// A feature's tasks.md whose `base`, `ours` and `theirs` conflict, merged by the carry's own rules - their UNION (468 T174): every
+/// list line either side added kept by block, a task's block one side removed or ticked winning over the other's edit of its open
+/// box ([`settled`]), a bare box given back its lines ([`boxes`]) - or why it is left to a hand: two edits of one box, a line that is
+/// no list line. `root` is the repository git's `merge-file` runs in. The lane's carry of an ended batch's fix-up onto `staging`
+/// takes it from here, so its tasks.md conflicts settle as a hand-in's do.
+///
+/// # Errors
+///
+/// Why the three sides are not merged so.
+pub fn tasks_union(root: &Path, base: &str, ours: &str, theirs: &str) -> Result<String, String> {
+    let dir = l7r_shared::tempdir::TempDir::new("l7r-land-tasks-union");
+    let mut files = Vec::new();
+    for (name, text) in [("1", base), ("2", ours), ("3", theirs)] {
+        let file = dir.path().join(name);
+        std::fs::write(&file, text).map_err(|e| e.to_string())?;
+        files.push(file.to_string_lossy().into_owned());
+    }
+    let kept = keep_both(&merge_file(root, &files)?, Kind::Tasks)?;
+    Ok(boxes::restored(&kept, [ours, theirs]))
+}
+
 /// A line both sides may add at one place of a tasks.md and keep: a list line (an Occasions line, a task's line), its continuation,
 /// or a blank.
 fn listed(line: &str) -> bool {

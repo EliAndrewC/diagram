@@ -717,6 +717,7 @@ mod overlap;
 mod predecessor;
 mod record;
 mod spec;
+mod tasks_union;
 mod union;
 
 /// A feature's archive the rule cannot read (its index not JSON): the whole resolution stops on it, nothing resolved.
