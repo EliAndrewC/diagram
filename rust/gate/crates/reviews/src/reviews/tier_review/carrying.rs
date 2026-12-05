@@ -7,15 +7,29 @@
 //! WHY on the finding's own line: the lane's record wrote the finding first, then ran `make task-add` (seconds), and only then its
 //! `deferred` line; the runner's poll between the two read f245 red and appended `review f245 edge` to the batch's fix-up r236,
 //! which mended it, so its task 468 T179 was briefed and withdrawn as already built (0f1e7ca2b8). A mark written with the finding
-//! leaves no window. A DECISION: a record killed between the two leaves the finding answered with no task - its record's printed
-//! lines say so - where before it stayed red; a killed record is the rarer case and its output names what it filed.
+//! leaves no window.
+//!
+//! A MARK HOLDS ONLY WHILE ITS RECORD LIVES (468 T182): the carrying record takes its batch's lock ([`Hold`], an `flock` on
+//! `l7r-lane/carrying/<batch>.lock`) before it writes the marks and keeps it to the end of its carry; the log's [`super::read`]
+//! reads a mark no `deferred`, `folded` or `uncarried` line closes as no mark where that lock is free ([`settle`]) - its record
+//! ended (killed) between the finding and its filing - so the finding is red, the fix-in-place route, never answered with no task.
+//! The next carrying record writes its `uncarried` line ([`stranded`]), so later reads take no lock for it. WHY a lock and not the
+//! record's process id or an age: the kernel frees an `flock` with its holder however it dies, a pid is reused and is another
+//! namespace's in another container, and an age either opens T180's window again or leaves the finding answered for its length.
 
-use std::path::Path;
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
 /// The `finding` line's field marking it carried at its record.
 pub const FIELD: &str = "carrying";
+/// The seconds a carrying record waits for its batch's lock that another record of the batch holds.
+const WAIT: f64 = 30.0;
+/// The seconds a lock must stay held before a reader reads its record live: a lock dropped reads held a moment longer, while a
+/// child another thread forked before its exec holds its file (as `land`'s `backup.rs` says of its own). A GUESS knob; a reader pays it
+/// only while some carry is open.
+const LIVE: f64 = 0.2;
 
 /// Each `finding` line of `lines` of a class [`CARRIED`](super::CARRIED) names marked [`FIELD`].
 pub(super) fn mark(lines: &mut [Value]) {
@@ -57,4 +71,111 @@ pub fn uncarry(common: &Path, now: &str, batch: &str, id: &str) -> Result<(), St
         common,
         &[json!({"utc": now, "event": "uncarried", "batch": batch, "id": id})],
     )
+}
+
+/// A carrying record's lock on its batch (the module's doc), held while this lives: dropped, or its process killed, it is free.
+#[derive(Debug)]
+pub struct Hold {
+    _file: std::fs::File,
+}
+
+/// Batch `batch`'s lock under the git common directory `common`.
+fn lock(common: &Path, batch: &str) -> PathBuf {
+    common
+        .join(l7r_shared::lane_wake::DIR)
+        .join(FIELD)
+        .join(format!("{batch}.lock"))
+}
+
+/// Batch `batch`'s lock taken by its carrying record, waited for [`WAIT`] seconds.
+///
+/// # Errors
+///
+/// The lock another record of the batch holds past the wait, or one that cannot be taken.
+pub(super) fn hold(common: &Path, batch: &str) -> Result<Hold, String> {
+    hold_within(common, batch, WAIT)
+}
+
+/// [`hold`] waited for `wait` seconds.
+///
+/// # Errors
+///
+/// [`hold`]'s.
+pub(super) fn hold_within(common: &Path, batch: &str, wait: f64) -> Result<Hold, String> {
+    let at = lock(common, batch);
+    match l7r_shared::tool::flock_within(&at, wait) {
+        Ok(Some(file)) => Ok(Hold { _file: file }),
+        Ok(None) => Err(format!("tier review: another record of {batch} holds {} past {wait} s - record the reply again once it ends", at.display())),
+        Err(e) => Err(format!("tier review: {}: {e}", at.display())),
+    }
+}
+
+/// Whether a carrying record of `batch` holds its lock now (held through [`LIVE`]); a lock that cannot be read is none, its
+/// finding red (the module's doc).
+fn live(common: &Path, batch: &str) -> bool {
+    matches!(
+        l7r_shared::tool::flock_within(&lock(common, batch), LIVE),
+        Ok(None)
+    )
+}
+
+/// The `(batch, id)` of each finding of `log` marked [`FIELD`] that no `deferred`, `folded` or `uncarried` line closes: its carry
+/// not yet ended.
+fn open(log: &[Value]) -> Vec<(String, String)> {
+    let closed: BTreeSet<(&str, &str)> = log
+        .iter()
+        .filter(|l| {
+            ["deferred", "folded", "uncarried"]
+                .iter()
+                .any(|e| l["event"] == *e)
+        })
+        .filter_map(|l| Some((l["batch"].as_str()?, l["id"].as_str()?)))
+        .collect();
+    log.iter()
+        .filter(|l| l["event"] == "finding" && l[FIELD] == true)
+        .filter_map(|l| Some((l["batch"].as_str()?, l["id"].as_str()?)))
+        .filter(|k| !closed.contains(k))
+        .map(|(b, i)| (b.to_owned(), i.to_owned()))
+        .collect()
+}
+
+/// The `(batch, id)` of each finding of `log` whose carry STRANDED: open ([`open`]) and its batch's lock free - its record ended
+/// before its carry did - but batch `own`'s, whose lock the asking record holds.
+fn stranded(common: &Path, log: &[Value], own: &str) -> Vec<(String, String)> {
+    let found = open(log);
+    let batches: BTreeSet<&str> = found.iter().map(|(b, _)| b.as_str()).collect();
+    let dead: BTreeSet<&str> = batches
+        .into_iter()
+        .filter(|b| *b != own && !live(common, b))
+        .collect();
+    found
+        .iter()
+        .filter(|(b, _)| dead.contains(b.as_str()))
+        .cloned()
+        .collect()
+}
+
+/// An `uncarried` line at `now` for each carry of `log` stranded ([`stranded`]) but batch `own`'s: the next carrying record writes
+/// them, so no later read takes a lock for them.
+pub(super) fn stranded_lines(common: &Path, now: &str, log: &[Value], own: &str) -> Vec<Value> {
+    stranded(common, log, own)
+        .into_iter()
+        .map(|(batch, id)| json!({"utc": now, "event": "uncarried", "batch": batch, "id": id}))
+        .collect()
+}
+
+/// `log` as read under `common` with the mark of each stranded carry ([`stranded`]) taken off, so its finding reads red.
+pub(super) fn settle(common: &Path, log: &mut [Value]) {
+    let gone = stranded(common, log, "");
+    for l in log.iter_mut().filter(|l| l["event"] == "finding") {
+        let key = (
+            l["batch"].as_str().unwrap_or_default().to_owned(),
+            l["id"].as_str().unwrap_or_default().to_owned(),
+        );
+        if gone.contains(&key) {
+            if let Some(o) = l.as_object_mut() {
+                o.remove(FIELD);
+            }
+        }
+    }
 }

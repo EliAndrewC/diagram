@@ -19,7 +19,8 @@
 //! A finding of a class [`CARRIED`] names (`edge`; 468 T165, a trial, `prose` held back by its guard) is no red once carried: the
 //! lane's record files it as a task and writes its `deferred` (or `folded`) line at once, which answers it, so its batch draws no fix-up for it.
 //! Its `finding` line is written marked `carrying`, which answers it from that line on, so no poll reads it red while it is filed;
-//! a carry that fails writes `uncarried` and it is red again (468 T180, [`carrying`]).
+//! a carry that fails writes `uncarried` and it is red again (468 T180, [`carrying`]); so is one whose record ended before its
+//! carry did, killed between the finding and its filing (468 T182: the mark holds only while its record holds the batch's lock).
 //!
 //! THE FIX-UP IS CHECKED BEFORE IT ANSWERS ANYTHING (464 T28, the tier review's 5bd10f8d1c): a `fixed` line is written only from a
 //! reply to the fix-up check ([`check_text`], one smaller read than the batch's review: the open findings, then the fix-up's own
@@ -188,9 +189,17 @@ pub fn path(common: &Path) -> PathBuf {
     common.join(l7r_shared::lane_wake::DIR).join(FILE)
 }
 
-/// Every line of the log; a line that does not parse is passed over.
+/// Every line of the log; a line that does not parse is passed over, and the mark of a carry whose record ended before it did is
+/// left off, its finding red (468 T182, [`carrying`]).
 #[must_use]
 pub fn read(common: &Path) -> Vec<Value> {
+    let mut log = raw(common);
+    carrying::settle(common, &mut log);
+    log
+}
+
+/// Every line of the log as written.
+fn raw(common: &Path) -> Vec<Value> {
     std::fs::read_to_string(path(common))
         .unwrap_or_default()
         .lines()
@@ -322,42 +331,49 @@ pub fn record(
     changes: &[Change],
     reply: &str,
 ) -> Result<Vec<String>, String> {
-    recorded(common, (now, batch), changes, reply, false)
+    let found = parse(reply, changes)?;
+    let (lines, ids) = filed(&read(common), now, batch, changes, &found);
+    written(common, (now, batch), changes, lines, &ids)?;
+    Ok(ids)
 }
 
 /// [`record`] by a caller that carries each finding of a [`CARRIED`] class (the lane's record): those findings written marked
-/// carrying, answered from that line on (468 T180, [`carrying`]).
+/// carrying, answered from that line on (468 T180, [`carrying`]) while the [`carrying::Hold`] it returns lives - the caller keeps
+/// it to the end of its carry (468 T182). Each earlier carry its record left stranded is written `uncarried` first.
 ///
 /// # Errors
 ///
-/// [`record`]'s.
+/// [`record`]'s, or the batch's lock not taken ([`carrying`]).
 pub fn record_carrying(
     common: &Path,
     now: &str,
     batch: &str,
     changes: &[Change],
     reply: &str,
-) -> Result<Vec<String>, String> {
-    recorded(common, (now, batch), changes, reply, true)
+) -> Result<(Vec<String>, carrying::Hold), String> {
+    let found = parse(reply, changes)?;
+    let hold = carrying::hold(common, batch)?;
+    let log = raw(common);
+    let mut lines = carrying::stranded_lines(common, now, &log, batch);
+    let (mut own, ids) = filed(&log, now, batch, changes, &found);
+    carrying::mark(&mut own);
+    lines.extend(own);
+    written(common, (now, batch), changes, lines, &ids)?;
+    Ok((ids, hold))
 }
 
-fn recorded(
+/// `lines` appended with batch `batch`'s `reviewed` line after them, its findings `ids`.
+fn written(
     common: &Path,
     (now, batch): (&str, &str),
     changes: &[Change],
-    reply: &str,
-    carry: bool,
-) -> Result<Vec<String>, String> {
-    let found = parse(reply, changes)?;
-    let (mut lines, ids) = filed(&read(common), now, batch, changes, &found);
-    if carry {
-        carrying::mark(&mut lines);
-    }
+    mut lines: Vec<Value>,
+    ids: &[String],
+) -> Result<(), String> {
     let verdict = if ids.is_empty() { "CLEAR" } else { "FINDINGS" };
     let commits: Vec<&str> = changes.iter().map(|c| c.commit.as_str()).collect();
     lines.push(json!({"utc": now, "event": "reviewed", "batch": batch, "changes": commits, "findings": ids, "verdict": verdict}));
-    append(common, &lines)?;
-    Ok(ids)
+    append(common, &lines)
 }
 
 /// The `finding` lines of `found` for `batch`, their ids one past the highest of `log`, each with its change of `changes`.

@@ -124,3 +124,53 @@ fn a_lint_red_then_a_coverage_red_then_a_red_review_reply_end_in_one_repair_nami
         ["lib lint", "lib/a.txt cover-run", "review f1 scope"]
     );
 }
+
+/// 468 T182 (T180's crash window): a record KILLED between writing its carried finding and filing it - the filing panics here, its
+/// unwinding the process's death - leaves the finding red on the next poll, joining the fix-up, never read answered with no task.
+#[test]
+fn a_record_killed_between_its_carried_finding_and_its_filing_leaves_the_finding_red() {
+    let w = streaming_later("lane-stream-killed", "done");
+    std::fs::write(w.common.join("stream-wait"), "").unwrap();
+    let one = w.on_develop("T01", "lib/a.txt", "a\n");
+    let l = Lane {
+        env: &fast,
+        ..lane_of(&w)
+    };
+    assert_eq!(step(&l), Ok(true));
+    let reply = w.dir.path().join("reply-lane-1.md");
+    std::fs::write(
+        &reply,
+        format!(
+            "FINDING {} | edge | dependent: no | occurred: no | the held changes come back\nVERDICT: FINDINGS\n",
+            &one[..10]
+        ),
+    )
+    .unwrap();
+    let file = |_: &std::path::Path, _: &str, _: &str| -> Result<String, String> {
+        panic!("killed between the finding and its filing")
+    };
+    let killed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        crate::review::record(
+            &w.common,
+            &w.clone,
+            "2026-12-05T08:45:20Z",
+            "lane-1",
+            &reply,
+            &[],
+            &file,
+        )
+    }));
+    assert!(killed.is_err());
+    // the record's lock, dropped by the unwinding, free once no child another test's thread forked still holds its file
+    let lock = w.common.join("l7r-lane/carrying/lane-1.lock");
+    assert!(l7r_shared::tool::flock_within(&lock, 10.0)
+        .unwrap()
+        .is_some());
+    assert_eq!(step(&l), Ok(false));
+    let lines = w.lane();
+    assert_eq!(lines.last().unwrap()["appended"], json!(["review f1 edge"]));
+    assert_eq!(
+        repairs::read(&w.common)[0]["units"],
+        json!(["lib lint", "lib/a.txt cover-run", "review f1 edge"])
+    );
+}

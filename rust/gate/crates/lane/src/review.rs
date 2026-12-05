@@ -880,7 +880,8 @@ pub(crate) fn record(
         .into_iter()
         .map(|s| s.change)
         .collect();
-    let ids = tier_review::record_carrying(common, now, batch, &changes, &text)?;
+    // 468 T182: the batch's lock held to the end of the carry, so its marks answer its findings only while this record lives
+    let (ids, _hold) = tier_review::record_carrying(common, now, batch, &changes, &text)?;
     if ids.is_empty() {
         return Ok((format!("tier review: {batch} CLEAR - recorded\n"), 0));
     }
