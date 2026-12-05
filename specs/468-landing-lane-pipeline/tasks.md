@@ -48,6 +48,12 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T238 [bugfix] lane-220's early fix-up r264 (lint-only: rust/gate/crates/lane lint, filed 23:48:34Z 2026-12-05 with early:true) was not started by the lane's runner within 3 min, and the pool-idle Stop then refused the coordinator's Stop twice naming it as the session's pick; meanwhile 468 T207/T209's mechanical lint head start should have mended a lint-only red with no builder at all - find which of the three failed (no head start ran, the runner's early dispatch did not fire, or the guard counts a runner repair as the session's) and fix it, red-first on a lint-only early fix-up: no session brief owed
       research: rendering
+- [ ] T239 a fix-up's --cover pre-warm (468 T229) counts the moved crates from the one prewarm-built base the test-and-lint pre-warms advance, so once 468 T237 lets that base move, a coverage build is asked only for crates moved since the tree's last full test pre-warm, though no builder run ever warms the cover directory (builders run no coverage): keep the coverage builds' own base, or count cover jobs from the prewarm-jobs record (rust/gate/crates/rustc/src/rustc/prewarm.rs, prewarm/warm.rs, task/src/builder_tree.rs's prewarm; until T237 the stuck base 454d97c622 made b3-b6's --cover pre-warms ask all 35 moved crates)
+      research: rendering
+- [ ] T240 start a pool tree's pre-warm at its release, not only at its handout, so it runs while the tree is idle and ends before the next builder's first compile (task/src/builder_tree.rs release and park.rs; the handout's pre-warm finds a release one still running and starts nothing, so decide what a handout does then) - measure first, after 468 T237 lands: how many handout pre-warms its prewarm-jobs record still leaves cut short (468 T236's record: 12 of 27 fix-ups compiled while their pre-warm ran)
+      research: rendering
+- [ ] T241 a handout truncates the tree's prewarm.log (File::create in task/src/builder_tree.rs's prewarm) while an earlier pre-warm of the same tree still holds it open and writes at its old offset, so the log loses that run's lines and gains a hole; seen in b3 2026-12-05 18:37 (T237's handout: 'another pre-warm of this tree is at work', 68 bytes, the 18:34 pre-warm's header gone)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

@@ -20,7 +20,7 @@ use crate::rustc::runlock::RECORD;
 use crate::rustc::slot::{spare, take, Slots};
 use l7r_shared::tempdir::TempDir;
 
-fn git(root: &Path, args: &[&str]) -> String {
+pub(super) fn git(root: &Path, args: &[&str]) -> String {
     let out = Command::new("git")
         .arg("-C")
         .arg(root)
@@ -47,7 +47,7 @@ pub(super) fn moved_tree(edited: &str) -> (TempDir, String) {
     (root, since)
 }
 
-fn knobs(ceiling_ms: u64) -> Knobs {
+pub(super) fn knobs(ceiling_ms: u64) -> Knobs {
     Knobs {
         poll: Duration::from_millis(10),
         ceiling: Duration::from_millis(ceiling_ms),
@@ -68,18 +68,18 @@ fn third(slots: &Slots, secs: u64) -> Option<crate::rustc::slot::Hold> {
     take(&slots, "a third compile\n", &mut |_| {}).hold
 }
 
-fn since(commit: &str) -> Vec<String> {
+pub(super) fn since(commit: &str) -> Vec<String> {
     vec!["--since".to_owned(), commit.to_owned()]
 }
 
 /// The builds asked of the fake cargo (its `--version`, which a key reads, left out).
-fn builds(world: &World) -> Vec<String> {
+pub(super) fn builds(world: &World) -> Vec<String> {
     let all = calls(world);
     all.into_iter().filter(|c| c.starts_with("test")).collect()
 }
 
 /// The fake cargo's calls so far, waited for until there are `n` (a bound no load reaches).
-fn until_calls(world: &World, n: usize) {
+pub(super) fn until_calls(world: &World, n: usize) {
     let began = Instant::now();
     while builds(world).len() < n {
         assert!(began.elapsed().as_secs() < 60);
@@ -109,17 +109,17 @@ fn let_go(dir: &Path) -> bool {
 
 /// A fake cargo that stays in a build for as long as `slow` lies beside it - for 30 s at most, so a test that fails before it
 /// removes the file ends red instead of holding the suite (it held a batch's checks for 9 minutes on 2026-11-26).
-const SLOW: &str =
+pub(super) const SLOW: &str =
     "i=0\n[ \"$1\" = test ] && while [ -f \"$(dirname \"$0\")/slow\" ] && [ $i -lt 600 ]; do sleep 0.05; i=$((i+1)); done\nexit 0";
 
 /// `SLOW`'s `slow` file, laid beside it and removed when this drops - by the test where its build should end, or by the unwind of an
 /// assertion failed inside a `std::thread::scope`, which drops the scope's locals before the scope joins the pre-warm run. Laid
 /// inside the scope's closure, so a red test frees the stand-in within one poll: the old shape, `slow` removed by a line after the
 /// assertions, left the joined run waiting on each build's 600 polls (69.9 s for one red at load 17, 451 T454).
-struct Slow(PathBuf);
+pub(super) struct Slow(PathBuf);
 
 impl Slow {
-    fn lay(world: &World) -> Slow {
+    pub(super) fn lay(world: &World) -> Slow {
         let file = world.target.join("slow");
         std::fs::write(&file, "").unwrap();
         Slow(file)
@@ -185,7 +185,7 @@ fn the_moved_crates_test_builds_are_asked_as_a_real_run_asks_them_a_crate_before
 }
 
 /// The pre-warm's build in flight has gone on for a while with nothing written of it: no phase line, so no cut.
-fn still_building(root: &Path) {
+pub(super) fn still_building(root: &Path) {
     std::thread::sleep(Duration::from_millis(150));
     assert!(codes(root).is_empty(), "{:?}", codes(root));
 }
@@ -216,10 +216,10 @@ fn a_real_run_in_its_tree_ends_it_once_the_build_in_flight_is_done() {
     // the build ended as cargo ended it, and the second crate was never asked
     assert_eq!(builds(&world).len(), 1);
     assert_eq!(codes(&root), [0]);
-    // and one started while a run is at work asks cargo nothing
+    // and one started while a run is at work asks cargo nothing - `a`, kept warm by the first (468 T237), not counted as left
     let again = run(&world, &since(&from), &knobs(600_000));
     let said = again.stdout;
-    assert!(said.contains("2 crate(s) left to it"), "{said}");
+    assert!(said.contains("1 crate(s) left to it"), "{said}");
     assert_eq!(builds(&world).len(), 1);
     std::fs::remove_file(world.target.join(RECORD)).unwrap();
 }
@@ -716,7 +716,7 @@ fn each_pre_warm_build_writes_the_crates_cargo_compiled() {
 }
 
 /// The commit the tree's own git directory keeps as its cache's warm one (470 T08), empty where none is kept.
-fn built(root: &Path) -> String {
+pub(super) fn built(root: &Path) -> String {
     std::fs::read_to_string(root.join(".git/prewarm-built"))
         .unwrap_or_default()
         .trim()
