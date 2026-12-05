@@ -239,3 +239,4 @@ has a log, the pool has trees, the build caches are warm and builders may have h
 - 2026-12-05, the steps 12 and 13 reorder amendment's round 1 (plan.md, tasks.md and migration.md, spec-fidelity, on
   1d0138d7e3): CHANGES REQUIRED, 3 items (kept list: live readers only; park.rs restore message, T188; migration.md T37 hold
   restated), applied.
+- 2026-12-05, the steps 12 and 13 reorder amendment's round 2 (spec-fidelity, on ab5711eed8): FAITHFUL.
