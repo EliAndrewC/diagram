@@ -50,6 +50,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T231 validation's wide lint (468 T225, rust/gate/crates/rustc/src/rustc/lint/wide.rs, L7R_LINT_WIDE default 3) showed no saving in one warm run a side: lint span 76.8 s in the lane (load 21) against 70.2 s (load 26) and 94.1 s (load 38) wide on a 7-crate own lint, each place re-checking a changed dependency (rust/gate 56 compiled against 28) - measure it against the lane under matched load at a lane landing (several runs, the static group's wall), and keep the width or set it 0
       research: rendering
+- [ ] T232 the tier review of batch lane-218: the fix-up 442d4882c1's own finding f271 (edge, stops: no; carried as the round arbiter's ask:lane-24-fixup reads) - The rewritten test `the_runner_s_own_brief_yields_to_no_repair` (`tests/memuse.rs`) says the runner's brief yields to no repair, "its own deferred fix-up or a repair the session must brief", but its last assertion does not test that. The runner takes `T02`, which is r1's own task, and `mine` is computed from the unmasked `owed` before the `lane_agent` line, so `mine` is Some(r1). The test would therefore pass with the `if env.lane_agent { &[] }` mask deleted. Fix: with r1 and r2 both owed and `e.lane_agent = true`, have the runner take a task that belongs to no owed repair and assert code 0. Also assert that the same take is code 2 with `lane_agent` false.
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
