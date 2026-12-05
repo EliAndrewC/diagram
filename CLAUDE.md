@@ -95,8 +95,8 @@ section (463 step 11 rewords them).
   code -> DIRECT; engine code (`l7r/**/*.py`, `l7r/diagram/buildings/types.json`, `rust/**/*.rs`, `pool/*.json|*.svg|*.notes.md`)
   -> GATED on a green `make done`. `make land F= T= NOTE=` lands and ticks a task; `make land-tooling FILES=` lands tooling
   alone; a builder hands in with `make builder-done`.
-- The three branches: a hand-in lands on `staging`, the correctness tier moves `develop`, the lane lands `develop` on main;
-  nobody commits to either by hand.
+- The three branches: a hand-in lands on `staging`; PROMOTION moves it to `develop` once the correctness tier's checks pass;
+  VALIDATION (the lane, its gate and review) lands `develop` on main; nobody commits to either by hand.
 - Never rewrite history (no rebase, squash, amend or force push); never commit or push against `/host-l7r-repo`.
   `git -C <path>` for every git call, one tree per command, no bare `cd`.
 

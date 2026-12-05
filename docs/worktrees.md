@@ -17,8 +17,8 @@
   |---|---|
   | `coordinator` | the coordinating session's workspace, detached |
   | `b<N>` | a builder's tree from the standing pool, on its task branch while a task holds it |
-  | `check` | the correctness tier (`staging` to `develop`) |
-  | `land` | the lane (`develop` to `main`) |
+  | `check` | the correctness tier: its checks promote `staging` to `develop` |
+  | `land` | the lane: it validates `develop` onto `main` |
   | `review` | the map reviews |
   | `pages` | the page sessions |
   | `tooling` | `make land-tooling`'s tree, made and removed by its script |
@@ -122,8 +122,11 @@ Note what this is and is not for: actually WRITING in `/diagram` is already caug
 **`staging` and `develop` are the tools' branches, not a session's** (feature 461 plan D16 to D24; the switch 464 T05). `make
 tiers-init` makes both at `origin/main`; from then on only the tools move them, forward and by compare-and-swap
 (`rust/gate/crates/land/src/land/branches.rs`'s `advance`): a hand-in at `hand-in-base` `staged` commits onto `staging`'s tip,
-the correctness tier (`make lane-start` starts it beside the lane) takes main into `staging`, runs its checks
-(`check-tier-checks`) and moves `develop` on green, and the lane freezes `develop`'s tip as one batch and lands it on main. A
+PROMOTION moves `staging` onto `develop`: the correctness tier (`make lane-start` starts it beside the lane) takes main into
+`staging`, runs its checks (`check-tier-checks`) and moves `develop` on green; VALIDATION moves `develop` onto main: the lane
+freezes `develop`'s tip as one batch, runs its checks (the gate, the review) and lands it on main. "Land" and "check" stay generic
+(a hand-in, a promotion and a validation each land; each stage has its checks; `docs/process-decisions.md`, "The two stages are
+PROMOTION and VALIDATION"); no command, knob or code name changes. A
 session never commits on either; "No feature branches" above is unchanged, and the no-branch guard never sees these two because
 no session creates them by hand.
 
