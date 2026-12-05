@@ -67,7 +67,7 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use l7r_gate_core::Reply;
-use l7r_gate_task::builder_done::REFS as DONE_REFS;
+use l7r_shared::builder_queue::task_refs;
 use l7r_shared::speckit::marks;
 
 use super::unfinished::{git, git_dir, lines, refusals};
@@ -328,29 +328,38 @@ fn own_sides(root: &Path, path: &str, sha: &str) -> Result<(String, String, Vec<
         .split('-')
         .next()
         .unwrap_or_default();
-    let refs = git(
+    let standing = git(
         root,
         &[
             "for-each-ref",
             "--points-at",
             sha,
-            "--format=%(refname)",
-            DONE_REFS,
+            "--format=%(refname:lstrip=3)",
             super::hand_in::REFS,
         ],
     )?
     .1;
-    let tasks = lines(&refs)
+    // the done refs and task branches at it by the names they stand for (463 T153), then the hand-ins standing
+    let names: Vec<String> = kept_at(root, sha)?
+        .into_iter()
+        .map(|r| r.name)
+        .chain(lines(&standing))
+        .collect();
+    let tasks = names
         .iter()
-        .filter_map(|name| {
-            name.rsplit('/')
-                .next()?
-                .strip_prefix(number)?
-                .strip_prefix('-')
-        })
+        .filter_map(|name| name.strip_prefix(number)?.strip_prefix('-'))
         .map(str::to_owned)
         .collect();
     Ok((at(format!("{sha}^"))?, at(sha.to_owned())?, tasks))
+}
+
+/// The hand-in refs at the full sha `sha` in `root` - done refs and task branches, each name a ref stands for
+/// ([`task_refs::read`], 463 T153): the carry's, its owner's ([`overlap::owner`]) and a parked fix-up's ([`super::folded::park`]).
+pub(super) fn kept_at(root: &Path, sha: &str) -> Result<Vec<task_refs::TaskRef>, String> {
+    Ok(task_refs::read(root)?
+        .into_iter()
+        .filter(|r| r.commit == sha)
+        .collect())
 }
 
 /// One unmerged path resolved by its file's rule: its merged text and the rule's name, or why it is left to a hand. Its three
@@ -598,7 +607,7 @@ fn skipped_empty(root: &Path) -> Result<bool, String> {
     Ok(empty && git(root, &["cherry-pick", "--skip"])?.0 == 0)
 }
 
-/// The refs `make builder-done` kept `sha` under (`refs/l7r/done/<feature>-<task>`), deleted, and the words that say so; nothing
+/// The refs `make builder-done` kept `sha` under (`refs/l7r/done/<feature>-<task>`, or its handout's task branch, 463 T153), deleted, and the words that say so; nothing
 /// where it is under none. A done ref says "this commit waits on its carry", and this is the carry's verified end - carried, in
 /// HEAD's history already, or an EMPTY pick skipped because HEAD holds its changes by another route. WHY HERE (451 T397, the plan
 /// review of T394, 2026-11-27): `make builder-trees` and `make builder-tree` tell a carried commit by its author's time and
@@ -612,17 +621,8 @@ fn skipped_empty(root: &Path) -> Result<bool, String> {
 /// ref is spent in the clone all the same (451 T397). But a FIX-UP WHOSE BATCH THE LANE ENDED (468 T62, `ended_fixup`) waits on no
 /// carry into the clone: from any tree its refs are parked at `refs/l7r/fixup-ended/<batch>` (T58's `folded::park`).
 fn spent(root: &Path, sha: &str) -> Result<String, String> {
-    let listed = git(
-        root,
-        &[
-            "for-each-ref",
-            "--format=%(refname)",
-            "--points-at",
-            sha,
-            DONE_REFS,
-        ],
-    )?;
-    let refs = lines(&listed.1);
+    let mut refs: Vec<String> = kept_at(root, sha)?.into_iter().map(|r| r.refname).collect();
+    refs.dedup();
     if refs.is_empty() {
         return Ok(String::new());
     }

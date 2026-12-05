@@ -150,8 +150,13 @@ fn a_carry_takes_the_clones_side_of_every_entry_that_is_not_the_commits_own() {
             (REVIEW, &(theirs.to_string() + "\n")),
         ],
     );
-    // the commit is kept for T101 (handed in) and T7 (a hand-in standing); another feature's T9 names nothing here
-    for name in ["done/451-T101", "hand-in/451-T7", "done/462-T9"] {
+    // the commit is kept for T101 (handed in, on a task branch led by another feature's task, 463 T153) and T7 (a hand-in
+    // standing); another feature's T9 names nothing here
+    for name in [
+        "heads/task/462-T9+451-T101",
+        "hand-in/451-T7",
+        "done/462-T9",
+    ] {
         git(
             &builder,
             &["update-ref", &format!("refs/l7r/{name}"), "HEAD"],

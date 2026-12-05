@@ -108,7 +108,11 @@ fn a_resolved_carry_names_its_conflicts_by_class_and_its_done_ref_s_task() {
         ],
     );
     let sha = git(&builder, &["rev-parse", "HEAD"]);
-    git(&root, &["update-ref", "refs/l7r/done/451-T269", &sha]);
+    // kept on its handout's task branch (463 T153): its first task named, as a done ref's
+    git(
+        &root,
+        &["update-ref", "refs/heads/task/451-T269+T271", &sha],
+    );
     commit(
         &root,
         "T270 landed here first",

@@ -34,8 +34,17 @@ fn a_kept_commit_is_parked_off_its_done_refs_and_one_a_carry_spent_is_left() {
     git(&dir, &["update-ref", "refs/l7r/done/9001-T01", &sha]);
     git(&dir, &["update-ref", "refs/l7r/done/9001-T02", &sha]);
     git(&dir, &["update-ref", "refs/l7r/done/9001-T03", "HEAD^"]);
+    // and its handout's task branch, moved as a done ref is (463 T153)
+    git(&dir, &["update-ref", "refs/heads/task/9001-T01+T02", &sha]);
     let moved = park(&dir, &sha, "lane-1");
-    assert_eq!(moved, ["refs/l7r/done/9001-T01", "refs/l7r/done/9001-T02"]);
+    assert_eq!(
+        moved,
+        [
+            "refs/heads/task/9001-T01+T02",
+            "refs/l7r/done/9001-T01",
+            "refs/l7r/done/9001-T02"
+        ]
+    );
     assert_eq!(git(&dir, &["rev-parse", &format!("{KEPT}lane-1")]), sha);
     let left = git(
         &dir,

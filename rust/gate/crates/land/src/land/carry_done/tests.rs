@@ -234,7 +234,8 @@ fn a_batch_no_line_names_carries_as_before() {
 }
 
 /// 462 T650: done refs git could not read stop the landing with the reason, never read as no done commit to carry (a git given a
-/// path with a NUL byte fails to start, as no fixture's git can be made to).
+/// path with a NUL byte fails to start, as no fixture's git can be made to); the reason names both prefixes a hand-in ref is kept
+/// under since 463 T151 (the task branches beside the done refs).
 #[test]
 fn done_refs_git_could_not_read_stop_the_landing() {
     let root = PathBuf::from("/r155\0root");
@@ -244,8 +245,12 @@ fn done_refs_git_could_not_read_stop_the_landing() {
     );
     let said = land.carry_done(Path::new("specs/449-x"), &["T1".to_owned()]);
     let why = said.unwrap_err();
+    let head = format!(
+        "land: the done commits (refs/l7r/done/, {}) could not be read in /r155",
+        l7r_shared::builder_queue::task_refs::TASK_BRANCHES
+    );
     assert!(
-        why.starts_with("land: the done commits (refs/l7r/done/) could not be read in /r155")
+        why.starts_with(&head)
             && why.contains("git did not start (")
             && why.ends_with(") - run it again")
     );

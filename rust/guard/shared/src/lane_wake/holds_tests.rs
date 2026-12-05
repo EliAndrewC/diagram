@@ -241,3 +241,24 @@ fn a_hand_in_origin_main_already_holds_holds_nothing() {
     );
     assert_eq!(holds_at(&common, true), None);
 }
+
+/// RED FIRST (463 T149, step 9's unit B2b): a hand-in kept on its handout's task branch (D5) waits as one under a done ref does -
+/// the branch read by `builder_queue::task_refs`, here a two-task branch with no done ref beside it.
+#[test]
+fn a_hand_in_kept_on_a_task_branch_waits_as_one_under_a_done_ref() {
+    let t = TempDir::new("lane-holds-branch");
+    let shas = repo(&t, &["one"]);
+    let common = t.path().join(".git");
+    std::fs::write(
+        common.join("builder-pool.log"),
+        done(&shas[0], "461 T12,T14"),
+    )
+    .unwrap();
+    assert_eq!(holds_at(&common, true), None);
+    git(
+        t.path(),
+        &["update-ref", "refs/heads/task/461-T12+T14", &shas[0]],
+    );
+    let want = format!("hand-in 461 T12,T14 ({}) waiting", &shas[0][..10]);
+    assert_eq!(holds_at(&common, true), Some(want));
+}
