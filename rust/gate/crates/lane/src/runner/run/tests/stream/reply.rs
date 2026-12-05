@@ -174,3 +174,43 @@ fn a_record_killed_between_its_carried_finding_and_its_filing_leaves_the_finding
         json!(["lib lint", "lib/a.txt cover-run", "review f1 edge"])
     );
 }
+
+/// 468 T224 (found by 468 T205; lane-214, 215 and 216 on 2026-12-05): the gate beside the owed review red - the fix-up owed while
+/// it ran, so the batch's attempt is still 1 - and the gate beside the fix-up's check, attempt 1 again, keep two logs: the red
+/// one's, which its `fixup` line names, is never written over by the re-run on the fix-up's commit.
+#[test]
+fn the_gate_beside_the_fix_up_check_keeps_the_red_gate_beside_the_review_its_own_log() {
+    let of = |w: &World, e: &str| -> Vec<serde_json::Value> {
+        w.lane().into_iter().filter(|x| x["event"] == e).collect()
+    };
+    let w = reviewed_streaming("lane-stream-two-logs");
+    std::fs::write(w.common.join("stream-red"), phase("lint")).unwrap();
+    let one = w.on_develop("T01", "lib/a.txt", "a\n");
+    let l = Lane {
+        env: &fast,
+        ..lane_of(&w)
+    };
+    assert_eq!(step(&l), Ok(true));
+    let first = of(&w, "beside")[0]["attempt"].as_str().unwrap().to_owned();
+    assert_eq!(of(&w, "fixup")[0]["attempt"], first.as_str());
+    let red = std::fs::read_to_string(&first).unwrap();
+    assert!(!red.is_empty());
+    record(
+        &w,
+        "lane-1",
+        &format!("FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
+    );
+    assert_eq!(step(&l), Ok(false));
+    // the fix-up arrives with the gate green: its check owed, the second gate beside it
+    std::fs::remove_file(w.common.join("stream-red")).unwrap();
+    let fixed = fix_up(&w, "lane-1");
+    assert_eq!(step(&l), Ok(true));
+    let beside = of(&w, "beside");
+    assert_eq!(beside.len(), 2, "{:?}", w.lane());
+    assert_eq!(beside[1]["n"], beside[0]["n"]);
+    let second = beside[1]["attempt"].as_str().unwrap();
+    assert_ne!(second, first);
+    assert!(second.contains(&fixed[..10]), "{second}");
+    assert_eq!(std::fs::read_to_string(&first).unwrap(), red);
+    assert!(std::path::Path::new(second).exists());
+}

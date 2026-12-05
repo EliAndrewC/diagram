@@ -48,8 +48,8 @@ use l7r_shared::tiers::ReviewTier;
 use serde_json::{json, Value};
 
 use super::super::{
-    attempt_file, change_of, fixup, in_tree, read_refusal, stopped, stream, Attempt, HandIn,
-    LandArgs, Lane, Redden,
+    attempt_file, attempt_named, change_of, fixup, in_tree, read_refusal, stopped, stream, Attempt,
+    HandIn, LandArgs, Lane, Redden,
 };
 use super::red::Snap;
 use crate::attribute::{self, Verdict};
@@ -107,7 +107,7 @@ pub(in crate::runner::run) fn ask(
         if !tier_review::checked(&log, s.id, commit) {
             let fresh = !said(l.common, s.id, Some(commit));
             check_owed(l, s, commit)?;
-            return beside_if(fresh, l, s, todo, n).map(|()| Ask::Owed);
+            return beside_if(fresh, l, s, todo, (n, Some(commit))).map(|()| Ask::Owed);
         }
     }
     match state {
@@ -115,7 +115,7 @@ pub(in crate::runner::run) fn ask(
         State::Owed => {
             let fresh = !said(l.common, s.id, None);
             owed(l, s)?;
-            beside_if(fresh, l, s, todo, n).map(|()| Ask::Owed)
+            beside_if(fresh, l, s, todo, (n, None)).map(|()| Ask::Owed)
         }
         State::Red(open) if fix.spent => spent(l, s, todo, &open, n),
         State::Red(open) => {
@@ -150,12 +150,17 @@ fn said(common: &Path, id: &str, fixup: Option<&str>) -> bool {
 /// minutes and the gate after it 1.3 to 17.1 (batches lane-17 to lane-24, the lane log's step times, observed 2026-11-29, T66);
 /// run while the reviewer reads, the gate is off the batch's critical path. `make land` gates and pushes in one run, so the gate
 /// beside is `make done` alone, and the landing's first pass, which reads state outside the tree, is still asked fresh by [`gated`].
+///
+/// ITS FILE `<batch>.beside-<n>.log`, beside a fix-up's check `<batch>.beside-<n>.fixup-<commit's first 10>.log` (`fixup` that
+/// commit; 468 T224, found by 468 T205): a gate beside the review red while it ran owes the fix-up then (468 T25), so the batch's next
+/// attempt keeps its `n` and the gate beside the check is attempt `n` again - under one name it wrote over the red gate's log, which
+/// that fix-up's `fixup` line names (lane-169 to lane-216, 2026-12-05: the re-run on the fix-up's commit alone was kept).
 pub(in crate::runner::run) fn beside_if(
     fresh: bool,
     l: &Lane,
     s: &Snap,
     todo: &[&HandIn],
-    n: usize,
+    (n, fixup): (usize, Option<&str>),
 ) -> Result<(), String> {
     if !fresh {
         return Ok(());
@@ -164,7 +169,7 @@ pub(in crate::runner::run) fn beside_if(
     let args = LandArgs::of(s.tree, s.id, todo)?;
     let spec = args.spec.as_str();
     let spec_dir = format!("specs/{spec}");
-    let (attempt, file, err) = attempt_file(l, &format!("{}.{BESIDE}", s.id), n)?;
+    let (attempt, file, err) = attempt_named(l, &beside_name(s.id, n, fixup))?;
     // its attempt and, after the fix-up, what it keeps (468 T203, `fixup::across::told`)
     let told = told(l, s, todo, n);
     let mut env = vec![
@@ -223,6 +228,14 @@ pub(in crate::runner::run) fn beside_if(
     batch.map_or(Ok(()), |b| {
         fixup::stuck::superseded_after(l, &b, Some(minutes)).map(|_| ())
     })
+}
+
+/// The file name of the gate beside batch `id`'s review, attempt `n`, or beside its fix-up `fixup`'s check ([`beside_if`]).
+fn beside_name(id: &str, n: usize, fixup: Option<&str>) -> String {
+    fixup.map_or_else(
+        || format!("{id}.{BESIDE}-{n}.log"),
+        |c| format!("{id}.{BESIDE}-{n}.{FIXUP}-{}.log", &c[..c.len().min(10)]),
+    )
 }
 
 /// The candidate's commit in `tree`.

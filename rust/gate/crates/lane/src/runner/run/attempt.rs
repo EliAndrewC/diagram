@@ -25,11 +25,16 @@ pub(super) fn attempt_file(
     id: &str,
     n: usize,
 ) -> Result<(PathBuf, std::fs::File, std::fs::File), String> {
-    let attempt = l
-        .common
-        .join(log::DIR)
-        .join(ATTEMPTS)
-        .join(format!("{id}-{n}.log"));
+    attempt_named(l, &format!("{id}-{n}.log"))
+}
+
+/// The attempts directory's file `name`, created, as [`attempt_file`] - for a gate whose file is named otherwise (468 T224: the gate
+/// beside a fix-up's check, `snapshot::review::beside_if`).
+pub(super) fn attempt_named(
+    l: &Lane,
+    name: &str,
+) -> Result<(PathBuf, std::fs::File, std::fs::File), String> {
+    let attempt = l.common.join(log::DIR).join(ATTEMPTS).join(name);
     let (file, err) = std::fs::create_dir_all(attempt.parent().unwrap_or(l.common))
         .and_then(|()| std::fs::File::create(&attempt))
         .and_then(|f| Ok((f.try_clone()?, f)))

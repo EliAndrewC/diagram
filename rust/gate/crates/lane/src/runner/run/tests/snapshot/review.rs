@@ -947,7 +947,7 @@ fn an_owed_line_already_written_is_not_written_again_and_the_review_s_units_go_o
     let before = w.lane().len();
     assert_eq!(owed(&l, &snap), Ok(()));
     // an owed line said before: no gate is started beside it again
-    assert_eq!(beside_if(false, &l, &snap, &[], 1), Ok(()));
+    assert_eq!(beside_if(false, &l, &snap, &[], (1, None)), Ok(()));
     assert_eq!(w.lane().len(), before);
     // the fix-up's check owed once: a second ask writes nothing
     let commit = "abcdef0123456789abcdef0123456789abcdef01";
