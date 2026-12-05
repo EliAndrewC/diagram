@@ -117,3 +117,36 @@ fn at_start_base_origin_or_with_no_develop_nothing_is_passed_over_for_its_line()
     git(&clone, &["update-ref", "-d", "refs/heads/develop"]);
     assert!(names(&ranked(&clone, "").work).contains(&"461 T90".to_owned()));
 }
+
+/// A lane repair is never held for its line: at `start-base` `develop` with a task line `develop` lacks beside it, the world's repair
+/// r1 is still offered, its entry the lane's own.
+#[test]
+fn at_start_base_develop_a_lane_repair_is_never_passed_over_for_its_line() {
+    let (_dir, clone) = world("unpromoted-repair", &format!("461 all{WORDS}\n"));
+    tiers(
+        &clone,
+        "develop",
+        &[(
+            "file-staged: a filing",
+            "- [ ] T90 [bugfix] filed onto staging",
+        )],
+    );
+    let r = ranked(&clone, "");
+    assert!(r
+        .work
+        .iter()
+        .any(|w| w.work.source == Source::Repair("r1".to_owned())));
+    assert!(why_of(&r, "461 T90").is_some());
+}
+
+/// A task on neither branch waits first for its filing or hand-in to reach `staging`.
+#[test]
+fn the_wait_of_a_line_on_neither_branch_names_its_filing_first() {
+    let (_dir, clone) = world("unpromoted-neither", "");
+    answered(&clone);
+    tiers(&clone, "develop", &[]);
+    assert_eq!(
+        crate::builder_queue::policy::unpromoted::wait(&clone, "461", "T99"),
+        "its line is not yet on develop, where its tree would start, nor on staging - it waits for its filing or hand-in to reach staging, then for the correctness tier to promote staging (468 T186)"
+    );
+}
