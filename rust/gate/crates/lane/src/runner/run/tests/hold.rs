@@ -271,13 +271,16 @@ fn a_refusal_before_the_ticks_the_lane_cannot_answer_stops_the_runner_with_the_b
 }
 
 /// Batch 462-10 attempt 2 (`l7r-lane/attempts/462-10-2.log`): a first-pass row naming its task, ejected `red` as repair r15 - a
-/// refusal is routed to its builder with its own command (`why` `refusal`), never a red, never a pin, however often it comes back.
+/// refusal is routed to its builder with its own command (`why` `refusal`), never a red, never a pin, however often it comes back. Its
+/// row owes the open tooling fix AND more (468 T164: the fix alone is an ordering wait, `snapshot/held_out.rs`).
 #[test]
 fn a_first_pass_row_naming_a_task_is_routed_as_a_refusal_never_a_red_or_a_pin() {
     let w = world("lane-run-refusal");
     let shas = hand_ins(&w, &["T01", "T02"]);
     let row = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:
-  T02: tick: refused - the round arbiter's tooling fix is open - make it, with its test, in this feature before going on (feature 379):
+  T02: tick: refused - 
+      (1) T02 is not started in this clone (make task-start F=461 T=T02)
+      (2) the round arbiter's tooling fix is open - make it, with its test, in this feature before going on (feature 379):
       made:     make arbiter-fix-done ID=\"<trigger>\" NOTE=\"<what was built>\"
 ";
     std::fs::write(w.common.join("refuse-T02"), row).unwrap();

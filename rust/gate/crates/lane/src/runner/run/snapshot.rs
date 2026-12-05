@@ -35,6 +35,10 @@
 //! entry, `why` `hold`, naming the held change, the rows and the commands they name (its `batch` `hold-<the first batch it ended>`, so
 //! the writer files it once), and the coordinator's one line - no `eject` line: the held change failed nothing and stays in the chain.
 //!
+//! AN ORDERING HOLD (468 T164, [`out`]): where every change a hold names waits on a tick refused while the round arbiter's tooling
+//! fix is open, the batch is not cut but formed again on `origin/main` without those changes and the ones built on them, and the rest
+//! run in the same batch (a `held-out` line); the held changes stay on `staging` for the next snapshot.
+//!
 //! A DEVELOP AHEAD OF MAIN BY FILINGS ALONE (464 T159, [`filings`]): a snapshot holding no change - only `make file-staged` commits,
 //! take-main merges and session entries - is a FILINGS batch, main fast-forwarded to it with no gate and no tier review, so the runner
 //! never idles with such a develop ahead of main; one holding engine code or an integrate repair with no change is a batch of its own,
@@ -66,6 +70,7 @@ use super::{bring, ended_batch, fixup, git, land, named, outrun, spec_of, Attemp
 
 mod alone;
 mod filings;
+mod out;
 mod recheck;
 pub(crate) mod red;
 pub(crate) mod review;
@@ -357,6 +362,8 @@ struct Held {
     commands: Vec<String>,
     changes: Vec<HandIn>,
     attempt: String,
+    /// Whether its changes were held out, the rest landing past them (468 T164, [`out`]), not cut at the first.
+    out: bool,
 }
 
 /// Steps 1 to 3 over the snapshot `d` of batch `id`'s `changes`, each attempt on the candidate as its ref stands (formed at `d` where
@@ -450,11 +457,37 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                     ..red::Out::default()
                 }
             }
+            // AN ORDERING HOLD HOLDS OUT ONLY ITS CHANGES AND THOSE BUILT ON THEM (468 T164, [`out`]): the rest run again, in this batch
+            Attempt::Held {
+                rows,
+                commands,
+                attempt,
+                out,
+                ..
+            } if !out.is_empty() => {
+                let held: Vec<String> = out.iter().map(|&i| todo[i].commit.clone()).collect();
+                let built_on = out::hold_out(l, id, &tree, &held)?;
+                let (gone, kept): (Vec<HandIn>, Vec<HandIn>) = todo
+                    .drain(..)
+                    .partition(|h| held.contains(&h.commit) || built_on.contains(&h.commit));
+                todo = kept;
+                let mut changes = hold.take().map_or(Vec::new(), |h| h.changes);
+                changes.extend(gone);
+                hold = Some(Held {
+                    rows,
+                    commands,
+                    changes,
+                    attempt,
+                    out: true,
+                });
+                continue;
+            }
             Attempt::Held {
                 waiting,
                 rows,
                 commands,
                 attempt,
+                ..
             } => {
                 let first = waiting.iter().copied().min().unwrap_or(0);
                 let cut = todo.split_off(first);
@@ -463,6 +496,7 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                     commands,
                     changes: cut,
                     attempt,
+                    out: false,
                 });
                 if todo.is_empty() {
                     break;
@@ -573,7 +607,16 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
         }
         _ => {
             ended_batch(l, id, changes, &landed, said, runs, None)?;
-            hold.as_ref().map_or(Ok(()), |h| cut_said(l, id, &d, h))
+            match hold.as_ref() {
+                // the changes a hold-out left, said once (468 T164)
+                Some(h) if h.out => {
+                    let line =
+                        out::said(id, &h.changes, &h.rows, &land_said(&h.commands), &h.attempt);
+                    l.append("owed", &json!({"batch": id, "line": line}))
+                }
+                Some(h) => cut_said(l, id, &d, h),
+                None => Ok(()),
+            }
         }
     }
 }

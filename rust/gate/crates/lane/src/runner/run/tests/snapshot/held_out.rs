@@ -1,0 +1,92 @@
+//! A TICK HELD FOR ORDERING HOLDS BACK ONLY ITS OWN CHANGES (feature 468 T164; batch lane-170 at 04:05Z on 2026-12-05): a first-pass
+//! row refusing a task's tick while the round arbiter's tooling fix is open (feature 379's ordering guard) is no change's red. The
+//! snapshot batch holds out the changes it names and those built on them - a later change whose pick stops without them - and lands
+//! every other change in the same run: nothing ejected, no repair filed, the held changes still on `staging` for the next snapshot.
+
+use super::*;
+
+/// Lane-170's row (`l7r-lane/attempts/lane-170-1.log`), its tasks the world's: T02's tick waiting on an arbiter fix not yet on main.
+const ORDERING: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:
+  T02: tick: refused - the round arbiter's tooling fix is open - make it, with its test, in this feature before going on (feature 379):
+        ask:tier-461-T02-stuck: In the lane's correctness tier: eject no staging change for a red develop shows alone.
+      made:     make arbiter-fix-done ID=\"<trigger>\" NOTE=\"<what was built>\" TEST=<its test under tests/> F=<feature> TICK=<the task>
+make: *** [Makefile:662: land] Error 2
+";
+
+fn lines_of(w: &World, event: &str) -> Vec<Value> {
+    w.lane()
+        .into_iter()
+        .filter(|x| x["event"] == event)
+        .collect()
+}
+
+fn on_main(w: &World, rel: &str) -> bool {
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    git(&w.clone, &["ls-tree", "--name-only", "-r", "origin/main"])
+        .lines()
+        .any(|f| f == rel)
+}
+
+#[test]
+fn a_tick_held_for_an_open_arbiter_fix_holds_out_its_change_and_those_built_on_it_and_the_rest_lands_in_the_same_run(
+) {
+    let w = world("lane-snapshot-held-out");
+    w.staged();
+    let one = w.on_develop("T01", "f/T01.txt", "1\n");
+    let two = w.on_develop("T02", "f/T02.txt", "2\n");
+    // T03 is built on T02: it edits the file T02 made
+    let three = w.on_develop("T03", "f/T02.txt", "2 and 3\n");
+    let four = w.on_develop("T04", "f/T04.txt", "4\n");
+    std::fs::write(w.common.join("refuse-T02"), ORDERING).unwrap();
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    // nothing ejected and no repair filed: the hold is no change's red
+    assert!(lines_of(&w, "eject").is_empty(), "{:?}", w.lane());
+    assert!(repairs::read(&w.common).is_empty());
+    // T01 and T04 landed in the batch's one run, after T02 and T03 in the chain notwithstanding
+    let landed = lines_of(&w, "landed");
+    assert_eq!(landed.len(), 1, "{:?}", w.lane());
+    assert_eq!(landed[0]["landed"], json!([one, four]));
+    assert!(on_main(&w, "f/T01.txt") && on_main(&w, "f/T04.txt"));
+    assert!(!on_main(&w, "f/T02.txt"));
+    assert!(w
+        .origin_holds("specs/461-x/tasks.md")
+        .contains("- [x] T01 one\n- [ ] T02 two\n- [ ] T03 three\n- [x] T04 four\n"));
+    // the held-out line names T02 and T03, built on it
+    let out = lines_of(&w, "held-out");
+    assert_eq!(out.len(), 1, "{:?}", w.lane());
+    assert_eq!(out[0]["held"], json!([two]));
+    assert_eq!(out[0]["built_on"], json!([three]));
+    // staging keeps the held code with main taken into it, and the held changes' done refs stand for the next snapshot
+    assert!(w.holds_main("refs/heads/staging"));
+    assert_eq!(
+        git(&w.clone, &["show", "refs/heads/staging:f/T02.txt"]),
+        "2 and 3"
+    );
+    for t in ["T02", "T03"] {
+        assert!(!git(
+            &w.clone,
+            &[
+                "rev-parse",
+                "-q",
+                "--verify",
+                &format!("refs/l7r/done/461-{t}")
+            ]
+        )
+        .is_empty());
+    }
+    // ONE owed line names the held changes, the one built on them and the row
+    let said: Vec<String> = w
+        .owed()
+        .into_iter()
+        .filter(|x| x.contains("held out"))
+        .collect();
+    assert_eq!(said.len(), 1, "{:?}", w.owed());
+    assert!(said[0].contains("461 T02 T03 held out"), "{said:?}");
+    assert!(said[0].contains("tooling fix is open"), "{said:?}");
+    // the arbiter fix made, the next snapshot lands the two held changes
+    std::fs::remove_file(w.common.join("refuse-T02")).unwrap();
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(git(&w.clone, &["show", "origin/main:f/T02.txt"]), "2 and 3");
+    assert!(lines_of(&w, "eject").is_empty());
+}

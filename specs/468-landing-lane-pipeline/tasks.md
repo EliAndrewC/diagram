@@ -30,6 +30,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T169 [bugfix] a lane repair closed moot leaves its tasks open and offered again: repairs r224 (463 T151) and r228 (463 T149,T153,T155) closed with make builder-done ALREADY_BUILT= at ~05:08Z 2026-12-05 because their changes (f41b970ba8, 562ef8922f) were never reverted and were already on origin/main (landed in lane-172 with their ticks refused); their boxes stayed open, and at 05:30Z the pool-idle Stop offered '463 T149,T153,T155 ... KIND=fix JOBS=3' as a fresh build. The coordinator ticked all four by hand. When a moot repair's change is on origin/main, builder-done ticks its tasks (or the lane owes the tick and does it); when it is only on develop, its tasks get a queue line so the pool does not offer them; red-first on this sequence
       research: rendering
+- [ ] T170 T164's rest: a lane batch lands every change its stop does not touch for the other stops - an ejection (whose failed revert ended lane-170 with nothing landed, r224), a land refusal and a hold of another kind (a task's hold or a filing's, which still cut the snapshot batch at its first held change) hold back only the changes they name and those built on them; and a red after T164's hold-out (rust/gate/crates/lane/src/runner/run/snapshot/out.rs) is bisected over picked commits no hand-in names, so it ends the batch where it should eject. Over 2026-11-28 to 12-05, 74 of 146 batches landed nothing (3,031 of 5,071 batch minutes)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

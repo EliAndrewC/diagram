@@ -461,6 +461,7 @@ fn the_batch_s_own_edges_no_develop_a_held_change_off_the_snapshot_a_main_not_ta
         commands: Vec::new(),
         changes: vec![h],
         attempt: "/a/lane-2-1.log".to_owned(),
+        out: false,
     };
     assert_eq!(
         super::super::ended_by_hold(&l, "lane-2", &w.y, &w.root, &held, 1),

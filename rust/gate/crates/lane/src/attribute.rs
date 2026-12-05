@@ -571,6 +571,9 @@ pub enum Refusal {
         rows: Vec<String>,
         commands: Vec<String>,
         waiting: Vec<usize>,
+        /// Those of `waiting` every row naming which is an ORDERING wait ([`ordering`], 468 T164): held out of the batch, the rest
+        /// landing past them, where a hold of another kind cuts it at its first change.
+        out: Vec<usize>,
     },
     /// Every row names one change or more: the changes any row names, by their indices, in order, each with the rows naming it,
     /// whole - a refusal is routed to its builder with its own command, never read as a red (461 T109).
@@ -609,6 +612,18 @@ fn filing(text: &str) -> bool {
             p.split_once(REPORT.0)
                 .is_some_and(|(spec, rest)| !spec.is_empty() && rest.ends_with(REPORT.1))
         })
+}
+
+/// A tick refused for an open tooling fix alone (`reviews`' `closing::fix_hold`, feature 379's ordering guard), after its tasks.
+const ORDERING: &str = ": tick: refused - the round arbiter's tooling fix is open";
+
+/// Whether a first-pass row is an ORDERING wait (468 T164): its tasks' tick refused for the round arbiter's tooling fix alone, open
+/// and not yet on main - no judgment of the change's code, which a builder handed it could only hand in again, and which clears once
+/// the fix lands. Lane-170 (2026-12-05 04:05Z) ejected 463 T151 on such a row, its revert failed, and none of its 24 changes landed.
+fn ordering(text: &str) -> bool {
+    text.split_once('\n')
+        .map_or(text, |(head, _)| head)
+        .contains(ORDERING)
 }
 
 /// The commands a filing row names in backquotes (`make feature-report F=358 WRITE=1`, `make claims-checked`), each once.
@@ -731,12 +746,17 @@ pub fn refusal(reds: &[Red], changes: &[Change]) -> Refusal {
     if !unnamed.is_empty() {
         return Refusal::Unnamed(unnamed);
     }
-    // A FILING'S WAIT (462 T636): a change every row naming which is a filing waits, the rows' commands named, never ejected
+    // A FILING'S WAIT (462 T636): a change every row naming which is a filing waits, the rows' commands named, never ejected; and an
+    // ORDERING WAIT the same, held out of the batch where every row naming it is one (468 T164)
+    let mut out: BTreeSet<usize> = BTreeSet::new();
     for (i, change) in changes.iter().enumerate() {
         let naming: Vec<&(&Red, &String)> =
             rows.iter().filter(|(r, _)| touches(r, change)).collect();
-        if naming.is_empty() || !naming.iter().all(|(_, t)| filing(t)) {
+        if naming.is_empty() || !naming.iter().all(|(_, t)| filing(t) || ordering(t)) {
             continue;
+        }
+        if naming.iter().all(|(_, t)| ordering(t)) {
+            out.insert(i);
         }
         waiting.insert(i);
         for (r, text) in naming {
@@ -750,6 +770,12 @@ pub fn refusal(reds: &[Red], changes: &[Change]) -> Refusal {
         return Refusal::Held {
             rows: held,
             commands: cmds,
+            // held out only where every change waiting is so held: a hold of another kind beside it cuts the batch as before
+            out: if out.len() == waiting.len() {
+                out.into_iter().collect()
+            } else {
+                Vec::new()
+            },
             waiting: waiting.into_iter().collect(),
         };
     }
