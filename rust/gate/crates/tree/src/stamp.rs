@@ -69,15 +69,15 @@ const AREAS: [Area; 4] = [
         // hook tests when no hook changed": "we want to run all hook tests if any hook has changed since the last time we ran the full
         // hook tests in a validation. However, if no hook has changed, then I think it is a waste of time"). A green `make hooks-test`
         // keeps this key, so `make done` skips hooks-test and the landing's stamp check names none while no path here has changed since
-        // a green run; any change reruns it whole. WHY THIS SET: the hook tests are "just a different project" - the map's code, the
-        // gate's own crates (rust/gate, as the task line names the guard's alone; until 468 T208 here since 464 T75), the docs and the
-        // specs are out, a hooks-test red one of them causes being what reopens the decision. Hashed by code, so a comment edit moves
-        // nothing.
+        // a green run; any change reruns it whole. WHY THIS SET: the hook tests are "just a different project" - the map's code and its
+        // records (l7r/, pool/, research/, the engine crates), the docs and the specs are out ("I am not concerned about map generation
+        // code breaking our hook tests"), a hooks-test red one of them causes being what reopens the decision. The gate is in (468
+        // T210, reversing T208's leaving it out): 135 of the 146 tests/hooks/*.sh suites run l7r-gate or make targets (grep,
+        // 2026-12-05). Hashed by code, so a comment edit moves nothing.
         patterns: &[
-            // the hook launchers, scripts/hooks/l7r-hook among them, and every shell script under scripts/: the gate scripts, sync-with-main,
-            // land-tooling and the rest are on hooks-test's roster, each with a suite of its own
-            "scripts/hooks/*",
-            "scripts/*.sh",
+            // everything under scripts/: the hook launchers (scripts/hooks/l7r-hook among them), the gate scripts and their tables
+            // (scripts/gates/*), sync-with-main, land-tooling and the rest - the tools the suites call, each on hooks-test's roster
+            "scripts/*",
             // the suites and their fixtures
             "tests/hooks/*",
             // which hook fires on which tool
@@ -88,7 +88,13 @@ const AREAS: [Area; 4] = [
             // the `l7r-guard` binary's sources (464 T75: a guard module edited alone owes the run)
             "rust/guard/*.rs",
             "rust/guard/*Cargo.toml",
-            // the workspace's dependency versions and build profile, which the guard builds under (the lockfile is not tracked)
+            // the `l7r-gate` binary's sources, which the suites exec through scripts/gates/l7r-gate.sh (468 T210)
+            "rust/gate/*.rs",
+            "rust/gate/*Cargo.toml",
+            // the tables compiled into it (`include_str!`: mimetypes, codecs, casefold, html5 entities); its CLAUDE.md and test
+            // fixtures stay out
+            "rust/gate/*.tsv",
+            // the workspace's dependency versions and build profile, which the guard and the gate build under (the lockfile is not tracked)
             "rust/Cargo.toml",
         ],
         raw: false,

@@ -1305,6 +1305,8 @@ the gate does not get the same rule, in his words: "our code base can have thing
 unit test fail in one place because of code in a totally different place". This amends 461 FR-008 for hooks-test alone, by his
 words. Built as 468 T208. Figures: hooks-test ran a median 119 s per full gate on 2026-12-05 (12 full gates; lane-213's 4.3
 min under load), beside the static group. What would reopen it: a hooks-test red that a change outside the hook paths caused.
+468 T210 widened the hook paths to the gate (`rust/gate`) and all of `scripts/`, the tools the suites call: 135 of the 146
+`tests/hooks/*.sh` suites run `l7r-gate` or make targets; the skip stands for a batch touching only the engine and its records.
 
 ## Validation re-runs only what the fix-up touched (the GM, 2026-12-05)
 
