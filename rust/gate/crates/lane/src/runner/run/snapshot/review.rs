@@ -30,8 +30,10 @@
 //! - RED WITH THE FIX-UP SPENT ([`spent`]): an open finding is the red the fix-up's gate repeats (FR-004) - a finding on a change of
 //!   the set is gated as above and placed on that change, which the run then EJECTS (`fixup::owed` asks no second fix-up); a finding
 //!   on a change already ejected, or on one a cut left out of the candidate, holds nothing; one on a commit the candidate holds that
-//!   no ejection takes out (the fix-up's own, a review-only change) stops the runner with the batch open, its line naming
-//!   `make tier-review DO=state`, the gate beside the check dropped (a `beside` line `dropped`, 464 T66); where a finding ejects a
+//!   no ejection takes out (the fix-up's own, a review-only change) ENDS THE BATCH, nothing landed and nothing ejected, and is
+//!   filed as its one repair, the next snapshot held until that repair is on `develop` (468 T157, `super::spent`: until then it
+//!   stopped the runner with the batch open, and the round arbiter ended it by hand - `ask:lane-22-f34`,
+//!   `ask:468-lane-169-stopped`), the gate beside the check dropped (a `beside` line `dropped`, 464 T66); where a finding ejects a
 //!   change, that gate is the red the fix-up's gate repeats.
 //! - A FIX-UP A CUT DROPS ([`dropped`], 464 T28, the review's 8fce3dbb2f): its commit voided (`tier_review::void`), so its `fixed` line
 //!   answers nothing and the next ask reads the findings it answered red, the fix-up spent; those filed on it are moot (464 T72).
@@ -68,6 +70,9 @@ pub(in crate::runner::run) enum Ask {
     /// Red: the candidate gated alone, its red with the review's units for the run's reading - or its first pass's refusal, read
     /// as `make land`'s is (464 T67).
     Red(Box<Attempt>),
+    /// Spent (468 T157, [`spent`]): stopping findings open on a commit no ejection takes out, the fix-up spent - the batch ends,
+    /// nothing landed and nothing ejected, and these findings are filed as its one repair (`super::spent`).
+    Spent(Vec<(String, tier_review::Class)>),
 }
 
 /// Whether the clone `common` asks the review at this tier.
@@ -289,7 +294,7 @@ fn moved(l: &Lane, id: &str, prompt: &str, mut fields: Value, at: &str) -> Resul
 }
 
 /// RED WITH THE FIX-UP SPENT (the module's doc): the `open` findings on a change of `todo` gated and placed, to be ejected; none
-/// such, the attempt lands; one the candidate holds that no ejection takes out, the runner stopped.
+/// such, the attempt lands; one the candidate holds that no ejection takes out, [`Ask::Spent`] (468 T157: it stopped the runner).
 fn spent(
     l: &Lane,
     s: &Snap,
@@ -299,7 +304,7 @@ fn spent(
 ) -> Result<Ask, String> {
     let log = tier_review::read(l.common);
     let lane = log::read(l.common);
-    let (mut live, mut stuck) = (Vec::new(), Vec::new());
+    let (mut live, mut stuck): (Vec<(String, tier_review::Class)>, _) = (Vec::new(), Vec::new());
     for (id, class) in open {
         let commit = commit_of(&log, s.id, id).unwrap_or_default();
         let one = std::collections::BTreeSet::from([commit.clone()]);
@@ -309,17 +314,13 @@ fn spent(
             && super::super::git(s.tree, &["merge-base", "--is-ancestor", &commit, "HEAD"]).0
                 == Some(0)
         {
-            stuck.push(format!("review {id} {}", class.word()));
+            stuck.push((id.clone(), *class));
         }
     }
     if !stuck.is_empty() {
         // the gate beside the fix-up's check dropped, read neither green nor red (FR-012, 464 T66)
         l.append(BESIDE, &json!({"batch": s.id, "n": n, "dropped": true}))?;
-        return stopped(
-            l,
-            s.id,
-            format!("lane: batch {} has tier review findings open ({}) on a commit its candidate holds that no ejection takes out (the fix-up's own, or a review-only change), and its one fix-up is spent - the runner stopped, the batch open: make tier-review DO=state BATCH={}", s.id, stuck.join("; "), s.id),
-        );
+        return Ok(Ask::Spent(stuck));
     }
     if live.is_empty() {
         return land_or_beside(l, s, todo, n);

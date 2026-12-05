@@ -162,6 +162,41 @@ fn a_red_of_develop_s_own_is_held_under_main_until_answered() {
     assert!(open(&common).is_empty());
 }
 
+/// A spent fix-up's stopping findings (468 T157, the lane's `snapshot/spent.rs`): no `eject` line, no task - held under `main`
+/// as a red merge's entry is, open until answered, read from the findings log with its units, naming no crate.
+#[test]
+fn a_spent_fix_up_s_stopping_findings_are_held_under_main_until_answered() {
+    let (_dir, common, _base, _main) = clone("spent");
+    let entry = main_entry(
+        "r5",
+        "spent-lane-9",
+        r#""review f2 edge""#,
+        "/a/findings.jsonl",
+    )
+    .replace(r#""why": "main""#, r#""why": "spent""#);
+    put(
+        &common.join("l7r-lane/repairs.jsonl"),
+        &format!("{entry}\n"),
+    );
+    let all = open(&common);
+    assert_eq!(ids(&all), ["r5"]);
+    assert_eq!(
+        (all[0].key.as_str(), all[0].why.as_str()),
+        ("main", "spent")
+    );
+    assert_eq!(
+        all[0].read(),
+        "the tier review's findings in /a/findings.jsonl: review f2 edge"
+    );
+    assert!(all[0].crates().is_empty());
+    put(
+        &common.join("builder-pool.log"),
+        r#"{"utc": "2026-11-29T02:00:00Z", "event": "done", "detail": "main r5", "commit": "fff", "repair_of": "r5"}
+"#,
+    );
+    assert!(open(&common).is_empty());
+}
+
 /// A revert that cannot be made (D21 step 5): its `eject` line opens it as any other; briefed as a fix, read from the revert's
 /// output with its stopping paths.
 #[test]

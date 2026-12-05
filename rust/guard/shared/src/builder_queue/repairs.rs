@@ -255,6 +255,14 @@ impl Repair {
             "main" if self.main.is_empty() => return format!("the gate's output {}", self.attempt),
             // 468 T156: a red of develop's own, read from the snapshot's output as a red merge's is
             staged::WHY_DEVELOP => return format!("the gate's output {}", self.attempt),
+            // 468 T157: a spent fix-up's stopping findings, read from the findings log by their units
+            staged::WHY_SPENT => {
+                return format!(
+                    "the tier review's findings in {}: {}",
+                    self.attempt,
+                    self.units.join("; ")
+                )
+            }
             // 464 T51: develop's snapshot that did not merge clean with main - the lane's tree keeps no conflict, so it is redone
             "main" if !self.snapshot.is_empty() => format!(
                 "the merge of origin/main {} into develop's snapshot {}, which did not end clean (no conflict is kept: merge them again in your tree)",

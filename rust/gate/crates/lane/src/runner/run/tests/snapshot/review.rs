@@ -816,7 +816,8 @@ fn an_integrate_repair_s_commit_in_the_snapshot_is_bundled_review_only_and_never
         &format!("FINDING {} | edge | dependent: no | occurred: no | the merge kept a marker\nVERDICT: FINDINGS\n", &merge[..10]),
     );
     assert_eq!(tier_review::read(&w.common)[0]["commit"], json!(merge));
-    // its fix-up's check leaves it open: no ejection takes a review-only commit out, so the runner stops, the batch open
+    // its fix-up's check leaves it open: no ejection takes a review-only commit out, so the batch ends, nothing ejected, and the
+    // finding is filed as its one repair (468 T157; it stopped the runner, the batch open)
     assert_eq!(step(&l), Ok(true));
     let fixed = fix_up(&w, "lane-1");
     assert_eq!(step(&l), Ok(true));
@@ -829,16 +830,18 @@ fn an_integrate_repair_s_commit_in_the_snapshot_is_bundled_review_only_and_never
         ),
         1
     );
-    assert!(step(&l).unwrap_err().contains("no ejection takes out"));
+    assert_eq!(step(&l), Ok(true));
     // the gate beside the check dropped, read neither green nor red (464 T66)
     assert_eq!(of(&w, "beside").last().unwrap()["dropped"], json!(true));
     assert!(of(&w, "eject").is_empty());
-    assert!(of(&w, "landed").is_empty());
+    assert_eq!(of(&w, "landed")[0]["landed"], json!([]));
     let owed = w.owed();
     assert!(
-        owed.last()
-            .unwrap()
-            .contains("make tier-review DO=state BATCH=lane-1"),
+        owed.last().unwrap().contains("the merge kept a marker")
+            && owed
+                .last()
+                .unwrap()
+                .contains("filed as integrate repair r2"),
         "{owed:?}"
     );
 }
@@ -983,3 +986,4 @@ fn an_owed_line_already_written_is_not_written_again_and_the_review_s_units_go_o
 mod beside;
 mod busy_gate;
 mod first_pass;
+mod spent;

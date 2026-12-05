@@ -44,6 +44,10 @@
 //! landed by the `origin` setting's batch, which the step forms first ([`at_origin`]); a build half's (`start`, kept off `staging`) is
 //! neither's - its closing half's hand-in supersedes it.
 //!
+//! A STOPPING FINDING ON A SPENT FIX-UP'S OWN COMMIT (468 T157, [`spent`]): the batch ends, nothing landed or ejected, its fix-up
+//! carried onto `staging`, the findings filed as ONE integrate repair `why` `spent`, and no snapshot batch forms until that repair's
+//! commit is on `develop` - the round arbiter's `ask:468-lane-169-stopped`, done by the runner.
+//!
 //! A RED (464 T02, [`red`]): a red only in what one pass fixes waits for T120's ONE fix-up builder on the candidate's ref; any other
 //! placed red, a first-pass row naming a change and the change a bisection by prefix finds are ejected by a revert made on the
 //! candidate AND on `staging`'s tip; a push that fails twice, and a candidate whose merge of main does not end clean, are ONE
@@ -65,6 +69,7 @@ mod filings;
 mod recheck;
 pub(crate) mod red;
 pub(crate) mod review;
+pub(crate) mod spent;
 use crate::log::{self, Batch, HandIn};
 use crate::{batch, repairs};
 
@@ -204,22 +209,28 @@ fn quiet(l: &Lane, lane: &[Value], d: &str) -> bool {
     let held = last_hold(lane).is_some_and(|h| {
         h["snapshot"] == d && (l.now)() - h["at"].as_f64().unwrap_or(0.0) < HOLD_RECHECK_S
     });
-    held || recheck::waits(lane, d) || super::unowned::waits(lane, d) || {
-        let main = git(
-            &l.coordinator_tree(),
-            &["rev-parse", "-q", "--verify", "origin/main"],
-        )
-        .1;
-        let filed = |tip: &str| {
-            let key = red::unmerged_key(tip, main.trim());
-            repairs::read(l.common)
-                .iter()
-                .any(|e| e["batch"] == key.as_str())
-        };
-        filed(d)
-            || last_cut(lane, d)
-                .is_some_and(|(tip, at)| (l.now)() - at < HOLD_RECHECK_S && filed(&tip))
-    }
+    held || recheck::waits(lane, d)
+        || super::unowned::waits(lane, d)
+        || {
+            // 468 T157: a spent fix-up's stopping findings' repair not yet on develop
+            spent::waits(l.common, &l.coordinator_tree(), lane, d)
+        }
+        || {
+            let main = git(
+                &l.coordinator_tree(),
+                &["rev-parse", "-q", "--verify", "origin/main"],
+            )
+            .1;
+            let filed = |tip: &str| {
+                let key = red::unmerged_key(tip, main.trim());
+                repairs::read(l.common)
+                    .iter()
+                    .any(|e| e["batch"] == key.as_str())
+            };
+            filed(d)
+                || last_cut(lane, d)
+                    .is_some_and(|(tip, at)| (l.now)() - at < HOLD_RECHECK_S && filed(&tip))
+        }
 }
 
 /// A TAKE-MAIN IN FLIGHT (468 T136): `staging` holds `origin/main` (step 3's take-main merged it), `develop`'s tip `d` does not yet -
@@ -373,6 +384,8 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
     // each change carried back onto `staging` after an ejection, its old commit and the new one (464 T12)
     let mut moved: Vec<(String, String)> = Vec::new();
     let (mut said, mut unowned): (Option<String>, bool) = (None, false);
+    // the stopping findings a spent fix-up left that no ejection takes out (468 T157, [`spent`]): the batch's end files them
+    let mut stuck: Option<Vec<(String, l7r_gate_reviews::reviews::tier_review::Class)>> = None;
     let mut tree = l.coordinator_tree();
     while !todo.is_empty() {
         tree = bring(l, id)?;
@@ -406,6 +419,10 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
         // THE TIER REVIEW (464 T09, [`review`]): owed holds the batch open before its gate; red is a red of the gate's kind
         let attempt = match review::ask(l, &s, &set, &fix, runs + 1)? {
             review::Ask::Owed => return Ok(()),
+            review::Ask::Spent(found) => {
+                stuck = Some(found);
+                break;
+            }
             review::Ask::Land => {
                 runs += 1;
                 land(l, id, &tree, &set, (runs, false))?
@@ -542,6 +559,9 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
         after_push(l, id, &tree)?;
     }
     fixup::ended(l, id);
+    if let Some(found) = &stuck {
+        said = Some(spent::filed(l, id, (&d, &tree), changes, found)?);
+    }
     drop_carried(l, &landed, &moved);
     match hold {
         Some(h) if landed.is_empty() && said.is_none() && !unowned => {

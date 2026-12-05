@@ -39,6 +39,10 @@ pub const MAIN_KEY: &str = "main";
 /// The `why` of the correctness tier's repair of a red that is develop's own (468 T156, the lane's `snapshot/red.rs` step 4): filed
 /// with no `eject` line and no task, held and briefed as a red merge's `why` `main` entry is.
 pub const WHY_DEVELOP: &str = "develop";
+/// The `why` of a snapshot batch's repair of the stopping tier review findings its spent fix-up left on a commit no ejection takes
+/// out (468 T157, the lane's `runner/run/snapshot/spent.rs`): filed with no `eject` line and no task, held and briefed as a red
+/// merge's `why` `main` entry is, open until a done line answers it.
+pub const WHY_SPENT: &str = "spent";
 
 /// The branch a `with` entry's revert must be on before it is ready.
 const DEVELOP: &str = "refs/heads/develop";
@@ -171,9 +175,11 @@ pub(super) fn hold_open(known: &Ancestry, e: &Value, dones: &[&Value]) -> Option
     })
 }
 
-/// Whether `e` is a `why` `main` entry, or a `why` [`WHY_DEVELOP`] one (468 T156), read by the same rule.
+/// Whether `e` is a `why` `main` entry, or a `why` [`WHY_DEVELOP`] (468 T156) or [`WHY_SPENT`] (468 T157) one, read by the same
+/// rule.
 pub(super) fn is_main(e: &Value) -> bool {
-    e["kind"] == super::INTEGRATE && (e["why"] == "main" || e["why"] == WHY_DEVELOP)
+    e["kind"] == super::INTEGRATE
+        && (e["why"] == "main" || e["why"] == WHY_DEVELOP || e["why"] == WHY_SPENT)
 }
 
 /// A `why` `main` entry `e`, where it is open (the module's doc): its id its task, [`MAIN_KEY`] its feature, and for a conflict the

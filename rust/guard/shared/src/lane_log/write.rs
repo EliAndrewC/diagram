@@ -28,7 +28,7 @@ use crate::lane_wake::{DIR, FILE};
 // GUARD_EDIT_OK: feature 470 T36 - the correctness tier's waits event, a hand-in held for its dependency's repair
 // GUARD_EDIT_OK: feature 468 T73 - the event list grows by the linted event
 // GUARD_EDIT_OK: feature 470 T39 - adding an operation, the restart event of a killed correctness tier's runner
-pub const EVENTS: [&str; 37] = [
+pub const EVENTS: [&str; 38] = [
     "start",
     "stop",
     "batch",
@@ -106,6 +106,10 @@ pub const EVENTS: [&str; 37] = [
     // a killed correctness tier's runner seen by the lane's runner (470 T39, the lane's `runner/check/revive.rs`): `tier`, `killed`
     // (its pid), `outcome` (`restarted`, `held` past the memory line, `failed`), `why`; `pid` the new one; `used`, `max`, `from`, `line`
     "restart",
+    // GUARD_EDIT_OK: feature 468 T157 - a new operation, a snapshot batch ended on its spent fix-up's stopping findings
+    // a snapshot batch ended on stopping findings its spent fix-up left that no ejection takes out (468 T157, the lane's
+    // `runner/run/snapshot/spent.rs`): `batch`, `snapshot`, `repair` - no snapshot batch forms until that repair is on `develop`
+    "spent",
 ];
 
 /// The repairs' file, in the lane's directory.
