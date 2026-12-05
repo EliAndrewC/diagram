@@ -533,3 +533,43 @@ fn a_folded_finding_is_in_the_next_fix_up_s_list_and_handed_to_that_batch_alone(
     assert_eq!(mend(&common, "lane-131", line), [line]);
     assert_eq!(mend(&common, "lane-130", line).len(), 2);
 }
+
+#[test]
+fn the_builder_launch_carries_the_prompt_cache_s_flags() {
+    // 470 T109: the trim on every launch; the user CLAUDE.md moved only where it exists
+    let (t, common, _) = repo("t109-send");
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    let tree = t.path().join("pool-t5");
+    std::fs::create_dir_all(&tree).unwrap();
+    let stub = t.path().join("stub");
+    l7r_gate_core::write_executable(
+        &stub,
+        "#!/bin/sh\nprintf '%s\\n' \"$@\" END\nexec sleep 30\n",
+    );
+    let program = stub.to_string_lossy().into_owned();
+    let home = t.path().join("home");
+    let home_s = home.to_string_lossy().into_owned();
+    let env = |k: &str| match k {
+        PROGRAM => Some(program.clone()),
+        "HOME" => Some(home_s.clone()),
+        _ => None,
+    };
+    let built = send(&common, &env, ("lane-9", "r7"), &block_of(&tree), &[]).unwrap();
+    assert!(within(
+        || std::fs::read_to_string(&built.sent.log).is_ok_and(|t| t.lines().any(|l| l == "END"))
+    ));
+    let _ = Command::new("kill")
+        .arg(built.sent.pid.to_string())
+        .status();
+    let argv: Vec<String> = std::fs::read_to_string(&built.sent.log)
+        .unwrap()
+        .lines()
+        .map(str::to_owned)
+        .collect();
+    let has = |a: &str| argv.iter().any(|x| x == a);
+    let trimmed = has("--disable-slash-commands") && has("--strict-mcp-config");
+    assert!(trimmed, "{argv:?}");
+    // no user CLAUDE.md under this HOME: nothing to move, so no append and no exclude
+    let moved = has("--append-system-prompt-file") || has("--settings");
+    assert!(!moved, "{argv:?}");
+}

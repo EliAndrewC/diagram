@@ -57,7 +57,7 @@ impl Sent {
 }
 
 /// The command the runner starts for `prompt`: `program` (`claude`) headless on the `tier-cycle` agent, its permissions those every
-/// lane session runs under (the pages runner's).
+/// lane session runs under (the pages runner's); [`send`] adds [`cache_flags`].
 #[must_use]
 pub fn command(program: &str, prompt: &str) -> Vec<String> {
     [
@@ -87,11 +87,43 @@ pub fn send(
         return None;
     }
     let program = env(PROGRAM);
-    start(
-        common,
-        batch,
-        &command(program.as_deref().unwrap_or("claude"), prompt),
-    )
+    let tree = l7r_shared::layout::Layout::from_common(common).coordinator();
+    let mut cmd = command(program.as_deref().unwrap_or("claude"), prompt);
+    cmd.extend(cache_flags(env("HOME").as_deref(), &tree));
+    start_in(common, &tree, batch, &cmd)
+}
+
+/// THE PROMPT CACHE'S FLAGS (470 T109, from 470 T105's record `dev/measurements/2026-12-04/470-t105-prompt-cache-order/`): a
+/// headless launch's one shared cache point is the end of its system prompt, so everything after it is written fresh each launch.
+/// The skills list and the claude.ai connectors are dropped (`--disable-slash-commands --strict-mcp-config`: no lane agent uses a
+/// skill or a connector), and the user CLAUDE.md under `home` is moved INTO the system prompt - excluded where it loads
+/// (`claudeMdExcludes`, beside the tree's own and the main checkout's, which the project settings already exclude, so a flag
+/// layer that replaces theirs loads nothing new) and appended from the live file (`--append-system-prompt-file`). Measured: a
+/// builder's first request 39,095 weighted base-input tokens to 18,336 (-53%), a tier-cycle's 22,122 to 16,960 (-23%). Where
+/// `home` holds no such file the move is skipped, the trim kept: the append of a missing file would fail the launch.
+#[must_use]
+pub fn cache_flags(home: Option<&str>, tree: &Path) -> Vec<String> {
+    let mut flags = ["--disable-slash-commands", "--strict-mcp-config"]
+        .map(str::to_owned)
+        .to_vec();
+    let Some(user) = home
+        .map(|h| Path::new(h).join(".claude/CLAUDE.md"))
+        .filter(|f| f.is_file())
+    else {
+        return flags;
+    };
+    let mut excludes = vec![user.clone(), tree.join("CLAUDE.md")];
+    let main = l7r_shared::layout::Layout::of(tree).map(|l| l.main_checkout().join("CLAUDE.md"));
+    excludes.extend(main.filter(|m| !excludes.contains(m)));
+    let excludes: Vec<String> = excludes
+        .iter()
+        .map(|p| p.to_string_lossy().into_owned())
+        .collect();
+    flags.push("--settings".to_owned());
+    flags.push(json!({ "claudeMdExcludes": excludes }).to_string());
+    flags.push("--append-system-prompt-file".to_owned());
+    flags.push(user.to_string_lossy().into_owned());
+    flags
 }
 
 /// THE OWED LINE'S DISPATCH (the runner's `snapshot/review.rs`, `moved`): [`send`], and the agent's fields added to `fields`, the

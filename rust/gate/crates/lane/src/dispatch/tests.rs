@@ -10,7 +10,7 @@ use l7r_shared::tempdir::TempDir;
 use l7r_shared::tiers::{set, By, LANE_DISPATCH};
 use serde_json::json;
 
-use super::{command, logged, moved, send, start, wake, PROGRAM};
+use super::{cache_flags, command, logged, moved, send, start, wake, PROGRAM};
 use crate::log;
 
 const BY: By = By {
@@ -141,4 +141,93 @@ fn an_agent_that_ended_with_no_reply_is_written_again_unmoved_once() {
     assert_eq!(owed["review"], "/r/lane-9.md");
     assert!(owed.get("moved").is_none());
     assert!(wake(&common, "2026-12-02T10:31:00Z", &proc).is_empty());
+}
+
+/// The argv a stand-in `claude` was started with, one argument a line, once its output holds `last`.
+fn argv_of(log: &Path, last: &str) -> Vec<String> {
+    assert!(within(FIVE_S, || std::fs::read_to_string(log)
+        .is_ok_and(|t| t.lines().any(|l| l == last))));
+    let text = std::fs::read_to_string(log).unwrap();
+    text.lines().map(str::to_owned).collect()
+}
+
+#[test]
+fn the_tier_cycle_launch_carries_the_prompt_cache_s_flags() {
+    // 470 T109: the user CLAUDE.md moved into the cached system prompt, the skills list and claude.ai connectors dropped
+    let (t, common) = clone("t109-send");
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    let home = t.path().join("home");
+    let user = home.join(".claude/CLAUDE.md");
+    std::fs::create_dir_all(user.parent().unwrap()).unwrap();
+    std::fs::write(&user, "the user's rules\n").unwrap();
+    let stub = t.path().join("stub");
+    l7r_gate_core::write_executable(
+        &stub,
+        "#!/bin/sh\nprintf '%s\\n' \"$@\" END\nexec sleep 30\n",
+    );
+    let program = stub.to_string_lossy().into_owned();
+    let home_s = home.to_string_lossy().into_owned();
+    let env = |k: &str| match k {
+        PROGRAM => Some(program.clone()),
+        "HOME" => Some(home_s.clone()),
+        _ => None,
+    };
+    let sent = send(&common, &env, "lane-9", "MODE review: x").unwrap();
+    let argv = argv_of(&sent.log, "END");
+    let _ = std::process::Command::new("kill")
+        .arg(sent.pid.to_string())
+        .status();
+    let user_s = user.to_string_lossy().into_owned();
+    let has = |a: &str| argv.iter().any(|x| x == a);
+    let trimmed = has("--disable-slash-commands") && has("--strict-mcp-config");
+    assert!(trimmed, "{argv:?}");
+    let at = argv
+        .iter()
+        .position(|x| x == "--append-system-prompt-file")
+        .unwrap();
+    assert_eq!(argv[at + 1], user_s);
+    let at = argv.iter().position(|x| x == "--settings").unwrap();
+    let settings: serde_json::Value = serde_json::from_str(&argv[at + 1]).unwrap();
+    assert_eq!(settings["claudeMdExcludes"][0], user_s.as_str());
+}
+
+#[test]
+fn the_cache_s_flags_trim_always_and_move_the_user_claude_md_only_where_it_is() {
+    let trim = ["--disable-slash-commands", "--strict-mcp-config"];
+    let (t, _) = clone("t109-flags");
+    let tree = t.path();
+    assert_eq!(cache_flags(None, tree), trim);
+    let home = t.path().join("home");
+    let home_s = home.to_string_lossy().into_owned();
+    assert_eq!(cache_flags(Some(&home_s), tree), trim);
+    let user = home.join(".claude/CLAUDE.md");
+    std::fs::create_dir_all(user.parent().unwrap()).unwrap();
+    std::fs::write(&user, "x\n").unwrap();
+    let flags = cache_flags(Some(&home_s), tree);
+    assert_eq!(flags[..2], trim);
+    assert_eq!(flags[2], "--settings");
+    let settings: serde_json::Value = serde_json::from_str(&flags[3]).unwrap();
+    // the tree is its own main checkout here: named once
+    let want = [user.clone(), tree.join("CLAUDE.md")].map(|p| p.to_string_lossy().into_owned());
+    assert_eq!(settings, json!({"claudeMdExcludes": want}));
+    assert_eq!(
+        flags[4..],
+        [
+            "--append-system-prompt-file".to_owned(),
+            user.to_string_lossy().into_owned()
+        ]
+    );
+    // a pool tree under the main checkout: the main checkout's own CLAUDE.md excluded too
+    let pool = tree.join(".worktrees/b1");
+    std::fs::create_dir_all(&pool).unwrap();
+    let flags = cache_flags(Some(&home_s), &pool);
+    let settings: serde_json::Value = serde_json::from_str(&flags[3]).unwrap();
+    assert_eq!(
+        settings["claudeMdExcludes"].as_array().map(Vec::len),
+        Some(3)
+    );
+    assert_eq!(
+        settings["claudeMdExcludes"][2],
+        tree.join("CLAUDE.md").to_string_lossy().as_ref()
+    );
 }
