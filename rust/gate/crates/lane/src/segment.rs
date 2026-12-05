@@ -20,7 +20,11 @@
 //!   state what runs - `gate`, `review`, `gate + review`, `fix-up`, `fix-up check`, `rechecking` (the re-run after a fix-up),
 //!   `rechecking + fix-up check` - or its end stage, `pushing`, `ejecting` or `splitting` (`validating`); a review or a fix-up check
 //!   runs until its reply is recorded (470 T131, [`replied`]); else `validation queue empty`, `validation: <j> waiting`, or
-//!   `validation held[, <j> waiting]` under `make lane-hold`.
+//!   `validation held[, <j> waiting]` under `make lane-hold`;
+//! - A RUNNER REBUILDING ITS TOOLS (470 T134, [`rebuild`]): `rebuilding tools since H:MM` in its stage's parentheses - after the
+//!   state where a snapshot or batch is open (`2 promoting since 3:20 (checking; rebuilding tools since 3:24)`), else after the
+//!   queue's words and before a conflict's `stuck - ...` (`promotion: 5 waiting (rebuilding tools since 3:24)`) - from the runner's
+//!   own `rebuild` line to its `rebuilt`, `start` or `stop` line.
 //!
 //! EACH STATE IS READ FROM THE RUNNERS' OWN LOG LINES (the task line: `snapshot`, `run`, `attribute`, `eject`, `batch`, `fixup`,
 //! `fixed`, `push`, and the review's `owed`, `beside` and `taken` - the log has no `reviewed` event), never `ps`; and a review's or a
@@ -239,6 +243,7 @@ fn tier_eject(v: &Value) -> bool {
 fn promotion(lines: &[&str], common: &Path, cwd: &Path) -> String {
     let mut repairs = stuck::Repairs::new(common);
     let conflict = repairs.conflict(lines, cwd);
+    let rebuilding = rebuild::rebuilding(lines, true);
     let ours: Vec<Value> = lines
         .iter()
         .filter(|l| promotion_line(l))
@@ -277,8 +282,9 @@ fn promotion(lines: &[&str], common: &Path, cwd: &Path) -> String {
             };
             let n = v["changes"].as_array().map_or(0, Vec::len);
             let m = staged_after(cwd, v["snapshot"].as_str().unwrap_or("develop"));
+            let rebuild = rebuilding.map(|r| format!("; {r}")).unwrap_or_default();
             return format!(
-                "{n} promoting{} ({word}{}{rest}){}",
+                "{n} promoting{} ({word}{}{rest}{rebuild}){}",
                 since(v),
                 run_no(runs),
                 waiting(m)
@@ -289,9 +295,19 @@ fn promotion(lines: &[&str], common: &Path, cwd: &Path) -> String {
         0 => "promotion queue empty".to_owned(),
         m => format!("promotion: {m} waiting"),
     };
-    match conflict {
-        Some(c) => format!("{queue} (stuck - {c})"),
-        None => queue,
+    let said: Vec<String> = rebuilding
+        .into_iter()
+        .chain(conflict.map(|c| format!("stuck - {c}")))
+        .collect();
+    parenthesized(queue, &said)
+}
+
+/// `words` with `said` joined by `; ` in parentheses after it, or `words` alone where nothing is said.
+fn parenthesized(words: String, said: &[String]) -> String {
+    if said.is_empty() {
+        words
+    } else {
+        format!("{words} ({})", said.join("; "))
     }
 }
 
@@ -350,6 +366,7 @@ fn promoting<'a>(v: &Value, newer: &'a [Value], after: bool) -> Option<Promoting
 /// VALIDATION (develop -> main): the last batch formed, from the lane's log read from its end (`lines`, newest first), the tier
 /// review's log (`replies`, its text) and `developed`, the hand-ins on `develop` not on `origin/main`.
 fn validation(lines: &[&str], replies: &str, developed: &BTreeSet<String>, held: bool) -> String {
+    let rebuilding = rebuild::rebuilding(lines, false);
     let mut seen: Vec<Value> = Vec::new();
     for l in lines.iter().filter(|l| l.contains("\"batch\":")) {
         let Ok(v) = serde_json::from_str::<Value>(l) else {
@@ -379,19 +396,22 @@ fn validation(lines: &[&str], replies: &str, developed: &BTreeSet<String>, held:
             .iter()
             .filter(|c| !changes.contains(&c.as_str()))
             .count();
+        let said: Vec<String> = [state].into_iter().chain(rebuilding).collect();
         return format!(
-            "{} validating{} ({state}){}",
+            "{} validating{} ({}){}",
             changes.len(),
             since(&v),
+            said.join("; "),
             waiting(outside)
         );
     }
-    match (held, developed.len()) {
+    let queue = match (held, developed.len()) {
         (true, 0) => "validation held".to_owned(),
         (true, j) => format!("validation held, {j} waiting"),
         (false, 0) => "validation queue empty".to_owned(),
         (false, j) => format!("validation: {j} waiting"),
-    }
+    };
+    parenthesized(queue, &Vec::from_iter(rebuilding))
 }
 
 /// What of an open batch runs at once, read from its lines in order.
@@ -571,6 +591,7 @@ fn replied(x: &Value, replies: &[Value]) -> bool {
     })
 }
 
+mod rebuild;
 mod stuck;
 
 #[cfg(test)]

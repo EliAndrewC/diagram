@@ -5,9 +5,9 @@
 //! check-20 to check-22 went red with nothing ejected until it was stopped and started by hand at ~05:20Z.
 //!
 //! So before each step ([`outrun`]) the runner compares its build's id (`L7R_GATE_BUILD`) with the lane tree's tool, through the
-//! lane runner's own comparison ([`crate::runner::tool_moved`]: the launcher run to build where stale, waited for, the ids compared);
-//! where they differ it writes its `stop` line saying so and replaces itself, `exec(3)`, with the tree's launcher as the tier's
-//! runner ([`exec_live`]), its pid, process group and lock kept - the lock's descriptor handed down (`runner::LOCK_FD`).
+//! lane runner's own comparison ([`crate::runner::tool_moved`]: the launcher run to build where stale, waited for, the ids compared,
+//! between its `rebuild` and `rebuilt` lines, 470 T134, [`crate::runner::tool_moved_said`]); where they differ it writes its `stop`
+//! line saying so and replaces itself, `exec(3)`, with the tree's launcher as the tier's runner ([`exec_live`]), its pid, process group and lock kept - the lock's descriptor handed down (`runner::LOCK_FD`).
 //!
 //! It asks only where it costs nothing to the lane and reads landed code: never while the lane's tree is held (`tree_lock`: a batch
 //! or a start writing it - the tree then holds carried, unlanded code - the ask put off to the next poll), never under a standing
@@ -19,7 +19,7 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::runner::{tool_moved, Moved};
+use crate::runner::{tool_moved_said, Moved};
 
 /// The lane's tree, the pool's lane entry: the tree whose launcher spawned this runner (`runner::runner_exe`).
 pub(super) fn lane_tree(common: &Path) -> Option<PathBuf> {
@@ -76,7 +76,9 @@ pub(super) fn outrun(
         )?;
     }
     *seen = Some(head);
-    tool_moved(common, tree, own).ok().flatten()
+    tool_moved_said(common, tree, own, Some(crate::snapshot::TIER))
+        .ok()
+        .flatten()
 }
 
 /// This process replaced by the tier's runner of `launcher` (`check::argv`'s words), the lock's descriptor `fd` handed down: it

@@ -46,7 +46,7 @@ fn a_runner_whose_tree_s_tool_moved_forms_no_batch_and_the_tree_s_own_build_form
         moved: &moved,
     };
     assert_eq!(step(&l), Ok(false));
-    assert!(w.events().is_empty());
+    assert_eq!(w.events(), ["rebuild", "rebuilt"]);
     assert!(w.refs().contains("461-T01"));
     let found: Moved = moved.take().unwrap();
     assert_eq!(
@@ -61,7 +61,10 @@ fn a_runner_whose_tree_s_tool_moved_forms_no_batch_and_the_tree_s_own_build_form
     assert_eq!(step(&l), Ok(true));
     assert_eq!(
         w.events(),
-        ["batch", "carry", "run", "push", "landed", "owed"]
+        [
+            "rebuild", "rebuilt", "rebuild", "rebuilt", "batch", "carry", "run", "push", "landed",
+            "owed"
+        ]
     );
     assert_eq!(moved.take(), None);
 }
@@ -88,7 +91,7 @@ fn a_runner_whose_tree_s_tool_moved_resumes_no_batch_and_leaves_it_open() {
         moved: &moved,
     };
     resume(&l, &open(&w), &[one.clone()]).unwrap();
-    assert_eq!(w.events(), ["batch"]);
+    assert_eq!(w.events(), ["batch", "rebuild", "rebuilt"]);
     assert!(moved.borrow().is_some());
     assert!(w.refs().contains("461-T01"));
 }
@@ -109,7 +112,7 @@ fn a_tree_whose_tool_will_not_build_is_served_no_batch_and_the_error_names_the_b
     let kept = w.common.join("l7r-lane/tool-build.log");
     assert!(refused.contains("did not build (exit 1)"));
     assert!(refused.contains(&kept.display().to_string()));
-    assert!(w.events().is_empty());
+    assert_eq!(w.events(), ["rebuild", "rebuilt"]);
     assert_eq!(
         std::fs::read_to_string(kept).unwrap(),
         "error[E0425]: cannot find value `x`\n"

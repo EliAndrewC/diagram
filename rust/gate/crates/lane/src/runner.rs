@@ -59,9 +59,9 @@ pub mod run;
 mod settle;
 mod term;
 
-pub(crate) use built::tool_moved;
 use built::{build, keep};
 pub use built::{built_from, built_line, tools_ref, Moved};
+pub(crate) use built::{tool_moved, tool_moved_said};
 use probe::{free, release};
 
 /// The `why` of the `stop` line of a runner a hold ended (461 T152), and of one that left at its start under a hold.

@@ -69,7 +69,7 @@ pub(super) fn reset(l: &Lane, id: &str) -> Result<PathBuf, String> {
 pub(super) fn outrun(l: &Lane, id: &str) -> Result<bool, String> {
     let tree = reset(l, id)?;
     let own = (l.env)(l7r_gate_core::build::ENV);
-    let moved = crate::runner::tool_moved(l.common, &tree, own.as_deref())?;
+    let moved = crate::runner::tool_moved_said(l.common, &tree, own.as_deref(), None)?;
     let is = moved.is_some();
     *l.moved.borrow_mut() = moved;
     Ok(is)

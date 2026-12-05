@@ -371,7 +371,7 @@ fn a_runner_whose_tree_s_tool_moved_forms_no_snapshot_batch() {
         moved: &moved,
     };
     assert_eq!(step(&l), Ok(false));
-    assert!(w.events().is_empty(), "{:?}", w.lane());
+    assert_eq!(w.events(), ["rebuild", "rebuilt"], "{:?}", w.lane());
     assert!(moved.take().is_some());
 }
 

@@ -147,8 +147,8 @@ fn a_tier_runner_whose_lane_tree_s_tool_moved_goes_on_as_that_build_same_pid_loc
     let own = lines(&w.common);
     let events: Vec<&str> = own.iter().filter_map(|l| l["event"].as_str()).collect();
     // no snapshot run on the old build: its start, and its stop naming the move
-    assert_eq!(events, ["start", "stop"]);
-    assert_eq!(own[1]["why"], json!(format!("the lane's tree's tool moved under this runner (its build is of aaaaaaaaaa, the tree's tool now of {}): the runner goes on as the tree's, the same pid (461 T153)", &head[..10])));
+    assert_eq!(events, ["start", "rebuild", "rebuilt", "stop"]);
+    assert_eq!(own[3]["why"], json!(format!("the lane's tree's tool moved under this runner (its build is of aaaaaaaaaa, the tree's tool now of {}): the runner goes on as the tree's, the same pid (461 T153)", &head[..10])));
     let stopped = stop(&w.common, true, 5.0);
     assert_eq!(
         stopped.stdout,
@@ -288,10 +288,47 @@ fn an_exec_that_fails_ends_the_tier_s_runner_with_a_second_stop_line_its_lock_le
     );
     assert_eq!((done.stderr, done.code), (format!("{said}\n"), 1));
     let own = lines(&w.common);
-    assert_eq!(own.len(), 3);
-    assert_eq!(own[2]["why"], json!(format!("error: {said}")));
+    assert_eq!(own.len(), 5);
+    assert_eq!(own[4]["why"], json!(format!("error: {said}")));
     assert!(!crate::runner::held_at(&lock_path(&w.common)));
     // the real exec of a launcher that is gone returns its error
     let gone = super::exec_live(Path::new("/nowhere/l7r-gate.sh"), &w.common, 9);
     assert_eq!(gone.kind(), std::io::ErrorKind::NotFound);
+}
+
+/// 470 T134: the ask that builds says so on the lane's log - a `rebuild` line of the tier's as the build starts and a `rebuilt` line
+/// as it ends, its seconds, whether the tool moved and whether it built - so the status line reads `rebuilding tools since H:MM`
+/// for the minutes the build takes (check-1249's 4.5, 2026-12-05). An ask that builds nothing writes neither.
+#[test]
+fn the_ask_that_builds_writes_its_rebuild_and_rebuilt_lines_and_one_that_builds_nothing_none() {
+    let w = world("check-outrun-lines");
+    let mut seen = None;
+    let pid = std::process::id();
+    // no id handed to this runner: nothing built, nothing said
+    assert!(outrun(&w.common, Some(&w.land), None, &mut seen).is_none());
+    assert!(lines(&w.common).is_empty());
+    seen = None;
+    assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_some());
+    let own = lines(&w.common);
+    let events: Vec<&str> = own.iter().filter_map(|l| l["event"].as_str()).collect();
+    assert_eq!(events, ["rebuild", "rebuilt"]);
+    assert_eq!(
+        (&own[0]["tier"], &own[0]["pid"]),
+        (&json!("check"), &json!(pid))
+    );
+    assert_eq!(
+        (&own[1]["tier"], &own[1]["moved"], &own[1]["ok"]),
+        (&json!("check"), &json!(true), &json!(true))
+    );
+    assert!(own[1]["seconds"].as_f64().is_some_and(|s| s >= 0.0));
+    // a build that fails ends its rebuild too, `ok` false
+    commit(&w.land, "b.txt", "b\n");
+    git(&w.land, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    std::fs::write(w.common.join("build-fails"), "").unwrap();
+    assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_none());
+    let own = lines(&w.common);
+    assert_eq!(
+        (&own[3]["event"], &own[3]["moved"], &own[3]["ok"]),
+        (&json!("rebuilt"), &json!(false), &json!(false))
+    );
 }

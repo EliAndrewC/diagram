@@ -107,6 +107,45 @@ pub(crate) fn tool_moved(
     Ok(Some(Moved { launcher, why }))
 }
 
+/// THE REBUILD SAID ON THE LANE'S LOG (470 T134): [`tool_moved`] between a `rebuild` line, as the build starts, and a `rebuilt`
+/// line, as it ends - its `seconds`, whether the tool `moved` and whether it built (`ok`) - each with this runner's `pid` and, for
+/// the correctness tier's runner, its `tier`. Where the ask builds nothing (no id handed, no launcher) neither is written. A line
+/// that cannot be written stops nothing: they are the status line's reading (`segment`'s `rebuild`), not the runner's state. WHY:
+/// on 2026-12-05 check-1249 moved develop at 20:23:55Z and the tier's runner waited on its tools' build until its restart at
+/// 20:28:33Z with no line of its own, so the status line read a bare `promotion: 5 waiting` and the GM asked why nothing ran.
+pub(crate) fn tool_moved_said(
+    common: &Path,
+    tree: &Path,
+    own: Option<&str>,
+    tier: Option<&str>,
+) -> Result<Option<Moved>, String> {
+    let asks = own.is_some_and(|o| !o.trim().is_empty())
+        && tree.join("scripts/gates").join(LAUNCHER).is_file();
+    if !asks {
+        return tool_moved(common, tree, own);
+    }
+    let said = |event: &str, extra: serde_json::Value| {
+        let mut v = serde_json::json!({});
+        if let Some(t) = tier {
+            v["tier"] = t.into();
+        }
+        v["pid"] = std::process::id().into();
+        for (k, x) in extra.as_object().into_iter().flatten() {
+            v[k] = x.clone();
+        }
+        let _ = log::append(common, &l7r_gate_core::record::repo::utc_now(), event, &v);
+    };
+    said("rebuild", serde_json::json!({}));
+    let t0 = std::time::Instant::now();
+    let moved = tool_moved(common, tree, own);
+    let seconds = (t0.elapsed().as_secs_f64() * 10.0).round() / 10.0;
+    said(
+        "rebuilt",
+        serde_json::json!({"seconds": seconds, "moved": matches!(moved, Ok(Some(_))), "ok": moved.is_ok()}),
+    );
+    moved
+}
+
 /// The ref the runners' tools follow (464 T62), as a name and a rev: `develop` under the staged tiers (the clone's record reads
 /// `hand-in-base` `staged`), `origin/main` otherwise.
 #[must_use]

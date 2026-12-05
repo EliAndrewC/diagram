@@ -688,10 +688,16 @@ fn a_runner_whose_tree_s_tool_moved_goes_on_as_the_tree_s_build_same_pid_lock_ke
     let lines = crate::log::read(&w.common);
     let events: Vec<&str> = lines.iter().filter_map(|l| l["event"].as_str()).collect();
     // the batch neither carried nor run by the old build: left open, the new image's to resume
-    assert_eq!(events, ["batch", "start", "stop"]);
+    assert_eq!(events, ["batch", "start", "rebuild", "rebuilt", "stop"]);
     assert_eq!(lines[1]["why"], "resume lane-1");
     assert_eq!(lines[1]["built"], "aaaaaaaaaaaa1111");
-    assert_eq!(lines[2]["why"], json!(why));
+    assert_eq!(lines[4]["why"], json!(why));
+    // its tools' build said (470 T134): the lane runner's lines carry no tier, the build's end says it moved
+    assert!(lines[2]["tier"].is_null());
+    assert_eq!(
+        (&lines[3]["moved"], &lines[3]["ok"]),
+        (&json!(true), &json!(true))
+    );
     assert!(crate::log::batches(&lines).pop().unwrap().open());
     // a stop at once, asked after the move: it names and ends the runner there is, and no other comes up
     let stopped = stop(&w.common, true, 5.0);
@@ -715,9 +721,9 @@ fn an_exec_that_fails_ends_the_runner_with_a_second_stop_line_saying_so_its_lock
     let said = format!("lane: {}: no such launcher", launcher.display());
     assert_eq!((done.stderr, done.code), (format!("{said}\n"), 1));
     let lines = crate::log::read(&w.common);
-    assert_eq!(lines.len(), 4);
-    assert_eq!(lines[3]["event"], "stop");
-    assert_eq!(lines[3]["why"], json!(format!("error: {said}")));
+    assert_eq!(lines.len(), 6);
+    assert_eq!(lines[5]["event"], "stop");
+    assert_eq!(lines[5]["why"], json!(format!("error: {said}")));
     assert!(!super::held(&w.common));
     // the real exec of a launcher that is gone returns its error
     let gone = super::exec_live(Path::new("/nowhere/l7r-gate.sh"), &w.common, 9);

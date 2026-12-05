@@ -28,7 +28,8 @@ use crate::lane_wake::{DIR, FILE};
 // GUARD_EDIT_OK: feature 470 T36 - the correctness tier's waits event, a hand-in held for its dependency's repair
 // GUARD_EDIT_OK: feature 468 T73 - the event list grows by the linted event
 // GUARD_EDIT_OK: feature 470 T39 - adding an operation, the restart event of a killed correctness tier's runner
-pub const EVENTS: [&str; 39] = [
+// GUARD_EDIT_OK: feature 470 T134 - adding two operations, the rebuild and rebuilt events of a runner's tools build
+pub const EVENTS: [&str; 41] = [
     "start",
     "stop",
     "batch",
@@ -115,6 +116,11 @@ pub const EVENTS: [&str; 39] = [
     // open (468 T164, the lane's `runner/run/snapshot/out.rs`): `batch`, `held`, `built_on` (those whose pick stopped without them),
     // `candidate` (the batch's new tip, on `origin/main`), `at` - the rest run in the same batch
     "held-out",
+    // a runner's ask of its tree's tools build begun (470 T134, the lane's `runner/built.rs`, `tool_moved_said`): `pid`, and `tier`
+    // for the correctness tier's - the status line reads `rebuilding tools since H:MM` until its `rebuilt`, `start` or `stop` line
+    "rebuild",
+    // that build ended (470 T134): `pid`, `tier` as above, `seconds`, `moved` (the runner goes on as the new build), `ok`
+    "rebuilt",
 ];
 
 /// The repairs' file, in the lane's directory.
