@@ -68,7 +68,6 @@ use std::path::Path;
 use std::time::{Duration, SystemTime};
 
 use l7r_gate_core::Reply;
-use l7r_gate_task::builder_done::REFS;
 use l7r_shared::base_refused::{self, Refused};
 use l7r_shared::lane_hold::Hold;
 use l7r_shared::lane_wake::{heartbeat, owes, take_unread_split, wake_lines, INFO};
@@ -329,8 +328,8 @@ pub fn unserved_line(lane: &[serde_json::Value], hs: &[HandIn]) -> String {
     )
 }
 
-/// The hand-ins on the lane of `common` that wait, read as `make lane` reads them (`lane.rs`'s `status`): the pool's log, the done
-/// refs and the lane's log, then `origin/main` asked only of the waiting ones (a hand-in it holds, or whose every task it ticks, has landed:
+/// The hand-ins on the lane of `common` that wait, read as `make lane` reads them (`lane.rs`'s `status`): the pool's log, the hand-in
+/// refs (a done ref or a task branch) and the lane's log, then `origin/main` asked only of the waiting ones (a hand-in it holds, or whose every task it ticks, has landed:
 /// `log::landed_on`, 461 T79), so a poll with
 /// nothing waiting walks no history.
 #[must_use]
@@ -340,12 +339,8 @@ pub fn waiting_on(common: &Path) -> Vec<HandIn> {
     if all.is_empty() {
         return all;
     }
-    let refs: BTreeSet<String> =
-        crate::lane::git(common, &["for-each-ref", "--format=%(objectname)", REFS])
-            .unwrap_or_default()
-            .lines()
-            .map(str::to_owned)
-            .collect();
+    // kept by a done ref or a task branch (463 T156), a read that failed none as before
+    let refs = l7r_shared::builder_queue::task_refs::commits(common).unwrap_or_default();
     // `origin/main` not yet asked: a hand-in it holds reads as waiting here, and is dropped below (the Stop rule's assembly, 461 T63)
     let lane = log::read(common);
     let waiting = l7r_shared::lane_log::waiting_unasked(&all, &refs, &lane);
