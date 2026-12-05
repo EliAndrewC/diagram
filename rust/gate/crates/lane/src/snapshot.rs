@@ -46,7 +46,7 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use l7r_gate_land::land::branches::{self, Swap, DEVELOP, STAGING};
+use l7r_gate_land::land::branches::{self, DEVELOP, STAGING};
 use l7r_gate_land::land::take_main::{take_main, Took};
 use l7r_shared::guards::event_log_hooks::now_stamp;
 use serde_json::{json, Value};

@@ -57,7 +57,7 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_land::land::branches::{self, short, Swap, DEVELOP, STAGING};
+use l7r_gate_land::land::branches::{self, short, DEVELOP, STAGING};
 use l7r_gate_land::land::eject_revert::{eject, Ejected, Ejection};
 use l7r_shared::lane_log::{ejected, write};
 use serde_json::{json, Value};
