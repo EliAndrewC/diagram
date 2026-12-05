@@ -38,11 +38,10 @@ static LEFT: LazyLock<Regex> = LazyLock::new(|| {
 /// Words of time already spent: the range is a measurement.
 static SPENT: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\b(?:took|spent|lasted|ran for|waited)\b"));
-/// A lead-in that names what remains, over a list.
+/// A lead-in that names what remains, over a list. Bare `pieces` and `steps` are not such a lead-in (470 T125): `Steps landed
+/// today:` names work done; `remaining pieces` and `steps left` still match through `remaining` and `left`.
 static REMAINS: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(?i)\b(?:left|remaining|remains?|to go|to do|outstanding|pieces|steps|still open|not yet)\b",
-    )
+    re(r"(?i)\b(?:left|remaining|remains?|to go|to do|outstanding|still open|not yet)\b")
 });
 static ITEM: LazyLock<Regex> = LazyLock::new(|| re(r"^(?:[-*]|\d+[.)])\s+\S"));
 

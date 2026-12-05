@@ -53,6 +53,7 @@ fn an_unlisted_estimate_is_held() {
         "463 is about 6 to 12 hours from done.",
         "463 is about 6 to 12 hours from done.\n- one piece",
         "Landed today:\n- T1\n- T2\n\n463 is about 6 to 12 hours from done.",
+        "463 is about 6 to 12 hours from done.\n\nSteps landed today:\n- T1\n- T2",
     ] {
         let got = stop(&d, last).unwrap();
         let head = got.starts_with("AN HOUR RANGE, NO LIST OF WHAT REMAINS:");
@@ -73,6 +74,8 @@ fn what_passes() {
     for last in [
         "Roughly 6-12 hours of work remaining:\n- step 9's last unit\n- step 11, ~68 units",
         "463 is 6 to 12 hours from done.\n\nWhat remains:\n1. step 9\n2. step 11",
+        "463 is 6 to 12 hours from done.\n\nThe remaining pieces:\n- step 9\n- step 11",
+        "463 is 6 to 12 hours from done.\n\nSteps left:\n- step 9\n- step 11",
         "Nothing estimated.",
         "The GM asked: \"is it 6 to 12 hours from done\"",
         "> 6 to 12 hours left",
