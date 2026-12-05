@@ -34,6 +34,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T212 [benefit: 20 min/day, from 2026-12-05: rust lint median 203 s whole against 44.5 s --own over 13 runs, on the static group's critical path] validation lints only the crates its batch changed (the GM, 2026-12-05): the landing gate's static step runs rust lint --own <the batch's base, origin/main> (LINT_OWN, scripts/gates/static-run.sh:51) in place of the whole-workspace lint - and the whole lint where the batch changes the toolchain (rust-toolchain*), clippy.toml or rust/clippy.toml, a Cargo.toml's [lints] or [workspace.lints], or Cargo.lock; red-first on a batch touching one crate: lint runs that crate (and what --own already adds) alone; the time on the next batches reported
       research: rendering
+- [ ] T213 measure one compile for lint and coverage (the GM, 2026-12-05): whether RUSTC_WORKSPACE_WRAPPER=clippy-driver on rust cover's instrumented test build reports the same clippy findings as rust lint's passes (a seeded lint red in one crate, and a clean tree), and its cost against cover-build plus rust lint apart - wall time, CPU, peak memory, 3 runs each, warm and cold; what the every-features and self-dev-dependency passes still need alone; a verdict with figures in dev/measurements/
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
