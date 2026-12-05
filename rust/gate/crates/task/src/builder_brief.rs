@@ -37,7 +37,7 @@
 //! fix with its test among them (468 T91, the GM 2026-12-03: "Changing behavior in small ways seems okay if it's small for these
 //! kinds of things to me"; what one pass cannot fix said in its Decisions list, filed by the fix-up check's record, never by
 //! it), and nothing else, in ONE commit on that base, which its hand-in makes and moves the ref onto (`land/hand_in/fixup.rs`).
-//! It is the builder whose job is a red gate's coverage, so its checks are `make crate-checks`; it writes no plan section and files nothing against the batch's tasks. It
+//! It is the builder whose job is a red gate's coverage, so its checks are `make crate-checks` - but `make lint-fix` where every red is lint or format (468 T226); it writes no plan section and files nothing against the batch's tasks. It
 //! may RESTATE a task line a tier review's finding names (464 T124, constitution XIV: a claim the code does not match, the
 //! behavior fine, is fixed by restating the claim): lane-34's f56, a box still claiming a part split to another task, stayed
 //! open through its fix-up, whose block forbade any task edit.
@@ -533,7 +533,7 @@ fn block(
         ),
         repairs::FIXUP => (
             FIXUP_STOP.to_owned(),
-            format!("CHECKS: `make crate-checks CRATE=\"{crates}\"` - test, lint, format and COVERAGE, each crate clean.{wait}"),
+            repair_lines::fixup_checks(fixing, crates, wait),
         ),
         // 462 T600: red-first as the SHAPE line asks it (a bug or behavior), not of a sweep, which proves nothing red first; the
         // block's lines were trimmed so the longest kind's stays under 2,000 characters on a real pool tree's path (1,972 in the test)

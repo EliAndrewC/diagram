@@ -178,3 +178,22 @@ fn fixup_line(r: &Repair) -> String {
         r.read()
     )
 }
+
+/// A fix-up's CHECKS line (468 T226): `make lint-fix` where every red is a crate's lint or format and no first-pass row is refused,
+/// else `make crate-checks`. WHY: the lane keeps a lint or format fix-up's tests and coverage (468 T19, dev/audits/fixup-kept-results.md),
+/// yet the 7 lint-only fix-ups of 2026-12-05 spent 28.2 of their 49.7 builder minutes in `make crate-checks`
+/// (dev/measurements/2026-12-05/468-t220-fixup-time/results.md). `make lint-fix` runs the format itself, so no `make format` beside it.
+pub(super) fn fixup_checks(r: Option<&Repair>, crates: &str, wait: &str) -> String {
+    let lint_only = r.is_some_and(|r| {
+        r.refused.is_empty()
+            && !r.units.is_empty()
+            && r.units
+                .iter()
+                .all(|u| u.ends_with(" lint") || u.ends_with(" format"))
+    });
+    if lint_only {
+        format!("CHECKS (lint and format reds only): `make lint-fix CRATE=\"{crates}\"` - clippy's fixes, the format, the strict lint; exit 0 is clean. Tests and coverage are kept across a lint fix-up (468 T19): run neither.{wait}")
+    } else {
+        format!("CHECKS: `make crate-checks CRATE=\"{crates}\"` - test, lint, format and COVERAGE, each crate clean.{wait}")
+    }
+}

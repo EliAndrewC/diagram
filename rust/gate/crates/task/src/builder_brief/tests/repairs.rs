@@ -345,3 +345,48 @@ fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
         words(&["take", "T01", "9001", "measurement", "conflict-kept"])
     );
 }
+
+/// 468 T226: a fix-up whose every red is a crate's lint or format runs `make lint-fix` (clippy's fixes, the format, the strict lint),
+/// not `make crate-checks` - the lane keeps its tests and coverage across such a fix-up (468 T19) - while any other red among them, a
+/// coverage gap, a review finding or a first-pass refusal, keeps the crate checks.
+#[test]
+fn a_lint_only_fix_up_runs_the_lint_and_format_not_the_crate_checks() {
+    let (dir, _root) = world("brief-fixup-lint");
+    let at = |units: &[&str], refused: &str| {
+        let r = Repair {
+            kind: "fixup".to_owned(),
+            units: units.iter().map(|&u| u.to_owned()).collect(),
+            refused: refused.to_owned(),
+            ..Repair::default()
+        };
+        let ask = super::super::Ask {
+            kind: "fixup",
+            crates: "rust/x rust/y",
+            ..ask_of("9001:T01")
+        };
+        let tree = dir.join("repo-b1");
+        super::super::block(
+            &ask,
+            ("9001", "9001-x"),
+            &tree,
+            &dir.join("h.md"),
+            (Some(&r), "", false, &[]),
+        )
+    };
+    let wait =
+        " Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.\n";
+    let lint = format!("\nCHECKS (lint and format reds only): `make lint-fix CRATE=\"rust/x rust/y\"` - clippy's fixes, the format, the strict lint; exit 0 is clean. Tests and coverage are kept across a lint fix-up (468 T19): run neither.{wait}");
+    let full = format!("\nCHECKS: `make crate-checks CRATE=\"rust/x rust/y\"` - test, lint, format and COVERAGE, each crate clean.{wait}");
+    let linted = at(&["rust/x lint", "rust/y format"], "");
+    assert!(linted.contains(&lint), "{linted}");
+    assert!(!linted.contains("crate-checks"), "{linted}");
+    assert!(real_length(&linted, &dir) < 2000);
+    for mixed in [
+        at(&["rust/x lint", "rust/x/src/f1.rs cover-run"], ""),
+        at(&["rust/x lint", "review f3 prose"], ""),
+        at(&["rust/x lint"], "a row"),
+        at(&[], ""),
+    ] {
+        assert!(mixed.contains(&full), "{mixed}");
+    }
+}

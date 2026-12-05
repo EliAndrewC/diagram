@@ -5,7 +5,7 @@ Load this file when: your brief's marker says `KIND=fixup`; read `common.md` bes
 A FIFTH kind, never chosen by hand: `fixup` (461 T155), a red batch's ONE fix-up builder, briefed only by the command the lane's
 `owed` line and `make builder-next` print (`KIND=fixup REPAIR=r<n>`, `T=` every task of the batch). Its tree stands at the batch
 as the lane carried it (`refs/l7r/batch/<id>`); it fixes every red the entry names - each coverage gap, lint and format, each guard message owed
-its review, and each tier review finding (SMALL FINDINGS, below) - and nothing else, runs `make crate-checks` (coverage is its job), writes no plan section and starts no task, and its `make builder-done` makes its one
+its review, and each tier review finding (SMALL FINDINGS, below) - and nothing else, runs `make crate-checks` (coverage is its job; a fix-up whose every red is a lint or format runs `make lint-fix CRATE=` alone, its tests and coverage kept across it, 468 T19, T226), writes no plan section and starts no task, and its `make builder-done` makes its one
 commit on the batch's base and moves the ref onto it - the batch's next attempt, not a hand-in the lane batches.
 
 COVERAGE GAPS: ALL OF THEM, THEN ONE RUN (the GM, 2026-12-05). The red names every uncovered line (its units, the attempt log):
