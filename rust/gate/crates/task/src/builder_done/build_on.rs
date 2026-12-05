@@ -10,7 +10,7 @@ use std::process::Command;
 use l7r_gate_reviews::reviews::closing::landing;
 use serde_json::json;
 
-use super::{carry_command, dones, git, rest, uncarried, Done, BUILDS_ON, REFS};
+use super::{carry_command, dones, git, rest, uncarried, Done, BUILDS_ON};
 use crate::builder_tree::{self, feature_key, text, Env, Pool};
 
 /// The done commit of one of `tasks` that is not yet carried, in a refusal's words: its ref, its commit and the carry to run first.
@@ -33,8 +33,8 @@ pub(super) fn waits(
         .iter()
         .find(|d| names.contains(&d.name) && !on.contains(&d.sha))?;
     Some(format!(
-        "{REFS}{} ({}, \"{}\") is done and not yet carried - carry it first: {}",
-        waits.name,
+        "{} ({}, \"{}\") is done and not yet carried - carry it first: {}",
+        waits.refname,
         waits.sha.get(..10).unwrap_or(&waits.sha),
         waits.subject(),
         carry_command(p, &waits.sha)
@@ -59,10 +59,15 @@ pub fn to_carry(
     let mut open: BTreeMap<(u64, String), Vec<String>> = BTreeMap::new();
     for d in uncarried(tree, &dones) {
         let at = d.key.split('\t').next().and_then(|t| t.parse().ok());
-        if names.contains(&d.name) {
-            open.entry((at.unwrap_or_default(), d.sha.clone()))
-                .or_default()
-                .push(format!("{REFS}{}", d.name));
+        // each ref once: a task branch stands for each of its tasks (463 T151)
+        if !names.contains(&d.name) {
+            continue;
+        }
+        let refs = open
+            .entry((at.unwrap_or_default(), d.sha.clone()))
+            .or_default();
+        if !refs.contains(&d.refname) {
+            refs.push(d.refname.clone());
         }
     }
     Ok(open

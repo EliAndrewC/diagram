@@ -604,7 +604,7 @@ fn from_phase_two_s_base_builder_trees_lists_what_waits_on_the_lane() {
     assert!(list(&root, &e).ends_with("builder-trees: no done commit waits on its carry\n"));
     e.origin = true;
     let listed = list(&root, &e);
-    assert!(listed.contains("builder-trees: commits done and not yet on origin/main, waiting on the lane (make builder-done kept each under refs/l7r/done/; make lane for where each stands): 1\n"));
+    assert!(listed.contains("builder-trees: commits done and not yet on origin/main, waiting on the lane (make builder-done kept each under refs/l7r/done/ or refs/heads/task/; make lane for where each stands): 1\n"));
     assert!(listed.ends_with(&format!(
         "  {}  9001-T01  9001 T01: the lane's\n",
         &sha[..10]
@@ -616,6 +616,7 @@ fn from_phase_two_s_base_builder_trees_lists_what_waits_on_the_lane() {
     ));
 }
 
+mod branch;
 mod build_on;
 mod delta;
 mod found;

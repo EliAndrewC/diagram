@@ -3,6 +3,8 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
+use l7r_shared::builder_queue::task_refs::TASK_BRANCHES;
+
 use super::{carry_command, dones, uncarried_by, Done, REFS};
 use crate::builder_tree::{Env, Pool};
 
@@ -32,12 +34,12 @@ fn waiting(p: &Pool, env: &Env) -> String {
         return "builder-trees: no done commit waits on its carry\n".to_owned();
     }
     let mut out = format!(
-        "builder-trees: commits done and not yet carried into {} (make builder-done kept each under {REFS}): {}\n",
+        "builder-trees: commits done and not yet carried into {} (make builder-done kept each under {REFS} or {TASK_BRANCHES}): {}\n",
         p.clone.display(),
         open.len()
     );
     for (sha, kept) in open {
-        let names: Vec<&str> = kept.iter().map(|d| d.name.as_str()).collect();
+        let names = names_of(&kept);
         let _ = writeln!(
             out,
             "  {}  {}  {}\n    {}",
@@ -57,11 +59,11 @@ fn lane_listed(open: &BTreeMap<&str, Vec<&Done>>) -> String {
             .to_owned();
     }
     let mut out = format!(
-        "builder-trees: commits done and not yet on origin/main, waiting on the lane (make builder-done kept each under {REFS}; make lane for where each stands): {}\n",
+        "builder-trees: commits done and not yet on origin/main, waiting on the lane (make builder-done kept each under {REFS} or {TASK_BRANCHES}; make lane for where each stands): {}\n",
         open.len()
     );
     for (sha, kept) in open {
-        let names: Vec<&str> = kept.iter().map(|d| d.name.as_str()).collect();
+        let names = names_of(&kept);
         let _ = writeln!(
             out,
             "  {}  {}  {}",
@@ -71,4 +73,16 @@ fn lane_listed(open: &BTreeMap<&str, Vec<&Done>>) -> String {
         );
     }
     out
+}
+
+/// The done-ref names a commit is kept for, each once in their order: a done ref and a task branch may both stand for a task
+/// (463 T151).
+fn names_of(kept: &[&Done]) -> Vec<String> {
+    let mut names: Vec<String> = Vec::new();
+    for d in kept {
+        if !names.contains(&d.name) {
+            names.push(d.name.clone());
+        }
+    }
+    names
 }

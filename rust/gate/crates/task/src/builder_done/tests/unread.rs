@@ -79,23 +79,35 @@ fn done_refs_git_could_not_read_are_said_never_read_as_none() {
         super::super::dones_of(Err(std::io::Error::from_raw_os_error(14)), clone).map(|d| d.len());
     assert_eq!(
         said,
-        Err("the done commits (refs/l7r/done/) could not be read in /c: git did not start (Bad address (os error 14)) - run it again".to_owned())
+        Err("the done commits (refs/l7r/done/, refs/heads/task/) could not be read in /c: git did not start (Bad address (os error 14)) - run it again".to_owned())
     );
     // a read that ran: its lines, each a done commit
     let ran = std::process::Output {
         status: std::os::unix::process::ExitStatusExt::from_raw(0),
-        stdout: b"9001-T01\tabc\t17\tm\nbroken\n".to_vec(),
+        stdout: b"refs/l7r/done/9001-T01\tabc\t17\tm\nbroken\nrefs/heads/main\tdef\t18\tn\nrefs/heads/task/9001-T02+T03\tfed\t19\to\n".to_vec(),
         stderr: Vec::new(),
     };
     let read = super::super::dones_of(Ok(ran), clone).unwrap();
-    assert_eq!(read.len(), 1);
+    // a done ref's one name, a ref under neither prefix none, a task branch's each of its tasks (463 T151)
+    let got: Vec<(&str, &str, &str, &str)> = read
+        .iter()
+        .map(|d| {
+            (
+                d.name.as_str(),
+                d.refname.as_str(),
+                d.sha.as_str(),
+                d.subject(),
+            )
+        })
+        .collect();
+    let branch = "refs/heads/task/9001-T02+T03";
     assert_eq!(
-        (
-            read[0].name.as_str(),
-            read[0].sha.as_str(),
-            read[0].subject()
-        ),
-        ("9001-T01", "abc", "m")
+        got,
+        [
+            ("9001-T01", "refs/l7r/done/9001-T01", "abc", "m"),
+            ("9001-T02", branch, "fed", "o"),
+            ("9001-T03", branch, "fed", "o"),
+        ]
     );
 }
 
@@ -115,7 +127,8 @@ fn unreadable(
 }
 
 /// What every reader says of the refs it could not read.
-const UNREAD: &str = "the done commits (refs/l7r/done/) could not be read in /r155";
+const UNREAD: &str =
+    "the done commits (refs/l7r/done/, refs/heads/task/) could not be read in /r155";
 
 #[test]
 fn every_reader_of_unread_done_refs_says_so_never_none() {

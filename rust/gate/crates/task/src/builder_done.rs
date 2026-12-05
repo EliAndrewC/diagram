@@ -61,6 +61,7 @@ use std::time::SystemTime;
 
 use l7r_gate_core::Reply;
 use l7r_gate_reviews::reviews::closing::landing;
+use l7r_shared::builder_queue::task_refs;
 use l7r_shared::guards::conflict_marker_hooks::has_conflict;
 use serde_json::json;
 
@@ -118,10 +119,11 @@ pub(crate) fn quoted(s: &str) -> String {
     format!("'{}'", s.replace('\'', "'\\''"))
 }
 
-/// A done commit kept under a ref: the ref's name after [`REFS`], the commit, and what a carry keeps of it - its author's time and
-/// its subject.
+/// A done commit kept under a ref: the done-ref name `<feature>-<task>` it stands for, the ref's full name (a done ref, or a task
+/// branch kept for each of its tasks, 463 T151), the commit, and what a carry keeps of it - its author's time and its subject.
 struct Done {
     name: String,
+    refname: String,
     sha: String,
     key: String,
 }
@@ -132,11 +134,16 @@ impl Done {
     }
 }
 
-/// Every done commit the clone keeps a ref for, by the ref's name, or why they could not be read ([`dones_of`]).
+/// Every done commit the clone keeps a hand-in ref for - a done ref, or a task branch (463 T151) - one [`Done`] a name it stands
+/// for, or why they could not be read ([`dones_of`]). One `for-each-ref` over T148's two prefixes, each ref read back by its
+/// reader's [`task_refs::names`]: a carry's key (time and subject) is asked in the same read, which `task_refs::read` does not give.
 fn dones(clone: &Path) -> Result<Vec<Done>, String> {
-    let format = "--format=%(refname:lstrip=3)%09%(objectname)%09%(authordate:unix)%09%(subject)";
+    let format = "--format=%(refname)%09%(objectname)%09%(authordate:unix)%09%(subject)";
     dones_of(
-        crate::git_out(clone, &["for-each-ref", format, REFS]),
+        crate::git_out(
+            clone,
+            &["for-each-ref", format, REFS, task_refs::TASK_BRANCHES],
+        ),
         clone,
     )
 }
@@ -149,7 +156,8 @@ fn dones_of(
 ) -> Result<Vec<Done>, String> {
     let o = read.map_err(|e| {
         format!(
-            "the done commits ({REFS}) could not be read in {}: git did not start ({e}) - run it again",
+            "the done commits ({REFS}, {}) could not be read in {}: git did not start ({e}) - run it again",
+            task_refs::TASK_BRANCHES,
             clone.display()
         )
     })?;
@@ -157,10 +165,14 @@ fn dones_of(
         .lines()
         .filter_map(|l| {
             let mut parts = l.splitn(3, '\t');
-            Some(Done {
-                name: parts.next()?.to_owned(),
-                sha: parts.next()?.to_owned(),
-                key: parts.next()?.to_owned(),
+            Some((parts.next()?, parts.next()?, parts.next()?))
+        })
+        .flat_map(|(refname, sha, key)| {
+            task_refs::names(refname).into_iter().map(|name| Done {
+                name,
+                refname: refname.to_owned(),
+                sha: sha.to_owned(),
+                key: key.to_owned(),
             })
         })
         .collect())
@@ -618,20 +630,20 @@ impl Found {
     fn kept_in(&self, sha: &str, handed_in: Option<&str>, env: &Env) -> Reply {
         let (p, tree, a) = (&self.p, &self.tree, self.ask());
         let began = SystemTime::now();
-        // a carried commit's ref has done its job; the refs left are the commits that wait
-        let waiting: Vec<&str> = uncarried(&p.clone, &self.dones)
+        // a carried commit's ref has done its job; the refs left are the commits that wait - a task branch deleted where its done
+        // ref would be (463 T151), once though it stands for several tasks
+        let waiting: BTreeSet<&str> = uncarried(&p.clone, &self.dones)
             .iter()
-            .map(|d| d.name.as_str())
+            .map(|d| d.refname.as_str())
             .collect();
-        for d in self
+        let spent: BTreeSet<&str> = self
             .dones
             .iter()
-            .filter(|d| !waiting.contains(&d.name.as_str()))
-        {
-            git(
-                &p.clone,
-                &["update-ref", "-d", &format!("{REFS}{}", d.name)],
-            );
+            .map(|d| d.refname.as_str())
+            .filter(|r| !waiting.contains(r))
+            .collect();
+        for refname in spent {
+            git(&p.clone, &["update-ref", "-d", refname]);
         }
         let mut kept = Vec::new();
         for task in a.tasks {
