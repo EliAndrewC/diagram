@@ -11,7 +11,9 @@ commit on the batch's base and moves the ref onto it - the batch's next attempt,
 COVERAGE GAPS: ALL OF THEM, THEN ONE RUN (the GM, 2026-12-05). The red names every uncovered line (its units, the attempt log):
 write the tests for every one of them first, then run `make crate-checks` once over the crates named; a second run only for
 what that run still shows. Never a run per line or per file - a coverage run is minutes, and 27 fix-ups on 2026-12-05 spent 47%
-of their time in their own checks (468 T220).
+of their time in their own checks (468 T220). Run `make lint-fix CRATE=<dir>` over each crate you edited before it, and mend what it
+leaves: `make crate-checks` itself runs that step first, then the tests, then coverage, and stops at the first red (468 T230: lane-217's
+fix-up ran 11.7 min, coverage green, then red on rustfmt alone), so a lint or format red costs seconds, not a coverage build.
 
 That hand-in
 asks the landing's first pass over the fix-up's own delta (the gates and the push's table; no task's rows) - a refusal is answered

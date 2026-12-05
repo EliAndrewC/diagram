@@ -1518,10 +1518,13 @@ under-load:      ## [tests] run CMD in COPIES copies at once, each LOOPS times, 
 
 # THE EDIT LOOP OF A TASK'S CRATES IN ONE COMMAND (451 T170): static-runs' refusal (451 FR-007) names this with the delta's crates
 # said once, where it named four commands a crate and reached builders at up to 7,909 characters; each step runs every crate at once.
-crate-checks:    ## [static] a task's crate-scoped checks while iterating - test, lint, format --check and cover, each over every crate CRATE= names, all reported, red if any is - the edit loop in place of a third make static (451 FR-007, T170)   CRATE="<dir> ..."
+# FASTEST RED FIRST (468 T230): lane-217's fix-up ran it 11.7 min, coverage green, then red on rustfmt alone, and the day's 11 fix-ups'
+# reruns came from rustfmt, clippy or a test, never coverage - so `make lint-fix`'s step (clippy's machine fixes, the format, the
+# strict lint) runs first, then the tests, then coverage, and the first red ends it.
+crate-checks:    ## [static] a task's crate-scoped checks while iterating - `make lint-fix`'s step (clippy's machine fixes, the format, the strict lint), then test, then cover, each over every crate CRATE= names, stopping at the first red - the edit loop in place of a third make static (451 FR-007, T170; the order 468 T230)   CRATE="<dir> ..."
 	@if [ -z "$(CRATE)" ]; then printf 'make crate-checks: CRATE="<crate dir> ..." is required - e.g. make crate-checks CRATE="rust/guard rust/guard/shared"\n' >&2; exit 2; fi
-	@g="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; rc=0; \
-	for step in test lint "format --check" cover; do "$$g" rust $$step $(foreach c,$(CRATE),--crate "$(c)") || rc=1; done; exit $$rc
+	@g="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; \
+	for step in "lint --fix" test cover; do "$$g" rust $$step $(foreach c,$(CRATE),--crate "$(c)") || exit 1; done
 
 # THE LANE'S RE-CHECK ON STAGING'S TIP (465 T20): lane-55 filed repair r96 for a lint red staging's tip had already mended; the lane's
 # runner now runs the red's one step over its crates there, once, before it owes a repair or an eject for it.

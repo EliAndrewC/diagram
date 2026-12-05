@@ -194,6 +194,6 @@ pub(super) fn fixup_checks(r: Option<&Repair>, crates: &str, wait: &str) -> Stri
     if lint_only {
         format!("CHECKS (lint and format reds only): `make lint-fix CRATE=\"{crates}\"` - clippy's fixes, the format, the strict lint; exit 0 is clean. Tests and coverage are kept across a lint fix-up (468 T19): run neither.{wait}")
     } else {
-        format!("CHECKS: `make crate-checks CRATE=\"{crates}\"` - test, lint, format and COVERAGE, each crate clean.{wait}")
+        format!("CHECKS: `make crate-checks CRATE=\"{crates}\"` - lint-fix, test, then COVERAGE, to the first red.{wait}")
     }
 }

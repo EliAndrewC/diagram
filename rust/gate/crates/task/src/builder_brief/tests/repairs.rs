@@ -70,7 +70,7 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     assert!(r.stdout.contains(&line), "{}", r.stdout);
     assert!(r.stdout.contains("\nSTOP POINT (fix-up): fix EVERY red"));
     assert!(r.stdout.contains(
-        "\nCHECKS: `make crate-checks CRATE=\"rust/x\"` - test, lint, format and COVERAGE, each crate clean. Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.\n"
+        "\nCHECKS: `make crate-checks CRATE=\"rust/x\"` - lint-fix, test, then COVERAGE, to the first red. Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.\n"
     ));
     let hand = format!("\nHAND IN last, every check clean: `make builder-done T={tasks} F=9001 MSG=\"<subject>\"` [GUARD=\"<why>\"] makes your ONE commit, its parent the batch's base, and moves {at} onto it");
     assert!(r.stdout.contains(&hand), "{}", r.stdout);
@@ -376,7 +376,7 @@ fn a_lint_only_fix_up_runs_the_lint_and_format_not_the_crate_checks() {
     let wait =
         " Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.\n";
     let lint = format!("\nCHECKS (lint and format reds only): `make lint-fix CRATE=\"rust/x rust/y\"` - clippy's fixes, the format, the strict lint; exit 0 is clean. Tests and coverage are kept across a lint fix-up (468 T19): run neither.{wait}");
-    let full = format!("\nCHECKS: `make crate-checks CRATE=\"rust/x rust/y\"` - test, lint, format and COVERAGE, each crate clean.{wait}");
+    let full = format!("\nCHECKS: `make crate-checks CRATE=\"rust/x rust/y\"` - lint-fix, test, then COVERAGE, to the first red.{wait}");
     let linted = at(&["rust/x lint", "rust/y format"], "");
     assert!(linted.contains(&lint), "{linted}");
     assert!(!linted.contains("crate-checks"), "{linted}");

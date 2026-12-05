@@ -531,6 +531,8 @@ fn block(
             format!("STOP POINT (closing half): read {} first. Then the tests it lists as owed, {closes}", handoff.display()),
             first_tier,
         ),
+        // 468 T230: crate-checks' own order - `make lint-fix`'s step, then the tests, then coverage, ending at the first red - said
+        // in no more words than the line it replaced (this block stood at 1,999 of its 2,000 characters)
         repairs::FIXUP => (
             FIXUP_STOP.to_owned(),
             repair_lines::fixup_checks(fixing, crates, wait),

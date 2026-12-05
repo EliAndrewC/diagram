@@ -1,0 +1,65 @@
+//! THE FIX-UP'S CHECKS IN THE ORDER THAT FAILS FASTEST (468 T230): lane-217's fix-up (r261, 2026-12-05) ran `make crate-checks` 11.7
+//! min - coverage green - then failed on rustfmt alone and ran it again; across the day's 11 fix-ups the reruns came from rustfmt,
+//! clippy or a new test, never from coverage. So the real Makefile's recipe runs `make lint-fix`'s step (clippy's machine fixes, the
+//! format, the strict lint) first, then the tests, then coverage, stopping at the first red. Run here with a stub gate script.
+
+use std::path::Path;
+
+use l7r_gate_core::ci::fixtures::git;
+use l7r_gate_core::write_executable;
+
+/// `make crate-checks CRATE="rust/a rust/b"` in a repository holding the real Makefile and a gate stub red on any call holding
+/// `red` (none where empty); the exit and the gate's calls in order.
+fn checks(root: &Path, red: &str) -> (Option<i32>, Vec<String>) {
+    let seen = root.join(format!("seen-{}", red.replace(' ', "_")));
+    write_executable(
+        &root.join("scripts/gates/l7r-gate.sh"),
+        &format!(
+            "#!/bin/sh\nprintf '%s\\n' \"$*\" >> '{}'\ncase \"$*\" in *'{red}'*) [ -n '{red}' ] && exit 1;; esac\nexit 0\n",
+            seen.display()
+        ),
+    );
+    let ran = std::process::Command::new("make")
+        .args([
+            "--no-print-directory",
+            "crate-checks",
+            "CRATE=rust/a rust/b",
+        ])
+        .current_dir(root)
+        .env_remove("MAKEFLAGS")
+        .env_remove("MFLAGS")
+        .env_remove("MAKELEVEL")
+        .output()
+        .unwrap();
+    let calls = std::fs::read_to_string(&seen).unwrap_or_default();
+    // the Makefile's own goal logging (`log goals ...`) aside
+    let called = calls
+        .lines()
+        .filter(|l| !l.starts_with("log "))
+        .map(str::to_owned)
+        .collect();
+    (ran.status.code(), called)
+}
+
+#[test]
+fn crate_checks_fixes_and_lints_first_then_tests_then_covers_stopping_at_the_first_red() {
+    let dir = l7r_shared::tempdir::TempDir::new("crate-checks-order");
+    let root = dir.path();
+    git(root, &["init", "-q", "."]);
+    let makefile = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../Makefile");
+    std::fs::copy(&makefile, root.join("Makefile")).unwrap();
+    std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
+    let crates = "--crate rust/a --crate rust/b";
+    let all = [
+        format!("rust lint --fix {crates}"),
+        format!("rust test {crates}"),
+        format!("rust cover {crates}"),
+    ];
+    // every step green: each once, in order
+    assert_eq!(checks(root, ""), (Some(0), all.to_vec()));
+    // a lint or format red the fixes leave: no test or coverage run
+    assert_eq!(checks(root, "lint"), (Some(2), all[..1].to_vec()));
+    // a test red: no coverage build
+    assert_eq!(checks(root, "test"), (Some(2), all[..2].to_vec()));
+    assert_eq!(checks(root, "cover"), (Some(2), all.to_vec()));
+}
