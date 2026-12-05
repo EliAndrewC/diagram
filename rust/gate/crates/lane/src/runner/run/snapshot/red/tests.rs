@@ -1,6 +1,6 @@
 //! The snapshot batch's red helpers on their own (feature 464 T42, the night's coverage debt): the candidate's revert when the
-//! ejection's commits do not pick (the change reverted alone, or neither, or its commit refused, or the ref moved), the cut's
-//! candidate formed again where a pick stops, a span's revert at a prefix's gate, the pool's line that cannot be written, the trees
+//! ejection's commits do not pick (the change reverted alone, or neither, or its commit refused, or the ref moved), the candidate
+//! formed again where a pick stops (a fix-up's own red's, a cut's until 468 T176; a hold-out's, 468 T176), a span's revert at a prefix's gate, the pool's line that cannot be written, the trees
 //! no ejection touches, a merge that took main found red, and a checkout that fails.
 
 use std::path::{Path, PathBuf};
@@ -185,6 +185,48 @@ fn the_cut_s_candidate_takes_an_ejection_again_by_reverting_it_alone_and_says_wh
     std::fs::write(&lock, "").unwrap();
     let e = reform(&l, "lane-4", &w.root, &w.e, None).unwrap_err();
     assert!(e.contains("could not be moved"), "{e}");
+}
+
+/// A HOLD-OUT TAKES THE BATCH'S OWN REVERT AGAIN (468 T176): a revert of an earlier ejection whose pick stops without the held change
+/// is never read as built on it - its change reverted alone, passed by where that change left with the held ones, and an error where
+/// it cannot be reverted (the ejected code would return).
+#[test]
+fn a_hold_out_takes_the_batch_s_own_revert_again_and_says_what_it_cannot() {
+    let w = world("lane-red-hold-out");
+    let l = lane(&w);
+    git(
+        &w.root,
+        &["update-ref", "refs/remotes/origin/main", &w.base],
+    );
+    let line = |id: &str, fields: serde_json::Value| {
+        let mut v = fields;
+        v["batch"] = json!(id);
+        v["branch"] = json!(ref_of(id));
+        crate::log::append(&w.common, "2026-12-05T00:00:00Z", "revert", &v).unwrap();
+        git(&w.common, &["update-ref", &ref_of(id), &w.r1]);
+    };
+    let held = [w.y.clone()];
+    // r1 (its `to`) reverts e: y held, r1's pick stops at e, so e is reverted alone
+    line("lane-1", json!({"reverted": w.e, "to": w.r1}));
+    let made = super::super::out::hold_out(&l, "lane-1", &w.root, &held, None).unwrap();
+    assert!(made.built_on.is_empty() && !made.dropped, "{made:?}");
+    let tip = git(&w.root, &["rev-parse", &ref_of("lane-1")]);
+    let said = git(&w.root, &["log", "-1", "--format=%s", &tip]);
+    assert!(said.contains("taken again at a hold-out"), "{said}");
+    // e picked again (its copy's tree e's), then reverted
+    let tree = |at: &str| git(&w.root, &["rev-parse", &format!("{at}^{{tree}}")]);
+    assert_eq!(tree(&format!("{tip}^")), tree(&w.e));
+    // r1 (its `commits`) reverts y, which is held itself: passed by
+    line("lane-2", json!({"reverted": w.y, "commits": [w.r1]}));
+    let made = super::super::out::hold_out(&l, "lane-2", &w.root, &held, None).unwrap();
+    assert!(made.built_on.is_empty(), "{made:?}");
+    assert_eq!(tree(&ref_of("lane-2")), tree(&w.e));
+    // r1 reverts r2, which cannot be reverted at e: an error, the tree clean
+    line("lane-3", json!({"reverted": w.r2, "commits": [w.r1]}));
+    let e = super::super::out::hold_out(&l, "lane-3", &w.root, &held, None).unwrap_err();
+    let named = e.contains("cannot be made again past its held changes");
+    assert!(named, "{e}");
+    assert_eq!(git(&w.root, &["status", "--porcelain"]), "");
 }
 
 #[test]
@@ -432,8 +474,7 @@ fn the_pool_s_line_that_cannot_be_written_and_the_trees_no_ejection_touches() {
 }
 
 #[test]
-fn the_batch_s_own_edges_no_develop_a_held_change_off_the_snapshot_a_main_not_taken_and_a_hold_with_no_command(
-) {
+fn the_batch_s_own_edges_no_develop_a_main_not_taken_and_a_hold_with_no_command() {
     let w = world("lane-red-batch-edges");
     let l = lane(&w);
     let h = hand_in(&w.e);
@@ -441,13 +482,6 @@ fn the_batch_s_own_edges_no_develop_a_held_change_off_the_snapshot_a_main_not_ta
     let none = std::collections::BTreeSet::new();
     let ran = super::super::step(&l, &[h.clone()], &[h.clone()], &none, &[]);
     assert_eq!(ran, Ok(false));
-    // a held change the snapshot's chain does not hold: the cut's error names it
-    git(
-        &w.root,
-        &["update-ref", "refs/remotes/origin/main", &w.base],
-    );
-    let e = super::super::ahead_of(&w.root, &w.base, &w.e).unwrap_err();
-    assert!(e.contains("is not on develop's snapshot"), "{e}");
     // main that cannot be taken into staging after a push (no staging): its own owed line
     reset(&w, &w.base);
     assert_eq!(super::super::after_push(&l, "lane-1", &w.root), Ok(()));
@@ -461,7 +495,6 @@ fn the_batch_s_own_edges_no_develop_a_held_change_off_the_snapshot_a_main_not_ta
         commands: Vec::new(),
         changes: vec![h],
         attempt: "/a/lane-2-1.log".to_owned(),
-        out: false,
     };
     assert_eq!(
         super::super::ended_by_hold(&l, "lane-2", &w.y, &w.root, &held, 1),

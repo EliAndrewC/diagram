@@ -255,14 +255,12 @@ pub(super) fn read_refusal(
         rows,
         commands,
         waiting,
-        out,
     } = refused
     {
         return Ok(Attempt::Held {
             waiting,
             rows,
             commands,
-            out,
             attempt: at,
         });
     }

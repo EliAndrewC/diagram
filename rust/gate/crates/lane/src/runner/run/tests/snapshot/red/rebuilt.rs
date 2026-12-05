@@ -68,11 +68,11 @@ fn lane_124_a_fix_up_mending_the_ejected_change_s_lines_is_rebuilt_and_the_rest_
     );
 }
 
-/// LANE-127'S REVIEW f187: a hold's cut picks the fix-up onto the cut's candidate again as a NEW commit, so an ejection after it that
+/// LANE-127'S REVIEW f187: a hold's cut (a hold-out since 468 T176) picks the fix-up onto the candidate it forms again as a NEW commit, so an ejection after it that
 /// rebuilds the candidate must still take the fix-up (the batch's by its log, not by the candidate holding the `fixed` line's sha) -
 /// before, it was left off with no drop recorded, and the rebuilt candidate ran red again in what the fix-up fixed.
 #[test]
-fn a_hold_cut_then_a_rebuilding_ejection_keeps_the_fix_up_on_the_rebuilt_candidate() {
+fn a_hold_out_then_a_rebuilding_ejection_keeps_the_fix_up_on_the_rebuilt_candidate() {
     let w = bad_world("lane-snapshot-cut-rebuilt");
     std::fs::write(w.common.join("gap"), "b.txt - lines no test reaches: 3\n").unwrap();
     let one = w.on_develop("T01", "x.txt", "x\n");
@@ -82,13 +82,13 @@ fn a_hold_cut_then_a_rebuilding_ejection_keeps_the_fix_up_on_the_rebuilt_candida
     assert_eq!(step(&l), Ok(true));
     assert_eq!(of(&w, "fixup").len(), 1);
     let fix = fix_up(&w, &[("x.txt", "x, mended\n"), ("fixed.txt", "fixed\n")]);
-    // the fix-up's attempt held on T03 (once), the cut's then refused on T01, whose revert the fix-up's mend of x.txt stops
+    // the fix-up's attempt held on T03 (once), the hold-out's then refused on T01, whose revert the fix-up's mend of x.txt stops
     std::fs::write(w.common.join("refuse"), HOLD.replace("@T@", "T03")).unwrap();
     std::fs::write(w.common.join("refuse-once"), "").unwrap();
     let row = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  T01: owes its claims round\n";
     std::fs::write(w.common.join("refuse-T01"), row).unwrap();
     assert_eq!(step(&l), Ok(true));
-    assert_eq!(of(&w, "snapshot")[0]["held"], json!([three]));
+    assert_eq!(of(&w, "held-out")[0]["held"], json!([three]));
     let said = w.owed().join("\n");
     assert!(!said.contains("cannot be made"), "{said}");
     // the fix-up never dropped: no code-1 `fixed` line

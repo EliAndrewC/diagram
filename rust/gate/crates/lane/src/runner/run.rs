@@ -440,7 +440,6 @@ fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
                 rows,
                 commands,
                 attempt,
-                ..
             } => b.held(&todo, &waiting, rows, commands, attempt),
             Attempt::Refused(out, named) => b.refused(l, id, &tree, &todo, &out, &named)?,
             Attempt::Red(out) => flaky::red(l, id, &tree, &todo, out, &mut b)?,
@@ -698,8 +697,6 @@ enum Attempt {
         rows: Vec<String>,
         commands: Vec<String>,
         attempt: String,
-        /// Those of `waiting` held out, the rest landing past them (468 T164, `attribute::Refusal::Held`).
-        out: Vec<usize>,
     },
     /// Its gate green, refused before the ticks on the ledger row's refusal, the batch's first (461 T117, [`again`]), or a spec row
     /// `staging` fixed taken onto the candidate (465 T11, [`spec_taken`]): the same set run again on the tree brought anew.

@@ -182,10 +182,10 @@ fn a_placed_red_ejects_its_change_by_a_revert_on_the_candidate_and_on_staging_me
     assert_eq!(at_hand_in[0]["commit"], json!(one));
 }
 
-/// A hold that cuts the batch after an ejection keeps the batch's revert on the candidate (464 T10): the cut's tip holds the ejected
-/// change, and the candidate re-formed there takes that revert again by cherry-pick, so the prefix lands without it.
+/// A hold met beside an ejection keeps the batch's revert on the candidate (464 T10; a hold-out since 468 T176): the candidate formed
+/// again takes that revert again by cherry-pick, so the rest lands without the ejected change.
 #[test]
-fn a_hold_cut_after_an_ejection_keeps_the_candidate_s_revert_and_the_prefix_lands_without_the_ejected_change(
+fn a_hold_beside_an_ejection_keeps_the_candidate_s_revert_and_the_rest_lands_without_the_ejected_change(
 ) {
     let w = bad_world("lane-snapshot-cut-revert");
     let one = w.on_develop("T01", "a.txt", "a\n");
@@ -196,9 +196,8 @@ fn a_hold_cut_after_an_ejection_keeps_the_candidate_s_revert_and_the_prefix_land
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
     assert_eq!(of(&w, "eject")[0]["change"], json!(two));
-    let cut = of(&w, "snapshot");
-    assert_eq!(cut[0]["held"], json!([t03]));
-    assert_eq!(cut[0]["snapshot"], json!(two));
+    assert!(of(&w, "snapshot").is_empty());
+    assert_eq!(of(&w, "held-out")[0]["held"], json!([t03]));
     let landed = of(&w, "landed");
     assert_eq!(landed[0]["landed"], json!([one]));
     assert_eq!(landed[0]["ejected"], json!([two]));
@@ -244,10 +243,10 @@ fn a_hand_in_reaching_staging_during_an_ejection_is_not_picked_onto_the_candidat
     assert!(tree_holds(&w, "refs/heads/staging", "late.txt"));
 }
 
-/// A hold that cuts the batch after its fix-up arrived keeps the fix-up's commit on the cut's candidate (464 T10), so the prefix lands
-/// fixed instead of going red again in what the one pass fixed.
+/// A hold met after the batch's fix-up arrived keeps the fix-up's commit on the candidate it forms again (464 T10; a hold-out since
+/// 468 T176), so the rest lands fixed instead of going red again in what the one pass fixed.
 #[test]
-fn a_hold_cut_after_the_fix_up_keeps_its_commit_and_the_prefix_lands_fixed() {
+fn a_hold_after_the_fix_up_keeps_its_commit_and_the_rest_lands_fixed() {
     let w = bad_world("lane-snapshot-cut-fixup");
     std::fs::write(w.common.join("gap"), "a.txt - lines no test reaches: 3\n").unwrap();
     let one = w.on_develop("T01", "a.txt", "a\n");
@@ -270,13 +269,13 @@ fn a_hold_cut_after_the_fix_up_keeps_its_commit_and_the_prefix_lands_fixed() {
     let fixed = git(&tree, &["rev-parse", "HEAD"]);
     w.held("T03");
     assert_eq!(step(&l), Ok(true));
-    assert_eq!(of(&w, "snapshot")[0]["held"], json!([t03]));
+    assert_eq!(of(&w, "held-out")[0]["held"], json!([t03]));
     let landed = of(&w, "landed");
     assert_eq!(landed[0]["landed"], json!([one, two]));
     assert_eq!(landed[0]["ejected"], json!([]));
     assert_eq!(w.origin_holds("fixed.txt"), "fixed");
     assert_eq!(of(&w, "fixup").len(), 1);
-    // its arrival recorded on the log (464 T21): read from there once the cut moved the ref off it, as a later run reads it
+    // its arrival recorded on the log (464 T21): read from there once the hold-out moved the ref off it, as a later run reads it
     let at = of(&w, "fixed");
     assert_eq!(at.len(), 1);
     assert_eq!(
@@ -665,16 +664,17 @@ fn a_snapshot_files_no_integrate_repair_while_a_take_main_conflict_is_open() {
     assert_eq!(repairs::read(&w.common).len(), 2);
 }
 
-/// A hold's cut whose prefix cannot merge `origin/main` (464 T29: its entry keyed by the cut's tip, the quiet rule asking develop's, so
-/// a batch formed and ended on every poll) is quiet while develop and main stand, until the hold's own recheck is due: then the batch
-/// forms again at develop's tip, and with the hold cleared the whole snapshot - which merges clean - lands.
+/// A change that merges with `origin/main` only beside a held one is held out with it (468 T176; until then 464 T29's cut prefix that
+/// could not merge main, an `integrate` entry and the quiet rule's own recheck): its pick onto main stops without the held change, so
+/// it is read as built on it, the batch ends as the hold's with nothing landed and no entry filed, and once the hold clears develop's
+/// whole snapshot - which merges clean - lands.
 #[test]
-fn a_cut_prefix_that_cannot_merge_main_is_quiet_until_the_hold_s_recheck() {
+fn a_change_that_merges_main_only_beside_a_held_one_is_held_out_with_it_until_the_hold_clears() {
     let w = world("lane-snapshot-cut-unmerged");
     w.staged();
     let one = w.on_develop("T01", "a.txt", "a\n");
     let two = w.on_develop("T02", "a.txt", "z\n");
-    // main writes a.txt as T02 leaves it: develop's tip merges clean, the prefix at T01 does not
+    // main writes a.txt as T02 leaves it: develop's tip merges clean, T01 alone does not
     put(&w.clone, "a.txt", "z\n");
     git(&w.clone, &["add", "-A"]);
     git(&w.clone, &["commit", "-qm", "main writes a.txt too"]);
@@ -683,15 +683,21 @@ fn a_cut_prefix_that_cannot_merge_main_is_quiet_until_the_hold_s_recheck() {
     w.held("T02");
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
-    let cut = of(&w, "snapshot");
-    assert_eq!(cut[0]["snapshot"], json!(one));
-    assert_eq!(cut[0]["held"], json!([two]));
-    let entries = repairs::read(&w.common);
-    assert_eq!(entries.len(), 1, "{entries:?}");
-    assert_eq!(entries[0]["why"], "main");
+    let out = of(&w, "held-out");
+    assert_eq!(out[0]["held"], json!([two]));
+    assert_eq!(out[0]["built_on"], json!([one]));
+    assert!(repairs::read(&w.common).is_empty());
+    let landed = of(&w, "landed");
+    assert_eq!(landed[0]["landed"], json!([]));
+    // the held change first, then the one built on it: the hold's line names T02 as held
+    assert_eq!(landed[0]["hold"]["held"], json!([two, one]));
+    assert!(
+        w.owed()[0].contains("its first change, 461 T02, is held"),
+        "{:?}",
+        w.owed()
+    );
     // neither tip moved and the recheck not yet due: no batch, no line
     let lines = w.lane().len();
-    assert_eq!(step(&l), Ok(false));
     assert_eq!(step(&l), Ok(false));
     assert_eq!(w.lane().len(), lines);
     // the recheck, the hold cleared: develop's whole snapshot lands
@@ -701,7 +707,7 @@ fn a_cut_prefix_that_cannot_merge_main_is_quiet_until_the_hold_s_recheck() {
     let landed = of(&w, "landed");
     assert_eq!(landed[1]["landed"], json!([one, two]));
     assert_eq!(w.origin_holds("a.txt"), "z");
-    assert_eq!(repairs::read(&w.common).len(), 1);
+    assert!(repairs::read(&w.common).is_empty());
 }
 
 mod busy_gate;

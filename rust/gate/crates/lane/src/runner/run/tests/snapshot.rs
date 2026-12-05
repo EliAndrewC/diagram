@@ -1,7 +1,7 @@
 //! THE DEVELOP-TO-MAIN TIER'S SNAPSHOT BATCH end to end (feature 464 T01; 461 plan D22 steps 1 to 3 and its hold rule): under the
 //! staged setting `develop`'s tip frozen as one batch, its candidate gated and pushed, main taken into `staging` after; the hand-ins
-//! made at `origin` landed first as an `origin` batch; a first-pass hold cutting the batch at the held change, or ending it with
-//! one `owed` line a hold, rechecked after `HOLD_RECHECK_S` and filed as one `integrate` entry past `HOLD_WAIT_S`; a red on a
+//! made at `origin` landed first as an `origin` batch; a first-pass hold holding out its changes and those built on them (468 T176),
+//! or ending the batch with one `owed` line a hold where it holds them all, rechecked after `HOLD_RECHECK_S` and filed as one `integrate` entry past `HOLD_WAIT_S`; a red on a
 //! lone change ejected (464 T02; its other reds in `snapshot/red.rs`).
 
 use super::*;
@@ -201,53 +201,55 @@ fn a_hand_in_made_at_origin_lands_first_as_an_origin_batch_and_the_snapshot_is_m
     assert!(w.holds_main("refs/heads/staging"));
 }
 
+/// A TASK'S HOLD HOLDS OUT ONLY ITS CHANGE AND THOSE BUILT ON IT (468 T176): the rest lands in the same run, the changes after it in
+/// develop's chain too - where until T176 the batch was cut at the held change and every later change waited with it (lane-125 to
+/// lane-127, 2026-12-03, cut at 474 T50's hold); the batch's end says the hold and its command once.
 #[test]
-fn a_hold_on_a_later_change_cuts_the_batch_at_it_and_the_prefix_lands() {
+fn a_task_s_hold_holds_out_its_change_and_those_built_on_it_and_the_rest_lands() {
     let w = world("lane-snapshot-cut");
     w.staged();
     let one = w.on_develop("T01", "f/T01.txt", "1\n");
     let two = w.on_develop("T02", "f/T02.txt", "2\n");
+    // T03 is built on T02: it edits the file T02 made
+    let three = w.on_develop("T03", "f/T02.txt", "2 and 3\n");
+    let four = w.on_develop("T04", "f/T04.txt", "4\n");
     w.held("T02");
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
-    let cut = w
+    assert!(
+        !w.events().contains(&"snapshot".to_owned()),
+        "{:?}",
+        w.lane()
+    );
+    let out: Vec<Value> = w
         .lane()
         .into_iter()
-        .find(|x| x["event"] == "snapshot")
-        .unwrap();
-    assert_eq!(cut["snapshot"], json!(one));
-    assert_eq!(cut["held"], json!([two]));
+        .filter(|x| x["event"] == "held-out")
+        .collect();
+    assert_eq!(out.len(), 1, "{:?}", w.lane());
+    assert_eq!(out[0]["held"], json!([two]));
+    assert_eq!(out[0]["built_on"], json!([three]));
     let landed = w
         .lane()
         .into_iter()
         .find(|x| x["event"] == "landed")
         .unwrap();
-    assert_eq!(landed["landed"], json!([one]));
+    assert_eq!(landed["landed"], json!([one, four]));
     assert_eq!(w.origin_holds("f/T01.txt"), "1");
+    assert_eq!(w.origin_holds("f/T04.txt"), "4");
     git(&w.clone, &["fetch", "-q", "origin"]);
-    assert!(git(&w.clone, &["ls-tree", "--name-only", "-r", "origin/main"]).contains("f/T01.txt"));
     assert!(!git(&w.clone, &["ls-tree", "--name-only", "-r", "origin/main"]).contains("f/T02.txt"));
     assert!(repairs::read(&w.common).is_empty());
-}
-
-// lane-125 to lane-127 (2026-12-03): each cut at 474 T50's hold to 93b9c6eb54 and ended some other way, the hold said nowhere
-#[test]
-fn a_cut_batch_that_ends_with_its_prefix_says_the_hold_it_was_cut_for() {
-    let w = world("lane-snapshot-cut-said");
-    w.staged();
-    let one = w.on_develop("T01", "f/T01.txt", "1\n");
-    w.on_develop("T02", "f/T02.txt", "2\n");
-    w.held("T02");
-    let l = lane_of(&w);
-    assert_eq!(step(&l), Ok(true));
+    assert!(!w.events().contains(&"eject".to_owned()));
+    // ONE owed line says the held changes, the hold's row and its command
     let owed = w.owed();
-    let cut: Vec<&String> = owed.iter().filter(|x| x.contains("was cut")).collect();
-    assert_eq!(cut.len(), 1, "{owed:?}");
-    let (said, at) = (cut[0], format!("was cut to develop's {}", &one[..10]));
-    assert!(said.contains(&at), "{owed:?}");
-    let held = "its changes from 461 T02 on held";
-    assert!(said.contains(held), "{owed:?}");
-    assert!(said.contains("make land F=461 T=\"T02"), "{owed:?}");
+    let said: Vec<&String> = owed.iter().filter(|x| x.contains("held out")).collect();
+    assert_eq!(said.len(), 1, "{owed:?}");
+    assert!(
+        said[0].contains("landed with 461 T02 T03 held out"),
+        "{owed:?}"
+    );
+    assert!(said[0].contains("make land F=461 T=\"T02"), "{owed:?}");
 }
 
 #[test]
@@ -256,7 +258,8 @@ fn a_hold_on_the_first_change_ends_the_batch_with_one_owed_line_a_hold_rechecked
     let w = world("lane-snapshot-hold");
     w.staged();
     let one = w.on_develop("T01", "f/T01.txt", "1\n");
-    w.on_develop("T02", "f/T02.txt", "2\n");
+    // T02 is built on T01 (468 T176: a change apart from the held one lands past it)
+    w.on_develop("T02", "f/T01.txt", "1 and 2\n");
     w.held("T01");
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
@@ -318,7 +321,7 @@ fn a_hold_on_the_first_change_ends_the_batch_with_one_owed_line_a_hold_rechecked
     std::fs::remove_file(w.common.join("refuse-T01")).unwrap();
     w.on_develop("T09", "f/T09.txt", "9\n");
     assert_eq!(step(&lane_at(&w, &again)), Ok(true));
-    assert_eq!(w.origin_holds("f/T01.txt"), "1");
+    assert_eq!(w.origin_holds("f/T01.txt"), "1 and 2");
 }
 
 /// A red on a lone change, placed on none: its bisection runs no prefix (the one change is the red), and the change is ejected by a

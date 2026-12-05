@@ -88,8 +88,8 @@ fn a_fix_up_the_batch_s_own_push_landed_is_carried_nowhere() {
 }
 
 /// LANE-54'S SHAPE (465 T19): a batch red only in what one pass fixes, its fix-up arrived on the ref; its next attempt refused on its
-/// first change, ejected from `staging` but not revertible on the candidate, so the batch ends with nothing landed - r94 (0b31645d3b)
-/// was kept nowhere and lane-55 met its reds. Its fix-up, which touches none of the ejected change's files, is carried onto `staging`
+/// first change, ejected from `staging` but not revertible on the candidate, so the batch ends with nothing landed (since 468 T176 that
+/// change and the one built on it held out, nothing left to run) - r94 (0b31645d3b) was kept nowhere and lane-55 met its reds. Its fix-up, which touches none of the ejected change's files, is carried onto `staging`
 /// and the `owed` line says so (468 T123; 465 T19 kept it whole, `ejected.rs` has a fix-up that mends the ejected files too).
 #[test]
 fn lane_54_a_batch_ended_by_an_unrevertible_ejection_carries_its_fix_up_and_says_so() {
@@ -117,7 +117,7 @@ fn lane_54_a_batch_ended_by_an_unrevertible_ejection_carries_its_fix_up_and_says
     assert_eq!(step(&l), Ok(true));
     let said = w.owed().join("\n");
     assert!(
-        said.contains("but its revert on the candidate cannot be made"),
+        said.contains("whose revert on the candidate cannot be made"),
         "{said}"
     );
     assert_eq!(of(&w, "landed")[0]["landed"], json!([]));

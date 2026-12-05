@@ -3,7 +3,7 @@
 //! bundle written, ONE `owed` line naming the dispatch, neither a step nor a resume running it and no death read while it waits - and a
 //! CLEAR reply recorded lets the next step land it; a red review's findings join the gate's one-pass reds to ONE fix-up builder,
 //! whose commit's arrival owes its CHECK (464 T28): answered, the batch lands whole; a finding left open ejects its change; and a
-//! fix-up a cut drops is voided, so its findings are red again and their change ejected.
+//! fix-up a hold-out drops is voided, so its findings are red again and their change ejected.
 
 use super::*;
 use crate::review::cli as review_cli;
@@ -720,11 +720,11 @@ fn a_restarted_runner_ejects_the_open_finding_s_change_when_the_check_names_the_
     assert_eq!(of(&w, "fixup").len(), 1);
 }
 
-/// A FIX-UP A CUT DROPS IS VOIDED (464 T28, the tier review's 8fce3dbb2f): its `fixed` line answers nothing, so the finding on a change
-/// of the prefix is red again, the fix-up spent - that change ejected and the rest of the prefix landed, never the finding on main
+/// A FIX-UP A HOLD-OUT DROPS IS VOIDED (464 T28, the tier review's 8fce3dbb2f; a cut's until 468 T176): its `fixed` line answers
+/// nothing, so the finding on a change of the rest is red again, the fix-up spent - that change ejected and the rest of the prefix landed, never the finding on main
 /// with its fix gone.
 #[test]
-fn a_fix_up_a_cut_drops_is_voided_and_its_finding_s_change_is_ejected() {
+fn a_fix_up_a_hold_out_drops_is_voided_and_its_finding_s_change_is_ejected() {
     let w = review_world("lane-snapshot-review-voided");
     let one = w.on_develop("T01", "a.txt", "a\n");
     let two = w.on_develop("T02", "b.txt", "b\n");
@@ -737,8 +737,8 @@ fn a_fix_up_a_cut_drops_is_voided_and_its_finding_s_change_is_ejected() {
         &format!("FINDING {} | scope | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
     );
     assert_eq!(step(&l), Ok(true));
-    // the fix-up edits T03's file, which the cut's tip does not hold: its pick there stops, and its hunks that apply (468 T119)
-    // cannot be committed - a hook refuses the fix-up's message - so the cut drops it
+    // the fix-up edits T03's file, which the candidate formed without T03 does not hold: its pick there stops, and its hunks that
+    // apply (468 T119) cannot be committed - a hook refuses the fix-up's message - so the hold-out drops it
     let fixed = fix_up_with(
         &w,
         "lane-1",
@@ -762,7 +762,7 @@ fn a_fix_up_a_cut_drops_is_voided_and_its_finding_s_change_is_ejected() {
     );
     assert_eq!(step(&l), Ok(true));
     std::fs::remove_file(&hook).unwrap();
-    assert_eq!(of(&w, "snapshot")[0]["held"], json!([three]));
+    assert_eq!(of(&w, "held-out")[0]["held"], json!([three]));
     let log = tier_review::read(&w.common);
     let voided: Vec<&Value> = log.iter().filter(|x| x["event"] == "voided").collect();
     assert_eq!(voided.len(), 1);

@@ -1,8 +1,8 @@
-//! THE FIX-UP RIDES A CUT OR A PREFIX HUNK BY HUNK (468 T119): lane-125's shape. Its fix-up r177 (48c4a2da2d) arrived fixing lint
+//! THE FIX-UP RIDES A HOLD-OUT (a cut until 468 T176) OR A PREFIX HUNK BY HUNK (468 T119): lane-125's shape. Its fix-up r177 (48c4a2da2d) arrived fixing lint
 //! in six crates and coverage, and a first-pass hold then cut the batch; the cut's candidate could not take the fix-up whole (it also
 //! edited files only the held changes made), so the run dropped it, every later set ran without it, the same lint reds came back and
 //! the bisection blamed them on 468 T93 (1160ebd1a2) - 1 of 28 landed after 13 runs and 41.6 minutes, and r177 was left at
-//! refs/l7r/fixup-ended/lane-125 for a hand carry. Now each hunk of the fix-up that applies rides the cut and every prefix, a
+//! refs/l7r/fixup-ended/lane-125 for a hand carry. Now each hunk of the fix-up that applies rides the hold-out and every prefix, a
 //! prefix red only in what the fix-up fixed is no change's red, and the batch's end carries the fix-up onto `staging` itself.
 
 use super::*;
@@ -36,7 +36,7 @@ fn lines(edits: &[(usize, &str)]) -> String {
 }
 
 #[test]
-fn lane_125_a_hold_cut_carries_each_hunk_of_the_fix_up_that_applies_and_the_end_carries_it_onto_staging(
+fn lane_125_a_hold_out_carries_each_hunk_of_the_fix_up_that_applies_and_the_end_carries_it_onto_staging(
 ) {
     let w = bad_world("lane-snapshot-cut-hunks");
     std::fs::write(w.common.join("gap"), "m.txt - lines no test reaches: 3\n").unwrap();
@@ -46,13 +46,13 @@ fn lane_125_a_hold_cut_carries_each_hunk_of_the_fix_up_that_applies_and_the_end_
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
     assert_eq!(of(&w, "fixup").len(), 1);
-    // the fix-up mends line 1 (the change the cut keeps) and line 9 as T03 wrote it (the held change's), and the one-pass red
+    // the fix-up mends line 1 (the change the hold-out keeps) and line 9 as T03 wrote it (the held change's), and the one-pass red
     let whole = lines(&[(1, "1 mended"), (9, "9 T03 mended")]);
     let fix = fix_up(&w, &[("m.txt", &whole), ("fixed.txt", "fixed\n")]);
     w.held("T03");
     assert_eq!(step(&l), Ok(true));
-    assert_eq!(of(&w, "snapshot")[0]["held"], json!([t03]));
-    // never dropped: the cut took every hunk that applies
+    assert_eq!(of(&w, "held-out")[0]["held"], json!([t03]));
+    // never dropped: the hold-out took every hunk that applies
     let codes: Vec<Value> = of(&w, "fixed").iter().map(|x| x["code"].clone()).collect();
     assert_eq!(codes, [json!(0)], "{:?}", w.owed());
     let landed = of(&w, "landed");
@@ -127,10 +127,10 @@ fn lane_125_a_set_red_only_in_what_the_fix_up_fixed_ejects_nothing() {
     assert_eq!(step(&l), Ok(true));
     assert_eq!(of(&w, "fixup").len(), 1, "{:?}", w.events());
     fix_up(&w, &[("fixed.txt", "fixed\n")]);
-    // the hold cuts T03 off, and with it the file the fix-up's one hunk edits: the cut is red again in a.txt's coverage alone
+    // the hold holds T03 out, and with it the file the fix-up's one hunk edits: the rest is red again in a.txt's coverage alone
     w.held("T03");
     assert_eq!(step(&l), Ok(true));
-    assert_eq!(of(&w, "snapshot")[0]["held"], json!([three]));
+    assert_eq!(of(&w, "held-out")[0]["held"], json!([three]));
     assert!(of(&w, "eject").is_empty(), "{:?}", w.owed());
     let said = w.owed().join("\n");
     assert!(

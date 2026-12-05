@@ -331,7 +331,6 @@ fn a_row_s_continuation_lines_are_that_row_so_a_task_s_refusal_over_several_line
             rows: vec![r[1].unit.clone()],
             commands: vec!["make land F=462 T=\"T278 T270\"".to_owned()],
             waiting: vec![0],
-            out: vec![],
         }
     );
     // a hold naming none of the batch's tasks names no change, though its text names a path of one (461 T109)
@@ -749,7 +748,6 @@ fn a_refusal_a_filing_answers_holds_its_change_with_the_commands_named() {
             .map(str::to_owned)
             .to_vec(),
             waiting: vec![1],
-            out: vec![],
         }
     );
     // a closing tick owing a carried measurement too is no filing: the change is routed with both rows
@@ -943,34 +941,34 @@ fn a_tick_refused_for_an_open_arbiter_fix_alone_holds_its_changes_out_never_rout
     ];
     let r = reds(&[], SPAN, Path::new("/lane"), LANE_170);
     assert_eq!(r.len(), 2);
-    assert_eq!(waits(refusal(&r, &batch)), (vec![1, 2, 3], vec![1, 2, 3]));
-    // beside a filing's wait on another change, every change waits and none is held out: the batch is cut as before
+    assert_eq!(waits(refusal(&r, &batch)), vec![1, 2, 3]);
+    // beside a filing's wait on another change, every change waits (468 T176: each held out alike)
     let filing = LANE_170.replace(
         "make: ***",
         "  470:T108: tick: refused - this tick would close the feature, and:\n      470-x has no report.md - `make feature-report F=470 WRITE=1` writes it (FR-009)\nmake: ***",
     );
     let r = reds(&[], SPAN, Path::new("/lane"), &filing);
-    assert_eq!(waits(refusal(&r, &batch)), (vec![0, 1, 2, 3], vec![]));
+    assert_eq!(waits(refusal(&r, &batch)), vec![0, 1, 2, 3]);
     // a tick refused for the open fix and something more is no ordering wait: its change is not held, left to meet its row afresh
     let more = LANE_170.replace(
         "  468:T153: tick: refused - the round arbiter's tooling fix is open",
         "  468:T153: tick: refused - \n      (1) the round arbiter's tooling fix is open",
     );
     let r = reds(&[], SPAN, Path::new("/lane"), &more);
-    assert_eq!(waits(refusal(&r, &batch)), (vec![1, 2], vec![1, 2]));
+    assert_eq!(waits(refusal(&r, &batch)), vec![1, 2]);
     // and alone it is routed to its change, as before
     let alone = format!("land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  468:T153{}", more.split_once("  468:T153").map_or("", |(_, r)| r));
     let r = reds(&[], SPAN, Path::new("/lane"), &alone);
     let got = refusal(&r, &batch);
     assert!(matches!(got, Refusal::Named(_)), "{got:?}");
-    assert_eq!(waits(got), (vec![], vec![]));
+    assert!(waits(got).is_empty());
 }
 
-/// A hold's waiting changes and those held out; none of either for a refusal of another kind.
-fn waits(r: Refusal) -> (Vec<usize>, Vec<usize>) {
+/// A hold's waiting changes; none for a refusal of another kind.
+fn waits(r: Refusal) -> Vec<usize> {
     match r {
-        Refusal::Held { waiting, out, .. } => (waiting, out),
-        _ => (Vec::new(), Vec::new()),
+        Refusal::Held { waiting, .. } => waiting,
+        _ => Vec::new(),
     }
 }
 

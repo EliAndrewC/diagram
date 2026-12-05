@@ -571,9 +571,6 @@ pub enum Refusal {
         rows: Vec<String>,
         commands: Vec<String>,
         waiting: Vec<usize>,
-        /// Those of `waiting` every row naming which is an ORDERING wait ([`ordering`], 468 T164): held out of the batch, the rest
-        /// landing past them, where a hold of another kind cuts it at its first change.
-        out: Vec<usize>,
     },
     /// Every row names one change or more: the changes any row names, by their indices, in order, each with the rows naming it,
     /// whole - a refusal is routed to its builder with its own command, never read as a red (461 T109).
@@ -747,16 +744,12 @@ pub fn refusal(reds: &[Red], changes: &[Change]) -> Refusal {
         return Refusal::Unnamed(unnamed);
     }
     // A FILING'S WAIT (462 T636): a change every row naming which is a filing waits, the rows' commands named, never ejected; and an
-    // ORDERING WAIT the same, held out of the batch where every row naming it is one (468 T164)
-    let mut out: BTreeSet<usize> = BTreeSet::new();
+    // ORDERING WAIT the same (468 T164) - a snapshot batch holds each kind out alike, the rest landing past it (468 T176)
     for (i, change) in changes.iter().enumerate() {
         let naming: Vec<&(&Red, &String)> =
             rows.iter().filter(|(r, _)| touches(r, change)).collect();
         if naming.is_empty() || !naming.iter().all(|(_, t)| filing(t) || ordering(t)) {
             continue;
-        }
-        if naming.iter().all(|(_, t)| ordering(t)) {
-            out.insert(i);
         }
         waiting.insert(i);
         for (r, text) in naming {
@@ -770,12 +763,6 @@ pub fn refusal(reds: &[Red], changes: &[Change]) -> Refusal {
         return Refusal::Held {
             rows: held,
             commands: cmds,
-            // held out only where every change waiting is so held: a hold of another kind beside it cuts the batch as before
-            out: if out.len() == waiting.len() {
-                out.into_iter().collect()
-            } else {
-                Vec::new()
-            },
             waiting: waiting.into_iter().collect(),
         };
     }

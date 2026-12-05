@@ -217,11 +217,15 @@ fn a_refused_change_whose_revert_on_staging_cannot_be_made_is_held_out_and_the_r
     });
 }
 
+/// A CHANGE REVERTED ON STAGING WHOSE REVERT ON THE CANDIDATE CANNOT BE MADE IS HELD OUT (468 T176): its ejection on `staging`
+/// stands, the change and those built on it leave the candidate, and the rest lands in the same batch - where until T176 the batch
+/// ended there with nothing landed.
 #[test]
-fn a_change_reverted_on_staging_but_not_on_the_candidate_ends_the_batch() {
+fn a_change_reverted_on_staging_but_not_on_the_candidate_is_held_out_and_the_rest_lands() {
     let w = bad_world("lane-snapshot-candidate");
-    w.on_develop("T01", "x.txt", "x\n");
-    w.on_develop("T02", "x.txt", "y\n");
+    let one = w.on_develop("T01", "x.txt", "x\n");
+    let two = w.on_develop("T02", "x.txt", "y\n");
+    let four = w.on_develop("T04", "c.txt", "c\n");
     // past the snapshot, on staging alone: a third change to the same file
     let develop = tip(&w, "refs/heads/develop");
     w.on_develop("T03", "x.txt", "s\n");
@@ -230,12 +234,31 @@ fn a_change_reverted_on_staging_but_not_on_the_candidate_ends_the_batch() {
     std::fs::write(w.common.join("refuse-T01"), row).unwrap();
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
+    let out = of(&w, "held-out");
+    assert_eq!(out.len(), 1, "{:?}", w.lane());
+    let held: Vec<Value> = [&out[0]["held"], &out[0]["built_on"]]
+        .iter()
+        .filter_map(|x| x.as_array())
+        .flatten()
+        .cloned()
+        .collect();
+    assert!(
+        held.contains(&json!(one)) && held.contains(&json!(two)),
+        "{held:?}"
+    );
+    let landed = of(&w, "landed");
+    assert_eq!(landed.len(), 1, "{:?}", w.lane());
+    assert_eq!(landed[0]["landed"], json!([four]), "{:?}", w.lane());
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    assert!(tree_holds(&w, "origin/main", "c.txt"));
+    assert!(!tree_holds(&w, "origin/main", "x.txt"));
     let owed = of(&w, "owed");
     assert!(
-        owed.iter().any(|x| x["line"]
-            .as_str()
-            .unwrap()
-            .contains("but its revert on the candidate cannot be made")),
+        owed.iter().any(|x| {
+            let line = x["line"].as_str().unwrap();
+            line.contains("whose revert on the candidate cannot be made")
+                && line.contains("held out of the candidate")
+        }),
         "{owed:?}"
     );
 }

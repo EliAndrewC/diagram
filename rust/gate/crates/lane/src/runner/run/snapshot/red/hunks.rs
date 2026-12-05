@@ -24,7 +24,7 @@ use super::{clean, head};
 /// The fix-up `fix` picked onto `tree`'s HEAD and committed under its own message, each conflicted path taken hunk by hunk (the
 /// module's doc). False, the tree back at HEAD, where the pick fails with no conflict, the result does not compile ([`compiles`]) or
 /// cannot be committed.
-pub(super) fn carry(tree: &Path, fix: &str) -> bool {
+pub(in crate::runner::run) fn carry(tree: &Path, fix: &str) -> bool {
     let at = head(tree);
     if git(tree, &["cherry-pick", "--allow-empty", fix]).0 == Some(0) {
         return true;
