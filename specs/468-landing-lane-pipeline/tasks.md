@@ -32,6 +32,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T209 ask the landing's first pass of the lane's own head start commit so an engine crate's red is taken whole too (an owed claim, a placement declaration, as land/hand_in/fixup.rs step 3 asks) - rust/gate/crates/lane/src/runner/run/fixup/head.rs whole_ok; 468 T207 took only a format red fixed by whitespace alone; T93 counted 4 engine lines (rust/mode_a) of the lane log's red lines to 2026-12-02
       research: rendering
+- [ ] T210 [bugfix] 468 T208's hook paths leave out the gate: 135 of the 146 tests/hooks/*.sh suites run l7r-gate or make targets (grep, 2026-12-05), so a change under rust/gate/** or scripts/gates/** can break a hook suite, yet T208 (98a16cd01c) skips hooks-test for it; add rust/gate/** and scripts/** (the tools the suites call) to the hook paths, keeping the skip for batches that touch only the engine and its records (l7r/, pool/, research/, specs/, docs/) - the GM's line 'I am not concerned about map generation code breaking our hook tests'; red-first on a batch touching only rust/gate: hooks-test runs
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
