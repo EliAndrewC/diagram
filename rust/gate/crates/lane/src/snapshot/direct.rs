@@ -6,17 +6,18 @@
 //! 1. THE BLOCKING HAND-INS of the move: each commit of the first-parent chain `from`..`to` that a hand-in of the pool's log names
 //!    (its `done` line, `handed_in`), whose feature's tasks as `to` holds them tag one of its tasks `[blocking]`
 //!    (`l7r_shared::builder_queue::policy::blocking`, T228's tag). None: nothing is done and nothing written.
-//! 2. `origin/main` FETCHED (a failure is no stop: the last fetched is read) and asked: already holding `to`, nothing is done; not
-//!    an ancestor of `to` (main moved since `staging` took it), NO PUSH - a `direct` line with `pushed` false and its `why`, the
-//!    batch landing it as before. Never forced, never a merge: main takes `develop`'s tip or nothing.
+//! 2. `origin/main` FETCHED (a failure is no stop: the last fetched is read) and asked: already holding `to`, or holding every
+//!    blocking change `develop` holds that it lacks, nothing is done; naming no commit, NO PUSH - a `direct` line with `pushed` false
+//!    and its `why`, the batch landing it. Never forced, never a merge: main takes `develop`'s tip, a pick of the blocking changes
+//!    alone (WHAT MAIN TAKES, below; also where main moved since `staging` took it, so is no ancestor of the tip), or nothing.
 //! 3. THE PUSH, `git push origin <to>:refs/heads/main` in the tier's tree (not forced, so origin itself refuses anything but a
 //!    fast-forward - a push that loses a race to the lane's own is refused there and recorded, the batch's to land), then THE MIRROR
 //!    REFRESHED (`Tier::mirror`; in production `scripts/sync-with-main.sh mirror`, its `mirror_refresh`, 464 T106), and ONE `direct`
 //!    line: `tier`, `id`, `develop` (`to`), `main` (what it stood at), `tasks` (`<feature> <tasks>` a blocking hand-in), `pushed`,
 //!    and `why` where it did not push, `mirror` (whether the refresh ended clean) where it did.
 //!
-//! 4. THE TICKS (461 T233): once the push went out, every hand-in of the move's chain - the blocking one and any non-blocking change
-//!    `develop` carried ahead of it, less those superseded or ejected - has each task `to` still holds open ticked in the tier's tree
+//! 4. THE TICKS (461 T233): once the push went out, every hand-in it put on main - a fast-forward's of the move's chain, less those
+//!    superseded or ejected, or the blocking ones a pick took - has each task the tree still holds open ticked in the tier's tree
 //!    by the tick `make land` ticks with (`l7r_gate_task::tick::tick`, `--landing`: the landed check left out, as main holds the work),
 //!    no gate (the tier's checks ran green on `to`), ONE tick commit on `to` pushed to main the same way, its done refs deleted, and
 //!    THEN the mirror refreshed. The `direct` line gains `ticked` (`<feature> <task>`, chain order) and, where any tick or the ticks'
@@ -34,9 +35,15 @@
 //! folds the superseded one's reds and parks its commit as a head start (468 T58, `runner/run/fixup/fold.rs`). Waiting would hold a
 //! blocking hand-in - often the carry of the batch before - for the fix-up's rest and one more gate.
 //!
-//! WHAT MAIN TAKES where `develop` holds non-blocking work ahead of the blocking hand-in: `develop`'s whole tip. The tier ran that
-//! tip green as one snapshot; a cut at the blocking commit would put on main a commit no check ran alone, and the GM's words accept
-//! what a later run catches. The non-blocking changes it carries reach main ungated by the batch's `make done`, as the hand route did.
+//! WHAT MAIN TAKES (468 T199): `develop`'s whole tip only where that carries no change but blocking ones - every hand-in of
+//! `origin/main..<to>` (as a develop-to-main batch forms, less those superseded, ejected or held by main by the carried rule) is
+//! blocking - and main is an ancestor of the tip. Else main takes THE BLOCKING CHANGES ALONE: each such blocking hand-in picked onto
+//! `origin/main` in chain order (`git cherry-pick`, which keeps the author's time and subject, so `builder_done::held_by` reads main
+//! as holding it and the next batch drops it), that pick pushed and ticked, the `direct` line naming it `picked` and the changes it
+//! left `left` - those stay on `develop` for the next develop-to-main batch, its gate and its tier review. A pick that stops (the
+//! blocking change built on a change it left) pushes nothing: `why` says so and the batch lands it. WHY: on 2026-12-05 468 T198's
+//! hand-in (check-1199) fast-forwarded main over 463 T194, which reached main with no gate and no batch review, and lane-208, gating
+//! it, was ended as superseded with its review owed no more. A move with no blocking change of its own still pushes nothing.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -577,28 +584,92 @@ pub(crate) fn drop_refs(common: &Path, commits: &[String]) {
     }
 }
 
-/// Step 4 (the module's doc): the ticks of the move `from` -> `to` made, committed and pushed; what was ticked, and why any was not.
+/// Step 4 (the module's doc): the ticks of the hand-ins `on` the push put on main made at `tree`'s HEAD, committed and pushed; what
+/// was ticked, and why any was not.
 fn ticks(
     t: &Tier,
     tree: &Path,
     id: &str,
-    (from, to): (&str, &str),
-    hand_ins: &[log::HandIn],
+    on: &[&log::HandIn],
+    note: &str,
 ) -> (Vec<String>, Vec<String>) {
-    let note = format!(
-        "landed on main by the correctness tier's direct route ({id}): develop {} fast-forwarded onto main, its checks green",
-        short(to)
-    );
-    let on = on_chain(t.common, &chain(tree, from, to), hand_ins);
     let how = format!("the direct route, {id}");
-    let (done, why, commits) = tick_held(tree, &on, &note, &how, &|tr, c| (t.push)(tr, c));
+    let (done, why, commits) = tick_held(tree, on, note, &how, &|tr, c| (t.push)(tr, c));
     if !done.is_empty() {
         drop_refs(t.common, &commits);
     }
     (done, why)
 }
 
-/// The direct route over `develop`'s move `from` -> `to` of snapshot `id` (the module's doc): true where main was pushed to `to`.
+/// The hand-ins `to` holds that `main` lacks (`git rev-list --topo-order --reverse main..to`, as a develop-to-main batch forms), less
+/// those superseded or ejected and those `main` holds by the carried rule, split (WHAT MAIN TAKES): the blocking ones, to pick, and
+/// the rest, left for the batch - each in chain order.
+fn split<'h>(
+    common: &Path,
+    tree: &Path,
+    (main, to): (&str, &str),
+    hand_ins: &'h [log::HandIn],
+) -> (Vec<&'h log::HandIn>, Vec<&'h log::HandIn>) {
+    let span: Vec<String> = git(
+        tree,
+        &[
+            "rev-list",
+            "--topo-order",
+            "--reverse",
+            &format!("{main}..{to}"),
+        ],
+    )
+    .1
+    .lines()
+    .map(str::to_owned)
+    .collect();
+    let on = on_chain(common, &span, hand_ins);
+    let names: Vec<String> = on.iter().map(|h| h.commit.clone()).collect();
+    let held = l7r_gate_task::builder_done::held_by(tree, main, &names);
+    let blocking: Vec<String> = blocking(tree, to, &span, hand_ins)
+        .into_iter()
+        .map(|(_, c)| c)
+        .collect();
+    on.into_iter()
+        .filter(|h| !held.contains(&h.commit))
+        .partition(|h| blocking.iter().any(|c| log::names(&h.commit, c)))
+}
+
+/// `<feature> <tasks>` of each hand-in.
+fn named(hs: &[&log::HandIn]) -> Vec<String> {
+    hs.iter()
+        .map(|h| format!("{} {}", h.feature, h.tasks.join(",")))
+        .collect()
+}
+
+/// THE BLOCKING CHANGES ALONE (WHAT MAIN TAKES): `tree` detached at `main` and each of `picks` cherry-picked onto it in turn - its
+/// new HEAD, or why a pick stopped (aborted, the tree reset).
+fn pick(tree: &Path, main: &str, picks: &[&log::HandIn]) -> Result<String, String> {
+    let _ = git(tree, &["reset", "-q", "--hard"]);
+    let _ = git(tree, &["checkout", "-q", "--detach", main]);
+    for h in picks {
+        let args = [
+            "cherry-pick",
+            "--allow-empty",
+            "--keep-redundant-commits",
+            &h.commit,
+        ];
+        if !git(tree, &args).0 {
+            let _ = git(tree, &["cherry-pick", "--abort"]);
+            let _ = git(tree, &["reset", "-q", "--hard"]);
+            return Err(format!(
+                "the blocking change {} ({} {}) does not apply to {MAIN} ({}) without the change(s) develop holds ahead of it",
+                short(&h.commit),
+                h.feature,
+                h.tasks.join(","),
+                short(main)
+            ));
+        }
+    }
+    Ok(git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned())
+}
+
+/// The direct route over `develop`'s move `from` -> `to` of snapshot `id` (the module's doc): true where main was pushed (to `to`, or a pick of its blocking changes).
 ///
 /// # Errors
 ///
@@ -617,35 +688,54 @@ pub(super) fn after(t: &Tier, tree: &Path, id: &str, from: &str, to: &str) -> Re
     if !main.is_empty() && ancestor(to, &main) {
         return Ok(false);
     }
+    let (picks, left) = if main.is_empty() {
+        (Vec::new(), Vec::new())
+    } else {
+        split(t.common, tree, (&main, to), &hand_ins)
+    };
+    // main holds every blocking change develop holds that it lacks (picked there by another route): nothing to do
+    if !main.is_empty() && picks.is_empty() {
+        return Ok(false);
+    }
     let tasks: Vec<&str> = found.iter().map(|(t, _)| t.as_str()).collect();
     let mut fields = json!({"id": id, "develop": to, "main": main, "tasks": tasks});
-    let why = if main.is_empty() {
-        Some(format!(
+    let refused = |e: String| format!("the push was refused or failed: {e} - left to the batch");
+    // what main took, the hand-ins the push put there and the ticks' note
+    let pushed = if main.is_empty() {
+        Err(format!(
             "{MAIN} names no commit - nothing to fast-forward; left to the batch"
         ))
-    } else if !ancestor(&main, to) {
-        Some(format!(
-            "{MAIN} ({}) is not an ancestor of develop ({}) - main moved since staging took it, so no fast-forward; left to the batch",
+    } else if left.is_empty() && ancestor(&main, to) {
+        let note = format!(
+            "landed on main by the correctness tier's direct route ({id}): develop {} fast-forwarded onto main, its checks green",
+            short(to)
+        );
+        let on = on_chain(t.common, &chain(tree, from, to), &hand_ins);
+        (t.push)(tree, to).map_err(refused).map(|()| (on, note))
+    } else {
+        fields["left"] = json!(named(&left));
+        let note = format!(
+            "landed on main by the correctness tier's direct route ({id}): picked onto {MAIN} {} alone from develop {}, its checks green, the change(s) develop holds ahead of it left to the batch",
             short(&main),
             short(to)
-        ))
-    } else {
-        None
-    };
-    let pushed = match why {
-        Some(why) => Err(why),
-        None => (t.push)(tree, to)
-            .map_err(|e| format!("the push was refused or failed: {e} - left to the batch")),
+        );
+        pick(tree, &main, &picks)
+            .map_err(|e| format!("{e} - left to the batch"))
+            .and_then(|head| {
+                fields["picked"] = Value::from(head.as_str());
+                (t.push)(tree, &head).map_err(refused)
+            })
+            .map(|()| (picks, note))
     };
     fields["pushed"] = Value::from(pushed.is_ok());
     match &pushed {
-        Ok(()) => {
-            let (ticked, why) = ticks(t, tree, id, (from, to), &hand_ins);
+        Ok((on, note)) => {
+            let (ticked, why) = ticks(t, tree, id, on, note);
             fields["ticked"] = json!(ticked);
             if !why.is_empty() {
                 fields["tick_why"] = json!(why);
                 let said = format!(
-                    "lane: the direct route ({id}) put develop {} on main, but not every hand-in's tick: {} - tick each by `make tick F= T= NOTE=`",
+                    "lane: the direct route ({id}) landed on main from develop {}, but not every hand-in's tick: {} - tick each by `make tick F= T= NOTE=`",
                     short(to),
                     why.join("; ")
                 );

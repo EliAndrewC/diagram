@@ -4,7 +4,7 @@
 //! bootstrap deadlock of 2026-12-01 (469 T11 queued behind the tier whose red it fixed, 2.5 hours).
 
 use super::super::direct;
-use super::direct::{bare_main, handed_in, stepped, world, BLOCKING};
+use super::direct::{bare_main, handed_in, handed_in_to, stepped, world, BLOCKING};
 use super::*;
 
 /// Red where the tree lacks the blocking change's `fix.txt` (develop's own red, which only it cures) or holds `bad.txt`.
@@ -23,8 +23,14 @@ fn ejected(w: &World) -> Vec<String> {
 fn a_red_only_the_blocking_hand_in_cures_is_cured_on_develop_and_main_first_and_ejects_no_change_before_it(
 ) {
     let (w, origin) = world("first-cures");
-    let before = handed_in(&w, "T02", "- [ ] T02 an ordinary task", "x.txt");
-    let b = handed_in(&w, "T01", BLOCKING, "fix.txt");
+    // the change before it of another feature: main takes the blocking change alone (468 T199), so a pick of it must apply
+    let before = handed_in_to(&w, "78-y", "T02", "- [ ] T02 an ordinary task", "x.txt");
+    let b = handed_in(
+        &w,
+        "T01",
+        &format!("- [ ] T08 still open\n{BLOCKING}"),
+        "fix.txt",
+    );
     let after = handed_in(&w, "T07", "- [ ] T07 another ordinary task", "bad.txt");
     assert!(stepped(&w, &cured_only_by_the_fix, &direct::push, &|_| Ok(
         ()
@@ -33,12 +39,17 @@ fn a_red_only_the_blocking_hand_in_cures_is_cured_on_develop_and_main_first_and_
     let snaps = of(&w, "snapshot");
     assert_eq!(snaps[0]["snapshot"], b.as_str(), "{snaps:?}");
     assert_eq!(snaps[0]["first"], "77 T01");
-    // main took it by the direct route at once (its tick commit on top), and nothing after it
+    // main took it by the direct route at once - a pick of it alone, the change before it left to the batch (468 T199), its tick
+    // commit on top - and nothing after it
     let main = bare_main(&origin);
-    assert_eq!(git(&origin, &["rev-parse", &format!("{main}^")]), b);
     let landed = &of(&w, direct::EVENT)[0];
+    assert_eq!(
+        git(&origin, &["rev-parse", &format!("{main}^")]),
+        landed["picked"].as_str().unwrap()
+    );
     assert_eq!(landed["develop"], b.as_str());
     assert_eq!(landed["pushed"], true);
+    assert_eq!(landed["left"], serde_json::json!(["78 T02"]));
     // the change before it was never charged with the red it cures; the change after it, red on its own, was
     let out = ejected(&w);
     assert!(!out.contains(&before), "{out:?}");
