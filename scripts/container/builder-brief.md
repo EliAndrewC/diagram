@@ -73,7 +73,7 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   `builder/common.md`, which every builder reads, so a brief need not repeat it (451 T343).
 - TWO TIERS (a trial from 2026-11-26; `docs/process-decisions.md`, "Two tiers of checking"): a builder's tree runs the FIRST
   tier only, and no coverage but a batch gate's coverage repair, its checks in the foreground (the rules and their why:
-  `builder/common.md`); the full gate runs once in the clone over the batch (`make land T="<tasks>"`). In the session clone the
+  `builder/common.md`); the full gate runs once over the batch in the lane's tree (`/diagram/.worktrees/land`, `make land T="<tasks>"`). There the
   check of a repair is the batch gate itself: the order notice at `make decide` says the lane runs the staged batch there (`make lane-start`),
   and says nothing while a landing runs (451 T308).
 - A changed guard's messages are checked in a builder's first tier (470 T09, `make guard-messages SUITE=<guard>`; `builder/common.md`).
@@ -98,7 +98,7 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   short, because the tree waited on the carry, its conflicts, the gate and the landing
   (`dev/measurements/2026-11-27/tree-idle/results.md`). `make builder-trees` lists every done commit not yet carried, each with
   its carry. The SAME task's next builder (its closing half) needs no carry first either (461 T09, plan D14; 451 T398 made it wait):
-  its handout applies the task's done commit onto the clone's HEAD uncommitted (the no-commit carry, `make builder-tree` saying
+  its handout applies the task's done commit onto its tree's base uncommitted (the no-commit carry, `make builder-tree` saying
   `it builds on`), and its `make builder-done` supersedes that ref - one ref, one commit of both halves. An apply that does not end
   verified (a conflict) hands no tree out and names the carry to run first. A done commit is also carried by `make carry COMMIT=<sha>` alone (451 T397).
 - A TASK FOUND ALREADY BUILT IS ITS BUILDER'S TO CLOSE (468 T104): a brief's "check develop first" line names `make builder-done
@@ -116,8 +116,8 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   entry is refused (`rust/guard/src/guards/pool_idle_hooks.rs`); where the tree should stay free, a line of the final message STARTS
   `POOL_IDLE_OK: <reason>` (the next entries wait on the GM; the count is held for a measurement) - at the line's start, not after
   a bullet or in backticks.
-- A builder's commit reaches the clone by `make carry FROM=<its worktree> [COMMIT=<sha>]` run in the carry's tree, the one
-  `scripts/gates/l7r-gate.sh layout carry-tree` names (the clone today, 463 T069; 451 T292), never a hand `git cherry-pick`: `make land` refuses a carry-over left unfinished.
+- A builder's commit reaches the carry's tree by `make carry FROM=<its worktree> [COMMIT=<sha>]` run in the carry's tree, the one
+  `scripts/gates/l7r-gate.sh layout carry-tree` names (the coordinator's tree, `/diagram/.worktrees/coordinator`, since the cutover; 463 T069, 451 T292), never a hand `git cherry-pick`: `make land` refuses a carry-over left unfinished.
 - TWO code builders at once, each in a REUSED worktree (its build cache warm); three or four at once only for batches that
   compile nothing (`docs/process-decisions.md`, "Two code builders at once"; `dev/audits/parallel-builder-count.md`).
 - The memory sampler starts with a handout: `make builder-tree` starts the repository's sampler (its log under the git common directory) where none runs, and the hand-started

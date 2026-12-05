@@ -59,8 +59,8 @@ kind that changes source stops at the FIRST TIER's checks (TWO TIERS, below): th
 - TWO TIERS (a trial from 2026-11-26; `docs/process-decisions.md`, "Two tiers of checking"): a builder's tree runs the FIRST
   tier only - `make builder-checks CRATE="<the crates it changed>"` (format applied, then tests, then the 1,000-line bar over the delta, 462 T613; no lint, but on a lint-repair brief, whose CHECKS line alone names `BUILDER_LINT=1`: the correctness tier reports a lint red without ejecting it and the develop-to-main batch's one fix-up mends it, the GM's ruling for 462, 464 T153 reversing 464 T123) and a changed guard's own hook suite
   - while ITERATING, `make rust-test CRATE=<dir> ONLY="<module::path> ..."` runs only the changed modules' tests, kept as no
-  crate's green, and `make builder-checks` still runs each crate whole at the builder's end (451 T435) - and NOT `make closing-checks`, `make static`, `make hooks-test` or a coverage run; the full gate runs once in the clone
-  over the batch (`make land T="<tasks>"`, which carries each task's done commit first, 451 T397; `make carry` is kept for a
+  crate's green, and `make builder-checks` still runs each crate whole at the builder's end (451 T435) - and NOT `make closing-checks`, `make static`, `make hooks-test` or a coverage run; the full gate runs once in the lane's tree
+  (`/diagram/.worktrees/land`) over the batch (`make land T="<tasks>"`, which carries each task's done commit first, 451 T397; `make carry` is kept for a
   carry by hand or one a landing stopped on), after `scripts/sync-with-main.sh backup` for each. The block's
   CHECKS line says so, for every kind. A BUILDER RUNS NO COVERAGE (the GM's ruling of 2026-11-26, the same record's "REVERSED
   the same night": the goal is tasks through, not gates passed, and a red batch gate holds no builder back): on the session's own
@@ -98,8 +98,9 @@ kind that changes source stops at the FIRST TIER's checks (TWO TIERS, below): th
 - THE BUILDER HANDS IN ITSELF (461 T43, US2: "A refusal a builder can answer is answered by the builder that has the context"): a
   `fix` or `closing-half` builder's last step, once its plan review is CLEAR, is `make builder-done T=<task(s)> F=<feature>
   MSG="<the commit's subject>" [GUARD="<guard-edit reason>"]` - the HAND-IN since 461 T08: it applies the tree (found in the pool's
-  registry) onto the clone's HEAD, asks the landing's first pass there, commits it, keeps the commit under
-  `refs/l7r/done/<feature>-<task>`, releases the tree and prints the next dispatch and `handed in to the lane`. A conflict no rule
+  registry) onto the base the switch's `hand-in-base` names (`staging`'s tip at `staged`), asks the landing's first pass there,
+  commits it, keeps the commit on its task branch `task/<feature>-<tasks>` (the switch's `hand-in-ref` at `branch` since
+  2026-12-05, 463 T159; history: until then a private done ref per task), releases the tree and prints the next dispatch and `handed in to the lane`. A conflict no rule
   resolves is left in the tree with its paths named: the builder resolves them, `git add`s those paths - the one hand `git add` in a
   pool tree - and runs it again; a first-pass refusal it answers in its tree (each prints its fixing command) and runs it again; one
   that is the session's (an owed claims round, which a builder never dispatches) it reports verbatim and stops, the tree held. A resume
@@ -107,7 +108,7 @@ kind that changes source stops at the FIRST TIER's checks (TWO TIERS, below): th
   only what is new to resolve (461 T146). A task that builds the round arbiter's tooling fix hands it in with
   `ARBITER_FIX="<trigger>" NOTE="<what was built>" TEST=<its test>` on the same command: the fix is kept pending on the task and the
   lane's landing settles it (461 T144; `make arbiter-fix-done LANDING=` wants a commit a builder never makes). It
-  never lands or pushes, touches the tree no more after `handed in`, and reports the outcome, the done ref and the next dispatch the
+  never lands or pushes, touches the tree no more after `handed in`, and reports the outcome, the task branch and the next dispatch the
   command printed. WHY: since T08 the session ran it after the report, so a conflict or a refusal reached the coordinator, who had to
   re-read what the builder already knew (found by T08's builder). Past the context cap the wrap-up band lets `make builder-done`
   through (`context_cap_hooks/band.rs`'s `MAKE`) but no edit: a conflict there goes to the handoff. When a `build-half` or a
