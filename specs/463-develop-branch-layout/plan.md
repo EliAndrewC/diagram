@@ -33,8 +33,9 @@ three kinds of step, in this order:
 2. **The move** (steps 7 and 8, last, by FR-008): the new trees are made off `/diagram` and warmed while the old pipeline runs
    (additive); then ONE short cutover, with the lane held between batches and the old pool's trees free, fetches the refs, copies
    the state into `/diagram`'s git directory and rewrites the registry, so the next hand-in lands from the new trees.
-3. **The rest on the new ground** (steps 9 to 13): task branches in place of the done refs, the documents, the old shape's arms
-   removed, the clone parked, and last the park deleted.
+3. **The rest on the new ground** (steps 9 to 13): task branches in place of the done refs, the documents, the clone parked and
+   the park deleted (steps 12 and 13, run after step 10 and before step 11 since 2026-12-05, Step 12's precondition says why),
+   and last the old shape's arms removed (step 11).
 
 **The sizing.** A builder's brief is one task, at most three jobs (`CLAUDE.md`), and a task past about three files is split
 (`docs/process-decisions.md`, the brief's sizing, decided 2026-11-26). The census below names 147 code files and about 230 test
@@ -121,7 +122,7 @@ scratch world first (step 6) and on the live layout second (steps 7, 8, 12, 13),
 - **X**: PASS - new code owes 100% of its lines from its own tests (the project's CONVENTION); no function past 100 lines; the
   resolver is a new file (`rust/guard/shared/src/layout.rs`) and the migration's command a new module (`builder_tree/layout/`), so
   no census file grows past 1,000 lines by this feature - a unit that would says so in its task. Every knob is a named constant or
-  a switch-record knob with its label beside it (D1, D5, step 13).
+  a switch-record knob with its label beside it (D1, D5).
 - **XII**: N/A - nothing a generator asserts about the world; every task is `research: rendering`. Each tooling decision below is
   labeled (measured / observed / CONVENTION / GUESS knob / the easier route).
 - **XIII**: PASS - the baseline before the first edit, in a detached worktree (`git worktree add --detach`), never a stash: `make
@@ -605,10 +606,10 @@ built from `develop` within minutes (464 T62).
 - **Verification**: the narrow census (below) finds no current document; `make static`'s document checks.
 - **Pipeline after**: unchanged.
 
-### Step 11 - the old shape's arms removed
+### Step 11 - the old shape's arms removed (run last, after step 13)
 
-- **Precondition**: step 10 landed; nothing has read the clone since step 8 (the guard's and the lane's logs show no path in it),
-  shown by `make layout-check`.
+- **Precondition**: step 13 landed (the clone and its old trees parked and deleted first, Step 12's precondition says why); nothing
+  has read the clone since step 8 (the guard's and the lane's logs show no path in it), shown by `make layout-check`.
 - **Units R-G1 to R-G8, R-H1 to R-H15, R-T1 to R-T28, R-S1 to R-S6**: one for each unit of steps 2 to 4, the same files: their
   old-shape test cases removed and their test worlds built in the new shape.
 - **Units R-X1 to R-X10**: the tests no unit owns - `tests/hooks/` (27 suites that build an old-shaped world, by suite, three to
@@ -619,33 +620,53 @@ built from `develop` within minutes (464 T62).
   the migration), with their old-shape cases. It lands only after every other unit of the step, since until then the old-shape
   worlds those units move still need the old arm; each unit before it lands green because the resolver still answers both.
 - **Verification**: the narrow census finds only the files step 1 classed history; every suite green against step 1's counts.
-- **Pipeline after**: unchanged. **Rollback**: a revert (step 8's restore then works again).
+- **Pipeline after**: unchanged. **Rollback**: a revert, which gives the tools back their old-shape arms; step 8's restore does not
+  work again, since step 13 has deleted the clone it would restore (a clone of `origin`, which holds every commit, is the only way
+  back to the old shape).
 
-### Step 12 - the clone and the old trees parked (one unit)
+### Step 12 - the clone and the old trees parked (one unit; run after step 10, before step 11)
 
-- **Precondition**: step 11 landed (a clone the GM has not ruled on is left standing and does not hold the step; nor does
-  `diagram-research`, parked within the step only once task T37 has pushed its commits to `origin` by the session's route,
-  Open questions' Q1); for each old tree and each clone D8 parks, `make layout-check` shows its tree clean and its every
-  commit reachable from a ref of `/diagram` or `origin`.
+- **Precondition**: step 10 landed - not step 11, since 2026-12-05. The GM, 2026-12-05: "we can delete the old clone and old trees
+  as soon as the new layout is confirmed to work and we know they have no unsaved work we want to keep. We don't need to wait a
+  day." and "I do want to delete the old clone and trees Before we begin". His words tie the deletion to the layout working and
+  nothing unsaved, never to step 11; running steps 12 and 13 before step 11 is the session's call on them, which the escalation
+  check ruled the session's own (`docs/process-decisions.md`, "463 reordered: delete the old clone before step 11", 2026-12-05).
+  `make layout-check STEP=park` asks nothing of step 11. A clone the GM has not ruled on is left standing and does not hold the
+  step; nor does `diagram-research`, parked within the step only once task T37 has pushed its commits to `origin` by the
+  session's route, Open questions' Q1. **The archive push first** (task T187, the session's route in the same entry): the
+  commits of `/diagram/.clones/diagram-backlog` that no ref reaches or that live only in its stash list, each pushed to its own
+  `refs/heads/archive/...` on `origin` - the 3 unreachable tips `make layout-check STEP=park` names (`b3a5937115`, 470 T59's build
+  half; `5a0d9118fa`, `refs/stash`; `eee909ad1d`, the old review tree's gate record) and all 3 of the clone's stashes (`5a0d9118fa`,
+  one of the 3 tips, and `b095056a7c` and `f3890e9148`; observed 2026-12-05, method: `git stash list` in that clone), five
+  commits in all; with `diagram-research`'s commits (T37). Then, for each old tree and each clone D8 parks, `make layout-check`
+  shows its tree clean and its every commit reachable from a ref of `/diagram` or `origin`.
 - **Unit V3** (three jobs): (1) `make layout-move STEP=park`: each old worktree removed from the clone (`git worktree remove`, its
   work everywhere else by the precondition), the clone's `.git` moved to `/diagram/.worktrees/.parked/diagram-backlog.git`, the
   clone's directory removed; (2) the old caches left to the sweep's dead-tree rule, the host state of `/diagram/.clones/` moved to
   `/diagram/.worktrees/`, the pages clone parked beside the session clone's `.git` by D8's rule, `.clones/` emptied but for
-  clones the GM has not ruled on (D8); (3) the record.
+  clones the GM has not ruled on (D8); (3) the record. **Except, until step 11** (an exception for spec-fidelity to rule on; the
+  session's, in the same entry's "What stays until step 11", not the GM's): `/diagram/.clones/.tools`, `.session-clones` and
+  `diagram-backlog-pages` stay where they are, since live code still reads `RESEARCH-CLAIMS.md`, the session map and
+  `render-sync.log` there; job (2) leaves them, and step 11 moves or parks them as its units remove those readers - which unit
+  of step 11 takes them is the drafter's choice, left to whoever writes step 11's tasks (T034).
 - **Verification**: `git -C /diagram worktree list` the whole layout; `git -C /diagram status --porcelain` empty, on `main`; a
   hand-in lands after.
-- **Pipeline after**: the new layout alone (SC-002). **Rollback**: `make layout-restore STEP=park` puts the parked `.git` back and
-  re-makes the old worktrees at their commits (cold caches, counted); the tools read the old shape again only once step 11's
-  units are reverted too (R0 first), and step 8's restore after that.
+- **Pipeline after**: the new layout alone (SC-002), but for the three left in `.clones/` until step 11 (above). **Rollback**:
+  `make layout-restore STEP=park` puts the parked `.git` back and re-makes the old worktrees at their commits (cold caches,
+  counted); with step 11 not yet run, the tools still read the old shape, so step 8's restore follows directly. Once step 13 has
+  run there is no rollback (Step 13).
 
 ### Step 13 - the park deleted (one unit; the point of no return)
 
-- **Precondition**: a day of landing on the new layout since step 12 (GUESS: 24 hours, the constant `PARK_DAYS` = 1 in
-  `layout.rs`); `make layout-check` shows every ref and every commit of the park reachable from `/diagram`'s refs or `origin`.
+- **Precondition**: the new layout confirmed working - step 12 landed and a batch landed through it since - and nothing unsaved
+  in the park: `make layout-check` shows every ref and every commit of the park reachable from `/diagram`'s refs or `origin`, and
+  no parked tree holds an uncommitted change, untracked file or stash entry, each one listed if any does. No waiting period: the
+  GM, 2026-12-05: "We don't need to wait a day." (the day's wait, a GUESS knob `PARK_DAYS` = 1 that no code held - observed
+  2026-12-05, method: `git grep PARK_DAYS`, found in this plan alone - is gone).
 - **Unit V4** (two jobs): (1) the park deleted; (2) the record closed with FR-007's final counts (SC-005).
 - **Verification**: the checks above, then `git -C /diagram fsck --connectivity-only` clean.
-- **Pipeline after**: unchanged. **Rollback**: none - which is why the precondition reads every ref first; a restore would need
-  only a clone of `origin`, which holds every commit.
+- **Pipeline after**: unchanged; step 11 runs next. **Rollback**: none - which is why the precondition reads every ref first; a
+  restore would need only a clone of `origin`, which holds every commit (the archive refs of step 12's push among them).
 
 ## Open questions
 
@@ -663,7 +684,8 @@ built from `develop` within minutes (464 T62).
   is not the GM's words on 463: `request.md`'s "The GM's request (2026-12-01)" is silent on Q1, and the route rests on the
   escalation check's cut alone. **The session's route, the algorithmically easier one**: keep the 34 commits on a named
   ref, `archive/diagram-research` at `6514ef010a`, pushed to `origin` before that clone is parked (task T37, in step 12,
-  held by its queue line, `waits=T035`, until step 12's tasks are written), so that its work is reachable from `origin` and
+  held by its queue line, `waits=T177,T178,T179`, until step 10 lands - repointed 2026-12-05 from `waits=T035` when steps 12
+  and 13 moved before step 11), so that its work is reachable from `origin` and
   D8 parks it with the session clone. Its
   cost: one more branch on `origin`, carrying 97 files' changes no tree checks out. Priced against it: parking the clone
   unpushed loses the 30 commits with it; carrying them onto `main` is an engine-code landing (25 files of `l7r/diagram`)
