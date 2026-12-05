@@ -157,3 +157,19 @@ fn a_fix_up_whose_batch_the_lane_ended_is_named_closable_by_repair_moot_not_wait
         format!("builder-done: 1 done commit(s) refs/heads/staging does not hold:\n  refs/l7r/done/9001-T04 {} (the lane's repair r124) - its batch lane-78 has ended, so none carries it: close it with make repair-moot R=r124 REASON=\"<why it is moot, two words or more>\"\n", &fix[..10])
     );
 }
+
+#[test]
+fn a_hand_in_names_each_task_built_here_after_its_handed_in_line() {
+    // 468 T161: an `ALSO=` task is named where `handed in to the lane` stands, so the session sees it passed over until its tick
+    let also = ["T115".to_owned(), "T116".to_owned()];
+    let got = super::super::whole::lane_line(Some("staged"), "470", &["T122".to_owned()], &also);
+    let line = |t: &str| {
+        format!("builder-done: 470 {t} built in full by this hand-in (ALSO=): its own done ref and the commit's `Built here: {t}` line pass it over, its box open until its tick\n")
+    };
+    let want = format!(
+        "handed in to the lane (make lane for its place)\n{}{}",
+        line("T115"),
+        line("T116")
+    );
+    assert_eq!(got, want);
+}
