@@ -15,7 +15,7 @@ use crate::builder_tree::{self, feature_key, refused, task_list};
 ///
 /// # Errors
 /// The command's refusal, nothing done: no tasks, feature or subject, a guard reason too short, no repository, no tree held by
-/// exactly these tasks, or that tree gone from disk.
+/// exactly these tasks (a subset of a repair's hold, 468 T202), a task handed in from that tree already, or that tree gone from disk.
 pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Found, Reply> {
     let arg = |i: usize| args.get(i).map_or("", String::as_str);
     let tasks = task_list(arg(0));
@@ -60,7 +60,14 @@ pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Foun
         )));
     };
     let all = |a: &[String]| a.iter().cloned().collect::<BTreeSet<String>>();
-    if all(&held.tasks) != all(&tasks) {
+    // 468 T202: a repair's builder hands in a subset of its hold, the tree kept for the rest (`Found::rest`)
+    let repair = || {
+        super::briefs(&p, &held.tree, &held.holder())
+            .iter()
+            .any(|e| e["repair"].is_string())
+    };
+    let subset = all(&tasks).is_subset(&all(&held.tasks)) && repair();
+    if all(&held.tasks) != all(&tasks) && !subset {
         return Err(refused(format!(
             "builder-done: refused - {} is held by {}: make builder-done T={} F={feature} MSG=...\n",
             held.tree.display(),
@@ -75,10 +82,34 @@ pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Foun
             held.tasks.join(",")
         )));
     }
+    let handed = super::pool_log::handed(&p, &held.tree);
+    let rest: Vec<String> = held
+        .tasks
+        .iter()
+        .filter(|t| !handed.contains(t))
+        .cloned()
+        .collect();
+    let again: Vec<&String> = tasks.iter().filter(|t| handed.contains(t)).collect();
+    if !again.is_empty() {
+        return Err(refused(format!(
+            "builder-done: refused - {feature} {} was handed in from {} already: hand in the rest, make builder-done T={} F={feature} MSG=...\n",
+            again.iter().map(|t| t.as_str()).collect::<Vec<_>>().join(","),
+            held.tree.display(),
+            rest.join(",")
+        )));
+    }
     let dones = dones_or_refused(dones(&p.clone))?;
     Ok(Found {
         tree: held.tree.clone(),
-        tasks: held.tasks.clone(),
+        // the asked tasks in the hold's order: the first names a hand-in's own files
+        tasks: held
+            .tasks
+            .iter()
+            .filter(|t| tasks.contains(t))
+            .cloned()
+            .collect(),
+        held: held.tasks.clone(),
+        rest: rest.into_iter().filter(|t| !tasks.contains(t)).collect(),
         feature,
         subject: subject.to_owned(),
         body: body.to_owned(),

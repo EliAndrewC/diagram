@@ -139,7 +139,7 @@ fn an_arbiter_repair_is_briefed_with_its_ruling_s_row_and_the_two_red_attempts()
 
 /// The no-commit carry's door as its contract stands (461 T96): refused where the tree holds staged paths and `--stacked` is not
 /// given, as `land --carry --no-commit` refuses them; then `git cherry-pick -n` of its last word.
-fn stacking(dir: &Path) -> Vec<String> {
+pub(super) fn stacking(dir: &Path) -> Vec<String> {
     applier(
         dir,
         "eval last=\\${$#}\nif [ \"$4\" != --stacked ] && ! git diff --cached --quiet; then echo 'carry: refused - nothing applied: 1 staged path(s) stand uncommitted' >&2; exit 2; fi\nexec git cherry-pick -n \"$last\"",
@@ -147,7 +147,7 @@ fn stacking(dir: &Path) -> Vec<String> {
 }
 
 /// T01 and T02 each with a done commit of its own (`scripts/n.py`, `scripts/m.py`), each built in `b1` and handed in apart.
-fn two_dones(root: &Path, e: &Env, b1: &Path) -> (String, String) {
+pub(super) fn two_dones(root: &Path, e: &Env, b1: &Path) -> (String, String) {
     put(b1, "scripts/n.py", "n = 1\n");
     assert_eq!(done(root, e, "T01", "9001 T01: one", "").code, 0);
     builder_tree::run(&words(&["take", "T02", "9001"]), root, e);

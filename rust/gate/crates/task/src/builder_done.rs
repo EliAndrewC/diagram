@@ -23,7 +23,9 @@
 //! 4. writes the commit under `refs/l7r/done/<feature>-<task>`, one ref a task, so it outlives the tree's next handout (the handout
 //!    detaches the tree at the clone's HEAD, and an unreferenced commit is git's to prune), and appends a `done` line to the pool's
 //!    log (the tree, the holder, the commit, the time);
-//! 5. releases the tree, as `make builder-tree-release` does ([`builder_tree::release`]);
+//! 5. releases the tree, as `make builder-tree-release` does ([`builder_tree::release`]) - but a tree briefed for a repair whose
+//!    builder hands in a subset of its hold (468 T202: one commit a task, each `done` line naming its own tasks) stays held for the
+//!    rest ([`Found::stays`]), the last of them releasing it;
 //! 6. prints, last, the two commands the session runs next, IN THIS ORDER: the next dispatch, then `make land` of these tasks, which
 //!    carries their done commits itself (451 T397 part (c), the land crate's `carry_done.rs`), `make carry` named beside it for a
 //!    carry by hand or one a landing stopped on (451 T450); after a hand-in (`l7r-gate land --hand-in`, 461 T08) the second is
@@ -476,7 +478,12 @@ fn made(tree: &Path, (read, sha, why): (bool, String, String)) -> Result<String,
 pub struct Found {
     p: Pool,
     tree: PathBuf,
+    /// The tasks this hand-in answers: the hold's, or a subset of a repair's hold (468 T202).
     tasks: Vec<String>,
+    /// The tree's whole hold, as the registry names it: what its brief lines' detail names.
+    held: Vec<String>,
+    /// The hold's tasks neither this hand-in nor an earlier one from the tree answers: the tree stays held for them (468 T202).
+    rest: Vec<String>,
     feature: String,
     subject: String,
     /// MSG's body after its subject's blank line: the Decisions list (461 T171), "" where none.
@@ -535,6 +542,12 @@ impl Found {
 
     /// The hold as the pool's log names it: the feature, then the tasks.
     fn holder(&self) -> String {
+        format!("{} {}", self.feature, self.held.join(","))
+    }
+
+    /// The tasks this hand-in answers as its `done` line names them: the feature, then the tasks (the hold's but where a repair's
+    /// builder hands in a subset, 468 T202, which the queue's reader answers task by task, `repairs::unanswered`).
+    fn detail(&self) -> String {
         format!("{} {}", self.feature, self.tasks.join(","))
     }
 
@@ -675,8 +688,7 @@ impl Found {
         self.part("refs", began);
         let began = SystemTime::now();
         let holder = self.holder();
-        let mut line =
-            json!({"utc": env.now, "event": "done", "tree": tree, "detail": holder, "commit": sha});
+        let mut line = json!({"utc": env.now, "event": "done", "tree": tree, "detail": self.detail(), "commit": sha});
         if let Some(k) = entry_of(p, tree, &holder) {
             line["entry"] = json!(k);
         }
@@ -707,6 +719,9 @@ impl Found {
         self.part("log", began);
         let kept_fix = || landing::kept(&p.clone, tree, sha, &same);
         let (Ok(superseded) | Err(superseded)) = self.timed("arbiter", kept_fix);
+        if !self.rest.is_empty() {
+            return self.stays(sha, &kept, &superseded, handed_in);
+        }
         let mut freed = self.timed("release", || {
             builder_tree::release(p, a.tasks, a.feature, env)
         });
@@ -744,6 +759,37 @@ impl Found {
             )
         };
         reply(out, freed.stderr, freed.code)
+    }
+
+    /// A SUBSET OF A REPAIR'S HOLD HANDED IN (468 T202): the commit kept and logged, the tree NOT released - it stays held for
+    /// [`Found::rest`], whose own hand-in releases it - so no next dispatch is printed. WHY: a later ejection joins the open repair
+    /// (468 T200), and its running builder hands in each task as its own commit, each done line answering its task of the entry.
+    fn stays(
+        &self,
+        sha: &str,
+        kept: &[String],
+        superseded: &str,
+        handed_in: Option<&str>,
+    ) -> Reply {
+        let (p, tree, a) = (&self.p, &self.tree, self.ask());
+        let ended = || l7r_shared::speckit::marks::end_in(&p.common, tree, a.feature, a.tasks);
+        self.timed("marks", ended);
+        let rest = self.rest.join(",");
+        let lane = handed_in.map_or(String::new(), |_| {
+            whole::lane_line(handed_in, a.feature, a.tasks, &self.also)
+        });
+        let out = format!(
+            "builder-done: {} committed as {} (\"{}\"), kept at {}\n{superseded}builder-done: {} stays held by {} for {rest} (repair {}): build it there, then make builder-done T={rest} F={} MSG=\"<subject>\" - no next dispatch, the tree is not free\n{lane}",
+            tree.display(),
+            sha.get(..10).unwrap_or(sha),
+            a.subject,
+            kept.join(", "),
+            tree.display(),
+            self.holder(),
+            self.repair().unwrap_or_default(),
+            a.feature,
+        );
+        reply(out, String::new(), 0)
     }
 }
 

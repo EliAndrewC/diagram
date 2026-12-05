@@ -650,6 +650,7 @@ mod gone;
 mod layout;
 mod marks;
 mod repairs;
+mod subset;
 mod unread;
 mod whole;
 

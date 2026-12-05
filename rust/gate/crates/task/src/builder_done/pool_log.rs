@@ -20,8 +20,9 @@ fn tree_of(p: &Pool, sha: &str) -> PathBuf {
         .unwrap_or_else(|| p.clone.clone())
 }
 
-/// The `event` lines the pool's log holds for `tree` and `holder` since the tree was last taken, made or adopted, oldest first.
-fn since_held(p: &Pool, tree: &Path, holder: &str, event: &str) -> Vec<Value> {
+/// The `event` lines the pool's log holds for `tree` since the tree was last taken, made or adopted, oldest first, whatever their
+/// detail.
+fn since_taken(p: &Pool, tree: &Path, event: &str) -> Vec<Value> {
     let log = std::fs::read_to_string(p.common.join("builder-pool.log")).unwrap_or_default();
     let ours: Vec<Value> = log
         .lines()
@@ -32,8 +33,31 @@ fn since_held(p: &Pool, tree: &Path, holder: &str, event: &str) -> Vec<Value> {
     let from = ours.iter().rposition(|e| held(&e)).unwrap_or(0);
     ours[from..]
         .iter()
-        .filter(|e| e["event"] == event && e["detail"] == holder)
+        .filter(|e| e["event"] == event)
         .cloned()
+        .collect()
+}
+
+/// The `event` lines the pool's log holds for `tree` and `holder` since the tree was last taken, made or adopted, oldest first.
+fn since_held(p: &Pool, tree: &Path, holder: &str, event: &str) -> Vec<Value> {
+    let mut lines = since_taken(p, tree, event);
+    lines.retain(|e| e["detail"] == holder);
+    lines
+}
+
+/// THE TASKS ALREADY HANDED IN FROM `tree`'s HOLD (468 T202): those its `done` lines since the take name (a done line's detail,
+/// `<feature> <task>[,<task>...]`). A repair's builder hands in a subset of its tasks and keeps the tree for the rest, so a hold
+/// can outlive a done line; every other done releases its tree, the next take starting the count again.
+pub(super) fn handed(p: &Pool, tree: &Path) -> Vec<String> {
+    since_taken(p, tree, "done")
+        .iter()
+        .filter_map(|e| {
+            e["detail"]
+                .as_str()?
+                .split_once(' ')
+                .map(|(_, t)| t.to_owned())
+        })
+        .flat_map(|t| t.split(',').map(str::to_owned).collect::<Vec<_>>())
         .collect()
 }
 

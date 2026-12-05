@@ -692,9 +692,10 @@ fn an_open_repair_entry_is_named_where_the_policy_ranks_it_first() {
     put(&root, "specs/9001-x/queue.txt", one);
     let step = super::dispatch(&p, "9001");
     assert!(step.starts_with(&line), "{step}");
-    // every open entry answered: nothing of the lane said, the queue's entry the pick
+    // every open entry answered: nothing of the lane said, the queue's entry the pick - each by a `moot` line, which answers an
+    // entry whole (468 T200: a done line answers only the tasks its detail names, and one naming T03 builds the queue's T03)
     let answered = ["r1", "r2", "r3", "r4"]
-        .map(|r| format!("{{\"event\":\"done\",\"detail\":\"9001 T09\",\"repair_of\":\"{r}\"}}\n"))
+        .map(|r| format!("{{\"event\":\"moot\",\"repair_of\":\"{r}\"}}\n"))
         .concat();
     let log = root.join(".git").join(l7r_shared::builder_queue::LOG);
     let logged = std::fs::read_to_string(&log).unwrap();
