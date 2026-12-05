@@ -1,0 +1,95 @@
+window 2026-12-03T03:43:00Z .. 2026-12-05T02:40:00Z: 15154 samples, 43.5 h sampled (median step 10 s); 14027 Phase spans
+host io full avg300: median 0.08%, 90th 1.90%, 99th 12.70%, max 20.03%; own share of host avg300 when host > 5%: 0.93
+  samples over  3% avg300: 1078 (2.99 h, 7.1% of samples)
+  samples over  5% avg300: 607 (1.69 h, 4.0% of samples)
+  samples over 10% avg300: 262 (0.73 h, 1.7% of samples)
+
+1. EPISODES with host avg300 over 5% (gap of 120 s or more ends one), and the categories live in them (share of samples):
+  2026-12-03T04:29:58Z .. 04:45:47Z  15.8 min, avg300 max   9.8, avg10 mean   7.8, builder trees at work mean 0.92 | lane gate (not cover) 59%, tier check 93%, pre-warm 24%, builder checks 96%, builder hand-in 17%, coordinator 20%
+  2026-12-03T11:53:42Z .. 11:54:44Z   1.0 min, avg300 max   6.3, avg10 mean  12.7, builder trees at work mean 0.00 | pre-warm 100%
+  2026-12-03T13:31:12Z .. 13:34:11Z   3.0 min, avg300 max   6.5, avg10 mean   8.2, builder trees at work mean 1.42 | tier check 100%, builder checks 100%
+  2026-12-04T04:59:47Z .. 05:00:09Z   0.4 min, avg300 max   5.3, avg10 mean   9.0, builder trees at work mean 1.33 | tier check 100%, pre-warm 67%, builder checks 100%
+  2026-12-04T05:02:15Z .. 05:09:41Z   7.4 min, avg300 max   9.1, avg10 mean   7.3, builder trees at work mean 0.69 | tier check 92%, pre-warm 85%, builder checks 74%, builder hand-in 8%
+  2026-12-04T05:28:46Z .. 05:36:00Z   7.2 min, avg300 max   8.1, avg10 mean   7.4, builder trees at work mean 0.86 | tier check 100%, pre-warm 79%, builder checks 86%, builder hand-in 7%
+  2026-12-04T13:03:17Z .. 13:03:50Z   0.6 min, avg300 max   5.5, avg10 mean  10.1, builder trees at work mean 1.00 | lane gate (not cover) 100%, tier check 100%, pre-warm 100%, builder checks 100%, coordinator 100%
+  2026-12-05T01:06:50Z .. 01:12:51Z   6.0 min, avg300 max   7.4, avg10 mean   7.8, builder trees at work mean 1.12 | lane cover 35%, lane gate (not cover) 88%, tier check 96%, pre-warm 54%, builder checks 96%, builder hand-in 8%, coordinator 35%
+  2026-12-05T01:18:50Z .. 02:01:30Z  42.7 min, avg300 max  20.0, avg10 mean  11.6, builder trees at work mean 0.86 | lane cover 30%, lane gate (not cover) 75%, tier check 94%, pre-warm 23%, builder checks 83%, builder hand-in 8%, coordinator 8%
+  2026-12-05T02:06:39Z .. 02:11:07Z   4.5 min, avg300 max   8.1, avg10 mean   7.3, builder trees at work mean 1.92 | tier check 100%, pre-warm 23%, builder checks 100%, builder hand-in 27%
+  2026-12-05T02:14:27Z .. 02:39:55Z  25.5 min, avg300 max  19.0, avg10 mean  13.7, builder trees at work mean 0.56 | lane cover 36%, lane gate (not cover) 91%, tier check 94%, pre-warm 41%, builder checks 59%, builder hand-in 15%, coordinator 15%, render-sync 9%
+
+1. ATTRIBUTION by category: samples with it live, host avg10 mean when live / not live, the share of high-io samples (avg10 over 20%) with it live, and the samples where it alone is live (avg10 mean, 90th):
+  high-io samples (avg10 > 20%): 145 of 15154; with nothing live: 0; avg10 mean with nothing live 0.02 (8370 samples)
+  lane cover             live   1513 | avg10 live   1.61 not  0.76 | in hot  18% | alone     0 mean    nan 90th    nan
+  lane gate (not cover)  live   3220 | avg10 live   2.43 not  0.42 | in hot  71% | alone   423 mean   1.10 90th   3.39
+  tier check             live   2914 | avg10 live   3.11 not  0.31 | in hot  89% | alone   221 mean   0.68 90th   1.98
+  pre-warm               live   1711 | avg10 live   2.90 not  0.59 | in hot  44% | alone   279 mean   1.59 90th   3.10
+  builder checks         live   3976 | avg10 live   2.06 not  0.41 | in hot  72% | alone  1085 mean   0.25 90th   0.58
+  builder hand-in        live    427 | avg10 live   2.37 not  0.80 | in hot   6% | alone    43 mean   1.16 90th   3.26
+  coordinator            live    634 | avg10 live   2.38 not  0.78 | in hot  10% | alone    32 mean   1.28 90th   3.38
+  render-sync            live    144 | avg10 live   3.78 not  0.82 | in hot   7% | alone     5 mean   1.26 90th   3.47
+  other                  live    209 | avg10 live   0.62 not  0.85 | in hot   1% | alone    40 mean   0.04 90th   0.09
+  the commonest category sets among the high-io samples:
+       24 builder checks, lane gate (not cover), tier check
+       16 builder checks, lane gate (not cover), pre-warm, tier check
+       13 builder checks, pre-warm, tier check
+       13 lane gate (not cover), pre-warm, tier check
+       11 builder checks, lane cover, lane gate (not cover), tier check
+       10 builder checks, tier check
+        7 lane gate (not cover), tier check
+        5 pre-warm, tier check
+  the lane tree's steps, avg10 mean where that step alone of the land tree is live:
+    suite             9 samples, avg10 mean   5.53, 90th  23.04
+    static            2 samples, avg10 mean   3.27, 90th   4.78
+    tool-build      514 samples, avg10 mean   2.98, 90th   8.17
+
+2. POOL BUILDERS' check spans: 1390 spans in groups of 3+ (median 3 s+); duration over its group's median, by the host avg10 mean over the span:
+  avg10  0-1   %  1095 spans | ratio median  1.00 p75  1.40 mean  1.24 | rustc mean   1.8 | seconds summed   448.4 min
+  avg10  1-5   %   174 spans | ratio median  1.06 p75  1.63 mean  1.41 | rustc mean   3.0 | seconds summed    94.9 min
+  avg10  5-10  %    68 spans | ratio median  1.00 p75  1.32 mean  1.07 | rustc mean   3.6 | seconds summed    36.6 min
+  avg10 10-20  %    40 spans | ratio median  0.74 p75  1.27 mean  1.03 | rustc mean   4.0 | seconds summed    19.7 min
+  avg10 20-40  %    11 spans | ratio median  0.90 p75  1.34 mean  1.42 | rustc mean   4.0 | seconds summed     6.5 min
+  avg10 40-1000%     2 spans | ratio median  1.25 p75  1.25 mean  1.15 | rustc mean   4.8 | seconds summed     0.4 min
+   at rustc 0-6: io < 5% 1202 spans median 1.00 | io >= 5% 102 spans median 0.98
+   at rustc 6-15: io < 5% 63 spans median 1.21 | io >= 5% 19 spans median 1.02
+   at rustc 15-1000: io < 5% 4 spans median 0.57 | io >= 5% 0 spans median nan
+
+2. THE LANE'S gate spans: 5100 spans in groups of 3+ (median 3 s+); duration over its group's median, by the host avg10 mean over the span:
+  avg10  0-1   %  3849 spans | ratio median  1.00 p75  2.17 mean  2.66 | rustc mean   2.9 | seconds summed  1688.5 min
+  avg10  1-5   %   872 spans | ratio median  0.98 p75  2.88 mean  3.85 | rustc mean   4.7 | seconds summed   594.5 min
+  avg10  5-10  %   208 spans | ratio median  0.82 p75  1.75 mean  2.44 | rustc mean   6.6 | seconds summed    92.0 min
+  avg10 10-20  %   130 spans | ratio median  1.55 p75  3.04 mean  5.66 | rustc mean   4.3 | seconds summed   140.6 min
+  avg10 20-40  %    41 spans | ratio median  1.18 p75  1.98 mean  1.40 | rustc mean   2.9 | seconds summed     6.1 min
+   at rustc 0-6: io < 5% 3830 spans median 1.00 | io >= 5% 249 spans median 1.21
+   at rustc 6-15: io < 5% 795 spans median 0.90 | io >= 5% 116 spans median 0.68
+   at rustc 15-1000: io < 5% 96 spans median 3.15 | io >= 5% 14 spans median 1.02
+
+2. THE TIER CHECK's spans: 1896 spans in groups of 3+ (median 3 s+); duration over its group's median, by the host avg10 mean over the span:
+  avg10  0-1   %  1272 spans | ratio median  1.00 p75  1.56 mean  1.35 | rustc mean   2.5 | seconds summed   379.6 min
+  avg10  1-5   %   370 spans | ratio median  0.93 p75  1.55 mean  1.26 | rustc mean   3.1 | seconds summed   107.5 min
+  avg10  5-10  %   168 spans | ratio median  1.19 p75  2.28 mean  1.69 | rustc mean   3.1 | seconds summed    59.8 min
+  avg10 10-20  %    70 spans | ratio median  1.01 p75  2.01 mean  1.88 | rustc mean   3.5 | seconds summed    33.8 min
+  avg10 20-40  %    15 spans | ratio median  1.22 p75  1.67 mean  1.50 | rustc mean   3.2 | seconds summed     6.3 min
+  avg10 40-1000%     1 spans | ratio median  1.00 p75  1.00 mean  1.00 | rustc mean   3.0 | seconds summed     0.1 min
+   at rustc 0-6: io < 5% 1429 spans median 0.97 | io >= 5% 220 spans median 1.08
+   at rustc 6-15: io < 5% 196 spans median 1.18 | io >= 5% 31 spans median 1.99
+   at rustc 15-1000: io < 5% 17 spans median 2.06 | io >= 5% 3 spans median 3.94
+
+2. TASKS take to done in the window: 170; minutes by the mean host avg300 over the task:
+  avg300 0-1   %   97 tasks, minutes median    9.3 p75   15.6
+  avg300 1-3   %   37 tasks, minutes median   13.0 p75   19.2
+  avg300 3-5   %   11 tasks, minutes median   14.1 p75   19.0
+  avg300 5-1000%   25 tasks, minutes median    9.4 p75   11.8
+  Spearman rho (minutes, mean avg300) 0.02 over 170 tasks
+  tasks that met avg300 over 5% at some sample: 44: 475 T05 10 min (mean 1.8, max 6.6); 471 T19 7 min (mean 5.5, max 8.1); 475 T01 11 min (mean 7.0, max 9.8); 472 T31 18 min (mean 6.1, max 9.8); 474 T50 5 min (mean 4.4, max 5.9); 468 T129 13 min (mean 2.2, max 6.3); 468 T130 24 min (mean 1.7, max 6.3); 472 T28 10 min (mean 4.0, max 6.5); 468 T131,T132 14 min (mean 3.6, max 6.5); 471 T25 15 min (mean 3.5, max 6.5); 468 T145 19 min (mean 1.7, max 5.3); 470 T91 12 min (mean 3.2, max 8.5); 472 T37 9 min (mean 6.0, max 9.1); 468 T144 10 min (mean 5.8, max 9.1); 468 T138 37 min (mean 3.0, max 9.1); 470 T92 15 min (mean 4.2, max 8.1); 468 T146 14 min (mean 5.1, max 8.1); 471 T26 20 min (mean 4.2, max 8.1); 470 T103 20 min (mean 1.6, max 5.5); 468 T151 19 min (mean 2.6, max 5.5); 468 T152 22 min (mean 2.6, max 5.5); 470 T105 35 min (mean 1.9, max 5.5); 470 T112 10 min (mean 4.9, max 7.4); 470 T109 10 min (mean 5.2, max 7.4); 470 T111 19 min (mean 4.4, max 7.4); 470 T114 24 min (mean 5.0, max 9.4); 470 T111 5 min (mean 8.1, max 10.2); 470 T110 15 min (mean 8.5, max 12.2); 470 T107 10 min (mean 11.0, max 14.1); 463 T151 8 min (mean 16.6, max 20.0); 463 T150 14 min (mean 15.3, max 20.0); 463 T149,T153,T155 21 min (mean 13.7, max 20.0); 468 T153 17 min (mean 12.9, max 20.0); 463 T156 8 min (mean 5.1, max 8.1); 463 T154 9 min (mean 5.3, max 8.1); 470 T106 12 min (mean 5.1, max 8.1); 470 T116 10 min (mean 5.9, max 9.4); 468 T155 7 min (mean 6.7, max 11.3); 463 T149,T153,T155 4 min (mean 9.6, max 13.0); 470 T94 1 min (mean 11.6, max 12.9); 470 T93 4 min (mean 12.1, max 14.5); 470 T96 7 min (mean 14.1, max 19.0); 470 T117 7 min (mean 15.2, max 19.0); 463 T154 6 min (mean 12.3, max 14.8)
+
+3. HOST-IO STEP-DOWNS of builders-auto and host avg300 after each (and builder trees at work, mean, 10 min before / 10-30 min after):
+  2026-12-03T02:19:03Z 4->3: +0m -, +5m -, +10m -, +20m -, +30m -, +45m -, +60m - | at work nan / nan
+  2026-12-05T01:36:40Z 4->3: +0m 13.5, +5m 16.0, +10m 16.8, +20m 9.7, +30m 7.4, +45m 12.2, +60m 10.4 | at work 0.39 / 1.23
+  2026-12-05T01:46:45Z 3->2: +0m 16.8, +5m 12.1, +10m 9.3, +20m 7.4, +30m 5.2, +45m 12.4, +60m - | at work 0.96 / 1.19
+  2026-12-05T02:26:46Z 3->2: +0m 13.6, +5m 12.4, +10m 10.0, +20m -, +30m -, +45m -, +60m - | at work 0.84 / 0.00
+  host avg10 by pool builder trees at work (build/test/lint/cover/format span live), with and without a lane cover span live:
+    0 trees: no lane cover  10666 samples mean   0.50 90th   0.56 | lane cover  1071 samples mean   1.12 90th   2.66
+    1 trees: no lane cover   2114 samples mean   1.71 90th   3.91 | lane cover   331 samples mean   3.16 90th  10.18
+    2 trees: no lane cover    697 samples mean   1.75 90th   5.13 | lane cover    59 samples mean   1.72 90th   5.76
+    3 trees: no lane cover    142 samples mean   1.71 90th   4.66 | lane cover    40 samples mean   2.15 90th   8.05
+    4 trees: no lane cover     22 samples mean   0.22 90th   0.54 | lane cover    12 samples mean   0.00 90th   0.00

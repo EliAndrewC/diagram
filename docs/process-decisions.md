@@ -1189,6 +1189,15 @@ A later session reopening one starts from its task's record and its results file
   claude.ai connectors takes a builder's first request from 12,967 read / 18,899 written to 20,844 / 8,126 (weighted -53%), a
   tier-cycle's to 17,917 / 7,584 (-23%): **filed** as 470 T109. A pool-tree launch loads no project CLAUDE.md at all (excludes),
   and is held ~300 s at its end by a project Stop hook: **filed** as 470 T110.
+- `dev/measurements/2026-12-04/470-t118-host-io-line/` - 470 T118: the host-io step-down's line (`HOST_DOWN_PCT` 5.0 on io full
+  avg300, a GUESS), read over the sampler's 43.5 h (2026-12-03T03:43Z to 2026-12-05T02:40Z). The io is this container's own
+  (own 0.93 of host over 5%; the other containers' avg60 max 3.4%). The lane's gate and the tier drive it: pool builders' checks
+  alone average 0.25% avg10, and io does not rise with builder trees at work (1.71 to 1.75 mean at 1 to 3). Over 5% for 4.0% of
+  samples, it predicts no slower builder: check spans at 0-6 rustc ran 0.98 of their group's median at 5% or more against 1.00
+  under, and task minutes have Spearman 0.02 with it over 170 tasks (median 9.4 min at over 5% against 9.3 under 1%). The 3
+  sampled step-downs left the trees at work level or higher, and io read 9.7-13.8% with none at work. So no line is set: making
+  the host-io step report-only (a `host-io-report-only` knob as 470 T106's) and giving its owed steps back is **filed** as 470
+  T119; the busy-container step stays deciding.
 
 ## Round two runs unattended under fixed stop rules (the GM, 2026-12-03)
 

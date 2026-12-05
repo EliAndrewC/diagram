@@ -1,0 +1,59 @@
+looks 597 every 2.0 s; io full avg10 median 0.5%, max 28.3%, looks over 20%: 12
+
+whole window: MiB written (net of cancelled) and read, by comm and clone, top 25 by written
+  all: written 39573 MiB, read 33704 MiB
+     7254.1    6844.6  l7r-gate           /diagram
+     7177.3    4418.1  claude             b2
+     3760.5    1327.2  rustc              b2
+     3627.9    1924.2  l7r-rust           b2
+     1925.1     806.6  rustc              check
+     1733.6    2251.6  l7r-rust           check
+     1656.7    1406.9  l7r-rust           b1
+     1343.7     324.7  cargo              b2
+     1336.9    1808.5  make               land
+     1232.7    1433.6  tini               /diagram
+     1223.6     508.4  cargo              check
+      996.1    1123.0  sh                 check
+      898.9     616.1  cargo              land
+      533.5      50.2  clippy-driver      b2
+      529.3     174.2  clippy-driver      b1
+      516.0     686.0  bash               b2
+      481.2     452.3  rustc              land
+      464.8     291.3  cargo              other
+      435.1     219.4  rustc              other
+      398.4     160.1  rustc              b1
+      337.4     478.1  l7r-gate           b2
+      310.7     150.9  sh                 b2
+      301.9     690.2  l7r-gate           land
+      300.5     304.1  l7r-rust           land
+      297.9      90.2  clippy-driver      check
+  written by clone: b2 17655, /diagram 8518, check 6306, land 3444, b1 2743, other 900, coordinator 6, /tmp/l7r-hooks-suite-review-gate.sh-p3970989.vkTxzg 0, /tmp/l7r-hooks-suite-review-gate.sh-p567144.tBwZww 0, /tmp/l7r-hooks-suite-entry-gate.sh-p559480.niLWan 0
+
+looks with io full avg10 over 20%: MiB written (net of cancelled) and read, by comm and clone, top 25 by written
+  all: written 638 MiB, read 174 MiB
+      247.9       0.2  l7r-rust           b2
+      129.5      80.5  rustc              check
+      101.5      47.8  l7r-rust           b1
+       56.3       0.0  cargo              b2
+       42.2      11.4  clippy-driver      b1
+       37.9      14.5  clippy-driver      check
+       14.9       3.6  cargo              b1
+        4.9       5.8  rustc              b1
+        2.9       0.0  clippy-driver      b2
+        0.1       8.6  claude             b2
+        0.1       1.5  claude             /diagram
+        0.0       0.0  l7r-gate           /diagram
+        0.0       0.0  tmux: server       /diagram
+        0.0       0.0  tmux: client       /diagram
+        0.0       0.0  tini               /diagram
+        0.0       0.0  timeout            coordinator
+        0.0       0.0  tail               coordinator
+        0.0       0.0  sleep              /diagram
+        0.0       0.0  sh                 coordinator
+        0.0       0.0  sh                 check
+        0.0       0.0  sh                 b2
+        0.0       0.0  sh                 /diagram
+        0.0       0.0  python3            coordinator
+        0.0       0.0  python3            b1
+        0.0       0.0  pulseaudio         other
+  written by clone: b2 307, check 167, b1 164, /diagram 0, coordinator 0, other 0
