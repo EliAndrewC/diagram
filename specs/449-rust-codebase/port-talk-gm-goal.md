@@ -990,3 +990,17 @@ His correction, minutes later:
 > To be clear, I am NOT saying those are the ONLY categories - those were examples.  The process reviewer might need to periodically assess the categories for itself, including when creating them in the first place!
 <!-- END SOURCE -->
 
+For the process reviewer, 2026-12-05 - how promotion finds a failing change (the GM, dictated):
+
+<!-- SOURCE: GM NOTES -->
+> it does seem good that we first try to locate the bad commit by looking at which tests or crates failed and then matching them to the commits that changed those files. That all does seem good. But then, do we think that doing linear testing is the correct fallback for that? With a small number of commits, it probably doesn't matter very much, but if we ever have a lot of commits, then I wonder whether something like a binary search would be better, or taking a percentage at a time. Like, taking the first third of commits instead of the first one commit, rounding down or something. These are just ideas, and I don't think that we should change it now. And I am only mentioning it so that we can hand off this question to the process reviewer, which might be able to look up whether our process here is the established best practice that we are simply implementing, in which case we should probably just keep it because it is the idiomatic way that this works, or if there is some better solution that's already been established that we should copy, or if it is just really unclear and people are doing different things and we need to work it out for ourselves.
+<!-- END SOURCE -->
+
+The session's correction, read from the code after he asked: the fallback is NOT linear. When the failure record does not place
+the red (`rust/gate/crates/lane/src/snapshot/red.rs` step 1), `rust/gate/crates/lane/src/bisect.rs` runs a BINARY search over
+the prefixes of the first-parent chain develop..S, oldest first - at most ceil(log2 n) prefix runs for n changes, `git bisect`'s
+reading (a red is monotone in the prefix; a flaky red breaks it). The session had described it as linear; the code is a
+bisection. The reviewer's question stands as he put it: is a bisection by prefix, one red found and ejected and the rest re-run,
+the established practice for a merge or promotion queue, or is there an established better one (other queues' strategies -
+splitting the batch, testing halves in parallel, or the like) to copy, or is practice unsettled so that we must work it out?
+
