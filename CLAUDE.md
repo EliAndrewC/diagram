@@ -81,16 +81,18 @@ Full text: `docs/efficiency-tooling.md` ("Verification and iteration, from the r
   to its bytes, and speed work may always change maps (the GM, 2026-10-18 and 2026-11-18).
 - New Rust code owes 100% line coverage from its own tests. Edit with `Edit`; a large file through its make target.
 
-## Session clones
+## Worktrees
 
-The full spec and every failure mode: `docs/session-clones.md`.
+The full spec and every failure mode: `docs/worktrees.md`. A guard's message that still says "Session clones" means this
+section (463 step 11 rewords them).
 
-- A session that modifies this repo works in `/diagram/.clones/<session-name>` (`git clone /diagram .clones/<name>`, reused
-  on resume; `diagram` and `gm-assistant` are forbidden clone names), or in the pool tree its brief names. GitHub `main` is
-  main; `/diagram` is a mirror, never a workspace. `scripts/sync-with-main.sh sync-in` starts every piece of work.
-- Stop-work: commit, then `scripts/sync-with-main.sh done` - or, where `make tiers` shows `hand-in-base` `staged`,
-  `make file-staged MSG=`, which files onto `staging` and never pushes to main. The delta picks the route: no engine code
-  -> DIRECT; engine code (`l7r/**/*.py`, `l7r/diagram/buildings/types.json`, `rust/**/*.rs`, `pool/*.json|*.svg|*.notes.md`)
+- `/diagram` is the one checkout, clean on `main`: landed state and the rendered maps, never a workspace (render-sync is the
+  one thing that runs there); GitHub `main` is main. Every worktree hangs off it at `/diagram/.worktrees/<role>`: the
+  coordinating session works in `coordinator` (detached; a session needs no particular name), a builder in the pool tree its
+  brief names (on its task branch `task/<feature>-<tasks>`). `scripts/sync-with-main.sh sync-in` starts every piece of work.
+- Stop-work: commit, then, where `make tiers` shows `hand-in-base` `staged`, `make file-staged MSG=`, which files onto
+  `staging` and never pushes to main - or, at `origin`, `scripts/sync-with-main.sh done`. The delta picks the route: no engine
+  code -> DIRECT; engine code (`l7r/**/*.py`, `l7r/diagram/buildings/types.json`, `rust/**/*.rs`, `pool/*.json|*.svg|*.notes.md`)
   -> GATED on a green `make done`. `make land F= T= NOTE=` lands and ticks a task; `make land-tooling FILES=` lands tooling
   alone; a builder hands in with `make builder-done`.
 - The three branches: a hand-in lands on `staging`, the correctness tier moves `develop`, the lane lands `develop` on main;
@@ -108,7 +110,7 @@ guard's rule and ruling: `docs/guards.md`.
 
 - `.specify/memory/constitution.md`; `.specify/templates/plan-template.md` - the Constitution Check gate.
 - `.claude/agents/` - the review and verification agents; `dev/review-ledger.md` - every review pass.
-- `docs/` - `session-clones.md`, `spec-kit-and-reviews.md`, `efficiency-tooling.md`, `guards.md`, `gm-rulings.md` (his
+- `docs/` - `worktrees.md`, `spec-kit-and-reviews.md`, `efficiency-tooling.md`, `guards.md`, `gm-rulings.md` (his
   words no spec records), `process-decisions.md`, `research-doctrine.md`, `switches.md`, `iteration-loop.md`,
   `container.md`.
 - `specs/NNN-*/` - the features; current status is the highest-numbered spec, its `tasks.md` and `git log`. A pre-329 path
