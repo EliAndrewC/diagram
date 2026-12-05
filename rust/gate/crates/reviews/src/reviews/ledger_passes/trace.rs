@@ -196,7 +196,7 @@ fn unit_prompt(p: &Pass, transcripts: &Path) -> Result<String, String> {
     Ok(String::new())
 }
 
-/// The number of the feature `.specify/feature.json` names (this repository's active feature), or "" (`_active_feature`).
+/// The number of the feature `.specify/feature.json` names (this tree's active feature), or "" (`_active_feature`).
 fn active_feature(repo: &Path) -> Result<String, String> {
     let Some(rec) = std::fs::read_to_string(repo.join(".specify/feature.json"))
         .ok()
