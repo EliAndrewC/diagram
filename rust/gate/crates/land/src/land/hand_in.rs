@@ -961,6 +961,7 @@ mod copied;
 mod decisions;
 mod direct;
 mod fixup;
+pub use fixup::lane_pass;
 mod integrate;
 mod page;
 mod review_again;

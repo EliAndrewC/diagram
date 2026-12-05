@@ -27,6 +27,15 @@
 //! placement change undeclared - reads a unit's code by its tokens, whitespace collapsed (`codeid::rust_tokens`), so a change of
 //! whitespace alone moves none of them; a fix that moved a token (a trailing comma, an import reordered) stays a head start.
 //!
+//! AN ENGINE CRATE'S RED, THE FIRST PASS ASKED (468 T209): where neither of those holds - a crate outside [`WHOLE`] whose fixes
+//! moved tokens - the landing's first pass is asked of the fixes, still uncommitted in the tree over the base, as a fix-up builder's
+//! hand-in asks it (`l7r_gate_land::land::hand_in_lane_pass`: the delta-wide part, the claims, review, plan and entry gates and the
+//! push's table, the tree's own tools, the commit's message told as its pending one); clear, the commit is taken whole as above. WHY:
+//! what [`WHOLE`] kept out was an engine edit's owed claim or undeclared placement change, which that pass is what asks; a builder
+//! who picked the commit would hand in the same fixes past the same pass. A pass that refuses (an owed claim, a declaration the
+//! lane's message cannot give) or cannot be asked leaves it a head start. THE COST: the pass's gates in the lane's step, seconds,
+//! asked only where every other condition of taking it whole already holds.
+//!
 //! Nothing is made where no crate is red in lint or format, where the tree holds uncommitted tracked changes (the gate's own, never
 //! mixed into the head start), or where the fixes changed nothing; each call's output is kept beside the attempt's file
 //! (`<attempt>.lint-fix`). A failing call is named on the [`EVENT`] line and the rest still run.
@@ -55,7 +64,8 @@ pub(in crate::runner::run) const CAP_KNOB: &str = "L7R_LANE_LINT_CAP";
 /// WHY not the engine's: an engine edit owes what the fix-up builder's hand-in asks its first pass for (an owed research claim, a
 /// review-gate declaration; `land/hand_in/fixup.rs`, step 3), which a commit the lane makes never asks - such a row at the landing
 /// drops the commit and the red comes back with the one fix-up spent. Of the lane log's red `lint` lines to 2026-12-02, all but
-/// `rust/mode_a`'s 4 were the tooling's. What would move it: the engine's lint reds measured common, and the first pass asked here.
+/// `rust/mode_a`'s 4 were the tooling's. Since 468 T209 a crate outside it is taken whole too where the first pass is clear of the
+/// fixes (the module's doc); the tooling's are taken without asking it.
 pub(in crate::runner::run) const WHOLE: [&str; 2] = ["rust/gate", "rust/guard"];
 
 /// The red `lint` and `format` lines of an attempt (468 T73, T93): their crates, each once, in order, and their units.
@@ -110,16 +120,17 @@ fn tooling(dir: &str) -> bool {
 enum Whole {
     Tooling,
     Spaces,
+    Passed,
 }
 
 /// Whether fix-up `r` of batch `id` may take its head start over `now` whole (the module's doc, TAKEN WHOLE), `free` saying no
 /// builder can be at work, `base` the head start's base and `spaces` that its fixes changed whitespace alone: its entry's every unit
-/// among `lint`'s, every crate the tooling's - or every unit a `format` line's and `spaces` - and the batch's `fixup` line at that
-/// base and its ref.
+/// among `lint`'s, every crate the tooling's - or every unit a `format` line's and `spaces`, or the landing's first pass of the fixes
+/// uncommitted in `tree` clear, `message` the commit's (468 T209) - and the batch's `fixup` line at that base and its ref.
 fn whole_ok(
     l: &Lane,
     (id, r): (&str, &str),
-    lint: &Lint,
+    (tree, lint, message): (&Path, &Lint, &str),
     now: &[String],
     (free, base, spaces): (bool, &str, bool),
 ) -> Option<Whole> {
@@ -144,7 +155,10 @@ fn whole_ok(
     } else if spaces && units.iter().all(|u| lint.formats.iter().any(|x| x == u)) {
         Some(Whole::Spaces)
     } else {
-        None
+        let feature = entry["feature"].as_str().unwrap_or_default();
+        l7r_gate_land::land::hand_in_lane_pass(tree, base, feature, message)
+            .is_empty()
+            .then_some(Whole::Passed)
     }
 }
 
@@ -259,17 +273,26 @@ fn make(
     }
     let _ = std::fs::write(format!("{attempt}.lint-fix"), said);
     let spaces = spaces_only(tree);
-    let how = (failed.is_empty() && left.is_empty())
-        .then(|| whole_ok(l, (id, r), lint, now, (free, &base, spaces)))
-        .flatten();
-    let whole = how.is_some();
     let mut message = format!(
         "lane: clippy --fix and format of {} - the head start of fix-up {r} (batch {id}, 468 T73)",
         now.join(" ")
     );
+    let how = (failed.is_empty() && left.is_empty())
+        .then(|| {
+            whole_ok(
+                l,
+                (id, r),
+                (tree, lint, &message),
+                now,
+                (free, &base, spaces),
+            )
+        })
+        .flatten();
+    let whole = how.is_some();
     match how {
         Some(Whole::Tooling) => message.push_str(", taken whole as the fix-up (468 T93): every crate lints clean after it\n\nGUARD_EDIT_OK: 468 T93 - clippy's machine fixes and the format alone, made by the lane"),
         Some(Whole::Spaces) => message.push_str(", taken whole as the fix-up (468 T207): a format red alone, its fix whitespace alone\n\nGUARD_EDIT_OK: 468 T207 - the format alone, whitespace alone, made by the lane"),
+        Some(Whole::Passed) => message.push_str(", taken whole as the fix-up (468 T209): the landing's first pass asks nothing of it\n\nGUARD_EDIT_OK: 468 T209 - clippy's machine fixes and the format alone, made by the lane, the first pass clear"),
         None => {}
     }
     let made = committed(tree, &base, &message);

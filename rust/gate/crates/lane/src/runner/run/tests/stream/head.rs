@@ -315,3 +315,88 @@ fn a_format_red_outside_the_tooling_whose_fix_moves_tokens_keeps_the_head_start_
     let lines = w.lane();
     assert!(lines[4].get("fixup").is_none());
 }
+
+/// The landing's first pass's stand-in in the world's `scripts/gates` (468 T209): its four gates and `l7r-gate.sh` (the stale
+/// coverage exemptions, the push's table) each exit 0, but the claims gate, which owes a claim where `claims` is false.
+fn first_pass(w: &World, claims: bool) {
+    use std::os::unix::fs::PermissionsExt;
+    let owed = if claims {
+        "exit 0"
+    } else {
+        "echo 'claims-gate: 1 claim owed (rust/lib/a.rs)'; exit 1"
+    };
+    let gates = [
+        ("claims-gate.sh", owed),
+        ("review-gate.sh", "exit 0"),
+        ("plan-gate.sh", "exit 0"),
+        ("entry-gate.sh", "exit 0"),
+        ("l7r-gate.sh", "exit 0"),
+    ];
+    for (gate, body) in gates {
+        let rel = format!("scripts/gates/{gate}");
+        put(&w.clone, &rel, &format!("#!/bin/sh\n{body}\n"));
+        let at = w.clone.join(&rel);
+        std::fs::set_permissions(&at, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    git(&w.clone, &["add", "-A"]);
+    git(&w.clone, &["commit", "-qm", "the first pass's stand-in"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+}
+
+/// 468 T209: a lint red outside the tooling whose fix moves tokens, the landing's first pass clear of the lane's commit (no claim
+/// owed, no declaration), takes the commit as its fix-up - no builder.
+#[test]
+fn a_lint_red_outside_the_tooling_the_first_pass_clears_is_the_fix_up_s_commit_and_no_builder_is_owed(
+) {
+    let w = quick_red("lane-head-engine", &phase_of("lib", "lint"), |w| {
+        first_pass(w, true);
+        lint_fix(w, false);
+    });
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(w.events(), ["batch", "carry", "run", "fixup", "linted"]);
+    let lines = w.lane();
+    let base = lines[3]["base"].as_str().unwrap().to_owned();
+    let sha = lines[4]["commit"].as_str().unwrap().to_owned();
+    let name = "refs/l7r/batch/lane-1";
+    assert_eq!(lines[4]["fixup"], name);
+    assert_eq!(git(&w.clone, &["rev-parse", name]), sha);
+    assert_eq!(git(&w.clone, &["rev-parse", &format!("{sha}^")]), base);
+    assert_eq!(
+        git(&w.clone, &["show", &format!("{sha}:lib/a.txt")]),
+        "a\nlinted"
+    );
+    assert!(git(&w.clone, &["log", "-1", "--format=%B", &sha]).contains(
+        "taken whole as the fix-up (468 T209): the landing's first pass asks nothing of it"
+    ));
+    // the lane's tree put back at the base, nothing the pass did left tracked in it
+    let tree = land_tree(&w);
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), base);
+    assert_eq!(
+        git(&tree, &["status", "--porcelain", "--untracked-files=no"]),
+        ""
+    );
+    assert!(l7r_shared::lane_wake::take_unread(&w.common).is_empty());
+}
+
+/// 468 T209: the same red whose commit the first pass refuses (a claim owed) stays a head start, a builder owed.
+#[test]
+fn a_lint_red_outside_the_tooling_the_first_pass_refuses_keeps_the_head_start_a_head_start() {
+    let w = quick_red("lane-head-engine-owed", &phase_of("lib", "lint"), |w| {
+        first_pass(w, false);
+        lint_fix(w, false);
+    });
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(
+        w.events(),
+        ["batch", "carry", "run", "fixup", "linted", "owed"]
+    );
+    let lines = w.lane();
+    assert!(lines[4].get("fixup").is_none());
+    assert_eq!(
+        git(&w.clone, &["rev-parse", "refs/l7r/batch/lane-1"]),
+        lines[4]["base"].as_str().unwrap()
+    );
+}

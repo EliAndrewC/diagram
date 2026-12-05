@@ -42,7 +42,8 @@ use l7r_gate_task::builder_done::Found;
 use l7r_shared::builder_queue::repairs;
 
 use super::super::unfinished::{git, git_dir};
-use super::{io, lined, must, said, stepped, Asked, FirstPass, Hand};
+use super::{io, lined, must, pass, said, stepped, Asked, FirstPass, Hand};
+use crate::land::Land;
 
 mod claims;
 mod later;
@@ -53,6 +54,29 @@ const MESSAGE: &str = "l7r-fixup-message";
 /// Whether the tree's builder was briefed as a batch's fix-up.
 pub(super) fn is(f: &Found) -> bool {
     f.kind().as_deref() == Some(repairs::FIXUP)
+}
+
+/// THE FIRST PASS OF A COMMIT THE LANE MAKES ITSELF (468 T209): the lane's lint head start (the lane's `runner/run/fixup/head.rs`),
+/// its fixes uncommitted in `tree` over `base`, asked what step 4 asks of a fix-up's hand-in - the delta-wide part, `feature` the
+/// repair's filing feature, `message` the commit's - so that an engine crate's head start the pass asks nothing of is taken whole as
+/// the fix-up, as a builder's hand-in of the same fixes would be. Its tools are the tree's own (`scripts/`), as the lane's landing in
+/// that tree runs them. Each reason, as [`super::pass`] says it; none where it is clear.
+#[must_use]
+pub fn lane_pass(tree: &std::path::Path, base: &str, feature: &str, message: &str) -> Vec<String> {
+    let land = Land::new(tree, &tree.join("scripts"));
+    pass(
+        &land,
+        &Asked {
+            tree,
+            base,
+            feature,
+            tasks: &[],
+            note: message.lines().next().unwrap_or_default(),
+            message,
+            kind: repairs::FIXUP,
+            staged: false,
+        },
+    )
 }
 
 /// The work staged whole, engine code too (what it owes is the first pass's to rule, the module's doc, step 3), with its message

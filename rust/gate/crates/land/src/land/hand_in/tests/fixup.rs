@@ -573,3 +573,18 @@ fn a_fix_up_whose_message_claims_a_task_closed_is_refused() {
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     assert_eq!(git(&root, &["rev-parse", &format!("{AT}^")]), base);
 }
+
+/// 468 T209: the lane's own head start asked the first pass as a fix-up's hand-in asks it, the tree's own tools; a tree with no spec
+/// directory for the repair's feature is a reason, never a clear.
+#[test]
+fn the_lanes_head_start_is_asked_the_fix_up_s_first_pass() {
+    let dir = TempDir::new("fixup-lane-pass");
+    let tree = dir.path();
+    git(tree, &["init", "-q", "-b", "main"]);
+    let said = super::super::lane_pass(tree, "HEAD", "9001", "lane: the head start\n\nmore");
+    assert_eq!(said.len(), 1);
+    has(
+        &said[0],
+        "no single specs/9001* directory with a tasks.md in",
+    );
+}
