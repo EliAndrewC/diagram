@@ -36,6 +36,9 @@
 //! Each telling writes a `slot-tell` line and each pass in the lane a `slot-small` line, as a test build's do; a lint's are told
 //! from a test build's by the span they lie in - the crate's `lint` line, where a test build's lie in its `build` line.
 //!
+//! VALIDATION'S LINT TAKES ONE WIDE SLOT (468 T225, [`wide`]): `rust lint --wide`, `make static`'s, runs every owed crate's passes
+//! side by side under one wide slot, each in a target directory of its own; every other lint keeps the lane, as above.
+//!
 //! A RED LINT NAMES ITS LINTS (feature 462 T580): the crate's `lint` line carries `lints`, each clippy lint the red pass named with
 //! its count ([`named`]), so a red is told mechanical (`similar_names`) from structural (`too_many_lines`, `type_complexity`) by its
 //! line and not by how long its fix took - on 2026-11-28 the builders' 96 red lint lines of 407 kept an exit code alone
@@ -47,6 +50,7 @@ use std::path::Path;
 use super::{names_itself, phase, Kept, Ran, Told, World};
 
 pub(super) mod fix;
+pub(super) mod wide;
 
 /// What every pass is told after `--`: warnings denied, and clippy's lints run over the crate alone (`--no-deps`, 468 T109).
 ///

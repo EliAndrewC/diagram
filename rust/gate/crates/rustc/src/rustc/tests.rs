@@ -30,6 +30,7 @@ mod kept;
 mod left;
 mod lint;
 mod lint_fix;
+mod lint_wide;
 mod named;
 mod only;
 mod overflow;

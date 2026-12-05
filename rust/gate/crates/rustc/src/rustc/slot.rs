@@ -48,6 +48,8 @@
 //! alone or not: a pass told wide ran 1.2 threads mean (3 at most, 0.30 GiB) and lint held 125.7 of 789.0 wide-held minutes in 7 h
 //! (461 T249, corrected by 461 T259, 979c462f30; `dev/measurements/2026-11-30/build-slots/`). No other slot taker measured there runs under 2 threads mean (a test
 //! build 7.4, a coverage build 7.3, a test run 4.1; a coverage run, 2.8, takes no slot, 461 T259; the tool build unmeasured), so the lint alone moved.
+//! VALIDATION'S LINT (468 T225, `lint/wide.rs`): `make static`'s `rust lint --wide` takes ONE wide slot for every owed crate's passes, run
+//! side by side, each in a target directory of its own; the lane stays the builders'.
 //!
 //! THE LANE'S OVERFLOW (feature 451 T425). Of the 13 real lane waits from 2026-11-27 00:20Z to 03:56Z, 87.4 s, a wide slot stood
 //! free for 85.7 s (`dev/measurements/2026-11-27/slot-waits/results.md`). A build of the lane's class (1.42 GiB at the most) fits a

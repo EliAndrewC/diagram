@@ -1,0 +1,161 @@
+//! VALIDATION'S LINT IN ONE WIDE SLOT (468 T225; the GM's option 2, 2026-12-05, after 468 T213 declined folding the lint into the
+//! coverage build): `rust lint --wide`, which `make static` runs (`scripts/gates/static-run.sh`, so the lane's `make done` and
+//! `make land`), runs every owed crate's passes side by side under ONE wide build slot, where each pass took the small lane one at
+//! a time. The small lane stays the builders' (`make crate-checks`, `BUILDER_LINT=1`, `make lint-fix` and `make lint-changed` ask
+//! no `--wide`).
+//!
+//! WHY A WIDE SLOT HOLDS THEM ALL: a pass is serial - 1.2 threads mean, 3 at most, 0.30 GiB anonymous told wide (461 T249), 0.38-0.58
+//! GiB cold (461 T261) - so one at a time in the lane left 21 of 22 cores idle on the static group's critical path, and waited
+//! behind the builders' test builds there. `WIDTH` passes at once fit a wide slot's 2.0 GiB at the cold figure.
+//!
+//! A TARGET DIRECTORY A PLACE (`lint-wide-<i>` under the tree's): cargo holds its build directory's lock for the whole of a call, so
+//! two passes in one directory run one after the other whatever slot they hold. Each place keeps its own check units, warm from
+//! the passes it ran before, and the tree's own directory is left to the test builds `make done` runs beside the statics. The
+//! first wide lint in a tree compiles each place's dependencies cold; a dependency's change is checked again in each place, side by
+//! side. No place keeps a telling's key (`kept/alone.rs`): the keys tell of the tree's own directory, which these passes never build.
+//!
+//! A crate's answer is the lint's own (`super::linted`): its first red pass in order, else its last, its count summed; a pass queued
+//! after its crate's red one is not run (`linted_side_by_side`), though one already running beside it ends as it would.
+//! Its `lint` line is written as its last pass ends, its span from its first pass's start.
+//!
+//! MEASURED, ONE WARM RUN A SIDE (2026-12-05, a pool tree, `rust lint --own HEAD` after an edit of `core`, `tree`, `plan`, `task`
+//! and `lane` beside `rustc`'s - 7 crates, `lane` red on its own `similar_names` - the tool prebuilt, the span from the first pass's
+//! start to the last lint line's end): one at a time in the lane 76.8 s (1-minute load 21); wide 70.2 s (load 26, queued crate by
+//! crate) and 94.1 s (load 38, pass by pass). A first wide run in a tree, its places cold, 104.9 s of wall. NO SAVING SHOWN: the
+//! runs' loads differ, and the extra checking each place does of a changed dependency (`rust/gate`, 56 compiled against 28) is
+//! CPU a loaded machine has not got. The places hold 0.40-0.43 GiB each on disk. `L7R_LINT_WIDE=0` is the lane as before.
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::time::SystemTime;
+
+use super::super::cover::next;
+use super::super::{cargo_call, phase, run_in, slot, Ran, World};
+use super::{named, passes, STRICT};
+
+/// The flag that asks for it, the lint's alone.
+pub(in crate::rustc) const FLAG: &str = "--wide";
+/// The knob: how many passes at once; `0` is the small lane, as without the flag.
+const KNOB: &str = "L7R_LINT_WIDE";
+/// THE WIDTH (GUESS, a knob: `L7R_LINT_WIDE`): three. Three cold passes are 1.74 GiB at the measured most (0.58 each, 461 T261),
+/// under a wide slot's 2.0; four would pass it. What would move it: a wide lint's peak measured under the slot's budget at four.
+const WIDTH: usize = 3;
+
+/// How many passes a run of `args` runs at once: none (the lane) but a lint asked `--wide`, then the knob's, else `WIDTH`.
+pub(in crate::rustc) fn width(world: &World, args: &[String]) -> usize {
+    let asked = args.first().is_some_and(|c| c == "lint") && args.iter().any(|a| a == FLAG);
+    if !asked {
+        return 0;
+    }
+    world.root.var(KNOB).trim().parse().unwrap_or(WIDTH)
+}
+
+/// One pass in the place `dir`, under the slot its caller holds: no slot taken, the mark set so nothing under it takes one.
+fn pass(world: &World, words: &[&str], manifest: &Path, dir: &Path) -> (Ran, Option<usize>) {
+    let counted = [words, &[phase::JSON]].concat();
+    let (all, mut env) = cargo_call(world, &counted, manifest, &STRICT, None);
+    env.insert("CARGO_TARGET_DIR".to_owned(), dir.display().to_string());
+    env.insert(slot::MARK.to_owned(), "1".to_owned());
+    phase::counted(run_in(Some(&world.root), &world.cargo, &all, &env))
+}
+
+/// A crate's passes, as far as they have ended: its first start and each pass's outcome in order, `Some(None)` a pass not run
+/// after an earlier red one.
+type Crate = (
+    Option<SystemTime>,
+    Vec<Option<Option<(Ran, Option<usize>)>>>,
+);
+
+/// A crate's answer from its passes' outcomes, in order: the first red, else the last; the count summed, none where one gave none.
+fn joined(mut done: Vec<(Ran, Option<usize>)>) -> (Ran, Option<usize>) {
+    let first = done.remove(0);
+    done.into_iter().fold(first, |(ran, count), (next, more)| {
+        if ran.code == 0 {
+            (next, count.zip(more).map(|(a, b)| a + b))
+        } else {
+            (ran, count)
+        }
+    })
+}
+
+/// The lint of every crate of `owed` side by side, `width` passes at once under one wide slot: each crate's answer, its `lint`
+/// line written.
+///
+/// PASS BY PASS (468 T225, measured 2026-12-05 in a pool tree at load 21-26): every crate's first pass is queued before any crate's second, and a pass whose crate
+/// already has a red pass ended is not run, as the lint one pass at a time runs no pass after a red one. Queued crate by crate, a
+/// crate's red first pass and its second ran side by side, `lane`'s about 24 s each, and the wide run's lint span was 70.2 s against
+/// the lane's 76.8 s on the same six-crate change.
+pub(in crate::rustc) fn linted_side_by_side(
+    world: &World,
+    owed: &[&PathBuf],
+    width: usize,
+) -> BTreeMap<PathBuf, Ran> {
+    let mut jobs: Vec<(usize, usize, &[&str])> = owed
+        .iter()
+        .enumerate()
+        .flat_map(|(c, m)| {
+            passes(m)
+                .into_iter()
+                .enumerate()
+                .map(move |(p, words)| (c, p, words))
+        })
+        .collect();
+    jobs.sort_by_key(|&(_, p, _)| p);
+    let places: Vec<PathBuf> = (0..width.min(jobs.len()))
+        .map(|i| world.target.join(format!("lint-wide-{i}")))
+        .collect();
+    let mut env = BTreeMap::new();
+    if let Some(first) = places.first() {
+        env.insert("CARGO_TARGET_DIR".to_owned(), first.display().to_string());
+    }
+    let words = vec!["clippy".to_owned(), "--quiet".to_owned()];
+    let _slot = slot::around_as(world, "lint", owed, &words, &mut env);
+    let crates: Mutex<Vec<Crate>> = Mutex::new(
+        owed.iter()
+            .map(|m| (None, (0..passes(m).len()).map(|_| None).collect()))
+            .collect(),
+    );
+    let answers = Mutex::new(BTreeMap::new());
+    let queue = Mutex::new(jobs.into_iter());
+    std::thread::scope(|s| {
+        for place in &places {
+            let (crates, answers, queue) = (&crates, &answers, &queue);
+            s.spawn(move || {
+                while let Some((c, p, words)) = next(queue) {
+                    let began = SystemTime::now();
+                    let red = {
+                        let mut all = lock(crates);
+                        all[c].0.get_or_insert(began);
+                        all[c].1[..p]
+                            .iter()
+                            .flatten()
+                            .flatten()
+                            .any(|(r, _)| r.code != 0)
+                    };
+                    let done = (!red).then(|| pass(world, words, owed[c], place));
+                    let mut all = lock(crates);
+                    all[c].1[p] = Some(done);
+                    if all[c].1.iter().any(Option::is_none) {
+                        continue;
+                    }
+                    let (start, outcomes) = std::mem::take(&mut all[c]);
+                    drop(all);
+                    let (ran, count) = joined(outcomes.into_iter().flatten().flatten().collect());
+                    // a red lint names its lints on its line (feature 462 T580, `lint::named`)
+                    let lints = (ran.code != 0).then(|| named(&ran.stderr));
+                    let span = (start.unwrap_or(began), ran.code);
+                    phase::wrote_lint(world, owed[c], span, count, lints.as_ref());
+                    lock(answers).insert(owed[c].clone(), ran);
+                }
+            });
+        }
+    });
+    answers
+        .into_inner()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}

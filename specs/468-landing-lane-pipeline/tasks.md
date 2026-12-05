@@ -48,6 +48,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T230 [benefit: 20 min/day, from 2026-12-05: lane-217's fix-up ran an 11.7 min crate-checks that passed coverage and then failed on rustfmt alone, a second 2 min run to mend it] make crate-checks runs format and lint before its coverage build, failing fast: lane-217's fix-up (r261, 2026-12-05) ran crate-checks 11.7 min - coverage green - then failed on rustfmt in guard and ran it again; and reruns across the day's 11 fix-ups came from rustfmt, clippy or a new test failing, not from coverage; order crate-checks as format (and make lint-fix's machine fixes) first, then lint, then the tests and coverage, stopping at the first red, and say in the fix-up brief to run make lint-fix before crate-checks
       research: rendering
+- [ ] T231 validation's wide lint (468 T225, rust/gate/crates/rustc/src/rustc/lint/wide.rs, L7R_LINT_WIDE default 3) showed no saving in one warm run a side: lint span 76.8 s in the lane (load 21) against 70.2 s (load 26) and 94.1 s (load 38) wide on a 7-crate own lint, each place re-checking a changed dependency (rust/gate 56 compiled against 28) - measure it against the lane under matched load at a lane landing (several runs, the static group's wall), and keep the width or set it 0
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

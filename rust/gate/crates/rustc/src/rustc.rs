@@ -505,14 +505,16 @@ fn keep_green(
 }
 
 /// The runs of every owed crate that go together rather than a crate at a time: the coverage (T105, T108) and the tests (feature 449
-/// T160, `side.rs`); a counting-free run (`test-no-counters`) keeps no result, and goes a crate at a time.
+/// T160, `side.rs`), and validation's lint (468 T225, `lint/wide.rs`: `wide` passes at once in one wide slot, where `wide` is not 0); a
+/// counting-free run (`test-no-counters`) keeps no result, and goes a crate at a time.
 fn owed_together(
     world: &World,
     cmd: &str,
     asked: &[(&PathBuf, Option<(Verdict, bool)>)],
-    inputs: Option<&Kept>,
+    (inputs, wide): (Option<&Kept>, usize),
 ) -> BTreeMap<PathBuf, Ran> {
     match cmd {
+        "lint" if wide > 0 => lint::wide::linted_side_by_side(world, &owed_of(asked), wide),
         "cover" => owed_coverage(world, asked, inputs)
             .into_iter()
             .map(|(m, got)| (m, cover_ran(&got)))
@@ -529,14 +531,18 @@ fn owed_coverage(
     asked: &[(&PathBuf, Option<(Verdict, bool)>)],
     inputs: Option<&Kept>,
 ) -> BTreeMap<PathBuf, (cover::Missed, String)> {
-    let owed: Vec<&PathBuf> = asked
+    let (got, said) = covered_each(world, &owed_of(asked), inputs);
+    eprint!("{said}");
+    got
+}
+
+/// The crates whose kept result does not stand.
+fn owed_of<'a>(asked: &[(&'a PathBuf, Option<(Verdict, bool)>)]) -> Vec<&'a PathBuf> {
+    asked
         .iter()
         .filter(|(_, a)| a.as_ref().is_some_and(|(_, stands)| !stands))
         .map(|(m, _)| *m)
-        .collect();
-    let (got, said) = covered_each(world, &owed, inputs);
-    eprint!("{said}");
-    got
+        .collect()
 }
 
 /// THE CALLER'S FILES (feature 451 T86): a file listing, one path a line from the tree's root, the files of the task whose `make
@@ -598,7 +604,20 @@ fn stood_across(
     kept
 }
 
+/// `answer_wide` with no lint in a wide slot: the tests' form.
+#[cfg(test)]
 fn answer(world: &World, cmd: &str, named: &[String], formatting_check: bool) -> Reply {
+    answer_wide(world, cmd, named, formatting_check, 0)
+}
+
+/// The run's answer, a lint's passes `wide` at once in one wide slot where `wide` is not 0 (468 T225, `lint/wide.rs`).
+fn answer_wide(
+    world: &World,
+    cmd: &str,
+    named: &[String],
+    formatting_check: bool,
+    wide: usize,
+) -> Reply {
     let found = crates(&world.root, named);
     let (mut stdout, mut stderr) = (String::new(), String::new());
     if found.is_empty() {
@@ -647,7 +666,7 @@ fn answer(world: &World, cmd: &str, named: &[String], formatting_check: bool) ->
         .collect();
     let mut asked = asked;
     let kept_across = stood_across(world, cmd, &mut asked, inputs.as_ref());
-    let mut together = owed_together(world, cmd, &asked, inputs.as_ref());
+    let mut together = owed_together(world, cmd, &asked, (inputs.as_ref(), wide));
     for (manifest, ask) in asked {
         let shown = shown(world, manifest);
         let Some((verdict, stands)) = ask else {
@@ -779,8 +798,9 @@ fn parse(args: &[String]) -> Option<(&str, Vec<String>, bool)> {
                 (!each.is_empty()).then_some(())?;
                 named.extend(each);
             }
-            // the lane's lint fix (468 T73, `lint/fix.rs`): a lint's alone
-            "--fix" if cmd == "lint" => {}
+            // the lane's lint fix (468 T73, `lint/fix.rs`) and validation's lint, side by side in one wide slot (468 T225,
+            // `lint/wide.rs`): a lint's alone
+            "--fix" | lint::wide::FLAG if cmd == "lint" => {}
             // a filtered run is a `test` run's alone (`only.rs`, feature 451 T435): the rest keep results a part would stand in for
             only::FLAG if cmd == "test" => {
                 only::words(rest.next()?)?;
@@ -895,7 +915,7 @@ fn routed(world: &World, args: &[String]) -> Reply {
         return Reply {
             stdout: String::new(),
             stderr: only::uncrated(args).unwrap_or_else(|| format!(
-                "usage: l7r-gate rust {{{}}} [--crate DIR]... [--check]\n       l7r-gate rust lint --fix --crate DIR...\n       l7r-gate rust test --crate DIR... --only \"FILTER ...\"\n       l7r-gate rust test [--crate DIR]... --own REV\n       l7r-gate rust format --file PATH... [--check]\n       l7r-gate rust test-times --crate DIR...\n",
+                "usage: l7r-gate rust {{{}}} [--crate DIR]... [--check]\n       l7r-gate rust lint --fix --crate DIR...\n       l7r-gate rust lint [--crate DIR]... [--own REV] --wide\n       l7r-gate rust test --crate DIR... --only \"FILTER ...\"\n       l7r-gate rust test [--crate DIR]... --own REV\n       l7r-gate rust format --file PATH... [--check]\n       l7r-gate rust test-times --crate DIR...\n",
                 COMMANDS.join(",")
             )),
             code: 2,
@@ -906,7 +926,7 @@ fn routed(world: &World, args: &[String]) -> Reply {
     } else if args.iter().any(|a| a == "--fix") {
         lint::fix::run(world, &named)
     } else {
-        answer(world, cmd, &named, flag)
+        answer_wide(world, cmd, &named, flag, lint::wide::width(world, args))
     }
 }
 

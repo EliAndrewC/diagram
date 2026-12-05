@@ -85,10 +85,10 @@ fixture "$T/c"
 out=$(cd "$T/c" && STUB_PAIR=1 make --no-print-directory static 2>&1); rc=$?
 [ "$rc" = 0 ] && ok "lint and cover ran at once" || no "lint and cover ran at once" "$(grep -E 'alone|FAILED' <<< "$out")"
 
-echo "== 4. LINT_OWN reaches rust lint --own; a red outside the Rust steps is named =="
+echo "== 4. LINT_OWN reaches rust lint --own, in one wide slot (468 T225); a red outside the Rust steps is named =="
 fixture "$T/d"
 out=$(cd "$T/d" && STUB_RED='check conflict --tracked' make --no-print-directory static LINT_OWN=origin/main 2>&1); rc=$?
-grep -qx 'rust lint --own origin/main' "$T/d/scripts/gates/calls" && ok "lint --own origin/main" || no "lint --own origin/main" "$(grep lint "$T/d/scripts/gates/calls")"
+grep -qx 'rust lint --own origin/main --wide' "$T/d/scripts/gates/calls" && ok "lint --own origin/main" || no "lint --own origin/main" "$(grep lint "$T/d/scripts/gates/calls")"
 seen out -q 'static FAILED: 1 of 17 steps red - check conflict --tracked' && ok "a non-Rust red named" || no "a non-Rust red named" "$(tail -2 <<< "$out")"
 
 echo "== 5. each step writes its own Phase line the moment it ends: a red's kept log and first findings, while coverage still runs =="

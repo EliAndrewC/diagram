@@ -33,6 +33,8 @@
 #
 # Seams for the suite (tests/hooks/test-static-run.sh): STATIC_GATE (the gate launcher), STATIC_LAYOUT (layout_carry.sh),
 # STATIC_ROOT (the tree). LINT_OWN=<rev> reaches `rust lint --own` (462 T581).
+# THE LINT IN ONE WIDE SLOT (468 T225): the lint step asks `--wide`, every owed crate's passes side by side under one wide build slot
+# (`rust/gate/crates/rustc/src/rustc/lint/wide.rs`), where a builder's lint takes the small lane one pass at a time.
 set -uo pipefail
 ROOT=${STATIC_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null)}
 [ -n "$ROOT" ] || { echo "static-run.sh: not in a git tree - run it as make static from the clone or a pool tree" >&2; exit 2; }
@@ -49,9 +51,9 @@ step "check file-scale"               "$G" check file-scale .
 step "check question-size --all"      "$G" check question-size --all
 step "claims coverage --rust"         "$G" claims --root "$ROOT" coverage --rust
 if [ -n "${LINT_OWN:-}" ]; then
-  step "rust lint --own $LINT_OWN"    "$G" rust lint --own "$LINT_OWN"
+  step "rust lint --own $LINT_OWN"    "$G" rust lint --own "$LINT_OWN" --wide
 else
-  step "rust lint"                    "$G" rust lint
+  step "rust lint"                    "$G" rust lint --wide
 fi
 step "rust format --check"            "$G" rust format --check
 step "rust cover"                     "$G" rust cover
