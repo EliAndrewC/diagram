@@ -557,3 +557,5 @@ fn the_process_s_report_is_the_feature_report_written_into_the_tree() {
     let none = super::super::already_built::report(&tree, "9404").unwrap_err();
     has(&none, "no specs/9404-* directory");
 }
+
+mod moot;

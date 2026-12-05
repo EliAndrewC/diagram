@@ -350,3 +350,45 @@ fn the_2026_12_02_case_a_hand_in_whose_eject_was_answered_moot_is_owed_its_landi
         .collect();
     assert_eq!(owed, ["462 T702 Staging"]);
 }
+
+/// RED FIRST (468 T169), the 2026-12-05 case: lane-171 ejected 463 T149,T153,T155's hand-in 562ef8922f (repair r228) - its `eject`
+/// line AND its batch's `landed` line, `"ejected": [..562ef8922f..]` - though the revert was never made, so the change reached
+/// origin/main in lane-172 unreverted. r228 was answered moot at 05:15:58Z, but only the `eject` line was read as answered: the
+/// `landed` line's list still read the hand-in ejected, it was placed on no branch, and at 05:30Z the pool-idle Stop offered the
+/// three as a fresh `KIND=fix JOBS=3` build. A moot answers its batch's `landed` list too; a change ejected beside it, not moot,
+/// stays ejected. Old code: 463 T149 offered, nothing owed.
+#[test]
+fn the_2026_12_05_case_a_moot_answers_its_batch_s_landed_ejected_list_too() {
+    let (_dir, clone) = world("mooted-landed", &format!("462 all{WORDS}\n"));
+    put(
+        &clone.join("specs/462-efficiency-backlog/tasks.md"),
+        "- [ ] T149 [bugfix] on main, its eject answered moot\n- [ ] T150 [bugfix] ejected beside it, not moot\n",
+    );
+    let mooted = commit(&clone, "462 T149: on main, unreverted");
+    let ejected = commit(&clone, "462 T150: ejected beside it");
+    git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    let moot = format!("{{\"utc\": \"2026-12-05T05:15:58Z\", \"event\": \"moot\", \"repair_of\": \"r228\", \"moot\": \"already built - unreverted on main\", \"detail\": \"462 T149\", \"changes\": [\"{mooted}\"], \"handed\": [\"462 T149\"]}}\n");
+    put(
+        &clone.join(".git/builder-pool.log"),
+        &[done("462 T149", &mooted), done("462 T150", &ejected), moot].concat(),
+    );
+    let lane = clone.join(".git/l7r-lane/lane.jsonl");
+    let log = [
+        std::fs::read_to_string(&lane).unwrap(),
+        format!("{{\"event\": \"eject\", \"batch\": \"lane-171\", \"change\": \"{mooted}\", \"repair\": \"r228\", \"why\": \"revert\"}}\n"),
+        format!("{{\"event\": \"eject\", \"batch\": \"lane-171\", \"change\": \"{ejected}\", \"repair\": \"r227\", \"why\": \"revert\"}}\n"),
+        format!("{{\"event\": \"landed\", \"batch\": \"lane-171\", \"landed\": [], \"ejected\": [\"{ejected}\", \"{mooted}\"]}}\n"),
+    ]
+    .concat();
+    put(&lane, &log);
+    let r = ranked(&clone, "");
+    let offered = names(&r.work);
+    assert!(!offered.contains(&"462 T149".to_owned()), "{offered:?}");
+    assert!(offered.contains(&"462 T150".to_owned()), "{offered:?}");
+    let owed: Vec<String> = r
+        .owed
+        .iter()
+        .map(|o| format!("{} {:?}", o.name(), o.at))
+        .collect();
+    assert_eq!(owed, ["462 T149 Main"]);
+}

@@ -242,14 +242,50 @@ pub fn read(clone: &Path, common: &Path, open_of: &dyn Fn(&str) -> Vec<String>) 
 /// hand-in 7207d05bfe stood on staging, check-668's eject of it could not make its revert (integrate repair r142), and
 /// `make repair-moot R=r142` answered the repair - its change stands (a moot needs the change's added lines standing on the
 /// branch, the lane crate's `moot.rs`). Read as ejected still, the hand-in was placed on no branch and `make builder-next`
-/// re-picked the built task. Only `eject` lines are dropped: a `landed` line's `ejected` list is that landing's own word.
+/// re-picked the built task.
+///
+/// AND THAT CHANGE OUT OF ITS BATCH'S `landed` LINE'S `ejected` LIST (468 T169, the 2026-12-05 case): lane-171 ejected 463
+/// T149,T153,T155's 562ef8922f (repair r228) by an `eject` line and its `landed` line's list both, the revert never made; r228 was
+/// answered moot, the list still read the hand-in ejected, and the pool-idle Stop offered the three as a fresh build. The list is
+/// the landing's record of the same eject, so the moot answers it too - for that batch and change alone: a change ejected beside it,
+/// or ejected again in a later batch, stays ejected.
+// GUARD_EDIT_OK: feature 468 T169 - a moot answers its batch's landed line's ejected list too
 fn unmooted(lane: Vec<serde_json::Value>, pool: &[serde_json::Value]) -> Vec<serde_json::Value> {
+    let answered = |l: &serde_json::Value| {
+        l["event"] == "eject"
+            && l["repair"]
+                .as_str()
+                .is_some_and(|r| crate::lane_log::mooted(pool, r).is_some())
+    };
+    // (batch, change) of each eject a moot answers
+    let mooted: Vec<(String, String)> = lane
+        .iter()
+        .filter(|l| answered(l))
+        .filter_map(|l| {
+            Some((
+                l["batch"].as_str()?.to_owned(),
+                l["change"].as_str()?.to_owned(),
+            ))
+        })
+        .collect();
     lane.into_iter()
-        .filter(|l| {
-            l["event"] != "eject"
-                || l["repair"]
-                    .as_str()
-                    .is_none_or(|r| crate::lane_log::mooted(pool, r).is_none())
+        .filter(|l| !answered(l))
+        .map(|mut l| {
+            let batch = l["batch"].as_str().unwrap_or_default().to_owned();
+            let landed = l["event"] == "landed";
+            let list = l
+                .get_mut("ejected")
+                .and_then(serde_json::Value::as_array_mut);
+            if let Some(list) = list.filter(|_| landed) {
+                list.retain(|c| {
+                    !c.as_str().is_some_and(|c| {
+                        mooted
+                            .iter()
+                            .any(|(b, m)| *b == batch && crate::lane_log::names(m, c))
+                    })
+                });
+            }
+            l
         })
         .collect()
 }

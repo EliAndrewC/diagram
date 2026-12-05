@@ -732,6 +732,7 @@ fn a_mooted_repair_s_tree_is_logged_released_and_said_in_one_line() {
         "r9",
         "fixed by 9b15",
         "repair-moot: r9 answered moot (on staging)\n",
+        "nothing owed",
     );
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     let want = format!("builder-done: repair r9 answered moot as already built (repair-moot: r9 answered moot (on staging)); {} freed - nothing owed\n", tree.display());

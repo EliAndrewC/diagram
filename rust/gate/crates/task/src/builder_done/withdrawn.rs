@@ -34,9 +34,10 @@ impl Found {
 
 impl Found {
     /// A LANE REPAIR FOUND ALREADY BUILT (468 T143), answered moot as `make repair-moot` answers it (`said` its line): a `withdrawn`
-    /// line on the pool's log naming the repair, no commit and no done ref, the tree released, the starts ended, ONE line.
+    /// line on the pool's log naming the repair, no commit and no done ref, the tree released, the starts ended, ONE line - its end
+    /// `owed` (468 T169: `nothing owed`, or the tick its tasks still owe where the hand-in could not tick them).
     #[must_use]
-    pub fn mooted(&self, repair: &str, evidence: &str, said: &str) -> Reply {
+    pub fn mooted(&self, repair: &str, evidence: &str, said: &str, owed: &str) -> Reply {
         let env = Env::live();
         let (p, tree) = (&self.p, &self.tree);
         let line = json!({"utc": env.now, "event": "withdrawn", "tree": tree, "detail": self.holder(), "moot": repair, "evidence": evidence});
@@ -45,7 +46,7 @@ impl Found {
         let _ended =
             l7r_shared::speckit::marks::end_in(&p.common, tree, &self.feature, &self.tasks);
         let out = format!(
-            "builder-done: repair {repair} answered moot as already built ({}); {} freed - nothing owed\n",
+            "builder-done: repair {repair} answered moot as already built ({}); {} freed - {owed}\n",
             said.trim(),
             tree.display()
         );
