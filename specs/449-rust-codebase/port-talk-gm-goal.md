@@ -1079,3 +1079,11 @@ wall-clock time and a token increase below what he would notice, for a coordinat
 The reviewer prices each candidate on all three - his wait, tokens, and the quality lost to missing context - and weighs them
 as he does, never one alone.
 
+For the process reviewer, 2026-12-05 - how often does main conflicting with develop block the handout, and what does it cost? (the GM)
+
+<!-- SOURCE: GM NOTES -->
+> How often does this happen and how much does it delay us in general? ... This seems like a good question to put to the process reviewer in the long run, regardless of what we are able to answer now. But I am also curious.
+<!-- END SOURCE -->
+
+What he asked it of: the session's note that "the same main-vs-develop conflict in segment.rs is blocking every new builder tree" until promotion takes main into develop. The mechanism, as the session read it: a validation batch's fix-up commit lands on main; later hand-ins already on develop edited the same file; at start-base develop every new tree merges origin/main onto develop, so the handout refuses until promotion (often through an integrate repair) takes main in. Two episodes on 2026-12-05 (stamp.rs ~20:00Z, segment.rs ~21:00Z). The reviewer owes: their frequency and cost over a longer window; whether the cause is structural (fix-ups landing on main beside a develop that moved on) and what would remove it (a fix-up landed onto develop too, the handout starting from develop alone when main does not merge, or the like).
+
