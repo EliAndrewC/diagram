@@ -34,6 +34,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T139 the tier review of batch lane-217: finding f267 (edge, on 56fe0d9dcd, 470 T133; carried, not fixed in place, 468 T165) - 470 T133's held block offers `make queue-add F={f} T={t} KIND={kind} WAITS="..."` as the route that records what an unlisted pick waits on, but it builds that command without `MEASURES=`. The unlisted pick's own command does carry it (`shared/src/builder_queue.rs:785`, ` MEASURES={n}` for a measurement). For a measurement pick, `queue-add`'s parser refuses the suggested command with "a measurement names measures=<the things measured>" (`builder_queue.rs:299-300`). So the guard names a route the tool refuses. The fix: build the line from `u.command`, which already carries `MEASURES=`, and append `WAITS=`. Add a case with an unlisted measurement pick.
       research: rendering
+- [ ] T140 [bugfix] 470 T133's pool-idle Stop guard names a pick while the builder count is full: on 2026-12-05 ~21:50Z it refused the Stop for 468 T221 ('/diagram/.worktrees/b3 is free') though 4 trees were held at the count of 4 and make builder-tree refused a brief for exactly that ('4 builders' trees are held, at or past the builder count of 4'), then after SCHED_OK for one pick named the next; read the count (the sampler's stepped one, 470 T66) and the memory line as builder-tree does, and pass the Stop when the tool itself would refuse every pick, quoting that reason; red-first on a full count with a free tree
+      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
