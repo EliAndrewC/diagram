@@ -319,3 +319,32 @@ fn a_resumed_change_main_holds_by_a_hand_push_is_ticked_on_main_with_no_run() {
     assert!(boxes.contains("- [x] T01 one"), "{boxes}");
     assert_eq!(w.refs(), "");
 }
+
+/// RED FIRST (463 T155, step 9's unit B2h): a two-task hand-in kept on its handout's task branch (D5), no done ref beside it, is
+/// batched and landed as one under its done refs is, and the batch's end deletes the branch.
+#[test]
+fn a_hand_in_kept_on_a_task_branch_is_batched_landed_and_its_branch_deleted() {
+    let w = world("lane-run-branch");
+    let sha = w.hand_in("461", "T01,T02", "a.txt", "a\n");
+    for t in ["T01", "T02"] {
+        git(
+            &w.clone,
+            &["update-ref", "-d", &format!("refs/l7r/done/461-{t}")],
+        );
+    }
+    git(
+        &w.clone,
+        &["update-ref", "refs/heads/task/461-T01+T02", &sha],
+    );
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let lines = w.lane();
+    assert_eq!(lines[0]["changes"], json!([sha]));
+    assert!(
+        w.events().contains(&"landed".to_owned()),
+        "{:?}",
+        w.events()
+    );
+    assert_eq!(w.origin_holds("a.txt"), "a");
+    assert_eq!(git(&w.clone, &["for-each-ref", "refs/heads/task/"]), "");
+}

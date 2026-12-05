@@ -431,19 +431,11 @@ fn settle(
     Ok(s)
 }
 
-/// The done refs under `common` that name one of `commits`, deleted.
+/// The done refs and task branches under `common` that name one of `commits` (463 T155, the runner's `done_refs`), deleted.
 pub(crate) fn drop_refs(common: &Path, commits: &[String]) {
-    let (_, refs) = git(
-        common,
-        &[
-            "for-each-ref",
-            "--format=%(refname) %(objectname)",
-            l7r_gate_task::builder_done::REFS,
-        ],
-    );
-    for (name, sha) in refs.lines().filter_map(|l| l.split_once(' ')) {
-        if commits.iter().any(|c| c == sha) {
-            let _ = git(common, &["update-ref", "-d", name, sha]);
+    for (name, sha) in crate::runner::run::done_refs(common) {
+        if commits.contains(&sha) {
+            let _ = git(common, &["update-ref", "-d", &name, &sha]);
         }
     }
 }

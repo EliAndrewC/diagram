@@ -17,15 +17,13 @@ use std::path::Path;
 use l7r_shared::lane_wake;
 use serde_json::Value;
 
-use super::unfinished::{git, lines};
+use super::unfinished::git;
 
 /// The lane log's event of a fix-up folded into the next one.
 pub const EVENT: &str = "folded";
 /// Where a superseded batch's fix-up commit is kept, its batch after it - the name the lane's `end/carry.rs` keeps an ended batch's
 /// fix-up under, so one listing finds both.
 pub const KEPT: &str = "refs/l7r/fixup-ended/";
-/// The tasks' done refs, which a carry spends.
-const DONE: &str = "refs/l7r/done/";
 
 /// The repair `id` was folded into and that repair's batch: the last [`EVENT`] line of the lane's log under the git common
 /// directory `common` naming it with an `into`; none where it was not folded.
@@ -44,22 +42,16 @@ pub fn into(common: &Path, id: &str) -> Option<(String, String)> {
         .next_back()
 }
 
-/// The commit `sha` of batch `batch`'s folded fix-up PARKED from `dir` (any tree of the clone): each done ref at it deleted and the
+/// The commit `sha` of batch `batch`'s folded fix-up PARKED from `dir` (any tree of the clone): each done ref at it, and its
+/// handout's task branch (463 T153, [`super::carry::kept_at`]), deleted and the
 /// commit kept at [`KEPT`]`<batch>` - the done refs moved, none where no done ref stood at it (a carry already spent them, or
 /// none was written). A ref git will not move is left standing and not named.
 #[must_use]
 pub fn park(dir: &Path, sha: &str, batch: &str) -> Vec<String> {
-    let listed = git(
-        dir,
-        &[
-            "for-each-ref",
-            "--format=%(refname)",
-            "--points-at",
-            sha,
-            DONE,
-        ],
-    );
-    let refs = listed.map(|(_, out)| lines(&out)).unwrap_or_default();
+    let mut refs: Vec<String> = super::carry::kept_at(dir, sha)
+        .map(|kept| kept.into_iter().map(|r| r.refname).collect())
+        .unwrap_or_default();
+    refs.dedup();
     if refs.is_empty() {
         return refs;
     }
