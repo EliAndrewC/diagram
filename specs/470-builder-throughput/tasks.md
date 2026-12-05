@@ -38,6 +38,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [x] T115 the lane's headless builder launch (rust/gate/crates/lane/src/dispatch/builder, its argv pinned in tests.rs:73) passes --settings '{"claudeMdExcludes":["<HOME>/.claude/CLAUDE.md"]}' so the user's 5,638-byte CLAUDE.md stops reaching it: probed by T112 2026-12-04, 30,551 -> 28,301 first-call tokens (-2,250), the root file already absent (dev/audits/builder-agent.md) Withdrawn 2026-12-05: already built - fb98000eb3 (470 T109, on staging): dispatch::builder::send_as (rust/gate/crates/lane/src/dispatch/builder.rs:220) extends the headless --agent builder argv with dispatch::cache_flags, which passes --settings {claudeMdExcludes:[OME/.claude/CLAUDE.md, tree CLAUDE.md, main checkout CLAUDE.md]} where the user file exists; pinned in dispatch/tests.rs:186-230
       research: rendering
+- [ ] T116 workflow-hooks lets a marked builder through an agent() call typed general-purpose/claude/none, which loads the root CLAUDE.md, while agentType 'builder' is refused as GUARDED (a defined agent), so no script can send a builder the right way (rust/guard/src/guards/workflow_hooks.rs briefs() calls builder_brief_hooks::verdict, not dispatched; 470 T107 left it)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

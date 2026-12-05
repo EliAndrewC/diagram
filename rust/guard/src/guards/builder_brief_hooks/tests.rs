@@ -283,7 +283,7 @@ fn the_guard_reads_the_clones_pools_answers_and_logs() {
     };
     write(&main.join(".clones/c/.git"), &[held]).unwrap();
     let run = |prompt: &str| {
-        let input = call("general-purpose", prompt);
+        let input = call("builder", prompt);
         let mut s = Session::from_input(&input);
         s.main_seam = Some(main.to_string_lossy().into_owned());
         decide(
@@ -356,7 +356,7 @@ fn the_new_layout_s_pool_trees_are_read_and_held() {
     )
     .unwrap();
     let run = |prompt: &str| {
-        let input = call("general-purpose", prompt);
+        let input = call("builder", prompt);
         let mut s = Session::from_input(&input);
         s.main_seam = Some(main.to_string_lossy().into_owned());
         decide(
@@ -387,4 +387,5 @@ fn the_new_layout_s_pool_trees_are_read_and_held() {
     .is_empty());
 }
 
+mod agent;
 mod resume;

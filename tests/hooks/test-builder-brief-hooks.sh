@@ -54,13 +54,17 @@ expect_block '' "$BRIEF"$'\n'"BUILDER_BRIEF_OK:" 'BUILDER_BRIEF_OK with no reaso
 expect_block '' "Fix 451 T240 in $C/c, the session clone."$'\n'"STOP POINT (fix): red-first, then the plan section." 'make builder-brief T=<task> F=<feature> KIND='
 expect_block general-purpose "Build 451 T237."$'\n'"  STOP POINT: stop at the plan review." 'a STOP POINT line and no BUILDER-BRIEF line'
 
-# --- allowed: the block's marker, borne out by the pool, for each kind
+# --- blocked (470 T107): the block's marker borne out, but the builder sent as another type than the builder agent
+expect_block '' "$M KIND=fix JOBS=1 TREE=$T"$'\n'"Work in $T only." '451 T334'"'"'s builder is sent with no subagent_type'
+expect_block general-purpose "$M KIND=fix JOBS=1 TREE=$T" 'Send the same prompt with subagent_type "builder" and no model.'
+expect_block claude "$M KIND=fix JOBS=1 TREE=$T" 'sent as subagent_type "claude", so it loads the root CLAUDE.md'
+# --- allowed: the block's marker, borne out by the pool, for each kind, on the builder agent
 for k in fix measurement build-half closing-half; do
-  expect_allow '' "$M KIND=$k JOBS=1 TREE=$T"$'\n'"Blocks: none"$'\n'"Work in $T only. Job 1: measure the seven crates."
+  expect_allow builder "$M KIND=$k JOBS=1 TREE=$T"$'\n'"Blocks: none"$'\n'"Work in $T only. Job 1: measure the seven crates."
 done
-expect_allow general-purpose "the task's own text first"$'\n'"  $M KIND=fix JOBS=3 TREE=$T"$'\n'"Job 2: fix the reader."
+expect_allow builder "the task's own text first"$'\n'"  $M KIND=fix JOBS=3 TREE=$T"$'\n'"Job 2: fix the reader."
 # --- allowed: a bundle's marker naming both tasks of the tree held for it
-expect_allow '' "BUILDER-BRIEF 451 T299,T282 KIND=fix JOBS=2 TREE=$B"$'\n'"Work in $B only."
+expect_allow builder "BUILDER-BRIEF 451 T299,T282 KIND=fix JOBS=2 TREE=$B"$'\n'"Work in $B only."
 # --- allowed: a check, the claims round, a dispatch naming no pool tree, a longer name, the escape with its reason
 expect_allow spec-fidelity "Review the plan delta; the builder's tree is $T."
 expect_allow impl-drift "$BRIEF"

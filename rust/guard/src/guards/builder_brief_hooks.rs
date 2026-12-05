@@ -20,6 +20,9 @@
 //! - a marker whose kind is not one of the four, or whose jobs are past three (a marker edited by hand);
 //! - a marker whose tree the pool does not hold for its task - for every task of a bundle (`T=a,b`: one builder, one tree, the
 //!   marker naming both);
+//! - a marker borne out on a dispatch of another type than the builder's own agent (`builder_brief::AGENT`, 470 T107): sent as
+//!   `general-purpose`, `claude` or no type a builder loads both CLAUDE.md files (27,859 bytes), and only a note of the block asked
+//!   for the type (a workflow's `agent()` call is not held to it: a defined type is its `GUARDED` rule's there);
 //! - a `KIND=measurement` brief with a line that orders a source edit. This one is NARROW (`EDITS`): a line opening `Job <n>`,
 //!   `Part <n>` or `Step <n>` that holds `fix`, `fixes`, `implement`, `patch`, `build it` or `red-first`. It does NOT catch an edit
 //!   ordered in a sentence with no such opening ("then fix what you find"), in a numbered list (`(2) ...`), or in other words
@@ -117,6 +120,8 @@ pub(crate) enum Said {
     Edits(Marker, String),
     /// A brief sent by `SendMessage` to a builder that has reported while the knob `builder-reuse` is `fresh` (470 T15).
     Fresh(Marker),
+    /// A marked builder dispatched as another type than the builder's own agent (470 T107): that type (empty for none).
+    Type(Marker, String),
 }
 
 /// Does `prompt` name `tree` - its path, ended there?
@@ -177,6 +182,25 @@ pub(crate) fn verdict(input: &Value, pool: &[Tree]) -> Said {
         return Said::NoMarker(held.tasks.join(","), held.feature.clone());
     };
     judge(m, prompt, pool)
+}
+
+/// An `Agent` call's verdict (470 T107): [`verdict`], and a marker it passes refused unless its type is the builder's own agent
+/// (`builder_brief::AGENT`), which loads no CLAUDE.md. A workflow's `agent()` call is held to [`verdict`] alone: a defined type is
+/// its `GUARDED` rule's there, so the builder's type has no road through a script.
+pub(crate) fn dispatched(input: &Value, pool: &[Tree]) -> Said {
+    let said = verdict(input, pool);
+    let kind = input
+        .get("tool_input")
+        .map_or("", |t| field(t, "subagent_type"));
+    if said != Said::Pass || kind == builder_brief::AGENT {
+        return said;
+    }
+    let prompt = input.get("tool_input").map_or("", |t| field(t, "prompt"));
+    match builder_brief::parse(prompt) {
+        // verdict passed a marker only for a builder's type, its kind, jobs and tree borne out
+        Some(m) if BUILDERS.contains(&kind) => Said::Type(m, kind.to_owned()),
+        _ => said,
+    }
 }
 
 /// The verdict on a `SendMessage` (470 T15) under the builder reuse `reuse`: a message with no marker line passes; with one, the
@@ -279,6 +303,10 @@ pub(crate) fn refusal(said: &Said) -> Option<(String, &'static str)> {
             format!("BLOCKED (builder-brief): this SendMessage sends {} {}'s brief to a builder that has reported, and builder-reuse is\nfresh (make tiers): each task goes to a new builder.\n\nDispatch the block as a new Agent call's prompt ({} printed it).\nNot a brief for that builder? A message line: {TOKEN}: <reason, two words or more>", m.feature, m.task, made(&m.task, &m.feature, &m.kind)),
             "fresh-reuse",
         ),
+        Said::Type(m, kind) => (
+            format!("BLOCKED (builder-brief): {} {}'s builder is sent {}, so it loads the root CLAUDE.md\n(only the `builder` agent omits it).\n\nSend the same prompt with subagent_type \"builder\" and no model.\n{OUT}", m.feature, m.task, if kind.is_empty() { "with no subagent_type".to_owned() } else { format!("as subagent_type \"{kind}\"") }),
+            "not-builder-agent",
+        ),
     })
 }
 
@@ -309,7 +337,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         let reuse = tiers::builder_reuse_at(Path::new(field(&event.input, "cwd")));
         resumed(&event.input, &pool, reuse)
     } else {
-        verdict(&event.input, &pool)
+        dispatched(&event.input, &pool)
     };
     if let Said::Escaped(why) = &said {
         log::fire(
