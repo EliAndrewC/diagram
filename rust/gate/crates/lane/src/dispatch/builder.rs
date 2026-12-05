@@ -348,15 +348,20 @@ pub fn appended(common: &Path, proc: &Path, (batch, repair): (&str, &str)) -> Ap
     // only the processes under the builder: its own `claude -p <prompt>` carries the block's HAND IN line, `make builder-done`
     // and all, so read with it every live builder seemed to be handing in (tier review finding f177 of lane-125)
     let below = descendants(proc, pid);
-    let handing_in = below.iter().any(|p| {
-        let cmd = std::fs::read(proc.join(p.to_string()).join("cmdline")).unwrap_or_default();
-        cmd.windows(HAND_IN.len()).any(|w| w == HAND_IN.as_bytes())
-    });
-    if handing_in {
+    if handing_in(proc, &below) {
         Appended::Rides
     } else {
         Appended::Restart([vec![pid], below].concat())
     }
+}
+
+/// Whether one of `below` (processes in `proc`) runs a hand-in ([`HAND_IN`] on its command line): its builder is never cut.
+#[must_use]
+pub fn handing_in(proc: &Path, below: &[u32]) -> bool {
+    below.iter().any(|p| {
+        let cmd = std::fs::read(proc.join(p.to_string()).join("cmdline")).unwrap_or_default();
+        cmd.windows(HAND_IN.len()).any(|w| w == HAND_IN.as_bytes())
+    })
 }
 
 /// The word of a hand-in's command line (`make builder-done`, `l7r-gate builder-done`): a builder with a process under it running

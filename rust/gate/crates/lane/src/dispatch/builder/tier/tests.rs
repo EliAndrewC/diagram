@@ -235,8 +235,65 @@ fn a_started_builder_runs_until_its_process_ends() {
     let fields = json!({"id": "check-7", "repair": "r1", "line": "lane: check-7 red"});
     let built = owe(&common, &env, &fields).unwrap().unwrap();
     assert!(within(|| super::running(&common, proc)));
-    // 468 T200: a later ejection joined to its repair while it runs starts no second builder - its line rides this one's, no wake
+    // 468 T201: a later ejection joined to its repair while it runs restarts it on the entry as it now stands, in its tree, no wake
     let asked = t.path().join("asked");
+    std::fs::remove_file(&asked).unwrap();
+    take_unread(&common);
+    let joined =
+        json!({"id": "check-8", "repair": "r1", "line": "lane: check-8 red, joined repair r1"});
+    let again = owe(&common, &env, &joined).unwrap().unwrap();
+    assert_ne!(again.sent.pid, built.sent.pid);
+    assert_eq!(again.tree, tree);
+    // the builder briefed before the join stopped (its pid the one this test's owe spawned)
+    assert!(within(|| !l7r_shared::lane_wake::agent::lives(
+        proc,
+        u64::from(built.sent.pid),
+        "check-7-r1"
+    )));
+    assert_eq!(
+        std::fs::read_to_string(&asked).unwrap(),
+        "make builder-brief T=T5 F=468 KIND=fix REPAIR=r1"
+    );
+    let lines = log::read(&common);
+    let owed = &lines[lines.len() - 2];
+    assert_eq!(owed["line"], format!("lane: check-8 red, joined repair r1 - the runner's builder of repair r1, briefed before this join, was stopped and restarted in its tree {} on the entry as it now stands (468 T201): the tree's uncommitted edits are its earlier run's work, carried on, not undone; hand in each task on its own, `make builder-done T=<that task>` (468 T202) - each hand-in commits the whole tree, so set the other tasks' changes aside first; the earlier line: lane: check-7 red", tree.display()));
+    assert_eq!(owed["moved"], true);
+    assert_eq!(owed["pid"], again.sent.pid);
+    assert_eq!(owed[FIELD], tree.to_string_lossy().as_ref());
+    assert_eq!(lines[lines.len() - 1]["move"], "dispatch");
+    assert!(take_unread(&common).is_empty());
+    assert!(within(|| super::running(&common, proc)));
+    crate::dispatch::builder::stop(&[again.sent.pid]);
+    assert!(within(|| !super::running(&common, proc)));
+}
+
+/// A builder whose hand-in runs under it is never cut (468 T201, as 468 T100's restart): the joined line rides its own, no wake.
+#[test]
+fn a_joined_ejection_rides_a_builder_handing_in() {
+    let (t, common) = repo("t201-rides");
+    let proc = Path::new("/proc");
+    let tree = t.path().join("pool-t5");
+    std::fs::create_dir_all(&tree).unwrap();
+    let asked = t.path().join("asked");
+    let sh = shell(t.path(), &asked, &tree);
+    let stub = t.path().join("claude");
+    l7r_gate_core::write_executable(
+        &stub,
+        "#!/bin/sh\nsh -c 'sleep 30; :' builder-done &\nwait\n",
+    );
+    let env = env_of(stub.to_string_lossy().into_owned(), sh);
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    let fields = json!({"id": "check-7", "repair": "r1", "line": "lane: check-7 red"});
+    let built = owe(&common, &env, &fields).unwrap().unwrap();
+    let pid = built.sent.pid;
+    assert!(within(|| crate::dispatch::builder::descendants(proc, pid)
+        .iter()
+        .any(|p| std::fs::read(
+            proc.join(p.to_string()).join("cmdline")
+        )
+        .unwrap_or_default()
+        .windows(12)
+        .any(|w| w == b"builder-done"))));
     std::fs::remove_file(&asked).unwrap();
     take_unread(&common);
     let joined =
@@ -246,15 +303,14 @@ fn a_started_builder_runs_until_its_process_ends() {
     let rode = log::read(&common).pop().unwrap();
     assert_eq!(rode["line"], "lane: check-8 red, joined repair r1");
     assert_eq!(rode["moved"], true);
-    assert_eq!(rode["pid"], built.sent.pid);
+    assert_eq!(rode["pid"], pid);
     assert_eq!(rode[FIELD], tree.to_string_lossy().as_ref());
     assert_eq!(
         rode[BRIEF],
         "make builder-brief T=T5 F=468 KIND=fix REPAIR=r1"
     );
     assert!(take_unread(&common).is_empty());
-    let _ = Command::new("kill")
-        .arg(built.sent.pid.to_string())
-        .status();
+    assert!(super::running(&common, proc));
+    crate::dispatch::builder::stop(&[pid]);
     assert!(within(|| !super::running(&common, proc)));
 }

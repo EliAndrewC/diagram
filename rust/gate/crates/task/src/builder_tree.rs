@@ -628,6 +628,18 @@ fn take(
     let turn = lock(&p.common, env.lock_tries);
     let mut trees = builder_pool::read_all(&p.common);
     large::set(&p.clone);
+    // 468 T201: a repair's tree held for a part of its bundle, a later ejection having joined it, grown to the whole
+    if let Some(i) = grow::wanted(&trees, tasks, feature, keep) {
+        drop(turn);
+        return grow::grow(
+            p,
+            &trees,
+            i,
+            (tasks, feature),
+            (&start.sha, keep.unwrap_or_default()),
+            env,
+        );
+    }
     if let Some(answer) = settled::settled(p, &trees, tasks, feature, env) {
         return answer;
     }
@@ -950,6 +962,7 @@ mod check;
 pub(crate) mod count;
 pub(crate) mod credentials;
 mod env;
+mod grow;
 mod held;
 pub(crate) mod keep;
 mod large;

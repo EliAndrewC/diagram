@@ -45,7 +45,7 @@ pub(super) fn keep_in(
         return Ok(String::new());
     };
     if let Some(shas) = asked.strip_prefix(PICK).and_then(|s| s.strip_prefix(':')) {
-        return picked(p, tree, holder, shas, env);
+        return picked(p, tree, holder, shas, false, env);
     }
     let Some((form, sha)) = asked
         .split_once(':')
@@ -75,16 +75,23 @@ pub(super) fn keep_in(
     Ok(said)
 }
 
-/// Each of `shas` (comma-separated) applied onto `tree` uncommitted and logged (the module's doc): what was said, or the refusal
-/// with the tree put back clean at its HEAD.
-fn picked(p: &Pool, tree: &Path, holder: &str, shas: &str, env: &Env) -> Result<String, String> {
+/// Each of `shas` (comma-separated) applied onto `tree` uncommitted and logged (the module's doc), the first `--stacked` too where
+/// `stacked` (over an apply before it, 468 T201's carried work): what was said, or the refusal with the tree put back clean at its HEAD.
+pub(super) fn picked(
+    p: &Pool,
+    tree: &Path,
+    holder: &str,
+    shas: &str,
+    stacked: bool,
+    env: &Env,
+) -> Result<String, String> {
     let mut said = String::new();
     let all: Vec<&str> = shas.split(',').filter(|s| !s.is_empty()).collect();
     for (i, sha) in all.iter().copied().enumerate() {
         let short = sha.get(..10).unwrap_or(sha);
         let subject = text(&git(&p.clone, &["log", "-1", "--format=%s", sha]).1);
         let named = format!("the lane's ejected {short} (\"{subject}\")");
-        let Some(why) = apply_one(tree, sha, i > 0, env) else {
+        let Some(why) = apply_one(tree, sha, stacked || i > 0, env) else {
             builds_on(p, tree, holder, sha, env);
             let _ = writeln!(said, "builder-tree: it builds on {named}: applied onto the tree's start uncommitted - the builder's done hands it in whole with the fix");
             continue;
@@ -120,7 +127,7 @@ fn picked(p: &Pool, tree: &Path, holder: &str, shas: &str, env: &Env) -> Result<
 /// A no-commit apply of `sha` stopped in conflict in `tree`, kept (468 T51): the keep's `resolve` door run there - each unmerged
 /// path a carry's rule resolves resolved and staged - and the paths still unmerged; or, where the apply left none unmerged (a
 /// refusal, not a conflict), the door failed or the unmerged paths could not be read ([`unmerged_of`]), what to add to the refusal.
-fn conflict_kept(tree: &Path, sha: &str, env: &Env) -> Result<Vec<String>, String> {
+pub(super) fn conflict_kept(tree: &Path, sha: &str, env: &Env) -> Result<Vec<String>, String> {
     let unmerged = || {
         unmerged_of(crate::git_out(
             tree,

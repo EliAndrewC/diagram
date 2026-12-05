@@ -68,7 +68,7 @@ pub(super) fn briefs(p: &Pool, tree: &Path, holder: &str) -> Vec<Value> {
 
 /// The done commits `tree`'s handout to `holder` applied onto its base uncommitted (461 T09, a `builds-on` line each): the work
 /// this hold's commit holds, so its done supersedes their refs.
-pub(super) fn built_on(p: &Pool, tree: &Path, holder: &str) -> Vec<String> {
+pub(crate) fn built_on(p: &Pool, tree: &Path, holder: &str) -> Vec<String> {
     since_held(p, tree, holder, BUILDS_ON)
         .iter()
         .filter_map(|e| e["commit"].as_str().map(str::to_owned))
