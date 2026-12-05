@@ -73,5 +73,3 @@ Written 2026-12-04 (UTC), once step 8 landed (T140) and a hand-in landed through
       research: rendering
 - [ ] T94 (waits: T035 lands) step 11, 463 T81's second part (its builder, 2026-12-01: 'its tick won't show it'): author's claim.rs 'is the MIRROR' refusal still names only the old layout's mirror; name the new layout's .worktrees/ trees in it too, when step 11 removes the old shape's arms
       research: rendering
-- [ ] T163 T159's step (1), carried to a builder: in rust/gate/crates/lane/src/runner/run/tests/end_to_end.rs (T112's E1a world), a test case beside its own with hand-in-ref at branch - a handout on a task branch, its hand-in onto staging, the correctness tier, the lane landing main, the branch deleted at the carry - showing T161's and T162's fixes working in that world (a handout's task branch at its base is not read as a hand-in; a same-tasks handout does not move an uncarried hand-in). The coordinating session writes no code, so T159's test is a builder's; T159's switch (make tiers SET=hand-in-ref=branch) and its record stay the session's own run and wait on this landing
-      research: rendering
