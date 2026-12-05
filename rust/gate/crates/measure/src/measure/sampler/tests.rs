@@ -663,3 +663,13 @@ mod contention;
 mod mem_use;
 mod pids;
 mod stale;
+
+/// 468 T189: a stop or a start's replacement sends TERM to no pid that is not a sampler's - 0 (the caller's own group), 1 (init), past
+/// `i32` (the `kill` program's -1, every process) - asked of the target alone, so no signal is sent whatever the answer.
+#[test]
+fn a_sampler_s_term_targets_no_pid_but_its_own() {
+    for refused in [0, 1, u32::MAX, 1 << 31] {
+        assert_eq!(super::term_target(refused), None, "{refused}");
+    }
+    assert_eq!(super::term_target(4242), Some(4242));
+}

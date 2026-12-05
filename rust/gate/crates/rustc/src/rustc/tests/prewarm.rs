@@ -822,3 +822,36 @@ fn a_pre_warm_that_takes_a_room_slot_marks_it_room() {
     );
     drop(real);
 }
+
+/// 468 T189: a hung build's kill starts no process, so a container at its process limit still ends it - the group's leader and its
+/// member alike. Only a real child's pid is ever passed here: the old body, handed 4294967295, ran `kill -s KILL -- -4294967295
+/// 4294967295`, which procps reads as -1, and ended the container twice (2026-12-05 14:04Z, 14:08Z).
+#[test]
+fn a_hung_build_s_kill_starts_no_process_and_ends_its_group() {
+    use std::os::unix::process::CommandExt as _;
+    let mut leader = Command::new("sleep")
+        .arg("30")
+        .process_group(0)
+        .spawn()
+        .unwrap();
+    let mut member = Command::new("sleep")
+        .arg("30")
+        .process_group(i32::try_from(leader.id()).unwrap())
+        .spawn()
+        .unwrap();
+    crate::rustc::prewarm::kill_group(leader.id());
+    assert!(!leader.wait().unwrap().success());
+    assert!(!member.wait().unwrap().success());
+}
+
+/// 468 T189: no pid that is not a child's is ever a target - 0 (the caller's own group), 1 (init, its group everything), past
+/// `i32` (the old program's -1) - asked of the targets alone, so no signal is sent whatever the answer.
+#[test]
+fn a_hung_build_s_kill_targets_no_group_but_a_child_s() {
+    use crate::rustc::prewarm::kill_targets;
+    for refused in [0, 1, u32::MAX, 1 << 31] {
+        assert_eq!(kill_targets(refused), Vec::<i32>::new(), "{refused}");
+    }
+    assert_eq!(kill_targets(2), vec![-2, 2]);
+    assert_eq!(kill_targets(4242), vec![-4242, 4242]);
+}

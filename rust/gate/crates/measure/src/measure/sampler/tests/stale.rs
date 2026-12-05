@@ -91,6 +91,13 @@ fn a_start_replaces_a_running_sampler_whose_program_was_deleted() {
     );
     let new = super::super::running(&env).unwrap();
     assert_ne!(new, old);
+    // 468 T189: the old one ended, not left running beside the new (its TERM by kill(2), never a `kill` program that cannot start
+    // at the container's process limit); gone, or a zombie until reaped (one look every 20 ms, for 5 s at most)
+    let ended = (0..250).any(|_| {
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        super::super::began(&env.proc, old).is_none()
+    });
+    assert!(ended);
     let log = lines(&env.common.join(super::super::DIR).join("sampler.log"));
     assert!(
         log.iter().any(|l| l.ends_with(&format!(
