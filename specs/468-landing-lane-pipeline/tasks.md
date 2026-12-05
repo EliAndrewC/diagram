@@ -36,6 +36,10 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T218 the lane names an empty red unit and ejects a change when make land's own stamp re-check refuses after green gates: lane-216 run 1 (code 2, red []) logged 'red in  on 468 T210' and ejected 068f7e80e9 as r259, the red being hooks-test keeping 35 suites across fix-up 5871c8ef87 with no hooks stamp (mended by r259) - a stamp refusal after green gates should read as the lane's own red (rust/gate/crates/lane attribute, land/long_runs.rs 'still refuses'), not a bisect to a change
       research: rendering
+- [ ] T219 the lane's fix-up and repair builders start outside the builder count (the GM, 2026-12-05): a runner-started fix-up or repair builder (lane-dispatch runner, dispatch/builder/tier.rs and the lane's fixup dispatch) no longer counts toward L7R_BUILDERS and is never refused for the count - it still passes the memory line like any brief and its compiles and tests still take the build slots (the wide slots, the small lane), so a busy machine holds it at its first compile, not at its start; the GM: the builder's start and non-compile work are light, its CPU and RAM go to compiles and tests that are already rationed; red-first on a full pool: a fix-up builder still starts
+      research: rendering
+- [ ] T220 measure where a validation fix-up builder's time goes (the GM, 2026-12-05: 27 fix-ups today, median 11.0 min start to hand-in, 346 min in all, against 1.7 min median to start): from the runner-started fix-up builders' own transcripts (l7r-lane/agents/*.log) and the Phase events of their trees, split each into the agent's startup and reading of the brief and findings, its thinking and edits, its compiles (warm or cold tree), its checks (make builder-checks and others), and its hand-in; per class of red (lint, coverage, review prose or edge, test); the 3 largest shares with figures, and the levers they point to, each filed
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
