@@ -1294,6 +1294,18 @@ The run's stop rule held 18 follow-ups. The GM, asked which to release: "yes ple
 
 Headless builders DO read the fixed prefix from cache: 29 builder launches over two days each read 11.7-13.0k tokens (the system prompt and tools) on their first request and wrote ~20k. In-session general-purpose subagents read a median 18.7k and wrote ~23k; defined-agent subagents (spec-fidelity, escalation-check, ...) usually read 0 and wrote 7-14k. The ~20k each launch writes is per-launch content placed before stable content: the working directory and environment, then both CLAUDE.md files, the git status and the brief. Under the prompt-cache rule above, the fix is order - the stable text ahead of the tree and git status - filed as a 470 task (the cache order).
 
+## Validation skips the hook tests when no hook changed (the GM, 2026-12-05)
+
+**DECIDED** (the GM, ~18:55Z, dictated, then "So please make that change now"): "we want to run all hook tests if any hook has
+changed since the last time we ran the full hook tests in a validation. However, if no hook has changed, then I think it is a
+waste of time and CPU and everything to be rerunning them. ... our hook tests are essentially, in a lot of ways, just a
+different project ... I am not concerned about map generation code breaking our hook tests. ... Even though it is run side by
+side, I think that just the effect on CPU and memory alone is enough for us to want to skip it in that case." Why the rest of
+the gate does not get the same rule, in his words: "our code base can have things interact in weird ways, and you can have a
+unit test fail in one place because of code in a totally different place". This amends 461 FR-008 for hooks-test alone, by his
+words. Built as 468 T208. Figures: hooks-test ran a median 119 s per full gate on 2026-12-05 (12 full gates; lane-213's 4.3
+min under load), beside the static group. What would reopen it: a hooks-test red that a change outside the hook paths caused.
+
 ## Validation re-runs only what the fix-up touched (the GM, 2026-12-05)
 
 **DECIDED** (the GM, ~18:15Z, dictated): "I feel like the rerun gate should be partial, right? I mean, even if they rerun fast,
