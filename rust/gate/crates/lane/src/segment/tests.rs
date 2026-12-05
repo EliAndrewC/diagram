@@ -15,7 +15,7 @@ fn segment(dir: &Path) -> String {
 }
 
 fn lines(dir: &Path, lines: &[serde_json::Value]) {
-    let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
+    let text: String = lines.iter().map(|l| l.to_string() + "\n").collect();
     put(dir, ".git/l7r-lane/lane.jsonl", &text);
 }
 
