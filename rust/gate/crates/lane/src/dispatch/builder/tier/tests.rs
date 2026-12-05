@@ -238,7 +238,7 @@ fn a_started_builder_runs_until_its_process_ends() {
     // 468 T200: a later ejection joined to its repair while it runs starts no second builder - its line rides this one's, no wake
     let asked = t.path().join("asked");
     std::fs::remove_file(&asked).unwrap();
-    take_unread(&common);
+    let _ = take_unread(&common);
     let joined =
         json!({"id": "check-8", "repair": "r1", "line": "lane: check-8 red, joined repair r1"});
     assert_eq!(owe(&common, &env, &joined), Ok(None));
