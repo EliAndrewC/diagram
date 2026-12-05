@@ -23,7 +23,11 @@ fn trailer(name: &str) -> String {
 fn transcript(config: &Path, id: &str, lines: &[serde_json::Value]) {
     let dir = config.join("projects").join("-diagram");
     std::fs::create_dir_all(&dir).unwrap();
-    let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
+    let text: String = lines.iter().fold(String::new(), |mut text, l| {
+        text.push_str(&l.to_string());
+        text.push('\n');
+        text
+    });
     std::fs::write(dir.join(format!("{id}.jsonl")), text).unwrap();
 }
 

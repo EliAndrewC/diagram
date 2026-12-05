@@ -20,10 +20,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T191 [bugfix] the last started kill programs and an unguarded kill(2): rust/guard/src/guards/idle_tests_hooks.rs:363 and :379-382 still start /bin/kill (unstartable at pids.max 2,048, and procps reads pid 4294967295 as -1, every process - killed the container twice 2026-12-05 14:04Z/14:08Z under 468 T189's red run); rust/gate/crates/lane/src/dispatch/builder.rs signal() (468 T188) sends to any i32, so a pid 1 or 0 handed to stop() or kill_group would be kill(-1)/kill(0) - hold targets to pid > 1 as T189's kill_targets/term_target do
       research: rendering
-- [ ] T196 [bugfix] make builder-done's lost-work notice names another task's branch tip that is a take-main merge as NEVER REACHED STAGING (lost work): on 2026-12-05 470 T125's hand-in printed it for task/463-T035+T190 01670440b3 ('take main: origin/main fd9f5c43d4 merged into develop'), whose own hand-in 992e0eccd2 reached staging 1 minute later; hold the notice to a branch whose builder is released and whose tip carries change not reachable from staging (a take-main merge's content reaches staging through the hand-in)
-      research: rendering
-- [ ] T197 [bugfix] rust/gate/crates/task/src/builder_done.rs:72 TRAILER hardcodes 'Co-Authored-By: Claude Fable 5.2' on every hand-in, but builders inherit the session's model (Opus 5.5 today, 2026-12-05, 470 T125's report): write the trailer from the model the session runs (its attribution line, or an env the session sets), never a constant
-      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
