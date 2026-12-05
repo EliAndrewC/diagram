@@ -239,7 +239,7 @@ fn section(ask: &Ask, target: &str) -> String {
         .args(["--no-print-directory", "-C"])
         .arg(&ask.root)
         .arg(target)
-        // every queue of the clone, never the one feature the session's environment names
+        // every queue of this repository, never the one feature the session's environment names
         .env_remove("SPECIFY_FEATURE")
         .output();
     let text = match out {

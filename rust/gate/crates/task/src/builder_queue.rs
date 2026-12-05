@@ -4,7 +4,7 @@
 //! state, the overlap rule and the next entry are `l7r_shared::builder_queue`'s, which the Stop guard reads too
 //! (`rust/guard/src/guards/pool_idle_hooks.rs`); this module is the three commands over it and `make builder-done`'s first line.
 //!
-//! - `make queue [F=<feature>]` lists `specs/<feature>/queue.txt` (every queue of the clone where no feature is named), each
+//! - `make queue [F=<feature>]` lists `specs/<feature>/queue.txt` (every queue of this repository where no feature is named), each
 //!   entry with its state computed: landed, built, in flight, waiting on what, READY. A malformed line is an error naming the
 //!   line, and nothing is listed.
 //! - `make queue-add T= KIND= [JOBS= MEASURES= LOAD=1 CRATE= FILES= WAITS= NOTE=]` appends one entry, read back through the one

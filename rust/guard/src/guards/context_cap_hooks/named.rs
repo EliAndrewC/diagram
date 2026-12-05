@@ -7,7 +7,7 @@
 //! WHY THE BRIEF, NOT THE TASK ID in the name: the task the cap reads is its call's line's (`filed_at`), the first `T<n>` of a bundle's
 //! description, while a bundle's build-half file names every member; and a task id is matched only by guessing at name forms. The
 //! brief is the one text that says which file this builder was told to write, read where the split already reads it (its first row).
-//! Only a name in THIS clone's handoffs directory counts: a brief's path elsewhere gives its file name, never another directory.
+//! Only a name in THIS repository's handoffs directory counts: a brief's path elsewhere gives its file name, never another directory.
 
 use std::path::{Path, PathBuf};
 

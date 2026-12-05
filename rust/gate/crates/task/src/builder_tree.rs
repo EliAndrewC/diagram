@@ -24,7 +24,7 @@
 //!   release brings the tree to HEAD too, so its HEAD at the next handout is no measure of what its cache last built. The
 //!   handout's commit is kept beside it (`prewarm-base`, where the tree's own work starts). Its output is `prewarm.log` there; a
 //!   pre-warm that cannot start is said and the handout stands; `L7R_PREWARM=0` starts none.
-//! - THE SAMPLER (451 T274): every handout asks `l7r-gate measure sampler start` for the clone's memory and load sampler, which
+//! - THE SAMPLER (451 T274): every handout asks `l7r-gate measure sampler start` for this repository's memory and load sampler, which
 //!   starts one where none is running, so the samples the builder count is certified from never wait on a session remembering
 //!   to start them (the three- and four-at-once batches of 2026-11-26 ran unsampled). What it says is said; nothing it does
 //!   fails the handout; `L7R_SAMPLER=0` asks for none.
@@ -454,8 +454,8 @@ fn prewarm(p: &Pool, tree: &Path, base: &str, head: &str, env: &Env) -> String {
     }
 }
 
-/// THE SAMPLER, ASKED FOR (451 T274): the clone's memory and load sampler started where none is running, by the gate's own
-/// `measure sampler start` run in the clone. What it said, or that it could not be asked; never a failed handout.
+/// THE SAMPLER, ASKED FOR (451 T274): this repository's memory and load sampler started where none is running, by the gate's own
+/// `measure sampler start` run at this repository's root. What it said, or that it could not be asked; never a failed handout.
 fn sampler(p: &Pool, env: &Env) -> String {
     let Some((program, args)) = env.sampler.split_first() else {
         return String::new();

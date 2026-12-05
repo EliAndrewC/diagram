@@ -49,7 +49,7 @@ fn the_queue_is_listed_with_each_state_computed() {
         tree.display()
     );
     assert_eq!(said.stdout, want);
-    // no feature named: every queue of the clone, from a pool tree too
+    // no feature named: every queue of this repository, from a pool tree too
     assert_eq!(ask("queue", &[], &tree).stdout, want);
     assert_eq!(ask("queue", &[""], &root).stdout, want);
     // an entry whose make builder-done commit is on the pool's log reads built, its landing owed
