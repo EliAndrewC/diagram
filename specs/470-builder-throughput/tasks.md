@@ -36,6 +36,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T114 [bugfix] the tooling run stalled 11 hours with nothing able to wake the coordinator (2026-12-04 13:24Z to 12-05 00:43Z; found by the GM: 'I don't see any messages after 8:24am - did this entire thing just not even start?!'). At 13:24Z every handout was refused (develop lacked take-main repair r213's merge), the coordinator ended its turn with POOL_IDLE_OK, no builder or agent was running, and its one background `make lane-wait` (alive since 12-04 ~11:00Z) woke on nothing: develop moving, lane-163/164/165 landing (informational lines, 468 T129) and owed #158 coming due all reach the session only at its next prompt. Fix, with no new Stop block (the GM asked that it cost no extra turns or false alarms; the existing no-lane-wait Stop guard already keeps one wait running): lane-wait returns when builders are idle and a handout would now succeed, and when an owed item comes due; test it on this exact sequence
       research: rendering
+- [ ] T115 the lane's headless builder launch (rust/gate/crates/lane/src/dispatch/builder, its argv pinned in tests.rs:73) passes --settings '{"claudeMdExcludes":["<HOME>/.claude/CLAUDE.md"]}' so the user's 5,638-byte CLAUDE.md stops reaching it: probed by T112 2026-12-04, 30,551 -> 28,301 first-call tokens (-2,250), the root file already absent (dev/audits/builder-agent.md)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
