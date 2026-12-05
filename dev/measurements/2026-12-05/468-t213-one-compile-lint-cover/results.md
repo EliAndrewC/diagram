@@ -14,8 +14,11 @@ The GM, 2026-12-05: can the cover step's instrumented test build lint at the sam
   - Against a whole-family lint (every crate, every pass), the combined build plus its leftover passes saves time: 275 s becomes
     192 s warm (-30%), and cold saves most of the lint's 445 s.
   - Against the own-crate lint validation runs now (`lint --own`: after a `core` touch, `core`'s three passes, 2.1-4.7 s warm), it
-    is slower: about 81 s against about 51 s. It does lint every crate the change rebuilds, not only the changed ones.
-  - **Declined** as a replacement for validation's lint. Recorded as a priced lever, not filed.
+    costs more CPU: 238 and 193 CPU s in the two warm rounds against the cover build's 82 and 105, plus the own-crate lint's few
+    seconds - the combined build lints every crate the change rebuilds, not only the changed ones. The wall time is not settled:
+    the two rounds overlap and the warm difference changes sign with the load at each start (r1 combined 102.4 s against cover
+    28.1 s, r2 59.5 s against 67.8 s), so the means (about 81 s against about 51 s) are no verdict.
+  - **Declined** as a replacement for validation's lint, on the CPU figure. Recorded as a priced lever, not filed.
 - **`-D warnings` breaks the cover build.** A red under `-D warnings` stops cargo, so coverage is lost for every crate not yet
   built. The 2026-12-05 run stopped at 374.7 s with exit 101 on `lane`'s reds. A combined build must run with `--cap-lints warn` and
   read the warnings (below).
@@ -86,8 +89,9 @@ What the combined build does not compile, so cannot lint, over the 32-crate grou
 
 ## Cost (the 32-crate group)
 
-Two runs a cell where two are given (r1, r2), one where one is given. The coordinator cut the third round at 1 h 50 min, and the
-third cold cover run was stopped part-way, so it is not counted. The per-run lines are in `runs.txt`.
+Two runs a cell where two are given (r1, r2), one where one is given; the task line asked for three. The coordinator cut the third
+round at 1 h 50 min, and the third cold cover run was stopped part-way, so it is not counted. With two rounds, a wall comparison
+whose rounds overlap is unsettled; the CPU figures agree in both rounds. The per-run lines are in `runs.txt`.
 
 | variant | cold wall s | cold CPU s | cold peak anon / RSS-sum GiB | warm wall s | warm CPU s | warm peak anon / RSS-sum GiB |
 |---|---|---|---|---|---|---|
@@ -105,9 +109,12 @@ Means in brackets. Reading:
 - **Warm:** apart is 48 + 227 = 275 s wall and 278 CPU s. Combined is 81 + 111 = 192 s and 334 CPU s: -83 s wall, +56 CPU s.
   The lint's warm figure carries `lane`'s two red passes, 24-28 s each, which run again every time because a red pass keeps no
   result. On a clean base it would be about 50 s lower.
-- **Own-crate lint (validation, `lint --own`):** after the `core` touch that is `core`'s three passes, 1.6 + 0.2 + 0.1 s and
-  4.1 + 0.3 + 0.3 s in the two warm runs. Cover plus own lint is about 51 s. The combined build is about 81 s, plus `core`'s
-  leftover `--lib` (0.2 s).
+- **Own-crate lint (validation, `lint --own`):** after the `core` touch that is `core`'s three passes, 4.1 + 0.3 + 0.3 s (r1) and
+  1.6 + 0.2 + 0.1 s (r2) - `core`'s step lines of the whole-family lint's warm runs (`own-lint-steps.txt`), not a `lint --own`
+  run of its own, so they may sit under one. On CPU the combined build costs 238 and 193 s against the cover build's 82 and 105 s
+  plus those few seconds, more in both rounds. On wall, cover plus own lint is about 51 s and the combined build about 81 s, plus
+  `core`'s leftover `--lib` (0.2 s), but the rounds overlap (r1 102.4 against 28.1 + 4.7 s, r2 59.5 against 67.8 + 1.9 s), so
+  the wall comparison is not settled.
 - **Memory:** the combined build's peaks sit in the cover build's class (anonymous 3.4-4.6 GiB cold, 1.5 warm). Clippy adds no
   memory class.
 
@@ -134,3 +141,4 @@ Means in brackets. Reading:
 - `findings.sh`: a stderr's findings.
 - `runs.txt`: every run's result line and the load at its start.
 - `findings.txt`: the seeded and clean findings per variant.
+- `own-lint-steps.txt`: `core`'s three lint step lines from the whole-family lint's two warm runs, the own-crate lint figures.

@@ -1,0 +1,12 @@
+core's three lint passes, the 'own-crate lint' figures of results.md: the lines of rust/gate/crates/core in the whole-family
+lint's warm runs (cost-lint-warm-<r>.steps, run.sh's step lines), copied 2026-12-05 by 468 T213's fix-up (f269). They ran
+inside that run, after 'gate' and the crates before core in its order had checked core as a dependency, so they may sit
+under a lint --own run of core alone; no such run was made.
+r1 warm:
+step gate/crates/core [--all-targets] rc=0 wall=4.087063
+step gate/crates/core [--all-targets --all-features] rc=0 wall=.335718
+step gate/crates/core [--lib] rc=0 wall=.326000
+r2 warm:
+step gate/crates/core [--all-targets] rc=0 wall=1.595214
+step gate/crates/core [--all-targets --all-features] rc=0 wall=.179317
+step gate/crates/core [--lib] rc=0 wall=.139964

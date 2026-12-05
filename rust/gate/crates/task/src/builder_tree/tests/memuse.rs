@@ -414,11 +414,11 @@ fn an_ordinary_handout_yields_to_no_repair_the_session_holds() {
 }
 
 #[test]
-fn the_session_s_repair_is_yielded_to_once_the_runner_gives_its_fix_up_back() {
-    // 468 T155 made the yield read a fix-up the runner holds for its gate's end (moved, deferred) as owed; 468 T219 reverses that
-    // half (the runner's own repair keeps no room, `no_room_is_kept_for_a_repair_the_lane_s_runner_briefs_itself`): once the
-    // runner gives the fix-up back - its line written unmoved, a refused brief or a builder that handed in nothing - the session
-    // briefs it, and an ordinary handout yields to it again
+fn an_ordinary_handout_yields_to_a_fix_up_the_runner_holds_for_its_gate_s_end() {
+    // 468 T155: a fix-up filed early is written `owed` moved and deferred, the lane's runner's to brief; the queue passes it over
+    // as the runner's (468 T141), and the yield read it as no repair owed. Kept by 468 T219's fix-up (f268): the room is the
+    // runner's brief's at its gate's end, else that brief is refused at the line and falls to the session. Once the runner gives
+    // the fix-up back (its line written unmoved), the session's brief is yielded to as ever
     let (dir, root) = world("pool-memuse-deferred");
     let mut e = env(&dir);
     at_peak(&e.proc, &root);
@@ -459,9 +459,9 @@ fn the_session_s_repair_is_yielded_to_once_the_runner_gives_its_fix_up_back() {
 }
 
 #[test]
-fn no_room_is_kept_for_a_repair_the_lane_s_runner_briefs_itself() {
-    // RED FIRST (468 T219; 2026-12-05, the coordinator: an ordinary brief refused "the lane's owed repair ... holds no tree yet"):
-    // a repair the runner starts itself waits on no session's brief, so the room the yield kept for it held ordinary briefs back
+fn the_runner_s_own_brief_yields_to_no_repair() {
+    // 468 T219: the runner's own brief starts outside the builder count and yields to no repair, its own deferred fix-up or a
+    // repair the session must brief; an ordinary handout still yields to both (468 T155, kept by the fix-up of f268)
     let (dir, root) = world("pool-memuse-runner");
     let mut e = env(&dir);
     at_peak(&e.proc, &root);
@@ -488,17 +488,19 @@ fn no_room_is_kept_for_a_repair_the_lane_s_runner_briefs_itself() {
     let was = std::fs::read_to_string(&lane).unwrap();
     put(&lane, &format!("{was}{{\"utc\": \"2026-12-05T12:00:01Z\", \"event\": \"owed\", \"batch\": \"lane-1\", \"repair\": \"r1\", \"line\": \"lane: ...\", \"moved\": true, \"deferred\": true}}\n"));
     let ordinary = run(&words(&["take", "T03", "9001-x"]), &root, &e);
-    assert_eq!(ordinary.code, 0, "{}", ordinary.stderr);
-    // a repair the session must brief is still yielded to, but not by the runner's own brief
+    assert_eq!(ordinary.code, 2, "{}", ordinary.stderr);
+    assert!(
+        ordinary
+            .stderr
+            .contains("the lane's owed repair 9001 T02 (repair r1) holds no tree yet"),
+        "{}",
+        ordinary.stderr
+    );
+    // a repair the session must brief is yielded to as well, but not by the runner's own brief
     owe(&root, "r2", "T04");
     let held = run(&words(&["take", "T05", "9001-x"]), &root, &e);
     assert_eq!(held.code, 2, "{}", held.stderr);
-    assert!(
-        held.stderr
-            .contains("the lane's owed repair 9001 T04 (repair r2) holds no tree yet"),
-        "{}",
-        held.stderr
-    );
+    assert!(held.stderr.contains("(repair r2)"), "{}", held.stderr);
     e.lane_agent = true;
     let runner = run(&words(&["take", "T02", "9001-x"]), &root, &e);
     assert_eq!(runner.code, 0, "{}", runner.stderr);
