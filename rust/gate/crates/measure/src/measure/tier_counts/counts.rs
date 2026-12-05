@@ -67,6 +67,11 @@ pub struct Counts {
     pub built_on: Vec<String>,
     /// A hold's first owed line to the held change's landing or its `integrate` entry.
     pub hold: Span,
+    /// Each episode of handouts refused because `origin/main` would not merge onto `develop` (468 T221): its first `base-refused`
+    /// line of the pool's log to the `base-cleared` line ending it.
+    pub main_blocked: Span,
+    /// The `base-refused` lines of the episodes `main_blocked` counts.
+    pub main_refusals: usize,
 }
 
 /// Whether `v[key]` is an array holding the text `sha`.
@@ -197,6 +202,12 @@ pub fn counts(logs: &Logs, setting: &str, pieces: &[(f64, f64)]) -> Counts {
             _ => {}
         }
     }
+    for (from, to, n) in main_episodes(&logs.pool) {
+        if inside(from) {
+            c.main_blocked.add(from, to);
+            c.main_refusals += n;
+        }
+    }
     if staged {
         for (_, v) in logs.repairs.iter().filter(|(t, _)| inside(*t)) {
             if v["kind"] == "integrate" && v["why"] == "main" {
@@ -205,6 +216,35 @@ pub fn counts(logs: &Logs, setting: &str, pieces: &[(f64, f64)]) -> Counts {
         }
     }
     c
+}
+
+/// THE EPISODES OF HANDOUTS REFUSED ON MAIN NOT MERGING ONTO DEVELOP (468 T221), over the whole pool's log so one begun before a
+/// window still ends inside it: each from its first `base-refused` line to the `base-cleared` line that ends it (none while it is
+/// open), with its refusals; a `base-cleared` line with no refusal open before it ends nothing.
+fn main_episodes(pool: &[(f64, Value)]) -> Vec<(f64, Option<f64>, usize)> {
+    let mut out: Vec<(f64, Option<f64>, usize)> = Vec::new();
+    let mut open = false;
+    for (t, v) in pool {
+        match v["event"].as_str() {
+            Some("base-refused") if open => {
+                if let Some(last) = out.last_mut() {
+                    last.2 += 1;
+                }
+            }
+            Some("base-refused") => {
+                out.push((*t, None, 1));
+                open = true;
+            }
+            Some("base-cleared") if open => {
+                if let Some(last) = out.last_mut() {
+                    last.1 = Some(*t);
+                }
+                open = false;
+            }
+            _ => {}
+        }
+    }
+    out
 }
 
 /// What became of a `built-on-refused` line's tree: its `became`, else "not yet handed in".

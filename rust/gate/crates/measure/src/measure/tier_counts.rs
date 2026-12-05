@@ -29,6 +29,8 @@
 //! - the minutes main waited behind a hold (D22): from the `owed` line of the first batch a hold ended (its `landed` line's `hold`,
 //!   464 T01) to the successful push of a batch holding the held change, or to the repairs log's `integrate` entry (`why` `hold`)
 //!   naming it - one reading under both settings (the `origin` lane writes no such hold, so its column counts none);
+//! - handouts refused on main not merging onto develop (468 T221): the pool's `base-refused` lines, grouped as episodes from the first
+//!   to the `base-cleared` line the first handout past them writes, the minutes blocked and the refusals (`counts::main_episodes`);
 //! - the tier review's findings by class: `make tier-findings` (464 T06), named, not repeated.
 //!
 //! A duration is `n, median, total` in minutes, with the starts that have no end yet named apart ("open").
@@ -342,6 +344,11 @@ pub fn render(logs: &Logs, (lo, hi): (f64, f64)) -> String {
     row(&mut out, "minutes main waited behind a hold", &|_, _, c| {
         c.hold.said()
     });
+    row(
+        &mut out,
+        "handouts refused on main not merging onto develop (episodes)",
+        &|_, _, c| format!("{}; {} refusal(s)", c.main_blocked.said(), c.main_refusals),
+    );
     out.push_str(
         "\nThe tier review's findings, by class, whether a dependent had to change and whether the wrong case had occurred: \
          `make tier-findings` (464 T06).\n",

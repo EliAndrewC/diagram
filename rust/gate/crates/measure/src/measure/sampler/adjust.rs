@@ -4,8 +4,11 @@
 //! (`l7r_shared::builder_auto`), a `knob` line of the lane's log (`knob` `builders-auto`, `from`, `to`, `why`, `who` the sampler,
 //! and its `figures`, as `make builders-set`'s line is written) and a line of `sampler.log`.
 //!
-//! - DOWN ONE while another container is busy - any `others` entry's io full avg60 over [`OTHER_IO_FULL60_PCT`] or its CPU over
-//!   [`OTHER_CPU_CORES`] - or while the host's io full avg300 has stayed over [`HOST_DOWN_PCT`] for [`HOST_DOWN_S`] (461 T159's stop).
+//! - DOWN ONE while another container is busy - any `others` entry's CPU over [`OTHER_CPU_CORES`]; its io full avg60 is only
+//!   reported, in the step's words (470 T144: on 2026-12-05 at 22:04:36Z and 22:36:06Z the count stepped down on two containers
+//!   at 0.11 and 0.02 cores, io full avg60 7.0% and 3.4%, while the GM says none was active - an idle container's io wait is the
+//!   host's, which 470 T118 found is this container's own) - or while the host's io full avg300 has stayed over
+//!   [`HOST_DOWN_PCT`] for [`HOST_DOWN_S`] (461 T159's stop).
 //!   With the tiers' knob `host-io-report-only` on (470 T119) the host's io is only reported - on the row and in the up's words -
 //!   stepping nothing down and holding no up, so a host step owed is given back at once ([`decide_rule`]): 470 T118 measured
 //!   that the line predicts no slower builder (check spans 0.98 of their group's median over it, task minutes Spearman 0.02
@@ -69,9 +72,6 @@ use serde_json::{json, Value};
 use l7r_shared::builder_auto;
 use l7r_shared::pids::{self, Slots};
 
-/// Another container's io full avg60, percent, past which it is busy. GUESS (the GM's task line, 461 T231): the GM's other
-/// container read 16.5 while compiling and 1.6 to 4.1 idle-ish on 2026-11-30.
-pub const OTHER_IO_FULL60_PCT: f64 = 3.0;
 /// Another container's CPU, cores, past which it is busy. GUESS (461 T231's line): a build uses many cores, a session at rest a
 /// fraction of one.
 pub const OTHER_CPU_CORES: f64 = 2.0;
@@ -131,7 +131,7 @@ const GIB: f64 = 1_073_741_824.0;
 pub struct Seen {
     pub at: u64,
     pub host300: Option<f64>,
-    /// Each busy other container: its id, io full avg60 and cores.
+    /// Each busy other container (its CPU over [`OTHER_CPU_CORES`]): its id, io full avg60 (reported only) and cores.
     pub busy: Vec<(String, f64, f64)>,
     /// The pool trees held.
     pub held: usize,
@@ -187,7 +187,7 @@ pub fn seen(row: &Value, at: u64) -> Seen {
         .filter_map(|o| {
             let io = o["io_full"][1].as_f64().unwrap_or(0.0);
             let cores = o["cpu_cores"].as_f64().unwrap_or(0.0);
-            (io > OTHER_IO_FULL60_PCT || cores > OTHER_CPU_CORES)
+            (cores > OTHER_CPU_CORES)
                 .then(|| (o["id"].as_str().unwrap_or("?").to_owned(), io, cores))
         })
         .collect();
@@ -441,7 +441,7 @@ pub fn decide_rule(
     if count > floor && down_now {
         let mut why = String::new();
         for (id, io, cores) in &now.busy {
-            let _ = write!(why, "{}another container ({id}) busy: io full avg60 {io:.1}% (over {OTHER_IO_FULL60_PCT}), {cores:.2} cores (over {OTHER_CPU_CORES})", if why.is_empty() { "" } else { "; " });
+            let _ = write!(why, "{}another container ({id}) busy: {cores:.2} cores (over {OTHER_CPU_CORES}), io full avg60 {io:.1}% (reported only)", if why.is_empty() { "" } else { "; " });
         }
         if host_hot {
             let _ = write!(

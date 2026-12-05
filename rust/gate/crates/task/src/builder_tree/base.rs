@@ -147,6 +147,15 @@ pub(super) fn develop(
             if let Some((develop, main)) = l7r_shared::base_refused::tips(&p.common) {
                 let _ = l7r_shared::base_refused::record(&p.common, &develop, &main, &err);
             }
+            episode::refused(
+                p,
+                env,
+                tree,
+                &format!("{feature} {}", tasks.join(" ")),
+                &err,
+            );
+        } else if code == 0 {
+            episode::cleared(p, env, tree, &format!("{feature} {}", tasks.join(" ")));
         }
         if code != 0 {
             return Err(refused(
@@ -165,6 +174,58 @@ pub(super) fn develop(
         base.get(..10).unwrap_or(&base)
     );
     Ok((said, base))
+}
+
+/// THE HANDOUT'S MAIN-MERGE REFUSALS, COUNTED (468 T221; the GM 2026-12-05: how often does main conflicting with develop block the
+/// handout, and what does it cost): each handout refused because `origin/main` would not merge onto `develop`'s tip writes one
+/// `base-refused` line on the pool's log (the files the merge stops in, both tips), and the first handout whose merge passes after
+/// one writes one `base-cleared` line - an episode `make tier-counts` reads from its first refusal to that end. Before T221 the
+/// refusal wrote nothing, so a measure-reader found only take-then-release pairs and could count no episode.
+pub(super) mod episode {
+    use std::path::Path;
+
+    use serde_json::{json, Value};
+
+    use super::super::{log_line, Env, Pool};
+    use l7r_shared::base_refused::tips;
+
+    /// The tips as the line names them, empty where one cannot be read.
+    fn pair(p: &Pool) -> (String, String) {
+        tips(&p.common).unwrap_or_default()
+    }
+
+    /// The files a refusal's `said` names: the text after "stops in " up to its " - " (the door's "- aborted ..."), trimmed.
+    pub(in crate::builder_tree) fn stops(said: &str) -> String {
+        let rest = said.split_once("stops in ").map_or("", |(_, r)| r);
+        let rest = rest.lines().next().unwrap_or_default();
+        rest.rsplit_once(" - ")
+            .map_or(rest, |(l, _)| l)
+            .trim()
+            .to_owned()
+    }
+
+    /// One `base-refused` line for the handout of `holder` in `tree`, the door having said `said`.
+    pub(super) fn refused(p: &Pool, env: &Env, tree: &Path, holder: &str, said: &str) {
+        let (develop, main) = pair(p);
+        let line = json!({"utc": env.now, "event": "base-refused", "tree": tree, "detail": holder, "develop": develop, "main": main, "stops": stops(said)});
+        log_line(p, &line);
+    }
+
+    /// One `base-cleared` line where the pool's log's last `base-` line is a refusal: the episode's end.
+    pub(super) fn cleared(p: &Pool, env: &Env, tree: &Path, holder: &str) {
+        let log = std::fs::read_to_string(p.common.join(super::super::LOG)).unwrap_or_default();
+        let last = log
+            .lines()
+            .rev()
+            .filter(|l| l.contains("\"base-"))
+            .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+            .find(|v| v["event"] == "base-refused" || v["event"] == "base-cleared");
+        if last.is_some_and(|v| v["event"] == "base-refused") {
+            let (develop, main) = pair(p);
+            let line = json!({"utc": env.now, "event": "base-cleared", "tree": tree, "detail": holder, "develop": develop, "main": main});
+            log_line(p, &line);
+        }
+    }
 }
 
 /// The clone's HEAD where `refs/heads/staging` lacks it (464 T130), none where staging holds it or either cannot be read.

@@ -511,3 +511,54 @@ fn origin_mains_reflog_says_when_it_first_held_each_hand_in() {
     assert_eq!(early.get(&base), Some(&at("2026-11-28T23:01:00Z")));
     assert!(reached(&git_dir, &pool, at("2026-11-30T00:00:00Z")).is_empty());
 }
+
+#[test]
+fn the_handouts_main_merge_refusals_are_counted_as_episodes_from_the_first_refusal_to_the_handout_past_it(
+) {
+    // 468 T221: two refusals then a handout past them (one episode, 30 min, origin); a lone end with no refusal before it is no
+    // episode; a refusal with no end yet is open, read in the column its first refusal falls in (staged)
+    let pool = jl(&[
+        json!({"utc":"2026-11-29T00:05:00Z","event":"base-cleared","tree":"/c/t1","detail":"468 T01"}),
+        json!({"utc":"2026-11-29T00:10:00Z","event":"base-refused","tree":"/c/t1","detail":"468 T01","stops":"Makefile"}),
+        json!({"utc":"2026-11-29T00:20:00Z","event":"base-refused","tree":"/c/t1","detail":"468 T02","stops":"Makefile"}),
+        json!({"utc":"2026-11-29T00:40:00Z","event":"base-cleared","tree":"/c/t1","detail":"468 T02"}),
+        json!({"utc":"2026-11-29T02:30:00Z","event":"base-refused","tree":"/c/t1","detail":"468 T03","stops":"a.md"}),
+    ]);
+    let logs = Logs {
+        lane: day().lane,
+        pool: lines(&pool),
+        pool_text: pool,
+        ..Logs::default()
+    };
+    let origin = counts(
+        &logs,
+        "origin",
+        &[(at("2026-11-29T00:00:00Z"), at("2026-11-29T02:00:00Z"))],
+    );
+    assert_eq!(
+        (
+            origin.main_blocked.minutes.clone(),
+            origin.main_blocked.open,
+            origin.main_refusals
+        ),
+        (vec![30.0], 0, 2)
+    );
+    let staged = counts(
+        &logs,
+        "staged",
+        &[(at("2026-11-29T02:00:00Z"), at("2026-11-29T04:00:00Z"))],
+    );
+    assert_eq!(
+        (
+            staged.main_blocked.minutes.clone(),
+            staged.main_blocked.open,
+            staged.main_refusals
+        ),
+        (vec![], 1, 1)
+    );
+    let text = render(&logs, window());
+    has(
+        &text,
+        &["| handouts refused on main not merging onto develop (episodes) | 0 (1 open); 1 refusal(s) | 1, median 30.0 min, total 30.0 min; 2 refusal(s) |"],
+    );
+}

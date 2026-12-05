@@ -334,3 +334,42 @@ fn in_the_new_layout_a_held_change_is_put_off_against_origin_main_read_in_the_co
     assert_eq!(step(&l), Ok(true));
     assert_eq!(batches(&w)[2], json!([shas[0]]));
 }
+
+/// Batch lane-216 attempt 1's end (`l7r-lane/attempts/lane-216-1.log`, 2026-12-05), cut: every gate it named green, then `make land`'s
+/// own re-check of the green-gate stamp refused (`land/long_runs.rs`).
+const STAMP: &str = "hooks-test: 0 guard suites green, 39 unchanged since they last went green (35 kept across a fix-up, not run on the fixed code; no hooks stamp written)
+land: the gates it named are green, but the green-gate stamp still refuses - nothing landed:
+gate-stamp: refusing to push code that no green gate has seen (constitution Principle XIII):
+  hooks: the last green gate ran against DIFFERENT code than you are pushing (make hooks-test again)
+gate-stamp: run the named gate at the repository root and push again - it stamps on success.
+gate-stamp: escape hatch, with a reason: GATE_STAMP_OK='<why this push is safe>'
+
+make: *** [Makefile:786: land] Error 1
+";
+
+/// 468 T218, batch lane-216 attempt 1 (code 2, `red` []): the stamp's refusal after green gates is the lane's own red - named on the
+/// `run` line by its stale area, the runner stopped with the batch open, nothing halved or ejected - where it was read as a red the
+/// record does not hold, halved, and 068f7e80e9 ejected as r259 under `red in  on 468 T210`.
+#[test]
+fn a_stamp_refusal_after_green_gates_is_the_lane_s_own_red_and_stops_the_runner_with_the_batch_open(
+) {
+    let w = world("lane-run-stamp");
+    hand_ins(&w, &["T01", "T02"]);
+    std::fs::write(w.common.join("refuse"), STAMP).unwrap();
+    let err = step(&lane_of(&w)).unwrap_err();
+    assert!(
+        err.contains("the green-gate stamp still refused at attempt 1"),
+        "{err}"
+    );
+    assert!(err.contains("the lane's own red"), "{err}");
+    assert!(
+        err.contains("hooks: the last green gate ran against DIFFERENT code"),
+        "{err}"
+    );
+    assert_eq!(w.events(), ["batch", "carry", "run", "owed"]);
+    let run = w.lane().into_iter().find(|x| x["event"] == "run").unwrap();
+    assert_eq!(run["red"], json!(["land-stamp hooks: the last green gate ran against DIFFERENT code than you are pushing (make hooks-test again)"]));
+    assert!(ejects(&w).is_empty());
+    assert!(repairs::read(&w.common).is_empty());
+    assert!(open(&w).open());
+}

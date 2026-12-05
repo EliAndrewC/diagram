@@ -143,10 +143,25 @@ impl Reads {
     }
 
     /// Every spec file this ranking read, by its path in the clone: kept on the ranking so `policy::asked` reads no file again
-    /// (472 T31).
+    /// (472 T31). THE LOGS ARE FREED ON A THREAD OF THEIR OWN (470 T142): dropping the two logs' values was 64 million of `make
+    /// builder-next`'s 1.17 billion instructions (callgrind 2026-12-05), 21 ms in the test build, all of it on the ranking's path;
+    /// where that thread cannot start they are freed here.
     #[must_use]
     pub fn into_texts(self) -> BTreeMap<std::path::PathBuf, String> {
-        self.texts.into_inner()
+        // GUARD_EDIT_OK: feature 470 T142 - the parsed logs freed off the ranking's path
+        let Self {
+            pool,
+            lane,
+            all,
+            index,
+            answered,
+            dones,
+            texts,
+            ..
+        } = self;
+        let logs = (pool, lane, all, index, answered, dones);
+        let _ = std::thread::Builder::new().spawn(move || drop(logs));
+        texts.into_inner()
     }
 
     /// [`spec_text`] of `name` in the feature directory `dir`, read once a ranking: a later ask is answered from the first.

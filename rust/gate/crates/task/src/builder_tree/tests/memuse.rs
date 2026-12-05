@@ -501,7 +501,10 @@ fn the_runner_s_own_brief_yields_to_no_repair() {
     let held = run(&words(&["take", "T05", "9001-x"]), &root, &e);
     assert_eq!(held.code, 2, "{}", held.stderr);
     assert!(held.stderr.contains("(repair r2)"), "{}", held.stderr);
+    // 468 T232: a task of no owed repair, so only the mask lets the runner through (its own T02 passes as `mine` unmasked)
+    let unmasked = run(&words(&["take", "T06", "9001-x"]), &root, &e);
+    assert_eq!(unmasked.code, 2, "{}", unmasked.stderr);
     e.lane_agent = true;
-    let runner = run(&words(&["take", "T02", "9001-x"]), &root, &e);
+    let runner = run(&words(&["take", "T06", "9001-x"]), &root, &e);
     assert_eq!(runner.code, 0, "{}", runner.stderr);
 }

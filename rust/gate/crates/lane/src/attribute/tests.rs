@@ -983,3 +983,5 @@ fn an_ordering_wait_is_read_from_the_row_s_first_line() {
         open.split_once(" -").map_or("", |(_, r)| r)
     )));
 }
+
+mod stamp;
