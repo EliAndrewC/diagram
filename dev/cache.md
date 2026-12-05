@@ -33,17 +33,18 @@ what the Rust driver writes, never the deleted Python engine's `.png`, `.html` o
 
 ## Main's renders: `make render-sync` (feature 449 T222)
 
-`scripts/sync-with-main.sh render-sync` (and its background runner after every landing, logging to `.clones/.render-sync.log` and
-`.clones/.render-sync.status`) runs `make render-sync` in main under the sync lock with `DIAGRAM_ALLOW_MAIN=1`, the one sanctioned run in
-main's tree (the Makefile's `guard` refuses it there otherwise). It does the three things the Python render cache did, its log's three
-lines, with no Python: every live map through the driver (`pool map --all`), the pool index (`pool index`), and the record's site
+`scripts/sync-with-main.sh render-sync` (and its background runner after every landing, logging to `.render-sync.log` and
+`.render-sync.status`, which stay in the old shape's directory until 463 step 11 moves them: [`docs/worktrees.md`](../docs/worktrees.md),
+"The layout") runs `make render-sync` in `/diagram`, the checkout on `main`, under the sync lock with `DIAGRAM_ALLOW_MAIN=1`, the one
+sanctioned run in the checkout (the Makefile's `guard` refuses it there otherwise). It does the three things the Python render cache
+did, its log's three lines, with no Python: every live map through the driver (`pool map --all`), the pool index (`pool index`), and the record's site
 built when its stamp - the record's files, the glossary and the gate binary - differs (`record site-stale --root`, printing `fresh` or
 `rebuilt`). **A map that fails stops neither the index nor the site**: the driver draws every other map first and the two later steps
 read no map's drawing, so the recipe runs all three and exits 1 at the end, the runner's status then reading FAILED (decided and
 measured by T222). It renders the tree it runs in, taking the Python's `ARGS=--skill-dir/--main-repo` only where they name that tree. What the Python did and
 nothing does now: the frozen tree's count and its warning on an exhibit with no render (the index lists each exhibit with the links its
 folder holds, and an exhibit's render can never be regenerated), and the `.<map>.render-cache` stamp beside a hand sheet, left on disk
-in main and still ignored by `.gitignore`.
+in `/diagram` and still ignored by `.gitignore`.
 
 ## What re-keys a map
 
@@ -58,7 +59,7 @@ in main and still ignored by `.gitignore`.
 
 ## How it never serves a stale map
 
-- **One read table a clone** (`.gencache/rust/reads.tsv`): one row a distinct path with its stat, the filesystem's time it was hashed
+- **One read table a tree** (`.gencache/rust/reads.tsv`): one row a distinct path with its stat, the filesystem's time it was hashed
   at, its digest and the maps that read it - held once a run however many maps read it. A row whose stat matches and whose file
   settled before its hashing is held with no read of the file; anything else re-hashes it (the racy-file rule), and a digest that
   moved removes, durably and first, the entry of every map the row names - only then does the row take the new digest.

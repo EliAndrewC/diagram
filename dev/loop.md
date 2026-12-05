@@ -19,8 +19,8 @@ the whole gate for after that map is green:
 `make map` (one Rust driver over the generation cache since feature 449 T221, [`dev/cache.md`](cache.md)) draws a map only if
 something that map depends on actually changed - its spec, a file its engine read or looked for, its engine's binary, the font set -
 and prints `CACHED`, `REGENERATED` with why, or (a frozen legacy map) `FROZEN`; `MAP=--all` does every live map in one run, the
-read table held once for all of them. A run holds the cache's lock, so two in one clone wait their turn. A whole-pool regen is an ITERATION convenience, never a pre-gate step: the gate
-verifies the pool itself and render-sync regenerates main's renders from main's own tip
+read table held once for all of them. A run holds the cache's lock, so two in one tree wait their turn. A whole-pool regen is an ITERATION convenience, never a pre-gate step: the gate
+verifies the pool itself and render-sync regenerates the checkout's (`/diagram`'s) renders from main's own tip
 ([`docs/iteration-loop.md`](../docs/iteration-loop.md) has the evidence).
 
 **Score a perf change by A/B-ing the ONE map against HEAD**, never on the gate's total, which is a BUDGET that grows
@@ -93,7 +93,10 @@ files (feature 451 T164, `docs/reviews.md`), and `pair-hooks.sh` refuses either 
 
 ## The push
 
-Engine code in the delta is the GATED route: `sync-with-main.sh done` runs `make gated-check`, and it lands only with a complete
+Under the staged tiers (`make tiers` shows `hand-in-base` `staged`) a delta is filed onto `staging` (`make file-staged`, or a
+builder's `make builder-done`), the correctness tier's checks move it to `develop` and the lane's full gate lands `develop` on `main`
+([`docs/worktrees.md`](../docs/worktrees.md), "The three branches and the switch"). At `hand-in-base` `origin`, engine code in the
+delta is the GATED route: `sync-with-main.sh done` runs `make gated-check`, and it lands only with a complete
 feature and a green local `make done` of exactly the engine content the merge lands. `make ci-status` prints the route and each
 condition. Everything runs on this machine; the remote test path was deleted (feature 449 FR-001a, the GM 2026-11-09).
 

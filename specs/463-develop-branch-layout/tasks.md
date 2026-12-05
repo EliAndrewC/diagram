@@ -109,3 +109,5 @@ Written 2026-12-05 (UTC), once step 9 landed: sixteen tasks, T164 to T179, numbe
       research: rendering
 - [ ] T182 rust/gate/crates/lane/src/review.rs:522,585 review_prompt and check_prompt still write the tier-cycle prompt key CLONE= (and the local fn clone_of, :504) though the value is Layout::coordinator's worktree (found by T172): rename the key to TREE= with its tests and .claude/agents/tier-cycle.md's MODE lines and its CLONE= note, together
       research: rendering
+- [ ] T183 docs/records/perf-log.md lines 13-15 and its 'The bookends' section still name make perf and make perf-report as live, and constitution VI still asks a <NNN>-start/<NNN>-end bookend of every diagram feature, but no Makefile target writes or reads a snapshot since 444 T39 (ea5638968e) deleted the Python engine (the store's newest JSON snapshot 20261031T173305Z-444-start); found by 463 T175, outside its layout scope: restate the commands as history or name the Rust measure (make work-budget) that replaced them, and ask whether the bookend rule stands
+      research: rendering
