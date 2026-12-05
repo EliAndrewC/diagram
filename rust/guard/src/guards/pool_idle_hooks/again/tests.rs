@@ -1,4 +1,4 @@
-//! 468 T216: a second `make lane-wait` of the clone is refused at PreToolUse while one runs, its pid or background task named.
+//! 468 T216: a second `make lane-wait` of the clone is refused at `PreToolUse` while one runs, its pid or background task named.
 
 use std::path::Path;
 
@@ -80,12 +80,13 @@ fn a_second_lane_wait_of_the_clone_is_refused_while_one_runs() {
         {"tool_use_id": "toolu_1", "type": "tool_result", "content": "Command running in background with ID: bq1."}]},
         "toolUseResult": {"backgroundTaskId": "bq1"}});
     put(&t, &format!("{call}\n{started}\n"));
+    // the machine's own `/proc` read where POOL_IDLE_PROC is unset: no wait of this scratch clone runs there
+    crate::shared::env::unset("POOL_IDLE_PROC");
     let pending = ask("Bash", &wait, &t);
     assert!(
         pending.code == 2 && pending.stderr.contains("(background task bq1)"),
         "{}",
         pending.stderr
     );
-    crate::shared::env::unset("POOL_IDLE_PROC");
     crate::shared::env::unset("POOL_IDLE_ROOT");
 }

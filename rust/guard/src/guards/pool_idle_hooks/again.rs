@@ -1,5 +1,5 @@
 //! ONE LANE-WAIT AT A TIME (468 T216): a Bash call that starts a `make lane-wait` of the session's clone while one already runs - in
-//! `/proc`, or a background call of this session's transcript with no notice yet (`launched`) - is refused at PreToolUse, naming the
+//! `/proc`, or a background call of this session's transcript with no notice yet (`launched`) - is refused at `PreToolUse`, naming the
 //! running one's pid (or background task) and that it already wakes the session. WHY: on 2026-12-05 the coordinator started one at
 //! ~17:55Z (after 468 T199's hand-in) and another at ~18:05Z (after briefing T200) while the first still waited, and the GM saw two in
 //! his task list; the Stop rule (`judge_lane`) already read the running wait and passed, so the second one only doubled the wake.
@@ -17,14 +17,15 @@ use crate::shared::log::fire;
 use crate::shared::session::Session;
 use crate::shared::state::field;
 
-/// The verdict on one PreToolUse call of the session whose clone is `clone`: a refusal where it starts a second lane-wait.
+/// The verdict on one `PreToolUse` call of the session whose clone is `clone`: a refusal where it starts a second lane-wait.
 pub(crate) fn decide(event: &Event, session: &Session, clone: Option<&Path>) -> Vec<Answer> {
-    let cmd = event
+    let command = event
         .input
         .get("tool_input")
         .map_or("", |t| field(t, "command"));
     let cwd = Path::new(field(&event.input, "cwd"));
-    let Some(clone) = clone.filter(|c| event.tool() == "Bash" && launched::runs_wait(cmd, cwd, c))
+    let Some(clone) =
+        clone.filter(|c| event.tool() == "Bash" && launched::runs_wait(command, cwd, c))
     else {
         return Vec::new();
     };
@@ -39,7 +40,7 @@ pub(crate) fn decide(event: &Event, session: &Session, clone: Option<&Path>) -> 
     let log = |kind: &str, detail: &str, rule: &str| {
         fire("pool-idle", kind, detail, rule, &event.input, session);
     };
-    match escape_or_refuse(cmd, LANE_TOKEN) {
+    match escape_or_refuse(command, LANE_TOKEN) {
         Escape::Escaped(why) => {
             log("escaped", &why, "lane-wait-again-ok");
             Vec::new()
