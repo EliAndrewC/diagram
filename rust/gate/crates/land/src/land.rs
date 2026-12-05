@@ -38,6 +38,7 @@ mod claims_wait;
 pub mod closing_report;
 pub mod eject_revert;
 pub mod ended_fixup;
+pub mod fast_track;
 pub mod file_staged;
 pub mod folded;
 mod groups;

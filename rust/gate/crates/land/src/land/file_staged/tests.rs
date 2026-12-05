@@ -875,6 +875,7 @@ fn a_report_path_is_a_feature_s_report_or_under_its_report_directory() {
     }
 }
 
+mod develop;
 mod held;
 
 /// 468 T117, RED FIRST: the headless tier-cycle's commits - its carried task lines and its ledger row, each committed alone on the

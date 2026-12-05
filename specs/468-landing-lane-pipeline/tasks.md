@@ -32,6 +32,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T193 the rustc pre-warm's kill_group (prewarm.rs kill_targets) and the measure sampler's stops (sampler.rs term_target, 468 T189) keep a local pid > 1 guard and their own kill(2) extern; move both onto l7r_shared::signal (468 T190's one guard, Target::Group/Process) and drop rustc left.rs's then-unused kill extern - the task line's one shared guard, left to T189's tree while it was in flight
       research: rendering
+- [ ] T194 the develop-to-main filings batch (rust/gate/crates/lane/src/runner/run/snapshot/filings.rs, 464 T159) fast-forwards main to develop with no gate on the ground that the correctness tier ran its checks green on develop's tip; since 468 T192 a spec-only make file-staged filing is put onto develop at once (land/fast_track.rs) without a tier run, so a filings batch can push a tip whose spec files (spec-lint) no check ran on - hold the batch to a develop tip a tier 'moved' line names, or run spec-lint on it first
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

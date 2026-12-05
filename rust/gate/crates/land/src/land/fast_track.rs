@@ -1,0 +1,238 @@
+//! A SPEC-ONLY FILING GOES ONTO `develop` AT ONCE (468 T192; lane-195's tier review, f251; the GM, `specs/464-develop-to-main-tier/
+//! request.md` line 113: "it sounds like we need a process change if it's possible to go 40 minutes with a task not being abloe to
+//! be worked because the develop branch is red! Whether that's reading tasks from staging, or pushing them directly to develop or
+//! something else."). At `start-base` `develop` a handout's tree starts at `develop`, and 468 T186 passes over a task whose line
+//! `develop` lacks until the correctness tier promotes `staging` - a wait a red `staging` made unbounded.
+//!
+//! [`filed`]: once `make file-staged` moved `staging` from `tip` to `to`, and every path that move changed is spec-only ([`spec_only`]:
+//! the record of the work, no engine code and no Rust), the move's change is laid onto `develop`'s tip as a commit of its own (a
+//! three-way merge with `tip` as base, so a line a hand-in wrote on `staging` stays off `develop`), `staging` takes that commit by a
+//! merge first - so `staging` always holds `develop` - and `develop` is moved onto it by the swap. A filing carrying anything else,
+//! a change that does not lay onto `develop`, a second task line it would put there, or a swap lost to another writer leaves
+//! `develop` as it stood: the filing waits for the promotion, said in one line. A line written by a hand-in comes with code and
+//! still waits (468 T186).
+//!
+//! [`promote`]: the correctness tier, `develop`'s other writer, moves `develop` to a snapshot it ran green; where a filing moved
+//! `develop` meanwhile by spec-only commits, the snapshot and `develop`'s tip are merged, `staging` takes the merge, and `develop`
+//! moves onto it - in place of the error a lost swap was (`develop was moved by another writer`). A move by anything else is still
+//! that error, the caller's to say.
+
+use std::path::Path;
+
+use super::branches::{self, short, Swap, DEVELOP, STAGING};
+use super::take_main::TAKE_TRIES;
+use super::unfinished::{git, lines};
+
+/// Whether `path` is spec-only: under `specs/` or `dev/audits/`, or another of the coordinator's own files
+/// ([`l7r_shared::coordinator::kept_path`]: the review ledger).
+#[must_use]
+pub fn spec_only(path: &str) -> bool {
+    path.starts_with("specs/")
+        || path.starts_with("dev/audits/")
+        || l7r_shared::coordinator::kept_path(path)
+}
+
+fn must(tree: &Path, args: &[&str]) -> Result<String, String> {
+    let (rc, out) = git(tree, args)?;
+    if rc != 0 {
+        return Err(format!("git {} failed: {}", args.join(" "), out.trim()));
+    }
+    Ok(out.trim().to_owned())
+}
+
+fn holds(tree: &Path, a: &str, b: &str) -> Result<bool, String> {
+    Ok(git(tree, &["merge-base", "--is-ancestor", a, b])?.0 == 0)
+}
+
+/// The first path `from`..`to` changes that is not spec-only; `Ok(None)` where every one is.
+fn not_spec(tree: &Path, from: &str, to: &str) -> Result<Option<String>, String> {
+    let names = must(tree, &["diff", "--no-renames", "--name-only", from, to])?;
+    Ok(lines(&names).into_iter().find(|p| !spec_only(p)))
+}
+
+/// The tree of `ours` and `theirs` merged (`base` their merge base where given), none where a path conflicts.
+fn merged(
+    tree: &Path,
+    base: Option<&str>,
+    ours: &str,
+    theirs: &str,
+) -> Result<Option<String>, String> {
+    let based = base.map(|b| format!("--merge-base={b}"));
+    let mut args = vec!["merge-tree", "--write-tree"];
+    args.extend(based.as_deref());
+    args.extend([ours, theirs]);
+    let (rc, out) = git(tree, &args)?;
+    Ok((rc == 0).then(|| out.lines().next().unwrap_or_default().trim().to_owned()))
+}
+
+fn commit(tree: &Path, of: &str, parents: &[&str], msg: &str) -> Result<String, String> {
+    let mut args = vec!["commit-tree", of];
+    for p in parents {
+        args.extend(["-p", p]);
+    }
+    args.extend(["-m", msg]);
+    must(tree, &args)
+}
+
+/// `c` put under `staging`: `staging`'s tip merged with it and the swap made, a lost swap done again on the tip that stands; the tip
+/// `staging` then holds, or why not (a conflict, or the swap lost past [`TAKE_TRIES`]).
+fn under_staging(tree: &Path, c: &str) -> Result<Result<String, String>, String> {
+    for _ in 0..=TAKE_TRIES {
+        let tip = branches::tip(tree, STAGING)?.unwrap_or_default();
+        if holds(tree, c, &tip)? {
+            return Ok(Ok(tip));
+        }
+        let Some(of) = merged(tree, None, &tip, c)? else {
+            return Ok(Err(format!(
+                "{STAGING} {} does not merge with {} cleanly",
+                short(&tip),
+                short(c)
+            )));
+        };
+        let msg = format!(
+            "file-staged: develop's {} taken into staging {} (468 T192)",
+            short(c),
+            short(&tip)
+        );
+        let m = commit(tree, &of, &[&tip, c], &msg)?;
+        if branches::advance(tree, STAGING, &m, &tip)? == Swap::Moved {
+            return Ok(Ok(m));
+        }
+    }
+    Ok(Err(format!(
+        "the swap of {STAGING} was lost {} times running",
+        TAKE_TRIES + 1
+    )))
+}
+
+/// What a filing's fast track came to.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Track {
+    /// Nothing to say: not at `start-base` `develop`, no `develop`, or nothing for it to take.
+    Silent,
+    /// Not taken: the filing waits for the correctness tier's promotion, and why.
+    Waits(String),
+    /// `develop` moved `from` -> `to`, and `staging` stands at `staging`.
+    Moved {
+        from: String,
+        to: String,
+        staging: String,
+    },
+}
+
+impl Track {
+    /// The filing's line, empty where silent.
+    #[must_use]
+    pub fn said(&self) -> String {
+        match self {
+            Self::Silent => String::new(),
+            Self::Waits(why) => format!("file-staged: not put onto develop at once: {why} - its tasks wait for the correctness tier to promote {STAGING} (468 T186)\n"),
+            Self::Moved { from, to, .. } => format!("file-staged: spec-only, so put onto develop at once, {} -> {} (468 T192): its tasks are offered now\n", short(from), short(to)),
+        }
+    }
+}
+
+/// The fast track of a filing that moved `staging` from `tip` to `to` (the module's doc), in `tree`, a tree of the clone.
+///
+/// # Errors
+/// A git call that fails.
+pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
+    let common = super::take_main::common_dir(tree)?;
+    if !matches!(
+        l7r_shared::tiers::start_base(&common),
+        Ok(l7r_shared::tiers::Start::Develop)
+    ) {
+        return Ok(Track::Silent);
+    }
+    let Some(d) = branches::tip(tree, DEVELOP)? else {
+        return Ok(Track::Silent);
+    };
+    if !holds(tree, &d, tip)? {
+        return Ok(Track::Waits(format!(
+            "{STAGING} {} does not hold develop {}",
+            short(tip),
+            short(&d)
+        )));
+    }
+    if let Some(p) = not_spec(tree, tip, to)? {
+        return Ok(Track::Waits(format!("it carries {p}, not spec-only")));
+    }
+    let Some(of) = merged(tree, Some(tip), &d, to)? else {
+        return Ok(Track::Waits(format!(
+            "its change does not lay onto develop {} cleanly",
+            short(&d)
+        )));
+    };
+    if of == must(tree, &["rev-parse", &format!("{d}^{{tree}}")])? {
+        return Ok(Track::Silent);
+    }
+    let msg = format!(
+        "file-staged: staging's {} laid onto develop {}, spec-only (468 T192)",
+        short(to),
+        short(&d)
+    );
+    let f = commit(tree, &of, &[&d], &msg)?;
+    let taken = super::taken_ids::introduced(tree, &d, &f)?;
+    if !taken.is_empty() {
+        return Ok(Track::Waits(format!(
+            "it would put a task id on a second task line on develop: {}",
+            taken.join("; ")
+        )));
+    }
+    let staging = match under_staging(tree, &f)? {
+        Ok(s) => s,
+        Err(why) => return Ok(Track::Waits(why)),
+    };
+    Ok(match branches::advance(tree, DEVELOP, &f, &d)? {
+        Swap::Moved => Track::Moved {
+            from: d,
+            to: f,
+            staging,
+        },
+        Swap::Lost(stands) => Track::Waits(format!(
+            "develop was moved meanwhile (to {})",
+            short(&stands)
+        )),
+    })
+}
+
+/// The correctness tier's move of `develop` to `green` (a snapshot or prefix it ran green, holding `base`), `develop` standing at
+/// `now` (`base` where nothing else moved it): `develop`'s new tip - `green`, or `green` merged with spec-only filings `develop` took
+/// meanwhile, `staging` holding the merge (the module's doc) - or `Err` naming the tip another writer moved it to.
+///
+/// # Errors
+/// A git call that fails.
+pub fn promote(
+    tree: &Path,
+    green: &str,
+    base: &str,
+    now: &str,
+) -> Result<Result<String, String>, String> {
+    let mut now = now.to_owned();
+    for _ in 0..=TAKE_TRIES {
+        let to = if now == base {
+            green.to_owned()
+        } else {
+            if !holds(tree, base, &now)? || not_spec(tree, base, &now)?.is_some() {
+                return Ok(Err(now));
+            }
+            let Some(of) = merged(tree, None, green, &now)? else {
+                return Ok(Err(now));
+            };
+            let msg = format!("develop: {} taken with the spec-only filings {} put onto develop while it ran (468 T192)", short(green), short(&now));
+            let m = commit(tree, &of, &[green, &now], &msg)?;
+            if under_staging(tree, &m)?.is_err() {
+                return Ok(Err(now));
+            }
+            m
+        };
+        match branches::advance(tree, DEVELOP, &to, &now)? {
+            Swap::Moved => return Ok(Ok(to)),
+            Swap::Lost(stands) => now = stands,
+        }
+    }
+    Ok(Err(now))
+}
+
+#[cfg(test)]
+mod tests;

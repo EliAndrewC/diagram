@@ -24,6 +24,8 @@
 //!      no spec.md, a spec the Affects check names - is HELD BACK (468 T13, [`held`]): `staging` takes a commit of its own with each
 //!      such directory as its tip had it, and the clone stays at its own commit, keeping the drafts, until the spec-cycle records
 //!      FAITHFUL and a later filing files them; the held-tree filing below ([`file_from`], 468 T10's door) holds the same back;
+//!    - and at `start-base` `develop`, a filing whose every path is spec-only is laid onto `develop` at once, `staging` taking that
+//!      commit by a merge ([`super::fast_track`], 468 T192), so its tasks are offered while `staging` stands ahead of `develop`;
 //! 4. a lost swap (a hand-in moved `staging` first) is done again on the tip that stands, at most [`take_main::TAKE_TRIES`] times;
 //! 5. the clone left detached at `staging`'s new tip - carrying the session's uncommitted edits of a file the tip changed too, laid
 //!    onto the tip's text, where they lay ([`carried`], 468 T139).
@@ -79,6 +81,8 @@ struct Done {
     to: String,
     how: String,
     held: Vec<held::Held>,
+    /// The fast track onto `develop` (468 T192, [`super::fast_track`]).
+    track: super::fast_track::Track,
 }
 
 impl Done {
@@ -364,6 +368,7 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
                     to: tip,
                     how: "nothing new: every change it holds is held back".to_owned(),
                     held: held_back,
+                    track: super::fast_track::Track::Silent,
                 }));
             }
         };
@@ -372,6 +377,12 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
         }
         match branches::advance(tree, STAGING, &to, &tip)? {
             Swap::Moved => {
+                // a spec-only filing put onto develop at once, staging taking it (468 T192)
+                let track = super::fast_track::filed(tree, &tip, &to)?;
+                let to = match &track {
+                    super::fast_track::Track::Moved { staging, .. } => staging.clone(),
+                    _ => to,
+                };
                 let at = if held_back.is_empty() { &to } else { head };
                 must(tree, &["checkout", "-q", "--detach", at])?;
                 return Ok(Ok(Done {
@@ -379,6 +390,7 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
                     to,
                     how,
                     held: held_back,
+                    track,
                 }));
             }
             Swap::Lost(stands) => {
@@ -486,7 +498,7 @@ fn filing(
     match done {
         Ok(d) => Ok(said(
             format!(
-                "file-staged: {} commit(s) of the clone{} filed onto {STAGING}, {} -> {} ({}); {} - the correctness tier promotes it to develop (its runner started by this filing, 468 T184)\n{}{}",
+                "file-staged: {} commit(s) of the clone{} filed onto {STAGING}, {} -> {} ({}); {} - the correctness tier promotes it to develop (its runner started by this filing, 468 T184)\n{}{}{}",
                 unfiled,
                 if made { ", one just committed," } else { "" },
                 short(&d.from),
@@ -494,7 +506,8 @@ fn filing(
                 d.how,
                 if !d.held.is_empty() { "the clone at its own commit, which keeps what was held" } else if note.is_some() { "the clone at its commit below it" } else { "the clone stands at it" },
                 d.held_said(),
-                note.unwrap_or_default()
+                note.unwrap_or_default(),
+                d.track.said()
             ),
             String::new(),
             0,
@@ -576,13 +589,14 @@ fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
     Ok(match filed(tree, &head, None)? {
         Ok(d) => said(
             format!(
-                "file-staged: the clone's {} (the sync's merges of origin/main, its own spec-cycle commits) filed onto {STAGING} from {}, {} -> {} ({}); the clone itself untouched\n{}",
+                "file-staged: the clone's {} (the sync's merges of origin/main, its own spec-cycle commits) filed onto {STAGING} from {}, {} -> {} ({}); the clone itself untouched\n{}{}",
                 short(&head),
                 tree.display(),
                 short(&d.from),
                 short(&d.to),
                 d.how,
-                d.held_said()
+                d.held_said(),
+                d.track.said()
             ),
             String::new(),
             0,

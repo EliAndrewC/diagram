@@ -410,6 +410,8 @@ fn bisect(
         repairs,
     };
     let mut d = snap.d.to_owned();
+    // the last green prefix develop took, which a spec-only filing put onto develop may leave behind develop's tip (468 T192)
+    let mut base = snap.d.to_owned();
     // the repairs each prefix ran with, by its length: the first red one's read below (step 2b)
     let mut repaired_at: HashMap<usize, Vec<String>> = HashMap::new();
     let found = crate::bisect::first_red(snap.chain.len(), &mut |k| {
@@ -421,24 +423,26 @@ fn bisect(
             && lacking(&cures, k).is_empty()
             && wanting(repairs, k - 1).is_empty()
         {
-            match branches::advance(&tree, DEVELOP, p, &d)? {
-                Swap::Moved => {}
-                Swap::Lost(stands) => {
+            let now = branches::tip(&tree, DEVELOP)?.unwrap_or_else(|| d.clone());
+            let to = match l7r_gate_land::land::fast_track::promote(&tree, p, &base, &now)? {
+                Ok(to) => to,
+                Err(stands) => {
                     return Err(format!(
                         "develop was moved by another writer (to {}) while snapshot {} was bisected - the correctness tier is its one writer",
                         short(&stands),
                         snap.id
                     ))
                 }
-            }
+            };
             line(
                 t.common,
                 "moved",
-                &json!({"id": snap.id, "snapshot": snap.s, "to": p, "from": d, "prefix": k}),
+                &json!({"id": snap.id, "snapshot": snap.s, "to": to, "from": d, "prefix": k}),
             )?;
             (t.refresh)(t.common);
-            super::direct::after(t, &tree, snap.id, &d, p)?;
-            d.clone_from(p);
+            super::direct::after(t, &tree, snap.id, &d, &to)?;
+            base.clone_from(p);
+            d = to;
         }
         Ok(green)
     })?;

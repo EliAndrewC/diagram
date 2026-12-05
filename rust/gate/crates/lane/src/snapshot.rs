@@ -335,17 +335,19 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str, first: Option<&str>) -> Result
         };
         return red::red(t, &snap);
     }
-    match branches::advance(&tree, DEVELOP, s, d)? {
-        Swap::Moved => {
-            line(
-                t.common,
-                "moved",
-                &json!({"id": id, "snapshot": s, "from": d, "minutes": minutes, "reported": reported}),
-            )?;
+    // develop where it stands now: a spec-only filing may have put its lines there while the snapshot ran (468 T192)
+    let now = branches::tip(&tree, DEVELOP)?.unwrap_or_else(|| d.to_owned());
+    match l7r_gate_land::land::fast_track::promote(&tree, s, d, &now)? {
+        Ok(to) => {
+            let mut said = json!({"id": id, "snapshot": s, "from": d, "minutes": minutes, "reported": reported});
+            if to != s {
+                said["to"] = Value::from(to.as_str());
+            }
+            line(t.common, "moved", &said)?;
             (t.refresh)(t.common);
-            direct::after(t, &tree, &id, d, s).map(|_| false)
+            direct::after(t, &tree, &id, d, &to).map(|_| false)
         }
-        Swap::Lost(stands) => Err(format!(
+        Err(stands) => Err(format!(
             "develop was moved by another writer (to {}) while snapshot {id} ran - the correctness tier is its one writer",
             branches::short(&stands)
         )),

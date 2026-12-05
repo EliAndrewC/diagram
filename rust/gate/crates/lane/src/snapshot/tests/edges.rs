@@ -186,3 +186,65 @@ fn a_revert_that_cannot_be_made_is_filed_and_develop_stays() {
     );
     assert_eq!(w.tip(DEVELOP), before);
 }
+
+/// A spec-only filing put onto `develop` at once (468 T192) as `make file-staged` puts it: a commit of a task line on `develop`'s
+/// tip, `develop` moved to it and `staging` taking it by a merge - once, however often the hook runs.
+fn filing(w: &World, done: &Cell<bool>) {
+    if done.replace(true) {
+        return;
+    }
+    let side = w.root.with_file_name("filer");
+    git(
+        &w.root,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            &side.to_string_lossy(),
+            DEVELOP,
+        ],
+    );
+    commit(&side, "specs/468-x/tasks.md", "- [ ] T10 filed\n");
+    let f = git(&side, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", DEVELOP, &f]);
+    git(&side, &["checkout", "-q", "--detach", STAGING]);
+    git(&side, &["merge", "-q", "--no-edit", &f]);
+    let m = git(&side, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &m]);
+}
+
+#[test]
+fn a_spec_only_filing_put_onto_develop_during_a_run_or_a_bisection_is_taken_with_the_snapshot() {
+    // 468 T192: a green snapshot, a filing put onto develop while it ran - develop moves to both, staging holding it
+    let w = World::new("check-edge-filed");
+    let m = ByFile::new(&["bad.txt"]);
+    let s = w.hand_in("a2.txt");
+    let once = Cell::new(false);
+    let filed = |_: &Path, _: &Path| filing(&w, &once);
+    assert!(hooked(&w, &m, &nothing, &filed).unwrap());
+    let d = w.tip(DEVELOP);
+    let holds = |a: &str, b: &str| {
+        git(&w.root, &["merge-base", "--is-ancestor", a, b]);
+    };
+    holds(&s, &d);
+    holds(&d, STAGING);
+    assert!(git(&w.root, &["show", &format!("{d}:specs/468-x/tasks.md")]).contains("T10 filed"));
+    let moved = of(&w, "moved");
+    assert_eq!(moved[0]["to"], d.as_str(), "{moved:?}");
+    // a green prefix of a bisection, a filing put onto develop while it ran: taken with the prefix, the bisection going on
+    let w = World::new("check-edge-filed-prefix");
+    let first = w.hand_in("a2.txt");
+    w.hand_in("bad.txt");
+    let once = Cell::new(false);
+    let prefix_files = |_: &Path, attempt: &Path| {
+        if attempt.to_string_lossy().ends_with("-p1.log") {
+            filing(&w, &once);
+        }
+    };
+    hooked(&w, &m, &nothing, &prefix_files).unwrap();
+    let d = w.tip(DEVELOP);
+    git(&w.root, &["merge-base", "--is-ancestor", &first, &d]);
+    git(&w.root, &["merge-base", "--is-ancestor", &d, STAGING]);
+    assert!(git(&w.root, &["show", &format!("{d}:specs/468-x/tasks.md")]).contains("T10 filed"));
+}
