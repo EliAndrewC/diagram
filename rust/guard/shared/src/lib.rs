@@ -45,6 +45,8 @@ pub mod log;
 pub mod make;
 pub mod memuse;
 pub mod once;
+// GUARD_EDIT_OK: feature 470 T114 - adding an operation, the owed list's due rule shared with make lane-wait
+pub mod owed_due;
 pub mod parked;
 pub mod pids;
 pub mod plan_text;

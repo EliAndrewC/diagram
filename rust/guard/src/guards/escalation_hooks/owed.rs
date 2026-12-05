@@ -30,7 +30,10 @@ use serde_json::{json, Value};
 use super::promise::{boundary, detect, parts, promises, read, Hit, Part};
 use super::top_of;
 use crate::protocol::Reply;
-use crate::shared::log::{self, civil};
+use crate::shared::log;
+// GUARD_EDIT_OK: feature 470 T114 - the due rule, its knob and the stamp moved to shared::owed_due, which make lane-wait asks too
+use crate::shared::owed_due::stamp;
+pub(crate) use crate::shared::owed_due::{due, utc_offset_hours};
 use crate::shared::state::field;
 
 /// GUESS knob (no measurement yet; `L7R_OWED_HOLD_MINUTES` overrides): how long an open item stands before a Stop is held over it,
@@ -91,11 +94,6 @@ pub(crate) fn now() -> u64 {
     set.unwrap_or_else(|| clock.map_or(0, |d| d.as_secs()))
 }
 
-fn stamp(secs: u64) -> String {
-    let (y, mo, d, h, mi, s) = civil(secs);
-    format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
-}
-
 fn dir(clone: &Path) -> PathBuf {
     crate::guards::event_log_hooks::common_git_dir(clone)
 }
@@ -152,43 +150,6 @@ fn secs(row: &Value, key: &str) -> u64 {
 fn shown(id: usize, row: &Value) -> String {
     let (note, when, utc) = (field(row, "note"), field(row, "when"), field(row, "utc"));
     format!("#{id} {note} (when: {when}; owed {utc})")
-}
-
-/// CONVENTION knob (`L7R_OWED_UTC_OFFSET_HOURS` overrides): the GM's clock against UTC, his standard time (`America/New_York`, UTC-5).
-/// A date-only `when` is his date (468 T142: #140's `2026-12-04` held a Stop at 2026-12-04T04:08:25Z, 23:08 on the 3rd by his clock).
-/// Standard time all year: under daylight time an item comes due an hour late, never early.
-const UTC_OFFSET_HOURS: i64 = -5;
-
-pub(crate) fn utc_offset_hours() -> i64 {
-    let set = crate::shared::env::opt("L7R_OWED_UTC_OFFSET_HOURS");
-    set.and_then(|v| v.parse().ok()).unwrap_or(UTC_OFFSET_HOURS)
-}
-
-/// Whether `row`'s trigger has come by `now`: its `when` opens with a date (`YYYY-MM-DD`, optionally `THH:MM` or ` HH:MM`) at or
-/// before `now`'s stamp - a date alone read on the GM's clock ([`utc_offset_hours`], 468 T142), a time as UTC, the clock of every
-/// stamp the list writes. A `when` that names an event is never due here - the hook cannot see an event come.
-pub(crate) fn due(row: &Value, now: u64) -> bool {
-    let when = field(row, "when").trim().as_bytes();
-    let digit = |i: usize| when.get(i).is_some_and(u8::is_ascii_digit);
-    let shape = |n: &[usize], sep: &[(usize, u8)]| {
-        n.iter().all(|&i| digit(i)) && sep.iter().all(|&(i, c)| when.get(i) == Some(&c))
-    };
-    if !shape(&[0, 1, 2, 3, 5, 6, 8, 9], &[(4, b'-'), (7, b'-')]) {
-        return false;
-    }
-    let timed =
-        matches!(when.get(10), Some(b'T' | b' ')) && shape(&[11, 12, 14, 15], &[(13, b':')]);
-    let mut at = String::from_utf8_lossy(&when[..10]).into_owned();
-    let mut clock = now;
-    if timed {
-        at.push('T');
-        at.push_str(&String::from_utf8_lossy(&when[11..16]));
-    } else {
-        let shifted = i64::try_from(now).unwrap_or(i64::MAX) + utc_offset_hours() * 3600;
-        clock = u64::try_from(shifted).unwrap_or(0);
-    }
-    let today = stamp(clock);
-    at.as_str() <= &today[..at.len()]
 }
 
 /// WORK IN HAND (468 T142: #140 was named again while the agent measuring it ran): an item is held by a running agent of the

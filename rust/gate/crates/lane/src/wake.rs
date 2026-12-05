@@ -55,6 +55,10 @@
 //! commits landed, a heartbeat while the lane's log still moves, [`moving`]) ends no wait. It stays past the mark and is printed,
 //! summed up in ONE line, ahead of the next line that owes an action (`lane_wake::wake_lines`).
 //!
+//! WAKES FROM OUTSIDE THE LOG (470 T114, [`outside`]): an owed item come due since the wait started, and a handout refusal the wait
+//! saw standing (470 T108) that stands no more while the pool is idle - each said once as the wait's own line, the lines owing
+//! nothing that lie past the mark summed up before it. The tooling run of 2026-12-04 stalled 11 hours with neither said.
+//!
 //! Its command line is exactly `<dir>/l7r-gate lane wait`, no flag (its knobs from the environment), because the stall watchdog's
 //! `waits_on_lane` (`stall_watchdog_hooks/pass.rs`, 461 T12) matches that argv.
 
@@ -65,8 +69,10 @@ use std::time::{Duration, SystemTime};
 
 use l7r_gate_core::Reply;
 use l7r_gate_task::builder_done::REFS;
+use l7r_shared::base_refused::{self, Refused};
 use l7r_shared::lane_hold::Hold;
 use l7r_shared::lane_wake::{heartbeat, owes, take_unread_split, wake_lines, INFO};
+use l7r_shared::owed_due;
 use serde_json::json;
 
 use crate::log::{self, Batch, HandIn};
@@ -131,6 +137,9 @@ pub struct Wait<'a> {
     pub alive: &'a dyn Fn() -> bool,
     /// The hand-ins waiting ([`waiting_on`]), asked only from phase 2's base (461 T56): none in phase 1, whose hand-ins start no runner.
     pub waiting: Option<&'a dyn Fn() -> Vec<HandIn>>,
+    /// Whether a builder could be handed work now - a pool tree free under the count and a pick (`l7r_shared::builder_queue::idle`,
+    /// 470 T114) - asked only once a handout refusal this wait saw standing stands no more; none where the clone has no pool.
+    pub pool_idle: Option<&'a dyn Fn() -> bool>,
 }
 
 /// The open batch a dead runner left, where the wait owes the coordinator that line (asked only once no runner holds the lock): the
@@ -473,6 +482,71 @@ fn moving(lane: &[serde_json::Value], now: f64, bound: f64) -> bool {
         .any(|t| now - t < bound)
 }
 
+/// Seconds since the epoch as the owed list counts them: `now` floored, a clock before the epoch 0.
+fn secs(now: f64) -> u64 {
+    // a clock reading is whole seconds well inside u64; the cast floors it as the list's own `now` does
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let s = now.max(0.0) as u64;
+    s
+}
+
+/// THE WAKES OUTSIDE THE LANE'S LOG (470 T114; the GM 2026-12-05: "I don't see any messages after 8:24am - did this entire thing
+/// just not even start?!"): from 13:24Z on 2026-12-04 every handout was refused (develop lacked take-main repair r213's merge), the
+/// coordinator stopped with `POOL_IDLE_OK`, no builder or agent ran, and this wait - the one thing armed - woke on nothing for 11
+/// hours while develop moved and owed #158 came due. So each poll it also says, as its own lines and never written to the log:
+///
+/// - AN OWED ITEM COME DUE: an open item of the owed list (`l7r_shared::owed_due`, the escalation guard's rule) due now that was not
+///   due as the wait started (`due_before`) - said once, since a wait armed again starts with it due. One due at the start the
+///   session has seen, and the Stop rule names it each hold interval.
+/// - A HANDOUT SERVED AGAIN: a handout refusal (`l7r_shared::base_refused`, 470 T108) this wait saw standing (`refused`) stands no
+///   more - `develop` or `origin/main` moved - and the pool is idle (`Wait::pool_idle`: a tree free under the count, a pick), asked
+///   once at that moment and the refusal then forgotten, so a builder freed later (which wakes the session itself) wakes nothing
+///   here. A record already stale when the wait starts is the pool-idle Stop's, never a wake of every wait armed after it.
+///
+/// Label: the easier route - the record's pair of tips moving is read as "a handout would now succeed" (the merge is not tried
+/// again here, as T108's guard does not try it); a pair that still does not merge is recorded again by the next handout, and its
+/// pool-idle Stop is quiet again. No Stop block is added: the GM asked that this cost no extra turns or false alarms.
+fn outside(w: &Wait, due_before: &BTreeSet<usize>, refused: &mut Option<Refused>) -> Vec<String> {
+    let mut lines: Vec<String> = owed_due::due_open(w.common, secs((w.now)()))
+        .into_iter()
+        .filter(|(id, _)| !due_before.contains(id))
+        .map(|(id, line)| {
+            format!("owed: {line} is due - make owed lists it, make owed-done ID={id} closes it")
+        })
+        .collect();
+    match base_refused::standing(w.common) {
+        Some(r) => *refused = Some(r),
+        None => {
+            let gone = refused.take();
+            let tips = base_refused::tips(w.common);
+            if let (Some(r), Some((develop, main))) = (gone, tips) {
+                if w.pool_idle.is_some_and(|idle| idle()) {
+                    lines.push(served_line(&r, &develop, &main));
+                }
+            }
+        }
+    }
+    lines
+}
+
+/// The line a handout served again owes: what moved, from the pair the refusal was recorded over, and the command that names the pick.
+fn served_line(r: &Refused, develop: &str, main: &str) -> String {
+    let short = |s: &str| s.get(..10).unwrap_or(s).to_owned();
+    let mut moved = Vec::new();
+    if develop != r.develop {
+        moved.push(format!("develop moved to {}", short(develop)));
+    }
+    if main != r.main {
+        moved.push(format!("origin/main moved to {}", short(main)));
+    }
+    format!(
+        "lane: the handout refused over develop {} and origin/main {} stands no more ({}) and a pool tree is free with a pick - make builder-next names it",
+        short(&r.develop),
+        short(&r.main),
+        moved.join(", ")
+    )
+}
+
 /// The wait itself: the owed lines past the mark once there are any, a dead runner's line written first where it is owed.
 ///
 /// # Errors
@@ -482,6 +556,12 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
     // when the runner was first seen gone over a batch it stranded; reset whenever it is seen again or nothing is stranded
     let mut since: Option<f64> = None;
     let stops_before = error_stops(&lane_only(log::read(w.common))).len();
+    // 470 T114: the owed items due as the wait starts (the session has seen them) and a handout refusal standing now
+    let due_before: BTreeSet<usize> = owed_due::due_open(w.common, secs((w.now)()))
+        .into_iter()
+        .map(|(id, _)| id)
+        .collect();
+    let mut refused = base_refused::standing(w.common);
     loop {
         // appended-red wakes alone, the oldest younger than the window, are held for another to join them (468 T45); lines that
         // owe nothing wait past the mark for one that owes an action, summed up before it (468 T129, [`INFO`])
@@ -491,6 +571,13 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
             if taken.iter().any(|(_, info)| !info) {
                 return Ok(wake_lines(taken));
             }
+        }
+        // 470 T114: what wakes the session from outside the lane's log - an owed item come due, a handout served again
+        let outside = outside(w, &due_before, &mut refused);
+        if !outside.is_empty() {
+            let mut lines = wake_lines(take_unread_split(w.common));
+            lines.extend(outside);
+            return Ok(lines);
         }
         // a batch awaiting its fix-up past its own bound: said once, the runner alive or ended (461 T120)
         let all = lane_only(log::read(w.common));
@@ -640,6 +727,16 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     let sleep = |s: f64| std::thread::sleep(Duration::from_secs_f64(s.max(0.0)));
     let alive = || runner::held(common);
     let waiting = || waiting_on(common);
+    // 470 T114: the pool idle as the pool-idle Stop reads it, under no pause of the GM's (468 T140)
+    let clone = common.parent().unwrap_or(common);
+    let pool_idle = || {
+        let builders = l7r_shared::builder_queue::builders(Some(clone));
+        l7r_shared::pool_hold::paused(common).is_none()
+            && matches!(
+                l7r_shared::builder_queue::idle(clone, builders),
+                l7r_shared::builder_queue::Verdict::Idle(_)
+            )
+    };
     let origin = l7r_shared::lane_wake::serves_hand_ins(&l7r_shared::tiers::hand_in_base(common));
     let w = Wait {
         common,
@@ -654,6 +751,7 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         sleep: &sleep,
         alive: &alive,
         waiting: origin.then_some(&waiting as &dyn Fn() -> Vec<HandIn>),
+        pool_idle: Some(&pool_idle),
     };
     match wait(&w) {
         Ok(lines) => {
