@@ -40,6 +40,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T144 [bugfix] the builder count steps down for an idle container's io wait alone: on 2026-12-05 the sampler stepped 5 to 2 at 22:04:36Z (another container io full avg60 7.0%, 0.11 cores) and 5 to 4 at 22:36:06Z (another container 3.4%, 0.02 cores) while the GM says no other container was active, and the count stays down 20 min a step after (HOST_UP_S); the rule (rust/gate/crates/measure/src/measure/sampler/adjust.rs, OTHER_IO_FULL60_PCT 3.0 OR OTHER_CPU_CORES 2.0) reads either alone - step down for another container only when its CPU is over its line (an idle container's io wait is report-only, as the host's own io line is since 470 T118), red-first on the two readings above
       research: rendering
+- [ ] T146 the tier review of batch lane-219: finding f273 (edge, on 1526901ba8, 470 T140; carried, not fixed in place, 468 T165) - `full::after` judges memory for a measurement pick against the line plus its share, but ignores the other condition `make builder-tree` applies past the line: a measurement gets only a warm tree there (`builder_tree/memuse.rs` `refusal` → `Share::cold`). So when no warm tree is free, the Stop is still held over a pick the tool will refuse. That is the extra turn 470 T140 exists to remove. Fix: past the line, return `Refused` for a measurement pick unless the pool has a free warm tree, and add a test for a measurement pick past the line with only cold trees free.
+      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
