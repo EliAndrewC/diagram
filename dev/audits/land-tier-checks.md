@@ -34,5 +34,7 @@ the spec's, not his words. What each check's place at this tier rests on is list
   like the rerun gate should be partial, right? ... go ahead and make that change to make reruns partial". Nothing is dropped: the
   first attempt ran every check over the batch; the attempt after the fix-up runs the crates its commit touches and those built
   on them, and the guard suites its paths select, the rest standing on the red attempt's green and none kept green for the fixed
-  code, so the next landing's gate runs them again. A main moved meanwhile, a halving's set or a cut keeps nothing. The default
+  code, so the next landing's gate runs them again. What `full`'s class table keeps it keeps too, at the class's own scope (review
+  f261 of batch lane-214): a lint or format fix-up's tests, coverage and guard suites everywhere, as the GM's 2026-12-01 words have
+  it, so the value only ever keeps more. A main moved meanwhile, a halving's set or a cut keeps nothing. The default
   stays `full`, the rule before the value; the session sets `fixup-partial` (`make tiers SET=land-tier-checks=fixup-partial`).

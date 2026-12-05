@@ -631,14 +631,8 @@ fn take(
     // 468 T201: a repair's tree held for a part of its bundle, a later ejection having joined it, grown to the whole
     if let Some(i) = grow::wanted(&trees, tasks, feature, keep) {
         drop(turn);
-        return grow::grow(
-            p,
-            &trees,
-            i,
-            (tasks, feature),
-            (&start.sha, keep.unwrap_or_default()),
-            env,
-        );
+        let at_keep = (start.sha.as_str(), keep.unwrap_or_default());
+        return grow::grow(p, &trees, i, (tasks, feature), at_keep, env);
     }
     if let Some(answer) = settled::settled(p, &trees, tasks, feature, env) {
         return answer;
@@ -654,7 +648,6 @@ fn take(
         Ok(share) => share,
         Err(refusal) => return refusal,
     };
-    let kept = how.kept;
     let mut notes = landed_held(p, &trees);
     // and the builders' trees held at the stepped count, a lane repair owed taking one past it (470 T66)
     if let Some(refusal) = counted(p, env, &trees, tasks, feature, &notes) {
@@ -698,15 +691,13 @@ fn take(
         let holder = trees[i].holder();
         drop(turn);
         // outside the registry's turn (an apply can take longer than a waiting command's), before the pre-warm reads the tree
-        let based = match base::based(p, &tree, tasks, feature, &start, env) {
-            Ok((said, sha)) => {
-                notes.push_str(&said);
-                sha
-            }
+        let (said, based) = match base::based(p, &tree, tasks, feature, &start, env) {
+            Ok(x) => x,
             Err(why) => return refused(format!("{notes}{why}")),
         };
+        notes.push_str(&said);
         let built = if start.builds {
-            crate::builder_done::build_on(p, &tree, tasks, feature, &holder, kept, env)
+            crate::builder_done::build_on(p, &tree, tasks, feature, &holder, how.kept, env)
         } else {
             keep::keep_in(p, &tree, &holder, keep, env)
         };
@@ -734,7 +725,7 @@ fn take(
     let cold = make_cold(p, trees, tasks, feature, env, notes, turn);
     let cold = base::cold_based(p, cold, tasks, feature, &start, env);
     if start.builds {
-        return built_cold(p, cold, tasks, feature, kept, env);
+        return built_cold(p, cold, tasks, feature, how.kept, env);
     }
     keep::cold_kept(p, cold_at(cold, &start), tasks, feature, keep, env)
 }

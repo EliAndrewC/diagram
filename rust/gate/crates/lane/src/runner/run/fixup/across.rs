@@ -14,13 +14,18 @@
 //! A halving's set, a cut, a re-carry onto a moved main all keep nothing, so what is kept is only what the fix itself could change.
 //!
 //! THE PARTIAL RE-RUN (468 T203; the GM 2026-12-05, `docs/process-decisions.md` "Validation re-runs only what the fix-up
-//! touched": "I feel like the rerun gate should be partial"): at `land-tier-checks` `fixup-partial` the class table is set aside -
-//! the fix-up's own attempt keeps every check of [`PARTIAL`], whatever its reds, in the scope [`REACH`]: the crates its commit
-//! touches and those built on them, and the guard suites its paths select, run again; the rest stand on the red attempt's green. A
-//! unit red at the red attempt was never marked, so it runs again. `full`, the default, is the class table as before.
+//! touched": "I feel like the rerun gate should be partial"): at `land-tier-checks` `fixup-partial` the fix-up's own attempt keeps
+//! what EITHER rule keeps ([`partial`]): each check the class table keeps, at the class's own scope (a lint or format fix-up's crate
+//! checks and guard suites everywhere, as at `full`: the GM's 2026-12-01 words, which the partial re-run reduces further and revokes
+//! nothing of), and every other check of [`PARTIAL`] in the scope [`REACH`] - the crates its commit touches and those built on them,
+//! and the guard suites its paths select, run again; the rest stand on the red attempt's green. A unit red at the red attempt was
+//! never marked, so it runs again. `full`, the default, is the class table alone. WHY BOTH (review f261 of batch lane-214): with
+//! the class table set aside a lint fix-up re-ran the tests, coverage and suites of every crate and suite its commit reached, more
+//! than at `full`.
 //!
 //! HOW: the attempt's `make land` is told `L7R_KEPT_ACROSS=<the fix-up's short sha> <batch>-<red attempt> <check,check>`, with
-//! `untouched` after it where the keep is the untouched crates' alone, and every attempt `L7R_LANE_ATTEMPT=<batch>-<n>`
+//! `untouched` after it where the keep is the untouched crates' alone - at `fixup-partial` each check carrying its own scope,
+//! `<check>:<scope>` ([`partial`]), and no fourth word - and every attempt `L7R_LANE_ATTEMPT=<batch>-<n>`
 //! ([`ATTEMPT`]); the crate checks mark each crate green at the attempt that ran it and stand
 //! on that mark where told to, saying `kept across fix-up <sha>` and keeping no new green - so the next landing's gate runs the check
 //! again over the fixed code, the backstop the GM named (`l7r-gate`'s `rustc/across.rs`).
@@ -53,8 +58,9 @@ pub(in crate::runner::run) const UNTOUCHED: &str = "untouched";
 /// (`tests/hooks/hookrun.sh`, `make hooks-test`'s `deps --own` over its files).
 pub(in crate::runner::run) const REACH: &str = "reach";
 
-/// Every check a fix-up's attempt keeps at `fixup-partial`, whatever its reds' classes (468 T203): the crate checks the rust-checks
-/// mark at an attempt, the lint, dead code and format among them, and the guard suites.
+/// Every check a fix-up's attempt keeps at `fixup-partial`, whatever its reds' classes (468 T203), at the least in the scope
+/// [`REACH`] ([`partial`]): the crate checks the rust-checks mark at an attempt, the lint, dead code and format among them, and the
+/// guard suites.
 pub(in crate::runner::run) const PARTIAL: &[&str] = &[
     "test",
     "test-counters",
@@ -116,9 +122,26 @@ pub(in crate::runner::run) fn keeps(units: &[String]) -> Vec<&'static str> {
         .collect()
 }
 
+/// The checks a fix-up answering every red of `units` keeps at `fixup-partial` (review f261), each `<check>:<scope>` in
+/// [`PARTIAL`]'s order: one the class table keeps ([`keeps`]) at the class's scope - `untouched` where [`untouched`], else none, and
+/// then the bare check - and every other in [`REACH`].
+pub(in crate::runner::run) fn partial(units: &[String]) -> Vec<String> {
+    let class = keeps(units);
+    let own = if untouched(units) { UNTOUCHED } else { "" };
+    PARTIAL
+        .iter()
+        .map(|c| match (class.contains(c), own) {
+            (true, "") => (*c).to_owned(),
+            (true, own) => format!("{c}:{own}"),
+            (false, _) => format!("{c}:{REACH}"),
+        })
+        .collect()
+}
+
 /// [`ACROSS`]'s value for an attempt of batch `id` over the commits `shas` in `tree`, its fix-up's `fixup` line `line` and its
 /// `commit` (none where it was dropped): where the attempt is the fix-up's own (the module's doc) and its reds' classes keep a check
-/// - or, `partial` (`land-tier-checks` `fixup-partial`, 468 T203), every check of [`PARTIAL`] in the scope [`REACH`]; else none.
+///   - or, `partial` (`land-tier-checks` `fixup-partial`, 468 T203), every check of [`PARTIAL`], each at its own scope
+///     ([`partial`]); else none.
 pub(in crate::runner::run) fn kept(
     tree: &Path,
     id: &str,
@@ -133,9 +156,9 @@ pub(in crate::runner::run) fn kept(
         .filter_map(|u| u.as_str().map(str::to_owned))
         .collect();
     let checks = if partial {
-        PARTIAL.to_vec()
+        self::partial(&units)
     } else {
-        keeps(&units)
+        keeps(&units).into_iter().map(str::to_owned).collect()
     };
     let carried: Vec<&str> = line["carried"]
         .as_array()?
@@ -151,7 +174,7 @@ pub(in crate::runner::run) fn kept(
     let then = main(line["base"].as_str()?);
     let same = carried == shas && !then.is_empty() && then == main("HEAD");
     let scope = if partial {
-        format!(" {REACH}")
+        String::new()
     } else if untouched(&units) {
         format!(" {UNTOUCHED}")
     } else {

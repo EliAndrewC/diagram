@@ -179,7 +179,7 @@ fn a_snapshot_batch_s_gates_are_told_their_attempt_and_the_gate_after_its_fix_up
     let fixed = fix_up(&w, "lane-1");
     assert_eq!(step(&l), Ok(true));
     let kept = format!(
-        "done|lane-1-2|{} lane-1-1 test,test-counters,cover,lint,dead,format,hooks reach",
+        "done|lane-1-2|{} lane-1-1 test:reach,test-counters:reach,cover:reach,lint:reach,dead:reach,format:reach,hooks:reach",
         &fixed[..10]
     );
     assert_eq!(gates(&w), format!("done|lane-1-1|\n{kept}\n"));

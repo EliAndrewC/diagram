@@ -477,6 +477,53 @@ fn an_owed_guard_message_a_change_carries_asks_the_fix_up_too() {
     assert_eq!(w.events(), ["batch", "carry", "run", "fixup", "owed"]);
 }
 
+/// RED FIRST (review f261 of batch lane-214): at `fixup-partial` a lint or format fix-up keeps what `full` keeps - the crate checks'
+/// tests and coverage in every crate and the guard suites, unscoped (the GM 2026-12-01) - and the rest of the partial set where its
+/// commit does not reach; before it every check was scoped `reach`, so a lint fix-up re-ran the tests, coverage and suites its commit
+/// reached, more than at `full`. A coverage gap's keeps stay its class's (`untouched`), and a red of no class keeps all in `reach`.
+#[test]
+fn at_fixup_partial_a_fix_up_keeps_what_its_class_or_the_partial_re_run_keeps_each_at_its_own_scope(
+) {
+    let units = |u: &[&str]| u.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+    let partial = |u: &[&str]| fixup::across::partial(&units(u));
+    assert_eq!(
+        partial(&["lib/two lint", "lib/one format"]),
+        [
+            "test",
+            "test-counters",
+            "cover",
+            "lint:reach",
+            "dead:reach",
+            "format:reach",
+            "hooks"
+        ]
+    );
+    assert_eq!(
+        partial(&["a.rs cover-run"]),
+        [
+            "test:untouched",
+            "test-counters:untouched",
+            "cover:untouched",
+            "lint:reach",
+            "dead:reach",
+            "format:reach",
+            "hooks:reach"
+        ]
+    );
+    assert_eq!(
+        partial(&["lib/two build"]),
+        [
+            "test:reach",
+            "test-counters:reach",
+            "cover:reach",
+            "lint:reach",
+            "dead:reach",
+            "format:reach",
+            "hooks:reach"
+        ]
+    );
+}
+
 /// THE CLASS TABLE (468 T19, T23, T24, `fixup/across.rs`): a fix-up answering only lint and format reds keeps the crate checks' tests
 /// and coverage in every crate, and the guard suites; one answering a test or coverage red keeps them only in the crates its commit does not touch; any red of
 /// no class - a build, a first-pass row - keeps nothing, and so does no red at all.
@@ -571,8 +618,9 @@ fn a_coverage_fix_up_s_attempt_keeps_the_crates_its_commit_does_not_touch() {
 
 /// RED FIRST (468 T203; the GM 2026-12-05, docs/process-decisions.md "Validation re-runs only what the fix-up touched"): at
 /// `land-tier-checks` `fixup-partial` the fix-up's attempt keeps every check its commit does not reach, whatever its reds' classes
-/// - the crate checks, lint, dead, format and the guard suites, scope `reach`; before it the value was refused and the class
-/// table alone kept (a coverage gap's: the tests and coverage of the untouched crates).
+///   - the crate checks, lint, dead, format and the guard suites, scope `reach`; before it the value was refused and the class
+///     table alone kept (a coverage gap's: the tests and coverage of the untouched crates). And what the class table keeps it
+///     keeps at the class's scope (review f261): a coverage gap's tests and coverage in every crate its commit does not touch.
 #[test]
 fn at_fixup_partial_a_fix_up_s_attempt_keeps_every_check_its_commit_does_not_reach() {
     let w = gapped(
@@ -593,7 +641,7 @@ fn at_fixup_partial_a_fix_up_s_attempt_keeps_every_check_its_commit_does_not_rea
     let fixed = fix(&w, "lane-1", "fixed.txt");
     assert_eq!(step(&l), Ok(true));
     let kept = format!(
-        "lane-1-2|{} lane-1-1 test,test-counters,cover,lint,dead,format,hooks reach",
+        "lane-1-2|{} lane-1-1 test:untouched,test-counters:untouched,cover:untouched,lint:reach,dead:reach,format:reach,hooks:reach",
         &fixed[..10]
     );
     assert_eq!(told(&w), ["lane-1-1|".to_owned(), kept]);

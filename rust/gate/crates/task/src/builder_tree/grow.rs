@@ -65,10 +65,8 @@ pub(super) fn grow(
         &tree,
         &["diff", "--name-only", "--diff-filter=U"],
     ));
-    match unmerged {
-        Ok(u) if u.is_empty() => {}
-        Ok(u) => return refused(format!("builder-tree: refused - {} is held by {was} with unmerged paths ({}), so it cannot grow to {holder}: its builder resolves them (`git add` each) or hands in first\n", tree.display(), u.join(" "))),
-        Err(why) => return refused(format!("builder-tree: refused - {} cannot grow to {holder}:{why}\n", tree.display())),
+    if let Some(why) = unmerged_refusal(unmerged, &tree, &was, &holder) {
+        return refused(why);
     }
     let before = built_on(p, &tree, &was);
     let shas = keep.strip_prefix(PICK).unwrap_or_default();
@@ -93,12 +91,12 @@ pub(super) fn grow(
         }
     };
     let turn = lock(&p.common, env.lock_tries);
-    let mut now = builder_pool::read_all(&p.common);
-    for t in now.iter_mut().filter(|t| t.tree == tree) {
+    let mut current = builder_pool::read_all(&p.common);
+    for t in current.iter_mut().filter(|t| t.tree == tree) {
         t.tasks.clone_from(&grown.tasks);
     }
     let mut notes = format!("builder-tree: {} grown from {was} to {holder} (468 T201: a later ejection joined its repair), its edits carried onto {}\n{said}", tree.display(), start.get(..10).unwrap_or(start));
-    notes.push_str(&save(p, &now));
+    notes.push_str(&save(p, &current));
     drop(turn);
     notes.push_str(&crate::pool_hold::go(&p.common, tasks, feature));
     reply(format!("{}\n", tree.display()), notes, 0)
@@ -183,6 +181,21 @@ fn carried(
             back();
             Err(why)
         }
+    }
+}
+
+/// Why `tree`, held by `was`, cannot grow to `holder` from its unmerged paths as read ([`keep::unmerged_of`]): one held, or a
+/// read that failed; none where it holds none.
+pub(super) fn unmerged_refusal(
+    unmerged: Result<Vec<String>, String>,
+    tree: &Path,
+    was: &str,
+    holder: &str,
+) -> Option<String> {
+    match unmerged {
+        Ok(u) if u.is_empty() => None,
+        Ok(u) => Some(format!("builder-tree: refused - {} is held by {was} with unmerged paths ({}), so it cannot grow to {holder}: its builder resolves them (`git add` each) or hands in first\n", tree.display(), u.join(" "))),
+        Err(why) => Some(format!("builder-tree: refused - {} cannot grow to {holder}:{why}\n", tree.display())),
     }
 }
 

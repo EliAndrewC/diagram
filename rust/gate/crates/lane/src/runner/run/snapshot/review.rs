@@ -591,9 +591,8 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
     };
     let rides = placements(l.common, s.id, red, todo);
     let placed = rides.iter().filter_map(|(i, u)| i.map(|i| (i, u.clone())));
-    let review: Vec<String> = red.units();
-    units.extend(review.iter().cloned());
-    one_pass.extend(review.iter().cloned());
+    units.extend(also.iter().cloned());
+    one_pass.extend(also.iter().cloned());
     place(&mut verdict, placed);
     let earlier = beside.map_or(0.0, |b| b["minutes"].as_f64().unwrap_or(0.0));
     let minutes = (((l.now)() - began) / 6.0).round() / 10.0 + earlier;
@@ -604,7 +603,7 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
     l.append(
         "run",
         &json!({"batch": s.id, "n": n, "set": set, "code": code, "minutes": minutes, "attempt": at, "red": units,
-                "gate": "done", "first_pass": first, FIELD: review}),
+                "gate": "done", "first_pass": first, FIELD: also}),
     )?;
     let red = Redden {
         n,

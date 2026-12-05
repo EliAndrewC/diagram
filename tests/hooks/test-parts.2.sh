@@ -278,7 +278,13 @@ check "a run told nothing stands on nothing" '! env -u L7R_KEPT_ACROSS bash "$A/
 reach() { env -u L7R_LANE_ATTEMPT L7R_KEPT_ACROSS="abc1234 lane-1-1 test,hooks reach" HOOKS_REACHED="$1" bash "$A/hookrun.sh" --across "$A/g" ac.sh; }
 check "a reach keep stands a suite the fix-up's paths do not select" '[ "$(reach " held.sh ")" = "k1b abc1234 lane-1-1" ] && [ "$(reach " ")" = "k1b abc1234 lane-1-1" ]'
 check "a reach keep runs a suite the fix-up's paths select, and any suite where the selection was not read" '! reach " held.sh ac.sh " > /dev/null && ! reach "!" > /dev/null && ! env -u HOOKS_REACHED L7R_KEPT_ACROSS="abc1234 lane-1-1 hooks reach" bash "$A/hookrun.sh" --across "$A/g" ac.sh > /dev/null'
+# review f261: a suite's own scope, `hooks:<scope>`, over the fourth word - `hooks:reach` reads the selection, bare `hooks` beside
+# scoped checks (a lint fix-up at fixup-partial) stands wherever marked
+own() { env -u L7R_LANE_ATTEMPT L7R_KEPT_ACROSS="abc1234 lane-1-1 $1" HOOKS_REACHED="$2" bash "$A/hookrun.sh" --across "$A/g" ac.sh; }
+check "a suite's own scope reach runs it where its fix-up's paths select it" '! own "test:untouched,hooks:reach" " ac.sh " > /dev/null && [ "$(own "test,hooks:reach,lint:reach" " held.sh ")" = "k1b abc1234 lane-1-1" ]'
+check "a bare hooks beside scoped checks stands though the paths select it" '[ "$(own "lint:reach,hooks" " ac.sh ")" = "k1b abc1234 lane-1-1" ]'
 MK="$(dirname "$P")/../../Makefile"
+check "make hooks-test reads the selection where hooks alone carries the scope reach" 'grep -qF "in *\" reach \"* | *\"hooks:reach\"*)" "$MK"'
 check "make hooks-test reads the suites a reach keep's commit selects and hands them to --across" 'grep -q "HOOKS_REACHED=\"\$\$reached\" \"\$\$root/tests/hooks/hookrun.sh\" --across" "$MK" && grep -q "deps --own \"\$\$work/reached\"" "$MK"'
 check "make hooks-test asks --across for a suite that would run, outside HOOKS_ALL, and holds it at the kept key" 'grep -q "\[ -z \"\$(HOOKS_ALL)\" \] && \[ -n \"\$\${L7R_KEPT_ACROSS:-}\" \] && ak=\$\$(HOOKS_REACHED=\"\$\$reached\" \"\$\$root/tests/hooks/hookrun.sh\" --across \"\$\$gitdir\" \"\$\$b\") && kept_at \"\$\${ak%% \*}\"" "$MK"'
 check "make hooks-test marks its held suites at the attempt" 'grep -q "hookrun.sh\" --mark \"\$\$gitdir\" < \"\$\$work/marks\"" "$MK"'

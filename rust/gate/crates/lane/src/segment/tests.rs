@@ -315,6 +315,10 @@ fn a_promotion_stopped_mid_snapshot_reads_stopped_until_its_runner_starts_again(
 }
 
 #[test]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one batch walked through every state its lines read"
+)]
 fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue() {
     let dir = repo("lane-segment-batch");
     let root = dir.path();
@@ -424,6 +428,8 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
         ),
         (vec![run(1), at("flaky", json!({}))], "splitting"),
         (vec![at("owed", json!({"line": "info"}))], "gate"),
+        // the gate ended beside nothing else under way: the runner between its steps
+        (vec![beside.clone()], "gate"),
     ] {
         let mut all = vec![formed.clone()];
         all.extend(then.clone());
@@ -505,7 +511,7 @@ fn pool_log(dir: &Path, lines: &[serde_json::Value]) {
 }
 
 /// A line of snapshot `check-5`'s, `event` with `extra`.
-fn tier5(event: &str, extra: serde_json::Value) -> serde_json::Value {
+fn tier5(event: &str, extra: &serde_json::Value) -> serde_json::Value {
     let mut v =
         json!({"utc": AT, "event": event, "tier": "check", "id": "check-5", "changes": ["p", "q"]});
     for (k, x) in extra.as_object().into_iter().flatten() {
@@ -517,8 +523,8 @@ fn tier5(event: &str, extra: serde_json::Value) -> serde_json::Value {
 /// Snapshot `check-5` run red, then `more`.
 fn red5(more: &[serde_json::Value]) -> Vec<serde_json::Value> {
     let mut v = vec![
-        tier5("snapshot", json!({})),
-        tier5("run", json!({"code": 1})),
+        tier5("snapshot", &json!({})),
+        tier5("run", &json!({"code": 1})),
     ];
     v.extend_from_slice(more);
     v
@@ -532,13 +538,13 @@ fn reads5(state: &str) -> String {
 fn a_stuck_promotion_names_its_cause_from_its_owed_lines_and_the_repair_entries() {
     let dir = repo("lane-segment-stuck-cause");
     let root = dir.path();
-    let owed = |extra: serde_json::Value| tier5("owed", extra);
+    let owed = |extra: serde_json::Value| tier5("owed", &extra);
     repairs(root, &[("r1", "main"), ("r2", "develop"), ("r3", "revert")]);
     // the merge that took main found red by the bisection: its integrate entry's `why` main
     lines(
         root,
         &red5(&[
-            tier5("attribute", json!({})),
+            tier5("attribute", &json!({})),
             owed(json!({"why": "check-red", "repair": "r1"})),
         ]),
     );
@@ -547,7 +553,7 @@ fn a_stuck_promotion_names_its_cause_from_its_owed_lines_and_the_repair_entries(
     lines(
         root,
         &red5(&[
-            tier5("probe", json!({"code": 1})),
+            tier5("probe", &json!({"code": 1})),
             owed(json!({"why": "check-red", "repair": "r2", "info": true})),
         ]),
     );
@@ -558,7 +564,7 @@ fn a_stuck_promotion_names_its_cause_from_its_owed_lines_and_the_repair_entries(
         json!({"event": "eject", "batch": "check-4", "change": "o", "why": "red"}),
     ];
     rechecked.extend(red5(&[
-        tier5("probe", json!({"code": 1})),
+        tier5("probe", &json!({"code": 1})),
         owed(json!({"why": "check-red", "repair": "r2"})),
     ]));
     lines(root, &rechecked);
@@ -597,7 +603,7 @@ fn a_stuck_promotion_names_its_cause_from_its_owed_lines_and_the_repair_entries(
         root,
         &red5(&[
             owed(json!({"why": "taken-ids"})),
-            tier5("probe", json!({"code": 1})),
+            tier5("probe", &json!({"code": 1})),
             owed(json!({"why": "check-red", "repair": "r2"})),
             owed(json!({"why": "check-red", "repair": "r2", "info": true})),
         ]),
@@ -624,8 +630,8 @@ fn a_stuck_cause_reads_its_repair_queued_running_ended_or_handed_in_from_the_log
     pool(root, "x");
     repairs(root, &[("r2", "develop")]);
     let tier = red5(&[
-        tier5("probe", json!({"code": 1})),
-        tier5("owed", json!({"why": "check-red", "repair": "r2"})),
+        tier5("probe", &json!({"code": 1})),
+        tier5("owed", &json!({"why": "check-red", "repair": "r2"})),
     ]);
     lines(root, &tier);
     assert!(segment(root).starts_with(&reads5("stuck - develop red: r2 queued")));
@@ -692,8 +698,8 @@ fn a_taking_of_main_in_conflict_reads_stuck_main_conflict_until_staging_holds_th
         "promotion queue empty (stuck - main conflict: r4 queued) · validation queue empty\n"
     );
     // a conflict line naming no repair: the cause alone
-    let bare = json!({"event": "take-main", "main": main, "conflict": ["a.rs"]});
-    lines(root, &[bare]);
+    let unnamed = json!({"event": "take-main", "main": main, "conflict": ["a.rs"]});
+    lines(root, &[unnamed]);
     assert!(segment(root).starts_with("promotion queue empty (stuck - main conflict) · "));
     // beside a snapshot under way: its own state, then the conflict
     lines(
@@ -712,7 +718,7 @@ fn a_taking_of_main_in_conflict_reads_stuck_main_conflict_until_staging_holds_th
     let mut both = vec![conflict.clone()];
     both.extend(red5(&[tier5(
         "owed",
-        json!({"why": "check-red", "repair": "r2"}),
+        &json!({"why": "check-red", "repair": "r2"}),
     )]));
     lines(root, &both);
     assert!(segment(root).starts_with(&format!(
