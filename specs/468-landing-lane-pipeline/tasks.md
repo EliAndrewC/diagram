@@ -16,8 +16,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
-- [ ] T191 [bugfix] the last started kill programs and an unguarded kill(2): rust/guard/src/guards/idle_tests_hooks.rs:363 and :379-382 still start /bin/kill (unstartable at pids.max 2,048, and procps reads pid 4294967295 as -1, every process - killed the container twice 2026-12-05 14:04Z/14:08Z under 468 T189's red run); rust/gate/crates/lane/src/dispatch/builder.rs signal() (468 T188) sends to any i32, so a pid 1 or 0 handed to stop() or kill_group would be kill(-1)/kill(0) - hold targets to pid > 1 as T189's kill_targets/term_target do
-      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
