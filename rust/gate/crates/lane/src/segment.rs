@@ -4,7 +4,8 @@
 //!
 //! - `b <n>`: the builders' trees held in the pool's registry (the reserved trees apart), the session's and the lane runner's alike;
 //! - `tier <state> [<n>]`: the correctness tier's last snapshot - `promoting` while it runs, `red` on its red run, `idle` once develop
-//!   moved or before any - and the hand-ins on `staging` not yet on `develop`;
+//!   moved or before any, `stopped` where its runner's `stop` line came after a snapshot with none of these and no `start` since
+//!   (470 T126) - and the hand-ins on `staging` not yet on `develop`;
 //! - `lane <batch> <state> <size> [+<n>]` while a batch is open, its state the lane log's one mapping (`l7r_shared::lane_log::state_of`)
 //!   in a word (`review` while its tier review is owed) - and `+<n>` the hand-ins on `develop`, not yet on
 //!   `origin/main`, outside it; else `lane idle [<n>]`, or `lane held [<n>]` under `make lane-hold`.
@@ -130,9 +131,16 @@ fn tier(lines: &[&str], waiting: usize) -> String {
             own.iter()
                 .find(|x| x["event"] == e && x["id"] == v["id"] && x["prefix"].is_null())
         };
+        // f257 (470 T126): the runner's newest `start` or `stop` after the snapshot - a `stop` (`make lane-stop NOW=1`, a tool-moved
+        // restart's end) leaves nothing running until the next `start`
+        let stopped = own
+            .iter()
+            .find(|x| x["event"] == "start" || x["event"] == "stop")
+            .is_some_and(|x| x["event"] == "stop");
         state = match (of("moved"), of("run")) {
             (Some(_), _) => "idle",
             (None, Some(r)) if r["code"] != 0 => "red",
+            _ if stopped => "stopped",
             _ => "promoting",
         };
         break;

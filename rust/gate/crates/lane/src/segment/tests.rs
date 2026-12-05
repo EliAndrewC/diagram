@@ -122,6 +122,53 @@ fn the_correctness_tier_reads_idle_once_develop_moved_and_red_on_a_red_run() {
 }
 
 #[test]
+fn a_tier_stopped_mid_snapshot_reads_stopped_until_its_runner_starts_again() {
+    let dir = repo("lane-segment-tier-stop");
+    let root = dir.path();
+    let tier = |event: &str, extra: serde_json::Value| {
+        let mut v = json!({"event": event, "tier": "check", "id": "check-3"});
+        for (k, x) in extra.as_object().into_iter().flatten() {
+            v[k] = x.clone();
+        }
+        v
+    };
+    let stop = json!({"event": "stop", "tier": "check", "pid": 9, "why": "make lane-stop NOW=1"});
+    let start = json!({"event": "start", "tier": "check", "pid": 10, "why": "make lane-start"});
+    // f257: a snapshot with no run or move of its own, then the runner's stop - nothing runs
+    lines(root, &[tier("snapshot", json!({})), stop.clone()]);
+    assert!(segment(root).contains(" · tier stopped · "));
+    // started again after the stop: it runs
+    lines(
+        root,
+        &[tier("snapshot", json!({})), stop.clone(), start.clone()],
+    );
+    assert!(segment(root).contains(" · tier promoting · "));
+    // a start before the snapshot is not the newest: the stop after it still reads stopped
+    lines(root, &[start, tier("snapshot", json!({})), stop.clone()]);
+    assert!(segment(root).contains(" · tier stopped · "));
+    // a red run or a move of its own stands over a later stop
+    lines(
+        root,
+        &[
+            tier("snapshot", json!({})),
+            tier("run", json!({"code": 1})),
+            stop.clone(),
+        ],
+    );
+    assert!(segment(root).contains(" · tier red · "));
+    lines(
+        root,
+        &[
+            tier("snapshot", json!({})),
+            tier("run", json!({"code": 0})),
+            tier("moved", json!({})),
+            stop,
+        ],
+    );
+    assert!(segment(root).contains(" · tier idle · "));
+}
+
+#[test]
 fn a_batch_reads_its_state_and_a_landed_batch_or_a_hold_its_lane_idle_or_held() {
     let dir = repo("lane-segment-batch");
     let root = dir.path();
