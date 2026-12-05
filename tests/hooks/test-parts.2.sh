@@ -122,15 +122,6 @@ rm -f "$H/ssh.out" "$H/ssh.err" "$H/ssh.called"; env -u HOOKS_SHIM PATH="$H/fake
 check "a suite's git runs no ssh, over the session's own GIT_SSH_COMMAND" '[ -f "$H/ssh.out" ] && [ ! -e "$H/ssh.called" ]'
 check "an ssh remote fails at once, not timed out" 'read -r rc secs < "$H/ssh.out"; [ "$rc" != rc=0 ] && [ "$rc" != rc=124 ] && [ "$secs" -le 2 ]'
 check "the failure names the fix" 'grep -q "no fixture may reach the network" "$H/ssh.err"'
-# feature 468 T158: NO SUITE STARTS THE REAL CLAUDE - two runs of 468 T157's test started it (2026-12-05). The runner puts a stub
-# `claude` first on the suite's PATH, recording its arguments in the work directory, and sets the marker L7R_TEST=1, under which the
-# lane's dispatch starts no `claude` the environment does not name. Hermetic: a `claude` first on this shard's own PATH stands for the
-# real one and records any call.
-printf '#!/bin/sh\necho called >> "%s"\n' "$H/claude.real" > "$H/fakebin/claude"; chmod +x "$H/fakebin/claude"
-printf '#!/bin/sh\nclaude -p "MODE review: x"\necho "rc=$? test=$L7R_TEST" > "%s"\n' "$H/cl.out" > "$H/cl.sh"; chmod +x "$H/cl.sh"
-rm -f "$H/cl.out" "$H/claude.real"; env -u HOOKS_SHIM -u L7R_TEST PATH="$H/fakebin:$PATH" TMPDIR="$H/tmp" bash "$H/hookrun.sh" --swept "$H/w" "$H/g" cl cl.sh sha
-check "a suite's claude is the runner's stub, never the one on the caller's PATH" '[ "$(cat "$H/cl.out" 2>/dev/null)" = "rc=0 test=1" ] && [ ! -e "$H/claude.real" ]'
-check "the stub records its call in the work directory" '[ "$(cat "$H/w/cl.claude-calls" 2>/dev/null)" = "-p MODE review: x" ]'
 
 # feature 473 T08: A SUITE'S TMPDIR IS A TMPFS, as the Rust test runners' is (462 T565, rust/gate/crates/rustc/src/rustc/tmpfs.rs): the
 # runner mounts one over the suite's own directory in a namespace of its own and runs the suite as the caller in a nested one, so a

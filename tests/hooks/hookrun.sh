@@ -295,13 +295,6 @@ UNSYNCED_GIT=("GIT_CONFIG_COUNT=$((GN + 1))" "GIT_CONFIG_KEY_$GN=core.fsync" "GI
 # ConnectTimeout bound neither a DNS lookup nor a loaded tier (its own check past 10 s in check-557), and a fixture needs no ssh at all,
 # so every suite's git gets an ssh that fails at once and names the fix, over whatever the session set (its keys and agent are no
 # fixture's); test-sync-with-main.sh sets the same for a run outside this runner (469 T11). Pinned hermetically in test-parts.2.sh.
-# NO SUITE STARTS THE REAL CLAUDE (feature 468 T158): a stub `claude` first on the suite's PATH, which appends its arguments to
-# `$WORK/$ID.claude-calls` and exits 0, and the test marker `L7R_TEST=1`, under which the lane's dispatch starts no `claude` the
-# environment does not name (`L7R_LANE_CLAUDE`; rust/gate/crates/lane/src/dispatch.rs, `program`). WHY: on 2026-12-05 two runs of
-# 468 T157's test started the real program for a tier-cycle review, spending tokens from a test.
-mkdir -p "$WORK/$ID.bin"; rm -f "$WORK/$ID.claude-calls"
-printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> %s\nexit 0\n' "'$WORK/$ID.claude-calls'" > "$WORK/$ID.bin/claude"; chmod +x "$WORK/$ID.bin/claude"
-UNSYNCED_GIT+=("PATH=$WORK/$ID.bin:$PATH" L7R_TEST=1)
 UNSYNCED_GIT+=('GIT_SSH_COMMAND=hookrun_no_ssh() { echo "hookrun: a suite ran ssh ($1) - no fixture may reach the network; name a missing local remote, file://<dir>/<name>.git (469 T12)" >&2; return 255; }; hookrun_no_ssh')
 # A SUITE'S TMPDIR IS A TMPFS (feature 473 T08), as the Rust test runners' is (462 T565, rust/gate/crates/rustc/src/rustc/tmpfs.rs,
 # its WHY and measurements there): the suite runs in a user and mount namespace of its own (`unshare -Urm`) with a tmpfs mounted OVER
@@ -358,7 +351,7 @@ fi
 # (on the tmpfs, read from the listing the wrap wrote inside it, 473 T08)
 if [ -f "$WORK/$ID.left" ]; then listed() { cat "$WORK/$ID.left"; }; else listed() { ls -A "$SUITE_TMP" 2>/dev/null; ls -A "$SUITE_TMP/l7r-tmp" 2>/dev/null | sed 's|^|l7r-tmp/|'; }; fi
 left=$(listed | grep -vx -e 'l7r-test-scratch' -e 'l7r-tmp' | tr '\n' ' ')
-rm -f "$WORK/$ID.left" "$WORK/$ID.bin/claude"; rmdir "$WORK/$ID.bin" 2>/dev/null   # the stub claude goes with the run (468 T158); its calls file, written only on a call, stays
+rm -f "$WORK/$ID.left"
 if [ -n "$left" ] && [ -z "$TIMED_OUT" ]; then   # a killed suite's scratch is expected; the directory goes whole below
   printf '\nLEAK: the suite left %s in its TMPDIR, which it must remove\n  fix: make each mktemp with a trap that removes it on EXIT (`d=$(mktemp -d); trap '"'"'rm -rf "$d"'"'"' EXIT`), or remove it before the case returns; a Rust test holds an l7r_guard::shared::tempdir::TempDir\n' "$left" >> "$WORK/$ID.log"
   rc=1

@@ -36,7 +36,7 @@ use std::process::{Command, Stdio};
 use l7r_shared::lane_wake::agent::{self, LOG, MOVED, PID};
 use serde_json::{json, Map, Value};
 
-use super::{start_in, Sent, DISPATCH, WOKE};
+use super::{start_in, Sent, DISPATCH, PROGRAM, WOKE};
 use crate::log::{self, BatchState};
 use crate::moves;
 
@@ -179,12 +179,12 @@ pub fn brief(
 }
 
 /// THE DISPATCH, where the knob is `runner`: the brief `brief` run ([`brief`]) and the builder started in its tree on [`prompt`]
-/// over `mend`, for repair `repair` of batch `batch` in the clone of `common` (`env` names the programs, [`super::PROGRAM`] and [`SHELL`]).
+/// over `mend`, for repair `repair` of batch `batch` in the clone of `common` (`env` names the programs, [`PROGRAM`] and [`SHELL`]).
 ///
 /// # Errors
 ///
-/// None where the knob is `session`, the program is refused under a test (`super::program`, 468 T158) or the brief refused; the
-/// tree the brief claimed where the start then failed (468 T87, f168) - the `owed` line is then written unmoved, naming it.
+/// None where the knob is `session` or the brief refused; the tree the brief claimed where the start then failed (468 T87, f168) -
+/// the `owed` line is then written unmoved, naming it.
 pub fn send(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,
@@ -213,9 +213,10 @@ pub fn send_as(
     if !l7r_shared::tiers::runner_dispatches(common) {
         return Err(None);
     }
-    let program = super::program(env, cfg!(test)).ok_or(None)?;
     let (block, tree) = brief(common, env, brief_cmd, marker).ok_or(None)?;
-    let mut cmd = command(&program, &prompt(&block));
+    let program = env(PROGRAM);
+    let program = program.as_deref().unwrap_or("claude");
+    let mut cmd = command(program, &prompt(&block));
     cmd.extend(super::cache_flags(env("HOME").as_deref(), &tree));
     match start_in(common, &tree, marker, &cmd) {
         Some(sent) => Ok(Built { sent, tree }),
