@@ -6,7 +6,14 @@ A FIFTH kind, never chosen by hand: `fixup` (461 T155), a red batch's ONE fix-up
 `owed` line and `make builder-next` print (`KIND=fixup REPAIR=r<n>`, `T=` every task of the batch). Its tree stands at the batch
 as the lane carried it (`refs/l7r/batch/<id>`); it fixes every red the entry names - each coverage gap, lint and format, each guard message owed
 its review, and each tier review finding (SMALL FINDINGS, below) - and nothing else, runs `make crate-checks` (coverage is its job), writes no plan section and starts no task, and its `make builder-done` makes its one
-commit on the batch's base and moves the ref onto it - the batch's next attempt, not a hand-in the lane batches. That hand-in
+commit on the batch's base and moves the ref onto it - the batch's next attempt, not a hand-in the lane batches.
+
+COVERAGE GAPS: ALL OF THEM, THEN ONE RUN (the GM, 2026-12-05). The red names every uncovered line (its units, the attempt log):
+write the tests for every one of them first, then run `make crate-checks` once over the crates named; a second run only for
+what that run still shows. Never a run per line or per file - a coverage run is minutes, and 27 fix-ups on 2026-12-05 spent 47%
+of their time in their own checks (468 T220).
+
+That hand-in
 asks the landing's first pass over the fix-up's own delta (the gates and the push's table; no task's rows) - a refusal is answered
 and the hand-in rerun. An engine edit (a test closing an engine crate's gap, a lint fixed in its code) is ruled on by that pass's
 claims and review gates, never refused by its path: an owed claim or declaration it refuses is reported verbatim (the claims round
