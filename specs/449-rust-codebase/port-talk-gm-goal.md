@@ -967,3 +967,11 @@ The case (2026-12-05): origin/main did not move from lane-168 (~02:00Z) past 04:
 His three hypotheses, to be answered from the lane's record (a measurement over 7 days was dispatched with this note): arrivals outpacing batches; the gates' own duration; fix-in-place applied past its use. And the tension he named: carrying findings as tasks to land faster raises the filed-to-closed ratio he has worked to keep down.
 
 The reviewer's questions: what share of main's idle time is the gates' run time, what share is halts on review findings or process guards, and what share is arrivals? Of the findings fixed in place, how many were stopping defects and how many edge or minor findings that held a whole batch? Does a batch land the changes a stop does not touch, or hold them all? Is the line between fix-in-place and carry-as-task drawn by the finding's severity, or by default?
+
+His follow-up, the same morning:
+
+<!-- SOURCE: GM NOTES -->
+> Okay, sounds good. And to be honest, 10 - 45 minutes is a HUGE range, and 45 minutes in particular is quite a long time for a SUCCESSFUL landing!  That will be worth its own look when we're ready, separate from these other questions.  Your other ideas are all good though and I look forward to seeing them proposed in the meantime.
+<!-- END SOURCE -->
+
+The ideas he meant: a non-stopping review finding (edge or minor) is carried as a task tied to its commit and does not hold the batch; a guard that only orders changes (a tick waiting on a fix not yet on main) holds back the dependent changes alone and lands the rest. A SUCCESSFUL batch's duration (10 to 45 minutes on 2026-12-05) is its own question, after these. The reviewer's question: was the clean-batch duration looked at, and what set its spread?
