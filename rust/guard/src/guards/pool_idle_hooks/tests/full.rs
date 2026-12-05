@@ -129,3 +129,19 @@ fn one_sched_ok_naming_the_tools_refusal_passes_every_pick_while_it_stands() {
         matches!(judge(&stop("SCHED_OK: 451 T3 refused by the pool's memory line"), Some(&clone), 3), Said::Held(i) if i.tasks == "451 T4")
     );
 }
+
+/// The guard run whole: past the memory line the Stop passes with nothing said, the pass recorded with the handout's reason.
+#[test]
+fn the_guard_passes_a_stop_the_handout_would_refuse_and_holds_nothing() {
+    crate::shared::log::quiet();
+    let (_dir, clone) = world("full-run", "T3 fix crates=rust/guard files=-\n");
+    memory(&clone, 6.0);
+    crate::shared::env::set("POOL_IDLE_ROOT", &clone);
+    let mut event = crate::protocol::Event {
+        name: "Stop".to_owned(),
+        input: json!({"hook_event_name": "Stop", "session_id": "s-full", "last_assistant_message": "done"}),
+    };
+    let out = crate::protocol::run(&mut event, &[crate::guards::pool_idle_hooks::GUARD]).stdout;
+    crate::shared::env::unset("POOL_IDLE_ROOT");
+    assert!(!out.contains("\"decision\":\"block\""), "{out}");
+}

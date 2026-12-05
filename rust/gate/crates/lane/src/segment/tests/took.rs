@@ -169,9 +169,9 @@ fn a_reply_is_red_as_the_runner_reads_its_review() {
     let mut voided = answered.to_vec();
     voided.push(json!({"event": "voided", "batch": b, "commit": "fx"}));
     assert!(red(&[], &voided));
-    let mut filed = answered.to_vec();
-    filed.push(finding("f2", "redo", "fx"));
-    assert!(red(&[], &filed));
+    let mut on_fixup = answered.to_vec();
+    on_fixup.push(finding("f2", "redo", "fx"));
+    assert!(red(&[], &on_fixup));
     // 468 T217: an edge finding carried - marked while its record runs, then deferred to its task - holds nothing
     let edge = json!({"event": "finding", "batch": b, "id": "f1", "class": "edge", "commit": "c1", "carrying": true});
     assert!(!red(&[], &[edge.clone(), reviewed("FINDINGS")]));

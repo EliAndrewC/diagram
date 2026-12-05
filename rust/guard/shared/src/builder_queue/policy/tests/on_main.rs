@@ -392,3 +392,38 @@ fn the_2026_12_05_case_a_moot_answers_its_batch_s_landed_ejected_list_too() {
         .collect();
     assert_eq!(owed, ["462 T149 Main"]);
 }
+
+/// THE ONE READER over the clone's own logs (470 T135: the ranking reads them once and asks `read_from`; the escalation guard's
+/// deferral rule asks `read`): the same owed list as the ranking's.
+#[test]
+fn the_one_reader_reads_the_pool_s_log_itself_as_the_ranking_does() {
+    let (_dir, clone) = world("owed-read", &format!("462 all{WORDS}\n"));
+    put(
+        &clone.join("specs/462-efficiency-backlog/tasks.md"),
+        "- [ ] T594 [bugfix] built, on main\n",
+    );
+    let x = git(&clone, &["rev-parse", "HEAD"]);
+    git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    put(&clone.join(".git/builder-pool.log"), &done("462 T594", &x));
+    let open_of = |k: &str| -> Vec<String> {
+        if k == "462" {
+            vec!["T594".to_owned()]
+        } else {
+            Vec::new()
+        }
+    };
+    let owed = crate::builder_queue::policy::on_main::read(&clone, &clone.join(".git"), &open_of);
+    let named: Vec<String> = owed
+        .iter()
+        .map(crate::builder_queue::policy::on_main::Owed::name)
+        .collect();
+    assert_eq!(
+        named,
+        ranked(&clone, "")
+            .owed
+            .iter()
+            .map(crate::builder_queue::policy::on_main::Owed::name)
+            .collect::<Vec<_>>()
+    );
+    assert_eq!(named, ["462 T594"]);
+}
