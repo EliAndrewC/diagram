@@ -60,7 +60,11 @@ pub(crate) const INHERITS: [&str; 3] = ["general-purpose", "Plan", "claude"];
 /// Whether the agent file `file` pins no `model:` (or pins `model: inherit`), so its DEFINED type runs on the session's model: `builder`
 /// (470 T103, the checks crate's `SESSION_TIER`). PROBED 2026-12-04 on an Opus 5.5 session (repair r214, review f214): a model-less
 /// `builder` Agent dispatch ran `claude-opus-5-5`, and so did the lane's headless `claude -p --agent builder` (no `--model`, the user's
-/// default `opus[1m]`). A model named on its dispatch would override the file and not follow the GM's switch, so [`judge`] refuses it.
+/// default `opus[1m]`). That session's model was also the default, so it showed no switch; PROBED AGAIN 2026-12-04 on a SONNET session
+/// (470 T111, review f214's open half: `claude -p --model sonnet`, the user's default still opus): a model-less `builder` Agent dispatch
+/// ran `claude-sonnet-5-5` (its `resolvedModel`), and `claude -p --model sonnet --agent builder` ran it too (its only `modelUsage` row) -
+/// the file follows the session's switch, as `INHERITS`' types do. A model named on its dispatch would override the file and not follow
+/// the GM's switch, so [`judge`] refuses it.
 pub(crate) fn session_type(file: &Path) -> bool {
     let text = std::fs::read_to_string(file).unwrap_or_default();
     let mut lines = text.lines();

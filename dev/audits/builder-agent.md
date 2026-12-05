@@ -20,5 +20,7 @@ loaded into each subagent". All 32 defined agents carried omitClaudeMd: true, bu
 launched as general-purpose, so the setting never reached them. The builder agent pins no model or effort (agent_models.rs's
 SESSION_TIER): builders ran on the session's model before, following the GM's switch; probed 2026-12-04 on an Opus 5.5 session, a
 model-less `builder` dispatch and a headless `--agent builder` run both ran claude-opus-5-5, and agent-model-hooks refuses a model
-named on it (repair r214, review f214). measure-reader is pinned sonnet/medium, CLAUDE.md's tier for reading and extracting. Not
+named on it (repair r214, review f214). The switch itself was probed the same day on a Sonnet session (`claude -p --model sonnet`,
+the user's default opus): a model-less `builder` dispatch and `claude -p --model sonnet --agent builder` both ran claude-sonnet-5-5
+(470 T111). measure-reader is pinned sonnet/medium, CLAUDE.md's tier for reading and extracting. Not
 yet enforced: a builder dispatched as general-purpose is not refused (470 T107).
