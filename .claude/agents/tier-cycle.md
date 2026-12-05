@@ -68,7 +68,8 @@ that command.
    like linting or some minor comment tweak or something at the develop -> main stage, why can't the tooling spawn an agent to do
    it without filing a task?"): a finding of class `scope`, `redo` or `interface` that `DO=record` records is a red of the batch
    that its ONE fix-up mends in its one commit (the runner's headless builder is handed each finding's text). One of class
-   `edge` or `prose` `DO=record` itself CARRIES (468 T165, a trial; the GM 2026-12-05: fix-in-place applied past its use): filed
+   `edge` `DO=record` itself CARRIES (468 T165, a trial; the GM 2026-12-05: fix-in-place applied past its use; a `prose` one
+   stays fix-in-place while the trial's guard reads tripped, review f239): filed
    as a task tied to its commit (a trivial one folded, 468 T152), holding nothing, and committed alone on the clone's HEAD for
    step 6. `DO=fixed` files only what the one fix-up pass left: an `OPEN ... | stops: no`
    line (the fix-up's Decisions list saying why one pass could not fix it, carried in the task's title) and the fix-up's own
