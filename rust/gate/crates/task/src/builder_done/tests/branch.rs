@@ -172,3 +172,41 @@ fn a_task_branch_a_held_tree_stands_on_is_no_hand_in_and_is_never_deleted_under_
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(names(&root), ["9001-T01", "9001-T03"]);
 }
+
+/// 463 T162 (f246, the tier review of lane-182): a same-tasks handout at `branch` never moves a task branch holding an uncarried
+/// hand-in back to its new base - the handout builds on the commit, uncommitted, and leaves its tree detached, the commit still on
+/// the branch until this hold's hand-in replaces it, as a done ref is replaced.
+#[test]
+fn a_same_tasks_handout_leaves_an_uncarried_commit_on_its_task_branch() {
+    let (dir, root) = world("branch-kept-at-handout");
+    hand_in_ref(&root, "branch");
+    let mut e = env(&dir);
+    e.prewarm = false;
+    e.apply = applier(&dir, "exec git cherry-pick -n \"$5\"");
+    let took = builder_tree::run(&words(&["take", "T01,T02", "9001"]), &root, &e);
+    assert_eq!(took.code, 0, "{}", took.stderr);
+    let tree = PathBuf::from(took.stdout.trim());
+    put(&tree, "scripts/n.py", "n = 1\n");
+    assert_eq!(done(&root, &e, "T01,T02", "9001 T01: kept", "").code, 0);
+    let sha = git(&root, &["rev-parse", TWO]);
+    let again = builder_tree::run(&words(&["take", "T01,T02", "9001"]), &root, &e);
+    assert_eq!(again.code, 0, "{}", again.stderr);
+    assert_eq!(git(&root, &["rev-parse", TWO]), sha);
+    let tree = PathBuf::from(again.stdout.trim());
+    assert_eq!(on(&tree), "");
+    assert!(
+        again
+            .stderr
+            .contains("is left detached: task/9001-T01+T02 keeps a commit its base lacks"),
+        "{}",
+        again.stderr
+    );
+    // its hand-in replaces the branch with its own commit
+    assert_eq!(done(&root, &e, "T01,T02", "9001 T01: again", "").code, 0);
+    let next = git(&root, &["rev-parse", TWO]);
+    assert_ne!(next, sha);
+    assert_eq!(
+        git(&root, &["log", "-1", "--format=%s", &next]),
+        "9001 T01: again"
+    );
+}

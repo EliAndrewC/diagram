@@ -12,9 +12,12 @@ use l7r_shared::builder_queue::task_refs;
 use super::{git, tree_git_dir, Pool};
 
 /// `tree`, handed out to `feature`'s `tasks`, checked out on its task branch at its HEAD where the knob reads `branch`: the
-/// handout's line saying so, or that git could not (the tree then stands detached, and its hand-in still keeps its commit on the
-/// branch); "" at `done-ref`. `-B`: a branch these tasks left from an earlier handout is reset to the new base - its commit, where
-/// it waits, is applied to the tree uncommitted by `build_on` and superseded by this hold's hand-in, as a done ref is (461 T09).
+/// handout's line saying so, that the branch keeps a commit its base lacks and the tree is left detached, or that git could not
+/// (the tree then stands detached, and its hand-in still keeps its commit on the branch); "" at `done-ref`. The branch is made where
+/// none stands and moved (`-B`) only where the base holds its commit - a carried one, or the base itself - so nothing is lost: a
+/// branch these tasks left from an earlier handout at a commit the base lacks keeps it, applied to the tree uncommitted by
+/// `build_on`, until this hold's hand-in replaces it, as a done ref is (461 T09). WHY (463 T162, the tier review's f246): `-B`
+/// alone moved such a branch back to the base, its uncarried commit then on no ref.
 pub(super) fn made(p: &Pool, tree: &Path, tasks: &[String], feature: &str) -> String {
     if !l7r_shared::tiers::hand_in_branch(&p.common) {
         return String::new();
@@ -22,6 +25,11 @@ pub(super) fn made(p: &Pool, tree: &Path, tasks: &[String], feature: &str) -> St
     let names: Vec<&str> = tasks.iter().map(String::as_str).collect();
     let branch = task_refs::branch_of(feature, &names);
     let at = tree.display();
+    let full = format!("refs/heads/{branch}");
+    let stands = git(tree, &["rev-parse", "-q", "--verify", &full]).0 == Some(0);
+    if stands && git(tree, &["merge-base", "--is-ancestor", &full, "HEAD"]).0 != Some(0) {
+        return format!("builder-tree: {at} is left detached: {branch} keeps a commit its base lacks, built on here uncommitted, until this hold's hand-in replaces it (hand-in-ref branch, 463 T162)\n");
+    }
     if git(tree, &["checkout", "-q", "-B", &branch]).0 == Some(0) {
         format!("builder-tree: {at} stands on its task branch {branch} (hand-in-ref branch, 463 T158)\n")
     } else {
