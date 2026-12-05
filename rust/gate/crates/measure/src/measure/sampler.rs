@@ -588,10 +588,9 @@ fn term(pid: u32) {
     }
     const SIGTERM: i32 = 15;
     if let Some(pid) = term_target(pid) {
-        // SAFETY: kill(2) only sends a signal, to a pid `term_target` holds to a process of its own
-        unsafe {
-            kill(pid, SIGTERM);
-        }
+        // SAFETY: kill(2) only sends a signal, to a pid `term_target` holds to a process of its own; one line, as the pre-warm's
+        // `kill_group` puts it: the block form's call line read 0 in the coverage run while every line around it read 4 (lane-196)
+        let _ = unsafe { kill(pid, SIGTERM) };
     }
 }
 
