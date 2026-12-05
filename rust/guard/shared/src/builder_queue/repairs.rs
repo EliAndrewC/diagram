@@ -764,6 +764,8 @@ pub mod folded;
 pub mod linted;
 // GUARD_EDIT_OK: feature 468 T163 - the repairs passed over as held, set aside or waiting on a tooling fix
 mod set_aside;
+// GUARD_EDIT_OK: feature 468 T173 - a SCHED_OK remembers a repair in the state the offer reads it in (tier finding f238)
+pub(super) use set_aside::Reader as Aside;
 pub mod staged;
 
 #[cfg(test)]

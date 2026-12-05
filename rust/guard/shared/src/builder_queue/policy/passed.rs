@@ -23,18 +23,21 @@ pub struct Passed {
 // GUARD_EDIT_OK: feature 468 T130 - a task the session holds for the GM's go (make pool-hold) is passed over, said with its reason
 /// THE GM'S GO NOT YET GIVEN (468 T130): each piece of `out` with a task the clone at `clone` holds by `make pool-hold`
 /// ([`crate::pool_hold`]) dropped, said in `passed` with its reason - a `SCHED_OK` remembered there while the work's command reads the
-/// same (468 T163); a lane repair stays, held by its id alone in the repairs' offer (`repairs::set_aside`).
+/// same with its hand-ins (468 T163, T173); a lane repair stays, held by its id alone in the repairs' offer (`repairs::set_aside`).
 pub(super) fn held_over(
     out: &mut Vec<super::Work>,
     clone: &std::path::Path,
     passed: &mut Vec<Passed>,
 ) {
-    let hold = crate::pool_hold::read(&super::super::common_of(clone));
+    let common = super::super::common_of(clone);
+    let hold = crate::pool_hold::read(&common);
+    // GUARD_EDIT_OK: feature 468 T173 - the state read as remember wrote it, its hand-ins with its command (tier finding f238)
+    let mut hand_ins = super::super::remember::HandIns::new(&common);
     out.retain(|w| {
-        // GUARD_EDIT_OK: feature 468 T163 - a remembered SCHED_OK stands while the work's command reads the same
+        // GUARD_EDIT_OK: feature 468 T163 - a remembered SCHED_OK stands while the work's state reads the same
         let found = w.tasks.iter().find_map(|t| {
             crate::pool_hold::holding(&hold, &format!("{} {t}", w.key))
-                .filter(|h| h.stands(&w.command))
+                .filter(|h| h.state.is_empty() || h.stands(&hand_ins.state(&w.key, t, &w.command)))
         });
         let Some(h) = found.filter(|_| !matches!(w.source, super::Source::Repair(_))) else {
             return true;

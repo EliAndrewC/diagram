@@ -34,3 +34,69 @@ fn a_sched_ok_is_remembered_for_its_pick_until_the_pick_changes() {
     );
     assert!(matches!(&at("done"), Said::Held(i) if i.tasks == "451 T3"));
 }
+
+fn git(at: &std::path::Path, args: &[&str]) {
+    let ok = std::process::Command::new("git")
+        .arg("-C")
+        .arg(at)
+        .args(args)
+        .output()
+        .unwrap();
+    assert!(
+        ok.status.success(),
+        "{}",
+        String::from_utf8_lossy(&ok.stderr)
+    );
+}
+
+/// RED FIRST (468 T173, tier finding f238 on T163): a task remembered by a `SCHED_OK` is named again once its hand-in moves - its
+/// done ref deleted at a carry, or the lane's log naming its commit (a batch, an eject) - where the old state (its handout command)
+/// read the same through both, so it stayed passed over until `make pool-hold CLEAR=1`.
+#[test]
+fn a_task_set_aside_is_named_again_once_its_hand_in_moves() {
+    let (_dir, clone) = world(
+        "sched-hand-in",
+        "T3 fix crates=rust/guard files=-\nT4 fix crates=rust/gate files=-\n",
+    );
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [ ] T3 open\n- [ ] T4 open\n",
+    );
+    git(&clone, &["init", "-q", "-b", "main"]);
+    git(&clone, &["config", "user.email", "t@t"]);
+    git(&clone, &["config", "user.name", "t"]);
+    git(&clone, &["add", "-A"]);
+    git(&clone, &["commit", "-qm", "base"]);
+    git(&clone, &["update-ref", "refs/l7r/done/451-T3", "HEAD"]);
+    let head = String::from_utf8(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(&clone)
+            .args(["rev-parse", "HEAD"])
+            .output()
+            .unwrap()
+            .stdout,
+    )
+    .unwrap();
+    let at = |message: &str| judge(&stop(message), Some(&clone), 3);
+    assert!(matches!(&at("done"), Said::Held(i) if i.tasks == "451 T3"));
+    assert!(
+        matches!(&at("SCHED_OK: 451 T3 waits on its hand-in's batch"), Said::Held(i) if i.tasks == "451 T4")
+    );
+    assert!(matches!(&at("done"), Said::Held(i) if i.tasks == "451 T4"));
+    // the lane's log names its hand-in's commit (a batch formed over it): named again
+    put(
+        &clone.join(".git/l7r-lane/lane.jsonl"),
+        &format!(
+            "{{\"event\": \"batch\", \"batch\": \"451-1\", \"changes\": [\"{}\"]}}\n",
+            head.trim()
+        ),
+    );
+    assert!(matches!(&at("done"), Said::Held(i) if i.tasks == "451 T3"));
+    assert!(
+        matches!(&at("SCHED_OK: 451 T3 waits on its batch"), Said::Held(i) if i.tasks == "451 T4")
+    );
+    // its done ref deleted (carried): named again
+    git(&clone, &["update-ref", "-d", "refs/l7r/done/451-T3"]);
+    assert!(matches!(&at("done"), Said::Held(i) if i.tasks == "451 T3"));
+}

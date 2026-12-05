@@ -236,6 +236,14 @@ fn listed<'a>(line: &'a Value, key: &str) -> impl Iterator<Item = &'a str> {
 /// The list keys [`mentions`] reads, beside the one commit under `change`.
 const MENTIONS: [&str; 4] = ["changes", "set", "landed", "ejected"];
 
+// GUARD_EDIT_OK: feature 468 T173 - the count of the log's lines naming a hand-in's commit, which a remembered SCHED_OK stands over
+/// How many lines of `log` name `commit` ([`mentions`]): a hand-in's moves on the lane - a batch over it, a run, an ejection, its
+/// landing - each add one (468 T173, `builder_queue::remember`).
+#[must_use]
+pub fn mentioned(commit: &str, log: &[Value]) -> usize {
+    log.iter().filter(|l| mentions(l, commit)).count()
+}
+
 /// Whether a line of the log names `commit`:a batch's `changes`, a run's or a push's `set`, an ejection's `change`, a `landed`
 /// line's `landed` or `ejected`.
 fn mentions(line: &Value, commit: &str) -> bool {

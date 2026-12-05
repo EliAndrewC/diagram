@@ -27,7 +27,7 @@ use crate::pool_hold::{self, Held};
 const PENDING: &str = "arbiter-fix-landing.json";
 
 /// The readings one offer shares: the hold, the pending fixes, and each feature's open fixes on `origin/main`, read once asked.
-pub(super) struct Reader<'a> {
+pub(in crate::builder_queue) struct Reader<'a> {
     common: &'a Path,
     hold: Vec<Held>,
     pending: Option<Vec<Value>>,
@@ -35,7 +35,7 @@ pub(super) struct Reader<'a> {
 }
 
 impl<'a> Reader<'a> {
-    pub(super) fn new(common: &'a Path) -> Self {
+    pub(in crate::builder_queue) fn new(common: &'a Path) -> Self {
         Self {
             common,
             hold: pool_hold::read(common),
@@ -44,9 +44,27 @@ impl<'a> Reader<'a> {
         }
     }
 
+    // GUARD_EDIT_OK: feature 468 T173 - a repair's remembered state carries its feature's open tooling fixes (tier finding f238)
+    /// `r`'s state as a remembered `SCHED_OK` stands over it (468 T173, tier finding f238 on T163): [`Repair::state`], then the
+    /// triggers of its feature's tooling fixes open on `origin/main` - so the memory ends when such a fix lands, which the entry
+    /// alone never showed (a repair set aside while it carried or waited on one stayed passed over after it landed).
+    pub(in crate::builder_queue) fn state(&mut self, r: &Repair) -> String {
+        let fixes: Vec<String> = self
+            .open_on_main(&r.key)
+            .into_iter()
+            .map(|(t, _)| t)
+            .collect();
+        if fixes.is_empty() {
+            r.state()
+        } else {
+            format!("{} fixes: {}", r.state(), fixes.join(" "))
+        }
+    }
+
     /// Why `r` is passed over as held, set aside or waiting on a tooling fix; none where it is not.
     pub(super) fn why(&mut self, r: &Repair) -> Option<String> {
-        if let Some(h) = pool_hold::holding(&self.hold, &r.id).filter(|h| h.stands(&r.state())) {
+        let state = self.state(r);
+        if let Some(h) = pool_hold::holding(&self.hold, &r.id).filter(|h| h.stands(&state)) {
             return Some(format!(
                 "held, make pool-hold ({}; make pool-hold CLEAR=1 TASKS=\"{}\" lifts it)",
                 h.reason, r.id

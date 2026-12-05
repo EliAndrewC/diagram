@@ -118,3 +118,47 @@ fn a_sched_ok_naming_a_repair_sets_it_aside_by_its_id() {
     // remembered: a later Stop with no line names the next
     assert_eq!(pick(""), "461 T14 (repair r2), a FRESH builder");
 }
+
+/// RED FIRST (468 T173, tier finding f238 on T163): a repair remembered by a `SCHED_OK` while its feature's tooling fix is open on
+/// `origin/main` is named again once that fix lands - its state carries the fix's trigger - where the old state (its command and
+/// changes) read the same before and after, so it stayed passed over until `make pool-hold CLEAR=1`.
+#[test]
+fn a_repair_set_aside_while_its_tooling_fix_is_open_is_named_again_once_the_fix_lands() {
+    let (_dir, clone) = super::clone_with_queue("sched-fix-lands");
+    let common = clone.join(".git");
+    git(&clone, &["init", "-q", "-b", "main"]);
+    git(&clone, &["config", "user.email", "t@t"]);
+    git(&clone, &["config", "user.name", "t"]);
+    let rows = clone.join("specs/461-landing-lane/arbiter.jsonl");
+    put(
+        &rows,
+        "{\"trigger\": \"ask:x-stuck\", \"fix\": \"open\", \"tooling_fix\": \"eject nothing\"}\n",
+    );
+    git(&clone, &["add", "-A"]);
+    git(&clone, &["commit", "-qm", "ruled"]);
+    git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    // made under 461 T13: r1, its own repair, carries it and is offered; r2 and r3 wait on it
+    put(
+        &common.join("arbiter-fix-landing.json"),
+        r#"[{"trigger": "ask:x-stuck", "feature": "461-landing-lane", "task": "T13", "home": "461-landing-lane"}]"#,
+    );
+    let pick = |skip: &str| match crate::builder_queue::idle_past(&clone, 3, skip) {
+        crate::builder_queue::Verdict::Idle(i) => i.tasks,
+        other => format!("{other:?}"),
+    };
+    assert_eq!(pick(""), "461 T13 (repair r1), a FRESH builder");
+    assert_ne!(
+        pick("461 T13 waits on its tooling fix's landing"),
+        "461 T13 (repair r1), a FRESH builder"
+    );
+    assert_eq!(crate::pool_hold::read(&common)[0].name, "r1");
+    // the fix lands: its done row on origin/main, its pending entry settled
+    put(
+        &rows,
+        "{\"trigger\": \"ask:x-stuck\", \"fix\": \"open\", \"tooling_fix\": \"eject nothing\"}\n{\"status\": \"done\", \"fix_of\": \"ask:x-stuck\"}\n",
+    );
+    git(&clone, &["commit", "-qam", "settled"]);
+    git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    std::fs::remove_file(common.join("arbiter-fix-landing.json")).unwrap();
+    assert_eq!(pick(""), "461 T13 (repair r1), a FRESH builder");
+}
