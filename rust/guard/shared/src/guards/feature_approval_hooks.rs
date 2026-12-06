@@ -19,7 +19,7 @@ use crate::protocol::{Answer, Event, Guard};
 use crate::session::Session;
 use crate::tree::realpath;
 // the status line, the closing words and the task box are `make speckit-todo`'s, one copy (feature 449 T118)
-use crate::speckit::{BOX, CLOSING, STATUS};
+use crate::speckit::{gm_box_open, BOX, CLOSING, STATUS};
 use crate::state::field;
 use crate::tool::{ask, Said};
 use crate::transcript::norm;
@@ -263,9 +263,14 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
         .lines()
         .filter(|l| !l.trim().is_empty() && !l.contains("\"reviewed\""))
         .count();
-    let state = if status_closed || (total > 0 && ticked == total) {
+    // `make speckit-todo`'s rule: the GM's box the one open and no row of his to review closes it too (477 T04)
+    let last = total > 0 && ticked + 1 == total;
+    let state = if status_closed
+        || (total > 0 && ticked == total)
+        || (last && gm_box_open(&tasks) && open_rows == 0)
+    {
         "closed"
-    } else if total > 0 && ticked + 1 == total && open_rows > 0 {
+    } else if last && open_rows > 0 {
         "done - GM review pending"
     } else {
         "open"

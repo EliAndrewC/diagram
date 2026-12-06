@@ -339,6 +339,44 @@ fn a_feature_one_gm_box_from_done_stays_settled() {
     assert!(run("echo sync-with-main.sh", &at, &tr).is_empty());
 }
 
+/// 477 T04: the GM's box alone open reads pending while a row waits on him and closed once none does (none filed, or every row
+/// reviewed), so his reviewing the last row reopens nothing.
+#[test]
+fn a_feature_whose_one_open_box_is_the_gm_review_closes_as_its_rows_are_reviewed() {
+    let (_dir, at, tr) = repo("gm-box");
+    spec(&at, "305-pending", "**Status**: Filed\n");
+    std::fs::write(
+        format!("{at}/specs/305-pending/tasks.md"),
+        "- [x] T01 a\n- [ ] GM review (make gm-reviewed F=305) [lands-open]\n",
+    )
+    .unwrap();
+    std::fs::write(
+        format!("{at}/specs/305-pending/gm-review.jsonl"),
+        "{\"row\": 1}\n",
+    )
+    .unwrap();
+    git(&at, &["add", "."]);
+    git(&at, &["commit", "-q", "-m", "base"]);
+    git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    std::fs::write(
+        format!("{at}/specs/305-pending/gm-review.jsonl"),
+        "{\"row\": 1, \"reviewed\": 1}\n",
+    )
+    .unwrap();
+    commit(&at, "reviewed");
+    let state = |rev: &str| super::at_rev(&at, rev, "305-pending").unwrap().state;
+    assert_eq!(
+        (state("origin/main"), state("HEAD")),
+        ("done - GM review pending", "closed")
+    );
+    assert!(run_push(&at, &tr).is_empty());
+    // no gm-review.jsonl at all
+    std::fs::remove_file(format!("{at}/specs/305-pending/gm-review.jsonl")).unwrap();
+    commit(&at, "no rows");
+    assert_eq!(state("HEAD"), "closed");
+    assert!(run_push(&at, &tr).is_empty());
+}
+
 #[test]
 fn a_feature_closed_by_every_task_and_one_removed() {
     let (_dir, at, tr) = repo("gone");

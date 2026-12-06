@@ -141,6 +141,67 @@ fn an_owed_at_line_names_a_stage_or_nothing() {
     assert_eq!(owed_at("nothing\n"), "");
 }
 
+/// 477 T04: a landed feature whose one open box is the GM's review, with no gm-review.jsonl row left unreviewed, has nothing for the
+/// GM to review and reads closed - on 2026-12-06 431, 450 and 453 had no gm-review.jsonl and 385 and 413 every row reviewed, and all
+/// five sat under IN PROGRESS. An unreviewed row keeps it `done - GM review pending`.
+#[test]
+fn a_feature_whose_one_open_box_is_the_gm_review_with_no_row_to_review_is_closed() {
+    let (_d, at) = repo("gm-box");
+    let d = at.join("specs/431-x");
+    let pending = |d: &Path| {
+        let f = feature(d, &vocab()).unwrap();
+        (f.state, f.why)
+    };
+    let want = || {
+        (
+            "closed".to_owned(),
+            "every task ticked; no GM row to review".to_owned(),
+        )
+    };
+    put(
+        &d,
+        "tasks.md",
+        "- [x] T01 a\n- [ ] GM review (make gm-reviewed F=431) [lands-open]\n",
+    );
+    // no gm-review.jsonl at all (431, 450, 453)
+    assert_eq!(pending(&d), want());
+    // every row reviewed (385's 108, 413's 2)
+    put(&d, "gm-review.jsonl", "{\"row\": 1, \"reviewed\": 1}\n\n");
+    assert_eq!(pending(&d), want());
+    // the ticked tasks archived, the GM's box left in tasks.md
+    put(&d, "tasks.md", "- [ ] GM review (make gm-reviewed F=431)\n");
+    put(&d, "tasks-done.md", "# done\n\n- [x] T01 a\n");
+    assert_eq!(pending(&d), want());
+    // a row the GM has not reviewed: his review is pending
+    put(
+        &d,
+        "gm-review.jsonl",
+        "{\"row\": 1, \"reviewed\": 1}\n{\"row\": 2}\n",
+    );
+    assert_eq!(
+        pending(&d),
+        (
+            "done - GM review pending".to_owned(),
+            "make gm-reviewed F=431".to_owned()
+        )
+    );
+    std::fs::remove_file(d.join("gm-review.jsonl")).unwrap();
+    // a task beside the GM's box is still work
+    put(
+        &d,
+        "tasks.md",
+        "- [ ] T02 b\n- [ ] GM review (make gm-reviewed F=431)\n",
+    );
+    assert_eq!(state(&d).unwrap(), "in progress");
+    // one open box that is not the GM's, no row: in progress
+    put(&d, "tasks.md", "- [ ] T02 b\n");
+    assert_eq!(state(&d).unwrap(), "in progress");
+    assert!(gm_box_open("- [ ] GM review\n"));
+    assert!(!gm_box_open(
+        "- [x] GM review\n- [ ] GM reviewer\n  - [ ] GM review\n"
+    ));
+}
+
 #[test]
 fn the_state_rule_reads_the_status_line_and_the_column_zero_boxes() {
     let (_d, at) = repo("state");
@@ -157,7 +218,7 @@ fn the_state_rule_reads_the_status_line_and_the_column_zero_boxes() {
     assert_eq!(state(&d).unwrap(), "in progress");
     put(&d, "tasks.md", "- [x] T9001 a\n");
     assert_eq!(state(&d).unwrap(), "closed");
-    put(&d, "tasks.md", "- [x] T9001 a\n- [ ] GM review\n");
+    put(&d, "tasks.md", "- [x] T9001 a\n- [ ] T9002 b\n");
     assert_eq!(state(&d).unwrap(), "in progress");
     put(&d, "gm-review.jsonl", "{\"reviewed\": 1}\n\n{\"row\": 1}\n");
     let f = feature(&d, &vocab()).unwrap();

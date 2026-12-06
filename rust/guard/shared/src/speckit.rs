@@ -390,6 +390,17 @@ pub fn feature(d: &Path, vocab: &Vocabulary) -> Result<Feature, String> {
     })
 }
 
+/// The GM-review box open at column 0 (`- [ ] GM review (make gm-reviewed F=<n>) [lands-open]`, or its bare older form).
+static GM_BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[ \] GM review\b"));
+
+/// Is the GM-review box open in `tasks`? Where it is the one open box and gm-review.jsonl holds no unreviewed row, the feature has
+/// nothing left for the GM and reads closed (477 T04: 385, 413, 431, 450 and 453, every row reviewed or none written, sat under IN
+/// PROGRESS on 2026-12-06). The state rule and the feature-approval guard's reading at a revision both ask it.
+#[must_use]
+pub fn gm_box_open(tasks: &str) -> bool {
+    GM_BOX.is_match(tasks).unwrap_or(false)
+}
+
 /// The state rule over the spec's text and the directory's tasks: (state, why, ticked, total).
 fn state_parts(d: &Path, spec: &str) -> Result<(String, String, usize, usize), String> {
     // the ticked tasks archived in tasks-done.md count as they did in tasks.md (feature 449 T142): a feature whose every task moved
@@ -406,6 +417,12 @@ fn state_parts(d: &Path, spec: &str) -> Result<(String, String, usize, usize), S
         ("closed", status)
     } else if total > 0 && ticked == total {
         ("closed", "every task ticked".to_owned())
+    } else if total > 0 && ticked + 1 == total && gm_box_open(&tasks) && gm_rows(d)? == 0 {
+        // 477 T04: landed, the GM's box the one open and no row of his to review (none filed, or every one reviewed)
+        (
+            "closed",
+            "every task ticked; no GM row to review".to_owned(),
+        )
     } else if total > 0 && ticked + 1 == total && holding(d)?.is_empty() && gm_rows(d)? > 0 {
         // feature 375 FR-012: landed, the GM's box open
         (
