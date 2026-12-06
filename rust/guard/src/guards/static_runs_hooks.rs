@@ -201,7 +201,14 @@ fn order_answer(
         let tree = run_tree(cmd, start, &home).unwrap_or_else(|| start.to_path_buf());
         crate::shared::tiers::review_tier_at(&tree).at_builder()
     };
-    match order::told(input, &root, &read, &caller, &beside)? {
+    // a builder, dispatched or the lane runner's headless one (468 T268): a headless session's transcript read only when asked
+    let builder = || {
+        let lane = crate::shared::lane_wake::agent::started_by(
+            env(crate::shared::lane_wake::agent::ENV).as_deref(),
+        );
+        crate::shared::context::builder_transcript(input, lane).is_some()
+    };
+    match order::told(input, &root, &read, &caller, &beside, &builder)? {
         order::Told::Decide(text) => {
             log(
                 "noticed",

@@ -622,9 +622,14 @@ fn through_the_guard_a_decide_before_the_closing_checks_is_told_the_order_and_re
         input: input(&d, "make decide F=451 T=T06"),
     };
     e.input["agent_id"] = json!("a1");
+    e.input["transcript_path"] = json!(d.join("s.jsonl").to_string_lossy());
     let got = answer(&e, &Session::from_input(&e.input), Path::new("/"), &none);
     let told = matches!(got.as_slice(), [Answer::Notice(n)] if n.contains("rust/guard/src/x.rs"));
     assert!(told);
+    // 468 T268: a builder's first-tier run is told in the foreground, the call 468 T263's rewrite makes of a backgrounded one
+    let first = "`make builder-checks CRATE=\"<the crates you changed>\"` in the foreground";
+    let foreground = matches!(got.as_slice(), [Answer::Notice(n)] if n.contains(first) && !n.contains("background: true - under"));
+    assert!(foreground, "{got:?}");
     // outside a clone, nothing to read: nothing said
     let mut out = Event {
         name: "PreToolUse".to_owned(),
@@ -719,6 +724,7 @@ fn through_the_guard_a_foreground_closing_check_is_refused_beside_the_count() {
     // a builder's foreground check in a tree past the review tier `builder` (the default): nothing runs beside it, so not refused
     let mut by_builder = foreground(&one, "make static");
     by_builder["agent_id"] = json!("a1");
+    by_builder["transcript_path"] = json!(one.join("s.jsonl").to_string_lossy());
     assert!(at(by_builder).is_empty());
     assert!(at(foreground(
         &one,
@@ -830,4 +836,53 @@ fn an_unstart_and_a_new_start_restart_no_count() {
     landed.push(end("2026-11-20T10:02:10.000Z", &["T06"], true, 0));
     write_log(&d, &landed);
     assert_eq!(said(&d, "make static"), None);
+}
+
+/// 468 T268: the lane runner's headless builder (468 T92) - no `agent_id`, the lane's marker on its process, the `BUILDER-BRIEF` marker
+/// in its session transcript's first prompt - is a builder here as a dispatched one is: its foreground check past the review tier
+/// `builder` is not refused, and its `make decide` is told the first tier's run, not the main session's closing run. Without the
+/// lane's marker the same session is the main session's.
+#[test]
+fn through_the_guard_the_lane_runners_headless_builder_is_a_builder() {
+    crate::shared::log::quiet();
+    let d = clone("headless", &[("T06", "2026-11-20T10:00:00Z")], &[]);
+    let brief = format!(
+        "BUILDER-BRIEF 451 T06 KIND=fixup JOBS=1 TREE={}\nSTOP POINT (fixup)",
+        d.display()
+    );
+    let rows = [
+        json!({"type": "queue-operation", "operation": "enqueue"}),
+        json!({"type": "user", "message": {"role": "user", "content": brief}}),
+    ];
+    std::fs::write(d.join("s.jsonl"), jsonl(&rows)).unwrap();
+    let path = d.join("rust/guard/src/x.rs").to_string_lossy().into_owned();
+    write_log(
+        &d,
+        &[
+            json!({"t": "2026-11-20T10:01:00.000Z", "ev": "PostToolUse", "tool": "Edit", "id": "e1", "sid": "h1", "path": path}),
+        ],
+    );
+    let lane = |k: &str| (k == "L7R_LANE_AGENT").then(|| "lane-9".to_owned());
+    let at = |mut v: Value, env: &dyn Fn(&str) -> Option<String>| {
+        v["session_id"] = json!("h1");
+        v["transcript_path"] = json!(d.join("s.jsonl").to_string_lossy());
+        let e = Event {
+            name: "PreToolUse".to_owned(),
+            input: v,
+        };
+        answer(&e, &Session::from_input(&e.input), Path::new("/"), env)
+    };
+    // its foreground check in a tree past the review tier `builder` (the default) passes; the main session's is refused
+    assert!(at(foreground(&d, "make static"), &lane).is_empty());
+    let main = at(foreground(&d, "make static"), &none);
+    let refused = main.iter().any(|a| matches!(a, Answer::Refuse(_)));
+    assert!(refused, "{main:?}");
+    // its decide is told the first tier's run in the foreground, the main session the closing run
+    let got = at(input(&d, "make decide F=451 T=T06"), &lane);
+    let first =
+        matches!(got.as_slice(), [Answer::Notice(n)] if n.contains("make builder-checks CRATE="));
+    assert!(first, "{got:?}");
+    let main = at(input(&d, "make decide F=451 T=T06"), &none);
+    let closing = matches!(main.as_slice(), [Answer::Notice(n)] if !n.contains("builder-checks"));
+    assert!(closing, "{main:?}");
 }

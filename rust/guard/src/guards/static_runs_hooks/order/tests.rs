@@ -2,7 +2,21 @@
 
 use serde_json::{json, Value};
 
-use super::{closing_run, code_path, told, Told, TOKEN};
+use super::{closing_run, code_path, Told, TOKEN};
+
+/// [`super::told`] with a builder read as a caller with an `agent_id` (a dispatched builder); the headless one is read through the
+/// guard (`static_runs_hooks`' tests, 468 T268).
+fn told(
+    input: &Value,
+    root: &dyn Fn() -> String,
+    lines: &dyn Fn() -> Vec<Value>,
+    caller: &dyn Fn() -> (String, Option<String>),
+    beside: &dyn Fn() -> bool,
+) -> Option<Told> {
+    super::told(input, root, lines, caller, beside, &|| {
+        input.get("agent_id").is_some()
+    })
+}
 
 /// The review-tier reader at `builder`: a plan section and `make decide` run beside a check.
 fn at_builder() -> bool {
@@ -80,9 +94,9 @@ fn a_decide_after_a_code_edit_with_no_closing_checks_started_since_is_told_the_o
     for want in [
         "has no check run started after it",
         "T55 order: your last code edit not landed",
-        "under FIRST TIER (your brief says so) `make builder-checks CRATE=\"<the crates you changed>\"`",
-        "otherwise `make closing-checks T=T55 F=451`",
-        "(a check with nothing beside it runs in the foreground)",
+        // in the foreground, the call 468 T263's rewrite makes of a backgrounded one (468 T268)
+        "under FIRST TIER (your brief says so) `make builder-checks CRATE=\"<the crates you changed>\"` in the foreground",
+        "otherwise `make closing-checks T=T55 F=451` with run_in_background: true",
     ] {
         assert!(text.contains(want), "{want} in {text}");
     }

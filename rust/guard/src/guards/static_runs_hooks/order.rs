@@ -17,7 +17,9 @@
 //!   yet landed. Replayed over 451's log to 2026-11-21T08:09Z (211 decides; measured 2026-11-21, `/tmp/claude-T64/replay.py`), the
 //!   rule fires on 127, keyed on the decide's task still 127, keyed on the edit's task 105: the 22 it drops are all the main session's
 //!   on edits landed, and the main session's 3 left are within 4 min of their edit, before its landing.
-//!   A BUILDER (a caller with an `agent_id`) is told both tiers' runs, the first tier's `make builder-checks` first, and a
+//!   A BUILDER (`shared::context::builder_transcript`: a subagent's `agent_id`, or the lane runner's headless `--agent builder`, its
+//!   log lines its session's with no `by`; 468 T268) is told both tiers' runs, the first tier's `make builder-checks` first - in the
+//!   foreground, the call `builder_confine_hooks/background.rs` makes of a backgrounded one (468 T263) - and a
 //!   `builder-checks` it started since its last code edit is a start as `closing-checks` is (451 T308). THE MAIN SESSION is told
 //!   the closing run - unless work is carried in its clone for a batch landing ([`staged`]: a `make carry` it ran since the last
 //!   landing that went out), where the batch gate is the check (the second tier) and it is told the lane runs it (`make lane-start`), since `make land` is refused outside the lane (461 T97); and it
@@ -26,7 +28,7 @@
 //!   rigor a second time, on a tree whose gate was about to run or was running.
 //! - a foreground `make static`, `make hooks-test` or `make closing-checks` (no `run_in_background`) is REFUSED, naming
 //!   `run_in_background` and `make closing-checks`, recorded `blocked`; [`TOKEN`] with a reason escapes, recorded. It reads no log.
-//!   A BUILDER whose tree's review tier is past `builder` (`tiers::review_tier_at`, the `beside` reader) is not refused (464 T68):
+//!   A BUILDER (as above: a headless one was refused as the main session until 468 T268) whose tree's review tier is past `builder` (`tiers::review_tier_at`, the `beside` reader) is not refused (464 T68):
 //!   it writes no plan section and runs no `make decide`, so nothing runs beside its check, and a background run only ends its turn,
 //!   each interim stop waking the coordinating session for nothing (the GM 2026-11-29: "is that a good use of a turn? should that be
 //!   part of our process?"). The background run stands only where a plan section or `make decide` runs beside it.
@@ -114,6 +116,7 @@ pub(super) fn told(
     lines: &dyn Fn() -> Vec<Value>,
     caller: &dyn Fn() -> (String, Option<String>),
     beside: &dyn Fn() -> bool,
+    builder: &dyn Fn() -> bool,
 ) -> Option<Told> {
     let tool = input.get("tool_input")?;
     let cmd = field(tool, "command");
@@ -125,8 +128,7 @@ pub(super) fn told(
     // the foreground refusal before the decide branch: a decide in the chain must not cover a closing check run beside it
     let closing = targets.iter().find(|t| CLOSING.contains(&t.as_str()));
     // 464 T68: a builder past the review tier `builder` writes no plan section and runs no decide, so nothing runs beside its check
-    let builder = !field(input, "agent_id").is_empty();
-    if let Some(ran) = closing.filter(|_| !background && (!builder || beside())) {
+    if let Some(ran) = closing.filter(|_| !background && (!builder() || beside())) {
         return Some(match escape_or_refuse(cmd, TOKEN) {
             Escape::Escaped(why) => Told::Escaped(why),
             Escape::Refused(text) => Told::NoReason(text),
@@ -134,12 +136,18 @@ pub(super) fn told(
         });
     }
     if targets.iter().any(|t| t == "decide") {
-        return decide(input, &root(), &lines(), &|| run_of(caller));
+        return decide(input, builder(), &root(), &lines(), &|| run_of(caller));
     }
     None
 }
 
-fn decide(input: &Value, root: &str, lines: &[Value], run: &dyn Fn() -> String) -> Option<Told> {
+fn decide(
+    input: &Value,
+    builder: bool,
+    root: &str,
+    lines: &[Value],
+    run: &dyn Fn() -> String,
+) -> Option<Told> {
     let by = field(input, "agent_id");
     let sid = field(input, "session_id");
     let mine = |l: &Value| {
@@ -159,7 +167,6 @@ fn decide(input: &Value, root: &str, lines: &[Value], run: &dyn Fn() -> String) 
     })?;
     let after = &lines[at + 1..];
     // a builder's check run is the first tier's too (451 T308); the main session builds under no tier
-    let builder = !by.is_empty();
     let started = after.iter().any(|l| {
         text(l, "ev") == "PreToolUse"
             && mine(l)
@@ -188,9 +195,9 @@ fn decide(input: &Value, root: &str, lines: &[Value], run: &dyn Fn() -> String) 
         } else if builder {
             format!(
                 "T55 order: your last code edit not landed ({rel}, {at}) has no check run started after it. Neither needs the other's \
-                 result: start one now with run_in_background: true - under FIRST TIER (your brief says so) `make {FIRST_TIER} \
-                 CRATE=\"<the crates you changed>\"`, otherwise `{run}` - and write the plan section and run `make decide` while it runs \
-                 (a check with nothing beside it runs in the foreground)."
+                 result: start one now - under FIRST TIER (your brief says so) `make {FIRST_TIER} CRATE=\"<the crates you changed>\"` \
+                 in the foreground (the harness moves it to the background at 180 s, your turn back), otherwise `{run}` with \
+                 run_in_background: true - and write the plan section and run `make decide` while it runs."
             )
         } else {
             format!(

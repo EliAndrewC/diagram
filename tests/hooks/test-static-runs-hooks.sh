@@ -130,7 +130,7 @@ run "make decide F=451 T=T06"
 [ "$RC" -eq 0 ] && [ -z "$OUT" ] && ok "...silent once closing-checks has started since" || no "a notice after closing-checks started" "(rc=$RC: $OUT)"
 fresh  # feature 451 T308: a builder (a caller with an agent_id) is told the first tier's run, and its start silences the notice
 runby() {  # runby <command>: the same backgrounded call made by the builder a1
-  OUT=$(jq -nc '{"hook_event_name":"PreToolUse","session_id":"t","agent_id":"a1","tool_name":"Bash","tool_use_id":"toolu_now","cwd":$ARGS.positional[1],"tool_input":{"command":$ARGS.positional[0],"run_in_background":true}}' --args -- "$1" "$C" \
+  OUT=$(jq -nc '{"hook_event_name":"PreToolUse","session_id":"t","agent_id":"a1","transcript_path":($ARGS.positional[1] + "/s.jsonl"),"tool_name":"Bash","tool_use_id":"toolu_now","cwd":$ARGS.positional[1],"tool_input":{"command":$ARGS.positional[0],"run_in_background":true}}' --args -- "$1" "$C" \
         | "$HOOK" pretool 2>&1); RC=$?
 }
 printf '{"t":"2026-11-20T10:01:00.000Z","ev":"PostToolUse","tool":"Edit","id":"e","sid":"t","by":"a1","path":"%s/rust/guard/src/x.rs"}\n' "$C" >> "$LOG"
