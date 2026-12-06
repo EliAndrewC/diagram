@@ -271,6 +271,7 @@ fn idle_at(
             .map(|w| w.work.name())
             .collect(),
         passed: Vec::new(),
+        owed: Vec::new(),
     }
     // GUARD_EDIT_OK: feature 470 T164 - the idle verdict alone, its name the walk's
 }

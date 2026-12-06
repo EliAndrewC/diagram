@@ -88,11 +88,7 @@ impl<'a> Waits<'a> {
 
     /// The owed repairs `line` names, as a state's suffix: ` waits on r291`, or nothing.
     pub(super) fn on(&mut self, line: &str) -> String {
-        let ids = |w: &str| {
-            w.strip_prefix('r')
-                .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
-        };
-        if !line.split(|c: char| !c.is_ascii_alphanumeric()).any(ids) {
+        if !crate::handout::names_id(line) {
             return String::new();
         }
         let (common, held) = (self.common, self.held);

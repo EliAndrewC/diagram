@@ -78,7 +78,7 @@ use serde_json::Value;
 use crate::guards::stall_watchdog_hooks::pass;
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::base_refused::Refused;
-use crate::shared::builder_queue::{self, Idle, Verdict, Walk};
+use crate::shared::builder_queue::{self, repairs, Idle, Verdict, Walk};
 use crate::shared::escape::enough;
 use crate::shared::guards::event_log_hooks;
 use crate::shared::handout;
@@ -129,6 +129,14 @@ pub(crate) enum Said {
     // GUARD_EDIT_OK: feature 461 T82 - a SCHED_OK line with no ground is held, as POOL_IDLE_OK with no reason is
     /// `SCHED_OK` with no ground: held.
     NoGround,
+    // GUARD_EDIT_OK: feature 477 T19 - a SCHED_OK citing a repair with no id while one is owed is held, naming the id
+    /// `SCHED_OK` citing a repair with no `r<n>` while the lane owes one a tree (477 T19): held, its pass not recorded - the owed
+    /// repairs as `Repair::name` says each, their ids, and the line's ground.
+    Unnamed {
+        owed: Vec<String>,
+        ids: Vec<String>,
+        line: String,
+    },
     /// Not held, recorded: a queue that cannot be read.
     Unread(String),
     /// Held: the free tree and the entry that would fill it.
@@ -570,6 +578,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
             "POOL_IDLE_OK-no-reason",
         ),
         Said::NoGround => log("blocked", "SCHED_OK with no ground", "SCHED_OK-no-ground"),
+        // GUARD_EDIT_OK: feature 477 T19 - a SCHED_OK citing a repair with no id recorded as held
+        Said::Unnamed { line, .. } => log("blocked", line, "SCHED_OK-repair-unnamed"),
         Said::Unread(why) => log("passed", why, "queue-unread"),
         // GUARD_EDIT_OK: feature 470 T133 - a POOL_IDLE_OK over an undecided pick recorded as held
         Said::Undecided(i, why) => log(
@@ -706,6 +716,18 @@ pub(crate) fn judge_in(
     if !skip.is_empty() && !enough(&skip) {
         return Said::NoGround;
     }
+    // GUARD_EDIT_OK: feature 477 T19 - a ground citing a repair with no id, while one is owed, is held naming the id: its pass
+    // would else outlast the repair's wait (477 T18 ends it only where the line names the id)
+    if skip.to_lowercase().contains("repair") && !handout::names_id(&skip) {
+        let owed = full::owed(read);
+        if !owed.is_empty() {
+            return Said::Unnamed {
+                owed: owed.iter().map(repairs::Repair::name).collect(),
+                ids: owed.into_iter().map(|r| r.id).collect(),
+                line: skip,
+            };
+        }
+    }
     // where nothing stands to hand out the escape passes, recorded with its reason
     let passed = |said: Said| escape.clone().map_or(said, Said::Escaped);
     // GUARD_EDIT_OK: feature 470 T140 - the handout's own refusal of every pick (the count, the memory line, a SCHED_OK naming a refusal that stands) passes the Stop
@@ -741,6 +763,16 @@ pub(crate) fn judge_in(
                 // GUARD_EDIT_OK: feature 470 T164 - the per-pick wording is shared::handout::Refusal::passed, make builder-next's too
                 .map(|(n, r)| (n, r.passed()))
                 .collect();
+            // GUARD_EDIT_OK: feature 477 T19 - the repairs the lane owes a tree, not the pick's own, for the SCHED_OK line offered
+            if !i.pick.repair {
+                i.owed = full::owed(read)
+                    .iter()
+                    .filter(|r| {
+                        r.key != i.pick.key || !i.pick.tasks.iter().any(|t| r.tasks.contains(t))
+                    })
+                    .map(repairs::Repair::name)
+                    .collect();
+            }
             // GUARD_EDIT_OK: feature 470 T133 - a pick no decision holds is held over a POOL_IDLE_OK, its reason recorded
             match escape {
                 Some(why) => Said::Undecided(i, why),
@@ -769,6 +801,12 @@ pub(crate) fn refusal(said: &Said) -> Option<String> {
         )),
         Said::NoGround => Some(format!(
             "pool-idle: {SCHED} with no ground. Start a line with: {SCHED}: <the pick's name, as 461 T83> <why it cannot be worked yet, two words or more>\n"
+        )),
+        // GUARD_EDIT_OK: feature 477 T19 - the line again, the owed repair's id appended
+        Said::Unnamed { owed, ids, line } => Some(format!(
+            "pool-idle: {SCHED} cites a repair but names no id, so its pass would outlast the wait. The lane owes {}, holding no tree. Start the line again with the id:\n  {SCHED}: {line} (repair {})\n",
+            owed.join("; "),
+            ids.join(", ")
         )),
         Said::Held(i) => Some(held(i)),
     }
@@ -821,9 +859,17 @@ fn held(i: &Idle) -> String {
             "{name}, ranked above it, the handout refuses ({said})."
         );
     }
-    out + &format!(
-        "Or, if the pick cannot be worked yet, start a final-message line with: {SCHED}: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n"
-    )
+    let _ = writeln!(out, "Or, if the pick cannot be worked yet, start a final-message line with: {SCHED}: <N TN> <why, two words or more> - the next the policy ranks is named in its place");
+    // GUARD_EDIT_OK: feature 477 T19 - the line to copy where the handout yields to an owed repair, its id in it (477 T18's end)
+    if !i.owed.is_empty() {
+        let _ = writeln!(
+            out,
+            "If its handout yields to the lane's owed repair, this line sets it aside until that repair holds its tree:\n  {SCHED}: {} yields to the lane's owed repair {}, which holds no tree yet",
+            pick(i),
+            i.owed.join("; ")
+        );
+    }
+    out
 }
 
 // GUARD_EDIT_OK: feature 470 T160 - a pick below work the handout refuses is briefed with its SCHED_OK, so the brief's departure

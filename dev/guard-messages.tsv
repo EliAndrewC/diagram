@@ -253,6 +253,7 @@ key	verdict	chars	guard	kind	by	over	head
 5e8d51d31e7dff4d	PASS	422	workflow-hooks	refuse	ac1df8d661090ad85		BLOCKED: an ad-hoc agent() call names no model and carries no SESSION_MODEL:
 5ec0600947cccc80	PASS	171	download-copy-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: DOWNLOAD_COPY_OK with no reason given. Give one where the token is,
 5f4b3336ffb5cf2f	FAIL	720	escalation-hooks	refuse	message-check a45937b4bf96d917b		OFFER UNFILTERED: your final message offers a decision back to the GM
+5fe1e08718f87e60	PASS	240	pool-idle-hooks	block	ad0388fce1b17e7b4		pool-idle: SCHED_OK cites a repair but names no id, so its pass
 5fe2b4f2b330c7dc	BASELINE	546	download-copy-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: DOWNLOAD_COPY_OK with no reason given. An escape is a workaround, and
 601a76ecd8aa3871	PASS	526	spec-commit-hooks	refuse	message-check a430dd1274c665e91		BLOCKED: a spec-amend commit carries only its own feature's files. Outside feature
 607e72a09a60971c	PASS	458	coordinator-hooks	refuse	af9fa528ad5ec13a0		BLOCKED: <path> - this subagent was dispatched with no BUILDER-BRIEF line and
@@ -371,6 +372,7 @@ key	verdict	chars	guard	kind	by	over	head
 8d8d965e504a23a9	PASS	480	workflow-hooks	refuse	a327b183d7f2b1341		BLOCKED: an agent() call of type `Explore` would not run on the
 8d972b2fab4e475f	BASELINE	399	clone-sync-hooks	notice	unreviewed - stood before 451 T170		clone-sync: <path> was a clean clone BEHIND main (main moved during this
 8dd6b5cddd276dc2	BASELINE	183	set-down-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: feature N-x has N open task(s) and nothing is running -
+8e20d7713ce6b3c3	PASS	639	pool-idle-hooks	block	ad0388fce1b17e7b4		pool-idle: <path> is free and N TN is READY, overlapping no task
 8e32a146cf4fd856	PASS	357	no-poll-hooks	refuse	round-arbiter aad643ace8004667b (ask:guard-wordings-sleep-and-slot: the original first line, no further review)		BLOCKED (no-poll): `sleep` was invoked in a form that evades the harness's
 8ec2a05412ee3d7e	PASS	199	new-file-hooks	refuse	message-check		BLOCKED: a new question file takes a RESERVED prefix, so parallel queues
 8f52fca7ecc207d5	BASELINE	416	check-bundle-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: record-format on <path>: decide first, then check (feature N FR-Na) -

@@ -22,6 +22,7 @@ fn the_idle_rule_names_a_performance_entry_of_any_queue_first() {
         unlisted: Vec::new(),
         next: vec!["451 T3".to_owned()],
         passed: Vec::new(),
+        owed: Vec::new(),
         pick: crate::handout::Pick {
             key: "452".to_owned(),
             tasks: vec!["T4".to_owned()],
@@ -139,6 +140,7 @@ fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_wr
         .collect(),
         next: vec!["451 T7".to_owned()],
         passed: Vec::new(),
+        owed: Vec::new(),
         pick: crate::handout::Pick {
             key: "451".to_owned(),
             tasks: vec!["T6".to_owned()],

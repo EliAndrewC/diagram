@@ -75,6 +75,17 @@ pub fn owed(common: &Path, held: &[Tree]) -> Vec<Repair> {
     owed
 }
 
+// GUARD_EDIT_OK: feature 477 T19 - adding an operation, whether a line names a repair's id, which the pass and the Stop both ask
+/// Whether `line` names a lane repair's id, a word `r<digits>` (477 T18's `remember::Waits`, 477 T19's pool-idle Stop): a pass's line
+/// with none waits on no repair.
+#[must_use]
+pub fn names_id(line: &str) -> bool {
+    line.split(|c: char| !c.is_ascii_alphanumeric()).any(|w| {
+        w.strip_prefix('r')
+            .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+    })
+}
+
 /// The repair of `owed` whose handout `tasks` of `feature` is: its own, which yields to none and passes the count.
 #[must_use]
 pub fn own<'a>(owed: &'a [Repair], feature: &str, tasks: &[String]) -> Option<&'a Repair> {

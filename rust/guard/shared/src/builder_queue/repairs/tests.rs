@@ -399,6 +399,7 @@ fn a_free_tree_is_idle_over_an_open_repair_where_the_policy_ranks_it() {
         unlisted: Vec::new(),
         next: ["461 T14", "461 T16", "451 T3"].map(str::to_owned).to_vec(),
         passed: Vec::new(),
+        owed: Vec::new(),
         pick: crate::handout::Pick {
             key: "461".to_owned(),
             tasks: vec!["T13".to_owned()],

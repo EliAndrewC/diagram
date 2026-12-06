@@ -139,6 +139,18 @@ pub(super) fn walk(
     })
 }
 
+// GUARD_EDIT_OK: feature 477 T19 - the repairs the lane owes a tree now, for the SCHED_OK line the held Stop offers and checks
+/// THE REPAIRS THE LANE OWES A TREE NOW (`shared::handout::owed`, the handout's yield) over the Stop's reading `read`, the pool's
+/// held trees as the handout counts them: what a `SCHED_OK` set aside on the yield must name by id (477 T19), so its pass ends once
+/// the repair holds its tree (477 T18).
+pub(super) fn owed(read: &Reading) -> Vec<repairs::Repair> {
+    let held: Vec<_> = builder_pool::read(read.common())
+        .into_iter()
+        .filter(|t| !t.free())
+        .collect();
+    handout::owed(read.common(), &held)
+}
+
 /// A `SCHED_OK` ground that names the tool's refusal (`refused`), where the pool's log's newest release or refusal is a refusal.
 fn standing(common: &Path, skip: &str) -> Option<String> {
     if !skip.to_lowercase().contains("refused") {

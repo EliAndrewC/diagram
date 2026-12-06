@@ -49,6 +49,7 @@ fn a_stop_over_a_free_tree_and_a_ready_entry_is_held_with_the_one_command() {
         unlisted: Vec::new(),
         next: Vec::new(),
         passed: Vec::new(),
+        owed: Vec::new(),
         pick: crate::shared::handout::Pick {
             key: "451".to_owned(),
             tasks: vec!["T3".to_owned()],

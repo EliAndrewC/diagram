@@ -850,6 +850,10 @@ pub struct Idle {
     /// The work the policy ranks above the pick that the handout refuses (470 T160, [`idle_walk_in`]), best first, by name with the
     /// refusal as its caller says it; empty where the pick is the ranking's first.
     pub passed: Vec<(String, String)>,
+    // GUARD_EDIT_OK: feature 477 T19 - the owed repairs holding no tree, so the held Stop offers the SCHED_OK line naming their ids
+    /// The repairs the lane owes a tree now that the pick is not (`crate::handout::owed`, as `Repair::name` says each: `451 T9 (repair
+    /// r266)`), set by the pool-idle Stop (477 T19) so its block offers the `SCHED_OK` line naming their ids; empty elsewhere.
+    pub owed: Vec<String>,
 }
 
 /// What [`idle`] finds.

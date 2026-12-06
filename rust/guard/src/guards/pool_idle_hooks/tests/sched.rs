@@ -161,3 +161,86 @@ fn a_task_set_aside_for_a_repair_holding_no_tree_is_named_again_once_it_holds_on
     assert!(matches!(&at("done"), Said::Held(i) if i.tasks == "451 T3"));
     assert_eq!(aside(), ["451 T4"]);
 }
+
+// GUARD_EDIT_OK: feature 477 T19 - the SCHED_OK line naming the owed repair's id offered, and one citing a repair without it refused
+/// RED FIRST (477 T19; 477 T18's report): T18's pass ends with its repair's wait only where the `SCHED_OK` line names the repair's id
+/// whole, and a line paraphrasing the handout's yield without it stuck until `make pool-hold CLEAR=1`. The held Stop now offers the
+/// line to copy, the id in it, while a repair is owed holding no tree - and that line, used, ends its pass once the repair holds its tree.
+#[test]
+fn a_held_pick_is_offered_the_sched_ok_line_naming_the_owed_repair_and_it_ends_with_the_wait() {
+    let (dir, clone) = world(
+        "sched-offer",
+        "T3 fix crates=rust/guard files=-\nT4 fix crates=rust/gate files=-\n",
+    );
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [ ] T3 open\n- [ ] T4 open\n",
+    );
+    let at = |message: &str| judge(&stop(message), Some(&clone), 3);
+    let line = "SCHED_OK: 451 T3 yields to the lane's owed repair 451 T9 (repair r266), which holds no tree yet";
+    // no repair owed: no such line offered
+    let said = at("done");
+    assert!(!refusal(&said).unwrap().contains(line), "{said:?}");
+    super::yields::owe(&clone, true);
+    let said = at("done");
+    assert!(
+        refusal(&said).unwrap().contains(&format!("\n  {line}\n")),
+        "{said:?}"
+    );
+    // the line, copied: T3 set aside, and named again once r266 holds its tree
+    assert!(matches!(&at(line), Said::Held(i) if i.tasks == "451 T4"));
+    assert!(matches!(&at("done"), Said::Held(i) if i.tasks == "451 T4"));
+    std::fs::create_dir_all(dir.join("c-b2")).unwrap();
+    let pool = serde_json::json!({"trees": [
+        {"tree": dir.join("c-b0"), "feature": "451", "tasks": ["T5"], "since": ""},
+        {"tree": dir.join("c-b1"), "feature": "", "tasks": [], "since": ""},
+        {"tree": dir.join("c-b2"), "feature": "451", "tasks": ["T9"], "since": ""},
+    ]});
+    put(&clone.join(".git/builder-pool.json"), &pool.to_string());
+    let said = at("done");
+    assert!(
+        matches!(&said, Said::Held(i) if i.tasks == "451 T3"),
+        "{said:?}"
+    );
+    // held by its tree, r266 is owed no more: no line offered for it
+    assert!(
+        !refusal(&said).unwrap().contains("(repair r266)"),
+        "{said:?}"
+    );
+}
+
+/// RED FIRST (477 T19): a `SCHED_OK` citing a repair with no `r<n>` while the lane owes one holding no tree is refused, naming the id
+/// and the line with it, and nothing is recorded; with no repair owed, or a line on another ground, it passes over its pick as before.
+#[test]
+fn a_sched_ok_citing_a_repair_without_its_id_is_refused_while_one_is_owed() {
+    let (_dir, clone) = world(
+        "sched-unnamed",
+        "T3 fix crates=rust/guard files=-\nT4 fix crates=rust/gate files=-\n",
+    );
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [ ] T3 open\n- [ ] T4 open\n",
+    );
+    let at = |message: &str| judge(&stop(message), Some(&clone), 3);
+    let line = "SCHED_OK: 451 T3 refused by builder-tree: the lane's owed repair holds no tree yet";
+    // no repair owed: it passes over T3 as ever
+    assert!(matches!(&at(line), Said::Held(i) if i.tasks == "451 T4"));
+    std::fs::remove_file(clone.join(".git/sched-pass.json")).unwrap();
+    super::yields::owe(&clone, true);
+    let said = at(line);
+    let block = refusal(&said).unwrap_or_default();
+    assert!(block.contains("451 T9 (repair r266)"), "{said:?}");
+    assert!(
+        block.contains("\n  SCHED_OK: 451 T3 refused by builder-tree: the lane's owed repair holds no tree yet (repair r266)\n"),
+        "{said:?}"
+    );
+    assert!(!clone.join(".git/sched-pass.json").exists());
+    // a line on another ground, or one naming an id, is no such citation
+    assert!(
+        matches!(&at("SCHED_OK: 451 T3 waits on the GM's word"), Said::Held(i) if i.tasks == "451 T4")
+    );
+    assert!(matches!(
+        &at("SCHED_OK: 451 T4 waits on repair r100's landing"),
+        Said::Quiet
+    ));
+}
