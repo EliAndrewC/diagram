@@ -115,3 +115,4 @@ records.
 ## Review history
 
 - 2026-12-06: the coordinator's rulings on the drafter's NOT SETTLED items of 2ca1c50e48, 6 items (Affects adds hamlet; T158's tick note kept; part B pointer by plan-section; T158's verdict carried; GM review box left open; queue entries moved from 449), applied.
+- 2026-12-06, round 1: FAITHFUL.
