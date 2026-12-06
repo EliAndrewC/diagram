@@ -53,6 +53,46 @@ fn the_day_s_promises_are_read() {
     assert_eq!(bid.phrase, "Still to do ... - File");
 }
 
+/// 470 T152: a promise to cease or change a behavior with no `from now on` in it - 2026-12-05 ~01:00Z's final message passed the
+/// Stop with `I'll stop telling builders ...` - is a standing change; the session's own one-off `I'll stop` and `I won't` reports
+/// (the main transcripts' 33 and 39 of them, 2026-11-09..12-05) and a report of what comes next are not.
+#[test]
+fn a_promise_to_cease_is_a_standing_change() {
+    let standing = [
+        "I'll stop telling builders to build on other branches' tips.",
+        "That phrase is from the task title, not the GM's words, so I'll stop quoting it.",
+        "That was evading a guard, not fixing it; I won't do it again.",
+        "I won't ever hand a builder a moved tip.",
+        "I will not brief a repair by hand anymore.",
+        "I'll no longer brief a repair onto another branch's tip.",
+        "I will no longer land a batch by hand.",
+        "I'll never brief a builder onto another branch.",
+        "I'll make sure to check the queue before a hand landing.",
+        "Going forward, I'll name the tree in every brief.",
+    ];
+    for text in standing {
+        assert_eq!(rules(text), [CHANGE], "{text}");
+    }
+    let quiet = [
+        "I'll tell you when it lands.",
+        "I'll stop it and re-arm on the agent's transcript.",
+        "Usage is at 88% of the 90% soft cap, so after this landing I'll stop and report.",
+        "That sounds good. I'll stop there and wait for you before anything touches homesteads.",
+        "Next I'll stop the watcher, then write T95's plan section and land it.",
+        "I'll stop the import from writing bytecode.",
+        "If it refuses a removal, I'll stop and hand you the command.",
+        "I'll stop nothing that runs.",
+        "T09 is landing, so I won't touch this clone until it finishes.",
+        "I won't start anything until you ask.",
+        "I won't run it again until the review rules.",
+        "I won't know they reach those lines until this run ends.",
+        "The full run gained nothing, and I won't land it.",
+    ];
+    for text in quiet {
+        assert_eq!(rules(text), [""; 0], "{text}");
+    }
+}
+
 /// The next step of the work in hand, and the day's false holds, are not read.
 #[test]
 fn next_steps_and_other_words_are_not_read() {

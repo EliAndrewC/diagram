@@ -96,9 +96,20 @@ static TO_DO_LEAD: LazyLock<Regex> = LazyLock::new(|| re(&format!("(?i){TO_DO}")
 /// `What I'll change now.` (03:02Z, a heading over how the session will work).
 static STANDING: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
-        r"(?i)(?:{FIRST}{GAP}{STANDS}|{STANDS},?\s+I\b|\bI(?:'ll| will)\s+(?:\w+\s+){{0,3}}?always\b|\bI(?:'ll| will)\s+make\s+(?:all\s+|every\s+|my\s+)?future\b|\bwhat I(?:'ll| will)\s+(?:change|do differently)\b)"
+        r"(?i)(?:{FIRST}{GAP}{STANDS}|{STANDS},?\s+I\b|\bI(?:'ll| will)\s+(?:\w+\s+){{0,3}}?always\b|\bI(?:'ll| will)\s+make\s+(?:all\s+|every\s+|my\s+)?future\b|\bwhat I(?:'ll| will)\s+(?:change|do differently)\b|{CEASE})"
     ))
 });
+// GUARD_EDIT_OK: feature 470 T152 - the promise check missed a standing change said as a cessation; it now holds more, never less
+/// A promise to cease or keep to a behavior with no `from now on` in it (470 T152; 2026-12-05 ~01:00Z: `I'll stop telling builders
+/// to build on other branches' tips` passed the Stop). Fitted to the main transcripts of 2026-11-09..12-05, whose 33 `I'll stop`
+/// and 39 `I won't` were nearly all one-offs: `I'll stop` only before a gerund (`I'll stop it`, `I'll stop and report`, `I'll stop
+/// there` are the work in hand), `I won't` only with `again`, `anymore` or `ever` and no `until` after it (`I won't touch the tree
+/// until it finishes`); `I'll no longer`, `I'll never` and `I'll make sure to` (none in that corpus) as they stand.
+const CEASE: &str = concat!(
+    r"\bI(?:'ll| will)\s+(?:stop\s+(?!(?:no|any|every|some)thing\b)\w+ing\b|no\s+longer\b|never\b|(?:make|be)\s+sure\s+to\b)",
+    r"|\bI\s+(?:won't|will\s+not)\b(?:(?![.!?;:](?:\s|$)).)*?\b(?:again|anymore|any\s+more|any\s+longer|ever)\b",
+    r"(?!(?:(?![.!?;:](?:\s|$)).)*?\b(?:until|till|unless|before|while)\b)"
+);
 /// A command that files: a task, a feature or a trial.
 static FILING: LazyLock<Regex> =
     LazyLock::new(|| re(r"\bmake\b[^;&|\n]*?\s(?:task-add|claim|trial)\b"));
