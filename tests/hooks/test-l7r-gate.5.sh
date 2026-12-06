@@ -141,16 +141,20 @@ flock -w 20 "$G/guard.lock" true
 is "guard build: once a slot freed, the detached build ran under it" "mark=1" "$(last "$CALLS" | cut -d' ' -f1)"
 
 # 10. the develop tools' refresh (464 T62's shared build) takes a slot too, and books its line
-R="$TMP/clone"; git init -q -b main "$R"; echo v > "$R/VERSION"; git -C "$R" add -A; git -C "$R" commit -qm v
+# its world in the new shape (476 T88): a checkout M, the coordinator's tree R under its .worktrees/, the registry as the pool writes
+# it (serde_json, pretty) naming R under `coordinator` - so R's develop is the common directory's and R is its own switch home
+M="$TMP/diagram"; R="$M/.worktrees/coordinator"; git init -q -b main "$M"; echo v > "$M/VERSION"; git -C "$M" add -A; git -C "$M" commit -qm v
+echo .worktrees/ >> "$M/.git/info/exclude"; git -C "$M" worktree add -q -b coordinator "$R"
+printf '{\n  "trees": [\n    {\n      "tree": "%s",\n      "feature": "",\n      "tasks": [\n        "coordinator"\n      ],\n      "since": "t"\n    }\n  ]\n}\n' "$R" > "$M/.git/builder-pool.json"
 fresh
 out10=$(L7R_TOOLS_DIR="$TMP/tools" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" 2>&1)
 is "tools refresh: under the mark, in a wide slot" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
-has "tools refresh: its Phase line, rooted at the clone" "--root $R --src rust " "$(last "$PHASES")"
+has "tools refresh: its Phase line, rooted at the coordinator's tree" "--root $R --src rust " "$(last "$PHASES")"
 has "tools refresh: named for the tools" ":0:l7r-tools" "$(last "$PHASES")"
 # its one owner (470 T74): filed in 464's log as T62's, never by the mirror clone's fallback (feature.json, 9 logs on 2026-12-02)
 has "tools refresh: filed under its owner, 464 T62" "--feature 464 --task T62 " "$(last "$PHASES")"
 has "tools refresh: the owner a knob" "--feature 999 --task T9 " "$(rm -f "$TMP/tools/failed" "$TMP/tools/good"; L7R_TOOLS_OWNER="999 T9" L7R_TOOLS_DIR="$TMP/tools" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" > /dev/null 2>&1; last "$PHASES")"
-has "tools refresh: its start mark, rooted at the clone and named for the tools" "\"clone\":\"$R\"" "$(grep '"name":"l7r-tools"' "$SLOTS/holds.jsonl" | tail -n 1)"
+has "tools refresh: its start mark, rooted at the coordinator's tree and named for the tools" "\"clone\":\"$R\"" "$(grep '"name":"l7r-tools"' "$SLOTS/holds.jsonl" | tail -n 1)"
 has "tools refresh: build.log names the cargo that ran" "with cargo $TMP/cargo" "$out10"
 
 # 11. a refresh started from a process whose HOME is not the account's and whose PATH has no cargo (464 T105: 'env: cargo: No such
@@ -169,7 +173,7 @@ want=$(getent passwd "$UID" | cut -d: -f6)/.cargo/bin/cargo; [ -x "$want" ] || w
 is "tools_cargo: the passwd home's cargo, else PATH's" "$want" "$got"
 
 
-# 12. THE CORRECTNESS TIER STARTS THE REFRESH WHEN IT MOVES DEVELOP (464 T71): `tool-source.sh check <clone>` is tools_check from
+# 12. THE CORRECTNESS TIER STARTS THE REFRESH WHEN IT MOVES DEVELOP (464 T71): `tool-source.sh check <tree>` is tools_check from
 # outside a gate call - off the staged tiers nothing, on them the refresh of develop's tip started detached, the call back at once
 T12="$TMP/tools12"; rm -rf "$T12"
 L7R_TOOLS_DIR="$T12" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" check "$R"
@@ -182,7 +186,7 @@ L7R_TOOLS_DIR="$T12" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/too
 is "check, staged: back at once, the refresh detached" 1 "$(( SECONDS - t0 <= 3 ))"
 for _ in $(seq 200); do [ -e "$T12/good/commit" ] && break; sleep 0.1; done
 is "check, staged: develop's tip is the tools' build" "$(git -C "$R" rev-parse refs/heads/develop)" "$(cat "$T12/good/commit" 2>/dev/null)"
-is "check, staged: the tools are on for the clone" "$R" "$(cat "$T12/on" 2>/dev/null)"
+is "check, staged: the tools are on for the coordinator's tree" "$R" "$(cat "$T12/on" 2>/dev/null)"
 # the refresh names good/commit before it reads develop again and frees the lock: section 13's first check must find it free, or
 # under load it leaves at the held lock and the first tip is never built (hooks-test red at lane-125's gate, 2026-12-03)
 flock -w 30 "$T12/lock" true
