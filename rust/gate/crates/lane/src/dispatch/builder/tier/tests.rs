@@ -336,3 +336,163 @@ fn a_restart_waits_for_the_stopped_builder_to_end() {
     assert!(t0.elapsed() >= Duration::from_millis(100));
     assert!(t0.elapsed() < Duration::from_millis(super::ENDED_MS));
 }
+
+/// Repair r1's builder started at `runner` (the knob set) on a stub that lingers as a `claude -p` held by a Stop hook's waiter does
+/// (477 T05's lane-224): `sh` with a `sleep` under it, never exiting by itself.
+fn lingering(t: &TempDir, common: &Path) -> super::super::Built {
+    let tree = t.path().join("pool-t5");
+    std::fs::create_dir_all(&tree).unwrap();
+    let sh = shell(t.path(), &t.path().join("asked"), &tree);
+    let stub = t.path().join("claude");
+    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nsleep 300 & wait\n");
+    let env = env_of(stub.to_string_lossy().into_owned(), sh);
+    set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
+    let fields = json!({"id": "check-7", "repair": "r1", "line": "lane: check-7 red"});
+    let built = owe(common, &env, &fields).unwrap().unwrap();
+    let pid = built.sent.pid;
+    assert!(within(|| !crate::dispatch::builder::descendants(
+        Path::new("/proc"),
+        pid
+    )
+    .is_empty()));
+    built
+}
+
+/// The pool's log `lines`, one JSON line each.
+fn pool(common: &Path, lines: &[serde_json::Value]) {
+    let text = lines
+        .iter()
+        .fold(String::new(), |t, l| t + &l.to_string() + "\n");
+    std::fs::write(common.join(l7r_shared::builder_queue::LOG), text).unwrap();
+}
+
+/// Its hand-in of 468 T5, answering repair r1.
+fn handed_in() -> serde_json::Value {
+    json!({"utc": "2026-12-03T11:02:00Z", "event": "done", "repair_of": "r1", "commit": "fix1", "detail": "468 T5"})
+}
+
+/// RED FIRST (477 T09): the tier's repair builder handed in and lingers on, as lane-224's review did (477 T05) - the lane's sweep
+/// ends it past its grace and logs the reap, as it does the lane's own agents.
+#[test]
+fn a_repair_builder_lingering_after_its_hand_in_is_reaped_by_the_sweep() {
+    let (t, common) = repo("t09-reap-red");
+    let built = lingering(&t, &common);
+    let pid = built.sent.pid;
+    let alive =
+        || l7r_shared::lane_wake::agent::lives(Path::new("/proc"), u64::from(pid), "check-7-r1");
+    assert!(alive());
+    pool(&common, &[handed_in()]);
+    let made = crate::moves::sweep(&common, "2099-01-01T00:00:00Z");
+    let ended = within(|| !alive());
+    // the old code leaves it: ended here by the pid this test's owe spawned
+    crate::dispatch::builder::stop(&[pid]);
+    assert!(ended, "the builder still lives after the sweep: {made:?}");
+    let reap = made.iter().find(|l| l["move"] == "reap").unwrap();
+    assert_eq!(reap["pid"], pid);
+    assert_eq!(reap["repair"], "r1");
+    assert_eq!(reap["signal"], "TERM");
+}
+
+/// RED FIRST (477 T09): a later ejection joins repair r1 (468 T200) after its builder handed in its own task and lingers on: it
+/// rides no builder that has stopped working - at the knob's default the line is the session's, waking it, not left to wait on
+/// that builder.
+#[test]
+fn a_joined_ejection_rides_no_builder_that_handed_in_its_tasks() {
+    let (t, common) = repo("t09-rides-red");
+    let built = lingering(&t, &common);
+    let pid = built.sent.pid;
+    // the change of 468 T6 ejected under r1 (joined), its own hand-in and T5's on the pool's log; the builder's hand-in of T5
+    let eject = json!({"repair": "r1", "change": "def", "branch": "staging", "batch": "check-8"});
+    log::append(&common, "2026-12-03T11:00:00Z", "eject", &eject).unwrap();
+    pool(
+        &common,
+        &[
+            json!({"utc": "2026-12-03T09:00:00Z", "event": "done", "commit": "abc", "detail": "468 T5"}),
+            json!({"utc": "2026-12-03T09:30:00Z", "event": "done", "commit": "def", "detail": "468 T6"}),
+            handed_in(),
+        ],
+    );
+    assert_eq!(
+        brief_of(&common, "r1").as_deref(),
+        Some("make builder-brief T=T6 F=468 KIND=fix REPAIR=r1")
+    );
+    set(t.path(), LANE_DISPATCH, "session", BY).unwrap();
+    let _ = take_unread(&common);
+    let joined =
+        json!({"id": "check-8", "repair": "r1", "line": "lane: check-8 red, joined repair r1"});
+    let owed = owe(
+        &common,
+        &env_of("true".to_owned(), "true".to_owned()),
+        &joined,
+    );
+    let last = log::read(&common).pop().unwrap();
+    let woke = take_unread(&common);
+    crate::dispatch::builder::stop(&[pid]);
+    assert_eq!(owed, Ok(None));
+    let unmoved = last.get("moved").is_none() && last.get("pid").is_none();
+    assert!(unmoved, "{last}");
+    assert_eq!(woke, ["lane: check-8 red, joined repair r1"]);
+}
+
+/// 477 T09: the reap leaves a builder still at its tasks, and one whose output was written within its grace; past it, the one that
+/// handed in is sent TERM, keyed by its repair, the `sleep` under it counted - and once gone, nothing more.
+#[test]
+fn a_repair_builder_is_reaped_only_past_its_grace_after_its_hand_in() {
+    let (t, common) = repo("t09-reap");
+    let built = lingering(&t, &common);
+    let pid = built.sent.pid;
+    let proc = Path::new("/proc");
+    let late = "2099-01-01T00:00:00Z";
+    assert!(super::reap(&common, "later", proc, 0.0).is_empty());
+    // its entry open on the task its brief names: at work
+    assert!(super::reap(&common, late, proc, 0.0).is_empty());
+    pool(&common, &[handed_in()]);
+    // its output written at its start, within the grace
+    let now = l7r_gate_core::record::repo::utc_now();
+    assert!(super::reap(&common, &now, proc, 600.0).is_empty());
+    let made = super::reap(&common, late, proc, 600.0);
+    let ended = within(|| !l7r_shared::lane_wake::agent::lives(proc, u64::from(pid), "check-7-r1"));
+    crate::dispatch::builder::stop(&[pid]);
+    assert_eq!(made.len(), 1, "{made:?}");
+    assert!(ended);
+    let r = &made[0];
+    assert_eq!(
+        (&r["move"], &r["repair"], &r["why"]),
+        (&json!("reap"), &json!("r1"), &json!(super::HANDED_IN))
+    );
+    assert_eq!((&r["signal"], &r["below"]), (&json!("TERM"), &json!(1)));
+    assert_eq!(log::read(&common).last(), Some(r));
+    assert!(super::reap(&common, late, proc, 600.0).is_empty());
+}
+
+/// 477 T09: what reads a builder's tasks handed in - its brief's `T=` tasks none left open on its entry - and the moment it did.
+#[test]
+fn a_builder_has_handed_in_once_no_task_its_brief_names_is_left_open() {
+    let (_t, common) = repo("t09-handed-in");
+    let open = l7r_shared::builder_queue::repairs::open(&common);
+    let line = |brief: &str| json!({"repair": "r1", BRIEF: brief});
+    let briefed = line("make builder-brief T=T5 F=468 KIND=fix REPAIR=r1");
+    // no repair named; a task its brief names open; a brief naming no task while its entry is open
+    assert_eq!(super::handed_in(&common, &json!({}), &open), None);
+    assert_eq!(super::handed_in(&common, &briefed, &open), None);
+    assert_eq!(super::handed_in(&common, &line(""), &open), None);
+    // its entry read closed with no line answering it (an empty or unreadable repairs file reads so too): not handed in
+    assert_eq!(super::handed_in(&common, &briefed, &[]), None);
+    // a moot line answering it, after a done line of another repair: the moot's moment
+    pool(
+        &common,
+        &[
+            json!({"utc": "2026-12-03T11:00:00Z", "event": "moot", "repair_of": "r1"}),
+            json!({"utc": "2026-12-03T11:05:00Z", "event": "done", "repair_of": "r2"}),
+        ],
+    );
+    let at = l7r_shared::iso::parse("2026-12-03T11:00:00Z");
+    assert_eq!(super::handed_in(&common, &briefed, &[]), at);
+    // only a joined task left open: its own are in
+    let joined = l7r_shared::builder_queue::repairs::Repair {
+        id: "r1".to_owned(),
+        tasks: vec!["T6".to_owned()],
+        ..Default::default()
+    };
+    assert_eq!(super::handed_in(&common, &briefed, &[joined]), at);
+}

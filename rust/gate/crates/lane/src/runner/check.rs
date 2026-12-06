@@ -373,11 +373,14 @@ pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
 }
 
 /// The repair builders this runner started, after a step (468 T98, T99): one that ended with nothing handed in has its owed line
-/// written again, a wake; whether one still runs, which is work - the runner stays to wake for it, never idling out under it.
+/// written again, a wake; one lingering past its grace after its hand-in ended (477 T09); whether one still runs, which is work -
+/// the runner stays to wake for it, or to end it, never idling out under it.
 fn repair_builders(common: &Path) -> bool {
     let proc = Path::new("/proc");
     let now = l7r_gate_core::record::repo::utc_now();
     let _ = crate::dispatch::builder::tier::wake(common, &now, proc);
+    let grace = crate::dispatch::reap::grace(&|k: &str| l7r_shared::env::opt(k));
+    let _ = crate::dispatch::builder::tier::reap(common, &now, proc, grace);
     crate::dispatch::builder::tier::running(common, proc)
 }
 

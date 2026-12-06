@@ -33,6 +33,7 @@ use l7r_shared::lane_wake::agent::{self, LOG, MOVED, PID};
 use serde_json::{json, Value};
 
 use super::{send_as, Built, CLAIMED, FIELD};
+use crate::dispatch::reap::{Sweep, REAP};
 use crate::dispatch::{DISPATCH, WOKE};
 use crate::log;
 use crate::moves;
@@ -164,14 +165,112 @@ fn started(common: &Path) -> Vec<Value> {
 
 /// The last `owed` line of repair `repair` whose builder the runner started and which still lives (`proc`): a later ejection that
 /// joined it (468 T200) rides it. The builder briefed before the join hands in its own tasks; the entry stays open for the joined
-/// one, and [`wake`] says so once that builder ends.
+/// one, and [`wake`] says so once that builder ends. None where that builder has handed in every task its brief named
+/// ([`handed_in`], 477 T09): one lingering after its hand-in works on nothing, so a joined ejection riding it would wait on it.
 fn live_builder(common: &Path, proc: &Path, repair: &str) -> Option<Value> {
     if repair.is_empty() {
         return None;
     }
-    started(common)
+    let live = started(common)
         .into_iter()
-        .find(|l| l["repair"] == repair && alive(proc, l))
+        .find(|l| l["repair"] == repair && alive(proc, l))?;
+    handed_in(common, &live, &repairs::open(common))
+        .is_none()
+        .then_some(live)
+}
+
+/// The moment the builder of owed line `l` had handed in every task its brief named, where it has (477 T09): none of its brief's
+/// `T=` tasks is still among its entry's open tasks (`open`, `repairs::open`) - the entry answered whole, or only a task a later
+/// ejection joined left open - and a `done` or `moot` line of the pool's log names the repair, the last one's moment the answer
+/// (0 where it carries none). None for a line naming no repair, an open entry whose tasks its brief names, or an entry no such
+/// line answers. WHY THE LINE TOO: an entry is read closed by an empty or unreadable `repairs.jsonl` as well, and a `claude -p`
+/// writes its output file only at its end, so that file's quiet would not hold off the reap of a builder still at work.
+fn handed_in(common: &Path, l: &Value, open: &[repairs::Repair]) -> Option<f64> {
+    let repair = l["repair"].as_str()?;
+    let brief = l[BRIEF].as_str().unwrap_or_default();
+    let briefed: Vec<&str> = brief
+        .split_whitespace()
+        .find_map(|w| w.strip_prefix("T="))
+        .map(|t| t.split(',').collect())
+        .unwrap_or_default();
+    let left = |r: &repairs::Repair| {
+        briefed.is_empty() || r.tasks.iter().any(|t| briefed.contains(&t.as_str()))
+    };
+    if open.iter().any(|r| r.id == repair && left(r)) {
+        return None;
+    }
+    let pool = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let answer = pool.iter().rev().find(|d| {
+        d["repair_of"] == repair
+            && (d["event"] == "done" || d["event"] == l7r_shared::lane_log::MOOT)
+    })?;
+    Some(
+        answer["utc"]
+            .as_str()
+            .and_then(l7r_shared::iso::parse)
+            .unwrap_or(0.0),
+    )
+}
+
+/// Why a reaped repair builder's work is done (477 T09), its `reap` move's `why`.
+pub const HANDED_IN: &str = "its hand-in is in";
+
+/// THE REAP OF A REPAIR BUILDER THAT OUTLIVES ITS HAND-IN (477 T09, as `crate::dispatch::reap` reaps the lane's own agents, 477
+/// T05): each builder the tier's runner started - the moved `owed` lines of the tier's naming a tree, newest first, a pid once (a
+/// line a joined ejection rode names the same) - that still lives (`proc`) and has [`handed_in`] every task its brief named, ended
+/// past `grace` after the later of that hand-in and its output's last write by [`Sweep::end`], its moves keyed by its `repair`. WHY
+/// HERE: its line names no batch of the lane, so the lane's reap never reads it, and its end is read by its repair entry. Swept by
+/// the lane's runner (`crate::moves`) and the tier's own (`runner/check.rs`); the move lines written.
+#[must_use]
+pub fn reap(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value> {
+    let Some(clock) = l7r_shared::iso::parse(now) else {
+        return Vec::new();
+    };
+    let lane = log::read(common);
+    let mut seen = Vec::new();
+    let live: Vec<(u32, &Value)> = lane
+        .iter()
+        .rev()
+        .filter(|l| {
+            l["event"] == "owed" && l["tier"] == TIER && l[MOVED] == true && l[FIELD].is_string()
+        })
+        .filter_map(|l| Some((u32::try_from(l[PID].as_u64()?).ok()?, l)))
+        .filter(|(pid, _)| {
+            let first = !seen.contains(pid);
+            seen.push(*pid);
+            first
+        })
+        .filter(|(_, l)| alive(proc, l))
+        .collect();
+    // the entries read only where a builder lives: one read of the repairs, the pool's log and the lane's
+    if live.is_empty() {
+        return Vec::new();
+    }
+    let open = repairs::open(common);
+    let reaped: Vec<&Value> = lane
+        .iter()
+        .filter(|l| l["event"] == moves::MOVE && l["move"] == REAP)
+        .collect();
+    let sweep = Sweep {
+        common,
+        now,
+        clock,
+        proc,
+        grace,
+        reaped: &reaped,
+    };
+    let mut made = Vec::new();
+    for (pid, l) in live {
+        let Some(at) = handed_in(common, l, &open) else {
+            continue;
+        };
+        let (out, repair) = (
+            l[LOG].as_str().unwrap_or_default(),
+            l["repair"].as_str().unwrap_or_default(),
+        );
+        made.extend(sweep.end(pid, (at, HANDED_IN), out, ("repair", repair)));
+    }
+    made
 }
 
 /// Whether the builder that owed line `l` names still lives ([`agent::lives`], `proc`), by the marker it was started with: its

@@ -17,8 +17,8 @@
 //! WHY A GRACE: a builder writes its report file after its hand-in, and any agent its final message after its reply - so its work is
 //! done before its process is. The task line asks for the grace; its length is [`REAP_S`].
 //!
-//! NOT REAPED HERE: a red merge's repair builder the tier's owe starts (`builder/tier.rs`), whose line names no batch of the lane and
-//! whose end is read by its repair entry, not by a ref of the lane's (filed as 477 T09).
+//! A RED MERGE'S REPAIR BUILDER the tier's owe starts (`builder/tier.rs`, 477 T09) names no batch of the lane and its end is read
+//! by its repair entry, not by a ref of the lane's: it is reaped by that module's own `reap`, through the same [`Sweep::end`].
 
 use std::path::Path;
 
@@ -136,47 +136,83 @@ pub fn reap(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value> {
                 continue;
             };
             let out = line[LOG].as_str().unwrap_or_default();
-            let quiet = at.max(written(out).unwrap_or(0.0));
-            if clock - quiet < grace {
-                continue;
-            }
-            let before: Vec<&&Value> = reaped
-                .iter()
-                .filter(|r| r["pid"] == pid && r["batch"] == b.id.as_str())
-                .collect();
-            let sig = match before.last() {
-                None => SIGTERM,
-                Some(r)
-                    if r["signal"] == "TERM"
-                        && r["utc"]
-                            .as_str()
-                            .and_then(l7r_shared::iso::parse)
-                            .is_some_and(|t| clock - t >= KILL_S) =>
-                {
-                    SIGKILL
-                }
-                Some(_) => continue,
+            let sweep = Sweep {
+                common,
+                now,
+                clock,
+                proc,
+                grace,
+                reaped: &reaped,
             };
-            let below = descendants(proc, pid);
-            let targets: Vec<Target> = [Target::Group(pid), Target::Process(pid)]
-                .into_iter()
-                .chain(below.iter().map(|p| Target::Process(*p)))
-                .collect();
-            signal(&targets, sig);
-            let name = if sig == SIGKILL { "KILL" } else { "TERM" };
-            #[expect(
-                clippy::cast_possible_truncation,
-                clippy::cast_sign_loss,
-                reason = "whole seconds of quiet, well inside u64 and never below the grace, itself not below 0"
-            )]
-            let idle = (clock - quiet) as u64;
-            let fields = json!({"move": REAP, "batch": b.id, "pid": pid, "agent_log": out, "why": why, "signal": name, "quiet_s": idle, "below": below.len()});
-            if log::append(common, now, moves::MOVE, &fields).is_ok() {
-                made.extend(log::read(common).pop());
-            }
+            made.extend(sweep.end(pid, (at, why), out, ("batch", &b.id)));
         }
     }
     made
+}
+
+/// One reap sweep's reading, shared by the lane's agents ([`reap`]) and the correctness tier's repair builders (477 T09,
+/// `builder/tier.rs`'s `reap`): the lane under `common`, the sweep's moment `now` (`clock` in epoch seconds), the `/proc` read,
+/// the seconds of quiet and the `reap` moves already logged.
+pub(crate) struct Sweep<'a> {
+    pub common: &'a Path,
+    pub now: &'a str,
+    pub clock: f64,
+    pub proc: &'a Path,
+    pub grace: f64,
+    pub reaped: &'a [&'a Value],
+}
+
+impl Sweep<'_> {
+    /// Agent `pid`, its work done at `at` for `why` and its output file `out`, ended where it is due: quiet for the grace since the
+    /// later of `at` and its output's last write, then TERM - or KILL [`KILL_S`] after a TERM it ignored, then nothing more - to its
+    /// group, itself and every process under it, one `reap` move logged naming it by `key` (its field and value: the lane's
+    /// `batch`, the tier's `repair`), by which its earlier reaps are found. The move line written; none where nothing was sent.
+    pub(crate) fn end(
+        &self,
+        pid: u32,
+        (at, why): (f64, &str),
+        out: &str,
+        key: (&str, &str),
+    ) -> Option<Value> {
+        let quiet = at.max(written(out).unwrap_or(0.0));
+        if self.clock - quiet < self.grace {
+            return None;
+        }
+        let before = self
+            .reaped
+            .iter()
+            .rfind(|r| r["pid"] == pid && r[key.0] == key.1);
+        let sig = match before {
+            None => SIGTERM,
+            Some(r)
+                if r["signal"] == "TERM"
+                    && r["utc"]
+                        .as_str()
+                        .and_then(l7r_shared::iso::parse)
+                        .is_some_and(|t| self.clock - t >= KILL_S) =>
+            {
+                SIGKILL
+            }
+            Some(_) => return None,
+        };
+        let below = descendants(self.proc, pid);
+        let targets: Vec<Target> = [Target::Group(pid), Target::Process(pid)]
+            .into_iter()
+            .chain(below.iter().map(|p| Target::Process(*p)))
+            .collect();
+        signal(&targets, sig);
+        let name = if sig == SIGKILL { "KILL" } else { "TERM" };
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "whole seconds of quiet, well inside u64 and never below the grace, itself not below 0"
+        )]
+        let idle = (self.clock - quiet) as u64;
+        let mut fields = json!({"move": REAP, "pid": pid, "agent_log": out, "why": why, "signal": name, "quiet_s": idle, "below": below.len()});
+        fields[key.0] = json!(key.1);
+        log::append(self.common, self.now, moves::MOVE, &fields).ok()?;
+        log::read(self.common).pop()
+    }
 }
 
 #[cfg(test)]

@@ -16,7 +16,8 @@
 //!
 //! - `reap` (477 T05, `crate::dispatch::reap`): such an agent, or the runner's fix-up builder, still alive past its grace after its
 //!   work is done (its reply recorded, its commit arrived or its batch ended) - lane-224's tier review, held open 10 h 46 min by a
-//!   user-level Stop hook's waiter - sent TERM, then KILL a minute on, each logged.
+//!   user-level Stop hook's waiter - sent TERM, then KILL a minute on, each logged; and (477 T09, `dispatch/builder/tier.rs`'s
+//!   `reap`) the correctness tier's repair builder past its grace after its hand-in answered every task its brief named.
 //!
 //! NOT MADE HERE: the fix-up's builder brief (the fix-up's `owed` line, with its head start, 468 T60) still wakes the session - a
 //! builder is a pool tree's agent the coordinator briefs and reads the report of, a further step than a tier-cycle agent (468 T81).
@@ -64,11 +65,19 @@ pub fn sweep(common: &Path, now: &str) -> Vec<Value> {
     // 477 T05: an agent the runner started that outlives its work (its reply recorded, its commit arrived or its batch ended) -
     // ended past its grace, the reap logged
     let env = |k: &str| l7r_shared::env::opt(k);
+    let grace = crate::dispatch::reap::grace(&env);
     made.extend(crate::dispatch::reap::reap(
         common,
         now,
         Path::new("/proc"),
-        crate::dispatch::reap::grace(&env),
+        grace,
+    ));
+    // 477 T09: a red merge's repair builder the tier's owe started that outlives its hand-in - the same, keyed by its repair
+    made.extend(crate::dispatch::builder::tier::reap(
+        common,
+        now,
+        Path::new("/proc"),
+        grace,
     ));
     made
 }

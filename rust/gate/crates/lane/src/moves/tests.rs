@@ -226,7 +226,8 @@ fn a_runner_agent_alive_long_after_its_reply_is_recorded_is_reaped_and_logged() 
     put(t.path(), ".git/l7r-lane/findings.jsonl", &lines(&[reply]));
     let alive =
         |p: u32| l7r_shared::lane_wake::agent::lives(Path::new("/proc"), u64::from(p), "lane-224");
-    assert!(alive(pid));
+    // its marker readable once the exec is done (read at once, it raced the spawn: 477 T09's run, red once)
+    assert!(within_5s(|| alive(pid)));
     let made = sweep(&common, "2026-12-06T14:55:00Z");
     let ended = within_5s(|| !alive(pid));
     if !ended {
@@ -261,6 +262,8 @@ fn a_runner_agent_alive_long_after_its_batch_ended_is_reaped() {
     put(t.path(), ".git/l7r-lane/lane.jsonl", &lines(&lane));
     let alive =
         |p: u32| l7r_shared::lane_wake::agent::lives(Path::new("/proc"), u64::from(p), "lane-225");
+    // its marker readable before the sweep asks it (477 T09: read unforked, the sweep passed it over)
+    assert!(within_5s(|| alive(pid)));
     let made = sweep(&common, "2026-12-06T14:55:00Z");
     let ended = within_5s(|| !alive(pid));
     if !ended {
