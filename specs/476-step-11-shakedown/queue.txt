@@ -95,3 +95,4 @@ T89 fix crates=rust/gate/crates/task files=rust/gate/crates/task/src/task_add/he
 T90 fix crates=- files=scripts/state-sync.sh waits=T61 note=state-sync's 'clone' wording; after T61 (test-state-sync.sh)
 T93 fix crates=rust/guard/shared files=rust/guard/shared/src/guards/pair_hooks/review.rs note=pair review's /rename advice
 T94 fix crates=- files=scripts/hooks/lib/tool-source.sh waits=T72 note=confirm R0 cut tool-source.sh's old-shape arms; close or cut what is left
+T96 fix crates=- files=Makefile waits=T87 note=the guard recipe's layout shape call (f314); after T87 (Makefile)
