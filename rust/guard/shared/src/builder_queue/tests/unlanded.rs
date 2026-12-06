@@ -130,3 +130,53 @@ fn a_wait_on_a_task_its_feature_lacks_waits_naming_it_and_a_done_line_reads_each
     );
     assert_eq!(b.facts.unboxed, ["T27".to_owned()].into());
 }
+
+/// 477 T22: at `hand-in-base` `staged` a `waits=` task landed and archived - its box moved, ticked, from `tasks.md` to
+/// `tasks-done.md` by `make land` on `staging` - is met while the clone's own files still lag `staging`: the queue reads both files
+/// as `staging` holds them, never `staging`'s `tasks.md` beside the clone's `tasks-done.md`, and says "no box" only where neither
+/// holds one. Found 2026-12-06 (476 shakedown): `make queue F=476` read T60 "waiting on T12 (no box of 476's ...)" with T12 ticked in
+/// `staging`'s tasks-done.md, the coordinator's tree not yet fast-forwarded.
+#[test]
+fn at_staged_a_wait_on_a_task_staging_archived_is_met_before_the_clone_catches_up() {
+    let (_dir, clone) = world(
+        "archived-wait",
+        "T3 fix files=a\nT8 fix files=c waits=T12\nT10 fix files=d waits=T12,T27\n",
+        POOL,
+    );
+    let common = clone.join(".git");
+    let spec = clone.join("specs/451-x");
+    put(&spec.join("tasks.md"), "- [ ] T3 open\n- [ ] T12 to land\n");
+    git(&clone, &["add", "-A"]);
+    git(&clone, &["commit", "-q", "-m", "base"]);
+    // staging: T12 landed, its box archived by the tick
+    put(&spec.join("tasks.md"), "- [ ] T3 open\n");
+    put(
+        &spec.join("tasks-done.md"),
+        "- [x] T9 archived by its tick\n- [x] T12 landed, archived\n",
+    );
+    git(&clone, &["commit", "-q", "-am", "T12 ticked (make land)"]);
+    git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
+    // the clone's tree lags staging
+    git(&clone, &["checkout", "-q", "HEAD~1", "--", "specs"]);
+    put(
+        &clone.join("dev/switches.json"),
+        "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
+    );
+    let trees = crate::builder_pool::read(&common);
+    let b = board(&clone, &common, &spec, &trees).unwrap();
+    assert!(b.facts.ticked.contains("T12"), "{:?}", b.facts.ticked);
+    assert_eq!(b.states[1], State::Ready, "{:?}", b.states);
+    let why = "T27 (no box of 451's: a waits= task is its own feature's - file it with make task-add F=451, or name the task meant)";
+    assert_eq!(
+        b.states[2],
+        State::Waiting(why.to_owned()),
+        "{:?}",
+        b.states
+    );
+    assert_eq!(b.facts.unboxed, ["T27".to_owned()].into());
+    // a ranking reads it once, a later ask answered from the first
+    let reads = facts::Reads::of(&clone, &common);
+    let first = reads.done(&spec);
+    assert!(first.contains("- [x] T12 landed"), "{first}");
+    assert_eq!(reads.done(&spec), first);
+}

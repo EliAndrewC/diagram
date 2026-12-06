@@ -183,6 +183,18 @@ impl Reads {
         text
     }
 
+    // GUARD_EDIT_OK: feature 477 T22 - tasks-done.md read once a ranking, where tasks.md is
+    /// [`done_text`] of the feature directory `dir`, read once a ranking (477 T22), kept beside the spec files under its path.
+    pub fn done(&self, dir: &Path) -> String {
+        let at = dir.join(crate::speckit::tasks::DONE);
+        if let Some(t) = self.texts.borrow().get(&at) {
+            return t.clone();
+        }
+        let text = done_text(dir);
+        self.texts.borrow_mut().insert(at, text.clone());
+        text
+    }
+
     /// Reads `tasks.md` and `plan.md` of each of the feature directories `dirs` (of one clone) not yet read, at `staged` in ONE
     /// `git cat-file --batch` ([`crate::speckit::tasks::blobs`]), so a later [`Reads::spec`] of them starts no git (472 T13).
     /// Elsewhere nothing: the clone's own files are read as asked, no git started.
@@ -299,7 +311,9 @@ pub fn facts_in(clone: &Path, dir: &Path, trees: &[Tree], reads: &Reads) -> Fact
     // at `staged`, `staging`'s copy (464 T154, [`spec_text`])
     // tasks.md read once (472 T08: at `staged` each read is a `git show`, and this one was asked twice)
     let open_md = reads.spec(dir, "tasks.md");
-    let tasks = open_md.clone() + "\n" + &crate::speckit::tasks::done_text(dir).unwrap_or_default();
+    // GUARD_EDIT_OK: feature 477 T22 - tasks-done.md read from where tasks.md is (staging's tasks.md beside the clone's lagging
+    // tasks-done.md lost a box)
+    let tasks = open_md.clone() + "\n" + &reads.done(dir);
     let ticked = tasks
         .lines()
         .map(str::trim_start)
@@ -440,6 +454,23 @@ pub fn spec_text(dir: &Path, name: &str) -> String {
         &["show", &format!("{STAGING}:specs/{feature}/{name}")],
     )
     .unwrap_or_default()
+}
+
+// GUARD_EDIT_OK: feature 477 T22 - the archived tasks read where tasks.md is, so a box staging archived is never "no box"
+/// THE QUEUE'S READING OF A FEATURE'S ARCHIVED TASKS (477 T22): `tasks-done.md` of `dir`, its parts too, from where [`spec_text`]
+/// reads `tasks.md` - at `staged` as [`STAGING`] holds it, else the clone's own ([`crate::speckit::tasks::done_text`]). WHY: the
+/// queue read `staging`'s tasks.md beside the clone's tasks-done.md, so between a landing's tick on `staging` and the coordinator's
+/// tree taking it the ticked box stood in neither: 476 T60 read "waiting on T12 (no box of 476's ...)" on 2026-12-06, T12 landed.
+#[must_use]
+pub fn done_text(dir: &Path) -> String {
+    let clone = dir.parent().and_then(Path::parent).unwrap_or(dir);
+    let staged =
+        crate::tiers::value(clone, crate::tiers::HAND_IN_BASE).is_ok_and(|v| v == "staged");
+    if !staged {
+        return crate::speckit::tasks::done_text(dir).unwrap_or_default();
+    }
+    let feature = dir.file_name().unwrap_or_default().to_string_lossy();
+    crate::speckit::tasks::done_text_at(clone, STAGING, &format!("specs/{feature}"))
 }
 
 /// [`spec_text`] of `name` for each of the feature directories `dirs` of one clone, in their order: at `staged` every file read by

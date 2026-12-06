@@ -97,6 +97,20 @@ pub fn done_text(d: &Path) -> Result<String, String> {
     text_if_file(&d.join(DONE))
 }
 
+// GUARD_EDIT_OK: feature 477 T22 - a new operation: the archived tasks read at a rev, so the queue reads tasks-done.md as staging holds it
+/// The archived tasks of `spec` (a directory path in the repository) as `rev` holds it under `dir`, its parts too ([`done_text`] at a
+/// rev; "" where none): the index and the flat tail in one `git cat-file --batch`, then the parts it names in another. WHY (477 T22):
+/// at `staged` the queue read `staging`'s tasks.md beside the clone's own tasks-done.md, so a box `staging` had archived and the
+/// clone not yet taken read as no box at all.
+#[must_use]
+pub fn done_text_at(dir: &Path, rev: &str, spec: &str) -> String {
+    let first = blobs(dir, rev, spec, &[super::archive::INDEX, DONE]);
+    let parts = super::archive::part_paths(&|rel| first.get(rel).cloned().flatten(), DONE);
+    let more = blobs(dir, rev, spec, &parts);
+    let read = |rel: &str| first.get(rel).or_else(|| more.get(rel)).cloned().flatten();
+    super::archive::text(&read, DONE)
+}
+
 /// The open tasks' text and the archived ones', as one text for a reader that counts or finds tasks (never for one that writes back): a
 /// newline between them, so the last line of one never runs into the first of the other.
 #[must_use]

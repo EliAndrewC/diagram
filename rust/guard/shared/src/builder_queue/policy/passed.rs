@@ -108,9 +108,8 @@ fn ticked(clone: &std::path::Path, reads: &super::super::Reads, name: &str) -> b
     let Some(dir) = super::dir_of(clone, key) else {
         return false;
     };
-    let text = reads.spec(&dir, "tasks.md")
-        + "\n"
-        + &crate::speckit::tasks::done_text(&dir).unwrap_or_default();
+    // GUARD_EDIT_OK: feature 477 T22 - tasks-done.md read where tasks.md is (staging's at staged), as the board reads them
+    let text = reads.spec(&dir, "tasks.md") + "\n" + &reads.done(&dir);
     text.lines().map(str::trim_start).any(|l| {
         l.strip_prefix("- [x] ")
             .or_else(|| l.strip_prefix("- [X] "))
