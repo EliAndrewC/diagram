@@ -13,7 +13,9 @@
 //!
 //! THE BASE IS THE TREE'S HEAD, chosen from the REPAIR, not from the registry's recorded start (which says `origin` for these trees,
 //! job 2's decision 9) nor from the knob `hand-in-base`: the handout stood the tree at `staging`'s tip, and a HEAD no longer on
-//! `staging`'s chain is a commit made by hand, refused. Its steps:
+//! `staging`'s chain is a commit made by hand, refused - but the tree's own lane-made base (its base ref or the registry's `base`:
+//! develop's tip with main merged in, where a repair was handed out before 468 T247), whose work is first committed there and carried
+//! onto `staging`'s tip ([`based`], 468 T249). Its steps:
 //!
 //! 1. the entry must still be OPEN as the queue reads it (`repairs::open`) - else refused, nothing done;
 //! 2. the operation the handout left in progress (`MERGE_HEAD` of `land --keep merge`, `REVERT_HEAD` of `land --keep revert`, a
@@ -40,6 +42,7 @@ use std::time::SystemTime;
 
 use l7r_gate_core::Reply;
 use l7r_gate_task::builder_done::Found;
+use l7r_shared::builder_pool;
 use l7r_shared::builder_queue::repairs::{self, staged::MAIN_KEY, Repair};
 
 use super::super::branches::{self, short, Swap, STAGING};
@@ -111,12 +114,20 @@ pub(super) fn handed(f: &Found) -> Result<Reply, String> {
             return Ok(Err(said(format!("hand-in: refused - nothing done: {STAGING} does not exist - an integrate repair's commit goes onto it\n"), 2)));
         };
         if git(tree, &["merge-base", "--is-ancestor", &head, &tip])?.0 != 0 {
+            // 468 T249: the tree's own lane-made base is the handout's, never a hand's - its work is carried onto the tip (step 0)
+            if handout_base(f, &head)? {
+                return Ok(Ok((r, dir, head, Some(tip))));
+            }
             return Ok(Err(said(format!("hand-in: refused - nothing done: an integrate repair's commit is made by this command on {STAGING}'s chain, and {at}'s HEAD {} is not on it ({STAGING} at {}) - a commit made by hand stands there. Put its work back uncommitted on staging's commit it stands on (git -C {at} reset -q --soft <that commit>), then run it again: {again}\n", short(&head), short(&tip)), 2)));
         }
-        Ok(Ok((r, dir, head)))
+        Ok(Ok((r, dir, head, None)))
     })?;
     let (r, dir, head) = match ready {
-        Ok(ready) => ready,
+        Ok((r, dir, head, None)) => (r, dir, head),
+        Ok((r, dir, base, Some(tip))) => match based(f, &base, &tip)? {
+            None => (r, dir, tip),
+            Some(refusal) => return Ok(refusal),
+        },
         Err(refusal) => return Ok(refusal),
     };
     let message = dir.join(MESSAGE);
@@ -168,20 +179,87 @@ pub(super) fn handed(f: &Found) -> Result<Reply, String> {
             must(tree, &["reset", "-q", &on.0])?;
             return Ok(said(format!("hand-in: STOPPED - nothing committed: the swap of {STAGING} was lost {} times running (it stands at {}) - the work is uncommitted in {at} on {}, its last commit kept at {}; run it again: {again}\n", HAND_IN_TRIES + 1, short(&lost), short(&on.0), scratch(f)), 1));
         }
-        let began = SystemTime::now();
-        let carry = carried(tree, &r, &sha, &lost);
-        stepped(f, "carry", began, carry.as_ref().map_or(1, Carry::code));
-        match carry? {
-            Carry::Clean => on = (lost, on.1 + 1),
-            Carry::Stopped(paths) => {
-                f.conflicted(&paths);
-                return Ok(said(format!("hand-in: STOPPED - nothing committed: {STAGING} moved meanwhile, and the repair's commit carried onto its tip {} stops in conflict: {} - resolve each by hand and `git -C {at} add -- <path>`, then run it again: {again} (the commit is kept at {})\n", short(&lost), paths.join(", "), scratch(f)), 2));
-            }
-            Carry::Back(why) => {
-                must(tree, &["checkout", "-q", "-f", "--detach", &sha])?;
-                must(tree, &["reset", "-q", &on.0])?;
-                return Ok(said(format!("hand-in: refused - nothing committed: {STAGING} moved meanwhile to {}, and the repair's commit could not be carried onto it: {why}; the work is back in {at} uncommitted on {}; run it again: {again}\n", short(&lost), short(&on.0)), 2));
-            }
+        let cause = format!("{STAGING} moved meanwhile");
+        if let Some(refusal) = onto(f, !r.main.is_empty(), (&sha, &on.0), &lost, &cause)? {
+            return Ok(refusal);
+        }
+        on = (lost, on.1 + 1);
+    }
+}
+
+/// Whether `head` is the tree's own base as its handout made it (468 T249): the commit its base ref
+/// (`refs/l7r/base/<feature>-<tasks>`) names, or the registry's recorded `base` - develop's tip with main merged in, where a repair
+/// was handed out before 468 T247 stood it at `staging`'s tip.
+fn handout_base(f: &Found, head: &str) -> Result<bool, String> {
+    let named = builder_pool::base_ref(f.feature(), f.tasks());
+    let kept = git(
+        f.tree(),
+        &[
+            "rev-parse",
+            "-q",
+            "--verify",
+            &format!("{named}^{{commit}}"),
+        ],
+    )?
+    .1;
+    Ok(kept.trim() == head
+        || builder_pool::started(f.common(), f.tree()).is_some_and(|s| s.base == head))
+}
+
+/// STEP 0 (468 T249; r266, 2026-12-05): the work of a tree standing on its lane-made `base`, off `staging`'s chain, committed on that
+/// base and carried onto `staging`'s tip `tip`, so the repair's commit holds the work alone. WHY: the refusal's `reset --soft` onto
+/// a `staging` commit read the base's difference from it as the work - r266's would have deleted staging's 32 spec lines. None where
+/// it carried clean, the tree at `tip` with the work uncommitted; else the reply ([`onto`]).
+fn based(f: &Found, base: &str, tip: &str) -> Result<Option<Reply>, String> {
+    let tree = f.tree();
+    f.sweep();
+    must(tree, &["add", "-A"])?;
+    let files = must(tree, &["write-tree"])?;
+    let sha = must(
+        tree,
+        &[
+            "commit-tree",
+            &files,
+            "-p",
+            base,
+            "-m",
+            "the repair's work on its handout base",
+        ],
+    )?;
+    must(tree, &["update-ref", &scratch(f), &sha])?;
+    let cause = format!(
+        "{} stood on its handout base {} (the lane's, off {STAGING}'s chain)",
+        tree.display(),
+        short(base)
+    );
+    onto(f, false, (&sha, base), tip, &cause)
+}
+
+/// The commit `sha`, made on `from`, carried onto `staging`'s tip `tip` (a merge by merging it in where `merge`, else the no-commit
+/// carry), `cause` why it is carried: None where it carried clean; a carry that stops left in the tree for the builder (one
+/// `hand-in-conflict` line); one refused or not verified put back uncommitted on `from`.
+fn onto(
+    f: &Found,
+    merge: bool,
+    (sha, from): (&str, &str),
+    tip: &str,
+    cause: &str,
+) -> Result<Option<Reply>, String> {
+    let (tree, again) = (f.tree(), f.command());
+    let at = tree.display();
+    let began = SystemTime::now();
+    let carry = carried(tree, merge, sha, tip);
+    stepped(f, "carry", began, carry.as_ref().map_or(1, Carry::code));
+    match carry? {
+        Carry::Clean => Ok(None),
+        Carry::Stopped(paths) => {
+            f.conflicted(&paths);
+            Ok(Some(said(format!("hand-in: STOPPED - nothing committed: {cause}, and the repair's commit carried onto {STAGING}'s tip {} stops in conflict: {} - resolve each by hand and `git -C {at} add -- <path>`, then run it again: {again} (the commit is kept at {})\n", short(tip), paths.join(", "), scratch(f)), 2)))
+        }
+        Carry::Back(why) => {
+            must(tree, &["checkout", "-q", "-f", "--detach", sha])?;
+            must(tree, &["reset", "-q", from])?;
+            Ok(Some(said(format!("hand-in: refused - nothing committed: {cause}, and the repair's commit could not be carried onto {STAGING}'s tip {}: {why}; the work is back in {at} uncommitted on {}; run it again: {again}\n", short(tip), short(from)), 2)))
         }
     }
 }
@@ -225,9 +303,9 @@ impl Carry {
 
 /// `sha` carried onto `tip` uncommitted (step 5): a merge by merging it in, the taking's rules first; a plain commit by the no-commit
 /// carry.
-fn carried(tree: &Path, r: &Repair, sha: &str, tip: &str) -> Result<Carry, String> {
+fn carried(tree: &Path, merge: bool, sha: &str, tip: &str) -> Result<Carry, String> {
     must(tree, &["checkout", "-q", "-f", "--detach", tip])?;
-    if !r.main.is_empty() {
+    if merge {
         return Ok(match keep::merge(tree, sha) {
             Ok((left, _)) if left.is_empty() => Carry::Clean,
             Ok((left, _)) => Carry::Stopped(left),

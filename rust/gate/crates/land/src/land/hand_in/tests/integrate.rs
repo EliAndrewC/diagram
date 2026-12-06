@@ -504,7 +504,7 @@ fn back(tree: &Path, root: &Path, broken: impl Fn(&Path, &Path) + 'static) -> (R
     has(
         &said.stderr,
         &format!(
-            "refs/heads/staging moved meanwhile to {}, and the repair's commit could not be carried onto it: ",
+            "refs/heads/staging moved meanwhile, and the repair's commit could not be carried onto refs/heads/staging's tip {}: ",
             &other[..10]
         ),
     );
@@ -590,4 +590,82 @@ fn a_plain_carry_s_end_that_does_not_verify_puts_the_work_back() {
         resolved: Vec::new(),
     };
     assert_eq!(of(not), Carry::Back("a; b".to_owned()));
+}
+
+/// 468 T249 (r266, 2026-12-05): a tree handed out before 468 T247 stood on its lane-made base - develop's tip with main merged in,
+/// kept at `refs/l7r/base/<feature>-<tasks>` or recorded as the registry's `base` - which `staging`'s chain never held. Its HEAD is
+/// the handout's, not a commit made by hand: a world whose tree stands on such a base, `staging` holding a line the base lacks.
+fn based_world(tag: &str) -> (TempDir, PathBuf, PathBuf, String, String) {
+    let (dir, root, tree, staging, main) = main_world(tag, false);
+    let first = git(&root, &["rev-parse", &format!("{staging}^")]);
+    let base = on(
+        &root,
+        &first,
+        "develop with main merged",
+        &[("rust/dev.rs", "fn d() {}\n")],
+    );
+    git(&tree, &["checkout", "-q", "-f", "--detach", &base]);
+    (dir, root, tree, staging, base)
+}
+
+#[test]
+fn a_tree_on_its_lane_made_base_ref_carries_its_work_onto_staging_s_tip() {
+    let (_dir, root, tree, staging, base) = based_world("integrate-based");
+    git(
+        &root,
+        &[
+            "update-ref",
+            &builder_pool::base_ref("main", &["r1".to_owned()]),
+            &base,
+        ],
+    );
+    put(&tree, "rust/fix.rs", "fn fix() {}\n");
+    let said = handed(&tree, "r1", "main");
+    assert_eq!(
+        (said.code, said.stderr.as_str()),
+        (0, ""),
+        "{}",
+        said.stdout
+    );
+    let now = tip(&root);
+    assert_eq!(parents(&root, &now), [staging]);
+    // the work alone: staging's own line kept, nothing of the base's own commits carried
+    assert_eq!(
+        git(&root, &["show", "--name-only", "--format=", &now]),
+        "rust/fix.rs"
+    );
+    assert_eq!(
+        git(&root, &["show", &format!("{now}:rust/lib.rs")]),
+        "fn s() {}"
+    );
+    answered(&root, "r1");
+}
+
+#[test]
+fn a_tree_on_its_recorded_base_whose_carry_stops_is_left_for_the_builder() {
+    let (_dir, root, tree, staging, base) = based_world("integrate-based-stop");
+    let started = builder_pool::Started {
+        start: "develop".to_owned(),
+        base,
+    };
+    builder_pool::set_started(&root.join(".git"), &tree, &started).unwrap();
+    put(&tree, "rust/lib.rs", "fn fixed() {}\n");
+    let said = handed(&tree, "r1", "main");
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    has(&said.stderr, "stood on its handout base ");
+    has(&said.stderr, "stops in conflict: rust/lib.rs");
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), staging);
+    assert!(holds(&root, SCRATCH) && held(&root));
+    // resolved on staging's tip, the next run commits there
+    put(&tree, "rust/lib.rs", "fn s() {}\nfn fixed() {}\n");
+    git(&tree, &["add", "-A"]);
+    let said = handed(&tree, "r1", "main");
+    assert_eq!(
+        (said.code, said.stderr.as_str()),
+        (0, ""),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(parents(&root, &tip(&root)), [staging]);
+    answered(&root, "r1");
 }
