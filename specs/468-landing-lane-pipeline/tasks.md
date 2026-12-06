@@ -30,8 +30,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T245 [bugfix] the clone-sync hook's automatic sync-in leaves the coordinator's tree mid-merge on a conflict: twice on 2026-12-05 (stamp.rs ~20:00Z, prewarm.rs ~01:25Z) its merge of main into /diagram/.worktrees/coordinator stopped on the same main-vs-develop conflict promotion's integrate repair was already resolving, and left MERGE_HEAD and conflicted files for the coordinator to abort by hand (git merge --abort under CARRY_HERE_OK); the hook must abort its own merge when it does not finish - the tree left as it was, one line saying which files stopped it and that the repair owns the conflict - never leave a half merge; red-first on a sync-in whose merge conflicts
       research: rendering
-- [ ] T247 [blocking] [bugfix] deadlock: a red develop's own repair cannot get a tree while origin/main does not merge onto develop: at 2026-12-06 ~01:30Z check-1313 found develop 4c7b99f06a red alone (468 T241's test a_pre_warm_s_log_still_written_by_an_earlier_run_is_set_aside_whole) and filed repair r266, but every handout - r266's included - is refused ('origin/main could not be merged onto develop's tip ... prewarm.rs') because main's lane-220 fix-up conflicts with develop, and develop cannot move until r266 is fixed; a repair of develop's own red (and a take-main repair) must be handed a tree at staging's tip, where repair r265 already merged main, or the handout must fall back to develop alone without merging main; red-first on that state
-      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
