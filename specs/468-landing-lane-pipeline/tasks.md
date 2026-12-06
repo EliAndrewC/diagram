@@ -50,6 +50,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T273 the tier review of batch lane-226: finding f297 (edge, on e277152f57, 468 T264; carried, not fixed in place, 468 T165) - The `window:` line of `measure fixup-builders` adds up minutes and run counts by target over every builder in the window, unfinished ones included (r274). Its "dispatch to fixed" total (142.5) and the model's rest cover finished builders only. So a share read off that one line is wrong, and T264's results.md had to take r274 out by hand (lint-fix 58.2 (13) down to 52.2 (9)). T266's added `window lint --fix by crate` line (481c33a335) mixes the two groups the same way. Fix: add up the by-target and lint-mark totals over finished builders only, or say on the line which builders each figure covers.
       research: rendering
+- [ ] T274 the tier review of batch lane-227: finding f300 (edge, on 44af9b3091, 468 T262; carried, not fixed in place, 468 T165) - In `rustc/lint/fix.rs`'s `run`, a standing crate whose format changed its sources (`sources(at) != before`) still exits 0 and says `kept` without running the strict lint again, so `whole_ok` can take a lint-red crate whole as the fix-up. Fix: when the format moved a standing crate's files, run the strict lint (`super::linted`). If it passes, keep the key and call the crate `clean`, not `kept`; if it fails, call it red. Pin this with a test where the fake fmt rewrites a standing crate and clippy then fails.
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
