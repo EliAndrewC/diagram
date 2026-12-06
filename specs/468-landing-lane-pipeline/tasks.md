@@ -52,6 +52,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T260 [bugfix] a make lane-wait killed during 468 T258's ~6 s trial merge leaves its scratch worktree <common>/l7r-lane-wait-trial-<pid> (about 300 MB) and its worktree registration behind (reported by T258's builder, 2902fcb373); remove a dead pid's trial tree at the next lane-wait start (pid not alive) and prune its registration, logged; red-first with a stale trial dir of a dead pid
       research: rendering
+- [ ] T261 the lane's 45-minute fix-up ceiling line ('is its builder briefed and alive? ... brief a fresh one') fires on a fix-up builder that is alive and working: at 05:00Z 2026-12-06 it fired for lane-224's r273, whose runner-dispatched builder (pid 1092886, recorded on the dispatch line at 04:16:13Z) was alive at 45:21 and had just finished a 14-minute make lint-fix over 5 crates; read the dispatch line's pid first - alive: say so with its elapsed time and its current make target, no wake; dead with no commit: the line as now; red-first on both
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
