@@ -10,6 +10,7 @@ use super::phases::phases;
 use crate::checks::scratch;
 use crate::rustc::slot::mark::FILE;
 use crate::rustc::World;
+use l7r_shared::tempdir::Held;
 
 /// A fake cargo whose clippy call waits (2 s at the most) for a second clippy call to be running beside it, and notes `overlap` or
 /// `alone` in `seen` and its target directory and slot mark in `dirs`.
@@ -41,6 +42,14 @@ fn lines(path: &Path) -> Vec<String> {
         .collect()
 }
 
+/// `world` with the knob `L7R_LINT_WIDE` set to `width` (the default is none since 468 T256).
+fn wide(world: Held<World>, root: &Path, width: &str) -> Held<World> {
+    world.map(|w| World {
+        root: l7r_shared::env::Rooted::with(root, &[("L7R_LINT_WIDE", width)]),
+        ..w
+    })
+}
+
 /// The steps of the `Phase` lines written past the first `before`.
 fn steps_since(root: &Path, before: usize) -> Vec<String> {
     phases(root)[before..]
@@ -53,7 +62,7 @@ fn steps_since(root: &Path, before: usize) -> Vec<String> {
 fn validation_s_lint_runs_its_passes_side_by_side_in_one_wide_slot_and_never_the_lane() {
     let (root, _) = fixture();
     let dir = scratch("lint-wide-slot");
-    let world = lane_world(&root, OVERLAP, &dir);
+    let world = wide(lane_world(&root, OVERLAP, &dir), &root, "3");
     let before = phases(&root).len();
     let got = routed(&world, &words(&["lint", "--wide"]));
     assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
@@ -110,7 +119,7 @@ fn validation_s_lint_runs_its_passes_side_by_side_in_one_wide_slot_and_never_the
 fn a_crate_s_first_red_pass_is_its_answer_beside_the_rest_green() {
     let (root, _) = fixture();
     let dir = scratch("lint-wide-red");
-    let world = lane_world(&root, A_RED, &dir);
+    let world = wide(lane_world(&root, A_RED, &dir), &root, "3");
     let got = routed(&world, &words(&["lint", "--wide"]));
     assert_eq!(got.code, 1);
     assert!(
@@ -128,10 +137,7 @@ fn a_crate_s_first_red_pass_is_its_answer_beside_the_rest_green() {
     );
     // one place: every crate's first pass queued before any second, so `a`'s second, queued after its red first ended, never runs
     let dir = scratch("lint-wide-red-one");
-    let one = lane_world(&root, A_RED, &dir).map(|w| World {
-        root: l7r_shared::env::Rooted::with(&*root, &[("L7R_LINT_WIDE", "1")]),
-        ..w
-    });
+    let one = wide(lane_world(&root, A_RED, &dir), &root, "1");
     let got = routed(&one, &words(&["lint", "--wide"]));
     assert_eq!(got.code, 1);
     assert!(got.stderr.contains("first pass red"), "{}", got.stderr);
@@ -148,10 +154,7 @@ fn a_crate_s_first_red_pass_is_its_answer_beside_the_rest_green() {
 fn a_width_of_none_and_a_lint_with_no_flag_keep_the_lane() {
     let (root, _) = fixture();
     let dir = scratch("lint-wide-none");
-    let none = lane_world(&root, "exit 0", &dir).map(|w| World {
-        root: l7r_shared::env::Rooted::with(&*root, &[("L7R_LINT_WIDE", "0")]),
-        ..w
-    });
+    let none = wide(lane_world(&root, "exit 0", &dir), &root, "0");
     let before = phases(&root).len();
     assert_eq!(routed(&none, &words(&["lint", "--wide"])).code, 0);
     let steps = steps_since(&root, before);
@@ -164,6 +167,29 @@ fn a_width_of_none_and_a_lint_with_no_flag_keep_the_lane() {
     let test = routed(&none, &words(&["test", "--wide"]));
     assert_eq!(test.code, 2);
     assert!(test.stderr.starts_with("usage:"), "{}", test.stderr);
+}
+
+/// The width's default is none (468 T256, from 468 T231's measurement): `--wide` with no knob set keeps the lane, a pass at a time.
+#[test]
+fn a_wide_lint_with_no_knob_set_keeps_the_lane() {
+    let (root, _) = fixture();
+    let dir = scratch("lint-wide-default");
+    let world = lane_world(&root, "exit 0", &dir);
+    let before = phases(&root).len();
+    assert_eq!(routed(&world, &words(&["lint", "--wide"])).code, 0);
+    let steps = steps_since(&root, before);
+    assert_eq!(
+        steps.iter().filter(|s| *s == "slot-small").count(),
+        4,
+        "{steps:?}"
+    );
+    // the lane's own marks, never the wide slot's
+    let marks = lines(&dir.join(FILE));
+    let slots: Vec<serde_json::Value> = marks
+        .iter()
+        .map(|m| serde_json::from_str::<serde_json::Value>(m).unwrap()["slot"].clone())
+        .collect();
+    assert!(!slots.contains(&serde_json::json!("wide")), "{marks:?}");
 }
 
 #[test]

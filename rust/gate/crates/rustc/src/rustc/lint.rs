@@ -37,7 +37,8 @@
 //! from a test build's by the span they lie in - the crate's `lint` line, where a test build's lie in its `build` line.
 //!
 //! VALIDATION'S LINT TAKES ONE WIDE SLOT (468 T225, [`wide`]): `rust lint --wide`, `make static`'s, runs every owed crate's passes
-//! side by side under one wide slot, each in a target directory of its own; every other lint keeps the lane, as above.
+//! side by side under one wide slot, each in a target directory of its own, once `L7R_LINT_WIDE` asks a width (none by default
+//! since 468 T256); every other lint keeps the lane, as above.
 //!
 //! A RED LINT NAMES ITS LINTS (feature 462 T580): the crate's `lint` line carries `lints`, each clippy lint the red pass named with
 //! its count ([`named`]), so a red is told mechanical (`similar_names`) from structural (`too_many_lines`, `type_complexity`) by its

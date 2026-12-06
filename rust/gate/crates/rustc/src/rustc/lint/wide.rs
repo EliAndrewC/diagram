@@ -18,12 +18,15 @@
 //! after its crate's red one is not run (`linted_side_by_side`), though one already running beside it ends as it would.
 //! Its `lint` line is written as its last pass ends, its span from its first pass's start.
 //!
-//! MEASURED, ONE WARM RUN A SIDE (2026-12-05, a pool tree, `rust lint --own HEAD` after an edit of `core`, `tree`, `plan`, `task`
-//! and `lane` beside `rustc`'s - 7 crates, `lane` red on its own `similar_names` - the tool prebuilt, the span from the first pass's
-//! start to the last lint line's end): one at a time in the lane 76.8 s (1-minute load 21); wide 70.2 s (load 26, queued crate by
-//! crate) and 94.1 s (load 38, pass by pass). A first wide run in a tree, its places cold, 104.9 s of wall. NO SAVING SHOWN: the
-//! runs' loads differ, and the extra checking each place does of a changed dependency (`rust/gate`, 56 compiled against 28) is
-//! CPU a loaded machine has not got. The places hold 0.40-0.43 GiB each on disk. `L7R_LINT_WIDE=0` is the lane as before.
+//! OFF BY DEFAULT (468 T256): `WIDTH` is 0, so `--wide` keeps the small lane unless `L7R_LINT_WIDE` asks for a width.
+//!
+//! MEASURED (468 T231, 2026-12-06, `dev/measurements/2026-12-06/468-t231-lint-width/results.md`): interleaved in a pool tree, 4
+//! runs a side, `rust lint --own origin/main --wide` with every pass re-checking: wide (3) 154.1 s mean lint wall, 169.0 CPU-s, 84
+//! units compiled, the wide slot's wait 0-109 s; the lane 119.3 s, 60.0 CPU-s, 33 units. Wide at matched load was no faster: each
+//! place re-checks a changed dependency, and the passes run side by side each run longer than alone. In the lane's 15 validations
+//! since `LINT_OWN`, the static group's wall was `rust cover`'s in 14 (lint 61-223 s, cover 231-660 s, wide), so the width saved no
+//! wall and held a wide slot 1-4 minutes a validation. The cover build started a median 32 s after the static group wide, against
+//! 12 s in the lane. That is a reading, not a proof: the slot log has no end times. A width was 3 from 468 T225 until then.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -38,9 +41,10 @@ use super::{named, passes, STRICT};
 pub(in crate::rustc) const FLAG: &str = "--wide";
 /// The knob: how many passes at once; `0` is the small lane, as without the flag.
 const KNOB: &str = "L7R_LINT_WIDE";
-/// THE WIDTH (GUESS, a knob: `L7R_LINT_WIDE`): three. Three cold passes are 1.74 GiB at the measured most (0.58 each, 461 T261),
-/// under a wide slot's 2.0; four would pass it. What would move it: a wide lint's peak measured under the slot's budget at four.
-const WIDTH: usize = 3;
+/// THE WIDTH (a knob: `L7R_LINT_WIDE`): none, the small lane (468 T256, MEASURED by 468 T231, the module's note). Ask no width
+/// above 3: three cold passes are 1.74 GiB at the measured most (0.58 each, 461 T261), under a wide slot's
+/// 2.0. What would move it: `rust cover` off the static group's critical path, so the lint's wall would set the group's.
+const WIDTH: usize = 0;
 
 /// How many passes a run of `args` runs at once: none (the lane) but a lint asked `--wide`, then the knob's, else `WIDTH`.
 pub(in crate::rustc) fn width(world: &World, args: &[String]) -> usize {
