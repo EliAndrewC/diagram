@@ -9,12 +9,15 @@ use super::{
     GATE_RECIPE,
 };
 
-fn repo(tag: &str) -> l7r_shared::tempdir::TempDir {
-    let dir = l7r_shared::tempdir::TempDir::new(&format!("gate-stamp-{tag}"));
-    git(&dir, &["init", "-q", "-b", "main"]);
-    git(&dir, &["config", "user.email", "t@t"]);
-    git(&dir, &["config", "user.name", "t"]);
-    dir
+/// The develop branch layout's coordinator's tree, no file yet (476 T51: a linked worktree of a main checkout whose registry
+/// names it, so its stamps are the common directory's, as every tree's are).
+fn repo(tag: &str) -> crate::layout_world::Checkout {
+    crate::layout_world::checkout(&format!("gate-stamp-{tag}"))
+}
+
+/// The git common directory of the repository holding `at`, where the stamps and the tool-usage log live.
+fn common(at: &Path) -> PathBuf {
+    crate::layout_world::common(at)
 }
 
 fn git(dir: &Path, args: &[&str]) {
@@ -303,12 +306,27 @@ fn validation_skips_hooks_test_when_no_hook_path_changed() {
 fn the_hooks_key_is_one_for_every_tree_at_that_content() {
     // 464 T65 part (2): the correctness tier stamps hooks in its own tree and the lane's batch gate reads the stamp in another, so a
     // key naming each file by its absolute path never matched across them (three trees at 7b313090ee gave three keys, 2026-11-29)
-    let (one, two) = (repo("hooks-tree-a"), repo("hooks-tree-b"));
-    for dir in [&one, &two] {
-        put(dir, "Makefile", "land:\n");
-        put(dir, "scripts/a.sh", "echo\n");
-        commit(dir);
-    }
+    // in the develop branch layout the two trees are one checkout's, the coordinator's and a builder's (476 T51)
+    let one = repo("hooks-tree");
+    put(&one, "Makefile", "land:\n");
+    put(&one, "scripts/a.sh", "echo\n");
+    commit(&one);
+    let two = crate::layout_world::tree(&one, "b1");
+    let at = Command::new("git")
+        .arg("-C")
+        .arg(&*one)
+        .args(["rev-parse", "HEAD"])
+        .output()
+        .unwrap();
+    git(
+        &two,
+        &[
+            "checkout",
+            "-q",
+            "--detach",
+            String::from_utf8_lossy(&at.stdout).trim(),
+        ],
+    );
     let key = |dir: &Path| call(dir, &["--key", "hooks"]).stdout;
     assert_eq!(key(&one), key(&two));
     put(&two, "scripts/a.sh", "echo 2\n");
@@ -316,8 +334,10 @@ fn the_hooks_key_is_one_for_every_tree_at_that_content() {
     assert!(call(&one, &["--write", "hooks"]).code == 0);
     put(&two, "scripts/a.sh", "echo\n");
     let fresh = |dir: &Path| call(dir, &["--fresh", "hooks"]).code;
-    // each fixture has its own git directory, so only the one stamped is fresh
-    assert_eq!((fresh(&one), fresh(&two)), (0, 1));
+    // the trees share the common directory's stamp (451 T304), so a key one went green at is the other's too
+    assert_eq!((fresh(&one), fresh(&two)), (0, 0));
+    put(&two, "scripts/a.sh", "echo 3\n");
+    assert_eq!(fresh(&two), 1);
 }
 
 #[test]
@@ -385,7 +405,7 @@ fn a_stamp_is_fresh_until_its_code_changes_and_says_so_at_the_push() {
     let key = call(&dir, &["--key", "diagram"]);
     assert_eq!((key.code, key.stdout.trim().len()), (0, 64));
     assert_eq!(call(&dir, &["--list", "diagram"]).stdout, "a.py\n");
-    let usage: String = std::fs::read_to_string(dir.join(".git/tool-usage.jsonl")).unwrap();
+    let usage: String = std::fs::read_to_string(common(&dir).join("tool-usage.jsonl")).unwrap();
     assert!(
         usage.contains("\"tool\": \"gate-stamp\", \"kind\": \"check\", \"outcome\": \"refused\"")
             && usage.contains("\"outcome\": \"passed\"")
@@ -478,7 +498,7 @@ fn trees_of_different_content_keep_each_others_green_keys() {
     git(&dir, &["branch", "base"]);
     put(&dir, "a.py", "x = 2\n");
     commit(&dir);
-    let stamp = dir.join(".git/gate-green-diagram");
+    let stamp = common(&dir).join("gate-green-diagram");
     let first = call(&dir, &["--key", "diagram"]).stdout.trim().to_owned();
     std::fs::write(&stamp, &first).unwrap();
     assert_eq!(call(&dir, &["--fresh", "diagram"]).code, 0);
@@ -503,7 +523,7 @@ fn trees_of_different_content_keep_each_others_green_keys() {
     );
     put(&dir, "a.py", "x = 2\n");
     assert_eq!(call(&dir, &["--fresh", "diagram"]).code, 1);
-    assert!(!std::fs::read_dir(dir.join(".git"))
+    assert!(!std::fs::read_dir(common(&dir))
         .unwrap()
         .flatten()
         .any(|e| e.file_name().to_string_lossy().ends_with(".tmp")));
@@ -512,7 +532,7 @@ fn trees_of_different_content_keep_each_others_green_keys() {
 #[test]
 fn a_stamp_that_cannot_be_written_is_a_failure() {
     let dir = repo("unwritable");
-    std::fs::create_dir_all(dir.join(".git/gate-green-hooks")).unwrap();
+    std::fs::create_dir_all(common(&dir).join("gate-green-hooks")).unwrap();
     assert!(call(&dir, &["--write", "hooks"])
         .stderr
         .contains("gate-green-hooks"));
@@ -594,7 +614,8 @@ fn layout_world(dir: &Path) -> PathBuf {
 
 /// Feature 463 T066 (FR-008): in the develop branch layout every tree's green stamps are the checkout's common directory's, the
 /// coordinator's and a builder's alike, so a key one tree went green at is the other's too (451 T304's sharing) - read from the
-/// files, as the resolver reads them, with no git asked; and in today's shape the clone's own `.git`, as before.
+/// files, as the resolver reads them, with no git asked; and so in a real checkout's coordinator's tree (476 T51 removed today's
+/// shape, the clone's own `.git`).
 #[test]
 fn in_the_new_layout_every_tree_keeps_its_stamps_in_the_checkout_s_common_directory() {
     let dir = l7r_shared::tempdir::TempDir::new("gate-stamp-layout");
@@ -610,13 +631,9 @@ fn in_the_new_layout_every_tree_keeps_its_stamps_in_the_checkout_s_common_direct
         let got = (shape, stamp_path(&tree, diagram));
         assert_eq!(got, want, "{role}");
     }
-    let today = repo("stamp-today");
+    let real = repo("stamp-real");
     assert_eq!(
-        stamp_path(&today, diagram),
-        Some(
-            std::fs::canonicalize(today.join(".git"))
-                .unwrap()
-                .join("gate-green-diagram")
-        )
+        stamp_path(&real, diagram),
+        Some(crate::layout_world::common(&real).join("gate-green-diagram"))
     );
 }

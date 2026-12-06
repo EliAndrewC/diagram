@@ -1,4 +1,4 @@
-//! The verification state (feature 449 T72, from `l7r/diagram/ci/state.py`): the most recent verification event, per clone, in `.git/verification-state.json`, so that a merge a day after the local check can
+//! The verification state (feature 449 T72, from `l7r/diagram/ci/state.py`): the most recent verification event, per tree, in its own git directory's `verification-state.json`, so that a merge a day after the local check can
 //! still lean on it. A source edit is not an event to catch: the record holds the content hash of the diagram area at the time of the run, and a later reader recomputes it. The GM's rulings on what counts
 //! (2026-08-25, 2026-08-26, 2026-09-06) are in the git history of `state.py`.
 
@@ -37,7 +37,7 @@ impl State {
 /// Deliberately the tree's OWN git directory and not the layout resolver's common one (463 T066): `make`'s gate files
 /// (`--absolute-git-dir`) and the pair guard's `own_git_dir` read the record there, so in the develop branch layout the
 /// coordinator's is `/diagram/.git/worktrees/coordinator/verification-state.json` (the resolver's
-/// `layout::own_git_dir`, a `TREE_RECORDS` record, where step 9's move-in puts the clone's: 463 T91).
+/// `layout::own_git_dir`, a `TREE_RECORDS` record, where step 9's move-in put the session clone's: 463 T91).
 fn state_file(root: &Path) -> PathBuf {
     layout::own_git_dir(root).join(NAME)
 }
@@ -45,10 +45,9 @@ fn state_file(root: &Path) -> PathBuf {
 /// Where a second red gate is owed (463 T066, T93; FR-008): the git common directory of whatever tree the gate ran in, through the
 /// layout resolver - where every reader of `arbiter-owed.json` looks (`checks::common_dir`: the gate's hold on the next `make
 /// done`, the landing's `gate-held`, `make arbiter-bundle` and `make arbiter-ruled`). The row is shared state, not a per-tree
-/// record: the count of reds in a row is the tree's own (`last-gate`, [`dir_of`]), but the hold and its ruling are the clone's.
-/// Today the clone's own git directory IS the common one, so its answer is unchanged; a pool tree (`<clone>-b1`, `-land`,
-/// `-check`) or, in the develop branch layout, any `.worktrees/<role>` has its own under `<common>/worktrees/<id>`, where a row
-/// was read by nobody and the tripwire never fired (T93; T066 had moved only the coordinator's). The lane's own run never comes
+/// record: the count of reds in a row is the tree's own (`last-gate`, [`dir_of`]), but the hold and its ruling are the repository's.
+/// Every tree under `.worktrees/<role>`, the coordinator's among them, has its own git directory under `<common>/worktrees/<id>`,
+/// where a row was read by nobody and the tripwire never fired (T93; T066 had moved only the coordinator's). The lane's own run never comes
 /// here ([`lane_run`]). Its own git directory only where no repository stands above (the resolver's None), as before.
 fn owed_dir(root: &Path) -> PathBuf {
     layout::common_dir(root).unwrap_or_else(|| dir_of(root))
@@ -180,9 +179,9 @@ struct Run {
 
 /// THE TRIPWIRE'S STAND-DOWN (feature 461 T17, plan D6 step 4; FR-008): a second red is left to the lane's own rule, which keys the
 /// tripwire by task, only for a run that IS the lane's - `L7R_LANE_BATCH` set, the run in the lane's tree (the tree the pool's
-/// registry holds under [`LANE`](l7r_shared::builder_pool::LANE), `<clone>-land` or the one `L7R_LANE_TREE` named at adoption, 461
-/// T13), and either its batch open in `l7r-lane/lane.jsonl` or the run started by the runner holding `l7r-lane/lane.lock`. Anything
-/// else - a by-hand `make land` with the variable exported, in the clone or in the lane's tree with no open batch - meets
+/// registry holds under [`LANE`](l7r_shared::builder_pool::LANE), `.worktrees/land` or the one `L7R_LANE_TREE` named at adoption,
+/// 461 T13), and either its batch open in `l7r-lane/lane.jsonl` or the run started by the runner holding `l7r-lane/lane.lock`. Anything
+/// else - a by-hand `make land` with the variable exported, in the coordinator's tree or in the lane's tree with no open batch - meets
 /// [`second_red_gate`] as before, so the variable is no unrecorded escape. The tree is asked of every run, the runner too: the
 /// stricter of the plan's two readings ("in the lane's tree AND its batch open, or started by the runner"), which costs the lane
 /// nothing, since its every attempt runs there (D1).
@@ -190,8 +189,8 @@ fn lane_run(root: &Path, run: &Run) -> bool {
     if run.batch.is_empty() {
         return false;
     }
-    // the common directory from the files, through the layout resolver (463 T066): the clone's `.git` today, `/diagram/.git` from
-    // `/diagram/.worktrees/land` in the new layout; none where no repository stands above, and so no lane
+    // the common directory from the files, through the layout resolver (463 T066): `/diagram/.git` from
+    // `/diagram/.worktrees/land`; none where no repository stands above, and so no lane
     let Some(common) = layout::common_dir(root) else {
         return false;
     };
@@ -300,7 +299,7 @@ fn record(root: &Path, event: &str, target: &str, run: &Run) -> Result<State, St
 /// Whether a green `make done` already stands on exactly this content (feature 132 amendment, GM 2026-08-25), and why.
 fn already_verified(root: &Path) -> Result<(bool, String), String> {
     let Some(st) = read(root)? else {
-        return Ok((false, "no local check recorded in this clone".to_owned()));
+        return Ok((false, "no local check recorded in this tree".to_owned()));
     };
     let (at, sha) = (&st.utc, &st.commit);
     if st.event != GREEN || st.target != "done" {

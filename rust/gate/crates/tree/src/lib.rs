@@ -16,6 +16,9 @@ pub mod measure {
 
 pub use l7r_gate_core::{codeid, Reply};
 
+#[cfg(test)]
+pub(crate) mod layout_world;
+
 /// The repository the command was started in, or `.` outside one.
 #[must_use]
 pub fn top() -> std::path::PathBuf {

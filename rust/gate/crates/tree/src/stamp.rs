@@ -321,10 +321,10 @@ pub fn area_key_named(root: &Path, name: &str) -> Result<String, String> {
     area_key(root, area_named(name).ok_or("no such area")?)
 }
 
-/// An area's stamp, in the git COMMON directory every tree of the repository shares (451 T304 keeps one key a tree): the clone's
-/// `.git` today, `/diagram/.git` from any `/diagram/.worktrees/<role>` in the develop branch layout. Read through the layout resolver
+/// An area's stamp, in the git COMMON directory every tree of the repository shares (451 T304 keeps one key a tree): `/diagram/.git`
+/// from any `/diagram/.worktrees/<role>`. Read through the layout resolver
 /// (463 T066, FR-008), from the files alone - a `.git` directory, or a worktree's `.git` file and its `commondir` - where this asked
-/// `git rev-parse --git-common-dir` (`codeid::common_git_dir`), the same answer today with no process spawned per stamp read.
+/// `git rev-parse --git-common-dir` (`codeid::common_git_dir`), the same answer with no process spawned per stamp read.
 fn stamp_path(root: &Path, area: &Area) -> Option<PathBuf> {
     layout::common_dir(root).map(|d| d.join(format!("gate-green-{}", area.name)))
 }

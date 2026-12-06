@@ -25,18 +25,26 @@ fn put(dir: &Path, rel: &str, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-/// A repository one commit in.
-fn repo(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
-    let dir = l7r_shared::tempdir::TempDir::new(&format!("gate-state-{tag}"));
-    git(&dir, &["init", "-q", "-b", "main"]);
-    git(&dir, &["config", "user.email", "t@t"]);
-    git(&dir, &["config", "user.name", "t"]);
+/// The develop branch layout's coordinator's tree, one commit in (476 T51: the world every gate here runs in, a linked worktree of
+/// a main checkout whose registry names it, so its own git directory and the common one differ, as every tree's do).
+fn repo(tag: &str) -> (crate::layout_world::Checkout, PathBuf) {
+    let dir = crate::layout_world::checkout(&format!("gate-state-{tag}"));
     put(&dir, "a.py", "x = 1\n");
     put(&dir, "scripts/s.sh", "true\n");
     git(&dir, &["add", "a.py", "scripts/s.sh"]);
     git(&dir, &["commit", "-qm", "c"]);
     let at = dir.to_path_buf();
     (dir, at)
+}
+
+/// The git common directory of the repository holding `at`, where the arbiter's rows and the lane's files live.
+fn common(at: &Path) -> PathBuf {
+    crate::layout_world::common(at)
+}
+
+/// The tree's own git directory, where its record and its count of reds in a row live.
+fn own(at: &Path) -> PathBuf {
+    l7r_shared::layout::own_git_dir(at)
 }
 
 fn ask(dir: &Path, args: &[&str]) -> crate::Reply {
@@ -49,16 +57,20 @@ fn ask(dir: &Path, args: &[&str]) -> crate::Reply {
 #[test]
 fn a_worktree_keeps_its_record_in_its_own_git_directory() {
     let dir = l7r_shared::tempdir::TempDir::new("gate-state-wt");
-    std::fs::write(dir.join(".git"), "gitdir: /elsewhere/wt\n").unwrap();
+    let common = layout_world(&dir);
+    let b1 = dir.join(".worktrees/b1");
     assert_eq!(
-        state_file(&dir),
-        Path::new("/elsewhere/wt/verification-state.json")
+        state_file(&b1),
+        common.join("worktrees/b1/verification-state.json")
     );
-    assert_eq!(read(&dir).unwrap(), None);
-    std::fs::write(dir.join(".git"), "gitdir: ../rel\n").unwrap();
-    assert_eq!(state_file(&dir), dir.join("../rel/verification-state.json"));
-    std::fs::write(dir.join(".git"), "something else\n").unwrap();
-    assert_eq!(state_file(&dir), dir.join(".git/verification-state.json"));
+    assert_eq!(read(&b1).unwrap(), None);
+    std::fs::write(b1.join(".git"), "gitdir: ../../.git/worktrees/b1\n").unwrap();
+    assert_eq!(
+        state_file(&b1),
+        b1.join("../../.git/worktrees/b1/verification-state.json")
+    );
+    std::fs::write(b1.join(".git"), "something else\n").unwrap();
+    assert_eq!(state_file(&b1), b1.join(".git/verification-state.json"));
 }
 
 #[test]
@@ -89,7 +101,7 @@ fn an_unknown_event_is_refused() {
 #[test]
 fn a_second_red_gate_in_a_row_owes_the_arbiter_and_a_first_does_not() {
     let (_dir, dir) = repo("red");
-    let owed = dir.join(".git/arbiter-owed.json");
+    let owed = common(&dir).join("arbiter-owed.json");
     write(&dir, FAILED, "done").unwrap();
     assert!(!owed.exists());
     write(&dir, FAILED, "quick").unwrap();
@@ -109,7 +121,7 @@ fn a_second_red_gate_in_a_row_owes_the_arbiter_and_a_first_does_not() {
     assert!(both.get(format!("red-gate@{}", utc(0.0))).is_some());
     write(&dir, GREEN, "done").unwrap();
     assert_eq!(
-        std::fs::read_to_string(dir.join(".git/last-gate")).unwrap(),
+        std::fs::read_to_string(own(&dir).join("last-gate")).unwrap(),
         "green-local\n"
     );
 }
@@ -120,7 +132,7 @@ fn only_a_green_gate_on_exactly_this_content_is_reused() {
     let why = |d: &Path| already_verified(d).unwrap();
     assert_eq!(
         why(&dir),
-        (false, "no local check recorded in this clone".to_owned())
+        (false, "no local check recorded in this tree".to_owned())
     );
     write(&dir, GREEN, "quick").unwrap();
     assert!(why(&dir)
@@ -156,7 +168,7 @@ fn the_command_line_answers_and_refuses() {
     );
     assert_eq!(ask(&dir, &["write", GREEN, "done", "reused"]).code, 0);
     assert!(ask(&dir, &["read"]).stdout.contains("\"target\":\"done\""));
-    assert!(Path::new(ask(&dir, &["dir"]).stdout.trim()).ends_with(".git"));
+    assert!(Path::new(ask(&dir, &["dir"]).stdout.trim()).ends_with(".git/worktrees/coordinator"));
     assert_eq!(ask(&dir, &["verified-done"]).code, 0);
     assert_eq!(ask(&dir, &["write", FAILED, "quick"]).code, 0);
     assert_eq!(ask(&dir, &["verified-done"]).code, 1);
@@ -177,7 +189,7 @@ fn the_command_line_answers_and_refuses() {
 fn a_second_red_gate_names_the_landing_it_tripped() {
     let (_dir, dir) = repo("red-home");
     std::fs::create_dir_all(dir.join("specs/461-x")).unwrap();
-    let owed = dir.join(".git/arbiter-owed.json");
+    let owed = common(&dir).join("arbiter-owed.json");
     let landing = Run {
         feature: "461-x".to_owned(),
         tasks: "T74 T63".to_owned(),
@@ -205,12 +217,15 @@ fn a_second_red_gate_names_the_landing_it_tripped() {
 
 /// THE STAND-DOWN'S REACH (feature 461 T17, plan D6 step 4): the lane's own rule takes a second red only for a run in the lane's
 /// tree whose batch is open in `lane.jsonl`, or one the runner holding `lane.lock` started; every other run is stopped as before.
+/// The worlds are the develop branch layout's (476 T51): the lane's tree `.worktrees/land` beside the coordinator's, the registry
+/// naming both, the lane's log and lock in the common directory.
 mod lane {
-    use std::path::Path;
+    use std::path::{Path, PathBuf};
 
-    use l7r_shared::builder_pool::{self, Tree, LANE};
+    use l7r_shared::builder_pool::LANE;
 
-    use super::{record, repo, Run, FAILED};
+    use super::{common, own, record, repo, Run, FAILED};
+    use crate::layout_world::{hold, tree, Checkout};
 
     /// Two red `make done`s in a row as `run`, and whether the second owed the arbiter.
     fn owed_after_two_reds(dir: &Path, batch: &str, me: u32) -> bool {
@@ -219,52 +234,48 @@ mod lane {
             me,
             ..Run::default()
         };
-        let owed = dir.join(".git/arbiter-owed.json");
+        let owed = common(dir).join("arbiter-owed.json");
         let _ = std::fs::remove_file(&owed);
-        let _ = std::fs::remove_file(dir.join(".git/last-gate"));
+        let _ = std::fs::remove_file(own(dir).join("last-gate"));
         record(dir, FAILED, "done", &run).unwrap();
         record(dir, FAILED, "done", &run).unwrap();
         owed.exists()
     }
 
-    /// The pool's registry naming `lane` the lane's tree.
-    fn lane_tree(dir: &Path, lane: &Path) {
-        let tree = Tree {
-            tree: lane.to_path_buf(),
-            feature: String::new(),
-            tasks: vec![LANE.to_owned()],
-            since: "2026-11-27T00:00:00Z".to_owned(),
-        };
-        builder_pool::write(&dir.join(".git"), &[tree]).unwrap();
+    /// A checkout whose registry names `.worktrees/land` the lane's tree: the checkout (its coordinator's tree) and the lane's.
+    fn lane_world(tag: &str) -> (Checkout, PathBuf) {
+        let (dir, _) = repo(tag);
+        let land = tree(&dir, "land");
+        hold(&common(&dir), &land, LANE);
+        (dir, land)
     }
 
-    fn log(dir: &Path, lines: &[&str]) {
-        std::fs::create_dir_all(dir.join(".git/l7r-lane")).unwrap();
-        std::fs::write(dir.join(".git/l7r-lane/lane.jsonl"), lines.join("\n")).unwrap();
+    fn log(at: &Path, lines: &[&str]) {
+        let lane = common(at).join("l7r-lane");
+        std::fs::create_dir_all(&lane).unwrap();
+        std::fs::write(lane.join("lane.jsonl"), lines.join("\n")).unwrap();
     }
 
     const OPEN: &str = r#"{"event":"batch","batch":"b1","changes":["c1"]}"#;
 
     #[test]
     fn a_run_in_the_lanes_tree_with_its_batch_open_is_left_to_the_lane() {
-        let (_d, dir) = repo("lane-open");
-        lane_tree(&dir, &dir);
+        let (_d, land) = lane_world("lane-open");
         log(
-            &dir,
+            &land,
             &["not json", OPEN, r#"{"event":"run","batch":"b1","code":1}"#],
         );
-        assert!(!owed_after_two_reds(&dir, "b1", 0));
+        assert!(!owed_after_two_reds(&land, "b1", 0));
     }
 
     #[test]
     fn a_by_hand_run_outside_the_lanes_tree_is_stopped_its_batch_open_or_not() {
-        let (_d, dir) = repo("lane-by-hand");
-        let (_o, other) = repo("lane-other");
-        lane_tree(&dir, &other);
-        log(&dir, &[OPEN]);
-        assert!(owed_after_two_reds(&dir, "b1", std::process::id()));
-        let (_d2, none) = repo("lane-unnamed");
-        lane_tree(&none, &other);
+        let (coordinator, land) = lane_world("lane-by-hand");
+        log(&land, &[OPEN]);
+        assert!(owed_after_two_reds(&coordinator, "b1", std::process::id()));
+        let b1 = tree(&land, "b1");
+        assert!(owed_after_two_reds(&b1, "b1", 0));
+        let (none, _) = lane_world("lane-unnamed");
         assert!(owed_after_two_reds(&none, "b9", 0));
     }
 
@@ -284,27 +295,24 @@ mod lane {
             ),
             ("unset", "", vec![OPEN]),
         ] {
-            let (_d, dir) = repo(&format!("lane-shut-{tag}"));
-            lane_tree(&dir, &dir);
-            log(&dir, &lines);
-            assert!(owed_after_two_reds(&dir, batch, 0), "{tag}");
+            let (_d, land) = lane_world(&format!("lane-shut-{tag}"));
+            log(&land, &lines);
+            assert!(owed_after_two_reds(&land, batch, 0), "{tag}");
         }
-        let (_d, dir) = repo("lane-again");
-        lane_tree(&dir, &dir);
-        log(&dir, &[OPEN, r#"{"event":"stop","batch":"b1"}"#, OPEN]);
-        assert!(!owed_after_two_reds(&dir, "b1", 0));
+        let (_d, land) = lane_world("lane-again");
+        log(&land, &[OPEN, r#"{"event":"stop","batch":"b1"}"#, OPEN]);
+        assert!(!owed_after_two_reds(&land, "b1", 0));
     }
 
     #[test]
     fn a_run_the_lanes_runner_started_is_left_to_the_lane_and_no_other() {
-        let (_d, dir) = repo("lane-runner");
-        lane_tree(&dir, &dir);
-        let lock = dir.join(".git/l7r-lane/lane.lock");
+        let (coordinator, land) = lane_world("lane-runner");
+        let lock = common(&land).join("l7r-lane/lane.lock");
         std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
         let me = std::process::id();
         // the lock free: no runner lives, whatever pid the file holds
         std::fs::write(&lock, format!("{me}\n")).unwrap();
-        assert!(owed_after_two_reds(&dir, "b2", me));
+        assert!(owed_after_two_reds(&land, "b2", me));
         let _held = l7r_shared::tool::flock_within(&lock, 1.0).unwrap().unwrap();
         // held by a pid that is no ancestor of this run, and by none the file can name
         let mut other = std::process::Command::new("sleep")
@@ -312,20 +320,18 @@ mod lane {
             .spawn()
             .unwrap();
         std::fs::write(&lock, format!("{}\n", other.id())).unwrap();
-        assert!(owed_after_two_reds(&dir, "b2", me));
+        assert!(owed_after_two_reds(&land, "b2", me));
         other.kill().unwrap();
         other.wait().unwrap();
         std::fs::write(&lock, "nobody\n").unwrap();
-        assert!(owed_after_two_reds(&dir, "b2", me));
+        assert!(owed_after_two_reds(&land, "b2", me));
         // held by this run's parent, or by this run itself: the runner started it
         std::fs::write(&lock, format!("{}\n", std::os::unix::process::parent_id())).unwrap();
-        assert!(!owed_after_two_reds(&dir, "b2", me));
+        assert!(!owed_after_two_reds(&land, "b2", me));
         std::fs::write(&lock, format!("{me}\n")).unwrap();
-        assert!(!owed_after_two_reds(&dir, "b2", me));
-        // started by the runner but in another tree: today's rule
-        let (_o, other_tree) = repo("lane-runner-other");
-        lane_tree(&dir, &other_tree);
-        assert!(owed_after_two_reds(&dir, "b2", me));
+        assert!(!owed_after_two_reds(&land, "b2", me));
+        // started by the runner but in another tree, the coordinator's: today's rule
+        assert!(owed_after_two_reds(&coordinator, "b2", me));
     }
 }
 
@@ -361,7 +367,7 @@ fn layout_world(dir: &Path) -> PathBuf {
 /// Feature 463 T066 (FR-008; T059's T91): in the new layout each tree keeps its OWN record, as `make`'s `--absolute-git-dir` files
 /// and the pair guard's `own_git_dir` read it - the coordinator's under `.git/worktrees/coordinator`, never the common directory -
 /// but the coordinator's second red gate is owed where every reader of `arbiter-owed.json` looks, the common directory, as the
-/// clone's is today - and so is a builder's (463 T93: owed in its own git directory, it was read by nobody).
+/// session clone's was - and so is a builder's (463 T93: owed in its own git directory, it was read by nobody).
 #[test]
 fn in_the_new_layout_the_coordinator_s_second_red_gate_is_owed_in_the_common_directory() {
     let dir = l7r_shared::tempdir::TempDir::new("gate-state-layout");
@@ -435,33 +441,29 @@ fn in_the_new_layout_the_move_in_puts_each_tree_record_where_the_coordinator_rea
     }
 }
 
-/// Feature 463 T93: TODAY'S LAYOUT, a pool tree `<clone>-b1` beside the clone (a linked worktree, its own git directory
-/// `<clone>/.git/worktrees/<id>`): its second red `make done` is owed in the clone's common directory, where every reader of
-/// `arbiter-owed.json` looks (`checks::common_dir`: the gate's hold, `make arbiter-bundle`, the landing's `gate-held`) - never in
-/// its own git directory, where it was read by nobody and the tripwire never fired. The clone's own is where it always was.
+/// Feature 463 T93, in the develop branch layout (476 T51 moved it from today's `<clone>-b1`): a builder's tree `.worktrees/b1` (a
+/// linked worktree, its own git directory `<checkout>/.git/worktrees/b1`): its second red `make done` is owed in the checkout's
+/// common directory, where every reader of `arbiter-owed.json` looks (`checks::common_dir`: the gate's hold, `make arbiter-bundle`,
+/// the landing's `gate-held`) - never in its own git directory, where it was read by nobody and the tripwire never fired. The
+/// coordinator's is owed there too.
 #[test]
-fn today_a_pool_tree_s_second_red_gate_is_owed_where_its_readers_look() {
-    let (_keep, dir) = repo("t93-clone");
-    let trees = l7r_shared::tempdir::TempDir::new("gate-state-t93-trees");
-    let b1 = trees.join("clone-b1");
-    git(
-        &dir,
-        &["worktree", "add", "-q", "--detach", b1.to_str().unwrap()],
-    );
-    let common = std::fs::canonicalize(dir.join(".git")).unwrap();
-    let own = l7r_shared::layout::own_git_dir(&b1);
+fn a_pool_tree_s_second_red_gate_is_owed_where_its_readers_look() {
+    let (_keep, dir) = repo("t93-layout");
+    let b1 = crate::layout_world::tree(&dir, "b1");
+    let common = common(&dir);
+    let own = own(&b1);
     assert_ne!(std::fs::canonicalize(&own).unwrap(), common);
     record(&b1, FAILED, "done", &Run::default()).unwrap();
     assert!(!common.join("arbiter-owed.json").exists());
     record(&b1, FAILED, "done", &Run::default()).unwrap();
     assert!(!own.join("arbiter-owed.json").exists());
-    // the clone's gate and the tree's are both held by the tree's second red
+    // the coordinator's gate and the tree's are both held by the tree's second red
     let held = |at: &Path| l7r_shared::checks::arbiter::blocking(at, "", true).len();
     assert_eq!((held(&dir), held(&b1)), (1, 1));
     std::fs::remove_file(common.join("arbiter-owed.json")).unwrap();
     record(&dir, FAILED, "done", &Run::default()).unwrap();
     record(&dir, FAILED, "done", &Run::default()).unwrap();
-    assert!(dir.join(".git/arbiter-owed.json").is_file());
+    assert!(common.join("arbiter-owed.json").is_file());
 }
 
 /// Feature 463 T93: where no repository stands above the tree, the row is owed in its own `.git` as before (the resolver's None).
