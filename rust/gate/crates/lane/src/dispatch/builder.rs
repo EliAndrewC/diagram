@@ -379,6 +379,39 @@ pub fn handing_in(proc: &Path, below: &[u32]) -> bool {
     })
 }
 
+/// The `make` one of `below` (processes in `proc`) runs - the outermost, its parent no `make` among them - as its command line
+/// reads, the program's own path cut to `make` (468 T261: the fix-up ceiling's line names what a live builder is doing).
+#[must_use]
+pub fn making(proc: &Path, below: &[u32]) -> Option<String> {
+    let argv = |p: &u32| -> Vec<String> {
+        let cmd = std::fs::read(proc.join(p.to_string()).join("cmdline")).unwrap_or_default();
+        cmd.split(|b| *b == 0)
+            .filter(|a| !a.is_empty())
+            .map(|a| String::from_utf8_lossy(a).into_owned())
+            .collect()
+    };
+    let is_make = |a: &[String]| a.first().is_some_and(|z| Path::new(z).ends_with("make"));
+    let makes: Vec<u32> = below
+        .iter()
+        .copied()
+        .filter(|p| is_make(&argv(p)))
+        .collect();
+    let parent = |p: u32| -> Option<u32> {
+        let stat = std::fs::read_to_string(proc.join(p.to_string()).join("stat")).ok()?;
+        stat[stat.rfind(')')? + 1..]
+            .split_whitespace()
+            .nth(1)?
+            .parse()
+            .ok()
+    };
+    let outer = makes
+        .iter()
+        .find(|p| parent(**p).is_none_or(|pp| !makes.contains(&pp)))?;
+    let mut words = argv(outer);
+    words[0] = "make".to_owned();
+    Some(words.join(" "))
+}
+
 /// The word of a hand-in's command line (`make builder-done`, `l7r-gate builder-done`): a builder with a process under it running
 /// it is not stopped (the builder's own command line, its prompt, names it too, so it is never read for it).
 pub const HAND_IN: &str = "builder-done";
@@ -495,7 +528,8 @@ pub fn stranded(common: &Path, proc: &Path) -> Vec<Value> {
             b.lines
                 .iter()
                 .rev()
-                .find(|x| x["event"] == "owed")
+                // a line that owes nothing (`INFO`, the fix-up ceiling's builder at work, 468 T261) is passed over
+                .find(|x| x["event"] == "owed" && x[l7r_shared::lane_wake::INFO] != true)
                 .filter(|x| x[MOVED] == true && x[FIELD].is_string())
                 .filter(|x| !agent::lives(proc, x[PID].as_u64().unwrap_or(0), &b.id))
                 .filter(|_| nothing_arrived(common, &b.lines, &b.id))

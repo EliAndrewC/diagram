@@ -16,7 +16,12 @@
 //! 2. UNBUILT ([`reowe`]): a fix-up owed past [`FIXUP_UNBUILT_S`] with no commit on the ref, counted from the later of its `fixup`
 //!    line and the newest pool `brief` line naming its repair (a builder briefed within the ceiling is read as alive), writes an
 //!    `owed` line, `why` [`UNBUILT`] and `at` the runner's clock, naming the wait, the brief, what the ref holds and the brief to run again - and again each
-//!    further ceiling while it lasts, never said once. A DECISION: once a ceiling and not every 5 s poll - a line a poll would wake the
+//!    further ceiling while it lasts, never said once. BUT A BUILDER AT WORK (468 T261, [`at_work`]): where the newest `dispatch`
+//!    move naming the repair has a pid that still lives with the batch's marker, the line is [`AT_WORK`] instead, owing nothing
+//!    (`INFO`, no wake): its pid, time at work and the `make` it runs - lane-224's r273 was asked "is its builder briefed and
+//!    alive? ... brief a fresh one" at 05:00Z 2026-12-06 while its builder (pid 1092886) was alive at 45:21, just done with a
+//!    14-minute `make lint-fix`; its end with nothing handed in still wakes the session (`dispatch::builder::stranded`, which
+//!    passes over such a line). A DECISION: once a ceiling and not every 5 s poll - a line a poll would wake the
 //!    session's `make lane-wait` 720 times an hour, each a turn. The wait's own once-said line past `LANE_FIXUP_STALL_S` (3 h,
 //!    `wake::awaiting`) stays; this is the runner's, so it is written while the runner lives, as lane-43's did.
 
@@ -37,6 +42,8 @@ pub const FIXUP_UNBUILT_S: f64 = 45.0 * 60.0;
 pub const SUPERSEDED: &str = "superseded";
 /// The `why` of the `owed` line of a fix-up owed past the ceiling.
 pub const UNBUILT: &str = l7r_shared::builder_queue::repairs::FIXUP_UNBUILT;
+/// The `why` of the `owed` line, owing nothing, of a fix-up past the ceiling whose dispatched builder still lives (468 T261).
+pub const AT_WORK: &str = "fixup-at-work";
 
 /// The newest `brief` line of the pool's log under `common` naming `repair`.
 fn brief_of(common: &Path, repair: &str) -> Option<Value> {
@@ -139,12 +146,52 @@ fn at(line: &Value) -> Option<f64> {
     l7r_shared::iso::parse(line["utc"].as_str()?)
 }
 
+/// THE DISPATCHED BUILDER AT WORK (the module's doc, 2; 468 T261): where the newest `dispatch` move of batch `b`'s repair `repair`
+/// names a process that still lives in `proc` with the batch's marker (`agent::lives`), its pid, dispatch time, time at work to
+/// `now` and the `make` it runs (the outermost under it, `builder::making`); none where no dispatch line names a pid or it ended.
+fn at_work(proc: &Path, b: &Batch, repair: &str, now: f64) -> Option<String> {
+    use crate::dispatch::builder::{descendants, making};
+    let sent = b.lines.iter().rev().find(|x| {
+        x["event"] == crate::moves::MOVE
+            && x["move"] == crate::dispatch::DISPATCH
+            && x["repair"] == repair
+    })?;
+    let pid = sent["pid"].as_u64().and_then(|p| u32::try_from(p).ok())?;
+    if !l7r_shared::lane_wake::agent::lives(proc, u64::from(pid), &b.id) {
+        return None;
+    }
+    let utc = sent["utc"].as_str().unwrap_or_default();
+    let secs = at(sent).map_or(0.0, |t| (now - t).max(0.0));
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a time at work is whole seconds well inside u64, floored and never below 0"
+    )]
+    let secs = secs as u64;
+    let running = making(proc, &descendants(proc, pid))
+        .map_or_else(|| "running no make".to_owned(), |m| format!("running {m}"));
+    Some(format!(
+        "pid {pid}, dispatched by the runner at {utc}, at work {}:{:02}, {running}",
+        secs / 60,
+        secs % 60
+    ))
+}
+
 /// THE FIX-UP OWED PAST THE CEILING (the module's doc, 2): the waiting batch `b`'s [`UNBUILT`] line written where it is due.
 ///
 /// # Errors
 ///
 /// A knob that is no number, or a line that could not be written.
 pub(super) fn reowe(l: &Lane, b: &Batch) -> Result<(), String> {
+    reowe_in(l, b, Path::new("/proc"))
+}
+
+/// [`reowe`], its builder's processes read from `proc` (`/proc`; a test's scratch one).
+///
+/// # Errors
+///
+/// [`reowe`]'s.
+fn reowe_in(l: &Lane, b: &Batch, proc: &Path) -> Result<(), String> {
     let ceiling = crate::runner::knob(l.env, "LANE_FIXUP_UNBUILT_S", FIXUP_UNBUILT_S)?;
     let Some(line) = asked(&b.lines, &b.id) else {
         return Ok(());
@@ -161,10 +208,26 @@ pub(super) fn reowe(l: &Lane, b: &Batch) -> Result<(), String> {
         .lines
         .iter()
         .rev()
-        .find(|x| x["event"] == "owed" && x["why"] == UNBUILT)
+        .find(|x| x["event"] == "owed" && (x["why"] == UNBUILT || x["why"] == AT_WORK))
         .and_then(|x| x["at"].as_f64());
     if now - from < ceiling || last.is_some_and(|t| now - t < ceiling) {
         return Ok(());
+    }
+    let name = line["ref"]
+        .as_str()
+        .map_or_else(|| format!("{REF}{}", b.id), str::to_owned);
+    if let Some(work) = at_work(proc, b, repair, now) {
+        let words = format!(
+            "lane: batch {}'s fix-up {repair} is owed {:.0} minutes with no commit on {name}, but its builder is alive: {work} - nothing owed; its end with nothing handed in wakes the session, and this is said again each {:.0}-minute ceiling while it works",
+            b.id,
+            (now - owed_at) / 60.0,
+            ceiling / 60.0
+        );
+        // owing nothing (`INFO`): `make lane-wait` shows it and ends on none (468 T261)
+        return l.append(
+            "owed",
+            &json!({"batch": b.id, "why": AT_WORK, "at": now, "line": words, l7r_shared::lane_wake::INFO: true}),
+        );
     }
     let when = match (&brief, briefed) {
         (Some(x), Some(t)) => format!(
@@ -186,9 +249,6 @@ pub(super) fn reowe(l: &Lane, b: &Batch) -> Result<(), String> {
                 .map(|(_, c)| c.to_owned())
         })
         .unwrap_or_else(|| format!("make builder-next (repair {repair}, kind {KIND})"));
-    let name = line["ref"]
-        .as_str()
-        .map_or_else(|| format!("{REF}{}", b.id), str::to_owned);
     let words = format!(
         "lane: batch {}'s fix-up {repair} is owed {:.0} minutes with no commit on {name}, {when} - past the {:.0}-minute ceiling no fix-up builder is read as alive: {} Where its builder stopped (its context cap), brief a fresh one: {again}; where its changes reach origin/main, the runner ends the batch as superseded at its next poll",
         b.id,

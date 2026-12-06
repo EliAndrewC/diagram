@@ -76,3 +76,88 @@ fn the_unbuilt_line_waits_on_a_fixup_line_that_reads_and_names_the_default_ref_a
     assert!(line.contains("with no commit on refs/l7r/batch/lane-9, never briefed"));
     assert!(line.contains("brief a fresh one: make builder-next (repair r9, kind fixup);"));
 }
+
+/// A process `pid` of a scratch `/proc` under `proc`: its parent `parent`, its environment `env` and its command line `cmd`.
+fn fake(proc: &Path, pid: u32, parent: u32, env: &str, cmd: &str) {
+    let at = proc.join(pid.to_string());
+    std::fs::create_dir_all(&at).unwrap();
+    std::fs::write(at.join("stat"), format!("{pid} (x y) S {parent} {pid} 0")).unwrap();
+    std::fs::write(at.join("environ"), env.replace(' ', "\0")).unwrap();
+    std::fs::write(at.join("cmdline"), cmd.replace(' ', "\0")).unwrap();
+}
+
+/// Batch lane-9 awaiting fix-up r9 (asked 2026-11-28T00:00:00Z) whose builder the runner dispatched as pid 4242 at 00:01:00Z.
+fn dispatched() -> Batch {
+    let asked =
+        json!({"event": KIND, "batch": "lane-9", "utc": "2026-11-28T00:00:00Z", "repair": "r9"});
+    let mv = json!({"event": "move", "move": "dispatch", "batch": "lane-9", "repair": "r9", "pid": 4242, "utc": "2026-11-28T00:01:00Z", "builder": "/pool/b5"});
+    batch(&["c1"], vec![asked, mv])
+}
+
+/// 468 T261: at 05:00Z 2026-12-06 the ceiling line asked of lane-224's r273 "is its builder briefed and alive? ... brief a fresh
+/// one" while its runner-dispatched builder (pid 1092886) was alive at 45:21, just done with a 14-minute `make lint-fix`. Its
+/// dispatch line's pid read first: alive, the line says so with its time at work and the `make` it runs, owes nothing (no wake)
+/// and is said once a ceiling; red before: the line as for a builder gone.
+#[test]
+fn a_dispatched_builder_alive_past_the_ceiling_is_said_at_work_with_its_make_and_wakes_no_one() {
+    let t = TempDir::new("lane-stuck-alive");
+    let proc = t.path().join("proc");
+    fake(&proc, 4242, 1, "L7R_LANE_AGENT=lane-9", "claude -p x");
+    fake(&proc, 4250, 4242, "", "/bin/bash -c y");
+    fake(&proc, 4251, 4250, "", "make lint-fix CRATE=lane");
+    fake(&proc, 4252, 4251, "", "/usr/bin/make -C rust lint");
+    let l = lane_at(t.path());
+    let b = dispatched();
+    assert_eq!(reowe_in(&l, &b, &proc), Ok(()));
+    let said = owed(t.path());
+    assert_eq!(said.len(), 1, "{said:?}");
+    assert_eq!(said[0]["why"], AT_WORK);
+    assert_eq!(said[0][l7r_shared::lane_wake::INFO], true);
+    let line = said[0]["line"].as_str().unwrap();
+    assert_eq!(line, "lane: batch lane-9's fix-up r9 is owed 1440 minutes with no commit on refs/l7r/batch/lane-9, but its builder is alive: pid 4242, dispatched by the runner at 2026-11-28T00:01:00Z, at work 1439:00, running make lint-fix CRATE=lane - nothing owed; its end with nothing handed in wakes the session, and this is said again each 45-minute ceiling while it works");
+    // said once a ceiling, as the unbuilt line is
+    let mut b = b;
+    b.lines.extend(said);
+    assert_eq!(reowe_in(&l, &b, &proc), Ok(()));
+    assert_eq!(owed(t.path()).len(), 1);
+}
+
+/// 468 T261: a live builder running no `make` says so.
+#[test]
+fn a_dispatched_builder_alive_with_no_make_under_it_says_none() {
+    let t = TempDir::new("lane-stuck-alive-idle");
+    let proc = t.path().join("proc");
+    fake(&proc, 4242, 1, "L7R_LANE_AGENT=lane-9", "claude -p x");
+    fake(&proc, 4250, 4242, "", "git status");
+    let l = lane_at(t.path());
+    assert_eq!(reowe_in(&l, &dispatched(), &proc), Ok(()));
+    let said = owed(t.path());
+    let line = said[0]["line"].as_str().unwrap();
+    let idle = line.contains("at work 1439:00, running no make - nothing owed");
+    assert!(idle, "{line}");
+}
+
+/// 468 T261: the dispatched pid gone, or another batch's process, with no commit: the ceiling line as before.
+#[test]
+fn a_dispatched_builder_gone_past_the_ceiling_is_the_unbuilt_line_as_before() {
+    let t = TempDir::new("lane-stuck-gone");
+    let proc = t.path().join("proc");
+    let l = lane_at(t.path());
+    for env in [None, Some("L7R_LANE_AGENT=lane-8")] {
+        if let Some(e) = env {
+            fake(&proc, 4242, 1, e, "claude -p x");
+        }
+        let _ = std::fs::remove_file(
+            l7r_shared::lane_wake::dir(t.path()).join(l7r_shared::lane_wake::FILE),
+        );
+        assert_eq!(reowe_in(&l, &dispatched(), &proc), Ok(()));
+        let said = owed(t.path());
+        assert_eq!(said.len(), 1, "{said:?}");
+        assert_eq!(said[0]["why"], UNBUILT);
+        let line = said[0]["line"].as_str().unwrap();
+        let asked =
+            line.contains("none on refs/l7r/batch/lane-9 yet - is its builder briefed and alive?");
+        assert!(asked, "{line}");
+        assert!(line.contains("brief a fresh one: make builder-next (repair r9, kind fixup);"));
+    }
+}

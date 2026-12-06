@@ -256,6 +256,15 @@ fn a_builder_that_ended_with_nothing_handed_in_is_written_again_unmoved_once() {
     );
     // the ref not yet made reads as nothing arrived
     assert_eq!(stranded(&common, &proc).len(), 1);
+    // 468 T261: the fix-up ceiling's line of its builder at work owes nothing and hides it not; red before, nothing stranded
+    at(
+        "2026-12-03T10:20:00Z",
+        "owed",
+        json!({"batch": "lane-9", "why": "fixup-at-work", "line": "at work", "info": true}),
+    );
+    let found = stranded(&common, &proc);
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0]["repair"], "r7");
     let git = |args: &[&str]| {
         Command::new("git")
             .arg("-C")
@@ -275,7 +284,8 @@ fn a_builder_that_ended_with_nothing_handed_in_is_written_again_unmoved_once() {
     assert_eq!(made[0]["move"], "woke");
     assert_eq!(made[0][FIELD], "/pool/t5");
     let lines = take_unread(&common);
-    assert_eq!(lines, ["lane: the runner's fix-up builder ended with nothing handed in (its output: /a/lane-9.log; its tree /pool/t5 still held) - lane: batch lane-9 red - brief it"]);
+    // the at-work line is shown, ahead of the wake
+    assert_eq!(lines, ["at work", "lane: the runner's fix-up builder ended with nothing handed in (its output: /a/lane-9.log; its tree /pool/t5 still held) - lane: batch lane-9 red - brief it"]);
     let again = log::read(&common);
     let owed = again.iter().rev().find(|l| l["event"] == "owed").unwrap();
     assert_eq!(owed["repair"], "r7");
