@@ -267,29 +267,57 @@ pub(crate) fn tick_held_by(
     how: &str,
     push: &dyn Fn(&Path, &str) -> Result<(), String>,
 ) -> (Vec<String>, Gave, Vec<String>) {
+    let side = Side {
+        name: "main",
+        moved: &main_moved,
+    };
+    tick_held_on(tree, hand_ins, (note, how), push, &side)
+}
+
+/// The branch a tick goes to and how a race lost there is seen (468 T280): its name, as the refusal says it, and the tip it moved
+/// on to from the tree's base (a descendant of it), or `None` where it did not move - no race, the refusal said as it came.
+pub(crate) struct Side<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) moved: &'a dyn Fn(&Path, &str) -> Option<String>,
+}
+
+/// [`tick_held_by`] on `side`: a push lost to a race there is made again on its new tip, up to [`RACE_TRIES`] pushes, and every
+/// refusal names `side`. WHY (468 T280, lane-233's tier review, f304): the pick's ticks carried onto `develop` (468 T278) went
+/// through the main side's retry, which looked only at origin's main, so a filing that moved `develop` meanwhile handed the tick to
+/// the session as "did not reach main".
+pub(crate) fn tick_held_on(
+    tree: &Path,
+    hand_ins: &[&log::HandIn],
+    (note, how): (&str, &str),
+    push: &dyn Fn(&Path, &str) -> Result<(), String>,
+    side: &Side,
+) -> (Vec<String>, Gave, Vec<String>) {
     let every: Vec<String> = hand_ins.iter().map(|h| h.commit.clone()).collect();
     let mut tries = 0;
     loop {
         let base = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
         let (done, mut gave, commits, lost) =
-            tick_attempt(tree, hand_ins, (note, how), push, &every);
+            tick_attempt(tree, hand_ins, (note, how, side.name), push, &every);
         let Some(e) = lost else {
             return (done, gave, commits);
         };
         tries += 1;
         let _ = git(tree, &["reset", "-q", "--hard", &base]);
-        if tries < RACE_TRIES && main_moved(tree, &base) {
-            let _ = git(tree, &["reset", "-q", "--hard", "FETCH_HEAD"]);
-            continue;
+        if tries < RACE_TRIES {
+            if let Some(tip) = (side.moved)(tree, &base) {
+                let _ = git(tree, &["reset", "-q", "--hard", &tip]);
+                continue;
+            }
         }
+        let name = side.name;
         let race = if tries > 1 {
-            format!(" (main moved under them: {tries} pushes, each lost a race)")
+            format!(" ({name} moved under them: {tries} pushes, each lost a race)")
         } else {
             String::new()
         };
         gave.push((
             format!(
-                "the ticks of {} did not reach main: {e}{race}",
+                "the ticks of {} did not reach {name}: {e}{race}",
                 done.join(", ")
             ),
             every,
@@ -298,16 +326,23 @@ pub(crate) fn tick_held_by(
     }
 }
 
-/// How many pushes [`tick_held_by`] makes of its ticks, each after main moved under the last (468 T69): a race lost twice in a row
-/// is rare (the 2026-12-02 one was one lost race), and a third try bounds the step's time where main moves without rest.
+/// How many pushes [`tick_held_on`] makes of its ticks, each after its branch moved under the last (468 T69): a race lost twice in
+/// a row is rare (the 2026-12-02 one was one lost race), and a third try bounds the step's time where main moves without rest.
 pub(crate) const RACE_TRIES: usize = 3;
 
-/// Whether `origin`'s main, fetched into `FETCH_HEAD` in `tree`, moved on from `base` (a descendant of it): a race lost, worth a
+/// `origin`'s main, fetched into `FETCH_HEAD` in `tree`, where it moved on from `base` (a descendant of it): a race lost, worth a
 /// try on the new tip. A fetch that fails, or a main that did not move, is no race: the refusal is said as it came.
-fn main_moved(tree: &Path, base: &str) -> bool {
-    git(tree, &["fetch", "-q", "origin", "main"]).0
-        && git(tree, &["merge-base", "--is-ancestor", base, "FETCH_HEAD"]).0
-        && git(tree, &["rev-parse", "FETCH_HEAD"]).1.trim() != base
+fn main_moved(tree: &Path, base: &str) -> Option<String> {
+    if !git(tree, &["fetch", "-q", "origin", "main"]).0 {
+        return None;
+    }
+    moved_to(tree, base, "FETCH_HEAD")
+}
+
+/// `rev`'s commit where it holds `base` and is not it - the tip a branch moved on to - else `None`.
+fn moved_to(tree: &Path, base: &str, rev: &str) -> Option<String> {
+    let tip = git(tree, &["rev-parse", rev]).1.trim().to_owned();
+    (tip != base && git(tree, &["merge-base", "--is-ancestor", base, &tip]).0).then_some(tip)
 }
 
 /// One feature's tasks of one hand-in, ticked together: the hand-in's place in the move, the feature, its spec directory (none:
@@ -487,7 +522,7 @@ fn run_groups(tree: &Path, groups: &[Group], note: &str, homes: &mut Vec<PathBuf
 fn tick_attempt(
     tree: &Path,
     hand_ins: &[&log::HandIn],
-    (note, how): (&str, &str),
+    (note, how, onto): (&str, &str, &str),
     push: &dyn Fn(&Path, &str) -> Result<(), String>,
     every: &[String],
 ) -> (Vec<String>, Gave, Vec<String>, Option<String>) {
@@ -527,7 +562,7 @@ fn tick_attempt(
         let _ = git(tree, &["reset", "-q", "--hard", base.trim()]);
         gave.push((
             format!(
-                "the ticks of {} did not reach main: the tick commit could not be made",
+                "the ticks of {} did not reach {onto}: the tick commit could not be made",
                 done.join(", ")
             ),
             every.to_vec(),
@@ -659,9 +694,21 @@ fn on_develop(
         short(to)
     );
     let how = format!("the direct route, {id}, on develop");
-    let carry = |tr: &Path, c: &str| l7r_gate_land::land::fast_track::carried(tr, to, c);
+    // the tip the carry's swap expects: `to`, then the tip a filing moved develop on to (468 T280)
+    let at = std::cell::RefCell::new(to.to_owned());
+    let carry = |tr: &Path, c: &str| l7r_gate_land::land::fast_track::carried(tr, &at.borrow(), c);
+    let moved = |tr: &Path, base: &str| {
+        let tip = moved_to(tr, base, branches::DEVELOP)?;
+        at.replace(tip.clone());
+        Some(tip)
+    };
+    let side = Side {
+        name: "develop",
+        moved: &moved,
+    };
     let on: Vec<&log::HandIn> = on.iter().collect();
-    let (done, why, commits) = tick_held(tree, &on, &note, &how, &carry);
+    let (done, why, commits) = tick_held_on(tree, &on, (&note, &how), &carry, &side);
+    let why = why.into_iter().map(|(w, _)| w).collect::<Vec<_>>();
     if !done.is_empty() {
         drop_refs(t.common, &commits);
     }

@@ -89,3 +89,62 @@ fn a_picked_hand_in_whose_box_main_lacks_is_ticked_on_develop() {
     assert_eq!(staged, "");
     assert_eq!(done_refs_left(&w), "");
 }
+
+/// 468 T280, RED FIRST (lane-233's tier review, f304): a spec-only filing moves `develop` while the pick's tick is carried there, so
+/// the carry's swap is lost. The race is made again on `develop`'s new tip, as a race on main is (468 T69), not handed to the session
+/// as "did not reach main": `develop` ends one tick commit on the filing, nothing owed.
+#[test]
+fn a_carry_that_loses_the_swap_of_develop_is_made_again_on_its_new_tip() {
+    let (w, origin) = world("direct-carried-race");
+    filed(&w, &format!("- [ ] T08 still open\n{BLOCKING}"));
+    handed_in_to(
+        &w,
+        "78-y",
+        "T02",
+        "- [ ] T02 [bugfix] an ordinary fix",
+        "ahead.txt",
+    );
+    assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
+    let s = handed_in_bare(&w, "T01", "fix.txt");
+    done_ref(&w, "T01", &s);
+    // the develop tick's commit moves develop once, by a spec-only filing, before the carry's swap
+    let hooks = w.root.with_file_name("hooks");
+    std::fs::create_dir_all(&hooks).unwrap();
+    let once = w.root.with_file_name("raced");
+    let script = format!(
+        "#!/bin/sh\n\
+         git log -1 --format=%s | grep -q 'on develop' || exit 0\n\
+         [ -e '{once}' ] && exit 0\n\
+         touch '{once}'\n\
+         export GIT_INDEX_FILE='{once}.idx'\n\
+         d=$(git rev-parse {DEVELOP})\n\
+         git read-tree \"$d\"\n\
+         b=$(echo filed | git hash-object -w --stdin)\n\
+         git update-index --add --cacheinfo 100644,\"$b\",specs/77-x/filed.md\n\
+         c=$(git commit-tree \"$(git write-tree)\" -p \"$d\" -m '77: a filing meanwhile')\n\
+         git update-ref {DEVELOP} \"$c\" \"$d\"\n\
+         echo \"$c\" > '{once}'\n",
+        once = once.to_string_lossy()
+    );
+    l7r_gate_core::write_executable(&hooks.join("post-commit"), &script);
+    git(
+        &w.root,
+        &["config", "core.hooksPath", &hooks.to_string_lossy()],
+    );
+    assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
+    let filing = std::fs::read_to_string(&once).unwrap();
+    assert_eq!(filing.trim().len(), 40, "the hook never raced: {filing}");
+    let l = &of(&w, direct::EVENT)[0];
+    assert!(l["tick_why"].is_null(), "{l}");
+    assert_eq!(l["carried"], serde_json::json!(["77 T01"]), "{l}");
+    assert_eq!(tick_owed(&w), Vec::<Value>::new());
+    assert_eq!(bare_main(&origin), l["picked"].as_str().unwrap());
+    let d = w.tip(DEVELOP);
+    assert_eq!(
+        git(&w.root, &["rev-parse", &format!("{d}^")]),
+        filing.trim()
+    );
+    let text = l7r_shared::speckit::tasks::all_text_at(&w.root, &d, "77");
+    assert!(l7r_shared::speckit::tasks::archived(&text, "T01"), "{text}");
+    assert_eq!(done_refs_left(&w), "");
+}
