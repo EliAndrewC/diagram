@@ -16,6 +16,18 @@ fn a_sleep_inside_a_loop_is_one_and_before_it_is_not() {
     assert!(!sleep_in_loop("echo hi"));
 }
 
+// 470 T165: a loop word read only at a command position - prose before a sleep is no loop head (`LOOP_KW`, beside 467 T60's heads)
+#[test]
+fn a_loop_word_in_prose_holds_no_sleep_in_a_loop() {
+    assert!(!sleep_in_loop("echo waiting until it lands; sleep 5"));
+    assert!(!sleep_in_loop("echo wait for it\nsleep 5"));
+    assert!(!sleep_in_loop("echo a while; sleep 5"));
+    assert!(sleep_in_loop("X=1 until a; do sleep 1; done"));
+    assert!(sleep_in_loop("tail -f l | while read x; do sleep 1; done"));
+    assert!(sleep_in_loop("if a; then while b; do sleep 1; done; fi"));
+    assert!(sleep_in_loop("echo go\n  for i in 1; do sleep 1; done"));
+}
+
 #[test]
 fn the_permitted_wait_watches_a_file_and_nothing_else() {
     assert!(file_watching_loop(

@@ -89,7 +89,9 @@ pattern!(
     PROOF_CLAUSE,
     r#"\s(?:\|\||&&) \{ [^\s{}]+ \\?"(?:[^"\\]|\\[^"])*\\?" \|\| exit 3;(?: false;)? \}"#
 );
-pattern!(LOOP_KW, r"(?:^|[;&|\s(])(?:while|until|for)\s");
+// A loop's keyword at a command position (`at_command!`), as `sleep_in_loop` and the pace reader (`no_poll_hooks/pace.rs`) read a
+// loop: after any blank it took prose - `echo waiting until it lands; sleep 5` - for a loop head (470 T165, left by 467 T60)
+pub static LOOP_KW: LazyLock<Regex> = LazyLock::new(|| re(at_command!(r"\b(?:while|until|for)\s")));
 pattern!(DO_DONE, r"(?:^|[;\n&])\s*(do|done)(?=[\s;&|)]|$)");
 pattern!(
     SLEEP_CALL,

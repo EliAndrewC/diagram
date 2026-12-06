@@ -688,6 +688,15 @@ fn the_pace_reader_reads_its_edges() {
         Some(5.0)
     );
     assert_eq!(longest_loop_sleep("sleep 480; echo", &none), None);
+    // 470 T165: a loop word in prose opens no loop
+    assert_eq!(
+        longest_loop_sleep("echo waiting until it lands; sleep 480", &none),
+        None
+    );
+    assert_eq!(
+        longest_loop_sleep("echo wait for it; sleep 480", &none),
+        None
+    );
     assert_eq!(
         longest_loop_sleep(
             "until x; do for i in 1 2; do sleep 120; done; sleep 5; done",
