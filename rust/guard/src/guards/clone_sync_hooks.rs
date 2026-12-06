@@ -800,7 +800,7 @@ fn mid_merge(tree: &Path) -> bool {
 /// it and who resolves them, opening `Its merge`; None where the sync-in left no merge of its own (`before`: one stood before it ran).
 ///
 /// WHY (468 T245): twice on 2026-12-05 the prompt's sync-in merged main into the coordinator's tree, stopped on the main-vs-develop
-/// conflict promotion's integrate repair was already resolving, and left MERGE_HEAD and conflicted files for the coordinator to abort
+/// conflict promotion's integrate repair was already resolving, and left `MERGE_HEAD` and conflicted files for the coordinator to abort
 /// by hand (`git merge --abort` under `CARRY_HERE_OK`). An automatic step never leaves a half merge: the tree goes back as it was.
 // GUARD_EDIT_OK: feature 468 T245 - adding an operation: the hook aborts the merge its own sync-in left unfinished, nothing loosened
 fn unwind(cx: &Ctx, tree: &Path, before: bool) -> Option<String> {
