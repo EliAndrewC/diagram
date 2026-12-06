@@ -50,6 +50,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T259 the tier review of batch lane-224: finding f290 (edge, on 86f9a8ebde, 468 T249; carried, not fixed in place, 468 T165) - For an integrate entry naming a tip of main (`r.main` non-empty) whose tree stands on its lane-made base, `based()` carries only the builder's diff onto staging's tip with the plain no-commit carry. `made()` then commits that tree with `-p r.main` as a second parent. Staging records main as merged while holding none of main's changes, and the entry closes. Decision 3 ("never a merge, even for an entry naming a tip of main") misses this second parent. Fix: where `r.main` is set, carry by merging (`onto(f, true, ...)`, so `keep::merge` brings main in), or refuse with the hand route. Add a test on a lane-made base with `main_world(_, true)`.
       research: rendering
+- [ ] T260 [bugfix] a make lane-wait killed during 468 T258's ~6 s trial merge leaves its scratch worktree <common>/l7r-lane-wait-trial-<pid> (about 300 MB) and its worktree registration behind (reported by T258's builder, 2902fcb373); remove a dead pid's trial tree at the next lane-wait start (pid not alive) and prune its registration, logged; red-first with a stale trial dir of a dead pid
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
