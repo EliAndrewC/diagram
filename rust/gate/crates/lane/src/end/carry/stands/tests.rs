@@ -215,6 +215,43 @@ fn whole_items_the_tip_holds_anywhere_in_a_rust_file_are_turned_back() {
     assert_eq!(left_rs(&base, &tip, &fix), None);
 }
 
+/// 468 T272: a hunk inserting several whole items, of which the tip holds only some anywhere, is split by item - each held item
+/// turned back, the rest carried.
+#[test]
+fn a_hunk_s_whole_items_the_tip_holds_are_turned_back_one_by_one() {
+    let (t, u) = (
+        "\nfn t() {\n    y;\n}\n",
+        "\n#[test]\nfn u() {\n    z;\n}\n",
+    );
+    let base = format!("{}fn a() {{\n    x;\n}}\n", lines(1, 20));
+    let fix = format!("{base}{t}{u}");
+    for (held, rest) in [(t, u), (u, t)] {
+        let tip = base.replacen("1\n", &format!("1\n{held}"), 1);
+        let want = format!("{base}{rest}");
+        assert_eq!(left_rs(&base, &tip, &fix).as_deref(), Some(want.as_str()));
+    }
+    // both held: the whole hunk turned back
+    let tip = base.replacen("1\n", &format!("1\n{t}{u}"), 1);
+    assert_eq!(left_rs(&base, &tip, &fix).as_deref(), Some(base.as_str()));
+    // lines that are no whole item are carried beside the held one
+    let fix = format!("{base}{t}\nconst C: u8 = 1;\n");
+    let tip = base.replacen("1\n", &format!("1\n{t}"), 1);
+    let want = format!("{base}\nconst C: u8 = 1;\n");
+    assert_eq!(left_rs(&base, &tip, &fix).as_deref(), Some(want.as_str()));
+    // a hunk git slid to open on a closing brace is carried whole
+    let base = "fn a() {\n    x;\n}\n";
+    let fix = "fn a() {\n    x;\n}\n\nfn t() {\n    y;\n}\n";
+    let tip = format!("{}fn t() {{\n    y;\n}}\n{base}", lines(1, 20));
+    let slid = [Hunk {
+        old: (2, 2),
+        new: (2, 6),
+    }];
+    assert_eq!(
+        unheld(base, &tip, fix, &slid, &diff(base, &tip), true),
+        None
+    );
+}
+
 #[test]
 fn only_whole_items_are_read_as_whole() {
     let w = |s: &str| {

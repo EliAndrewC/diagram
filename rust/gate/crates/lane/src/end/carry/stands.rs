@@ -13,6 +13,10 @@
 //! `staging` holds that block byte for byte anywhere in the file and the base nowhere - a second copy of a whole `fn`, `impl` or
 //! `mod` is never another use of the same lines but a name defined twice (E0428). WHY: T265 left a test `staging` laid 4 or more
 //! base lines from the fix-up's place to be laid twice.
+//! ITEM BY ITEM (468 T272): a hunk inserting several items ([`items`]: cut after each `}` at column 0 that closes all it opened)
+//! has each whole item `staging` so holds turned back alone and the rest carried, since git's `-U0` makes one hunk of a contiguous
+//! insertion and a held item carried with its neighbors is the same E0428. WHY: T270 judged the hunk whole, so one held item of two
+//! was laid again (lane-226's tier review, f296).
 
 use std::path::Path;
 
@@ -90,6 +94,48 @@ fn whole<'a>(added: &'a [&'a str]) -> Option<&'a [&'a str]> {
     (opens && last.trim_end() == "}" && balanced).then_some(core)
 }
 
+/// The lines `added` cut after each `}` at column 0 that closes every brace opened since the last cut (468 T272), each piece with
+/// the blank lines before it, the rest after the last cut a piece of its own; None where the braces ever close more than they
+/// opened (a hunk git slid to open on a `}`).
+fn items<'a>(added: &'a [&'a str]) -> Option<Vec<&'a [&'a str]>> {
+    let (mut pieces, mut from, mut depth) = (Vec::new(), 0, 0isize);
+    for (i, l) in added.iter().enumerate() {
+        for c in l.chars() {
+            depth += match c {
+                '{' => 1,
+                '}' => -1,
+                _ => 0,
+            };
+            (depth >= 0).then_some(())?;
+        }
+        if depth == 0 && l.trim_end() == "}" {
+            pieces.push(&added[from..=i]);
+            from = i + 1;
+        }
+    }
+    pieces.push(&added[from..]);
+    Some(pieces)
+}
+
+/// The lines of a pure insertion `added` in a Rust file the carry keeps once each whole item ([`items`], [`whole`]) the tip holds
+/// anywhere and the base nowhere is left out, the blank lines before it with it; None where none is left out. Blank lines alone
+/// left are left out too, the hunk turned back whole.
+fn far<'a>(added: &'a [&'a str], tip: &[&str], base: &[&str]) -> Option<Vec<&'a str>> {
+    let mut out = false;
+    let mut kept = Vec::new();
+    for piece in items(added)? {
+        if whole(piece).is_some_and(|core| holds(tip, core) && !holds(base, core)) {
+            out = true;
+        } else {
+            kept.extend(piece.iter().copied());
+        }
+    }
+    if kept.iter().all(|l| l.trim().is_empty()) {
+        kept.clear();
+    }
+    out.then_some(kept)
+}
+
 /// The fix-up's text `fix` with each of its hunks `mine` (base to fix) that the tip's text `tip` already holds at its place turned
 /// back to the base's lines (the module's doc), and in a Rust file (`rust`) each inserting whole items the tip holds anywhere;
 /// `theirs` the tip's hunks (base to tip). None where no hunk is so held.
@@ -105,7 +151,7 @@ pub(super) fn unheld(
     let tip: Vec<&str> = tip.split_inclusive('\n').collect();
     let fix: Vec<&str> = fix.split_inclusive('\n').collect();
     let mut out = String::new();
-    let mut from = 0;
+    let (mut from, mut changed) = (0, false);
     for h in mine {
         let added = fix.get(h.new.0..h.new.1).unwrap_or_default();
         let removed = base.get(h.old.0..h.old.1).unwrap_or_default();
@@ -120,15 +166,21 @@ pub(super) fn unheld(
             && holds(there, added)
             && !holds(&base[lo..hi], added)
             && !holds(there, removed);
-        // 468 T270: whole items the tip laid anywhere, the base nowhere
-        let far = || whole(added).is_some_and(|core| holds(&tip, core) && !holds(&base, core));
-        if held || (rust && removed.is_empty() && far()) {
+        // 468 T270, T272: each whole item the tip laid anywhere, the base nowhere
+        let kept = if held {
+            Some(removed.to_vec())
+        } else if rust && removed.is_empty() {
+            far(added, &tip, &base)
+        } else {
+            None
+        };
+        if let Some(kept) = kept {
             out.extend(fix.get(from..h.new.0).unwrap_or_default().iter().copied());
-            out.extend(removed.iter().copied());
-            from = h.new.1;
+            out.extend(kept);
+            (from, changed) = (h.new.1, true);
         }
     }
-    (from > 0).then(|| {
+    changed.then(|| {
         out.extend(fix.get(from..).unwrap_or_default().iter().copied());
         out
     })
