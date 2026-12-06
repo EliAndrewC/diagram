@@ -12,7 +12,10 @@
 //! A TASK NAMED FOR ITS COMMIT (470 T34): a line naming another task (`T27`, `468 T58`, `468-T58`) whose done commit `staging` holds
 //! and `develop` lacks starts there too ([`staging_task`]) - the commit found by its done ref or by its hand-in's subject
 //! (`<feature> T<n>[, T<m>]: ...`). WHY: 470 T30's line named T27, whose done commit 0f4218b702 sat on staging alone; its tree was
-//! handed out at develop and its builder brought T27 in by hand. A dependency the line does not name is not seen.
+//! handed out at develop and its builder brought T27 in by hand. A dependency the line does not name is not seen, but for:
+//!
+//! A SAME-CRATE SIBLING (477 T17): a task whose queue entry names a crate that another task of its feature's hand-in on
+//! `develop..staging` changed starts there too ([`sibling`]) - a step's units in one crate build on each other's test helpers.
 // GUARD_EDIT_OK: feature 468 T186 - 468 T49's staging start moved here unchanged, so the ranking and the handout share it
 
 use std::path::Path;
@@ -44,7 +47,8 @@ fn holds(clone: &Path, a: &str, b: &str) -> bool {
 
 /// Why a handout of `tasks` (feature `key`; another feature's task as `<feature>:<task>`) starts at `staging`'s tip (the module's
 /// doc), as its line reads on `staging`: `[blocking]`, naming a commit `staging` holds and `develop` lacks, or naming a task whose
-/// done commit is so held; none where `staging` does not exist or no line says so.
+/// done commit is so held - or its queue entry naming a crate a sibling's staging-only hand-in changed ([`sibling`]); none where
+/// `staging` does not exist or nothing says so.
 #[must_use]
 pub fn staging_start(clone: &Path, key: &str, tasks: &[String]) -> Option<String> {
     let tip = format!("{STAGING}^{{commit}}");
@@ -63,6 +67,57 @@ pub fn staging_start(clone: &Path, key: &str, tasks: &[String]) -> Option<String
                     format!("{t}'s line names {named}, whose done commit {sha} staging holds and develop lacks")
                 })
             })
+            .or_else(|| {
+                sibling(clone, f, id).map(|(krate, named, sha)| {
+                    format!("{t}'s queue entry names crate {krate}, which {named}'s hand-in {sha} changed - staging holds it and develop lacks it")
+                })
+            })
+    })
+}
+
+/// The crates the queue entry of task `id` names (`specs/<feature keyed key>/queue.txt` in the clone, as the ranking reads it);
+/// none where no entry names it or the file cannot be read or parsed.
+fn entry_crates(clone: &Path, key: &str, id: &str) -> Vec<String> {
+    let Ok(dirs) = std::fs::read_dir(clone.join("specs")) else {
+        return Vec::new();
+    };
+    let mut dirs: Vec<std::path::PathBuf> = dirs
+        .filter_map(Result::ok)
+        .map(|e| e.path())
+        .filter(|d| super::key_of(d) == key && d.join(super::FILE).is_file())
+        .collect();
+    dirs.sort();
+    let text = dirs
+        .first()
+        .and_then(|d| std::fs::read_to_string(d.join(super::FILE)).ok())
+        .unwrap_or_default();
+    super::parse(&text)
+        .unwrap_or_default()
+        .into_iter()
+        .find(|e| e.tasks.iter().any(|t| t == id))
+        .map(|e| e.crates)
+        .unwrap_or_default()
+}
+
+// GUARD_EDIT_OK: feature 477 T17 - a new operation: a same-crate sibling's staging-only hand-in starts the tree at staging's tip
+/// A SAME-CRATE SIBLING (477 T17): the first crate task `id`'s queue entry names that a hand-in of another task of its feature
+/// `key` changed on `develop..staging` (by its subject, [`subject_tasks`]): `(crate, <feature> <task>, its short sha)`. WHY: 476
+/// T33, T35 and T41 each needed a test helper its same-crate sibling (T32, T34, T40) had handed in onto staging minutes before,
+/// named on no line; their trees started at develop, and one fast-forwarded to staging by hand, one reused another helper, one
+/// copied the helper byte for byte. Starting such a tree at staging's tip costs no wait, where holding it until the correctness
+/// tier promotes staging would hold every same-crate unit of a step behind each promotion.
+fn sibling(clone: &Path, key: &str, id: &str) -> Option<(String, String, String)> {
+    let range = format!("{DEVELOP}..{STAGING}");
+    entry_crates(clone, key, id).into_iter().find_map(|krate| {
+        let log = git_ok(clone, &["log", "--format=%H%x09%s", &range, "--", &krate])?;
+        let found = log.lines().find_map(|l| {
+            let (sha, subject) = l.split_once('\t')?;
+            subject_tasks(subject)
+                .into_iter()
+                .find(|(f, t)| f == key && t != id)
+                .map(|(f, t)| (format!("{f} {t}"), sha.get(..10).unwrap_or(sha).to_owned()))
+        });
+        found.map(|(named, sha)| (krate, named, sha))
     })
 }
 
