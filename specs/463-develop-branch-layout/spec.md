@@ -5,7 +5,7 @@ the main checkout)
 
 **Created**: 2026-11-28
 
-**Status**: Started 2026-11-28 (evening) by the GM's word - "since we're doing it now, we might as well just do all of it now, right?" - and built with feature 461's FR-012; its hold ("don't actually start on it until I tell you to") is lifted by those words
+**Status**: Done 2026-12-06 - every task ticked or moved (step 11 to 476); its GM review box stays open, rows 463#0 and 463#1 (the shakedown's go, which 476 T01's queue line waits on) not yet answered; it was: Started 2026-11-28 (evening) by the GM's word - "since we're doing it now, we might as well just do all of it now, right?" - and built with feature 461's FR-012; its hold ("don't actually start on it until I tell you to") is lifted by those words
 
 **Affects**: tooling
 
