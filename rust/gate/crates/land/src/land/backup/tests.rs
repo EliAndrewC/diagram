@@ -30,6 +30,8 @@ fn with_origin(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     git(&root, &["fetch", "-q", "origin"]);
     let main = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", STAGING, &main]);
+    // the develop branch layout (476 T82): the clone is the coordinator's tree the registry names
+    super::super::tests::layout::coordinator(&root);
     (dir, root, origin)
 }
 

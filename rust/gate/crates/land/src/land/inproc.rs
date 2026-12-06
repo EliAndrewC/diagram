@@ -74,6 +74,8 @@ mod tests {
     #[test]
     fn each_real_answer_is_its_port_s() {
         let dir = repo("inproc-real");
+        // the develop branch layout (476 T82): the scratch tree is the coordinator's tree the registry names
+        super::super::tests::layout::coordinator(&dir);
         let args = |a: &[&str]| a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
         assert_eq!(
             Real.claims(&args(&["--root", &dir.to_string_lossy(), "nope"]))

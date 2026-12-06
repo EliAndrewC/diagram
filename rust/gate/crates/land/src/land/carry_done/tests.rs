@@ -66,6 +66,8 @@ fn a_landing_carries_its_tasks_done_commit_before_its_first_pass() {
         since: String::new(),
     };
     builder_pool::write(&fx.root.join(".git"), &[held]).unwrap();
+    // the fixture's coordinator entry (476 T32) kept beside the held tree (476 T82)
+    super::super::tests::layout::coordinator(&fx.root);
     put(&tree, "notes/built.txt", "built\n");
     let args = ["T1".to_owned(), F.to_owned()];
     let said = l7r_gate_task::builder_done::cli_with(&args, &fx.root, "449 T1: built", "");

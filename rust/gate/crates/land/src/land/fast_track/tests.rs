@@ -26,6 +26,8 @@ fn tiers(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
     git(&root, &["checkout", "-q", "--detach"]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     git(&root, &["update-ref", DEVELOP, "HEAD"]);
+    // the develop branch layout (476 T82): the repository is the coordinator's tree the registry names
+    super::super::tests::layout::coordinator(&root);
     (dir, root)
 }
 

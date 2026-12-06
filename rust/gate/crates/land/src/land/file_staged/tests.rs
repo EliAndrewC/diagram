@@ -41,6 +41,8 @@ impl World {
             &root,
             &["worktree", "add", "-q", "--detach", &tool.to_string_lossy()],
         );
+        // the develop branch layout (476 T82): the clone is the coordinator's tree the registry names
+        super::super::tests::layout::coordinator(&root);
         Self { dir, root, tool }
     }
 
