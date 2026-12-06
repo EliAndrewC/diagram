@@ -21,7 +21,7 @@ const DISPATCH_END: &str = "as your last act, and quote the line it prints.";
 
 static MODEL_LINE: LazyLock<Regex> = LazyLock::new(|| compiled(r"(?m)^model:.*$"));
 static OMIT_LINE: LazyLock<Regex> = LazyLock::new(|| compiled(r"(?m)^omitClaudeMd:.*\n?"));
-/// A tree a recorded run names, in either layout (463 T067): a session clone `/diagram/.clones/<name>` (today's, a tree beside it
+/// A tree a recorded run names, in either layout (463 T067): a session clone `/diagram/.clones/<name>` (a run recorded before 463 step 13, a tree beside it
 /// `<clone>-<role>` among them) or a tree of the develop branch layout, `/diagram/.worktrees/<role>`. The recorded text names the real
 /// machine's paths, so `/diagram` stays literal; the directory names are the resolver's.
 static A_CLONE: LazyLock<Regex> = LazyLock::new(|| {
@@ -31,7 +31,7 @@ static A_CLONE: LazyLock<Regex> = LazyLock::new(|| {
         fancy_regex::escape(WORKTREES)
     ))
 });
-/// A review snapshot a recorded run read: in a clone's git directory today, in the main checkout's common one in the develop branch
+/// A review snapshot a recorded run read: in a session clone's git directory before 463 step 13, in the main checkout's common one in the develop branch
 /// layout (`reviews snapshot` writes it under the common directory, `common_git_dir`).
 static SNAPSHOT_UNIT: LazyLock<Regex> = LazyLock::new(|| compiled(&snapshot_of(r"([\w.-]+)")));
 static CHECKOUT: LazyLock<Regex> =
@@ -222,16 +222,12 @@ impl Trial {
         Some(at)
     }
 
-    /// The tree a recorded path names, where it stands: a session clone (`kind` `.clones`) under the main checkout's clones directory, a
-    /// tree of the develop branch layout (`.worktrees`) where the resolver makes the tree of that role - in that layout alone. A tree
-    /// stands where its `.git` does, a directory or a worktree's file.
+    /// The tree a recorded path names, where it stands: a tree of the develop branch layout (`kind` `.worktrees`) where the resolver
+    /// makes the tree of that role - in that layout alone. A session clone (`.clones`) names none (476 T52): none stands since 463 step
+    /// 13, and what is left under `.clones/` is not a tree the run read. A tree stands where its `.git` does, a worktree's file.
     fn sibling(&self, kind: &str, name: &str) -> Option<PathBuf> {
-        let layout = Layout::of(&self.clone)?;
-        let there = if kind == CLONES {
-            layout.main_checkout().join(CLONES).join(name)
-        } else {
-            (layout.shape() == Shape::Layout).then(|| layout.role_tree(name))?
-        };
+        let layout = Layout::of(&self.clone).filter(|_| kind == WORKTREES)?;
+        let there = (layout.shape() == Shape::Layout).then(|| layout.role_tree(name))?;
         there.join(".git").exists().then_some(there)
     }
 

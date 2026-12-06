@@ -49,8 +49,8 @@ static WORDS: LazyLock<Vec<(&str, Regex)>> = LazyLock::new(|| {
         .map(|s| (*s, compiled(&format!(r"\b{}\b", fancy_regex::escape(s)))))
         .collect()
 });
-/// A path outside every checkout: a bundle under `/tmp/`, or a git directory - a clone's today, the main checkout's common one in the
-/// develop branch layout (463 T067; the clones directory's name is the resolver's).
+/// A path outside every checkout: a bundle under `/tmp/`, or a git directory - the main checkout's common one in the
+/// develop branch layout (463 T067), or a session clone's in a run recorded before 463 step 13 (the clones directory's name the resolver's).
 static OUTSIDE: LazyLock<Regex> = LazyLock::new(|| {
     compiled(&format!(
         r#"(?:/tmp/|/diagram/(?:{}/[\w-]+/)?\.git/)[^\s`'")]+"#,

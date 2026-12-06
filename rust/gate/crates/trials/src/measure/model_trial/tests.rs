@@ -35,33 +35,57 @@ fn lines(path: &Path, records: &[Value]) {
     .unwrap();
 }
 
-/// A clone at `<scratch>/m/.clones/c` with one commit and an agent file, and the stand-in `claude`.
+/// The develop branch layout (463 T067): a main checkout `<scratch>/m` holding the common directory, with one commit and an agent
+/// file; the coordinator's tree at `m/.worktrees/coordinator` (git's own `git worktree add`, so its `.git` is a FILE), the registry
+/// naming it; and the stand-in `claude`. The trial reads from the coordinator's tree.
 fn world(tag: &str) -> (l7r_shared::tempdir::TempDir, Trial) {
     let top = crate::checks::scratch(tag);
-    let clone = top.join("m/.clones/c");
-    std::fs::create_dir_all(clone.join(".claude/agents")).unwrap();
-    std::fs::create_dir_all(clone.join("pool/hamlets/x")).unwrap();
-    git(&clone, &["init", "-q"]);
-    git(&clone, &["config", "user.email", "t@t"]);
-    git(&clone, &["config", "user.name", "t"]);
+    let main = top.join("m");
+    std::fs::create_dir_all(main.join(".claude/agents")).unwrap();
+    std::fs::create_dir_all(main.join("pool/hamlets/x")).unwrap();
+    git(&main, &["init", "-q"]);
+    git(&main, &["config", "user.email", "t@t"]);
+    git(&main, &["config", "user.name", "t"]);
     std::fs::write(
-        clone.join(".claude/agents/spec-fidelity.md"),
+        main.join(".claude/agents/spec-fidelity.md"),
         "---\nname: s\nmodel: opus\n---\nbody\n",
     )
     .unwrap();
-    std::fs::write(clone.join("pool/hamlets/x/x.spec.json"), "{}\n").unwrap();
-    std::fs::write(clone.join("pool/hamlets/x/x.json"), "{}\n").unwrap();
-    std::fs::write(clone.join("pool/hamlets/x/other.txt"), "no\n").unwrap();
-    git(&clone, &["add", "."]);
-    git(&clone, &["commit", "-qm", "a"]);
+    std::fs::write(main.join("pool/hamlets/x/x.spec.json"), "{}\n").unwrap();
+    std::fs::write(main.join("pool/hamlets/x/x.json"), "{}\n").unwrap();
+    std::fs::write(main.join("pool/hamlets/x/other.txt"), "no\n").unwrap();
+    git(&main, &["add", "."]);
+    git(&main, &["commit", "-qm", "a"]);
+    let coordinator = role_tree(&main, "coordinator");
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&main.join(".git"), &[entry]).unwrap();
+    let layout = l7r_shared::layout::Layout::of(&coordinator).unwrap();
+    assert_eq!(
+        (layout.shape(), layout.main_checkout()),
+        (l7r_shared::layout::Shape::Layout, main)
+    );
     let claude = top.join("claude");
     crate::write_executable(&claude, "#!/bin/sh\nprintf '{\"session_id\": \"sess\", \"result\": \"the reply\", \"num_turns\": 3, \"usage\": {\"input_tokens\": 1000, \"output_tokens\": 5}, \"modelUsage\": {\"m\": 1}, \"duration_ms\": 2000, \"total_cost_usd\": 0.5}'\n");
     let trial = Trial {
-        clone,
+        clone: coordinator,
         projects: top.join("projects"),
         claude: claude.display().to_string(),
     };
     (top, trial)
+}
+
+/// The tree of `role` under `main`'s `.worktrees/`, on a branch of its own name.
+fn role_tree(main: &Path, role: &str) -> PathBuf {
+    let tree = main.join(".worktrees").join(role);
+    let to = tree.display().to_string();
+    git(main, &["worktree", "add", "-q", "-b", role, &to]);
+    assert!(tree.join(".git").is_file());
+    tree
 }
 
 fn transcript(top: &Path, prompt: &str) -> PathBuf {
@@ -69,7 +93,7 @@ fn transcript(top: &Path, prompt: &str) -> PathBuf {
     lines(
         &t,
         &[
-            json!({"type": "user", "timestamp": "2026-10-20T10:00:00.000Z", "cwd": "/diagram/.clones/nobody", "message": {"content": prompt}}),
+            json!({"type": "user", "timestamp": "2026-10-20T10:00:00.000Z", "cwd": "/diagram/.worktrees/nobody", "message": {"content": prompt}}),
             json!({"type": "assistant", "timestamp": "2026-10-20T10:01:00.000Z", "message": {"id": "m1", "model": "opus", "usage": {"input_tokens": 10, "cache_read_input_tokens": 100, "output_tokens": 7}, "content": [{"type": "text", "text": "CLEAR and OK and OK"}]}}),
             json!({"type": "assistant", "message": {"content": []}}),
         ],
@@ -129,6 +153,7 @@ fn the_omit_field_is_added_and_taken_away() {
     );
 }
 
+/// A prompt recorded in a session clone, before 463 step 13: the record still holds such runs, so their text is still read.
 #[test]
 fn the_paths_a_prompt_names_outside_any_checkout() {
     let prompt = "Bundle: /tmp/l7r-check/x/MANIFEST.md. Read `/diagram/.clones/c/.git/review-snapshot/u/clone`, not /diagram/.clones/c/pool/m.";
@@ -149,7 +174,11 @@ fn a_clones_head_at_a_moment_comes_from_its_reflog() {
         &t.clone,
         &["log", "-g", "--date=unix", "--format=%gd", "HEAD"],
     );
+    // a tree's reflog holds its worktree's start twice; the newest line is the moment
     let when: f64 = log
+        .lines()
+        .next()
+        .unwrap()
         .split('{')
         .nth(1)
         .unwrap()
@@ -371,7 +400,7 @@ fn meta(out: &Path) -> Value {
 fn prepare_builds_a_case_at_head_with_the_tested_model() {
     let (_dir, t, out, got) = case(
         "mt-prepare",
-        "read /diagram/specs/x and /diagram/.clones/other/l7r/y",
+        "read /diagram/specs/x and /diagram/.worktrees/other/l7r/y",
         &["--head", "--omit-claude-md", "yes"],
     );
     assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
@@ -413,17 +442,31 @@ fn prepare_builds_a_case_at_head_with_the_tested_model() {
     assert_eq!(meta(&out)["as_subagent"], true);
 }
 
+/// 476 T52: a run recorded in a session clone `/diagram/.clones/<name>` names no tree - none stands since 463 step 13, and a stale
+/// repository left under the main checkout's `.clones/` is not read - so its case is read at the trial tree's own HEAD of the time.
 #[test]
-fn prepare_reads_the_commit_from_the_reflog_and_by_hand() {
+fn a_run_recorded_in_a_session_clone_is_read_at_the_trial_tree_s_head() {
     let (top, t) = world("mt-commit");
-    let sibling = t.clone.parent().unwrap().join("judged");
-    let (from, to) = (t.clone.display().to_string(), sibling.display().to_string());
-    git(&t.clone, &["clone", "-q", &from, &to]);
-    let head = git(&t.clone, &["rev-parse", "HEAD"]);
+    let main = top.join("m");
+    let stale = main.join(".clones/judged");
+    let (from, to) = (main.display().to_string(), stale.display().to_string());
+    git(&main, &["clone", "-q", &from, &to]);
     git(
-        &t.clone,
-        &["config", "uploadpack.allowAnySHA1InWant", "true"],
+        &stale,
+        &[
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "user.name=t",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "stale",
+        ],
     );
+    let head = git(&t.clone, &["rev-parse", "HEAD"]);
+    assert_ne!(head, git(&stale, &["rev-parse", "HEAD"]));
     let tr = transcript(&top, "/diagram/.clones/judged/specs/x");
     let mut rs = super::records_of(&tr);
     rs[0]["timestamp"] = json!("2999-01-01T00:00:00Z");
@@ -436,16 +479,15 @@ fn prepare_reads_the_commit_from_the_reflog_and_by_hand() {
     assert_eq!(meta(&out)["commit"].as_str().unwrap(), head);
 }
 
-/// Split from the test above (feature 449 T167, FR-008's tenth of a second: the three prepares and the sibling clone took 122 ms): the
-/// commit given by hand, which reads no reflog, and one that names nothing.
+/// The commit given by hand, which reads no reflog, and one that names nothing (split from the reflog case by feature 449 T167).
 #[test]
 fn prepare_takes_the_commit_by_hand_and_refuses_one_that_names_nothing() {
     let (top, t) = world("mt-at");
     let head = git(&t.clone, &["rev-parse", "HEAD"]);
-    let tr = transcript(&top, "/diagram/.clones/judged/specs/x");
+    let tr = transcript(&top, "/diagram/.worktrees/judged/specs/x");
     let mut rs = super::records_of(&tr);
     rs[0]["timestamp"] = json!("2999-01-01T00:00:00Z");
-    rs[0]["cwd"] = json!("/diagram/.clones/judged");
+    rs[0]["cwd"] = json!("/diagram/.worktrees/judged");
     lines(&tr, &rs);
     let a = tr.display().to_string();
     let by_hand = top.join("case2");
@@ -630,13 +672,13 @@ fn a_run_that_cannot_start_says_so() {
 #[test]
 fn a_snapshot_is_rebuilt_on_both_sides_with_its_dispatch() {
     let unit = "building-review--x";
-    let prompt = format!("/diagram/.clones/c/.git/review-snapshot/{unit}/clone and /diagram/.clones/c/.git/review-snapshot/review--nosuch/clone");
+    let prompt = format!("/diagram/.git/review-snapshot/{unit}/clone and /diagram/.git/review-snapshot/review--nosuch/clone");
     let (top, t, out, _) = case("mt-snapshot", &prompt, &["--head"]);
     assert_eq!(meta(&out)["rebuild"], json!([unit, "review--nosuch"]));
     let recorded = meta(&out)["recorded"].as_str().unwrap().to_owned();
     let mut rs = super::records_of(Path::new(&recorded));
     let body = format!(
-        "UNIT: {unit}\nsee /diagram/.clones/c/x\nas your last act, and quote the line it prints."
+        "UNIT: {unit}\nsee /diagram/.worktrees/coordinator/x\nas your last act, and quote the line it prints."
     );
     rs.push(
         json!({"type": "user", "message": {"content": [{"type": "tool_result", "content": body}]}}),
@@ -762,30 +804,11 @@ fn the_paths_a_prompt_names_outside_any_checkout_in_the_develop_branch_layout() 
     );
 }
 
-/// The develop branch layout (463 T067): a main checkout `<scratch>/m` holding the common directory, its trees at
-/// `m/.worktrees/<role>` (git's own `git worktree add`, so each `.git` is a FILE), and the registry naming the coordinator's.
-/// The trial reads from the coordinator's tree; `b1` is one commit ahead of it.
+/// [`world`] with a builder's tree `b1` one commit ahead of the coordinator's.
 fn layout_world(tag: &str) -> (l7r_shared::tempdir::TempDir, Trial, PathBuf) {
-    let (top, mut t) = world(tag);
-    let main = top.join("m/main");
-    std::fs::rename(&t.clone, &main).unwrap();
-    let (coordinator, b1) = (
-        main.join(".worktrees/coordinator"),
-        main.join(".worktrees/b1"),
-    );
-    for (tree, branch) in [(&coordinator, "coord"), (&b1, "b1")] {
-        let to = tree.display().to_string();
-        git(&main, &["worktree", "add", "-q", "-b", branch, &to]);
-    }
+    let (top, t) = world(tag);
+    let b1 = role_tree(&top.join("m"), "b1");
     git(&b1, &["commit", "-q", "--allow-empty", "-m", "b"]);
-    let entry = l7r_shared::builder_pool::Tree {
-        tree: coordinator.clone(),
-        feature: String::new(),
-        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    l7r_shared::builder_pool::write(&main.join(".git"), &[entry]).unwrap();
-    t.clone = coordinator;
     (top, t, b1)
 }
 
@@ -823,7 +846,7 @@ fn in_the_develop_branch_layout_main_at_the_time_is_the_main_checkout_s_and_a_di
     let (top, mut t, b1) = layout_world("mt-layout-main");
     let ahead = git(&b1, &["rev-parse", "HEAD"]);
     // the command run from the main checkout itself: main's history is its own, never its grandparent's
-    t.clone = top.join("m/main");
+    t.clone = top.join("m");
     let main_head = git(&t.clone, &["rev-parse", "HEAD"]);
     let unit = "building-review--x";
     let tr = transcript(&top, &format!("/diagram/.git/review-snapshot/{unit}/clone"));

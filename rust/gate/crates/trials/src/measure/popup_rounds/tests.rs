@@ -57,27 +57,59 @@ fn a_tie_rounds_as_python_rounds() {
     assert!((two_places(1.5) - 1.5).abs() < f64::EPSILON);
 }
 
-fn clone(tag: &str) -> l7r_shared::tempdir::TempDir {
+/// The develop branch layout (463 T067): a main checkout holding the common directory and its open checks' state, with one commit,
+/// and the coordinator's tree at `<checkout>/.worktrees/coordinator` (git's own `git worktree add`, so its `.git` is a FILE), the
+/// registry naming it. The count is asked of that tree.
+fn world(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
     let root = crate::checks::scratch(tag);
-    let done = std::process::Command::new("git")
-        .arg("-C")
-        .arg(&root)
-        .args(["init", "-q"])
-        .status()
-        .unwrap();
-    assert!(done.success());
+    let tree = root.join(".worktrees/coordinator");
+    let to = tree.display().to_string();
+    for args in [
+        &["init", "-q"][..],
+        &[
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "user.name=t",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "a",
+        ][..],
+        &["worktree", "add", "-q", "--detach", &to][..],
+    ] {
+        let done = std::process::Command::new("git")
+            .arg("-C")
+            .arg(&*root)
+            .args(args)
+            .status()
+            .unwrap();
+        assert!(done.success());
+    }
     std::fs::write(
         root.join(".git/checks-open.json"),
         json!({"feature": "375-x", "dispatches": dispatches()}).to_string(),
     )
     .unwrap();
-    root
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: tree.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&root.join(".git"), &[entry]).unwrap();
+    assert!(tree.join(".git").is_file());
+    let layout = l7r_shared::layout::Layout::of(&tree).unwrap();
+    assert_eq!(layout.shape(), l7r_shared::layout::Shape::Layout);
+    (root, tree)
 }
 
+/// The state is read from the common directory the tree's checkout holds, never from the tree's own `.git` file.
 #[test]
-fn a_clone_is_reported_in_words_or_as_json() {
-    let root = clone("popup-clone");
-    let there = root.display().to_string();
+fn a_tree_is_reported_in_words_or_as_json() {
+    let (_root, tree) = world("popup-tree");
+    let there = tree.display().to_string();
     let got = cli(&words(&[&there]));
     assert_eq!(got.code, 0);
     assert_eq!(
@@ -98,7 +130,7 @@ fn a_clone_is_reported_in_words_or_as_json() {
 }
 
 #[test]
-fn a_clone_with_no_state_counts_nothing() {
+fn a_path_in_no_repository_counts_nothing() {
     let root = crate::checks::scratch("popup-empty");
     let got = cli(&words(&[&root.display().to_string()]));
     assert!(
@@ -145,47 +177,4 @@ fn a_malformed_request_is_refused() {
     assert_eq!(got.stderr.lines().count(), 1);
     assert!(got.stderr.contains("soon"));
     assert!(got.stderr.contains("not an ISO time"));
-}
-
-/// The develop branch layout (463 T067): a tree at `<checkout>/.worktrees/<role>`, whose `.git` is a FILE, reads the state from the
-/// common directory its checkout holds.
-#[test]
-fn a_tree_of_the_develop_branch_layout_reads_the_common_directory_s_state() {
-    let root = clone("popup-layout");
-    let tree = root.join(".worktrees/b1");
-    for args in [
-        &[
-            "-c",
-            "user.email=t@t",
-            "-c",
-            "user.name=t",
-            "commit",
-            "-q",
-            "--allow-empty",
-            "-m",
-            "a",
-        ][..],
-        &[
-            "worktree",
-            "add",
-            "-q",
-            "--detach",
-            &tree.display().to_string(),
-        ][..],
-    ] {
-        let done = std::process::Command::new("git")
-            .arg("-C")
-            .arg(&*root)
-            .args(args)
-            .status()
-            .unwrap();
-        assert!(done.success());
-    }
-    assert!(tree.join(".git").is_file());
-    let got = cli(&words(&[&tree.display().to_string()]));
-    assert!(
-        got.stdout.starts_with("popup-rounds: 375-x: 5 dispatches"),
-        "{}",
-        got.stdout
-    );
 }
