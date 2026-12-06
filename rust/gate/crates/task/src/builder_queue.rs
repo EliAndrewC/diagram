@@ -353,7 +353,9 @@ fn walked<'a>(
         ),
     };
     let mut owed = None;
-    queue::served(work, |pick| handout::refusal_in(&pool, pick, &mut owed))
+    queue::served(work, &mut |pick| {
+        handout::refusal_in(&pool, pick, &mut owed)
+    })
 }
 
 fn said(p: &Pool, r: &policy::Ranking, pad: &str, builders: usize) -> Said {

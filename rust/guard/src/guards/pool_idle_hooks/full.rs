@@ -30,7 +30,7 @@ use crate::shared::builder_pool;
 use crate::shared::builder_queue::{self, repairs, Walk};
 use crate::shared::handout;
 use crate::shared::lane_wake::Reading;
-use crate::shared::memuse::{self, Use};
+use crate::shared::memuse::Use;
 
 /// The bytes read back from the pool's log's end for its newest release or refusal. GUESS: about 40 lines of 400 bytes (a `done`
 /// line with its `built_on` list runs to 3 KB); an hour of handouts on 2026-12-05.

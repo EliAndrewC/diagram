@@ -854,6 +854,11 @@ pub struct Idle {
 
 /// What [`idle`] finds.
 #[derive(Debug, Clone, PartialEq, Eq)]
+// GUARD_EDIT_OK: feature 468 T248 - lane-225's fix-up: the verdict's size kept, one made a Stop
+#[expect(
+    clippy::large_enum_variant,
+    reason = "one verdict a Stop or a command, never stored in bulk; boxing would change every caller's pattern"
+)]
 pub enum Verdict {
     Quiet,
     /// A queue that cannot be read: said, never held.

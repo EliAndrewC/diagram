@@ -11,7 +11,7 @@ use serde_json::json;
 use super::{lines, local, segment, AT};
 use crate::segment::tree_hold;
 use crate::tree_lock;
-use l7r_gate_core::ci::fixtures::{commit, git, repo};
+use l7r_gate_core::ci::fixtures::{git, repo};
 
 /// Five hand-ins on develop, none on main, the lane runner started on an older build and no batch formed.
 fn five_waiting(root: &Path) {

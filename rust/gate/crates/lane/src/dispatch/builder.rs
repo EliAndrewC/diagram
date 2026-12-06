@@ -408,7 +408,7 @@ pub fn making(proc: &Path, below: &[u32]) -> Option<String> {
         .iter()
         .find(|p| parent(**p).is_none_or(|pp| !makes.contains(&pp)))?;
     let mut words = argv(outer);
-    words[0] = "make".to_owned();
+    "make".clone_into(&mut words[0]);
     Some(words.join(" "))
 }
 

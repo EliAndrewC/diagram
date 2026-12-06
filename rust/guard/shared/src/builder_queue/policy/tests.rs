@@ -791,3 +791,11 @@ fn the_one_reader_names_an_unlisted_blocking_task_first() {
     assert_eq!((pick.work.name(), me.class), ("464 T113".to_owned(), None));
     assert!(asked(&clone, "464", &["T113".to_owned()], &BTreeMap::new()).blocking);
 }
+
+// GUARD_EDIT_OK: feature 468 T248 - lane-225's fix-up: the handout of no work, its early return reached
+/// 461 T82: a ranking with no work hands out nothing - no pick and nothing above it.
+#[test]
+fn the_handout_of_no_work_is_no_pick_and_nothing_above_it() {
+    let (above, pick) = handout(&[]);
+    assert!(above.is_empty() && pick.is_none());
+}

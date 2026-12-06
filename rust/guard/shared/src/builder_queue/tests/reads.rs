@@ -611,3 +611,16 @@ fn the_walk_names_the_first_pick_its_question_clears() {
     let w = idle_walk_in(&clone, 3, "", &read, refuse(&["T3"]));
     assert_eq!((w.verdict, w.refused), (Verdict::Quiet, None));
 }
+
+// GUARD_EDIT_OK: feature 468 T248 - lane-225's fix-up: the walk over no work, its None reached
+/// 470 T160: the walk over no work at all asks nothing and names no pick.
+#[test]
+fn the_walk_over_no_work_asks_nothing_and_names_no_pick() {
+    let mut asked = 0;
+    let got = served(&[], &mut |_: &crate::handout::Pick| {
+        asked += 1;
+        Some(String::new())
+    });
+    assert!(got.is_none());
+    assert_eq!(asked, 0);
+}
