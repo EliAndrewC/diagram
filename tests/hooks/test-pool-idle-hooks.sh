@@ -136,7 +136,7 @@ printf -- '- [ ] T3 open\n- [ ] T6 [perf] the faster gate\n' > "$C/specs/451-x/t
 printf '{"feature": "451-x", "task": "T3", "utc": "2026-11-27T01:00:00Z"}\n' > "$C/.git/task-starts.jsonl"
 expect_block 'an unlisted performance task is named the pick' "451 T6 has no queue line and is the scheduling policy's pick"
 expect_block 'with the command that hands it out' 'make builder-brief T=T6 F=451 KIND=fix'
-expect_block 'and the one that records what it waits on' 'make queue-add F=451 T=T6 KIND=fix WAITS='
+expect_block 'and the one that records what it waits on' 'make queue-add T=T6 F=451 KIND=fix WAITS='
 queue 'T3 fix files=docs/a.md waits=session\nT6 fix files=- waits=session\n'
 expect_allow 'its line with waits= quiets it'
 rm "$C/.git/task-starts.jsonl"

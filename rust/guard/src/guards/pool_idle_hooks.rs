@@ -782,18 +782,15 @@ fn held(i: &Idle) -> String {
         out.push_str(&i.flag);
     }
     // GUARD_EDIT_OK: feature 470 T133 - the routes are decisions recorded: an unlisted pick's waits= by make queue-add, or a SCHED_OK; POOL_IDLE_OK no longer one
+    // GUARD_EDIT_OK: feature 470 T139 - the queue-add is the pick's own brief's words (its T=, F=, KIND=, MEASURES=, JOBS=, each
+    // a queue-add field), so a measurement's MEASURES= is never dropped and queue-add takes the line as printed
     if let Some(u) = i.unlisted.first() {
-        let (f, t) = u.tasks.split_once(' ').unwrap_or(("", &u.tasks));
-        let t = t.replace(',', " ");
-        let t = if t.contains(' ') {
-            format!("\"{t}\"")
-        } else {
-            t
-        };
+        let add = u
+            .command
+            .replacen("make builder-brief ", "make queue-add ", 1);
         let _ = writeln!(
             out,
-            "Or record what it waits on:\n  make queue-add F={f} T={t} KIND={} WAITS=\"<T<n>, GM:<f>#<row>, lane:<batch> or alone>\"",
-            u.kind
+            "Or record what it waits on:\n  {add} WAITS=\"<T<n>, GM:<f>#<row>, lane:<batch> or alone>\""
         );
     }
     out + &format!(

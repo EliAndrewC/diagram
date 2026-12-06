@@ -127,7 +127,7 @@ fn the_guard_blocks_a_stop_and_records_each_verdict() {
     crate::shared::env::unset("POOL_IDLE_ROOT");
 }
 
-/// A bundled unlisted pick (461 T225: two small tasks sharing a file) is recorded by one `make queue-add` naming both, quoted.
+/// A bundled unlisted pick (461 T225: two small tasks sharing a file) is recorded by one `make queue-add` naming both as its brief does (`T=T6,T7`, `JOBS=2`; 470 T139).
 #[test]
 fn a_bundled_unlisted_pick_s_queue_add_names_its_tasks_quoted() {
     let (_dir, clone) = world(
@@ -139,7 +139,7 @@ fn a_bundled_unlisted_pick_s_queue_add_names_its_tasks_quoted() {
         "- [ ] T3 open\n- [ ] T6 [perf] the faster gate in scripts/gates/x.sh\n- [ ] T7 [perf] the quieter gate in scripts/gates/x.sh\n",
     );
     let block = refusal(&judge(&stop("done"), Some(&clone), 3)).unwrap();
-    let named = block.contains("  make queue-add F=451 T=\"T6 T7\" KIND=");
+    let named = block.contains("  make queue-add T=T6,T7 F=451 KIND=fix JOBS=2 WAITS=");
     assert!(named, "{block}");
 }
 
@@ -161,7 +161,7 @@ fn an_open_performance_task_with_no_queue_line_is_named_first() {
     let block = refusal(&judge(&stop("done"), Some(&clone), 3)).unwrap();
     // GUARD_EDIT_OK: feature 461 T82 - T3, classless, ranks below the unlisted performance work, so its brief would be a departure
     // make builder-brief refuses: the block names the lines owed and not T3 (policy::handout)
-    let want = format!("pool-idle: {} is free. 451 T6 has no queue line and is the scheduling policy's pick (1 more: make builder-next names them). Hand it out before this turn ends:\n  make builder-brief T=T6 F=451 KIND=fix\nOr record what it waits on:\n  make queue-add F=451 T=T6 KIND=fix WAITS=\"<T<n>, GM:<f>#<row>, lane:<batch> or alone>\"\nOr, if the pick cannot be worked yet, start a final-message line with: SCHED_OK: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n", tree.display());
+    let want = format!("pool-idle: {} is free. 451 T6 has no queue line and is the scheduling policy's pick (1 more: make builder-next names them). Hand it out before this turn ends:\n  make builder-brief T=T6 F=451 KIND=fix\nOr record what it waits on:\n  make queue-add T=T6 F=451 KIND=fix WAITS=\"<T<n>, GM:<f>#<row>, lane:<batch> or alone>\"\nOr, if the pick cannot be worked yet, start a final-message line with: SCHED_OK: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n", tree.display());
     assert_eq!(block, want);
     // T7 lined, waiting; T6 alone unlisted and nothing READY: named alone
     put(
@@ -169,7 +169,7 @@ fn an_open_performance_task_with_no_queue_line_is_named_first() {
         "T3 fix files=- waits=session\nT7 fix files=- waits=session\n",
     );
     let block = refusal(&judge(&stop("done"), Some(&clone), 3)).unwrap();
-    let want = format!("pool-idle: {} is free. 451 T6 has no queue line and is the scheduling policy's pick. Hand it out before this turn ends:\n  make builder-brief T=T6 F=451 KIND=fix\nOr record what it waits on:\n  make queue-add F=451 T=T6 KIND=fix WAITS=\"<T<n>, GM:<f>#<row>, lane:<batch> or alone>\"\nOr, if the pick cannot be worked yet, start a final-message line with: SCHED_OK: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n", tree.display());
+    let want = format!("pool-idle: {} is free. 451 T6 has no queue line and is the scheduling policy's pick. Hand it out before this turn ends:\n  make builder-brief T=T6 F=451 KIND=fix\nOr record what it waits on:\n  make queue-add T=T6 F=451 KIND=fix WAITS=\"<T<n>, GM:<f>#<row>, lane:<batch> or alone>\"\nOr, if the pick cannot be worked yet, start a final-message line with: SCHED_OK: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n", tree.display());
     assert_eq!(block, want);
     // its line written with waits=: quiet
     put(

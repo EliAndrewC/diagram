@@ -159,7 +159,35 @@ fn an_unlisted_pick_under_a_pool_idle_ok_is_named_with_its_queue_add() {
         ),
         "{block}"
     );
-    assert!(block.contains("  make queue-add F=451 T=T6 KIND=fix WAITS=\"<T<n>, GM:<f>#<row>, lane:<batch> or alone>\"\n"), "{block}");
+    assert!(block.contains("  make queue-add T=T6 F=451 KIND=fix WAITS=\"<T<n>, GM:<f>#<row>, lane:<batch> or alone>\"\n"), "{block}");
+}
+
+// GUARD_EDIT_OK: feature 470 T139 - the queue-add route of an unlisted measurement pick carries its MEASURES=, as queue-add asks
+/// 470 T139 (lane-217's f267): an unlisted MEASUREMENT pick's `make queue-add` carries `MEASURES=` - its brief's own, since
+/// `queue-add` refuses a measurement without it ("a measurement names measures=...").
+#[test]
+fn an_unlisted_measurement_pick_s_queue_add_carries_its_measures() {
+    let (_dir, clone) = world("undecided-measure", "T3 fix files=- waits=session\n");
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [ ] T3 open\n- [ ] T6 [perf] [measure] time the gate's stages\n",
+    );
+    let said = judge(&stop("POOL_IDLE_OK: nothing to brief"), Some(&clone), 3);
+    let block = refusal(&said).unwrap_or_default();
+    let brief = block
+        .lines()
+        .find(|l| l.trim_start().starts_with("make builder-brief T=T6"))
+        .unwrap_or_default();
+    assert!(brief.contains("KIND=measurement MEASURES="), "{block}");
+    let add = brief
+        .trim()
+        .replacen("make builder-brief", "make queue-add", 1);
+    assert!(
+        block.contains(&format!(
+            "  {add} WAITS=\"<T<n>, GM:<f>#<row>, lane:<batch> or alone>\"\n"
+        )),
+        "{block}"
+    );
 }
 
 // GUARD_EDIT_OK: feature 470 T133 - the escape's form, moved here from tests.rs (the file-scale bar)
