@@ -52,6 +52,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T257 Measure 468 T254's coverage pre-warm once it is on main and 3 or more fix-ups have run after it: how many coverage builds each fix-up's pre-warm warmed (the pool log's prewarm lines, --cover named by 468 T255, and prewarm-<repair>.log), against 0 of 2 before (468 T235, dev/measurements/2026-12-06/468-t235-*), and the fix-up builder's coverage minutes against T220's figures
       research: rendering
+- [ ] T258 [bugfix] the lane-wait's 'the handout refused over develop X and origin/main Y stands no more (develop moved to Z)' wakes the session when develop moved but main still does not merge onto it: at ~04:05Z 2026-12-06 it fired (develop b7bfcc7144 -> 753d4b587f) while promotion's repair r271 was still open, and the next builder-brief was refused on the same prewarm-free conflict in rust/gate/crates/task/src/builder_queue/tests.rs - a wasted wake; say the line only once origin/main merges onto develop's tip (a trial merge, as builder-tree's own), or once main is an ancestor of develop; red-first on that state
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
