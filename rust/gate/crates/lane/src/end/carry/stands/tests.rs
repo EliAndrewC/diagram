@@ -8,7 +8,7 @@ use super::{at, hunks, narrowed, unheld, whole, Hunk};
 
 /// Lines `a..=b` numbered, one a line.
 fn lines(a: usize, b: usize) -> String {
-    (a..=b).map(|i| format!("{i}\n")).collect()
+    (a..=b).map(|i| i.to_string() + "\n").collect()
 }
 
 /// The hunks of `a` to `b`, as `git diff -U0` reads them (in a scratch repository's object store).
@@ -18,7 +18,7 @@ fn diff(a: &str, b: &str) -> Vec<Hunk> {
     git(p, &["init", "-q"]);
     std::fs::write(p.join("a"), a).unwrap();
     std::fs::write(p.join("b"), b).unwrap();
-    let (x, y) = (
+    let (from, to) = (
         git(p, &["hash-object", "-w", "a"]),
         git(p, &["hash-object", "-w", "b"]),
     );
@@ -26,7 +26,7 @@ fn diff(a: &str, b: &str) -> Vec<Hunk> {
         std::process::Command::new("git")
             .arg("-C")
             .arg(p)
-            .args(["diff", "-U0", &x, &y]),
+            .args(["diff", "-U0", &from, &to]),
     )
     .unwrap();
     hunks(&String::from_utf8_lossy(&out.stdout))

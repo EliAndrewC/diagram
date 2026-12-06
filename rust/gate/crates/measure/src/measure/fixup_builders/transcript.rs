@@ -137,14 +137,13 @@ pub fn crates(cmd: &str) -> Vec<String> {
     set.into_iter().collect()
 }
 
-/// What a tool call's result said: its stamp, whether an error, whether a hook blocked it, its background task's id and whether the
-/// harness moved it there at its timeout.
+/// What a tool call's result said: its stamp, whether an error, whether a hook blocked it, and whether it ran in the background -
+/// `Some(moved)`, `moved` where the harness moved it there at its timeout - or `None`, in the foreground.
 pub(super) struct Said {
     at: f64,
     pub(super) error: bool,
     pub(super) blocked: bool,
-    background: bool,
-    moved: bool,
+    background: Option<bool>,
     failed: bool,
     clean: Vec<String>,
 }
@@ -166,8 +165,9 @@ pub(super) fn results(rows: &[Value]) -> BTreeMap<String, Said> {
                     at: t,
                     error,
                     blocked: error && result_text(c).starts_with("PreToolUse:"),
-                    background: extra["backgroundTaskId"].is_string(),
-                    moved: !extra["timedOutAfterMs"].is_null(),
+                    background: extra["backgroundTaskId"]
+                        .is_string()
+                        .then(|| !extra["timedOutAfterMs"].is_null()),
                     failed: says_failed(result_text(c)),
                     clean: named_clean(result_text(c)),
                 },
@@ -219,8 +219,8 @@ pub fn runs(rows: &[Value]) -> (Vec<Run>, usize) {
                     targets.push(m);
                 }
             }
-            let (end, how, killed, green) = if s.background {
-                let lead = if s.moved {
+            let (end, how, killed, green) = if let Some(moved) = s.background {
+                let lead = if moved {
                     "moved at its timeout"
                 } else {
                     "background"
