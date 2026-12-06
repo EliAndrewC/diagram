@@ -58,6 +58,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T243 [bugfix] the lane's head start beside the review (rust/gate/crates/lane/src/runner/run/fixup/head.rs beside, 468 T207) builds l7r-gate from nothing in its side tree land-head before its lint fix, and the early owed line waits on it: lane-220's r264 filed 23:48:34Z, slot-wait for a wide slot 23:48:41-23:51:39 (178 s), tool-build 23:51:39-23:55:27 (227 s), the lint fix proper about 62 s, linted 23:56:30Z (476 s in all, 405 s getting the tool) - f262's 'builds warm' does not hold, as ~/.cache/l7r-cargo-target/land-head is gone (the scratch sweep, rust/guard/src/guards/scratch_sweep_hooks/sweep/cargo.rs, removes a build directory named for no live tree, and land-head is removed after each head start; BUILT_INTO names only clone) - keep it (BUILT_INTO) or run the side tree on the lane tree's own build of the same sources, and say the owed line before the head start or start it in a thread
       research: rendering
+- [ ] T244 a fix-up hand-in's refusal for appended reds names a tier review finding by its unit alone (review f<n> <class>), not its text: since 468 T228 a builder at work learns of an appended finding only there, where T100's restart handed it the finding whole in its Mend list (rust/gate/crates/land/src/land/hand_in/fixup/later.rs held; rust/gate/crates/lane/src/dispatch/builder.rs mend_folding)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

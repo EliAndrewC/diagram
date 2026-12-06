@@ -26,7 +26,8 @@
 //!
 //! AFTER THE START (468 T92): the guards keyed on `agent_id` (the context cap, its band and handoff, the claims split, the
 //! confinement) know the headless builder by `L7R_LANE_AGENT` and the marker in its first prompt (`l7r_shared::context::headless`);
-//! reds appended to its repair after it started ride its own line ([`ride`]) and wake no session, which cannot message it.
+//! reds appended to its repair after it started ride its own line ([`ride`]) and wake no session, which cannot message it. A
+//! builder at work is never stopped for them (468 T228): its hand-in names them (the land crate's `hand_in/fixup/later.rs`).
 //! A lint red the head start fixes whole starts no builder at all: its commit is the fix-up's (468 T93, `fixup/head.rs`).
 //!
 //! THE PROMPT IS A LIST OF WHAT TO MEND ([`prompt`]'s `mend`, made by [`mend`]): the `owed` line, then each tier review finding the
@@ -330,20 +331,23 @@ pub enum Appended {
     /// Its hand-in is in (the batch's ref holds a commit) or under way (a `builder-done` runs under it), or the knob is no longer
     /// `runner`: the line rides its own ([`ride`]), no builder stopped.
     Rides,
-    /// It is restarted on the repair's entry as it now stands, in its own tree ([`stop`] these processes - none where it has ended -
-    /// then [`owe_with`]).
-    Restart(Vec<u32>),
+    /// It is at work, no hand-in under it: the line rides its own ([`ride`]), no builder stopped, and its hand-in names the reds -
+    /// refused until it mends them (468 T228; the land crate's `hand_in/fixup/later.rs`, 468 T28).
+    AtWork,
+    /// It has ended with nothing handed in: started again on the repair's entry as it now stands, in its own tree ([`owe_with`]).
+    Restart,
 }
 
-/// WHAT BECOMES OF THE RUNNER'S BUILDER when reds are appended to batch `batch`'s repair `repair` after it started (468 T100, tier
-/// review finding f171 of lane-123): RESTARTED - the builder at work stopped and one started again on the entry as it now stands,
-/// in the tree it held, its uncommitted edits kept there - where its last `owed` line is that builder's (moved, its [`FIELD`]), the
-/// knob still `runner`, nothing has arrived at the batch's ref and no hand-in runs under it (`proc`, the `/proc` read). WHY: ONE
-/// FIX-UP A BATCH (`runner/run/fixup.rs`) - a red the fix-up's own gate shows again is read by the rules beside it, a placed red
-/// ejecting its change - so a red its builder never learned of costs the change the fix-up exists to keep; a `claude -p` takes no
-/// second prompt, so telling it is a restart. The work it loses is its context alone, and the reds come early (the tier review's
-/// reply, minutes after the start). A hand-in under way is never cut (its apply and commit half done): those reds ride, as do
-/// reds after its hand-in, and the next attempt reads them by those rules.
+/// WHAT BECOMES OF THE RUNNER'S BUILDER when reds are appended to batch `batch`'s repair `repair` after it started, where its last
+/// `owed` line is that builder's (moved, its [`FIELD`]), the knob still `runner` and nothing has arrived at the batch's ref: AT
+/// WORK, it works on and its hand-in names the reds (468 T228); ENDED (`proc`, the `/proc` read), it is started again on the
+/// entry as it now stands, in the tree it held, its uncommitted edits kept there (468 T100, tier review finding f171 of
+/// lane-123). WHY no stop: ONE FIX-UP A BATCH (`runner/run/fixup.rs`) needs only that the builder learn of each red before its
+/// commit, and the hand-in's refusal tells it (the land crate's `hand_in/fixup/later.rs`, 468 T28); 468 T100 told it by stopping
+/// it and starting another (a `claude -p` takes no second prompt), which on 2026-12-05 stopped 6 builders (r236, r241, r255,
+/// r256 twice, r258), 10.5 builder minutes thrown away and each successor reading its brief again (468 T220,
+/// `dev/measurements/2026-12-05/468-t220-fixup-time/results.md`). A hand-in under way (a `builder-done` under it) or in reads
+/// [`Appended::Rides`]: the refusal may come too late, so the next attempt reads its reds by ONE FIX-UP A BATCH's rules.
 #[must_use]
 pub fn appended(common: &Path, proc: &Path, (batch, repair): (&str, &str)) -> Appended {
     let lines = log::read(common);
@@ -355,15 +359,14 @@ pub fn appended(common: &Path, proc: &Path, (batch, repair): (&str, &str)) -> Ap
     }
     let pid = last[PID].as_u64().and_then(|p| u32::try_from(p).ok());
     let Some(pid) = pid.filter(|p| agent::lives(proc, u64::from(*p), batch)) else {
-        return Appended::Restart(Vec::new());
+        return Appended::Restart;
     };
     // only the processes under the builder: its own `claude -p <prompt>` carries the block's HAND IN line, `make builder-done`
     // and all, so read with it every live builder seemed to be handing in (tier review finding f177 of lane-125)
-    let below = descendants(proc, pid);
-    if handing_in(proc, &below) {
+    if handing_in(proc, &descendants(proc, pid)) {
         Appended::Rides
     } else {
-        Appended::Restart([vec![pid], below].concat())
+        Appended::AtWork
     }
 }
 
@@ -437,10 +440,10 @@ pub fn signal(targets: &[Target], sig: i32) {
 
 pub use l7r_shared::signal::{Target, SIGKILL, SIGTERM};
 
-/// REDS THAT RIDE THE RUNNER'S BUILDER'S LINE ([`Appended::Rides`]): `fields` - the appended reds' `owed` line - carry the repair's
-/// last owed line's builder fields (moved, its pid, output and tree), so no session is woken; true where they do. Its hand-in is
-/// in or under way, so the reds are the next attempt's to show, read by ONE FIX-UP A BATCH's rules (a placed red ejects its
-/// change); if it ends with nothing handed in after all, [`stranded`] finds THIS line, the last owed, and [`wake`] says it unmoved,
+/// REDS THAT RIDE THE RUNNER'S BUILDER'S LINE ([`Appended::Rides`], [`Appended::AtWork`]): `fields` - the appended reds' `owed`
+/// line - carry the repair's last owed line's builder fields (moved, its pid, output and tree), so no session is woken; true
+/// where they do. At work, its hand-in names the reds (468 T228); its hand-in in or under way, they are the next attempt's to
+/// show, read by ONE FIX-UP A BATCH's rules (a placed red ejects its change); if it ends with nothing handed in after all, [`stranded`] finds THIS line, the last owed, and [`wake`] says it unmoved,
 /// its brief the entry as it now stands.
 #[must_use]
 pub fn ride(common: &Path, (batch, repair): (&str, &str), fields: &mut Value) -> bool {

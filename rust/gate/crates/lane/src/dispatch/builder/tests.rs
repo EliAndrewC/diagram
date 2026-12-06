@@ -384,11 +384,11 @@ fn fake(proc: &Path, pid: u32, parent: u32, env: &str, cmd: &str) {
     std::fs::write(at.join("cmdline"), cmd.replace(' ', "\0")).unwrap();
 }
 
-/// 468 T100 (f171): reds appended after the runner's builder started restart it - the processes under it named to stop, or none
-/// where it has ended - but it rides where no builder of the runner's owns the line (unowned), the knob is the session's, the
+/// 468 T100 (f171), T228: reds appended after the runner's builder started restart it where it has ended, and leave it at work
+/// where it lives - but it rides where no builder of the runner's owns the line (unowned), the knob is the session's, the
 /// batch's ref holds its hand-in, or a `builder-done` runs under it.
 #[test]
-fn an_appended_red_restarts_the_builder_but_never_across_its_hand_in() {
+fn an_appended_red_restarts_an_ended_builder_leaves_one_at_work_and_never_cuts_its_hand_in() {
     let (t, common, base) = repo("t100-appended");
     let proc = t.path().join("proc");
     let at = |utc: &str, event: &str, fields: serde_json::Value| {
@@ -410,7 +410,7 @@ fn an_appended_red_restarts_the_builder_but_never_across_its_hand_in() {
     assert_eq!(appended(&common, &proc, key), Appended::Rides);
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
     // the builder ended (no such process): restarted, nothing to stop
-    assert_eq!(appended(&common, &proc, key), Appended::Restart(Vec::new()));
+    assert_eq!(appended(&common, &proc, key), Appended::Restart);
     // alive, a shell and its make under it, another batch's process beside
     let marker = "L7R_LANE_AGENT=lane-9 HOME=/h";
     // the builder's own command line is its prompt, whose block names the hand-in (f177): never read as one under way
@@ -431,11 +431,8 @@ fn an_appended_red_restarts_the_builder_but_never_across_its_hand_in() {
     );
     std::fs::create_dir_all(proc.join("self")).unwrap();
     std::fs::write(proc.join("7000"), "a file, not a process").unwrap();
-    let mut restarted = appended(&common, &proc, key);
-    if let Appended::Restart(under) = &mut restarted {
-        under.sort_unstable();
-    }
-    assert_eq!(restarted, Appended::Restart(vec![4242, 5000, 5001]));
+    // at work, no hand-in under it: never stopped, its hand-in names the reds (468 T228)
+    assert_eq!(appended(&common, &proc, key), Appended::AtWork);
     // its hand-in under way: never cut
     fake(&proc, 5001, 5000, marker, "make builder-done T=r7 F=468");
     assert_eq!(appended(&common, &proc, key), Appended::Rides);

@@ -823,20 +823,28 @@ pub(super) fn wake(
     if let Some(c) = root {
         fields["root"] = json!(c);
     }
-    // 468 T87: reds appended before the runner's builder starts go into its one brief at the gate's end; 468 T100: after it
-    // started, it is restarted in its tree on the entry as it now stands, but where its hand-in is in or under way (468 T92's ride)
+    // 468 T87: reds appended before the runner's builder starts go into its one brief at the gate's end; 468 T228: after it
+    // started, they ride its line and its hand-in names them; 468 T100: a builder that ended is restarted in its tree on the entry
+    // as it now stands
     if builder::deferred(l.common, (id, r)) {
         builder::defer(&mut fields);
         return l.append("owed", &fields);
     }
     match builder::appended(l.common, Path::new("/proc"), (id, r)) {
-        builder::Appended::Restart(running) => {
-            builder::stop(&running);
+        builder::Appended::Restart => {
             fields["line"] = json!(format!(
-                "lane: batch {id} red again in what one pass fixes ({}), {how}{hint} - appended to its one fix-up (repair {r}) after the runner's builder started: that builder stopped and restarted in its tree on the entry as it now stands - the tree's uncommitted edits are its earlier run's work on this repair, carried on, not undone; brief it: {brief}",
+                "lane: batch {id} red again in what one pass fixes ({}), {how}{hint} - appended to its one fix-up (repair {r}) after the runner's builder ended with nothing handed in: restarted in its tree on the entry as it now stands - the tree's uncommitted edits are its earlier run's work on this repair, carried on, not undone; brief it: {brief}",
                 shown(added),
             ));
             builder::owe_with(l.common, l.env, (id, r), &brief, fields).map(|_| ())
+        }
+        builder::Appended::AtWork => {
+            let _ = builder::ride(l.common, (id, r), &mut fields);
+            fields["line"] = json!(format!(
+                "lane: batch {id} red again in what one pass fixes ({}), {how}{hint} - appended to its one fix-up (repair {r}) while the runner's builder works on it: its hand-in is refused until it mends them (468 T228); brief it: {brief}",
+                shown(added),
+            ));
+            l.append("owed", &fields)
         }
         builder::Appended::Rides => {
             let _ = builder::ride(l.common, (id, r), &mut fields);

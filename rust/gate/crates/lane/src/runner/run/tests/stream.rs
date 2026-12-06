@@ -848,11 +848,12 @@ fn at_lane_dispatch_runner_an_appended_red_s_wake_is_held_until_the_builder_star
     assert_eq!(last["appended"], json!(added));
 }
 
-/// 468 T100 (tier review finding f171 of lane-123): reds appended to the repair after the runner's builder started RESTART it - the
-/// running builder stopped and one started again in its own tree on the entry as it now stands, its uncommitted edits kept there -
-/// so the one fix-up mends them; under ONE FIX-UP A BATCH a red it never learned of ejects its change at the next attempt.
+/// 468 T228 (468 T100's restart retired): reds appended to the repair while the runner's builder is at work RIDE its line - no
+/// builder stopped, none started, no session woken - and its hand-in names them (the land crate's `hand_in/fixup/later.rs` refuses
+/// a hand-in that leaves them), so the one fix-up still mends them; on 2026-12-05 the restart threw away 10.5 builder minutes in 6
+/// stops (`dev/measurements/2026-12-05/468-t220-fixup-time/results.md`).
 #[test]
-fn at_lane_dispatch_runner_an_appended_red_restarts_the_started_builder_in_its_tree() {
+fn at_lane_dispatch_runner_an_appended_red_rides_the_builder_at_work_for_its_hand_in_to_name() {
     let w = world("lane-stream-runner-restart");
     l7r_shared::tiers::set(
         &w.clone,
@@ -912,10 +913,9 @@ fn at_lane_dispatch_runner_an_appended_red_restarts_the_started_builder_in_its_t
     )
     .unwrap();
     let proc = std::path::Path::new("/proc");
-    let gone = (0..250).any(|_| {
-        std::thread::sleep(std::time::Duration::from_millis(20));
-        !l7r_shared::lane_wake::agent::lives(proc, u64::from(old.pid), "lane-1")
-    });
+    // given the time a stop would take to land, the builder at work still lives
+    std::thread::sleep(std::time::Duration::from_millis(300));
+    let lives = l7r_shared::lane_wake::agent::lives(proc, u64::from(old.pid), "lane-1");
     let lines = w.lane();
     let owed = lines
         .iter()
@@ -924,30 +924,41 @@ fn at_lane_dispatch_runner_an_appended_red_restarts_the_started_builder_in_its_t
         .unwrap()
         .clone();
     let new = owed["pid"].as_u64().unwrap_or(0);
-    let _ = std::process::Command::new("kill")
-        .args(["-KILL", &old.pid.to_string(), &new.to_string()])
-        .status();
-    assert!(gone, "the builder at work is stopped");
-    assert_ne!(new, u64::from(old.pid));
-    assert_eq!(owed["builder"], pool.to_string_lossy().as_ref());
+    crate::dispatch::builder::stop(&[old.pid]);
+    assert!(lives, "the builder at work is never stopped");
+    assert_eq!(new, u64::from(old.pid));
+    assert_eq!(
+        (owed["moved"].clone(), owed["builder"].clone()),
+        (json!(true), json!(pool.to_string_lossy()))
+    );
     assert_eq!(owed["appended"], json!(added));
-    assert!(owed["line"]
-        .as_str()
-        .unwrap()
-        .contains("restarted in its tree"));
-    assert_eq!(lines.last().unwrap()["move"], "dispatch");
-    // the new builder's prompt is the entry as it now stands: the appended red named
-    let out = owed["agent_log"].as_str().unwrap().to_owned();
-    assert!(within_s(|| std::fs::read_to_string(&out)
-        .unwrap_or_default()
-        .contains("lib cover-run")));
+    assert!(owed["line"].as_str().unwrap().contains(
+        "while the runner's builder works on it: its hand-in is refused until it mends them"
+    ));
+    assert_ne!(lines.last().unwrap()["move"], "dispatch");
     assert!(l7r_shared::lane_wake::take_unread(&w.common).is_empty());
-}
-
-/// Whether `done` holds within five seconds, asked every 20 ms.
-fn within_s(done: impl Fn() -> bool) -> bool {
-    (0..250).any(|_| {
+    // the builder ended with nothing handed in: a later red starts it again in its tree on the entry as it now stands (468 T100)
+    let ended = (0..250).any(|_| {
         std::thread::sleep(std::time::Duration::from_millis(20));
-        done()
-    })
+        !l7r_shared::lane_wake::agent::lives(proc, u64::from(old.pid), "lane-1")
+    });
+    let more = ["lib lint".to_owned()];
+    fixup::wake(&l, "lane-1", "r1", (&more, "its gate's end"), None).unwrap();
+    let lines = w.lane();
+    let again = lines
+        .iter()
+        .rev()
+        .find(|l| l["event"] == "owed")
+        .unwrap()
+        .clone();
+    let started = u32::try_from(again["pid"].as_u64().unwrap_or(0)).unwrap_or(0);
+    if started > 1 && started != old.pid {
+        crate::dispatch::builder::stop(&[started]);
+    }
+    assert!(ended, "the old builder is gone");
+    assert_ne!(started, old.pid);
+    assert!(again["line"].as_str().unwrap().contains(
+        "after the runner's builder ended with nothing handed in: restarted in its tree"
+    ));
+    assert_eq!(lines.last().unwrap()["move"], "dispatch");
 }
