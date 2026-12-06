@@ -44,6 +44,15 @@
 //! blocking change built on a change it left) pushes nothing: `why` says so and the batch lands it. WHY: on 2026-12-05 468 T198's
 //! hand-in (check-1199) fast-forwarded main over 463 T194, which reached main with no gate and no batch review, and lane-208, gating
 //! it, was ended as superseded with its review owed no more. A move with no blocking change of its own still pushes nothing.
+//!
+//! A PICK'S TASK WHOSE BOX MAIN LACKS (468 T278): a blocking hand-in's box a spec-only filing put on `develop` (468 T192) is not on
+//! the pick, so the tick on main has nothing to tick. Such a task is ticked on `develop`'s tip instead, by the same tick, and that
+//! commit carried onto `develop` under `staging` as a spec-only filing goes (`fast_track::carried`), its done ref dropped; the `direct`
+//! line names it `carried`, a refusal joins `tick_why` and the `owed` line. Main takes the box and its tick together at the next
+//! develop-to-main batch. The filing is never picked with the change: the route rule takes onto main the blocking changes alone, and a
+//! filing below one can sit under non-blocking hand-ins and commits no tier ran in that place. WHY: check-1384 (2026-12-06) picked
+//! 468 T275's 7e0db4ddf3 onto main as bbffb1a8d4 without cb7ceedb3b, which filed its box, and its tick refused "no open task T275
+//! in tasks.md", owed to the session, which ticked it by hand on `staging` (e9e255616c).
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -73,6 +82,11 @@ fn git(tree: &Path, args: &[&str]) -> (bool, String) {
 
 /// The title of task `id` in a feature's tasks text: the line after `- [ ] <id> ` (or `- [x] `), "" where none is.
 fn title<'a>(text: &'a str, id: &str) -> &'a str {
+    entry(text, id).unwrap_or("")
+}
+
+/// The rest of task `id`'s box line in a feature's tasks text, open or ticked; none where it has no box.
+fn entry<'a>(text: &'a str, id: &str) -> Option<&'a str> {
     text.lines()
         .filter_map(|l| {
             ["- [ ] ", "- [x] ", "- [X] "]
@@ -83,7 +97,6 @@ fn title<'a>(text: &'a str, id: &str) -> &'a str {
             let (head, after) = rest.split_once(' ').unwrap_or((rest, ""));
             (head == id).then_some(after)
         })
-        .unwrap_or("")
 }
 
 /// Step 1: each hand-in of `chain` whose tasks, as `to` holds them, tag one `[blocking]` - `<feature> <tasks>` and its commit.
@@ -601,6 +614,60 @@ fn ticks(
     (done, why)
 }
 
+/// A PICK'S HAND-INS BY WHERE EACH TASK'S BOX STANDS (468 T278): each of `on` narrowed to the tasks whose box the pick (`tree`'s
+/// HEAD) holds, ticked on main, and to those it lacks and `to` holds, ticked on develop ([`on_develop`]) - each list without a
+/// hand-in left no task. WHY: a box a spec-only filing put on `develop` (468 T192) is not picked with the blocking change, so its
+/// tick on main refused (check-1384, 468 T275: "no open task T275 in tasks.md"); picking the filing too would take onto main
+/// commits no tier ran in that place, beside the non-blocking hand-ins between them (T257's measurement there).
+fn by_box(tree: &Path, to: &str, on: &[&log::HandIn]) -> (Vec<log::HandIn>, Vec<log::HandIn>) {
+    let (mut main, mut develop) = (Vec::new(), Vec::new());
+    for h in on {
+        let lacks = |t: &String| {
+            let (f, id) = l7r_shared::lane_log::own(&h.feature, t);
+            let at = |rev: &str| l7r_shared::speckit::tasks::all_text_at(tree, rev, f);
+            entry(&at("HEAD"), id).is_none() && entry(&at(to), id).is_some()
+        };
+        let (off, kept): (Vec<String>, Vec<String>) = h.tasks.iter().cloned().partition(lacks);
+        for (tasks, side) in [(kept, &mut main), (off, &mut develop)] {
+            if !tasks.is_empty() {
+                side.push(log::HandIn {
+                    tasks,
+                    ..(*h).clone()
+                });
+            }
+        }
+    }
+    (main, develop)
+}
+
+/// THE TICKS OF A PICK'S TASKS MAIN HAS NO BOX FOR (468 T278, [`by_box`]): made in `tree` at `develop`'s tip `to` by the same tick
+/// and carried onto `develop` under `staging` (`fast_track::carried`, as a spec-only filing goes), their done refs dropped; main takes
+/// the ticks with the filing at the next develop-to-main batch. What was ticked, and why any was not.
+fn on_develop(
+    t: &Tier,
+    tree: &Path,
+    (id, to): (&str, &str),
+    on: &[log::HandIn],
+) -> (Vec<String>, Vec<String>) {
+    if on.is_empty() {
+        return (Vec::new(), Vec::new());
+    }
+    let _ = git(tree, &["reset", "-q", "--hard"]);
+    let _ = git(tree, &["checkout", "-q", "--detach", to]);
+    let note = format!(
+        "landed on main by the correctness tier's direct route ({id}) without the filing that put its box on develop - ticked on develop {}",
+        short(to)
+    );
+    let how = format!("the direct route, {id}, on develop");
+    let carry = |tr: &Path, c: &str| l7r_gate_land::land::fast_track::carried(tr, to, c);
+    let on: Vec<&log::HandIn> = on.iter().collect();
+    let (done, why, commits) = tick_held(tree, &on, &note, &how, &carry);
+    if !done.is_empty() {
+        drop_refs(t.common, &commits);
+    }
+    (done, why)
+}
+
 /// The hand-ins `to` holds that `main` lacks (`git rev-list --topo-order --reverse main..to`, as a develop-to-main batch forms), less
 /// those superseded or ejected and those `main` holds by the carried rule, split (WHAT MAIN TAKES): the blocking ones, to pick, and
 /// the rest, left for the batch - each in chain order.
@@ -711,7 +778,9 @@ pub(super) fn after(t: &Tier, tree: &Path, id: &str, from: &str, to: &str) -> Re
             short(to)
         );
         let on = on_chain(t.common, &chain(tree, from, to), &hand_ins);
-        (t.push)(tree, to).map_err(refused).map(|()| (on, note))
+        (t.push)(tree, to)
+            .map_err(refused)
+            .map(|()| (on, note, false))
     } else {
         fields["left"] = json!(named(&left));
         let note = format!(
@@ -725,13 +794,30 @@ pub(super) fn after(t: &Tier, tree: &Path, id: &str, from: &str, to: &str) -> Re
                 fields["picked"] = Value::from(head.as_str());
                 (t.push)(tree, &head).map_err(refused)
             })
-            .map(|()| (picks, note))
+            .map(|()| (picks, note, true))
     };
     fields["pushed"] = Value::from(pushed.is_ok());
     match &pushed {
-        Ok((on, note)) => {
-            let (ticked, why) = ticks(t, tree, id, on, note);
+        Ok((on, note, picked)) => {
+            // a pick's tasks whose box main lacks are ticked on develop (468 T278), after main's ticks and the mirror's refresh
+            let (main_on, develop_on) = if *picked {
+                by_box(tree, to, on)
+            } else {
+                (on.iter().map(|h| (*h).clone()).collect(), Vec::new())
+            };
+            let main_on: Vec<&log::HandIn> = main_on.iter().collect();
+            let (ticked, mut why) = ticks(t, tree, id, &main_on, note);
             fields["ticked"] = json!(ticked);
+            let refreshed = (t.mirror)(tree);
+            fields["mirror"] = Value::from(refreshed.is_ok());
+            if let Err(e) = refreshed {
+                fields["mirror_why"] = Value::from(e);
+            }
+            let (carried, also) = on_develop(t, tree, (id, to), &develop_on);
+            if !carried.is_empty() {
+                fields["carried"] = json!(carried);
+            }
+            why.extend(also);
             if !why.is_empty() {
                 fields["tick_why"] = json!(why);
                 let said = format!(
@@ -744,11 +830,6 @@ pub(super) fn after(t: &Tier, tree: &Path, id: &str, from: &str, to: &str) -> Re
                     "owed",
                     &json!({"id": id, "why": TICK_OWED, "line": said}),
                 )?;
-            }
-            let refreshed = (t.mirror)(tree);
-            fields["mirror"] = Value::from(refreshed.is_ok());
-            if let Err(e) = refreshed {
-                fields["mirror_why"] = Value::from(e);
             }
         }
         Err(why) => fields["why"] = Value::from(why.as_str()),

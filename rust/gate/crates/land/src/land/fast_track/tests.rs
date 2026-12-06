@@ -9,7 +9,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use super::super::branches::{DEVELOP, STAGING};
 use super::super::take_main::TAKE_TRIES;
 use super::super::unfinished::tests::{repo, TASKS};
-use super::{filed, must, promote, spec_only, under_staging, Track};
+use super::{carried, filed, must, promote, spec_only, under_staging, Track};
 
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 
@@ -296,4 +296,42 @@ fn the_tier_s_move_over_a_filing_it_cannot_merge_or_whose_swaps_are_lost_is_the_
     unveto(&root);
     let stands = git(&root, &["rev-parse", DEVELOP]);
     assert_eq!(promoted, Err(stands));
+}
+
+/// 468 T278: the direct route's tick made on develop's tip goes onto develop under staging; one carrying more than the record, one
+/// staging will not take and a swap of develop lost are each said, develop left where it stood.
+#[test]
+fn a_tick_made_on_develop_goes_onto_it_under_staging_and_each_refusal_is_said() {
+    let (_d, root) = tiers("fast-track-carried");
+    let d = git(&root, &["rev-parse", DEVELOP]);
+    // staging a hand-in ahead of develop: it takes the tick by a merge
+    let s = on(&root, &d, &[("rust/s.rs", "fn s() {}\n")]);
+    git(&root, &["update-ref", STAGING, &s]);
+    let code = on(&root, &d, &[("rust/t.rs", "fn t() {}\n")]);
+    let said = carried(&root, &d, &code).unwrap_err();
+    let code_said = said.ends_with(" carries rust/t.rs, not spec-only");
+    assert!(code_said, "{said}");
+    let tick = on(&root, &d, &[(TASKS_MD, &line("T10"))]);
+    // staging wrote the same line otherwise: no merge, develop unmoved
+    let x = on(&root, &s, &[(TASKS_MD, &line("T11"))]);
+    git(&root, &["update-ref", STAGING, &x]);
+    let said = carried(&root, &d, &tick).unwrap_err();
+    assert!(said.contains(" does not merge with "), "{said}");
+    assert_eq!(git(&root, &["rev-parse", DEVELOP]), d);
+    // develop moved by another writer as its swap is made
+    git(&root, &["update-ref", STAGING, &s]);
+    let z = on(&root, &d, &[("specs/451-x/z.md", "z\n")]);
+    veto(&root, DEVELOP, &d, &z, true);
+    let said = carried(&root, &d, &tick).unwrap_err();
+    unveto(&root);
+    assert_eq!(
+        said,
+        format!("develop was moved meanwhile (to {})", &z[..10])
+    );
+    // the tick goes: develop on it, staging holding it beside its hand-in
+    git(&root, &["update-ref", DEVELOP, &d]);
+    carried(&root, &d, &tick).unwrap();
+    assert_eq!(git(&root, &["rev-parse", DEVELOP]), tick);
+    let staging = git(&root, &["rev-parse", STAGING]);
+    assert!(holds(&root, &tick, &staging) && holds(&root, &s, &staging));
 }

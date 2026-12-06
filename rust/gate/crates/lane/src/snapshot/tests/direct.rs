@@ -479,5 +479,8 @@ fn tick_owed(w: &World) -> Vec<Value> {
 /// The route's ticks (461 T233): each hand-in put on main ticked, a refusal said, the ticks' push and its races.
 mod ticks;
 
+/// A picked hand-in whose box main lacks, ticked on develop (468 T278).
+mod carried;
+
 /// The ticks' round-arbiter fixes pending on a hand-in (464 T161, 468 T167, 468 T171) and their undo (465 T01).
 mod fixes;

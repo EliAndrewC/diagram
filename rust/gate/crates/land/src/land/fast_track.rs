@@ -198,6 +198,26 @@ pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
     })
 }
 
+/// A commit `c` of spec-only paths made on `develop`'s tip `d`, put onto `develop` (468 T278: the direct route's tick of a task whose
+/// box a filing put on `develop` and main lacks): `staging` takes it by a merge first, as a filing's commit ([`filed`]), then `develop`
+/// moves onto it by the swap.
+///
+/// # Errors
+/// A path not spec-only, a merge into `staging` that does not go, a swap lost, or a git call that fails.
+pub fn carried(tree: &Path, d: &str, c: &str) -> Result<(), String> {
+    if let Some(p) = not_spec(tree, d, c)? {
+        return Err(format!("{} carries {p}, not spec-only", short(c)));
+    }
+    under_staging(tree, c)??;
+    match branches::advance(tree, DEVELOP, c, d)? {
+        Swap::Moved => Ok(()),
+        Swap::Lost(stands) => Err(format!(
+            "develop was moved meanwhile (to {})",
+            short(&stands)
+        )),
+    }
+}
+
 /// The correctness tier's move of `develop` to `green` (a snapshot or prefix it ran green, holding `base`), `develop` standing at
 /// `now` (`base` where nothing else moved it): `develop`'s new tip - `green`, or `green` merged with spec-only filings `develop` took
 /// meanwhile, `staging` holding the merge (the module's doc) - or `Err` naming the tip another writer moved it to.
