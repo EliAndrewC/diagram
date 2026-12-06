@@ -5,7 +5,7 @@
 //!
 //! WHY KEPT: 468 T163 (the GM 2026-12-05: "I keep seeing this stop hook error over and over again, which looks like it is costing us a
 //! lot of extra turns and tokens") - a line satisfying one Stop alone named two unworkable picks at alternate Stops (463 T151's repair
-//! r224 and 470 T115 from ~04:10Z), each a forced turn; and the GM's amendment to 470 T133 counts "a SCHED_OK pass naming why" as a
+//! r224 and 470 T115 from ~04:10Z), each a forced turn; and the GM's amendment to 470 T133 counts "a `SCHED_OK` pass naming why" as a
 //! recorded decision. WHY ITS OWN FILE, `sched-pass.json` of the git common directory: 468 T163 kept it in `pool-hold.json`
 //! (`crate::pool_hold`), so at 2026-12-05T23:33:41Z 468 T228 and 470 T136 read as "held for the GM's go" until the session lifted them
 //! by hand (470 T151, which retired the memory whole). A pass is no hold and is never said as one.

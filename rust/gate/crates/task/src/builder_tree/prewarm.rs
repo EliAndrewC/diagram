@@ -112,7 +112,7 @@ pub(super) fn idle(p: &Pool, tree: &Path, env: &Env) -> String {
     if let Some(full) = memuse::idle_room(env, &p.common) {
         return full;
     }
-    start(p, tree, (&base, &text(&head)), By::Release, env)
+    start(p, tree, (&base, &text(&head)), &By::Release, env)
 }
 
 /// THE PRE-WARM, STARTED (451 T316): where the commits `base..head` moved a file a crate's build reads, the tree's own gate starts
@@ -123,13 +123,13 @@ pub(super) fn start(
     p: &Pool,
     tree: &Path,
     (base, head): (&str, &str),
-    by: By,
+    by: &By,
     env: &Env,
 ) -> String {
     if !env.prewarm {
         return "builder-tree: no pre-warm (L7R_PREWARM=0)\n".to_owned();
     }
-    let fixup = match &by {
+    let fixup = match by {
         By::Handout { fixup } => fixup.as_ref(),
         By::Release => None,
     };
