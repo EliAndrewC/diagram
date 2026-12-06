@@ -945,3 +945,5 @@ fn under_the_staged_tiers_a_hand_tick_on_main_is_refused_but_a_landing_s_ticks()
         plain.stderr
     );
 }
+
+mod gm_box;

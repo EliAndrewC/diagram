@@ -358,11 +358,16 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     };
     // A TASK BUILT INSIDE ANOTHER'S SECTION (451 T307 part 2), its refusals asked above: its box says so, its stub goes
     let (new, host) = inside_box(dir, task, new, &line);
+    // 477 T08: the GM's box, the one left open, ticked with the task where his review is owed nothing and the close check passes
+    let (new, gm_said) = match gm_box(ask, new) {
+        Ok(done) => done,
+        Err(why) => return raised("tick", out, &err, &why),
+    };
     let remaining = l7r_shared::speckit::splitlines(&new)
         .iter()
         .filter(|l| l.starts_with("- [ ] "))
         .count();
-    if remaining == 0 {
+    if remaining == 0 && gm_said.as_ref().is_none_or(|(ticked, _)| !ticked) {
         // feature 375 FR-009/FR-014: the last tick closes the feature - its report and carried keys first; what the implementation check
         // printed passes through, as `close-check --reasons-json` let it (feature 449 T127)
         match closing(ask, &mut err) {
@@ -392,6 +397,9 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
         "ticked {shown}\n{remaining} task(s) still open in {}",
         rel.display()
     );
+    if let Some((_, said)) = &gm_said {
+        let _ = writeln!(out, "{said}");
+    }
     if let Some(h) = &host {
         match inside_written(ask, h) {
             Ok(said) => out.push_str(&said),
@@ -463,6 +471,36 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     };
     l7r_shared::usage::record(root, USAGE_LOG_TOOL, "step", outcome);
     reply(out, err, 0)
+}
+
+/// THE GM'S BOX TICKED WITH THE LAST TASK (477 T08): where the tick leaves the GM-review box the one open box, no row of
+/// gm-review.jsonl waits on the GM and the close check passes, the box is ticked in `new` as `make gm-reviewed` ticks it
+/// (`reviews::gm_review`, through the same check), so tasks.md agrees with the state rule, which reads such a feature closed (477 T04,
+/// T07). WHY: 385, 413, 431, 450 and 453 read closed or owing with their box left open, nothing ever ticking it. A row still
+/// unreviewed leaves the box to the GM, nothing said; an owed close check leaves it open, said - the task's tick stands either way.
+/// What it says: `(ticked, the line)`, none where the box is not the one left open or a row waits.
+fn gm_box(ask: &Ask, new: String) -> Raise<(String, Option<(bool, String)>)> {
+    let lines = l7r_shared::speckit::splitlines(&new);
+    let mut open = lines.iter().filter(|l| l.starts_with("- [ ] "));
+    let gm = match (open.next(), open.next()) {
+        (Some(only), None) if l7r_shared::speckit::gm_box_open(only) => (*only).to_owned(),
+        _ => return Ok((new, None)),
+    };
+    if l7r_shared::speckit::gm_rows(ask.dir)? > 0 {
+        return Ok((new, None));
+    }
+    let reasons = closing_reasons(ask)?;
+    if !reasons.is_empty() {
+        let said = format!(
+            "tick: the GM review box stays open - its close check owes: {}",
+            reasons.join("; ")
+        );
+        return Ok((new, Some((false, said))));
+    }
+    let ticked = new.replacen(&gm, &gm.replacen("- [ ] ", "- [x] ", 1), 1);
+    let said =
+        "tick: the GM review box ticked too - no row of his to review, the close check passed";
+    Ok((ticked, Some((true, said.to_owned()))))
 }
 
 /// `new`, the tasks' text with `task` ticked on `line`, with ` built inside T<host>` appended to that line where a section names the

@@ -1,0 +1,91 @@
+//! 477 T08: the last task's tick ticks the GM's review box where his review is owed nothing and the close check passes.
+
+use std::path::Path;
+
+use l7r_gate_core::ci::fixtures::put;
+
+use super::super::tick;
+use crate::tests::{ask, repo, root_of};
+
+/// 477 T08: the GM's review box, the one box the last task's tick leaves open, is ticked with it where no gm-review.jsonl row waits on
+/// the GM and the close check passes, as `make gm-reviewed` ticks it (`reviews::gm_review`), so tasks.md agrees with the state rule
+/// (477 T04, T07); a row still unreviewed, or a close check owed, keeps it open, said.
+#[test]
+fn the_last_tick_ticks_the_gm_box_where_no_row_waits_and_the_close_check_passes() {
+    let dir = repo("gm-box");
+    let root = root_of(&dir);
+    let d = root.join("specs/9001-x");
+    let gm = "- [ ] GM review (make gm-reviewed F=9001) [lands-open]\n";
+    let open = format!("- [x] T01 a\n- [ ] T02 b\n{gm}");
+    let tasks = |d: &Path| std::fs::read_to_string(d.join("tasks.md")).unwrap();
+    // each case from the same feature: its plan whole again and nothing archived (a tick moves T02's section and box)
+    let plan = std::fs::read_to_string(d.join("plan.md")).unwrap();
+    let reset = |text: &str| {
+        std::fs::write(d.join("plan.md"), &plan).unwrap();
+        let _ = std::fs::remove_file(d.join("plan-done.md"));
+        let _ = std::fs::remove_file(d.join("tasks-done.md"));
+        std::fs::write(d.join("tasks.md"), text).unwrap();
+    };
+    // the close check owed (no report.md): T02 ticks, the box stays open and the tick says what it owes
+    reset(&open);
+    let owed = tick(&ask(&root, &d, "T02", "n"), false, false);
+    assert_eq!(owed.code, 0, "{}", owed.stderr);
+    assert!(
+        owed.stdout.contains("1 task(s) still open"),
+        "{}",
+        owed.stdout
+    );
+    assert!(
+        owed.stdout.contains(
+            "tick: the GM review box stays open - its close check owes: 9001-x has no report.md"
+        ),
+        "{}",
+        owed.stdout
+    );
+    assert!(tasks(&d).contains(gm));
+    // a row the GM has not reviewed: the box is his, left open, nothing said
+    put(&d, "report.md", "# r\n");
+    put(&d, "gm-review.jsonl", "{\"finding\": \"f\"}\n");
+    reset(&open);
+    let waits = tick(&ask(&root, &d, "T02", "n"), false, false);
+    assert_eq!(waits.code, 0, "{}", waits.stderr);
+    assert!(
+        waits.stdout.contains("1 task(s) still open"),
+        "{}",
+        waits.stdout
+    );
+    assert!(!waits.stdout.contains("GM review box"), "{}", waits.stdout);
+    assert!(tasks(&d).contains(gm));
+    // every row reviewed and the close check passing: the box is ticked with the task, the feature closed
+    put(
+        &d,
+        "gm-review.jsonl",
+        "{\"finding\": \"f\", \"reviewed\": \"2026-12-06\"}\n",
+    );
+    reset(&open);
+    let closed = tick(&ask(&root, &d, "T02", "n"), false, false);
+    assert_eq!(closed.code, 0, "{}", closed.stderr);
+    assert!(
+        closed.stdout.contains("0 task(s) still open"),
+        "{}",
+        closed.stdout
+    );
+    assert!(
+        closed.stdout.contains(
+            "tick: the GM review box ticked too - no row of his to review, the close check passed"
+        ),
+        "{}",
+        closed.stdout
+    );
+    assert!(tasks(&d).contains("- [x] GM review (make gm-reviewed F=9001) [lands-open]\n"));
+    // a tick that leaves another task open asks nothing of the box
+    reset(&format!("- [ ] T01 a\n- [ ] T02 b\n{gm}"));
+    let early = tick(&ask(&root, &d, "T02", "n"), false, false);
+    assert_eq!(early.code, 0, "{}", early.stderr);
+    assert!(tasks(&d).contains(gm));
+    // a close check that cannot read its record raises, nothing written
+    reset(&open);
+    put(&d, "measurements.json", "5");
+    assert_eq!(tick(&ask(&root, &d, "T02", "n"), false, false).code, 1);
+    assert_eq!(tasks(&d), open);
+}
