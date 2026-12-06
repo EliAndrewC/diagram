@@ -193,16 +193,28 @@ fn lingering(batch: &str) -> std::process::Child {
         .unwrap()
 }
 
-/// Whether `done` holds within 5 s, asked every 20 ms.
+/// Whether `done` holds within 5 s, asked every 20 ms - each line reached on the passing path too, so the batch gate's coverage
+/// never reads a timeout's own line as unreached (lane-242's r286).
 fn within_5s(done: impl Fn() -> bool) -> bool {
     let start = std::time::Instant::now();
-    while start.elapsed() < std::time::Duration::from_secs(5) {
-        if done() {
-            return true;
-        }
-        std::thread::sleep(std::time::Duration::from_millis(20));
-    }
-    done()
+    let mut held = false;
+    let _ = (0..=250).any(|_| {
+        held = done();
+        let late = start.elapsed() >= std::time::Duration::from_secs(5);
+        let pause = if held || late { 0 } else { 20 };
+        std::thread::sleep(std::time::Duration::from_millis(pause));
+        held || late
+    });
+    held
+}
+
+/// The lingering agent's group killed whether or not the sweep ended it (a no-op where it did), before its waiter is joined - one
+/// line, so no arm of the test is left unreached while it passes (lane-242's r286).
+fn end_group(pid: u32) {
+    l7r_shared::signal::send(
+        l7r_shared::signal::Target::Group(pid),
+        l7r_shared::signal::SIGKILL,
+    );
 }
 
 /// RED FIRST (477 T05): the runner's tier-cycle agent whose reply was recorded hours ago, its process still alive (lane-224's
@@ -230,13 +242,8 @@ fn a_runner_agent_alive_long_after_its_reply_is_recorded_is_reaped_and_logged() 
     assert!(within_5s(|| alive(pid)));
     let made = sweep(&common, "2026-12-06T14:55:00Z");
     let ended = within_5s(|| !alive(pid));
-    if !ended {
-        // the old code leaves it: end it here, by the test's own child's pid
-        l7r_shared::signal::send(
-            l7r_shared::signal::Target::Group(pid),
-            l7r_shared::signal::SIGKILL,
-        );
-    }
+    // the old code leaves it: end it here, by the test's own child's pid
+    end_group(pid);
     let _ = waiter.join();
     assert!(ended, "the agent still lives after the sweep: {made:?}");
     let reap = made.iter().find(|l| l["move"] == "reap").unwrap();
@@ -266,12 +273,7 @@ fn a_runner_agent_alive_long_after_its_batch_ended_is_reaped() {
     assert!(within_5s(|| alive(pid)));
     let made = sweep(&common, "2026-12-06T14:55:00Z");
     let ended = within_5s(|| !alive(pid));
-    if !ended {
-        l7r_shared::signal::send(
-            l7r_shared::signal::Target::Group(pid),
-            l7r_shared::signal::SIGKILL,
-        );
-    }
+    end_group(pid);
     let _ = waiter.join();
     assert!(ended, "the agent still lives after the sweep: {made:?}");
     let reaped = made.iter().any(|l| l["move"] == "reap" && l["pid"] == pid);

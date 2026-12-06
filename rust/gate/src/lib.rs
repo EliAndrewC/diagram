@@ -183,6 +183,16 @@ pub fn cli_os(args: &[std::ffi::OsString]) -> Reply {
     }
 }
 
+/// `pool`: the pool walk and its index (feature 449 T220), its triple made a reply - kept out of `cli` to hold it under clippy's line cap (477 r286).
+fn pool_cli(args: &[String]) -> Reply {
+    let (stdout, stderr, code) = l7r_gate_pool::cli(args, &top());
+    Reply {
+        stdout,
+        stderr,
+        code,
+    }
+}
+
 /// The command line. `--version` is the one subcommand until the first port lands; an unknown one is refused by name, so a recipe that names a tool not yet ported fails rather than passes.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
@@ -271,14 +281,7 @@ pub fn cli(args: &[String]) -> Reply {
         // the shared differential runner (feature 449 T161): `--all`'s escape recorded in the guard log every escape writes to
         Some("diff-run") => diff_run(&args[1..]),
         // the pool walk and its index (feature 449 T220): `make pool-index`, and the review gate's `find`
-        Some("pool") => {
-            let (stdout, stderr, code) = l7r_gate_pool::cli(&args[1..], &top());
-            Reply {
-                stdout,
-                stderr,
-                code,
-            }
-        }
+        Some("pool") => pool_cli(&args[1..]),
         Some("make-docs") => make_docs::cli(&args[1..], &here()),
         // the layout resolver for the shell scripts (feature 463 T076, step 4's unit S0): one path for the tree it runs in
         Some("layout") => layout::cli(&args[1..], &here()),
