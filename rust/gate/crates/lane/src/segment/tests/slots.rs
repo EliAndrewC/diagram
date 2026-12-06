@@ -28,8 +28,8 @@ pub(super) fn head(n: usize) -> String {
 /// This process, as the sampler's pid file names a living sampler: its pid and start time.
 fn me() -> String {
     let pid = std::process::id();
-    let stat = std::fs::read_to_string(format!("/proc/{pid}/stat")).unwrap();
-    let start = stat
+    let proc_stat = std::fs::read_to_string(format!("/proc/{pid}/stat")).unwrap();
+    let start = proc_stat
         .rsplit_once(')')
         .unwrap()
         .1

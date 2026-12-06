@@ -89,7 +89,7 @@ Coverage's build and run alone are 90.3 min, 26% of every builder minute.
 | **all** | 27 | 349.6 | 135.6 | 39% | 14, 54.6, 184.8 | 12, 76.8, 153.6 | 1, 4.2, 11.2 |
 
 - **Compiling is 39% of the builders' time** (135.6 of 349.6 min). It is the largest part of `checks`, `lint-run` and
-  `test-run` above, and most of it is `cover-build` (61.1 min).
+  `test-run` above, and the largest part of it is `cover-build` (61.1 min, 45%).
 - **A tree still pre-warming costs more.** A fix-up whose tree was still pre-warming at its first compile spent 6.4 min
   compiling (76.8 / 12) against 3.9 min (54.6 / 14) on a warm tree: 50% of its span against 30%. 12 of the 27 started
   compiling while the pre-warm still ran.

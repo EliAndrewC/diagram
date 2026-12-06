@@ -223,3 +223,43 @@ fn pool_idle_counts_no_tree_the_runner_s_builder_holds() {
     runner(&common, "session");
     assert_eq!(idle(&clone, 1), Verdict::Quiet);
 }
+
+#[test]
+fn a_lint_only_early_fix_up_is_the_runner_s_while_its_head_start_runs_and_pool_idle_names_no_session_brief(
+) {
+    // 468 T238 (f283; r264, 2026-12-05): at lane-dispatch=runner an early fix-up's `fixup` line comes minutes before any `owed` line
+    // names it - the lint head start runs between (fixup 23:48:34Z, linted 23:56:30Z) - and pool-idle named it the session's pick
+    // in between, which briefed it into b2 at 23:50:43Z
+    let (_dir, clone) = super::clone_with_queue("runner-head-start");
+    let common = clone.join(".git");
+    runner(&common, "runner");
+    let fixup = r#"{"utc": "2026-12-05T23:48:34Z", "event": "fixup", "batch": "461-7", "n": 1, "repair": "r1", "base": "b", "ref": "refs/l7r/batch/461-7"}"#;
+    lane_with(&common, &[fixup]);
+    let o = offer(&common, &[]);
+    let (_, why) = o.passed.iter().find(|(r, _)| r.id == "r1").unwrap();
+    assert_eq!(why, RUNNER_OWNS);
+    let Verdict::Idle(pick) = idle(&clone, 3) else {
+        panic!("a free tree and READY work: idle")
+    };
+    assert!(!pick.tasks.contains("repair r1"), "{}", pick.tasks);
+    assert!(!pick.command.contains("REPAIR=r1"), "{}", pick.command);
+    lane_with(&common, &[fixup, fixup]);
+    assert_eq!(runner_owned(&common), ["r1"]);
+    // its head start ended with no owed line yet: nothing marks it the runner's any longer
+    let linted = r#"{"utc": "2026-12-05T23:56:30Z", "event": "linted", "batch": "461-7", "repair": "r1", "commit": "c"}"#;
+    lane_with(&common, &[fixup, linted]);
+    assert!(runner_owned(&common).is_empty());
+    // its owed line, moved: the runner's by its owed line, named once
+    lane_with(&common, &[fixup, linted, OWED_MOVED]);
+    assert_eq!(runner_owned(&common), ["r1"]);
+    lane_with(&common, &[fixup, OWED_MOVED]);
+    assert_eq!(runner_owned(&common), ["r1"]);
+    // a fix-up line naming no repair gives the runner nothing; at the session's dispatch none is the runner's
+    let bare =
+        r#"{"utc": "2026-12-05T23:48:00Z", "event": "fixup", "batch": "461-6", "repair": ""}"#;
+    lane_with(&common, &[bare]);
+    assert!(runner_owned(&common).is_empty());
+    runner(&common, "session");
+    lane_with(&common, &[fixup]);
+    assert!(runner_owned(&common).is_empty());
+}

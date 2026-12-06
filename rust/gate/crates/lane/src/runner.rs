@@ -32,7 +32,7 @@
 //! bring it (a hand landing held it), every batch's reset to `origin/main`, a landed batch that changed the lane's own code - and
 //! the launcher then rebuilds the tree's `l7r-gate` while the runner goes on as the binary before it. So before a batch is formed,
 //! and before an open one is resumed, the runner brings the tree, waits on its tool's build and compares that build's id with its
-//! own ([`tool_moved`]); where they differ it writes its `stop` line saying so and REPLACES ITSELF, `exec(3)`, with the tree's
+//! own ([`built::tool_moved`]); where they differ it writes its `stop` line saying so and REPLACES ITSELF, `exec(3)`, with the tree's
 //! launcher ([`work_cli`], [`exec_live`]), the batch not yet formed or left open for the new image's Recovery. The pid, the process
 //! group and the lock are kept - the lock's descriptor is handed down ([`LOCK_FD`], [`adopt`]), never let go - so there is no
 //! instant with no runner: a `make lane-stop` asked at any time names the pid the new image has, and `NOW=1` ends the group it is
@@ -98,7 +98,7 @@ pub const STOP_WAIT_S: f64 = 10.0;
 /// and a build longer than [`START_WAIT_S`] read as "holds no lock" of a
 /// runner that came up after it. So it is spawned with both set: the tool there is runs, stale or not, and none is built where there
 /// is none. The runner drops both at once ([`work_cli`]) - nothing it runs inherits them - and rebuilds its tool once it holds the
-/// lock, replacing itself where the build moved (461 T153's [`tool_moved`]).
+/// lock, replacing itself where the build moved (461 T153's [`built::tool_moved`]).
 pub const UNBUILT: [&str; 2] = ["L7R_GATE_STALE_OK", "L7R_GATE_NO_BUILD"];
 
 /// THE TOOLS FROM DEVELOP (464 T62; `scripts/hooks/lib/tool-source.sh`): set on the runner's spawn, its `exec` and its build's query
@@ -648,7 +648,7 @@ pub struct Run<'a> {
     /// The commit this runner's tool was built from (461 T153), its `start` line's `built`; empty where the launcher handed none.
     pub built: &'a str,
     /// Asked after the resume and after each step: the why, where either found the tree's tool no longer this runner's build
-    /// ([`tool_moved`]) and left its batch unformed or open - the loop ends with that `stop` line.
+    /// ([`built::tool_moved`]) and left its batch unformed or open - the loop ends with that `stop` line.
     pub moved: &'a dyn Fn() -> Option<String>,
 }
 

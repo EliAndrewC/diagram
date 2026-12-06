@@ -657,18 +657,7 @@ fn take(
             return refused(format!("{notes}{why}"));
         }
         let base = last_handout(&tree, &was, &based);
-        // a batch's fix-up runs `make crate-checks`: its pre-warm warms the coverage builds too (468 T229)
-        let fixup = at.is_some_and(|r| r.starts_with(start::BATCH));
-        match &share {
-            Some(share) => notes.push_str(&share.said),
-            None => notes.push_str(&prewarm::start(
-                p,
-                &tree,
-                (&base, &based),
-                prewarm::By::Handout { cover: fixup },
-                env,
-            )),
-        }
+        notes.push_str(&warmed(p, &tree, (&base, &based), at, share.as_ref(), env));
         return reply(format!("{}\n", tree.display()), notes, 0);
     }
     if blocked {
@@ -687,6 +676,29 @@ fn take(
         return built_cold(p, cold, tasks, feature, how.kept, env);
     }
     keep::cold_kept(p, cold_at(cold, &start), tasks, feature, keep, env)
+}
+
+/// What a warm handout says of its pre-warm: a measurement's share note in place of one (470 T47), else the pre-warm started
+/// from `base` - a batch's fix-up runs `make crate-checks`, so its pre-warm warms the coverage builds too (468 T229).
+fn warmed(
+    p: &Pool,
+    tree: &Path,
+    (base, based): (&str, &str),
+    at: Option<&str>,
+    share: Option<&memuse::Share>,
+    env: &Env,
+) -> String {
+    if let Some(share) = share {
+        return share.said.clone();
+    }
+    let fixup = at.is_some_and(|r| r.starts_with(start::BATCH));
+    prewarm::start(
+        p,
+        tree,
+        (base, based),
+        prewarm::By::Handout { cover: fixup },
+        env,
+    )
 }
 
 /// A cold handout built on its tasks' done commits as a warm one is (found by 461 T96: it applied none, so a repair's or a closing

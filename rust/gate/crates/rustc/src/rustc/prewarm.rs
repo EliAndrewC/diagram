@@ -526,18 +526,12 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
     let mut todo = jobs(world, &crates, &covers);
     // whether every test build and lint pass, and every coverage build, it ran ended green: each base advances on its own
     let (mut green, mut green_covers) = (true, true);
-    let _ = writeln!(
-        out,
-        "prewarm: {} crate(s) whose build moved since {since}",
-        crates.len()
+    said_moved(
+        &mut out,
+        (&crates, since),
+        covered.as_ref().map(|(base, _, how)| (base.as_str(), *how)),
+        &covers,
     );
-    if let Some((base, _, how)) = &covered {
-        let _ = writeln!(
-            out,
-            "prewarm: {} crate(s) whose coverage build moved since {base} ({how})",
-            covers.len()
-        );
-    }
     // the builds an earlier pre-warm, cut short, left warm at a commit since which nothing they read moved (468 T237, `warm.rs`)
     let mut warm = warm::Warm::read(dir.as_deref());
     let fresh = warm.leave_out(world, &kept, &head, &mut todo);
@@ -548,57 +542,17 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
         );
     }
     let until = Instant::now() + knobs.ceiling;
-    let tree = world
-        .root
-        .file_name()
-        .unwrap_or_default()
-        .to_string_lossy()
-        .into_owned();
     while let Some((manifest, job)) = todo.front().cloned() {
-        if let Some(now) = moved_on(world, &head) {
-            let _ = writeln!(out, "prewarm: the tree moved from {} to {} (a handout brought it on, or a commit was made) - it builds for a commit no longer there: {}", short(&head), short(&now), left(&todo, "left to it", "with them"));
-            break;
-        }
-        if real_run(world, knobs) {
-            let _ = writeln!(out, "prewarm: a run of the checks started in this tree and has the build from here - {}", left(&todo, "left to it", "with them"));
-            break;
-        }
-        if Instant::now() >= until {
-            let _ = writeln!(
-                out,
-                "prewarm: stopped at its ceiling of {} s ({CEILING}) - {}",
-                knobs.ceiling.as_secs(),
-                left(&todo, "not built", "not run")
-            );
+        if let Some(why) = stop_before(world, knobs, &head, &todo, until) {
+            out.push_str(&why);
             break;
         }
         let (words, _) = job.words(world, &manifest);
-        let who = format!(
-            "{tree} (pid {}, pre-warm): cargo {}\n",
-            std::process::id(),
-            words.join(" ")
-        );
-        let slots = world.slots.count > 0;
-        let hold = slots
-            .then(|| slot::free_now(&world.slots, &who))
-            .flatten()
-            .filter(|_| slot::spare(&world.slots));
-        if slots && hold.is_none() {
+        let Ok(hold) = spare_slot(world, &manifest, &words) else {
             // no slot free, or none spare beside it: a real compile's first
             std::thread::sleep(knobs.poll);
             continue;
-        }
-        // its start mark (470 T49, `slot/mark.rs`), closed by its `prewarm` line - `room` where `free_now` took a room slot (472 T11)
-        if let Some(h) = &hold {
-            let crates = [shown(world, &manifest)];
-            slot::mark::held(
-                world,
-                &world.slots.dir,
-                h.mark_as("wide"),
-                "prewarm",
-                &crates,
-            );
-        }
+        };
         let began = Instant::now();
         let told = job.told(world, &manifest, &kept);
         let end = build(world, &manifest, job, &told, knobs, hold, until);
@@ -634,18 +588,112 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
             todo.retain(|(m, j)| *m != manifest || *j == Job::Test);
         }
     }
-    // the coverage builds come before the lint passes, so a pre-warm cut short among the passes still advances the coverage base
+    advance(
+        dir.as_deref(),
+        &head,
+        &todo,
+        (green, cover && green_covers),
+        &warm,
+    );
+    said(out, 0)
+}
+
+/// Each base the pre-warm earned, advanced to `head`: the test builds' where none is left in `todo` and all it ran ended green,
+/// the coverage builds' likewise (`covers_green` false where it built none asked) - the coverage builds come before the lint
+/// passes, so a pre-warm cut short among the passes still advances the coverage base; the warm builds kept as they stand.
+fn advance(
+    dir: Option<&Path>,
+    head: &str,
+    todo: &VecDeque<(PathBuf, Job)>,
+    (green, covers_green): (bool, bool),
+    warm: &warm::Warm,
+) {
     let left = |cover: bool| todo.iter().any(|(_, j)| (*j == Job::Cover) == cover);
     let advanced = !left(false) && green && !head.is_empty();
-    let covers_advanced = cover && !left(true) && green_covers && !head.is_empty();
+    let covers_advanced = covers_green && !left(true) && !head.is_empty();
     if advanced {
-        warm_at(dir.as_deref(), BUILT, &head);
+        warm_at(dir, BUILT, head);
     }
     if covers_advanced {
-        warm_at(dir.as_deref(), COVER_BUILT, &head);
+        warm_at(dir, COVER_BUILT, head);
     }
     warm.keep(advanced, covers_advanced);
-    said(out, 0)
+}
+
+/// The pre-warm's opening lines: how many crates' builds moved since `since`, and with `--cover` how many coverage builds moved
+/// since their base and why that base.
+fn said_moved(
+    out: &mut String,
+    (crates, since): (&[PathBuf], &str),
+    covered: Option<(&str, &str)>,
+    covers: &[PathBuf],
+) {
+    let _ = writeln!(
+        out,
+        "prewarm: {} crate(s) whose build moved since {since}",
+        crates.len()
+    );
+    if let Some((base, how)) = covered {
+        let _ = writeln!(
+            out,
+            "prewarm: {} crate(s) whose coverage build moved since {base} ({how})",
+            covers.len()
+        );
+    }
+}
+
+/// Why the pre-warm builds nothing more, asked before each build: the tree moved on from `head` (468 T240), a real run of the
+/// checks started in it, or its ceiling `until` passed - the line it ends on, `todo` named as left; none where it goes on.
+fn stop_before(
+    world: &World,
+    knobs: &Knobs,
+    head: &str,
+    todo: &VecDeque<(PathBuf, Job)>,
+    until: Instant,
+) -> Option<String> {
+    if let Some(now) = moved_on(world, head) {
+        return Some(format!("prewarm: the tree moved from {} to {} (a handout brought it on, or a commit was made) - it builds for a commit no longer there: {}\n", short(head), short(&now), left(todo, "left to it", "with them")));
+    }
+    if real_run(world, knobs) {
+        return Some(format!(
+            "prewarm: a run of the checks started in this tree and has the build from here - {}\n",
+            left(todo, "left to it", "with them")
+        ));
+    }
+    (Instant::now() >= until).then(|| {
+        format!(
+            "prewarm: stopped at its ceiling of {} s ({CEILING}) - {}\n",
+            knobs.ceiling.as_secs(),
+            left(todo, "not built", "not run")
+        )
+    })
+}
+
+/// The build slot a pre-warm build of cargo `words` takes, asked as this tree's pre-warm: none where the machine has no slots, one free at once with another spare beside it
+/// (`Err` where there is no such slot - a real compile's first), its start mark written (470 T49, `slot/mark.rs`, closed by its
+/// `prewarm` line; `room` where `free_now` took a room slot, 472 T11).
+fn spare_slot(world: &World, manifest: &Path, words: &[String]) -> Result<Option<slot::Hold>, ()> {
+    if world.slots.count == 0 {
+        return Ok(None);
+    }
+    let tree = world.root.file_name().unwrap_or_default().to_string_lossy();
+    let who = format!(
+        "{tree} (pid {}, pre-warm): cargo {}\n",
+        std::process::id(),
+        words.join(" ")
+    );
+    let hold = slot::free_now(&world.slots, &who)
+        .filter(|_| slot::spare(&world.slots))
+        .ok_or(())?;
+    let crates = [shown(world, manifest)];
+    slot::mark::held(
+        world,
+        &world.slots.dir,
+        hold.mark_as("wide"),
+        "prewarm",
+        &crates,
+    );
+    Ok(Some(hold))
 }
 
 /// THE TREE'S `prewarm.lock`, WAITED FOR (468 T240): asked once each poll until `knobs.lock_s` passes - a pre-warm an idle tree's

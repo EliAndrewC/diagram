@@ -49,6 +49,25 @@ fn fast(key: &str) -> Option<String> {
     }
 }
 
+/// A fake brief shell printing a fix-up's marker on `pool`, and a fake `claude` running `script`: their paths as the lane's
+/// environment names them.
+fn brief_and_claude(w: &World, pool: &std::path::Path, script: &str) -> (String, String) {
+    let shell = w.dir.path().join("shell");
+    l7r_gate_core::write_executable(
+        &shell,
+        &format!(
+            "#!/bin/sh\necho 'BUILDER-BRIEF 461 T01 KIND=fixup JOBS=1 TREE={}'\n",
+            pool.display()
+        ),
+    );
+    let claude = w.dir.path().join("claude");
+    l7r_gate_core::write_executable(&claude, script);
+    (
+        shell.to_string_lossy().into_owned(),
+        claude.to_string_lossy().into_owned(),
+    )
+}
+
 fn seen(w: &World) -> String {
     std::fs::read_to_string(w.common.join("seen"))
         .unwrap()
@@ -750,20 +769,7 @@ fn at_lane_dispatch_runner_the_early_fix_up_starts_its_builder_while_the_gate_st
     .unwrap();
     let pool = w.dir.path().join("pool-t1");
     std::fs::create_dir_all(&pool).unwrap();
-    let shell = w.dir.path().join("shell");
-    l7r_gate_core::write_executable(
-        &shell,
-        &format!(
-            "#!/bin/sh\necho 'BUILDER-BRIEF 461 T01 KIND=fixup JOBS=1 TREE={}'\n",
-            pool.display()
-        ),
-    );
-    let claude = w.dir.path().join("claude");
-    l7r_gate_core::write_executable(&claude, "#!/bin/sh\necho started\n");
-    let (shell, claude) = (
-        shell.to_string_lossy().into_owned(),
-        claude.to_string_lossy().into_owned(),
-    );
+    let (shell, claude) = brief_and_claude(&w, &pool, "#!/bin/sh\necho started\n");
     let env = move |k: &str| match k {
         crate::dispatch::builder::SHELL => Some(shell.clone()),
         crate::dispatch::PROGRAM => Some(claude.clone()),
@@ -868,20 +874,7 @@ fn at_lane_dispatch_runner_an_appended_red_rides_the_builder_at_work_for_its_han
     .unwrap();
     let pool = w.dir.path().join("pool-t1");
     std::fs::create_dir_all(&pool).unwrap();
-    let shell = w.dir.path().join("shell");
-    l7r_gate_core::write_executable(
-        &shell,
-        &format!(
-            "#!/bin/sh\necho 'BUILDER-BRIEF 461 T01 KIND=fixup JOBS=1 TREE={}'\n",
-            pool.display()
-        ),
-    );
-    let claude = w.dir.path().join("claude");
-    l7r_gate_core::write_executable(&claude, "#!/bin/sh\necho \"$2\"\nexec sleep 30\n");
-    let (shell, claude) = (
-        shell.to_string_lossy().into_owned(),
-        claude.to_string_lossy().into_owned(),
-    );
+    let (shell, claude) = brief_and_claude(&w, &pool, "#!/bin/sh\necho \"$2\"\nexec sleep 30\n");
     // the first builder, as the gate's end started it: alive, in the pool tree, the batch's marker on it
     let old = crate::dispatch::start_in(
         &w.common,
@@ -915,7 +908,7 @@ fn at_lane_dispatch_runner_an_appended_red_rides_the_builder_at_work_for_its_han
     let proc = std::path::Path::new("/proc");
     // given the time a stop would take to land, the builder at work still lives
     std::thread::sleep(std::time::Duration::from_millis(300));
-    let lives = l7r_shared::lane_wake::agent::lives(proc, u64::from(old.pid), "lane-1");
+    let alive = l7r_shared::lane_wake::agent::lives(proc, u64::from(old.pid), "lane-1");
     let lines = w.lane();
     let owed = lines
         .iter()
@@ -925,7 +918,7 @@ fn at_lane_dispatch_runner_an_appended_red_rides_the_builder_at_work_for_its_han
         .clone();
     let new = owed["pid"].as_u64().unwrap_or(0);
     crate::dispatch::builder::stop(&[old.pid]);
-    assert!(lives, "the builder at work is never stopped");
+    assert!(alive, "the builder at work is never stopped");
     assert_eq!(new, u64::from(old.pid));
     assert_eq!(
         (owed["moved"].clone(), owed["builder"].clone()),
