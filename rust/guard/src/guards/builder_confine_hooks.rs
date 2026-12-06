@@ -54,6 +54,7 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
+mod background;
 mod plan;
 
 /// The escape's token, in a Bash command or opening a line of the brief.
@@ -213,6 +214,28 @@ fn fresh_mktemp(real: &Path) -> bool {
 /// The verdict on `event`, the places outside a builder's tree it may write given by prefix in `open` (the tests' seam: a fixture
 /// lies under `TMPDIR`, which may itself lie in Claude's scratch).
 pub(crate) fn judge(event: &Event, session: &Session, open: &[String], home: &str) -> Vec<Answer> {
+    let said = confine(event, session, open, home);
+    let null = Value::Null;
+    let input = event.input.get("tool_input").unwrap_or(&null);
+    // 468 T263: a call the confinement lets through, a builder's long make in the background, runs in the foreground
+    match background::long(input).filter(|_| said.is_empty() && event.tool() == "Bash") {
+        Some(target) if builder(&event.input).is_some() => {
+            log::fire(
+                "builder-confine",
+                "rewrote",
+                &target,
+                "background-make",
+                &event.input,
+                session,
+            );
+            background::rewrite(input, &target)
+        }
+        _ => said,
+    }
+}
+
+/// The confinement's verdict on `event`: its writes and its plan reads.
+fn confine(event: &Event, session: &Session, open: &[String], home: &str) -> Vec<Answer> {
     let null = Value::Null;
     let input = event.input.get("tool_input").unwrap_or(&null);
     let shell = event.tool() == "Bash";

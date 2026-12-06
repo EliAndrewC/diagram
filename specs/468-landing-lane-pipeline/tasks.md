@@ -48,6 +48,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T267 [bugfix] a tier review's carried finding is filed twice into the feature's tasks.md: 470 T168 (lane-225's f293) stood twice on the coordinator's HEAD f3451752dc 2026-12-06 ~06:25Z, and 470 T138 on 2026-12-05 the same way; the coordinator removed the second copy by hand each time; find which path writes the box a second time and make the filing idempotent by finding id; red-first on the path found
       research: rendering
+- [ ] T268 static_runs_hooks/order.rs contradicts 468 T263's foreground rewrite and misses headless builders: its make decide notice to a builder (review tier builder) says start make builder-checks with run_in_background: true, which builder_confine_hooks/background.rs now runs in the foreground, and its builder test is agent_id alone, so a headless --agent builder (shared::context::headless) is told the main session's closing-checks wording and refused a foreground closing check; reword the notice to the foreground call and read a builder by shared::context::builder_transcript
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

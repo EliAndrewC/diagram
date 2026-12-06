@@ -391,3 +391,55 @@ fn the_lane_runner_s_headless_builder_is_confined() {
     crate::shared::env::unset("L7R_LANE_AGENT");
     assert!(refusal(&refused).is_some_and(|t| t.contains(&w.tree.display().to_string())));
 }
+
+/// A builder's Bash call of `cmd` with run_in_background (468 T263).
+fn background(w: &World, agent: &str, cmd: &str) -> Vec<Answer> {
+    let input = json!({"command": cmd, "run_in_background": true, "description": "d"});
+    w.ask(agent, "Bash", &input, &w.clone)
+}
+
+#[test]
+fn a_builder_s_long_make_in_the_background_is_run_in_the_foreground() {
+    let w = world("background", &["T06"], "");
+    let tree = w.tree.display();
+    for target in ["crate-checks", "lint-fix", "builder-checks", "rust-test"] {
+        let cmd = format!(
+            "cd {tree} && make {target} CRATE=rust/guard > {}/scratch/log 2>&1",
+            w.base.display()
+        );
+        let said = background(&w, "a1", &cmd);
+        let [Answer::Rewrite(ti), Answer::Notice(text)] = &said[..] else {
+            panic!("{target}: {said:?}")
+        };
+        // the same call, in the foreground at the harness's longest timeout
+        assert_eq!(ti["command"], json!(cmd));
+        assert_eq!(ti["run_in_background"], json!(false));
+        assert_eq!(ti["timeout"], json!(600_000));
+        assert_eq!(ti["description"], json!("d"));
+        assert!(text.contains(&format!("`make {target}`")), "{text}");
+        let wait = text.contains("timeout 170 tail --pid=<pid> -f /dev/null");
+        assert!(wait, "{text}");
+    }
+}
+
+#[test]
+fn a_background_call_the_rule_does_not_name_passes() {
+    let w = world("bg-pass", &["T06"], "");
+    let tree = w.tree.display();
+    // another target, a mention, a foreground call
+    assert!(background(&w, "a1", &format!("cd {tree} && make plan-section T=T06")).is_empty());
+    assert!(background(&w, "a1", "echo 'make crate-checks CRATE=x'").is_empty());
+    let fore = json!({"command": format!("cd {tree} && make crate-checks CRATE=rust/guard")});
+    assert!(w.ask("a1", "Bash", &fore, &w.clone).is_empty());
+    // the main session and an agent with no marker
+    let cmd = format!("cd {tree} && make crate-checks CRATE=rust/guard");
+    assert!(background(&w, "", &cmd).is_empty());
+    assert!(background(&w, "a9", &cmd).is_empty());
+}
+
+#[test]
+fn a_write_outside_its_tree_is_refused_before_the_background_rule() {
+    let w = world("bg-write", &["T06"], "");
+    let said = background(&w, "a1", "make crate-checks CRATE=rust/guard > notes.txt");
+    assert!(refusal(&said).is_some(), "{said:?}");
+}

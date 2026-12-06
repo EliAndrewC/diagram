@@ -75,6 +75,13 @@ kind that changes source stops at the FIRST TIER's checks (TWO TIERS, below): th
   repeated until it ends - the wait the block's CHECKS line names (464 T83's stop rule names the same). The background run stands
   only where a plan section or `make decide` runs beside it (review-tier `builder`); under a later review tier a builder writes
   neither, so it has none, and `static_runs_hooks/order.rs`'s foreground refusal (451 T55) does not hold such a builder.
+  HELD BY A GUARD (468 T263): a builder's `run_in_background` call of `make crate-checks`, `lint-fix`, `builder-checks` or
+  `rust-test` is rewritten to the same call in the foreground at timeout 600000 ms (`builder_confine_hooks/background.rs`), at
+  every review tier. WHY: the harness kills a headless run's background call at 10 minutes and the run is lost - lane-224's fix-up
+  r273's `make crate-checks`, killed at 05:26:18.9Z with its tests green, cost 9.9 min run again (2 kills in 79 headless builder
+  transcripts since 2026-12-04), while a foreground call the harness moved to the background ran on to its end (16 and 14 min;
+  `dev/measurements/2026-12-06/468-t252-partial-rerun/results.md`). Wait on a moved call as above, its pid from `fuser <its output
+  file>`.
 - A CHANGED GUARD'S MESSAGES ARE CHECKED IN THE FIRST TIER (470 T09): `make guard-messages SUITE=<guard>` runs that guard's suite
   (every shard) through `tests/hooks/hookrun.sh` into the tree's store, stamped at the key the full run computes, and judges its
   wordings alone - with that guard's list-growing worst cases (`suite_tools/messages/worst.rs`, `--only=`), no other guard's; red on a
