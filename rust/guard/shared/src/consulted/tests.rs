@@ -47,18 +47,16 @@ fn a_url_is_normalized_as_the_measurement_did() {
     );
 }
 
+// GUARD_EDIT_OK: feature 476 T09 - step 11 unit R-G7: the ledger's worlds built in the develop branch layout, the clone's cases gone
 #[test]
-fn the_ledger_lives_under_the_mirror() {
+fn the_ledger_lives_under_the_checkout() {
     clear();
     let d = TempDir::new("consulted-home");
-    std::fs::create_dir_all(d.join("m/.clones/c/.git")).unwrap();
-    std::fs::create_dir_all(d.join("m/.clones/c/sub")).unwrap();
-    let root = repo_root(Some(&d.join("m/.clones/c/sub")));
-    assert!(root.ends_with("m/.clones/c"));
-    assert_eq!(
-        home(&root),
-        root.parent().unwrap().parent().unwrap().join(".specify")
-    );
+    std::fs::create_dir_all(d.join("m/.git")).unwrap();
+    std::fs::create_dir_all(d.join("m/sub")).unwrap();
+    let root = repo_root(Some(&d.join("m/sub")));
+    assert!(root.ends_with("m"));
+    assert_eq!(home(&root), root.join(".specify"));
     assert_eq!(home(Path::new("/x/y")), Path::new("/x/y/.specify"));
     assert_eq!(repo_root(Some(Path::new("/"))), Path::new("/"));
     assert!(repo_root(None).is_absolute());
@@ -68,32 +66,24 @@ fn the_ledger_lives_under_the_mirror() {
 }
 
 #[test]
-fn the_ledger_lives_under_the_main_checkout_in_either_layout() {
+fn the_ledger_lives_under_the_main_checkout_from_every_tree() {
     clear();
-    // today's: a tree beside the clone (`<clone>-b1`, its `.git` a file) reads the mirror's `.specify/`, as the clone does
-    let d = TempDir::new("consulted-home-layout");
-    let mirror = std::fs::canonicalize(d.path()).unwrap().join("diagram");
-    let common = mirror.join(".clones/c/.git");
-    std::fs::create_dir_all(&common).unwrap();
-    let b1 = mirror.join(".clones/c-b1");
-    crate::checks::testkit::worktree(&common, &b1, "c-b1");
-    std::fs::create_dir_all(b1.join("sub")).unwrap();
-    let root = repo_root(Some(&b1.join("sub")));
-    assert_eq!((root.clone(), home(&root)), (b1, mirror.join(".specify")));
-    // the new layout, before and after the registry names the coordinator: every tree reads the checkout's `.specify/`
-    for named in [false, true] {
-        let checkout = crate::checks::testkit::new_layout("consulted-home-new", named);
-        for tree in [".worktrees/coordinator", ".worktrees/b1"] {
-            let root = repo_root(Some(&checkout.join(tree)));
-            assert_eq!(home(&root), checkout.join(".specify"), "{tree}");
-        }
-        assert_eq!(home(&checkout), checkout.join(".specify"));
+    // the registry naming the coordinator: every tree, and the checkout, reads the checkout's `.specify/`
+    let checkout = crate::checks::testkit::new_layout("consulted-home-new", true);
+    for tree in [".worktrees/coordinator", ".worktrees/b1"] {
+        std::fs::create_dir_all(checkout.join(tree).join("sub")).unwrap();
+        let root = repo_root(Some(&checkout.join(tree).join("sub")));
+        assert_eq!(root, checkout.join(tree));
+        assert_eq!(home(&root), checkout.join(".specify"), "{tree}");
     }
-    // a `.git` file naming no gitdir: the old rule, the parent's parent under `.clones`
-    let odd = mirror.join(".clones/odd");
-    std::fs::create_dir_all(&odd).unwrap();
-    std::fs::write(odd.join(".git"), "not a pointer\n").unwrap();
-    assert_eq!(home(&odd), mirror.join(".specify"));
+    assert_eq!(home(&checkout), checkout.join(".specify"));
+    // a `.git` file naming no gitdir answers itself, a stale `.clones/` entry too: no tree stands there in this layout
+    for odd in [".worktrees/odd", ".clones/odd"] {
+        let odd = checkout.join(odd);
+        std::fs::create_dir_all(&odd).unwrap();
+        std::fs::write(odd.join(".git"), "not a pointer\n").unwrap();
+        assert_eq!(home(&odd), odd.join(".specify"));
+    }
 }
 
 #[test]

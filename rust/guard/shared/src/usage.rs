@@ -90,29 +90,18 @@ mod tests {
         assert_eq!(exited(0), "passed");
     }
 
+    // GUARD_EDIT_OK: feature 476 T09 - step 11 unit R-G7: the layout case built in the develop branch layout alone
     #[test]
-    fn a_run_in_any_tree_of_either_layout_is_logged_in_the_shared_common_directory() {
-        // today's: a tree beside the clone, its `.git` a file, logs in the clone's `.git`
-        let d = dir("usage-layout-clone");
-        let clones = std::fs::canonicalize(&d).unwrap().join("diagram/.clones");
-        let common_c = clones.join("c/.git");
-        std::fs::create_dir_all(&common_c).unwrap();
-        let b1 = clones.join("c-b1");
-        crate::checks::testkit::worktree(&common_c, &b1, "c-b1");
-        assert_eq!(common(&b1), Some(common_c.clone()));
-        record(&b1, "t", "step", "ran");
-        assert!(common_c.join(FILE).is_file());
-        // the new layout, before and after the registry names the coordinator: the checkout's `.git`, read from the files alone
-        for named in [false, true] {
-            let checkout = crate::checks::testkit::new_layout("usage-layout-new", named);
-            for tree in [".worktrees/coordinator", ".worktrees/b1"] {
-                let (got, want) = (common(&checkout.join(tree)), checkout.join(".git"));
-                assert_eq!(got, Some(want), "{tree}");
-            }
-            record(&checkout.join(".worktrees/b1"), "t", "step", "ran");
-            let text = std::fs::read_to_string(checkout.join(".git").join(FILE)).unwrap();
-            assert_eq!(text.lines().count(), 1);
+    fn a_run_in_any_tree_is_logged_in_the_shared_common_directory() {
+        // the registry naming the coordinator: every tree's run, read from the files alone, logs in the checkout's `.git`
+        let checkout = crate::checks::testkit::new_layout("usage-layout-new", true);
+        for tree in [".worktrees/coordinator", ".worktrees/b1"] {
+            let (got, want) = (common(&checkout.join(tree)), checkout.join(".git"));
+            assert_eq!(got, Some(want), "{tree}");
+            record(&checkout.join(tree), "t", "step", "ran");
         }
+        let text = std::fs::read_to_string(checkout.join(".git").join(FILE)).unwrap();
+        assert_eq!(text.lines().count(), 2);
     }
 
     #[test]
