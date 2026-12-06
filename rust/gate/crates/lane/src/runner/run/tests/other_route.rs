@@ -135,7 +135,7 @@ fn a_line_from_before_batches_keys_by_its_at() {
 }
 
 /// A hand-in of feature 463 (no `specs/463*` directory in the world, so its tick is refused by FEATURE, "463: no single specs/463*
-/// directory", the same words for each of its tasks) pushed to `origin/main` by hand, on main as the clone last fetched it.
+/// directory", the same words for each of its tasks) pushed to `origin/main` by hand, on main as the coordinator's tree last fetched it.
 fn refused_by_feature(w: &World, task: &str) -> String {
     git(&w.clone, &["fetch", "-q", "origin"]);
     let one = w.hand_in("463", task, &format!("{task}.txt"), "a\n");

@@ -8,7 +8,7 @@
 //! change the LAST such line holds is put off while `origin/main` stands at its `main` and its recheck is not due
 //! ([`HOLD_RECHECK_S`], the staged setting's knob, 464 T01: the first pass alone reads whether a row still refuses, and it runs before
 //! the gate). A landing moves main - the holding task's, by the lane or by hand - so the held change is asked again after it; a hold
-//! that ends without main moving (the clone's mark moved) is asked at the recheck. Later hand-ins land past a put-off change: it
+//! that ends without main moving (the coordinator tree's mark moved) is asked at the recheck. Later hand-ins land past a put-off change: it
 //! cannot land while its hold stands, and cutting the batch at it stood every later hand-in behind it (the incident of 2026-11-28,
 //! T123's line). The hold's coordinator line is written once a hold (`again` false): a recheck held again says nothing new and its
 //! batch's own line is not written where it landed and ejected nothing. Labels: the recheck a GUESS knob (shared); putting the held
@@ -22,7 +22,8 @@ use super::snapshot::HOLD_RECHECK_S;
 use super::{git, named, Lane, Run};
 use crate::log::HandIn;
 
-/// `origin/main` in the clone, as the step and a batch's end read it (no fetch: the lane's pushes and the clone's own move it).
+/// `origin/main` read from the coordinator's tree, as the step and a batch's end read it (no fetch: the lane's pushes and the coordinator's
+/// own move it).
 fn main_of(l: &Lane) -> String {
     git(&l.coordinator_tree(), &["rev-parse", "origin/main"])
         .1

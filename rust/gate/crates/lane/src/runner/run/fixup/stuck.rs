@@ -4,7 +4,7 @@
 //! session, woken only by the lane's lines, heard nothing. So, at each poll of a batch still awaiting its fix-up's commit
 //! ([`super::poll`]):
 //!
-//! 1. SUPERSEDED ([`superseded`]): where `origin/main` (as the clone last fetched it: no fetch a poll) holds every change of the batch
+//! 1. SUPERSEDED ([`superseded`]): where `origin/main` (as the repository last fetched it: no fetch a poll) holds every change of the batch
 //!    not ejected - by the lane's one rule of carried, `builder_done::held_by`, of which ancestry is the plain case and the direct
 //!    route's cherry-pick the other - the batch ends itself with no ruling: one `landed` line, `landed` empty (the lane landed
 //!    nothing) and an `ended` object (`by` the lane's runner, `why` [`SUPERSEDED`], `on_main` the changes), its ref deleted, the pool

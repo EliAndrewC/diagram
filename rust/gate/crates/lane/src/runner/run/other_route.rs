@@ -205,7 +205,7 @@ pub(super) fn said_before(lane: &[serde_json::Value], rode: &BTreeSet<String>, w
     !rode.is_empty() && rode.iter().all(|k| gave.iter().any(|x| keyed(x, k)))
 }
 
-/// THE STEP'S TICKS (`super::step`, before it deletes the landed hand-ins' done refs): asked of the clone's `origin/main` first, so a
+/// THE STEP'S TICKS (`super::step`, before it deletes the landed hand-ins' done refs): asked of the coordinator's tree's `origin/main` first, so a
 /// step with nothing to tick brings no tree; else the lane's tree brought to `origin/main` and [`tick`] there.
 ///
 /// # Errors
@@ -217,16 +217,17 @@ pub(super) fn at_step(
     landed: &BTreeSet<String>,
 ) -> Result<(), String> {
     let all = all_hand_ins(l.common);
-    let clone = l.coordinator_tree();
+    let coordinator = l.coordinator_tree();
     // AN EJECTED HAND-IN ITS REPAIR LANDED (468 T127, `log::repaired_on`): read landed here, by its repair's id, and ticked
     let pool = log::lines_of(&l.common.join(l7r_shared::builder_queue::LOG));
     let lane = log::read(l.common);
     let mut landed = landed.clone();
-    landed.extend(log::repaired_on(&clone, "origin/main", hand_ins, &lane, &pool).into_keys());
+    landed
+        .extend(log::repaired_on(&coordinator, "origin/main", hand_ins, &lane, &pool).into_keys());
     let fixed = repaired(&landed, &lane);
-    let staging = staging_tip(l, &clone);
+    let staging = staging_tip(l, &coordinator);
     let at_main = ("origin/main", staging.as_deref());
-    if open_on(&clone, at_main, (hand_ins, &all), (&landed, &fixed)).is_empty() {
+    if open_on(&coordinator, at_main, (hand_ins, &all), (&landed, &fixed)).is_empty() {
         return Ok(());
     }
     let tree = super::bring::reset(l, "the step")?;

@@ -6,7 +6,7 @@
 
 use super::*;
 
-/// The hand-ins `shas` landed on `origin/main` by another route (the coordinator's direct route): merged on the clone's `main` and
+/// The hand-ins `shas` landed on `origin/main` by another route (the coordinator's direct route): merged on the coordinator's tree's `main` and
 /// pushed.
 fn land_by_hand(w: &World, shas: &[&str]) {
     for sha in shas {
