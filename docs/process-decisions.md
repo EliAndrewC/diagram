@@ -1429,6 +1429,16 @@ crate-checks 32.1 over 3, builder-done 1.3, one kill; r270 13.8, 2.5, 0.5). Over
 `lint --fix` steps took 86.5 min (61%), 37.9 of it inside `make crate-checks`. No new lever priced beyond T262 and T263; filed 468
 T266, the tool marking a crate unchanged since its last clean lint, so T262's saving is read per window.
 
+**T262's saving priced by the tool** (468 T266, 2026-12-06 ~06:45Z;
+`dev/measurements/2026-12-06/468-t266-fixup-lint-unchanged/results.md`, its output `fixup-builders.txt`): `make fixup-builders`
+now marks each crate a run lint-fixed `first`, `changed` or `UNCHANGED since <run>`, against its builder's last clean `lint --fix`
+of it, from the transcript's edits (`fixup_builders/edits.rs`); `(dep edited)` where only a crate it builds on was edited. Over
+T264's 4 finished fix-ups (142.5 min), 9 crate lints (23.6 min) were UNCHANGED, 10.1 min of them with no dependency edited: T262
+saves 10.1 to 23.6 min (7% to 17%). It agrees with T252's hand reading of r273 on 6 of its 7 UNCHANGED crates (19.7 of 21.3 min);
+the seventh, land at run b (1.65 min), sits in a red run whose per-crate verdict only the builder's log held, so the tool reads it
+`first` and errs low. Filed 468 T269, `lint --fix` writing each crate's verdict on a Phase line, so a red run's clean crates
+and T262's skips are read; not filed, a builder's `timeout N make` (19 such calls in 50 transcripts, one cut, 2.9 min).
+
 ## One repair builder for promotion's ejected commits (the GM, 2026-12-05)
 
 **DECIDED** (the GM, ~18:00Z, dictated: "I actually would like you to make this change now before we move forward"), after he

@@ -14,7 +14,10 @@ const LAUNCH_S: f64 = 300.0;
 /// The steps that end a crate-checks run's `lint --fix`: its first build, test or cover line.
 const HEAVY: [&str; 4] = ["build", "test", "cover-build", "cover-run"];
 
-/// One make run: its span (no end where its background task's notification never came), its targets, its `CRATE=` set, how it ended.
+/// One make run: its span (no end where its background task's notification never came), its targets, its `CRATE=` set, how it ended,
+/// and whether it ended GREEN - a result no error, a notification `completed`, and nothing in its result saying it failed
+/// ([`says_failed`]; a `timeout 170 make ...; echo exit=$?` is no error to the harness: r274's run 1, cut at exit 124) - and the crates its result's
+/// text names clean (`lint --fix on <dir>: ... lints clean`, `rustc/lint/fix.rs`'s line, where the builder showed it).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Run {
     pub start: f64,
@@ -23,6 +26,34 @@ pub struct Run {
     pub crates: Vec<String>,
     pub how: String,
     pub killed: bool,
+    pub green: bool,
+    pub named_clean: Vec<String>,
+}
+
+/// What make prints on stderr when a target fails or is cut, and what a check prints of a crate it failed.
+const MAKE_FAILED: [&str; 2] = ["make: *** ", " FAILED on "];
+
+/// Whether a result's `text` says its make failed: make's own line, a check's red line, or the exit a builder echoed (`echo exit
+/// $?`, `echo exit=$?`) not 0 - r273's run 2 sent make's output to a file and echoed `exit 1`, no error to the harness.
+fn says_failed(text: &str) -> bool {
+    MAKE_FAILED.iter().any(|m| text.contains(m))
+        || text.lines().any(|l| {
+            l.trim()
+                .strip_prefix("exit")
+                .map(|r| r.trim_start_matches([' ', '=']))
+                .and_then(|r| r.parse::<i64>().ok())
+                .is_some_and(|code| code != 0)
+        })
+}
+
+/// The crates `text` names lint-fixed clean, each line `... lint --fix on <dir>: ... lints clean`.
+#[must_use]
+pub fn named_clean(text: &str) -> Vec<String> {
+    text.lines()
+        .filter(|l| l.contains("lints clean"))
+        .filter_map(|l| l.split("lint --fix on ").nth(1)?.split(':').next())
+        .map(str::to_owned)
+        .collect()
 }
 
 /// The JSON lines of `text`, others skipped.
@@ -34,7 +65,7 @@ pub fn lines(text: &str) -> Vec<Value> {
 }
 
 /// A record's `timestamp` as epoch seconds, None where it has none.
-fn at(v: &Value) -> Option<f64> {
+pub(super) fn at(v: &Value) -> Option<f64> {
     v["timestamp"].as_str().map(epoch_iso).filter(|t| *t > 0.0)
 }
 
@@ -108,16 +139,18 @@ pub fn crates(cmd: &str) -> Vec<String> {
 
 /// What a tool call's result said: its stamp, whether an error, whether a hook blocked it, its background task's id and whether the
 /// harness moved it there at its timeout.
-struct Said {
+pub(super) struct Said {
     at: f64,
-    error: bool,
-    blocked: bool,
+    pub(super) error: bool,
+    pub(super) blocked: bool,
     background: bool,
     moved: bool,
+    failed: bool,
+    clean: Vec<String>,
 }
 
 /// The results of a transcript's tool calls by tool-use id.
-fn results(rows: &[Value]) -> BTreeMap<String, Said> {
+pub(super) fn results(rows: &[Value]) -> BTreeMap<String, Said> {
     let mut out = BTreeMap::new();
     for r in rows.iter().filter(|r| r["type"] == "user") {
         let Some(t) = at(r) else { continue };
@@ -135,6 +168,8 @@ fn results(rows: &[Value]) -> BTreeMap<String, Said> {
                     blocked: error && result_text(c).starts_with("PreToolUse:"),
                     background: extra["backgroundTaskId"].is_string(),
                     moved: !extra["timedOutAfterMs"].is_null(),
+                    failed: says_failed(result_text(c)),
+                    clean: named_clean(result_text(c)),
                 },
             );
         }
@@ -184,19 +219,22 @@ pub fn runs(rows: &[Value]) -> (Vec<Run>, usize) {
                     targets.push(m);
                 }
             }
-            let (end, how, killed) = if s.background {
+            let (end, how, killed, green) = if s.background {
                 let lead = if s.moved {
                     "moved at its timeout"
                 } else {
                     "background"
                 };
                 notes.get(id).map_or_else(
-                    || (None, format!("{lead}, no end seen"), false),
-                    |(e, st)| (Some(*e), format!("{lead}, {st}"), st == "killed"),
+                    || (None, format!("{lead}, no end seen"), false, false),
+                    |(e, st)| {
+                        let green = st == "completed" && !s.failed;
+                        (Some(*e), format!("{lead}, {st}"), st == "killed", green)
+                    },
                 )
             } else {
                 let how = if s.error { "error" } else { "done" };
-                (Some(s.at), how.to_owned(), false)
+                (Some(s.at), how.to_owned(), false, !s.error && !s.failed)
             };
             out.push(Run {
                 start: t,
@@ -205,6 +243,8 @@ pub fn runs(rows: &[Value]) -> (Vec<Run>, usize) {
                 crates: crates(cmd),
                 how,
                 killed,
+                green,
+                named_clean: s.clean.clone(),
             });
         }
     }
@@ -290,8 +330,22 @@ pub fn union(mut spans: Vec<(f64, f64)>) -> f64 {
 /// its lines' spans), those with no line left out.
 #[derive(Debug, Default, PartialEq)]
 pub struct Steps {
-    pub lint: Option<(f64, Vec<(String, f64)>)>,
+    pub lint: Option<(f64, Vec<Lint>)>,
     pub parts: Vec<(&'static str, f64)>,
+}
+
+/// One crate's `lint --fix` in a run (468 T266): its seconds, the span from its first `slot-small` line to the end of its last turn,
+/// and whether it ended CLEAN - its strict lint green: the run's first build began (`make crate-checks` stops at its first red step,
+/// so its whole lint step was green), the run itself ended green, or its result names the crate clean. A red lint-only run tells no
+/// other crate clean, as its output mostly does not reach the transcript (a builder sends it to a file); a `slot-small` line's code
+/// is no help, 2 there meaning a wait for a wide slot (451 T425), not a red.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Lint {
+    pub krate: String,
+    pub secs: f64,
+    pub start: f64,
+    pub end: f64,
+    pub clean: bool,
 }
 
 /// The steps of `run` from its builder's `Phase` lines: those of its own make targets starting inside its span (no end: the last such
@@ -314,9 +368,10 @@ pub fn steps(run: &Run, all: &[Phase]) -> Steps {
         .iter()
         .filter(|p| p.step == "slot-small" && heavy.is_none_or(|h| p.t0 < h))
         .collect();
+    let clean = heavy.is_some() || (end.is_some() && run.green);
     let lint = small.first().map(|first| {
         let lint_end = heavy.unwrap_or(stop);
-        let mut by: Vec<(String, f64)> = Vec::new();
+        let mut by: Vec<Lint> = Vec::new();
         let mut marks: Vec<(&str, f64)> = Vec::new();
         for p in &small {
             if marks.last().is_none_or(|(k, _)| *k != p.krate) {
@@ -325,9 +380,18 @@ pub fn steps(run: &Run, all: &[Phase]) -> Steps {
         }
         for (i, (k, t)) in marks.iter().enumerate() {
             let next = marks.get(i + 1).map_or(lint_end, |m| m.1);
-            match by.iter_mut().find(|(have, _)| have == k) {
-                Some(slot) => slot.1 += next - t,
-                None => by.push(((*k).to_owned(), next - t)),
+            match by.iter_mut().find(|have| have.krate == *k) {
+                Some(slot) => {
+                    slot.secs += next - t;
+                    slot.end = next;
+                }
+                None => by.push(Lint {
+                    krate: (*k).to_owned(),
+                    secs: next - t,
+                    start: *t,
+                    end: next,
+                    clean: clean || run.named_clean.iter().any(|c| c == k),
+                }),
             }
         }
         (lint_end - first.t0, by)

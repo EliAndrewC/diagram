@@ -117,7 +117,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         // the partial re-run's table, a batch with a fix-up at a time (468 T251, 468 T223's method)
         Some("fixup-reruns") => fixup_reruns::cli(rest, root, tool_yield::now()),
         // a fix-up builder's minutes by make target, its steps, rest, kills and repeats (468 T264, 468 T252's method)
-        Some("fixup-builders") => fixup_builders::cli(rest, &home(), tool_yield::now()),
+        Some("fixup-builders") => fixup_builders::cli(rest, root, &home(), tool_yield::now()),
         // the past features' measurement scripts that still run (feature 449 T139, `ask:449-phase3-remainder` Q4), from the tree's
         // top and the working directory, as each script read one or the other
         Some("spec") => spec::cli(rest, root, &std::env::current_dir().unwrap_or_default()),

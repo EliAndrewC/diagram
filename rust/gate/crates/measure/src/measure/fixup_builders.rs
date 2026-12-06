@@ -18,7 +18,11 @@
 //! - THE MODEL'S REST is dispatch to fixed less the union of the runs' spans.
 //! - A run REPEATS an earlier one of its builder with the same targets and `CRATE=` set (`= <its number>`); those after a kill are
 //!   counted apart.
+//! - EACH CRATE A RUN LINT-FIXED marked FIRST, CHANGED or UNCHANGED since the builder's last clean `lint --fix` of it, from the
+//!   transcript's edits (`edits.rs`, 468 T266): the UNCHANGED minutes are what 468 T262's skip of a crate whose strict lint stands
+//!   green saves, those `(dep edited)` the part a crate it builds on may cost it. Its crate graph is read from `--root`'s manifests.
 
+pub mod edits;
 pub mod transcript;
 
 use std::collections::BTreeMap;
@@ -31,10 +35,11 @@ use serde_json::Value;
 
 use super::reply;
 use crate::Reply;
+use edits::Was;
 use transcript::{lines, union, Phase, Run, Steps};
 
 const USAGE: &str =
-    "usage: l7r-gate measure fixup-builders --common <git common dir> [--projects <dir>] [--since ISO] [--until ISO]\n";
+    "usage: l7r-gate measure fixup-builders --common <git common dir> [--projects <dir>] [--root <dir>] [--since ISO] [--until ISO]\n";
 
 /// The window's length when no `--since` is given: a day before its end.
 const DAY_S: f64 = 86_400.0;
@@ -126,13 +131,24 @@ fn min(s: f64) -> String {
     format!("{:.1}", s / 60.0)
 }
 
-/// A run's steps as text: `lint --fix 9.5 (land 4.3, measure 5.2), build 6.3, ...` in minutes, or `-`.
-fn steps_text(s: &Steps) -> String {
+/// A crate lint's mark against its last clean lint, as text.
+fn was_text(w: &Was) -> String {
+    match w {
+        Was::First => "first".to_owned(),
+        Was::Changed => "changed".to_owned(),
+        Was::Unchanged { at, dep: false } => format!("UNCHANGED since {at}"),
+        Was::Unchanged { at, dep: true } => format!("UNCHANGED since {at} (dep edited)"),
+    }
+}
+
+/// A run's steps as text: `lint --fix 9.5 (land 4.3 first, measure 5.2 UNCHANGED since 2), build 6.3, ...` in minutes, or `-`.
+fn steps_text(s: &Steps, marks: &[Was]) -> String {
     let mut parts: Vec<String> = Vec::new();
     if let Some((whole, by)) = &s.lint {
         let each: Vec<String> = by
             .iter()
-            .map(|(k, v)| format!("{} {}", short(k), min(*v)))
+            .zip(marks)
+            .map(|(l, w)| format!("{} {} {}", short(&l.krate), min(l.secs), was_text(w)))
             .collect();
         parts.push(format!("lint --fix {} ({})", min(*whole), each.join(", ")));
     }
@@ -149,7 +165,8 @@ fn short(dir: &str) -> &str {
     dir.rsplit('/').next().unwrap_or(dir)
 }
 
-/// What the window's builders add up to: seconds by target, the rest, the whole, kills, repeats and repeats after a kill.
+/// What the window's builders add up to: seconds by target, the rest, the whole, kills, repeats and repeats after a kill, and the
+/// crate lints by their mark.
 #[derive(Default)]
 struct Sums {
     by: BTreeMap<String, (f64, usize)>,
@@ -158,15 +175,69 @@ struct Sums {
     killed: usize,
     repeated: usize,
     after_kill: usize,
+    lints: Marked,
 }
 
-/// The rows of one builder, its runs read from `rows` (its transcript's lines) and `phases` (its `Phase` lines).
+/// Crate lints by their mark, each a count and its seconds: first, changed, unchanged, and unchanged with a dependency edited.
+#[derive(Default, Clone, Copy)]
+struct Marked {
+    first: (usize, f64),
+    changed: (usize, f64),
+    same: (usize, f64),
+    dep: (usize, f64),
+}
+
+impl Marked {
+    fn add(&mut self, w: &Was, secs: f64) {
+        let put = |slot: &mut (usize, f64)| {
+            slot.0 += 1;
+            slot.1 += secs;
+        };
+        match w {
+            Was::First => put(&mut self.first),
+            Was::Changed => put(&mut self.changed),
+            Was::Unchanged { dep, .. } => {
+                put(&mut self.same);
+                if *dep {
+                    put(&mut self.dep);
+                }
+            }
+        }
+    }
+
+    fn merge(&mut self, o: Self) {
+        for (a, b) in [
+            (&mut self.first, o.first),
+            (&mut self.changed, o.changed),
+            (&mut self.same, o.same),
+            (&mut self.dep, o.dep),
+        ] {
+            a.0 += b.0;
+            a.1 += b.1;
+        }
+    }
+
+    fn text(&self) -> String {
+        let n = |(c, s): (usize, f64)| format!("{c} ({} min)", min(s));
+        format!(
+            "first {}, changed {}, UNCHANGED {}, {} of them with a crate it builds on edited",
+            n(self.first),
+            n(self.changed),
+            n(self.same),
+            n(self.dep)
+        )
+    }
+}
+
+/// The rows of one builder, its runs read from `rows` (its transcript's lines) and `phases` (its `Phase` lines), its crate graph
+/// from `root`.
 fn rows(
     out: &mut String,
     b: &Builder,
     found: Option<(&Path, Vec<Value>)>,
     phases: &[Phase],
     sums: &mut Sums,
+    root: &Path,
 ) {
     let whole = b.fixed.map(|f| f - b.dispatched);
     let _ = writeln!(
@@ -188,6 +259,20 @@ fn rows(
     };
     let _ = writeln!(out, "  transcript {}", path.display());
     let (runs, blocked) = transcript::runs(&lines);
+    let steps: Vec<Steps> = runs.iter().map(|r| transcript::steps(r, phases)).collect();
+    let lints: Vec<&[transcript::Lint]> = steps
+        .iter()
+        .map(|s| s.lint.as_ref().map_or(&[][..], |(_, by)| by.as_slice()))
+        .collect();
+    let marks = edits::judge(&lints, &edits::edits(&lines, &b.tree), &|k| {
+        edits::deps(root, k)
+    });
+    let mut marked = Marked::default();
+    for (run, ws) in lints.iter().zip(&marks) {
+        for (l, w) in run.iter().zip(ws) {
+            marked.add(w, l.secs);
+        }
+    }
     let _ = writeln!(out, "  run  target  crates  start-end  s  how  steps (min)");
     let mut by: BTreeMap<String, (f64, usize)> = BTreeMap::new();
     let (mut killed, mut repeated, mut after_kill) = (Vec::new(), 0, 0);
@@ -212,7 +297,7 @@ fn rows(
             r.end.map_or_else(|| "?".to_owned(), clock),
             secs.map_or_else(|| "-".to_owned(), |s| format!("{s:.0}")),
             r.how,
-            steps_text(&transcript::steps(r, phases))
+            steps_text(&steps[i], &marks[i])
         );
         let slot = by.entry(r.targets.clone()).or_default();
         slot.0 += secs.unwrap_or(0.0);
@@ -252,6 +337,12 @@ fn rows(
         killed.len(),
         if named.is_empty() { String::new() } else { format!(" ({})", named.join(", ")) }
     );
+    let _ = writeln!(
+        out,
+        "  lint --fix by crate, against its last clean lint --fix: {}",
+        marked.text()
+    );
+    sums.lints.merge(marked);
     for (t, (s, n)) in by {
         let slot = sums.by.entry(t).or_default();
         slot.0 += s;
@@ -277,9 +368,10 @@ fn in_makes(runs: &[Run], b: &Builder) -> f64 {
     )
 }
 
-/// The report over the git common directory `common` and the transcripts under `projects` in `window`.
+/// The report over the git common directory `common` and the transcripts under `projects` in `window`, the crate graph read from the
+/// tree at `root`.
 #[must_use]
-pub fn report(common: &Path, projects: &Path, window: (f64, f64)) -> String {
+pub fn report(common: &Path, projects: &Path, root: &Path, window: (f64, f64)) -> String {
     let read = |p: PathBuf| lines(&std::fs::read_to_string(p).unwrap_or_default());
     let found = builders(
         &read(common.join("l7r-lane/lane.jsonl")),
@@ -320,6 +412,7 @@ pub fn report(common: &Path, projects: &Path, window: (f64, f64)) -> String {
             t.as_ref().map(|(p, l)| (p.as_path(), l.clone())),
             own,
             &mut sums,
+            root,
         );
     }
     let each: Vec<String> = sums
@@ -337,6 +430,11 @@ pub fn report(common: &Path, projects: &Path, window: (f64, f64)) -> String {
         sums.repeated,
         sums.after_kill
     );
+    let _ = writeln!(
+        out,
+        "window lint --fix by crate, against its builder's last clean lint --fix: {}",
+        sums.lints.text()
+    );
     out
 }
 
@@ -348,15 +446,17 @@ fn usage(why: &str) -> Reply {
     )
 }
 
-/// `l7r-gate measure fixup-builders --common <dir> [--projects <dir>] [--since ISO] [--until ISO]`, `home` the directory whose
-/// `.claude/projects` is read when `--projects` is not given and `now` the window's end when `--until` is not.
+/// `l7r-gate measure fixup-builders --common <dir> [--projects <dir>] [--root <dir>] [--since ISO] [--until ISO]`, `root` the tree
+/// whose manifests give the crate graph when `--root` is not given, `home` the directory whose `.claude/projects` is read when
+/// `--projects` is not given and `now` the window's end when `--until` is not.
 #[must_use]
-pub fn cli(args: &[String], home: &Path, now: f64) -> Reply {
+pub fn cli(args: &[String], root: &Path, home: &Path, now: f64) -> Reply {
     let p = match parse(
         args,
         &[
             Spec::value("--common"),
             Spec::value("--projects"),
+            Spec::value("--root"),
             Spec::value("--since"),
             Spec::value("--until"),
         ],
@@ -381,7 +481,15 @@ pub fn cli(args: &[String], home: &Path, now: f64) -> Reply {
         "" => home.join(".claude/projects"),
         d => PathBuf::from(d),
     };
-    reply(report(&common, &projects, (since, until)), String::new(), 0)
+    let root = match p.text("--root", "") {
+        "" => root.to_path_buf(),
+        d => PathBuf::from(d),
+    };
+    reply(
+        report(&common, &projects, &root, (since, until)),
+        String::new(),
+        0,
+    )
 }
 
 #[cfg(test)]

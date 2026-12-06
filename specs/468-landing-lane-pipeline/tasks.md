@@ -52,6 +52,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T270 a fix-up carry onto staging still adds a second copy of a hunk staging laid more than 3 base lines from where the fix-up's delta puts it (left by 468 T265, f235cb7567, end/carry/stands.rs, which leaves out a hunk staging already holds at its place); detect a byte-identical block anywhere in the file (a test fn's or item's whole body) before applying, and leave it out, logged; red-first with the copy 4+ lines away
       research: rendering
+- [ ] T269 lint --fix writes each crate's verdict on a Phase line (clean, red, or kept by T262's skip), so measure fixup-builders reads a crate clean in a red lint-only run and sees T262's skips: today only the run's own ending or a 'lints clean' line the builder happened to show tells it (rust/gate/crates/rustc/src/rustc/lint/fix.rs; rust/gate/crates/measure/src/measure/fixup_builders/transcript.rs; 468 T266: r273's land at run 2, 1.7 min, read 'first' where 468 T252 read it clean from the log; dev/measurements/2026-12-06/468-t266-fixup-lint-unchanged/results.md); lands after T262
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

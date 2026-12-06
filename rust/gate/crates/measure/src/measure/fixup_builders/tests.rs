@@ -1,6 +1,6 @@
 //! `measure fixup-builders` (468 T264) over a fixture git common directory and transcripts, each figure worked by hand below.
 
-use super::transcript::{crates, phases, steps, union, Phase, Run};
+use super::transcript::{crates, named_clean, phases, runs, steps, union, Lint, Phase, Run};
 use super::{cli, report};
 use l7r_shared::checks::arbiter::epoch_iso;
 use serde_json::{json, Value};
@@ -57,8 +57,18 @@ fn notice(t: &str, id: &str, status: &str) -> Value {
 /// 5. u5 builder-done 10:33-10:34, an error (its result a list of parts).
 /// -  u6 builder-done blocked by a hook; u7 tick with no result; a call and a result with no stamp: none a run.
 /// 6. u8 builder-done 10:38-10:39, done, a repeat of 5.
+///
+/// Its edits (468 T266): 10:05:30 an Edit of x/b; 10:05:40 an Edit of x/a its result refused (none); 10:05:45 a NotebookEdit under
+/// the tree in no crate; 10:05:50 a Write outside the tree (none); 10:06:10 a MultiEdit with no result (none); 10:24 a `sed -i` of
+/// x/a a hook blocked (none); 10:25 a `sed -i` of x/a.
 fn transcript() -> Vec<Value> {
     let none = json!({});
+    let edit = |t: &str, id: &str, name: &str, input: Value| {
+        json!({"type": "assistant", "timestamp": t, "message": {"content": [
+            {"type": "tool_use", "id": id, "name": name, "input": input}
+        ]}})
+    };
+    let ok = |t: &str, id: &str| result(t, id, &json!("ok"), false, &json!({}));
     vec![
         json!({"type": "agent-setting", "sessionId": "s1"}),
         json!({"type": "queue-operation", "operation": "enqueue", "timestamp": "2026-12-05T10:00:03Z"}),
@@ -139,6 +149,64 @@ fn transcript() -> Vec<Value> {
             false,
             &none,
         ),
+        edit(
+            "2026-12-05T10:05:30Z",
+            "e1",
+            "Edit",
+            json!({"file_path": "/w/b9/x/b/src/lib.rs"}),
+        ),
+        ok("2026-12-05T10:05:31Z", "e1"),
+        edit(
+            "2026-12-05T10:05:40Z",
+            "e2",
+            "Edit",
+            json!({"file_path": "/w/b9/x/a/src/lib.rs"}),
+        ),
+        result(
+            "2026-12-05T10:05:41Z",
+            "e2",
+            &json!("no match"),
+            true,
+            &none,
+        ),
+        edit(
+            "2026-12-05T10:05:45Z",
+            "e3",
+            "NotebookEdit",
+            json!({"notebook_path": "/w/b9/notes/n.ipynb"}),
+        ),
+        ok("2026-12-05T10:05:46Z", "e3"),
+        edit(
+            "2026-12-05T10:05:50Z",
+            "e4",
+            "Write",
+            json!({"file_path": "/w/b7/x/a/src/lib.rs"}),
+        ),
+        ok("2026-12-05T10:05:51Z", "e4"),
+        edit(
+            "2026-12-05T10:06:10Z",
+            "e5",
+            "MultiEdit",
+            json!({"file_path": "/w/b9/x/a/src/lib.rs"}),
+        ),
+        bash(
+            "2026-12-05T10:24:00Z",
+            "e6",
+            "cd /w/b9 && sed -i 's/a/b/' x/a/src/lib.rs",
+        ),
+        result(
+            "2026-12-05T10:24:01Z",
+            "e6",
+            &json!("PreToolUse:Bash hook error: BLOCKED"),
+            true,
+            &none,
+        ),
+        bash(
+            "2026-12-05T10:25:00Z",
+            "e7",
+            "cd /w/b9 && sed -i 's/a/b/' x/a/src/lib.rs",
+        ),
+        ok("2026-12-05T10:25:01Z", "e7"),
     ]
 }
 
@@ -247,6 +315,18 @@ fn world(dir: &Path) -> (std::path::PathBuf, std::path::PathBuf) {
     std::fs::write(tree.join("before.jsonl"), first("2026-12-05T09:59:59Z")).unwrap();
     std::fs::write(tree.join("bare.jsonl"), "{\"type\":\"x\"}\n").unwrap();
     std::fs::write(tree.join("s1.txt"), first("2026-12-05T10:00:01Z")).unwrap();
+    // the crate graph (468 T266): x/a builds on x/b, which names x/a back (a dev-dependency), x/c by a dotted path, and a `path`
+    // outside any dependency table
+    for (krate, manifest) in [
+        ("x/a", "[package]\nname = \"a\"\n[dependencies]\nb = { path = \"../b\" }\n"),
+        (
+            "x/b",
+            "[package]\nreadme = { path = \"../z\" }\n[dev-dependencies]\na = { path = \"../a\" }\nc = { path = \"./../c/\" }\n",
+        ),
+    ] {
+        std::fs::create_dir_all(dir.join(krate)).unwrap();
+        std::fs::write(dir.join(krate).join("Cargo.toml"), manifest).unwrap();
+    }
     (common, projects)
 }
 
@@ -255,19 +335,21 @@ r1  batch lane-1  tree /w/b9  pid 7
   briefed 09:59:55, dispatched 10:00:00, fixed 10:40:00: 40.0 min
   transcript TRANSCRIPT
   run  target  crates  start-end  s  how  steps (min)
-  1  lint-fix  a,b  10:01:00-10:05:00  240  done  lint --fix 3.5 (a 2.5, b 1.0), wait 0.5
-  2  crate-checks  a,b  10:06:00-10:20:00  840  moved at its timeout, completed  lint --fix 1.5 (a 1.5), build 4.0, test 1.0, cover-build 2.0, cover-run 0.5
+  1  lint-fix  a,b  10:01:00-10:05:00  240  done  lint --fix 3.5 (a 2.5 first, b 1.0 first), wait 0.5
+  2  crate-checks  a,b  10:06:00-10:20:00  840  moved at its timeout, completed  lint --fix 1.5 (a 1.5 UNCHANGED since 1 (dep edited)), build 4.0, test 1.0, cover-build 2.0, cover-run 0.5
   3 (= 2)  crate-checks  a,b  10:21:00-10:31:00  600  background, killed  -
-  4 (= 3)  crate-checks  a,b  10:32:00-?  -  background, no end seen  lint --fix 0.8 (a 0.8), build 1.5
+  4 (= 3)  crate-checks  a,b  10:32:00-?  -  background, no end seen  lint --fix 0.8 (a 0.8 changed), build 1.5
   5  builder-done  -  10:33:00-10:34:00  60  error  -
   6 (= 5)  builder-done  -  10:38:00-10:39:00  60  done  -
   by target, min (runs): builder-done 2.0 (2), crate-checks 24.0 (3), lint-fix 4.0 (1)
   the model's rest: 10.0 min of 40.0 (dispatch to fixed less the runs' union)
   killed 1 (3), again 3 (an earlier run's targets and crates), 1 of them after a kill, blocked by a hook 1
+  lint --fix by crate, against its last clean lint --fix: first 2 (3.5 min), changed 1 (0.8 min), UNCHANGED 1 (1.5 min), 1 (1.5 min) of them with a crate it builds on edited
 r2  batch lane-2  tree /w/b6  pid 9
   briefed -, dispatched 11:00:00, fixed -: - min
   transcript: none found in the tree's project directory
 window: 40.0 min dispatch to fixed; by target, min (runs): builder-done 2.0 (2), crate-checks 24.0 (3), lint-fix 4.0 (1); the model's rest 10.0 min; killed 1, again 3 (1 after a kill)
+window lint --fix by crate, against its builder's last clean lint --fix: first 2 (3.5 min), changed 1 (0.8 min), UNCHANGED 1 (1.5 min), 1 (1.5 min) of them with a crate it builds on edited
 ";
 
 #[test]
@@ -278,7 +360,7 @@ fn the_report_reads_each_builder() {
         epoch_iso("2026-12-05T09:00:00Z"),
         epoch_iso("2026-12-05T12:00:00Z"),
     );
-    let got = report(&common, &projects, window);
+    let got = report(&common, &projects, &dir, window);
     let path = projects.join("-w-b9/s1.jsonl").display().to_string();
     assert_eq!(got, WANT.replace("TRANSCRIPT", &path));
 }
@@ -296,7 +378,7 @@ fn a_builder_with_no_runs_says_so() {
         epoch_iso("2026-12-05T09:00:00Z"),
         epoch_iso("2026-12-05T12:00:00Z"),
     );
-    let got = report(&common, &projects, window);
+    let got = report(&common, &projects, &dir, window);
     let (own, all) = (
         "  by target, min (runs): -\n  the model's rest: 40.0 min of 40.0",
         "by target, min (runs): -; the model's rest 40.0 min",
@@ -340,6 +422,8 @@ fn a_run_with_no_end_and_no_lines_has_no_steps() {
         crates: Vec::new(),
         how: String::new(),
         killed: false,
+        green: false,
+        named_clean: vec!["x/b".to_owned()],
     };
     let line = Phase {
         step: "slot-small".to_owned(),
@@ -349,7 +433,23 @@ fn a_run_with_no_end_and_no_lines_has_no_steps() {
         make: "lint-fix".to_owned(),
     };
     let s = steps(&run, std::slice::from_ref(&line));
-    assert_eq!(s.lint, Some((1.0, vec![("x/a".to_owned(), 1.0)])));
+    // x/b, named clean, has no line in it
+    // its one crate's last line green, but the run never seen to end: not clean
+    let want = Lint {
+        krate: "x/a".to_owned(),
+        secs: 1.0,
+        start: 12.0,
+        end: 13.0,
+        clean: false,
+    };
+    assert_eq!(s.lint, Some((1.0, vec![want])));
+    // the same run with its result naming x/a clean
+    let named = Run {
+        named_clean: vec!["x/a".to_owned()],
+        ..run.clone()
+    };
+    let lint = steps(&named, std::slice::from_ref(&line)).lint.unwrap().1;
+    assert!(lint[0].clean);
     assert_eq!(steps(&run, &[]), super::transcript::Steps::default());
 }
 
@@ -360,6 +460,7 @@ fn the_door() {
     let ask = |words: &[&str], now: f64| {
         cli(
             &words.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>(),
+            &dir,
             &dir,
             now,
         )
@@ -382,4 +483,146 @@ fn the_door() {
     // the home's own projects directory, which holds no transcript of the fixture's trees
     let home = ask(&["--common", &c, "--until", "2026-12-05T12:00:00Z"], 0.0).stdout;
     assert!(home.contains("transcript: none found"), "{home}");
+}
+
+/// A crate's lint over `start`..`end`.
+fn lint(krate: &str, start: f64, end: f64, clean: bool) -> Lint {
+    Lint {
+        krate: krate.to_owned(),
+        secs: end - start,
+        start,
+        end,
+        clean,
+    }
+}
+
+#[test]
+fn a_crate_is_marked_against_its_last_clean_lint() {
+    use super::edits::{judge, Was};
+    // run 1: x clean, y red, z clean but ending after run 2's z starts; run 2: each again
+    let one = [
+        lint("x", 0.0, 10.0, true),
+        lint("y", 0.0, 10.0, false),
+        lint("z", 0.0, 30.0, true),
+    ];
+    let two = [
+        lint("x", 20.0, 25.0, true),
+        lint("y", 20.0, 25.0, true),
+        lint("z", 25.0, 28.0, true),
+    ];
+    // an edit of the crate nested in x is that crate's, not x's
+    let edits = vec![(15.0, "x/in/src/a.rs".to_owned())];
+    let deps = |k: &str| match k {
+        "x" => ["x/in".to_owned()].into_iter().collect(),
+        _ => std::collections::BTreeSet::new(),
+    };
+    let got = judge(&[&one, &two], &edits, &deps);
+    let same = Was::Unchanged { at: 1, dep: true };
+    assert_eq!(
+        got,
+        [vec![Was::First; 3], vec![same, Was::First, Was::First]]
+    );
+    let none = judge(&[&one, &two], &[], &deps);
+    assert_eq!(none[1][0], Was::Unchanged { at: 1, dep: false });
+}
+
+#[test]
+fn a_run_is_green_only_where_it_ended_so() {
+    let none = json!({});
+    let bg = json!({"backgroundTaskId": "b"});
+    let rows = vec![
+        // cut by `timeout`, its exit echoed: no error to the harness, but make said it failed
+        bash(
+            "2026-12-05T10:00:00Z",
+            "a",
+            "timeout 9 make lint-fix CRATE=x; echo exit=$?",
+        ),
+        result(
+            "2026-12-05T10:01:00Z",
+            "a",
+            &json!("make: *** [Makefile:1: lint-fix] Terminated\nexit=124"),
+            false,
+            &none,
+        ),
+        bash("2026-12-05T10:02:00Z", "b", "make lint-fix CRATE=x"),
+        result("2026-12-05T10:02:01Z", "b", &json!("running"), false, &bg),
+        notice("2026-12-05T10:03:00Z", "b", "failed"),
+        bash("2026-12-05T10:04:00Z", "c", "make lint-fix CRATE=x"),
+        result("2026-12-05T10:04:01Z", "c", &json!("running"), false, &bg),
+        notice("2026-12-05T10:05:00Z", "c", "completed"),
+        bash("2026-12-05T10:06:00Z", "d", "make lint-fix CRATE=x"),
+        result(
+            "2026-12-05T10:07:00Z",
+            "d",
+            &json!("lints clean\nexit 0"),
+            false,
+            &none,
+        ),
+        // its output sent to a file, its exit echoed
+        bash(
+            "2026-12-05T10:08:00Z",
+            "e",
+            "make lint-fix CRATE=x > f 2>&1; echo exit $?",
+        ),
+        result(
+            "2026-12-05T10:09:00Z",
+            "e",
+            &json!("exit 1\nexits soon"),
+            false,
+            &none,
+        ),
+        bash("2026-12-05T10:10:00Z", "g", "make lint-fix CRATE=x"),
+        result(
+            "2026-12-05T10:11:00Z",
+            "g",
+            &json!("rust-checks: lint --fix FAILED on x (red)"),
+            false,
+            &none,
+        ),
+    ];
+    let (got, _) = runs(&rows);
+    let green: Vec<bool> = got.iter().map(|r| r.green).collect();
+    assert_eq!(green, [false, false, true, true, false, false]);
+    // a red run's result naming one crate clean and another red (rustc/lint/fix.rs's lines), and a line naming no crate
+    let text = "rust-checks: lint --fix on x/a: clippy's machine fixes applied, then formatted, and the crate lints clean\n\
+        rust-checks: lint --fix FAILED on x/b (still red)\nit lints clean";
+    assert_eq!(named_clean(text), ["x/a"]);
+}
+
+#[test]
+fn edits_follow_the_shell_s_directory() {
+    use super::edits::edits;
+    let ok = |t: &str, id: &str| result(t, id, &json!("ok"), false, &json!({}));
+    let bg = |t: &str, id: &str, cmd: &str| {
+        json!({"type": "assistant", "timestamp": t, "message": {"content": [
+            {"type": "tool_use", "id": id, "name": "Bash", "input": {"command": cmd, "run_in_background": true}}
+        ]}})
+    };
+    let rows = vec![
+        bash("2026-12-05T10:00:00Z", "a", "cd /w/b9/x/a && ls"),
+        ok("2026-12-05T10:00:01Z", "a"),
+        // the shell still stands in x/a
+        bash("2026-12-05T10:01:00Z", "b", "sed -i 's/a/b/' src/lib.rs"),
+        ok("2026-12-05T10:01:01Z", "b"),
+        // a background call's cd moves no later call
+        bg(
+            "2026-12-05T10:02:00Z",
+            "c",
+            "cd /w/b9/x/b && make lint-fix CRATE=x/b",
+        ),
+        bash("2026-12-05T10:03:00Z", "d", "sed -i 's/a/b/' src/two.rs"),
+        // a cd out of the tree: the next call stands at its top again
+        bash("2026-12-05T10:04:00Z", "e", "cd /elsewhere"),
+        bash(
+            "2026-12-05T10:05:00Z",
+            "f",
+            "sed -i 's/a/b/' x/b/src/lib.rs",
+        ),
+    ];
+    let got: Vec<String> = edits(&rows, "/w/b9").into_iter().map(|(_, p)| p).collect();
+    // the background make's own place (where it stands, x/b) is listed, a directory no crate's owner reads as inside it
+    assert_eq!(
+        got,
+        ["x/a/src/lib.rs", "x/b", "x/a/src/two.rs", "x/b/src/lib.rs"]
+    );
 }
