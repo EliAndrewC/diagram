@@ -20,3 +20,12 @@ fields across many modules, so a typed parse means a field list each later reade
 logs must still be deserialized into the same values. The split keeps the values byte for byte and cuts the wall time; the
 instruction count the task measured is unchanged. The second parse of both logs in builder_queue::remember::on_lane, where a
 remembered SCHED_OK holds a pick, was left and filed as 470 T145.
+
+470 T154 (review finding f280): `make builder-next` timed before and after on tools built from each ref, interleaved at one
+load (2026-12-06 01:13Z, load 19-34 on 22 cores, eight rounds): before T142 (`a4744f155c^`) best 1,329 ms, median 1,739; T142
+(`a4744f155c`) best 1,275, median 1,543; the base after T143 and T148 (`735c483c79`) best 1,148, median 1,640; through make best
+1,145, median 1,776. The split's saving is within the run-to-run spread, and the ~200 ms target is not met: the command is
+CPU-bound (user time 1.1-1.9 s) on 2.3-2.6G instructions, most of them the ranking itself (`policy::ranked` 46%,
+`repairs::open_in` 25%), so the target would need an order of magnitude less work, not a faster parse. Closed at this measured
+state; the figures and method are `dev/measurements/2026-12-06/470-t154-builder-next/results.md`, the three callgrind runs
+`dev/measurements/2026-12-06/callgrind-470-t154-builder-next/`.

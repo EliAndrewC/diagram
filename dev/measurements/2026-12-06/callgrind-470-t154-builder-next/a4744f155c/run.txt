@@ -1,0 +1,6 @@
+ref: a4744f155cb062e0b7acd1996612ad9e28d1f679
+command: l7r-gate builder-next 470-builder-throughput
+run from: /diagram/.worktrees/b3 (data), built from: /home/agent/.cache/l7r-callgrind/src (code at a4744f155c)
+instructions (Ir): 2564125478
+output sha256: 9e2d0939988186278e305b07cf030308ee16071fde003c6ac51f0c18e20b69e1
+exit: 0; wall under callgrind: 40 s; measured 2026-12-06T01:07:54Z

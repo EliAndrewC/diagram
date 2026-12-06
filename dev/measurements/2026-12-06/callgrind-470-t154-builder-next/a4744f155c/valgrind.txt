@@ -1,0 +1,14 @@
+==1671053== Callgrind, a call-graph generating cache profiler
+==1671053== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==1671053== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info
+==1671053== Command: /home/agent/.cache/l7r-cargo-target/callgrind/tool/l7r-gate builder-next 470-builder-throughput
+==1671053== 
+==1671053== For interactive control, run 'callgrind_control -h'.
+==1671053== brk segment overflow in thread #1: can't grow to 0x6e7e000
+==1671053== (see section Limitations in user manual)
+==1671053== NOTE: further instances of this message will not be shown
+==1671053== 
+==1671053== Events    : Ir
+==1671053== Collected : 2564125478
+==1671053== 
+==1671053== I   refs:      2,564,125,478
