@@ -242,3 +242,82 @@ fn a_moved_pair_wakes_only_once_the_doors_own_rules_merge_it() {
     // no scratch tree is left behind
     assert!(!git(&repo, &["worktree", "list"]).contains("l7r-lane-wait-trial"));
 }
+
+/// RED FIRST (468 T260): a `make lane-wait` killed during its ~6 s trial merge left `<common>/l7r-lane-wait-trial-<pid>` (about
+/// 300 MB) and its worktree registration behind (2902fcb373's builder). The next wait's start removes the tree of a pid no longer
+/// running and prunes its registration, saying so on stderr; a live pid's tree (its own, or another wait's trial) is kept.
+#[test]
+fn a_dead_waits_trial_tree_is_removed_at_the_next_waits_start() {
+    let t = TempDir::new("lane-wake-pair-sweep");
+    let (repo, base) = repo(&t);
+    let common = repo.join(".git");
+    // a pid that ran and is gone: a child of this test, reaped - no signal is sent to anything
+    let mut child = Command::new("true").spawn().unwrap();
+    let dead = child.id();
+    child.wait().unwrap();
+    let stale = common.join(format!("l7r-lane-wait-trial-{dead}"));
+    git(
+        &repo,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            &stale.to_string_lossy(),
+            &base,
+        ],
+    );
+    // a dead pid's tree the kill left before its registration: a bare directory
+    let mut child = Command::new("true").spawn().unwrap();
+    let bare_pid = child.id();
+    child.wait().unwrap();
+    let bare = common.join(format!("l7r-lane-wait-trial-{bare_pid}"));
+    std::fs::create_dir_all(bare.join("sub")).unwrap();
+    // a live pid's tree: this test's own
+    let live = common.join(format!("l7r-lane-wait-trial-{}", std::process::id()));
+    std::fs::create_dir_all(&live).unwrap();
+    crate::log::append(
+        &common,
+        "2026-12-05T03:00:00Z",
+        "owed",
+        &serde_json::json!({"line": "lane: one"}),
+    )
+    .unwrap();
+    let got = crate::wake::wait_cli(&common, &|k| (k != "HAND_IN_BASE").then(|| "0".to_owned()));
+    assert_eq!((got.stdout.as_str(), got.code), ("lane: one\n", 0));
+    assert!(!stale.exists() && !bare.exists(), "{}", got.stderr);
+    assert!(!git(&repo, &["worktree", "list"]).contains("l7r-lane-wait-trial"));
+    assert!(live.exists());
+    let said = format!(
+        "lane: removed {} (its make lane-wait, pid {dead}, no longer runs)",
+        stale.display()
+    );
+    assert!(got.stderr.contains(&said), "{}", got.stderr);
+    assert!(
+        got.stderr
+            .contains(&format!("pid {bare_pid}, no longer runs")),
+        "{}",
+        got.stderr
+    );
+}
+
+/// A dead wait's trial tree the sweep cannot remove (a directory in it it may not write) is said with the hand step, and kept.
+#[test]
+fn a_trial_tree_that_cannot_be_removed_is_said() {
+    use std::os::unix::fs::PermissionsExt as _;
+    let t = TempDir::new("lane-wake-pair-sweep-ro");
+    let common = t.path();
+    let mut child = Command::new("true").spawn().unwrap();
+    let dead = child.id();
+    child.wait().unwrap();
+    let stale = common.join(format!("l7r-lane-wait-trial-{dead}"));
+    let locked = stale.join("locked");
+    std::fs::create_dir_all(&locked).unwrap();
+    std::fs::write(locked.join("file"), "x").unwrap();
+    std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o555)).unwrap();
+    let said = super::sweep(common);
+    std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let want = format!("lane: could not remove {} (its make lane-wait, pid {dead}, no longer runs) - remove it by hand", stale.display());
+    assert_eq!(said, [want]);
+    assert!(stale.exists());
+}

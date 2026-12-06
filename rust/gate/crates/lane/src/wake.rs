@@ -818,6 +818,11 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
             grace_s: offer_grace_s,
         }),
     };
+    // 468 T260: a killed wait's trial tree removed as this one starts, each removal said on stderr
+    let mut stderr = String::new();
+    for l in pair::sweep(common) {
+        let _ = writeln!(stderr, "{l}");
+    }
     match wait(&w) {
         Ok(lines) => {
             let mut stdout = String::new();
@@ -826,13 +831,13 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
             }
             Reply {
                 stdout,
-                stderr: String::new(),
+                stderr,
                 code: 0,
             }
         }
         Err(e) => Reply {
             stdout: String::new(),
-            stderr: format!("{e}\n"),
+            stderr: format!("{stderr}{e}\n"),
             code: 1,
         },
     }

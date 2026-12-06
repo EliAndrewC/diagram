@@ -158,5 +158,55 @@ fn trial(common: &Path, develop: &str, main: &str) -> Option<Vec<String>> {
     }
 }
 
+/// A DEAD WAIT'S TRIAL TREE REMOVED (468 T260): a `make lane-wait` killed during [`trial`]'s ~6 s merge left
+/// `<common>/l7r-lane-wait-trial-<pid>` (about 300 MB) and its worktree registration behind (reported by 468 T258's builder,
+/// 2902fcb373). So a wait's start removes each such tree whose pid no longer runs (no `/proc/<pid>`; no signal is sent) - by
+/// `git worktree remove --force`, the directory itself where that leaves it (a kill before its registration) - and prunes the
+/// registrations, a line said for each; a live pid's tree (this wait's own, or another wait's trial) is kept. Label: the literal
+/// thing (the task line's "remove a dead pid's trial tree at the next lane-wait start ... and prune its registration, logged").
+pub(super) fn sweep(common: &Path) -> Vec<String> {
+    let mut said = Vec::new();
+    let prefix = format!("{TRIAL}-");
+    for e in std::fs::read_dir(common).into_iter().flatten().flatten() {
+        let name = e.file_name().to_string_lossy().into_owned();
+        let Some(pid) = name
+            .strip_prefix(&prefix)
+            .and_then(|p| p.parse::<u32>().ok())
+        else {
+            continue;
+        };
+        if Path::new(&format!("/proc/{pid}")).exists() {
+            continue;
+        }
+        let place = e.path();
+        let _ = l7r_gate_core::spawn::output(
+            Command::new("git")
+                .arg("--git-dir")
+                .arg(common)
+                .args(["worktree", "remove", "--force"])
+                .arg(&place),
+        );
+        let gone = !place.exists() || std::fs::remove_dir_all(&place).is_ok();
+        let (did, then) = if gone {
+            ("removed", "")
+        } else {
+            ("could not remove", " - remove it by hand")
+        };
+        said.push(format!(
+            "lane: {did} {} (its make lane-wait, pid {pid}, no longer runs){then}",
+            place.display()
+        ));
+    }
+    if !said.is_empty() {
+        let _ = l7r_gate_core::spawn::output(
+            Command::new("git")
+                .arg("--git-dir")
+                .arg(common)
+                .args(["worktree", "prune"]),
+        );
+    }
+    said
+}
+
 #[cfg(test)]
 pub(super) mod tests;
