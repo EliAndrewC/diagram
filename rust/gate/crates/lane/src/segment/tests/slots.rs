@@ -86,9 +86,9 @@ fn one_slot_reads_in_the_singular_and_more_in_the_plural() {
     assert_eq!(
         (slots(0), slots(1), slots(3)),
         (
-            "0 builder slots".to_owned(),
-            "1 builder slot".to_owned(),
-            "3 builder slots".to_owned()
+            "0 build slots".to_owned(),
+            "1 build slot".to_owned(),
+            "3 build slots".to_owned()
         )
     );
 }

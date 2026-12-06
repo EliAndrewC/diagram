@@ -110,7 +110,7 @@ fn a_promotion_and_an_open_batch_in_review_read_their_counts_and_starts_and_no_b
     );
     // 470 T129: no batch id, the state in parentheses - the gate beside the owed review runs with it
     let want = format!(
-        "1 promoting since {} (checking), 2 waiting · 1 validating since {} (gate + review), 1 waiting\n",
+        "1 promoting since {} (checking), 2 queued · 1 validating since {} (gate + review), 1 queued\n",
         local(AT),
         local(BATCH_AT)
     );
@@ -136,7 +136,7 @@ fn promotion_waiting_counts_staging_first_parent_chain_a_merge_that_took_main_on
     // no snapshot yet: staging's two changes wait (the merge is one, its side's commits none)
     assert_eq!(
         segment(root),
-        "promotion: 2 waiting · validation queue empty\n"
+        "promotion: 2 queued · validation queue empty\n"
     );
     // a green move: develop at the snapshot, nothing waits
     git(root, &["update-ref", "refs/heads/develop", &s]);
@@ -535,13 +535,13 @@ fn hand_ins_on_develop_with_no_batch_read_waiting_or_held_waiting() {
     git(root, &["update-ref", "refs/heads/task/463-T9", &a]);
     git(root, &["update-ref", "refs/heads/develop", &a]);
     git(root, &["update-ref", "refs/heads/staging", &a]);
-    assert!(segment(root).ends_with(" · validation: 1 waiting\n"));
+    assert!(segment(root).ends_with(" · validation: 1 queued\n"));
     put(
         root,
         ".git/l7r-lane/hold.json",
         r#"{"utc": "2026-12-05T00:00:00Z", "reason": "a hand landing", "who": "x"}"#,
     );
-    assert!(segment(root).ends_with(" · validation held, 1 waiting\n"));
+    assert!(segment(root).ends_with(" · validation held, 1 queued\n"));
 }
 
 #[test]

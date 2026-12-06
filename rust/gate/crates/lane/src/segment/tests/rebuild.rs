@@ -48,13 +48,13 @@ fn a_promotion_whose_runner_rebuilds_its_tools_after_develop_moved_reads_rebuild
     lines(root, &with(&[runner("rebuild", true, &json!({}))]));
     assert_eq!(
         segment(root),
-        format!("promotion: 5 waiting (rebuilding tools since {since}) · validation queue empty\n")
+        format!("promotion: 5 queued (rebuilding tools since {since}) · validation queue empty\n")
     );
     // the lane runner's own rebuild (no tier) is validation's, not promotion's
     lines(root, &with(&[runner("rebuild", false, &json!({}))]));
     assert_eq!(
         segment(root),
-        format!("promotion: 5 waiting · validation queue empty (rebuilding tools since {since})\n")
+        format!("promotion: 5 queued · validation queue empty (rebuilding tools since {since})\n")
     );
     // ended: its `rebuilt` line, or its restart (`stop` naming the move, then `start`)
     let rebuilt = runner(
@@ -76,7 +76,7 @@ fn a_promotion_whose_runner_rebuilds_its_tools_after_develop_moved_reads_rebuild
         lines(root, &with(&more));
         assert_eq!(
             segment(root),
-            "promotion: 5 waiting · validation queue empty\n"
+            "promotion: 5 queued · validation queue empty\n"
         );
     }
     // an arbiter's `stop` of a snapshot (no pid) ends no rebuild
@@ -84,14 +84,14 @@ fn a_promotion_whose_runner_rebuilds_its_tools_after_develop_moved_reads_rebuild
         json!({"event": "stop", "tier": "check", "batch": "check-1249", "why": "arbiter"});
     lines(root, &with(&[runner("rebuild", true, &json!({})), arbiter]));
     assert!(segment(root).starts_with(&format!(
-        "promotion: 5 waiting (rebuilding tools since {since}) · "
+        "promotion: 5 queued (rebuilding tools since {since}) · "
     )));
     // a torn line after it (a write cut short) is skipped, not read as its end
     let mut text = std::fs::read_to_string(root.join(".git/l7r-lane/lane.jsonl")).unwrap();
     text.push_str("{\"event\":\"rebuilt\",\"tier\":\"che\n");
     put(root, ".git/l7r-lane/lane.jsonl", &text);
     assert!(segment(root).starts_with(&format!(
-        "promotion: 5 waiting (rebuilding tools since {since}) · "
+        "promotion: 5 queued (rebuilding tools since {since}) · "
     )));
     // a snapshot under way whose runner rebuilds: its state, then the rebuild
     git(root, &["update-ref", "refs/heads/develop", &base]);
@@ -121,7 +121,7 @@ fn a_validation_whose_runner_rebuilds_reads_it_beside_its_waiting_count_or_its_o
     let since = local(REBUILD);
     lines(root, &[runner("rebuild", false, &json!({}))]);
     assert!(segment(root).ends_with(&format!(
-        " · validation: 1 waiting (rebuilding tools since {since})\n"
+        " · validation: 1 queued (rebuilding tools since {since})\n"
     )));
     // a batch open while its runner rebuilds (a resume's): its state, then the rebuild
     let formed = json!({"utc": MOVED, "event": "batch", "batch": "lane-9", "changes": [a]});
@@ -152,6 +152,6 @@ fn a_validation_whose_runner_rebuilds_reads_it_beside_its_waiting_count_or_its_o
     );
     lines(root, &[runner("rebuild", false, &json!({}))]);
     assert!(segment(root).ends_with(&format!(
-        " · validation held, 1 waiting (rebuilding tools since {since})\n"
+        " · validation held, 1 queued (rebuilding tools since {since})\n"
     )));
 }

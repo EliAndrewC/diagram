@@ -2,19 +2,19 @@
 //! at a glance what runs): ONE short line for the status line's project segment (`scripts/statusline-segment`, run by the user-level
 //! `usage_cap.py` every 15 s in each tree), in the GM's words and shape (470 T127, T129; `docs/process-decisions.md`, "The two stages
 //! are PROMOTION and VALIDATION") - e.g.
-//! `3 builder slots · 3 promoting since 11:55 (checking), 2 waiting · 6 validating since 11:50 (gate + review)`.
+//! `3 build slots · 3 promoting since 11:55 (checking), 2 queued · 6 validating since 11:50 (gate + review)`.
 //! No batch id and no count of the builders active (the GM sees builders as subagents), never "tier", a tier number or "b <n>";
-//! `, <m> waiting` only where m > 0 (the GM: no `0 waiting`):
+//! `, <m> queued` only where m > 0 (the GM: no `0 waiting`; 470 T155, the GM 2026-12-05: "queued", not "waiting"):
 //!
-//! - THE BUILDER SLOTS FIRST (470 T150; the GM 2026-12-05: "before showing me the promoting stats and the validating stats, I would
-//!   like to see something like 3 builder slots"): `<n> builder slots`, `1 builder slot` in the singular ([`slots`]) - the count the
-//!   system allows as `l7r_shared::builder_queue::builders` reads it (the recorded count, `make builders-set`, lowered to the living
+//! - THE BUILD SLOTS FIRST (470 T150; the GM 2026-12-05: "before showing me the promoting stats and the validating stats, I would
+//!   like to see something like 3 builder slots"; 470 T155, the GM the same day: "build", not "builder"): `<n> build slots`,
+//!   `1 build slot` in the singular ([`slots`]) - the count the system allows as `l7r_shared::builder_queue::builders` reads it (the recorded count, `make builders-set`, lowered to the living
 //!   sampler's stepped one, `L7R_BUILDERS` over both), read from files (the sampler's liveness from its pid file and `/proc`'s
 //!   `stat`, no `ps`), never the builders active;
-//! - PROMOTION (staging -> develop), the correctness runner's last snapshot: `<n> promoting since HH:MM (<state>), <m> waiting`, its
+//! - PROMOTION (staging -> develop), the correctness runner's last snapshot: `<n> promoting since HH:MM (<state>), <m> queued`, its
 //!   state `checking`, `finding the bad commit` (a red's placing or bisection), `rechecking` (the snapshot after an ejection),
 //!   `stuck` (a red no change can be ejected for, waiting for staging to move) or `stopped` (its runner's `stop` line, 470 T126)
-//!   (`promoting`); once develop moved, or before any snapshot, `promotion queue empty` - or `promotion: <m> waiting` while
+//!   (`promoting`); once develop moved, or before any snapshot, `promotion queue empty` - or `promotion: <m> queued` while
 //!   staging holds changes no snapshot froze yet; a stuck snapshot names each cause and where its repair stands, `stuck - <cause>:
 //!   <repair state>` (470 T130, [`stuck`]), a taking of main in conflict among them whatever the state;
 //! - EACH STAGE'S RUN past the first follows its state's word, in the GM's form `(gate run #2)` (470 T130, the GM 2026-12-05: "which
@@ -22,17 +22,17 @@
 //!   each re-check after an ejection since the snapshot first frozen ([`promotion_run`]), `(rechecking run #2)`; validation's every
 //!   gate run of the batch, the gate beside its review and the re-run after a fix-up included, a landing that takes the gate beside
 //!   it none (468 T214) ([`validating`]);
-//! - VALIDATION (develop -> main), the last batch formed while it is open: `<k> validating since HH:MM (<state>), <j> waiting`, its
+//! - VALIDATION (develop -> main), the last batch formed while it is open: `<k> validating since HH:MM (<state>), <j> queued`, its
 //!   state what runs - `gate`, `review`, `gate + review`, `fix-up`, `fix-up check`, `rechecking` (the re-run after a fix-up),
 //!   `rechecking + fix-up check` - or its end stage, `pushing`, `ejecting` or `splitting` (`validating`); a review or a fix-up check
-//!   runs until its reply is recorded (470 T131, [`replied`]); else `validation queue empty`, `validation: <j> waiting`, or
-//!   `validation held[, <j> waiting]` under `make lane-hold`;
+//!   runs until its reply is recorded (470 T131, [`replied`]); else `validation queue empty`, `validation: <j> queued`, or
+//!   `validation held[, <j> queued]` under `make lane-hold`;
 //! - A RUNNER REBUILDING ITS TOOLS (470 T134, [`rebuild`]): `rebuilding tools since H:MM` in its stage's parentheses - after the
 //!   state where a snapshot or batch is open (`2 promoting since 3:20 (checking; rebuilding tools since 3:24)`), else after the
-//!   queue's words and before a conflict's `stuck - ...` (`promotion: 5 waiting (rebuilding tools since 3:24)`) - from the runner's
+//!   queue's words and before a conflict's `stuck - ...` (`promotion: 5 queued (rebuilding tools since 3:24)`) - from the runner's
 //!   own `rebuild` line to its `rebuilt`, `start` or `stop` line; and validation's likewise while any holder has the lane's tree's
 //!   lock with no batch formed (470 T156, [`tree_hold`]: the lane runner bringing its tree and building its tools before that line,
-//!   its restart on a new build among them), since the hold's start - `validation: 5 waiting (rebuilding tools since 8:22)`.
+//!   its restart on a new build among them), since the hold's start - `validation: 5 queued (rebuilding tools since 8:22)`.
 //!
 //! EACH STATE IS READ FROM THE RUNNERS' OWN LOG LINES (the task line: `snapshot`, `run`, `attribute`, `eject`, `batch`, `fixup`,
 //! `fixed`, `push`, and the review's `owed`, `beside` and `taken` - the log has no `reviewed` event), never `ps`; and a review's or a
@@ -195,18 +195,18 @@ fn clock(utc: &str, zone: Option<&str>) -> Option<String> {
     (done.status.success() && !said.is_empty()).then_some(said)
 }
 
-/// The line's head (470 T150): `<n> builder slots`, `1 builder slot` in the singular.
+/// The line's head (470 T150, T155): `<n> build slots`, `1 build slot` in the singular.
 fn slots(n: usize) -> String {
     let s = if n == 1 { "" } else { "s" };
-    format!("{n} builder slot{s}")
+    format!("{n} build slot{s}")
 }
 
-/// The waiting count's tail: `, <m> waiting`, nothing where none waits (the GM, 470 T129: no `0 waiting`).
+/// The queued count's tail: `, <m> queued` (470 T155), nothing where none waits (the GM, 470 T129: no `0 waiting`).
 fn waiting(m: usize) -> String {
     if m == 0 {
         String::new()
     } else {
-        format!(", {m} waiting")
+        format!(", {m} queued")
     }
 }
 
@@ -310,7 +310,7 @@ fn promotion(lines: &[&str], common: &Path, cwd: &Path) -> String {
     }
     let queue = match staged_after(cwd, "develop") {
         0 => "promotion queue empty".to_owned(),
-        m => format!("promotion: {m} waiting"),
+        m => format!("promotion: {m} queued"),
     };
     let said: Vec<String> = rebuilding
         .into_iter()
@@ -431,9 +431,9 @@ fn validation(
     }
     let queue = match (held, developed.len()) {
         (true, 0) => "validation held".to_owned(),
-        (true, j) => format!("validation held, {j} waiting"),
+        (true, j) => format!("validation held, {j} queued"),
         (false, 0) => "validation queue empty".to_owned(),
-        (false, j) => format!("validation: {j} waiting"),
+        (false, j) => format!("validation: {j} queued"),
     };
     // a hold of the lane's tree with no batch formed (470 T156): the runner bringing the tree and building its tools before its
     // `rebuild` line, or another holder building the tree's tool

@@ -65,11 +65,11 @@ fn the_lane_runner_holding_its_tree_forming_a_batch_reads_rebuilding_tools_since
     five_waiting(root);
     assert_eq!(
         segment(root),
-        "promotion queue empty · validation: 5 waiting\n"
+        "promotion queue empty · validation: 5 queued\n"
     );
     let held = hold(root, "the lane's runner (pid PID), forming a batch", AT);
     let want = format!(
-        "promotion queue empty · validation: 5 waiting (rebuilding tools since {})\n",
+        "promotion queue empty · validation: 5 queued (rebuilding tools since {})\n",
         local(AT)
     );
     assert_eq!(segment(root), want);
@@ -77,7 +77,7 @@ fn the_lane_runner_holding_its_tree_forming_a_batch_reads_rebuilding_tools_since
     drop(held);
     assert_eq!(
         segment(root),
-        "promotion queue empty · validation: 5 waiting\n"
+        "promotion queue empty · validation: 5 queued\n"
     );
 }
 
@@ -97,7 +97,7 @@ fn any_other_hold_of_the_lane_tree_with_no_batch_formed_reads_the_same_and_a_reb
         assert_eq!(
             segment(root),
             format!(
-                "promotion queue empty · validation: 5 waiting (rebuilding tools since {since})\n"
+                "promotion queue empty · validation: 5 queued (rebuilding tools since {since})\n"
             ),
             "{who}"
         );
@@ -115,7 +115,7 @@ fn any_other_hold_of_the_lane_tree_with_no_batch_formed_reads_the_same_and_a_reb
     assert_eq!(
         segment(root),
         format!(
-            "promotion queue empty · validation: 5 waiting (rebuilding tools since {})\n",
+            "promotion queue empty · validation: 5 queued (rebuilding tools since {})\n",
             local("2026-12-06T01:33:00Z")
         )
     );
@@ -141,7 +141,7 @@ fn an_open_batch_reads_its_own_state_under_the_hold() {
     assert_eq!(
         segment(root),
         format!(
-            "promotion queue empty · 1 validating since {} (gate), 5 waiting\n",
+            "promotion queue empty · 1 validating since {} (gate), 5 queued\n",
             local(AT)
         )
     );
