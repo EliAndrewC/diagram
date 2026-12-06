@@ -50,6 +50,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T268 static_runs_hooks/order.rs contradicts 468 T263's foreground rewrite and misses headless builders: its make decide notice to a builder (review tier builder) says start make builder-checks with run_in_background: true, which builder_confine_hooks/background.rs now runs in the foreground, and its builder test is agent_id alone, so a headless --agent builder (shared::context::headless) is told the main session's closing-checks wording and refused a foreground closing check; reword the notice to the foreground call and read a builder by shared::context::builder_transcript
       research: rendering
+- [ ] T270 a fix-up carry onto staging still adds a second copy of a hunk staging laid more than 3 base lines from where the fix-up's delta puts it (left by 468 T265, f235cb7567, end/carry/stands.rs, which leaves out a hunk staging already holds at its place); detect a byte-identical block anywhere in the file (a test fn's or item's whole body) before applying, and leave it out, logged; red-first with the copy 4+ lines away
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
