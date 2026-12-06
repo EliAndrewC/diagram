@@ -563,7 +563,8 @@ pub fn wake(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
         }
         let said = m.get("line").and_then(Value::as_str).unwrap_or_default();
         let woke = format!(
-            "lane: the runner's fix-up builder ended with nothing handed in (its output: {out}; its tree {tree} still held) - {said}"
+            "lane: the runner's fix-up builder ended with nothing handed in ({}; its tree {tree} still held) - {said}",
+            super::outputs(&out)
         );
         m.insert("line".to_owned(), json!(woke));
         let batch = m.get("batch").cloned().unwrap_or_default();

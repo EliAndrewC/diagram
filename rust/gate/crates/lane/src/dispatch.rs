@@ -207,6 +207,17 @@ pub fn stderr_of(out: &Path) -> PathBuf {
     PathBuf::from(name)
 }
 
+/// Where a wake line sends its session for an agent that ended with nothing recorded: its output file `out` and the stderr file
+/// beside it (`its output: <out>, its stderr <out>.err`, 477 T16). WHY: since f310 a crash's error (a bad flag, an auth or startup
+/// error) is in the stderr file alone, so a line naming only the output sent the session to an empty file.
+#[must_use]
+pub fn outputs(out: &str) -> String {
+    format!(
+        "its output: {out}, its stderr {}",
+        stderr_of(Path::new(out)).display()
+    )
+}
+
 /// The longest [`start_in`] waits for its agent to read as started ([`settle`]), a GUESS knob: far past the measured gap.
 const SETTLE: std::time::Duration = std::time::Duration::from_secs(2);
 
@@ -268,8 +279,9 @@ pub fn wake(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
         }
         let said = m.get("line").and_then(Value::as_str).unwrap_or_default();
         let woke = format!(
-            "lane: the runner's {} agent ended with no reply recorded (its output: {out}) - {said}",
-            crate::review::CYCLE
+            "lane: the runner's {} agent ended with no reply recorded ({}) - {said}",
+            crate::review::CYCLE,
+            outputs(&out)
         );
         m.insert("line".to_owned(), json!(woke));
         let batch = m.get("batch").cloned().unwrap_or_default();

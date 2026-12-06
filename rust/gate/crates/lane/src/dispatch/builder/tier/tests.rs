@@ -197,8 +197,9 @@ fn a_builder_ended_with_nothing_handed_in_wakes_once_and_a_hand_in_wakes_none() 
     assert_eq!(made[0]["move"], "woke");
     assert_eq!(made[0]["repair"], "r1");
     let want = format!(
-        "lane: the correctness tier's repair builder ended with its repair still open - nothing handed in, or a task a later ejection joined left (468 T200) (its output: {}; its tree {}; its brief then: make builder-brief T=T5 F=468 KIND=fix REPAIR=r1; make builder-next briefs the entry as it now stands) - lane: check-7 red",
+        "lane: the correctness tier's repair builder ended with its repair still open - nothing handed in, or a task a later ejection joined left (468 T200) (its output: {}, its stderr {}; its tree {}; its brief then: make builder-brief T=T5 F=468 KIND=fix REPAIR=r1; make builder-next briefs the entry as it now stands) - lane: check-7 red",
         built.sent.log.display(),
+        crate::dispatch::stderr_of(&built.sent.log).display(),
         tree.display()
     );
     assert_eq!(take_unread(&common), [want]);

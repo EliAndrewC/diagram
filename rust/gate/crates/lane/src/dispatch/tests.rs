@@ -134,7 +134,7 @@ fn an_agent_that_ended_with_no_reply_is_written_again_unmoved_once() {
     assert_eq!(made[0]["agent_log"], "/a/lane-9.log");
     let lines = take_unread(&common);
     assert_eq!(lines.len(), 1);
-    assert!(lines[0].starts_with("lane: the runner's tier-cycle agent ended with no reply recorded (its output: /a/lane-9.log) - lane: batch lane-9 waits"), "{}", lines[0]);
+    assert!(lines[0].starts_with("lane: the runner's tier-cycle agent ended with no reply recorded (its output: /a/lane-9.log, its stderr /a/lane-9.log.err) - lane: batch lane-9 waits"), "{}", lines[0]);
     // the line written again holds the batch for the review as the first did, and is no longer the runner's to wake
     let again = log::read(&common);
     let owed = again.iter().rev().find(|l| l["event"] == "owed").unwrap();

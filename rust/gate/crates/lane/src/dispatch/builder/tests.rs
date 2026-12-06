@@ -285,7 +285,7 @@ fn a_builder_that_ended_with_nothing_handed_in_is_written_again_unmoved_once() {
     assert_eq!(made[0][FIELD], "/pool/t5");
     let lines = take_unread(&common);
     // the at-work line is shown, ahead of the wake
-    assert_eq!(lines, ["at work", "lane: the runner's fix-up builder ended with nothing handed in (its output: /a/lane-9.log; its tree /pool/t5 still held) - lane: batch lane-9 red - brief it"]);
+    assert_eq!(lines, ["at work", "lane: the runner's fix-up builder ended with nothing handed in (its output: /a/lane-9.log, its stderr /a/lane-9.log.err; its tree /pool/t5 still held) - lane: batch lane-9 red - brief it"]);
     let again = log::read(&common);
     let owed = again.iter().rev().find(|l| l["event"] == "owed").unwrap();
     assert_eq!(owed["repair"], "r7");

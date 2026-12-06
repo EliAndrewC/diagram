@@ -370,7 +370,8 @@ pub fn wake(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
             m.remove(k);
         }
         let woke = format!(
-            "lane: the correctness tier's repair builder ended with its repair still open - nothing handed in, or a task a later ejection joined left (468 T200) (its output: {out}; its tree {tree}; its brief then: {brief}; make builder-next briefs the entry as it now stands) - {said}"
+            "lane: the correctness tier's repair builder ended with its repair still open - nothing handed in, or a task a later ejection joined left (468 T200) ({}; its tree {tree}; its brief then: {brief}; make builder-next briefs the entry as it now stands) - {said}",
+            crate::dispatch::outputs(&out)
         );
         m.insert("line".to_owned(), json!(woke));
         let mv = json!({"move": WOKE, "batch": m.get("id").cloned().unwrap_or_default(), "repair": m.get("repair").cloned().unwrap_or_default(), "agent_log": out, FIELD: tree});
