@@ -13,7 +13,7 @@ use crate::shared::memuse::GIB;
 
 /// The clone's sampler's newest row, fresh: the containers' shared slice at `used` GiB of 10, and the runners' `/proc` empty (both
 /// reserved whole: the line 7.00 less 1.81, 5.19 GiB).
-fn memory(clone: &std::path::Path, used: f64) {
+pub(super) fn memory(clone: &std::path::Path, used: f64) {
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,

@@ -21,7 +21,12 @@ fn the_idle_rule_names_a_performance_entry_of_any_queue_first() {
         why: "class perf first, then share".to_owned(),
         unlisted: Vec::new(),
         next: vec!["451 T3".to_owned()],
-        blocking: false,
+        pick: crate::handout::Pick {
+            key: "452".to_owned(),
+            tasks: vec!["T4".to_owned()],
+            measurement: false,
+            repair: false,
+        },
     };
     assert_eq!(idle(&clone, 3), Verdict::Idle(want));
     // no performance entry anywhere: the first queue's pick
@@ -132,7 +137,12 @@ fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_wr
         })
         .collect(),
         next: vec!["451 T7".to_owned()],
-        blocking: false,
+        pick: crate::handout::Pick {
+            key: "451".to_owned(),
+            tasks: vec!["T6".to_owned()],
+            measurement: true,
+            repair: false,
+        },
     };
     assert_eq!(idle(&clone, 3), Verdict::Idle(want));
     // a line for each - one waiting - quiets both, and the queue's own pick returns

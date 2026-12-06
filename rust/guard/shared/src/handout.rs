@@ -1,0 +1,255 @@
+//! THE HANDOUT'S REFUSAL, ONE DECISION (470 T157): whether `make builder-tree` would refuse a new tree to a pick, asked by the
+//! handout itself (the task crate's `builder_tree/memuse.rs` and `count.rs`) and by the pool-idle Stop guard, so the two never
+//! disagree. WHY: at 2026-12-06 ~01:35Z the Stop held the coordinator's Stops naming 468 T247, T245 and T243 while every handout was
+//! refused for two reasons it did not read - 470 T140 had re-read the count and the memory line alone: the yield of an ordinary
+//! handout to a lane repair owed that holds no tree ("the lane's owed repair main r266 holds no tree yet ... memory in use 3.91 of
+//! 10.00 GiB"), and `origin/main` not merging onto `develop` (`pool-base-refused.json` stood) for picks the ranking flags blocking
+//! but whose handout starts at `develop`.
+//!
+//! - THE MEMORY LINE AND THE YIELD ([`memory`], 470 T25, T28, T38, T47): past the line every ordinary handout is refused; within a
+//!   compile's [`COMPILE_GIB`] of it an ordinary handout yields to a repair the lane owes ([`owed`]) that is not its own; a
+//!   measurement takes a warm tree up to its share past the line, a cold one refused as any.
+//! - THE COUNT ([`counted`], 470 T66): the builders' trees held at or past the builder count refuse every handout but an owed
+//!   repair's own.
+//! - THE BASE ([`refusal`], 470 T108): at `develop`'s start (no `staging_start` reason, the handout's own rule, 468 T49) a standing
+//!   refusal of `origin/main`'s merge onto `develop` refuses it; a lane repair starts at its ref, never there.
+// GUARD_EDIT_OK: feature 470 T157 - adding an operation, the handout's refusal decided once for make builder-tree and the pool-idle Stop
+
+use std::path::Path;
+
+use crate::base_refused::{self, Refused};
+use crate::builder_pool::Tree;
+use crate::builder_queue::repairs::{self, Repair};
+use crate::builder_queue::staging_start::staging_start;
+use crate::memuse::{self, Use};
+
+/// A wide compile's measured peak, GiB (461 T249): the room an ordinary handout leaves under the line while a lane repair waits.
+pub const COMPILE_GIB: f64 = 2.54;
+
+/// GiB as bytes.
+fn bytes(gib: f64) -> u64 {
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a positive GiB figure far under 2^52 bytes"
+    )]
+    let b = (gib * memuse::GIB) as u64;
+    b
+}
+
+/// The reading from which an ordinary handout yields to an owed repair: `line` less a compile.
+#[must_use]
+pub fn yields_from(line: u64) -> u64 {
+    line.saturating_sub(bytes(COMPILE_GIB))
+}
+
+/// The reading up to which a measurement's warm handout stands: `line` and its share past it (470 T47).
+#[must_use]
+pub fn share_to(line: u64) -> u64 {
+    line.saturating_add(bytes(memuse::MEASURE_SHARE_GIB))
+}
+
+/// THE REPAIRS THE LANE OWES A TREE NOW under `common`, `held` the trees not free: `repairs::offer`'s ready entries, then each
+/// entry it passes over only as the lane's runner's (`repairs::runner_owned`, 468 T141) that no tree in `held` holds - the runner
+/// briefs it, at its gate's end for a fix-up filed early, and that brief takes its tree (468 T155). WHY: a fix-up filed early is
+/// written `owed` moved and deferred, so the queue passed it over and the count read it as no repair: at lane-168's gate's end
+/// (2026-12-05 01:54:11Z, 2 trees held, 2 builders) the runner's own brief of r218 was count-refused. A repair the offer passes over
+/// as held (`make pool-hold TASKS=r<n>`), set aside by a `SCHED_OK` or waiting on a tooling fix (468 T163) is owed nothing here.
+/// (Moved from the task crate's `builder_tree/count.rs` by 470 T157, so the pool-idle Stop reads the same list.)
+#[must_use]
+pub fn owed(common: &Path, held: &[Tree]) -> Vec<Repair> {
+    let offer = repairs::offer(common, held);
+    let runners = repairs::runner_owned(common);
+    let holds = |r: &Repair| {
+        held.iter()
+            .any(|t| t.feature == r.key && t.tasks.iter().any(|x| r.tasks.contains(x)))
+    };
+    let mut owed = offer.ready;
+    owed.extend(
+        offer
+            .passed
+            .into_iter()
+            .map(|(r, _)| r)
+            .filter(|r| runners.contains(&r.id) && !holds(r)),
+    );
+    owed
+}
+
+/// The repair of `owed` whose handout `tasks` of `feature` is: its own, which yields to none and passes the count.
+#[must_use]
+pub fn own<'a>(owed: &'a [Repair], feature: &str, tasks: &[String]) -> Option<&'a Repair> {
+    owed.iter()
+        .find(|r| r.key == feature && tasks.iter().any(|t| r.tasks.contains(t)))
+}
+
+/// Why the memory refuses a handout: past the line, or yielding to a repair the lane owes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Past {
+    Line,
+    Yield,
+}
+
+/// What the memory says of a handout.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Memory {
+    /// Handed out.
+    Clear,
+    /// A measurement on its share (470 T47): a warm tree handed out, a cold one refused where it says why.
+    Share(Option<Past>),
+    /// Refused.
+    Refused(Past),
+}
+
+/// THE MEMORY'S DECISION: `used` against the handout's `line`, for a `measurement` or not; `others` - asked only within a compile of
+/// the line - whether a repair the lane owes, not this handout's own, waits for its tree.
+pub fn memory(used: u64, line: u64, measurement: bool, others: impl FnOnce() -> bool) -> Memory {
+    if used <= yields_from(line) {
+        return Memory::Clear;
+    }
+    let others = others();
+    if measurement && used <= share_to(line) {
+        let cold = if used > line {
+            Some(Past::Line)
+        } else {
+            others.then_some(Past::Yield)
+        };
+        return Memory::Share(cold);
+    }
+    if !measurement && others {
+        return Memory::Refused(Past::Yield);
+    }
+    if used <= line {
+        Memory::Clear
+    } else {
+        Memory::Refused(Past::Line)
+    }
+}
+
+/// THE COUNT'S DECISION: refused where `held` builders' trees are at `builders` or past it and the handout is not an owed repair's
+/// own (`own`, asked only then).
+pub fn counted(held: usize, builders: usize, own: impl FnOnce() -> bool) -> bool {
+    held >= builders && !own()
+}
+
+/// A pick as the handout reads it: its feature's key, its tasks, whether it is a measurement and whether a lane repair (which starts
+/// at its own ref, never at `develop`'s base).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Pick {
+    pub key: String,
+    pub tasks: Vec<String>,
+    pub measurement: bool,
+    pub repair: bool,
+}
+
+/// The pool as a handout of a pick meets it: the git common directory and the clone, the trees held (not free), how many of them
+/// count against `builders`, and the memory reading with its handout line (none unread).
+pub struct Pool<'a> {
+    pub common: &'a Path,
+    pub clone: &'a Path,
+    pub held: &'a [Tree],
+    pub counted: usize,
+    pub builders: usize,
+    pub memory: Option<(Use, u64)>,
+}
+
+/// Why the handout would refuse a pick.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Refusal {
+    Count {
+        held: usize,
+        builders: usize,
+    },
+    Line {
+        at: Use,
+        line: u64,
+        measurement: bool,
+    },
+    Yield {
+        at: Use,
+        line: u64,
+        owed: Vec<String>,
+    },
+    Base(Refused),
+}
+
+impl Refusal {
+    /// The refusal as the pool-idle Stop records it, in the handout's words.
+    #[must_use]
+    pub fn said(&self) -> String {
+        match self {
+            Self::Count { held, builders } => format!("builder-tree refuses every tree: {held} builders' trees are held, at or past the builder count of {builders} (470 T66)"),
+            Self::Line { at, line, measurement } => format!(
+                "builder-tree refuses every tree: memory in use is {} of {} GiB, past the line of {} GiB{} (470 T25, T38)",
+                memuse::gib(at.used),
+                memuse::gib(at.max),
+                memuse::gib(*line),
+                if *measurement { " and a measurement's share past it" } else { "" }
+            ),
+            Self::Yield { at, line, owed } => format!(
+                "builder-tree refuses every ordinary tree: the lane's owed repair {} holds no tree yet, and memory in use is {} of {} GiB, less than a compile's {COMPILE_GIB} GiB under the line of {} GiB: the next tree is the lane's (470 T28)",
+                owed.join("; "),
+                memuse::gib(at.used),
+                memuse::gib(at.max),
+                memuse::gib(*line)
+            ),
+            Self::Base(r) => r.line(),
+        }
+    }
+}
+
+/// THE HANDOUT'S DECISION over a warm tree for `pick` in `pool`, in the handout's order: the memory (the line, the yield), the
+/// count, the base. None where it would hand the tree out.
+#[must_use]
+pub fn refusal(pool: &Pool, pick: &Pick) -> Option<Refusal> {
+    let mut owed: Option<Vec<Repair>> = None;
+    let mut ask = || {
+        owed.get_or_insert_with(|| self::owed(pool.common, pool.held))
+            .clone()
+    };
+    if let Some((at, line)) = pool.memory {
+        let mut others = Vec::new();
+        let said = memory(at.used, line, pick.measurement, || {
+            let all = ask();
+            if own(&all, &pick.key, &pick.tasks).is_some() {
+                return false;
+            }
+            others = all.iter().map(Repair::name).collect();
+            !others.is_empty()
+        });
+        match said {
+            Memory::Refused(Past::Yield) => {
+                return Some(Refusal::Yield {
+                    at,
+                    line,
+                    owed: others,
+                })
+            }
+            Memory::Refused(Past::Line) => {
+                return Some(Refusal::Line {
+                    at,
+                    line,
+                    measurement: pick.measurement,
+                })
+            }
+            Memory::Clear | Memory::Share(_) => {}
+        }
+    }
+    if counted(pool.counted, pool.builders, || {
+        own(&ask(), &pick.key, &pick.tasks).is_some()
+    }) {
+        return Some(Refusal::Count {
+            held: pool.counted,
+            builders: pool.builders,
+        });
+    }
+    if pick.repair {
+        return None;
+    }
+    let r = base_refused::standing(pool.common)?;
+    staging_start(pool.clone, &pick.key, &pick.tasks)
+        .is_none()
+        .then_some(Refusal::Base(r))
+}
+
+#[cfg(test)]
+mod tests;

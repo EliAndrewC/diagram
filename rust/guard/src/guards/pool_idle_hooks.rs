@@ -36,8 +36,9 @@
 //!
 //! A REFUSED BASE (470 T108; `shared::base_refused`): where `make builder-tree` recorded that `origin/main` does not merge onto
 //! `develop`'s tip and both tips are unchanged, every handout at `develop` would be refused, so a free tree and a pick that must
-//! start there hold no Stop; the pass is recorded (`base-refused`) and the wait printed once a session. A lane repair or blocking
-//! pick, which may start at `staging`'s tip, still holds it.
+//! start there hold no Stop; the pass is recorded (`base-refused`) and the wait printed once a session. A lane repair, or a pick
+//! whose handout starts at `staging`'s tip by the handout's own rule (`staging_start`: a `[blocking]` line, 468 T49), still holds
+//! it (470 T157: the ranking's blocking flag, which a `[bugfix]` naming a stop carries, starts no handout at `staging`).
 // GUARD_EDIT_OK: feature 470 T108 - the module's doc names the refused base
 // GUARD_EDIT_OK: feature 468 T140 - the module's doc names the pool's pause
 // GUARD_EDIT_OK: feature 468 T130 - the module's doc names the next picks and make pool-hold
@@ -76,10 +77,11 @@ use serde_json::Value;
 
 use crate::guards::stall_watchdog_hooks::pass;
 use crate::protocol::{Answer, Event, Guard};
-use crate::shared::base_refused::{self, Refused};
+use crate::shared::base_refused::Refused;
 use crate::shared::builder_queue::{self, Idle, Verdict};
 use crate::shared::escape::enough;
 use crate::shared::guards::event_log_hooks;
+use crate::shared::handout;
 use crate::shared::lane_hold;
 use crate::shared::lane_wake;
 use crate::shared::layout;
@@ -722,16 +724,16 @@ pub(crate) fn judge_in(
         Verdict::Quiet => passed(Said::Quiet),
         Verdict::Unread(why) => passed(Said::Unread(why)),
         // GUARD_EDIT_OK: feature 470 T140 - past the memory line the pick's handout is refused (a measurement's on its share held)
-        Verdict::Idle(i) => match full::after(&i, memory.as_ref()) {
-            Some(why) => Said::Refused(why),
+        // GUARD_EDIT_OK: feature 470 T157 - the handout's own decision asked of the pick (shared::handout::refusal): the line, the
+        // yield to an owed repair, the count, and the refused base where the pick's handout starts at develop
+        Verdict::Idle(i) => match full::after(read, clone, builders, &i, memory.as_ref()) {
             // GUARD_EDIT_OK: feature 470 T108 - a refused base holds no stop over a pick that must start at develop's base
-            None => match base_refused::standing(&common).filter(|_| !i.blocking) {
-                Some(r) => passed(Said::Waits(r, common)),
-                // GUARD_EDIT_OK: feature 470 T133 - a pick no decision holds is held over a POOL_IDLE_OK, its reason recorded
-                None => match escape {
-                    Some(why) => Said::Undecided(i, why),
-                    None => Said::Held(i),
-                },
+            Some(handout::Refusal::Base(r)) => passed(Said::Waits(r, common)),
+            Some(why) => Said::Refused(why.said()),
+            // GUARD_EDIT_OK: feature 470 T133 - a pick no decision holds is held over a POOL_IDLE_OK, its reason recorded
+            None => match escape {
+                Some(why) => Said::Undecided(i, why),
+                None => Said::Held(i),
             },
         },
     }

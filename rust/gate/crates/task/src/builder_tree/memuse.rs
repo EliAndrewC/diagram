@@ -46,8 +46,9 @@ use serde_json::json;
 use super::{log_in, refused, Env};
 use crate::Reply;
 
-/// A wide compile's measured peak, GiB (461 T249): the room an ordinary handout leaves under the line while a lane repair waits.
-const COMPILE_GIB: f64 = 2.54;
+/// A wide compile's measured peak, GiB (461 T249): the room an ordinary handout leaves under the line while a lane repair waits -
+/// `l7r_shared::handout`'s, whose one decision the pool-idle Stop asks too (470 T157).
+use l7r_shared::handout::{self, Memory, Past, COMPILE_GIB};
 
 // The share past the line a measurement's warm handout takes (470 T47): `memuse::MEASURE_SHARE_GIB`, which the pool-idle Stop reads too.
 use memuse::MEASURE_SHARE_GIB;
@@ -86,61 +87,51 @@ pub(super) fn refusal(
     };
     let reserve = memuse::reserve(&env.proc, common);
     let line = at.handout_line(reserve);
-    #[expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "a positive GiB figure far under 2^52 bytes"
-    )]
-    let yields = line.saturating_sub((COMPILE_GIB * memuse::GIB) as u64);
+    let yields = handout::yields_from(line);
     if at.used <= yields {
         return Ok(None);
     }
     let held: Vec<Tree> = trees.iter().filter(|t| !t.free()).cloned().collect();
     let owed = super::count::owed(common, &held);
-    let mine = owed
-        .iter()
-        .find(|r| r.key == feature && tasks.iter().any(|t| r.tasks.contains(t)));
+    let mine = handout::own(&owed, feature, tasks);
     // 468 T219: the runner's own brief yields to no repair; an ordinary one still yields to a fix-up the runner defers (468 T155)
     let owed: &[Repair] = if env.lane_agent { &[] } else { &owed };
     let line_log = |why: &str| {
         let holder = format!("{feature} {}", tasks.join(","));
         json!({"utc": env.now, "event": "memory-refused", "detail": holder.trim(), "why": why, "builders": env.builders, "mem_use": at.json(reserve)})
     };
-    let logged = |why: &str| log_in(common, &line_log(why));
-    #[expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "a positive GiB figure far under 2^52 bytes"
-    )]
-    let share = line.saturating_add((MEASURE_SHARE_GIB * memuse::GIB) as u64);
-    if measurement && at.used <= share {
-        let said = format!(
-            "builder-tree: a measurement's handout stands on its share by the memory line: {} GiB in use, the line {} GiB, a measurement's share up to {MEASURE_SHARE_GIB:.2} GiB past it (470 T47) - it compiles nothing at its handout, so its tree is not pre-warmed\n",
-            memuse::gib(at.used),
-            memuse::gib(line),
-        );
-        // a cold tree builds its guard, a compile: refused past the line, and under it yielding to an owed repair as any handout
-        // (lane-90's f140, 470 T52)
-        let cold = if at.used > line {
-            let then = "builder-tree: a measurement takes only a warm tree past the line: a cold one builds its guard (470 T47)\n";
-            Some((past(&at, line, reserve, then), line_log("line")))
-        } else if mine.is_none() && !owed.is_empty() {
-            Some((yielded(&at, line, reserve, owed), line_log("yield")))
-        } else {
-            None
-        };
-        return Ok(Some(Share { said, cold }));
+    // the handout's one decision, the pool-idle Stop's too (470 T157)
+    match handout::memory(at.used, line, measurement, || {
+        mine.is_none() && !owed.is_empty()
+    }) {
+        Memory::Clear => Ok(None),
+        Memory::Share(cold) => {
+            let said = format!(
+                "builder-tree: a measurement's handout stands on its share by the memory line: {} GiB in use, the line {} GiB, a measurement's share up to {MEASURE_SHARE_GIB:.2} GiB past it (470 T47) - it compiles nothing at its handout, so its tree is not pre-warmed\n",
+                memuse::gib(at.used),
+                memuse::gib(line),
+            );
+            // a cold tree builds its guard, a compile: refused past the line, and under it yielding to an owed repair as any handout
+            // (lane-90's f140, 470 T52)
+            let cold = cold.map(|past| match past {
+                Past::Line => {
+                    let then = "builder-tree: a measurement takes only a warm tree past the line: a cold one builds its guard (470 T47)\n";
+                    (self::past(&at, line, reserve, then), line_log("line"))
+                }
+                Past::Yield => (yielded(&at, line, reserve, owed), line_log("yield")),
+            });
+            Ok(Some(Share { said, cold }))
+        }
+        Memory::Refused(Past::Yield) => {
+            log_in(common, &line_log("yield"));
+            Err(yielded(&at, line, reserve, owed))
+        }
+        Memory::Refused(Past::Line) => {
+            log_in(common, &line_log("line"));
+            let repair_note = mine.map_or_else(String::new, |r| format!("builder-tree: this is the lane's repair {}: an ordinary handout yields to it from {} GiB in use meanwhile, so the room a running compile frees is its (470 T28)\n", r.name(), memuse::gib(yields)));
+            Err(past(&at, line, reserve, &repair_note))
+        }
     }
-    if !measurement && mine.is_none() && !owed.is_empty() {
-        logged("yield");
-        return Err(yielded(&at, line, reserve, owed));
-    }
-    if at.used <= line {
-        return Ok(None);
-    }
-    logged("line");
-    let repair_note = mine.map_or_else(String::new, |r| format!("builder-tree: this is the lane's repair {}: an ordinary handout yields to it from {} GiB in use meanwhile, so the room a running compile frees is its (470 T28)\n", r.name(), memuse::gib(yields)));
-    Err(past(&at, line, reserve, &repair_note))
 }
 
 /// The refusal past the line, `then` after its figures and its wait.
@@ -191,12 +182,7 @@ pub(super) fn idle_room(env: &Env, common: &Path) -> Option<String> {
         crate::now_secs(),
     )?;
     let line = at.handout_line(memuse::reserve(&env.proc, common));
-    #[expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "a positive GiB figure far under 2^52 bytes"
-    )]
-    let room = line.saturating_sub((COMPILE_GIB * memuse::GIB) as u64);
+    let room = handout::yields_from(line);
     (at.used > room).then(|| {
         format!(
             "builder-tree: no pre-warm while it is idle - memory in use is {} of {} GiB, within a compile's {COMPILE_GIB} GiB of the line of {} GiB ({}): the room is left to a builder's handout (468 T240)\n",

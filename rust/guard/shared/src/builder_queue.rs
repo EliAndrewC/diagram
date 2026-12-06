@@ -841,10 +841,11 @@ pub struct Idle {
     /// The work the policy ranks after the pick, by name, at most the builder count: what the next free trees would be offered, which
     /// the pool-idle Stop's standing escape compares (468 T130) - a tree freed over the same pick and the same next is no new decision.
     pub next: Vec<String>,
-    // GUARD_EDIT_OK: feature 470 T108 - a pick whose handout may start past develop's base, which a refused base does not quiet
-    /// The pick is a lane repair or ranks blocking: its handout may start at `staging`'s tip (468 T49), past `develop`'s base, so a
-    /// refused base (`crate::base_refused`, 470 T108) does not quiet the pool-idle Stop over it.
-    pub blocking: bool,
+    // GUARD_EDIT_OK: feature 470 T157 - the named pick as the handout reads it, so the pool-idle Stop asks the handout's own refusal
+    /// The pick the Stop names (the first unlisted task, else the entry or repair) as the handout reads it - its feature, tasks, a
+    /// measurement or a lane repair - so the pool-idle Stop asks `crate::handout::refusal` of it (470 T157). Until then a `blocking`
+    /// flag (a repair, or work ranking blocking) stood in for the handout's start, which reads `staging_start` (468 T49).
+    pub pick: crate::handout::Pick,
 }
 
 /// What [`idle`] finds.

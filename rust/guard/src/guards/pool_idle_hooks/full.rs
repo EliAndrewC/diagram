@@ -14,7 +14,11 @@
 //!   one a Stop. A release after it is a slot freed, and the next pick is held: at 21:46Z 468 T222's hand-in (21:45:31) came after
 //!   the brief's count refusal (21:45:12), the slot was real, and 470 T140 took it at 21:48:22.
 //!
-//! The lane's yield (an ordinary handout yielding to an owed repair) is not read: the policy ranks that repair the pick.
+//! THE HANDOUT'S OWN DECISION (470 T157): after the ranking the pick is asked of `shared::handout::refusal`, the decision `make
+//! builder-tree` makes - the line, the YIELD of an ordinary handout to a repair the lane owes and no tree holds (the runner's own,
+//! which the policy passes over: at 2026-12-06 ~01:35Z "the lane's owed repair main r266 holds no tree yet" refused every handout
+//! while the Stop held three in a row), the count, and the REFUSED BASE where the pick's handout starts at `develop` (the handout's
+//! `staging_start`, not the ranking's blocking flag).
 // GUARD_EDIT_OK: feature 470 T140 - the pool-idle Stop passes where the handout would refuse every pick (count, memory line, a standing refusal)
 
 use std::io::{Read as _, Seek as _, SeekFrom};
@@ -24,6 +28,7 @@ use serde_json::Value;
 
 use crate::shared::builder_pool;
 use crate::shared::builder_queue::{self, repairs, Idle};
+use crate::shared::handout;
 use crate::shared::lane_wake::Reading;
 use crate::shared::memuse::{self, Use};
 
@@ -48,8 +53,8 @@ impl Memory {
         )]
         let now = crate::shared::checks::now() as u64;
         let at = memuse::reading(&common.join(memuse::SAMPLES), cgroup, now)?;
-        let floor = at
-            .line(memuse::REFUSE_FRAC)
+        // GUARD_EDIT_OK: feature 470 T157 - the walk from a compile under the line, where the yield to an owed repair begins
+        let floor = handout::yields_from(at.line(memuse::REFUSE_FRAC))
             .saturating_sub(2 * memuse::RESERVE_BYTES);
         let reserve = if at.used > floor {
             memuse::reserve(proc, common)
@@ -62,31 +67,17 @@ impl Memory {
         })
     }
 
-    /// The refusal past the line - every ordinary pick's, and past its share a measurement's - none under it.
-    fn past(&self, measurement: bool) -> Option<String> {
-        #[expect(
-            clippy::cast_possible_truncation,
-            clippy::cast_sign_loss,
-            reason = "a positive GiB figure"
-        )]
-        let share = (memuse::MEASURE_SHARE_GIB * memuse::GIB) as u64;
-        let bar = if measurement {
-            self.line.saturating_add(share)
-        } else {
-            self.line
-        };
-        let past = if measurement {
-            " and a measurement's share past it"
-        } else {
-            ""
-        };
-        (self.at.used > bar).then(|| {
-            format!(
-                "builder-tree refuses every tree: memory in use is {} of {} GiB, past the line of {} GiB{past} (470 T25, T38)",
-                memuse::gib(self.at.used),
-                memuse::gib(self.at.max),
-                memuse::gib(self.line),
-            )
+    // GUARD_EDIT_OK: feature 470 T157 - the line read by the handout's own decision (shared::handout::memory)
+    /// The refusal past the share - every pick's, a measurement's too - none under it.
+    fn past_share(&self) -> Option<String> {
+        let refused = handout::memory(self.at.used, self.line, true, || false);
+        matches!(refused, handout::Memory::Refused(_)).then(|| {
+            handout::Refusal::Line {
+                at: self.at,
+                line: self.line,
+                measurement: true,
+            }
+            .said()
         })
     }
 }
@@ -123,17 +114,34 @@ pub(super) fn before(
         ));
     }
     memory
-        .and_then(|m| m.past(true))
+        .and_then(Memory::past_share)
         .or_else(|| standing(common, skip))
 }
 
-/// After the ranking: the memory line passed for the pick `i`, a measurement held on its share.
-pub(super) fn after(i: &Idle, memory: Option<&Memory>) -> Option<String> {
-    let measurement = i.unlisted.first().map_or_else(
-        || i.command.contains("KIND=measurement"),
-        |u| u.kind == "measurement",
-    );
-    memory.and_then(|m| m.past(measurement))
+// GUARD_EDIT_OK: feature 470 T157 - after the ranking the handout's own decision is asked of the pick (shared::handout::refusal)
+/// After the ranking: the handout's own refusal of the pick `i` (`shared::handout::refusal`, 470 T157) - the memory line (a
+/// measurement held on its share), the yield to a repair the lane owes, the count, the refused base at `develop`'s start - over the
+/// Stop's reading `read`, `builders` the count, `memory` the reading; none where the handout would serve it.
+pub(super) fn after(
+    read: &Reading,
+    clone: &Path,
+    builders: usize,
+    i: &Idle,
+    memory: Option<&Memory>,
+) -> Option<handout::Refusal> {
+    let common = read.common();
+    let trees = builder_pool::read(common);
+    let outside = repairs::runner_held_in(read, &trees).len();
+    let held: Vec<_> = trees.iter().filter(|t| !t.free()).cloned().collect();
+    let pool = handout::Pool {
+        common,
+        clone,
+        counted: held.len() - outside,
+        held: &held,
+        builders,
+        memory: memory.map(|m| (m.at, m.line)),
+    };
+    handout::refusal(&pool, &i.pick)
 }
 
 /// A `SCHED_OK` ground that names the tool's refusal (`refused`), where the pool's log's newest release or refusal is a refusal.

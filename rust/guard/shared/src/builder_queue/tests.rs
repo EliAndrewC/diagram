@@ -491,7 +491,11 @@ fn a_free_tree_with_a_ready_entry_under_the_count_is_idle() {
         why: "share".to_owned(),
         unlisted: Vec::new(),
         next: Vec::new(),
-        blocking: false,
+        pick: crate::handout::Pick {
+            key: "451".to_owned(),
+            tasks: vec!["T3".to_owned()],
+            ..Default::default()
+        },
     };
     assert_eq!(idle(&clone, 3), Verdict::Idle(idles.clone()));
     // another feature's file of the same name that is no builders' queue (a page session's, as features 269 and 280 hold) does
@@ -531,7 +535,11 @@ fn a_closing_half_before_its_build_half_s_carry_is_what_a_free_tree_is_idle_over
         why: "share".to_owned(),
         unlisted: Vec::new(),
         next: Vec::new(),
-        blocking: false,
+        pick: crate::handout::Pick {
+            key: "451".to_owned(),
+            tasks: vec!["T3".to_owned()],
+            ..Default::default()
+        },
     };
     assert_eq!(idle(&clone, 3), Verdict::Idle(idles));
 }

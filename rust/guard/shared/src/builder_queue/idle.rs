@@ -76,6 +76,8 @@ pub fn idle_past_in(
     let unlisted_pick = pick
         .as_ref()
         .filter(|w| matches!(w.work.source, policy::Source::Unlisted(_)));
+    // GUARD_EDIT_OK: feature 470 T157 - the pick the Stop names, as `held` names it: the first unlisted task, else the entry or repair
+    let named_pick = unlisted_pick.or_else(|| above.first().copied()).cloned();
     let unlisted: Vec<Unlisted> = unlisted_pick
         .into_iter()
         .chain(above)
@@ -123,10 +125,16 @@ pub fn idle_past_in(
             )
         }
     };
-    // GUARD_EDIT_OK: feature 470 T108 - a repair or blocking pick, which a refused base does not quiet
-    let blocking = pick.work.blocking || matches!(pick.work.source, policy::Source::Repair(_));
+    // GUARD_EDIT_OK: feature 470 T157 - the named pick as the handout reads it (its feature, tasks, kind and source)
+    let named = named_pick.unwrap_or_else(|| pick.clone()).work;
+    let measurement = named.command.contains("KIND=measurement");
     Verdict::Idle(Idle {
-        blocking,
+        pick: crate::handout::Pick {
+            measurement,
+            repair: matches!(named.source, policy::Source::Repair(_)),
+            key: named.key,
+            tasks: named.tasks,
+        },
         tree: free.tree.clone(),
         tasks,
         command,

@@ -1,0 +1,165 @@
+//! The handout's one decision (470 T157): the memory's line, share and yield, the count, the base, each as `make builder-tree` and
+//! the pool-idle Stop read it.
+
+use std::path::Path;
+
+use super::*;
+use crate::base_refused::{record, DEVELOP, MAIN};
+use crate::tempdir::TempDir;
+
+const G: u64 = 1 << 30;
+
+fn put(path: &Path, text: &str) {
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(path, text).unwrap();
+}
+
+fn at(used: u64) -> Use {
+    Use {
+        used,
+        max: 10 * G,
+        from: "shared",
+    }
+}
+
+fn pick(tasks: &[&str], repair: bool) -> Pick {
+    Pick {
+        key: "451".to_owned(),
+        tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
+        measurement: false,
+        repair,
+    }
+}
+
+#[test]
+fn the_memory_clears_yields_shares_and_refuses_as_the_handout_does() {
+    let line = 7 * G;
+    // more than a compile under the line: the owed list is never asked
+    assert_eq!(memory(4 * G, line, false, || unreachable!()), Memory::Clear);
+    assert_eq!(memory(5 * G, line, false, || false), Memory::Clear);
+    assert_eq!(
+        memory(5 * G, line, false, || true),
+        Memory::Refused(Past::Yield)
+    );
+    assert_eq!(
+        memory(8 * G, line, false, || false),
+        Memory::Refused(Past::Line)
+    );
+    // a measurement on its share: warm handed out, cold refused past the line or yielding under it
+    assert_eq!(memory(5 * G, line, true, || false), Memory::Share(None));
+    assert_eq!(
+        memory(5 * G, line, true, || true),
+        Memory::Share(Some(Past::Yield))
+    );
+    assert_eq!(
+        memory(line + G / 2, line, true, || false),
+        Memory::Share(Some(Past::Line))
+    );
+    assert_eq!(
+        memory(9 * G, line, true, || false),
+        Memory::Refused(Past::Line)
+    );
+    assert_eq!(share_to(line), 8 * G);
+}
+
+#[test]
+fn the_count_refuses_all_but_an_owed_repair_s_own() {
+    assert!(!counted(1, 2, || unreachable!()));
+    assert!(counted(2, 2, || false));
+    assert!(!counted(3, 2, || true));
+}
+
+#[test]
+fn each_refusal_is_said_in_the_handout_s_words() {
+    let count = Refusal::Count {
+        held: 2,
+        builders: 2,
+    };
+    assert!(count.said().contains("2 builders' trees are held"));
+    let line = Refusal::Line {
+        at: at(8 * G),
+        line: 7 * G,
+        measurement: true,
+    };
+    assert!(line.said().contains(
+        "8.00 of 10.00 GiB, past the line of 7.00 GiB and a measurement's share past it"
+    ));
+    let ordinary = Refusal::Line {
+        at: at(8 * G),
+        line: 7 * G,
+        measurement: false,
+    };
+    assert!(ordinary.said().ends_with("7.00 GiB (470 T25, T38)"));
+    let owed = Refusal::Yield {
+        at: at(5 * G),
+        line: 7 * G,
+        owed: vec!["main r266 (repair r266)".to_owned()],
+    };
+    assert!(owed
+        .said()
+        .contains("the lane's owed repair main r266 (repair r266) holds no tree yet"));
+    let base = Refused {
+        develop: "1".repeat(40),
+        main: "2".repeat(40),
+        said: "stops in a.rs".to_owned(),
+    };
+    assert_eq!(Refusal::Base(base.clone()).said(), base.line());
+}
+
+/// The lane's repair r9 of 451 T9 ejected and open under `common`, holding no tree: the session's to brief.
+fn owe(common: &Path) {
+    put(
+        &common.join("l7r-lane/repairs.jsonl"),
+        "{\"utc\": \"2026-12-06T01:20:00Z\", \"repair\": \"r9\", \"feature\": \"451-x\", \"tasks\": [\"T9\"], \"kind\": \"fix\", \"ejected\": [\"0123456789abcdef0123456789abcdef01234569\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"rust/gate lint\"], \"attempt\": \"/c/.git/l7r-lane/attempts/lane-1-1.log\"}\n",
+    );
+    put(
+        &common.join("l7r-lane/lane.jsonl"),
+        "{\"utc\": \"2026-12-06T01:20:00Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"0123456789abcdef0123456789abcdef01234569\", \"repair\": \"r9\", \"why\": \"red\"}\n",
+    );
+}
+
+#[test]
+fn the_decision_asks_the_memory_then_the_count_then_the_base() {
+    let dir = TempDir::new("handout-refusal");
+    let clone = dir.join("c");
+    let common = clone.join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    let mut pool = Pool {
+        common: &common,
+        clone: &clone,
+        held: &[],
+        counted: 0,
+        builders: 2,
+        memory: Some((at(8 * G), 7 * G)),
+    };
+    let plain = pick(&["T3"], false);
+    assert!(matches!(refusal(&pool, &plain), Some(Refusal::Line { .. })));
+    pool.memory = None;
+    assert_eq!(refusal(&pool, &plain), None);
+    // the count
+    pool.counted = 2;
+    assert_eq!(
+        refusal(&pool, &plain),
+        Some(Refusal::Count {
+            held: 2,
+            builders: 2
+        })
+    );
+    // within a compile of the line, an owed repair waiting: the ordinary pick yields, the repair's own does not, and it passes the count
+    owe(&common);
+    pool.memory = Some((at(5 * G), 7 * G));
+    pool.counted = 0;
+    assert!(
+        matches!(refusal(&pool, &plain), Some(Refusal::Yield { owed, .. }) if owed == ["451 T9 (repair r9)"])
+    );
+    pool.counted = 2;
+    assert_eq!(refusal(&pool, &pick(&["T9"], true)), None);
+    // the base: refused at develop's start, a repair starts at its own ref
+    pool.counted = 0;
+    pool.memory = None;
+    put(&common.join(DEVELOP), &format!("{}\n", "1".repeat(40)));
+    put(&common.join(MAIN), &format!("{}\n", "2".repeat(40)));
+    record(&common, &"1".repeat(40), &"2".repeat(40), "stops in a.rs\n").unwrap();
+    assert!(matches!(refusal(&pool, &plain), Some(Refusal::Base(_))));
+    assert_eq!(refusal(&pool, &pick(&["T9"], true)), None);
+}

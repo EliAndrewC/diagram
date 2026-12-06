@@ -31,7 +31,8 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_shared::builder_pool::Tree;
-use l7r_shared::builder_queue::repairs::{self, Repair};
+use l7r_shared::builder_queue::repairs;
+use l7r_shared::handout;
 use serde_json::json;
 
 use super::{log_in, refused, Env};
@@ -47,32 +48,9 @@ pub(crate) fn held<'a>(common: &Path, trees: &'a [Tree]) -> Vec<&'a Tree> {
         .collect()
 }
 
-/// THE REPAIRS THE LANE OWES A TREE NOW under `common`, `held` the trees not free: `repairs::offer`'s ready entries, then each
-/// entry it passes over only as the lane's runner's (`repairs::runner_owned`, 468 T141) that no tree in `held` holds - the runner
-/// briefs it, at its gate's end for a fix-up filed early, and that brief takes its tree here (468 T155). WHY: a fix-up filed early
-/// is written `owed` moved and deferred, so the queue passed it over and the count read it as no repair: at lane-168's gate's end
-/// (2026-12-05 01:54:11Z, 2 trees held, 2 builders) the runner's own brief of r218 was count-refused, its owed line fell to the
-/// session, and the fix-up was briefed only at 02:00:52Z, once a tree freed. The memory line's yield reads the same (470 T28).
-/// A repair the offer passes over as held (`make pool-hold TASKS=r<n>`), set aside by a remembered `SCHED_OK` or waiting on a
-/// tooling fix (468 T163, `repairs::set_aside`) is owed nothing here: on 2026-12-05 the room kept for r224, which could not be worked,
-/// refused every other tree.
-pub(super) fn owed(common: &Path, held: &[Tree]) -> Vec<Repair> {
-    let offer = repairs::offer(common, held);
-    let runners = repairs::runner_owned(common);
-    let holds = |r: &Repair| {
-        held.iter()
-            .any(|t| t.feature == r.key && t.tasks.iter().any(|x| r.tasks.contains(x)))
-    };
-    let mut owed = offer.ready;
-    owed.extend(
-        offer
-            .passed
-            .into_iter()
-            .map(|(r, _)| r)
-            .filter(|r| runners.contains(&r.id) && !holds(r)),
-    );
-    owed
-}
+/// THE REPAIRS THE LANE OWES A TREE NOW: `l7r_shared::handout::owed` (moved there by 470 T157, so the pool-idle Stop reads the same
+/// list as the count and the memory line's yield).
+pub(super) use l7r_shared::handout::owed;
 
 /// The refusal of a new tree for `tasks` of `feature` while the builders' trees held in `trees` are at `env.builders` or past it
 /// and the tasks are no repair the lane owes (the module's note); none otherwise, and none for the lane's runner's own brief
@@ -88,14 +66,12 @@ pub(super) fn refusal(
         return None;
     }
     let held = held(common, trees);
-    if held.len() < env.builders {
-        return None;
-    }
-    let holding: Vec<Tree> = held.iter().map(|t| (*t).clone()).collect();
-    if owed(common, &holding)
-        .iter()
-        .any(|r| r.key == feature && tasks.iter().any(|t| r.tasks.contains(t)))
-    {
+    // the handout's one decision, the pool-idle Stop's too (470 T157)
+    let own = || {
+        let holding: Vec<Tree> = held.iter().map(|t| (*t).clone()).collect();
+        handout::own(&owed(common, &holding), feature, tasks).is_some()
+    };
+    if !handout::counted(held.len(), env.builders, own) {
         return None;
     }
     let holder = format!("{feature} {}", tasks.join(","));

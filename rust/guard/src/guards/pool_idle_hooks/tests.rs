@@ -48,7 +48,11 @@ fn a_stop_over_a_free_tree_and_a_ready_entry_is_held_with_the_one_command() {
         why: "share".to_owned(),
         unlisted: Vec::new(),
         next: Vec::new(),
-        blocking: false,
+        pick: crate::shared::handout::Pick {
+            key: "451".to_owned(),
+            tasks: vec!["T3".to_owned()],
+            ..Default::default()
+        },
     };
     assert_eq!(said, Said::Held(idle));
     let want = format!(
@@ -921,6 +925,8 @@ mod resume;
 mod sched;
 // GUARD_EDIT_OK: feature 470 T133 - POOL_IDLE_OK over a standing undecided pick is held, its own module (the file-scale bar)
 mod undecided;
+// GUARD_EDIT_OK: feature 470 T157 - the Stop asks the handout's own refusal: the yield to an owed repair, its own module
+mod yields;
 
 /// 468 T140: under the pool's pause (`make pool-pause`) the coordinator's Stop over a free tree and a READY entry says nothing; a
 /// subagent's stop reads no pause; the resume holds it again.
