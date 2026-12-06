@@ -109,7 +109,7 @@ pub fn read_log(text: &str) -> Log {
         }
     }
     let Some(moved) = log.moved else {
-        log.ended = "no coverage builds asked".to_owned();
+        "no coverage builds asked".clone_into(&mut log.ended);
         return log;
     };
     (log.ended, log.left) = stop.unwrap_or_else(|| {
@@ -248,6 +248,56 @@ fn first_run(out: &mut String, cover: &[&Phase], briefed: f64, sums: &mut Sums) 
     Some(first.t0)
 }
 
+/// The pre-warm's lines of fix-up `repair` on `tree` from its pool line `pw`, and its log read (empty where none was read).
+fn prewarm(
+    out: &mut String,
+    common: &Path,
+    (tree, repair, pw): (&str, &str, &Value),
+    sums: &mut Sums,
+) -> Log {
+    let detail = pw["detail"].as_str().unwrap_or_default();
+    let _ = writeln!(out, "  pre-warm: {detail}");
+    let parts: Vec<&str> = detail.split(", ").collect();
+    if parts.contains(&"--cover") {
+        sums.cover += 1;
+        let name = parts
+            .iter()
+            .find_map(|p| p.strip_prefix("log "))
+            .map_or_else(|| format!("prewarm-{repair}.log"), str::to_owned);
+        let path = common
+            .join("worktrees")
+            .join(Path::new(tree).file_name().unwrap_or_default())
+            .join(name);
+        if let Ok(text) = std::fs::read_to_string(&path) {
+            let log = read_log(&text);
+            let moved = log.moved.unwrap_or(0);
+            (sums.moved, sums.warmed) = (sums.moved + moved, sums.warmed + log.warmed.len());
+            let failed = if log.failed > 0 {
+                format!(", failed {}", log.failed)
+            } else {
+                String::new()
+            };
+            let _ = writeln!(
+                out,
+                "  coverage builds: moved {moved}, warmed {}{failed}, left {} - {}",
+                log.warmed.len(),
+                log.left,
+                log.ended
+            );
+            if !log.red.is_empty() {
+                let _ = writeln!(out, "  red crates asked first: {}", log.red.join(" "));
+            }
+            log
+        } else {
+            let _ = writeln!(out, "  its log {}: not found", path.display());
+            Log::default()
+        }
+    } else {
+        out.push_str("  coverage builds: none asked (no --cover)\n");
+        Log::default()
+    }
+}
+
 /// One fix-up's lines: its brief `b` on `tree`, its pre-warm line `pw`, its tree's release `end` and its `Phase` lines `own`.
 fn fixup(
     out: &mut String,
@@ -267,53 +317,12 @@ fn fixup(
         clock(briefed),
         end.map_or_else(|| "-".to_owned(), clock)
     );
-    let mut log = Log::default();
-    if let Some(pw) = pw {
-        let detail = pw["detail"].as_str().unwrap_or_default();
-        let _ = writeln!(out, "  pre-warm: {detail}");
-        let parts: Vec<&str> = detail.split(", ").collect();
-        if parts.contains(&"--cover") {
-            sums.cover += 1;
-            let name = parts
-                .iter()
-                .find_map(|p| p.strip_prefix("log "))
-                .map_or_else(|| format!("prewarm-{repair}.log"), str::to_owned);
-            let path = common
-                .join("worktrees")
-                .join(Path::new(tree).file_name().unwrap_or_default())
-                .join(name);
-            match std::fs::read_to_string(&path) {
-                Ok(text) => {
-                    log = read_log(&text);
-                    let moved = log.moved.unwrap_or(0);
-                    (sums.moved, sums.warmed) =
-                        (sums.moved + moved, sums.warmed + log.warmed.len());
-                    let failed = if log.failed > 0 {
-                        format!(", failed {}", log.failed)
-                    } else {
-                        String::new()
-                    };
-                    let _ = writeln!(
-                        out,
-                        "  coverage builds: moved {moved}, warmed {}{failed}, left {} - {}",
-                        log.warmed.len(),
-                        log.left,
-                        log.ended
-                    );
-                    if !log.red.is_empty() {
-                        let _ = writeln!(out, "  red crates asked first: {}", log.red.join(" "));
-                    }
-                }
-                Err(_) => {
-                    let _ = writeln!(out, "  its log {}: not found", path.display());
-                }
-            }
-        } else {
-            out.push_str("  coverage builds: none asked (no --cover)\n");
-        }
+    let log = if let Some(pw) = pw {
+        prewarm(out, common, (tree, repair, pw), sums)
     } else {
         out.push_str("  pre-warm: none in the pool's log\n");
-    }
+        Log::default()
+    };
     let builds: Vec<&&Phase> = own.iter().filter(|p| p.is("prewarm", "prewarm")).collect();
     match builds.iter().map(|p| p.t1).max_by(f64::total_cmp) {
         Some(last) => {

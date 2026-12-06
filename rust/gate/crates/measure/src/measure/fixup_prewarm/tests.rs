@@ -55,130 +55,31 @@ fn phase(
 /// a later cover-build 10:20:00-10:20:10 (not the first run). Not read: the first run's line again in a second log, a cover-build
 /// of `builder-checks`, one on /w/b8, one after the release, a pre-warm before the brief.
 fn events() -> (String, String) {
-    let b9 = "/w/b9";
-    let one = [
-        phase(
-            b9,
-            "prewarm",
-            "prewarm",
-            ("09:59:00", "09:59:30"),
-            &["x/z"],
-            Some(1),
-        ),
-        phase(
-            b9,
-            "prewarm",
-            "slot-tell",
-            ("10:00:01", "10:00:02"),
-            &["x/a"],
-            None,
-        ),
-        phase(
-            b9,
-            "prewarm",
-            "prewarm",
-            ("10:00:02", "10:01:02"),
-            &["x/a"],
-            Some(3),
-        ),
-        phase(
-            b9,
-            "prewarm",
-            "prewarm",
-            ("10:01:02", "10:02:00"),
-            &["x/b"],
-            Some(1),
-        ),
-        phase(
-            b9,
-            "prewarm",
-            "prewarm",
-            ("10:02:00", "10:03:00"),
-            &["x/b"],
-            Some(1),
-        ),
-        phase(
-            b9,
-            "prewarm",
-            "prewarm",
-            ("10:03:00", "10:03:30"),
-            &["x/c"],
-            Some(0),
-        ),
-        phase(
-            b9,
-            "crate-checks",
-            "cover-build",
-            ("10:10:00", "10:11:00"),
-            &["x/a"],
-            Some(1),
-        ),
-        phase(
-            b9,
-            "crate-checks",
-            "cover-build",
-            ("10:11:01", "10:11:31"),
-            &["x/d"],
-            Some(2),
-        ),
-        phase(
-            b9,
-            "crate-checks",
-            "cover-run",
-            ("10:11:31", "10:12:01"),
-            &["x/a"],
-            None,
-        ),
-        phase(
-            b9,
-            "crate-checks",
-            "cover-run",
-            ("10:11:31", "10:11:51"),
-            &["x/d"],
-            None,
-        ),
-        phase(
-            b9,
-            "builder-checks",
-            "cover-build",
-            ("10:15:00", "10:16:00"),
-            &["x/a"],
-            Some(9),
-        ),
-        phase(
-            b9,
-            "crate-checks",
-            "cover-build",
-            ("10:20:00", "10:20:10"),
-            &["x/a"],
-            Some(1),
-        ),
-        phase(
-            "/w/b8",
-            "crate-checks",
-            "cover-build",
-            ("10:21:00", "10:22:00"),
-            &["x/a"],
-            Some(5),
-        ),
-        phase(
-            b9,
-            "crate-checks",
-            "cover-build",
-            ("10:50:00", "10:51:00"),
-            &["x/a"],
-            Some(5),
-        ),
-        "{\"ev\":\"Other\"}".to_owned(),
-        "torn".to_owned(),
+    // each row: clone, make, step, t0, t1, its one crate, compiled (`-` none)
+    let rows = [
+        "/w/b9 prewarm prewarm 09:59:00 09:59:30 x/z 1",
+        "/w/b9 prewarm slot-tell 10:00:01 10:00:02 x/a -",
+        "/w/b9 prewarm prewarm 10:00:02 10:01:02 x/a 3",
+        "/w/b9 prewarm prewarm 10:01:02 10:02:00 x/b 1",
+        "/w/b9 prewarm prewarm 10:02:00 10:03:00 x/b 1",
+        "/w/b9 prewarm prewarm 10:03:00 10:03:30 x/c 0",
+        "/w/b9 crate-checks cover-build 10:10:00 10:11:00 x/a 1",
+        "/w/b9 crate-checks cover-build 10:11:01 10:11:31 x/d 2",
+        "/w/b9 crate-checks cover-run 10:11:31 10:12:01 x/a -",
+        "/w/b9 crate-checks cover-run 10:11:31 10:11:51 x/d -",
+        "/w/b9 builder-checks cover-build 10:15:00 10:16:00 x/a 9",
+        "/w/b9 crate-checks cover-build 10:20:00 10:20:10 x/a 1",
+        "/w/b8 crate-checks cover-build 10:21:00 10:22:00 x/a 5",
+        "/w/b9 crate-checks cover-build 10:50:00 10:51:00 x/a 5",
     ];
-    let two = [phase(
-        b9,
-        "crate-checks",
-        "cover-build",
-        ("10:10:00", "10:11:00"),
-        &["x/a"],
-        Some(1),
+    let row = |r: &str| {
+        let w: Vec<&str> = r.split(' ').collect();
+        phase(w[0], w[1], w[2], (w[3], w[4]), &[w[5]], w[6].parse().ok())
+    };
+    let mut one: Vec<String> = rows.iter().map(|r| row(r)).collect();
+    one.extend(["{\"ev\":\"Other\"}".to_owned(), "torn".to_owned()]);
+    let two = [row(
+        "/w/b9 crate-checks cover-build 10:10:00 10:11:00 x/a 1",
     )];
     (one.join("\n") + "\n", two.join("\n") + "\n")
 }
@@ -368,4 +269,28 @@ fn the_command_line_reads_its_window() {
         "{}",
         back.stderr
     );
+}
+
+#[test]
+fn a_cover_line_naming_no_log_reads_the_repairs_own() {
+    let dir = crate::checks::scratch("fixup-prewarm-default");
+    let common = world(&dir);
+    let pool = POOL.replace(", log prewarm-r1.log, pid 4", ", pid 4");
+    std::fs::write(common.join("builder-pool.log"), pool).unwrap();
+    // a line not the pre-warm's, and no coverage build failed
+    let text = "cargo: noise\nprewarm: 2 crate(s) whose coverage build moved since abc (x)\nprewarm: x/a - its coverage build is warm (1.0 s)\n";
+    std::fs::write(common.join("worktrees/b9/prewarm-r1.log"), text).unwrap();
+    // no Phase line at all: no first coverage run in the window
+    for log in ["a", "b"] {
+        std::fs::write(common.join(format!("l7r-events/{log}.jsonl")), "").unwrap();
+    }
+    let window = (
+        epoch_iso("2026-12-05T09:00:00Z"),
+        epoch_iso("2026-12-05T12:00:00Z"),
+    );
+    let got = report(&common, window);
+    let read = "  coverage builds: moved 2, warmed 1, left 1 - no end line\n";
+    assert!(got.contains(read), "{got}");
+    let none = "coverage builds warmed 1 of 2 moved; first coverage run: none\n";
+    assert!(got.ends_with(none), "{got}");
 }
