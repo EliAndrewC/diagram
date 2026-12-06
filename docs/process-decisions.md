@@ -1410,6 +1410,17 @@ cover (156 to 419 s, 34 crates where a fix-up touched rust/guard/shared) was the
 min. The knob stays `fixup-partial`; the rest measured under 468 T252 (by 468 T251's `measure fixup-reruns`), a review red's class
 row priced as 468 T253.
 
+**Measured, 6 of 6** (468 T252, 2026-12-06 ~06:00Z; `dev/measurements/2026-12-06/468-t252-partial-rerun/results.md`, its tables
+`reruns.txt` and `builder-split.txt`): lane-223 and lane-224 re-ran (5.8 and 7.8 min); lane-222 ended unmerged with main, no
+re-run. Rust cover bounds the re-run in 5 of 6, rust lint in lane-224 (306.3 s against cover's 298.8 s), hooks-test in none
+(longest shard 10.6 and 18.7 s, 69 and 66 suites kept). lane-224's runner carried 468 T253's review-red row: cover kept 27 of 35
+crates, yet its whole rose to 298.8 s, its build 242.9 s. No later gate red in a kept crate or suite. The knob stays
+`fixup-partial`. A batch with a fix-up is long for its builder, not its re-run: lane-224 took 100.2 min, its fix-up r273 81.5 of
+it (68.0 past the red attempt) - `make lint-fix` 41.1 min over 5 runs, `make crate-checks` 32.1 over 3 (one killed at the
+harness's 10-minute background limit and run again), clippy 76% of the whole; lane-223's r270 took 18.0. Levers filed: 468 T262
+(`lint --fix` re-linted unchanged crates, 14.4 min in r273), T263 (refuse a builder's background make, 9.9 min in r273, 2 kills in
+79 transcripts), T264 (`measure fixup-builders`).
+
 ## One repair builder for promotion's ejected commits (the GM, 2026-12-05)
 
 **DECIDED** (the GM, ~18:00Z, dictated: "I actually would like you to make this change now before we move forward"), after he

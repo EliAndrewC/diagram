@@ -1,0 +1,31 @@
+# 468 T252: make fixup-reruns (468 T251's measure fixup-reruns), run 2026-12-06 ~05:55Z in /diagram/.worktrees/b1
+# make fixup-reruns SINCE=2026-12-06T02:45:00Z
+fix-up re-runs 2026-12-06T02:45:00Z..2026-12-06T05:55:41Z (a batch's first fixup line of lane.jsonl in the window; 468 T223's method): 2
+lane-223  repair r270  fixed e63fdfe36e
+  reds answered: rust/guard lint; rust/gate/crates/task/src/builder_queue/tests.rs cover-run; review f288 prose
+  runner build: 6cd519f315 (T203 yes, T222 yes)
+  minutes: red attempt 14.3, fix-up re-run 5.8
+  hooks-test: 69 kept, 1 run, 4 unchanged; ran 1 shards, 10.6 suite-s, longest 10.6 s
+  kept suites at the red attempt: 76 shards, 1912.4 suite-s, longest 388.6 s
+  rust-checks run/unchanged/kept: test-counters 32/3/0, dead 31/4/0, format 0/35/0, lint 4/1/0, cover 5/30/0
+  rust cover s: build 127.2, tests and reports 37.5, whole 187.2
+  next batch's first gate: lane-224: no red in a kept crate or suite
+lane-224  repair r273  fixed e9df6482fe
+  reds answered: rust/gate/crates/land lint; rust/gate/crates/measure lint; rust/gate/crates/rustc lint; rust/gate/crates/task lint; rust/guard/shared lint; rust/gate/crates/measure/src/measure/fixup_reruns.rs cover-run; rust/gate/crates/measure/src/measure/fixup_reruns/logs.rs cover-run; rust/guard/shared/src/builder_queue/policy/closed.rs cover-run; rust/guard/shared/src/builder_queue/repairs/set_aside.rs cover-run; rust/guard/shared/src/handout.rs cover-run; review f291 prose; review f292 prose
+  runner build: b23fd50636 (T203 yes, T222 yes)
+  minutes: red attempt 20.9, fix-up re-run 7.8
+  hooks-test: 66 kept, 4 run, 4 unchanged; ran 4 shards, 42.5 suite-s, longest 18.7 s
+  kept suites at the red attempt: 72 shards, 2921.9 suite-s, longest 773.6 s
+  rust-checks run/unchanged/kept: test-counters 32/3/0, dead 34/1/0, format 0/35/0, cover 7/1/27, lint 8/0/0
+  rust cover s: build 242.9, tests and reports 46.5, whole 298.8
+  next batch's first gate: lane-225: no gate of it on the log yet
+
+
+# make fixup-reruns SINCE=2026-12-06T02:00:00Z UNTIL=2026-12-06T02:45:00Z (lane-222, whose fixup line is 02:34:53Z)
+fix-up re-runs 2026-12-06T02:00:00Z..2026-12-06T02:45:00Z (a batch's first fixup line of lane.jsonl in the window; 468 T223's method): 1
+lane-222  repair r268  fixed 45df7cbbcc
+  reds answered: rust/gate/crates/task/src/builder_queue/tests.rs cover-run
+  runner build: 07e9224c93 (T203 yes, T222 yes)
+  minutes: red attempt 14.4, fix-up re-run -
+  no fix-up re-run on the log yet
+  (lane.jsonl 02:57:30Z: the batch ended unmerged with origin/main, integrate repair r269 - no re-run, not a sample)

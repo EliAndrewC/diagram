@@ -1,0 +1,60 @@
+# 468 T252: where a fix-up builder's minutes go - lane-224's r273 and lane-223's r270, read 2026-12-06 ~06:00Z.
+# Sources: the builder's transcript (each Bash call's tool_use and tool_result timestamps; the queue-operation lines' task
+# notifications for a run moved to the background, their <status>), and its Phase lines in /diagram/.git/l7r-events/<feature>.jsonl
+# found by its "sid" (each make step's t0/t1: slot-wait, slot-small = one clippy or cargo call's slot, build, test, cover-build,
+# cover-run). A crate's lint --fix time = its first slot-small line to the next crate's first (or the step's end). Minutes are wall.
+#
+# r273 (batch lane-224): dispatched 04:16:13Z (lane.jsonl move dispatch, pid 1092886, tree /diagram/.worktrees/b4), transcript
+# ~/.claude/projects/-diagram--worktrees-b4/a0531a2e-761e-4a57-b64d-1f92705fbf3d.jsonl, its fixed line 05:37:44Z, report 05:37:47Z.
+#
+#  run  make target   crates                              start     end       s     outcome
+#  a    lint-fix      land, measure                       04:16:52  04:26:24  572   exit 2 (measure: too_many_lines, a similar name)
+#  b    lint-fix      measure, land                       04:26:43  04:31:07  264   exit 2 (measure: similar_names)
+#  c    lint-fix      measure, land                       04:31:15  04:36:26  311   exit 0
+#  -    builder-done  (2 calls, refused: reds appended)   04:36:32  04:36:44  8     refused - rustc, task, shared lint appended
+#  d    lint-fix      rustc, task, shared                 04:36:55  04:42:59  364   exit 2 (all three: non-machine lints)
+#  e    lint-fix      rustc, task, shared, measure, land  04:43:50  04:59:46  956   exit 0 (moved to the background at 600 s, ran on)
+#  f    crate-checks  measure, shared                     05:01:58  05:16:02  844   red: one shared test (moved at 600 s, ran on)
+#  g    crate-checks  measure, shared                     05:16:18  05:26:19  600   KILLED at 10:00 (run_in_background), tests green, in cover-build
+#  h    crate-checks  measure, shared                     05:28:09  05:36:13  484   green (g repeated whole)
+#  -    builder-done  the hand-in                         05:36:26  05:37:36  70    committed e9df6482fe
+#
+#  by make target: lint-fix 2,467 s (41.1 min, 5 runs); crate-checks 1,928 s (32.1 min, 3 runs); builder-done 78 s (1.3 min)
+#  not in a make: 7.1 min of 81.6 (model turns, reads and edits, and 1.7 min idle 05:26:19-05:28:03 in a wait that never saw g end)
+#
+#  crate-checks by step (Phase lines):
+#    f  lint --fix 05:02:02-05:09:25 7.4 min (measure 2.0, shared 5.4) | build 05:09:25-05:15:45 6.3 min | test 0.3 min
+#    g  lint --fix 05:16:19-05:22:44 6.4 min (measure 3.35, shared 3.1) | build 0.5 | test 0.2 | cover-build 05:23:29-killed 2.8 min
+#    h  lint --fix 05:28:13-05:35:08 6.9 min (measure 3.6, shared 3.3)  | cover-build 0.8 | cover-run 0.3 (test unchanged, stamped)
+#    clippy (lint-fix runs and crate-checks' lint step together): 41.1 + 20.7 = 61.8 min of 81.6 (76%)
+#
+#  lint --fix by crate, and whether the crate changed since its last clean lint --fix (edits from the transcript):
+#    a  land 04:16:55-04:21:15 (4.3, changed: integrate.rs)          measure 04:21:15-04:26:24 (5.2, changed)
+#    b  measure 04:26:45-04:29:28 (2.7, changed)                      land 04:29:28-04:31:07 (1.65, UNCHANGED, clean at a)
+#    c  measure 04:31:16-04:33:48 (2.5, changed)                      land 04:33:48-04:36:26 (2.6, UNCHANGED)
+#    d  rustc 04:37:04-04:38:03 (1.0)  task 04:38:03-04:40:25 (2.4)  shared 04:40:25-04:42:59 (2.6)   all first runs
+#    e  rustc 04:43:50-04:46:57 (3.1)  task 04:46:57-04:48:16 (1.3)  shared 04:48:16-04:52:56 (4.7)   changed
+#       measure 04:52:56-04:57:34 (4.6, UNCHANGED, clean at c)       land 04:57:34-04:59:46 (2.2, UNCHANGED)
+#    f  measure 2.0 (changed: tests)   shared 5.4 (changed: tests)
+#    g  measure 3.35 (UNCHANGED, clean at f)   shared 3.1 (changed: closed.rs)
+#    h  measure 3.6 (UNCHANGED)   shared 3.3 (UNCHANGED, clean at g)
+#    UNCHANGED outside h: 1.65 + 2.6 + 4.6 + 2.2 + 3.35 = 14.4 min; in h: 6.9 min (h itself is the cost of g's kill)
+#
+#  host over the window (make sampler-report SINCE=2026-12-06T04:16:00Z UNTIL=2026-12-06T05:38:00Z): 466 samples, 22 cores, load
+#  median 34.6 / 95th 56.9 / max 66.3, cpu some avg60 median 26.5 %, 1-5 pool trees held, memory peak 7.35 of 10 GiB, 0 OOM kills.
+#  lane-224's red attempt ran beside the builder until 04:29:42Z.
+#
+# r270 (batch lane-223): dispatched 03:16:32Z (pid 2444760, tree /diagram/.worktrees/b1), transcript
+# ~/.claude/projects/-diagram--worktrees-b1/b6e975e5-8552-4c21-98ec-f3d1015bddd4.jsonl, fixed 03:34:30Z: 18.0 min.
+#
+#  run  make target   crates                start     end       s     outcome
+#  a    crate-checks  guard, task           03:17:23  03:31:08  825   green (moved at 600 s, ran on)
+#  b    lint-fix      lane                  03:31:14  03:33:45  151   exit 0
+#  -    builder-done  (2 refused, 1 hand-in) 03:33:49  03:34:25  ~28   committed e63fdfe36e
+#    a by step: slot-wait 0.6 + tool build 1.0 (03:17:26-03:19:04) | lint --fix 03:19:08-03:24:15 5.1 | build+test 1.9 | cover 4.9
+#  by make target: crate-checks 13.75 min, lint-fix 2.5, builder-done 0.5; not in a make 1.3 min of 18.0
+#
+# Kills of a background make (queue-operation lines with <status>killed</status>) in the 79 headless builder transcripts under
+# ~/.claude/projects/-diagram--worktrees-b*/ modified since 2026-12-04T00:00Z: 2, both make crate-checks -
+#   2026-12-05T04:32:08.8Z  -diagram--worktrees-b3/ab8810c7-8ae1-4e0d-9aec-5d8beb3e1b92.jsonl
+#   2026-12-06T05:26:18.9Z  -diagram--worktrees-b4/a0531a2e-761e-4a57-b64d-1f92705fbf3d.jsonl  (r273's g, started 05:16:18.x)
