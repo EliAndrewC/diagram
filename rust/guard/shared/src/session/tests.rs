@@ -78,21 +78,25 @@ fn the_sessions_json_names_it_else_and_a_derived_name_is_the_mirrors() {
         .is_none());
 }
 
+/// The mirror is the main checkout (463 D2; 476 T03, step 11's unit R-G1): from the checkout itself and from any of its trees under
+/// `.worktrees/`; with no work tree, the tree the guard runs from.
 #[test]
-fn the_mirror_is_the_work_trees_top_cut_at_its_clones() {
-    let d = scratch("main");
-    std::fs::create_dir_all(d.join(".clones/c/.git")).unwrap();
-    std::fs::create_dir_all(d.join(".clones/c/sub")).unwrap();
-    let mut s = Session::from_input(&json!({"cwd": d.join(".clones/c/sub").to_string_lossy()}));
-    s.main_seam = None;
-    assert_eq!(s.main(), d.path());
+fn the_mirror_is_the_checkout_from_any_tree_of_it() {
+    let checkout = crate::checks::testkit::new_layout("guard-session-main", true);
+    let b1 = checkout.join(".worktrees/b1/sub");
+    std::fs::create_dir_all(&b1).unwrap();
+    for cwd in [
+        checkout.to_path_buf(),
+        b1,
+        checkout.join(".worktrees/coordinator"),
+    ] {
+        let mut s = Session::from_input(&json!({"cwd": cwd.to_string_lossy()}));
+        s.main_seam = None;
+        assert_eq!(s.main(), checkout.as_path(), "{}", cwd.display());
+    }
     let mut none = Session::from_input(&json!({"cwd": "/"}));
     none.main_seam = None;
     assert_eq!(none.main(), std::path::Path::new("/diagram"));
-    std::fs::create_dir_all(d.join("plain/.git")).unwrap();
-    let mut plain = Session::from_input(&json!({"cwd": d.join("plain").to_string_lossy()}));
-    plain.main_seam = None;
-    assert_eq!(plain.main(), d.join("plain").as_path());
 }
 
 #[test]
@@ -453,14 +457,14 @@ fn the_new_layout_s_mirror_is_the_checkout_and_its_clone_the_registry_s_coordina
     s.main_seam = None;
     // the checkout, not the tree's top
     assert_eq!(s.main(), checkout.as_path());
-    // a `.git` naming no common directory that stands (gone, or of no form): the top cut at `/.clones/`, as before
+    // a `.git` naming no common directory that stands (gone, or of no form): the tree's own top, no checkout read from it
     for body in ["gitdir: /no/such/gitdir\n", "junk\n"] {
-        let odd = checkout.join(".clones/odd");
+        let odd = checkout.join(".worktrees/odd");
         std::fs::create_dir_all(&odd).unwrap();
         std::fs::write(odd.join(".git"), body).unwrap();
         let mut o = Session::from_input(&json!({"cwd": odd.to_string_lossy()}));
         o.main_seam = None;
-        assert_eq!(o.main(), checkout.as_path(), "{body}");
+        assert_eq!(o.main(), odd.as_path(), "{body}");
     }
 
     // a claim map naming another clone: it answers while the registry names no coordinator
