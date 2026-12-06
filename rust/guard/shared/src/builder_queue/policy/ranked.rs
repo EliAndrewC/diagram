@@ -60,7 +60,8 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &crate::lane_wake::Reading) -
             .unwrap_or_default()
     };
     let owed = on_main::read_from(clone, reads.pool(), reads.lane(), &open_of); // GUARD_EDIT_OK: 470 T135
-    let offered = super::super::repairs::offer_in(&common, &held, reads.lane(), reads.pool());
+                                                                                // 470 T149: the open repairs the Stop's count of the runners' trees built, taken from its reading
+    let offered = super::super::repairs::offer_in(&held, logs);
     let ground = Ground {
         clone,
         held: &held,

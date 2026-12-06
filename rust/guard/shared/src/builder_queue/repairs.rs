@@ -737,22 +737,18 @@ fn landed(ticks: &mut crate::speckit::tasks::TextsAt, tasks: &[String], key: &st
 /// held trees.
 #[must_use]
 pub fn offer(common: &Path, held: &[Tree]) -> Offer {
-    let lane = lines(
-        &common
-            .join(crate::lane_wake::DIR)
-            .join(crate::lane_wake::FILE),
-    );
-    offer_in(common, held, &lane, &lines(&common.join(super::LOG)))
+    offer_in(held, &crate::lane_wake::Reading::new(common.to_path_buf()))
 }
 
 // GUARD_EDIT_OK: feature 470 T135 - the offer over a ranking's own parsed logs
-/// [`offer`] over the lane's log `lane` and the pool's log `pool` as a ranking parsed them ([`super::facts::Reads`], 470 T135).
+// GUARD_EDIT_OK: feature 470 T149 - the offer over the reading's open repairs, which the runners' count built already
+/// [`offer`] over the reading `read` a ranking shares ([`super::facts::Reads`], 470 T135): its logs, and since 470 T149 its open
+/// repairs ([`open_read`]), which the Stop's count of the runners' trees has built already.
 #[must_use]
-pub(super) fn offer_in(common: &Path, held: &[Tree], lane: &[Value], pool: &[Value]) -> Offer {
+pub(super) fn offer_in(held: &[Tree], read: &crate::lane_wake::Reading) -> Offer {
     let mut o = Offer::default();
-    let entries = lines(&common.join(crate::lane_wake::DIR).join(FILE));
-    let mut ticks = crate::speckit::tasks::TextsAt::new(common, "origin/main");
-    let open = open_in(common, &mut ticks, entries, lane, pool);
+    let (common, lane) = (read.common(), read.lane());
+    let open = open_read(read).to_vec();
     // 472 T13: each `with` entry's revert asked of `develop` in one read
     let asks: Vec<_> = open.iter().filter_map(staged::waits_ask).collect();
     let known = staged::Ancestry::of(common, &asks);
@@ -907,7 +903,6 @@ pub fn runner_held_in<'a>(read: &crate::lane_wake::Reading, trees: &'a [Tree]) -
 
 /// The open repairs the lane's runners own ([`runner_owned`], [`open`]) over the reading `read`: none read where no runner owns one.
 fn runners_open(read: &crate::lane_wake::Reading) -> Vec<Repair> {
-    let common = read.common();
     let runners: Vec<String> = runner_owned_read(read)
         .into_iter()
         .map(|(r, _)| r)
@@ -915,12 +910,25 @@ fn runners_open(read: &crate::lane_wake::Reading) -> Vec<Repair> {
     if runners.is_empty() {
         return Vec::new();
     }
-    let entries = lines(&common.join(crate::lane_wake::DIR).join(FILE));
-    let mut ticks = crate::speckit::tasks::TextsAt::new(common, "origin/main");
-    open_in(common, &mut ticks, entries, read.lane(), read.pool())
-        .into_iter()
+    open_read(read)
+        .iter()
         .filter(|r| runners.contains(&r.id))
+        .cloned()
         .collect()
+}
+
+/// [`open`] over the reading `read`, built at its first ask and kept in it (470 T149): the runners' count ([`runners_open`]) and the
+/// ranking's offer ([`offer_in`]) each built them, the repairs read and their git reads twice a Stop. No entry reads no log.
+fn open_read(read: &crate::lane_wake::Reading) -> &[Repair] {
+    read.open_repairs(|| {
+        let common = read.common();
+        let entries = lines(&common.join(crate::lane_wake::DIR).join(FILE));
+        if entries.is_empty() {
+            return Vec::new();
+        }
+        let mut ticks = crate::speckit::tasks::TextsAt::new(common, "origin/main");
+        open_in(common, &mut ticks, entries, read.lane(), read.pool())
+    })
 }
 
 pub mod alone;

@@ -26,6 +26,7 @@ pub struct Reading {
     pool: OnceCell<Arc<Vec<Value>>>,
     waiting: OnceCell<Vec<HandIn>>,
     runners: OnceCell<Vec<Repair>>,
+    open: OnceCell<Vec<Repair>>,
 }
 
 impl Reading {
@@ -38,6 +39,7 @@ impl Reading {
             pool: OnceCell::new(),
             waiting: OnceCell::new(),
             runners: OnceCell::new(),
+            open: OnceCell::new(),
         }
     }
 
@@ -81,5 +83,12 @@ impl Reading {
     /// 470 T143): the full rule's and the idle rule's count of the runners' trees ask them once a Stop.
     pub(crate) fn runners(&self, open: impl FnOnce() -> Vec<Repair>) -> &[Repair] {
         self.runners.get_or_init(open)
+    }
+
+    // GUARD_EDIT_OK: feature 470 T149 - the lane's open repairs built once a Stop, the runners' count and the ranking's offer alike
+    /// The lane's open repairs, every one, made by `open` at the first ask (470 T149): the runners' count filters them and the
+    /// ranking's offer sorts them, where each built them again (208M and 203M of a 1.48G-instruction Stop, callgrind 2026-12-05).
+    pub(crate) fn open_repairs(&self, open: impl FnOnce() -> Vec<Repair>) -> &[Repair] {
+        self.open.get_or_init(open)
     }
 }

@@ -179,6 +179,31 @@ fn a_stop_s_runner_held_and_lane_rule_parse_each_log_once() {
 }
 
 #[test]
+fn a_stop_s_runners_and_ranking_build_the_open_repairs_once() {
+    // 470 T149: the runners' count (runners_open) and the ranking's offer (offer_in) each built the lane's open repairs, the repairs
+    // read and their git reads twice a Stop (208M and 203M of a 1.48G-instruction Stop, callgrind 2026-12-05)
+    let (_dir, clone) = super::clone_with_queue("runner-offer");
+    let common = clone.join(".git");
+    runner(&common, "runner");
+    lane_with(&common, &[OWED_MOVED]);
+    let trees = crate::builder_pool::read(&common);
+    crate::lane_log::PARSED.with_borrow_mut(Vec::clear);
+    let r = crate::lane_wake::Reading::new(common.clone());
+    assert!(runner_held_in(&r, &trees).is_empty());
+    let ranking = crate::builder_queue::policy::ranked_in(&clone, "", &r);
+    assert_eq!(parsed("repairs.jsonl"), 1);
+    // the offer the ranking makes is the one it made before: r1 the runner's, the rest ready
+    let (_, why) = ranking
+        .offered
+        .passed
+        .iter()
+        .find(|(o, _)| o.id == "r1")
+        .unwrap();
+    assert_eq!(why, RUNNER_OWNS);
+    assert!(ranking.offered.ready.iter().any(|o| o.id == "r2"));
+}
+
+#[test]
 fn pool_idle_counts_no_tree_the_runner_s_builder_holds() {
     // 468 T219: at a count of 1 the one tree held is the runner's fix-up builder's, outside the count - a free tree is still idle
     let (dir, clone) = super::clone_with_queue("runner-idle");
