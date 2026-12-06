@@ -168,8 +168,8 @@ pub(super) fn world(tag: &str) -> World {
         clone
     );
     World {
-        clone,
         dir,
+        clone,
         checkout,
         common,
     }

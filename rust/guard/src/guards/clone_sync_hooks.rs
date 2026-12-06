@@ -538,7 +538,8 @@ one session distinctly and use its own clone.   (CLAUDE.md 'Worktrees' - claim b
 /// `staging`'s tip, `develop` and `origin/main` both its ancestors). Its sync-in takes `develop` there, so the rule refuses only
 /// what the sync could not mend. Today's clone keeps main alone: its sync-in takes main, never `develop`.
 fn behind(cx: &Ctx, clone: &Path, registry: bool) -> Vec<Answer> {
-    let head = git(&cx.main, &["rev-parse", "HEAD"]).out;
+    // `--verify -q`: on a branch with no commit a bare `rev-parse HEAD` prints `HEAD` itself, so the check below never fired
+    let head = git(&cx.main, &["rev-parse", "--verify", "-q", "HEAD"]).out;
     if head.is_empty() {
         return Vec::new();
     }

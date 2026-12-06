@@ -30,6 +30,7 @@ fn idle_next(tasks: &str, unlisted: &[&str], next: &[&str]) -> Verdict {
         next: next.iter().map(|n| (*n).to_owned()).collect(),
         pick: l7r_shared::handout::Pick::default(),
         passed: Vec::new(),
+        owed: Vec::new(),
     })
 }
 

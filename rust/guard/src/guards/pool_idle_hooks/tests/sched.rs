@@ -244,3 +244,25 @@ fn a_sched_ok_citing_a_repair_without_its_id_is_refused_while_one_is_owed() {
         Said::Quiet
     ));
 }
+
+/// The guard's own run over the same citation (lane-252's fix-up r296): the Stop is blocked naming the repair's id, its verdict
+/// recorded under its own rule.
+#[test]
+fn the_guard_blocks_a_sched_ok_citing_a_repair_without_its_id() {
+    crate::shared::log::quiet();
+    let (_dir, clone) = world("sched-unnamed-run", "T3 fix crates=rust/guard files=-\n");
+    super::yields::owe(&clone, true);
+    crate::shared::env::set("POOL_IDLE_ROOT", &clone);
+    let mut event = crate::protocol::Event {
+        name: "Stop".to_owned(),
+        input: stop(
+            "SCHED_OK: 451 T3 refused by builder-tree: the lane's owed repair holds no tree yet",
+        ),
+    };
+    let out = crate::protocol::run(&mut event, &[super::GUARD]).stdout;
+    crate::shared::env::unset("POOL_IDLE_ROOT");
+    assert!(
+        out.contains("\"decision\":\"block\"") && out.contains("(repair r266)"),
+        "{out}"
+    );
+}

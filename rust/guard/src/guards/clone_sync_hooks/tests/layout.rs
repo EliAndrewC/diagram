@@ -4,7 +4,7 @@
 //! reads the lane's lines and its hold from the common directory, says the mid-task notice once from a record there, and a dirty
 //! tree's test run behind main is told so - each of which joined `.git` onto the tree, or asked `.git` to be a directory, before.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use serde_json::json;
 

@@ -37,16 +37,16 @@ pub(super) fn held_over(
     passed: &mut Vec<Passed>,
 ) {
     let common = super::super::common_of(clone);
-    let mut hold = crate::pool_hold::read(&common);
+    let mut holds = crate::pool_hold::read(&common);
     // GUARD_EDIT_OK: feature 470 T151 - a ticked task's hold lifted (468 T149 and 470 T104 held from 2026-12-04 though done)
-    let done: Vec<String> = hold
+    let done: Vec<String> = holds
         .iter()
         .filter(|h| ticked(clone, reads, &h.name))
         .map(|h| h.name.clone())
         .collect();
     if !done.is_empty() {
         let _ = crate::pool_hold::clear(&common, &done);
-        hold.retain(|h| !done.contains(&h.name));
+        holds.retain(|h| !done.contains(&h.name));
     }
     // GUARD_EDIT_OK: feature 470 T158 - a SCHED_OK's pass, kept in sched-pass.json, stands while its pick reads the same; a ticked
     // task's pass ended as its hold is
@@ -72,7 +72,7 @@ pub(super) fn held_over(
         let found = w
             .tasks
             .iter()
-            .find_map(|t| crate::pool_hold::holding(&hold, &format!("{} {t}", w.key)));
+            .find_map(|t| crate::pool_hold::holding(&holds, &format!("{} {t}", w.key)));
         let why = if let Some(h) = found {
             format!(
                 "held for the GM's go, make pool-hold ({}; make pool-hold CLEAR=1 lifts it)",
