@@ -414,7 +414,7 @@ fn a_revert_that_would_touch_a_file_its_change_never_changed_is_refused() {
     // a later hand-in touching the change's file AND one of its own is never reverted with it - the revert cannot be made
     let w = World::new("eject-own-files", &[("rust/c.rs", "fn c() {}\n")]);
     let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() { 1 }\n")]);
-    w.on_staging(
+    let l = w.on_staging(
         "451 T3: l",
         &[
             ("rust/c.rs", "fn c() { 2 }\n"),
@@ -423,17 +423,52 @@ fn a_revert_that_would_touch_a_file_its_change_never_changed_is_refused() {
     );
     let tip = w.staging();
     let got = eject(&w.tree, NOW, &w.ejection(&c));
-    let stops = units(&w, 0);
-    let named = stops.len() == 1 && stops[0].starts_with("rust/tool-source.sh (");
-    assert!(named, "{stops:?}");
+    let stops = vec![format!("rust/tool-source.sh (the revert of {} - stacked where a revert stopped on rust/c.rs - would touch it, a file {} never changed - an eject reverts only its change's own files)", &l[..10], &c[..10])];
     let repair = "r1".to_owned();
     assert_eq!(got, Ok(Ejected::Cannot { repair, stops }));
+    // the entry's units: what the change's own revert leaves unmerged (477 T20)
+    assert_eq!(units(&w, 0), ["rust/c.rs"]);
     // staging unmoved, the later hand-in's file standing
     assert_eq!(w.staging(), tip);
     assert!(w.at(&w.staging(), "rust/tool-source.sh").is_some());
     assert_eq!(events(&w), ["eject"]);
     assert!(git(&w.tree, &["status", "--porcelain"]).is_empty());
     assert_eq!(git(&w.tree, &["rev-parse", "HEAD"]), tip);
+}
+
+#[test]
+fn a_stacked_revert_s_files_are_named_against_it_and_the_entry_holds_only_what_the_repair_tree_leaves_unmerged(
+) {
+    // 477 T20, lane-251's r295: the revert of 476 T56 (2575b63175) stopped on its two files, T98's (11627cd556) revert was stacked
+    // for one of them, and T98's five other files were worded as files "the revert of 2575b63175 would touch" and listed in the
+    // repair's brief as in conflict, while its tree, holding T56's revert alone, had one path unmerged
+    let w = World::new(
+        "eject-stacked-names",
+        &[("scripts/s.sh", "s\n"), ("tests/t.sh", "t\n")],
+    );
+    let c = w.on_staging(
+        "451 T2: c",
+        &[("scripts/s.sh", "s 1\n"), ("tests/t.sh", "t 1\n")],
+    );
+    let l = w.on_staging(
+        "451 T3: l",
+        &[("tests/t.sh", "t 2\n"), ("docs/guards.md", "g\n")],
+    );
+    let tip = w.staging();
+    let got = eject(&w.tree, NOW, &w.ejection(&c));
+    // the foreign file named against the stacked revert that brings it, and the stop it was stacked for
+    let s = format!("docs/guards.md (the revert of {} - stacked where a revert stopped on tests/t.sh - would touch it, a file {} never changed - an eject reverts only its change's own files)", &l[..10], &c[..10]);
+    let stops = vec![s.clone()];
+    let repair = "r1".to_owned();
+    assert_eq!(got, Ok(Ejected::Cannot { repair, stops }));
+    // the entry's units: the paths the repair's tree holds unmerged - the change's own revert, the record put back, as the
+    // handout's keep makes it (`keep.rs`'s `revert`, over `one`)
+    assert_eq!(units(&w, 0), ["tests/t.sh"]);
+    let held = super::one(&w.tree, &tip, &c, &[]).unwrap();
+    assert_eq!(held, Err(vec!["tests/t.sh".to_owned()]));
+    // the attempt keeps the words
+    let attempt = w.repairs()[0]["attempt"].as_str().unwrap().to_owned();
+    assert!(attempt.contains(&s), "{attempt}");
 }
 
 #[test]
@@ -455,11 +490,13 @@ fn a_revert_no_later_hand_in_explains_is_an_integrate_entry() {
     git(&w.tree, &["update-ref", STAGING, "HEAD"]);
     let tip = w.staging();
     let got = eject(&w.tree, NOW, &w.ejection(&c));
-    let stops = units(&w, 0);
-    let opens = stops[0].starts_with("rust/m.rs (the revert of");
-    assert!(opens, "{stops:?}");
+    let stops = vec![format!(
+        "rust/m.rs (the revert of {} stops; no later hand-in to revert with it)",
+        &c[..10]
+    )];
     let repair = "r1".to_owned();
     assert_eq!(got, Ok(Ejected::Cannot { repair, stops }));
+    assert_eq!(units(&w, 0), ["rust/m.rs"]);
     // staging unmoved
     assert_eq!(w.staging(), tip);
     let entry = &w.repairs()[0];
@@ -619,6 +656,8 @@ fn a_later_hand_in_whose_own_revert_stops_on_a_merge_is_a_revert_that_cannot_be_
         })
     );
     assert_eq!(w.staging(), tip);
+    // the entry's units: the change's own stop, which its repair's tree holds, not the stacked revert's (477 T20)
+    assert_eq!(units(&w, 0), ["docs/x.md"]);
 }
 
 #[test]

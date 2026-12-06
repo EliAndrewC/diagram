@@ -114,10 +114,28 @@ fn a_tree_that_carries_any_change_is_refused_with_nothing_done() {
     refused(&root, &tree, &said, "carries a change", (&was, &head));
     has(&said.stderr, "rust/lib.rs");
     has(&said.stderr, "make builder-done T=T01 F=9001 MSG=");
+    // code is work to hand in: no filing route named
+    assert!(!said.stderr.contains("CANDIDATES"), "{}", said.stderr);
     // the change is left where it was
     assert_eq!(
         std::fs::read_to_string(tree.join("rust/lib.rs")).unwrap(),
         "fn changed() {}\n"
+    );
+}
+
+#[test]
+fn a_filing_alone_is_refused_with_the_route_for_it_named() {
+    // 477 T20: 476 T56's builder found its repair already built and a task to file; `make task-add` would have left its tree a
+    // change, so the refusal names the route - the filing put back, the task listed for the session to file
+    let (_dir, root, tree) = world("built-filed");
+    let (was, head) = (tip(&root), git(&tree, &["rev-parse", "HEAD"]));
+    put(&tree, SPEC, "# Tasks\n\n- [ ] T03 found\n");
+    let said = ran(&tree, "commit 0123abcd holds it", Base::Staged);
+    refused(&root, &tree, &said, "carries a change", (&was, &head));
+    has(&said.stderr, "CANDIDATES as NOT filed");
+    has(
+        &said.stderr,
+        &format!("git -C {} clean -fdq -- specs/", tree.display()),
     );
 }
 

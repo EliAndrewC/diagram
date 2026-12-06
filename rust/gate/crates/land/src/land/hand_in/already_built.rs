@@ -99,8 +99,16 @@ fn closed(f: &Found, knob: Base, evidence: &str, close: &Close) -> Result<Reply,
     let tree = f.tree();
     let (tasks, feature) = (f.tasks().join(","), f.feature());
     f.sweep();
-    if let Some(change) = carried(f, tree)? {
-        return Ok(said(format!("builder-done: refused - nothing done: ALREADY_BUILT closes a task whose tree carries no change, and {} carries a change: {change} - hand the work in instead: make builder-done T={tasks} F={feature} MSG=\"<subject>\"\n", tree.display()), 2));
+    if let Some((change, filed)) = carried(f, tree)? {
+        // 477 T20: a filing alone (`make task-add`'s spec files) is no work to hand in - 476 T56's builder, its repair found already
+        // built, listed its finding in its report's CANDIDATES for the session to file, the route named here
+        let t = tree.display();
+        let route = if filed {
+            format!(" - a filing alone is not handed in here: put it back (`git -C {t} checkout -- specs/ && git -C {t} clean -fdq -- specs/`), list the task in your report's CANDIDATES as NOT filed for the session to file, and run this again; work of your own,")
+        } else {
+            String::new()
+        };
+        return Ok(said(format!("builder-done: refused - nothing done: ALREADY_BUILT closes a task whose tree carries no change, and {t} carries a change: {change}{route} - hand the work in instead: make builder-done T={tasks} F={feature} MSG=\"<subject>\"\n"), 2));
     }
     let why = format!("already built - {evidence}");
     // 468 T143: a lane repair, answered moot - no tasks.md, so no base asked of the moot itself; 468 T169: its tasks then ticked
@@ -280,13 +288,15 @@ fn back(tree: &Path, head: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// The change `tree` carries, said, or none: the paths `git status` names, or the commits since the start the registry records
-/// that `staging` does not hold (468 T143: a tree a stopped hand-in left at staging's tip carries none of its own).
-fn carried(f: &Found, tree: &Path) -> Result<Option<String>, String> {
+/// The change `tree` carries, said, and whether it is a filing alone (every path under `specs/`, 477 T20), or none: the paths
+/// `git status` names, or the commits since the start the registry records that `staging` does not hold (468 T143: a tree a stopped
+/// hand-in left at staging's tip carries none of its own).
+fn carried(f: &Found, tree: &Path) -> Result<Option<(String, bool)>, String> {
     let (_, status) = git(tree, &["status", "--porcelain", "-uall"])?;
     let paths: Vec<&str> = status.lines().filter_map(|l| l.get(3..)).collect();
     if !paths.is_empty() {
-        return Ok(Some(paths.join(", ")));
+        let filed = paths.iter().all(|p| p.starts_with("specs/"));
+        return Ok(Some((paths.join(", "), filed)));
     }
     let Some(at) = builder_pool::started(f.common(), tree) else {
         return Ok(None);
@@ -304,5 +314,8 @@ fn carried(f: &Found, tree: &Path) -> Result<Option<String>, String> {
         ],
     )?;
     let n = count.trim();
-    Ok((rc == 0 && n != "0").then(|| format!("{n} commit(s) since its start {}", at.base)))
+    Ok(
+        (rc == 0 && n != "0")
+            .then(|| (format!("{n} commit(s) since its start {}", at.base), false)),
+    )
 }

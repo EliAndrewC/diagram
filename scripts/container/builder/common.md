@@ -129,7 +129,8 @@ kind that changes source stops at the FIRST TIER's checks (TWO TIERS, below): th
   The feature's last open box it ticks instead, its report written; a lane repair (`T=r<n> F=main`) it answers as `make repair-moot`
   does (468 T143).
   It refuses, nothing done, a tree carrying any change (hand that work in with `MSG=`) or a base off `staging` (it names the steps
-  by hand). WHY: on 2026-12-03 3 of the first 9 verification tasks, and 7+ handouts the day before, ended "already built", each
+  by hand). A task found to file there is NOT filed (`make task-add` leaves the tree a change): list it in the report's CANDIDATES
+  as NOT filed and name it in FOR THE SESSION, which files it (477 T20; 476 T56's route; the refusal names it for a filing alone). WHY: on 2026-12-03 3 of the first 9 verification tasks, and 7+ handouts the day before, ended "already built", each
   costing the session `make builder-tree-release`, `make task-withdraw` and `make file-staged`.
   Never a hand `git commit` in a pool tree (nor a hand `git add` but a hand-in's conflict's paths).
 - A builder that ABSORBS a filed task - builds its work inside its own task's section - writes, in that section, a line of its own

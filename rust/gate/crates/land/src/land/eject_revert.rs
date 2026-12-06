@@ -25,7 +25,8 @@
 //!   changes carried back as above, but NO repair filed - its `eject` line carries `repair` null and the trigger the round arbiter
 //!   is owed (`arbiter`), as the lane's runner writes a held change's; a `with` entry names that trigger where it names a repair.
 //! - A REVERT THAT CANNOT BE MADE (a stop no later hand-in explains, D21 step 5): the tree back at the tip, the branch unmoved, ONE
-//!   `integrate` entry (`why` `revert`, its units the stopping paths, its `attempt` the revert's output) and its `eject` line.
+//!   `integrate` entry (`why` `revert`, its units the paths the change's own revert leaves unmerged - what its repair's tree, which
+//!   reverts the change alone, holds, 477 T20 - its `attempt` each stopping path with why) and its `eject` line.
 //!
 //! - AN ENTRY ALREADY FILED (464 T103, [`Ejection::repair`]): the change is ejected under it - its `eject` line naming it, no new
 //!   entry - so a red develop's ONE repair names every change ejected for that red.
@@ -209,8 +210,12 @@ pub(super) fn one(
 /// Where a stack of reverts stopped: the later hand-in whose revert stopped (none, the failing change's), and the paths.
 type Stop = (Option<usize>, Vec<String>);
 
-/// The revert made and its changes reverted with it (oldest first), or the paths that stop.
-type Made = Result<(String, Vec<String>), Vec<String>>;
+/// A revert that cannot be made: the paths the change's own revert leaves unmerged - what its repair's tree holds, the handout's
+/// keep reverting the change alone (477 T20) - and each stopping path with why it stops.
+type Cannot = (Vec<String>, Vec<String>);
+
+/// The revert made and its changes reverted with it (oldest first), or why it cannot be made.
+type Made = Result<(String, Vec<String>), Cannot>;
 
 /// The reverts of `change` and of `with` (chain indexes), newest first, made uncommitted on `tip`: none stopping, or the reverted
 /// commit and the paths that stop.
@@ -257,7 +262,16 @@ fn stops(
 /// The paths the revert staged on `tip` that `change` itself never changed, each with why it stops (464 T77): an eject's revert
 /// touches only its change's own files. lane-25's b0bee691b2 reverted T37 with 17 later hand-ins and so 90 files (3,441 lines) of
 /// their work; a later hand-in reverted with it is allowed only where every file it changes is the change's own.
-fn foreign(tree: &Path, tip: &str, change: &str) -> Result<Vec<String>, String> {
+///
+/// Each is named against the stacked revert that brings it and the stop it was stacked for (`taken`: each later hand-in reverted
+/// with it, and the stopping paths it touched) - 477 T20: lane-251's eject of 476 T56 worded T98's five files as ones "the revert of
+/// 2575b63175 would touch", T98's revert stacked for T56's stop. A path no stacked revert touches is named against the change.
+fn foreign(
+    tree: &Path,
+    tip: &str,
+    change: &str,
+    taken: &[(String, Vec<String>)],
+) -> Result<Vec<String>, String> {
     let names = |args: &[&str]| -> Result<Vec<String>, String> {
         let mut all = vec!["diff", "--name-only", "--no-renames"];
         all.extend(args);
@@ -265,13 +279,29 @@ fn foreign(tree: &Path, tip: &str, change: &str) -> Result<Vec<String>, String> 
     };
     let own = names(&[&format!("{change}^1"), change])?;
     let by = short(change);
-    Ok(names(&["--cached", tip])?
-        .into_iter()
-        .filter(|p| !own.contains(p))
-        .map(|p| {
-            format!("{p} (the revert of {by} would touch it, a file {by} never changed - an eject reverts only its change's own files)")
-        })
-        .collect())
+    let mut out = Vec::new();
+    for p in names(&["--cached", tip])? {
+        if own.contains(&p) {
+            continue;
+        }
+        let mut whose = Vec::new();
+        for (sha, stopped) in taken {
+            if touched(tree, sha)?.contains(&p) {
+                whose.push(format!(
+                    "of {} - stacked where a revert stopped on {} -",
+                    short(sha),
+                    stopped.join(", ")
+                ));
+            }
+        }
+        let whose = if whose.is_empty() {
+            format!("of {by}")
+        } else {
+            whose.join(" and the revert ")
+        };
+        out.push(format!("{p} (the revert {whose} would touch it, a file {by} never changed - an eject reverts only its change's own files)"));
+    }
+    Ok(out)
 }
 
 /// The revert made and committed on `tip`: the commit and the changes reverted with it (oldest first), or the paths that stop with
@@ -291,24 +321,34 @@ fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
         &["rev-list", "--first-parent", "--reverse", &range],
     )?);
     let mut with: Vec<usize> = Vec::new();
+    // each later hand-in stacked, with the stopping paths it touched; and the paths the change's own revert stops on, the first stop
+    let mut taken: Vec<(String, Vec<String>)> = Vec::new();
+    let mut own: Vec<String> = Vec::new();
     loop {
         match stack(tree, tip, &e.change, &later, &with, &e.record_red)? {
             Ok(()) => break,
             Err((at, paths)) => {
+                if with.is_empty() {
+                    own.clone_from(&paths);
+                }
                 if let Some(i) = stops(tree, &later, &with, at, &paths)? {
+                    let mine = touched(tree, &later[i])?;
+                    let hit = paths.iter().filter(|p| mine.contains(p)).cloned();
+                    taken.push((later[i].clone(), hit.collect()));
                     with.push(i);
                     continue;
                 }
                 back_to(tree, tip)?;
                 let whose = at.map_or_else(|| short(&e.change), |i| short(&later[i]));
-                return Ok(Err(paths
+                let why = paths
                     .iter()
                     .map(|p| {
                         format!(
                             "{p} (the revert of {whose} stops; no later hand-in to revert with it)"
                         )
                     })
-                    .collect()));
+                    .collect();
+                return Ok(Err((own, why)));
             }
         }
     }
@@ -320,10 +360,10 @@ fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
             short(&e.change)
         ));
     }
-    let other = foreign(tree, tip, &e.change)?;
+    let other = foreign(tree, tip, &e.change, &taken)?;
     if !other.is_empty() {
         back_to(tree, tip)?;
-        return Ok(Err(other));
+        return Ok(Err((own, other)));
     }
     with.sort_unstable();
     let withs: Vec<String> = with.iter().map(|i| later[*i].clone()).collect();
@@ -492,8 +532,14 @@ fn carried_back(
     ))
 }
 
-/// The revert that could not be made, filed (D21 step 5).
-fn cannot(common: &Path, now: &str, e: &Ejection, stops: Vec<String>) -> Result<Ejected, String> {
+/// The revert that could not be made, filed (D21 step 5): its units the paths its repair's tree holds unmerged (`unmerged`, which
+/// the brief lists as in conflict, 477 T20), its attempt each stopping path with why.
+fn cannot(
+    common: &Path,
+    now: &str,
+    e: &Ejection,
+    (unmerged, stops): Cannot,
+) -> Result<Ejected, String> {
     let repair = write::file(
         common,
         now,
@@ -504,7 +550,7 @@ fn cannot(common: &Path, now: &str, e: &Ejection, stops: Vec<String>) -> Result<
             ejected: vec![e.change.clone()],
             batch: e.batch.clone(),
             why: "revert".to_owned(),
-            units: stops.clone(),
+            units: unmerged,
             attempt: format!(
                 "git revert --no-commit of {} on {}, newest first with the later hand-ins it stops on: {}",
                 short(&e.change),
@@ -558,7 +604,7 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
         tries += 1;
         let (to, withs) = match made(tree, e, &old)? {
             Ok(made) => made,
-            Err(stops) => return cannot(&common, now, e, stops),
+            Err(no) => return cannot(&common, now, e, no),
         };
         between();
         match branches::advance(tree, &e.branch, &to, &old)? {
