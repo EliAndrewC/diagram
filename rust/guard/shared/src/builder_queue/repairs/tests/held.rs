@@ -45,23 +45,23 @@ fn a_repair_held_by_its_id_is_passed_over_a_remembered_sched_ok_holds_none() {
 fn a_repair_waits_while_its_feature_s_tooling_fix_is_open_on_origin_main() {
     let (_dir, common) = world("arbiter-fix");
     let checkout = common.parent().unwrap();
-    git(&checkout, &["init", "-q", "-b", "main"]);
-    git(&checkout, &["config", "user.email", "t@t"]);
-    git(&checkout, &["config", "user.name", "t"]);
+    git(checkout, &["init", "-q", "-b", "main"]);
+    git(checkout, &["config", "user.email", "t@t"]);
+    git(checkout, &["config", "user.name", "t"]);
     let rows = checkout.join("specs/461-landing-lane/arbiter.jsonl");
     put(
         &rows,
         "{\"trigger\": \"ask:x-stuck\", \"fix\": \"open\", \"tooling_fix\": \"eject nothing behind a red probe\"}\n",
     );
-    git(&checkout, &["add", "-A"]);
-    git(&checkout, &["commit", "-qm", "ruled"]);
+    git(checkout, &["add", "-A"]);
+    git(checkout, &["commit", "-qm", "ruled"]);
     git(
-        &checkout,
+        checkout,
         &["update-ref", "refs/remotes/origin/main", "HEAD"],
     );
     // the coordinator's tree, the registry's, a worktree of the checkout: where the rulings are read, through origin/main
     let coord = super::coordinator(&common).to_string_lossy().into_owned();
-    git(&checkout, &["worktree", "add", "-q", "--detach", &coord]);
+    git(checkout, &["worktree", "add", "-q", "--detach", &coord]);
     // made under 461 T13 and settling on its landing: r1, T13's own repair, carries it
     put(
         &common.join("arbiter-fix-landing.json"),
@@ -82,7 +82,7 @@ fn a_repair_waits_while_its_feature_s_tooling_fix_is_open_on_origin_main() {
         &rows,
         "{\"trigger\": \"ask:x-stuck\", \"fix\": \"open\", \"tooling_fix\": \"eject nothing\"}\n{\"status\": \"done\", \"fix_of\": \"ask:x-stuck\"}\n",
     );
-    git(&checkout, &["commit", "-qam", "settled"]);
+    git(checkout, &["commit", "-qam", "settled"]);
     assert_eq!(ids(&offer(&common, &[]).ready), Vec::<&str>::new());
     // a SCHED_OK's pass over r1 kept at a state it no longer reads (its state now names the open fix): the pass stands no more,
     // and the fix still holds it
@@ -98,7 +98,7 @@ fn a_repair_waits_while_its_feature_s_tooling_fix_is_open_on_origin_main() {
         .contains("ask:x-stuck (open, not yet made)"));
     // settled on origin/main: offered again
     git(
-        &checkout,
+        checkout,
         &["update-ref", "refs/remotes/origin/main", "HEAD"],
     );
     assert_eq!(ids(&offer(&common, &[]).ready), ["r1", "r2", "r3"]);

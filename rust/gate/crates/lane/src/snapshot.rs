@@ -309,10 +309,13 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str, first: Option<&str>) -> Result
     )?;
     if !taken.is_empty() {
         let said = format!(
-            "lane: the correctness tier's snapshot {id} ({}) puts a task id on a second task line, which the landing gate refuses (spec-lint's 'task id ... is taken'): {} - develop stays at {}; remove the second line in the clone and make file-staged MSG=\"<subject>\"",
+            "lane: the correctness tier's snapshot {id} ({}) puts a task id on a second task line, which the landing gate refuses (spec-lint's 'task id ... is taken'): {} - develop stays at {}; remove the second line in the coordinator's tree, {}, and make file-staged MSG=\"<subject>\"",
             branches::short(s),
             taken.join("; "),
-            branches::short(d)
+            branches::short(d),
+            l7r_shared::layout::Layout::from_common(t.common)
+                .coordinator()
+                .display()
         );
         line(
             t.common,

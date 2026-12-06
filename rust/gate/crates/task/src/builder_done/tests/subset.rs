@@ -10,7 +10,7 @@ use crate::builder_tree::tests::{common_of, pool_of, words};
 
 /// The pool log's last `done` line.
 fn last_done(root: &std::path::Path) -> String {
-    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(root).join("builder-pool.log")).unwrap();
     log.lines()
         .rfind(|l| l.contains("\"event\":\"done\""))
         .unwrap()

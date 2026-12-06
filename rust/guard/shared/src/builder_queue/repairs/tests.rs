@@ -173,9 +173,9 @@ fn git(at: &Path, args: &[&str]) {
 fn a_repair_whose_tasks_origin_main_all_ticks_is_closed() {
     let (_dir, common) = world("landed");
     let checkout = common.parent().unwrap();
-    git(&checkout, &["init", "-q", "-b", "main"]);
-    git(&checkout, &["config", "user.email", "t@t"]);
-    git(&checkout, &["config", "user.name", "t"]);
+    git(checkout, &["init", "-q", "-b", "main"]);
+    git(checkout, &["config", "user.email", "t@t"]);
+    git(checkout, &["config", "user.name", "t"]);
     let spec = checkout.join("specs/461-landing-lane");
     put(
         &spec.join("tasks.md"),
@@ -189,10 +189,10 @@ fn a_repair_whose_tasks_origin_main_all_ticks_is_closed() {
         &spec.join("archive/tasks-done/001.md"),
         "# part\n\n- [x] T17 five\n",
     );
-    git(&checkout, &["add", "-A"]);
-    git(&checkout, &["commit", "-qm", "ticks"]);
+    git(checkout, &["add", "-A"]);
+    git(checkout, &["commit", "-qm", "ticks"]);
     git(
-        &checkout,
+        checkout,
         &["update-ref", "refs/remotes/origin/main", "HEAD"],
     );
     // r4 ejected too, its T17 archived in a part; r2 is T14 and T15, one still open
@@ -219,10 +219,10 @@ fn a_repair_whose_tasks_origin_main_all_ticks_is_closed() {
         &spec.join("tasks.md"),
         "- [x] T13 one\n- [x] T14 two\n- [x] T15 three\n- [x] T16 four\n",
     );
-    git(&checkout, &["commit", "-qam", "ticked here"]);
+    git(checkout, &["commit", "-qam", "ticked here"]);
     assert_eq!(ids(&open(&common)), ["r2", "r3", "r5"]);
     git(
-        &checkout,
+        checkout,
         &["update-ref", "refs/remotes/origin/main", "HEAD"],
     );
     assert_eq!(ids(&open(&common)), ["r5"]);

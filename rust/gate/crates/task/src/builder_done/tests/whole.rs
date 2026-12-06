@@ -9,7 +9,7 @@ use super::*;
 /// A `brief` line for the tree `tree` held by `holder`, of `kind`.
 fn briefed(root: &Path, tree: &Path, holder: &str, kind: &str) {
     let line = json!({"event": "brief", "tree": tree, "detail": holder, "kind": kind});
-    builder_tree::log_in(&common_of(&root), &line);
+    builder_tree::log_in(&common_of(root), &line);
 }
 
 #[test]
