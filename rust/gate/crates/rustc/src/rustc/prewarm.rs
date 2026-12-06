@@ -75,7 +75,10 @@
 //!   pre-warm a real run ended early left crates the next handout no longer counted as moved. EACH BUILD IT ENDED GREEN IS KEPT
 //!   (468 T237, `warm.rs`): the next pre-warm leaves out a build kept warm at a commit since which nothing its crate reads moved,
 //!   and writes the warm commit once nothing it was asked is left - so a pre-warm a builder's run cuts short still moves the
-//!   commit on over later handouts, where in b3 to b6 it stood at 454d97c622 from 2026-12-02.
+//!   commit on over later handouts, where in b3 to b6 it stood at 454d97c622 from 2026-12-02. THE COVERAGE BUILDS KEEP THEIR OWN
+//!   BASE (468 T239, `prewarm-cover-built`): once that commit moved, every builder's pre-warm moved it past commits whose coverage
+//!   builds none warmed (builders run no coverage), so a fix-up's `--cover` counts its coverage builds from the commit its last
+//!   coverage builds all ended green at - else, none kept or git unable to diff from it, from `--since` - and advances it alone.
 
 use std::collections::{BTreeSet, VecDeque};
 use std::fmt::Write as _;
@@ -124,6 +127,10 @@ const COVER: &str = "--cover";
 /// everything it was asked, and read by the next handout as what to count the moved crates from (`task`'s `builder_tree.rs`, its
 /// `BUILT`, the same name: the two crates share no module, and each one's tests pin it).
 const BUILT: &str = "prewarm-built";
+/// The commit the tree's coverage builds are warm for (468 T239), beside `BUILT`: written where a fix-up's pre-warm built every
+/// coverage build it was asked, and read by the next as what to count the coverage builds from - never by the test builds' base,
+/// which every builder's pre-warm moves on though none warms a coverage build.
+const COVER_BUILT: &str = "prewarm-cover-built";
 
 /// What a pre-warm reads the time by.
 pub(super) struct Knobs {
@@ -244,22 +251,56 @@ fn real_run(world: &World, knobs: &Knobs) -> bool {
         .any(|d| runlock::busy(d, &knobs.proc_root))
 }
 
-/// The crates whose build reads a file the commits `since..HEAD` changed, a crate before the crates that build on it, and the content
-/// ids their builds are told by - read as a test run reads them (`test`: with what each file compiles in), so a key the pre-warm
-/// keeps is the one a run is told by.
-fn moved(world: &World, since: &str, head: &str) -> (Vec<PathBuf>, Kept) {
-    let files: BTreeSet<String> = git_z(&world.root, &["diff", "--name-only", "-z", since, head])
+/// The files the commits `since..head` changed (none where git cannot say).
+fn changed_since(world: &World, since: &str, head: &str) -> BTreeSet<String> {
+    git_z(&world.root, &["diff", "--name-only", "-z", since, head])
         .into_iter()
-        .collect();
+        .collect()
+}
+
+/// For each set of changed files, the crates whose build reads one of them, a crate before the crates that build on it; and the
+/// content ids their builds are told by - read as a test run reads them (`test`: with what each file compiles in), so a key the
+/// pre-warm keeps is the one a run is told by.
+fn moved(world: &World, changed: &[&BTreeSet<String>]) -> (Vec<Vec<PathBuf>>, Kept) {
     let all = crates(&world.root, &[]);
     let kept = Kept::read(world, "test", Reads::Source, &all);
-    let mut found: Vec<(usize, PathBuf)> = all
+    let lists = changed
         .iter()
-        .filter(|m| kept.reads_any(&world.root, STEP, m, &files))
-        .map(|m| (kept.builds_from(&world.root, m), m.clone()))
+        .map(|files| {
+            let mut found: Vec<(usize, PathBuf)> = all
+                .iter()
+                .filter(|m| kept.reads_any(&world.root, STEP, m, files))
+                .map(|m| (kept.builds_from(&world.root, m), m.clone()))
+                .collect();
+            found.sort();
+            found.into_iter().map(|(_, m)| m).collect()
+        })
         .collect();
-    found.sort();
-    (found.into_iter().map(|(_, m)| m).collect(), kept)
+    (lists, kept)
+}
+
+/// THE COVERAGE BUILDS' OWN BASE (468 T239): the commit `COVER_BUILT` keeps and the files changed since it, said as such - else,
+/// where none is kept or git cannot diff from it, `since` (the test builds' base, 468 T229's count) and its files. The test builds'
+/// base moves on with every builder's pre-warm (468 T237) while no builder warms a coverage build (builders run no coverage), so
+/// counted from it a fix-up's coverage builds left out each crate moved before the tree's last test pre-warm.
+fn cover_base(
+    world: &World,
+    dir: Option<&Path>,
+    since: &str,
+    head: &str,
+) -> (String, BTreeSet<String>, &'static str) {
+    let kept = dir
+        .and_then(|d| std::fs::read_to_string(d.join(COVER_BUILT)).ok())
+        .map(|k| k.trim().to_owned())
+        .filter(|k| !k.is_empty());
+    match kept.and_then(|k| warm::changed(&world.root, &k, head).map(|f| (k, f))) {
+        Some((k, files)) => (k, files, "the tree's coverage base, prewarm-cover-built"),
+        None => (
+            since.to_owned(),
+            changed_since(world, since, head),
+            "no coverage base kept that git can diff from: the test builds' base",
+        ),
+    }
 }
 
 /// One build of a crate, under `hold` where the machine has slots, ALWAYS to its end (the module's "never cuts"): a real run
@@ -421,16 +462,14 @@ pub(super) fn said_of(
     }
 }
 
-/// The jobs of a pre-warm over `crates`, in order: each crate's test build, then where `cover` (a fix-up's handout, 468 T229) each
-/// crate's coverage build, then each crate's lint passes unless `LINT` is 0. The coverage build before the lint: a fix-up's first
-/// `make crate-checks` compiled 20 to 38 crates cold, 218-432 s (11 fix-ups, 2026-12-05), and the pre-warm warmed no coverage build,
-/// while a lint pass is serial and seconds (451 T355's record).
-fn jobs(world: &World, crates: &[PathBuf], cover: bool) -> VecDeque<(PathBuf, Job)> {
+/// The jobs of a pre-warm over `crates`, in order: each crate's test build, then each of `covers`' coverage build (a fix-up's
+/// handout, 468 T229; counted from their own base, 468 T239), then each crate's lint passes unless `LINT` is 0. The coverage build
+/// before the lint: a fix-up's first `make crate-checks` compiled 20 to 38 crates cold, 218-432 s (11 fix-ups, 2026-12-05), and the
+/// pre-warm warmed no coverage build, while a lint pass is serial and seconds (451 T355's record).
+fn jobs(world: &World, crates: &[PathBuf], covers: &[PathBuf]) -> VecDeque<(PathBuf, Job)> {
     let mut todo: VecDeque<(PathBuf, Job)> =
         crates.iter().map(|m| (m.clone(), Job::Test)).collect();
-    if cover {
-        todo.extend(crates.iter().map(|m| (m.clone(), Job::Cover)));
-    }
+    todo.extend(covers.iter().map(|m| (m.clone(), Job::Cover)));
     if world.root.opt(LINT).as_deref() != Some("0") {
         for m in crates {
             todo.extend(
@@ -463,16 +502,34 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
     };
     // the commit it builds for, named once: a commit the builder makes meanwhile is not one it built
     let head = crate::plan::git_line(&world.root, &["rev-parse", "HEAD"]);
-    let (crates, kept) = moved(world, since, &head);
-    let mut todo = jobs(world, &crates, cover);
-    let mut green = true;
+    let dir = git_dir(world);
+    let tested = changed_since(world, since, &head);
+    let covered = cover.then(|| cover_base(world, dir.as_deref(), since, &head));
+    let mut changed = vec![&tested];
+    changed.extend(covered.as_ref().map(|(_, files, _)| files));
+    let (mut lists, kept) = moved(world, &changed);
+    let covers = if cover {
+        lists.pop().unwrap_or_default()
+    } else {
+        Vec::new()
+    };
+    let crates = lists.pop().unwrap_or_default();
+    let mut todo = jobs(world, &crates, &covers);
+    // whether every test build and lint pass, and every coverage build, it ran ended green: each base advances on its own
+    let (mut green, mut green_covers) = (true, true);
     let _ = writeln!(
         out,
         "prewarm: {} crate(s) whose build moved since {since}",
         crates.len()
     );
+    if let Some((base, _, how)) = &covered {
+        let _ = writeln!(
+            out,
+            "prewarm: {} crate(s) whose coverage build moved since {base} ({how})",
+            covers.len()
+        );
+    }
     // the builds an earlier pre-warm, cut short, left warm at a commit since which nothing they read moved (468 T237, `warm.rs`)
-    let dir = git_dir(world);
     let mut warm = warm::Warm::read(dir.as_deref());
     let fresh = warm.leave_out(world, &kept, &head, &mut todo);
     if fresh > 0 {
@@ -532,7 +589,11 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
         let began = Instant::now();
         let told = job.told(world, &manifest, &kept);
         let end = build(world, &manifest, job, &told, knobs, hold, until);
-        green &= end.code == 0;
+        if job == Job::Cover {
+            green_covers &= end.code == 0;
+        } else {
+            green &= end.code == 0;
+        }
         if end.code == 0 {
             warm.built(world, &manifest, job, &head);
         }
@@ -560,11 +621,17 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
             todo.retain(|(m, j)| *m != manifest || *j == Job::Test);
         }
     }
-    let advanced = todo.is_empty() && green && !head.is_empty();
+    // the coverage builds come before the lint passes, so a pre-warm cut short among the passes still advances the coverage base
+    let left = |cover: bool| todo.iter().any(|(_, j)| (*j == Job::Cover) == cover);
+    let advanced = !left(false) && green && !head.is_empty();
+    let covers_advanced = cover && !left(true) && green_covers && !head.is_empty();
     if advanced {
-        warm_at(dir.as_deref(), &head);
+        warm_at(dir.as_deref(), BUILT, &head);
     }
-    warm.keep(advanced);
+    if covers_advanced {
+        warm_at(dir.as_deref(), COVER_BUILT, &head);
+    }
+    warm.keep(advanced, covers_advanced);
     said(out, 0)
 }
 
@@ -584,9 +651,10 @@ fn git_dir(world: &World) -> Option<PathBuf> {
 /// nothing, and the next handout counts again from the commit before: a build it ended green is kept (`warm.rs`) and not asked
 /// again, one it left is built. (A red at the handout's commit keeps that commit from
 /// advancing until a pre-warm ends green; the gated commits a tree is handed out at are green, so that is rare and costs re-asking
-/// fresh crates, never a crate left unbuilt.)
-fn warm_at(dir: Option<&Path>, head: &str) {
+/// fresh crates, never a crate left unbuilt.) The coverage builds' own base (`COVER_BUILT`, 468 T239) advances by the same rule over
+/// the coverage builds alone.
+fn warm_at(dir: Option<&Path>, name: &str, head: &str) {
     if let Some(dir) = dir {
-        let _ = std::fs::write(dir.join(BUILT), format!("{head}\n"));
+        let _ = std::fs::write(dir.join(name), format!("{head}\n"));
     }
 }

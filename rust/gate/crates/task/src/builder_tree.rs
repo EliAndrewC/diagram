@@ -405,14 +405,16 @@ fn moved_none(diff: &std::io::Result<std::process::Output>) -> bool {
 
 /// THE PRE-WARM, STARTED (451 T316): where the commits `base..head` moved a file a crate's build reads, the tree's own gate starts
 /// `rust prewarm --since <base>` in a process group of its own, its output to the tree's `prewarm.log`, and is not waited for - the
-/// handout returns at once. The line said of it; nothing here fails the handout.
+/// handout returns at once. The line said of it; nothing here fails the handout. A fix-up's (`cover`) starts whatever moved since
+/// `base`: its coverage builds count from their own base (468 T239).
 fn prewarm(p: &Pool, tree: &Path, (base, head): (&str, &str), cover: bool, env: &Env) -> String {
     if !env.prewarm {
         return "builder-tree: no pre-warm (L7R_PREWARM=0)\n".to_owned();
     }
     let mut diff = vec!["diff", "--name-only", base, head, "--"];
     diff.extend(BUILT_FROM);
-    if moved_none(&crate::git_out(tree, &diff)) {
+    // a fix-up's coverage builds count from their own base (468 T239), which no builder's pre-warm moves on: the pre-warm decides
+    if !cover && moved_none(&crate::git_out(tree, &diff)) {
         // nothing a build reads moved between them: the cache warm for `base` is warm for `head`
         if let Ok(dir) = tree_git_dir(tree) {
             let _ = std::fs::write(dir.join(BUILT), format!("{head}\n"));

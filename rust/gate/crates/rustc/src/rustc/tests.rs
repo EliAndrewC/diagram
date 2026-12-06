@@ -36,6 +36,7 @@ mod only;
 mod overflow;
 mod phases;
 mod prewarm;
+mod prewarm_cover_base;
 mod prewarm_jobs;
 mod prewarm_stranded;
 mod room;

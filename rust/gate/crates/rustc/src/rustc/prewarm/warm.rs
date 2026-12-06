@@ -37,7 +37,7 @@ fn key(world: &World, manifest: &Path, job: Job) -> String {
 }
 
 /// The files the commits `from..head` changed, none where git cannot say (a commit it does not hold).
-fn changed(root: &Path, from: &str, head: &str) -> Option<BTreeSet<String>> {
+pub(super) fn changed(root: &Path, from: &str, head: &str) -> Option<BTreeSet<String>> {
     let out = Command::new("git")
         .arg("-C")
         .arg(root)
@@ -99,18 +99,27 @@ impl Warm {
         self.at.insert(key(world, manifest, job), head.to_owned());
     }
 
-    /// Written for the next pre-warm - or removed where the tree's warm commit is `head` now (`advanced`), which covers every build.
-    pub(super) fn keep(&self, advanced: bool) {
+    /// Written for the next pre-warm, less the builds a base now at `head` covers: the test builds and lint passes where the tree's
+    /// warm commit advanced (`tests`), the coverage builds where their own base did (`covers`, 468 T239) - so an ordinary builder's
+    /// pre-warm keeps the coverage builds a fix-up's, cut short, left warm. Removed once nothing is left.
+    pub(super) fn keep(&self, tests: bool, covers: bool) {
         let Some(file) = &self.file else { return };
-        if advanced || self.at.is_empty() {
-            let _ = std::fs::remove_file(file);
-            return;
-        }
         let text: String = self
             .at
             .iter()
+            .filter(|(key, _)| {
+                if key.ends_with("\tcover") {
+                    !covers
+                } else {
+                    !tests
+                }
+            })
             .map(|(key, commit)| format!("{commit}\t{key}\n"))
             .collect();
+        if text.is_empty() {
+            let _ = std::fs::remove_file(file);
+            return;
+        }
         let _ = std::fs::write(file, text);
     }
 }
