@@ -271,7 +271,8 @@ printf -- '- [x] T01 a thing\n- [ ] GM review (make gm-reviewed F=303)\n' > "$FI
 git -C "$FIX" update-ref refs/remotes/origin/main HEAD
 printf -- '- [ ] T02 new work\n' >> "$FIX/specs/303-gm-box-only/tasks.md"; commit "a task added"
 push
-[ "$RC" -eq 2 ] && seen OUT -q "303-gm-box-only/spec.md: closed before" && seen OUT -q "its close check gave no answer" && ok "477 T14: a close check the launcher never answers reads the GM-box feature closed, and a task added is refused, saying so" || no "an unanswered close check let a task into a closed feature" "(rc=$RC) $OUT"
+[ "$RC" -eq 2 ] && seen OUT -q "303-gm-box-only/spec.md: closed before" && seen OUT -q "closed before only because its one open box" && ok "477 T14: a close check the launcher never answers reads the GM-box feature closed, and a task added is refused" || no "an unanswered close check let a task into a closed feature" "(rc=$RC) $OUT"
+seen OUT -q "the GM's to tick" && ! seen OUT -q "finish its work" && ok "477 T15: ...and its advice is to tick or remove the task added, the GM box being the GM's, never to close it" || no "the GM-box reopen told the pusher to close what the GM ticks" "$OUT"
 git -C "$FIX" reset -q --hard HEAD~1
 run "make quick"
 [ "$RC" -eq 0 ] && ok "a command that is neither a git add/commit nor a push passes untouched" || no "make quick was refused" "(rc=$RC)"

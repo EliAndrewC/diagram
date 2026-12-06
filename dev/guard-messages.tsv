@@ -258,6 +258,7 @@ key	verdict	chars	guard	kind	by	over	head
 607e72a09a60971c	PASS	458	coordinator-hooks	refuse	af9fa528ad5ec13a0		BLOCKED: <path> - this subagent was dispatched with no BUILDER-BRIEF line and
 60fc1c63e58dc2d6	PASS	479	workflow-hooks	refuse	ac1df8d661090ad85		BLOCKED: an ad-hoc agent() call names the model `opus`: agent('is it right',
 613893debb790adc	PASS	188	coordinator-hooks	refuse	message-check a86b8c8350a9b5e20		BLOCKED: CARRY_HERE_OK with no reason given. Give one where the token is,
+620b01bbf9afa146	PASS	809	feature-approval-hooks	refuse	a7d3e885d9d5ba946		BLOCKED: this would add a feature with open work the GM has
 620d58f5cd97d279	BASELINE	733	repo-safety-hooks	refuse	unreviewed - repo-safety's host-repo write refusal: 0 shown a session - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		BLOCKED: a git write against <path> That is the GM's own repo,
 622fe5e0a2e348e2	PASS	710	pool-idle-hooks	block	message-check a9eb507eecf4af447		pool-idle: <path> is free and N TN is READY, overlapping no task
 62a9e6f8427a0825	PASS	689	coordinator-hooks	refuse	message-check a86b8c8350a9b5e20		BLOCKED: <path> - a spec or plan is drafted by an agent,

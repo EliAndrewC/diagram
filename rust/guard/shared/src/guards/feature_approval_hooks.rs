@@ -226,6 +226,8 @@ pub struct AtRev {
     pub status_closed: bool,
     /// Whether it reads closed only because its close check could not be asked (477 T14).
     pub unasked: bool,
+    /// Whether it reads closed or pending only because its one open box is the GM review, which only the GM ticks (477 T15).
+    pub gm_box: bool,
 }
 
 /// What a feature's close check answered (477 T14): an answered empty list passes, an answered list or a raise the check itself reports
@@ -353,6 +355,7 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
     } else {
         "open"
     };
+    let gm_box = state != "open" && !done && last && gm_box_open(&tasks);
     let open = OPEN_BOX
         .captures_iter(&tasks)
         .map_while(Result::ok)
@@ -371,6 +374,7 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
         open,
         status_closed,
         unasked,
+        gm_box,
     })
 }
 
@@ -414,14 +418,18 @@ fn reopened(top: &str, messages: &[String]) -> Vec<(String, String)> {
         {
             let kind = if reopen { "reopened" } else { "hidden-open" };
             let found = if added.is_empty() { "" } else { "-not-found" };
-            // the base read closed with its close check unasked: the refusal says so (477 T14)
-            let unasked = if reopen && was.as_ref().is_some_and(|w| w.unasked) {
-                UNASKED
-            } else {
-                ""
+            // the base read closed or pending only by the GM's one open box (477 T15), its close check perhaps unasked (477 T14): the
+            // refusal says so
+            let by = |f: fn(&AtRev) -> bool, tag| {
+                if reopen && was.as_ref().is_some_and(f) {
+                    tag
+                } else {
+                    ""
+                }
             };
+            let (gm, unasked) = (by(|w| w.gm_box, GM_BOX), by(|w| w.unasked, UNASKED));
             out.push((
-                format!("{kind}{found}{unasked}"),
+                format!("{kind}{found}{gm}{unasked}"),
                 format!("specs/{dir}/spec.md"),
             ));
         }
@@ -432,16 +440,22 @@ fn reopened(top: &str, messages: &[String]) -> Vec<(String, String)> {
 /// A reopened kind's suffix where the base read closed only because its close check could not be asked (477 T14).
 const UNASKED: &str = "-unasked";
 
+/// A reopened kind's suffix where the base read closed or pending only because its one open box was the GM review (477 T15): that box
+/// is the GM's to tick, so the pusher cannot close the feature again; its tasks added can be ticked or removed.
+const GM_BOX: &str = "-gm-box";
+
+/// WHY an unasked close check is kept in the kind, which the guard log records, but no longer said (477 T15): the GM-box reason says
+/// all the reader acts on, and message-check cut the line twice as mechanics.
 fn why(kind: &str, path: &str) -> String {
-    let (kind, unasked) = kind
-        .strip_suffix(UNASKED)
+    let kind = kind.strip_suffix(UNASKED).unwrap_or(kind);
+    let (kind, gm) = kind
+        .strip_suffix(GM_BOX)
         .map_or((kind, false), |k| (k, true));
-    let reason = why_kind(kind);
-    if unasked {
-        return format!(
-            "  {path}: {reason}\n    (its close check gave no answer, so the base read it closed; only its GM box is open)"
-        );
-    }
+    let reason = if gm && kind == "reopened" {
+        "closed before only because its one open box is the GM review, the GM's to tick; this push lands it OPEN - tick or remove the task it adds (no approval needed), or add the GM's approval".to_owned()
+    } else {
+        why_kind(kind)
+    };
     format!("  {path}: {reason}")
 }
 
@@ -470,8 +484,12 @@ fn refusal(bad: &[(String, String)], input: &str, today: &str) -> String {
         .collect::<Vec<_>>()
         .join("\n");
     let mut text = format!("\n\u{1b}[1mBLOCKED: this would add a feature with open work the GM has not approved.\u{1b}[0m\n{listed}\n");
-    if kinds.contains("reopened") {
-        text += "\nReopening a feature to do its work yourself needs no approval: finish the work and close the feature\nagain (status Done, or every task ticked), THEN push. Until then the work stays committed in your clone,\nbacked up by every refused push. Only a feature you mean to land OPEN needs the GM's approval below.\n";
+    // a reopen over the GM's one open box has its way out on its own line (477 T15): the pusher cannot close it again
+    if bad
+        .iter()
+        .any(|(k, _)| k.starts_with("reopened") && !k.contains(GM_BOX))
+    {
+        text +="\nReopening a feature to do its work yourself needs no approval: finish the work and close the feature\nagain (status Done, or every task ticked), THEN push. Until then the work stays committed in your clone,\nbacked up by every refused push. Only a feature you mean to land OPEN needs the GM's approval below.\n";
     }
     if kinds.contains("hidden-open") {
         text += "\nAdding a task under a closed status to do it yourself needs no approval: do the work and tick the task,\nTHEN push. Until then it stays committed in your clone, backed up by every refused push. Only work you mean\nto land undone needs the GM's approval below - and then its status line should say it is open.\n";

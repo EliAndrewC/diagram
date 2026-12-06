@@ -120,6 +120,16 @@ fn every_reason_has_its_words() {
     ] {
         assert!(why(kind, "p").contains(words), "{kind}");
     }
+    // 477 T15: a feature closed only because its one open box was the GM review is not the pusher's to close again
+    for kind in ["reopened-gm-box", "reopened-gm-box-unasked"] {
+        let said = why(kind, "p");
+        assert!(said.contains("the GM's to tick") && !said.contains("finish its work"));
+    }
+    // an unasked close check is kept in the kind for the guard log, not said
+    assert_eq!(
+        why("reopened-gm-box-unasked", "p"),
+        why("reopened-gm-box", "p")
+    );
 }
 
 #[test]
@@ -320,10 +330,10 @@ fn a_feature_one_gm_box_from_done_stays_settled() {
     git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     std::fs::write(format!("{at}/specs/305-pending/gm-review.jsonl"), "").unwrap();
     commit(&at, "reviewed");
-    assert!(refused(
-        &run_push(&at, &tr),
-        "305-pending/spec.md: closed before"
-    ));
+    // 477 T15: its one open box was a task, not the GM's, so the refusal still says to finish the work
+    let got = run_push(&at, &tr);
+    assert!(refused(&got, "finish its work") && !refused(&got, "the GM's to tick"));
+    assert!(refused(&got, "305-pending/spec.md: closed before"));
     assert_eq!(
         run(
             &format!("cd {at} && scripts/sync-with-main.sh push"),
@@ -464,7 +474,7 @@ fn launcher(at: &str) {
 fn a_gm_box_feature_owing_its_close_check_reads_open_so_a_task_added_reopens_nothing() {
     let (_dir, at, tr) = repo("gm-owes");
     launcher(&at);
-    for f in ["385-owes", "386-passes"] {
+    for f in ["385-owes", "386-passes", "387-pending"] {
         spec(&at, f, "**Status**: In progress\n");
         std::fs::write(
             format!("{at}/specs/{f}/tasks.md"),
@@ -473,12 +483,18 @@ fn a_gm_box_feature_owing_its_close_check_reads_open_so_a_task_added_reopens_not
         .unwrap();
     }
     std::fs::write(format!("{at}/specs/385-owes/close-owed"), "385 owes one\n").unwrap();
+    // 477 T15: a row waits on the GM, so 387 reads pending at the base
+    std::fs::write(
+        format!("{at}/specs/387-pending/gm-review.jsonl"),
+        "{\"row\": 1}\n",
+    )
+    .unwrap();
     git(&at, &["add", "."]);
     git(&at, &["commit", "-q", "-m", "base"]);
     git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     let state = |dir: &str| super::at_rev(&at, "HEAD", dir).unwrap().state;
     assert_eq!((state("385-owes"), state("386-passes")), ("open", "closed"));
-    for f in ["385-owes", "386-passes"] {
+    for f in ["385-owes", "386-passes", "387-pending"] {
         std::fs::write(
             format!("{at}/specs/{f}/tasks.md"),
             "- [x] T01 a\n- [ ] T02 new\n- [ ] GM review (make gm-reviewed F=385)\n",
@@ -488,6 +504,15 @@ fn a_gm_box_feature_owing_its_close_check_reads_open_so_a_task_added_reopens_not
     commit(&at, "a task added to each");
     let got = run_push(&at, &tr);
     assert!(refused(&got, "386-passes/spec.md: closed before"));
+    // 477 T15: closed by a passing check over the GM's one box, the refusal says that box is the GM's, and no check went unasked
+    assert!(refused(
+        &got,
+        "386-passes/spec.md: closed before only because its one open box"
+    ));
+    assert!(refused(
+        &got,
+        "387-pending/spec.md: closed before only because its one open box"
+    ));
     assert!(matches!(&got[..], [Answer::Refuse(t)] if !t.contains("385-owes")));
 }
 
@@ -536,8 +561,8 @@ fn the_close_check_is_the_handed_one_else_the_launchers_and_only_nothing_owed_pa
 }
 
 /// 477 T14: a launcher that never answers - one that answers nothing, fails, or (below) outlasts its limit - leaves the close check
-/// unasked, and the arm reads as 477 T04 did, closed: a task added to the feature is refused as reopened, the refusal saying the check
-/// could not be asked; a raise the close check itself reports still owes.
+/// unasked, and the arm reads as 477 T04 did, closed: a task added to the feature is refused as reopened, the refusal saying its one open
+/// box was the GM's (477 T15; until then that the check could not be asked); a raise the close check itself reports still owes.
 #[test]
 fn a_close_check_the_launcher_never_answers_reads_the_feature_closed() {
     let (_dir, at, tr) = repo("close-unasked");
@@ -566,5 +591,11 @@ fn a_close_check_the_launcher_never_answers_reads_the_feature_closed() {
     commit(&at, "a task added");
     let got = run_push(&at, &tr);
     assert!(refused(&got, "431-quiet/spec.md: closed before"));
-    assert!(refused(&got, "its close check gave no answer"));
+    assert!(refused(
+        &got,
+        "431-quiet/spec.md: closed before only because its one open box"
+    ));
+    // 477 T15: its one open box is the GM's, so the advice is to tick or remove the task added, never to close it
+    assert!(refused(&got, "tick or remove the task it adds") && !refused(&got, "finish its work"));
+    assert!(!refused(&got, "Reopening a feature"));
 }
