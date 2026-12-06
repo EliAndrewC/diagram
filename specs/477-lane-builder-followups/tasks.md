@@ -18,3 +18,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 - [ ] T01 (470 T86) T59's measurement: the coordinator's cost per closed task before and after the handover-at rule (200k GUESS knob), cut at the handovers logged in <git common dir>/l7r-handover/log.jsonl; needs live sessions after 470 T59 lands - the task line's 'measured by', not done in its build
       research: rendering
+- [ ] T18 [bugfix] pool scheduling: a SCHED_OK set-aside whose reason is a lane repair holding no tree outlives that reason - it lasts 'until the pick changes', and when the repair takes its tree the pick stays the same, so builder-next keeps passing it over and the Stop hook stops offering it while a tree sits free (476 shakedown 2026-12-06: 476 T56 set aside 19:53Z for r291, r291 took its tree ~20:3xZ, T56 idle until the session cleared it 20:5xZ by hand; again 476 T89 for r292). Fix: a set-aside on the repair-holds-no-tree refusal lifts itself when that repair holds a tree (or builder-next re-offers it then); pin both in pool-idle's suite
+      research: rendering
