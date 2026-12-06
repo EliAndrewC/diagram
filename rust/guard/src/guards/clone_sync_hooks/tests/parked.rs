@@ -12,7 +12,7 @@ use crate::protocol::Answer;
 /// dirty, by any session - naming the marker's coordinator tree and the same file there; a marker naming none still refuses.
 #[test]
 fn an_edit_in_a_clone_the_cutover_parked_is_refused_naming_the_coordinators_tree() {
-    let w = World::new("parked");
+    let w = World::clones("parked");
     let a = w.clone.join("docs/a.md");
     assert!(w.edit("s", "", &a).is_empty());
     let marker = w
@@ -50,7 +50,7 @@ fn an_edit_in_a_clone_the_cutover_parked_is_refused_naming_the_coordinators_tree
 /// session that claims it, is refused nothing - while an Edit or Write there still is.
 #[test]
 fn the_cutovers_restore_still_runs_in_the_parked_clone() {
-    let w = World::new("parked-restore");
+    let w = World::clones("parked-restore");
     let marker = w
         .clone
         .join(".git")

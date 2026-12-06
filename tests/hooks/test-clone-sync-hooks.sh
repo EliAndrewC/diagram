@@ -263,31 +263,36 @@ OUT=$(printf '{"session_id":"sid-me","tool_input":{"file_path":"%s/a.txt"}}' "$C
       | CLONE_MAIN="$FMAINDEV" CLONE_SESSIONS_DIR="$SESS" "$HOOK" pretool 2>&1); check "the coordinator's tree diverged from develop -> sync-in block (463 T100)" 2 $?
 case $OUT in *"but behind develop, a stale base"*) echo "ok    ...and the refusal names develop" ;; *) echo "FAIL  the refusal did not name develop: $OUT"; FAILED=1 ;; esac
 
-# ---- sync-with-main.sh gm-assistant refusal ---------------------------------------------------
+# ---- sync-with-main.sh refuses an old-shape clone ---------------------------------------------
+# 476 T56 retired the old shape's FORBIDDEN clone names with the clones: a tree outside <main>/.worktrees/ is refused whole, by
+# the refusal that names where the procedure runs (476 T12's repair r294: this case asserted the retired FORBIDDEN wording)
 OUT=$(cd "$FMAIN/.clones/gm-assistant" && CLONE_MAIN="$FMAIN" "$SYNC" sync-in 2>&1); RC=$?
-check "procedure refuses to run from .clones/gm-assistant" 1 "$RC"
-case $OUT in *"FORBIDDEN"*) : ;; *) echo "FAIL  procedure refusal message missing 'FORBIDDEN': $OUT"; FAILED=1 ;; esac
+check "procedure refuses to run from .clones/gm-assistant (476 T56)" 1 "$RC"
+case $OUT in *"is not a tree under $FMAIN/.worktrees/"*) : ;; *) echo "FAIL  procedure refusal does not name .worktrees/: $OUT"; FAILED=1 ;; esac
 
 # ---- sync-with-main.sh establishes repo-local git config itself (GUARD_EDIT_OK: new test case) --
 # A fresh checkout of main lacks receive.denyCurrentBranch=updateInstead and a fresh clone copies
 # no committer identity; both refused the split repository's first push (2026-08-25). The procedure
-# now sets them, so a bare fixture must push cleanly and end up configured.
+# now sets them, so a bare fixture must push cleanly and end up configured. Built in the new shape (476 T12's repair r294; the
+# old shape's .clones/bare was refused whole since 476 T56): the tree is a worktree under main's .worktrees/, sharing main's config,
+# and main's origin is itself, so the tree's origin/main is the fixture main's own.
 FMAIN5=$TMP/main5
 git init -q -b main "$FMAIN5"   # the push-time guards check against origin/main, so the fixture's branch must be main
 ( export GIT_AUTHOR_NAME=Eli GIT_AUTHOR_EMAIL=eli@t GIT_COMMITTER_NAME=Eli GIT_COMMITTER_EMAIL=eli@t
-  echo m0 > "$FMAIN5/f"; git -C "$FMAIN5" add f; git -C "$FMAIN5" commit -qm m0 )
-mkdir -p "$FMAIN5/.clones/.session-clones"
-git clone -q "$FMAIN5" "$FMAIN5/.clones/bare"
-cp -r "$HERE/../../scripts" "$FMAIN5/.clones/bare/scripts"; printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > "$FMAIN5/.clones/bare/scripts/gates/l7r-gate.sh"   # the fixture has no rust/, so the gate is the real one; the push runs review-gate.sh and check-duplicate-defs.py from the clone
-mkdir -p "$FMAIN5/.clones/bare/pool/x" && echo 'def a(): return 1' > "$FMAIN5/.clones/bare/pool/x/a.py"   # check-duplicate-defs refuses to scan nothing
+  echo m0 > "$FMAIN5/f"; printf '.worktrees/\n' > "$FMAIN5/.gitignore"; git -C "$FMAIN5" add f .gitignore; git -C "$FMAIN5" commit -qm m0 )
+git -C "$FMAIN5" remote add origin "$FMAIN5"; git -C "$FMAIN5" fetch -q origin
+WT5=$FMAIN5/.worktrees/bare; git -C "$FMAIN5" worktree add -q --detach "$WT5"
+cp -r "$HERE/../../scripts" "$WT5/scripts"; printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > "$WT5/scripts/gates/l7r-gate.sh"   # the fixture has no rust/, so the gate is the real one; the push runs review-gate.sh and check-duplicate-defs.py from the tree
+mkdir -p "$WT5/pool/x" && echo 'def a(): return 1' > "$WT5/pool/x/a.py"   # check-duplicate-defs refuses to scan nothing
 ( export GIT_AUTHOR_NAME=x GIT_AUTHOR_EMAIL=x@t GIT_COMMITTER_NAME=x GIT_COMMITTER_EMAIL=x@t
-  echo c1 > "$FMAIN5/.clones/bare/g"; git -C "$FMAIN5/.clones/bare" add g scripts pool; git -C "$FMAIN5/.clones/bare" commit -qm c1 )
-( cd "$FMAIN5/.clones/bare" && scripts/gates/l7r-gate.sh stamp --write hooks && scripts/gates/l7r-gate.sh stamp --write diagram )   # the commit changes scripts/, and a scripts/ change pushes only behind a green hooks-test stamp (GUARD_EDIT_OK: fixture follows the new gate)
+  echo c1 > "$WT5/g"; git -C "$WT5" add g scripts pool; git -C "$WT5" commit -qm c1 )
+( cd "$WT5" && scripts/gates/l7r-gate.sh stamp --write hooks && scripts/gates/l7r-gate.sh stamp --write diagram )   # the commit changes scripts/, and a scripts/ change pushes only behind a green hooks-test stamp (GUARD_EDIT_OK: fixture follows the new gate)
 [ -z "$(git -C "$FMAIN5" config --get receive.denyCurrentBranch || true)" ] || { echo "FAIL  fixture: main5 already had denyCurrentBranch"; FAILED=1; }
-OUT=$(cd "$FMAIN5/.clones/bare" && HOME=$TMP CLONE_MAIN="$FMAIN5" CLONE_GITHUB="$FMAIN5" "$SYNC" push 2>&1); RC=$?   # CLONE_GITHUB: the fixture main stands in for GitHub (GUARD_EDIT_OK: feature 130 made origin = GitHub)
+[ -z "$(git -C "$FMAIN5" config --local --get user.email || true)" ] || { echo "FAIL  fixture: main5 already had an identity"; FAILED=1; }
+OUT=$(cd "$WT5" && HOME=$TMP CLONE_MAIN="$FMAIN5" CLONE_GITHUB="$FMAIN5" "$SYNC" push 2>&1); RC=$?   # CLONE_GITHUB: the fixture main stands in for GitHub (GUARD_EDIT_OK: feature 130 made origin = GitHub)
 check "procedure push from a bare fixture (no updateInstead, no identity) succeeds" 0 "$RC"
 [ "$(git -C "$FMAIN5" config --get receive.denyCurrentBranch)" = updateInstead ] || { echo "FAIL  procedure did not set updateInstead on main: $OUT"; FAILED=1; }
-[ "$(git -C "$FMAIN5/.clones/bare" config --get user.email)" = eli@t ] || { echo "FAIL  procedure did not set the clone's identity from main's tip author: $OUT"; FAILED=1; }
+[ "$(git -C "$WT5" config --get user.email)" = eli@t ] || { echo "FAIL  procedure did not set the tree's identity from main's tip author: $OUT"; FAILED=1; }
 [ "$(git -C "$FMAIN5" log -1 --format=%s)" = c1 ] || { echo "FAIL  push-to-checkout did not land on main5: $OUT"; FAILED=1; }
 
 # ---- prompt-mode: the .specify/feature.json re-track guard -------------------------------------
@@ -428,7 +433,7 @@ silent() { # silent <label> <the words after the colon>; the script as the calle
   echo edit >> "$FAILC/f"
   OUT=$(printf '{"session_id":"sid-fail"}' | CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
   git -C "$FAILC" checkout -q -- f
-  check "$1: the mirror refresh notice says so" "clone-sync: $FAILC has uncommitted work (mid-task) - clone merge skipped; mirror refresh FAILED: $2. Finish and run sync-with-main.sh done" "$OUT"
+  check "$1: the mirror refresh notice says so" "clone-sync: $FAILC has uncommitted work (mid-task) - clone merge skipped; mirror refresh FAILED: $2. Finish, then run scripts/sync-with-main.sh done" "$OUT"
 }
 silent "a missing sync script" "$SCRIPT could not be started (No such file or directory (os error 2))"
 stub "$FAILC"; chmod -x "$FAILC/$SCRIPT"
