@@ -44,8 +44,8 @@ PROVISIONED="${SETUP_STAMP_DIR:-$HOME/.cache}/l7r-dev-env.stamp"
 if [ -n "$HOOK" ] && [ -z "${L7R_GUARD_PRINT_FRESH:-}${L7R_GUARD_BUILD_SECS:-}" ] \
   && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GUARD_TARGET:-}${L7R_GUARD_CARGO:-}" ]; }; then
   tools=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}
-  # (`on` names the tree the tools come from: one that is gone, a fixture's, turns nothing on. A tree stands where its `.git` does, a
-  # directory in a clone or a file in a worktree - the develop branch layout's coordinator tree (feature 463 T073, D2). No layout call
+  # (`on` names the tree the tools come from: one that is gone, a fixture's, turns nothing on. A tree stands where its `.git` does - in the
+  # coordinator's tree under .worktrees/, a file naming its git directory (feature 463 T073, D2; 476 T58). No layout call
   # here: whether a named tree stands needs none, and every hook call pays a process). The good build must be that tree's develop's,
   # by its `clone` stamp (463 T147, `tools_use`'s rule): 'on' taken at the layout cutover with a build from before it served a guard
   # that did not know the new layout

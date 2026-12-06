@@ -9,13 +9,13 @@
 # a page is now two briefs - write, then check-and-apply - run one after another, each in a fresh session.
 # The briefs and the handoff between them, not the context, carry the state.
 #
-# WHAT IT DOES. Starts `claude -p` in this clone once per brief, in order, each named like this clone (so the
-# clone-sync hooks route it here), with the project's appended system prompt (the review agents' standing
+# WHAT IT DOES. Starts `claude -p` in the pages tree once per brief, in order, each named like that tree (so the
+# clone-sync hooks route it there), with the project's appended system prompt (the review agents' standing
 # authorization, as the `claude()` wrapper in ~/.bashrc adds it, then the slim page-session rules), and a session id chosen here so every
 # transcript is known before it starts. The runner is DETACHED and this returns at once, printing each id,
 # transcript and log directory; `<log>/result.json` is written when that session ends, and the next begins.
 #
-# The sessions commit in the clone and do NOT push. Do not edit the clone while they run.
+# The sessions commit in the pages tree and do NOT push. Do not edit that tree while they run.
 #
 # DETACHED BY THE RUNNER (`l7r-gate page-session`, the Rust port of page_session_runner.py since feature 449 T137),
 # in a session of its own and holding none of the caller's descriptors, not `setsid nohup ... &`: the shell form
@@ -24,15 +24,12 @@
 # session.
 set -uo pipefail
 ROOT=$(git rev-parse --show-toplevel)
-# THE TREE THE SESSIONS RUN IN (feature 463 T073, plan D8), from the layout resolver (D2): in the clone shape, today's, the tree this
-# is started from, as before; in the develop branch layout, the pages role's worktree (`/diagram/.worktrees/pages`), wherever it is
-# started, its sessions named like that tree for the clone-sync hooks' routing. The briefs are named by absolute path (the target's rule).
+# THE TREE THE SESSIONS RUN IN (feature 463 T073, plan D8; 476 T58): the pages role's worktree (`/diagram/.worktrees/pages`), from
+# the layout resolver (D2), wherever this is started, its sessions named like that tree for the clone-sync hooks' routing; refused
+# while that tree is not made. The briefs are named by absolute path (the target's rule).
 GATE="$ROOT/scripts/gates/l7r-gate.sh"
-SHAPE=$(cd "$ROOT" && "$GATE" layout shape) || { echo "page-session: l7r-gate layout shape failed" >&2; exit 2; }
-if [ "$SHAPE" = layout ]; then
-  ROOT=$(cd "$ROOT" && "$GATE" layout role-tree pages) && [ -n "$ROOT" ] || { echo "page-session: l7r-gate layout role-tree pages failed" >&2; exit 2; }
-  [ -e "$ROOT/.git" ] || { echo "page-session: the page sessions' tree $ROOT is not made yet (feature 463 step 7); make it as a worktree of the pages role, then run this again" >&2; exit 2; }
-fi
+ROOT=$(cd "$ROOT" && "$GATE" layout role-tree pages) && [ -n "$ROOT" ] || { echo "page-session: l7r-gate layout role-tree pages failed" >&2; exit 2; }
+[ -e "$ROOT/.git" ] || { echo "page-session: the page sessions' tree $ROOT is not made yet (feature 463 step 7); make it as a worktree of the pages role, then run this again" >&2; exit 2; }
 BRIEFS=${1:-}; NAME=${2:-$(basename "$ROOT")}; MODEL=${3:-}; EFFORT=${4:-}; AGENTS=${5:-}
 [ -n "$BRIEFS" ] || { echo "page-session: BRIEF=<file> (or several, space-separated, run one after another) is required" >&2; exit 2; }
 for b in $BRIEFS; do f=${b#then:}; case $f in resume:*) f=${f#resume:*:};; esac; [ -f "$f" ] || { echo "page-session: no brief or step at $f" >&2; exit 2; }; done
