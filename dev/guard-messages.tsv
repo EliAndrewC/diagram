@@ -116,6 +116,7 @@ key	verdict	chars	guard	kind	by	over	head
 2956ac4097dc0d1a	PASS	270	static-runs-hooks	refuse	a5c8671d9c72aeafc		BLOCKED (static-runs): `make closing-checks` with no `T=` of its own. Without `T=`
 2a0e76789d84a9f6	BASELINE	337	batching-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (batching): N of your last N turns were one quick call
 2a1a90675db0715e	BASELINE	599	check-bundle-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this `record-style` dispatch points the agent at files IN the repository.
+2a9a72c911bebcba	PASS	310	no-poll-hooks	notice	a681c7b028abb2461		POLL_OK permitted this wait, and its process-match pattern was bracketed for you:
 2ac25214d070dc67	BASELINE	771	clone-sync-hooks	notice	unreviewed - stood before 451 T170		clone-sync: <path> is TRACKED again in <path> - it must stay gitignored.
 2b3a07f55ee07a6e	PASS	451	finished-run-hooks	refuse	message-check affbe78b423ae7cbc		A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NOTHING WILL WAKE
 2bc0273b230d794a	BASELINE	390	budget-change-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a work budget changes only with the GM's own words (feature
@@ -342,6 +343,7 @@ key	verdict	chars	guard	kind	by	over	head
 84a572fa2e883c5d	BASELINE	508	clone-sync-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: <path> has a clean tree (a new work unit) but its
 85a8d6ebc0b31900	PASS	462	workflow-hooks	refuse	message-check acdfaddc20e398476		BLOCKED (builder-brief): this dispatch works in a pool tree and its prompt
 8610b31a460c8a13	PASS	811	context-cap-hooks	refuse	ab68d9b26b82fb555		BLOCKED: resuming builder N: its context is N tokens, past the cap
+86454d0209e29669	PASS	219	no-poll-hooks	notice	a681c7b028abb2461		The process-match pattern was bracketed for you: a literal pattern finds the
 8651270283b39d9f	BASELINE	609	check-bundle-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this `translation-check` dispatch points the agent at files IN the repository.
 8667e4e74c5ac370	PASS	383	static-runs-hooks	notice	ab4ce3468df812919		TN order: your last code edit not landed (<path>, N-N-NTN:N:N.NZ) has no
 868dc2eb21769636	PASS	780	builder-confine-hooks	refuse	message-check ab3af79494e9e0804		BLOCKED (builder-confine): N TN's builder writes only in its tree, <path>, the

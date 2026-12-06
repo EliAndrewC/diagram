@@ -772,7 +772,7 @@ fn bracket_self_match(cx: &Ctx, rule: &str, context: &str) -> Option<Vec<Answer>
     let mut context = context.to_owned();
     if let Some(ceiled) = add_ceiling(&fixed, WAIT_CEILING_S) {
         fixed = ceiled;
-        context += " A ceiling was added to the loop: past 90 minutes it prints WAIT TIMED OUT and exits 4, so a wait that can never end still wakes you.";
+        context += " A 90-minute ceiling was added to the loop: past it, it prints WAIT TIMED OUT and exits 4.";
     }
     let rule = if fixed.contains(" own-make ") {
         SCOPED.clone_into(&mut context);

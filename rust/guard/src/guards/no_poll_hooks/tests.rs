@@ -138,7 +138,7 @@ fn a_self_matching_pattern_is_bracketed_or_refused() {
             .as_str()
             .unwrap_or_default()
             .contains("WAIT TIMED OUT")
-            && said3.contains("A ceiling was added")
+            && said3.contains("A 90-minute ceiling was added")
     );
     assert!(refused(&run("pgrep -f \".x\"")).contains("matches this command's own text"));
     assert!(run("pgrep -f '[x] y'").is_empty());

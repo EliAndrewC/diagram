@@ -426,3 +426,64 @@ fn a_ceiled_file_watch_is_still_a_file_watch() {
     assert!(ceiled.contains("WAIT TIMED OUT"));
     assert!(file_watching_loop(&ceiled));
 }
+
+/// 467 T60: the coordinator's wait of 2026-12-05 ~18:55Z, its reason holding the word `until`.
+const FOR_WAIT: &str = r#"POLL_OK="retry turning on fixup-partial until the tools' build includes 468 T203" bash -c 'for i in $(seq 1 30); do out=$(make tiers SET="land-tier-checks=fixup-partial" REASON="the GM 2026-12-05, Validation re-runs only what the fix-up touched (468 T203)" 2>&1); case "$out" in *committed:*) echo "set after ${i} tries"; echo "$out" | tail -1 | cut -c1-200; exit 0;; esac; sleep 30; done; echo "still refused after 15 min"; echo "$out" | tail -2'"#;
+
+/// The script a command runs by `bash -c '...'`, its single-quoted string.
+fn inner_script(cmd: &str) -> &str {
+    let open = cmd.find("bash -c '").unwrap() + "bash -c '".len();
+    &cmd[open..cmd.len() - 1]
+}
+
+// 467 T60: a `while` or `until` read only at a command position - the word in a POLL_OK's reason took the `for` header's `; do`
+// for its condition's end, and the ceiling written there was a syntax error (bash exit 2)
+#[test]
+fn a_for_loop_is_ceiled_in_its_body_never_its_header() {
+    let ceiled = add_ceiling(FOR_WAIT, 60).unwrap();
+    let script = inner_script(&ceiled);
+    assert!(!script.contains("$(seq 1 30) ||"), "{script}");
+    let (rc, _, err) = run_under("bash", &format!("bash -n -c {}", shell_quote(script)), &[]);
+    assert_eq!((rc, err.as_str()), (0, ""));
+    let looped = add_ceiling("for i in 1 2; do exit 7; done", 60).unwrap();
+    for shell in ["sh", "bash"] {
+        assert_eq!(
+            (shell, run_under(shell, &looped, &[("L7R_WAIT_T0", "1")]).0),
+            (shell, 4)
+        );
+        assert_eq!((shell, run_under(shell, &looped, &[]).0), (shell, 7));
+    }
+    assert_eq!(add_ceiling(&looped, 60), None);
+}
+
+// 467 T60: the words `until`, `while` and `for` in prose are no loop
+#[test]
+fn a_loop_word_in_prose_is_no_loop_head() {
+    let reason = "POLL_OK=\"wait until it lands\" bash -c 'n=0; while [ $n -lt 3 ]; do n=$((n+1)); sleep 1; done'";
+    let ceiled = add_ceiling(reason, 60).unwrap();
+    assert!(ceiled.contains("while [ $n -lt 3 ] && { ["), "{ceiled}");
+    assert_eq!(add_ceiling("echo wait until it is done; do_it", 60), None);
+    assert_eq!(add_ceiling("echo waiting for x in y; do_it", 60), None);
+    assert!(add_ceiling("x; until false; do :; done", 60).is_some());
+    let escaped = add_ceiling("X=\"a; until b\" Y=c until false; do :; done", 60).unwrap();
+    let head = "X=\"a; until b\" Y=c until false || {";
+    assert!(escaped.starts_with(head));
+    let reason = "POLL_OK=\"a; until b; for i in 1; do it\" bash -c 'for i in 1 2; do :; done'";
+    let ceiled = add_ceiling(reason, 60).unwrap();
+    let head = "POLL_OK=\"a; until b; for i in 1; do it\" bash -c 'for i in 1 2; do {";
+    assert!(ceiled.starts_with(head));
+    assert_eq!(ceiled.matches("WAIT TIMED OUT").count(), 1);
+    assert!(add_ceiling("if a; then while b; do :; done; fi", 60).is_some());
+    assert!(
+        add_ceiling("while a; do while b; do :; done; done", 60)
+            .unwrap()
+            .matches("WAIT TIMED OUT")
+            .count()
+            == 2
+    );
+}
+
+/// `text` single-quoted for a shell.
+fn shell_quote(text: &str) -> String {
+    format!("'{}'", text.replace('\'', r"'\''"))
+}

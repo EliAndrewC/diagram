@@ -18,3 +18,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 - [ ] T60 [bugfix] the no-poll guard's ceiling rewrite breaks a for loop: a POLL_OK wait of the shape bash -c 'for i in $(seq 1 30); do ...; sleep 30; done' was rewritten to 'for i in $(seq 1 30) || { [ ... -ge 5400 ] && { echo WAIT TIMED OUT ...; exit 4; }; }; do', a bash syntax error (exit 2; 2026-12-05 ~18:55Z, the coordinator's retry of make tiers SET=land-tier-checks=fixup-partial); insert the ceiling inside the loop body (or into a while condition only), never into a for header; red-first on that exact command
       research: rendering
+- [ ] T61 the no-poll guard's other loop-word readers still take while/until/for after any blank, prose included: shared::wait's LOOP_KW and no_poll_hooks/pace.rs's LOOP_AT ((?:^|[;&|\s(])(?:while|until|for)\s) read 'waiting until it lands' as a loop head, so sleep_in_loop and the pace reading can call a reason's words a loop; 467 T60 moved LOOP_HEAD and FOR_HEAD to a command position (at_command! in rust/guard/shared/src/wait.rs) and left these two
+      research: rendering

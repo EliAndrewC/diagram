@@ -35,9 +35,27 @@ pattern!(
     r"(?m)(?:^|\s)grep\b[^|;<>]*?\s(?!-)\S+\s(?:\$\{?\w+\}?)\s*$"
 );
 pattern!(IN_REDIR, r"<\s*(?:\./|/|~/)?[\w./-]+");
+// A loop's keyword at a command position: the text's start, after a separator, a group's opening, a `!`, a compound's own word
+// or a shell's `-c` quote, past any `NAME=value` words (an escape's, `SLOW_POLL_OK=x until ...`) (467 T60: the word `until` in a
+// POLL_OK's reason took the `for` header's `; do` for its condition's end, and the ceiling written into that header was a bash
+// syntax error)
+macro_rules! at_command {
+    ($kw:literal) => {
+        concat!(
+            r#"(?s)(?:\A|(?<=[;&|(\n{!`])|(?<=\bdo)|(?<=\bthen)|(?<=\belse)|(?<=\belif)|(?<=c ')|(?<=c "))\s*"#,
+            r#"(?:[A-Za-z_]\w*=(?:"(?:\\.|[^"\\])*"|'[^']*'|[^\s;&|"']*)\s+)*"#,
+            $kw
+        )
+    };
+}
 pattern!(
     LOOP_HEAD,
-    r"(?s)\b(?P<kw>until|while)\b(?P<cond>.*?)(?:;\s*do\b|\bdo\b)"
+    at_command!(r"\b(?P<kw>until|while)\b(?P<cond>.*?)(?:;\s*do\b|\bdo\b)")
+);
+// A `for` loop's head through its `do`, where its ceiling goes: its body's first statement (467 T60)
+pattern!(
+    FOR_HEAD,
+    at_command!(r"\bfor\s+[A-Za-z_]\w*(?:\s+in\b[^;\n]*)?\s*[;\n]\s*do\b")
 );
 pattern!(
     PROOF_OF_LIFE,
@@ -203,6 +221,28 @@ fn quote_state(cmd: &str, pos: usize) -> &'static str {
     state
 }
 
+/// Is byte `pos` of `cmd` inside a quote an assignment opened (`POLL_OK="... ; until ..."`), a value's words and never a command
+/// (467 T60)?
+fn in_assigned_quote(cmd: &str, pos: usize) -> bool {
+    let b = cmd.as_bytes();
+    let (mut open, mut i) = (None, 0);
+    while i < pos.min(b.len()) {
+        let c = b[i];
+        match open {
+            Some(o) if b[o] == b'\'' => open = open.filter(|_| c != b'\''),
+            _ if c == b'\\' => {
+                i += 2;
+                continue;
+            }
+            Some(_) => open = open.filter(|_| c != b'"'),
+            None if c == b'\'' || c == b'"' => open = Some(i),
+            None => {}
+        }
+        i += 1;
+    }
+    open.is_some_and(|o| o > 0 && b[o - 1] == b'=')
+}
+
 /// A clause escaped to stand inside an open double quote (`_fit`).
 fn fit(clause: &str, state: &str) -> String {
     if state == "\"" {
@@ -215,19 +255,26 @@ fn fit(clause: &str, state: &str) -> String {
 /// `cmd` with each loop head given a clause built from its keyword and condition, at the condition's end - or None where `make`
 /// adds none.
 fn insert_at_heads(cmd: &str, make: impl Fn(&str, &str) -> Option<String>) -> Option<String> {
-    let (mut out, mut shift, mut added) = (cmd.to_owned(), 0, false);
-    for c in caps(&LOOP_HEAD, cmd) {
-        let Some(clause) = make(group(&c, "kw"), group(&c, "cond")) else {
-            continue;
-        };
-        let end = c.name("cond").map_or(0, |m| m.end());
-        let clause = fit(&clause, quote_state(cmd, end));
-        let at = end + shift;
-        out.insert_str(at, &clause);
+    let at = heads(cmd)
+        .iter()
+        .filter_map(|c| {
+            let clause = make(group(c, "kw"), group(c, "cond"))?;
+            Some((c.name("cond").map_or(0, |m| m.end()), clause))
+        })
+        .collect();
+    insert_all(cmd, at)
+}
+
+/// `cmd` with each clause inserted at its byte, fitted to the quote open there - or None where there is none.
+fn insert_all(cmd: &str, mut at: Vec<(usize, String)>) -> Option<String> {
+    at.sort_by_key(|(pos, _)| *pos);
+    let (mut out, mut shift) = (cmd.to_owned(), 0);
+    for (pos, clause) in &at {
+        let clause = fit(clause, quote_state(cmd, *pos));
+        out.insert_str(pos + shift, &clause);
         shift += clause.len();
-        added = true;
     }
-    added.then_some(out)
+    (!at.is_empty()).then_some(out)
 }
 
 /// `cmd` with a proof-of-life clause added to each file-watching loop that lacks one, or None (`proof_of_life`).
@@ -255,7 +302,7 @@ pub fn proof_of_life(cmd: &str, helper: &str) -> Option<String> {
 /// Would `cmd` be the permitted file-watching wait were it backgrounded (`file_watching_loop`)?
 #[must_use]
 pub fn file_watching_loop(cmd: &str) -> bool {
-    let heads = caps(&LOOP_HEAD, cmd);
+    let heads = heads(cmd);
     !heads.is_empty()
         && heads
             .iter()
@@ -347,20 +394,46 @@ pub fn self_matching(cmd: &str) -> Vec<String> {
 /// `cmd` with a deadline clause in every loop head, or None where there is no loop or the ceiling is there (`add_ceiling`).
 #[must_use]
 pub fn add_ceiling(cmd: &str, seconds: u64) -> Option<String> {
-    if cmd.contains(TIMED_OUT) || !found(&LOOP_HEAD, cmd) {
+    if cmd.contains(TIMED_OUT) {
         return None;
     }
     let note = format!(
         "echo \"{TIMED_OUT} after {} min (no-poll ceiling): what this waited for never came - look at the producer, and wait again if it is still working\"",
         seconds / 60
     );
-    insert_at_heads(cmd, |kw, _| {
-        Some(if kw == "until" {
-            format!(" || {{ [ \"{ELAPSED_S}\" -ge {seconds} ] && {{ {note}; exit 4; }}; }}")
-        } else {
-            format!(" && {{ [ \"{ELAPSED_S}\" -lt {seconds} ] || {{ {note}; exit 4; }}; }}")
+    let mut at: Vec<(usize, String)> = heads(cmd)
+        .iter()
+        .map(|c| {
+            let clause = if group(c, "kw") == "until" {
+                format!(" || {{ [ \"{ELAPSED_S}\" -ge {seconds} ] && {{ {note}; exit 4; }}; }}")
+            } else {
+                format!(" && {{ [ \"{ELAPSED_S}\" -lt {seconds} ] || {{ {note}; exit 4; }}; }}")
+            };
+            (c.name("cond").map_or(0, |m| m.end()), clause)
         })
-    })
+        .collect();
+    // a `for` header holds no test: its ceiling is its body's first statement
+    at.extend(
+        FOR_HEAD
+            .find_iter(cmd)
+            .map_while(Result::ok)
+            .filter(|m| !in_assigned_quote(cmd, m.end()))
+            .map(|m| {
+                (
+                    m.end(),
+                    format!(" {{ [ \"{ELAPSED_S}\" -ge {seconds} ] && {{ {note}; exit 4; }}; }};"),
+                )
+            }),
+    );
+    insert_all(cmd, at)
+}
+
+/// The `while` and `until` heads of `text`, past any inside a quote an assignment opened (467 T60).
+fn heads(text: &str) -> Vec<Captures<'_>> {
+    caps(&LOOP_HEAD, text)
+        .into_iter()
+        .filter(|c| !in_assigned_quote(text, c.name("kw").map_or(0, |m| m.start())))
+        .collect()
 }
 
 /// The loop's matching `done` from `at` (nested loops counted), or the text's end.
@@ -432,7 +505,7 @@ fn numbers(p: &Regex, text: &str) -> Vec<u64> {
 
 /// Seconds between reports where `text` holds a time-only or endless loop, else None (`_loop_period`).
 fn loop_period(text: &str) -> Option<u64> {
-    for c in caps(&LOOP_HEAD, text) {
+    for c in heads(text) {
         let cond = CEILING_CLAUSE
             .replace_all(group(&c, "cond"), " ")
             .trim()

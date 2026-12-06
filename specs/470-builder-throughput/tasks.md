@@ -52,6 +52,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T155 the status segment's words, the GM's (2026-12-05): 'build slots' in place of 'builder slots' ('1 build slot' singular), and 'queued' in place of 'waiting' for both stages ('1 promoting since 7:48 (checking), 1 queued', 'validation: 3 queued'); rust/gate/crates/lane/src/segment.rs and its tests' samples
       research: rendering
+- [ ] T153 [bugfix] the scheduling policy passes over, unsaid, an open box filed into a feature its spec closed: 467 T60 [bugfix], filed 2026-12-05 18:49Z (c9d2e64089) into 467 whose spec.md Status reads 'Done 2026-12-04', its only open box, was dropped by set_down_hooks::active's closed_by_status (the class walk, though 467's queue.txt walks it in) and builder_queue::unqueued::ready (NOT_OPEN 'done'), so make builder-next called 467's queue empty and listed T60 neither open nor passed over; either make task-add refuses or reopens a feature closed by Status, or the walks name the box passed over with that reason (rust/guard/shared/src/guards/set_down_hooks.rs active, rust/guard/shared/src/builder_queue/unqueued.rs ready, the gate's task-add)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
