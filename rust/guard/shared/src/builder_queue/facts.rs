@@ -7,7 +7,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use super::{is_task, list, Entry, Facts, State, LOG};
+use super::{is_task, list, Entry, Facts, State};
 use crate::builder_pool::Tree;
 
 /// A feature directory's key: the number its name opens with.
@@ -28,8 +28,9 @@ type Done = (Vec<(String, String)>, Option<usize>);
 /// them afresh - the lane's log (1.0 MB) and the pool's (0.64 MB, twice) parsed per board and a `git merge-base --is-ancestor` a
 /// commit, 33 of 1,118 git starts a `make builder-next` (observed 2026-12-01, method: a git shim on PATH logging every call).
 pub struct Reads {
-    pool: Vec<Value>,
-    lane: Vec<Value>,
+    // 470 T148: the logs as the pool-idle Stop's one reading parsed them ([`crate::lane_wake::Reading::logs`]), shared
+    pool: std::sync::Arc<Vec<Value>>,
+    lane: std::sync::Arc<Vec<Value>>,
     all: Vec<crate::lane_log::HandIn>,
     /// The done-ref names `<feature>-<task>` the hand-in refs stand for, done refs and task branches ([`super::task_refs::read`],
     /// 463 T149); a read that failed, none.
@@ -57,7 +58,14 @@ impl Reads {
     /// The reads of `clone`, whose git common directory is `common`.
     #[must_use]
     pub fn of(clone: &Path, common: &Path) -> Self {
-        let pool = crate::lane_log::lines_of(&common.join(LOG));
+        Self::over(clone, &crate::lane_wake::Reading::new(common.to_path_buf()))
+    }
+
+    /// The reads of `clone` over `read`, the pool-idle Stop's one reading of the lane's and the pool's logs under its git common
+    /// directory (470 T148: the ranking parsed both again beside it, 905M of a 1.79G-instruction Stop, callgrind 2026-12-05).
+    #[must_use]
+    pub fn over(clone: &Path, read: &crate::lane_wake::Reading) -> Self {
+        let (lane, pool) = read.logs();
         let all = crate::lane_log::hand_ins(&pool);
         let refs = super::task_refs::read(clone)
             .unwrap_or_default()
@@ -65,7 +73,7 @@ impl Reads {
             .map(|r| r.name)
             .collect();
         Self {
-            lane: crate::lane_log::lines_of(&crate::lane_log::write::path(common)),
+            lane,
             pool,
             all,
             refs,
@@ -74,7 +82,7 @@ impl Reads {
             answered: std::cell::OnceCell::new(),
             dones: std::cell::OnceCell::new(),
             texts: std::cell::RefCell::default(),
-            common: common.to_path_buf(),
+            common: read.common().to_path_buf(),
         }
     }
 

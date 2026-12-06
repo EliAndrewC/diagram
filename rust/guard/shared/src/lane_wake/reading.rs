@@ -10,6 +10,7 @@
 
 use std::cell::OnceCell;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use serde_json::Value;
 
@@ -21,8 +22,8 @@ use crate::lane_log::{lines_of, HandIn};
 #[derive(Debug)]
 pub struct Reading {
     common: PathBuf,
-    lane: OnceCell<Vec<Value>>,
-    pool: OnceCell<Vec<Value>>,
+    lane: OnceCell<Arc<Vec<Value>>>,
+    pool: OnceCell<Arc<Vec<Value>>>,
     waiting: OnceCell<Vec<HandIn>>,
     runners: OnceCell<Vec<Repair>>,
 }
@@ -50,14 +51,23 @@ impl Reading {
     #[must_use]
     pub fn lane(&self) -> &[Value] {
         self.lane
-            .get_or_init(|| lines_of(&dir(&self.common).join(FILE)))
+            .get_or_init(|| Arc::new(lines_of(&dir(&self.common).join(FILE))))
     }
 
     /// The pool's log, parsed at the first ask (470 T143).
     #[must_use]
     pub fn pool(&self) -> &[Value] {
         self.pool
-            .get_or_init(|| lines_of(&self.common.join(POOL_LOG)))
+            .get_or_init(|| Arc::new(lines_of(&self.common.join(POOL_LOG))))
+    }
+
+    /// The lane's log and the pool's, parsed at the first ask, shared with the ranking's reads (470 T148:
+    /// [`crate::builder_queue::Reads`] parsed both again beside this reading, 905M of a 1.79G-instruction Stop).
+    #[must_use]
+    pub fn logs(&self) -> (Arc<Vec<Value>>, Arc<Vec<Value>>) {
+        let _ = (self.lane(), self.pool());
+        let shared = |c: &OnceCell<Arc<Vec<Value>>>| c.get().cloned().unwrap_or_default();
+        (shared(&self.lane), shared(&self.pool))
     }
 
     /// The hand-ins waiting on the lane, `origin/main` not asked ([`super::waiting`]), assembled at the first ask.

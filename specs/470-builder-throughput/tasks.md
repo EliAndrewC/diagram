@@ -40,6 +40,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T148 [bugfix] the pool-idle Stop's ranking parses the lane log and the pool log again beside the Stop's one reading: builder_queue::policy::ranked (facts::Reads::of) 905M of a 1.79G-instruction Stop after 470 T143 (callgrind 2026-12-05, a passing Stop of the coordinator's clone) - let facts::Reads take lane_wake::Reading's parsed logs (or the reading take the ranking's); rust/guard/shared/src/builder_queue/facts.rs, rust/guard/shared/src/builder_queue/idle.rs, rust/guard/shared/src/lane_wake/reading.rs
       research: rendering
+- [ ] T149 the pool-idle Stop builds the lane's open repairs twice: builder_queue::repairs::open_in under runners_open (Reading::runners, 208M) and again under policy::ranked_in's repairs::offer_in (203M), 380M of a 1.48G-instruction passing Stop after 470 T148 (callgrind 2026-12-05, the coordinator's clone) - let offer_in take the reading's open repairs; rust/guard/shared/src/builder_queue/repairs.rs, rust/guard/shared/src/builder_queue/policy/ranked.rs, rust/guard/shared/src/lane_wake/reading.rs
+      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

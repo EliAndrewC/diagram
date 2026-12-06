@@ -27,12 +27,14 @@ pub struct Passed {
 pub(super) fn held_over(
     out: &mut Vec<super::Work>,
     clone: &std::path::Path,
+    reads: &super::super::Reads,
     passed: &mut Vec<Passed>,
 ) {
     let common = super::super::common_of(clone);
     let hold = crate::pool_hold::read(&common);
     // GUARD_EDIT_OK: feature 468 T173 - the state read as remember wrote it, its hand-ins with its command (tier finding f238)
-    let mut hand_ins = super::super::remember::HandIns::new(&common);
+    // 470 T145: over the ranking's logs, never parsed again
+    let mut hand_ins = super::super::remember::HandIns::new(&common, reads.pool(), reads.lane());
     out.retain(|w| {
         // GUARD_EDIT_OK: feature 468 T163 - a remembered SCHED_OK stands while the work's state reads the same
         let found = w.tasks.iter().find_map(|t| {

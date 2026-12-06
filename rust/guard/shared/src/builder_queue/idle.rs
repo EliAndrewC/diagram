@@ -61,11 +61,12 @@ pub fn idle_past_in(
     // make queue-add command, by the one walk builder-done and builder-next share ([`unlisted`]; the pick since 461 T82 the policy's)
     // GUARD_EDIT_OK: feature 461 T82 - the pick is the scheduling policy's (FR-011), its one reader asked only past the cheap exits
     // above (72-79 ms on the live clone, a debug test build at load 34, 2026-11-28); LANE_REPAIR_FIRST retired with it (T81 D6)
-    let r = policy::ranked(clone, "");
+    // 470 T148: the ranking, and the SCHED_OK it remembers (470 T145), over the Stop's one reading of the logs
+    let r = policy::ranked_in(clone, "", read);
     let said = |n: String| named(skip, &n);
     // GUARD_EDIT_OK: feature 468 T163 - the picks a SCHED_OK names remembered until each changes
     if !skip.is_empty() {
-        remember(&common, &r, skip);
+        remember(&common, &r, skip, read);
     }
     let passed = |w: &&policy::Ranked| said(w.work.name());
     let work: Vec<&policy::Ranked> = r.work.iter().filter(|w| !passed(w)).collect();

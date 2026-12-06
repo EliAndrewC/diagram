@@ -454,3 +454,45 @@ fn a_task_held_for_the_gm_s_go_is_passed_over_and_the_next_picks_are_named() {
     assert!(held[0].why.contains("a round-two pick"), "{}", held[0].why);
     let _ = dir;
 }
+
+// GUARD_EDIT_OK: feature 470 T148 - the pool-idle Stop's ranking and its remembered SCHED_OK read the Stop's one parse of the logs
+/// 470 T148, T145: a pool-idle Stop reads the lane's log and the pool's log once (`lane_wake::Reading`) - its ranking
+/// (`facts::Reads`) parsed both again, and a `SCHED_OK` remembered (`remember::on_lane`), written at one Stop and read by the
+/// ranking's `passed::held_over` at the next, parsed both a third time.
+#[test]
+fn a_pool_idle_stop_parses_each_log_once_its_sched_ok_remembered_and_read() {
+    let (_dir, clone) = world("stop-reads", "T3 fix files=a\nT6 fix files=b\n", POOL);
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [ ] T3 open\n- [ ] T6 open\n",
+    );
+    let common = clone.join(".git");
+    let count = |name: &str| {
+        crate::lane_log::PARSED.with_borrow(|p| {
+            p.iter()
+                .filter(|f| f.file_name().is_some_and(|n| n == name))
+                .count()
+        })
+    };
+    let stop = |skip: &str| {
+        crate::lane_log::PARSED.with_borrow_mut(Vec::clear);
+        let read = crate::lane_wake::Reading::new(common.clone());
+        let v = idle_past_in(&clone, 3, skip, &read);
+        let _ = (read.lane().len(), read.pool().len());
+        (v, count("lane.jsonl"), count(LOG))
+    };
+    // the Stop that names the pick in a SCHED_OK remembers it
+    let (v, lane, pool) = stop("451 T3 waits on its hand-in");
+    assert!(
+        matches!(&v, Verdict::Idle(i) if i.tasks == "451 T6"),
+        "{v:?}"
+    );
+    assert_eq!((lane, pool), (1, 1));
+    // the next Stop passes it over, read from the remembered state
+    let (v, lane, pool) = stop("");
+    assert!(
+        matches!(&v, Verdict::Idle(i) if i.tasks == "451 T6"),
+        "{v:?}"
+    );
+    assert_eq!((lane, pool), (1, 1));
+}
