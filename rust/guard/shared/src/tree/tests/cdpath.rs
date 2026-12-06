@@ -17,17 +17,17 @@ fn first_write(cmd: &str, start: &str, main: &str) -> (Option<String>, &'static 
 #[test]
 fn a_cd_under_a_cdpath_goes_where_bash_takes_it() {
     let (dir, main, clone) = mirror("cdpath");
-    let clones = format!("{main}/.clones");
+    let trees = format!("{main}/.worktrees");
     let q = dir.join("q").to_string_lossy().into_owned();
     std::fs::create_dir_all(format!("{q}/s")).unwrap();
     std::fs::create_dir_all(format!("{q}/mine")).unwrap();
     let into_clone = (Some(format!("{clone}/Makefile")), "clone");
     for cmd in [
-        format!("CDPATH={clones} cd mine && printf x > Makefile"),
-        format!("CDPATH={clones}:{q} cd mine && cp /tmp/x Makefile"),
-        format!("export CDPATH={clones}; cd mine && touch Makefile"),
-        format!("CDPATH=\"{clones}\" pushd mine && touch Makefile"),
-        format!("CDPATH={main} cd .clones/mine && touch Makefile"),
+        format!("CDPATH={trees} cd mine && printf x > Makefile"),
+        format!("CDPATH={trees}:{q} cd mine && cp /tmp/x Makefile"),
+        format!("export CDPATH={trees}; cd mine && touch Makefile"),
+        format!("CDPATH=\"{trees}\" pushd mine && touch Makefile"),
+        format!("CDPATH={main} cd .worktrees/mine && touch Makefile"),
     ] {
         assert_eq!(first_write(&cmd, &q, &main), into_clone, "{cmd}");
     }
@@ -35,19 +35,19 @@ fn a_cd_under_a_cdpath_goes_where_bash_takes_it() {
     let from_dir = dir.to_string_lossy().into_owned();
     assert_eq!(
         first_write(
-            "CDPATH=diagram/.clones cd mine && touch Makefile",
+            "CDPATH=diagram/.worktrees cd mine && touch Makefile",
             &from_dir,
             &main
         ),
         into_clone
     );
     for cmd in [
-        format!("CDPATH=:{clones} cd mine && touch Makefile"),
-        format!("CDPATH=.:{clones} cd mine && touch Makefile"),
+        format!("CDPATH=:{trees} cd mine && touch Makefile"),
+        format!("CDPATH=.:{trees} cd mine && touch Makefile"),
         // a word led by `./`, `../` or `/` reads no CDPATH
-        format!("CDPATH={clones} cd ./mine && touch Makefile"),
-        format!("CDPATH={clones} cd ../q/mine && touch Makefile"),
-        format!("CDPATH={clones} cd {q}/mine && touch Makefile"),
+        format!("CDPATH={trees} cd ./mine && touch Makefile"),
+        format!("CDPATH={trees} cd ../q/mine && touch Makefile"),
+        format!("CDPATH={trees} cd {q}/mine && touch Makefile"),
     ] {
         assert_eq!(
             first_write(&cmd, &q, &main),
@@ -62,12 +62,12 @@ fn the_environments_cdpath_is_read_as_the_commands_is() {
     let (dir, main, clone) = mirror("cdpath-env");
     let q = dir.join("q").to_string_lossy().into_owned();
     std::fs::create_dir_all(format!("{q}/mine")).unwrap();
-    crate::env::set("CDPATH", format!("{main}/.clones"));
+    crate::env::set("CDPATH", format!("{main}/.worktrees"));
     let got = first_write("cd mine && printf x > Makefile", &q, &main);
     crate::env::unset("CDPATH");
     assert_eq!(got, (Some(format!("{clone}/Makefile")), "clone"));
     // the command's own assignment overrides the environment's
-    crate::env::set("CDPATH", format!("{main}/.clones"));
+    crate::env::set("CDPATH", format!("{main}/.worktrees"));
     let got = first_write(&format!("CDPATH={q} cd mine && touch f"), &q, &main);
     crate::env::unset("CDPATH");
     assert_eq!(got, (Some(format!("{q}/mine/f")), "elsewhere"));
@@ -76,16 +76,16 @@ fn the_environments_cdpath_is_read_as_the_commands_is() {
 #[test]
 fn a_cd_the_walk_cannot_place_under_a_cdpath_is_unplaced_never_where_the_shell_stands() {
     let (dir, main, clone) = mirror("cdpath-unknown");
-    let clones = format!("{main}/.clones");
+    let trees = format!("{main}/.worktrees");
     let q = dir.join("q").to_string_lossy().into_owned();
     std::fs::create_dir_all(format!("{q}/s")).unwrap();
     for cmd in [
         // the first entry's directory is not there now: the command could make it before its `cd`, so either may be taken
-        format!("CDPATH={clones} cd s && printf x > Makefile"),
-        format!("CDPATH={q}/none:{clones} cd mine && printf x > Makefile"),
+        format!("CDPATH={trees} cd s && printf x > Makefile"),
+        format!("CDPATH={q}/none:{trees} cd mine && printf x > Makefile"),
         // a CDPATH, or a word, the walk cannot read
         "CDPATH=$(cat p) cd s && printf x > Makefile".to_owned(),
-        format!("CDPATH={clones} cd s$X && printf x > Makefile"),
+        format!("CDPATH={trees} cd s$X && printf x > Makefile"),
     ] {
         let w = walk(&cmd, Some(&q), &main, "/home/u");
         assert_eq!(w.targets[0].path, None, "{cmd}");
@@ -93,7 +93,7 @@ fn a_cd_the_walk_cannot_place_under_a_cdpath_is_unplaced_never_where_the_shell_s
     }
     // unplaced, a write lands where the shell was last KNOWN to be (spec 204's D6): standing in the mirror, it is the mirror's
     let w = walk(
-        &format!("CDPATH={q}/none:{clones} cd mine && git commit -q"),
+        &format!("CDPATH={q}/none:{trees} cd mine && git commit -q"),
         Some(&main),
         &main,
         "/home/u",

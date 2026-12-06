@@ -1,6 +1,6 @@
-//! 463 T005 (step 2, unit G3): the walk's trees in both layouts (FR-008). Today's session clones stand under the mirror's
-//! `.clones/`; the develop branch layout's trees under its `.worktrees/` (`layout::WORKTREES`), the coordinator's among them, each a
-//! linked worktree whose `.git` is a file. A write there is a tree's, never the mirror's, and a `cd` into one is never rewritten.
+//! 463 T005 (step 2, unit G3): the walk's trees (FR-008), under the mirror's `.worktrees/` (`layout::WORKTREES`), the
+//! coordinator's among them, each a linked worktree whose `.git` is a file. A write there is a tree's, never the mirror's, and a
+//! `cd` into one is never rewritten.
 
 use super::{classify, input, judge, mirror, walk};
 
@@ -21,22 +21,20 @@ fn layout(tag: &str) -> (crate::tempdir::TempDir, String, String) {
 }
 
 #[test]
-fn a_tree_under_either_layouts_directory_is_a_tree_never_the_mirror() {
+fn a_tree_under_the_worktrees_directory_is_a_tree_never_the_mirror() {
     assert_eq!(
         [
             classify(Some("/m/.worktrees"), "/m"),
             classify(Some("/m/.worktrees/b1/x"), "/m"),
-            classify(Some("/m/.clones/c/x"), "/m"),
             classify(Some("/m/.worktreesx/y"), "/m"),
             classify(Some("/m/x/.worktrees/y"), "/m"),
         ],
-        ["clone", "clone", "clone", "main", "main"]
+        ["clone", "clone", "main", "main"]
     );
-    // a place known only by its start lies where that start does, in either layout
+    // a place known only by its start lies where that start does
     let (_d, m, _c) = mirror("layout-under");
     for (cmd, class) in [
         (format!("echo x > {m}/.worktrees/b1/$X"), "clone"),
-        (format!("echo x > {m}/.clones/b1/$X"), "clone"),
         (format!("echo x > {m}/.worktreesx/$X"), "main"),
     ] {
         let t = walk(&cmd, Some("/tmp"), &m, "/home/u").targets;

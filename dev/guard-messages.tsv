@@ -443,6 +443,7 @@ ab6158ccff04f17f	BASELINE	616	no-poll-hooks	refuse	unreviewed - stood before 451
 abe19e7484342f12	PASS	196	house-style-hooks	notice	ad-hoc sonnet message-check a6b3eebea2a8587d9 (round 3), 2026-11-23		House style was applied to this command for you (`centre` -> `center`).
 abf6fe50d6b293b1	PASS	468	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): `git -C <path> update-ref --stdin` writes `staging`. staging and develop
 ac22a7a46ec69b9e	BASELINE	1331	feature-approval-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this would add a feature with open work the GM has
+ac4424a6d3fa2c76	PASS	699	main-tree-hooks	notice	message-check a9a2fc677d890a4aa		This command cd'd into <path> - the MIRROR, main's tree, never a
 acb2a805eef1d0b1	BASELINE	466	review-round-hooks	notice	unreviewed - stood before 451 T170		review-round: <path> already records a review round, but the tooling holds no
 acf076cf0fba8245	BASELINE	1130	shell-check-hooks	refuse	unreviewed - shell-check's parse refusal, a family of 4 keys: 5 shown a session, 5,650 characters, under 4 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		BLOCKED: the command does not parse: bash: -c: line N: syntax error
 ad76e4890d7a9252	BASELINE	1133	clone-sync-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: the mirror <path> is carrying a commit GitHub main does not
@@ -590,6 +591,7 @@ dcaab12843de9898	BASELINE	871	repo-safety-hooks	refuse	unreviewed - repo-safety'
 dcb77e69b033dc0f	PASS	386	escalation-hooks	refuse	a17673d9041f37133		QUESTION UNFILTERED: your final message puts something to the GM and no
 dd68e96b80c89769	PASS	163	builder-pool-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: LANE_KILL_OK with no reason given. Give one where the token is,
 de0932ca609ad194	BASELINE	272	workflow-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: check-wave unit N / source-reader - a guard of its type
+dea57160d076e832	PASS	833	main-tree-hooks	notice	message-check a9a2fc677d890a4aa		Your shell was standing in <path>, inside <path> - the MIRROR, main's
 deb6db8f2bef4d33	BASELINE	181	clone-sync-hooks	notice	unreviewed - stood before 451 T170		clone-sync: <path> holds a running gate's lock - clone merge skipped; mirror
 dfdf5f6f62936f43	PASS	1060	spec-commit-hooks	refuse	a995cca88c355f063		BLOCKED: a spec-cycle commit carries only its own feature's files. Outside feature
 e034cf298ddd968b	PASS	476	escalation-hooks	refuse	a6708cfa2cd08ad9f		AN HOUR RANGE, NO LIST OF WHAT REMAINS: your final message gives

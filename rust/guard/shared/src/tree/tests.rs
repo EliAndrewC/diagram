@@ -6,11 +6,18 @@ use super::{
     classify, context_line, explain, join, judge, normpath, realpath, relpath, walk, walk_judged,
 };
 
-/// A mirror with a clone under `.clones/` that has a `.git`.
+/// A mirror with a tree under its `.worktrees/`, the tree's `.git` a worktree's file naming the mirror's common directory.
 fn mirror(tag: &str) -> (crate::tempdir::TempDir, String, String) {
     let d = crate::tempdir::TempDir::new(&format!("guard-tree-{tag}"));
-    let clone = d.join("diagram/.clones/mine");
-    std::fs::create_dir_all(clone.join(".git")).unwrap();
+    let clone = d.join("diagram/.worktrees/mine");
+    let gitdir = d.join("diagram/.git/worktrees/mine");
+    std::fs::create_dir_all(&gitdir).unwrap();
+    std::fs::create_dir_all(&clone).unwrap();
+    std::fs::write(
+        clone.join(".git"),
+        format!("gitdir: {}\n", gitdir.display()),
+    )
+    .unwrap();
     let main = d.join("diagram").to_string_lossy().into_owned();
     (d, main, clone.to_string_lossy().into_owned())
 }
@@ -52,8 +59,8 @@ fn paths_normalize_join_and_relate_as_posixpath_does() {
 fn a_path_is_the_mirror_a_clone_elsewhere_or_unknown() {
     assert_eq!(
         [
-            classify(Some("/m/.clones"), "/m"),
-            classify(Some("/m/.clones/c/x"), "/m"),
+            classify(Some("/m/.worktrees"), "/m"),
+            classify(Some("/m/.worktrees/c/x"), "/m"),
             classify(Some("/m/x"), "/m"),
             classify(Some("/mx"), "/m"),
             classify(None, "/m")
@@ -425,6 +432,11 @@ fn a_rewrite_moves_the_write_and_is_re_judged() {
     assert!(
         context_line(&stand, &m).contains("standing in") && stand.context()["command"].is_string()
     );
+    // 476 T05: the notice sends its reader to CLAUDE.md's section on the trees by its name since 463 step 11
+    for v in [&cd, &stand] {
+        let line = context_line(v, &m);
+        assert!(line.contains("(CLAUDE.md, 'Worktrees')") && !line.contains("Session clones"));
+    }
     let top = judge(&input("git commit", &m), &m, Some(&c), h, true);
     assert_eq!(
         top.command.as_deref(),
@@ -811,68 +823,6 @@ fn the_reviews_four_misreadings_stay_read() {
     assert!(at("git stash list").is_empty() && at("git stash show -p").is_empty());
 }
 
-/// 451 T50: the shapes T33's dropped addition misread, kept as cases - main-tree#10 and #11 (a clone into the scratchpad, its URL
-/// holding `${PAT}`, read at its after5 build as a clone where the shell stood), a `\`-continued clone (its operands on a line the
-/// walk reads as a command of its own: its write is not placed, failing open as an unresolvable path does), and a clone into the
-/// session's clones from the mirror.
-#[test]
-fn a_clone_lands_where_its_operands_say() {
-    let (_d, m, _c) = mirror("git-clone");
-    let walked = |cmd: &str| walk(cmd, Some(&m), &m, "/home/u").targets;
-    // the writes of a command's `git clone` segment: (path, class); and that no other write is the mirror's
-    let clones = |cmd: &str| -> Vec<(Option<String>, &'static str)> {
-        let t = walked(cmd);
-        // every write but the clone's own lands elsewhere
-        assert!(t.iter().all(|t| t.how == "read" || t.class == "elsewhere"));
-        t.into_iter()
-            .filter(|t| t.segment.contains("git clone"))
-            .map(|t| (t.path, t.class))
-            .collect()
-    };
-    let sp = "/tmp/claude-1000/-diagram/x/scratchpad";
-    let pat = "PAT=$(python3 -c \"\nimport configparser;c=configparser.ConfigParser();c.read('/h/s.ini');print(c['g']['p'])\")";
-    assert_eq!(
-        clones(&format!(
-            "SP={sp}; {pat}; rm -rf $SP/clonetest; time git clone -q --filter=blob:none \"https://x-access-token:$PAT@github.com/o/diagram\" $SP/clonetest 2>&1 | tail -3"
-        )),
-        vec![(Some(format!("{sp}/clonetest")), "elsewhere")]
-    );
-    // `${PAT}` is one word with the URL it stands in (451 T79; T50 read it cut at its braces, not placed): the clone lands where
-    // its second operand says (the `\`-continued forms T50 read cut are T79's, in `tests/words.rs`)
-    assert_eq!(
-        clones(&format!(
-            "SP={sp}; {pat}; rm -rf $SP/clonetest; time git clone -q --filter=blob:none \"https://x-access-token:${{PAT}}@github.com/o/diagram\" $SP/clonetest 2>&1 | tail -3"
-        )),
-        vec![(Some(format!("{sp}/clonetest")), "elsewhere")]
-    );
-    assert_eq!(
-        clones(&format!(
-            "SP={sp} && {pat} && git clone -q --filter=blob:none --no-checkout \"https://x:${{PAT}}@github.com/o/diagram\" $SP/repro2 && git -C $SP/repro2 checkout -q \"$SHA\" -- a"
-        )),
-        vec![(Some(format!("{sp}/repro2")), "elsewhere")]
-    );
-    // a place of these forms the walk cannot resolve is settled by the walk's one rule, as every tool's is (451 T79,
-    // `tests/words.rs`; T50 left it unplaced, since D6 read tx#63's scratch clone toward the mirror - its `$(mktemp -d)` is
-    // scratch since T79): a tree word nothing is known of, and one where the shell stands after a `cd` the walk cannot read,
-    // land where the shell was last known (spec 204's D6; 451 T79's second round, its plan review: T79's first round read the
-    // first as not the mirror's); `git worktree add --detach $W`, `$W` unassigned, names no tree, which git refuses
-    assert!(walked("git worktree add --detach $W").is_empty());
-    for (unknown, class) in [
-        ("git worktree add --detach $(cat w)", "main"),
-        ("cd $(somewhere) && git switch other", "main"),
-        ("cd $(somewhere) && git init -q --bare", "main"),
-    ] {
-        let t = walked(unknown);
-        let got: Vec<_> = t.iter().map(|t| (t.path.as_deref(), t.class)).collect();
-        assert_eq!(got, [(None, class)], "{unknown}");
-    }
-    let into = walked(&format!("git clone -q {m} .clones/x"));
-    assert_eq!(
-        (into[0].path.clone(), into[0].class),
-        (Some(format!("{m}/.clones/x")), "clone")
-    );
-}
-
 /// 451 T33, its round-3 gate replay (measured 2026-11-20): `chmod`'s mode and `chown`'s owner are not files - `chmod +x
 /// $C/scripts/a.sh` was refused as a write of `+x` where the shell stood (refusals#124, #125, #132, window#256).
 #[test]
@@ -987,6 +937,7 @@ mod quotes;
 
 mod cdpath;
 mod commands;
+mod git_clone;
 mod layout;
 mod make_dir;
 mod scripts;

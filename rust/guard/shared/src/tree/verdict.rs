@@ -172,7 +172,7 @@ landed in main. It was rewritten to run in your clone: `cd {clone}` was prepende
     };
     format!(
         "{opening}, and the shell stays in the clone for later commands. Read main with `git -C {main} <read>`; do everything else in the \
-clone (CLAUDE.md, 'Session clones'). Rewritten rather than refused: a refusal costs a model round trip to say the same thing. \
+clone (CLAUDE.md, 'Worktrees'). Rewritten rather than refused: a refusal costs a model round trip to say the same thing. \
 (rust/guard/src/guards/main_tree_hooks.rs; feature 204)"
     )
 }

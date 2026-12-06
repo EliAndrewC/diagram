@@ -14,7 +14,7 @@ const CHILD: &str = "L7R_TREE_BUILDS_OF";
 /// command with no `=`, quote, redirection, heredoc or Python, the one redirection pattern for `>`.
 const BUILDS: [(&str, usize); 5] = [
     ("ls -la docs", 0),
-    ("cd /diagram/.clones/mine && git status --short", 0),
+    ("cd /diagram/.worktrees/mine && git status --short", 0),
     ("sed -n 1,20p rust/guard/shared/src/tree.rs | head -5", 0),
     ("grep -rn foo docs/ | wc -l", 0),
     ("echo hi > /tmp/x", 1),
@@ -25,7 +25,7 @@ fn a_simple_command_builds_none_of_the_walk_s_patterns() {
     if let Some(cmd) = std::env::var_os(CHILD) {
         let cmd = cmd.to_string_lossy();
         let _ = walk_judged(&cmd, Some("/w"), "", "/home/u");
-        let mine = Some("/diagram/.clones/mine");
+        let mine = Some("/diagram/.worktrees/mine");
         let _ = judge(&input(&cmd, "/w"), "/diagram", mine, "/home/u", true);
         let built = crate::regex::BUILT.lock().unwrap().clone();
         println!("T97 built {}", serde_json::to_string(&built).unwrap());

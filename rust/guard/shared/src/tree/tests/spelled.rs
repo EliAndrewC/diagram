@@ -40,7 +40,7 @@ const SPELLINGS: [&str; 16] = [
 fn git_spelled_by_a_path_a_backslash_or_behind_a_wrapper_writes_what_git_writes() {
     let (_d, m, c) = mirror("spelled-git");
     for rest in [
-        format!("git worktree add {m}/.clones/x HEAD"),
+        format!("git worktree add {m}/.worktrees/x HEAD"),
         format!("git -C {m} checkout -- a.py"),
         "git commit -m x".to_owned(),
     ] {
@@ -58,7 +58,7 @@ fn git_spelled_by_a_path_a_backslash_or_behind_a_wrapper_writes_what_git_writes(
 fn a_file_tool_and_make_are_read_the_same_way() {
     let (_d, m, c) = mirror("spelled-tools");
     for rest in [
-        format!("rm -rf {m}/.clones/x"),
+        format!("rm -rf {m}/.worktrees/x"),
         format!("cp /tmp/a {m}/b"),
         format!("sed -i s/a/b/ {m}/b"),
         "make static".to_owned(),
@@ -76,16 +76,16 @@ fn a_file_tool_and_make_are_read_the_same_way() {
 fn a_program_whose_name_only_ends_in_git_is_not_git() {
     let (_d, m, c) = mirror("spelled-not");
     for cmd in [
-        format!("/tmp/mygit worktree add {m}/.clones/x HEAD"),
-        format!("mygit worktree add {m}/.clones/x HEAD"),
-        format!("/tmp/git.sh worktree add {m}/.clones/x HEAD"),
-        format!("legit worktree add {m}/.clones/x HEAD"),
-        format!("/tmp/git/run worktree add {m}/.clones/x HEAD"),
-        format!("/tmp/myrm -rf {m}/.clones/x"),
+        format!("/tmp/mygit worktree add {m}/.worktrees/x HEAD"),
+        format!("mygit worktree add {m}/.worktrees/x HEAD"),
+        format!("/tmp/git.sh worktree add {m}/.worktrees/x HEAD"),
+        format!("legit worktree add {m}/.worktrees/x HEAD"),
+        format!("/tmp/git/run worktree add {m}/.worktrees/x HEAD"),
+        format!("/tmp/myrm -rf {m}/.worktrees/x"),
         // a lookup runs nothing
         "command -v git".to_owned(),
         "command -V make".to_owned(),
-        format!("command -v rm {m}/.clones/x"),
+        format!("command -v rm {m}/.worktrees/x"),
     ] {
         assert_eq!(writes(&cmd, &c, &m), [], "{cmd}");
     }
