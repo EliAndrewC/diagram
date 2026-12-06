@@ -5,7 +5,9 @@
 # GUARD_EDIT_OK: feature 312 FR-002 - a NEW guard's companion suite.
 #
 # Every case drives the REAL hook with a REAL payload against the REAL blocked list (Grokipedia). The attempts log is
-# written under a scratch tree (`L7R_ATTEMPTS_ROOT`), and the clone the payload names is a scratch `.clones/<name>`.
+# written under a scratch tree (`L7R_ATTEMPTS_ROOT`), and the tree the payload names is a scratch checkout's coordinator's tree,
+# built in the new shape (476 T64): a worktree under the checkout's `.worktrees/`, the registry in its common directory naming it; the
+# checkout itself is the mirror.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # BF_HOOK lets the proof-of-firing run this suite against a mutated copy of the guard and watch it go red.
@@ -13,13 +15,16 @@ HOOK="${BF_HOOK:-$HERE/blocked-fetch-hooks.sh}"
 GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
 T=$(mktemp -d); trap 'rm -rf "$GUARD_LOG_ROOT" "$T"' EXIT
 export L7R_ATTEMPTS_ROOT="$T/attempts" L7R_SOURCES_HOME="$T/home"
-mkdir -p "$T/.clones/c/.git" "$T/mirror/.git"
+g() { git -c user.name=Test -c user.email=test@example.invalid -c init.defaultBranch=main -c commit.gpgsign=false "$@"; }
+N="$T/main"; W="$N/.worktrees/coordinator"
+g init -q "$N" && echo .worktrees/ > "$N/.gitignore" && g -C "$N" add -A && g -C "$N" commit -qm base && g -C "$N" worktree add -q --detach "$W"
+printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}]}\n' "$W" > "$N/.git/builder-pool.json"
 LOG="$L7R_ATTEMPTS_ROOT/research/source-attempts.jsonl"
 PASS=0; FAIL=0
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
 no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 call() { # call <tool> <json tool_input> [cwd] -> rc in $T/rc, stdout in $T/out
-  jq -nc '{"session_id":"t-bf","tool_name":$ARGS.positional[0],"cwd":$ARGS.positional[2],"tool_input":($ARGS.positional[1]|fromjson)}' --args -- "$1" "$2" "${3:-$T/.clones/c}" \
+  jq -nc '{"session_id":"t-bf","tool_name":$ARGS.positional[0],"cwd":$ARGS.positional[2],"tool_input":($ARGS.positional[1]|fromjson)}' --args -- "$1" "$2" "${3:-$W}" \
     | "$HOOK" pretool >"$T/out" 2>"$T/err"; echo $? > "$T/rc"
 }
 rc() { cat "$T/rc"; }
@@ -70,12 +75,12 @@ call Bash '{"command":"python3 - <<'"'"'EOF'"'"'\ns = \" curl -sL https://grokip
 before=$(lines)
 call Bash '{"command":"make source-pages OUT=/tmp/x URL=https://example.org/b QUESTION=0012 SOUGHT=y"}'
 [ "$(lines)" -eq "$before" ] && ok "a make route records itself, not twice" || no "the hook recorded a make route"
-call WebFetch '{"url":"https://example.org/c","prompt":"x"}' "$T/mirror"
-[ "$(lines)" -eq "$before" ] && ok "nothing is written from outside a clone (the mirror)" || no "written from the mirror"
+call WebFetch '{"url":"https://example.org/c","prompt":"x"}' "$N"
+[ "$(lines)" -eq "$before" ] && ok "nothing is written from outside a tree (the checkout, the mirror)" || no "written from the mirror"
 
 echo "4. a page the archive holds is pointed at the archive first (the record's rule, feature 312 FR-005)"
 uid=$(printf %s https://held.org/p | sha256sum | cut -c1-12)
-mkdir -p "$T/.clones/c/research/archive/${uid:0:2}" && echo '{}' > "$T/.clones/c/research/archive/${uid:0:2}/$uid.json"
+mkdir -p "$W/research/archive/${uid:0:2}" && echo '{}' > "$W/research/archive/${uid:0:2}/$uid.json"
 call WebFetch '{"url":"https://held.org/p","prompt":"x"}'
 grep -q "make archive-find URL='https://held.org/p'" "$T/out" && ok "an archived page names archive-find" || no "no archive notice" "$(cat "$T/out")"
 

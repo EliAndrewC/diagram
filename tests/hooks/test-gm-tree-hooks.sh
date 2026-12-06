@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # test-gm-tree-hooks.sh - prove gm-tree-hooks.sh refuses a write into gm-assistant's main working tree (the
 # 2026-10-20 diagram#10 shape) and leaves its clones, the rest of /host-l7r-repo and every read alone (feature 429).
+# The diagram's trees are the new shape's, under /diagram/.worktrees/ (476 T64); gm-assistant's .clones/ cases stay, the route its
+# refusal names.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/gm-tree-hooks.sh"
@@ -29,7 +31,8 @@ file_call Write "$G/docs/l7r-style.md";                check "Write in the main 
 file_call NotebookEdit "$G/x.ipynb";                   check "NotebookEdit in the main tree is refused" 2 "$RC"
 file_call Edit "$G/.clones/money/setting/economics.md"; check "Edit in a gm-assistant clone passes" 0 "$RC"
 file_call Edit "/host-l7r-repo/academic-sources/TO-DOWNLOAD.md"; check "Edit elsewhere under /host-l7r-repo passes" 0 "$RC"
-file_call Edit "/diagram/.clones/x/docs/a.md";         check "Edit in a diagram clone passes" 0 "$RC"
+file_call Edit "/diagram/.worktrees/x/docs/a.md";       check "Edit in a diagram tree passes" 0 "$RC"
+file_call Edit "$G/.worktrees/coordinator/setting/a.md"; check "Edit in a gm-assistant tree under .worktrees/ passes" 0 "$RC"
 
 # Bash: the write forms, by invocation.
 bash_call /tmp "sed -i 's/a/b/' $G/setting/government.md";   check "sed -i into the main tree is refused" 2 "$RC"
