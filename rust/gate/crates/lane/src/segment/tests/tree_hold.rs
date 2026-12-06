@@ -153,21 +153,66 @@ fn a_hold_is_a_standing_name_whose_pid_lives_and_the_release_clears_it() {
     let common = dir.path().join(".git");
     let proc = dir.path().join("proc");
     std::fs::create_dir_all(proc.join("10431")).unwrap();
+    // a poll past any hold taken in this test: its holds read as standing
+    let later = std::time::SystemTime::now() + std::time::Duration::from_secs(60);
     // a file no one ever took, or no directory at all, reads no hold
-    assert_eq!(tree_hold::since(&common, &proc), None);
-    assert_eq!(tree_hold::since(&dir.path().join("nowhere"), &proc), None);
+    assert_eq!(tree_hold::since(&common, &proc, later), None);
+    assert_eq!(
+        tree_hold::since(&dir.path().join("nowhere"), &proc, later),
+        None
+    );
     let held = tree_lock::take(&common, "the lane's runner (pid 10431), forming a batch")
         .unwrap()
         .unwrap();
-    assert!(tree_hold::since(&common, &proc).is_some_and(|t| t.starts_with('@')));
+    assert!(tree_hold::since(&common, &proc, later).is_some_and(|t| t.starts_with('@')));
     // its pid gone (a holder killed before its drop), or a name with no pid: no hold
     std::fs::remove_dir(proc.join("10431")).unwrap();
-    assert_eq!(tree_hold::since(&common, &proc), None);
+    assert_eq!(tree_hold::since(&common, &proc, later), None);
     drop(held);
     let held = tree_lock::take(&common, "a hand landing").unwrap().unwrap();
-    assert_eq!(tree_hold::since(&common, &proc), None);
+    assert_eq!(tree_hold::since(&common, &proc, later), None);
     // let go: the name cleared, while the file stays
     drop(held);
     assert_eq!(tree_lock::holder(&common), "");
     assert!(tree_lock::path(&common).is_file());
+}
+
+/// 470 T161: the runner takes the tree's lock on every poll, before it knows there is a batch to form, and lets go at once where there
+/// is none - a hold younger than a poll reads the queue's words alone, so an ordinary poll never reads as a rebuild.
+#[test]
+fn a_hold_younger_than_a_poll_reads_the_queue_words_alone() {
+    let dir = repo("lane-segment-tree-hold-young");
+    let root = dir.path();
+    five_waiting(root);
+    let who = format!(
+        "the lane's runner (pid {}), forming a batch",
+        std::process::id()
+    );
+    let _held = tree_lock::take(&root.join(".git"), &who).unwrap().unwrap();
+    assert_eq!(
+        segment(root),
+        "promotion queue empty · validation: 5 waiting\n"
+    );
+}
+
+/// 470 T161: the threshold itself - a hold reads as one from a whole poll (5 s) after its file's time, never before, nor at a `now`
+/// before that time (a clock set back).
+#[test]
+fn a_hold_stands_from_a_whole_poll_after_its_time() {
+    let dir = repo("lane-segment-tree-hold-age");
+    let common = dir.path().join(".git");
+    let proc = dir.path().join("proc");
+    std::fs::create_dir_all(proc.join("10431")).unwrap();
+    let _held = tree_lock::take(&common, "the lane's runner (pid 10431), forming a batch")
+        .unwrap()
+        .unwrap();
+    let at = std::fs::metadata(tree_lock::path(&common))
+        .unwrap()
+        .modified()
+        .unwrap();
+    let secs = std::time::Duration::from_secs;
+    assert_eq!(tree_hold::since(&common, &proc, at), None);
+    assert_eq!(tree_hold::since(&common, &proc, at + secs(4)), None);
+    assert_eq!(tree_hold::since(&common, &proc, at - secs(60)), None);
+    assert!(tree_hold::since(&common, &proc, at + secs(5)).is_some_and(|t| t.starts_with('@')));
 }
