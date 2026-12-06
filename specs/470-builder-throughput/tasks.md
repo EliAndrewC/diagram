@@ -42,6 +42,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T149 the pool-idle Stop builds the lane's open repairs twice: builder_queue::repairs::open_in under runners_open (Reading::runners, 208M) and again under policy::ranked_in's repairs::offer_in (203M), 380M of a 1.48G-instruction passing Stop after 470 T148 (callgrind 2026-12-05, the coordinator's clone) - let offer_in take the reading's open repairs; rust/guard/shared/src/builder_queue/repairs.rs, rust/guard/shared/src/builder_queue/policy/ranked.rs, rust/guard/shared/src/lane_wake/reading.rs
       research: rendering
+- [ ] T150 the status segment opens with the builder slots (the GM, 2026-12-05: 'before showing me the promoting stats and the validating stats, I would like to see something like 3 builder slots'): the current count of builder slots the system allows - the recorded count (make builders-set, the tiers' builders) lowered to the sampler's stepped one where it stands (l7r_shared::builder_auto, <git common dir>/l7r-builders-auto.json) and capped by L7R_BUILDERS, as builder_queue::builders reads it - never the builders active (the GM sees those); e.g. '3 builder slots · 2 promoting since 3:24 (checking) · validation queue empty'; '1 builder slot' in the singular; read from files only, no ps; a sample line in the report
+      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
