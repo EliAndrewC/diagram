@@ -27,14 +27,16 @@ fn a_wait_lasts_while_another_holds_it_and_takes_it_when_let_go() {
         .unwrap()
         .unwrap();
     let c = common.clone();
-    let waiter =
-        std::thread::spawn(move || wait(&c, "the lane's batch 461-7, resumed").map(|_| ()));
+    let waiter = std::thread::spawn(move || wait(&c, "the lane's batch 461-7, resumed"));
     std::thread::sleep(Duration::from_millis(300));
     assert!(!waiter.is_finished());
     assert_eq!(holder(&common), "a hand landing of 462 T563 (pid 2)");
     drop(first);
-    assert_eq!(waiter.join().unwrap(), Ok(()));
+    let second = waiter.join().unwrap().unwrap();
     assert_eq!(holder(&common), "the lane's batch 461-7, resumed");
+    // 470 T156: let go, its name cleared
+    drop(second);
+    assert_eq!(holder(&common), "");
 }
 
 #[test]

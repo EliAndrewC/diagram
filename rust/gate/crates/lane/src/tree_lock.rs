@@ -43,7 +43,10 @@ impl Held {
 }
 
 impl Drop for Held {
+    /// The holder's name cleared, still held, then the lock let go (470 T156): the status line's segment reads a standing name whose
+    /// pid lives as a hold (`segment/tree_hold.rs`), never trying the lock itself.
     fn drop(&mut self) {
+        let _ = self.0.set_len(0);
         let _ = flock(&self.0, "-u");
     }
 }

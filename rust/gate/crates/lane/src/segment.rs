@@ -30,7 +30,9 @@
 //! - A RUNNER REBUILDING ITS TOOLS (470 T134, [`rebuild`]): `rebuilding tools since H:MM` in its stage's parentheses - after the
 //!   state where a snapshot or batch is open (`2 promoting since 3:20 (checking; rebuilding tools since 3:24)`), else after the
 //!   queue's words and before a conflict's `stuck - ...` (`promotion: 5 waiting (rebuilding tools since 3:24)`) - from the runner's
-//!   own `rebuild` line to its `rebuilt`, `start` or `stop` line.
+//!   own `rebuild` line to its `rebuilt`, `start` or `stop` line; and validation's likewise while any holder has the lane's tree's
+//!   lock with no batch formed (470 T156, [`tree_hold`]: the lane runner bringing its tree and building its tools before that line,
+//!   its restart on a new build among them), since the hold's start - `validation: 5 waiting (rebuilding tools since 8:22)`.
 //!
 //! EACH STATE IS READ FROM THE RUNNERS' OWN LOG LINES (the task line: `snapshot`, `run`, `attribute`, `eject`, `batch`, `fixup`,
 //! `fixed`, `push`, and the review's `owed`, `beside` and `taken` - the log has no `reviewed` event), never `ps`; and a review's or a
@@ -53,9 +55,9 @@
 //! refs', so a hand-in `make lane` reads superseded still counts here while its ref stands.
 //!
 //! FROM FILES AND REFS ALONE (no make, no cargo, no network; the coordinator: never `ps`): the registry, the switch record and the
-//! sampler's step and pid file (470 T150), the lane's log read from its end, one `git for-each-ref` and one `git rev-list
-//! --count`, and `date` for each start shown. Outside any repository it prints nothing. Neither runner's liveness is
-//! read (it is `/proc`'s; `make lane-wait` says a dead runner).
+//! sampler's step and pid file (470 T150), the lane's tree's lock's hold from `/proc/locks` (470 T156), the lane's log read
+//! from its end, one `git for-each-ref` and one `git rev-list --count`, and `date` for each start shown. Outside any repository it
+//! prints nothing. Neither runner's liveness is otherwise read (it is `/proc`'s; `make lane-wait` says a dead runner).
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -106,6 +108,7 @@ pub fn line(common: &Path, cwd: &Path) -> String {
             &replies,
             &developed,
             hold::standing(common).is_some(),
+            tree_hold::since(common, Path::new("/proc")).as_deref(),
         ),
     ]
     .join(SEP)
@@ -378,8 +381,15 @@ fn promoting<'a>(v: &Value, newer: &'a [Value], after: bool) -> Option<Promoting
 }
 
 /// VALIDATION (develop -> main): the last batch formed, from the lane's log read from its end (`lines`, newest first), the tier
-/// review's log (`replies`, its text) and `developed`, the hand-ins on `develop` not on `origin/main`.
-fn validation(lines: &[&str], replies: &str, developed: &BTreeSet<String>, held: bool) -> String {
+/// review's log (`replies`, its text) and `developed`, the hand-ins on `develop` not on `origin/main`; `tree` the lane's tree's hold's
+/// start where any holder has it ([`tree_hold`]), read where no batch is open and no `rebuild` line says it.
+fn validation(
+    lines: &[&str],
+    replies: &str,
+    developed: &BTreeSet<String>,
+    held: bool,
+    tree: Option<&str>,
+) -> String {
     let rebuilding = rebuild::rebuilding(lines, false);
     let mut seen: Vec<Value> = Vec::new();
     for l in lines.iter().filter(|l| l.contains("\"batch\":")) {
@@ -425,6 +435,11 @@ fn validation(lines: &[&str], replies: &str, developed: &BTreeSet<String>, held:
         (false, 0) => "validation queue empty".to_owned(),
         (false, j) => format!("validation: {j} waiting"),
     };
+    // a hold of the lane's tree with no batch formed (470 T156): the runner bringing the tree and building its tools before its
+    // `rebuild` line, or another holder building the tree's tool
+    let rebuilding = rebuilding.or_else(|| {
+        tree.map(|t| format!("rebuilding tools{}", since(&serde_json::json!({"utc": t}))))
+    });
     parenthesized(queue, &Vec::from_iter(rebuilding))
 }
 
@@ -629,6 +644,7 @@ fn replied(x: &Value, replies: &[Value]) -> bool {
 
 mod rebuild;
 mod stuck;
+mod tree_hold;
 
 #[cfg(test)]
 mod tests;
