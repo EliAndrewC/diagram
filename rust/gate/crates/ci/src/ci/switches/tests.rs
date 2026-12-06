@@ -245,7 +245,7 @@ fn a_throw_keeps_the_tiers_knobs_and_the_show_lists_them() {
     // a key no reader names is still dropped (feature 185)
     assert!(now.get("scope").is_none());
     let shown = ask(&dir, &["show"]).stdout;
-    assert!(shown.contains("\ntiers (the clone's dev/switches.json;"));
+    assert!(shown.contains("\ntiers (the coordinator's tree's dev/switches.json;"));
     assert!(shown.contains("  hand-in-base       clone                  since t by E: w\n"));
     // outside a repository the directory's own file is read; a malformed file is replaced whole, as before
     let bare = scratch("tiers-kept-bare");

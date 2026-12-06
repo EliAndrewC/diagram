@@ -277,7 +277,7 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     );
     assert_eq!(
         lines[0],
-        "tiers (the clone's dev/switches.json; make tiers SET=<knob>=<value> REASON=\"<why>\"):"
+        "tiers (the coordinator's tree's dev/switches.json; make tiers SET=<knob>=<value> REASON=\"<why>\"):"
     );
     assert_eq!(
         lines[1],
