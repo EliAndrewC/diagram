@@ -125,6 +125,35 @@ fn a_release_detaches_a_tree_left_on_its_branch() {
     assert_eq!(git(&tree, &["status", "--porcelain"]), "M scripts/a.py");
 }
 
+/// 477 T13: a release drops a task branch still at its hold's start - no hand-in on it - so the next handout of those tasks reads no
+/// done commit there (2026-12-06: `make builder-brief T=T11,T12 F=477` tried to carry the staging merge 74970b15a7 such a branch was
+/// left at); a branch holding a hand-in's commit is kept.
+#[test]
+fn a_release_drops_a_task_branch_still_at_its_start_and_keeps_one_holding_a_hand_in() {
+    let (dir, root) = world("release-drops-branch");
+    hand_in_ref(&root, "branch");
+    let mut e = env(&dir);
+    e.prewarm = false;
+    let took = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!(took.code, 0, "{}", took.stderr);
+    let tree = PathBuf::from(took.stdout.trim());
+    assert_eq!(on(&tree), "refs/heads/task/9001-T01");
+    let freed = builder_tree::run(&words(&["release", "T01", "9001"]), &root, &e);
+    assert_eq!(freed.code, 0, "{}", freed.stderr);
+    assert_eq!(on(&tree), "");
+    assert_eq!(git(&root, &["for-each-ref", "refs/heads/task/"]), "");
+    // a hand-in's commit on the branch outlives the release its hand-in makes
+    let took = builder_tree::run(&words(&["take", "T01,T02", "9001"]), &root, &e);
+    let tree = PathBuf::from(took.stdout.trim());
+    put(&tree, "scripts/n.py", "n = 1\n");
+    assert_eq!(done(&root, &e, "T01,T02", "9001 T01: kept", "").code, 0);
+    let kept = git(
+        &root,
+        &["for-each-ref", "--format=%(refname)", "refs/heads/task/"],
+    );
+    assert_eq!(kept, TWO);
+}
+
 /// 463 T158: at `done-ref`, the knob's default, today's - the tree detached, the commit under its done refs, no task branch.
 #[test]
 fn at_done_ref_a_handout_is_detached_and_a_hand_in_keeps_its_done_refs() {

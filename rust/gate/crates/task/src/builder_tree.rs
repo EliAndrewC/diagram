@@ -797,6 +797,7 @@ pub(crate) fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> R
     let mut said = String::new();
     for t in trees.iter_mut().filter(|t| holds(t, tasks, feature)) {
         let was = t.holder();
+        let held = (t.feature.clone(), t.tasks.clone());
         base::unbase(p, &t.feature, &t.tasks);
         t.feature.clear();
         t.tasks.clear();
@@ -808,6 +809,8 @@ pub(crate) fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> R
             task_branch::detached(&t.tree);
             park::park(p, &t.tree, env)
         };
+        // 477 T13: a task branch left at its hold's start is no hand-in for the next handout to carry
+        task_branch::dropped(&p.common, &p.clone, &t.tree, &held.1, &held.0);
         note(p, env, "release", &t.tree, &was);
         let state = if gone {
             "GONE from disk (make builder-tree-drop takes it out of the pool)".to_owned()

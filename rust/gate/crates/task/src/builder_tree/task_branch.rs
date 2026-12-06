@@ -55,3 +55,19 @@ pub(super) fn detached(tree: &Path) {
         git(tree, &["checkout", "-q", "--detach"]);
     }
 }
+
+/// `feature`'s `tasks`' task branch deleted, in `clone`, where it still stands at the base the registry records for `tree`'s hold
+/// (`builder_pool::started`, read while the hold is still on the entry): a branch that holds no commit of its own past its start is
+/// no hand-in, and left standing the next handout of those tasks reads it as one. A branch a hand-in moved, or no recorded start, is
+/// left; `update-ref -d <ref> <base>` deletes only while it is still that commit. WHY (477 T13): on 2026-12-06 `make builder-brief
+/// T=T11,T12 F=477` refused with `git cherry-pick -n ... 74970b15a7 is a merge but no -m option was given` - released holds had left
+/// both tasks' branches at their start, a staging merge, which the handout tried to carry. Run after [`detached`], so the tree no
+/// longer stands on it.
+pub(super) fn dropped(common: &Path, clone: &Path, tree: &Path, tasks: &[String], feature: &str) {
+    let Some(at) = l7r_shared::builder_pool::started(common, tree) else {
+        return;
+    };
+    let names: Vec<&str> = tasks.iter().map(String::as_str).collect();
+    let full = format!("refs/heads/{}", task_refs::branch_of(feature, &names));
+    git(clone, &["update-ref", "-d", &full, &at.base]);
+}
