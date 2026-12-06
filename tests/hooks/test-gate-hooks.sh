@@ -43,7 +43,7 @@ echo "1. a pytest subset arms nothing any more (feature 449 T213)"
 setup
 run "$(bash_ev 'python3 -m pytest test_settlement.py -q -k \"kura_side or punishment\"')"; check "the subset run itself is allowed" ok $?
 run "$(bash_ev 'make done')"; check "make done goes through after it" ok $?
-run "$(edit_ev '/gm-assistant/.clones/x/settlement.py')"; check "an edit is not the guard's" ok $?
+run "$(edit_ev '/diagram/.worktrees/x/rust/a.rs')"; check "an edit is not the guard's" ok $?
 teardown
 
 echo "2. the GATE_OK escape hatch"

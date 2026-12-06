@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # test-l7r-gate.6.sh - the sixth shard of l7r-gate.sh's suite: A POOL TREE THAT DID NOT EDIT THE TOOLS RUNS THEIR SHARED BUILD (feature
-# 461 T213; scripts/hooks/lib/tool-source.sh's `tools_same`). A scratch clone with the tools on (`staged`, a good build of develop) and a
-# linked tree at develop beside two fake cargos - the tree's own build answers `own`, the tools' `develop <VERSION>` - so each way a
-# tree's tool sources can differ from the good build's commit (an edit, a new file, a commit) keeps its own build, and a tree that
-# matches runs the shared one with no build of its own.
+# 461 T213; scripts/hooks/lib/tool-source.sh's `tools_same`). A scratch checkout in the new shape (476 T69: the coordinator's tree under
+# its `.worktrees/`, the registry naming it) with the tools on (`staged`, a good build of develop) and a builder's tree at develop
+# beside it, with two fake cargos - the tree's own build answers `own`, the tools' `develop <VERSION>` - so each way a tree's tool
+# sources can differ from the good build's commit (an edit, a new file, a commit) keeps its own build, and a tree that matches runs the
+# shared one with no build of its own.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+TMP=$(cd "$(mktemp -d)" && pwd -P); trap 'rm -rf "$TMP"' EXIT
 FAILED=0
 is() { # label wanted got
   if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\n      wanted [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1; fi
@@ -15,16 +16,21 @@ is() { # label wanted got
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 unset L7R_GATE_FRESH L7R_GATE_PRINT_FRESH L7R_GATE_TOOLS L7R_GATE_STALE_OK L7R_GATE_NO_BUILD
 
-C="$TMP/clone"; mkdir -p "$C/scripts/gates" "$C/scripts/hooks/lib" "$C/rust/gate/crates/core" "$C/rust/guard" "$C/dev" "$C/docs"
-cp "$ROOT/scripts/gates/l7r-gate.sh" "$C/scripts/gates/"
-cp "$ROOT/scripts/hooks/lib/tool-source.sh" "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/build-slot.sh" "$C/scripts/hooks/lib/"
-: > "$C/rust/Cargo.toml"; : > "$C/rust/Cargo.lock"; echo v1 > "$C/VERSION"; echo a > "$C/rust/gate/lib.rs"; echo a > "$C/rust/guard/lib.rs"
-echo a > "$C/rust/gate/crates/core/lib.rs"; echo a > "$C/docs/x.md"
-printf '{\n  "hand-in-base": {\n    "state": "%s",\n    "why": "t"\n  }\n}\n' "${1:-staged}" > "$C/dev/switches.json"
-git init -q -b main "$C" && git -C "$C" add -A && git -C "$C" commit -qm base && git -C "$C" branch develop
+M="$TMP/main"; mkdir -p "$M/scripts/gates" "$M/scripts/hooks/lib" "$M/rust/gate/crates/core" "$M/rust/guard" "$M/dev" "$M/docs"
+cp "$ROOT/scripts/gates/l7r-gate.sh" "$M/scripts/gates/"
+cp "$ROOT/scripts/hooks/lib/tool-source.sh" "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/build-slot.sh" "$M/scripts/hooks/lib/"
+: > "$M/rust/Cargo.toml"; : > "$M/rust/Cargo.lock"; echo v1 > "$M/VERSION"; echo a > "$M/rust/gate/lib.rs"; echo a > "$M/rust/guard/lib.rs"
+echo a > "$M/rust/gate/crates/core/lib.rs"; echo a > "$M/docs/x.md"
+printf '{\n  "hand-in-base": {\n    "state": "staged",\n    "why": "t"\n  }\n}\n' > "$M/dev/switches.json"
+git init -q -b main "$M" && git -C "$M" add -A && git -C "$M" commit -qm base && git -C "$M" branch develop
+echo .worktrees/ >> "$M/.git/info/exclude"
+C="$M/.worktrees/coordinator"; L="$M/.worktrees/b1"
+git -C "$M" worktree add -q --detach "$C"
+# the registry as the pool writes it (serde_json, pretty): the builder's tree, then the coordinator's
+printf '{\n  "trees": [\n    {\n      "tree": "%s",\n      "feature": "476",\n      "tasks": [\n        "T69"\n      ],\n      "since": "t"\n    },\n    {\n      "tree": "%s",\n      "feature": "",\n      "tasks": [\n        "coordinator"\n      ],\n      "since": "t"\n    }\n  ]\n}\n' "$L" "$C" > "$M/.git/builder-pool.json"
 # develop <version> [<file> <text>]: develop moved one commit, its VERSION <version>, and <file> (a tool source) rewritten where named
 develop() {
-  local w="$TMP/dw"; rm -rf "$w"; git -C "$C" worktree add -q "$w" develop 2>/dev/null
+  local w="$M/.worktrees/dw"; rm -rf "$w"; git -C "$C" worktree add -q "$w" develop 2>/dev/null
   echo "$1" > "$w/VERSION"; [ -n "${2:-}" ] && echo "$3" > "$w/$2"
   git -C "$w" add -A && git -C "$w" commit -q -m "$1"; git -C "$C" worktree remove --force "$w"
 }
@@ -47,13 +53,12 @@ TOOLS="$TMP/tools"
 export L7R_TOOLS_DIR="$TOOLS" L7R_TOOLS_CARGO="$TMP/cargo-tools" OWN_CALLS="$TMP/own-calls" \
   L7R_GATE_TARGET="$TMP/own-target" L7R_GATE_CARGO="$TMP/cargo-own"
 refresh() { L7R_GATE_TOOLS=1 L7R_GATE_PRINT_FRESH=1 "$C/scripts/gates/l7r-gate.sh" > /dev/null 2>&1; }  # the runners' query: waits
-L=$TMP/linked
-# tree [<rev>]: the linked tree afresh at <rev> (develop), its own target empty, as a handout leaves it
+# tree [<rev>]: the builder's tree afresh at <rev> (develop), its own target empty, as a handout leaves it
 tree() {
-  git -C "$C" worktree remove --force "$L" 2>/dev/null; rm -rf "$L" "$TMP/linked-target" "$OWN_CALLS"
+  git -C "$C" worktree remove --force "$L" 2>/dev/null; rm -rf "$L" "$TMP/b1-target" "$OWN_CALLS"
   git -C "$C" worktree add -q --detach "$L" "${1:-develop}" 2>/dev/null
 }
-lgate() { L7R_GATE_TARGET="${LT:-$TMP/linked-target}" "$L/scripts/gates/l7r-gate.sh" "$@" 2>/dev/null; }
+lgate() { L7R_GATE_TARGET="${LT:-$TMP/b1-target}" "$L/scripts/gates/l7r-gate.sh" "$@" 2>/dev/null; }
 owns() { { wc -l < "$OWN_CALLS"; } 2>/dev/null | tr -d ' ' || echo 0; }
 refresh
 dev1=$(git -C "$C" rev-parse develop)
@@ -63,7 +68,7 @@ tree
 is "matching tree: the shared l7r-gate" "develop v1 l7r-gate x" "$(lgate x)"
 is "matching tree: the shared l7r-rust" "develop v1 l7r-rust y" "$(lgate rust y)"
 is "matching tree: no build of its own" 0 "$(owns)"
-is "matching tree: the answer is kept against the commit it matched" "$dev1" "$(cat "$TMP/linked-target/tool/.tools-same.l7r-gate" 2>/dev/null)"
+is "matching tree: the answer is kept against the commit it matched" "$dev1" "$(cat "$TMP/b1-target/tool/.tools-same.l7r-gate" 2>/dev/null)"
 # an edit outside the tools' sources does not matter
 echo b > "$L/docs/x.md"
 is "a docs edit: still shared" "develop v1 l7r-gate x" "$(lgate x)"
@@ -101,10 +106,11 @@ is "a tree matching no kept build: its own" "own x" "$(lgate x)"
 dev3=$(git -C "$C" rev-parse develop)
 develop v4 rust/gate/lib.rs d; refresh; dev4=$(git -C "$C" rev-parse develop); tree "$dev2"
 is "two tools changes behind, its build kept: shared" "develop v2 l7r-gate x" "$(lgate x)"
-# (the linked tree removed first: a tree standing at a build keeps it, 3b; the clone's own HEAD, main at dev1, keeps dev1's)
+# (the builder's tree removed first: a tree standing at a build keeps it, 3b; the checkout's and the coordinator's HEADs, at dev1,
+# keep dev1's)
 git -C "$C" worktree remove --force "$L"
 L7R_TOOLS_KEEP=2 develop v5 rust/gate/lib.rs e; L7R_TOOLS_KEEP=2 refresh
-is "the kept builds: the newest two, at L7R_TOOLS_KEEP=2, and the clone's HEAD's" "$(printf '%s\n' "$dev1" "$dev4" "$(git -C "$C" rev-parse develop)" | sort)" \
+is "the kept builds: the newest two, at L7R_TOOLS_KEEP=2, and the checkout's and coordinator's HEAD's" "$(printf '%s\n' "$dev1" "$dev4" "$(git -C "$C" rev-parse develop)" | sort)" \
   "$(ls -d "$TOOLS"/good.*/ | sed 's|.*/good\.||; s|/$||' | sort)"
 tree "$dev3"
 is "past the kept builds: its own" "own x" "$(lgate x)"
@@ -115,21 +121,21 @@ is "past the kept builds: its own" "own x" "$(lgate x)"
 export L7R_TOOLS_TARGETS="$TMP/targets"
 dev5=$(git -C "$C" rev-parse develop)
 tree; echo b > "$L/docs/x.md"; git -C "$L" commit -qam docs   # HEAD names no build, its tool sources dev5's
-is "a tree past develop by a docs commit: shared" "develop v5 l7r-gate x" "$(LT="$TMP/targets/linked" lgate x)"
-is "its stamp names develop's build" "$dev5" "$(cat "$TMP/targets/linked/tool/.tools-same.l7r-gate" 2>/dev/null)"
-git -C "$C" worktree add -q --detach "$TMP/parked" "$dev5" 2>/dev/null   # HEAD names dev5's build; no stamp
+is "a tree past develop by a docs commit: shared" "develop v5 l7r-gate x" "$(LT="$TMP/targets/b1" lgate x)"
+is "its stamp names develop's build" "$dev5" "$(cat "$TMP/targets/b1/tool/.tools-same.l7r-gate" 2>/dev/null)"
+git -C "$C" worktree add -q --detach "$M/.worktrees/b2" "$dev5" 2>/dev/null   # HEAD names dev5's build; no stamp
 L7R_TOOLS_KEEP=2 develop v6 rust/gate/lib.rs f; L7R_TOOLS_KEEP=2 refresh
 dev6=$(git -C "$C" rev-parse develop)
-git -C "$C" worktree remove --force "$TMP/parked"; git -C "$C" worktree add -q --detach "$TMP/parked" "$dev6" 2>/dev/null
+git -C "$C" worktree remove --force "$M/.worktrees/b2"; git -C "$C" worktree add -q --detach "$M/.worktrees/b2" "$dev6" 2>/dev/null
 L7R_TOOLS_KEEP=2 develop v7 rust/gate/lib.rs g; L7R_TOOLS_KEEP=2 refresh
 L7R_TOOLS_KEEP=2 develop v8 rust/gate/lib.rs h; L7R_TOOLS_KEEP=2 refresh
 is "a build a live tree's stamp names: kept past L7R_TOOLS_KEEP=2" yes "$([ -d "$TOOLS/good.$dev5" ] && echo yes)"
 is "a build a live tree's HEAD names: kept past L7R_TOOLS_KEEP=2" yes "$([ -d "$TOOLS/good.$dev6" ] && echo yes)"
-is "the stamped tree, three tools changes on: still shared" "develop v5 l7r-gate x" "$(LT="$TMP/targets/linked" lgate x)"
+is "the stamped tree, three tools changes on: still shared" "develop v5 l7r-gate x" "$(LT="$TMP/targets/b1" lgate x)"
 is "the stamped tree: no build of its own" 0 "$(owns)"
-git -C "$C" worktree remove --force "$L"; git -C "$C" worktree remove --force "$TMP/parked"
+git -C "$C" worktree remove --force "$L"; git -C "$C" worktree remove --force "$M/.worktrees/b2"
 L7R_TOOLS_KEEP=2 develop v9 rust/gate/lib.rs i; L7R_TOOLS_KEEP=2 refresh
-is "a removed tree's stamp and HEAD keep nothing: the newest two and the clone's HEAD's" 3 "$(ls -d "$TOOLS"/good.*/ | wc -l | tr -d ' ')"
+is "a removed tree's stamp and HEAD keep nothing: the newest two and the checkout's and coordinator's HEAD's" 3 "$(ls -d "$TOOLS"/good.*/ | wc -l | tr -d ' ')"
 is "a removed tree's stamped build: gone" no "$([ -d "$TOOLS/good.$dev5" ] && echo yes || echo no)"
 unset L7R_TOOLS_TARGETS
 
@@ -149,7 +155,7 @@ is "a call handed the shared build: the walk's roots as c-tree lines" "$(printf 
 is "a call handed a binary under no kept build: walks, and builds its own" "own x" \
   "$(L7R_GATE_FRESH="$TMP/elsewhere/good.x/l7r-gate" lgate x)"
 tree; echo b > "$L/rust/gate/lib.rs"
-is "print-fresh in a tree that edited a tool source: its own binary" "$TMP/linked-target/tool/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 lgate)"
+is "print-fresh in a tree that edited a tool source: its own binary" "$TMP/b1-target/tool/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 lgate)"
 tree
 printf '{\n  "hand-in-base": {\n    "state": "origin",\n    "why": "t"\n  }\n}\n' > "$C/dev/switches.json"
 is "origin: its own" "own x" "$(lgate x)"
