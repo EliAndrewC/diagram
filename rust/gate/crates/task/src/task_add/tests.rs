@@ -167,7 +167,7 @@ fn each_refusal_and_raise() {
     );
     // 468 T153: a `why` `main` repair's builder, briefed F=main, is told the feature to file under
     let main = cli(&words(&["main"]), &root, "t");
-    assert_eq!((main.code, main.stderr.as_str()), (2, "task-add: F=main is a lane repair's holder, no feature of its own: file a defect of the lane, its repairs or the builders' tooling under F=468 (the landing lane's), and one in a feature's own code under that feature (`git log -1 --format=%s -- <path>` names it)\n"));
+    assert_eq!((main.code, main.stderr.as_str()), (2, "task-add: F=main is a lane repair's holder, no feature of its own: file a defect of the lane, its repairs or the builders' tooling under F=477 (the follow-ups of 468, the landing lane's, closed), and one in a feature's own code under that feature (`git log -1 --format=%s -- <path>` names it)\n"));
     let missing = cli(&words(&["9001", "--section", "nope.md"]), &root, "t");
     assert_eq!(
         (missing.code, missing.stderr.as_str()),

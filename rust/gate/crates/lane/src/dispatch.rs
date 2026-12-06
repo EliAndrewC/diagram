@@ -190,7 +190,33 @@ pub fn start_in(common: &Path, tree: &Path, batch: &str, cmd: &[String]) -> Opti
         .ok()?;
     let pid = child.id();
     std::thread::spawn(move || child.wait());
+    settle(Path::new("/proc"), pid, batch);
     Some(Sent { pid, log: file })
+}
+
+/// The longest [`start_in`] waits for its agent to read as started ([`settle`]), a GUESS knob: far past the measured gap.
+const SETTLE: std::time::Duration = std::time::Duration::from_secs(2);
+
+/// Waits, at most [`SETTLE`], until the process `pid` just started for `batch` reads alive in `proc` ([`agent::lives`]) or ended
+/// (gone, or a zombie). WHY (477 T02): the spawn returns once the kernel has swapped in the new program's memory, before it sets
+/// where that program's environment lies, so for a moment its `environ` reads empty and a live agent reads as ended - 203 of 400
+/// agents read so at once on the old code, and lane-240's gate went red on a fix-up builder at work restarted as ended.
+fn settle(proc: &Path, pid: u32, batch: &str) {
+    let deadline = std::time::Instant::now() + SETTLE;
+    let ended = || {
+        let stat =
+            std::fs::read_to_string(proc.join(pid.to_string()).join("stat")).unwrap_or_default();
+        let state = stat
+            .rfind(')')
+            .and_then(|i| stat[i + 1..].split_whitespace().next());
+        state.is_none_or(|s| matches!(s, "Z" | "X"))
+    };
+    while !agent::lives(proc, u64::from(pid), batch)
+        && !ended()
+        && std::time::Instant::now() < deadline
+    {
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    }
 }
 
 /// The `move` line of a dispatch made: its batch, process, output file and the bundle it reads; none made, nothing written.

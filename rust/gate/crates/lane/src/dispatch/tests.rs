@@ -258,3 +258,35 @@ fn the_program_is_the_named_one_else_claude_but_never_claude_under_a_test() {
     assert_eq!(program(&none, true), None);
     assert_eq!(program(&marked, false), None);
 }
+
+/// 477 T02: the spawn returns before the kernel sets where the new program's environment lies, so an agent read at once read as
+/// ended - 203 of 400 on the old code; [`super::start_in`] waits for its marker.
+#[test]
+fn a_started_agent_reads_alive_at_once() {
+    let (t, common) = clone("lane-dispatch-settle");
+    let sleep = ["sleep".to_owned(), "5".to_owned()];
+    let missed = (0..100)
+        .filter(|_| {
+            let s = super::start_in(&common, t.path(), "lane-1", &sleep).unwrap();
+            let alive = lives(Path::new("/proc"), u64::from(s.pid), "lane-1");
+            super::builder::stop(&[s.pid]);
+            !alive
+        })
+        .count();
+    assert_eq!(missed, 0);
+}
+
+/// An agent that ends at once is not waited on to [`super::SETTLE`]: its end reads as ended.
+#[test]
+fn an_agent_that_ends_at_once_is_not_waited_on() {
+    let (t, common) = clone("lane-dispatch-settle-ended");
+    let begun = Instant::now();
+    let s = super::start_in(&common, t.path(), "lane-1", &["true".to_owned()]).unwrap();
+    let took = begun.elapsed();
+    assert!(took < Duration::from_secs(1), "{took:?}");
+    assert!(within(FIVE_S, || !lives(
+        Path::new("/proc"),
+        u64::from(s.pid),
+        "lane-1"
+    )));
+}
