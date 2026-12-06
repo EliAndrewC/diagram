@@ -3,7 +3,8 @@
 # Run: tests/hooks/test-new-file-hooks.sh   (exit 0 = all green)
 # GUARD_EDIT_OK: feature 265 FR-010 - a NEW guard's companion suite.
 #
-# Every case drives the REAL hook with a REAL payload against a fixture mirror with a clone under .clones/.
+# Every case drives the REAL hook with a REAL payload in a world of the new shape (476 T67): a checkout, the coordinator's tree under
+# its `.worktrees/`, the registry naming it (`layout-world.sh`); the ledger is the checkout's, the layout resolver's main checkout.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # NEW_FILE_HOOK lets the proof-of-firing run this suite against a mutated copy of the guard.
@@ -14,9 +15,10 @@ T=$(mktemp -d); trap 'rm -rf "$GUARD_LOG_ROOT" "$T"' EXIT
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
 no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 
-M="$T/mirror"; C="$M/.clones/q"
+. "$HERE/layout-world.sh"; layout_world "$T" || exit 1
+M="$LW_MAIN"; C="$LW_COORD"
 G="$C/l7r/diagram/interactive/assets/glossary"; R="$C/research/sources/010-works-cited"
-mkdir -p "$G" "$R" "$M/.specify"; git -C "$C" init -q 2>/dev/null
+mkdir -p "$G" "$R" "$M/.specify"
 echo '{}' > "$G/0100-old.json"; : > "$R/0100-old-key.html"
 # the reservation through the gate's own verb (feature 449 T145: `reserve-prefix.py` is `l7r-gate record reserve` for make and the shell)
 "$HERE/../../scripts/gates/l7r-gate.sh" record reserve registry reserved-key --root "$C" --mirror "$M" >/dev/null

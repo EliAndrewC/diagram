@@ -15,7 +15,11 @@ PREFIX="$HERE/agent-prefix-hooks.sh"
 GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
 PASS=0; FAIL=0
 T=$(mktemp -d); trap 'rm -rf "$GUARD_LOG_ROOT" "$T"' EXIT
-FIX="$T/clone"; mkdir -p "$FIX/.claude/agents" "$FIX/.claude/workflows"; git -C "$FIX" init -q 2>/dev/null
+# The world is of the new shape (476 T67): a checkout, the coordinator's tree under its `.worktrees/`, the registry naming it
+# (`layout-world.sh`); the hook runs from the coordinator's tree, the main checkout the layout resolver's answer (no CLONE_MAIN).
+unset CLONE_MAIN
+. "$HERE/layout-world.sh"; layout_world "$T" || exit 1
+FIX="$LW_COORD"; mkdir -p "$FIX/.claude/agents" "$FIX/.claude/workflows"
 for a in quote-check source-reader escalation-check; do printf -- '---\nname: %s\nmodel: opus\n---\nbody\n' "$a" > "$FIX/.claude/agents/$a.md"; done
 cp "$HERE/../../.claude/workflows/check-wave.js" "$FIX/.claude/workflows/"
 SEEN="$T/seen.jsonl"
@@ -117,17 +121,17 @@ WORKFLOW_SETTINGS="$T/no-matcher.json" wf '{"name":"check-wave","args":{"agentTy
 [ "$(rc)" -eq 2 ] && grep -q 'a guard with no matcher' "$T/err" && ok "a hook entry with no matcher holds a wave's units too" || no "the entry with no matcher was skipped" "(rc=$(rc)) $(head -3 "$T/err")"
 
 echo "9. a builder sent from a script is held to the builder brief's marker (451 T360)"
-M="$T/m"; mkdir -p "$M/.clones/c/.git"; PT="$M/.clones/c-t271"
-printf '{"trees": [{"tree": "%s", "feature": "451", "tasks": ["T334"], "since": ""}]}\n' "$PT" > "$M/.clones/c/.git/builder-pool.json"
+PT="$LW_B1"
+printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}, {"tree": "%s", "feature": "451", "tasks": ["T334"], "since": ""}]}\n' "$FIX" "$PT" > "$LW_MAIN/.git/builder-pool.json"
 OPTS="{agentType: 'general-purpose' /* SESSION_MODEL: builds the task */}"
-CLONE_MAIN="$M" wf "$(script "await agent('Build 451 T334 in $PT.', $OPTS)")"
+wf "$(script "await agent('Build 451 T334 in $PT.', $OPTS)")"
 [ "$(rc)" -eq 2 ] && grep -q 'has no BUILDER-BRIEF line' "$T/err" && grep -q "(Workflow agent() call: 'Build 451 T334 in " "$T/err" && ok "a builder's agent() call naming a pool tree with no marker is refused" || no "the builder's call went" "(rc=$(rc)) $(head -3 "$T/err")"
-CLONE_MAIN="$M" wf "$(script "await agent('BUILDER-BRIEF 451 T334 KIND=fix JOBS=1 TREE=$PT\\nWork in $PT.', $OPTS)")"
+wf "$(script "await agent('BUILDER-BRIEF 451 T334 KIND=fix JOBS=1 TREE=$PT\\nWork in $PT.', $OPTS)")"
 [ "$(rc)" -eq 2 ] && grep -q 'sent as agentType "general-purpose"' "$T/err" && grep -q 'Send the same call with agentType "builder"' "$T/err" && ok "...with the marker borne out, a general-purpose call is refused for its type (470 T116)" || no "the general-purpose builder went" "(rc=$(rc)) $(head -3 "$T/err")"
 printf -- '---\nname: builder\n---\nbody\n' > "$FIX/.claude/agents/builder.md"
-CLONE_MAIN="$M" wf "$(script "await agent('BUILDER-BRIEF 451 T334 KIND=fix JOBS=1 TREE=$PT\\nWork in $PT.', {agentType: 'builder'})")"
+wf "$(script "await agent('BUILDER-BRIEF 451 T334 KIND=fix JOBS=1 TREE=$PT\\nWork in $PT.', {agentType: 'builder'})")"
 [ "$(rc)" -eq 0 ] && ok "...and sent as the builder agent with no model, passes" || no "the builder agent's call was refused" "(rc=$(rc)) $(head -3 "$T/err")"
-CLONE_MAIN="$M" wf "$(script "await agent('BUILDER-BRIEF 451 T334 KIND=fix JOBS=1 TREE=$PT', {agentType: 'builder', model: 'opus'})")"
+wf "$(script "await agent('BUILDER-BRIEF 451 T334 KIND=fix JOBS=1 TREE=$PT', {agentType: 'builder', model: 'opus'})")"
 [ "$(rc)" -eq 2 ] && grep -q 'names the model `opus`' "$T/err" && grep -q 'omit model' "$T/err" && ok "...but a model named on it is refused" || no "the builder's named model went" "(rc=$(rc)) $(head -3 "$T/err")"
 rm "$FIX/.claude/agents/builder.md"
 

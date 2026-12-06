@@ -26,12 +26,12 @@ export http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 HTTP_PROXY=h
 # production wiring - the embedder started as a program, the shards committed and pushed to a local bare repository (never GitHub). With
 # no model in the cache it fails, as T146's case fails with no Chromium. About ten seconds and 2 GB, the model held once at a time.
 # The cache is the main checkout's, one copy (2.7 GB) for every tree: the layout resolver names that checkout (feature 463 T070, plan D2),
-# the shell's two cuts where it does not answer. Don't go back to cutting `/.clones/` alone: a tree of the develop branch layout
-# (`.worktrees/land`, `check`, `review`, the pool's) read its own top as the mirror, held no cache there, and this shard went red in
-# every lane gate after step 8's cutover (463 T145, 2026-12-02).
+# the shell's cut at `/.worktrees/` where it does not answer (the old cut at `/.clones/` went with the session clones, 476 T67). Don't
+# drop the cut: a tree of the develop branch layout (`.worktrees/land`, `check`, `review`, the pool's) read its own top as the mirror,
+# held no cache there, and this shard went red in every lane gate after step 8's cutover (463 T145, 2026-12-02).
 TOP=$(git -C "$HERE" rev-parse --show-toplevel)
 MIRROR=$(cd "$TOP" && "$STAMP" layout main-checkout 2>/dev/null </dev/null)
-[ -n "$MIRROR" ] || case $TOP in */.clones/*) MIRROR=${TOP%%/.clones/*} ;; */.worktrees/*) MIRROR=${TOP%%/.worktrees/*} ;; *) MIRROR=$TOP ;; esac
+[ -n "$MIRROR" ] || case $TOP in */.worktrees/*) MIRROR=${TOP%%/.worktrees/*} ;; *) MIRROR=$TOP ;; esac
 CACHE=${L7R_MODEL_CACHE:-$MIRROR/.specify/model-cache}
 [ -d "$CACHE/models--Xenova--bge-m3" ] || echo "test-l7r-gate.3: no model in $CACHE (the main checkout's, $MIRROR) - copy the host mirror's .specify/model-cache/ there, or name one with L7R_MODEL_CACHE=<dir>"
 VEC=$(printf '["the largest single paddy field"]\n' | "$STAMP" embed serve --cache "$CACHE" | python3 -c '
