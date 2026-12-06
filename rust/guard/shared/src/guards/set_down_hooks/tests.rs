@@ -447,7 +447,7 @@ fn second(c: &Path, tasks: &str, utc: &str, status: &str) {
     .unwrap();
     let starts =
         format!("{{\"feature\": \"386-y\", \"task\": \"T01\", \"utc\": \"{utc}\"}}\n{START}");
-    std::fs::write(common(&c).join("task-starts.jsonl"), starts).unwrap();
+    std::fs::write(common(c).join("task-starts.jsonl"), starts).unwrap();
 }
 
 fn open(feature: &str, id: &str, title: &str) -> OpenTask {
@@ -460,7 +460,7 @@ fn open(feature: &str, id: &str, title: &str) -> OpenTask {
 
 /// The scheduling policy's class pick ([`policy_pick`], 461 T104) for the clone `c`, `prefer` the feature the turn worked, as an open task.
 fn next(c: &Path, prefer: &str) -> Option<OpenTask> {
-    policy_pick(&common(&c), prefer).unwrap().map(|p| OpenTask {
+    policy_pick(&common(c), prefer).unwrap().map(|p| OpenTask {
         feature: p.feature,
         id: p.tasks.join(","),
         title: p.title,

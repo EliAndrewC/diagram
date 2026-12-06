@@ -18,8 +18,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 **Shakedown run start (the measures' zero)**: 2026-12-06T16:17:52Z - the GM's go 463#1 (2026-12-06), started once 477 T02 and T05-T10 were on origin/main (lane-243 landed T08, T10); the measures are taken from this time (docs/process-decisions.md, "How a shakedown run is measured").
 
-- [ ] T07 step 11 unit R-G5 (twin of 463 step 2's G5), HELD files: rust/guard/shared/src/guards/event_log_hooks.rs, rust/guard/shared/src/guards/event_log_hooks/fields.rs, rust/guard/shared/src/guards/set_down_hooks.rs - their old-shape test cases removed, their test worlds built in the new shape (notes in its section)
-      research: rendering
 - [ ] T12 step 11 unit R-H2 (twin of 463 step 2's H2), HELD files: rust/guard/src/guards/clone_sync_hooks.rs, rust/guard/src/guards/clone_sync_hooks/settings.rs - their old-shape test cases removed, their test worlds built in the new shape (notes in its section)
       research: rendering
 - [ ] T13 step 11 unit R-H3 (twin of 463 step 2's H3), HELD files: rust/guard/src/guards/builder_pool_hooks.rs, rust/guard/src/guards/scratch_sweep_hooks/sweep/evict.rs, rust/guard/src/guards/scratch_sweep_hooks/sweep/cargo.rs - their old-shape test cases removed, their test worlds built in the new shape
