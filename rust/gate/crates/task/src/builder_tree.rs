@@ -23,7 +23,8 @@
 //!   it built everything it was asked - one a real run ended early leaves it, so the next handout counts the crates it left. A
 //!   release brings the tree to HEAD too, so its HEAD at the next handout is no measure of what its cache last built. The
 //!   handout's commit is kept beside it (`prewarm-base`, where the tree's own work starts). Its output is `prewarm.log` there
-//!   (a fix-up's `prewarm-<repair id>.log`, its pool-log line saying `--cover`, 468 T255); a pre-warm that cannot start is said
+//!   (a fix-up's `prewarm-<repair id>.log`, its pool-log line saying `--cover`, 468 T255; its command naming the gate's red crates after
+//!   `--cover`, their coverage builds asked first, 468 T254); a pre-warm that cannot start is said
 //!   and the handout stands; `L7R_PREWARM=0` starts none.
 //!   A RELEASE PRE-WARMS THE FREED TREE TOO, while it is idle (468 T240, `prewarm.rs`): under the memory line less a compile's room,
 //!   its log `prewarm-idle.log`, yielding to the next builder - a handout that moves its HEAD, or the builder's run - once the build

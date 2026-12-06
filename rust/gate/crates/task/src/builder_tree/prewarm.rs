@@ -38,19 +38,35 @@ const LOG: &str = "prewarm.log";
 const IDLE_LOG: &str = "prewarm-idle.log";
 
 /// Whose pre-warm: a handout's - a fix-up's warming the coverage builds too (468 T229), `fixup` the name its log is kept by
-/// (468 T255) - or a release's.
+/// (468 T255) and the gate's red crates, whose coverage builds it asks first (468 T254) - or a release's.
 pub(super) enum By {
-    Handout { fixup: Option<String> },
+    Handout { fixup: Option<Fixup> },
     Release,
 }
 
-/// The name a fix-up's pre-warm log is kept by (468 T255): the open repair entry of the lane handed out at the batch's ref `at` -
-/// `r267` - else the batch's own id, where no open entry names it.
-pub(super) fn kept_by(p: &Pool, at: &str) -> String {
+/// A fix-up's pre-warm: the name its log is kept by and the gate's red crates.
+pub(super) struct Fixup {
+    id: String,
+    red: Vec<String>,
+}
+
+/// A fix-up's pre-warm, from the open repair entry of the lane handed out at the batch's ref `at`: its log kept by that entry's id
+/// (468 T255), `r267` - else the batch's own id, where no open entry names it - and its red units' crates (`Repair::crates`), whose
+/// coverage builds it asks first (468 T254) - none where no entry names it.
+pub(super) fn kept_by(p: &Pool, at: &str) -> Fixup {
     repairs::open(&p.common)
         .into_iter()
         .find(|r| r.at == at)
-        .map_or_else(|| at.trim_start_matches(BATCH).replace('/', "-"), |r| r.id)
+        .map_or_else(
+            || Fixup {
+                id: at.trim_start_matches(BATCH).replace('/', "-"),
+                red: Vec::new(),
+            },
+            |r| Fixup {
+                red: r.crates(),
+                id: r.id,
+            },
+        )
 }
 
 /// Whether the pre-warm's `git diff` says nothing a build reads moved: a diff that did not start says nothing of the kind (462 T647:
@@ -114,7 +130,7 @@ pub(super) fn start(
         return "builder-tree: no pre-warm (L7R_PREWARM=0)\n".to_owned();
     }
     let fixup = match &by {
-        By::Handout { fixup } => fixup.as_deref(),
+        By::Handout { fixup } => fixup.as_ref(),
         By::Release => None,
     };
     let cover = fixup.is_some();
@@ -133,7 +149,7 @@ pub(super) fn start(
     }
     // a fix-up's log kept by its repair id (468 T255): `prewarm.log` is set aside at the next handout and cut at the one after, so
     // r267's (b1, 2026-12-06T01:46Z) was gone by 02:27Z and 468 T235 could not read whether its coverage builds were asked
-    let kept = fixup.map(|id| format!("prewarm-{id}.log"));
+    let kept = fixup.map(|f| format!("prewarm-{}.log", f.id));
     let (name, event) = match by {
         By::Handout { .. } => (kept.as_deref().unwrap_or(LOG), "prewarm"),
         By::Release => (IDLE_LOG, "prewarm-idle"),
@@ -146,6 +162,8 @@ pub(super) fn start(
         Command::new(tree.join("scripts/gates/l7r-gate.sh"))
             .args(["rust", "prewarm", "--since", base])
             .args(cover.then_some(PREWARM_COVER))
+            // the gate's red crates, their coverage builds asked first (468 T254)
+            .args(fixup.iter().flat_map(|f| &f.red))
             .current_dir(tree)
             // the handout's own tree, target directory and make are not the pre-warm's: it builds in the tree it warms, as that
             // tree's checks will, and outlives the make that started it

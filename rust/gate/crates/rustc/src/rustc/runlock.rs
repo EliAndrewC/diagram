@@ -212,9 +212,14 @@ fn live(dir: &Path, proc_root: &Path) -> Vec<Value> {
 
 /// Is a run of the checks at work in `dir` - a live member in its record (feature 451 T316)? What the pre-warm of a tree asks before
 /// and while it builds: it joins no run, so any member is a real run's, and that run has the build from there. Read without the
-/// record's lock: a record caught half-written reads as no member, and the next look, a poll later, finds it.
-pub(super) fn busy(dir: &Path, proc_root: &Path) -> bool {
-    !live(dir, proc_root).is_empty()
+/// record's lock: a record caught half-written reads as no member, and the next look, a poll later, finds it. Each live member's
+/// `rust <cmd>` (468 T254): none is no run; a fix-up's pre-warm tells a coverage run, which has the coverage builds from there, from
+/// a test or lint run, which never builds them.
+pub(super) fn cmds(dir: &Path, proc_root: &Path) -> Vec<String> {
+    live(dir, proc_root)
+        .iter()
+        .map(|m| m["cmd"].as_str().unwrap_or_default().to_owned())
+        .collect()
 }
 
 fn write(dir: &Path, members: &[Value]) {

@@ -21,9 +21,17 @@
 //!   the test builds alone.
 //! - IT YIELDS BETWEEN CRATES. It is the one compile nobody waits on, so it STARTS a crate only while a slot is SPARE: it takes one
 //!   only where one is free at that instant (`slot::free_now`) and a second is free beside it (`slot::spare`), and never waits in
-//!   the slots' queue. A real run of the checks in ITS tree (a live member of the run lock's record, `runlock::busy`; the pre-warm
+//!   the slots' queue. A real run of the checks in ITS tree (a live member of the run lock's record, `runlock::cmds`; the pre-warm
 //!   joins none) ends it, that run having the build from there, and so does its ceiling; with no slot spare it starts nothing more
 //!   until two are free. With one slot on the machine it never builds.
+//! - A FIX-UP'S COVERAGE BUILDS GO ON PAST ITS BUILDER'S TEST RUN, THE GATE'S RED CRATES FIRST (468 T254). A coverage build has its
+//!   own cover directory, which a test or lint run never builds: such a run takes the test builds and lint passes (`stop_before`),
+//!   and the coverage builds go on until a coverage run (`rust cover`, `rust uncovered`) starts in the tree. The red crates named
+//!   after `--cover` (the gate's, from the fix-up's repair entry) have their coverage builds asked before every other build, moved
+//!   or not. WHY: 468 T229's pre-warm warmed 0 coverage builds in 2 of 2 fix-ups - each builder's first `rust-test` or `lint-fix`,
+//!   2 to 3 min after its handout, ended it with its coverage builds queued behind 34-35 test builds - while the handout-to-first-
+//!   coverage-build lead is a median 7.8 min (1.3-41.9, 32 fix-ups) and every cold first coverage run (23 of 29 on 2026-12-05,
+//!   3,206 s) was shorter than its own (`dev/measurements/2026-12-05/468-t235-fixup-cover-prewarm/results.md`).
 //! - IT YIELDS TO A BUILDER THAT ARRIVES (468 T240). A pool tree's release starts a pre-warm too, while the tree is idle
 //!   (`task`'s `builder_tree/prewarm.rs`), so a handout can find one at work. The handout brings the tree to its start: a pre-warm
 //!   whose tree's HEAD is no longer the commit it builds for ends before its next build (`moved_on`), the one in flight finished
@@ -128,7 +136,8 @@ const HUNG_S: u64 = 900;
 const POLL: Duration = Duration::from_millis(500);
 /// The variable every pre-warm build carries, naming its pre-warm's pid (470 T84): how a sweep knows a build whose pre-warm is gone.
 pub(super) const BY: &str = "L7R_PREWARM_BY";
-const USAGE: &str = "usage: l7r-gate rust prewarm --since <commit> [--cover]\n";
+const USAGE: &str =
+    "usage: l7r-gate rust prewarm --since <commit> [--cover [<red crate dir> ...]]\n";
 /// The word after `--since <commit>` that warms each moved crate's coverage build too: a fix-up's handout (468 T229, `jobs`).
 const COVER: &str = "--cover";
 /// The commit the tree's build cache is warm for, under its own git directory (470 T08): written here, where a pre-warm built
@@ -256,10 +265,41 @@ fn crowded(world: &World) -> bool {
     world.slots.count > 0 && !slot::spare(&world.slots)
 }
 
-fn real_run(world: &World, knobs: &Knobs) -> bool {
-    runlock::dirs_of(world)
+/// A run of the checks at work in the tree, by what it builds (468 T254).
+#[derive(Clone, Copy, PartialEq)]
+enum Run {
+    /// None.
+    Idle,
+    /// A test or lint run, or any other but coverage: it has the test builds and lint passes from here, never a coverage build.
+    Other,
+    /// A coverage run (`rust cover`, `rust uncovered`): it has the coverage builds from here too.
+    Cover,
+}
+
+/// The `rust <cmd>`s whose run builds the coverage builds (468 T254).
+const COVERING: [&str; 2] = ["cover", "uncovered"];
+
+fn real_run(world: &World, knobs: &Knobs) -> Run {
+    let cmds: Vec<String> = runlock::dirs_of(world)
         .iter()
-        .any(|d| runlock::busy(d, &knobs.proc_root))
+        .flat_map(|d| runlock::cmds(d, &knobs.proc_root))
+        .collect();
+    if cmds.iter().any(|c| COVERING.contains(&c.as_str())) {
+        Run::Cover
+    } else if cmds.is_empty() {
+        Run::Idle
+    } else {
+        Run::Other
+    }
+}
+
+/// Whether the run at work takes `job` from the pre-warm: any run a test build or lint pass, only a coverage run a coverage build.
+fn takes(run: Run, job: Job) -> bool {
+    match run {
+        Run::Idle => false,
+        Run::Other => job != Job::Cover,
+        Run::Cover => true,
+    }
 }
 
 /// The files the commits `since..head` changed (none where git cannot say).
@@ -371,7 +411,9 @@ fn build(
                 }
                 // noted, never acted on mid-build: the build goes on and keeps its slot to its end (470 T42, the module's words)
                 if asked.is_none()
-                    && (real_run(world, knobs) || crowded(world) || Instant::now() >= until)
+                    && (takes(real_run(world, knobs), job)
+                        || crowded(world)
+                        || Instant::now() >= until)
                 {
                     asked = Some(Instant::now());
                 }
@@ -476,11 +518,22 @@ pub(super) fn said_of(
 /// The jobs of a pre-warm over `crates`, in order: each crate's test build, then each of `covers`' coverage build (a fix-up's
 /// handout, 468 T229; counted from their own base, 468 T239), then each crate's lint passes unless `LINT` is 0. The coverage build
 /// before the lint: a fix-up's first `make crate-checks` compiled 20 to 38 crates cold, 218-432 s (11 fix-ups, 2026-12-05), and the
-/// pre-warm warmed no coverage build, while a lint pass is serial and seconds (451 T355's record).
-fn jobs(world: &World, crates: &[PathBuf], covers: &[PathBuf]) -> VecDeque<(PathBuf, Job)> {
-    let mut todo: VecDeque<(PathBuf, Job)> =
-        crates.iter().map(|m| (m.clone(), Job::Test)).collect();
-    todo.extend(covers.iter().map(|m| (m.clone(), Job::Cover)));
+/// pre-warm warmed no coverage build, while a lint pass is serial and seconds (451 T355's record). The gate's red crates' coverage
+/// builds (`red`, 468 T254) before them all: the one coverage build a fix-up's `make crate-checks` surely asks, cold a median of
+/// 114 s, where a test build the builder's own first run, 1 to 4 min after the handout, builds itself.
+fn jobs(
+    world: &World,
+    crates: &[PathBuf],
+    (red, covers): (&[PathBuf], &[PathBuf]),
+) -> VecDeque<(PathBuf, Job)> {
+    let mut todo: VecDeque<(PathBuf, Job)> = red.iter().map(|m| (m.clone(), Job::Cover)).collect();
+    todo.extend(crates.iter().map(|m| (m.clone(), Job::Test)));
+    todo.extend(
+        covers
+            .iter()
+            .filter(|m| !red.contains(m))
+            .map(|m| (m.clone(), Job::Cover)),
+    );
     if world.root.opt(LINT).as_deref() != Some("0") {
         for m in crates {
             todo.extend(
@@ -493,11 +546,11 @@ fn jobs(world: &World, crates: &[PathBuf], covers: &[PathBuf]) -> VecDeque<(Path
     todo
 }
 
-/// `l7r-gate rust prewarm --since <commit> [--cover]`: what it did, a line a crate, exit 0 but for a usage error.
+/// `l7r-gate rust prewarm --since <commit> [--cover [<red crate dir> ...]]`: what it did, a line a crate, exit 0 but for a usage error.
 pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
-    let (since, cover) = match args {
-        [flag, since] if flag == "--since" => (since, false),
-        [flag, since, more] if flag == "--since" && more == COVER => (since, true),
+    let (since, cover, red) = match args {
+        [flag, since] if flag == "--since" => (since, false, &[][..]),
+        [flag, since, more, red @ ..] if flag == "--since" && more == COVER => (since, true, red),
         _ => return said(USAGE.to_owned(), 2),
     };
     if world.root.opt(OFF).as_deref() == Some("0") {
@@ -523,7 +576,13 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
         Vec::new()
     };
     let crates = lists.pop().unwrap_or_default();
-    let mut todo = jobs(world, &crates, &covers);
+    // the gate's red crates the workspace holds, moved or not (468 T254) - none named is none (`crates` reads none as every crate)
+    let red: Vec<PathBuf> = red
+        .iter()
+        .flat_map(|r| super::crates(&world.root, std::slice::from_ref(r)))
+        .filter(|m| m.is_file())
+        .collect();
+    let mut todo = jobs(world, &crates, (&red, &covers));
     // whether every test build and lint pass, and every coverage build, it ran ended green: each base advances on its own
     let (mut green, mut green_covers) = (true, true);
     said_moved(
@@ -532,6 +591,14 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
         covered.as_ref().map(|(base, _, how)| (base.as_str(), *how)),
         &covers,
     );
+    if !red.is_empty() {
+        let named: Vec<String> = red.iter().map(|m| shown(world, m)).collect();
+        let _ = writeln!(
+            out,
+            "prewarm: the gate's red crate(s) {} - their coverage build(s) asked first",
+            named.join(" ")
+        );
+    }
     // the builds an earlier pre-warm, cut short, left warm at a commit since which nothing they read moved (468 T237, `warm.rs`)
     let mut warm = warm::Warm::read(dir.as_deref());
     let fresh = warm.leave_out(world, &kept, &head, &mut todo);
@@ -542,10 +609,19 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
         );
     }
     let until = Instant::now() + knobs.ceiling;
+    // the test builds and lint passes a test or lint run took from it, its coverage builds going on (468 T254)
+    let mut handed: VecDeque<(PathBuf, Job)> = VecDeque::new();
     while let Some((manifest, job)) = todo.front().cloned() {
-        if let Some(why) = stop_before(world, knobs, &head, &todo, until) {
-            out.push_str(&why);
-            break;
+        match stop_before(world, knobs, &head, (&mut todo, &mut handed), until) {
+            Next::Go => {}
+            Next::Handed(why) => {
+                out.push_str(&why);
+                continue;
+            }
+            Next::Stop(why) => {
+                out.push_str(&why);
+                break;
+            }
         }
         let (words, _) = job.words(world, &manifest);
         let Ok(hold) = spare_slot(world, &manifest, &words) else {
@@ -588,6 +664,8 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
             todo.retain(|(m, j)| *m != manifest || *j == Job::Test);
         }
     }
+    // what a run took is still not built here: neither base advances past it
+    todo.extend(handed);
     advance(
         dir.as_deref(),
         &head,
@@ -642,31 +720,58 @@ fn said_moved(
     }
 }
 
-/// Why the pre-warm builds nothing more, asked before each build: the tree moved on from `head` (468 T240), a real run of the
-/// checks started in it, or its ceiling `until` passed - the line it ends on, `todo` named as left; none where it goes on.
+/// What the pre-warm does before its next build.
+enum Next {
+    Go,
+    /// A test or lint run took the test builds and lint passes; the coverage builds go on (468 T254) - the line saying so.
+    Handed(String),
+    /// It builds nothing more - the line it ends on.
+    Stop(String),
+}
+
+/// Asked before each build: the tree moved on from `head` (468 T240), a real run of the checks started in it, or its ceiling
+/// `until` passed - each the line it ends on, `todo` named as left. A coverage run ends it; a test or lint run takes the test builds
+/// and lint passes (into `handed`) and ends it only where no coverage build is left, whose own cover directory no such run builds
+/// (468 T254: T229's fix-up pre-warms warmed 0 coverage builds, each ended by its builder's first `rust-test` or `lint-fix`).
 fn stop_before(
     world: &World,
     knobs: &Knobs,
     head: &str,
-    todo: &VecDeque<(PathBuf, Job)>,
+    (todo, handed): (&mut VecDeque<(PathBuf, Job)>, &mut VecDeque<(PathBuf, Job)>),
     until: Instant,
-) -> Option<String> {
+) -> Next {
     if let Some(now) = moved_on(world, head) {
-        return Some(format!("prewarm: the tree moved from {} to {} (a handout brought it on, or a commit was made) - it builds for a commit no longer there: {}\n", short(head), short(&now), left(todo, "left to it", "with them")));
+        return Next::Stop(format!("prewarm: the tree moved from {} to {} (a handout brought it on, or a commit was made) - it builds for a commit no longer there: {}\n", short(head), short(&now), left(todo, "left to it", "with them")));
     }
-    if real_run(world, knobs) {
-        return Some(format!(
-            "prewarm: a run of the checks started in this tree and has the build from here - {}\n",
-            left(todo, "left to it", "with them")
+    let run = real_run(world, knobs);
+    if !todo.iter().any(|(_, j)| takes(run, *j)) {
+        return if Instant::now() >= until {
+            Next::Stop(format!(
+                "prewarm: stopped at its ceiling of {} s ({CEILING}) - {}\n",
+                knobs.ceiling.as_secs(),
+                left(todo, "not built", "not run")
+            ))
+        } else {
+            Next::Go
+        };
+    }
+    let (taken, kept): (VecDeque<_>, VecDeque<_>) =
+        todo.drain(..).partition(|(_, j)| takes(run, *j));
+    let said = left(&taken, "left to it", "with them");
+    let covers = taken.iter().any(|(_, j)| *j == Job::Cover);
+    handed.extend(taken);
+    *todo = kept;
+    if covers {
+        return Next::Stop(format!(
+            "prewarm: a coverage run started in this tree and has the coverage builds from here - {said}\n"
         ));
     }
-    (Instant::now() >= until).then(|| {
-        format!(
-            "prewarm: stopped at its ceiling of {} s ({CEILING}) - {}\n",
-            knobs.ceiling.as_secs(),
-            left(todo, "not built", "not run")
-        )
-    })
+    if todo.is_empty() {
+        return Next::Stop(format!(
+            "prewarm: a run of the checks started in this tree and has the build from here - {said}\n"
+        ));
+    }
+    Next::Handed(format!("prewarm: a run of the checks started in this tree and has the test builds and lint passes from here - {said}; its {} coverage build(s) go on until a coverage run starts\n", todo.len()))
 }
 
 /// The build slot a pre-warm build of cargo `words` takes, asked as this tree's pre-warm: none where the machine has no slots, one free at once with another spare beside it

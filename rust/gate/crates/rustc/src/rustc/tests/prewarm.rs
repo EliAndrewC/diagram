@@ -489,7 +489,7 @@ fn it_is_off_at_the_knob_one_a_tree_and_a_crate_that_does_not_build_fails_nothin
         (wrong.code, wrong.stdout.as_str()),
         (
             2,
-            "usage: l7r-gate rust prewarm --since <commit> [--cover]\n"
+            "usage: l7r-gate rust prewarm --since <commit> [--cover [<red crate dir> ...]]\n"
         )
     );
     // another pre-warm of the tree at work: nothing started
@@ -968,8 +968,9 @@ fn a_flag_after_since_other_than_cover_is_a_usage_error() {
     let done = run(&world, &args, &knobs(60_000));
     assert_eq!(done.code, 2);
     assert!(
-        done.stdout
-            .starts_with("usage: l7r-gate rust prewarm --since <commit> [--cover]"),
+        done.stdout.starts_with(
+            "usage: l7r-gate rust prewarm --since <commit> [--cover [<red crate dir> ...]]"
+        ),
         "{}",
         done.stdout
     );
