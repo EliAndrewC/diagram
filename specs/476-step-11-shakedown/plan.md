@@ -113,15 +113,7 @@ The unit's files, notes and order: this plan's "The units T01 writes", and its t
 <!-- plan-archive: T33 to T33 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
 <!-- plan-archive: T36 to T36 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
 <!-- plan-archive: T37 to T37 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
-### T56 (step 11's unit R-S3, written by T01)
-
-The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=4`, unit S3).
-
-Notes (T01): This unit moves `/diagram/.clones/`'s `.sync.lock`, `.render-sync.log`, `.render-sync.running` and `.render-sync.status` to `/diagram/.worktrees/` (`sync-with-main.sh` their last reader), and with them: `maps_moved.rs`'s two messages naming `.render-sync.log` (lines 218, 223; after R-T15, which owns the file), `land/backup.rs`'s doc comment at its line 10 naming `.clones/.sync.lock`, and `docs/worktrees.md` "The layout"'s host-state bullet, which says they stay until step 11 (463 T164's report). It owns its suite `tests/hooks/test-sync-with-main.sh` (126 old-shape lines), which the move turns red. `sync-with-main.sh`'s (line 216) and `tool-source.sh`'s (line 10) `docs/session-clones.md` pointers: reworded to `docs/worktrees.md` (463 T164). The files' move is a host change, made by the session as the unit lands, while no render-sync runs.
-
-
-<!-- plan-archive: T57 to T57 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
-<!-- plan-archive: T58 to T58 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: T56 to T56 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
 ### T60 (step 11's unit R-X1, written by T01)
 
 The unit's files, notes and order: this plan's "The units T01 writes" (R-X, the tests no unit owns). Its files: tests/hooks/test-clone-sync-hooks.sh.
