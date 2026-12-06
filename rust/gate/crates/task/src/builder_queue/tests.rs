@@ -142,10 +142,8 @@ fn with_no_pick_the_open_tasks_passed_over_are_said_by_reason() {
         put(&root, &format!("specs/{name}/tasks.md"), "- [x] T1 landed\n- [ ] T2 [bugfix] filed after the close\n- [ ] GM review (make gm-reviewed F=9003)\n");
     }
     let said = ask("builder-next", &["9001"], &root).stdout;
-    assert!(
-        said.contains("and 3 open task(s) passed over, by reason:\n"),
-        "{said}"
-    );
+    let passed = "and 3 open task(s) passed over, by reason:\n";
+    assert!(said.contains(passed), "{said}");
     assert!(said.contains("  2 passed over - its feature's spec Status closes it (Done, Superseded by or Withdrawn), so no walk offers it: reopen the Status (a spec amendment), or tick, withdraw or move the box: 9004 T2, 9003 T2\n"), "{said}");
 }
 

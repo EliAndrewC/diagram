@@ -40,7 +40,7 @@ fn a_repair_whose_builder_the_runner_starts_is_never_offered_until_it_gives_it_u
     let (_, why) = o.passed.iter().find(|(r, _)| r.id == "r1").unwrap();
     assert_eq!(
         why,
-        "the lane's runner owns it (lane-dispatch=runner): its builder started or due - it wakes the session if that builder hands in nothing"
+        "the lane's runner owns it (lane-dispatch=runner): its builder started or due, or its lint head start running - it wakes the session if that builder hands in nothing"
     );
     // its builder ended with nothing handed in: the runner's line written unmoved - the session's again
     lane_with(&common, &[OWED_MOVED, OWED_WOKE]);

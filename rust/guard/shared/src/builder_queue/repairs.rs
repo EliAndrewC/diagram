@@ -596,7 +596,7 @@ pub fn open_with(common: &Path, ticks: &mut crate::speckit::tasks::TextsAt) -> V
 
 // GUARD_EDIT_OK: feature 470 T135 - the repairs read over a ranking's own parsed logs
 // GUARD_EDIT_OK: feature 468 T234 (r267) - open_in's own empty check removed, unreachable: both callers answer no entries first
-/// [`open_with`] over the repair `entries` (never empty: each caller answers none before it reads a log),the lane's log `lane` and the pool's log `pool` as the caller parsed
+/// [`open_with`] over the repair `entries` (never empty: each caller answers none before it reads a log), the lane's log `lane` and the pool's log `pool` as the caller parsed
 /// them: a ranking's [`super::facts::Reads`] (470 T135: the offer parsed both again, twice the lane's).
 fn open_in(
     common: &Path,
@@ -780,12 +780,13 @@ pub(super) fn offer_in(held: &[Tree], read: &crate::lane_wake::Reading) -> Offer
 
 // GUARD_EDIT_OK: feature 468 T141 - a repair the lane's runner owns is passed over by the queue and the pool-idle guard
 /// Why [`offer`] passes over an entry the lane's runner owns ([`runner_owned`]).
-pub const RUNNER_OWNS: &str = "the lane's runner owns it (lane-dispatch=runner): its builder started or due - it wakes the session if that builder hands in nothing";
+pub const RUNNER_OWNS: &str = "the lane's runner owns it (lane-dispatch=runner): its builder started or due, or its lint head start running - it wakes the session if that builder hands in nothing";
 
 /// THE REPAIRS THE LANE'S RUNNER OWNS under `common` (468 T141): at `lane-dispatch` `runner` (`tiers::runner_dispatches`), each
 /// entry whose LAST `owed` line naming it (`repair`) is moved - its builder started by the runner, or due at its gate's end (a
 /// deferred fix-up) - so a hand brief would start a second builder for it. A line naming it written unmoved after (the runner's wake:
-/// its builder ended with nothing handed in, or its brief refused) gives it back to the session. WHY: on 2026-12-03 pool-idle offered
+/// its builder ended with nothing handed in, or its brief refused) gives it back to the session. 468 T238 (f283) adds a third rule:
+/// a fix-up whose lint head start the runner is running, from its `fixup` line until a `linted` or `owed` line names it. WHY: on 2026-12-03 pool-idle offered
 /// the deferred fix-ups r187 and r188 while the runner was to brief them at their gate's end, and main r198 twice (15:57Z, 15:58Z);
 /// its tree held, a started builder was already passed over as in flight, but a deferred one holds no tree yet. None at the
 /// session's dispatch, read for nothing.

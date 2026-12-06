@@ -37,7 +37,7 @@ fn a_hand_brief_of_a_repair_the_runner_owns_is_refused_and_the_runner_s_brief_of
     let mut e = env(&dir);
     let hand = run(&words(&ASK), &root, &e, "");
     assert_eq!(hand.code, 2, "{}", hand.stdout);
-    assert_eq!(hand.stderr, "builder-brief: refused - REPAIR=r213 is the lane's runner's: the lane's runner owns it (lane-dispatch=runner): its builder started or due - it wakes the session if that builder hands in nothing. A hand brief would start a second builder for it (r213, 2026-12-04). Only where the runner cannot start it: REPAIR_HAND_OK=\"<why, two words or more>\"\n");
+    assert_eq!(hand.stderr, "builder-brief: refused - REPAIR=r213 is the lane's runner's: the lane's runner owns it (lane-dispatch=runner): its builder started or due, or its lint head start running - it wakes the session if that builder hands in nothing. A hand brief would start a second builder for it (r213, 2026-12-04). Only where the runner cannot start it: REPAIR_HAND_OK=\"<why, two words or more>\"\n");
     assert!(pool_of(&root).is_empty());
     // the escape: briefed by hand, said, its line of the pool's log no runner's
     e.repair_hand = "the runner is stopped".to_owned();

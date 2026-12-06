@@ -142,7 +142,7 @@ const RUNNER: &str = "runner";
 
 /// ONE REPAIR, ONE BUILDER (468 T153; r213 on 2026-12-04, r197/r198 on 12-03: the session and the lane's runner each briefed one
 /// repair into one tree, and both builders resolved its conflict): a hand brief of repair `r` the lane's runner owns
-/// (`repairs::runner_owned_why`: its builder started or due) is refused, `REPAIR_HAND_OK="<why>"` its escape, said in the note this
+/// (`repairs::runner_owned_why`: its builder started or due, or its lint head start running) is refused, `REPAIR_HAND_OK="<why>"` its escape, said in the note this
 /// returns; the runner's own brief (`env.lane_agent`, its marker set by the lane's `dispatch::builder::brief`) of a repair whose
 /// pool tree is held where the last brief of it was no runner's is refused - that builder is the session's. The runner's brief
 /// of a tree its own brief holds (a restart, 468 T100) passes.
