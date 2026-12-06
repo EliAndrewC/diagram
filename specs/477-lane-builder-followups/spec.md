@@ -32,7 +32,7 @@ when their tasks are all done? Or I guess even looked at to see if their tasks a
 checked off or whatever, then that automatically causes someone to look at it and see whether that means that the feature is done,
 and then close it out if it is." **The answer from the record, the session's reading:**
 
-- **Features with all their work done do sit open: measured, the answer put to him.** A feature closes when every task is ticked, or
+- **Features with all their work done do sit open: measured, the session puts the answer to him.** A feature closes when every task is ticked, or
   when its status line opens `Done`, `Superseded by NNN` or `Withdrawn` (`docs/spec-kit-and-reviews.md`); a tick that would tick a
   feature's last open boxes runs the closing check first (`rust/gate/crates/task/src/tick.rs`, feature 375 FR-009/FR-014), which
   owes the feature's `report.md`. A feature's GM review box (`[lands-open]`) is the GM's to tick, so a feature whose other boxes
@@ -56,7 +56,7 @@ and then close it out if it is." **The answer from the record, the session's rea
 
 ## Requirements
 
-- **FR-001 What it holds.** 470's open T86 (here T01); whatever of 468 is still open when 468 closes (FR-005); the review findings
+- **FR-001 What it holds.** 470's open T86 (here T01); whatever of 468 is still open when 468 closes (FR-005; none was); the review findings
   on 468's and 470's changes filed from 2026-12-06 on (FR-006); and one task of its own, T02 (FR-007). (T03, filed for flagging
   large or growing features, is withdrawn: Why.) `request.md`: "477 receives feature 470's open T86 and whatever of feature 468 is
   open when it closes ..., each with its plan section and a pointer from its old box, none dropped; review findings on 468's and
@@ -110,7 +110,7 @@ and then close it out if it is." **The answer from the record, the session's rea
 ## Out of scope
 
 Closing 463 and 449, and step 11 as its own feature (features 476 and 478). Any design of a moved task's own: each carries its own
-plan section. 468's open tasks while they are open in 468. Flagging a large or growing feature: the question is the
+plan section. 468's open tasks while they were open in 468 (none was open at its close, FR-005). Flagging a large or growing feature: the question is the
 process reviewer's (Why), and no task here holds it. Closing a feature automatically, or flagging one whose only open box is its
 GM review: the GM's to decide on the measured answer the session puts to him (Why), and no task here holds it. Routing the findings on any
 closed feature but 468 and 470 (another feature's to its follow-ups feature, or a closed feature with none to a fallback): not
