@@ -89,3 +89,4 @@ T84 fix crates=rust/guard/shared files=rust/guard/shared/src/tree/py_c/tests.rs,
 T82 fix crates=rust/gate/crates/land files=rust/gate/crates/land/src/land/tests waits=T32 note=27 land tests in no unit's files; reuse land/tests/layout.rs coordinator() and the R0 sim patch; before R0
 T85 fix crates=rust/gate/crates/measure files=rust/gate/crates/measure/src waits=T79 note=17 measure tests on old-shape worlds; before R0; after T79 (same crate)
 T86 fix crates=rust/gate/crates/task files=rust/gate/crates/task/src waits=T49,T50 note=102 task-crate tests on old-shape worlds; use T48's layout_world; before R0
+T87 fix crates=- files=Makefile note=Makefile's 'the clone' wording
