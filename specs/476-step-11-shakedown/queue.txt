@@ -84,3 +84,5 @@ T80 fix crates=rust/guard/shared files=rust/guard/shared/src/builder_pool.rs wai
 T78 fix crates=rust/guard/shared,rust/gate/crates/ci files=rust/guard/shared/src/tiers.rs,rust/gate/crates/ci/src/ci/switches/tests.rs note=switches heading's 'clone' wording
 T79 fix crates=rust/gate/crates/measure files=rust/gate/crates/measure/src/measure/events.rs waits=T39 note=measure's session-clone log readers; after T39 (same crate)
 T81 fix crates=rust/gate/crates/owed files=rust/gate/crates/owed/src/answers.rs note=answers.rs's .clones sibling-store walk and adopt(), before R0
+T83 fix crates=rust/guard/shared files=rust/guard/shared/src/tree/verdict.rs note=verdict.rs's old-shape wording; R0 holds the same file, so the overlap keeps them apart
+T84 fix crates=rust/guard/shared files=rust/guard/shared/src/tree/py_c/tests.rs,rust/guard/shared/src/tree/program/tests.rs note=old-shape test paths
