@@ -209,6 +209,25 @@ pub fn cli_in(args: &[String], tools: &Tools, cwd: &Path) -> Reply {
     }
 }
 
+/// What feature `d` owes its close check (477 T07): the reasons `close-check <d>` prints, the closing list the gate's own tree's
+/// (`L7R_GATE_TREE`), else the tree holding `d`. The gate's entry hands it to the state rule (`speckit::ask_close_check`), which
+/// asks it of a feature whose only open box is the GM review, so that one reads closed only where the push would let it close.
+///
+/// # Errors
+/// What the check raised.
+pub fn owed(d: &Path, impl_check: ImplCheck) -> Result<Vec<String>, String> {
+    let specs = d.parent().unwrap_or(d).to_path_buf();
+    let tree = std::env::var_os("L7R_GATE_TREE").map_or_else(
+        || specs.parent().unwrap_or(&specs).to_path_buf(),
+        PathBuf::from,
+    );
+    let tools = Tools {
+        tree: &tree,
+        impl_check,
+    };
+    Ok(reasons(&tools, &specs, &[d.to_path_buf()])?.each.concat())
+}
+
 /// `l7r-gate close-check ...` in the working directory, the closing list the gate's own tree's (`L7R_GATE_TREE`), `impl_check` the
 /// implementation check the binary hands in (`claims` builds on `reviews`, below this crate; feature 449 T132).
 #[must_use]

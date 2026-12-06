@@ -115,6 +115,11 @@ fn gate_tree() -> PathBuf {
     std::env::var_os("L7R_GATE_TREE").map_or_else(top, PathBuf::from)
 }
 
+/// What feature `d` owes its close check, the claims crate's implementation check handed in (477 T07; `close_check::owed`).
+fn close_owed(d: &Path) -> Result<Vec<String>, String> {
+    close_check::owed(d, claims::impl_check::missing_each)
+}
+
 /// The working directory, where the landing, the lane (feature 461 T11: `make lane`, from any tree of the clone), `claim` and
 /// `make-docs` start.
 fn here() -> PathBuf {
@@ -181,6 +186,8 @@ pub fn cli_os(args: &[std::ffi::OsString]) -> Reply {
 /// The command line. `--version` is the one subcommand until the first port lands; an unknown one is refused by name, so a recipe that names a tool not yet ported fails rather than passes.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
+    // the state rule's close check (477 T07): a feature whose only open box is the GM review reads closed only where it passes
+    l7r_shared::speckit::ask_close_check(close_owed);
     match args.first().map(String::as_str) {
         Some("stamp") => stamp::cli(
             &args[1..],
@@ -295,6 +302,26 @@ pub fn cli(args: &[String]) -> Reply {
 mod tests {
     use super::cli;
     use std::path::Path;
+
+    /// 477 T07: the binary hands the state rule its close check, the claims crate's implementation check in it - a feature whose only
+    /// open box is the GM review and that owes its close check (here, its report) reads in progress through any subcommand.
+    #[test]
+    fn the_state_rule_asks_the_close_check_the_binary_hands_it() {
+        let root = l7r_shared::tempdir::TempDir::new("gate-close-owed");
+        let d = root.join("specs/200-a");
+        std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(d.join("spec.md"), "# A\n").unwrap();
+        std::fs::write(d.join("tasks.md"), "- [x] T1 a\n- [ ] GM review\n").unwrap();
+        assert_eq!(
+            super::close_owed(&d).unwrap(),
+            ["200-a has no report.md - `make feature-report F=200 WRITE=1` writes it (FR-009)"]
+        );
+        let at = d.to_string_lossy().into_owned();
+        let r = cli(&["speckit-todo".to_owned(), "--state".to_owned(), at]);
+        assert_eq!(r.stdout, "in progress\n", "{}", r.stderr);
+        std::fs::write(d.join("report.md"), "r").unwrap();
+        assert!(super::close_owed(&d).unwrap().is_empty());
+    }
 
     /// The bytes' door (feature 449 T143): `log guard` reached with its arguments as bytes, anything else as text, a byte that is not
     /// UTF-8 refused outside `log guard`.

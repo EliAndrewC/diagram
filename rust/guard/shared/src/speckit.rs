@@ -32,7 +32,7 @@
 //! the command prints as the traceback did.
 
 use std::path::{Component, Path, PathBuf};
-use std::sync::LazyLock;
+use std::sync::{LazyLock, OnceLock};
 
 use fancy_regex::Regex;
 use serde_json::Value;
@@ -401,6 +401,63 @@ pub fn gm_box_open(tasks: &str) -> bool {
     GM_BOX.is_match(tasks).unwrap_or(false)
 }
 
+/// What a feature directory owes its close check: `l7r-gate close-check`'s reasons for it (none: it may close), or what the check
+/// raised. The check (`reviews::closing` with the claims crate's implementation check) lives in the gate's crates, above this one, so
+/// the gate hands it in once a process ([`ask_close_check`]); a process that hands in none (the guard's) reads the arm as 477 T04 did.
+pub type CloseOwed = fn(&Path) -> Result<Vec<String>, String>;
+
+/// The close check handed in by the gate's entry, asked by the state rule's GM-box arm (477 T07).
+static CLOSE_OWED: OnceLock<CloseOwed> = OnceLock::new();
+
+/// Hand the state rule its close check (477 T07): the first one handed in holds for the process.
+pub fn ask_close_check(owed: CloseOwed) {
+    let _ = CLOSE_OWED.set(owed);
+}
+
+/// What `d` owes its close check, said as the state's why (`owes 3 implementation-check entries (...)`), or `None` where it passes or
+/// no check was handed in. A check that raises closes nothing: its last line is the why.
+fn owes(d: &Path) -> Option<String> {
+    let asked = format!("(l7r-gate close-check specs/{})", py_name(d));
+    let reasons = match CLOSE_OWED.get().map_or(Ok(Vec::new()), |f| f(d)) {
+        Ok(r) if r.is_empty() => return None,
+        Ok(r) => r,
+        Err(why) => {
+            let last = why.rsplit('\n').next().unwrap_or_default();
+            return Some(format!("its close check raised: {last} {asked}"));
+        }
+    };
+    let entries = reasons
+        .iter()
+        .filter(|r| r.contains(" owes its implementation check (feature 378): "))
+        .count();
+    let other = reasons.len() - entries;
+    let plural =
+        |n: usize, one: &str, many: &str| format!("{n} {}", if n == 1 { one } else { many });
+    let parts: Vec<String> = [
+        (
+            entries,
+            plural(
+                entries,
+                "implementation-check entry",
+                "implementation-check entries",
+            ),
+        ),
+        (
+            other,
+            plural(
+                other,
+                "other close-check reason",
+                "other close-check reasons",
+            ),
+        ),
+    ]
+    .into_iter()
+    .filter(|(n, _)| *n > 0)
+    .map(|(_, said)| said)
+    .collect();
+    Some(format!("owes {} {asked}", parts.join(", ")))
+}
+
 /// The state rule over the spec's text and the directory's tasks: (state, why, ticked, total).
 fn state_parts(d: &Path, spec: &str) -> Result<(String, String, usize, usize), String> {
     // the ticked tasks archived in tasks-done.md count as they did in tasks.md (feature 449 T142): a feature whose every task moved
@@ -418,11 +475,15 @@ fn state_parts(d: &Path, spec: &str) -> Result<(String, String, usize, usize), S
     } else if total > 0 && ticked == total {
         ("closed", "every task ticked".to_owned())
     } else if total > 0 && ticked + 1 == total && gm_box_open(&tasks) && gm_rows(d)? == 0 {
-        // 477 T04: landed, the GM's box the one open and no row of his to review (none filed, or every one reviewed)
-        (
-            "closed",
-            "every task ticked; no GM row to review".to_owned(),
-        )
+        // 477 T04: landed, the GM's box the one open and no row of his to review (none filed, or every one reviewed) - closed only
+        // when its close check passes too (477 T07: 385 and 413 owed implementation-check entries)
+        match owes(d) {
+            None => (
+                "closed",
+                "every task ticked; no GM row to review".to_owned(),
+            ),
+            Some(why) => ("in progress", why),
+        }
     } else if total > 0 && ticked + 1 == total && holding(d)?.is_empty() && gm_rows(d)? > 0 {
         // feature 375 FR-012: landed, the GM's box open
         (

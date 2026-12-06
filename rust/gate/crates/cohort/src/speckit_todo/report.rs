@@ -37,6 +37,17 @@ fn line(f: &Feature, extra: &str) -> String {
     format!("  {}", parts.join("  "))
 }
 
+/// An open row's why: an in-progress feature's alone - what its close check owes, where its only open box is the GM review (477 T07);
+/// the other open states' rows say none, as before, and so does a row a clone holds (its why the clone's reading, its state this
+/// tree's: a feature done there is listed in progress here).
+fn open_why(f: &Feature) -> &str {
+    if f.state == "in progress" && f.clone.is_empty() {
+        &f.why
+    } else {
+        ""
+    }
+}
+
 fn by_stage(group: &[&Feature], out: &mut Vec<String>) {
     for stage in STAGES.iter().copied().chain([""]) {
         let staged: Vec<&&Feature> = group.iter().filter(|f| f.owed == stage).collect();
@@ -49,7 +60,7 @@ fn by_stage(group: &[&Feature], out: &mut Vec<String>) {
             stage
         };
         out.push(format!("  owed at {named} ({})", staged.len()));
-        out.extend(staged.iter().map(|f| format!("  {}", line(f, ""))));
+        out.extend(staged.iter().map(|f| format!("  {}", line(f, open_why(f)))));
     }
 }
 
@@ -74,7 +85,7 @@ fn by_affects(group: &[&Feature], tags: &[String], out: &mut Vec<String>) {
             tag
         };
         out.push(format!("  affects {named} ({})", tagged.len()));
-        out.extend(tagged.iter().map(|f| format!("  {}", line(f, ""))));
+        out.extend(tagged.iter().map(|f| format!("  {}", line(f, open_why(f)))));
     }
 }
 

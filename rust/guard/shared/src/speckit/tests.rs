@@ -202,6 +202,83 @@ fn a_feature_whose_one_open_box_is_the_gm_review_with_no_row_to_review_is_closed
     ));
 }
 
+/// The close check's stand-in for these tests: the lines of the directory's `close-owed` (none where it is absent), or a raise where
+/// it says `raise`. Handed in once for the test process, as the gate's entry hands in the real one.
+fn owed_in_fixture(d: &Path) -> Result<Vec<String>, String> {
+    let text = std::fs::read_to_string(d.join("close-owed")).unwrap_or_default();
+    if text == "raise" {
+        return Err("ValueError: the claims are unreadable\nimpl_check.missing raised".to_owned());
+    }
+    Ok(text.lines().map(str::to_owned).collect())
+}
+
+/// 477 T07 (amended by the coordinator 2026-12-06): a feature whose one open box is the GM review reads closed only when its close
+/// check passes too - 385 and 413 read closed under T04 while `l7r-gate close-check` named 3 and 23 owed implementation-check entries,
+/// so a push touching either was refused. One that owes reads in progress, its why naming what it owes.
+#[test]
+fn a_feature_whose_one_open_box_is_the_gm_review_reads_closed_only_when_its_close_check_passes() {
+    ask_close_check(owed_in_fixture);
+    let (_d, at) = repo("gm-close");
+    let d = at.join("specs/385-x");
+    let read = |d: &Path| {
+        let f = feature(d, &vocab()).unwrap();
+        (f.state, f.why)
+    };
+    let said = |state: &str, why: &str| (state.to_owned(), why.to_owned());
+    put(
+        &d,
+        "tasks.md",
+        "- [x] T01 a\n- [ ] GM review (make gm-reviewed F=385) [lands-open]\n",
+    );
+    // the check passes: closed, as T04 read it
+    assert_eq!(
+        read(&d),
+        said("closed", "every task ticked; no GM row to review")
+    );
+    // one implementation-check entry owed
+    let entry =
+        "385-x owes its implementation check (feature 378): 0123 changed, no claim cites it\n";
+    put(&d, "close-owed", entry);
+    assert_eq!(
+        read(&d),
+        said(
+            "in progress",
+            "owes 1 implementation-check entry (l7r-gate close-check specs/385-x)"
+        )
+    );
+    assert_eq!(state(&d).unwrap(), "in progress");
+    // three, and a reason of another kind
+    let more = format!("385-x has no report.md - `make feature-report F=385 WRITE=1` writes it (FR-009)\n{entry}{entry}{entry}");
+    put(&d, "close-owed", &more);
+    assert_eq!(
+        read(&d),
+        said(
+            "in progress",
+            "owes 3 implementation-check entries, 1 other close-check reason (l7r-gate close-check specs/385-x)"
+        )
+    );
+    put(&d, "close-owed", "385-x has no report.md\n");
+    assert_eq!(
+        read(&d).1,
+        "owes 1 other close-check reason (l7r-gate close-check specs/385-x)"
+    );
+    // a check that raises closes nothing
+    put(&d, "close-owed", "raise");
+    assert_eq!(
+        read(&d),
+        said(
+            "in progress",
+            "its close check raised: impl_check.missing raised (l7r-gate close-check specs/385-x)"
+        )
+    );
+    // every task ticked, or an unreviewed row: the check is not this rule's to ask
+    put(&d, "tasks.md", "- [x] T01 a\n- [x] GM review\n");
+    assert_eq!(read(&d), said("closed", "every task ticked"));
+    put(&d, "tasks.md", "- [x] T01 a\n- [ ] GM review\n");
+    put(&d, "gm-review.jsonl", "{\"row\": 1}\n");
+    assert_eq!(read(&d).0, "done - GM review pending");
+}
+
 #[test]
 fn the_state_rule_reads_the_status_line_and_the_column_zero_boxes() {
     let (_d, at) = repo("state");

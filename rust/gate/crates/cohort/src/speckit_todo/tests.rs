@@ -510,3 +510,61 @@ fn the_coordinator_s_worktree_reads_the_main_checkout_s_clones() {
     );
     assert!(!r.stdout.contains("in b-b1"), "{}", r.stdout);
 }
+
+/// The implementation check's stand-in: one entry owed by a feature whose name ends `-owes`, none by any other.
+#[expect(clippy::unnecessary_wraps, reason = "an `ImplCheck`")]
+fn owes_one(dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {
+    Ok(dirs
+        .iter()
+        .map(|d| {
+            let n = d.file_name().unwrap().to_string_lossy().into_owned();
+            if n.ends_with("-owes") {
+                vec![format!(
+                    "{n} owes its implementation check (feature 378): 0123 changed"
+                )]
+            } else {
+                Vec::new()
+            }
+        })
+        .collect())
+}
+
+fn owed_here(d: &Path) -> Result<Vec<String>, String> {
+    crate::close_check::owed(d, owes_one)
+}
+
+/// 477 T07: a feature whose one open box is the GM review, no row left to review, lists under IN PROGRESS while its close check owes
+/// (385 owed 3 implementation-check entries, 413 owed 23), the row saying what it owes; one that passes lists under CLOSED.
+#[test]
+fn a_gm_box_feature_owing_its_close_check_lists_in_progress_saying_what_it_owes() {
+    l7r_shared::speckit::ask_close_check(owed_here);
+    let dir = repo("todo-close-owed");
+    put(&dir, ".specify/affects.json", VOCAB);
+    for name in ["7-owes", "8-passes"] {
+        put(
+            &dir,
+            &format!("specs/{name}/spec.md"),
+            "# It\n**Affects**: tooling\n",
+        );
+        put(&dir, &format!("specs/{name}/report.md"), "r");
+        put(
+            &dir,
+            &format!("specs/{name}/tasks.md"),
+            "- [x] T1 a\n- [ ] GM review (make gm-reviewed F=7) [lands-open]\n",
+        );
+    }
+    let r = run(&dir, &["--root", &dir.to_string_lossy(), "--all"]);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(
+        r.stdout.contains("IN PROGRESS (1)\n  owed at now (1)\n    7-owes  It  1/2  [tooling]  owes 1 implementation-check entry (l7r-gate close-check specs/7-owes)\n"),
+        "{}",
+        r.stdout
+    );
+    assert!(r
+        .stdout
+        .contains("CLOSED (1)\n  8-passes  It  every task ticked; no GM row to review\n"));
+    let by = run(&dir, &["--root", &dir.to_string_lossy(), "--by-affects"]);
+    assert!(by
+        .stdout
+        .contains("    7-owes  It  1/2  [tooling]  owes 1 implementation-check entry"));
+}
