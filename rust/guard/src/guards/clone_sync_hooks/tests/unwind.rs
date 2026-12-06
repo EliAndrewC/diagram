@@ -6,12 +6,11 @@
 
 use std::path::Path;
 
-use super::layout::switched;
 use super::{git, refused, script, World};
 
 /// `tree` commits `f` as `ours` and the mirror commits it as `theirs`, `origin/main` following, so a merge of main into `tree` stops
 /// on `f`; the tree's sync script is that merge.
-fn conflicting(w: &World, tree: &Path, merge: &str) {
+pub(super) fn conflicting(w: &World, tree: &Path, merge: &str) {
     std::fs::write(tree.join("f"), "ours\n").unwrap();
     git(tree, &["add", "f"]);
     git(tree, &["commit", "-q", "-m", "ours"]);
@@ -19,7 +18,7 @@ fn conflicting(w: &World, tree: &Path, merge: &str) {
     git(&w.main, &["add", "f"]);
     git(&w.main, &["commit", "-q", "-m", "theirs"]);
     git(&w.main, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    git(tree, &["fetch", "-q", "origin"]);
+    w.fetch();
     let path = tree.join("scripts/sync-with-main.sh");
     let _ = std::fs::remove_file(&path);
     script(
@@ -29,34 +28,15 @@ fn conflicting(w: &World, tree: &Path, merge: &str) {
 }
 
 /// The tree as the hook found it: no merge in progress and nothing uncommitted.
-fn as_it_was(tree: &Path) -> bool {
+pub(super) fn as_it_was(tree: &Path) -> bool {
     !git(tree, &["rev-parse", "-q", "--verify", "MERGE_HEAD"]).ok()
         && git(tree, &["status", "--porcelain"]).out.trim().is_empty()
 }
 
 #[test]
-fn a_clones_sync_in_that_stops_on_a_conflict_is_aborted_and_the_files_named() {
-    let w = World::new("unwind-clone");
-    w.claim("s", &w.clone);
-    conflicting(&w, &w.clone, "origin/main");
-    let head = git(&w.clone, &["rev-parse", "HEAD"]).out;
-    let said = w.prompt("s", "");
-    assert!(as_it_was(&w.clone), "{said}");
-    assert_eq!(git(&w.clone, &["rev-parse", "HEAD"]).out, head);
-    let c = w.clone.display();
-    assert_eq!(
-        said,
-        format!(
-            "clone-sync: the auto sync-in could not finish in {c}. Its merge stopped on a conflict in f and was aborted. Resolve it \
-by hand: cd {c} && scripts/sync-with-main.sh sync-in"
-        )
-    );
-}
-
-#[test]
 fn the_coordinators_sync_in_that_stops_on_a_conflict_is_aborted_and_left_to_the_repair() {
     let w = World::new("unwind-coordinator");
-    let tree = switched(&w);
+    let tree = w.clone.clone();
     conflicting(&w, &tree, "main");
     let t = tree.display();
     let why = "Its merge stopped on a conflict in f and was aborted. \
