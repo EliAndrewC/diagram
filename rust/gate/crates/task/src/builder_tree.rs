@@ -697,7 +697,7 @@ fn warmed(
     let fixup = at
         .filter(|r| r.starts_with(start::BATCH))
         .map(|r| prewarm::kept_by(p, r));
-    prewarm::start(p, tree, (base, based), prewarm::By::Handout { fixup }, env)
+    prewarm::start(p, tree, (base, based), &prewarm::By::Handout { fixup }, env)
 }
 
 /// A cold handout built on its tasks' done commits as a warm one is (found by 461 T96: it applied none, so a repair's or a closing

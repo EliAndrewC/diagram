@@ -44,9 +44,8 @@ const ASKED: [(&str, &str); 2] = [("T203", "40713d3ab9"), ("T222", "02cb921198")
 
 const USAGE: &str = "usage: l7r-gate measure fixup-reruns --lane <l7r-lane dir> [--repo <dir>] [--since ISO] [--until ISO]\n";
 
-/// One `beside` line: its head, its minutes and its attempt log's file name.
+/// One `beside` line: its minutes and its attempt log's file name.
 struct Beside {
-    head: String,
     minutes: Option<f64>,
     log: String,
 }
@@ -68,7 +67,6 @@ struct Batch {
 fn beside(e: &Value) -> Beside {
     let log = e["attempt"].as_str().unwrap_or_default();
     Beside {
-        head: e["head"].as_str().unwrap_or_default().to_owned(),
         minutes: e["minutes"].as_f64(),
         log: log.rsplit('/').next().unwrap_or_default().to_owned(),
     }
@@ -299,16 +297,27 @@ fn rows(out: &mut String, b: &Batch, lane: &Path, holds: &dyn Fn(&str, &str) -> 
         secs(cover.whole)
     );
     let kept_crates: BTreeSet<&String> = checks.iter().flat_map(|c| &c.kept).collect();
-    let verdict = match &b.next {
+    let verdict = next_gate(b, &read, &hooks.kept, &kept_crates);
+    let _ = writeln!(out, "  next batch's first gate: {verdict}");
+}
+
+/// Whether the next batch's first gate went red in a suite or crate the fix-up's re-run kept.
+fn next_gate(
+    b: &Batch,
+    attempt: &dyn Fn(&str) -> String,
+    kept_suites: &BTreeSet<String>,
+    kept_crates: &BTreeSet<&String>,
+) -> String {
+    match &b.next {
         None => "no later batch yet".to_owned(),
         Some((n, None)) => format!("{n}: no gate of it on the log yet"),
         Some((n, Some(log))) => {
-            let next = read(log);
+            let next = attempt(log);
             let failed = logs::hooks(&next).failed;
             let crates: Vec<Check> = logs::checks(&next);
             let red: Vec<&str> = failed
                 .iter()
-                .filter(|s| hooks.kept.contains(*s))
+                .filter(|s| kept_suites.contains(*s))
                 .chain(
                     crates
                         .iter()
@@ -323,8 +332,7 @@ fn rows(out: &mut String, b: &Batch, lane: &Path, holds: &dyn Fn(&str, &str) -> 
                 format!("{n}: RED in kept {}", red.join(", "))
             }
         }
-    };
-    let _ = writeln!(out, "  next batch's first gate: {verdict}");
+    }
 }
 
 /// The report over `lane`'s log in `window`, `holds` asked whether a runner build holds a commit.

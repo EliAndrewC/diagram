@@ -596,7 +596,7 @@ fn a_plain_carry_s_end_that_does_not_verify_puts_the_work_back() {
 /// kept at `refs/l7r/base/<feature>-<tasks>` or recorded as the registry's `base` - which `staging`'s chain never held. Its HEAD is
 /// the handout's, not a commit made by hand: a world whose tree stands on such a base, `staging` holding a line the base lacks.
 fn based_world(tag: &str) -> (TempDir, PathBuf, PathBuf, String, String) {
-    let (dir, root, tree, staging, main) = main_world(tag, false);
+    let (dir, root, tree, staging, _main) = main_world(tag, false);
     let first = git(&root, &["rev-parse", &format!("{staging}^")]);
     let base = on(
         &root,

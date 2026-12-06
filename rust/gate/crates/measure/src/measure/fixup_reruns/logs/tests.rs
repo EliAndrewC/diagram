@@ -27,7 +27,13 @@ fn shards_their_suites_and_their_price() {
     let p = priced(&ran, &kept);
     assert_eq!(p.shards, 2);
     assert!((p.seconds - 544.8).abs() < 1e-9 && (p.longest - 530.3).abs() < 1e-9);
-    assert_eq!(Spent::of(&[]), Spent::default());
+    // one instantiation over a slice, so its fold's closure is reached by the shards given and its seed by none
+    let none: &[f64] = &[];
+    assert_eq!(Spent::of(none), Spent::default());
+    let two: &[f64] = &[2.0, 1.0];
+    let s = Spent::of(two);
+    assert_eq!(s.shards, 2);
+    assert!((s.seconds - 3.0).abs() < 1e-9 && (s.longest - 2.0).abs() < 1e-9);
 }
 
 #[test]

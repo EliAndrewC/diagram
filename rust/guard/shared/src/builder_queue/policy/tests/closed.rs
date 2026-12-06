@@ -124,4 +124,24 @@ fn only_a_box_filed_after_the_close_is_named() {
         names,
         ["9135 T2", "9135 T3", "9135 T4", "9135 T5", "9134 T6", "9134 T7"]
     );
+    // at hand-in-base `staged` the queue reads staging's tip, not the tree: the close dated there, and of the boxes only T6, which
+    // staging holds (9135 and T7 are uncommitted)
+    put(
+        &clone.join(crate::switches::FILE),
+        r#"{"hand-in-base": {"state": "staged"}}"#,
+    );
+    let ran = crate::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(&clone)
+            .args(["update-ref", crate::builder_queue::facts::STAGING, "HEAD"]),
+    )
+    .unwrap();
+    assert!(ran.status.success(), "{ran:?}");
+    let r = ranked(&clone, "");
+    let staged: Vec<String> = policy_closed::passed(&clone, &r)
+        .into_iter()
+        .map(|p| p.name)
+        .collect();
+    assert_eq!(staged, ["9134 T6"]);
 }
