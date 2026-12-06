@@ -1,0 +1,18 @@
+# 468 T223: fix-up batches after T205's reading (2026-12-05 21:45Z) to 2026-12-06 02:45Z, read from /diagram/.git/l7r-lane/lane.jsonl
+# and /diagram/.git/l7r-lane/attempts/*.log. Seconds are as each log prints them; suite-s = the sum of the `hooks-test: ran` line's
+# shard seconds (a load measure: the shards run side by side); "longest" = that line's first (largest) entry.
+#
+# batch    runner build (T203/T222)  reds answered (fixup line + appended)                         red attempt      fix-up re-run (beside on the fixed commit)                                          landing run
+#                                                                                                  min  hooks shards/suite-s/longest   min  hooks kept/run-shards/unchanged  suite-s longest  cover ran/unch/kept  cover s  rc kept  min  code
+lane-217   fb59ba506d (y/n)          lane lint                                                     6.9  55/940/-                      -    (not a sample: runner without T222; its re-run was its landing run 1, 9.6 min)                          9.6  0
+lane-218   acb4bc2daa (y/y)          review f268 scope, f269 prose, f270 prose                     8.9  76/1526/140                   4.1  36/0/38                          0        -        5/30/0               155.8    0        8.7  0
+lane-219   bcdc1207a1 (y/y)          lane lint; + guard/shared lint, 4 cover-run, review f277 scope 16.1 68/2071/519                   6.1  61/9/4                           52       17       34/1/0               242.8    0        6.0  0
+lane-220   12e3c302f2 (y/y)          lane lint; + task lint, guard lint, 5 cover-run, f279 scope,  15.3 72/2923/530                   9.8  47/25/4                          299      64       34/1/0               418.6    0        9.9  0
+                                     f280 scope, f281 prose
+lane-221   ef17120ac4 (y/y)          lane, rustc, task lint; + 1 cover-run, f283 scope, f284 redo  13.5 52/1259/211                   6.3  66/4/4                           31       16       34/1/0               231.3    0        3.0  0
+lane-222   07e9224c93 (y/y)          task builder_queue/tests.rs cover-run                         14.4 77/1577/144                   (fix-up r268 still running at 02:45Z)
+#
+# Kept suites priced at the red attempt (their shards' seconds there): lane-218 43 shards 1270 s (longest 140); lane-219 65 shards
+# 2049 s (519); lane-220 52 shards 2472 s (530); lane-221 52 shards 1259 s (211; 19 of its 66 kept suites stood unchanged at the red
+# attempt). Next batch's first gate: lane-219, 220, 221 and 222's beside-1 logs - every hooks suite green (61+13, 65+9, 47+27, 70+4);
+# no crate check was kept, so none could go red as kept.

@@ -1386,6 +1386,15 @@ stamp beside kept suites), cost 11.8 more gate minutes and a wrongful ejection, 
 misattribution filed as 468 T218. The reach rule's saving is unmeasured: measured again under 468 T223 once 6 or more batches run
 at `fixup-partial` with T222 fixed. What would reopen the value: a later gate red in a crate or suite a re-run kept.
 
+**Measured again, 4 of 6** (468 T223, 2026-12-06 ~03:00Z; `dev/measurements/2026-12-06/468-t223-partial-rerun/results.md`,
+its table `reruns.txt`): lane-218 to lane-221 ran with T222 in the runner (lane-222's fix-up still running). Each answered a tier
+review's red, which has no class, so the reach rule alone decided. GUARD SUITES: 36, 61, 47 and 66 of 74 kept, re-runs ran 0 to
+299 suite-seconds against 1,259 to 2,923 at the red attempt, no later gate red in a kept suite, every landing pushed. CRATE CHECKS:
+0 kept in all four - the `reach` test reads the stamp key's own inputs, so an unreached crate already stands unchanged; rust
+cover (156 to 419 s, 34 crates where a fix-up touched rust/guard/shared) was the re-run's longest step. Re-runs 4.1, 6.1, 9.8, 6.3
+min. The knob stays `fixup-partial`; the rest measured under 468 T252 (by 468 T251's `measure fixup-reruns`), a review red's class
+row priced as 468 T253.
+
 ## One repair builder for promotion's ejected commits (the GM, 2026-12-05)
 
 **DECIDED** (the GM, ~18:00Z, dictated: "I actually would like you to make this change now before we move forward"), after he
