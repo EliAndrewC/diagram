@@ -44,8 +44,17 @@ and then close it out if it is." **The answer from the record, the session's rea
   the five are listed under `IN PROGRESS` and not with 468 was not established. So the answer to "is that something that we are
   missing that we need?" is not that no gap exists: features with no open work but the GM's review are not closed or flagged as
   such. Whether to close them, or have the tooling close or flag such a feature on its last tick, is the GM's to decide; the
-  session puts this measured answer to him in its own message (its ruling, 2026-12-06), and this feature holds no requirement or
-  task for it.
+  session puts this measured answer to him in its own message (its ruling, 2026-12-06).
+- **A feature with nothing left for the GM to review reads closed (T04).** The GM, 2026-12-06 14:51 UTC (verbatim, the
+  coordinating session's transcript, kept in `request.md`), on the five: "Do those five features have actual questions which are
+  waiting for my review? Or is it just that there was, at some point, something escalated as needing my review, but when you look
+  at it now, it seems obvious that I don't actually need to be asked?" None had a row waiting (431, 450 and 453 none filed; 385's
+  108 and 413's 2 all reviewed). The session answered him that a feature whose only open box is the GM review, with no
+  gm-review.jsonl row left unreviewed, would close itself, and a feature with unreviewed rows stays listed for him; he did not
+  object. The GM's words are a question, not a ruling in those terms: reading them with his "close it out if it is" (above) as
+  leave to close such a feature is the session's. The close is a reading of the state (`make speckit-todo`, the feature-approval
+  guard), never a tick of the box; ticking the box (T08) and asking the close check first (T07) are tasks here. Closing a feature
+  on its last tick in any other case is not.
 - **Whether a large or long-running feature is a problem is an open question, gone to the process reviewer.** The session had
   proposed a tooling task here to flag large or growing features; the GM, 2026-12-06 (verbatim, as kept in
   `specs/449-rust-codebase/port-talk-gm-goal.md`): "I think that rather than just presuming that we should do this in a tooling
@@ -111,8 +120,9 @@ and then close it out if it is." **The answer from the record, the session's rea
 
 Closing 463 and 449, and step 11 as its own feature (features 476 and 478). Any design of a moved task's own: each carries its own
 plan section. 468's open tasks while they were open in 468 (none was open at its close, FR-005). Flagging a large or growing feature: the question is the
-process reviewer's (Why), and no task here holds it. Closing a feature automatically, or flagging one whose only open box is its
-GM review: the GM's to decide on the measured answer the session puts to him (Why), and no task here holds it. Routing the findings on any
+process reviewer's (Why), and no task here holds it. Closing a feature automatically in any case but one whose only open box is
+its GM review with no row left for him (T04, T07, T08, read from the GM's question of 2026-12-06 14:51 UTC, Why): the GM's to
+decide on the measured answer the session puts to him (Why), and no task here holds it. Routing the findings on any
 closed feature but 468 and 470 (another feature's to its follow-ups feature, or a closed feature with none to a fallback): not
 asked for, and T02 does not reach it without the GM's approval.
 
