@@ -10,7 +10,7 @@ use super::{common_of, env, layout_world, pool_of, words};
 use crate::builder_tree::run;
 
 fn registry(root: &Path) -> String {
-    std::fs::read_to_string(common_of(&root).join("builder-pool.json")).unwrap_or_default()
+    std::fs::read_to_string(common_of(root).join("builder-pool.json")).unwrap_or_default()
 }
 
 #[test]

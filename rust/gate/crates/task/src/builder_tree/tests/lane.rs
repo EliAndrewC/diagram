@@ -27,7 +27,7 @@ fn picking(tree: &Path) -> bool {
 }
 
 fn registry(root: &Path) -> String {
-    std::fs::read_to_string(common_of(&root).join("builder-pool.json")).unwrap_or_default()
+    std::fs::read_to_string(common_of(root).join("builder-pool.json")).unwrap_or_default()
 }
 
 #[test]
@@ -274,7 +274,7 @@ fn the_knob_names_another_tree_and_the_pool_holds_one_lane() {
 }
 
 fn lane_log(root: &Path, lines: &[&str]) {
-    let dir = common_of(&root).join("l7r-lane");
+    let dir = common_of(root).join("l7r-lane");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("lane.jsonl"), format!("{}\n", lines.join("\n"))).unwrap();
 }

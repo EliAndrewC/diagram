@@ -7,7 +7,7 @@ use crate::builder_tree::run;
 
 /// The lane's repair `id` of 9001 `task`, ejected from lane-1 and owed, written into `root`'s lane files (as `memuse.rs`'s).
 fn owe(root: &std::path::Path, id: &str, task: &str) {
-    let lane = common_of(&root).join("l7r-lane");
+    let lane = common_of(root).join("l7r-lane");
     std::fs::create_dir_all(&lane).unwrap();
     let append = |file: &str, line: String| {
         let path = lane.join(file);
@@ -150,7 +150,7 @@ fn runner_knob(root: &std::path::Path) {
 
 /// The runner's `owed` line for repair `id`, moved, its builder started in `tree`.
 fn started(root: &std::path::Path, id: &str, tree: &str) {
-    let lane = common_of(&root).join("l7r-lane/lane.jsonl");
+    let lane = common_of(root).join("l7r-lane/lane.jsonl");
     let was = std::fs::read_to_string(&lane).unwrap();
     std::fs::write(&lane, format!("{was}{{\"utc\": \"2026-12-05T12:00:01Z\", \"event\": \"owed\", \"batch\": \"lane-1\", \"repair\": \"{id}\", \"line\": \"lane: ...\", \"moved\": true, \"builder\": \"{tree}\"}}\n")).unwrap();
 }

@@ -577,6 +577,16 @@ fn a_layout_tree_reads_the_checkout_s_logs_once() {
     }
     // a directory in no repository is no base, and no `.git` is joined onto it to find one
     assert!(bases(&d.join("nowhere"), &d.join("none/.clones")).is_empty());
+    // a clone under `clones` with a git directory of its own is read beside the root; one with none resolves to the mirror's, read once
+    let mirror = std::fs::canonicalize(d.path()).unwrap().join("mirror");
+    let clones = mirror.join(".clones");
+    std::fs::create_dir_all(mirror.join(".git")).unwrap();
+    std::fs::create_dir_all(clones.join("pool-a/.git")).unwrap();
+    std::fs::create_dir_all(clones.join("plain")).unwrap();
+    assert_eq!(
+        bases(&main, &clones),
+        vec![main.clone(), mirror.clone(), clones.join("pool-a")]
+    );
 }
 
 /// Feature 471 T10: a test build's link heal (451 T336's `link-heal` line, inside its `build` line's span) is counted by task with
