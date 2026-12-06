@@ -57,6 +57,10 @@ fn a_snapshot_putting_a_task_id_on_a_second_line_is_held_red_and_owed_once() {
     let named = said.contains("specs/464-x: task id T126 is on two task lines");
     assert!(named, "{said}");
     assert!(said.contains("make file-staged"), "{said}");
+    assert!(
+        said.contains("remove the second line in the coordinator's tree, "),
+        "{said}"
+    );
     let attempt = std::fs::read_to_string(run["attempt"].as_str().unwrap()).unwrap();
     let kept = attempt.contains("== taken-ids ==\nspecs/464-x: task id T126");
     assert!(kept, "{attempt}");

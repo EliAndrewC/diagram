@@ -98,7 +98,9 @@ fn every_ground_that_does_not_stand_is_named_at_once_and_nothing_is_written() {
     let elsewhere = super::origin(&common, &dir.path().join(".git"), "go", NOW);
     assert_eq!(elsewhere.code, 2);
     assert!(
-        elsewhere.stderr.contains("a knob is set in the clone"),
+        elsewhere
+            .stderr
+            .contains("a knob is set in the coordinator's tree, whose"),
         "{}",
         elsewhere.stderr
     );
@@ -138,8 +140,9 @@ fn branches_behind_main_and_no_main_are_refused_with_their_fixes() {
         said.stderr
     );
     assert!(
-        said.stderr
-            .contains("  - origin/main names no commit - git fetch origin in the clone\n"),
+        said.stderr.contains(
+            "  - origin/main names no commit - git fetch origin in the coordinator's tree, "
+        ),
         "{}",
         said.stderr
     );

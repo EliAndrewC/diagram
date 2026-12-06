@@ -244,7 +244,8 @@ fn each_verdict_has_its_words() {
         std::fs::write(&p, v.to_string()).unwrap();
         verdict(&p).unwrap()
     };
-    assert!(say(json!({"skipped": "same", "rc": 0})).ends_with("skipped - same (D10)"));
+    let skip = json!({"skipped": "same", "rc": 0, "utc": "u", "commit": "c", "target": "t"});
+    assert_eq!(say(skip), "idle-tests: ran u on c: skipped - same");
     assert!(
         say(json!({"rc": 2, "failures": ["a", "b"], "log": "l"})).ends_with("FAILED (rc 2): a, b")
     );

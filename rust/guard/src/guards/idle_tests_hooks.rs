@@ -419,10 +419,17 @@ fn verdict(rec: &Path) -> Option<String> {
         d.get(k)
             .is_some_and(|v| !v.is_null() && v.as_str() != Some("") && v != &json!(0))
     };
+    // a skip ran nothing: its run script, zero counts and wall time say nothing (476 T38, message-check 6ec40b0163c3b49d)
+    if truthy("skipped") {
+        return Some(format!(
+            "idle-tests: ran {} on {}: skipped - {}",
+            s("utc"),
+            s("commit"),
+            s("skipped")
+        ));
+    }
     let tail = if truthy("aborted") {
         "aborted on your prompt (D9) - nothing waited on it".to_owned()
-    } else if truthy("skipped") {
-        format!("skipped - {} (D10)", s("skipped"))
     } else if d.get("rc") == Some(&json!(0)) {
         "clean".to_owned()
     } else {
