@@ -25,6 +25,14 @@ fn noted(tree: &Path, n: usize) -> Vec<String> {
     said.lines().map(str::to_owned).collect()
 }
 
+/// Every pre-warm the pool log says was started, each one's wrapper line waited for (468 T246): a count of the lines alone raced the
+/// wrappers still to write theirs, and one still writing as the test ended left its directory behind. How many there were.
+fn settled(root: &Path, tree: &Path) -> usize {
+    let started = events(root, "prewarm") + events(root, "prewarm-idle");
+    assert_eq!(noted(tree, started).len(), started);
+    started
+}
+
 /// The pool log's lines of `event`.
 fn events(root: &Path, event: &str) -> usize {
     let quoted = format!("\"event\":\"{event}\"");
@@ -117,6 +125,7 @@ fn a_released_tree_is_pre_warmed_while_it_is_idle_under_the_memory_line() {
     let unknown = run(&words(&["release", "T06", "9001"]), &root, &e);
     assert!(!unknown.stdout.contains("pre-warm"), "{}", unknown.stdout);
     assert_eq!(events(&root, "prewarm-idle"), 1);
+    settled(&root, &b1);
 }
 
 /// A PRE-WARM'S LOG IS SET ASIDE, NEVER CUT (468 T241): a handout's `File::create` of `prewarm.log` truncated it while an earlier
@@ -146,7 +155,14 @@ fn a_pre_warm_s_log_still_written_by_an_earlier_run_is_set_aside_whole() {
         }
         let task = if last == "take" { "T02" } else { "T03" };
         let said = run(&words(&[last, task, "9001"]), &root, &e);
-        assert_eq!(noted(&b1, n + 1).len(), n + 1, "{said:?}");
+        // the pre-warms started so far: T02's handout, then T03's handout (the fixture's wrapper never moves `prewarm-built` on, so
+        // the cache is known warm for T01's commit alone, before the crate's edit) and T03's release
+        let started = (events(&root, "prewarm"), events(&root, "prewarm-idle"));
+        assert_eq!(
+            (started, settled(&root, &b1)),
+            [((1, 0), 1), ((2, 1), 3)][n],
+            "{said:?}"
+        );
         held.write_all(b"its last line\n").unwrap();
         assert_eq!(
             std::fs::read_to_string(own.join(format!("{log}.1"))).unwrap_or_default(),
