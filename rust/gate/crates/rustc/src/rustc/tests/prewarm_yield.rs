@@ -51,7 +51,7 @@ fn a_pre_warm_waits_its_turn_on_the_tree_s_lock_for_as_long_as_a_pre_warm_lasts(
     let (root, from) = moved_tree("a");
     let world = world_with(&root, "exit 0");
     let live = Knobs::of(&world);
-    assert_eq!(live.lock_s, live.ceiling.as_secs_f64());
+    assert!((live.lock_s - live.ceiling.as_secs_f64()).abs() < f64::EPSILON);
     // another pre-warm of the tree holds the lock, and lets it go a moment later: this one then builds
     let one = l7r_shared::tool::flock_within(&world.target.join("prewarm.lock"), 30.0).unwrap();
     let done = std::thread::scope(|s| {

@@ -43,7 +43,7 @@ fn a_beside_line_with_no_minutes_adds_none() {
         json!({"event": "beside", "n": 1, "done": 1}),
         json!({"event": "run", "n": 1, "code": 0, "minutes": 0.5}),
     ];
-    assert_eq!(super::batch_minutes(&lines), 0.5);
+    assert!((super::batch_minutes(&lines) - 0.5).abs() < f64::EPSILON);
     assert_eq!(super::batch_minutes(&[]).to_string(), "0");
 }
 

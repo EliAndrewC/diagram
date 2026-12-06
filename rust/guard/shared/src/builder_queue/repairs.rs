@@ -595,7 +595,8 @@ pub fn open_with(common: &Path, ticks: &mut crate::speckit::tasks::TextsAt) -> V
 }
 
 // GUARD_EDIT_OK: feature 470 T135 - the repairs read over a ranking's own parsed logs
-/// [`open_with`] over the repair `entries` (none: none open), the lane's log `lane` and the pool's log `pool` as the caller parsed
+// GUARD_EDIT_OK: feature 468 T234 (r267) - open_in's own empty check removed, unreachable: both callers answer no entries first
+/// [`open_with`] over the repair `entries` (never empty: each caller answers none before it reads a log),the lane's log `lane` and the pool's log `pool` as the caller parsed
 /// them: a ranking's [`super::facts::Reads`] (470 T135: the offer parsed both again, twice the lane's).
 fn open_in(
     common: &Path,
@@ -604,9 +605,7 @@ fn open_in(
     lane: &[Value],
     pool: &[Value],
 ) -> Vec<Repair> {
-    if entries.is_empty() {
-        return Vec::new();
-    }
+    // GUARD_EDIT_OK: feature 468 T234 (r267) - no empty check here: both callers make it before they read the logs
     // a `moot` line (464 T97, `make repair-moot`) answers its entry as a done line's `repair_of` does, every kind alike (rule 2)
     let dones: Vec<&Value> = pool
         .iter()
@@ -840,6 +839,22 @@ fn runner_owned_in(common: &Path, lane: &[Value]) -> Vec<(String, &'static str)>
         .filter(|(_, moved)| **moved)
         .map(|(r, _)| ((*r).to_owned(), RUNNER_OWNS))
         .collect();
+    // GUARD_EDIT_OK: feature 468 T238 (f283) - a fix-up the runner is making its lint head start for is the runner's from its
+    // `fixup` line: no `owed` line names it until the head start ends (its `linted` line), and on 2026-12-05 pool-idle named r264
+    // the session's pick in between (fixup 23:48:34Z, briefed into b2 23:50:43Z, linted 23:56:30Z)
+    let linted: std::collections::BTreeSet<&str> = lane
+        .iter()
+        .filter(|l| l["event"] == linted::EVENT)
+        .filter_map(|l| l["repair"].as_str())
+        .collect();
+    for l in lane.iter().filter(|l| l["event"] == "fixup") {
+        let Some(r) = l["repair"].as_str().filter(|r| !r.is_empty()) else {
+            continue;
+        };
+        if !last.contains_key(r) && !linted.contains(r) && !out.iter().any(|(o, _)| o == r) {
+            out.push((r.to_owned(), RUNNER_OWNS));
+        }
+    }
     // the lock asked once, and only where a taking's conflict no owed line names is found
     let mut lives = None;
     for l in lane
