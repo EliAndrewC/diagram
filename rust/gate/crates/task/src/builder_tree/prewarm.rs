@@ -47,6 +47,19 @@ pub(super) fn moved_none(diff: &std::io::Result<std::process::Output>) -> bool {
     diff.as_ref().is_ok_and(|o| text(&o.stdout).is_empty())
 }
 
+/// A PRE-WARM'S LOG, NEW (468 T241): the last run's log is set aside as `<log>.1` before a new one is made - never cut. A
+/// `File::create` truncated it while an earlier pre-warm of the tree still held it open and wrote at its old offset, so the log lost
+/// that run's lines and gained a hole (b3, 2026-12-05 18:37); a rename leaves the earlier run writing whole to the file set aside.
+fn fresh(log: &Path) -> std::io::Result<std::fs::File> {
+    let mut aside = log.as_os_str().to_owned();
+    aside.push(".1");
+    match std::fs::rename(log, aside) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
+        _ => {}
+    }
+    std::fs::File::create(log)
+}
+
 /// THE PRE-WARM AT A RELEASE (468 T240, the module's note): the freed `tree`, at the commit its release parked it at, pre-warmed from
 /// the commit its cache was last warm for, under the memory line; what was said, empty where it is off or nothing is known to count
 /// from.
@@ -110,7 +123,7 @@ pub(super) fn start(
     // the one failure no test can make)
     let log = tree_git_dir(tree).map(|dir| dir.join(name));
     let started = log.clone().map_err(std::io::Error::other).and_then(|log| {
-        let out = std::fs::File::create(log)?;
+        let out = fresh(&log)?;
         Command::new(tree.join("scripts/gates/l7r-gate.sh"))
             .args(["rust", "prewarm", "--since", base])
             .args(cover.then_some(PREWARM_COVER))

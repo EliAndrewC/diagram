@@ -118,3 +118,43 @@ fn a_released_tree_is_pre_warmed_while_it_is_idle_under_the_memory_line() {
     assert!(!unknown.stdout.contains("pre-warm"), "{}", unknown.stdout);
     assert_eq!(events(&root, "prewarm-idle"), 1);
 }
+
+/// A PRE-WARM'S LOG IS SET ASIDE, NEVER CUT (468 T241): a handout's `File::create` of `prewarm.log` truncated it while an earlier
+/// pre-warm of the tree still held it open and wrote at its old offset, so the log lost that run's lines and gained a hole of NULs
+/// (b3 2026-12-05 18:37: T237's handout's log 68 bytes, the 18:34 pre-warm's header gone). A release's `prewarm-idle.log` alike.
+#[test]
+fn a_pre_warm_s_log_still_written_by_an_earlier_run_is_set_aside_whole() {
+    use std::io::Write as _;
+    let (dir, root) = warm_world("pool-prewarm-log");
+    let mut e = env(&dir);
+    let b1 = dir.join("repo-b1");
+    let own = root.join(".git/worktrees/repo-b1");
+    run(&words(&["take", "T01", "9001"]), &root, &e);
+    commit(&root, "rust/a/src/lib.rs", "//! x\n");
+    run(&words(&["release", "T01", "9001"]), &root, &e);
+    for (n, (log, last)) in [("prewarm.log", "take"), ("prewarm-idle.log", "release")]
+        .into_iter()
+        .enumerate()
+    {
+        // an earlier pre-warm still at work, its log open and written at its own offset
+        let mut held = std::fs::File::create(own.join(log)).unwrap();
+        held.write_all(b"an earlier run's first line\n").unwrap();
+        if last == "release" {
+            e.prewarm_idle = true;
+            run(&words(&["take", "T03", "9001"]), &root, &e);
+            commit(&root, "rust/a/src/lib.rs", "//! y\n");
+        }
+        let task = if last == "take" { "T02" } else { "T03" };
+        let said = run(&words(&[last, task, "9001"]), &root, &e);
+        assert_eq!(noted(&b1, n + 1).len(), n + 1, "{said:?}");
+        held.write_all(b"its last line\n").unwrap();
+        assert_eq!(
+            std::fs::read_to_string(own.join(format!("{log}.1"))).unwrap_or_default(),
+            "an earlier run's first line\nits last line\n"
+        );
+        assert!(!std::fs::read(own.join(log)).unwrap().contains(&0));
+        if last == "take" {
+            run(&words(&["release", "T02", "9001"]), &root, &e);
+        }
+    }
+}
