@@ -1,6 +1,7 @@
-//! The tests' world (feature 449 T146): a repository holding the research crate's test record under `research/`, laid out as a session
-//! clone (`<d>/m/.clones/c`) so the archive's home is `<d>/m/.specify` with no variable set; the archive's working copy cloned from a
-//! local bare repository there (never GitHub); the GM's downloads in `<d>/gm`; and a browser that answers from tables.
+//! The tests' world (feature 449 T146): a repository holding the research crate's test record under `research/`, laid out as the
+//! coordinator's tree of the develop branch layout (`<d>/m/.worktrees/c`, 476 T26) so the archive's home is `<d>/m/.specify` with no
+//! variable set; the archive's working copy cloned from a local bare repository there (never GitHub); the GM's downloads in `<d>/gm`;
+//! and a browser that answers from tables.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -61,6 +62,25 @@ impl Client for Fake {
 /// commit often under FR-008's tenth of a second (feature 449 T167, observed 2026-11-17). A test's archive never grows to need it.
 const QUIET: &str = "[gc]\n\tauto = 0\n[maintenance]\n\tauto = false\n";
 
+/// `tree` made the coordinator's tree of the main checkout `m` in the develop branch layout, as the layout resolver reads one: its
+/// `.git` a FILE naming `<m>/.git/worktrees/<name>`, whose `commondir` names `<m>/.git`, and the registry there naming the tree as
+/// the coordinator's (476 T26). Written, not made by `git worktree add`: no test reads the tree as a repository, and the git runs
+/// would cost FR-008's tenth of a second (feature 449 T167).
+fn tree_of(m: &Path, tree: &Path) {
+    let name = tree.file_name().unwrap();
+    let own = m.join(".git/worktrees").join(name);
+    std::fs::create_dir_all(&own).unwrap();
+    std::fs::write(own.join("commondir"), "../..\n").unwrap();
+    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", own.display())).unwrap();
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: tree.to_path_buf(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&m.join(".git"), &[entry]).unwrap();
+}
+
 /// Every file under `from` copied to the same place under `to`: a new repository's loose objects, each written once.
 fn copy_objects(from: &Path, to: &Path) {
     for entry in std::fs::read_dir(from).unwrap().flatten() {
@@ -118,11 +138,11 @@ impl World {
     #[must_use]
     pub fn new(tag: &str) -> Self {
         let dir = TempDir::new(&format!("archive-{tag}"));
-        let root = dir.path().join("m/.clones/c");
+        let root = dir.path().join("m/.worktrees/c");
         for (rel, text) in l7r_gate_research::fixture::FILES {
             l7r_gate_research::fixture::put(&root.join("research"), rel, text);
         }
-        std::fs::create_dir_all(root.join(".git")).unwrap();
+        tree_of(&dir.path().join("m"), &root);
         let home = dir.path().join("m/.specify");
         let remote = dir.path().join("remote.git");
         let wc = home.join("source-archive");

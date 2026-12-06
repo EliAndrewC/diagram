@@ -6,7 +6,8 @@
 //! entry, filed with feature "" in the mirror's `arbiter-owed.json`, stayed there after its ruling cleared only the clone's file,
 //! refusing every check dispatch that read it for days (observed 2026-11-23, T177's builder). So a trigger that names a feature
 //! resolves to that feature's directory or is refused, naming the form; one naming none is filed where its owed row says it was owed,
-//! else in the active feature, else refused; and its ruling takes it out of the clone's owed file and the mirror's.
+//! else in the active feature, else refused; and its ruling takes it out of the repository's one owed file, which the old shape
+//! kept twice, the clone's and the mirror's (one since step 11, 476 T26).
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -15,7 +16,6 @@ use fancy_regex::Regex;
 use l7r_shared::checks;
 use l7r_shared::checks::arbiter as core;
 use l7r_shared::env::Rooted;
-use l7r_shared::layout::Layout;
 use serde_json::{Map, Value};
 
 use super::re;
@@ -33,8 +33,8 @@ fn is(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
-/// The coordinator's tree, where every ruling but a plan review's is recorded ([`home_of`], 468 T59) (468 T50): as the layout resolver names it (today the clone, which holds the
-/// common directory), whatever tree the ask or the ruling ran in. WHY: the lane asks in its own tree (`make arbiter-ask` in the
+/// The coordinator's tree, where every ruling but a plan review's is recorded ([`home_of`], 468 T59) (468 T50): as the layout resolver names it (the registry's `coordinator`
+/// tree under the main checkout), whatever tree the ask or the ruling ran in. WHY: the lane asks in its own tree (`make arbiter-ask` in the
 /// lane's check tree) and the bundle sent the arbiter there, so `ask:lane-463-T069`'s ruling went into that tree's untracked
 /// `specs/463-*/arbiter.jsonl`, wiped at its next reset, while the lane's repair step reads the coordinator's alone
 /// (`lane::runner::run::eject::file_ruled`). `root` itself where it has no `.git` of its own (the resolver would walk up to
@@ -206,43 +206,13 @@ pub(super) fn ruled_in(d: &Path) -> Map<String, Value> {
     out
 }
 
-/// The main checkout (the mirror) of the tree at `root`, asked of the layout resolver (463 T041): today the clone's path cut at
-/// `/.clones/`, in the develop branch layout `/diagram` (whose common directory is the tree's own, so [`pop_everywhere`] pops once).
-/// None where `root` has no `.git` of its own: the resolver would walk up to whatever repository stands above it.
-pub(super) fn mirror_of(root: &Path) -> Option<PathBuf> {
-    if !root.join(".git").exists() {
-        return None;
-    }
-    Layout::of(root).map(|l| l.main_checkout())
-}
-
-/// The trigger taken out of every owed file that holds it: the clone's, and the mirror's where its entry there is this feature's or no
-/// feature's (an id such as `cascade@1` repeats across features, so another feature's entry stays). The mirror's is touched only where
-/// it exists.
+/// The trigger taken out of the owed file of `root`'s git common directory (476 T26): in the develop branch layout the main checkout
+/// and every tree under it share that one directory (463 T041), so one pop clears it everywhere. The old shape's second file, the
+/// mirror's apart from the clone's, went with that shape (step 11).
 ///
 /// # Errors
 ///
 /// A lock or an owed file that cannot be had.
-pub(super) fn pop_everywhere(root: &Path, trigger: &str, feature: &str) -> Result<(), String> {
-    let own = checks::common_dir(root);
-    core::pop_owed(&own, trigger)?;
-    let apart = |t: &PathBuf| {
-        checks::resolved(t) != checks::resolved(&own) && t.join(checks::OWED).is_file()
-    };
-    let Some(theirs) = mirror_of(root)
-        .map(|m| checks::common_dir(&m))
-        .filter(apart)
-    else {
-        return Ok(());
-    };
-    checks::with_owed(&theirs, &mut |state| {
-        let ours = state.get(trigger).is_some_and(|v| {
-            let f = v.get("feature").and_then(Value::as_str).unwrap_or("");
-            f.is_empty() || f == feature
-        });
-        ours && state
-            .as_object_mut()
-            .and_then(|m| m.shift_remove(trigger))
-            .is_some()
-    })
+pub(super) fn pop_owed(root: &Path, trigger: &str) -> Result<(), String> {
+    core::pop_owed(&checks::common_dir(root), trigger)
 }

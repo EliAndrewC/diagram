@@ -292,11 +292,11 @@ fn a_write_the_disk_refuses_is_an_os_error() {
     assert_eq!(gone.ensure().unwrap_err().kind, "OSError");
 }
 
-/// RED FIRST (463 T041): the launcher's mirror, asked of the layout resolver. Today a clone under `<m>/.clones/` stands in `<m>`; in
-/// the develop branch layout a tree under `<m>/.worktrees/` (its `.git` a FILE) does too, where the old derivation answered the tree
-/// itself; a directory with no `.git` of its own keeps the old derivation.
+/// RED FIRST (463 T041): the launcher's mirror, asked of the layout resolver: a tree under `<m>/.worktrees/` (its `.git` a FILE)
+/// stands in `<m>`, where the old derivation answered the tree itself, and so does `<m>` itself. The old shape's cases, a clone
+/// under `<m>/.clones/`, went with that shape (476 T26).
 #[test]
-fn the_mirror_is_the_main_checkout_in_either_layout() {
+fn the_mirror_is_the_main_checkout() {
     let held = l7r_shared::tempdir::TempDir::new("archive-mirror-of");
     let top = std::fs::canonicalize(held.path()).unwrap();
     let m = top.join("m");
@@ -327,12 +327,5 @@ fn the_mirror_is_the_main_checkout_in_either_layout() {
         ],
     );
     assert_eq!(mirror_of(&m.join(".worktrees/coordinator")), m);
-    let clone = m.join(".clones/c");
-    std::fs::create_dir_all(&clone).unwrap();
-    git(&clone, &["init", "-q"]);
-    assert_eq!(mirror_of(&clone), m);
     assert_eq!(mirror_of(&m), m);
-    let bare = top.join("x/.clones/plain");
-    std::fs::create_dir_all(&bare).unwrap();
-    assert_eq!(mirror_of(&bare), top.join("x"));
 }

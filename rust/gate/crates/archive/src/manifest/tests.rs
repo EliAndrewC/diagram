@@ -197,8 +197,8 @@ fn the_times_are_utc() {
     assert_eq!((s.len(), &s[8..9], &s[15..]), (16, "T", "Z"));
     let i = now_iso();
     assert!(i.ends_with("+00:00") && i.len() == 25, "{i}");
-    // the mirror's `.specify`, unless the variable moves it
-    let home = home_of(&std::path::PathBuf::from("/m/.clones/c"));
+    // a root that holds no repository: its own `.specify`, unless the variable moves it (the old shape's `/m/.clones/c` gone, 476 T26)
+    let home = home_of(&std::path::PathBuf::from("/m"));
     assert_eq!(
         home,
         std::env::var_os("L7R_SOURCES_HOME")

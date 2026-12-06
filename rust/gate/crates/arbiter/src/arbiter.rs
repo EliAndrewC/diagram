@@ -527,7 +527,7 @@ fn ruling_at(
             &format!("accepted by the round arbiter ({trigger})"),
         )?;
     }
-    home::pop_everywhere(root, trigger, &home::name_of(&d)).map_err(Stop::Refused)?;
+    home::pop_owed(root, trigger).map_err(Stop::Refused)?;
     Ok((value, d))
 }
 

@@ -185,70 +185,6 @@ fn a_ruling_is_filed_in_the_feature_its_trigger_names_or_was_owed_in() {
     );
 }
 
-/// A mirror at `<tmp>/m` and its clone at `<tmp>/m/.clones/c`, the clone's feature 999-x.
-fn mirrored(tag: &str) -> (l7r_shared::tempdir::Held<PathBuf>, PathBuf) {
-    let base = l7r_shared::tempdir::TempDir::new(&format!("gate-arbiter-{tag}"));
-    let top = std::fs::canonicalize(&base).unwrap();
-    let mirror = top.join("m");
-    let clone = mirror.join(".clones/c");
-    std::fs::create_dir_all(mirror.join(".git")).unwrap();
-    std::fs::create_dir_all(clone.join("specs/999-x")).unwrap();
-    assert!(std::process::Command::new("git")
-        .arg("-C")
-        .arg(&clone)
-        .args(["init", "-q"])
-        .status()
-        .unwrap()
-        .success());
-    std::fs::create_dir_all(clone.join(".specify")).unwrap();
-    std::fs::write(
-        clone.join(".specify/feature.json"),
-        r#"{"feature_directory": "specs/999-x"}"#,
-    )
-    .unwrap();
-    (base.hold(mirror), clone)
-}
-
-#[test]
-fn a_ruling_clears_its_trigger_from_the_mirror_s_owed_file_too() {
-    let (mirror, clone) = mirrored("mirror-pop");
-    let w = json!({"ruling": "continue", "why": "w"});
-    // no owed file in the mirror: the clone's alone, and none written there
-    owe(
-        &clone,
-        &json!({"ask:a": {"kind": "ask", "unit": "", "feature": "999-x", "t": 1}}),
-    );
-    record_ruling(&own(&clone), "ask:a", &w, "round-arbiter", None, false).unwrap();
-    assert!(!mirror.join(".git/arbiter-owed.json").exists());
-    std::fs::write(
-        mirror.join(".git/arbiter-owed.json"),
-        json!({
-            "reversal:/f": {"kind": "reversal", "unit": "/f", "feature": "", "t": 1},
-            "cascade@1": {"kind": "cascade", "unit": "", "feature": "777-other", "t": 1},
-            "ask:b": {"kind": "ask", "unit": "", "feature": "999-x", "t": 1},
-        })
-        .to_string(),
-    )
-    .unwrap();
-    owe(
-        &clone,
-        &json!({
-            "reversal:/f": {"kind": "reversal", "unit": "/f", "feature": "999-x", "t": 1},
-            "cascade@1": {"kind": "cascade", "unit": "", "feature": "999-x", "t": 1},
-        }),
-    );
-    for t in ["reversal:/f", "cascade@1", "ask:b"] {
-        record_ruling(&own(&clone), t, &w, "round-arbiter", None, false).unwrap();
-    }
-    let left = owed_at(&mirror.join(".git"));
-    // the feature-less entry and this feature's are cleared; another feature's `cascade@1` is its own
-    assert_eq!(
-        left.as_object().unwrap().keys().collect::<Vec<_>>(),
-        ["cascade@1"]
-    );
-    assert_eq!(owed_at(&clone.join(".git")), json!({}));
-}
-
 #[test]
 fn an_ask_is_filed_under_its_feature_or_refused() {
     let root = clone_at("home-ask");
@@ -412,13 +348,10 @@ fn git_in(at: &Path, args: &[&str]) {
     assert!(ok, "git {args:?}");
 }
 
-/// RED FIRST (463 T041): the develop branch layout - the main checkout `<tmp>/m` holds the common directory, the coordinator's tree
-/// is `<tmp>/m/.worktrees/coordinator` (its `.git` a FILE) and the registry names it. A ruling there clears the one owed file, the
-/// main checkout's, and the mirror is asked of the layout resolver in both shapes.
-#[test]
-fn in_the_develop_branch_layout_a_ruling_clears_the_one_owed_file() {
-    use super::super::home::mirror_of;
-    let base = l7r_shared::tempdir::TempDir::new("gate-arbiter-layout-pop");
+/// The develop branch layout (463 T041; step 11's only shape since 476 T26): the main checkout `<tmp>/m` holds the common
+/// directory, and the coordinator's tree `<tmp>/m/.worktrees/coordinator` (its `.git` a FILE) is the one the registry names.
+fn checkout(tag: &str) -> (l7r_shared::tempdir::Held<PathBuf>, PathBuf, PathBuf) {
+    let base = l7r_shared::tempdir::TempDir::new(&format!("gate-arbiter-{tag}"));
     let top = std::fs::canonicalize(&base).unwrap();
     let m = top.join("m");
     std::fs::create_dir_all(&m).unwrap();
@@ -437,16 +370,33 @@ fn in_the_develop_branch_layout_a_ruling_clears_the_one_owed_file() {
             "base",
         ],
     );
-    git_in(&m, &["worktree", "add", "-q", ".worktrees/coordinator"]);
+    git_in(
+        &m,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            ".worktrees/coordinator",
+        ],
+    );
     let coord = m.join(".worktrees/coordinator");
-    let common = m.join(".git");
     let entry = l7r_shared::builder_pool::Tree {
         tree: coord.clone(),
         feature: String::new(),
         tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
+    l7r_shared::builder_pool::write(&m.join(".git"), &[entry]).unwrap();
+    (base.hold(top), m, coord)
+}
+
+/// RED FIRST (463 T041): a ruling in the coordinator's tree clears the one owed file, the main checkout's common directory's, which
+/// every tree under it shares.
+#[test]
+fn in_the_develop_branch_layout_a_ruling_clears_the_one_owed_file() {
+    let (_held, m, coord) = checkout("layout-pop");
+    let common = m.join(".git");
     std::fs::create_dir_all(coord.join("specs/999-x")).unwrap();
     std::fs::create_dir_all(coord.join(".specify")).unwrap();
     std::fs::write(
@@ -454,61 +404,43 @@ fn in_the_develop_branch_layout_a_ruling_clears_the_one_owed_file() {
         r#"{"feature_directory": "specs/999-x"}"#,
     )
     .unwrap();
-    std::fs::write(
-        common.join("arbiter-owed.json"),
-        json!({"ask:a": {"kind": "ask", "unit": "", "feature": "999-x", "t": 1}}).to_string(),
-    )
-    .unwrap();
-    assert_eq!(mirror_of(&coord), Some(m.clone()));
+    owe(
+        &m,
+        &json!({"ask:a": {"kind": "ask", "unit": "", "feature": "999-x", "t": 1}}),
+    );
     let w = json!({"ruling": "continue", "why": "w"});
     record_ruling(&own(&coord), "ask:a", &w, "round-arbiter", None, false).unwrap();
     assert_eq!(owed_at(&common), json!({}));
     assert!(coord.join("specs/999-x/arbiter.jsonl").is_file());
-    // today's shape: the clone's mirror, cut at `/.clones/`; a directory with no `.git` of its own resolves none
-    let (mirror, clone) = mirrored("mirror-of");
-    assert_eq!(mirror_of(&clone), Some(mirror.to_path_buf()));
-    assert_eq!(mirror_of(&clone.join("specs")), None);
 }
 
-/// lane-72's fix-up r112 (463 T062's resolver): a tree in no git tree has no mirror, so its trigger is popped from its own owed
-/// file alone.
+/// lane-72's fix-up r112 (463 T062's resolver): a tree in no git tree has no common directory of a repository, so its trigger is
+/// popped from its own owed file alone.
 #[test]
 fn a_tree_in_no_git_tree_pops_its_own_owed_file_alone() {
     let d = l7r_shared::tempdir::TempDir::new("arbiter-home-lone");
     let root = d.path().join("lone");
     std::fs::create_dir_all(&root).unwrap();
-    assert_eq!(super::super::home::mirror_of(&root), None);
-    assert_eq!(
-        super::super::home::pop_everywhere(&root, "cascade@1", "451"),
-        Ok(())
-    );
+    assert_eq!(super::super::home::pop_owed(&root, "cascade@1"), Ok(()));
 }
 
-/// A clone `<tmp>/c` (today's shape: it holds the common directory) with features 463 and 474, 474 active by `.specify/feature.json`,
-/// and its lane's tree `<tmp>/c-check` beside it, a worktree of it that holds the specs too (as a batch's reset leaves them).
-fn clone_and_check(tag: &str) -> (l7r_shared::tempdir::Held<PathBuf>, PathBuf, PathBuf) {
-    let base = l7r_shared::tempdir::TempDir::new(&format!("gate-arbiter-{tag}"));
-    let top = std::fs::canonicalize(&base).unwrap();
-    let clone = top.join("c");
-    std::fs::create_dir_all(&clone).unwrap();
-    git_in(&clone, &["init", "-q"]);
+/// [`checkout`] with features 463 and 474 in the coordinator's tree, 474 active by `.specify/feature.json`, and the lane's tree
+/// `<tmp>/m/.worktrees/check` beside it, which holds the specs too (as a batch's reset leaves them).
+fn coordinator_and_check(
+    tag: &str,
+) -> (
+    l7r_shared::tempdir::Held<PathBuf>,
+    PathBuf,
+    PathBuf,
+    PathBuf,
+) {
+    let (held, m, coord) = checkout(tag);
     git_in(
-        &clone,
-        &[
-            "-c",
-            "user.email=t@t",
-            "-c",
-            "user.name=t",
-            "commit",
-            "-q",
-            "--allow-empty",
-            "-m",
-            "base",
-        ],
+        &m,
+        &["worktree", "add", "-q", "--detach", ".worktrees/check"],
     );
-    git_in(&clone, &["worktree", "add", "-q", "../c-check"]);
-    let check = top.join("c-check");
-    for tree in [&clone, &check] {
+    let check = m.join(".worktrees/check");
+    for tree in [&coord, &check] {
         for (f, request) in [
             ("463-layout", "the GM on 463"),
             ("474-docs", "the GM on 474"),
@@ -525,23 +457,23 @@ fn clone_and_check(tag: &str) -> (l7r_shared::tempdir::Held<PathBuf>, PathBuf, P
         )
         .unwrap();
     }
-    (base.hold(top), clone, check)
+    (held, m, coord, check)
 }
 
 /// RED FIRST (468 T50), tonight's cases: `ask:lane-463-T069` asked and ruled in the lane's check tree went to that tree's untracked
 /// `specs/463-*/arbiter.jsonl` (the bundle's "clone root"), wiped at the tree's next reset; `ask:lane-463-T043` and
 /// `ask:spec-463-T028` went to 474's file, the feature `.specify/feature.json` named, and the bundle carried 474's request and spec.
 /// A subject naming its feature (`lane-<feature>-<task>`, `spec-<feature>-<task>`) is that feature's, and every ruling is recorded
-/// in the coordinator's tree - the clone, where the lane's repair step reads it (`lane::runner::run::eject::file_ruled`).
+/// in the coordinator's tree, where the lane's repair step reads it (`lane::runner::run::eject::file_ruled`).
 #[test]
 fn an_ask_naming_its_feature_is_ruled_there_in_the_coordinator_s_tree() {
-    let (_held, clone, check) = clone_and_check("t50-lane");
+    let (_held, m, coord, check) = coordinator_and_check("t50-lane");
     let w = json!({"ruling": "continue", "why": "w", "what": "file the repair"});
     // asked in the lane's tree, as the runner asks it; ruled there, as the bundle's root line sent the arbiter
     for (tree, subject) in [
         (&check, "lane-463-T069"),
-        (&clone, "lane-463-T043"),
-        (&clone, "spec-463-T028"),
+        (&coord, "lane-463-T043"),
+        (&coord, "spec-463-T028"),
     ] {
         let r = run(
             tree,
@@ -554,7 +486,7 @@ fn an_ask_naming_its_feature_is_ruled_there_in_the_coordinator_s_tree() {
         assert_eq!(r.code, 0, "{subject}: {}", r.stderr);
         let trigger = format!("ask:{subject}");
         assert_eq!(
-            owed_at(&clone.join(".git"))[&trigger]["feature"],
+            owed_at(&m.join(".git"))[&trigger]["feature"],
             "463-layout",
             "{subject}"
         );
@@ -584,34 +516,34 @@ fn an_ask_naming_its_feature_is_ruled_there_in_the_coordinator_s_tree() {
         assert!(
             manifest.contains(&format!(
                 "Clone root (for `make arbiter-ruled`): {}",
-                clone.display()
+                coord.display()
             )),
             "{manifest}"
         );
         record_ruling(&own(tree), &trigger, &w, "round-arbiter", None, false).unwrap();
         assert!(
-            l7r_shared::checks::arbiter::rulings_of(&clone.join("specs/463-layout"))
+            l7r_shared::checks::arbiter::rulings_of(&coord.join("specs/463-layout"))
                 .contains_key(&trigger),
-            "{subject}: ruled in the clone's 463"
+            "{subject}: ruled in the coordinator's 463"
         );
     }
-    for tree in [&clone, &check] {
+    for tree in [&coord, &check] {
         assert!(!tree.join("specs/474-docs/arbiter.jsonl").exists());
     }
     assert!(!check.join("specs/463-layout/arbiter.jsonl").exists());
     // a lane batch's own number is no feature: `lane-24-fixup` stays the active feature's, as before
     let r = run(
-        &clone,
+        &coord,
         &["ask", "lane-124-fixup", "is the fix-up worth another round"],
     );
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert_eq!(
-        owed_at(&clone.join(".git"))["ask:lane-124-fixup"]["feature"],
+        owed_at(&m.join(".git"))["ask:lane-124-fixup"]["feature"],
         "474-docs"
     );
     // a subject naming a feature no directory holds is refused, as `ask:<NNN>-...` is
     let r = run(
-        &clone,
+        &coord,
         &["ask", "lane-998-T01", "is this worth another attempt"],
     );
     assert_eq!(r.code, 2, "{}", r.stderr);
@@ -626,12 +558,12 @@ fn an_ask_naming_its_feature_is_ruled_there_in_the_coordinator_s_tree() {
 /// only the tree it ran in, so a `continue` ruled from a worktree never lifted that worktree's refusal).
 #[test]
 fn a_record_round_is_ruled_in_its_unit_s_home_feature_and_read_there_from_the_tree_that_asked() {
-    let (_held, clone, check) = clone_and_check("t50-round");
-    for tree in [&clone, &check] {
+    let (_held, m, coord, check) = coordinator_and_check("t50-round");
+    for tree in [&coord, &check] {
         std::fs::create_dir_all(tree.join("specs/451-home")).unwrap();
     }
     owe(
-        &clone,
+        &m,
         &json!({"round:record-format|q:0097@3": {"kind": "round", "unit": "record-format|q:0097", "feature": "451-home", "t": 1}}),
     );
     let w = json!({"ruling": "continue", "why": "w"});
@@ -644,13 +576,13 @@ fn a_record_round_is_ruled_in_its_unit_s_home_feature_and_read_there_from_the_tr
         false,
     )
     .unwrap();
-    let home = l7r_shared::checks::arbiter::rulings_of(&clone.join("specs/451-home"));
+    let home = l7r_shared::checks::arbiter::rulings_of(&coord.join("specs/451-home"));
     assert!(home.contains_key("round:record-format|q:0097@3"));
     assert_eq!(
         l7r_shared::checks::arbiter::continues_of(&home, "round:record-format|q:0097@", 0),
         1
     );
-    assert!(!clone.join("specs/474-docs/arbiter.jsonl").exists());
+    assert!(!coord.join("specs/474-docs/arbiter.jsonl").exists());
     assert!(!check.join("specs/451-home/arbiter.jsonl").exists());
     let from_check = l7r_shared::checks::arbiter::rulings_at(&check, &check.join("specs/451-home"));
     assert_eq!(
@@ -665,8 +597,8 @@ fn a_record_round_is_ruled_in_its_unit_s_home_feature_and_read_there_from_the_tr
 /// verdict to the tick. A plan review's ruling stays in the asking tree; every other ask still goes to the coordinator's.
 #[test]
 fn a_plan_review_s_ruling_stays_in_the_tree_that_asked_it() {
-    let (_held, clone, check) = clone_and_check("t59-plan");
-    for tree in [&clone, &check] {
+    let (_held, m, coord, check) = coordinator_and_check("t59-plan");
+    for tree in [&coord, &check] {
         let d = tree.join("specs/463-layout");
         tasks(&d, "- [ ] T05 the bath\n- [ ] T06 the well\n");
         std::fs::write(d.join("plan.md"), PLAN).unwrap();
@@ -708,9 +640,9 @@ fn a_plan_review_s_ruling_stays_in_the_tree_that_asked_it() {
     );
     // a plan round's cap, owed in the builder's tree
     let round = "round:spec-fidelity|plan:463-layout#T06@3";
-    let mut owed = owed_at(&clone.join(".git"));
+    let mut owed = owed_at(&m.join(".git"));
     owed[round] = json!({"kind": "round", "unit": "spec-fidelity|plan:463-layout#T06", "feature": "463-layout", "t": 1});
-    owe(&clone, &owed);
+    owe(&m, &owed);
     for t in [trigger, round] {
         let said = run(&check, &["ruled", t, &accept, "--as", "round-arbiter"]);
         assert_eq!(said.code, 0, "{t}: {}", said.stderr);
@@ -735,8 +667,8 @@ fn a_plan_review_s_ruling_stays_in_the_tree_that_asked_it() {
         review["blocks"]["## Shared"]["declared"], "round-arbiter",
         "{review}"
     );
-    assert!(!clone.join("specs/463-layout/arbiter.jsonl").exists());
-    assert!(!clone.join("specs/463-layout/plan-review.json").exists());
+    assert!(!coord.join("specs/463-layout/arbiter.jsonl").exists());
+    assert!(!coord.join("specs/463-layout/plan-review.json").exists());
     // the same tree's ask with no REVIEW=plan is still the coordinator's (468 T50)
     let r = run(
         &check,
@@ -757,7 +689,7 @@ fn a_plan_review_s_ruling_stays_in_the_tree_that_asked_it() {
     )
     .unwrap();
     assert!(
-        l7r_shared::checks::arbiter::rulings_of(&clone.join("specs/463-layout"))
+        l7r_shared::checks::arbiter::rulings_of(&coord.join("specs/463-layout"))
             .contains_key("ask:lane-463-T05")
     );
 }

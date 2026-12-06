@@ -168,3 +168,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T76 (waits: T72 lands) rust/guard/shared/src/session.rs main()'s fallback for a .git naming no common directory still cuts the top at /.clones/ (the map_or_else closure, ~lines 101-106), an old-shape arm R0 (T72, layout.rs only) does not name: drop the cut so the answer is the tree's top, as 476 T03's test now pins for a .worktrees/ tree; the claim map and the name routing (canonical() -> <main>/.clones/<kebab>) in the same file are R0's
       research: rendering
+- [ ] T77 step 11, author's old shape left by R-T1 (476 T26): rust/gate/crates/author/src/claim.rs's collect still scans <mirror>/.clones/ beside .worktrees/ (layout::CLONES, its 'a root outside .clones/' comment, its 'clones=' source label), and author/src/trial/tests.rs's a_trial_claims_its_number_and_writes_its_brief builds its tree at <m>/.clones/t, which stands on the resolver's /.clones/ cut that R0 (T72) deletes - move that world under .worktrees/ and drop the CLONES scan; lands before T72
+      research: rendering

@@ -15,7 +15,8 @@ fn ask(args: &[&str], cwd: &Path) -> Reply {
     )
 }
 
-/// A mirror with main's `specs/` (195 twice), a fetched `origin/main`, a sibling clone's unpushed claim and the ledger; the clone `a`.
+/// A main checkout with main's `specs/` (195 twice), a fetched `origin/main`, a sibling tree's unpushed claim and the ledger, in
+/// the develop branch layout (476 T26): the coordinator's tree `a` under its `.worktrees/` (its `.git` a FILE), named in the registry.
 fn mirror(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf) {
     let dir = scratch(tag);
     let m = resolved(&dir);
@@ -25,19 +26,24 @@ fn mirror(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf) {
     commit(&m, "specs/104-fetched/spec.md", "x\n");
     git(&m, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     git(&m, &["rm", "-qr", "specs/104-fetched"]);
+    git(&m, &["commit", "-qm", "gone"]);
     put(&m, "specs/100-one/spec.md", "x\n");
     put(&m, "specs/100-two/spec.md", "x\n");
     put(&m, "specs/notes.md", "x\n");
     put(&m, "specs/101-a-file", "x\n");
-    put(&m, ".clones/b/specs/102-sibling/spec.md", "x\n");
-    put(&m, ".clones/stray-file", "x\n");
+    put(&m, ".worktrees/b/specs/102-sibling/spec.md", "x\n");
+    put(&m, ".worktrees/stray-file", "x\n");
     let ledger = "{\"number\": 103, \"slug\": \"ledgered\"}\n{torn\n\n\"no key here\"\n[\"other\"]\n{\"slug\": \"none\"}\n";
     put(&m, ".specify/feature-numbers.jsonl", ledger);
-    let a = m.join(".clones/a");
-    std::fs::create_dir_all(&a).unwrap();
-    git(&a, &["init", "-q", "-b", "main"]);
-    git(&a, &["config", "user.email", "t@t"]);
-    git(&a, &["config", "user.name", "t"]);
+    git(&m, &["worktree", "add", "-q", "--detach", ".worktrees/a"]);
+    let a = m.join(".worktrees/a");
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: a.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&m.join(".git"), &[entry]).unwrap();
     (dir, m, a)
 }
 
@@ -150,7 +156,7 @@ fn each_refusal_writes_nothing() {
 }
 
 #[test]
-fn a_root_outside_the_clones_counts_itself_and_the_roots_resolve() {
+fn a_root_outside_the_trees_counts_itself_and_the_roots_resolve() {
     let (_dir, m, a) = mirror("claim-roots");
     let held = scratch("claim-outside");
     let outside = resolved(&held);
@@ -167,7 +173,7 @@ fn a_root_outside_the_clones_counts_itself_and_the_roots_resolve() {
         &a,
     );
     assert_eq!(peek.stdout, "301-x\n");
-    // `--root` relative to the working directory, `--main` defaulting to the root itself outside `.clones`
+    // `--root` relative to the working directory, `--main` defaulting to the root itself where it holds no repository
     let rel = ask(&["--dry-run", "--root", ".", "x"], &outside);
     assert_eq!(rel.code, 2);
     assert!(rel.stderr.contains("is the MIRROR"));
@@ -241,31 +247,13 @@ fn values_read_as_python_reads_them() {
     );
 }
 
-/// RED FIRST (463 T041): the develop branch layout - the coordinator's tree `<m>/.worktrees/coordinator` (its `.git` a FILE, named in
-/// the registry) claims under the main checkout's lock and ledger, and a builder's tree under `<m>/.worktrees/` is a source of the
-/// next number as a sibling clone is; the session clones still under `.clones/` are read beside them.
+/// RED FIRST (463 T041): the develop branch layout - the coordinator's tree (its `.git` a FILE, named in the registry) claims under
+/// the main checkout's lock and ledger, and a builder's tree under `<m>/.worktrees/`, made by `git worktree add`, is a source of
+/// the next number and claims under the same main checkout.
 #[test]
 fn in_the_develop_branch_layout_a_tree_claims_under_the_main_checkout() {
-    let (_dir, m, _a) = mirror("claim-layout");
-    git(
-        &m,
-        &[
-            "worktree",
-            "add",
-            "-q",
-            "--detach",
-            ".worktrees/coordinator",
-        ],
-    );
+    let (_dir, m, coord) = mirror("claim-layout");
     git(&m, &["worktree", "add", "-q", "--detach", ".worktrees/b1"]);
-    let coord = m.join(".worktrees/coordinator");
-    let entry = l7r_shared::builder_pool::Tree {
-        tree: coord.clone(),
-        feature: String::new(),
-        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    l7r_shared::builder_pool::write(&m.join(".git"), &[entry]).unwrap();
     put(&m, ".worktrees/b1/specs/106-unpushed/spec.md", "x\n");
     let peek = ask(&["--dry-run", "--", "new-thing"], &coord);
     assert_eq!(peek.stdout, "107-new-thing\n", "{}", peek.stderr);
