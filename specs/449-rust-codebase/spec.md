@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-07
 
-**Status**: APPROVED by `spec-fidelity` - round 5 verdict FAITHFUL (2026-11-07)
+**Status**: Done 2026-12-06 - every task ticked or moved but the GM review box, the three open tasks (T158, T437, T438) moved to feature 478 at the GM's asking (2026-12-06); it was: APPROVED by `spec-fidelity` - round 5 verdict FAITHFUL (2026-11-07)
 
 **Approved**: the GM, 2026-11-07, "I think what we're finding is that our Python code is just to inefficient and should probably all be ported to Rust, so I think I want to just move forward with that, making this a Rust codebase instead of a Python codebase."
 
