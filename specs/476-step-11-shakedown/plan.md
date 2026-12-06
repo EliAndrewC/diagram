@@ -67,18 +67,8 @@ A revert, which gives the tools back their old-shape arms. There is no way back 
 
 <!-- plan-archive: T03 to T03 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
 <!-- plan-archive: T04 to T04 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
-### T05 (step 11's unit R-G3, written by T01)
-
-The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit G3).
-
-Notes (T01): `tree/verdict.rs`'s message at its line 175 sends a reader to CLAUDE.md 'Session clones': reword it to CLAUDE.md's "Worktrees" (463 T164's report; R0 drops CLAUDE.md's sentence about that name once no message says it). Its read of the claim map `/diagram/.clones/.session-clones/` stays until R0.
-
-
-### T06 (step 11's unit R-G4, written by T01)
-
-The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit G4).
-
-
+<!-- plan-archive: T05 to T05 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: T06 to T06 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
 ### T07 (step 11's unit R-G5, written by T01)
 
 The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit G5).
@@ -86,11 +76,7 @@ The unit's files, notes and order: this plan's "The units T01 writes", and its t
 Notes (T01): `event_log_hooks.rs`'s read of the claim map `/diagram/.clones/.session-clones/` stays until R0.
 
 
-### T08 (step 11's unit R-G6, written by T01)
-
-The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit G6).
-
-
+<!-- plan-archive: T08 to T08 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
 ### T09 (step 11's unit R-G7, written by T01)
 
 The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit G7).
@@ -188,24 +174,8 @@ The unit's files, notes and order: this plan's "The units T01 writes", and its t
 
 <!-- plan-archive: T26 to T26 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
 <!-- plan-archive: T29 to T29 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
-### T32 (step 11's unit R-T7, written by T01)
-
-The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T7).
-
-
-### T33 (step 11's unit R-T8, written by T01)
-
-The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T8).
-
-
-<!-- plan-archive: T34 to T34 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
-### T35 (step 11's unit R-T10, written by T01)
-
-The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T10).
-
-Notes (T01): Before R-T11 and R-T12: one test module, the chain 463's step 3 kept.
-
-
+<!-- plan-archive: T32 to T32 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: T33 to T33 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
 ### T36 (step 11's unit R-T11, written by T01)
 
 The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T11).
@@ -226,53 +196,10 @@ The unit's files, notes and order: this plan's "The units T01 writes", and its t
 
 
 <!-- plan-archive: T39 to T39 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
-### T40 (step 11's unit R-T15, written by T01)
-
-The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T15).
-
-Notes (T01): `maps_moved.rs`'s two messages naming `.clones/.render-sync.log` (its lines 218, 223) are R-S3's, which moves that file and waits on this unit.
-
-
-### T41 (step 11's unit R-T16, written by T01)
-
-The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T16).
-
-
-<!-- plan-archive: T42 to T42 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
-### T43 (step 11's unit R-T18, written by T01)
-
-The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T18).
-
-Notes (T01): `pages/src/runner.rs`'s page-session prompt still says clone: reword it to tree, as `page-session-rules.md` does (463 T174's report). `runner/work.rs`'s read of the claim map and `research_claims.rs`'s `SHEET` (`/diagram/.clones/RESEARCH-CLAIMS.md`, the sealed old sheet a cwd in no repository reads) stay until R0.
-
-
-### T44 (step 11's unit R-T19, written by T01)
-
-The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T19).
-
-
-### T45 (step 11's unit R-T20, written by T01)
-
-The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T20).
-
-Notes (T01): `record/sources.rs`'s `PER_URL` (its line 32) is the last live reader of `/diagram/.clones/.tools/` (15 MB of 2026-09 session scripts, briefs and logs, a record, kept): this unit moves it to `/diagram/.worktrees/.tools/` and the constant with it; the directory's move is a host change, made by the session as the unit lands (463 Step 12's "Except, until step 11").
-
-
-### T46 (step 11's unit R-T21, written by T01)
-
-The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T21).
-
-
-### T47 (step 11's unit R-T22, written by T01)
-
-The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T22).
-
-
-### T48 (step 11's unit R-T23, written by T01)
-
-The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T23).
-
-
+<!-- plan-archive: T40 to T40 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: T41 to T41 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: T45 to T45 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: T47 to T47 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
 ### T49 (step 11's unit R-T24, written by T01)
 
 The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T24).
@@ -285,16 +212,8 @@ The unit's files, notes and order: this plan's "The units T01 writes", and its t
 Notes (T01): The comment at `task_add/tests.rs`'s line 826 ("two worktrees of one clone") still says clone: reword it to tree (463 T174's report).
 
 
-### T51 (step 11's unit R-T26, written by T01)
-
-The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T26).
-
-
-### T52 (step 11's unit R-T27, written by T01)
-
-The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T27).
-
-
+<!-- plan-archive: T51 to T51 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: T52 to T52 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
 ### T53 (step 11's unit R-T28, written by T01)
 
 The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T28).
