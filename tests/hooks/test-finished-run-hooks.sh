@@ -7,30 +7,37 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/finished-run-hooks.sh"
 PASS=0; FAIL=0
 T=$(mktemp -d)
-trap 'endruns "$T/live-clone"; endruns "$T/live-clone/.clones/other"; endruns "$T/live-clone2"; rm -rf "$T"' EXIT
-# GUARD_EDIT_OK: a per-run token, so the pkill cleanups below never reach another clone's concurrent run of this suite
+trap 'endruns "$T/co/.worktrees/b1"; endruns "$T/co/.worktrees/b2"; endruns "$T/co/.worktrees/b12"; rm -rf "$T"' EXIT
+# GUARD_EDIT_OK: a per-run token, so the pkill cleanups below never reach another tree's concurrent run of this suite
 NEVER="NEVER_APPEARS_${T##*/}"
 export GUARD_LOG_DIR="$T/guard-log"
 
-CLONE=$T/clone
-LOG=$CLONE/.git/l7r-records/run-log
-git init -q "$CLONE"
+# the develop branch layout's world (476 T66): the checkout N holds the common directory CM, where the run records are; the
+# coordinator's tree COORD stands under its .worktrees/, the registry naming it so, and its own git directory holds its mark
+N=$T/co; CM=$N/.git; COORD=$N/.worktrees/coordinator
+LOG=$CM/l7r-records/run-log
+git init -q "$N" && git -C "$N" -c user.name=t -c user.email=t@t commit -q --allow-empty -m base
+printf '.worktrees/\n' >> "$CM/info/exclude"
+tree() { git -C "$N" worktree add -q --detach "$1"; }  # tree <path>: a linked worktree of N, its .git a file
+tree "$COORD"
+printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}]}\n' "$COORD" > "$CM/builder-pool.json"
+gitdir() { git -C "$1" rev-parse --absolute-git-dir; }  # a tree's own git directory
 mkdir -p "$LOG"
 
 rec() { # rec <name> <utc> <target> <result> <seconds>
   printf '{"utc":"%s","target":"%s","scope":"reference","seconds":%s,"result":"%s","commit":"abc1234"}' \
     "$2" "$3" "$5" "$4" > "$LOG/$1.json"
   # GUARD_EDIT_OK: 462 T598 - the gate names its run in the tree's git dir (`l7r-gate log run`), and the hook reads only that
-  printf '%s' "$LOG/$1.json" > "$CLONE/.git/last-run-record"
+  printf '%s' "$LOG/$1.json" > "$(gitdir "$COORD")/last-run-record"
 }
-say() { printf '{"session_id":"t","cwd":"%s"}' "$CLONE" | "$HOOK" "$1" 2>&1; }
+say() { printf '{"session_id":"t","cwd":"%s"}' "$COORD" | "$HOOK" "$1" 2>&1; }
 check() { if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; PASS=$((PASS+1));
           else printf 'FAIL  %s (expected %s, got %s)\n' "$1" "$2" "$3"; FAIL=$((FAIL+1)); fi; }
 has() { case "$1" in *"$2"*) echo yes ;; *) echo no ;; esac; }
 # GUARD_EDIT_OK: 462 T173 - A FIXTURE RUN LIVES UNTIL THE SUITE ENDS IT. Each live run was `sleep 12`, so every check of a section had to
 # finish inside 12 s of its start: a Stop call slowed 13 s (a guard rebuild's wait, or load) failed section 6's five refusal cases
 # exactly, the run gone before they asked, measured 2026-11-27. RUN_S (600 s, a GUESS no green run waits out) outlives any slow call;
-# endruns ends a clone's runs and their children (a killed make leaves its sleep), and the EXIT trap ends what a red run left.
+# endruns ends a tree's runs and their children (a killed make leaves its sleep), and the EXIT trap ends what a red run left.
 RUN_S=600
 endone() { [ -n "$1" ] && pkill -P "$1" 2>/dev/null; [ -n "$1" ] && kill "$1" 2>/dev/null; }
 endruns() { local p; for p in $("$HOOK" live "$1" 2>/dev/null | cut -d' ' -f1); do endone "$p"; done; }
@@ -73,7 +80,7 @@ echo "--- 5. it reports, it never blocks ---"
 say stop >/dev/null; check "stop exits 0 even with a red run" 0 "$?"
 
 echo "--- 6. outside a working tree it says nothing ---"
-check "no clone, silent" "" "$(printf '{"session_id":"t","cwd":"/nonexistent"}' | "$HOOK" prompt 2>&1)"
+check "no tree, silent" "" "$(printf '{"session_id":"t","cwd":"/nonexistent"}' | "$HOOK" prompt 2>&1)"
 
 echo "--- 7. it records, with a rule slug (feature 168) ---"
 rec 20260830T130000 "$(date -u +%Y-%m-%dT%H:%M:%SZ)" test-full failed 900
@@ -87,15 +94,15 @@ check "the report records as finished-not-running" yes "$(has "$rules" "'reminde
 # unread for 52 minutes. Detection is by CWD out of /proc, never by a process pattern, so nothing here can
 # match its own command line.
 echo "--- 6. a run STILL GOING holds the turn (GM 2026-09-12) ---"
-LV=$T/live-clone; mkdir -p "$LV"; git init -q "$LV"
-check "a clone with no make running reports nothing live" "" "$("$HOOK" live "$LV")"
+LV=$N/.worktrees/b1; tree "$LV"; LVG=$(gitdir "$LV")  # a pool tree; its told marker in its own git directory
+check "a tree with no make running reports nothing live" "" "$("$HOOK" live "$LV")"
 
 cat > "$LV/Makefile" <<MK
 sleeper:
 	@sleep $RUN_S
 MK
 ( cd "$LV" && make sleeper >/dev/null 2>&1 & ) ; settle 'o=$("$HOOK" live "$LV") && seen o -q sleeper'
-check "a live make in the clone is found, with its target" yes "$(has "$("$HOOK" live "$LV")" sleeper)"
+check "a live make in the tree is found, with its target" yes "$(has "$("$HOOK" live "$LV")" sleeper)"
 
 lstop() { printf '{"session_id":"t","cwd":"%s"%s}' "$LV" "${1:-}" | "$HOOK" stop >/dev/null 2>"$T/fr.err"; }
 lstop; check "stop refuses a turn that would close over a live run" 2 "$?"
@@ -105,7 +112,7 @@ lstop; check "ONCE per run, never a loop" 0 "$?"
 
 # NO TOKEN ESCAPE EXISTS, and this is the test that established why: a Stop payload carries no command, so
 # there is nowhere to put one. The once-per-run release is the only way through, and it is enough.
-rm -f "$LV/.git/live-run.told"
+rm -f "$LVG/live-run.told"
 lstop ',"tool_input":{"command":"true RUN_OK=the GM asked something else"}'
 check "a token in a command cannot escape a Stop hook (it never sees one)" 2 "$?"
 lstop; check "...and the second attempt closes the turn, which IS the release" 0 "$?"
@@ -119,7 +126,7 @@ check "the refusal is recorded with its own rule" yes "$(has "$RULES" "'blocked'
 # line each, the refusal keys on the ROOT make so a phase child refuses nothing new, and only a detached run nobody
 # watches is refused. Every case drives a REAL process; nothing here is a pattern over a command line.
 echo "--- 6b. a run the HARNESS tracks is let through: an ancestor named claude (feature 246) ---"
-endruns "$LV"; settle '[ -z "$("$HOOK" live "$LV")" ]'; rm -f "$LV/.git/live-run.told"
+endruns "$LV"; settle '[ -z "$("$HOOK" live "$LV")" ]'; rm -f "$LVG/live-run.told"
 cat > "$LV/Makefile" <<MK
 sleeper:
 	@sleep $RUN_S
@@ -145,7 +152,7 @@ check "...and no refusal text" no "$(has "$(cat "$T/fr.err")" 'STILL GOING')"
 endruns "$LV"; pkill -f "$T/claude" 2>/dev/null; settle '[ -z "$("$HOOK" live "$LV")" ]'
 
 echo "--- 6c. a detached run with a WAITER on its log is let through; one on another file is not ---"
-rm -f "$LV/.git/live-run.told"
+rm -f "$LVG/live-run.told"
 ( setsid nohup bash -c "cd $LV && exec make sleeper" </dev/null > "$T/run.log" 2>&1 & )
 settle 'o=$("$HOOK" live "$LV") && seen o -q sleeper'
 check "detached and unwatched: the judge says so, naming the log" yes "$(has "$("$HOOK" judge "$LV")" " unwatched $T/run.log")"
@@ -156,7 +163,7 @@ check "...and the refusal prescribes the loop on the run's OWN log" yes "$(has "
 check "...and says a background-mode run needs no loop" yes "$(has "$(cat "$T/fr.err")" 'needs NO loop')"
 setsid nohup bash -c "until grep -q $NEVER $T/run.log; do sleep 3; done" </dev/null >/dev/null 2>&1 &
 settle 'pgrep -f "grep -q $NEVER $T/run.log" >/dev/null'
-rm -f "$LV/.git/live-run.told"
+rm -f "$LVG/live-run.told"
 check "the judge sees the run as watched, with its waiter" yes "$(has "$("$HOOK" judge "$LV")" " sleeper watched ")"
 OUT=$(printf '{"session_id":"t","cwd":"%s"}' "$LV" | "$HOOK" stop 2>"$T/fr.err"); RC=$?
 check "stop lets a watched run through" 0 "$RC"
@@ -164,7 +171,7 @@ check "...and says nothing of it (468 T131)" yes "$([ -z "$OUT" ] && echo yes ||
 pkill -f "$NEVER" 2>/dev/null; endruns "$LV"; settle '[ -z "$("$HOOK" live "$LV")" ] && ! pgrep -f "$NEVER" >/dev/null'
 
 echo "--- 6d. ONCE PER ROOT RUN: a phase child appearing does not refuse again (the R1 shape) ---"
-rm -f "$LV/.git/live-run.told"
+rm -f "$LVG/live-run.told"
 ( setsid nohup bash -c "cd $LV && exec make phases" </dev/null > "$T/phases.log" 2>&1 & )
 settle '[ -n "$("$HOOK" live "$LV")" ]'
 check "the two-phase run shows ONE root (the child speaks through it)" 1 "$("$HOOK" judge "$LV" | wc -l)"
@@ -181,7 +188,7 @@ check "the watched pass records with its own rule" yes "$(has "$RULES3" "'permit
 
 # GUARD_EDIT_OK: feature 295 item 1 - the two shapes feature 291's landing was refused over (research R1), live
 echo "--- 6g. a waiter naming the log through a VARIABLE, and a chain watched on its LAST file, are watched ---"
-rm -f "$LV/.git/live-run.told"
+rm -f "$LVG/live-run.told"
 mkdir -p "$T/v"
 ( setsid nohup bash -c "cd $LV && exec make sleeper" </dev/null > "$T/v/maps.log" 2>&1 & )
 setsid nohup bash -c "S=$T/v; until grep -q $NEVER \$S/maps.log; do sleep 3; done" </dev/null >/dev/null 2>&1 &
@@ -189,35 +196,38 @@ settle 'o=$("$HOOK" live "$LV") && seen o -q sleeper && pgrep -f "maps.log; do s
 check "S=<dir>; ... \$S/maps.log: the judge sees the run as watched" yes "$(has "$("$HOOK" judge "$LV")" " sleeper watched ")"
 lstop; check "...and the turn closes" 0 "$?"
 pkill -f "$NEVER" 2>/dev/null; endruns "$LV"; settle '[ -z "$("$HOOK" live "$LV")" ] && ! pgrep -f "$NEVER" >/dev/null'
-rm -f "$LV/.git/live-run.told" "$T/v/b.log"
+rm -f "$LVG/live-run.told" "$T/v/b.log"
 ( setsid nohup bash -c "cd $LV && make sleeper > $T/v/a.log 2>&1; make sleeper > $T/v/b.log 2>&1; echo $NEVER-DONE >> $T/v/b.log" </dev/null >/dev/null 2>&1 & )
 setsid nohup bash -c "until grep -q $NEVER-DONE $T/v/b.log 2>/dev/null; do sleep 3; done" </dev/null >/dev/null 2>&1 &
 settle 'o=$("$HOOK" live "$LV") && seen o -q sleeper && pgrep -f "$NEVER-DONE $T/v/b.log" >/dev/null'
 check "a chain's first make, its waiter on the chain's last log (not there yet): watched" yes "$(has "$("$HOOK" judge "$LV")" " sleeper watched ")"
 lstop; check "...and the turn closes" 0 "$?"
 pkill -f "$NEVER" 2>/dev/null; endruns "$LV"; settle '[ -z "$("$HOOK" live "$LV")" ] && ! pgrep -f "$NEVER" >/dev/null'
-rm -f "$LV/.git/live-run.told"
+rm -f "$LVG/live-run.told"
 
 # GUARD_EDIT_OK: 2026-09-26 - A RUN BELONGS TO ITS NEAREST WORKING TREE. Ownership was `cwd.startswith(clone)`, so a
 # session whose cwd was the mirror (/diagram) saw every run in every clone under /diagram/.clones/ as its own and was
 # refused over other sessions' gates; and `x` owned the runs of a sibling `x2`. Real processes again.
-echo "--- 6e. another session's run is not this session's: nested clone, prefix sibling ---"
-NEST=$LV/.clones/other; mkdir -p "$NEST"; git init -q "$NEST"; printf 'sleeper:\n\t@sleep %s\n' "$RUN_S" > "$NEST/Makefile"
-SIB=${LV}2; mkdir -p "$SIB"; git init -q "$SIB"; printf 'sleeper:\n\t@sleep %s\n' "$RUN_S" > "$SIB/Makefile"
+# (476 T66: the develop branch layout's nesting - every tree under the main checkout's .worktrees/ - in place of a clone under
+# a clone's .clones/)
+echo "--- 6e. another session's run is not this session's: a tree nested under the checkout, prefix sibling ---"
+NEST=$N/.worktrees/b2; tree "$NEST"; printf 'sleeper:\n\t@sleep %s\n' "$RUN_S" > "$NEST/Makefile"
+SIB=${LV}2; tree "$SIB"; printf 'sleeper:\n\t@sleep %s\n' "$RUN_S" > "$SIB/Makefile"
 ( setsid nohup bash -c "cd $NEST && exec make sleeper" </dev/null >"$T/nest.log" 2>&1 & )
 ( setsid nohup bash -c "cd $SIB && exec make sleeper" </dev/null >"$T/sib.log" 2>&1 & )
 settle 'o=$("$HOOK" live "$NEST") && seen o -q sleeper && o=$("$HOOK" live "$SIB") && seen o -q sleeper'
-check "a run in a clone NESTED under this tree is not live here" "" "$("$HOOK" live "$LV")"
+check "a run in a tree NESTED under the main checkout is not live there" "" "$("$HOOK" live "$N")"
+check "...nor judged there" "" "$("$HOOK" judge "$N")"
+check "...but is live in its own tree" yes "$(has "$("$HOOK" live "$NEST")" sleeper)"
+check "a run in a PREFIX sibling (b1 vs b12) is not live here" "" "$("$HOOK" live "$LV" | grep -c . | grep -v '^0$')"
 check "...nor judged here" "" "$("$HOOK" judge "$LV")"
-check "...but is live in its own clone" yes "$(has "$("$HOOK" live "$NEST")" sleeper)"
-check "a run in a PREFIX sibling (x vs x2) is not live here" "" "$("$HOOK" live "$LV" | grep -c . | grep -v '^0$')"
-rm -f "$LV/.git/live-run.told"; lstop; check "stop lets the turn close over other sessions' runs" 0 "$?"
+rm -f "$LVG/live-run.told"; lstop; check "stop lets the turn close over other sessions' runs" 0 "$?"
 endruns "$NEST"; endruns "$SIB"; settle '[ -z "$("$HOOK" live "$NEST")$("$HOOK" live "$SIB")" ]'
 
 # GUARD_EDIT_OK: 2026-09-26 - ONCE PER ROOT AS A SET. The told marker was compared for equality, so when one of two
 # refused runs finished the turn was refused again over the one it had already named.
 echo "--- 6f. told about two runs, one finishes: the other does not refuse again ---"
-rm -f "$LV/.git/live-run.told"
+rm -f "$LVG/live-run.told"
 ( setsid nohup bash -c "cd $LV && exec make sleeper" </dev/null > "$T/a.log" 2>&1 & )
 ( setsid nohup bash -c "cd $LV && exec make sleeper" </dev/null > "$T/b.log" 2>&1 & )
 settle '[ "$("$HOOK" live "$LV" | wc -l)" -eq 2 ]'
@@ -235,26 +245,26 @@ endruns "$LV"; settle '[ -z "$("$HOOK" live "$LV")" ]'
 # filtering by process AGE cannot see the loop and filtering by NAME sees only `sleep`.
 echo "--- 7. a waiter spinning on a dead producer is reported (GM 2026-09-12) ---"
 DEAD=$T/deadlog.txt; echo stub > "$DEAD"; touch -d "2 hours ago" "$DEAD"
-check "no waiter, nothing reported" "" "$("$HOOK" stale "$CLONE")"
-( cd "$CLONE" && setsid nohup bash -c "until grep -q $NEVER $DEAD; do sleep 3; done" </dev/null >/dev/null 2>&1 & )
+check "no waiter, nothing reported" "" "$("$HOOK" stale "$COORD")"
+( cd "$COORD" && setsid nohup bash -c "until grep -q $NEVER $DEAD; do sleep 3; done" </dev/null >/dev/null 2>&1 & )
 settle 'pgrep -f "grep -q $NEVER $DEAD;" >/dev/null'
-check "the spinning waiter is found, with the file it watches" yes "$(has "$("$HOOK" stale "$CLONE")" "$DEAD")"
-OUT=$(printf '{"session_id":"t","cwd":"%s"}' "$CLONE" | "$HOOK" stop 2>&1)
+check "the spinning waiter is found, with the file it watches" yes "$(has "$("$HOOK" stale "$COORD")" "$DEAD")"
+OUT=$(printf '{"session_id":"t","cwd":"%s"}' "$COORD" | "$HOOK" stop 2>&1)
 check "...and it is reported at turn end" yes "$(has "$OUT" 'SPINNING ON A DEAD PRODUCER')"
 check "...with what to do about it" yes "$(has "$OUT" 'stop the loop by its pid')"
-check "it REPORTS rather than blocks (the loop is harmless; not knowing is not)" 0 "$(printf '{"session_id":"t","cwd":"%s"}' "$CLONE" | "$HOOK" stop >/dev/null 2>&1; echo $?)"
+check "it REPORTS rather than blocks (the loop is harmless; not knowing is not)" 0 "$(printf '{"session_id":"t","cwd":"%s"}' "$COORD" | "$HOOK" stop >/dev/null 2>&1; echo $?)"
 # a waiter whose producer is ALIVE must not be reported
 LIVEF=$T/livelog.txt; : > "$LIVEF"
-( cd "$CLONE" && setsid nohup bash -c "exec 9>>$LIVEF; until grep -q $NEVER $LIVEF; do sleep 3; done" </dev/null >/dev/null 2>&1 & )
+( cd "$COORD" && setsid nohup bash -c "exec 9>>$LIVEF; until grep -q $NEVER $LIVEF; do sleep 3; done" </dev/null >/dev/null 2>&1 & )
 settle 'pgrep -f "grep -q $NEVER $LIVEF;" >/dev/null'
-check "a waiter whose file is still held open is NOT reported" no "$(has "$("$HOOK" stale "$CLONE")" "$LIVEF")"
+check "a waiter whose file is still held open is NOT reported" no "$(has "$("$HOOK" stale "$COORD")" "$LIVEF")"
 # GUARD_EDIT_OK: 2026-09-26 - a waiter in ANOTHER working tree is never this session's to report (the remedy says to
 # kill it by pid, and concurrent sessions each run their own).
-OTHER=$T/other-tree; mkdir -p "$OTHER"; git init -q "$OTHER"; DEAD2=$T/deadlog2.txt; echo stub > "$DEAD2"
+OTHER=$N/.worktrees/b3; tree "$OTHER"; DEAD2=$T/deadlog2.txt; echo stub > "$DEAD2"
 ( cd "$OTHER" && setsid nohup bash -c "until grep -q $NEVER $DEAD2; do sleep 3; done" </dev/null >/dev/null 2>&1 & )
 settle 'pgrep -f "grep -q $NEVER $DEAD2;" >/dev/null'
-check "another tree's dead-producer waiter is not reported for this clone" no "$(has "$("$HOOK" stale "$CLONE")" "$DEAD2")"
-check "...while this clone's own still is" yes "$(has "$("$HOOK" stale "$CLONE")" "$DEAD")"
+check "another tree's dead-producer waiter is not reported for this tree" no "$(has "$("$HOOK" stale "$COORD")" "$DEAD2")"
+check "...while this tree's own still is" yes "$(has "$("$HOOK" stale "$COORD")" "$DEAD")"
 # GUARD_EDIT_OK: 2026-10-02, fixing a guard that fires on correct work - THE HARNESS'S OWN SHAPE. Claude Code runs every
 # Bash command as `source <shell snapshot> && eval '<command>'`, and the census took the FIRST existing path as the file
 # watched: the snapshot, old and held by nobody, so every live waiter was a "dead producer" - 727 of the 728 reports of
@@ -262,30 +272,30 @@ check "...while this clone's own still is" yes "$(has "$("$HOOK" stale "$CLONE")
 # loop (`writer-alive.sh`) is the same trap. Neither is a file anything watches.
 SNAPD=$T/shell-snapshots; mkdir -p "$SNAPD"; SNAP=$SNAPD/snapshot-bash-1.sh; echo ': snapshot' > "$SNAP"; touch -d "3 hours ago" "$SNAP"
 LIVEH=$T/livelog-harness.txt; : > "$LIVEH"
-( cd "$CLONE" && setsid nohup bash -c "source $SNAP && eval 'exec 9>>$LIVEH; until grep -q $NEVER $LIVEH || ! $(dirname "$HOOK")/../../scripts/hooks/lib/writer-alive.sh $LIVEH; do sleep 3; done'" </dev/null >/dev/null 2>&1 & )
+( cd "$COORD" && setsid nohup bash -c "source $SNAP && eval 'exec 9>>$LIVEH; until grep -q $NEVER $LIVEH || ! $(dirname "$HOOK")/../../scripts/hooks/lib/writer-alive.sh $LIVEH; do sleep 3; done'" </dev/null >/dev/null 2>&1 & )
 DEADH=$T/deadlog-harness.txt; echo stub > "$DEADH"; touch -d "2 hours ago" "$DEADH"
-( cd "$CLONE" && setsid nohup bash -c "source $SNAP && eval 'until grep -q $NEVER $DEADH; do sleep 3; done'" </dev/null >/dev/null 2>&1 & )
+( cd "$COORD" && setsid nohup bash -c "source $SNAP && eval 'until grep -q $NEVER $DEADH; do sleep 3; done'" </dev/null >/dev/null 2>&1 & )
 # 451 T61: writer-alive.sh now asks whether a live run names the file - and a second waiter on the same dead log names it too, so
 # the walk that sets waiters aside is what keeps both reported (a waiter counted as the run would keep each alive for the other)
-( cd "$CLONE" && setsid nohup bash -c "source $SNAP && eval 'while ! grep -q $NEVER $DEADH; do sleep 3; done'" </dev/null >/dev/null 2>&1 & )
+( cd "$COORD" && setsid nohup bash -c "source $SNAP && eval 'while ! grep -q $NEVER $DEADH; do sleep 3; done'" </dev/null >/dev/null 2>&1 & )
 settle 'pgrep -f "grep -q $NEVER $DEADH;" >/dev/null && pgrep -f "while ! grep -q $NEVER $DEADH;" >/dev/null && pgrep -f "grep -q $NEVER $LIVEH" >/dev/null'
-STALE_NOW=$("$HOOK" stale "$CLONE")
+STALE_NOW=$("$HOOK" stale "$COORD")
 check "a harness-shaped waiter on a live log is NOT reported for its snapshot" no "$(has "$STALE_NOW" "$SNAP")"
 check "...nor for the proof-of-life helper" no "$(has "$STALE_NOW" "writer-alive.sh")"
 check "...nor at all" no "$(has "$STALE_NOW" "$LIVEH")"
 check "a harness-shaped waiter on a DEAD log is reported, naming the log" yes "$(has "$STALE_NOW" "$DEADH")"
 check "...and the second waiter on it too: neither is the other's run (451 T61)" yes \
   "$([ "$(printf '%s\n' "$STALE_NOW" | grep -c -- "$DEADH")" -eq 2 ] && echo yes || echo no)"
-# GUARD_EDIT_OK: scoped to the fixture clone - unscoped, this cleanup killed EVERY dead-producer waiter on the machine,
+# GUARD_EDIT_OK: scoped to the fixture's tree - unscoped, this cleanup killed EVERY dead-producer waiter on the machine,
 # other sessions' included (found 2026-09-26, when the unscoped census here reported a real session's loop).
-for p in $("$HOOK" stale "$CLONE" | cut -d' ' -f1); do kill -TERM "$p" 2>/dev/null; done
+for p in $("$HOOK" stale "$COORD" | cut -d' ' -f1); do kill -TERM "$p" 2>/dev/null; done
 pkill -f "$NEVER" 2>/dev/null
 RULES2=$(jq -rs 'map("(" + ("\u0027" + .event + "\u0027, \u0027" + (.rule // "None") + "\u0027") + ")") | join(" ")' "$GUARD_LOG_DIR"/*.json 2>/dev/null)
 check "the report records with its own rule" yes "$(has "$RULES2" "waiter-on-a-dead-producer")"
 
 echo "--- 9. a verify gate's refusal names make verify-wait (feature 385: the loop matched the preflight's quick line) ---"
 # GUARD_EDIT_OK: feature 385 - a new case for the verify-gate branch of the refusal; nothing existing loosened
-rm -f "$LV/.git/live-run.told"
+rm -f "$LVG/live-run.told"
 ( setsid nohup bash -c "cd $LV && exec make sleeper" </dev/null > "$T/verify-gate-1.log" 2>&1 & )
 settle 'o=$("$HOOK" judge "$LV") && seen o -q "unwatched $T/verify-gate-1.log"'
 lstop; check "a detached verify gate: refused" 2 "$?"
@@ -296,7 +306,7 @@ echo "--- 10. a harness named by its version tracks its run; a still-running bui
 # GUARD_EDIT_OK: 451 T85 - new cases, nothing existing loosened. A background session's harness is named by its version (comm
 # `2.1.325`, argv0 `claude bg-spare`, measured 2026-11-21), so `comm == claude` read every run it held as detached; and a run a
 # builder started is the builder's to wait on while it runs, its starter read from the event log's launch line for its task.
-rm -f "$LV/.git/live-run.told"
+rm -f "$LVG/live-run.told"
 mkdir -p "$T/v" "$T/ev" "$T/tmp/-diagram/s/tasks"; cp "$(command -v bash)" "$T/v/2.1.325"
 TO="$T/tmp/-diagram/s/tasks/bt85.output"
 ( exec -a "claude bg-spare" "$T/v/2.1.325" -c "bash -c 'cd $LV && make sleeper; :' > $TO 2>&1; :" </dev/null >/dev/null 2>&1 & )
@@ -321,7 +331,7 @@ echo "--- 11. a run is its starter's to wait on: another session's, a builder's 
 # GUARD_EDIT_OK: 451 T171 - new cases, nothing existing loosened. A launch line whose sid is another session's is that session's run;
 # one a builder's own sub-agent made waits on the sub-agent while it runs (its meta's parentAgentId, its dispatcher's own transcript);
 # and the same refusal again is said in one line.
-rm -f "$LV/.git/live-run.told"
+rm -f "$LVG/live-run.told"
 ( exec -a "claude bg-spare" "$T/v/2.1.325" -c "bash -c 'cd $LV && make sleeper; :' > $TO 2>&1; :" </dev/null >/dev/null 2>&1 & )
 settle 'o=$("$HOOK" live "$LV") && seen o -q sleeper'
 : > "$TR"
@@ -340,7 +350,7 @@ check "...saying nothing of it (468 T131)" yes "$([ -z "$OUT" ] && echo yes || e
 printf '%s\n' '{"type":"user","message":{"role":"user","content":"<task-notification>\n<task-id>asub</task-id>\n<summary>Agent \"review\" completed</summary>\n</task-notification>"}}' >> "$SUB/agent-abuild.jsonl"
 vstop >/dev/null; check "...and once it has stopped, the run is refused" 2 "$?"
 check "...in full" yes "$(has "$(cat "$T/fr.err")" "$TO; do sleep 20; done")"
-rm -f "$LV/.git/live-run.told"
+rm -f "$LVG/live-run.told"
 vstop >/dev/null; check "the same refusal again (told cleared) is still a refusal" 2 "$?"
 check "...said in one line" yes "$(grep -qx 'still: A MAKE RUN THIS SESSION STARTED IS STILL - unchanged since [0-2][0-9]:[0-5][0-9]' "$T/fr.err" && echo yes)"
 endruns "$LV"; pkill -f "$TO" 2>/dev/null; settle '[ -z "$("$HOOK" live "$LV")" ]'

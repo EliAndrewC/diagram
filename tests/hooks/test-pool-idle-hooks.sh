@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test-pool-idle-hooks.sh - prove pool-idle-hooks still bites (feature 451 T313): the coordinating session's Stop over a free pool
 # tree and a READY queue entry that overlaps nothing in flight is blocked, naming the tree, the task and the one command; a builder
-# or any subagent, a clone with no pool, the settled count reached, a queue whose open entries wait or run alone, an overlapping
+# or any subagent, a coordinator's tree with no pool tree, the settled count reached, a queue whose open entries wait or run alone, an overlapping
 # entry, a malformed queue and the escape with its reason where no pick stands pass (470 T133: over a pick, it is held). Red when the guard's block is removed: every expect_block then
 # finds no decision.
 set -u
@@ -9,17 +9,22 @@ HOOK="$(cd "$(dirname "$0")" && pwd)/pool-idle-hooks.sh"
 pass=0 fail=0
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 export GUARD_LOG_DIR="$W/log" HOME="$W/h"
-C="$W/c"
-mkdir -p "$C/.git" "$C/specs/451-x" "$W/c-b1" "$W/h"
-git -C "$C" init -q
+# the develop branch layout's world (476 T66): the checkout N holds the common directory CM; the coordinator's tree C and the pool's
+# trees stand under its .worktrees/, the registry naming C the coordinator's
+N="$W/co"; C="$N/.worktrees/coordinator"; CM="$N/.git"; B0="$N/.worktrees/b0"; B1="$N/.worktrees/b1"
+mkdir -p "$N" "$B1" "$W/h"
+git -C "$N" init -q && git -C "$N" -c user.name=t -c user.email=t@t commit -q --allow-empty -m base
+printf '.worktrees/\n' >> "$CM/info/exclude" && git -C "$N" worktree add -q --detach "$C"
+mkdir -p "$C/specs/451-x"
 export POOL_IDLE_ROOT="$C"
 printf -- '- [x] T1 landed\n- [ ] T3 open\n- [ ] T4 open\n- [ ] T5 open\n' > "$C/specs/451-x/tasks.md"
 # an open GM question naming T3: a waits=GM holds only while one does (468 T90)
 printf '{"kind": "question", "status": "kept", "question": "may T3 go?"}\n' > "$C/specs/451-x/gm-review.jsonl"
 
-pool() {  # pool <tasks json of the first tree> : the first tree held by them (or free), the second free
-  printf '{"trees": [{"tree": "%s", "feature": "451", "tasks": %s, "since": ""}, {"tree": "%s", "feature": "", "tasks": [], "since": ""}]}\n' \
-    "$W/c-b0" "$1" "$W/c-b1" > "$C/.git/builder-pool.json"
+coord() { printf '{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}' "$C"; }
+pool() {  # pool <tasks json of the first tree> : the coordinator's tree, the first tree held by them (or free), the second free
+  printf '{"trees": [%s, {"tree": "%s", "feature": "451", "tasks": %s, "since": ""}, {"tree": "%s", "feature": "", "tasks": [], "since": ""}]}\n' \
+    "$(coord)" "$B0" "$1" "$B1" > "$CM/builder-pool.json"
 }
 queue() { printf '%b' "$1" > "$C/specs/451-x/queue.txt"; }
 run() {  # run <final message> [extra json fields] -> sets RC and OUT
@@ -38,7 +43,7 @@ expect_allow() {  # <what the case is> [message] [extra json fields]
 # --- blocked: a free tree, one tree held (under the count of 3), a READY entry that overlaps nothing in flight
 pool '["T5"]'
 queue 'T5 fix crates=rust/guard files=-\nT3 fix files=rust/guard/src/lib.rs\nT4 fix jobs=2 crates=rust/gate/crates/task files=Makefile\n'
-expect_block 'the tree, the task and the command' "$W/c-b1 is free and 451 T4 is READY"
+expect_block 'the tree, the task and the command' "$B1 is free and 451 T4 is READY"
 expect_block 'the one command' 'make builder-brief T=T4 F=451 KIND=fix JOBS=2 CRATE=\"rust/gate/crates/task\"'
 expect_block 'the departure named' 'start a final-message line with: SCHED_OK: <N TN>'
 # nothing held: the first READY entry
@@ -53,20 +58,20 @@ expect_block 'the block says where the token goes' 'Or, if the pick cannot be wo
 expect_block 'a bulleted token is no escape' '451 T4 is READY' $'Stopping.\n- POOL_IDLE_OK: the next entries wait on the GM'
 expect_block 'a backticked token is no escape' '451 T4 is READY' '`POOL_IDLE_OK: the next entries wait on the GM`'
 # --- the pool's pause (468 T140, make pool-pause): the same stop says nothing, the pass recorded; lifted, it blocks again
-printf '{"tasks": [], "paused": {"reason": "the GM stopped the run", "utc": "t"}}\n' > "$C/.git/pool-hold.json"
+printf '{"tasks": [], "paused": {"reason": "the GM stopped the run", "utc": "t"}}\n' > "$CM/pool-hold.json"
 expect_allow 'the pool paused'
 grep -rqs '"rule": *"pool-paused"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the pause's pass is not in the guard log"; }
-rm -f "$C/.git/pool-hold.json"
+rm -f "$CM/pool-hold.json"
 expect_block 'the pause lifted' '451 T4 is READY'
 # --- the handout's base refused over develop and main as they are (470 T108): no block, the wait named once a session
 D=1111111111111111111111111111111111111111 M=2222222222222222222222222222222222222222
-mkdir -p "$C/.git/refs/remotes/origin"
-echo "$D" > "$C/.git/refs/heads/develop"; echo "$M" > "$C/.git/refs/remotes/origin/main"
-printf '{"develop": "%s", "main": "%s", "said": "merge-main: stops in scripts/both.py"}\n' "$D" "$M" > "$C/.git/pool-base-refused.json"
+mkdir -p "$CM/refs/remotes/origin"
+echo "$D" > "$CM/refs/heads/develop"; echo "$M" > "$CM/refs/remotes/origin/main"
+printf '{"develop": "%s", "main": "%s", "said": "merge-main: stops in scripts/both.py"}\n' "$D" "$M" > "$CM/pool-base-refused.json"
 run 'The builders are running.' '{"session_id": "s-base"}'
 if [ "$RC" -eq 0 ] && ! grep -qF '"decision"' <<< "$OUT" && grep -qF 'every handout is refused while origin/main 2222222222' <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the wait named (a refused base), got rc=$RC: $OUT"; fi
 expect_allow 'a refused base, its wait said already' 'The builders are running.' '{"session_id": "s-base"}'
-rm -f "$C/.git/pool-base-refused.json" "$C/.git/refs/heads/develop" "$C/.git/refs/remotes/origin/main"
+rm -f "$CM/pool-base-refused.json" "$CM/refs/heads/develop" "$CM/refs/remotes/origin/main"
 expect_block 'the refused base gone' '451 T4 is READY'
 expect_block 'the bare escape says where it goes' 'Start a line with: POOL_IDLE_OK: <why the free tree stays free, two words or more>' 'POOL_IDLE_OK:'
 
@@ -97,12 +102,12 @@ queue 'T5 fix crates=rust/guard files=-\nT4 fix files=docs/a.md waits=lane:lane-
 expect_block 'a lane wait on no batch is handed out' '451 T4 is READY'
 expect_block 'and flagged' "FLAG: T4 waits=lane:lane-3 but the lane's log names no such batch or repair, so it is READY."
 expect_block 'its command kept above the lane flag' 'make builder-brief T=T4 F=451 KIND=fix'
-mkdir -p "$C/.git/l7r-lane"
-printf '{"event":"batch","batch":"lane-3","changes":[]}\n' > "$C/.git/l7r-lane/lane.jsonl"
+mkdir -p "$CM/l7r-lane"
+printf '{"event":"batch","batch":"lane-3","changes":[]}\n' > "$CM/l7r-lane/lane.jsonl"
 expect_allow 'a lane wait on an open batch holds' $'Stopping.\nLANE_WAIT_OK: the suite starts no lane-wait'
-printf '{"event":"landed","batch":"lane-3"}\n' >> "$C/.git/l7r-lane/lane.jsonl"
+printf '{"event":"landed","batch":"lane-3"}\n' >> "$CM/l7r-lane/lane.jsonl"
 expect_block 'the batch landed, the wait ends on its own' '451 T4 is READY'
-rm -r "$C/.git/l7r-lane"
+rm -r "$CM/l7r-lane"
 queue 'T1 fix files=-\n'
 expect_allow 'every entry landed'
 # a task whose box the tick archived to tasks-done.md is landed too, and a wait on it is over
@@ -111,12 +116,12 @@ queue 'T9 fix files=-\n'
 expect_allow 'the one entry is archived as landed'
 queue 'T9 fix files=-\nT3 fix files=docs/a.md waits=T9\n'
 expect_block 'a wait on an archived task is over' '451 T3 is READY'
-# --- allowed: no free tree; a clone with no pool; a queue that cannot be read; no queue
+# --- allowed: no free tree; no pool tree; a queue that cannot be read; no queue
 queue 'T3 fix files=docs/a.md\n'
-printf '{"trees": [{"tree": "%s", "feature": "451", "tasks": ["T5"], "since": ""}]}\n' "$W/c-b0" > "$C/.git/builder-pool.json"
+printf '{"trees": [%s, {"tree": "%s", "feature": "451", "tasks": ["T5"], "since": ""}]}\n' "$(coord)" "$B0" > "$CM/builder-pool.json"
 expect_allow 'no free tree'
-rm "$C/.git/builder-pool.json"
-expect_allow 'no pool: not a coordinator'
+printf '{"trees": [%s]}\n' "$(coord)" > "$CM/builder-pool.json"
+expect_allow "no pool tree beside the coordinator's"
 pool '["T5"]'
 queue 'T3 mend files=docs/a.md\n'
 expect_allow 'a malformed line holds nobody'
@@ -133,13 +138,13 @@ rm -r "$C/specs/269-pages"
 # is named as the scheduling policy's pick, with the make builder-brief command that hands it out, though nothing is READY; its
 # line with waits= quiets it
 printf -- '- [ ] T3 open\n- [ ] T6 [perf] the faster gate\n' > "$C/specs/451-x/tasks.md"
-printf '{"feature": "451-x", "task": "T3", "utc": "2026-11-27T01:00:00Z"}\n' > "$C/.git/task-starts.jsonl"
+printf '{"feature": "451-x", "task": "T3", "utc": "2026-11-27T01:00:00Z"}\n' > "$CM/task-starts.jsonl"
 expect_block 'an unlisted performance task is named the pick' "451 T6 has no queue line and is the scheduling policy's pick"
 expect_block 'with the command that hands it out' 'make builder-brief T=T6 F=451 KIND=fix'
 expect_block 'and the one that records what it waits on' 'make queue-add T=T6 F=451 KIND=fix WAITS='
 queue 'T3 fix files=docs/a.md waits=session\nT6 fix files=- waits=session\n'
 expect_allow 'its line with waits= quiets it'
-rm "$C/.git/task-starts.jsonl"
+rm "$CM/task-starts.jsonl"
 # --- 451 T481: a READY fix entry whose task line names a new mechanism is a command make builder-brief refuses: the block says
 # make queue's flag under it, with the build-half command
 printf -- '- [ ] T3 a new guard over the queue\n' > "$C/specs/451-x/tasks.md"
@@ -150,18 +155,18 @@ expect_block 'with the build-half command' 'make builder-brief T=T3 F=451 KIND=b
 # to the measurement, naming the work it passed and briefing it with that SCHED_OK
 printf -- '- [ ] T3 open\n- [ ] T4 open\n' > "$C/specs/451-x/tasks.md"
 queue 'T3 fix files=docs/a.md\nT4 measurement measures=1 files=-\n'
-mkdir -p "$C/.git/l7r-events/samples" "$W/proc-empty"
-printf '{"shared": {"used": 6442450944, "max": 10737418240}}\n' > "$C/.git/l7r-events/samples/mem-samples.jsonl"
+mkdir -p "$CM/l7r-events/samples" "$W/proc-empty"
+printf '{"shared": {"used": 6442450944, "max": 10737418240}}\n' > "$CM/l7r-events/samples/mem-samples.jsonl"
 POOL_IDLE_PROC="$W/proc-empty" expect_block 'the work passed over named' '451 T3, ranked above it, the handout refuses (builder-tree refuses every tree: memory in use is 6.00 of 10.00 GiB'
 POOL_IDLE_PROC="$W/proc-empty" expect_block 'the lower pick briefed past it' 'SCHED_OK=\"451 T3 refused by the handout\"'
-rm "$C/.git/l7r-events/samples/mem-samples.jsonl"
+rm "$CM/l7r-events/samples/mem-samples.jsonl"
 rm "$C/specs/451-x/queue.txt"
 expect_allow 'no queue'
 # --- 461 T21 (D9): the lane holds an open batch and no make lane-wait of this clone runs: blocked with the command; the wait's
-# make in the clone, the lane's escape with its reason, and the batch landed pass
-P="$W/proc"; mkdir -p "$P/self" "$C/.git/l7r-lane"
+# make in the coordinator's tree, the lane's escape with its reason, and the batch landed pass
+P="$W/proc"; mkdir -p "$P/self" "$CM/l7r-lane"
 export POOL_IDLE_PROC="$P"
-printf '{"event": "batch", "batch": "461-1", "changes": ["abcdef1"]}\n' > "$C/.git/l7r-lane/lane.jsonl"
+printf '{"event": "batch", "batch": "461-1", "changes": ["abcdef1"]}\n' > "$CM/l7r-lane/lane.jsonl"
 expect_block 'an open batch with no wait' "batch 461-1 is open on the lane, and no make lane-wait of this clone runs"
 expect_block 'with the command to start' "make -C $C lane-wait"
 expect_block 'the bare lane escape' 'LANE_WAIT_OK with no reason' 'LANE_WAIT_OK: later'
@@ -171,8 +176,8 @@ expect_allow 'a subagent over an open batch' 'done' '{"agent_id": "a1b2"}'
 mkdir -p "$P/12"; printf 'make\0lane-wait\0' > "$P/12/cmdline"; ln -s /elsewhere "$P/12/cwd"
 expect_block 'a wait of another tree' 'batch 461-1 is open on the lane'
 rm "$P/12/cwd"; ln -s "$C" "$P/12/cwd"
-expect_allow 'the wait runs in the clone'
-# --- 468 T216: a second make lane-wait of the clone is refused at PreToolUse while one runs, its pid named; LANE_WAIT_OK passes it
+expect_allow "the wait runs in the coordinator's tree"
+# --- 468 T216: a second make lane-wait of the coordinator's tree is refused at PreToolUse while one runs, its pid named; LANE_WAIT_OK passes it
 pre() {  # pre <command> -> sets RC and OUT
   OUT=$(jq -nc --arg c "$1" --arg d "$W" '{hook_event_name: "PreToolUse", tool_name: "Bash", cwd: $d, tool_input: {command: $c}}' | "$HOOK" pretool 2>&1)
   RC=$?
@@ -190,12 +195,12 @@ pre "make -C $C -s lane-wait"
 rm -r "$P/12"
 pre "make -C $C -s lane-wait"
 [ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the first lane-wait is refused, got rc=$RC: $OUT"; }
-printf '{"event": "landed", "batch": "461-1"}\n' >> "$C/.git/l7r-lane/lane.jsonl"
+printf '{"event": "landed", "batch": "461-1"}\n' >> "$CM/l7r-lane/lane.jsonl"
 expect_allow 'the batch landed'
 # --- 461 T152: the lane's hold (make lane-hold). Hand-ins waiting under a hold older than LANE_HOLD_STALE_S (30 minutes) hold the
 # Stop with the release command; the escape LANE_HOLD_OK with its reason passes, recorded; a passing Stop says nothing of a hold
 # (the prompt names it: test-clone-sync-hooks.sh), and another rule's block ends with the hold's one line
-hold() { printf '{"utc": "%s", "reason": "the hand landing of T101", "who": "the tree c"}\n' "$1" > "$C/.git/l7r-lane/hold.json"; }
+hold() { printf '{"utc": "%s", "reason": "the hand landing of T101", "who": "the tree c"}\n' "$1" > "$CM/l7r-lane/hold.json"; }
 # the hold is placed now in every case, so each rendered message reads the same ("0 min") whenever the suite runs; a stale hold is
 # the bound set to 0 (the knob), a young one the default bound
 hold "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -206,7 +211,7 @@ LANE_HOLD_STALE_S=0 expect_allow 'a hold past the bound that nothing waits under
 git -C "$C" -c user.name=t -c user.email=t@t commit -q --allow-empty -m one
 sha=$(git -C "$C" rev-parse HEAD)
 git -C "$C" update-ref refs/l7r/done/461-T12 "$sha"
-printf '{"event": "done", "handed_in": true, "detail": "461 T12", "commit": "%s", "utc": "2026-11-28T19:05:00Z"}\n' "$sha" > "$C/.git/builder-pool.log"
+printf '{"event": "done", "handed_in": true, "detail": "461 T12", "commit": "%s", "utc": "2026-11-28T19:05:00Z"}\n' "$sha" > "$CM/builder-pool.log"
 LW=$'LANE_WAIT_OK: the GM asked to stop'
 LANE_HOLD_STALE_S=0 expect_block 'hand-ins waiting under a hold past the bound' 'and 1 hand-in(s) wait under it. Release it before this turn ends (it starts the runner):' "$LW"
 LANE_HOLD_STALE_S=0 expect_block 'with the release command' "make -C $C lane-release" "$LW"
@@ -218,7 +223,7 @@ expect_allow 'a young hold with a hand-in waiting holds no stop' "$LW"
 # another rule's block ends with the hold's one line
 expect_block 'a young hold ends the lane rule'"'"'s block' 'pool-idle: the lane is HELD ('
 expect_block '...its one line, with the release command' "1 hand-in(s) waiting under it - no runner starts until: make -C $C lane-release"
-rm "$C/.git/l7r-lane/hold.json" "$C/.git/builder-pool.log"; git -C "$C" update-ref -d refs/l7r/done/461-T12
+rm "$CM/l7r-lane/hold.json" "$CM/builder-pool.log"; git -C "$C" update-ref -d refs/l7r/done/461-T12
 expect_allow 'released: nothing said'
 # --- the handover rule (470 T59): past handover-at (200k) the coordinator's Stop is held until make coordinator-handover has run
 printf '%s\n' '{"type":"assistant","message":{"usage":{"input_tokens":250000}}}' > "$W/s1.jsonl"
@@ -234,17 +239,17 @@ handover_case '...naming the command' block '  make coordinator-handover' 'Done.
 handover_case 'the bare escape' block 'pool-idle: HANDOVER_OK with no reason.' 'HANDOVER_OK: soon'
 handover_case 'the escape passes' allow '' $'Done.\nHANDOVER_OK: the GM is mid-review'
 # the pool's pause (468 T140) leaves the handover rule standing
-printf '{"tasks": [], "paused": {"reason": "the GM stopped the run", "utc": "t"}}\n' > "$C/.git/pool-hold.json"
+printf '{"tasks": [], "paused": {"reason": "the GM stopped the run", "utc": "t"}}\n' > "$CM/pool-hold.json"
 handover_case 'paused, still held past the threshold' block '  make coordinator-handover' 'Done.'
-rm -f "$C/.git/pool-hold.json"
+rm -f "$CM/pool-hold.json"
 grep -rqs '"rule": *"HANDOVER_OK"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the handover escape's use is not in the guard log"; }
-[ -s "$C/.git/l7r-handover/session.json" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the Stop did not note the session"; }
-printf '%s\n' '{"session": "s1", "tokens": 250000}' > "$C/.git/l7r-handover/log.jsonl"
+[ -s "$CM/l7r-handover/session.json" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the Stop did not note the session"; }
+printf '%s\n' '{"session": "s1", "tokens": 250000}' > "$CM/l7r-handover/log.jsonl"
 handover_case 'handed over: it passes' allow '' 'Done.'
 # 470 T87: after /clear the fresh coordinator's SessionStart is handed the latest handover file, once
 start() { OUT=$(printf '{"hook_event_name": "SessionStart", "session_id": "s2", "source": "%s"}' "$1" | "$HOOK" SessionStart 2>&1); RC=$?; }
 printf '# handover\n' > "$W/h1.md"
-printf '%s\n' "{\"session\": \"s1\", \"tokens\": 250000, \"file\": \"$W/h1.md\"}" >> "$C/.git/l7r-handover/log.jsonl"
+printf '%s\n' "{\"session\": \"s1\", \"tokens\": 250000, \"file\": \"$W/h1.md\"}" >> "$CM/l7r-handover/log.jsonl"
 start compact
 [ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a compaction's start is handed nothing, got rc=$RC: $OUT"; }
 start clear
