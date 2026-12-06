@@ -17,6 +17,8 @@ covers: rust/gate/crates/rustc/src/rustc/stale.rs
 covers: LOCK_S
 covers: rule of scripts/container/builder-brief.md: trees are handed out with the pre-warm on (no L7R_PREWARM=0)
 covers: HUNG_S
+covers: PREWARM_LINE_S
+covers: ONE_RUN_S
 ---
 
 451 T316 (`rust/gate/crates/rustc/src/rustc/prewarm.rs`, started by `rust/gate/crates/task/src/builder_tree.rs`; the spare
@@ -78,3 +80,11 @@ the longest crate pre-warmed on 2026-11-26 (82.7 s) and the slot's own ceiling. 
 written into, which the link heal answers (above). Falsifier: a kill whose crate would have finished (a hung line in `prewarm.log`
 for a crate whose next build took under the bound); threshold one in thirty days. Covered here by 474 T40 (2026-12-02), after it
 reached main with no entry by the staged route.
+
+**Its measurement's knobs (468 T277).** `make fixup-prewarm` (`rust/gate/crates/measure/src/measure/fixup_prewarm.rs`) reads a
+lane fix-up's coverage pre-warm against its builder's coverage runs by 468 T235's and T257's hand method, with two constants of
+that method, not of the pre-warm: `PREWARM_LINE_S` (60 s), how far the pool log's `prewarm` line may stand from its brief (both
+are written by one handout, in the same second, so any slack wide of a second serves; a GUESS, a knob),
+and `ONE_RUN_S` (2 s), T235's first coverage run - the cover-build lines whose start follows the last's end within it (the
+families of one run start back to back; a GUESS, a knob). They cost no time or tokens of their own: falsifier, a fix-up whose
+pre-warm line `make fixup-prewarm` misses or whose first run it splits against the event log read by hand; threshold one.
