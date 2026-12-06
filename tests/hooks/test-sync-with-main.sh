@@ -386,7 +386,14 @@ git init -q -b main "$D/rewritten"
   && git -c user.email=t@t -c user.name=t commit -qm "the rewritten history" && git push -q -f "$D/github.git" HEAD:main )
 before=$(git -C "$D/main/.worktrees/c" rev-parse HEAD)
 OUT=$(syncmain "$D" sync-in); check "sync-in on an unrelated history" 1 $?
-expect_out "shares no commit with main"
+expect_out "this tree's history shares no commit with main's"
+# THE REMEDY IS A FRESH WORKTREE FROM origin/main, NEVER A CLONE (476 T98: the old shape's 'git clone $MAIN $ROOT.new' named a
+# re-clone the develop branch layout has no place for); its commands pinned, the tree's path git's own answer
+C=$(git -C "$D/main/.worktrees/c" rev-parse --show-toplevel)
+expect_out "Remake it as a fresh worktree from origin/main, never a clone (docs/worktrees.md):
+  git -C $D/main worktree add --detach $C.new origin/main  # BUILDER_TREE_OK: unrelated history remade
+then cherry-pick into it any unpushed commits (git -C $C log --oneline HEAD --not --remotes) and retire $C - a pool tree by make builder-tree-drop TREE=$C REASON=\"unrelated history\", then make builder-tree-adopt TREE=$C.new"
+case "$OUT" in *"git clone"*) echo "FAIL  the refusal still names a clone: $OUT"; FAIL=$((FAIL+1)) ;; *) PASS=$((PASS+1)) ;; esac
 [ "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" = "$before" ] && PASS=$((PASS+1)) || { echo "FAIL  the clone merged the unrelated history"; FAIL=$((FAIL+1)); }
 }
 

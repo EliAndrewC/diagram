@@ -215,11 +215,15 @@ It belongs to whoever made it - do NOT reset it unless it is yours, because the 
 # A CLONE WHOSE HISTORY SHARES NO COMMIT WITH MAIN'S IS REFUSED (feature 301 FR-019; GUARD_EDIT_OK: a new refusal of a
 # state that cannot occur until a history rewrite, nothing loosened). The scrub of 2026-10 rewrote main's history to drop
 # the built record pages; a clone still on the old history would MERGE the two unrelated histories on its next pull and
-# bring every dropped file back. The refusal names the re-clone that moves its work across.
+# bring every dropped file back. The refusal names the remake that moves its work across: in the develop branch layout a tree is a
+# worktree of $MAIN, so a fresh worktree from origin/main, never a clone (476 T98; the old shape's 'git clone $MAIN $ROOT.new'); its
+# words are the landing's first pass's too (`rust/gate/crates/land/src/land/parity.rs`), changed together.
 refuse_unrelated_history() {
   git rev-parse -q --verify HEAD >/dev/null && git rev-parse -q --verify origin/main >/dev/null || return 0
   git merge-base HEAD origin/main >/dev/null 2>&1 && return 0
-  die "this clone's history shares no commit with main's - main's history was rewritten (feature 301's scrub, dev/history-rewrite-301.md). A pull would merge the old history back in. Re-clone it: git clone $MAIN $ROOT.new, cherry-pick any unpushed commits (git log --oneline HEAD --not --remotes), then replace $ROOT"
+  die "this tree's history shares no commit with main's - main's history was rewritten (feature 301's scrub, dev/history-rewrite-301.md). A pull would merge the old history back in. Remake it as a fresh worktree from origin/main, never a clone (docs/worktrees.md):
+  git -C $MAIN worktree add --detach $ROOT.new origin/main  # BUILDER_TREE_OK: unrelated history remade
+then cherry-pick into it any unpushed commits (git -C $ROOT log --oneline HEAD --not --remotes) and retire $ROOT - a pool tree by make builder-tree-drop TREE=$ROOT REASON=\"unrelated history\", then make builder-tree-adopt TREE=$ROOT.new"
 }
 
 # THE NEW LAYOUT'S COORDINATOR TREE TRACKS DEVELOP (463 T100): the tools build from develop and its builders start there (464 T62), and the

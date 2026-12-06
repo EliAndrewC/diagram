@@ -16,24 +16,26 @@ fn first_pass(fx: &Fx, t: &[&str]) -> Vec<String> {
 }
 
 /// THE PUSH'S `refuse_unrelated_history`: a clone on a history main no longer shares (feature 301's scrub) is refused in the first
-/// pass, before the pass commits anything of its own - the cure is a re-clone, and the push would refuse it before its ledger write.
+/// pass, before the pass commits anything of its own - the cure is a fresh worktree from origin/main (476 T98: no longer the old
+/// shape's re-clone), and the push would refuse it before its ledger write.
 #[test]
-fn a_clone_whose_history_shares_no_commit_with_main_s_is_refused_before_anything_is_written() {
+fn a_tree_whose_history_shares_no_commit_with_main_s_is_refused_before_anything_is_written() {
     let fx = fx("parity-unrelated");
     git(&fx.root, &["checkout", "-q", "--orphan", "old"]);
     git(&fx.root, &["commit", "-qm", "the old history"]);
     let before = git(&fx.root, &["rev-parse", "HEAD"]);
     let stops = first_pass(&fx, &["T1"]);
     assert_eq!(stops.len(), 1, "{stops:?}");
-    has(
-        &stops[0],
-        "this clone's history shares no commit with main's",
-    );
     // the mirror named as the shell's `$MAIN` names it, by the layout resolver (463 T048): the fixture's root, the common directory's
-    // parent, the coordinator's tree its registry names
+    // parent, the coordinator's tree its registry names; the whole refusal pinned, its words the shell's (476 T98)
     let (main, root) = (fx.root.canonicalize().unwrap(), fx.root.display());
-    let clone = format!("git clone {} {root}.new, cherry-pick", main.display());
-    has(&stops[0], &clone);
+    let main = main.display();
+    let words = format!("this tree's history shares no commit with main's - main's history was rewritten (feature 301's scrub, dev/history-rewrite-301.md). A pull would merge the old history back in. Remake it as a fresh worktree from origin/main, never a clone (docs/worktrees.md):
+  git -C {main} worktree add --detach {root}.new origin/main  # BUILDER_TREE_OK: unrelated history remade
+then cherry-pick into it any unpushed commits (git -C {root} log --oneline HEAD --not --remotes) and retire {root} - a pool tree by make builder-tree-drop TREE={root} REASON=\"unrelated history\", then make builder-tree-adopt TREE={root}.new");
+    assert_eq!(stops[0], words);
+    assert!(!stops[0].contains("git clone"), "{}", stops[0]);
+    let remake = format!("git -C {main} worktree add --detach {root}.new origin/main");
     assert_eq!(git(&fx.root, &["rev-parse", "HEAD"]), before);
     // the develop branch layout (the registry's coordinator, 463 D3): the main checkout, the common directory's parent - never
     // "the directory above .clones/"
@@ -45,7 +47,7 @@ fn a_clone_whose_history_shares_no_commit_with_main_s_is_refused_before_anything
     };
     l7r_shared::builder_pool::write(&fx.root.join(".git"), &[coordinator]).unwrap();
     let said = fx.land.unrelated_history().unwrap();
-    has(&said, &clone);
+    has(&said, &remake);
     assert!(!said.contains(".clones/"), "{said}");
     // no origin/main to judge against (a fresh repository's case, as the shell's first line has it): nothing refused
     git(&fx.root, &["remote", "remove", "origin"]);

@@ -49,7 +49,11 @@ impl Land {
             .map(|l| l.main_checkout())
             .unwrap_or_default();
         let main = main.display();
-        Ok(format!("this clone's history shares no commit with main's - main's history was rewritten (feature 301's scrub, dev/history-rewrite-301.md). A pull would merge the old history back in. Re-clone it: git clone {main} {root}.new, cherry-pick any unpushed commits (git log --oneline HEAD --not --remotes), then replace {root}"))
+        // the remedy a fresh worktree of the main checkout from origin/main, never a clone (476 T98: the develop branch layout's
+        // trees are worktrees, and the old shape's `git clone {main} {root}.new` named a re-clone it has no place for)
+        Ok(format!("this tree's history shares no commit with main's - main's history was rewritten (feature 301's scrub, dev/history-rewrite-301.md). A pull would merge the old history back in. Remake it as a fresh worktree from origin/main, never a clone (docs/worktrees.md):
+  git -C {main} worktree add --detach {root}.new origin/main  # BUILDER_TREE_OK: unrelated history remade
+then cherry-pick into it any unpushed commits (git -C {root} log --oneline HEAD --not --remotes) and retire {root} - a pool tree by make builder-tree-drop TREE={root} REASON=\"unrelated history\", then make builder-tree-adopt TREE={root}.new"))
     }
 
     /// The push's in-progress rule over every other spec directory the delta touches and the feature pointer: one refusal for each

@@ -345,7 +345,7 @@ impl Land {
     ) -> Result<Vec<String>, String> {
         let base = self.hand_in.borrow().clone();
         // A CLONE ON A HISTORY MAIN NO LONGER SHARES (the push's `refuse_unrelated_history`, 451 T413, [`super::parity`]): said alone,
-        // before the pass commits anything - every other answer reads a delta that has no merge base, and the cure is a re-clone
+        // before the pass commits anything - every other answer reads a delta that has no merge base, and the cure is a fresh worktree (476 T98)
         // (each check below timed as a hand-in's `pass:<name>` Phase line, 462 T586: [`Land::pass_step`], `phase.rs`)
         let unrelated = self.pass_step("history", || self.unrelated_history())?;
         if !unrelated.is_empty() {

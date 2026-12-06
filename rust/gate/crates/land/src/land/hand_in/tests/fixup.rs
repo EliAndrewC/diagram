@@ -327,10 +327,7 @@ fn a_fix_up_s_first_pass_says_each_delta_wide_refusal_and_a_pass_that_cannot_be_
     git(&tree, &["commit", "-qm", "the old history"]);
     let said = pass(&fx.land, &asked);
     assert_eq!(said.len(), 1);
-    has(
-        &said[0],
-        "this clone's history shares no commit with main's",
-    );
+    has(&said[0], "this tree's history shares no commit with main's");
 }
 
 /// 461 T194: the first pass of a fix-up runs before its commit exists, so the review gate is told the message the commit will carry
