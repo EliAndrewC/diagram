@@ -36,7 +36,7 @@ fn settled(root: &Path, tree: &Path) -> usize {
 /// The pool log's lines of `event`.
 fn events(root: &Path, event: &str) -> usize {
     let quoted = format!("\"event\":\"{event}\"");
-    std::fs::read_to_string(common_of(&root).join("builder-pool.log"))
+    std::fs::read_to_string(common_of(root).join("builder-pool.log"))
         .unwrap()
         .lines()
         .filter(|l| l.contains(&quoted))

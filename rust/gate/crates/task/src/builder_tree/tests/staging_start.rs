@@ -45,7 +45,7 @@ fn filed(root: &Path, parent: &str, tasks: &str) -> String {
 }
 
 fn started(root: &Path, tree: &Path) -> Option<Started> {
-    builder_pool::started(&common_of(&root), tree)
+    builder_pool::started(&common_of(root), tree)
 }
 
 #[test]

@@ -386,13 +386,6 @@ fn a_git_c_place_the_walk_cannot_resolve_is_judged_by_what_it_knows() {
 fn a_rewrite_moves_the_write_and_is_re_judged() {
     let (_dir, m, c) = mirror("rewrite");
     let h = "/h";
-    let named = judge(
-        &input(&format!("git -C {m} commit"), "/tmp"),
-        &m,
-        Some(&c),
-        h,
-        false,
-    );
     let cd = judge(
         &input(&format!("cd {m} && git commit"), "/tmp"),
         &m,
@@ -441,6 +434,19 @@ fn a_rewrite_moves_the_write_and_is_re_judged() {
     assert_eq!(
         top.command.as_deref(),
         Some(format!("cd {c} && git commit").as_str())
+    );
+}
+
+#[test]
+fn a_rewrite_s_explanation_names_the_shape_the_clone_and_the_target() {
+    let (_dir, m, c) = mirror("rewrite-explain");
+    let h = "/h";
+    let named = judge(
+        &input(&format!("git -C {m} commit"), "/tmp"),
+        &m,
+        Some(&c),
+        h,
+        false,
     );
     let via = judge(
         &input(&format!("D={m}; cd $D && git commit"), "/tmp"),

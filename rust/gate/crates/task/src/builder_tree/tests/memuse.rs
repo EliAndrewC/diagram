@@ -15,7 +15,7 @@ const GIB: u64 = 1 << 30;
 /// The clone `root`'s lane and tier runners under `proc`, each session at its peak's anon (470 T38): nothing reserved, so the
 /// line is 0.7 of the cap as these tests' figures read it.
 fn at_peak(proc: &std::path::Path, root: &std::path::Path) {
-    let common = common_of(&root).to_string_lossy().into_owned();
+    let common = common_of(root).to_string_lossy().into_owned();
     let kb = l7r_shared::memuse::RESERVE_BYTES / 1024 + 1;
     for (pid, argv) in [
         (10, vec!["/x/l7r-gate", "lane", "--work", &common]),
@@ -97,7 +97,7 @@ fn a_new_tree_is_refused_past_the_memory_line_and_a_held_one_handed_back() {
 
 /// The lane's repair r1 of 9001 `task`, ejected from lane-1 and owed, written into `root`'s lane files.
 fn owe(root: &std::path::Path, id: &str, task: &str) {
-    let lane = common_of(&root).join("l7r-lane");
+    let lane = common_of(root).join("l7r-lane");
     let append = |file: &str, line: String| {
         let path = lane.join(file);
         let was = std::fs::read_to_string(&path).unwrap_or_default();

@@ -49,7 +49,7 @@ fn ejected_on_staging(root: &Path) -> (String, String) {
     let staging = git(root, &["rev-parse", "HEAD"]);
     git(root, &["update-ref", STAGING, &staging]);
     git(root, &["reset", "-q", "--hard", "HEAD~2"]);
-    let lane = common_of(&root).join("l7r-lane");
+    let lane = common_of(root).join("l7r-lane");
     put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-11-30T10:46:44Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [\"{change}\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"review f1 edge\"], \"attempt\": \"/c/.git/l7r-lane/attempts/lane-1-1.log\"}}\n"));
     put(&lane, "lane.jsonl", &format!("{{\"utc\": \"2026-11-30T10:46:44Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"{change}\", \"repair\": \"r1\", \"why\": \"red\", \"revert\": \"{staging}\"}}\n"));
     (change, staging)
@@ -207,7 +207,7 @@ fn ejected_then_moved(root: &Path, script: bool, then: bool) -> (Vec<String>, St
         .map(|c| format!("\"{c}\""))
         .collect::<Vec<_>>()
         .join(", ");
-    let lane = common_of(&root).join("l7r-lane");
+    let lane = common_of(root).join("l7r-lane");
     put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-12-02T10:46:44Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [{list}], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"review f1 edge\"], \"attempt\": \"/c/.git/l7r-lane/attempts/lane-1-1.log\"}}\n"));
     let ejects = ejected.iter().fold(String::new(), |all, c| all + &format!("{{\"utc\": \"2026-12-02T10:46:44Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"{c}\", \"repair\": \"r1\", \"why\": \"red\", \"revert\": \"{staging}\"}}\n"));
     put(&lane, "lane.jsonl", &ejects);

@@ -62,7 +62,7 @@ pub(super) fn at_develop(dir: &Path, take: i32) -> Env {
 }
 
 fn started(root: &Path, tree: &Path) -> Option<Started> {
-    builder_pool::started(&common_of(&root), tree)
+    builder_pool::started(&common_of(root), tree)
 }
 
 #[test]
@@ -258,7 +258,7 @@ fn an_origin_handout_records_its_start_at_the_clone_s_head() {
 
 /// The pool's log's lines of `event`, parsed.
 fn events(root: &Path, event: &str) -> Vec<serde_json::Value> {
-    std::fs::read_to_string(common_of(&root).join("builder-pool.log"))
+    std::fs::read_to_string(common_of(root).join("builder-pool.log"))
         .unwrap_or_default()
         .lines()
         .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
