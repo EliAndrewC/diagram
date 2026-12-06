@@ -1139,3 +1139,11 @@ The case: 468 T243 (the sweep keeps land-head's build) left a wait it did not bu
 The coordinator's ruling (2026-12-06, ~03:40Z): withdraw T250, the wait stays. Its arithmetic: starting at once saves about 62 s in up to 34 of the last 40 early repairs (about 34 min); giving up the whole head start costs a builder in up to 6 of the 40 (6 x the 11-minute median builder, about 66 min). The 6 is the report's upper bound, not a count.
 
 What the review should weigh, and what this ruling did not: whether the 6 is nearer 0 (then starting at once wins); a builder's cost beyond its minutes (memory against the shared cap, a slot the sampler may have stepped down, its context and tokens); whether a started builder could be stopped when the head start turns green (a cancel, not a choice made up front); the 62 s as a wait on the critical path to main against builder minutes off it; and whether the head start's lint could run before the tool build ends.
+
+For the process reviewer, 2026-12-06 - a batch with a fix-up still takes 40+ minutes to validate (the GM)
+
+<!-- SOURCE: GM NOTES -->
+> Okay, that's fine. And I'm not gonna worry too much about these times, but... I had actually kind of expected that the fixes that we've already made were going to speed up this kind of thing. I'm not that worried because this is not impeding builders, and therefore it is not having a large effect on our throughput. So, this is the kind of thing that the process reviewer can take a look at once we build it.
+<!-- END SOURCE -->
+
+The case: batch lane-223 (4 changes) began at 03:01Z 2026-12-06 and was still on its re-run past 03:45Z: gate run 1 red; fix-up r270's builder 03:16-03:34Z; its fix-up check green at 03:39Z; then the partial re-run. Most of the time was the fix-up builder (~18 min). The speedups already landed or handed in by then (468 T203 partial re-run, T222, T229 pre-warm, T243 land-head build kept, T253 review-red keeps, T256 wide lint off) target the re-run and the tool builds, not the fix-up builder's own minutes; 468 T235 measured the coverage pre-warm warming nothing (468 T254 building). Questions: where a fix-up builder's 11-18 minutes go; whether the re-run's speedups show yet (468 T252 measures them); whether more of a red batch's fixes can be done without a builder at all.
