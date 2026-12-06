@@ -50,6 +50,7 @@ fn run(
             pick,
             grace_s: GRACE_S,
         }),
+        drained: None,
     };
     (wait(&w).unwrap(), sleeps.get())
 }

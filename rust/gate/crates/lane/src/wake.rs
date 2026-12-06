@@ -59,6 +59,8 @@
 //! saw standing (470 T108) that stands no more while the pool is idle, and (468 T184, [`offer`]) a pick `make builder-next` newly
 //! offers with no builder in flight - each said once as the wait's own line, the lines owing
 //! nothing that lie past the mark summed up before it. The tooling run of 2026-12-04 stalled 11 hours with neither said.
+//! And (468 T275, [`drained`]) the lane gone IDLE - nothing held, open, waiting, ahead of `origin/main` or offered - over a main it
+//! was not idle over as the wait started: once a drain, so each batch landed that leaves the lane empty wakes it once.
 //!
 //! Its command line is exactly `<dir>/l7r-gate lane wait`, no flag (its knobs from the environment), because the stall watchdog's
 //! `waits_on_lane` (`stall_watchdog_hooks/pass.rs`, 461 T12) matches that argv.
@@ -78,6 +80,7 @@ use serde_json::json;
 use crate::log::{self, Batch, HandIn};
 use crate::runner;
 
+pub mod drained;
 pub mod offer;
 mod pair;
 
@@ -146,6 +149,9 @@ pub struct Wait<'a> {
     /// The pick and next picks `make builder-next` would offer with no builder in flight and how long a new one must stand before
     /// it wakes the wait (468 T184, T185, [`offer`]); none where the clone has no pool.
     pub offer: Option<offer::Offer<'a>>,
+    /// The `origin/main` tip the lane is idle over, none where it is not ([`drained::idle`], 468 T275); none where the clone has no
+    /// pool.
+    pub drained: Option<&'a dyn Fn() -> Option<String>>,
 }
 
 /// The open batch a dead runner left, where the wait owes the coordinator that line (asked only once no runner holds the lock): the
@@ -520,6 +526,7 @@ fn outside(
     due_before: &BTreeSet<usize>,
     refused: &mut Option<Refused>,
     seen: &mut offer::Seen,
+    drain: &drained::Seen,
 ) -> Vec<String> {
     let mut lines: Vec<String> = owed_due::due_open(w.common, secs((w.now)()))
         .into_iter()
@@ -535,6 +542,10 @@ fn outside(
         _ => None,
     };
     lines.extend(served.into_iter().chain(offered));
+    // 468 T275: the lane drained, asked only where nothing else wakes
+    if lines.is_empty() {
+        lines.extend(w.drained.and_then(|d| drain.poll(d)));
+    }
     lines
 }
 
@@ -597,6 +608,8 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
     let mut refused = base_refused::standing(w.common);
     // 468 T184: the pick offered as the wait starts (the session has seen it)
     let mut seen = offer::Seen::start(w.offer.as_ref());
+    // 468 T275: the lane idle as the wait starts (the session has seen it)
+    let drain = drained::Seen::start(w.drained);
     loop {
         // appended-red wakes alone, the oldest younger than the window, are held for another to join them (468 T45); lines that
         // owe nothing wait past the mark for one that owes an action, summed up before it (468 T129, [`INFO`])
@@ -608,7 +621,7 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
             }
         }
         // 470 T114: what wakes the session from outside the lane's log - an owed item come due, a handout served again
-        let outside = outside(w, &due_before, &mut refused, &mut seen);
+        let outside = outside(w, &due_before, &mut refused, &mut seen, &drain);
         if !outside.is_empty() {
             let mut lines = wake_lines(take_unread_split(w.common));
             lines.extend(outside);
@@ -798,6 +811,8 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     let idle = pool_idle(common);
     // 468 T184: the pick offered with no builder in flight
     let pick = offer::pick(common);
+    // 468 T275: the lane drained
+    let idle_lane = || drained::idle(common, &pick);
     let origin = l7r_shared::lane_wake::serves_hand_ins(&l7r_shared::tiers::hand_in_base(common));
     let w = Wait {
         common,
@@ -817,6 +832,7 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
             pick: &pick,
             grace_s: offer_grace_s,
         }),
+        drained: Some(&idle_lane),
     };
     // 468 T260: a killed wait's trial tree removed as this one starts, each removal said on stderr
     let mut stderr = String::new();
