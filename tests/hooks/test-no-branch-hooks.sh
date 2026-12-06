@@ -30,7 +30,7 @@ expect_block 'git checkout -B 017-new-feature'
 expect_block 'git switch -c 017-new-feature'
 expect_block 'git switch -C 017-new-feature'
 expect_block 'git switch --create 017-new-feature'
-expect_block 'cd /gm-assistant/.clones/x && git checkout -b foo && echo done'
+expect_block 'cd /gm-assistant/.worktrees/x && git checkout -b foo && echo done'
 
 # --- allowed: everything that is not branch CREATION
 expect_allow 'git checkout main'
@@ -42,13 +42,13 @@ expect_allow 'git log --oneline -5'
 
 # --- allowed: the remote-only backup branch sync-with-main.sh pushes and deletes (feature 321) - no local branch
 # GUARD_EDIT_OK: feature 321 FR-005 - test cases only, the guard is unchanged
-expect_allow 'git -C /diagram/.clones/x push origin HEAD:refs/heads/backup/x'
-expect_allow 'git -C /diagram/.clones/x push origin --delete backup/x'
-expect_allow 'git -C /diagram/.clones/x push origin :refs/heads/backup/x'
+expect_allow 'git -C /diagram/.worktrees/x push origin HEAD:refs/heads/backup/x'
+expect_allow 'git -C /diagram/.worktrees/x push origin --delete backup/x'
+expect_allow 'git -C /diagram/.worktrees/x push origin :refs/heads/backup/x'
 
 # --- the lane's two branches are the tools' (feature 461 T132): a hand move refused, a mention, a read and a detached checkout not
 expect_block 'git branch -D staging'
-expect_block 'git -C /diagram/.clones/x update-ref refs/heads/develop abc123'
+expect_block 'git -C /diagram/.worktrees/x update-ref refs/heads/develop abc123'
 expect_block 'git switch develop'
 expect_block 'git push origin HEAD:refs/heads/staging'
 expect_allow 'git log --oneline staging'

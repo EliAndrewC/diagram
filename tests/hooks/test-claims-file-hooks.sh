@@ -8,7 +8,7 @@ HOOK="$HERE/claims-file-hooks.sh"
 PASS=0; FAIL=0
 LOGROOT=$(mktemp -d); export GUARD_LOG_DIR="$LOGROOT"
 trap 'rm -rf "$LOGROOT"' EXIT
-SHEET=/diagram/.clones/RESEARCH-CLAIMS.md
+SHEET=/diagram/.worktrees/RESEARCH-CLAIMS.md
 
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
 no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
@@ -28,11 +28,11 @@ for t in Read Edit Write; do
 done
 
 echo "2. the tool's own commands, and everything else, pass"
-for c in 'make research-claims Q="0060 0246"' 'make research-claim Q="0060" FEATURE=376' 'make research-claim Q=0060 FEATURE=376 STATUS=done' "cat /diagram/.clones/other.md" "make lines FILE=handoff.md KEY=0060"; do
+for c in 'make research-claims Q="0060 0246"' 'make research-claim Q="0060" FEATURE=376' 'make research-claim Q=0060 FEATURE=376 STATUS=done' "cat /diagram/.worktrees/other.md" "make lines FILE=handoff.md KEY=0060"; do
   bash_cmd "$c"
   [ "$RC" -eq 0 ] && ok "passes: ${c:0:44}" || no "refused: $c" "(rc=$RC)"
 done
-file_tool Read /diagram/.clones/diagram-research/CLAUDE.md
+file_tool Read /diagram/.worktrees/pages/CLAUDE.md
 [ "$RC" -eq 0 ] && ok "a Read of another file passes" || no "an unrelated Read was refused" "(rc=$RC)"
 
 echo "3. a MENTION is not an invocation; there is no escape; a refusal is recorded"
@@ -43,7 +43,7 @@ for c in 'grep -rn "RESEARCH-CLAIMS" docs/' 'grep -rn RESEARCH-CLAIMS.md docs/' 
 done
 bash_cmd "CLAIMS_FILE_OK='repair a line' sed -i 's/a/b/' $SHEET"
 [ "$RC" -eq 2 ] && ok "CLAIMS_FILE_OK is no escape" || no "an escape token let a write through" "(rc=$RC)"
-bash_cmd "cd /diagram/.clones && cat RESEARCH-CLAIMS.md"
+bash_cmd "cd /diagram/.worktrees && cat RESEARCH-CLAIMS.md"
 [ "$RC" -eq 2 ] && ok "a bare file name after a cd is still the sheet" || no "a relative read passed" "(rc=$RC)"
 grep -q '"guard": "claims-file"' "$LOGROOT"/*.json 2>/dev/null && ok "a refusal writes a guard-log entry" || no "no guard-log entry"
 

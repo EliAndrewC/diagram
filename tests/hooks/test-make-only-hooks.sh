@@ -86,7 +86,7 @@ check "the gate"                               ok "make done"
 check "the full gate, no inline override"      ok "make done FULL=1"
 check "a map sweep"                            ok "make maps"
 check "the linters"                            ok "python3 -m ruff check . && pyrefly check"
-check "git"                                    ok "git -C /gm-assistant/.clones/x status --porcelain"
+check "git"                                    ok "git -C /gm-assistant/.worktrees/x status --porcelain"
 check "the stop-work procedure"                   ok "./scripts/sync-with-main.sh done"
 check "reading a source file"                  ok "grep -n 'def stage_ways' l7r/diagram/hamletgen/ways.py"
 check "a hook's own test"                      ok "tests/hooks/test-make-only-hooks.sh"
@@ -200,15 +200,15 @@ check "a quoted sed -i in scratch"                ok      "sed -i 's/a/b/' /tmp/
 check "a Python write standing in scratch"        ok      "cd /tmp/q && python3 -c \"import json;d=json.load(open('dev/switches.json'));json.dump(d,open('dev/switches.json','w'))\""
 check "...quoted, beside a write it cannot see"   blocked "cp Makefile /tmp/q/Makefile; ls | xargs sed -i 's/a/b/' Makefile"
 check "...quoted, beside one it cannot place"     blocked "sed -i 's/a/b/' /tmp/q/Makefile; F=\$(ls); sed -i 's/a/b/' \$F/Makefile"
-check "...a cd a CDPATH carries out of scratch"   blocked "cd /tmp/q && CDPATH=/diagram/.clones cd s && printf x > Makefile"
-check "...a program that leaves scratch"          blocked "cd /tmp/q && python3 -c \"import os; os.chdir('/diagram/.clones/s'); open('Makefile','w')\""
+check "...a cd a CDPATH carries out of scratch"   blocked "cd /tmp/q && CDPATH=/diagram/.worktrees cd s && printf x > Makefile"
+check "...a program that leaves scratch"          blocked "cd /tmp/q && python3 -c \"import os; os.chdir('/diagram/.worktrees/s'); open('Makefile','w')\""
 # ...and a git worktree there of a project repository is a project tree, its commits reaching the repository (review round 2)
 WTP=$(mktemp -d); git -C "$WTP" init -q; git -C "$WTP" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x
-git -C "$WTP" worktree add -q --detach "$WTP-wt" 2>/dev/null; WAS_CM=${CLONE_MAIN-}; export CLONE_MAIN="$WTP"
-check "...a worktree of a project repository"     blocked "printf x > $WTP-wt/Makefile"
-check "...a Python write standing in one"         blocked "cd $WTP-wt && python3 -c \"open('Makefile','w')\""
+WTS=$(mktemp -d); git -C "$WTP" worktree add -q --detach "$WTS/wt" 2>/dev/null; WAS_CM=${CLONE_MAIN-}; export CLONE_MAIN="$WTP"
+check "...a worktree of a project repository"     blocked "printf x > $WTS/wt/Makefile"
+check "...a Python write standing in one"         blocked "cd $WTS/wt && python3 -c \"open('Makefile','w')\""
 check "...a worktree the command makes"           blocked "git -C $WTP worktree add --detach /tmp/q HEAD && printf x > /tmp/q/Makefile"
-if [ -n "$WAS_CM" ]; then export CLONE_MAIN="$WAS_CM"; else unset CLONE_MAIN; fi; rm -rf "$WTP" "$WTP-wt"
+if [ -n "$WAS_CM" ]; then export CLONE_MAIN="$WAS_CM"; else unset CLONE_MAIN; fi; rm -rf "$WTP" "$WTS"
 check "a cd into the suites is still a suite"    ok      "cd tests/hooks && cat > test-a-hooks.sh <<'EOF'
 x
 EOF"
@@ -292,7 +292,7 @@ prev=None; tally=collections.Counter(); secs=collections.Counter()
 for w in wide:
     d=round((datetime.fromisoformat(w['t1'].replace('Z','+00:00'))-datetime.fromisoformat(w['t0'].replace('Z','+00:00'))).total_seconds())
     if prev is None: prev=w; continue
-    out=subprocess.run(['git','-C','/diagram/.clones/diagram-backlog','log','--format=@','--name-only',f'--since={prev["t0"]}',f'--until={w["t0"]}','--','rust/'],capture_output=True,text=True).stdout
+    out=subprocess.run(['git','-C','/diagram','log','--format=@','--name-only',f'--since={prev["t0"]}',f'--until={w["t0"]}','--','rust/'],capture_output=True,text=True).stdout
     files=set(l for l in out.split('\n') if l.startswith('rust/'))
     gl=[f for f in files if f.startswith('rust/guard/') and not istest(f) and (f.startswith('rust/guard/src/shared') or f.startswith(gm))]
     gh=[f for f in files if f.startswith('rust/guard/src/') and not istest(f) and f not in gl]
