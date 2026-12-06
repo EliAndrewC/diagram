@@ -465,7 +465,7 @@ fn misrouted(cx: &Ctx, clone: &Path, canon: Option<&Path>, sid: &str) -> Option<
         cx.block("forbidden-name-unnamed", clone);
         return Some(Answer::Refuse(format!(
             "BLOCKED: this session has no distinct name - it resolves to the FORBIDDEN '.clones/{}' (a repository's name, not a session \
-workspace). Ask the GM to /rename this session to something distinct, then work in .clones/<that-name>.   (CLAUDE.md 'Worktrees' - \
+workspace). Ask the GM to /rename this session to something distinct, then work in .clones/<that-name>.   (CLAUDE.md 'Session clones' - \
 forbidden clone names)",
             base(c)
         )));
@@ -477,7 +477,7 @@ forbidden clone names)",
             .unwrap_or_default();
         return Some(Answer::Refuse(format!(
             "BLOCKED: '.clones/{}' is a FORBIDDEN clone name (a repository's name, not a session). Work in .clones/<your-session-name>{resolves}. \
-  (CLAUDE.md 'Worktrees' - forbidden clone names)",
+  (CLAUDE.md 'Session clones' - forbidden clone names)",
             base(clone)
         )));
     }
@@ -488,7 +488,7 @@ forbidden clone names)",
             "BLOCKED: this session's clone is {c} (resolved from its session name); the edit targets {}. Two sessions must never share a \
 working tree (the 2026-07-22 collision). Work in {c} - if it does not exist: git clone {m} {c} && cd {c} && git config user.name \
 \"$(git -C {m} config user.name)\" && git config user.email \"$(git -C {m} config user.email)\" && scripts/sync-with-main.sh sync-in   \
-(CLAUDE.md 'Worktrees' - name-routing guard)",
+(CLAUDE.md 'Session clones' - name-routing guard)",
             clone.display()
         )));
     }
@@ -523,7 +523,7 @@ working tree (the 2026-07-22 collision). Work in {c} - if it does not exist: git
     cx.block("live-claim", clone);
     Some(Answer::Refuse(format!(
         "BLOCKED: {} is already occupied by another live session ({}) - two sessions must not share a working tree. Ask the GM to /rename \
-one session distinctly and use its own clone.   (CLAUDE.md 'Worktrees' - claim backstop)",
+one session distinctly and use its own clone.   (CLAUDE.md 'Session clones' - claim backstop)",
         clone.display(),
         base(&other)
     )))
@@ -573,7 +573,7 @@ fn behind(cx: &Ctx, clone: &Path, registry: bool) -> Vec<Answer> {
         return vec![Answer::Refuse(format!(
             "BLOCKED: the mirror {m} is carrying a commit GitHub main does not have ({last}), so this clone cannot be judged against it - and \
 `sync-in` will NOT fix it: it fetches GitHub, finds nothing new, and reports success.\n\
-That is a STRAY COMMIT in main's tree, almost always a bare `cd /diagram` that leaked into the next command (docs/worktrees.md, \
+That is a STRAY COMMIT in main's tree, almost always a bare `cd /diagram` that leaked into the next command (docs/session-clones.md, \
 'Name the tree in the command'). Main is an integration point, never a workspace, so no session may build on it.\n\
 It belongs to whoever made it. Do NOT reset it unless it is yours - the mirror's working tree may be the only copy. Find that session \
 (ListAgents / SendMessage); the recovery that loses nothing is: format-patch or copy the content into THAT session's clone and commit it \
@@ -696,14 +696,11 @@ fn prompt(cx: &Ctx) -> Vec<String> {
     .ok()
         && !notice.exists()
     {
-        // GUARD_EDIT_OK: feature 476 T12 - fixing a guard: the once-marker's directory made, as `unnamed` makes it: no claim makes
-        // it in the develop branch layout, so the write failed and the notice was said at every prompt (found by its new-shape test)
-        let _ = std::fs::create_dir_all(cx.mapdir());
         let _ = std::fs::write(&notice, "");
         lines.push(format!(
             "clone-sync: .specify/feature.json is TRACKED again in {c} - it must stay gitignored. It OUTRANKS SPECIFY_FEATURE when spec-kit \
 resolves FEATURE_DIR, so a peer session's copy silently redirects your spec-kit writes into THEIR specs/NNN-*/. Fix: cd {c} && git rm \
---cached .specify/feature.json && git commit -m 'chore: untrack spec-kit active-feature pointer'   (docs/worktrees.md 'Concurrent \
+--cached .specify/feature.json && git commit -m 'chore: untrack spec-kit active-feature pointer'   (docs/session-clones.md 'Concurrent \
 sessions')",
             c = clone.display()
         ));

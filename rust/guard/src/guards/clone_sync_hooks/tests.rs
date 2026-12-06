@@ -1,9 +1,6 @@
 //! The decider on the suite's shapes (`tests/hooks/test-clone-sync-hooks.sh`, replayed through the shim, is the verdict). Each world
-//! is the develop branch layout (476 T12, step 11's unit R-H2): a checkout `diagram` with one commit, its coordinator's tree
-//! `.worktrees/coordinator` (its `.git` a file naming `diagram/.git`) and the pool's registry naming it - copied from one template by one
-//! `cp -a` so a test starts no `git clone` and this process never holds a world's script open for writing (451 T263, at `copy`); the
-//! tree's tools are `sh` fakes, steered by marker files. The session clone's own rules, which only the old shape reaches until R0
-//! deletes them, keep their cases in `clones.rs`, on the same template with no registry.
+//! is a mirror with one commit and a clone of it, copied from one template by one `cp -a` so a test starts no `git clone` and this
+//! process never holds a world's script open for writing (451 T263, at `copy`); the tree's tools are `sh` fakes, steered by marker files.
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
@@ -14,7 +11,6 @@ use super::{
     both, decide, forbidden, forked_from, judge, notes, parked_by, sid_is_live, tail, Ctx, Sessions,
 };
 use crate::protocol::{Answer, Event};
-use crate::shared::builder_pool::{self, Tree, COORDINATOR};
 use crate::shared::session::Session;
 use crate::shared::tool::{ask, Said};
 
@@ -59,13 +55,7 @@ fn copy(from: &Path, to: &Path) {
     assert!(done.unwrap().success());
 }
 
-/// The clone's sync: its output, its exit from `sync-rc` in the tree's own git directory, a fast-forward to `origin/main` when
-/// `sync-ff` is there.
-const SYNC: &str = "G=$(git rev-parse --git-dir); echo 'sync-with-main: NOTE kept'; echo said >&2\n\
-[ -f \"$G/sync-ff\" ] && git merge -q --ff-only refs/remotes/origin/main\nexit $(cat \"$G/sync-rc\" 2>/dev/null || echo 0)";
-
-/// The template, made once: the checkout `diagram` (one commit, `origin/main` at it), its coordinator worktree, the old shape's clone
-/// `.clones/mine` for `clones.rs`, and the fakes beside them. No registry: `World::new` writes it.
+/// The template, made once: `diagram` (one commit, `origin/main` at it) and its clone `.clones/mine`, the fakes beside them.
 fn template() -> &'static PathBuf {
     static T: OnceLock<PathBuf> = OnceLock::new();
     T.get_or_init(|| {
@@ -74,29 +64,24 @@ fn template() -> &'static PathBuf {
         let root = crate::shared::tempdir::beside_binary("guard-cs-template");
         let main = root.join("diagram");
         std::fs::create_dir_all(&main).unwrap();
-        std::fs::write(main.join(".gitignore"), ".clones/\n.worktrees/\n").unwrap();
+        std::fs::write(main.join(".gitignore"), ".clones/\n").unwrap();
         git(&main, &["init", "-q", "-b", "main"]);
         git(&main, &["add", ".gitignore"]);
         git(&main, &["commit", "-q", "-m", "one"]);
         git(&main, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-        // `.claude/settings.local.json`: git ignores it in the real repository, and the hook writes it on every prompt
-        let exclude = "scripts/\n.making\n.claude/settings.local.json\n";
-        std::fs::write(main.join(".git/info/exclude"), exclude).unwrap();
-        let coordinator = main.join(".worktrees").join(COORDINATOR);
-        let t = coordinator.to_string_lossy();
-        assert!(git(&main, &["worktree", "add", "-q", "--detach", &t]).ok());
-        script(&coordinator.join("scripts/sync-with-main.sh"), SYNC);
         let clone = main.join(".clones/mine");
         let (m, c) = (main.to_string_lossy(), clone.to_string_lossy());
         assert!(ask(Path::new("/"), "git", &["clone", "-q", &m, &c], "").ok());
-        std::fs::write(clone.join(".git/info/exclude"), exclude).unwrap();
-        script(&clone.join("scripts/sync-with-main.sh"), SYNC);
+        // `.claude/settings.local.json`: git ignores it in the real repository, and the hook writes it on every prompt
+        std::fs::write(clone.join(".git/info/exclude"), "scripts/\n.making\n.claude/settings.local.json\n").unwrap();
+        // the clone's sync: its output, its exit from `.git/sync-rc`, a fast-forward when `.git/sync-ff` is there
+        script(
+            &clone.join("scripts/sync-with-main.sh"),
+            "echo 'sync-with-main: NOTE kept'; echo said >&2\n[ -f .git/sync-ff ] && git fetch -q origin && git merge -q --ff-only FETCH_HEAD\nexit $(cat .git/sync-rc 2>/dev/null || echo 0)",
+        );
         let tree = root.join("tree");
         script(&tree.join("scripts/gates/l7r-gate.sh"), "[ -f .making ]");
-        script(
-            &tree.join("scripts/reviews/layout_carry.sh"),
-            "echo carried",
-        );
+        script(&tree.join("scripts/reviews/layout_carry.sh"), "echo carried");
         root
     })
 }
@@ -104,89 +89,35 @@ fn template() -> &'static PathBuf {
 /// A world of its own, copied from the template.
 struct World {
     main: PathBuf,
-    /// The session's tree: the coordinator's (`World::new`), or the old shape's clone (`World::clones`).
     clone: PathBuf,
-    /// The session tree's own git directory, where its sync fake and gate lock fake read their markers.
-    gitdir: PathBuf,
-    /// The git common directory: the lane, the said-once records and the usage log.
-    common: PathBuf,
     tree: PathBuf,
     sessions: PathBuf,
-    /// The old shape: `advance` fetches, as a clone's own objects need.
-    old: bool,
     _root: crate::shared::tempdir::TempDir,
 }
 
 impl World {
-    /// The develop branch layout: the registry names `.worktrees/coordinator`, the session's tree.
     fn new(tag: &str) -> Self {
-        let w = Self::copied(tag);
-        let coordinator = w.main.join(".worktrees").join(COORDINATOR);
-        let entry = Tree {
-            tree: coordinator.clone(),
-            feature: String::new(),
-            tasks: vec![COORDINATOR.to_owned()],
-            since: String::new(),
-        };
-        builder_pool::write(&w.common, &[entry]).unwrap();
-        let gitdir = w.common.join("worktrees").join(COORDINATOR);
-        Self {
-            clone: coordinator,
-            gitdir,
-            ..w
-        }
-    }
-
-    /// The session clone's shape (no registry; the session's tree `.clones/mine`), for `clones.rs` alone.
-    fn clones(tag: &str) -> Self {
-        let w = Self::copied(tag);
-        let clone = w.main.join(".clones/mine");
-        git(
-            &clone,
-            &["remote", "set-url", "origin", &w.main.to_string_lossy()],
-        );
-        let gitdir = clone.join(".git");
-        Self {
-            clone,
-            common: gitdir.clone(),
-            gitdir,
-            old: true,
-            ..w
-        }
-    }
-
-    /// The template copied, its worktree's two links pointed at the copy (git wrote them absolute).
-    fn copied(tag: &str) -> Self {
         crate::shared::log::quiet();
         let root = crate::shared::tempdir::TempDir::new(&format!("guard-cs-{tag}"));
         copy(template(), &root);
         let main = root.join("diagram");
         let sessions = root.join("sessions");
         std::fs::create_dir_all(&sessions).unwrap();
-        let common = main.join(".git");
-        let (tree, gd) = (
-            main.join(".worktrees").join(COORDINATOR),
-            common.join("worktrees").join(COORDINATOR),
+        let clone = main.join(".clones/mine");
+        git(
+            &clone,
+            &["remote", "set-url", "origin", &main.to_string_lossy()],
         );
-        std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
-        std::fs::write(
-            gd.join("gitdir"),
-            format!("{}\n", tree.join(".git").display()),
-        )
-        .unwrap();
         Self {
-            clone: tree,
-            gitdir: gd,
-            common,
+            clone,
             tree: root.join("tree"),
             main,
             sessions,
-            old: false,
             _root: root,
         }
     }
 
-    /// Main moves on a commit the tree does not have; `origin` follows unless the commit is a stray.
+    /// Main moves on a commit the clone does not have; `origin` follows unless the commit is a stray.
     fn advance(&self, file: &str, stray: bool) {
         std::fs::create_dir_all(self.main.join(file).parent().unwrap()).unwrap();
         std::fs::write(self.main.join(file), "x").unwrap();
@@ -198,18 +129,11 @@ impl World {
                 &["update-ref", "refs/remotes/origin/main", "HEAD"],
             );
         }
-        self.fetch();
+        git(&self.clone, &["fetch", "-q", "origin"]);
     }
 
-    /// The old shape's clone fetches main's objects; a worktree shares them.
-    fn fetch(&self) {
-        if self.old {
-            git(&self.clone, &["fetch", "-q", "origin"]);
-        }
-    }
-
-    /// Main moves on one commit per file, `origin` following (feature 449 T167: a fetch a commit was the test's time against
-    /// FR-008's tenth of a second).
+    /// Main moves on one commit per file, `origin` following, the clone fetching once (feature 449 T167: a fetch a commit was the
+    /// test's time against FR-008's tenth of a second).
     fn advance_all(&self, files: &[&str]) {
         for file in files {
             std::fs::create_dir_all(self.main.join(file).parent().unwrap()).unwrap();
@@ -221,10 +145,9 @@ impl World {
             &self.main,
             &["update-ref", "refs/remotes/origin/main", "HEAD"],
         );
-        self.fetch();
+        git(&self.clone, &["fetch", "-q", "origin"]);
     }
 
-    /// Session `sid`'s claim of `clone` in the claim map, which the live-claim backstop reads until R0.
     fn claim(&self, sid: &str, clone: &Path) {
         let map = self.main.join(".clones/.session-clones");
         std::fs::create_dir_all(&map).unwrap();
@@ -295,12 +218,6 @@ impl World {
             String::new()
         }
     }
-
-    /// The only session: the prompt syncs nothing unless the mirror is behind.
-    fn solo(&self) {
-        std::fs::create_dir_all(self.tree.join("scripts/hooks/lib")).unwrap();
-        std::fs::write(self.tree.join("scripts/hooks/lib/solo"), "").unwrap();
-    }
 }
 
 fn refused(got: &[Answer], words: &str) -> bool {
@@ -311,27 +228,14 @@ fn told(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Notice(w)] if w.contains(words))
 }
 
-/// The world is the develop branch layout: the registry's word makes the coordinator's tree the session's.
 #[test]
-fn the_world_is_the_develop_branch_layout() {
-    let w = World::new("shape");
-    let l = crate::shared::layout::Layout::of(&w.clone).unwrap();
-    assert_eq!(l.shape(), crate::shared::layout::Shape::Layout);
-    assert_eq!(l.coordinator(), w.clone);
-    assert_eq!(
-        git(&w.clone, &["rev-parse", "--absolute-git-dir"]).out,
-        w.gitdir.to_string_lossy()
-    );
-}
-
-#[test]
-fn an_edit_outside_the_tree_or_into_a_dirty_one_is_let_through() {
+fn an_edit_outside_a_clone_or_into_a_dirty_one_is_let_through() {
     let w = World::new("through");
     let me = w.titled("mine");
     assert!(w.edit("s", &me, &w.main.join("a.txt")).is_empty());
-    assert!(w.edit("s", &me, &w.clone.join("")).is_empty());
+    assert!(w.edit("s", &me, &w.main.join(".clones/mine/")).is_empty());
     assert!(w
-        .edit("s", &me, &w.main.join(".worktrees/b1/a.txt"))
+        .edit("s", &me, &w.main.join(".clones/ghost/a.txt"))
         .is_empty());
     std::fs::write(w.clone.join("wip.txt"), "x").unwrap();
     assert!(w.edit("s", &me, &w.clone.join("a.txt")).is_empty());
@@ -340,7 +244,29 @@ fn an_edit_outside_the_tree_or_into_a_dirty_one_is_let_through() {
 }
 
 #[test]
-fn a_tree_another_live_session_claims_is_refused() {
+fn a_forbidden_name_or_another_sessions_clone_is_refused() {
+    let w = World::new("names");
+    let a = w.clone.join("a.txt");
+    assert!(refused(
+        &w.edit("s", &w.titled("gm-assistant"), &a),
+        "has no distinct name"
+    ));
+    let gm = w.main.join(".clones/gm-assistant");
+    std::fs::create_dir_all(gm.join(".git")).unwrap();
+    assert!(refused(&w.edit("s", "", &gm.join("a.txt")), "is a FORBIDDEN clone name (a repository's name, not a session). Work in .clones/<your-session-name>."));
+    assert!(refused(
+        &w.edit("s", &w.titled("other"), &gm.join("a.txt")),
+        "(this session resolves to"
+    ));
+    assert!(refused(
+        &w.edit("s", &w.titled("other"), &a),
+        "this session's clone is"
+    ));
+    assert!(forbidden(&w.main, &w.main) && !forbidden(&w.clone, &w.main));
+}
+
+#[test]
+fn a_clone_another_live_session_claims_is_refused() {
     let w = World::new("live");
     let mut other = fake(&["claude"]);
     std::fs::write(
@@ -363,15 +289,12 @@ fn a_tree_another_live_session_claims_is_refused() {
         &got,
         "already occupied by another live session (them)"
     ));
-    let section = "(CLAUDE.md 'Worktrees' - claim backstop)";
-    assert!(refused(&got, section), "{got:?}");
     let (here, nowhere) = (
         Sessions::read(&w.sessions),
         Sessions::read(Path::new("/nowhere")),
     );
     assert!(!sid_is_live("nopid", &here) && !sid_is_live("them", &nowhere));
     assert!(w.edit("", "", &w.clone.join("a.txt")).is_empty());
-    assert!(forbidden(&w.main, &w.main) && !forbidden(&w.clone, &w.main));
 }
 
 /// A stand-in session: a process running `sh -c 'read _' <args...>`, returned once its own command line shows (a spawned child
@@ -409,8 +332,8 @@ fn a_stand_in_session_starts_no_process_of_its_own() {
 }
 
 #[test]
-fn a_forked_background_session_shares_its_launchers_tree() {
-    // feature 449 T162: a background job runs as `--fork-session --resume <parent>`; the parent claims the tree and is live
+fn a_forked_background_session_shares_its_launchers_clone() {
+    // feature 449 T162: a background job runs as `--fork-session --resume <parent>`; the parent claims the clone and is live
     let w = World::new("forked");
     let mut parent = fake(&["claude"]);
     let mut child = fake(&["claude", "--fork-session", "--resume", "/p/them.jsonl"]);
@@ -422,12 +345,14 @@ fn a_forked_background_session_shares_its_launchers_tree() {
     ] {
         std::fs::write(
             w.sessions.join(format!("{pid}.json")),
-            json!({"sessionId": sid}).to_string(),
+            // named for the clone, as a session working in it is
+            json!({"sessionId": sid, "name": w.clone.file_name().unwrap().to_string_lossy()})
+                .to_string(),
         )
         .unwrap();
     }
     w.claim("them", &w.clone);
-    // the stranger first: the forked session's own edit claims the tree for it too
+    // the stranger first: the forked session's own edit claims the clone for it too
     let not_forked = w.edit("t", "", &w.clone.join("a.txt"));
     let forked = w.edit("s", "", &w.clone.join("a.txt"));
     assert_eq!(forked_from("s", &Sessions::read(&w.sessions)), "them");
@@ -445,10 +370,11 @@ fn a_forked_background_session_shares_its_launchers_tree() {
 }
 
 #[test]
-fn a_parked_background_job_shares_its_parkers_tree() {
+fn a_parked_background_job_shares_its_parkers_clone() {
     // feature 451 T62: a job Claude Code runs in the background is `claude bg-spare`, whose command line names no parent; its record
     // is `kind: bg` with a `jobId`, and the live session it was parked from names that job as its own record's `parkedJobId`
     let w = World::new("parked");
+    let name = w.clone.file_name().unwrap().to_string_lossy().into_owned();
     let spare = ["claude", "bg-spare", "--bg-spare", "/tmp/x.claim.sock"];
     let mut procs = Vec::new();
     for (args, rec) in [
@@ -475,11 +401,13 @@ fn a_parked_background_job_shares_its_parkers_tree() {
         ),
     ] {
         let p = fake(args);
+        let mut rec = rec;
+        rec["name"] = json!(name);
         std::fs::write(w.sessions.join(format!("{}.json", p.id())), rec.to_string()).unwrap();
         procs.push(p);
     }
     w.claim("them", &w.clone);
-    // the refused first: an edit let through claims the tree for its session too
+    // the refused first: an edit let through claims the clone for its session too
     let parked_elsewhere = w.edit("t", "", &w.clone.join("a.txt"));
     let parked_by_none = w.edit("v", "", &w.clone.join("a.txt"));
     let parked = w.edit("s", "", &w.clone.join("a.txt"));
@@ -502,18 +430,48 @@ fn a_parked_background_job_shares_its_parkers_tree() {
     }
 }
 
-/// The listings of the sessions directory one Edit of `a.txt` by `s` in the clean tree makes, and its answers.
+/// The transcript reads one Edit of `a.txt` in the clone makes (`Session::reads`).
+fn edit_reads(w: &World, transcript: &str) -> u32 {
+    let input = json!({"session_id": "s", "transcript_path": transcript, "tool_name": "Edit", "tool_input": {"file_path": w.clone.join("a.txt").to_string_lossy()}});
+    let session = w.session(&input);
+    let event = Event {
+        name: "PreToolUse".to_owned(),
+        input,
+    };
+    let got = judge(&Ctx {
+        event: &event,
+        session: &session,
+        main: w.main.clone(),
+        tree: w.tree.clone(),
+        solo_forced: Some("0".to_owned()),
+    });
+    assert!(got.is_empty(), "{got:?}");
+    session.reads.get()
+}
+
+/// 451 T384: a dirty clone's Edit is let through without the session's name, so it reads no transcript (the name was asked first:
+/// one read, the whole transcript where it holds no `/rename`); a clean clone's still asks it, to judge where the edit is routed.
+#[test]
+fn a_dirty_clones_edit_reads_no_transcript() {
+    let w = World::new("lazy-name");
+    let me = w.titled("mine");
+    assert!(edit_reads(&w, &me) >= 1);
+    std::fs::write(w.clone.join("wip.txt"), "x").unwrap();
+    assert_eq!(edit_reads(&w, &me), 0);
+}
+
+/// The listings of the sessions directory one Edit of `a.txt` by `s` in the clean clone makes, and its answers.
 fn edit_listings(w: &World, transcript: &str) -> (u32, Vec<Answer>) {
     super::LISTINGS.with(|n| n.set(0));
     let got = w.edit("s", transcript, &w.clone.join("a.txt"));
     (super::LISTINGS.with(std::cell::Cell::get), got)
 }
 
-/// 451 T386: a clean tree's Edit lists the sessions directory once, however many dead sessions claim the tree (it listed it once
-/// for the dispatcher's fork, once for its parking and once again for each claim of the tree: 9,546 opens, 147 ms, on 2,871 claim
-/// files, measured 2026-11-26), and an empty claim file is passed by its size; a live session claiming the tree is still refused.
+/// 451 T386: a clean clone's Edit lists the sessions directory once, however many dead sessions claim the clone (it listed it once
+/// for the dispatcher's fork, once for its parking and once again for each claim of the clone: 9,546 opens, 147 ms, on 2,871 claim
+/// files, measured 2026-11-26), and an empty claim file is passed by its size; a live session claiming the clone is still refused.
 #[test]
-fn a_clean_trees_edit_lists_the_sessions_directory_once() {
+fn a_clean_clones_edit_lists_the_sessions_directory_once() {
     let w = World::new("listings");
     let me = w.titled("mine");
     for dead in ["d1", "d2", "d3"] {
@@ -524,7 +482,7 @@ fn a_clean_trees_edit_lists_the_sessions_directory_once() {
         )
         .unwrap();
     }
-    w.claim("elsewhere", &w.main.join(".worktrees/b1"));
+    w.claim("elsewhere", &w.main.join(".clones/other"));
     let map = w.main.join(".clones/.session-clones");
     std::fs::write(map.join("e1"), "").unwrap();
     std::fs::write(map.join("e2"), "").unwrap();
@@ -547,21 +505,18 @@ fn a_clean_trees_edit_lists_the_sessions_directory_once() {
 }
 
 #[test]
-fn a_clean_tree_on_main_is_claimed_and_one_behind_a_stray_is_refused() {
+fn a_clean_clone_on_main_is_claimed_and_one_behind_a_stray_is_refused() {
     let w = World::new("stray");
     assert!(w.edit("s", "", &w.clone.join("a.txt")).is_empty());
     w.advance("b.txt", true);
-    let got = w.edit("s", "", &w.clone.join("a.txt"));
     assert!(refused(
-        &got,
+        &w.edit("s", "", &w.clone.join("a.txt")),
         "is carrying a commit GitHub main does not have"
     ));
-    let section = "(docs/worktrees.md, 'Name the tree in the command')";
-    assert!(refused(&got, section), "{got:?}");
 }
 
 #[test]
-fn a_tree_behind_under_a_make_or_a_gate_lock_waits() {
+fn a_clone_behind_under_a_make_or_a_gate_lock_waits() {
     let w = World::new("running");
     w.advance("b.txt", false);
     std::fs::write(w.clone.join(".making"), "").unwrap();
@@ -574,7 +529,7 @@ fn a_tree_behind_under_a_make_or_a_gate_lock_waits() {
         &w.clone.join("scripts/gates/l7r-gate.sh"),
         "[ -f \"$3/held\" ]",
     );
-    std::fs::write(w.gitdir.join("held"), "").unwrap();
+    std::fs::write(w.clone.join(".git/held"), "").unwrap();
     assert!(told(
         &w.edit("s", "", &w.clone.join("a.txt")),
         "but a make runs in it"
@@ -582,10 +537,10 @@ fn a_tree_behind_under_a_make_or_a_gate_lock_waits() {
 }
 
 #[test]
-fn a_tree_behind_that_cannot_fast_forward_is_refused() {
+fn a_clone_behind_that_cannot_fast_forward_is_refused() {
     let w = World::new("ff");
     w.advance("b.txt", false);
-    std::fs::write(w.gitdir.join("sync-rc"), "1").unwrap();
+    std::fs::write(w.clone.join(".git/sync-rc"), "1").unwrap();
     assert!(refused(
         &w.edit("s", "", &w.clone.join("a.txt")),
         "is clean (a new work unit) but behind main"
@@ -593,10 +548,10 @@ fn a_tree_behind_that_cannot_fast_forward_is_refused() {
 }
 
 #[test]
-fn a_tree_behind_is_fast_forwarded() {
+fn a_clone_behind_is_fast_forwarded() {
     let w = World::new("ff-ok");
     w.advance("b.txt", false);
-    std::fs::write(w.gitdir.join("sync-ff"), "").unwrap();
+    std::fs::write(w.clone.join(".git/sync-ff"), "").unwrap();
     assert!(told(
         &w.edit("s", "", &w.clone.join("a.txt")),
         "so main was merged in"
@@ -606,32 +561,32 @@ fn a_tree_behind_is_fast_forwarded() {
 #[test]
 fn a_mirror_with_no_head_judges_nothing() {
     let bare = World::new("bare");
-    // the checkout's HEAD on a branch with no commit: `git rev-parse HEAD` there answers nothing, the tree's own HEAD untouched
-    std::fs::write(bare.common.join("HEAD"), "ref: refs/heads/unborn\n").unwrap();
+    std::fs::remove_dir_all(bare.main.join(".git")).unwrap();
     assert!(bare.edit("s", "", &bare.clone.join("a.txt")).is_empty());
 }
 
 #[test]
-fn a_dirty_trees_test_run_behind_main_is_told_why() {
+fn a_dirty_clones_test_run_behind_main_is_told_why() {
     let w = World::new("behind");
-    let make = |sid: &str, cmd: &str, tool: &str| {
+    let make = |cmd: &str, tool: &str| {
         w.run(
             "PreToolUse",
-            json!({"session_id": sid, "tool_name": tool, "tool_input": {"command": cmd}}),
+            json!({"session_id": "s", "tool_name": tool, "tool_input": {"command": cmd}}),
         )
     };
-    // a session with no id has no tree; the clean coordinator's tree is told nothing
-    assert!(make("", "make quick", "Bash").is_empty());
-    assert!(make("s", "make quick", "Bash").is_empty());
+    assert!(make("make quick", "Bash").is_empty());
+    w.claim("s", &w.clone);
+    assert!(make("make quick", "Bash").is_empty());
     std::fs::write(w.clone.join("wip.txt"), "x").unwrap();
-    assert!(make("s", "make quick", "Bash").is_empty());
-    assert!(make("s", "make lines", "Bash").is_empty());
-    assert!(make("s", "make quick", "Read").is_empty());
+    assert!(make("make quick", "Bash").is_empty());
+    assert!(make("make lines", "Bash").is_empty());
+    assert!(make("make quick", "Read").is_empty());
 }
 
-/// A dirty coordinator's tree of its own, main moved on by `files`.
+/// A dirty clone of its own, claimed by session `s`, main moved on by `files`; `make` runs a Bash command there.
 fn dirty_behind(tag: &str, files: &[&str]) -> World {
     let w = World::new(tag);
+    w.claim("s", &w.clone);
     std::fs::write(w.clone.join("wip.txt"), "x").unwrap();
     w.advance_all(files);
     w
@@ -644,31 +599,70 @@ fn make_in(w: &World, cmd: &str) -> Vec<Answer> {
     )
 }
 
-/// The second half of `a_dirty_trees_test_run_behind_main_is_told_why`, split from it and in two to keep each under FR-008's tenth
-/// of a second (feature 449 T167): the tree dirty and main one engine commit on, the run is told its paths are engine paths.
+/// The second half of `a_dirty_clones_test_run_behind_main_is_told_why`, split from it and in two to keep each under FR-008's tenth
+/// of a second (feature 449 T167): the clone dirty and main one engine commit on, the run is told its paths are engine paths.
 #[test]
-fn a_dirty_trees_test_run_behind_main_is_told_its_engine_paths() {
+fn a_dirty_clones_test_run_behind_main_is_told_its_engine_paths() {
     let w = dirty_behind("behind-engine", &["l7r/x.py"]);
     assert!(told(&make_in(&w, "make quick"), "are ENGINE paths"));
 }
 
 /// Main two commits on, one of them engine: `make done` is told both counts (feature 449 T167, split as above).
 #[test]
-fn a_dirty_trees_done_two_commits_behind_is_told_how_many_are_engine() {
+fn a_dirty_clones_done_two_commits_behind_is_told_how_many_are_engine() {
     let w = dirty_behind("behind-two", &["l7r/x.py", "docs/y.md"]);
     let got = make_in(&w, "make done");
     assert!(told(&got, "main has 2 commit(s)") && told(&got, "1 changed file(s) are ENGINE"));
 }
 
 #[test]
-fn a_dirty_trees_run_behind_on_docs_alone_is_told_it_is_cheap() {
-    let w = dirty_behind("behind-docs", &["docs/y.md"]);
-    assert!(told(
-        &make_in(&w, "make quick"),
-        "no changed file is an engine path"
-    ));
-    git(&w.main, &["update-ref", "-d", "refs/remotes/origin/main"]);
-    assert!(make_in(&w, "make quick").is_empty());
+fn a_dirty_clones_run_behind_on_docs_alone_is_told_it_is_cheap() {
+    let clean = World::new("behind-clean");
+    clean.claim("s", &clean.clone);
+    std::fs::write(clean.clone.join("wip.txt"), "x").unwrap();
+    clean.advance("docs/y.md", false);
+    let quick = clean.run(
+        "PreToolUse",
+        json!({"session_id": "s", "tool_name": "Bash", "tool_input": {"command": "make quick"}}),
+    );
+    assert!(told(&quick, "no changed file is an engine path"));
+    git(
+        &clean.main,
+        &["commit", "-q", "--allow-empty", "-m", "unfetched"],
+    );
+    git(
+        &clean.main,
+        &["update-ref", "refs/remotes/origin/main", "HEAD"],
+    );
+    let unfetched = clean.run(
+        "PreToolUse",
+        json!({"session_id": "s", "tool_name": "Bash", "tool_input": {"command": "make quick"}}),
+    );
+    assert!(told(&unfetched, "main has new commit(s)"));
+    git(
+        &clean.main,
+        &["update-ref", "-d", "refs/remotes/origin/main"],
+    );
+    assert!(clean
+        .run(
+            "PreToolUse",
+            json!({"session_id": "s", "tool_name": "Bash", "tool_input": {"command": "make quick"}})
+        )
+        .is_empty());
+}
+
+#[test]
+fn an_unnamed_session_is_told_once() {
+    let w = World::new("unnamed");
+    assert!(w.prompt("", "").is_empty());
+    assert!(w.prompt("s", "").contains("does not resolve"));
+    assert!(w.prompt("s", "").is_empty());
+    assert!(w
+        .prompt("g", &w.titled("diagram"))
+        .contains("resolves to the FORBIDDEN '.clones/diagram'"));
+    assert!(w.prompt("n", &w.titled("mine")).is_empty());
+    w.claim("gone", &w.main.join(".clones/ghost"));
+    assert!(w.prompt("gone", "").is_empty());
 }
 
 // GUARD_EDIT_OK: feature 468 T107 - RED FIRST: the unchanged mid-task notice said once, then nothing (was one line)
@@ -677,12 +671,14 @@ fn an_unchanged_mid_task_notice_is_said_once_then_not_again() {
     // 451 T170: the coordinator's 1,870 prompts each carried the 172-character mid-task notice, measured 2026-11-23; 468 T107 (the
     // GM 2026-12-03, "make each say a thing once until it changes"): its one-line repeat, on every prompt and task notification, goes
     let w = World::new("midtask-once");
+    w.claim("s", &w.clone);
     std::fs::write(w.clone.join("wip.txt"), "mid-task").unwrap();
     let full = w.prompt("s", "");
     assert!(full.contains("has uncommitted work (mid-task) - clone merge skipped; mirror refreshed from GitHub main. Finish and run"), "{full}");
     let again = w.prompt("s", "");
     assert!(!again.contains("mid-task"), "{again}");
-    // another session in the same tree is told in full
+    // another session in the same clone is told in full
+    w.claim("t", &w.clone);
     assert!(w.prompt("t", "").contains("Finish and run"));
     // a compaction, a clear or a resume forgets it: the next prompt says it in full
     assert!(w
@@ -700,11 +696,17 @@ fn an_unchanged_mid_task_notice_is_said_once_then_not_again() {
         .is_empty());
     assert!(w.prompt("s", "").contains("Finish and run"));
     // a failed refresh is said in full, and so is the notice after it
-    std::fs::write(w.gitdir.join("sync-rc"), "1").unwrap();
+    std::fs::write(w.clone.join(".git/sync-rc"), "1").unwrap();
     assert!(w.prompt("s", "").contains("mirror refresh FAILED"));
-    std::fs::remove_file(w.gitdir.join("sync-rc")).unwrap();
+    std::fs::remove_file(w.clone.join(".git/sync-rc")).unwrap();
     assert!(w.prompt("s", "").contains("Finish and run"));
-    // a session with no id starts with nothing to forget
+    // a session with no clone, or an unnamed one, starts with nothing to forget
+    assert!(w
+        .run(
+            "SessionStart",
+            json!({"session_id": "nobody", "source": "compact"})
+        )
+        .is_empty());
     assert!(w
         .run("SessionStart", json!({"source": "compact"}))
         .is_empty());
@@ -717,10 +719,11 @@ fn an_unchanged_mid_task_notice_is_said_once_then_not_again() {
 fn a_sync_script_that_cannot_start_is_said_with_the_reason() {
     use std::os::unix::fs::PermissionsExt as _;
     let w = World::new("unstartable");
+    w.claim("s", &w.clone);
     let script = w.clone.join("scripts/sync-with-main.sh");
     std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o644)).unwrap();
     std::fs::write(w.clone.join(".making"), "").unwrap();
-    // what the notice says after the tree's path and its ` - `
+    // what the notice says after the clone's path and its ` - `
     let after = || {
         let said = w.prompt("s", "");
         said.split_once(" - ").unwrap().1.to_owned()
@@ -757,28 +760,31 @@ fn a_sync_script_that_cannot_start_is_said_with_the_reason() {
 #[test]
 fn a_mid_task_prompt_refreshes_only_the_mirror() {
     let w = World::new("midtask");
+    w.claim("s", &w.clone);
     std::fs::create_dir_all(w.clone.join(".specify")).unwrap();
     std::fs::write(w.clone.join(".specify/feature.json"), "{}").unwrap();
     git(&w.clone, &["add", "-f", ".specify/feature.json"]);
     let said = w.prompt("s", "");
-    let midtask = "has uncommitted work (mid-task) - clone merge skipped; mirror refreshed";
-    let tracked = said.contains("feature.json is TRACKED again")
-        && said.contains("(docs/worktrees.md 'Concurrent sessions')");
-    let ok = tracked && said.contains(midtask) && said.ends_with("sync-with-main: NOTE kept");
-    assert!(ok, "{said}");
+    assert!(
+        said.contains("feature.json is TRACKED again")
+            && said.contains(
+                "has uncommitted work (mid-task) - clone merge skipped; mirror refreshed"
+            )
+            && said.ends_with("sync-with-main: NOTE kept")
+    );
     assert!(!w.prompt("s", "").contains("TRACKED"));
     git(&w.clone, &["rm", "-q", "--cached", ".specify/feature.json"]);
     std::fs::remove_dir_all(w.clone.join(".specify")).unwrap();
     std::fs::write(w.clone.join(".making"), "").unwrap();
-    std::fs::write(w.gitdir.join("sync-rc"), "1").unwrap();
+    std::fs::write(w.clone.join(".git/sync-rc"), "1").unwrap();
     assert!(w.prompt("s", "").contains("has a make run going (a gate or a roll) - clone merge skipped; mirror refresh FAILED: said"));
     std::fs::remove_file(w.clone.join(".making")).unwrap();
-    std::fs::remove_file(w.gitdir.join("sync-rc")).unwrap();
+    std::fs::remove_file(w.clone.join(".git/sync-rc")).unwrap();
     script(
         &w.clone.join("scripts/gates/l7r-gate.sh"),
         "[ -f \"$3/held\" ]",
     );
-    std::fs::write(w.gitdir.join("held"), "").unwrap();
+    std::fs::write(w.clone.join(".git/held"), "").unwrap();
     std::fs::create_dir_all(w.tree.join("scripts/l7r/diagram")).unwrap();
     std::fs::write(w.tree.join("scripts/l7r/diagram/__init__.py"), "").unwrap();
     std::fs::create_dir_all(w.clone.join(".claude/skills/diagram")).unwrap();
@@ -795,8 +801,9 @@ fn a_mid_task_prompt_refreshes_only_the_mirror() {
 }
 
 #[test]
-fn an_idle_prompt_syncs_the_tree_unless_it_is_the_only_session() {
+fn an_idle_prompt_syncs_the_clone_unless_it_is_the_only_session() {
     let w = World::new("idle");
+    w.claim("s", &w.clone);
     assert_eq!(
         w.prompt("s", ""),
         format!(
@@ -804,24 +811,27 @@ fn an_idle_prompt_syncs_the_tree_unless_it_is_the_only_session() {
             w.clone.display()
         )
     );
-    // the merge leaves its one usage line in the git common directory (feature 449 T129)
-    let usage = std::fs::read_to_string(w.common.join("tool-usage.jsonl")).unwrap();
+    // the merge leaves its one usage line in the clone's own repository (feature 449 T129)
+    let usage = std::fs::read_to_string(w.clone.join(".git/tool-usage.jsonl")).unwrap();
     assert!(usage
         .contains("\"tool\": \"clone-sync-merge\", \"kind\": \"step\", \"outcome\": \"changed\""));
-    std::fs::write(w.gitdir.join("sync-rc"), "1").unwrap();
+    std::fs::write(w.clone.join(".git/sync-rc"), "1").unwrap();
     assert!(w
         .prompt("s", "")
         .ends_with("resolve before modifying the repo: sync-with-main: NOTE kept\nsaid"));
-    w.solo();
+    std::fs::create_dir_all(w.tree.join("scripts/hooks/lib")).unwrap();
+    std::fs::write(w.tree.join("scripts/hooks/lib/solo"), "").unwrap();
     assert!(w.prompt("s", "").is_empty());
 }
 
 #[test]
 fn the_only_session_still_refreshes_a_mirror_behind_its_own_push() {
     // 464 T106: the only session's prompt synced nothing, so a push to main that ran no mirror_refresh (a MAIN_PUSH_OK hand push)
-    // left the mirror behind for ~8 hours (3488704400, 2026-11-29); the tree's origin/main, which a push moves, names it
+    // left the mirror behind for ~8 hours (3488704400, 2026-11-29); the clone's origin/main, which a push moves, names it
     let w = World::new("solo-push");
-    w.solo();
+    w.claim("s", &w.clone);
+    std::fs::create_dir_all(w.tree.join("scripts/hooks/lib")).unwrap();
+    std::fs::write(w.tree.join("scripts/hooks/lib/solo"), "").unwrap();
     assert!(w.prompt("s", "").is_empty());
     std::fs::write(w.clone.join("pushed"), "x").unwrap();
     git(&w.clone, &["add", "pushed"]);
@@ -877,7 +887,8 @@ fn every_test_target_named_is_a_target_of_the_makefile() {
 #[test]
 fn own_make_is_asked_by_bash_and_once_a_prompt() {
     let w = World::new("own-make-bash");
-    let asked = w.gitdir.join("own-make-asked");
+    w.claim("s", &w.clone);
+    let asked = w.clone.join(".git/own-make-asked");
     std::fs::write(
         w.tree.join("scripts/gates/l7r-gate.sh"),
         format!("echo x >> {}\n[ -f .making ]\n", asked.display()),
@@ -898,14 +909,16 @@ fn own_make_is_asked_by_bash_and_once_a_prompt() {
 
 /// 461 T20 (plan D9): the prompt prints each line the lane owes the coordinator past the read mark, once, and moves the mark, so a
 /// `make lane-wait` killed early loses nothing and a re-armed one does not print it again; before the only-session return, so a
-/// coordinator whose builders are subagents is told too; a repository with no lane prints nothing and is left with no `l7r-lane/`.
+/// coordinator whose builders are subagents is told too; a clone with no lane prints nothing and is left with no `l7r-lane/`.
 #[test]
 fn an_unread_lane_line_is_printed_once_and_marked() {
     let w = World::new("lane-line");
-    w.solo();
-    let lane = w.common.join("l7r-lane");
+    w.claim("s", &w.clone);
+    std::fs::create_dir_all(w.tree.join("scripts/hooks/lib")).unwrap();
+    std::fs::write(w.tree.join("scripts/hooks/lib/solo"), "").unwrap();
     assert!(w.prompt("s", "").is_empty());
-    assert!(!lane.exists());
+    assert!(!w.clone.join(".git/l7r-lane").exists());
+    let lane = w.clone.join(".git/l7r-lane");
     std::fs::create_dir_all(&lane).unwrap();
     std::fs::write(
         lane.join("lane.jsonl"),
@@ -917,20 +930,19 @@ fn an_unread_lane_line_is_printed_once_and_marked() {
     assert!(lane.join("read-mark").is_file());
 }
 
-// GUARD_EDIT_OK: feature 476 T12 - the session clone's own rules, which only the old shape reaches until R0, in their own file
-mod clones;
 mod layout;
 // GUARD_EDIT_OK: feature 468 T107 - the lane hold's prompt test moved to its own file for the file-scale bar
 mod hold;
 mod parked;
 mod unwind;
 
-/// RED FIRST (468 T78): a session the lane's runner started (its environment marker set) is no session of the tree: its prompt
+/// RED FIRST (468 T78): a session the lane's runner started (its environment marker set) is no session of the clone: its prompt
 /// takes none of the lane's unread lines - the coordinator's to read - and syncs nothing.
 #[test]
 fn a_session_the_lane_s_runner_started_takes_no_lane_line_at_its_prompt() {
     let w = World::new("runner-agent");
-    let lane = w.common.join("l7r-lane");
+    w.claim("s", &w.clone);
+    let lane = w.clone.join(".git/l7r-lane");
     std::fs::create_dir_all(&lane).unwrap();
     let owed = json!({"utc": "2026-12-02T03:00:00Z", "event": "owed", "batch": "468-1", "line": "lane: for the coordinator"});
     std::fs::write(lane.join("lane.jsonl"), format!("{owed}\n")).unwrap();

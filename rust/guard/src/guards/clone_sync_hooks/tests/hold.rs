@@ -14,8 +14,10 @@ use super::World;
 #[test]
 fn a_standing_hold_on_the_lane_is_named_once_until_it_changes() {
     let w = World::new("lane-hold");
-    w.solo();
-    let lane = w.common.join("l7r-lane");
+    w.claim("s", &w.clone);
+    std::fs::create_dir_all(w.tree.join("scripts/hooks/lib")).unwrap();
+    std::fs::write(w.tree.join("scripts/hooks/lib/solo"), "").unwrap();
+    let lane = w.clone.join(".git/l7r-lane");
     std::fs::create_dir_all(&lane).unwrap();
     // a hold placed after this clock reads zero minutes old, whenever the test runs
     std::fs::write(

@@ -10,12 +10,44 @@ use serde_json::json;
 
 use super::{git, World};
 use crate::protocol::Answer;
+use crate::shared::builder_pool::{self, Tree, COORDINATOR};
+
+/// The world switched to the new layout: a coordinator worktree under `<main>/.worktrees/coordinator`, its sync fake in place, and
+/// the registry's reserved entry for it in `<main>/.git` (step 8's write).
+pub(super) fn switched(w: &World) -> PathBuf {
+    let common = w.main.join(".git");
+    std::fs::write(
+        common.join("info/exclude"),
+        ".worktrees/\nscripts/\n.claude/settings.local.json\n",
+    )
+    .unwrap();
+    let tree = w.main.join(".worktrees/coordinator");
+    let t = tree.to_string_lossy();
+    assert!(git(&w.main, &["worktree", "add", "-q", "--detach", &t]).ok());
+    super::script(
+        &tree.join("scripts/sync-with-main.sh"),
+        "echo 'sync-with-main: NOTE kept'",
+    );
+    let entry = Tree {
+        tree: tree.clone(),
+        feature: String::new(),
+        tasks: vec![COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    builder_pool::write(&common, &[entry]).unwrap();
+    tree
+}
+
+fn solo(w: &World) {
+    std::fs::create_dir_all(w.tree.join("scripts/hooks/lib")).unwrap();
+    std::fs::write(w.tree.join("scripts/hooks/lib/solo"), "").unwrap();
+}
 
 #[test]
 fn the_coordinators_tree_is_found_and_its_lane_read_from_the_common_directory() {
     let w = World::new("layout-lane");
-    let tree = w.clone.clone();
-    w.solo();
+    let tree = switched(&w);
+    solo(&w);
     // no claim: the registry's coordinator tree is the session's (D3), so no unnamed-session notice and no lane yet
     assert!(w.prompt("s", "").is_empty());
     let lane = w.main.join(".git/l7r-lane");
@@ -44,14 +76,14 @@ fn the_coordinators_tree_is_found_and_its_lane_read_from_the_common_directory() 
     let mirror = w.main.canonicalize().unwrap().join("CLAUDE.md");
     assert!(local.contains(mirror.to_string_lossy().as_ref()), "{local}");
     // a claim naming another tree still loses to the registry's word
-    w.claim("t", &w.main.join(".clones/mine"));
+    w.claim("t", &w.clone);
     assert!(w.prompt("t", "").starts_with("lane: the lane is HELD"));
 }
 
 #[test]
 fn the_coordinators_mid_task_notice_is_said_once_and_its_test_run_told_behind_main() {
     let w = World::new("layout-midtask");
-    let tree = w.clone.clone();
+    let tree = switched(&w);
     std::fs::write(tree.join("wip.txt"), "mid-task").unwrap();
     let full = w.prompt("s", "");
     assert!(
@@ -80,15 +112,17 @@ fn the_coordinators_mid_task_notice_is_said_once_and_its_test_run_told_behind_ma
 }
 
 #[test]
-fn a_pool_tree_is_no_sessions_tree() {
+fn a_pool_tree_is_no_sessions_tree_in_either_layout() {
     let w = World::new("layout-pool");
-    let b1 = w.main.join(".worktrees/b1");
+    let b1 = w.main.join(".clones/mine-b1");
     let b = b1.to_string_lossy();
-    assert!(git(&w.main, &["worktree", "add", "-q", "--detach", &b]).ok());
+    assert!(git(&w.clone, &["worktree", "add", "-q", "--detach", &b]).ok());
     assert!(!super::super::home(&b1));
     assert!(super::super::home(&w.clone));
-    // the checkout is no session's tree once the registry names the coordinator's
-    assert!(!super::super::home(&w.main));
+    assert!(super::super::home(&w.main));
+    assert!(!super::super::home(&w.main.join(".clones/ghost")));
+    let tree = switched(&w);
+    assert!(super::super::home(&tree));
     assert!(!super::super::home(Path::new("/")));
 }
 
@@ -117,7 +151,7 @@ fn refused(got: &[Answer], words: &str) -> bool {
 #[test]
 fn an_edit_in_the_coordinators_tree_is_claimed_and_its_stale_base_fast_forwarded() {
     let w = World::new("layout-edit");
-    let tree = w.clone.clone();
+    let tree = switched(&w);
     super::script(
         &tree.join("scripts/sync-with-main.sh"),
         "git merge -q --ff-only refs/remotes/origin/main",
@@ -143,7 +177,7 @@ fn an_edit_in_the_coordinators_tree_is_claimed_and_its_stale_base_fast_forwarded
 #[test]
 fn a_stale_coordinators_tree_its_sync_cannot_move_is_refused() {
     let w = World::new("layout-stale");
-    let tree = w.clone.clone();
+    let tree = switched(&w);
     advance(&w);
     assert!(refused(
         &w.edit("s", "", &tree.join("a.txt")),
@@ -156,7 +190,7 @@ fn a_stale_coordinators_tree_its_sync_cannot_move_is_refused() {
 #[test]
 fn the_coordinators_tree_is_routed_by_the_registry_never_the_sessions_name() {
     let w = World::new("layout-names");
-    let tree = w.clone.clone();
+    let tree = switched(&w);
     let a = tree.join("a.txt");
     assert!(w.edit("s", &w.titled("other"), &a).is_empty());
     assert!(w.edit("s", &w.titled("gm-assistant"), &a).is_empty());
@@ -182,7 +216,8 @@ fn the_coordinators_tree_is_routed_by_the_registry_never_the_sessions_name() {
 #[test]
 fn a_session_named_after_the_repository_is_not_told_to_rename_in_the_layout() {
     let w = World::new("layout-unnamed");
-    w.solo();
+    switched(&w);
+    solo(&w);
     for (sid, title) in [("g", w.titled("diagram")), ("u", String::new())] {
         let said = w.prompt(sid, &title);
         assert!(!said.contains("/rename"), "{said}");
@@ -191,7 +226,7 @@ fn a_session_named_after_the_repository_is_not_told_to_rename_in_the_layout() {
 
 /// `develop` one commit past the coordinator's tree and main (the correctness tier promoted work the tree lacks), the tree left clean
 /// at main's tip.
-pub(super) fn developed(w: &World, tree: &Path) -> String {
+fn developed(w: &World, tree: &Path) -> String {
     std::fs::write(tree.join("d.txt"), "x").unwrap();
     git(tree, &["add", "d.txt"]);
     git(tree, &["commit", "-q", "-m", "promoted"]);
@@ -206,7 +241,7 @@ pub(super) fn developed(w: &World, tree: &Path) -> String {
 #[test]
 fn a_coordinators_tree_behind_develop_is_brought_to_it() {
     let w = World::new("layout-develop");
-    let tree = w.clone.clone();
+    let tree = switched(&w);
     let develop = developed(&w, &tree);
     super::script(
         &tree.join("scripts/sync-with-main.sh"),
@@ -224,8 +259,16 @@ fn a_coordinators_tree_behind_develop_is_brought_to_it() {
 #[test]
 fn a_coordinators_tree_behind_develop_its_sync_cannot_move_is_refused() {
     let w = World::new("layout-develop-stale");
-    let tree = w.clone.clone();
+    let tree = switched(&w);
     developed(&w, &tree);
     let got = w.edit("s", "", &tree.join("a.txt"));
     assert!(refused(&got, "but behind develop, a stale base"), "{got:?}");
+}
+
+/// 463 T100: today's clone is still judged against main alone - its sync-in takes main, never `develop`.
+#[test]
+fn a_clone_is_not_judged_against_develop() {
+    let w = World::new("clone-develop");
+    developed(&w, &w.clone.clone());
+    assert!(w.edit("s", "", &w.clone.join("a.txt")).is_empty());
 }

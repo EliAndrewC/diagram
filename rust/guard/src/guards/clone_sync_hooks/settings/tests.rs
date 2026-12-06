@@ -1,74 +1,52 @@
-//! In a tree of the main checkout the local settings gain the exclusion naming the checkout's root CLAUDE.md - once, and keeping
-//! every other key; the checkout itself is never touched. Each world is the develop branch layout (476 T12, step 11's unit R-H2):
-//! the checkout's `.git`, the coordinator's tree under `.worktrees/` (its `.git` a file naming it), the registry naming that tree.
+//! In a clone the local settings gain the exclusion naming the MIRROR's root CLAUDE.md - once, and keeping every other key; the mirror itself is never touched.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use serde_json::Value;
 
 use super::ensure;
-use crate::shared::builder_pool::{self, Tree, COORDINATOR};
 
-/// The checkout (canonical) and its coordinator's tree, the registry naming the tree.
 fn world(tag: &str) -> (crate::shared::tempdir::TempDir, PathBuf, PathBuf) {
-    let dir = crate::shared::tempdir::TempDir::new(&format!("guard-settings-{tag}"));
-    let checkout = dir.canonicalize().unwrap();
-    let common = checkout.join(".git");
-    let gd = common.join("worktrees").join(COORDINATOR);
-    std::fs::create_dir_all(&gd).unwrap();
-    std::fs::write(gd.join("commondir"), "../..\n").unwrap();
-    let tree = checkout.join(".worktrees").join(COORDINATOR);
-    std::fs::create_dir_all(&tree).unwrap();
-    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
-    let entry = Tree {
-        tree: tree.clone(),
-        feature: String::new(),
-        tasks: vec![COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    builder_pool::write(&common, &[entry]).unwrap();
-    (dir, checkout, tree)
+    let mirror = crate::shared::tempdir::TempDir::new(&format!("guard-settings-{tag}"));
+    let clone = mirror.join(".clones/c");
+    std::fs::create_dir_all(&clone).unwrap();
+    let canon = mirror.canonicalize().unwrap();
+    (mirror, canon, clone)
 }
 
-fn read(tree: &Path) -> Value {
+fn read(clone: &std::path::Path) -> Value {
     serde_json::from_str(
-        &std::fs::read_to_string(tree.join(".claude/settings.local.json")).unwrap(),
+        &std::fs::read_to_string(clone.join(".claude/settings.local.json")).unwrap(),
     )
     .unwrap()
 }
 
 #[test]
-fn the_world_is_the_develop_branch_layout() {
-    let (_dir, checkout, tree) = world("shape");
-    let l = crate::shared::layout::Layout::of(&tree).unwrap();
-    assert_eq!(l.shape(), crate::shared::layout::Shape::Layout);
-    assert_eq!(l.main_checkout(), checkout);
-}
-
-#[test]
-fn a_tree_gains_the_exclusion_once_and_keeps_its_other_keys() {
-    let (_dir, checkout, tree) = world("once");
-    let target = checkout.join("CLAUDE.md").to_string_lossy().into_owned();
-    std::fs::create_dir_all(tree.join(".claude")).unwrap();
+fn a_clone_gains_the_exclusion_once_and_keeps_its_other_keys() {
+    let (_dir, mirror, clone) = world("once");
+    let target = mirror.join("CLAUDE.md").to_string_lossy().into_owned();
+    std::fs::create_dir_all(clone.join(".claude")).unwrap();
     std::fs::write(
-        tree.join(".claude/settings.local.json"),
+        clone.join(".claude/settings.local.json"),
         "{\"other\": 1, \"claudeMdExcludes\": [\"/x\"]}",
     )
     .unwrap();
-    let said = ensure(&tree);
+    let said = ensure(&clone);
     assert!(said.starts_with("clone-settings:") && said.contains(&target));
-    let got = read(&tree);
+    let got = read(&clone);
     assert_eq!(got["other"], 1);
     assert_eq!(got["claudeMdExcludes"], serde_json::json!(["/x", target]));
-    assert_eq!(ensure(&tree), "");
+    assert_eq!(ensure(&clone), "");
 }
 
 #[test]
-fn a_fresh_tree_and_an_empty_file_are_written() {
-    let (_dir, checkout, tree) = world("fresh");
-    assert!(!ensure(&tree).is_empty());
-    let target = checkout.join("CLAUDE.md").to_string_lossy().into_owned();
-    assert_eq!(read(&tree)["claudeMdExcludes"], serde_json::json!([target]));
+fn a_fresh_clone_and_an_empty_file_are_written() {
+    let (_dir, _, clone) = world("fresh");
+    assert!(!ensure(&clone).is_empty());
+    assert_eq!(
+        read(&clone)["claudeMdExcludes"].as_array().unwrap().len(),
+        1
+    );
     let (_dir, _, empty) = world("empty");
     std::fs::create_dir_all(empty.join(".claude")).unwrap();
     std::fs::write(empty.join(".claude/settings.local.json"), "").unwrap();
@@ -76,28 +54,36 @@ fn a_fresh_tree_and_an_empty_file_are_written() {
 }
 
 #[test]
-fn the_checkout_is_left_alone_and_a_bad_file_is_reported() {
-    let (_dir, checkout, tree) = world("alone");
-    // the checkout itself, its `.git` a directory, loads its own copy once
-    assert_eq!(ensure(&checkout), "");
-    assert!(!checkout.join(".claude").exists());
-    std::fs::create_dir_all(tree.join(".claude")).unwrap();
-    std::fs::write(tree.join(".claude/settings.local.json"), "not json").unwrap();
-    assert!(ensure(&tree).contains("is not JSON"));
+fn the_mirror_is_left_alone_and_a_bad_file_is_reported() {
+    let (_dir, mirror, clone) = world("alone");
+    assert_eq!(ensure(&mirror), "");
+    assert!(!mirror.join(".claude").exists());
+    std::fs::create_dir_all(clone.join(".claude")).unwrap();
+    std::fs::write(clone.join(".claude/settings.local.json"), "not json").unwrap();
+    assert!(ensure(&clone).contains("is not JSON"));
     assert_eq!(
-        std::fs::read_to_string(tree.join(".claude/settings.local.json")).unwrap(),
+        std::fs::read_to_string(clone.join(".claude/settings.local.json")).unwrap(),
         "not json"
     );
+    assert_eq!(ensure(&mirror.join("absent")), "");
 }
 
-/// THE OLD SHAPE'S CUT, until R0 (476 T12): where no `.git` stands above the tree, its path is cut at its `.clones` component - the
-/// session clone's fallback, which no tree of the develop branch layout reaches; a path in no `.clones/` names no checkout.
+// GUARD_EDIT_OK: feature 463 T012 - fixing a guard for the new layout: RED FIRST, the main checkout from the layout resolver
+/// The develop branch layout (463 T012, D2): a tree `<checkout>/.worktrees/<role>`, its `.git` a file naming the checkout's own
+/// `.git`, excludes the main checkout's CLAUDE.md, which it also loads; it stands in no `.clones/`, so the cut found no mirror.
 #[test]
-fn a_tree_with_no_git_above_it_is_cut_at_its_clones_component() {
-    let dir = crate::shared::tempdir::TempDir::new("guard-settings-cut");
-    let mirror = dir.canonicalize().unwrap();
-    let clone = mirror.join(".clones/c");
-    std::fs::create_dir_all(&clone).unwrap();
-    assert!(ensure(&clone).contains(mirror.join("CLAUDE.md").to_string_lossy().as_ref()));
-    assert_eq!(ensure(&mirror.join("absent")), "");
+fn a_worktree_of_the_main_checkout_gains_the_exclusion() {
+    let (_dir, mirror, _) = world("layout");
+    let gd = mirror.join(".git/worktrees/coordinator");
+    std::fs::create_dir_all(&gd).unwrap();
+    std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+    let tree = mirror.join(".worktrees/coordinator");
+    std::fs::create_dir_all(&tree).unwrap();
+    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
+    let target = mirror.join("CLAUDE.md").to_string_lossy().into_owned();
+    assert!(ensure(&tree).contains(&target));
+    assert_eq!(read(&tree)["claudeMdExcludes"], serde_json::json!([target]));
+    // the checkout itself, its `.git` a directory, is left alone
+    assert_eq!(ensure(&mirror), "");
+    assert!(!mirror.join(".claude").exists());
 }
