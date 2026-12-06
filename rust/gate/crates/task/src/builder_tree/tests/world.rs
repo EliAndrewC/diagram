@@ -64,11 +64,17 @@ pub(crate) fn world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
 /// tree, where a case commits, lands and asks as it did in today's clone; a pool tree is `.worktrees/<role>` beside it.
 pub(crate) fn layout_world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
     let (dir, checkout) = world(tag);
-    put(&checkout, ".git/info/exclude", ".worktrees/\n");
-    git(&checkout, &["checkout", "-q", "--detach"]);
+    (dir, into_layout(&checkout))
+}
+
+/// Moves a suite's own fixture checkout, its work committed on `main`, into the develop branch layout as [`layout_world`] does
+/// (476 T86) and answers the coordinator's tree.
+pub(crate) fn into_layout(checkout: &Path) -> PathBuf {
+    put(checkout, ".git/info/exclude", ".worktrees/\n");
+    git(checkout, &["checkout", "-q", "--detach"]);
     let coordinator = checkout.join(".worktrees").join("coordinator");
     git(
-        &checkout,
+        checkout,
         &[
             "worktree",
             "add",
@@ -78,7 +84,7 @@ pub(crate) fn layout_world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf)
         ],
     );
     builder_pool::write(&checkout.join(".git"), &[coordinator_entry(&coordinator)]).unwrap();
-    (dir, coordinator)
+    coordinator
 }
 
 /// The registry's entry naming `tree` the coordinator's: the new layout's switch, kept by a case that writes the registry whole.

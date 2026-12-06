@@ -8,20 +8,20 @@ use l7r_gate_core::write_executable;
 
 use crate::builder_tree::Env;
 
-use super::{env, pool_of, run, words, world};
+use super::{common_of, env, pool_of, run, words, world};
 
 #[test]
 fn a_taskless_repair_is_briefed_under_main_with_its_id_its_task() {
     let (dir, root) = world("brief-taskless");
     let change = "8".repeat(40);
     put(
-        &root,
-        ".git/l7r-lane/repairs.jsonl",
+        &common_of(&root),
+        "l7r-lane/repairs.jsonl",
         &format!("{{\"utc\": \"2026-12-02T03:20:36Z\", \"repair\": \"r1\", \"feature\": \"\", \"tasks\": [], \"kind\": \"fix\", \"ejected\": [\"{change}\"], \"batch\": \"check-589\", \"why\": \"red\", \"units\": [\"hooks-changed\"], \"attempt\": \"/l/a.log\"}}\n"),
     );
     put(
-        &root,
-        ".git/l7r-lane/lane.jsonl",
+        &common_of(&root),
+        "l7r-lane/lane.jsonl",
         &format!("{{\"utc\": \"2026-12-02T03:20:36Z\", \"event\": \"eject\", \"batch\": \"check-589\", \"change\": \"{change}\", \"repair\": \"r1\", \"why\": \"red\"}}\n"),
     );
     let e = env(&dir);
@@ -58,8 +58,8 @@ fn kind_integrate_briefs_an_integrate_repair_as_its_fix() {
     );
     git(&root, &["update-ref", "refs/heads/staging", &merge]);
     put(
-        &root,
-        ".git/l7r-lane/repairs.jsonl",
+        &common_of(&root),
+        "l7r-lane/repairs.jsonl",
         &format!("{{\"utc\": \"2026-12-02T03:27:58Z\", \"repair\": \"r2\", \"feature\": \"\", \"tasks\": [], \"kind\": \"integrate\", \"ejected\": [], \"batch\": \"main-{merge}\", \"why\": \"main\", \"units\": [\"rust-changed\"], \"attempt\": \"/l/b.log\"}}\n"),
     );
     let e = env(&dir);
@@ -82,7 +82,10 @@ fn kind_integrate_briefs_an_integrate_repair_as_its_fix() {
     );
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(r.stdout.contains("KIND=fix"), "{}", r.stdout);
-    assert_eq!(git(&dir.join("repo-b1"), &["rev-parse", "HEAD"]), merge);
+    assert_eq!(
+        git(&root.with_file_name("b1"), &["rev-parse", "HEAD"]),
+        merge
+    );
     assert_eq!(pool_of(&root)[0].holder(), "main r2");
     drop(dir);
 }
@@ -93,7 +96,7 @@ fn kind_integrate_briefs_an_integrate_repair_as_its_fix() {
 fn a_brief_s_crates_are_kept_on_its_tree_s_entry() {
     let (dir, root) = world("brief-crates");
     let e = env(&dir);
-    let common = root.join(".git");
+    let common = common_of(&root);
     let r = run(
         &words(&[
             "T01",
@@ -138,8 +141,8 @@ fn f_main_without_repair_is_briefed_for_the_entry_its_task_names() {
     git(&root, &["update-ref", "refs/heads/staging", &merge]);
     // r152's line of the lane's repairs, 2026-12-02, its merge the fixture's
     put(
-        &root,
-        ".git/l7r-lane/repairs.jsonl",
+        &common_of(&root),
+        "l7r-lane/repairs.jsonl",
         &format!("{{\"utc\":\"2026-12-02T16:54:46Z\",\"repair\":\"r152\",\"feature\":\"\",\"tasks\":[],\"kind\":\"integrate\",\"ejected\":[],\"batch\":\"main-{merge}\",\"why\":\"main\",\"units\":[\"rust-changed\"],\"attempt\":\"/l/check-718.log\"}}\n"),
     );
     let e = env(&dir);
@@ -162,7 +165,7 @@ fn f_main_without_repair_is_briefed_for_the_entry_its_task_names() {
     );
     assert_eq!(pool_of(&root)[0].holder(), "main r152");
     // the brief's line of the pool's log names the entry, as REPAIR= would, for make builder-done's repair_of
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     assert!(log.contains("\"repair\":\"r152\""), "{log}");
     drop(dir);
 }
@@ -186,8 +189,8 @@ fn a_develop_red_s_repair_stands_at_staging_with_no_merge_of_main_onto_develop()
         );
         git(&root, &["update-ref", "refs/heads/staging", &staging]);
         put(
-            &root,
-            ".git/l7r-lane/repairs.jsonl",
+            &common_of(&root),
+            "l7r-lane/repairs.jsonl",
             &format!("{{\"utc\":\"2026-12-06T01:30:13Z\",\"repair\":\"r1\",\"feature\":\"\",\"tasks\":[],\"kind\":\"integrate\",\"ejected\":[],\"batch\":\"check-1313\",\"why\":\"{why}\",\"units\":[\"rust/gate/crates/task test\"],\"attempt\":\"/l/check-1313.log\"}}\n"),
         );
         // the land doors as 2026-12-06 met them: main taken, its merge onto develop's tip refused
@@ -206,7 +209,7 @@ fn a_develop_red_s_repair_stands_at_staging_with_no_merge_of_main_onto_develop()
             "",
         );
         assert_eq!(r.code, 0, "{why}: {}", r.stderr);
-        assert_eq!(git(&dir.join("repo-b1"), &["rev-parse", "HEAD"]), staging);
+        assert_eq!(git(&root.with_file_name("b1"), &["rev-parse", "HEAD"]), staging);
         assert!(r.stdout.contains(line), "{}", r.stdout);
         drop(dir);
     }

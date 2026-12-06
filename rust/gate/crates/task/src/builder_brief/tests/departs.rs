@@ -4,7 +4,7 @@
 use l7r_gate_core::ci::fixtures::put;
 use l7r_shared::builder_pool;
 
-use super::{env, pool_of, run, words, world};
+use super::{common_of, env, pool_of, run, words, world};
 use crate::builder_tree::Env;
 
 /// 461 T82 (US6, FR-011: "A brief or a Stop that departs from it is refused with the policy's own pick"): with the record giving
@@ -39,7 +39,7 @@ fn a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick() {
     let past = brief(&e, "T01", "9001");
     assert_eq!(past.code, 0, "{}", past.stderr);
     assert!(past.stderr.contains("builder-brief: 9001 T01 departs from the scheduling policy's pick, 9002 T05, on SCHED_OK: 9002 T05 waits on the GM's answer\n"), "{}", past.stderr);
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     assert!(log.contains("\"sched_ok\":\"9002 T05 waits on the GM's answer\""));
     // the tree T01 holds, briefed again with no ground: no free builder spent, no departure
     e.sched.clear();

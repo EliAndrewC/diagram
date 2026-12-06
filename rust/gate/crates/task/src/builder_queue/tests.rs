@@ -7,7 +7,7 @@ use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_core::Reply;
 
 use super::run;
-use crate::builder_tree::tests::{env, words, world};
+use crate::builder_tree::tests::{common_of, env, layout_world, words};
 use crate::builder_tree::{self, Env};
 
 const QUEUE: &str = "# the order\nT01 fix crates=rust/guard files=-\nT02 fix files=rust/guard/src/lib.rs\nT03 fix files=docs/a.md waits=T05\nT05 measurement measures=2 files=- waits=GM\nT08 fix files=docs/b.md\n";
@@ -22,7 +22,7 @@ fn ask(verb: &str, args: &[&str], root: &Path) -> Reply {
 
 /// The fixture's clone with [`QUEUE`], T08 ticked, and T01 holding a pool tree.
 fn queued(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, Env, PathBuf) {
-    let (dir, root) = world(tag);
+    let (dir, root) = layout_world(tag);
     put(&root, "specs/9001-x/queue.txt", QUEUE);
     put(&root, "specs/9001-x/gm-review.jsonl", ASKED);
     let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
@@ -53,7 +53,7 @@ fn the_queue_is_listed_with_each_state_computed() {
     assert_eq!(ask("queue", &[], &tree).stdout, want);
     assert_eq!(ask("queue", &[""], &root).stdout, want);
     // an entry whose make builder-done commit is on the pool's log reads built, its landing owed
-    let log = root.join(".git").join(l7r_shared::builder_queue::LOG);
+    let log = common_of(&root).join(l7r_shared::builder_queue::LOG);
     let mut lines = std::fs::read_to_string(&log).unwrap();
     lines.push_str("{\"event\":\"done\",\"detail\":\"9001 T02\"}\n");
     std::fs::write(&log, lines).unwrap();
@@ -91,7 +91,7 @@ fn the_next_entry_is_named_with_its_command_and_what_it_passed_over() {
         .stdout
         .contains("at the count"));
     // 470 T61: the living sampler's stepped count holding the pool under the recorded one is said, with its reading and age
-    let common = root.join(".git");
+    let common = common_of(&root);
     let pid = std::process::id();
     let start = l7r_shared::builder_auto::began(Path::new("/proc"), pid).unwrap();
     std::fs::write(
@@ -147,7 +147,7 @@ fn with_no_pick_the_open_tasks_passed_over_are_said_by_reason() {
 
 #[test]
 fn a_queue_that_is_missing_or_malformed_is_an_error_naming_the_line() {
-    let (_dir, root) = world("queue-bad");
+    let (_dir, root) = layout_world("queue-bad");
     for verb in ["queue", "builder-next"] {
         // no queue in the clone, none in the feature named, no such feature
         let none = ask(verb, &[], &root);
@@ -185,7 +185,7 @@ fn a_queue_that_is_missing_or_malformed_is_an_error_naming_the_line() {
 #[test]
 fn a_wait_on_an_archived_task_is_no_refusal() {
     // 470 T37: a waited-on task ticked and archived in tasks-done.md is the feature's
-    let (_dir, root) = world("queue-add-archived");
+    let (_dir, root) = layout_world("queue-add-archived");
     put(
         &root,
         "specs/9001-x/tasks-done.md",
@@ -202,7 +202,7 @@ fn a_wait_on_an_archived_task_is_no_refusal() {
 
 #[test]
 fn an_entry_is_appended_as_one_line_or_refused() {
-    let (dir, root) = world("queue-add");
+    let (dir, root) = layout_world("queue-add");
     put(&root, "specs/9001-x/gm-review.jsonl", ASKED);
     // the first entry starts the file under its header
     let args = [
@@ -320,8 +320,8 @@ fn with_perf(tag: &str, queue: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, 
     );
     put(&root, "specs/9001-x/queue.txt", queue);
     put(
-        &root,
-        ".git/task-starts.jsonl",
+        &common_of(&root),
+        "task-starts.jsonl",
         "{\"feature\": \"9001-x\", \"task\": \"T02\", \"utc\": \"2026-11-27T01:00:00Z\"}\n",
     );
     (dir, root, e)
@@ -510,7 +510,7 @@ fn a_handout_by_hand_names_a_held_tree_its_brief_s_crates_overlap() {
     let quiet = builder_tree::run(&words(&["take", "T23", "9001"]), &root, &e);
     assert!(!quiet.stderr.contains("NOTICE"), "{}", quiet.stderr);
     builder_tree::run(&words(&["release", "T23", "9001"]), &root, &e);
-    l7r_shared::builder_pool::set_crates(&root.join(".git"), &t24, &["docs".to_owned()]).unwrap();
+    l7r_shared::builder_pool::set_crates(&common_of(&root), &t24, &["docs".to_owned()]).unwrap();
     let took = builder_tree::run(&words(&["take", "T23", "9001"]), &root, &e);
     let notice = format!(
         "builder-tree: NOTICE - 9001 T23's task line overlaps 9001 T24 in flight at docs ({}): ",
@@ -523,7 +523,7 @@ fn a_handout_by_hand_names_a_held_tree_its_brief_s_crates_overlap() {
 /// The fixture's clone with a queue whose fix entries' task lines name a new mechanism (451 T412): T10 by a phrase, T12 by a
 /// `make -C` the mechanism test misreads (451 T431's half), T11 typed a measurement, T02 named by no line, and a bundle behind T10.
 fn mechanisms(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
-    let (dir, root) = world(tag);
+    let (dir, root) = layout_world(tag);
     let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
     put(
         &root,
@@ -647,14 +647,18 @@ fn repaired(root: &Path) {
     };
     let all = ["r1", "r2", "r3", "r4"];
     put(
-        root,
-        ".git/l7r-lane/repairs.jsonl",
+        &common_of(&root),
+        "l7r-lane/repairs.jsonl",
         &(entry("r1", "T02", "fix")
             + &entry("r2", "T01", "fix")
             + &entry("r3", "T03", "integrate")
             + &entry("r4", "T05", "fix")),
     );
-    put(root, ".git/l7r-lane/lane.jsonl", &all.map(eject).concat());
+    put(
+        &common_of(&root),
+        "l7r-lane/lane.jsonl",
+        &all.map(eject).concat(),
+    );
 }
 
 /// 461 T16 (D7), T82: `make builder-next`, `make queue` and `make builder-done`'s step 1 name the lane's open repair entry where the
@@ -712,7 +716,7 @@ fn an_open_repair_entry_is_named_where_the_policy_ranks_it_first() {
     let answered = ["r1", "r2", "r3", "r4"]
         .map(|r| format!("{{\"event\":\"moot\",\"repair_of\":\"{r}\"}}\n"))
         .concat();
-    let log = root.join(".git").join(l7r_shared::builder_queue::LOG);
+    let log = common_of(&root).join(l7r_shared::builder_queue::LOG);
     let logged = std::fs::read_to_string(&log).unwrap();
     std::fs::write(&log, logged + &answered).unwrap();
     let quiet = ask("builder-next", &["9001"], &root).stdout;
@@ -737,7 +741,7 @@ fn a_task_whose_hand_in_is_on_origin_main_is_listed_as_owed_its_tick() {
     };
     let sha = git(&["rev-parse", "HEAD"]);
     git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    let log = root.join(".git").join(l7r_shared::builder_queue::LOG);
+    let log = common_of(&root).join(l7r_shared::builder_queue::LOG);
     let lines = std::fs::read_to_string(&log).unwrap()
         + &format!(
             "{{\"event\":\"done\",\"detail\":\"9001 T05\",\"commit\":\"{sha}\",\"handed_in\":true}}\n"
@@ -777,7 +781,7 @@ fn a_task_whose_hand_in_is_on_staging_is_listed_as_owed_its_landing() {
     ]);
     let sha = git(&["rev-parse", "HEAD"]);
     git(&["update-ref", "refs/heads/staging", "HEAD"]);
-    let log = root.join(".git").join(l7r_shared::builder_queue::LOG);
+    let log = common_of(&root).join(l7r_shared::builder_queue::LOG);
     let lines = std::fs::read_to_string(&log).unwrap()
         + &format!(
             "{{\"event\":\"done\",\"detail\":\"9001 T05\",\"commit\":\"{sha}\",\"handed_in\":true}}\n"
@@ -794,7 +798,7 @@ fn a_task_whose_hand_in_is_on_staging_is_listed_as_owed_its_landing() {
 /// is mended or the task split; the brief refuses that command as listed.
 #[test]
 fn an_entry_whose_brief_the_sizing_refuses_is_set_aside_and_said() {
-    let (dir, root) = world("queue-oversized");
+    let (dir, root) = layout_world("queue-oversized");
     put(
         &root,
         "specs/9001-x/queue.txt",
@@ -822,7 +826,7 @@ fn an_entry_whose_brief_the_sizing_refuses_is_set_aside_and_said() {
 /// `waits=` has held, by its line's last commit. Found 2026-12-03: 468 T87 sat ~4 h on a `waits=GM` written for a lane condition.
 #[test]
 fn a_gm_wait_with_no_question_is_refused_and_a_waiting_line_says_how_long() {
-    let (_dir, root) = world("queue-gm");
+    let (_dir, root) = layout_world("queue-gm");
     let args = ["T01", "9001", "fix", "", "", "", "", "GM", ""];
     let said = ask("queue-add", &args, &root);
     let why =
@@ -866,13 +870,13 @@ fn a_gm_wait_with_no_question_is_refused_and_a_waiting_line_says_how_long() {
 /// 468 T94: a lane wait holds while its batch (a repair's, its own) is not landed, ends on its own, and says how long it has held.
 #[test]
 fn a_lane_wait_on_no_batch_is_refused_and_one_on_an_open_batch_waits_and_says_how_long() {
-    let (_dir, root) = world("queue-lane");
+    let (_dir, root) = layout_world("queue-lane");
     let args = ["T01", "9001", "fix", "", "", "", "", "lane:r7", ""];
     let said = ask("queue-add", &args, &root);
     let why = "queue-add: refused - waits=lane:r7: the lane's log names no such batch or repair";
     let first = (said.code, said.stderr.starts_with(why));
     assert_eq!(first, (2, true), "{}", said.stderr);
-    let common = root.join(".git");
+    let common = common_of(&root);
     put(
         &common,
         "l7r-lane/repairs.jsonl",
@@ -932,8 +936,8 @@ fn the_lane_s_runners_builders_are_said_outside_the_count() {
         },
     )
     .unwrap();
-    put(&root, ".git/l7r-lane/repairs.jsonl", "{\"utc\": \"2026-12-05T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T07\"], \"kind\": \"fix\", \"ejected\": [\"0123456789abcdef0123456789abcdef01234561\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [], \"attempt\": \"/a.log\"}\n");
-    put(&root, ".git/l7r-lane/lane.jsonl", "{\"utc\": \"2026-12-05T12:00:00Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"0123456789abcdef0123456789abcdef01234561\", \"repair\": \"r1\", \"why\": \"red\"}\n{\"utc\": \"2026-12-05T12:00:01Z\", \"event\": \"owed\", \"batch\": \"lane-1\", \"repair\": \"r1\", \"line\": \"lane: ...\", \"moved\": true}\n");
+    put(&common_of(&root), "l7r-lane/repairs.jsonl", "{\"utc\": \"2026-12-05T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T07\"], \"kind\": \"fix\", \"ejected\": [\"0123456789abcdef0123456789abcdef01234561\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [], \"attempt\": \"/a.log\"}\n");
+    put(&common_of(&root), "l7r-lane/lane.jsonl", "{\"utc\": \"2026-12-05T12:00:00Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"0123456789abcdef0123456789abcdef01234561\", \"repair\": \"r1\", \"why\": \"red\"}\n{\"utc\": \"2026-12-05T12:00:01Z\", \"event\": \"owed\", \"batch\": \"lane-1\", \"repair\": \"r1\", \"line\": \"lane: ...\", \"moved\": true}\n");
     let took = builder_tree::run(&words(&["take", "T07", "9001"]), &root, &e);
     assert_eq!(took.code, 0, "{}", took.stderr);
     let said = run("builder-next", &words(&["9001"]), &root, "", 1).stdout;

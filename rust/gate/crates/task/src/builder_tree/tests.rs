@@ -11,7 +11,9 @@ use l7r_shared::builder_pool;
 use super::{run, Env};
 
 mod world;
-pub(crate) use world::{common_of, coordinator_entry, env, layout_world, pool_of, words, world};
+pub(crate) use world::{
+    common_of, coordinator_entry, env, into_layout, layout_world, pool_of, words, world,
+};
 
 #[test]
 fn a_tree_is_made_cold_handed_out_again_warm_and_survives_its_landing() {

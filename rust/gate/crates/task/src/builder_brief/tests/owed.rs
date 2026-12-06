@@ -5,7 +5,7 @@
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
-use super::{env, pool_of, run, words, world};
+use super::{common_of, env, pool_of, run, words, world};
 
 #[test]
 fn an_owed_repair_s_brief_is_no_departure_and_other_work_departs_from_it() {
@@ -23,13 +23,13 @@ fn an_owed_repair_s_brief_is_no_departure_and_other_work_departs_from_it() {
     let at = "refs/l7r/batch/9001-1";
     git(&root, &["update-ref", at, &base]);
     put(
-        &root,
-        ".git/l7r-lane/repairs.jsonl",
+        &common_of(&root),
+        "l7r-lane/repairs.jsonl",
         "{\"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T02\"], \"kind\": \"fix\", \"batch\": \"9001-0\", \"why\": \"unplaced\", \"units\": [], \"attempt\": \"/l/a.log\"}\n{\"repair\": \"r2\", \"feature\": \"9001-x\", \"tasks\": [\"9001:T01\"], \"kind\": \"fixup\", \"ejected\": [], \"batch\": \"9001-1\", \"why\": \"fixup\", \"units\": [\"rust/x lint\"], \"attempt\": \"/l/b.log\"}\n",
     );
     put(
-        &root,
-        ".git/l7r-lane/lane.jsonl",
+        &common_of(&root),
+        "l7r-lane/lane.jsonl",
         &format!("{{\"utc\": \"2026-11-30T06:40:00Z\", \"event\": \"eject\", \"batch\": \"9001-0\", \"change\": \"{}\", \"repair\": \"r1\"}}\n{{\"event\": \"batch\", \"batch\": \"9001-1\", \"changes\": [\"aaa\"]}}\n{{\"event\": \"fixup\", \"batch\": \"9001-1\", \"n\": 1, \"repair\": \"r2\", \"base\": \"{base}\", \"ref\": \"{at}\", \"carried\": [\"aaa\"]}}\n", "0".repeat(40)),
     );
     let e = env(&dir);
@@ -68,18 +68,18 @@ fn a_repair_spanning_features_is_briefed_with_the_other_feature_s_task_qualified
     git(&root, &["commit", "-qm", "9002"]);
     let (c1, c2) = ("1".repeat(40), "2".repeat(40));
     put(
-        &root,
-        ".git/l7r-lane/repairs.jsonl",
+        &common_of(&root),
+        "l7r-lane/repairs.jsonl",
         "{\"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"batch\": \"9001-0\", \"why\": \"red\", \"units\": [], \"attempt\": \"/l/a.log\"}\n",
     );
     put(
-        &root,
-        ".git/l7r-lane/lane.jsonl",
+        &common_of(&root),
+        "l7r-lane/lane.jsonl",
         &format!("{{\"utc\": \"2026-11-30T06:40:00Z\", \"event\": \"eject\", \"batch\": \"9001-0\", \"change\": \"{c1}\", \"repair\": \"r1\"}}\n{{\"utc\": \"2026-11-30T06:40:00Z\", \"event\": \"eject\", \"batch\": \"9001-0\", \"change\": \"{c2}\", \"repair\": \"r1\"}}\n"),
     );
     put(
-        &root,
-        ".git/builder-pool.log",
+        &common_of(&root),
+        "builder-pool.log",
         &format!("{{\"utc\": \"2026-11-30T06:00:00Z\", \"event\": \"done\", \"detail\": \"9001 T01\", \"commit\": \"{c1}\", \"handed_in\": true}}\n{{\"utc\": \"2026-11-30T06:00:01Z\", \"event\": \"done\", \"detail\": \"9002 T07\", \"commit\": \"{c2}\", \"handed_in\": true}}\n"),
     );
     let e = env(&dir);

@@ -10,6 +10,7 @@ use l7r_shared::builder_pool;
 use l7r_shared::builder_queue::repairs::Repair;
 
 use super::{run, task_line};
+use crate::builder_tree::tests::{common_of, into_layout};
 use crate::builder_tree::Env;
 use crate::tests::{repo, root_of};
 
@@ -52,7 +53,8 @@ fn env(dir: &Path) -> Env {
     }
 }
 
-/// The fixture's clone with a guard wrapper, a Makefile of two targets and three tasks of feature 9001.
+/// The fixture's checkout with a guard wrapper, a Makefile of two targets and three tasks of feature 9001, in the develop branch
+/// layout (476 T86): answers the coordinator's tree, a pool tree `.worktrees/<role>` beside it.
 fn world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
     let dir = repo(tag);
     let root = root_of(&dir);
@@ -70,11 +72,12 @@ fn world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
     put(&root, "specs/9001-x/tasks-done.md", "- [x] T08 archived\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the fixture"]);
-    (dir, root)
+    let coordinator = into_layout(&root);
+    (dir, coordinator)
 }
 
 fn pool_of(root: &Path) -> Vec<builder_pool::Tree> {
-    builder_pool::read(&root.join(".git"))
+    builder_pool::read(&common_of(&root))
 }
 
 #[test]
@@ -153,23 +156,20 @@ fn a_brief_is_sized_before_any_tree_is_taken() {
 }
 
 /// A block's length as a real brief's would be (462 T600): the fixture's tree, feature and task read as a real pool tree's path,
-/// feature directory and task id, each longer than the fixture's (`repo-b1` against `diagram-backlog-t269`, +13 a use, twice; a
-/// real develop-to-main fix brief with SWEEP=1 ran to 2,031 characters while the fixture's counted under 2,000). The fixture's
-/// temp directory reads as the clones directory: its paths under `TempDir`'s own subdirectory (462 T371) are longer than a
-/// real tree's, which is not what the cap is about.
+/// feature directory and task id, each longer than the fixture's (a real develop-to-main fix brief with SWEEP=1 ran to 2,031
+/// characters while the fixture's counted under 2,000). The fixture's checkout reads as the real one, `/diagram` (476 T86: its
+/// pool trees are `/diagram/.worktrees/<role>` as the fixture's are), and the rest of its temp directory as the same: its paths
+/// under `TempDir`'s own subdirectory (462 T371) are longer than a real tree's, which is not what the cap is about.
 fn real_length(out: &str, dir: &Path) -> usize {
-    out.replace(
-        &*dir.join("repo-b1").to_string_lossy(),
-        "/diagram/.clones/diagram-backlog-t271",
-    )
-    .replace(&*dir.to_string_lossy(), "/diagram/.clones")
-    .replace("9001-x", "462-efficiency-backlog")
-    // the scratch prefix names the feature too (473 T05): a real one's id is three digits to the fixture's four
-    .replace("9001-t01-", "462-t600-")
-    .replace("T01", "T600")
-    .replace("t01-", "t600-")
-    .chars()
-    .count()
+    out.replace(&*root_of(dir).to_string_lossy(), "/diagram")
+        .replace(&*dir.to_string_lossy(), "/diagram")
+        .replace("9001-x", "462-efficiency-backlog")
+        // the scratch prefix names the feature too (473 T05): a real one's id is three digits to the fixture's four
+        .replace("9001-t01-", "462-t600-")
+        .replace("T01", "T600")
+        .replace("t01-", "t600-")
+        .chars()
+        .count()
 }
 
 /// One kind's block asked of [`run`], with what every kind's block holds checked: under the cap, its STOP POINT line, no
@@ -213,8 +213,8 @@ fn checked(dir: &Path, root: &Path, e: &Env, a: &[&str]) -> l7r_gate_core::Reply
 fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     let (dir, root) = world("brief-block");
     let e = env(&dir);
-    let tree = dir.join("repo-b1");
-    let handoff = root.join(".git/l7r-handoffs/T01-build.md");
+    let tree = root.with_file_name("b1");
+    let handoff = common_of(&root).join("l7r-handoffs/T01-build.md");
     let ask = |a: &[&str]| checked(&dir, &root, &e, a);
     // the hand-in line (461 T43, US2: "A refusal a builder can answer is answered by the builder that has the context")
     let hand_in = "HAND IN last, review CLEAR, your one commit: `make builder-done T=T01 F=9001 MSG=\"<subject>\"` [GUARD=\"<why>\"]. A conflict: resolve, `git add`, rerun; a refusal: answer, rerun, or report a claims one verbatim.\n";
@@ -280,7 +280,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
         "NOTE - the build half's handoff {} is not written yet",
         handoff.display()
     )),);
-    put(&root, ".git/l7r-handoffs/T01-build.md", "built\n");
+    put(&common_of(&root), "l7r-handoffs/T01-build.md", "built\n");
     let closing = ask(&["T01", "9001", "closing-half", "", "", "rust/guard"]);
     assert!(!closing.stderr.contains("NOTE"), "{}", closing.stderr);
     assert!(closing.stdout.contains(&format!("STOP POINT (closing half): read {} first. Then the tests it lists as owed, the plan section,", handoff.display())), "{}", closing.stdout);
@@ -355,14 +355,14 @@ fn a_bundle_is_briefed_as_one_builder_on_the_tree_held_for_it() {
     let (dir, root) = world("brief-bundle");
     let mut e = env(&dir);
     e.cap = 2;
-    let tree = dir.join("repo-b1");
+    let tree = root.with_file_name("b1");
     // spaces or commas between the tasks: the marker names them joined by commas, the pool holds the tree for both
     let both = run(&words(&["T01 T03", "9001", "build-half"]), &root, &e, "");
     assert_eq!(both.code, 0, "{}", both.stderr);
     let marker = parse(&both.stdout).unwrap();
     assert_eq!((marker.task.as_str(), &marker.tree), ("T01,T03", &tree));
     assert_eq!(pool_of(&root)[0].tasks, ["T01", "T03"]);
-    let handoff = root.join(".git/l7r-handoffs/T01-T03-build.md");
+    let handoff = common_of(&root).join("l7r-handoffs/T01-T03-build.md");
     for words in [
         "Tree (held for T01,T03): ".to_owned(),
         // 473 T05, 470 T24: the feature too, so 471 T01's and 473 T01's builders never share a file
@@ -430,8 +430,8 @@ fn the_entry_a_brief_serves_is_on_the_log_and_on_its_done_line() {
     assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
     let took = run(&at("2"), &root, &e, "");
     assert_eq!(took.code, 0, "{}", took.stderr);
-    let tree = dir.join("repo-b1");
-    let log = || std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let tree = root.with_file_name("b1");
+    let log = || std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     let brief = format!("{{\"utc\":\"2026-11-26T12:00:00Z\",\"event\":\"brief\",\"tree\":\"{}\",\"detail\":\"9001 T01\",\"kind\":\"closing-half\",\"entry\":2,\"reuse\":\"fresh\"}}", tree.display());
     assert!(log().contains(&brief), "{}", log());
     // the successor at its cap, briefed by hand with no ENTRY=: its brief line names none, and its done line still names 2
@@ -566,7 +566,7 @@ fn past_the_builder_s_review_tier_the_block_ends_at_the_decisions_list() {
 /// repair's fix block names the coverage repair's `make crate-checks` only where a red its REPAIR line names is coverage (the cap).
 #[test]
 fn the_checks_line_names_the_170_s_wait_and_a_repair_s_coverage_note_only_on_a_coverage_red() {
-    let (dir, _root) = world("brief-wait");
+    let (dir, root) = world("brief-wait");
     let at = |units: &[&str]| {
         let r = Repair {
             kind: "fix".to_owned(),
@@ -576,7 +576,7 @@ fn the_checks_line_names_the_170_s_wait_and_a_repair_s_coverage_note_only_on_a_c
         super::block(
             &ask_of("T01"),
             ("9001", "9001-x"),
-            &dir.join("repo-b1"),
+            &root.with_file_name("b1"),
             &dir.join("h.md"),
             (Some(&r), "", false, &[]),
         )
@@ -630,7 +630,7 @@ fn a_brief_records_its_builder_reuse_and_at_warm_tells_the_session() {
     let e = env(&dir);
     let r = checked(&dir, &root, &e, &["T01", "9001", "fix"]);
     assert!(r.stderr.contains("builder-brief: builder-reuse is warm (make tiers): this block may go whole by SendMessage to a builder that has reported and holds no tree"), "{}", r.stderr);
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     assert!(log.contains("\"kind\":\"fix\",\"reuse\":\"warm\"}"),);
 }
 
@@ -664,7 +664,7 @@ fn a_fix_up_fixes_small_findings_and_behavior_and_says_why_of_the_rest() {
 /// REPAIR line names a lint red: there the lint is the job.
 #[test]
 fn only_a_lint_repair_s_checks_line_turns_lint_on() {
-    let (dir, _root) = world("brief-lint");
+    let (dir, root) = world("brief-lint");
     let at = |repair: Option<&[&str]>| {
         let r = repair.map(|units| Repair {
             kind: "fix".to_owned(),
@@ -674,7 +674,7 @@ fn only_a_lint_repair_s_checks_line_turns_lint_on() {
         super::block(
             &ask_of("T01"),
             ("9001", "9001-x"),
-            &dir.join("repo-b1"),
+            &root.with_file_name("b1"),
             &dir.join("h.md"),
             (r.as_ref(), "", false, &[]),
         )

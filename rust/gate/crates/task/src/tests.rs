@@ -136,7 +136,8 @@ pub(crate) fn env_of(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> 
 #[test]
 fn the_binary_s_three_verbs_are_dispatched() {
     let dir = repo("dispatch");
-    let root = root_of(&dir);
+    // the pool's verb asks its coordinator's tree: the develop branch layout (476 T86)
+    let root = crate::builder_tree::tests::into_layout(&root_of(&dir));
     assert!(crate::cli("tick", &[], &root)
         .stderr
         .starts_with("usage: tick-task.py"));

@@ -4,11 +4,11 @@
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 
 use crate::builder_tree::run;
-use crate::builder_tree::tests::{env, pool_of, words, world};
+use crate::builder_tree::tests::{env, layout_world, pool_of, words};
 
 #[test]
 fn a_push_that_lands_a_held_tree_s_work_names_it_and_the_list_names_it_first() {
-    let (dir, root) = world("pool-pushed");
+    let (dir, root) = layout_world("pool-pushed");
     let mut e = env(&dir);
     // four builders: the count bounds the trees held (470 T66)
     (e.cap, e.builders) = (4, 4);
@@ -86,7 +86,7 @@ fn a_push_that_lands_a_held_tree_s_work_names_it_and_the_list_names_it_first() {
 /// `make builder-done` or `make builder-tree-release`: the push names it, releases nothing, and the next handout passes it over.
 #[test]
 fn a_push_landing_a_running_builder_s_work_leaves_its_tree_held_and_never_handed_out() {
-    let (dir, root) = world("pool-pushed-live");
+    let (dir, root) = layout_world("pool-pushed-live");
     let mut e = env(&dir);
     (e.cap, e.builders) = (4, 4);
     git(&root, &["push", "-q", "origin", "main"]);

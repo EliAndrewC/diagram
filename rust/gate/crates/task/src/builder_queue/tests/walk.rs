@@ -7,11 +7,11 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_shared::base_refused::{record, DEVELOP, MAIN};
 
 use super::ask;
-use crate::builder_tree::tests::world;
+use crate::builder_tree::tests::{common_of, layout_world};
 
 #[test]
 fn over_a_refused_base_builder_next_names_the_pick_starting_at_stagings_tip_below_it() {
-    let (_dir, root) = world("queue-walk");
+    let (_dir, root) = layout_world("queue-walk");
     put(&root, "staged.txt", "staged\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "staged"]);
@@ -42,7 +42,7 @@ fn over_a_refused_base_builder_next_names_the_pick_starting_at_stagings_tip_belo
         "{said}"
     );
     // origin/main refused onto develop: T01 starts at develop and is refused, T02 starts at staging's tip and is named
-    let common = root.join(".git");
+    let common = common_of(&root);
     let (d, m) = (
         "1111111111111111111111111111111111111111",
         "2222222222222222222222222222222222222222",

@@ -4,13 +4,13 @@
 use l7r_shared::pool_hold;
 
 use super::run;
-use crate::builder_tree::tests::{env, words, world};
+use crate::builder_tree::tests::{common_of, env, layout_world, words};
 use crate::builder_tree::{self};
 
 #[test]
 fn a_hold_is_set_listed_and_lifted() {
-    let (_dir, root) = world("pool-hold-verb");
-    let common = root.join(".git");
+    let (_dir, root) = layout_world("pool-hold-verb");
+    let common = common_of(&root);
     let r = |tasks: &str, reason: &str, clear: bool| {
         run(&root, tasks, reason, clear, "2026-12-03T11:10:00Z")
     };
@@ -91,8 +91,8 @@ fn a_hold_is_set_listed_and_lifted() {
 
 #[test]
 fn a_tree_taken_for_a_held_task_lifts_it() {
-    let (dir, root) = world("pool-hold-go");
-    let common = root.join(".git");
+    let (dir, root) = layout_world("pool-hold-go");
+    let common = common_of(&root);
     let mut e = env(&dir);
     e.prewarm = false;
     let names = pool_hold::parse("9001 T01 T02 T03").unwrap();
@@ -123,8 +123,8 @@ fn a_tree_taken_for_a_held_task_lifts_it() {
 /// naming the tasks filed under it, which stay held.
 #[test]
 fn the_pool_is_paused_listed_and_resumed() {
-    let (_dir, root) = world("pool-pause-verb");
-    let common = root.join(".git");
+    let (_dir, root) = layout_world("pool-pause-verb");
+    let common = common_of(&root);
     let no = super::pause(&root, "stop", "t");
     assert!(
         no.code == 2 && no.stderr.contains("REASON=\"<why the run is stopped"),
@@ -186,8 +186,8 @@ fn the_pool_is_paused_listed_and_resumed() {
 /// repository; `FILINGS=off` lifts it once, the tasks held kept; unwritable, said.
 #[test]
 fn the_hold_on_filing_is_set_listed_and_lifted() {
-    let (_dir, root) = world("pool-hold-filings-verb");
-    let common = root.join(".git");
+    let (_dir, root) = layout_world("pool-hold-filings-verb");
+    let common = common_of(&root);
     let f = |word: &str, reason: &str| super::filings(&root, word, reason, "2026-12-04T09:00:00Z");
     let no = f("on", "go");
     assert!(

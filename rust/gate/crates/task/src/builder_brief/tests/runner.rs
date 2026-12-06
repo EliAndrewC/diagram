@@ -4,20 +4,20 @@
 
 use l7r_gate_core::ci::fixtures::put;
 
-use super::{env, pool_of, run, words, world};
+use super::{common_of, env, pool_of, run, words, world};
 
 /// r213 as a taskless entry the runner's moved `owed` line owns (468 T141's rule; a taking's own entry, `why` `main`, is the
 /// runner's by the same reading and its handout needs the gate binary's land doors), the knob `runner`.
 fn owned(root: &std::path::Path) {
     let change = "8".repeat(40);
     put(
-        root,
-        ".git/l7r-lane/repairs.jsonl",
+        &common_of(root),
+        "l7r-lane/repairs.jsonl",
         &format!("{{\"utc\": \"2026-12-04T13:06:29Z\", \"repair\": \"r213\", \"feature\": \"\", \"tasks\": [], \"kind\": \"fix\", \"ejected\": [\"{change}\"], \"batch\": \"check-9\", \"why\": \"red\", \"units\": [\"hooks-changed\"], \"attempt\": \"/l/a.log\"}}\n"),
     );
     put(
-        root,
-        ".git/l7r-lane/lane.jsonl",
+        &common_of(root),
+        "l7r-lane/lane.jsonl",
         &format!("{{\"utc\": \"2026-12-04T13:06:29Z\", \"event\": \"eject\", \"batch\": \"check-9\", \"change\": \"{change}\", \"repair\": \"r213\", \"why\": \"red\"}}\n{{\"utc\": \"2026-12-04T13:12:05Z\", \"event\": \"owed\", \"id\": \"check-9\", \"repair\": \"r213\", \"line\": \"lane: r213\", \"moved\": true}}\n"),
     );
     put(
@@ -45,7 +45,7 @@ fn a_hand_brief_of_a_repair_the_runner_owns_is_refused_and_the_runner_s_brief_of
     assert_eq!(passed.code, 0, "{}", passed.stderr);
     assert!(passed.stderr.contains("builder-brief: REPAIR=r213 is the lane's runner's; briefed by hand on REPAIR_HAND_OK: the runner is stopped\n"), "{}", passed.stderr);
     assert_eq!(pool_of(&root)[0].holder(), "main r213");
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     assert!(!log.contains("\"runner\""), "{log}");
     // the runner's own brief now: refused, the tree the hand brief's
     e.repair_hand = String::new();
@@ -65,7 +65,7 @@ fn the_runner_s_own_brief_passes_and_again_on_its_own_tree() {
     e.lane_agent = true;
     let first = run(&words(&ASK), &root, &e, "");
     assert_eq!(first.code, 0, "{}", first.stderr);
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     assert!(log.contains("\"repair\":\"r213\""), "{log}");
     assert!(log.contains("\"runner\":true"), "{log}");
     // a restart: the runner's brief of the tree its own brief holds

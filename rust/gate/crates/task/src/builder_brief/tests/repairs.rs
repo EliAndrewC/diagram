@@ -7,7 +7,7 @@ use l7r_shared::builder_brief::parse;
 use l7r_shared::builder_pool;
 use l7r_shared::builder_queue::repairs::Repair;
 
-use super::{ask_of, env, pool_of, real_length, run, words, world};
+use super::{ask_of, common_of, env, pool_of, real_length, run, words, world};
 use crate::builder_tree::Env;
 
 /// 461 T155: a red batch's ONE fix-up is briefed for the lane's entry alone (`KIND=fixup REPAIR=`), as filed - its tasks every
@@ -29,13 +29,13 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
         .map(|n| format!("\"rust/x/src/f{n}.rs cover-run\""))
         .collect();
     put(
-        &root,
-        ".git/l7r-lane/repairs.jsonl",
+        &common_of(&root),
+        "l7r-lane/repairs.jsonl",
         &format!("{{\"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"9001:T01\", \"9002:T07\"], \"kind\": \"fixup\", \"ejected\": [], \"batch\": \"9001-1\", \"why\": \"fixup\", \"units\": [{}], \"attempt\": \"/l/9001-1-1.log\"}}\n", units.join(", ")),
     );
     put(
-        &root,
-        ".git/l7r-lane/lane.jsonl",
+        &common_of(&root),
+        "l7r-lane/lane.jsonl",
         &format!("{{\"event\": \"batch\", \"batch\": \"9001-1\", \"changes\": [\"aaa\", \"bbb\"]}}\n{{\"event\": \"fixup\", \"batch\": \"9001-1\", \"n\": 1, \"repair\": \"r1\", \"base\": \"{base}\", \"ref\": \"{at}\", \"carried\": [\"aaa\", \"bbb\"]}}\n"),
     );
     let tasks = "9001:T01,9002:T07";
@@ -59,7 +59,7 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     assert!(pool_of(&root).is_empty());
     let r = ask("r1");
     assert_eq!(r.code, 0, "{}", r.stderr);
-    let tree = dir.join("repo-b1");
+    let tree = root.with_file_name("b1");
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), base);
     let marker = parse(&r.stdout).unwrap();
     assert_eq!(
@@ -84,7 +84,7 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     assert!(!r.stdout.contains("HEAD START"), "{}", r.stdout);
     // the hold is the entry's tasks, and the brief's line names the entry
     assert_eq!(pool_of(&root)[0].tasks, ["9001:T01", "9002:T07"]);
-    let log = || std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = || std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     assert!(log().contains("\"kind\":\"fixup\",\"repair\":\"r1\",\"reuse\":\"fresh\""));
     assert!(!r.stderr.contains("builder-reuse is warm"), "{}", r.stderr);
     // its end, as the hand-in keeps it
@@ -93,7 +93,7 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
         .ok()
         .unwrap();
     assert_eq!(f.repair().as_deref(), Some("r1"));
-    assert_eq!(f.common(), root.join(".git"));
+    assert_eq!(f.common(), common_of(&root));
     assert_eq!(f.unfit(), None);
     let kept = f.fixed(&"c".repeat(40), at);
     assert_eq!(kept.code, 0, "{}", kept.stderr);
@@ -192,13 +192,13 @@ fn a_staged_integrate_repair_is_briefed_at_staging_with_its_conflict_kept() {
         &staging[..10]
     );
     put(
-        &root,
-        ".git/l7r-lane/repairs.jsonl",
+        &common_of(&root),
+        "l7r-lane/repairs.jsonl",
         &format!("{{\"repair\": \"r1\", \"feature\": \"\", \"tasks\": [], \"kind\": \"integrate\", \"ejected\": [], \"batch\": \"main-{main}\", \"why\": \"main\", \"units\": [\"rust/lib.rs (both changed)\"], \"attempt\": \"{attempt}\"}}\n"),
     );
     put(
-        &root,
-        ".git/l7r-lane/lane.jsonl",
+        &common_of(&root),
+        "l7r-lane/lane.jsonl",
         &format!("{{\"event\": \"take-main\", \"main\": \"{main}\", \"conflict\": [\"rust/lib.rs\"], \"repair\": \"r1\"}}\n"),
     );
     let door = dir.join("keep-door");
@@ -221,7 +221,7 @@ fn a_staged_integrate_repair_is_briefed_at_staging_with_its_conflict_kept() {
         "",
     );
     assert_eq!(r.code, 0, "{}", r.stderr);
-    let tree = dir.join("repo-b1");
+    let tree = root.with_file_name("b1");
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), staging);
     assert_eq!(
         std::fs::read_to_string(&args).unwrap(),
@@ -253,7 +253,7 @@ fn a_staged_integrate_repair_is_briefed_at_staging_with_its_conflict_kept() {
     assert_eq!(kept.code, 0, "{}", kept.stderr);
     let said = format!("builder-done: {} committed as cccccccccc (\"main r1: the merge\"), the integrate repair's commit: refs/heads/staging moved onto it - no done ref, no hand-in for the lane to batch\n", tree.display());
     assert!(kept.stdout.starts_with(&said), "{}", kept.stdout);
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     let done = log
         .lines()
         .rfind(|l| l.contains("\"event\":\"done\""))
@@ -351,7 +351,7 @@ fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
 /// coverage gap, a review finding or a first-pass refusal, keeps the crate checks.
 #[test]
 fn a_lint_only_fix_up_runs_the_lint_and_format_not_the_crate_checks() {
-    let (dir, _root) = world("brief-fixup-lint");
+    let (dir, root) = world("brief-fixup-lint");
     let at = |units: &[&str], refused: &str| {
         let r = Repair {
             kind: "fixup".to_owned(),
@@ -364,7 +364,7 @@ fn a_lint_only_fix_up_runs_the_lint_and_format_not_the_crate_checks() {
             crates: "rust/x rust/y",
             ..ask_of("9001:T01")
         };
-        let tree = dir.join("repo-b1");
+        let tree = root.with_file_name("b1");
         super::super::block(
             &ask,
             ("9001", "9001-x"),
