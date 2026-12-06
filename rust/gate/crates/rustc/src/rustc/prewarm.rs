@@ -32,6 +32,8 @@
 //!   2 to 3 min after its handout, ended it with its coverage builds queued behind 34-35 test builds - while the handout-to-first-
 //!   coverage-build lead is a median 7.8 min (1.3-41.9, 32 fix-ups) and every cold first coverage run (23 of 29 on 2026-12-05,
 //!   3,206 s) was shorter than its own (`dev/measurements/2026-12-05/468-t235-fixup-cover-prewarm/results.md`).
+//!   The handout names the repair entry too (`--repair <id>`, 468 T276): its gate goes on finding reds after the handout and the
+//!   lane appends them to that entry, so the pre-warm reads it again before each build and asks a crate red since next (`late.rs`).
 //! - IT YIELDS TO A BUILDER THAT ARRIVES (468 T240). A pool tree's release starts a pre-warm too, while the tree is idle
 //!   (`task`'s `builder_tree/prewarm.rs`), so a handout can find one at work. The handout brings the tree to its start: a pre-warm
 //!   whose tree's HEAD is no longer the commit it builds for ends before its next build (`moved_on`), the one in flight finished
@@ -106,6 +108,7 @@ use super::{cargo_call, cover, crates, lint, phase, runlock, shown, slot, test_a
 use crate::Reply;
 
 pub(super) mod hung;
+pub(super) mod late;
 mod stranded;
 #[cfg(test)]
 mod tests;
@@ -137,9 +140,11 @@ const POLL: Duration = Duration::from_millis(500);
 /// The variable every pre-warm build carries, naming its pre-warm's pid (470 T84): how a sweep knows a build whose pre-warm is gone.
 pub(super) const BY: &str = "L7R_PREWARM_BY";
 const USAGE: &str =
-    "usage: l7r-gate rust prewarm --since <commit> [--cover [<red crate dir> ...]]\n";
+    "usage: l7r-gate rust prewarm --since <commit> [--cover [--repair <id>] [<red crate dir> ...]]\n";
 /// The word after `--since <commit>` that warms each moved crate's coverage build too: a fix-up's handout (468 T229, `jobs`).
 const COVER: &str = "--cover";
+/// The word after `--cover` naming the fix-up's repair entry, read again as the pre-warm goes for the reds the gate finds later (468 T276).
+const REPAIR: &str = "--repair";
 /// The commit the tree's build cache is warm for, under its own git directory (470 T08): written here, where a pre-warm built
 /// everything it was asked, and read by the next handout as what to count the moved crates from (`task`'s `builder_tree.rs`, its
 /// `BUILT`, the same name: the two crates share no module, and each one's tests pin it).
@@ -579,12 +584,18 @@ fn said_fresh(out: &mut String, fresh: usize) {
     }
 }
 
-/// `l7r-gate rust prewarm --since <commit> [--cover [<red crate dir> ...]]`: what it did, a line a crate, exit 0 but for a usage error.
+/// `l7r-gate rust prewarm --since <commit> [--cover [--repair <id>] [<red crate dir> ...]]`: what it did, a line a crate, exit 0 but for a usage error.
 pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
     let (since, cover, red) = match args {
         [flag, since] if flag == "--since" => (since, false, &[][..]),
         [flag, since, more, red @ ..] if flag == "--since" && more == COVER => (since, true, red),
         _ => return said(USAGE.to_owned(), 2),
+    };
+    // the fix-up's repair entry, read again for the reds its gate finds after the handout (468 T276)
+    let (repair, red) = match red {
+        [flag, id, red @ ..] if flag == REPAIR => (Some(id.as_str()), red),
+        [flag, ..] if flag == REPAIR => return said(USAGE.to_owned(), 2),
+        red => (None, red),
     };
     if world.root.opt(OFF).as_deref() == Some("0") {
         return said(format!("prewarm: off ({OFF}=0)\n"), 0);
@@ -621,13 +632,18 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
         &covers,
     );
     said_red(&mut out, world, &red);
+    let mut late = late::Late::of(world, repair, &todo, &red);
     // the builds an earlier pre-warm, cut short, left warm at a commit since which nothing they read moved (468 T237, `warm.rs`)
     let mut warm = warm::Warm::read(dir.as_deref());
     said_fresh(&mut out, warm.leave_out(world, &kept, &head, &mut todo));
     let until = Instant::now() + knobs.ceiling;
     // the test builds and lint passes a test or lint run took from it, its coverage builds going on (468 T254)
     let mut handed: VecDeque<(PathBuf, Job)> = VecDeque::new();
-    while let Some((manifest, job)) = todo.front().cloned() {
+    loop {
+        out.push_str(&late.join(world, &mut todo));
+        let Some((manifest, job)) = todo.front().cloned() else {
+            break;
+        };
         match stop_before(world, knobs, &head, (&mut todo, &mut handed), until) {
             Next::Go => {}
             Next::Handed(why) => {

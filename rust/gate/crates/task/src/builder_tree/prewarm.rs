@@ -30,6 +30,7 @@ use l7r_shared::builder_queue::repairs;
 use super::start::BATCH;
 use super::{
     git, memuse, note, text, tree_git_dir, Env, Pool, BASE, BUILT, BUILT_FROM, PREWARM_COVER,
+    PREWARM_REPAIR,
 };
 
 /// A handout's pre-warm's log, under the tree's own git directory.
@@ -48,6 +49,8 @@ pub(super) enum By {
 pub(super) struct Fixup {
     id: String,
     red: Vec<String>,
+    /// Whether an open entry names it: the pre-warm reads that entry again for the reds its gate finds later (468 T276).
+    entry: bool,
 }
 
 /// A fix-up's pre-warm, from the open repair entry of the lane handed out at the batch's ref `at`: its log kept by that entry's id
@@ -61,10 +64,12 @@ pub(super) fn kept_by(p: &Pool, at: &str) -> Fixup {
             || Fixup {
                 id: at.trim_start_matches(BATCH).replace('/', "-"),
                 red: Vec::new(),
+                entry: false,
             },
             |r| Fixup {
                 red: r.crates(),
                 id: r.id,
+                entry: true,
             },
         )
 }
@@ -162,6 +167,13 @@ pub(super) fn start(
         Command::new(tree.join("scripts/gates/l7r-gate.sh"))
             .args(["rust", "prewarm", "--since", base])
             .args(cover.then_some(PREWARM_COVER))
+            // its repair entry, read again as it goes: the gate's later reds asked next (468 T276)
+            .args(
+                fixup
+                    .iter()
+                    .filter(|f| f.entry)
+                    .flat_map(|f| [PREWARM_REPAIR, f.id.as_str()]),
+            )
             // the gate's red crates, their coverage builds asked first (468 T254)
             .args(fixup.iter().flat_map(|f| &f.red))
             .current_dir(tree)

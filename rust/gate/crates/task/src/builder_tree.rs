@@ -369,6 +369,8 @@ const BUILT: &str = "prewarm-built";
 const MESSAGES: &str = "hooks-test/messages";
 /// The pre-warm's word for the coverage builds too (`rustc/prewarm.rs`'s `COVER`; each crate's tests pin it), a fix-up's (468 T229).
 const PREWARM_COVER: &str = "--cover";
+/// The pre-warm's word naming a fix-up's repair entry after `--cover` (`rustc/prewarm.rs`'s `REPAIR`, 468 T276).
+const PREWARM_REPAIR: &str = "--repair";
 /// What a crate's build reads: the crates and the workspace's manifests, cargo's configuration and the toolchain's pin.
 const BUILT_FROM: [&str; 4] = ["rust", ".cargo", "rust-toolchain", "rust-toolchain.toml"];
 

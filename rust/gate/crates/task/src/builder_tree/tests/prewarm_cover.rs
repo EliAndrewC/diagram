@@ -158,11 +158,12 @@ fn a_fix_up_s_pre_warm_says_cover_on_its_pool_line_and_keeps_its_log_by_its_repa
         "{}",
         fixup.stderr
     );
-    // the gate's red crate, from the entry's unit, named after `--cover`: its coverage build asked first (468 T254)
+    // the gate's red crate, from the entry's unit, named after `--cover`: its coverage build asked first (468 T254); the entry by
+    // its id, read again as the pre-warm goes for the later reds (468 T276)
     assert_eq!(
         noted(&b1, 1),
         [format!(
-            "rust prewarm --since {} --cover rust/a in {}",
+            "rust prewarm --since {} --cover --repair r7 rust/a in {}",
             git(&root, &["rev-parse", "HEAD~1"]),
             b1.display()
         )]
