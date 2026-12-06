@@ -322,3 +322,35 @@ fn a_hand_in_whose_message_cannot_be_read_keeps_its_tasks() {
     };
     assert_eq!(direct::completed(&w.root, &h), h);
 }
+
+/// 468 T69: the ticks' push refused where `origin`'s main cannot be fetched is no race - nothing to tick again on - so the refusal
+/// is said as it came, after one push.
+#[test]
+fn the_ticks_push_refused_with_main_unfetchable_is_said_as_it_came() {
+    let (w, _origin) = world("direct-tick-unfetched");
+    let line = format!("- [ ] T08 still open\n{BLOCKING}");
+    let s = handed_in(&w, "T01", &line, "");
+    done_ref(&w, "T01", &s);
+    let tries = Cell::new(0);
+    // the route's push goes; the ticks' push is refused and origin is gone before the fetch that looks for a race
+    let push = |tree: &Path, to: &str| {
+        if to == s {
+            return direct::push(tree, to);
+        }
+        tries.set(tries.get() + 1);
+        git(
+            tree,
+            &["remote", "set-url", "origin", "/nonexistent-origin"],
+        );
+        Err("! [rejected] (fetch first)".to_owned())
+    };
+    assert!(stepped(&w, &|_, _| 0, &push, &|_| Ok(())));
+    assert_eq!(tries.get(), 1);
+    let l = &of(&w, direct::EVENT)[0];
+    let why = l["tick_why"][0].as_str().unwrap();
+    assert!(
+        why.contains("did not reach main: ! [rejected]") && !why.contains("lost a race"),
+        "{why}"
+    );
+    assert_eq!(tick_owed(&w).len(), 1);
+}
