@@ -21,7 +21,7 @@ T="$W/tree"; mkdir -p "$T/scripts/hooks/lib" "$T/rust/guard/src"
 cp "$ROOT/scripts/hooks/l7r-guard.sh" "$T/scripts/hooks/"
 cp "$ROOT/scripts/hooks/lib/guardlog.sh" "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/build-slot.sh" "$T/scripts/hooks/lib/"
 # the guard log's entry is the gate's `log guard` (feature 449 T143), reached through the tree's `l7r-gate.sh`: here the real one, as the
-# other suites' fixture trees stand it in, so the no-binary path's entry is written by the binary this clone built
+# other suites' fixture trees stand it in, so the no-binary path's entry is written by the binary this tree built
 mkdir -p "$T/scripts/gates"
 printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$ROOT/scripts/gates/l7r-gate.sh" > "$T/scripts/gates/l7r-gate.sh"; chmod +x "$T/scripts/gates/l7r-gate.sh"
 printf 'fn main() {}\n' > "$T/rust/guard/src/main.rs"; : > "$T/rust/Cargo.toml"; : > "$T/rust/Cargo.lock"
@@ -510,10 +510,10 @@ check "launcher: a setup that is a file needs no exec bit" "$(printf '' | CLAUDE
 rm "$L/mirror/scripts/container/setup-dev-env.sh"
 check "launcher: no mirror setup, the tree's own" "$(printf '' | CLAUDE_PROJECT_DIR="$L" CLONE_MAIN="$L/mirror" sh -c "$LAUNCH setup" 2>/dev/null)" "tree-setup --ensure|"
 
-# 7. the real crate, built by the real cargo into the clone's own target, answers through the wrapper
+# 7. the real crate, built by the real cargo into this tree's own target, answers through the wrapper
 CARGO_BIN=$( [ -x "$HOME/.cargo/bin/cargo" ] && echo "$HOME/.cargo/bin/cargo" || command -v cargo)
 if [ -n "$CARGO_BIN" ]; then
-  # the clone's own tree through its own wrapper into the wrapper's own target - the one `make done`'s hook calls already build - so
+  # this tree through its own wrapper into the wrapper's own target - the one `make done`'s hook calls already build - so
   # a changed guard crate is built once, not twice; the build, self-check and keep paths are cases 1-6's, on the fake cargo. Until
   # 449 T94 a copy of `rust/` was built here into a second `-guard` target: cargo keys a build on the package's path as well as its
   # sources, so the copy recompiled the guard crate on every run (54.9 s and 60.0 s under landings, 2026-11-10/11)
@@ -529,10 +529,14 @@ if [ -n "$CARGO_BIN" ]; then
   out=$(env -u L7R_GUARD_FRESH L7R_BUILD_SLOT_DIR="${L7R_BUILD_SLOT_DIR:-$HOME/.cache/l7r-build-slots}" L7R_GUARD_BUILD_SECS=600 L7R_GUARD_TARGET="$RT" L7R_GUARD_CARGO="$CARGO_BIN" "$R/scripts/hooks/l7r-guard.sh" --version < /dev/null 2>&1)
   case "$out" in "l7r-guard "*) ok ;; *) bad "real build: --version [$out]" ;; esac
   [ -x "$RT/l7r-guard.good" ] && ok || bad "real build: the self-checked binary kept"
-  # the self-check touches nothing: run in a clone with a feature, it writes no event log there (T012)
-  SC="$W/sc"; mkdir -p "$SC/.git" "$SC/.specify"; printf '{"feature_directory": "specs/1-x"}' > "$SC/.specify/feature.json"
-  ( cd "$SC" && "$RT/l7r-guard.good" --self-check >/dev/null 2>&1 )
-  [ ! -e "$SC/.git/l7r-events" ] && ok || bad "real build: the self-check wrote into the tree it ran in"
+  # the self-check touches nothing: run in the coordinator's tree with a feature (the new shape, 476 T62: a checkout, the tree under
+  # its .worktrees/, the registry naming it), it writes no event log into the common directory, where the event log lives (T012)
+  SC="$W/sc"; git init -q "$SC" && git -C "$SC" -c user.email=t@t -c user.name=T commit -q --allow-empty -m base \
+    && git -C "$SC" worktree add -q --detach "$SC/.worktrees/coordinator" && printf '.worktrees/\n' >> "$SC/.git/info/exclude"
+  printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}]}\n' "$SC/.worktrees/coordinator" > "$SC/.git/builder-pool.json"
+  mkdir -p "$SC/.worktrees/coordinator/.specify"; printf '{"feature_directory": "specs/1-x"}' > "$SC/.worktrees/coordinator/.specify/feature.json"
+  ( cd "$SC/.worktrees/coordinator" && "$RT/l7r-guard.good" --self-check >/dev/null 2>&1 )
+  [ ! -e "$SC/.git/l7r-events" ] && [ ! -e "$SC/.git/worktrees/coordinator/l7r-events" ] && ok || bad "real build: the self-check wrote into the tree it ran in"
   # a tool verb reads no stdin: under `make` it inherits one that never closes, and `read_to_string` waited on it for ever (T050, a window target hung 590 s)
   # stdin from a process substitution, not a pipe: a pipeline waits for its `sleep` (30 s on every run until 449 T94), and its right
   # side ran in a subshell, so this case's ok/bad never reached the counts
