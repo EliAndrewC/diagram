@@ -43,7 +43,8 @@ pub fn idle_past_in(
     skip: &str,
     read: &crate::lane_wake::Reading,
 ) -> Verdict {
-    idle_walk_in(clone, builders, skip, read, |_| None::<()>).verdict
+    // GUARD_EDIT_OK: feature 468 T248 - lane-225's fix-up: the refusal a String as the walk's other callers', one copy of served
+    idle_walk_in(clone, builders, skip, read, |_| None::<String>).verdict
 }
 
 // GUARD_EDIT_OK: feature 470 T160 - the pool-idle Stop walks the ranked work to the first pick the handout serves
@@ -68,7 +69,7 @@ pub fn idle_walk_in<R>(
     builders: usize,
     skip: &str,
     read: &crate::lane_wake::Reading,
-    refused: impl FnMut(&crate::handout::Pick) -> Option<R>,
+    mut refused: impl FnMut(&crate::handout::Pick) -> Option<R>,
 ) -> Walk<R> {
     let common = common_of(clone);
     let trees = crate::builder_pool::read(&common);
@@ -111,7 +112,7 @@ pub fn idle_walk_in<R>(
     );
     // GUARD_EDIT_OK: feature 470 T160 - each pick asked in turn, the first the handout serves named, those above it said passed
     // GUARD_EDIT_OK: feature 470 T164 - the walk itself is served's, which make builder-next asks too
-    let Some(s) = served(&work, refused) else {
+    let Some(s) = served(&work, &mut refused) else {
         let verdict = r
             .unread
             .into_iter()
@@ -119,7 +120,7 @@ pub fn idle_walk_in<R>(
             .map_or(Verdict::Quiet, Verdict::Unread);
         return Walk { verdict, ..quiet() };
     };
-    let i = idle_at(&r, &work[s.at..], s.above, s.pick, free, &known, builders);
+    let i = idle_at(&r, &work[s.at..], s.above, &s.pick, free, &known, builders);
     Walk {
         verdict: Verdict::Idle(i),
         passed: s.passed,
@@ -143,9 +144,10 @@ pub struct Served<'a, R> {
 /// the lane's wake offer walk as the pool-idle Stop does): each piece of `work` (a ranking, best first, less what a `SCHED_OK`
 /// passed over) in turn, its pick and bundle as [`policy::handout`] makes them of the work from it down, asked of `refused` as the
 /// handout reads it ([`asked`]); the first it clears is the pick. None where `work` is empty.
+// GUARD_EDIT_OK: feature 468 T248 - lane-225's fix-up: the question a dyn, so a caller's closure makes no copy of the walk of its own
 pub fn served<'a, R>(
     work: &[&'a policy::Ranked],
-    mut refused: impl FnMut(&crate::handout::Pick) -> Option<R>,
+    refused: &mut dyn FnMut(&crate::handout::Pick) -> Option<R>,
 ) -> Option<Served<'a, R>> {
     let mut passed: Vec<(String, R)> = Vec::new();
     let mut first = None;
@@ -207,7 +209,7 @@ fn idle_at(
     r: &policy::Ranking,
     work: &[&policy::Ranked],
     above: Vec<&policy::Ranked>,
-    pick: policy::Ranked,
+    pick: &policy::Ranked,
     free: &crate::builder_pool::Tree,
     // GUARD_EDIT_OK: feature 470 T160 - the Makefile's targets read once over the walk
     known: &std::collections::BTreeSet<String>,
@@ -215,9 +217,8 @@ fn idle_at(
 ) -> Idle {
     // GUARD_EDIT_OK: feature 470 T160 - the pick and the unlisted work above it made by the walk's policy::handout
     // GUARD_EDIT_OK: feature 470 T164 - the named pick as the handout reads it is asked's, the walk's own
-    let (_, asked) = asked(&above, &pick);
-    let unlisted_pick =
-        Some(&pick).filter(|w| matches!(w.work.source, policy::Source::Unlisted(_)));
+    let (_, asked) = asked(&above, pick);
+    let unlisted_pick = Some(pick).filter(|w| matches!(w.work.source, policy::Source::Unlisted(_)));
     let unlisted: Vec<Unlisted> = unlisted_pick
         .into_iter()
         .chain(above)

@@ -271,8 +271,8 @@ fn a_dead_waits_trial_tree_is_removed_at_the_next_waits_start() {
     let mut child = Command::new("true").spawn().unwrap();
     let bare_pid = child.id();
     child.wait().unwrap();
-    let bare = common.join(format!("l7r-lane-wait-trial-{bare_pid}"));
-    std::fs::create_dir_all(bare.join("sub")).unwrap();
+    let orphan = common.join(format!("l7r-lane-wait-trial-{bare_pid}"));
+    std::fs::create_dir_all(orphan.join("sub")).unwrap();
     // a live pid's tree: this test's own
     let live = common.join(format!("l7r-lane-wait-trial-{}", std::process::id()));
     std::fs::create_dir_all(&live).unwrap();
@@ -285,7 +285,7 @@ fn a_dead_waits_trial_tree_is_removed_at_the_next_waits_start() {
     .unwrap();
     let got = crate::wake::wait_cli(&common, &|k| (k != "HAND_IN_BASE").then(|| "0".to_owned()));
     assert_eq!((got.stdout.as_str(), got.code), ("lane: one\n", 0));
-    assert!(!stale.exists() && !bare.exists(), "{}", got.stderr);
+    assert!(!stale.exists() && !orphan.exists(), "{}", got.stderr);
     assert!(!git(&repo, &["worktree", "list"]).contains("l7r-lane-wait-trial"));
     assert!(live.exists());
     let said = format!(
