@@ -1,6 +1,7 @@
 //! `make lane-end` (feature 464 T44) on lane-13's shape: a snapshot batch of two staged hand-ins, red three times, its fix-up spent,
 //! stopped open on a first-pass row naming no change of it, its candidate kept at `refs/l7r/batch/lane-13`, and the round arbiter's
-//! ruling `ask:lane-13-t25` recorded uncommitted in the clone. Ended: one `landed` line, nothing landed, nothing ejected, its reason
+//! ruling `ask:lane-13-t25` recorded uncommitted in the coordinator's tree (the develop branch layout, 476 T53: the checkout's
+//! `.worktrees/coordinator`, named in the registry). Ended: one `landed` line, nothing landed, nothing ejected, its reason
 //! and ruling; one `owed` line; the ref deleted, the done refs kept; every reader of the lane's log reading the batch ended and its
 //! hand-ins waiting; the fix-up's repair entry closed. Each refusal writes nothing.
 
@@ -20,6 +21,7 @@ const REASON: &str = "the round arbiter ruled ask:lane-13-t25: end it and eject 
 struct Shape {
     dir: TempDir,
     common: std::path::PathBuf,
+    coordinator: std::path::PathBuf,
     a: String,
     b: String,
 }
@@ -33,6 +35,7 @@ fn lane13(tag: &str, fixing: bool) -> Shape {
     commit(dir.path(), "rust/b.rs", "b\n");
     let b = git(dir.path(), &["rev-parse", "HEAD"]);
     git(dir.path(), &["update-ref", REF, &b]);
+    let coordinator = crate::layout_world::coordinator_tree(dir.path());
     git(dir.path(), &["update-ref", "refs/l7r/done/464-T01", &a]);
     git(dir.path(), &["update-ref", "refs/l7r/done/464-T02", &b]);
     let done = |sha: &str, task: &str| json!({"event": "done", "handed_in": true, "detail": format!("464 {task}"), "commit": sha, "base": "staged", "utc": "2026-11-29T08:00:00Z"});
@@ -66,11 +69,17 @@ fn lane13(tag: &str, fixing: bool) -> Shape {
     let ruled = json!({"trigger": "ask:lane-13-t25", "kind": "ask", "asked": "Batch lane-13 stopped at attempt 3", "ruling": "continue", "what": "Route (b). End batch lane-13 and eject nothing."});
     let other = json!({"trigger": "ask:lane-12-t9", "kind": "ask", "asked": "Batch lane-12 stopped", "ruling": "continue", "what": "Resume it."});
     put(
-        dir.path(),
+        &coordinator,
         "specs/464-x/arbiter.jsonl",
         &format!("{other}\n{ruled}\n"),
     );
-    Shape { dir, common, a, b }
+    Shape {
+        dir,
+        common,
+        coordinator,
+        a,
+        b,
+    }
 }
 
 impl Shape {
@@ -202,8 +211,9 @@ fn each_refusal_names_its_fix_and_writes_nothing() {
             Some("ruled so by ask:lane-13-t99"),
             1,
             format!(
-                "lane: no ruling of the round arbiter holds the trigger ask:lane-13-t99 (read: every specs/*/arbiter.jsonl of {}) - make arbiter-ask asks one\n",
-                s.dir.path().display()
+                "lane: no ruling of the round arbiter holds the trigger ask:lane-13-t99 (read: every specs/*/arbiter.jsonl of {} and {}) - make arbiter-ask asks one\n",
+                s.dir.path().display(),
+                s.coordinator.display()
             ),
         ),
         (
@@ -228,7 +238,7 @@ fn each_refusal_names_its_fix_and_writes_nothing() {
     let ruled =
         json!({"trigger": "ask:lane-77-t1", "ruling": "continue", "what": "End batch lane-77."});
     put(
-        s.dir.path(),
+        &s.coordinator,
         "specs/464-x/arbiter.jsonl",
         &format!("{ruled}\n"),
     );
@@ -287,34 +297,15 @@ fn a_bare_ask_token_names_no_trigger() {
     assert_eq!(s.lane(), before);
 }
 
+/// Run from outside any tree, the arbiter's uncommitted ruling is read in the coordinator's tree, never the main checkout (the
+/// common directory's parent; 463 T068), and the batch ends.
 #[test]
-fn run_outside_a_work_tree_the_ruling_is_read_in_the_clone() {
+fn run_outside_a_work_tree_the_ruling_is_read_in_the_coordinator_s_tree() {
     let s = lane13("lane-end-outside", false);
     let outside = TempDir::new("lane-end-outside-cwd");
-    let roots = super::roots(&s.common, outside.path());
-    assert_eq!(
-        roots,
-        vec![outside.path().to_path_buf(), s.dir.path().to_path_buf()]
-    );
-    let said = end(&s.common, outside.path(), Some("lane-13"), Some(REASON));
-    assert_eq!(said.code, 0, "{said:?}");
-    assert_eq!(s.lane().last().unwrap()["event"], "owed");
-}
-
-/// In the develop branch layout (463 T068) the arbiter's uncommitted ruling is in the coordinator's tree, not the main checkout
-/// (the common directory's parent): run from outside any tree, the verb reads it there and ends the batch.
-#[test]
-fn in_the_new_layout_the_ruling_is_read_in_the_coordinator_s_tree() {
-    let s = lane13("lane-end-layout", false);
-    let coordinator = crate::snapshot::tests::layout::coordinated(s.dir.path(), &s.common);
-    let ruled = s.dir.path().join("specs/464-x/arbiter.jsonl");
-    let text = std::fs::read_to_string(&ruled).unwrap();
-    std::fs::remove_file(&ruled).unwrap();
-    put(&coordinator, "specs/464-x/arbiter.jsonl", &text);
-    let outside = TempDir::new("lane-end-layout-cwd");
     assert_eq!(
         super::roots(&s.common, outside.path()),
-        vec![outside.path().to_path_buf(), coordinator]
+        vec![outside.path().to_path_buf(), s.coordinator.clone()]
     );
     let said = end(&s.common, outside.path(), Some("lane-13"), Some(REASON));
     assert_eq!(said.code, 0, "{said:?}");
@@ -361,7 +352,7 @@ const KEPT: &str = "refs/l7r/fixup-ended/lane-13";
 fn arrived(tag: &str, staged: bool, clash: bool) -> (Shape, String, String) {
     let s = lane13(tag, false);
     let p = s.dir.path();
-    // one path a commit, the ruling's untracked file left out of both
+    // one path a commit
     let commit = |rel: &str, text: &str| {
         put(p, rel, text);
         git(p, &["add", rel]);
@@ -377,7 +368,7 @@ fn arrived(tag: &str, staged: bool, clash: bool) -> (Shape, String, String) {
     git(p, &["update-ref", REF, &fix]);
     if staged {
         put(
-            p,
+            &s.coordinator,
             l7r_shared::switches::FILE,
             &json!({"hand-in-base": {"state": "staged"}}).to_string(),
         );

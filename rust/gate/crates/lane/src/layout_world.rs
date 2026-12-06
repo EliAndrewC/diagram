@@ -33,11 +33,21 @@ pub(crate) fn coordinator_of(checkout: &Path) -> PathBuf {
 }
 
 /// [`coordinator_of`] with the tree made: a linked worktree of `checkout` at its `HEAD`, detached, so it holds what the checkout
-/// committed (476 T38, for the tiers' and the switch's worlds, whose knobs are set in that tree).
+/// committed (476 T38, for the tiers' and the switch's worlds, whose knobs are set in that tree); `/.worktrees/` added to the
+/// checkout's `info/exclude`, as the repository's own ignore keeps the trees out of its status (476 T53, from 463 T068's
+/// `coordinated`, which this replaces).
 pub(crate) fn coordinator_tree(checkout: &Path) -> PathBuf {
     let tree = checkout
         .join(l7r_shared::layout::WORKTREES)
         .join(COORDINATOR);
+    let info = checkout.join(".git").join("info");
+    std::fs::create_dir_all(&info).unwrap();
+    let exclude = info.join("exclude");
+    let kept = std::fs::read_to_string(&exclude).unwrap_or_default();
+    let line = format!("/{}/", l7r_shared::layout::WORKTREES);
+    if !kept.lines().any(|l| l == line) {
+        std::fs::write(&exclude, format!("{kept}{line}\n")).unwrap();
+    }
     let at = tree.to_string_lossy();
     l7r_gate_core::ci::fixtures::git(checkout, &["worktree", "add", "-q", "--detach", &at]);
     assert!(tree.join(".git").is_file());

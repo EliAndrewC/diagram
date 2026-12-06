@@ -86,12 +86,7 @@ fn a_refused_tick_leaves_its_pending_arbiter_fix_open_and_pending() {
         &["show", "refs/heads/main:specs/77-x/arbiter.jsonl"],
     );
     assert!(!log.contains("fix_of"), "{log}");
-    let here = std::fs::read_to_string(
-        w.root
-            .with_file_name("clone-check")
-            .join("specs/77-x/arbiter.jsonl"),
-    )
-    .unwrap();
+    let here = std::fs::read_to_string(w.check_tree().join("specs/77-x/arbiter.jsonl")).unwrap();
     assert!(!here.contains("fix_of"), "{here}");
     assert_eq!(landing::pending(&w.root).len(), 1);
 }
@@ -235,12 +230,7 @@ fn a_carrier_s_refused_tick_leaves_no_row_in_its_home_s_log_and_the_fix_pending(
     assert!(why.iter().any(|w| w.starts_with("78 T01: ")), "{why:?}");
     assert!(why.iter().any(|w| w.starts_with("77 T09: ")), "{why:?}");
     assert!(!home_log_on_main(&origin).contains("fix_of"));
-    let here = std::fs::read_to_string(
-        w.root
-            .with_file_name("clone-check")
-            .join("specs/78-y/arbiter.jsonl"),
-    )
-    .unwrap();
+    let here = std::fs::read_to_string(w.check_tree().join("specs/78-y/arbiter.jsonl")).unwrap();
     assert!(!here.contains("fix_of"), "{here}");
     assert_eq!(landing::pending(&w.root).len(), 1);
 }

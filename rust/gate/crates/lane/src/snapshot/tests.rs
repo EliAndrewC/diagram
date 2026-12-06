@@ -1,4 +1,5 @@
-//! The correctness tier's step (feature 461 T135, plan D20) on a scratch clone: its tree made once by the pool, main taken into
+//! The correctness tier's step (feature 461 T135, plan D20) on a scratch repository in the develop branch layout (476 T53: its
+//! checkout, the coordinator's tree under its `.worktrees/` named in the registry): its tree made once by the pool, main taken into
 //! `staging`, `staging`'s tip frozen and run, `develop` moved on green with no owed line, a red owed once and never run again, the
 //! wait honored, and every line the tier's.
 
@@ -22,7 +23,7 @@ struct World {
 
 impl World {
     fn new(tag: &str) -> Self {
-        // the clone one directory down, so the trees made beside it stay inside the scratch directory
+        // the checkout one directory down, so the side trees made beside it stay inside the scratch directory
         let dir = l7r_shared::tempdir::TempDir::new(tag);
         let root = dir.join("clone");
         std::fs::create_dir_all(&root).unwrap();
@@ -33,12 +34,18 @@ impl World {
         for r in [STAGING, DEVELOP, MAIN] {
             git(&root, &["update-ref", r, "HEAD"]);
         }
+        crate::layout_world::coordinator_tree(&root);
         let common = root.join(".git");
         Self {
             _dir: dir,
             root,
             common,
         }
+    }
+
+    /// The pool's `check` tree, the tier's: `<checkout>/.worktrees/check`.
+    fn check_tree(&self) -> PathBuf {
+        l7r_shared::layout::Layout::from_common(&self.common).role_tree("check")
     }
 
     /// A hand-in's stand-in: a commit on `staging`'s tip, `staging` moved to it.
@@ -162,12 +169,13 @@ fn the_tools_refresh_with_no_script_is_no_stop() {
     super::tools(&w.common);
 }
 
-/// In the develop branch layout (463 T068) the refresh is the coordinator's tree's script, given that tree - the switch home whose
-/// record `tools_check` reads - never the main checkout's.
+/// The refresh is the coordinator's tree's script, given that tree - the switch home whose record `tools_check` reads - never the
+/// main checkout's (463 T068).
 #[test]
-fn in_the_new_layout_the_tools_refresh_runs_the_coordinator_s_script_for_the_coordinator() {
+fn the_tools_refresh_runs_the_coordinator_s_script_for_the_coordinator() {
     let w = World::new("check-tools-layout");
-    let coordinator = layout::coordinated(&w.root, &w.common);
+    let coordinator = l7r_shared::layout::Layout::from_common(&w.common).coordinator();
+    assert_eq!(coordinator, w.root.join(".worktrees/coordinator"));
     let said = w.common.join("t068-refreshed");
     let script = coordinator.join("scripts/hooks/lib/tool-source.sh");
     std::fs::create_dir_all(script.parent().unwrap()).unwrap();
@@ -181,12 +189,12 @@ fn in_the_new_layout_the_tools_refresh_runs_the_coordinator_s_script_for_the_coo
     assert_eq!(ran, format!("check {}\n", coordinator.display()));
 }
 
-/// In the develop branch layout the tier's tree is still the pool's `check` tree, asked from the coordinator's tree (463 T068).
+/// The tier's tree is the pool's `check` tree under the checkout's `.worktrees/`, asked from the coordinator's tree (463 T068).
 #[test]
-fn in_the_new_layout_the_production_tree_is_the_pool_s_check_tree() {
+fn the_production_tree_is_the_pool_s_check_tree() {
     let w = World::new("check-tree-layout");
-    layout::coordinated(&w.root, &w.common);
     let made = tree(&w.common, "").unwrap();
+    assert_eq!(made, w.check_tree());
     assert!(made.join(".git").is_file(), "{}", made.display());
     assert_eq!(
         l7r_shared::layout::common_dir(&made),
@@ -226,7 +234,7 @@ fn a_green_snapshot_moves_develop_and_owes_no_line() {
     assert!(!one_step(&w, &m, 0.0, 100.0, &mut seen));
     assert!(m.calls.borrow().is_empty());
     assert!(lines(&w.common).is_empty());
-    let check_tree = w.root.with_file_name("clone-check");
+    let check_tree = w.check_tree();
     assert!(check_tree.is_dir());
     let before = w.tip(DEVELOP);
     let s = w.hand_in("b.txt");
@@ -390,8 +398,11 @@ fn a_missing_branch_or_a_tree_that_cannot_be_brought_is_an_error() {
     w.hand_in("b.txt");
     assert_eq!(step(&tier, &mut None), Ok(true));
     assert_eq!(m.calls.borrow().len(), 2);
-    // a pool that refuses the production tree: its words the error
-    assert!(tree(&w.root.join("nowhere/.git"), "").is_err());
+    // a pool that refuses the production tree - its coordinator's tree named but never made: its words the error
+    let nowhere = w.root.with_file_name("nowhere");
+    std::fs::create_dir_all(nowhere.join(".git")).unwrap();
+    crate::layout_world::coordinator_of(&nowhere);
+    assert!(tree(&nowhere.join(".git"), "").is_err());
 }
 
 #[test]
@@ -692,7 +703,7 @@ fn a_prefix_inside_a_span_runs_with_its_revert_and_moves_no_ref() {
         .iter()
         .any(|(head, held)| head == &c && held.is_empty()));
     drop(runs_seen);
-    let check_tree = w.root.with_file_name("clone-check");
+    let check_tree = w.check_tree();
     assert_eq!(
         git(
             &check_tree,
@@ -777,7 +788,6 @@ mod direct;
 mod edges;
 mod first;
 mod joined;
-pub(crate) mod layout;
 mod pin;
 mod reported;
 mod stuck;
