@@ -4,6 +4,9 @@
 //! A taskless entry is held as a `why` `main` entry is, `T=r<n> F=main`; `KIND=integrate` names an integrate entry's brief, a fix.
 
 use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::write_executable;
+
+use crate::builder_tree::Env;
 
 use super::{env, pool_of, run, words, world};
 
@@ -162,4 +165,49 @@ fn f_main_without_repair_is_briefed_for_the_entry_its_task_names() {
     let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
     assert!(log.contains("\"repair\":\"r152\""), "{log}");
     drop(dir);
+}
+
+/// 468 T247, red first (2026-12-06 ~01:30Z): check-1313 found develop red alone and filed r266 (`why` `develop`, no task), but every
+/// handout - r266's own - was refused, `origin/main` not merging onto develop's tip, while develop could not move until r266 was
+/// fixed. A repair of develop's own red, or of a spent fix-up's findings (`why` `spent`), stands at `staging`'s tip, as a red merge's
+/// does: no merge of main onto develop asked, the line saying where it stands.
+#[test]
+fn a_develop_red_s_repair_stands_at_staging_with_no_merge_of_main_onto_develop() {
+    for (why, line) in [
+        ("develop", "REPAIR r1 (batch check-1313, integrate: develop's own red): your tree stands at staging's tip, which holds develop - fix it on top, green; your hand-in is ONE commit there. Read first: the gate's output /l/check-1313.log\n"),
+        ("spent", "REPAIR r1 (batch check-1313, integrate: a spent fix-up's findings): your tree stands at staging's tip, which holds develop - fix it on top, green; your hand-in is ONE commit there. Read first: the tier review's findings in /l/check-1313.log: rust/gate/crates/task test\n"),
+    ] {
+        let (dir, root) = world("brief-develop-red");
+        git(&root, &["update-ref", "refs/heads/develop", "HEAD"]);
+        let tree_of = git(&root, &["rev-parse", "HEAD^{tree}"]);
+        let staging = git(
+            &root,
+            &["commit-tree", &tree_of, "-p", "HEAD", "-m", "took main"],
+        );
+        git(&root, &["update-ref", "refs/heads/staging", &staging]);
+        put(
+            &root,
+            ".git/l7r-lane/repairs.jsonl",
+            &format!("{{\"utc\":\"2026-12-06T01:30:13Z\",\"repair\":\"r1\",\"feature\":\"\",\"tasks\":[],\"kind\":\"integrate\",\"ejected\":[],\"batch\":\"check-1313\",\"why\":\"{why}\",\"units\":[\"rust/gate/crates/task test\"],\"attempt\":\"/l/check-1313.log\"}}\n"),
+        );
+        // the land doors as 2026-12-06 met them: main taken, its merge onto develop's tip refused
+        let door = dir.join("doors");
+        write_executable(&door, "#!/bin/sh\ncase \"$2\" in\n--take-main) echo \"take-main: nothing to take\"; exit 0;;\n--merge-main) echo \"merge-main: stops in rust/gate/crates/rustc/src/rustc/prewarm.rs - aborted\" >&2; exit 3;;\nesac\nexit 2\n");
+        let e = Env {
+            staged: true,
+            develop: true,
+            land: vec![door.to_string_lossy().into_owned(), "land".to_owned()],
+            ..env(&dir)
+        };
+        let r = run(
+            &words(&["r1", "main", "fix", "", "", "", "", "", "", "r1"]),
+            &root,
+            &e,
+            "",
+        );
+        assert_eq!(r.code, 0, "{why}: {}", r.stderr);
+        assert_eq!(git(&dir.join("repo-b1"), &["rev-parse", "HEAD"]), staging);
+        assert!(r.stdout.contains(line), "{}", r.stdout);
+        drop(dir);
+    }
 }
