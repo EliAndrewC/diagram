@@ -93,8 +93,6 @@ pub struct Feature {
     pub owed: String,
     pub affects: Vec<String>,
     pub unknown: Vec<String>,
-    /// Feature 375 amendment 1: the session clone this row's state is read from, not yet landed.
-    pub clone: String,
 }
 
 /// The tags and the stage of each, the aliases, and each later stage's placeholder feature, in the file's order.
@@ -386,7 +384,6 @@ pub fn feature(d: &Path, vocab: &Vocabulary) -> Result<Feature, String> {
         owed,
         affects: known,
         unknown,
-        clone: String::new(),
     })
 }
 

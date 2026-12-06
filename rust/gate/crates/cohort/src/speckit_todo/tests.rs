@@ -1,4 +1,4 @@
-//! `l7r-gate speckit-todo` over scratch trees: every flag, the report's groupings, the clones beside a tree, the check's two refusals and
+//! `l7r-gate speckit-todo` over scratch trees: every flag, the report's groupings, no session clone read, the check's two refusals and
 //! the work budget's view (feature 449 T118); `scratchpad/t83s2/` compares it with the Python it replaced, byte for byte.
 
 use std::path::{Path, PathBuf};
@@ -309,11 +309,10 @@ fn layout(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf) {
     (world, checkout, coordinator)
 }
 
-/// The session clones still standing are the main checkout's `.clones/`, found through the layout resolver from the coordinator's
-/// worktree - not a `.clones/` under the worktree. A clone holding a feature differently is shown as it holds it, one whose session
-/// is stale is not, and a tree beside a clone (its `.git` a file) is no session of its own.
+/// A tree's report is its own (476 T75): a session clone under the main checkout's `.clones/` - none standing since 463 step 13 -
+/// is not read, even one whose session is active and that holds a feature differently.
 #[test]
-fn a_clone_holding_a_feature_differently_is_shown_as_it_holds_it() {
+fn a_session_clone_holding_a_feature_differently_is_not_read() {
     let (_world, checkout, root) = layout("todo-clones");
     let b = clone(&checkout, "b", 1);
     put(
@@ -327,47 +326,14 @@ fn a_clone_holding_a_feature_differently_is_shown_as_it_holds_it() {
         "# Done\n**Status**: Implemented\n",
     );
     put(&b, "specs/4-done/tasks.md", "- [x] T1\n- [ ] T2 reopened\n");
-    put(&b, "specs/5-ticked/tasks.md", "- [x] T1\n- [x] T2\n");
-    let c = clone(&checkout, "c", 2);
-    put(
-        &c,
-        "specs/3-going/tasks.md",
-        "- [x] T1\n- [x] T2\n- [ ] T3\n",
-    );
-    put(&c, "specs/1-filed/spec.md", "# moved\n");
-    std::fs::remove_dir_all(c.join("specs/1-filed")).unwrap();
-    let stale = clone(&checkout, "stale", 30);
-    put(
-        &stale,
-        "specs/3-going/tasks.md",
-        "- [x] T1\n- [x] T2\n- [x] T3\n",
-    );
-    let beside = checkout.join(".clones/b-b1");
-    git(
-        &b,
-        &[
-            "worktree",
-            "add",
-            "-q",
-            "--detach",
-            &beside.to_string_lossy(),
-        ],
-    );
-    put(&beside, "specs/3-going/tasks.md", "- [x] T1\n");
-    std::fs::create_dir_all(checkout.join(".clones/no-git")).unwrap();
-    put(
-        &checkout,
-        ".clones/not-a-repo/.git/l7r-events/f.jsonl",
-        "{}\n",
-    );
     let r = run(&root, &["--root", &root.to_string_lossy(), "--all"]);
-    assert!(r.stdout.contains("    3-going  Going  3/3  [town]  [in b (done there), not landed]\n    3-going  Going  2/3  [town]  [in c, not landed]\n"), "{}", r.stdout);
-    assert!(r
-        .stdout
-        .contains("    4-done  Done  1/2  [in b, not landed]\n"));
-    assert!(!r.stdout.contains("in stale"));
-    assert!(!r.stdout.contains("in b-b1"), "{}", r.stdout);
-    assert!(r.stdout.contains("CLOSED (1)\n  5-ticked"));
+    assert!(!r.stdout.contains("[in "), "{}", r.stdout);
+    assert!(
+        r.stdout.contains("    3-going  Going  1/3  [town]"),
+        "{}",
+        r.stdout
+    );
+    assert!(r.stdout.contains("CLOSED (2)\n"), "{}", r.stdout);
     let away = scratch("todo-away");
     let gone = away.join("nowhere");
     assert!(run(&away, &["--root", &gone.to_string_lossy()])
