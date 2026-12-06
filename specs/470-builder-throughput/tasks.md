@@ -46,6 +46,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T151 [bugfix] a coordinator's SCHED_OK line is remembered as a pool-hold for the GM's go: at 2026-12-05T23:33:41Z the pool-idle Stop wrote 468 T228 and 470 T136 into <git common dir>/pool-hold.json with the SCHED_OK line's text as the reason, so the scheduling policy passed them over as 'held for the GM's go' until the session lifted them by hand at ~00:30Z; a SCHED_OK passes one Stop (470 T140), never a standing hold - a hold is only make pool-hold's; also clear holds whose task is already ticked (468 T149, 470 T104 held since 2026-12-04 though done); red-first on a SCHED_OK naming two picks: pool-hold.json unchanged
       research: rendering
+- [ ] T152 [bugfix] the standing-promise Stop check missed a promise: on 2026-12-05 ~01:00Z the coordinator's final message said 'I'll stop telling builders to build on other branches' tips' and the Stop passed with no ruling owed (the check fired on 'From here on I'll describe ...' at ~15:30Z); widen escalation_hooks' promise patterns to first-person commitments to change or cease a behavior ('I'll stop', 'I won't', 'I'll no longer', 'going forward I'll', 'I'll make sure to'), red-first on that sentence
+      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

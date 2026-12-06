@@ -54,6 +54,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T241 a handout truncates the tree's prewarm.log (File::create in task/src/builder_tree.rs's prewarm) while an earlier pre-warm of the same tree still holds it open and writes at its old offset, so the log loses that run's lines and gains a hole; seen in b3 2026-12-05 18:37 (T237's handout: 'another pre-warm of this tree is at work', 68 bytes, the 18:34 pre-warm's header gone)
       research: rendering
+- [ ] T242 [bugfix] a builder that moves its tree's HEAD after the handout makes the hand-in count other tasks' commits as its own: on 2026-12-05 468 T241's builder moved b1 from its handout base to 468 T240's commit 26b0d2c702 (on the coordinator's brief, 'build on their commits'), and make builder-done then met T240's changes as the builder's own delta and stopped on conflicts in 3 files, resolved by hand; builder-done must take the builder's delta from the commit its tree now stands on when that commit is reachable from staging or a task branch (not from the handout base), or refuse at once naming the moved HEAD and the command to restore it; and the coordinator's brief additions must never ask a builder to move its HEAD - make builder-brief refuses extra lines naming another task's commit to build on, its message saying the hand-in carries staging's tip forward itself; red-first on a tree whose HEAD moved to another task's commit after the handout
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
