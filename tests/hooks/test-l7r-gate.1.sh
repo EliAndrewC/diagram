@@ -143,9 +143,11 @@ OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "a new .py unde
 # so `make done` in the tree the procedure tells you to create used to crash write_stamp with
 # `NotADirectoryError: .../.git/gate-green-hooks`, once per area. The gate ran and passed; only the
 # recording failed, noisily but non-fatally, which is the shape that gets scrolled past.
-WT="$W-worktree"
-rm -rf "$WT"
+# The tree stands as the develop branch layout puts it (476 T55): under the checkout's `.worktrees/`, named the coordinator's by the registry.
+WT="$W/.worktrees/coordinator"
+rm -rf "$WT"; printf '.worktrees/\n' >> "$W/.git/info/exclude"
 git -C "$W" worktree add --detach -q "$WT" HEAD
+printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}]}\n' "$WT" > "$W/.git/builder-pool.json"
 [ -f "$WT/.git" ] || { echo "FAIL  a worktree's .git should be a FILE - the fixture no longer reproduces the trap"; FAILED=1; }
 COMMON=$(git -C "$WT" rev-parse --git-common-dir)
 case $COMMON in /*) : ;; *) COMMON="$WT/$COMMON" ;; esac

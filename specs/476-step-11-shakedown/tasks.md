@@ -168,3 +168,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T87 Makefile's comments and help lines still say 'the clone' for the coordinator's tree or the repository (about 15 lines: 153, 190-193, 288, 494, 509, 522, 769, 806-808, 839, 956, 1423, 1560-1563, hooks-test's 'a commit or branch of this clone'); reword to the develop branch layout's words, the --clone flag names left (found by 476 T54)
       research: rendering
+- [ ] T88 step 11: tests/hooks/test-l7r-gate.5.sh's sections 10-13 (tool-source.sh refresh and check, 464 T62/T71) build their world as a plain repo $TMP/clone with no registry naming a coordinator - the old shape by D3; build it in the new shape (a checkout, the coordinator's tree under .worktrees/, registered) with or after R-S3 (T56, tool-source.sh's unit); no R-X unit names the shard (found by 476 T55)
+      research: rendering

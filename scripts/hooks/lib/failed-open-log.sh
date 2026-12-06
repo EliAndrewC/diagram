@@ -49,11 +49,10 @@ _fo_name() {
   # the main checkout is the layout resolver's (feature 463 T070, plan D2), as `Session::main` asks it: `l7r-gate.sh layout
   # main-checkout` in the session's tree, which never builds here (STALE_OK runs a binary there is, NO_BUILD exits where there is
   # none - a hook's timeout, and this path runs because the gate did not). Where it does not answer - the usual case on this path,
-  # no gate binary - the resolver's two cuts in shell: `/.clones/` today, `/.worktrees/` in the develop branch layout
+  # no gate binary - the resolver's cut in shell, at `/.worktrees/` (the old layout's `/.clones/` cut went with its trees, 476 T55)
   main=
   [ -n "$top" ] && main=$(cd "$top" && L7R_GATE_STALE_OK=1 L7R_GATE_NO_BUILD=1 "$tree/scripts/gates/l7r-gate.sh" layout main-checkout 2>/dev/null </dev/null)
   [ -n "$main" ] || case "$top" in
-    */.clones/*) main=${top%%/.clones/*} ;;
     */.worktrees/*) main=${top%%/.worktrees/*} ;;
     "") main=$tree ;;
     *) main=$top ;;

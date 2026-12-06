@@ -1,26 +1,26 @@
 #!/usr/bin/env bash
 # TOOL_RECORD: each run's record is .git/review-trees/<commit>.json (its gate's pid, state and exit) beside its log, and make verify's run is in the event log (451 T164)
 # review-tree.sh <feature> "<T1 [T2 ...]>" [extra paths...] - A MAP REVIEW'S PAIRED GATE JUDGED ON A SNAPSHOT OF THE BUNDLE'S OWN WORK
-# (feature 451 T164). `make verify T=<task(s)>` runs this: the gate (`make done`) and the review snapshot build in the clone's review
-# tree, a worktree at a commit of the bundle's own files on HEAD, as the lane's landing worktree does; the snapshot's units are judged
-# by that gate's record (`rust/gate/crates/reviews/src/reviews/prereq/tree.rs`), never the clone's green stamp.
+# (feature 451 T164). `make verify T=<task(s)>` runs this: the gate (`make done`) and the review snapshot build in the review tree
+# (`<checkout>/.worktrees/review`), a worktree at a commit of the bundle's own files on HEAD, as the lane's landing worktree does; the snapshot's units are judged
+# by that gate's record (`rust/gate/crates/reviews/src/reviews/prereq/tree.rs`), never the session tree's green stamp.
 #
 # WHY (observed 2026-11-22): with three builders in one clone the 449 T312 bundle's verify gate went red or "tree moved" four times on
 # other builders' half-done edits, seven of its ten finished verdicts were rewritten NOT-REVIEWABLE because a page session and a
 # test-file edit wrote into the clone while the reviews ran, and earlier the T289 bundle's reviews waited hours on a Mode A binary another
 # bundle's edit had staled, which also dropped its new-element units. The gate judged the shared working tree; this judges a commit.
 #
-# THE COMMIT: a temporary one of the bundle's files alone, never on a branch, HEAD and the clone's index untouched (commit-on-CLEAR,
+# THE COMMIT: a temporary one of the bundle's files alone, never on a branch, HEAD and the tree's index untouched (commit-on-CLEAR,
 # 451 T152, is not built). Its files: HEAD's tree with each file a line filed under one of the tasks names (`l7r-gate own-split`,
-# over the closing checks' claims so the attribution has one copy, 461 T36) taken from the clone's working tree, and any extra path named (`FILES=`). A file
+# over the closing checks' claims so the attribution has one copy, 461 T36) taken from the tree's working files, and any extra path named (`FILES=`). A file
 # no task's line names - a make target's write, a generator's - stays out, listed: the review tree redraws the maps itself.
 #
 # Steps, each refusing with what to do: (1) one review tree setup at a time (a lock), and none while the tree's last gate runs or its
 # units wait for their verdicts (escape REVIEW_TREE_OK="<why>"); (2) the bundle's files; (3) the temporary commit; (4) the worktree
-# <clone>-review, added or reset to it (it is the tool's: nobody's work lives there; its own cargo target directory, built once, kept);
-# (5) the clone's kept check results seeded where newer (`cp -u`; never its generation cache, which a tree's own engine build ids miss); (6) every live map the cache does not serve
+# the layout resolver's review tree (`role-tree review`), added or reset to it (it is the tool's: nobody's work lives there; its own cargo target directory, built once, kept);
+# (5) the common directory's kept check results seeded where newer (`cp -u`; never its generation cache, which a tree's own engine build ids miss); (6) every live map the cache does not serve
 # drawn there (`reviews owed --undrawn`, so no unit hides behind a stale engine), the engine key read, the owed units read and
-# snapshotted into the clone's `.git/review-snapshot/` with their `tree.json`; (7) the gate started detached in the review tree, its
+# snapshotted into the common directory's `review-snapshot/` with their `tree.json`; (7) the gate started detached in the review tree, its
 # record `.git/review-trees/<commit>.json` (`running`, then `green` or `red`), its log what the common directory's `verify-gate.log` links to.
 # Exit 0 started, 2 refused.
 set -u
@@ -35,11 +35,11 @@ say() { printf 'review-tree: %s\n' "$*"; }
 die() { printf 'review-tree: refused - %s\n' "$*" >&2; exit 2; }
 # WHERE THINGS ARE is the layout resolver's answer (feature 463 T070, plan D2), asked in this tree, never derived here: the common git
 # directory (the records, the verdicts and the verify log live there, which a worktree's `.git` file is not), the review tree
-# (`<clone>-review` today, `<checkout>/.worktrees/review` in the develop branch layout) and the main checkout the snapshot compares
-# against - passed only where it is another tree than this one, as `${ROOT%%/.clones/*}` passed it only for a clone under `.clones/`
+# (`<checkout>/.worktrees/review`) and the main checkout the snapshot compares against - passed only where it is another tree than
+# this one
 layout() { (cd "$ROOT" && "$GATE" layout "$@") || die "\`l7r-gate.sh layout $*\` did not answer (above) - run make verify again once scripts/gates/l7r-gate.sh builds"; }
 COMMON=$(layout common) || exit 2
-WT=${REVIEW_TREE:-$(layout role-tree review)} || exit 2
+WT=$(layout role-tree review) || exit 2
 mirror=$(layout main-checkout) || exit 2
 [ "$(cd "$mirror" 2>/dev/null && pwd -P)" = "$(cd "$ROOT" && pwd -P)" ] && mirror=""
 RECS=$COMMON/review-trees
@@ -115,14 +115,14 @@ fi
 # (2) the bundle's own files: the gate's attribution (`rust/gate/crates/task/src/own_split.rs`, 461 T36). It was land-alone's Python,
 # read out of that script's text, until 461 T30 retired land-alone's step 3 - don't read it from land-alone.sh again
 split=$("$GATE" own-split "$ROOT" "${L7R_EVENTS_DIR:-$COMMON/l7r-events}" "$F" "$T") \
-  || die "the clone's uncommitted files could not be split between tasks (above) - run make verify again once scripts/gates/l7r-gate.sh own-split builds"
+  || die "the tree's uncommitted files could not be split between tasks (above) - run make verify again once scripts/gates/l7r-gate.sh own-split builds"
 own=$(printf '%s\n' "$split" | sed -n 's/^own\t//p')
 for p in "${EXTRA[@]}"; do own=$(printf '%s\n%s' "$own" "${p#./}"); done
 own=$(printf '%s\n' "$own" | sed '/^$/d' | sort -u)
 left=$(printf '%s\n' "$split" | sed -n 's/^\(unnamed\|other\)\t//p' | wc -l)
-say "$T's own files: $(printf '%s\n' "$own" | sed '/^$/d' | wc -l) (the clone's $left other uncommitted files left out: another task's, or no task's - a make target's or a generator's write, which FILES=\"<paths>\" adds)"
+say "$T's own files: $(printf '%s\n' "$own" | sed '/^$/d' | wc -l) (the tree's $left other uncommitted files left out: another task's, or no task's - a make target's or a generator's write, which FILES=\"<paths>\" adds)"
 
-# (3) the temporary commit: HEAD's tree with the bundle's files as the clone holds them
+# (3) the temporary commit: HEAD's tree with the bundle's files as the tree holds them
 head=$(git -C "$ROOT" rev-parse HEAD) || exit 2
 idx=$(mktemp "${TMPDIR:-/tmp}/review-tree-index.XXXXXX") || exit 2
 trap 'rm -f "$idx"' EXIT
@@ -150,14 +150,14 @@ else
 fi
 say "worktree $WT at ${commit:0:10} ($(lap) s)"
 
-# (5) the clone's kept results, where newer: each is keyed by its inputs' contents, so the clone's runs on the same files serve here
+# (5) the common directory's kept results, where newer: each is keyed by its inputs' contents, so the trees' runs on the same files serve here
 gd=$(git -C "$WT" rev-parse --absolute-git-dir) || exit 2
 # NOT hooks-test (451 T281): the suites' stamps are read from the common git dir, so nothing read the copy (since commit d7456c4c8d),
-# and the tree's own hooks-test/messages is now its store of rendered guard messages - the copy would fill it with the clone's
+# and the tree's own hooks-test/messages is now its store of rendered guard messages - the copy would fill it with the other trees'
 for d in rust-checks; do
   [ -d "$COMMON/$d" ] && mkdir -p "$gd/$d" && cp -a -u "$COMMON/$d/." "$gd/$d/"
 done
-# NOT the clone's generation cache (measured 2026-11-22): an entry is keyed by its engine binary's build id, and each tree's binary embeds its
+# NOT the session tree's generation cache (measured 2026-11-22): an entry is keyed by its engine binary's build id, and each tree's binary embeds its
 # own source path (`strings tool/hamlet` names diagram-backlog-review/rust/phases/...), so the clone's 6.2 GB never served a map here; it cost
 # 19.2 s a run and its disk. The review tree's own .gencache, kept across resets (`clean -e .gencache`), serves it: the second run drew 1 map
 # of the first's 7, the third none. Don't seed it.
@@ -165,9 +165,9 @@ say "kept results seeded ($(lap) s)"
 
 # (6) every map drawn, the key, the owed units and their snapshot - all in the review tree
 cd "$WT" || exit 2
-# the review tree's own launcher: its tools are built from the snapshot's sources, never a builder's half-done edit in the clone
+# the review tree's own launcher: its tools are built from the snapshot's sources, never a builder's half-done edit in its tree
 GATE=${REVIEW_TREE_GATE:-$WT/scripts/gates/l7r-gate.sh}
-# the bundle's own started task, carried in (451 T166): the clone's one mark is any builder's last `make task-start` or `make set-down`,
+# the bundle's own started task, carried in (451 T166): the shared mark is any builder's last `make task-start` or `make set-down`,
 # and read here it named another feature's task, or none, under 449 T328's two runs (measured 2026-11-23); a gate built before reads
 # the mark as before
 undeclared=$(L7R_VERIFY_STARTED="$F $T" "$GATE" reviews owed --root "$WT" --check-declared)
@@ -193,7 +193,7 @@ else
   # shellcheck disable=SC2086 # the units are slugs, one a word
   for gen in $("$GATE" reviews snapshot --root "$WT" --stale-renders $maps); do
     case $gen in sheet:*) svg=${gen#sheet:}
-      die "$svg has no generator and no render - make sheet-render SHEET=$svg OUT=${svg%.svg}.png in the clone, then make verify again with FILES=${svg%.svg}.png" ;;
+      die "$svg has no generator and no render - make sheet-render SHEET=$svg OUT=${svg%.svg}.png in your tree, then make verify again with FILES=${svg%.svg}.png" ;;
     esac
     $MAKE --no-print-directory map MAP="$gen" >/dev/null || die "make map MAP=$gen failed in the review tree (cd $WT)"
   done
@@ -213,7 +213,7 @@ else
   # A NITPICK FIXED ON THE SHEET OWES A ROUND OF ITS EDIT ALONE (451 T199): the builder names the fixed nitpicks; the tool refuses an
   # error or questionable one, and writes the change-scoped prompt (`reviews/prereq/scoped.rs`)
   printf 'a unit whose sheet edit fixed ONLY nitpicks of its last verdict: `make review-fixed UNIT=<unit> FINDING="<ids>"`, then dispatch the change-scoped prompt it writes in place of that unit'"'"'s full round (451 T199)\n'
-  printf '\n\033[1mWHEN THE GATE IS GREEN, dispatch %s review agent(s), ONE PER UNIT\033[0m - each Agent call is the unit'"'"'s check (its slug begins with it) and takes the contents of its prompt file named above (.git/review-snapshot/<unit>/dispatch.md). Each unit is judged by the review tree'"'"'s gate at %s, not the clone'"'"'s: another builder'"'"'s edit to the clone neither blocks nor voids it (451 T164).\n' "$n" "${commit:0:10}"
+  printf '\n\033[1mWHEN THE GATE IS GREEN, dispatch %s review agent(s), ONE PER UNIT\033[0m - each Agent call is the unit'"'"'s check (its slug begins with it) and takes the contents of its prompt file named above (.git/review-snapshot/<unit>/dispatch.md). Each unit is judged by the review tree'"'"'s gate at %s, not your tree'"'"'s: another builder'"'"'s edit to its tree neither blocks nor voids it (451 T164).\n' "$n" "${commit:0:10}"
 fi
 
 # (7) the gate, detached in the review tree; its record and its log

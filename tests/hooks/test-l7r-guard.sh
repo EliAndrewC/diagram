@@ -133,26 +133,25 @@ got=$(sed -E 's/"utc": "[0-9TZ:-]+"/"utc": "<utc>"/' "$W"/log/*.json 2>/dev/null
 check "none built, no gate: the Python's entry, byte for byte" "$got" "$want"
 rm -f "$T/scripts/hooks/lib/failed-open-log.sh" "$W"/log/*.json
 # ...its session name read from the claim map under the MAIN CHECKOUT, the layout resolver's answer (463 T070): a session in the develop
-# branch layout's `<checkout>/.worktrees/coordinator` finds `<checkout>/.clones/.session-clones/<sid>` as one in `<mirror>/.clones/<x>`
-# does - asked of `l7r-gate.sh layout main-checkout` where the gate answers, and cut in shell where it has no binary
+# branch layout's `<checkout>/.worktrees/coordinator` finds `<checkout>/.clones/.session-clones/<sid>` (the claim map's place until
+# 476's R0) - asked of `l7r-gate.sh layout main-checkout` where the gate answers, and cut at `/.worktrees/` in shell where it has no binary
 fo_name() { ( INPUT=$(printf '{"session_id": "s1", "cwd": "%s"}' "$1"); . "$ROOT/scripts/hooks/lib/failed-open-log.sh"; _fo_name "$2" ); }
-FO=$W/fo; mkdir -p "$FO/co" "$FO/m/.clones/x" "$FO/gate/scripts/gates" "$FO/none"
+FO=$W/fo; mkdir -p "$FO/co" "$FO/gate/scripts/gates" "$FO/none"
 git -C "$FO/co" init -q && git -C "$FO/co" -c user.email=t@t -c user.name=T commit -q --allow-empty -m base \
   && git -C "$FO/co" worktree add -q --detach "$FO/co/.worktrees/coordinator"
 printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}]}\n' "$FO/co/.worktrees/coordinator" > "$FO/co/.git/builder-pool.json"
-git -C "$FO/m/.clones/x" init -q
-mkdir -p "$FO/co/.clones/.session-clones" "$FO/m/.clones/.session-clones"
-printf '/w/the-layout-session\n' > "$FO/co/.clones/.session-clones/s1"; printf '/w/the-clone-session\n' > "$FO/m/.clones/.session-clones/s1"
+mkdir -p "$FO/co/.clones/.session-clones"
+printf '/w/the-layout-session\n' > "$FO/co/.clones/.session-clones/s1"
 # the stub gate notes the build switches it was asked under, then answers from a fresh gate (this run's, not a stale binary's)
 printf '#!/usr/bin/env bash\necho "${L7R_GATE_STALE_OK:-}${L7R_GATE_NO_BUILD:-}" > "%s/asked"\nexec env -u L7R_GATE_STALE_OK -u L7R_GATE_NO_BUILD "%s" "$@"\n' "$FO" "$ROOT/scripts/gates/l7r-gate.sh" > "$FO/gate/scripts/gates/l7r-gate.sh"; chmod +x "$FO/gate/scripts/gates/l7r-gate.sh"
 check "failed-open, the new layout, the gate answering: the checkout's claim map" "$(fo_name "$FO/co/.worktrees/coordinator" "$FO/gate")" the-layout-session
 check "failed-open, the new layout, no gate: the checkout's claim map" "$(fo_name "$FO/co/.worktrees/coordinator" "$FO/none")" the-layout-session
-check "failed-open, today's clone, the gate answering: the mirror's claim map" "$(fo_name "$FO/m/.clones/x" "$FO/gate")" the-clone-session
-check "failed-open, today's clone, no gate: the mirror's claim map" "$(fo_name "$FO/m/.clones/x" "$FO/none")" the-clone-session
-# the resolver is asked, not cut around: a worktree outside both directories reads its repository's claim map, as `Session::main` does
+# the resolver is asked, not cut around: a coordinator's tree outside .worktrees/, named so by its registry, reads its checkout's claim
+# map, as `Session::main` does (the shell's cut would read the tree's own)
 mkdir -p "$FO/r" && git -C "$FO/r" init -q && git -C "$FO/r" -c user.email=t@t -c user.name=T commit -q --allow-empty -m base \
   && git -C "$FO/r" worktree add -q --detach "$FO/rwt" && mkdir -p "$FO/r/.clones/.session-clones" && printf '/w/the-repo-session\n' > "$FO/r/.clones/.session-clones/s1"
-check "failed-open, a worktree outside .clones/: the resolver's main checkout" "$(fo_name "$FO/rwt" "$FO/gate")" the-repo-session
+printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}]}\n' "$FO/rwt" > "$FO/r/.git/builder-pool.json"
+check "failed-open, a coordinator's tree outside .worktrees/: the resolver's main checkout" "$(fo_name "$FO/rwt" "$FO/gate")" the-repo-session
 check "failed-open: the gate asked never to build, inside a hook" "$(cat "$FO/asked" 2>/dev/null)" 11
 check "none built: one build tried" "$(calls)" 1
 # ...and a Stop event, which takes no additionalContext, is told on stderr with a non-blocking exit
