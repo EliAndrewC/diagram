@@ -113,9 +113,7 @@ fn a_validation_whose_runner_rebuilds_reads_it_beside_its_waiting_count_or_its_o
 {
     let dir = repo("lane-segment-rebuild-lane");
     let root = dir.path();
-    commit(root, "a.txt", "a\n");
-    let a = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["update-ref", "refs/heads/task/463-T9", &a]);
+    let a = super::hand_in(root, "463 T9");
     git(root, &["update-ref", "refs/heads/develop", &a]);
     git(root, &["update-ref", "refs/heads/staging", &a]);
     let since = local(REBUILD);

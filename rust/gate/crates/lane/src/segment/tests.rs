@@ -18,6 +18,32 @@ fn segment(dir: &Path) -> String {
     rest.unwrap_or_default().to_owned()
 }
 
+/// 470 T162: a hand-in as `make lane` reads it - a commit with a subject of its own (one main's commit shares reads as carried
+/// there), its task branch, and its `done` line appended to the pool's log - `feature_task` as `470 T1`.
+pub(super) fn hand_in(root: &Path, feature_task: &str) -> String {
+    let (feature, task) = feature_task.split_once(' ').unwrap();
+    put(root, &format!("{feature}-{task}.txt"), "h\n");
+    git(root, &["add", "-A"]);
+    git(
+        root,
+        &["commit", "-qm", &format!("{feature_task}: a hand-in")],
+    );
+    let c = git(root, &["rev-parse", "HEAD"]);
+    git(
+        root,
+        &[
+            "update-ref",
+            &format!("refs/heads/task/{feature}-{task}"),
+            &c,
+        ],
+    );
+    let log = root.join(".git").join(l7r_shared::builder_queue::LOG);
+    let before = std::fs::read_to_string(&log).unwrap_or_default();
+    let line = json!({"utc": "2026-12-05T16:00:00Z", "event": "done", "detail": feature_task, "commit": c, "handed_in": true});
+    std::fs::write(&log, format!("{before}{line}\n")).unwrap();
+    c
+}
+
 fn lines(dir: &Path, lines: &[serde_json::Value]) {
     let text: String = lines.iter().map(|l| l.to_string() + "\n").collect();
     put(dir, ".git/l7r-lane/lane.jsonl", &text);
@@ -70,18 +96,12 @@ fn a_promotion_and_an_open_batch_in_review_read_their_counts_and_starts_and_no_b
     let root = dir.path();
     // an old done ref on main, landed: counted nowhere
     git(root, &["update-ref", "refs/l7r/done/461-T5", "HEAD"]);
-    commit(root, "a.txt", "a\n");
-    let a = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["update-ref", "refs/heads/task/463-T9", &a]);
-    commit(root, "b.txt", "b\n");
-    let b = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["update-ref", "refs/heads/task/463-T10", &b]);
+    let a = hand_in(root, "463 T9");
+    let b = hand_in(root, "463 T10");
     git(root, &["update-ref", "refs/heads/develop", &b]);
     // a builder in flight: its task branch at its base, on develop, is no hand-in
     git(root, &["update-ref", "refs/heads/task/470-T1", &b]);
-    commit(root, "c.txt", "c\n");
-    let c = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["update-ref", "refs/heads/task/463-T11", &c]);
+    let c = hand_in(root, "463 T11");
     // after the freeze: a hand-in and a filing, no task branch, each one of staging's changes waiting
     commit(root, "d.txt", "d\n");
     commit(root, "specs.txt", "filed\n");
@@ -108,9 +128,10 @@ fn a_promotion_and_an_open_batch_in_review_read_their_counts_and_starts_and_no_b
         ".git/l7r-lane/lane.jsonl",
         &format!("{text}{{\"tier\":\"check\",\n{{\"batch\":\"lane-\n"),
     );
-    // 470 T129: no batch id, the state in parentheses - the gate beside the owed review runs with it
+    // 470 T129: no batch id, the state in parentheses - the gate beside the owed review runs with it; 470 T162: validation's
+    // queue `make lane`'s 2 waiting, T10 on develop and T11 still on staging
     let want = format!(
-        "1 promoting since {} (checking), 2 queued · 1 validating since {} (gate + review), 1 queued\n",
+        "1 promoting since {} (checking), 2 queued · 1 validating since {} (gate + review), 2 queued\n",
         local(AT),
         local(BATCH_AT)
     );
@@ -530,9 +551,7 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
 fn hand_ins_on_develop_with_no_batch_read_waiting_or_held_waiting() {
     let dir = repo("lane-segment-develop");
     let root = dir.path();
-    commit(root, "a.txt", "a\n");
-    let a = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["update-ref", "refs/heads/task/463-T9", &a]);
+    let a = hand_in(root, "463 T9");
     git(root, &["update-ref", "refs/heads/develop", &a]);
     git(root, &["update-ref", "refs/heads/staging", &a]);
     assert!(segment(root).ends_with(" · validation: 1 queued\n"));
@@ -947,6 +966,8 @@ fn lane_214_reads_its_review_ended_at_its_reply_and_each_gate_run_after_the_firs
     assert_eq!(got, want);
 }
 
+mod kept;
+mod queued;
 mod rebuild;
 mod slots;
 mod took;

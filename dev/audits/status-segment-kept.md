@@ -1,0 +1,23 @@
+---
+kind: adopted
+title: the status segment's line kept and refreshed beside the redraw
+for: the status line's lane segment never drops out for a redraw - the redraw (`l7r-gate lane segment --cached`, `scripts/statusline-segment`) prints the line kept in `<git common dir>/l7r-lane/segment.txt` and starts a detached `lane segment --refresh` where it is older than FRESH, waits WAIT for one only where nothing showable is kept, and never shows a line older than STALE (rust/gate/crates/lane/src/segment/kept.rs, 470 T162)
+measured: 2026-12-06
+measurement: ~/.cache/usage-cap-segment/failures.log, 03:49Z-04:02Z: 26 redraws past usage_cap.py's 0.5 s timeout and 1 exit 3 (a test's scratch repository), no empty run. At load 15 (23:09 local): the inline segment 92 to 429 ms over 20 runs (sorted 92 96 99 104 104 108 109 123 127 128 134 218 223 239 275 276 278 286 316 429); its child processes each 11 to 95 ms (git rev-parse, for-each-ref, rev-list, date) and a bare /bin/true 16 to 37 ms; make lane's whole status, whose hand-in reading the validation queue now takes, 0.63 s wall
+command: for i in $(seq 1 20); do s=$(date +%s%N); scripts/statusline-segment >/dev/null; e=$(date +%s%N); echo $(( (e-s)/1000000 )); done | sort -n; tail ~/.cache/usage-cap-segment/failures.log
+falsifier: a timeout in failures.log from the coordinator's tree once develop's good build holds 470 T162 (the redraw still past 0.5 s), or the GM reading a line as wrong that a refresh had already corrected (the one-redraw lag costing more than the dropouts it ends)
+threshold: any timeout in a day of builder load; one such report from the GM (GUESS)
+cost: one refresh a redraw at most (make lane's hand-in reading, about 0.6 s of CPU at load 15) in a detached process, booked nowhere; the line shown lags the lane by up to one redraw (15 s)
+last-audited: never
+cadence-days: 30
+covers: FRESH
+covers: STALE
+covers: WAIT
+---
+
+The GM, 2026-12-06: "our job status ... will disappear temporarily, and then I will only see ... the cap and the percentage ...
+after, like, a few seconds, they will come back". FRESH (10 s) sits under the status line's 15 s redraw, so each redraw asks one
+refresh; STALE (120 s) is eight redraws, past one refresh under load, and the status line's own SEGMENT_KEEP (60 s) ends its
+segment before then; WAIT (200 ms) leaves the 0.5 s timeout room for the script's and the binary's own starts. All three are GUESS
+knobs. Weighed and not built: a resident refresher every few seconds (no lag, but make lane's reading's CPU every few seconds
+under builder load whether or not a session draws).

@@ -48,26 +48,27 @@
 //! (`develop..staging` once develop moved or before any snapshot): a builder's hand-in is one commit, and a `make file-staged` filing,
 //! a merge that took main into staging (its side's commits none) and an ejection's revert are one change each, as the snapshot
 //! counts them. VALIDATION counts hand-ins alone, as the batch does (`runner/run/snapshot.rs`, step 1): `<k>` the batch line's
-//! `changes`, `<j>` the hand-ins on `develop` not on `origin/main` outside it - filings, take-main merges, ejection reverts and the
-//! batch's review-only integrate repairs are none. A HAND-IN here is a task branch or done ref (`make lane`'s own refs) whose tip
-//! develop holds and `origin/main` does not - a builder in flight's task branch, still at its registry `base`, is none.
-//! DELIBERATE DEVIATION from `make lane`'s reading of the pool's log (1.4 s, too slow for a line refreshed every 15 s): `<j>` is the
-//! refs', so a hand-in `make lane` reads superseded still counts here while its ref stands.
+//! `changes`, `<j>` `make lane`'s `<j> waiting` in every state (470 T162, `crate::lane::waiting_now`: the same reading of the pool's
+//! log, the hand-in refs, the lane's log and `origin/main`) - filings, take-main merges, ejection reverts and the batch's review-only
+//! integrate repairs are none. WHY: until 470 T162 `<j>` was the hand-in REFS develop held (a deliberate deviation, `make lane`'s
+//! reading too slow for the redraw), and a promotion that moves develop leaves the hand-ins it carried with no ref - at ~03:45Z
+//! 2026-12-06 the line read `4 validating since 10:01 (rechecking run #2)` with no count while `make lane` said `12 waiting`, and at
+//! 03:54Z `validation queue empty` beside `14 waiting`. A hand-in still on `staging` waits in both stages' counts, as `make lane`
+//! reads it waiting.
 //!
 //! FROM FILES AND REFS ALONE (no make, no cargo, no network; the coordinator: never `ps`): the registry, the switch record and the
 //! sampler's step and pid file (470 T150), a hold of the lane's tree's lock (470 T156: the holder's name in `land-alone.lock`, its
-//! `pid` still under `/proc/<pid>`, the lock file's mtime its start), the lane's log read from its end, one `git for-each-ref` and
-//! one `git rev-list --count`, and `date` for each start shown. Outside any repository it prints nothing. Neither runner's liveness
-//! is otherwise read (it is `/proc`'s; `make lane-wait` says a dead runner).
+//! `pid` still under `/proc/<pid>`, the lock file's mtime its start), the lane's log read from its end, `make lane`'s git reads, one
+//! `git rev-list --count`, and `date` for each start shown. Outside any repository it prints nothing. Neither runner's liveness
+//! is otherwise read (it is `/proc`'s; `make lane-wait` says a dead runner). THE STATUS LINE NEVER WAITS FOR IT (470 T162,
+//! [`kept`]): its redraw shows the line a refresh beside it made last.
 
-use std::collections::BTreeSet;
 use std::path::Path;
 use std::process::Command;
 
 use l7r_gate_core::Reply;
 use l7r_gate_reviews::reviews::tier_review;
-use l7r_shared::builder_queue::task_refs::{branch_of, TASK_BRANCHES};
-use l7r_shared::{builder_pool, builder_queue};
+use l7r_shared::builder_queue;
 use serde_json::Value;
 
 use crate::{hold, log};
@@ -95,68 +96,18 @@ pub fn line(common: &Path, cwd: &Path) -> String {
     let text = std::fs::read_to_string(log::path(common)).unwrap_or_default();
     let lines: Vec<&str> = text.lines().rev().collect();
     let replies = std::fs::read_to_string(tier_review::path(common)).unwrap_or_default();
-    let developed = hand_ins(
-        cwd,
-        "develop",
-        "refs/remotes/origin/main",
-        &in_flight(common),
-    );
     [
         slots(builder_queue::builders(Some(cwd))),
         promotion(&lines, common, cwd),
         validation(
             &lines,
             &replies,
-            &developed,
+            crate::lane::waiting_now(cwd, common),
             hold::standing(common).is_some(),
             tree_hold::since(common, Path::new("/proc"), std::time::SystemTime::now()).as_deref(),
         ),
     ]
     .join(SEP)
-}
-
-/// Each held tree's task branch at its base: `refs/heads/task/...` and the base, a builder's in flight, never a hand-in.
-fn in_flight(common: &Path) -> BTreeSet<(String, String)> {
-    builder_pool::read(common)
-        .into_iter()
-        .filter(|t| !t.free())
-        .filter_map(|t| {
-            let base = builder_pool::started(common, &t.tree)?.base;
-            let tasks: Vec<&str> = t.tasks.iter().map(String::as_str).collect();
-            Some((
-                format!("refs/heads/{}", branch_of(&t.feature, &tasks)),
-                base,
-            ))
-        })
-        .collect()
-}
-
-/// The hand-ins `on` holds and `not` does not, by commit: the task branches and done refs so placed, a builder's in flight left out.
-fn hand_ins(
-    cwd: &Path,
-    on: &str,
-    not: &str,
-    flight: &BTreeSet<(String, String)>,
-) -> BTreeSet<String> {
-    let merged = format!("--merged={on}");
-    let no = format!("--no-merged={not}");
-    let said = crate::lane::git(
-        cwd,
-        &[
-            "for-each-ref",
-            "--format=%(refname) %(objectname)",
-            &merged,
-            &no,
-            TASK_BRANCHES.trim_end_matches('/'),
-            l7r_shared::builder_queue::DONE_REFS.trim_end_matches('/'),
-        ],
-    )
-    .unwrap_or_default();
-    said.lines()
-        .filter_map(|l| l.split_once(' '))
-        .filter(|(r, c)| !flight.contains(&((*r).to_owned(), (*c).to_owned())))
-        .map(|(_, c)| c.to_owned())
-        .collect()
 }
 
 /// Staging's changes after `from`, as the correctness runner counts them: its first-parent chain; none where either is missing.
@@ -382,12 +333,12 @@ fn promoting<'a>(v: &Value, newer: &'a [Value], after: bool) -> Option<Promoting
 }
 
 /// VALIDATION (develop -> main): the last batch formed, from the lane's log read from its end (`lines`, newest first), the tier
-/// review's log (`replies`, its text) and `developed`, the hand-ins on `develop` not on `origin/main`; `tree` the lane's tree's hold's
-/// start where any holder has it ([`tree_hold`]), read where no batch is open and no `rebuild` line says it.
+/// review's log (`replies`, its text) and `queued`, `make lane`'s `<m> waiting` (470 T162); `tree` the lane's tree's hold's start
+/// where any holder has it ([`tree_hold`]), read where no batch is open and no `rebuild` line says it.
 fn validation(
     lines: &[&str],
     replies: &str,
-    developed: &BTreeSet<String>,
+    queued: usize,
     held: bool,
     tree: Option<&str>,
 ) -> String {
@@ -417,20 +368,16 @@ fn validation(
             .as_array()
             .map(|a| a.iter().filter_map(Value::as_str).collect())
             .unwrap_or_default();
-        let outside = developed
-            .iter()
-            .filter(|c| !changes.contains(&c.as_str()))
-            .count();
         let said: Vec<String> = [state].into_iter().chain(rebuilding).collect();
         return format!(
             "{} validating{} ({}){}",
             changes.len(),
             since(&v),
             said.join("; "),
-            waiting(outside)
+            waiting(queued)
         );
     }
-    let queue = match (held, developed.len()) {
+    let queue = match (held, queued) {
         (true, 0) => "validation held".to_owned(),
         (true, j) => format!("validation held, {j} queued"),
         (false, 0) => "validation queue empty".to_owned(),
@@ -643,6 +590,7 @@ fn replied(x: &Value, replies: &[Value]) -> bool {
     })
 }
 
+pub(crate) mod kept;
 mod rebuild;
 mod stuck;
 mod tree_hold;

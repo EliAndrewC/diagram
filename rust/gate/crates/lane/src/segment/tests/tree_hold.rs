@@ -16,12 +16,7 @@ use l7r_gate_core::ci::fixtures::{commit, git, repo};
 /// Five hand-ins on develop, none on main, the lane runner started on an older build and no batch formed.
 fn five_waiting(root: &Path) {
     for k in 1..=5 {
-        commit(root, &format!("h{k}.txt"), "h\n");
-        let c = git(root, &["rev-parse", "HEAD"]);
-        git(
-            root,
-            &["update-ref", &format!("refs/heads/task/470-T{k}"), &c],
-        );
+        super::hand_in(root, &format!("470 T{k}"));
     }
     let tip = git(root, &["rev-parse", "HEAD"]);
     git(root, &["update-ref", "refs/heads/develop", &tip]);

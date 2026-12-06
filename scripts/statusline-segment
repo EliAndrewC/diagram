@@ -3,14 +3,16 @@
 # scripts/statusline-segment - the status line's lane segment (470 T124; the GM 2026-12-05: builders and the lane run as separate
 # processes, so the session cannot see at a glance what runs). The user-level ~/.claude/hooks/usage_cap.py finds the nearest executable
 # file of this name at or above the session's directory, runs it with no arguments, its cwd that root, timeout 0.5 s, and shows its
-# first stdout line on exit 0 - e.g. `3 promoting since 11:55 (checking), 2 waiting · 6 validating since 11:50 (gate + review)`,
-# the GM's words (470 T127, T129; its parts: `rust/gate/crates/lane/src/segment.rs`, `l7r-gate lane segment`).
+# first stdout line on exit 0 - e.g. `3 build slots · 3 promoting since 11:55 (checking), 2 queued · 6 validating since 11:50 (gate +
+# review), 4 queued`, the GM's words (470 T127, T129, T155; its parts: `rust/gate/crates/lane/src/segment.rs`, `l7r-gate lane segment`).
 #
 # THE LOGIC IS THE GATE'S, RUN FROM THE BUILD ALREADY MADE: develop's last good build of `l7r-gate` (`scripts/hooks/lib/tool-source.sh`,
-# `<home>/.cache/l7r-tools/good/`), never cargo or make; no build there, or one from before the verb, prints nothing. It reads files
-# and refs alone (the pool's registry, the lane's log, one `git for-each-ref`, one `git rev-list --count`, `date` for a start) of
-# the git common directory, so every tree shows the same line, the coordinator's included.
+# `<home>/.cache/l7r-tools/good/`), never cargo or make; no build there, or one from before the verb, prints nothing. THE REDRAW
+# WAITS FOR NOTHING (470 T162, `segment/kept.rs`): `--cached` prints the line kept in the git common directory
+# (`l7r-lane/segment.txt`) and starts a refresh beside it, detached, where that line is older than 10 s - a run that made the line
+# itself started six or more processes in turn and passed the 0.5 s timeout under builder compile load (26 dropouts, 2026-12-06
+# 03:49Z-04:02Z). Every tree shows the same line, the coordinator's included.
 cd "${BASH_SOURCE[0]%/*}/.." 2>/dev/null || exit 0
 gate=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}/good/l7r-gate
 [ -x "$gate" ] || exit 0
-exec "$gate" lane segment 2>/dev/null
+exec "$gate" lane segment --cached 2>/dev/null

@@ -37,6 +37,11 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
         ["status", ..] => status(cwd),
         // the status line's one line (470 T124), nothing outside a repository
         ["segment"] => crate::segment::cli(cwd),
+        // the status line's redraw: the line kept, a refresh started beside it (470 T162, `segment/kept.rs`)
+        ["segment", "--cached"] => {
+            crate::segment::kept::cached(cwd, exe, std::time::Instant::now())
+        }
+        ["segment", "--refresh"] => crate::segment::kept::refresh(cwd),
         // both tiers' runners (461 T135, plan D20): the lane's first, whose start builds the program the correctness tier's runs
         // under a standing hold the correctness tier's runner alone, which the hold does not hold (461 T184)
         ["start"] => in_clone(&|c| {
@@ -260,70 +265,124 @@ fn status(cwd: &Path) -> Reply {
         Ok(common) => common,
         Err(refused) => return refused,
     };
-    let pool = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
-    let lane = log::read(&common);
-    // 470 T97: every ref `make lane` reads in ONE `for-each-ref` - the hand-in refs (the done refs and the task branches, 463 T156),
-    // the tools' branch and the correctness tier's two
-    let (name, rev) = runner::tools_ref(&common);
-    let tools = if rev.starts_with("refs/") {
-        rev.to_owned()
-    } else {
-        format!("refs/remotes/{rev}")
-    };
-    let tips = Tips::read(
-        cwd,
-        &[
-            REFS,
-            TASK_BRANCHES,
-            &tools,
-            "refs/heads/develop",
-            "refs/heads/staging",
-        ],
-    );
-    let refs: BTreeSet<String> = tips.hand_ins();
-    let all = log::hand_ins(&pool);
-    let hand_ins = log::on_lane(all.clone(), &refs, &lane);
-    // 470 T97: what origin/main holds, of the hand-ins and of the repairs answering the ejected among them, and every hand-in's
-    // subject, from ONE `git log --no-walk` and ONE walk of origin/main, where `repaired_on`, `landed_on` and the subjects asked
-    // three `git log`s and two walks (0.8 s of 1.4 s in git at load 32, 2026-12-04)
-    let repairs_of = log::Repaired::of(&hand_ins, &lane, &pool);
-    let mut asked: Vec<String> = hand_ins.iter().map(|h| h.commit.clone()).collect();
-    asked.extend(repairs_of.commits());
-    let (held, subjects) =
-        l7r_gate_task::builder_done::held_and_subjects(cwd, "origin/main", &asked);
-    // AN EJECTED HAND-IN ITS REPAIR LANDED IS HISTORY (468 T128): `state` reads it ejected before landed (461 T136), so it read
-    // `ejected -> repair <r>` for good once its repair reached main (468 T93 / r179); the step ticks it by the same reading (T127)
-    let repaired = repairs_of.on(&held);
-    let hand_ins: Vec<_> = hand_ins
-        .into_iter()
-        .filter(|h| !repaired.contains_key(&h.commit))
-        .collect();
-    // origin/main's tasks read once a feature, shared by the landed reading and the repairs' (470 T97)
-    let mut texts = l7r_shared::speckit::tasks::TextsAt::new(cwd, "origin/main");
-    let on_main = log::landed_given(&held, &mut texts, &hand_ins, &lane);
-    let batches = log::batches(&lane);
-    let world = World {
-        hand_ins: &hand_ins,
-        all: &all,
-        on_main: &on_main,
-        log: &lane,
-        batches: &batches,
-    };
-    let repairs = l7r_shared::builder_queue::repairs::open_with(&common, &mut texts);
+    let mut r = Reading::read(cwd, &common);
+    let repairs = l7r_shared::builder_queue::repairs::open_with(&common, &mut r.texts);
     // a standing hold first (461 T152), with its age and reason
     let held = hold::status_line(&common, hold::now());
-    let built = runner::built_line(&common, &lane, name, tips.at(&tools));
+    let built = runner::built_line(&common, &r.lane, r.name, r.tips.at(&r.tools));
     // the correctness tier's lines (461 T135, plan D20), after the lane's
-    let check = runner::check::status(&common, &|r| {
-        tips.at(&format!("refs/heads/{r}")).map(str::to_owned)
+    let check = runner::check::status(&common, &|b| {
+        r.tips.at(&format!("refs/heads/{b}")).map(str::to_owned)
     });
     // the lane's tree's lock held by another (461 T116): why a hand-in shows waiting with no batch formed
     let tree = crate::tree_lock::status_line(&common);
     reply(
-        held + &tree + &report(&world, &subjects, &repairs) + &built + &check,
+        held + &tree + &report(&r.world(), &r.subjects, &repairs) + &built + &check,
         String::new(),
         0,
     )
+}
+
+/// WHAT `make lane` READS OF THE HAND-INS, from the clone `common` and its refs from `cwd`: the hand-ins on the lane, what
+/// `origin/main` holds of them, the batches and every hand-in's subject. One reading for `make lane` and the status segment's
+/// validation queue ([`waiting_now`], 470 T162), so the segment's `<m> queued` is `make lane`'s `<m> waiting`.
+struct Reading {
+    tips: Tips,
+    /// The tools' branch as `make lane` names it, and its full ref.
+    name: &'static str,
+    tools: String,
+    lane: Vec<serde_json::Value>,
+    all: Vec<log::HandIn>,
+    hand_ins: Vec<log::HandIn>,
+    on_main: BTreeSet<String>,
+    batches: Vec<log::Batch>,
+    subjects: BTreeMap<String, String>,
+    /// origin/main's tasks read once a feature, shared by the landed reading and the repairs' (470 T97).
+    texts: l7r_shared::speckit::tasks::TextsAt,
+}
+
+impl Reading {
+    fn read(cwd: &Path, common: &Path) -> Self {
+        let pool = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+        let lane = log::read(common);
+        // 470 T97: every ref `make lane` reads in ONE `for-each-ref` - the hand-in refs (the done refs and the task branches, 463
+        // T156), the tools' branch and the correctness tier's two
+        let (name, rev) = runner::tools_ref(common);
+        let tools = if rev.starts_with("refs/") {
+            rev.to_owned()
+        } else {
+            format!("refs/remotes/{rev}")
+        };
+        let tips = Tips::read(
+            cwd,
+            &[
+                REFS,
+                TASK_BRANCHES,
+                &tools,
+                "refs/heads/develop",
+                "refs/heads/staging",
+            ],
+        );
+        let refs: BTreeSet<String> = tips.hand_ins();
+        let all = log::hand_ins(&pool);
+        let hand_ins = log::on_lane(all.clone(), &refs, &lane);
+        // 470 T97: what origin/main holds, of the hand-ins and of the repairs answering the ejected among them, and every hand-in's
+        // subject, from ONE `git log --no-walk` and ONE walk of origin/main, where `repaired_on`, `landed_on` and the subjects asked
+        // three `git log`s and two walks (0.8 s of 1.4 s in git at load 32, 2026-12-04)
+        let repairs_of = log::Repaired::of(&hand_ins, &lane, &pool);
+        let mut asked: Vec<String> = hand_ins.iter().map(|h| h.commit.clone()).collect();
+        asked.extend(repairs_of.commits());
+        let (held, subjects) =
+            l7r_gate_task::builder_done::held_and_subjects(cwd, "origin/main", &asked);
+        // AN EJECTED HAND-IN ITS REPAIR LANDED IS HISTORY (468 T128): `state` reads it ejected before landed (461 T136), so it
+        // read `ejected -> repair <r>` for good once its repair reached main (468 T93 / r179); the step ticks it by the same
+        // reading (T127)
+        let repaired = repairs_of.on(&held);
+        let hand_ins: Vec<_> = hand_ins
+            .into_iter()
+            .filter(|h| !repaired.contains_key(&h.commit))
+            .collect();
+        let mut texts = l7r_shared::speckit::tasks::TextsAt::new(cwd, "origin/main");
+        let on_main = log::landed_given(&held, &mut texts, &hand_ins, &lane);
+        let batches = log::batches(&lane);
+        Self {
+            tips,
+            name,
+            tools,
+            lane,
+            all,
+            hand_ins,
+            on_main,
+            batches,
+            subjects,
+            texts,
+        }
+    }
+
+    fn world(&self) -> World<'_> {
+        World {
+            hand_ins: &self.hand_ins,
+            all: &self.all,
+            on_main: &self.on_main,
+            log: &self.lane,
+            batches: &self.batches,
+        }
+    }
+}
+
+/// `make lane`'s `<m> waiting` under `common`, its refs from `cwd` (470 T162): the status segment's validation queue.
+#[must_use]
+pub(crate) fn waiting_now(cwd: &Path, common: &Path) -> usize {
+    let r = Reading::read(cwd, common);
+    waiting(&log::states(&r.world()))
+}
+
+/// The hand-ins of `states` waiting: `make lane`'s `<m> waiting`.
+fn waiting(states: &[HandInState]) -> usize {
+    states
+        .iter()
+        .filter(|s| **s == HandInState::Waiting)
+        .count()
 }
 
 /// The refs `make lane` reads, by ONE `git for-each-ref` (470 T97: four calls before - the done refs, the tools' branch, develop and
@@ -369,16 +428,14 @@ impl Tips {
 /// T169): a fix-up is briefed by that command alone, and its batch waits whole on it.
 #[must_use]
 pub fn report(w: &World, subjects: &BTreeMap<String, String>, repairs: &[Repair]) -> String {
+    let states = log::states(w);
+    let waiting = waiting(&states);
     let live: Vec<_> = w
         .hand_ins
         .iter()
-        .zip(log::states(w))
+        .zip(states)
         .filter(|(_, s)| !matches!(s, HandInState::Landed | HandInState::Superseded))
         .collect();
-    let waiting = live
-        .iter()
-        .filter(|(_, s)| *s == HandInState::Waiting)
-        .count();
     let mut out = format!(
         "lane: {} hand-in(s) on the lane, {waiting} waiting\n",
         live.len()
