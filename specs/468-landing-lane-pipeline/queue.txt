@@ -10,4 +10,4 @@ T205 measurement measures=1 crates=- files=- waits=lane:lane-216
 T223 measurement measures=1 crates=- files=- waits=T229
 T231 measurement measures=1 crates=- files=- waits=T229
 T235 measurement measures=1 crates=- files=- waits=T229
-T252 measurement measures=1 crates=- files=- waits=lane:lane-222 note=needs one more fix-up batch after lane-222 too; the measurement reports if short
+T252 measurement measures=1 crates=- files=- waits=session note=needs 6+ fix-up batches; 5 by lane-222 - brief after the next fix-up batch ends
