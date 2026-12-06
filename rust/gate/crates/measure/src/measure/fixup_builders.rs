@@ -105,7 +105,7 @@ pub fn builders(lane: &[Value], pool: &[Value], window: (f64, f64)) -> Vec<Build
 }
 
 /// An epoch second as `HH:MM:SS`.
-fn clock(t: f64) -> String {
+pub(super) fn clock(t: f64) -> String {
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -116,7 +116,7 @@ fn clock(t: f64) -> String {
 }
 
 /// An epoch second as `YYYY-MM-DDTHH:MM:SSZ`.
-fn stamp(t: f64) -> String {
+pub(super) fn stamp(t: f64) -> String {
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -127,7 +127,7 @@ fn stamp(t: f64) -> String {
 }
 
 /// Seconds as minutes to one place.
-fn min(s: f64) -> String {
+pub(super) fn min(s: f64) -> String {
     format!("{:.1}", s / 60.0)
 }
 
