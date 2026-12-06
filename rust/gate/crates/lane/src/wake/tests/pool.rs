@@ -74,6 +74,7 @@ fn run(common: &Path, idle: &dyn Fn() -> bool, at_sleep: &dyn Fn(usize)) -> (Vec
         waiting: None,
         pool_idle: Some(idle),
         offer: None,
+        drained: None,
     };
     (wait(&w).unwrap(), sleeps.get())
 }
@@ -236,3 +237,5 @@ fn the_pool_idle_reads_the_coordinator_s_tree() {
 
 // 468 T184: a pick offered with no builder in flight, no refusal standing
 mod offer;
+// 468 T275: a lane drained while the wait runs
+mod drained;
