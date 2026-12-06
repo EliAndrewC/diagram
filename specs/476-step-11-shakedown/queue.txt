@@ -3,4 +3,4 @@
 # does as well. A line STAYS until its task is landed; a task that needs another builder gets another line. The format and the
 # rules: rust/guard/shared/src/builder_queue.rs.
 # <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]
-T01 fix crates=- files=- waits=session note=the shakedown start, 463 step 11: the GM go given 2026-12-06 (463#1), to start once the fixes in progress at his go (477 T05-T10) have landed and the lane has drained, so the run has the system to itself; the session starts it at that drain (owed item)
+T01 fix crates=- files=- note=STARTED 2026-12-06T16:17:52Z - the shakedown start, 463 step 11: the GM go given 2026-12-06 (463#1), to start once the fixes in progress at his go (477 T05-T10) have landed and the lane has drained, so the run has the system to itself; the session starts it at that drain (owed item)
