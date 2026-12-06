@@ -113,11 +113,12 @@ const BUILDS_FROM_RUST: &str = "#!/bin/sh\n\
     [ -n \"$L7R_GATE_PRINT_FRESH\" ] && { echo \"$0\"; exit 0; }\n\
     exec 9<>\"$3/l7r-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/l7r-lane/lane.lock\"\nexec sleep 30\n";
 
-/// A clone, its bare `origin`, and the lane's tree in the pool's registry at `origin/main`, whose `rust/x.rs` a hand-in's commit
-/// (the returned sha) changed another way: picked onto the tree it stops in conflict, as a stopped carry leaves it.
+/// The main checkout, its bare `origin`, and the lane's tree in the pool's registry at `origin/main` beside the coordinator's
+/// (`.worktrees/land` and `.worktrees/coordinator`, the new shape, 476 T34), whose `rust/x.rs` a hand-in's commit (the returned
+/// sha) changed another way: picked onto the tree it stops in conflict, as a stopped carry leaves it.
 struct Stopped {
     _dir: l7r_shared::tempdir::TempDir,
-    clone: PathBuf,
+    checkout: PathBuf,
     common: PathBuf,
     land: PathBuf,
     theirs: String,
@@ -126,8 +127,8 @@ struct Stopped {
 fn stopped_world(tag: &str) -> Stopped {
     use l7r_gate_core::ci::fixtures::{git, put, scratch};
     let dir = scratch(tag);
-    let (origin, clone) = (dir.path().join("origin.git"), dir.path().join("repo"));
-    std::fs::create_dir_all(&clone).unwrap();
+    let (origin, checkout) = (dir.path().join("origin.git"), dir.path().join("repo"));
+    std::fs::create_dir_all(&checkout).unwrap();
     git(
         dir.path(),
         &[
@@ -139,42 +140,42 @@ fn stopped_world(tag: &str) -> Stopped {
             &origin.to_string_lossy(),
         ],
     );
-    git(&clone, &["init", "-q", "-b", "main"]);
-    git(&clone, &["config", "user.email", "t@t"]);
-    git(&clone, &["config", "user.name", "t"]);
+    git(&checkout, &["init", "-q", "-b", "main"]);
+    git(&checkout, &["config", "user.email", "t@t"]);
+    git(&checkout, &["config", "user.name", "t"]);
     git(
-        &clone,
+        &checkout,
         &["remote", "add", "origin", &origin.to_string_lossy()],
     );
-    let script = clone.join("scripts/gates/l7r-gate.sh");
+    let script = checkout.join("scripts/gates/l7r-gate.sh");
     std::fs::create_dir_all(script.parent().unwrap()).unwrap();
     l7r_gate_core::write_executable(&script, BUILDS_FROM_RUST);
-    put(&clone, "rust/x.rs", "base\n");
-    git(&clone, &["add", "-A"]);
-    git(&clone, &["commit", "-qm", "the world"]);
-    let base = git(&clone, &["rev-parse", "HEAD"]);
-    put(&clone, "rust/x.rs", "theirs\n");
-    git(&clone, &["commit", "-qam", "461 T01: the hand-in"]);
-    let theirs = git(&clone, &["rev-parse", "HEAD"]);
-    git(&clone, &["update-ref", "refs/l7r/done/461-T01", &theirs]);
-    git(&clone, &["reset", "-q", "--hard", &base]);
-    put(&clone, "rust/x.rs", "ours\n");
-    git(&clone, &["commit", "-qam", "main moved"]);
-    git(&clone, &["push", "-q", "origin", "main"]);
-    git(&clone, &["fetch", "-q", "origin"]);
-    let land = dir.path().join("repo-land");
-    git(
-        &clone,
-        &[
-            "worktree",
-            "add",
-            "-q",
-            "--detach",
-            &land.to_string_lossy(),
-            "origin/main",
-        ],
-    );
-    let common = clone.join(".git");
+    put(&checkout, "rust/x.rs", "base\n");
+    git(&checkout, &["add", "-A"]);
+    git(&checkout, &["commit", "-qm", "the world"]);
+    let base = git(&checkout, &["rev-parse", "HEAD"]);
+    put(&checkout, "rust/x.rs", "theirs\n");
+    git(&checkout, &["commit", "-qam", "461 T01: the hand-in"]);
+    let theirs = git(&checkout, &["rev-parse", "HEAD"]);
+    git(&checkout, &["update-ref", "refs/l7r/done/461-T01", &theirs]);
+    git(&checkout, &["reset", "-q", "--hard", &base]);
+    put(&checkout, "rust/x.rs", "ours\n");
+    git(&checkout, &["commit", "-qam", "main moved"]);
+    git(&checkout, &["push", "-q", "origin", "main"]);
+    git(&checkout, &["fetch", "-q", "origin"]);
+    // the develop branch layout (476 T34): the trees under `<checkout>/.worktrees/`, which the checkout's own status passes over
+    put(&checkout, ".git/info/exclude", "/.worktrees/\n");
+    let trees = checkout.join(l7r_shared::layout::WORKTREES);
+    let [land, coordinator] = ["land", "coordinator"].map(|role| {
+        let tree = trees.join(role);
+        let at = tree.to_string_lossy().into_owned();
+        git(
+            &checkout,
+            &["worktree", "add", "-q", "--detach", &at, "origin/main"],
+        );
+        tree
+    });
+    let common = checkout.join(".git");
     let held = l7r_shared::builder_pool::Tree {
         tree: land.clone(),
         feature: String::new(),
@@ -182,9 +183,10 @@ fn stopped_world(tag: &str) -> Stopped {
         since: "2026-11-28T00:00:00Z".to_owned(),
     };
     l7r_shared::builder_pool::write(&common, &[held]).unwrap();
+    crate::layout_world::name_coordinator(&common, &coordinator);
     let w = Stopped {
         _dir: dir,
-        clone,
+        checkout,
         common,
         land,
         theirs,
@@ -311,16 +313,16 @@ fn stale_world(tag: &str, ahead: bool) -> Stopped {
     use l7r_gate_core::ci::fixtures::git;
     let w = stopped_world(tag);
     git(&w.land, &["cherry-pick", "--abort"]);
-    let script = w.clone.join("scripts/gates/l7r-gate.sh");
+    let script = w.checkout.join("scripts/gates/l7r-gate.sh");
     l7r_gate_core::write_executable(&script, NO_LANE);
     git(
-        &w.clone,
+        &w.checkout,
         &["commit", "-qam", "the launcher before the lane crate"],
     );
-    let old = git(&w.clone, &["rev-parse", "HEAD"]);
+    let old = git(&w.checkout, &["rev-parse", "HEAD"]);
     l7r_gate_core::write_executable(&script, BUILDS_FROM_RUST);
-    git(&w.clone, &["commit", "-qam", "the lane crate"]);
-    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.checkout, &["commit", "-qam", "the lane crate"]);
+    git(&w.checkout, &["push", "-q", "origin", "main"]);
     git(&w.land, &["checkout", "-q", "--detach", &old]);
     if ahead {
         l7r_gate_core::ci::fixtures::put(&w.land, "rust/y.rs", "a landing's\n");
@@ -381,7 +383,7 @@ fn a_reset_that_fails_starts_nothing_and_says_both_why() {
     let w = stopped_world("lane-start-reset-fails");
     w.stopped_carry();
     l7r_gate_core::ci::fixtures::git(
-        &w.clone,
+        &w.checkout,
         &["remote", "set-url", "origin", "/nowhere/origin.git"],
     );
     let failed = w.start();
@@ -405,10 +407,10 @@ fn a_hand_landing_holding_the_lane_s_tree_is_left_its_tree_by_a_start() {
     // the lane's tree behind origin/main with the lane's own launcher: a start with the tree free would bring it to origin/main
     let w = stopped_world("lane-start-tree-held");
     git(&w.land, &["cherry-pick", "--abort"]);
-    put(&w.clone, "later.txt", "a later landing's\n");
-    git(&w.clone, &["add", "-A"]);
-    git(&w.clone, &["commit", "-qm", "a later landing"]);
-    git(&w.clone, &["push", "-q", "origin", "HEAD:main"]);
+    put(&w.checkout, "later.txt", "a later landing's\n");
+    git(&w.checkout, &["add", "-A"]);
+    git(&w.checkout, &["commit", "-qm", "a later landing"]);
+    git(&w.checkout, &["push", "-q", "origin", "HEAD:main"]);
     let old = git(&w.land, &["rev-parse", "HEAD"]);
     let held = crate::tree_lock::take(&w.common, "a hand landing of 462 T563 (pid 1)")
         .unwrap()
@@ -487,14 +489,17 @@ fn an_open_batch_s_finished_carry_off_origin_main_is_brought_to_it_before_the_bu
     git(&w.land, &["commit", "-qm", "461 T02: carried"]);
     let carried = git(&w.land, &["rev-parse", "HEAD"]);
     put(
-        &w.clone,
+        &w.checkout,
         "rust/lane.rs",
         "the lane's own code, landed since\n",
     );
-    git(&w.clone, &["add", "-A"]);
-    git(&w.clone, &["commit", "-qm", "a landing of the lane's code"]);
-    git(&w.clone, &["push", "-q", "origin", "HEAD:main"]);
-    let main = git(&w.clone, &["rev-parse", "HEAD"]);
+    git(&w.checkout, &["add", "-A"]);
+    git(
+        &w.checkout,
+        &["commit", "-qm", "a landing of the lane's code"],
+    );
+    git(&w.checkout, &["push", "-q", "origin", "HEAD:main"]);
+    let main = git(&w.checkout, &["rev-parse", "HEAD"]);
     for (event, fields) in [
         ("batch", json!({"batch": "lane-1", "changes": [carried]})),
         (
@@ -537,10 +542,10 @@ fn stamped_world(tag: &str) -> Stopped {
     use l7r_gate_core::ci::fixtures::git;
     let w = stopped_world(tag);
     git(&w.land, &["cherry-pick", "--abort"]);
-    let script = w.clone.join("scripts/gates/l7r-gate.sh");
+    let script = w.checkout.join("scripts/gates/l7r-gate.sh");
     l7r_gate_core::write_executable(&script, STAMPED);
-    git(&w.clone, &["commit", "-qam", "the stamped launcher"]);
-    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.checkout, &["commit", "-qam", "the stamped launcher"]);
+    git(&w.checkout, &["push", "-q", "origin", "main"]);
     git(&w.land, &["checkout", "-q", "--detach", "origin/main"]);
     w
 }
@@ -572,7 +577,7 @@ fn a_runner_is_compared_with_its_tree_s_tool_by_the_build_s_id_once_the_build_is
     assert_eq!(tool_moved(&w.common, &w.land, None), Ok(None));
     assert_eq!(tool_moved(&w.common, &w.land, Some(" ")), Ok(None));
     assert_eq!(
-        tool_moved(&w.common, &w.clone.join("specs"), Some(own)),
+        tool_moved(&w.common, &w.checkout.join("specs"), Some(own)),
         Ok(None)
     );
     // a build that fails: refused, its words kept in the file the refusal names
@@ -608,7 +613,7 @@ fn refused(_: &Path, _: &Path, _: i32) -> std::io::Error {
 /// The world of a runner over an open batch whose tree's tool, built from `main`, is not its own build.
 fn moved_world(tag: &str) -> Stopped {
     let w = stamped_world(tag);
-    let main = l7r_gate_core::ci::fixtures::git(&w.clone, &["rev-parse", "origin/main"]);
+    let main = l7r_gate_core::ci::fixtures::git(&w.checkout, &["rev-parse", "origin/main"]);
     std::fs::write(
         w.common.join("tool.build.json"),
         format!(r#"{{"commit": "{main}", "dirty": {{}}}}"#),
@@ -683,7 +688,7 @@ fn a_runner_whose_tree_s_tool_moved_goes_on_as_the_tree_s_build_same_pid_lock_ke
     assert!(!returned(&w.common).exists());
     // the same pid holds the lock, by the descriptor handed down
     assert_eq!(holder(&w.common), Some(child.id()));
-    let main = l7r_gate_core::ci::fixtures::git(&w.clone, &["rev-parse", "origin/main"]);
+    let main = l7r_gate_core::ci::fixtures::git(&w.checkout, &["rev-parse", "origin/main"]);
     let why = format!("the lane's tree's tool moved under this runner (its build is of aaaaaaaaaa, the tree's tool now of {}): the runner goes on as the tree's, the same pid (461 T153)", &main[..10]);
     let lines = crate::log::read(&w.common);
     let events: Vec<&str> = lines.iter().filter_map(|l| l["event"].as_str()).collect();

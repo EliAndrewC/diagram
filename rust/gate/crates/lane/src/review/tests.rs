@@ -32,6 +32,7 @@ fn a_batch_of_three_hand_ins_is_bundled_with_their_lists_recorded_red_on_two_cla
     let dir = repo("lane-review");
     let tree = dir.path();
     let common = tree.join(".git");
+    let coordinator = crate::layout_world::coordinator_of(tree);
     let a = hand_in(tree, "rust/a.rs", "464: T01 a\n\nDecisions:\n- the snapshot frozen at idle: the task line\n- a knob: none named\n\nCo-Authored-By: x");
     let b = hand_in(tree, "rust/b.rs", "464: T02 b\n\nDecisions: none");
     let c = hand_in(tree, "rust/c.rs", "464: T03 c, no list");
@@ -59,7 +60,7 @@ fn a_batch_of_three_hand_ins_is_bundled_with_their_lists_recorded_red_on_two_cla
     assert!(said
         .stdout
         .contains("make tier-review DO=record BATCH=464-1"));
-    let cycle = format!("`tier-cycle` agent (run_in_background), its prompt `MODE review: TREE={} BATCH=464-1 BUNDLE={}`", common.parent().unwrap().display(), bundle_path(&common, "464-1").display());
+    let cycle = format!("`tier-cycle` agent (run_in_background), its prompt `MODE review: TREE={} BATCH=464-1 BUNDLE={}`", coordinator.display(), bundle_path(&common, "464-1").display());
     assert!(said.stdout.contains(&cycle), "{}", said.stdout);
     let bundled = std::fs::read_to_string(bundle_path(&common, "464-1")).unwrap();
     assert!(bundled.contains(
@@ -101,7 +102,7 @@ fn a_batch_of_three_hand_ins_is_bundled_with_their_lists_recorded_red_on_two_cla
     let owed = run(&["fixed", "464-1", &fx], &common, tree);
     assert_eq!(owed.code, 3, "{}", owed.stderr);
     assert!(owed.stdout.contains("owed its check"), "{}", owed.stdout);
-    let cycle = format!("`tier-cycle` agent (run_in_background), its prompt `MODE check: TREE={} BATCH=464-1 COMMIT={fx} BUNDLE=", common.parent().unwrap().display());
+    let cycle = format!("`tier-cycle` agent (run_in_background), its prompt `MODE check: TREE={} BATCH=464-1 COMMIT={fx} BUNDLE=", coordinator.display());
     assert!(owed.stdout.contains(&cycle), "{}", owed.stdout);
     assert!(
         owed.stdout.contains(&format!(
@@ -275,6 +276,7 @@ fn a_batch_after_an_ended_one_carries_its_reviewed_changes_by_reference_and_bund
     let dir = repo("lane-review-carry");
     let tree = dir.path();
     let common = tree.join(".git");
+    crate::layout_world::coordinator_of(tree);
     let all: Vec<String> = (0..29)
         .map(|n| {
             hand_in(
@@ -346,6 +348,7 @@ fn a_change_carried_onto_a_new_base_as_a_new_commit_is_found_by_its_patch_id() {
     let dir = repo("lane-review-patch-id");
     let tree = dir.path();
     let common = tree.join(".git");
+    crate::layout_world::coordinator_of(tree);
     let old: Vec<String> = (0..4)
         .map(|n| {
             hand_in(
@@ -605,7 +608,10 @@ fn a_carried_finding_is_filed_by_task_adds_own_code_and_its_id_read_from_the_rep
 /// `check_dispatch` give, is the bundle's path alone - its `BUNDLE=` key left off - so `lane_wake::owed::logged` finds the dispatch.
 #[test]
 fn the_mark_of_each_dispatch_prompt_is_its_bundle_path_without_the_bundle_key() {
-    let common = Path::new("/c/clone/.git");
+    let dir = l7r_gate_core::ci::fixtures::scratch("review-mark");
+    let common = &dir.path().join(".git");
+    std::fs::create_dir_all(common).unwrap();
+    crate::layout_world::coordinator_of(dir.path());
     let review = bundle_path(common, "lane-28");
     let check = super::check_path(common, "lane-28");
     for (said, file) in [
@@ -704,24 +710,17 @@ fn an_open_finding_of_no_change_s_commit_is_filed_under_the_home_feature() {
 }
 
 /// 463 T049: in the develop branch layout each dispatch's `TREE=` is the coordinator's tree (the registry's entry), where
-/// `make tier-review` runs - never the main checkout that holds the git common directory; today's shape keeps the clone.
+/// `make tier-review` runs - never the main checkout that holds the git common directory (the old shape's clone answer removed by
+/// 476 T34).
 #[test]
-fn in_the_new_layout_each_dispatch_names_the_coordinator_s_tree() {
-    use l7r_shared::builder_pool::{self, Tree, COORDINATOR};
+fn each_dispatch_names_the_coordinator_s_tree() {
     let dir = l7r_gate_core::ci::fixtures::scratch("review-layout");
     let common = dir.path().join(".git");
     std::fs::create_dir_all(&common).unwrap();
     let file = bundle_path(&common, "lane-9");
-    let today = format!("TREE={} ", dir.path().display());
-    assert!(super::review_dispatch(&common, &file, "lane-9").contains(&today));
-    let coordinator = dir.path().join(".worktrees").join(COORDINATOR);
-    let entry = Tree {
-        tree: coordinator.clone(),
-        feature: String::new(),
-        tasks: vec![COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    builder_pool::write(&common, &[entry]).unwrap();
+    let coordinator = crate::layout_world::coordinator_of(dir.path());
+    let checkout = format!("TREE={} ", dir.path().display());
+    assert!(!super::review_dispatch(&common, &file, "lane-9").contains(&checkout));
     let clone = format!("TREE={} ", coordinator.display());
     assert!(super::review_dispatch(&common, &file, "lane-9").contains(&clone));
     assert!(super::check_dispatch(&common, &file, "lane-9", "abc").contains(&clone));

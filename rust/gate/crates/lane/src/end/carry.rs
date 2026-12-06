@@ -200,8 +200,8 @@ pub(super) fn carried(
     carry(common, &clone, &fix, id, &how)
 }
 
-/// The tree the carry runs in: the layout resolver's carry tree (463 T049), the coordinator's - today the clone; in the develop
-/// branch layout the registry's entry, never the main checkout holding `common`.
+/// The tree the carry runs in: the layout resolver's carry tree (463 T049), the coordinator's - the registry's entry, never the
+/// main checkout holding `common`.
 fn tree_of(common: &Path) -> std::path::PathBuf {
     l7r_shared::layout::Layout::from_common(common).carry_tree()
 }

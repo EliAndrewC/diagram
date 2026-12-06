@@ -62,23 +62,15 @@ fn no_staging_and_a_commit_git_refuses_are_said() {
 }
 
 /// 463 T049: the ended batch's fix-up is carried in the coordinator's tree - in the develop branch layout the registry's entry,
-/// never the main checkout that holds the git common directory; today the clone, the common directory's parent.
+/// never the main checkout that holds the git common directory (the old shape's clone answer removed by 476 T34).
 #[test]
-fn the_fix_up_is_carried_in_the_coordinator_s_tree_in_either_layout() {
-    use l7r_shared::builder_pool::{self, Tree, COORDINATOR};
+fn the_fix_up_is_carried_in_the_coordinator_s_tree() {
     let dir = l7r_gate_core::ci::fixtures::scratch("end-carry-layout");
+    std::fs::create_dir_all(dir.path().join(".git")).unwrap();
+    let coordinator = crate::layout_world::coordinator_of(dir.path());
     let common = dir.path().join(".git");
-    std::fs::create_dir_all(&common).unwrap();
-    assert_eq!(super::tree_of(&common), dir.path());
-    let coordinator = dir.path().join(".worktrees").join(COORDINATOR);
-    let entry = Tree {
-        tree: coordinator.clone(),
-        feature: String::new(),
-        tasks: vec![COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    builder_pool::write(&common, &[entry]).unwrap();
     assert_eq!(super::tree_of(&common), coordinator);
+    assert_ne!(super::tree_of(&common), dir.path());
 }
 
 /// 468 T111: the fix-up's delta held on a rev but for the named files is read so, those files named; one the rev lacks elsewhere, or

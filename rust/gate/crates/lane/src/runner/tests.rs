@@ -870,23 +870,15 @@ fn a_stop_request_naming_the_runner_at_its_start_is_kept_and_ends_it_before_any_
 }
 
 /// 463 T049: the start's `builder-tree lane` runs from the coordinator's tree - in the develop branch layout the registry's entry,
-/// never the main checkout that holds the git common directory; today the clone, the common directory's parent.
+/// never the main checkout that holds the git common directory (the old shape's clone answer removed by 476 T34).
 #[test]
-fn the_start_brings_the_lane_s_tree_from_the_coordinator_s_tree_in_either_layout() {
-    use l7r_shared::builder_pool::{self, Tree, COORDINATOR};
+fn the_start_brings_the_lane_s_tree_from_the_coordinator_s_tree() {
     let dir = l7r_gate_core::ci::fixtures::scratch("runner-layout");
     let common = common_of(dir.path());
     std::fs::create_dir_all(&common).unwrap();
-    assert_eq!(super::home(&common), dir.path());
-    let coordinator = dir.path().join(".worktrees").join(COORDINATOR);
-    let entry = Tree {
-        tree: coordinator.clone(),
-        feature: String::new(),
-        tasks: vec![COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    builder_pool::write(&common, &[entry]).unwrap();
+    let coordinator = crate::layout_world::coordinator_of(dir.path());
     assert_eq!(super::home(&common), coordinator);
+    assert_ne!(super::home(&common), dir.path());
 }
 
 /// 468 T190: a runner pid of 0, 1 or past `i32` sends nothing - the target read through the guard's `arg`, nothing sent (the old

@@ -27,3 +27,6 @@ pub mod tripwire;
 pub mod wake;
 
 pub use lane::cli;
+
+#[cfg(test)]
+pub(crate) mod layout_world;
