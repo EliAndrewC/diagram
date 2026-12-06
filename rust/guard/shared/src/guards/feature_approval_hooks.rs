@@ -224,42 +224,81 @@ pub struct AtRev {
     pub open: BTreeSet<String>,
     /// Whether its status line closes it.
     pub status_closed: bool,
+    /// Whether it reads closed only because its close check could not be asked (477 T14).
+    pub unasked: bool,
+}
+
+/// What a feature's close check answered (477 T14): an answered empty list passes, an answered list or a raise the check itself reports
+/// owes, and a launcher that timed out, failed or answered no list left it unasked.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Close {
+    Passes,
+    Owes,
+    Unasked,
 }
 
 /// The close checks asked in this process, by tree and feature directory: a push's base and HEAD, and the glyph clock's walk over a
 /// feature's revisions, ask the same one.
-static CLOSE_ASKED: LazyLock<Mutex<BTreeMap<(String, String), bool>>> =
+static CLOSE_ASKED: LazyLock<Mutex<BTreeMap<(String, String), Close>>> =
     LazyLock::new(|| Mutex::new(BTreeMap::new()));
 
-/// Does `specs/<dir>` of the tree `top` owe its close check, which the state rule asks of a feature whose only open box is the GM
+/// What `specs/<dir>` of the tree `top` answers its close check, which the state rule asks of a feature whose only open box is the GM
 /// review (477 T07)? Asked of the tree as it stands, not at the revision read: the implementation check reads the working tree and
 /// its history, so no revision can answer it, and the guard and `make speckit-todo` then agree on the feature's state (477 T10).
 /// In the gate's process the check it handed in (`speckit::close_check`); in the guard's, the tree's gate launcher's
-/// `close-check --reasons-json`. Only an empty list passes: a check that raised or never answered owes, as the state rule reads one.
-fn close_owed(top: &str, dir: &str) -> bool {
+/// `close-check --reasons-json`.
+fn close_owed(top: &str, dir: &str) -> Close {
     let key = (top.to_owned(), dir.to_owned());
     if let Some(owed) = CLOSE_ASKED.lock().ok().and_then(|m| m.get(&key).copied()) {
         return owed;
     }
-    let owed = owes_close(top, dir, crate::speckit::close_check());
+    // the launcher waited on as long as the gate-write guard's tree check (451 T500)
+    let owed = owes_close(
+        top,
+        dir,
+        crate::speckit::close_check(),
+        Duration::from_secs(20),
+    );
     if let Ok(mut m) = CLOSE_ASKED.lock() {
         m.insert(key, owed);
     }
     owed
 }
 
-/// [`close_owed`]'s answer, unkept: `handed` the check the process was handed, else the tree's gate launcher.
-fn owes_close(top: &str, dir: &str, handed: Option<crate::speckit::CloseOwed>) -> bool {
+/// [`close_owed`]'s answer, unkept: `handed` the check the process was handed, else the tree's gate launcher, waited on `limit`.
+/// WHY a launcher that never answers leaves the check unasked, not owed (477 T14): read as owed, a feature whose only open box is the
+/// GM's read open at a push's base whenever the launcher timed out or rebuilt a stale gate, so a task added to the closed feature
+/// passed without the GM's approval, where `make speckit-todo` would have read it closed.
+fn owes_close(
+    top: &str,
+    dir: &str,
+    handed: Option<crate::speckit::CloseOwed>,
+    limit: Duration,
+) -> Close {
     let root = Path::new(top);
     if let Some(check) = handed {
-        return !matches!(check(&root.join("specs").join(dir)), Ok(r) if r.is_empty());
+        return match check(&root.join("specs").join(dir)) {
+            Ok(r) if r.is_empty() => Close::Passes,
+            _ => Close::Owes,
+        };
     }
     let script = root.join("scripts/gates/l7r-gate.sh");
     let d = format!("specs/{dir}");
     let args = ["close-check", "--reasons-json", d.as_str(), "specs"];
-    // waited on as long as the gate-write guard's tree check (451 T500)
-    let said = ask_gate_within(root, &script, &args, Duration::from_secs(20));
-    !(said.ok() && serde_json::from_str::<Vec<String>>(&said.out).is_ok_and(|r| r.is_empty()))
+    let said = ask_gate_within(root, &script, &args, limit);
+    if !said.ok() {
+        // the check's own raise, as `close-check` reports one: exit 1 after its trace
+        let raised = said.code == 1
+            && said
+                .err
+                .contains("Traceback (most recent call last):\n  l7r-gate close-check");
+        return if raised { Close::Owes } else { Close::Unasked };
+    }
+    match serde_json::from_str::<Vec<String>>(&said.out) {
+        Ok(r) if r.is_empty() => Close::Passes,
+        Ok(_) => Close::Owes,
+        Err(_) => Close::Unasked,
+    }
 }
 
 /// `specs/<dir>` at `rev` in the repository `top`, or None where it did not exist.
@@ -301,12 +340,13 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
         .filter(|l| !l.trim().is_empty() && !l.contains("\"reviewed\""))
         .count();
     // `make speckit-todo`'s rule: the GM's box the one open and no row of his to review closes it too (477 T04), where its close check
-    // passes (477 T07, T10)
+    // passes (477 T07, T10) or could not be asked (477 T14)
     let last = total > 0 && ticked + 1 == total;
-    let state = if status_closed
-        || (total > 0 && ticked == total)
-        || (last && gm_box_open(&tasks) && open_rows == 0 && !close_owed(top, dir))
-    {
+    let done = status_closed || (total > 0 && ticked == total);
+    let close =
+        (!done && last && gm_box_open(&tasks) && open_rows == 0).then(|| close_owed(top, dir));
+    let unasked = close == Some(Close::Unasked);
+    let state = if done || close.is_some_and(|c| c != Close::Owes) {
         "closed"
     } else if last && open_rows > 0 {
         "done - GM review pending"
@@ -330,6 +370,7 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
         spec,
         open,
         status_closed,
+        unasked,
     })
 }
 
@@ -372,12 +413,15 @@ fn reopened(top: &str, messages: &[String]) -> Vec<(String, String)> {
             .any(|q| messages.iter().any(|m| m.contains(&norm(q))))
         {
             let kind = if reopen { "reopened" } else { "hidden-open" };
+            let found = if added.is_empty() { "" } else { "-not-found" };
+            // the base read closed with its close check unasked: the refusal says so (477 T14)
+            let unasked = if reopen && was.as_ref().is_some_and(|w| w.unasked) {
+                UNASKED
+            } else {
+                ""
+            };
             out.push((
-                if added.is_empty() {
-                    kind.to_owned()
-                } else {
-                    format!("{kind}-not-found")
-                },
+                format!("{kind}{found}{unasked}"),
                 format!("specs/{dir}/spec.md"),
             ));
         }
@@ -385,8 +429,24 @@ fn reopened(top: &str, messages: &[String]) -> Vec<(String, String)> {
     out
 }
 
+/// A reopened kind's suffix where the base read closed only because its close check could not be asked (477 T14).
+const UNASKED: &str = "-unasked";
+
 fn why(kind: &str, path: &str) -> String {
-    let reason = match kind {
+    let (kind, unasked) = kind
+        .strip_suffix(UNASKED)
+        .map_or((kind, false), |k| (k, true));
+    let reason = why_kind(kind);
+    if unasked {
+        return format!(
+            "  {path}: {reason}\n    (its close check gave no answer, so the base read it closed; only its GM box is open)"
+        );
+    }
+    format!("  {path}: {reason}")
+}
+
+fn why_kind(kind: &str) -> String {
+    match kind {
         "no-line" => "no approval line".to_owned(),
         "short" => "the approval quote is under three words - a bare \"yes\" approves nothing".to_owned(),
         "not-found" => "the quoted words are in no message the GM wrote in this session".to_owned(),
@@ -395,8 +455,7 @@ fn why(kind: &str, path: &str) -> String {
         "hidden-open" => "an unticked task added under a status line that still says closed - speckit-todo would never show it".to_owned(),
         "hidden-open-not-found" => "a task added under a closed status; the approval line it adds quotes words the GM did not write in this session".to_owned(),
         other => other.to_owned(),
-    };
-    format!("  {path}: {reason}")
+    }
 }
 
 fn refusal(bad: &[(String, String)], input: &str, today: &str) -> String {

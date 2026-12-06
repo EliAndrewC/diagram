@@ -491,25 +491,80 @@ fn a_gm_box_feature_owing_its_close_check_reads_open_so_a_task_added_reopens_not
     assert!(matches!(&got[..], [Answer::Refuse(t)] if !t.contains("385-owes")));
 }
 
-/// 477 T10: the close check asked by the check the process was handed, else by the tree's launcher - only an empty list passes; a
-/// raise, a launcher that fails or answers no list, owes.
+/// 477 T10, T14: the close check asked by the check the process was handed, else by the tree's launcher - an answered empty list
+/// passes, an answered list or the check's own raise owes, and a launcher that fails, answers no list or outlasts its limit leaves it
+/// unasked.
 #[test]
 fn the_close_check_is_the_handed_one_else_the_launchers_and_only_nothing_owed_passes() {
+    use super::Close::{Owes, Passes, Unasked};
     let (_dir, at, _tr) = repo("close-ask");
-    let ask = |dir: &str, handed| super::owes_close(&at, dir, handed);
-    assert!(ask("376-older", None));
+    let limit = std::time::Duration::from_secs(20);
+    let ask = |dir: &str, handed| super::owes_close(&at, dir, handed, limit);
+    assert_eq!(ask("376-older", None), Unasked);
     launcher(&at);
     std::fs::write(format!("{at}/specs/376-older/close-owed"), "owed\n").unwrap();
-    assert!(ask("376-older", None));
-    assert!(!ask("377-new", None));
+    assert_eq!(ask("376-older", None), Owes);
+    assert_eq!(ask("377-new", None), Passes);
     let passes: crate::speckit::CloseOwed = |_| Ok(Vec::new());
     let owes: crate::speckit::CloseOwed = |_| Ok(vec!["owed".to_owned()]);
     let raises: crate::speckit::CloseOwed = |_| Err("raised".to_owned());
-    assert!(!ask("376-older", Some(passes)));
-    assert!(ask("377-new", Some(owes)));
-    assert!(ask("377-new", Some(raises)));
+    assert_eq!(ask("376-older", Some(passes)), Passes);
+    assert_eq!(ask("377-new", Some(owes)), Owes);
+    assert_eq!(ask("377-new", Some(raises)), Owes);
     // kept for the process: the launcher's answer for the tree and directory is asked once
-    assert!(super::close_owed(&at, "376-older"));
+    assert_eq!(super::close_owed(&at, "376-older"), Owes);
     std::fs::remove_file(format!("{at}/specs/376-older/close-owed")).unwrap();
-    assert!(super::close_owed(&at, "376-older"));
+    assert_eq!(super::close_owed(&at, "376-older"), Owes);
+    let script = format!("{at}/scripts/gates/l7r-gate.sh");
+    let says = |body: &str| std::fs::write(&script, body).unwrap();
+    // the check's own raise, as `close-check` reports one, owes
+    says("printf 'Traceback (most recent call last):\\n  l7r-gate close-check\\nboom\\n' >&2\nexit 1\n");
+    assert_eq!(ask("377-new", None), Owes);
+    // a launcher that fails, or answers what is no list, never answered
+    for body in [
+        "echo building >&2\nexit 101\n",
+        "echo 'not json'\n",
+        "exit 1\n",
+    ] {
+        says(body);
+        assert_eq!(ask("377-new", None), Unasked);
+    }
+    // one that outlasts its limit, as a stale gate rebuilding inside the push's hook can
+    says("exec sleep 5\n");
+    let quick = std::time::Duration::from_millis(200);
+    assert_eq!(super::owes_close(&at, "377-new", None, quick), Unasked);
+}
+
+/// 477 T14: a launcher that never answers - one that answers nothing, fails, or (below) outlasts its limit - leaves the close check
+/// unasked, and the arm reads as 477 T04 did, closed: a task added to the feature is refused as reopened, the refusal saying the check
+/// could not be asked; a raise the close check itself reports still owes.
+#[test]
+fn a_close_check_the_launcher_never_answers_reads_the_feature_closed() {
+    let (_dir, at, tr) = repo("close-unasked");
+    let d = format!("{at}/scripts/gates");
+    std::fs::create_dir_all(&d).unwrap();
+    std::fs::write(format!("{d}/l7r-gate.sh"), "exit 0\n").unwrap();
+    spec(&at, "431-quiet", "**Status**: In progress\n");
+    let tasks = format!("{at}/specs/431-quiet/tasks.md");
+    std::fs::write(
+        &tasks,
+        "- [x] T01 a\n- [ ] GM review (make gm-reviewed F=431)\n",
+    )
+    .unwrap();
+    git(&at, &["add", "."]);
+    git(&at, &["commit", "-q", "-m", "base"]);
+    git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    assert_eq!(
+        super::at_rev(&at, "HEAD", "431-quiet").unwrap().state,
+        "closed"
+    );
+    std::fs::write(
+        &tasks,
+        "- [x] T01 a\n- [ ] T02 new\n- [ ] GM review (make gm-reviewed F=431)\n",
+    )
+    .unwrap();
+    commit(&at, "a task added");
+    let got = run_push(&at, &tr);
+    assert!(refused(&got, "431-quiet/spec.md: closed before"));
+    assert!(refused(&got, "its close check gave no answer"));
 }
