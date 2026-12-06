@@ -685,8 +685,11 @@ rm -f "$R/.calls"
 OUT=$(cd "$R" && make --no-print-directory render-sync 2>&1); check "every map drawn: render-sync exits 0" 0 $?
 [ "$(cat "$R/.calls" 2>/dev/null)" = "$want" ] && yes_ || no_ "render-sync did not run the driver, the index and the site, in that order: $(cat "$R/.calls" 2>/dev/null | paste -sd '|')"
 expect_out "render-sync: the record's site fresh (research/site/index.html)"
-# the main-tree guard: a tree holding .clones/ is main, refused without the GM's override, which sync-with-main.sh sets
-rm -f "$R/.calls"; mkdir -p "$R/.clones"
+# the main-tree guard: the resolver's main-checkout is main, refused without the GM's override, which sync-with-main.sh sets
+# (476 T54: the old shape's arm, a tree holding .clones/ is main, removed with step 11)
+local RP; RP=$(cd "$R" && pwd -P); rm -f "$R/.calls"; mkdir -p "$R/.clones"
+OUT=$(cd "$R" && make --no-print-directory render-sync 2>&1); check "a tree holding .clones/ is no longer main by it alone: render-sync runs" 0 $?
+rm -rf "$R/.clones" "$R/.calls"; export LAYOUT_SHAPE=layout LAYOUT_MAIN="$RP"
 OUT=$(cd "$R" && make --no-print-directory render-sync 2>&1); local rc2=$?
 [ "$rc2" -ne 0 ] && [ ! -e "$R/.calls" ] && yes_ || no_ "render-sync ran in a main tree without DIAGRAM_ALLOW_MAIN=1 (rc=$rc2)"
 OUT=$(cd "$R" && DIAGRAM_ALLOW_MAIN=1 make --no-print-directory render-sync 2>&1); check "main with DIAGRAM_ALLOW_MAIN=1: render-sync runs" 0 $?
@@ -697,14 +700,15 @@ OUT=$(cd "$R" && DIAGRAM_ALLOW_MAIN=1 make --no-print-directory render-sync ARGS
 expect_out "renders the tree it runs in"
 OUT=$(cd "$R" && DIAGRAM_ALLOW_MAIN=1 make --no-print-directory render-sync ARGS="wip/x.svg" 2>&1); check "render-sync ARGS of anything else refused" 2 $?
 expect_out "which it does not take"
+unset LAYOUT_SHAPE LAYOUT_MAIN
 echo "Y2. the main-tree guard and builder-done's coordinator read from the layout resolver, both shapes (463 T069)"
 # the develop branch layout: the main checkout holds no .clones/ once the clones are parked, and is main where the resolver says so;
 # red before T069: the guard read only the .clones/ directory, so the layout's main checkout ran render-sync unrefused
-local RP; RP=$(cd "$R" && pwd -P); rm -rf "$R/.clones" "$R/.calls"
+rm -f "$R/.calls"
 OUT=$(cd "$R" && LAYOUT_SHAPE=layout LAYOUT_MAIN="$RP" make --no-print-directory render-sync 2>&1); rc2=$?
 [ "$rc2" -ne 0 ] && [ ! -e "$R/.calls" ] && yes_ || no_ "the layout's main checkout (the resolver's main-checkout) ran render-sync without DIAGRAM_ALLOW_MAIN=1 (rc=$rc2)"
 OUT=$(cd "$R" && LAYOUT_SHAPE=layout LAYOUT_MAIN=/elsewhere make --no-print-directory render-sync 2>&1); check "a layout worktree (not the main checkout): render-sync runs" 0 $?
-OUT=$(cd "$R" && LAYOUT_SHAPE=clone LAYOUT_MAIN="$RP" make --no-print-directory render-sync 2>&1); check "today's shape, no .clones/ (a scratch world): render-sync runs, as before" 0 $?
+OUT=$(cd "$R" && LAYOUT_SHAPE=clone LAYOUT_MAIN="$RP" make --no-print-directory render-sync 2>&1); check "the resolver answering another shape: render-sync runs" 0 $?
 # builder-done reads the switch record from the resolver's switch-home and, staged, runs the coordinator's gate: here the coordinator
 # is not the common directory's parent (the layout's /diagram/.worktrees/coordinator); red before T069, which read dirname(common)
 local X=$T/coordinator; mkdir -p "$X/scripts/gates" "$X/dev"; echo '{"hand-in-base":{"state":"staged"}}' > "$X/dev/switches.json"
@@ -712,10 +716,12 @@ printf '#!/usr/bin/env bash\necho "coordinator $*" >> "%s/.calls"\n' "$R" > "$X/
 rm -f "$R/.calls"
 OUT=$(cd "$R" && LAYOUT_HOME="$X" LAYOUT_COORD="$X" MSG=m make --no-print-directory builder-done T=T01 F=140 2>&1); check "builder-done, the coordinator elsewhere: exits 0" 0 $?
 [ "$(cat "$R/.calls" 2>/dev/null)" = "coordinator land --hand-in T01 140" ] && yes_ || no_ "builder-done at staged did not run the resolver's coordinator's gate: $(cat "$R/.calls" 2>/dev/null | paste -sd '|')"
-# a tree's binary built before T076 answers no layout: today's derivation, the common directory's parent (R, not staged here)
+# no layout answer (a binary built before T076, or none): refused naming the build, nothing handed in (476 T54: the old shape's
+# fallback, the common directory's parent, is the main checkout in the new shape, whose switch record is main's)
 rm -f "$R/.calls"
-OUT=$(cd "$R" && MSG=m make --no-print-directory builder-done T=T01 F=140 2>&1); check "builder-done, no layout answer: exits 0" 0 $?
-[ "$(cat "$R/.calls" 2>/dev/null)" = "land --hand-in T01 140" ] && yes_ || no_ "builder-done with no layout answer did not fall back to the common directory's parent: $(cat "$R/.calls" 2>/dev/null | paste -sd '|')"
+OUT=$(cd "$R" && MSG=m make --no-print-directory builder-done T=T01 F=140 2>&1); check "builder-done, no layout answer: refused" 2 $?
+expect_out "layout shape, then run this again; nothing was handed in"
+[ ! -e "$R/.calls" ] && yes_ || no_ "builder-done with no layout answer handed in: $(cat "$R/.calls" 2>/dev/null | paste -sd '|')"
 }
 
 case_30() {  # 1 s
