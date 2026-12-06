@@ -69,7 +69,7 @@ pub(super) fn tools(root: &Path) {
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     l7r_gate_core::write_executable(
         &root.join("scripts/gates/l7r-gate.sh"),
-        "#!/bin/sh\nd=$(dirname \"$0\")/../..\ncase \"$1\" in hamlet|mode-a) [ -f \"$d/.git/stale-$1\" ] && exit 1; echo \"$(cd \"$d\" && pwd)/.git/engine.bin\"; exit 0;; esac\nif [ \"$1\" = check ]; then [ -f \"$d/.git/no-pattern\" ] && { echo no pattern >&2; exit 1; }; echo '(?<![\\w.])\\d[\\d,]*(?:\\.\\d+)?\\s*(?:px|s)(?![\\w-])'; exit 0; fi\n[ -f .git/green ]\n",
+        "#!/bin/sh\nd=$(dirname \"$0\")/../..\ng=\"$d/.git\"\n[ -f \"$g\" ] && read -r _ g < \"$g\"\ncase \"$1\" in hamlet|mode-a) [ -f \"$g/stale-$1\" ] && exit 1; echo \"$(cd \"$g\" && pwd)/engine.bin\"; exit 0;; esac\nif [ \"$1\" = check ]; then [ -f \"$d/.git/no-pattern\" ] && { echo no pattern >&2; exit 1; }; echo '(?<![\\w.])\\d[\\d,]*(?:\\.\\d+)?\\s*(?:px|s)(?![\\w-])'; exit 0; fi\n[ -f .git/green ]\n",
     );
     put(
         root,
@@ -104,6 +104,9 @@ pub(super) fn repo(name: &str) -> l7r_shared::tempdir::Held<PathBuf> {
         "scripts/\nMakefile\n.gencache/\n*.driver.json\n",
     );
     tools(&d);
+    // the main checkout of the develop branch layout (476 T47): the registry names the coordinator's tree, so the resolver answers
+    // in the new shape (the checkout its own main, no mirror) and no world here stands in the session clone's old one
+    crate::layout_world::coordinator_of(&d);
     d
 }
 
@@ -186,7 +189,8 @@ fn entry(root: &Path, tier: &str, name: &str, engine: &str, spec: &str, artifact
     use l7r_gate_pool::cache::{engine as eng, entry, stat, table, DIR, ENTRIES, TABLE};
     use std::os::unix::fs::MetadataExt as _;
     let dir = root.join("pool").join(tier).join(name);
-    let bin = root.join(".git/engine.bin");
+    // the tree's own git directory, a linked worktree's too (476 T47), as the stand-in launcher names it
+    let bin = l7r_shared::layout::own_git_dir(root).join("engine.bin");
     std::fs::write(&bin, "a stand-in engine").unwrap();
     let spec = dir.join(format!("{name}{spec}"));
     let artifact = format!("{name}{artifact}");
@@ -252,11 +256,24 @@ pub(super) fn feature(root: &Path, name: &str, tasks: &str) {
 
 /// The clone's started task (`make task-start F=<feature> T=<task>`): its mark in the git common directory, as `task_start.rs` writes it.
 pub(super) fn started(root: &Path, feature: &str, task: &str) {
-    put(
+    // the tree's own mark, as `make task-start` writes it, and its only one (476 T47: the legacy `.git/active-task` is the session
+    // clone's mark of its main worktree, which the develop branch layout's checkout is not)
+    unstarted(root);
+    l7r_shared::speckit::marks::write(
+        &root.join(".git"),
         root,
-        ".git/active-task",
-        &format!("{}\n", json!({"feature": feature, "task": task})),
-    );
+        json!({"feature": feature, "task": task}),
+        "2026-12-06T00:00:00Z",
+    )
+    .unwrap();
+}
+
+/// No task started in `root`: every mark gone.
+pub(super) fn unstarted(root: &Path) {
+    let marks = root.join(".git").join(l7r_shared::speckit::marks::DIR);
+    if marks.exists() {
+        std::fs::remove_dir_all(marks).unwrap();
+    }
 }
 
 /// The feature's event log: one event a row, `(seconds ago, ev, gm)`.

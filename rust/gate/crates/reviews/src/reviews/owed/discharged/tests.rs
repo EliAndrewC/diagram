@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_shared::tempdir::Held;
 
-use super::super::super::tests::{commit, compound, drawn, hamlet, linked, put, redraw, repo, sh};
+use super::super::super::tests::{commit, compound, drawn, hamlet, put, redraw, repo, sh};
 use super::super::{all_owed, cli as owed_cli};
 use super::*;
 
@@ -147,33 +147,13 @@ fn a_record_that_does_not_stand_discharges_nothing() {
     assert_eq!(glyphs(&r), [WEIR]);
 }
 
-/// RED FIRST (451 T442): a discharge is recorded beside the verdicts in the clone's common git directory, so a linked worktree of the
-/// clone records and reads it there.
-#[test]
-fn a_linked_worktree_records_its_discharge_in_the_clones_git_dir() {
-    let r = repo("discharge-linked");
-    let wt = linked(&r);
-    assert_eq!(
-        record_of(&wt, KILN),
-        Some(
-            r.join(".git/review-verdicts")
-                .join(format!("{KILN}{SUFFIX}"))
-        )
-    );
-}
-
 /// 463 T062: in the develop branch layout a tree at `<checkout>/.worktrees/<role>` records its discharge in the checkout's common
 /// directory, found from the files (a worktree's `.git` is a file); where no repository stands above the root there is no record.
+/// (476 T47: 451 T442's case of a linked worktree of the session clone folded in, the registry named by the crate's world.)
 #[test]
 fn a_develop_branch_layout_tree_records_its_discharge_in_the_common_dir() {
     let r = repo("discharge-layout");
     sh(&r, "git worktree add -q --detach .worktrees/b1");
-    let coordinator = r.join(".worktrees/coordinator").display().to_string();
-    put(
-        &r,
-        ".git/builder-pool.json",
-        &json!({"trees": [{"tree": coordinator, "feature": "", "tasks": ["coordinator"], "since": "x"}]}).to_string(),
-    );
     let wt = r.join(".worktrees/b1");
     assert_eq!(
         record_of(&wt, KILN),

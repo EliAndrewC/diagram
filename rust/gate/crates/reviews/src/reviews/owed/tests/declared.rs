@@ -287,7 +287,7 @@ fn only_a_line_naming_the_started_task_answers_the_delta() {
     );
     assert!(check_declared(&r).is_some());
     // with no task started, no feature's line answers the delta
-    std::fs::remove_file(r.join(".git/active-task")).unwrap();
+    unstarted(&r);
     assert!(check_declared(&r).unwrap().contains(
         "no task of an active feature is started (`make task-start F=<feature> T=<task>`)"
     ));
@@ -325,7 +325,7 @@ fn only_a_line_naming_the_started_task_answers_the_delta() {
     swap(&r, "rust/phases/src/waterward.rs", "w - 1.0", "w - 2.0");
     assert_eq!(check_declared(&r), None);
     // and a commit's `Occasion:` line, with no task started
-    std::fs::remove_file(r.join(".git/active-task")).unwrap();
+    unstarted(&r);
     assert!(check_declared(&r).is_some());
     commit(
         &r,
@@ -693,7 +693,7 @@ fn verify_judges_its_own_bundle_not_the_clones_shared_mark() {
     for bundle in ["449 T236", "449-r T236,T239", "specs/449-r/ T236 T239"] {
         assert_eq!(verify(bundle), (0, String::new()), "{bundle}");
     }
-    std::fs::remove_file(r.join(".git/active-task")).unwrap();
+    unstarted(&r);
     assert!(verify("").1.contains(none));
     assert_eq!(verify("449 T236"), (0, String::new()));
     // another active feature's tasks, the mark's or not, are passed over for the bundle's

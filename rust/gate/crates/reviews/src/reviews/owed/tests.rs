@@ -7,7 +7,7 @@ use serde_json::json;
 
 use super::super::tests::{
     commit, compound, drawn, drawn_as, events, feature, hamlet, map, put, repo, sh, sheet, started,
-    tools,
+    tools, unstarted,
 };
 use super::*;
 use crate::Reply;
@@ -294,20 +294,25 @@ fn a_compound_drawing_not_current_is_a_problem_not_a_stale_legend() {
 }
 
 /// The base's census of a hamlet: main's mirror copy of its `.driver.json`, else (none there keeps a census) its tracked `<name>.json`
-/// at the base, else the mirror's copy of that.
+/// at the base, else the mirror's copy of that. THE DEVELOP BRANCH LAYOUT (476 T47): the tree is the coordinator's worktree under
+/// `<checkout>/.worktrees/`, main's mirror the resolver's main checkout (the session clone's `<mirror>/.clones/<name>` world removed).
 #[test]
 fn a_hamlets_base_census_is_the_mirrors_drawing_else_its_old_manifest() {
     let top = super::super::tests::dir("driver-mirror");
-    let r = top.join(".clones/c");
-    std::fs::create_dir_all(&r).unwrap();
     sh(
-        &r,
+        &top,
         "git init -q && git config user.email t@t && git config user.name t",
     );
     put(
-        &r,
+        &top,
         ".gitignore",
-        "*.driver.json\n.gencache/\nscripts/\nMakefile\n",
+        "*.driver.json\n.gencache/\nscripts/\nMakefile\n.worktrees/\n",
+    );
+    commit(&top, "base");
+    let r = crate::layout_world::coordinator_of(&top);
+    sh(
+        &top,
+        &format!("git worktree add -q --detach {}", r.display()),
     );
     tools(&r);
     hamlet(&r, "m", &["well"]);
@@ -337,30 +342,10 @@ fn a_hamlets_base_census_is_the_mirrors_drawing_else_its_old_manifest() {
     assert_eq!(owed_slugs(&r), ["glyph-check--weir--m"]);
 }
 
-#[test]
-fn an_untracked_render_is_read_from_mains_mirror() {
-    let top = super::super::tests::dir("mirror");
-    let r = top.join(".clones/c");
-    std::fs::create_dir_all(&r).unwrap();
-    sh(
-        &r,
-        "git init -q && git config user.email t@t && git config user.name t",
-    );
-    put(&r, ".gitignore", "*.svg\n");
-    // the sheet stands in the base by a tracked file of its folder (its `.gen.py` until feature 449 T221)
-    put(&r, "pool/compounds/s/s.notes.md", "notes\n");
-    sheet(&r, "pool", "s", &["gate", "bell"]);
-    commit(&r, "sheet");
-    sh(&r, "git update-ref refs/remotes/origin/main HEAD");
-    // the base has no svg; main's mirror copy has the gate, so only the bell is new
-    sheet(&top, "pool", "s", &["gate"]);
-    assert_eq!(owed_slugs(&r), ["glyph-check--bell--s", "size-audit--bell"]);
-    std::fs::remove_file(top.join("pool/compounds/s/s.svg")).unwrap();
-    assert_eq!(owed_slugs(&r).len(), 4);
-}
-
 /// RED FIRST (463 T062): in the develop branch layout a tree stands at `<checkout>/.worktrees/<role>`, under no `.clones/`, so main's
 /// mirror is the resolver's main checkout; the checkout itself reads no mirror of its own (its render is the delta, not the base).
+/// (476 T47: the session clone's `<mirror>/.clones/<name>` case folded in - its one own assertion, a base the mirror lacks too owes
+/// the whole sheet, moved here.)
 #[test]
 fn in_the_develop_branch_layout_an_untracked_render_is_read_from_the_main_checkout() {
     let top = super::super::tests::dir("mirror-layout");
@@ -373,12 +358,7 @@ fn in_the_develop_branch_layout_an_untracked_render_is_read_from_the_main_checko
     sheet(&top, "pool", "s", &["gate"]);
     commit(&top, "sheet");
     sh(&top, "git update-ref refs/remotes/origin/main HEAD && git worktree add -q --detach .worktrees/b1");
-    let coordinator = top.join(".worktrees/coordinator").display().to_string();
-    put(
-        &top,
-        ".git/builder-pool.json",
-        &json!({"trees": [{"tree": coordinator, "feature": "", "tasks": ["coordinator"], "since": "x"}]}).to_string(),
-    );
+    crate::layout_world::coordinator_of(&top);
     let wt = top.join(".worktrees/b1");
     sheet(&wt, "pool", "s", &["gate", "bell"]);
     // the base has no svg; the main checkout's copy has the gate, so only the bell is new
@@ -391,6 +371,9 @@ fn in_the_develop_branch_layout_an_untracked_render_is_read_from_the_main_checko
         owed_slugs(&top),
         ["glyph-check--gate--s", "size-audit--gate"]
     );
+    // with no copy in the main checkout either, the tree's whole sheet is new
+    std::fs::remove_file(top.join("pool/compounds/s/s.svg")).unwrap();
+    assert_eq!(owed_slugs(&wt).len(), 4);
 }
 
 const OCCASIONS: &str = "- [ ] T1\n\n## Occasions\n\n- glyph-redrawn: well - redrawn\n- placement-changed: well on m - moved\n- placement-changed: well on nowhere\n- glyph-redrawn: ghost\n- new-form: m\n- new-program: granary s - the stores\n- gm-fix: m\n- none: nothing\n- bogus: x\n\n## Notes\n";
@@ -796,5 +779,9 @@ fn at_a_hand_in_the_units_owed_are_the_work_s() {
 fn a_root_that_does_not_stand_reads_no_mirror_copy_the_checkout_lacks() {
     let d = l7r_shared::tempdir::TempDir::new("owed-mirror-gone");
     std::fs::create_dir_all(d.path().join(".git")).unwrap();
+    crate::layout_world::name_coordinator(
+        &d.path().join(".git"),
+        &d.path().join(".worktrees/coordinator"),
+    );
     assert_eq!(mirror_copy(&d.path().join("gone"), "pool/x.svg"), None);
 }
