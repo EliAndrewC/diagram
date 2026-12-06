@@ -55,8 +55,8 @@ pub fn edits(rows: &[Value], tree: &str) -> Vec<(f64, String)> {
                     .into_iter()
                     .collect()
             } else if name == "Bash" && !s.is_some_and(|s| s.blocked) {
-                let cmd = c["input"]["command"].as_str().unwrap_or_default();
-                let walk = l7r_shared::tree::walk(cmd, Some(&cwd), tree, "");
+                let command = c["input"]["command"].as_str().unwrap_or_default();
+                let walk = l7r_shared::tree::walk(command, Some(&cwd), tree, "");
                 if c["input"]["run_in_background"] != true {
                     cwd = walk
                         .final_dir

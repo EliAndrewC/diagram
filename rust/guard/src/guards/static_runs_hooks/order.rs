@@ -196,7 +196,7 @@ fn decide(
             format!(
                 "T55 order: your last code edit not landed ({rel}, {at}) has no check run started after it. Neither needs the other's \
                  result: start one now - under FIRST TIER (your brief says so) `make {FIRST_TIER} CRATE=\"<the crates you changed>\"` \
-                 in the foreground (the harness moves it to the background at 180 s, your turn back), otherwise `{run}` with \
+                 in the foreground (the harness backgrounds it at 180 s, or at its timeout if you are headless), otherwise `{run}` with \
                  run_in_background: true - and write the plan section and run `make decide` while it runs."
             )
         } else {

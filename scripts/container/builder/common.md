@@ -72,9 +72,11 @@ kind that changes source stops at the FIRST TIER's checks (TWO TIERS, below): th
   each interim stop wakes the coordinating session for nothing. A foreground call is not a long wait: a subagent's foreground Bash
   call is moved to the background at 180 s whatever its timeout (464 T86; 93 moves in 400 subagent transcripts on 2026-11-29, all
   at 180 s, 79 of them asking 600000 ms), so a run past it is waited on in `timeout 170 tail --pid=<pid> -f /dev/null` calls,
-  repeated until it ends - the wait the block's CHECKS line names (464 T83's stop rule names the same). The background run stands
-  only where a plan section or `make decide` runs beside it (review-tier `builder`); under a later review tier a builder writes
-  neither, so it has none, and `static_runs_hooks/order.rs`'s foreground refusal (451 T55) does not hold such a builder.
+  repeated until it ends - the wait the block's CHECKS line names (464 T83's stop rule names the same). A background run
+  stands only for the closing run (`closing-checks`, `static`, `hooks-test`), where a plan section or `make decide` runs beside it
+  (review-tier `builder`); under a later review tier a builder writes neither, so it has none, and `static_runs_hooks/order.rs`'s
+  foreground refusal (451 T55) does not hold such a builder. The four long targets (`crate-checks`, `lint-fix`, `builder-checks`,
+  `rust-test`) are always rewritten to the foreground, at every tier (below).
   HELD BY A GUARD (468 T263): a builder's `run_in_background` call of `make crate-checks`, `lint-fix`, `builder-checks` or
   `rust-test` is rewritten to the same call in the foreground at timeout 600000 ms (`builder_confine_hooks/background.rs`), at
   every review tier. WHY: the harness kills a headless run's background call at 10 minutes and the run is lost - lane-224's fix-up

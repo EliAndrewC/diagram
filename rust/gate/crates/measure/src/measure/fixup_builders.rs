@@ -90,7 +90,7 @@ pub fn builders(lane: &[Value], pool: &[Value], window: (f64, f64)) -> Vec<Build
             .iter()
             .filter(|x| x["event"] == "brief" && x["repair"] == repair && utc(x) <= t)
             .map(utc)
-            .last();
+            .next_back();
         out.push(Builder {
             repair: repair.to_owned(),
             batch: batch.to_owned(),
@@ -263,56 +263,26 @@ fn rows(
     let _ = writeln!(out, "  transcript {}", path.display());
     let (runs, blocked) = transcript::runs(&lines);
     let steps: Vec<Steps> = runs.iter().map(|r| transcript::steps(r, phases)).collect();
-    let lints: Vec<&[transcript::Lint]> = steps
+    let linted: Vec<&[transcript::Lint]> = steps
         .iter()
         .map(|s| s.lint.as_ref().map_or(&[][..], |(_, by)| by.as_slice()))
         .collect();
-    let marks = edits::judge(&lints, &edits::edits(&lines, &b.tree), &|k| {
+    let marks = edits::judge(&linted, &edits::edits(&lines, &b.tree), &|k| {
         edits::deps(root, k)
     });
     let mut marked = Marked::default();
-    for (run, ws) in lints.iter().zip(&marks) {
+    for (run, ws) in linted.iter().zip(&marks) {
         for (l, w) in run.iter().zip(ws) {
             marked.add(w, l.secs);
         }
     }
     let _ = writeln!(out, "  run  target  crates  start-end  s  how  steps (min)");
-    let mut by: BTreeMap<String, (f64, usize)> = BTreeMap::new();
-    let (mut killed, mut repeated, mut after_kill) = (Vec::new(), 0, 0);
-    for (i, r) in runs.iter().enumerate() {
-        let again = runs[..i]
-            .iter()
-            .rposition(|p| p.targets == r.targets && p.crates == r.crates);
-        let secs = r.end.map(|e| e - r.start);
-        let crates: Vec<&str> = r.crates.iter().map(|c| short(c)).collect();
-        let _ = writeln!(
-            out,
-            "  {}{}  {}  {}  {}-{}  {}  {}  {}",
-            i + 1,
-            again.map_or_else(String::new, |a| format!(" (= {})", a + 1)),
-            r.targets,
-            if crates.is_empty() {
-                "-".to_owned()
-            } else {
-                crates.join(",")
-            },
-            clock(r.start),
-            r.end.map_or_else(|| "?".to_owned(), clock),
-            secs.map_or_else(|| "-".to_owned(), |s| format!("{s:.0}")),
-            r.how,
-            steps_text(&steps[i], &marks[i])
-        );
-        let slot = by.entry(r.targets.clone()).or_default();
-        slot.0 += secs.unwrap_or(0.0);
-        slot.1 += 1;
-        if r.killed {
-            killed.push(i + 1);
-        }
-        if let Some(a) = again {
-            repeated += 1;
-            after_kill += usize::from(runs[a].killed);
-        }
-    }
+    let Tally {
+        by,
+        killed,
+        repeated,
+        after_kill,
+    } = run_rows(out, &runs, &steps, &marks);
     let each: Vec<String> = by
         .iter()
         .map(|(t, (s, n))| format!("{t} {} ({n})", min(*s)))
@@ -358,6 +328,55 @@ fn rows(
     sums.killed += killed.len();
     sums.repeated += repeated;
     sums.after_kill += after_kill;
+}
+
+/// What a builder's runs add up to: minutes and runs by target, the runs killed, the runs again and those after a kill.
+#[derive(Default)]
+struct Tally {
+    by: BTreeMap<String, (f64, usize)>,
+    killed: Vec<usize>,
+    repeated: usize,
+    after_kill: usize,
+}
+
+/// One row a run of `runs`, with its steps and marks, written to `out`; what they add up to.
+fn run_rows(out: &mut String, runs: &[Run], steps: &[Steps], marks: &[Vec<Was>]) -> Tally {
+    let mut t = Tally::default();
+    for (i, r) in runs.iter().enumerate() {
+        let again = runs[..i]
+            .iter()
+            .rposition(|p| p.targets == r.targets && p.crates == r.crates);
+        let secs = r.end.map(|e| e - r.start);
+        let crates: Vec<&str> = r.crates.iter().map(|c| short(c)).collect();
+        let _ = writeln!(
+            out,
+            "  {}{}  {}  {}  {}-{}  {}  {}  {}",
+            i + 1,
+            again.map_or_else(String::new, |a| format!(" (= {})", a + 1)),
+            r.targets,
+            if crates.is_empty() {
+                "-".to_owned()
+            } else {
+                crates.join(",")
+            },
+            clock(r.start),
+            r.end.map_or_else(|| "?".to_owned(), clock),
+            secs.map_or_else(|| "-".to_owned(), |s| format!("{s:.0}")),
+            r.how,
+            steps_text(&steps[i], &marks[i])
+        );
+        let slot = t.by.entry(r.targets.clone()).or_default();
+        slot.0 += secs.unwrap_or(0.0);
+        slot.1 += 1;
+        if r.killed {
+            t.killed.push(i + 1);
+        }
+        if let Some(a) = again {
+            t.repeated += 1;
+            t.after_kill += usize::from(runs[a].killed);
+        }
+    }
+    t
 }
 
 /// The union of the runs' spans inside dispatch to fixed.
