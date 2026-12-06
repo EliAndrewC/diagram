@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # test-idle-tests-hooks.sh - prove idle-tests-hooks.sh does what feature 136 says, in seconds.
 # (GUARD_EDIT_OK: the companion of a NEW guard, feature 136)
-# A throwaway <main>/.clones/<session> fixture; the clocks, the tick, the wait, the lock's home,
+# Throwaway worlds of the develop branch layout (476 T65, step 11 unit R-X6: layout-world.sh, each session the coordinator's tree
+# of a world of its own, its state in that world's git common directory); the clocks, the tick, the wait, the lock's home,
 # the sessions directory and the command run are injected through the IDLE_* seams, which the
 # hook honors only inside a fixture (proved below too).
 set -u
@@ -14,22 +15,27 @@ check() { if eval "$2"; then ok; else bad "$1"; fi; }
 # WHAT A TIMER WAS DOING WHEN A WAIT FOR IT RAN OUT (451 T104): a red wait names each clone's arming, its timer's liveness and the
 # timer's own log, so the next red says which it was - a timer still waiting, or one gone with no record (the torn read of its
 # state file, fixed in the guard by the same task, left exactly that and nothing to tell it by).
+gd() { echo "${1%/.worktrees/*}/.git"; }  # <tree>: its world's git common directory, where the hook keeps its arming
+lbl() { local w=${1%/diagram/*}; echo "${w##*/}"; }  # <tree>: its world's name (wa, wb, wc), every session's tree being `coordinator`
 timer_state() {
   local c p
   for c in "$@"; do
-    p=$(jq -r '.timer_pid // "none"' "$c/.git/idle-tests.json" 2>/dev/null)
-    if [ -f "$c/.git/idle-tests.json" ]; then echo "  ${c##*/}: arming stands, timer ${p:-unread} $([ -d "/proc/${p:-none}" ] && echo alive || echo gone)"; else echo "  ${c##*/}: arming consumed"; fi
-    echo "  ${c##*/}: timer log: $(tr '\n' '|' < "$c/.git/idle-tests.log" 2>/dev/null)"
+    p=$(jq -r '.timer_pid // "none"' "$(gd "$c")/idle-tests.json" 2>/dev/null)
+    if [ -f "$(gd "$c")/idle-tests.json" ]; then echo "  $(lbl "$c"): arming stands, timer ${p:-unread} $([ -d "/proc/${p:-none}" ] && echo alive || echo gone)"; else echo "  $(lbl "$c"): arming consumed"; fi
+    echo "  $(lbl "$c"): timer log: $(tr '\n' '|' < "$(gd "$c")/idle-tests.log" 2>/dev/null)"
   done
 }
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
-MAIN="$TMP/main"; mkdir -p "$MAIN/.clones"
-git -C "$MAIN" init -q; git -C "$MAIN" -c user.email=t@t -c user.name=t commit -q --allow-empty -m init
-mkclone() { git clone -q "$MAIN" "$MAIN/.clones/$1"; mkdir -p "$MAIN/.clones/$1"; }
-mkclone sess-a; mkclone sess-b; mkclone sess-c
-CA="$MAIN/.clones/sess-a"; CB="$MAIN/.clones/sess-b"; CC="$MAIN/.clones/sess-c"
+# THREE WORLDS, ONE A SESSION (476 T65): in the develop branch layout a session in any tree of a repository runs its coordinator's
+# tree's idle tests (`locate`), so three sessions armed together - case 6's contention for the host-wide lock - are three
+# repositories. Each session is named for its tree, `coordinator`, and keeps its arming in its world's common directory (`gd`).
+source "$(dirname "${BASH_SOURCE[0]}")/layout-world.sh"
+for w in a b c; do mkdir -p "$TMP/w$w" && layout_world "$TMP/w$w" >/dev/null 2>&1 || { echo "FAIL: no layout world built in $TMP/w$w"; exit 1; }; done
+CA="$TMP/wa/diagram/.worktrees/coordinator"; CB="$TMP/wb/diagram/.worktrees/coordinator"; CC="$TMP/wc/diagram/.worktrees/coordinator"
+MAIN="$TMP/wa/diagram"; B1A="$TMP/wa/diagram/.worktrees/b1"
+GA=$(gd "$CA")
 HOMEDIR="$TMP/home"; SESS="$TMP/sessions"; mkdir -p "$HOMEDIR" "$SESS"
 # a live "session": the sessions json is named by a live pid (this shell's)
 printf '{"sessionId":"sid-a"}' > "$SESS/$$.json"
@@ -73,7 +79,7 @@ WAIT_TRIES=300
 # A CASE ENDS WITH ITS ARMINGS CONSUMED (451 T104): a timer writes its record and THEN removes its arming, and every case below
 # waits for the record. A Stop landing between the two finds the old arming's timer alive and arms nothing, and the next case
 # waits for a run that never comes; so the case that follows a record waits here first (to the same deadline, a red run's cost).
-wait_consumed() { local c; for c in "$@"; do for _ in $(seq "$WAIT_TRIES"); do [ ! -f "$c/.git/idle-tests.json" ] && break; sleep 0.1; done; done; }
+wait_consumed() { local c; for c in "$@"; do for _ in $(seq "$WAIT_TRIES"); do [ ! -f "$(gd "$c")/idle-tests.json" ] && break; sleep 0.1; done; done; }
 # a clock that advances by itself while a timer waits: every 0.1 s adds 1 "second"
 ticker() { while [ -f "$TMP/ticking" ]; do tick_clock 1; sleep 0.1; done; }
 
@@ -85,28 +91,36 @@ check "stagger differs between names ($a vs $b)" '[ "$a" != "$b" ]'
 
 # --- 2. never in main
 hook stop "$MAIN"
-check "stop in main arms nothing" '[ "$RC" -eq 0 ] && [ ! -f "$MAIN/.git/idle-tests.json" ]'
+check "stop in main arms nothing" '[ "$RC" -eq 0 ] && [ ! -f "$GA/idle-tests.json" ]'
 
 # --- 3. arm, no-op re-arm, disarm kills the timer
 export IDLE_WAIT_S=1000000  # never finishes on its own
-hook stop "$CA"; check "stop arms" '[ -f "$CA/.git/idle-tests.json" ]'
-pid1=$(jq -r .timer_pid "$CA/.git/idle-tests.json")
+hook stop "$CA"; check "stop arms" '[ -f "$GA/idle-tests.json" ]'
+pid1=$(jq -r .timer_pid "$GA/idle-tests.json")
 sleep 0.3; check "timer alive" '[ -d /proc/$pid1 ]'
-hook stop "$CA"; pid2=$(jq -r .timer_pid "$CA/.git/idle-tests.json")
+hook stop "$CA"; pid2=$(jq -r .timer_pid "$GA/idle-tests.json")
 check "re-arm is a no-op" '[ "$pid1" = "$pid2" ]'
 hook prompt "$CA"
-for _ in $(seq "$WAIT_TRIES"); do [ ! -f "$CA/.git/idle-tests.json" ] && [ ! -d /proc/$pid1 ] && break; sleep 0.1; done
-check "prompt disarms and the timer exits" '[ ! -f "$CA/.git/idle-tests.json" ] && [ ! -d /proc/$pid1 ]'
+for _ in $(seq "$WAIT_TRIES"); do [ ! -f "$GA/idle-tests.json" ] && [ ! -d /proc/$pid1 ] && break; sleep 0.1; done
+check "prompt disarms and the timer exits" '[ ! -f "$GA/idle-tests.json" ] && [ ! -d /proc/$pid1 ]'
+
+# --- 3b. the develop branch layout: a session in a builder's tree arms its COORDINATOR'S tree's run (463 T019, `locate`), and a
+# prompt there disarms it (476 T65)
+hook stop "$B1A"; check "a stop in another tree arms the coordinator's tree's run" '[ "$(jq -r .session "$GA/idle-tests.json" 2>/dev/null)" = coordinator ]'
+pid3=$(jq -r .timer_pid "$GA/idle-tests.json" 2>/dev/null)
+hook prompt "$B1A"
+for _ in $(seq "$WAIT_TRIES"); do [ ! -f "$GA/idle-tests.json" ] && [ ! -d "/proc/$pid3" ] && break; sleep 0.1; done
+check "...and a prompt there disarms it" '[ ! -f "$GA/idle-tests.json" ] && [ ! -d "/proc/$pid3" ]'
 
 # --- 4. the wait runs the tests once, records, surfaces once, does not re-arm
 export IDLE_WAIT_S=0.3; : > "$RUNLOG"; touch "$TMP/ticking"; ticker & TK=$!
 hook stop "$CA"
 # an upper bound a green run never pays: at 8 s it was red in 6 of 8 copies of the suite in one loaded minute (451 T104, 2026-11-26,
 # a load of 272), the shape cases 7 and 9 had; 90 s as theirs
-check "record written after the wait" 'wait_for "$CA/dev/idle-log/*-sess-a.json" 90' || timer_state "$CA"
+check "record written after the wait" 'wait_for "$CA/dev/idle-log/*-coordinator.json" 90' || timer_state "$CA"
 # the timer removes the arming file after its record, its last step
-for _ in $(seq "$WAIT_TRIES"); do [ ! -f "$CA/.git/idle-tests.json" ] && break; sleep 0.1; done
-check "arming consumed" '[ ! -f "$CA/.git/idle-tests.json" ]'
+for _ in $(seq "$WAIT_TRIES"); do [ ! -f "$GA/idle-tests.json" ] && break; sleep 0.1; done
+check "arming consumed" '[ ! -f "$GA/idle-tests.json" ]'
 check "the run happened once, in the clone" '[ "$(grep -c "^start" "$RUNLOG")" = 1 ] && grep -q "$CA" "$RUNLOG"'
 hook prompt "$CA"; check "verdict surfaced at the next prompt" 'seen OUT -q "idle-tests: ran .* clean"'
 hook prompt "$CA"; check "surfaced once only" '! seen OUT -q "idle-tests: ran"'
@@ -116,8 +130,8 @@ hook stop "$CA"
 # (case 4b's one red, 3 of 34 on 2026-11-21, was never reproduced in the suite: 0 of T99's 472 copies. Its shape - no record ever, the
 # next Stop arming afresh - is a timer that read its state file while the arming rewrote it, a guard defect fixed by 451 T104 in
 # `write_json`; the bound stays, and a red here now prints the timer's state.)
-check "second record (the skip)" 'wait_count "$CA/dev/idle-log/*-sess-a.json" 2 30' || timer_state "$CA"
-check "no second run on unchanged content" '[ "$(grep -c "^start" "$RUNLOG")" = 1 ] && grep -q "skipped" "$(ls -t "$CA"/dev/idle-log/*-sess-a.json | head -1)"'
+check "second record (the skip)" 'wait_count "$CA/dev/idle-log/*-coordinator.json" 2 30' || timer_state "$CA"
+check "no second run on unchanged content" '[ "$(grep -c "^start" "$RUNLOG")" = 1 ] && grep -q "skipped" "$(ls -t "$CA"/dev/idle-log/*-coordinator.json | head -1)"'
 hook prompt "$CA"; check "the skip surfaces" 'seen OUT -q "skipped - unchanged"'
 # a change to the clone makes the next arming roll again
 git -C "$CA" -c user.email=t@t -c user.name=t commit -q --allow-empty -m change
@@ -176,13 +190,13 @@ for k in 1 2 3 4 5 6 7 8; do
   t_before[k]=${EPOCHREALTIME/,/.}; tick_clock $(( B << (k - 1) )); rm -f "$GATE"
   [ $k -lt 8 ] && { paced $(( $(grep -c "^t " "$READS") + 4 )) || break; }
 done
-check "record after the restart" 'wait_for "$CA/dev/idle-log/*-sess-a.json" 10'
-rec=$(ls "$CA"/dev/idle-log/*-sess-a.json | head -1)
+check "record after the restart" 'wait_for "$CA/dev/idle-log/*-coordinator.json" 10'
+rec=$(ls "$CA"/dev/idle-log/*-coordinator.json | head -1)
 sus=$(jq -r .suspends "$rec")
 t_start=$(grep "^start" "$RUNLOG" | head -1 | awk '{print $2}')
 # each restart line's span as the jumps it covers, lowest bit to highest: a span off the B grid, or a gap inside one or between
 # two, is a misread, and the decode says "bad" rather than name a jump; it prints the verdict, the lines read, the latest jump seen
-read -r dec lines seen < <(grep -o "wall jumped [0-9]*s" "$CA/.git/idle-tests.log" | awk -v B=$B '
+read -r dec lines seen < <(grep -o "wall jumped [0-9]*s" "$GA/idle-tests.log" | awk -v B=$B '
   { s = $3 + 1; if (s % B) { bad = 1; next }
     q = s / B; lo = 0
     for (k = 1; q > 0; k++) { if (q % 2) { if (lo && k != hi + 1) bad = 1; if (!lo) lo = k; hi = k }; q = int(q / 2) }
@@ -218,7 +232,7 @@ printf '#!/bin/sh\necho "start $(date +%%s.%%N) $PWD" >> %s; while [ -f %s ]; do
 export IDLE_RUN="$RUN6"
 touch "$TMP/ticking"; ticker & TK=$!
 hook stop "$CA"; hook stop "$CB"; hook stop "$CC"
-met_lock() { local c n=0; for c in "$CA" "$CB" "$CC"; do grep -q "holds the lock: deferring" "$c/.git/idle-tests.log" 2>/dev/null && n=$((n+1)); done; [ "$n" -ge 2 ]; }
+met_lock() { local c n=0; for c in "$CA" "$CB" "$CC"; do grep -q "holds the lock: deferring" "$(gd "$c")/idle-tests.log" 2>/dev/null && n=$((n+1)); done; [ "$n" -ge 2 ]; }
 # ...and the winner's run has written its start: a loser can defer while the winner, the lock already its own, is still on its way
 # to the run (5 of 64 copies red on a check that read the run log at the second deferral, 2026-11-26)
 for _ in $(seq 900); do met_lock && grep -q "^start" "$RUNLOG" && break; sleep 0.1; done
@@ -247,13 +261,13 @@ rm -f "$TMP/ticking"; wait $TK 2>/dev/null; export IDLE_BUSY_CMD="false"
 # --- 8. the session is gone: the timer exits without running
 export IDLE_WAIT_S=0.3; : > "$RUNLOG"; rm -f "$CA"/dev/idle-log/*.json
 touch "$TMP/ticking"; ticker & TK=$!
-hook stop "$CA" sid-gone; pid8=$(jq -r .timer_pid "$CA/.git/idle-tests.json")
+hook stop "$CA" sid-gone; pid8=$(jq -r .timer_pid "$GA/idle-tests.json")
 # the timer's exit waited for, then no run asked: once it has exited none can come. The check read its pid as `\"$CA/...\"`,
 # quotes and all, so jq never found the file and the half asked of /proc/999999 held of any timer, one that never exits too
 # (451 T115); it asks of the pid the stop recorded.
 for _ in $(seq "$WAIT_TRIES"); do [ ! -d "/proc/$pid8" ] && break; sleep 0.1; done
 check "no run for a session that no longer exists" '[ ! -s "$RUNLOG" ] && [ "$pid8" -gt 0 ] 2>/dev/null && [ ! -d "/proc/$pid8" ]'
-rm -f "$TMP/ticking"; wait $TK 2>/dev/null; rm -f "$CA/.git/idle-tests.json"
+rm -f "$TMP/ticking"; wait $TK 2>/dev/null; rm -f "$GA/idle-tests.json"
 
 # --- 9. a prompt during a run aborts it (D9): a slow runner, a prompt mid-run, an aborted record, no end line
 SLOW="$TMP/slow.sh"; printf '#!/bin/sh\necho "start $(date +%%s.%%N) $PWD" >> %s; sleep 3; echo "end $(date +%%s.%%N) $PWD" >> %s\n' "$RUNLOG" "$RUNLOG" > "$SLOW"; chmod +x "$SLOW"
@@ -270,7 +284,7 @@ hook prompt "$CA"; sleep 0.5
 # the aborted record is written as the run dies: waited for, not slept on (a landing's parallel suites made 0.5 s too short,
 # 2026-11-11, the land-tooling worktree's run of this suite)
 wait_for "$CA/dev/idle-log/*.json" 8
-check "the run was aborted on the prompt" '! grep -q "^end" "$RUNLOG" && [ ! -f "$CA/.git/idle-tests.running" ]'
+check "the run was aborted on the prompt" '! grep -q "^end" "$RUNLOG" && [ ! -f "$GA/idle-tests.running" ]'
 check "an aborted record exists and surfaces" 'grep -q "aborted" "$CA"/dev/idle-log/*.json && seen OUT -q "aborted on your prompt"' || { timer_state "$CA"; echo "  the prompt said: $OUT"; echo "  the records: $(ls "$CA/dev/idle-log" 2>/dev/null | tr '\n' ' ')"; }
 sleep 3; check "no end line ever" '! grep -q "^end" "$RUNLOG"'
 rm -f "$TMP/ticking"; wait $TK 2>/dev/null; export IDLE_RUN="$RUNNER"
@@ -283,15 +297,15 @@ check "seams ignored in the repository's own tree" 'seen out -q "ignored" && [ "
 # --- 11. THE GM'S DISABLE (2026-09-06). Two properties, because "disabled" has to mean both halves:
 # arming does nothing, and everything else is untouched. Proven by DELETING the guard line and
 # watching this go red, per the add-a-guard rule.
-rm -f "$CA/.git/idle-tests.json"
+rm -f "$GA/idle-tests.json"
 OUT=$(printf '{"cwd":"%s","session_id":"sid-a"}' "$CA" | (cd "$CA" && IDLE_ARM=0 IDLE_ROOT="$CA" "$HOOK" stop 2>&1)); RC=$?
-check "disabled: a Stop arms nothing"        '[ "$RC" -eq 0 ] && [ ! -f "$CA/.git/idle-tests.json" ]'
+check "disabled: a Stop arms nothing"        '[ "$RC" -eq 0 ] && [ ! -f "$GA/idle-tests.json" ]'
 check "disabled: and says nothing"           '[ -z "$OUT" ]'
 check "the shipped default IS disabled"      'grep -q "pub const DEF_ARM: bool = false;" "$REAL/rust/guard/src/guards/idle_tests_hooks.rs"'
 # the disarm half stays live: a timer armed BEFORE the switch must still be cleanable
-printf '{"session":"s","session_id":"sid-a","armed_at":1,"wait_min":9,"timer_pid":999999}' > "$CA/.git/idle-tests.json"
+printf '{"session":"s","session_id":"sid-a","armed_at":1,"wait_min":9,"timer_pid":999999}' > "$GA/idle-tests.json"
 hook prompt "$CA" >/dev/null 2>&1
-check "disabled: prompt still disarms a leftover" '[ ! -f "$CA/.git/idle-tests.json" ]'
+check "disabled: prompt still disarms a leftover" '[ ! -f "$GA/idle-tests.json" ]'
 
 echo "idle-tests hooks: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

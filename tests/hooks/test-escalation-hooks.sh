@@ -11,13 +11,16 @@ HOOK="$HERE/escalation-hooks.sh"
 GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
 PASS=0; FAIL=0
 
-# a throwaway git work tree, so the hook's clone detection and its state file are real
-FIX=$(mktemp -d)/test-clone; mkdir -p "$FIX"
-git -C "$FIX" init -q 2>/dev/null
+# A THROWAWAY WORLD OF THE DEVELOP BRANCH LAYOUT (476 T65, step 11 unit R-X6; tests/hooks/layout-world.sh): a main checkout holding
+# the git common directory, its trees under .worktrees/, the registry naming the coordinator's. The session stands in the
+# coordinator's tree, so the hook's tree detection is real and its state lands in the common directory (FIXG), as it does live.
+source "$HERE/layout-world.sh"
+WORLD=$(mktemp -d); layout_world "$WORLD" >/dev/null 2>&1 || { echo "escalation-hooks: no layout world built in $WORLD"; exit 1; }
+FIX=$LW_COORD FIXG=$LW_MAIN/.git
 # GUARD_EDIT_OK: 2026-09-26 - stderr is captured in a file of THIS run's own, not a fixed /tmp path that every
 # concurrent hooks-test (one per session's gate) rewrote under the others (it failed the batching suite's greps).
 HOOK_ERR=$(mktemp)
-trap 'rm -rf "$GUARD_LOG_ROOT" "$HOOK_ERR" "$(dirname "$FIX")"' EXIT
+trap 'rm -rf "$GUARD_LOG_ROOT" "$HOOK_ERR" "$WORLD"' EXIT
 
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
 no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
@@ -96,7 +99,7 @@ for rule in review-dispatched filter-ran escalation-ok findings-unfiltered; do
 done
 
 echo "7. the seams refuse outside a fixture"
-( cd "$FIX" && "$HOOK" arm /diagram/.clones/diagram-performance >/dev/null 2>&1 ) && no "arm took a real clone path" || ok "arm refuses a path that is not a fixture"
+( cd "$FIX" && "$HOOK" arm /diagram/.worktrees/coordinator >/dev/null 2>&1 ) && no "arm took a real tree's path" || ok "arm refuses a path that is not a fixture"
 ( cd "$FIX" && "$HOOK" disarm /diagram >/dev/null 2>&1 ) && no "disarm took the mirror" || ok "disarm refuses the mirror"
 
 echo "7b. feature 375 FR-007: owed only for findings left open (GUARD_EDIT_OK: new cases for the disposal rule)"
@@ -249,7 +252,7 @@ printf '{"type":"user","isMeta":true,"timestamp":"1970-01-12T13:50:00.000Z","mes
 rc=0; final_stop 'Briefed the repair.' || rc=$?
 [ "$rc" -eq 2 ] && ok "held again after the hook's own feedback: the same turn, never once a message" || no "the feedback record hid the promise" "(rc=$rc)"
 out=$(owe_cmd owe "$FIX" "tag T117 [bugfix]" "r9's hand-in lands")
-seen out -q "owed #1: tag T117" && [ -s "$FIX/.git/l7r-owed.jsonl" ] && ok "make owe writes it into the clone's git directory" || no "make owe" "$out"
+seen out -q "owed #1: tag T117" && [ -s "$FIXG/l7r-owed.jsonl" ] && ok "make owe writes it into the repository's git common directory" || no "make owe" "$out"
 rc=0; final_stop 'Briefed the repair.' || rc=$?
 [ "$rc" -eq 0 ] && ok "owed this turn, the Stop passes" || no "an owed promise was still held" "(rc=$rc) $(cat "$HOOK_ERR")"
 out=$(prompt_call); [ "$out" = 'owed: 1 open, none due - `make owed`' ] && ok "with none due, every prompt carries one short count, holding nothing (468 T106)" || no "the prompt's note" "$out"
@@ -378,7 +381,7 @@ L7R_OWED_NOW=3001000 owe_cmd promise-ruled "$FIX" ALREADY-ENFORCED "check the la
 rc=0; final_stop "The check is back." || rc=$?
 [ "$rc" -eq 0 ] && ok "ruled, the Stop passes" || no "a ruled promise was held" "(rc=$rc) $(cat "$HOOK_ERR")"
 unset L7R_OWED_NOW
-rm -f "$TR" "$FIX/.git/l7r-owed.jsonl" "$FIX/.git/l7r-promises.jsonl"
+rm -f "$TR" "$FIXG/l7r-owed.jsonl" "$FIXG/l7r-promises.jsonl"
 
 echo "16. an HOUR RANGE for the work left is held unless the remaining pieces are listed (470 T123: a week of '6 to 12 hours' that missed 463's unfiled steps)"
 : > "$TR"; turn_starts "1970-02-04T18:00:00.000Z"
