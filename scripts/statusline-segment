@@ -11,8 +11,11 @@
 # WAITS FOR NOTHING (470 T162, `segment/kept.rs`): `--cached` prints the line kept in the git common directory
 # (`l7r-lane/segment.txt`) and starts a refresh beside it, detached, where that line is older than 10 s - a run that made the line
 # itself started six or more processes in turn and passed the 0.5 s timeout under builder compile load (26 dropouts, 2026-12-06
-# 03:49Z-04:02Z). Every tree shows the same line, the coordinator's included.
+# 03:49Z-04:02Z). Every tree shows the same line, the coordinator's included. A BUILD FROM BEFORE 470 T162 refuses `--cached` (exit 2, its
+# usage), so its refusal falls back to the plain `lane segment` (470 T163): the script never needs a newer build than the one present,
+# and the refusal's usage is held back, never shown.
 cd "${BASH_SOURCE[0]%/*}/.." 2>/dev/null || exit 0
 gate=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}/good/l7r-gate
 [ -x "$gate" ] || exit 0
-exec "$gate" lane segment --cached 2>/dev/null
+line=$("$gate" lane segment --cached 2>/dev/null) && { [ -z "$line" ] || printf '%s\n' "$line"; exit 0; }
+exec "$gate" lane segment 2>/dev/null
