@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01
 
-**Status**: Open - one of eight features splitting 462's open tasks by category (the GM 2026-12-01)
+**Status**: Done 2026-12-06 - every task ticked (its last open tasks, T279 and T280, landed by the lane, T280 in batch lane-235), closed at the GM's asking (477's `request.md`, 2026-12-06: "Close out... 468 and 470"); review findings on its changes are filed into 477 from 2026-12-06 on; its GM review box is left open for the GM (`make gm-reviewed F=468`); it was: Open - one of eight features splitting 462's open tasks by category (the GM 2026-12-01)
 
 **Affects**: tooling
 
