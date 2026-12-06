@@ -8,6 +8,11 @@
 //! A DECISION: "at that place" is the hunk's base lines and [`NEAR`] lines either side as `staging` holds them, its own insertions
 //! there included: git's merge lays a second copy only where the two sides' edits stand apart, and a copy anywhere further off may be
 //! another use of the same lines.
+//! ONE EXCEPTION, A WHOLE ITEM ANYWHERE (468 T270): in a `.rs` file a hunk that only inserts whole items ([`whole`]: its lines bar
+//! the blank ones at either end opening at column 0 and closing on a `}` there, its braces balanced) is turned back too where
+//! `staging` holds that block byte for byte anywhere in the file and the base nowhere - a second copy of a whole `fn`, `impl` or
+//! `mod` is never another use of the same lines but a name defined twice (E0428). WHY: T265 left a test `staging` laid 4 or more
+//! base lines from the fix-up's place to be laid twice.
 
 use std::path::Path;
 
@@ -63,14 +68,37 @@ fn holds(text: &[&str], run: &[&str]) -> bool {
     !run.is_empty() && text.windows(run.len()).any(|w| w == run)
 }
 
+/// The lines `added` bar the blank ones at either end where they are whole Rust items (the module's doc), else None: the first
+/// opening at column 0 and not on a `}`, the last a `}` at column 0, and the braces never closing more than they opened, all closed.
+fn whole<'a>(added: &'a [&'a str]) -> Option<&'a [&'a str]> {
+    let blank = |l: &&str| l.trim().is_empty();
+    let from = added.iter().position(|l| !blank(l))?;
+    let to = added.iter().rposition(|l| !blank(l))? + 1;
+    let core = &added[from..to];
+    let (first, last) = (core[0], core[core.len() - 1]);
+    let opens = !first.starts_with(char::is_whitespace) && !first.starts_with('}');
+    let mut depth = 0isize;
+    let balanced = core.iter().flat_map(|l| l.chars()).all(|c| {
+        depth += match c {
+            '{' => 1,
+            '}' => -1,
+            _ => 0,
+        };
+        depth >= 0
+    }) && depth == 0;
+    (opens && last.trim_end() == "}" && balanced).then_some(core)
+}
+
 /// The fix-up's text `fix` with each of its hunks `mine` (base to fix) that the tip's text `tip` already holds at its place turned
-/// back to the base's lines (the module's doc); `theirs` the tip's hunks (base to tip). None where no hunk is so held.
+/// back to the base's lines (the module's doc), and in a Rust file (`rust`) each inserting whole items the tip holds anywhere;
+/// `theirs` the tip's hunks (base to tip). None where no hunk is so held.
 pub(super) fn unheld(
     base: &str,
     tip: &str,
     fix: &str,
     mine: &[Hunk],
     theirs: &[Hunk],
+    rust: bool,
 ) -> Option<String> {
     let base: Vec<&str> = base.split_inclusive('\n').collect();
     let tip: Vec<&str> = tip.split_inclusive('\n').collect();
@@ -91,7 +119,9 @@ pub(super) fn unheld(
             && holds(there, added)
             && !holds(&base[lo..hi], added)
             && !holds(there, removed);
-        if held {
+        // 468 T270: whole items the tip laid anywhere, the base nowhere
+        let far = || whole(added).is_some_and(|core| holds(&tip, core) && !holds(&base, core));
+        if held || (rust && removed.is_empty() && far()) {
             out.extend(fix.get(from..h.new.0).unwrap_or_default().iter().copied());
             out.extend(removed.iter().copied());
             from = h.new.1;
@@ -142,7 +172,9 @@ fn narrow(clone: &Path, tip: &str, delta: &str) -> Option<(String, Vec<String>)>
         };
         let (mode, old, new) = (m[1], m[2], m[3]);
         let mine = diff(old, new);
-        let Some(fix) = unheld(&text(old), &text(&was), &text(new), &mine, &diff(old, &was)) else {
+        let (base, tip) = (text(old), text(&was));
+        let rust = p.ends_with(".rs");
+        let Some(fix) = unheld(&base, &tip, &text(new), &mine, &diff(old, &was), rust) else {
             continue;
         };
         let at = dir.path().join("blob");

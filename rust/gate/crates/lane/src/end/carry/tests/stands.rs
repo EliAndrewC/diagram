@@ -64,3 +64,20 @@ fn a_hunk_staging_holds_at_that_place_is_carried_once() {
     assert_eq!(carried, ours);
     assert_eq!(git(p, &["show", &format!("{to}:other.rs")]), "mended");
 }
+
+/// 468 T270: `staging` laid the fix-up's whole test far from where the fix-up puts it - after the file's `use`, 6 base lines above
+/// the fix-up's insertion past the last `}` - so git's merge reads two insertions apart; the carry still holds the test once.
+#[test]
+fn a_whole_item_staging_holds_far_from_that_place_is_carried_once() {
+    let held = test("owed_a_tree", "assert_eq!(x, 1);");
+    let ours = base().replacen("use super::*;\n", &format!("use super::*;\n{held}"), 1);
+    let theirs = format!("{}{held}", base());
+    let (dir, fix) = world("lane-end-carry-stands-far", &ours, &theirs);
+    let p: &Path = dir.path();
+    let to = onto(p, &fix, "lane-224", "t", &|| ()).unwrap();
+    let carried = git(p, &["show", &format!("{to}:{FILE}")]) + "\n";
+    assert_eq!(carried.matches("fn owed_a_tree()").count(), 1, "{carried}");
+    assert_eq!(carried, ours);
+    let said = git(p, &["log", "-1", "--format=%B", &to]);
+    assert!(said.contains("Left out") && said.contains(FILE), "{said}");
+}

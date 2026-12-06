@@ -287,14 +287,14 @@ fn put(
     for _ in 0..TRIES {
         let tip =
             branches::tip(clone, STAGING)?.ok_or_else(|| format!("{STAGING} does not exist"))?;
-        // 468 T265: a hunk the tip already holds at its place left out of the delta, never laid twice
+        // 468 T265, T270: a hunk the tip already holds at its place, or whole items anywhere, left out of the delta, never laid twice
         let (delta, left) = stands::narrowed(clone, &tip, delta);
         let delta = delta.as_str();
         let message = if left.is_empty() {
             message.clone()
         } else {
             format!(
-                "{message}Left out, staging already holding them at their place (468 T265): hunks of {}.\n",
+                "{message}Left out, staging already holding them at their place or as whole items (468 T265, T270): hunks of {}.\n",
                 left.join(", ")
             )
         };

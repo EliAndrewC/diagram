@@ -4,7 +4,7 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{commit, git, repo};
 
-use super::{at, hunks, narrowed, unheld, Hunk};
+use super::{at, hunks, narrowed, unheld, whole, Hunk};
 
 /// Lines `a..=b` numbered, one a line.
 fn lines(a: usize, b: usize) -> String {
@@ -34,7 +34,7 @@ fn diff(a: &str, b: &str) -> Vec<Hunk> {
 
 /// [`unheld`] over the three texts, each side's hunks from git.
 fn left(base: &str, tip: &str, fix: &str) -> Option<String> {
-    unheld(base, tip, fix, &diff(base, fix), &diff(base, tip))
+    unheld(base, tip, fix, &diff(base, fix), &diff(base, tip), false)
 }
 
 #[test]
@@ -183,4 +183,63 @@ fn a_delta_is_narrowed_by_its_held_hunks_into_a_commit_on_its_parent() {
         narrowed(p, &tip, "nothing"),
         ("nothing".to_owned(), Vec::new())
     );
+}
+
+/// [`unheld`] over the three texts of a Rust file (468 T270).
+fn left_rs(base: &str, tip: &str, fix: &str) -> Option<String> {
+    unheld(base, tip, fix, &diff(base, fix), &diff(base, tip), true)
+}
+
+/// 468 T270: in a Rust file, whole items the tip laid anywhere - 4 base lines off and further - are turned back.
+#[test]
+fn whole_items_the_tip_holds_anywhere_in_a_rust_file_are_turned_back() {
+    let item = "\n/// t's doc\n#[test]\nfn t() {\n    y;\n}\n";
+    let base = format!("{}fn a() {{\n    x;\n}}\n", lines(1, 20));
+    let fix = format!("{base}{item}");
+    // laid 4 base lines above the fix-up's place (just past NEAR), and at the top
+    for at in ["19\n", "1\n"] {
+        let tip = base.replacen(at, &format!("{at}{item}"), 1);
+        assert_eq!(left_rs(&base, &tip, &fix).as_deref(), Some(base.as_str()));
+        // the same text outside a Rust file is carried (T265's rule alone)
+        assert_eq!(left(&base, &tip, &fix), None);
+    }
+    // the base holding it already: a second copy meant, carried
+    let both = format!("{base}{item}");
+    assert_eq!(
+        left_rs(&both, &format!("{item}{both}"), &format!("{both}{item}")),
+        None
+    );
+    // a hunk that also removes a line is carried
+    let tip = base.replacen("1\n", &format!("1\n{item}"), 1);
+    let fix = format!("{}{item}", base.replace("    x;\n}\n", "}\n"));
+    assert_eq!(left_rs(&base, &tip, &fix), None);
+}
+
+#[test]
+fn only_whole_items_are_read_as_whole() {
+    let w = |s: &str| {
+        let v: Vec<&str> = s.split_inclusive('\n').collect();
+        whole(&v).map(<[&str]>::concat)
+    };
+    assert_eq!(
+        w("\nfn t() {\n    y;\n}\n\n").as_deref(),
+        Some("fn t() {\n    y;\n}\n")
+    );
+    assert_eq!(
+        w("fn a() {}\n\nimpl B {\n    fn c() {}\n}\n").as_deref(),
+        Some("fn a() {}\n\nimpl B {\n    fn c() {}\n}\n")
+    );
+    for not in [
+        "\n\n",
+        "    fn t() {\n    }\n",
+        "}\n\nfn t() {\n    y;\n",
+        "}\nfn t() {\n}\n",
+        "fn t() {\n    y;\n",
+        "fn t() {\n    y; }\n    z;\n",
+        "fn t() }\n{\n}\n",
+        "fn t() {{\n}\n",
+        "let x = 1;\n",
+    ] {
+        assert_eq!(w(not), None, "{not:?}");
+    }
 }
