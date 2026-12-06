@@ -7,16 +7,17 @@
 //! Each crate in turn: every pass the lint runs ([`super::passes`]) with clippy's `--fix` (the machine-applicable suggestions only -
 //! clippy's own rule), then the format `make format` writes (`assertline::format_crate`), then THE STRICT LINT, the gate's own
 //! passes under `-D warnings` ([`super::linted`], 468 T93). A step that fails ends that crate's fix (its later steps not run), the
-//! reply red and naming it, and the next crate is fixed all the same. No `-D warnings` in the fix passes: under it a lint is an
+//! reply red and naming it, and the next crate is fixed all the same - but a failure that broke the crate's build first puts its
+//! files back as the call found them (468 T238, [`failed`]). No `-D warnings` in the fix passes: under it a lint is an
 //! error, and cargo's fix backs out a file whose fixed build still errs - so their exit 0 says nothing of what clippy left, and the
 //! strict lint after the format is what does: a call's exit 0 says its crates now lint clean and are formatted, which the lane's
 //! head start reads to take its commit as the batch's fix-up with no builder (the lane crate's `fixup/head.rs`). Every call takes
 //! the small lane, as a lint pass does (461 T258; one crate alone measured 0.08-0.66 GiB, `dev/measurements/2026-11-27/lint-memory/`).
 
 use std::fmt::Write as _;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
-use super::super::run::cargo_small;
+use super::super::run::{cargo_small, Ran};
 use super::super::{assertline, crates, shown, World};
 use crate::Reply;
 
@@ -35,19 +36,61 @@ pub(in crate::rustc) fn allowed(held: &[&str]) -> Vec<String> {
         .collect()
 }
 
+/// The Rust sources under `dir` (no `target`, no dot directory) with their bytes, as a crate's fix found them (468 T238).
+fn sources(dir: &Path) -> Vec<(PathBuf, Vec<u8>)> {
+    let mut out = Vec::new();
+    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let (path, name) = (e.path(), e.file_name());
+        let skip = name == "target" || name.to_string_lossy().starts_with('.');
+        if path.is_dir() && !skip {
+            out.extend(sources(&path));
+        } else if path.extension().is_some_and(|x| x == "rs") {
+            out.extend(std::fs::read(&path).ok().map(|b| (path, b)));
+        }
+    }
+    out
+}
+
+/// THE BUILD-BREAKING FIX ROLLED BACK (468 T238; lane-220's r264, 2026-12-05): `ran`'s words where its step failed, and, where the
+/// crate's build broke - any fix pass's failure, which no `-D warnings` can cause, or a compiler error (`error[E`) under the strict
+/// lint - its files put back as `found` held them, so a fix that broke the build is never handed on (the lane's head start commits
+/// what the call leaves): the red reaches the builder as the gate named it. A lint alone the strict lint names keeps the fixes.
+/// WHY: lane-220's lib pass took out as unused an import a test still used (E0432), and that broken commit was the builder's head
+/// start - 470 T134's `tool_moved` against 461 T153's test, which one pass of clippy cannot mend.
+fn failed(ran: &Ran, step: &str, broke: bool, found: &[(PathBuf, Vec<u8>)]) -> (i32, String) {
+    let broke = broke || format!("{}{}", ran.stdout, ran.stderr).contains("error[E");
+    let undone = found
+        .iter()
+        .filter(|(p, b)| broke && std::fs::read(p).ok().as_ref() != Some(b))
+        .filter(|(p, b)| std::fs::write(p, b).is_ok())
+        .count();
+    let back = if broke {
+        format!(
+            ": its build broken, its fixes rolled back, {undone} file(s) as the call found them"
+        )
+    } else {
+        String::new()
+    };
+    (
+        ran.code,
+        format!(
+            "{step}clippy exit {}{back})\n{}{}",
+            ran.code, ran.stdout, ran.stderr
+        ),
+    )
+}
+
 /// One crate's fix: its passes with `--fix`, then its format, then its strict lint; the exit and the words of the first that failed,
-/// 0 where none did.
+/// 0 where none did - a failure that broke the crate's build leaving its files as the call found them ([`failed`]).
 fn fixed(world: &World, manifest: &Path) -> (i32, String) {
+    let found = sources(manifest.parent().unwrap_or(&world.root));
     let after = allowed(&HELD_BACK);
     let after: Vec<&str> = after.iter().map(String::as_str).collect();
     for words in super::passes(manifest) {
         let all = [words, &FIX].concat();
         let ran = cargo_small(world, &all, manifest, &after);
         if ran.code != 0 {
-            return (
-                ran.code,
-                format!("clippy exit {})\n{}{}", ran.code, ran.stdout, ran.stderr),
-            );
+            return failed(&ran, "", true, &found);
         }
     }
     let ran = assertline::format_crate(world, manifest);
@@ -60,12 +103,11 @@ fn fixed(world: &World, manifest: &Path) -> (i32, String) {
     // the strict lint (468 T93, the module's doc): what the fix passes' exit cannot say
     let (ran, _) = super::linted(world, manifest, None);
     if ran.code != 0 {
-        return (
-            ran.code,
-            format!(
-                "still red under -D warnings after the fixes: clippy exit {})\n{}{}",
-                ran.code, ran.stdout, ran.stderr
-            ),
+        return failed(
+            &ran,
+            "still red under -D warnings after the fixes: ",
+            false,
+            &found,
         );
     }
     (0, String::new())

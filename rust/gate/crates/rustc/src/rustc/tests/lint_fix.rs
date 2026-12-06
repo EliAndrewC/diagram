@@ -66,7 +66,7 @@ fn a_crate_clippy_cannot_fix_is_red_and_the_next_crate_is_still_fixed() {
     );
     assert_eq!(done.code, 1);
     assert!(done.stderr.contains(
-        "rust-checks: lint --fix FAILED on rust/a (clippy exit 101)\nerror: could not compile"
+        "rust-checks: lint --fix FAILED on rust/a (clippy exit 101: its build broken, its fixes rolled back, 0 file(s) as the call found them)\nerror: could not compile"
     ));
     // its first pass failed, so neither its second pass nor its format ran; the next crate's every pass did
     let a: Vec<String> = asked(&world)
@@ -136,4 +136,69 @@ fn a_crate_whose_format_fails_after_its_fix_is_red_and_named() {
         done.stderr
     );
     assert!(done.stdout.contains("rust-checks: lint --fix on rust/b:"));
+}
+
+/// 468 T238: a fake cargo whose fix passes of `rust/a` rewrite its `lib.rs`, `then` the case arms after it.
+fn rewriting(root: &std::path::Path, then: &str) -> String {
+    let lib = root.join("rust/a/src/lib.rs");
+    format!(
+        "case \"$*\" in {then} *--fix*/rust/a/*) printf 'fixed\\n' > '{}'; exit 0;; esac\nexit 0",
+        lib.display()
+    )
+}
+
+#[test]
+fn a_crate_whose_fixes_break_its_build_in_a_later_fix_pass_is_left_as_the_call_found_it() {
+    // 468 T238, lane-220's r264: the lib pass took an import out as unused that a test still used (E0432), so the crate failed and its
+    // broken fix went on as the builder's head start; now the call leaves it as it found it, and the red goes on as the gate named it
+    let (root, ..) = two_crates();
+    let then =
+        "*--all-features*--fix*/rust/a/*) echo 'error[E0432]: unresolved import' >&2; exit 101;;";
+    let world = world_with(&root, &rewriting(&root, then));
+    let done = dispatch(
+        &world,
+        &words(&["lint", "--fix", "--crate", "rust/a rust/b"]),
+    );
+    assert_eq!(done.code, 1);
+    assert!(done.stderr.contains("rust-checks: lint --fix FAILED on rust/a (clippy exit 101: its build broken, its fixes rolled back, 1 file(s) as the call found them)\nerror[E0432]"), "{}", done.stderr);
+    assert_eq!(
+        std::fs::read_to_string(root.join("rust/a/src/lib.rs")).unwrap(),
+        "//! x\n"
+    );
+    assert!(done.stdout.contains("rust-checks: lint --fix on rust/b:"));
+}
+
+#[test]
+fn a_crate_whose_fixes_break_its_build_under_the_strict_lint_is_left_as_the_call_found_it() {
+    let (root, ..) = two_crates();
+    let then = "clippy*json*/rust/a/*) echo 'error[E0432]: unresolved import' >&2; exit 101;;";
+    let world = world_with(&root, &rewriting(&root, then));
+    let done = dispatch(&world, &words(&["lint", "--fix", "--crate", "rust/a"]));
+    assert_eq!(done.code, 1);
+    assert!(done.stderr.contains("(still red under -D warnings after the fixes: clippy exit 101: its build broken, its fixes rolled back, 1 file(s) as the call found them)"), "{}", done.stderr);
+    assert_eq!(
+        std::fs::read_to_string(root.join("rust/a/src/lib.rs")).unwrap(),
+        "//! x\n"
+    );
+}
+
+#[test]
+fn a_crate_still_red_in_a_lint_alone_keeps_its_fixes() {
+    // a lint clippy cannot fix by machine breaks no build: what it did fix stays, the builder's head start
+    let (root, ..) = two_crates();
+    let then =
+        "clippy*json*/rust/a/*) echo 'error: this function has too many lines' >&2; exit 101;;";
+    let world = world_with(&root, &rewriting(&root, then));
+    let done = dispatch(&world, &words(&["lint", "--fix", "--crate", "rust/a"]));
+    assert_eq!(done.code, 1);
+    assert!(
+        done.stderr
+            .contains("(still red under -D warnings after the fixes: clippy exit 101)\n"),
+        "{}",
+        done.stderr
+    );
+    assert_eq!(
+        std::fs::read_to_string(root.join("rust/a/src/lib.rs")).unwrap(),
+        "fixed\n"
+    );
 }
