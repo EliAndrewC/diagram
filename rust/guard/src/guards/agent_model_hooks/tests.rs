@@ -1,4 +1,5 @@
-//! The decider over a fixture repository (`tests/hooks/test-agent-model-hooks.sh`, replayed through the shim, is the verdict).
+//! The decider over a fixture tree of the develop branch layout (`tests/hooks/test-agent-model-hooks.sh`, replayed through the
+//! shim, is the verdict).
 
 use std::path::{Path, PathBuf};
 
@@ -7,22 +8,41 @@ use serde_json::{json, Value};
 use super::{decide, judge};
 use crate::protocol::{Answer, Event};
 use crate::shared::session::Session;
-use crate::shared::tool::ask;
 
+/// The develop branch layout from the files alone (463 T014): a main checkout `diagram/` whose `.git` is the one registry, the
+/// coordinator's entry first, and two trees under `.worktrees/` - `coordinator` and `b1`. Returns the tree `b1`, holding
+/// `quote-check`'s file; no git is started.
 fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
     crate::shared::log::quiet();
     let d = crate::shared::tempdir::TempDir::new(&format!("guard-agentmodel-{tag}"));
-    std::fs::create_dir_all(d.join(".claude/agents")).unwrap();
-    assert!(ask(
-        Path::new("/"),
-        "git",
-        &["init", "-q", &d.to_string_lossy()],
-        ""
-    )
-    .ok());
-    std::fs::write(d.join(".claude/agents/quote-check.md"), "x").unwrap();
-    let held = d.canonicalize().unwrap();
-    d.hold(held)
+    let main = d.canonicalize().unwrap().join("diagram");
+    let common = main.join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    let (coordinator, b1) = (
+        main.join(".worktrees/coordinator"),
+        main.join(".worktrees/b1"),
+    );
+    worktree(&common, &coordinator, "coordinator");
+    worktree(&common, &b1, "b1");
+    let entry = crate::shared::builder_pool::Tree {
+        tree: coordinator,
+        feature: String::new(),
+        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::shared::builder_pool::write(&common, &[entry]).unwrap();
+    std::fs::write(b1.join(".claude/agents/quote-check.md"), "x").unwrap();
+    d.hold(b1)
+}
+
+/// A worktree at `tree` of the repository whose common directory is `common`, from the files alone: its `.git` a FILE naming
+/// `common/worktrees/<id>`, whose `commondir` is `../..` (463 T014: in the new layout a tree's `.git` is never a directory).
+fn worktree(common: &Path, tree: &Path, id: &str) {
+    let gd = common.join("worktrees").join(id);
+    std::fs::create_dir_all(&gd).unwrap();
+    std::fs::create_dir_all(tree.join(".claude/agents")).unwrap();
+    std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
 }
 
 fn run(tool: &str, input: &Value, at: &Path) -> Vec<Answer> {
@@ -225,63 +245,17 @@ fn outside_a_repository_the_trees_scripts_are_asked() {
 }
 
 #[test]
-fn the_sessions_clone_says_what_is_pinned() {
-    let at = world("clone");
-    let mine = at.join(".clones/mine/.claude/agents");
-    std::fs::create_dir_all(&mine).unwrap();
-    std::fs::write(mine.join("only-here.md"), "x").unwrap();
-    std::fs::create_dir_all(at.join(".clones/.session-clones")).unwrap();
-    std::fs::write(
-        at.join(".clones/.session-clones/s-am"),
-        at.join(".clones/mine").to_string_lossy().as_bytes(),
-    )
-    .unwrap();
-    let e = Event {
-        name: "PreToolUse".to_owned(),
-        input: json!({"tool_name": "Agent", "session_id": "s-am", "cwd": at, "tool_input": {"subagent_type": "only-here"}}),
-    };
-    let main = at.to_string_lossy().into_owned();
-    let session = Session::with_env(&e.input, |k| (k == "CLONE_MAIN").then(|| main.clone()));
-    assert!(judge(&e, &session, &at).is_empty());
-}
-
-/// A worktree at `tree` of the repository whose common directory is `common`, from the files alone: its `.git` a FILE naming
-/// `common/worktrees/<id>`, whose `commondir` is `../..` (463 T014: in the new layout a tree's `.git` is never a directory).
-fn worktree(common: &Path, tree: &Path, id: &str) {
-    let gd = common.join("worktrees").join(id);
-    std::fs::create_dir_all(&gd).unwrap();
-    std::fs::create_dir_all(tree.join(".claude/agents")).unwrap();
-    std::fs::write(gd.join("commondir"), "../..\n").unwrap();
-    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
-}
-
-#[test]
-fn in_the_new_layout_the_coordinators_tree_or_the_tree_itself_says_what_is_pinned() {
+fn the_coordinators_tree_or_the_tree_itself_says_what_is_pinned() {
     // 463 T014 (FR-008): a session the registry's coordinator entry answers reads that tree's agents; a dispatch with no session
     // reads the tree its `cwd` stands in, found from the files (a `.git` file) with no git started
-    let d = crate::shared::tempdir::TempDir::new("guard-agentmodel-layout");
-    let main = d.canonicalize().unwrap().join("diagram");
-    let common = main.join(".git");
-    std::fs::create_dir_all(&common).unwrap();
-    let (coordinator, b1) = (
-        main.join(".worktrees/coordinator"),
-        main.join(".worktrees/b1"),
-    );
-    worktree(&common, &coordinator, "coordinator");
-    worktree(&common, &b1, "b1");
-    let entry = crate::shared::builder_pool::Tree {
-        tree: coordinator.clone(),
-        feature: String::new(),
-        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    crate::shared::builder_pool::write(&common, &[entry]).unwrap();
+    let b1 = world("layout");
+    let coordinator = b1.with_file_name("coordinator");
     std::fs::write(coordinator.join(".claude/agents/coordinators.md"), "x").unwrap();
     std::fs::write(b1.join(".claude/agents/builders.md"), "x").unwrap();
     let dispatch = |id: &str, kind: &str| {
         let e = Event {
             name: "PreToolUse".to_owned(),
-            input: json!({"tool_name": "Agent", "session_id": id, "cwd": b1, "tool_input": {"subagent_type": kind}}),
+            input: json!({"tool_name": "Agent", "session_id": id, "cwd": &*b1, "tool_input": {"subagent_type": kind}}),
         };
         judge(
             &e,

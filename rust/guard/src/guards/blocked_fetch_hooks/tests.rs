@@ -1,4 +1,4 @@
-//! The decider over a scratch tree and clone, the attempts written in process to the clone's log (feature 449 T145; `tests/hooks/test-blocked-fetch-hooks.sh`, replayed through the shim, runs the binary).
+//! The decider over a scratch tree and a pool tree of the develop branch layout, the attempts written in process to the pool tree's log (feature 449 T145; `tests/hooks/test-blocked-fetch-hooks.sh`, replayed through the shim, runs the binary).
 
 use std::path::{Path, PathBuf};
 
@@ -12,22 +12,45 @@ use crate::shared::sha256;
 
 const LIST: &str = r#"{"domains": [{"domain": "Bad.Example.", "reason": "machine text", "approved": {"date": "2026-10-02", "words": "block it"}}]}"#;
 
-/// A tree holding the list, and a clone beside it whose attempts log starts with `log`.
+/// The pool tree a session works in, whose attempts log the guard writes.
+const B1: &str = "main/.worktrees/b1";
+
+/// The guard's tree `tree/` holding the list, and the develop branch layout from the files alone (463 T014): a main checkout
+/// `main/` whose `.git` is the one registry, the coordinator's entry first, and two trees under `.worktrees/` - `coordinator` and
+/// `b1` ([`B1`]), whose attempts log starts with `log`. Returns `b1`'s path as a `cwd`.
 fn world(tag: &str, log: &str) -> (crate::shared::tempdir::Held<PathBuf>, String) {
     crate::shared::log::quiet();
     let d = crate::shared::tempdir::TempDir::new(&format!("guard-fetch-{tag}"));
-    std::fs::create_dir_all(d.join("tree/research")).unwrap();
-    std::fs::create_dir_all(d.join(".clones/c/.git")).unwrap();
-    std::fs::create_dir_all(d.join(".clones/c/research")).unwrap();
-    std::fs::create_dir_all(d.join("mirror/.git")).unwrap();
     let (keep, d) = {
         let canon = d.canonicalize().unwrap();
         (d, canon)
     };
+    std::fs::create_dir_all(d.join("tree/research")).unwrap();
     std::fs::write(d.join("tree/research/blocked-domains.json"), LIST).unwrap();
-    std::fs::write(d.join(".clones/c/research/source-attempts.jsonl"), log).unwrap();
-    let clone = d.join(".clones/c").to_string_lossy().into_owned();
-    (keep.hold(d), clone)
+    let common = d.join("main/.git");
+    let coordinator = d.join("main/.worktrees/coordinator");
+    worktree(&common, &coordinator, "coordinator");
+    worktree(&common, &d.join(B1), "b1");
+    let entry = crate::shared::builder_pool::Tree {
+        tree: coordinator,
+        feature: String::new(),
+        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::shared::builder_pool::write(&common, &[entry]).unwrap();
+    std::fs::write(d.join(B1).join("research/source-attempts.jsonl"), log).unwrap();
+    let tree = d.join(B1).to_string_lossy().into_owned();
+    (keep.hold(d), tree)
+}
+
+/// A worktree at `tree` of the repository whose common directory is `common`, as git writes one: its `.git` a FILE naming
+/// `common/worktrees/<id>`, whose `commondir` is `../..` (463 T014: in the new layout a tree's `.git` is never a directory).
+fn worktree(common: &Path, tree: &Path, id: &str) {
+    let gd = common.join("worktrees").join(id);
+    std::fs::create_dir_all(&gd).unwrap();
+    std::fs::create_dir_all(tree.join("research")).unwrap();
+    std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
 }
 
 fn event(tool: &str, input: &Value, at: &str) -> Event {
@@ -64,9 +87,9 @@ fn refused(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Refuse(t)] if t.contains(words))
 }
 
-/// The attempts the clone's log holds, one JSON line each.
+/// The attempts the tree's log holds, one JSON line each.
 fn logged(d: &Path) -> Vec<Value> {
-    std::fs::read_to_string(d.join(".clones/c/research/source-attempts.jsonl"))
+    std::fs::read_to_string(d.join(B1).join("research/source-attempts.jsonl"))
         .unwrap_or_default()
         .lines()
         .filter_map(|l| serde_json::from_str(l).ok())
@@ -161,7 +184,7 @@ fn what_the_guard_does_not_record() {
         "for n in 3 9; do curl -sL https://a.org/p-$n.pdf; done",
         &at,
     );
-    web(&d, "https://a.org/c", &d.join("mirror").to_string_lossy());
+    web(&d, "https://a.org/c", &d.join("main").to_string_lossy());
     web(&d, "", &at);
     bash(&d, "wget -qO- a.org/x", &at);
     assert!(logged(&d).is_empty());
@@ -307,37 +330,13 @@ fn a_url_tried_before_and_archived_says_its_attempts_then_the_archive() {
     assert!(said, "{got:?}");
 }
 
-/// A worktree at `tree` of the repository whose common directory is `common`, as git writes one: its `.git` a FILE naming
-/// `common/worktrees/<id>`, whose `commondir` is `../..` (463 T014: in the new layout a tree's `.git` is never a directory).
-fn worktree(common: &Path, tree: &Path, id: &str) {
-    let gd = common.join("worktrees").join(id);
-    std::fs::create_dir_all(&gd).unwrap();
-    std::fs::create_dir_all(tree.join("research")).unwrap();
-    std::fs::write(gd.join("commondir"), "../..\n").unwrap();
-    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
-}
-
 #[test]
-fn a_tree_of_the_new_layout_is_the_clone_a_fetch_is_recorded_in() {
+fn a_tree_of_the_layout_is_the_one_a_fetch_is_recorded_in() {
     // 463 T014 (FR-008): `/diagram/.worktrees/<role>` stands in no `.clones/`; the layout resolver names it a work tree, and the
     // main checkout, which holds the common directory, stays the mirror nothing is recorded in
     let (d, _) = world("layout", "");
     let main = d.join("main");
-    let common = main.join(".git");
-    std::fs::create_dir_all(&common).unwrap();
-    let (coordinator, b1) = (
-        main.join(".worktrees/coordinator"),
-        main.join(".worktrees/b1"),
-    );
-    worktree(&common, &coordinator, "coordinator");
-    worktree(&common, &b1, "b1");
-    let entry = crate::shared::builder_pool::Tree {
-        tree: coordinator.clone(),
-        feature: String::new(),
-        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    crate::shared::builder_pool::write(&common, &[entry]).unwrap();
+    let (coordinator, b1) = (main.join(".worktrees/coordinator"), d.join(B1));
     std::fs::create_dir_all(coordinator.join("rust/guard")).unwrap();
     let at = |p: &Path| p.to_string_lossy().into_owned();
     assert_eq!(
@@ -354,4 +353,22 @@ fn a_tree_of_the_new_layout_is_the_clone_a_fetch_is_recorded_in() {
     assert_eq!(log(&coordinator).lines().count(), 1);
     web(&d, "https://a.org/1", &at(&main));
     assert!(log(&main).is_empty() && log(&b1).is_empty());
+}
+
+/// THE OLD SHAPE'S ONE CASE, kept until `clone_of`'s clones-directory arm goes (476 T101; step 11's R0 removes the
+/// resolver's old arm first): in no develop branch layout a clone is a repository under `.clones/`, and the mirror is none - only
+/// the old shape reaches it, and it is that arm's only test.
+#[test]
+fn in_the_old_shape_a_clone_under_the_clones_directory_is_the_tree() {
+    let d = crate::shared::tempdir::TempDir::new("guard-fetch-old");
+    let canon = d.canonicalize().unwrap();
+    let d = d.hold(canon);
+    std::fs::create_dir_all(d.join("m/.git")).unwrap();
+    std::fs::create_dir_all(d.join("m/.clones/c/.git")).unwrap();
+    let at = |p: &str| d.join(p).to_string_lossy().into_owned();
+    assert_eq!(
+        clone_of(&at("m/.clones/c"), &d),
+        Some(d.join("m/.clones/c"))
+    );
+    assert_eq!(clone_of(&at("m"), &d), None);
 }

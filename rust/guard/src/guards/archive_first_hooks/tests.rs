@@ -12,17 +12,32 @@ use crate::shared::sha256::hex;
 
 const URL: &str = "https://example.org/page";
 
-/// A repository whose archive holds `URL`, and a store with its text.
+/// The tree a session works in: a pool tree of the develop branch layout.
+const TREE: &str = "repo/.worktrees/b1";
+
+/// The develop branch layout from the files alone (463 T014): a main checkout `repo/` whose `.git` is the one registry, the
+/// coordinator's entry first, and two trees under `.worktrees/` - `coordinator` and `b1` ([`TREE`]), whose archive holds `URL` -
+/// and a store with its text.
 fn world(tag: &str) -> crate::shared::tempdir::TempDir {
     crate::shared::log::quiet();
     let d = crate::shared::tempdir::TempDir::new(&format!("guard-archive-{tag}"));
+    let common = d.join("repo/.git");
+    let coordinator = d.join("repo/.worktrees/coordinator");
+    worktree(&common, &coordinator, "coordinator");
+    worktree(&common, &d.join(TREE), "b1");
+    let entry = crate::shared::builder_pool::Tree {
+        tree: coordinator,
+        feature: String::new(),
+        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::shared::builder_pool::write(&common, &[entry]).unwrap();
     let uid: String = hex(URL.as_bytes()).chars().take(12).collect();
     let (row, cap) = (
-        d.join("repo/research/archive").join(&uid[..2]),
+        d.join(TREE).join("research/archive").join(&uid[..2]),
         d.join("store/ab/capture"),
     );
     std::fs::create_dir_all(&row).unwrap();
-    std::fs::create_dir_all(d.join("repo/.git")).unwrap();
     std::fs::create_dir_all(&cap).unwrap();
     std::fs::write(
         row.join(format!("{uid}.json")),
@@ -42,7 +57,7 @@ fn fetch(d: &Path, url: &str, agent: &str) -> Vec<Answer> {
     judge(
         &e,
         &Session::from_input(&e.input),
-        &d.join("repo"),
+        &d.join(TREE),
         &d.join("state"),
         Some(&store),
     )
@@ -75,7 +90,7 @@ fn the_first_fetch_is_refused_and_the_same_actors_second_passes() {
     assert!(judge(
         &other,
         &Session::from_input(&other.input),
-        &d.join("repo"),
+        &d.join(TREE),
         &d.join("state"),
         None
     )
@@ -87,34 +102,10 @@ fn what_the_archive_does_not_hold_passes() {
     let d = world("unheld");
     assert!(fetch(&d, "https://example.org/other", "a").is_empty());
     assert!(fetch(&d, "ftp://example.org/page", "a").is_empty());
-    assert!(held(URL, &d.join("repo"), Some("/no/such/store")).is_none());
+    assert!(held(URL, &d.join(TREE), Some("/no/such/store")).is_none());
     let text = d.join("store/ab/capture/text.txt");
     std::fs::write(&text, "").unwrap();
     assert!(fetch(&d, URL, "a").is_empty());
-}
-
-#[test]
-fn a_clone_finds_its_mirrors_store_and_the_entry_runs() {
-    let d = world("mirror");
-    let clone = d.join("repo/.clones/x");
-    let uid: String = hex(URL.as_bytes()).chars().take(12).collect();
-    let row = clone.join("research/archive").join(&uid[..2]);
-    std::fs::create_dir_all(&row).unwrap();
-    std::fs::write(
-        row.join(format!("{uid}.json")),
-        json!({"path": "p"}).to_string(),
-    )
-    .unwrap();
-    let text = d.join("repo/.specify/source-archive/p");
-    std::fs::create_dir_all(&text).unwrap();
-    std::fs::write(text.join("text.txt"), "t").unwrap();
-    let found = held(URL, &clone, None).unwrap();
-    assert!(found.0.contains(".specify/source-archive/p/text.txt") && found.1.is_empty());
-    let e = Event {
-        name: "PreToolUse".to_owned(),
-        input: json!({"tool_input": {"url": "ftp://x"}}),
-    };
-    assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
 
 /// A worktree at `tree` of the repository whose common directory is `common`, as git writes one: its `.git` a FILE naming
@@ -133,16 +124,7 @@ fn a_tree_of_the_new_layout_finds_the_main_checkouts_store() {
     // layout resolver from the tree's `.git` file, never by the tree's parent's name
     let d = world("layout");
     let repo = d.join("repo");
-    let common = repo.join(".git");
     let coordinator = repo.join(".worktrees/coordinator");
-    worktree(&common, &coordinator, "coordinator");
-    let entry = crate::shared::builder_pool::Tree {
-        tree: coordinator.clone(),
-        feature: String::new(),
-        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    crate::shared::builder_pool::write(&common, &[entry]).unwrap();
     let uid: String = hex(URL.as_bytes()).chars().take(12).collect();
     let row = coordinator.join("research/archive").join(&uid[..2]);
     std::fs::create_dir_all(&row).unwrap();
@@ -170,11 +152,26 @@ fn a_tree_of_the_new_layout_finds_the_main_checkouts_store() {
         None,
     );
     assert!(matches!(&got[..], [Answer::Refuse(t)] if t.contains("captured 2026-12-01")));
+    // a row with no capture date says none
+    std::fs::write(
+        row.join(format!("{uid}.json")),
+        json!({"path": "p"}).to_string(),
+    )
+    .unwrap();
+    assert!(held(URL, &coordinator, None).is_some_and(|f| f.1.is_empty()));
+    // the hook's entry runs
+    let e = Event {
+        name: "PreToolUse".to_owned(),
+        input: json!({"tool_input": {"url": "ftp://x"}}),
+    };
+    assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
 
+/// THE OLD SHAPE'S ONE CASE, kept until `held`'s clones-directory arm goes (476 T101; step 11's R0 removes the resolver's
+/// old arm first): with no `.git` above it the store is still found by the `.clones/` cut - only the old shape reaches it, and it is
+/// that arm's only test.
 #[test]
 fn outside_any_repository_the_clones_directory_still_names_the_mirror() {
-    // no `.git` above it: the store is still found by the `.clones/` cut, as before the resolver
     let d = crate::shared::tempdir::TempDir::new("guard-archive-bare");
     let clone = d.join("m/.clones/x");
     let uid: String = hex(URL.as_bytes()).chars().take(12).collect();
