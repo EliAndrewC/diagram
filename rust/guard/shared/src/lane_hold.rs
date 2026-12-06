@@ -121,7 +121,8 @@ pub struct Standing {
     pub hold: Hold,
     /// Seconds; none where the hold's time does not parse.
     pub age_s: Option<f64>,
-    /// The hand-ins waiting on the lane (`lane_wake::waiting`: `origin/main` not asked, the Stop rule's reading).
+    // GUARD_EDIT_OK: feature 468 T230 - fix-up r264: the doc names `Reading::waiting`, `lane_wake::waiting` removed as dead
+    /// The hand-ins waiting on the lane (`lane_wake::Reading::waiting`: `origin/main` not asked, the Stop rule's reading).
     pub waiting: usize,
     /// [`Hold::said`] at the reading's time.
     pub said: String,

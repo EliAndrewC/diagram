@@ -614,16 +614,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         Hold::Quiet | Hold::NoReason | Hold::Held { .. } => None,
         Hold::Named(one) | Hold::Escaped { line: one, .. } => Some(one),
     };
-    match &hold_said {
-        Hold::Quiet | Hold::Named(_) => {}
-        Hold::Escaped { why, .. } => log("escaped", why, HOLD_TOKEN),
-        Hold::NoReason => log(
-            "blocked",
-            "LANE_HOLD_OK with no reason",
-            "LANE_HOLD_OK-no-reason",
-        ),
-        Hold::Held { said, .. } => log("blocked", said, "lane-held-stale"),
-    }
+    // GUARD_EDIT_OK: feature 468 T230 - fix-up r264: the hold rule's record in `hold_logged`, `decide` under clippy's line bar
+    hold_logged(&hold_said, &log);
     let handover_said = handover_stop(event, session, root.as_deref(), clone);
     // ONE block for every rule: each refused stop is a wake of the coordinator's whole context (540k-966k tokens, D9)
     let mut block: String = [
@@ -647,6 +639,22 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         .into_iter()
         .chain(wait)
         .collect()
+}
+
+// GUARD_EDIT_OK: feature 468 T230 - fix-up r264 (lane-220): the hold rule's record moved out of `decide`, past clippy's line bar
+/// The hold rule's answer on the guard log (`log`, [`decide`]'s): an escape, a missing reason or a stale hold's block; a quiet or
+/// named hold records nothing.
+fn hold_logged(said: &Hold, log: &dyn Fn(&str, &str, &str)) {
+    match said {
+        Hold::Quiet | Hold::Named(_) => {}
+        Hold::Escaped { why, .. } => log("escaped", why, HOLD_TOKEN),
+        Hold::NoReason => log(
+            "blocked",
+            "LANE_HOLD_OK with no reason",
+            "LANE_HOLD_OK-no-reason",
+        ),
+        Hold::Held { said, .. } => log("blocked", said, "lane-held-stale"),
+    }
 }
 
 /// A refused base's wait line, said once while its text is unchanged (`shared::once`: the same pair of tips says nothing again).

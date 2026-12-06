@@ -87,6 +87,8 @@ use crate::Reply;
 
 pub(super) mod hung;
 mod stranded;
+#[cfg(test)]
+mod tests;
 
 /// The command's name, its `Phase` step and its make target.
 pub(super) const STEP: &str = "prewarm";

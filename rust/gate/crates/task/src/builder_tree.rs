@@ -508,6 +508,13 @@ fn lane_path(p: &Pool, env: &Env) -> PathBuf {
     land.parent().unwrap_or(&land).join(&env.lane_tree)
 }
 
+/// Whether a new tree would pass the builders' cap. 468 T219: the lane's runners' own builders stand outside the cap as outside the
+/// count - their trees are not counted, and the runner's brief (`env.lane_agent`) takes a new tree past a full pool.
+fn over_cap(p: &Pool, trees: &[Tree], env: &Env) -> bool {
+    let outside = l7r_shared::builder_queue::repairs::runner_held(&p.common, trees).len();
+    !env.lane_agent && builders(trees).saturating_sub(outside) >= env.cap
+}
+
 /// The refusal when every builder's tree is held and the pool is at its cap: each holder and since when, and how to free one.
 fn at_cap(trees: &[Tree], cap: usize, mut notes: String) -> Reply {
     let _ = writeln!(notes, "builder-tree: refused - the pool is at its cap of {cap} (the recorded builder count - make builders-set N= REASON= in the clone raises it - with L7R_BUILDER_POOL over it) and none is free:");
@@ -722,10 +729,7 @@ fn take(
         notes.push_str("builder-tree: refused - no tree handed out. Carry that work to the clone, or take the tree over it: make builder-tree T=<task> DISCARD=\"<why it may go>\" (a new cold tree is not made while a warm one waits)\n");
         return refused(notes);
     }
-    // 468 T219: the lane's runners' own builders stand outside the cap as outside the count - their trees are not counted, and
-    // the runner's brief takes a new tree past a full pool
-    let outside = l7r_shared::builder_queue::repairs::runner_held(&p.common, &trees).len();
-    if !env.lane_agent && builders(&trees).saturating_sub(outside) >= env.cap {
+    if over_cap(p, &trees, env) {
         return at_cap(&trees, env.cap, notes);
     }
     if let Some(refusal) = share.and_then(|s| s.cold(&p.common)) {

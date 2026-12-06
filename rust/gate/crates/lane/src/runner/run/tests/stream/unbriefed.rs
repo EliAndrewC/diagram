@@ -278,3 +278,44 @@ fn a_held_head_start_a_red_reply_joins_starts_the_builder() {
         .iter()
         .all(|x| x["event"] != "linted" || x["fixup"].is_null()));
 }
+
+/// 468 T227 with T93, lane-220's uncovered brief: at the knob's `runner` an early lint red in [`TOOL`], which the head start takes
+/// whole, is held and starts no builder; a `lib` lint red joining it before the gate ends, which the lint fix leaves red, makes the
+/// attempt's end's head start no longer whole - so that end starts the runner's builder, its line naming the gate's whole red.
+#[test]
+fn an_early_red_held_whole_then_joined_by_one_the_head_start_leaves_starts_the_builder_at_the_gate_s_end(
+) {
+    let w = streaming_more("lane-held-joined", &[phase("lint")]);
+    std::fs::write(w.common.join("stream-red"), phase_of(TOOL, "lint")).unwrap();
+    let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
+    let rule = "lint-fix:\n\t@printf 'linted\\n' >> $(CRATE)/a.txt; [ \"$(CRATE)\" != lib ]\n";
+    put(&w.clone, "Makefile", &format!("{makefile}{rule}"));
+    git(&w.clone, &["commit", "-qam", "the lint fix's stand-in"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    w.hand_in("461", "T01", &format!("{TOOL}/a.txt"), "a\n");
+    w.hand_in("461", "T02", "lib/a.txt", "a\n");
+    let (pool, env) = runner_dispatch(&w);
+    let l = Lane {
+        env: &env,
+        ..lane_of(&w)
+    };
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(seen(&w), "early");
+    let lines = w.lane();
+    let early = lines.iter().find(|x| x["event"] == "linted").unwrap();
+    assert_eq!(early["held"], true, "{lines:?}");
+    let owed = ended(&w, "lane-1", "r1");
+    assert_eq!(owed.len(), 1, "{lines:?}");
+    assert_eq!(owed[0]["builder"], pool.to_string_lossy().as_ref());
+    let said = owed[0]["line"].as_str().unwrap();
+    assert!(
+        said.starts_with(&format!(
+            "lane: batch lane-1's fix-up (repair r1), its gate ended ({TOOL} lint, lib lint): "
+        )),
+        "{said}"
+    );
+    assert!(said.contains("ONE fix-up builder is owed (repair r1, kind fixup), its one commit on top of refs/l7r/batch/lane-1 the batch's next attempt - brief it: make builder-brief"), "{said}");
+    assert_eq!(dispatched(&w.lane(), "r1").len(), 1);
+    assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
+}
