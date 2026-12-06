@@ -22,9 +22,10 @@ pub(super) fn executable(path: &Path, text: &str) {
     l7r_gate_core::write_executable(path, text);
 }
 
-/// A clone `<mirror>/.clones/me` with the two prompt files, its record holding questions 0001-0003 (no real pointer: a scratch record).
-pub(super) fn clone(d: &Path) -> String {
-    let root = std::fs::canonicalize(d).unwrap().join(".clones/me");
+/// A tree `<checkout>/.worktrees/me` of the develop branch layout ([`crate::tests::layout_tree`]) with the two prompt files, its record
+/// holding questions 0001-0003 (no real pointer: a scratch record); 476 T43: it was a session clone `<mirror>/.clones/me`.
+pub(super) fn tree(d: &Path) -> String {
+    let (_, root) = crate::tests::layout_tree(d, "me");
     put(
         &root.join("scripts/container/append-system-prompt.md"),
         "the standing authorization\n",
@@ -36,8 +37,12 @@ pub(super) fn clone(d: &Path) -> String {
     for n in ["0001", "0002", "0003"] {
         put(&root.join(format!("research/questions/{n}-q.html")), "");
     }
-    std::fs::create_dir_all(root.join(".git")).unwrap();
     root.to_string_lossy().into_owned()
+}
+
+/// The main checkout of [`tree`]'s tree, which holds the git common directory its sessions' logs are made in.
+pub(super) fn checkout(root: &str) -> &str {
+    root.trim_end_matches("/.worktrees/me")
 }
 
 pub(super) fn ctx<'a>(root: &str, escape: &'a escape_log::Env<'a>) -> Ctx<'a> {
@@ -60,9 +65,9 @@ pub(super) fn write_brief(n: usize) -> String {
 #[test]
 fn the_floor_s_flags_exclude_both_root_files_and_append_the_rules() {
     let d = l7r_gate_core::ci::fixtures::scratch("runner-floor");
-    let root = clone(&d);
+    let root = tree(&d);
     let flags = floor_flags(&format!("{root}/"));
-    let mirror = root.trim_end_matches("/.clones/me");
+    let main = checkout(&root);
     assert_eq!(
         &flags[..4],
         [
@@ -72,9 +77,10 @@ fn the_floor_s_flags_exclude_both_root_files_and_append_the_rules() {
             "Bash,Read,Edit,Write,Grep,Glob,Agent,WebFetch,WebSearch"
         ]
     );
+    // the tree is `<checkout>/.worktrees/me`: no `.clones` in it, so a name's reading left the checkout's CLAUDE.md loaded (463 T058)
     assert_eq!(
         flags[5],
-        format!("{{\"claudeMdExcludes\": [\"{mirror}/CLAUDE.md\", \"{root}/CLAUDE.md\"]}}")
+        format!("{{\"claudeMdExcludes\": [\"{main}/CLAUDE.md\", \"{root}/CLAUDE.md\"]}}")
     );
     assert_eq!(
         flags[6..],
@@ -96,7 +102,7 @@ fn the_floor_s_flags_exclude_both_root_files_and_append_the_rules() {
 #[test]
 fn the_write_cap_admits_refuses_or_lets_a_reason_through() {
     let d = l7r_gate_core::ci::fixtures::scratch("runner-admit");
-    let root = clone(&d);
+    let root = tree(&d);
     let logs = d.join("log").to_string_lossy().into_owned();
     let vars: HashMap<&str, String> = [("GUARD_LOG_DIR", logs.clone())].into_iter().collect();
     let var = |k: &str| vars.get(k).cloned();
@@ -163,7 +169,7 @@ fn the_write_cap_admits_refuses_or_lets_a_reason_through() {
 #[test]
 fn a_session_s_command_and_its_feature() {
     let d = l7r_gate_core::ci::fixtures::scratch("runner-command");
-    let root = clone(&d);
+    let root = tree(&d);
     let esc = escape_log::Env {
         var: &unset_var,
         cwd: PathBuf::from(&root),
@@ -173,6 +179,8 @@ fn a_session_s_command_and_its_feature() {
     let cmd = command(&c, "specs/2-y/b.md", "sid-1");
     assert_eq!(&cmd[..2], ["claude", "-p"]);
     assert!(cmd[2].starts_with("You are a fresh session started to do the work ONE brief describes. Read /specs/2-y/b.md first"));
+    // the page session works in the pages worktree, as `page-session-rules.md` says (476 T43: the prompt said "this clone")
+    assert!(cmd[2].contains("Commit in this tree as you finish each part"));
     assert_eq!(
         &cmd[3..9],
         [
@@ -218,7 +226,8 @@ fn a_session_s_command_and_its_feature() {
 #[test]
 fn the_plan_admits_first_then_makes_each_item() {
     let d = l7r_gate_core::ci::fixtures::scratch("runner-plan");
-    let root = clone(&d);
+    let root = tree(&d);
+    let main = checkout(&root);
     let esc = escape_log::Env {
         var: &unset_var,
         cwd: PathBuf::from(&root),
@@ -255,12 +264,14 @@ fn the_plan_admits_first_then_makes_each_item() {
     assert!(queue[2]["cmd"][2]
         .as_str()
         .unwrap()
-        .contains(&format!("{root}/.git/page-sessions/old-sid/returned.md")));
+        .contains(&format!("{main}/.git/page-sessions/old-sid/returned.md")));
     assert!(!queue[3]["cmd"][2].as_str().unwrap().contains("returned"));
     assert_eq!(queue[3]["write"], true);
     let sid = queue[0]["sid"].as_str().unwrap();
+    // the tree's `.git` is a FILE: each session's log is made in the checkout's common directory, where the event log's booking
+    // reads the index (463 T058)
     assert!(out.starts_with(&format!(
-        "page-session: w.md\n  session:    {sid}\n  transcript: {projects}/{sid}.jsonl\n  log:        {root}/.git/page-sessions/{sid}\n\
+        "page-session: w.md\n  session:    {sid}\n  transcript: {projects}/{sid}.jsonl\n  log:        {main}/.git/page-sessions/{sid}\n\
          page-session: then plan.sh - the sessions it plans are listed in .git/page-sessions/index.txt\npage-session: resume old-sid (c.md)\n"
     )));
     let five = format!("{root}/five.md");
@@ -335,7 +346,7 @@ fn the_queue_is_started_detached_with_its_own_command_line() {
 #[test]
 fn the_launch_refuses_raises_or_starts_and_prints_the_wait() {
     let d = l7r_gate_core::ci::fixtures::scratch("runner-launch");
-    let root = clone(&d);
+    let root = tree(&d);
     let esc = escape_log::Env {
         var: &unset_var,
         cwd: PathBuf::from(&root),
@@ -425,7 +436,7 @@ fn the_launch_refuses_raises_or_starts_and_prints_the_wait() {
 #[test]
 fn the_command_line_s_work_form() {
     let d = l7r_gate_core::ci::fixtures::scratch("runner-cli");
-    let root = clone(&d);
+    let root = tree(&d);
     let esc = escape_log::Env {
         var: &unset_var,
         cwd: PathBuf::from(&root),
@@ -469,27 +480,4 @@ fn the_command_line_s_work_form() {
 
 pub(super) fn unset_var(_: &str) -> Option<String> {
     None
-}
-
-#[test]
-fn in_the_develop_branch_layout_the_floor_excludes_the_checkout_s_file_and_a_session_s_log_is_in_the_common_directory(
-) {
-    let d = l7r_gate_core::ci::fixtures::scratch("runner-layout");
-    let (checkout, tree) = crate::tests::layout_tree(&d, "pages");
-    let (main, root) = (checkout.to_string_lossy(), tree.to_string_lossy());
-    // the pages tree is `<checkout>/.worktrees/pages`: no `.clones` in it, so a name's reading left the checkout's CLAUDE.md loaded
-    assert_eq!(
-        floor_flags(&root)[5],
-        format!("{{\"claudeMdExcludes\": [\"{main}/CLAUDE.md\", \"{root}/CLAUDE.md\"]}}")
-    );
-    // its `.git` is a FILE: the session's log is made in the common directory, where the event log's booking reads the index
-    let esc = escape_log::Env {
-        var: &unset_var,
-        cwd: tree.clone(),
-        command: String::new(),
-    };
-    let made = new_item(&ctx(&root, &esc), "/b.md", true).unwrap();
-    let sid = made["sid"].as_str().unwrap();
-    assert_eq!(made["log"], format!("{main}/.git/page-sessions/{sid}"));
-    assert!(checkout.join(".git/page-sessions").join(sid).is_dir());
 }

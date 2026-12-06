@@ -1,4 +1,4 @@
-//! The claims sheet over a scratch mirror and clone: what is live, a claim recorded or refused, a release, the sweep of closed features,
+//! The claims sheet over a scratch checkout and its tree: what is live, a claim recorded or refused, a release, the sweep of closed features,
 //! and every refusal and raise of the command.
 
 use std::path::{Path, PathBuf};
@@ -18,14 +18,26 @@ fn put(root: &Path, rel: &str, text: &str) {
     std::fs::write(p, text).unwrap();
 }
 
-/// A mirror with one clone `me` in git, its gate script, two features closed (one in the mirror, one in the clone) and one open, and
-/// feature 303's move record naming an old page's section (the question's path built from parts: no research pointer in a fixture).
+/// The develop branch layout's main checkout `<d>/diagram` in git with one tree `.worktrees/me`, a real linked worktree (the command
+/// reads its owner from `git rev-parse --show-toplevel`), its registry naming the coordinator's tree; the tree's gate script, two
+/// features closed (one in the checkout, one in the tree) and one open, and feature 303's move record naming an old page's section
+/// (the question's path built from parts: no research pointer in a fixture). 476 T43: it was a session clone `<mirror>/.clones/me`.
 fn world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
     let d = l7r_gate_core::ci::fixtures::scratch(tag);
-    let top = std::fs::canonicalize(&*d).unwrap().join(".clones/me");
-    std::fs::create_dir_all(&top).unwrap();
-    l7r_gate_core::record::testkit::git(&top, &["init", "-q"]);
-    let mirror = top.parent().unwrap().parent().unwrap().to_path_buf();
+    let mirror = std::fs::canonicalize(&*d).unwrap().join("diagram");
+    std::fs::create_dir_all(&mirror).unwrap();
+    let git = |args: &[&str]| l7r_gate_core::record::testkit::git(&mirror, args);
+    git(&["init", "-q"]);
+    l7r_gate_core::record::testkit::commit(&mirror, "the checkout");
+    git(&["worktree", "add", "-q", "--detach", ".worktrees/me"]);
+    let coordinator = l7r_shared::builder_pool::Tree {
+        tree: mirror.join(".worktrees/coordinator"),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&mirror.join(".git"), &[coordinator]).unwrap();
+    let top = mirror.join(".worktrees/me");
     put(&mirror, "specs/376-done/tasks.md", "- [x] T1\n");
     put(&top, "specs/377-open/tasks.md", "- [ ] T1\n");
     put(&top, "specs/378-closed/tasks.md", "- [x] T1\n");
@@ -80,12 +92,14 @@ fn a_line_reads_as_its_cells_and_the_live_claims_are_each_owners_latest() {
     assert_eq!(held["0091"][0].feature, "377");
     assert_eq!(old_map(&top).len(), 1);
     assert!(old_map(Path::new("/no/such")).is_empty());
-    assert_eq!(mirror(&top), top.parent().unwrap().parent().unwrap());
+    // the tree is `<checkout>/.worktrees/me`: no `.clones` above it, so a name's reading gave the tree itself (463 T058)
+    let checkout = top.parent().unwrap().parent().unwrap();
+    assert_eq!(mirror(&top), checkout);
     assert_eq!(mirror(Path::new("/a/b")), Path::new("/a/b"));
-    // no `L7R_CLAIMS_SHEET`: the layout's sheet - the mirror's `.clones/` one for a clone (today's), the fixed one outside any tree
+    // no `L7R_CLAIMS_SHEET`: the layout's sheet - the one the checkout keeps beside its trees (463 T92), the fixed one outside any tree
     assert_eq!(
         sheet(None, &top),
-        top.parent().unwrap().join("RESEARCH-CLAIMS.md")
+        checkout.join(".worktrees/RESEARCH-CLAIMS.md")
     );
     assert_eq!(sheet(None, Path::new("/no/such")), Path::new(SHEET));
     assert_eq!(sheet(Some(String::new()), &top), Path::new("."));
@@ -283,55 +297,4 @@ fn the_command_answers_as_argparse_and_the_tool_did() {
 
 fn d_day() -> String {
     "d".to_owned()
-}
-
-#[test]
-fn in_the_develop_branch_layout_the_mirror_is_the_main_checkout_and_its_closed_features_are_swept()
-{
-    let d = l7r_gate_core::ci::fixtures::scratch("claims-layout");
-    let (checkout, tree) = crate::tests::layout_tree(&d, "pages");
-    // the page sessions' tree is `<checkout>/.worktrees/pages`: no `.clones` above it, so a name's reading gave the tree itself
-    assert_eq!(mirror(&tree), checkout);
-    put(&checkout, "specs/376-done/tasks.md", "- [x] T1\n");
-    put(&tree, "specs/377-open/tasks.md", "- [ ] T1\n");
-    put(&tree, "scripts/gates/l7r-gate.sh", "#!/bin/sh\n");
-    {
-        use std::os::unix::fs::PermissionsExt as _;
-        std::fs::set_permissions(
-            tree.join("scripts/gates/l7r-gate.sh"),
-            std::fs::Permissions::from_mode(0o755),
-        )
-        .unwrap();
-    }
-    assert_eq!(settled_features(&tree), ["376".to_owned()].into());
-}
-
-/// THE SHEET'S HOME IS THE LAYOUT'S (463 T92, D1): with no `L7R_CLAIMS_SHEET`, a tree of the develop branch layout claims on the sheet
-/// the main checkout keeps beside its trees, `<checkout>/.worktrees/RESEARCH-CLAIMS.md`.
-#[test]
-fn a_tree_of_the_new_layout_claims_on_the_checkout_s_sheet() {
-    let d = l7r_gate_core::ci::fixtures::scratch("claims-layout-sheet");
-    let checkout = std::fs::canonicalize(&*d).unwrap().join("diagram");
-    let common = checkout.join(".git");
-    let coordinator = checkout.join(".worktrees/coordinator");
-    put(&common, "worktrees/coordinator/commondir", "../..\n");
-    put(
-        &coordinator,
-        ".git",
-        &format!(
-            "gitdir: {}\n",
-            common.join("worktrees/coordinator").display()
-        ),
-    );
-    let entry = l7r_shared::builder_pool::Tree {
-        tree: coordinator.clone(),
-        feature: String::new(),
-        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
-    assert_eq!(
-        sheet(None, &coordinator),
-        checkout.join(".worktrees/RESEARCH-CLAIMS.md")
-    );
 }

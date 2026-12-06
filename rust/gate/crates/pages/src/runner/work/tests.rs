@@ -1,5 +1,5 @@
-//! The queue's loop end to end over a scratch clone, its agent step a stand-in `claude` on the queue's `PATH` (a shell script that logs
-//! its call and does what the files in its directory name: continue, fail once, fail always, or go quiet until the watch ends it): a
+//! The queue's loop end to end over a scratch tree of the develop branch layout, its agent step a stand-in `claude` on the queue's
+//! `PATH` (a shell script that logs its call and does what the files in its directory name: continue, fail once, fail always, or go quiet until the watch ends it): a
 //! continuation, a retry, a `then` step's plan, a refusal that stops the queue, a stall resumed to its cap, the retries run out, and every
 //! raise that ends the queue without `ALL DONE`. No real session starts.
 
@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::super::tests::{clone, ctx, executable, put, unset_var, write_brief};
+use super::super::tests::{checkout, ctx, executable, put, tree, unset_var, write_brief};
 use super::super::watch::Times;
 use super::super::{plan, Ctx};
 use super::{dispatcher, headless_env, ledger_rows, session_env, work, Run};
@@ -37,13 +37,16 @@ echo '{"subtype": "success"}'
 struct World {
     _d: l7r_shared::tempdir::TempDir,
     root: String,
+    /// The main checkout's git common directory, where the sessions' logs and the event log are made.
+    common: PathBuf,
     stub: PathBuf,
     home: String,
 }
 
 fn world(tag: &str) -> World {
     let d = l7r_gate_core::ci::fixtures::scratch(tag);
-    let root = clone(&d);
+    let root = tree(&d);
+    let common = Path::new(checkout(&root)).join(".git");
     let stub = std::fs::canonicalize(&*d).unwrap().join("stub");
     executable(&stub.join("bin/claude"), STUB);
     let home = std::fs::canonicalize(&*d)
@@ -54,6 +57,7 @@ fn world(tag: &str) -> World {
     World {
         _d: d,
         root,
+        common,
         stub,
         home,
     }
@@ -115,7 +119,7 @@ fn queue_of(c: &Ctx, items: &[String]) -> Vec<Value> {
 #[test]
 fn a_queue_continues_retries_plans_and_stops_on_a_refusal() {
     let w = world("work-queue");
-    let mapdir = Path::new(&w.root).parent().unwrap().join(".session-clones");
+    let mapdir = Path::new(checkout(&w.root)).join(".clones/.session-clones");
     put(&mapdir.join("own-sid"), &w.root);
     let esc = escape_log::Env {
         var: &unset_var,
@@ -152,7 +156,7 @@ fn a_queue_continues_retries_plans_and_stops_on_a_refusal() {
         proc: w.stub.join("proc"),
         times: quick(),
     };
-    let log = Path::new(&w.root).join(".git/page-sessions/run-x.log");
+    let log = w.common.join("page-sessions/run-x.log");
     work(&run, queue, &log.to_string_lossy()).unwrap();
     assert_eq!(
         log_of(&log),
@@ -173,12 +177,11 @@ fn a_queue_continues_retries_plans_and_stops_on_a_refusal() {
         rows[2][5].starts_with("-p Continue the work")
             && rows[1][5].starts_with("-p You are a fresh session")
     );
-    let index =
-        std::fs::read_to_string(Path::new(&w.root).join(".git/page-sessions/index.txt")).unwrap();
+    let index = std::fs::read_to_string(w.common.join("page-sessions/index.txt")).unwrap();
     assert_eq!(index.lines().count(), 3);
     assert!(index.lines().next().unwrap().ends_with(&format!(" {a}")));
     // feature 451 T153: each session run to its end is one Phase line, its kind its step, its id its name
-    let events = std::fs::read_dir(Path::new(&w.root).join(".git/l7r-events")).unwrap();
+    let events = std::fs::read_dir(w.common.join("l7r-events")).unwrap();
     let mut phases: Vec<(String, String, i64)> = Vec::new();
     let mut blocks: Vec<Option<String>> = Vec::new();
     for f in events.flatten() {
@@ -390,15 +393,15 @@ fn a_raise_ends_the_queue_without_all_done() {
         &at
     )
     .is_err());
-    let _ = std::fs::remove_file(root.join(".git/page-sessions/index.txt"));
-    std::fs::create_dir_all(root.join(".git/page-sessions/index.txt")).unwrap();
+    let _ = std::fs::remove_file(w.common.join("page-sessions/index.txt"));
+    std::fs::create_dir_all(w.common.join("page-sessions/index.txt")).unwrap();
     assert!(work(&run, queue_of(&c, std::slice::from_ref(&b)), &at).is_err());
-    std::fs::remove_dir(root.join(".git/page-sessions/index.txt")).unwrap();
-    std::os::unix::fs::symlink("/dev/full", root.join(".git/page-sessions/index.txt")).unwrap();
+    std::fs::remove_dir(w.common.join("page-sessions/index.txt")).unwrap();
+    std::os::unix::fs::symlink("/dev/full", w.common.join("page-sessions/index.txt")).unwrap();
     assert!(work(&run, queue_of(&c, std::slice::from_ref(&b)), &at)
         .unwrap_err()
         .contains("index.txt"));
-    std::fs::remove_file(root.join(".git/page-sessions/index.txt")).unwrap();
+    std::fs::remove_file(w.common.join("page-sessions/index.txt")).unwrap();
     assert!(
         work(&run, queue_of(&c, std::slice::from_ref(&b)), "/dev/full")
             .unwrap_err()
@@ -420,8 +423,10 @@ fn a_raise_ends_the_queue_without_all_done() {
 #[test]
 fn the_dispatcher_and_each_session_s_environment() {
     let d = l7r_gate_core::ci::fixtures::scratch("work-dispatcher");
-    let root = clone(&d);
-    let mapdir = Path::new(&root).parent().unwrap().join(".session-clones");
+    let root = tree(&d);
+    // the pages tree is `<checkout>/.worktrees/<role>`, and the claim map stays the checkout's `.clones/.session-clones`, where the
+    // guard's `Session::clone_dir` reads it (463 T058, plan D3)
+    let mapdir = Path::new(checkout(&root)).join(".clones/.session-clones");
     put(&mapdir.join("old"), &format!("{root}\n"));
     std::thread::sleep(std::time::Duration::from_millis(20));
     put(&mapdir.join(".newer"), &root);
@@ -430,17 +435,8 @@ fn the_dispatcher_and_each_session_s_environment() {
     assert_eq!(dispatcher(&root, ""), ".newer");
     assert_eq!(dispatcher(&format!("{root}/"), "old"), "old");
     assert_eq!(dispatcher(&root, "elsewhere"), ".newer");
+    // a path in no repository has no claim map
     assert_eq!(dispatcher("/no/clones/here", "x"), "");
-    assert_eq!(
-        dispatcher(&d.join(".clones/none/.clones/x").to_string_lossy(), ""),
-        ""
-    );
-    // the develop branch layout: the pages tree is `<checkout>/.worktrees/pages`, and the claim map stays the checkout's
-    // `.clones/.session-clones`, where the guard's `Session::clone_dir` reads it
-    let (checkout, tree) = crate::tests::layout_tree(&d, "pages");
-    let pages = tree.to_string_lossy();
-    put(&checkout.join(".clones/.session-clones/disp"), &pages);
-    assert_eq!(dispatcher(&pages, ""), "disp");
     let parent = [("TMUX", "t"), ("TMUX_PANE", "%1"), ("A", "1")]
         .map(|(k, v)| (k.to_owned(), v.to_owned()))
         .to_vec();
@@ -467,7 +463,7 @@ fn the_dispatcher_and_each_session_s_environment() {
 #[test]
 fn the_ledger_rows_are_owed_only_where_the_root_has_its_gate() {
     let d = l7r_gate_core::ci::fixtures::scratch("work-ledger");
-    let root = clone(&d);
+    let root = tree(&d);
     let esc = escape_log::Env {
         var: &unset_var,
         cwd: PathBuf::from(&root),

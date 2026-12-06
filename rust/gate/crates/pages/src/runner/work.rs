@@ -32,7 +32,7 @@ pub struct Run<'a> {
     pub times: Times,
 }
 
-/// The session dispatching this queue into its own clone: `own` (the caller's `CLAUDE_CODE_SESSION_ID`) where it claims `root`, else the
+/// The session dispatching this queue into its own tree: `own` (the caller's `CLAUDE_CODE_SESSION_ID`) where it claims `root`, else the
 /// session whose claim on `root` was written last.
 ///
 /// WHY (feature 250 D14, 2026-09-26): the clone guard refuses an edit in a clone a LIVE other session claims, and the dispatcher is live,
@@ -44,8 +44,8 @@ pub struct Run<'a> {
 #[must_use]
 pub fn dispatcher(root: &str, own: &str) -> String {
     let root = root.trim_end_matches('/');
-    // the claim map is the main checkout's `.clones/.session-clones` in both shapes, where the guard's `Session::clone_dir` reads it
-    // (463 T058, plan D3): a clone's mirror today, `/diagram` above a `.worktrees/` tree
+    // the claim map is the main checkout's `.clones/.session-clones`, where the guard's `Session::clone_dir` reads it (463 T058,
+    // plan D3): `/diagram` above a `.worktrees/` tree
     let Some(layout) = l7r_shared::layout::Layout::of(Path::new(root)) else {
         return String::new();
     };

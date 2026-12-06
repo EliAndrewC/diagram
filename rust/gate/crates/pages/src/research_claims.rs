@@ -11,8 +11,8 @@
 //!
 //! WHY (the GM, 2026-10-10, specs/376-research-group-fixed-costs/request.md): *"any time we have a process that requires editing a
 //! potentially large file, then we should use tooling to edit the file ... the same sensibility that is why we have a make target for
-//! doing a task tick"*. Parallel research sessions share one sheet, the main checkout's (`<mirror>/.clones/RESEARCH-CLAIMS.md` today,
-//! in `.worktrees/` in the develop branch layout, 463 T92): a session says which questions it is working on and checks that nobody
+//! doing a task tick"*. Parallel research sessions share one sheet, the main checkout's (in `/diagram/.worktrees/` in the
+//! develop branch layout, 463 T92): a session says which questions it is working on and checks that nobody
 //! else holds them. By 2026-10-10 the sheet was 1,138 lines (170 KB), and a check by page name (`make lines KEY=<page>`) returned a median of 4,147 characters, carried on every later turn - about 16 M tokens across the research groups
 //! after feature 274 (376's spec).
 //!
@@ -26,7 +26,7 @@
 //! by a later line: by name with a reason, or by `sweep`, which writes one release line for each live claim whose feature `make
 //! speckit-todo` reads as closed (plan review of 376, which ruled an implicit retirement by the feature's state outside the spec).
 //!
-//! The OWNER is the clone's directory name, so a session cannot claim as another; another owner's stale claim is released only by name
+//! The OWNER is the tree's directory name, so a session cannot claim as another; another owner's stale claim is released only by name
 //! and with a reason (`--release OWNER --why`), which the line records. A claim is read, checked and appended under `flock` on
 //! `<sheet>.lock` (the lock `flock(1)` and the Python's `fcntl.flock` take, so a session on either side waits for the other). Output is
 //! one line per live claim the questions touch, and one summary line.
@@ -49,8 +49,8 @@ use l7r_gate_core::Reply;
 pub const SHEET: &str = "/diagram/.clones/RESEARCH-CLAIMS.md";
 
 /// The sheet: `L7R_CLAIMS_SHEET` as `pathlib.Path` reads it (an empty value the directory `.`, as the Python's was), else the
-/// layout's sheet seen from `cwd` (`l7r_shared::layout::claims_sheet`: the main checkout's, `<mirror>/.clones/` today,
-/// `<checkout>/.worktrees/` in the new layout; [`SHEET`] outside any repository).
+/// layout's sheet seen from `cwd` (`l7r_shared::layout::claims_sheet`: the main checkout's,
+/// `<checkout>/.worktrees/` in the develop branch layout; [`SHEET`] outside any repository).
 #[must_use]
 pub fn sheet(var: Option<String>, cwd: &Path) -> PathBuf {
     var.map_or_else(|| l7r_shared::layout::claims_sheet(cwd), |v| py_path(&v))
@@ -103,8 +103,7 @@ fn root(cwd: &Path) -> PathBuf {
     py_path(strip(&top))
 }
 
-/// The main checkout the tree at `top` belongs to - the mirror `<mirror>` of a clone `<mirror>/.clones/<name>` today, `/diagram` of a
-/// tree `/diagram/.worktrees/<role>` in the develop branch layout - as the layout resolver answers it (463 T058, plan D2); the tree itself
+/// The main checkout the tree at `top` belongs to - `/diagram` of a tree `/diagram/.worktrees/<role>` in the develop branch layout - as the layout resolver answers it (463 T058, plan D2); the tree itself
 /// where no repository stands above it.
 fn mirror(top: &Path) -> PathBuf {
     l7r_shared::layout::Layout::of(top).map_or_else(|| top.to_path_buf(), |l| l.main_checkout())
@@ -177,7 +176,7 @@ fn strip_start(text: &str) -> &str {
     text.trim_start_matches(l7r_shared::py_text::is_space)
 }
 
-/// Every feature number `make speckit-todo` reads as closed in the mirror's specs/ (and this clone's), in process (the guard's
+/// Every feature number `make speckit-todo` reads as closed in the main checkout's specs/ (and this tree's), in process (the guard's
 /// `shared::speckit`, which `l7r-gate speckit-todo --each-state` serves, where the Python asked that command once). The top's vocabulary
 /// read once: a broken one retires nothing, as the command's raise did; a directory that cannot be read is skipped, as its `error:` line
 /// was. A top with no gate of its own retires nothing, as the Python's run of its missing `scripts/gates/l7r-gate.sh` did.

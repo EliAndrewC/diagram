@@ -15,9 +15,9 @@
 //! a running queue by that argv (`stall_watchdog_hooks/pass.rs`).
 //!
 //! THE FLOOR (feature 250 R3, recommendation 1). A page session is launched with only the tools research uses, no MCP servers, no skill
-//! listing, and - in a clone - without the MIRROR's root CLAUDE.md, which sits above every clone and otherwise loads beside the clone's
-//! own copy. Measured on a probe, 2026-09-26: the first turn of a page session fell from 40,280 tokens to 21,267; every turn carries that
-//! floor. Feature 274 (D6) lowers it again: the clone's OWN root CLAUDE.md is excluded too (about 5,200 tokens a turn, most of it
+//! listing, and - in a tree - without the main checkout's root CLAUDE.md, which sits above every tree and otherwise loads beside the
+//! tree's own copy. Measured on a probe, 2026-09-26: the first turn of a page session fell from 40,280 tokens to 21,267; every turn carries that
+//! floor. Feature 274 (D6) lowers it again: the tree's OWN root CLAUDE.md is excluded too (about 5,200 tokens a turn, most of it
 //! spec-kit, the gate and the guard table, which a research session never uses), and `scripts/container/page-session-rules.md` - the
 //! rules a research session acts on - is appended after the standing authorizations in one `--append-system-prompt`.
 //!
@@ -44,7 +44,7 @@ use crate::{
 };
 use l7r_gate_core::Reply;
 
-const PROMPT: &str = "You are a fresh session started to do the work ONE brief describes. Read {brief} first, and do what it says, end to end and unattended. Commit in this clone as you finish each part; never run the stop-work push. When the brief's work is done, or it tells you to stop, write the one-paragraph summary it asks for and stop.";
+const PROMPT: &str = "You are a fresh session started to do the work ONE brief describes. Read {brief} first, and do what it says, end to end and unattended. Commit in this tree as you finish each part; never run the stop-work push. When the brief's work is done, or it tells you to stop, write the one-paragraph summary it asks for and stop.";
 const TOOLS: &str = "Bash,Read,Edit,Write,Grep,Glob,Agent,WebFetch,WebSearch";
 /// New registry keys a write session may reserve (feature 274 FR-001; `l7r-gate record reserve` enforces it, feature 449 T145).
 pub const KEY_CAP: u32 = 10;
@@ -95,8 +95,8 @@ pub fn uuid4() -> String {
     )
 }
 
-/// `name` in the git common directory of the tree at `root` - `<root>/.git/<name>` in a clone, `/diagram/.git/<name>` from a tree of the
-/// develop branch layout, whose `.git` is a FILE - as the layout resolver reads it from the files (463 T058, plan D2), where the event
+/// `name` in the git common directory of the tree at `root` - `/diagram/.git/<name>` from a tree of the develop branch layout, whose
+/// `.git` is a FILE - as the layout resolver reads it from the files (463 T058, plan D2), where the event
 /// log's booking (`set_down_hooks/builders.rs`, `page_session_listed`) and the check passes' log (`checks::passes`) read them.
 ///
 /// # Errors
@@ -121,7 +121,7 @@ pub fn floor_flags(root: &str) -> Vec<String> {
     .to_vec();
     let root = root.trim_end_matches('/');
     let mut excludes = vec![format!("{root}/CLAUDE.md")];
-    // the main checkout's, where the tree is not it: a clone's mirror, or `/diagram` above a `.worktrees/` tree (463 T058)
+    // the main checkout's, where the tree is not it: `/diagram` above a `.worktrees/` tree (463 T058)
     if let Some(main) = l7r_shared::layout::Layout::of(Path::new(root)).map(|l| l.main_checkout()) {
         if main != Path::new(root) {
             excludes.insert(0, format!("{}/CLAUDE.md", text(&main)));
