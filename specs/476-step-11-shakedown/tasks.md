@@ -70,7 +70,7 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T36 (waits: T35 lands) step 11 unit R-T11 (twin of 463 step 3's T11): rust/gate/crates/lane/src/runner/run/fixup/stuck.rs, rust/gate/crates/lane/src/runner/run/held.rs, rust/gate/crates/lane/src/runner/run/other_route.rs - their old-shape test cases removed, their test worlds built in the new shape (notes in its section)
       research: rendering
-- [ ] T37 (waits: T36 lands) step 11 unit R-T12 (twin of 463 step 3's T12): rust/gate/crates/lane/src/runner/run/snapshot.rs, rust/gate/crates/lane/src/runner/run/snapshot/alone.rs, rust/gate/crates/lane/src/runner/run/snapshot/filings.rs - their old-shape test cases removed, their test worlds built in the new shape (notes in its section)
+- [ ] T37 (waits: T36 lands) step 11 unit R-T12 (twin of 463 step 3's T12): rust/gate/crates/lane/src/runner/run/snapshot.rs, rust/gate/crates/lane/src/runner/run/snapshot/alone.rs, rust/gate/crates/lane/src/runner/run/snapshot/filings.rs - their old-shape test cases removed, their test worlds built in the new shape (notes in its section) (NOTE, from 476 T53 d6c004762a: retire runner/run/tests/layout.rs, the twin of crate::layout_world::coordinator_tree, once T36 and this unit no longer use it)
       research: rendering
 - [ ] T38 step 11 unit R-T13 (twin of 463 step 3's T13): rust/gate/crates/lane/src/tiers.rs, rust/gate/crates/lane/src/tiers/switch.rs - their old-shape test cases removed, their test worlds built in the new shape
       research: rendering
