@@ -298,7 +298,7 @@ pub(crate) fn refusal(said: &Said) -> Option<(String, &'static str)> {
             "no-marker",
         ),
         Said::Unbriefed => (
-            format!("BLOCKED (builder-brief): this dispatch has a STOP POINT line and no BUILDER-BRIEF line: a builder briefed by hand, to build\nin the session clone with no pool tree and no sizing.\n\nRun: {} [JOBS=<n>] [MEASURES=<n>] [CRATE=\"<crates>\"]\nand paste what it prints at the head of the brief: it takes the task's tree from the pool.\n{OUT}", made("", "", ALL)),
+            format!("BLOCKED (builder-brief): this dispatch has a STOP POINT line and no BUILDER-BRIEF line: a builder briefed by hand, to build\nin the coordinator's tree with no pool tree and no sizing.\n\nRun: {} [JOBS=<n>] [MEASURES=<n>] [CRATE=\"<crates>\"]\nand paste what it prints at the head of the brief: it takes the task's tree from the pool.\n{OUT}", made("", "", ALL)),
             "stop-point-no-marker",
         ),
         Said::Kind(m) => (

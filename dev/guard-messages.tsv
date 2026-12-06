@@ -324,6 +324,7 @@ key	verdict	chars	guard	kind	by	over	head
 7700b6c713b92504	PASS	592	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): the guard cannot read `$NEW` as a commit in <path>,
 770abc509f3feddd	FAIL	204	context-cap-hooks	refuse	adcc691351458bcd7		BLOCKED: SPLIT_OK with no reason. Put one in the prompt: SPLIT_OK="<why this
 774c809a1d73a156	BASELINE	427	make-only-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a Rust binary run directly rather than through make. make is
+778b5fa311d6c155	PASS	863	repo-safety-hooks	refuse	a044425c09da145cf		BLOCKED: git push --force. CLAUDE.md calls this "the one thing that overwrites
 77e3655b170d0f60	PASS	805	context-cap-hooks	refuse	ae10733670bca1dd3		BLOCKED: this builder's context is N tokens, past the cap of N:
 796983e64255e105	BASELINE	459	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): this wait sleeps up to N s between its checks,
 796a7145b9b59cd2	PASS	871	context-cap-hooks	refuse	ab7bffa0599f317c4		BLOCKED: this builder's context is N tokens, past the cap of N:
@@ -428,6 +429,7 @@ key	verdict	chars	guard	kind	by	over	head
 a0175bbdf73a33dc	BASELINE	419	house-style-hooks	notice	unreviewed - house-style's edit notice, a family of 6 keys: 10 shown a session, 4,220 characters, under 6 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		House style was applied to this edit for you (`colour` -> `color`).
 a06738e311e2e4cb	PASS	725	pair-hooks	block	ace1afc5bc6430da1		BLOCKED: N dispatch(es) a guard refused this turn were neither sent again
 a097cfe0889f2c0a	BASELINE	474	static-runs-hooks	notice	unreviewed - stood before 451 T170		TN order (feature N): your last code edit not landed (Makefile, N-N-NTN:N:N.NZ)
+a0ca2742c8959846	PASS	728	repo-safety-hooks	refuse	a044425c09da145cf		BLOCKED: a git write against <path> That is the GM's own repo,
 a1b12c0f78c3ba0f	BASELINE	279	record-edit-hooks	notice	unreviewed - stood before 451 T170		<path> is assembled from <path> and is never hand-edited, so this edit
 a204de59391d5874	PASS	922	context-cap-hooks	refuse	a8de88bdad2883e2c		BLOCKED: this builder's context is N tokens, past the cap of N:
 a24202f86916d7e6	BASELINE	507	review-round-hooks	notice	unreviewed - stood before 451 T170		review-round: this dispatch was rewritten into MODE N round N of <path>
@@ -637,6 +639,7 @@ eb69b9ebd7872db2	PASS	389	coordinator-hooks	refuse	message-check aa930347e449c8b
 eb8dbc9f738d4fce	BASELINE	467	gm-tree-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a write into gm-assistant's main working tree (<path>). A dirty main
 ebf269213127bfc4	BASELINE	543	static-runs-hooks	refuse	unreviewed - unreviewed - the shared escape helper's no-reason refusal, every token's one wording (STATIC_OK's 33ba29e6b75ebf59 BASELINE); its brevity cut filed as 451 T475		BLOCKED: CLOSING_BARE_OK with no reason given. An escape is a workaround, and
 ec08c443945e874b	PASS	309	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): a shell write of . (`git apply <path>`) while this
+ec1113a0983dd4bf	PASS	520	builder-brief-hooks	refuse	a044425c09da145cf		BLOCKED (builder-brief): this dispatch has a STOP POINT line and no BUILDER-BRIEF
 ed8e85dd559d50a4	BASELINE	383	escalation-hooks	refuse	unreviewed - stood before 451 T170		QUESTION UNFILTERED: your final message puts something to the GM and no
 edba516b24f6471a	PASS	664	claims-file-hooks	refuse	message-check a430dd1274c665e91		BLOCKED: the research claims sheet is not opened by hand (Read). Ask
 ee111d8def80a0e2	PASS	355	workflow-hooks	refuse	a066d53b0b706fa51		BLOCKED: an ad-hoc agent() call names no model and carries no SESSION_MODEL:

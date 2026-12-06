@@ -5,9 +5,8 @@
 use serde_json::{json, Value};
 
 use super::super::{decide, refusal, resumed, Said};
-use super::{marker, pool, T271};
+use super::{layout_world, marker, pool, T271};
 use crate::protocol::{Answer, Event};
-use crate::shared::builder_pool::{write, Tree};
 use crate::shared::session::Session;
 use crate::shared::tiers::Reuse;
 
@@ -94,20 +93,10 @@ fn the_fresh_refusal_names_the_fresh_dispatch() {
 fn the_guard_reads_the_knob_from_the_session_s_tree() {
     crate::shared::log::quiet();
     let dir = crate::shared::tempdir::TempDir::new("builder-brief-resume");
-    let main = dir.join("m");
-    let clone = main.join(".clones/c");
-    std::fs::create_dir_all(clone.join(".git")).unwrap();
-    let tree = main.join(".clones/c-t271");
-    let held = Tree {
-        tree: tree.clone(),
-        feature: "451".to_owned(),
-        tasks: vec!["T334".to_owned()],
-        since: String::new(),
-    };
-    write(&clone.join(".git"), &[held]).unwrap();
+    let (main, coordinator, tree) = layout_world(&dir);
     let run = |message: &str| {
         let mut input = send(message);
-        input["cwd"] = json!(clone.to_string_lossy());
+        input["cwd"] = json!(coordinator.to_string_lossy());
         let mut s = Session::from_input(&input);
         s.main_seam = Some(main.to_string_lossy().into_owned());
         decide(
@@ -128,13 +117,13 @@ fn the_guard_reads_the_knob_from_the_session_s_tree() {
         matches!(&run(&brief)[..], [Answer::Refuse(t)] if t.contains("builder-reuse is\nfresh"))
     );
     assert!(run("Did the hand-in print its next dispatch?").is_empty());
-    std::fs::create_dir_all(clone.join("dev")).unwrap();
+    std::fs::create_dir_all(coordinator.join("dev")).unwrap();
     let knob = |state: &str| {
         json!({"builder-reuse": {"state": state, "why": "a test", "who": "t", "utc": ""}})
             .to_string()
     };
-    std::fs::write(clone.join("dev/switches.json"), knob("warm")).unwrap();
+    std::fs::write(coordinator.join("dev/switches.json"), knob("warm")).unwrap();
     assert!(run(&brief).is_empty());
-    std::fs::write(clone.join("dev/switches.json"), knob("fresh")).unwrap();
+    std::fs::write(coordinator.join("dev/switches.json"), knob("fresh")).unwrap();
     assert_eq!(run(&brief).len(), 1);
 }

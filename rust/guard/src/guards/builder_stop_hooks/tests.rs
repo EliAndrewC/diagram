@@ -10,10 +10,15 @@ use crate::protocol::{run, Answer, Event};
 use crate::shared::session::Session;
 use crate::shared::tempdir::TempDir;
 
-/// A clone with feature 451's T84 started and open, a defined agent, and a builder `a1` of T84 dispatched by the session.
+/// The develop branch layout from the files alone (463 T014): a main checkout `m/` whose `.git` is the one registry, the
+/// coordinator's entry first, and two worktrees under `.worktrees/` - the coordinator's (the session's tree, `tree`) and a builder's
+/// (`b1`). Feature 451's T84 is started (in the common directory's `task-starts.jsonl`) and open, a defined agent stands in the
+/// coordinator's tree, and a builder `a1` of T84 was dispatched by the session.
 struct World {
     _dir: TempDir,
     tree: PathBuf,
+    builder: PathBuf,
+    common: PathBuf,
     own: PathBuf,
     session: PathBuf,
 }
@@ -23,17 +28,37 @@ fn put(path: &Path, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
+/// A worktree at `tree` of the repository whose common directory is `common`, as git writes one: its `.git` a FILE naming
+/// `common/worktrees/<id>`, whose `commondir` is `../..` (463 T014: in the new layout a tree's `.git` is never a directory).
+fn worktree(common: &Path, tree: &Path, id: &str) {
+    let gd = common.join("worktrees").join(id);
+    put(&gd.join("commondir"), "../..\n");
+    put(&tree.join(".git"), &format!("gitdir: {}\n", gd.display()));
+}
+
 impl World {
     fn new(tag: &str) -> Self {
         let dir = TempDir::new(&format!("guard-builder-stop-{tag}"));
-        let tree = dir.path().join("clone");
+        let main = dir.path().join("m");
+        let common = main.join(".git");
+        let tree = main.join(".worktrees/coordinator");
+        let builder = main.join(".worktrees/b1");
+        worktree(&common, &tree, "coordinator");
+        worktree(&common, &builder, "b1");
+        let entry = crate::shared::builder_pool::Tree {
+            tree: tree.clone(),
+            feature: String::new(),
+            tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+            since: String::new(),
+        };
+        crate::shared::builder_pool::write(&common, &[entry]).unwrap();
         put(&tree.join(".claude/agents/spec-fidelity.md"), "agent\n");
         put(
             &tree.join("specs/451-x/tasks.md"),
             "- [x] T83 done\n- [ ] T84 the stop\n",
         );
         put(
-            &tree.join(".git/task-starts.jsonl"),
+            &common.join("task-starts.jsonl"),
             "{\"feature\": \"451-x\", \"task\": \"T83\"}\n{\"feature\": \"451-x\", \"task\": \"T84\"}\n",
         );
         // review-tier `builder`, where a section and its review are owed (464 T117: past it a builder owes neither)
@@ -48,6 +73,8 @@ impl World {
         let world = World {
             _dir: dir,
             tree,
+            builder,
+            common,
             own,
             session,
         };
@@ -167,12 +194,12 @@ fn every_other_stop_passes_unasked() {
     let mut no_path = w.input("done");
     no_path["transcript_path"] = json!("");
     assert_eq!(quiet(&no_path), Said::Quiet);
-    // the session's clone, when it is one, is read over the cwd's tree (451 T60)
+    // the session's tree (the registry's coordinator), when it is one, is read over the cwd's tree (451 T60)
     let mut moved = w.input("done");
     moved["cwd"] = json!("/");
     let mut own = w.input("done");
     own["agent_transcript_path"] = json!(w.own);
-    let in_clone = |input: &Value| {
+    let in_coordinator = |input: &Value| {
         judge(
             input,
             Path::new("/"),
@@ -180,8 +207,8 @@ fn every_other_stop_passes_unasked() {
             &|_: &Path, _: &[&str]| (1, NOT_DECIDED.to_owned()),
         )
     };
-    assert!(matches!(in_clone(&moved), Said::Held(..)));
-    assert!(matches!(in_clone(&own), Said::Held(..)));
+    assert!(matches!(in_coordinator(&moved), Said::Held(..)));
+    assert!(matches!(in_coordinator(&own), Said::Held(..)));
     // a helper a builder dispatched, a brief naming no task, a task not started, a task ticked, a feature with no tasks.md
     w.meta(2, "451 T84 part 1: the lock");
     assert_eq!(quiet(&w.input("done")), Said::Quiet);
@@ -335,7 +362,7 @@ fn a_task_started_and_unstarted_holds_no_stop() {
     let start = "{\"feature\": \"451-x\", \"task\": \"T84\", \"tree\": \"/t\"}\n";
     let undo = "{\"unstart\": {\"feature\": \"451-x\", \"task\": \"T84\"}, \"tree\": \"/t\", \"utc\": \"u\"}\n";
     put(
-        &w.tree.join(".git/task-starts.jsonl"),
+        &w.common.join("task-starts.jsonl"),
         &format!("{start}{start}{undo}"),
     );
     assert_eq!(judge(&w.input("done"), &w.tree, None, &held), Said::Quiet);
@@ -543,67 +570,26 @@ fn the_hook_records_the_background_rule() {
     }
 }
 
-/// 463 T015 (FR-008): in the develop branch layout the session's tree is the coordinator's worktree `<checkout>/.worktrees/coordinator`,
-/// whose `.git` is a FILE naming its git directory, and the task's start is in the checkout's common `.git/task-starts.jsonl`, read
-/// through the layout resolver; the builder's own tree is another worktree beside it. Its stop is held as a clone's is.
+/// 463 T015 (FR-008): the session's tree is the coordinator's worktree `<checkout>/.worktrees/coordinator`, whose `.git` is a FILE
+/// naming its git directory, and the task's start is in the checkout's common `.git/task-starts.jsonl`, read through the layout
+/// resolver; a builder standing in its own tree beside it is held on the coordinator's.
 #[test]
 fn the_new_layout_s_coordinator_tree_and_common_dir_are_read() {
-    let dir = TempDir::new("guard-builder-stop-layout");
-    let main = dir.path().join("m");
-    let common = main.join(".git");
-    let coordinator = main.join(".worktrees/coordinator");
-    let builder = main.join(".worktrees/b1");
-    for (tree, name) in [(&coordinator, "coordinator"), (&builder, "b1")] {
-        put(
-            &common.join(format!("worktrees/{name}/commondir")),
-            "../..\n",
-        );
-        put(
-            &tree.join(".git"),
-            &format!(
-                "gitdir: {}\n",
-                common.join(format!("worktrees/{name}")).display()
-            ),
-        );
-    }
-    put(
-        &common.join("builder-pool.json"),
-        &json!({"trees": [{"tree": coordinator, "feature": "", "tasks": ["coordinator"], "since": ""}]}).to_string(),
-    );
-    put(
-        &common.join("task-starts.jsonl"),
-        "{\"feature\": \"451-x\", \"task\": \"T84\"}\n",
-    );
-    put(
-        &coordinator.join("specs/451-x/tasks.md"),
-        "- [ ] T84 the stop\n",
-    );
-    put(
-        &coordinator.join("dev/switches.json"),
-        "{\"review-tier\": {\"state\": \"builder\"}}\n",
-    );
-    let session = dir.path().join("p/sess.jsonl");
-    put(&session, "");
-    let own = dir.path().join("p/sess/subagents/agent-a1.jsonl");
-    put(&own, "");
-    put(
-        &own.with_extension("meta.json"),
-        &json!({"agentType": "general-purpose", "description": "451 T84: the stop", "spawnDepth": 1}).to_string(),
-    );
-    let input = json!({"hook_event_name": "SubagentStop", "agent_id": "a1", "agent_type": "general-purpose",
-                       "cwd": builder, "transcript_path": session, "last_assistant_message": "done"});
+    let w = World::new("layout");
+    let mut input = w.input("done");
+    input["cwd"] = json!(w.builder);
     let held = |root: &Path, _: &[&str]| {
-        assert_eq!(root, coordinator);
+        assert_eq!(root, w.tree);
         (1, NOT_DECIDED.to_owned())
     };
     assert!(matches!(
-        judge(&input, &builder, Some(coordinator.clone()), &held),
+        judge(&input, &w.builder, Some(w.tree.clone()), &held),
         Said::Held(..)
     ));
     // no start in the common directory: no stop held
-    put(&common.join("task-starts.jsonl"), "");
+    put(&w.common.join("task-starts.jsonl"), "");
     assert_eq!(
-        judge(&input, &builder, Some(coordinator.clone()), &held),
+        judge(&input, &w.builder, Some(w.tree.clone()), &held),
         Said::Quiet
     );
 }

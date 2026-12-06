@@ -29,7 +29,7 @@ pub(super) fn cases() -> Vec<Case> {
         ),
         (
             "an ordinary push",
-            cmd("git -C /gm-assistant/.clones/x push origin HEAD:main"),
+            cmd("git -C /diagram/.worktrees/coordinator push origin HEAD:main"),
             "ok",
         ),
         (
@@ -40,43 +40,24 @@ pub(super) fn cases() -> Vec<Case> {
         // feature 321 FR-005: the remote-only backup branch, its push and its delete
         (
             "the backup push",
-            cmd("git -C /diagram/.clones/x push origin HEAD:refs/heads/backup/x"),
-            "ok",
-        ),
-        (
-            "the backup delete",
-            cmd("git -C /diagram/.clones/x push origin --delete backup/x"),
-            "ok",
-        ),
-        (
-            "the backup delete, refspec form",
-            cmd("git -C /diagram/.clones/x push origin :refs/heads/backup/x"),
-            "ok",
-        ),
-        // 463 T015 (FR-008): the same from a tree of the develop branch layout, `<checkout>/.worktrees/<role>`
-        (
-            "an ordinary push, the new layout",
-            cmd("git -C /diagram/.worktrees/coordinator push origin HEAD:main"),
-            "ok",
-        ),
-        (
-            "the backup push, the new layout",
             cmd("git -C /diagram/.worktrees/b1 push origin HEAD:refs/heads/backup/x"),
             "ok",
         ),
         (
-            "the backup delete, the new layout",
+            "the backup delete",
             cmd("git -C /diagram/.worktrees/b1 push origin --delete backup/x"),
             "ok",
         ),
         (
+            "the backup delete, refspec form",
+            cmd("git -C /diagram/.worktrees/b1 push origin :refs/heads/backup/x"),
+            "ok",
+        ),
+        // 463 T015 (FR-008): a tree of the develop branch layout, `<checkout>/.worktrees/<role>` - every path in this table since
+        // 476 T15, whose old-shape `.clones/` twins went
+        (
             "a force push, the new layout",
             cmd("git -C /diagram/.worktrees/coordinator push --force origin develop"),
-            "blocked",
-        ),
-        (
-            "a pull with --rebase, the new layout",
-            cmd("git -C /diagram/.worktrees/b1 pull --rebase origin develop"),
             "blocked",
         ),
         // the seventh mention-versus-invocation case: a message ABOUT the rule
@@ -94,7 +75,7 @@ pub(super) fn cases() -> Vec<Case> {
         ("a rebase", cmd("git rebase origin/main"), "blocked"),
         (
             "a pull with --rebase",
-            cmd("git -C /diagram/.clones/x pull --rebase origin main"),
+            cmd("git -C /diagram/.worktrees/b1 pull --rebase origin develop"),
             "blocked",
         ),
         (

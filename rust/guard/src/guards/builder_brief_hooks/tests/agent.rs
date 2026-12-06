@@ -5,9 +5,8 @@
 use serde_json::json;
 
 use super::super::{decide, dispatched, refusal, Said};
-use super::{brief, call, marker, pool, T271};
+use super::{brief, call, layout_world, marker, pool, T271};
 use crate::protocol::{Answer, Event};
-use crate::shared::builder_pool::{write, Tree};
 use crate::shared::session::Session;
 
 #[test]
@@ -24,7 +23,7 @@ fn a_marked_builder_is_dispatched_as_the_builder_agent() {
     }
     assert_eq!(dispatched(&call("builder", &body), &pool()), Said::Pass);
     // the marker's own refusals come first, and the escape, a check, a mention and an unmarked dispatch are verdict's alone
-    let gone = marker("fix", 1, "T334", "/m/.clones/c-x");
+    let gone = marker("fix", 1, "T334", "/m/.worktrees/b9");
     let stray = format!("{}\nthe task", gone.line());
     let want = Said::Tree(gone.clone(), "not a pool tree".to_owned());
     assert_eq!(dispatched(&call("general-purpose", &stray), &pool()), want);
@@ -56,17 +55,9 @@ fn the_type_refusal_names_the_builder_agent() {
 fn the_guard_refuses_a_general_purpose_builder() {
     crate::shared::log::quiet();
     let dir = crate::shared::tempdir::TempDir::new("builder-brief-agent");
-    let main = dir.join("m");
-    std::fs::create_dir_all(main.join(".clones/c/.git")).unwrap();
-    let held = Tree {
-        tree: main.join(".clones/c-t271"),
-        feature: "451".to_owned(),
-        tasks: vec!["T334".to_owned()],
-        since: String::new(),
-    };
-    write(&main.join(".clones/c/.git"), std::slice::from_ref(&held)).unwrap();
+    let (main, _, tree) = layout_world(&dir);
     let mut good = marker("fix", 1, "T334", T271);
-    good.tree = held.tree;
+    good.tree = tree;
     let run = |kind: &str| {
         let input = call(kind, &good.line());
         let mut s = Session::from_input(&input);

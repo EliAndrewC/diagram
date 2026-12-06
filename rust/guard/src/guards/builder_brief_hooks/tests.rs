@@ -1,7 +1,7 @@
-//! The guard on a mirror whose clone has a pool: a builder's dispatch held to its marker, a check, a reader of no pool tree and the
+//! The guard on a checkout whose registry holds a pool: a builder's dispatch held to its marker, a check, a reader of no pool tree and the
 //! claims round passed, the escape taken only on a line of its own.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
@@ -11,21 +11,21 @@ use crate::shared::builder_brief::Marker;
 use crate::shared::builder_pool::{write, Tree};
 use crate::shared::session::Session;
 
-const T271: &str = "/m/.clones/c-t271";
+const T271: &str = "/m/.worktrees/b1";
 
-/// The pool: `c-t271` held by 451 T334, `c-t270` free, `c-b1` held by a task that named no feature, `c-t272` by a bundle.
+/// The pool under `.worktrees/`: `b1` held by 451 T334, `b2` free, `b3` held by a task that named no feature, `b4` by a bundle.
 fn pool() -> Vec<Tree> {
     let tree = |name: &str, feature: &str, tasks: &[&str]| Tree {
-        tree: PathBuf::from(format!("/m/.clones/{name}")),
+        tree: PathBuf::from(format!("/m/.worktrees/{name}")),
         feature: feature.to_owned(),
         tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
         since: String::new(),
     };
     vec![
-        tree("c-t270", "", &[]),
-        tree("c-t271", "451", &["T334"]),
-        tree("c-b1", "", &["T9"]),
-        tree("c-t272", "451", &["T299", "T282"]),
+        tree("b2", "", &[]),
+        tree("b1", "451", &["T334"]),
+        tree("b3", "", &["T9"]),
+        tree("b4", "451", &["T299", "T282"]),
     ]
 }
 
@@ -74,9 +74,9 @@ fn only_a_builder_s_dispatch_is_judged() {
     assert_eq!(verdict(&json!({"tool_name": "Agent"}), &pool()), Said::Pass);
     for prompt in [
         format!("  Run the claims round for feature 451 T334; the builder's tree is {T271}."),
-        "Read /m/.clones/c/docs/x.md and report.".to_owned(),
-        // a longer name that only starts as a pool tree's, and the clone itself
-        format!("Read {T271}0/x and {T271}-land/y and /m/.clones/c/z."),
+        "Read /m/.worktrees/coordinator/docs/x.md and report.".to_owned(),
+        // a longer name that only starts as a pool tree's, and the coordinator's own tree
+        format!("Read {T271}0/x and {T271}-land/y and /m/.worktrees/coordinator/z."),
         // a sentence that mentions the marker
         "The block opens `BUILDER-BRIEF <feature> <task> KIND=<kind> JOBS=<n> TREE=<path>`."
             .to_owned(),
@@ -88,20 +88,20 @@ fn only_a_builder_s_dispatch_is_judged() {
         assert!(matches!(said(&prompt), Said::NoMarker(..)), "{prompt}");
     }
     // a neighbor's free tree named beside the held one: the held one's task is the command's; a free tree alone names none
-    let both = "Another builder is in /m/.clones/c-t270. Work in /m/.clones/c-b1.";
+    let both = "Another builder is in /m/.worktrees/b2. Work in /m/.worktrees/b3.";
     assert_eq!(said(both), Said::NoMarker("T9".to_owned(), String::new()));
     assert_eq!(
-        said("Work in /m/.clones/c-t270"),
+        said("Work in /m/.worktrees/b2"),
         Said::NoMarker(String::new(), String::new())
     );
 }
 
 #[test]
-fn a_builder_s_brief_written_by_hand_into_the_clone_is_held_to_the_marker() {
-    // 451 T353: a brief with the block's STOP POINT line and no marker, naming the clone or no tree at all
+fn a_builder_s_brief_written_by_hand_into_the_coordinator_s_tree_is_held_to_the_marker() {
+    // 451 T353: a brief with the block's STOP POINT line and no marker, naming the coordinator's tree or no tree at all
     let rule = |prompt: &str| refusal(&said(prompt)).map(|(_, rule)| rule);
     for prompt in [
-        "Fix 451 T240 in /m/.clones/c, the session clone.\nSTOP POINT (fix): red-first, then the plan section.",
+        "Fix 451 T240 in /m/.worktrees/coordinator, the session's tree.\nSTOP POINT (fix): red-first, then the plan section.",
         "  STOP POINT: stop at the plan review.\nBuild 451 T237.",
     ] {
         assert_eq!(rule(prompt), Some("stop-point-no-marker"), "{prompt}");
@@ -115,18 +115,18 @@ fn a_builder_s_brief_written_by_hand_into_the_clone_is_held_to_the_marker() {
         said(&brief("fix", "STOP POINT (fix): red-first.")),
         Said::Pass
     );
-    let stop = "Fix it in /m/.clones/c.\nSTOP POINT (fix): red-first.";
+    let stop = "Fix it in /m/.worktrees/coordinator.\nSTOP POINT (fix): red-first.";
     assert_eq!(verdict(&call("impl-drift", stop), &pool()), Said::Pass);
     let round = format!("Run the claims round for feature 451.\n{stop}");
     assert_eq!(said(&round), Said::Pass);
     assert_eq!(
-        said("Read /m/.clones/c: a builder's STOP POINT is its plan review."),
+        said("Read /m/.worktrees/coordinator: a builder's STOP POINT is its plan review."),
         Said::Pass
     );
-    let why = format!("{stop}\nBUILDER_BRIEF_OK: a repair staged in the clone");
+    let why = format!("{stop}\nBUILDER_BRIEF_OK: a repair staged in the coordinator");
     assert_eq!(
         said(&why),
-        Said::Escaped("a repair staged in the clone".to_owned())
+        Said::Escaped("a repair staged in the coordinator".to_owned())
     );
 }
 
@@ -141,7 +141,7 @@ fn a_marker_is_held_to_its_kind_its_jobs_and_the_pool() {
     assert_eq!(with(&many), Said::Jobs(many.clone()));
     assert_eq!(with(&marker("fix", 3, "T334", T271)), Said::Pass);
     // a tree no pool holds (no pool tree named either: the marker alone is judged), another task's, a free one, another feature's
-    let gone = marker("fix", 1, "T334", "/m/.clones/c-x");
+    let gone = marker("fix", 1, "T334", "/m/.worktrees/b9");
     assert_eq!(
         with(&gone),
         Said::Tree(gone.clone(), "not a pool tree".to_owned())
@@ -151,7 +151,7 @@ fn a_marker_is_held_to_its_kind_its_jobs_and_the_pool() {
         with(&other),
         Said::Tree(other.clone(), "held by 451 T334".to_owned())
     );
-    let free = marker("fix", 1, "T334", "/m/.clones/c-t270");
+    let free = marker("fix", 1, "T334", "/m/.worktrees/b2");
     assert_eq!(
         with(&free),
         Said::Tree(free.clone(), "held by free".to_owned())
@@ -163,7 +163,7 @@ fn a_marker_is_held_to_its_kind_its_jobs_and_the_pool() {
         Said::Tree(theirs.clone(), "held by 451 T334".to_owned())
     );
     // a bundle: the marker names every task joined by commas, in any order, or one of them; a task the hold lacks is not held
-    let t272 = "/m/.clones/c-t272";
+    let t272 = "/m/.worktrees/b4";
     for tasks in ["T299,T282", "T282,T299", "T282"] {
         assert_eq!(with(&marker("fix", 2, tasks, t272)), Said::Pass, "{tasks}");
     }
@@ -174,7 +174,10 @@ fn a_marker_is_held_to_its_kind_its_jobs_and_the_pool() {
     let want = Said::NoMarker("T299,T282".to_owned(), "451".to_owned());
     assert_eq!(said(&prose), want);
     // a hold that named no feature is held for any
-    assert_eq!(with(&marker("fix", 1, "T9", "/m/.clones/c-b1")), Said::Pass);
+    assert_eq!(
+        with(&marker("fix", 1, "T9", "/m/.worktrees/b3")),
+        Said::Pass
+    );
 }
 
 #[test]
@@ -268,20 +271,45 @@ fn each_refusal_prints_the_command_that_makes_the_brief() {
     }
 }
 
-#[test]
-fn the_guard_reads_the_clones_pools_answers_and_logs() {
-    crate::shared::log::quiet();
-    let dir = crate::shared::tempdir::TempDir::new("builder-brief-decide");
+/// The develop branch layout from the files alone (463 T014): a main checkout `m/` whose `.git` is the one registry - the
+/// coordinator's entry first, then `b1` held by 451 T334 - and two worktrees under `.worktrees/`, each `.git` a FILE naming
+/// `.git/worktrees/<id>`, whose `commondir` is `../..`. Returns the checkout, the coordinator's tree and `b1`.
+pub(super) fn layout_world(dir: &Path) -> (PathBuf, PathBuf, PathBuf) {
     let main = dir.join("m");
-    std::fs::create_dir_all(main.join(".clones/c/.git")).unwrap();
-    let tree = main.join(".clones/c-t271");
-    let held = Tree {
-        tree: tree.clone(),
-        feature: "451".to_owned(),
-        tasks: vec!["T334".to_owned()],
+    let common = main.join(".git");
+    let coordinator = main.join(".worktrees/coordinator");
+    let tree = main.join(".worktrees/b1");
+    for (at, id) in [(&coordinator, "coordinator"), (&tree, "b1")] {
+        let gd = common.join("worktrees").join(id);
+        std::fs::create_dir_all(&gd).unwrap();
+        std::fs::create_dir_all(at).unwrap();
+        std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+        std::fs::write(at.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
+    }
+    let entry = |at: &PathBuf, holder: &str, tasks: &[&str]| Tree {
+        tree: at.clone(),
+        feature: holder.to_owned(),
+        tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
         since: String::new(),
     };
-    write(&main.join(".clones/c/.git"), &[held]).unwrap();
+    let coordinating = entry(
+        &coordinator,
+        "",
+        &[crate::shared::builder_pool::COORDINATOR],
+    );
+    write(&common, &[coordinating, entry(&tree, "451", &["T334"])]).unwrap();
+    (main, coordinator, tree)
+}
+
+/// 463 T015 (FR-008), RED FIRST: in the develop branch layout a pool tree is `<checkout>/.worktrees/<role>` and the registry is the
+/// checkout's own `.git/builder-pool.json`, the coordinator's tree a worktree whose `.git` is a file. A dispatch naming such a tree
+/// with no marker is held; the old prefilter read only a prompt naming `.clones/`, so it passed unread. Through the hook the
+/// escape passes, a marker the registry bears out passes and one for a tree it holds not is refused, the log written.
+#[test]
+fn the_new_layout_s_pool_trees_are_read_and_held() {
+    crate::shared::log::quiet();
+    let dir = crate::shared::tempdir::TempDir::new("builder-brief-layout");
+    let (main, coordinator, tree) = layout_world(&dir);
     let run = |prompt: &str| {
         let input = call("builder", prompt);
         let mut s = Session::from_input(&input);
@@ -304,81 +332,16 @@ fn the_guard_reads_the_clones_pools_answers_and_logs() {
         task: "T334".to_owned(),
         kind: "fix".to_owned(),
         jobs: 1,
-        tree,
+        tree: tree.clone(),
     };
     assert!(run(&format!("{}\n{named}", good.line())).is_empty());
-    // a marker for a tree no registry holds, with no clone's path in the prompt: still read
+    // a marker for a tree no registry holds, with no pool tree's path in the prompt: still read
     let stray = marker("fix", 1, "T334", "/elsewhere/x");
     assert!(
         matches!(&run(&stray.line())[..], [Answer::Refuse(t)] if t.contains("not a pool tree"))
     );
     // a dispatch naming neither is answered before any registry is read
     assert!(run("Summarize docs/usage.md").is_empty() && run("").is_empty());
-}
-
-/// 463 T015 (FR-008), RED FIRST: in the develop branch layout a pool tree is `<checkout>/.worktrees/<role>` and the registry is the
-/// checkout's own `.git/builder-pool.json`, the coordinator's tree a worktree whose `.git` is a file. A dispatch naming such a tree
-/// with no marker is held as a clone's is; the old prefilter read only a prompt naming `.clones/`, so it passed unread.
-#[test]
-fn the_new_layout_s_pool_trees_are_read_and_held() {
-    crate::shared::log::quiet();
-    let dir = crate::shared::tempdir::TempDir::new("builder-brief-layout");
-    let main = dir.join("m");
-    let common = main.join(".git");
-    let coordinator = main.join(".worktrees/coordinator");
-    let tree = main.join(".worktrees/b1");
-    std::fs::create_dir_all(common.join("worktrees/coordinator")).unwrap();
-    std::fs::create_dir_all(&coordinator).unwrap();
-    std::fs::write(
-        coordinator.join(".git"),
-        format!(
-            "gitdir: {}\n",
-            common.join("worktrees/coordinator").display()
-        ),
-    )
-    .unwrap();
-    let entry = |at: &PathBuf, holder: &str, tasks: &[&str]| Tree {
-        tree: at.clone(),
-        feature: holder.to_owned(),
-        tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
-        since: String::new(),
-    };
-    write(
-        &common,
-        &[
-            entry(
-                &coordinator,
-                "",
-                &[crate::shared::builder_pool::COORDINATOR],
-            ),
-            entry(&tree, "451", &["T334"]),
-        ],
-    )
-    .unwrap();
-    let run = |prompt: &str| {
-        let input = call("builder", prompt);
-        let mut s = Session::from_input(&input);
-        s.main_seam = Some(main.to_string_lossy().into_owned());
-        decide(
-            &Event {
-                name: "PreToolUse".to_owned(),
-                input,
-            },
-            &s,
-        )
-    };
-    let named = format!("Build T334 in {}.", tree.display());
-    assert!(
-        matches!(&run(&named)[..], [Answer::Refuse(t)] if t.contains("make builder-brief T=T334 F=451 KIND="))
-    );
-    let good = Marker {
-        feature: "451".to_owned(),
-        task: "T334".to_owned(),
-        kind: "fix".to_owned(),
-        jobs: 1,
-        tree: tree.clone(),
-    };
-    assert!(run(&format!("{}\n{named}", good.line())).is_empty());
     // the coordinator's own tree is no builder's: a dispatch naming it is no pool tree's
     assert!(run(&format!(
         "Read {}/docs/usage.md and report.",
