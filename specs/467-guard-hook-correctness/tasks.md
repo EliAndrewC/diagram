@@ -16,5 +16,3 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
-- [ ] T61 the no-poll guard's other loop-word readers still take while/until/for after any blank, prose included: shared::wait's LOOP_KW and no_poll_hooks/pace.rs's LOOP_AT ((?:^|[;&|\s(])(?:while|until|for)\s) read 'waiting until it lands' as a loop head, so sleep_in_loop and the pace reading can call a reason's words a loop; 467 T60 moved LOOP_HEAD and FOR_HEAD to a command position (at_command! in rust/guard/shared/src/wait.rs) and left these two
-      research: rendering

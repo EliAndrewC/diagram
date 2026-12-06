@@ -66,6 +66,7 @@ spent its context on it (the GM 2026-11-27; 451 T536, T537). `make archive-split
 | plan-done.md | `plan-done/037-T130-T130.md` | 3647 |
 | plan-done.md | `plan-done/038-T177-T177.md` | 2281 |
 | plan-done.md | `plan-done/039-T178-T178.md` | 2281 |
+| plan-done.md | `plan-done/040-T180-T180.md` | 2601 |
 | tasks-done.md | `tasks-done/001-T01-T21.md` | 64316 |
 | tasks-done.md | `tasks-done/002-T22-T43.md` | 64222 |
 | tasks-done.md | `tasks-done/003-T44-T125.md` | 64901 |
@@ -105,3 +106,4 @@ spent its context on it (the GM 2026-11-27; 451 T536, T537). `make archive-split
 | tasks-done.md | `tasks-done/037-T130-T130.md` | 717 |
 | tasks-done.md | `tasks-done/038-T177-T177.md` | 1241 |
 | tasks-done.md | `tasks-done/039-T178-T178.md` | 1155 |
+| tasks-done.md | `tasks-done/040-T179-T180.md` | 1795 |
