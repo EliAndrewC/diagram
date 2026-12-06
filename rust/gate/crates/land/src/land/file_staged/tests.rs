@@ -104,6 +104,16 @@ fn off_staged_on_each_ground_nothing_is_done() {
         "{}",
         said.stderr
     );
+    // a registry naming no coordinator (the clone's shape): no linked tree is the coordinator's, still refused
+    l7r_shared::builder_pool::write(&w.root.join(".git"), &[]).unwrap();
+    let said = file(&w.tool, "file it", &[], None);
+    assert!(
+        said.stderr.contains(
+            "is a linked tree, not the clone - a builder's tree hands in by make builder-done"
+        ),
+        "{}",
+        said.stderr
+    );
     // the registry's coordinator tree is a linked tree that files (463 T144, the round arbiter's ask:463-coordinator-filing-deadlock);
     // every other linked tree is still refused
     let other = w.dir.join("other");

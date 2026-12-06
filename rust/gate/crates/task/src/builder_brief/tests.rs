@@ -77,7 +77,7 @@ fn world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
 }
 
 fn pool_of(root: &Path) -> Vec<builder_pool::Tree> {
-    builder_pool::read(&common_of(&root))
+    builder_pool::read(&common_of(root))
 }
 
 #[test]

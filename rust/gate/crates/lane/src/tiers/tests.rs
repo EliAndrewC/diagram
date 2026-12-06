@@ -36,9 +36,9 @@ fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() 
         NOW,
     );
     assert_eq!((set.code, set.stderr.as_str()), (0, ""));
-    assert!(set
-        .stdout
-        .starts_with("tiers: hand-in-base origin -> clone\ntiers (the clone's dev/switches.json;"));
+    assert!(set.stdout.starts_with(
+        "tiers: hand-in-base origin -> clone\ntiers (the coordinator's tree's dev/switches.json;"
+    ));
     assert!(set.stdout.contains("  hand-in-base       clone                  since 2026-11-28T20:00:00Z by Tester: phase 1 again\n"), "{}", set.stdout);
     assert_eq!(
         l7r_shared::tiers::hand_in_base(&common),
