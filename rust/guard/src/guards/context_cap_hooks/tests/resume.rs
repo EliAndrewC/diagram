@@ -99,11 +99,11 @@ fn a_resumed_builders_task_is_its_first_line_or_the_start_at_its_dispatch() {
     assert_eq!(sent(&f.send(AID, "go on")), None);
     // a later start another worktree's builder made is passed over, this tree's own read (451 T254)
     let rows = [
-        json!({"feature": "451-x", "task": "T06", "utc": "2026-11-20T10:30:00Z", "tree": f.clone()}),
+        json!({"feature": "451-x", "task": "T06", "utc": "2026-11-20T10:30:00Z", "tree": f.tree()}),
         json!({"feature": "451-x", "task": "T05", "utc": "2026-11-20T10:30:30Z", "tree": "/another/tree"}),
     ];
     let text = rows.map(|r| r.to_string()).join("\n");
-    std::fs::write(f.clone().join(".git/task-starts.jsonl"), text).unwrap();
+    std::fs::write(f.common().join("task-starts.jsonl"), text).unwrap();
     assert_eq!(sent(&f.send(AID, "go on")), None);
     // the brief's own `T<n>` is read first
     f.meta(AID, "general-purpose", "451 T05: x");
@@ -240,13 +240,7 @@ fn a_resumes_refusal_names_the_fresh_dispatch_and_the_handoff() {
 fn a_resume_escaped_then_permitted_lets_the_builders_next_call_through() {
     crate::shared::log::quiet();
     let f = resumed("r-permit", 350_000, "451 T05: build it");
-    assert!(crate::shared::tool::ask(
-        Path::new("/"),
-        "git",
-        &["init", "-q", &f.clone().to_string_lossy()],
-        ""
-    )
-    .ok());
+    f.git();
     // the resume, escaped
     assert!(matches!(
         sent(&f.send(AID, "CONTEXT_OK=\"one pass to write its handoff\" go")),
@@ -258,7 +252,7 @@ fn a_resume_escaped_then_permitted_lets_the_builders_next_call_through() {
         Some(Said::Refused { .. })
     ));
     // another agent's permit does nothing
-    let other = format!("{}/context-cap:a0000000000000000", f.clone().display());
+    let other = format!("{}/context-cap:a0000000000000000", f.tree().display());
     let args = |k: &str| {
         [
             "grant".to_owned(),
@@ -272,8 +266,8 @@ fn a_resume_escaped_then_permitted_lets_the_builders_next_call_through() {
         Some(Said::Refused { .. })
     ));
     // the grant, keyed as `make context-ok` keys it; a key with no agent id is no guard file
-    let key = permit_key(&f.clone(), AID);
-    assert_eq!(key, format!("{}/context-cap:{AID}", f.clone().display()));
+    let key = permit_key(&f.tree(), AID);
+    assert_eq!(key, format!("{}/context-cap:{AID}", f.tree().display()));
     // its grant says what it grants, in its own words, not guard-edit's
     let grant = cli(&args(&key));
     assert_eq!(grant.code, 0);
@@ -283,10 +277,14 @@ fn a_resume_escaped_then_permitted_lets_the_builders_next_call_through() {
     assert!(grant
         .stdout
         .ends_with(" - the resumed builder finishes its step\n"));
-    let store = std::fs::read_to_string(f.clone().join(".git/l7r-guard-permits.jsonl")).unwrap();
+    let store = std::fs::read_to_string(
+        f.common()
+            .join("worktrees/coordinator/l7r-guard-permits.jsonl"),
+    )
+    .unwrap();
     assert!(store.contains(&format!("\"file\":\"{key}\"")), "{store}");
     assert_eq!(
-        cli(&args(&format!("{}/context-cap:", f.clone().display()))).code,
+        cli(&args(&format!("{}/context-cap:", f.tree().display()))).code,
         2
     );
     // the next call passes, its permit's reason recorded; the hook's entry passes it too
@@ -309,59 +307,54 @@ fn a_resume_escaped_then_permitted_lets_the_builders_next_call_through() {
             Path::new("/"),
             &late,
             CONTEXT_CAP_TOKENS,
-            &no_clone
+            &no_tree
         ),
         Some(Said::Refused { .. })
     ));
 }
 
-// ---- 451 T60: the handoff under the session's clone, whatever the call's cwd ----
+// ---- 451 T60: the handoff under the session's tree, whatever the call's cwd ----
 
 impl Fixture {
-    /// A mirror beside the clone (`mirror/.git`), its claim map giving the pinned session the tree `claim`, or no entry.
-    fn mirror(&self, claim: Option<&Path>) -> PathBuf {
-        let m = self.dir.join("mirror");
-        let map = m.join(".clones/.session-clones");
-        std::fs::create_dir_all(m.join(".git")).unwrap();
-        std::fs::create_dir_all(&map).unwrap();
-        let sid = map.join(pinned("builder")["session_id"].as_str().unwrap());
-        match claim {
-            Some(c) => std::fs::write(&sid, c.display().to_string()).unwrap(),
-            None => std::fs::remove_file(&sid).unwrap_or_default(),
-        }
-        std::fs::canonicalize(m).unwrap()
+    /// The registry's coordinator entry pointed at `tree` (the session's tree as the layout resolver answers it).
+    fn coordinator_at(&self, tree: &Path) {
+        let entry = crate::shared::builder_pool::Tree {
+            tree: tree.to_path_buf(),
+            feature: String::new(),
+            tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+            since: String::new(),
+        };
+        crate::shared::builder_pool::write(&self.common(), &[entry]).unwrap();
     }
 
-    /// The session of `input`, its seams this fixture's: the mirror its `CLONE_MAIN`, an empty sessions directory, no real `HOME`.
+    /// The session of `input`, its seams this fixture's: an empty sessions directory, no real `HOME`; its main checkout the one
+    /// its cwd stands in.
     fn seated(&self, input: &Value) -> Session {
         let seam = |p: PathBuf| Some(p.display().to_string());
         Session::with_env(input, |k| match k {
-            "CLONE_MAIN" => seam(self.dir.join("mirror")),
             "CLONE_SESSIONS_DIR" => seam(self.dir.join("no-sessions")),
+            "CLONE_MAIN" => None,
             // `HOME`, the one other key it asks
             _ => seam(self.dir.to_path_buf()),
         })
     }
 }
 
-/// RED FIRST (451 T60): a builder whose shell was reset to the mirror is named its handoff under the SESSION's clone (the claim map,
-/// as `clone_sync_hooks` routes an edit), its Write there passes and one to the mirror's `.git/l7r-handoffs` is refused; a resume
-/// sent from the mirror names the clone's file, and `make context-ok`'s grant from the clone lets the call through. Where the session
-/// resolves no clone, or one that is no work tree, the call's cwd gives the tree, as before.
+/// RED FIRST (451 T60): a builder whose shell was reset to the main checkout is named its handoff for the task of the SESSION's
+/// tree (the registry's coordinator tree, as `clone_sync_hooks` routes an edit) and its Write there passes; a resume sent from the
+/// checkout names the same file, and `make context-ok`'s grant from the coordinator's tree lets the call through. Where the
+/// registry's coordinator tree is no work tree, the call's cwd gives the tree, whose common directory holds the same file.
 #[test]
-fn a_call_from_the_mirror_names_the_handoff_in_the_sessions_clone() {
+fn a_call_from_the_main_checkout_names_the_handoff_of_the_sessions_tree() {
     crate::shared::log::quiet();
-    let f = Fixture::new("mirror", &[call(350_000)], Some("T60"));
+    let f = Fixture::new("checkout", &[call(350_000)], Some("T60"));
     f.briefed("T60");
-    let mirror = f.mirror(Some(&f.clone()));
-    let from = |mut input: Value| {
-        input["cwd"] = json!(mirror);
-        input
-    };
-    let ask = |input: Value| {
+    let checkout = f.checkout();
+    let ask = |mut input: Value| {
+        input["cwd"] = json!(checkout);
         let e = Event {
             name: "PreToolUse".to_owned(),
-            input: from(input),
+            input,
         };
         answer(&e, &f.seated(&e.input), Path::new("/"), &none)
     };
@@ -373,37 +366,28 @@ fn a_call_from_the_mirror_names_the_handoff_in_the_sessions_clone() {
         )
     };
     let handoff = f.handoffs().join(format!("T60-{AID}.md"));
-    let stray = mirror
-        .join(".git/l7r-handoffs")
-        .join(format!("T60-{AID}.md"));
     assert_eq!(
         ask(f.bash("builder", "make quick")),
         vec![Answer::Refuse(refusal(350_000, &handoff, false))]
     );
     assert!(ask(write(&handoff)).is_empty());
-    assert!(matches!(ask(write(&stray)).as_slice(), [Answer::Refuse(_)]));
-    // a resume sent from the mirror names the clone's file
+    assert!(matches!(
+        ask(write(&checkout.join(format!("T60-{AID}.md")))).as_slice(),
+        [Answer::Refuse(_)]
+    ));
+    // a resume sent from the checkout names the session tree's file
     f.meta(AID, "general-purpose", "451 T60: build it");
     f.tasks("- [ ] T60 a\n");
     let text = refused(&ask(f.send(AID, "go on")));
     assert!(text.contains(&handoff.display().to_string()), "{text}");
-    // the session resolving no clone, or a directory that is no work tree: the cwd's tree, today's file
-    let mirrored = mirror.join(".git/l7r-handoffs").display().to_string();
-    for claim in [None, Some(f.dir.join("gone"))] {
-        f.mirror(claim.as_deref());
-        let text = refused(&ask(f.bash("builder", "make quick")));
-        assert!(text.contains(&mirrored), "{text}");
-    }
-    // `make context-ok`'s grant, keyed by the clone it runs in, lets the mirror's call through
-    f.mirror(Some(&f.clone()));
-    assert!(crate::shared::tool::ask(
-        Path::new("/"),
-        "git",
-        &["init", "-q", &f.clone().to_string_lossy()],
-        ""
-    )
-    .ok());
-    let key = permit_key(&f.clone(), AID);
+    // the registry's coordinator tree no work tree: the cwd's tree, whose common directory is the same, and the brief's task
+    f.coordinator_at(&f.dir.join("gone"));
+    let text = refused(&ask(f.bash("builder", "make quick")));
+    assert!(text.contains(&handoff.display().to_string()), "{text}");
+    // `make context-ok`'s grant, keyed by the coordinator's tree it runs in, lets the checkout's call through
+    f.coordinator_at(&f.tree());
+    f.git();
+    let key = permit_key(&f.tree(), AID);
     assert_eq!(
         cli(&[
             "grant".to_owned(),
@@ -414,6 +398,12 @@ fn a_call_from_the_mirror_names_the_handoff_in_the_sessions_clone() {
         0
     );
     assert!(ask(f.bash("builder", "make quick")).is_empty());
+    // and none where the coordinator's tree is gone: the seat is the checkout, whose permit is another
+    f.coordinator_at(&f.dir.join("gone"));
+    assert!(matches!(
+        ask(f.bash("builder", "make quick")).as_slice(),
+        [Answer::Refuse(_)]
+    ));
 }
 
 /// 451 T359: a start undone by `make task-unstart` is not the start in force at a builder's dispatch - the one before it is.
@@ -430,7 +420,7 @@ fn a_start_undone_is_not_the_start_in_force_at_a_dispatch() {
         ("T06", "2026-11-20T10:30:00Z"),
     ]);
     assert_eq!(sent(&f.send(AID, "go on")), None);
-    let log = f.clone().join(".git/task-starts.jsonl");
+    let log = f.common().join("task-starts.jsonl");
     let undo = json!({"unstart": {"feature": "451-x", "task": "T06"}, "tree": "/t", "utc": "2026-11-20T10:30:30Z"});
     let text = std::fs::read_to_string(&log).unwrap();
     std::fs::write(&log, format!("{text}{undo}\n")).unwrap();

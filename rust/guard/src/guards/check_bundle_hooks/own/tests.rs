@@ -3,7 +3,7 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::{own_task, Own};
-use crate::shared::checks::testkit::clone_at;
+use crate::guards::check_bundle_hooks::tests::coordinator_at;
 
 fn own(feature: &str, tasks: &[&str]) -> Own {
     let tasks = tasks.iter().map(|t| (*t).to_owned()).collect();
@@ -26,11 +26,16 @@ fn write(path: &Path, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
+/// The git common directory of `coordinator_at`'s tree: the checkout's `.git`, which every tree shares.
+fn common(tree: &Path) -> std::path::PathBuf {
+    tree.parent().unwrap().parent().unwrap().join(".git")
+}
+
 /// Its own words: the description's first task, else the prompt's first line's; the feature the number before it, else the one whose
 /// start names it, else feature.json's; a later line names nothing.
 #[test]
 fn a_check_s_own_words_name_its_task_and_feature() {
-    let root = clone_at("own-words");
+    let root = coordinator_at("own-words");
     let none = json!({});
     let named = own_task(&input("449 T265 round 5", "x", &none), &root);
     assert_eq!(named, Some(own("449", &["T265"])));
@@ -40,7 +45,7 @@ fn a_check_s_own_words_name_its_task_and_feature() {
     );
     assert_eq!(head, Some(own("451", &["T7"])));
     write(
-        &root.join(".git/task-starts.jsonl"),
+        &common(&root).join("task-starts.jsonl"),
         "{\"feature\": \"449-rust\", \"task\": \"T3\", \"utc\": \"2026-11-22T10:00:00Z\"}\n",
     );
     let started = own_task(&input("T3 claims", "x", &none), &root);
@@ -60,7 +65,7 @@ fn a_check_s_own_words_name_its_task_and_feature() {
 /// Its builder: the dispatching agent's brief, a bundle's builder every member; an agent that is no builder names nothing.
 #[test]
 fn a_check_s_builder_names_its_task() {
-    let root = clone_at("own-builder");
+    let root = coordinator_at("own-builder");
     let session = root.join("sess.jsonl");
     let subagents = root.join("sess/subagents");
     write(
@@ -87,7 +92,7 @@ fn a_check_s_builder_names_its_task() {
 /// name's; an id the index lacks, or a brief outside `specs/`, names nothing.
 #[test]
 fn a_page_session_s_brief_names_its_task() {
-    let root = clone_at("own-page");
+    let root = coordinator_at("own-page");
     let headed = root.join("specs/449-x/briefs/t197-g2-checks.md");
     write(
         &headed,
@@ -103,7 +108,7 @@ fn a_page_session_s_brief_names_its_task() {
         bare.display(),
         outside.display()
     );
-    write(&root.join(".git/page-sessions/index.txt"), &index);
+    write(&common(&root).join("page-sessions/index.txt"), &index);
     let none = json!({});
     let ask = || own_task(&input("a check", "Read the bundle.", &none), &root);
     let unset = ask();

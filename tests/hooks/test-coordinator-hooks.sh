@@ -30,7 +30,7 @@ check() { # label expected payload [words the refusal holds]
 }
 
 echo "1. (a) THE MAIN SESSION'S WRITE OF A SPEC OR A PLAN"
-check "Edit of spec.md"                  blocked "$(edit_ev "$C/specs/461-lane/spec.md")" 'subagent_type: "spec-cycle", run_in_background: true, prompt: "CLONE='
+check "Edit of spec.md"                  blocked "$(edit_ev "$C/specs/461-lane/spec.md")" 'subagent_type: "spec-cycle", run_in_background: true, prompt: "TREE='
 check "Edit of plan.md"                  blocked "$(edit_ev "$C/specs/461-lane/plan.md")" 'BLOCKED: specs/461-lane/plan.md'
 check "Write of a new feature's spec.md" blocked "$(edit_ev "$C/specs/463-new/spec.md" Write)" 'FEATURE=463'
 check "the Edit refusal names the permit" blocked "$(edit_ev "$C/specs/461-lane/spec.md")" 'COORDINATOR_EDIT_OK="<why, two words or more>" true'
@@ -38,7 +38,7 @@ check "sed -i on plan.md"                blocked "$(bash_ev "sed -i 's/a/b/' spe
 check "a heredoc append to spec.md"      blocked "$(bash_ev $'cat >> specs/461-lane/spec.md <<\'EOF\'\n## Amendment\nEOF')" 'spec-cycle'
 check "a python edit of plan.md"         blocked "$(bash_ev $'python3 - <<\'PY\'\np=\'specs/461-lane/plan.md\'\ns=open(p).read()\nopen(p,\'w\').write(s)\nPY')" 'specs/461-lane/plan.md'
 check "the refusal names a first spec and the Review history line as the agent's" blocked "$(bash_ev "echo '- 2026-11-28, round 2: FAITHFUL.' >> specs/461-lane/spec.md")" "a new feature's first spec and each Review history line"
-check "the dispatch it names carries the clone" blocked "$(edit_ev "$C/specs/461-lane/spec.md")" "prompt: \"CLONE=$C FEATURE=461 "
+check "the dispatch it names carries the tree" blocked "$(edit_ev "$C/specs/461-lane/spec.md")" "prompt: \"TREE=$C FEATURE=461 "
 check "a conflict's repair is named as the escape's case" blocked "$(bash_ev $'python3 - <<\'PY\'\np=\'specs/461-lane/plan.md\'\ns=open(p).read().replace(\'=======\',\'\')\nopen(p,\'w\').write(s)\nPY')" 'the repair of a conflict its own CARRY_HERE_OK carry left is'
 
 echo

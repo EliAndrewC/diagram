@@ -1,6 +1,6 @@
-//! `coordinator-hooks` (feature 461 T129) on a fixture clone with a pool: each rule refuses the main session's write and names its
+//! `coordinator-hooks` (feature 461 T129) on a fixture of the develop branch layout with a pool: each rule refuses the main session's write and names its
 //! route, each escape passes with a reason and is refused bare, and what must never be refused - request.md, tasks.md, the
-//! port-talk notes, the ledger, scratch, a pool tree's files, a subagent's every call, a clone with no pool - passes.
+//! port-talk notes, the ledger, scratch, a pool tree's files, a subagent's every call, a tree with no pool - passes.
 
 use std::path::{Path, PathBuf};
 
@@ -16,25 +16,24 @@ fn put(path: &Path, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-/// A clone `c` with a pool of one tree, `c-t1`, and the files the cases name.
+/// The develop branch layout (463 T016, plan D2) with a pool of one builder's tree: the coordinator's tree and the pool tree `b1`
+/// (`layout_world`). Returns the coordinator's tree, the tree the guard judges.
 fn world(tag: &str) -> (TempDir, PathBuf) {
-    let dir = TempDir::new(&format!("guard-coordinator-{tag}"));
-    let base = dir.path().canonicalize().unwrap();
-    let clone = base.join("c");
-    let pool = json!({"trees": [{"tree": base.join("c-t1"), "feature": "461", "tasks": ["T1"], "since": ""}]});
-    put(&clone.join(".git/builder-pool.json"), &pool.to_string());
-    for f in [
-        "specs/461-lane/spec.md",
-        "specs/461-lane/plan.md",
-        "specs/461-lane/request.md",
-        "specs/461-lane/tasks.md",
-        "rust/guard/src/lib.rs",
-        "scripts/x.sh",
-    ] {
-        put(&clone.join(f), "x\n");
-    }
-    put(&base.join("c-t1/rust/guard/src/lib.rs"), "x\n");
-    (dir, clone)
+    let (dir, _checkout, coord) = layout_world(tag, true);
+    (dir, coord)
+}
+
+/// The pool's builder tree of `world`'s layout.
+fn pool_tree(dir: &TempDir) -> PathBuf {
+    dir.path()
+        .canonicalize()
+        .unwrap()
+        .join("diagram/.worktrees/b1")
+}
+
+/// The git common directory of `world`'s layout: the checkout's `.git`, which the coordinator's tree shares.
+fn common(coord: &Path) -> PathBuf {
+    coord.parent().unwrap().parent().unwrap().join(".git")
 }
 
 fn event(tool: &str, input: &Value, cwd: &Path) -> Event {
@@ -106,7 +105,7 @@ fn the_main_sessions_edit_of_a_spec_a_plan_or_code_is_refused_naming_its_route()
     ));
     assert!(refused(
         &spec,
-        "subagent_type: \"spec-cycle\", run_in_background: true, prompt: \"CLONE="
+        "subagent_type: \"spec-cycle\", run_in_background: true, prompt: \"TREE="
     ));
     assert!(refused(&spec, " FEATURE=461 WHAT=<what to draft> HEADING="));
     assert!(refused(
@@ -135,7 +134,7 @@ fn the_main_sessions_edit_of_a_spec_a_plan_or_code_is_refused_naming_its_route()
     ));
     assert!(refused(
         &ask(&event("Write", &write, &clone), &clone, 0.0),
-        &format!("CLONE={} FEATURE=463 ", clone.display())
+        &format!("TREE={} FEATURE=463 ", clone.display())
     ));
     let book = json!({"notebook_path": clone.join("scripts/n.ipynb")});
     assert!(refused(
@@ -152,15 +151,16 @@ fn what_the_coordinator_records_and_files_is_never_refused() {
         "specs/461-lane/tasks.md",
         "specs/449-rust-codebase/port-talk-gm-goal.md",
         "dev/review-ledger.md",
-        ".git/l7r-reports/461-T1.md",
     ] {
         assert!(edit(&clone, free).is_empty(), "{free}");
     }
+    // a builder's report, in the common directory every tree shares
+    let report = common(&clone).join("l7r-reports/461-T1.md");
+    assert!(edit(&clone, &report.to_string_lossy()).is_empty());
     // scratch, a pool tree's file, a relative path and a call naming no file
     let scratch = json!({"file_path": "/tmp/claude-1000/scratchpad/rust/x.rs", "content": ""});
     assert!(ask(&event("Write", &scratch, &clone), &clone, 0.0).is_empty());
-    let tree =
-        json!({"file_path": dir.path().canonicalize().unwrap().join("c-t1/rust/guard/src/lib.rs")});
+    let tree = json!({"file_path": pool_tree(&dir).join("rust/guard/src/lib.rs")});
     assert!(ask(&event("Edit", &tree, &clone), &clone, 0.0).is_empty());
     let relative = json!({"file_path": "rust/guard/src/lib.rs"});
     assert!(ask(&event("Edit", &relative, &clone), &clone, 0.0).is_empty());
@@ -209,7 +209,7 @@ fn a_subagent_a_session_with_no_clone_and_a_clone_with_no_pool_pass() {
     let main = event("Edit", &input, &clone);
     assert!(judge(&main, &Session::from_input(&main.input), None, 0.0).is_empty());
     assert!(refused(&ask(&main, &clone, 0.0), "BLOCKED"));
-    std::fs::remove_file(clone.join(".git/builder-pool.json")).unwrap();
+    std::fs::remove_file(common(&clone).join("builder-pool.json")).unwrap();
     assert!(ask(&main, &clone, 0.0).is_empty());
     assert!(bash(&clone, "make carry FROM=/x").is_empty());
 }
@@ -275,10 +275,10 @@ fn the_edit_escape_passes_its_command_and_opens_ten_minutes_for_edits_and_bare_i
     assert!(ask(&event("Edit", &input, &clone), &clone, 5001.0).is_empty());
     assert!(bash(&clone, "grep -rn COORDINATOR_EDIT_OK docs/guards.md").is_empty());
     // a store that is no JSON, or holds no time, permits nothing
-    put(&clone.join(".git").join(PERMIT_FILE), "not json");
+    put(&common(&clone).join(PERMIT_FILE), "not json");
     assert_eq!(permit(&clone, 5001.0), None);
     put(
-        &clone.join(".git").join(PERMIT_FILE),
+        &common(&clone).join(PERMIT_FILE),
         "{\"reason\": \"two words\"}",
     );
     assert_eq!(permit(&clone, 5001.0), None);
@@ -287,7 +287,7 @@ fn the_edit_escape_passes_its_command_and_opens_ten_minutes_for_edits_and_bare_i
 #[test]
 fn make_carry_in_the_clone_needs_its_recorded_reason() {
     let (dir, clone) = world("carry");
-    let tree = dir.path().canonicalize().unwrap().join("c-t1");
+    let tree = pool_tree(&dir);
     let carry = bash(&clone, "make carry FROM=/x COMMIT=abc");
     assert!(refused(
         &carry,
@@ -334,9 +334,12 @@ fn make_carry_in_the_clone_needs_its_recorded_reason() {
 
 #[test]
 fn the_refusals_name_the_feature_and_the_escape_in_the_calls_own_form() {
-    let clone = Path::new("/clones/c");
+    let clone = Path::new("/diagram/.worktrees/coordinator");
     let spec = refusal(Rule::Spec, "specs/461-landing-lane/plan.md", true, clone);
-    assert!(spec.contains("CLONE=/clones/c FEATURE=461 ") && spec.contains("before the command"));
+    assert!(
+        spec.contains("TREE=/diagram/.worktrees/coordinator FEATURE=461 ")
+            && spec.contains("before the command")
+    );
     assert!(spec.contains("[TASK=T<n>]\")  - it returns one line.\n"));
     assert!(!spec.contains("(recorded)"));
     let code = refusal(Rule::Code, "scripts/x.sh", false, clone);
@@ -479,13 +482,12 @@ fn a_git_write_of_a_held_file_is_judged_by_the_paths_it_names() {
 fn a_diff_then_apply_in_one_command_is_judged_by_the_diffs_files() {
     let (dir, clone) = world("git-diffed");
     let base = dir.path().canonicalize().unwrap();
-    let t1 = format!("{}-t1", clone.display());
+    let t1 = pool_tree(&dir).display().to_string();
     for f in [
-        ".git/HEAD",
         "specs/462-efficiency-backlog/plan.md",
         "dev/guard-messages.tsv",
     ] {
-        put(&base.join("c-t1").join(f), "x\n");
+        put(&pool_tree(&dir).join(f), "x\n");
     }
     let p = base.join("t572-specs.patch").display().to_string();
     let held_diff = format!(
@@ -510,7 +512,7 @@ fn a_diff_then_apply_in_one_command_is_judged_by_the_diffs_files() {
     );
     // 461 T260: dev/guard-messages.tsv is no longer a free file - the diff still names it, not the clone
     assert!(refused(
-        &bash_at(&clone, &base.join("c-t1"), &free_diff, 1000.0),
+        &bash_at(&clone, &pool_tree(&dir), &free_diff, 1000.0),
         "BLOCKED: dev/guard-messages.tsv - "
     ));
     // a directory, an appended patch, another strip, no paths, a moved prefix
@@ -535,7 +537,7 @@ fn a_diff_then_apply_in_one_command_is_judged_by_the_diffs_files() {
 #[test]
 fn a_git_merge_or_cherry_pick_in_the_clone_is_a_carry() {
     let (dir, clone) = world("git-carry");
-    let tree = dir.path().canonicalize().unwrap().join("c-t1");
+    let tree = pool_tree(&dir);
     let merge = bash(
         &clone,
         "git merge --no-edit staging > .git/merge-staging.log 2>&1",
@@ -650,7 +652,7 @@ fn a_script_over_the_lanes_logs_goes_to_a_measurement_or_a_read_agent() {
         "awk '{s+=$3} END {print s}' .git/builder-pool.log",
         "grep hand-in .git/builder-pool.log | cut -d' ' -f2 | sort | uniq -c",
         "tail -n 50 .git/builder-pool.log\nwc -l .git/builder-pool.log",
-        "cat /diagram/.clones/c/.git/l7r-lane/attempts/lane-1-1.log | python3 -c 'import sys; print(len(sys.stdin.read()))'",
+        "cat /diagram/.git/l7r-lane/attempts/lane-1-1.log | python3 -c 'import sys; print(len(sys.stdin.read()))'",
         "for f in .git/l7r-lane/attempts/*.log; do tail -1 $f; done",
         "timeout 20 python3 scripts/count.py .git/l7r-events/461-landing-lane.jsonl",
         // 461 T260: a script stays one beside other commands - a loop, a second read of the logs, a tally
@@ -674,7 +676,7 @@ fn a_script_over_the_lanes_logs_goes_to_a_measurement_or_a_read_agent() {
         "tail -n 20 .git/builder-pool.log",
         "grep T255 .git/builder-pool.log | tail -3",
         "wc -l .git/l7r-lane/lane.jsonl",
-        "cd /diagram/.clones/c && tail -5 .git/l7r-lane/repairs.jsonl",
+        "cd /diagram/.worktrees/coordinator && tail -5 .git/l7r-lane/repairs.jsonl",
         "make task-time SINCE=24h",
         "make lane-status",
         "make task-add F=461 TITLE=\"a python3 script over .git/l7r-events counted by hand\"",
@@ -753,7 +755,7 @@ fn a_shell_write_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder(
         assert!(refused(&bash(&clone, cmd), &words), "{cmd}");
     }
     // the four kept files, the git directory, scratch, a pool tree, a make target, a discard, the escape
-    let tree = format!("echo x > {}/docs/x.md", base.join("c-t1").display());
+    let tree = format!("echo x > {}/docs/x.md", pool_tree(&dir).display());
     for free in [
         "printf x | tee -a specs/461-lane/request.md >> specs/449-rust-codebase/port-talk-gm-goal.md".to_owned(),
         "echo row >> dev/review-ledger.md".to_owned(),
@@ -775,7 +777,7 @@ fn a_shell_write_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder(
 /// `<checkout>/.worktrees/coordinator`, its `.git` a gitdir FILE, a builder's tree `b1` beside it (`builders`) - and the main
 /// checkout's own files. Returns the checkout and the coordinator's tree.
 fn layout_world(tag: &str, builders: bool) -> (TempDir, PathBuf, PathBuf) {
-    let dir = TempDir::new(&format!("guard-coordinator-layout-{tag}"));
+    let dir = TempDir::new(&format!("guard-coordinator-{tag}"));
     let checkout = dir.path().canonicalize().unwrap().join("diagram");
     let common = checkout.join(".git");
     let coord = checkout.join(".worktrees/coordinator");
@@ -788,16 +790,21 @@ fn layout_world(tag: &str, builders: bool) -> (TempDir, PathBuf, PathBuf) {
     let mut trees =
         vec![json!({"tree": coord, "feature": "", "tasks": ["coordinator"], "since": ""})];
     if builders {
-        trees.push(json!({"tree": b1, "feature": "463", "tasks": ["T16"], "since": ""}));
+        trees.push(json!({"tree": b1, "feature": "461", "tasks": ["T1"], "since": ""}));
     }
     put(
         &common.join("builder-pool.json"),
         &json!({ "trees": trees }).to_string(),
     );
     for f in [
+        "specs/461-lane/spec.md",
+        "specs/461-lane/plan.md",
+        "specs/461-lane/request.md",
+        "specs/461-lane/tasks.md",
         "specs/463-x/spec.md",
         "specs/463-x/tasks.md",
         "rust/guard/src/lib.rs",
+        "scripts/x.sh",
     ] {
         put(&coord.join(f), "x\n");
     }
@@ -807,7 +814,7 @@ fn layout_world(tag: &str, builders: bool) -> (TempDir, PathBuf, PathBuf) {
 }
 
 #[test]
-fn the_coordinators_tree_of_the_new_layout_is_held_as_the_clone_is() {
+fn the_session_resolves_to_the_coordinators_tree_and_is_held_there() {
     let (_dir, checkout, coord) = layout_world("held", true);
     // the session resolves to the registry's coordinator tree (Session's resolver, 463 T003), so the guard judges there
     let session = Session::with_env(&json!({"session_id": "s1", "cwd": coord}), |_| None);
@@ -924,9 +931,10 @@ fn an_unbriefed_subagents_edit_of_the_coordinators_tree_is_refused() {
     ));
     // kept files, scratch and a pool tree's files are no rule's
     assert!(sub_edit(&clone, "specs/461-lane/tasks.md", "", Some(hand), 0.0).is_empty());
-    assert!(sub_edit(&clone, ".git/l7r-reports/461-T1.md", "", Some(hand), 0.0).is_empty());
+    let report = common(&clone).join("l7r-reports/461-T1.md");
+    assert!(sub_edit(&clone, &report.to_string_lossy(), "", Some(hand), 0.0).is_empty());
     // a briefed builder, a defined agent, an escaped dispatch, the permit, an unreadable brief
-    let marked = "BUILDER-BRIEF 461 T1 KIND=fix JOBS=1 TREE=/x/c-t1\nbuild it";
+    let marked = "BUILDER-BRIEF 461 T1 KIND=fix JOBS=1 TREE=/x/.worktrees/b1\nbuild it";
     assert!(sub_edit(&clone, "rust/guard/src/lib.rs", "", Some(marked), 0.0).is_empty());
     put(&clone.join(".claude/agents/spec-amend.md"), "x\n");
     // 470 T103: the builder's own defined agent, unbriefed, is held as an ad-hoc one is
@@ -951,11 +959,11 @@ fn an_unbriefed_subagents_edit_of_the_coordinators_tree_is_refused() {
         "BLOCKED"
     ));
     put(
-        &clone.join(".git").join(PERMIT_FILE),
+        &common(&clone).join(PERMIT_FILE),
         &json!({"at": 500.0, "reason": "a typo fixed"}).to_string(),
     );
     assert!(sub_edit(&clone, "rust/guard/src/lib.rs", "", Some(hand), 600.0).is_empty());
-    std::fs::remove_file(clone.join(".git").join(PERMIT_FILE)).unwrap();
+    std::fs::remove_file(common(&clone).join(PERMIT_FILE)).unwrap();
     std::fs::remove_dir_all(clone.parent().unwrap().join("sess")).unwrap();
     assert!(sub_edit(&clone, "rust/guard/src/lib.rs", "", None, 0.0).is_empty());
     // a subagent's shell write is not read (only the Edit and Write tools)
@@ -981,6 +989,6 @@ fn an_unbriefed_subagent_passes_with_no_clone_and_no_pool() {
     e.input["agent_id"] = json!("a5dd43c87068bca07");
     crate::shared::log::quiet();
     assert!(judge(&e, &Session::from_input(&e.input), None, 0.0).is_empty());
-    std::fs::remove_file(clone.join(".git/builder-pool.json")).unwrap();
+    std::fs::remove_file(common(&clone).join("builder-pool.json")).unwrap();
     assert!(sub_edit(&clone, "rust/guard/src/lib.rs", "", Some(hand), 0.0).is_empty());
 }

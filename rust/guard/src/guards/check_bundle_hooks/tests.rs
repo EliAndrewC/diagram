@@ -1,11 +1,13 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
 use super::{judge, GUARD};
 use crate::protocol::{Answer, Event};
-use crate::shared::checks::testkit::{clone_at, dir};
+use crate::shared::checks::testkit::{dir, new_layout};
 use crate::shared::session::Session;
+use crate::shared::tempdir::Held;
+use crate::shared::tool::ask;
 
 fn gate(tree: &Path, script: &str) {
     std::fs::create_dir_all(tree.join("scripts/gates")).unwrap();
@@ -32,6 +34,32 @@ fn call(e: &Event, here: &Path, tree: &Path) -> Vec<Answer> {
 
 fn refused(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Refuse(t)] if t.contains(words))
+}
+
+/// The develop branch layout (463 T009, `testkit::new_layout`, the registry naming the coordinator's tree) made one git reads: the
+/// checkout's repository initialized and the coordinator's own git directory given its `HEAD` and `gitdir`, as `git worktree add`
+/// writes them; a feature pointer at `specs/999-x` in the coordinator's tree. Answers the coordinator's tree.
+pub(super) fn coordinator_at(name: &str) -> Held<PathBuf> {
+    new_layout(name, true).map(|checkout| {
+        let said = ask(&checkout, "git", &["init", "-q"], "");
+        assert!(said.ok(), "{}", said.err);
+        let tree = checkout.join(".worktrees/coordinator");
+        let own = checkout.join(".git/worktrees/coordinator");
+        std::fs::write(own.join("HEAD"), "ref: refs/heads/coordinator\n").unwrap();
+        std::fs::write(
+            own.join("gitdir"),
+            format!("{}\n", tree.join(".git").display()),
+        )
+        .unwrap();
+        std::fs::create_dir_all(tree.join(".specify")).unwrap();
+        std::fs::write(
+            tree.join(".specify/feature.json"),
+            r#"{"feature_directory": "specs/999-x"}"#,
+        )
+        .unwrap();
+        std::fs::create_dir_all(tree.join("specs/999-x")).unwrap();
+        tree
+    })
 }
 
 #[test]
@@ -174,7 +202,7 @@ fn a_bundle_is_held_to_what_it_owes() {
 #[test]
 fn decide_first_and_the_dispatch_counter_run_first() {
     crate::shared::log::quiet();
-    let root = clone_at("decide");
+    let root = coordinator_at("decide");
     gate(
         &root,
         r#"if [ "$1" = plan ]; then echo 'decide first: make decide F=9 T=T1'; exit 1; fi; exit 0"#,
@@ -227,7 +255,11 @@ fn decide_first_and_the_dispatch_counter_run_first() {
     .is_empty());
     gate(&root, "echo ignored; exit 0");
     std::fs::write(
-        root.join(".git/arbiter-owed.json"),
+        root.parent()
+            .unwrap()
+            .parent()
+            .unwrap()
+            .join(".git/arbiter-owed.json"),
         json!({"cascade@1": {"kind": "cascade", "feature": "999-x"}}).to_string(),
     )
     .unwrap();
@@ -246,7 +278,7 @@ fn decide_first_and_the_dispatch_counter_run_first() {
 #[test]
 fn a_check_is_judged_on_its_own_task_never_the_mark_s() {
     crate::shared::log::quiet();
-    let root = clone_at("decide-own");
+    let root = coordinator_at("decide-own");
     gate(
         &root,
         r#"[ "$1" = plan ] || exit 0
@@ -279,10 +311,10 @@ echo "$4 $5: no current CLEAR verdict"; exit 1"#,
     assert!(mark, "{none:?}");
 }
 
-/// A repository path is read whole in either layout (463 T016, plan D2): a clone's tree `/diagram/.clones/<name>/` today, a tree of
-/// the develop branch layout `/diagram/.worktrees/<role>/`, the main checkout's own.
+/// A repository path is read whole in the develop branch layout (463 T016, plan D2): a tree's `/diagram/.worktrees/<role>/` and the main
+/// checkout's own.
 #[test]
-fn a_repository_path_is_read_whole_in_either_layout() {
+fn a_repository_path_is_read_whole_in_the_layout() {
     let found = |text: &str| -> Vec<String> {
         super::REPO_PATHS
             .find_iter(text)
@@ -291,7 +323,6 @@ fn a_repository_path_is_read_whole_in_either_layout() {
             .collect()
     };
     for path in [
-        "/diagram/.clones/diagram-backlog/research/questions/0123-x.html",
         "/diagram/.worktrees/coordinator/research/questions/0123-x.html",
         "/diagram/.worktrees/b1/research/sources/010-works-cited/1-key-a.html",
         "/diagram/research/questions/0123-x.html",

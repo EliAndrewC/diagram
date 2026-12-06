@@ -430,7 +430,7 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
             format!(
                 "BLOCKED: {rel} - a spec or plan is drafted by an agent, not by the coordinating session: an \
                  amendment, a new feature's first spec and each Review history line.\n\
-                 Dispatch it once:  Agent(subagent_type: \"spec-cycle\", run_in_background: true, prompt: \"CLONE={} \
+                 Dispatch it once:  Agent(subagent_type: \"spec-cycle\", run_in_background: true, prompt: \"TREE={} \
                  FEATURE={feature} WHAT=<what to draft> HEADING=<the request.md section it comes from> [TASK=T<n>]\")  - it \
                  returns one line.\n\
                  {escape}\n",

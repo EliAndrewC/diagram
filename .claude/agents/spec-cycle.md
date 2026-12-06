@@ -15,8 +15,8 @@ seeing a LOT of chatter in this session ... and also a lot of stuff about specs 
 main session anymore"). `coordinator_hooks.rs` refuses the session's own write of a spec or plan and names this dispatch. The prompt
 carries:
 
-- `CLONE=<the coordinator's tree>` (`/diagram/.worktrees/coordinator`; the key's name is the one `coordinator_hooks.rs` writes,
-  and `<CLONE>` below is that tree) and `FEATURE=<the number>` (its directory is the one `specs/<number>-*` names);
+- `TREE=<the coordinator's tree>` (`/diagram/.worktrees/coordinator`; the key `coordinator_hooks.rs` writes, `CLONE=` until 476 T16,
+  and `<TREE>` below is that tree) and `FEATURE=<the number>` (its directory is the one `specs/<number>-*` names);
 - `WHAT=<what to draft>`: an amendment to the spec, to the plan, or a new feature's first spec, in a sentence;
 - `HEADING=<the request.md section that holds the GM's words>`;
 - `TASK=<T<n>>` where the amendment serves a task line of `tasks.md` (optional);
@@ -34,9 +34,9 @@ never summarized, never improved.
 `rust/gate/crates/checks/src/checks/documents/agent_models.rs`).** The judgment is the dispatched agents', each on its own tier; what
 is yours is reading a verdict word, a commit and a NOT SETTLED line and aligning one task line. Medium is a GUESS, not measured.
 
-Everything you read, run and write is in the tree the prompt's `CLONE=` names, never in `/diagram`, the one checkout, which holds
+Everything you read, run and write is in the tree the prompt's `TREE=` names, never in `/diagram`, the one checkout, which holds
 landed `main` only. Use absolute paths under that tree - a Bash call keeps no working directory - and write every git call as
-`git -C <CLONE>`. Send the reads you
+`git -C <TREE>`. Send the reads you
 already know you need in ONE message.
 
 ## Every dispatch: launched, waited for in your own turn, and fresh (468 T33)
@@ -45,9 +45,9 @@ already know you need in ONE message.
   `output_file` (468 T26's measurement: every nested dispatch that launched under Claude Code 2.1.321-2.1.332). Ending your turn to
   wait for its notice loses the reply: an agent that stops on background work of its own sends an INTERIM notice first, and once
   you have returned, its real reply wakes the coordinating session instead - lane-71's lost reply, an hour with 29 hand-ins behind
-  it. So, in the SAME turn as each dispatch, wait with `cd <CLONE> && make wait-reply FORM=<spec-amend|spec-fidelity>
+  it. So, in the SAME turn as each dispatch, wait with `cd <TREE> && make wait-reply FORM=<spec-amend|spec-fidelity>
   OUTPUT=<the launch's output_file> REPLY=<COMMON>/l7r-spec-cycle/<FEATURE>-r<n>-<amend|fidelity>.md`, `<COMMON>` the path
-  `cd <CLONE> && scripts/gates/l7r-gate.sh layout common` printed once at your start (the git common directory: a tree whose `.git`
+  `cd <TREE> && scripts/gates/l7r-gate.sh layout common` printed once at your start (the git common directory: a tree whose `.git`
   is a FILE, as the coordinator's is from 463's step 8, holds no directory under it - lane-72's review f118): it waits up to 160 s a
   call for the agent's FINAL message in its form (`spec-amend`'s `COMMIT:` or `NOT SETTLED:` line; `spec-fidelity`'s line opening
   `FAITHFUL`, `CHANGES REQUIRED` or `NOT-REVIEWABLE`), saves it WHOLE and exits 0; exit 3 means not yet - run the same command
@@ -63,28 +63,28 @@ already know you need in ONE message.
 
 ## The loop
 
-1. **Draft.** Dispatch `spec-amend`: `Feature <FEATURE> in <CLONE>: <WHAT>. The GM's words: the request.md section "<HEADING>".`
+1. **Draft.** Dispatch `spec-amend`: `Feature <FEATURE> in <TREE>: <WHAT>. The GM's words: the request.md section "<HEADING>".`
    (and, for a first spec, the Approved and Affects lines as given). Wait for its report with `make wait-reply FORM=spec-amend`
    (above); it opens `COMMIT: <sha> <subject>`. A report whose
    NOT SETTLED line is not `nothing`, or with no COMMIT, ends the cycle (step 6).
-2. **Judge, round n.** Dispatch `spec-fidelity`: `MODE 2: SPECIFICATION REVIEW of feature specs/<feature dir> in <CLONE>, at commit
-   <sha> (git -C <CLONE> show <sha>: the amendment). The GM's request, verbatim: specs/<feature dir>/request.md, the section
+2. **Judge, round n.** Dispatch `spec-fidelity`: `MODE 2: SPECIFICATION REVIEW of feature specs/<feature dir> in <TREE>, at commit
+   <sha> (git -C <TREE> show <sha>: the amendment). The GM's request, verbatim: specs/<feature dir>/request.md, the section
    "<HEADING>"; read it whole.` Name `specs/<feature dir>` in the prompt: `review_round_hooks.rs` counts the feature's rounds by it
    and, on every round after the first, rewrites the prompt with the previous verdict and the diff and routes it to
    `spec-fidelity-verify` - dispatch it as `spec-fidelity` every round and let the guard route it. Wait for its reply with
    `make wait-reply FORM=spec-fidelity` (above). A refusal by a guard is answered as
    its message says (the prompt amended, never an escape token you were not given) and the dispatch sent again once.
 3. **Read the verdict word** - the reply's last `FAITHFUL`, `CHANGES REQUIRED` or `NOT-REVIEWABLE`:
-   - `CHANGES REQUIRED`: dispatch a fresh `spec-amend`: `Feature <FEATURE> in <CLONE>: apply this spec-fidelity verdict, round <n>,
+   - `CHANGES REQUIRED`: dispatch a fresh `spec-amend`: `Feature <FEATURE> in <TREE>: apply this spec-fidelity verdict, round <n>,
      on commit <sha>, to <WHAT>. The verdict, verbatim:` then the whole reply as its saved file holds it, and wait for its report.
      Back to step 2 on its new commit, round n+1.
-   - `FAITHFUL`: dispatch a fresh `spec-amend`: `Feature <FEATURE> in <CLONE>: spec-fidelity returned FAITHFUL at round <n> on
+   - `FAITHFUL`: dispatch a fresh `spec-amend`: `Feature <FEATURE> in <TREE>: spec-fidelity returned FAITHFUL at round <n> on
      commit <sha>; record it (your Review history line) and commit.` Wait for its report, then step 4.
    - `NOT-REVIEWABLE`, or no verdict word: the cycle ends (step 6).
 4. **The round cap.** The fifth round not FAITHFUL ends the cycle: past five the round arbiter rules (`review_round_hooks.rs`
    refuses a sixth dispatch and names `make arbiter-bundle`), and that ruling is the session's to ask, not yours.
 5. **Close.** In the tree, one command each:
-   - The ledger: `cd <CLONE> && make ledger-owed WRITE="spec-fidelity rounds 1-<n> on <FEATURE>'s <WHAT, in five words> (<TASK>)"
+   - The ledger: `cd <TREE> && make ledger-owed WRITE="spec-fidelity rounds 1-<n> on <FEATURE>'s <WHAT, in five words> (<TASK>)"
      AGENT="<each spec-fidelity dispatch's agentId, as its result names it, space-separated>" COMMIT="<FEATURE> <TASK>: its ledger rows"`.
      `AGENT=` writes only those passes and leaves the session's other owed passes to their own writes (464 T87) - by id, since a later
      round's prompt is rewritten into MODE 3 and no one prompt head names every round; never run `WRITE=` without it, which writes every
@@ -95,7 +95,7 @@ already know you need in ONE message.
      names a requirement, decision or scope the amendment changed - an FR id renumbered, a scope widened or narrowed, a figure the
      spec now states otherwise - Edit the line to match, in the spec's words, its id, box and tags untouched; where nothing it names
      changed, leave it. Never tick a box.
-   - Commit the task line, if you changed it: `git -C <CLONE> commit -m "<FEATURE> <TASK>: the task line aligned to the amendment"
+   - Commit the task line, if you changed it: `git -C <TREE> commit -m "<FEATURE> <TASK>: the task line aligned to the amendment"
      -- specs/<feature dir>/tasks.md`, the pathspec keeping another cycle's staged files out of it (467 T32, `spec_commit_hooks.rs`).
      Unchanged, no commit. Never push, land, rebase or amend.
 6. **Return ONE line** and stop, nothing before or after it:

@@ -1,4 +1,4 @@
-//! The cap against a temporary clone and a builder's transcript; the payloads are the real ones pinned in `payloads.json`. The suite
+//! The cap against a temporary tree of the develop branch layout and a builder's transcript; the payloads are the real ones pinned in `payloads.json`. The suite
 //! (`tests/hooks/test-context-cap-hooks.sh`, replayed through the shim and, for the handoff, the whole chain) drives the binary.
 
 use std::fmt::Write as _;
@@ -13,6 +13,7 @@ use super::{
 };
 use crate::guards::guard_file_hooks::cli;
 use crate::protocol::{run, Answer, Event};
+use crate::shared::checks::testkit::worktree;
 use crate::shared::session::Session;
 use crate::shared::tempdir::TempDir;
 
@@ -27,8 +28,8 @@ fn none(_: &str) -> Option<String> {
     None
 }
 
-/// No session clone: the call's cwd gives the tree.
-fn no_clone() -> Option<PathBuf> {
+/// No session tree resolved: the call's cwd gives the tree.
+fn no_tree() -> Option<PathBuf> {
     None
 }
 
@@ -38,8 +39,10 @@ fn call(tokens: u64) -> Value {
         "input_tokens": 2, "cache_read_input_tokens": tokens - 102, "cache_creation_input_tokens": 100, "output_tokens": 50}}})
 }
 
-/// A clone with a defined agent `review-x`, and the session's transcript directory holding the builder's own transcript of `rows`;
-/// `task` puts a started task in force for feature 451-x.
+/// The develop branch layout from the files alone (463 T014): a checkout `diagram/` whose `.git` is the common directory and the one
+/// registry, its coordinator's entry naming the session's tree `diagram/.worktrees/coordinator` (`tree`), which holds a defined
+/// agent `review-x`; and the session's transcript directory holding the builder's own transcript of `rows`. `task` puts a started
+/// task in force for feature 451-x (its start in the common directory).
 struct Fixture {
     dir: TempDir,
 }
@@ -47,19 +50,31 @@ struct Fixture {
 impl Fixture {
     fn new(tag: &str, rows: &[Value], task: Option<&str>) -> Self {
         let dir = TempDir::new(&format!("guard-context-cap-{tag}"));
-        std::fs::create_dir_all(dir.join("clone/.git")).unwrap();
-        std::fs::create_dir_all(dir.join("clone/.claude/agents")).unwrap();
-        std::fs::write(dir.join("clone/.claude/agents/review-x.md"), "---\n").unwrap();
+        let checkout = std::fs::canonicalize(dir.path()).unwrap().join("diagram");
+        let (common, tree) = (
+            checkout.join(".git"),
+            checkout.join(".worktrees/coordinator"),
+        );
+        worktree(&common, &tree, "coordinator");
+        let entry = crate::shared::builder_pool::Tree {
+            tree: tree.clone(),
+            feature: String::new(),
+            tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+            since: String::new(),
+        };
+        crate::shared::builder_pool::write(&common, &[entry]).unwrap();
+        std::fs::create_dir_all(tree.join(".claude/agents")).unwrap();
+        std::fs::write(tree.join(".claude/agents/review-x.md"), "---\n").unwrap();
         if let Some(t) = task {
-            std::fs::create_dir_all(dir.join("clone/specs/451-x")).unwrap();
-            std::fs::create_dir_all(dir.join("clone/.specify")).unwrap();
+            std::fs::create_dir_all(tree.join("specs/451-x")).unwrap();
+            std::fs::create_dir_all(tree.join(".specify")).unwrap();
             std::fs::write(
-                dir.join("clone/.specify/feature.json"),
+                tree.join(".specify/feature.json"),
                 r#"{"feature_directory": "specs/451-x"}"#,
             )
             .unwrap();
             std::fs::write(
-                dir.join("clone/.git/task-starts.jsonl"),
+                common.join("task-starts.jsonl"),
                 format!("{{\"feature\": \"451-x\", \"task\": \"{t}\", \"utc\": \"2026-11-20T10:00:00Z\"}}\n"),
             )
             .unwrap();
@@ -69,8 +84,38 @@ impl Fixture {
         f
     }
 
-    fn clone(&self) -> PathBuf {
-        std::fs::canonicalize(self.dir.join("clone")).unwrap()
+    /// The main checkout, `/diagram`'s place.
+    fn checkout(&self) -> PathBuf {
+        std::fs::canonicalize(self.dir.join("diagram")).unwrap()
+    }
+
+    /// The session's tree, the coordinator's.
+    fn tree(&self) -> PathBuf {
+        self.checkout().join(".worktrees/coordinator")
+    }
+
+    /// The git common directory every tree shares.
+    fn common(&self) -> PathBuf {
+        self.checkout().join(".git")
+    }
+
+    /// The coordinator's tree made one git reads (a permit's store is found by `git rev-parse --absolute-git-dir`): the checkout's
+    /// repository initialized and the tree's own git directory given its `HEAD` and `gitdir`, as `git worktree add` writes them.
+    fn git(&self) {
+        let said = crate::shared::tool::ask(
+            Path::new("/"),
+            "git",
+            &["init", "-q", &self.checkout().to_string_lossy()],
+            "",
+        );
+        assert!(said.ok(), "{}", said.err);
+        let own = self.common().join("worktrees/coordinator");
+        std::fs::write(own.join("HEAD"), "ref: refs/heads/coordinator\n").unwrap();
+        std::fs::write(
+            own.join("gitdir"),
+            format!("{}\n", self.tree().join(".git").display()),
+        )
+        .unwrap();
     }
 
     fn session(&self) -> PathBuf {
@@ -97,13 +142,13 @@ impl Fixture {
     }
 
     fn handoffs(&self) -> PathBuf {
-        self.clone().join(".git/l7r-handoffs")
+        self.common().join("l7r-handoffs")
     }
 
     /// The pinned `which` payload, its `cwd` and `transcript_path` this fixture's, its tool `tool` with `tool_input`.
     fn input(&self, which: &str, tool: &str, tool_input: Value) -> Value {
         let mut p = pinned(which);
-        p["cwd"] = json!(self.clone());
+        p["cwd"] = json!(self.tree());
         p["transcript_path"] = json!(self.session());
         p["tool_name"] = json!(tool);
         p["tool_input"] = tool_input;
@@ -117,7 +162,7 @@ impl Fixture {
 
 /// The verdict on `input` against the cap, the process's environment unread.
 fn verdict(input: &Value) -> Option<Said> {
-    judge(input, Path::new("/"), &none, CONTEXT_CAP_TOKENS, &no_clone)
+    judge(input, Path::new("/"), &none, CONTEXT_CAP_TOKENS, &no_tree)
 }
 
 /// THE PINNED PAYLOADS (D8's first step): a builder's call carries `agent_id` and `agent_type` `general-purpose`, a defined agent's
@@ -189,7 +234,7 @@ fn a_builder_past_the_cap_is_refused_but_for_its_handoff() {
         f.input(
             "builder",
             "Edit",
-            json!({"file_path": f.clone().join("x.rs")}),
+            json!({"file_path": f.tree().join("x.rs")}),
         ),
         f.input("builder", "Grep", json!({"pattern": "x"})),
     ] {
@@ -216,7 +261,7 @@ fn a_builder_past_the_cap_is_refused_but_for_its_handoff() {
         );
     }
     let other = f.handoffs().join("a0000000000000000.md");
-    let elsewhere = f.clone().join(format!("{AID}.md"));
+    let elsewhere = f.tree().join(format!("{AID}.md"));
     for file in [other, elsewhere] {
         let input = f.input(
             "builder",
@@ -237,7 +282,7 @@ fn a_builder_past_the_cap_is_refused_but_for_its_handoff() {
     defined["agent_type"] = json!("review-x");
     assert_eq!(verdict(&defined), None);
     // 470 T103: the builder's own defined agent is a builder whatever its file, held to the cap
-    std::fs::write(f.clone().join(".claude/agents/builder.md"), "---\n").unwrap();
+    std::fs::write(f.tree().join(".claude/agents/builder.md"), "---\n").unwrap();
     defined["agent_type"] = json!("builder");
     assert!(matches!(verdict(&defined), Some(Said::Refused { .. })));
     // the escape, and a bare one
@@ -343,7 +388,7 @@ fn the_exit_takes_the_handoff_the_brief_names() {
     }
     for file in [
         dir.join("T12-other.md"),
-        f.clone().join("done-pending-T12.md"),
+        f.tree().join("done-pending-T12.md"),
     ] {
         let input = f.input(
             "builder",
@@ -489,7 +534,7 @@ fn what_it_cannot_read_it_passes() {
 /// name elsewhere, is not.
 #[test]
 fn the_report_file_passes_as_the_handoff_does() {
-    let reports = |f: &Fixture| f.clone().join(".git/l7r-reports");
+    let reports = |f: &Fixture| f.common().join("l7r-reports");
     for tokens in [WRAP_UP_CEILING_TOKENS + 10_000, CONTEXT_CAP_TOKENS + 10_000] {
         let f = Fixture::new("report", &[call(tokens)], None);
         let report = reports(&f).join("464-T104.md");
@@ -507,7 +552,7 @@ fn the_report_file_passes_as_the_handoff_does() {
         for file in [
             reports(&f).join("464-T104.txt"),
             reports(&f).join("sub/464-T104.md"),
-            f.clone().join("464-T104.md"),
+            f.tree().join("464-T104.md"),
         ] {
             let input = f.input(
                 "builder",
@@ -524,8 +569,8 @@ fn the_handoff_path_compares_by_its_real_directory() {
     let f = Fixture::new("real", &[], None);
     std::fs::create_dir_all(f.handoffs()).unwrap();
     let dotted = f
-        .clone()
-        .join(".git/../.git/l7r-handoffs")
+        .common()
+        .join("../.git/l7r-handoffs")
         .join(format!("x-{AID}.md"));
     assert!(is_handoff(
         &dotted.display().to_string(),
@@ -630,7 +675,7 @@ impl Fixture {
 
     /// The feature's event log (451-x's, under the clone's git dir).
     fn events(&self, lines: &[Value]) {
-        let d = self.clone().join(".git/l7r-events");
+        let d = self.common().join("l7r-events");
         std::fs::create_dir_all(&d).unwrap();
         let text: String = lines.iter().map(|r| r.to_string() + "\n").collect();
         std::fs::write(d.join("451-x.jsonl"), text).unwrap();
@@ -645,11 +690,11 @@ impl Fixture {
             );
             out
         });
-        std::fs::write(self.clone().join(".git/task-starts.jsonl"), text).unwrap();
+        std::fs::write(self.common().join("task-starts.jsonl"), text).unwrap();
     }
 
     fn tasks(&self, text: &str) {
-        std::fs::write(self.clone().join("specs/451-x/tasks.md"), text).unwrap();
+        std::fs::write(self.tree().join("specs/451-x/tasks.md"), text).unwrap();
     }
 
     /// The main session's `SendMessage` to `to`, with `summary`.
@@ -692,24 +737,15 @@ fn landed(task: &str) -> Said {
 /// refused; a landing refused or before the dispatch, an open task, a defined agent, passing.
 mod resume;
 
-/// THE NEW LAYOUT (463 T016, plan D2): a builder's tree `<checkout>/.worktrees/b1` and the coordinator's beside it, each `.git` a
-/// gitdir FILE, the checkout's `.git` the common directory. Its handoff and its report are the common directory's, from either
-/// seat - the call's own tree or the session's coordinator tree - and never a path under a tree's `.git` file.
+/// THE NEW LAYOUT (463 T016, plan D2): a builder's tree `<checkout>/.worktrees/b1` beside the coordinator's, each `.git` a gitdir
+/// FILE, the checkout's `.git` the common directory. Its handoff and its report are the common directory's, from either seat - the
+/// call's own tree or the session's coordinator tree - and never a path under a tree's `.git` file.
 #[test]
 fn a_builder_of_the_new_layout_hands_off_into_the_common_directory() {
     let f = Fixture::new("layout", &[call(350_000)], None);
-    let checkout = std::fs::canonicalize(f.dir.path()).unwrap().join("diagram");
-    let common = checkout.join(".git");
-    let tree = |id: &str| {
-        let t = checkout.join(".worktrees").join(id);
-        let gd = common.join("worktrees").join(id);
-        std::fs::create_dir_all(&gd).unwrap();
-        std::fs::create_dir_all(&t).unwrap();
-        std::fs::write(gd.join("commondir"), "../..\n").unwrap();
-        std::fs::write(t.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
-        t
-    };
-    let (b1, coord) = (tree("b1"), tree("coordinator"));
+    let (common, coord) = (f.common(), f.tree());
+    let b1 = f.checkout().join(".worktrees/b1");
+    worktree(&common, &b1, "b1");
     let handoff = common.join("l7r-handoffs").join(format!("{AID}.md"));
     let report = common.join("l7r-reports/463-T016.md");
     let at = |tool: &str, ti: Value| {
@@ -719,7 +755,7 @@ fn a_builder_of_the_new_layout_hands_off_into_the_common_directory() {
     };
     let seated = coord.clone();
     let coordinator = move || Some(seated.clone());
-    for clone in [&no_clone as &dyn Fn() -> Option<PathBuf>, &coordinator] {
+    for clone in [&no_tree as &dyn Fn() -> Option<PathBuf>, &coordinator] {
         let judged = |input: &Value| judge(input, Path::new("/"), &none, CONTEXT_CAP_TOKENS, clone);
         assert_eq!(
             judged(&at("Bash", json!({"command": "make quick"}))),
@@ -783,7 +819,7 @@ fn a_headless_lane_builder_is_held_as_a_dispatched_one() {
     write(brief, 350_000);
     let lane = |k: &str| (k == "L7R_LANE_AGENT").then(|| "lane-9".to_owned());
     let at = |input: &Value, env: &dyn Fn(&str) -> Option<String>| {
-        judge(input, Path::new("/"), env, CONTEXT_CAP_TOKENS, &no_clone)
+        judge(input, Path::new("/"), env, CONTEXT_CAP_TOKENS, &no_tree)
     };
     let headless = |tool: &str, ti: Value| {
         let mut p = f.input("main", tool, ti);
@@ -824,7 +860,7 @@ fn a_headless_lane_builder_is_held_as_a_dispatched_one() {
     ));
     assert!(matches!(
         at(
-            &headless("Edit", json!({"file_path": f.clone().join("x.rs")})),
+            &headless("Edit", json!({"file_path": f.tree().join("x.rs")})),
             &lane
         ),
         Some(Said::BandRefused { .. })
