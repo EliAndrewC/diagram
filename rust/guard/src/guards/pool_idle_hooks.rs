@@ -78,7 +78,7 @@ use serde_json::Value;
 use crate::guards::stall_watchdog_hooks::pass;
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::base_refused::Refused;
-use crate::shared::builder_queue::{self, Idle, Verdict};
+use crate::shared::builder_queue::{self, Idle, Verdict, Walk};
 use crate::shared::escape::enough;
 use crate::shared::guards::event_log_hooks;
 use crate::shared::handout;
@@ -720,22 +720,32 @@ pub(crate) fn judge_in(
     if let Some(why) = full::before(read, builders, &skip, memory.as_ref()) {
         return Said::Refused(why);
     }
-    match builder_queue::idle_past_in(clone, builders, &skip, read) {
-        Verdict::Quiet => passed(Said::Quiet),
-        Verdict::Unread(why) => passed(Said::Unread(why)),
-        // GUARD_EDIT_OK: feature 470 T140 - past the memory line the pick's handout is refused (a measurement's on its share held)
-        // GUARD_EDIT_OK: feature 470 T157 - the handout's own decision asked of the pick (shared::handout::refusal): the line, the
-        // yield to an owed repair, the count, and the refused base where the pick's handout starts at develop
-        Verdict::Idle(i) => match full::after(read, clone, builders, &i, memory.as_ref()) {
-            // GUARD_EDIT_OK: feature 470 T108 - a refused base holds no stop over a pick that must start at develop's base
-            Some(handout::Refusal::Base(r)) => passed(Said::Waits(r, common)),
-            Some(why) => Said::Refused(why.said()),
+    // GUARD_EDIT_OK: feature 470 T140 - past the memory line the pick's handout is refused (a measurement's on its share held)
+    // GUARD_EDIT_OK: feature 470 T157 - the handout's own decision asked of the pick (shared::handout::refusal): the line, the
+    // yield to an owed repair, the count, and the refused base where the pick's handout starts at develop
+    // GUARD_EDIT_OK: feature 470 T160 - asked of each ranked pick in turn: the first the handout serves is held, those above it said
+    let Walk {
+        verdict,
+        passed: over,
+        refused,
+    } = full::walk(read, clone, builders, &skip, memory.as_ref());
+    match (verdict, refused) {
+        // GUARD_EDIT_OK: feature 470 T108 - a refused base holds no stop over a pick that must start at develop's base
+        (_, Some(handout::Refusal::Base(r))) => passed(Said::Waits(r, common)),
+        (_, Some(why)) => Said::Refused(why.said()),
+        (Verdict::Quiet, None) => passed(Said::Quiet),
+        (Verdict::Unread(why), None) => passed(Said::Unread(why)),
+        (Verdict::Idle(mut i), None) => {
+            i.passed = over
+                .into_iter()
+                .map(|(n, r)| (n, passed_said(&r)))
+                .collect();
             // GUARD_EDIT_OK: feature 470 T133 - a pick no decision holds is held over a POOL_IDLE_OK, its reason recorded
-            None => match escape {
+            match escape {
                 Some(why) => Said::Undecided(i, why),
                 None => Said::Held(i),
-            },
-        },
+            }
+        }
     }
 }
 
@@ -778,7 +788,7 @@ fn held(i: &Idle) -> String {
             // GUARD_EDIT_OK: feature 461 T82 - message-check's fidelity finding: the command carries the placeholders the prose names
             // GUARD_EDIT_OK: feature 461 T178 - the unlisted pick is handed out by its brief, as a READY entry is (FR-012's builder tier)
             // GUARD_EDIT_OK: message-check a416c192fa5c3dd41 - the policy's ranking and the unchecked-files clause cut: neither changes what the reader runs
-            format!("pool-idle: {tree} is free. {} has no queue line and is the scheduling policy's pick{more}. Hand it out before this turn ends:\n  {}\n", u.tasks, u.command)
+            format!("pool-idle: {tree} is free. {} has no queue line and is the scheduling policy's pick{more}. Hand it out before this turn ends:\n  {}\n", u.tasks, brief(i, &u.command))
         }
     };
     if !i.command.is_empty() {
@@ -787,7 +797,7 @@ fn held(i: &Idle) -> String {
         // GUARD_EDIT_OK: feature 451 T481 - a fix command make builder-brief refuses is said with make queue's flag under it
         // GUARD_EDIT_OK: feature 461 T82 - in the flag's place, not above it: a fix command certain to be refused is not said
         if i.flag.is_empty() {
-            let _ = writeln!(out, "  {}", i.command);
+            let _ = writeln!(out, "  {}", brief(i, &i.command));
         }
         out.push_str(&i.flag);
     }
@@ -803,8 +813,49 @@ fn held(i: &Idle) -> String {
             "Or record what it waits on:\n  {add} WAITS=\"<T<n>, GM:<f>#<row>, lane:<batch> or alone>\""
         );
     }
+    // GUARD_EDIT_OK: feature 470 T160 - the work ranked above the pick that the handout refuses, each with its refusal
+    for (name, said) in &i.passed {
+        let _ = writeln!(
+            out,
+            "{name}, ranked above it, the handout refuses ({said})."
+        );
+    }
     out + &format!(
         "Or, if the pick cannot be worked yet, start a final-message line with: {SCHED}: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n"
+    )
+}
+
+// GUARD_EDIT_OK: feature 470 T160 - a pick below work the handout refuses is briefed with its SCHED_OK, so the brief's departure
+// test (policy::departs, which ranks the refused work first) does not refuse it
+/// A ranked pick's refusal as the held block says it beside the pick it named (470 T160): the refused base as that pick's start at
+/// `develop` (its own line, `Refused::line`, is the pool's wait, said where every pick waits), the rest in the handout's words.
+fn passed_said(r: &handout::Refusal) -> String {
+    let short = |s: &str| s.get(..10).unwrap_or(s).to_owned();
+    match r {
+        handout::Refusal::Base(b) => format!(
+            "its handout starts at develop, and origin/main {} does not merge onto develop's tip {}",
+            short(&b.main),
+            short(&b.develop)
+        ),
+        // GUARD_EDIT_OK: message-check on 470 T160 - the handout's task references dropped, history the reader acts on nothing of
+        other => {
+            let said = other.said();
+            said.rfind(" (470 T")
+                .map_or(said.clone(), |at| said[..at].to_owned())
+        }
+    }
+}
+
+/// The pick's `make builder-brief` command, its `SCHED_OK` naming the work ranked above it that the handout refuses where there is
+/// any (470 T160): the brief's departure test ranks that work first and would refuse the pick without it.
+fn brief(i: &Idle, command: &str) -> String {
+    if i.passed.is_empty() || !command.starts_with("make builder-brief ") {
+        return command.to_owned();
+    }
+    let names: Vec<&str> = i.passed.iter().map(|(n, _)| n.as_str()).collect();
+    format!(
+        "{command} SCHED_OK=\"{} refused by the handout\"",
+        names.join(", ")
     )
 }
 

@@ -27,7 +27,7 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 use crate::shared::builder_pool;
-use crate::shared::builder_queue::{self, repairs, Idle};
+use crate::shared::builder_queue::{self, repairs, Walk};
 use crate::shared::handout;
 use crate::shared::lane_wake::Reading;
 use crate::shared::memuse::{self, Use};
@@ -119,16 +119,18 @@ pub(super) fn before(
 }
 
 // GUARD_EDIT_OK: feature 470 T157 - after the ranking the handout's own decision is asked of the pick (shared::handout::refusal)
-/// After the ranking: the handout's own refusal of the pick `i` (`shared::handout::refusal`, 470 T157) - the memory line (a
-/// measurement held on its share), the yield to a repair the lane owes, the count, the refused base at `develop`'s start - over the
-/// Stop's reading `read`, `builders` the count, `memory` the reading; none where the handout would serve it.
-pub(super) fn after(
+// GUARD_EDIT_OK: feature 470 T160 - asked of each ranked pick in turn, the first it serves the Stop's (builder_queue::idle_walk_in)
+/// The ranking, past what `skip` (a `SCHED_OK` ground) names, WALKED (470 T160) to the first pick the handout serves: each asked of
+/// its own refusal (`shared::handout::refusal`, 470 T157) - the memory line (a measurement held on its share), the yield to a repair
+/// the lane owes, the count, the refused base at `develop`'s start - over the Stop's reading `read`, `builders` the count, `memory`
+/// the reading; the repairs the lane owes read once over the walk.
+pub(super) fn walk(
     read: &Reading,
     clone: &Path,
     builders: usize,
-    i: &Idle,
+    skip: &str,
     memory: Option<&Memory>,
-) -> Option<handout::Refusal> {
+) -> Walk<handout::Refusal> {
     let common = read.common();
     let trees = builder_pool::read(common);
     let outside = repairs::runner_held_in(read, &trees).len();
@@ -141,7 +143,10 @@ pub(super) fn after(
         builders,
         memory: memory.map(|m| (m.at, m.line)),
     };
-    handout::refusal(&pool, &i.pick)
+    let mut owed = None;
+    builder_queue::idle_walk_in(clone, builders, skip, read, |pick| {
+        handout::refusal_in(&pool, pick, &mut owed)
+    })
 }
 
 /// A `SCHED_OK` ground that names the tool's refusal (`refused`), where the pool's log's newest release or refusal is a refusal.

@@ -54,6 +54,7 @@ key	verdict	chars	guard	kind	by	over	head
 136ff3a48fdb96fd	PASS	548	no-branch-hooks	refuse	ab037abd616379837		BLOCKED (no-branch): N does not descend from `staging`'s tip N: the tip's
 145b8d6d5d89e0be	PASS	816	pool-idle-hooks	block	a615e27fc114d9a0f		pool-idle: <path> is free and N TN is READY, overlapping no task
 148a016bbf6544b8	PASS	445	discard-hooks	refuse	ace1afc5bc6430da1		BLOCKED (discard): this command would throw away UNCOMMITTED work in: dirty.py A
+148bae81b9d95b6f	PASS	625	pool-idle-hooks	block	addcb08b0209d9657		pool-idle: <path> is free and N TN is READY, overlapping no task
 14905b56d6fc119d	PASS	302	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): make tick (it writes a tracked record) while this tree's
 14ac47e12b2103b4	FAIL	609	clone-sync-hooks	refuse	message-check		BLOCKED: <path> is PARKED - the cutover to the develop branch layout
 14d80f07b6979965	FAIL	709	spec-commit-hooks	refuse	message-check a45937b4bf96d917b		BLOCKED: a spec-cycle commit carries only its own feature's files (N TN).

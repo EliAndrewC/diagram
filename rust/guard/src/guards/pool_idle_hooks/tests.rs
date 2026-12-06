@@ -48,6 +48,7 @@ fn a_stop_over_a_free_tree_and_a_ready_entry_is_held_with_the_one_command() {
         why: "share".to_owned(),
         unlisted: Vec::new(),
         next: Vec::new(),
+        passed: Vec::new(),
         pick: crate::shared::handout::Pick {
             key: "451".to_owned(),
             tasks: vec!["T3".to_owned()],
@@ -927,6 +928,8 @@ mod sched;
 mod undecided;
 // GUARD_EDIT_OK: feature 470 T157 - the Stop asks the handout's own refusal: the yield to an owed repair, its own module
 mod yields;
+// GUARD_EDIT_OK: feature 470 T160 - the Stop walks the ranked work to the first pick the handout serves, its own module
+mod walk;
 
 /// 468 T140: under the pool's pause (`make pool-pause`) the coordinator's Stop over a free tree and a READY entry says nothing; a
 /// subagent's stop reads no pause; the resume holds it again.

@@ -201,7 +201,13 @@ impl Refusal {
 /// count, the base. None where it would hand the tree out.
 #[must_use]
 pub fn refusal(pool: &Pool, pick: &Pick) -> Option<Refusal> {
-    let mut owed: Option<Vec<Repair>> = None;
+    refusal_in(pool, pick, &mut None)
+}
+
+// GUARD_EDIT_OK: feature 470 T160 - the owed repairs read once over the pool-idle Stop's walk of the ranked work
+/// [`refusal`], the repairs the lane owes read once into `owed` and kept there for the next pick asked of the same pool (470 T160:
+/// the pool-idle Stop asks each ranked pick in turn).
+pub fn refusal_in(pool: &Pool, pick: &Pick, owed: &mut Option<Vec<Repair>>) -> Option<Refusal> {
     let mut ask = || {
         owed.get_or_insert_with(|| self::owed(pool.common, pool.held))
             .clone()

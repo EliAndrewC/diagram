@@ -491,6 +491,7 @@ fn a_free_tree_with_a_ready_entry_under_the_count_is_idle() {
         why: "share".to_owned(),
         unlisted: Vec::new(),
         next: Vec::new(),
+        passed: Vec::new(),
         pick: crate::handout::Pick {
             key: "451".to_owned(),
             tasks: vec!["T3".to_owned()],
@@ -535,6 +536,7 @@ fn a_closing_half_before_its_build_half_s_carry_is_what_a_free_tree_is_idle_over
         why: "share".to_owned(),
         unlisted: Vec::new(),
         next: Vec::new(),
+        passed: Vec::new(),
         pick: crate::handout::Pick {
             key: "451".to_owned(),
             tasks: vec!["T3".to_owned()],

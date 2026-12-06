@@ -846,6 +846,10 @@ pub struct Idle {
     /// measurement or a lane repair - so the pool-idle Stop asks `crate::handout::refusal` of it (470 T157). Until then a `blocking`
     /// flag (a repair, or work ranking blocking) stood in for the handout's start, which reads `staging_start` (468 T49).
     pub pick: crate::handout::Pick,
+    // GUARD_EDIT_OK: feature 470 T160 - the picks ranked above the one named, each refused by the handout, with its refusal
+    /// The work the policy ranks above the pick that the handout refuses (470 T160, [`idle_walk_in`]), best first, by name with the
+    /// refusal as its caller says it; empty where the pick is the ranking's first.
+    pub passed: Vec<(String, String)>,
 }
 
 /// What [`idle`] finds.
@@ -873,7 +877,8 @@ pub(crate) fn common_of(clone: &Path) -> PathBuf {
 }
 
 mod idle;
-pub use idle::{idle, idle_past, idle_past_in};
+// GUARD_EDIT_OK: feature 470 T160 - the idle rule's walk to the first pick the handout serves exported
+pub use idle::{idle, idle_past, idle_past_in, idle_walk_in, Walk};
 
 // GUARD_EDIT_OK: feature 470 T158 - the SCHED_OK's pass kept until its pick changes, its own module, in sched-pass.json
 mod remember;

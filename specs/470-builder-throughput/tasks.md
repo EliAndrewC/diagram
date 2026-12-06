@@ -38,6 +38,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T163 [blocking] [bugfix] scripts/statusline-segment (470 T162, 9a42657cf7) calls 'l7r-gate lane segment --cached', which every good build before T162 refuses (unknown flag, non-zero exit), so the status line goes blank in each tree that takes the script before develop's good build (~/.cache/l7r-tools/good) holds T162 - the coordinator's tree takes it at its next fast-forward to staging, hours before; fall back to the plain 'lane segment' when --cached exits non-zero (or test the build's verbs first), so the script never needs a newer build than the one present; red-first with a stub gate that refuses --cached
       research: rendering
+- [ ] T164 the lane's wake offer (rust/gate/crates/lane/src/wake/offer.rs, builder_queue::idle) and make builder-next name the ranking's first pick without asking handout::refusal, so where the handout refuses it they name a pick builder-tree refuses while a lower one it would serve goes unnamed - 470 T160 walked the pool-idle Stop alone (builder_queue::idle_walk_in); ask the same walk there
+      research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

@@ -21,6 +21,7 @@ fn the_idle_rule_names_a_performance_entry_of_any_queue_first() {
         why: "class perf first, then share".to_owned(),
         unlisted: Vec::new(),
         next: vec!["451 T3".to_owned()],
+        passed: Vec::new(),
         pick: crate::handout::Pick {
             key: "452".to_owned(),
             tasks: vec!["T4".to_owned()],
@@ -137,6 +138,7 @@ fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_wr
         })
         .collect(),
         next: vec!["451 T7".to_owned()],
+        passed: Vec::new(),
         pick: crate::handout::Pick {
             key: "451".to_owned(),
             tasks: vec!["T6".to_owned()],
@@ -564,4 +566,48 @@ fn a_pool_idle_stop_parses_each_log_once_its_sched_ok_remembered_and_read() {
         "{v:?}"
     );
     assert_eq!((lane, pool), (1, 1));
+}
+
+// GUARD_EDIT_OK: feature 470 T160 - the idle rule's walk to the first pick its question clears: its own test
+/// 470 T160: the walk asks each ranked pick in turn and names the first its question clears, the picks above it said passed with
+/// their refusal; where it refuses every one, the ranking's first is the verdict and its refusal the walk's.
+#[test]
+fn the_walk_names_the_first_pick_its_question_clears() {
+    let (_dir, clone) = world("walk", "T3 fix files=a\nT6 fix files=b\n", POOL);
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [ ] T3 open\n- [ ] T6 open\n",
+    );
+    let read = crate::lane_wake::Reading::new(clone.join(".git"));
+    let refuse = |which: &'static [&'static str]| {
+        move |p: &crate::handout::Pick| {
+            p.tasks
+                .iter()
+                .any(|t| which.contains(&t.as_str()))
+                .then(|| format!("{} refused", p.tasks.join(",")))
+        }
+    };
+    let w = idle_walk_in(&clone, 3, "", &read, refuse(&["T3"]));
+    assert!(
+        matches!(&w.verdict, Verdict::Idle(i) if i.tasks == "451 T6"),
+        "{w:?}"
+    );
+    assert_eq!(
+        (w.passed, w.refused),
+        (vec![("451 T3".to_owned(), "T3 refused".to_owned())], None)
+    );
+    // every pick refused: the first named, its refusal the walk's
+    let w = idle_walk_in(&clone, 3, "", &read, refuse(&["T3", "T6"]));
+    assert!(
+        matches!(&w.verdict, Verdict::Idle(i) if i.tasks == "451 T3"),
+        "{w:?}"
+    );
+    assert_eq!(
+        (w.passed, w.refused),
+        (Vec::new(), Some("T3 refused".to_owned()))
+    );
+    // nothing to hand out: quiet, nothing asked
+    put(&clone.join("specs/451-x/queue.txt"), "");
+    let w = idle_walk_in(&clone, 3, "", &read, refuse(&["T3"]));
+    assert_eq!((w.verdict, w.refused), (Verdict::Quiet, None));
 }
