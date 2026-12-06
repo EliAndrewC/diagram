@@ -174,3 +174,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T90 scripts/state-sync.sh still names its unit 'the clone' (usage '[<clone name>]', header 'PER-CLONE TOOLING STATE', the log line's 'clone' field read by dev/audits/tooling-state.md, about 15 comment lines): reword to the coordinator's tree and the branch name, the log field kept or renamed with its reader - found by T57, which reworded only the both-shapes lines (lands after T61, which rebuilds tests/hooks/test-state-sync.sh)
       research: rendering
+- [ ] T91 record merge-answers' wording names its retired caller: rust/gate/crates/record/src/record/merge_answers.rs line 1's doc (a queue's answers at pull-queue.sh's pull) and its usage '<queue-clone> <root>' (line 128), and rust/gate/crates/record/src/lib.rs line 2 - since 476 T59 its one caller is scripts/state-sync.sh's restore (line 124), so the doc and usage say a tree or fetched store, not a queue clone
+      research: rendering
