@@ -16,7 +16,7 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
-- [ ] T86 T59's measurement: the coordinator's cost per closed task before and after the handover-at rule (200k GUESS knob), cut at the handovers logged in <git common dir>/l7r-handover/log.jsonl; needs live sessions after T59 lands - the task line's 'measured by', not done in its build
+- [x] T86 T59's measurement: the coordinator's cost per closed task before and after the handover-at rule (200k GUESS knob), cut at the handovers logged in <git common dir>/l7r-handover/log.jsonl; needs live sessions after T59 lands - the task line's 'measured by', not done in its build Withdrawn 2026-12-06: moved to 477 T01 with its plan section (the GM 2026-12-06, 477 request.md)
       research: rendering
 - [ ] GM review (make gm-reviewed F=470) [lands-open]
       research: rendering

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01
 
-**Status**: Open - one of eight features splitting 462's open tasks by category (the GM 2026-12-01)
+**Status**: Done 2026-12-06 - every task ticked or moved (its last open task, T86, moved to 477 T01 with its plan section), closed at the GM's asking (477's `request.md`, 2026-12-06: "Close out... 468 and 470"); review findings on its changes are filed into 477 from then on; its GM review box is left open for the GM (`make gm-reviewed F=470`); it was: Open - one of eight features splitting 462's open tasks by category (the GM 2026-12-01)
 
 **Affects**: tooling
 
