@@ -102,3 +102,34 @@ fn an_earlier_gate_on_the_same_file_does_not_end_a_later_gates_early_fix_up() {
     assert_eq!(held(&common, &git_dir, &r, None).unwrap(), None);
     drop(lock);
 }
+
+/// A tier review finding appended to a fix-up at work (468 T244): the refusal names it with its class, commit and text, as the
+/// restart's Mend list did (`dispatch/builder.rs`'s `mend`), not by its unit alone; a finding with no line in the review's log, and a
+/// unit of another kind, are named as they stand.
+#[test]
+fn an_appended_review_finding_is_named_with_its_text() {
+    let d = l7r_shared::tempdir::TempDir::new("land-fixup-review-text");
+    let common = d.path().join("common");
+    let lane = lane_wake::dir(&common);
+    std::fs::create_dir_all(&lane).unwrap();
+    let owed = r#"{"event": "owed", "batch": "b1", "repair": "r1", "utc": "2026-12-01T01:30:00Z", "appended": ["review f9 edge", "review f10 prose", "rust/lane lint"]}"#;
+    std::fs::write(lane.join(lane_wake::FILE), format!("{owed}\n")).unwrap();
+    let findings = [
+        r#"{"event": "finding", "batch": "b0", "id": "f9", "commit": "0000000000ff", "text": "another batch's"}"#,
+        r#"{"event": "finding", "batch": "b1", "id": "f9", "commit": "abcdef1234567", "text": "the empty list is never read"}"#,
+    ];
+    let log = l7r_gate_reviews::reviews::tier_review::path(&common);
+    std::fs::write(&log, findings.join("\n") + "\n").unwrap();
+    let r = Repair {
+        id: "r1".to_owned(),
+        batch: "b1".to_owned(),
+        ..Repair::default()
+    };
+    let git_dir = d.path().join("git");
+    std::fs::create_dir_all(&git_dir).unwrap();
+    let why = held(&common, &git_dir, &r, None).unwrap().unwrap();
+    let text = "review f9 (edge, on abcdef1234): the empty list is never read, review f10 prose, rust/lane lint";
+    assert!(why.contains(text), "{why}");
+    let shown = std::fs::read_to_string(git_dir.join(super::SHOWN)).unwrap();
+    assert!(shown.contains("\"review f9 edge\""), "{shown}");
+}

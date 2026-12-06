@@ -22,6 +22,7 @@
 
 use std::path::Path;
 
+use l7r_gate_reviews::reviews::tier_review;
 use l7r_shared::builder_queue::repairs::Repair;
 use l7r_shared::lane_log::lines_of;
 use l7r_shared::lane_wake;
@@ -38,6 +39,28 @@ fn strings(v: &Value) -> Vec<String> {
         .filter_map(Value::as_str)
         .map(str::to_owned)
         .collect()
+}
+
+/// Unit `unit` of batch `batch` as a refusal names it (468 T244): a tier review finding (`review <id> <class>`) with its commit and
+/// text from the review's `log`, as the restart's Mend list named it (the lane's `dispatch/builder.rs` `mend`) - since 468 T228 a
+/// builder at work learns of an appended finding only here, with no session to ask; any other unit, or a finding the log holds no
+/// line for, as it stands.
+fn told(log: &[Value], batch: &str, unit: &str) -> String {
+    let finding = |(id, class): (&str, &str)| {
+        let f = log
+            .iter()
+            .find(|l| l["event"] == "finding" && l["batch"] == batch && l["id"] == id)?;
+        let on = f["commit"].as_str().unwrap_or_default();
+        let text = f["text"].as_str().unwrap_or_default();
+        Some(format!(
+            "review {id} ({class}, on {}): {text}",
+            on.get(..10).unwrap_or(on)
+        ))
+    };
+    unit.strip_prefix("review ")
+        .and_then(|rest| rest.split_once(' '))
+        .and_then(finding)
+        .unwrap_or_else(|| unit.to_owned())
 }
 
 /// The attempt file of `r`'s gate where it still runs (the module's 1), among its batch's `lines`.
@@ -115,7 +138,9 @@ pub(super) fn held(
         None if unseen.is_empty() => return Ok(None),
         None => unseen,
     };
-    let (batch, id, reds) = (&r.batch, &r.id, named.join(", "));
+    let log = tier_review::read(common);
+    let reds: Vec<String> = named.iter().map(|u| told(&log, &r.batch, u)).collect();
+    let (batch, id, reds) = (&r.batch, &r.id, reds.join(", "));
     let why = gate.map_or_else(
         || format!("red(s) were appended to batch {batch}'s fix-up (repair {id}) after you were briefed or last told: {reds}. The batch takes ONE fix-up, so mend them in this same pass, then run it again"),
         |at| format!("batch {batch}'s fix-up (repair {id}) was owed while its gate still runs ({at}), and each later red that gate shows is appended to this repair for this same pass (468 T20) - the lane takes the commit only once that gate ends. Its reds so far: {reds}. Mend any not yet mended, wait for that gate to end (make lane says where the batch stands), then run it again"),
