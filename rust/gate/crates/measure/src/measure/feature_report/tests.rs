@@ -192,7 +192,6 @@ fn ask<'a>(root: &'a Path, feature: &'a str, env: &'a Env) -> Ask<'a> {
         transcripts: &[],
         since: "",
         until: "",
-        clones: Path::new("/nonexistent"),
         env,
     }
 }
@@ -273,15 +272,14 @@ fn the_command_line_prints_writes_and_refuses() {
     let d = tree("measure-report-cli");
     let e = env(&d);
     let root = d.display().to_string();
-    let none = Path::new("/nonexistent");
-    assert_eq!(cli(&[], &e, none).code, 2);
-    assert_eq!(cli(&args(&["901", "--bogus"]), &e, none).code, 2);
-    let missing = cli(&args(&["--root", &root, "903"]), &e, none);
+    assert_eq!(cli(&[], &e).code, 2);
+    assert_eq!(cli(&args(&["901", "--bogus"]), &e).code, 2);
+    let missing = cli(&args(&["--root", &root, "903"]), &e);
     assert_eq!(
         (missing.code, missing.stderr.as_str()),
         (1, "feature-report: no specs/903-* directory\n")
     );
-    assert!(cli(&args(&["--root", &root, "x"]), &e, none)
+    assert!(cli(&args(&["--root", &root, "x"]), &e)
         .stderr
         .starts_with("Traceback"));
     let printed = cli(
@@ -297,7 +295,6 @@ fn the_command_line_prints_writes_and_refuses() {
             "/nonexistent",
         ]),
         &e,
-        none,
     );
     assert_eq!(printed.code, 1);
     let window = cli(
@@ -311,26 +308,22 @@ fn the_command_line_prints_writes_and_refuses() {
             "2026-11-01T09",
         ]),
         &e,
-        none,
     );
     assert_eq!(window.code, 0);
-    let printed = cli(&args(&["--root", &root, "901"]), &e, none);
+    let printed = cli(&args(&["--root", &root, "901"]), &e);
     assert_eq!(printed.code, 0);
     assert!(!d.join("specs/901-s/report.md").exists());
-    let written = cli(&args(&["--root", &root, "901", "--write"]), &e, none);
+    let written = cli(&args(&["--root", &root, "901", "--write"]), &e);
     assert!(written
         .stdout
         .ends_with("\nfeature-report: written to specs/901-s/report.md\n"));
     assert!(d.join("specs/901-s/report.md").is_file());
     // a split feature's report under the bound is written whole (462 T555)
     std::fs::create_dir_all(d.join("specs/901-s/archive")).unwrap();
-    assert_eq!(
-        cli(&args(&["--root", &root, "901", "--write"]), &e, none).code,
-        0
-    );
+    assert_eq!(cli(&args(&["--root", &root, "901", "--write"]), &e).code, 0);
     assert!(!d.join("specs/901-s/report").exists());
     std::fs::write(d.join("specs/904-file.md"), "").unwrap();
-    let failed = cli(&args(&["--root", &root, "904", "--write"]), &e, none);
+    let failed = cli(&args(&["--root", &root, "904", "--write"]), &e);
     assert_eq!(failed.code, 1);
     assert!(failed.stdout.starts_with("# Feature report - 904-file.md"));
 }
@@ -371,11 +364,9 @@ fn the_report_shows_where_times_columns_for_the_feature() {
     let d = rounds_tree("measure-report-columns");
     let e = env(&d);
     let root = d.display().to_string();
-    let none = Path::new("/nonexistent");
     let projects = d.join("home/.claude/projects");
-    let where_time =
-        super::super::where_time::cli(&args(&["901", "--root", &root]), &projects, none);
-    let report = cli(&args(&["--root", &root, "901"]), &e, none);
+    let where_time = super::super::where_time::cli(&args(&["901", "--root", &root]), &projects);
+    let report = cli(&args(&["--root", &root, "901"]), &e);
     assert_eq!((where_time.code, report.code), (0, 0));
     // where-time's text but its rows per agent, the block from its header to the blank line after it
     let mut shown = Vec::new();
@@ -407,11 +398,7 @@ fn the_rounds_table_is_labeled_as_counted_inside_the_window() {
     let e = env(&d);
     let root = d.display().to_string();
     let since = at("08:25:00");
-    let report = cli(
-        &args(&["--root", &root, "--since", &since, "901"]),
-        &e,
-        Path::new("/nonexistent"),
-    );
+    let report = cli(&args(&["--root", &root, "--since", &since, "901"]), &e);
     assert_eq!(report.code, 0, "{}", report.stdout);
     for want in [
         "rework: 1 refused landing, 1 plan re-round",

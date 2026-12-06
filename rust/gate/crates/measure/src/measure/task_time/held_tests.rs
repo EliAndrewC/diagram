@@ -99,8 +99,7 @@ fn the_log_is_read_as_holds_each_ended_by_its_release_or_the_next_handout() {
     ];
     assert_eq!(holds(&[one.clone(), two, one, d.join("none")]), want);
     // the trees a report reads: its root, and every clone beside it
-    std::fs::create_dir_all(d.join("clones")).unwrap();
-    assert_eq!(of(&d.join("two"), &d.join("clones")), want[5..]);
+    assert_eq!(of(&d.join("two")), want[5..]);
 }
 
 #[test]

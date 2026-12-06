@@ -59,7 +59,6 @@ fn page_world() -> l7r_shared::tempdir::TempDir {
         "home/p/ps2.jsonl",
         &[cmd("q1", "make quick"), cmd("open1", "ls"), usage],
     );
-    std::fs::create_dir_all(d.join("clones")).unwrap();
     d
 }
 

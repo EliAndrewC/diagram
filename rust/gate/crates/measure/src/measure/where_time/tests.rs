@@ -190,15 +190,14 @@ fn the_command_line_books_by_start_or_by_tick() {
     let d = tree("measure-where-cli");
     let root = d.display().to_string();
     let projects = d.join("home");
-    let none = Path::new("/nonexistent");
-    assert_eq!(cli(&[], &projects, none).code, 2);
-    assert_eq!(cli(&args(&["901", "--nope"]), &projects, none).code, 2);
-    let missing = cli(&args(&["903", "--root", &root]), &projects, none);
+    assert_eq!(cli(&[], &projects).code, 2);
+    assert_eq!(cli(&args(&["901", "--nope"]), &projects).code, 2);
+    let missing = cli(&args(&["903", "--root", &root]), &projects);
     assert_eq!(
         (missing.code, missing.stderr.as_str()),
         (2, "where-time: no specs/903-* directory\n")
     );
-    assert_eq!(cli(&args(&["x", "--root", &root]), &projects, none).code, 1);
+    assert_eq!(cli(&args(&["x", "--root", &root]), &projects).code, 1);
     let log = d.join(".git/l7r-events/901-s.jsonl");
     let mut text = std::fs::read_to_string(&log).unwrap();
     let _ = write!(
@@ -208,7 +207,7 @@ fn the_command_line_books_by_start_or_by_tick() {
         json!({"t": at("07:00:00"), "sid": "z", "ev": "SubagentStop", "aid": "zz"})
     );
     std::fs::write(&log, text).unwrap();
-    let by_start = cli(&args(&["901", "--root", &root]), &projects, none);
+    let by_start = cli(&args(&["901", "--root", &root]), &projects);
     assert_eq!(by_start.code, 0);
     assert!(
         by_start.stdout.contains("\nbooked by: "),
@@ -218,14 +217,9 @@ fn the_command_line_books_by_start_or_by_tick() {
     let since = cli(
         &args(&["901", "--root", &root, "--since", "2026-11-01T08:10:00Z"]),
         &projects,
-        none,
     );
     assert_eq!(since.code, 0);
-    let by_tick = cli(
-        &args(&["901", "--root", &root, "--by-tick"]),
-        &projects,
-        none,
-    );
+    let by_tick = cli(&args(&["901", "--root", &root, "--by-tick"]), &projects);
     assert!(
         by_tick
             .stdout
@@ -244,7 +238,6 @@ fn the_command_line_books_by_start_or_by_tick() {
                 "2026-11-01T08:00:00Z"
             ]),
             &projects,
-            none
         )
         .code,
         0
@@ -258,16 +251,10 @@ fn the_command_line_books_by_start_or_by_tick() {
             json!({"feature": "x"})
         ),
     );
-    assert_eq!(
-        cli(&args(&["901", "--root", &root]), &projects, none).code,
-        0
-    );
+    assert_eq!(cli(&args(&["901", "--root", &root]), &projects).code, 0);
     for bad in ["{", "[1]", r#"{"feature": "901-s", "task": "T1"}"#] {
         put(&d, ".git/task-starts.jsonl", bad);
-        assert_eq!(
-            cli(&args(&["901", "--root", &root]), &projects, none).code,
-            1
-        );
+        assert_eq!(cli(&args(&["901", "--root", &root]), &projects).code, 1);
     }
     put(
         &d,
@@ -278,7 +265,6 @@ fn the_command_line_books_by_start_or_by_tick() {
         cli(
             &args(&["901", "--root", &root, "--since", "2026"]),
             &projects,
-            none
         )
         .code,
         1
@@ -290,7 +276,6 @@ fn the_command_line_books_by_start_or_by_tick() {
         cli(
             &args(&["901", "--root", &bare.display().to_string()]),
             &projects,
-            none
         )
         .code,
         0
@@ -363,13 +348,12 @@ fn since_keeps_the_task_active_when_it_opens() {
         ),
     );
     let projects = d.join("home");
-    let none = Path::new("/nonexistent");
     for since in [String::new(), at("08:00:00")] {
         let mut a = args(&["901", "--root", &root]);
         if !since.is_empty() {
             a.extend(args(&["--since", &since]));
         }
-        let got = cli(&a, &projects, none).stdout;
+        let got = cli(&a, &projects).stdout;
         let rows: Vec<&str> = got.lines().filter_map(|l| l.split(" | ").next()).collect();
         assert_eq!(rows[2..5], ["| T05", "| T06", "| all"], "{got}");
     }
@@ -403,7 +387,7 @@ fn a_date_only_since_cuts_the_starts_as_it_cuts_the_events() {
         ),
     );
     let a = args(&["901", "--root", &root, "--since", "2026-11-01"]);
-    let got = cli(&a, &d.join("home"), Path::new("/nonexistent")).stdout;
+    let got = cli(&a, &d.join("home")).stdout;
     let rows: Vec<&str> = got.lines().filter_map(|l| l.split(" | ").next()).collect();
     assert_eq!(rows[2..5], ["| T04", "| T05", "| all"], "{got}");
 }
@@ -441,10 +425,9 @@ fn a_background_end_and_a_phase_line_leave_the_tables_as_they_were() {
     let d = tree("measure-where-aside");
     let root = d.display().to_string();
     let e = super::super::feature_report::tests::env(&d);
-    let none = Path::new("/nonexistent");
     let tables = || {
-        let where_time = cli(&args(&["901", "--root", &root]), &d.join("home"), none);
-        let report = super::super::feature_report::cli(&args(&["--root", &root, "901"]), &e, none);
+        let where_time = cli(&args(&["901", "--root", &root]), &d.join("home"));
+        let report = super::super::feature_report::cli(&args(&["--root", &root, "901"]), &e);
         assert_eq!((where_time.code, report.code), (0, 0));
         // the report's own build time is the one line that differs run to run
         let report: Vec<String> = report
@@ -629,7 +612,6 @@ fn the_columns_book_make_runs_compile_and_until() {
     let r = cli(
         &args(&["901", "--root", &root, "--until", "2026-11-01T08:20:00Z"]),
         &d.join("home"),
-        Path::new("/nonexistent"),
     );
     assert_eq!(r.code, 0, "{}", r.stderr);
     let out = &r.stdout;
@@ -788,11 +770,7 @@ fn a_pool_tree_s_phase_is_tied_to_its_holder_s_run() {
     let log: String = lines.iter().map(|l| l.to_string() + "\n").collect();
     put(&d, ".git/l7r-events/901-s.jsonl", &log);
     let root = d.display().to_string();
-    let r = cli(
-        &args(&["901", "--root", &root]),
-        &d.join("home"),
-        Path::new("/nonexistent"),
-    );
+    let r = cli(&args(&["901", "--root", &root]), &d.join("home"));
     assert_eq!(r.code, 0, "{}", r.stderr);
     let out = &r.stdout;
     for want in [

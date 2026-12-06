@@ -37,7 +37,6 @@ fn shells(tag: &str, extra: &[Value], queued: Option<&str>) -> l7r_shared::tempd
             "timestamp": at(t), "prompt": "<task-notification>\n<task-id>bgx</task-id>\n<tool-use-id>toolu_bg</tool-use-id>\n</task-notification>"}});
         put(&d, "home/p/s/subagents/agent-xxxxxxxx1.jsonl", &[note]);
     }
-    std::fs::create_dir_all(d.join("clones")).unwrap();
     d
 }
 

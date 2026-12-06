@@ -117,9 +117,9 @@ fn the_table_sets_each_figure_beside_the_other_and_each_share_of_its_side() {
 #[test]
 fn the_command_reads_each_window_as_task_time_does() {
     let (d, root) = world();
-    let (projects, clones) = (d.join("home"), d.join("clones"));
+    let projects = d.join("home");
     let now = ts("2026-11-25T10:30:00Z").unwrap();
-    let ask = |a: &[&str]| cli(&args(a), &projects, &clones, now);
+    let ask = |a: &[&str]| cli(&args(a), &projects, now);
     let whole = "2026-11-25T10:00:00Z..2026-11-25T10:06:50Z";
     let r = ask(&[
         "--root",

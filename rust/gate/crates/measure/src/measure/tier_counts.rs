@@ -18,7 +18,7 @@
 //!   to `origin/main`'s first holding it (a hand landing, [`reached`]), or to the landing of the later hand-in superseding it (464
 //!   T13, `counts`' `landed`);
 //! - tasks that waited on a landing: the cross-blocking figure of `make task-time` (D12), COMPUTED for each piece in process
-//!   ([`task_time::waited`], 464 T14): the clones' event logs and the transcripts read once over the window, `--back` hours before it
+//!   ([`task_time::waited`], 464 T14): the root's event logs and the transcripts read once over the window, `--back` hours before it
 //!   as task-time's `BACK=`, each piece's figure what `make task-time SINCE=<its start> UNTIL=<its end>` prints, and a column's the
 //!   sum of its pieces' (each second counted once, so the pieces sum to the window's), with its two sources;
 //! - conflicts met at hand-in: the pool's `hand-in-conflict` lines (written under every setting, D17 step 2), with their tasks;
@@ -408,10 +408,10 @@ fn by_word(words: &[String]) -> Vec<String> {
 }
 
 /// `l7r-gate measure tier-counts [--since 24h|ISO] [--until ISO] [--common DIR] [--back 48h]`: the report for the clone `root`
-/// belongs to, the cross-blocking figures read from the clones' event logs and pool logs (`clones` beside `root`) and the transcripts
+/// belongs to, the cross-blocking figures read from the root's event logs and pool logs and the transcripts
 /// under `projects`, `--back` hours before the window, as `make task-time` reads them (464 T14).
 #[must_use]
-pub fn cli(args: &[String], root: &Path, (projects, clones): (&Path, &Path), now: f64) -> Reply {
+pub fn cli(args: &[String], root: &Path, projects: &Path, now: f64) -> Reply {
     let specs = [
         Spec::value("--since"),
         Spec::value("--until"),
@@ -452,7 +452,7 @@ pub fn cli(args: &[String], root: &Path, (projects, clones): (&Path, &Path), now
                 .iter()
                 .map(|(_, a, b)| (*a, *b))
                 .collect();
-            match task_time::waited(root, &cut, back_h, (projects, clones)) {
+            match task_time::waited(root, &cut, back_h, projects) {
                 Ok(got) => {
                     logs.waited = cut.iter().zip(got).map(|((a, b), c)| (*a, *b, c)).collect();
                 }

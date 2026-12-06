@@ -6,9 +6,9 @@
 //! was spent actually making the spec kit feature"* - and the post-mortem should take *"a second with a make command"*, not a hand reading
 //! of a transcript. Every feature gets one, however small (FR-009), and no route closes a feature without it.
 //!
-//! THE SOURCES (plan D8). The event log every clone's hooks write (`<git common dir>/l7r-events/<feature>.jsonl`, read from every clone
-//! under `/diagram/.clones/` and this tree's, each common directory found by the layout resolver - in the develop branch layout, feature
-//! 463, the checkout's `.git` every tree shares - through the guard's one reader); a session transcript converted to the same events where the hooks did
+//! THE SOURCES (plan D8). The event log every clone's hooks write (`<git common dir>/l7r-events/<feature>.jsonl`, read from this tree's
+//! common directory, found by the layout resolver - in the develop branch layout, feature 463, the checkout's `.git` every tree shares
+//! (476 T79: the session clones under `/diagram/.clones/`, read beside it until then, stand no more) - through the guard's one reader); a session transcript converted to the same events where the hooks did
 //! not run (`--transcript`); the run records' `run-log/` for the gates; the feature's own commits for its diff, its plan reviews and its spec rounds; the
 //! review passes, costed as `make ledger-owed` costs them (`reviews::ledger_passes::passes`, in process since T119, where the Python ran
 //! `l7r-gate reviews ledger-passes`).
@@ -67,8 +67,6 @@ pub struct Ask<'a> {
     pub since: &'a str,
     /// The ISO bounds on the events read.
     pub until: &'a str,
-    /// Every clone's checkout (`/diagram/.clones`), read beside the root's own common directory (feature 463 T054).
-    pub clones: &'a Path,
     /// What the review passes are costed from: the working directory, `$HOME` and the cache switch.
     pub env: &'a Env,
 }
@@ -119,7 +117,7 @@ pub fn report(ask: &Ask) -> Result<(String, PathBuf), Stop> {
         .file_name()
         .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
     let events = load_events(
-        &event_logs(root, &name, ask.clones),
+        &event_logs(root, &name),
         ask.transcripts,
         ask.since,
         ask.until,
@@ -229,7 +227,7 @@ pub fn report(ask: &Ask) -> Result<(String, PathBuf), Stop> {
             root,
             &name,
             (since, until),
-            (&projects, ask.clones),
+            &projects,
             false,
         )?
         .trim_end()
@@ -465,7 +463,7 @@ fn tasks(
 
 /// `feature_report.py`'s command line: the report on stdout, and with `--write` in `specs/NNN-*/report.md` too.
 #[must_use]
-pub fn cli(args: &[String], env: &Env, clones: &Path) -> Reply {
+pub fn cli(args: &[String], env: &Env) -> Reply {
     let specs = [
         Spec::value("--transcript"),
         Spec::value("--since"),
@@ -491,7 +489,6 @@ pub fn cli(args: &[String], env: &Env, clones: &Path) -> Reply {
         transcripts: &transcripts,
         since: p.text("--since", ""),
         until: p.text("--until", ""),
-        clones,
         env,
     };
     let (text, d) = match report(&ask) {

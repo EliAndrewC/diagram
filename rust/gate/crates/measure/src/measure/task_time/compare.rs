@@ -298,10 +298,10 @@ pub fn render(a: &Figures, b: &Figures) -> String {
 const USAGE: &str = "usage: l7r-gate measure compare --a <from>[..<to>] --b <from>[..<to>] [--feature F] [--root R] [--back 48h]   (each end <N>h or an ISO UTC time)";
 
 /// `l7r-gate measure compare --a W --b W [--feature F] [--root R] [--back 48h]` (`make measure-compare A= B=`): each window read as
-/// `make task-time` reads it, from the clones' logs (`clones`) and the transcripts under `projects`, `now` the time `<N>h` counts back
+/// `make task-time` reads it, from the root's event logs and the transcripts under `projects`, `now` the time `<N>h` counts back
 /// from.
 #[must_use]
-pub fn cli(args: &[String], projects: &Path, clones: &Path, now: f64) -> Reply {
+pub fn cli(args: &[String], projects: &Path, now: f64) -> Reply {
     let specs = [
         Spec::value("--a"),
         Spec::value("--b"),
@@ -337,7 +337,7 @@ pub fn cli(args: &[String], projects: &Path, clones: &Path, now: f64) -> Reply {
             root,
             (&since, &until, back_h),
             p.text("--feature", ""),
-            (projects, clones),
+            projects,
         )
     };
     match read(a).and_then(|fa| Ok((fa, read(b)?))) {

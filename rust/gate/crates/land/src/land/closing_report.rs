@@ -27,13 +27,13 @@ pub type Writer<'a> = &'a dyn Fn(&Path, &str) -> Result<(), String>;
 /// # Errors
 /// The report's refusal, as it said it.
 pub fn write(tree: &Path, feature: &str) -> Result<(), String> {
-    use l7r_gate_measure::measure::{events, feature_report};
+    use l7r_gate_measure::measure::feature_report;
     let args: Vec<String> = [feature, "--write", "--root", &tree.to_string_lossy()]
         .iter()
         .map(|a| (*a).to_owned())
         .collect();
     let env = l7r_gate_reviews::reviews::ledger_passes::Env::of_process();
-    let r = feature_report::cli(&args, &env, Path::new(events::CLONES));
+    let r = feature_report::cli(&args, &env);
     (r.code == 0).then_some(()).ok_or(r.stderr)
 }
 

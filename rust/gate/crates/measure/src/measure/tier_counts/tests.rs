@@ -367,7 +367,7 @@ fn the_command_reads_the_common_directory_and_refuses_a_bad_window() {
         cli(
             &words.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>(),
             &dir,
-            (&dir.join("home"), &dir.join("clones")),
+            &dir.join("home"),
             now,
         )
     };

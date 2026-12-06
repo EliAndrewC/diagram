@@ -283,12 +283,7 @@ fn world_with(name: &str, more: &[Value]) -> (l7r_shared::tempdir::TempDir, Stri
 fn report(d: &Path, root: &str, since: &str) -> crate::Reply {
     let list = ["--root", root, "--since", since, "--until", &at("05:30")];
     let args: Vec<String> = list.iter().map(|s| (*s).to_owned()).collect();
-    cli(
-        &args,
-        &d.join("home"),
-        &d.join("clones"),
-        ts(&at("06:00")).unwrap(),
-    )
+    cli(&args, &d.join("home"), ts(&at("06:00")).unwrap())
 }
 
 fn has(out: &str, wants: &[&str]) {

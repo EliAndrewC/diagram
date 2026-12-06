@@ -78,17 +78,16 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("feature-report") => feature_report::cli(
             rest,
             &l7r_gate_reviews::reviews::ledger_passes::Env::of_process(),
-            Path::new(events::CLONES),
         ),
-        Some("task-time") => task_time::cli(rest, &home().join(".claude/projects"), Path::new(events::CLONES), tool_yield::now()),
+        Some("task-time") => task_time::cli(rest, &home().join(".claude/projects"), tool_yield::now()),
         // two windows of it side by side (461 T210)
-        Some("compare") => task_time::compare::cli(rest, &home().join(".claude/projects"), Path::new(events::CLONES), tool_yield::now()),
+        Some("compare") => task_time::compare::cli(rest, &home().join(".claude/projects"), tool_yield::now()),
         // the tiers' counts under both settings (feature 464 T04, FR-012)
-        Some("tier-counts") => tier_counts::cli(rest, root, (&home().join(".claude/projects"), Path::new(events::CLONES)), tool_yield::now()),
+        Some("tier-counts") => tier_counts::cli(rest, root, &home().join(".claude/projects"), tool_yield::now()),
         // the coordinator's handover, the state a fresh session restarts from (470 T59)
         Some("handover") => handover::cli(rest, now_secs()),
-        Some("task-progress") => task_time::progress::cli(rest, &home().join(".claude/projects"), Path::new(events::CLONES), tool_yield::now()),
-        Some("where-time") => where_time::cli(rest, &home().join(".claude/projects"), Path::new(events::CLONES)),
+        Some("task-progress") => task_time::progress::cli(rest, &home().join(".claude/projects"), tool_yield::now()),
+        Some("where-time") => where_time::cli(rest, &home().join(".claude/projects")),
         Some("event-log") => event_log::cli(rest, &mut std::io::stdin()),
         // T83's fourth slice (feature 449 T120): the step-back bundle and the yield reports, the step-back reading the reviews crate in
         // process where `stepback_bundle.py` reached it through `reviews_door.py`
@@ -129,7 +128,6 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
             rest,
             &std::env::current_dir().unwrap_or_default(),
             &audit::guard_dir(std::env::var("GUARD_LOG_DIR").ok().as_deref(), &home()),
-            Path::new(events::CLONES),
         ),
         _ => reply(
             String::new(),

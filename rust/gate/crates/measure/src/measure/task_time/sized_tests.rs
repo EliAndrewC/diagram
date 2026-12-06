@@ -274,7 +274,7 @@ fn a_landed_task_carries_its_size_counts_turns_and_tokens_with_their_shares() {
         ]
         .concat(),
     );
-    let (projects, clones) = (d.join("home"), d.join("clones"));
+    let projects = d.join("home");
     let now = ts("2026-11-25T10:30:00Z").unwrap();
     let got = cli(
         &args(&[
@@ -286,7 +286,6 @@ fn a_landed_task_carries_its_size_counts_turns_and_tokens_with_their_shares() {
             "2026-11-25T10:06:50Z",
         ]),
         &projects,
-        &clones,
         now,
     );
     assert_eq!(got.code, 0, "{}", got.stderr);

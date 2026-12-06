@@ -11,7 +11,6 @@ fn run(args: &[&str], cwd: &Path, guards: &Path) -> crate::Reply {
         &args.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>(),
         cwd,
         guards,
-        &cwd.join("no-clones"),
     )
 }
 
@@ -499,9 +498,9 @@ fn the_test_fixtures_rows_are_left_out_and_counted() {
     )));
 }
 
-/// T468's event logs: the repository's at `dir`, two features' logs, and `<dir>/clones`, which holds `dir` again by a link, read
-/// once, and a file (476 T39: no session clone of its own repository there, none standing since 463 step 13).
-fn closing_events(dir: &Path) -> std::path::PathBuf {
+/// T468's event logs: the repository's at `dir`, two features' logs (476 T39, T79: no session clone's logs read beside them, none
+/// standing since 463 step 13).
+fn closing_events(dir: &Path) {
     let phase = |step: &str, krate: &str, t0: &str, t1: &str| {
         format!(
             r#"{{"ev":"Phase","src":"rust","step":"{step}","crates":["rust/gate/crates/{krate}"],"t0":"{t0}","t1":"{t1}","code":0}}"#
@@ -574,19 +573,10 @@ fn closing_events(dir: &Path) -> std::path::PathBuf {
             "2026-11-24T09:00:06.000Z",
         ),
     );
-    let clones = dir.join("clones");
-    std::fs::create_dir_all(&clones).unwrap();
-    std::os::unix::fs::symlink(dir, clones.join("same")).unwrap();
-    put(&clones, "a-file", "");
-    clones
 }
 
 /// T468's world: a repository whose event logs hold cohort test runs, and a guard log of `closing-owes` rows.
-fn closing_world() -> (
-    l7r_shared::tempdir::TempDir,
-    std::path::PathBuf,
-    std::path::PathBuf,
-) {
+fn closing_world() -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
     let dir = scratch("audit-closing");
     git(&dir, &["init", "-q"]);
     let log = dir.join("guard-log");
@@ -632,8 +622,8 @@ fn closing_world() -> (
         "closing-owes",
     );
     row("h-escape", "2026-11-22T12:00:00Z", "escaped", "close-ok");
-    let clones = closing_events(&dir);
-    (dir, log, clones)
+    closing_events(&dir);
+    (dir, log)
 }
 
 /// The cohort push tests' `closing-owes` rows, byte for byte a real refusal's, are told by the event logs' cohort test runs (451
@@ -641,8 +631,8 @@ fn closing_world() -> (
 /// `Phase` line cannot be told and makes the guard's escape rate unknown, and with no event log at all every such row is untold.
 #[test]
 fn the_cohort_tests_closing_rows_are_told_by_the_event_logs_test_runs() {
-    let (dir, log, clones) = closing_world();
-    let said = cli(&["guards".to_owned()], &dir, &log, &clones);
+    let (dir, log) = closing_world();
+    let said = cli(&["guards".to_owned()], &dir, &log);
     assert_eq!(said.code, 0);
     assert!(said
         .stdout
@@ -650,14 +640,14 @@ fn the_cohort_tests_closing_rows_are_told_by_the_event_logs_test_runs() {
     assert!(said.stdout.contains("  left out, as test fixtures' rows (451 T444, T468): 3 - sync-with-main closing-owes inside a cohort crate's test run 3\n"));
     assert!(said.stdout.contains("  cannot tell (451 T468): sync-with-main closing-owes 1 before the event logs' first Phase line, 2026-11-20T11:57:18Z, with no test run to stand in - a fixture's row is a real refusal's byte for byte, so its escape rate is unknown\n"));
     std::fs::remove_file(log.join("a-early.json")).unwrap();
-    let told = cli(&["guards".to_owned()], &dir, &log, &clones);
+    let told = cli(&["guards".to_owned()], &dir, &log);
     assert!(told
         .stdout
         .contains("  sync-with-main blocked=3, escaped=1   escape rate 25%\n"));
     assert!(!told.stdout.contains("cannot tell"));
     // no event log: every closing-owes row before T143's landing is untold, none left out
     let bare = scratch("audit-closing-bare");
-    let none = cli(&["guards".to_owned()], &bare, &log, &bare.join("none"));
+    let none = cli(&["guards".to_owned()], &bare, &log);
     assert!(none
         .stdout
         .contains("  sync-with-main blocked=6, escaped=1   escape rate unknown; since the event logs began 0 told, 20 short of a rate\n"));
@@ -669,7 +659,7 @@ fn the_cohort_tests_closing_rows_are_told_by_the_event_logs_test_runs() {
 /// once there are `TOLD_ENOUGH` of them; a told row is one the audit keeps, at or after the first `Phase` line.
 #[test]
 fn the_told_rows_give_a_rate_beside_unknown_once_there_are_enough() {
-    let (dir, log, clones) = closing_world();
+    let (dir, log) = closing_world();
     for i in 0..16 {
         let event = if i < 4 { "escaped" } else { "blocked" };
         put(
@@ -680,7 +670,7 @@ fn the_told_rows_give_a_rate_beside_unknown_once_there_are_enough() {
             ),
         );
     }
-    let said = cli(&["guards".to_owned()], &dir, &log, &clones);
+    let said = cli(&["guards".to_owned()], &dir, &log);
     assert!(said
         .stdout
         .contains("  sync-with-main blocked=16, escaped=5   escape rate unknown; since the event logs began 25% (20 told)\n"));
@@ -765,4 +755,21 @@ fn in_the_new_layout_the_feature_numbers_are_main_s_checkout_s() {
     assert_eq!(run(&["claims"], &tree, &none).code, 1);
     std::fs::write(main.join(".specify/feature-numbers.jsonl"), [0xff]).unwrap();
     assert_eq!(run(&["claims"], &tree, &none).code, 1);
+}
+
+/// 476 T79: the test runs are read from the working directory's repository alone - a repository of its own under `.clones` (the
+/// old shape's session clone, none standing since 463 step 13), an earlier `Phase` line in its log, is never read.
+#[test]
+fn the_runs_are_read_from_the_working_directory_s_repository_alone() {
+    let dir = scratch("audit-runs-root-alone");
+    git(&dir, &["init", "-q"]);
+    let phase = |t0: &str| format!(r#"{{"ev":"Phase","step":"test","t0":"{t0}","t1":"{t0}"}}"#);
+    put(
+        &dir,
+        ".git/l7r-events/451-x.jsonl",
+        &phase("2026-11-20T10:00:00.000Z"),
+    );
+    crate::layout_world::stray_clone(&dir, "451-x.jsonl", &phase("2026-11-01T10:00:00.000Z"));
+    let runs = super::runs::Runs::read(&dir);
+    assert_eq!(runs.first.as_deref(), Some("2026-11-20T10:00:00"));
 }

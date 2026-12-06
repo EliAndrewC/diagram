@@ -625,7 +625,7 @@ fn starts(root: &Path, name: &str, since: &str) -> Result<Vec<(f64, String)>, Ra
 
 /// `where_time.py`'s command line.
 #[must_use]
-pub fn cli(args: &[String], projects: &Path, clones: &Path) -> Reply {
+pub fn cli(args: &[String], projects: &Path) -> Reply {
     let specs = [
         Spec::value("--since"),
         Spec::value("--until"),
@@ -644,7 +644,6 @@ pub fn cli(args: &[String], projects: &Path, clones: &Path) -> Reply {
         p.text("--root", "."),
         p.on("--by-tick"),
         projects,
-        clones,
     ) {
         Ok(Ok(text)) => reply(text, String::new(), 0),
         Ok(Err(missing)) => reply(String::new(), format!("{missing}\n"), 2),
@@ -674,12 +673,11 @@ fn booked(
     (since, until): (&str, &str),
     starts: &[(f64, String)],
     projects: &Path,
-    clones: &Path,
 ) -> Result<Booked, Raised> {
-    let logs = event_logs(root, name, clones);
+    let logs = event_logs(root, name);
     let mut loaded = load_all(&logs, &[], since, "")?;
     // a pool tree's phases by the task that held the tree, as `make task-time` reads them (451 T391)
-    held::retask(&mut loaded.aside, &held::of(root, clones), name);
+    held::retask(&mut loaded.aside, &held::of(root), name);
     let mut sids: Vec<String> = loaded
         .stream
         .iter()
@@ -689,7 +687,7 @@ fn booked(
     sids.sort();
     sids.dedup();
     // the sessions' turn lines from every feature's log, since they are filed in whichever was active (T09, `turn_lines`' doc)
-    let turns = turn_lines(root, clones, &sids, (since, until));
+    let turns = turn_lines(root, &sids, (since, until));
     let events: Vec<Event> = with_turns(&loaded.stream, turns)
         .into_iter()
         .filter(|e| until.is_empty() || s(e, "t").as_str() <= until)
@@ -722,7 +720,7 @@ fn booked(
     let runs = columns::runs(&loaded.stream, &loaded.aside, starts, &window)?;
     let mut flight = columns::flight(
         &runs,
-        &lines_of(root, clones, &sids, &AGENT_LINES),
+        &lines_of(root, &sids, &AGENT_LINES),
         &loaded.stream,
         end,
     )?;
@@ -755,7 +753,6 @@ fn run(
     root_arg: &str,
     by_tick: bool,
     projects: &Path,
-    clones: &Path,
 ) -> Result<Result<String, String>, Raised> {
     let top = git(Path::new(root_arg), &["rev-parse", "--show-toplevel"])?;
     let top = strip(&top);
@@ -768,8 +765,7 @@ fn run(
         .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
     if by_tick {
         let starts = starts(&root, &name, since)?;
-        let (events, _, _, booking) =
-            booked(&root, &name, (since, until), &starts, projects, clones)?;
+        let (events, _, _, booking) = booked(&root, &name, (since, until), &starts, projects)?;
         let feature_no = name.split('-').next().unwrap_or_default();
         // ...EACH TASK'S TICK WINDOW (feature 385 T115, D132): what the GM's speed question was answered with by hand
         // ...a tick the tick archived in the same write is in tasks-done.md's history (feature 449 T142)
@@ -821,7 +817,7 @@ fn run(
         &root,
         &name,
         (since, until),
-        (projects, clones),
+        projects,
         true,
     )?))
 }
@@ -837,12 +833,11 @@ pub fn columns_text(
     root: &Path,
     name: &str,
     (since, until): (&str, &str),
-    (projects, clones): (&Path, &Path),
+    projects: &Path,
     each: bool,
 ) -> Result<String, Raised> {
     let starts = starts(root, name, since)?;
-    let (events, sids, runs, booking) =
-        booked(root, name, (since, until), &starts, projects, clones)?;
+    let (events, sids, runs, booking) = booked(root, name, (since, until), &starts, projects)?;
     let feature_no = name.split('-').next().unwrap_or_default();
     let inputs = transcript_inputs(&sids, projects)?;
     let t = tables(&events, &starts, Some(&inputs), feature_no, &booking)?;

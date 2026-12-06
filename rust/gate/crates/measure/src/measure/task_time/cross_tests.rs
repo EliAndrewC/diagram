@@ -188,12 +188,7 @@ fn report(name: &str) -> String {
         &at("05:30"),
     ];
     let args: Vec<String> = list.iter().map(|s| (*s).to_owned()).collect();
-    let r = cli(
-        &args,
-        &d.join("home"),
-        &d.join("clones"),
-        ts(&at("06:00")).unwrap(),
-    );
+    let r = cli(&args, &d.join("home"), ts(&at("06:00")).unwrap());
     assert_eq!(r.code, 0, "{}", r.stderr);
     r.stdout
 }
@@ -282,18 +277,16 @@ fn a_task_s_wait_on_a_landing_names_each_source() {
 #[test]
 fn the_figure_is_read_in_process_for_each_piece() {
     let dir = fixture("task-time-cross-waited");
-    let (root, dirs) = (dir.join("root"), (dir.join("home"), dir.join("clones")));
+    let (root, dirs) = (dir.join("root"), dir.join("home"));
     let stamp = |m: &str| ts(&at(m)).unwrap();
     let (start, mid, end) = (stamp("00:00"), stamp("03:00"), stamp("05:30"));
     let spans = [(start, end), (start, mid), (mid, end)];
-    let got = super::waited(&root, &spans, 48.0, (&dirs.0, &dirs.1)).unwrap();
+    let got = super::waited(&root, &spans, 48.0, &dirs).unwrap();
     assert!((got[0].both - 210.0).abs() < 1e-6, "{got:?}");
     assert_eq!(got[0].n_refused, 1);
     let split = got[1].both + got[2].both - got[0].both;
     assert!(split.abs() < 1e-6, "{got:?}");
-    assert!(super::waited(&root, &[], 48.0, (&dirs.0, &dirs.1))
-        .unwrap()
-        .is_empty());
+    assert!(super::waited(&root, &[], 48.0, &dirs).unwrap().is_empty());
 }
 
 /// 471 T20: the seconds inside a soft-cap window (471 T15, `book/capped.rs`) are cut out of both sources - the cap held the handouts,
@@ -306,15 +299,9 @@ fn the_seconds_inside_a_soft_cap_window_are_cut_out_of_both_sources() {
         "task-time-cross-capped",
         &[cap("03:00", "stop", 70), cap("03:30", "cap", 80)],
     );
-    let (root, dirs) = (dir.join("root"), (dir.join("home"), dir.join("clones")));
+    let (root, dirs) = (dir.join("root"), dir.join("home"));
     let stamp = |m: &str| ts(&at(m)).unwrap();
-    let got = super::waited(
-        &root,
-        &[(stamp("00:00"), stamp("05:30"))],
-        48.0,
-        (&dirs.0, &dirs.1),
-    )
-    .unwrap();
+    let got = super::waited(&root, &[(stamp("00:00"), stamp("05:30"))], 48.0, &dirs).unwrap();
     let c = &got[0];
     let near = |a: f64, b: f64| (a - b).abs() < 1e-6;
     let ok = near(c.both, 150.0) && near(c.idle, 120.0) && near(c.refused, 90.0);

@@ -32,3 +32,27 @@ pub(crate) fn coordinator_of(checkout: &Path) -> PathBuf {
     name_coordinator(&checkout.join(".git"), &tree);
     tree
 }
+
+/// A repository of the old shape's session clone at `<dir>/.clones/old` (`git init`, its `.git` a directory of its own), holding the event
+/// log `l7r-events/<file>` with `text` and a `task-starts.jsonl`: none stands since 463 step 13, so no reader reaches it (476 T79).
+pub(crate) fn stray_clone(dir: &Path, file: &str, text: &str) -> PathBuf {
+    let clones = dir.join(".clones");
+    let old = clones.join("old");
+    std::fs::create_dir_all(&old).unwrap();
+    assert!(std::process::Command::new("git")
+        .arg("-C")
+        .arg(&old)
+        .args(["init", "-q"])
+        .status()
+        .unwrap()
+        .success());
+    let git = old.join(".git");
+    std::fs::create_dir_all(git.join("l7r-events")).unwrap();
+    std::fs::write(git.join("l7r-events").join(file), text).unwrap();
+    std::fs::write(
+        git.join("task-starts.jsonl"),
+        "{\"feature\": \"463-x\", \"task\": \"T56\", \"utc\": \"2026-11-01T09:00:00Z\"}\n",
+    )
+    .unwrap();
+    clones
+}

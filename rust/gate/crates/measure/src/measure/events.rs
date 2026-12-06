@@ -27,10 +27,6 @@ pub type Raised = String;
 
 /// A gap past this is the session left alone, counted apart (`IDLE_CAP_S`).
 pub const IDLE_CAP_S: f64 = 3600.0;
-/// Every clone's checkout, whose event logs the report reads beside this clone's (`feature_report.CLONES`). In the develop branch
-/// layout (feature 463) every tree shares the checkout's common directory, read through the root's; a clone still here is read beside it.
-pub const CLONES: &str = "/diagram/.clones";
-
 static NULL: Value = Value::Null;
 
 /// A pattern of this port's own, compiled once.
@@ -371,33 +367,22 @@ pub fn spec_dir(root: &Path, feature: &str) -> Result<Option<PathBuf>, Raised> {
         .map(|n| root.join("specs").join(n)))
 }
 
-/// Every clone's event log for the feature directory `name`, this clone's first (`event_logs`).
+/// The event log for the feature directory `name` in the root's git common directory, where it stands (`event_logs`). In the develop
+/// branch layout (feature 463) every tree shares the checkout's common directory, so one log is every tree's; the session clones under
+/// `/diagram/.clones/`, read beside it until 476 T79, stand no more (none since 463 step 13).
 #[must_use]
-pub fn event_logs(root: &Path, name: &str, clones: &Path) -> Vec<PathBuf> {
-    let mut bases = vec![root.to_path_buf()];
-    if clones.is_dir() {
-        bases.extend(names(clones).into_iter().map(|n| clones.join(n)));
-    }
-    let mut seen: Vec<PathBuf> = Vec::new();
-    let mut real: Vec<PathBuf> = Vec::new();
-    for base in bases {
-        let Some(common) = common_of(&base) else {
-            continue;
-        };
-        let p = common.join("l7r-events").join(format!("{name}.jsonl"));
-        let r = std::fs::canonicalize(&p).unwrap_or_else(|_| p.clone());
-        if p.is_file() && !real.contains(&r) {
-            real.push(r);
-            seen.push(p);
-        }
-    }
-    seen
+pub fn event_logs(root: &Path, name: &str) -> Vec<PathBuf> {
+    common_of(root)
+        .map(|common| common.join("l7r-events").join(format!("{name}.jsonl")))
+        .filter(|p| p.is_file())
+        .into_iter()
+        .collect()
 }
 
 /// The git common directory of the tree whose top is `base`, through the layout resolver (feature 463 T054): `<clone>/.git` today,
 /// the checkout's `.git` for a tree of the develop branch layout, whose `.git` is a FILE naming its git directory. None where `base`
-/// is no tree's top - no `.git` there (an existence test alone, a file or a directory: a directory under `.clones` that is no tree is
-/// skipped, never resolved upward to the checkout's) - or its `.git` names no git directory.
+/// is no tree's top - no `.git` there (an existence test alone, a file or a directory: a directory inside a tree that is no tree's top
+/// is never resolved upward to the checkout's) - or its `.git` names no git directory.
 fn common_of(base: &Path) -> Option<PathBuf> {
     if !base.join(".git").exists() {
         return None;
@@ -408,20 +393,15 @@ fn common_of(base: &Path) -> Option<PathBuf> {
 /// The two turn lines: a turn opens at its prompt and closes at its `Stop`.
 pub const TURN: [&str; 2] = ["Stop", "UserPromptSubmit"];
 
-/// The turn lines ([`TURN`]) of the sessions `sids` in EVERY feature's log, this clone's and each clone's, inside [since, until]
+/// The turn lines ([`TURN`]) of the sessions `sids` in EVERY feature's log of the root's common directory, inside [since, until]
 /// (feature 451 T09, plan D3; T10's reader too). WHY: a session's turn lines are filed in the log of whichever feature was active when
 /// they were written, its tool lines by the `F=` or task they name - so 451's walk missed the `Stop` lines its main session wrote into
 /// 449's log, booking the time between those turns as model and never opening the wait a background run held (T08's finding: 276 of
 /// the session's 800 turn lines since 2026-11-20T04:33Z were in 449's log, measured 2026-11-21 (a grep of each feature's log)). A line
 /// that is no JSON object is skipped: a log being written can end on half a line.
 #[must_use]
-pub fn turn_lines(
-    root: &Path,
-    clones: &Path,
-    sids: &[String],
-    (since, until): (&str, &str),
-) -> Vec<Event> {
-    let mut out = lines_of(root, clones, sids, &TURN);
+pub fn turn_lines(root: &Path, sids: &[String], (since, until): (&str, &str)) -> Vec<Event> {
+    let mut out = lines_of(root, sids, &TURN);
     out.retain(|e| {
         let t = or_s(e, "t");
         (since.is_empty() || t.as_str() >= since) && (until.is_empty() || t.as_str() <= until)
@@ -429,23 +409,16 @@ pub fn turn_lines(
     out
 }
 
-/// The lines of the kinds `kinds` of the sessions `sids` in every feature's log, each log read once ([`turn_lines`]' reader; T09 reads
-/// the agents' `SubagentStart` and `SubagentStop` lines with it, filed by the active feature as the turn lines are).
+/// The lines of the kinds `kinds` of the sessions `sids` in every feature's log of the root's common directory ([`turn_lines`]'
+/// reader; T09 reads the agents' `SubagentStart` and `SubagentStop` lines with it, filed by the active feature as the turn lines are).
 #[must_use]
-pub fn lines_of(root: &Path, clones: &Path, sids: &[String], kinds: &[&str]) -> Vec<Event> {
+pub fn lines_of(root: &Path, sids: &[String], kinds: &[&str]) -> Vec<Event> {
     let quoted: Vec<String> = kinds.iter().map(|k| format!("\"{k}\"")).collect();
-    let mut bases = vec![root.to_path_buf()];
-    bases.extend(names(clones).into_iter().map(|n| clones.join(n)));
-    let mut seen: std::collections::HashSet<PathBuf> = std::collections::HashSet::new();
     let mut out = Vec::new();
-    for common in bases.iter().filter_map(|b| common_of(b)) {
+    if let Some(common) = common_of(root) {
         let dir = common.join("l7r-events");
         for name in names(&dir) {
             let p = dir.join(name);
-            // a log two clones share (one repository) read once; a name that no longer resolves reads as nothing below
-            if !seen.insert(std::fs::canonicalize(&p).unwrap_or_default()) {
-                continue;
-            }
             let text = std::fs::read_to_string(&p).unwrap_or_default();
             for l in text
                 .lines()

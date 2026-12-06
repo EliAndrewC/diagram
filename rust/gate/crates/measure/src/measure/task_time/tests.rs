@@ -80,7 +80,7 @@ pub(super) fn world() -> (l7r_shared::tempdir::TempDir, String) {
 #[test]
 fn one_table_across_features_each_landed_task_its_own() {
     let (d, root) = world();
-    let (projects, clones) = (d.join("home"), d.join("clones"));
+    let projects = d.join("home");
     let now = ts("2026-11-25T10:30:00Z").unwrap();
     let r = cli(
         &args(&[
@@ -92,7 +92,6 @@ fn one_table_across_features_each_landed_task_its_own() {
             "2026-11-25T10:06:50Z",
         ]),
         &projects,
-        &clones,
         now,
     );
     assert_eq!(r.code, 0, "{}", r.stderr);
@@ -127,7 +126,6 @@ fn one_table_across_features_each_landed_task_its_own() {
             "449",
         ]),
         &projects,
-        &clones,
         now,
     );
     assert!(
@@ -135,12 +133,7 @@ fn one_table_across_features_each_landed_task_its_own() {
         "{}",
         only.stdout
     );
-    let back = cli(
-        &args(&["--root", &root, "--since", "24h"]),
-        &projects,
-        &clones,
-        now,
-    );
+    let back = cli(&args(&["--root", &root, "--since", "24h"]), &projects, now);
     assert!(
         back.stdout.contains("2026-11-24T10:30:00Z to "),
         "{}",
@@ -151,7 +144,7 @@ fn one_table_across_features_each_landed_task_its_own() {
 #[test]
 fn a_landed_task_carries_its_time_before_the_window() {
     let (d, root) = world();
-    let (projects, clones) = (d.join("home"), d.join("clones"));
+    let projects = d.join("home");
     let now = ts("2026-11-25T10:30:00Z").unwrap();
     let late = |back: &str| {
         cli(
@@ -166,7 +159,6 @@ fn a_landed_task_carries_its_time_before_the_window() {
                 back,
             ]),
             &projects,
-            &clones,
             now,
         )
     };
@@ -200,7 +192,7 @@ fn a_landed_task_carries_its_time_before_the_window() {
 #[test]
 fn a_landed_task_started_before_the_read_back_is_named() {
     let (d, root) = world();
-    let (projects, clones) = (d.join("home"), d.join("clones"));
+    let projects = d.join("home");
     let now = ts("2026-11-25T10:30:00Z").unwrap();
     let run = |back: &str| {
         cli(
@@ -213,7 +205,6 @@ fn a_landed_task_started_before_the_read_back_is_named() {
                 back,
             ]),
             &projects,
-            &clones,
             now,
         )
         .stdout
@@ -265,7 +256,7 @@ fn a_landed_task_started_before_the_read_back_is_named() {
             line("451-x", "T1", "2026-11-25T09:30:00Z"),
         ],
     );
-    let first = starts(Path::new(&root), &clones);
+    let first = starts(Path::new(&root));
     let key = ("451-x".to_owned(), "T1".to_owned());
     assert_eq!(first.get(&key).copied(), ts("2026-11-25T09:30:00Z").ok());
 }
@@ -273,8 +264,8 @@ fn a_landed_task_started_before_the_read_back_is_named() {
 #[test]
 fn the_command_line_refuses_what_it_cannot_read() {
     let none = Path::new("/nonexistent");
-    assert_eq!(cli(&args(&["--nope"]), none, none, 0.0).code, 2);
-    let bad = cli(&args(&["--since", "xh"]), none, none, 0.0);
+    assert_eq!(cli(&args(&["--nope"]), none, 0.0).code, 2);
+    let bad = cli(&args(&["--since", "xh"]), none, 0.0);
     assert_eq!(
         (bad.code, bad.stderr.as_str()),
         (1, "task-time: SINCE=xh: <N>h or an ISO time\n")
@@ -357,7 +348,7 @@ fn waited_on_work_blocking_no_task_is_named_apart() {
 #[test]
 fn the_window_hand_ins_are_tabled_by_step() {
     let (d, root) = world();
-    let (projects, clones) = (d.join("home"), d.join("clones"));
+    let projects = d.join("home");
     let log = d.join("root/.git/l7r-events/451-x.jsonl");
     let hand = |step: &str, t0: &str, t1: &str| {
         json!({"t": t1, "ev": "Phase", "src": "hand-in", "step": step, "t0": t0, "t1": t1, "code": 0, "make": "builder-done",
@@ -382,7 +373,6 @@ fn the_window_hand_ins_are_tabled_by_step() {
             "2026-11-25T10:06:50Z",
         ]),
         &projects,
-        &clones,
         ts("2026-11-25T10:30:00Z").unwrap(),
     );
     assert_eq!(r.code, 0, "{}", r.stderr);
@@ -401,7 +391,7 @@ fn the_window_hand_ins_are_tabled_by_step() {
 #[test]
 fn the_window_lint_reds_are_tabled_by_lint() {
     let (d, root) = world();
-    let (projects, clones) = (d.join("home"), d.join("clones"));
+    let projects = d.join("home");
     let log = d.join("root/.git/l7r-events/451-x.jsonl");
     let lint = |t1: &str, code: i32| {
         json!({"t": t1, "ev": "Phase", "src": "rust", "step": "lint", "t0": t1, "t1": t1, "code": code, "make": "rust-lint",
@@ -425,7 +415,6 @@ fn the_window_lint_reds_are_tabled_by_lint() {
             "2026-11-25T10:06:50Z",
         ]),
         &projects,
-        &clones,
         ts("2026-11-25T10:30:00Z").unwrap(),
     );
     assert_eq!(r.code, 0, "{}", r.stderr);
@@ -443,7 +432,7 @@ fn the_window_lint_reds_are_tabled_by_lint() {
 #[test]
 fn the_coordinators_wakes_are_counted_by_kind() {
     let (d, root) = world();
-    let (projects, clones) = (d.join("home"), d.join("clones"));
+    let projects = d.join("home");
     let log = d.join("root/.git/l7r-events/451-x.jsonl");
     let wake = |t: &str, kind: &str, turns: u64, calls: u64| {
         json!({"t": t, "ev": "Phase", "src": "coordinator-wake", "step": kind, "t0": t, "turns": turns, "calls": calls,
@@ -469,7 +458,6 @@ fn the_coordinators_wakes_are_counted_by_kind() {
             "2026-11-25T10:06:50Z",
         ]),
         &projects,
-        &clones,
         ts("2026-11-25T10:30:00Z").unwrap(),
     );
     assert_eq!(r.code, 0, "{}", r.stderr);
@@ -484,7 +472,7 @@ fn the_coordinators_wakes_are_counted_by_kind() {
 #[test]
 fn a_scratch_slot_wait_is_left_out_and_counted_in_the_footnote() {
     let (d, root) = world();
-    let (projects, clones) = (d.join("home"), d.join("clones"));
+    let projects = d.join("home");
     let log = d.join("root/.git/l7r-events/451-x.jsonl");
     let wait = |t0: &str, t1: &str| {
         json!({"t": t1, "ev": "Phase", "src": "rust", "step": "slot-wait", "t0": t0, "t1": t1, "make": "static", "sid": "s",
@@ -509,7 +497,6 @@ fn a_scratch_slot_wait_is_left_out_and_counted_in_the_footnote() {
             "2026-11-25T10:06:50Z",
         ]),
         &projects,
-        &clones,
         now,
     );
     assert_eq!(r.code, 0, "{}", r.stderr);
@@ -524,8 +511,8 @@ fn a_scratch_slot_wait_is_left_out_and_counted_in_the_footnote() {
     assert!(!out.contains("| waiting on a build slot |"), "{out}");
 }
 
-/// THE DEVELOP BRANCH LAYOUT (463 T056): the root is a worktree under `<checkout>/.worktrees/` (its `.git` a FILE), no `.clones/`
-/// stands, and every tree's logs are the main checkout's git directory's - read once, from the resolver's common directory, however
+/// THE DEVELOP BRANCH LAYOUT (463 T056): the root is a worktree under `<checkout>/.worktrees/` (its `.git` a FILE), no session clone
+/// is read (476 T79), and every tree's logs are the main checkout's git directory's - read once, from the resolver's common directory, however
 /// many trees reach it (476 T41: the session clone's case of one clone and its pool trees removed with that shape).
 #[test]
 fn a_layout_tree_reads_the_checkout_s_logs_once() {
@@ -557,36 +544,27 @@ fn a_layout_tree_reads_the_checkout_s_logs_once() {
             &json!({"feature": "463-x", "task": "T56", "utc": "2026-12-01T09:00:00Z"}),
         )],
     );
-    let clones = main.join(".clones");
+    // a repository of its own under `.clones` (the old shape's session clone), an earlier start in it, is never read (476 T79)
+    crate::layout_world::stray_clone(&main, "451-y.jsonl", "{\"ev\": \"Stop\"}\n");
     for root in [
         coordinator.clone(),
         main.join(".worktrees/b1"),
         main.clone(),
     ] {
-        let logs = all_logs(&root, &clones);
+        let logs = all_logs(&root);
         assert_eq!(
             logs,
             vec![("463-x".to_owned(), common.join("l7r-events/463-x.jsonl"))]
         );
-        assert_eq!(bases(&root, &clones), vec![root.clone()]);
-        let first = starts(&root, &clones);
+        assert_eq!(bases(&root), vec![root.clone()]);
+        let first = starts(&root);
         assert_eq!(
             first.get(&("463-x".to_owned(), "T56".to_owned())).copied(),
             ts("2026-12-01T09:00:00Z").ok()
         );
     }
     // a directory in no repository is no base, and no `.git` is joined onto it to find one
-    assert!(bases(&d.join("nowhere"), &d.join("none/.clones")).is_empty());
-    // a clone under `clones` with a git directory of its own is read beside the root; one with none resolves to the mirror's, read once
-    let mirror = std::fs::canonicalize(d.path()).unwrap().join("mirror");
-    let clones = mirror.join(".clones");
-    std::fs::create_dir_all(mirror.join(".git")).unwrap();
-    std::fs::create_dir_all(clones.join("pool-a/.git")).unwrap();
-    std::fs::create_dir_all(clones.join("plain")).unwrap();
-    assert_eq!(
-        bases(&main, &clones),
-        vec![main.clone(), mirror.clone(), clones.join("pool-a")]
-    );
+    assert!(bases(&d.join("nowhere")).is_empty());
 }
 
 /// Feature 471 T10: a test build's link heal (451 T336's `link-heal` line, inside its `build` line's span) is counted by task with
@@ -595,7 +573,7 @@ fn a_layout_tree_reads_the_checkout_s_logs_once() {
 #[test]
 fn a_link_heal_is_counted_by_task_with_its_seconds() {
     let (d, root) = world();
-    let (projects, clones) = (d.join("home"), d.join("clones"));
+    let projects = d.join("home");
     let log = d.join("root/.git/l7r-events/451-x.jsonl");
     let heal = json!({"t": "2026-11-25T10:01:00Z", "ev": "Phase", "src": "rust", "step": "link-heal",
         "t0": "2026-11-25T10:00:50Z", "t1": "2026-11-25T10:01:00Z", "make": "static", "sid": "s", "task": "T1",
@@ -613,7 +591,6 @@ fn a_link_heal_is_counted_by_task_with_its_seconds() {
             "2026-11-25T10:06:50Z",
         ]),
         &projects,
-        &clones,
         ts("2026-11-25T10:30:00Z").unwrap(),
     );
     assert_eq!(r.code, 0, "{}", r.stderr);

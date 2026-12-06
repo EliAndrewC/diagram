@@ -50,15 +50,8 @@ fn book(
     for (rel, text) in files {
         put(&d, &format!("home/-proj/{rel}"), text);
     }
-    let (events, _, runs, booking) = booked(
-        &d,
-        "901-s",
-        ("", &at(until)),
-        &[],
-        &d.join("home"),
-        Path::new("/nonexistent"),
-    )
-    .unwrap();
+    let (events, _, runs, booking) =
+        booked(&d, "901-s", ("", &at(until)), &[], &d.join("home")).unwrap();
     let t = tables(&events, &[], None, "901", &booking).unwrap();
     let mut got: Vec<(String, f64)> = row(&t.time, "-").unwrap().items().to_vec();
     got.retain(|(_, v)| v.abs() > 1e-9);

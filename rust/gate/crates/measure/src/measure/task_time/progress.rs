@@ -507,12 +507,7 @@ fn landings(
     clippy::too_many_lines,
     reason = "one pass over the lines read, top to bottom: split, each half would take the other's state"
 )]
-pub fn view(
-    root: &Path,
-    (projects, clones): (&Path, &Path),
-    now: f64,
-    back_h: Option<f64>,
-) -> Result<View, Raised> {
+pub fn view(root: &Path, projects: &Path, now: f64, back_h: Option<f64>) -> Result<View, Raised> {
     let common = common_git_dir(root);
     let trees = builder_pool::read(&common);
     let held = trees
@@ -524,7 +519,7 @@ pub fn view(
         |h| now - h * 3600.0,
     );
     // a log not written since the read-back holds no line of it
-    let logs: Vec<(String, PathBuf)> = all_logs(root, clones)
+    let logs: Vec<(String, PathBuf)> = all_logs(root)
         .into_iter()
         .filter(|(_, p)| {
             std::fs::metadata(p)
@@ -535,11 +530,11 @@ pub fn view(
         })
         .collect();
     let mut got = load(&logs, &iso_of(lo), &iso_of(now.ceil()))?;
-    let pools = held::logs(&bases(root, clones));
+    let pools = held::logs(&bases(root));
     let (takes, handed) = (tiers::takes_in(&pools), tiers::hand_ins_in(&pools));
     // the set-aside lines are not cut at the window's end by the reader: a view as of a past moment reads none after it
     got.aside.retain(|e| t_of(e).is_ok_and(|t| t <= now));
-    held::retask(&mut got.aside, &held::of(root, clones), "");
+    held::retask(&mut got.aside, &held::of(root), "");
     let mut sids: Vec<String> = got.stream.iter().map(|e| or_s(e, "sid")).collect();
     sids.sort();
     sids.dedup();
@@ -634,7 +629,7 @@ pub fn view(
 
 /// `l7r-gate measure task-progress [--root R] [--back <N>h]`, `now` the moment it describes.
 #[must_use]
-pub fn cli(args: &[String], projects: &Path, clones: &Path, now: f64) -> Reply {
+pub fn cli(args: &[String], projects: &Path, now: f64) -> Reply {
     let specs = [
         Spec::value("--root"),
         Spec::value("--back"),
@@ -660,14 +655,7 @@ pub fn cli(args: &[String], projects: &Path, clones: &Path, now: f64) -> Reply {
         "" => Ok(now),
         at => ts(at),
     };
-    let seen = now.and_then(|now| {
-        view(
-            Path::new(p.text("--root", ".")),
-            (projects, clones),
-            now,
-            back_h,
-        )
-    });
+    let seen = now.and_then(|now| view(Path::new(p.text("--root", ".")), projects, now, back_h));
     match seen {
         Ok(v) => reply(render::render(&v), String::new(), 0),
         Err(why) => reply(String::new(), format!("{why}\n"), 1),

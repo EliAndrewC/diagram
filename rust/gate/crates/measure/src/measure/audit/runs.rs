@@ -1,4 +1,4 @@
-//! The cohort crate's test runs, by time, from every clone's event log (feature 451 T468): the signal from outside a guard row that
+//! The cohort crate's test runs, by time, from the repository's event logs (feature 451 T468): the signal from outside a guard row that
 //! tells the cohort push tests' `sync-with-main` `closing-owes` rows from a real refusal's, which no field or content does (451 T444).
 //!
 //! WHY: until 451 T143 landed (2026-11-27T06:41Z) two tests of `rust/gate/crates/cohort` (`push/tests.rs`) wrote a `closing-owes` row
@@ -9,7 +9,6 @@
 //! before T143 hold a row; one of the other two stands inside a landing's refused push. The 656 rows before the first `Phase` line have
 //! no span to stand in, so they cannot be told. Label: CONVENTION - a signal over a closed set of rows, bounded by `FIXTURES_END`.
 
-use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::codeid::common_git_dir;
@@ -37,20 +36,11 @@ fn second(t: &str) -> &str {
 }
 
 impl Runs {
-    /// Read from the event logs of `cwd`'s repository and of each clone under `clones`, each log once.
-    pub(super) fn read(cwd: &Path, clones: &Path) -> Self {
-        let mut bases = vec![cwd.to_path_buf()];
-        let mut under: Vec<PathBuf> = std::fs::read_dir(clones)
-            .map(|rd| rd.filter_map(Result::ok).map(|e| e.path()).collect())
-            .unwrap_or_default();
-        under.sort();
-        bases.extend(under);
-        let mut seen: HashSet<PathBuf> = HashSet::new();
+    /// Read from the event logs of `cwd`'s repository (476 T79: the session clones under `/diagram/.clones/`, read beside it until
+    /// then, stand no more - every tree of the develop branch layout shares the checkout's common directory).
+    pub(super) fn read(cwd: &Path) -> Self {
         let mut runs = Self::default();
-        for dir in bases.iter().filter_map(|b| events_dir(b)) {
-            if !seen.insert(std::fs::canonicalize(&dir).unwrap_or_default()) {
-                continue;
-            }
+        if let Some(dir) = events_dir(cwd) {
             for name in super::super::events::names(&dir) {
                 if Path::new(&name).extension().is_some_and(|x| x == "jsonl") {
                     runs.add(&std::fs::read_to_string(dir.join(name)).unwrap_or_default());

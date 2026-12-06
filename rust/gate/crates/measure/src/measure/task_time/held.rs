@@ -207,8 +207,8 @@ pub fn plain<'a>(task: &'a str, feature: &str) -> &'a str {
 
 /// [`holds`] of the trees a report reads, for [`retask`].
 #[must_use]
-pub fn of(root: &Path, clones: &Path) -> Vec<Hold> {
-    holds(&super::bases(root, clones))
+pub fn of(root: &Path) -> Vec<Hold> {
+    holds(&super::bases(root))
 }
 
 #[cfg(test)]

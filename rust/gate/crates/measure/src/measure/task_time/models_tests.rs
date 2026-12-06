@@ -67,7 +67,6 @@ fn every_token_figure_is_split_by_model() {
             "2026-11-25T10:06:50Z",
         ]),
         &d.join("home"),
-        &d.join("clones"),
         now,
     );
     assert_eq!(got.code, 0, "{}", got.stderr);

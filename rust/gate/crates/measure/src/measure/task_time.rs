@@ -59,12 +59,13 @@ use book::{is_tier, Batch, Cell, Key, Ledger, Page, CARRY};
 pub use gathered::waited;
 use gathered::{booked, gather, waited_in, Booked};
 
-/// Every event log of every clone (and the mirror's), each once: (feature, path), the feature its file's stem.
+/// Every event log of the root's common directory (476 T79: no session clone's beside it), each once: (feature, path), the feature its
+/// file's stem.
 #[must_use]
-pub fn all_logs(root: &Path, clones: &Path) -> Vec<(String, PathBuf)> {
+pub fn all_logs(root: &Path) -> Vec<(String, PathBuf)> {
     let mut seen: Vec<PathBuf> = Vec::new();
     let mut out = Vec::new();
-    for (_, common) in repos(root, clones) {
+    for (_, common) in repos(root) {
         let dir = common.join("l7r-events");
         for n in names(&dir).into_iter().filter(|n| {
             Path::new(n)
@@ -82,40 +83,29 @@ pub fn all_logs(root: &Path, clones: &Path) -> Vec<(String, PathBuf)> {
     out
 }
 
-/// The trees whose logs are read: `root`, the mirror (the clones' parent, whose own log a session there writes) and every clone -
-/// one a git directory, the first that reaches it: a pool tree is a worktree of its clone, so before this each of a clone's trees read
-/// the clone's pool log and task starts again (462 T559: `builder-pool.log` about 10 times, 1.36 MB for 136 KB, and
-/// `task-starts.jsonl` about 8, 0.90 MB for 113 KB, observed 2026-11-28, method: the T536 read-count shim). Every reader kept a
-/// row once already, so what they return is unchanged.
-fn bases(root: &Path, clones: &Path) -> Vec<PathBuf> {
-    repos(root, clones)
-        .into_iter()
-        .map(|(tree, _)| tree)
-        .collect()
+/// The trees whose logs are read: `root` alone, where it stands in a repository - every tree of the develop branch layout shares the
+/// checkout's common directory, so one is every tree's (476 T79: the mirror and the session clones under `/diagram/.clones/`, read
+/// beside it until then, none standing since 463 step 13; before 462 T559 each of a clone's pool trees read the clone's logs again).
+fn bases(root: &Path) -> Vec<PathBuf> {
+    repos(root).into_iter().map(|(tree, _)| tree).collect()
 }
 
 /// [`bases`] each with its git common directory, from the layout resolver (463 T056): a tree in no repository is none, and the
 /// develop branch layout's every `.worktrees/<role>` reads the main checkout's. The resolver reads a `.git` file's `gitdir:` (a
-/// worktree's `.git` is a FILE), so no `.git` is joined onto a tree here; a directory under `clones` that is no repository of its
-/// own resolves to the one above it, the mirror's, already read.
-fn repos(root: &Path, clones: &Path) -> Vec<(PathBuf, PathBuf)> {
-    let mut bases = vec![root.to_path_buf()];
-    bases.extend(clones.parent().map(Path::to_path_buf));
-    bases.extend(names(clones).into_iter().map(|n| clones.join(n)));
-    let mut seen = std::collections::HashSet::new();
-    bases
+/// worktree's `.git` is a FILE), so no `.git` is joined onto a tree here.
+fn repos(root: &Path) -> Vec<(PathBuf, PathBuf)> {
+    layout::common_dir(root)
+        .map(|c| (root.to_path_buf(), c))
         .into_iter()
-        .filter_map(|b| layout::common_dir(&b).map(|c| (b, c)))
-        .filter(|(_, c)| seen.insert(c.clone()))
         .collect()
 }
 
 /// Each task's FIRST start in any tree's `task-starts.jsonl` (`make task-start`'s record), by (feature, task).
 #[must_use]
-pub fn starts(root: &Path, clones: &Path) -> BTreeMap<Key, f64> {
+pub fn starts(root: &Path) -> BTreeMap<Key, f64> {
     let mut out: BTreeMap<Key, f64> = BTreeMap::new();
     // a record read twice (a tree that is another's) changes no first start
-    for (_, common) in repos(root, clones) {
+    for (_, common) in repos(root) {
         let p = common.join("task-starts.jsonl");
         // a start and its `make task-unstart` read as no start (451 T359)
         let text = l7r_shared::speckit::marks::live_starts(
@@ -779,9 +769,9 @@ pub fn figures(
     root: &Path,
     (since, until, back_h): (&str, &str, f64),
     only: &str,
-    (projects, clones): (&Path, &Path),
+    projects: &Path,
 ) -> Result<compare::Figures, Raised> {
-    let g = gather(root, (since, until, back_h), (projects, clones))?;
+    let g = gather(root, (since, until, back_h), projects)?;
     let b = booked(&g)?;
     let cross = waited_in(&g, g.window);
     // a task ticked on main by another route is landed too (461 T245)
@@ -803,7 +793,7 @@ pub fn figures(
     })
 }
 
-/// The report over the clones' logs, with the transcripts under `projects`, and the end of the window it used.
+/// The report over the root's event logs, with the transcripts under `projects`, and the end of the window it used.
 ///
 /// # Errors
 ///
@@ -812,9 +802,9 @@ pub fn run(
     root: &Path,
     (since, until, back_h): (&str, &str, f64),
     only: &str,
-    (projects, clones): (&Path, &Path),
+    projects: &Path,
 ) -> Result<(String, f64), Raised> {
-    let g = gather(root, (since, until, back_h), (projects, clones))?;
+    let g = gather(root, (since, until, back_h), projects)?;
     let Booked {
         l,
         whole,
@@ -840,12 +830,12 @@ pub fn run(
     x.hand_ins = handed::of(&got.aside, window)?;
     x.lint_reds = lints::of(&got.aside, window)?;
     x.reuse = reuse::of(&g.pools, &landed, &x.turns);
-    x.moves = book::lane::moves_of(&bases(root, clones));
+    x.moves = book::lane::moves_of(&bases(root));
     x.wakes = wakes::of(&got.aside, window)?;
     let mut text = render(
         (&l, &whole),
         (&landed, batches),
-        (window, got.window.0, &starts(root, clones)),
+        (window, got.window.0, &starts(root)),
         (runs, &waited),
         &x,
     );
@@ -902,7 +892,7 @@ fn extra(
 /// `l7r-gate measure task-time [--since S] [--until U] [--feature F] [--root R]`, `now` the time `--since <N>h` counts back from.
 /// `--since last` (451 T298, [`asked`]) runs from the end of the last report it made and moves the marker to this one's end.
 #[must_use]
-pub fn cli(args: &[String], projects: &Path, clones: &Path, now: f64) -> Reply {
+pub fn cli(args: &[String], projects: &Path, now: f64) -> Reply {
     let specs = [
         Spec::value("--since"),
         Spec::value("--until"),
@@ -937,7 +927,7 @@ pub fn cli(args: &[String], projects: &Path, clones: &Path, now: f64) -> Reply {
             root,
             (&since, p.text("--until", ""), back_h),
             p.text("--feature", ""),
-            (projects, clones),
+            projects,
         )
     });
     match done {

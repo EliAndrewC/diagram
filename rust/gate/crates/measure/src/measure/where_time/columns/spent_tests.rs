@@ -96,7 +96,6 @@ fn report_since(
         (since, &at("08:30:00")),
         &starts,
         &d.join("home"),
-        Path::new("/nonexistent"),
     )
     .unwrap();
     let inputs = HashMap::new();

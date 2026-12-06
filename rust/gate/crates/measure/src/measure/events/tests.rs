@@ -178,19 +178,9 @@ fn a_feature_and_its_logs_are_found() {
     let log = |root: &Path| root.join(".git/l7r-events/012-a.jsonl");
     std::fs::create_dir_all(log(&d).parent().unwrap()).unwrap();
     std::fs::write(log(&d), "").unwrap();
-    let clones = d.join("clones");
-    assert_eq!(event_logs(&d, "012-a", &clones), [log(&d)]);
-    for c in ["c2", "c3"] {
-        std::fs::create_dir_all(clones.join(c)).unwrap();
-    }
-    // a worktree sharing this repository's git dir: its log is the same file, read once; a directory with no `.git` adds nothing
-    // (476 T39: the old shape's session clone with a repository of its own, `c1`, removed - none stands since 463 step 13)
-    std::fs::write(
-        clones.join("c2/.git"),
-        format!("gitdir: {}\n", d.join(".git").display()),
-    )
-    .unwrap();
-    assert_eq!(event_logs(&d, "012-a", &clones), [log(&d)]);
+    assert_eq!(event_logs(&d, "012-a"), [log(&d)]);
+    // a feature with no log in the root's common directory has none (476 T79: the session clones read beside it removed)
+    assert!(event_logs(&d, "012-b").is_empty());
 }
 
 fn put(dir: &Path, name: &str, text: &str) -> PathBuf {
@@ -292,14 +282,11 @@ fn the_new_line_kinds_are_set_aside_from_the_stream() {
     assert_eq!(s(&got.aside[0], "step"), "build");
 }
 
-/// T09's turn reader: every feature's log, each read once though two clones name one repository; a half line, another session's line, a
-/// tool line and a line outside the window left out; and `with_turns` keeps a line it already has once.
+/// T09's turn reader: every feature's log of the root's common directory; a half line, another session's line, a tool line and a line
+/// outside the window left out; and `with_turns` keeps a line it already has once.
 #[test]
 fn the_turn_lines_come_from_every_features_log() {
     let d = repo("measure-events-turns");
-    let clones = d.join("clones");
-    std::fs::create_dir_all(&clones).unwrap();
-    std::os::unix::fs::symlink(&*d, clones.join("same")).unwrap();
     let logs = d.join(".git/l7r-events");
     std::fs::create_dir_all(&logs).unwrap();
     let line = |t: &str, sid: &str, ev: &str| json!({"t": t, "sid": sid, "ev": ev}).to_string();
@@ -315,12 +302,11 @@ fn the_turn_lines_come_from_every_features_log() {
     std::fs::write(logs.join("900-o.jsonl"), text).unwrap();
     let got = turn_lines(
         &d,
-        &clones,
         &["s".to_owned()],
         ("2026-11-01T07:30:00Z", "2026-11-01T08:30:00Z"),
     );
     assert_eq!(got.len(), 1);
-    let all = turn_lines(&d, &clones, &["s".to_owned()], ("", ""));
+    let all = turn_lines(&d, &["s".to_owned()], ("", ""));
     assert_eq!(all.len(), 3);
     let stream = vec![ev(
         &json!({"t": "2026-11-01T08:00:00.5Z", "sid": "s", "ev": "Stop"}),
@@ -330,8 +316,8 @@ fn the_turn_lines_come_from_every_features_log() {
 
 /// Feature 463 T054: the develop branch layout - the root a tree at `<checkout>/.worktrees/<role>`, whose `.git` FILE names
 /// `<checkout>/.git/worktrees/<id>` and its `commondir` the checkout's `.git`, the registry naming it the coordinator's - reads the
-/// checkout's log once; a directory under `.clones` that is no tree's top is skipped, not resolved upward, and a root that is no
-/// tree's top reads nothing (476 T39: the old shape's session clone under `.clones`, read beside it, removed).
+/// checkout's log once, a repository of its own under `.clones` (the old shape's session clone) never read, and a root that is no
+/// tree's top reads nothing (476 T39, T79: the old shape's session clones, read beside the root until T79, removed).
 #[test]
 fn a_new_layout_tree_reads_the_checkout_s_log() {
     let d = repo("measure-events-layout");
@@ -360,14 +346,13 @@ fn a_new_layout_tree_reads_the_checkout_s_log() {
         "{\"ev\": \"Stop\", \"sid\": \"s\", \"t\": \"2026-12-01T00:00:00Z\"}\n",
     )
     .unwrap();
-    // a directory under `.clones` whose `.git` names no git directory is skipped, never resolved upward to the checkout's
-    let clones = d.join(".clones");
-    std::fs::create_dir_all(clones.join("not-a-tree")).unwrap();
-    std::fs::write(clones.join("not-a-tree/.git"), "no gitdir line\n").unwrap();
-    assert_eq!(event_logs(&tree, "012-a", &clones), [log(&common)]);
-    assert!(event_logs(&tree.join("missing"), "012-a", &clones).is_empty());
-    assert_eq!(
-        turn_lines(&tree, &clones, &["s".to_owned()], ("", "")).len(),
-        1
+    // a repository of its own under `.clones` (the old shape's session clone) is never read (476 T79)
+    crate::layout_world::stray_clone(
+        &d,
+        "012-a.jsonl",
+        "{\"ev\": \"Stop\", \"sid\": \"s\", \"t\": \"2026-11-01T00:00:00Z\"}\n",
     );
+    assert_eq!(event_logs(&tree, "012-a"), [log(&common)]);
+    assert!(event_logs(&tree.join("missing"), "012-a").is_empty());
+    assert_eq!(turn_lines(&tree, &["s".to_owned()], ("", "")).len(), 1);
 }

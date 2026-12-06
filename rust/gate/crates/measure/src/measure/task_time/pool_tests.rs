@@ -144,12 +144,7 @@ fn report_with(name: &str, extra: &str) -> String {
         &at("03:30"),
     ];
     let args: Vec<String> = list.iter().map(|s| (*s).to_owned()).collect();
-    let r = cli(
-        &args,
-        Path::new(&d.join("home")),
-        &d.join("clones"),
-        ts(&at("04:00")).unwrap(),
-    );
+    let r = cli(&args, Path::new(&d.join("home")), ts(&at("04:00")).unwrap());
     assert_eq!(r.code, 0, "{}", r.stderr);
     r.stdout
 }

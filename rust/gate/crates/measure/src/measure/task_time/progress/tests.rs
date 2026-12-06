@@ -186,19 +186,12 @@ fn world() -> l7r_shared::tempdir::TempDir {
     );
     let usage = json!({"type": "assistant", "message": {"role": "assistant", "usage": {"input_tokens": 1000, "cache_read_input_tokens": 200_000, "cache_creation_input_tokens": 9000}}});
     put(&d, "home/p/s/subagents/agent-aaaaaaaa1.jsonl", &[usage]);
-    std::fs::create_dir_all(d.join("clones")).unwrap();
     d
 }
 
 fn seen(d: &Path) -> View {
     let now = ts(&at("30:00")).unwrap();
-    view(
-        &d.join("root"),
-        (&d.join("home"), &d.join("clones")),
-        now,
-        Some(1.0),
-    )
-    .unwrap()
+    view(&d.join("root"), &d.join("home"), now, Some(1.0)).unwrap()
 }
 
 #[test]
@@ -341,7 +334,7 @@ fn a_resumed_builder_runs_its_stopped_time_no_turn_and_a_model_turn_is_a_row() {
     .unwrap();
     let v = view(
         &d.join("root"),
-        (&d.join("home"), &d.join("clones")),
+        &d.join("home"),
         ts(&at("31:00")).unwrap(),
         None,
     )
@@ -390,10 +383,10 @@ fn a_resumed_builder_runs_its_stopped_time_no_turn_and_a_model_turn_is_a_row() {
 #[test]
 fn the_command_line() {
     let d = world();
-    let (home, clones) = (d.join("home"), d.join("clones"));
+    let home = d.join("home");
     let run = |list: &[&str]| {
         let args: Vec<String> = list.iter().map(|s| (*s).to_owned()).collect();
-        cli(&args, &home, &clones, ts(&at("30:00")).unwrap())
+        cli(&args, &home, ts(&at("30:00")).unwrap())
     };
     let root = d.join("root").to_string_lossy().into_owned();
     let ok = run(&["--root", &root, "--back", "1h"]);
@@ -500,7 +493,6 @@ fn gaps() -> l7r_shared::tempdir::TempDir {
     );
     // a run log with no brief started yet
     put(&d, "root/.git/page-sessions/run-empty.log", &[]);
-    std::fs::create_dir_all(d.join("clones")).unwrap();
     d
 }
 
@@ -590,13 +582,7 @@ fn with_no_read_back_given_the_lines_are_read_from_the_earliest_held_tree() {
         {"tree": "/c/f1", "feature": "", "tasks": [], "since": "2026-11-26T15:00:00Z"}]});
     std::fs::write(d.join("root/.git/builder-pool.json"), pool.to_string()).unwrap();
     let now = ts(&at("30:00")).unwrap();
-    let v = view(
-        &d.join("root"),
-        (&d.join("home"), &d.join("clones")),
-        now,
-        None,
-    )
-    .unwrap();
+    let v = view(&d.join("root"), &d.join("home"), now, None).unwrap();
     assert_eq!(v.span, (ts("2026-11-26T17:00:00Z").unwrap(), now));
     assert_eq!(v.blocks[0].holder, "451 T1");
     let text = render::render(&v);

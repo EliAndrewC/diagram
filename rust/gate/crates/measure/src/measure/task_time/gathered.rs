@@ -33,19 +33,19 @@ pub(super) struct Gathered {
 pub(super) fn gather(
     root: &Path,
     (since, until, back_h): (&str, &str, f64),
-    (projects, clones): (&Path, &Path),
+    projects: &Path,
 ) -> Result<Gathered, Raised> {
-    let logs = all_logs(root, clones);
+    let logs = all_logs(root);
     // read `back_h` hours before the window, so a landed task's tables carry its time before it (a knob: `BACK=`)
     let lo = ts(since)?;
     let mut got = load(&logs, &iso_of(lo - back_h * 3600.0), until)?;
     // a pool tree's phases by the task that held the tree, before the runs are tied to them (451 T391)
     // the pool's logs read once, for the holds, the handouts and the done rows (462 T559)
-    let pools = held::logs(&bases(root, clones));
+    let pools = held::logs(&bases(root));
     let holds = held::holds_in(&pools);
     held::retask(&mut got.aside, &holds, "");
     // the lane's runs' lines, before the runs are tied, so no session's run takes them too (461 T100)
-    let lanes = book::lane::of(&bases(root, clones));
+    let lanes = book::lane::of(&bases(root));
     book::lane::tag(&mut got.aside, &lanes);
     let window = (lo, got.window.1);
     let mut sids: Vec<String> = got.stream.iter().map(|e| s(e, "sid")).collect();
@@ -117,7 +117,7 @@ pub fn waited(
     root: &Path,
     pieces: &[(f64, f64)],
     back_h: f64,
-    (projects, clones): (&Path, &Path),
+    projects: &Path,
 ) -> Result<Vec<cross::Cross>, Raised> {
     let (Some(lo), Some(hi)) = (
         pieces.iter().map(|p| p.0).reduce(f64::min),
@@ -125,7 +125,7 @@ pub fn waited(
     ) else {
         return Ok(Vec::new());
     };
-    let g = gather(root, (&iso_of(lo), &iso_of(hi), back_h), (projects, clones))?;
+    let g = gather(root, (&iso_of(lo), &iso_of(hi), back_h), projects)?;
     Ok(pieces.iter().map(|p| waited_in(&g, *p)).collect())
 }
 
