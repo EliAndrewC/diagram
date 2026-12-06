@@ -321,7 +321,8 @@ fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
         &["rev-list", "--first-parent", "--reverse", &range],
     )?);
     let mut with: Vec<usize> = Vec::new();
-    // each later hand-in stacked, with the stopping paths it touched; and the paths the change's own revert stops on, the first stop
+    // each later hand-in stacked, with the stopping paths it touched; and the paths the change's own revert stops on, the first
+    // stop's but the record
     let mut taken: Vec<(String, Vec<String>)> = Vec::new();
     let mut own: Vec<String> = Vec::new();
     loop {
@@ -329,7 +330,9 @@ fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
             Ok(()) => break,
             Err((at, paths)) => {
                 if with.is_empty() {
-                    own.clone_from(&paths);
+                    // the repair tree's keep reverts with no red (`one(.., &[])`), the record put back as the tip has it, so a
+                    // record file the red was placed on is never unmerged there (477 T23)
+                    own = paths.iter().filter(|p| !of_record(p)).cloned().collect();
                 }
                 if let Some(i) = stops(tree, &later, &with, at, &paths)? {
                     let mine = touched(tree, &later[i])?;

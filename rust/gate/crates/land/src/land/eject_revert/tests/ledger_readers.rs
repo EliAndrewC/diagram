@@ -1,0 +1,163 @@
+//! The review ledger's readers pinned (461 T136, plan D21 step 3's rule (v); split out of `tests.rs` at the 1,000-line bar, 477
+//! T23).
+
+use std::path::Path;
+
+/// 461 T136, plan D21 step 3's rule (v): A LEDGER ROW IS THE HISTORY OF A PASS THAT RAN, read by no check as a task's state - so the
+/// kept rows of an ejected change stay that history and nothing more. Pinned over the ledger's readers: every non-test source under
+/// `rust/` naming `review-ledger` (the file's own name, how each reader finds it; read 2026-11-28), each with what it reads the rows
+/// for, none of them a task's state (ticked, landed, carried, on `develop`). A new reader fails this test until its reading is
+/// written here - and a reader that would take a row as a task's state is the rule broken, not a line to add.
+const LEDGER_READERS: &[(&str, &str)] = &[
+    (
+        "rust/guard/shared/src/builder_queue/repairs/staged.rs",
+        "a change's paths of the record left out of its deletions-only test, no row read (lane-85's tier review, f135)",
+    ),
+    (
+        "rust/guard/src/guards/spec_commit_hooks.rs",
+        "a spec-cycle commit's own paths: the ledger one it may carry, no row read (467 T32)",
+    ),
+    (
+        "rust/guard/shared/src/speckit/touch.rs",
+        "the started tasks whose edits a delta carries: the ledger a rider no task owns",
+    ),
+    (
+        "rust/guard/src/guards/ledger_hooks.rs",
+        "a commit's row short of a cell refused: the row's form",
+    ),
+    (
+        "rust/guard/src/guards/escalation_hooks.rs",
+        "an escalation-check pass recorded: the pass's own row",
+    ),
+    (
+        "rust/guard/src/guards/coordinator_hooks.rs",
+        "no row read: the ledger named as one of the files the coordinator may write (461 T255)",
+    ),
+    (
+        "rust/guard/shared/src/coordinator.rs",
+        "no row read: the ledger named in the coordinator's kept files, which make file-staged commits alone (462 T626)",
+    ),
+    (
+        "rust/gate/crates/cohort/src/push.rs",
+        "the push table's ledger-owed row: a check's pass with no row",
+    ),
+    (
+        "rust/gate/crates/reviews/src/reviews/census.rs",
+        "the review census: rows counted by class",
+    ),
+    (
+        "rust/gate/crates/reviews/src/reviews/ledger.rs",
+        "the ledger's lint, its rows written and read as rows",
+    ),
+    (
+        "rust/gate/crates/reviews/src/reviews/ledger_passes.rs",
+        "each pass's row owed or written: passes, not tasks",
+    ),
+    (
+        "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs",
+        "the rows a cycle wrote committed alone onto HEAD's ledger: passes, not tasks (467 T42)",
+    ),
+    (
+        "rust/gate/crates/arbiter/src/arbiter/bundle/reviews.rs",
+        "the arbiter's bundle: the rows of a review's rounds, as history",
+    ),
+    (
+        "rust/gate/crates/land/src/land/eject_revert.rs",
+        "the record kept by a revert: the file put back, never read",
+    ),
+    (
+        "rust/gate/crates/land/src/land/take_main.rs",
+        "the taking of main: the file merged by its rows",
+    ),
+    (
+        "rust/gate/crates/land/src/land/take_tip.rs",
+        "take-tip.sh's tests: a fixture's ledger, merged by its rows",
+    ),
+    (
+        "rust/gate/crates/land/src/land/inproc.rs",
+        "the landing's in-process fixture: a file written",
+    ),
+    (
+        "rust/gate/crates/land/src/land/cheap.rs",
+        "the first pass's ledger refusal: a check's pass with no row, and the file dirty",
+    ),
+    (
+        "rust/gate/crates/land/src/land/carry.rs",
+        "the carry: the file merged by its rows",
+    ),
+    (
+        "rust/gate/crates/land/src/land/carry/ledger.rs",
+        "the carry's row merge: rows as lines",
+    ),
+    (
+        "rust/gate/crates/land/src/land/carry/overlap.rs",
+        "a conflicted path's class (468 T42): its name only, no row read",
+    ),
+    (
+        "rust/gate/crates/measure/src/preflight.rs",
+        "the preflight's list of files a run reads",
+    ),
+    (
+        "rust/gate/crates/measure/src/measure/review_yield.rs",
+        "the review yield: rows counted for what passes found",
+    ),
+    (
+        "rust/gate/crates/pages/src/runner/work.rs",
+        "a page session's passes, each given its row",
+    ),
+    (
+        "rust/gate/crates/measure/src/measure/tool_yield/records.rs",
+        "the tool yield: rows counted",
+    ),
+    (
+        "rust/gate/crates/pages/src/coord.rs",
+        "a row linted before it is appended",
+    ),
+    (
+        "rust/gate/crates/task/src/tick/refusal.rs",
+        "the tick's riders: the file never compared with main",
+    ),
+    (
+        "rust/gate/crates/task/src/task_withdraw.rs",
+        "no row read: a commit changing only the ledger (with specs/ and dev/audits/) is a record, never a task's code (464 T156)",
+    ),
+];
+
+#[test]
+fn no_reader_of_the_review_ledger_takes_a_row_as_a_task_s_state() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let mut found = Vec::new();
+    let mut todo = vec![root.join("rust")];
+    while let Some(dir) = todo.pop() {
+        for entry in std::fs::read_dir(&dir).unwrap().flatten() {
+            let path = entry.path();
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if path.is_dir() {
+                if name != "target" && name != "tests" {
+                    todo.push(path);
+                }
+                continue;
+            }
+            let is_test = name == "tests.rs" || name.ends_with("_tests.rs");
+            if is_test || path.extension().is_none_or(|ext| ext != "rs") {
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).unwrap_or_default();
+            if text.contains("review-ledger") {
+                let rel = path
+                    .strip_prefix(&root)
+                    .unwrap()
+                    .to_string_lossy()
+                    .into_owned();
+                found.push(rel);
+            }
+        }
+    }
+    found.sort();
+    let mut pinned: Vec<String> = LEDGER_READERS
+        .iter()
+        .map(|(f, _)| (*f).to_owned())
+        .collect();
+    pinned.sort();
+    assert_eq!(found, pinned, "a reader of dev/review-ledger.md was added or removed: write what it reads the rows for in LEDGER_READERS - never a task's state (D21 step 3's rule (v))");
+}

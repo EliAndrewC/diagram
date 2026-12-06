@@ -472,6 +472,37 @@ fn a_stacked_revert_s_files_are_named_against_it_and_the_entry_holds_only_what_t
 }
 
 #[test]
+fn a_record_file_the_red_was_placed_on_is_no_unit_the_repair_tree_holding_it_as_the_tip_has_it() {
+    // 477 T23 (the tier review's f316 on 477 T20): the change's own revert stops on a record file the red was placed on, but the
+    // repair tree's keep reverts with no red (`one(.., &[])`), which puts that file back as the tip has it - never unmerged
+    let w = World::new("eject-red-unit", &[("rust/c.rs", "fn c() {}\n")]);
+    let before = w.at("HEAD", TASKS_MD).unwrap();
+    let c = w.on_staging(
+        "451 T2: c",
+        &[
+            ("rust/c.rs", "fn c() { 1 }\n"),
+            (TASKS_MD, &format!("{before}- [ ] T10 c's box\n")),
+        ],
+    );
+    w.on_staging(
+        "451 T3: l",
+        &[
+            ("rust/c.rs", "fn c() { 2 }\n"),
+            (TASKS_MD, &format!("{before}- [ ] T11 l's box\n")),
+            ("docs/x.md", "x\n"),
+        ],
+    );
+    let tip = w.staging();
+    let mut e = w.ejection(&c);
+    e.record_red = vec![TASKS_MD.to_owned()];
+    let got = eject(&w.tree, NOW, &e);
+    assert!(matches!(got, Ok(Ejected::Cannot { .. })), "{got:?}");
+    assert_eq!(units(&w, 0), ["rust/c.rs"]);
+    let held = super::one(&w.tree, &tip, &c, &[]).unwrap();
+    assert_eq!(held, Err(vec!["rust/c.rs".to_owned()]));
+}
+
+#[test]
 fn a_revert_no_later_hand_in_explains_is_an_integrate_entry() {
     let w = World::new("eject-cannot", &[("rust/m.rs", "fn m() {}\n")]);
     let c = w.on_staging("451 T2: c", &[("rust/m.rs", "fn m() { 1 }\n")]);
@@ -683,271 +714,6 @@ fn a_revert_whose_end_does_not_verify_moves_nothing() {
     );
 }
 
-/// The world of a later hand-in reverted with the failing change and carried back clean: the world, the change and the hand-in.
-fn carried_world(tag: &str) -> (Rc<World>, String, String) {
-    let w = World::new(tag, &[("docs/notes.md", "The quick brown fox jumps.\n")]);
-    let c = w.on_staging(
-        "451 T2: c",
-        &[("docs/notes.md", "The slow brown fox jumps.\n")],
-    );
-    let l = w.on_staging(
-        "451 T3: l",
-        &[("docs/notes.md", "The slow brown fox leaps.\n")],
-    );
-    (Rc::new(w), c, l)
-}
-
-#[test]
-fn a_carry_back_whose_swap_is_lost_is_carried_again_on_the_tip_that_stands() {
-    let (w, c, l) = carried_world("eject-carry-lost");
-    let world = Rc::clone(&w);
-    seam(move |n| {
-        if n == 2 {
-            world.race();
-        }
-    });
-    let got = eject(&w.tree, NOW, &w.ejection(&c));
-    unseam();
-    let new = w.staging();
-    // the carried commit stands on the other writer's tip, which stands on the revert
-    let raced = parent(&w, &new);
-    let revert = parent(&w, &raced);
-    let back = Back::Carried { old: l, new };
-    assert_eq!(got, Ok(reverted(&revert, "r1", vec![back])));
-    assert_eq!(
-        git(&w.root, &["log", "-1", "--format=%s", &raced]),
-        "another hand-in"
-    );
-}
-
-#[test]
-fn a_carry_back_whose_swap_is_lost_every_time_is_given_up() {
-    let (w, c, l) = carried_world("eject-carry-lost-all");
-    let world = Rc::clone(&w);
-    seam(move |n| {
-        if n > 1 {
-            world.race();
-        }
-    });
-    let got = eject(&w.tree, NOW, &w.ejection(&c));
-    unseam();
-    let said = format!(
-        "the swap of {STAGING} was lost 3 times running while {} was carried back",
-        &l[..10]
-    );
-    assert_eq!(got, Err(said));
-}
-
-#[test]
-fn a_carry_back_the_carry_refuses_is_said_and_the_tree_put_back() {
-    // a file the change added and the hand-in changed stands untracked once the revert removed it: the pick of its carry back
-    // will not start (the hand-in changes only the change's own files, 464 T77)
-    let w = Rc::new(World::new(
-        "eject-carry-refused",
-        &[("docs/notes.md", "The quick brown fox jumps.\n")],
-    ));
-    let c = w.on_staging(
-        "451 T2: c",
-        &[
-            ("docs/notes.md", "The slow brown fox jumps.\n"),
-            ("docs/l.md", "c\n"),
-        ],
-    );
-    let l = w.on_staging(
-        "451 T3: l",
-        &[
-            ("docs/notes.md", "The slow brown fox leaps.\n"),
-            ("docs/l.md", "l\n"),
-        ],
-    );
-    let tree = w.tree.clone();
-    seam(move |n| {
-        if n == 1 {
-            put(&tree, "docs/l.md", "mine\n");
-        }
-    });
-    let got = eject(&w.tree, NOW, &w.ejection(&c));
-    unseam();
-    let why = got.unwrap_err();
-    let opens = format!(
-        "the carry back of {} was refused: git cherry-pick -n said: ",
-        &l[..10]
-    );
-    assert!(why.starts_with(&opens), "{why}");
-    assert_eq!(git(&w.tree, &["rev-parse", "HEAD"]), w.staging());
-}
-
-#[test]
-fn an_apply_whose_end_did_not_verify_stops_its_carry_back_as_a_conflict_does() {
-    // no `-n` pick in a scratch repository reaches the end that does not verify: its answer handed in
-    use super::super::carry::apply::Applied;
-    let fails = vec!["docs/l.md is not in the working tree".to_owned()];
-    let applied = Applied::NotVerified {
-        fails: fails.clone(),
-        resolved: Vec::new(),
-    };
-    assert_eq!(super::stopped(applied), Ok(Some(fails)));
-}
-
-/// 461 T136, plan D21 step 3's rule (v): A LEDGER ROW IS THE HISTORY OF A PASS THAT RAN, read by no check as a task's state - so the
-/// kept rows of an ejected change stay that history and nothing more. Pinned over the ledger's readers: every non-test source under
-/// `rust/` naming `review-ledger` (the file's own name, how each reader finds it; read 2026-11-28), each with what it reads the rows
-/// for, none of them a task's state (ticked, landed, carried, on `develop`). A new reader fails this test until its reading is
-/// written here - and a reader that would take a row as a task's state is the rule broken, not a line to add.
-const LEDGER_READERS: &[(&str, &str)] = &[
-    (
-        "rust/guard/shared/src/builder_queue/repairs/staged.rs",
-        "a change's paths of the record left out of its deletions-only test, no row read (lane-85's tier review, f135)",
-    ),
-    (
-        "rust/guard/src/guards/spec_commit_hooks.rs",
-        "a spec-cycle commit's own paths: the ledger one it may carry, no row read (467 T32)",
-    ),
-    (
-        "rust/guard/shared/src/speckit/touch.rs",
-        "the started tasks whose edits a delta carries: the ledger a rider no task owns",
-    ),
-    (
-        "rust/guard/src/guards/ledger_hooks.rs",
-        "a commit's row short of a cell refused: the row's form",
-    ),
-    (
-        "rust/guard/src/guards/escalation_hooks.rs",
-        "an escalation-check pass recorded: the pass's own row",
-    ),
-    (
-        "rust/guard/src/guards/coordinator_hooks.rs",
-        "no row read: the ledger named as one of the files the coordinator may write (461 T255)",
-    ),
-    (
-        "rust/guard/shared/src/coordinator.rs",
-        "no row read: the ledger named in the coordinator's kept files, which make file-staged commits alone (462 T626)",
-    ),
-    (
-        "rust/gate/crates/cohort/src/push.rs",
-        "the push table's ledger-owed row: a check's pass with no row",
-    ),
-    (
-        "rust/gate/crates/reviews/src/reviews/census.rs",
-        "the review census: rows counted by class",
-    ),
-    (
-        "rust/gate/crates/reviews/src/reviews/ledger.rs",
-        "the ledger's lint, its rows written and read as rows",
-    ),
-    (
-        "rust/gate/crates/reviews/src/reviews/ledger_passes.rs",
-        "each pass's row owed or written: passes, not tasks",
-    ),
-    (
-        "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit.rs",
-        "the rows a cycle wrote committed alone onto HEAD's ledger: passes, not tasks (467 T42)",
-    ),
-    (
-        "rust/gate/crates/arbiter/src/arbiter/bundle/reviews.rs",
-        "the arbiter's bundle: the rows of a review's rounds, as history",
-    ),
-    (
-        "rust/gate/crates/land/src/land/eject_revert.rs",
-        "the record kept by a revert: the file put back, never read",
-    ),
-    (
-        "rust/gate/crates/land/src/land/take_main.rs",
-        "the taking of main: the file merged by its rows",
-    ),
-    (
-        "rust/gate/crates/land/src/land/take_tip.rs",
-        "take-tip.sh's tests: a fixture's ledger, merged by its rows",
-    ),
-    (
-        "rust/gate/crates/land/src/land/inproc.rs",
-        "the landing's in-process fixture: a file written",
-    ),
-    (
-        "rust/gate/crates/land/src/land/cheap.rs",
-        "the first pass's ledger refusal: a check's pass with no row, and the file dirty",
-    ),
-    (
-        "rust/gate/crates/land/src/land/carry.rs",
-        "the carry: the file merged by its rows",
-    ),
-    (
-        "rust/gate/crates/land/src/land/carry/ledger.rs",
-        "the carry's row merge: rows as lines",
-    ),
-    (
-        "rust/gate/crates/land/src/land/carry/overlap.rs",
-        "a conflicted path's class (468 T42): its name only, no row read",
-    ),
-    (
-        "rust/gate/crates/measure/src/preflight.rs",
-        "the preflight's list of files a run reads",
-    ),
-    (
-        "rust/gate/crates/measure/src/measure/review_yield.rs",
-        "the review yield: rows counted for what passes found",
-    ),
-    (
-        "rust/gate/crates/pages/src/runner/work.rs",
-        "a page session's passes, each given its row",
-    ),
-    (
-        "rust/gate/crates/measure/src/measure/tool_yield/records.rs",
-        "the tool yield: rows counted",
-    ),
-    (
-        "rust/gate/crates/pages/src/coord.rs",
-        "a row linted before it is appended",
-    ),
-    (
-        "rust/gate/crates/task/src/tick/refusal.rs",
-        "the tick's riders: the file never compared with main",
-    ),
-    (
-        "rust/gate/crates/task/src/task_withdraw.rs",
-        "no row read: a commit changing only the ledger (with specs/ and dev/audits/) is a record, never a task's code (464 T156)",
-    ),
-];
-
-#[test]
-fn no_reader_of_the_review_ledger_takes_a_row_as_a_task_s_state() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let mut found = Vec::new();
-    let mut todo = vec![root.join("rust")];
-    while let Some(dir) = todo.pop() {
-        for entry in std::fs::read_dir(&dir).unwrap().flatten() {
-            let path = entry.path();
-            let name = entry.file_name().to_string_lossy().into_owned();
-            if path.is_dir() {
-                if name != "target" && name != "tests" {
-                    todo.push(path);
-                }
-                continue;
-            }
-            let is_test = name == "tests.rs" || name.ends_with("_tests.rs");
-            if is_test || path.extension().is_none_or(|ext| ext != "rs") {
-                continue;
-            }
-            let text = std::fs::read_to_string(&path).unwrap_or_default();
-            if text.contains("review-ledger") {
-                let rel = path
-                    .strip_prefix(&root)
-                    .unwrap()
-                    .to_string_lossy()
-                    .into_owned();
-                found.push(rel);
-            }
-        }
-    }
-    found.sort();
-    let mut pinned: Vec<String> = LEDGER_READERS
-        .iter()
-        .map(|(f, _)| (*f).to_owned())
-        .collect();
-    pinned.sort();
-    assert_eq!(found, pinned, "a reader of dev/review-ledger.md was added or removed: write what it reads the rows for in LEDGER_READERS - never a task's state (D21 step 3's rule (v))");
-}
-
 /// 463 T047: the tool-owned tree of the develop branch layout (`/diagram/.worktrees/land`, its `.git` a FILE) writes the eject's line
 /// and its repair under the git common directory the layout resolver names; a directory in no git tree is refused.
 #[test]
@@ -969,4 +735,6 @@ fn a_layout_tree_ejects_into_the_common_directory_and_no_tree_is_refused() {
     assert!(no.contains(" is no git tree"), "{no}");
 }
 
+mod carry_back;
+mod ledger_readers;
 mod task_branch;
