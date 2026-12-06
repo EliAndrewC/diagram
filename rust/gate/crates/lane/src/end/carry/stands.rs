@@ -51,17 +51,18 @@ pub(super) fn hunks(diff: &str) -> Vec<Hunk> {
 /// Base gap `g` as a gap of the other side, `before` or after the lines the other side inserted there; a gap inside a hunk's base
 /// lines is that hunk's new start (`before`) or end.
 fn at(g: usize, by: &[Hunk], before: bool) -> usize {
-    let mut shift = 0isize;
+    let (mut added, mut removed) = (0usize, 0usize);
     for h in by {
         if h.old.0 < g && g < h.old.1 {
             return if before { h.new.0 } else { h.new.1 };
         }
         let past = h.old.1 < g || (h.old.1 == g && (!before || h.old.0 < g));
         if past {
-            shift += (h.new.1 - h.new.0) as isize - (h.old.1 - h.old.0) as isize;
+            added += h.new.1 - h.new.0;
+            removed += h.old.1 - h.old.0;
         }
     }
-    g.saturating_add_signed(shift)
+    g.saturating_add(added).saturating_sub(removed)
 }
 
 fn holds(text: &[&str], run: &[&str]) -> bool {
@@ -173,7 +174,7 @@ fn narrow(clone: &Path, tip: &str, delta: &str) -> Option<(String, Vec<String>)>
         let (mode, old, new) = (m[1], m[2], m[3]);
         let mine = diff(old, new);
         let (base, tip) = (text(old), text(&was));
-        let rust = p.ends_with(".rs");
+        let rust = Path::new(&p).extension().is_some_and(|e| e == "rs");
         let Some(fix) = unheld(&base, &tip, &text(new), &mine, &diff(old, &was), rust) else {
             continue;
         };
