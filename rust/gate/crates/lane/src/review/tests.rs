@@ -499,6 +499,48 @@ fn a_fix_up_check_whose_own_findings_all_stop_nothing_is_green_and_files_each_as
     assert!(said.contains("filed on the fix-up: f3 - red"), "{said}");
 }
 
+/// 477 T06 (lane-240's f305): a fix-up's own finding on a batch whose answered findings span 468 and 470 - both filed into 477 -
+/// is filed into 477, never HOME's closed 464 (lane-163's f219/f220, 464 T179/T180); a mix with any other feature still falls to
+/// HOME (477's spec, Out of scope).
+#[test]
+fn a_fix_up_s_own_finding_on_a_468_and_470_batch_is_filed_into_477() {
+    use std::cell::RefCell;
+    let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-follow-ups-home");
+    let common = dir.path();
+    let change = |c: &str, f: &str| Change {
+        commit: c.to_owned(),
+        feature: f.to_owned(),
+        tasks: vec!["T1".to_owned()],
+    };
+    let mixed = [("f1", "468"), ("f2", "470"), ("f3", "461")]
+        .map(|(id, f)| json!({"event": "finding", "batch": "b0", "id": id, "feature": f}));
+    let home = |ids: &[&str]| {
+        super::home(
+            &mixed,
+            "b0",
+            &ids.iter().map(|&i| i.to_owned()).collect::<Vec<_>>(),
+        )
+    };
+    assert_eq!(home(&["f1", "f2"]), "477");
+    assert_eq!(home(&["f1", "f2", "f3"]), super::HOME);
+    let changes = [change("aaa111", "468"), change("bbb222", "470")];
+    let review = "FINDING aaa | edge | dependent: no | occurred: no | x\nFINDING bbb | edge | dependent: no | occurred: no | y\nVERDICT: FINDINGS\n";
+    tier_review::record(common, "t", "b1", &changes, review).unwrap();
+    let asked = RefCell::new(Vec::new());
+    let file = |_: &Path, f: &str, _: &str| {
+        asked.borrow_mut().push(f.to_owned());
+        Ok("T9".to_owned())
+    };
+    let check = common.join("c1");
+    let text = "ANSWERED f1 | a\nANSWERED f2 | b\n\
+                FINDING fff | edge | dependent: no | occurred: no | stops: no | a guard lets it through\nVERDICT: FINDINGS\nSTOPS: no\n";
+    std::fs::write(&check, text).unwrap();
+    let (said, code) = super::fixed((common, common), "u", "b1", "fff999", &check, &file).unwrap();
+    assert_eq!(code, 0, "{said}");
+    assert!(said.contains("  carried: f3 filed as 477 T9\n"), "{said}");
+    assert_eq!(asked.into_inner(), ["477"]);
+}
+
 /// 464 T126 (lane-26's f48): a RED fix-up check's `stops: no` findings - its own, and one it left open stopping nothing (464 T124) -
 /// are still carried: its `fixed` line names them, which answers them, so they are filed as tasks there too, never answered and
 /// lost beside the `stops: yes` one that keeps the batch red, which is filed as nothing.
