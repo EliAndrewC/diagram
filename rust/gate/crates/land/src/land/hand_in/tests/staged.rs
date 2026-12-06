@@ -29,7 +29,7 @@ fn two(tag: &str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
         &root,
         &["worktree", "add", "-q", "--detach", &t02.to_string_lossy()],
     );
-    let mut trees = builder_pool::read(&root.join(".git"));
+    let mut trees = builder_pool::read_all(&root.join(".git"));
     trees.push(builder_pool::Tree {
         tree: t02.clone(),
         feature: "9001".to_owned(),

@@ -9,7 +9,8 @@ use l7r_shared::env::Rooted;
 use super::super::tests::{fx, has, NOTE};
 use super::{rule, HandHold as _, Route, ESCAPE, GUARD};
 
-/// The registry of `root`'s clone holding `tree` as the lane's.
+/// The registry of `root`'s repository holding `tree` as the lane's, its other entries kept - the coordinator's tree the fixture
+/// registers (476 T33), so the world stays in the develop branch layout's shape.
 pub(in super::super) fn adopt(root: &Path, tree: &Path) {
     let lane = Tree {
         tree: tree.to_path_buf(),
@@ -17,7 +18,10 @@ pub(in super::super) fn adopt(root: &Path, tree: &Path) {
         tasks: vec![LANE.to_owned()],
         since: "2026-11-28T00:00:00Z".to_owned(),
     };
-    write(&root.join(".git"), &[lane]).unwrap();
+    let mut trees = l7r_shared::builder_pool::read_all(&root.join(".git"));
+    trees.retain(|t| !t.lane());
+    trees.push(lane);
+    write(&root.join(".git"), &trees).unwrap();
 }
 
 /// The route's guard-log entries in `logs` (one file each), in the order written, each `(event, rule, detail)`.

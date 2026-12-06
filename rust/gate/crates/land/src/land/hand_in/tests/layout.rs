@@ -1,5 +1,5 @@
 //! 463 T048 (Step 3, unit T8): the hand-in reads the layout through `l7r_shared::layout` - the re-run's launcher at `staged` is the
-//! coordinator's tree's (the registry's entry in the develop branch layout, the clone today), never the common directory's parent,
+//! coordinator's tree's (the registry's entry in the develop branch layout), never the common directory's parent,
 //! which in the new layout is the main checkout; and the knob's base is read from the common directory the resolver finds from the
 //! files, the coordinator's switch record in the new layout.
 

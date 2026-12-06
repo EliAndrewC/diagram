@@ -44,7 +44,8 @@ fn with_line(line: &str) -> String {
     )
 }
 
-/// A clone and a pool tree beside it, detached at the clone's HEAD and held by 9001 T01, as a handout leaves it.
+/// A checkout and a pool tree beside it, detached at the checkout's HEAD and held by 9001 T01, as a handout leaves it; the registry
+/// names the checkout the coordinator's tree ([`register`]).
 fn pool(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, root) = repo(tag);
     let tree = dir.join("t01");
@@ -58,8 +59,15 @@ fn pool(tag: &str) -> (TempDir, PathBuf, PathBuf) {
         tasks: vec!["T01".to_owned()],
         since: String::new(),
     };
-    builder_pool::write(&root.join(".git"), &[held]).unwrap();
+    register(&root, held);
     (dir, root, tree)
+}
+
+/// The registry of `root`'s repository holding `held` and naming `root` the coordinator's tree (476 T33): the develop branch layout,
+/// whose resolver never reads the old shape's fallback (the common directory's parent), deleted by step 11's R0.
+fn register(root: &Path, held: builder_pool::Tree) {
+    builder_pool::write(&root.join(".git"), &[held]).unwrap();
+    super::super::tests::layout::coordinator(root);
 }
 
 /// A commit of `files` in `tree`.
@@ -614,7 +622,7 @@ fn at_hand_in(tag: &str) -> (Fx, PathBuf) {
         tasks: vec!["T1".to_owned()],
         since: String::new(),
     };
-    builder_pool::write(&fx.root.join(".git"), &[held]).unwrap();
+    register(&fx.root, held);
     fx.land.root = fx.land.root.at(tree.clone());
     put(&tree, "rust/held.rs", "fn held() {}\n");
     (fx, tree)

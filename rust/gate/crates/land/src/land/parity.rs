@@ -43,8 +43,8 @@ impl Land {
             return Ok(String::new());
         }
         let root = self.root.display();
-        // the mirror, the shell's `$MAIN`, by the layout resolver (463 T048): the directory above `.clones/` today, the main checkout
-        // in the develop branch layout (HEAD verified above, so the root is a repository's)
+        // the mirror, the shell's `$MAIN`, by the layout resolver (463 T048): the main checkout of the develop branch layout, the
+        // common directory's parent (HEAD verified above, so the root is a repository's)
         let main = l7r_shared::layout::Layout::of(&self.root)
             .map(|l| l.main_checkout())
             .unwrap_or_default();

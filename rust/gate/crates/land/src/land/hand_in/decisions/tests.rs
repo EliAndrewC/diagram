@@ -6,9 +6,12 @@ use l7r_shared::tempdir::TempDir;
 
 use super::{listed, refusal, Asked};
 
+/// A tree its own registry names the coordinator's (476 T33: the develop branch layout, whose coordinator's tree holds the switch
+/// record), the record holding `tier` if any.
 fn tree(tier: Option<&str>) -> TempDir {
     let t = TempDir::new("hand-in-decisions");
     std::fs::create_dir_all(t.path().join(".git")).unwrap();
+    super::super::super::tests::layout::coordinator(t.path());
     if let Some(tier) = tier {
         std::fs::create_dir_all(t.path().join("dev")).unwrap();
         let record = serde_json::json!({"review-tier": {"state": tier}});

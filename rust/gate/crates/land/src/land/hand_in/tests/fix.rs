@@ -155,7 +155,7 @@ fn a_fix_kept_by_a_hand_in_that_never_ends_goes_with_its_tree_s_release() {
         tasks: vec!["T1".to_owned()],
         since: String::new(),
     };
-    builder_pool::write(&fx.root.join(".git"), &[held]).unwrap();
+    super::register(&fx.root, held);
     let next = handed_in(&fx, &tree);
     refused_by_the_first_pass(&fx, &next, "the round arbiter's tooling fix is open");
 }

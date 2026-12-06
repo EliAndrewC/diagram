@@ -29,7 +29,8 @@ fn a_clone_whose_history_shares_no_commit_with_main_s_is_refused_before_anything
         &stops[0],
         "this clone's history shares no commit with main's",
     );
-    // the mirror named as the shell's `$MAIN` names it, by the layout resolver (463 T048): a tree in no `.clones/` is its own
+    // the mirror named as the shell's `$MAIN` names it, by the layout resolver (463 T048): the fixture's root, the common directory's
+    // parent, the coordinator's tree its registry names
     let (main, root) = (fx.root.canonicalize().unwrap(), fx.root.display());
     let clone = format!("git clone {} {root}.new, cherry-pick", main.display());
     has(&stops[0], &clone);

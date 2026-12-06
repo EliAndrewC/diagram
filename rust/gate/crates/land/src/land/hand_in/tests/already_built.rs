@@ -276,7 +276,7 @@ fn repair_world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
         tasks: vec!["r9".to_owned()],
         since: String::new(),
     };
-    builder_pool::write(&root.join(".git"), &[held]).unwrap();
+    super::register(&root, held);
     let brief = serde_json::json!({"utc": "2026-12-03T00:00:00Z", "event": "brief", "tree": tree, "detail": "main r9", "kind": "fix", "repair": "r9"});
     put(&root, ".git/builder-pool.log", &format!("{brief}\n"));
     (dir, root, tree)

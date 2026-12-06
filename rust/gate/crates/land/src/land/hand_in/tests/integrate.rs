@@ -84,7 +84,7 @@ fn hold(root: &Path, tree: &Path, feature: &str, task: &str, repair: &str) {
         tasks: vec![task.to_owned()],
         since: String::new(),
     };
-    builder_pool::write(&root.join(".git"), &[held]).unwrap();
+    super::register(root, held);
     let brief = format!("{{\"event\": \"brief\", \"tree\": \"{}\", \"detail\": \"{feature} {task}\", \"kind\": \"fix\", \"repair\": \"{repair}\"}}\n", tree.display());
     let log = root.join(".git/builder-pool.log");
     let had = std::fs::read_to_string(&log).unwrap_or_default();

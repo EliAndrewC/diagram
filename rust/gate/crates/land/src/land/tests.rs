@@ -413,7 +413,7 @@ impl super::Clock for Stepped {
 
 mod bundle;
 mod fix;
-mod layout;
+pub(super) mod layout;
 mod mixed;
 mod ticked;
 mod tickless;

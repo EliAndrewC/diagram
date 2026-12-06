@@ -804,8 +804,8 @@ fn rerun(hand: &Hand) -> String {
         return hand.f.command();
     }
     let staged = hand.knob == Base::Staged;
-    // the coordinator's tree by the layout resolver (463 T048): the clone today, the registry's entry in the develop branch layout -
-    // never the common directory's parent, which there is the main checkout
+    // the coordinator's tree by the layout resolver (463 T048): the registry's entry in the develop branch layout - never the
+    // common directory's parent, which there is the main checkout
     let top = if staged {
         l7r_shared::layout::Layout::from_common(hand.f.common()).coordinator()
     } else {
