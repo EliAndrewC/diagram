@@ -167,7 +167,9 @@ fn a_released_tree_off_staged_is_refused_with_nothing_written() {
     assert_eq!(said.code, 2);
     assert!(
         said.stderr.contains("refused - nothing written")
-            && said.stderr.contains("File it before make builder-done"),
+            && said.stderr.contains(
+                "File it before make builder-done, or from the coordinator's tree: make task-add"
+            ),
         "{}",
         said.stderr
     );
@@ -213,7 +215,7 @@ fn reserved(root: &Path) -> String {
 
 /// 464 T173, RED FIRST: a held tree briefed as a fix-up hands in onto its batch's ref, and a build half's (at `staged`) waits off
 /// `staging` for its closing half - a box filed there reported an id (T164, T165 on 2026-12-01) no other tree saw, and one a
-/// superseded batch dropped. Refused, nothing written and no id reserved, naming the clone's filing.
+/// superseded batch dropped. Refused, nothing written and no id reserved, naming the filing from the coordinator's tree.
 #[test]
 fn a_fix_up_s_or_a_build_half_s_tree_refuses_a_filing_its_hand_in_would_keep_off_staging() {
     for (tag, kind, base) in [
@@ -243,7 +245,10 @@ fn a_fix_up_s_or_a_build_half_s_tree_refuses_a_filing_its_hand_in_would_keep_off
             "{}",
             said.stderr
         );
-        let from = format!("files it from the clone {}: ", coordinator(&root).display());
+        let from = format!(
+            "files it from the coordinator's tree {}: ",
+            coordinator(&root).display()
+        );
         assert!(said.stderr.contains(&from), "{}", said.stderr);
         assert_eq!(
             std::fs::read(root.join("specs/9001-x/tasks.md")).unwrap(),

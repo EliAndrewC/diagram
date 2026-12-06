@@ -7,8 +7,8 @@
 //! reservation file held both ids, the lane filed T166 onward, and each was refiled by hand (T171, T172).
 //!
 //! So `make task-add` in a held pool tree whose last brief names either kind is refused before the id is read - nothing written,
-//! no id reserved - naming the clone's filing, which the builder's report carries as a `NOT filed:` candidate (its format's own
-//! line) for the session to file. Chosen over filing the box onto `staging` from the tree (as a released tree's is, [`super::released`]):
+//! no id reserved - naming the filing from the coordinator's tree, which the builder's report carries as a `NOT filed:` candidate
+//! (its format's own line) for the session to file. Chosen over filing the box onto `staging` from the tree (as a released tree's is, [`super::released`]):
 //! the box would stay in the tree's work too, so its hand-in would carry a second copy of the line, and a commit made in the tree would
 //! change what a fix-up's ONE commit or a build half's handout holds.
 
@@ -46,7 +46,7 @@ pub(super) fn refusal(root: &Path, number: &str, title: &str) -> Option<Reply> {
     Some(reply(
         String::new(),
         format!(
-            "task-add: refused - nothing written, no id taken: {} is held by {}, briefed as {kind}: {why}, so an id filed here reaches no other tree (464 T173). Put it in your report's CANDIDATES as `NOT filed: <this line>`, then its title; the session files it from the clone {}: make task-add F={number} TITLE=\"{}\"\n",
+            "task-add: refused - nothing written, no id taken: {} is held by {}, briefed as {kind}: {why}, so an id filed here reaches no other tree (464 T173). Put it in your report's CANDIDATES as `NOT filed: <this line>`, then its title; the session files it from the coordinator's tree {}: make task-add F={number} TITLE=\"{}\"\n",
             root.display(),
             t.holder(),
             Layout::from_common(&p.common).coordinator().display(),

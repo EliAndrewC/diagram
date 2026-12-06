@@ -22,12 +22,12 @@ use l7r_shared::layout::Layout;
 use crate::tick::Env;
 use crate::{git, reply, Reply};
 
-/// A pool tree no task holds: its clone's git common directory.
+/// A pool tree no task holds: its repository's git common directory.
 pub(super) struct Released {
     common: PathBuf,
 }
 
-/// `root` is a builder's pool tree that no task holds (the clone's own tree and a held tree are not).
+/// `root` is a builder's pool tree that no task holds (the coordinator's tree and a held tree are not).
 pub(super) fn of(root: &Path) -> Option<Released> {
     // the resolver, from the files (463 T065): a git ask that failed answered "", which read no registry
     let common = l7r_shared::layout::common_dir(root)?;
@@ -47,7 +47,7 @@ pub(super) fn refusal(r: &Released, root: &Path, number: &str) -> Option<Reply> 
         reply(
             String::new(),
             format!(
-                "task-add: refused - nothing written: {} is a pool tree no task holds (its hand-in done), and hand-in-base is not staged, so nothing would carry a filing made here (464 T147). File it before make builder-done, or from the clone: make task-add F={number} TITLE=\"...\" in {}\n",
+                "task-add: refused - nothing written: {} is a pool tree no task holds (its hand-in done), and hand-in-base is not staged, so nothing would carry a filing made here (464 T147). File it before make builder-done, or from the coordinator's tree: make task-add F={number} TITLE=\"...\" in {}\n",
                 root.display(),
                 Layout::from_common(&r.common).coordinator().display()
             ),
