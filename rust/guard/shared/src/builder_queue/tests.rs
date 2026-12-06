@@ -555,6 +555,15 @@ fn no_pool_no_free_tree_no_ready_entry_and_an_unread_queue_are_not_idle() {
     let full = POOL.replace("\"tasks\": []", "\"tasks\": [\"T9\"]");
     let (_d, clone) = world("idle-full", "T3 fix files=a\n", &full);
     assert_eq!(idle(&clone, 3), Verdict::Quiet);
+    // every builder's tree held and a tools' role tree free on disk (476 T92: 463 step 7 named `review` free in the registry, and
+    // the Stop said `.worktrees/review is free` each turn): no tree is free
+    let roles = full.replace(
+        "]}",
+        r#", {"tree": "<C>/.worktrees/review", "feature": "", "tasks": [], "since": ""}]}"#,
+    );
+    let (_d, clone) = world("idle-role", "T3 fix files=a\n", &roles);
+    std::fs::create_dir_all(clone.join(".worktrees/review")).unwrap();
+    assert_eq!(idle(&clone, 3), Verdict::Quiet);
     // the one open entry waits on the GM
     let (_d, clone) = world("idle-gm", "T3 fix files=a waits=GM\n", POOL);
     put(

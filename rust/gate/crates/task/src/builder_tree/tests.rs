@@ -737,6 +737,7 @@ mod prewarm_built;
 mod prewarm_cover;
 mod prewarm_idle;
 mod repair;
+mod role;
 mod staging_start;
 mod unstarted;
 

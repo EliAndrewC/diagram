@@ -264,7 +264,7 @@ fn the_lane_s_tree_is_kept_uncounted_and_a_gone_tree_is_not_counted() {
         tasks: Vec::new(),
         since: String::new(),
     };
-    let mut trees = crate::shared::builder_pool::read(&c.clones.join("busy/.git"));
+    let mut trees = crate::shared::builder_pool::read_all(&c.clones.join("busy/.git"));
     trees[1] = lane.clone();
     crate::shared::builder_pool::write(&c.clones.join("busy/.git"), &trees).unwrap();
     assert!(taken(&c, &[], &of).is_empty());

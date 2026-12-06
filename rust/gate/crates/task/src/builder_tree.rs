@@ -611,7 +611,8 @@ fn take(
     let mut blocked = false;
     for i in 0..trees.len() {
         let tree = trees[i].tree.clone();
-        if !trees[i].free() {
+        // 476 T92: a tool's tree - a reserved holder's, or one named for a tools' role though free - is never handed out
+        if !trees[i].free() || trees[i].reserved() {
             continue;
         }
         if !tree.is_dir() {

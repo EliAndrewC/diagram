@@ -54,6 +54,15 @@ pub const CHECK: &str = "check";
 // GUARD_EDIT_OK: feature 463 T002 - a third reserved holder, the coordinator's tree in the pool's registry
 pub const COORDINATOR: &str = "coordinator";
 
+/// THE TOOLS' ROLES (476 T92): the trees the layout makes for a tool, by their directory's name - the coordinator's, the lane's
+/// (`land`), the correctness tier's, the map reviews' (`review`), the page sessions' (`pages`) and the tooling landings'
+/// (`tooling`) - never a builder's, whoever the registry says holds one. WHY: 463 step 7's move named every tree it made FREE in
+/// the registry (`layout/trees.rs`'s `name_free`, 2026-12-02T16:35:39Z) and the cutover reserved only three, so `review` and
+/// `pages` stood as free builders' trees: `make builder-trees` counted 8 of 5, the pool-idle Stop offered `review` as free, and
+/// at 2026-12-06T18:59:58Z `make builder-brief` handed `review` to 476 T65.
+// GUARD_EDIT_OK: feature 476 T92 - fixing the registry's reading of the tools' role trees as free builders' trees
+pub const ROLES: [&str; 6] = [COORDINATOR, "land", CHECK, "review", "pages", "tooling"];
+
 /// THE HAND-IN'S BASE, the knob `HAND_IN_BASE` (feature 461 plan D3, "The base by phase"; T22): where `make builder-done` applies a
 /// builder's work, and so where work lands. `origin` - `origin/main` after a fetch, phase 2, THE DEFAULT since T22 - or `clone`, the
 /// clone's HEAD, phase 1's - or, since 461 T130 (plan D17), `staged`: `staging`'s tip, the three branches, readable here and
@@ -126,10 +135,20 @@ impl Tree {
     }
 
     /// It is a tool's tree, no builder's: the lane's, the correctness tier's or the coordinator's ([`LANE`], [`CHECK`],
-    /// [`COORDINATOR`]).
+    /// [`COORDINATOR`]), or one named for a tools' role ([`Tree::role`], 476 T92) whoever holds it.
     #[must_use]
     pub fn reserved(&self) -> bool {
-        self.lane() || self.check() || self.coordinator()
+        self.lane() || self.check() || self.coordinator() || self.role()
+    }
+
+    /// Its directory is named for one of [`ROLES`] - `<role>` under `.worktrees/`, `<clone>-<role>` beside an old clone - so it is
+    /// a tool's tree, never handed out, counted or offered as a builder's whatever the registry says of it (476 T92).
+    #[must_use]
+    pub fn role(&self) -> bool {
+        let name = self.tree.file_name().unwrap_or_default().to_string_lossy();
+        ROLES
+            .iter()
+            .any(|r| *name == **r || name.ends_with(&format!("-{r}")))
     }
 
     /// Who holds it, as a reader names it: `451 T285`, `T285` with no feature, `lane`, `free`.
@@ -492,6 +511,44 @@ mod tests {
         write(&common, &[other, free.clone()]).unwrap();
         assert_eq!(started(&common, &held.tree), None);
         assert!(crates_of(&common, &held.tree).is_empty());
+    }
+
+    // GUARD_EDIT_OK: feature 476 T92 - the inserted test moved above the doc comment it had taken
+    #[test]
+    fn a_tree_named_for_a_tools_role_is_no_builder_s_free_or_held() {
+        // 476 T92: 463 step 7 named `review` and `pages` free in the registry, and the handout and the pool-idle Stop read them as
+        // builders' trees
+        let dir = crate::tempdir::TempDir::new("builder-pool-role");
+        let common = dir.join(".git");
+        std::fs::create_dir_all(&common).unwrap();
+        let free = |name: &str| Tree {
+            tree: dir.join(".worktrees").join(name),
+            feature: String::new(),
+            tasks: Vec::new(),
+            since: String::new(),
+        };
+        let builder = free("b1");
+        let roles = ["review", "pages", "tooling"].map(free);
+        let mut all = roles.to_vec();
+        all.push(builder.clone());
+        write(&common, &all).unwrap();
+        assert_eq!(read(&common), vec![builder.clone()]);
+        assert!(roles.iter().all(|r| r.role() && r.reserved()));
+        // the clone's shape names a role's tree `<clone>-<role>`; a name that merely holds a role's word is a builder's
+        let old = Tree {
+            tree: dir.join("diagram-backlog-review"),
+            ..builder.clone()
+        };
+        let near = Tree {
+            tree: dir.join(".worktrees/reviewer"),
+            ..builder.clone()
+        };
+        assert!(old.role() && !near.role() && !builder.role() && !builder.reserved());
+        assert!(!Tree {
+            tree: PathBuf::new(),
+            ..builder
+        }
+        .role());
     }
 
     /// A worktree's `.git` file: `gitdir:` naming its git directory under `common`, whose `commondir` names `common`.

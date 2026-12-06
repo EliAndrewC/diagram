@@ -94,7 +94,14 @@ fn the_move_and_its_restore_make_and_remove_the_trees_on_the_same_world() {
     assert_eq!(trees.len(), 12);
     assert_eq!(trees[0], other);
     for t in &trees[1..] {
-        assert!(t.free() && !t.reserved(), "{t:?}");
+        // free, no holder reserved; a tools' role tree reserved by its name alone (476 T92), a builder's `b<N>` not
+        let builder = t
+            .tree
+            .file_name()
+            .unwrap()
+            .to_string_lossy()
+            .starts_with('b');
+        assert!(t.free() && t.reserved() != builder, "{t:?}");
         assert_eq!(t.since, e.now);
     }
     // the resolver still reads today's shape: no coordinator entry

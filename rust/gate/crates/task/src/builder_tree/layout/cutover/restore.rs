@@ -542,7 +542,8 @@ fn steps(
     let ours = [COORDINATOR, "land", "check"].map(|r| w.tree(r));
     let mut freed = 0;
     for t in &mut trees {
-        if t.reserved()
+        if !t.free()
+            && t.reserved()
             && ours
                 .iter()
                 .any(|o| entry_of(std::slice::from_ref(t), o).is_some())
