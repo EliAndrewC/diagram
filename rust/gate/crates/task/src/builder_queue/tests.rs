@@ -647,7 +647,7 @@ fn repaired(root: &Path) {
     };
     let all = ["r1", "r2", "r3", "r4"];
     put(
-        &common_of(&root),
+        &common_of(root),
         "l7r-lane/repairs.jsonl",
         &(entry("r1", "T02", "fix")
             + &entry("r2", "T01", "fix")
@@ -655,7 +655,7 @@ fn repaired(root: &Path) {
             + &entry("r4", "T05", "fix")),
     );
     put(
-        &common_of(&root),
+        &common_of(root),
         "l7r-lane/lane.jsonl",
         &all.map(eject).concat(),
     );
