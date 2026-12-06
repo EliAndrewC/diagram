@@ -26,7 +26,7 @@ One task a unit, numbered by `make task-add`; the families and their counts are 
 
 ## Verification
 
-- **The narrow census** (463's "FR-004's list", quoted whole) finds only the files 463's step 1 classed history (463's `migration.md`, "The inventory"):
+- **The narrow census** (463's "FR-004's list", quoted whole) finds only the files 463's step 1 classed history (463's `migration.md`, "The census documents, each classed", under "The inventory"):
 
 ```sh
 git grep -l -E '\.clones|clone_dir|clone_of|diagram-backlog|refs/l7r/done|DONE_REFS|<clone>-|session-clones|join\("\.git"\)|"-(land|check|review|tooling|pages)"|\{name\}-b|ONLY IN THE CLONE' -- . ':!specs' ':!research' ':!**/archive/**' ':!dev/measurements' ':!dev/session-records' ':!dev/idle-log' ':!dev/rust-gate'
