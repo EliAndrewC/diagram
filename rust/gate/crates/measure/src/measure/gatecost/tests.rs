@@ -73,25 +73,6 @@ fn a_class_median_excludes_entries_that_carry_no_class() {
     );
 }
 
-#[test]
-fn a_clone_reads_the_mirror_above_it_a_run_counted_once_and_only_the_last_25() {
-    let main = crate::checks::scratch("gatecost-mirror");
-    let clone = main.join(".clones/c");
-    let row = |s: i64, utc: String| json!({"target": "done", "result": "green", "seconds": s, "utc": utc});
-    put(&main, "same.json", &row(10, "2026-01-01".to_owned()));
-    put(&clone, "same.json", &row(20, "2026-01-02".to_owned()));
-    put(&main, "other.json", &row(40, "2026-01-03".to_owned()));
-    assert_eq!(class_count(&clone, "done", None, None), 2);
-    for n in 0..30 {
-        put(
-            &clone,
-            &format!("{n}.json"),
-            &row(n, format!("2026-02-{n:02}")),
-        );
-    }
-    assert_eq!(class_count(&clone, "done", None, None), 25);
-}
-
 /// `tree` a worktree whose git directory is `<common>/worktrees/<role>`: its `.git` a FILE, never a directory (463 T055).
 fn worktree(tree: &Path, common: &Path, role: &str) {
     let gitdir = common.join("worktrees").join(role);
@@ -101,37 +82,32 @@ fn worktree(tree: &Path, common: &Path, role: &str) {
     std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gitdir.display())).unwrap();
 }
 
-/// 463 T055: the mirror is the layout resolver's main checkout. A builder's tree beside a clone reads its clone's store and the mirror's;
-/// a tree of the develop branch layout (`<checkout>/.worktrees/<role>`) reads the checkout's one store, each run once.
+/// 463 T055, 476 T40: in the develop branch layout every tree (`<checkout>/.worktrees/<role>`) writes the one store of the common
+/// directory it shares with the main checkout, so a builder's tree and the checkout read the same runs, the last 25 only (the old
+/// shape's clone, reading the main checkout's store beside its own, removed by 476 T40).
 #[test]
-fn a_tree_of_either_layout_reads_its_store_and_the_main_checkout_s() {
+fn a_tree_and_the_main_checkout_read_the_one_store_and_only_the_last_25() {
     let main = crate::checks::scratch("gatecost-layouts");
     let row =
         |s: i64, utc: &str| json!({"target": "done", "result": "green", "seconds": s, "utc": utc});
     put(&main, "m.json", &row(10, "2026-01-01"));
-    let clone = main.join(".clones/c");
-    put(&clone, "c.json", &row(20, "2026-01-02"));
-    let beside = main.join(".clones/c-b1");
-    worktree(&beside, &clone.join(".git"), "c-b1");
-    assert_eq!(class_count(&beside, "done", None, None), 2);
-    assert_eq!(median_seconds(&beside, "done", None, None), Some(15));
-    // the develop branch layout: the coordinator's tree in the registry, every tree under `.worktrees/`
     let common = main.join(".git");
-    let coordinator = main.join(".worktrees/coordinator");
+    let coordinator = crate::layout_world::coordinator_of(&main);
     worktree(&coordinator, &common, "coordinator");
-    worktree(&main.join(".worktrees/b1"), &common, "b1");
-    let entry = l7r_shared::builder_pool::Tree {
-        tree: coordinator,
-        feature: String::new(),
-        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
-        since: "2026-12-01T12:00:00Z".to_owned(),
-    };
-    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
-    assert_eq!(
-        class_count(&main.join(".worktrees/b1"), "done", None, None),
-        1
-    );
+    let tree = main.join(".worktrees/b1");
+    worktree(&tree, &common, "b1");
+    assert_eq!(class_count(&tree, "done", None, None), 1);
+    assert_eq!(median_seconds(&tree, "done", None, None), Some(10));
     assert_eq!(class_count(&main, "done", None, None), 1);
+    for n in 0..30 {
+        put(
+            &main,
+            &format!("{n}.json"),
+            &row(n, &format!("2026-02-{n:02}")),
+        );
+    }
+    assert_eq!(class_count(&tree, "done", None, None), 25);
+    assert_eq!(median_seconds(&tree, "done", None, None), Some(17));
 }
 
 fn ask(root: &Path, words: &[&str]) -> String {

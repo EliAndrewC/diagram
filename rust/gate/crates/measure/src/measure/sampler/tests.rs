@@ -25,7 +25,7 @@ pub(super) fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
 }
 
-/// A clone's git directory with fixture cgroup and `/proc` files: 2 GiB anonymous of 10, two `rustc`, two pool trees held - and the
+/// A git common directory with fixture cgroup and `/proc` files: 2 GiB anonymous of 10, two `rustc`, two pool trees held - and the
 /// lane's tree, which `held` leaves out (461 T59: the sampler started 09:44:04Z on 2026-11-27, before T13 landed, listed `lane` in 215
 /// samples).
 pub(super) fn world(tag: &str) -> (TempDir, Env) {
@@ -305,7 +305,7 @@ fn a_sampler_that_cannot_start_or_never_names_itself_is_said() {
 }
 
 #[test]
-fn run_is_the_loop_as_this_process_and_the_door_finds_the_clone() {
+fn run_is_the_loop_as_this_process_and_the_door_finds_the_common_directory() {
     let (dir, mut env) = world("run");
     env.proc = PathBuf::from("/proc");
     env.every_s = 0;
@@ -319,7 +319,7 @@ fn run_is_the_loop_as_this_process_and_the_door_finds_the_clone() {
     assert!(log.contains(&format!("pid {} started", std::process::id())),);
     assert_eq!(verb(&words(&["nonsense"]), &env).code, 2);
     assert_eq!(verb(&[], &env).code, 2);
-    // the door: the clone named, or the one the working directory is in
+    // the door: the common directory named, or the one the working directory is in
     let named = cli(
         &words(&["status", "--common", &env.common.to_string_lossy()]),
         &dir,
@@ -604,16 +604,7 @@ fn layout_world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
             &format!("gitdir: {}\n", gitdir.display()),
         );
     }
-    builder_pool::write(
-        &common,
-        &[Tree {
-            tree: checkout.join(".worktrees").join(builder_pool::COORDINATOR),
-            feature: String::new(),
-            tasks: words(&[builder_pool::COORDINATOR]),
-            since: "2026-12-01T12:00:00Z".to_owned(),
-        }],
-    )
-    .unwrap();
+    crate::layout_world::coordinator_of(&checkout);
     let common = std::fs::canonicalize(&common).unwrap();
     (dir, checkout, common)
 }
@@ -635,7 +626,8 @@ fn a_layout_tree_s_door_finds_the_checkout_s_common_directory() {
     );
 }
 
-/// The ceiling is the builders' count the coordinator's tree records (463 T055): its switch record's home, in both shapes.
+/// The ceiling is the builders' count the coordinator's tree records (463 T055): its switch record's home (the old shape's
+/// clone, holding the common directory and its own record, removed by 476 T40).
 #[test]
 fn the_ceiling_is_the_count_the_switch_record_s_home_holds() {
     let (_dir, checkout, common) = layout_world("ceiling");
@@ -651,12 +643,6 @@ fn the_ceiling_is_the_count_the_switch_record_s_home_holds() {
     env.ceiling = None;
     env.common.clone_from(&common);
     assert_eq!(env.ceiling(), 3);
-    // today's shape: the clone holding the common directory is the home
-    let repo = l7r_gate_core::ci::fixtures::repo("sampler-ceiling");
-    let root = repo.to_path_buf();
-    record(&root, "2");
-    env.common = root.join(".git");
-    assert_eq!(env.ceiling(), 2);
 }
 
 mod contention;

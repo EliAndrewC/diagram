@@ -1,7 +1,8 @@
 //! "Did my change move this map's drawing, against HEAD?" (feature 429, its ground moved by 449 T230): a tree's drawing - the generation
 //! cache's entry and the artifacts in the map's folder - set beside the mirror's, which `render-sync` drew at the mirror's HEAD, wherever
-//! HEAD's inputs for the map are the mirror's. Each fixture is a mirror with a clone under its `.clones/`, the real cache's `is_current`
-//! asked of each through a stand-in launcher that names one stand-in engine binary.
+//! HEAD's inputs for the map are the mirror's. Each fixture is the develop branch layout (476 T40): the mirror is the main checkout,
+//! the registry naming the coordinator's tree, and the tree compared a builder's worktree under its `.worktrees/`; the real cache's
+//! `is_current` asked of each through a stand-in launcher that names one stand-in engine binary.
 
 use std::fmt::Write as _;
 use std::os::unix::fs::MetadataExt as _;
@@ -36,7 +37,8 @@ fn commit(root: &Path, what: &str) {
     git(root, &["commit", "-qm", what]);
 }
 
-/// A mirror and its clone: (the scratch directory, the mirror, the clone). The launcher both trees run (`scripts/gates/l7r-gate.sh`)
+/// The main checkout and a builder's tree, `.worktrees/b1`, detached at its HEAD: (the scratch directory, the mirror, the tree). The
+/// launcher both trees run (`scripts/gates/l7r-gate.sh`)
 /// names one stand-in binary for either engine, as a fresh engine's launcher does under `L7R_GATE_PRINT_FRESH=1`.
 fn trees(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf) {
     let tmp = crate::checks::scratch(tag);
@@ -49,7 +51,7 @@ fn trees(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf) {
     put(
         &main,
         ".gitignore",
-        ".clones/\n.gencache/\npool/*/*/*.driver.svg\npool/*/*/*.driver.json\npool/*/*/*.png\npool/*/*/*.html\nuntracked.md\n",
+        ".worktrees/\n.gencache/\npool/*/*/*.driver.svg\npool/*/*/*.driver.json\npool/*/*/*.png\npool/*/*/*.html\nuntracked.md\n",
     );
     put(&main, "rust/phases/src/lib.rs", "pub fn stage() {}\n");
     put(&main, "l7r/assets/door.md", "a door\n");
@@ -80,12 +82,12 @@ fn trees(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf) {
         ),
     );
     commit(&main, "a");
-    let clone = main.join(".clones/c");
+    crate::layout_world::coordinator_of(&main);
     git(
         &main,
-        &["clone", "-q", &main.display().to_string(), ".clones/c"],
+        &["worktree", "add", "-q", "--detach", ".worktrees/b1"],
     );
-    (tmp, main, clone)
+    (tmp, main.clone(), main.join(".worktrees/b1"))
 }
 
 /// The stand-in binary `root`'s launcher names.
@@ -166,8 +168,8 @@ fn holds(out: &str, want: &str) {
     assert!(out.contains(want), "{out}");
 }
 
-fn only(clone: &Path, map: &str) -> String {
-    let got = cli(&words(&["--only", map]), clone);
+fn only(tree: &Path, map: &str) -> String {
+    let got = cli(&words(&["--only", map]), tree);
     assert_eq!(got.code, 0, "{}", got.stderr);
     got.stdout
 }
@@ -176,65 +178,8 @@ fn only(clone: &Path, map: &str) -> String {
 /// moved was reported unchanged.
 #[test]
 fn a_hamlet_whose_drawing_changed_is_reported_moved() {
-    let (_tmp, main, clone) = trees("mm-moved");
+    let (_tmp, main, tree) = trees("mm-moved");
     hamlet(&main, "hamlets/sawada", "{\"board\": 0}");
-    hamlet(&clone, "hamlets/sawada", "{\"board\": 76.4}");
-    assert_eq!(
-        only(&clone, "sawada"),
-        "moved against HEAD: pool/hamlets/sawada (sawada.driver.json)\n"
-    );
-}
-
-#[test]
-fn a_drawing_the_same_as_the_mirrors_is_unchanged() {
-    let (_tmp, main, clone) = trees("mm-same");
-    hamlet(&main, "hamlets/sawada", "{\"board\": 0}");
-    hamlet(&clone, "hamlets/sawada", "{\"board\": 0}");
-    // an engine edit not yet committed is this tree's drawing, not HEAD's: HEAD's inputs are still the mirror's
-    put(&clone, "rust/phases/src/lib.rs", "pub fn stage() { }\n");
-    for named in [
-        "pool/hamlets/sawada",
-        "sawada",
-        "pool/hamlets/sawada/sawada.spec.json",
-    ] {
-        assert_eq!(
-            only(&clone, named),
-            "unchanged against HEAD: pool/hamlets/sawada\n"
-        );
-    }
-}
-
-/// 463 T055: in the develop branch layout every tree is a worktree under the checkout's `.worktrees/` (its `.git` a FILE) and the mirror
-/// is the checkout itself, the registry naming the coordinator's tree: a tree there compares against the checkout's drawing.
-#[test]
-fn a_tree_of_the_develop_branch_layout_compares_against_the_checkout() {
-    let (_tmp, main, _clone) = trees("mm-layout");
-    for role in ["coordinator", "b1"] {
-        git(
-            &main,
-            &[
-                "worktree",
-                "add",
-                "-q",
-                "--detach",
-                &format!(".worktrees/{role}"),
-            ],
-        );
-    }
-    let entry = l7r_shared::builder_pool::Tree {
-        tree: main.join(".worktrees/coordinator"),
-        feature: String::new(),
-        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
-        since: "2026-12-01T12:00:00Z".to_owned(),
-    };
-    l7r_shared::builder_pool::write(&main.join(".git"), &[entry]).unwrap();
-    let tree = main.join(".worktrees/b1");
-    hamlet(&main, "hamlets/sawada", "{\"board\": 0}");
-    hamlet(&tree, "hamlets/sawada", "{\"board\": 0}");
-    assert_eq!(
-        only(&tree, "sawada"),
-        "unchanged against HEAD: pool/hamlets/sawada\n"
-    );
     hamlet(&tree, "hamlets/sawada", "{\"board\": 76.4}");
     assert_eq!(
         only(&tree, "sawada"),
@@ -242,12 +187,31 @@ fn a_tree_of_the_develop_branch_layout_compares_against_the_checkout() {
     );
 }
 
+#[test]
+fn a_drawing_the_same_as_the_mirrors_is_unchanged() {
+    let (_tmp, main, tree) = trees("mm-same");
+    hamlet(&main, "hamlets/sawada", "{\"board\": 0}");
+    hamlet(&tree, "hamlets/sawada", "{\"board\": 0}");
+    // an engine edit not yet committed is this tree's drawing, not HEAD's: HEAD's inputs are still the mirror's
+    put(&tree, "rust/phases/src/lib.rs", "pub fn stage() { }\n");
+    for named in [
+        "pool/hamlets/sawada",
+        "sawada",
+        "pool/hamlets/sawada/sawada.spec.json",
+    ] {
+        assert_eq!(
+            only(&tree, named),
+            "unchanged against HEAD: pool/hamlets/sawada\n"
+        );
+    }
+}
+
 /// Every way of not knowing says so: it never reads as unchanged.
 #[test]
 fn what_it_cannot_tell_is_not_compared_never_unchanged() {
-    let (_tmp, main, clone) = trees("mm-cannot");
-    let says = |clone: &Path, why: &str| {
-        let out = only(clone, "sawada");
+    let (_tmp, main, tree) = trees("mm-cannot");
+    let says = |tree: &Path, why: &str| {
+        let out = only(tree, "sawada");
         holds(
             &out[..out.len().min(36)],
             "NOT COMPARED: pool/hamlets/sawada - ",
@@ -255,54 +219,54 @@ fn what_it_cannot_tell_is_not_compared_never_unchanged() {
         holds(&out, why);
     };
     says(
-        &clone,
+        &tree,
         "this tree has not drawn it - `make map MAP=pool/hamlets/sawada` draws it",
     );
-    hamlet(&clone, "hamlets/sawada", "{\"board\": 1}");
-    says(&clone, "the mirror has not drawn it");
+    hamlet(&tree, "hamlets/sawada", "{\"board\": 1}");
+    says(&tree, "the mirror has not drawn it");
     hamlet(&main, "hamlets/sawada", "{\"board\": 0}");
     // the spec edited after the draw: this tree's drawing is not of its spec
     put(
-        &clone,
+        &tree,
         "pool/hamlets/sawada/sawada.spec.json",
         "{\"seed\": 2}\n",
     );
     says(
-        &clone,
+        &tree,
         "this tree's drawing is not current - `make map MAP=pool/hamlets/sawada` draws it again",
     );
-    hamlet(&clone, "hamlets/sawada", "{\"board\": 1}");
-    assert!(only(&clone, "sawada").starts_with("moved against HEAD"));
+    hamlet(&tree, "hamlets/sawada", "{\"board\": 1}");
+    assert!(only(&tree, "sawada").starts_with("moved against HEAD"));
     // the mirror's artifact rewritten after its entry was published: the folder's file is not the entry's
     put(
         &main,
         "pool/hamlets/sawada/sawada.driver.json",
         "{\"board\": 0}",
     );
-    says(&clone, "the mirror's drawing of it is not current");
+    says(&tree, "the mirror's drawing of it is not current");
     hamlet(&main, "hamlets/sawada", "{\"board\": 0}");
-    // the clone's commit of its spec: HEAD's spec is not the mirror's, so the mirror's drawing is not HEAD's
-    commit(&clone, "spec");
-    hamlet(&clone, "hamlets/sawada", "{\"board\": 1}");
+    // the tree's commit of its spec: HEAD's spec is not the mirror's, so the mirror's drawing is not HEAD's
+    commit(&tree, "spec");
+    hamlet(&tree, "hamlets/sawada", "{\"board\": 1}");
     says(
-        &clone,
+        &tree,
         "HEAD's pool/hamlets/sawada/sawada.spec.json is not the mirror's",
     );
-    says(&clone, "drawing HEAD's engines in a worktree");
+    says(&tree, "drawing HEAD's engines in a worktree");
 }
 
 #[test]
 fn heads_engine_not_the_mirrors_compares_nothing() {
-    let (_tmp, main, clone) = trees("mm-engine");
+    let (_tmp, main, tree) = trees("mm-engine");
     hamlet(&main, "hamlets/sawada", "{\"board\": 0}");
     put(
-        &clone,
+        &tree,
         "rust/phases/src/lib.rs",
         "pub fn stage() { let _ = 1; }\n",
     );
-    commit(&clone, "engine");
-    hamlet(&clone, "hamlets/sawada", "{\"board\": 0}");
-    let out = only(&clone, "sawada");
+    commit(&tree, "engine");
+    hamlet(&tree, "hamlets/sawada", "{\"board\": 0}");
+    let out = only(&tree, "sawada");
     holds(
         &out[..out.len().min(36)],
         "NOT COMPARED: pool/hamlets/sawada - ",
@@ -315,15 +279,15 @@ fn heads_engine_not_the_mirrors_compares_nothing() {
 
 #[test]
 fn a_mirror_with_tracked_files_moved_compares_nothing() {
-    let (_tmp, main, clone) = trees("mm-dirty");
+    let (_tmp, main, tree) = trees("mm-dirty");
     hamlet(&main, "hamlets/sawada", "{\"board\": 0}");
-    hamlet(&clone, "hamlets/sawada", "{\"board\": 0}");
+    hamlet(&tree, "hamlets/sawada", "{\"board\": 0}");
     put(
         &main,
         "rust/phases/src/lib.rs",
         "pub fn stage() { let _ = 2; }\n",
     );
-    let out = only(&clone, "sawada");
+    let out = only(&tree, "sawada");
     holds(
         &out,
         "the mirror's tracked files are not its HEAD's (M rust/phases/src/lib.rs)",
@@ -332,7 +296,7 @@ fn a_mirror_with_tracked_files_moved_compares_nothing() {
 
 #[test]
 fn the_mirror_itself_and_a_tree_with_no_mirror_compare_nothing() {
-    let (_tmp, main, _clone) = trees("mm-self");
+    let (_tmp, main, tree) = trees("mm-self");
     hamlet(&main, "hamlets/sawada", "{\"board\": 0}");
     let out = only(&main, "sawada");
     holds(&out, "this tree is the mirror");
@@ -341,34 +305,25 @@ fn the_mirror_itself_and_a_tree_with_no_mirror_compare_nothing() {
         Path::new("/nonexistent"),
     );
     holds(&got.stdout, "this tree is the mirror");
-    // a clone whose mirror is not a repository
-    let lone = crate::checks::scratch("mm-lone");
-    let inner = lone.join(".clones/c");
-    git(
-        &main,
-        &[
-            "clone",
-            "-q",
-            &main.display().to_string(),
-            &inner.display().to_string(),
-        ],
-    );
-    hamlet(&inner, "hamlets/sawada", "{\"board\": 0}");
-    let out = only(&inner, "sawada");
-    holds(&out, "no mirror at");
+    // a main checkout whose HEAD names no commit holds no drawing of HEAD (the old shape's clone of a mirror that was no
+    // repository removed by 476 T40: every tree's main checkout holds the common directory)
+    git(&main, &["symbolic-ref", "HEAD", "refs/heads/none"]);
+    hamlet(&tree, "hamlets/sawada", "{\"board\": 0}");
+    let out = only(&tree, "sawada");
+    holds(&out, &format!("no mirror at {} holds", main.display()));
 }
 
 #[test]
 fn a_map_head_does_not_have_has_moved() {
-    let (_tmp, _main, clone) = trees("mm-new");
+    let (_tmp, _main, tree) = trees("mm-new");
     put(
-        &clone,
+        &tree,
         "pool/hamlets/kuwabata/kuwabata.spec.json",
         "{\"seed\": 9}\n",
     );
-    hamlet(&clone, "hamlets/kuwabata", "{}");
+    hamlet(&tree, "hamlets/kuwabata", "{}");
     assert_eq!(
-        only(&clone, "kuwabata"),
+        only(&tree, "kuwabata"),
         "moved against HEAD: pool/hamlets/kuwabata (a map HEAD does not have)\n"
     );
 }
@@ -377,7 +332,7 @@ fn a_map_head_does_not_have_has_moved() {
 /// not HEAD's; a picture skipped on one side is compared by what both drew.
 #[test]
 fn a_sheets_reads_and_a_skipped_picture() {
-    let (_tmp, main, clone) = trees("mm-sheet");
+    let (_tmp, main, tree) = trees("mm-sheet");
     let office = "magistracies/office";
     let page = [
         ("office.svg", "<svg/>"),
@@ -385,26 +340,26 @@ fn a_sheets_reads_and_a_skipped_picture() {
         ("office.png", "png"),
     ];
     draw(&main, office, &page, &["l7r/assets/door.md"], false);
-    draw(&clone, office, &page[..1], &["l7r/assets/door.md"], true);
+    draw(&tree, office, &page[..1], &["l7r/assets/door.md"], true);
     assert_eq!(
-        only(&clone, "office"),
+        only(&tree, "office"),
         "unchanged against HEAD: pool/magistracies/office\n"
     );
     draw(
-        &clone,
+        &tree,
         office,
         &[("office.svg", "<svg>moved</svg>")],
         &["l7r/assets/door.md"],
         true,
     );
     assert_eq!(
-        only(&clone, "office"),
+        only(&tree, "office"),
         "moved against HEAD: pool/magistracies/office (office.svg)\n"
     );
     // the same switch on both sides: a picture one side lacks is a move
-    draw(&clone, office, &page[..2], &["l7r/assets/door.md"], false);
+    draw(&tree, office, &page[..2], &["l7r/assets/door.md"], false);
     assert_eq!(
-        only(&clone, "office"),
+        only(&tree, "office"),
         "moved against HEAD: pool/magistracies/office (office.png)\n"
     );
     put(&main, "untracked.md", "a read git does not hold\n");
@@ -415,31 +370,31 @@ fn a_sheets_reads_and_a_skipped_picture() {
         &["l7r/assets/door.md", "untracked.md"],
         false,
     );
-    draw(&clone, office, &page, &["l7r/assets/door.md"], false);
-    let out = only(&clone, "office");
+    draw(&tree, office, &page, &["l7r/assets/door.md"], false);
+    let out = only(&tree, "office");
     holds(&out, "it reads untracked.md, which git does not track");
-    put(&clone, "l7r/assets/door.md", "a door, moved\n");
-    commit(&clone, "a read");
+    put(&tree, "l7r/assets/door.md", "a door, moved\n");
+    commit(&tree, "a read");
     draw(&main, office, &page, &["l7r/assets/door.md"], false);
-    draw(&clone, office, &page, &["l7r/assets/door.md"], false);
-    let out = only(&clone, "office");
+    draw(&tree, office, &page, &["l7r/assets/door.md"], false);
+    let out = only(&tree, "office");
     holds(&out, "HEAD's l7r/assets/door.md is not the mirror's");
 }
 
 #[test]
 fn every_live_map_and_a_summary() {
-    let (_tmp, main, clone) = trees("mm-all");
+    let (_tmp, main, tree) = trees("mm-all");
     hamlet(&main, "hamlets/sawada", "{\"board\": 0}");
-    hamlet(&clone, "hamlets/sawada", "{\"board\": 76.4}");
+    hamlet(&tree, "hamlets/sawada", "{\"board\": 76.4}");
     hamlet(&main, "hamlets/inashiro", "{}");
-    hamlet(&clone, "hamlets/inashiro", "{}");
-    std::fs::create_dir_all(clone.join("legacy-hand-authored-pool/hamlets/old")).unwrap();
+    hamlet(&tree, "hamlets/inashiro", "{}");
+    std::fs::create_dir_all(tree.join("legacy-hand-authored-pool/hamlets/old")).unwrap();
     put(
-        &clone,
+        &tree,
         "legacy-hand-authored-pool/hamlets/old/old.json",
         "{}",
     );
-    let got = cli(&[], &clone);
+    let got = cli(&[], &tree);
     assert_eq!(
         got.stdout,
         "unchanged against HEAD: pool/hamlets/inashiro\n\
@@ -448,10 +403,10 @@ fn every_live_map_and_a_summary() {
          maps-moved: 1 moved, 1 unchanged, 1 not compared, against the mirror's drawing of HEAD\n"
     );
     assert_eq!(
-        only(&clone, "legacy-hand-authored-pool/hamlets/old"),
+        only(&tree, "legacy-hand-authored-pool/hamlets/old"),
         "NOT COMPARED: legacy-hand-authored-pool/hamlets/old - a frozen exhibit, never drawn again\n"
     );
-    let got = cli(&words(&["--only", "nosuch"]), &clone);
+    let got = cli(&words(&["--only", "nosuch"]), &tree);
     assert_eq!(got.code, 2);
     holds(&got.stderr, "no pool map is named nosuch");
 }

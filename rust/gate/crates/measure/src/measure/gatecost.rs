@@ -4,7 +4,6 @@
 //! wrong in September and nothing tells anybody, so no guard message states one: it asks here, and says nothing when the log cannot answer.
 //! Green runs only: a failed gate's elapsed time measures where it stopped, not what it costs.
 
-use std::collections::BTreeMap;
 use std::path::Path;
 
 use serde_json::Value;
@@ -13,41 +12,24 @@ use super::{json_files, median, reply};
 
 const RECENT: usize = 25;
 
-/// What this tree's log and the mirror's hold, a run named once. The mirror is the main checkout the layout resolver names
-/// (`record::repo::mirror_of`, 463 T055): the directory above a clone's `.clones/` today, the checkout itself in the develop branch
-/// layout, where every tree's log is the checkout's one store and so is read once.
+/// What this tree's run log holds, the green runs of `target` in the class asked, oldest first. Every tree's log is the store of the
+/// git common directory it shares with the main checkout (`l7r_shared::records`), so one log holds them all: the main checkout's
+/// second store that a session clone read beside its own went with the old shape (476 T40).
 fn runs(root: &Path, target: &str, scope: Option<&str>, cache: Option<&str>) -> Vec<Value> {
-    let mirror = l7r_gate_core::record::repo::mirror_of(root);
-    let mut seen: BTreeMap<String, Value> = BTreeMap::new();
-    let mut logs = vec![l7r_shared::records::log_dir(root, l7r_shared::records::RUN)];
-    let theirs = l7r_shared::records::log_dir(&mirror, l7r_shared::records::RUN);
-    if !l7r_shared::speckit::marks::same_tree(&logs[0], &theirs) {
-        logs.push(theirs);
-    }
-    for log in logs {
-        for path in json_files(&log) {
-            let Ok(rec) =
-                serde_json::from_str::<Value>(&std::fs::read_to_string(&path).unwrap_or_default())
-            else {
-                continue;
-            };
-            let wanted = rec["target"] == target
+    let log = l7r_shared::records::log_dir(root, l7r_shared::records::RUN);
+    let mut all: Vec<Value> = json_files(&log)
+        .iter()
+        .filter_map(|path| {
+            serde_json::from_str::<Value>(&std::fs::read_to_string(path).unwrap_or_default()).ok()
+        })
+        .filter(|rec| {
+            rec["target"] == target
                 && rec["result"] == "green"
                 && rec["mode"] != "incremental"
                 && scope.is_none_or(|s| rec["scope"] == s)
-                && cache.is_none_or(|c| rec["cache"] == c);
-            if wanted {
-                seen.insert(
-                    path.file_name()
-                        .unwrap_or_default()
-                        .to_string_lossy()
-                        .into_owned(),
-                    rec,
-                );
-            }
-        }
-    }
-    let mut all: Vec<Value> = seen.into_values().collect();
+                && cache.is_none_or(|c| rec["cache"] == c)
+        })
+        .collect();
     all.sort_by_key(|r| r["utc"].as_str().unwrap_or_default().to_owned());
     let start = all.len().saturating_sub(RECENT);
     all.split_off(start)

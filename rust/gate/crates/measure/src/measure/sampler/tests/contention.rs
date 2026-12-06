@@ -47,7 +47,8 @@ fn the_loop_reads_the_others_steps_the_count_down_and_takes_its_step_away_at_its
     assert!(log.contains("2026-11-26T12:00:20Z builders 4 -> 3 (ceiling 4): another container (bbbbbbbbbbbb) busy"), "{log}");
     // the sampler's end removed its pid file and its stepped count with it
     assert!(!stepped.exists() && !env.common.join(PID).exists());
-    // the ceiling read from the tiers where no test names it: no clone holds the fixture, so the default
+    // the ceiling read from the tiers where no test names it: the coordinator's tree holds no record, so the default
+    crate::layout_world::name_coordinator(&env.common, &dir.join("coordinator"));
     env.ceiling = None;
     assert_eq!(env.ceiling(), l7r_shared::builder_queue::BUILDERS);
 }

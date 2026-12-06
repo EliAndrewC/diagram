@@ -151,8 +151,8 @@ impl Env {
         }
     }
 
-    /// The builders' ceiling (461 T231): the count the tiers record (`make builders-set`) in the switch record's home - the clone
-    /// today, the coordinator's tree in the develop branch layout (463 T055, the layout resolver's answer).
+    /// The builders' ceiling (461 T231): the count the tiers record (`make builders-set`) in the switch record's home - the
+    /// coordinator's tree (463 T055, the layout resolver's answer).
     fn ceiling(&self) -> usize {
         self.ceiling.unwrap_or_else(|| {
             let home = l7r_shared::layout::Layout::from_common(&self.common).switch_home();
