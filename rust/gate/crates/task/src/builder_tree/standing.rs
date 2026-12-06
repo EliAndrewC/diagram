@@ -16,9 +16,10 @@ use super::{
 };
 use crate::{git, reply};
 
-/// The roles of the trees the tools make and own (the resolver's words, `l7r_shared::layout::Layout::role_tree`): no builder adopts
-/// one, but the lane's tree, `land`, is adopted as the lane's.
-const TOOLS_ROLES: [&str; 4] = [super::LAND, "tooling", "review", builder_pool::CHECK];
+/// The roles of the trees the tools make and own (the resolver's words, `l7r_shared::layout::Layout::role_tree`), the registry's
+/// one list since 476 T92 (`pages` and `coordinator` among them): no builder adopts one, but the lane's tree, `land`, is adopted
+/// as the lane's.
+const TOOLS_ROLES: [&str; 6] = builder_pool::ROLES;
 
 /// The size of a tree's build cache as `du -sh` says it, `none` where there is none.
 fn cache_size(cache: &Path) -> String {
