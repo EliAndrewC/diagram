@@ -70,7 +70,7 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T36 (waits: T35 lands) step 11 unit R-T11 (twin of 463 step 3's T11): rust/gate/crates/lane/src/runner/run/fixup/stuck.rs, rust/gate/crates/lane/src/runner/run/held.rs, rust/gate/crates/lane/src/runner/run/other_route.rs - their old-shape test cases removed, their test worlds built in the new shape (notes in its section)
       research: rendering
-- [ ] T37 (waits: T36 lands) step 11 unit R-T12 (twin of 463 step 3's T12): rust/gate/crates/lane/src/runner/run/snapshot.rs, rust/gate/crates/lane/src/runner/run/snapshot/alone.rs, rust/gate/crates/lane/src/runner/run/snapshot/filings.rs - their old-shape test cases removed, their test worlds built in the new shape (notes in its section)
+- [ ] T37 (waits: T36 lands) step 11 unit R-T12 (twin of 463 step 3's T12): rust/gate/crates/lane/src/runner/run/snapshot.rs, rust/gate/crates/lane/src/runner/run/snapshot/alone.rs, rust/gate/crates/lane/src/runner/run/snapshot/filings.rs - their old-shape test cases removed, their test worlds built in the new shape (notes in its section) (NOTE, from 476 T53 d6c004762a: retire runner/run/tests/layout.rs, the twin of crate::layout_world::coordinator_tree, once T36 and this unit no longer use it)
       research: rendering
 - [ ] T38 step 11 unit R-T13 (twin of 463 step 3's T13): rust/gate/crates/lane/src/tiers.rs, rust/gate/crates/lane/src/tiers/switch.rs - their old-shape test cases removed, their test worlds built in the new shape
       research: rendering
@@ -116,7 +116,7 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T61 step 11 unit R-X2 (the tests no unit owns): tests/hooks/test-readme-hooks.sh, tests/hooks/test-state-sync.sh - their old-shaped worlds built in the new shape, their old-shape cases removed
       research: rendering
-- [ ] T62 step 11 unit R-X3 (the tests no unit owns): tests/hooks/test-land-tooling.sh, tests/hooks/test-l7r-guard.sh, tests/hooks/test-main-tree-hooks.sh - their old-shaped worlds built in the new shape, their old-shape cases removed
+- [ ] T62 step 11 unit R-X3 (the tests no unit owns): tests/hooks/test-land-tooling.sh, tests/hooks/test-l7r-guard.sh, tests/hooks/test-main-tree-hooks.sh - their old-shaped worlds built in the new shape, their old-shape cases removed (NOTE, from 476 T55 b82b676d7f: test-l7r-guard.sh's failed-open cases are already rebuilt - do the remaining files only)
       research: rendering
 - [ ] T63 step 11 unit R-X4 (the tests no unit owns): tests/hooks/test-no-branch-hooks.sh, tests/hooks/test-claims-file-hooks.sh, tests/hooks/test-make-only-hooks.sh - their old-shaped worlds built in the new shape, their old-shape cases removed
       research: rendering
@@ -124,7 +124,7 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T65 step 11 unit R-X6 (the tests no unit owns): tests/hooks/test-idle-tests-hooks.sh, tests/hooks/test-pair-hooks.sh, tests/hooks/test-escalation-hooks.sh - their old-shaped worlds built in the new shape, their old-shape cases removed
       research: rendering
-- [ ] T66 step 11 unit R-X7 (the tests no unit owns): tests/hooks/test-finished-run-hooks.sh, tests/hooks/test-pool-idle-hooks.sh, tests/hooks/test-review-tree.sh - their old-shaped worlds built in the new shape, their old-shape cases removed
+- [ ] T66 step 11 unit R-X7 (the tests no unit owns): tests/hooks/test-finished-run-hooks.sh, tests/hooks/test-pool-idle-hooks.sh, tests/hooks/test-review-tree.sh - their old-shaped worlds built in the new shape, their old-shape cases removed (NOTE, from 476 T55 b82b676d7f: test-review-tree.sh is already rebuilt - do the remaining files only)
       research: rendering
 - [ ] T67 step 11 unit R-X8 (the tests no unit owns): tests/hooks/test-workflow-hooks.sh, tests/hooks/test-new-file-hooks.sh, tests/hooks/test-l7r-gate.3.sh - their old-shaped worlds built in the new shape, their old-shape cases removed
       research: rendering
@@ -136,7 +136,7 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T71 step 11 unit R-X12 (the tests no unit owns): tests/hooks/test-layout-world.sh, tests/hooks/test-static-run.sh, tests/tooling/fixtures/brief_load/g1-check-a.md, tests/tooling/fixtures/brief_load/owed-buildings-1.md, tests/tooling/fixtures/brief_load/s-write.md - their old-shaped worlds built in the new shape, their old-shape cases removed
       research: rendering
-- [ ] T72 (waits: T03-T71 land) step 11 unit R0, LAST, HELD files: rust/guard/shared/src/layout.rs's old-shape answers and the claim map's routing deleted (an old-shape path then refused, naming the migration), with their old-shape cases; rust/gate/src/layout.rs's old-shape names; the claim map's last readers and /diagram/.clones/'s .session-clones/ and sealed RESEARCH-CLAIMS.md retired; CLAUDE.md's 'Session clones' sentence and docs/worktrees.md's docs/session-clones.md pointer dropped (notes in its section) (KEEP, from 476 T46: the gm-review listing's `.clones` arm (`where_`) - four features' recorded gm-review rows name .clones paths and reading them needs it)
+- [ ] T72 (waits: T03-T71 land) step 11 unit R0, LAST, HELD files: rust/guard/shared/src/layout.rs's old-shape answers and the claim map's routing deleted (an old-shape path then refused, naming the migration), with their old-shape cases; rust/gate/src/layout.rs's old-shape names; the claim map's last readers and /diagram/.clones/'s .session-clones/ and sealed RESEARCH-CLAIMS.md retired; CLAUDE.md's 'Session clones' sentence and docs/worktrees.md's docs/session-clones.md pointer dropped (notes in its section) (KEEP, from 476 T46: the gm-review listing's `.clones` arm (`where_`) - four features' recorded gm-review rows name .clones paths and reading them needs it) (NOTE, from 476 T58: `layout shape` may go once its last callers move - sync-with-main.sh (T56) and pull-queue.sh (R-S6) still ask it)
       research: rendering
 - [ ] T74 old-shape claudeMdExcludes glob left in .claude/settings.json: "/diagram/.clones/*/CLAUDE.md" (line 7) beside the worktrees' glob; no tree stands under .clones/ in the new shape, so drop it once step 12 retires /diagram/.clones (found by T27, whose one_root_claude_md.rs tests no longer need it)
       research: rendering
