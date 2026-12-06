@@ -46,6 +46,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T266 measure fixup-builders: mark each lint --fix crate unchanged since its last clean lint in the same builder, from the transcript's edits (Edit, Write, sed -i paths), so T262's saving is read per window not by hand - T264's run over 2026-12-06 00:00-06:20Z counted 86.5 of 142.5 fix-up builder minutes in lint --fix steps (4 builders) and 17 runs again with an earlier run's targets and crates, which cannot tell iteration from waste (rust/gate/crates/measure/src/measure/fixup_builders.rs; dev/measurements/2026-12-06/468-t264-fixup-builders/results.md)
       research: rendering
+- [ ] T267 [bugfix] a tier review's carried finding is filed twice into the feature's tasks.md: 470 T168 (lane-225's f293) stood twice on the coordinator's HEAD f3451752dc 2026-12-06 ~06:25Z, and 470 T138 on 2026-12-05 the same way; the coordinator removed the second copy by hand each time; find which path writes the box a second time and make the filing idempotent by finding id; red-first on the path found
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
