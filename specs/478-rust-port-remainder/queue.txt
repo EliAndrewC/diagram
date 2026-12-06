@@ -1,0 +1,8 @@
+# The builders' queue of this feature: one entry a line, in the order to hand out. make queue lists it with each entry's state
+# computed (landed, built, in flight, waiting, READY); make builder-next names the next; make queue-add appends, and a plain edit
+# does as well. A line STAYS until its task is landed; a task that needs another builder gets another line. The format and the
+# rules: rust/guard/shared/src/builder_queue.rs.
+# <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]
+T02 fix crates=- files=- waits=GM:449#8 note=(449 T437) the GM 2026-11-21: Stop before homesteads, and talk first (docs/gm-rulings.md); he declined the talk for now 2026-12-01
+T03 fix crates=- files=- waits=GM:449#8 note=(449 T438) the GM 2026-11-21: Stop before homesteads, and talk first (docs/gm-rulings.md); he declined the talk for now 2026-12-01
+T01 fix crates=- files=- waits=GM:449#8 note=(449 T158) the GM 2026-11-21: Stop before homesteads, and talk first; 449 T437 lands before the port resumes; he declined the talk for now 2026-12-01
