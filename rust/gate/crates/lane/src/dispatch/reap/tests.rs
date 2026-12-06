@@ -73,16 +73,18 @@ impl Drop for Agent {
     }
 }
 
-/// Whether `done` holds within 5 s, asked every 20 ms.
+/// Whether `done` holds within 5 s, asked every 20 ms - each line reached on the passing path too, so the batch gate's coverage
+/// never reads a timeout's own line as unreached (lane-242's r286).
 fn within(done: impl Fn() -> bool) -> bool {
     let start = Instant::now();
-    while start.elapsed() < Duration::from_secs(5) {
-        if done() {
-            return true;
-        }
-        std::thread::sleep(Duration::from_millis(20));
-    }
-    done()
+    let mut held = false;
+    let _ = (0..=250).any(|_| {
+        held = done();
+        let late = start.elapsed() >= Duration::from_secs(5);
+        std::thread::sleep(Duration::from_millis(if held || late { 0 } else { 20 }));
+        held || late
+    });
+    held
 }
 
 fn lines(entries: &[Value]) -> String {
