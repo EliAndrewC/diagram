@@ -344,7 +344,7 @@ fn lingering(t: &TempDir, common: &Path) -> super::super::Built {
     std::fs::create_dir_all(&tree).unwrap();
     let sh = shell(t.path(), &t.path().join("asked"), &tree);
     let stub = t.path().join("claude");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\nsleep 300 & wait\n");
+    l7r_gate_core::write_executable(&stub, "#!/bin/sh\necho 'Plugin \"frontend-design\" is enabled in project settings but isn'\\''t installed.' >&2\nsleep 300 & wait\n");
     let env = env_of(stub.to_string_lossy().into_owned(), sh);
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
     let fields = json!({"id": "check-7", "repair": "r1", "line": "lane: check-7 red"});
@@ -505,8 +505,16 @@ fn a_repair_builder_whose_run_ended_with_nothing_handed_in_is_reaped() {
     let built = lingering(&t, &common);
     let pid = built.sent.pid;
     let proc = Path::new("/proc");
-    // its output empty (created at its start): at work
+    // f310: its startup stderr line written (kept beside its output, which stays empty), quiet past any grace: at work
+    let err = crate::dispatch::stderr_of(&built.sent.log);
+    assert!(within(|| std::fs::metadata(&err).is_ok_and(|m| m.len() > 0)));
+    assert_eq!(std::fs::metadata(&built.sent.log).unwrap().len(), 0);
     assert!(super::reap(&common, "2099-01-01T00:00:00Z", proc, 0.0).is_empty());
+    assert!(l7r_shared::lane_wake::agent::lives(
+        proc,
+        u64::from(pid),
+        "check-7-r1"
+    ));
     std::fs::write(&built.sent.log, "nothing handed in\n").unwrap();
     let made = super::reap(&common, "2099-01-01T00:00:00Z", proc, 600.0);
     let ended = within(|| !l7r_shared::lane_wake::agent::lives(proc, u64::from(pid), "check-7-r1"));

@@ -14,7 +14,8 @@
 //! output file's last write. Its process group, its process and every process under it are sent TERM, one `reap` move logged;
 //! still alive [`KILL_S`] after, KILL, a second `reap` move; then nothing more. The task line's "its process tree is the only thing
 //! left" (477 T12, f308) is read without a census of what runs under the agent - a hook's waiter cannot be told from a builder's
-//! own `make` by its command line - but by its output file, which `claude -p` writes only at its run's end.
+//! own `make` by its command line - but by its output file, which `claude -p` writes only at its run's end, its stderr (a startup
+//! line within seconds of every start) kept in a file beside it (`super::stderr_of`, f310).
 //!
 //! WHY A GRACE: a builder writes its report file after its hand-in, and any agent its final message after its reply - so its work is
 //! done before its process is. The task line asks for the grace; its length is [`REAP_S`].
@@ -115,11 +116,15 @@ pub(crate) fn answered(common: &Path, repair: &str) -> Option<f64> {
     )
 }
 
-/// The last write of agent line `line`'s output file where it holds anything (477 T12): `claude -p` writes its output only at its
+/// The last write of agent line `line`'s output file where it holds anything (477 T12): `claude -p` writes its stdout only at its
 /// end (the file is created empty at its start, `super::start_in`), so a written output while the process lives means only its
-/// process tree is left - a Stop hook's waiter holding it open. None where the file is empty or unreadable.
+/// process tree is left - a Stop hook's waiter holding it open. None where the file is empty or unreadable, and none where its
+/// stderr was not kept apart (no `<out>.err` beside it, [`super::stderr_of`]): an agent started before 477 T12's fix-up (f310)
+/// wrote its startup stderr line into that file within seconds, so its size says nothing of its end - such an agent is left to
+/// its record's arms, as before T12.
 pub(crate) fn ran_out(line: &Value) -> Option<f64> {
     let out = line[LOG].as_str()?;
+    std::fs::metadata(super::stderr_of(Path::new(out))).ok()?;
     let size = std::fs::metadata(out).ok()?.len();
     (size > 0).then(|| written(out))?
 }

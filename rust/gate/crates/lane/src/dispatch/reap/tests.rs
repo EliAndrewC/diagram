@@ -17,6 +17,16 @@ use crate::log;
 
 const PROC: &str = "/proc";
 const LATE: &str = "2026-12-06T14:55:00Z";
+/// The stderr line `claude -p` writes within seconds of every start (477 T12, f310: the opening of 235 of the 236 files in
+/// `l7r-lane/agents/` on 2026-12-06).
+const STARTUP: &str = "Plugin \"frontend-design\" is enabled in project settings but isn't installed. Run /plugin install frontend-design to install it, or disable it in settings.\n";
+
+/// Agent output file `out` as `start_in` leaves it seconds after a start: itself empty, its stderr file beside it holding the
+/// startup line.
+fn started(out: &Path) {
+    std::fs::write(out, "").unwrap();
+    std::fs::write(crate::dispatch::stderr_of(out), STARTUP).unwrap();
+}
 
 /// A stand-in agent the test started: `script` under `sh` in a group of its own, the batch's marker on it, waited on by a thread;
 /// its group killed when dropped.
@@ -378,9 +388,10 @@ fn an_agent_whose_run_ended_with_no_reply_is_reaped_past_its_grace() {
         &review("lane-14", a.pid, &out.to_string_lossy()),
         &[],
     );
-    // an output not yet written (created empty at the start) is a run still under way
-    std::fs::write(&out, "").unwrap();
+    // f310: its startup stderr line written (beside its output, which is still empty) is a run still under way
+    started(&out);
     assert!(reap(&common, "2099-01-01T00:00:00Z", Path::new(PROC), 0.0).is_empty());
+    assert!(a.alive());
     std::fs::write(&out, "its final message\n").unwrap();
     let now = l7r_gate_core::record::repo::utc_now();
     assert!(reap(&common, &now, Path::new(PROC), 600.0).is_empty());
@@ -397,14 +408,51 @@ fn a_fix_up_builder_whose_run_ended_with_nothing_handed_in_is_reaped() {
     let t = TempDir::new("477-t12-reap-builder-ran-out");
     let a = Agent::lingering("lane-15");
     let out = t.path().join("agent.log");
-    std::fs::write(&out, "nothing handed in\n").unwrap();
+    started(&out);
     let lane = [
         json!({"utc": "2026-12-06T04:00:00Z", "event": "batch", "batch": "lane-15", "changes": ["a"]}),
         json!({"utc": "2026-12-06T04:07:00Z", "event": "owed", "batch": "lane-15", "line": "fix-up", "repair": "r7", "moved": true, "pid": a.pid, "agent_log": out.to_string_lossy(), "builder": "/t/b1"}),
     ];
     let common = lane_at(t.path(), &lane, &[]);
+    // f310: quiet past any grace with only its startup stderr line written, a builder at work
+    assert!(reap(&common, "2099-01-01T00:00:00Z", Path::new(PROC), 0.0).is_empty());
+    assert!(a.alive());
+    std::fs::write(&out, "nothing handed in\n").unwrap();
     let made = reap(&common, "2099-01-01T00:00:00Z", Path::new(PROC), 0.0);
     assert_eq!(made.len(), 1, "{made:?}");
     assert_eq!(made[0]["why"], "its run ended");
     assert!(within(|| !a.alive()));
+}
+
+#[test]
+fn a_fix_up_builder_of_an_ended_batch_at_work_past_the_grace_is_left() {
+    // 477 T12 (f310): its repair unanswered, `recorded` says nothing, so `done` falls to `ran_out` - its startup stderr line
+    // written 900 s and more ago does not end its run (30 of 220 runs on 2026-12-06 went silent past 900 s mid-work)
+    let t = TempDir::new("477-t13-reap-ended-builder-at-work");
+    let a = Agent::lingering("lane-16");
+    let out = t.path().join("agent.log");
+    started(&out);
+    let common = lane_at(
+        t.path(),
+        &ended_builder("lane-16", "r16", a.pid, &out.to_string_lossy()),
+        &[],
+    );
+    assert!(reap(&common, "2099-01-01T00:00:00Z", Path::new(PROC), REAP_S).is_empty());
+    assert!(a.alive());
+}
+
+#[test]
+fn an_agent_whose_stderr_shares_its_output_is_not_read_as_ended() {
+    // 477 T12 (f310): an agent started before stderr was kept apart holds its startup line in its output, no `.err` beside it
+    let t = TempDir::new("477-t13-reap-shared-stderr");
+    let a = Agent::lingering("lane-17");
+    let out = t.path().join("agent.log");
+    std::fs::write(&out, STARTUP).unwrap();
+    let common = lane_at(
+        t.path(),
+        &review("lane-17", a.pid, &out.to_string_lossy()),
+        &[],
+    );
+    assert!(reap(&common, "2099-01-01T00:00:00Z", Path::new(PROC), 0.0).is_empty());
+    assert!(a.alive());
 }
