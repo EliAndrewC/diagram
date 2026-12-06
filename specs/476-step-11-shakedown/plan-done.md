@@ -48,3 +48,9 @@ The unit's files, notes and order: this plan's "The units T01 writes", and its t
 - **R0, LAST**: `layout.rs`'s old-shape answers and the claim map's routing deleted, an old-shape path then refused naming the migration, with their old-shape cases. It lands after every other unit, since until then the old-shape worlds those units move still need the old arm; each unit before it lands green because the resolver still answers both shapes.
 - **Order**: R0 last; any other order among the units is T01's to write in their `(waits: ...)` clauses, as 463's step 3 did.
 
+<!-- plan-archive: archived 2026-12-06 -->
+### T27 (step 11's unit R-T2, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T2).
+
+
