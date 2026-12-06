@@ -5,16 +5,16 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::write_executable;
 
 use super::super::{answered, made};
-use super::{done, held, pool_of, refs};
+use super::{common_of, done, held, pool_of, refs};
 
 #[test]
 fn a_commit_whose_head_cannot_be_read_is_refused_never_kept_as_nothing() {
     // RED FIRST: the old hand-in read the unreadable HEAD as "", deleted the carried refs, asked `update-ref` of "", wrote a `done`
     // line with no commit and released the tree
     let (_dir, root, e, b1) = held("done-head-unread", "T01");
-    std::fs::create_dir_all(root.join(".git/hooks")).unwrap();
+    std::fs::create_dir_all(common_of(&root).join("hooks")).unwrap();
     write_executable(
-        &root.join(".git/hooks/post-commit"),
+        &common_of(&root).join("hooks/post-commit"),
         "#!/bin/sh\nprintf 'bogus\\n' > \"$(git rev-parse --git-dir)/HEAD\"\n",
     );
     put(&b1, "scripts/n.py", "n = 1\n");

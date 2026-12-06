@@ -7,12 +7,12 @@ use std::path::{Path, PathBuf};
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 
 use super::{applier, done, held};
-use crate::builder_tree::tests::{pool_of, words};
+use crate::builder_tree::tests::{common_of, pool_of, words};
 use crate::builder_tree::{self, Env};
 
 /// The lane's files for one ejected change of T01: its repair entry and its `eject` line.
 fn ejected(root: &Path, sha: &str) {
-    let lane = root.join(".git/l7r-lane");
+    let lane = common_of(&root).join("l7r-lane");
     put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [\"{sha}\"], \"batch\": \"9001-1\", \"why\": \"red\", \"units\": [\"rust/x test\"], \"attempt\": \"/c/.git/l7r-lane/attempts/9001-1-1.log\"}}\n"));
     put(&lane, "lane.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:01Z\", \"event\": \"eject\", \"batch\": \"9001-1\", \"change\": \"{sha}\", \"repair\": \"r1\", \"why\": \"red\"}}\n"));
 }
@@ -65,10 +65,13 @@ fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answere
     );
     // 462 T599: a repair's shape is its REPAIR line's, so no SHAPE line
     assert!(!r.stdout.contains("SHAPE:"), "{}", r.stdout);
-    // still under the prefix guard's 2,000 characters with the repair's line (the fixture's paths read as a real tree's)
+    // still under the prefix guard's 2,000 characters with the repair's line (the fixture's checkout read as `/diagram`)
     let n = r
         .stdout
-        .replace(&*dir.to_string_lossy(), "/diagram/.clones")
+        .replace(
+            &*common_of(&root).parent().unwrap().to_string_lossy(),
+            "/diagram",
+        )
         .chars()
         .count();
     assert!(n < 2000, "{n}\n{}", r.stdout);
@@ -82,14 +85,14 @@ fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answere
     put(&tree, "scripts/n.py", "n = 2\n");
     let fixed = done(&root, &e, "T01", "9001 T01: the repair", "");
     assert_eq!(fixed.code, 0, "{}", fixed.stderr);
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     let last = log
         .lines()
         .rfind(|l| l.contains("\"event\":\"done\""))
         .unwrap();
     assert!(last.contains("\"repair_of\":\"r1\""), "{last}");
     assert_ne!(git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]), sha);
-    assert!(l7r_shared::builder_queue::repairs::open(&root.join(".git")).is_empty());
+    assert!(l7r_shared::builder_queue::repairs::open(&common_of(&root)).is_empty());
     assert!(!fixed.stdout.contains("REPAIR=r1"), "{}", fixed.stdout);
 }
 
@@ -103,7 +106,7 @@ fn an_arbiter_repair_is_briefed_with_its_ruling_s_row_and_the_two_red_attempts()
     put(&b1, "scripts/n.py", "n = 1\n");
     assert_eq!(done(&root, &e, "T01", "9001 T01: the change", "").code, 0);
     let sha = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
-    let lane = root.join(".git/l7r-lane");
+    let lane = common_of(&root).join("l7r-lane");
     let (a1, a2) = (
         lane.join("attempts/9001-1-2.log"),
         lane.join("attempts/9001-3-1.log"),
@@ -111,8 +114,8 @@ fn an_arbiter_repair_is_briefed_with_its_ruling_s_row_and_the_two_red_attempts()
     put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [\"{sha}\"], \"batch\": \"9001-3\", \"why\": \"arbiter\", \"units\": [\"continue: fix the test\"], \"attempt\": \"ask:lane-T01\"}}\n"));
     put(&lane, "lane.jsonl", &format!("{{\"utc\": \"2026-11-26T11:00:00Z\", \"event\": \"stop\", \"batch\": \"9001-3\", \"why\": \"arbiter\", \"trigger\": \"ask:lane-T01\", \"spec\": \"9001-x\", \"tasks\": [\"T01\"], \"held\": [\"{sha}\"], \"attempts\": \"{} {}\"}}\n{{\"utc\": \"2026-11-26T12:00:01Z\", \"event\": \"eject\", \"of_batch\": \"9001-3\", \"change\": \"{sha}\", \"repair\": \"r1\", \"why\": \"arbiter\"}}\n", a1.display(), a2.display()));
     put(&root, "specs/9001-x/arbiter.jsonl", "{\"trigger\": \"ask:other\", \"ruling\": \"accept\"}\n{\"trigger\": \"ask:lane-T01\", \"ruling\": \"continue\", \"what\": \"fix the test\"}\n");
-    // named from the clone, the second attempt by its file name in the first's directory
-    let ruled = format!("the ruling of ask:lane-T01 and the red attempts, in {}: specs/9001-x/arbiter.jsonl line 2, .git/l7r-lane/attempts/9001-1-2.log 9001-3-1.log", root.display());
+    // named from the coordinator's tree, the first attempt by its path in the common directory, the second by its file name
+    let ruled = format!("the ruling of ask:lane-T01 and the red attempts, in {}: specs/9001-x/arbiter.jsonl line 2, {} 9001-3-1.log", root.display(), a1.display());
     let next = crate::builder_queue::run("builder-next", &words(&["9001"]), &root, "", 3).stdout;
     // a ruling's unit names no crate, though its last word is a step's (`test`)
     let offered = format!("builder-next: 9001 T01 (repair r1), the lane ejected {} from batch 9001-3 (arbiter); {ruled} - a FRESH builder, never one kept past its report, the scheduling policy's pick (an owed repair (r1) of the lane, its batch's critical path, first of all, then feature 9001 (share)), overlapping no task in flight:\n  make builder-brief T=T01 F=9001 KIND=fix REPAIR=r1\n", &sha[..10]);
@@ -131,7 +134,10 @@ fn an_arbiter_repair_is_briefed_with_its_ruling_s_row_and_the_two_red_attempts()
     // still under the prefix guard's 2,000 characters with the ruling's and the attempts' paths (read as a real tree's)
     let n = r
         .stdout
-        .replace(&*dir.to_string_lossy(), "/diagram/.clones")
+        .replace(
+            &*common_of(&root).parent().unwrap().to_string_lossy(),
+            "/diagram",
+        )
         .chars()
         .count();
     assert!(n < 2000, "{n}\n{}", r.stdout);
@@ -165,7 +171,7 @@ fn a_repair_of_two_changes_is_handed_out_stacked_and_handed_in_as_one_commit() {
     let (dir, root, mut e, b1) = held("done-repair-two", "T01");
     e.apply = stacking(&dir);
     let (one, two) = two_dones(&root, &e, &b1);
-    let lane = root.join(".git/l7r-lane");
+    let lane = common_of(&root).join("l7r-lane");
     put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\", \"T02\"], \"kind\": \"fix\", \"ejected\": [\"{one}\", \"{two}\"], \"batch\": \"9001-1\", \"why\": \"unplaced\", \"units\": [], \"attempt\": \"/c/a.log\"}}\n"));
     put(&lane, "lane.jsonl", &[&one, &two].map(|c| format!("{{\"utc\": \"2026-11-26T12:00:01Z\", \"event\": \"eject\", \"batch\": \"9001-1\", \"change\": \"{c}\", \"repair\": \"r1\", \"why\": \"unplaced\"}}\n")).concat());
     // RED FIRST: the second apply was refused for the first's staged path, the tree put back and no tree handed out
@@ -204,7 +210,7 @@ fn a_repair_of_two_changes_is_handed_out_stacked_and_handed_in_as_one_commit() {
         git(&root, &["show", "--name-only", "--format=", &a]),
         "scripts/m.py\nscripts/n.py"
     );
-    assert!(l7r_shared::builder_queue::repairs::open(&root.join(".git")).is_empty());
+    assert!(l7r_shared::builder_queue::repairs::open(&common_of(&root)).is_empty());
 }
 
 /// Found by 461 T96: a COLD handout - no pool tree free, a new one made - builds on its tasks' done commits as a warm one does;
@@ -262,11 +268,11 @@ fn an_integrate_repair_is_briefed_as_a_fix_its_conflict_left_in_the_tree() {
     let sha = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
     // main moved under it: the change no longer applies clean
     commit(&root, "scripts/n.py", "n = 3\n");
-    let lane = root.join(".git/l7r-lane");
+    let lane = common_of(&root).join("l7r-lane");
     // the carry's log where the lane keeps it, so the block's length is measured with a real tree's path
     let log = format!(
         "{}/l7r-lane/attempts/9001-1-carry-{}.log",
-        root.join(".git").display(),
+        common_of(&root).display(),
         &sha[..10]
     );
     put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"integrate\", \"ejected\": [\"{sha}\"], \"batch\": \"9001-1\", \"why\": \"conflict\", \"units\": [\"scripts/n.py\"], \"attempt\": \"{log}\"}}\n"));
@@ -316,7 +322,10 @@ fn an_integrate_repair_is_briefed_as_a_fix_its_conflict_left_in_the_tree() {
     assert_eq!(git(&b1, &["status", "--porcelain"]), "AA scripts/n.py");
     let n = r
         .stdout
-        .replace(&*dir.to_string_lossy(), "/diagram/.clones")
+        .replace(
+            &*common_of(&root).parent().unwrap().to_string_lossy(),
+            "/diagram",
+        )
         .chars()
         .count();
     assert!(n < 2000, "{n}\n{}", r.stdout);
@@ -326,7 +335,7 @@ fn an_integrate_repair_is_briefed_as_a_fix_its_conflict_left_in_the_tree() {
     let fixed = done(&root, &e, "T01", "9001 T01: integrated", "");
     assert_eq!(fixed.code, 0, "{}", fixed.stderr);
     assert_ne!(git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]), sha);
-    assert!(l7r_shared::builder_queue::repairs::open(&root.join(".git")).is_empty());
+    assert!(l7r_shared::builder_queue::repairs::open(&common_of(&root)).is_empty());
 }
 
 /// 461 T193: a hand-in before the rest is applied is refused, nothing done - its done would supersede the rest's ref and drop its
@@ -357,7 +366,7 @@ fn an_integrate_repair_whose_earlier_change_conflicts_is_handed_out_with_the_res
     // main moved under both changes: whichever is applied first stops in conflict
     commit(&root, "scripts/n.py", "n = 3\n");
     commit(&root, "scripts/m.py", "m = 3\n");
-    let lane = root.join(".git/l7r-lane");
+    let lane = common_of(&root).join("l7r-lane");
     put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\", \"T02\"], \"kind\": \"integrate\", \"ejected\": [\"{one}\", \"{two}\"], \"batch\": \"9001-1\", \"why\": \"push\", \"units\": [\"scripts/n.py\"], \"attempt\": \"/c/a.log\"}}\n"));
     put(&lane, "lane.jsonl", &[&one, &two].map(|c| format!("{{\"utc\": \"2026-11-26T12:00:01Z\", \"event\": \"eject\", \"batch\": \"9001-1\", \"change\": \"{c}\", \"repair\": \"r1\", \"why\": \"push\"}}\n")).concat());
     // RED FIRST: the first change's conflict refused the handout, the tree put back
@@ -404,7 +413,10 @@ fn an_integrate_repair_whose_earlier_change_conflicts_is_handed_out_with_the_res
     // under the prefix guard's 2,000 characters with a real tree's paths
     let count = brief
         .stdout
-        .replace(&*dir.to_string_lossy(), "/diagram/.clones")
+        .replace(
+            &*common_of(&root).parent().unwrap().to_string_lossy(),
+            "/diagram",
+        )
         .chars()
         .count();
     assert!(count < 2000, "{count}\n{}", brief.stdout);
@@ -444,7 +456,7 @@ fn an_integrate_repair_whose_earlier_change_conflicts_is_handed_out_with_the_res
     );
     assert_eq!(t01, t02);
     assert!(t01 != one && t01 != two);
-    assert!(l7r_shared::builder_queue::repairs::open(&root.join(".git")).is_empty());
+    assert!(l7r_shared::builder_queue::repairs::open(&common_of(&root)).is_empty());
     // the next handout of the tree clears the file: a stale one would name another repair's changes
     builder_tree::run(&words(&["take", "T03", "9001"]), &root, &e);
     assert!(!rest.exists());

@@ -64,7 +64,7 @@ fn a_closing_half_handed_out_before_its_build_half_s_carry_builds_on_it_and_its_
     );
     let first = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
     // (461 T151) the round arbiter's fix the build half's hand-in kept pending names that commit
-    let pending = root.join(".git/arbiter-fix-landing.json");
+    let pending = common_of(&root).join("arbiter-fix-landing.json");
     let entry = |commit: &str| json!([{"trigger": "ask:f", "feature": "9001-x", "task": "T01", "commit": commit}]);
     std::fs::write(&pending, entry(&first).to_string()).unwrap();
     let kept =
@@ -174,7 +174,7 @@ fn a_handout_whose_apply_does_not_end_verified_is_refused_with_the_tree_put_back
         .contains(&format!("{named}it did not start (/no/such/apply: ")));
     assert!(took.stderr.ends_with(&carry));
     assert!(pool_of(&root)[0].free());
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     assert!(!log.contains("\"builds-on\""));
     assert_eq!(refs(&root), "refs/l7r/done/9001-T01");
 }
@@ -184,7 +184,7 @@ fn a_handout_whose_apply_does_not_end_verified_is_refused_with_the_tree_put_back
 /// are left.
 #[test]
 fn the_commits_a_landing_carries_are_its_tasks_uncarried_ones_once_and_oldest_first() {
-    let (_dir, root) = world("done-to-carry");
+    let (_dir, root) = layout_world("done-to-carry");
     git(&root, &["checkout", "-q", "-b", "side"]);
     let at = |rel: &str, when: u64| {
         put(&root, rel, "x\n");

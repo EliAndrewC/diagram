@@ -6,11 +6,11 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::repairs::{stacking, two_dones};
 use super::{done, held};
-use crate::builder_tree::tests::{pool_of, words};
+use crate::builder_tree::tests::{common_of, pool_of, words};
 
 /// The pool log's last `done` line.
 fn last_done(root: &std::path::Path) -> String {
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     log.lines()
         .rfind(|l| l.contains("\"event\":\"done\""))
         .unwrap()
@@ -24,7 +24,7 @@ fn a_repair_s_builder_hands_in_each_task_and_keeps_its_tree_for_the_rest() {
     let (dir, root, mut e, b1) = held("done-repair-subset", "T01");
     e.apply = stacking(&dir);
     let (one, two) = two_dones(&root, &e, &b1);
-    let lane_dir = root.join(".git/l7r-lane");
+    let lane_dir = common_of(&root).join("l7r-lane");
     put(&lane_dir, "repairs.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\", \"T02\"], \"kind\": \"fix\", \"ejected\": [\"{one}\", \"{two}\"], \"batch\": \"9001-1\", \"why\": \"red\", \"units\": [], \"attempt\": \"/c/a.log\"}}\n"));
     put(&lane_dir, "lane.jsonl", &[&one, &two].map(|c| format!("{{\"utc\": \"2026-11-26T12:00:01Z\", \"event\": \"eject\", \"batch\": \"9001-1\", \"change\": \"{c}\", \"repair\": \"r1\", \"why\": \"red\"}}\n")).concat());
     let r = crate::builder_brief::run(
@@ -56,7 +56,7 @@ fn a_repair_s_builder_hands_in_each_task_and_keeps_its_tree_for_the_rest() {
     let line = last_done(&root);
     assert!(line.contains("\"detail\":\"9001 T01\""), "{line}");
     assert!(line.contains("\"repair_of\":\"r1\""), "{line}");
-    let open = l7r_shared::builder_queue::repairs::open(&root.join(".git"));
+    let open = l7r_shared::builder_queue::repairs::open(&common_of(&root));
     assert_eq!(open.len(), 1);
     assert_eq!(open[0].tasks, ["T02"]);
     let t01 = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
@@ -84,7 +84,7 @@ fn a_repair_s_builder_hands_in_each_task_and_keeps_its_tree_for_the_rest() {
         git(&root, &["show", "--name-only", "--format=", &t02]),
         "scripts/m.py"
     );
-    assert!(l7r_shared::builder_queue::repairs::open(&root.join(".git")).is_empty());
+    assert!(l7r_shared::builder_queue::repairs::open(&common_of(&root)).is_empty());
 }
 
 /// A tree briefed for no repair still hands in its whole hold: a subset is refused as before.

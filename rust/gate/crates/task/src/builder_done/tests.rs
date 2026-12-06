@@ -12,12 +12,13 @@ use l7r_gate_core::Reply;
 use serde_json::{json, Value};
 
 use super::{guard_file, quoted, run, trailer};
-use crate::builder_tree::tests::{env, pool_of, words, world};
+use crate::builder_tree::tests::{common_of, env, layout_world, pool_of, words};
 use crate::builder_tree::{self, Env};
 
-/// The fixture's clone, `*.profraw` ignored as the project ignores it, its environment, and the tree `tasks` took.
+/// The fixture's coordinator's tree in the new layout, `*.profraw` ignored as the project ignores it, its environment, and the tree
+/// `tasks` took (under `.worktrees/` beside it).
 fn held(tag: &str, tasks: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, Env, PathBuf) {
-    let (dir, root) = world(tag);
+    let (dir, root) = layout_world(tag);
     commit(&root, ".gitignore", "*.profraw\n");
     let mut e = env(&dir);
     e.prewarm = false;
@@ -76,7 +77,7 @@ fn a_tree_is_committed_kept_and_released_in_one_call_and_its_commit_outlives_the
     assert_eq!(git(&b1, &["status", "--porcelain"]), "");
     assert!(!b1.join("scripts/new.py").exists());
     // the pool's log: the done line with its commit, then the release
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     let lines: Vec<serde_json::Value> = log
         .lines()
         .map(|l| serde_json::from_str(l).unwrap())
@@ -133,7 +134,7 @@ fn a_tree_is_committed_kept_and_released_in_one_call_and_its_commit_outlives_the
     assert_eq!(done(&root, &e, "T02", "9001 T02: the second", "").code, 0);
     assert_eq!(refs(&root), "refs/l7r/done/9001-T02");
     // a done ref the log names no tree for is carried from the clone
-    std::fs::remove_file(root.join(".git/builder-pool.log")).unwrap();
+    std::fs::remove_file(common_of(&root).join("builder-pool.log")).unwrap();
     assert!(list(&root, &e).contains(&format!("make carry FROM={} COMMIT=", root.display())));
 }
 
@@ -329,7 +330,7 @@ fn guard_file_is_the_guard_s_own_list() {
 #[test]
 fn a_task_built_here_beside_the_held_one_gets_its_done_ref_and_the_done_line_s_also() {
     // 468 T161: a `Built here: T02` line (what `ALSO=T02` writes) keeps T02 under its own done ref, on the done line's `also`
-    let (dir, root) = world("done-also");
+    let (dir, root) = layout_world("done-also");
     let mut e = env(&dir);
     e.prewarm = false;
     let took = builder_tree::run(&words(&["take", "T01", "77"]), &root, &e);
@@ -340,7 +341,7 @@ fn a_task_built_here_beside_the_held_one_gets_its_done_ref_and_the_done_line_s_a
     assert_eq!(said.code, 0, "{}", said.stdout);
     let sha = git(&root, &["rev-parse", "refs/l7r/done/77-T01"]);
     assert_eq!(git(&root, &["rev-parse", "refs/l7r/done/77-T02"]), sha);
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     let done: Value = log
         .lines()
         .map(|l| serde_json::from_str::<Value>(l).unwrap())
@@ -351,7 +352,7 @@ fn a_task_built_here_beside_the_held_one_gets_its_done_ref_and_the_done_line_s_a
 
 #[test]
 fn a_bundle_is_one_commit_under_a_ref_for_each_task() {
-    let (dir, root) = world("done-bundle");
+    let (dir, root) = layout_world("done-bundle");
     let mut e = env(&dir);
     e.prewarm = false;
     let took = builder_tree::run(&words(&["take", "T01,T02", "77"]), &root, &e);
@@ -368,7 +369,7 @@ fn a_bundle_is_one_commit_under_a_ref_for_each_task() {
     let sha = git(&root, &["rev-parse", "refs/l7r/done/77-T01"]);
     assert_eq!(git(&root, &["rev-parse", "refs/l7r/done/77-T02"]), sha);
     assert!(pool_of(&root)[0].free());
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     assert!(log.contains("\"detail\":\"77 T01,T02\"") && log.contains("\"event\":\"done\""));
     // no feature directory to name: no queue to read
     let unnamed = format!("  1. no next dispatch named: no specs/77-* directory in {} - make queue-add T=<task(s)> KIND=<kind> F=77 starts the queue\n", root.display());
@@ -462,9 +463,9 @@ fn applier(dir: &Path, body: &str) -> Vec<String> {
 #[test]
 fn a_commit_git_refuses_leaves_nothing_staged_and_the_tree_held() {
     let (_dir, root, e, b1) = held("done-hook", "T01");
-    std::fs::create_dir_all(root.join(".git/hooks")).unwrap();
+    std::fs::create_dir_all(common_of(&root).join("hooks")).unwrap();
     write_executable(
-        &root.join(".git/hooks/pre-commit"),
+        &common_of(&root).join("hooks/pre-commit"),
         "#!/bin/sh\necho the hook says no >&2\nexit 1\n",
     );
     put(&b1, "scripts/n.py", "n = 1\n");
@@ -518,8 +519,8 @@ fn the_next_dispatch_prefers_performance_work_of_any_queue() {
     );
     put(&root, "specs/9002-y/queue.txt", "T05 fix files=docs/b.md\n");
     put(
-        &root,
-        ".git/task-starts.jsonl",
+        &common_of(&root),
+        "task-starts.jsonl",
         "{\"feature\": \"9002-y\", \"task\": \"T05\", \"utc\": \"2026-11-27T01:00:00Z\"}\n",
     );
     put(&b1, "scripts/a.py", "x = 2\n");
@@ -658,7 +659,7 @@ mod whole;
 /// branch, its commit kept in the ancestry) is still uncarried - `lane_log::held_and_not_ejected`, asked before "carried".
 #[test]
 fn an_ejected_done_commit_held_by_head_is_still_uncarried() {
-    let (_dir, root) = world("done-ejected");
+    let (_dir, root) = layout_world("done-ejected");
     let head = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", "refs/l7r/done/9001-T04", &head]);
     let tasks = vec!["T04".to_owned()];
@@ -711,7 +712,7 @@ fn a_withdrawn_task_s_tree_is_logged_released_and_said_in_one_line() {
     assert_eq!(said.stdout, want);
     assert!(refs(&root).is_empty());
     assert!(!list(&root, &e).contains("9001 T01"), "{}", list(&root, &e));
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     let line = log
         .lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
@@ -743,7 +744,7 @@ fn a_mooted_repair_s_tree_is_logged_released_and_said_in_one_line() {
     assert_eq!(said.stdout, want);
     assert!(refs(&root).is_empty());
     assert!(!list(&root, &e).contains("9001 T01"), "{}", list(&root, &e));
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     let line = log
         .lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())

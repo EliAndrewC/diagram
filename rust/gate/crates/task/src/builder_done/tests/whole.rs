@@ -9,7 +9,7 @@ use super::*;
 /// A `brief` line for the tree `tree` held by `holder`, of `kind`.
 fn briefed(root: &Path, tree: &Path, holder: &str, kind: &str) {
     let line = json!({"event": "brief", "tree": tree, "detail": holder, "kind": kind});
-    builder_tree::log_in(&root.join(".git"), &line);
+    builder_tree::log_in(&common_of(&root), &line);
 }
 
 #[test]
@@ -87,7 +87,7 @@ fn every_done_ref_staging_lacks_is_listed_with_what_it_waits_on() {
     let lost = git(&tree, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", "refs/l7r/done/9001-T02", &lost]);
     let line = json!({"event": "done", "tree": tree, "detail": "9001 T02", "commit": lost, "handed_in": true, "base": "staged"});
-    builder_tree::log_in(&root.join(".git"), &line);
+    builder_tree::log_in(&common_of(&root), &line);
     assert_eq!(
         off(),
         format!("builder-done: 1 done commit(s) refs/heads/staging does not hold:\n  refs/l7r/done/9001-T02 {} - NEVER REACHED STAGING (lost work): make carry COMMIT={lost} in a tree at staging, then make file-staged\n", &lost[..10])
@@ -106,14 +106,14 @@ fn a_lane_fix_up_staging_lacks_waits_on_its_batch_never_lost_work() {
     let fix = git(&tree, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", "refs/l7r/done/9001-T03", &fix]);
     let line = json!({"event": "done", "tree": tree, "detail": "9001 T03", "commit": fix, "repair_of": "r88"});
-    builder_tree::log_in(&root.join(".git"), &line);
+    builder_tree::log_in(&common_of(&root), &line);
     assert_eq!(
         super::super::off_staging(&root),
         format!("builder-done: 1 done commit(s) refs/heads/staging does not hold:\n  refs/l7r/done/9001-T03 {} (the lane's repair r88) - waits on its batch, which carries it: make lane\n", &fix[..10])
     );
     // a repair handed in to staging (`base` `staged`) that staging lacks is lost work as before
     let line = json!({"event": "done", "tree": tree, "detail": "9001 T03", "commit": fix, "repair_of": "r89", "handed_in": true, "base": "staged"});
-    builder_tree::log_in(&root.join(".git"), &line);
+    builder_tree::log_in(&common_of(&root), &line);
     assert!(super::super::off_staging(&root).contains("NEVER REACHED STAGING (lost work)"));
 }
 
@@ -132,8 +132,8 @@ fn a_fix_up_whose_batch_the_lane_ended_is_named_closable_by_repair_moot_not_wait
     let fix = git(&tree, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", "refs/l7r/done/9001-T04", &fix]);
     let done = json!({"event": "done", "tree": tree, "detail": "9001 T04", "commit": fix, "repair_of": "r124"});
-    builder_tree::log_in(&root.join(".git"), &done);
-    let lane = root.join(".git").join("l7r-lane");
+    builder_tree::log_in(&common_of(&root), &done);
+    let lane = common_of(&root).join("l7r-lane");
     std::fs::create_dir_all(&lane).unwrap();
     let entry =
         json!({"repair": "r124", "kind": "fixup", "batch": "lane-78", "tasks": ["9001:T04"]});
@@ -193,7 +193,7 @@ fn a_task_branch_staging_lacks_is_listed_once_by_its_full_name() {
     );
     // a build half's branch waits on the closing half of both its tasks
     let line = json!({"event": "done", "tree": tree, "detail": "9001 T01,T02", "commit": lost, "base": "start"});
-    builder_tree::log_in(&root.join(".git"), &line);
+    builder_tree::log_in(&common_of(&root), &line);
     assert!(
         super::super::off_staging(&root).contains(&format!("  refs/heads/task/9001-T01+T02 {} (a build half) - waits on its closing half: make builder-brief T=T01,T02 F=9001 KIND=closing-half\n", &lost[..10])),
         "{}",
@@ -215,7 +215,7 @@ fn a_build_half_s_branch_across_two_features_names_the_other_s_task_with_its_fea
         &["update-ref", "refs/heads/task/9001-T01+9002-T05", &half],
     );
     let line = json!({"event": "done", "tree": tree, "detail": "9001 T01", "commit": half, "base": "start"});
-    builder_tree::log_in(&root.join(".git"), &line);
+    builder_tree::log_in(&common_of(&root), &line);
     let said = super::super::off_staging(&root);
     assert!(
         said.contains(&format!("  refs/heads/task/9001-T01+9002-T05 {} (a build half) - waits on its closing half: make builder-brief T=T01,9002:T05 F=9001 KIND=closing-half\n", &half[..10])),

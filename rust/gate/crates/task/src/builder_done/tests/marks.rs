@@ -7,7 +7,7 @@ use l7r_gate_core::ci::fixtures::{commit, put};
 
 use super::done;
 use crate::builder_tree;
-use crate::builder_tree::tests::{env, words, world};
+use crate::builder_tree::tests::{common_of, env, layout_world, words};
 
 /// 461 T110: a hand-in ends its tasks' starts IN ITS TREE - their marks there removed, so the hold (`speckit::holding_with`) no
 /// longer holds the lane on them - while another tree's mark of the same task, another task's and another feature's stay, and the
@@ -15,7 +15,7 @@ use crate::builder_tree::tests::{env, words, world};
 #[test]
 fn a_hand_in_ends_its_tasks_marks_in_its_tree_and_nothing_else() {
     use l7r_shared::speckit::{holding_with, marks};
-    let (dir, root) = world("done-marks");
+    let (dir, root) = layout_world("done-marks");
     commit(&root, ".gitignore", "*.profraw\n");
     let tasks = "- [ ] T01 the handed-in one\n- [ ] T02 its bundle's member\n- [ ] T03 another\n";
     commit(&root, "specs/9001-x/tasks.md", tasks);
@@ -23,7 +23,7 @@ fn a_hand_in_ends_its_tasks_marks_in_its_tree_and_nothing_else() {
     e.prewarm = false;
     let took = builder_tree::run(&words(&["take", "T01,T02", "9001"]), &root, &e);
     let b1 = PathBuf::from(took.stdout.trim());
-    let common = root.join(".git");
+    let common = common_of(&root);
     let mark = |tree: &Path, feature: &str, task: &str, tasks: &[&str]| {
         let value = serde_json::json!({"feature": feature, "task": task, "tasks": tasks});
         marks::write(&common, tree, value, "2026-11-28T11:42:00Z").unwrap();
@@ -34,7 +34,7 @@ fn a_hand_in_ends_its_tasks_marks_in_its_tree_and_nothing_else() {
     mark(&root, "9001-x", "T01", &[]);
     let starts =
         "{\"feature\": \"9001-x\", \"task\": \"T01\", \"utc\": \"2026-11-28T11:42:00Z\"}\n";
-    put(&root, ".git/task-starts.jsonl", starts);
+    put(&common, "task-starts.jsonl", starts);
     let spec = b1.join("specs/9001-x");
     let held = holding_with(&spec, "").unwrap();
     assert!(held.iter().any(|h| h.contains("T01 the handed-in one")));

@@ -74,7 +74,7 @@ const TWO: &str = "refs/heads/task/9001-T01+T02";
 /// commit there in place of the done refs, and its release leaves the tree detached.
 #[test]
 fn at_branch_a_handout_stands_on_its_branch_and_a_hand_in_keeps_its_commit_there() {
-    let (dir, root) = world("done-at-branch");
+    let (dir, root) = layout_world("done-at-branch");
     hand_in_ref(&root, "branch");
     let mut e = env(&dir);
     e.prewarm = false;
@@ -111,7 +111,7 @@ fn at_branch_a_handout_stands_on_its_branch_and_a_hand_in_keeps_its_commit_there
 /// branch the carry deletes.
 #[test]
 fn a_release_detaches_a_tree_left_on_its_branch() {
-    let (dir, root) = world("release-at-branch");
+    let (dir, root) = layout_world("release-at-branch");
     hand_in_ref(&root, "branch");
     let mut e = env(&dir);
     e.prewarm = false;
@@ -130,7 +130,7 @@ fn a_release_detaches_a_tree_left_on_its_branch() {
 /// left at); a branch holding a hand-in's commit is kept.
 #[test]
 fn a_release_drops_a_task_branch_still_at_its_start_and_keeps_one_holding_a_hand_in() {
-    let (dir, root) = world("release-drops-branch");
+    let (dir, root) = layout_world("release-drops-branch");
     hand_in_ref(&root, "branch");
     let mut e = env(&dir);
     e.prewarm = false;
@@ -172,7 +172,7 @@ fn at_done_ref_a_handout_is_detached_and_a_hand_in_keeps_its_done_refs() {
 /// is the clone's HEAD), leaves it and the tree on it; its own hand-in (`dones`) passes it over too; once handed in, it is read.
 #[test]
 fn a_task_branch_a_held_tree_stands_on_is_no_hand_in_and_is_never_deleted_under_it() {
-    let (dir, root) = world("branch-held");
+    let (dir, root) = layout_world("branch-held");
     hand_in_ref(&root, "branch");
     let mut e = env(&dir);
     e.prewarm = false;
@@ -207,7 +207,7 @@ fn a_task_branch_a_held_tree_stands_on_is_no_hand_in_and_is_never_deleted_under_
 /// the branch until this hold's hand-in replaces it, as a done ref is replaced.
 #[test]
 fn a_same_tasks_handout_leaves_an_uncarried_commit_on_its_task_branch() {
-    let (dir, root) = world("branch-kept-at-handout");
+    let (dir, root) = layout_world("branch-kept-at-handout");
     hand_in_ref(&root, "branch");
     let mut e = env(&dir);
     e.prewarm = false;
@@ -243,11 +243,11 @@ fn a_same_tasks_handout_leaves_an_uncarried_commit_on_its_task_branch() {
 /// 463 T158: a task branch git cannot check out (its ref locked) leaves the handout detached, said on its line, the handout given.
 #[test]
 fn a_branch_git_cannot_check_out_leaves_the_handout_detached_and_says_so() {
-    let (dir, root) = world("locked-branch");
+    let (dir, root) = layout_world("locked-branch");
     hand_in_ref(&root, "branch");
     let mut e = env(&dir);
     e.prewarm = false;
-    let lock = root.join(".git/refs/heads/task/9001-T01.lock");
+    let lock = common_of(&root).join("refs/heads/task/9001-T01.lock");
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
     std::fs::write(&lock, "").unwrap();
     let took = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);

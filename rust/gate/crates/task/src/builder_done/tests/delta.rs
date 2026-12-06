@@ -7,7 +7,7 @@ use l7r_gate_core::ci::fixtures::{commit, put};
 
 use super::super::delta;
 use super::{done, refused};
-use crate::builder_tree::tests::{env, words, world};
+use crate::builder_tree::tests::{env, layout_world, words};
 use crate::builder_tree::{self, Env};
 
 /// `tier/tests.rs` as lane-124's batch carried it, before its fix-up ee42b338c8.
@@ -19,7 +19,7 @@ fn held_on(
     path: &str,
     text: &str,
 ) -> (l7r_shared::tempdir::TempDir, PathBuf, Env, PathBuf) {
-    let (dir, root) = world(tag);
+    let (dir, root) = layout_world(tag);
     commit(&root, ".gitignore", "*.profraw\n");
     commit(&root, path, text);
     let mut e = env(&dir);

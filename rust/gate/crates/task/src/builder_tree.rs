@@ -350,6 +350,15 @@ pub(crate) fn tree_git_dir(tree: &Path) -> Result<PathBuf, String> {
         ),
     )?;
     let named = PathBuf::from(text(&asked.stdout));
+    // 476 T49: a pool tree stands inside the main checkout (`<checkout>/.worktrees/<role>`), so one whose `.git` file went is
+    // read by git as the checkout - never the tree's own, which a hand-in would stage, commit and reset in
+    if asked.status.success() && named.is_absolute() && !tree.join(".git").exists() {
+        return Err(format!(
+            "{} has no .git of its own - git names {}, the repository above it",
+            tree.display(),
+            named.display()
+        ));
+    }
     if asked.status.success() && named.is_absolute() {
         return Ok(named);
     }

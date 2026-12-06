@@ -98,7 +98,7 @@ fn a_found_tree_s_commit_made_elsewhere_is_kept_as_a_hand_in() {
     );
     assert!(!said.stdout.contains("make land F="), "{}", said.stdout);
     assert_eq!(git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]), sha);
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     let done = log
         .lines()
         .map(|l| serde_json::from_str::<serde_json::Value>(l).unwrap())
@@ -139,7 +139,7 @@ fn the_kind_is_the_tree_s_last_brief_since_its_take() {
             .kind()
     };
     assert_eq!(kind(), None);
-    let common = root.join(".git");
+    let common = common_of(&root);
     let brief = |holder: &str, kind: &str| {
         let line =
             serde_json::json!({"event": "brief", "tree": tree, "detail": holder, "kind": kind});
@@ -193,7 +193,7 @@ fn a_hand_in_s_done_line_names_the_commits_its_base_held_beyond_main() {
         start: "staging".to_owned(),
         base: "no-such-commit".to_owned(),
     };
-    l7r_shared::builder_pool::set_started(&root.join(".git"), &b1, &bad).unwrap();
+    l7r_shared::builder_pool::set_started(&common_of(&root), &b1, &bad).unwrap();
     assert!(super::super::pool_log::base_held(&p, &b1).is_empty());
     let mut made = Vec::new();
     for f in ["one.txt", "two.txt"] {
@@ -221,14 +221,14 @@ fn a_hand_in_s_done_line_names_the_commits_its_base_held_beyond_main() {
         start: "staging".to_owned(),
         base,
     };
-    l7r_shared::builder_pool::set_started(&root.join(".git"), &b1, &at).unwrap();
+    l7r_shared::builder_pool::set_started(&common_of(&root), &b1, &at).unwrap();
     put(&b1, "scripts/t36.py", "x = 36\n");
     git(&b1, &["add", "-A"]);
     git(&b1, &["commit", "-qm", "the hand-in"]);
     let sha = git(&b1, &["rev-parse", "HEAD"]);
     let f = super::super::found(&words(&["T01", "9001"]), &b1, "s", "").unwrap();
     assert_eq!(f.kept(&sha, Some("staged")).code, 0);
-    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     let done = log
         .lines()
         .map(|l| serde_json::from_str::<serde_json::Value>(l).unwrap())
