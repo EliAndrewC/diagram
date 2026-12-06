@@ -44,6 +44,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T265 lane-end's fix-up carry onto staging re-added a hunk staging already held: 7ed9cb4470 (fix-up r273 e9df6482fe's delta against the batch as carried, 464 T69) appended a second byte-identical copy of rust/guard/shared/src/builder_queue/repairs/tests/runner.rs's test a_runner_owned_repair_is_owed_a_tree_until_a_tree_holds_its_tasks (31 lines, E0428), ejecting check-1352 and costing repair r275; the carry should drop a delta hunk whose added text already stands at that place
       research: rendering
+- [ ] T266 measure fixup-builders: mark each lint --fix crate unchanged since its last clean lint in the same builder, from the transcript's edits (Edit, Write, sed -i paths), so T262's saving is read per window not by hand - T264's run over 2026-12-06 00:00-06:20Z counted 86.5 of 142.5 fix-up builder minutes in lint --fix steps (4 builders) and 17 runs again with an earlier run's targets and crates, which cannot tell iteration from waste (rust/gate/crates/measure/src/measure/fixup_builders.rs; dev/measurements/2026-12-06/468-t264-fixup-builders/results.md)
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

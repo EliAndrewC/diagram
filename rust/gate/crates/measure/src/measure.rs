@@ -12,6 +12,7 @@ pub mod events;
 pub mod feature_report;
 pub mod figures;
 pub mod fix_yield;
+pub mod fixup_builders;
 pub mod fixup_reruns;
 pub mod fresh_tally;
 pub mod gatecost;
@@ -115,6 +116,8 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("cover-builds") => cover_builds::cli(rest, tool_yield::now()),
         // the partial re-run's table, a batch with a fix-up at a time (468 T251, 468 T223's method)
         Some("fixup-reruns") => fixup_reruns::cli(rest, root, tool_yield::now()),
+        // a fix-up builder's minutes by make target, its steps, rest, kills and repeats (468 T264, 468 T252's method)
+        Some("fixup-builders") => fixup_builders::cli(rest, &home(), tool_yield::now()),
         // the past features' measurement scripts that still run (feature 449 T139, `ask:449-phase3-remainder` Q4), from the tree's
         // top and the working directory, as each script read one or the other
         Some("spec") => spec::cli(rest, root, &std::env::current_dir().unwrap_or_default()),
@@ -127,7 +130,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         ),
         _ => reply(
             String::new(),
-            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | compare | tier-counts | handover | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | reads | pool-count | holders | tree-idle | hook-output | cover-builds | fixup-reruns | audit | spec\n"
+            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | compare | tier-counts | handover | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | reads | pool-count | holders | tree-idle | hook-output | cover-builds | fixup-reruns | fixup-builders | audit | spec\n"
                 .to_owned(),
             2,
         ),
@@ -199,5 +202,6 @@ mod tests {
         assert_eq!(ask(&["handover"]), 2);
         std::fs::write(dir.join("lane.jsonl"), "").unwrap();
         assert_eq!(ask(&["fixup-reruns", "--lane", &there]), 0);
+        assert_eq!(ask(&["fixup-builders", "--common", &there]), 2);
     }
 }

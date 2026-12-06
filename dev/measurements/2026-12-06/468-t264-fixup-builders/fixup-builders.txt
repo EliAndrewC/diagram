@@ -1,0 +1,78 @@
+fix-up builders 2026-12-06T00:00:00Z..2026-12-06T06:20:55Z (a lane dispatch of a fix-up repair in the window; 468 T252's method): 5
+r267  batch lane-221  tree /diagram/.worktrees/b1  pid 3425655
+  briefed 01:46:49, dispatched 01:46:54, fixed 02:07:38: 20.7 min
+  transcript /home/agent/.claude/projects/-diagram--worktrees-b1/23862967-d109-4a79-a64e-ee06a5be8d82.jsonl
+  run  target  crates  start-end  s  how  steps (min)
+  1  lint-fix  lane,rustc,task  01:48:47-01:51:36  169  moved at its timeout, completed  lint --fix 2.4 (lane 1.3, rustc 0.4, task 0.7), wait 0.4
+  2  lint-fix  rustc  01:51:59-01:53:37  98  background, completed  lint --fix 0.5 (rustc 0.5), wait 0.3
+  3  rust-test  shared  01:52:17-01:53:05  48  background, completed  wait 0.0, build 0.8, test 0.0
+  4  lint-fix  lane,rustc,task,shared  01:54:23-01:58:31  247  background, completed  lint --fix 4.1 (lane 1.2, rustc 0.3, task 0.7, shared 1.9), wait 0.0
+  5  builder-done  -  01:58:45-01:58:45  1  background, completed  -
+  6 (= 5)  builder-done  -  01:58:59-01:59:00  1  background, completed  -
+  7  crate-checks  shared  02:02:17-02:06:42  265  background, completed  lint --fix 1.9 (shared 1.9), wait 0.3, build 0.8, test 0.1, cover-build 1.0, cover-run 0.3
+  8 (= 6)  builder-done  -  02:06:51-02:07:35  43  background, completed  wait 0.5
+  by target, min (runs): builder-done 0.7 (3), crate-checks 4.4 (1), lint-fix 8.6 (3), rust-test 0.8 (1)
+  the model's rest: 7.0 min of 20.7 (dispatch to fixed less the runs' union)
+  killed 0, again 2 (an earlier run's targets and crates), 0 of them after a kill, blocked by a hook 1
+r268  batch lane-222  tree /diagram/.worktrees/b3  pid 546037
+  briefed 02:34:53, dispatched 02:35:09, fixed 02:57:25: 22.3 min
+  transcript /home/agent/.claude/projects/-diagram--worktrees-b3/ffb08f9a-ed2e-4bd8-a6f6-ee5ba4921a12.jsonl
+  run  target  crates  start-end  s  how  steps (min)
+  1  guard-edit  -  02:35:42-02:36:34  52  done  -
+  2 (= 1)  guard-edit  -  02:36:58-02:37:01  3  done  -
+  3 (= 2)  guard-edit  -  02:37:03-02:37:03  1  done  -
+  4  rust-test  shared  02:37:17-02:40:53  216  moved at its timeout, completed  wait 1.1, build 2.3, test 0.0
+  5  lint-fix+crate-checks  shared  02:40:57-02:50:04  546  moved at its timeout, completed  lint --fix 7.1 (shared 4.9, task 2.2), build 0.3, test 0.1, cover-build 1.5, cover-run 0.1
+  6  crate-checks  task  02:50:21-02:52:05  104  done  lint --fix 1.5 (task 1.5), cover-build 0.0, cover-run 0.2
+  7  rust-test  task  02:52:22-02:52:25  2  done  -
+  8 (= 7)  rust-test  task  02:52:26-02:52:28  1  done  -
+  9 (= 6)  crate-checks  task  02:52:47-02:54:38  111  done  lint --fix 1.6 (task 1.6), cover-build 0.0, cover-run 0.1
+  10  task-add  -  02:54:42-02:54:43  1  done  -
+  11  builder-done  -  02:54:47-02:57:21  154  done  wait 2.1
+  by target, min (runs): builder-done 2.6 (1), crate-checks 3.6 (2), guard-edit 0.9 (3), lint-fix+crate-checks 9.1 (1), rust-test 3.7 (3), task-add 0.0 (1)
+  the model's rest: 2.4 min of 22.3 (dispatch to fixed less the runs' union)
+  killed 0, again 4 (an earlier run's targets and crates), 0 of them after a kill, blocked by a hook 1
+r270  batch lane-223  tree /diagram/.worktrees/b1  pid 2444760
+  briefed 03:16:29, dispatched 03:16:32, fixed 03:34:30: 18.0 min
+  transcript /home/agent/.claude/projects/-diagram--worktrees-b1/b6e975e5-8552-4c21-98ec-f3d1015bddd4.jsonl
+  run  target  crates  start-end  s  how  steps (min)
+  1  crate-checks  task,guard  03:17:24-03:31:09  825  moved at its timeout, completed  lint --fix 5.1 (guard 3.1, task 2.0), wait 2.1, build 1.3, test 0.5, cover-build 4.4, cover-run 0.4
+  2  lint-fix  lane  03:31:14-03:33:45  151  done  lint --fix 2.5 (lane 2.5)
+  3  builder-done  -  03:33:50-03:33:52  3  done  -
+  4 (= 3)  builder-done  -  03:33:56-03:33:57  1  done  -
+  5 (= 4)  builder-done  -  03:34:02-03:34:25  24  done  -
+  by target, min (runs): builder-done 0.5 (3), crate-checks 13.8 (1), lint-fix 2.5 (1)
+  the model's rest: 1.2 min of 18.0 (dispatch to fixed less the runs' union)
+  killed 0, again 2 (an earlier run's targets and crates), 0 of them after a kill, blocked by a hook 1
+r273  batch lane-224  tree /diagram/.worktrees/b4  pid 1092886
+  briefed 04:16:07, dispatched 04:16:13, fixed 05:37:44: 81.5 min
+  transcript /home/agent/.claude/projects/-diagram--worktrees-b4/a0531a2e-761e-4a57-b64d-1f92705fbf3d.jsonl
+  run  target  crates  start-end  s  how  steps (min)
+  1  lint-fix  land,measure  04:16:52-04:26:25  572  done  lint --fix 9.5 (land 4.3, measure 5.2), wait 1.6
+  2 (= 1)  lint-fix  land,measure  04:26:43-04:31:08  264  done  lint --fix 4.4 (measure 2.7, land 1.7)
+  3 (= 2)  lint-fix  land,measure  04:31:15-04:36:26  311  done  lint --fix 5.2 (measure 2.5, land 2.6)
+  4  builder-done  -  04:36:33-04:36:38  5  done  -
+  5 (= 4)  builder-done  -  04:36:41-04:36:45  3  done  -
+  6  lint-fix  rustc,task,shared  04:36:55-04:43:00  365  done  lint --fix 5.9 (rustc 1.0, task 2.4, shared 2.6)
+  7  lint-fix  land,measure,rustc,task,shared  04:43:50-04:59:46  956  moved at its timeout, completed  lint --fix 14.1 (rustc 1.2, task 1.3, shared 4.7, measure 4.6, land 2.2), wait 1.8
+  8  crate-checks  measure,shared  05:01:59-05:16:02  843  moved at its timeout, completed  lint --fix 7.4 (measure 2.0, shared 5.4), wait 0.0, build 6.3, test 0.3
+  9 (= 8)  crate-checks  measure,shared  05:16:19-05:26:19  600  background, killed  lint --fix 6.4 (measure 3.4, shared 3.1), wait 0.0, build 0.5, test 0.2, cover-build 1.7
+  10 (= 9)  crate-checks  measure,shared  05:28:09-05:36:14  484  background, completed  lint --fix 6.9 (measure 3.6, shared 3.3), cover-build 0.8, cover-run 0.3
+  11 (= 5)  builder-done  -  05:36:26-05:37:36  70  done  wait 0.9
+  by target, min (runs): builder-done 1.3 (3), crate-checks 32.1 (3), lint-fix 41.1 (5)
+  the model's rest: 6.9 min of 81.5 (dispatch to fixed less the runs' union)
+  killed 1 (9), again 6 (an earlier run's targets and crates), 1 of them after a kill, blocked by a hook 3
+r274  batch lane-225  tree /diagram/.worktrees/b2  pid 1476469
+  briefed 06:12:28, dispatched 06:12:30, fixed -: - min
+  transcript /home/agent/.claude/projects/-diagram--worktrees-b2/d7a435c9-52c0-45ea-b062-95bb26cf2716.jsonl
+  run  target  crates  start-end  s  how  steps (min)
+  1  lint-fix  lane  06:12:47-06:15:40  173  done  lint --fix 2.9 (lane 2.9)
+  2 (= 1)  lint-fix  lane  06:15:43-06:17:11  87  background, failed  lint --fix 1.5 (lane 1.5)
+  3 (= 2)  lint-fix  lane  06:17:23-06:19:02  100  background, completed  lint --fix 1.7 (lane 1.7)
+  4  builder-done  -  06:19:08-06:19:09  2  done  -
+  5 (= 4)  builder-done  -  06:19:14-06:19:15  1  done  -
+  6  lint-fix  guard,shared  06:20:12-?  -  background, no end seen  lint --fix 0.0 (shared 0.0), wait 0.2
+  by target, min (runs): builder-done 0.1 (2), lint-fix 6.0 (4)
+  the model's rest: - min of - (dispatch to fixed less the runs' union)
+  killed 0, again 3 (an earlier run's targets and crates), 0 of them after a kill, blocked by a hook 2
+window: 142.5 min dispatch to fixed; by target, min (runs): builder-done 5.1 (12), crate-checks 53.9 (7), guard-edit 0.9 (3), lint-fix 58.2 (13), lint-fix+crate-checks 9.1 (1), rust-test 4.5 (4), task-add 0.0 (1); the model's rest 17.6 min; killed 1, again 17 (1 after a kill)

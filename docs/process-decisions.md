@@ -1421,6 +1421,14 @@ harness's 10-minute background limit and run again), clippy 76% of the whole; la
 (`lint --fix` re-linted unchanged crates, 14.4 min in r273), T263 (refuse a builder's background make, 9.9 min in r273, 2 kills in
 79 transcripts), T264 (`measure fixup-builders`).
 
+**The fix-up builder measured by a tool** (468 T264, 2026-12-06 ~06:20Z;
+`dev/measurements/2026-12-06/468-t264-fixup-builders/results.md`, its output `fixup-builders.txt`): `make fixup-builders` reads
+every lane fix-up builder of a window - its transcript's make runs, each run's steps from its `Phase` lines, minutes by make
+target, the model's rest, runs killed or repeated - and gives T252's hand figures back (r273 lint-fix 41.1 over 5 runs,
+crate-checks 32.1 over 3, builder-done 1.3, one kill; r270 13.8, 2.5, 0.5). Over the 4 fix-ups finished 00:00-06:20Z (142.5 min),
+`lint --fix` steps took 86.5 min (61%), 37.9 of it inside `make crate-checks`. No new lever priced beyond T262 and T263; filed 468
+T266, the tool marking a crate unchanged since its last clean lint, so T262's saving is read per window.
+
 ## One repair builder for promotion's ejected commits (the GM, 2026-12-05)
 
 **DECIDED** (the GM, ~18:00Z, dictated: "I actually would like you to make this change now before we move forward"), after he
