@@ -44,7 +44,7 @@ still held, to 18,555 bytes (observed 2026-12-06, method: `wc -c` before the mov
   `make plan-section T=T158 F=449` still prints it, and this feature's `plan.md` points to it by that command (the coordinator's
   ruling, 2026-12-06). **T158's plan review verdict is carried** (the coordinator's ruling, 2026-12-06: "Carry T158's review
   verdict into 478 beside the moved task"): one line in T01's plan section states it - CLEAR, spec-fidelity, 2026-11-22, its 16
-  decisions and two narrowings ruled legitimate - as 449's verdict on the section as 449 held it, its row staying at
+  decisions, two of them narrowings ruled legitimate - as 449's verdict on the section as 449 held it, its row staying at
   `tasks.T158` in 449's `plan-review.json`. **A choice, the session's:** the line rather than a ledger row in a `plan-review.json`
   of this feature's, since the row's `section_sha256` hashes 449's `### T158` heading and the renumbered section would not match it.
 
@@ -60,7 +60,7 @@ still held, to 18,555 bytes (observed 2026-12-06, method: `wc -c` before the mov
   from its `tasks.md`. Leaving them where they are is the session's ruling (the dispatch of 2026-12-06), not the GM's words.
 
 - **FR-005 No box dropped.** Each of the three boxes in 449's `tasks.md` is ticked at the move with the pointer `moved to 478 T<n>`,
-  the task as filed kept on that line: T437 and T438 by `make task-withdraw`, T158 by `make tick NOTE="moved to 478 T01"`, since a
+  the task as filed kept on that line: T437 and T438 by `make task-withdraw`, T158 by `make tick` with a note naming `moved to 478 T01`, since a
   withdrawal refuses a task whose plan section carries a review verdict and no code lands for a move (the coordinator's ruling,
   2026-12-06, on the precedent of 464 T179, 467 T61 and 475). 449's `tasks.md` says in one paragraph what moved. The pointer, the
   paragraph and the no-drop rule are the session's (`request.md`: "each with its plan section and a pointer from its old box, none
