@@ -59,6 +59,13 @@ fn lines_the_other_text_already_inserted_at_the_place_are_not_inserted_twice() {
     let changed = "- [ ] T166\n      research: rendering\n- [ ] T168 f293\n      research: rendering\n- [ ] T169 f294\n      research: rendering\n- [ ] GM review\n";
     let laid = lay(&scratch("lay-twice"), head, base, changed).unwrap();
     assert_eq!(laid.as_deref(), Some(changed));
+    // 468 T271 (lane-226's f295): the session committed the carry's SECOND box first; T166's `research` line before T169 in head is
+    // not T168's, so the lookback over a non-blank line kept T168 without its own `research` line; T168 is put whole before the
+    // GM's line, after the session's T169, as the other writer's box between is above
+    let head = "- [ ] T166\n      research: rendering\n- [ ] T169 f294\n      research: rendering\n- [ ] GM review\n";
+    let laid = lay(&scratch("lay-twice"), head, base, changed).unwrap();
+    let want = "- [ ] T166\n      research: rendering\n- [ ] T169 f294\n      research: rendering\n- [ ] T168 f293\n      research: rendering\n- [ ] GM review\n";
+    assert_eq!(laid.as_deref(), Some(want));
     // the plan's stubs at its end, each its blank line, heading, body and two blank lines, as plan.md held them
     let head = "# P\n\n\n\n### T168 (why)\n- a\n\n\n";
     let changed = format!("{head}\n### T169 (why)\n- a\n\n\n");

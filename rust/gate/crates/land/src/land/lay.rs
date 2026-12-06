@@ -86,7 +86,10 @@ fn inserted(onto: &str, base: &str, changed: &str) -> Option<String> {
 /// `run` without the lines `onto` already holds (468 T267; lane-217's 470 T138 and lane-225's 470 T168, 2026-12-05 and -06: the
 /// session committed the carry's first box before the carry committed both, and the box stood twice): a task's line - its box or
 /// its plan heading, [`names_task`] - new to `base` and found once in `onto` is already laid, with the run's lines beside it that
-/// stand beside it there in the same order. Only a task's line seeds it: a blank line or a table's rule found once is no filing.
+/// stand beside it there in the same order - after it any line, before it only blank lines (a plan stub's separators; 468 T271,
+/// lane-226's f295: the session committed the carry's SECOND box first, and the line above that box in `onto` - the box before's
+/// `research` line - matched the first box's own, which was dropped). Only a task's line seeds it: a blank line or a table's rule
+/// found once is no filing.
 fn fresh<'a>(run: &[&'a str], onto: &[&str], base: &[&str]) -> Vec<&'a str> {
     let mut keep = vec![true; run.len()];
     for s in 0..run.len() {
@@ -96,7 +99,9 @@ fn fresh<'a>(run: &[&'a str], onto: &[&str], base: &[&str]) -> Vec<&'a str> {
             continue;
         };
         let back = (1..=s.min(p))
-            .take_while(|&b| keep[s - b] && run[s - b] == onto[p - b])
+            .take_while(|&b| {
+                keep[s - b] && run[s - b].trim().is_empty() && run[s - b] == onto[p - b]
+            })
             .count();
         let ahead = (s..run.len())
             .zip(p..onto.len())
