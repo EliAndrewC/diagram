@@ -81,3 +81,5 @@ T74 fix crates=- files=.claude/settings.json waits=T72 note=the .clones glob goe
 T76 fix crates=rust/guard/shared files=rust/guard/shared/src/session.rs waits=T72 note=session.rs's .clones cut, after R0
 T77 fix crates=rust/gate/crates/author files=rust/gate/crates/author/src/claim.rs waits=T02 note=claim.rs's .clones scan, before R0; after T02 (same file)
 T80 fix crates=rust/guard/shared files=rust/guard/shared/src/builder_pool.rs waits=T72 note=builder_pool.rs across()'s .clones walk, after R0
+T78 fix crates=rust/guard/shared,rust/gate/crates/ci files=rust/guard/shared/src/tiers.rs,rust/gate/crates/ci/src/ci/switches/tests.rs note=switches heading's 'clone' wording
+T79 fix crates=rust/gate/crates/measure files=rust/gate/crates/measure/src/measure/events.rs waits=T39 note=measure's session-clone log readers; after T39 (same crate)
