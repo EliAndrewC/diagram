@@ -104,6 +104,7 @@ fn report_with(name: &str, extra: &str) -> String {
     let d = crate::checks::scratch(name);
     let git = d.join("root/.git");
     std::fs::create_dir_all(git.join("l7r-events")).unwrap();
+    crate::layout_world::coordinator_of(&d.join("root"));
     let text = lines().iter().fold(String::new(), |mut t, v| {
         let _ = writeln!(t, "{v}");
         t

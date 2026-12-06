@@ -78,25 +78,15 @@ pub fn guard_rows(guard_log: &Path) -> Vec<Row> {
     out
 }
 
-/// Every clone's git directory beside the mirror's, where the event and usage logs live (`git_dirs`): `glob`'s `*` takes no dot name.
-/// The mirror is the layout resolver's main checkout (463 T056): today `/diagram` for a clone or a tree beside one, and in the develop
-/// branch layout for any `.worktrees/<role>`, whose `.git` is a FILE. A directory is listed only where it owns its git directory (a
-/// clone, the mirror), as the Python's `.git` directory test kept it: a worktree, whose git directory is its clone's, never.
+/// The main checkout's git directory, where the event and usage logs live (`git_dirs`): the layout resolver's main checkout (463
+/// T056), whose `.git` every `.worktrees/<role>` names through its `.git` FILE. A directory is listed only where it owns its git
+/// directory, as the Python's `.git` directory test kept it: a worktree, whose git directory is the checkout's, never. The session
+/// clones under `<checkout>/.clones/`, read beside it until 476 T41, stand no more in the new shape (476 T79's reading).
 #[must_use]
 pub fn git_dirs(root: &Path) -> Vec<PathBuf> {
     let base = l7r_shared::layout::Layout::of(root)
         .map_or_else(|| root.to_path_buf(), |l| l.main_checkout());
-    let mut dirs: Vec<PathBuf> = own_git_dir(&base).into_iter().collect();
-    for e in std::fs::read_dir(base.join(".clones"))
-        .into_iter()
-        .flatten()
-        .flatten()
-    {
-        if !e.file_name().to_string_lossy().starts_with('.') && e.path().is_dir() {
-            dirs.extend(own_git_dir(&e.path()));
-        }
-    }
-    dirs
+    own_git_dir(&base).into_iter().collect()
 }
 
 /// The git directory `dir` owns - the resolver's common directory where `dir` is its owner - else None: a worktree (its `.git` a

@@ -233,6 +233,7 @@ fn world_with(name: &str, more: &[Value]) -> (l7r_shared::tempdir::TempDir, Stri
     let d = crate::checks::scratch(name);
     let git = d.join("root/.git");
     std::fs::create_dir_all(git.join("l7r-events")).unwrap();
+    crate::layout_world::coordinator_of(&d.join("root"));
     let text = lines().iter().chain(more).fold(String::new(), |mut t, v| {
         let _ = writeln!(t, "{v}");
         t

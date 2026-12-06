@@ -82,6 +82,7 @@ fn report_since(
         .status()
         .unwrap();
     assert!(ok.success());
+    crate::layout_world::coordinator_of(&d);
     put(&d, "specs/901-s/tasks.md", "- [ ] T05\n- [ ] T06\n");
     put(&d, ".git/l7r-events/901-s.jsonl", &jsonl(own));
     put(&d, ".git/l7r-events/900-o.jsonl", &jsonl(other));

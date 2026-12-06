@@ -482,12 +482,12 @@ fn a_run_keeps_its_failure_and_a_carry_its_tree() {
         // the carry's own line, inside its run: its tree
         ev(
             &json!({"t": at("08:01:09"), "ev": "Phase", "src": "overlap", "step": "carry", "sid": "s", "make": "carry",
-            "t0": at("08:01:02"), "t1": at("08:01:09"), "clone": "/x/.clones/c", "code": 0}),
+            "t0": at("08:01:02"), "t1": at("08:01:09"), "clone": "/x/.worktrees/c", "code": 0}),
         ),
         // another session's carry line in the same span names no tree of this one's
         ev(
             &json!({"t": at("08:00:09"), "ev": "Phase", "src": "overlap", "step": "carry", "sid": "other", "make": "carry",
-            "t0": at("08:00:02"), "t1": at("08:00:09"), "clone": "/x/.clones/d", "code": 0}),
+            "t0": at("08:00:02"), "t1": at("08:00:09"), "clone": "/x/.worktrees/d", "code": 0}),
         ),
     ];
     let (none, no_stops) = (HashMap::new(), HashMap::new());

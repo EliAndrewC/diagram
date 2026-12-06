@@ -1,4 +1,4 @@
-//! The command over two clones' logs of two features: one table across them, the landed tasks each with its tables, the rest of the
+//! The command over the one store's logs of two features: one table across them, the landed tasks each with its tables, the rest of the
 //! window apart, and the programs read from the session's and its builder's transcripts.
 
 use std::fmt::Write as _;
@@ -46,10 +46,10 @@ pub(super) fn world() -> (l7r_shared::tempdir::TempDir, String) {
     let mut all = stream;
     all.extend(aside);
     put(&d, "root/.git/l7r-events/451-x.jsonl", &all);
-    // another clone's session under another feature, its landing of a task numbered like this feature's
+    // another session under another feature, in the one store, its landing of a task numbered like this feature's
     put(
         &d,
-        "clones/c1/.git/l7r-events/449-z.jsonl",
+        "root/.git/l7r-events/449-z.jsonl",
         &[
             ev(
                 &json!({"t": "2026-11-25T10:01:00Z", "sid": "s2", "ev": "UserPromptSubmit", "task": "T1"}),
@@ -72,6 +72,7 @@ pub(super) fn world() -> (l7r_shared::tempdir::TempDir, String) {
         tu("b3", "until [ -s /tmp/x ]; do sleep 5; done"),
     )
     .unwrap();
+    crate::layout_world::coordinator_of(&d.join("root"));
     let root = d.join("root").display().to_string();
     (d, root)
 }
@@ -221,7 +222,7 @@ fn a_landed_task_started_before_the_read_back_is_named() {
     let none = run("1h");
     assert!(
         none.contains("## 449-z T1 (landed 10:02; no start recorded: its time before 2026-11-25T09:01:00Z may be missing)")
-            && none.contains("`BACK=` reads further): 451-x T1, 449-z T1 -")
+            && none.contains("`BACK=` reads further): 449-z T1, 451-x T1 -")
     );
     // its first start counts (a restart is not its start), from any tree's record
     let line = |f: &str, t: &str, at: &str| ev(&json!({"feature": f, "task": t, "utc": at}));
@@ -233,12 +234,9 @@ fn a_landed_task_started_before_the_read_back_is_named() {
             line("451-x", "T1", "2026-11-25T08:00:00Z"),
             // a line with no time is no start
             ev(&json!({"feature": "449-z", "task": "T1"})),
+            // the other feature's start, in the same one store
+            line("449-z", "T1", "2026-11-25T10:00:30Z"),
         ],
-    );
-    put(
-        &d,
-        "clones/c1/.git/task-starts.jsonl",
-        &[line("449-z", "T1", "2026-11-25T10:00:30Z")],
     );
     let one = run("1h");
     for want in [
@@ -526,34 +524,9 @@ fn a_scratch_slot_wait_is_left_out_and_counted_in_the_footnote() {
     assert!(!out.contains("| waiting on a build slot |"), "{out}");
 }
 
-#[test]
-fn a_git_directory_is_read_through_one_tree_however_many_reach_it() {
-    // a clone, two pool trees of it (worktrees: a `.git` file naming the clone's git directory as their common one), another clone
-    let d = crate::checks::scratch("task-time-bases");
-    let clones = d.join("clones");
-    let clone = clones.join("c");
-    std::fs::create_dir_all(clone.join(".git")).unwrap();
-    for w in ["c-b1", "c-b2"] {
-        let own = clone.join(".git/worktrees").join(w);
-        std::fs::create_dir_all(&own).unwrap();
-        std::fs::write(own.join("commondir"), "../..\n").unwrap();
-        std::fs::create_dir_all(clones.join(w)).unwrap();
-        std::fs::write(
-            clones.join(w).join(".git"),
-            format!("gitdir: {}\n", own.display()),
-        )
-        .unwrap();
-    }
-    std::fs::create_dir_all(clones.join("e/.git")).unwrap();
-    // the report run from a pool tree: its clone's directory once, through the tree first named, and the other clone's
-    assert_eq!(
-        bases(&clones.join("c-b1"), &clones),
-        [clones.join("c-b1"), clones.join("e")]
-    );
-}
-
 /// THE DEVELOP BRANCH LAYOUT (463 T056): the root is a worktree under `<checkout>/.worktrees/` (its `.git` a FILE), no `.clones/`
-/// stands, and every tree's logs are the main checkout's git directory's - read once, from the resolver's common directory.
+/// stands, and every tree's logs are the main checkout's git directory's - read once, from the resolver's common directory, however
+/// many trees reach it (476 T41: the session clone's case of one clone and its pool trees removed with that shape).
 #[test]
 fn a_layout_tree_reads_the_checkout_s_logs_once() {
     let d = crate::checks::scratch("task-time-layout");
@@ -566,16 +539,10 @@ fn a_layout_tree_reads_the_checkout_s_logs_once() {
         std::fs::write(gd.join("commondir"), "../..\n").unwrap();
         std::fs::write(at.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
     };
-    let coordinator = main.join(".worktrees/coordinator");
+    std::fs::create_dir_all(&common).unwrap();
+    let coordinator = crate::layout_world::coordinator_of(&main);
     tree(&coordinator, "coordinator");
     tree(&main.join(".worktrees/b1"), "b1");
-    let entry = l7r_shared::builder_pool::Tree {
-        tree: coordinator.clone(),
-        feature: String::new(),
-        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
     put(
         &main,
         ".git/l7r-events/463-x.jsonl",
