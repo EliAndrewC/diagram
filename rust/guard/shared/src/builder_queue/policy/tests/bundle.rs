@@ -16,7 +16,7 @@ fn with(tag: &str, boxes: &str) -> (crate::tempdir::TempDir, std::path::PathBuf)
     answered(&clone);
     put(&clone.join("specs/461-landing-lane/tasks.md"), boxes);
     put(&clone.join("Makefile"), MAKEFILE);
-    std::fs::create_dir_all(dir.join("b1")).unwrap();
+    std::fs::create_dir_all(clone.join(".worktrees/b1")).unwrap();
     (dir, clone)
 }
 

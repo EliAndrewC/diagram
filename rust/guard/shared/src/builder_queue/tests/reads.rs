@@ -7,14 +7,14 @@ use super::*;
 /// The Stop guard's free tree belongs to no feature: a later queue's performance entry is named before an earlier queue's other one.
 #[test]
 fn the_idle_rule_names_a_performance_entry_of_any_queue_first() {
-    let (dir, clone) = world("perf-idle", "T3 fix files=a\n", POOL);
+    let (_dir, clone) = world("perf-idle", "T3 fix files=a\n", POOL);
     put(&clone.join("specs/452-y/queue.txt"), "T4 fix files=b\n");
     put(
         &clone.join("specs/452-y/tasks.md"),
         "- [ ] T4 [perf] the faster suite\n",
     );
     let want = Idle {
-        tree: dir.join("c-b1"),
+        tree: clone.join(".worktrees/b1"),
         tasks: "452 T4".to_owned(),
         command: "make builder-brief T=T4 F=452 KIND=fix ENTRY=1".to_owned(),
         flag: String::new(),
@@ -97,7 +97,7 @@ const STARTED: &str =
 /// among them - quiets it; a queue that cannot be parsed names none of its feature's tasks.
 #[test]
 fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_writes_one() {
-    let (dir, clone) = world("unlisted", "T3 fix files=a waits=session\n", POOL);
+    let (_dir, clone) = world("unlisted", "T3 fix files=a waits=session\n", POOL);
     let common = clone.join(".git");
     put(&common.join("task-starts.jsonl"), STARTED);
     put(&clone.join("Makefile"), "queue-add:\nland:\n");
@@ -120,7 +120,7 @@ fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_wr
     assert_eq!(names("451"), both);
     // the Stop guard: nothing READY (T3 waits on the session), and still held, naming them
     let want = Idle {
-        tree: dir.join("c-b1"),
+        tree: clone.join(".worktrees/b1"),
         tasks: String::new(),
         command: String::new(),
         flag: String::new(),
@@ -370,7 +370,7 @@ fn at_staged_the_queue_reads_staging_s_tasks_as_the_brief_does_and_the_clone_s_o
 // GUARD_EDIT_OK: feature 463 T006 - the queue's common directory read through the layout resolver, both shapes
 /// 463 T006 (FR-008): in the develop branch layout the coordinator's tree is a worktree (`/diagram/.worktrees/coordinator`) whose
 /// `.git` is a file, so `<tree>/.git/builder-pool.json` is nothing there: the queue resolves the common directory (`/diagram/.git`)
-/// and reads the pool's registry from it, and the idle rule and the policy's ranking see the free tree as in today's clone.
+/// and reads the pool's registry from it, and the idle rule and the policy's ranking see the free tree.
 #[test]
 fn in_the_new_layout_the_coordinator_s_tree_reads_the_pool_of_the_checkout() {
     let dir = TempDir::new("builder-queue-layout");
@@ -423,9 +423,8 @@ fn in_the_new_layout_the_coordinator_s_tree_reads_the_pool_of_the_checkout() {
     assert!(matches!(idle(&coord, 2), Verdict::Idle(_)));
     assert_eq!(idle(&coord, 1), Verdict::Quiet);
     assert_eq!(common_of(&coord), common);
-    // today's clone: its own `.git` directory, the answer as before; a tree with none is never resolved upward
-    let (_d, clone) = world("layout-today", "T3 fix files=a\n", POOL);
-    assert_eq!(common_of(&clone), clone.join(".git"));
+    // the checkout: its own `.git` directory; a tree with none is never resolved upward
+    assert_eq!(common_of(&checkout), common);
     let bare = dir.join("bare");
     assert_eq!(common_of(&bare), bare.join(".git"));
 }

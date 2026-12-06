@@ -58,25 +58,3 @@ fn in_the_new_layout_the_ranking_reads_the_held_trees_of_the_checkout_s_pool() {
     assert_eq!(r.held, vec![tree(&b0, "451", &["T3"])]);
     assert_eq!(names(&r.work), vec!["451 T4".to_owned()]);
 }
-
-/// Today's clone, its `.git` a directory: the same pool read at `<clone>/.git`, the same ranking.
-#[test]
-fn in_today_s_clone_the_ranking_reads_the_held_trees_of_its_own_pool() {
-    let dir = TempDir::new("policy-layout-today");
-    let clone = std::fs::canonicalize(dir.path()).unwrap().join("c");
-    std::fs::create_dir_all(&clone).unwrap();
-    git(&clone, &["init", "-q"]);
-    put(
-        &clone.join("specs/451-x/tasks.md"),
-        "- [x] T1 landed\n- [ ] T3 open\n- [ ] T4 open\n",
-    );
-    put(
-        &clone.join("specs/451-x/queue.txt"),
-        "T3 fix jobs=1 files=a\nT4 fix jobs=1 files=b\n",
-    );
-    let b0 = format!("{}-b0", clone.display());
-    crate::builder_pool::write(&clone.join(".git"), &[tree(&b0, "451", &["T3"])]).unwrap();
-    let r = ranked(&clone, "");
-    assert_eq!(r.held, vec![tree(&b0, "451", &["T3"])]);
-    assert_eq!(names(&r.work), vec!["451 T4".to_owned()]);
-}

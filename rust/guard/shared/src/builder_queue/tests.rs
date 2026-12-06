@@ -342,7 +342,7 @@ fn an_alone_task_in_flight_holds_every_other_back_and_no_ready_entry_says_why() 
     );
 }
 
-/// A clone with a queue, a pool of two trees and a done commit kept under its ref.
+/// A checkout with a queue, a pool of two trees under its `.worktrees/` and a done commit kept under its ref.
 fn world(tag: &str, queue: &str, pool: &str) -> (TempDir, PathBuf) {
     let dir = TempDir::new(&format!("builder-queue-{tag}"));
     let clone = dir.join("c");
@@ -359,13 +359,13 @@ fn world(tag: &str, queue: &str, pool: &str) -> (TempDir, PathBuf) {
     );
     let done = clone.join("specs/451-x/tasks-done.md");
     put(&done, "- [x] T9 archived by its tick\n");
-    std::fs::create_dir_all(dir.join("c-b1")).unwrap();
-    let pool = pool.replace("<D>", &dir.to_string_lossy());
+    std::fs::create_dir_all(clone.join(".worktrees/b1")).unwrap();
+    let pool = pool.replace("<C>", &clone.to_string_lossy());
     put(&clone.join(".git/builder-pool.json"), &pool);
     (dir, clone)
 }
 
-const POOL: &str = r#"{"trees": [{"tree": "<D>/c-b0", "feature": "451", "tasks": ["T5"], "since": ""}, {"tree": "<D>/c-b1", "feature": "", "tasks": [], "since": ""}]}"#;
+const POOL: &str = r#"{"trees": [{"tree": "<C>/.worktrees/b0", "feature": "451", "tasks": ["T5"], "since": ""}, {"tree": "<C>/.worktrees/b1", "feature": "", "tasks": [], "since": ""}]}"#;
 
 #[test]
 fn the_facts_are_read_from_the_clone() {
@@ -477,13 +477,13 @@ fn the_recorded_builder_count_is_read_by_the_queue_and_the_pool_and_the_environm
 
 #[test]
 fn a_free_tree_with_a_ready_entry_under_the_count_is_idle() {
-    let (dir, clone) = world(
+    let (_dir, clone) = world(
         "idle",
         "T1 fix files=a\nT3 fix jobs=1 crates=rust/guard files=a\n",
         POOL,
     );
     let idles = Idle {
-        tree: dir.join("c-b1"),
+        tree: clone.join(".worktrees/b1"),
         tasks: "451 T3".to_owned(),
         command: "make builder-brief T=T3 F=451 KIND=fix JOBS=1 CRATE=\"rust/guard\" ENTRY=1"
             .to_owned(),
@@ -509,7 +509,7 @@ fn a_free_tree_with_a_ready_entry_under_the_count_is_idle() {
     // the count reached: one tree is held
     assert_eq!(idle(&clone, 1), Verdict::Quiet);
     // the free tree gone from disk
-    std::fs::remove_dir(dir.join("c-b1")).unwrap();
+    std::fs::remove_dir(clone.join(".worktrees/b1")).unwrap();
     assert_eq!(idle(&clone, 3), Verdict::Quiet);
 }
 
@@ -517,7 +517,7 @@ fn a_free_tree_with_a_ready_entry_under_the_count_is_idle() {
 /// `make builder-next`, `make builder-done`'s next dispatch and the pool-idle guard all offer it before the carry.
 #[test]
 fn a_closing_half_before_its_build_half_s_carry_is_what_a_free_tree_is_idle_over() {
-    let (dir, clone) = world(
+    let (_dir, clone) = world(
         "idle-closing",
         "T3 build-half files=a\nT3 closing-half files=a\n",
         POOL,
@@ -529,7 +529,7 @@ fn a_closing_half_before_its_build_half_s_carry_is_what_a_free_tree_is_idle_over
         "{\"event\":\"done\",\"detail\":\"451 T3\"}\n",
     );
     let idles = Idle {
-        tree: dir.join("c-b1"),
+        tree: clone.join(".worktrees/b1"),
         tasks: "451 T3".to_owned(),
         command: "make builder-brief T=T3 F=451 KIND=closing-half ENTRY=2".to_owned(),
         flag: String::new(),

@@ -10,7 +10,7 @@ const FAITHFUL: &str = "## Review history\n\n- 2026-12-01, round 1: FAITHFUL.\n"
 
 #[test]
 fn an_unlisted_task_whose_paths_a_held_tree_touches_is_held_back() {
-    let (dir, clone) = world("held", "");
+    let (_dir, clone) = world("held", "");
     answered(&clone);
     put(
         &clone.join("specs/9101-open/spec.md"),
@@ -24,7 +24,13 @@ fn an_unlisted_task_whose_paths_a_held_tree_touches_is_held_back() {
         &clone.join("specs/462-efficiency-backlog/queue.txt"),
         "T533 fix crates=rust/gate/crates/task files=-\nT301 fix crates=rust/guard/shared files=-\n",
     );
-    let at = |b: &str| dir.join(b).to_string_lossy().into_owned();
+    let at = |b: &str| {
+        clone
+            .join(".worktrees")
+            .join(b)
+            .to_string_lossy()
+            .into_owned()
+    };
     crate::builder_pool::write(
         &clone.join(".git"),
         &[
@@ -184,7 +190,7 @@ fn a_line_s_rust_names_are_the_crates_they_name() {
 
 #[test]
 fn an_unlisted_task_naming_its_crate_by_a_rust_name_is_held_back() {
-    let (dir, clone) = world("held-rust", "");
+    let (_dir, clone) = world("held-rust", "");
     answered(&clone);
     let (_crates, built) = crates_world("ranked");
     std::fs::rename(built.join("rust"), clone.join("rust")).unwrap();
@@ -196,7 +202,13 @@ fn an_unlisted_task_naming_its_crate_by_a_rust_name_is_held_back() {
         &clone.join("specs/9101-open/tasks.md"),
         "- [ ] T14 (462 T134) shared::tree's walk reads the `<` and `>` of a test\n- [ ] T37 shared::tree's nesting quote scan (tree/quoted.rs nested_spans)\n- [ ] T15 plain work naming no path\n",
     );
-    let at = |b: &str| dir.join(b).to_string_lossy().into_owned();
+    let at = |b: &str| {
+        clone
+            .join(".worktrees")
+            .join(b)
+            .to_string_lossy()
+            .into_owned()
+    };
     crate::builder_pool::write(&clone.join(".git"), &[tree(&at("b1"), "9101", &["T14"])]).unwrap();
     let all = names(&ranked(&clone, "").work);
     // red on 0f4218b702's rule: neither line names a repository path, so T37 was offered beside T14's tree on the same crate
@@ -208,7 +220,7 @@ fn an_unlisted_task_naming_its_crate_by_a_rust_name_is_held_back() {
 /// the crates its brief named (`make builder-brief CRATE=`, kept on its registry entry), so work on those crates is held back.
 #[test]
 fn a_held_tree_whose_line_names_nothing_is_read_by_its_brief_s_crates() {
-    let (dir, clone) = world("held-brief", "");
+    let (_dir, clone) = world("held-brief", "");
     answered(&clone);
     put(
         &clone.join("specs/9101-open/spec.md"),
@@ -219,7 +231,7 @@ fn a_held_tree_whose_line_names_nothing_is_read_by_its_brief_s_crates() {
         "- [ ] T12 [bugfix] the walk, rust/guard/shared/src/tree/walk.rs\n- [ ] T14 a doc, docs/guards.md\n- [ ] T15 plain work naming no path\n",
     );
     let common = clone.join(".git");
-    let b1 = dir.join("b1");
+    let b1 = clone.join(".worktrees/b1");
     crate::builder_pool::write(&common, &[tree(&b1.to_string_lossy(), "9101", &["T15"])]).unwrap();
     // red on 0f4218b702's rule: T15's line names nothing, so T12 was offered beside its tree
     let crates = ["rust/guard/shared".to_owned()];

@@ -249,7 +249,7 @@ fn a_features_repairs_rank_by_their_number_never_as_text() {
     );
 }
 
-/// A clone: 461 with a queue whose entries are landed and phase 3 tasks no line names, 462 with READY disk entries, a pool of four
+/// A checkout, its trees under `.worktrees/`: 461 with a queue whose entries are landed and phase 3 tasks no line names, 462 with READY disk entries, a pool of four
 /// trees with one free, a repair of 462's, and the policy's record as given.
 fn world(tag: &str, policy: &str) -> (TempDir, PathBuf) {
     let dir = TempDir::new(&format!("policy-{tag}"));
@@ -279,10 +279,10 @@ fn world(tag: &str, policy: &str) -> (TempDir, PathBuf) {
         &clone.join("specs/462-efficiency-backlog/queue.txt"),
         "#! order=queue - the GM 2026-11-27: the disk tasks first\nT533 fix crates=- files=a\nT301 fix crates=- files=b\n",
     );
-    let pool = r#"{"trees": [{"tree": "<D>/b0", "feature": "461", "tasks": ["T76"], "since": ""}, {"tree": "<D>/b1", "feature": "", "tasks": [], "since": ""}]}"#;
+    let pool = r#"{"trees": [{"tree": "<C>/.worktrees/b0", "feature": "461", "tasks": ["T76"], "since": ""}, {"tree": "<C>/.worktrees/b1", "feature": "", "tasks": [], "since": ""}]}"#;
     put(
         &clone.join(".git/builder-pool.json"),
-        &pool.replace("<D>", &dir.to_string_lossy()),
+        &pool.replace("<C>", &clone.to_string_lossy()),
     );
     let sha = "0123456789abcdef0123456789abcdef01234567";
     let ran = crate::spawn::output(
@@ -542,7 +542,7 @@ fn case(tag: &str) -> (TempDir, PathBuf) {
         &clone.join("specs/462-efficiency-backlog/tasks.md"),
         "- [ ] T533 disk\n- [ ] T301 disk\n",
     );
-    std::fs::create_dir_all(dir.join("b1")).unwrap();
+    std::fs::create_dir_all(clone.join(".worktrees/b1")).unwrap();
     (dir, clone)
 }
 

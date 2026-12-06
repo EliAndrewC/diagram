@@ -868,8 +868,9 @@ pub enum Verdict {
 
 // GUARD_EDIT_OK: feature 470 T143 - the idle rule its own module (the file-scale bar)
 // GUARD_EDIT_OK: feature 463 T006 - the queue's common directory read through the layout resolver (FR-008, both shapes)
-/// THE GIT COMMON DIRECTORY OF THE TREE `clone`, where the pool's registry, its log and the lane's log are (463 T006): today's clone
-/// holds it as its own `.git` directory, the answer as before; the develop branch layout's coordinator tree
+// GUARD_EDIT_OK: feature 476 T06 - the doc names the checkout for the clone (step 11 unit R-G4)
+/// THE GIT COMMON DIRECTORY OF THE TREE `clone`, where the pool's registry, its log and the lane's log are (463 T006): the checkout
+/// (`/diagram`) holds it as its own `.git` directory; the coordinator's tree
 /// (`/diagram/.worktrees/coordinator`) holds a `.git` FILE, resolved by [`crate::layout::common_dir`] to `/diagram/.git`. A tree
 /// with no `.git` of its own is never resolved upward (a scratch directory would reach the mirror's, as 463 T004 found): `<clone>/.git`.
 pub(crate) fn common_of(clone: &Path) -> PathBuf {
