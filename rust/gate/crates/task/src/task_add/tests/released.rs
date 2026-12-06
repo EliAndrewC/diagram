@@ -6,34 +6,38 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::put;
 
-use super::{landed, quick_repo, words};
+use super::{common_of, landed, quick_repo, tree, words};
 use crate::tests::env_of;
 
-/// A repository whose own tree is in the pool, held by `tasks`, at `base`; the stand-in gate binary exits `code`.
+/// [`quick_repo`]'s develop branch layout with its pool tree `.worktrees/b1`, held by `tasks`, the coordinator's tree's switch record
+/// at `base`; the stand-in gate binary exits `code`. Answers b1.
 fn pool(
     tag: &str,
     tasks: &[&str],
     base: &str,
     code: i32,
 ) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
-    let (dir, root) = quick_repo(tag);
+    let (dir, coordinator) = quick_repo(tag);
     put(
-        &root,
+        &coordinator,
         "specs/9001-x/tasks.md",
         "- [x] T01 done\n- [ ] GM review (make gm-reviewed F=9001)\n",
     );
-    put(&root, "specs/9001-x/plan.md", "## T04 - the close\n");
-    put(&root, ".gitignore", "dev/switches.json\ngate.log\n");
-    landed(&root);
+    put(&coordinator, "specs/9001-x/plan.md", "## T04 - the close\n");
+    put(&coordinator, ".gitignore", "dev/switches.json\ngate.log\n");
+    landed(&coordinator);
     if !base.is_empty() {
         put(
-            &root,
+            &coordinator,
             "dev/switches.json",
             &format!("{{\"hand-in-base\": {{\"state\": \"{base}\"}}}}"),
         );
     }
-    let trees = serde_json::json!({"trees": [{"tree": root, "feature": "9001", "tasks": tasks, "since": "t"}]});
-    put(&root, ".git/builder-pool.json", &trees.to_string());
+    let b1 = tree(&coordinator, "b1");
+    registry(
+        &b1,
+        &[serde_json::json!({"tree": b1, "feature": "9001", "tasks": tasks, "since": "t"})],
+    );
     l7r_gate_core::write_executable(
         &dir.join("gate"),
         &format!(
@@ -41,7 +45,26 @@ fn pool(
             dir.join("gate.log").display()
         ),
     );
-    (dir, root)
+    (dir, b1)
+}
+
+/// The coordinator's tree beside the pool tree `b1`.
+fn coordinator(b1: &Path) -> std::path::PathBuf {
+    b1.with_file_name("coordinator")
+}
+
+/// The registry of `b1`'s pool: the coordinator's entry (the layout's switch), then `trees`.
+fn pool_json(b1: &Path, trees: &[serde_json::Value]) -> String {
+    let mut all = vec![
+        serde_json::json!({"tree": coordinator(b1), "feature": "", "tasks": [l7r_shared::builder_pool::COORDINATOR], "since": "t"}),
+    ];
+    all.extend_from_slice(trees);
+    serde_json::json!({ "trees": all }).to_string()
+}
+
+/// [`pool_json`] written as the registry.
+fn registry(b1: &Path, trees: &[serde_json::Value]) {
+    put(&common_of(b1), "builder-pool.json", &pool_json(b1, trees));
 }
 
 fn filed(dir: &Path, root: &Path) -> crate::Reply {
@@ -71,7 +94,7 @@ fn a_released_tree_s_filing_is_committed_and_filed_onto_staging() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(
         head_subject(&root),
-        "9001 T05 filed from the pool tree repo after its hand-in (464 T147)"
+        "9001 T05 filed from the pool tree b1 after its hand-in (464 T147)"
     );
     assert!(
         !dirty(&root).contains("specs/"),
@@ -123,8 +146,9 @@ fn a_filing_the_door_cannot_file_says_the_command_that_does() {
 #[test]
 fn a_filing_its_commit_refuses_is_written_and_said() {
     let (dir, root) = pool("released-commit-red", &[], "staged", 0);
-    std::fs::create_dir_all(root.join(".git/hooks")).unwrap();
-    l7r_gate_core::write_executable(&root.join(".git/hooks/pre-commit"), "#!/bin/sh\nexit 1\n");
+    let hooks = common_of(&root).join("hooks");
+    std::fs::create_dir_all(&hooks).unwrap();
+    l7r_gate_core::write_executable(&hooks.join("pre-commit"), "#!/bin/sh\nexit 1\n");
     let said = filed(&dir, &root);
     assert_eq!(said.code, 1);
     assert!(
@@ -147,6 +171,12 @@ fn a_released_tree_off_staged_is_refused_with_nothing_written() {
         "{}",
         said.stderr
     );
+    // where to file it is the coordinator's tree, never the checkout whose common directory it is (463 T065)
+    let here = format!(
+        "make task-add F=9001 TITLE=\"...\" in {}\n",
+        coordinator(&root).display()
+    );
+    assert!(said.stderr.ends_with(&here), "{}", said.stderr);
     assert_eq!(
         std::fs::read(root.join("specs/9001-x/tasks.md")).unwrap(),
         before
@@ -169,12 +199,16 @@ fn briefed(root: &Path, tasks: &str, kind: &str) {
     let detail = format!("9001 {tasks}");
     let take = serde_json::json!({"utc": "2026-12-01T00:00:00Z", "event": "take", "tree": tree, "detail": detail});
     let brief = serde_json::json!({"utc": "2026-12-01T00:00:01Z", "event": "brief", "tree": tree, "detail": detail, "kind": kind});
-    put(root, ".git/builder-pool.log", &format!("{take}\n{brief}\n"));
+    put(
+        &common_of(root),
+        "builder-pool.log",
+        &format!("{take}\n{brief}\n"),
+    );
 }
 
-/// The ids the clone's reservation file holds.
+/// The ids the common directory's reservation file holds.
 fn reserved(root: &Path) -> String {
-    std::fs::read_to_string(root.join(".git/task-ids.txt")).unwrap_or_default()
+    std::fs::read_to_string(common_of(root).join("task-ids.txt")).unwrap_or_default()
 }
 
 /// 464 T173, RED FIRST: a held tree briefed as a fix-up hands in onto its batch's ref, and a build half's (at `staged`) waits off
@@ -209,6 +243,8 @@ fn a_fix_up_s_or_a_build_half_s_tree_refuses_a_filing_its_hand_in_would_keep_off
             "{}",
             said.stderr
         );
+        let from = format!("files it from the clone {}: ", coordinator(&root).display());
+        assert!(said.stderr.contains(&from), "{}", said.stderr);
         assert_eq!(
             std::fs::read(root.join("specs/9001-x/tasks.md")).unwrap(),
             before
@@ -224,11 +260,13 @@ fn a_fix_up_s_or_a_build_half_s_tree_refuses_a_filing_its_hand_in_would_keep_off
 fn a_held_entry_whose_tree_is_gone_is_passed_over() {
     let (dir, root) = pool("held-gone", &["T01"], "staged", 0);
     briefed(&root, "T01", "fixup");
-    let trees = serde_json::json!({"trees": [
-        {"tree": dir.join("gone"), "feature": "9001", "tasks": ["T02"], "since": "t"},
-        {"tree": root, "feature": "9001", "tasks": ["T01"], "since": "t"},
-    ]});
-    put(&root, ".git/builder-pool.json", &trees.to_string());
+    registry(
+        &root,
+        &[
+            serde_json::json!({"tree": dir.join("gone"), "feature": "9001", "tasks": ["T02"], "since": "t"}),
+            serde_json::json!({"tree": root, "feature": "9001", "tasks": ["T01"], "since": "t"}),
+        ],
+    );
     let said = filed(&dir, &root);
     assert_eq!(said.code, 2, "{}", said.stdout);
     assert!(said.stderr.contains("briefed as fixup"), "{}", said.stderr);
@@ -261,88 +299,13 @@ fn no_gate_named_runs_the_binary_itself_and_a_missing_root_is_no_pool_tree() {
     assert!(super::super::released::of(&root.join("no-such-dir")).is_none());
 }
 
-/// The develop branch layout (463 T065): the main checkout `root` holds the common directory, its trees `.worktrees/coordinator`
-/// (the registry's reserved holder, the layout's switch) and `.worktrees/b1` (held by `tasks`, none a released tree); the
-/// coordinator's tree holds the switch record at `base`. Returns the coordinator's tree and b1.
-fn layout(
-    tag: &str,
-    tasks: &[&str],
-    base: &str,
-) -> (
-    l7r_shared::tempdir::TempDir,
-    std::path::PathBuf,
-    std::path::PathBuf,
-    std::path::PathBuf,
-) {
-    let (dir, root) = pool(tag, &[], "", 0);
-    put(
-        &root,
-        ".gitignore",
-        "dev/switches.json\ngate.log\n.worktrees/\n",
-    );
-    landed(&root);
-    let tree = |role: &str| {
-        let at = root.join(".worktrees").join(role);
-        let (code, _) = crate::git(
-            &root,
-            &["worktree", "add", "-q", "--detach", &at.to_string_lossy()],
-        );
-        assert_eq!(code, Some(0));
-        at
-    };
-    let (coordinator, b1) = (tree("coordinator"), tree("b1"));
-    if !base.is_empty() {
-        put(
-            &coordinator,
-            "dev/switches.json",
-            &format!("{{\"hand-in-base\": {{\"state\": \"{base}\"}}}}"),
-        );
-    }
-    let trees = serde_json::json!({"trees": [
-        {"tree": coordinator, "feature": "", "tasks": [l7r_shared::builder_pool::COORDINATOR], "since": "t"},
-        {"tree": b1, "feature": "9001", "tasks": tasks, "since": "t"},
-    ]});
-    put(&root, ".git/builder-pool.json", &trees.to_string());
-    (dir, root, coordinator, b1)
-}
-
-/// 463 T065: in the develop branch layout a released builder tree's refusal names the coordinator's tree as where to file, and a
-/// held fix-up's names it too - never the main checkout, whose common directory it is.
-#[test]
-fn in_the_develop_branch_layout_a_refused_filing_names_the_coordinator_s_tree() {
-    let (dir, _root, coordinator, b1) = layout("layout-released", &[], "");
-    let said = filed(&dir, &b1);
-    assert_eq!(said.code, 2, "{}", said.stdout);
-    let here = format!(
-        "make task-add F=9001 TITLE=\"...\" in {}\n",
-        coordinator.display()
-    );
-    assert!(said.stderr.ends_with(&here), "{}", said.stderr);
-    let (dir, root, coordinator, b1) = layout("layout-held", &["T01"], "staged");
-    let tree = b1.to_string_lossy();
-    let brief = serde_json::json!({"utc": "2026-12-01T00:00:01Z", "event": "brief", "tree": tree, "detail": "9001 T01", "kind": "fixup"});
-    let take = serde_json::json!({"utc": "2026-12-01T00:00:00Z", "event": "take", "tree": tree, "detail": "9001 T01"});
-    put(
-        &root,
-        ".git/builder-pool.log",
-        &format!("{take}\n{brief}\n"),
-    );
-    let said = filed(&dir, &b1);
-    assert_eq!(said.code, 2, "{}", said.stdout);
-    let from = format!(
-        "the session files it from the clone {}: make task-add",
-        coordinator.display()
-    );
-    assert!(said.stderr.contains(&from), "{}", said.stderr);
-}
-
 /// 463 T065, RED FIRST: a released tree whose git ask fails (its `.git` a FILE, git not answering for it) is still found in the pool
 /// by the resolver and refused off `staged`, nothing written; the old ask's empty answer read no registry, so the filing went ahead
 /// and raised on a lock under `<tree>/.git`, a file.
 #[test]
 fn a_released_tree_git_cannot_answer_for_is_still_a_released_tree() {
-    let (dir, root, _coordinator, b1) = layout("layout-unanswered", &[], "");
-    std::fs::remove_file(root.join(".git/worktrees/b1/HEAD")).unwrap();
+    let (dir, b1) = pool("layout-unanswered", &[], "", 0);
+    std::fs::remove_file(common_of(&b1).join("worktrees/b1/HEAD")).unwrap();
     let before = std::fs::read(b1.join("specs/9001-x/tasks.md")).unwrap();
     let said = filed(&dir, &b1);
     assert_eq!(said.code, 2, "{}{}", said.stdout, said.stderr);
@@ -363,17 +326,12 @@ fn a_released_tree_git_cannot_answer_for_is_still_a_released_tree() {
 #[test]
 fn a_filing_whose_tree_was_released_while_it_ran_files_onto_staging_at_its_end() {
     let (dir, root) = pool("held-then-released", &["T01"], "staged", 0);
-    let freed = serde_json::json!({"trees": [{"tree": root, "feature": "9001", "tasks": [], "since": "t"}]});
-    put(
-        &root,
-        "early.sh",
-        &format!("printf '%s' '{freed}' > .git/builder-pool.json\nexit 0\n"),
-    );
+    freed_while_quick_runs(&root);
     let said = filed(&dir, &root);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(
         head_subject(&root),
-        "9001 T05 filed from the pool tree repo after its hand-in (464 T147)"
+        "9001 T05 filed from the pool tree b1 after its hand-in (464 T147)"
     );
     assert!(
         dir.join("gate.log").exists(),
@@ -386,16 +344,23 @@ fn a_filing_whose_tree_was_released_while_it_ran_files_onto_staging_at_its_end()
 #[test]
 fn a_filing_whose_tree_was_released_while_it_ran_at_origin_is_kept_uncommitted_and_said() {
     let (dir, root) = pool("held-then-released-origin", &["T01"], "origin", 0);
-    let freed = serde_json::json!({"trees": [{"tree": root, "feature": "9001", "tasks": [], "since": "t"}]});
-    put(
-        &root,
-        "early.sh",
-        &format!("printf '%s' '{freed}' > .git/builder-pool.json\nexit 0\n"),
-    );
+    freed_while_quick_runs(&root);
     let said = filed(&dir, &root);
     assert_eq!(said.code, 1, "{}", said.stderr);
     let kept =
         said.stderr.contains("is kept in") && said.stderr.contains("hand-in-base is not staged");
     assert!(kept, "{}", said.stderr);
     assert!(!dir.join("gate.log").exists());
+}
+
+/// `root`'s `make quick` frees its tree in the registry as a hand-in's release would, while the filing runs.
+fn freed_while_quick_runs(root: &Path) {
+    let free = serde_json::json!({"tree": root, "feature": "9001", "tasks": [], "since": "t"});
+    let freed = pool_json(root, &[free]);
+    let at = common_of(root).join("builder-pool.json");
+    put(
+        root,
+        "early.sh",
+        &format!("printf '%s' '{freed}' > '{}'\nexit 0\n", at.display()),
+    );
 }

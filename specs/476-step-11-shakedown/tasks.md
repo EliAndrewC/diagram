@@ -170,3 +170,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T88 step 11: tests/hooks/test-l7r-gate.5.sh's sections 10-13 (tool-source.sh refresh and check, 464 T62/T71) build their world as a plain repo $TMP/clone with no registry naming a coordinator - the old shape by D3; build it in the new shape (a checkout, the coordinator's tree under .worktrees/, registered) with or after R-S3 (T56, tool-source.sh's unit); no R-X unit names the shard (found by 476 T55)
       research: rendering
+- [ ] T89 step 11: task-add's refusals still name the coordinator's tree 'the clone' as they print - rust/gate/crates/task/src/task_add/held.rs line 49 ('the session files it from the clone <tree>') and released.rs line 50 ('or from the clone: make task-add ... in <tree>'), with their module docs (held.rs 10, released.rs 25, 30) and the pins in task_add/tests/released.rs; the tree named is Layout::coordinator(), so say the coordinator's tree (left by 476 T50, tests-only unit)
+      research: rendering

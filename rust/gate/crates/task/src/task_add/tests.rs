@@ -5,7 +5,9 @@ use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_plan::plan::template::TEMPLATE;
 
 use super::{lacks_red_exit, next_id, Insert};
-use crate::tests::{env_of, repo, root_of};
+pub(super) use crate::builder_tree::tests::common_of;
+use crate::builder_tree::tests::layout_world;
+use crate::tests::env_of;
 
 /// [`super::cli`] with an environment of its own that names nothing (451 T143): `QUICK_OK` exported by a session turned three of
 /// these tests red, measured 2026-11-27 (130 passed, 3 failed). A test that wants a variable names it to `cli_with`.
@@ -392,14 +394,26 @@ pub(super) const QUICK_MAKEFILE: &str = "quick:\n\t@sh early.sh\n\t@sh lint.sh \
 const EARLY: &str = "[ -f early-red ] || exit 0\necho 'l7r/a.py:3:1: F401 unused import'\nexit 1\n";
 const LINT: &str = "grep -n 'FR-4[0-9][0-9]' \"$1\" | sed 's/^\\([0-9]*\\):.*\\(FR-4[0-9][0-9]\\).*/specs\\/9001-x\\/tasks.md:\\1: cites \\2, which spec.md does not define/' | grep . && exit 1\nexit 0\n";
 
-/// A [`repo`] fixture with the quick of [`QUICK_MAKEFILE`].
+/// A [`repo`] fixture in the develop branch layout ([`layout_world`], 476 T50: the coordinator's tree `<checkout>/.worktrees/coordinator`
+/// named in the registry) with the quick of [`QUICK_MAKEFILE`]. Answers the coordinator's tree, where a filing is made; a pool tree is
+/// `.worktrees/<role>` beside it ([`tree`]).
 pub(super) fn quick_repo(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
-    let dir = repo(tag);
-    let root = root_of(&dir);
+    let (dir, root) = layout_world(tag);
     put(&root, "Makefile", QUICK_MAKEFILE);
     put(&root, "early.sh", EARLY);
     put(&root, "lint.sh", LINT);
     (dir, root)
+}
+
+/// A tree `<checkout>/.worktrees/<role>` beside [`quick_repo`]'s coordinator `root`, detached at its HEAD.
+pub(super) fn tree(root: &std::path::Path, role: &str) -> std::path::PathBuf {
+    let at = common_of(root).with_file_name(".worktrees").join(role);
+    let (code, _) = crate::git(
+        root,
+        &["worktree", "add", "-q", "--detach", &at.to_string_lossy()],
+    );
+    assert_eq!(code, Some(0));
+    at
 }
 
 fn bytes(root: &std::path::Path) -> (Vec<u8>, Option<Vec<u8>>) {
@@ -490,8 +504,7 @@ fn a_red_already_there_keeps_the_line() {
 /// A tree whose `make quick` cannot be listed files nothing.
 #[test]
 fn a_quick_that_cannot_be_listed_files_nothing() {
-    let dir = repo("task-add-quick-none");
-    let root = root_of(&dir);
+    let (_dir, root) = layout_world("task-add-quick-none");
     let before = bytes(&root);
     let refused = cli(&words(&["9001"]), &root, "a line");
     assert_eq!(refused.code, 2, "{}", refused.stderr);
@@ -750,27 +763,16 @@ fn a_tree_outside_git_locks_in_its_own_git_directory() {
     assert_eq!(own_lines(&root, "T02", "a line"), (1, 1));
 }
 
-/// RED FIRST (feature 451 T255; the parallel trials of 2026-11-25, T247 and T248 each filed twice): two worktrees of one clone, each
+/// RED FIRST (feature 451 T255; the parallel trials of 2026-11-25, T247 and T248 each filed twice): two trees of one checkout, each
 /// filing a task of one feature with nothing committed between, take two ids - the second tree reads the first's reservation in the
 /// shared git directory, not only its own tasks.md. A withdrawn filing gives its id back; an id only `main` holds is taken too.
 #[test]
 fn two_worktrees_never_take_one_id() {
-    let (dir, root) = quick_repo("task-add-two-trees");
+    let (_dir, root) = quick_repo("task-add-two-trees");
     put(&root, "Makefile", "quick:\n\t@true\n");
     crate::git(&root, &["add", "-A"]);
     crate::git(&root, &["commit", "-qm", "quick"]);
-    let other = dir.join("other");
-    let (code, _) = crate::git(
-        &root,
-        &[
-            "worktree",
-            "add",
-            "-q",
-            "--detach",
-            &other.to_string_lossy(),
-        ],
-    );
-    assert_eq!(code, Some(0));
+    let other = tree(&root, "b1");
     let first = cli(&words(&["9001"]), &root, "the first tree's");
     assert!(first.stdout.contains("T10 filed"), "{}", first.stdout);
     let second = cli(&words(&["9001"]), &other, "the second tree's");
@@ -778,7 +780,7 @@ fn two_worktrees_never_take_one_id() {
     // the reservation of a filing withdrawn is given back, and one main holds counts though no file of this tree has it
     super::release(&root.join("specs/9001-x"), "T11");
     assert_eq!(next_id(&root.join("specs/9001-x")).unwrap(), "T11");
-    std::fs::remove_file(root.join(".git").join(super::RESERVED)).unwrap();
+    std::fs::remove_file(common_of(&root).join(super::RESERVED)).unwrap();
     crate::git(&root, &["commit", "-qam", "the first tree's filing"]);
     crate::git(&other, &["checkout", "-q", "--", "specs"]);
     assert_eq!(next_id(&other.join("specs/9001-x")).unwrap(), "T11");
@@ -789,21 +791,19 @@ fn two_worktrees_never_take_one_id() {
 /// the old fallback `<tree>/.git` was a file, so the lock raised, and no id was reserved where the other trees read it.
 #[test]
 fn a_worktree_git_cannot_answer_for_locks_and_reserves_in_the_common_directory() {
-    let (dir, root) = quick_repo("task-add-tree-unanswered");
+    let (_dir, root) = quick_repo("task-add-tree-unanswered");
     put(&root, "Makefile", "quick:\n\t@true\n");
     crate::git(&root, &["add", "-A"]);
     crate::git(&root, &["commit", "-qm", "quick"]);
-    let other = dir.join("other");
-    let at = other.to_string_lossy();
-    let (code, _) = crate::git(&root, &["worktree", "add", "-q", "--detach", &at]);
-    assert_eq!(code, Some(0));
-    std::fs::remove_file(root.join(".git/worktrees/other/HEAD")).unwrap();
+    let other = tree(&root, "b1");
+    let common = common_of(&root);
+    std::fs::remove_file(common.join("worktrees/b1/HEAD")).unwrap();
     assert_eq!(l7r_gate_core::codeid::common_git_dir(&other), None);
     let filed = cli(&words(&["9001"]), &other, "the unanswered tree's");
     assert_eq!(filed.code, 0, "{}", filed.stderr);
     assert!(filed.stdout.contains("T10 filed"), "{}", filed.stdout);
-    assert!(root.join(".git/task-add-9001-x.lock").is_file());
-    let reserved = std::fs::read_to_string(root.join(".git").join(super::RESERVED)).unwrap();
+    assert!(common.join("task-add-9001-x.lock").is_file());
+    let reserved = std::fs::read_to_string(common.join(super::RESERVED)).unwrap();
     assert_eq!(reserved, "9001-x T10\n");
 }
 
@@ -815,34 +815,23 @@ fn a_tree_outside_git_reserves_nothing_and_an_unwritable_reservation_is_named() 
     assert_eq!(super::reserve(&outside, "T1"), Ok(()));
     super::release(&outside, "T1");
     let (_dir, root) = quick_repo("task-add-unwritable");
-    std::fs::create_dir_all(root.join(".git").join(super::RESERVED)).unwrap();
+    std::fs::create_dir_all(common_of(&root).join(super::RESERVED)).unwrap();
     let refused = super::reserve(&root.join("specs/9001-x"), "T1").unwrap_err();
     assert!(refused.contains(super::RESERVED), "{refused}");
 }
 
-/// THE MEASUREMENT OF 451 T289 (2026-11-26), kept as a test: two worktrees of one clone filing AT ONCE - the second starts while the
+/// THE MEASUREMENT OF 451 T289 (2026-11-26), kept as a test: two trees of one checkout filing AT ONCE - the second starts while the
 /// first holds the filing lock through its slow quick - take two ids, and each writes its box and its section into its own tree only.
 /// Green on the code as T255 left it (the lock and the reservations are both in the git common directory), so T289 changed nothing
-/// here: a builder's `make task-add` from its pool tree already takes an id no other tree of the clone can.
+/// here: a builder's `make task-add` from its pool tree already takes an id no other tree of the checkout can.
 #[test]
 fn two_worktrees_filing_at_once_take_two_ids_each_in_its_own_tree() {
-    let (dir, root) = quick_repo("task-add-two-trees-at-once");
+    let (_dir, root) = quick_repo("task-add-two-trees-at-once");
     put(&root, "Makefile", "quick:\n\t@sh slow.sh\n");
     put(&root, "slow.sh", "touch running; sleep 0.3\n");
     crate::git(&root, &["add", "-A"]);
     crate::git(&root, &["commit", "-qm", "a slow quick"]);
-    let other = dir.join("other");
-    let (code, _) = crate::git(
-        &root,
-        &[
-            "worktree",
-            "add",
-            "-q",
-            "--detach",
-            &other.to_string_lossy(),
-        ],
-    );
-    assert_eq!(code, Some(0));
+    let other = tree(&root, "b1");
     let first = {
         let root = root.clone();
         std::thread::spawn(move || cli(&words(&["9001"]), &root, "the first tree's"))
@@ -884,7 +873,7 @@ fn a_filing_under_the_pools_pause_is_held_as_it_is_filed() {
     let (_dir, root) = quick_repo("task-add-paused");
     put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
     landed(&root);
-    let common = root.join(".git");
+    let common = common_of(&root);
     let plain = cli(&words(&["9001"]), &root, "a plain task");
     assert!(
         plain.code == 0 && !plain.stdout.contains("held as it is filed"),
@@ -928,7 +917,7 @@ fn a_filing_under_the_hold_on_filing_is_held_as_it_is_filed() {
     let (_dir, root) = quick_repo("task-add-on-file");
     put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
     landed(&root);
-    let common = root.join(".git");
+    let common = common_of(&root);
     pool_hold::filings_on(&common, "the GM decides each filing", "t").unwrap();
     let held = cli(&words(&["9001"]), &root, "a task filed mid-run");
     assert_eq!(held.code, 0, "{}", held.stderr);
