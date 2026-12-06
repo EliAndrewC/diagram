@@ -162,3 +162,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T74 old-shape claudeMdExcludes glob left in .claude/settings.json: "/diagram/.clones/*/CLAUDE.md" (line 7) beside the worktrees' glob; no tree stands under .clones/ in the new shape, so drop it once step 12 retires /diagram/.clones (found by T27, whose one_root_claude_md.rs tests no longer need it)
       research: rendering
+- [ ] T73 step 11: core's mirror_of (rust/gate/crates/core/src/record/repo.rs, its textual old-layout fallback for a path with no .git above it, 9 lines) and its path-only case (repo/tests.rs, the_mirror_and_the_polled_lock's first assertion) deleted once the other units' path-only old-shaped worlds that lean on it have moved - archive store/tests.rs's bare case (R-T1, T26), and any of archive testkit, author claim/trial tests, measure gatecost tests that do; kept by T31 so those crates stay green; lands with or before R0
+      research: rendering

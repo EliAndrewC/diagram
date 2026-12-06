@@ -505,16 +505,16 @@ fn draft(title: &str, pointer: &str) -> String {
 }
 
 #[test]
-fn add_takes_the_next_number_across_the_clones_and_the_ledger() {
+fn add_takes_the_next_number_across_the_trees_and_the_ledger() {
     let mirror = repo("addm");
     put(
         &mirror,
         CANON,
         &format!("# T\n\n{}", entry_text("3", "A", "- a")),
     );
-    let clones = mirror.join(".clones");
-    let root = clones.join("mine");
-    let other = clones.join("other");
+    let trees = mirror.join(l7r_shared::layout::WORKTREES);
+    let root = trees.join("mine");
+    let other = trees.join("other");
     std::fs::create_dir_all(&root).unwrap();
     put(
         &root,

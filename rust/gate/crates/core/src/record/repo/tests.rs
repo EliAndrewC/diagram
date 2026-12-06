@@ -82,7 +82,7 @@ fn run_in(dir: &Path, cmd: &[&str]) {
 }
 
 #[test]
-fn the_mirror_is_the_resolver_s_main_checkout_in_both_layouts() {
+fn the_mirror_is_the_resolver_s_main_checkout() {
     use super::mirror_of;
     let dir = crate::checks::scratch("repo-mirror");
     let checkout = dir.join("diagram");
@@ -113,14 +113,6 @@ fn the_mirror_is_the_resolver_s_main_checkout_in_both_layouts() {
     assert!(tree.join(".git").is_file());
     assert_eq!(mirror_of(&tree), checkout);
     assert_eq!(mirror_of(&tree.join("research")), checkout);
-    // today's: the checkout itself, a session clone and the clone's pool tree beside it (its `.git` a file too)
+    // and the checkout itself
     assert_eq!(mirror_of(&checkout), checkout);
-    run_in(&checkout, &["git", "clone", "-q", ".", ".clones/s"]);
-    let clone = checkout.join(".clones/s");
-    assert_eq!(mirror_of(&clone), checkout);
-    run_in(
-        &clone,
-        &["git", "worktree", "add", "-q", "--detach", "../s-b1"],
-    );
-    assert_eq!(mirror_of(&checkout.join(".clones/s-b1")), checkout);
 }
