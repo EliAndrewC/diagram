@@ -16,10 +16,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
-- [ ] T279 the tier review of batch lane-233: finding f303 (edge, on 88b214eb14, 468 T277; carried, not fixed in place, 468 T165) - `fixup_prewarm::read_log` ignores the "<crate> - its coverage build ran past N s (L7R_PREWARM_HUNG) and was killed" line (`prewarm.rs` line 499, `Job::Cover`). A killed coverage build is then not counted as failed: with a stop line it is counted nowhere, and without one the subtraction counts it as left and reports "no end line" instead of "all done". Fix: count a killed coverage build as failed (or as killed), with a fixture line in tests.rs.
-      research: rendering
-- [ ] T280 the tier review of batch lane-233: finding f304 (edge, on b9ad4a11a0, 468 T278; carried, not fixed in place, 468 T165) - `on_develop` sends the carry through `tick_held_by`, whose race retry (`main_moved`) only checks origin's main. A lost swap of develop (a filing moved it meanwhile) is therefore never retried on develop's new tip, and the refusal reads "the ticks of ... did not reach main: develop was moved meanwhile". The tick is handed to the session, the outcome T278 removes, under a message that names the wrong branch. Fix: on the develop side, retry on develop's new tip (bounded like `RACE_TRIES`) and word the refusal "did not reach develop".
-      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

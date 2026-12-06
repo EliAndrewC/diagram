@@ -89,3 +89,105 @@ fn a_picked_hand_in_whose_box_main_lacks_is_ticked_on_develop() {
     assert_eq!(staged, "");
     assert_eq!(done_refs_left(&w), "");
 }
+
+/// 468 T280, RED FIRST (lane-233's tier review, f304): a spec-only filing moves `develop` while the pick's tick is carried there, so
+/// the carry's swap is lost. The race is made again on `develop`'s new tip, as a race on main is (468 T69), not handed to the session
+/// as "did not reach main": `develop` ends one tick commit on the filing, nothing owed.
+#[test]
+fn a_carry_that_loses_the_swap_of_develop_is_made_again_on_its_new_tip() {
+    let (w, origin) = world("direct-carried-race");
+    filed(&w, &format!("- [ ] T08 still open\n{BLOCKING}"));
+    handed_in_to(
+        &w,
+        "78-y",
+        "T02",
+        "- [ ] T02 [bugfix] an ordinary fix",
+        "ahead.txt",
+    );
+    assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
+    let s = handed_in_bare(&w, "T01", "fix.txt");
+    done_ref(&w, "T01", &s);
+    // the develop tick's commit moves develop once, by a spec-only filing, before the carry's swap
+    let once = racing_filing(&w, true);
+    assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
+    let filing = std::fs::read_to_string(&once).unwrap();
+    assert_eq!(filing.trim().len(), 40, "the hook never raced: {filing}");
+    let l = &of(&w, direct::EVENT)[0];
+    assert!(l["tick_why"].is_null(), "{l}");
+    assert_eq!(l["carried"], serde_json::json!(["77 T01"]), "{l}");
+    assert_eq!(tick_owed(&w), Vec::<Value>::new());
+    assert_eq!(bare_main(&origin), l["picked"].as_str().unwrap());
+    let d = w.tip(DEVELOP);
+    assert_eq!(
+        git(&w.root, &["rev-parse", &format!("{d}^")]),
+        filing.trim()
+    );
+    let text = l7r_shared::speckit::tasks::all_text_at(&w.root, &d, "77");
+    assert!(l7r_shared::speckit::tasks::archived(&text, "T01"), "{text}");
+    assert_eq!(done_refs_left(&w), "");
+}
+
+/// A post-commit hook in `w`'s tree that moves `develop` by a spec-only filing as a develop tick commits - once (`once`) or at every
+/// such commit - each filing's commit a line of the file returned.
+fn racing_filing(w: &World, once: bool) -> PathBuf {
+    let hooks = w.root.with_file_name("hooks");
+    std::fs::create_dir_all(&hooks).unwrap();
+    let mark = w.root.with_file_name("raced");
+    let guard = if once {
+        "[ -e \"$m\" ] && exit 0\n"
+    } else {
+        ""
+    };
+    let script = format!(
+        "#!/bin/sh\n\
+         m='{mark}'\n\
+         git log -1 --format=%s | grep -q 'on develop' || exit 0\n\
+         {guard}\
+         export GIT_INDEX_FILE=\"$m.idx\"\n\
+         d=$(git rev-parse {DEVELOP})\n\
+         git read-tree \"$d\"\n\
+         b=$(date +%s%N | git hash-object -w --stdin)\n\
+         git update-index --add --cacheinfo 100644,\"$b\",specs/77-x/filed.md\n\
+         c=$(git commit-tree \"$(git write-tree)\" -p \"$d\" -m '77: a filing meanwhile')\n\
+         git update-ref {DEVELOP} \"$c\" \"$d\"\n\
+         echo \"$c\" >> \"$m\"\n",
+        mark = mark.to_string_lossy()
+    );
+    l7r_gate_core::write_executable(&hooks.join("post-commit"), &script);
+    git(
+        &w.root,
+        &["config", "core.hooksPath", &hooks.to_string_lossy()],
+    );
+    mark
+}
+
+/// 468 T280: a filing that moves `develop` at every one of the pick's tick commits there loses each swap; once [`direct::RACE_TRIES`]
+/// carries are lost the refusal is said, naming `develop` and the race, and the tick is owed to the session.
+#[test]
+fn a_carry_that_loses_every_swap_of_develop_is_said_naming_the_race() {
+    let (w, _origin) = world("direct-carried-races");
+    filed(&w, &format!("- [ ] T08 still open\n{BLOCKING}"));
+    handed_in_to(
+        &w,
+        "78-y",
+        "T02",
+        "- [ ] T02 [bugfix] an ordinary fix",
+        "ahead.txt",
+    );
+    assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
+    let s = handed_in_bare(&w, "T01", "fix.txt");
+    done_ref(&w, "T01", &s);
+    let mark = racing_filing(&w, false);
+    assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
+    let raced = std::fs::read_to_string(&mark).unwrap();
+    assert_eq!(raced.lines().count(), direct::RACE_TRIES, "{raced}");
+    let l = &of(&w, direct::EVENT)[0];
+    assert!(l["carried"].is_null(), "{l}");
+    let why = l["tick_why"][0].as_str().unwrap();
+    assert!(
+        why.contains("did not reach develop: ")
+            && why.contains("develop moved under them: 3 pushes"),
+        "{why}"
+    );
+    assert_eq!(tick_owed(&w).len(), 1);
+}
