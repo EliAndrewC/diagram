@@ -10,6 +10,7 @@ use std::time::{Duration, Instant};
 use super::alone::{fixture, lane_world, put, since as slot_lines};
 use super::lint::{both_held, lint, passes_of, SMALL};
 use super::phases::phases;
+use super::prewarm_slow::{Slow, SLOW};
 use super::runlock::{me, stage};
 use super::slot::quick;
 use super::{answer, calls, kept_crates, world_with, World};
@@ -110,31 +111,6 @@ fn let_go(dir: &Path) -> bool {
         ..quick(dir, 1)
     };
     take(&slots, "a later run\n", &mut |_| {}).hold.is_some()
-}
-
-/// A fake cargo that stays in a build for as long as `slow` lies beside it - for 30 s at most, so a test that fails before it
-/// removes the file ends red instead of holding the suite (it held a batch's checks for 9 minutes on 2026-11-26).
-pub(super) const SLOW: &str =
-    "i=0\n[ \"$1\" = test ] && while [ -f \"$(dirname \"$0\")/slow\" ] && [ $i -lt 600 ]; do sleep 0.05; i=$((i+1)); done\nexit 0";
-
-/// `SLOW`'s `slow` file, laid beside it and removed when this drops - by the test where its build should end, or by the unwind of an
-/// assertion failed inside a `std::thread::scope`, which drops the scope's locals before the scope joins the pre-warm run. Laid
-/// inside the scope's closure, so a red test frees the stand-in within one poll: the old shape, `slow` removed by a line after the
-/// assertions, left the joined run waiting on each build's 600 polls (69.9 s for one red at load 17, 451 T454).
-pub(super) struct Slow(PathBuf);
-
-impl Slow {
-    pub(super) fn lay(world: &World) -> Slow {
-        let file = world.target.join("slow");
-        std::fs::write(&file, "").unwrap();
-        Slow(file)
-    }
-}
-
-impl Drop for Slow {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_file(&self.0);
-    }
 }
 
 #[test]

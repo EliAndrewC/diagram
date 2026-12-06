@@ -5,9 +5,8 @@
 
 use std::time::Duration;
 
-use super::prewarm::{
-    builds, built, git, knobs, moved_tree, since, still_building, until_calls, Slow, SLOW,
-};
+use super::prewarm::{builds, built, git, knobs, moved_tree, since, still_building, until_calls};
+use super::prewarm_slow::{Slow, SLOW};
 use super::world_with;
 use crate::rustc::prewarm::{run, Knobs};
 

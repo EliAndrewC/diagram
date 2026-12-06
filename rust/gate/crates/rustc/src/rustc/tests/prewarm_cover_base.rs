@@ -6,7 +6,8 @@
 
 use std::path::Path;
 
-use super::prewarm::{builds, built, git, knobs, moved_tree, since, until_calls, Slow, SLOW};
+use super::prewarm::{builds, built, git, knobs, moved_tree, since, until_calls};
+use super::prewarm_slow::{Slow, SLOW_EACH};
 use super::runlock::{me, stage};
 use super::world_with;
 use crate::rustc::prewarm::run;
@@ -113,11 +114,11 @@ fn with_no_coverage_base_kept_or_one_git_cannot_diff_the_coverage_builds_count_f
 #[test]
 fn a_pre_warm_cut_short_after_its_coverage_builds_advances_their_base_alone() {
     let (root, from) = moved_tree("b");
-    let world = world_with(&root, SLOW);
+    let world = world_with(&root, SLOW_EACH);
     let head = git(&root, &["rev-parse", "HEAD"]);
     // a real run starts while `b`'s coverage build, the second, is in flight: it ends there, its lint passes left
     let done = std::thread::scope(|s| {
-        let slow = Slow::lay(&world);
+        let slow = Slow::lay_named(&world, "slow-cover");
         let going = s.spawn(|| run(&world, &covered(&from), &knobs(60_000)));
         until_calls(&world, 2);
         stage(&world.target, 4242, me().start);

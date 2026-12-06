@@ -9,7 +9,8 @@ use std::path::Path;
 
 use serde_json::json;
 
-use super::prewarm::{builds, git, knobs, moved_tree, until_calls, Slow, SLOW};
+use super::prewarm::{builds, git, knobs, moved_tree, until_calls};
+use super::prewarm_slow::{Slow, SLOW, SLOW_EACH};
 use super::runlock::me;
 use super::world_with;
 use crate::rustc::prewarm::run;
@@ -105,12 +106,15 @@ fn a_test_run_takes_the_test_builds_and_lint_and_the_coverage_builds_go_on() {
 #[test]
 fn a_coverage_run_that_starts_ends_it_once_the_coverage_build_in_flight_is_done() {
     let (root, from) = moved_tree("a");
-    let world = world_with(&root, SLOW);
+    let world = world_with(&root, SLOW_EACH);
     let done = std::thread::scope(|s| {
-        let slow = Slow::lay(&world);
+        let held = Slow::lay(&world);
+        let slow = Slow::lay_named(&world, "slow-cover");
         let going = s.spawn(|| run(&world, &covered(&from, &[]), &knobs(60_000)));
         until_calls(&world, 1);
         staged(&world.target, "lint");
+        // `a`'s test build, held until the lint run is noted, ends: its coverage build is asked next, and held
+        drop(held);
         // `a`'s coverage build in flight when the run's `rust cover` step starts
         until_calls(&world, 2);
         staged(&world.target, "cover");

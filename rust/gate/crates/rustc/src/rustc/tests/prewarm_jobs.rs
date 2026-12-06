@@ -5,9 +5,8 @@
 
 use std::path::Path;
 
-use super::prewarm::{
-    builds, built, git, knobs, moved_tree, since, still_building, until_calls, Slow, SLOW,
-};
+use super::prewarm::{builds, built, git, knobs, moved_tree, since, still_building, until_calls};
+use super::prewarm_slow::{Slow, SLOW};
 use super::runlock::{me, stage};
 use super::{world_with, World};
 use crate::rustc::prewarm::run;

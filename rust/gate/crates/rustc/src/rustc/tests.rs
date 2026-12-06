@@ -39,6 +39,7 @@ mod prewarm;
 mod prewarm_cover_base;
 mod prewarm_cover_run;
 mod prewarm_jobs;
+mod prewarm_slow;
 mod prewarm_stranded;
 mod prewarm_yield;
 mod room;
