@@ -122,3 +122,4 @@ other dispatches do. 463's records other than its `tasks.md`, `queue.txt` and St
   its source and 463's Q3 open; this feature writes no line into `dev/builder-policy.txt`.
 
 ## Review history
+- 2026-12-06, round 1: FAITHFUL.
