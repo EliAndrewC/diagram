@@ -9,8 +9,8 @@
 //!
 //! WHAT "NEXT AVAILABLE" MEANS. A number is taken when any of these holds it, all read UNDER THE LOCK: the mirror's working tree
 //! `specs/` (main as this container last saw it), the mirror's `origin/main` tree (`git ls-tree`, fetched but not fast-forwarded; no
-//! network), every clone's `specs/` under `<mirror>/.clones/` and every tree's under `<mirror>/.worktrees/` (the other sessions' and
-//! trees' unpushed claims; 463 T041), and the ledger of every claim this
+//! network), every tree's `specs/` under `<mirror>/.worktrees/` (the other trees' unpushed claims; 463 T041 - the old shape's session
+//! clones under `.clones/` no source since 476 T77), and the ledger of every claim this
 //! tool made. Next is one more than the maximum. THE CLAIM IS THE DIRECTORY: `specs/NNN-slug/` is made in the caller's clone before the
 //! lock is released, so the next caller's scan sees it.
 //!
@@ -24,7 +24,7 @@
 //! the same path serializes with it. No fetch happens under it: `sync-in` fetches main at every prompt (spec D4).
 //!
 //! Refusals (exit 2, nothing made, nothing appended): run from the mirror itself (main is never a workspace; the refusal names the
-//! trees under `.worktrees/` and, until step 11 drops the old shape, the session clones under `.clones/`); a slug that is not
+//! trees under `.worktrees/`); a slug that is not
 //! lower-case kebab; a slug already in use anywhere the scan reads; the lock not taken within the timeout (a held lock is a hung
 //! process, not a queue). A number main holds twice is REPORTED on every claim and never renumbered by one (spec D3); `--renumber`
 //! (`make claim RENUMBER=specs/NNN-slug`) is how the GM's call to renumber is carried out, under the same lock - the 195 duplicate's
@@ -195,32 +195,28 @@ type Sources = Vec<(&'static str, Vec<(i128, String)>)>;
 
 /// Every source by its name, in the Python's order - read under the lock.
 fn collect(root: &Path, mirror: &Path) -> Result<Sources, String> {
-    let mut clones = Vec::new();
+    let mut trees = Vec::new();
     let mut seen = BTreeSet::new();
-    // every session clone (today's shape), then every tree of the develop branch layout (463 T041): an unpushed claim stands in either
-    let mut each: Vec<PathBuf> = Vec::new();
-    for trees in [layout::CLONES, layout::WORKTREES] {
-        let mut these: Vec<PathBuf> = std::fs::read_dir(mirror.join(trees))
-            .into_iter()
-            .flatten()
-            .flatten()
-            .map(|e| e.path())
-            .collect();
-        these.sort();
-        each.extend(these);
-    }
-    for clone in each.into_iter().filter(|c| c.is_dir()) {
-        seen.insert(resolved(&clone));
-        clones.extend(numbered_dirs(&clone.join("specs")));
+    // every tree of the develop branch layout (463 T041): an unpushed claim stands in any; the old shape's `.clones/` no more (476 T77)
+    let mut each: Vec<PathBuf> = std::fs::read_dir(mirror.join(layout::WORKTREES))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .collect();
+    each.sort();
+    for tree in each.into_iter().filter(|t| t.is_dir()) {
+        seen.insert(resolved(&tree));
+        trees.extend(numbered_dirs(&tree.join("specs")));
     }
     if !seen.contains(root) && root != mirror {
-        // a root outside .clones/ (a fixture) still counts itself
-        clones.extend(numbered_dirs(&root.join("specs")));
+        // a root outside .worktrees/ (a fixture) still counts itself
+        trees.extend(numbered_dirs(&root.join("specs")));
     }
     Ok(vec![
         ("main", numbered_dirs(&mirror.join("specs"))),
         ("origin/main", origin_main_dirs(mirror)),
-        ("clones", clones),
+        ("trees", trees),
         (
             "ledger",
             ledger(&mirror.join(".specify").join(LEDGER_NAME))?,
@@ -272,10 +268,9 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
     }
     if root == mirror {
         return Err(Stop::Refusal(format!(
-            "{} is the MIRROR - main is the integration point, never a workspace; run this from your tree under {m}/{}/ (or your session clone under {m}/{}/)",
+            "{} is the MIRROR - main is the integration point, never a workspace; run this from your tree under {m}/{}/",
             root.display(),
             layout::WORKTREES,
-            layout::CLONES,
             m = mirror.display()
         )));
     }

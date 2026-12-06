@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put, scratch};
+use l7r_gate_core::ci::fixtures::{commit, git, put, scratch};
 use l7r_shared::checks::resolved;
 
 use super::{brief, bundle, measurement_only, review_cli, start_cli};
@@ -17,9 +17,13 @@ const TEMPLATE: &str = "# Trial [N]\n\n**Form**: trial\n**Created**: [DATE]\n**A
 fn a_trial_claims_its_number_and_writes_its_brief() {
     let dir = scratch("trial-start");
     let m = resolved(&dir);
-    let tree = m.join(".clones/t");
-    std::fs::create_dir_all(&tree).unwrap();
-    git(&tree, &["init", "-q"]);
+    // 476 T77: a tree of the develop branch layout, under the main checkout's .worktrees/ (no session clone under .clones/)
+    git(&m, &["init", "-q", "-b", "main"]);
+    git(&m, &["config", "user.email", "t@t"]);
+    git(&m, &["config", "user.name", "t"]);
+    commit(&m, "README", "x\n");
+    git(&m, &["worktree", "add", "-q", "--detach", ".worktrees/t"]);
+    let tree = m.join(".worktrees/t");
     put(&tree, ".specify/templates/trial-template.md", TEMPLATE);
     put(&tree, "specs/440-old/spec.md", "x\n");
     let done = start_cli(&words(&["fewer-seats"]), &tree, " the \"GM\" said ");

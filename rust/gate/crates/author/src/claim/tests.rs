@@ -33,6 +33,8 @@ fn mirror(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf, PathBuf) {
     put(&m, "specs/101-a-file", "x\n");
     put(&m, ".worktrees/b/specs/102-sibling/spec.md", "x\n");
     put(&m, ".worktrees/stray-file", "x\n");
+    // 476 T77: the old shape's session clone is no source any more - its 109 never counts
+    put(&m, ".clones/old/specs/109-old-shape/spec.md", "x\n");
     let ledger = "{\"number\": 103, \"slug\": \"ledgered\"}\n{torn\n\n\"no key here\"\n[\"other\"]\n{\"slug\": \"none\"}\n";
     put(&m, ".specify/feature-numbers.jsonl", ledger);
     git(&m, &["worktree", "add", "-q", "--detach", ".worktrees/a"]);
@@ -56,7 +58,7 @@ fn a_claim_takes_one_past_every_source_and_records_itself() {
         .stderr
         .contains("main holds 100 twice: 100-one, 100-two"));
     assert!(peek.stderr.contains(
-        "DRY RUN - next is 105-new-thing  (main=100  origin/main=104  clones=102  ledger=103)"
+        "DRY RUN - next is 105-new-thing  (main=100  origin/main=104  trees=102  ledger=103)"
     ));
     assert!(!a.join("specs/105-new-thing").exists());
     let done = ask(&["new-thing"], &a);
@@ -136,11 +138,12 @@ fn each_refusal_writes_nothing() {
         "give exactly one of a slug",
     );
     refused(&["x", "--root", m.to_str().unwrap()], &a, "is the MIRROR");
-    // 476 T02: the refusal names the develop branch layout's trees beside the old shape's clones
+    // 476 T02: the refusal names the develop branch layout's trees; 476 T77: no session clone under .clones/ any more
     let worktrees = format!("run this from your tree under {}/.worktrees/", m.display());
     refused(&["x", "--root", m.to_str().unwrap()], &a, &worktrees);
-    let clones = format!("or your session clone under {}/.clones/", m.display());
-    refused(&["x", "--root", m.to_str().unwrap()], &a, &clones);
+    assert!(!ask(&["x", "--root", m.to_str().unwrap()], &a)
+        .stderr
+        .contains(".clones"));
     refused(&["x", "y"], &a, "unrecognized arguments: y");
     refused(&["--", "x", "y"], &a, "unrecognized arguments: y");
     refused(
@@ -264,7 +267,7 @@ fn in_the_develop_branch_layout_a_tree_claims_under_the_main_checkout() {
     assert_eq!(peek.stdout, "107-new-thing\n", "{}", peek.stderr);
     assert!(peek
         .stderr
-        .contains("(main=100  origin/main=104  clones=106  ledger=103)"));
+        .contains("(main=100  origin/main=104  trees=106  ledger=103)"));
     let done = ask(&["new-thing"], &coord);
     assert_eq!((done.code, done.stdout.as_str()), (0, "107-new-thing\n"));
     assert!(coord.join("specs/107-new-thing").is_dir());
