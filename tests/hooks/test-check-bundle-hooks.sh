@@ -21,7 +21,7 @@ dispatch() { # dispatch <subagent_type> <prompt> -> rc in $T/rc, stderr in $T/er
 }
 rc() { cat "$T/rc"; }
 logged() { grep -rlq "$1" "$GUARD_LOG_ROOT" 2>/dev/null; }
-Q=/diagram/.clones/x/research/questions/0087-road-bridges-over-rivers-and-canals-hashi.html
+Q=/diagram/.worktrees/x/research/questions/0087-road-bridges-over-rivers-and-canals-hashi.html
 S=/diagram/research/sources/010-works-cited/4220-edo-enwiki.html
 # GUARD_EDIT_OK: feature 311 - the bundles the suite names are its own, written here with the owed section a bundle carries
 mkdir -p "$T/q-0087" "$T/q-old"
@@ -89,16 +89,22 @@ dispatch impl-drift "Read $T/q-0087/MANIFEST.md."
 [ "$(rc)" -eq 2 ] && ok "impl-drift on a bundle that does not owe it is refused" || no "impl-drift on a record bundle passed" "(rc=$(rc))"
 
 echo "5. decide first judges the check's own task, never the mark's (449 T258)"
-# a clone of two open tasks, through the clone's real gate (the wrapper sets L7R_GUARD_TREE to its own tree): T2's plan section carries
+# a tree of two open tasks, through the tree's real gate (the wrapper sets L7R_GUARD_TREE to its own tree): T2's plan section carries
 # no verdict, T1 owes none (no section); the mark's form (no task) names the first open task, T2, as the real gate's did for every one
 # of T197 G1's checks
-C="$T/clone"; mkdir -p "$C/.specify" "$C/specs/449-x/briefs"; git init -q "$C"
+# built in the new shape (476 T68): a checkout's coordinator's tree under its `.worktrees/`, the registry naming it, the page
+# sessions' index in the checkout's common directory, where `page_session_listed` reads it
+g() { git -c user.name=Test -c user.email=test@example.invalid -c init.defaultBranch=main -c commit.gpgsign=false "$@"; }
+N="$T/n"; C="$N/.worktrees/coordinator"
+g init -q "$N" && echo .worktrees/ > "$N/.gitignore" && g -C "$N" add -A && g -C "$N" commit -qm base && g -C "$N" worktree add -q --detach "$C"
+printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}]}\n' "$C" > "$N/.git/builder-pool.json"
+mkdir -p "$C/.specify" "$C/specs/449-x/briefs"
 printf '{"feature_directory": "specs/449-x"}\n' > "$C/.specify/feature.json"
 printf -- '- [ ] T2 two\n- [ ] T1 one\n' > "$C/specs/449-x/tasks.md"
 printf '# plan\n\n## T2 two\n\n- a decision\n' > "$C/specs/449-x/plan.md"
 printf '# Brief - feature 449 task T2, group G1: check and apply\n' > "$C/specs/449-x/briefs/t2-checks.md"
-mkdir -p "$C/.git/page-sessions"; printf 'sid-2 %s\n' "$C/specs/449-x/briefs/t2-checks.md" > "$C/.git/page-sessions/index.txt"
-own() { # own <description> <prompt> -> rc in $T/rc, stderr in $T/err, from the clone
+mkdir -p "$N/.git/page-sessions"; printf 'sid-2 %s\n' "$C/specs/449-x/briefs/t2-checks.md" > "$N/.git/page-sessions/index.txt"
+own() { # own <description> <prompt> -> rc in $T/rc, stderr in $T/err, from the tree
   python3 -c 'import json,sys; print(json.dumps({"session_id":"t-check-bundle","cwd":sys.argv[3],"tool_name":"Agent","tool_input":{"subagent_type":"source-reader","prompt":sys.argv[2],"description":sys.argv[1]}}))' "$1" "$2" "$C" \
     | ( cd "$C" && "$HOOK" pretool 2>"$T/err" ); echo $? > "$T/rc"
 }
@@ -121,7 +127,7 @@ for a in quote-check record-format source-applicability source-reader entry-drif
   grep -q 'Read the BUNDLE you are given' "$ROOT/.claude/agents/$a.md" && ! grep -q '^tools: .*Write' "$ROOT/.claude/agents/$a.md" \
     && ok "$a's contract reads the bundle, and writes nothing (the harness refuses a subagent's report file)" || no "$a's contract does not match the guard"
 done
-"$HOOK" bogus >/dev/null 2>&1; [ $? -eq 1 ] && ok "an unknown mode is an error, not a pass" || no "an unknown mode passed"
+"$HOOK" bogus </dev/null >/dev/null 2>&1; [ $? -eq 1 ] && ok "an unknown mode is an error, not a pass" || no "an unknown mode passed"
 
 echo
 echo "test-check-bundle-hooks: $PASS passed, $FAIL failed"

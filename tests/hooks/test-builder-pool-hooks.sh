@@ -1,21 +1,25 @@
 #!/usr/bin/env bash
-# test-builder-pool-hooks.sh - prove builder-pool-hooks still bites (feature 451 T285): a worktree made by hand under the clones
-# directory, and the removal of a pool tree or its build cache, are refused with the pool's command; the tooling's own commands, a
+# test-builder-pool-hooks.sh - prove builder-pool-hooks still bites (feature 451 T285): a worktree made by hand under the checkout's
+# `.worktrees/`, and the removal of a pool tree or its build cache, are refused with the pool's command; the tooling's own commands, a
 # scratch worktree and a mention pass; a kill of a live lane runner is refused naming make lane-stop NOW=1 (464 T89). Red when the guard is deleted: every expect_block then exits 0.
+# The world is built in the new shape (476 T68): a checkout, the coordinator's tree under its `.worktrees/`, the one registry in its
+# common directory naming the coordinator, a builder's tree and the lane's; the hook runs from the coordinator's tree, the main
+# checkout the layout resolver's answer (no CLONE_MAIN).
 set -u
 HOOK="$(cd "$(dirname "$0")" && pwd)/builder-pool-hooks.sh"
 pass=0 fail=0
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
-export GUARD_LOG_DIR="$W/log" CLONE_MAIN="$W/m" HOME="$W/h"
-C="$W/m/.clones"
-mkdir -p "$C/c/.git" "$C/d/.git" "$W/h"
-# the clone's pool: one tree, adopted under its own name
-printf '{"trees": [{"tree": "%s", "feature": "", "tasks": [], "since": ""}]}\n' "$C/c-t269" > "$C/c/.git/builder-pool.json"
-# another clone's registry holds its lane's tree (461 T13's reserved holder `lane`)
-printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["lane"], "since": ""}]}\n' "$C/d-land" > "$C/d/.git/builder-pool.json"
+export GUARD_LOG_DIR="$W/log" HOME="$W/h"
+unset CLONE_MAIN
+mkdir -p "$W/h"
+g() { git -c user.name=Test -c user.email=test@example.invalid -c init.defaultBranch=main -c commit.gpgsign=false "$@"; }
+N="$W/n"; D="$N/.worktrees"; K="$D/coordinator"
+g init -q "$N" && echo .worktrees/ > "$N/.gitignore" && g -C "$N" add -A && g -C "$N" commit -qm base && g -C "$N" worktree add -q --detach "$K"
+# the checkout's one registry: the coordinator's tree, one builder's tree (free) and the lane's (461 T13's reserved holder `lane`)
+printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}, {"tree": "%s", "feature": "", "tasks": [], "since": ""}, {"tree": "%s", "feature": "", "tasks": ["lane"], "since": ""}]}\n' "$K" "$D/b1" "$D/land" > "$N/.git/builder-pool.json"
 
 run() {  # run <command-string> -> sets RC and OUT
-  OUT=$(printf '{"cwd":%s,"tool_input":{"command":%s}}' "$(jq -nc '$ARGS.positional[0]' --args -- "$C/c")" "$(jq -nc '$ARGS.positional[0]' --args -- "$1")" \
+  OUT=$(printf '{"cwd":%s,"tool_input":{"command":%s}}' "$(jq -nc '$ARGS.positional[0]' --args -- "$K")" "$(jq -nc '$ARGS.positional[0]' --args -- "$1")" \
     | "$HOOK" pretool 2>&1)
   RC=$?
 }
@@ -29,29 +33,29 @@ expect_allow() {
 }
 
 # --- blocked: a builder's tree made by hand (2026-11-26's form), under any name, the landing tree's included
-expect_block "git -C $C/c worktree add --detach $C/c-t286 HEAD" 'make builder-tree T=<task>'
-expect_block "git worktree add -q --detach $C/c-land HEAD" 'make builder-tree T=<task>'
-expect_block "cd $C/c && git worktree add ../c-b7" 'make builder-tree T=<task>'
+expect_block "git -C $K worktree add --detach $D/b7 HEAD" 'make builder-tree T=<task>'
+expect_block "git worktree add -q --detach $D/land HEAD" 'make builder-tree T=<task>'
+expect_block "cd $K && git worktree add ../b7" 'make builder-tree T=<task>'
 # --- blocked: a pool tree, or its build cache, removed or moved by hand
-expect_block "git -C $C/c worktree remove --force $C/c-t269" 'make builder-tree-drop TREE=<path> REASON='
-expect_block "git -C $C/c worktree move $C/c-t269 $C/c-b1" 'make builder-tree-release T=<task>'
-expect_block 'rm -rf ~/.cache/l7r-cargo-target/c-t269' 'make builder-tree-drop TREE=<path> REASON='
-expect_block "git -C $C/c worktree remove --force $C/c-t269 && rm -rf $W/h/.cache/l7r-cargo-target/c-t269" 'make builder-tree-drop'
-expect_block "git worktree add $C/c-x  # BUILDER_TREE_OK" 'with no reason'
+expect_block "git -C $K worktree remove --force $D/b1" 'make builder-tree-drop TREE=<path> REASON='
+expect_block "git -C $K worktree move $D/b1 $D/b2" 'make builder-tree-release T=<task>'
+expect_block 'rm -rf ~/.cache/l7r-cargo-target/b1' 'make builder-tree-drop TREE=<path> REASON='
+expect_block "git -C $K worktree remove --force $D/b1 && rm -rf $W/h/.cache/l7r-cargo-target/b1" 'make builder-tree-drop'
+expect_block "git worktree add $D/x  # BUILDER_TREE_OK" 'with no reason'
 # --- blocked: the lane's tree and its warm cache (461 T45), which the builders' reading of the pool leaves out
-expect_block "git -C $C/d worktree remove --force $C/d-land" 'make builder-tree-drop TREE=<path> REASON='
-expect_block 'rm -rf ~/.cache/l7r-cargo-target/d-land' 'make builder-tree-drop TREE=<path> REASON='
+expect_block "git -C $K worktree remove --force $D/land" 'make builder-tree-drop TREE=<path> REASON='
+expect_block 'rm -rf ~/.cache/l7r-cargo-target/land' 'make builder-tree-drop TREE=<path> REASON='
 
 # --- allowed: the pool's and the landing's own commands (their git calls are inside the tools), scratch, a tree and a cache no
-# registry names (c-land: no lane adopted it), a mention
+# registry names (b9), a mention
 expect_allow 'make builder-tree T=T285 F=451'
 expect_allow 'make land F=451 T=T285 NOTE="verified"'
 expect_allow 'make builder-tree-drop TREE=/x REASON="the pool shrinks"'
 expect_allow 'git worktree add --detach /tmp/t285-scratch/wt HEAD'
-expect_allow "git -C $C/c worktree remove --force $C/c-land"
-expect_allow 'rm -rf ~/.cache/l7r-cargo-target/c-land'
-expect_allow "git log --grep 'git worktree add $C/c-x'"
-expect_allow "git worktree add $C/c-x  # BUILDER_TREE_OK: a fixture for a suite"
+expect_allow "git -C $K worktree remove --force $D/b9"
+expect_allow 'rm -rf ~/.cache/l7r-cargo-target/b9'
+expect_allow "git log --grep 'git worktree add $D/x'"
+expect_allow "git worktree add $D/x  # BUILDER_TREE_OK: a fixture for a suite"
 # --- 464 T89: a kill of a live lane runner refused naming make lane-stop NOW=1, on a /proc of the lane's runner (100), the
 # correctness tier's (200) and its make land gate (300)
 P="$W/proc"; export BUILDER_POOL_PROC="$P"
