@@ -32,7 +32,7 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T10 step 11 unit R-G8 (twin of 463 step 2's G8), HELD files: rust/guard/shared/src/builder_queue/repairs.rs, rust/guard/shared/src/speckit/marks.rs - their old-shape test cases removed, their test worlds built in the new shape
       research: rendering
-- [ ] T11 step 11 unit R-H1 (twin of 463 step 2's H1), HELD files: rust/guard/src/guards/main_tree_hooks.rs, rust/guard/src/guards/no_branch_hooks.rs, rust/guard/src/guards/no_branch_hooks/main_push.rs - their old-shape test cases removed, their test worlds built in the new shape
+- [ ] T11 step 11 unit R-H1 (twin of 463 step 2's H1), HELD files: rust/guard/src/guards/main_tree_hooks.rs, rust/guard/src/guards/no_branch_hooks.rs, rust/guard/src/guards/no_branch_hooks/main_push.rs - their old-shape test cases removed, their test worlds built in the new shape (NOTE, from 476 T63: no_branch_hooks.rs's refusal message still says `.clones/<session-name>` - reword it here)
       research: rendering
 - [ ] T12 step 11 unit R-H2 (twin of 463 step 2's H2), HELD files: rust/guard/src/guards/clone_sync_hooks.rs, rust/guard/src/guards/clone_sync_hooks/settings.rs - their old-shape test cases removed, their test worlds built in the new shape (notes in its section)
       research: rendering
