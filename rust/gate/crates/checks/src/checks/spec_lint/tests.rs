@@ -160,10 +160,12 @@ fn check_2_reaches_the_whole_tree_and_leaves_a_verbatim_record_alone() {
         "CLAUDE.md",
         "tool.py",
         "Makefile",
+        // the old layout's `.clones/` is gone (476 T28): a directory of that name is walked as any other
+        ".clones/x/y.md",
     ] {
         assert!(got.iter().any(|x| x.contains(place)), "{place}: {got:?}");
     }
-    assert_eq!(got.len(), 5, "{got:?}");
+    assert_eq!(got.len(), 6, "{got:?}");
 }
 
 #[test]

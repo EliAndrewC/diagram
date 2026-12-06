@@ -4,14 +4,14 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_shared::layout::{CLONES, WORKTREES};
+use l7r_shared::layout::WORKTREES;
 
 use super::Outcome;
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-stale-dirs";
 const IMPORTABLE: [&str; 2] = ["l7r", "tests"];
-/// `CLONES` and `WORKTREES`: another tree's copy, in either layout (463 T043, the layout resolver's names).
-const SKIP: [&str; 6] = [".git", CLONES, WORKTREES, "node_modules", ".venv", "venv"];
+/// `WORKTREES`: another tree's copy (463 T043, the layout resolver's name; the old layout's `.clones` dropped by 476 T28).
+const SKIP: [&str; 5] = [".git", WORKTREES, "node_modules", ".venv", "venv"];
 const CACHE: &str = "__pycache__";
 
 fn scan(dir: &Path, found: &mut Vec<PathBuf>) {

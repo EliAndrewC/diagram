@@ -6,7 +6,7 @@ use std::path::Path;
 use std::process::Command;
 
 use fancy_regex::Regex;
-use l7r_shared::layout::{CLONES, WORKTREES};
+use l7r_shared::layout::WORKTREES;
 
 use super::moves::moved_only;
 use super::{git_text, Outcome};
@@ -14,9 +14,9 @@ use super::{git_text, Outcome};
 pub(super) const USAGE_LOG_TOOL: &str = "check-house-style-delta";
 const WORDS: &str = include_str!("../../../../../guard/shared/src/guards/house_style_words.tsv");
 const EXEMPT_DIRS: [&str; 2] = ["/host-l7r-repo/", "/tests/hooks/fixtures/"];
-/// Another tree's copy of the files, in either layout (463 T043, the layout resolver's names): a directory named `.clones` (today's session
-/// clones) or `.worktrees` (the develop branch layout's trees under the checkout) anywhere on the path.
-const TREE_DIRS: [&str; 2] = [CLONES, WORKTREES];
+/// Another tree's copy of the files (463 T043, the layout resolver's name): a directory named `.worktrees` (the develop branch layout's
+/// trees under the checkout) anywhere on the path; the old layout's `.clones` dropped by 476 T28.
+const TREE_DIRS: [&str; 1] = [WORKTREES];
 
 /// A pattern with no step limit (`l7r_shared::regex`, T185). WHY here first (feature 449 T151): a word-boundary pattern's search
 /// gave up past a million steps with an `Err` its `find_iter` repeated without advancing, so `.flatten()` over it never ended - a
