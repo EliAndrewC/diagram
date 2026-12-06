@@ -30,21 +30,26 @@ fn words(w: &[&str]) -> Vec<String> {
     w.iter().map(|s| (*s).to_owned()).collect()
 }
 
+/// THE DEVELOP BRANCH LAYOUT (463 T061): the tree is `<checkout>/.worktrees/<role>`, so main's mirror is the resolver's main checkout
+/// and the snapshot is kept in the common directory the checkout holds (476 T46: built in this shape, the session clone's
+/// `<mirror>/.clones/<name>` world removed and 463 T061's own layout case folded in).
 #[test]
-fn an_owed_map_is_snapshot_from_the_clone_and_the_mirror() {
-    let main = dir("snapshot-main");
-    let clone = main.join(".clones/c");
-    std::fs::create_dir_all(&clone).unwrap();
-    let held = repo("snapshot-clone");
-    // the clone is a repository under main's `.clones/`, so main is read as its mirror
-    std::fs::rename(&*held, &clone).unwrap();
-    std::fs::create_dir_all(&*held).unwrap();
-    map(&clone, "pool", "m", &["house"]);
-    put(&clone, "pool/hamlets/m/m.png", "png");
-    map(&main, "pool", "m", &["house"]);
-    put(&main, "pool/hamlets/m/m.html", "html");
-    let r = clone.to_string_lossy().into_owned();
-    // a map the generation cache does not serve (the clone has no cache) named first, its folder for `make map MAP=`
+fn an_owed_map_is_snapshot_from_the_tree_and_the_main_checkout() {
+    let checkout = repo("snapshot-main");
+    let tree = crate::layout_world::coordinator_of(&checkout);
+    let added = std::process::Command::new("git")
+        .current_dir(&*checkout)
+        .args(["worktree", "add", "-q", "--detach"])
+        .arg(&tree)
+        .status()
+        .unwrap();
+    assert!(added.success());
+    map(&tree, "pool", "m", &["house"]);
+    put(&tree, "pool/hamlets/m/m.png", "png");
+    map(&checkout, "pool", "m", &["house"]);
+    put(&checkout, "pool/hamlets/m/m.html", "html");
+    let r = tree.to_string_lossy().into_owned();
+    // a map the generation cache does not serve (the tree has no cache) named first, its folder for `make map MAP=`
     let stale = cli(&words(&[
         "--root",
         &r,
@@ -60,7 +65,7 @@ fn an_owed_map_is_snapshot_from_the_clone_and_the_mirror() {
         "settlement-review--m",
     ]));
     assert_eq!(got.code, 0, "{}", got.stderr);
-    let snap = clone.join(".git/review-snapshot/settlement-review--m");
+    let snap = checkout.join(".git/review-snapshot/settlement-review--m");
     let line = format!(
         "snapshot settlement-review--m (on m): clone {}/clone (missing in the clone: .svg .html .notes.md - regenerate it with make map) | main {}/main | prompt {}/dispatch.md\n",
         snap.display(),
@@ -103,6 +108,10 @@ fn an_owed_map_is_snapshot_from_the_clone_and_the_mirror() {
         (refused.code, refused.stderr.as_str()),
         (2, "_review_snapshot: not owed by this delta: nope x\n")
     );
+    // the main checkout itself has no other side: no mirror
+    let m = checkout.to_string_lossy().into_owned();
+    let got = cli(&words(&["--root", &m, "settlement-review--m"]));
+    assert!(got.stdout.contains("| main unavailable"), "{}", got.stdout);
 }
 
 #[test]
@@ -271,6 +280,8 @@ fn the_command_line_is_read_as_argparse_reads_it() {
 fn a_raise_is_a_trace_and_exit_one() {
     let held = repo("snapshot-raise");
     let root: &Path = &held;
+    // the main checkout of the develop branch layout: the resolver names no mirror but itself
+    crate::layout_world::coordinator_of(root);
     map(root, "pool", "m", &[]);
     std::fs::create_dir_all(root.join(".git/review-snapshot/settlement-review--m")).unwrap();
     std::fs::write(root.join(".git/review-snapshot/settlement-review--m/x"), "").unwrap();
@@ -300,6 +311,8 @@ fn a_raise_is_a_trace_and_exit_one() {
 fn a_review_trees_snapshot_is_kept_in_the_clone_with_its_tree() {
     let tree = repo("snapshot-tree");
     let clone = repo("snapshot-state");
+    // the review tree's repository in the develop branch layout: with `--mirror ""` the resolver names no mirror but itself
+    crate::layout_world::coordinator_of(&tree);
     sheet(&tree, "pool", "c", &["gate"]);
     let (t, c) = (
         tree.to_string_lossy().into_owned(),
@@ -341,44 +354,6 @@ fn a_review_trees_snapshot_is_kept_in_the_clone_with_its_tree() {
     ] {
         assert!(prompt.contains(want), "{want} not in {prompt}");
     }
-}
-
-/// 463 T061: in the develop branch layout the tree is `<checkout>/.worktrees/<role>` (no `.clones/` above it), so main's mirror is the
-/// resolver's main checkout and the snapshot is kept in the common directory the checkout holds.
-#[test]
-fn in_the_develop_branch_layout_the_mirror_is_the_main_checkout() {
-    let checkout = repo("snapshot-layout");
-    let coordinator = checkout.join(".worktrees").join("coordinator");
-    let added = std::process::Command::new("git")
-        .current_dir(&*checkout)
-        .args(["worktree", "add", "-q", "--detach"])
-        .arg(&coordinator)
-        .status()
-        .unwrap();
-    assert!(added.success());
-    let entry = l7r_shared::builder_pool::Tree {
-        tree: coordinator.clone(),
-        feature: String::new(),
-        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    l7r_shared::builder_pool::write(&checkout.join(".git"), &[entry]).unwrap();
-    map(&coordinator, "pool", "m", &["house"]);
-    map(&checkout, "pool", "m", &["house"]);
-    put(&checkout, "pool/hamlets/m/m.html", "html");
-    let r = coordinator.to_string_lossy().into_owned();
-    let got = cli(&words(&["--root", &r, "settlement-review--m"]));
-    assert_eq!(got.code, 0, "{}", got.stderr);
-    let snap = checkout.join(".git/review-snapshot/settlement-review--m");
-    assert_eq!(
-        std::fs::read_to_string(snap.join("main/m.html")).unwrap(),
-        "html"
-    );
-    assert!(!got.stdout.contains("main unavailable"), "{}", got.stdout);
-    // the main checkout itself has no other side: no mirror, as before
-    let m = checkout.to_string_lossy().into_owned();
-    let got = cli(&words(&["--root", &m, "settlement-review--m"]));
-    assert!(got.stdout.contains("| main unavailable"), "{}", got.stdout);
 }
 
 /// A state no repository holds has no git directory to keep a snapshot in: it raises, and no `.git` is made (463 T061).

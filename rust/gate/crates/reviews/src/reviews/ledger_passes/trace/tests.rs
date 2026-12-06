@@ -63,13 +63,7 @@ fn with_no_sheet_named_a_tree_of_the_new_layout_reads_the_checkout_s_sheet() {
             common.join("worktrees/coordinator").display()
         ),
     );
-    let entry = l7r_shared::builder_pool::Tree {
-        tree: coordinator.clone(),
-        feature: String::new(),
-        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
+    assert_eq!(crate::layout_world::coordinator_of(&checkout), coordinator);
     put(
         &checkout,
         ".worktrees/RESEARCH-CLAIMS.md",

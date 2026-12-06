@@ -200,10 +200,11 @@ fn an_owed_question_in_full() {
     assert_eq!(got.stdout, "500-arbiter-rows: 22 row(s) - 11 rulings (4 continue, 1 process-fault, 1 odd, 1 None), 2 accepted, 2 fixes\n  made, 2 fixes DECLINED, 1 known drifts, 1 , 2 question, 1 unknown-kind\n\n[18] QUESTION - owed escalation-check - 2026-10-07 00:00 UTC\n    The question: Should the owed question be answered?\n    Status: owed escalation-check - the session's to judge, not yet yours\n    The session's step: make gm-escalated F=500 ROW=18 VERDICT=KEEP|CUT REASON=\"...\"\n    To answer it now anyway: make gm-reviewed F=500 ROW=18 WORDS=\"<your answer>\"\n\n");
 }
 
-/// 463 T061: a reversal's file is named from its tree's top in both shapes - a session clone's `/diagram/.clones/<name>/` and the develop
-/// branch layout's `/diagram/.worktrees/<role>/`.
+/// 463 T061: a reversal's file is named from its tree's top - the develop branch layout's `/diagram/.worktrees/<role>/`, and a session
+/// clone's `/diagram/.clones/<name>/` in a row recorded before the move (476 T46: a dated record, as four features' rows hold, never a
+/// world of the old shape, so it stays past step 11's R0).
 #[test]
-fn a_reversal_s_file_is_named_from_its_tree_in_both_shapes() {
+fn a_reversal_s_file_is_named_from_its_tree_and_from_a_dated_row() {
     let root = std::path::Path::new("/nowhere");
     for (trigger, want) in [
         (

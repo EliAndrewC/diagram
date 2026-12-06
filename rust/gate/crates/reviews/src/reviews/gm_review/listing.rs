@@ -537,7 +537,9 @@ fn where_(root: &Path, trigger: &str) -> String {
     trigger
         .strip_prefix("reversal:")
         .map_or_else(String::new, |rest| {
-            // a tree's top: `<mirror>/.clones/<clone>/` today, `<checkout>/.worktrees/<role>/` in the develop branch layout (463 T061)
+            // a tree's top as the row recorded it: `<checkout>/.worktrees/<role>/` in the develop branch layout (463 T061), and
+            // `<mirror>/.clones/<clone>/` in a row written before it - a dated record (specs/368, 370, 383, 417), read past step 11's R0
+            // (476 T46)
             let tail = [layout::CLONES, layout::WORKTREES]
                 .iter()
                 .find_map(|d| rest.split_once(&format!("/{d}/")).map(|(_, b)| b))
