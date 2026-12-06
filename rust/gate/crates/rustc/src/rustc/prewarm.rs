@@ -99,6 +99,8 @@ use crate::Reply;
 
 pub(super) mod hung;
 mod stranded;
+#[cfg(test)]
+mod tests;
 mod warm;
 
 /// The command's name, its `Phase` step and its make target.

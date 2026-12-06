@@ -1284,6 +1284,13 @@ A later session reopening one starts from its task's record and its results file
     - The 6 builder sessions killed and restarted by an appended red, 10.5 min: **468 T228**.
   - **Not filed:** the model's share. It is the coverage work, rooted in the GM's ruling that a builder's first tier runs no
     coverage.
+- `dev/measurements/2026-12-05/470-t134-rebuilds/` - 470 T134's rebuild durations over the day, measured by fix-up r264 (lane-220)
+  for review finding f279 from the lane's log (`jq` and `awk` over `l7r-lane/lane.jsonl`, 2026-12-06 00:15Z).
+  - **Before 470 T134's lines:** a rebuild shows only as the gap from a runner's previous line to its tool-moved `stop`, which
+    is an upper bound. The correctness tier had 152 such stops, median 30 s, total 135 min, longest 374 s; check-1249's was 278 s.
+  - **After:** 470 T134's own `rebuilt` lines, from 23:33Z: 12 pairs, 5 of which moved the tool (2.2, 60.3, 0.0, 0.0 and 5.5 s).
+  - **Adopted** as T134's measurement: from now on, a day's rebuild time is the sum of the `seconds` on its `rebuilt` lines
+    where `moved` is true. Nothing filed.
 
 ## Round two runs unattended under fixed stop rules (the GM, 2026-12-03)
 

@@ -547,7 +547,7 @@ fn stamped_world(tag: &str) -> Stopped {
 
 #[test]
 fn a_runner_is_compared_with_its_tree_s_tool_by_the_build_s_id_once_the_build_is_waited_for() {
-    use super::{tool_moved, Moved};
+    use super::{built::tool_moved, Moved};
     let w = stamped_world("lane-tool-moved");
     let launcher = w.land.join("scripts/gates/l7r-gate.sh");
     let stamp = w.common.join("tool.build.json");

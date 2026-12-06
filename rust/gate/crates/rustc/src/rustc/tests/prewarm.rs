@@ -975,3 +975,17 @@ fn a_flag_after_since_other_than_cover_is_a_usage_error() {
     );
     assert!(builds(&world).is_empty());
 }
+
+/// 468 T229: a named crate's coverage build is asked by its package (`-p`), as the coverage run asks it - lane-220's uncovered
+/// `-p`, the tree above naming no package.
+#[test]
+fn a_named_crate_s_coverage_build_is_asked_by_its_package() {
+    let (root, _) = moved_tree("b");
+    let world = world_with(&root, "exit 0");
+    let named = root.join("rust/b/Cargo.toml");
+    std::fs::write(&named, "[package]\nname = \"l7r_b\"\n").unwrap();
+    assert_eq!(
+        crate::rustc::cover::warm_words(&world, &named),
+        ["test", "--no-run", "--lib", "--quiet", "-j", "10", "-p", "l7r_b"]
+    );
+}

@@ -749,3 +749,45 @@ fn every_part_ends_at_a_line_s_end_and_the_parts_are_the_text() {
     assert_eq!(super::parts("abc\nde\n", 1, 8), ["abc\n", "de\n"]);
     assert!(super::parts("", 1, 8).is_empty());
 }
+
+// GUARD_EDIT_OK: feature 468 T230 - fix-up r264 (lane-220): the threaded parse's fallbacks, which no test reached
+/// A thread no machine can start: a stack of 1 EiB (its `pthread_create` refused, `EAGAIN`).
+fn unstartable() -> std::thread::Builder {
+    std::thread::Builder::new().stack_size(1 << 60)
+}
+
+/// A part's lines as numbers, each line's length.
+fn lengths(part: &str) -> Vec<Value> {
+    // GUARD_EDIT_OK: feature 468 T230 - fix-up r264: `on_threads` takes `Value`s alone
+    part.lines().map(|l| Value::from(l.len())).collect()
+}
+
+#[test]
+fn a_part_whose_thread_cannot_start_is_run_on_the_caller_s_thread_in_its_place() {
+    let parts = ["a\nbb\n", "ccc\n", "dddd"];
+    assert_eq!(
+        super::on_threads(&parts, lengths, unstartable),
+        [1, 2, 3, 4]
+    );
+    assert_eq!(
+        super::on_threads(&parts, lengths, std::thread::Builder::new),
+        [1, 2, 3, 4]
+    );
+}
+
+/// A part's parse that panics on the part `boom`.
+fn panics_on_boom(part: &str) -> Vec<Value> {
+    // GUARD_EDIT_OK: feature 468 T230 - fix-up r264: `on_threads` takes `Value`s alone
+    assert_ne!(part, "boom", "the part's own panic");
+    vec![Value::from(part.len())]
+}
+
+#[test]
+fn a_part_s_panic_on_its_thread_is_raised_again_on_the_caller_s() {
+    let raised = std::panic::catch_unwind(|| {
+        super::on_threads(&["ok", "boom"], panics_on_boom, std::thread::Builder::new)
+    })
+    .unwrap_err();
+    let said = raised.downcast_ref::<String>().cloned().unwrap_or_default();
+    assert!(said.contains("the part's own panic"), "{said}");
+}

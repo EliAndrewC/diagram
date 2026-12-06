@@ -70,25 +70,35 @@ const MOST_PARTS: usize = 8;
 /// order are the one thread's; a part whose thread cannot start is parsed on the caller's.
 #[must_use]
 pub fn parse_lines(text: &str) -> Vec<Value> {
-    let each = |part: &str| -> Vec<Value> {
-        part.lines()
-            .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-            .filter(Value::is_object)
-            .collect()
-    };
     let parts = parts(text, PART_BYTES, MOST_PARTS);
     if parts.len() < 2 {
-        return each(text);
+        return objects(text);
     }
+    on_threads(&parts, objects, std::thread::Builder::new)
+}
+
+/// A part's lines, each line's object in order: [`parse_lines`]' parse of one part.
+fn objects(part: &str) -> Vec<Value> {
+    part.lines()
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .filter(Value::is_object)
+        .collect()
+}
+
+// GUARD_EDIT_OK: feature 468 T230 - fix-up r264 (lane-220): the threaded parse's two fallbacks reached by a test (`each` and the
+// thread's builder handed in), where no test could make a thread fail to start or a part panic
+/// Each of `parts` through `each` on a thread of its own `builder` makes, their outputs in the parts' order: a part whose thread
+/// cannot start is run on the caller's, and a part's panic is raised again on the caller's.
+fn on_threads(
+    parts: &[&str],
+    each: fn(&str) -> Vec<Value>,
+    builder: fn() -> std::thread::Builder,
+) -> Vec<Value> {
+    // GUARD_EDIT_OK: feature 468 T230 - fix-up r264: not generic, so the tests reach `parse_lines`' own instantiation
     std::thread::scope(|s| {
         let started: Vec<_> = parts
             .iter()
-            .map(|&p| {
-                (
-                    p,
-                    std::thread::Builder::new().spawn_scoped(s, move || each(p)),
-                )
-            })
+            .map(|&p| (p, builder().spawn_scoped(s, move || each(p))))
             .collect();
         started
             .into_iter()
@@ -97,6 +107,8 @@ pub fn parse_lines(text: &str) -> Vec<Value> {
     })
 }
 
+// GUARD_EDIT_OK: feature 468 T230 - fix-up r264: one instantiation, `Value`'s, so its coverage is the tests' (a generic's other
+// instantiation left the fallbacks unreached)
 /// A part's lines from its thread, its panic raised again on the caller's.
 fn joined(h: std::thread::ScopedJoinHandle<'_, Vec<Value>>) -> Vec<Value> {
     h.join().unwrap_or_else(|e| std::panic::resume_unwind(e))

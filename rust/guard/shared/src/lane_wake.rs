@@ -17,7 +17,8 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 use crate::builder_queue::LOG as POOL_LOG;
-use crate::lane_log::{batches, hand_ins, lines_of, waiting_unasked, Batch};
+// GUARD_EDIT_OK: feature 468 T230 - fix-up r264: `lines_of` read by `Reading` alone since `waiting` was removed
+use crate::lane_log::{batches, hand_ins, waiting_unasked, Batch};
 use crate::tool::{flock, flock_within};
 
 /// The lane's directory, in the git common directory.
@@ -252,17 +253,10 @@ fn holds_at_in(r: &Reading, origin: bool) -> Option<String> {
     })
 }
 
-// GUARD_EDIT_OK: feature 461 T152 - the waiting hand-ins assembled once for the Stop rule and the hold's rule (`lane_hold::standing`)
+// GUARD_EDIT_OK: feature 468 T230 - fix-up r264 (lane-220): `waiting`, its last caller moved onto `Reading` by 470 T143, removed
 /// The hand-ins waiting on the lane under `common` (`lane`, its log), `origin/main` not asked ([`waiting_unasked`], the Stop rule's
-/// reading): the pool's log and the done refs read here. One assembly for [`holds_at`] and the hold's rule
-/// (`crate::lane_hold::standing`, 461 T152).
-#[must_use]
-pub fn waiting(common: &Path, lane: &[Value]) -> Vec<crate::lane_log::HandIn> {
-    waiting_over(common, &lines_of(&common.join(POOL_LOG)), lane)
-}
-
-// GUARD_EDIT_OK: feature 470 T143 - the waiting hand-ins over a Stop's one parse of the pool's log
-/// [`waiting`] over the pool's log `pool` as the caller parsed it ([`Reading::pool`], 470 T143).
+/// reading), over the pool's log `pool` as the caller parsed it ([`Reading::pool`], 470 T143) and the done refs read here: one
+/// assembly for [`holds_at`] and the hold's rule (`crate::lane_hold::standing`, 461 T152), through [`Reading::waiting`].
 fn waiting_over(common: &Path, pool: &[Value], lane: &[Value]) -> Vec<crate::lane_log::HandIn> {
     let all = hand_ins(pool);
     // no hand-in ever: no git spawned, a Stop of every phase-2 coordinator asks this
