@@ -7,7 +7,8 @@
 //! THE CLASS TABLE ([`KEEPS`], a GUESS table; `dev/audits/fixup-kept-results.md`): each class of red a fix-up answers, and the checks
 //! that passed beside it which its fix keeps. The batch's next attempt keeps a check where EVERY red the fix-up answered is of a class
 //! keeping it: the checks the classes share, none where any red is of no class (a build, a first-pass row, a guard message); where any
-//! red is a test or a coverage one, only in the crates the fix-up's commit does not touch (468 T23, [`UNTOUCHED`]). The reds it
+//! red is a test or a coverage one, or a tier review's (468 T253, [`REVIEW`]), only in the crates the fix-up's commit does not touch
+//! (468 T23, [`UNTOUCHED`]). The reds it
 //! answered are its `fixup` line's and every red appended to its one fix-up since, as its repair entry holds them ([`answered`],
 //! 468 T222: until then the line's first reds alone, so lane-215's lint fix-up with a cover-run appended kept cover on 15 crates,
 //! `rust/gate/crates/tree` among them though the fix changed `tree/src/stamp.rs`).
@@ -89,12 +90,28 @@ pub(in crate::runner::run) const KEEPS: [(&str, &[&str], bool); 4] = [
     ("cover-run", CRATE_CHECKS, true),
 ];
 
+/// THE CLASS TABLE'S ROW FOR A TIER REVIEW'S RED (468 T253; GUESS, as [`KEEPS`]): `review <finding> <class>` (`snapshot/review.rs`'s
+/// `placements`) keeps the crate checks only in the crates the fix-up's commit does not touch, as a test or a coverage red does -
+/// a scope, redo or edge fix changes Rust code, and a prose fix can still edit a doc comment, so the crates it touches run again,
+/// the rest stand, and the next landing's gate runs every crate over the fixed code (the backstop of the GM's 2026-12-05 ruling,
+/// `docs/process-decisions.md`, "Validation re-runs only what the fix-up touched"). Before it a review red was of no class, so a
+/// fix-up answering one kept nothing (lane-218 to lane-221: cover re-ran over 5, 34, 34 and 34 crates,
+/// `dev/measurements/2026-12-06/468-t223-partial-rerun/results.md`). Not here, so keeping nothing: an `interface` finding - a crate
+/// built on the one changed is untouched by the commit, yet reads the new interface - and a class no word of these.
+const REVIEW: (&str, &[&str], bool) = ("review", CRATE_CHECKS, true);
+/// The review classes [`REVIEW`] answers (`tier_review::Class::word`).
+const REVIEW_CLASSES: [&str; 4] = ["edge", "redo", "scope", "prose"];
+
 /// The class table's row of red `unit`; none where it is of no class.
 fn class(unit: &str) -> Option<&'static (&'static str, &'static [&'static str], bool)> {
     // a first-pass row's or a guard message's text may end in a step's word: neither is a crate's red
     let rows = [crate::attribute::ROW_UNIT, crate::attribute::MESSAGE_UNIT];
     if rows.iter().any(|r| unit.starts_with(r)) {
         return None;
+    }
+    if let Some(finding) = unit.strip_prefix("review ") {
+        let word = finding.split_once(' ').map(|(_, w)| w);
+        return word.filter(|w| REVIEW_CLASSES.contains(w)).map(|_| &REVIEW);
     }
     KEEPS
         .iter()

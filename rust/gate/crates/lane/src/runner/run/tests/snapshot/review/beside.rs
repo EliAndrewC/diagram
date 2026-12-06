@@ -156,8 +156,9 @@ const TOLD: &str = concat!(
 /// it kept nothing across the fix-up, 0 `kept across` lines, and ran 36 guard suites again): a snapshot batch's gates are told
 /// their attempt too, the gate beside the review marking its greens at `<batch>-<n>`, and the gate after the fix-up told what it
 /// keeps. Before it only `make land`'s attempt was told either, so the red attempt of a snapshot batch - the gate beside its
-/// review - marked nothing for a fix-up's attempt to stand on. At `fixup-partial`, so the review's finding, a red of no class in
-/// the class table, keeps every check the fix-up does not reach.
+/// review - marked nothing for a fix-up's attempt to stand on. At `fixup-partial`: the review's finding and the coverage gap keep
+/// the crate checks in the crates the fix-up does not touch (468 T253; before it the finding was of no class and every check kept
+/// in `reach`), and every other check where the fix-up does not reach.
 #[test]
 fn a_snapshot_batch_s_gates_are_told_their_attempt_and_the_gate_after_its_fix_up_what_it_keeps() {
     let w = review_world_with("lane-beside-told", TOLD);
@@ -179,7 +180,7 @@ fn a_snapshot_batch_s_gates_are_told_their_attempt_and_the_gate_after_its_fix_up
     let fixed = fix_up(&w, "lane-1");
     assert_eq!(step(&l), Ok(true));
     let kept = format!(
-        "done|lane-1-2|{} lane-1-1 test:reach,test-counters:reach,cover:reach,lint:reach,dead:reach,format:reach,hooks:reach",
+        "done|lane-1-2|{} lane-1-1 test:untouched,test-counters:untouched,cover:untouched,lint:reach,dead:reach,format:reach,hooks:reach",
         &fixed[..10]
     );
     assert_eq!(gates(&w), format!("done|lane-1-1|\n{kept}\n"));

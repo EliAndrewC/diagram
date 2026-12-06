@@ -28,7 +28,7 @@ fn idle_next(tasks: &str, unlisted: &[&str], next: &[&str]) -> Verdict {
             })
             .collect(),
         next: next.iter().map(|n| (*n).to_owned()).collect(),
-        blocking: false,
+        pick: l7r_shared::handout::Pick::default(),
     })
 }
 

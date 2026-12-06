@@ -553,6 +553,42 @@ fn a_fix_up_keeps_the_checks_its_reds_classes_share() {
     assert!(fixup::across::keeps(&[]).is_empty());
 }
 
+/// RED FIRST (468 T253): a tier review's red - `review <finding> <class>` - keeps the crate checks in the crates the fix-up's
+/// commit does not touch, as a test or coverage red does, so the lint and cover-run rows beside it decide; before it a review red
+/// was of no class and emptied `keeps()` (lane-218 to lane-221: cover re-ran over 5, 34, 34 and 34 crates). An interface finding
+/// keeps nothing (a crate built on the changed one is untouched yet reads the new interface), and neither does a review unit whose
+/// class is no word of the table.
+#[test]
+fn a_review_red_keeps_the_crate_checks_in_the_crates_its_fix_up_does_not_touch() {
+    let units = |u: &[&str]| u.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+    let all = ["test", "test-counters", "cover"];
+    for class in ["prose", "scope", "redo", "edge"] {
+        let review = units(&[&format!("review f1 {class}")]);
+        assert_eq!(fixup::across::keeps(&review), all, "{class}");
+        assert!(fixup::across::untouched(&review), "{class}");
+    }
+    let mixed = units(&[
+        "lib/two lint",
+        "lib/one/a.rs cover-run",
+        "review f283 scope",
+        "review f284 redo",
+    ]);
+    assert_eq!(fixup::across::keeps(&mixed), all);
+    assert!(fixup::across::untouched(&mixed));
+    assert_eq!(
+        fixup::across::partial(&units(&["lib/two lint", "review f1 prose"]))[..3],
+        [
+            "test:untouched",
+            "test-counters:untouched",
+            "cover:untouched"
+        ]
+    );
+    assert!(fixup::across::keeps(&units(&["review f1 interface"])).is_empty());
+    assert!(fixup::across::keeps(&units(&["lib/two lint", "review f1 interface"])).is_empty());
+    assert!(fixup::across::keeps(&units(&["review f1 lint"])).is_empty());
+    assert!(fixup::across::keeps(&units(&["review scope"])).is_empty());
+}
+
 /// The landing's stand-in writes what each attempt was told to the common directory's `told`: its attempt, and what it keeps.
 fn telling(w: &World) {
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();

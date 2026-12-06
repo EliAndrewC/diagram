@@ -194,7 +194,7 @@ fn a_repair_moving_from_a_next_pick_to_the_pick_wakes_nothing() {
             why: String::new(),
             unlisted: Vec::new(),
             next: next.iter().map(|n| (*n).to_owned()).collect(),
-            blocking: false,
+            pick: l7r_shared::handout::Pick::default(),
         })
     };
     let moved = Cell::new(false);
