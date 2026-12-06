@@ -327,3 +327,29 @@ fn a_run_line_that_gated_afresh_names_no_beside() {
     assert_eq!(gates(&w), "done\nland\n");
     assert!(of(&w, "run")[0].get("took").is_none());
 }
+
+/// RED FIRST (470 T138; the tier review's finding f266 on lane-217): main moved between the gate beside the review and the landing,
+/// so the landing gated its own rebuilt tree afresh and its run line names no `took` - two gates ran, and the landed line counts
+/// both, where it read 1 run while the beside was inferred taken.
+#[test]
+fn a_landing_that_gated_afresh_after_main_moved_counts_both_runs() {
+    let w = review_world_with("lane-beside-afresh-counted", COUNTED);
+    w.on_develop("T01", "a.txt", "a\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let other = w.dir.path().join("other");
+    let at = other.to_string_lossy().into_owned();
+    git(
+        &w.clone,
+        &["worktree", "add", "-q", "--detach", &at, "origin/main"],
+    );
+    put(&other, "z.txt", "z\n");
+    git(&other, &["add", "-A"]);
+    git(&other, &["commit", "-qm", "another route"]);
+    git(&other, &["push", "-q", "origin", "HEAD:main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    record(&w, "lane-1", "read it.\nVERDICT: CLEAR\n");
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(gates(&w), "done\nland\n");
+    assert_eq!(of(&w, "landed")[0]["runs"], 2);
+}

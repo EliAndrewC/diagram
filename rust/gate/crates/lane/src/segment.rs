@@ -71,6 +71,7 @@ use l7r_gate_reviews::reviews::tier_review;
 use l7r_shared::builder_queue;
 use serde_json::Value;
 
+use crate::runner::run::snapshot::review::TOOK;
 use crate::{hold, log};
 
 /// What joins the line's parts.
@@ -517,7 +518,8 @@ fn validating(id: &str, own: &[Value], replies: &[Value], log: &[&str]) -> Optio
 /// The gate runs of a batch's lines `own` (468 T214): each `beside` and each `run` (a prefix's too, a halving's own gate) but a
 /// run that took the gate beside it; and that `beside`'s `done` while no line has read it yet - the batch's last `beside`, not
 /// dropped, of the attempt after the last `run` (`n`, as `review::standing` holds it), with no `run`, `carry`, `again`, `flaky` run
-/// again or `fixed` (the head moved) after it. WHY: a landing after a gate beside its review gates nothing again - lane-211
+/// again or `fixed` (the head moved) after it. A `run` line written since 468 T215 took that gate only where it names it in `took`
+/// ([`since_t215`], 470 T138). WHY: a landing after a gate beside its review gates nothing again - lane-211
 /// (2026-12-05) gated twice and read `gate run #4`, its first landing `review::gated` reading beside 1's output, its second
 /// `make land` on beside 2's stamp, the push checks alone.
 pub(crate) fn gate_runs(own: &[Value]) -> (usize, Option<i64>) {
@@ -532,7 +534,12 @@ pub(crate) fn gate_runs(own: &[Value]) -> (usize, Option<i64>) {
                     .then(|| x["done"].as_i64().unwrap_or(-1));
             }
             "run" => {
-                let took = unread.take().is_some() && !x["prefix"].is_string();
+                let beside = unread.take().is_some();
+                let took = if since_t215(x) {
+                    x.get(TOOK).is_some()
+                } else {
+                    beside && !x["prefix"].is_string()
+                };
                 ran += usize::from(!took);
                 runs += 1;
             }
@@ -540,6 +547,18 @@ pub(crate) fn gate_runs(own: &[Value]) -> (usize, Option<i64>) {
         }
     }
     (ran, unread)
+}
+
+/// The landing of 468 T215 itself (lane-217's `landed` line): every `run` line the runner wrote after it names the gate beside it
+/// that it took in `took` ([`TOOK`]), and one that names none gated its own tree.
+const T215_LANDED: &str = "2026-12-05T21:58:10Z";
+
+/// Whether the `run` line `x` was written since 468 T215 landed (470 T138, the tier review's finding f266): read by its own `took`,
+/// not inferred. WHY: the snapshot road rebuilds the lane's tree on a moved main and writes no line saying so, so a landing that
+/// gated afresh after an unread `beside` read as taking it - the landed line and the segment counted 1 run where 2 ran. A line with
+/// no time is read as an older one.
+fn since_t215(x: &Value) -> bool {
+    x["utc"].as_str().is_some_and(|t| t > T215_LANDED)
 }
 
 /// Whether batch `id`'s review, its lines of the tier review's log `replies`, leaves a finding open that owes a fix-up (468 T217):
