@@ -767,3 +767,61 @@ fn a_verdict_finds_a_wording_another_tree_rendered_in_the_common_dir() {
         .stderr
         .contains("no message rendered has key 0000"));
 }
+
+/// 477 T21: `make guard-messages BUNDLE=1` wrote every bundle to the one path `/tmp/l7r-check/guard-messages/MANIFEST.md`, so a
+/// second builder's bundle, written while the first's message-check had yet to read it, replaced it (476 T15's builder copied
+/// each to scratch). Given a bundles root and its tree, `owed` writes under a directory of that tree and suite: two bundles written
+/// back to back - two trees, then one tree's two suites - each keep their own units, and each run names its own path.
+#[test]
+fn two_bundles_written_back_to_back_each_keep_their_own_units() {
+    let d = TempDir::new("messages-bundle-dirs");
+    // each suite's run judges its own renderings (the Makefile's SUITE= corpus, a directory of its own)
+    let (c, r) = (d.join("c"), d.join("r.tsv"));
+    for g in ["fx-hooks", "fy-hooks"] {
+        put(
+            &c.join(g),
+            "s.jsonl",
+            &[(g, "refuse", format!("the wording of {g}"))],
+        );
+    }
+    let rs = r.display().to_string();
+    let root = d.join("bundles").display().to_string();
+    let owe = |tree: &str, only: &str| {
+        let one = c.join(only).display().to_string();
+        let said = run(&["owed", &one, &rs, &root, tree, &format!("--only={only}")]);
+        assert_eq!(said.code, 0, "{}", said.stderr);
+        let path = said
+            .stdout
+            .split_whitespace()
+            .find(|w| w.ends_with("/MANIFEST.md"))
+            .unwrap_or_else(|| panic!("no path named: {}", said.stdout))
+            .to_owned();
+        assert!(path.starts_with(&root), "{path}");
+        path
+    };
+    let (b1, b2) = (
+        owe("/w/.worktrees/b1", "fx-hooks"),
+        owe("/w/.worktrees/b2", "fy-hooks"),
+    );
+    let b3 = owe("/w/.worktrees/b1", "fy-hooks");
+    assert!(b1 != b2 && b1 != b3 && b2 != b3, "{b1} {b2} {b3}");
+    let read = |p: &str| std::fs::read_to_string(p).unwrap();
+    assert!(read(&b1).contains("fx-hooks") && !read(&b1).contains("fy-hooks"));
+    assert!(read(&b2).contains("fy-hooks") && !read(&b2).contains("fx-hooks"));
+    assert!(read(&b3).contains("fy-hooks"));
+    // the directory never spells the tree's own path, which the ledger's pool rung reads in a pass's subject as the tree it ran from
+    assert!(!b1.contains("/w/.worktrees/b1"), "{b1}");
+    // with no suite the tree's bundle is its own too
+    let fx = c.join("fx-hooks").display().to_string();
+    let all = run(&["owed", &fx, &rs, &root, "/w/.worktrees/b1"]);
+    assert!(all.stdout.contains("/all/MANIFEST.md"), "{}", all.stdout);
+    // a bundles dir that cannot be made is said, nothing written
+    let file = d.join("a-file");
+    std::fs::write(&file, "").unwrap();
+    let under = run(&["owed", &fx, &rs, &file.display().to_string(), "/w/b1"]);
+    assert!(
+        under.code == 1 && under.stderr.contains("cannot write"),
+        "{}",
+        under.stderr
+    );
+}
