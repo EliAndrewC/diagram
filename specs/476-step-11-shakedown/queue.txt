@@ -80,3 +80,4 @@ T75 fix crates=rust/gate/crates/cohort files=rust/gate/crates/cohort/src/speckit
 T74 fix crates=- files=.claude/settings.json waits=T72 note=the .clones glob goes once R0 lands
 T76 fix crates=rust/guard/shared files=rust/guard/shared/src/session.rs waits=T72 note=session.rs's .clones cut, after R0
 T77 fix crates=rust/gate/crates/author files=rust/gate/crates/author/src/claim.rs waits=T02 note=claim.rs's .clones scan, before R0; after T02 (same file)
+T80 fix crates=rust/guard/shared files=rust/guard/shared/src/builder_pool.rs waits=T72 note=builder_pool.rs across()'s .clones walk, after R0
