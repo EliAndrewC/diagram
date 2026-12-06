@@ -16,10 +16,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
-- [ ] T277 The fix-up pre-warm reading as a measure subcommand (rust/gate/crates/measure/): each fix-up's pre-warm from the pool log's prewarm line (--cover, its log) and prewarm-<repair>.log - coverage builds moved, warmed, left at the ceiling or a moved tree, the red crates asked first and when each of the builder's crates was warm - beside make fixup-builders' cover-build and cover-run; read by hand twice (468 T235, T257) with dev/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.sh and first_run.sh plus cat of each log - dev/measurements/2026-12-06/468-t257-cover-prewarm/results.md
-      research: rendering
-- [ ] T278 [bugfix] the correctness tier's direct route lands a hand-in on main without the spec-only filing commits on develop it depends on, so its own tick refuses: check-1384 (2026-12-06 ~14:30Z) laid 468 T275's 7e0db4ddf3 onto main as bbffb1a8d4 straight on 005a931de2, leaving develop's filings cb7ceedb3b (T275's own box), c8b69781af and T257's e7f05e66b9 behind, and its tick failed with 'no open task T275 in tasks.md'; take develop's spec-only filings below the hand-in onto main with it, or tick from develop's tasks.md and carry the tick; red-first with a hand-in whose box a spec-only filing added
-      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
