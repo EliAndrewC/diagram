@@ -8,7 +8,7 @@ use super::*;
 
 /// The lane's tree as the pool's registry holds it.
 fn lane_tree(w: &World) -> PathBuf {
-    w.dir.path().join("repo-land")
+    w.land()
 }
 
 #[test]

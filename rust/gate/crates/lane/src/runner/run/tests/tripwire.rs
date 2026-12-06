@@ -192,32 +192,14 @@ fn the_held_task_waits_on_its_ruling_whose_repair_is_filed_once_and_a_third_pin_
 #[test]
 fn in_the_new_layout_the_ruling_is_read_from_the_coordinator_s_tree_and_the_lane_still_lands() {
     let (w, again, _) = tripped("lane-trip-layout");
-    let coordinator = w.dir.path().join("checkout-worktrees-coordinator");
-    git(
-        &w.clone,
-        &[
-            "worktree",
-            "add",
-            "-q",
-            "--detach",
-            &coordinator.to_string_lossy(),
-            "origin/main",
-        ],
-    );
-    let mut trees = builder_pool::read_all(&w.common);
-    trees.push(Tree {
-        tree: coordinator.clone(),
-        feature: String::new(),
-        tasks: vec![builder_pool::COORDINATOR.to_owned()],
-        since: "2026-12-01T00:00:00Z".to_owned(),
-    });
-    builder_pool::write(&w.common, &trees).unwrap();
+    let coordinator = super::layout::coordinated(&w);
     let row = json!({"trigger": "ask:lane-461-T02", "kind": "ask", "unit": "", "asked": "q", "ruling": "continue", "why": "w", "what": "fix it"});
     put(
         &coordinator,
         "specs/461-x/arbiter.jsonl",
         &format!("{row}\n"),
     );
+    assert!(!w.checkout.join("specs/461-x/arbiter.jsonl").exists());
     std::fs::remove_file(w.common.join("phase-T02")).unwrap();
     let l = lane_of(&w);
     let before = w.lane().len();

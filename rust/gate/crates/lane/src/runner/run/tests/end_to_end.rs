@@ -25,7 +25,7 @@ use crate::runner::run::done_refs;
 use crate::snapshot::{self as check, Seen, Tier};
 
 /// The world of the new shape, at the staged setting: the launcher committed to main; the coordinator's tree registered
-/// ([`super::layout::coordinated`]); the lane's tree moved to `.worktrees/land` and registered there; `staging` and `develop` made by
+/// ([`super::layout::coordinated`]); the lane's tree at `.worktrees/land`, where the world made it (476 T35); `staging` and `develop` made by
 /// `make tiers-init`'s own function; the correctness tier's tree made by the pool; `review-tier` `builder` (no tier review asked) and
 /// the switch to `staged` run from the coordinator's tree, whose `dev/switches.json` is the record. The coordinator's tree.
 fn new_shape(w: &World) -> PathBuf {
@@ -37,31 +37,11 @@ fn new_shape(w: &World) -> PathBuf {
     let coordinator = super::layout::coordinated(w);
     let layout = Layout::from_common(&w.common);
     let land = layout.role_tree("land");
-    assert_eq!(land, w.clone.join(WORKTREES).join("land"));
-    let was = w.dir.path().join("repo-land");
-    git(
-        &w.clone,
-        &[
-            "worktree",
-            "move",
-            &was.to_string_lossy(),
-            &land.to_string_lossy(),
-        ],
-    );
+    assert_eq!(land, w.land());
     git(&land, &["checkout", "-q", "--detach", "origin/main"]);
-    let trees: Vec<Tree> = builder_pool::read_all(&w.common)
-        .into_iter()
-        .map(|mut t| {
-            if t.tasks == [builder_pool::LANE] {
-                t.tree.clone_from(&land);
-            }
-            t
-        })
-        .collect();
-    builder_pool::write(&w.common, &trees).unwrap();
     l7r_gate_land::land::branches::init(&coordinator).unwrap();
     let made = check::tree(&w.common, "").unwrap();
-    assert_eq!(made, w.clone.join(WORKTREES).join(builder_pool::CHECK));
+    assert_eq!(made, w.checkout.join(WORKTREES).join(builder_pool::CHECK));
     let by = tiers::By {
         why: "the test asks no tier review",
         who: "t",
@@ -88,7 +68,7 @@ fn new_shape(w: &World) -> PathBuf {
 /// the tree and that step's line.
 fn taken(w: &World, task: &str) -> (PathBuf, String) {
     let tree = Layout::from_common(&w.common).role_tree("b1");
-    assert_eq!(tree, w.clone.join(WORKTREES).join("b1"));
+    assert_eq!(tree, w.checkout.join(WORKTREES).join("b1"));
     let develop = git(&w.clone, &["rev-parse", "refs/heads/develop"]);
     if tree.exists() {
         git(&tree, &["checkout", "-q", "--detach", &develop]);
@@ -161,10 +141,10 @@ fn the_new_shape_hands_out_hands_in_checks_and_lands_with_the_checkout_left_clea
     let coordinator = new_shape(&w);
     let layout = Layout::from_common(&w.common);
     assert_eq!(layout.shape(), Shape::Layout);
-    assert_eq!(layout.main_checkout(), w.clone);
+    assert_eq!(layout.main_checkout(), w.checkout);
     assert_eq!(layout.switch_home(), coordinator);
     assert!(coordinator.join("dev/switches.json").is_file());
-    let checkout_at = git(&w.clone, &["rev-parse", "HEAD"]);
+    let checkout_at = git(&w.checkout, &["rev-parse", "HEAD"]);
     // a handout of b1 at develop and its hand-in onto staging, the tree released; then a second, red, from the same tree
     let b1 = handed_out(&w, "T01", "T01.txt");
     let develop = git(&w.clone, &["rev-parse", "refs/heads/develop"]);
@@ -204,17 +184,20 @@ fn the_new_shape_hands_out_hands_in_checks_and_lands_with_the_checkout_left_clea
     let boxes = w.origin_holds("specs/461-x/tasks.md");
     assert!(boxes.contains("- [x] T01 "), "{boxes}");
     assert!(boxes.contains("- [ ] T02 "), "{boxes}");
-    let lane_tree = w.clone.join(WORKTREES).join("land");
+    let lane_tree = w.checkout.join(WORKTREES).join("land");
     // the landing pushed from the lane's tree, which then took main into staging: it holds origin/main
     let main = git(&w.clone, &["rev-parse", "origin/main"]);
     assert_eq!(git(&lane_tree, &["merge-base", "HEAD", &main]), main);
     assert!(holds_main(&w, "refs/heads/staging"));
     // the main checkout, the stand-in for /diagram: no tool ran in it - clean, on the commit it stood at, its trees under .worktrees/
-    assert_eq!(git(&w.clone, &["status", "--porcelain"]), "");
-    assert_eq!(git(&w.clone, &["rev-parse", "HEAD"]), checkout_at);
-    let listed = git(&w.clone, &["worktree", "list", "--porcelain"]);
+    assert_eq!(git(&w.checkout, &["status", "--porcelain"]), "");
+    assert_eq!(git(&w.checkout, &["rev-parse", "HEAD"]), checkout_at);
+    let listed = git(&w.checkout, &["worktree", "list", "--porcelain"]);
     for role in ["coordinator", "b1", "check", "land"] {
-        let at = format!("worktree {}", w.clone.join(WORKTREES).join(role).display());
+        let at = format!(
+            "worktree {}",
+            w.checkout.join(WORKTREES).join(role).display()
+        );
         assert!(listed.contains(&at), "{role}: {listed}");
     }
     assert_eq!(listed.matches("worktree ").count(), 5, "{listed}");
@@ -296,5 +279,5 @@ fn at_hand_in_ref_branch_a_task_branch_is_handed_out_handed_in_checked_landed_an
     assert_eq!(git(&w.clone, &["for-each-ref", "refs/heads/task/"]), "");
     assert_eq!(git(&w.clone, &["for-each-ref", "refs/l7r/done/"]), "");
     // the main checkout, the stand-in for /diagram: clean
-    assert_eq!(git(&w.clone, &["status", "--porcelain"]), "");
+    assert_eq!(git(&w.checkout, &["status", "--porcelain"]), "");
 }

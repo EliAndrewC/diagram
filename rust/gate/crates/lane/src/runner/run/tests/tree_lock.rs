@@ -7,7 +7,7 @@ use crate::tree_lock;
 
 /// The lane's tree's HEAD.
 fn tree_head(w: &World) -> String {
-    git(&w.dir.path().join("repo-land"), &["rev-parse", "HEAD"])
+    git(&w.land(), &["rev-parse", "HEAD"])
 }
 
 #[test]
@@ -15,7 +15,7 @@ fn a_hand_landing_holding_the_tree_puts_the_batch_step_off_until_it_lets_go() {
     let w = world("lane-lock-step");
     w.hand_in("461", "T01", "a.txt", "a\n");
     // the tree moved by the hand landing: a step that brought it would put it back at origin/main
-    let land = w.dir.path().join("repo-land");
+    let land = w.land();
     put(&land, "hand.txt", "the hand landing's\n");
     git(&land, &["add", "-A"]);
     git(&land, &["commit", "-qm", "the hand landing's commit"]);

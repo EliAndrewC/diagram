@@ -139,9 +139,9 @@ pub struct Lane<'a> {
 }
 
 impl Lane<'_> {
-    /// The clone - the coordinator's tree, as the layout resolver names it (463 T050, `l7r_shared::layout`): today the common
-    /// directory's work tree, in the develop branch layout the registry's coordinator entry (where `specs/`, its rulings and its
-    /// `origin/main` are read). Never the common directory's parent there, which is the main checkout.
+    /// The clone - the coordinator's tree, as the layout resolver names it (463 T050, `l7r_shared::layout`): the registry's
+    /// coordinator entry (where `specs/`, its rulings and its `origin/main` are read), never the common directory's parent, which
+    /// is the main checkout.
     fn coordinator_tree(&self) -> PathBuf {
         l7r_shared::layout::Layout::from_common(self.common).coordinator()
     }

@@ -49,10 +49,7 @@ fn a_runner_whose_tree_s_tool_moved_forms_no_batch_and_the_tree_s_own_build_form
     assert_eq!(w.events(), ["rebuild", "rebuilt"]);
     assert!(w.refs().contains("461-T01"));
     let found: Moved = moved.take().unwrap();
-    assert_eq!(
-        found.launcher,
-        w.dir.path().join("repo-land/scripts/gates/l7r-gate.sh")
-    );
+    assert_eq!(found.launcher, w.land().join("scripts/gates/l7r-gate.sh"));
     assert!(found
         .why
         .contains("its build is of aaaaaaaaaa, the tree's tool now of bbbbbbbbbb"));

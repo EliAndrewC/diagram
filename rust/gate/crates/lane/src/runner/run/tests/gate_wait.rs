@@ -53,7 +53,7 @@ fn fake_gate(w: &World, lock: &std::path::Path) -> Gate {
 fn a_killed_runner_s_gate_still_running_in_the_lane_s_tree_is_waited_out_before_the_batch_runs() {
     let w = world("lane-gate-wait");
     let one = w.hand_in("461", "T01", "a.txt", "a\n");
-    let land = w.dir.path().join("repo-land");
+    let land = w.land();
     let dir = git(&land, &["rev-parse", "--absolute-git-dir"]);
     let mut gate = fake_gate(&w, &std::path::Path::new(&dir).join("gate.lock"));
     let l = lane_of(&w);
@@ -135,7 +135,7 @@ fn a_refused_gate_whose_tree_git_cannot_name_stops_the_runner_saying_so_never_no
 #[test]
 fn a_lane_tree_git_cannot_name_is_not_brought_as_if_no_gate_held_it() {
     let w = world("lane-gate-wait-no-git");
-    let land = w.dir.path().join("repo-land");
+    let land = w.land();
     let dot = land.join(".git");
     if dot.is_dir() {
         std::fs::rename(&dot, land.join("git-aside")).unwrap();

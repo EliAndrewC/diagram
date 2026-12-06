@@ -18,7 +18,7 @@ fn lint_fix(w: &World, red: bool) {
 }
 
 fn land_tree(w: &World) -> std::path::PathBuf {
-    w.dir.path().join("repo-land")
+    w.land()
 }
 
 #[test]

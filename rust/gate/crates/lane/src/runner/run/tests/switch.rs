@@ -31,7 +31,7 @@ fn ready(w: &World) {
     git(&w.clone, &["commit", "-qm", "the launcher"]);
     git(&w.clone, &["push", "-q", "origin", "main"]);
     git(&w.clone, &["fetch", "-q", "origin"]);
-    let land = w.dir.path().join("repo-land");
+    let land = w.land();
     git(&land, &["checkout", "-q", "--detach", "origin/main"]);
     l7r_gate_land::land::branches::init(&w.clone).unwrap();
     check::tree(&w.common, "").unwrap();
