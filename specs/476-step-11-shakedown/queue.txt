@@ -99,3 +99,4 @@ T96 fix crates=- files=Makefile waits=T87 note=the guard recipe's layout shape c
 T97 fix crates=rust/gate/crates/task files=rust/gate/crates/task/src/builder_tree/layout,Makefile waits=T86,T96 note=retire the layout-move tool; before R0
 T99 fix crates=rust/guard files=rust/guard/src/guards/clone_sync_hooks.rs waits=T60 note=message-check verdicts for T12's six reworded clone-sync messages
 T100 fix crates=rust/guard files=rust/guard waits=T72 note=the .clones code arms T13 left; after R0, beside T80
+T101 fix crates=rust/guard files=rust/guard waits=T72 note=archive_first and blocked_fetch .clones arms T14 left; after R0, beside T100
