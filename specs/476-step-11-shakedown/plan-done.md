@@ -1009,3 +1009,13 @@ Notes (T01): `clone_sync_hooks.rs`'s messages that name CLAUDE.md 'Session clone
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
 
+<!-- plan-archive: archived 2026-12-06 -->
+### T56 (step 11's unit R-S3, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=4`, unit S3).
+
+Notes (T01): This unit moves `/diagram/.clones/`'s `.sync.lock`, `.render-sync.log`, `.render-sync.running` and `.render-sync.status` to `/diagram/.worktrees/` (`sync-with-main.sh` their last reader), and with them: `maps_moved.rs`'s two messages naming `.render-sync.log` (lines 218, 223; after R-T15, which owns the file), `land/backup.rs`'s doc comment at its line 10 naming `.clones/.sync.lock`, and `docs/worktrees.md` "The layout"'s host-state bullet, which says they stay until step 11 (463 T164's report). It owns its suite `tests/hooks/test-sync-with-main.sh` (126 old-shape lines), which the move turns red. `sync-with-main.sh`'s (line 216) and `tool-source.sh`'s (line 10) `docs/session-clones.md` pointers: reworded to `docs/worktrees.md` (463 T164). The files' move is a host change, made by the session as the unit lands, while no render-sync runs.
+
+
+<!-- plan-archive: T57 to T57 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: T58 to T58 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
