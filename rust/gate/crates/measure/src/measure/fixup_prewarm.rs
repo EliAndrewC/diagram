@@ -9,7 +9,7 @@
 //!   WINDOW runs from that brief to its tree's next `release` line (open where none).
 //! - ITS PRE-WARM is the pool log's `prewarm` line for its tree within 60 s of the brief: `--cover` (468 T255) or not, and its log's
 //!   name (`prewarm-<repair>.log` where the line names none), read at `<common>/worktrees/<tree's name>/`. From that log
-//!   (`rustc/prewarm.rs`'s lines): the coverage builds MOVED, those WARMED (`its coverage build is warm`) and FAILED, the gate's RED
+//!   (`rustc/prewarm.rs`'s lines): the coverage builds MOVED, those WARMED (`its coverage build is warm`) and FAILED (one killed as hung too, 468 T279), the gate's RED
 //!   crates asked first, and how it ENDED - its stop line (its ceiling, the tree moved, a coverage run or a run of the checks took the
 //!   rest) and the coverage builds that line leaves, else all done or no end line, the builds not reported counted left.
 //! - ITS BUILDS are the `Phase` lines of `<common>/l7r-events/*.jsonl` on its tree in its window, a line repeated across the logs
@@ -49,7 +49,7 @@ pub struct Log {
     pub moved: Option<usize>,
     /// The crates whose coverage build it warmed, in order.
     pub warmed: Vec<String>,
-    /// The coverage builds that exited nonzero.
+    /// The coverage builds that exited nonzero or were killed past `L7R_PREWARM_HUNG` (468 T279).
     pub failed: usize,
     /// The coverage builds left unbuilt.
     pub left: usize,
@@ -83,7 +83,9 @@ pub fn read_log(text: &str) -> Log {
             log.red = red.split(' ').map(str::to_owned).collect();
         } else if let Some((name, _)) = said.split_once(" - its coverage build is warm (") {
             log.warmed.push(name.to_owned());
-        } else if said.contains(" - cargo test --no-run --lib (coverage) exited ") {
+        } else if said.contains(" - cargo test --no-run --lib (coverage) exited ")
+            || said.contains(" - its coverage build ran past ")
+        {
             log.failed += 1;
         } else {
             let ended = if let Some(rest) = said.strip_prefix("stopped at its ceiling of ") {

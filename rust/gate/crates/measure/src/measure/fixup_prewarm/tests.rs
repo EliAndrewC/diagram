@@ -223,6 +223,21 @@ fn each_way_a_prewarm_ends_is_read() {
         "prewarm: 1 crate(s) whose coverage build moved since abc (x)\n{warm}"
     ));
     assert_eq!((all.left, all.ended.as_str()), (0, "all done"));
+    // a coverage build killed at L7R_PREWARM_HUNG is failed, with no end line after it or a stop line; a killed test build is not
+    let killed = "prewarm: x/b - its coverage build ran past 900 s (L7R_PREWARM_HUNG) and was killed; its processes and cargo's locks read before the kill: none written; a link it leaves mixed is healed by the builder's next build\n";
+    let test_killed = "prewarm: x/z - its test build ran past 900 s (L7R_PREWARM_HUNG) and was killed; its processes and cargo's locks read before the kill: none written; a link it leaves mixed is healed by the builder's next build\n";
+    let done = read_log(&format!(
+        "prewarm: 2 crate(s) whose coverage build moved since abc (x)\n{test_killed}{warm}{killed}"
+    ));
+    assert_eq!(
+        (done.failed, done.left, done.ended.as_str()),
+        (1, 0, "all done")
+    );
+    let stopped = read(&format!("{killed}prewarm: stopped at its ceiling of 900 s (L7R_PREWARM_CEILING) - 0 crate(s) not built, and 1 coverage build(s) with them\n"));
+    assert_eq!(
+        (stopped.failed, stopped.left, stopped.ended.as_str()),
+        (1, 1, "stopped at its ceiling of 900 s")
+    );
     let none = read_log("prewarm: 3 crate(s) whose build moved since abc\n");
     assert_eq!(
         (none.moved, none.ended.as_str()),
