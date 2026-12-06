@@ -1,10 +1,16 @@
 //! `l7r-gate lane segment` (470 T124; the GM 2026-12-05: builders and the lane run as separate processes, so the session cannot see
 //! at a glance what runs): ONE short line for the status line's project segment (`scripts/statusline-segment`, run by the user-level
 //! `usage_cap.py` every 15 s in each tree), in the GM's words and shape (470 T127, T129; `docs/process-decisions.md`, "The two stages
-//! are PROMOTION and VALIDATION") - e.g. `3 promoting since 11:55 (checking), 2 waiting · 6 validating since 11:50 (gate + review)`.
-//! No batch id and no builder count (the GM sees builders as subagents), never "tier", a tier number or "b <n>"; `, <m> waiting`
-//! only where m > 0 (the GM: no `0 waiting`):
+//! are PROMOTION and VALIDATION") - e.g.
+//! `3 builder slots · 3 promoting since 11:55 (checking), 2 waiting · 6 validating since 11:50 (gate + review)`.
+//! No batch id and no count of the builders active (the GM sees builders as subagents), never "tier", a tier number or "b <n>";
+//! `, <m> waiting` only where m > 0 (the GM: no `0 waiting`):
 //!
+//! - THE BUILDER SLOTS FIRST (470 T150; the GM 2026-12-05: "before showing me the promoting stats and the validating stats, I would
+//!   like to see something like 3 builder slots"): `<n> builder slots`, `1 builder slot` in the singular ([`slots`]) - the count the
+//!   system allows as `l7r_shared::builder_queue::builders` reads it (the recorded count, `make builders-set`, lowered to the living
+//!   sampler's stepped one, `L7R_BUILDERS` over both), read from files (the sampler's liveness from its pid file and `/proc`'s
+//!   `stat`, no `ps`), never the builders active;
 //! - PROMOTION (staging -> develop), the correctness runner's last snapshot: `<n> promoting since HH:MM (<state>), <m> waiting`, its
 //!   state `checking`, `finding the bad commit` (a red's placing or bisection), `rechecking` (the snapshot after an ejection),
 //!   `stuck` (a red no change can be ejected for, waiting for staging to move) or `stopped` (its runner's `stop` line, 470 T126)
@@ -46,9 +52,10 @@
 //! DELIBERATE DEVIATION from `make lane`'s reading of the pool's log (1.4 s, too slow for a line refreshed every 15 s): `<j>` is the
 //! refs', so a hand-in `make lane` reads superseded still counts here while its ref stands.
 //!
-//! FROM FILES AND REFS ALONE (no make, no cargo, no network; the coordinator: never `ps`): the registry, the lane's log read from its
-//! end, one `git for-each-ref` and one `git rev-list --count`, and `date` for each start shown. Outside any repository it prints
-//! nothing. Neither runner's liveness is read (it is `/proc`'s; `make lane-wait` says a dead runner).
+//! FROM FILES AND REFS ALONE (no make, no cargo, no network; the coordinator: never `ps`): the registry, the switch record and the
+//! sampler's step and pid file (470 T150), the lane's log read from its end, one `git for-each-ref` and one `git rev-list
+//! --count`, and `date` for each start shown. Outside any repository it prints nothing. Neither runner's liveness is
+//! read (it is `/proc`'s; `make lane-wait` says a dead runner).
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -56,8 +63,8 @@ use std::process::Command;
 
 use l7r_gate_core::Reply;
 use l7r_gate_reviews::reviews::tier_review;
-use l7r_shared::builder_pool;
 use l7r_shared::builder_queue::task_refs::{branch_of, TASK_BRANCHES};
+use l7r_shared::{builder_pool, builder_queue};
 use serde_json::Value;
 
 use crate::{hold, log};
@@ -92,6 +99,7 @@ pub fn line(common: &Path, cwd: &Path) -> String {
         &in_flight(common),
     );
     [
+        slots(builder_queue::builders(Some(cwd))),
         promotion(&lines, common, cwd),
         validation(
             &lines,
@@ -182,6 +190,12 @@ fn clock(utc: &str, zone: Option<&str>) -> Option<String> {
     let done = l7r_shared::spawn::output(&mut c).ok()?;
     let said = String::from_utf8_lossy(&done.stdout).trim().to_owned();
     (done.status.success() && !said.is_empty()).then_some(said)
+}
+
+/// The line's head (470 T150): `<n> builder slots`, `1 builder slot` in the singular.
+fn slots(n: usize) -> String {
+    let s = if n == 1 { "" } else { "s" };
+    format!("{n} builder slot{s}")
 }
 
 /// The waiting count's tail: `, <m> waiting`, nothing where none waits (the GM, 470 T129: no `0 waiting`).

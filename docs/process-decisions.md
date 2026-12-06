@@ -1414,6 +1414,9 @@ perform in order to promote something." So, the terms:
 - **Check** is generic: a builder's checks, the correctness checks, the validation's checks. "Correctness check" names the
   promotion's.
 - The status segment says "promotion queue empty" for an idle promotion (the GM, the same afternoon; 470 T127).
+- The status segment opens with the builder slots the system allows, "3 builder slots" ("1 builder slot"), before the two stages
+  (the GM, 2026-12-05: "before showing me the promoting stats and the validating stats, I would like to see something like 3
+  builder slots"; 470 T150) - the slots, never the builders active, which the GM sees.
 - No rename of any command, knob or code name. The docs' definitions say promotion and validation where they describe the
   moves (CLAUDE.md's three branches, `docs/worktrees.md`'s "The three branches and the switch"), filed as a task. What would
   reopen this: the GM.
