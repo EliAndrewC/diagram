@@ -264,3 +264,16 @@ fn in_the_develop_branch_layout_the_audit_sizes_the_main_checkout_s_own_trees_ap
     let own_place = today.contains("the develop branch layout's trees");
     assert!(!own_place, "{today}");
 }
+
+/// 468 T243: the lane's head start's build directory, kept between head starts, is named for what builds into it.
+#[test]
+fn the_lane_head_start_s_build_directory_is_named_its_own() {
+    let base = TempDir::new("guard-disk-audit-land-head");
+    let mut c = Config::from_env(&|_| None, 4242);
+    c.clones = base.join("diagram/.clones");
+    c.mirror = base.join("diagram");
+    assert_eq!(
+        super::owner(&c, "land-head"),
+        "the lane's head start beside a review (468 T243)"
+    );
+}

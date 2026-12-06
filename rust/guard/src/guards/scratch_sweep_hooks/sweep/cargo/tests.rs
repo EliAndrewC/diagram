@@ -262,10 +262,12 @@ fn a_target_is_taken_whole_only_once_proven_dead() {
     age(&k, &k.join("rc/rust-checks-run.json"), 9);
     built_from(&k, &k.join("rc"), &living, 9);
     // names a current code path builds into, their last tree gone: the hooks suites' and the review snapshot's `clone`, a clone's
-    // landing worktrees - kept; the model trial's `tree` and `main-tree`, built into by no code since 451 T523 - taken
+    // landing worktrees, the lane's head start beside a review (`land-head`, 468 T243) - kept; the model trial's `tree` and
+    // `main-tree`, built into by no code since 451 T523 - taken
     let gone = base.join("nowhere");
     for name in [
         "clone",
+        "land-head",
         "tree",
         "main-tree",
         "live-clone-land",

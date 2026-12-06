@@ -334,7 +334,9 @@ fn make(
 }
 
 /// The side tree's name, beside the lane's tree (468 T207, f262): its own build directory is keyed by it (`l7r-gate.sh`'s
-/// `TARGET`), so a later head start beside a review builds warm though the tree is made anew each time.
+/// `TARGET`), so a later head start beside a review builds warm though the tree is made anew each time - once the scratch sweep keeps
+/// that directory (its `BUILT_INTO`, 468 T243: until then it read it dead with its tree gone and removed it, and the next head start
+/// built `l7r-gate` from nothing, 405 of lane-220's r264's 476 s).
 pub(in crate::runner::run) const SIDE: &str = "land-head";
 
 /// THE HEAD START BESIDE THE REVIEW (468 T207, review finding f262 of lane-215): a gate beside the owed tier review holds the lane's

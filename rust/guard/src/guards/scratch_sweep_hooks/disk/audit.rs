@@ -366,6 +366,9 @@ fn owner(c: &Config, name: &str) -> String {
     {
         return format!("the worktree {} of {}", w.tree.display(), w.repo.display());
     }
+    if name == sweep::BUILT_INTO[1] {
+        return "the lane's head start beside a review (468 T243)".to_owned();
+    }
     if sweep::BUILT_INTO.contains(&name) {
         return "the hooks suites' fixture clones".to_owned();
     }

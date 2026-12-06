@@ -36,6 +36,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T249 make builder-done's integrate-repair refusal reads a lane-made repair base as a hand commit: r266's tree stood on refs/l7r/base/main-r266 (a7998b022c, take main merged into develop 07e9224c93, not on staging ffafd3a4ea) and was refused 'a commit made by hand stands there'; its suggested reset --soft ffafd3a4ea alone would have left staging's 32 spec lines (dev/review-ledger.md, specs/470-builder-throughput/plan.md, tasks.md) as uncommitted deletions; answered by hand with a restore of those 3 files from staging (rust/gate/crates/task/src/builder_done)
       research: rendering
+- [ ] T250 the early owed line still waits on the beside head start's lint proper (rust/gate/crates/lane/src/runner/run/fixup.rs early, fixup/head.rs beside; left by 468 T243, which kept land-head's build directory): lane-220's r264 linted 62 s after its tool came; saying the line first or threading the head start must keep a held whole head start from starting a builder and get the commit to a builder already briefed (the brief reads linted lines at brief time) - design before building
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
