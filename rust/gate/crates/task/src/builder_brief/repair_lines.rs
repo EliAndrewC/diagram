@@ -5,7 +5,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_shared::builder_queue::repairs::{self, Repair};
+use l7r_shared::builder_queue::repairs::{self, staged, Repair};
 
 /// A staged integrate repair's line (464 T03): where the tree stands and what stands in it, or none where `r` is no such entry.
 fn staged_line(r: &Repair) -> Option<String> {
@@ -36,6 +36,16 @@ fn staged_line(r: &Repair) -> Option<String> {
         _ if r.alone() => (
             "develop's own commits, red alone",
             "staging's tip, which holds them".to_owned(),
+            "fix it on top, green; your hand-in is ONE commit there",
+        ),
+        // 468 T247: develop's own red, or a spent fix-up's findings, mended on `staging`, which holds develop
+        w @ (staged::WHY_DEVELOP | staged::WHY_SPENT) => (
+            if w == staged::WHY_DEVELOP {
+                "develop's own red"
+            } else {
+                "a spent fix-up's findings"
+            },
+            "staging's tip, which holds develop".to_owned(),
             "fix it on top, green; your hand-in is ONE commit there",
         ),
         _ => return None,

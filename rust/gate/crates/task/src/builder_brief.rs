@@ -56,7 +56,7 @@ use l7r_shared::builder_brief::{
 };
 use l7r_shared::builder_pool;
 use l7r_shared::builder_queue::policy;
-use l7r_shared::builder_queue::repairs::{self, staged::MAIN_KEY, Repair};
+use l7r_shared::builder_queue::repairs::{self, staged, staged::MAIN_KEY, Repair};
 use l7r_shared::speckit::{marks, tasks};
 use l7r_shared::tiers::Reuse;
 use serde_json::json;
@@ -416,8 +416,12 @@ fn staged_keep(r: &Repair) -> Option<Vec<String>> {
                 .into_iter()
                 .collect(),
         ),
-        // a red alone batch's (465 T03): develop's own commits already on `staging`, the fix made on top
-        _ if r.alone() => Some(Vec::new()),
+        // a red alone batch's (465 T03): develop's own commits already on `staging`, the fix made on top - and develop's own red or a
+        // spent fix-up's findings (468 T247: at develop's tip with main merged as its base, r266's handout was refused while main
+        // would not merge onto develop, and develop could not move until r266 was fixed)
+        _ if r.alone() || r.why == staged::WHY_DEVELOP || r.why == staged::WHY_SPENT => {
+            Some(Vec::new())
+        }
         _ => None,
     }
 }
