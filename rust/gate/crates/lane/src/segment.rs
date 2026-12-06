@@ -108,7 +108,7 @@ pub fn line(common: &Path, cwd: &Path) -> String {
             &replies,
             &developed,
             hold::standing(common).is_some(),
-            tree_hold::since(common, Path::new("/proc"), std::time::SystemTime::now()).as_deref(),
+            tree_hold::since(common, Path::new("/proc")).as_deref(),
         ),
     ]
     .join(SEP)

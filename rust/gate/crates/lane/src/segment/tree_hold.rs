@@ -15,30 +15,14 @@
 
 use std::os::unix::fs::MetadataExt as _;
 use std::path::Path;
-use std::time::{Duration, SystemTime};
 
 use crate::tree_lock;
 
-/// A hold younger than this reads as no hold (470 T161): the lane runner takes the tree's lock on every poll
-/// (`runner::run`'s `step`, each [`crate::runner::POLL_S`]) before it knows there is a batch to form, lets go at once where there is
-/// none, and under the staged setting renames the hold to its snapshot of develop first; the correctness tier's compare does the
-/// same. A hold that has stood a whole poll is past such an ordinary step. GUESS knob: an idle step's hold was not measured; one
-/// poll is the task line's own figure, and a real rebuild runs minutes, so the line says it at most a poll late.
-const ORDINARY_HOLD: Duration = Duration::from_secs(5);
-
 /// The lock file's time as a log line's `utc` (`@<seconds>`, which `date -d` reads) where a holder named in it lives under `proc`
-/// (`/proc`) and has held it [`ORDINARY_HOLD`] or longer at `now`; none where the file is missing or
-/// blank, its name has no `pid <n>`, that pid is gone or the hold is younger (a clock set back reads as young).
-pub(super) fn since(common: &Path, proc: &Path, now: SystemTime) -> Option<String> {
+/// (`/proc`); none where the file is missing or blank, its name has no `pid <n>` or that pid is gone.
+pub(super) fn since(common: &Path, proc: &Path) -> Option<String> {
     let file = tree_lock::path(common);
     let meta = std::fs::metadata(&file).ok()?;
-    let age = meta
-        .modified()
-        .ok()
-        .and_then(|at| now.duration_since(at).ok());
-    if age.is_none_or(|age| age < ORDINARY_HOLD) {
-        return None;
-    }
     let who = tree_lock::holder(common);
     let pid = pid_of(&who)?;
     proc.join(pid.to_string())
