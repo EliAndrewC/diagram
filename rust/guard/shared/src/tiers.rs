@@ -616,7 +616,7 @@ fn described(clone: &Path, all: &Map<String, Value>, k: &Knob) -> String {
 pub fn describe(clone: &Path) -> String {
     let all = record(clone).unwrap_or_default();
     let mut out = vec![
-        "tiers (the clone's dev/switches.json; make tiers SET=<knob>=<value> REASON=\"<why>\"):"
+        "tiers (the coordinator's tree's dev/switches.json; make tiers SET=<knob>=<value> REASON=\"<why>\"):"
             .to_owned(),
     ];
     out.extend(KNOBS.iter().map(|k| described(clone, &all, k)));
