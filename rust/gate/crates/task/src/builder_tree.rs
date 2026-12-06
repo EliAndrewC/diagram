@@ -22,8 +22,9 @@
 //!   pre-warm built (470 T08): to the handout's commit where nothing a build reads moved, and to the pre-warm's own commit where
 //!   it built everything it was asked - one a real run ended early leaves it, so the next handout counts the crates it left. A
 //!   release brings the tree to HEAD too, so its HEAD at the next handout is no measure of what its cache last built. The
-//!   handout's commit is kept beside it (`prewarm-base`, where the tree's own work starts). Its output is `prewarm.log` there; a
-//!   pre-warm that cannot start is said and the handout stands; `L7R_PREWARM=0` starts none.
+//!   handout's commit is kept beside it (`prewarm-base`, where the tree's own work starts). Its output is `prewarm.log` there
+//!   (a fix-up's `prewarm-<repair id>.log`, its pool-log line saying `--cover`, 468 T255); a pre-warm that cannot start is said
+//!   and the handout stands; `L7R_PREWARM=0` starts none.
 //!   A RELEASE PRE-WARMS THE FREED TREE TOO, while it is idle (468 T240, `prewarm.rs`): under the memory line less a compile's room,
 //!   its log `prewarm-idle.log`, yielding to the next builder - a handout that moves its HEAD, or the builder's run - once the build
 //!   in flight is done; `L7R_PREWARM_IDLE=0` starts none at a release.
@@ -679,7 +680,8 @@ fn take(
 }
 
 /// What a warm handout says of its pre-warm: a measurement's share note in place of one (470 T47), else the pre-warm started
-/// from `base` - a batch's fix-up runs `make crate-checks`, so its pre-warm warms the coverage builds too (468 T229).
+/// from `base` - a batch's fix-up runs `make crate-checks`, so its pre-warm warms the coverage builds too (468 T229), its log kept by
+/// its repair id (468 T255, `prewarm::kept_by`).
 fn warmed(
     p: &Pool,
     tree: &Path,
@@ -691,14 +693,10 @@ fn warmed(
     if let Some(share) = share {
         return share.said.clone();
     }
-    let fixup = at.is_some_and(|r| r.starts_with(start::BATCH));
-    prewarm::start(
-        p,
-        tree,
-        (base, based),
-        prewarm::By::Handout { cover: fixup },
-        env,
-    )
+    let fixup = at
+        .filter(|r| r.starts_with(start::BATCH))
+        .map(|r| prewarm::kept_by(p, r));
+    prewarm::start(p, tree, (base, based), prewarm::By::Handout { fixup }, env)
 }
 
 /// A cold handout built on its tasks' done commits as a warm one is (found by 461 T96: it applied none, so a repair's or a closing

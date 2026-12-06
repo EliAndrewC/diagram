@@ -1,5 +1,6 @@
 |  | `builder_tree/prewarm.rs` (468 T240): a release starts the freed tree's pre-warm too, while it is idle - from `prewarm-built` at its parked commit, only where the memory in use leaves a compile's room under the handout's line (`memuse.rs`'s `idle_room`), its log `prewarm-idle.log`, its pool-log line `prewarm-idle`; `L7R_PREWARM_IDLE=0` none |  |
 |  | `builder_tree/prewarm.rs`'s `fresh` (468 T241): a pre-warm's log (`prewarm.log`, `prewarm-idle.log`) is renamed to `<log>.1` before a new one is made, never truncated, so an earlier pre-warm still writing it keeps its lines whole and the new log has no hole |  |
+|  | `builder_tree/prewarm.rs`'s `kept_by` (468 T255): a fix-up's pre-warm log kept by its repair id, `prewarm-r<n>.log` (the batch's id where no open entry names its ref), past the tree's next handouts; the pool log's `prewarm` line says `--cover` (with that log) or `no --cover` |  |
 |  | `rustc/prewarm.rs`'s `moved_on` and `turn` (468 T240): a pre-warm ends before its next build once its tree's HEAD is no longer the commit it builds for (a handout brought it on), and waits its turn on the tree's `prewarm.lock` for as long as a pre-warm lasts, one `flock -n` a poll |  |
 # `rust/gate/` - the gate's own tools (feature 449 phase 2)
 

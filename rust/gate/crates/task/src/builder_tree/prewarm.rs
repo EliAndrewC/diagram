@@ -25,6 +25,9 @@ use std::os::unix::process::CommandExt as _;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
+use l7r_shared::builder_queue::repairs;
+
+use super::start::BATCH;
 use super::{
     git, memuse, note, text, tree_git_dir, Env, Pool, BASE, BUILT, BUILT_FROM, PREWARM_COVER,
 };
@@ -34,11 +37,20 @@ const LOG: &str = "prewarm.log";
 /// A release's, beside it.
 const IDLE_LOG: &str = "prewarm-idle.log";
 
-/// Whose pre-warm: a handout's (a fix-up's warming the coverage builds too, 468 T229) or a release's.
-#[derive(Clone, Copy)]
+/// Whose pre-warm: a handout's - a fix-up's warming the coverage builds too (468 T229), `fixup` the name its log is kept by
+/// (468 T255) - or a release's.
 pub(super) enum By {
-    Handout { cover: bool },
+    Handout { fixup: Option<String> },
     Release,
+}
+
+/// The name a fix-up's pre-warm log is kept by (468 T255): the open repair entry of the lane handed out at the batch's ref `at` -
+/// `r267` - else the batch's own id, where no open entry names it.
+pub(super) fn kept_by(p: &Pool, at: &str) -> String {
+    repairs::open(&p.common)
+        .into_iter()
+        .find(|r| r.at == at)
+        .map_or_else(|| at.trim_start_matches(BATCH).replace('/', "-"), |r| r.id)
 }
 
 /// Whether the pre-warm's `git diff` says nothing a build reads moved: a diff that did not start says nothing of the kind (462 T647:
@@ -101,7 +113,11 @@ pub(super) fn start(
     if !env.prewarm {
         return "builder-tree: no pre-warm (L7R_PREWARM=0)\n".to_owned();
     }
-    let cover = matches!(by, By::Handout { cover: true });
+    let fixup = match &by {
+        By::Handout { fixup } => fixup.as_deref(),
+        By::Release => None,
+    };
+    let cover = fixup.is_some();
     let mut diff = vec!["diff", "--name-only", base, head, "--"];
     diff.extend(BUILT_FROM);
     // a fix-up's coverage builds count from their own base (468 T239), which no builder's pre-warm moves on: the pre-warm decides
@@ -115,8 +131,11 @@ pub(super) fn start(
             base.get(..10).unwrap_or(base)
         );
     }
+    // a fix-up's log kept by its repair id (468 T255): `prewarm.log` is set aside at the next handout and cut at the one after, so
+    // r267's (b1, 2026-12-06T01:46Z) was gone by 02:27Z and 468 T235 could not read whether its coverage builds were asked
+    let kept = fixup.map(|id| format!("prewarm-{id}.log"));
     let (name, event) = match by {
-        By::Handout { .. } => (LOG, "prewarm"),
+        By::Handout { .. } => (kept.as_deref().unwrap_or(LOG), "prewarm"),
         By::Release => (IDLE_LOG, "prewarm-idle"),
     };
     // a git directory git cannot name is said as the start's own error, the same words (git named it for the diff above, so this is
@@ -143,7 +162,9 @@ pub(super) fn start(
     });
     match started {
         Ok(child) => {
-            note(p, env, event, tree, &format!("since {base}, pid {}", child.id()));
+            // the pool log's line says whether `--cover` was asked, and a fix-up's log by name (468 T255)
+            let asked = kept.map_or_else(|| "no --cover".to_owned(), |k| format!("--cover, log {k}"));
+            note(p, env, event, tree, &format!("since {base}, {asked}, pid {}", child.id()));
             let mut said = String::new();
             let short = base.get(..10).unwrap_or(base);
             let log = log.unwrap_or_default();
