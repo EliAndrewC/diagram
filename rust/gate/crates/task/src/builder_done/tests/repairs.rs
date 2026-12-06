@@ -12,7 +12,7 @@ use crate::builder_tree::{self, Env};
 
 /// The lane's files for one ejected change of T01: its repair entry and its `eject` line.
 fn ejected(root: &Path, sha: &str) {
-    let lane = common_of(&root).join("l7r-lane");
+    let lane = common_of(root).join("l7r-lane");
     put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [\"{sha}\"], \"batch\": \"9001-1\", \"why\": \"red\", \"units\": [\"rust/x test\"], \"attempt\": \"/c/.git/l7r-lane/attempts/9001-1-1.log\"}}\n"));
     put(&lane, "lane.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:01Z\", \"event\": \"eject\", \"batch\": \"9001-1\", \"change\": \"{sha}\", \"repair\": \"r1\", \"why\": \"red\"}}\n"));
 }

@@ -287,6 +287,7 @@ key	verdict	chars	guard	kind	by	over	head
 6db5b1c603b85b40	PASS	200	conflict-marker-hooks	refuse	message-check a4beff929301454d7		BLOCKED: CONFLICT_MARKERS_OK with no reason given. Give one where the token is,
 6dc586b1423c80b9	BASELINE	622	guard-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this edit puts a COMMAND SUBSTITUTION inside a recipe comment of
 6e32d671cd4cb82c	BASELINE	509	archive-first-hooks	refuse	unreviewed - stood before 451 T170		The source archive already holds this page (captured N-N-N) - read it
+6ec871c327db9467	PASS	118	idle-tests-hooks	notice	ade188681db217a73		idle-tests: ran NTNZ on N: skipped - unchanged since the green run
 6f2059b7c3ad8fc8	PASS	1230	static-runs-hooks	refuse	round-arbiter	arbiter ask:t295-static-runs-message: round 2's remaining cuts (the crate list, the measured-tree words) declined; the list is make crate-checks' own argument, the words are T295's point	BLOCKED: TN of N-rust-codebase has run `make static` N times since its
 6fdae66aba45d955	FAIL	940	claims-file-hooks	refuse	message-check a45937b4bf96d917b		BLOCKED: the research claims sheet is not opened by hand (Bash). Ask
 7019fd8b9a7cfc6a	BASELINE	821	agent-prefix-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: N characters of this prompt repeat an earlier `quote-check` dispatch's, from

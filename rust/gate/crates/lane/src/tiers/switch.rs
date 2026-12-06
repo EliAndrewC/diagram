@@ -64,7 +64,8 @@ pub fn blockers(common: &Path) -> Vec<String> {
     let main = tip(common, MAIN);
     if main.is_none() {
         out.push(format!(
-            "{MAIN} names no commit - git fetch origin in the clone"
+            "{MAIN} names no commit - git fetch origin in the coordinator's tree, {}",
+            Layout::from_common(common).coordinator().display()
         ));
     }
     for name in [STAGING, DEVELOP] {

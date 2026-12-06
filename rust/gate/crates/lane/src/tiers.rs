@@ -78,13 +78,13 @@ pub(crate) fn in_clone(common: &Path, cwd: &Path) -> Result<std::path::PathBuf, 
     // a git that failed is said as that, never as a tree named "" (463 T96)
     let Some(top) = git(cwd, &["rev-parse", "--show-toplevel"]) else {
         return Err(format!(
-            "a knob is set in the clone, whose dev/switches.json every tree reads and where make tiers commits it, and git could not name the tree {} is in (git rev-parse --show-toplevel failed) - run it in {}",
+            "a knob is set in the coordinator's tree, whose dev/switches.json every tree reads and where make tiers commits it, and git could not name the tree {} is in (git rev-parse --show-toplevel failed) - run it in {}",
             cwd.display(),
             clone.display()
         ));
     };
     if Path::new(top.trim()) != clone {
-        return Err(format!("a knob is set in the clone, whose dev/switches.json every tree reads and where make tiers commits it, and this tree is {} - run it in {}", top.trim(), clone.display()));
+        return Err(format!("a knob is set in the coordinator's tree, whose dev/switches.json every tree reads and where make tiers commits it, and this tree is {} - run it in {}", top.trim(), clone.display()));
     }
     Ok(clone)
 }
