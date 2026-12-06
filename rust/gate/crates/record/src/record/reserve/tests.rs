@@ -22,13 +22,14 @@ fn cli(args: &[String], cwd: &Path) -> crate::Reply {
     })
 }
 
-/// A mirror with a clone under `.clones/`, its record's vocabulary and blocked list.
+/// The develop branch layout's main checkout with a tree `.worktrees/c`, its record's vocabulary and blocked list (476 T45: the
+/// mirror found through the resolver, no longer a session clone's `.clones/` path).
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let d = TempDir::new(tag);
-    let mirror = d.join("m");
-    let root = mirror.join(".clones/c");
+    std::fs::create_dir_all(d.join("m/.specify")).unwrap();
+    let mirror = std::fs::canonicalize(d.join("m")).unwrap();
+    let root = crate::layout_world::tree(&mirror, "c");
     std::fs::create_dir_all(root.join("research/sources/010-works-cited")).unwrap();
-    std::fs::create_dir_all(mirror.join(".specify")).unwrap();
     std::fs::write(root.join("research/source-tags.json"), VOCAB).unwrap();
     std::fs::write(root.join("research/blocked-domains.json"), LIST).unwrap();
     (d, mirror, root)
@@ -132,16 +133,16 @@ fn what_a_reservation_refuses() {
     )
     .unwrap();
     assert_eq!(refusal(reserve(&ask("registry", "held", &root, &none))), "research/sources/010-works-cited/0100-held.html already holds 'held' - edit it rather than reserving another");
-    std::fs::create_dir_all(mirror.join(".clones/other/research/sources/040-uncited-works"))
+    std::fs::create_dir_all(mirror.join(".worktrees/other/research/sources/040-uncited-works"))
         .unwrap();
     std::fs::write(
-        mirror.join(".clones/other/research/sources/040-uncited-works/0200-there.html"),
+        mirror.join(".worktrees/other/research/sources/040-uncited-works/0200-there.html"),
         "x",
     )
     .unwrap();
     assert!(refusal(reserve(&ask("registry", "there", &root, &none)))
-        .contains(".clones/other - one home per registry key"));
-    let other = mirror.join(".clones/other").display().to_string();
+        .contains(".worktrees/other - one home per registry key"));
+    let other = mirror.join(".worktrees/other").display().to_string();
     std::fs::write(mirror.join(".specify/prefixes.jsonl"), format!("x\n{{\"kind\": \"glossary\", \"key\": \"g\", \"prefix\": 500, \"clone\": \"{other}\", \"utc\": \"t\"}}\n")).unwrap();
     assert_eq!(refusal(reserve(&ask("glossary", "g", &root, &none))), format!("'g' is already being defined in {other} (reserved 500, t) - one home per glossary key; pull that work in and edit it there"));
     // 449 T197: a row whose clone directory is gone holds nothing (a clone removed after its work landed or was dropped).
@@ -338,7 +339,6 @@ fn the_command_line() {
     assert_eq!(cli(&a(&["nope", "k"]), &root).code, 2);
     assert_eq!(cli(&a(&["glossary"]), &root).code, 2);
     assert_eq!(cli(&a(&["glossary", "k", "--bogus"]), &root).code, 2);
-    std::fs::create_dir_all(root.join(".git")).unwrap();
     let from_cwd = cli(&a(&["glossary", "cwd-term"]), &root.join("research"));
     assert_eq!(from_cwd.code, 0, "{}", from_cwd.stderr);
     let cited = cli(
@@ -495,56 +495,16 @@ fn the_uncited_filters_reservation_in_process() {
     assert_eq!(os.kind, "OSError");
 }
 
-/// `cmd` run in `dir`, which must succeed.
-fn run_in(dir: &Path, cmd: &[&str]) {
-    let done = std::process::Command::new(cmd[0])
-        .args(&cmd[1..])
-        .current_dir(dir)
-        .output()
-        .unwrap();
-    let (ok, err) = (done.status.success(), String::from_utf8_lossy(&done.stderr));
-    assert!(ok, "{err}");
-}
-
-/// A git checkout with one empty commit, canonical.
-fn checkout(tag: &str) -> (TempDir, PathBuf) {
-    let d = TempDir::new(tag);
-    let checkout = d.join("diagram");
-    std::fs::create_dir_all(checkout.join(".specify")).unwrap();
-    run_in(&checkout, &["git", "init", "-q"]);
-    run_in(
-        &checkout,
-        &[
-            "git",
-            "-c",
-            "user.email=t@t",
-            "-c",
-            "user.name=t",
-            "commit",
-            "-q",
-            "--allow-empty",
-            "-m",
-            "c",
-        ],
-    );
-    let checkout = std::fs::canonicalize(&checkout).unwrap();
-    (d, checkout)
-}
-
 #[test]
 fn in_the_develop_branch_layout_every_tree_shares_one_ledger_and_one_sequence() {
-    // 463 T060: the develop branch layout's trees `<checkout>/.worktrees/<role>` (each `.git` a file) beside today's session clone
-    let (_d, checkout) = checkout("reserve-layout");
-    for role in ["coordinator", "b1"] {
-        let at = format!(".worktrees/{role}");
-        run_in(
-            &checkout,
-            &["git", "worktree", "add", "-q", "--detach", &at],
-        );
-    }
+    // 463 T060, 476 T45: the develop branch layout's trees `<checkout>/.worktrees/<role>` (each `.git` a file) share the checkout's one
+    // ledger and one sequence, and nothing under the checkout's `.clones/` is a tree (no session clone stands in this layout)
+    let d = TempDir::new("reserve-layout");
+    std::fs::create_dir_all(d.join("diagram/.specify")).unwrap();
+    let checkout = std::fs::canonicalize(d.join("diagram")).unwrap();
     let (me, other) = (
-        checkout.join(".worktrees/coordinator"),
-        checkout.join(".worktrees/b1"),
+        crate::layout_world::tree(&checkout, "coordinator"),
+        crate::layout_world::tree(&checkout, "b1"),
     );
     let glossary = other.join("l7r/diagram/interactive/assets/glossary");
     std::fs::create_dir_all(&glossary).unwrap();
@@ -552,6 +512,13 @@ fn in_the_develop_branch_layout_every_tree_shares_one_ledger_and_one_sequence() 
     let uncited = other.join("research/sources/040-uncited-works");
     std::fs::create_dir_all(&uncited).unwrap();
     std::fs::write(uncited.join("0200-there.html"), "").unwrap();
+    let stale = checkout.join(".clones/s");
+    let old_glossary = stale.join("l7r/diagram/interactive/assets/glossary");
+    std::fs::create_dir_all(&old_glossary).unwrap();
+    std::fs::write(old_glossary.join("0900-old.json"), "{}").unwrap();
+    let old_uncited = stale.join("research/sources/040-uncited-works");
+    std::fs::create_dir_all(&old_uncited).unwrap();
+    std::fs::write(old_uncited.join("0400-left.html"), "").unwrap();
     let none = |_: &str| String::new();
     // another tree's numbers are held, and its keys are its own
     let got = reserve(&ask("glossary", "term", &me, &none)).unwrap();
@@ -561,15 +528,15 @@ fn in_the_develop_branch_layout_every_tree_shares_one_ledger_and_one_sequence() 
     );
     let why = refusal(reserve(&ask("registry", "there", &me, &none)));
     assert!(why.ends_with(&format!("already being defined in {} - one home per registry key; pull that work in and edit it there", other.display())), "{why}");
-    // today's session clone beside it takes the next number from the same ledger, the checkout's, under the same lock
-    run_in(&checkout, &["git", "clone", "-q", ".", ".clones/s"]);
-    let clone = checkout.join(".clones/s");
-    let next = reserve(&ask("glossary", "next", &clone, &none)).unwrap();
+    // the other tree takes the next number from the same ledger, the checkout's, under the same lock
+    let next = reserve(&ask("glossary", "next", &other, &none)).unwrap();
     assert_eq!(
         next,
-        clone.join("l7r/diagram/interactive/assets/glossary/0320-next.json")
+        other.join("l7r/diagram/interactive/assets/glossary/0320-next.json")
     );
+    // a key under `.clones/` is held by no tree
+    assert!(reserve(&ask("registry", "left", &me, &none)).is_ok());
     let rows = std::fs::read_to_string(checkout.join(".specify/prefixes.jsonl")).unwrap();
-    assert_eq!(rows.lines().count(), 2, "{rows}");
-    assert!(!me.join(".specify/prefixes.jsonl").exists() && !clone.join(".specify").exists());
+    assert_eq!(rows.lines().count(), 3, "{rows}");
+    assert!(!me.join(".specify/prefixes.jsonl").exists() && !other.join(".specify").exists());
 }

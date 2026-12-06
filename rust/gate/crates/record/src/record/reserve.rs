@@ -1,9 +1,9 @@
 //! Reserve the next glossary, registry-entry, question or uncited prefix under a host-wide lock (`scripts/record/reserve-prefix.py`,
 //! features 265, 274, 288, 303, 305, 312; ported by feature 449 T145, phase 4's S2 under `ask:449-phase4-slices`): `l7r-gate record
 //! reserve` (`make reserve`, the new-file suite), and [`reserve`] in process for `apply-edits`' glossary terms. NEXT is read under the lock:
-//! 10 past the highest prefix held by the mirror's tree, every tree under it - the session clones of `<mirror>/.clones/` and the develop
-//! branch layout's `<mirror>/.worktrees/` (feature 463 T060) - and the ledger `<mirror>/.specify/prefixes.jsonl`, the mirror the layout
-//! resolver's main checkout (`mirror_of`), so every tree of either layout shares one ledger and one lock; the reservation is the file, a stub written before the lock is released. A write session's
+//! 10 past the highest prefix held by the mirror's tree, every tree under it - the develop branch layout's `<mirror>/.worktrees/`
+//! (feature 463 T060; the session clones' `.clones/` no longer, 476 T45) - and the ledger `<mirror>/.specify/prefixes.jsonl`, the
+//! mirror the layout resolver's main checkout (`mirror_of`), so every tree shares one ledger and one lock; the reservation is the file, a stub written before the lock is released. A write session's
 //! registry key past its cap (`L7R_KEY_CAP`) is refused unless `KEY_CAP_OK` gives a reason, taken in process through `pages`'
 //! `escape_log` where the Python ran `l7r-gate escape take`. Since feature 449 T147 (S3b) the `uncited` crate's `install` asks [`reserve`]
 //! in process too, and `reserve-prefix.py`, whose last importer that was, is deleted.
@@ -102,13 +102,12 @@ fn names(d: &Path) -> Vec<(PathBuf, String)> {
         .collect()
 }
 
-/// Every tree under the mirror, sorted: today's session clones and their trees (`.clones/`) and the develop branch layout's trees
-/// (`.worktrees/`, feature 463 T060), both read while the move between them runs (FR-008); the resolver lists no trees, so its two
-/// directory names are the pattern 463 T046 used.
+/// Every tree under the mirror, sorted: the develop branch layout's `.worktrees/` (feature 463 T060). The session clones' `.clones/`,
+/// read beside it while the move ran, is read no more (476 T45): no session clone stands in the new layout, and what is left there
+/// is the host's records, no tree.
 fn trees(mirror: &Path) -> Vec<PathBuf> {
-    let mut all: Vec<PathBuf> = [l7r_shared::layout::CLONES, l7r_shared::layout::WORKTREES]
-        .iter()
-        .flat_map(|t| names(&mirror.join(t)))
+    let mut all: Vec<PathBuf> = names(&mirror.join(l7r_shared::layout::WORKTREES))
+        .into_iter()
         .map(|(p, _)| p)
         .collect();
     all.sort();

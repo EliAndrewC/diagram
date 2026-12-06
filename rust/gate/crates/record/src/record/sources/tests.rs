@@ -11,14 +11,15 @@ use super::{attempts_cli, cli, mark_filled, registry};
 
 const LIST: &str = r#"{"domains": [{"domain": "bad.example", "reason": "machine text", "approved": {"date": "2026-10-02", "words": "block it"}}]}"#;
 
-/// A mirror with a clone under `.clones/` holding a registry of two entries and the blocked list.
+/// The develop branch layout's main checkout with a tree `.worktrees/c` holding a registry of two entries and the blocked list
+/// (476 T45: the mirror found through the resolver, no longer a session clone's `.clones/` path).
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let d = TempDir::new(tag);
-    let root = d.join("m/.clones/c");
+    std::fs::create_dir_all(d.join("m/.specify")).unwrap();
+    let checkout = std::fs::canonicalize(d.join("m")).unwrap();
+    let root = crate::layout_world::tree(&checkout, "c");
     let reg = root.join("research/sources/010-works-cited");
     std::fs::create_dir_all(&reg).unwrap();
-    std::fs::create_dir_all(root.join(".git")).unwrap();
-    std::fs::create_dir_all(d.join("m/.specify")).unwrap();
     std::fs::write(root.join("research/blocked-domains.json"), LIST).unwrap();
     std::fs::write(
         reg.join("0010-a-key.html"),
@@ -27,7 +28,7 @@ fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     .unwrap();
     std::fs::write(reg.join("0020-no-pointer.html"), "<p>none</p>").unwrap();
     std::fs::write(reg.join("x-skipped.html"), "<p>(https://c.org)</p>").unwrap();
-    let home = d.join("m/.specify");
+    let home = checkout.join(".specify");
     (d, root, home)
 }
 
@@ -378,48 +379,16 @@ fn an_odd_registry_and_the_archive_switch() {
     .unwrap();
 }
 
-/// `cmd` run in `dir`, which must succeed.
-fn run_in(dir: &Path, cmd: &[&str]) {
-    let done = std::process::Command::new(cmd[0])
-        .args(&cmd[1..])
-        .current_dir(dir)
-        .output()
-        .unwrap();
-    let (ok, err) = (done.status.success(), String::from_utf8_lossy(&done.stderr));
-    assert!(ok, "{err}");
-}
-
 #[test]
-fn the_seed_s_default_log_is_the_main_checkout_s_in_the_develop_branch_layout() {
-    // 463 T060: the reread's log stays under the main checkout's `.clones/.tools/` (migration.md: moved with its last reader), found
-    // from a tree `<checkout>/.worktrees/<role>` through the layout resolver rather than a fixed `/diagram`
+fn the_seed_s_default_log_is_the_main_checkout_s_under_its_worktrees() {
+    // 476 T45: the reread's log moved with its last reader from the main checkout's `.clones/.tools/` to `.worktrees/.tools/`, beside
+    // the trees, found from a tree `<checkout>/.worktrees/<role>` through the layout resolver rather than a fixed `/diagram`
     let d = TempDir::new("sources-layout");
-    let checkout = d.join("diagram");
-    std::fs::create_dir_all(checkout.join(".specify")).unwrap();
-    run_in(&checkout, &["git", "init", "-q"]);
-    run_in(
-        &checkout,
-        &[
-            "git",
-            "-c",
-            "user.email=t@t",
-            "-c",
-            "user.name=t",
-            "commit",
-            "-q",
-            "--allow-empty",
-            "-m",
-            "c",
-        ],
-    );
-    let checkout = std::fs::canonicalize(&checkout).unwrap();
-    run_in(
-        &checkout,
-        &["git", "worktree", "add", "-q", "--detach", ".worktrees/b1"],
-    );
-    let tree = checkout.join(".worktrees/b1");
+    std::fs::create_dir_all(d.join("diagram/.specify")).unwrap();
+    let checkout = std::fs::canonicalize(d.join("diagram")).unwrap();
+    let tree = crate::layout_world::tree(&checkout, "b1");
     std::fs::create_dir_all(tree.join("research/sources/010-works-cited")).unwrap();
-    let per = checkout.join(".clones/.tools/logs/reread-2026-09-29/per_url.json");
+    let per = checkout.join(".worktrees/.tools/logs/reread-2026-09-29/per_url.json");
     std::fs::create_dir_all(per.parent().unwrap()).unwrap();
     std::fs::write(
         &per,
@@ -437,8 +406,12 @@ fn the_seed_s_default_log_is_the_main_checkout_s_in_the_develop_branch_layout() 
         got.stdout
     );
     assert!(ledger(&checkout.join(".specify")).contains("a.org/a"));
-    // where no `.git` stands above the root, the fixed path
+    // where no `.git` stands above the root, the fixed path, the host's own checkout's
     let bare = d.join("no-repo");
     std::fs::create_dir_all(&bare).unwrap();
     assert_eq!(super::per_url_of(&bare), PathBuf::from(super::PER_URL));
+    assert_eq!(
+        super::PER_URL,
+        "/diagram/.worktrees/.tools/logs/reread-2026-09-29/per_url.json"
+    );
 }

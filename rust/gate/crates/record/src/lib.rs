@@ -3,4 +3,7 @@
 
 pub mod record;
 
+#[cfg(test)]
+pub(crate) mod layout_world;
+
 use l7r_gate_core::{checks, cohort, difflib, logs, measure, Reply};

@@ -26,10 +26,11 @@ use crate::Reply;
 
 pub const REGISTRY: &str = "research/sources/010-works-cited";
 pub const SEED: &str = "reread-2026-09-29";
-/// The reread's log under the main checkout's `.clones/.tools/` (kept there until its last reader moves it, 463 `migration.md`).
+/// The reread's log under the main checkout's `.worktrees/.tools/`, beside the trees (moved from `.clones/.tools/` with its last
+/// reader, 476 T45).
 const PER_URL_UNDER: &str = "logs/reread-2026-09-29/per_url.json";
 /// Its path where no layout stands above the root.
-const PER_URL: &str = "/diagram/.clones/.tools/logs/reread-2026-09-29/per_url.json";
+const PER_URL: &str = "/diagram/.worktrees/.tools/logs/reread-2026-09-29/per_url.json";
 const SCRATCH: &str = "/tmp/l7r-check";
 
 static ENTRY: LazyLock<Regex> =
@@ -582,14 +583,14 @@ fn import_saves(
     Ok(ordered)
 }
 
-/// `import`'s default log: under the layout resolver's main checkout of `root` in either layout (feature 463 T060), [`PER_URL`] where no
-/// `.git` stands above it.
+/// `import`'s default log: in the `.worktrees/.tools/` of the layout resolver's main checkout of `root` (feature 463 T060, 476 T45),
+/// [`PER_URL`] where no `.git` stands above it.
 fn per_url_of(root: &Path) -> PathBuf {
     l7r_shared::layout::Layout::of(root).map_or_else(
         || PathBuf::from(PER_URL),
         |l| {
             l.main_checkout()
-                .join(l7r_shared::layout::CLONES)
+                .join(l7r_shared::layout::WORKTREES)
                 .join(".tools")
                 .join(PER_URL_UNDER)
         },
