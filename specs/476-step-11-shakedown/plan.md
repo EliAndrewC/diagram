@@ -108,3 +108,429 @@ A revert, which gives the tools back their old-shape arms. There is no way back 
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process-decisions.md or dev/audits/<slug>.md, naming each results file the task saved under dev/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+
+### T03 (step 11's unit R-G1, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit G1).
+
+Notes (T01): `session.rs` reads the claim map `/diagram/.clones/.session-clones/`; that read stays until R0 deletes the claim map's routing.
+
+
+### T04 (step 11's unit R-G2, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit G2).
+
+
+### T05 (step 11's unit R-G3, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit G3).
+
+Notes (T01): `tree/verdict.rs`'s message at its line 175 sends a reader to CLAUDE.md 'Session clones': reword it to CLAUDE.md's "Worktrees" (463 T164's report; R0 drops CLAUDE.md's sentence about that name once no message says it). Its read of the claim map `/diagram/.clones/.session-clones/` stays until R0.
+
+
+### T06 (step 11's unit R-G4, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit G4).
+
+
+### T07 (step 11's unit R-G5, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit G5).
+
+Notes (T01): `event_log_hooks.rs`'s read of the claim map `/diagram/.clones/.session-clones/` stays until R0.
+
+
+### T08 (step 11's unit R-G6, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit G6).
+
+
+### T09 (step 11's unit R-G7, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit G7).
+
+
+### T10 (step 11's unit R-G8, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit G8).
+
+
+### T11 (step 11's unit R-H1, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit H1).
+
+
+### T12 (step 11's unit R-H2, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit H2).
+
+Notes (T01): `clone_sync_hooks.rs`'s messages that name CLAUDE.md 'Session clones' (its lines 468, 480, 491, 526) and `docs/session-clones.md` (576, 703): reword them to CLAUDE.md's "Worktrees" and `docs/worktrees.md` (463 T164's report). Its read of the claim map `/diagram/.clones/.session-clones/` stays until R0. R-X1 (its suite, `tests/hooks/test-clone-sync-hooks.sh`) waits on this unit.
+
+
+### T13 (step 11's unit R-H3, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit H3).
+
+
+### T14 (step 11's unit R-H4, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit H4).
+
+
+### T15 (step 11's unit R-H5, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit H5).
+
+Notes (T01): A fourth file added by T01: `repo_safety_hooks.rs`, its message at line 161 naming CLAUDE.md "Session clones" - reword it to CLAUDE.md's "Worktrees" (463 T164's report), the wording only.
+
+
+### T16 (step 11's unit R-H6, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit H6).
+
+Notes (T01): If this unit renames the `CLONE=` key `coordinator_hooks.rs` writes (its line 433), `.claude/agents/spec-cycle.md` changes to match (463 T171's report).
+
+
+### T17 (step 11's unit R-H7, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit H7).
+
+
+### T18 (step 11's unit R-H8, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit H8).
+
+
+### T19 (step 11's unit R-H9, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit H9).
+
+
+### T20 (step 11's unit R-H10, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit H10).
+
+
+### T21 (step 11's unit R-H11, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit H11).
+
+
+### T22 (step 11's unit R-H12, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit H12).
+
+
+### T23 (step 11's unit R-H13, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit H13).
+
+Notes (T01): After R-H3, before R-H14: one suite, the chain 463's step 2 kept.
+
+
+### T24 (step 11's unit R-H14, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit H14).
+
+Notes (T01): After R-H13 (463's chain). `stall_watchdog_hooks/pass.rs`'s `STALL_CLONES_MAP` default, the claim map `/diagram/.clones/.session-clones`, stays until R0.
+
+
+### T25 (step 11's unit R-H15, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit H15).
+
+
+### T26 (step 11's unit R-T1, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T1).
+
+
+### T27 (step 11's unit R-T2, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T2).
+
+
+### T28 (step 11's unit R-T3, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T3).
+
+
+### T29 (step 11's unit R-T4, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T4).
+
+
+### T30 (step 11's unit R-T5, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T5).
+
+
+### T31 (step 11's unit R-T6, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T6).
+
+
+### T32 (step 11's unit R-T7, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T7).
+
+
+### T33 (step 11's unit R-T8, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T8).
+
+
+### T34 (step 11's unit R-T9, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T9).
+
+
+### T35 (step 11's unit R-T10, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T10).
+
+Notes (T01): Before R-T11 and R-T12: one test module, the chain 463's step 3 kept.
+
+
+### T36 (step 11's unit R-T11, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T11).
+
+Notes (T01): After R-T10, before R-T12 (463's chain).
+
+
+### T37 (step 11's unit R-T12, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T12).
+
+Notes (T01): After R-T11 (463's chain).
+
+
+### T38 (step 11's unit R-T13, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T13).
+
+
+### T39 (step 11's unit R-T14, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T14).
+
+
+### T40 (step 11's unit R-T15, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T15).
+
+Notes (T01): `maps_moved.rs`'s two messages naming `.clones/.render-sync.log` (its lines 218, 223) are R-S3's, which moves that file and waits on this unit.
+
+
+### T41 (step 11's unit R-T16, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T16).
+
+
+### T42 (step 11's unit R-T17, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T17).
+
+
+### T43 (step 11's unit R-T18, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T18).
+
+Notes (T01): `pages/src/runner.rs`'s page-session prompt still says clone: reword it to tree, as `page-session-rules.md` does (463 T174's report). `runner/work.rs`'s read of the claim map and `research_claims.rs`'s `SHEET` (`/diagram/.clones/RESEARCH-CLAIMS.md`, the sealed old sheet a cwd in no repository reads) stay until R0.
+
+
+### T44 (step 11's unit R-T19, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T19).
+
+
+### T45 (step 11's unit R-T20, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T20).
+
+Notes (T01): `record/sources.rs`'s `PER_URL` (its line 32) is the last live reader of `/diagram/.clones/.tools/` (15 MB of 2026-09 session scripts, briefs and logs, a record, kept): this unit moves it to `/diagram/.worktrees/.tools/` and the constant with it; the directory's move is a host change, made by the session as the unit lands (463 Step 12's "Except, until step 11").
+
+
+### T46 (step 11's unit R-T21, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T21).
+
+
+### T47 (step 11's unit R-T22, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T22).
+
+
+### T48 (step 11's unit R-T23, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T23).
+
+
+### T49 (step 11's unit R-T24, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T24).
+
+
+### T50 (step 11's unit R-T25, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T25).
+
+Notes (T01): The comment at `task_add/tests.rs`'s line 826 ("two worktrees of one clone") still says clone: reword it to tree (463 T174's report).
+
+
+### T51 (step 11's unit R-T26, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T26).
+
+
+### T52 (step 11's unit R-T27, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T27).
+
+
+### T53 (step 11's unit R-T28, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T28).
+
+
+### T54 (step 11's unit R-S1, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=4`, unit S1).
+
+Notes (T01): The Makefile's echo at its line 1496 sends a reader to CLAUDE.md 'Session clones': reword it to CLAUDE.md's "Worktrees" (463 T164's report).
+
+
+### T55 (step 11's unit R-S2, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=4`, unit S2).
+
+Notes (T01): `failed-open-log.sh`'s read of the claim map `$main/.clones/.session-clones/` (its lines 63, 64) stays until R0.
+
+
+### T56 (step 11's unit R-S3, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=4`, unit S3).
+
+Notes (T01): This unit moves `/diagram/.clones/`'s `.sync.lock`, `.render-sync.log`, `.render-sync.running` and `.render-sync.status` to `/diagram/.worktrees/` (`sync-with-main.sh` their last reader), and with them: `maps_moved.rs`'s two messages naming `.render-sync.log` (lines 218, 223; after R-T15, which owns the file), `land/backup.rs`'s doc comment at its line 10 naming `.clones/.sync.lock`, and `docs/worktrees.md` "The layout"'s host-state bullet, which says they stay until step 11 (463 T164's report). It owns its suite `tests/hooks/test-sync-with-main.sh` (126 old-shape lines), which the move turns red. `sync-with-main.sh`'s (line 216) and `tool-source.sh`'s (line 10) `docs/session-clones.md` pointers: reworded to `docs/worktrees.md` (463 T164). The files' move is a host change, made by the session as the unit lands, while no render-sync runs.
+
+
+### T57 (step 11's unit R-S4, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=4`, unit S4).
+
+
+### T58 (step 11's unit R-S5, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=4`, unit S5).
+
+Notes (T01): `page-session.sh`'s header still says clone: reword it to tree, as `page-session-rules.md` does (463 T174's report).
+
+
+### T59 (step 11's unit R-S6, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=4`, unit S6).
+
+Notes (T01): It owns its own suite, `tests/hooks/test-queue-and-wait-layout.sh` (both layouts, 463 T074).
+
+
+### T60 (step 11's unit R-X1, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes" (R-X, the tests no unit owns). Its files: tests/hooks/test-clone-sync-hooks.sh.
+
+The count: T01's recount, 2026-12-06 (the narrow census's test pattern, 463 plan "FR-004's list", as `git grep -l` over `tests/hooks/*.sh` and `tests/tooling`): 34 suites and 3 `tests/tooling` files, against 463's 27 and 3; `test-sync-with-main.sh` went to R-S3 and `test-queue-and-wait-layout.sh` to R-S6, their twins, and the other 35 files to R-X1 to R-X12, the largest alone. The four `tests/hooks/fixtures/` files are dated records, kept.
+
+Notes (T01): After R-H2, which rewords this guard's 'Session clones' messages its cases may assert. 75 old-shape lines.
+
+
+### T61 (step 11's unit R-X2, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes" (R-X, the tests no unit owns). Its files: tests/hooks/test-readme-hooks.sh, tests/hooks/test-state-sync.sh.
+
+The count: T01's recount, 2026-12-06 (the narrow census's test pattern, 463 plan "FR-004's list", as `git grep -l` over `tests/hooks/*.sh` and `tests/tooling`): 34 suites and 3 `tests/tooling` files, against 463's 27 and 3; `test-sync-with-main.sh` went to R-S3 and `test-queue-and-wait-layout.sh` to R-S6, their twins, and the other 35 files to R-X1 to R-X12, the largest alone. The four `tests/hooks/fixtures/` files are dated records, kept.
+
+
+### T62 (step 11's unit R-X3, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes" (R-X, the tests no unit owns). Its files: tests/hooks/test-land-tooling.sh, tests/hooks/test-l7r-guard.sh, tests/hooks/test-main-tree-hooks.sh.
+
+The count: T01's recount, 2026-12-06 (the narrow census's test pattern, 463 plan "FR-004's list", as `git grep -l` over `tests/hooks/*.sh` and `tests/tooling`): 34 suites and 3 `tests/tooling` files, against 463's 27 and 3; `test-sync-with-main.sh` went to R-S3 and `test-queue-and-wait-layout.sh` to R-S6, their twins, and the other 35 files to R-X1 to R-X12, the largest alone. The four `tests/hooks/fixtures/` files are dated records, kept.
+
+
+### T63 (step 11's unit R-X4, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes" (R-X, the tests no unit owns). Its files: tests/hooks/test-no-branch-hooks.sh, tests/hooks/test-claims-file-hooks.sh, tests/hooks/test-make-only-hooks.sh.
+
+The count: T01's recount, 2026-12-06 (the narrow census's test pattern, 463 plan "FR-004's list", as `git grep -l` over `tests/hooks/*.sh` and `tests/tooling`): 34 suites and 3 `tests/tooling` files, against 463's 27 and 3; `test-sync-with-main.sh` went to R-S3 and `test-queue-and-wait-layout.sh` to R-S6, their twins, and the other 35 files to R-X1 to R-X12, the largest alone. The four `tests/hooks/fixtures/` files are dated records, kept.
+
+
+### T64 (step 11's unit R-X5, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes" (R-X, the tests no unit owns). Its files: tests/hooks/test-blocked-fetch-hooks.sh, tests/hooks/test-context-cap-hooks.sh, tests/hooks/test-gm-tree-hooks.sh.
+
+The count: T01's recount, 2026-12-06 (the narrow census's test pattern, 463 plan "FR-004's list", as `git grep -l` over `tests/hooks/*.sh` and `tests/tooling`): 34 suites and 3 `tests/tooling` files, against 463's 27 and 3; `test-sync-with-main.sh` went to R-S3 and `test-queue-and-wait-layout.sh` to R-S6, their twins, and the other 35 files to R-X1 to R-X12, the largest alone. The four `tests/hooks/fixtures/` files are dated records, kept.
+
+
+### T65 (step 11's unit R-X6, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes" (R-X, the tests no unit owns). Its files: tests/hooks/test-idle-tests-hooks.sh, tests/hooks/test-pair-hooks.sh, tests/hooks/test-escalation-hooks.sh.
+
+The count: T01's recount, 2026-12-06 (the narrow census's test pattern, 463 plan "FR-004's list", as `git grep -l` over `tests/hooks/*.sh` and `tests/tooling`): 34 suites and 3 `tests/tooling` files, against 463's 27 and 3; `test-sync-with-main.sh` went to R-S3 and `test-queue-and-wait-layout.sh` to R-S6, their twins, and the other 35 files to R-X1 to R-X12, the largest alone. The four `tests/hooks/fixtures/` files are dated records, kept.
+
+
+### T66 (step 11's unit R-X7, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes" (R-X, the tests no unit owns). Its files: tests/hooks/test-finished-run-hooks.sh, tests/hooks/test-pool-idle-hooks.sh, tests/hooks/test-review-tree.sh.
+
+The count: T01's recount, 2026-12-06 (the narrow census's test pattern, 463 plan "FR-004's list", as `git grep -l` over `tests/hooks/*.sh` and `tests/tooling`): 34 suites and 3 `tests/tooling` files, against 463's 27 and 3; `test-sync-with-main.sh` went to R-S3 and `test-queue-and-wait-layout.sh` to R-S6, their twins, and the other 35 files to R-X1 to R-X12, the largest alone. The four `tests/hooks/fixtures/` files are dated records, kept.
+
+
+### T67 (step 11's unit R-X8, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes" (R-X, the tests no unit owns). Its files: tests/hooks/test-workflow-hooks.sh, tests/hooks/test-new-file-hooks.sh, tests/hooks/test-l7r-gate.3.sh.
+
+The count: T01's recount, 2026-12-06 (the narrow census's test pattern, 463 plan "FR-004's list", as `git grep -l` over `tests/hooks/*.sh` and `tests/tooling`): 34 suites and 3 `tests/tooling` files, against 463's 27 and 3; `test-sync-with-main.sh` went to R-S3 and `test-queue-and-wait-layout.sh` to R-S6, their twins, and the other 35 files to R-X1 to R-X12, the largest alone. The four `tests/hooks/fixtures/` files are dated records, kept.
+
+
+### T68 (step 11's unit R-X9, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes" (R-X, the tests no unit owns). Its files: tests/hooks/test-builder-brief-hooks.sh, tests/hooks/test-builder-pool-hooks.sh, tests/hooks/test-check-bundle-hooks.sh.
+
+The count: T01's recount, 2026-12-06 (the narrow census's test pattern, 463 plan "FR-004's list", as `git grep -l` over `tests/hooks/*.sh` and `tests/tooling`): 34 suites and 3 `tests/tooling` files, against 463's 27 and 3; `test-sync-with-main.sh` went to R-S3 and `test-queue-and-wait-layout.sh` to R-S6, their twins, and the other 35 files to R-X1 to R-X12, the largest alone. The four `tests/hooks/fixtures/` files are dated records, kept.
+
+
+### T69 (step 11's unit R-X10, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes" (R-X, the tests no unit owns). Its files: tests/hooks/test-gate-hooks.sh, tests/hooks/test-l7r-gate.4.sh, tests/hooks/test-l7r-gate.6.sh.
+
+The count: T01's recount, 2026-12-06 (the narrow census's test pattern, 463 plan "FR-004's list", as `git grep -l` over `tests/hooks/*.sh` and `tests/tooling`): 34 suites and 3 `tests/tooling` files, against 463's 27 and 3; `test-sync-with-main.sh` went to R-S3 and `test-queue-and-wait-layout.sh` to R-S6, their twins, and the other 35 files to R-X1 to R-X12, the largest alone. The four `tests/hooks/fixtures/` files are dated records, kept.
+
+
+### T70 (step 11's unit R-X11, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes" (R-X, the tests no unit owns). Its files: tests/hooks/test-review-gate.sh, tests/hooks/test-engine-freeze-hooks.sh, tests/hooks/test-parts.3.sh.
+
+The count: T01's recount, 2026-12-06 (the narrow census's test pattern, 463 plan "FR-004's list", as `git grep -l` over `tests/hooks/*.sh` and `tests/tooling`): 34 suites and 3 `tests/tooling` files, against 463's 27 and 3; `test-sync-with-main.sh` went to R-S3 and `test-queue-and-wait-layout.sh` to R-S6, their twins, and the other 35 files to R-X1 to R-X12, the largest alone. The four `tests/hooks/fixtures/` files are dated records, kept.
+
+Notes (T01): `test-engine-freeze-hooks.sh` and `test-parts.3.sh` match in comments only: reworded or kept as history.
+
+
+### T71 (step 11's unit R-X12, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes" (R-X, the tests no unit owns). Its files: tests/hooks/test-layout-world.sh, tests/hooks/test-static-run.sh, tests/tooling/fixtures/brief_load/g1-check-a.md, tests/tooling/fixtures/brief_load/owed-buildings-1.md, tests/tooling/fixtures/brief_load/s-write.md.
+
+The count: T01's recount, 2026-12-06 (the narrow census's test pattern, 463 plan "FR-004's list", as `git grep -l` over `tests/hooks/*.sh` and `tests/tooling`): 34 suites and 3 `tests/tooling` files, against 463's 27 and 3; `test-sync-with-main.sh` went to R-S3 and `test-queue-and-wait-layout.sh` to R-S6, their twins, and the other 35 files to R-X1 to R-X12, the largest alone. The four `tests/hooks/fixtures/` files are dated records, kept.
+
+Notes (T01): `test-layout-world.sh` and `test-static-run.sh` match in comments only; the three `tests/tooling` fixtures are recorded briefs, one line each.
+
+
+### T72 (step 11's unit R0, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes" (R0, LAST) and 463's plan (`make plan-section F=463 STEP=11`). It waits on every other unit of the step, T03 to T71.
+
+Notes (T01):
+- The old-shape answers of `rust/guard/shared/src/layout.rs` deleted and an old-shape path refused naming the migration; the `layout` command's old-shape names in `rust/gate/src/layout.rs` (463 S0) with them; their old-shape cases removed.
+- The claim map's routing deleted, with each read the earlier units left standing: `rust/guard/shared/src/session.rs`, `tree/verdict.rs`, `guards/event_log_hooks.rs`, `rust/guard/src/guards/clone_sync_hooks.rs`, `stall_watchdog_hooks/pass.rs`, `scripts/hooks/lib/failed-open-log.sh`, `rust/gate/crates/pages/src/runner/work.rs`; then `/diagram/.clones/.session-clones/` (5 MB of claim files) parked, a host change made by the session as the unit lands.
+- The sealed old claims sheet `/diagram/.clones/RESEARCH-CLAIMS.md` and its lock, read only by `layout::claims_sheet`'s no-repository fallback and `pages/src/research_claims.rs`'s `SHEET`: the fallback renamed to the live sheet `/diagram/.worktrees/RESEARCH-CLAIMS.md`, the old file parked with the claim map. `/diagram/.clones/` then holds only the dead `.ritual.lock`.
+- 463 T164's report: CLAUDE.md's sentence "A guard's message that still says "Session clones" means this section (463 step 11 rewords them)" and `docs/worktrees.md`'s `docs/session-clones.md` pointer (its line 231) go once no message names them (R-G3, R-H2, R-H5, R-S1 and R-S3 reword them); `make quick`'s `claude_md_quotes` check tells.
+

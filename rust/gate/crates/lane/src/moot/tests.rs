@@ -274,12 +274,17 @@ fn two_changes_of_one_task_name_it_once() {
 }
 
 #[test]
-fn a_change_this_clone_does_not_hold_is_refused() {
+fn a_change_this_repository_does_not_hold_is_refused() {
     let w = world("moot-gone", true);
     let gone = "0123456789abcdef0123456789abcdef01234567";
     w.add_entry(&json!({"repair": "r57", "kind": "fix", "tasks": ["T04"], "batch": "lane-25", "why": "red", "feature": "464-x", "ejected": [gone]}));
     w.add_lane(&json!({"utc": "2026-11-29T23:42:00Z", "event": "eject", "batch": "lane-25", "change": gone, "repair": "r57", "why": "red"}));
-    w.refused("r57", REASON, 1, "0123456789: no commit this clone holds");
+    w.refused(
+        "r57",
+        REASON,
+        1,
+        "0123456789: no commit this repository holds",
+    );
 }
 
 /// A `why` `main` entry's line, filed at `utc`, its batch `batch` and `extra` keys over it.
@@ -729,8 +734,8 @@ fn where_found_counts_each_base() {
     );
 }
 
-/// 470 T64: a moot BY CHANGE - refused without a change or a reason, for a sha the clone lacks, a change never ejected and one
-/// already mooted so, nothing written; written once for an ejected change, naming its repair, and read by `change_mooted`.
+/// 470 T64: a moot BY CHANGE - refused without a change or a reason, for a sha the repository lacks, a change never ejected
+/// and one already mooted so, nothing written; written once for an ejected change, naming its repair, and read by `change_mooted`.
 #[test]
 fn a_moot_by_change_answers_an_ejected_change_once() {
     let w = world("moot-change", false);
@@ -747,7 +752,7 @@ fn a_moot_by_change_answers_an_ejected_change_once() {
         Some("0123456789"),
         Some(REASON),
         1,
-        "no commit this clone holds",
+        "no commit this repository holds",
     );
     let tasks = git(w.dir.path(), &["rev-parse", "HEAD~2"]);
     no(Some(&tasks), Some(REASON), 1, "is not ejected by the lane");

@@ -45,11 +45,11 @@
 //! ruling may ask what no commit answers (a unit not `accept:`, nor a `continue:` saying "no repair" or "no code change" - r116's
 //! "fix the hang and resubmit" stays refused - or none; 468 T52 passes the rest on to the evidence), or any change not on main -
 //! naming each, and what is missing (exit 1).
-//! `origin/main` as the clone last fetched it: no fetch.
+//! `origin/main` as the repository last fetched it: no fetch.
 //!
 //! ON STAGING (468 T53): a change of a non-`main` entry not shown on `origin/main` is asked again, by the same two tests, of
-//! `refs/heads/staging` where the clone has it - under the staged setting a change re-applied there by hand (r117's shape) reaches
-//! main only once develop does, and its repair stayed open, offered to a builder whose handout applied nothing (the queue's
+//! `refs/heads/staging` where the repository has it - under the staged setting a change re-applied there by hand (r117's shape)
+//! reaches main only once develop does, and its repair stayed open, offered to a builder whose handout applied nothing (the queue's
 //! `repairs::offer` now passes such an entry over naming this command). Each evidence says where it was found (`on`), and a
 //! refusal names what is missing on each. A `why` `main` entry is about main itself and is asked of `origin/main` alone.
 
@@ -64,7 +64,7 @@ use l7r_gate_land::land::{ended_fixup, folded};
 use l7r_shared::builder_queue::repairs::{self, staged, Repair};
 use serde_json::{json, Value};
 
-/// Where the clone last fetched main.
+/// Where the repository last fetched main.
 const MAIN: &str = "refs/remotes/origin/main";
 /// Where the staged setting's hand-ins land (468 T53): a change put back there stands on its way to main.
 const STAGING: &str = l7r_gate_land::land::branches::STAGING;
@@ -304,7 +304,7 @@ fn on_base(dir: &Path, sha: &str, base: &str, name: &str) -> Result<Value, Strin
     )
     .is_none()
     {
-        return Err(format!("{}: no commit this clone holds", short(sha)));
+        return Err(format!("{}: no commit this repository holds", short(sha)));
     }
     let Some(copy) = copy_on(dir, sha, base) else {
         return Err(format!(
@@ -344,8 +344,8 @@ fn on_base(dir: &Path, sha: &str, base: &str, name: &str) -> Result<Value, Strin
     )
 }
 
-/// One change of the entry on `origin/main`, else on `staging` where the clone has that branch (468 T53): the evidence, or what is
-/// missing on each.
+/// One change of the entry on `origin/main`, else on `staging` where the repository has that branch (468 T53): the evidence, or what
+/// is missing on each.
 fn on_main(dir: &Path, sha: &str) -> Result<Value, String> {
     let main = on_base(dir, sha, MAIN, ON_MAIN);
     let has_staging = git(dir, &["rev-parse", "-q", "--verify", STAGING]).is_some();
@@ -624,8 +624,8 @@ pub fn routine(common: &Path, reason: &str, now: &str) -> Vec<Closed> {
     out
 }
 
-/// `make repair-moot`: the entry `id` of the lane under `common` answered moot on `reason` at `now`, read from the clone (the module's
-/// doc).
+/// `make repair-moot`: the entry `id` of the lane under `common` answered moot on `reason` at `now`, read from the repository
+/// (the module's doc).
 #[must_use]
 pub fn moot(common: &Path, id: Option<&str>, reason: Option<&str>, now: &str) -> Reply {
     let id = id.map(str::trim).unwrap_or_default();
@@ -663,7 +663,7 @@ pub fn moot(common: &Path, id: Option<&str>, reason: Option<&str>, now: &str) ->
         Err(missing) => {
             return refuse(
                 format!(
-                    "repair-moot: {id} is not moot - its change is not on origin/main (nor staging), or not shown answered, as the clone last fetched it (git fetch first if it landed since):\n{}\n",
+                    "repair-moot: {id} is not moot - its change is not on origin/main (nor staging), or not shown answered, as the repository last fetched it (git fetch first if it landed since):\n{}\n",
                     missing.iter().map(|m| format!("  {m}")).collect::<Vec<_>>().join("\n")
                 ),
                 1,
@@ -717,8 +717,8 @@ pub fn change_mooted(pool: &[Value], x: &str) -> bool {
 /// (the task's "moot by change", over lifting on a ruling that files no repair: every ruling files one, `runner::run::eject`'s
 /// `file_ruled`): any change the lane's log reads ejected may be mooted so, the reason the session's evidence; it closes no repair
 /// entry (the queue reads `repair_of` alone), so an open repair of the change is still `R=`'s or its hand-in's. Refused, nothing
-/// written: no change or a reason under two words (exit 2); a sha the clone does not hold, a change the lane has not ejected, or one
-/// already mooted so (exit 1).
+/// written: no change or a reason under two words (exit 2); a sha the repository does not hold, a change the lane has not ejected,
+/// or one already mooted so (exit 1).
 #[must_use]
 pub fn moot_change(common: &Path, change: Option<&str>, reason: Option<&str>, now: &str) -> Reply {
     let change = change.map(str::trim).unwrap_or_default();
@@ -729,7 +729,7 @@ pub fn moot_change(common: &Path, change: Option<&str>, reason: Option<&str>, no
     let spec = format!("{change}^{{commit}}");
     let Some(full) = git(common, &["rev-parse", "-q", "--verify", &spec]) else {
         return refuse(
-            format!("repair-moot: {change}: no commit this clone holds\n"),
+            format!("repair-moot: {change}: no commit this repository holds\n"),
             1,
         );
     };
