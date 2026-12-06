@@ -1,5 +1,5 @@
 //! `no-branch-hooks` (ported from the shell of the same name, feature 449 T021): THIS PROJECT DOES NOT USE FEATURE BRANCHES, spec-kit
-//! work included (GM 2026-07-27). Isolation already comes from the session clone, so a branch is a second axis that buys nothing, and
+//! work included (GM 2026-07-27). Isolation already comes from the session's own tree, so a branch is a second axis that buys nothing, and
 //! it broke the stop-work push for a whole session. This is the backstop for a branch made by hand; `NO_BRANCH_OK` with a reason is the
 //! escape (a throwaway bisect, another session's work), and another repository under `/host-l7r-repo` is not this guard's business.
 //! It also keeps the lane's two branches, `staging` and `develop`, the tools' alone (feature 461 T132, plan D16: [`tiers`]), and,
@@ -44,23 +44,22 @@ fn creates(cmd: &str) -> bool {
     })
 }
 
-const REFUSAL: &str = "BLOCKED (no-branch): this project does not use feature branches - not even for spec-kit.
+/// The refusal (GM 2026-07-27; reworded for the develop branch layout and cut by message-check, 476 T11). What it no longer says:
+/// a branch once broke the stop-work procedure for a whole session - sync-with-main.sh pushed the local ref NAMED main instead of
+/// HEAD, so work committed on a branch was rejected as non-fast-forward while every diagnostic reported it strictly ahead; spec-kit
+/// passes because common.sh's get_current_branch() returns SPECIFY_FEATURE ahead of git, so check_feature_branch() in
+/// setup-plan.sh / setup-tasks.sh passes with no branch, and its branch creation is off (.specify/extensions.yml, before_specify).
+const REFUSAL: &str =
+    "BLOCKED (no-branch): this project does not use feature branches; your tree (.worktrees/<role>)
+already isolates you.
 
-Isolation already comes from your session CLONE (.clones/<session-name>); a branch on top of it is a
-second axis of isolation that buys nothing. It also broke the stop-work procedure for a whole session:
-sync-with-main.sh pushed the local ref NAMED main instead of HEAD, so work committed on a branch was
-rejected as non-fast-forward while every diagnostic reported it strictly ahead.
+Instead:
+  - Ordinary work: commit on the tree's detached HEAD, then hand in with make builder-done (a
+    builder) or make file-staged (the coordinator).
+  - Spec-kit: export SPECIFY_FEATURE=NNN-slug.
 
-Do this instead:
-  - Ordinary work: just commit on main inside your clone. That is what sync-with-main.sh done expects.
-  - Spec-kit: export SPECIFY_FEATURE=NNN-slug   (common.sh get_current_branch() returns it ahead of
-    git, so check_feature_branch() in setup-plan.sh / setup-tasks.sh passes with no branch at all).
-    Branch creation is already off - .specify/extensions.yml, before_specify, enabled: false.
-
-If you genuinely need a branch (a throwaway bisect, recovering another session's work), put
-NO_BRANCH_OK in the command with a note saying why.
-
-(rust/guard/src/guards/no_branch_hooks.rs; GM 2026-07-27)";
+If you really need a branch (a throwaway bisect, recovering another session's work), put
+NO_BRANCH_OK in the command with a reason of two words or more.";
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let cmd = event

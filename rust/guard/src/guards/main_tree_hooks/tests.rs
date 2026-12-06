@@ -8,6 +8,9 @@ use super::{decide, judge, mirror};
 use crate::protocol::{Answer, Event};
 use crate::shared::session::Session;
 
+/// The develop branch layout (`testkit::new_layout`): the checkout `diagram` - the mirror - holding the common directory, its trees
+/// `.worktrees/coordinator` and `.worktrees/b1`, and the registry naming the coordinator's, which every session with an id resolves
+/// to (463 D3). Answers the checkout and the coordinator's tree.
 fn tree(
     tag: &str,
 ) -> (
@@ -15,18 +18,9 @@ fn tree(
     std::path::PathBuf,
 ) {
     crate::shared::log::quiet();
-    let root = crate::shared::tempdir::TempDir::new(&format!("guard-mt-{tag}"));
-    let d = root.join("diagram");
-    let clone = d.join(".clones/mine");
-    std::fs::create_dir_all(d.join(".git")).unwrap();
-    std::fs::create_dir_all(clone.join(".git")).unwrap();
-    std::fs::create_dir_all(d.join(".clones/.session-clones")).unwrap();
-    std::fs::write(
-        d.join(".clones/.session-clones/sid"),
-        clone.to_string_lossy().as_bytes(),
-    )
-    .unwrap();
-    (root.hold(d), clone)
+    let d = crate::shared::checks::testkit::new_layout(&format!("guard-mt-{tag}"), true);
+    let coordinator = d.join(".worktrees/coordinator");
+    (d, coordinator)
 }
 
 fn run(cmd: &str, dir: &Path, main: &Path, sid: &str) -> Vec<Answer> {
@@ -62,7 +56,8 @@ fn naming_the_mirror_and_an_unresolvable_clone_are_refused() {
     assert!(
         matches!(&named[..], [Answer::Refuse(w)] if w.contains("names a path inside the mirror"))
     );
-    let unclaimed = run("git commit", &m, &m, "nobody");
+    // the registry answers every session id, so the one left unresolved is a session with none
+    let unclaimed = run("git commit", &m, &m, "");
     assert!(matches!(&unclaimed[..], [Answer::Refuse(w)] if w.contains("cannot be resolved")));
 }
 
@@ -82,9 +77,11 @@ fn main_tree_ok_stands_aside_with_a_reason_and_refuses_without() {
 }
 
 #[test]
-fn the_mirror_is_the_work_trees_top_cut_at_its_clones() {
+fn the_mirror_is_the_main_checkout_from_any_tree() {
     let (m, c) = tree("mirror");
+    std::fs::create_dir_all(c.join("x")).unwrap();
     assert_eq!(mirror(&c.join("x")), Some(m.to_path_buf()));
+    assert_eq!(mirror(&m.join(".worktrees/b1")), Some(m.to_path_buf()));
     assert_eq!(mirror(&m), Some(m.to_path_buf()));
     assert_eq!(mirror(Path::new("/")), None);
     let none = Event {
@@ -108,16 +105,16 @@ fn the_mirror_is_the_work_trees_top_cut_at_its_clones() {
 fn a_python_read_standing_in_the_mirror_is_not_a_write_and_a_python_write_still_is() {
     let (m, _c) = tree("pyread");
     let read = "SP=/tmp/sp; python3 -c \"\ndata = open('$SP/x.html','rb').read()\nfor enc in ['utf-8','cp932']:\n    print(enc, len(data.decode(enc, 'replace')))\n\"";
-    assert!(run(read, &m, &m, "nobody").is_empty(), "a read refused");
+    assert!(run(read, &m, &m, "").is_empty(), "a read refused");
     for read in [
         "python3 -c 'import json; print(json.load(open(\"a.json\", encoding=\"utf-8\"))[\"k\"])'",
         "python3 -c \"import sys,json; print(json.load(sys.stdin).get('x'))\"",
         "python3 -c 'print(1)'",
     ] {
-        assert!(run(read, &m, &m, "nobody").is_empty(), "{read}");
+        assert!(run(read, &m, &m, "").is_empty(), "{read}");
     }
     std::fs::create_dir_all(m.join("l7r")).unwrap();
-    let refused = |c: &str| matches!(&run(c, &m, &m, "nobody")[..], [Answer::Refuse(w)] if w.contains("cannot be resolved"));
+    let refused = |c: &str| matches!(&run(c, &m, &m, "")[..], [Answer::Refuse(w)] if w.contains("cannot be resolved"));
     for write in [
         "python3 -c \"open('o.txt','w').write('x')\"",
         "python3 -c \"open('o.txt', mode='a')\"",
@@ -164,7 +161,7 @@ fn corpus_row(file: &str, n: usize, main: &Path) -> (String, Option<String>) {
 #[test]
 fn a_python_program_run_from_stdin_is_judged_by_its_body() {
     let (m, _c) = tree("pystdin");
-    let refused = |c: &str| matches!(&run(c, &m, &m, "nobody")[..], [Answer::Refuse(_)]);
+    let refused = |c: &str| matches!(&run(c, &m, &m, "")[..], [Answer::Refuse(_)]);
     for (file, n) in [
         ("main-tree-refusals-2026-09.json", 147),
         ("command-window-2026-09-13.json", 339),
@@ -173,7 +170,7 @@ fn a_python_program_run_from_stdin_is_judged_by_its_body() {
         let (cmd, at) = corpus_row(file, n, &m);
         let here = at.map_or(m.clone(), std::path::PathBuf::from);
         std::fs::create_dir_all(&here).unwrap();
-        let ran = run(&cmd, &here, &m, "nobody").is_empty();
+        let ran = run(&cmd, &here, &m, "").is_empty();
         assert!(ran, "{file}#{n} refused");
     }
     let ms = m.to_string_lossy().into_owned();
@@ -205,53 +202,21 @@ fn a_python_program_run_from_stdin_is_judged_by_its_body() {
     }
 }
 
-/// A tree of the develop branch layout at `tree`, of the repository whose common directory is `common`: its `.git` is a FILE naming
-/// `common/worktrees/<id>`, whose `commondir` is `../..` (as git writes them) - so no `.git` directory stands at the tree's top.
-fn worktree(common: &Path, tree: &Path, id: &str) {
-    let gd = common.join("worktrees").join(id);
-    std::fs::create_dir_all(&gd).unwrap();
-    std::fs::create_dir_all(tree).unwrap();
-    std::fs::write(gd.join("commondir"), "../..\n").unwrap();
-    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
-}
-
-/// 463 T011 (FR-008): in the develop branch layout the mirror is the main checkout the layout resolver names, never the tree the
-/// hook stands in - the old walk took a tree's own top (its `.git` a file) for the mirror, `/.clones/` standing in no such path.
+/// 463 T011 (FR-008): the mirror is the main checkout the layout resolver names, never the tree the hook stands in - the old walk
+/// took a tree's own top (its `.git` a file) for the mirror. A write standing in a builder's tree runs as typed; naming the mirror
+/// from there is still refused.
 #[test]
-fn in_the_develop_branch_layout_the_mirror_is_the_main_checkout() {
-    crate::shared::log::quiet();
-    let dir = crate::shared::tempdir::TempDir::new("guard-mt-layout");
-    let root = std::fs::canonicalize(dir.path()).unwrap();
-    let d = root.join("diagram");
-    let common = d.join(".git");
-    std::fs::create_dir_all(&common).unwrap();
-    let coordinator = d.join(".worktrees/coordinator");
+fn standing_in_a_builders_tree_a_write_runs_and_naming_the_mirror_is_refused() {
+    let (d, coordinator) = tree("layout");
     let b1 = d.join(".worktrees/b1");
-    worktree(&common, &coordinator, "coordinator");
-    worktree(&common, &b1, "b1");
     std::fs::create_dir_all(b1.join("rust")).unwrap();
-    // before the registry names the coordinator (step 8) and after it: the same main checkout
-    for named in [false, true] {
-        if named {
-            let entry = crate::shared::builder_pool::Tree {
-                tree: coordinator.clone(),
-                feature: String::new(),
-                tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
-                since: String::new(),
-            };
-            crate::shared::builder_pool::write(&common, &[entry]).unwrap();
-        }
-        for at in [&b1, &b1.join("rust"), &coordinator, &d] {
-            let got = mirror(at);
-            assert_eq!(got, Some(d.clone()), "{at:?} {named}");
-        }
-        // a write standing in a builder's tree is no write in the mirror: it runs as typed
-        let got = run("git commit -q", &b1, &d, "sid");
-        assert!(got.is_empty(), "{named} {got:?}");
-        // naming the mirror from that tree is still refused
-        let got = run(&format!("git -C {} commit", d.display()), &b1, &d, "sid");
-        let refused =
-            matches!(&got[..], [Answer::Refuse(w)] if w.contains("names a path inside the mirror"));
-        assert!(refused, "{named} {got:?}");
+    for at in [&b1, &b1.join("rust"), &coordinator, &d] {
+        assert_eq!(mirror(at), Some(d.to_path_buf()), "{at:?}");
     }
+    let got = run("git commit -q", &b1, &d, "sid");
+    assert!(got.is_empty(), "{got:?}");
+    let got = run(&format!("git -C {} commit", d.display()), &b1, &d, "sid");
+    let refused =
+        matches!(&got[..], [Answer::Refuse(w)] if w.contains("names a path inside the mirror"));
+    assert!(refused, "{got:?}");
 }

@@ -33,6 +33,15 @@ fn every_spelling_of_making_a_branch_is_refused() {
     }
 }
 
+/// 476 T11 (from T63's report): the refusal names the session's own tree of the develop branch layout, not the retired clone.
+#[test]
+fn the_refusal_names_the_sessions_tree_not_a_clone() {
+    let got = run("git checkout -b x");
+    let tree = refused(&got, "your tree (.worktrees/<role>)");
+    let clone = refused(&got, "clone");
+    assert!(tree && !clone, "{got:?}");
+}
+
 #[test]
 fn what_is_not_branch_creation_and_another_repository_pass() {
     assert!(
@@ -65,7 +74,7 @@ fn a_hand_move_of_staging_or_develop_is_refused_with_its_route() {
             "update-ref <ref> <new> <old>",
         ),
         (
-            "git -C /diagram/.clones/x update-ref -d refs/heads/develop",
+            "git -C /diagram/.worktrees/x update-ref -d refs/heads/develop",
             "writes `develop`",
         ),
         ("git checkout staging", "git switch --detach staging"),
