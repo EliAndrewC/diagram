@@ -179,3 +179,31 @@ fn yielded(at: &Use, line: u64, reserve: u64, owed: &[Repair]) -> Reply {
         memuse::gib(line),
     ))
 }
+
+/// AN IDLE TREE'S PRE-WARM KEEPS A COMPILE'S ROOM UNDER THE LINE (468 T240, `prewarm.rs`): the line said where the memory in use at
+/// `common`'s samples file and `env.cgroup` is past the handout's line (the reserve read under `env.proc`) less one compile's
+/// [`COMPILE_GIB`] - the room an ordinary handout yields to a lane repair - so a build nobody waits on never takes the room a
+/// builder's handout would be refused for; `None` under it, unread or uncapped.
+pub(super) fn idle_room(env: &Env, common: &Path) -> Option<String> {
+    let at = memuse::reading(
+        &common.join(memuse::SAMPLES),
+        &env.cgroup,
+        crate::now_secs(),
+    )?;
+    let line = at.handout_line(memuse::reserve(&env.proc, common));
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a positive GiB figure far under 2^52 bytes"
+    )]
+    let room = line.saturating_sub((COMPILE_GIB * memuse::GIB) as u64);
+    (at.used > room).then(|| {
+        format!(
+            "builder-tree: no pre-warm while it is idle - memory in use is {} of {} GiB, within a compile's {COMPILE_GIB} GiB of the line of {} GiB ({}): the room is left to a builder's handout (468 T240)\n",
+            memuse::gib(at.used),
+            memuse::gib(at.max),
+            memuse::gib(line),
+            whose(&at)
+        )
+    })
+}

@@ -1,3 +1,5 @@
+|  | `builder_tree/prewarm.rs` (468 T240): a release starts the freed tree's pre-warm too, while it is idle - from `prewarm-built` at its parked commit, only where the memory in use leaves a compile's room under the handout's line (`memuse.rs`'s `idle_room`), its log `prewarm-idle.log`, its pool-log line `prewarm-idle`; `L7R_PREWARM_IDLE=0` none |  |
+|  | `rustc/prewarm.rs`'s `moved_on` and `turn` (468 T240): a pre-warm ends before its next build once its tree's HEAD is no longer the commit it builds for (a handout brought it on), and waits its turn on the tree's `prewarm.lock` for as long as a pre-warm lasts, one `flock -n` a poll |  |
 # `rust/gate/` - the gate's own tools (feature 449 phase 2)
 
 One binary, `l7r-gate`, called from the Makefile through `scripts/gates/l7r-gate.sh`, each subcommand ported from the Python piece it replaces (`specs/449-rust-codebase/tasks.md`, T062-T069). `make static` and `make rust-test` check it beside the other crates.

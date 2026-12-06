@@ -10,7 +10,7 @@ use l7r_shared::tiers;
 /// What a run reads of the world outside the repository.
 #[expect(
     clippy::struct_excessive_bools,
-    reason = "four independent facts of the run's world (the hand-in base's two readings, the start base, the pre-warm), each read and tested apart"
+    reason = "five independent facts of the run's world (the hand-in base's two readings, the start base, the pre-warm at a handout and at a release), each read and tested apart"
 )]
 pub(crate) struct Env {
     /// The build cache's root (`~/.cache/l7r-cargo-target`).
@@ -33,6 +33,8 @@ pub(crate) struct Env {
     pub guard_secs: String,
     /// A warm handout starts the tree's pre-warm (`L7R_PREWARM` not `0`).
     pub prewarm: bool,
+    /// A release starts the freed tree's pre-warm too, while it is idle (`L7R_PREWARM_IDLE` not `0`, and `prewarm`; 468 T240).
+    pub prewarm_idle: bool,
     /// The program and arguments that start the clone's memory sampler where none runs; empty for none (`L7R_SAMPLER=0`).
     pub sampler: Vec<String>,
     /// `L7R_LANE_TREE`: the lane's tree, a path or a name beside the clone; empty for `<clone>-land` (feature 461 D1).
@@ -113,6 +115,7 @@ impl Env {
             // GUESS: a cold guard build was 19 s with every core busy (449 T004); thirty minutes is past any load seen
             guard_secs: or("L7R_BUILDER_GUARD_SECS", "1800"),
             prewarm: var("L7R_PREWARM") != "0",
+            prewarm_idle: var("L7R_PREWARM_IDLE") != "0",
             sampler: sampler_words(std::env::current_exe().ok(), &var("L7R_SAMPLER")),
             lane_tree: var("L7R_LANE_TREE"),
             apply: apply_words(std::env::current_exe().ok()),

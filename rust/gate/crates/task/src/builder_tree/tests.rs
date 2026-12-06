@@ -26,6 +26,8 @@ pub(crate) fn env(dir: &Path) -> Env {
         reason: String::new(),
         guard_secs: "5".to_owned(),
         prewarm: true,
+        // a release's pre-warm (468 T240) is its own tests', `prewarm_idle.rs`: the others count the handouts' pre-warms
+        prewarm_idle: false,
         sampler: Vec::new(),
         lane_tree: String::new(),
         apply: Vec::new(),
@@ -752,6 +754,7 @@ mod pids;
 mod pin;
 mod prewarm_built;
 mod prewarm_cover;
+mod prewarm_idle;
 mod repair;
 mod staging_start;
 mod unstarted;

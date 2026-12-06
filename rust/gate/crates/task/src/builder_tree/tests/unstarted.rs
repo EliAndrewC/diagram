@@ -7,7 +7,8 @@ use std::path::Path;
 use std::process::{ExitStatus, Output};
 
 use super::super::base::tip_of;
-use super::super::{differs, held_of, moved_none};
+use super::super::prewarm::moved_none;
+use super::super::{differs, held_of};
 
 /// A start that failed as T638's shim makes it fail.
 fn unstarted() -> io::Result<Output> {

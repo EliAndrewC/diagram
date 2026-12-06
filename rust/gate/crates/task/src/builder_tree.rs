@@ -24,6 +24,9 @@
 //!   release brings the tree to HEAD too, so its HEAD at the next handout is no measure of what its cache last built. The
 //!   handout's commit is kept beside it (`prewarm-base`, where the tree's own work starts). Its output is `prewarm.log` there; a
 //!   pre-warm that cannot start is said and the handout stands; `L7R_PREWARM=0` starts none.
+//!   A RELEASE PRE-WARMS THE FREED TREE TOO, while it is idle (468 T240, `prewarm.rs`): under the memory line less a compile's room,
+//!   its log `prewarm-idle.log`, yielding to the next builder - a handout that moves its HEAD, or the builder's run - once the build
+//!   in flight is done; `L7R_PREWARM_IDLE=0` starts none at a release.
 //! - THE SAMPLER (451 T274): every handout asks `l7r-gate measure sampler start` for this repository's memory and load sampler, which
 //!   starts one where none is running, so the samples the builder count is certified from never wait on a session remembering
 //!   to start them (the three- and four-at-once batches of 2026-11-26 ran unsampled). What it says is said; nothing it does
@@ -65,7 +68,6 @@
 
 use std::fmt::Write as _;
 use std::io::Write as _;
-use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
@@ -363,7 +365,6 @@ pub(super) const BASE: &str = "prewarm-base";
 const BUILT: &str = "prewarm-built";
 /// The tree's store of rendered guard messages, under its own git directory (the guard's `suite_tools::messages::store`).
 const MESSAGES: &str = "hooks-test/messages";
-const PREWARM_LOG: &str = "prewarm.log";
 /// The pre-warm's word for the coverage builds too (`rustc/prewarm.rs`'s `COVER`; each crate's tests pin it), a fix-up's (468 T229).
 const PREWARM_COVER: &str = "--cover";
 /// What a crate's build reads: the crates and the workspace's manifests, cargo's configuration and the toolchain's pin.
@@ -395,69 +396,6 @@ fn last_handout(tree: &Path, was: &str, head: &str) -> String {
     let _ = std::fs::write(dir.join(BASE), format!("{head}\n"));
     let _ = std::fs::write(dir.join(BUILT), format!("{warm}\n"));
     warm
-}
-
-/// Whether the pre-warm's `git diff` says nothing a build reads moved: a diff that did not start says nothing of the kind (462 T647:
-/// it read as an empty answer, and the tree's cache was written down as warm for a head it never built).
-fn moved_none(diff: &std::io::Result<std::process::Output>) -> bool {
-    diff.as_ref().is_ok_and(|o| text(&o.stdout).is_empty())
-}
-
-/// THE PRE-WARM, STARTED (451 T316): where the commits `base..head` moved a file a crate's build reads, the tree's own gate starts
-/// `rust prewarm --since <base>` in a process group of its own, its output to the tree's `prewarm.log`, and is not waited for - the
-/// handout returns at once. The line said of it; nothing here fails the handout. A fix-up's (`cover`) starts whatever moved since
-/// `base`: its coverage builds count from their own base (468 T239).
-fn prewarm(p: &Pool, tree: &Path, (base, head): (&str, &str), cover: bool, env: &Env) -> String {
-    if !env.prewarm {
-        return "builder-tree: no pre-warm (L7R_PREWARM=0)\n".to_owned();
-    }
-    let mut diff = vec!["diff", "--name-only", base, head, "--"];
-    diff.extend(BUILT_FROM);
-    // a fix-up's coverage builds count from their own base (468 T239), which no builder's pre-warm moves on: the pre-warm decides
-    if !cover && moved_none(&crate::git_out(tree, &diff)) {
-        // nothing a build reads moved between them: the cache warm for `base` is warm for `head`
-        if let Ok(dir) = tree_git_dir(tree) {
-            let _ = std::fs::write(dir.join(BUILT), format!("{head}\n"));
-        }
-        return format!(
-            "builder-tree: nothing to pre-warm - no crate's build moved since the tree's cache was last warm ({})\n",
-            base.get(..10).unwrap_or(base)
-        );
-    }
-    // a git directory git cannot name is said as the start's own error, the same words (git named it for the diff above, so this is
-    // the one failure no test can make)
-    let log = tree_git_dir(tree).map(|dir| dir.join(PREWARM_LOG));
-    let started = log.clone().map_err(std::io::Error::other).and_then(|log| {
-        let out = std::fs::File::create(log)?;
-        Command::new(tree.join("scripts/gates/l7r-gate.sh"))
-            .args(["rust", "prewarm", "--since", base])
-            .args(cover.then_some(PREWARM_COVER))
-            .current_dir(tree)
-            // the handout's own tree, target directory and make are not the pre-warm's: it builds in the tree it warms, as that
-            // tree's checks will, and outlives the make that started it
-            .env_remove("L7R_GATE_TREE")
-            .env_remove("CARGO_TARGET_DIR")
-            .env_remove("MAKEFLAGS")
-            .env_remove("MFLAGS")
-            .env_remove("MAKELEVEL")
-            .stdin(Stdio::null())
-            .stdout(out.try_clone()?)
-            .stderr(out)
-            .process_group(0)
-            .spawn()
-    });
-    match started {
-        Ok(child) => {
-            note(p, env, "prewarm", tree, &format!("since {base}, pid {}", child.id()));
-            format!(
-                "builder-tree: pre-warming it in the background - {} of the crates moved since its cache was last warm ({}); log {} (L7R_PREWARM=0 for none)\n",
-                if cover { "the test and coverage builds" } else { "the test builds" },
-                base.get(..10).unwrap_or(base),
-                log.unwrap_or_default().display()
-            )
-        }
-        Err(e) => format!("builder-tree: its pre-warm did not start ({e}) - the handout stands, and the builder's first run compiles what moved\n"),
-    }
 }
 
 /// THE SAMPLER, ASKED FOR (451 T274): this repository's memory and load sampler started where none is running, by the gate's own
@@ -716,7 +654,13 @@ fn take(
         let fixup = at.is_some_and(|r| r.starts_with(start::BATCH));
         match &share {
             Some(share) => notes.push_str(&share.said),
-            None => notes.push_str(&prewarm(p, &tree, (&base, &based), fixup, env)),
+            None => notes.push_str(&prewarm::start(
+                p,
+                &tree,
+                (&base, &based),
+                prewarm::By::Handout { cover: fixup },
+                env,
+            )),
         }
         return reply(format!("{}\n", tree.display()), notes, 0);
     }
@@ -862,6 +806,10 @@ pub(crate) fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> R
         };
         let _ = writeln!(said, "builder-tree: {} is free ({was} released), the tree and its build cache left in place, {state}", t.tree.display());
         said.push_str(&unended_fixes(p, &t.tree));
+        // 468 T240: warmed while it is idle, where it stands at a commit with nothing of a builder's under it
+        if !gone && lost.is_empty() {
+            said.push_str(&prewarm::idle(p, &t.tree, env));
+        }
     }
     if said.is_empty() {
         return reply(
@@ -974,6 +922,7 @@ mod park;
 pub(crate) mod pause;
 mod pids;
 mod pin;
+mod prewarm;
 mod pushed;
 mod settled;
 mod standing;

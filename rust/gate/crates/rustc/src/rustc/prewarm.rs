@@ -24,6 +24,12 @@
 //!   the slots' queue. A real run of the checks in ITS tree (a live member of the run lock's record, `runlock::busy`; the pre-warm
 //!   joins none) ends it, that run having the build from there, and so does its ceiling; with no slot spare it starts nothing more
 //!   until two are free. With one slot on the machine it never builds.
+//! - IT YIELDS TO A BUILDER THAT ARRIVES (468 T240). A pool tree's release starts a pre-warm too, while the tree is idle
+//!   (`task`'s `builder_tree/prewarm.rs`), so a handout can find one at work. The handout brings the tree to its start: a pre-warm
+//!   whose tree's HEAD is no longer the commit it builds for ends before its next build (`moved_on`), the one in flight finished
+//!   first; where the handout left HEAD where it was, the pre-warm goes on building what the builder needs, and the builder's first
+//!   run of the checks ends it as above. The handout's own pre-warm waits its turn on the tree's `prewarm.lock` for as long as a
+//!   pre-warm lasts (`turn`, its ceiling), where it gave up after a second and started nothing.
 //! - IT NEVER CUTS A BUILD IN FLIGHT (feature 451 T336). The first form killed its cargo, and the rustc under it, the moment a real
 //!   run started or the last slot was taken. A test build killed while its rustc is past the front end can leave the crate's last
 //!   FINISHED incremental session - the one the next build starts from - written into, and every later link of that crate then
@@ -156,11 +162,14 @@ impl Knobs {
                 .and_then(|v| v.trim().parse().ok())
                 .unwrap_or(default)
         };
+        let ceiling = Duration::from_secs(secs(CEILING, CEILING_S));
         Self {
             poll: POLL,
-            ceiling: Duration::from_secs(secs(CEILING, CEILING_S)),
+            ceiling,
             proc_root: PathBuf::from("/proc"),
-            lock_s: 1.0,
+            // 468 T240: as long as a pre-warm lasts - one an idle tree's release started, still at work when a handout comes, ends
+            // once its build in flight is done where the handout moved the tree on, and builds the same commit's crates where not
+            lock_s: ceiling.as_secs_f64(),
             hung: Duration::from_secs(secs(HUNG, HUNG_S)),
             strays: PathBuf::from("/proc"),
         }
@@ -494,9 +503,7 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
     }
     // the builds an earlier pre-warm left running, past the hung bound, read and ended first (470 T84): any tree's
     let mut out = stranded::sweep(world, &knobs.strays, knobs.hung);
-    let Ok(Some(_one)) =
-        l7r_shared::tool::flock_within(&world.target.join("prewarm.lock"), knobs.lock_s)
-    else {
+    let Some(_one) = turn(&world.target.join("prewarm.lock"), knobs) else {
         out.push_str("prewarm: another pre-warm of this tree is at work - nothing started\n");
         return said(out, 0);
     };
@@ -546,6 +553,10 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
         .to_string_lossy()
         .into_owned();
     while let Some((manifest, job)) = todo.front().cloned() {
+        if let Some(now) = moved_on(world, &head) {
+            let _ = writeln!(out, "prewarm: the tree moved from {} to {} (a handout brought it on, or a commit was made) - it builds for a commit no longer there: {}", short(&head), short(&now), left(&todo, "left to it", "with them"));
+            break;
+        }
         if real_run(world, knobs) {
             let _ = writeln!(out, "prewarm: a run of the checks started in this tree and has the build from here - {}", left(&todo, "left to it", "with them"));
             break;
@@ -633,6 +644,35 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
     }
     warm.keep(advanced, covers_advanced);
     said(out, 0)
+}
+
+/// THE TREE'S `prewarm.lock`, WAITED FOR (468 T240): asked once each poll until `knobs.lock_s` passes - a pre-warm an idle tree's
+/// release started can still be at work when a handout starts its own, and the handout's once gave up after a second and started
+/// nothing. One `flock -n` a poll, never `flock_within`'s 20 ms loop over a wait as long as a pre-warm lasts.
+fn turn(lock: &Path, knobs: &Knobs) -> Option<std::fs::File> {
+    let until = Instant::now() + Duration::from_secs_f64(knobs.lock_s.max(0.0));
+    loop {
+        if let Ok(Some(held)) = l7r_shared::tool::flock_within(lock, 0.0) {
+            return Some(held);
+        }
+        if Instant::now() >= until {
+            return None;
+        }
+        std::thread::sleep(knobs.poll);
+    }
+}
+
+/// THE PRE-WARM YIELDS TO A BUILDER THAT ARRIVES (468 T240): the tree's HEAD where it is no longer `head`, the commit the pre-warm
+/// builds for - a handout brought the tree on to its start (or a commit was made), so what is left is built for a commit no longer
+/// there. Asked between builds, never during one (the module's "never cuts"); none where either commit is unknown.
+fn moved_on(world: &World, head: &str) -> Option<String> {
+    let now = crate::plan::git_line(&world.root, &["rev-parse", "HEAD"]);
+    (!head.is_empty() && !now.is_empty() && now != head).then_some(now)
+}
+
+/// A commit as a line says it: its first ten characters.
+fn short(sha: &str) -> &str {
+    sha.get(..10).unwrap_or(sha)
 }
 
 /// The tree's own git directory, none where git names none.
