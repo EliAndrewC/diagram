@@ -15,7 +15,7 @@
 //! job 2's decision 9) nor from the knob `hand-in-base`: the handout stood the tree at `staging`'s tip, and a HEAD no longer on
 //! `staging`'s chain is a commit made by hand, refused - but the tree's own lane-made base (its base ref or the registry's `base`:
 //! develop's tip with main merged in, where a repair was handed out before 468 T247), whose work is first committed there and carried
-//! onto `staging`'s tip ([`based`], 468 T249). Its steps:
+//! onto `staging`'s tip ([`based`], 468 T249; by merging where the entry names a tip of main, 468 T259). Its steps:
 //!
 //! 1. the entry must still be OPEN as the queue reads it (`repairs::open`) - else refused, nothing done;
 //! 2. the operation the handout left in progress (`MERGE_HEAD` of `land --keep merge`, `REVERT_HEAD` of `land --keep revert`, a
@@ -124,7 +124,7 @@ pub(super) fn handed(f: &Found) -> Result<Reply, String> {
     })?;
     let (r, dir, head) = match ready {
         Ok((r, dir, head, None)) => (r, dir, head),
-        Ok((r, dir, base, Some(tip))) => match based(f, &base, &tip)? {
+        Ok((r, dir, base, Some(tip))) => match based(f, !r.main.is_empty(), &base, &tip)? {
             None => (r, dir, tip),
             Some(refusal) => return Ok(refusal),
         },
@@ -208,9 +208,12 @@ fn handout_base(f: &Found, head: &str) -> Result<bool, String> {
 
 /// STEP 0 (468 T249; r266, 2026-12-05): the work of a tree standing on its lane-made `base`, off `staging`'s chain, committed on that
 /// base and carried onto `staging`'s tip `tip`, so the repair's commit holds the work alone. WHY: the refusal's `reset --soft` onto
-/// a `staging` commit read the base's difference from it as the work - r266's would have deleted staging's 32 spec lines. None where
-/// it carried clean, the tree at `tip` with the work uncommitted; else the reply ([`onto`]).
-fn based(f: &Found, base: &str, tip: &str) -> Result<Option<Reply>, String> {
+/// a `staging` commit read the base's difference from it as the work - r266's would have deleted staging's 32 spec lines. Carried
+/// plainly, the commit's diff against its base alone; but where `merge` (the entry names a tip of main, which [`made`] names the
+/// commit's second parent) carried by MERGING, so the base's main comes onto `staging` with the work (468 T259, tier finding f290:
+/// a plain carry recorded main merged with none of its changes). None where it carried clean, the tree at `tip` with the work
+/// uncommitted; else the reply ([`onto`]).
+fn based(f: &Found, merge: bool, base: &str, tip: &str) -> Result<Option<Reply>, String> {
     let tree = f.tree();
     f.sweep();
     must(tree, &["add", "-A"])?;
@@ -232,7 +235,7 @@ fn based(f: &Found, base: &str, tip: &str) -> Result<Option<Reply>, String> {
         tree.display(),
         short(base)
     );
-    onto(f, false, (&sha, base), tip, &cause)
+    onto(f, merge, (&sha, base), tip, &cause)
 }
 
 /// The commit `sha`, made on `from`, carried onto `staging`'s tip `tip` (a merge by merging it in where `merge`, else the no-commit

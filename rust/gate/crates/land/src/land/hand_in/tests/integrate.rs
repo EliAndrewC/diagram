@@ -669,3 +669,61 @@ fn a_tree_on_its_recorded_base_whose_carry_stops_is_left_for_the_builder() {
     assert_eq!(parents(&root, &tip(&root)), [staging]);
     answered(&root, "r1");
 }
+
+/// 468 T259 (tier finding f290): a taking's conflict's tree on its lane-made base - develop's tip with main merged in - whose entry
+/// names that tip of main. The work is carried onto `staging`'s tip by MERGING, so the commit that names main its second parent holds
+/// main's changes; a plain carry brought the builder's diff alone and recorded main merged with none of it.
+#[test]
+fn a_taking_s_tree_on_its_lane_made_base_merges_main_in_with_its_work() {
+    let (_dir, root, tree, staging, main) = main_world("integrate-based-main", true);
+    git(&tree, &["merge", "--abort"]);
+    let first = git(&root, &["rev-parse", &format!("{staging}^")]);
+    let side = root.join("../side");
+    git(&side, &["checkout", "-q", "-f", "--detach", &first]);
+    git(
+        &side,
+        &[
+            "merge",
+            "-q",
+            "--no-ff",
+            "-m",
+            "develop with main merged",
+            &main,
+        ],
+    );
+    let base = git(&side, &["rev-parse", "HEAD"]);
+    git(&tree, &["checkout", "-q", "-f", "--detach", &base]);
+    git(
+        &root,
+        &[
+            "update-ref",
+            &builder_pool::base_ref("main", &["r1".to_owned()]),
+            &base,
+        ],
+    );
+    put(&tree, "rust/fix.rs", "fn fix() {}\n");
+    // main's line meets staging's own: the merge stops there for the builder
+    let said = handed(&tree, "r1", "main");
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    has(&said.stderr, "stops in conflict: rust/lib.rs");
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), staging);
+    resolved(&tree);
+    let said = handed(&tree, "r1", "main");
+    assert_eq!(
+        (said.code, said.stderr.as_str()),
+        (0, ""),
+        "{}",
+        said.stdout
+    );
+    let now = tip(&root);
+    assert_eq!(parents(&root, &now), [staging, main]);
+    assert_eq!(
+        git(&root, &["show", &format!("{now}:rust/lib.rs")]),
+        "fn s() {}\nfn m() {}"
+    );
+    assert_eq!(
+        git(&root, &["show", &format!("{now}:rust/fix.rs")]),
+        "fn fix() {}"
+    );
+    answered(&root, "r1");
+}
