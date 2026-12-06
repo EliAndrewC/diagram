@@ -77,3 +77,62 @@ fn no_pick_is_offered_with_a_builder_in_flight_under_a_pause_or_with_no_queue() 
     builder_pool::write(&common, &[held]).unwrap();
     assert!(pick(&common)().is_empty());
 }
+
+/// RED FIRST (470 T164): the offer named the ranking's first pick unasked, so over a refused base (`origin/main` not merging onto
+/// `develop`) the fix ranked first, whose handout starts at `develop`, was offered while the one below it - its line naming a commit
+/// `staging` holds and `develop` lacks, so its handout starts at `staging`'s tip - went unoffered. It now walks the ranking as the
+/// pool-idle Stop does (470 T160) and offers the first pick the handout serves.
+#[test]
+fn over_a_refused_base_the_pick_starting_at_stagings_tip_below_the_first_is_offered() {
+    use l7r_gate_core::ci::fixtures::{git, put};
+    use l7r_shared::base_refused::{record, DEVELOP, MAIN};
+    let t = TempDir::new("lane-wake-offer-walk");
+    let repo = t.path().join("repo");
+    std::fs::create_dir_all(&repo).unwrap();
+    let id = [
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@t",
+        "-c",
+        "commit.gpgsign=false",
+    ];
+    let commit = |m: &str| {
+        git(&repo, &["add", "-A"]);
+        git(&repo, &[&id[..], &["commit", "-qm", m]].concat());
+    };
+    git(&repo, &["init", "-q", "-b", "staging"]);
+    put(&repo, "staged.txt", "staged\n");
+    commit("staged");
+    let sha = git(&repo, &["rev-parse", "--short=10", "HEAD"]);
+    put(
+        &repo,
+        "specs/451-x/tasks.md",
+        &format!("- [ ] T3 open\n- [ ] T4 repairs {sha}\n"),
+    );
+    put(
+        &repo,
+        "specs/451-x/queue.txt",
+        "T3 fix crates=rust/guard files=-\nT4 fix crates=rust/gate files=-\n",
+    );
+    commit("tasks");
+    let common = repo.join(".git");
+    std::fs::create_dir_all(t.path().join("repo-b1")).unwrap();
+    let free = Tree {
+        tree: t.path().join("repo-b1"),
+        feature: String::new(),
+        tasks: Vec::new(),
+        since: String::new(),
+    };
+    builder_pool::write(&common, &[free]).unwrap();
+    // no refusal standing: the ranking's first, then the next
+    assert_eq!(pick(&common)(), ["451 T3", "451 T4"]);
+    let (d, m) = (
+        "1111111111111111111111111111111111111111",
+        "2222222222222222222222222222222222222222",
+    );
+    put(&common, DEVELOP, &format!("{d}\n"));
+    put(&common, MAIN, &format!("{m}\n"));
+    record(&common, d, m, "merge-main: stops in scripts/both.py\n").unwrap();
+    assert_eq!(pick(&common)(), ["451 T4"]);
+}

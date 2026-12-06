@@ -33,6 +33,7 @@ use l7r_gate_core::Reply;
 use l7r_shared::builder_brief::targets;
 use l7r_shared::builder_pool;
 use l7r_shared::builder_queue::{self as queue, flag, flagged, policy, Board, State};
+use l7r_shared::handout;
 
 use crate::builder_brief::{feature_dir, task_line};
 use crate::builder_tree::{self, feature_key, refused, Pool};
@@ -323,9 +324,44 @@ fn unlisted_pick(p: &Pool, r: &policy::Ranking, w: &policy::Ranked, pad: &str) -
     }
 }
 
-fn said(p: &Pool, r: &policy::Ranking, pad: &str) -> Said {
+/// 470 T164: the ranking WALKED as the pool-idle Stop walks it (470 T160, `l7r_shared::builder_queue::served`) - each pick asked of
+/// the handout's own refusal (`l7r_shared::handout::refusal`: the memory line and the yield, the count, the refused base at
+/// `develop`'s start) over the pool of `p` and `builders`, the first it serves the pick; where it refuses every one, the ranking's
+/// first. WHY: `make builder-next` named the ranking's first unasked, so where the handout refused it a lower pick it would serve
+/// went unnamed.
+fn walked<'a>(
+    p: &Pool,
+    work: &[&'a policy::Ranked],
+    builders: usize,
+) -> Option<queue::Served<'a, handout::Refusal>> {
+    let trees = builder_pool::read(&p.common);
+    let held: Vec<builder_pool::Tree> = trees.iter().filter(|t| !t.free()).cloned().collect();
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
+    let pool = handout::Pool {
+        common: &p.common,
+        clone: &p.clone,
+        counted: builder_tree::count::held(&p.common, &trees).len(),
+        held: &held,
+        builders,
+        memory: handout::reading(
+            &p.common,
+            &handout::cgroup(cfg!(test)),
+            Path::new("/proc"),
+            now,
+        ),
+    };
+    let mut owed = None;
+    queue::served(work, |pick| handout::refusal_in(&pool, pick, &mut owed))
+}
+
+fn said(p: &Pool, r: &policy::Ranking, pad: &str, builders: usize) -> Said {
     let all: Vec<&policy::Ranked> = r.work.iter().collect();
-    let (rest, pick) = policy::handout(&all);
+    let (rest, pick, passed) = walked(p, &all, builders)
+        .map_or((Vec::new(), None, Vec::new()), |s| {
+            (s.above, Some(s.pick), s.passed)
+        });
     let mut more = String::new();
     if !rest.is_empty() {
         let _ = writeln!(more, "{pad}also ranked above every queue entry, no queue line naming them (dev/builder-policy.txt) - each briefed the same way, or quieted by its line where it waits (make queue-add F= T= KIND= WAITS=):");
@@ -347,7 +383,17 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str) -> Said {
         policy::Source::Entry(line) => entry_pick(p, r, w, *line, pad),
         policy::Source::Unlisted(_) => unlisted_pick(p, r, w, pad),
     });
+    // 470 T164: a pick below work the handout refuses is briefed with its SCHED_OK (the brief's departure test ranks the refused
+    // work first), and each piece passed is said with its refusal
+    let names: Vec<&str> = passed.iter().map(|(n, _)| n.as_str()).collect();
+    let pick = pick.map(|mut k| {
+        k.command = handout::sched_ok(&k.command, &names);
+        k
+    });
     let mut rest = String::new();
+    for (name, why) in &passed {
+        let _ = writeln!(rest, "{pad}passed over, ranked above the pick - make builder-tree refuses it now: {name} ({})", why.passed());
+    }
     for (o, why) in &offered.passed {
         let _ = writeln!(rest, "{pad}repair passed over: {} - {why}", o.name());
     }
@@ -403,7 +449,7 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str) -> Said {
 pub(crate) fn dispatch(p: &Pool, feature: &str) -> String {
     let key = feature_key(feature);
     let r = policy::ranked(&p.clone, &key);
-    let s = said(p, &r, "     ");
+    let s = said(p, &r, "     ", queue::builders(Some(&p.clone)));
     let mut out = String::new();
     // every line after the first under step 1's `  1. `, as `asides` pads its own
     let lead = |out: &str| -> &'static str {
@@ -713,7 +759,7 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
     // the scheduling policy's handout over the whole clone (461 T82): F= names the queue listed and the feature preferred, never a
     // rule of its own - a repair, or another feature's ranked work, needs no queue of the named feature
     let r = policy::ranked(&p.clone, &feature_key(feature));
-    let s = said(&p, &r, "  ");
+    let s = said(&p, &r, "  ", builders);
     // the pick, then (an unlisted pick's) the other unlisted work ranked above every entry
     let handout = s
         .pick

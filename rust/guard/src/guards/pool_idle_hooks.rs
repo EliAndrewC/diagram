@@ -738,7 +738,8 @@ pub(crate) fn judge_in(
         (Verdict::Idle(mut i), None) => {
             i.passed = over
                 .into_iter()
-                .map(|(n, r)| (n, passed_said(&r)))
+                // GUARD_EDIT_OK: feature 470 T164 - the per-pick wording is shared::handout::Refusal::passed, make builder-next's too
+                .map(|(n, r)| (n, r.passed()))
                 .collect();
             // GUARD_EDIT_OK: feature 470 T133 - a pick no decision holds is held over a POOL_IDLE_OK, its reason recorded
             match escape {
@@ -827,36 +828,12 @@ fn held(i: &Idle) -> String {
 
 // GUARD_EDIT_OK: feature 470 T160 - a pick below work the handout refuses is briefed with its SCHED_OK, so the brief's departure
 // test (policy::departs, which ranks the refused work first) does not refuse it
-/// A ranked pick's refusal as the held block says it beside the pick it named (470 T160): the refused base as that pick's start at
-/// `develop` (its own line, `Refused::line`, is the pool's wait, said where every pick waits), the rest in the handout's words.
-fn passed_said(r: &handout::Refusal) -> String {
-    let short = |s: &str| s.get(..10).unwrap_or(s).to_owned();
-    match r {
-        handout::Refusal::Base(b) => format!(
-            "its handout starts at develop, and origin/main {} does not merge onto develop's tip {}",
-            short(&b.main),
-            short(&b.develop)
-        ),
-        // GUARD_EDIT_OK: message-check on 470 T160 - the handout's task references dropped, history the reader acts on nothing of
-        other => {
-            let said = other.said();
-            said.rfind(" (470 T")
-                .map_or(said.clone(), |at| said[..at].to_owned())
-        }
-    }
-}
-
+// GUARD_EDIT_OK: feature 470 T164 - the per-pick wording and the SCHED_OK's form moved to shared::handout, make builder-next's too
 /// The pick's `make builder-brief` command, its `SCHED_OK` naming the work ranked above it that the handout refuses where there is
 /// any (470 T160): the brief's departure test ranks that work first and would refuse the pick without it.
 fn brief(i: &Idle, command: &str) -> String {
-    if i.passed.is_empty() || !command.starts_with("make builder-brief ") {
-        return command.to_owned();
-    }
     let names: Vec<&str> = i.passed.iter().map(|(n, _)| n.as_str()).collect();
-    format!(
-        "{command} SCHED_OK=\"{} refused by the handout\"",
-        names.join(", ")
-    )
+    handout::sched_ok(command, &names)
 }
 
 // GUARD_EDIT_OK: feature 468 T216 - a second lane-wait's refusal, its own module

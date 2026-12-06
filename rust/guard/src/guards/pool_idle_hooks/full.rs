@@ -52,19 +52,9 @@ impl Memory {
             reason = "epoch seconds"
         )]
         let now = crate::shared::checks::now() as u64;
-        let at = memuse::reading(&common.join(memuse::SAMPLES), cgroup, now)?;
-        // GUARD_EDIT_OK: feature 470 T157 - the walk from a compile under the line, where the yield to an owed repair begins
-        let floor = handout::yields_from(at.line(memuse::REFUSE_FRAC))
-            .saturating_sub(2 * memuse::RESERVE_BYTES);
-        let reserve = if at.used > floor {
-            memuse::reserve(proc, common)
-        } else {
-            0
-        };
-        Some(Self {
-            at,
-            line: at.handout_line(reserve),
-        })
+        // GUARD_EDIT_OK: feature 470 T164 - the reading moved to shared::handout::reading, which make builder-next and the lane's offer read too
+        let (at, line) = handout::reading(common, cgroup, proc, now)?;
+        Some(Self { at, line })
     }
 
     // GUARD_EDIT_OK: feature 470 T157 - the line read by the handout's own decision (shared::handout::memory)

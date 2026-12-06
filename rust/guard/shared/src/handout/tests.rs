@@ -163,3 +163,77 @@ fn the_decision_asks_the_memory_then_the_count_then_the_base() {
     assert!(matches!(refusal(&pool, &plain), Some(Refusal::Base(_))));
     assert_eq!(refusal(&pool, &pick(&["T9"], true)), None);
 }
+
+// GUARD_EDIT_OK: feature 470 T164 - the walk's shared wording, SCHED_OK form, reading and cgroup: their own tests
+/// 470 T164: a refusal said beside the lower pick named in its place - the base as that pick's start at `develop`, the rest in the
+/// handout's words less their task reference - and the pick's brief carrying the `SCHED_OK` its departure test asks.
+#[test]
+fn a_passed_pick_s_refusal_and_the_lower_pick_s_brief_are_said_as_the_walk_says_them() {
+    let base = Refusal::Base(Refused {
+        develop: "1".repeat(40),
+        main: "2".repeat(40),
+        said: "stops\n".to_owned(),
+    });
+    assert_eq!(base.passed(), "its handout starts at develop, and origin/main 2222222222 does not merge onto develop's tip 1111111111");
+    let count = Refusal::Count {
+        held: 3,
+        builders: 3,
+    };
+    assert_eq!(count.passed(), "builder-tree refuses every tree: 3 builders' trees are held, at or past the builder count of 3");
+    assert_eq!(
+        sched_ok(
+            "make builder-brief T=T4 F=451 KIND=fix",
+            &["451 T3", "451 T2"]
+        ),
+        "make builder-brief T=T4 F=451 KIND=fix SCHED_OK=\"451 T3, 451 T2 refused by the handout\""
+    );
+    assert_eq!(
+        sched_ok("make builder-brief T=T4", &[]),
+        "make builder-brief T=T4"
+    );
+    assert_eq!(
+        sched_ok("make queue-add T=T4", &["451 T3"]),
+        "make queue-add T=T4"
+    );
+}
+
+/// 470 T164: the handout's reading under the git common directory - none unread, the sampler's fresh row with its line, the
+/// runners' reserve walked only from a compile under the line - and the cgroup a test never reads live.
+#[test]
+fn the_reading_is_the_sampler_s_row_with_its_handout_line() {
+    let t = TempDir::new("handout-reading");
+    let common = t.path().join(".git");
+    let proc = t.path().join("proc");
+    std::fs::create_dir_all(&proc).unwrap();
+    let none = Path::new("");
+    assert_eq!(reading(&common, none, &proc, 0), None);
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    let row = |used: u64| {
+        put(
+            &common.join(memuse::SAMPLES),
+            &format!(
+                "{{\"shared\": {{\"used\": {used}, \"max\": {}}}}}\n",
+                10 * G
+            ),
+        );
+    };
+    row(G);
+    assert_eq!(
+        reading(&common, none, &proc, now),
+        Some((at(G), at(G).handout_line(0)))
+    );
+    row(6 * G);
+    let (u, line) = reading(&common, none, &proc, now).unwrap();
+    assert_eq!(
+        (u, line),
+        (
+            at(6 * G),
+            at(6 * G).handout_line(memuse::reserve(&proc, &common))
+        )
+    );
+    assert_eq!(cgroup(true), std::path::PathBuf::new());
+    assert_eq!(cgroup(false), std::path::PathBuf::from("/sys/fs/cgroup"));
+}

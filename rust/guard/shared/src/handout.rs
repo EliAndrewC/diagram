@@ -195,6 +195,65 @@ impl Refusal {
             Self::Base(r) => r.line(),
         }
     }
+
+    // GUARD_EDIT_OK: feature 470 T164 - the per-pick wording moved here from the pool-idle Stop, so make builder-next says it too
+    /// The refusal as it is said beside a lower pick the walk named in its place (470 T160, T164): the refused base as that pick's
+    /// start at `develop` (its own line, [`Refused::line`], is the pool's wait, said where every pick waits), the rest in the
+    /// handout's words less their task reference.
+    #[must_use]
+    pub fn passed(&self) -> String {
+        let short = |s: &str| s.get(..10).unwrap_or(s).to_owned();
+        match self {
+            Self::Base(b) => format!(
+                "its handout starts at develop, and origin/main {} does not merge onto develop's tip {}",
+                short(&b.main),
+                short(&b.develop)
+            ),
+            other => {
+                let said = other.said();
+                said.rfind(" (470 T")
+                    .map_or(said.clone(), |at| said[..at].to_owned())
+            }
+        }
+    }
+}
+
+// GUARD_EDIT_OK: feature 470 T164 - the handout's memory reading read once here, for the pool-idle Stop, make builder-next and the lane's offer
+/// THE HANDOUT'S MEMORY READING under the git common directory `common` at `now` (epoch seconds), with its line (470 T157, moved
+/// here from the pool-idle Stop by 470 T164): `cgroup` this container's own where the sampler's row is stale, `proc` the runners'
+/// reserve's walk - taken only from a compile under the line, where a refusal is possible; none unread.
+#[must_use]
+pub fn reading(common: &Path, cgroup: &Path, proc: &Path, now: u64) -> Option<(Use, u64)> {
+    let at = memuse::reading(&common.join(memuse::SAMPLES), cgroup, now)?;
+    let floor = yields_from(at.line(memuse::REFUSE_FRAC)).saturating_sub(2 * memuse::RESERVE_BYTES);
+    let reserve = if at.used > floor {
+        memuse::reserve(proc, common)
+    } else {
+        0
+    };
+    Some((at, at.handout_line(reserve)))
+}
+
+// GUARD_EDIT_OK: feature 470 T164 - adding an operation, the SCHED_OK's form moved from the pool-idle Stop for make builder-next
+/// A pick's `command` as it is briefed below the work `passed` the handout refuses (470 T160, moved here by 470 T164): a `make
+/// builder-brief` command carries `SCHED_OK="<names> refused by the handout"`, since the brief's departure test ranks that work
+/// first and would refuse the pick without it; any other command, or none passed, as it is.
+#[must_use]
+pub fn sched_ok(command: &str, passed: &[&str]) -> String {
+    if passed.is_empty() || !command.starts_with("make builder-brief ") {
+        return command.to_owned();
+    }
+    format!(
+        "{command} SCHED_OK=\"{} refused by the handout\"",
+        passed.join(", ")
+    )
+}
+
+/// The cgroup directory a reading outside the Stop falls back to (470 T164): `/sys/fs/cgroup`, none in a `test` - the container's
+/// own figure is no world a test builds.
+#[must_use]
+pub fn cgroup(test: bool) -> std::path::PathBuf {
+    std::path::PathBuf::from(Some("/sys/fs/cgroup").filter(|_| !test).unwrap_or_default())
 }
 
 /// THE HANDOUT'S DECISION over a warm tree for `pick` in `pool`, in the handout's order: the memory (the line, the yield), the

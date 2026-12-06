@@ -11,6 +11,8 @@
 
 use std::path::Path;
 
+use l7r_shared::handout;
+
 /// What the wait asks for this wake, handed in so a test drives it.
 #[derive(Clone, Copy)]
 pub struct Offer<'a> {
@@ -81,7 +83,10 @@ fn line(before: &[String], pick: &str, stood: f64) -> String {
 }
 
 /// The pick `make builder-next` would offer in the coordinator's tree ([`super::pool_tree`]) with no tree of the pool held and no
-/// pause: the name the pool-idle Stop names (an unlisted pick's from its brief list).
+/// pause: the name the pool-idle Stop names (an unlisted pick's from its brief list). WALKED (470 T164) as the Stop walks it (470
+/// T160, `builder_queue::idle_walk_in`): the first ranked pick the handout serves (`handout::refusal` - the memory line and the
+/// yield, the refused base at `develop`'s start), where it refuses every one the ranking's first. WHY: the offer named the
+/// ranking's first unasked, so where the handout refused it a lower pick it would serve was never offered.
 pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
     move || {
         let in_flight = l7r_shared::builder_pool::read(common)
@@ -92,7 +97,25 @@ pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
         }
         let tree = super::pool_tree(common);
         let builders = l7r_shared::builder_queue::builders(Some(&tree));
-        named(l7r_shared::builder_queue::idle(&tree, builders))
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_secs());
+        let cgroup = handout::cgroup(cfg!(test));
+        // no builder in flight: no tree held, none counted
+        let pool = handout::Pool {
+            common,
+            clone: &tree,
+            held: &[],
+            counted: 0,
+            builders,
+            memory: handout::reading(common, &cgroup, Path::new("/proc"), now),
+        };
+        let read = l7r_shared::lane_wake::Reading::new(common.to_path_buf());
+        let mut owed = None;
+        let walk = l7r_shared::builder_queue::idle_walk_in(&tree, builders, "", &read, |p| {
+            handout::refusal_in(&pool, p, &mut owed)
+        });
+        named(walk.verdict)
     }
 }
 

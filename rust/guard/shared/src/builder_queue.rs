@@ -878,7 +878,7 @@ pub(crate) fn common_of(clone: &Path) -> PathBuf {
 
 mod idle;
 // GUARD_EDIT_OK: feature 470 T160 - the idle rule's walk to the first pick the handout serves exported
-pub use idle::{idle, idle_past, idle_past_in, idle_walk_in, Walk};
+pub use idle::{idle, idle_past, idle_past_in, idle_walk_in, served, Served, Walk};
 
 // GUARD_EDIT_OK: feature 470 T158 - the SCHED_OK's pass kept until its pick changes, its own module, in sched-pass.json
 mod remember;

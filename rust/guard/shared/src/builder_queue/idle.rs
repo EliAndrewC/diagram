@@ -68,7 +68,7 @@ pub fn idle_walk_in<R>(
     builders: usize,
     skip: &str,
     read: &crate::lane_wake::Reading,
-    mut refused: impl FnMut(&crate::handout::Pick) -> Option<R>,
+    refused: impl FnMut(&crate::handout::Pick) -> Option<R>,
 ) -> Walk<R> {
     let common = common_of(clone);
     let trees = crate::builder_pool::read(&common);
@@ -110,29 +110,8 @@ pub fn idle_walk_in<R>(
         &std::fs::read_to_string(clone.join("Makefile")).unwrap_or_default(),
     );
     // GUARD_EDIT_OK: feature 470 T160 - each pick asked in turn, the first the handout serves named, those above it said passed
-    let mut passed: Vec<(String, R)> = Vec::new();
-    let mut first: Option<Idle> = None;
-    // GUARD_EDIT_OK: feature 461 T82 - the split the gate's commands share (policy::handout): listed work an unlisted task above it
-    // outranks by class or form is never named, since its brief is a departure the brief refuses
-    // GUARD_EDIT_OK: feature 461 T178 - an unlisted pick heads the unlisted list with its brief command, the rest after it
-    // GUARD_EDIT_OK: feature 461 T225 - the pick is owned (a bundle is made, not found)
-    let picks = (0..work.len()).filter_map(|k| {
-        let (above, pick) = policy::handout(&work[k..]);
-        Some((&work[k..], above, pick?))
-    });
-    for (rest, above, pick) in picks {
-        let (i, name) = idle_at(&r, rest, above, pick, free, &known, builders);
-        let Some(why) = refused(&i.pick) else {
-            return Walk {
-                verdict: Verdict::Idle(i),
-                passed,
-                refused: None,
-            };
-        };
-        first.get_or_insert(i);
-        passed.push((name, why));
-    }
-    let Some(i) = first else {
+    // GUARD_EDIT_OK: feature 470 T164 - the walk itself is served's, which make builder-next asks too
+    let Some(s) = served(&work, refused) else {
         let verdict = r
             .unread
             .into_iter()
@@ -140,16 +119,90 @@ pub fn idle_walk_in<R>(
             .map_or(Verdict::Quiet, Verdict::Unread);
         return Walk { verdict, ..quiet() };
     };
+    let i = idle_at(&r, &work[s.at..], s.above, s.pick, free, &known, builders);
     Walk {
         verdict: Verdict::Idle(i),
+        passed: s.passed,
+        refused: s.refused,
+    }
+}
+
+// GUARD_EDIT_OK: feature 470 T164 - the walk to the first pick the handout serves, shared by the pool-idle Stop and make builder-next
+/// What [`served`] finds: the pick and the unlisted work above it (as [`policy::handout`] made them of the work from index `at`
+/// down), the picks ranked above it that were refused, by name with the refusal, best first; and where every pick was refused, the
+/// ranking's first with its refusal (`passed` then empty).
+pub struct Served<'a, R> {
+    pub at: usize,
+    pub above: Vec<&'a policy::Ranked>,
+    pub pick: policy::Ranked,
+    pub passed: Vec<(String, R)>,
+    pub refused: Option<R>,
+}
+
+/// THE WALK TO THE FIRST PICK THE HANDOUT SERVES (470 T160; moved out of [`idle_walk_in`] by 470 T164, so `make builder-next` and
+/// the lane's wake offer walk as the pool-idle Stop does): each piece of `work` (a ranking, best first, less what a `SCHED_OK`
+/// passed over) in turn, its pick and bundle as [`policy::handout`] makes them of the work from it down, asked of `refused` as the
+/// handout reads it ([`asked`]); the first it clears is the pick. None where `work` is empty.
+pub fn served<'a, R>(
+    work: &[&'a policy::Ranked],
+    mut refused: impl FnMut(&crate::handout::Pick) -> Option<R>,
+) -> Option<Served<'a, R>> {
+    let mut passed: Vec<(String, R)> = Vec::new();
+    let mut first = None;
+    // GUARD_EDIT_OK: feature 461 T82 - the split the gate's commands share (policy::handout): listed work an unlisted task above it
+    // outranks by class or form is never named, since its brief is a departure the brief refuses
+    // GUARD_EDIT_OK: feature 461 T178 - an unlisted pick heads the unlisted list with its brief command, the rest after it
+    // GUARD_EDIT_OK: feature 461 T225 - the pick is owned (a bundle is made, not found)
+    let picks = (0..work.len()).filter_map(|k| {
+        let (above, pick) = policy::handout(&work[k..]);
+        Some((k, above, pick?))
+    });
+    for (at, above, pick) in picks {
+        let (name, asked) = asked(&above, &pick);
+        let Some(why) = refused(&asked) else {
+            return Some(Served {
+                at,
+                above,
+                pick,
+                passed,
+                refused: None,
+            });
+        };
+        first.get_or_insert((at, above, pick));
+        passed.push((name, why));
+    }
+    let (at, above, pick) = first?;
+    Some(Served {
+        at,
+        above,
+        pick,
         refused: passed.into_iter().next().map(|(_, why)| why),
         passed: Vec::new(),
-    }
+    })
+}
+
+// GUARD_EDIT_OK: feature 470 T157 - the named pick as the handout reads it (its feature, tasks, kind and source)
+/// The pick a handout path names of `pick` and the unlisted work `above` it - the pick where it is unlisted, else the first above
+/// it, else the pick - by name and as the handout reads it.
+fn asked(above: &[&policy::Ranked], pick: &policy::Ranked) -> (String, crate::handout::Pick) {
+    let unlisted = Some(pick).filter(|w| matches!(w.work.source, policy::Source::Unlisted(_)));
+    let named = &unlisted
+        .or_else(|| above.first().copied())
+        .unwrap_or(pick)
+        .work;
+    let asked = crate::handout::Pick {
+        measurement: named.command.contains("KIND=measurement"),
+        repair: matches!(named.source, policy::Source::Repair(_)),
+        key: named.key.clone(),
+        tasks: named.tasks.clone(),
+    };
+    (named.name(), asked)
 }
 
 /// The idle verdict over `pick` and the unlisted work `above` (as [`policy::handout`] made them of `work`, the ranking `r`'s less
 /// what a `SCHED_OK` passed over, from the piece asked down): its command and flag (`known` the Makefile's targets), beside the free
-/// tree `free`; with the name of the pick the Stop names.
+/// tree `free`.
+// GUARD_EDIT_OK: feature 470 T164 - the name of the pick the Stop names is the walk's (served)
 fn idle_at(
     r: &policy::Ranking,
     work: &[&policy::Ranked],
@@ -159,12 +212,12 @@ fn idle_at(
     // GUARD_EDIT_OK: feature 470 T160 - the Makefile's targets read once over the walk
     known: &std::collections::BTreeSet<String>,
     builders: usize,
-) -> (Idle, String) {
+) -> Idle {
     // GUARD_EDIT_OK: feature 470 T160 - the pick and the unlisted work above it made by the walk's policy::handout
+    // GUARD_EDIT_OK: feature 470 T164 - the named pick as the handout reads it is asked's, the walk's own
+    let (_, asked) = asked(&above, &pick);
     let unlisted_pick =
         Some(&pick).filter(|w| matches!(w.work.source, policy::Source::Unlisted(_)));
-    // GUARD_EDIT_OK: feature 470 T157 - the pick the Stop names, as `held` names it: the first unlisted task, else the entry or repair
-    let named_pick = unlisted_pick.or_else(|| above.first().copied()).cloned();
     let unlisted: Vec<Unlisted> = unlisted_pick
         .into_iter()
         .chain(above)
@@ -200,17 +253,9 @@ fn idle_at(
             )
         }
     };
-    // GUARD_EDIT_OK: feature 470 T157 - the named pick as the handout reads it (its feature, tasks, kind and source)
-    let named = named_pick.unwrap_or_else(|| pick.clone()).work;
-    let name = named.name();
-    let measurement = named.command.contains("KIND=measurement");
-    let idle = Idle {
-        pick: crate::handout::Pick {
-            measurement,
-            repair: matches!(named.source, policy::Source::Repair(_)),
-            key: named.key,
-            tasks: named.tasks,
-        },
+    // GUARD_EDIT_OK: feature 470 T164 - the named pick as the handout reads it, asked's
+    Idle {
+        pick: asked,
         tree: free.tree.clone(),
         tasks,
         command,
@@ -225,6 +270,6 @@ fn idle_at(
             .map(|w| w.work.name())
             .collect(),
         passed: Vec::new(),
-    };
-    (idle, name)
+    }
+    // GUARD_EDIT_OK: feature 470 T164 - the idle verdict alone, its name the walk's
 }
