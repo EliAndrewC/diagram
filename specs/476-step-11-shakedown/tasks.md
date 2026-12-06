@@ -160,3 +160,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T72 (waits: T03-T71 land) step 11 unit R0, LAST, HELD files: rust/guard/shared/src/layout.rs's old-shape answers and the claim map's routing deleted (an old-shape path then refused, naming the migration), with their old-shape cases; rust/gate/src/layout.rs's old-shape names; the claim map's last readers and /diagram/.clones/'s .session-clones/ and sealed RESEARCH-CLAIMS.md retired; CLAUDE.md's 'Session clones' sentence and docs/worktrees.md's docs/session-clones.md pointer dropped (notes in its section)
       research: rendering
+- [ ] T74 old-shape claudeMdExcludes glob left in .claude/settings.json: "/diagram/.clones/*/CLAUDE.md" (line 7) beside the worktrees' glob; no tree stands under .clones/ in the new shape, so drop it once step 12 retires /diagram/.clones (found by T27, whose one_root_claude_md.rs tests no longer need it)
+      research: rendering

@@ -81,12 +81,12 @@ fn a_quote_whose_phrase_moved_out_is_caught() {
     crate::checks::tests::put(
         &dir,
         "scripts/x-hooks.sh",
-        "echo \"(scripts/x-hooks.sh; CLAUDE.md \\\"Session clones\\\")\"\n",
+        "echo \"(scripts/x-hooks.sh; CLAUDE.md \\\"The worktrees\\\")\"\n",
     );
     crate::checks::tests::put(
         &dir,
         "scripts/__pycache__/y.py",
-        "# CLAUDE.md \"Session clones\"\n",
+        "# CLAUDE.md \"The worktrees\"\n",
     );
     crate::checks::tests::put(
         &dir,
@@ -94,12 +94,12 @@ fn a_quote_whose_phrase_moved_out_is_caught() {
         "// tests/CLAUDE.md \"Running it\"\n",
     );
     crate::checks::tests::put(&dir, "tests/CLAUDE.md", "## Running it\n");
-    crate::checks::tests::put(&dir, "CLAUDE.md", "# Project\n\n## Session clones\n");
+    crate::checks::tests::put(&dir, "CLAUDE.md", "# Project\n\n## The worktrees\n");
     assert_eq!(unresolved(&dir), Vec::<String>::new());
     crate::checks::tests::put(
         &dir,
         "CLAUDE.md",
-        "# Project\n\nThe clones moved to docs/session-clones.md.\n",
+        "# Project\n\nThe trees moved to docs/layout.md.\n",
     );
-    assert_eq!(unresolved(&dir), ["scripts/x-hooks.sh: CLAUDE.md 'Session clones' - a hook or script quotes a CLAUDE.md phrase that file no longer holds; keep the phrase there, or re-aim the quote"]);
+    assert_eq!(unresolved(&dir), ["scripts/x-hooks.sh: CLAUDE.md 'The worktrees' - a hook or script quotes a CLAUDE.md phrase that file no longer holds; keep the phrase there, or re-aim the quote"]);
 }
