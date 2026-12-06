@@ -172,3 +172,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T78 make switches' tiers heading still says 'the clone's dev/switches.json' (rust/guard/shared/src/tiers.rs line 619, asserted by rust/gate/crates/ci/src/ci/switches/tests.rs line 248): reword to the switch home, the coordinator's tree, with its test - found by T29
       research: rendering
+- [ ] T80 step 11 old-shape leftover found by 476 T04: rust/guard/shared/src/builder_pool.rs across() (lines ~331-357) still walks <checkout>/.clones/* and its comments name them, because its callers still pass the .clones path; no unit (T13 or R0) owns this file's code - switch the last caller and drop the walk once R0 lands
+      research: rendering
