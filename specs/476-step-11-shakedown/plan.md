@@ -201,11 +201,7 @@ The unit's files, notes and order: this plan's "The units T01 writes", and its t
 The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T1).
 
 
-### T27 (step 11's unit R-T2, written by T01)
-
-The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T2).
-
-
+<!-- plan-archive: T27 to T27 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
 ### T28 (step 11's unit R-T3, written by T01)
 
 The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T3).
