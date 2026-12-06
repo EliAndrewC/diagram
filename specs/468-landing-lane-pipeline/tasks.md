@@ -24,8 +24,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T257 Measure 468 T254's coverage pre-warm once it is on main and 3 or more fix-ups have run after it: how many coverage builds each fix-up's pre-warm warmed (the pool log's prewarm lines, --cover named by 468 T255, and prewarm-<repair>.log), against 0 of 2 before (468 T235, dev/measurements/2026-12-06/468-t235-*), and the fix-up builder's coverage minutes against T220's figures
       research: rendering
-- [ ] T274 the tier review of batch lane-227: finding f300 (edge, on 44af9b3091, 468 T262; carried, not fixed in place, 468 T165) - In `rustc/lint/fix.rs`'s `run`, a standing crate whose format changed its sources (`sources(at) != before`) still exits 0 and says `kept` without running the strict lint again, so `whole_ok` can take a lint-red crate whole as the fix-up. Fix: when the format moved a standing crate's files, run the strict lint (`super::linted`). If it passes, keep the key and call the crate `clean`, not `kept`; if it fails, call it red. Pin this with a test where the fake fmt rewrites a standing crate and clippy then fails.
-      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
