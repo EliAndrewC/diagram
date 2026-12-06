@@ -14,27 +14,61 @@ const TASKS: &str = "- [x] T01 done\n- [ ] T02 the next thing\n- [ ] T03 later\n
 // T03 started too (451 T88): with no task left never started, work running lets the turn end whatever the builder count
 const START: &str = "{\"feature\": \"385-x\", \"task\": \"T03\", \"utc\": \"2026-10-18T22:00:00Z\"}\n{\"feature\": \"385-x\", \"task\": \"T02\", \"utc\": \"2026-10-18T23:00:00Z\"}\n";
 
-/// A clone with a started feature and an empty transcript; `closed` gives its spec a status line that closes it.
+/// The git common directory of the coordinator's tree `c` that [`world`] builds: its checkout's `.git`.
+fn common(c: &Path) -> PathBuf {
+    c.parent().unwrap().parent().unwrap().join(".git")
+}
+
+// GUARD_EDIT_OK: feature 476 T07 - step 11 unit R-G5: the fixture built in the develop branch layout
+/// The develop branch layout with a started feature and an empty transcript (476 T07): the checkout `m` (a real repository, one
+/// empty commit), the coordinator's tree `m/.worktrees/coordinator` linked to it and named in the registry, answered as `c`, its
+/// feature's specs there and its task starts in the checkout's `.git` ([`common`]); `closed` gives its spec a status line that closes it.
 fn world(tag: &str, closed: &str) -> (crate::tempdir::TempDir, PathBuf, PathBuf) {
     crate::log::quiet();
     // the idle check looks again for up to `WAIT_SECS` while a builder may yet stall (451 T193): a test that means it to says so
     crate::env::set("L7R_IDLE_WAIT_SECS", "0");
     let d = crate::tempdir::TempDir::new(&format!("guard-setdown-{tag}"));
-    std::fs::create_dir_all(d.join("c/specs/385-x")).unwrap();
     let (keep, d) = {
         let canon = d.canonicalize().unwrap();
         (d, canon)
     };
-    let c = d.join("c");
-    assert!(ask(
-        Path::new("/"),
-        "git",
-        &["init", "-q", &c.to_string_lossy()],
-        ""
-    )
-    .ok());
+    let m = d.join("m");
+    let c = m.join(".worktrees/coordinator");
+    let git = |args: &[&str]| assert!(ask(Path::new("/"), "git", args, "").ok(), "{args:?}");
+    let at = m.to_string_lossy().into_owned();
+    git(&["init", "-q", &at]);
+    git(&[
+        "-C",
+        &at,
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@t",
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "x",
+    ]);
+    git(&[
+        "-C",
+        &at,
+        "worktree",
+        "add",
+        "-q",
+        "--detach",
+        &c.to_string_lossy(),
+    ]);
+    let entry = crate::builder_pool::Tree {
+        tree: c.clone(),
+        feature: String::new(),
+        tasks: vec![crate::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::builder_pool::write(&common(&c), &[entry]).unwrap();
+    std::fs::create_dir_all(c.join("specs/385-x")).unwrap();
     std::fs::write(c.join("specs/385-x/tasks.md"), TASKS).unwrap();
-    std::fs::write(c.join(".git/task-starts.jsonl"), START).unwrap();
+    std::fs::write(common(&c).join("task-starts.jsonl"), START).unwrap();
     let status = if closed == "yes" {
         "Done (2026-10-19)"
     } else {
@@ -264,7 +298,7 @@ fn an_interim_sub_agent_is_read_through_its_own_transcript_and_a_cycle_ends() {
 #[test]
 fn a_set_down_since_the_start_or_a_closing_status_lets_it_end() {
     let (_dir, c, tr) = world("down", "no");
-    let log = c.join(".git/set-downs.jsonl");
+    let log = common(&c).join("set-downs.jsonl");
     std::fs::write(
         &log,
         "{\"feature\": \"385-x\", \"utc\": \"2026-10-18T22:00:00Z\"}\nnot json\n",
@@ -296,9 +330,9 @@ fn no_feature_begun_or_only_the_gms_box_passes() {
     )
     .unwrap();
     assert_eq!(said(&c, &tr), None);
-    std::fs::write(c.join(".git/task-starts.jsonl"), "{\"utc\": \"x\"}\n").unwrap();
+    std::fs::write(common(&c).join("task-starts.jsonl"), "{\"utc\": \"x\"}\n").unwrap();
     assert_eq!(said(&c, &tr), None);
-    std::fs::remove_file(c.join(".git/task-starts.jsonl")).unwrap();
+    std::fs::remove_file(common(&c).join("task-starts.jsonl")).unwrap();
     assert_eq!(said(&c, &tr), None);
     assert_eq!(verdict(&c, "/no/such/transcript", false).unwrap(), None);
     assert_eq!(open_boxes(TASKS).len(), 2);
@@ -312,7 +346,7 @@ fn a_feature_whose_every_start_was_undone_is_not_begun() {
     let undo = |t: &str| {
         format!("{{\"unstart\": {{\"feature\": \"385-x\", \"task\": \"{t}\"}}, \"tree\": \"/t\", \"utc\": \"u\"}}\n")
     };
-    let log = c.join(".git/task-starts.jsonl");
+    let log = common(&c).join("task-starts.jsonl");
     std::fs::write(&log, format!("{START}{}", undo("T02"))).unwrap();
     assert!(said(&c, &tr)
         .unwrap()
@@ -333,10 +367,10 @@ fn a_read_error_lets_the_turn_end_recorded() {
     assert!(verdict(&c, "", false).is_err());
     assert!(judge(&e, &session, Some(c.to_string_lossy().into_owned())).is_empty());
     std::fs::write(c.join("specs/385-x/tasks.md"), TASKS).unwrap();
-    std::fs::write(c.join(".git/task-starts.jsonl"), [0xff_u8]).unwrap();
+    std::fs::write(common(&c).join("task-starts.jsonl"), [0xff_u8]).unwrap();
     assert!(verdict(&c, "", false).is_err());
     assert!(verdict(Path::new("/no/such/place"), "", false).is_err());
-    std::fs::write(c.join(".git/task-starts.jsonl"), START).unwrap();
+    std::fs::write(common(&c).join("task-starts.jsonl"), START).unwrap();
     assert!(verdict(&c, "/proc/self/mem", false).is_err());
 }
 
@@ -358,7 +392,7 @@ fn the_root_is_the_seam_else_the_work_tree() {
     ));
     assert!(matches!(&run(&at, None)[..], [Answer::Refuse(_)]));
     assert!(run("/no/such/place", None).is_empty());
-    std::fs::remove_file(c.join(".git/task-starts.jsonl")).unwrap();
+    std::fs::remove_file(common(&c).join("task-starts.jsonl")).unwrap();
     assert!(run(&at, None).is_empty());
     let e = Event {
         name: "Stop".to_owned(),
@@ -413,7 +447,7 @@ fn second(c: &Path, tasks: &str, utc: &str, status: &str) {
     .unwrap();
     let starts =
         format!("{{\"feature\": \"386-y\", \"task\": \"T01\", \"utc\": \"{utc}\"}}\n{START}");
-    std::fs::write(c.join(".git/task-starts.jsonl"), starts).unwrap();
+    std::fs::write(common(&c).join("task-starts.jsonl"), starts).unwrap();
 }
 
 fn open(feature: &str, id: &str, title: &str) -> OpenTask {
@@ -426,13 +460,11 @@ fn open(feature: &str, id: &str, title: &str) -> OpenTask {
 
 /// The scheduling policy's class pick ([`policy_pick`], 461 T104) for the clone `c`, `prefer` the feature the turn worked, as an open task.
 fn next(c: &Path, prefer: &str) -> Option<OpenTask> {
-    policy_pick(&c.join(".git"), prefer)
-        .unwrap()
-        .map(|p| OpenTask {
-            feature: p.feature,
-            id: p.tasks.join(","),
-            title: p.title,
-        })
+    policy_pick(&common(&c), prefer).unwrap().map(|p| OpenTask {
+        feature: p.feature,
+        id: p.tasks.join(","),
+        title: p.title,
+    })
 }
 
 #[test]
@@ -466,7 +498,7 @@ fn another_active_feature_s_performance_task_is_named_until_it_is_set_down_or_cl
         "2026-10-18T22:00:00Z",
         "Draft",
     );
-    let git = c.join(".git");
+    let git = common(&c);
     let text = said(&c, &tr).unwrap();
     assert!(text.contains("feature 385-x has 2 open task(s)"), "{text}");
     assert!(text.contains("(T04 [perf] split the suite of 386-y - the scheduling policy's pick, class perf first, then feature 386 (share): make task-start F=386 T=T04)"), "{text}");
@@ -515,17 +547,17 @@ fn another_active_feature_s_performance_task_is_named_until_it_is_set_down_or_cl
     );
     assert_eq!(next(&c, "386-y"), None);
     // never started in this clone and not preferred: not active
-    std::fs::write(c.join(".git/task-starts.jsonl"), START).unwrap();
+    std::fs::write(common(&c).join("task-starts.jsonl"), START).unwrap();
     second(
         &c,
         "- [ ] T04 [perf] split the suite\n",
         "2026-10-18T22:00:00Z",
         "Draft",
     );
-    std::fs::write(c.join(".git/task-starts.jsonl"), START).unwrap();
+    std::fs::write(common(&c).join("task-starts.jsonl"), START).unwrap();
     assert_eq!(next(&c, "385-x"), None);
     // no feature preferred, none started
-    std::fs::remove_file(c.join(".git/task-starts.jsonl")).unwrap();
+    std::fs::remove_file(common(&c).join("task-starts.jsonl")).unwrap();
     assert_eq!(next(&c, ""), None);
     assert_eq!(next(&c, "999-gone"), None);
 }
@@ -535,7 +567,7 @@ fn another_active_feature_s_performance_task_is_named_until_it_is_set_down_or_cl
 #[test]
 fn every_open_performance_task_of_every_active_feature_is_listed() {
     let (_dir, c, _tr) = world("perf-all", "no");
-    let git = c.join(".git");
+    let git = common(&c);
     std::fs::write(
         c.join("specs/385-x/tasks.md"),
         "- [ ] T02 [perf] (waits: a full day after T03 lands) the close\n- [ ] T03 later\n- [ ] T05 [perf] phase: homesteads, parked\n- [ ] T06 the checklist one\n",
@@ -583,7 +615,7 @@ fn every_open_performance_task_of_every_active_feature_is_listed() {
 #[test]
 fn the_policy_pick_s_read_errors_are_errors_the_stop_says() {
     let (_dir, c, tr) = world("perf-error", "no");
-    let git = c.join(".git");
+    let git = common(&c);
     let pick = || policy_pick(&git, "385-x");
     std::fs::write(c.join("specs/385-x/tasks.md"), "- [ ] T02 [perf] x\n").unwrap();
     assert!(next(&c, "385-x").is_some());
@@ -756,7 +788,7 @@ fn a_parked_stage_s_task_is_never_the_next_and_only_those_left_name_the_ruling()
     assert!(text.contains("make set-down F=385 WHY="), "{text}");
     // resumed: the stage's task is work again
     std::fs::write(
-        c.join(".git/parked-resumed.jsonl"),
+        common(&c).join("parked-resumed.jsonl"),
         "{\"stage\": \"homesteads\"}\n",
     )
     .unwrap();
@@ -886,7 +918,7 @@ fn the_stop_names_the_scheduling_policy_s_class_pick_a_bugfix_too() {
 #[test]
 fn the_stop_s_pick_is_a_start_the_policy_takes_and_a_classless_start_departs_from_it() {
     let (_dir, c, _tr) = world("sched-one", "no");
-    let git = c.join(".git");
+    let git = common(&c);
     let boxes = "- [ ] T02 the next thing\n- [ ] T03 [bugfix] the wrong count\n- [ ] T04 [bugfix] another\n";
     std::fs::write(c.join("specs/385-x/tasks.md"), boxes).unwrap();
     let ask = |ids: &[&str]| -> Vec<String> { ids.iter().map(|t| (*t).to_owned()).collect() };
@@ -926,34 +958,19 @@ fn the_policy_pick_reads_a_feature_s_landings_once_for_every_wait() {
     crate::env::unset("L7R_EVENTS_DIR");
 }
 
-/// 463 T007 (unit G5, FR-008): the policy's pick reads the coordinator's tree, never the common directory's parent. Today's shape: the
-/// clone's own `.git` names nothing, so the clone answers as before; the develop branch layout: `/diagram/.git`'s registry names the
-/// coordinator's tree under `/diagram/.worktrees/`, and the tasks there are ranked, not the main checkout's.
+// GUARD_EDIT_OK: feature 476 T07 - step 11 unit R-G5: the layout case in the develop branch layout alone
+/// 463 T007 (unit G5, FR-008), 476 T07: the policy's pick reads the coordinator's tree, never the common directory's parent: the
+/// checkout's `.git` registry names the coordinator's tree under its `.worktrees/`, and the tasks there are ranked, not the checkout's.
 #[test]
-fn the_policy_pick_reads_the_coordinator_s_tree_in_either_layout() {
+fn the_policy_pick_reads_the_coordinator_s_tree() {
     let (_dir, c, _tr) = world("layout", "no");
     let boxes = "- [ ] T02 the next thing\n- [ ] T03 [bugfix] the wrong count\n";
     std::fs::write(c.join("specs/385-x/tasks.md"), boxes).unwrap();
-    let today = policy_pick(&c.join(".git"), "385-x").unwrap().unwrap();
-    assert_eq!(today.tasks.join(","), "T03");
-    // the new layout: the main checkout `m` holds the common directory; its own specs/ is main's, with nothing open
-    let m = c.parent().unwrap().join("m");
-    let common = m.join(".git");
+    // the main checkout's own specs/ is main's, with nothing open
+    let m = c.parent().unwrap().parent().unwrap();
     std::fs::create_dir_all(m.join("specs/385-x")).unwrap();
     std::fs::write(m.join("specs/385-x/tasks.md"), "- [x] T02 the next thing\n").unwrap();
-    std::fs::create_dir_all(&common).unwrap();
-    std::fs::copy(
-        c.join(".git/task-starts.jsonl"),
-        common.join("task-starts.jsonl"),
-    )
-    .unwrap();
-    let coordinator = crate::builder_pool::Tree {
-        tree: c.clone(),
-        feature: String::new(),
-        tasks: vec![crate::builder_pool::COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    crate::builder_pool::write(&common, &[coordinator]).unwrap();
+    let common = common(&c);
     let pick = policy_pick(&common, "385-x").unwrap().unwrap();
     assert_eq!(
         (pick.tasks.join(","), pick.title),

@@ -410,7 +410,7 @@ pub fn own_git_dir(root: &Path) -> PathBuf {
 // GUARD_EDIT_OK: feature 475 T01 - the common directory of a `.git` file is the layout resolver's
 /// The git dir a worktree shares with its clone (`common_git_dir`): `<clone>/.git` today, `/diagram/.git` from any tree under
 /// `/diagram/.worktrees/` in the new layout - both shapes, since it follows the tree's own `.git` file and `commondir` (463 T007, the
-/// test `the_common_dir_and_the_log_resolve_in_either_layout`). A `.git` file is read by `crate::layout::common_dir`, the one
+/// test `the_common_dir_and_the_log_resolve_from_every_tree`, 476 T07). A `.git` file is read by `crate::layout::common_dir`, the one
 /// resolver (475 T01, once it normalized a `commondir` naming nothing, the case `the_edges_of_a_value_and_a_path` pins); anything
 /// else keeps `<root>/.git` and never walks up past a root with no `.git`, as that walk would.
 #[must_use]

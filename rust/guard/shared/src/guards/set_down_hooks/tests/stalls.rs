@@ -12,7 +12,7 @@ use serde_json::json;
 
 use super::super::stalls::{stalled, STALL_SECS};
 use super::super::{idle_check, idle_check_with, status, Procs};
-use super::{append, notice, own, world, WAITING};
+use super::{append, common, notice, own, world, WAITING};
 
 /// The builder's own transcript: its Monitor launched (the tool's own record, `{"taskId": ..., "timeoutMs": ...}`), its turn ended
 /// on its last line.
@@ -752,7 +752,7 @@ fn only_a_builder_of_a_task_in_progress_now_is_named() {
     assert!(named_in(&tr, &c).is_empty(), "T51's shape: it waits on T03");
     std::fs::write(&tasks, super::TASKS).unwrap();
     // 449 T158's shape: its feature set down after the task's start (T02 started 2026-10-18T23:00:00Z)
-    let downs = c.join(".git/set-downs.jsonl");
+    let downs = common(&c).join("set-downs.jsonl");
     std::fs::write(
         &downs,
         "{\"feature\": \"385-x\", \"why\": \"a page session's\", \"utc\": \"2026-10-19T10:34:24Z\"}\n",
@@ -794,7 +794,7 @@ fn only_a_builder_of_a_task_in_progress_now_is_named() {
     std::fs::remove_file(c.join("specs/385-x/arbiter.jsonl")).unwrap();
     assert_eq!(named_in(&tr, &c), ["a676"]);
     // landed since its last start: not in progress; started again after: in progress
-    let log = c.join(".git/l7r-events/385-x.jsonl");
+    let log = common(&c).join("l7r-events/385-x.jsonl");
     std::fs::create_dir_all(log.parent().unwrap()).unwrap();
     std::fs::write(
         &log,
@@ -803,24 +803,24 @@ fn only_a_builder_of_a_task_in_progress_now_is_named() {
     .unwrap();
     assert!(named_in(&tr, &c).is_empty(), "landed since its start");
     std::fs::write(
-        c.join(".git/active-task"),
+        common(&c).join("active-task"),
         r#"{"feature": "385-x", "task": "T02", "tasks": ["T02"]}"#,
     )
     .unwrap();
     assert_eq!(named_in(&tr, &c), ["a676"], "the active mark names it");
     std::fs::write(
-        c.join(".git/active-task"),
+        common(&c).join("active-task"),
         r#"{"feature": "385-x", "task": "T03", "tasks": ["T03"]}"#,
     )
     .unwrap();
     assert!(named_in(&tr, &c).is_empty(), "the mark names another");
-    std::fs::write(c.join(".git/active-task"), "not json").unwrap();
+    std::fs::write(common(&c).join("active-task"), "not json").unwrap();
     assert!(
         named_in(&tr, &c).is_empty(),
         "an unreadable mark names none"
     );
     std::fs::write(
-        c.join(".git/task-starts.jsonl"),
+        common(&c).join("task-starts.jsonl"),
         format!(
             "{}{{\"feature\": \"385-x\", \"task\": \"T02\", \"utc\": \"2026-10-19T02:00:00Z\"}}\n",
             super::START
@@ -834,7 +834,7 @@ fn only_a_builder_of_a_task_in_progress_now_is_named() {
     );
     // a task never started is not in progress
     std::fs::write(
-        c.join(".git/task-starts.jsonl"),
+        common(&c).join("task-starts.jsonl"),
         "{\"feature\": \"385-x\", \"task\": \"T03\", \"utc\": \"2026-10-18T22:00:00Z\"}\n",
     )
     .unwrap();
