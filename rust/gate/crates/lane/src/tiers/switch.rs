@@ -91,7 +91,7 @@ pub fn blockers(common: &Path) -> Vec<String> {
     // where each tool's tree is made: the layout resolver's word (463 T053), `<clone>-check` and `<clone>-land` today
     let layout = Layout::from_common(common);
     if !trees.iter().any(|t| t.check() && t.tree.is_dir()) {
-        out.push(format!("the correctness tier's tree is not in the pool - scripts/gates/l7r-gate.sh builder-tree check, in the clone, makes it at {} (its build cache cold that first time)", layout.role_tree(builder_pool::CHECK).display()));
+        out.push(format!("the correctness tier's tree is not in the pool - scripts/gates/l7r-gate.sh builder-tree check, in the coordinator's tree, {}, makes it at {} (its build cache cold that first time)", layout.coordinator().display(), layout.role_tree(builder_pool::CHECK).display()));
     }
     let launcher = format!("scripts/gates/{}", runner::LAUNCHER);
     if !trees

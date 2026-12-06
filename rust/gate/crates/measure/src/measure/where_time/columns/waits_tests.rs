@@ -1,8 +1,6 @@
 //! A wait between turns booked to the run in flight (feature 451 T09, plan D3; FR-002): a background `make land`, a builder agent, and a
 //! turn whose `Stop` sits only in another feature's log - each through the command's own reading (`booked`, then `tables`).
 
-use std::path::Path;
-
 use serde_json::{json, Value};
 
 use super::super::super::feature_report::tests::put;

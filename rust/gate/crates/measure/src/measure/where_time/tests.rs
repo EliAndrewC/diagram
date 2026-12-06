@@ -2,7 +2,6 @@
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
-use std::path::Path;
 
 use serde_json::{json, Value};
 
@@ -182,10 +181,6 @@ fn args(list: &[&str]) -> Vec<String> {
 }
 
 #[test]
-#[expect(
-    clippy::too_many_lines,
-    reason = "one scratch feature through every form of the command line"
-)]
 fn the_command_line_books_by_start_or_by_tick() {
     let d = tree("measure-where-cli");
     let root = d.display().to_string();
