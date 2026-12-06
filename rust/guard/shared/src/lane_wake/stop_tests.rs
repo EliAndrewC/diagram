@@ -29,7 +29,7 @@ fn clear() {
     PARSED.with_borrow_mut(Vec::clear);
 }
 
-/// A repository whose `origin/main` stood still past the ceiling with `develop` ahead, an open batch, a hand-in on the pool's log
+/// A checkout of the develop branch layout (476 T08), its registry naming the coordinator's tree, whose `origin/main` stood still past the ceiling with `develop` ahead, an open batch, a hand-in on the pool's log
 /// and a standing hold: every reading of the Stop's lane and hold rules runs. Returns the common directory and the Stop's time.
 fn world(t: &TempDir) -> (std::path::PathBuf, f64) {
     git(t.path(), &["init", "-q"]);
@@ -44,6 +44,14 @@ fn world(t: &TempDir) -> (std::path::PathBuf, f64) {
         .parse()
         .unwrap();
     let common = t.path().join(".git");
+    // GUARD_EDIT_OK: feature 476 T08 - step 11 unit R-G6: the checkout of the develop branch layout, its registry naming the coordinator's tree
+    let coordinator = crate::builder_pool::Tree {
+        tree: t.path().join(".worktrees/coordinator"),
+        feature: String::new(),
+        tasks: vec![crate::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::builder_pool::write(&common, &[coordinator]).unwrap();
     std::fs::create_dir_all(super::dir(&common)).unwrap();
     let batch = json!({"event": "batch", "batch": "461-1", "changes": ["abcdef1"]});
     std::fs::write(

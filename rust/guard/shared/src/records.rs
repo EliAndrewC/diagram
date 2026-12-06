@@ -49,9 +49,11 @@ pub fn log_dir(root: &Path, log: &str) -> PathBuf {
 mod tests {
     use super::{log_dir, store, BYPASS, COHORT, LOGS, PERF, RUN, STORE};
 
+    // GUARD_EDIT_OK: feature 476 T08 - step 11 unit R-G6: the beside-the-clone worktree case removed, the checkout's case named so
+    /// The checkout, its `.git` a directory, keeps the store there (the develop branch layout's `/diagram`).
     #[test]
-    fn a_plain_clone_keeps_its_store_in_its_git_directory() {
-        let d = crate::tempdir::TempDir::new("records-clone");
+    fn the_checkout_keeps_its_store_in_its_git_directory() {
+        let d = crate::tempdir::TempDir::new("records-checkout");
         std::fs::create_dir_all(d.path().join(".git")).unwrap();
         assert_eq!(store(d.path()), d.path().join(".git/l7r-records"));
         assert_eq!(
@@ -59,25 +61,6 @@ mod tests {
             d.path().join(".git/l7r-records/run-log")
         );
         assert_eq!(LOGS, [BYPASS, RUN, PERF, COHORT]);
-    }
-
-    #[test]
-    fn a_worktree_writes_its_clone_s_store() {
-        let d = crate::tempdir::TempDir::new("records-worktree");
-        let main = d.path().join("clone/.git");
-        std::fs::create_dir_all(main.join("worktrees/w")).unwrap();
-        std::fs::write(main.join("worktrees/w/commondir"), "../..\n").unwrap();
-        let wt = d.path().join("w");
-        std::fs::create_dir_all(&wt).unwrap();
-        std::fs::write(
-            wt.join(".git"),
-            format!("gitdir: {}\n", main.join("worktrees/w").display()),
-        )
-        .unwrap();
-        let expected = std::fs::canonicalize(&main)
-            .unwrap()
-            .join("l7r-records/bypass-log");
-        assert_eq!(log_dir(&wt, BYPASS), expected);
     }
 
     /// 463 T008: in the develop branch layout every tree - the coordinator's, the lane's, a builder's, each

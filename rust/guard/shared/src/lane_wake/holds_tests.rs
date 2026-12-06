@@ -2,7 +2,7 @@
 //! reads it, and a waiting hand-in while the runner lives - a landed, ejected or superseded one, and phase 1's hand-ins with no
 //! runner, holding nothing.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use serde_json::json;
@@ -18,11 +18,30 @@ fn lane(common: &Path, lines: &[serde_json::Value]) {
     std::fs::write(dir(common).join(FILE), text).unwrap();
 }
 
-/// The clone's record says the hand-in base (461 T130: the knob is the clone's `dev/switches.json`, never the environment).
-fn knob(clone: &Path, base: &str) {
-    std::fs::create_dir_all(clone.join("dev")).unwrap();
+/// The record at `tree` says the hand-in base (461 T130: the knob is the coordinator's tree's `dev/switches.json`, never the
+/// environment).
+fn knob(tree: &Path, base: &str) {
+    std::fs::create_dir_all(tree.join("dev")).unwrap();
     let record = json!({"hand-in-base": {"state": base}});
-    std::fs::write(clone.join(crate::switches::FILE), record.to_string()).unwrap();
+    std::fs::write(tree.join(crate::switches::FILE), record.to_string()).unwrap();
+}
+
+// GUARD_EDIT_OK: feature 476 T08 - step 11 unit R-G6: the worlds built in the develop branch layout
+/// A checkout of the develop branch layout at `t` (463 D2; 476 T08, step 11's unit R-G6): its git common directory, whose
+/// registry names the coordinator's tree under `.worktrees/` - the tree whose record says the hand-in base. Returns the common
+/// directory and that tree.
+fn checkout(t: &TempDir) -> (PathBuf, PathBuf) {
+    let common = t.path().join(".git");
+    let coordinator = t.path().join(".worktrees/coordinator");
+    std::fs::create_dir_all(&common).unwrap();
+    let entry = crate::builder_pool::Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![crate::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::builder_pool::write(&common, &[entry]).unwrap();
+    (common, coordinator)
 }
 
 fn git(repo: &Path, args: &[&str]) -> String {
@@ -52,23 +71,24 @@ fn done(commit: &str, detail: &str) -> String {
 #[test]
 fn an_open_batch_is_held_until_it_lands_or_stops_and_a_resumed_one_again() {
     let t = TempDir::new("lane-holds-batch");
-    assert_eq!(holds(t.path()), None);
+    let (common, _) = checkout(&t);
+    assert_eq!(holds(&common), None);
     let batch = json!({"event": "batch", "batch": "461-1", "changes": ["abcdef1"]});
-    lane(t.path(), std::slice::from_ref(&batch));
-    assert_eq!(holds(t.path()).as_deref(), Some("batch 461-1 is open"));
+    lane(&common, std::slice::from_ref(&batch));
+    assert_eq!(holds(&common).as_deref(), Some("batch 461-1 is open"));
     // its own owed line, or another batch's landed line, ends nothing
     let owed = json!({"event": "owed", "batch": "461-1", "line": "x"});
     let other = json!({"event": "landed", "batch": "461-0"});
-    lane(t.path(), &[batch.clone(), owed, other]);
-    assert_eq!(holds(t.path()).as_deref(), Some("batch 461-1 is open"));
+    lane(&common, &[batch.clone(), owed, other]);
+    assert_eq!(holds(&common).as_deref(), Some("batch 461-1 is open"));
     for end in ["landed", "stop"] {
         let ended = json!({"event": end, "batch": "461-1"});
-        lane(t.path(), &[batch.clone(), ended.clone()]);
-        assert_eq!(holds(t.path()), None);
+        lane(&common, &[batch.clone(), ended.clone()]);
+        assert_eq!(holds(&common), None);
         // a carry after a stop: the batch resumed, open again
         let carry = json!({"event": "carry", "batch": "461-1"});
-        lane(t.path(), &[batch.clone(), ended, carry]);
-        assert_eq!(holds(t.path()).as_deref(), Some("batch 461-1 is open"));
+        lane(&common, &[batch.clone(), ended, carry]);
+        assert_eq!(holds(&common).as_deref(), Some("batch 461-1 is open"));
     }
 }
 
@@ -76,9 +96,9 @@ fn an_open_batch_is_held_until_it_lands_or_stops_and_a_resumed_one_again() {
 fn a_waiting_hand_in_is_held_only_while_the_runner_lives() {
     // phase 1's base, named (461 T64: unset is phase 2's)
     let t = TempDir::new("lane-holds-hand-in");
-    knob(t.path(), "clone");
     let shas = repo(&t, &["one", "two"]);
-    let common = t.path().join(".git");
+    let (common, coordinator) = checkout(&t);
+    knob(&coordinator, "clone");
     git(t.path(), &["update-ref", "refs/l7r/done/461-T12", &shas[0]]);
     std::fs::write(common.join("builder-pool.log"), done(&shas[0], "461 T12")).unwrap();
     lane(&common, &[json!({"event": "start"})]);
@@ -132,22 +152,22 @@ fn a_waiting_hand_in_is_held_only_while_the_runner_lives() {
 fn from_phase_2_s_base_a_waiting_hand_in_holds_with_no_runner_and_no_lane_log() {
     let t = TempDir::new("lane-holds-origin");
     let shas = repo(&t, &["one"]);
-    let common = t.path().join(".git");
+    let (common, coordinator) = checkout(&t);
     git(t.path(), &["update-ref", "refs/l7r/done/461-T12", &shas[0]]);
     // no hand-in on the pool's log yet: nothing held
     assert_eq!(holds_at(&common, true), None);
     std::fs::write(common.join("builder-pool.log"), done(&shas[0], "461 T12")).unwrap();
     let want = format!("hand-in 461 T12 ({}) waiting", &shas[0][..10]);
-    // no entry in the clone's record is origin, and the environment says nothing any more (461 T130)
+    // no entry in the coordinator's record is origin, and the environment says nothing any more (461 T130)
     crate::env::set("HAND_IN_BASE", "clone");
     assert_eq!(holds(&common), Some(want.clone()));
     for serves in ["origin", "staged"] {
-        knob(t.path(), serves);
+        knob(&coordinator, serves);
         assert_eq!(holds(&common), Some(want.clone()));
     }
     crate::env::set("HAND_IN_BASE", "origin");
     for quiet in ["clone", "soon"] {
-        knob(t.path(), quiet);
+        knob(&coordinator, quiet);
         assert_eq!(holds(&common), None);
     }
     assert_eq!(holds_at(&common, true), Some(want.clone()));
@@ -179,13 +199,14 @@ fn the_lane_serves_hand_ins_at_origin_and_staged_alone() {
 #[test]
 fn a_knob_line_on_the_lane_s_log_changes_nothing_held() {
     let t = TempDir::new("lane-holds-knob");
+    let (common, _) = checkout(&t);
     let batch = json!({"event": "batch", "batch": "461-1", "changes": ["abcdef1"]});
     let knob = json!({"event": "knob", "knob": "hand-in-base", "from": "origin", "to": "staged", "why": "w", "who": "E"});
-    lane(t.path(), &[batch.clone(), knob.clone()]);
-    assert_eq!(holds(t.path()).as_deref(), Some("batch 461-1 is open"));
+    lane(&common, &[batch.clone(), knob.clone()]);
+    assert_eq!(holds(&common).as_deref(), Some("batch 461-1 is open"));
     let landed = json!({"event": "landed", "batch": "461-1"});
-    lane(t.path(), &[batch, landed, knob]);
-    assert_eq!(holds(t.path()), None);
+    lane(&common, &[batch, landed, knob]);
+    assert_eq!(holds(&common), None);
 }
 
 /// 463 T008: in the develop branch layout the hand-in base is the coordinator's tree's record (D2's switch home, the registry's
@@ -195,21 +216,12 @@ fn a_knob_line_on_the_lane_s_log_changes_nothing_held() {
 fn in_the_new_layout_the_base_is_the_coordinator_s_record() {
     let t = TempDir::new("lane-holds-layout");
     let shas = repo(&t, &["one"]);
-    let common = t.path().join(".git");
+    let (common, coordinator) = checkout(&t);
     git(t.path(), &["update-ref", "refs/l7r/done/461-T12", &shas[0]]);
     std::fs::write(common.join("builder-pool.log"), done(&shas[0], "461 T12")).unwrap();
-    // the checkout's own record says phase 1: today's shape reads it, and nothing is held with no runner
+    // the checkout's own record says phase 1, the coordinator's serves hand-ins: the coordinator's is read
     knob(t.path(), "clone");
-    assert_eq!(holds(&common), None);
-    let coordinator = t.path().join(".worktrees/coordinator");
     knob(&coordinator, "staged");
-    let entry = crate::builder_pool::Tree {
-        tree: coordinator.clone(),
-        feature: String::new(),
-        tasks: vec![crate::builder_pool::COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    crate::builder_pool::write(&common, &[entry]).unwrap();
     let want = format!("hand-in 461 T12 ({}) waiting", &shas[0][..10]);
     assert_eq!(holds(&common), Some(want));
     knob(&coordinator, "clone");
