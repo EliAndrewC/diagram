@@ -174,3 +174,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T80 step 11 old-shape leftover found by 476 T04: rust/guard/shared/src/builder_pool.rs across() (lines ~331-357) still walks <checkout>/.clones/* and its comments name them, because its callers still pass the .clones path; no unit (T13 or R0) owns this file's code - switch the last caller and drop the walk once R0 lands
       research: rendering
+- [ ] T79 the measure crate's session-clone log readers (rust/gate/crates/measure/src/measure/events.rs CLONES, event_logs and lines_of; audit/runs.rs Runs::read; feature_report.rs Ask.clones; their callers measure.rs, task_time, where_time, tier_counts and land's closing_report) still read each repository under /diagram/.clones/<name>, none standing since 463 step 13 (that directory holds only dot entries and RESEARCH-CLAIMS.md, 2026-12-06): drop the clones parameter and read the root's common directory alone, before R0 - found by T39
+      research: rendering

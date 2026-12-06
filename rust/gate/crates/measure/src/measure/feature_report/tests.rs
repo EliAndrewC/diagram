@@ -452,7 +452,8 @@ feature-report: report.md links its 2 parts - commit them with it (make file-sta
 }
 
 /// Feature 463 T054: the report asked from a tree of the develop branch layout (`<checkout>/.worktrees/<role>`, a linked worktree
-/// whose `.git` is a file) reads the feature's events from the checkout's common directory, every tree's one log.
+/// whose `.git` is a file, named the coordinator's by the registry) reads the feature's events from the checkout's common directory,
+/// every tree's one log.
 #[test]
 fn a_new_layout_tree_reports_from_the_checkout_s_log() {
     let d = tree("measure-report-layout");
@@ -462,6 +463,18 @@ fn a_new_layout_tree_reports_from_the_checkout_s_log() {
         &["worktree", "add", "-q", ".worktrees/coordinator"],
     );
     let wt = d.join(".worktrees/coordinator");
+    // the registry names the coordinator's tree: the new shape, as the resolver reads it (476 T39)
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: wt.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&d.join(".git"), &[entry]).unwrap();
+    assert_eq!(
+        l7r_shared::layout::Layout::of(&wt).unwrap().shape(),
+        l7r_shared::layout::Shape::Layout
+    );
     let e = env(&wt);
     let (text, dir) = report(&ask(&wt, "901", &e)).ok().unwrap();
     assert_eq!(dir, wt.join("specs/901-s"));

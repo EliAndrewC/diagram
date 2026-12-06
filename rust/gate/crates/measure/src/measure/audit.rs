@@ -534,9 +534,8 @@ fn guards(dir: &Path, cwd: &Path, clones: &Path, out: &mut Out) -> Result<(), St
 }
 
 /// The feature numbers claimed, from main's mirror: the layout resolver's main checkout of the tree holding `cwd` (feature 463 T054) -
-/// today a clone's `/.clones/` cut, in the develop branch layout the checkout holding the common directory, where a tree's parent is
-/// `.worktrees` and no `.clones` (the old `rev-parse --show-toplevel` and parent test read the tree's own there). Read from the files,
-/// no git spawned.
+/// the checkout holding the common directory, where a tree's parent is `.worktrees` and no `.clones` (the old `rev-parse
+/// --show-toplevel` and parent test read the tree's own there). Read from the files, no git spawned.
 fn claims(cwd: &Path, out: &mut Out) -> Result<(), String> {
     // outside a repository the Python's `Path("")`, which pathlib reads as `.` and joins to a relative path under `cwd`
     let mirror = l7r_shared::layout::Layout::of(cwd)

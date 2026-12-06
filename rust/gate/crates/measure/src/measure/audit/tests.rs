@@ -181,45 +181,6 @@ fn the_guard_firings_are_counted_by_guard_and_rule() {
 }
 
 #[test]
-fn the_feature_numbers_are_read_from_main_s_mirror() {
-    let dir = scratch("audit-claims");
-    let clone = dir.join(".clones/one");
-    std::fs::create_dir_all(&clone).unwrap();
-    git(&clone, &["init", "-q"]);
-    let none = dir.join("none");
-    let path = dir.join(".specify/feature-numbers.jsonl").canonicalize();
-    assert!(path.is_err());
-    let empty = run(&["claims"], &clone, &none);
-    assert!(empty
-        .stdout
-        .contains("(none yet - every claim made by make claim lands here)\n\n"));
-    put(&dir, ".specify/feature-numbers.jsonl", "{\"utc\": \"2026-11-01T00:00:00Z\", \"number\": 449, \"slug\": \"rust-codebase\", \"clone\": \"one\"}\n\n{}\n");
-    let said = run(&["claims"], &clone, &none);
-    assert!(said
-        .stdout
-        .contains("  2026-11-01T00:00:00Z  449  rust-codebase                            one\n"));
-    assert!(said
-        .stdout
-        .contains("  ?                       0  ?                                        ?\n"));
-    assert!(said.stdout.contains("  2 claims recorded\n"));
-    // a clone outside `.clones` reads its own; outside any repository, `.specify` under the working directory
-    git(&dir, &["init", "-q"]);
-    assert!(run(&["claims"], &dir, &none)
-        .stdout
-        .contains("2 claims recorded"));
-    let bare = scratch("audit-claims-none");
-    assert!(run(&["claims"], &bare, &none)
-        .stdout
-        .contains("(.specify/feature-numbers.jsonl - make claim"));
-    put(&dir, ".specify/feature-numbers.jsonl", "[1]\n");
-    assert_eq!(run(&["claims"], &dir, &none).code, 1);
-    put(&dir, ".specify/feature-numbers.jsonl", "{\n");
-    assert_eq!(run(&["claims"], &dir, &none).code, 1);
-    std::fs::write(dir.join(".specify/feature-numbers.jsonl"), [0xff]).unwrap();
-    assert_eq!(run(&["claims"], &dir, &none).code, 1);
-}
-
-#[test]
 fn the_helpers_format_as_python_formats() {
     assert_eq!(run(&["nope"], Path::new("."), Path::new(".")).code, 2);
     assert_eq!(
@@ -538,7 +499,8 @@ fn the_test_fixtures_rows_are_left_out_and_counted() {
     )));
 }
 
-/// T468's event logs: the repository's at `dir`, and a clone's under `<dir>/clones`, which holds `dir` again by a link and a file.
+/// T468's event logs: the repository's at `dir`, two features' logs, and `<dir>/clones`, which holds `dir` again by a link, read
+/// once, and a file (476 T39: no session clone of its own repository there, none standing since 463 step 13).
 fn closing_events(dir: &Path) -> std::path::PathBuf {
     let phase = |step: &str, krate: &str, t0: &str, t1: &str| {
         format!(
@@ -601,12 +563,9 @@ fn closing_events(dir: &Path) -> std::path::PathBuf {
             "2026-11-19T08:01:00.000Z",
         ),
     );
-    let clones = dir.join("clones");
-    let other = clones.join("other");
-    std::fs::create_dir_all(&other).unwrap();
-    git(&other, &["init", "-q"]);
+    // another feature's log of the one repository (476 T39: it stood in a session clone of its own under `clones`, the old shape)
     put(
-        &other,
+        dir,
         ".git/l7r-events/452-y.jsonl",
         &phase(
             "test",
@@ -615,12 +574,14 @@ fn closing_events(dir: &Path) -> std::path::PathBuf {
             "2026-11-24T09:00:06.000Z",
         ),
     );
+    let clones = dir.join("clones");
+    std::fs::create_dir_all(&clones).unwrap();
     std::os::unix::fs::symlink(dir, clones.join("same")).unwrap();
     put(&clones, "a-file", "");
     clones
 }
 
-/// T468's world: a repository whose event log and a clone's hold cohort test runs, and a guard log of `closing-owes` rows.
+/// T468's world: a repository whose event logs hold cohort test runs, and a guard log of `closing-owes` rows.
 fn closing_world() -> (
     l7r_shared::tempdir::TempDir,
     std::path::PathBuf,
@@ -727,7 +688,10 @@ fn the_told_rows_give_a_rate_beside_unknown_once_there_are_enough() {
 
 /// Feature 463 T054: in the develop branch layout a tree stands at `<checkout>/.worktrees/<role>`, so its parent is no `.clones` and
 /// main's mirror is the checkout that holds the common directory, read through the layout resolver - from the tree's top and from
-/// a directory inside it, with the registry naming the coordinator's tree.
+/// a directory inside it, with the registry naming the coordinator's tree. The mirror's file read as the one-liner printed it (none
+/// yet, then its rows, a row missing its keys printed with `?`), a file it cannot read raising, and outside any repository
+/// `.specify` under the working directory (476 T39: the old-shape world of a session clone under `.clones/` removed, its readings
+/// kept here).
 #[test]
 fn in_the_new_layout_the_feature_numbers_are_main_s_checkout_s() {
     let dir = scratch("audit-claims-layout");
@@ -757,10 +721,18 @@ fn in_the_new_layout_the_feature_numbers_are_main_s_checkout_s() {
         since: String::new(),
     };
     l7r_shared::builder_pool::write(&main.join(".git"), &[entry]).unwrap();
+    assert_eq!(
+        l7r_shared::layout::Layout::of(&tree).unwrap().shape(),
+        l7r_shared::layout::Shape::Layout
+    );
+    let none = dir.join("none");
+    assert!(run(&["claims"], &tree, &none)
+        .stdout
+        .contains("(none yet - every claim made by make claim lands here)\n\n"));
     put(
         &main,
         ".specify/feature-numbers.jsonl",
-        "{\"number\": 463, \"slug\": \"develop-branch-layout\"}\n",
+        "{\"utc\": \"2026-11-01T00:00:00Z\", \"number\": 463, \"slug\": \"develop-branch-layout\", \"clone\": \"one\"}\n\n{}\n",
     );
     put(
         &tree,
@@ -768,14 +740,29 @@ fn in_the_new_layout_the_feature_numbers_are_main_s_checkout_s() {
         "{\"number\": 1, \"slug\": \"the-tree-s-own\"}\n",
     );
     put(&tree, "rust/x", "");
-    let none = dir.join("none");
     for at in [tree.clone(), tree.join("rust")] {
         let said = run(&["claims"], &at, &none);
         assert!(
-            said.stdout.contains("develop-branch-layout"),
+            said.stdout.contains(
+                "  2026-11-01T00:00:00Z  463  develop-branch-layout                    one\n"
+            ),
             "{}",
             said.stdout
         );
+        assert!(said
+            .stdout
+            .contains("  ?                       0  ?                                        ?\n"));
+        assert!(said.stdout.contains("  2 claims recorded\n"));
         assert!(!said.stdout.contains("the-tree-s-own"), "{}", said.stdout);
     }
+    let bare = scratch("audit-claims-none");
+    assert!(run(&["claims"], &bare, &none)
+        .stdout
+        .contains("(.specify/feature-numbers.jsonl - make claim"));
+    put(&main, ".specify/feature-numbers.jsonl", "[1]\n");
+    assert_eq!(run(&["claims"], &tree, &none).code, 1);
+    put(&main, ".specify/feature-numbers.jsonl", "{\n");
+    assert_eq!(run(&["claims"], &tree, &none).code, 1);
+    std::fs::write(main.join(".specify/feature-numbers.jsonl"), [0xff]).unwrap();
+    assert_eq!(run(&["claims"], &tree, &none).code, 1);
 }
