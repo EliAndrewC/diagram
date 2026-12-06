@@ -54,6 +54,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T258 [bugfix] the lane-wait's 'the handout refused over develop X and origin/main Y stands no more (develop moved to Z)' wakes the session when develop moved but main still does not merge onto it: at ~04:05Z 2026-12-06 it fired (develop b7bfcc7144 -> 753d4b587f) while promotion's repair r271 was still open, and the next builder-brief was refused on the same prewarm-free conflict in rust/gate/crates/task/src/builder_queue/tests.rs - a wasted wake; say the line only once origin/main merges onto develop's tip (a trial merge, as builder-tree's own), or once main is an ancestor of develop; red-first on that state
       research: rendering
+- [ ] T259 the tier review of batch lane-224: finding f290 (edge, on 86f9a8ebde, 468 T249; carried, not fixed in place, 468 T165) - For an integrate entry naming a tip of main (`r.main` non-empty) whose tree stands on its lane-made base, `based()` carries only the builder's diff onto staging's tip with the plain no-commit carry. `made()` then commits that tree with `-p r.main` as a second parent. Staging records main as merged while holding none of main's changes, and the entry closes. Decision 3 ("never a merge, even for an entry naming a tip of main") misses this second parent. Fix: where `r.main` is set, carry by merging (`onto(f, true, ...)`, so `keep::merge` brings main in), or refuse with the hand route. Add a test on a lane-made base with `main_world(_, true)`.
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
