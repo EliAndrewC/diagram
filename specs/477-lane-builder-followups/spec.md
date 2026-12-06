@@ -38,18 +38,21 @@ and then close it out if it is." **The answer from the record, the session's rea
   owes the feature's `report.md`. `make speckit-todo` lists the features not closed by stage, and a feature whose only open box is
   its GM review under `DONE - GM REVIEW PENDING`; on 2026-12-06 that group held 0 and the closed list 364 (observed 2026-12-06,
   method: `make speckit-todo ALL=1`). The "six features with no open tasks" the session mentioned are not measured again here.
-- **The gap is real in another form: features that never drain.** 468 and 470 kept being given new work while they finished the
-  old: review findings on their changes and follow-ups were filed into them (468's two open tasks today are both such findings, of
-  batch lane-233), so their last box was not reached and the closing at the last tick did not run. What is missing is a tool that notices such a feature and proposes closing it and carrying its open work
-  into a follow-ups feature, as this feature does by hand for 468 and 470 (FR-008). That this is the gap is the session's reading of
-  his question, not his words; `spec-fidelity` is asked to rule on whether it answers him.
+- **Whether a large or long-running feature is a problem is an open question, gone to the process reviewer.** The session had
+  proposed a tooling task here to flag large or growing features; the GM, 2026-12-06 (verbatim, as kept in
+  `specs/449-rust-codebase/port-talk-gm-goal.md`): "I think that rather than just presuming that we should do this in a tooling
+  task in 477, uh, let's actually just pass that question off to the process reviewer, because I genuinely do not know whether it
+  is a problem for things to grow this large. ... in the meantime, I don't want to spend time implementing a fix for something that
+  might not be a problem. ... that's why I would prefer to not have an open task for it now." The question is in the process
+  reviewer's notes, that file, under 2026-12-06. This feature files no task for it: T03, filed for it, is withdrawn.
 
 ## Requirements
 
 - **FR-001 What it holds.** 470's open T86 (here T01); whatever of 468 is still open when 468 closes (FR-005); the review findings
-  on 468's and 470's changes filed from their close on (FR-006); and two tasks of its own, T02 (FR-007) and T03 (FR-008).
-  `request.md`: "477 receives feature 470's open T86 and whatever of feature 468 is open when it closes ..., each with its plan
-  section and a pointer from its old box, none dropped; review findings on 468's and 470's changes from then on are filed here".
+  on 468's and 470's changes filed from 2026-12-06 on (FR-006); and one task of its own, T02 (FR-007). (T03, filed for flagging
+  large or growing features, is withdrawn: Why.) `request.md`: "477 receives feature 470's open T86 and whatever of feature 468 is
+  open when it closes ..., each with its plan section and a pointer from its old box, none dropped; review findings on 468's and
+  470's changes from then on are filed here"; FR-006 reads that "then" by the session's later words.
 
 - **FR-002 A moved task moves whole, its meaning unchanged.** Its box, its continuation lines and its plan section (`### T<n>` and
   `### T<n> Approach`) move here under the id `make task-add F=477` gives it, its old id named first, `(470 T86)`. A bare `T<n>` in a
@@ -73,10 +76,13 @@ and then close it out if it is." **The answer from the record, the session's rea
   468 still open at the moment it is closed moves here by FR-002 and FR-003, none dropped. The order (land first, close after) is
   the session's, after the GM's "Close out... 468 and 470".
 
-- **FR-006 Findings on 468's and 470's changes are filed here.** From each feature's close on, a review finding on a change of 468
-  or 470 (a tier review's carried finding, a fix-up check's finding, a task filed by hand) is filed into 477 (`request.md`). Until
-  T02 lands, the tooling files such a finding under the closed feature (FR-007): the session moves each one here by FR-002 and
-  FR-003 when the filing names it. That interim is the session's, not the GM's words.
+- **FR-006 Findings on 468's and 470's changes are filed here.** From this feature's filing on (2026-12-06), a review finding on a
+  change of 468 or 470 (a tier review's carried finding, a fix-up check's finding, a task filed by hand) is filed into 477, not into
+  468 or 470, so 468's open tasks are those open at this filing and do not grow before it closes (FR-005). The session's words,
+  2026-12-06: "468 closes once its last box lands (T280 is handed in), and later findings are routed here"; reading "later" as from
+  this filing, not from 468's close, is the session's choice, not the GM's words. Until T02 lands, the tooling files such a finding
+  under its change's feature, 468 (open until FR-005 closes it) or 470 (closed) (FR-007): the session moves each one here by FR-002
+  and FR-003 when the filing names it. That interim is the session's, not the GM's words.
 
 - **FR-007 T02: the tooling routes a closed feature's findings.** Observed 2026-12-06, method: reading the code. `make tier-review`'s
   record and its `DO=fixed` carry file each carried finding under its change's own feature, else `HOME`, feature 464
@@ -85,13 +91,6 @@ and then close it out if it is." **The answer from the record, the session's rea
   T153). So 468's and 470's findings, and the fallback's, would still land in closed features, unoffered. T02 files such a finding
   into the open feature that receives that closed feature's follow-ups (468 and 470: 477). How the tooling learns which feature that
   is, and what it does for a closed feature with no follow-ups feature, is T02's plan to choose, the simpler route first.
-
-- **FR-008 T03: a feature that does not drain is flagged, and the close-and-carry proposed.** The tooling flags a feature whose live
-  `tasks.md` or `plan.md` passes a size, or whose open task count keeps growing, and proposes to the session closing it and carrying
-  its open tasks into a follow-ups feature, at `make speckit-todo` and at the session's start notice. It proposes; it does not close
-  or move anything. Both bounds are knobs, labeled GUESS, not researched figures: the size (bytes of the live file) and "keeps
-  growing" (the open count grown over a span T03's plan names). The task is the session's answer to the GM's question (Why), not his
-  words.
 
 - **FR-009 Scheduling: ordinary tasks.** The GM said nothing about when these tasks are worked. They rank as ordinary tasks: no tag,
   `[benefit: ...]` or `(waits: ...)` beyond what a moved line carried, and no line of this feature's in `dev/builder-policy.txt`.
@@ -102,8 +101,8 @@ and then close it out if it is." **The answer from the record, the session's rea
 ## Out of scope
 
 Closing 463 and 449, and step 11 as its own feature (features 476 and 478). Any design of a moved task's own: each carries its own
-plan section. 468's open tasks while they are open in 468. Closing a feature automatically: T03 proposes, the session and the GM
-decide.
+plan section. 468's open tasks while they are open in 468. Flagging a large or growing feature, and closing a feature
+automatically: the question is the process reviewer's (Why), and no task here holds it.
 
 ## Success criteria
 
@@ -120,9 +119,6 @@ decide.
 
 - **SC-005** (FR-006, FR-007): with T02 landed, a tier review finding recorded on a change of 468 or 470 is filed as a task of 477;
   and a finding on a closed feature with no follow-ups feature is filed where T02's plan says, never unoffered in silence.
-
-- **SC-006** (FR-008): with T03 landed, `make speckit-todo` and the session's start notice name a feature past either bound, with the
-  close-and-carry proposal, and name none under both; each bound is a knob labeled GUESS.
 
 - **SC-007** (FR-009): no line of this feature's `tasks.md` carries a tag, a `[benefit: ...]` or a `(waits: ...)` a moved line did
   not carry, and this feature writes no line into `dev/builder-policy.txt`.
