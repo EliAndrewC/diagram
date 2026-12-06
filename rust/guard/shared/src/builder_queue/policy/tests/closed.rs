@@ -66,3 +66,62 @@ fn an_open_box_of_a_closed_feature_is_named_passed_over() {
     ));
     assert!(!crate::speckit::closed_text("**Status**: Open"));
 }
+
+fn commit(clone: &Path) {
+    for args in [
+        &["add", "-A", "specs"][..],
+        &[
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "commit",
+            "-q",
+            "-m",
+            "x",
+        ][..],
+    ] {
+        let ran = crate::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(clone)
+                .args(args),
+        )
+        .unwrap();
+        assert!(ran.status.success(), "{ran:?}");
+    }
+}
+
+/// 470 T159 (the tier review of lane-222, f287): a box the feature held when its Status closed it is work the close left behind on
+/// purpose - 181 such boxes in 22 closed features on 2026-12-05 (42 in 126, 36 in 405, 18 in 021) - so only a box filed after the
+/// commit that set the closing Status is named; a Status no commit holds names every open box, as no close can be dated.
+#[test]
+fn only_a_box_filed_after_the_close_is_named() {
+    let (_dir, clone) = world("closed-late", "");
+    answered(&clone);
+    // no closed feature: nothing named, no git asked
+    assert!(policy_closed::passed(&clone, &ranked(&clone, "")).is_empty());
+    feature(
+        &clone,
+        "9134-late",
+        "Done 2026-12-04 - every task ticked or moved",
+    );
+    commit(&clone);
+    let tasks = clone.join("specs/9134-late/tasks.md");
+    let text = std::fs::read_to_string(&tasks).unwrap();
+    put(&tasks, &format!("{text}- [ ] T6 filed after the close\n"));
+    commit(&clone);
+    // filed after the close, not yet committed: no commit dates it before the close
+    let text = std::fs::read_to_string(&tasks).unwrap();
+    put(&tasks, &format!("{text}- [ ] T7 filed, uncommitted\n"));
+    feature(&clone, "9135-unsaid", "Withdrawn 2026-12-05");
+    let r = ranked(&clone, "");
+    let names: Vec<String> = policy_closed::passed(&clone, &r)
+        .into_iter()
+        .map(|p| p.name)
+        .collect();
+    assert_eq!(
+        names,
+        ["9135 T2", "9135 T3", "9135 T4", "9135 T5", "9134 T6", "9134 T7"]
+    );
+}

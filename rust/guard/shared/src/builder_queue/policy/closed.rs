@@ -4,14 +4,15 @@
 //! Done, Superseded, Withdrawn, Deferred or Draft (`unqueued::ready`), and the passed-over list names only what a walk reached. Such a
 //! box is not offered - the Status is the spec's word that the feature's work is over, and a builder handed its box would build what
 //! the spec says is closed - but named here, passed over with its reason, so the session reopens the Status or ticks, withdraws or
-//! moves it ([`passed`]). `make task-add` says the same at the filing.
+//! moves it ([`passed`]). `make task-add` says the same at the filing. Only a box filed after the close is named (470 T159): one the
+//! feature held when its Status closed it was left there on purpose, 181 such in 22 closed features on 2026-12-05 ([`at_close`]).
 //!
 //! WHO ASKS: `make builder-next` with no pick, beside the ranking's own passed-over list - not every ranking: it reads every closed
 //! feature's `tasks.md` (some 250 of 392 directories, 2026-12-05), a cost the pool-idle Stop, which ranks every turn, should not pay
 //! (a DECISION of T153).
 // GUARD_EDIT_OK: feature 470 T153 - open boxes of features their spec Status closes, named passed over
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 
 use super::{Passed, Ranking};
@@ -53,7 +54,7 @@ pub fn passed(clone: &Path, r: &Ranking) -> Vec<Passed> {
         }))
         .collect();
     let tasks = super::super::facts::spec_texts(&closed, "tasks.md");
-    let mut out = Vec::new();
+    let mut left: Vec<(String, String, Vec<String>)> = Vec::new();
     for (d, text) in closed.iter().zip(tasks) {
         let key = super::super::key_of(d);
         let (open, _) = super::boxes_by(&|n| {
@@ -63,15 +64,102 @@ pub fn passed(clone: &Path, r: &Ranking) -> Vec<Passed> {
                 String::new()
             }
         });
-        for (id, _) in open {
-            let name = format!("{key} {id}");
-            if !named.contains(&name) {
+        let ids: Vec<String> = open
+            .into_iter()
+            .map(|(id, _)| id)
+            .filter(|id| !named.contains(&format!("{key} {id}")))
+            .collect();
+        if !ids.is_empty() {
+            let feature = d
+                .file_name()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .into_owned();
+            left.push((key, feature, ids));
+        }
+    }
+    let features: Vec<&str> = left.iter().map(|(_, f, _)| f.as_str()).collect();
+    let held = at_close(clone, &features);
+    let mut out = Vec::new();
+    for (key, feature, ids) in &left {
+        for id in ids {
+            if !held.get(feature).is_some_and(|h| h.contains(id)) {
                 out.push(Passed {
-                    name,
+                    name: format!("{key} {id}"),
                     why: WHY.to_owned(),
                 });
             }
         }
     }
     out
+}
+
+/// THE BOXES A CLOSE LEFT BEHIND (470 T159, the tier review of lane-222, f287): for each of `features` (directory names under
+/// `specs/`), the task ids its `tasks.md` held, open or ticked, at the newest commit that changed its spec's `**Status**:` line - the
+/// close - on the rev the queue reads ([`super::super::facts::STAGING`] at `hand-in-base` `staged`, else `HEAD`). A box held then is
+/// work the close left behind on purpose (181 boxes in 22 closed features on 2026-12-05: 42 in 126, 36 in 405, 18 in 021), not a
+/// finding filed after it, so [`passed`] does not name it. A feature no commit closes has no entry and each of its open boxes is
+/// named: no close dates it (a DECISION of T159 - naming a box no close dates over hiding it, the defect 470 T153 mended). ONE
+/// `git log` over every feature's spec, then one `git cat-file --batch` a feature; asked only where an open box is left to name.
+fn at_close(clone: &Path, features: &[&str]) -> HashMap<String, BTreeSet<String>> {
+    let mut out = HashMap::new();
+    if features.is_empty() {
+        return out;
+    }
+    let staged =
+        crate::tiers::value(clone, crate::tiers::HAND_IN_BASE).is_ok_and(|v| v == "staged");
+    let rev = if staged {
+        super::super::facts::STAGING
+    } else {
+        "HEAD"
+    };
+    let specs: Vec<String> = features
+        .iter()
+        .map(|f| format!("specs/{f}/spec.md"))
+        .collect();
+    let mut args = vec![
+        "log",
+        rev,
+        "--format=>%H",
+        "--name-only",
+        "-G^\\*\\*Status\\*\\*:",
+        "--",
+    ];
+    args.extend(specs.iter().map(String::as_str));
+    let log = super::super::facts::git_ok(clone, &args).unwrap_or_default();
+    let mut closes: HashMap<String, String> = HashMap::new();
+    let mut commit = "";
+    for line in log.lines() {
+        if let Some(sha) = line.strip_prefix('>') {
+            commit = sha;
+        } else if let Some(feature) = line
+            .strip_prefix("specs/")
+            .and_then(|l| l.strip_suffix("/spec.md"))
+        {
+            closes
+                .entry(feature.to_owned())
+                .or_insert_with(|| commit.to_owned());
+        }
+    }
+    for (feature, sha) in closes {
+        let read =
+            crate::speckit::tasks::blobs(clone, &sha, "specs", &[format!("{feature}/tasks.md")]);
+        let text = read.into_values().flatten().next().unwrap_or_default();
+        out.insert(feature, ids(&text));
+    }
+    out
+}
+
+/// The task ids of `text`'s boxes, open or ticked.
+fn ids(text: &str) -> BTreeSet<String> {
+    text.lines()
+        .filter_map(|l| {
+            let l = l.trim_start();
+            l.strip_prefix("- [ ] ")
+                .or_else(|| l.strip_prefix("- [x] "))
+        })
+        .filter_map(|l| l.split(' ').next())
+        .filter(|id| super::super::is_task(id))
+        .map(str::to_owned)
+        .collect()
 }
