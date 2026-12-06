@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # TOOL_RECORD: every run appends one line to <common .git>/tooling-state.log (utc, action, outcome, seconds, bytes, what a restore brought) - dev/audits/tooling-state.md's falsifier reads it
-# state-sync.sh push [--detach] | restore [--if-fresh] [<clone name>] - THE PER-CLONE TOOLING STATE, KEPT OFF THE CONTAINER
+# state-sync.sh push [--detach] | restore [--if-fresh] [<branch>] - THE COMMON GIT DIRECTORY'S TOOLING STATE, KEPT OFF THE CONTAINER
 # (feature 451 T258; the GM 2026-11-25: "I created https://github.com/EliAndrewC/diagram-tooling-state for the tooling state").
 #
-# WHAT. A clone's check answers (<common .git>/record-checks, 2,837 small files that churn) and its event logs (<common .git>/l7r-events,
-# append-only, 122 MB) live only in that clone's .git, so a lost container lost every check answer and every measurement. `push`
+# WHAT. The checkout's check answers (<common .git>/record-checks, 2,837 small files that churn) and its event logs (<common .git>/l7r-events,
+# append-only, 122 MB) live only in its common .git, so a lost container lost every check answer and every measurement. `push`
 # commits both into a bare mirror at <common .git>/tooling-state.git and pushes the branch named for the coordinator's tree (every
-# tree's: `coordinator`, 463 T87); `restore` fetches that branch (or another's by name, an old clone's among them) and
+# tree's: `coordinator`, 463 T87); `restore` fetches that branch (or another's by name, the session clone's of before 463 among them) and
 # MERGES it in: an answer by its record's utc, the newer kept with every fingerprint either answered (`l7r-gate record merge-answers`, the answer store's one other writer), a log by the
 # lines the local one lacks, appended (its readers sort by `t`). Nothing local is overwritten by something older, nothing is removed.
 #
@@ -32,11 +32,11 @@
 # hands it: never printed, never on a command line, never in a config - so in the develop branch layout, whose trees share
 # /diagram's config, the credential stays per process and per worktree and /diagram's `origin` is never changed (463 T072, S4). Seams (tests/hooks/test-state-sync.sh): STATE_REMOTE (the
 # remote; a test's is a local bare fixture), STATE_SEGMENT. With no STATE_REMOTE, a checkout whose origin is not GitHub main's does
-# nothing - a fixture clone of another suite can never reach the real repository.
+# nothing - a fixture checkout of another suite can never reach the real repository.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ACTION=${1:-}; [ $# -gt 0 ] && shift
-case "$ACTION" in push) SAY=state-push ;; restore) SAY=state-restore ;; *) echo "usage: state-sync.sh push [--detach] | restore [--if-fresh] [<clone name>]" >&2; exit 2 ;; esac
+case "$ACTION" in push) SAY=state-push ;; restore) SAY=state-restore ;; *) echo "usage: state-sync.sh push [--detach] | restore [--if-fresh] [<branch>]" >&2; exit 2 ;; esac
 DETACH=""; FRESH=""; FROM=""
 for a in "$@"; do case "$a" in --detach) DETACH=1 ;; --if-fresh) FRESH=1 ;; *) FROM=$a ;; esac; done
 
@@ -48,11 +48,11 @@ C=$("$HERE/gates/l7r-gate.sh" layout common 2>/dev/null) || { echo "$SAY: not in
 OWNER=$(dirname "$C")
 # THE BRANCH IS NAMED FOR THE COORDINATOR'S TREE (463 T87): the basename of `l7r-gate layout coordinator` - `coordinator`
 # (`/diagram/.worktrees/coordinator`, the registry's entry). Not the checkout's directory, `diagram`, a session name the root CLAUDE.md
-# forbids. The old clone's branch was carried onto `coordinator` at the cutover, its history kept (migration.md, step 8's
+# forbids. The session clone's branch (before 463) was carried onto `coordinator` at the cutover, its history kept (migration.md, step 8's
 # tooling-state branch), and stays readable by name (`restore <its name>`).
-CLONE=$(basename "$("$HERE/gates/l7r-gate.sh" layout coordinator 2>/dev/null)")
-[ -n "$CLONE" ] && [ "$CLONE" != / ] || { echo "$SAY: the layout resolver named no coordinator's tree" >&2; [ "$ACTION" = push ] && exit 0; exit 1; }
-FROM=${FROM:-$CLONE}
+TREE=$(basename "$("$HERE/gates/l7r-gate.sh" layout coordinator 2>/dev/null)")
+[ -n "$TREE" ] && [ "$TREE" != / ] || { echo "$SAY: the layout resolver named no coordinator's tree" >&2; [ "$ACTION" = push ] && exit 0; exit 1; }
+FROM=${FROM:-$TREE}
 M="$C/tooling-state.git"; STAGE="$C/tooling-state.stage"; LOG="$C/tooling-state.log"; LOCK="$C/tooling-state.lock"
 # 8 MB a segment: a GUESS knob. Smaller is less re-sent and re-stored per landing (the last segment of each log that grew, about a
 # tenth of it once compressed) and more files; anything under GitHub's 100 MB a file works.
@@ -65,7 +65,7 @@ fi
 REMOTE=${STATE_REMOTE:-https://github.com/EliAndrewC/diagram-tooling-state}
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 
-# --if-fresh (sync-with-main.sh sync-in, the session-clone setup): a clone with no mirror yet restores once, in the background;
+# --if-fresh (sync-with-main.sh sync-in, a checkout's setup): a common directory with no mirror yet restores once, in the background;
 # the mirror is made here, so it is asked once whatever the fetch does (a later push fetches again).
 if [ -n "$FRESH" ]; then
   [ -e "$M" ] && exit 0
@@ -83,11 +83,12 @@ fi
 
 T0=${EPOCHREALTIME/,/.}
 BYTES=0; ANSWERS=0; LINES=0; RECORDS=0
-finish() { # <outcome> [exit]: the run's one line and its log line
+finish() { # <outcome> [exit]: the run's one line and its log line; its `tree` field is the coordinator's tree, the branch a push writes, `branch` the one
+  # this run acted on (a line before 476 T90 calls the first `clone`; no reader names either field - the audit reads action, outcome and counts)
   local s; s=$(awk -v a="$T0" -v b="${EPOCHREALTIME/,/.}" 'BEGIN { printf "%.1f", b - a }')
   rm -rf "$STAGE"
-  printf '{"utc": "%s", "action": "%s", "clone": "%s", "branch": "%s", "outcome": "%s", "s": %s, "bytes": %s, "answers": %s, "lines": %s, "records": %s}\n' \
-    "$(date -u +%FT%TZ)" "$ACTION" "$CLONE" "$FROM" "${1//\"/\'}" "$s" "$BYTES" "$ANSWERS" "$LINES" "$RECORDS" >> "$LOG"
+  printf '{"utc": "%s", "action": "%s", "tree": "%s", "branch": "%s", "outcome": "%s", "s": %s, "bytes": %s, "answers": %s, "lines": %s, "records": %s}\n' \
+    "$(date -u +%FT%TZ)" "$ACTION" "$TREE" "$FROM" "${1//\"/\'}" "$s" "$BYTES" "$ANSWERS" "$LINES" "$RECORDS" >> "$LOG"
   case "$1" in
     failed*) echo "$SAY: FAILED - ${1#failed: } (log: $LOG)" ;;
     *) echo "$SAY: $1 (${s} s)" ;;
@@ -115,7 +116,7 @@ fetch() { # <branch>: 0 fetched into refs/remotes/state/<branch>, 1 the remote h
   [ -n "$heads" ] || return 1
   g fetch -q "$REMOTE" "+refs/heads/$1:refs/remotes/state/$1" 2>"$ERR" || return 2
 }
-merge_in() { # <ref>: that commit's answers and logs merged into this clone's, nothing newer overwritten
+merge_in() { # <ref>: that commit's answers and logs merged into the common directory's, nothing newer overwritten
   local before name target
   TMP=$(mktemp -d); mkdir "$TMP/.git"
   g archive "$1" 2>"$ERR" | tar -x -C "$TMP/.git" || return 1
@@ -143,7 +144,7 @@ merge_in() { # <ref>: that commit's answers and logs merged into this clone's, n
   fi
   rm -rf "$TMP"; TMP=""
 }
-commit() { # the state as it stands, committed on the clone's branch over its tip and the remote's; 1 when nothing moved
+commit() { # the state as it stands, committed on the coordinator's tree's branch over its tip and the remote's; 1 when nothing moved
   local tree mine theirs parents="" f name
   rm -rf "$STAGE"; mkdir -p "$STAGE/l7r-events" "$C/record-checks" "$C/l7r-records"
   for f in "$C"/l7r-events/*; do
@@ -156,19 +157,19 @@ commit() { # the state as it stands, committed on the clone's branch over its ti
   g --work-tree="$C" add -A -- l7r-records ':(exclude,glob)l7r-records/**/*.tmp' 2>"$ERR" || return 2
   g --work-tree="$STAGE" add -A -- l7r-events 2>"$ERR" || return 2
   tree=$(g write-tree 2>"$ERR") || return 2
-  mine=$(g rev-parse -q --verify "refs/heads/$CLONE^{commit}"); theirs=$(g rev-parse -q --verify "refs/remotes/state/$CLONE^{commit}")
+  mine=$(g rev-parse -q --verify "refs/heads/$TREE^{commit}"); theirs=$(g rev-parse -q --verify "refs/remotes/state/$TREE^{commit}")
   [ -n "$mine" ] && parents="-p $mine"
   if [ -n "$theirs" ] && { [ -z "$mine" ] || ! g merge-base --is-ancestor "$theirs" "$mine"; }; then parents="$parents -p $theirs"; fi
   if [ -n "$mine" ] && [ "$parents" = "-p $mine" ] && [ "$(g rev-parse "$mine^{tree}")" = "$tree" ]; then return 1; fi
   # shellcheck disable=SC2086  # parents is a list of -p <sha>
-  mine=$(g commit-tree "$tree" $parents -m "$CLONE: the tooling state at $(date -u +%FT%TZ)" 2>"$ERR") || return 2
-  g update-ref "refs/heads/$CLONE" "$mine"
+  mine=$(g commit-tree "$tree" $parents -m "$TREE: the tooling state at $(date -u +%FT%TZ)" 2>"$ERR") || return 2
+  g update-ref "refs/heads/$TREE" "$mine"
 }
 
 if [ "$ACTION" = restore ]; then
   fetch "$FROM"; rc=$?
   [ "$rc" = 2 ] && finish "failed: $REMOTE was not reached: $(why)" 1
-  # a clone of another name (a replacement container's) asks its own branch: the message names the ones there are, with the form
+  # a branch the repository does not hold (a replacement container's first restore, a mistyped FROM): the message names the ones there are, with the form
   # that restores one (474 T10; rehearsed 2026-11-26, it said only 'no branch <name>')
   if [ "$rc" = 1 ]; then
     held=$(g ls-remote --heads "$REMOTE" 2>/dev/null | sed 's|.*refs/heads/||' | paste -sd ' ' -)
@@ -178,33 +179,33 @@ if [ "$ACTION" = restore ]; then
   finish "restored $FROM: $ANSWERS answers new here, $LINES log lines new here, $RECORDS records new here; every answer both hold keeps the newer record"
 fi
 
-# push. A mirror that has never seen its branch (a fresh clone, a replacement container) takes the remote's state in first, so its
+# push. A mirror that has never seen its branch (a fresh checkout, a replacement container) takes the remote's state in first, so its
 # first commit removes nothing the branch holds.
-if ! g rev-parse -q --verify "refs/remotes/state/$CLONE" >/dev/null; then
-  fetch "$CLONE"; rc=$?
+if ! g rev-parse -q --verify "refs/remotes/state/$TREE" >/dev/null; then
+  fetch "$TREE"; rc=$?
   [ "$rc" = 2 ] && finish "failed: $REMOTE was not reached: $(why)"
-  if [ "$rc" = 0 ]; then merge_in "refs/remotes/state/$CLONE" || finish "failed: the merge of the remote's $CLONE stopped: $(why)"; fi
+  if [ "$rc" = 0 ]; then merge_in "refs/remotes/state/$TREE" || finish "failed: the merge of the remote's $TREE stopped: $(why)"; fi
 fi
 commit; rc=$?
 [ "$rc" = 2 ] && finish "failed: the commit into $M stopped: $(why)"
-if [ "$rc" = 1 ] && [ "$(g rev-parse -q --verify "refs/remotes/state/$CLONE")" = "$(g rev-parse -q --verify "refs/heads/$CLONE")" ]; then finish "unchanged - nothing to push"; fi
+if [ "$rc" = 1 ] && [ "$(g rev-parse -q --verify "refs/remotes/state/$TREE")" = "$(g rev-parse -q --verify "refs/heads/$TREE")" ]; then finish "unchanged - nothing to push"; fi
 send() {
-  local theirs; theirs=$(g rev-parse -q --verify "refs/remotes/state/$CLONE")
+  local theirs; theirs=$(g rev-parse -q --verify "refs/remotes/state/$TREE")
   # the bytes a push sends, for the log: the thin pack over what the remote holds, built once more (about 2 s of a detached run); a
   # branch's first push, the whole state, is not packed twice - its size is the mirror's pack, read below
-  FIRST=""; if [ -n "$theirs" ]; then BYTES=$(printf '%s\n' "refs/heads/$CLONE" "^$theirs" | g pack-objects --thin --revs --stdout -q 2>/dev/null | wc -c); else FIRST=1; fi
-  g push -q "$REMOTE" "refs/heads/$CLONE:refs/heads/$CLONE" 2>"$ERR" && g update-ref "refs/remotes/state/$CLONE" "refs/heads/$CLONE"
+  FIRST=""; if [ -n "$theirs" ]; then BYTES=$(printf '%s\n' "refs/heads/$TREE" "^$theirs" | g pack-objects --thin --revs --stdout -q 2>/dev/null | wc -c); else FIRST=1; fi
+  g push -q "$REMOTE" "refs/heads/$TREE:refs/heads/$TREE" 2>"$ERR" && g update-ref "refs/remotes/state/$TREE" "refs/heads/$TREE"
 }
 if ! send; then
-  # refused or unreached: if the branch moved under us (another container on this clone's name), take its state in and push on top
-  first=$(why); before=$(g rev-parse -q --verify "refs/remotes/state/$CLONE")
-  fetch "$CLONE" || finish "failed: the push to $REMOTE: $first"
-  [ "$(g rev-parse -q --verify "refs/remotes/state/$CLONE")" != "$before" ] || finish "failed: the push to $REMOTE: $first"
-  merge_in "refs/remotes/state/$CLONE" || finish "failed: the merge of the remote's $CLONE stopped: $(why)"
+  # refused or unreached: if the branch moved under us (another container on this branch), take its state in and push on top
+  first=$(why); before=$(g rev-parse -q --verify "refs/remotes/state/$TREE")
+  fetch "$TREE" || finish "failed: the push to $REMOTE: $first"
+  [ "$(g rev-parse -q --verify "refs/remotes/state/$TREE")" != "$before" ] || finish "failed: the push to $REMOTE: $first"
+  merge_in "refs/remotes/state/$TREE" || finish "failed: the merge of the remote's $TREE stopped: $(why)"
   commit; [ $? = 2 ] && finish "failed: the commit into $M stopped: $(why)"
   send || finish "failed: the push to $REMOTE, after merging the branch's new state: $(why)"
 fi
 # the mirror kept small: each commit's loose blobs (the logs' last segments) packed against what it holds, off the landing's path
 g repack -adq 2>/dev/null || :
 [ -z "$FIRST" ] || BYTES=$(du -sb "$M/objects/pack" 2>/dev/null | cut -f1)
-finish "pushed $CLONE ($BYTES bytes sent)"
+finish "pushed $TREE ($BYTES bytes sent)"

@@ -82,6 +82,8 @@ N=$(grep -c '^l7r-events/451-x.jsonl/' <<< "$TREE")
 seen "$TREE" '\.tmp' && no "a half-written .tmp file was pushed" "$TREE" || ok "no .tmp file is pushed"
 [ -d "$A/.git/tooling-state.git" ] && ! grep -q 'x-access-token\|token' "$A/.git/tooling-state.git/config" && ok "the mirror is under the common .git, no credential in its config" || no "the mirror's config"
 seen "$(tail -1 "$A/.git/tooling-state.log")" '"action": "push".*"outcome": "pushed' && ok "the run is logged" || no "the run is logged" "$(tail -1 "$A/.git/tooling-state.log" 2>&1)"
+seen "$(tail -1 "$A/.git/tooling-state.log")" '"tree": "coordinator", "branch": "coordinator"' && ! seen "$(tail -1 "$A/.git/tooling-state.log")" '"clone"' && ok "the log line names the coordinator's tree, no clone field (476 T90)" || no "the log line names the coordinator's tree" "$(tail -1 "$A/.git/tooling-state.log" 2>&1)"
+seen "$(run "$A/$CO" 2>&1)" 'restore \[--if-fresh\] \[<branch>\]' && ok "the usage names a branch, not a clone (476 T90)" || no "the usage names a branch" "$(run "$A/$CO" 2>&1)"
 [ -e "$A/.git/tooling-state.stage" ] && no "the staging copy is left on disk" || ok "the staging copy is removed"
 
 echo "2. nothing changed: nothing pushed"
