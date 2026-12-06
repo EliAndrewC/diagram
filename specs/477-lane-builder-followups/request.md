@@ -18,4 +18,10 @@ The GM, the same message, on features left with no open work (verbatim):
 
 > Also, you mentioned that there were six features with no open tasks. So does that mean that we have a tooling deficiency in which features are not getting closed out when their tasks are all done? Or I guess even looked at to see if their tasks are all done? That seems like something that maybe should happen automatically in the tooling. Like if the last task is clicked and checked off or whatever, then that automatically causes someone to look at it and see whether that means that the feature is done, and then close it out if it is. I don't know if that would be you as the orchestrator or if that would be a different subagent, but is that something that we are missing that we need?
 
+The GM, 2026-12-06 14:51 UTC (verbatim, the coordinating session's transcript), on features 385, 413, 431, 450 and 453, whose only open box was the GM review:
+
+> Do those five features have actual questions which are waiting for my review? Or is it just that there was, at some point, something escalated as needing my review, but when you look at it now, it seems obvious that I don't actually need to be asked?
+
+The session answered that none had a row waiting and that such a feature would close itself (T04); he did not object.
+
 This feature was asked for by the GM, so it is approved by the asking (the GM 2026-10-18: *"you should treat features that I have asked to be filed as automatic approval, and therefore you should not ask in the future"*).
