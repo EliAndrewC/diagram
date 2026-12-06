@@ -85,7 +85,7 @@ fn quoted(slug: &str) -> String {
     out
 }
 
-/// The clone's answer records: `RECORD_CHECKS_DIR` (a test's throwaway store), else its git dir.
+/// The repository's answer records: `RECORD_CHECKS_DIR` (a test's throwaway store), else its git dir.
 #[must_use]
 pub fn store(root: &Path) -> PathBuf {
     store_given(root, record_checks_dir())
@@ -408,8 +408,8 @@ fn sibling_stores(root: &Path) -> Vec<PathBuf> {
 
 /// [`sibling_stores`] with `RECORD_CHECKS_DIR` given: a test's throwaway store has no siblings. Read through the layout resolver
 /// (463 T057): the session clones standing under the main checkout's `.clones`, each by its own common directory - so a tree
-/// sharing this one's (a builder's `<clone>-b1`) is no sibling - in either shape; none for a clone shape's repository standing in
-/// no `.clones` (a scratch world, the mirror itself).
+/// sharing this one's (a builder's `.worktrees/<role>`) is no sibling; none for a repository whose registry names no coordinator
+/// (a scratch world).
 pub(super) fn siblings_given(root: &Path, named: Option<std::ffi::OsString>) -> Vec<PathBuf> {
     if !named.is_none_or(|d| d.is_empty()) {
         return Vec::new();

@@ -16,6 +16,7 @@ use crate::record::delta::Delta;
 fn entry_base(root: &Path) -> String {
     Delta::new(root).entry_base()
 }
+
 use crate::record::modals;
 use crate::record::testkit::{commit, edit_everything, git, put, record, record_at, PAGE, WELL};
 
@@ -122,6 +123,7 @@ mod noted;
 mod rerun;
 // the stores read through the layout resolver (463 T057)
 mod layout;
+use layout::checkout_at;
 
 #[test]
 fn the_store_keeps_every_answer_and_settles() {
@@ -252,10 +254,10 @@ fn an_outside_note_is_filed_only_where_it_names_a_wrong_outcome_its_reader_meets
 #[test]
 fn an_answer_elsewhere_or_under_an_older_formula_still_answers() {
     let base = crate::checks::scratch("owed-adopt");
-    let root = record_at(&base.join(".clones/main"));
+    let root = checkout_at(&base);
     edit_everything(&root);
     let rows = units(&root, None, None, &FAMILIES, "").unwrap();
-    let sib = base.join(".clones/sib/.git/record-checks");
+    let sib = root.join(".clones/sib/.git/record-checks");
     let rf = rows
         .iter()
         .find(|u| u.slug == "record-format:0094")
@@ -274,12 +276,12 @@ fn an_answer_elsewhere_or_under_an_older_formula_still_answers() {
 }
 
 /// A depiction answered under the formula before amendment 1, or under amendment 1's, still answers; a record of another unit, or of
-/// no time or an old one, answers neither. Split from the test above, in the same clone layout and edits (feature 449 T164: the one
+/// no time or an old one, answers neither. Split from the test above, in the same layout and edits (feature 449 T164: the one
 /// test took 128 ms, over FR-008's tenth of a second).
 #[test]
 fn a_depiction_answered_under_an_older_formula_still_answers() {
     let (base, now) = well_redrawn("owed-adopt-formula");
-    let root = base.join(".clones/main");
+    let root = base.join("diagram");
     let well = modals::find(&now, "hamlet/well").unwrap();
     let slug = "modal-depiction:hamlet/well";
     let s = store(&root);
@@ -314,11 +316,11 @@ fn a_depiction_answered_under_an_older_formula_still_answers() {
     }
 }
 
-/// The clone layout and edits of [`an_answer_elsewhere_or_under_an_older_formula_still_answers`], the hamlet well's depiction redrawn and
+/// The layout and edits of [`an_answer_elsewhere_or_under_an_older_formula_still_answers`], the hamlet well's depiction redrawn and
 /// committed, its store made as the answers before the split made it; the pop-ups now.
 fn well_redrawn(tag: &str) -> (crate::checks::TempDir, Vec<modals::Modal>) {
     let base = crate::checks::scratch(tag);
-    let root = record_at(&base.join(".clones/main"));
+    let root = checkout_at(&base);
     edit_everything(&root);
     put(&root, WELL, "Name: Well\nAbout: A well in the yard.\n\nIt is deep.\nGuesses: - a guess\n  continued\n- another\nEntry: research/questions/0094-trade.html\nDepiction: Drawn square now.\nDrawing: research/questions/0094-trade.drawing.html\n");
     commit(&root, "the well redrawn");
@@ -332,7 +334,7 @@ fn well_redrawn(tag: &str) -> (crate::checks::TempDir, Vec<modals::Modal>) {
 #[test]
 fn a_depiction_answered_under_amendment_1_is_not_unanswered() {
     let (base, now) = well_redrawn("owed-adopt-unanswered");
-    let root = base.join(".clones/main");
+    let root = base.join("diagram");
     let well = modals::find(&now, "hamlet/well").unwrap();
     let slug = "modal-depiction:hamlet/well";
     let rec = json!({"unit": slug, "answered": [modals::amendment1_depiction_fingerprint(&root, well).unwrap()], "utc": "2099-01-01T00:00:00Z"});
@@ -569,9 +571,9 @@ fn the_store_and_its_siblings_with_the_test_variable_given() {
     let unnamed = l7r_shared::env::Rooted::with(&*root, &[]);
     assert!(super::answers::store_in(&unnamed).ends_with(".git/record-checks"));
     let base = top.join("sib");
-    let main = record_at(&base.join(".clones/main"));
-    std::fs::create_dir_all(base.join(".clones/sib/.git/record-checks")).unwrap();
-    std::fs::create_dir_all(base.join(".clones/bare")).unwrap();
+    let main = checkout_at(&base);
+    std::fs::create_dir_all(main.join(".clones/sib/.git/record-checks")).unwrap();
+    std::fs::create_dir_all(main.join(".clones/bare")).unwrap();
     assert_eq!(siblings_given(&main, None).len(), 1);
     assert!(siblings_given(&main, Some("/t".into())).is_empty());
     assert_eq!(entry_base(&main), git(&main, &["rev-parse", "HEAD"]));
