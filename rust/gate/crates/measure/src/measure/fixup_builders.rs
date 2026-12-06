@@ -148,7 +148,10 @@ fn steps_text(s: &Steps, marks: &[Was]) -> String {
         let each: Vec<String> = by
             .iter()
             .zip(marks)
-            .map(|(l, w)| format!("{} {} {}", short(&l.krate), min(l.secs), was_text(w)))
+            .map(|(l, w)| {
+                let kept = if l.kept { " kept" } else { "" };
+                format!("{} {}{kept} {}", short(&l.krate), min(l.secs), was_text(w))
+            })
             .collect();
         parts.push(format!("lint --fix {} ({})", min(*whole), each.join(", ")));
     }

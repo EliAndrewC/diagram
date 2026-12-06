@@ -13,9 +13,18 @@
 //! strict lint after the format is what does: a call's exit 0 says its crates now lint clean and are formatted, which the lane's
 //! head start reads to take its commit as the batch's fix-up with no builder (the lane crate's `fixup/head.rs`). Every call takes
 //! the small lane, as a lint pass does (461 T258; one crate alone measured 0.08-0.66 GiB, `dev/measurements/2026-11-27/lint-memory/`).
+//!
+//! EACH CRATE'S VERDICT ON A PHASE LINE (468 T269): once a crate's verdict is known the call writes one `Phase` line, step
+//! [`STEP`], its span the crate's whole turn, its code the crate's and its `verdict` `clean`, `red` or `kept` (468 T262's skip of a
+//! crate whose strict lint stands green, [`verdict`]). `measure fixup-builders` reads it to tell a crate clean inside a red lint-only
+//! run, and to see a skipped crate at all. WHY: until then it saw only the run's own ending or a `lints clean` line the builder happened
+//! to show - r273's land at its run 2 (1.7 min) read `first` where 468 T252 read it clean from the log the builder later removed
+//! (`dev/measurements/2026-12-06/468-t266-fixup-lint-unchanged/results.md`). The readers book the step to no category: its seconds
+//! are its `lint` and `format` lines' already.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use std::time::SystemTime;
 
 use super::super::run::{cargo_small, Ran};
 use super::super::{assertline, crates, shown, World};
@@ -34,6 +43,32 @@ pub(in crate::rustc) fn allowed(held: &[&str]) -> Vec<String> {
     held.iter()
         .flat_map(|l| ["-A".to_owned(), format!("clippy::{l}")])
         .collect()
+}
+
+/// The step of a crate's verdict line (468 T269, the module's doc).
+pub(in crate::rustc) const STEP: &str = "lint-fix";
+
+/// A crate's verdict by its code: `kept` where its fix was skipped (468 T262), else `clean` on 0 and `red` on any other.
+pub(in crate::rustc) fn verdict(code: i32, kept: bool) -> &'static str {
+    match (kept, code) {
+        (true, _) => "kept",
+        (false, 0) => "clean",
+        (false, _) => "red",
+    }
+}
+
+/// A crate's verdict line (468 T269): its turn from `began`, its code and [`verdict`].
+pub(in crate::rustc) fn said(
+    world: &World,
+    manifest: &Path,
+    began: SystemTime,
+    code: i32,
+    kept: bool,
+) {
+    let mut fields = serde_json::Map::new();
+    fields.insert("crates".into(), serde_json::json!([shown(world, manifest)]));
+    fields.insert("verdict".into(), serde_json::json!(verdict(code, kept)));
+    super::super::phase::wrote_with(world, STEP, (began, code), fields);
 }
 
 /// The Rust sources under `dir` (no `target`, no dot directory) with their bytes, as a crate's fix found them (468 T238).
@@ -119,7 +154,9 @@ pub(in crate::rustc) fn run(world: &World, named: &[String]) -> Reply {
     let (mut stdout, mut stderr, mut bad) = (String::new(), String::new(), 0);
     for manifest in &found {
         let dir = shown(world, manifest);
+        let began = SystemTime::now();
         let (code, why) = fixed(world, manifest);
+        said(world, manifest, began, code, false);
         if code == 0 {
             let _ = writeln!(
                 stdout,

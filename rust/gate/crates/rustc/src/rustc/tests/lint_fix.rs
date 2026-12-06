@@ -202,3 +202,41 @@ fn a_crate_still_red_in_a_lint_alone_keeps_its_fixes() {
         "fixed\n"
     );
 }
+
+#[test]
+fn each_crate_s_verdict_is_written_on_a_phase_line_of_its_own() {
+    // 468 T269: `measure fixup-builders` reads a crate clean inside a red lint-only run from this line, not from the builder's output;
+    // its code the failed step's own, clippy's 101
+    let (root, ..) = two_crates();
+    let body = "case \"$*\" in clippy*/rust/a/*) exit 101;; esac\nexit 0";
+    let world = world_with(&root, body);
+    let done = dispatch(
+        &world,
+        &words(&["lint", "--fix", "--crate", "rust/a rust/b"]),
+    );
+    assert_eq!(done.code, 1);
+    let said: Vec<(String, String, i64)> = super::phases::phases(&root)
+        .iter()
+        .filter(|l| l["step"] == "lint-fix")
+        .map(|l| {
+            let krate = l["crates"][0].as_str().unwrap_or_default().to_owned();
+            let verdict = l["verdict"].as_str().unwrap_or_default().to_owned();
+            (krate, verdict, l["code"].as_i64().unwrap_or(-1))
+        })
+        .collect();
+    let want = [("rust/a", "red", 101), ("rust/b", "clean", 0)];
+    let want: Vec<(String, String, i64)> = want
+        .iter()
+        .map(|(k, v, c)| ((*k).to_owned(), (*v).to_owned(), *c))
+        .collect();
+    assert_eq!(said, want);
+}
+
+#[test]
+fn a_verdict_is_clean_red_or_kept() {
+    use crate::rustc::lint::fix::verdict;
+    assert_eq!(verdict(0, false), "clean");
+    assert_eq!(verdict(101, false), "red");
+    // 468 T262's skip of a crate whose strict lint stands green: kept, whatever code it was asked with
+    assert_eq!(verdict(0, true), "kept");
+}

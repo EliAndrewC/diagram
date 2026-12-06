@@ -11,6 +11,9 @@ use serde_json::Value;
 /// four of 2026-12-06 came 2.1 to 5.4 s after theirs.
 const LAUNCH_S: f64 = 300.0;
 
+/// The step of a crate's verdict line, `lint --fix`'s (468 T269, `rustc/lint/fix.rs`'s `STEP`).
+const VERDICT: &str = "lint-fix";
+
 /// The steps that end a crate-checks run's `lint --fix`: its first build, test or cover line.
 const HEAVY: [&str; 4] = ["build", "test", "cover-build", "cover-run"];
 
@@ -259,6 +262,8 @@ pub struct Phase {
     pub t1: f64,
     pub krate: String,
     pub make: String,
+    /// A `lint-fix` line's crate verdict - `clean`, `red` or `kept` (468 T269, `rustc/lint/fix.rs`) - None on any other line.
+    pub verdict: Option<String>,
 }
 
 /// The `Phase` lines of each of `sids` in the `*.jsonl` files of `events` changed at or after `since`, each sorted by its start.
@@ -297,6 +302,7 @@ pub fn phases(events: &Path, sids: &[String], since: f64) -> BTreeMap<String, Ve
                 t1: t("t1"),
                 krate: v["crates"][0].as_str().unwrap_or_default().to_owned(),
                 make: v["make"].as_str().unwrap_or_default().to_owned(),
+                verdict: v["verdict"].as_str().map(str::to_owned),
             });
         }
     }
@@ -338,7 +344,9 @@ pub struct Steps {
 /// and whether it ended CLEAN - its strict lint green: the run's first build began (`make crate-checks` stops at its first red step,
 /// so its whole lint step was green), the run itself ended green, or its result names the crate clean. A red lint-only run tells no
 /// other crate clean, as its output mostly does not reach the transcript (a builder sends it to a file); a `slot-small` line's code
-/// is no help, 2 there meaning a wait for a wide slot (451 T425), not a red.
+/// is no help, 2 there meaning a wait for a wide slot (451 T425), not a red. SINCE 468 T269 a crate's verdict line (`lint-fix`,
+/// `rustc/lint/fix.rs`) is read first: its span is the crate's, and its verdict says clean, red or KEPT - 468 T262's skip, a crate
+/// that ran no pass and so has no `slot-small` line - in place of the rules above.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Lint {
     pub krate: String,
@@ -346,6 +354,8 @@ pub struct Lint {
     pub start: f64,
     pub end: f64,
     pub clean: bool,
+    /// Kept by 468 T262's skip: its strict lint stood green and no pass ran (its verdict line says `kept`, 468 T269).
+    pub kept: bool,
 }
 
 /// The steps of `run` from its builder's `Phase` lines: those of its own make targets starting inside its span (no end: the last such
@@ -364,37 +374,62 @@ pub fn steps(run: &Run, all: &[Phase]) -> Steps {
         .filter(|p| HEAVY.contains(&p.step.as_str()))
         .map(|p| p.t0)
         .reduce(f64::min);
+    let before = |p: &&&Phase| heavy.is_none_or(|h| p.t0 < h);
+    let said: Vec<&&Phase> = inside
+        .iter()
+        .filter(|p| p.step == VERDICT)
+        .filter(before)
+        .collect();
+    // a crate with a verdict line is spanned by it (468 T269); the rest from their `slot-small` lines, as before it
     let small: Vec<&&Phase> = inside
         .iter()
-        .filter(|p| p.step == "slot-small" && heavy.is_none_or(|h| p.t0 < h))
+        .filter(|p| p.step == "slot-small" && !said.iter().any(|v| v.krate == p.krate))
+        .filter(before)
         .collect();
     let clean = heavy.is_some() || (end.is_some() && run.green);
-    let lint = small.first().map(|first| {
+    let first = small.iter().chain(&said).map(|p| p.t0).reduce(f64::min);
+    let lint = first.map(|first| {
         let lint_end = heavy.unwrap_or(stop);
         let mut by: Vec<Lint> = Vec::new();
-        let mut marks: Vec<(&str, f64)> = Vec::new();
+        let mut starts: Vec<(&str, f64)> = Vec::new();
         for p in &small {
-            if marks.last().is_none_or(|(k, _)| *k != p.krate) {
-                marks.push((&p.krate, p.t0));
+            if starts.last().is_none_or(|(k, _)| *k != p.krate) {
+                starts.push((&p.krate, p.t0));
             }
         }
-        for (i, (k, t)) in marks.iter().enumerate() {
-            let next = marks.get(i + 1).map_or(lint_end, |m| m.1);
-            match by.iter_mut().find(|have| have.krate == *k) {
+        let ends = starts.iter().skip(1).map(|m| m.1).chain([lint_end]);
+        let mut marks: Vec<(&str, f64, f64)> = starts
+            .iter()
+            .zip(ends)
+            .map(|((k, t), e)| (*k, *t, e))
+            .collect();
+        marks.extend(said.iter().map(|p| (p.krate.as_str(), p.t0, p.t1)));
+        marks.sort_by(|a, b| a.1.total_cmp(&b.1));
+        for (k, t, next) in marks {
+            let verdict = said
+                .iter()
+                .rev()
+                .find(|p| p.krate == k)
+                .and_then(|p| p.verdict.as_deref());
+            match by.iter_mut().find(|have| have.krate == k) {
                 Some(slot) => {
                     slot.secs += next - t;
                     slot.end = next;
                 }
                 None => by.push(Lint {
-                    krate: (*k).to_owned(),
+                    krate: k.to_owned(),
                     secs: next - t,
-                    start: *t,
+                    start: t,
                     end: next,
-                    clean: clean || run.named_clean.iter().any(|c| c == k),
+                    clean: verdict.map_or_else(
+                        || clean || run.named_clean.iter().any(|c| c == k),
+                        |v| v != "red",
+                    ),
+                    kept: verdict == Some("kept"),
                 }),
             }
         }
-        (lint_end - first.t0, by)
+        (lint_end - first, by)
     });
     let mut parts = Vec::new();
     for (name, kinds) in [

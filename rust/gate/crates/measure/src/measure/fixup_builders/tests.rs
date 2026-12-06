@@ -431,6 +431,7 @@ fn a_run_with_no_end_and_no_lines_has_no_steps() {
         t1: 13.0,
         krate: "x/a".to_owned(),
         make: "lint-fix".to_owned(),
+        verdict: None,
     };
     let s = steps(&run, std::slice::from_ref(&line));
     // x/b, named clean, has no line in it
@@ -441,6 +442,7 @@ fn a_run_with_no_end_and_no_lines_has_no_steps() {
         start: 12.0,
         end: 13.0,
         clean: false,
+        kept: false,
     };
     assert_eq!(s.lint, Some((1.0, vec![want])));
     // the same run with its result naming x/a clean
@@ -493,6 +495,7 @@ fn lint(krate: &str, start: f64, end: f64, clean: bool) -> Lint {
         start,
         end,
         clean,
+        kept: false,
     }
 }
 
@@ -624,5 +627,78 @@ fn edits_follow_the_shell_s_directory() {
     assert_eq!(
         got,
         ["x/a/src/lib.rs", "x/b", "x/a/src/two.rs", "x/b/src/lib.rs"]
+    );
+}
+
+/// A `Phase` line at `t0`..`t1` seconds, its step, crate and verdict.
+fn said(step: &str, t0: f64, t1: f64, krate: &str, verdict: Option<&str>) -> Phase {
+    Phase {
+        step: step.to_owned(),
+        t0,
+        t1,
+        krate: krate.to_owned(),
+        make: "lint-fix".to_owned(),
+        verdict: verdict.map(str::to_owned),
+    }
+}
+
+#[test]
+fn a_crate_s_verdict_line_tells_it_clean_in_a_red_run_and_shows_a_kept_crate() {
+    // 468 T269: a red lint-only run, its output not in the transcript - x/a's verdict line says clean, x/b's red, and x/c, kept by
+    // 468 T262's skip, ran no pass (no slot-small line) and is seen by its verdict line alone
+    let run = Run {
+        start: 0.0,
+        end: Some(100.0),
+        targets: "lint-fix".to_owned(),
+        crates: Vec::new(),
+        how: "done".to_owned(),
+        killed: false,
+        green: false,
+        named_clean: Vec::new(),
+    };
+    let lines = [
+        said("slot-small", 10.0, 10.0, "x/a", None),
+        said("lint-fix", 9.0, 40.0, "x/a", Some("clean")),
+        said("lint-fix", 40.0, 41.0, "x/c", Some("kept")),
+        said("slot-small", 42.0, 42.0, "x/b", None),
+        said("lint-fix", 41.0, 90.0, "x/b", Some("red")),
+    ];
+    let (whole, by) = steps(&run, &lines).lint.unwrap();
+    let got: Vec<(&str, bool, bool)> = by
+        .iter()
+        .map(|l| (l.krate.as_str(), l.clean, l.kept))
+        .collect();
+    assert_eq!(
+        got,
+        [
+            ("x/a", true, false),
+            ("x/c", true, true),
+            ("x/b", false, false)
+        ]
+    );
+    assert!((whole - 91.0).abs() < 1e-9);
+    assert!((by[0].secs - 31.0).abs() < 1e-9);
+    assert!((by[1].secs - 1.0).abs() < 1e-9);
+    // a run that kept every crate ran no pass at all, and its lint is still seen
+    let kept = steps(&run, &lines[2..3]).lint.unwrap();
+    assert_eq!(kept.1.len(), 1);
+    assert!(kept.1[0].kept && kept.1[0].clean);
+}
+
+#[test]
+fn a_kept_crate_is_named_kept_in_its_run_s_steps() {
+    use super::edits::Was;
+    let kept = Lint {
+        kept: true,
+        ..lint("x/c", 0.0, 60.0, true)
+    };
+    let s = super::transcript::Steps {
+        lint: Some((120.0, vec![lint("x/a", 0.0, 60.0, true), kept])),
+        parts: Vec::new(),
+    };
+    let marks = [Was::First, Was::Unchanged { at: 1, dep: false }];
+    assert_eq!(
+        super::steps_text(&s, &marks),
+        "lint --fix 2.0 (a 1.0 first, c 1.0 kept UNCHANGED since 1)"
     );
 }
