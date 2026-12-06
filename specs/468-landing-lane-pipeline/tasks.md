@@ -54,6 +54,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T261 the lane's 45-minute fix-up ceiling line ('is its builder briefed and alive? ... brief a fresh one') fires on a fix-up builder that is alive and working: at 05:00Z 2026-12-06 it fired for lane-224's r273, whose runner-dispatched builder (pid 1092886, recorded on the dispatch line at 04:16:13Z) was alive at 45:21 and had just finished a 14-minute make lint-fix over 5 crates; read the dispatch line's pid first - alive: say so with its elapsed time and its current make target, no wake; dead with no commit: the line as now; red-first on both
       research: rendering
+- [ ] T265 lane-end's fix-up carry onto staging re-added a hunk staging already held: 7ed9cb4470 (fix-up r273 e9df6482fe's delta against the batch as carried, 464 T69) appended a second byte-identical copy of rust/guard/shared/src/builder_queue/repairs/tests/runner.rs's test a_runner_owned_repair_is_owed_a_tree_until_a_tree_holds_its_tasks (31 lines, E0428), ejecting check-1352 and costing repair r275; the carry should drop a delta hunk whose added text already stands at that place
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
