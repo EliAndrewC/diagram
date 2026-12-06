@@ -13,12 +13,19 @@
 //! strict lint after the format is what does: a call's exit 0 says its crates now lint clean and are formatted, which the lane's
 //! head start reads to take its commit as the batch's fix-up with no builder (the lane crate's `fixup/head.rs`). Every call takes
 //! the small lane, as a lint pass does (461 T258; one crate alone measured 0.08-0.66 GiB, `dev/measurements/2026-11-27/lint-memory/`).
+//!
+//! A CRATE WHOSE LINT STANDS GREEN IS NOT FIXED AGAIN (468 T262): its plain lint's kept key (`kept.rs`, `Verdict`) - the key
+//! `make crate-checks`' lint step asks - among its last greens says nothing it reads moved since a clean lint, so it has nothing to
+//! fix, and the call says so and runs no pass of it, only its format. A crate the call leaves clean keeps its key, read after its fixes and format,
+//! so the next call and the next plain lint stand on it. WHY: lane-224's fix-up r273 (2026-12-06, 81.6 min) spent 14.4 min of its
+//! 5 `make lint-fix` runs and its crate-checks' lint re-linting crates unchanged since their last clean lint
+//! (`dev/measurements/2026-12-06/468-t252-partial-rerun/results.md`). A fresh run (`FRESH=1`) stands on nothing, as the lint's.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use super::super::run::{cargo_small, Ran};
-use super::super::{assertline, crates, shown, World};
+use super::super::{assertline, crates, shown, Kept, Reads, Verdict, World};
 use crate::Reply;
 
 /// What clippy is told beside each pass to fix: its file edits taken over a tree an earlier pass or crate already changed.
@@ -80,25 +87,30 @@ fn failed(ran: &Ran, step: &str, broke: bool, found: &[(PathBuf, Vec<u8>)]) -> (
     )
 }
 
+/// The crate's format, as `make format` writes it: its exit and words where it failed. A crate whose lint stands is formatted all the
+/// same (468 T262): the lane's head start asks `lint --fix` of a crate red in `format` alone, which a lint key reading code, not
+/// whitespace, does not see.
+fn formatted(world: &World, manifest: &Path) -> (i32, String) {
+    let ran = assertline::format_crate(world, manifest);
+    let why = format!("format exit {})\n{}{}", ran.code, ran.stdout, ran.stderr);
+    (ran.code, if ran.code == 0 { String::new() } else { why })
+}
+
 /// One crate's fix: its passes with `--fix`, then its format, then its strict lint; the exit and the words of the first that failed,
 /// 0 where none did - a failure that broke the crate's build leaving its files as the call found them ([`failed`]).
-fn fixed(world: &World, manifest: &Path) -> (i32, String) {
-    let found = sources(manifest.parent().unwrap_or(&world.root));
+fn fixed(world: &World, manifest: &Path, found: &[(PathBuf, Vec<u8>)]) -> (i32, String) {
     let after = allowed(&HELD_BACK);
     let after: Vec<&str> = after.iter().map(String::as_str).collect();
     for words in super::passes(manifest) {
         let all = [words, &FIX].concat();
         let ran = cargo_small(world, &all, manifest, &after);
         if ran.code != 0 {
-            return failed(&ran, "", true, &found);
+            return failed(&ran, "", true, found);
         }
     }
-    let ran = assertline::format_crate(world, manifest);
-    if ran.code != 0 {
-        return (
-            ran.code,
-            format!("format exit {})\n{}{}", ran.code, ran.stdout, ran.stderr),
-        );
+    let (code, why) = formatted(world, manifest);
+    if code != 0 {
+        return (code, why);
     }
     // the strict lint (468 T93, the module's doc): what the fix passes' exit cannot say
     let (ran, _) = super::linted(world, manifest, None);
@@ -107,20 +119,41 @@ fn fixed(world: &World, manifest: &Path) -> (i32, String) {
             &ran,
             "still red under -D warnings after the fixes: ",
             false,
-            &found,
+            found,
         );
     }
     (0, String::new())
 }
 
-/// `lint --fix` over the crates `named`, one after another (the module's doc).
+/// `lint --fix` over the crates `named`, one after another, a crate whose lint stands green passed over and a crate left clean
+/// keeping its green (the module's doc). The tree's content ids are read again after a crate whose files the call moved, so a later
+/// crate built on it is asked by what it now reads.
 pub(in crate::rustc) fn run(world: &World, named: &[String]) -> Reply {
     let found = crates(&world.root, named);
+    let mut inputs = Kept::read(world, "lint", Reads::Source, &found);
     let (mut stdout, mut stderr, mut bad) = (String::new(), String::new(), 0);
     for manifest in &found {
         let dir = shown(world, manifest);
-        let (code, why) = fixed(world, manifest);
-        if code == 0 {
+        let at = manifest.parent().unwrap_or(&world.root);
+        let before = sources(at);
+        let stands = Verdict::ask(world, "lint", manifest, Some(&inputs)).1;
+        let (code, why) = if stands {
+            formatted(world, manifest)
+        } else {
+            fixed(world, manifest, &before)
+        };
+        if sources(at) != before {
+            inputs = Kept::read(world, "lint", Reads::Source, &found);
+        }
+        if code == 0 && stands {
+            let _ = writeln!(
+                stdout,
+                "rust-checks: lint --fix on {dir}: lint unchanged - its last green result stands, nothing to fix; formatted"
+            );
+        } else if code == 0 {
+            Verdict::ask(world, "lint", manifest, Some(&inputs))
+                .0
+                .keep();
             let _ = writeln!(
                 stdout,
                 "rust-checks: lint --fix on {dir}: clippy's machine fixes applied, then formatted, and the crate lints clean"
