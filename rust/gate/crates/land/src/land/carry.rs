@@ -647,12 +647,12 @@ fn skipped_empty(root: &Path) -> Result<bool, String> {
 /// subject in HEAD, which an empty pick never leaves there, so its ref stayed and the task was refused its next tree though
 /// its work was in HEAD.
 ///
-/// ONLY IN THE CLONE (451 T404): refs are shared by every worktree of a clone, so a carry run in a linked worktree - a pool tree, a
-/// builder's scratch - would delete the ref of a done commit the clone's HEAD still lacks, and `make builder-trees` would list it no
-/// more. A carry that ran anywhere but the clone's main worktree keeps the ref and says so. The main worktree, not "the clone's
-/// HEAD holds a commit of its author's time and subject" (`builder_done`'s test): an empty pick leaves no such commit, and its
-/// ref is spent in the clone all the same (451 T397). But a FIX-UP WHOSE BATCH THE LANE ENDED (468 T62, `ended_fixup`) waits on no
-/// carry into the clone: from any tree its refs are parked at `refs/l7r/fixup-ended/<batch>` (T58's `folded::park`).
+/// ONLY IN THE CARRY'S TREE (451 T404; the layout resolver's `carry_tree`, the coordinator's, 463 T047): refs are shared by every
+/// worktree of the repository, so a carry run in another tree - a pool tree, a builder's scratch, the main checkout - would delete
+/// the ref of a done commit the coordinator's HEAD still lacks, and `make builder-trees` would list it no more. A carry that ran
+/// anywhere else keeps the ref and says so. That tree, not "the coordinator's HEAD holds a commit of its author's time and subject"
+/// (`builder_done`'s test): an empty pick leaves no such commit, and its ref is spent there all the same (451 T397). But a FIX-UP
+/// WHOSE BATCH THE LANE ENDED (468 T62, `ended_fixup`) waits on no carry into the coordinator's tree: from any tree its refs are parked at `refs/l7r/fixup-ended/<batch>` (T58's `folded::park`).
 fn spent(root: &Path, sha: &str) -> Result<String, String> {
     let mut refs: Vec<String> = kept_at(root, sha)?.into_iter().map(|r| r.refname).collect();
     refs.dedup();

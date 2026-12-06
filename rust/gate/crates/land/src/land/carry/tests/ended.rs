@@ -1,5 +1,5 @@
 //! RED FIRST (468 T62, lane-78's r124): a fix-up handed in after the lane ended its batch, carried from a pool tree (463 T125's
-//! carry of 02c17b77dc as d843609b5f), kept its done refs for a carry into the clone that never comes - its batch is gone - so its
+//! carry of 02c17b77dc as d843609b5f), kept its done refs for a carry into the coordinator's tree that never comes - its batch is gone - so its
 //! tasks read as waiting on a carry for good. The carry of such a commit, from any tree, parks them at `refs/l7r/fixup-ended/<batch>`.
 
 use l7r_gate_core::ci::fixtures::{git, put};
@@ -51,13 +51,13 @@ fn an_ended_batch_s_fix_up_carried_from_a_pool_tree_is_parked_off_its_done_refs(
             &scratch.to_string_lossy(),
         ],
     );
-    // its batch still awaiting it: the ref stays for the clone's carry, as any done commit's
+    // its batch still awaiting it: the ref stays for the coordinator's carry, as any done commit's
     lane(&common, &sha, false);
     let said = cli(&[String::new(), sha.clone()], &scratch);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     has(&said.stdout, "refs/l7r/done/9001-T01 kept\n");
     assert_eq!(waiting(&root), "refs/l7r/done/9001-T01");
-    // ended, but its parking ref cannot be written (a ref stands below it): nothing parked, the ref kept for the clone's carry
+    // ended, but its parking ref cannot be written (a ref stands below it): nothing parked, the ref kept for the coordinator's carry
     lane(&common, &sha, true);
     let blocker = format!("{KEPT}lane-78/x");
     git(&root, &["update-ref", &blocker, &sha]);

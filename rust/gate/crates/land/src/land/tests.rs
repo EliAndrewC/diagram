@@ -350,8 +350,8 @@ pub(super) fn has(hay: &str, needle: &str) {
     assert!(hay.contains(needle), "{needle:?} is not in:\n{hay}");
 }
 
-/// A clone of a bare origin holding `specs/449-x/tasks.md`, the stub tools, the landing with its output captured: a copy of
-/// [`template`], its remote named.
+/// A checkout of a bare origin holding `specs/449-x/tasks.md`, the registry naming it the coordinator's tree
+/// ([`layout::coordinator`]), the stub tools, the landing with its output captured: a copy of [`template`], its remote named.
 pub(super) fn fx(tag: &str) -> Fx {
     let dir = scratch(tag);
     copy_tree(template(), &dir);
@@ -367,6 +367,7 @@ pub(super) fn fx(tag: &str) -> Fx {
         ),
     )
     .unwrap();
+    layout::coordinator(&root);
     let stub = dir.join("stub");
     let scripts = dir.join("tree/scripts");
     let bin = dir.join("bin");
@@ -412,6 +413,7 @@ impl super::Clock for Stepped {
 
 mod bundle;
 mod fix;
+mod layout;
 mod mixed;
 mod ticked;
 mod tickless;
@@ -980,21 +982,4 @@ fn a_landing_reads_its_own_escapes_and_logs_to_the_census() {
     );
     let read = (own.boxes, own.arbiter_ok, none.boxes, none.arbiter_ok);
     assert_eq!(read, (true, true, false, false));
-}
-
-/// 463 T047, RED FIRST: where git named no git directory, a worktree (its `.git` a FILE, as every tree of the develop branch layout)
-/// had `<tree>/.git`; now the resolver's common directory, and a failed ask's words are never taken for a path.
-#[test]
-fn a_worktree_s_git_dir_where_git_said_none_is_the_resolver_s_common_dir() {
-    let (dir, root) = super::unfinished::tests::repo("land-git-dir-file");
-    let (wt, none) = (dir.join(".worktrees/land"), dir.join("none"));
-    std::fs::create_dir_all(&none).unwrap();
-    git(&root, &["worktree", "add", "-q", wt.to_str().unwrap()]);
-    let common = std::fs::canonicalize(root.join(".git")).unwrap();
-    let fatal = "fatal: not a git repository\n";
-    assert_eq!(super::git_dir_of(0, "/g\n", &wt), Ok(PathBuf::from("/g")));
-    assert_eq!(super::git_dir_of(0, "  \n", &wt), Ok(common.clone()));
-    assert_eq!(super::git_dir_of(128, fatal, &wt), Ok(common));
-    let no = super::git_dir_of(128, fatal, &none).unwrap_err();
-    assert!(no.ends_with(" is no git tree: fatal: not a git repository"));
 }

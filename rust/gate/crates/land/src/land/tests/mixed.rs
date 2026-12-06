@@ -287,6 +287,7 @@ fn main_reads_several_features_and_refuses_a_task_of_none_or_a_feature_it_cannot
     assert_eq!(count(&events, "\"step\":\"end\""), 2, "{events}");
     // ...and both features' groups reach the landing: 450's unreadable tasks file raises in the first pass, 449's being read first
     super::super::route::tests::adopt(&fx.root, &fx.root);
+    super::layout::coordinator(&fx.root);
     std::fs::write(fx.root.join("specs/450-y/tasks.md"), [0xff]).unwrap();
     let raised = main(&["449 450", "449:T1 450:T1"]).unwrap_err();
     has(&raised, "450-y");

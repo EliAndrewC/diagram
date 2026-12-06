@@ -32,12 +32,39 @@ fn record(task: Option<&str>) -> String {
     serde_json::to_string_pretty(&json!({"tasks": tasks})).unwrap() + "\n"
 }
 
-/// A clone with a record, and a builder's linked worktree beside it.
+/// The coordinator's tree of the develop branch layout around the checkout `root`: `<root>/.worktrees/coordinator`.
+fn coordinator(root: &Path) -> PathBuf {
+    root.join(".worktrees").join("coordinator")
+}
+
+/// The develop branch layout around the checkout `root` (476 T32): the coordinator's linked worktree ([`coordinator`]) at its HEAD,
+/// kept out of the checkout's status, and the registry's entry naming it under the reserved holder, so the resolver answers
+/// [`Shape::Layout`](l7r_shared::layout::Shape::Layout) and the carry's tree is that one.
+fn layout(root: &Path) {
+    put(root, ".git/info/exclude", "/.worktrees/\n");
+    let tree = coordinator(root);
+    git(
+        root,
+        &["worktree", "add", "-q", "--detach", &tree.to_string_lossy()],
+    );
+    let entry = builder_pool::Tree {
+        tree,
+        feature: String::new(),
+        tasks: vec![builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    builder_pool::write(&root.join(".git"), &[entry]).unwrap();
+    let shape = l7r_shared::layout::Layout::of(root).unwrap().shape();
+    assert_eq!(shape, l7r_shared::layout::Shape::Layout);
+}
+
+/// A checkout with a record in the develop branch layout ([`layout`]), and a builder's linked worktree beside it.
 fn trees(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, root) = repo(tag);
     put(&root, REVIEW, &record(None));
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the record"]);
+    layout(&root);
     let builder = dir.join("builder");
     git(
         &root,
@@ -365,6 +392,7 @@ fn two_trees_filed_tasks_are_carried_with_both_boxes_and_both_stubs() {
             ),
         ],
     );
+    layout(&root);
     let trees: Vec<PathBuf> = ["one", "two"]
         .iter()
         .map(|name| {
@@ -499,7 +527,7 @@ fn the_end_refuses_a_carry_whose_files_head_does_not_hold() {
     );
 }
 
-/// `tasks` hold `tree` in the clone's pool, as a handout writes it.
+/// `tasks` hold `tree` in the repository's pool, as a handout writes it, beside the coordinator's entry.
 fn hold(root: &Path, tree: &Path, task: &str) {
     let held = builder_pool::Tree {
         tree: tree.to_path_buf(),
@@ -507,18 +535,22 @@ fn hold(root: &Path, tree: &Path, task: &str) {
         tasks: vec![task.to_owned()],
         since: String::new(),
     };
-    builder_pool::write(&root.join(".git"), &[held]).unwrap();
+    let common = root.join(".git");
+    let mut pool = builder_pool::read_all(&common);
+    pool.retain(builder_pool::Tree::coordinator);
+    pool.push(held);
+    builder_pool::write(&common, &pool).unwrap();
 }
 
-/// `make builder-done T=<task> F=9001 MSG=<subject>` run in the clone: the commit it kept under the task's ref.
+/// `make builder-done T=<task> F=9001 MSG=<subject>` run in the coordinator's tree: the commit it kept under the task's ref.
 fn done(root: &Path, task: &str, subject: &str) -> String {
     let args = [task.to_owned(), "9001".to_owned()];
-    let said = l7r_gate_task::builder_done::cli_with(&args, root, subject, "");
+    let said = l7r_gate_task::builder_done::cli_with(&args, &coordinator(root), subject, "");
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     git(root, &["rev-parse", &format!("refs/l7r/done/9001-{task}")])
 }
 
-/// The done refs the clone still keeps.
+/// The done refs the repository still keeps.
 fn waiting(root: &Path) -> String {
     git(
         root,
@@ -527,7 +559,7 @@ fn waiting(root: &Path) -> String {
 }
 
 /// THE SEQUENCE `make builder-done` EXISTS FOR (451 T394): a pool tree's work committed and the tree released by it, the tree
-/// handed out again - brought, detached, to a HEAD of the clone that has moved on - and only then the carry, which finds the commit
+/// handed out again - brought, detached, to a HEAD of the coordinator's tree that has moved on - and only then the carry, which finds the commit
 /// by nothing but the ref that kept it (every reflog expired, every unreachable object pruned). The handout is the git step a
 /// handout takes (`builder_tree`'s `bring`), not `make builder-tree`: that command starts the pre-warm and the sampler from its
 /// own program, which here is the test's. Then a second done commit carried with no tree named, and each carry's verified end -
@@ -541,11 +573,13 @@ fn a_done_commit_is_carried_by_its_ref_after_its_tree_went_to_the_next_task() {
     put(&builder, "rust/held.rs", "fn held() {}\n");
     put(&builder, TASKS_MD, &with_line("T270"));
     let sha = done(&root, "T01", "9001 T01: the build half");
-    assert!(builder_pool::read(&root.join(".git"))[0].free());
+    let pool = builder_pool::read(&root.join(".git"));
+    assert!(pool.iter().any(|t| t.tree == builder && t.free()));
     assert!(!builder.join("rust/held.rs").exists());
-    // the clone moves on and the tree goes to its next task
-    commit(&root, "later", &[("rust/later.rs", "fn later() {}\n")]);
-    let head = git(&root, &["rev-parse", "HEAD"]);
+    // the coordinator's tree moves on and the pool tree goes to its next task
+    let tree = coordinator(&root);
+    commit(&tree, "later", &[("rust/later.rs", "fn later() {}\n")]);
+    let head = git(&tree, &["rev-parse", "HEAD"]);
     git(&builder, &["checkout", "-q", "-f", "--detach", &head]);
     hold(&root, &builder, "T02");
     put(&builder, "rust/next.rs", "fn next() {}\n");
@@ -553,7 +587,7 @@ fn a_done_commit_is_carried_by_its_ref_after_its_tree_went_to_the_next_task() {
     git(&root, &["gc", "-q", "--prune=now"]);
     let said = cli(
         &[builder.to_string_lossy().into_owned(), sha.clone()],
-        &root,
+        &tree,
     );
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     has(&said.stdout, &format!("carry: {} carried into", &sha[..10]));
@@ -563,36 +597,36 @@ fn a_done_commit_is_carried_by_its_ref_after_its_tree_went_to_the_next_task() {
     );
     assert_eq!(waiting(&root), "");
     assert_eq!(
-        std::fs::read_to_string(root.join("rust/held.rs")).unwrap(),
+        std::fs::read_to_string(tree.join("rust/held.rs")).unwrap(),
         "fn held() {}\n"
     );
     assert_eq!(
-        git(&root, &["log", "-1", "--format=%s"]),
+        git(&tree, &["log", "-1", "--format=%s"]),
         "9001 T01: the build half"
     );
     // the next task's work in the tree is untouched by the carry, and its own done commit is carried with no tree named
     assert_eq!(git(&builder, &["status", "--porcelain"]), "?? rust/next.rs");
     let next = done(&root, "T02", "9001 T02: the next task");
-    let said = cli(&[String::new(), next.clone()], &root);
+    let said = cli(&[String::new(), next.clone()], &tree);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     has(
         &said.stdout,
         &format!("carry: {} carried into", &next[..10]),
     );
-    assert!(root.join("rust/next.rs").exists());
-    assert_eq!(git(&root, &["status", "--porcelain"]), "");
+    assert!(tree.join("rust/next.rs").exists());
+    assert_eq!(git(&tree, &["status", "--porcelain"]), "");
     assert_eq!(waiting(&root), "");
     // a done commit whose changes reached HEAD by another route: the pick comes out empty, and its ref is spent all the same
     hold(&root, &builder, "T03");
     put(&builder, "rust/twice.rs", "fn twice() {}\n");
     let twice = done(&root, "T03", "9001 T03: fixed in two places");
     commit(
-        &root,
-        "the same fix, landed by the clone",
+        &tree,
+        "the same fix, landed by the coordinator",
         &[("rust/twice.rs", "fn twice() {}\n")],
     );
     assert_eq!(waiting(&root), "refs/l7r/done/9001-T03");
-    let said = cli(&[String::new(), twice.clone()], &root);
+    let said = cli(&[String::new(), twice.clone()], &tree);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     has(&said.stdout, "already holds its changes - nothing to carry");
     has(
@@ -601,19 +635,19 @@ fn a_done_commit_is_carried_by_its_ref_after_its_tree_went_to_the_next_task() {
     );
     assert_eq!(waiting(&root), "");
     // a done commit HEAD's history holds as itself: said, and its ref spent
-    git(&root, &["update-ref", "refs/l7r/done/9001-T04", "HEAD"]);
-    let said = cli(&[String::new(), "HEAD".to_owned()], &root);
+    git(&tree, &["update-ref", "refs/l7r/done/9001-T04", "HEAD"]);
+    let said = cli(&[String::new(), "HEAD".to_owned()], &tree);
     assert_eq!(said.code, 0);
     has(
         &said.stdout,
         "history - nothing to carry; no longer waiting on its carry: refs/l7r/done/9001-T04\n",
     );
-    // a commit no tree need be named for is still one the clone must hold
-    let said = cli(&[String::new(), "no-such".to_owned()], &root);
+    // a commit no tree need be named for is still one the carry's tree must hold
+    let said = cli(&[String::new(), "no-such".to_owned()], &tree);
     assert_eq!(said.code, 2);
     has(
         &said.stderr,
-        &format!("{} holds no commit no-such\n", root.display()),
+        &format!("{} holds no commit no-such\n", tree.display()),
     );
 }
 
@@ -622,11 +656,12 @@ fn a_done_commit_is_carried_by_its_ref_after_its_tree_went_to_the_next_task() {
 #[test]
 fn a_carry_s_verified_end_deletes_the_task_branch_that_kept_its_commit() {
     let (_dir, root, _builder) = trees("carry-branch");
+    let tree = coordinator(&root);
     git(
-        &root,
+        &tree,
         &["update-ref", "refs/heads/task/9001-T05+T06", "HEAD"],
     );
-    let said = cli(&[String::new(), "HEAD".to_owned()], &root);
+    let said = cli(&[String::new(), "HEAD".to_owned()], &tree);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     has(
         &said.stdout,
@@ -637,10 +672,13 @@ fn a_carry_s_verified_end_deletes_the_task_branch_that_kept_its_commit() {
 
 /// RED FIRST (451 T404): a carry run in a linked worktree - a pool tree, a builder's scratch - kept the ref of a done commit the
 /// clone still waits on only until its verified end, which deleted it in every worktree (refs are shared), so `make builder-trees`
-/// lost sight of the commit. It is spent only where the carry runs in the clone.
+/// lost sight of the commit. It is spent only where the carry runs in the carry's tree: since 463 T047 the coordinator's
+/// (`/diagram/.worktrees/coordinator`, the registry's entry), never the main checkout that holds the common directory (476 T32
+/// folded that test in here, the old shape's clone gone).
 #[test]
-fn a_carry_outside_the_clone_keeps_the_done_ref_the_clone_still_waits_on() {
+fn a_carry_outside_the_coordinator_s_tree_keeps_the_done_ref_it_still_waits_on() {
     let (dir, root, builder) = trees("carry-elsewhere");
+    let tree = coordinator(&root);
     git(&builder, &["checkout", "-q", "--detach"]);
     hold(&root, &builder, "T01");
     put(&builder, "rust/held.rs", "fn held() {}\n");
@@ -658,19 +696,20 @@ fn a_carry_outside_the_clone_keeps_the_done_ref_the_clone_still_waits_on() {
     );
     let kept = format!(
         "still waiting on its carry into {}, which this tree is not: refs/l7r/done/9001-T01 kept\n",
-        root.display()
+        tree.display()
     );
-    // carried into the scratch tree, then found in its history: the ref stays both times
+    // carried into the scratch tree, then found in its history, then carried into the main checkout: the ref stays each time
     for said in [
         cli(&[String::new(), sha.clone()], &scratch),
         cli(&[String::new(), sha.clone()], &scratch),
+        cli(&[String::new(), sha.clone()], &root),
     ] {
         assert_eq!((said.code, said.stderr.as_str()), (0, ""));
         has(&said.stdout, &kept);
     }
     assert_eq!(waiting(&root), "refs/l7r/done/9001-T01");
-    // the carry in the clone spends it
-    let said = cli(&[String::new(), sha], &root);
+    // the carry in the coordinator's tree spends it
+    let said = cli(&[String::new(), sha], &tree);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     has(
         &said.stdout,
@@ -765,51 +804,4 @@ fn a_committed_pick_with_no_conflict_after_the_clean_form_declined_is_carried() 
     super::taken::NOT_PICKED.set(false);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     assert!(root.join("rust/clean.rs").exists());
-}
-
-/// 463 T047: in the develop branch layout the carry's tree is the coordinator's (`/diagram/.worktrees/coordinator`, the registry's
-/// entry), never the main checkout that holds the common directory: a carry run in the checkout keeps the done ref, one in the
-/// coordinator's tree spends it.
-#[test]
-fn in_the_new_layout_only_the_coordinator_s_tree_spends_the_done_ref() {
-    let (_dir, root, builder) = trees("carry-layout");
-    git(&builder, &["checkout", "-q", "--detach"]);
-    hold(&root, &builder, "T01");
-    put(&builder, "rust/held.rs", "fn held() {}\n");
-    let sha = done(&root, "T01", "9001 T01: the build half");
-    let coordinator = root.join(".worktrees").join("coordinator");
-    git(
-        &root,
-        &[
-            "worktree",
-            "add",
-            "-q",
-            "--detach",
-            &coordinator.to_string_lossy(),
-        ],
-    );
-    let entry = builder_pool::Tree {
-        tree: coordinator.clone(),
-        feature: String::new(),
-        tasks: vec![builder_pool::COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    builder_pool::write(&root.join(".git"), &[entry]).unwrap();
-    let said = cli(&[String::new(), sha.clone()], &root);
-    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
-    has(
-        &said.stdout,
-        &format!(
-            "still waiting on its carry into {}, which this tree is not: refs/l7r/done/9001-T01 kept\n",
-            coordinator.display()
-        ),
-    );
-    assert_eq!(waiting(&root), "refs/l7r/done/9001-T01");
-    let said = cli(&[String::new(), sha], &coordinator);
-    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
-    has(
-        &said.stdout,
-        "; no longer waiting on its carry: refs/l7r/done/9001-T01\n",
-    );
-    assert_eq!(waiting(&root), "");
 }
