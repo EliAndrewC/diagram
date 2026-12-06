@@ -19,7 +19,7 @@
 //!
 //! THE GUARD PASSES A DECISION, NOT A WORD (470 T133; the GM 2026-12-05, his reading the session confirmed): a pick that is briefed,
 //! or held by a recorded decision - its queue line's `waits=` (a task, a GM question, a lane batch, `alone`), withdrawn, `make
-//! pool-hold`, a `SCHED_OK` naming why (remembered, 468 T163) - is no pick the policy names, so it holds nothing. A line of the final
+//! pool-hold`, a `SCHED_OK` naming why (at its own Stop alone, 470 T151) - is no pick the policy names, so it holds nothing. A line of the final
 //! message that STARTS `POOL_IDLE_OK: <reason of two words or more>` is recorded where the policy names no pick, and never clears one
 //! it names: that stop is held, its reason recorded, with the pick's brief and the routes that record why not. WHY: on 2026-12-05
 //! from ~18:40Z the coordinator ended turns with `POOL_IDLE_OK: ... nothing else can be briefed` over tasks filed since (468 T209,

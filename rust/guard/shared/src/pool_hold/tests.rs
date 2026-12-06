@@ -95,7 +95,6 @@ fn a_damaged_file_holds_nothing() {
             name: "468 T1".to_owned(),
             reason: String::new(),
             utc: String::new(),
-            state: String::new(),
         }]
     );
     // a write that fails lifts nothing
@@ -242,26 +241,22 @@ fn the_hold_on_filing_holds_each_filing_while_handouts_run() {
     assert!(hold_filed(&common, "470 T90", "t").is_err());
 }
 
-// GUARD_EDIT_OK: feature 468 T163 - a SCHED_OK's picks set aside with their state, standing while the pick reads the same
+// GUARD_EDIT_OK: feature 470 T151 - a SCHED_OK the retired rule remembered (468 T163) holds nothing, and the next write drops it
 #[test]
-fn a_pick_set_aside_stands_while_its_state_is_unchanged() {
-    let dir = crate::tempdir::TempDir::new("pool-hold-aside");
+fn a_remembered_sched_ok_holds_nothing_and_the_next_write_drops_it() {
+    let dir = crate::tempdir::TempDir::new("pool-hold-remembered");
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
-    set(&common, &parse("468 T1").unwrap(), "the GM's go", "t").unwrap();
-    let picks = [
-        ("r9".to_owned(), "cmd a".to_owned()),
-        ("468 T1".to_owned(), "cmd b".to_owned()),
-    ];
-    aside(&common, &picks, "SCHED_OK: r9 waits on its fix", "u").unwrap();
+    std::fs::write(
+        path(&common),
+        r#"{"tasks": [{"name": "468 T228", "reason": "SCHED_OK: 468 T228 waits", "utc": "u", "state": "cmd"}, {"name": "470 T1", "reason": "the GM's go", "utc": "t"}]}"#,
+    )
+    .unwrap();
     let held = read(&common);
-    assert_eq!(held.len(), 2);
-    let r9 = holding(&held, "r9").unwrap();
-    assert!(r9.stands("cmd a") && !r9.stands("cmd z"));
-    assert_eq!(holding(&held, "468 T1").unwrap().state, "cmd b");
-    // a plain hold stands whatever the state
-    set(&common, &parse("468 T1").unwrap(), "the GM's go", "t").unwrap();
-    assert!(holding(&read(&common), "468 T1")
-        .unwrap()
-        .stands("anything"));
+    assert_eq!(held.len(), 1);
+    assert!(holding(&held, "468 T228").is_none());
+    set(&common, &parse("470 T2").unwrap(), "the GM's go", "t").unwrap();
+    let text = std::fs::read_to_string(path(&common)).unwrap();
+    let dropped = !text.contains("468 T228") && !text.contains("state");
+    assert!(dropped, "{text}");
 }

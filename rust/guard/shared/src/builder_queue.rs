@@ -874,9 +874,5 @@ pub(crate) fn common_of(clone: &Path) -> PathBuf {
 mod idle;
 pub use idle::{idle, idle_past, idle_past_in};
 
-// GUARD_EDIT_OK: feature 468 T163 - the remembered SCHED_OK, its own module (the file-scale bar)
-mod remember;
-use remember::{named, remember};
-
 #[cfg(test)]
 mod tests;

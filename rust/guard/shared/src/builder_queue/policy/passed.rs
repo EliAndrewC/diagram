@@ -22,8 +22,8 @@ pub struct Passed {
 
 // GUARD_EDIT_OK: feature 468 T130 - a task the session holds for the GM's go (make pool-hold) is passed over, said with its reason
 /// THE GM'S GO NOT YET GIVEN (468 T130): each piece of `out` with a task the clone at `clone` holds by `make pool-hold`
-/// ([`crate::pool_hold`]) dropped, said in `passed` with its reason - a `SCHED_OK` remembered there while the work's command reads the
-/// same with its hand-ins (468 T163, T173); a lane repair stays, held by its id alone in the repairs' offer (`repairs::set_aside`).
+/// ([`crate::pool_hold`]) dropped, said in `passed` with its reason; a lane repair stays, held by its id alone in the repairs' offer
+/// (`repairs::set_aside`). A held task whose box is ticked is lifted from the hold first (470 T151, [`ticked`]): its go is moot.
 pub(super) fn held_over(
     out: &mut Vec<super::Work>,
     clone: &std::path::Path,
@@ -31,16 +31,23 @@ pub(super) fn held_over(
     passed: &mut Vec<Passed>,
 ) {
     let common = super::super::common_of(clone);
-    let hold = crate::pool_hold::read(&common);
-    // GUARD_EDIT_OK: feature 468 T173 - the state read as remember wrote it, its hand-ins with its command (tier finding f238)
-    // 470 T145: over the ranking's logs, never parsed again
-    let mut hand_ins = super::super::remember::HandIns::new(&common, reads.pool(), reads.lane());
+    let mut hold = crate::pool_hold::read(&common);
+    // GUARD_EDIT_OK: feature 470 T151 - a ticked task's hold lifted (468 T149 and 470 T104 held from 2026-12-04 though done)
+    let done: Vec<String> = hold
+        .iter()
+        .filter(|h| ticked(clone, reads, &h.name))
+        .map(|h| h.name.clone())
+        .collect();
+    if !done.is_empty() {
+        let _ = crate::pool_hold::clear(&common, &done);
+        hold.retain(|h| !done.contains(&h.name));
+    }
     out.retain(|w| {
-        // GUARD_EDIT_OK: feature 468 T163 - a remembered SCHED_OK stands while the work's state reads the same
-        let found = w.tasks.iter().find_map(|t| {
-            crate::pool_hold::holding(&hold, &format!("{} {t}", w.key))
-                .filter(|h| h.state.is_empty() || h.stands(&hand_ins.state(&w.key, t, &w.command)))
-        });
+        // GUARD_EDIT_OK: feature 470 T151 - a hold is make pool-hold's alone, no SCHED_OK's remembered state (468 T163 retired)
+        let found = w
+            .tasks
+            .iter()
+            .find_map(|t| crate::pool_hold::holding(&hold, &format!("{} {t}", w.key)));
         let Some(h) = found.filter(|_| !matches!(w.source, super::Source::Repair(_))) else {
             return true;
         };
@@ -53,6 +60,26 @@ pub(super) fn held_over(
         });
         false
     });
+}
+
+/// Whether the task a hold names (`468 T149`) is ticked in its feature under `clone`: its box `[x]` in `tasks.md` (as the ranking
+/// reads it) or archived in `tasks-done.md`. A lane repair's id, or a feature the clone lacks, is never ticked.
+fn ticked(clone: &std::path::Path, reads: &super::super::Reads, name: &str) -> bool {
+    let Some((key, task)) = name.split_once(' ') else {
+        return false;
+    };
+    let Some(dir) = super::dir_of(clone, key) else {
+        return false;
+    };
+    let text = reads.spec(&dir, "tasks.md")
+        + "\n"
+        + &crate::speckit::tasks::done_text(&dir).unwrap_or_default();
+    text.lines().map(str::trim_start).any(|l| {
+        l.strip_prefix("- [x] ")
+            .or_else(|| l.strip_prefix("- [X] "))
+            .and_then(|l| l.split_whitespace().next())
+            == Some(task)
+    })
 }
 
 /// The most tasks [`summary`] names under one reason before it counts the rest (a CONVENTION: a line a reader takes in at once).

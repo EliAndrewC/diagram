@@ -917,7 +917,7 @@ mod base;
 mod full;
 // GUARD_EDIT_OK: lane-161 fix-up r210 - the SessionStart hand-off through the guard, a module of its own (the file-scale bar)
 mod resume;
-// GUARD_EDIT_OK: feature 468 T163 - a SCHED_OK remembered until its pick changes, its own module (the file-scale bar)
+// GUARD_EDIT_OK: feature 470 T151 - a SCHED_OK passes its own Stop alone and writes no hold, its own module (the file-scale bar)
 mod sched;
 // GUARD_EDIT_OK: feature 470 T133 - POOL_IDLE_OK over a standing undecided pick is held, its own module (the file-scale bar)
 mod undecided;

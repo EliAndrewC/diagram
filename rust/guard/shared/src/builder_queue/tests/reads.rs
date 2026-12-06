@@ -455,12 +455,53 @@ fn a_task_held_for_the_gm_s_go_is_passed_over_and_the_next_picks_are_named() {
     let _ = dir;
 }
 
-// GUARD_EDIT_OK: feature 470 T148 - the pool-idle Stop's ranking and its remembered SCHED_OK read the Stop's one parse of the logs
-/// 470 T148, T145: a pool-idle Stop reads the lane's log and the pool's log once (`lane_wake::Reading`) - its ranking
-/// (`facts::Reads`) parsed both again, and a `SCHED_OK` remembered (`remember::on_lane`), written at one Stop and read by the
-/// ranking's `passed::held_over` at the next, parsed both a third time.
+/// 470 T151: a held task whose box is ticked - in `tasks.md`, or archived in `tasks-done.md` - is lifted from the hold at the next
+/// ranking (468 T149 and 470 T104 stood held from 2026-12-04 though done); an open task, a lane repair's id and a feature the clone
+/// lacks stay held.
 #[test]
-fn a_pool_idle_stop_parses_each_log_once_its_sched_ok_remembered_and_read() {
+fn a_ticked_task_s_hold_is_lifted_at_the_next_ranking() {
+    let (_dir, clone) = world("pool-hold-ticked", "T3 fix files=a\n", POOL);
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [ ] T3 open\n  - [x] T4 done\n- [X] T9 done\n",
+    );
+    put(&clone.join("specs/451-x/tasks-done.md"), "- [x] T5 done\n");
+    let common = clone.join(".git");
+    let names = |w: &str| {
+        w.split(' ')
+            .collect::<Vec<_>>()
+            .chunks(2)
+            .map(|c| c.join(" "))
+            .collect::<Vec<_>>()
+    };
+    crate::pool_hold::set(
+        &common,
+        &names("451 T3 451 T4 451 T5 451 T9 999 T1"),
+        "the GM's go",
+        "t",
+    )
+    .unwrap();
+    crate::pool_hold::set(&common, &["r7".to_owned()], "the GM's go", "t").unwrap();
+    let _ = policy::ranked(&clone, "");
+    let held: Vec<String> = crate::pool_hold::read(&common)
+        .into_iter()
+        .map(|h| h.name)
+        .collect();
+    assert_eq!(held, ["451 T3", "999 T1", "r7"]);
+    // nothing more ticked: the file is left as it was
+    let before = std::fs::read_to_string(crate::pool_hold::path(&common)).unwrap();
+    let _ = policy::ranked(&clone, "");
+    assert_eq!(
+        std::fs::read_to_string(crate::pool_hold::path(&common)).unwrap(),
+        before
+    );
+}
+
+// GUARD_EDIT_OK: feature 470 T148 - the pool-idle Stop's ranking reads the Stop's one parse of the logs
+/// 470 T148, T145: a pool-idle Stop reads the lane's log and the pool's log once (`lane_wake::Reading`) - its ranking
+/// (`facts::Reads`) parsed both again. Since 470 T151 a `SCHED_OK` passes its own Stop alone: the next names its pick again.
+#[test]
+fn a_pool_idle_stop_parses_each_log_once() {
     let (_dir, clone) = world("stop-reads", "T3 fix files=a\nT6 fix files=b\n", POOL);
     put(
         &clone.join("specs/451-x/tasks.md"),
@@ -481,17 +522,17 @@ fn a_pool_idle_stop_parses_each_log_once_its_sched_ok_remembered_and_read() {
         let _ = (read.lane().len(), read.pool().len());
         (v, count("lane.jsonl"), count(LOG))
     };
-    // the Stop that names the pick in a SCHED_OK remembers it
+    // the Stop that names the pick in a SCHED_OK passes it over
     let (v, lane, pool) = stop("451 T3 waits on its hand-in");
     assert!(
         matches!(&v, Verdict::Idle(i) if i.tasks == "451 T6"),
         "{v:?}"
     );
     assert_eq!((lane, pool), (1, 1));
-    // the next Stop passes it over, read from the remembered state
+    // the next Stop names it again: nothing remembered (470 T151)
     let (v, lane, pool) = stop("");
     assert!(
-        matches!(&v, Verdict::Idle(i) if i.tasks == "451 T6"),
+        matches!(&v, Verdict::Idle(i) if i.tasks == "451 T3"),
         "{v:?}"
     );
     assert_eq!((lane, pool), (1, 1));

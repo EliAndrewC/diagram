@@ -12,11 +12,13 @@
 //! repairs' offer passes it over (`builder_queue::repairs::set_aside`) - so the memory line's yield and the count no longer hold room
 //! for a repair the session cannot work. A task's name still holds no repair of it.
 //!
-//! A `SCHED_OK` REMEMBERED (468 T163, [`aside`]): each pick a Stop's `SCHED_OK` line names is kept here with that line as its reason
-//! and the pick's STATE - a task's handout command, a repair's command and ejected changes - and passed over while the pick reads the
-//! same ([`Held::stands`]); a changed pick, `make pool-hold CLEAR=1` or a tree taken for it ends it. WHY: a `SCHED_OK` satisfied one
-//! Stop only - from ~04:10Z on 2026-12-05 463 T151 (repair r224) and 470 T115 were named at alternate Stops, each a forced turn.
-// GUARD_EDIT_OK: feature 468 T163 - the doc names a repair held by its id and the remembered SCHED_OK
+//! A `SCHED_OK` WRITES NO HOLD (470 T151, retiring 468 T163's remembered `SCHED_OK`): a hold is only `make pool-hold`'s, and the line
+//! passes over the picks it names at its own Stop alone (the pool-idle guard; 470 T140's standing refusal its one wider pass). WHY: at
+//! 2026-12-05T23:33:41Z the Stop wrote 468 T228 and 470 T136 here with the line's text as the reason, and the policy passed them over
+//! as held for the GM's go until the session lifted them by hand at ~00:30Z. An entry the retired rule wrote (it carries a `"state"`)
+//! holds nothing ([`read`]) and the next write drops it; a task's hold ends with its tick (the policy's `passed::held_over`: 468 T149
+//! and 470 T104 stood held from 2026-12-04 though done).
+// GUARD_EDIT_OK: feature 470 T151 - the doc: a SCHED_OK writes no hold, a remembered one read as none, a ticked task's hold lifted
 //!
 //! A FILE THAT DOES NOT PARSE HOLDS NOTHING ([`read`]): a hold only silences a nudge, so failing open costs one block naming the pick,
 //! never work kept back unseen - the opposite of the lane's hold, whose damaged file holds (a runner started under a hand landing).
@@ -29,7 +31,7 @@ use serde_json::{json, Value};
 /// The hold's file, in the git common directory.
 pub const FILE: &str = "pool-hold.json";
 
-// GUARD_EDIT_OK: feature 468 T163 - a hold may carry its pick's state (a remembered SCHED_OK) and name a lane repair by its id
+// GUARD_EDIT_OK: feature 470 T151 - a hold carries no pick's state (468 T163's remembered SCHED_OK retired)
 /// A task held, as recorded.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Held {
@@ -39,17 +41,6 @@ pub struct Held {
     pub reason: String,
     /// When it was held.
     pub utc: String,
-    /// The pick's state when a `SCHED_OK` set it aside (468 T163, [`aside`]): the hold stands only while the pick reads the same
-    /// ([`Held::stands`]); empty for a `make pool-hold`, which stands until lifted.
-    pub state: String,
-}
-
-impl Held {
-    /// Whether the hold stands over a pick now in `state`: a plain hold always, a remembered `SCHED_OK` while its pick is unchanged.
-    #[must_use]
-    pub fn stands(&self, state: &str) -> bool {
-        self.state.is_empty() || self.state == state
-    }
 }
 
 /// The hold's path under the git common directory `common`.
@@ -58,7 +49,8 @@ pub fn path(common: &Path) -> PathBuf {
     common.join(FILE)
 }
 
-/// The tasks held under `common`; none where no file stands or it does not parse.
+/// The tasks held under `common`; none where no file stands or it does not parse. An entry carrying a `"state"`, a `SCHED_OK` the
+/// retired rule remembered (468 T163), holds nothing (470 T151).
 #[must_use]
 pub fn read(common: &Path) -> Vec<Held> {
     let text = std::fs::read_to_string(path(common)).unwrap_or_default();
@@ -67,12 +59,12 @@ pub fn read(common: &Path) -> Vec<Held> {
         .as_array()
         .map(|a| {
             a.iter()
+                .filter(|t| t.get("state").is_none())
                 .filter_map(|t| {
                     Some(Held {
                         name: t["name"].as_str()?.to_owned(),
                         reason: t["reason"].as_str().unwrap_or_default().to_owned(),
                         utc: t["utc"].as_str().unwrap_or_default().to_owned(),
-                        state: t["state"].as_str().unwrap_or_default().to_owned(),
                     })
                 })
                 .collect()
@@ -177,13 +169,7 @@ fn write_all(
     }
     let tasks: Vec<Value> = held
         .iter()
-        .map(|h| {
-            let mut v = json!({"name": h.name, "reason": h.reason, "utc": h.utc});
-            if !h.state.is_empty() {
-                v["state"] = json!(h.state);
-            }
-            v
-        })
+        .map(|h| json!({"name": h.name, "reason": h.reason, "utc": h.utc}))
         .collect();
     let mut v = json!({ "tasks": tasks });
     if let Some(z) = pause {
@@ -215,29 +201,6 @@ pub fn set(common: &Path, names: &[String], reason: &str, utc: &str) -> Result<(
         name: n.clone(),
         reason: reason.to_owned(),
         utc: utc.to_owned(),
-        state: String::new(),
-    }));
-    write(common, &held)
-}
-
-/// `picks`, each a name and its pick's state, set aside for `reason` (the `SCHED_OK` line that named them) at `utc`: remembered while
-/// each reads the same (the module's doc), beside the tasks already held; a name already held takes the new reason and state.
-///
-/// # Errors
-/// The hold file's path and the write's error, where it cannot be written.
-pub fn aside(
-    common: &Path,
-    picks: &[(String, String)],
-    reason: &str,
-    utc: &str,
-) -> Result<(), String> {
-    let mut held = read(common);
-    held.retain(|h| !picks.iter().any(|(n, _)| *n == h.name));
-    held.extend(picks.iter().map(|(n, state)| Held {
-        name: n.clone(),
-        reason: reason.to_owned(),
-        utc: utc.to_owned(),
-        state: state.clone(),
     }));
     write(common, &held)
 }

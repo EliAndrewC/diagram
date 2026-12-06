@@ -71,12 +71,25 @@ fn a_recorded_decision_passes_where_pool_idle_ok_alone_does_not() {
         at("POOL_IDLE_OK: the one task withdrawn"),
         Said::Escaped("the one task withdrawn".to_owned())
     );
-    // a SCHED_OK naming the pick and why: passed over, nothing else to name
+    // a SCHED_OK naming the pick and why: passed over at its own Stop, nothing else to name
     put(&clone.join("specs/451-x/tasks.md"), "- [ ] T3 open\n");
     assert_eq!(at("SCHED_OK: 451 T3 waits on the GM's word"), Said::Quiet);
-    assert_eq!(
+    // 470 T151: it holds no later Stop - the pick stands again, and POOL_IDLE_OK alone does not clear it
+    assert!(matches!(
         at("POOL_IDLE_OK: T3 set aside above"),
-        Said::Escaped("T3 set aside above".to_owned())
+        Said::Undecided(..)
+    ));
+    // the standing decision is make pool-hold's
+    crate::shared::pool_hold::set(
+        &clone.join(".git"),
+        &["451 T3".to_owned()],
+        "the GM's go",
+        "t",
+    )
+    .unwrap();
+    assert_eq!(
+        at("POOL_IDLE_OK: T3 held for the GM"),
+        Said::Escaped("T3 held for the GM".to_owned())
     );
 }
 

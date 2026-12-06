@@ -1,8 +1,7 @@
 //! A LANE REPAIR THE SESSION CANNOT WORK, PASSED OVER (468 T163; the GM 2026-12-05: "I keep seeing this stop hook error over and over
 //! again, which looks like it is costing us a lot of extra turns and tokens"): [`super::offer`] passes over an open entry
-//! - HELD by `make pool-hold TASKS=r<n>` (`crate::pool_hold`), until `make pool-hold CLEAR=1` or a tree taken for it - or SET ASIDE by
-//!   a `SCHED_OK` that named it at a Stop, remembered with its reason while the entry reads the same ([`Repair::state`]: its
-//!   command and its ejected changes; `crate::pool_hold::aside`);
+//! - HELD by `make pool-hold TASKS=r<n>` (`crate::pool_hold`), until `make pool-hold CLEAR=1` or a tree taken for it (a `SCHED_OK`
+//!   that names it passes it over at its own Stop alone since 470 T151, which retired 468 T163's remembered `SCHED_OK`);
 //! - WAITING ON A ROUND-ARBITER TOOLING FIX open on `origin/main` in its own feature's `arbiter.jsonl` (`checks::arbiter::
 //!   open_fixes_in`) - made and pending on another task's landing (`arbiter-fix-landing.json` of the git common directory), or not
 //!   made yet - since its builder's hand-in would be refused at its tick the same way, until that fix's done row is on main. An entry
@@ -44,27 +43,10 @@ impl<'a> Reader<'a> {
         }
     }
 
-    // GUARD_EDIT_OK: feature 468 T173 - a repair's remembered state carries its feature's open tooling fixes (tier finding f238)
-    /// `r`'s state as a remembered `SCHED_OK` stands over it (468 T173, tier finding f238 on T163): [`Repair::state`], then the
-    /// triggers of its feature's tooling fixes open on `origin/main` - so the memory ends when such a fix lands, which the entry
-    /// alone never showed (a repair set aside while it carried or waited on one stayed passed over after it landed).
-    pub(in crate::builder_queue) fn state(&mut self, r: &Repair) -> String {
-        let fixes: Vec<String> = self
-            .open_on_main(&r.key)
-            .into_iter()
-            .map(|(t, _)| t)
-            .collect();
-        if fixes.is_empty() {
-            r.state()
-        } else {
-            format!("{} fixes: {}", r.state(), fixes.join(" "))
-        }
-    }
-
-    /// Why `r` is passed over as held, set aside or waiting on a tooling fix; none where it is not.
+    // GUARD_EDIT_OK: feature 470 T151 - a repair held by make pool-hold alone, no SCHED_OK's remembered state (468 T163 retired)
+    /// Why `r` is passed over as held or waiting on a tooling fix; none where it is not.
     pub(super) fn why(&mut self, r: &Repair) -> Option<String> {
-        let state = self.state(r);
-        if let Some(h) = pool_hold::holding(&self.hold, &r.id).filter(|h| h.stands(&state)) {
+        if let Some(h) = pool_hold::holding(&self.hold, &r.id) {
             return Some(format!(
                 "held, make pool-hold ({}; make pool-hold CLEAR=1 TASKS=\"{}\" lifts it)",
                 h.reason, r.id
