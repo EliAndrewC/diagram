@@ -47,6 +47,11 @@ pub(super) fn moved_tree(edited: &str) -> (TempDir, String) {
     (root, since)
 }
 
+/// A ceiling no load reaches before the pre-warm asks its first build (468 T262): its clock starts before its first look at the tree, so
+/// 50 ms passed with no build asked under the correctness tier's load (check-1365) and `until_calls` waited out its minute. A test of
+/// the ceiling passing mid-build sleeps it out after the first build is seen asked, so it has passed before that build ends.
+const CEILING_MS: u64 = 2_000;
+
 pub(super) fn knobs(ceiling_ms: u64) -> Knobs {
     Knobs {
         poll: Duration::from_millis(10),
@@ -284,15 +289,16 @@ fn the_ceiling_passing_mid_build_ends_it_after_that_build() {
     let world = world_with(&root, SLOW);
     let done = std::thread::scope(|s| {
         let slow = Slow::lay(&world);
-        let going = s.spawn(|| run(&world, &since(&from), &knobs(50)));
+        let going = s.spawn(|| run(&world, &since(&from), &knobs(CEILING_MS)));
         until_calls(&world, 1);
         still_building(&root);
+        std::thread::sleep(Duration::from_millis(CEILING_MS));
         drop(slow);
         going.join().unwrap()
     });
     let said = done.stdout;
     let stopped =
-        "prewarm: stopped at its ceiling of 0 s (L7R_PREWARM_CEILING) - 1 crate(s) not built";
+        "prewarm: stopped at its ceiling of 2 s (L7R_PREWARM_CEILING) - 1 crate(s) not built";
     assert!(
         said.contains("prewarm: rust/a - its test build is warm ("),
         "{said}"
@@ -944,9 +950,10 @@ fn a_red_coverage_build_is_left_to_the_builder_s_coverage_run_and_what_is_left_c
     let world = world_with(&root, SLOW);
     let done = std::thread::scope(|s| {
         let slow = Slow::lay(&world);
-        let going = s.spawn(|| run(&world, &covered(&from), &knobs(50)));
+        let going = s.spawn(|| run(&world, &covered(&from), &knobs(CEILING_MS)));
         until_calls(&world, 1);
         still_building(&root);
+        std::thread::sleep(Duration::from_millis(CEILING_MS));
         drop(slow);
         going.join().unwrap()
     });
