@@ -18,5 +18,3 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 - [ ] T01 (470 T86) T59's measurement: the coordinator's cost per closed task before and after the handover-at rule (200k GUESS knob), cut at the handovers logged in <git common dir>/l7r-handover/log.jsonl; needs live sessions after 470 T59 lands - the task line's 'measured by', not done in its build
       research: rendering
-- [ ] T15 feature-approval-hooks' reopened refusal tells the pusher to 'finish its work and close it again' even where the base read closed only because the one open box is the GM review box (rust/guard/shared/src/guards/feature_approval_hooks.rs why_kind/refusal): that box is the GM's to tick, so for that case the advice should name removing the added task or the GM's approval; found by message-check on key f1b7fbdb49103d0a (477 T14)
-      research: rendering

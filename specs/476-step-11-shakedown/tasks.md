@@ -68,8 +68,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T26 step 11 unit R-T1 (twin of 463 step 3's T1): rust/gate/crates/arbiter/src/arbiter/home.rs, rust/gate/crates/archive/src/store.rs, rust/gate/crates/author/src/claim.rs - their old-shape test cases removed, their test worlds built in the new shape
       research: rendering
-- [ ] T27 step 11 unit R-T2 (twin of 463 step 3's T2): rust/gate/crates/checks/src/checks/documents/claude_md_quotes.rs, rust/gate/crates/checks/src/checks/documents/one_root_claude_md.rs, rust/gate/crates/checks/src/checks/file_scale.rs - their old-shape test cases removed, their test worlds built in the new shape
-      research: rendering
 - [ ] T28 step 11 unit R-T3 (twin of 463 step 3's T3): rust/gate/crates/checks/src/checks/house_style_delta.rs, rust/gate/crates/checks/src/checks/spec_lint.rs, rust/gate/crates/checks/src/checks/stale_dirs.rs - their old-shape test cases removed, their test worlds built in the new shape
       research: rendering
 - [ ] T29 step 11 unit R-T4 (twin of 463 step 3's T4): rust/gate/crates/ci/src/ci/config.rs, rust/gate/crates/ci/src/ci/switches.rs, rust/gate/crates/checks/src/checks/research_pointers.rs - their old-shape test cases removed, their test worlds built in the new shape
