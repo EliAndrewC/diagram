@@ -42,6 +42,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T264 measure fixup-builders (rust/gate/crates/measure): each lane fix-up builder in a window, its dispatch line's pid and briefed time to its fixed line, its minutes split by make target (each run's start and end from its transcript's Bash calls and task notifications, its steps from its Phase lines by sid: lint --fix, build, test, cover-build, cover-run), the model's rest, and runs killed or repeated - 468 T252's one-off reading of r273 (81.6 min: lint-fix 41.1, crate-checks 32.1, builder-done 1.3, rest 7.1) and r270 (18.1 min) made a tool (dev/measurements/2026-12-06/468-t252-partial-rerun/results.md)
       research: rendering
+- [ ] T265 lane-end's fix-up carry onto staging re-added a hunk staging already held: 7ed9cb4470 (fix-up r273 e9df6482fe's delta against the batch as carried, 464 T69) appended a second byte-identical copy of rust/guard/shared/src/builder_queue/repairs/tests/runner.rs's test a_runner_owned_repair_is_owed_a_tree_until_a_tree_holds_its_tasks (31 lines, E0428), ejecting check-1352 and costing repair r275; the carry should drop a delta hunk whose added text already stands at that place
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
