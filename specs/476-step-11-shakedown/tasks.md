@@ -78,3 +78,6 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T104 (after R0) step 11 old-shape code left by T16 (R-H6): check_bundle_hooks.rs REPO_PATHS's layout::CLONES alternative and its doc; its NO_TASK refusal's 'the clone's mark holds it'; context_cap_hooks.rs's clone naming (answer's clone closure, judge/own_cap's clone parameter, seat's and line 337's 'session's clone' docs); coordinator_hooks.rs's clone naming (judge/refusal/held/permit's clone parameters, module docs) and its carry refusal 'make carry in the coordinating session's clone'; the tests' clone identifiers in coordinator_hooks/tests.rs
       research: rendering
+- [ ] GM review (make gm-reviewed F=476) [lands-open]
+      research: rendering
+      verify: the GM reviewed every row (make gm-review lists them)
