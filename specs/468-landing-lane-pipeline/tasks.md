@@ -50,6 +50,8 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T256 [benefit: 17 min/day, dev/measurements/2026-12-06/468-t231-lint-width/results.md] validation's lint back to the small lane: set rust/gate/crates/rustc/src/rustc/lint/wide.rs WIDTH (L7R_LINT_WIDE) to 0 and rewrite its MEASURED note from 468 T231's record (dev/measurements/2026-12-06/468-t231-lint-width/results.md) - interleaved in a pool tree, 4 runs a side, wide 154.1 s mean lint wall (CPU 169.0 s, 84 units, wide-slot waits 0-109 s) against the lane's 119.3 s (CPU 60.0 s, 33 units); in the lane's 15 validations since LINT_OWN the static group's wall was rust cover's in 14 (lint 61-223 s against cover 231-660 s wide), so the width saves no wall and holds a wide slot 1-4 min a validation; the cover build started a median 32 s after the static group wide against 12 s before
       research: rendering
+- [ ] T257 Measure 468 T254's coverage pre-warm once it is on main and 3 or more fix-ups have run after it: how many coverage builds each fix-up's pre-warm warmed (the pool log's prewarm lines, --cover named by 468 T255, and prewarm-<repair>.log), against 0 of 2 before (468 T235, dev/measurements/2026-12-06/468-t235-*), and the fix-up builder's coverage minutes against T220's figures
+      research: rendering
 - [ ] GM review (make gm-reviewed F=468) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
