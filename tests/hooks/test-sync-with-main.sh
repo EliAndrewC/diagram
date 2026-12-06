@@ -669,9 +669,10 @@ local R=$T/render-sync; mkdir -p "$R/scripts/gates" "$R/dev"; cp "$HERE/../../Ma
 cat > "$R/scripts/gates/l7r-gate.sh" <<'STUB'
 #!/usr/bin/env bash
 case "${1:-} ${2:-}" in "log "*|"switches "*) exit 0 ;; esac
-# the layout resolver (463 T076), answered from LAYOUT_<NAME> and unlogged; unset, exit 2, as a binary built before T076 answers
+# the layout resolver (463 T076), answered from LAYOUT_<NAME> and unlogged; unset, exit 2, as a binary built before T076 answers;
+# `layout shape` is never answered (exit 2, as once R0 drops it): no recipe asks it since 476 T96
 if [ "${1:-}" = layout ]; then
-  case "${2:-}" in shape) v=${LAYOUT_SHAPE:-} ;; main-checkout) v=${LAYOUT_MAIN:-} ;; switch-home) v=${LAYOUT_HOME:-} ;; coordinator) v=${LAYOUT_COORD:-} ;; *) v= ;; esac
+  case "${2:-}" in main-checkout) v=${LAYOUT_MAIN:-} ;; switch-home) v=${LAYOUT_HOME:-} ;; coordinator) v=${LAYOUT_COORD:-} ;; *) v= ;; esac
   [ -n "$v" ] || exit 2; echo "$v"; exit 0
 fi
 echo "$*" >> "$(git rev-parse --show-toplevel)/.calls"
@@ -696,7 +697,7 @@ expect_out "render-sync: the record's site fresh (research/site/index.html)"
 # (476 T54: the old shape's arm, a tree holding .clones/ is main, removed with step 11)
 local RP; RP=$(cd "$R" && pwd -P); rm -f "$R/.calls"; mkdir -p "$R/.clones"
 OUT=$(cd "$R" && make --no-print-directory render-sync 2>&1); check "a tree holding .clones/ is no longer main by it alone: render-sync runs" 0 $?
-rm -rf "$R/.clones" "$R/.calls"; export LAYOUT_SHAPE=layout LAYOUT_MAIN="$RP"
+rm -rf "$R/.clones" "$R/.calls"; export LAYOUT_MAIN="$RP"
 OUT=$(cd "$R" && make --no-print-directory render-sync 2>&1); local rc2=$?
 [ "$rc2" -ne 0 ] && [ ! -e "$R/.calls" ] && yes_ || no_ "render-sync ran in a main tree without DIAGRAM_ALLOW_MAIN=1 (rc=$rc2)"
 OUT=$(cd "$R" && DIAGRAM_ALLOW_MAIN=1 make --no-print-directory render-sync 2>&1); check "main with DIAGRAM_ALLOW_MAIN=1: render-sync runs" 0 $?
@@ -707,15 +708,16 @@ OUT=$(cd "$R" && DIAGRAM_ALLOW_MAIN=1 make --no-print-directory render-sync ARGS
 expect_out "renders the tree it runs in"
 OUT=$(cd "$R" && DIAGRAM_ALLOW_MAIN=1 make --no-print-directory render-sync ARGS="wip/x.svg" 2>&1); check "render-sync ARGS of anything else refused" 2 $?
 expect_out "which it does not take"
-unset LAYOUT_SHAPE LAYOUT_MAIN
-echo "Y2. the main-tree guard and builder-done's coordinator read from the layout resolver, both shapes (463 T069)"
+unset LAYOUT_MAIN
+echo "Y2. the main-tree guard and builder-done's coordinator read from the layout resolver (463 T069; the shape no longer asked, 476 T96)"
 # the develop branch layout: the main checkout holds no .clones/ once the clones are parked, and is main where the resolver says so;
-# red before T069: the guard read only the .clones/ directory, so the layout's main checkout ran render-sync unrefused
+# red before T069: the guard read only the .clones/ directory, so the layout's main checkout ran render-sync unrefused; red before
+# 476 T96: the guard took main-checkout only where `layout shape` answered `layout`, and the stub answers no shape (as once R0 drops it)
 rm -f "$R/.calls"
-OUT=$(cd "$R" && LAYOUT_SHAPE=layout LAYOUT_MAIN="$RP" make --no-print-directory render-sync 2>&1); rc2=$?
+OUT=$(cd "$R" && LAYOUT_MAIN="$RP" make --no-print-directory render-sync 2>&1); rc2=$?
 [ "$rc2" -ne 0 ] && [ ! -e "$R/.calls" ] && yes_ || no_ "the layout's main checkout (the resolver's main-checkout) ran render-sync without DIAGRAM_ALLOW_MAIN=1 (rc=$rc2)"
-OUT=$(cd "$R" && LAYOUT_SHAPE=layout LAYOUT_MAIN=/elsewhere make --no-print-directory render-sync 2>&1); check "a layout worktree (not the main checkout): render-sync runs" 0 $?
-OUT=$(cd "$R" && LAYOUT_SHAPE=clone LAYOUT_MAIN="$RP" make --no-print-directory render-sync 2>&1); check "the resolver answering another shape: render-sync runs" 0 $?
+OUT=$(cd "$R" && LAYOUT_MAIN=/elsewhere make --no-print-directory render-sync 2>&1); check "a layout worktree (not the main checkout): render-sync runs" 0 $?
+OUT=$(cd "$R" && make --no-print-directory render-sync 2>&1); check "no main-checkout answer (no binary): render-sync runs" 0 $?
 # builder-done reads the switch record from the resolver's switch-home and, staged, runs the coordinator's gate: here the coordinator
 # is not the common directory's parent (the layout's /diagram/.worktrees/coordinator); red before T069, which read dirname(common)
 local X=$T/coordinator; mkdir -p "$X/scripts/gates" "$X/dev"; echo '{"hand-in-base":{"state":"staged"}}' > "$X/dev/switches.json"
@@ -727,7 +729,7 @@ OUT=$(cd "$R" && LAYOUT_HOME="$X" LAYOUT_COORD="$X" MSG=m make --no-print-direct
 # fallback, the common directory's parent, is the main checkout in the new shape, whose switch record is main's)
 rm -f "$R/.calls"
 OUT=$(cd "$R" && MSG=m make --no-print-directory builder-done T=T01 F=140 2>&1); check "builder-done, no layout answer: refused" 2 $?
-expect_out "layout shape, then run this again; nothing was handed in"
+expect_out "layout switch-home, then run this again; nothing was handed in"
 [ ! -e "$R/.calls" ] && yes_ || no_ "builder-done with no layout answer handed in: $(cat "$R/.calls" 2>/dev/null | paste -sd '|')"
 }
 

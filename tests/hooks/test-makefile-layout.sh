@@ -10,7 +10,8 @@
 # The world is the new shape: a main checkout $M (holding a .clones/ directory, as /diagram does while its live entries wait for
 # their units) and its coordinator's tree $M/.worktrees/coordinator, each with this tree's Makefile and a stub gate launcher
 # (scripts/gates/l7r-gate.sh) answering `layout <name>` as $T/rc says (0: the new shape's answers; 1: no answer, as with no binary)
-# and logging any other call to $T/calls with the launcher's own path and its L7R_GATE_STALE_OK.
+# and logging any other call to $T/calls with the launcher's own path and its L7R_GATE_STALE_OK. It never answers `layout shape` (exit 2, as
+# once 476 T72 drops it): since 476 T96 the guard asks main-checkout alone, red before it, when the guard refused nothing here.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC="$HERE/../.."
@@ -29,7 +30,7 @@ cat > "$M/scripts/gates/l7r-gate.sh" <<EOF
 #!/usr/bin/env bash
 if [ "\$1" = layout ]; then
   rc=\$(cat "$T/rc" 2>/dev/null || echo 0); [ "\$rc" = 0 ] || exit "\$rc"
-  case \$2 in shape) echo layout ;; main-checkout) echo "$M" ;; switch-home | coordinator) echo "$C" ;; *) exit 2 ;; esac
+  case \$2 in main-checkout) echo "$M" ;; switch-home | coordinator) echo "$C" ;; *) exit 2 ;; esac
   exit 0
 fi
 case \$1 in log | measure) exit 0 ;; esac
@@ -75,7 +76,7 @@ run "$C" builder-done T=T9 F=999 MSG=subject
 ok "exit nonzero" '[ "$RC" != 0 ]'
 ok "no hand-in call (the old fallback read the main checkout's switches and handed in)" '[ ! -e "$T/calls" ]'
 ok "names the resolver's question and its fix" \
-   'case $OUT in *"layout switch-home"*"scripts/gates/l7r-gate.sh layout shape"*) true ;; *) false ;; esac'
+   'case $OUT in *"layout switch-home"*"scripts/gates/l7r-gate.sh layout switch-home"*) true ;; *) false ;; esac'
 
 echo
 echo "$PASS passed, $FAIL failed"
