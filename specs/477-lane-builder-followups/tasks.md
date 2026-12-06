@@ -34,3 +34,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T09 a red merge's repair builder the correctness tier's runner starts (rust/gate/crates/lane/src/dispatch/builder/tier.rs) is not reaped when it outlives its hand-in, as T05's dispatch/reap.rs reaps the lane's review, check and fix-up builder: its owed line names no lane batch and its end is read by its repair entry; while it lingers, tier.rs's live_builder reads it alive, so a later ejection joining its repair rides it (Join::Rides) and waits for a builder that has stopped working
       research: rendering
+- [ ] T10 [bugfix] feature_approval_hooks::at_rev reads a GM-box feature that owes its close check as closed (it cannot run the implementation check at a revision), while make speckit-todo reads it in progress since 477 T07 (8491095026): a task added to 385 or 413 is refused as reopening a closed feature (rust/guard/shared/src/guards/feature_approval_hooks.rs:270); the guard and the gate agree on one state - from 477 T07's report
+      research: rendering
