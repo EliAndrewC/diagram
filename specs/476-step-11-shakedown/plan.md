@@ -12,10 +12,17 @@ Step 11 of feature 463's migration: the old shape's arms removed from the tools,
 
 - **Precondition, 463's Step 11 as restated 2026-12-05**: step 13 landed; nothing reads the deleted clone, `diagram-backlog` and its old trees, shown by `make layout-check`; the `/diagram/.clones/` entries with a live reader, which 463's step 12 left, are what step 11 moves. Observed 2026-12-06 (method: 463's `tasks-done.md` read): 463 T193, step 13's unit, is ticked. The `make layout-check` part is T01's to show before it writes the units.
 - **The GM's conditions** (2026-12-05, 463's `migration.md`): the lint changes landed, then every tooling change already known done, then his explicit go - "explicitly give the go-ahead rather than just having you start this on your own". The go is question 463#1 ("Start the 463 step 11 shakedown once 468 T278 reaches main?"), not answered at filing. T01's line in `queue.txt` waits on it, `waits=GM:463#1`; T02 waits on T01. He may check in partway, and a run going poorly stops for a talk.
+- **The rank, past the go** (spec FR-007): this feature's tasks first, as 463's were (463's D9, on the GM's 2026-12-01 words), the session's ruling of 2026-12-06; 463's Q3, the class lines against it, stays his. Name order does not place 476 first and this feature writes no line of `dev/builder-policy.txt`.
 
 ## The units T01 writes
 
-One task a unit, numbered by `make task-add`; the families and their counts are 463's Step 11's.
+One task a unit, numbered by `make task-add`; the families and their counts are 463's Step 11's. Each is filed with `make task-add F=476 TITLE="..." SECTION=<file>`, the file this short section (`{T}` the id), not the default stub of about 2.4K; about 68 units then add about 20K to this plan, not about 165K (the session's ruling and estimate, 2026-12-06):
+
+```md
+### {T} (step 11's unit R-<id>, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=<n>`).
+```
 
 - **R-G1 to R-G8, R-H1 to R-H15** (twins of 463's step 2 units G and H), **R-T1 to R-T28** (step 3's T), **R-S1 to R-S6** (step 4's S): each its twin's files, their old-shape test cases removed and their test worlds built in the new shape. The files: `make plan-section F=463 STEP=2` (and 3, 4).
 - **R-X1 to R-X10**: the tests no unit owns - `tests/hooks/` (27 suites that build an old-shaped world, three to a unit) and `tests/tooling/` (3); measured 2026-12-01 by 463, recounted by T01. The four `tests/hooks/fixtures/` files are dated records, kept.

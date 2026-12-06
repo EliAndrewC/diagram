@@ -40,19 +40,24 @@ run through the system, in his words "to make sure that everything basically wor
 
 - **FR-002 Each moves whole, its meaning unchanged.** Each box moves into this feature's `tasks.md` under an id `make task-add`
   gives (T01, T02 at filing), naming its 463 id first, `(463 T<n>)`, its text otherwise as filed. A bare `T<n>` or "plan.md
-  Step <n>" in a moved line means 463's. Two changes: T034's `(waits: T193 lands)` clause
+  Step <n>" in a moved line means 463's. Three changes: T034's `(waits: T193 lands)` clause
   is dropped, and a sentence saying why is added to T01's line, since 463 T193 is ticked (463's `tasks-done.md`, read 2026-12-06) and a bare T193 here would name no task of this
-  feature, and the line says so in prose; T94's `(waits: T034 lands)` is restated as a wait on this feature's id for T034. No plan
+  feature, and the line says so in prose; T94's `(waits: T034 lands)` is restated as a wait on this feature's id for T034; and a
+  sentence is added to T01's line saying how it files the units (FR-003's short section). No plan
   section moves: T034 had none and T94's was an unfilled stub (`make plan-section T=T034,T94 F=463`, 2026-12-06); `make task-add`
-  writes each a fresh stub here. The two changes are the drafter's choices, not the GM's words nor
-  the dispatch's, which said to keep the waits between the two: T94's is kept; T034's names a task already ticked.
+  writes each a fresh stub here. The first two changes are the drafter's choices, not the GM's words nor
+  the dispatch's, which said to keep the waits between the two: T94's is kept; T034's names a task already ticked. The third is
+  the session's ruling of 2026-12-06, not the GM's words.
 
 - **FR-003 A fresh, small plan.** This feature's `plan.md` holds step 11 alone, restated from 463's Step 11 and not copied from
   463's plan: the precondition as it stands, the GM's conditions on the start, the unit families and R0 last, the
   `/diagram/.clones/` entries step 11 moves, the verification (the narrow census, its command quoted whole), the run's measures
   (a pointer to `docs/process-decisions.md`) and the rollback. For each unit's files it points to 463's plan (`make plan-section
   F=463 STEP=<n>`, Steps 2 to 4) and copies no roster. "Small" is the GM's word with no number; the bound the success criteria
-  measure, under 12,000 bytes at filing, is a GUESS, the drafter's (about a ninth of 463's 105K).
+  measure, under 12,000 bytes at filing, is a GUESS, the drafter's (about a ninth of 463's 105K). The plan grows when T01 files
+  the units: each with `make task-add F=476 SECTION=<file>`, the file a short section of a few lines with `{T}` for the id, naming
+  the unit and pointing to the plan's "The units T01 writes", not `make task-add`'s default stub of about 2.4K. About 68 units then
+  add about 20K, not about 165K (the session's ruling and estimate, 2026-12-06, not the GM's words).
 
 - **FR-004 The start waits on the GM's go.** The GM, 2026-12-05 (463's `migration.md`): step 11 starts only after the lint changes
   land, and then he will "explicitly give the go-ahead rather than just having you start this on your own"; the same evening he
@@ -71,14 +76,17 @@ run through the system, in his words "to make sure that everything basically wor
   shakedown starts"; closing it now, at the move, is the session's, from its dispatch, not his words. 463's `spec.md` Status line reads `Done 2026-12-06 - every task ticked or
   moved (step 11 to 476)`, then what stays open, then `it was: <the old status>`, as 475's reads. **An exception, for spec-fidelity
   to rule on**: 463's `GM review` box stays open, since its rows 463#0 and 463#1 (the shakedown's go) are kept, not answered, and
-  T01's hold reads 463#1; the Status line names that box rather than tick it.
+  T01's hold reads 463#1; the Status line names that box rather than tick it. The session accepted the exception on 2026-12-06
+  (its ruling, not the GM's words): the box is the GM's own step, `make gm-reviewed F=463`, and the Status line reads `every task
+  ticked or moved (step 11 to 476); its GM review box open, 463#0 and 463#1 unanswered`.
 
-- **FR-007 Scheduling: the go, then ordinary tasks.** No tag, no `[benefit: ...]`, no rank of its own; past the GM's go its tasks
-  rank as any open feature's under `dev/builder-policy.txt`. **An exception, for spec-fidelity to rule on**: 463's D9 rank ("463
-  first", resting on the GM's "I do think that that one is a higher priority than the rest", 463's `request.md`, 2026-12-01) is not
-  carried, the simpler route, the drafter's choice and not the GM's words. Feature 475 did not carry it because its tasks were not
-  tied to a migration step; step 11 is one, so that reason does not hold here, and whether his words of 2026-12-01 still rank it
-  is the session's to rule.
+- **FR-007 Scheduling: the go, then 463's rank.** No tag and no `[benefit: ...]`. Past the GM's go, this feature's tasks rank
+  first, as 463's did (463's plan, D9, "463 first, as far as the record ranks it"): the GM, 2026-12-01, "I do think that that one
+  is a higher priority than the rest" (463's `request.md`), words that ranked the develop branch migration, of which step 11 is a
+  step. Carrying the rank to 476 is the session's ruling of 2026-12-06, not the GM's words. 463's Q3 is carried with it and stays
+  his: whether the rank stands above the `class perf` and `class bugfix` lines of `dev/builder-policy.txt`, which today outrank
+  every feature's tasks. 463 held its place by the features' name order, with no line of that file; 476 sorts after 467 to 475, so
+  name order alone does not rank it first, and that file's lines are set only by the GM's words, so this feature writes none.
 
 - **FR-008 Done.** The feature closes when every box in its `tasks.md` is ticked or withdrawn and the run's report is written: the
   measures of a shakedown, taken against a recorded start time (`docs/process-decisions.md`, "How a shakedown run is measured",
@@ -110,7 +118,7 @@ other dispatches do. 463's records other than its `tasks.md`, `queue.txt` and St
 - **SC-006** (FR-008): this feature's `tasks.md` holds no open box, its `report.md` compares the run's measures to its start, and
   `make speckit-todo` no longer lists 476.
 
-- **SC-007** (FR-007): no box of this feature's `tasks.md` carries a tag or a `[benefit: ...]`, and this feature writes no line
-  into `dev/builder-policy.txt`.
+- **SC-007** (FR-007): no box of this feature's `tasks.md` carries a tag or a `[benefit: ...]`; `spec.md` states the rank with
+  its source and 463's Q3 open; this feature writes no line into `dev/builder-policy.txt`.
 
 ## Review history

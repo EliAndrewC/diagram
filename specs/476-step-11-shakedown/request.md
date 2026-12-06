@@ -12,6 +12,6 @@ and, on that answer:
 
 > Okay. I think I still like closing those things for tidiness, even if it does not end up saving tokens. And... So I think I would like to... Close out... 468 and 470 in addition to 463 and 449. And that means we can make step 11 its own feature with a fresh... Small plan.
 
-So 476 receives feature 463's step 11 - its open tasks T034 and T94 - with a FRESH, SMALL plan (not 463's plan sections copied whole); each old box points here, none dropped, and 463 closes. Step 11 is the first shakedown run (docs/migration-plan.md); its start still waits on the GM's go, question 463#1.
+So 476 receives feature 463's step 11 - its open tasks T034 and T94 - with a FRESH, SMALL plan (not 463's plan sections copied whole); each old box points here, none dropped, and 463 closes. Step 11 is the first shakedown run (feature 463's migration.md, specs/463-develop-branch-layout/migration.md); its start still waits on the GM's go, question 463#1.
 
 This feature was asked for by the GM, so it is approved by the asking (the GM 2026-10-18: *"you should treat features that I have asked to be filed as automatic approval, and therefore you should not ask in the future"*).
