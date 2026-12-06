@@ -11,7 +11,7 @@ use l7r_shared::checks;
 use l7r_shared::env::Rooted;
 use l7r_shared::escape::enough;
 use l7r_shared::html_text::unescape;
-use l7r_shared::layout::{self, Layout, Shape};
+use l7r_shared::layout;
 use l7r_shared::pyjson;
 use serde_json::{json, Map, Value};
 
@@ -401,103 +401,6 @@ pub fn answered(store_dir: &Path, slug: &str, fp: &str, reading: &str) -> bool {
         || (!reading.is_empty() && holds(&rec, "readings", reading))
 }
 
-/// The other session clones' answer stores.
-fn sibling_stores(root: &Path) -> Vec<PathBuf> {
-    siblings_given(root, record_checks_dir())
-}
-
-/// [`sibling_stores`] with `RECORD_CHECKS_DIR` given: a test's throwaway store has no siblings. Read through the layout resolver
-/// (463 T057): the session clones standing under the main checkout's `.clones`, each by its own common directory - so a tree
-/// sharing this one's (a builder's `.worktrees/<role>`) is no sibling; none for a repository whose registry names no coordinator
-/// (a scratch world).
-pub(super) fn siblings_given(root: &Path, named: Option<std::ffi::OsString>) -> Vec<PathBuf> {
-    if !named.is_none_or(|d| d.is_empty()) {
-        return Vec::new();
-    }
-    let Some(here) = Layout::of(root) else {
-        return Vec::new();
-    };
-    let checkout = here.main_checkout();
-    if here.shape() == Shape::Clone && checkout == here.coordinator() {
-        return Vec::new();
-    }
-    let mut stores: Vec<PathBuf> = std::fs::read_dir(checkout.join(layout::CLONES))
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path())
-        .filter(|d| d.join(".git").exists())
-        .filter_map(|d| layout::common_dir(&d))
-        .filter(|c| c != here.common())
-        .map(|c| c.join("record-checks"))
-        .filter(|d| d.is_dir())
-        .collect();
-    stores.sort();
-    stores.dedup();
-    stores
-}
-
-/// An answer at these exact words in another clone's store, copied into this one.
-fn adopt(s: &Path, others: &[PathBuf], slug: &str, fp: &str, reading: &str) -> Result<bool, Fail> {
-    for o in others {
-        if !answered(o, slug, fp, reading) {
-            continue;
-        }
-        let rec = read_answer(o, slug);
-        std::fs::create_dir_all(s).map_err(fail)?;
-        let mut mine = read_answer(s, slug);
-        let mut have = strings(mine.get("answered"));
-        let mut extra: Vec<String> = rec
-            .get("fingerprint")
-            .and_then(Value::as_str)
-            .filter(|f| !f.is_empty())
-            .map(str::to_owned)
-            .into_iter()
-            .collect();
-        extra.extend(
-            strings(rec.get("answered"))
-                .into_iter()
-                .filter(|f| !f.is_empty()),
-        );
-        for f in extra {
-            if !have.contains(&f) {
-                have.push(f);
-            }
-        }
-        mine.insert("answered".to_owned(), json!(have));
-        let mut readings: Vec<String> = strings(mine.get("readings"));
-        readings.extend(strings(rec.get("readings")));
-        readings.sort();
-        readings.dedup();
-        mine.insert("readings".to_owned(), json!(readings));
-        let mut builds = mine
-            .get("builds")
-            .and_then(Value::as_object)
-            .cloned()
-            .unwrap_or_default();
-        for (f, b) in rec
-            .get("builds")
-            .and_then(Value::as_object)
-            .into_iter()
-            .flatten()
-        {
-            builds.entry(f.clone()).or_insert_with(|| b.clone());
-        }
-        if !builds.is_empty() {
-            mine.insert("builds".to_owned(), Value::Object(builds));
-        }
-        if !mine.contains_key("fingerprint") {
-            mine.insert(
-                "fingerprint".to_owned(),
-                rec.get("fingerprint").cloned().unwrap_or(Value::Null),
-            );
-        }
-        write_record(s, slug, &mine, None, false)?;
-        return Ok(true);
-    }
-    Ok(false)
-}
-
 /// The 「...」 runs of a text, whitespace dropped; the text itself where it has none.
 fn runs_of(text: &str) -> Vec<String> {
     let squeeze = |t: &str| {
@@ -696,13 +599,11 @@ pub fn unanswered(root: &Path) -> Result<Vec<Unit>, Fail> {
 pub fn unanswered_in(delta: &mut Delta, rows: Vec<Unit>) -> Result<Vec<Unit>, Fail> {
     let s = delta.store();
     let root = delta.root();
-    let others = sibling_stores(root);
     let modals_now = modals::modals_now(root, true)?;
     let mut owed: Vec<Unit> = Vec::new();
     let mut judged = Judged::new(root);
     for u in rows {
         if answered(&s, &u.slug, &u.fingerprint, &u.reading)
-            || adopt(&s, &others, &u.slug, &u.fingerprint, &u.reading)?
             || legacy_depiction_answered(root, &s, &u.slug, &modals_now)?
             || amendment1_depiction_answered(root, &s, &u.slug, &modals_now)?
         {

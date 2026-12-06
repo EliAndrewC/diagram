@@ -9,7 +9,7 @@ use super::answers::{
     legacy_depiction_answered, read_answer, reply_checks, settle, store, unanswered, write_answer,
     Named,
 };
-use super::answers::{keep_parts, siblings_given, store_given};
+use super::answers::{keep_parts, store_given};
 use super::{cli, command, entry_units, entry_units_of, modal_classes, read_at, units, FAMILIES};
 use crate::record::delta::Delta;
 
@@ -251,8 +251,10 @@ fn an_outside_note_is_filed_only_where_it_names_a_wrong_outcome_its_reader_meets
     );
 }
 
+/// No session clone stands since 463 step 13 (the develop branch layout's trees share the checkout's one store), so an answer in a
+/// store under the checkout's `.clones` answers nothing here: the old shape's sibling walk and its adoption are gone (476 T81).
 #[test]
-fn an_answer_elsewhere_or_under_an_older_formula_still_answers() {
+fn an_answer_in_a_store_under_clones_answers_nothing() {
     let base = crate::checks::scratch("owed-adopt");
     let root = checkout_at(&base);
     edit_everything(&root);
@@ -262,17 +264,10 @@ fn an_answer_elsewhere_or_under_an_older_formula_still_answers() {
         .iter()
         .find(|u| u.slug == "record-format:0094")
         .unwrap();
-    l7r_gate_core::build::with(Some("{\"commit\": \"c9\"}"), false, || {
-        write_answer(&sib, &rf.slug, &rf.fingerprint, "elsewhere", None)
-    })
-    .unwrap();
-    keep_reading(&sib, &rf.slug, "r9", "readings").unwrap();
+    write_answer(&sib, &rf.slug, &rf.fingerprint, "elsewhere", None).unwrap();
     let left = unanswered(&root).unwrap();
-    assert!(!left.iter().any(|u| u.slug == "record-format:0094"));
-    let mine = read_answer(&store(&root), "record-format:0094");
-    assert!(mine.contains_key("readings"));
-    // the judge's build comes with an adopted answer (451 T197)
-    assert_eq!(mine["builds"][&rf.fingerprint]["commit"], "c9");
+    assert!(left.iter().any(|u| u.slug == "record-format:0094"));
+    assert!(read_answer(&store(&root), "record-format:0094").is_empty());
 }
 
 /// A depiction answered under the formula before amendment 1, or under amendment 1's, still answers; a record of another unit, or of
@@ -316,7 +311,7 @@ fn a_depiction_answered_under_an_older_formula_still_answers() {
     }
 }
 
-/// The layout and edits of [`an_answer_elsewhere_or_under_an_older_formula_still_answers`], the hamlet well's depiction redrawn and
+/// The layout and edits of [`an_answer_in_a_store_under_clones_answers_nothing`], the hamlet well's depiction redrawn and
 /// committed, its store made as the answers before the split made it; the pop-ups now.
 fn well_redrawn(tag: &str) -> (crate::checks::TempDir, Vec<modals::Modal>) {
     let base = crate::checks::scratch(tag);
@@ -552,7 +547,7 @@ fn a_revision_read_and_a_failing_read() {
 }
 
 #[test]
-fn the_store_and_its_siblings_with_the_test_variable_given() {
+fn the_store_with_the_test_variable_given() {
     // the three trees in one scratch directory: each `TempDir` sweeps the temp directory of dead ones first, 20 ms where it holds
     // 8,500 entries, and FR-008 holds a test to a tenth of a second (feature 449 T164)
     let top = crate::checks::scratch("owed-env");
@@ -570,12 +565,7 @@ fn the_store_and_its_siblings_with_the_test_variable_given() {
     );
     let unnamed = l7r_shared::env::Rooted::with(&*root, &[]);
     assert!(super::answers::store_in(&unnamed).ends_with(".git/record-checks"));
-    let base = top.join("sib");
-    let main = checkout_at(&base);
-    std::fs::create_dir_all(main.join(".clones/sib/.git/record-checks")).unwrap();
-    std::fs::create_dir_all(main.join(".clones/bare")).unwrap();
-    assert_eq!(siblings_given(&main, None).len(), 1);
-    assert!(siblings_given(&main, Some("/t".into())).is_empty());
+    let main = checkout_at(&top.join("main"));
     assert_eq!(entry_base(&main), git(&main, &["rev-parse", "HEAD"]));
     git(&main, &["update-ref", "-d", "refs/remotes/origin/main"]);
     assert_eq!(entry_base(&main), git(&main, &["rev-parse", "HEAD"]));

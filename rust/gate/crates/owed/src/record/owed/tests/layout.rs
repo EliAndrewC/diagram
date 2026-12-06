@@ -1,4 +1,4 @@
-//! 463 T057: the answer store and the other sessions' stores, read through the layout resolver (`l7r_shared::layout`) in the
+//! 463 T057: the answer store, read through the layout resolver (`l7r_shared::layout`) in the
 //! develop branch layout (476 T42: the session clone shape's world gone with it). The worlds are files alone - a `.git`
 //! directory, or a worktree's `.git` FILE naming its git directory - so no git runs.
 
@@ -8,7 +8,7 @@ use l7r_shared::builder_pool;
 
 use crate::record::testkit::record_at;
 
-use super::super::answers::{siblings_given, store_given};
+use super::super::answers::store_given;
 
 fn dir(p: &Path) -> PathBuf {
     std::fs::create_dir_all(p).unwrap();
@@ -48,11 +48,9 @@ pub(super) fn checkout_at(base: &Path) -> PathBuf {
 }
 
 /// The develop branch layout: the main checkout holds the one common directory and the coordinator's tree is the registry's
-/// entry under `.worktrees`; a builder's tree there shares that common directory, so its store is the checkout's and never a
-/// sibling's. A session clone still standing under the checkout's `.clones` keeps a store of its own; an entry there with no
-/// repository, or with no store, is none.
+/// entry under `.worktrees`; a builder's tree there shares that common directory, so its store is the checkout's.
 #[test]
-fn in_the_new_layout_the_store_is_the_checkout_s_and_a_standing_clone_s_store_a_sibling() {
+fn in_the_new_layout_the_store_is_the_checkout_s() {
     let top = crate::checks::scratch("owed-layout-new");
     let checkout = dir(&top.join("diagram"));
     let common = dir(&checkout.join(".git"));
@@ -61,41 +59,32 @@ fn in_the_new_layout_the_store_is_the_checkout_s_and_a_standing_clone_s_store_a_
     let builder = checkout.join(".worktrees/b1");
     worktree(&common, &builder);
     registered(&common, &coordinator);
-    dir(&common.join("record-checks"));
-    let old = dir(&checkout.join(".clones/old/.git/record-checks"));
-    dir(&checkout.join(".clones/bare"));
-    dir(&checkout.join(".clones/unanswered/.git"));
     assert_eq!(
         store_given(&coordinator, None),
         common.join("record-checks")
     );
     assert_eq!(store_given(&builder, None), common.join("record-checks"));
-    assert_eq!(siblings_given(&coordinator, None), vec![old.clone()]);
-    assert_eq!(siblings_given(&builder, None), vec![old.clone()]);
-    assert_eq!(siblings_given(&checkout, None), vec![old]);
-    assert!(siblings_given(&coordinator, Some("/t".into())).is_empty());
+    assert_eq!(store_given(&checkout, None), common.join("record-checks"));
 }
 
-/// A repository the registry names no coordinator in (a scratch world) has no siblings, whatever stands beside it.
+/// A repository the registry names no coordinator in (a scratch world) keeps its own store, whatever stands beside it.
 #[test]
-fn a_repository_with_no_coordinator_has_no_siblings() {
+fn a_repository_with_no_coordinator_keeps_its_own_store() {
     let top = crate::checks::scratch("owed-layout-alone");
     let alone = dir(&top.join("alone/.git"));
     dir(&alone.join("record-checks"));
     dir(&top.join("other/.git/record-checks"));
     let root = alone.parent().unwrap();
     assert_eq!(store_given(root, None), alone.join("record-checks"));
-    assert!(siblings_given(root, None).is_empty());
 }
 
-/// Where no `.git` stands above the root the store is today's `<root>/.git/record-checks`, and there are no siblings.
+/// Where no `.git` stands above the root the store is today's `<root>/.git/record-checks`.
 #[test]
-fn no_repository_keeps_today_s_store_and_has_no_siblings() {
+fn no_repository_keeps_today_s_store() {
     let top = crate::checks::scratch("owed-layout-none");
     let root = dir(&top.join("bare"));
     if l7r_shared::layout::common_dir(&root).is_some() {
         return; // the temp directory stands inside a repository: no world without one here
     }
     assert_eq!(store_given(&root, None), root.join(".git/record-checks"));
-    assert!(siblings_given(&root, None).is_empty());
 }
