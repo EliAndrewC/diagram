@@ -1,0 +1,19 @@
+== /diagram/.git/worktrees/b3/prewarm.log (r268, mtime 2026-12-06T02:39:35Z)
+prewarm: 35 crate(s) whose build moved since 454d97c622b0580baadc322e4e20129f71979a94
+prewarm: 35 crate(s) whose coverage build moved since 454d97c622b0580baadc322e4e20129f71979a94 (no coverage base kept that git can diff from: the test builds' base)
+prewarm: 2 build(s) warm at this commit from an earlier pre-warm, not asked again
+prewarm: rust/browser - its test build is warm (3.1 s)
+prewarm: rust/embed - its test build is warm (80.5 s, 76.4 s of it finishing after a run started, no slot was spare or the ceiling passed)
+prewarm: rust/gate/crates/core - its test build is warm (63.6 s, 63.1 s of it finishing after a run started, no slot was spare or the ceiling passed)
+prewarm: a run of the checks started in this tree and has the build from here - 30 crate(s) left to it, 35 coverage build(s) with them, and 76 lint pass(es) with them
+== /diagram/.git/worktrees/b1/prewarm.log.1 (r266, a fix, mtime 02:21:22Z)
+prewarm: 34 crate(s) whose build moved since a230a543e4f6fb1473e8844ef7e2dfacf53c9d9e
+prewarm: rust/guard/shared - its test build is warm (75.1 s, 50.6 s of it finishing after a run started, no slot was spare or the ceiling passed)
+prewarm: rust/browser - its test build is warm (27.0 s)
+prewarm: rust/embed - its test build is warm (26.1 s, 22.5 s of it finishing after a run started, no slot was spare or the ceiling passed)
+prewarm: a run of the checks started in this tree and has the build from here - 31 crate(s) left to it, and 74 lint pass(es) with them
+== /diagram/.git/worktrees/b1/prewarm.log (470 T156, a fix, mtime 02:31:34Z)
+prewarm: 34 crate(s) whose build moved since a230a543e4f6fb1473e8844ef7e2dfacf53c9d9e
+prewarm: 3 build(s) warm at this commit from an earlier pre-warm, not asked again
+prewarm: a run of the checks started in this tree and has the build from here - 31 crate(s) left to it, and 74 lint pass(es) with them
+== grep -h 'its coverage build is warm' over every /diagram/.git/worktrees/*/prewarm*.log*: 0 lines

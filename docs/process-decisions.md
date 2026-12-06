@@ -1291,6 +1291,21 @@ A later session reopening one starts from its task's record and its results file
   - **After:** 470 T134's own `rebuilt` lines, from 23:33Z: 12 pairs, 5 of which moved the tool (2.2, 60.3, 0.0, 0.0 and 5.5 s).
   - **Adopted** as T134's measurement: from now on, a day's rebuild time is the sum of the `seconds` on its `rebuilt` lines
     where `moved` is true. Nothing filed.
+- `dev/measurements/2026-12-05/468-t235-fixup-cover-prewarm/` - 468 T235: 468 T229's fix-up coverage pre-warm on the first
+  fix-ups after it landed (01:08Z on 2026-12-06). Read from the pool log's fix-up briefs, the event logs' `cover-build` and
+  pre-warm Phase lines, and each tree's `prewarm.log`.
+  - **It warmed nothing:** 0 coverage builds in 2 of 2 fix-ups, and 0 'its coverage build is warm' lines in the pool.
+    - r268's pre-warm asked for 35 coverage builds and did 3 test builds. Its first coverage run compiled 12 crates in 89 s.
+    - r267's first coverage run was warm only because earlier fix-ups had built `guard/shared` in that tree (1 compiled, 62 s).
+  - **Why:** the builder's first `rust-test` or `lint-fix`, 2-3 min after the handout, cuts the pre-warm short and hands it a
+    test or lint run that never builds coverage. The coverage builds also wait behind 34-35 test builds.
+  - **The baseline (2026-12-05):** 23 of 29 green first coverage runs were cold (10-58 crates compiled), 3,206 s in all. A
+    warm gate-crate rerun took about 14 s. From handout to first coverage build is a median 7.8 min (1.3-41.9), longer than
+    every cold run.
+  - **Filed:**
+    - Keep the coverage pre-warm going past a test or lint run, with the red crates first: **468 T254**, ~46 min/day ceiling.
+    - The pre-warm's `--cover` and its log are not kept: **468 T255**. r267's log was overwritten within 41 min.
+  - **T235 closed:** further fix-ups measure nothing new until T254 lands.
 
 ## Round two runs unattended under fixed stop rules (the GM, 2026-12-03)
 
