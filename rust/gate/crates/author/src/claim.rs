@@ -23,7 +23,8 @@
 //! The lock is `flock` on a file (`core`'s [`flock_within`], the one `make download-add` takes too), so a shell holding `flock(1)` on
 //! the same path serializes with it. No fetch happens under it: `sync-in` fetches main at every prompt (spec D4).
 //!
-//! Refusals (exit 2, nothing made, nothing appended): run from the mirror itself (main is never a workspace); a slug that is not
+//! Refusals (exit 2, nothing made, nothing appended): run from the mirror itself (main is never a workspace; the refusal names the
+//! trees under `.worktrees/` and, until step 11 drops the old shape, the session clones under `.clones/`); a slug that is not
 //! lower-case kebab; a slug already in use anywhere the scan reads; the lock not taken within the timeout (a held lock is a hung
 //! process, not a queue). A number main holds twice is REPORTED on every claim and never renumbered by one (spec D3); `--renumber`
 //! (`make claim RENUMBER=specs/NNN-slug`) is how the GM's call to renumber is carried out, under the same lock - the 195 duplicate's
@@ -271,9 +272,11 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
     }
     if root == mirror {
         return Err(Stop::Refusal(format!(
-            "{} is the MIRROR - main is the integration point, never a workspace; run this from your session clone under {}/.clones/",
+            "{} is the MIRROR - main is the integration point, never a workspace; run this from your tree under {m}/{}/ (or your session clone under {m}/{}/)",
             root.display(),
-            mirror.display()
+            layout::WORKTREES,
+            layout::CLONES,
+            m = mirror.display()
         )));
     }
     let lock_path = mirror.join(".specify").join(LOCK_NAME);

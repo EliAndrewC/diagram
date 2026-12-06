@@ -136,6 +136,11 @@ fn each_refusal_writes_nothing() {
         "give exactly one of a slug",
     );
     refused(&["x", "--root", m.to_str().unwrap()], &a, "is the MIRROR");
+    // 476 T02: the refusal names the develop branch layout's trees beside the old shape's clones
+    let worktrees = format!("run this from your tree under {}/.worktrees/", m.display());
+    refused(&["x", "--root", m.to_str().unwrap()], &a, &worktrees);
+    let clones = format!("or your session clone under {}/.clones/", m.display());
+    refused(&["x", "--root", m.to_str().unwrap()], &a, &clones);
     refused(&["x", "y"], &a, "unrecognized arguments: y");
     refused(&["--", "x", "y"], &a, "unrecognized arguments: y");
     refused(
