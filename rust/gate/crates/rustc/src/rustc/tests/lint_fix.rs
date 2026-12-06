@@ -361,3 +361,44 @@ fn a_crate_whose_lint_stands_but_whose_format_fails_is_red() {
         done.stderr
     );
 }
+
+/// A fake cargo whose format rewrites crate a's lib, then answers by `then`'s case arms.
+fn formatting(root: &std::path::Path, then: &str) -> String {
+    let lib = root.join("rust/a/src/lib.rs");
+    format!(
+        "case \"$*\" in fmt*/rust/a/*) printf 'formatted\\n' > '{}'; exit 0;; {then} esac\nexit 0",
+        lib.display()
+    )
+}
+
+#[test]
+fn a_standing_crate_its_format_moved_is_linted_strictly_and_red_where_that_fails() {
+    // lane-227's tier review f300 (468 T274): a standing crate whose format moved its files said `kept` with no lint, so the
+    // lane's head start could take a lint-red crate whole as the fix-up
+    let (root, ..) = super::kept_crates();
+    let fix = words(&["lint", "--fix", "--crate", "rust/a"]);
+    assert_eq!(dispatch(&world_with(&root, "exit 0"), &fix).code, 0);
+    let red = "clippy*json*/rust/a/*) echo 'error: too many lines' >&2; exit 101;;";
+    let world = world_with(&root, &formatting(&root, red));
+    let done = dispatch(&world, &fix);
+    assert_eq!(done.code, 1, "{}", done.stdout);
+    assert_eq!(clippies(&world), 1);
+    assert_eq!(verdicts(&root), ["clean", "red"]);
+    assert!(done.stderr.contains("rust-checks: lint --fix FAILED on rust/a (still red under -D warnings after its format: clippy exit 101)\nerror: too many lines"), "{}", done.stderr);
+}
+
+#[test]
+fn a_standing_crate_its_format_moved_and_that_lints_clean_is_clean_and_keeps_its_key() {
+    let (root, ..) = super::kept_crates();
+    let fix = words(&["lint", "--fix", "--crate", "rust/a"]);
+    assert_eq!(dispatch(&world_with(&root, "exit 0"), &fix).code, 0);
+    let world = world_with(&root, &formatting(&root, ""));
+    let done = dispatch(&world, &fix);
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    assert_eq!(clippies(&world), 2, "the strict lint alone, no fix pass");
+    assert!(done.stdout.contains("rust-checks: lint --fix on rust/a: lint unchanged before its format, which moved its files; formatted, and the crate lints clean\n"), "{}", done.stdout);
+    // the key kept is the formatted files': the next call stands on it
+    assert_eq!(dispatch(&world, &fix).code, 0);
+    assert_eq!(clippies(&world), 2);
+    assert_eq!(verdicts(&root), ["clean", "clean", "kept"]);
+}

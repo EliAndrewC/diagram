@@ -24,7 +24,8 @@
 //!
 //! A CRATE WHOSE LINT STANDS GREEN IS NOT FIXED AGAIN (468 T262): its plain lint's kept key (`kept.rs`, `Verdict`) - the key
 //! `make crate-checks`' lint step asks - among its last greens says nothing it reads moved since a clean lint, so it has nothing to
-//! fix, and the call says so and runs no pass of it, only its format. A crate the call leaves clean keeps its key, read after its fixes and format,
+//! fix, and the call says so and runs no pass of it, only its format - and where that format moved its files, its strict lint again
+//! ([`standing`], 468 T274), `clean` where it passes and `red` where not. A crate the call leaves clean keeps its key, read after its fixes and format,
 //! so the next call and the next plain lint stand on it. WHY: lane-224's fix-up r273 (2026-12-06, 81.6 min) spent 14.4 min of its
 //! 5 `make lint-fix` runs and its crate-checks' lint re-linting crates unchanged since their last clean lint
 //! (`dev/measurements/2026-12-06/468-t252-partial-rerun/results.md`). A fresh run (`FRESH=1`) stands on nothing, as the lint's.
@@ -131,6 +132,31 @@ fn formatted(world: &World, manifest: &Path) -> (i32, String) {
     (ran.code, if ran.code == 0 { String::new() } else { why })
 }
 
+/// A crate whose lint stands (468 T262): its format, and where the format moved its files, its strict lint again (468 T274) - the
+/// exit and words of the first that failed, 0 where none did, and whether the skip holds (`kept`: the format left its files as
+/// `found` held them). WHY: lane-227's tier review (f300) found a standing crate whose format moved it said `kept` with no lint, so
+/// the lane's head start, which reads a call's exit 0 as every crate linting clean, could take a lint-red crate whole as the fix-up.
+fn standing(world: &World, manifest: &Path, found: &[(PathBuf, Vec<u8>)]) -> (i32, String, bool) {
+    let (code, why) = formatted(world, manifest);
+    if code != 0 {
+        return (code, why, false);
+    }
+    if sources(manifest.parent().unwrap_or(&world.root)) == found {
+        return (0, String::new(), true);
+    }
+    let (ran, _) = super::linted(world, manifest, None);
+    if ran.code != 0 {
+        let (code, why) = failed(
+            &ran,
+            "still red under -D warnings after its format: ",
+            false,
+            found,
+        );
+        return (code, why, false);
+    }
+    (0, String::new(), false)
+}
+
 /// One crate's fix: its passes with `--fix`, then its format, then its strict lint; the exit and the words of the first that failed,
 /// 0 where none did - a failure that broke the crate's build leaving its files as the call found them ([`failed`]).
 fn fixed(world: &World, manifest: &Path, found: &[(PathBuf, Vec<u8>)]) -> (i32, String) {
@@ -173,17 +199,24 @@ pub(in crate::rustc) fn run(world: &World, named: &[String]) -> Reply {
         let at = manifest.parent().unwrap_or(&world.root);
         let before = sources(at);
         let stands = Verdict::ask(world, "lint", manifest, Some(&inputs)).1;
-        let (code, why) = if stands {
-            formatted(world, manifest)
+        // a skip reads `kept` only where its format passed and moved nothing: a red format is a red crate (468 T262 over T269),
+        // a moved one linted strictly again (468 T274)
+        let (code, why, kept) = if stands {
+            standing(world, manifest, &before)
         } else {
-            fixed(world, manifest, &before)
+            let (code, why) = fixed(world, manifest, &before);
+            (code, why, false)
         };
-        // a skip read `kept` only where its format passed: a red format is a red crate (468 T262 over T269)
-        said(world, manifest, began, code, stands && code == 0);
+        said(world, manifest, began, code, kept);
         if sources(at) != before {
             inputs = Kept::read(world, "lint", Reads::Source, &found);
         }
-        if code == 0 && stands {
+        let done = if stands {
+            "lint unchanged before its format, which moved its files; formatted, and the crate lints clean"
+        } else {
+            "clippy's machine fixes applied, then formatted, and the crate lints clean"
+        };
+        if kept {
             let _ = writeln!(
                 stdout,
                 "rust-checks: lint --fix on {dir}: lint unchanged - its last green result stands, nothing to fix; formatted"
@@ -192,10 +225,7 @@ pub(in crate::rustc) fn run(world: &World, named: &[String]) -> Reply {
             Verdict::ask(world, "lint", manifest, Some(&inputs))
                 .0
                 .keep();
-            let _ = writeln!(
-                stdout,
-                "rust-checks: lint --fix on {dir}: clippy's machine fixes applied, then formatted, and the crate lints clean"
-            );
+            let _ = writeln!(stdout, "rust-checks: lint --fix on {dir}: {done}");
         } else {
             bad += 1;
             let _ = writeln!(stderr, "rust-checks: lint --fix FAILED on {dir} ({why}");
