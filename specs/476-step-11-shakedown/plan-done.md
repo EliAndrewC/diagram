@@ -120,3 +120,116 @@ The unit's files, notes and order: this plan's "The units T01 writes", and its t
 The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T17).
 
 
+<!-- plan-archive: archived 2026-12-06 -->
+### T05 (step 11's unit R-G3, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit G3).
+
+Notes (T01): `tree/verdict.rs`'s message at its line 175 sends a reader to CLAUDE.md 'Session clones': reword it to CLAUDE.md's "Worktrees" (463 T164's report; R0 drops CLAUDE.md's sentence about that name once no message says it). Its read of the claim map `/diagram/.clones/.session-clones/` stays until R0.
+
+
+<!-- plan-archive: archived 2026-12-06 -->
+### T43 (step 11's unit R-T18, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T18).
+
+Notes (T01): `pages/src/runner.rs`'s page-session prompt still says clone: reword it to tree, as `page-session-rules.md` does (463 T174's report). `runner/work.rs`'s read of the claim map and `research_claims.rs`'s `SHEET` (`/diagram/.clones/RESEARCH-CLAIMS.md`, the sealed old sheet a cwd in no repository reads) stay until R0.
+
+
+<!-- plan-archive: archived 2026-12-06 -->
+### T32 (step 11's unit R-T7, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T7).
+
+
+<!-- plan-archive: archived 2026-12-06 -->
+### T40 (step 11's unit R-T15, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T15).
+
+Notes (T01): `maps_moved.rs`'s two messages naming `.clones/.render-sync.log` (its lines 218, 223) are R-S3's, which moves that file and waits on this unit.
+
+
+<!-- plan-archive: archived 2026-12-06 -->
+### T35 (step 11's unit R-T10, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T10).
+
+Notes (T01): Before R-T11 and R-T12: one test module, the chain 463's step 3 kept.
+
+
+<!-- plan-archive: archived 2026-12-06 -->
+### T44 (step 11's unit R-T19, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T19).
+
+
+<!-- plan-archive: archived 2026-12-06 -->
+### T33 (step 11's unit R-T8, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T8).
+
+
+<!-- plan-archive: T34 to T34 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: T35 to T35 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-12-06 -->
+### T06 (step 11's unit R-G4, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit G4).
+
+
+<!-- plan-archive: archived 2026-12-06 -->
+### T41 (step 11's unit R-T16, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T16).
+
+
+<!-- plan-archive: T42 to T42 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: T43 to T43 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: T44 to T44 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-12-06 -->
+### T46 (step 11's unit R-T21, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T21).
+
+
+<!-- plan-archive: archived 2026-12-06 -->
+### T45 (step 11's unit R-T20, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T20).
+
+Notes (T01): `record/sources.rs`'s `PER_URL` (its line 32) is the last live reader of `/diagram/.clones/.tools/` (15 MB of 2026-09 session scripts, briefs and logs, a record, kept): this unit moves it to `/diagram/.worktrees/.tools/` and the constant with it; the directory's move is a host change, made by the session as the unit lands (463 Step 12's "Except, until step 11").
+
+
+<!-- plan-archive: T46 to T46 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-12-06 -->
+### T51 (step 11's unit R-T26, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T26).
+
+
+<!-- plan-archive: archived 2026-12-06 -->
+### T48 (step 11's unit R-T23, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T23).
+
+
+<!-- plan-archive: archived 2026-12-06 -->
+### T52 (step 11's unit R-T27, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T27).
+
+
+<!-- plan-archive: archived 2026-12-06 -->
+### T47 (step 11's unit R-T22, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=3`, unit T22).
+
+
+<!-- plan-archive: T48 to T48 moved to plan-done.md, 2026-12-06 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-12-06 -->
+### T08 (step 11's unit R-G6, written by T01)
+
+The unit's files, notes and order: this plan's "The units T01 writes", and its twin's files in 463's plan (`make plan-section F=463 STEP=2`, unit G6).
+
+

@@ -454,7 +454,7 @@ pub(super) fn warm_world(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
 
 /// The pre-warms the pool's log says were started.
 fn prewarms(root: &Path) -> usize {
-    std::fs::read_to_string(common_of(&root).join("builder-pool.log"))
+    std::fs::read_to_string(common_of(root).join("builder-pool.log"))
         .unwrap()
         .lines()
         .filter(|l| l.contains("\"event\":\"prewarm\""))

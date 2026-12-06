@@ -15,7 +15,7 @@ const FILE: &str = "github-credentials";
 const DUMMY: &str = "https://x-access-token:dummy-not-a-token@github.com\n";
 
 fn credentials(root: &Path) {
-    let path = common_of(&root).join(FILE);
+    let path = common_of(root).join(FILE);
     std::fs::write(&path, DUMMY).unwrap();
     std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).unwrap();
 }

@@ -18,5 +18,3 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 - [ ] T01 (470 T86) T59's measurement: the coordinator's cost per closed task before and after the handover-at rule (200k GUESS knob), cut at the handovers logged in <git common dir>/l7r-handover/log.jsonl; needs live sessions after 470 T59 lands - the task line's 'measured by', not done in its build
       research: rendering
-- [ ] T17 [bugfix] a tree starts on develop, so a step-11 unit cannot use a test helper its same-crate sibling handed in minutes before (still on staging): 476 T33 fast-forwarded its tree to staging for T32's land coordinator(), T35 reused another module's helper, T41 carried an identical copy of T40's measure layout_world (merged clean). The policy or the brief should handle a same-crate sibling on staging (wait for its promotion, or start that tree on staging), so builders stop improvising
-      research: rendering
