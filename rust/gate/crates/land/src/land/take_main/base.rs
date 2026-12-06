@@ -36,6 +36,16 @@ pub enum Based {
 /// A tree that is not clean, `onto` or `origin/main` naming no commit, or a merge whose end did not verify - each a line saying
 /// which, no branch moved.
 pub fn merge_main(tree: &Path, onto: &str) -> Result<Based, String> {
+    merge_onto(tree, MAIN, onto)
+}
+
+/// [`merge_main`] with the merged side named too, any commit name: the lane's wait merges a moved pair of tips by sha this way
+/// (468 T258, `l7r_gate_lane`'s `wake::pair`), a trial in a scratch tree whose commit nothing keeps.
+///
+/// # Errors
+///
+/// As [`merge_main`]'s, `main` in place of `origin/main`.
+pub fn merge_onto(tree: &Path, main: &str, onto: &str) -> Result<Based, String> {
     let stops = refusals(tree)?;
     let dirty = git(tree, &["status", "--porcelain", "--untracked-files=no"])?.1;
     if !stops.is_empty() || !dirty.trim().is_empty() {
@@ -45,7 +55,7 @@ pub fn merge_main(tree: &Path, onto: &str) -> Result<Based, String> {
             [stops, lines(&dirty)].concat().join("; ")
         ));
     }
-    let main = branches::tip(tree, MAIN)?.ok_or_else(|| format!("{MAIN} names no commit"))?;
+    let main = branches::tip(tree, main)?.ok_or_else(|| format!("{main} names no commit"))?;
     let old = branches::tip(tree, onto)?.ok_or_else(|| format!("{onto} names no commit"))?;
     if git(tree, &["merge-base", "--is-ancestor", &main, &old])?.0 == 0 {
         let (rc, out) = git(tree, &["checkout", "-q", "-f", "--detach", &old])?;

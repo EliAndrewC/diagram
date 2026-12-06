@@ -57,6 +57,17 @@ pub(in crate::wake) fn repo(t: &TempDir) -> (std::path::PathBuf, String) {
     (repo, base)
 }
 
+/// `repo`'s committer, for the trial merge's commit in its scratch tree (the clone has its own).
+fn identity(repo: &Path) {
+    for (key, value) in [
+        ("user.name", "t"),
+        ("user.email", "t@t"),
+        ("commit.gpgsign", "false"),
+    ] {
+        git(repo, &["config", key, value]);
+    }
+}
+
 fn refused(said: &str) -> Refused {
     Refused {
         develop: String::new(),
@@ -109,6 +120,7 @@ fn a_moved_pair_still_refuses_only_while_a_file_that_stopped_it_conflicts() {
     let t = TempDir::new("lane-wake-pair");
     let (repo, base) = repo(&t);
     let common = repo.join(".git");
+    identity(&repo);
     let develop = commit(
         &repo,
         Some(&base),
@@ -139,10 +151,12 @@ fn a_moved_pair_still_refuses_only_while_a_file_that_stopped_it_conflicts() {
     let merged_tip = git(&repo, &["rev-parse", "HEAD"]);
     assert_ne!(merged, merged_tip);
     assert_eq!(still_refused(&common, &r, &merged_tip, &landed), None);
-    // only `notes` conflicts now, which did not stop the door
+    // only `notes` conflicts now, which did not stop the door but stops its rules' trial (468 T258): held, `notes` named
     let main_notes = commit(&repo, Some(&base), &[("notes", "m\n")]);
     let dev_notes = commit(&repo, Some(&base), &[("notes", "x\n")]);
-    assert_eq!(still_refused(&common, &r, &dev_notes, &main_notes), None);
+    let still = still_refused(&common, &r, &dev_notes, &main_notes).unwrap();
+    let want = format!("stops in notes ({NO_RULE}) - ");
+    assert!(still.contains(&want), "{still}");
     // a pair git cannot read is no check: served, as before the check
     assert_eq!(
         still_refused(
@@ -164,6 +178,7 @@ fn only_a_stop_no_rule_can_flip_holds_a_moved_pair() {
     let t = TempDir::new("lane-wake-pair-rule");
     let (repo, base) = repo(&t);
     let common = repo.join(".git");
+    identity(&repo);
     let develop = commit(
         &repo,
         Some(&base),
@@ -174,9 +189,11 @@ fn only_a_stop_no_rule_can_flip_holds_a_moved_pair() {
         Some(&base),
         &[("notes", "m\n"), ("Makefile", "main\n")],
     );
-    // the door stopped in `notes` on a line, which the prose rule may merge on the moved pair: woken, though git still conflicts
+    // the door stopped in `notes` by a rule's reason, so the stop alone holds nothing: the rules' trial (468 T258) is asked, and
+    // here it stops too - the record naming what it met (a pair it passes wakes: `a_moved_pair_wakes_only_once_...`)
     let prose = refused("merge-main: origin/main NOT merged onto develop - the merge stops in notes (a line that is not prose: x = 1;) - aborted, the tree back at develop\n");
-    assert_eq!(still_refused(&common, &prose, &develop, &main), None);
+    let tried = still_refused(&common, &prose, &develop, &main).unwrap();
+    assert!(tried.contains(&format!("notes ({NO_RULE}) - ")), "{tried}");
     // beside it a file the carry has no rule for: held, the record naming that stop with its reason
     let both = refused("merge-main: ... the merge stops in notes (a line that is not prose: y), Makefile (a file the carry has no rule for) - aborted");
     let still = still_refused(&common, &both, &develop, &main).unwrap();
@@ -186,4 +203,42 @@ fn only_a_stop_no_rule_can_flip_holds_a_moved_pair() {
     // a file added or deleted by one side holds as well
     let one_side = refused("the merge stops in Makefile (added or deleted by one side) - aborted");
     assert!(still_refused(&common, &one_side, &develop, &main).is_some());
+}
+
+/// RED FIRST (468 T258): at ~04:05Z 2026-12-06 the wait said the refusal over develop b7bfcc7144 stood no more once develop moved to
+/// 753d4b587f, the door having stopped in `rust/gate/crates/task/src/builder_queue/tests.rs` by the prose rule (`assert!(`) - a stop a
+/// rule governs, so the moved pair woke at once - and the next handout was refused on the same file. The moved pair is merged by the
+/// door's own rules first (a trial merge in a scratch tree, as the handout's): a stop the rules still meet holds it, recorded with
+/// its reason; a conflict the rules resolve, or main held by develop, is served.
+#[test]
+fn a_moved_pair_wakes_only_once_the_doors_own_rules_merge_it() {
+    let t = TempDir::new("lane-wake-pair-trial");
+    let (repo, first) = repo(&t);
+    let common = repo.join(".git");
+    identity(&repo);
+    let texts = [("lib.rs", "assert!(base);\n"), ("doc.rs", "// base says\n")];
+    let base = commit(&repo, Some(&first), &texts);
+    let main = commit(&repo, Some(&base), &[("lib.rs", "assert!(main);\n")]);
+    let develop = commit(&repo, Some(&base), &[("lib.rs", "assert!(develop);\n")]);
+    let moved = commit(&repo, Some(&develop), &[("other", "a landing\n")]);
+    let prose = refused("merge-main: origin/main NOT merged onto refs/heads/develop - the merge stops in lib.rs (a line that is not prose: `assert!(develop);`) - aborted, the tree back at refs/heads/develop\n");
+    // develop moved, main still does not merge onto it: the refusal stands, recorded with the stop the door's rules meet
+    let still = still_refused(&common, &prose, &moved, &main).unwrap();
+    let want = "the merge stops in lib.rs (a line that is not prose: ";
+    assert!(still.contains(want), "{still}");
+    // a conflict only in a file the stop did not name, which the rules cannot resolve either: held, that file named
+    let notes_main = commit(&repo, Some(&base), &[("notes", "m\n")]);
+    let notes_dev = commit(&repo, Some(&base), &[("notes", "x\n")]);
+    let still = still_refused(&common, &prose, &notes_dev, &notes_main).unwrap();
+    let want = format!("the merge stops in notes ({NO_RULE}) - ");
+    assert!(still.contains(&want), "{still}");
+    // git's plain merge conflicts where the rules resolve (the prose rule's comment lines): served
+    let doc_main = commit(&repo, Some(&base), &[("doc.rs", "// base says more\n")]);
+    let doc_dev = commit(&repo, Some(&base), &[("doc.rs", "// the base says\n")]);
+    assert_eq!(still_refused(&common, &prose, &doc_dev, &doc_main), None);
+    // develop holding main: served
+    let holds = commit(&repo, Some(&main), &[("other", "x\n")]);
+    assert_eq!(still_refused(&common, &prose, &holds, &main), None);
+    // no scratch tree is left behind
+    assert!(!git(&repo, &["worktree", "list"]).contains("l7r-lane-wait-trial"));
 }

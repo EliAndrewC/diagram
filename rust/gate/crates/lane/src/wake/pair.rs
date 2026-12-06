@@ -17,14 +17,28 @@
 //! it - a hold there recorded a refusal over a pair no handout was refused on, carried forward a landing at a time, and kept the
 //! pool-idle Stop quiet: the silent stall T114 ends. So only the stops whose reason no content can change hold the pair - the
 //! carry's [`NO_RULE`] and [`ONE_SIDE`] - and the record over the new pair keeps each one's reason, so it reads back the same; any
-//! other stop (a reason the rules govern, or none given) wakes once the pair moves, and the handout asks the door itself.
+//! other stop (a reason the rules govern, or none given) is asked of the door's own rules below.
+//!
+//! A TRIAL MERGE BY THE DOOR'S RULES (468 T258): that other stop woke the session as soon as the pair moved - at ~04:05Z 2026-12-06
+//! develop moved (b7bfcc7144 to 753d4b587f) while the door's stop in `rust/gate/crates/task/src/builder_queue/tests.rs` (the prose
+//! rule's "a line that is not prose") still stood, and the next handout was refused on it: a wasted wake. So where git's merge
+//! conflicts and no stop above holds, the pair is merged by the handout's own code (`land --merge-main`'s `merge_onto`, in
+//! process) in a scratch detached tree of the clone, `<common>/l7r-lane-wait-trial-<pid>`, made and removed around it: the files it
+//! stops in are the refusal over the new pair, recorded with their reasons; a merge that passes, or `origin/main` held by
+//! `develop`, wakes. Its cost, once a pair moves while a refusal stands: a checkout of the tree (4.9 s add and 0.7 s remove of
+//! 23,211 files, measured 2026-12-05). A trial that cannot run wakes, as before. Label: the literal thing (the task line's "a
+//! trial merge, as builder-tree's own"), its merge commit an unreferenced object.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::process::Command;
 
+use l7r_gate_land::land::take_main::base::{merge_onto, Based};
 use l7r_gate_land::land::take_main::{NO_RULE, ONE_SIDE};
 use l7r_shared::base_refused::Refused;
+
+/// The scratch tree's name under the git common directory, the wait's pid after it.
+const TRIAL: &str = "l7r-lane-wait-trial";
 
 /// The files a recorded refusal's `said` names, each with its why (none where the entry gives none, 470 T121): the list after "the merge stops in ", up to its first " - " outside a why's
 /// parentheses, its entries split at ", " outside them too. A list of files only: each entry reads `<path>` or `<path> (<why>)`, the
@@ -102,23 +116,46 @@ pub(super) fn still_refused(
     }
     let text = String::from_utf8_lossy(&done.stdout);
     let conflicted: BTreeSet<String> = text.lines().skip(1).map(str::to_owned).collect();
-    let was = stopped(&r.said);
-    // each stop that still holds, as the record over the new pair names it: its why kept, so the hold reads back (f228)
-    let still: Vec<String> = if was.is_empty() {
-        conflicted.into_iter().collect()
-    } else {
-        was.iter()
-            .filter(|(f, why)| fixed(why.as_deref()) && conflicted.contains(*f))
-            .map(|(f, why)| format!("{f} ({})", why.as_deref().unwrap_or_default()))
-            .collect()
-    };
-    (!still.is_empty()).then(|| {
-        let files: Vec<&str> = still.iter().map(String::as_str).collect();
-        format!(
-            "merge-main: origin/main NOT merged onto develop - the merge stops in {} - checked again by make lane-wait over the moved tips (git merge-tree, 470 T114)\n",
-            files.join(", ")
+    // each stop no rule can flip that still conflicts, as the record over the new pair names it: its why kept, so the hold reads
+    // back (f228) - no trial needed
+    let still: Vec<String> = stopped(&r.said)
+        .iter()
+        .filter(|(f, why)| fixed(why.as_deref()) && conflicted.contains(*f))
+        .map(|(f, why)| format!("{f} ({})", why.as_deref().unwrap_or_default()))
+        .collect();
+    let (still, how) = if still.is_empty() {
+        (
+            trial(common, develop, main)?,
+            "a trial merge by the door's rules, 468 T258",
         )
-    })
+    } else {
+        (still, "git merge-tree, 470 T114")
+    };
+    Some(format!(
+        "merge-main: origin/main NOT merged onto develop - the merge stops in {} - checked again by make lane-wait over the moved tips ({how})\n",
+        still.join(", ")
+    ))
+}
+
+/// The files the door's own rules stop in (each `<path> (<why>)`) merging `main` onto `develop`, by `land --merge-main`'s code in a
+/// scratch tree of the clone made and removed here (the module's doc, 468 T258) - none where the merge passes, or where the trial
+/// could not run (a wake, as before the check).
+fn trial(common: &Path, develop: &str, main: &str) -> Option<Vec<String>> {
+    let place = common.join(format!("{TRIAL}-{}", std::process::id()));
+    let git = |args: &[&str]| {
+        l7r_gate_core::spawn::output(Command::new("git").arg("--git-dir").arg(common).args(args))
+    };
+    let at = place.to_string_lossy().into_owned();
+    let made = git(&["worktree", "add", "-q", "--detach", &at, develop]).ok()?;
+    let based = made
+        .status
+        .success()
+        .then(|| merge_onto(&place, main, develop));
+    let _ = git(&["worktree", "remove", "--force", &at]);
+    match based? {
+        Ok(Based::Conflict { files }) => Some(files),
+        _ => None,
+    }
 }
 
 #[cfg(test)]
