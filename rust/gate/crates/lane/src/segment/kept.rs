@@ -14,6 +14,13 @@
 //! puts it in place by a rename. The line shown is the one made at the redraw before: it lags the lane by up to one redraw (15 s).
 //! Where no line is kept yet, or the one kept is older than [`STALE`], the redraw waits up to [`WAIT`] for its refresh; a line
 //! older than [`STALE`] is never shown, so a refresh that keeps failing shows no segment rather than an old one.
+//!
+//! A BLANK REDRAW SAYS WHY (470 T169, the tier review of lane-225's finding f294): `usage_cap.py`'s failures log reads a blank one
+//! only as `exit 0, empty`, and the detached refresh's streams are closed, so its cause was written nowhere. Each blank redraw
+//! appends one line to [`BLANK_LOG`] beside the kept line: the kept line's age (or none kept) and its refresh's end - not started,
+//! still running at the wait's end (slow or hung), or ended with no line kept, by its exit: [`LOCKED`] (another refresh holds the
+//! lock, as a hung one does), [`UNWRITTEN`], a panic's 101, a signal. Kept to [`BLANK_LOG_BOUND`] bytes, the older half once
+//! rolled to `.old`. Logged here, not on stderr: the script holds its stderr back (470 T163), and `usage_cap.py` needs no edit.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -36,6 +43,17 @@ const STALE: Duration = Duration::from_secs(120);
 /// How long a redraw with no line to show waits for its refresh. GUESS knob: inside the 0.5 s timeout with the script's and this
 /// binary's own starts beside it.
 const WAIT: Duration = Duration::from_millis(200);
+
+/// The blank redraws' log, beside the kept line.
+pub(crate) const BLANK_LOG: &str = "segment-blank.log";
+
+/// The blank log's size past which it is rolled to `.old` before the next line. GUESS knob: some 600 lines, a blank redraw every
+/// 15 s for over two hours in one tree.
+pub(crate) const BLANK_LOG_BOUND: u64 = 64 * 1024;
+
+/// The refresh's exit where another refresh holds the lock, and where its line could not be put in place.
+pub(crate) const LOCKED: i32 = 3;
+pub(crate) const UNWRITTEN: i32 = 4;
 
 /// The kept line's path under `common`.
 pub(crate) fn file(common: &Path) -> PathBuf {
@@ -66,24 +84,76 @@ pub(super) fn shown(kept: &Path, cwd: &Path, exe: &Path, begun: Instant, wait: D
     if age.is_some_and(|a| a < FRESH) {
         return found;
     }
-    let started = start(cwd, exe);
+    let mut started = start(cwd, exe);
     if age.is_some_and(showable) {
         return found;
     }
     // nothing to show yet: the refresh's line where it ends in time
-    if let Some(mut child) = started {
-        while begun.elapsed() < wait {
-            if child.try_wait().ok().flatten().is_some() {
-                break;
+    let mut ended = None;
+    if let Ok(child) = &mut started {
+        while begun.elapsed() < wait && ended.is_none() {
+            ended = child.try_wait().ok().flatten();
+            if ended.is_none() {
+                std::thread::sleep(Duration::from_millis(10));
             }
-            std::thread::sleep(Duration::from_millis(10));
         }
     }
     if age_of(kept).is_some_and(showable) {
-        read(kept)
-    } else {
-        String::new()
+        return read(kept);
     }
+    let refresh = match (&started, ended) {
+        (Err(err), _) => format!("its refresh did not start: {err}"),
+        (Ok(_), None) => format!(
+            "its refresh still running after {} ms",
+            begun.elapsed().as_millis()
+        ),
+        (Ok(_), Some(status)) => format!("its refresh ended with no line kept: {}", ending(status)),
+    };
+    let line = match age {
+        None => "no line kept".to_owned(),
+        Some(a) => format!(
+            "the line kept is {} s old (past {} s)",
+            a.as_secs(),
+            STALE.as_secs()
+        ),
+    };
+    log_blank(kept, &format!("{line}; {refresh}"));
+    String::new()
+}
+
+/// What a refresh's `status` says of why it kept no line.
+fn ending(status: std::process::ExitStatus) -> String {
+    use std::os::unix::process::ExitStatusExt as _;
+    match (status.code(), status.signal()) {
+        (Some(LOCKED), _) => format!("another refresh holds the lock (exit {LOCKED})"),
+        (Some(UNWRITTEN), _) => format!("the line could not be written (exit {UNWRITTEN})"),
+        (Some(code), _) => format!("exit {code}"),
+        (None, signal) => format!("killed by signal {}", signal.unwrap_or_default()),
+    }
+}
+
+/// The blank log beside the kept line at `kept`.
+pub(crate) fn blank_log(kept: &Path) -> PathBuf {
+    kept.with_file_name(BLANK_LOG)
+}
+
+/// `cause` appended to the blank log with its UTC time, the log rolled to `.old` first past [`BLANK_LOG_BOUND`]; never fails the
+/// redraw.
+fn log_blank(kept: &Path, cause: &str) {
+    use std::io::Write as _;
+    let log = blank_log(kept);
+    if std::fs::metadata(&log).is_ok_and(|m| m.len() > BLANK_LOG_BOUND) {
+        let _ = std::fs::rename(&log, log.with_extension("log.old"));
+    }
+    let at = l7r_gate_core::record::repo::utc_now();
+    let _ = std::fs::create_dir_all(log.parent().unwrap_or(Path::new(".")))
+        .and_then(|()| {
+            std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(&log)
+        })
+        .and_then(|mut f| writeln!(f, "{at} {cause}"));
 }
 
 /// The kept line's age, none where it is missing (a clock set back reads as new).
@@ -98,8 +168,8 @@ fn read(kept: &Path) -> String {
 }
 
 /// `exe lane segment --refresh` from `cwd`, its streams closed and in a process group of its own, so the status line's pipes end with
-/// the redraw and its timeout's kill reaches only the redraw; none where it did not start.
-fn start(cwd: &Path, exe: &Path) -> Option<std::process::Child> {
+/// the redraw and its timeout's kill reaches only the redraw; the error where it did not start.
+fn start(cwd: &Path, exe: &Path) -> std::io::Result<std::process::Child> {
     use std::os::unix::process::CommandExt as _;
     l7r_shared::spawn::spawn(
         Command::new(exe)
@@ -110,31 +180,52 @@ fn start(cwd: &Path, exe: &Path) -> Option<std::process::Child> {
             .stderr(Stdio::null())
             .process_group(0),
     )
-    .ok()
 }
 
 /// `l7r-gate lane segment --refresh` from `cwd`: the line made ([`super::line`]) and put in place by a rename, under the lock; nothing
-/// where another refresh holds it, or outside a repository. Prints nothing.
+/// outside a repository. Prints nothing; exits [`LOCKED`] where another refresh holds the lock and [`UNWRITTEN`] where the line could
+/// not be put in place, so a blank redraw that waited for it can say why (470 T169).
 #[must_use]
 pub fn refresh(cwd: &Path) -> Reply {
-    if let Ok(Some(common)) = crate::lane::common_dir(cwd) {
-        made(&common, cwd);
-    }
+    let code = match crate::lane::common_dir(cwd) {
+        Ok(Some(common)) => match made(&common, cwd) {
+            Made::Kept => 0,
+            Made::Locked => LOCKED,
+            Made::Unwritten => UNWRITTEN,
+        },
+        _ => 0,
+    };
     Reply {
         stdout: String::new(),
         stderr: String::new(),
-        code: 0,
+        code,
     }
 }
 
-/// The line under `common` made and kept, where this refresh takes the lock at once; whether it was.
-pub(super) fn made(common: &Path, cwd: &Path) -> bool {
+/// How a refresh ended.
+#[derive(Debug, PartialEq, Eq)]
+pub(super) enum Made {
+    /// The line made and put in place.
+    Kept,
+    /// Another refresh holds the lock: none made.
+    Locked,
+    /// The line made but not put in place.
+    Unwritten,
+}
+
+/// The line under `common` made and kept, where this refresh takes the lock at once.
+pub(super) fn made(common: &Path, cwd: &Path) -> Made {
     let lock = common.join(crate::log::DIR).join(LOCK);
     let Ok(Some(_held)) = l7r_shared::tool::flock_within(&lock, 0.0) else {
-        return false;
+        return Made::Locked;
     };
     let kept = file(common);
     let draft = kept.with_extension(format!("{}", std::process::id()));
     let line = format!("{}\n", super::line(common, cwd));
-    std::fs::write(&draft, line).is_ok() && std::fs::rename(&draft, &kept).is_ok()
+    if std::fs::write(&draft, line).is_ok() && std::fs::rename(&draft, &kept).is_ok() {
+        Made::Kept
+    } else {
+        let _ = std::fs::remove_file(&draft);
+        Made::Unwritten
+    }
 }

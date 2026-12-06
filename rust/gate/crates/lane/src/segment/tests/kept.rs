@@ -44,6 +44,23 @@ fn refresher(dir: &Path, root: &Path, line: &str) -> std::path::PathBuf {
     exe
 }
 
+/// A stand-in refresh that runs until [`ended`] stops it, so no test leaves it running.
+fn slow(dir: &Path) -> std::path::PathBuf {
+    let exe = dir.join("slow");
+    let d = dir.display();
+    l7r_gate_core::write_executable(
+        &exe,
+        &format!("#!/bin/sh\nwhile [ ! -e '{d}/stop' ]; do sleep 0.05; done\ntouch '{d}/gone'\n"),
+    );
+    exe
+}
+
+/// The [`slow`] stand-in under `dir` stopped and gone.
+fn ended(dir: &Path) {
+    std::fs::write(dir.join("stop"), "").unwrap();
+    assert!(appears(&dir.join("gone")));
+}
+
 /// Whether `mark` stands within 20 s.
 fn appears(mark: &Path) -> bool {
     let until = Instant::now() + Duration::from_secs(20);
@@ -125,18 +142,17 @@ fn with_no_line_to_show_the_redraw_waits_for_its_refresh_and_past_stale_shows_no
     );
     // a refresh that never ends in the wait: nothing
     keep(root, "ancient\n", Duration::from_secs(600));
-    let slow = bin.path().join("slow");
-    l7r_gate_core::write_executable(&slow, "#!/bin/sh\nexec sleep 2\n");
     assert_eq!(
         kept::shown(
             &kept_file(root),
             root,
-            &slow,
+            &slow(bin.path()),
             Instant::now(),
             Duration::from_millis(50)
         ),
         ""
     );
+    ended(bin.path());
 }
 
 #[test]
@@ -154,6 +170,109 @@ fn the_refresh_keeps_the_line_as_made_and_makes_none_while_another_holds_its_loc
     std::fs::remove_file(kept_file(root)).unwrap();
     let lock = root.join(".git/l7r-lane").join(kept::LOCK);
     let _held = l7r_shared::tool::flock_within(&lock, 5.0).unwrap().unwrap();
-    assert!(!kept::made(&root.join(".git"), root));
+    assert_eq!(kept::made(&root.join(".git"), root), kept::Made::Locked);
     assert!(!kept_file(root).exists());
+}
+
+/// The blank log's lines under the fixture's clone, each without its time.
+fn blanks(root: &Path) -> Vec<String> {
+    std::fs::read_to_string(kept::blank_log(&kept_file(root)))
+        .unwrap_or_default()
+        .lines()
+        .map(|l| l.split_once(' ').map_or(l, |(_, cause)| cause).to_owned())
+        .collect()
+}
+
+#[test]
+fn a_blank_redraw_logs_its_cause_beside_the_kept_line() {
+    // 470 T169: a blank segment reached `usage_cap.py`'s failures log as `exit 0, empty` and its cause was written nowhere
+    let dir = repo("lane-segment-kept-blank");
+    let root = dir.path();
+    let bin = scratch("lane-segment-kept-blank-bin");
+    let wait = Duration::from_millis(50);
+    let blank = |exe: &Path| kept::shown(&kept_file(root), root, exe, Instant::now(), wait);
+    // nothing kept, no refresh can start
+    assert_eq!(blank(Path::new(NO_EXE)), "");
+    // a line past STALE, a refresh still running at the wait's end
+    keep(root, "ancient\n", Duration::from_secs(600));
+    assert_eq!(blank(&slow(bin.path())), "");
+    ended(bin.path());
+    // refreshes that end with no line kept: another holds the lock, the line not written, a panic
+    for (end, said) in [
+        ("exit 3", "another refresh holds the lock (exit 3)"),
+        ("exit 4", "the line could not be written (exit 4)"),
+        ("exit 101", ": exit 101"),
+        ("exit 0", ": exit 0"),
+        ("kill -9 $$", "killed by signal 9"),
+    ] {
+        let exe = bin.path().join(format!("ends-{}", end.len()));
+        l7r_gate_core::write_executable(&exe, &format!("#!/bin/sh\n{end}\n"));
+        assert_eq!(
+            kept::shown(
+                &kept_file(root),
+                root,
+                &exe,
+                Instant::now(),
+                Duration::from_secs(20)
+            ),
+            ""
+        );
+        assert!(blanks(root).last().unwrap().contains(said), "{said}");
+    }
+    let got = blanks(root);
+    assert_eq!(got.len(), 7);
+    assert!(
+        got[0].starts_with("no line kept; its refresh did not start: "),
+        "{}",
+        got[0]
+    );
+    assert!(
+        got[1].starts_with(
+            "the line kept is 600 s old (past 120 s); its refresh still running after "
+        ),
+        "{}",
+        got[1]
+    );
+    assert!(got[1].ends_with(" ms"), "{}", got[1]);
+    assert_eq!(got[2], "the line kept is 600 s old (past 120 s); its refresh ended with no line kept: another refresh holds the lock (exit 3)");
+    // a shown line logs nothing
+    keep(root, "now\n", Duration::ZERO);
+    assert_eq!(blank(Path::new(NO_EXE)), "now\n");
+    assert_eq!(blanks(root).len(), 7);
+}
+
+#[test]
+fn the_blank_log_is_rolled_over_past_its_bound() {
+    let dir = repo("lane-segment-kept-blank-roll");
+    let root = dir.path();
+    let log = kept::blank_log(&kept_file(root));
+    std::fs::create_dir_all(log.parent().unwrap()).unwrap();
+    std::fs::write(&log, "x".repeat(kept::BLANK_LOG_BOUND as usize + 1)).unwrap();
+    assert_eq!(
+        kept::shown(
+            &kept_file(root),
+            root,
+            Path::new(NO_EXE),
+            Instant::now(),
+            Duration::ZERO
+        ),
+        ""
+    );
+    assert_eq!(blanks(root).len(), 1);
+    assert!(log.with_extension("log.old").exists());
+}
+
+#[test]
+fn the_refresh_says_by_its_exit_why_it_kept_no_line() {
+    let dir = repo("lane-segment-kept-refresh-exit");
+    let root = dir.path();
+    let common = root.join(".git");
+    let lock = common.join("l7r-lane").join(kept::LOCK);
+    // the kept line's place a directory: the rename fails, its draft removed
+    std::fs::create_dir_all(kept_file(root).join("in-the-way")).unwrap();
+    assert_eq!(ask(&["segment", "--refresh"], root).code, 4);
+    let left = std::fs::read_dir(common.join("l7r-lane")).unwrap().count();
+    assert_eq!(left, 2, "the lock and the kept line's place alone");
+    let _held = l7r_shared::tool::flock_within(&lock, 5.0).unwrap().unwrap();
+    assert_eq!(ask(&["segment", "--refresh"], root).code, 3);
 }
