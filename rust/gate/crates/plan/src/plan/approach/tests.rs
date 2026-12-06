@@ -17,8 +17,17 @@ const PLAN: &str = "# Plan\n\n## T01 - the first\n\n### T01 Approach (checklist 
 const TASKS: &str =
     "- [ ] T01 the first\n      research: rendering\n- [ ] T02 the second\n- [ ] T03 the third\n";
 
+/// The develop branch layout's main checkout, its registry naming the coordinator's tree `.worktrees/coordinator` (made by the case
+/// that needs it), with feature 999-x: its plan, tasks and the approach checklist. 476 T44: it was a repository no layout named.
 fn feature() -> (l7r_shared::tempdir::TempDir, PathBuf) {
     let root = repo();
+    let coordinator = l7r_shared::builder_pool::Tree {
+        tree: root.join(".worktrees/coordinator"),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&root.join(".git"), &[coordinator]).unwrap();
     let dir = root.join("specs/999-x");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::create_dir_all(root.join("docs")).unwrap();
@@ -373,29 +382,10 @@ fn a_part_b_apart_from_its_tasks_sections_is_named() {
     assert!(apart("### T1 part B (x)\n", &tasks(&["T1"])).is_some());
 }
 
-/// RED FIRST (451 T442): an owed block is the task's wherever it is worked - a builder's pool tree, the clone, the landing worktree -
-/// so a linked worktree records and reads it in the clone's COMMON git directory, as `in_flight` reads the task starts.
-#[test]
-fn a_linked_worktree_owes_into_the_clones_git_dir() {
-    let (root, _dir) = feature();
-    git(&root, &["commit", "-q", "--allow-empty", "-m", "base"]);
-    git(&root, &["worktree", "add", "-q", "--detach", "linked"]);
-    let wt = root.join("linked");
-    owe(
-        &wt,
-        "999-x",
-        "T01",
-        "hour:999-x@2",
-        "B",
-        Some("2026-10-17T21:40:00Z"),
-    );
-    assert_eq!(owed_entries(&root).len(), 1);
-    assert_eq!(owed_entries(&wt).len(), 1);
-}
-
 /// 463 T059: in the develop branch layout every tree is `<checkout>/.worktrees/<role>`, the coordinator's the registry's entry, and
-/// a block owed in a builder's tree is owed in the coordinator's: both read the main checkout's common directory, and the task
-/// starts too.
+/// a block owed in a builder's tree is owed in the coordinator's and the main checkout's: all read the main checkout's common
+/// directory, and the task starts too - wherever the task lands, its block is owed there (451 T442; 476 T44 folded its old-shape
+/// case, a linked worktree inside a session clone, into this one).
 #[test]
 fn in_the_new_layout_a_block_owed_in_a_builder_s_tree_is_owed_in_the_coordinator_s() {
     let (root, _dir) = feature();
@@ -410,13 +400,6 @@ fn in_the_new_layout_a_block_owed_in_a_builder_s_tree_is_owed_in_the_coordinator
         t
     };
     let (coordinator, builder) = (tree("coordinator"), tree("b1"));
-    let entry = l7r_shared::builder_pool::Tree {
-        tree: coordinator.clone(),
-        feature: String::new(),
-        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    l7r_shared::builder_pool::write(&root.join(".git"), &[entry]).unwrap();
     let common = root.join(".git").canonicalize().unwrap();
     assert_eq!(super::git_dir(&builder), common);
     assert_eq!(super::git_dir(&coordinator), common);
@@ -429,6 +412,8 @@ fn in_the_new_layout_a_block_owed_in_a_builder_s_tree_is_owed_in_the_coordinator
         Some("2026-10-17T21:40:00Z"),
     );
     assert_eq!(owed_entries(&coordinator).len(), 1);
+    assert_eq!(owed_entries(&builder).len(), 1);
+    assert_eq!(owed_entries(&root).len(), 1);
     let start = json!({"feature": "999-x", "task": "T02", "utc": "2099-01-01T00:00:00Z"});
     std::fs::write(common.join("task-starts.jsonl"), format!("{start}\n")).unwrap();
     let dir = coordinator.join("specs/999-x");

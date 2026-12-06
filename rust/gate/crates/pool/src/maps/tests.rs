@@ -1,4 +1,4 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use super::{cli, read, run, state_file, Judge, Launch, Launcher, Row, Scope, TIERS};
 use crate::walk::tests::{fixture, put};
@@ -35,8 +35,31 @@ impl Launch for Fake {
     }
 }
 
-fn git(root: &Path) {
-    std::fs::create_dir_all(root.join(".git")).unwrap();
+/// `checkout` made the develop branch layout's main checkout: its `.git` the common directory, two trees `.worktrees/coordinator`
+/// and `.worktrees/b1`, each `.git` a FILE naming its own `<checkout>/.git/worktrees/<role>` (whose `commondir` is `../..`), and
+/// the registry naming the coordinator's. Each tree's top and own git directory, the coordinator's first. 476 T44: the cases' world
+/// was a bare `.git` no layout named.
+fn checkout(checkout: &Path) -> [(PathBuf, PathBuf); 2] {
+    let common = checkout.join(".git");
+    let tree = |role: &str| {
+        let (t, own) = (
+            checkout.join(".worktrees").join(role),
+            common.join("worktrees").join(role),
+        );
+        std::fs::create_dir_all(&t).unwrap();
+        put(&own, "commondir", "../..\n");
+        put(&t, ".git", &format!("gitdir: {}\n", own.display()));
+        (t, own)
+    };
+    let trees = [tree("coordinator"), tree("b1")];
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: trees[0].0.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
+    trees
 }
 
 /// No last run is a failed one: each row's reference map drawn and judged first; the first problem stops the run there, and the
@@ -44,7 +67,7 @@ fn git(root: &Path) {
 #[test]
 fn with_no_last_run_the_reference_maps_go_first_and_the_first_problem_stops_it() {
     let root = fixture("maps-first");
-    git(&root);
+    checkout(&root);
     let mut f = Fake {
         failing: vec!["--check"],
         ..Fake::default()
@@ -66,7 +89,7 @@ fn with_no_last_run_the_reference_maps_go_first_and_the_first_problem_stops_it()
 #[test]
 fn a_clean_reference_run_widens_to_every_tier() {
     let root = fixture("maps-widen");
-    git(&root);
+    checkout(&root);
     let mut f = Fake::default();
     let (out, _, code) = run(&root, ROWS, Scope::Auto, None, &mut f);
     assert_eq!(code, 0);
@@ -99,7 +122,7 @@ fn a_clean_reference_run_widens_to_every_tier() {
 #[test]
 fn after_a_pass_every_tier_runs_whole_and_every_failure_is_reported() {
     let root = fixture("maps-wide");
-    git(&root);
+    checkout(&root);
     let first = run(&root, ROWS, Scope::Auto, None, &mut Fake::default());
     assert_eq!(first.2, 0);
     let mut f = Fake {
@@ -131,7 +154,7 @@ fn after_a_pass_every_tier_runs_whole_and_every_failure_is_reported() {
 #[test]
 fn scope_says_what_is_meant() {
     let root = fixture("maps-scope");
-    git(&root);
+    checkout(&root);
     let first = run(&root, ROWS, Scope::Auto, None, &mut Fake::default());
     assert_eq!(first.2, 0);
     let mut f = Fake::default();
@@ -152,7 +175,7 @@ fn scope_says_what_is_meant() {
 #[test]
 fn tier_runs_its_row_alone() {
     let root = fixture("maps-tier");
-    git(&root);
+    checkout(&root);
     let mut f = Fake::default();
     let (_, _, code) = run(&root, ROWS, Scope::Reference, Some("mode-a"), &mut f);
     assert_eq!((code, f.ran.len()), (0, 2));
@@ -172,7 +195,7 @@ fn tier_runs_its_row_alone() {
 #[test]
 fn a_missing_reference_map_is_a_problem() {
     let root = fixture("maps-missing");
-    git(&root);
+    checkout(&root);
     let rows = [Row {
         name: "hamlets",
         folders: &["hamlets"],
@@ -188,51 +211,16 @@ fn a_missing_reference_map_is_a_problem() {
     assert!(out.contains("hamlets: the reference map gone is no live map"));
 }
 
-/// A worktree's `.git` names its own git directory, and the record goes there; a record that does not read is no last run.
-#[test]
-fn the_record_is_the_checkouts_own() {
-    let root = fixture("maps-worktree");
-    put(&root, ".git", "gitdir: gd\n");
-    std::fs::create_dir_all(root.join("gd")).unwrap();
-    assert_eq!(state_file(&root), root.join("gd").join("maps-state.json"));
-    let first = run(&root, ROWS, Scope::Reference, None, &mut Fake::default());
-    assert_eq!(first.2, 0);
-    assert!(root.join("gd/maps-state.json").is_file());
-    std::fs::write(root.join("gd/maps-state.json"), "not json").unwrap();
-    assert!(read(&root).is_none());
-    // a record that cannot be written is said, never a pass taken for recorded
-    std::fs::remove_dir_all(root.join("gd")).unwrap();
-    let (_, err, code) = run(&root, ROWS, Scope::Reference, None, &mut Fake::default());
-    assert_eq!(code, 1);
-    assert!(err.contains("make maps: the run's record could not be written"));
-}
-
 /// 463 T059: in the develop branch layout every tree is `<checkout>/.worktrees/<role>`, its `.git` a FILE naming
 /// `<checkout>/.git/worktrees/<role>` - the coordinator's (the registry's entry) and a builder's alike - and each keeps its own
-/// record there, never the checkout's `.git/maps-state.json` nor the common directory the layout resolver answers.
+/// record there, never the checkout's `.git/maps-state.json` nor the common directory the layout resolver answers. A record that
+/// does not read is no last run, and one that cannot be written is said (476 T44 folded these in from a case whose checkout's `.git`
+/// file named a git directory inside it, a shape no tree of the layout takes).
 #[test]
 fn in_the_new_layout_each_tree_keeps_its_own_record() {
     let root = fixture("maps-layout");
-    git(&root);
+    let [(coordinator, coordinators), (builder, builders)] = checkout(&root);
     let common = root.join(".git");
-    let tree = |role: &str| {
-        let t = root.join(".worktrees").join(role);
-        let own = common.join("worktrees").join(role);
-        std::fs::create_dir_all(&own).unwrap();
-        std::fs::create_dir_all(&t).unwrap();
-        put(&t, ".git", &format!("gitdir: {}\n", own.display()));
-        put(&own, "commondir", "../..\n");
-        (t, own)
-    };
-    let (coordinator, coordinators) = tree("coordinator");
-    let (builder, builders) = tree("b1");
-    let entry = l7r_shared::builder_pool::Tree {
-        tree: coordinator.clone(),
-        feature: String::new(),
-        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
     assert_eq!(
         l7r_shared::layout::Layout::of(&builder).map(|l| l.shape()),
         Some(l7r_shared::layout::Shape::Layout)
@@ -255,6 +243,13 @@ fn in_the_new_layout_each_tree_keeps_its_own_record() {
     );
     assert!(!read(&coordinator).unwrap().ok);
     assert!(read(&builder).is_none());
+    std::fs::write(coordinators.join("maps-state.json"), "not json").unwrap();
+    assert!(read(&coordinator).is_none());
+    // a record that cannot be written is said, never a pass taken for recorded
+    std::fs::remove_dir_all(&builders).unwrap();
+    let (_, err, code) = run(&builder, ROWS, Scope::Reference, None, &mut Fake::default());
+    assert_eq!(code, 1);
+    assert!(err.contains("make maps: the run's record could not be written"));
 }
 
 /// The command line: the scope and tier read; anything else is the usage, exit 2.
@@ -266,7 +261,7 @@ fn the_command_line() {
         assert_eq!((code, err.as_str()), (2, super::USAGE));
     }
     // the real table's references, and no launcher in the fixture: every step fails to start, and the run says so
-    git(&root);
+    checkout(&root);
     put(&root, "pool/hamlets/inashiro/inashiro.spec.json", "{}");
     put(
         &root,
@@ -336,28 +331,11 @@ fn the_real_table_names_live_maps_and_covers_every_tier() {
 /// record, the coordinator's own git directory, never the common one a builder's tree shares.
 #[test]
 fn in_the_new_layout_the_move_in_puts_the_record_where_the_coordinator_reads_it() {
-    use l7r_shared::builder_pool::{write as register, Tree, COORDINATOR};
     use l7r_shared::layout::{Layout, TREE_RECORDS};
     let dir = fixture("maps-layout");
     let root = std::fs::canonicalize(dir.path()).unwrap();
     let common = root.join("diagram/.git");
-    let tree = |id: &str| {
-        let gd = common.join("worktrees").join(id);
-        let t = root.join("diagram/.worktrees").join(id);
-        std::fs::create_dir_all(&gd).unwrap();
-        std::fs::create_dir_all(&t).unwrap();
-        std::fs::write(gd.join("commondir"), "../..\n").unwrap();
-        std::fs::write(t.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
-        t
-    };
-    let (coord, b1) = (tree("coordinator"), tree("b1"));
-    let entry = Tree {
-        tree: coord.clone(),
-        feature: String::new(),
-        tasks: vec![COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    register(&common, &[entry]).unwrap();
+    let [(coord, _), (b1, _)] = checkout(&root.join("diagram"));
     let layout = Layout::of(&b1).unwrap();
     assert!(TREE_RECORDS.contains(&super::NAME));
     assert_eq!(
