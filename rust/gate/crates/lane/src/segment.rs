@@ -55,9 +55,10 @@
 //! refs', so a hand-in `make lane` reads superseded still counts here while its ref stands.
 //!
 //! FROM FILES AND REFS ALONE (no make, no cargo, no network; the coordinator: never `ps`): the registry, the switch record and the
-//! sampler's step and pid file (470 T150), the lane's tree's lock's hold from `/proc/locks` (470 T156), the lane's log read
-//! from its end, one `git for-each-ref` and one `git rev-list --count`, and `date` for each start shown. Outside any repository it
-//! prints nothing. Neither runner's liveness is otherwise read (it is `/proc`'s; `make lane-wait` says a dead runner).
+//! sampler's step and pid file (470 T150), a hold of the lane's tree's lock (470 T156: the holder's name in `land-alone.lock`, its
+//! `pid` still under `/proc/<pid>`, the lock file's mtime its start), the lane's log read from its end, one `git for-each-ref` and
+//! one `git rev-list --count`, and `date` for each start shown. Outside any repository it prints nothing. Neither runner's liveness
+//! is otherwise read (it is `/proc`'s; `make lane-wait` says a dead runner).
 
 use std::collections::BTreeSet;
 use std::path::Path;
