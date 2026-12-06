@@ -62,13 +62,13 @@ impl Late {
         let Some((file, id)) = &self.file else {
             return String::new();
         };
-        let now = std::fs::metadata(file)
+        let stamp = std::fs::metadata(file)
             .ok()
             .and_then(|m| Some((m.modified().ok()?, m.len())));
-        if now.is_none() || now == self.seen {
+        if stamp.is_none() || stamp == self.seen {
             return String::new();
         }
-        self.seen = now;
+        self.seen = stamp;
         let text = std::fs::read_to_string(file).unwrap_or_default();
         let dirs = units_of(&text, id).crates();
         let new: Vec<PathBuf> = super::reds(world, &dirs)
@@ -111,7 +111,7 @@ fn units_of(text: &str, id: &str) -> Repair {
         .lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .filter(|e| e["repair"] == id)
-        .last();
+        .next_back();
     let words = |e: &Value, k: &str| e[k].as_str().unwrap_or_default().to_owned();
     entry.map_or_else(Repair::default, |e| Repair {
         kind: words(&e, "kind"),

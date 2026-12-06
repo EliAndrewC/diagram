@@ -584,18 +584,26 @@ fn said_fresh(out: &mut String, fresh: usize) {
     }
 }
 
-/// `l7r-gate rust prewarm --since <commit> [--cover [--repair <id>] [<red crate dir> ...]]`: what it did, a line a crate, exit 0 but for a usage error.
-pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
+/// `run`'s arguments: the commit, whether `--cover` was asked, the fix-up's repair entry and the red crate dirs; none on a usage error.
+fn args_of(args: &[String]) -> Option<(&String, bool, Option<&str>, &[String])> {
     let (since, cover, red) = match args {
         [flag, since] if flag == "--since" => (since, false, &[][..]),
         [flag, since, more, red @ ..] if flag == "--since" && more == COVER => (since, true, red),
-        _ => return said(USAGE.to_owned(), 2),
+        _ => return None,
     };
     // the fix-up's repair entry, read again for the reds its gate finds after the handout (468 T276)
     let (repair, red) = match red {
         [flag, id, red @ ..] if flag == REPAIR => (Some(id.as_str()), red),
-        [flag, ..] if flag == REPAIR => return said(USAGE.to_owned(), 2),
+        [flag, ..] if flag == REPAIR => return None,
         red => (None, red),
+    };
+    Some((since, cover, repair, red))
+}
+
+/// `l7r-gate rust prewarm --since <commit> [--cover [--repair <id>] [<red crate dir> ...]]`: what it did, a line a crate, exit 0 but for a usage error.
+pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
+    let Some((since, cover, repair, red)) = args_of(args) else {
+        return said(USAGE.to_owned(), 2);
     };
     if world.root.opt(OFF).as_deref() == Some("0") {
         return said(format!("prewarm: off ({OFF}=0)\n"), 0);
@@ -614,11 +622,7 @@ pub(super) fn run(world: &World, args: &[String], knobs: &Knobs) -> Reply {
     let mut changed = vec![&tested];
     changed.extend(covered.as_ref().map(|(_, files, _)| files));
     let (mut lists, kept) = moved(world, &changed);
-    let covers = if cover {
-        lists.pop().unwrap_or_default()
-    } else {
-        Vec::new()
-    };
+    let covers = cover.then(|| lists.pop()).flatten().unwrap_or_default();
     let crates = lists.pop().unwrap_or_default();
     // the gate's red crates the workspace holds, moved or not (468 T254) - none named is none (`crates` reads none as every crate)
     let red = reds(world, red);
