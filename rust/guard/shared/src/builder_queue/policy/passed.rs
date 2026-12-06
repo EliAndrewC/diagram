@@ -25,11 +25,15 @@ pub struct Passed {
 /// ([`crate::pool_hold`]) dropped, said in `passed` with its reason; a lane repair stays, held by its id alone in the repairs' offer
 /// (`repairs::set_aside`). A held task whose box is ticked is lifted from the hold first (470 T151, [`ticked`]): its go is moot.
 /// Beside the hold, a piece a `SCHED_OK` passed over is dropped while its command and hand-ins read as the pass kept them
-/// (`crate::sched_pass`, 470 T158; `GUARD_EDIT_OK`: its own record, said as set aside, never as held for the GM's go).
+/// (`crate::sched_pass`, 470 T158; its own record, said as set aside, never as held for the GM's go) - its state read with the
+/// owed repairs the pass's line names (477 T18, `remember::Waits`, over the pool's trees `held`), so a pick set aside for a repair
+/// holding no tree is offered again once that repair holds its tree.
+// GUARD_EDIT_OK: feature 477 T18 - the pool's trees taken in, so a pass's state reads the owed repairs its line names
 pub(super) fn held_over(
     out: &mut Vec<super::Work>,
     clone: &std::path::Path,
     reads: &super::super::Reads,
+    held: &[crate::builder_pool::Tree],
     passed: &mut Vec<Passed>,
 ) {
     let common = super::super::common_of(clone);
@@ -58,6 +62,8 @@ pub(super) fn held_over(
     }
     // 470 T145: the hand-ins' states over the ranking's logs, never parsed again; read only where a pass names the work
     let mut hand_ins = super::super::remember::HandIns::new(&common, reads.pool(), reads.lane());
+    // GUARD_EDIT_OK: feature 477 T18 - a pass's state with the owed repairs its line names (read only where a line names an r<n>)
+    let mut waits = super::super::remember::Waits::new(&common, held);
     out.retain(|w| {
         if matches!(w.source, super::Source::Repair(_)) {
             return true;
@@ -75,10 +81,10 @@ pub(super) fn held_over(
         } else {
             let pass = w.tasks.iter().find_map(|t| {
                 let name = format!("{} {t}", w.key);
-                if !sched.iter().any(|p| p.name == name) {
-                    return None;
-                }
-                crate::sched_pass::standing(&sched, &name, &hand_ins.state(&w.key, t, &w.command))
+                // GUARD_EDIT_OK: feature 477 T18 - the state read with the owed repairs the pass's own line names
+                let p = sched.iter().find(|p| p.name == name)?;
+                let state = hand_ins.state(&w.key, t, &w.command) + &waits.on(&p.line);
+                crate::sched_pass::standing(&sched, &name, &state)
             });
             let Some(p) = pass else {
                 return true;

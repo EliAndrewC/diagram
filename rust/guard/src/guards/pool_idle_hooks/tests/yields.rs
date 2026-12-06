@@ -13,7 +13,7 @@ use crate::shared::tiers::{self, By, LANE_DISPATCH};
 
 /// The lane's repair r266 of 451 T9 ejected from lane-1 and open, holding no tree; `runner` its `owed` line written moved at
 /// `lane-dispatch` `runner` (the runner owns it, so the policy passes it over), else the session's to brief.
-fn owe(clone: &Path, runner: bool) {
+pub(super) fn owe(clone: &Path, runner: bool) {
     let lane = clone.join(".git/l7r-lane");
     put(
         &lane.join("repairs.jsonl"),

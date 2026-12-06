@@ -762,7 +762,8 @@ pub fn gather_passed(p: &Policy, g: &Ground, boards: &[Board]) -> (Vec<Work>, Ve
             .all(|t| g.on_main.contains(&format!("{} {t}", w.key)))
     };
     out.retain(|w| matches!(w.source, Source::Repair(_)) || !done(w));
-    passed::held_over(&mut out, g.clone, g.reads, &mut passed); // GUARD_EDIT_OK: feature 468 T130 - make pool-hold's tasks passed over
+    // GUARD_EDIT_OK: feature 477 T18 - the held trees passed in, so a SCHED_OK pass on an owed repair ends once it holds a tree
+    passed::held_over(&mut out, g.clone, g.reads, g.held, &mut passed); // GUARD_EDIT_OK: feature 468 T130 - make pool-hold's tasks passed over
     unpromoted::held_back(&mut out, g, &mut passed); // GUARD_EDIT_OK: feature 468 T186 - a line its tree's start lacks
     (out, passed)
 }

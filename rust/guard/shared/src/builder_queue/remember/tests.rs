@@ -104,3 +104,37 @@ fn a_run_or_push_over_a_held_hand_in_keeps_its_state_its_landing_moves_it() {
         format!("cmd hand-in refs/heads/task/468-T7 {sha} landed")
     );
 }
+
+// GUARD_EDIT_OK: feature 477 T18 - a test of Waits, the owed repairs a pass's line names
+/// 477 T18: a pass's line naming an owed repair holding no tree adds it to the state; a line naming none, or a repair not owed, adds
+/// nothing; the repair holding its tree, nothing.
+#[test]
+fn a_line_naming_an_owed_repair_holding_no_tree_waits_on_it_until_it_holds_one() {
+    let dir = crate::tempdir::TempDir::new("builder-queue-remember-waits");
+    let clone = dir.join("c");
+    let common = clone.join(".git");
+    std::fs::create_dir_all(clone.join("specs/451-x")).unwrap();
+    std::fs::create_dir_all(common.join("l7r-lane")).unwrap();
+    std::fs::write(
+        common.join("l7r-lane/repairs.jsonl"),
+        "{\"utc\": \"2026-12-06T01:20:00Z\", \"repair\": \"r266\", \"feature\": \"451-x\", \"tasks\": [\"T9\"], \"kind\": \"fix\", \"ejected\": [\"0123456789abcdef0123456789abcdef01234566\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"rust/gate lint\"], \"attempt\": \"/c/.git/l7r-lane/attempts/lane-1-1.log\"}\n",
+    )
+    .unwrap();
+    std::fs::write(
+        common.join("l7r-lane/lane.jsonl"),
+        "{\"utc\": \"2026-12-06T01:20:00Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"0123456789abcdef0123456789abcdef01234566\", \"repair\": \"r266\", \"why\": \"red\"}\n",
+    )
+    .unwrap();
+    let line = "451 T3 refused: the lane's owed repair 451 T9 (repair r266) holds no tree yet";
+    let mut w = super::Waits::new(&common, &[]);
+    assert_eq!(w.on(line), " waits on r266");
+    assert_eq!(w.on("451 T3 waits on the GM's word"), "");
+    assert_eq!(w.on("451 T3 refused for r12"), "");
+    let held = [crate::builder_pool::Tree {
+        tree: dir.join("c-b2"),
+        feature: "451".to_owned(),
+        tasks: vec!["T9".to_owned()],
+        since: String::new(),
+    }];
+    assert_eq!(super::Waits::new(&common, &held).on(line), "");
+}

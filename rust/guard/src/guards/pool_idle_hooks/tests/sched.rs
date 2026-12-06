@@ -116,3 +116,48 @@ fn a_task_passed_over_is_named_again_once_its_hand_in_moves() {
     git(&clone, &["update-ref", "-d", "refs/l7r/done/451-T3"]);
     assert!(matches!(&at("done"), Said::Held(i) if i.tasks == "451 T3"));
 }
+
+// GUARD_EDIT_OK: feature 477 T18 - a pass set aside on a repair holding no tree ends once that repair holds its tree: its tests
+/// RED FIRST (477 T18; 476's shakedown 2026-12-06: 476 T56 set aside at 19:53Z for r291, which took its tree ~20:3xZ, and T56 sat
+/// passed over until the session cleared it by hand ~20:5xZ; again 476 T89 for r292): a task a `SCHED_OK` set aside because the
+/// handout yielded to an owed repair holding no tree is named again - by the Stop and in `make builder-next`'s ranking - once that
+/// repair holds its tree, though its own command and hand-ins read the same; a pass on any other ground stands.
+#[test]
+fn a_task_set_aside_for_a_repair_holding_no_tree_is_named_again_once_it_holds_one() {
+    let (dir, clone) = world(
+        "sched-yield",
+        "T3 fix crates=rust/guard files=-\nT4 fix crates=rust/gate files=-\n",
+    );
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [ ] T3 open\n- [ ] T4 open\n",
+    );
+    super::yields::owe(&clone, true);
+    let at = |message: &str| judge(&stop(message), Some(&clone), 3);
+    let aside = || {
+        crate::shared::builder_queue::policy::ranked(&clone, "")
+            .passed
+            .into_iter()
+            .filter(|p| p.why.starts_with("set aside by a SCHED_OK"))
+            .map(|p| p.name)
+            .collect::<Vec<_>>()
+    };
+    assert!(matches!(&at("done"), Said::Held(i) if i.tasks == "451 T3"));
+    assert!(
+        matches!(&at("SCHED_OK: 451 T3 refused by builder-tree: the lane's owed repair 451 T9 (repair r266) holds no tree yet"), Said::Held(i) if i.tasks == "451 T4")
+    );
+    assert_eq!(at("SCHED_OK: 451 T4 waits on the GM's word"), Said::Quiet);
+    // the repair still holds no tree: both stay set aside
+    assert_eq!(at("done"), Said::Quiet);
+    assert_eq!(aside(), ["451 T3", "451 T4"]);
+    // r266 takes its tree: T3's ground is gone and it is named again; T4's pass, on another ground, stands
+    std::fs::create_dir_all(dir.join("c-b2")).unwrap();
+    let pool = serde_json::json!({"trees": [
+        {"tree": dir.join("c-b0"), "feature": "451", "tasks": ["T5"], "since": ""},
+        {"tree": dir.join("c-b1"), "feature": "", "tasks": [], "since": ""},
+        {"tree": dir.join("c-b2"), "feature": "451", "tasks": ["T9"], "since": ""},
+    ]});
+    put(&clone.join(".git/builder-pool.json"), &pool.to_string());
+    assert!(matches!(&at("done"), Said::Held(i) if i.tasks == "451 T3"));
+    assert_eq!(aside(), ["451 T4"]);
+}

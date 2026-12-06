@@ -35,6 +35,8 @@ pub(super) fn remember(
     let mut aside = super::repairs::Aside::new(common);
     // 470 T145: the hand-ins' states over the Stop's one reading of the logs
     let mut hand_ins = HandIns::new(common, read.pool(), read.lane());
+    // GUARD_EDIT_OK: feature 477 T18 - a task's state names the owed repairs its line names, so the pass ends once they hold trees
+    let mut waits = Waits::new(common, &r.held);
     for w in r.work.iter().filter(|w| named(skip, &w.work.name())) {
         if let policy::Source::Repair(id) = &w.work.source {
             if let Some(rep) = r.offered.ready.iter().find(|x| x.id == *id) {
@@ -44,7 +46,7 @@ pub(super) fn remember(
             for t in &w.work.tasks {
                 picks.push((
                     format!("{} {t}", w.work.key),
-                    hand_ins.state(&w.work.key, t, &w.work.command),
+                    hand_ins.state(&w.work.key, t, &w.work.command) + &waits.on(skip), // GUARD_EDIT_OK: feature 477 T18
                 ));
             }
         }
@@ -59,6 +61,55 @@ pub(super) fn remember(
     )]
     let utc = crate::handover::utc(crate::checks::now() as u64);
     let _ = crate::sched_pass::record(common, &picks, skip.trim(), &utc);
+}
+
+// GUARD_EDIT_OK: feature 477 T18 - a task's pass names the owed repairs its line names, so it ends once they hold their trees
+/// THE REPAIRS A TASK'S PASS WAITS ON (477 T18): of the repairs the lane owes a tree now (`crate::handout::owed`, the handout's
+/// yield), each whose id a `SCHED_OK` line names whole, said after the task's state - so a task set aside because the handout yielded
+/// to a repair holding no tree ("the lane's owed repair 476 T60 (repair r291) holds no tree yet") is named again once that repair
+/// holds its tree, though its own command and hand-ins read the same; a line naming none adds nothing, so a pass on any other ground
+/// stands as before. WHY: on 2026-12-06 476 T56, set aside at 19:53Z for r291, sat passed over from r291's tree (~20:3xZ) until the
+/// session cleared it by hand (~20:5xZ); again 476 T89 for r292. The owed list is read once, and only for a line naming an `r<n>`.
+pub(super) struct Waits<'a> {
+    common: &'a Path,
+    held: &'a [crate::builder_pool::Tree],
+    owed: Option<Vec<String>>,
+}
+
+impl<'a> Waits<'a> {
+    /// Over the git common directory `common`, `held` the pool's trees (a free one is left out).
+    pub(super) fn new(common: &'a Path, held: &'a [crate::builder_pool::Tree]) -> Self {
+        Self {
+            common,
+            held,
+            owed: None,
+        }
+    }
+
+    /// The owed repairs `line` names, as a state's suffix: ` waits on r291`, or nothing.
+    pub(super) fn on(&mut self, line: &str) -> String {
+        let ids = |w: &str| {
+            w.strip_prefix('r')
+                .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+        };
+        if !line.split(|c: char| !c.is_ascii_alphanumeric()).any(ids) {
+            return String::new();
+        }
+        let (common, held) = (self.common, self.held);
+        let owed = self.owed.get_or_insert_with(|| {
+            let held: Vec<_> = held.iter().filter(|t| !t.free()).cloned().collect();
+            crate::handout::owed(common, &held)
+                .into_iter()
+                .map(|r| r.id)
+                .collect()
+        });
+        owed.iter()
+            .filter(|id| named(line, id))
+            .fold(String::new(), |mut out, id| {
+                let _ = write!(out, " waits on {id}");
+                out
+            })
+    }
 }
 
 // GUARD_EDIT_OK: feature 468 T178 - a task's remembered state carries its hand-ins' lane states, not a count of the lines naming them (tier finding f244)
