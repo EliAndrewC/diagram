@@ -32,12 +32,19 @@ when their tasks are all done? Or I guess even looked at to see if their tasks a
 checked off or whatever, then that automatically causes someone to look at it and see whether that means that the feature is done,
 and then close it out if it is." **The answer from the record, the session's reading:**
 
-- **Closing on the last tick exists.** A feature closes when every task is ticked, or when its status line opens `Done`,
-  `Superseded by NNN` or `Withdrawn` (`docs/spec-kit-and-reviews.md`): nobody has to close it by hand. A tick that would tick a
+- **Features with all their work done do sit open: measured, his decision owed.** A feature closes when every task is ticked, or
+  when its status line opens `Done`, `Superseded by NNN` or `Withdrawn` (`docs/spec-kit-and-reviews.md`); a tick that would tick a
   feature's last open boxes runs the closing check first (`rust/gate/crates/task/src/tick.rs`, feature 375 FR-009/FR-014), which
-  owes the feature's `report.md`. `make speckit-todo` lists the features not closed by stage, and a feature whose only open box is
-  its GM review under `DONE - GM REVIEW PENDING`; on 2026-12-06 that group held 0 and the closed list 364 (observed 2026-12-06,
-  method: `make speckit-todo ALL=1`). The "six features with no open tasks" the session mentioned are not measured again here.
+  owes the feature's `report.md`. A feature's GM review box (`[lands-open]`) is the GM's to tick, so a feature whose other boxes
+  are all ticked stays open until it is ticked or its status line is set. Observed 2026-12-06, method: a grep for `^- \[ \]` in
+  each feature's `tasks.md`, each one's status line, and `make speckit-todo`: at least five features, 385, 413, 431, 450 and 453,
+  have every task ticked but the GM review box, each has a `report.md`, each status line reads `Draft` or `In progress`, and
+  `make speckit-todo` lists them under `IN PROGRESS`, while its `DONE - GM REVIEW PENDING` group lists only 468 (280/281). These
+  five are likely most of the "six features with no open tasks" the session mentioned; not every open feature was swept, and why
+  the five are listed under `IN PROGRESS` and not with 468 was not established. So the answer to "is that something that we are
+  missing that we need?" is not that no gap exists: features with no open work but the GM's review are not closed or flagged as
+  such. Whether to close them, or have the tooling close or flag such a feature on its last tick, is the GM's to decide; the
+  measured answer is owed to him, and this feature holds no requirement or task for it until he decides.
 - **Whether a large or long-running feature is a problem is an open question, gone to the process reviewer.** The session had
   proposed a tooling task here to flag large or growing features; the GM, 2026-12-06 (verbatim, as kept in
   `specs/449-rust-codebase/port-talk-gm-goal.md`): "I think that rather than just presuming that we should do this in a tooling
@@ -84,13 +91,12 @@ and then close it out if it is." **The answer from the record, the session's rea
   under its change's feature, 468 (open until FR-005 closes it) or 470 (closed) (FR-007): the session moves each one here by FR-002
   and FR-003 when the filing names it. That interim is the session's, not the GM's words.
 
-- **FR-007 T02: the tooling routes a closed feature's findings.** Observed 2026-12-06, method: reading the code. `make tier-review`'s
-  record and its `DO=fixed` carry file each carried finding under its change's own feature, else `HOME`, feature 464
+- **FR-007 T02: the tooling files 468's and 470's findings into 477.** Observed 2026-12-06, method: reading the code. `make
+  tier-review`'s record and its `DO=fixed` carry file each carried finding under its change's own feature, else `HOME`, feature 464
   (`rust/gate/crates/lane/src/review.rs`, `home` and `carry`; `HOME` = "464", closed 2026-12-01); `make task-add` keeps a filing into
   a closed feature and says no walk of the scheduling policy offers it (`rust/gate/crates/task/src/task_add.rs`, `closed`, 470
-  T153). So 468's and 470's findings, and the fallback's, would still land in closed features, unoffered. T02 files such a finding
-  into the open feature that receives that closed feature's follow-ups (468 and 470: 477). How the tooling learns which feature that
-  is, and what it does for a closed feature with no follow-ups feature, is T02's plan to choose, the simpler route first.
+  T153). So 468's and 470's findings would still land in 468 and 470, unoffered once each is closed. T02 files a finding on a
+  change of 468 or 470 into 477. How the tooling learns that is T02's plan to choose, the simpler route first.
 
 - **FR-009 Scheduling: ordinary tasks.** The GM said nothing about when these tasks are worked. They rank as ordinary tasks: no tag,
   `[benefit: ...]` or `(waits: ...)` beyond what a moved line carried, and no line of this feature's in `dev/builder-policy.txt`.
@@ -101,8 +107,11 @@ and then close it out if it is." **The answer from the record, the session's rea
 ## Out of scope
 
 Closing 463 and 449, and step 11 as its own feature (features 476 and 478). Any design of a moved task's own: each carries its own
-plan section. 468's open tasks while they are open in 468. Flagging a large or growing feature, and closing a feature
-automatically: the question is the process reviewer's (Why), and no task here holds it.
+plan section. 468's open tasks while they are open in 468. Flagging a large or growing feature: the question is the
+process reviewer's (Why), and no task here holds it. Closing a feature automatically, or flagging one whose only open box is its
+GM review: the GM's to decide on the measured answer (Why), and no task here holds it until he does. Routing the findings on any
+closed feature but 468 and 470 (another feature's to its follow-ups feature, or a closed feature with none to a fallback): not
+asked for, and T02 does not reach it without the GM's approval.
 
 ## Success criteria
 
@@ -117,8 +126,7 @@ automatically: the question is the process reviewer's (Why), and no task here ho
 - **SC-004** (FR-005): once 468's last task but the GM review lands, its status line opens `Done`, and every task of 468 is ticked,
   withdrawn or closed with `moved to 477 T<n>`.
 
-- **SC-005** (FR-006, FR-007): with T02 landed, a tier review finding recorded on a change of 468 or 470 is filed as a task of 477;
-  and a finding on a closed feature with no follow-ups feature is filed where T02's plan says, never unoffered in silence.
+- **SC-005** (FR-006, FR-007): with T02 landed, a tier review finding recorded on a change of 468 or 470 is filed as a task of 477.
 
 - **SC-007** (FR-009): no line of this feature's `tasks.md` carries a tag, a `[benefit: ...]` or a `(waits: ...)` a moved line did
   not carry, and this feature writes no line into `dev/builder-policy.txt`.
@@ -126,3 +134,5 @@ automatically: the question is the process reviewer's (Why), and no task here ho
 - **SC-008** (FR-010): this feature's `tasks.md` holds no open box, and `make speckit-todo` no longer lists 477.
 
 ## Review history
+
+- 2026-12-06, round 1: CHANGES REQUIRED, 3 items (Why's closing answer measured again; automatic closing removed from reviewer; T02 narrowed to 468 470), applied.

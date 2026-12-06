@@ -18,7 +18,7 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 - [ ] T01 (470 T86) T59's measurement: the coordinator's cost per closed task before and after the handover-at rule (200k GUESS knob), cut at the handovers logged in <git common dir>/l7r-handover/log.jsonl; needs live sessions after 470 T59 lands - the task line's 'measured by', not done in its build
       research: rendering
-- [ ] T02 a review finding on a change of a closed feature is filed into the open feature that receives that feature's follow-ups (468's and 470's: 477), not into the closed one: make tier-review's record and DO=fixed carry file each finding under its change's feature, else HOME (464, itself closed since 2026-12-01), and task-add keeps a filing into a closed feature unoffered (470 T153)
+- [ ] T02 a review finding on a change of 468 or 470 is filed into 477, not into 468 or 470: make tier-review's record and DO=fixed carry file each finding under its change's feature, and task-add keeps a filing into a closed feature unoffered (470 T153)
       research: rendering
 - [x] T03 a feature past a size, or whose open count keeps growing, flagged with the close-and-carry proposed to the session - its live tasks.md or plan.md past a size, or its open task count grown over a span (each bound a GUESS knob), named at make speckit-todo and at the session's start notice with the proposal: close it and carry its open tasks into a follow-ups feature (the GM 2026-12-06) Withdrawn 2026-12-06: the GM 2026-12-06 passed the question to the process reviewer (449 port-talk-gm-goal.md): I would prefer to not have an open task for it now
       research: rendering
