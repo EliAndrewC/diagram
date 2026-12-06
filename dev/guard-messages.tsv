@@ -225,6 +225,7 @@ key	verdict	chars	guard	kind	by	over	head
 5300d59636d79d9d	BASELINE	421	house-style-hooks	notice	unreviewed - house-style's edit notice, a family of 6 keys: 10 shown a session, 4,220 characters, under 6 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		House style was applied to this edit for you (`demesne` -> `domain`).
 5328fb4576e47036	PASS	593	static-runs-hooks	refuse	a57be608af94b949e		BLOCKED: TN of N-x has run `make static` N times since its
 53df4f011ed222e5	PASS	161	builder-brief-hooks	refuse	message-check a1ec2a2aee139b292		BLOCKED (builder-brief): BUILDER_BRIEF_OK with no reason. Give one on its line: BUILDER_BRIEF_OK:
+53ed5aa1c8abbde0	PASS	449	clone-sync-hooks	refuse	ac2a5c17fd4ecc4be		BLOCKED: <path> is clean (a new work unit) but behind main, a
 545fe34f09454cb7	PASS	459	discard-hooks	refuse	ace1afc5bc6430da1		BLOCKED (discard): this command would throw away UNCOMMITTED work in: dirty.py <path>
 54be9a64a0d04039	BASELINE	419	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this glyph-check would spend its round on work that has not
 554d3dcff1bcf1ff	BASELINE	253	workflow-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: check-wave unit z - a guard of its type refused it:

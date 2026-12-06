@@ -934,6 +934,7 @@ mod layout;
 // GUARD_EDIT_OK: feature 468 T107 - the lane hold's prompt test moved to its own file for the file-scale bar
 mod hold;
 mod parked;
+mod unwind;
 
 /// RED FIRST (468 T78): a session the lane's runner started (its environment marker set) is no session of the clone: its prompt
 /// takes none of the lane's unread lines - the coordinator's to read - and syncs nothing.

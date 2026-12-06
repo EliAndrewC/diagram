@@ -589,6 +589,8 @@ waits until it ends. Write nothing to the tree meanwhile."
         ))];
     }
     let sync = clone.join("scripts/sync-with-main.sh");
+    // GUARD_EDIT_OK: feature 468 T245 - adding an operation: a merge the fast-forward's sync-in left unfinished is aborted
+    let merging = mid_merge(clone);
     if sync.is_file()
         && within(
             clone,
@@ -613,9 +615,11 @@ stale, re-read the file and retry."
         ))];
     }
     cx.block("stale-head", clone);
+    // GUARD_EDIT_OK: feature 468 T245 - the refusal unchanged; where its sync-in stopped mid-merge it names the aborted merge instead
+    let next = unwind(cx, clone, merging)
+        .unwrap_or_else(|| format!("Run: cd {c} && scripts/sync-with-main.sh sync-in"));
     vec![Answer::Refuse(format!(
-        "BLOCKED: {c} is clean (a new work unit) but behind {b}, a stale base, and the automatic sync-in could not fast-forward it. \
-Run: cd {c} && scripts/sync-with-main.sh sync-in"
+        "BLOCKED: {c} is clean (a new work unit) but behind {b}, a stale base, and the automatic sync-in could not fast-forward it. {next}"
     ))]
 }
 
@@ -787,6 +791,40 @@ work is fine. If you are going to modify this repo, ask the GM to /rename the se
 /// The mid-task state of a clone with uncommitted work, whose notices end with the step that finishes it.
 const UNCOMMITTED: &str = "has uncommitted work (mid-task)";
 
+/// A merge in progress in `tree` (its `MERGE_HEAD`).
+fn mid_merge(tree: &Path) -> bool {
+    git(tree, &["rev-parse", "-q", "--verify", "MERGE_HEAD"]).ok()
+}
+
+/// The merge an automatic sync-in began in `tree` and did not finish, aborted, and the one line that says so - the files that stopped
+/// it and who resolves them, opening `Its merge`; None where the sync-in left no merge of its own (`before`: one stood before it ran).
+///
+/// WHY (468 T245): twice on 2026-12-05 the prompt's sync-in merged main into the coordinator's tree, stopped on the main-vs-develop
+/// conflict promotion's integrate repair was already resolving, and left MERGE_HEAD and conflicted files for the coordinator to abort
+/// by hand (`git merge --abort` under `CARRY_HERE_OK`). An automatic step never leaves a half merge: the tree goes back as it was.
+// GUARD_EDIT_OK: feature 468 T245 - adding an operation: the hook aborts the merge its own sync-in left unfinished, nothing loosened
+fn unwind(cx: &Ctx, tree: &Path, before: bool) -> Option<String> {
+    if before || !mid_merge(tree) {
+        return None;
+    }
+    let files = git(tree, &["diff", "--name-only", "--diff-filter=U"]).out;
+    let files = files.lines().collect::<Vec<_>>().join(", ");
+    // an abort that fails is said, never hidden: one array read, so both words stand on lines the run reaches
+    let how = [
+        "could NOT be aborted - run git merge --abort there",
+        "was aborted",
+    ][usize::from(git(tree, &["merge", "--abort"]).ok())];
+    let t = tree.display();
+    let owner = if Layout::of(&cx.main).is_some_and(|l| l.shape() == Shape::Layout) {
+        "Promotion's integrate repair owns that conflict: resolve nothing here.".to_owned()
+    } else {
+        format!("Resolve it by hand: cd {t} && scripts/sync-with-main.sh sync-in")
+    };
+    Some(format!(
+        "Its merge stopped on a conflict in {files} and {how}. {owner}"
+    ))
+}
+
 /// The prompt's sync: mid-task only the mirror is refreshed; else the clone is synced with main.
 fn sync(cx: &Ctx, clone: &Path) -> Vec<String> {
     let c = clone.display();
@@ -804,7 +842,15 @@ fn sync(cx: &Ctx, clone: &Path) -> Vec<String> {
     }
     // a sync: the mid-task notice, when it comes back, is said in full
     crate::shared::once::clear(said(cx, clone).as_deref(), GUARD.name);
-    let text = match sync_script(clone, &["sync-in", "--background-render"], 2) {
+    // GUARD_EDIT_OK: feature 468 T245 - adding an operation: a merge the sync-in left unfinished is aborted (`unwind`)
+    let merging = mid_merge(clone);
+    let ran = sync_script(clone, &["sync-in", "--background-render"], 2);
+    if let Some(why) = unwind(cx, clone, merging) {
+        return vec![format!(
+            "clone-sync: the auto sync-in could not finish in {c}. {why}"
+        )];
+    }
+    let text = match ran {
         Ok(text) => text,
         Err(why) => {
             return vec![format!(

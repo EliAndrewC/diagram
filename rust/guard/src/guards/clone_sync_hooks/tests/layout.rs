@@ -14,7 +14,7 @@ use crate::shared::builder_pool::{self, Tree, COORDINATOR};
 
 /// The world switched to the new layout: a coordinator worktree under `<main>/.worktrees/coordinator`, its sync fake in place, and
 /// the registry's reserved entry for it in `<main>/.git` (step 8's write).
-fn switched(w: &World) -> PathBuf {
+pub(super) fn switched(w: &World) -> PathBuf {
     let common = w.main.join(".git");
     std::fs::write(
         common.join("info/exclude"),

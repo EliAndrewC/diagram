@@ -231,6 +231,21 @@ git -C "$FMAIN3" commit -q --allow-empty -m d   # main advances too, after the c
 OUT=$(printf '{"session_id":"sid-me","tool_input":{"file_path":"%s/.clones/miscellaneous/a.txt"}}' "$FMAIN3" \
       | CLONE_MAIN="$FMAIN3" CLONE_SESSIONS_DIR="$SESS" "$HOOK" pretool 2>&1); check "canonical clone diverged from main -> sync-in block" 2 $?
 
+# GUARD_EDIT_OK: feature 468 T245 - RED FIRST: a sync-in whose MERGE stops on a conflict is aborted by the hook, the tree left as it was
+# and the files that stopped it named (twice on 2026-12-05 the coordinator's tree was left mid-merge for a hand abort)
+FCONF=$TMP/main-conflict; git init -q "$FCONF"; git -C "$FCONF" config user.email t@t; git -C "$FCONF" config user.name t
+echo a > "$FCONF/f"; git -C "$FCONF" add f; git -C "$FCONF" commit -qm a
+mkdir -p "$FCONF/scripts"; printf '#!/bin/sh\ngit -c user.name=t -c user.email=t@t pull -q --no-rebase origin HEAD\n' > "$FCONF/scripts/sync-with-main.sh"; chmod +x "$FCONF/scripts/sync-with-main.sh"
+git -C "$FCONF" add scripts; git -C "$FCONF" commit -qm stub
+mkdir -p "$FCONF/.clones"; git clone -q "$FCONF" "$FCONF/.clones/miscellaneous"; FCC=$FCONF/.clones/miscellaneous
+git -C "$FCC" config user.email t@t; git -C "$FCC" config user.name t
+echo ours > "$FCC/f"; git -C "$FCC" commit -qam ours
+echo theirs > "$FCONF/f"; git -C "$FCONF" commit -qam theirs
+OUT=$(printf '{"session_id":"sid-me","tool_input":{"file_path":"%s/a.txt"}}' "$FCC" \
+      | CLONE_MAIN="$FCONF" CLONE_SESSIONS_DIR="$SESS" "$HOOK" pretool 2>&1); check "a sync-in whose merge conflicts -> refused, the merge aborted (468 T245)" 2 $?
+case $OUT in *"stopped on a conflict in f and was aborted"*) echo "ok    ...and the refusal names the file and the abort" ;; *) echo "FAIL  the refusal did not name the aborted merge: $OUT"; FAILED=1 ;; esac
+! git -C "$FCC" rev-parse -q --verify MERGE_HEAD >/dev/null && [ -z "$(git -C "$FCC" status --porcelain)" ] && echo "ok    ...and the clone is left as it was" || { echo "FAIL  the clone was left mid-merge"; FAILED=1; }
+
 # 463 T100: the new layout's coordinator tree tracks develop - a clean tree holding main but not develop's tip is brought to it by its
 # sync, and refused, naming develop, where that sync cannot move it (a diverged tree); today's clone is judged against main alone
 FMAINDEV=$TMP/main-develop; git init -q "$FMAINDEV"; git -C "$FMAINDEV" config user.email t@t; git -C "$FMAINDEV" config user.name t
