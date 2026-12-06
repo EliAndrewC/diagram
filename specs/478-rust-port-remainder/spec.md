@@ -23,7 +23,8 @@ remaining work moved into new features that will not have this problem." The ses
 live `tasks.md` 31K and `plan.md` 113K, the port paused for the T437 talk (`request.md`, the session's figures). He answered: "I
 think I still like closing those things for tidiness, even if it does not end up saving tokens. ... Close out... 468 and 470 in
 addition to 463 and 449." This feature takes 449's part of that: its open tasks move here, and 449 closes. Moving them took their
-plan sections out of 449's `plan.md`, 113,434 to 95,843 bytes (observed 2026-12-06, method: `wc -c` before and after the move).
+plan sections out of 449's `plan.md`, 113,434 to 95,843 bytes, and T158's tick at the move archived the finished sections it
+still held, to 18,555 bytes (observed 2026-12-06, method: `wc -c` before the move, after it and after the tick).
 
 ## Requirements
 
@@ -63,7 +64,8 @@ plan sections out of 449's `plan.md`, 113,434 to 95,843 bytes (observed 2026-12-
   the GM's, and nothing here ticks it.
 
 - **FR-007 Scheduling: as filed.** The GM said nothing about when these tasks are worked. Each keeps the order its own line states
-  (FR-002); no tag, `[benefit: ...]`, rank or hold is added, and this feature writes no line into `dev/builder-policy.txt`. This is
+  (FR-002) and its entry in 449's builders' queue, carried into this feature's `queue.txt` with the same wait, `waits=GM:449#8` (the
+  GM's question 449#8, still 449's row: "Stop before homesteads, and talk first", 2026-11-21), its note opening with its 449 id; no tag, `[benefit: ...]`, rank or hold is added, and this feature writes no line into `dev/builder-policy.txt`. This is
   the session's choice, the simpler route, not the GM's words.
 
 - **FR-008 Done.** The feature closes when every task in its `tasks.md` is ticked or withdrawn. That trigger is the session's.
@@ -81,7 +83,8 @@ records.
 ## Success criteria
 
 - **SC-001** (FR-001, FR-002): each of the three has its box in this feature's `tasks.md` naming its 449 id, and its plan section
-  in this feature's `plan.md` under its new id (`make plan-section T=T0<n> F=478` prints it). None of the three has a `### T<n>`
+  in this feature's `plan.md` under its new id (`make plan-section T=T01 F=478` prints T01's; T02's and T03's are unfilled stubs,
+  which it names as such). None of the three has a `### T<n>`
   section of its own left in 449's `plan.md`.
 
 - **SC-002** (FR-002): T01's line carries `ask:449-phase4-slices`, T02's "lands before the port resumes" and T03's "lands with or
@@ -95,8 +98,8 @@ records.
 
 - **SC-005** (FR-006): 449's `spec.md` Status opens with `Done`, and `make speckit-todo` no longer lists 449.
 
-- **SC-006** (FR-007): no line of this feature's `tasks.md` carries a tag or a `[benefit: ...]`, and this feature writes no line
-  into `dev/builder-policy.txt`.
+- **SC-006** (FR-007): `make queue F=478` lists T01, T02 and T03 each waiting on the GM (question 449#8); no line of this feature's
+  `tasks.md` carries a tag or a `[benefit: ...]`, and this feature writes no line into `dev/builder-policy.txt`.
 
 - **SC-007** (FR-008): this feature's `tasks.md` holds no open box, and `make speckit-todo` no longer lists 478.
 
