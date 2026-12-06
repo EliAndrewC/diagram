@@ -20,8 +20,9 @@ come from.
 
 The GM, 2026-12-06 (`request.md`), asked which features "we should make sure to close out now", because "when a feature grows very
 large, then some of its files get large enough that they end up being very token inefficient", and named 468. The session's answer
-(`request.md`, its measure of 2026-12-06): 468 stood at 278/281 tasks, 470 at 165/167; builders get one plan section at a time, so
-the reading cost sits in 463 and 449, not in these two. He answered: "I think I still like closing those things for tidiness, even
+(`request.md`, its measure of 2026-12-06): 468 stood at 278/281 tasks (live `tasks.md` 4.6K, `plan.md` 15.5K), 470 at 165/167
+(2K, 6K); builders are refused the archives and get one plan section at a time, while plan reviews and spec-fidelity read a live
+`plan.md` whole, so the reading cost sits in 463 and 449 (105K and 113K), not in these two. He answered: "I think I still like closing those things for tidiness, even
 if it does not end up saving tokens. And... So I think I would like to... Close out... 468 and 470 in addition to 463 and 449."
 This feature is where 468's and 470's open work and later findings go so that both can close. (463 and 449 are features 476 and
 478's, not this one's.)
@@ -37,9 +38,9 @@ and then close it out if it is." **The answer from the record, the session's rea
   owes the feature's `report.md`. `make speckit-todo` lists the features not closed by stage, and a feature whose only open box is
   its GM review under `DONE - GM REVIEW PENDING`; on 2026-12-06 that group held 0 and the closed list 364 (observed 2026-12-06,
   method: `make speckit-todo ALL=1`). The "six features with no open tasks" the session mentioned are not measured again here.
-- **The gap is real in another form: features that never drain.** 468 and 470 kept being given work as fast as they finished it:
-  review findings on their changes and follow-ups were filed into them, so their last box was never reached and the closing at the
-  last tick never ran. What is missing is a tool that notices such a feature and proposes closing it and carrying its open work
+- **The gap is real in another form: features that never drain.** 468 and 470 kept being given new work while they finished the
+  old: review findings on their changes and follow-ups were filed into them (468's two open tasks today are both such findings, of
+  batch lane-233), so their last box was not reached and the closing at the last tick did not run. What is missing is a tool that notices such a feature and proposes closing it and carrying its open work
   into a follow-ups feature, as this feature does by hand for 468 and 470 (FR-008). That this is the gap is the session's reading of
   his question, not his words; `spec-fidelity` is asked to rule on whether it answers him.
 
