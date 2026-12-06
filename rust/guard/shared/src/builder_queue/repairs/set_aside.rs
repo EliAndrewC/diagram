@@ -1,7 +1,8 @@
 //! A LANE REPAIR THE SESSION CANNOT WORK, PASSED OVER (468 T163; the GM 2026-12-05: "I keep seeing this stop hook error over and over
 //! again, which looks like it is costing us a lot of extra turns and tokens"): [`super::offer`] passes over an open entry
-//! - HELD by `make pool-hold TASKS=r<n>` (`crate::pool_hold`), until `make pool-hold CLEAR=1` or a tree taken for it (a `SCHED_OK`
-//!   that names it passes it over at its own Stop alone since 470 T151, which retired 468 T163's remembered `SCHED_OK`);
+//! - HELD by `make pool-hold TASKS=r<n>` (`crate::pool_hold`), until `make pool-hold CLEAR=1` or a tree taken for it - or SET ASIDE by
+//!   a `SCHED_OK` that named it at a Stop, kept with its line while the entry reads the same ([`Reader::state`]: its command, its
+//!   ejected changes and its feature's open tooling fixes) in `crate::sched_pass`'s own record, never the hold (470 T158);
 //! - WAITING ON A ROUND-ARBITER TOOLING FIX open on `origin/main` in its own feature's `arbiter.jsonl` (`checks::arbiter::
 //!   open_fixes_in`) - made and pending on another task's landing (`arbiter-fix-landing.json` of the git common directory), or not
 //!   made yet - since its builder's hand-in would be refused at its tick the same way, until that fix's done row is on main. An entry
@@ -20,6 +21,8 @@ use serde_json::Value;
 
 use super::{staged, Repair, FIXUP};
 use crate::pool_hold::{self, Held};
+// GUARD_EDIT_OK: feature 470 T158 - a repair set aside by a SCHED_OK while its state reads the same, read from sched-pass.json
+use crate::sched_pass::{self, Pass};
 
 /// The pending fixes' file of the git common directory (the gate's `reviews::closing::landing::PENDING`: a copy, since this crate
 /// cannot build on the gate's).
@@ -29,6 +32,7 @@ const PENDING: &str = "arbiter-fix-landing.json";
 pub(in crate::builder_queue) struct Reader<'a> {
     common: &'a Path,
     hold: Vec<Held>,
+    passes: Vec<Pass>,
     pending: Option<Vec<Value>>,
     open: BTreeMap<String, Vec<(String, String)>>,
 }
@@ -38,19 +42,43 @@ impl<'a> Reader<'a> {
         Self {
             common,
             hold: pool_hold::read(common),
+            passes: sched_pass::read(common),
             pending: None,
             open: BTreeMap::new(),
         }
     }
 
-    // GUARD_EDIT_OK: feature 470 T151 - a repair held by make pool-hold alone, no SCHED_OK's remembered state (468 T163 retired)
-    /// Why `r` is passed over as held or waiting on a tooling fix; none where it is not.
+    // GUARD_EDIT_OK: feature 470 T158 - a repair's remembered state carries its feature's open tooling fixes (tier finding f238)
+    /// `r`'s state as a remembered `SCHED_OK` stands over it (468 T173, tier finding f238 on T163): [`Repair::state`], then the
+    /// triggers of its feature's tooling fixes open on `origin/main` - so the pass ends when such a fix lands, which the entry alone
+    /// never showed.
+    pub(in crate::builder_queue) fn state(&mut self, r: &Repair) -> String {
+        let fixes: Vec<String> = self
+            .open_on_main(&r.key)
+            .into_iter()
+            .map(|(t, _)| t)
+            .collect();
+        if fixes.is_empty() {
+            r.state()
+        } else {
+            format!("{} fixes: {}", r.state(), fixes.join(" "))
+        }
+    }
+
+    // GUARD_EDIT_OK: feature 470 T158 - a repair held by make pool-hold, or set aside by a SCHED_OK's pass while its state stands
+    /// Why `r` is passed over as held, set aside or waiting on a tooling fix; none where it is not.
     pub(super) fn why(&mut self, r: &Repair) -> Option<String> {
         if let Some(h) = pool_hold::holding(&self.hold, &r.id) {
             return Some(format!(
                 "held, make pool-hold ({}; make pool-hold CLEAR=1 TASKS=\"{}\" lifts it)",
                 h.reason, r.id
             ));
+        }
+        if self.passes.iter().any(|p| p.name == r.id) {
+            let state = self.state(r);
+            if let Some(p) = sched_pass::standing(&self.passes, &r.id, &state) {
+                return Some(p.said());
+            }
         }
         if r.why == "arbiter" || r.kind == FIXUP || r.key == staged::MAIN_KEY {
             return None;

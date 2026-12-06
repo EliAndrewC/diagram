@@ -83,10 +83,10 @@ fn a_repair_waits_while_its_feature_s_tooling_fix_is_open_on_origin_main() {
     assert_eq!(ids(&offer(&common, &[]).ready), ["r1", "r2", "r3"]);
 }
 
-/// 470 T151: a `SCHED_OK` naming a repair passes it over at its own Stop, the next pick named, and writes no hold: a later Stop with
-/// no line names it again.
+/// 470 T158: a `SCHED_OK` naming a repair passes it over, the next pick named, kept by its id and state in `sched-pass.json` - a
+/// later Stop with no line names the next again - and writes no hold.
 #[test]
-fn a_sched_ok_naming_a_repair_passes_it_over_at_its_own_stop_alone() {
+fn a_sched_ok_naming_a_repair_passes_it_over_until_it_changes() {
     let (_dir, clone) = super::clone_with_queue("sched-repair");
     let common = clone.join(".git");
     let pick = |skip: &str| match crate::builder_queue::idle_past(&clone, 3, skip) {
@@ -98,5 +98,5 @@ fn a_sched_ok_naming_a_repair_passes_it_over_at_its_own_stop_alone() {
         "461 T14 (repair r2), a FRESH builder"
     );
     assert!(!common.join("pool-hold.json").exists());
-    assert_eq!(pick(""), "461 T13 (repair r1), a FRESH builder");
+    assert_eq!(pick(""), "461 T14 (repair r2), a FRESH builder");
 }

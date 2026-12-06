@@ -24,6 +24,8 @@ pub struct Passed {
 /// THE GM'S GO NOT YET GIVEN (468 T130): each piece of `out` with a task the clone at `clone` holds by `make pool-hold`
 /// ([`crate::pool_hold`]) dropped, said in `passed` with its reason; a lane repair stays, held by its id alone in the repairs' offer
 /// (`repairs::set_aside`). A held task whose box is ticked is lifted from the hold first (470 T151, [`ticked`]): its go is moot.
+/// Beside the hold, a piece a `SCHED_OK` passed over is dropped while its command and hand-ins read as the pass kept them
+/// (`crate::sched_pass`, 470 T158; GUARD_EDIT_OK: its own record, said as set aside, never as held for the GM's go).
 pub(super) fn held_over(
     out: &mut Vec<super::Work>,
     clone: &std::path::Path,
@@ -42,21 +44,50 @@ pub(super) fn held_over(
         let _ = crate::pool_hold::clear(&common, &done);
         hold.retain(|h| !done.contains(&h.name));
     }
+    // GUARD_EDIT_OK: feature 470 T158 - a SCHED_OK's pass, kept in sched-pass.json, stands while its pick reads the same; a ticked
+    // task's pass ended as its hold is
+    let mut passes = crate::sched_pass::read(&common);
+    let done: Vec<String> = passes
+        .iter()
+        .filter(|p| ticked(clone, reads, &p.name))
+        .map(|p| p.name.clone())
+        .collect();
+    if !done.is_empty() {
+        let _ = crate::sched_pass::clear(&common, &done);
+        passes.retain(|p| !done.contains(&p.name));
+    }
+    // 470 T145: the hand-ins' states over the ranking's logs, never parsed again; read only where a pass names the work
+    let mut hand_ins = super::super::remember::HandIns::new(&common, reads.pool(), reads.lane());
     out.retain(|w| {
+        if matches!(w.source, super::Source::Repair(_)) {
+            return true;
+        }
         // GUARD_EDIT_OK: feature 470 T151 - a hold is make pool-hold's alone, no SCHED_OK's remembered state (468 T163 retired)
         let found = w
             .tasks
             .iter()
             .find_map(|t| crate::pool_hold::holding(&hold, &format!("{} {t}", w.key)));
-        let Some(h) = found.filter(|_| !matches!(w.source, super::Source::Repair(_))) else {
-            return true;
+        let why = if let Some(h) = found {
+            format!(
+                "held for the GM's go, make pool-hold ({}; make pool-hold CLEAR=1 lifts it)",
+                h.reason
+            )
+        } else {
+            let pass = w.tasks.iter().find_map(|t| {
+                let name = format!("{} {t}", w.key);
+                if !passes.iter().any(|p| p.name == name) {
+                    return None;
+                }
+                crate::sched_pass::standing(&passes, &name, &hand_ins.state(&w.key, t, &w.command))
+            });
+            let Some(p) = pass else {
+                return true;
+            };
+            p.said()
         };
         passed.push(Passed {
             name: w.name(),
-            why: format!(
-                "held for the GM's go, make pool-hold ({}; make pool-hold CLEAR=1 lifts it)",
-                h.reason
-            ),
+            why,
         });
         false
     });

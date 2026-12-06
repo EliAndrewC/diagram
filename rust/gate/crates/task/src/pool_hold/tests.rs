@@ -51,6 +51,21 @@ fn a_hold_is_set_listed_and_lifted() {
         .stdout
         .ends_with("pool-hold: r5 held since 2026-12-05T05:00:00Z - waits on its fix\n"));
     assert!(r("r5", "", true).stdout.contains("lifted r5"));
+    // 470 T158: a SCHED_OK's pass is listed apart, as no hold, and CLEAR=1 naming it ends it
+    l7r_shared::sched_pass::record(
+        &common,
+        &[("9001 T03".to_owned(), "cmd".to_owned())],
+        "9001 T03 waits on its review",
+        "2026-12-05T06:00:00Z",
+    )
+    .unwrap();
+    assert!(r("", "", false).stdout.ends_with(
+        "pool-hold: 9001 T03 set aside by a SCHED_OK since 2026-12-05T06:00:00Z until the pick changes, no hold - 9001 T03 waits on its review\n"
+    ));
+    assert!(r("9001 T03", "", true)
+        .stdout
+        .contains("lifted 9001 T03 (a SCHED_OK's pass)"));
+    assert!(l7r_shared::sched_pass::read(&common).is_empty());
     assert!(r("9001 T02", "", true).stdout.contains("lifted 9001 T02"));
     assert!(r("9001 T02", "", true).stdout.contains("nothing lifted"));
     assert!(r("", "", true).stdout.contains("lifted 9001 T01"));

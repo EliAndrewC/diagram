@@ -17,7 +17,8 @@
 //! 2026-12-05T23:33:41Z the Stop wrote 468 T228 and 470 T136 here with the line's text as the reason, and the policy passed them over
 //! as held for the GM's go until the session lifted them by hand at ~00:30Z. An entry the retired rule wrote (it carries a `"state"`)
 //! holds nothing ([`read`]) and the next write drops it; a task's hold ends with its tick (the policy's `passed::held_over`: 468 T149
-//! and 470 T104 stood held from 2026-12-04 though done).
+//! and 470 T104 stood held from 2026-12-04 though done). The line's pass is kept apart, until its pick changes, in
+//! `crate::sched_pass` (`sched-pass.json`, 470 T158: 468 T163's memory restored outside the hold), never said as held.
 // GUARD_EDIT_OK: feature 470 T151 - the doc: a SCHED_OK writes no hold, a remembered one read as none, a ticked task's hold lifted
 //!
 //! A FILE THAT DOES NOT PARSE HOLDS NOTHING ([`read`]): a hold only silences a nudge, so failing open costs one block naming the pick,

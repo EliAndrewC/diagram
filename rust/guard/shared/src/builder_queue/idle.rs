@@ -61,11 +61,14 @@ pub fn idle_past_in(
     // make queue-add command, by the one walk builder-done and builder-next share ([`unlisted`]; the pick since 461 T82 the policy's)
     // GUARD_EDIT_OK: feature 461 T82 - the pick is the scheduling policy's (FR-011), its one reader asked only past the cheap exits
     // above (72-79 ms on the live clone, a debug test build at load 34, 2026-11-28); LANE_REPAIR_FIRST retired with it (T81 D6)
-    // 470 T148: the ranking over the Stop's one reading of the logs
+    // 470 T148: the ranking, and the SCHED_OK it remembers (470 T145), over the Stop's one reading of the logs
     let r = policy::ranked_in(clone, "", read);
-    // GUARD_EDIT_OK: feature 470 T151 - a SCHED_OK passes over the picks it names at this Stop alone, writing no hold (468 T163's
-    // remembered SCHED_OK retired: it stood as a hold for the GM's go)
     let said = |n: String| named(skip, &n);
+    // GUARD_EDIT_OK: feature 470 T158 - the picks a SCHED_OK names kept until each changes, in sched-pass.json (never a pool-hold,
+    // which 470 T151 found read as held for the GM's go)
+    if !skip.is_empty() {
+        remember(&common, &r, skip, read);
+    }
     let passed = |w: &&policy::Ranked| said(w.work.name());
     let work: Vec<&policy::Ranked> = r.work.iter().filter(|w| !passed(w)).collect();
     // GUARD_EDIT_OK: feature 461 T82 - the split the gate's commands share (policy::handout): listed work an unlisted task above it
@@ -149,11 +152,4 @@ pub fn idle_past_in(
             .map(|w| w.work.name())
             .collect(),
     })
-}
-
-// GUARD_EDIT_OK: feature 470 T151 - moved here from the retired remember module, the SCHED_OK line's one reader
-/// Whether `skip` names `n` whole: `461 T8` passes over no `461 T83`.
-fn named(skip: &str, n: &str) -> bool {
-    skip.match_indices(n)
-        .any(|(i, _)| !skip[i + n.len()..].starts_with(|c: char| c.is_ascii_alphanumeric()))
 }

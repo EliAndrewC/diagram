@@ -58,7 +58,13 @@ pub fn run(cwd: &Path, tasks: &str, reason: &str, clear: bool, utc: &str) -> Rep
         }
     };
     if clear {
-        let lifted = pool_hold::clear(&p.common, &names);
+        let mut lifted = pool_hold::clear(&p.common, &names);
+        // 470 T158: a SCHED_OK's pass (l7r_shared::sched_pass, its own record) ends here too
+        lifted.extend(
+            l7r_shared::sched_pass::clear(&p.common, &names)
+                .into_iter()
+                .map(|n| format!("{n} (a SCHED_OK's pass)")),
+        );
         let said = if lifted.is_empty() {
             "pool-hold: nothing lifted - no such task is held\n".to_owned()
         } else {
@@ -92,6 +98,14 @@ pub fn run(cwd: &Path, tasks: &str, reason: &str, clear: bool, utc: &str) -> Rep
                 out,
                 "pool-hold: {} held since {} - {}",
                 h.name, h.utc, h.reason
+            );
+        }
+        // 470 T158: the picks a SCHED_OK passed over, kept apart from the hold and said as no hold
+        for s in l7r_shared::sched_pass::read(&p.common) {
+            let _ = writeln!(
+                out,
+                "pool-hold: {} set aside by a SCHED_OK since {} until the pick changes, no hold - {}",
+                s.name, s.utc, s.line
             );
         }
         if held.is_empty() {

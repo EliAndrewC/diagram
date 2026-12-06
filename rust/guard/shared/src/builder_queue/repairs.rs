@@ -318,6 +318,14 @@ impl Repair {
             self.id
         )
     }
+
+    // GUARD_EDIT_OK: feature 470 T158 - a repair's state, which a remembered SCHED_OK stands over (468 T163, in sched-pass.json)
+    /// Its state as a `SCHED_OK` remembers it (468 T163, `crate::sched_pass`): its command and its ejected changes - an entry read
+    /// otherwise since (another attempt, another change) is a new decision.
+    #[must_use]
+    pub fn state(&self) -> String {
+        format!("{} {}", self.command(), self.changes.join(" "))
+    }
 }
 
 /// What the repair entries offer.
@@ -944,6 +952,8 @@ pub mod folded;
 pub mod linted;
 // GUARD_EDIT_OK: feature 468 T163 - the repairs passed over as held, set aside or waiting on a tooling fix
 mod set_aside;
+// GUARD_EDIT_OK: feature 470 T158 - a SCHED_OK remembers a repair in the state the offer reads it in (tier finding f238)
+pub(super) use set_aside::Reader as Aside;
 pub mod staged;
 
 #[cfg(test)]

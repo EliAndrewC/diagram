@@ -59,6 +59,8 @@ pub mod py_text;
 pub mod pyjson;
 pub mod records;
 pub mod regex;
+// GUARD_EDIT_OK: feature 470 T158 - adding an operation, a SCHED_OK's pass kept until its pick changes, outside pool-hold.json
+pub mod sched_pass;
 pub mod session;
 pub mod sha1;
 pub mod sha256;
