@@ -26,7 +26,7 @@ fixture() {
 #!/usr/bin/env bash
 d=$(dirname "$0"); [ "$1" = log ] && { echo "$*" >> "$d/usage"; exit 0; }
 [ "$1" = measure ] && { echo "$*" >> "$d/phases"; exit 0; }
-# the main-tree guard's layout ask (463 T069: make static's `| guard` asks `layout shape` in a tree with no .clones/), not a step:
+# the main-tree guard's layout ask (463 T069; since 476 T54 make static's `| guard` asks `layout shape` in every tree), not a step:
 # unlogged, exit 2 as a binary built before T076 answers (red before r111: 18 calls where the 17 steps ran)
 [ "$1" = layout ] && exit 2
 echo "$*" >> "$d/calls"
