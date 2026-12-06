@@ -7,7 +7,7 @@
 //! child (`setsid`, its streams null) and the swap returns at once, so no hand-in and no tier waits on the network.
 //!
 //! The child ([`push`]) takes `l7r-lane/backup-push.lock` of the git common directory WITHOUT WAITING past [`LOCK_WAIT_S`] (a second
-//! child that finds it held exits: the holder pushes a tip at least as new) and never `.clones/.sync.lock`, main's push lock; asks
+//! child that finds it held exits: the holder pushes a tip at least as new) and never `.worktrees/.sync.lock`, main's push lock; asks
 //! [`due`] again under it; pushes `git push origin <sha>:refs/heads/<branch>` - never forced, so origin refuses anything but a
 //! fast-forward; keeps the push's time and commit in `l7r-lane/backup-push.json`; and writes one `backup-push` line on the lane's log
 //! (`branch`, `commit`, `ok`, `seconds`, and on a failure `last`, the push's last line). A failed push is that bound's push like any

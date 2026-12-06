@@ -8,8 +8,8 @@
 # 374's modal-research mapping ported into the research clone).
 #
 # HOW (plan D8, D9). Never a flag on the open-task refusal - "there is no flag" (GM 2026-08-25). Instead a NEW commit on top
-# of the latest main holding only FILES' changes since the clone's merge base with main, built in a detached worktree at
-# .clones/<clone>-tooling and landed by sync-with-main.sh run from there, so every push check runs unchanged. The clone's
+# of the latest main holding only FILES' changes since the clone's merge base with main, built in a detached worktree, the role tree
+# .worktrees/tooling, and landed by sync-with-main.sh run from there, so every push check runs unchanged. The clone's
 # own history is untouched; its next merge of main meets identical hunks. FILES is required: a file lands whole, and
 # mid-feature a doc or Makefile edit may describe work that has not landed.
 #
@@ -44,14 +44,14 @@ tooling() { case "$1" in scripts/*|tests/*|.claude/agents/*|.claude/skills/*|.cl
 
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die "not inside a git checkout"
 # THE PATHS ARE THE LAYOUT RESOLVER'S (feature 463 T071, plan D2 and step 4's unit S0; `l7r-gate layout <name>`, asked in the tree):
-# the landing runs only in the COORDINATOR'S TREE - today the session clone (the common directory's parent), in the new layout the
-# registry's `/diagram/.worktrees/coordinator` - and never in the main checkout, the mirror; a builder's or the lane's tree is
-# neither. Its log and steps live in the git COMMON directory (`<clone>/.git` today; in a worktree `.git` is a file), its worktree
-# is the ROLE TREE `tooling` (`<clone>-tooling` beside the clone today, `/diagram/.worktrees/tooling` in the new layout).
+# the landing runs only in the COORDINATOR'S TREE - the registry's `/diagram/.worktrees/coordinator` (476 T56: the old shape's session
+# clone gone) - and never in the main checkout, the mirror; a builder's or the lane's tree is neither. Its log and steps live in the
+# git COMMON directory (`/diagram/.git`; in a worktree `.git` is a file), its worktree is the ROLE TREE `tooling`
+# (`/diagram/.worktrees/tooling`).
 lay() { (cd "$ROOT" && "$LT_GATE" layout "$@" </dev/null) || die "the layout resolver did not answer for $ROOT (l7r-gate layout $*, above)"; }
 COORD=$(lay coordinator) && MIRROR=$(lay main-checkout) && COMMON=$(lay common) && WT=$(lay role-tree tooling) || exit 1
 { [ "$ROOT" = "$COORD" ] && [ "$ROOT" != "$MIRROR" ]; } \
-  || die "$ROOT is not a session clone under .clones/ nor the coordinator's tree ($COORD) - land tooling from there"
+  || die "$ROOT is not the coordinator's tree ($COORD) - land tooling from there"
 # GUARD_EDIT_OK: feature 383 amendment 2, FR-017 (the GM 2026-10-13: "figure out where the rest of the 100 or so seconds goes")
 # - EACH STEP IS TIMED: its seconds go to the log and, one JSON line per landing, to <git dir>/land-tooling-steps.jsonl, so
 # where a landing's time went is read, never guessed. Nothing is printed to the terminal.

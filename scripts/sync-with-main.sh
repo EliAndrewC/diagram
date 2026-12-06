@@ -10,9 +10,9 @@
 # hand-typing the procedure: a push raced another session because the flock was skipped; a render
 # rsync ran from the wrong cwd and copied nothing; a cp with 2>/dev/null swallowed its own failure
 # and the GM saw stale maps; a Mode A generator run from the skill dir wrote its cwd-relative
-# outputs to the wrong path, which then got committed. The DOCTRINE lives in CLAUDE.md ("Session
-# clones" / "Stop-work procedure") - this script is that doctrine made mechanical; if the two ever
-# disagree, CLAUDE.md wins and this script has a bug.
+# outputs to the wrong path, which then got committed. The DOCTRINE lives in docs/worktrees.md ("The
+# stop-work procedure and render-sync") - this script is that doctrine made mechanical; if the two ever
+# disagree, the doc wins and this script has a bug.
 #
 # RENDER MODEL (GM 2026-07-22): renders no longer flow clone -> main by copy. render-sync
 # REGENERATES main's diagram renders in place from main's own committed tip (`make render-sync`: the Rust driver, the pool index
@@ -33,25 +33,19 @@ set -euo pipefail
 
 die() { echo "sync-with-main: $*" >&2; exit 1; }
 
-# THE ROOT IS DERIVED, NOT HARDCODED (feature 131, 2026-08-25). A session clone lives at
-# <main>/.clones/<name>, so main is the clone's grandparent - /diagram here, wherever it is mounted,
-# with no per-repo edit (GUARD_EDIT_OK: comment only - gm-assistant's split-era copy has since
-# diverged). CLONE_MAIN stays as the test
-# seam. Before this the script hardcoded /gm-assistant, which is the kind of reference the split
-# had to sweep; deriving it means the NEXT move is free.
+# THE ROOT IS DERIVED, NOT HARDCODED (feature 131, 2026-08-25): main is found from the tree, wherever it is mounted, with no per-repo
+# edit (GUARD_EDIT_OK: comment only - gm-assistant's split-era copy has since diverged). CLONE_MAIN stays as the test seam.
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die "not inside a git checkout"
 # THE MAIN CHECKOUT IS THE LAYOUT RESOLVER'S ANSWER (feature 463 T071, plan D2 and step 4's unit S0): `l7r-gate layout main-checkout`,
-# asked in the tree, answers both shapes - the clone's grandparent today (`/diagram` for `/diagram/.clones/<name>` and its `-<role>`
-# trees, the tree itself where it stands in no `.clones/`, as the old `dirname`s gave), `/diagram` for a tree under
-# `/diagram/.worktrees/` once the registry names the coordinator's tree. One gate call on every prompt: about 20-50 ms (2026-12-01).
+# asked in the tree, answers `/diagram` for a tree under `/diagram/.worktrees/` (476 T56: the old shape's clone under `.clones/`
+# gone, and with it the grandparent this once answered). One gate call on every prompt: about 20-50 ms (2026-12-01).
 SYNC_GATE="$(dirname "${BASH_SOURCE[0]}")/gates/l7r-gate.sh"
 if [ -n "${CLONE_MAIN:-}" ]; then MAIN=$CLONE_MAIN
 else MAIN=$(cd "$ROOT" && "$SYNC_GATE" layout main-checkout </dev/null) && [ -n "$MAIN" ] \
   || die "the layout resolver did not answer for $ROOT (scripts/gates/l7r-gate.sh layout main-checkout, above)"; fi
-# the lock and the render runner's files stay under `<main>/.clones/` in both shapes, so sessions on either serialize on one lock;
-# in the new layout no clone made that directory, so it is made here (a test, no process, where it stands)
-[ -d "$MAIN/.clones" ] || mkdir -p "$MAIN/.clones" 2>/dev/null || :
-LOCK=$MAIN/.clones/.sync.lock   # keep this NAME: it is the cross-session lock convention in CLAUDE.md - renaming it stops serializing against sessions still on the old name (renamed ONCE, 2026-08-28, from the "ritual" name the GM retired; a clone syncs in every turn, so the window was minutes)
+# THE LOCK AND THE RENDER RUNNER'S FILES LIE BESIDE THE TREES, under `<main>/.worktrees/` (476 T56: moved from the old shape's
+# `<main>/.clones/`, this script their last reader; the host's files moved once as it landed, while no render-sync ran)
+LOCK=$MAIN/.worktrees/.sync.lock   # keep this NAME: it is the cross-session lock convention in CLAUDE.md - renaming it stops serializing against sessions still on the old name (renamed ONCE, 2026-08-28, from the "ritual" name the GM retired; a clone syncs in every turn, so the window was minutes)
 # THE PROMPT HOOK WAITS A BOUNDED TIME AND RENDERS IN THE BACKGROUND (2026-10-02; GUARD_EDIT_OK: the hook's own path
 # gains a wait ceiling and a detached render, nothing refused is loosened). The hook runs sync-in on every message under
 # a 60 s timeout, and render-sync held the lock 17-28 s per run (four sheets re-ran every time), so three sessions
@@ -59,26 +53,21 @@ LOCK=$MAIN/.clones/.sync.lock   # keep this NAME: it is the cross-session lock c
 # most SYNC_LOCK_WAIT seconds for the lock - busy past that, the mirror is skipped this turn and the clone still merges
 # from GitHub - and hands render-sync to one detached runner that re-renders until main's tip holds still.
 SYNC_LOCK_WAIT=${SYNC_LOCK_WAIT:-30}
-RENDER_RUNNING=$MAIN/.clones/.render-sync.running   # the runner's own lock: one background render-sync at a time
-RENDER_LOG=$MAIN/.clones/.render-sync.log
-RENDER_STATUS=$MAIN/.clones/.render-sync.status     # "ok <when> at <tip>" or "FAILED <when> exit <rc> at <tip>"
+RENDER_RUNNING=$MAIN/.worktrees/.render-sync.running   # the runner's own lock: one background render-sync at a time
+RENDER_LOG=$MAIN/.worktrees/.render-sync.log
+RENDER_STATUS=$MAIN/.worktrees/.render-sync.status     # "ok <when> at <tip>" or "FAILED <when> exit <rc> at <tip>"
 POOL=pool
 # The FROZEN tree is checked alongside it: render-sync must never rewrite an exhibit, and the
 # dirty-pool warning below is what would say so (feature 161).
 LEGACY_POOL=legacy-hand-authored-pool
 
 case "$ROOT" in
-  "$MAIN") die "this is MAIN, not a clone - the procedure runs from a session clone (CLAUDE.md 'Session clones')" ;;
-  "$MAIN"/.clones/*|"$MAIN"/.worktrees/*) ;;   # a session clone or its trees; a tree of the new layout (463 T071)
-  *) die "$ROOT is not a session clone under $MAIN/.clones/ nor a tree under $MAIN/.worktrees/" ;;
+  "$MAIN") die "this is MAIN, not a tree - the procedure runs from a tree under $MAIN/.worktrees/ (docs/worktrees.md)" ;;
+  "$MAIN"/.worktrees/*) ;;   # a tree of the develop branch layout (463 T071)
+  *) die "$ROOT is not a tree under $MAIN/.worktrees/ - run the procedure from one (476 T56: the old shape's session clones under $MAIN/.clones/ are gone)" ;;
 esac
-# The repository's OWN NAME is a FORBIDDEN clone name (GM 2026-07-22, generalized 2026-08-25): it is
-# the repository, not a session, and being the old unnamed-default is what let two sessions collide
-# in one working tree. 'gm-assistant' stays forbidden everywhere for the same reason. The procedure
-# refuses to run from such a clone so no work can be pushed out of it - rename the session distinctly.
-case "$(basename "$ROOT")" in
-  gm-assistant|"$(basename "$MAIN")") die "'.clones/$(basename "$ROOT")' is a FORBIDDEN clone name - it is the repository, not a session. Ask the GM to /rename this session to something distinct, then run the procedure from .clones/<that-name>. (CLAUDE.md 'Session clones')" ;;
-esac
+# (476 T56: the old shape's FORBIDDEN clone names - the repository's own and 'gm-assistant', a session's /rename that once let two
+# sessions share one clone - went with the clones: a tree under .worktrees/ is named by the pool and the layout, never by a session)
 cd "$ROOT"
 
 # REPO-LOCAL GIT CONFIG IS ESTABLISHED HERE, NOT BY HAND (GM 2026-08-25: "could they be done
@@ -154,11 +143,11 @@ MERGE_ARCHIVE='L7R_GATE_STALE_OK=1 scripts/gates/l7r-gate.sh land --merge-archiv
 # the stubs it drops on their own; a fast-forward or no merge does nothing, and it never fails the pull.
 PULL_STUBS='L7R_GATE_STALE_OK=1 scripts/gates/l7r-gate.sh land --pull-stubs'
 
-# GITHUB MAIN IS MAIN (feature 130, FR-001, research R7). The clone's `origin` is
+# GITHUB MAIN IS MAIN (feature 130, FR-001, research R7). The trees' `origin` is the main checkout's
 # GitHub over HTTPS - the container has no SSH key, and the public repository needs no credential
 # to READ; a push presents the PAT through GIT_ASKPASS (scripts/git-askpass-token.sh) from
-# development-secrets.ini, never on a command line. A remote still pointing at the local mirror or
-# at the SSH URL is re-pointed here, once, and said so. CLONE_GITHUB stays as the test seam.
+# development-secrets.ini, never on a command line. One that is not GitHub's URL is said, never re-pointed
+# (476 T56: the old shape's clone, whose own origin was re-pointed here, is gone). CLONE_GITHUB stays as the test seam.
 # THE MIRROR'S `origin` IS THE GM'S, NOT OURS (GUARD_EDIT_OK: the GM asked for this, 2026-10-03). It used to be re-pointed to HTTPS too, which
 # undid the GM's SSH remote on every sync, so a plain `git push`/`git pull` on the laptop asked for a
 # username. The mirror is now refreshed from $GITHUB_URL by URL (mirror_refresh), straight into
@@ -169,15 +158,12 @@ ensure_github_origin() {
   local tree url
   for tree in "$ROOT"; do
     url=$(git -C "$tree" remote get-url origin 2>/dev/null || true)
-    if [ "$url" != "$GITHUB_URL" ] && [ "$(cd "$tree" && "$SYNC_GATE" layout shape </dev/null 2>/dev/null)" = layout ]; then
+    if [ "$url" != "$GITHUB_URL" ]; then
       # THE NEW LAYOUT SHARES ONE CONFIG (463 T071): every tree is a worktree of `/diagram`'s repository, so a `remote set-url` here
       # would re-point the mirror's origin - the GM's, never ours (above) - and a worktree's own `remote.origin.url` does not
       # override it (git reads the remote's url as a list, the shared value first; tried 2026-12-01 while building 463 T071). So
-      # it is left as it is and said; the shape is asked only on this rare path, never per prompt
+      # it is left as it is and said (476 T56: the old shape's own origin, re-pointed here, gone with its clone)
       echo "sync-with-main: NOTE - origin of $tree is '${url:-none}', not $GITHUB_URL; in the new layout it is the main checkout's own (the GM's), so it is left as it is (463 T071)" >&2
-    elif [ "$url" != "$GITHUB_URL" ]; then
-      git -C "$tree" remote set-url origin "$GITHUB_URL" 2>/dev/null || git -C "$tree" remote add origin "$GITHUB_URL"
-      echo "sync-with-main: origin of $tree -> $GITHUB_URL (was '${url:-none}'; GitHub main is the integration point since feature 130)"
     fi
   done
   export GIT_ASKPASS="$ROOT/scripts/git-askpass-token.sh" GIT_TERMINAL_PROMPT=0
@@ -213,7 +199,7 @@ mirror_refresh() { # [wait-seconds]: with one, returns 75 when the lock stays bu
   if git -C "$MAIN" rev-parse --verify -q origin/main >/dev/null 2>&1 \
      && ! git -C "$MAIN" merge-base --is-ancestor HEAD origin/main 2>/dev/null; then
     die "mirror $MAIN is AHEAD of GitHub main - it carries $(git -C "$MAIN" log -1 --format='%h %s') which GitHub does not have, so nothing was merged into this clone.
-Main is a MIRROR and nobody's workspace: this is a commit made in main's tree, almost always a bare 'cd $MAIN' that leaked into the next command (docs/session-clones.md, 'Name the tree in the command'; GUARD_EDIT_OK: message pointer retargeted 2026-09-15, no rule changed). It blocks EVERY clean clone, not just this one.
+Main is a MIRROR and nobody's workspace: this is a commit made in main's tree, almost always a bare 'cd $MAIN' that leaked into the next command (docs/worktrees.md, 'Name the tree in the command'; GUARD_EDIT_OK: message pointer retargeted 2026-09-15, no rule changed). It blocks EVERY clean clone, not just this one.
 It belongs to whoever made it - do NOT reset it unless it is yours, because the mirror's working tree may be the only copy. Recovery: format-patch or copy the content into THAT session's clone and commit it there, check 'git -C $MAIN status --porcelain' for untracked files a reset would destroy, then 'git -C $MAIN reset --hard origin/main'."
   fi
 }
@@ -239,10 +225,9 @@ refuse_unrelated_history() {
 # THE NEW LAYOUT'S COORDINATOR TREE TRACKS DEVELOP (463 T100): the tools build from develop and its builders start there (464 T62), and the
 # coordinator files onto staging, which develop is promoted from - so after GitHub main the tree takes develop's tip too, and clone-sync
 # judges it stale against develop as well as main (`clone_sync_hooks.rs`, `behind`), never refusing what this sync cannot mend. Only in
-# the registry's coordinator tree: today's clone takes main alone, and the guard judges it against main alone.
+# the registry's coordinator tree: another tree takes main alone, and the guard judges it against main alone.
 take_develop() {
   local dev
-  [ "$(cd "$ROOT" && "$SYNC_GATE" layout shape </dev/null 2>/dev/null)" = layout ] || return 0
   [ "$(cd "$ROOT" && "$SYNC_GATE" layout coordinator </dev/null 2>/dev/null)" = "$ROOT" ] || return 0
   dev=$(git rev-parse -q --verify refs/heads/develop) || return 0
   git merge-base --is-ancestor "$dev" HEAD && return 0
@@ -519,7 +504,9 @@ push_cmd() {
   theirs=$(git diff --name-only "$before"..HEAD | sort -u)
   date > "$(git -C "$ROOT" rev-parse --absolute-git-dir)/sync-with-main.stamp"  # post-push the clone is at main's tip = synced by definition
   # GUARD_EDIT_OK: feature 375 amendment 9, D55 - the work has landed: review-gate.sh's landing mark (glyph units due at once) ends
-  rm -f "$(git -C "$ROOT" rev-parse --absolute-git-dir)/glyph-landing"
+  # in the git COMMON directory, where `reviews::gitdir` writes it (476 T56: a tree's own git directory held none, so the mark outlived
+  # the landing in the develop branch layout, where every tree's `.git` is a file)
+  rm -f "$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)/glyph-landing"
   overlap=$(comm -12 <(printf '%s\n' "$ours") <(printf '%s\n' "$theirs"))
   if [ -n "$overlap" ]; then
     echo "sync-with-main: PUSHED, but the pull auto-merged other sessions' edits into files your commits touched:" >&2

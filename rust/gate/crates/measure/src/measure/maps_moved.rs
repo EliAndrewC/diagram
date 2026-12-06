@@ -215,12 +215,12 @@ fn one(clone: &mut Side, main: &mut Side, rel: &str) -> Answer {
     }
     let Some((theirs, current)) = main.drawing(rel) else {
         return NotCompared(
-            "the mirror has not drawn it (its render-sync is behind or failed: .clones/.render-sync.log)".to_owned(),
+            "the mirror has not drawn it (its render-sync is behind or failed: .worktrees/.render-sync.log)".to_owned(),
         );
     };
     if !current {
         return NotCompared(
-            "the mirror's drawing of it is not current (its render-sync is behind or failed: .clones/.render-sync.log)".to_owned(),
+            "the mirror's drawing of it is not current (its render-sync is behind or failed: .worktrees/.render-sync.log)".to_owned(),
         );
     }
     let id = main.map(rel).map(cache::map_id).unwrap_or_default();

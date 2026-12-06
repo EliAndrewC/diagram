@@ -268,10 +268,10 @@ ok "the coordinator's tree lands its tooling" '[ "$rc" -eq 0 ] && grep -q "lande
 ok "the log and the steps are the common directory's" 'grep -q "^land-tooling: step push " "$G/land-tooling.log" && tail -1 "$G/land-tooling-steps.jsonl" | grep "push-exit-0" >/dev/null'
 ok "its worktree was the role tree .worktrees/tooling, and is gone" '[ ! -e "$N/.worktrees/tooling" ] && ! git -C "$N" worktree list | grep "/.worktrees/tooling" >/dev/null && ! ls -d "$N/.worktrees/coordinator-tooling" 2>/dev/null'
 ( cd "$N" && "$LAND" scripts/a.sh ) >"$T/out" 2>&1; rc=$?
-ok "the main checkout (the mirror) is refused" '[ "$rc" -ne 0 ] && grep "nor the coordinator" "$T/out" >/dev/null'
+ok "the main checkout (the mirror) is refused" '[ "$rc" -ne 0 ] && grep "is not the coordinator.s tree" "$T/out" >/dev/null'
 setup
 ( cd "$N/.worktrees/b1" && "$LAND" scripts/a.sh ) >"$T/out" 2>&1; rc=$?
-ok "a builder's tree is refused, naming the coordinator's tree, nothing landed (463 T071)" '[ "$rc" -ne 0 ] && grep "nor the coordinator.s tree ($C)" "$T/out" >/dev/null && [ "$(on_main scripts/a.sh)" = "$(printf "one\ntwo")" ]'
+ok "a builder's tree is refused, naming the coordinator's tree, nothing landed (463 T071)" '[ "$rc" -ne 0 ] && grep "is not the coordinator.s tree ($C)" "$T/out" >/dev/null && [ "$(on_main scripts/a.sh)" = "$(printf "one\ntwo")" ]'
 
 echo
 echo "land-tooling: $PASS passed, $FAIL failed"

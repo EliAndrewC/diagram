@@ -5,7 +5,8 @@
 # derives this companion's name from the script's (test-<script>).
 #
 # The fixture stands in for the whole topology: a bare "github" repository, a MAIN checkout that is
-# its mirror, and a session CLONE under main/.clones/. CLONE_MAIN, CLONE_GITHUB, CI_ROUTE and
+# its mirror, and the coordinator's TREE c, a worktree of the checkout at main/.worktrees/c that the pool's registry names
+# (476 T56: the develop branch layout, the old shape's clone under main/.clones/ gone). CLONE_MAIN, CLONE_GITHUB, CI_ROUTE and
 # CI_MERGE are the script's test seams - the real route decision calls `make ci-status ROUTE=1`,
 # which needs the whole skill and is tested in tests/ci/; here the seam supplies the answer.
 set -uo pipefail
@@ -43,37 +44,44 @@ expect_out() { case "$OUT" in *"$1"*) : ;; *) echo "FAIL  output lacks '$1': $OU
 # blob, so a copied entry is exactly what a cold run computes) and the stamps that warming wrote removed; topology copies it
 # and re-points the two origins at the copy's own github.git (the template's path would make every sync-in re-point and say so).
 # Each case still gets its own copy - nothing is shared between cases but the read-only template.
-template_build() { # $1 = dir; builds $1/{github.git,seed,main,main/.clones/c}
+template_build() { # $1 = dir; builds $1/{github.git,seed,main,main/.worktrees/c}
   local d=$1; rm -rf "$d"; mkdir -p "$d"
   git init -q --bare -b main "$d/github.git"
-  git init -q -b main "$d/seed"; ( cd "$d/seed" && mkdir -p scripts pool/x && echo base > f && echo '.clones/' > .gitignore && echo 'def a(): return 1' > pool/x/a.py && cp -r "$HERE/../../scripts/." scripts/ && printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > scripts/gates/l7r-gate.sh && git add -A && git commit -qm base && git push -q "$d/github.git" HEAD:main )
+  git init -q -b main "$d/seed"; ( cd "$d/seed" && mkdir -p scripts pool/x && echo base > f && echo '.worktrees/' > .gitignore && echo 'def a(): return 1' > pool/x/a.py && cp -r "$HERE/../../scripts/." scripts/ && printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > scripts/gates/l7r-gate.sh && git add -A && git commit -qm base && git push -q "$d/github.git" HEAD:main )
   git clone -q "$d/github.git" "$d/main"
   git -C "$d/main" config receive.denyCurrentBranch updateInstead
-  mkdir -p "$d/main/.clones/.session-clones"
-  git clone -q "$d/github.git" "$d/main/.clones/c"
+  git -C "$d/main" worktree add -q --detach "$d/main/.worktrees/c" origin/main
+  registry "$d"
   stamp_hooks "$d"
-  # T109: the push's self-tests passed once here, as a real clone's are after its first push, so each copy keeps them (they are kept
+  # T109: the push's self-tests passed once here, as a real tree's are after its first push, so each copy keeps them (they are kept
   # against this tree's scripts/ and gate binary, which every case shares); each self-test is pinned by its own crate's tests
-  ( cd "$d/main/.clones/c" && scripts/gates/l7r-gate.sh push-checks "$PWD" >/dev/null 2>&1 ) || true
-  rm -f "$d/main/.clones/c/.git/gate-green-"* "$d/main/.clones/c/.git/tool-usage.jsonl"
+  ( cd "$d/main/.worktrees/c" && scripts/gates/l7r-gate.sh push-checks "$PWD" >/dev/null 2>&1 ) || true
+  rm -f "$(gitdir "$d/main/.worktrees/c")/gate-green-"* "$d/main/.git/gate-green-"* "$d/main/.git/tool-usage.jsonl"
 }
-topology() { # $1 = name; copies the template to $T/$1/{github.git,seed,main,main/.clones/c}
+# the pool's registry in the common directory, naming the tree c under the reserved holder `coordinator` - the new shape's mark (463 D3)
+registry() { printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": "t"}]}\n' "$1/main/.worktrees/c" > "$1/main/.git/builder-pool.json"; }
+gitdir() { git -C "$1" rev-parse --absolute-git-dir; }   # a tree's own git directory (its `.git` is a file)
+common() { git -C "$1" rev-parse --path-format=absolute --git-common-dir; }   # the one store every tree shares
+topology() { # $1 = name; copies the template to $T/$1/{github.git,seed,main,main/.worktrees/c}
   local d=$T/$1 r; rm -rf "$d"
   # THE OBJECTS HARDLINKED, THE REST COPIED (473 T08): the 51 copies are kept to the suite's end, and on the suites' tmpfs whole copies
   # held 172 MB at its peak (2026-12-01); a git object file is never written again once made (a repack unlinks, never rewrites), so
   # the copies share the template's, while each keeps its own refs, index, config and working files
   mkdir -p "$d" && tar -C "$TEMPLATE" --exclude=./github.git/objects --exclude=./seed/.git/objects --exclude=./main/.git/objects \
-    --exclude=./main/.clones/c/.git/objects -cf - . | tar -C "$d" -xf -
-  for r in github.git seed/.git main/.git main/.clones/c/.git; do cp -al "$TEMPLATE/$r/objects" "$d/$r/objects"; done
+    -cf - . | tar -C "$d" -xf -
+  for r in github.git seed/.git main/.git; do cp -al "$TEMPLATE/$r/objects" "$d/$r/objects"; done
+  d=$(cd "$d" && pwd -P)
+  # the copied tree's `.git` file and the checkout's entry for it name the template's paths: repaired to the copy's, the registry too
+  git -C "$d/main" worktree repair "$d/main/.worktrees/c" 2>/dev/null
+  registry "$d"
   git -C "$d/main" remote set-url origin "$d/github.git"
-  git -C "$d/main/.clones/c" remote set-url origin "$d/github.git"
   echo "$d"
 }
 syncmain() { # $1 = topology dir, then args
   local d=$1; shift
-  ( cd "$d/main/.clones/c" && CLONE_MAIN="$d/main" CLONE_GITHUB="$d/github.git" GITHUB_TOKEN=unused "$SYNC" "$@" 2>&1 )
+  ( cd "$d/main/.worktrees/c" && CLONE_MAIN="$d/main" CLONE_GITHUB="$d/github.git" GITHUB_TOKEN=unused "$SYNC" "$@" 2>&1 )
 }
-stamp_hooks() { ( cd "$1/main/.clones/c" && scripts/gates/l7r-gate.sh stamp --write hooks >/dev/null && scripts/gates/l7r-gate.sh stamp --write diagram >/dev/null ); }
+stamp_hooks() { ( cd "$1/main/.worktrees/c" && scripts/gates/l7r-gate.sh stamp --write hooks >/dev/null && scripts/gates/l7r-gate.sh stamp --write diagram >/dev/null ); }
 
 # GUARD_EDIT_OK: feature 321 - new cases for the backup step at the stop; nothing existing loosened. (Feature 375 amendment 4: the
 # helpers they share are defined here, before the cases, so a case finds them whichever part runs it.)
@@ -86,16 +94,20 @@ lock_held() { local i; for i in $(seq 1 1000); do flock -n "$1" true 2>/dev/null
 # feature 451 T254: a started task holds a push only by its files the delta carries - so a start here also files the task's Edit of
 # each file of HEAD's commit on the feature's event log, half a second after it, as the writer would have
 start() {
-  local c="$1/main/.clones/c" task="${2:-T01}" t top
-  printf '{"feature": "140-x", "task": "%s"}\n' "$task" > "$c/.git/active-task"
-  t=$(date -u -d "@$(git -C "$c" log -1 --format=%ct)" +%Y-%m-%dT%H:%M:%S).500Z; top=$(cd "$c" && pwd -P)
-  mkdir -p "$c/.git/l7r-events"
+  local c="$1/main/.worktrees/c" task="${2:-T01}" t top g
+  t=$(date -u -d "@$(git -C "$c" log -1 --format=%ct)" +%Y-%m-%dT%H:%M:%S).500Z; top=$(cd "$c" && pwd -P); g=$(common "$c")
+  # the tree's own mark, as `make task-start` writes it (`speckit/marks.rs`: <common>/task-marks/<feature>/<task>/<tree key>.json); the
+  # one-mark file of before (`active-task`) is the main worktree's alone, and c is a linked worktree
+  rm -rf "$g/task-marks"; mkdir -p "$g/task-marks/140-x/$task"
+  printf '{"feature": "140-x", "task": "%s", "tree": "%s", "utc": "%s"}\n' "$task" "$top" "$t" \
+    > "$g/task-marks/140-x/$task/$(printf '%s' "$top" | sed 's/[^A-Za-z0-9._-]/_/g').json"
+  mkdir -p "$g/l7r-events"
   git -C "$c" diff-tree --no-commit-id --name-only -r HEAD | while read -r f; do
     printf '{"ev":"PostToolUse","cat":"edit","task":"%s","t":"%s","path":"%s/%s"}\n' "$task" "$t" "$top" "$f"
-  done >> "$c/.git/l7r-events/140-x.jsonl"
+  done >> "$g/l7r-events/140-x.jsonl"
 }
 in_progress() { # $1 = topology dir: a feature with an open task being worked plus an unrelated file, so a stop is refused
-  ( cd "$1/main/.clones/c" && mkdir -p specs/140-x && printf -- '- [ ] T01 open\n' > specs/140-x/tasks.md \
+  ( cd "$1/main/.worktrees/c" && mkdir -p specs/140-x && printf -- '- [ ] T01 open\n' > specs/140-x/tasks.md \
     && printf -- '**Status**: APPROVED by `spec-fidelity` - round 1 verdict FAITHFUL\n' > specs/140-x/spec.md \
     && echo "${2:-docs}" > note.md && git add -A && git commit -qm "feature plus docs ${2:-}" )
   start "$1"
@@ -107,7 +119,7 @@ D=$(topology a)
 ( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main )
 OUT=$(syncmain "$D" sync-in); check "sync-in from a clean clone" 0 $?
 [ "$(git -C "$D/main" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && PASS=$((PASS+1)) || { echo "FAIL  mirror did not fast-forward to GitHub main"; FAIL=$((FAIL+1)); }
-[ "$(git -C "$D/main/.clones/c" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && PASS=$((PASS+1)) || { echo "FAIL  clone did not merge GitHub main"; FAIL=$((FAIL+1)); }
+[ "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && PASS=$((PASS+1)) || { echo "FAIL  clone did not merge GitHub main"; FAIL=$((FAIL+1)); }
 expect_out "synced with GitHub main"
 }
 
@@ -115,23 +127,23 @@ case_02() {  # 1 s measured 2026-10-11
 echo "2. sync-in --mirror-only advances the mirror and leaves the clone alone (a dirty clone's turn)"
 D=$(topology b)
 ( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main )
-before=$(git -C "$D/main/.clones/c" rev-parse HEAD)
+before=$(git -C "$D/main/.worktrees/c" rev-parse HEAD)
 OUT=$(syncmain "$D" sync-in --mirror-only); check "sync-in --mirror-only" 0 $?
 [ "$(git -C "$D/main" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && PASS=$((PASS+1)) || { echo "FAIL  mirror not advanced"; FAIL=$((FAIL+1)); }
-[ "$(git -C "$D/main/.clones/c" rev-parse HEAD)" = "$before" ] && PASS=$((PASS+1)) || { echo "FAIL  clone was touched"; FAIL=$((FAIL+1)); }
+[ "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" = "$before" ] && PASS=$((PASS+1)) || { echo "FAIL  clone was touched"; FAIL=$((FAIL+1)); }
 }
 
 case_03() {  # 1 s measured 2026-10-11
 echo "2b. sync-in refreshes the CLONE's pool index on both branches, only when it is stale"
 D=$(topology b2)
-mkdir -p "$D/main/.clones/c/pool/hamlets/x"
-printf 'pool-index:\n\t@echo built >> pool/index.html\npool-index-if-stale:\n\t@if [ ! -f pool/index.html ] || [ -n "$$(find pool legacy-hand-authored-pool -newer pool/index.html \\( -name "*.json" -o -name "*.png" -o -name "*.notes.md" \\) -print -quit 2>/dev/null)" ]; then $(MAKE) --no-print-directory pool-index; fi\n' > "$D/main/.clones/c/Makefile"
-IDX="$D/main/.clones/c/pool/index.html"
+mkdir -p "$D/main/.worktrees/c/pool/hamlets/x"
+printf 'pool-index:\n\t@echo built >> pool/index.html\npool-index-if-stale:\n\t@if [ ! -f pool/index.html ] || [ -n "$$(find pool legacy-hand-authored-pool -newer pool/index.html \\( -name "*.json" -o -name "*.png" -o -name "*.notes.md" \\) -print -quit 2>/dev/null)" ]; then $(MAKE) --no-print-directory pool-index; fi\n' > "$D/main/.worktrees/c/Makefile"
+IDX="$D/main/.worktrees/c/pool/index.html"
 OUT=$(syncmain "$D" sync-in --mirror-only); check "mirror-only sync-in with no index" 0 $?
 [ "$(cat "$IDX" 2>/dev/null)" = "built" ] && PASS=$((PASS+1)) || { echo "FAIL  missing index was not built on the dirty-clone branch"; FAIL=$((FAIL+1)); }
 OUT=$(syncmain "$D" sync-in); check "sync-in with a fresh index" 0 $?
 [ "$(cat "$IDX")" = "built" ] && PASS=$((PASS+1)) || { echo "FAIL  fresh index was rebuilt (efficiency check did not hold)"; FAIL=$((FAIL+1)); }
-touch -d '-10 seconds' "$IDX"; echo '{}' > "$D/main/.clones/c/pool/hamlets/x/x.json"
+touch -d '-10 seconds' "$IDX"; echo '{}' > "$D/main/.worktrees/c/pool/hamlets/x/x.json"
 OUT=$(syncmain "$D" sync-in); check "sync-in after a manifest changed" 0 $?
 [ "$(cat "$IDX")" = "$(printf 'built\nbuilt')" ] && PASS=$((PASS+1)) || { echo "FAIL  stale index was not rebuilt: $(cat "$IDX")"; FAIL=$((FAIL+1)); }
 }
@@ -148,12 +160,12 @@ expect_out "cannot fast-forward"
 case_05() {  # 4 s measured 2026-10-11
 echo "4. DIRECT route: a docs-only delta pushes straight to GitHub main, no build, mirror follows"
 D=$(topology d)
-( cd "$D/main/.clones/c" && echo docs > note.md && git add -A && git commit -qm docs )
+( cd "$D/main/.worktrees/c" && echo docs > note.md && git add -A && git commit -qm docs )
 # GUARD_EDIT_OK: feature 375 amendment 9, D55 - a clean push ends the landing: review-gate.sh's glyph-landing mark is removed
-echo '{"feature": "", "at": 1}' > "$D/main/.clones/c/.git/glyph-landing"
+echo '{"feature": "", "at": 1}' > "$(common "$D/main/.worktrees/c")/glyph-landing"
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "direct push" 0 $?
-[ ! -f "$D/main/.clones/c/.git/glyph-landing" ] && PASS=$((PASS+1)) || { echo "FAIL  a clean push left the glyph-landing mark"; FAIL=$((FAIL+1)); }
-[ "$(git -C "$D/github.git" rev-parse main)" = "$(git -C "$D/main/.clones/c" rev-parse HEAD)" ] && PASS=$((PASS+1)) || { echo "FAIL  GitHub main did not receive the direct push"; FAIL=$((FAIL+1)); }
+[ ! -f "$(common "$D/main/.worktrees/c")/glyph-landing" ] && PASS=$((PASS+1)) || { echo "FAIL  a clean push left the glyph-landing mark"; FAIL=$((FAIL+1)); }
+[ "$(git -C "$D/github.git" rev-parse main)" = "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" ] && PASS=$((PASS+1)) || { echo "FAIL  GitHub main did not receive the direct push"; FAIL=$((FAIL+1)); }
 [ "$(git -C "$D/main" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && PASS=$((PASS+1)) || { echo "FAIL  mirror did not follow"; FAIL=$((FAIL+1)); }
 expect_out "route DIRECT"
 }
@@ -161,7 +173,7 @@ expect_out "route DIRECT"
 case_06() {  # 7 s measured 2026-10-11
 echo "5. GATED route, refused: nothing lands, the work stays in the clone"
 D=$(topology e)
-( cd "$D/main/.clones/c" && echo 'def a(): return 2' > pool/x/a.py && git add -A && git commit -qm engine ); stamp_hooks "$D"
+( cd "$D/main/.worktrees/c" && echo 'def a(): return 2' > pool/x/a.py && git add -A && git commit -qm engine ); stamp_hooks "$D"
 gh_before=$(git -C "$D/github.git" rev-parse main)
 OUT=$(CI_ROUTE=GATED CI_MERGE="false" syncmain "$D" push); check "gated route refused by ci-merge -> push fails" 1 $?
 [ "$(git -C "$D/github.git" rev-parse main)" = "$gh_before" ] && PASS=$((PASS+1)) || { echo "FAIL  something landed on GitHub main"; FAIL=$((FAIL+1)); }
@@ -171,25 +183,25 @@ expect_out "nothing landed"
 case_07() {  # 7 s measured 2026-10-11
 echo "6. GATED route, the conditions hold: the clone pushes; mirror follows"
 D=$(topology f)
-( cd "$D/main/.clones/c" && echo 'def a(): return 3' > pool/x/a.py && git add -A && git commit -qm engine ); stamp_hooks "$D"
+( cd "$D/main/.worktrees/c" && echo 'def a(): return 3' > pool/x/a.py && git add -A && git commit -qm engine ); stamp_hooks "$D"
 OUT=$(CI_ROUTE=GATED CI_MERGE="true" syncmain "$D" push); check "gated route lands when its conditions hold" 0 $?
-[ "$(git -C "$D/github.git" rev-parse main)" = "$(git -C "$D/main/.clones/c" rev-parse HEAD)" ] && PASS=$((PASS+1)) || { echo "FAIL  clone and GitHub main differ after the gated landing"; FAIL=$((FAIL+1)); }
+[ "$(git -C "$D/github.git" rev-parse main)" = "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" ] && PASS=$((PASS+1)) || { echo "FAIL  clone and GitHub main differ after the gated landing"; FAIL=$((FAIL+1)); }
 [ "$(git -C "$D/main" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && PASS=$((PASS+1)) || { echo "FAIL  mirror did not follow the gated landing"; FAIL=$((FAIL+1)); }
 }
 
 case_08() {
 echo "7. The route is named on the way out, and a refused gated push keeps the work in the clone"
 D=$(topology g)
-( cd "$D/main/.clones/c" && echo 'def a(): return 4' > pool/x/a.py && git add -A && git commit -qm engine ); stamp_hooks "$D"; start "$D" T02
+( cd "$D/main/.worktrees/c" && echo 'def a(): return 4' > pool/x/a.py && git add -A && git commit -qm engine ); stamp_hooks "$D"; start "$D" T02
 OUT=$(CI_ROUTE=GATED CI_MERGE="false" syncmain "$D" push); check "a refused gated push fails" 1 $?
 expect_out "route GATED"
-[ "$(git -C "$D/github.git" rev-parse main)" != "$(git -C "$D/main/.clones/c" rev-parse HEAD)" ] && PASS=$((PASS+1)) || { echo "FAIL  a refused gated push landed"; FAIL=$((FAIL+1)); }
+[ "$(git -C "$D/github.git" rev-parse main)" != "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" ] && PASS=$((PASS+1)) || { echo "FAIL  a refused gated push landed"; FAIL=$((FAIL+1)); }
 }
 
 case_09() {
 echo "7b. An unknown route word is not a free push"
 D=$(topology gl)
-( cd "$D/main/.clones/c" && printf 'ci-status:\n\t@echo GATED-LOCAL\nwork-budget-review:\n\t@true\n' > Makefile && echo 'def a(): return 5' > pool/x/a.py && git add -A && git commit -qm engine ); stamp_hooks "$D"; start "$D" T02
+( cd "$D/main/.worktrees/c" && printf 'ci-status:\n\t@echo GATED-LOCAL\nwork-budget-review:\n\t@true\n' > Makefile && echo 'def a(): return 5' > pool/x/a.py && git add -A && git commit -qm engine ); stamp_hooks "$D"; start "$D" T02
 OUT=$(syncmain "$D" push); check "an unknown route refuses the push" 1 $?
 expect_out "could not decide the route"
 }
@@ -197,49 +209,49 @@ expect_out "could not decide the route"
 case_10() {  # 8 s measured 2026-10-11
 echo "7c. THE SEAMS ARE IGNORED IN A REAL-SHAPED TREE (feature 132): CI_ROUTE=DIRECT cannot skip the gated route"
 D=$(topology gs)
-( cd "$D/main/.clones/c" && printf 'ci-status:\n\t@false\nwork-budget-review:\n\t@true\n' > Makefile && echo 'def a(): return 6' > pool/x/a.py && git add -A && git commit -qm engine ); stamp_hooks "$D"
+( cd "$D/main/.worktrees/c" && printf 'ci-status:\n\t@false\nwork-budget-review:\n\t@true\n' > Makefile && echo 'def a(): return 6' > pool/x/a.py && git add -A && git commit -qm engine ); stamp_hooks "$D"
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="true" syncmain "$D" push); check "a real-shaped tree with CI_ROUTE=DIRECT does not push" 1 $?
 expect_out "could not decide the route"
-[ "$(git -C "$D/github.git" rev-parse main)" != "$(git -C "$D/main/.clones/c" rev-parse HEAD)" ] && PASS=$((PASS+1)) || { echo "FAIL  the seam bypassed the gated route"; FAIL=$((FAIL+1)); }
+[ "$(git -C "$D/github.git" rev-parse main)" != "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" ] && PASS=$((PASS+1)) || { echo "FAIL  the seam bypassed the gated route"; FAIL=$((FAIL+1)); }
 }
 
 case_11() {  # 6 s measured 2026-11-07 (66 s on 2026-10-11 before the first split; case_11d split off on 2026-11-07)
 echo "7d. A FEATURE IN PROGRESS LANDS NOTHING (feature 133): open tasks refuse both routes; the spec directory alone is the one exception"
 D=$(topology fp)
-( cd "$D/main/.clones/c" && mkdir -p specs/140-x && printf -- '- [ ] T01 open\n' > specs/140-x/tasks.md && printf -- '**Status**: APPROVED by `spec-fidelity` - round 1 verdict FAITHFUL\n' > specs/140-x/spec.md && echo docs > note.md && git add -A && git commit -qm "feature plus docs" )
+( cd "$D/main/.worktrees/c" && mkdir -p specs/140-x && printf -- '- [ ] T01 open\n' > specs/140-x/tasks.md && printf -- '**Status**: APPROVED by `spec-fidelity` - round 1 verdict FAITHFUL\n' > specs/140-x/spec.md && echo docs > note.md && git add -A && git commit -qm "feature plus docs" )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: open tasks nobody has started hold nothing (405 T32) -> lands" 0 $?
-( cd "$D/main/.clones/c" && echo docs-b > note.md && printf -- '- [ ] T01 open\n- [ ] T02 filed\n' > specs/140-x/tasks.md && git add -A && git commit -qm "the task's work" ); start "$D"
+( cd "$D/main/.worktrees/c" && echo docs-b > note.md && printf -- '- [ ] T01 open\n- [ ] T02 filed\n' > specs/140-x/tasks.md && git add -A && git commit -qm "the task's work" ); start "$D"
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: the task being worked + an unrelated file -> refused on the DIRECT route" 1 $?
 expect_out "IN PROGRESS"
 expect_out "note.md"
-[ "$(git -C "$D/github.git" rev-parse main)" != "$(git -C "$D/main/.clones/c" rev-parse HEAD)" ] && PASS=$((PASS+1)) || { echo "FAIL  a feature in progress landed"; FAIL=$((FAIL+1)); }
+[ "$(git -C "$D/github.git" rev-parse main)" != "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" ] && PASS=$((PASS+1)) || { echo "FAIL  a feature in progress landed"; FAIL=$((FAIL+1)); }
 }
 
 case_11d() {  # split from case_11 (feature 444 T36, measured 2026-11-07: its nine pushes in a row, 19.2 s, were the suite's long pole)
 echo "7d (cont). the spec directory alone, then the pointer, the plan gate and the GATED route"
 D=$(topology fq)
-( cd "$D/main/.clones/c" && mkdir -p specs/140-x && printf -- '- [ ] T01 open\n' > specs/140-x/tasks.md && printf -- '**Status**: APPROVED by `spec-fidelity` - round 1 verdict FAITHFUL\n' > specs/140-x/spec.md && git add -A && git commit -qm "the claim" ); start "$D"
+( cd "$D/main/.worktrees/c" && mkdir -p specs/140-x && printf -- '- [ ] T01 open\n' > specs/140-x/tasks.md && printf -- '**Status**: APPROVED by `spec-fidelity` - round 1 verdict FAITHFUL\n' > specs/140-x/spec.md && git add -A && git commit -qm "the claim" ); start "$D"
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "the spec directory ALONE (the number claim) is allowed" 0 $?
 expect_out "the claim), allowed"
-( cd "$D/main/.clones/c" && echo docs > note.md && git add -A && git commit -qm docs )
+( cd "$D/main/.worktrees/c" && echo docs > note.md && git add -A && git commit -qm docs )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "a later docs push from the same clone: the delta no longer touches the spec dir -> the pointer decides" 0 $?
-( cd "$D/main/.clones/c" && mkdir -p .specify && echo '{"feature_directory": "specs/140-x"}' > .specify/feature.json && echo more > note.md && git add -A && git commit -qm docs2 )
+( cd "$D/main/.worktrees/c" && mkdir -p .specify && echo '{"feature_directory": "specs/140-x"}' > .specify/feature.json && echo more > note.md && git add -A && git commit -qm docs2 )
 # feature 451 T254's plan review, round 2: this clone's own started task holds its push whatever the push carries (405 T32 D4 kept)
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: the pointer names a feature with open tasks -> refused even for docs" 1 $?
 # the builder's review tier, the process this case was written for (461 T173; pinned as 462 T595 pinned test-plan-gate.sh):
 # past it the plan gate owes nothing of a tick
-( cd "$D/main/.clones/c" && printf -- '- [x] T01 done\n' > specs/140-x/tasks.md && printf '# report\n' > specs/140-x/report.md \
+( cd "$D/main/.worktrees/c" && printf -- '- [x] T01 done\n' > specs/140-x/tasks.md && printf '# report\n' > specs/140-x/report.md \
   && mkdir -p dev && printf '{"review-tier": {"state": "builder"}}\n' > dev/switches.json && git add -A && git commit -qm done )
 # GUARD_EDIT_OK: feature 243 - a ticked feature now also owes its plan review at the push, so this finished
 # feature proves the plan gate is WIRED into the push (refused without the record) before it lands with one.
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: ticked tasks with no plan review -> refused (feature 243)" 1 $?
 expect_out "PLAN GATE"
-( cd "$D/main/.clones/c" && printf '# plan\n' > specs/140-x/plan.md \
+( cd "$D/main/.worktrees/c" && printf '# plan\n' > specs/140-x/plan.md \
   && printf '{"plan_sha256": "%s", "decisions": [], "verdict": "CLEAR"}\n' "$(sha256sum specs/140-x/plan.md | cut -d' ' -f1)" > specs/140-x/plan-review.json \
   && git add -A && git commit -qm "the plan, reviewed" )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: every task ticked and the plan reviewed -> the docs land" 0 $?
-( cd "$D/main/.clones/c" && echo 'def a(): return 9' > pool/x/a.py && printf -- '- [x] T01 done\n- [ ] T02 the GM accepts\n' > specs/140-x/tasks.md && printf '# report\n' > specs/140-x/report.md && git add -A && git commit -qm engine ); stamp_hooks "$D"; start "$D" T02
-OUT=$(CI_ROUTE=GATED CI_MERGE="echo SKIP-VERIFIED > $D/main/.clones/c/.git/ci-verdict" syncmain "$D" push); check "IT FIRES on the GATED route too, before ci-merge is even consulted" 1 $?
+( cd "$D/main/.worktrees/c" && echo 'def a(): return 9' > pool/x/a.py && printf -- '- [x] T01 done\n- [ ] T02 the GM accepts\n' > specs/140-x/tasks.md && printf '# report\n' > specs/140-x/report.md && git add -A && git commit -qm engine ); stamp_hooks "$D"; start "$D" T02
+OUT=$(CI_ROUTE=GATED CI_MERGE="echo SKIP-VERIFIED > $(gitdir "$D/main/.worktrees/c")/ci-verdict" syncmain "$D" push); check "IT FIRES on the GATED route too, before ci-merge is even consulted" 1 $?
 expect_out "IN PROGRESS"
 }
 
@@ -247,20 +259,20 @@ case_11b() {  # split from case_11 (feature 383 amendment 3, plan D27): its 17 p
 # feature 330 (FR-002): ONE state rule with `make speckit-todo` - a feature its status line closes is not in progress,
 # though a box is unticked; the same open box under a status that does not close it is still refused
 D=$(topology fr)
-( cd "$D/main/.clones/c" && mkdir -p specs/140-x && printf -- '- [x] T01 done\n- [ ] T02 the report\n' > specs/140-x/tasks.md && printf '# report\n' > specs/140-x/report.md \
+( cd "$D/main/.worktrees/c" && mkdir -p specs/140-x && printf -- '- [x] T01 done\n- [ ] T02 the report\n' > specs/140-x/tasks.md && printf '# report\n' > specs/140-x/report.md \
   && printf -- '# Feature Specification: x\n\n**Status**: Done (2026-10-08): landed in abc1234; only the report was left unticked\n\n## Review history\n- spec-fidelity round 1: FAITHFUL\n' > specs/140-x/spec.md \
   && printf '# plan\n' > specs/140-x/plan.md \
   && printf '{"plan_sha256": "%s", "decisions": [], "verdict": "CLEAR"}\n' "$(sha256sum specs/140-x/plan.md | cut -d' ' -f1)" > specs/140-x/plan-review.json \
   && echo docs > note.md && git add -A && git commit -qm "closed by its status line" ); start "$D" T02
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: an open box under a closing status line (Done) -> lands" 0 $?
-( cd "$D/main/.clones/c" && printf -- '# Feature Specification: x\n\n**Status**: Implemented, mostly\n' > specs/140-x/spec.md && echo more > note.md && git add -A && git commit -qm "not closed" )
+( cd "$D/main/.worktrees/c" && printf -- '# Feature Specification: x\n\n**Status**: Implemented, mostly\n' > specs/140-x/spec.md && echo more > note.md && git add -A && git commit -qm "not closed" )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: the same open box under a status that closes nothing -> refused" 1 $?
 expect_out "IN PROGRESS"
 # plan review round 4: the closing-status exemption must not change how boxes are READ - an indented open task, or a
 # ticked task whose indented research box is open, is still in progress under a status that closes nothing
-( cd "$D/main/.clones/c" && printf -- '## Phase 1\n  - [ ] T01 indented and open\n  - [ ] T02 indented and open\n' > specs/140-x/tasks.md && echo m3 > note.md && git add -A && git commit -qm indented ); start "$D" T01
+( cd "$D/main/.worktrees/c" && printf -- '## Phase 1\n  - [ ] T01 indented and open\n  - [ ] T02 indented and open\n' > specs/140-x/tasks.md && echo m3 > note.md && git add -A && git commit -qm indented ); start "$D" T01
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: indented open tasks -> refused" 1 $?
-( cd "$D/main/.clones/c" && printf -- '- [x] T01 done\n      - [ ] research pass\n' > specs/140-x/tasks.md && printf '# report\n' > specs/140-x/report.md && echo m4 > note.md && git add -A && git commit -qm research-box )
+( cd "$D/main/.worktrees/c" && printf -- '- [x] T01 done\n      - [ ] research pass\n' > specs/140-x/tasks.md && printf '# report\n' > specs/140-x/report.md && echo m4 > note.md && git add -A && git commit -qm research-box )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a ticked task with an open indented research box -> refused" 1 $?
 }
 
@@ -268,13 +280,13 @@ case_11c() {  # split from case_11 (plan D27); its first commit writes every fil
 D=$(topology ft)
 # feature 405 T32 (D4; the GM 2026-10-20, no Lands open line): only the task being worked holds a landing - a box nobody has
 # started holds nothing, marked or not; the active task holds, a [lands-open] mark on it changing nothing; the GM-review box never
-( cd "$D/main/.clones/c" && mkdir -p specs/140-x && printf -- '- [x] T01 done\n- [ ] T99 later batches [lands-open]\n- [ ] T98 not started\n' > specs/140-x/tasks.md && printf '# report\n' > specs/140-x/report.md \
+( cd "$D/main/.worktrees/c" && mkdir -p specs/140-x && printf -- '- [x] T01 done\n- [ ] T99 later batches [lands-open]\n- [ ] T98 not started\n' > specs/140-x/tasks.md && printf '# report\n' > specs/140-x/report.md \
   && printf -- '# Feature Specification: x\n\n**Status**: In progress - batch 2 next\n\n**Owed at**: now\n\n## Review history\n- spec-fidelity round 1: FAITHFUL\n' > specs/140-x/spec.md \
   && printf '# plan\n' > specs/140-x/plan.md \
   && printf '{"plan_sha256": "%s", "decisions": [], "verdict": "CLEAR"}\n' "$(sha256sum specs/140-x/plan.md | cut -d' ' -f1)" > specs/140-x/plan-review.json \
   && echo m5 > note.md && git add -A && git commit -qm unstarted )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: only boxes nobody has started open -> lands" 0 $?
-( cd "$D/main/.clones/c" && printf -- '- [ ] T01 open\n- [ ] T99 later batches [lands-open]\n' > specs/140-x/tasks.md && echo m6 > note.md && git add -A && git commit -qm "the task being worked" ); start "$D" T01
+( cd "$D/main/.worktrees/c" && printf -- '- [ ] T01 open\n- [ ] T99 later batches [lands-open]\n' > specs/140-x/tasks.md && echo m6 > note.md && git add -A && git commit -qm "the task being worked" ); start "$D" T01
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: the active task open -> refused" 1 $?
 expect_out "holds: T01 open"
 expect_out "make builder-done F=140 T=T01"
@@ -287,38 +299,33 @@ OUT=$(unset SPECIFY_FEATURE; L7R_LAND_TICKS="T01" CI_ROUTE=DIRECT CI_MERGE="fals
 OUT=$(L7R_LAND_TICKS="T01" SPECIFY_FEATURE="140-x" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: make land names the task it ticks -> lands" 0 $?
 # feature 451 T101: a landing of another task than the active one is held, unless make land ruled it ready beside it (started, its
 # plan section CLEAR, its files its own) and said so in L7R_LAND_READY - the push asks the hold again, so it reads that ruling
-( cd "$D/main/.clones/c" && echo m6b > note.md && echo "another task's report line" >> specs/140-x/report.md && git add -A && git commit -qm "another task's landing" )
+( cd "$D/main/.worktrees/c" && echo m6b > note.md && echo "another task's report line" >> specs/140-x/report.md && git add -A && git commit -qm "another task's landing" )
 OUT=$(L7R_LAND_TICKS="T99" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a landing of another task than the active one -> refused" 1 $?
 expect_out "holds: T01 open"
 # 451 T432: the ruling exempts the landed feature's hold alone, the one make land names to the push in SPECIFY_FEATURE
 OUT=$(L7R_LAND_TICKS="T99" L7R_LAND_READY="T99" SPECIFY_FEATURE="141-z" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a landing ruled ready for another feature exempts none of this one's hold (451 T432) -> refused" 1 $?
 OUT=$(L7R_LAND_TICKS="T99" L7R_LAND_READY="T99" SPECIFY_FEATURE="140-x" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: make land ruled its task ready beside the active one (451 T101) -> lands" 0 $?
-( cd "$D/main/.clones/c" && printf -- '- [x] T01 done\n- [ ] T02 being worked [lands-open]\n' > specs/140-x/tasks.md && echo m7 > note.md && git add -A && git commit -qm "a mark on the active task" ); start "$D" T02
+( cd "$D/main/.worktrees/c" && printf -- '- [x] T01 done\n- [ ] T02 being worked [lands-open]\n' > specs/140-x/tasks.md && echo m7 > note.md && git add -A && git commit -qm "a mark on the active task" ); start "$D" T02
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a [lands-open] mark is text - the active task still holds" 1 $?
-( cd "$D/main/.clones/c" && printf -- '- [x] T01 done\n- [x] T02 done\n- [ ] GM review (make gm-reviewed F=140) [lands-open]\n' > specs/140-x/tasks.md && echo m8 > note.md && git add -A && git commit -qm "the GM's box" )
+( cd "$D/main/.worktrees/c" && printf -- '- [x] T01 done\n- [x] T02 done\n- [ ] GM review (make gm-reviewed F=140) [lands-open]\n' > specs/140-x/tasks.md && echo m8 > note.md && git add -A && git commit -qm "the GM's box" )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: the GM-review box never holds -> lands" 0 $?
 }
 
 case_12() {  # 1 s measured 2026-10-11
-echo "8. origins are re-pointed at GitHub once, and said so"
+echo "8. the main checkout's origin is the GM's: a tree never re-points it, says so, and the mirror still refreshes by URL (2026-10-03, 463 T071)"
+# one config every tree shares, so a tree's `remote set-url` would re-point the main checkout's origin (476 T56: the old shape's clone,
+# whose own origin was re-pointed, and its mirror's separate one, cases 8 and 8b, are gone). The GM's origin here is GitHub by another
+# spelling - a local path, never a network URL (469 T10): sync-in fetches origin by name through the shared config
 D=$(topology h)
-git -C "$D/main/.clones/c" remote set-url origin "$D/main"
-OUT=$(syncmain "$D" sync-in); check "sync-in with a stale origin" 0 $?
-expect_out "origin of"
-[ "$(git -C "$D/main/.clones/c" remote get-url origin)" = "$D/github.git" ] && PASS=$((PASS+1)) || { echo "FAIL  origin not re-pointed"; FAIL=$((FAIL+1)); }
-}
-
-case_13() {  # 1 s measured 2026-10-11
-echo "8b. the MIRROR's origin is the GM's: never re-pointed, and the mirror still refreshes by URL (2026-10-03)"
-D=$(topology h2)
-# the GM's own origin, a remote that is not GitHub: a missing LOCAL one, never a network URL (469 T10: an ssh://...example.invalid
-# origin hung check-555 15+ minutes where the new-layout case of case_38 fetches origin by name)
-git -C "$D/main" remote set-url origin "file://$D/gm-own-remote.git"
+git -C "$D/main" remote set-url origin "file://$D/github.git"
 ( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main )
-OUT=$(syncmain "$D" sync-in); check "sync-in with the GM's own origin on the mirror" 0 $?
-[ "$(git -C "$D/main" remote get-url origin)" = "file://$D/gm-own-remote.git" ] && PASS=$((PASS+1)) || { echo "FAIL  the mirror's origin was re-pointed"; FAIL=$((FAIL+1)); }
-[ "$(git -C "$D/main" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && PASS=$((PASS+1)) || { echo "FAIL  mirror did not fast-forward by URL"; FAIL=$((FAIL+1)); }
-[ "$(git -C "$D/main" rev-parse origin/main)" = "$(git -C "$D/github.git" rev-parse main)" ] && PASS=$((PASS+1)) || { echo "FAIL  the mirror's origin/main was not refreshed"; FAIL=$((FAIL+1)); }
+OUT=$(syncmain "$D" sync-in); check "sync-in with the GM's own origin on the main checkout" 0 $?
+expect_out "in the new layout it is the main checkout's own (the GM's), so it is left as it is"
+[ "$(git -C "$D/main" config --get-all remote.origin.url)" = "file://$D/github.git" ] && yes_ || no_ "the main checkout's origin was re-pointed: $(git -C "$D/main" config --get-all remote.origin.url)"
+gh=$(git -C "$D/github.git" rev-parse main)
+[ "$(git -C "$D/main" rev-parse HEAD)" = "$gh" ] && yes_ || no_ "mirror did not fast-forward by URL"
+[ "$(git -C "$D/main" rev-parse refs/remotes/origin/main)" = "$gh" ] && yes_ || no_ "the one origin/main every tree shares was not refreshed"
+git -C "$D/main/.worktrees/c" merge-base --is-ancestor "$gh" HEAD && yes_ || no_ "the tree did not take GitHub main"
 }
 
 case_14() {  # 1 s measured 2026-10-11
@@ -337,7 +344,7 @@ echo "10. the work budget's review at the push: its refusal (an accepted stage g
 # (the Python call counts' review, `make perf-review`, left the push with feature 449 T223: no rule bore it, so it passed reading nothing;
 # W2 and W3 below run the real push path on a Makefile without it, so a call to it would refuse there)
 D=$(topology j)
-( cd "$D/main/.clones/c" && echo docs > note.md && git add -A && git commit -qm docs )
+( cd "$D/main/.worktrees/c" && echo docs > note.md && git add -A && git commit -qm docs )
 gh_before=$(git -C "$D/github.git" rev-parse main)
 # feature 443 T04 (FR-006): the work budget's ratchet - an accepted stage grown past its figure stops the push
 OUT=$(CI_ROUTE=DIRECT CI_WORK_BUDGET_REVIEW="echo 'work-budget-review: REFUSED - web: 2,000 counted operations at 40 households, over its accepted 1,500'; false" syncmain "$D" push); check "IT FIRES: a work-budget-review refusal stops the push" 1 $?
@@ -353,20 +360,20 @@ expect_out "every accepted stage within its figures"
 # only duplicated a dead store into every new clone. The vectors pin that sync-in copies nothing and touches a clone's own cache.
 echo "== a sibling's roll cache is NOT copied into a clone (449 T218) =="
 D=$(topology seed218)
-SIB="$D/main/.clones/sib"; git clone -q "$D/github.git" "$SIB"
+SIB="$D/main/.worktrees/sib"; git -C "$D/main" worktree add -q --detach "$SIB" origin/main
 mkdir -p "$SIB/.gencache/rolls/abc"
 echo '{"key":"k","subject":"s","deps":{"functions":[],"files":[]}}' > "$SIB/.gencache/rolls/abc/meta.json"
 
 OUT=$(syncmain "$D" sync-in); check "sync-in succeeds" 0 $?
-[ -e "$D/main/.clones/c/.gencache" ] \
+[ -e "$D/main/.worktrees/c/.gencache" ] \
   && { echo "FAIL  a sibling's cache was copied into the clone - the dead roll store is seeded again"; FAIL=$((FAIL+1)); } \
   || { echo "  ok    a clone with no cache is left without one"; PASS=$((PASS+1)); }
 case "$OUT" in *"seeded the roll cache"*) echo "FAIL  sync-in still says it seeded the roll cache"; FAIL=$((FAIL+1)) ;; *) PASS=$((PASS+1)) ;; esac
 
 # ...and a clone's own cache is left as it is
-mkdir -p "$D/main/.clones/c/.gencache"; echo 'MINE' > "$D/main/.clones/c/.gencache/mine.txt"
+mkdir -p "$D/main/.worktrees/c/.gencache"; echo 'MINE' > "$D/main/.worktrees/c/.gencache/mine.txt"
 OUT=$(syncmain "$D" sync-in)
-[ "$(cat "$D/main/.clones/c/.gencache/mine.txt" 2>/dev/null)" = MINE ] && [ ! -e "$D/main/.clones/c/.gencache/rolls" ] \
+[ "$(cat "$D/main/.worktrees/c/.gencache/mine.txt" 2>/dev/null)" = MINE ] && [ ! -e "$D/main/.worktrees/c/.gencache/rolls" ] \
   && { echo "  ok    a clone's own cache is left alone, nothing added"; PASS=$((PASS+1)); } \
   || { echo "FAIL  sync-in changed a clone's own cache"; FAIL=$((FAIL+1)); }
 }
@@ -375,12 +382,12 @@ case_16() {  # 2 s measured 2026-10-11
 echo "11. a clone whose history shares no commit with main's is refused, never merged (feature 301 FR-019)"
 D=$(topology unrelated301)
 git init -q -b main "$D/rewritten"
-( cd "$D/rewritten" && mkdir -p scripts && echo base > f && echo '.clones/' > .gitignore && cp -r "$HERE/../../scripts/." scripts/ && printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > scripts/gates/l7r-gate.sh && git add -A \
+( cd "$D/rewritten" && mkdir -p scripts && echo base > f && echo '.worktrees/' > .gitignore && cp -r "$HERE/../../scripts/." scripts/ && printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > scripts/gates/l7r-gate.sh && git add -A \
   && git -c user.email=t@t -c user.name=t commit -qm "the rewritten history" && git push -q -f "$D/github.git" HEAD:main )
-before=$(git -C "$D/main/.clones/c" rev-parse HEAD)
+before=$(git -C "$D/main/.worktrees/c" rev-parse HEAD)
 OUT=$(syncmain "$D" sync-in); check "sync-in on an unrelated history" 1 $?
 expect_out "shares no commit with main"
-[ "$(git -C "$D/main/.clones/c" rev-parse HEAD)" = "$before" ] && PASS=$((PASS+1)) || { echo "FAIL  the clone merged the unrelated history"; FAIL=$((FAIL+1)); }
+[ "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" = "$before" ] && PASS=$((PASS+1)) || { echo "FAIL  the clone merged the unrelated history"; FAIL=$((FAIL+1)); }
 }
 
 case_17() {  # 12 s measured 2026-10-11
@@ -401,32 +408,32 @@ OUT=$(syncmain "$D" sync-in --background-render); check "sync-in --background-re
 # then 5 s against a 6 s render - failed under memory pressure on 2026-10-17 though sync-in did not wait)
 [ ! -f "$MARK" ] && PASS=$((PASS+1)) || { echo "FAIL  sync-in waited for the render"; FAIL=$((FAIL+1)); }
 expect_out "render-sync started in the background"
-[ "$(git -C "$D/main/.clones/c" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && PASS=$((PASS+1)) || { echo "FAIL  clone did not merge"; FAIL=$((FAIL+1)); }
+[ "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && PASS=$((PASS+1)) || { echo "FAIL  clone did not merge"; FAIL=$((FAIL+1)); }
 # a second start while the first runs exits at once and does not render twice
-( cd "$D/main/.clones/c" && CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" render-sync-runner >/dev/null 2>&1 ); check "a second runner exits at once" 0 $?
+( cd "$D/main/.worktrees/c" && CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" render-sync-runner >/dev/null 2>&1 ); check "a second runner exits at once" 0 $?
 : > "$REL"
-for _ in $(seq 1 300); do grep -q '^ok' "$D/main/.clones/.render-sync.status" 2>/dev/null && break; sleep 0.05; done
+for _ in $(seq 1 300); do grep -q '^ok' "$D/main/.worktrees/.render-sync.status" 2>/dev/null && break; sleep 0.05; done
 [ "$(wc -l < "$MARK" 2>/dev/null)" = 1 ] && PASS=$((PASS+1)) || { echo "FAIL  expected one background render, got: $(cat "$MARK" 2>/dev/null)"; FAIL=$((FAIL+1)); }
-grep -q '^ok .* at '"$(git -C "$D/main" rev-parse --short HEAD)" "$D/main/.clones/.render-sync.status" && PASS=$((PASS+1)) || { echo "FAIL  status: $(cat "$D/main/.clones/.render-sync.status" 2>/dev/null)"; FAIL=$((FAIL+1)); }
+grep -q '^ok .* at '"$(git -C "$D/main" rev-parse --short HEAD)" "$D/main/.worktrees/.render-sync.status" && PASS=$((PASS+1)) || { echo "FAIL  status: $(cat "$D/main/.worktrees/.render-sync.status" 2>/dev/null)"; FAIL=$((FAIL+1)); }
 # an earlier failure is reported on the next sync
-echo "FAILED 2026-10-02 exit 2 at abc1234" > "$D/main/.clones/.render-sync.status"
+echo "FAILED 2026-10-02 exit 2 at abc1234" > "$D/main/.worktrees/.render-sync.status"
 OUT=$(syncmain "$D" sync-in --background-render); check "sync-in after a failed render" 0 $?
 expect_out "last background render-sync FAILED"
-for _ in $(seq 1 300); do grep -q '^ok' "$D/main/.clones/.render-sync.status" 2>/dev/null && break; sleep 0.05; done
+for _ in $(seq 1 300); do grep -q '^ok' "$D/main/.worktrees/.render-sync.status" 2>/dev/null && break; sleep 0.05; done
 # a busy lock: the mirror is skipped this turn, the clone still merges, and the call returns inside the wait
 ( cd "$D/seed" && echo again > h && git add -A && git commit -qm upstream2 && git push -q "$D/github.git" HEAD:main )
 # the holder keeps the lock until $LREL exists (60 s at most), so "gave up" is read from the holder still holding when sync-in
 # returns, never from a clock: a 5 s bound on the whole sync-in failed under host load four times (2026-11-30, three on 2026-12-02,
 # before 468 T58 and with it) while sync-in had given up after its 1 s wait (468 T58 repair r130)
 LREL="$D/lock-release"
-flock "$D/main/.clones/.sync.lock" sh -c 'i=0; while [ ! -f "$1" ] && [ $i -lt 1200 ]; do sleep 0.05; i=$((i+1)); done' _ "$LREL" & HOLDER=$!
-lock_held "$D/main/.clones/.sync.lock"
+flock "$D/main/.worktrees/.sync.lock" sh -c 'i=0; while [ ! -f "$1" ] && [ $i -lt 1200 ]; do sleep 0.05; i=$((i+1)); done' _ "$LREL" & HOLDER=$!
+lock_held "$D/main/.worktrees/.sync.lock"
 mirror_before=$(git -C "$D/main" rev-parse HEAD)
-OUT=$(cd "$D/main/.clones/c" && SYNC_LOCK_WAIT=1 CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in --background-render 2>&1); check "sync-in with the lock held" 0 $?
+OUT=$(cd "$D/main/.worktrees/c" && SYNC_LOCK_WAIT=1 CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in --background-render 2>&1); check "sync-in with the lock held" 0 $?
 kill -0 "$HOLDER" 2>/dev/null && PASS=$((PASS+1)) || { echo "FAIL  sync-in did not give up on the lock (it returned only once the holder let go)"; FAIL=$((FAIL+1)); }
 expect_out "mirror lock stayed busy"
 [ "$(git -C "$D/main" rev-parse HEAD)" = "$mirror_before" ] && PASS=$((PASS+1)) || { echo "FAIL  the mirror moved without the lock"; FAIL=$((FAIL+1)); }
-[ "$(git -C "$D/main/.clones/c" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && PASS=$((PASS+1)) || { echo "FAIL  the clone did not merge while the mirror was busy"; FAIL=$((FAIL+1)); }
+[ "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && PASS=$((PASS+1)) || { echo "FAIL  the clone did not merge while the mirror was busy"; FAIL=$((FAIL+1)); }
 # GUARD_EDIT_OK: feature 449 T205 - the holder's `sleep` goes with it - killed alone, `flock` left its child holding the lock, and the case below
 # waited out the rest of the 6 s for it (4.9 s of this case's 7.4 s, measured 2026-11-19)
 : > "$LREL"; pkill -P "$HOLDER" 2>/dev/null; kill "$HOLDER" 2>/dev/null; wait "$HOLDER" 2>/dev/null
@@ -452,19 +459,19 @@ git -C "$D/github.git" config core.logAllRefUpdates always
 in_progress "$D"
 OUT=$(CI_ROUTE=DIRECT syncmain "$D" done); check "a refused done keeps its exit code" 1 $?
 expect_out "IN PROGRESS"; expect_out "backed up HEAD"
-[ "$(rref "$D" backup/c)" = "$(git -C "$D/main/.clones/c" rev-parse HEAD)" ] && yes_ || no_ "backup/c is not the clone's HEAD"
-[ "$(git -C "$D/main/.clones/c" for-each-ref --format='%(refname)' refs/heads)" = "refs/heads/main" ] && yes_ || no_ "the clone has a local branch beside main"
+[ "$(rref "$D" backup/c)" = "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" ] && yes_ || no_ "backup/c is not the clone's HEAD"
+[ "$(git -C "$D/main/.worktrees/c" for-each-ref --format='%(refname)' refs/heads)" = "refs/heads/main" ] && yes_ || no_ "the clone has a local branch beside main"
 [ "$(git -C "$D/github.git" for-each-ref --format='%(refname)' | tr '\n' ' ')" = "refs/heads/backup/c refs/heads/main " ] && yes_ || no_ "the remote carries refs beyond main and backup/c: $(git -C "$D/github.git" for-each-ref --format='%(refname)')"
 OUT=$(CI_ROUTE=DIRECT syncmain "$D" done); check "a second refused done, nothing new" 1 $?
 case "$OUT" in *"backed up HEAD"*) no_ "a second stop with nothing new pushed again" ;; *) yes_ ;; esac
 [ "$(git -C "$D/github.git" reflog show refs/heads/backup/c | wc -l)" = 1 ] && yes_ || no_ "the backup ref moved more than once"
 bk_before=$(rref "$D" backup/c)
 ( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main )
-( cd "$D/main/.clones/c" && echo again > note2.md && git add -A && git commit -qm "more work" )
+( cd "$D/main/.worktrees/c" && echo again > note2.md && git add -A && git commit -qm "more work" )
 OUT=$(syncmain "$D" sync-in); check "sync-in after more work" 0 $?
 [ "$(rref "$D" backup/c)" = "$bk_before" ] && yes_ || no_ "sync-in moved the backup"
 OUT=$(syncmain "$D" push); check "push (the stop without the render) is refused too" 1 $?
-[ "$(rref "$D" backup/c)" = "$(git -C "$D/main/.clones/c" rev-parse HEAD)" ] && yes_ || no_ "push did not back up the new HEAD"
+[ "$(rref "$D" backup/c)" = "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" ] && yes_ || no_ "push did not back up the new HEAD"
 }
 
 case_20() {  # 4 s measured 2026-10-11
@@ -479,7 +486,7 @@ expect_out "IN PROGRESS"; expect_out "HEAD is NOT backed up"; expect_out "merges
 FIX=$(printf '%s\n' "$OUT" | grep '^  git -C .* fetch origin refs/heads/backup/c && ' || true)
 [ -n "$FIX" ] && yes_ || no_ "no resolving command printed"
 case "$FIX" in *--force*|*" +"*|*--delete*|*" :refs"*) no_ "the command forces or deletes: $FIX" ;; *merge*push\ origin\ HEAD:refs/heads/backup/c) yes_ ;; *) no_ "the command is not fetch, merge, push: $FIX" ;; esac
-head=$(git -C "$D/main/.clones/c" rev-parse HEAD)
+head=$(git -C "$D/main/.worktrees/c" rev-parse HEAD)
 ( export CLONE_GITHUB=; eval "$FIX" ) >/dev/null 2>&1 && yes_ || no_ "the printed command failed"
 new=$(rref "$D" backup/c)
 git -C "$D/github.git" merge-base --is-ancestor "$old" "$new" && git -C "$D/github.git" merge-base --is-ancestor "$head" "$new" && yes_ || no_ "the resolved backup does not hold both the old tip and HEAD"
@@ -499,31 +506,31 @@ mv "$D/github.gone" "$D/github.git"
 expect_out "backup NOT checked - cannot reach origin"
 [ "$(printf '%s\n' "$OUT" | grep -c 'backup NOT')" = 1 ] && yes_ || no_ "the failure is not one line"
 D=$(topology bv)
-( cd "$D/main/.clones/c" && echo docs > note.md && git add -A && git commit -qm docs && git push -q origin HEAD:refs/heads/backup/c )
+( cd "$D/main/.worktrees/c" && echo docs > note.md && git add -A && git commit -qm docs && git push -q origin HEAD:refs/heads/backup/c )
 printf '#!/bin/sh\nwhile read o n r; do case "$r" in refs/heads/backup/*) echo "backups refused here"; exit 1 ;; esac; done\n' > "$D/github.git/hooks/pre-receive"; chmod +x "$D/github.git/hooks/pre-receive"
 OUT=$(CI_ROUTE=DIRECT syncmain "$D" done); check "a landing whose backup delete is rejected still lands" 0 $?
 expect_out "backup/c NOT deleted"
-[ "$(rref "$D" main)" = "$(git -C "$D/main/.clones/c" rev-parse HEAD)" ] && yes_ || no_ "the work did not land"
+[ "$(rref "$D" main)" = "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" ] && yes_ || no_ "the work did not land"
 # feature 405 T35 (D7): a landing returns once its work is on main; main's renders refresh behind it (T12's push waited 2.5 min)
 D=$(topology bw)
 # the fake render held until a release, as in case 17 (a 30 s sleep before, its 15 s poll outwaited every run)
 printf 'render-sync:\n\t@for i in $$(seq 1 400); do [ -f %s ] && break; sleep 0.05; done; git -C %s rev-parse --short HEAD >> %s\n' "$D/release" "$D/main" "$D/rendered" > "$D/main/Makefile"
-( cd "$D/main/.clones/c" && echo docs > note.md && git add -A && git commit -qm docs )
+( cd "$D/main/.worktrees/c" && echo docs > note.md && git add -A && git commit -qm docs )
 start_s=$(date +%s)
 OUT=$(CI_ROUTE=DIRECT syncmain "$D" done); check "done with main's render in the background" 0 $?
 # the property is that done RETURNS BEFORE THE RENDER: the render held until the release, so no mark is the proof, however long
 # the push took (a 6 s render and a 5 s bound failed under load three times on 2026-10-24; a 30 s render then cost every run)
 [ ! -f "$D/rendered" ] && yes_ || no_ "done waited for the render"
 expect_out "render-sync started in the background"
-[ "$(rref "$D" main)" = "$(git -C "$D/main/.clones/c" rev-parse HEAD)" ] && yes_ || no_ "the work did not land"
+[ "$(rref "$D" main)" = "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" ] && yes_ || no_ "the work did not land"
 : > "$D/release"
-for _ in $(seq 1 300); do grep -q '^ok' "$D/main/.clones/.render-sync.status" 2>/dev/null && break; sleep 0.05; done
+for _ in $(seq 1 300); do grep -q '^ok' "$D/main/.worktrees/.render-sync.status" 2>/dev/null && break; sleep 0.05; done
 }
 
 case_22() {  # 11 s measured 2026-10-11
 echo "14. landing deletes the clone's backup; the sweep deletes exactly the backups main contains (SC-006)"
 D=$(topology bl)
-( cd "$D/main/.clones/c" && echo docs > note.md && git add -A && git commit -qm docs )
+( cd "$D/main/.worktrees/c" && echo docs > note.md && git add -A && git commit -qm docs )
 OUT=$(CI_ROUTE=DIRECT CI_WORK_BUDGET_REVIEW=false syncmain "$D" done); check "a refused stop (work budget review) backs up" 1 $?
 [ -n "$(rref "$D" backup/c)" ] && yes_ || no_ "no backup after the refused stop"
 ( cd "$D/seed" && git push -q "$D/github.git" HEAD:refs/heads/backup/old HEAD:refs/heads/staging HEAD:refs/heads/develop && echo ahead > ahead && git add -A && git commit -qm ahead && git push -q "$D/github.git" HEAD:refs/heads/backup/ahead )
@@ -534,7 +541,7 @@ expect_out "deleted backup/c on GitHub"
 [ -n "$(rref "$D" backup/ahead)" ] && yes_ || no_ "the sweep deleted a backup ahead of main"
 # the sweep reaches backup/ names only: the tools' staging and develop backups (461 T145), main holding both, are left standing
 [ -n "$(rref "$D" staging)" ] && [ -n "$(rref "$D" develop)" ] && yes_ || no_ "the sweep deleted origin's staging or develop"
-( cd "$D/main/.clones/c" && echo more > note.md && git add -A && git commit -qm more && git push -q origin HEAD:refs/heads/backup/c )
+( cd "$D/main/.worktrees/c" && echo more > note.md && git add -A && git commit -qm more && git push -q origin HEAD:refs/heads/backup/c )
 OUT=$(CI_ROUTE=DIRECT CI_WORK_BUDGET_REVIEW=false syncmain "$D" done); check "a stop with the backup already at HEAD" 1 $?
 case "$OUT" in *"backed up HEAD"*) no_ "pushed a backup that was already at HEAD" ;; *) yes_ ;; esac
 }
@@ -549,11 +556,11 @@ D=$(topology mv)
 ( cd "$D/seed" && mkdir -p "$OLDP/dev" "$OLDP/l7r" && printf 'a\nb\nc\n' > "$OLDP/dev/x.md" && echo 'X = 1' > "$OLDP/l7r/a.py" \
   && echo '.gencache/' >> .gitignore && git add -A && git commit -qm old-layout && git push -q "$D/github.git" HEAD:main )
 OUT=$(GIT_CONFIG_GLOBAL=/dev/null syncmain "$D" sync-in); check "the clone takes the old layout" 0 $?
-( cd "$D/main/.clones/c" && printf 'a\nB\nc\n' > "$OLDP/dev/x.md" && echo new > "$OLDP/dev/new.md" && mkdir -p "$OLDP/.gencache" \
+( cd "$D/main/.worktrees/c" && printf 'a\nB\nc\n' > "$OLDP/dev/x.md" && echo new > "$OLDP/dev/new.md" && mkdir -p "$OLDP/.gencache" \
   && echo warm > "$OLDP/.gencache/k" && git add -A && git commit -qm in-flight )
 ( cd "$D/seed" && git mv "$OLDP/dev" dev && git mv "$OLDP/l7r" l7r && git commit -qm move && git push -q "$D/github.git" HEAD:main )
 OUT=$(GIT_CONFIG_GLOBAL=/dev/null syncmain "$D" sync-in); check "sync-in merges the move into the clone with work in flight" 0 $?
-C="$D/main/.clones/c"
+C="$D/main/.worktrees/c"
 grep -qx B "$C/dev/x.md" 2>/dev/null && yes_ || no_ "the clone's edit did not land on the moved file"
 [ "$(cat "$C/dev/new.md" 2>/dev/null)" = new ] && yes_ || no_ "a file the clone added under the old directory did not follow the rename"
 [ "$(cat "$C/.gencache/k" 2>/dev/null)" = warm ] && yes_ || no_ "the clone's ignored cache was not carried to the root"
@@ -564,61 +571,61 @@ grep -qx B "$C/dev/x.md" 2>/dev/null && yes_ || no_ "the clone's edit did not la
 case_24() {  # 9 s measured 2026-10-11
 echo "16. an open feature with no **Affects** tag, or an unknown one, is refused at the push, a specs/-only DIRECT one included (the GM, 2026-10-10)"
 D=$(topology ow)
-( cd "$D/main/.clones/c" && mkdir -p specs/400-x .specify && cp "$HERE/../../.specify/affects.json" .specify/ \
+( cd "$D/main/.worktrees/c" && mkdir -p specs/400-x .specify && cp "$HERE/../../.specify/affects.json" .specify/ \
   && printf -- '# Feature Specification: x\n\n**Status**: Filed - deferred work\n\n**Approved**: the GM, 2026-10-10, "file the x feature"\n' > specs/400-x/spec.md && git add -A && git commit -qm "filed, no tag" )
 # (the approval line, feature 377: spec-lint's check 6 asks it of every feature from 377 on; this case is about tags)
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a filed spec with no tag -> refused" 1 $?
 expect_out "**Affects**: hamlet, magistracy"
-( cd "$D/main/.clones/c" && printf -- '\n**Affects**: towns\n' >> specs/400-x/spec.md && git add -A && git commit -qm "a typo" )
+( cd "$D/main/.worktrees/c" && printf -- '\n**Affects**: towns\n' >> specs/400-x/spec.md && git add -A && git commit -qm "a typo" )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: an unknown tag -> refused" 1 $?
 expect_out "unknown: towns"
 # GUARD_EDIT_OK: fixing a fixture the tier placeholders (380-382) made wrong - a town-only open feature is now refused
 # outside the town placeholder, so the known-tags case is owed now; nothing loosened.
-( cd "$D/main/.clones/c" && sed -i 's/^\*\*Affects\*\*: towns$/**Affects**: hamlet, town/' specs/400-x/spec.md && git add -A && git commit -qm "tagged" )
+( cd "$D/main/.worktrees/c" && sed -i 's/^\*\*Affects\*\*: towns$/**Affects**: hamlet, town/' specs/400-x/spec.md && git add -A && git commit -qm "tagged" )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: the same spec with known tags -> lands" 0 $?
 }
 
 case_25() {  # 8 s measured 2026-10-11
 echo "17. a check's pass with no row in the review ledger is refused at the push, with the row to add (feature 371)"
 D=$(topology lo)
-( cd "$D/main/.clones/c" && mkdir -p dev && printf '# ledger\n\n## Review checks, measured (feature 294 on)\n\n| date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |\n|---|---|---|---|---|---|---|---|---|---|\n' > dev/review-ledger.md \
+( cd "$D/main/.worktrees/c" && mkdir -p dev && printf '# ledger\n\n## Review checks, measured (feature 294 on)\n\n| date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |\n|---|---|---|---|---|---|---|---|---|---|\n' > dev/review-ledger.md \
   && echo docs > note.md && git add -A && git commit -qm "a ledger" )
-printf '%s\n' '{"date": "2026-10-10", "check": "glyph-check", "subject": "copse", "agent": "a1", "wall": "80 s", "tokens": "244k in (199k cached) / 7.8k out"}' > "$D/main/.clones/c/.git/check-passes.jsonl"
+printf '%s\n' '{"date": "2026-10-10", "check": "glyph-check", "subject": "copse", "agent": "a1", "wall": "80 s", "tokens": "244k in (199k cached) / 7.8k out"}' > "$(common "$D/main/.worktrees/c")/check-passes.jsonl"
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a logged pass with no row -> refused" 1 $?
 expect_out "| 2026-10-10 | glyph-check | copse | ? |"
 OUT=$(LEDGER_ROWS_OK="a fixture's escape with its reason" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "the escape with a reason lands" 0 $?
-( cd "$D/main/.clones/c" && printf '| 2026-10-10 | glyph-check | copse | PASS | caught nothing | nothing | - | nothing | 80 s | 244k in (199k cached) / 7.8k out |\n' >> dev/review-ledger.md && echo more > note.md && git add -A && git commit -qm "the row" )
+( cd "$D/main/.worktrees/c" && printf '| 2026-10-10 | glyph-check | copse | PASS | caught nothing | nothing | - | nothing | 80 s | 244k in (199k cached) / 7.8k out |\n' >> dev/review-ledger.md && echo more > note.md && git add -A && git commit -qm "the row" )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: the pass with its row lands" 0 $?
 }
 
 case_26() {  # 4 s measured 2026-10-11
 echo "W. a push from a WORKTREE (land-tooling's route): its .git is a file, and the stamp once failed the step after the push"
 D=$(topology wt)
-git -C "$D/main/.clones/c" worktree add -q --detach "$D/main/.clones/c-tooling" 2>/dev/null
-( cd "$D/main/.clones/c-tooling" && echo tooling > tool.md && git add -A && git commit -qm "tooling alone" )
-OUT=$( cd "$D/main/.clones/c-tooling" && CI_ROUTE=DIRECT CI_MERGE="false" CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" push 2>&1 ); check "a worktree's push exits 0 once landed" 0 $?
-[ -f "$(git -C "$D/main/.clones/c-tooling" rev-parse --absolute-git-dir)/sync-with-main.stamp" ] && PASS=$((PASS+1)) || { echo "FAIL  no stamp in the worktree's git dir: $OUT"; FAIL=$((FAIL+1)); }
+git -C "$D/main/.worktrees/c" worktree add -q --detach "$D/main/.worktrees/tooling" 2>/dev/null
+( cd "$D/main/.worktrees/tooling" && echo tooling > tool.md && git add -A && git commit -qm "tooling alone" )
+OUT=$( cd "$D/main/.worktrees/tooling" && CI_ROUTE=DIRECT CI_MERGE="false" CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" push 2>&1 ); check "a worktree's push exits 0 once landed" 0 $?
+[ -f "$(git -C "$D/main/.worktrees/tooling" rev-parse --absolute-git-dir)/sync-with-main.stamp" ] && PASS=$((PASS+1)) || { echo "FAIL  no stamp in the worktree's git dir: $OUT"; FAIL=$((FAIL+1)); }
 }
 
 case_27() {  # 6 s
 echo "W2. THE LANDING COHORT (feature 386): an engine tree with no cohort record is refused on the GATED route, before gated-check; COHORT_OK lands it"
 D=$(topology lc)
 # a real-shaped tree (a Makefile: the seams are off), whose route is GATED and whose gated-check would pass
-( cd "$D/main/.clones/c" && printf 'ci-status:\n\t@echo GATED\nwork-budget-review:\n\t@true\ngated-check:\n\t@true\ncohort-landing:\n\t@true\n' > Makefile \
+( cd "$D/main/.worktrees/c" && printf 'ci-status:\n\t@echo GATED\nwork-budget-review:\n\t@true\ngated-check:\n\t@true\ncohort-landing:\n\t@true\n' > Makefile \
   && echo 'def a(): return 7' > pool/x/a.py && mkdir -p dev && printf '{"port": {"state": "integrated"}}\n' > dev/switches.json \
   && git add -A && git commit -qm engine ); stamp_hooks "$D"
 # (the port switch at integrated: feature 444 FR-023's rust-only, the shipped state while any stage is Python, lands an engine
 # delta on the Rust stage gate alone - its case is W3 below)
 OUT=$(syncmain "$D" push); check "IT FIRES: no landing cohort -> the gated push is refused" 1 $?
 expect_out "make cohort-landing"
-[ "$(git -C "$D/github.git" rev-parse main)" != "$(git -C "$D/main/.clones/c" rev-parse HEAD)" ] && PASS=$((PASS+1)) || { echo "FAIL  a gated push with no landing cohort landed"; FAIL=$((FAIL+1)); }
+[ "$(git -C "$D/github.git" rev-parse main)" != "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" ] && PASS=$((PASS+1)) || { echo "FAIL  a gated push with no landing cohort landed"; FAIL=$((FAIL+1)); }
 OUT=$(COHORT_OK="a fixture with nothing rolled" syncmain "$D" push); check "COHORT_OK with a reason lands it" 0 $?
 }
 
 case_27b() {  # 6 s
 echo "W3. THE PORT SWITCH (feature 444 FR-023): at rust-only an engine tree with no landing cohort lands on the Rust stage gate alone"
 D=$(topology lr)
-( cd "$D/main/.clones/c" && printf 'ci-status:\n\t@echo GATED\nwork-budget-review:\n\t@true\ngated-check:\n\t@true\ncohort-landing:\n\t@true\n' > Makefile \
+( cd "$D/main/.worktrees/c" && printf 'ci-status:\n\t@echo GATED\nwork-budget-review:\n\t@true\ngated-check:\n\t@true\ncohort-landing:\n\t@true\n' > Makefile \
   && echo 'def a(): return 7' > pool/x/a.py && mkdir -p dev && printf '{"port": {"state": "rust-only"}}\n' > dev/switches.json \
   && git add -A && git commit -qm engine ); stamp_hooks "$D"
 OUT=$(syncmain "$D" push); check "STAYS QUIET: rust-only, no landing cohort -> the gated push lands" 0 $?
@@ -631,9 +638,9 @@ D=$(topology bh)
 # still holding when sync-in returns, as case_17's lock check (468 T58 r130). Its wall-clock bounds (12 s, then 10 s, on the whole
 # sync-in) went red under load - lane-96's gate, 2026-12-02, "waited 10s" - while flock -w 1 had given up: the time was sync-in's own
 # git work, and the `sleep 20` holder could let go before the third sync-in on a slow enough host (34 s runs pinned to one busy cpu)
-mkdir -p "$D/main/.clones"; LREL="$D/lock-release"
-flock "$D/main/.clones/.sync.lock" sh -c 'i=0; while [ ! -f "$1" ] && [ $i -lt 2400 ]; do sleep 0.05; i=$((i+1)); done' _ "$LREL" & holder=$!
-lock_held "$D/main/.clones/.sync.lock"
+LREL="$D/lock-release"
+flock "$D/main/.worktrees/.sync.lock" sh -c 'i=0; while [ ! -f "$1" ] && [ $i -lt 2400 ]; do sleep 0.05; i=$((i+1)); done' _ "$LREL" & holder=$!
+lock_held "$D/main/.worktrees/.sync.lock"
 OUT=$(SYNC_LOCK_WAIT=15 syncmain "$D" sync-in); rc=$?
 check "sync-in, the mirror at the tip, the lock held" 0 $rc
 # the "mirror lock stayed busy" line carries "no lock asked": the lock is held throughout, so an ask would give up and say so
@@ -650,7 +657,7 @@ kill -0 "$holder" 2>/dev/null && PASS=$((PASS+1)) || { echo "FAIL  sync-in waite
 : > "$LREL"; pkill -P "$holder" 2>/dev/null; kill "$holder" 2>/dev/null; wait "$holder" 2>/dev/null  # T205: and its child, which outlived the case
 check "sync-in, main moved, the lock held" 0 $rc
 expect_out "mirror lock stayed busy"
-[ "$(git -C "$D/main/.clones/c" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && PASS=$((PASS+1)) || { echo "FAIL  the clone did not merge GitHub main past a busy mirror"; FAIL=$((FAIL+1)); }
+[ "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && PASS=$((PASS+1)) || { echo "FAIL  the clone did not merge GitHub main past a busy mirror"; FAIL=$((FAIL+1)); }
 }
 
 case_29() {  # 1 s
@@ -731,10 +738,10 @@ echo "Z. a render-sync that fails is FAILED in the runner's status, never ok (44
 # warned of nothing
 D=$(topology rf)
 printf 'render-sync:\n\t@echo "make map: pool/x/b: its engine refused it (exit 1)" >&2; exit 1\n' > "$D/main/Makefile"
-OUT=$(cd "$D/main/.clones/c" && CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" render-sync 2>&1); local rc=$?
+OUT=$(cd "$D/main/.worktrees/c" && CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" render-sync 2>&1); local rc=$?
 [ "$rc" -ne 0 ] && yes_ || no_ "render-sync exited 0 over a failed make render-sync"
-( cd "$D/main/.clones/c" && CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" render-sync-runner >/dev/null 2>&1 )
-grep -q '^FAILED .* exit [1-9]' "$D/main/.clones/.render-sync.status" 2>/dev/null && yes_ || no_ "the runner's status after a failed render: $(cat "$D/main/.clones/.render-sync.status" 2>/dev/null)"
+( cd "$D/main/.worktrees/c" && CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" render-sync-runner >/dev/null 2>&1 )
+grep -q '^FAILED .* exit [1-9]' "$D/main/.worktrees/.render-sync.status" 2>/dev/null && yes_ || no_ "the runner's status after a failed render: $(cat "$D/main/.worktrees/.render-sync.status" 2>/dev/null)"
 }
 
 case_31() {  # 2 s
@@ -745,15 +752,16 @@ OUT=$(syncmain "$D" sync-in); check "sync-in" 0 $?
 expect_out "set the plan-review.json merge driver"
 OUT=$(syncmain "$D" sync-in)
 case "$OUT" in *"merge driver"*) no_ "the driver set again on a second sync-in" ;; *) yes_ ;; esac
-local c=$D/main/.clones/c
+local c=$D/main/.worktrees/c
 add() { # $1 = task: its verdict, its block and its row, as record_task's CLEAR path writes them
   jq --indent 1 --arg t "$1" '.tasks[$t]={"section_sha256":"s","reviewed":"2026-11-26","verdict":"CLEAR"} | .blocks["### "+$t]={"sha256":"b","verdict":"CLEAR","reviewed":"2026-11-26"} | .block_reviews += [{"reviewed":"2026-11-26","blocks":["### "+$t],"verdict":"CLEAR"}]' \
     "$c/specs/451-x/plan-review.json" > "$c/j" && mv "$c/j" "$c/specs/451-x/plan-review.json"
 }
 mkdir -p "$c/specs/451-x" && printf '{\n "feature": "451-x",\n "blocks": {},\n "block_reviews": [],\n "tasks": {}\n}\n' > "$c/specs/451-x/plan-review.json"
 echo 'specs/*/plan-review.json merge=plan-review' > "$c/.gitattributes"
-git -C "$c" add -A && git -C "$c" commit -qm record
-git -C "$c" checkout -qb other && add T02 && git -C "$c" commit -qam T02 && git -C "$c" checkout -q main
+# on a branch of the tree's own: `main` is the main checkout's, which no other worktree may check out
+git -C "$c" checkout -qb work && git -C "$c" add -A && git -C "$c" commit -qm record
+git -C "$c" checkout -qb other && add T02 && git -C "$c" commit -qam T02 && git -C "$c" checkout -q work
 add T01 && git -C "$c" commit -qam T01
 OUT=$(cd "$c" && git cherry-pick other 2>&1); check "the pick merges clean" 0 $?
 [ "$(jq -r '.tasks|keys|join(",")' "$c/specs/451-x/plan-review.json")" = "T01,T02" ] && yes_ || no_ "both tasks' verdicts kept: $(cat "$c/specs/451-x/plan-review.json")"
@@ -765,17 +773,18 @@ echo "Z3. the push refuses an unfinished carry-over with the command that finish
 # red first (2026-11-26): without the check a merge standing with nothing left to stage (MERGE_HEAD, a clean status) was pushed,
 # its merge never concluded; a stopped cherry-pick met only "uncommitted changes - commit first", which names no command
 D=$(topology uf)
-local c=$D/main/.clones/c
-git -C "$c" checkout -qb side && echo side > "$c/s" && git -C "$c" add -A && git -C "$c" commit -qm side && git -C "$c" checkout -q main
+local c=$D/main/.worktrees/c
+# on a branch of the tree's own: `main` is the main checkout's, which no other worktree may check out
+git -C "$c" checkout -qb work && git -C "$c" checkout -qb side && echo side > "$c/s" && git -C "$c" add -A && git -C "$c" commit -qm side && git -C "$c" checkout -q work
 echo ours > "$c/o" && git -C "$c" add -A && git -C "$c" commit -qm ours
 git -C "$c" merge -q -s ours --no-commit side
-[ -f "$c/.git/MERGE_HEAD" ] && [ -z "$(git -C "$c" status --porcelain)" ] && yes_ || no_ "the fixture: a merge standing, the status clean"
+[ -f "$(gitdir "$c")/MERGE_HEAD" ] && [ -z "$(git -C "$c" status --porcelain)" ] && yes_ || no_ "the fixture: a merge standing, the status clean"
 OUT=$(syncmain "$D" push); check "a merge in progress is refused" 1 $?
 expect_out "unfinished: a merge is in progress in"
 expect_out "-c core.editor=true merge --continue"
 git -C "$c" -c core.editor=true merge --continue >/dev/null 2>&1
 # T270's state: a cherry-pick stopped on a conflict, the code staged
-git -C "$c" checkout -qb builder HEAD~1 2>/dev/null && echo theirs > "$c/f" && echo code > "$c/code" && git -C "$c" add -A && git -C "$c" commit -qm builder && git -C "$c" checkout -q main
+git -C "$c" checkout -qb builder HEAD~1 2>/dev/null && echo theirs > "$c/f" && echo code > "$c/code" && git -C "$c" add -A && git -C "$c" commit -qm builder && git -C "$c" checkout -q work
 echo mine > "$c/f" && git -C "$c" commit -qam mine
 git -C "$c" cherry-pick builder >/dev/null 2>&1
 OUT=$(syncmain "$D" push); check "a stopped cherry-pick is refused" 1 $?
@@ -788,7 +797,7 @@ case "$OUT" in *"uncommitted changes - commit first"*) no_ "the refusal with the
 case_33() {  # 461 T30: not yet measured
 echo "33. sync-in over an uncommitted sectioned file main changed: take-tip takes main, the edit kept; a piece both changed moves nothing"
 D=$(topology take)
-c="$D/main/.clones/c"
+c="$D/main/.worktrees/c"
 ( cd "$D/seed" && mkdir -p specs/461-x && printf -- '- [ ] T1 one\n- [ ] T2 two\n' > specs/461-x/tasks.md && git add -A && git commit -qm tasks && git push -q "$D/github.git" HEAD:main )
 OUT=$(syncmain "$D" sync-in); check "sync-in takes the tasks file" 0 $?
 printf -- '- [ ] T1 one\n- [ ] T2 two, the clone'"'"'s\n' > "$c/specs/461-x/tasks.md"
@@ -810,7 +819,7 @@ case_34() {  # 461 T187: not yet measured
 echo "34. both pulls of main merge the review ledger by row: a row both sides appended in one hunk is kept once (461 T187)"
 # red first (2026-11-29): git's union of the same three files wrote the shared row twice, on both pulls (65ebf1d46b's shape)
 D=$(topology ledger)
-c="$D/main/.clones/c"
+c="$D/main/.worktrees/c"
 ( cd "$D/seed" && mkdir -p dev && printf '# ledger\n\n| date | check |\n|---|---|\n| r0 | base |\n' > dev/review-ledger.md \
   && echo 'dev/review-ledger.md merge=union' > .gitattributes && git add -A && git commit -qm ledger && git push -q "$D/github.git" HEAD:main )
 OUT=$(syncmain "$D" sync-in); check "sync-in takes the ledger" 0 $?
@@ -842,7 +851,7 @@ echo "36. sync-in's take-tip over the clone's own tick and an uncommitted tasks.
 # numbered alike (merge 2901fef6cb, renumbered by hand) - and refused the clone's uncommitted note under a task main ticked, which
 # the pulls' tasks driver (461 T240) settles for the tick
 D=$(topology archive)
-c="$D/main/.clones/c"
+c="$D/main/.worktrees/c"
 split() { ( cd "$1" && scripts/gates/l7r-gate.sh plan split 461 >/dev/null ); }
 ( cd "$D/seed" && git pull -q "$D/github.git" main && mkdir -p specs/461-x && printf '# plan\n' > specs/461-x/plan.md \
   && printf -- '- [ ] T92 ninety-two\n- [ ] T300 three hundred\n- [ ] T193 one-nine-three\n- [ ] T240 two-four-oh\n' > specs/461-x/tasks.md \
@@ -875,7 +884,7 @@ echo "37. sync-in's take-tip over the clone's own tick into a feature's flat don
 # red first (2026-12-01): take-tip refused "the clone's commits conflict" on tasks-done.md - two ticks at its end, a feature with no
 # archive yet (465's sync of ~06:30Z, merge e24b28c711 united by hand) - its filter let only the archive's index and note reach the rule
 D=$(topology donefiles)
-c="$D/main/.clones/c"
+c="$D/main/.worktrees/c"
 ( cd "$D/seed" && git pull -q "$D/github.git" main && mkdir -p specs/465-x && printf '# plan\n' > specs/465-x/plan.md \
   && printf -- '- [ ] T92 ninety-two\n- [ ] T300 three hundred\n- [ ] T240 two-four-oh\n' > specs/465-x/tasks.md \
   && printf '# 465-x - ticked\n\n- [x] T1 one\n' > specs/465-x/tasks-done.md && git add -A && git commit -qm base \
@@ -899,10 +908,10 @@ case_35() {  # 461 T232: not yet measured
 echo "35. mirror refreshes the mirror alone from GitHub main (the correctness tier's direct push), the clone left alone"
 D=$(topology mirror)
 ( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main )
-before=$(git -C "$D/main/.clones/c" rev-parse HEAD)
+before=$(git -C "$D/main/.worktrees/c" rev-parse HEAD)
 OUT=$(syncmain "$D" mirror); check "mirror" 0 $?
 [ "$(git -C "$D/main" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && yes_ || no_ "mirror not advanced by mirror"
-[ "$(git -C "$D/main/.clones/c" rev-parse HEAD)" = "$before" ] && yes_ || no_ "clone was touched by mirror"
+[ "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" = "$before" ] && yes_ || no_ "clone was touched by mirror"
 # a mirror that cannot fast-forward (a commit made in it by hand) fails, naming why
 ( cd "$D/main" && echo stray > s && git add -A && git commit -qm stray )
 ( cd "$D/seed" && echo again > h && git add -A && git commit -qm upstream2 && git push -q "$D/github.git" HEAD:main )
@@ -911,41 +920,32 @@ expect_out "cannot fast-forward to GitHub main"
 }
 
 case_38() {  # 463 T071: not yet measured
-echo "38. the main checkout is the layout resolver's, in both shapes (463 T071): no CLONE_MAIN seam"
-# today's shape: the clone's grandparent, as the old dirnames gave
-D=$(topology layout-clone)
-( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main )
-OUT=$(cd "$D/main/.clones/c" && CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in 2>&1); check "clone shape, no seam: sync-in" 0 $?
-[ "$(git -C "$D/main" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && yes_ || no_ "clone shape, no seam: the mirror (the clone's grandparent) did not fast-forward"
-OUT=$(cd "$D/main" && CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in 2>&1); check "clone shape, no seam: the main checkout refused" 1 $?
-expect_out "this is MAIN"
-# the new layout: the checkout holds the common directory, every tree under .worktrees/, the registry naming the coordinator's;
-# no .clones/ at all (the lock's directory is made)
-D=$(topology layout-new); rm -rf "$D/main/.clones"
-local M; M=$(cd "$D/main" && pwd -P)
-printf '.worktrees/\n' >> "$M/.git/info/exclude"
-git -C "$M" worktree add -q --detach "$M/.worktrees/coordinator" origin/main
+echo "38. the main checkout is the layout resolver's (463 T071): no CLONE_MAIN seam; the lock beside the trees (476 T56)"
+# the checkout holds the common directory, every tree under .worktrees/, the registry naming the coordinator's (476 T56: the old
+# shape's half, a clone whose grandparent was main, removed); the sync lock and the render runner's files under .worktrees/, no .clones/
+D=$(topology layout-new)
+local M; M="$D/main"
 git -C "$M" worktree add -q --detach "$M/.worktrees/b1" origin/main
-printf '{\n  "trees": [\n    {\n      "tree": "%s",\n      "feature": "",\n      "tasks": [\n        "coordinator"\n      ],\n      "since": "t"\n    }\n  ]\n}\n' "$M/.worktrees/coordinator" > "$M/.git/builder-pool.json"
 ( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main )
-OUT=$(cd "$M/.worktrees/coordinator" && CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in 2>&1); check "new layout: sync-in from the coordinator's tree" 0 $?
+OUT=$(cd "$M/.worktrees/c" && CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in 2>&1); check "sync-in from the coordinator's tree" 0 $?
 gh=$(git -C "$D/github.git" rev-parse main)
-[ "$(git -C "$M" rev-parse HEAD)" = "$gh" ] && yes_ || no_ "new layout: the main checkout (the mirror) did not fast-forward"
-[ "$(git -C "$M" rev-parse refs/remotes/origin/main)" = "$gh" ] && yes_ || no_ "new layout: the one origin/main every tree shares was not refreshed"
-git -C "$M/.worktrees/coordinator" merge-base --is-ancestor "$gh" HEAD && yes_ || no_ "new layout: the coordinator's tree did not take GitHub main"
-[ -d "$M/.clones" ] && yes_ || no_ "new layout: the lock's directory was not made"
+[ "$(git -C "$M" rev-parse HEAD)" = "$gh" ] && yes_ || no_ "the main checkout (the mirror) did not fast-forward"
+[ "$(git -C "$M" rev-parse refs/remotes/origin/main)" = "$gh" ] && yes_ || no_ "the one origin/main every tree shares was not refreshed"
+git -C "$M/.worktrees/c" merge-base --is-ancestor "$gh" HEAD && yes_ || no_ "the coordinator's tree did not take GitHub main"
+[ -f "$M/.worktrees/.sync.lock" ] && yes_ || no_ "the sync lock is not under .worktrees/"
+[ ! -e "$M/.clones" ] && yes_ || no_ "sync-in made the old shape's .clones/"
 ( cd "$D/seed" && echo again > h && git add -A && git commit -qm upstream2 && git push -q "$D/github.git" HEAD:main )
-OUT=$(cd "$M/.worktrees/b1" && CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" mirror 2>&1); check "new layout: mirror from a builder's tree" 0 $?
-[ "$(git -C "$M" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && yes_ || no_ "new layout: mirror did not advance the main checkout"
-OUT=$(cd "$M" && CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in 2>&1); check "new layout: the main checkout refused" 1 $?
+OUT=$(cd "$M/.worktrees/b1" && CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" mirror 2>&1); check "mirror from a builder's tree" 0 $?
+[ "$(git -C "$M" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && yes_ || no_ "mirror did not advance the main checkout"
+OUT=$(cd "$M" && CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in 2>&1); check "the main checkout refused" 1 $?
 expect_out "this is MAIN"
-# the main checkout's origin the GM's own: a tree of the shared repository never re-points it (git takes the shared url first even
-# where a worktree's config names its own, so nothing is written), and says so
-# a missing local remote, never a network URL: this sync-in fetches origin by name through the shared config (469 T10)
-git -C "$M" remote set-url origin "file://$D/gm-own-remote.git"
-OUT=$(cd "$M/.worktrees/coordinator" && CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in 2>&1)
-[ "$(git -C "$M" config --get-all remote.origin.url)" = "file://$D/gm-own-remote.git" ] && yes_ || no_ "new layout: the mirror's origin was re-pointed: $(git -C "$M" config --get-all remote.origin.url)"
-expect_out "in the new layout it is the main checkout's own (the GM's), so it is left as it is"
+# a tree outside .worktrees/ (a worktree of the checkout made elsewhere) is refused, the old shape's .clones/ with it
+git -C "$M" worktree add -q --detach "$D/elsewhere" origin/main
+OUT=$(cd "$D/elsewhere" && CLONE_MAIN="$M" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in 2>&1); check "a tree outside .worktrees/ refused" 1 $?
+expect_out "is not a tree under $M/.worktrees/"
+git -C "$M" worktree add -q --detach "$M/.clones/old" origin/main
+OUT=$(cd "$M/.clones/old" && CLONE_MAIN="$M" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in 2>&1); check "a tree under the old shape's .clones/ refused" 1 $?
+expect_out "is not a tree under $M/.worktrees/"
 }
 
 case_39() {  # 469 T11: 0 s with the stub; the unfixed suite's real ssh ran to the 15 s timeout here
@@ -970,7 +970,7 @@ D=$(topology bx)
 printf '#!/bin/sh\nwhile read o n r; do case "$r" in refs/heads/backup/*) echo "hook: holding the push" >&2; sleep 600 ;; esac; done\n' > "$D/github.git/hooks/pre-receive"; chmod +x "$D/github.git/hooks/pre-receive"
 in_progress "$D"
 s0=$(date +%s)
-OUT=$(cd "$D/main/.clones/c" && SYNC_BACKUP_SECS=2 CI_ROUTE=DIRECT CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused timeout 60 "$SYNC" done 2>&1); check "a refused done whose backup push never returns ends as it would anyway" 1 $?
+OUT=$(cd "$D/main/.worktrees/c" && SYNC_BACKUP_SECS=2 CI_ROUTE=DIRECT CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused timeout 60 "$SYNC" done 2>&1); check "a refused done whose backup push never returns ends as it would anyway" 1 $?
 [ $(( $(date +%s) - s0 )) -lt 30 ] && yes_ || no_ "the stop waited $(( $(date +%s) - s0 )) s on a backup push bounded at 2 s"
 expect_out "backup NOT pushed to backup/c: no answer in 2 s"
 [ "$(printf '%s\n' "$OUT" | grep -c 'backup NOT')" = 1 ] && yes_ || no_ "the failure is not one line"
@@ -980,7 +980,7 @@ case_41() {  # 468 T74: not yet measured
 echo "41. both pulls of main drop a closed task's stale stub: the clone filed the task with its stub, main withdrew it (468 T74)"
 # red first (2026-12-02): plan.md merged as text, so both pulls kept the clone's unfilled stub of T67 beside main's withdrawal of it
 D=$(topology stubs)
-c="$D/main/.clones/c"
+c="$D/main/.worktrees/c"
 # the stub as `make task-add` writes it: the plan crate's TEMPLATE, its literals joined
 stub() { python3 -c 'import re,sys; s=open(sys.argv[1]).read(); b=s[s.index("pub const TEMPLATE: &str = concat!("):]; b=b[:b.index("\"#);")+3]; print("".join(a or q for a,q in re.findall(r"r#\"(.*?)\"#|\"([^\"]*)\"", b[b.index("(")+1:], re.S)).replace("{T}", sys.argv[2]), end="")' "$HERE/../../rust/gate/crates/plan/src/plan/template.rs" "$1"; }
 ( cd "$D/seed" && git pull -q "$D/github.git" main && mkdir -p specs/468-x && printf '# plan\n\n### T66 six\n\nFilled.\n\n' > specs/468-x/plan.md \
@@ -1004,28 +1004,23 @@ p=$(git -C "$D/github.git" show main:specs/468-x/plan.md) && seen p -q 'T68' && 
 }
 
 case_42() {  # 463 T100: not yet measured
-echo "42. sync-in in the new layout's coordinator tree takes develop's tip after GitHub main; today's clone takes main alone (463 T100)"
-# the coordinator's tree tracks develop there (the tools build from it, its builders start at it, 464 T62), and clone-sync judges it
-# stale against develop's tip - so its sync must take develop, or the guard refuses what the sync cannot mend. red before T100: the
-# sync took GitHub main alone, and develop's promoted commit stayed outside the tree
-D=$(topology layout-develop); rm -rf "$D/main/.clones"
-local M dv; M=$(cd "$D/main" && pwd -P)
-printf '.worktrees/\n' >> "$M/.git/info/exclude"
-git -C "$M" worktree add -q --detach "$M/.worktrees/coordinator" origin/main
-printf '{\n  "trees": [\n    {\n      "tree": "%s",\n      "feature": "",\n      "tasks": [\n        "coordinator"\n      ],\n      "since": "t"\n    }\n  ]\n}\n' "$M/.worktrees/coordinator" > "$M/.git/builder-pool.json"
+echo "42. sync-in in the coordinator's tree takes develop's tip after GitHub main; another tree takes main alone (463 T100)"
+# the coordinator's tree tracks develop (the tools build from it, its builders start at it, 464 T62), and clone-sync judges it stale
+# against develop's tip - so its sync must take develop, or the guard refuses what the sync cannot mend. red before T100: the sync took
+# GitHub main alone, and develop's promoted commit stayed outside the tree. (476 T56: the old shape's clone, which took main alone, gone;
+# a tree the registry does not name coordinator stands in for it)
+D=$(topology layout-develop)
+local M dv; M="$D/main"
 # develop one commit past main: the correctness tier promoted work the coordinator's tree lacks
-git -C "$M/.worktrees/coordinator" checkout -q --detach origin/main
-( cd "$M/.worktrees/coordinator" && echo promoted > dv && git add dv && git commit -qm promoted && git update-ref refs/heads/develop HEAD && git checkout -q --detach HEAD~1 )
+( cd "$M/.worktrees/c" && echo promoted > dv && git add dv && git commit -qm promoted && git update-ref refs/heads/develop HEAD && git checkout -q --detach HEAD~1 )
 dv=$(git -C "$M" rev-parse refs/heads/develop)
-OUT=$(cd "$M/.worktrees/coordinator" && CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in 2>&1); check "new layout: sync-in with develop ahead" 0 $?
-git -C "$M/.worktrees/coordinator" merge-base --is-ancestor "$dv" HEAD && yes_ || no_ "new layout: the coordinator's tree did not take develop's tip"
+OUT=$(syncmain "$D" sync-in); check "sync-in with develop ahead" 0 $?
+git -C "$M/.worktrees/c" merge-base --is-ancestor "$dv" HEAD && yes_ || no_ "the coordinator's tree did not take develop's tip"
 expect_out "took develop"
-# today's clone: develop ahead of it is left alone (its sync-in takes main, never develop)
-D=$(topology clone-develop)
-( cd "$D/main/.clones/c" && echo promoted > dv && git add dv && git commit -qm promoted && git update-ref refs/heads/develop HEAD && git checkout -q --detach HEAD~1 )
-dv=$(git -C "$D/main/.clones/c" rev-parse refs/heads/develop)
-OUT=$(syncmain "$D" sync-in); check "clone shape: sync-in with develop ahead" 0 $?
-git -C "$D/main/.clones/c" merge-base --is-ancestor "$dv" HEAD && no_ "clone shape: the clone took develop" || yes_
+# a tree the registry names nothing: develop ahead of it is left alone (its sync-in takes main, never develop)
+git -C "$M" worktree add -q --detach "$M/.worktrees/b1" origin/main
+OUT=$(cd "$M/.worktrees/b1" && CLONE_MAIN="$M" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in 2>&1); check "another tree: sync-in with develop ahead" 0 $?
+git -C "$M/.worktrees/b1" merge-base --is-ancestor "$dv" HEAD && no_ "a tree not the coordinator's took develop" || yes_
 }
 
 # GUARD_EDIT_OK: feature 375 amendment 4 (FR-022) - THE CASES RUN IN PARALLEL PARTS. This suite is held to the whole scripts
@@ -1035,7 +1030,7 @@ git -C "$D/main/.clones/c" merge-base --is-ancestor "$dv" HEAD && no_ "clone sha
 # longest first onto the lightest part (the times are the measured ones beside each case; a new case without one counts
 # 10 s), each part a subshell with its own $T, HOME and guard log. Every check still runs and is counted; a part that ends
 # before a case reports fails the suite and names the case. SYNC_PARTS=1 runs them one after another, as before.
-CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_12 case_13 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32 case_33 case_34 case_35 case_36 case_37 case_38 case_39 case_40 case_41 case_42)
+CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_12 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32 case_33 case_34 case_35 case_36 case_37 case_38 case_39 case_40 case_41 case_42)
 declare -A WEIGHT=([case_01]=1 [case_02]=1 [case_03]=1 [case_04]=1 [case_05]=1 [case_06]=1 [case_07]=1 [case_08]=1 [case_09]=1 [case_10]=1 [case_11]=1 [case_11b]=1 [case_11c]=2 [case_11d]=3 [case_12]=1 [case_13]=1 [case_14]=1 [case_15]=2 [case_16]=1 [case_17]=2 [case_18]=1 [case_19]=1 [case_20]=1 [case_21]=2 [case_22]=1 [case_23]=1 [case_24]=1 [case_25]=1 [case_26]=1 [case_27]=1 [case_27b]=1 [case_28]=1 [case_29]=1 [case_30]=1 [case_31]=2 [case_32]=2 [case_33]=1 [case_34]=1 [case_38]=2 [case_39]=1 [case_40]=4)  # seconds, each case alone less the suite's start and template (about 0.85 s), measured 2026-11-19 (feature 449 T205; case_17 6.6 s before its lock holder was killed whole)
 # SYNC_CASES="case_11 case_17" runs only those cases - to time one case where it lives (feature 383 amendment 3, plan D27); the
 # runner itself is tests/hooks/parts.sh since amendment 4 (plan D28), shared by every split suite
