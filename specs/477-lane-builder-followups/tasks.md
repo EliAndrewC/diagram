@@ -32,3 +32,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T08 the GM review box of a feature with no unreviewed gm-review.jsonl row stays unticked in tasks.md though the state rule reads it closed since 477 T04 (rust/guard/shared/src/speckit.rs state_parts): have the last task's tick (rust/gate/crates/task/src/tick) tick it, after the close check as make gm-reviewed does (rust/gate/crates/reviews/src/reviews/gm_review.rs), so tasks.md agrees with the state; 385, 413, 431, 450, 453 carry such a box today
       research: rendering
+- [ ] T09 a red merge's repair builder the correctness tier's runner starts (rust/gate/crates/lane/src/dispatch/builder/tier.rs) is not reaped when it outlives its hand-in, as T05's dispatch/reap.rs reaps the lane's review, check and fix-up builder: its owed line names no lane batch and its end is read by its repair entry; while it lingers, tier.rs's live_builder reads it alive, so a later ejection joining its repair rides it (Join::Rides) and waits for a builder that has stopped working
+      research: rendering

@@ -1,0 +1,24 @@
+---
+kind: adopted
+title: a runner-started headless agent ended fifteen minutes after its work is done, killed a minute after an ignored TERM
+for: a tier review, fix-up check or fix-up builder the lane's runner started stops holding memory and a process once its work is recorded, where a user-level Stop hook's waiter would hold its `claude -p` open for hours (lane-224's review, 10 h 46 min, 2026-12-06)
+measured: unmeasured
+first-audit: the reaps - each `reap` move of the lane's log beside its agent's output file and, for a builder, its report file's write time - once 477 T05 has landed
+measurement: none yet - no reap has run on a landed 477 T05
+command: jq -c 'select(.event=="move" and .move=="reap")' "$(git rev-parse --git-common-dir)"/l7r-lane/lane.jsonl
+falsifier: a reaped builder whose report file under l7r-reports was not yet written at its reap's time, or a reaped agent whose output file ends mid-message
+threshold: 1 such reap (GUESS)
+cost: none of a session's time; a lingering agent's memory for at most the grace past its work's end
+last-audited: never
+cadence-days: 30
+covers: REAP_S
+covers: KILL_S
+---
+`dispatch/reap.rs` (477 T05) ends each agent the runner started that still lives after its work is done - its reply recorded,
+its fix-up commit at the batch's ref, or its batch ended - once its work and its output file have both stood still for
+`REAP_S` = 900 s (`LANE_AGENT_REAP_S`), a GUESS: a builder writes its report and final message after its hand-in, and an agent
+its final message after its reply, so a reap at once would cut them; fifteen minutes is short against lane-224's 10 h 46 min and
+inside the runner's hour of idling (`LANE_IDLE_S`), so the runner that saw the work end is still there to end the agent.
+`KILL_S` = 60 s, a GUESS: a `claude -p` ends at once on TERM, so the KILL is a bound on one that does not. Weighed: no grace (a
+builder's report lost); the agent's own end only (lane-224's 10 h 46 min); a census of the processes under the agent (a hook's
+waiter cannot be told from a builder's own `make` by its command line).

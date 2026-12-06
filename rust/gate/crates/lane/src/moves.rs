@@ -14,6 +14,10 @@
 //!   line is written, the snapshot run's `review.rs`); and, swept here, such an agent ended with no reply recorded, its line written
 //!   again unmoved (`woke`), the session's to dispatch as before.
 //!
+//! - `reap` (477 T05, `crate::dispatch::reap`): such an agent, or the runner's fix-up builder, still alive past its grace after its
+//!   work is done (its reply recorded, its commit arrived or its batch ended) - lane-224's tier review, held open 10 h 46 min by a
+//!   user-level Stop hook's waiter - sent TERM, then KILL a minute on, each logged.
+//!
 //! NOT MADE HERE: the fix-up's builder brief (the fix-up's `owed` line, with its head start, 468 T60) still wakes the session - a
 //! builder is a pool tree's agent the coordinator briefs and reads the report of, a further step than a tier-cycle agent (468 T81).
 
@@ -56,6 +60,15 @@ pub fn sweep(common: &Path, now: &str) -> Vec<Value> {
         common,
         now,
         Path::new("/proc"),
+    ));
+    // 477 T05: an agent the runner started that outlives its work (its reply recorded, its commit arrived or its batch ended) -
+    // ended past its grace, the reap logged
+    let env = |k: &str| l7r_shared::env::opt(k);
+    made.extend(crate::dispatch::reap::reap(
+        common,
+        now,
+        Path::new("/proc"),
+        crate::dispatch::reap::grace(&env),
     ));
     made
 }

@@ -178,3 +178,99 @@ fn an_ended_batch_s_carried_fix_up_kept_on_a_task_branch_is_closed_moot() {
     assert!(mooted(&w.pool(), "r124").is_some_and(|why| why.contains("468 T77")));
     assert_eq!(w.lane().last().unwrap()["move"], "moot");
 }
+
+/// A stand-in for a headless agent that will not exit (477 T05: lane-224's tier review, held open 10 h 46 min by a Stop hook's
+/// waiter): `sh` with a child `sleep` under it, in a process group of its own, the batch's marker on it, reaped by a thread so its
+/// end reads as ended. The test kills it itself at its end, whatever the sweep did.
+fn lingering(batch: &str) -> std::process::Child {
+    use std::os::unix::process::CommandExt as _;
+    std::process::Command::new("sh")
+        .args(["-c", "sleep 300 & wait"])
+        .env(l7r_shared::lane_wake::agent::ENV, batch)
+        .stdin(std::process::Stdio::null())
+        .process_group(0)
+        .spawn()
+        .unwrap()
+}
+
+/// Whether `done` holds within 5 s, asked every 20 ms.
+fn within_5s(done: impl Fn() -> bool) -> bool {
+    let start = std::time::Instant::now();
+    while start.elapsed() < std::time::Duration::from_secs(5) {
+        if done() {
+            return true;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    done()
+}
+
+/// RED FIRST (477 T05): the runner's tier-cycle agent whose reply was recorded hours ago, its process still alive (lane-224's
+/// review, pid 949677, alive 10 h 46 min after it started, killed by hand). The sweep now ends it and logs the reap.
+#[test]
+fn a_runner_agent_alive_long_after_its_reply_is_recorded_is_reaped_and_logged() {
+    let t = TempDir::new("t05-reap-red");
+    let common = t.path().join(".git");
+    let child = lingering("lane-224");
+    let pid = child.id();
+    let mut child = child;
+    let waiter = std::thread::spawn(move || {
+        let _ = child.wait();
+    });
+    let lane = [
+        json!({"utc": "2026-12-06T04:00:00Z", "event": "batch", "batch": "lane-224", "changes": ["a"]}),
+        json!({"utc": "2026-12-06T04:09:00Z", "event": "owed", "batch": "lane-224", "line": "lane: batch lane-224 waits - its tier review is owed", "review": "/r/lane-224.md", "moved": true, "pid": pid, "agent_log": "/no/such/lane-224.log"}),
+    ];
+    put(t.path(), ".git/l7r-lane/lane.jsonl", &lines(&lane));
+    let reply = json!({"utc": "2026-12-06T04:30:00Z", "event": "reviewed", "batch": "lane-224"});
+    put(t.path(), ".git/l7r-lane/findings.jsonl", &lines(&[reply]));
+    let alive =
+        |p: u32| l7r_shared::lane_wake::agent::lives(Path::new("/proc"), u64::from(p), "lane-224");
+    assert!(alive(pid));
+    let made = sweep(&common, "2026-12-06T14:55:00Z");
+    let ended = within_5s(|| !alive(pid));
+    if !ended {
+        // the old code leaves it: end it here, by the test's own child's pid
+        l7r_shared::signal::send(
+            l7r_shared::signal::Target::Group(pid),
+            l7r_shared::signal::SIGKILL,
+        );
+    }
+    let _ = waiter.join();
+    assert!(ended, "the agent still lives after the sweep: {made:?}");
+    let reap = made.iter().find(|l| l["move"] == "reap").unwrap();
+    assert_eq!(reap["pid"], pid);
+    assert_eq!(reap["batch"], "lane-224");
+}
+
+/// RED FIRST (477 T05): a runner agent whose batch has ended (landed), its reply never recorded, lingers on: the sweep ends it too.
+#[test]
+fn a_runner_agent_alive_long_after_its_batch_ended_is_reaped() {
+    let t = TempDir::new("t05-reap-red-ended");
+    let common = t.path().join(".git");
+    let mut child = lingering("lane-225");
+    let pid = child.id();
+    let waiter = std::thread::spawn(move || {
+        let _ = child.wait();
+    });
+    let lane = [
+        json!({"utc": "2026-12-06T04:00:00Z", "event": "batch", "batch": "lane-225", "changes": ["a"]}),
+        json!({"utc": "2026-12-06T04:09:00Z", "event": "owed", "batch": "lane-225", "line": "lane: batch lane-225 waits - its tier review is owed", "review": "/r/lane-225.md", "moved": true, "pid": pid, "agent_log": "/no/such/lane-225.log"}),
+        json!({"utc": "2026-12-06T05:00:00Z", "event": "landed", "batch": "lane-225", "landed": ["a"]}),
+    ];
+    put(t.path(), ".git/l7r-lane/lane.jsonl", &lines(&lane));
+    let alive =
+        |p: u32| l7r_shared::lane_wake::agent::lives(Path::new("/proc"), u64::from(p), "lane-225");
+    let made = sweep(&common, "2026-12-06T14:55:00Z");
+    let ended = within_5s(|| !alive(pid));
+    if !ended {
+        l7r_shared::signal::send(
+            l7r_shared::signal::Target::Group(pid),
+            l7r_shared::signal::SIGKILL,
+        );
+    }
+    let _ = waiter.join();
+    assert!(ended, "the agent still lives after the sweep: {made:?}");
+    let reaped = made.iter().any(|l| l["move"] == "reap" && l["pid"] == pid);
+    assert!(reaped, "{made:?}");
+}
