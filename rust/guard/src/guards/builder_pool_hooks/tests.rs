@@ -1,5 +1,6 @@
-//! The guard on a mirror with a clone and its pool: a hand-made worktree refused, the pool's trees and caches kept, a mention and a
-//! scratch worktree passed.
+//! The guard on a main checkout in the develop branch layout (463 T013, FR-008; step 11's world, 476 T13): its `.git` the one
+//! registry, naming the coordinator's tree and a pool tree at `<checkout>/.worktrees/<role>` - a hand-made worktree refused, the
+//! pool's trees and caches kept, a mention and a scratch worktree passed.
 
 use std::path::{Path, PathBuf};
 
@@ -7,29 +8,44 @@ use serde_json::json;
 
 use super::{decide, refusal, verb, ADD, REMOVE};
 use crate::protocol::{Answer, Event};
-use crate::shared::builder_pool::{write, Tree};
+use crate::shared::builder_pool::{write, Tree, COORDINATOR, LANE};
 use crate::shared::session::Session;
 
-/// A mirror whose clone `c` has one pool tree, `c-t269` (adopted under its own name), and a home with the cache.
+/// A registry entry for `<main>/.worktrees/<role>`, held by `tasks` (none: free).
+fn held(main: &Path, role: &str, tasks: &[&str]) -> Tree {
+    Tree {
+        tree: main.join(".worktrees").join(role),
+        feature: String::new(),
+        tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
+        since: String::new(),
+    }
+}
+
+/// `trees` written to the main checkout's registry after the coordinator's entry, the layout's switch.
+fn register(main: &Path, trees: &[Tree]) {
+    let mut all = vec![held(main, "coordinator", &[COORDINATOR])];
+    all.extend_from_slice(trees);
+    write(&main.join(".git"), &all).unwrap();
+}
+
+/// A main checkout `m` whose registry names the coordinator's tree and one free pool tree, `b1`, and a home with the cache; its
+/// `.clones/` holds only an old-shape leftover with a live reader (`.tools/`), no clone.
 fn world(tag: &str) -> (crate::shared::tempdir::TempDir, PathBuf) {
     let dir = crate::shared::tempdir::TempDir::new(&format!("builder-pool-{tag}"));
     let main = dir.join("m");
-    std::fs::create_dir_all(main.join(".clones/c/.git")).unwrap();
-    let tree = Tree {
-        tree: main.join(".clones/c-t269"),
-        feature: String::new(),
-        tasks: Vec::new(),
-        since: String::new(),
-    };
-    write(&main.join(".clones/c/.git"), &[tree]).unwrap();
+    std::fs::create_dir_all(main.join(".git")).unwrap();
+    std::fs::create_dir_all(main.join(".worktrees/coordinator")).unwrap();
+    std::fs::create_dir_all(main.join(".clones/.tools")).unwrap();
+    register(&main, &[held(&main, "b1", &[])]);
     (dir, main)
 }
 
+/// The refusal `cmd` earns run from the coordinator's tree.
 fn ask(cmd: &str, main: &Path) -> Option<&'static str> {
-    let clone = main.join(".clones/c");
+    let at = main.join(".worktrees/coordinator");
     refusal(
         cmd,
-        &clone.to_string_lossy(),
+        &at.to_string_lossy(),
         main,
         "/h",
         Path::new("/h/.cache/l7r-cargo-target"),
@@ -37,21 +53,23 @@ fn ask(cmd: &str, main: &Path) -> Option<&'static str> {
 }
 
 #[test]
-fn a_worktree_made_by_hand_under_the_clones_directory_is_refused() {
+fn a_worktree_made_by_hand_under_the_worktrees_directory_is_refused() {
     let (_d, main) = world("add");
     let m = main.to_string_lossy();
     for cmd in [
-        format!("git -C {m}/.clones/c worktree add --detach {m}/.clones/c-t286 HEAD"),
-        format!("git worktree add -q --detach {m}/.clones/c-land HEAD"),
-        "git worktree add ../c-b9".to_owned(),
-        format!("W={m}/.clones/c-x; cd /tmp && git -C {m}/.clones/c worktree add \"$W\""),
+        format!("git -C {m} worktree add --detach {m}/.worktrees/b9 HEAD"),
+        format!("git worktree add -q --detach {m}/.worktrees/land HEAD"),
+        "git worktree add ../b9".to_owned(),
+        format!("W={m}/.worktrees/x; cd /tmp && git -C {m} worktree add \"$W\""),
     ] {
         assert_eq!(ask(&cmd, &main), Some(ADD), "{cmd}");
     }
     for cmd in [
         "git worktree add --detach /tmp/t285/wt HEAD".to_owned(),
-        format!("git log --grep 'git worktree add {m}/.clones/c-x'"),
-        format!("echo git worktree add {m}/.clones/c-x"),
+        format!("git log --grep 'git worktree add {m}/.worktrees/x'"),
+        format!("echo git worktree add {m}/.worktrees/x"),
+        // the directory itself is no tree under it
+        format!("git worktree add {m}/.worktrees"),
         "git worktree list".to_owned(),
         "make builder-tree T=T285".to_owned(),
         "make land F=451 T=T285 NOTE=x".to_owned(),
@@ -65,22 +83,25 @@ fn a_pool_tree_and_its_build_cache_are_not_removed_by_hand() {
     let (_d, main) = world("remove");
     let m = main.to_string_lossy();
     for cmd in [
-        format!("git -C {m}/.clones/c worktree remove --force {m}/.clones/c-t269"),
-        format!("git worktree move {m}/.clones/c-t269 {m}/.clones/c-b1"),
-        "rm -rf ~/.cache/l7r-cargo-target/c-t269".to_owned(),
+        format!("git -C {m} worktree remove --force {m}/.worktrees/b1"),
+        format!("git worktree move {m}/.worktrees/b1 {m}/.worktrees/b5"),
+        "rm -rf ~/.cache/l7r-cargo-target/b1".to_owned(),
         "rm -rf $HOME/.cache/l7r-cargo-target".to_owned(),
-        format!("rm -rf {m}/.clones/c-t269"),
+        format!("rm -rf {m}/.worktrees/b1"),
+        // the coordinator's tree is the registry's too, and a directory holding a pool tree
+        format!("rm -rf {m}/.worktrees/coordinator"),
+        format!("rm -rf {m}/.worktrees"),
     ] {
         assert_eq!(ask(&cmd, &main), Some(REMOVE), "{cmd}");
     }
     for cmd in [
-        // not in the registry: a `-land` tree no lane adopted (membership is the registry), another cache, a file inside the cache
-        format!("git -C {m}/.clones/c worktree remove --force {m}/.clones/c-land"),
-        "rm -rf ~/.cache/l7r-cargo-target/c-land".to_owned(),
-        "rm -f ~/.cache/l7r-cargo-target/c-t269/guard.failed".to_owned(),
+        // not in the registry: a tree no pool adopted (membership is the registry), another cache, a file inside the cache
+        format!("git -C {m} worktree remove --force {m}/.worktrees/b7"),
+        "rm -rf ~/.cache/l7r-cargo-target/b7".to_owned(),
+        "rm -f ~/.cache/l7r-cargo-target/b1/guard.failed".to_owned(),
         "git worktree remove /tmp/t285/wt".to_owned(),
         "git worktree prune".to_owned(),
-        "grep -rn 'rm -rf ~/.cache/l7r-cargo-target/c-t269' docs".to_owned(),
+        "grep -rn 'rm -rf ~/.cache/l7r-cargo-target/b1' docs".to_owned(),
     ] {
         assert_eq!(ask(&cmd, &main), None, "{cmd}");
     }
@@ -105,11 +126,11 @@ fn the_guard_answers_logs_and_takes_its_escape_with_a_reason() {
             &s,
         )
     };
-    let add = format!("git worktree add {m}/.clones/c-x");
+    let add = format!("git worktree add {m}/.worktrees/x");
     assert!(
         matches!(&run(&add, "")[..], [Answer::Refuse(t)] if t.contains("make builder-tree T=<task>"))
     );
-    let cache = dir.join("h/.cache/l7r-cargo-target/c-t269");
+    let cache = dir.join("h/.cache/l7r-cargo-target/b1");
     let rm = format!("rm -rf {}", cache.display());
     assert!(
         matches!(&run(&rm, &m)[..], [Answer::Refuse(t)] if t.contains("make builder-tree-drop TREE=<path> REASON="))
@@ -129,7 +150,7 @@ fn the_guard_answers_logs_and_takes_its_escape_with_a_reason() {
     crate::shared::env::set("L7R_BUILDER_CACHE", "/elsewhere");
     assert!(run(&rm, &m).is_empty());
     assert!(matches!(
-        &run("rm -rf /elsewhere/c-t269", &m)[..],
+        &run("rm -rf /elsewhere/b1", &m)[..],
         [Answer::Refuse(_)]
     ));
 }
@@ -140,22 +161,16 @@ fn the_guard_answers_logs_and_takes_its_escape_with_a_reason() {
 fn the_lane_s_tree_and_its_warm_cache_are_not_removed_by_hand() {
     let (_d, main) = world("lane");
     let m = main.to_string_lossy();
-    let lane = Tree {
-        tree: main.join(".clones/c-land"),
-        feature: String::new(),
-        tasks: vec![crate::shared::builder_pool::LANE.to_owned()],
-        since: String::new(),
-    };
-    write(&main.join(".clones/c/.git"), &[lane]).unwrap();
+    register(&main, &[held(&main, "land", &[LANE])]);
     for cmd in [
-        format!("git -C {m}/.clones/c worktree remove --force {m}/.clones/c-land"),
-        format!("git worktree move {m}/.clones/c-land {m}/.clones/c-b1"),
-        format!("rm -rf {m}/.clones/c-land"),
-        "rm -rf ~/.cache/l7r-cargo-target/c-land".to_owned(),
+        format!("git -C {m} worktree remove --force {m}/.worktrees/land"),
+        format!("git worktree move {m}/.worktrees/land {m}/.worktrees/b5"),
+        format!("rm -rf {m}/.worktrees/land"),
+        "rm -rf ~/.cache/l7r-cargo-target/land".to_owned(),
     ] {
         assert_eq!(ask(&cmd, &main), Some(REMOVE), "{cmd}");
     }
-    assert_eq!(ask("rm -rf ~/.cache/l7r-cargo-target/c-t269", &main), None);
+    assert_eq!(ask("rm -rf ~/.cache/l7r-cargo-target/b1", &main), None);
 }
 
 /// What a command's head does to a tree: a worktree verb that changes none is no verb, and a head the shell's quoting rules
@@ -190,80 +205,19 @@ fn every_spelling_of_git_and_rm_is_refused_where_the_bare_one_is() {
         "xargs -I {} ",
     ] {
         let close = if s.ends_with('"') { "\"" } else { "" };
-        let add = format!("{s}git{close} worktree add --detach {m}/.clones/c-t286 HEAD");
+        let add = format!("{s}git{close} worktree add --detach {m}/.worktrees/b9 HEAD");
         assert_eq!(ask(&add, &main), Some(ADD), "{add}");
-        let remove = format!("{s}git{close} worktree remove --force {m}/.clones/c-t269");
+        let remove = format!("{s}git{close} worktree remove --force {m}/.worktrees/b1");
         assert_eq!(ask(&remove, &main), Some(REMOVE), "{remove}");
-        let rm = format!("{s}rm{close} -rf {m}/.clones/c-t269");
+        let rm = format!("{s}rm{close} -rf {m}/.worktrees/b1");
         assert_eq!(ask(&rm, &main), Some(REMOVE), "{rm}");
     }
     for cmd in [
-        format!("/tmp/mygit worktree add --detach {m}/.clones/c-t286 HEAD"),
-        format!("legit worktree add {m}/.clones/c-t286"),
-        format!("/tmp/git/tool worktree add {m}/.clones/c-t286"),
-        format!("/tmp/myrm -rf {m}/.clones/c-t269"),
+        format!("/tmp/mygit worktree add --detach {m}/.worktrees/b9 HEAD"),
+        format!("legit worktree add {m}/.worktrees/b9"),
+        format!("/tmp/git/tool worktree add {m}/.worktrees/b9"),
+        format!("/tmp/myrm -rf {m}/.worktrees/b1"),
     ] {
         assert_eq!(ask(&cmd, &main), None, "{cmd}");
-    }
-}
-
-/// 463 T013 (FR-008): in the develop branch layout every tree is `<checkout>/.worktrees/<role>` and the one registry is the main
-/// checkout's (`<checkout>/.git`, its coordinator's entry the layout's switch): a hand-made worktree there is refused as one under the
-/// clones directory is, and a pool tree, the coordinator's, and their caches are kept; today's layout leaves `.worktrees/` alone.
-#[test]
-fn in_the_develop_branch_layout_the_worktrees_directory_is_the_pool_s() {
-    let dir = crate::shared::tempdir::TempDir::new("builder-pool-layout");
-    let main = dir.join("m");
-    std::fs::create_dir_all(main.join(".git")).unwrap();
-    let held = |tree: &str, task: &str| Tree {
-        tree: main.join(".worktrees").join(tree),
-        feature: String::new(),
-        tasks: vec![task.to_owned()],
-        since: String::new(),
-    };
-    let m = main.to_string_lossy();
-    let at = main.join(".worktrees/coordinator");
-    let ask_at = |cmd: &str| {
-        refusal(
-            cmd,
-            &at.to_string_lossy(),
-            &main,
-            "/h",
-            Path::new("/h/.cache/l7r-cargo-target"),
-        )
-    };
-    // today's shape (no coordinator's entry): `.worktrees/` is no pool's directory
-    write(&main.join(".git"), &[held("b1", "T1")]).unwrap();
-    let add = format!("git -C {m} worktree add --detach {m}/.worktrees/b9 HEAD");
-    assert_eq!(ask_at(&add), None);
-    write(
-        &main.join(".git"),
-        &[
-            held("coordinator", crate::shared::builder_pool::COORDINATOR),
-            held("b1", "T1"),
-        ],
-    )
-    .unwrap();
-    for cmd in [
-        add.clone(),
-        "git worktree add ../b9".to_owned(),
-        format!("git -C {m} worktree add {m}/.clones/c-x"),
-    ] {
-        assert_eq!(ask_at(&cmd), Some(ADD), "{cmd}");
-    }
-    for cmd in [
-        format!("git -C {m} worktree remove --force {m}/.worktrees/b1"),
-        format!("rm -rf {m}/.worktrees/coordinator"),
-        format!("rm -rf {m}/.worktrees"),
-        "rm -rf ~/.cache/l7r-cargo-target/b1".to_owned(),
-    ] {
-        assert_eq!(ask_at(&cmd), Some(REMOVE), "{cmd}");
-    }
-    for cmd in [
-        format!("git -C {m} worktree add --detach /tmp/t013/wt HEAD"),
-        format!("git worktree add {m}/.worktrees"),
-        "rm -rf ~/.cache/l7r-cargo-target/b2".to_owned(),
-    ] {
-        assert_eq!(ask_at(&cmd), None, "{cmd}");
     }
 }

@@ -1,4 +1,7 @@
-//! The cache's sweep on a fixture: a cargo root, a clones directory, the mirror's name, and every entry's age set by hand.
+//! The cache's sweep on a fixture in the develop branch layout (463 T013; step 11's world, 476 T13): a cargo root, the main
+//! checkout (`diagram`, its `.git` the one registry, naming the coordinator's tree) with a builder's worktree `b1` registered in it,
+//! its `.clones/` holding only the old shape's leftovers with a live reader (`.tools/`, `.session-clones/`), and every entry's age set
+//! by hand.
 
 use std::fs::File;
 use std::path::{Path, PathBuf};
@@ -35,13 +38,33 @@ fn age(top: &Path, path: &Path, days: u64) {
     }
 }
 
+/// A worktree `<mirror>/.worktrees/<name>` registered in the main checkout (`<mirror>/.git/worktrees/<name>/gitdir`): a live tree.
+fn tree(c: &Config, name: &str) {
+    let admin = c.mirror.join(".git/worktrees").join(name);
+    let at = c.mirror.join(".worktrees").join(name);
+    std::fs::create_dir_all(&admin).unwrap();
+    std::fs::create_dir_all(&at).unwrap();
+    std::fs::write(admin.join("gitdir"), format!("{}/.git\n", at.display())).unwrap();
+}
+
 fn world() -> (TempDir, Config) {
     let base = TempDir::new("guard-sweep-cargo");
     let mut c = Config::from_env(&|_| None, 4242);
     c.cargo = base.join("cargo");
-    c.clones = base.join("clones");
     c.mirror = base.join("diagram");
-    std::fs::create_dir_all(c.clones.join("live-clone")).unwrap();
+    c.clones = c.mirror.join(".clones");
+    for leftover in [".tools", ".session-clones"] {
+        std::fs::create_dir_all(c.clones.join(leftover)).unwrap();
+    }
+    let coordinator = crate::shared::builder_pool::Tree {
+        tree: c.mirror.join(".worktrees/coordinator"),
+        feature: String::new(),
+        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    std::fs::create_dir_all(c.mirror.join(".git")).unwrap();
+    crate::shared::builder_pool::write(&c.mirror.join(".git"), &[coordinator]).unwrap();
+    tree(&c, "b1");
     (base, c)
 }
 
@@ -62,9 +85,9 @@ fn cutoff() -> SystemTime {
 fn a_gone_tree_s_build_goes_whole_and_a_live_one_loses_only_old_variants() {
     let (_base, c) = world();
     let k = &c.cargo;
-    // the mirror's and a clone's, however old, are kept whole
+    // the mirror's and a registered worktree's, however old, are kept whole
     put(k, &k.join("diagram/l7r-guard.good"), 30);
-    put(k, &k.join("live-clone/debug/x"), 30);
+    put(k, &k.join("b1/debug/x"), 30);
     // a scratch clone's, idle: whole; a fresh one: kept
     put(k, &k.join("gone-scratch/debug/deps/liba-1.rlib"), 9);
     built_from(k, &k.join("gone-scratch"), &k.join("no/such/tree"), 9);
@@ -89,18 +112,14 @@ fn a_gone_tree_s_build_goes_whole_and_a_live_one_loses_only_old_variants() {
         dir(
             k,
             &k.join(format!(
-                "live-clone/cover-gate/target/debug/incremental/l7r_fixture-h{i}"
+                "b1/cover-gate/target/debug/incremental/l7r_fixture-h{i}"
             )),
             d,
         );
     }
     // a store deeper than five is not looked for, and a symlink is not followed
     for i in 0..18 {
-        put(
-            k,
-            &k.join(format!("live-clone/a/b/c/d/e/deps/liby-{i}.rlib")),
-            30,
-        );
+        put(k, &k.join(format!("b1/a/b/c/d/e/deps/liby-{i}.rlib")), 30);
     }
     std::os::unix::fs::symlink(k.join("gone-scratch"), k.join("link")).unwrap();
     std::os::unix::fs::symlink(
@@ -119,16 +138,14 @@ fn a_gone_tree_s_build_goes_whole_and_a_live_one_loses_only_old_variants() {
     .map(str::to_owned)
     .into();
     want.extend(
-        (4..17).map(|i| format!("live-clone/cover-gate/target/debug/incremental/l7r_fixture-h{i}")),
+        (4..17).map(|i| format!("b1/cover-gate/target/debug/incremental/l7r_fixture-h{i}")),
     );
     want.sort();
     assert_eq!(names(&got, &c), want);
-    // no build directory is removed whole where the clones cannot be listed, and no cache is no sweep
+    // no cache is no sweep
     let mut blind = Config::from_env(&|_| None, 4242);
-    blind.cargo = c.cargo.clone();
-    blind.clones = c.clones.join("missing");
+    blind.clones = c.clones.clone();
     blind.mirror = c.mirror.clone();
-    assert!(!names(&plan(&blind, cutoff(), &[], within()), &c).contains(&"gone-scratch".to_owned()));
     blind.cargo = c.cargo.join("a-file");
     assert!(plan(&blind, cutoff(), &[], within()).is_empty());
 }
@@ -151,7 +168,7 @@ fn what_at_the_root_is_no_build_directory_goes_once_idle() {
     }
     put(k, &k.join("fresh.profraw"), 0);
     put(k, &k.join("held.profraw"), 9);
-    for shell in ["tree", "main-tree", "old-shell", "live-clone", "held-shell"] {
+    for shell in ["tree", "main-tree", "old-shell", "b1", "held-shell"] {
         put(k, &k.join(shell).join(".rustc_info.json"), 9);
         put(k, &k.join(shell).join("CACHEDIR.TAG"), 9);
     }
@@ -196,17 +213,13 @@ fn a_loose_file_and_a_stray_profile_go_while_a_build_runs() {
         "fixture-1-2_3.profraw",
         "fixture.profdata",
         "CACHEDIR.TAG",
-        "live-clone/cover-gate/target/rust-1-2_3.profraw",
-        "live-clone/cover-gate/target/debug/deps/x-1.profraw",
-        "live-clone/debug/deps/liba-1.rlib",
+        "b1/cover-gate/target/rust-1-2_3.profraw",
+        "b1/cover-gate/target/debug/deps/x-1.profraw",
+        "b1/debug/deps/liba-1.rlib",
     ] {
         put(&k, &k.join(f), 9);
     }
-    put(
-        &k,
-        &k.join("live-clone/cover-guard/target/rust-9-9_9.profraw"),
-        0,
-    );
+    put(&k, &k.join("b1/cover-guard/target/rust-9-9_9.profraw"), 0);
     let held = k.join("fixture.profdata");
     let _open = File::open(&held).unwrap();
     std::os::unix::fs::symlink(&held, c.proc.join("7/cwd")).unwrap();
@@ -221,8 +234,8 @@ fn a_loose_file_and_a_stray_profile_go_while_a_build_runs() {
     assert_eq!(
         got,
         [
-            "fixture-1-2_3.profraw",
-            "live-clone/cover-gate/target/rust-1-2_3.profraw"
+            "b1/cover-gate/target/rust-1-2_3.profraw",
+            "fixture-1-2_3.profraw"
         ]
     );
     assert!(items
@@ -261,18 +274,11 @@ fn a_target_is_taken_whole_only_once_proven_dead() {
     std::fs::write(k.join("rc/rust-checks-run.json"), r#"{"members":[]}"#).unwrap();
     age(&k, &k.join("rc/rust-checks-run.json"), 9);
     built_from(&k, &k.join("rc"), &living, 9);
-    // names a current code path builds into, their last tree gone: the hooks suites' and the review snapshot's `clone`, a clone's
-    // landing worktrees, the lane's head start beside a review (`land-head`, 468 T243) - kept; the model trial's `tree` and
-    // `main-tree`, built into by no code since 451 T523 - taken
+    // names a current code path builds into, their last tree gone: the hooks suites' and the review snapshot's `clone`, the landing
+    // trees' roles (`land`, `tooling`), the lane's head start beside a review (`land-head`, 468 T243) - kept; the model trial's
+    // `tree` and `main-tree`, built into by no code since 451 T523 - taken
     let gone = base.join("nowhere");
-    for name in [
-        "clone",
-        "land-head",
-        "tree",
-        "main-tree",
-        "live-clone-land",
-        "live-clone-tooling",
-    ] {
+    for name in ["clone", "land-head", "tree", "main-tree", "land", "tooling"] {
         built_from(
             &k,
             &k.join(name),
@@ -298,7 +304,7 @@ fn an_entry_whose_age_cannot_be_read_is_kept() {
     use std::os::unix::fs::PermissionsExt;
     let (_base, c) = world();
     let k = &c.cargo;
-    let store = k.join("live-clone/debug/incremental");
+    let store = k.join("b1/debug/incremental");
     for i in 0..18 {
         dir(k, &store.join(format!("c-h{i}/s")), 20);
     }
@@ -324,13 +330,13 @@ fn a_variant_is_its_name_without_the_hash() {
 #[test]
 fn a_registered_worktree_s_name_and_the_tooling_landing_s_are_live_and_a_used_target_is_kept_whole()
 {
-    let (base, mut c) = world();
+    let (base, c) = world();
     let k = c.cargo.clone();
-    // a worktree of the clone made in scratch (`/tmp/t33/wt`): its name's build directory is live; one whose tree is gone is not, nor
+    // a worktree of the main checkout made in scratch (`/tmp/t33/wt`): its name's build directory is live; one whose tree is gone is not, nor
     // an admin directory with no gitdir
     let scratch = base.join("scratch/t33/wt");
     std::fs::create_dir_all(&scratch).unwrap();
-    let admin = c.clones.join("live-clone/.git/worktrees");
+    let admin = c.mirror.join(".git/worktrees");
     std::fs::create_dir_all(admin.join("wt")).unwrap();
     std::fs::write(
         admin.join("wt/gitdir"),
@@ -344,14 +350,7 @@ fn a_registered_worktree_s_name_and_the_tooling_landing_s_are_live_and_a_used_ta
     )
     .unwrap();
     std::fs::create_dir_all(admin.join("bare")).unwrap();
-    for name in [
-        "wt",
-        "old",
-        "live-clone-land-tooling",
-        "held",
-        "running",
-        "ran",
-    ] {
+    for name in ["wt", "old", "land-tooling", "held", "running", "ran"] {
         put(&k, &k.join(format!("{name}/debug/x")), 9);
         built_from(&k, &k.join(name), &base.join("nowhere").join(name), 9);
     }
@@ -373,17 +372,9 @@ fn a_registered_worktree_s_name_and_the_tooling_landing_s_are_live_and_a_used_ta
     let held = [k.join("held/debug/.cargo-lock")];
     let got = names(&plan(&c, cutoff(), &held, within()), &c);
     assert_eq!(got, ["old", "ran"]);
-    assert_eq!(super::worktrees(&c).len(), 1);
-    assert!(super::started(&c.proc, 4_000_000_000).is_none());
-    // the mirror's own worktrees count too
-    c.mirror = base.join("mirror");
-    std::fs::create_dir_all(c.mirror.join(".git/worktrees/x")).unwrap();
-    std::fs::write(
-        c.mirror.join(".git/worktrees/x/gitdir"),
-        format!("{}/.git", base.join("scratch/t33").display()),
-    )
-    .unwrap();
+    // the world's b1 and the scratch wt
     assert_eq!(super::worktrees(&c).len(), 2);
+    assert!(super::started(&c.proc, 4_000_000_000).is_none());
 }
 
 /// Within the budget: no live tree's profile asked for (451 T245).
@@ -400,18 +391,10 @@ fn past_the_budget_a_profile_taken_whole_lists_none_of_its_variants() {
     let k = &c.cargo;
     // eighteen old variants in a live clone's coverage profile, and in its debug profile, built today
     for (i, d) in (10..28).enumerate() {
-        put(
-            k,
-            &k.join(format!("live-clone/cover-gate/deps/liba-h{i}.rlib")),
-            d,
-        );
+        put(k, &k.join(format!("b1/cover-gate/deps/liba-h{i}.rlib")), d);
     }
     for i in 0..18 {
-        put(
-            k,
-            &k.join(format!("live-clone/debug/deps/libb-h{i}.rlib")),
-            0,
-        );
+        put(k, &k.join(format!("b1/debug/deps/libb-h{i}.rlib")), 0);
     }
     let all = super::Budget {
         need: u64::MAX,
@@ -419,12 +402,12 @@ fn past_the_budget_a_profile_taken_whole_lists_none_of_its_variants() {
     };
     let got = names(&plan(&c, SystemTime::now(), &[], all), &c);
     // the idle profile whole, none of its variants beside it; the fresh profile kept, its variants past sixteen pruned
-    assert!(got.contains(&"live-clone/cover-gate".to_owned()), "{got:?}");
-    let inside = got.iter().any(|n| n.starts_with("live-clone/cover-gate/"));
+    assert!(got.contains(&"b1/cover-gate".to_owned()), "{got:?}");
+    let inside = got.iter().any(|n| n.starts_with("b1/cover-gate/"));
     assert!(!inside, "{got:?}");
     assert_eq!(
         got.iter()
-            .filter(|n| n.starts_with("live-clone/debug/deps/"))
+            .filter(|n| n.starts_with("b1/debug/deps/"))
             .count(),
         2
     );
@@ -432,39 +415,34 @@ fn past_the_budget_a_profile_taken_whole_lists_none_of_its_variants() {
 
 /// 463 T013 (FR-008): in the develop branch layout (the main checkout's registry naming the coordinator's tree) the live trees are
 /// the main checkout's registered worktrees and its landing trees' roles (`land`, `tooling`, `land-tooling`), so with no clones
-/// directory a dead build directory still goes whole; in today's layout that clones directory unread keeps everything.
+/// directory a dead build directory still goes whole.
 #[test]
 fn in_the_develop_branch_layout_the_main_checkout_names_the_live_trees() {
     let (base, mut c) = world();
     let k = c.cargo.clone();
     c.clones = base.join("no-clones");
-    c.mirror = base.join("diagram");
     let gone = base.join("nowhere");
     for name in ["b1", "land", "tooling", "land-tooling", "dead"] {
         built_from(&k, &k.join(name), &gone.join(name), 9);
     }
-    // today's shape: the mirror's registry holds no coordinator, and no clones directory reads - nothing taken whole
-    std::fs::create_dir_all(c.mirror.join(".git/worktrees/b1")).unwrap();
-    let b1 = c.mirror.join(".worktrees/b1");
-    std::fs::create_dir_all(&b1).unwrap();
-    std::fs::write(
-        c.mirror.join(".git/worktrees/b1/gitdir"),
-        format!("{}/.git\n", b1.display()),
-    )
-    .unwrap();
-    assert!(names(&plan(&c, cutoff(), &[], within()), &c).is_empty());
-    let coordinator = crate::shared::builder_pool::Tree {
-        tree: c.mirror.join(".worktrees/coordinator"),
-        feature: String::new(),
-        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    crate::shared::builder_pool::write(&c.mirror.join(".git"), &[coordinator]).unwrap();
     assert_eq!(names(&plan(&c, cutoff(), &[], within()), &c), ["dead"]);
 }
 
-/// 473 T03: a dead build directory is planned while a build runs elsewhere, and at removal asked again - a clone of its name made
-/// since the plan, a process holding a path under it, or a process table that cannot be read keeps it.
+/// THE OLD SHAPE'S ONE CASE, kept until `trees`' clones-directory arm goes (476 T100; step 11's R0 removes the resolver's old arm
+/// first): a mirror in no develop branch layout (its registry naming no coordinator) whose clones directory cannot be listed reads
+/// no live tree, so no build directory is removed whole - only the old shape reaches it, and it is that arm's only test.
+#[test]
+fn in_the_old_shape_a_clones_directory_unread_keeps_every_build_directory_whole() {
+    let (base, mut c) = world();
+    let k = c.cargo.clone();
+    c.clones = base.join("no-clones");
+    built_from(&k, &k.join("dead"), &base.join("nowhere/dead"), 9);
+    crate::shared::builder_pool::write(&c.mirror.join(".git"), &[]).unwrap();
+    assert!(names(&plan(&c, cutoff(), &[], within()), &c).is_empty());
+}
+
+/// 473 T03: a dead build directory is planned while a build runs elsewhere, and at removal asked again - a worktree of its name
+/// registered since the plan, a process holding a path under it, or a process table that cannot be read keeps it.
 #[test]
 fn a_dead_build_directory_goes_while_a_build_runs_elsewhere_once_still_proven_dead() {
     let (base, mut c) = world();
@@ -473,7 +451,7 @@ fn a_dead_build_directory_goes_while_a_build_runs_elsewhere_once_still_proven_de
     put(&c.proc, &c.proc.join("7/comm"), 0);
     std::fs::write(c.proc.join("7/comm"), "cargo\n").unwrap();
     let gone = base.join("nowhere");
-    for name in ["wt", "wt64", "held", "live-clone"] {
+    for name in ["wt", "wt64", "held", "b1"] {
         built_from(&k, &k.join(name), &gone.join(name), 0);
     }
     std::os::unix::fs::symlink(k.join("held/tool/l7r-gate.d"), c.proc.join("7/cwd")).unwrap();
@@ -485,8 +463,8 @@ fn a_dead_build_directory_goes_while_a_build_runs_elsewhere_once_still_proven_de
     let mut got: Vec<PathBuf> = items.iter().map(|i| i.path.clone()).collect();
     got.sort();
     assert_eq!(got, [k.join("wt"), k.join("wt64")]);
-    // wt64's name made live since the plan (a clone of that name): kept
-    std::fs::create_dir_all(c.clones.join("wt64")).unwrap();
+    // wt64's name made live since the plan (a worktree of that name): kept
+    tree(&c, "wt64");
     let take = |p: &Path| {
         let i = items.iter().find(|i| i.path == p).unwrap();
         crate::guards::scratch_sweep_hooks::sweep::take(&c, i)
@@ -505,7 +483,7 @@ fn a_dead_build_directory_goes_while_a_build_runs_elsewhere_once_still_proven_de
 fn a_coverage_directory_keeps_four_of_each_kind_and_a_debug_profile_sixteen() {
     let (_base, c) = world();
     let k = &c.cargo;
-    let cover = k.join("live-clone/cover-gate/target/debug");
+    let cover = k.join("b1/cover-gate/target/debug");
     // three kinds of `serde_json`, five old builds each: a kind's oldest goes from each store, never one of another kind's four
     for (i, d) in (10..15).enumerate() {
         for (kind, file) in [
@@ -537,14 +515,10 @@ fn a_coverage_directory_keeps_four_of_each_kind_and_a_debug_profile_sixteen() {
     }
     // a debug profile's eighteen: sixteen kept
     for (i, d) in (10..28).enumerate() {
-        put(
-            k,
-            &k.join(format!("live-clone/debug/deps/libserde-h{i}.rlib")),
-            d,
-        );
+        put(k, &k.join(format!("b1/debug/deps/libserde-h{i}.rlib")), d);
     }
     let got = names(&plan(&c, cutoff(), &[], within()), &c);
-    let p = "live-clone/cover-gate/target/debug";
+    let p = "b1/cover-gate/target/debug";
     let mut want = vec![
         format!("{p}/.fingerprint/serde_json-b4"),
         format!("{p}/.fingerprint/serde_json-l4"),
@@ -554,8 +528,8 @@ fn a_coverage_directory_keeps_four_of_each_kind_and_a_debug_profile_sixteen() {
         format!("{p}/deps/libserde_json-l4.rlib"),
         format!("{p}/incremental/l7r_gate-i4"),
         format!("{p}/incremental/l7r_gate-i5"),
-        "live-clone/debug/deps/libserde-h16.rlib".to_owned(),
-        "live-clone/debug/deps/libserde-h17.rlib".to_owned(),
+        "b1/debug/deps/libserde-h16.rlib".to_owned(),
+        "b1/debug/deps/libserde-h17.rlib".to_owned(),
     ];
     want.sort();
     assert_eq!(got, want);
